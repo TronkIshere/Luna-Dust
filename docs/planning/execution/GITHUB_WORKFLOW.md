@@ -1,0 +1,184 @@
+# GitHub Workflow — Issues, Branches, PRs, Integration and Merging
+
+> Applies to every issue in the Luna Dust backlog ([PHASE_ISSUE_INDEX.md](PHASE_ISSUE_INDEX.md), context documents in [issue-context/](../issue-context/INDEX.md)). Templates and CONTRIBUTING.md are created by [#3](https://github.com/TronkIshere/Luna-Dust/issues/3) `P0-ENV-01` and must stay consistent with this document. This file is the single source of the workflow. Revised 2026-11-20 by the execution-readiness audit ([EXECUTION_READINESS_AUDIT.md](EXECUTION_READINESS_AUDIT.md)).
+
+## 1. Repository baseline (re-verified 2026-11-20)
+
+| Item | State |
+|------|-------|
+| Repository | `TronkIshere/Luna-Dust` (private). Default and only branch `master`. One commit (`6f23779`). |
+| Issues | #1–#144, all open, none assigned. No PRs. |
+| Labels | GitHub defaults, `phase:P0…P9`, `type:*`, and `documentation` reused |
+| Milestones | One per phase (P0–P9) |
+| Branch protection and rulesets | **Not available** on the current plan for private repositories. Both APIs return HTTP 403 ("Upgrade to GitHub Pro or make this repository public"). Every merge rule below is therefore a **process rule**, enforced by the checklist in §6 and not by GitHub. |
+| Merge settings | Squash, merge commit and rebase are all enabled. Automatic branch deletion is **off**. Not changed (no authorization). §6 states the process instead. |
+| GitHub Projects | Not inspected: the CLI token lacks the `read:project` scope. No project was created. |
+| Issue dependencies | Native "blocked by" relationships (REST issue-dependencies API, also GraphQL `blockedBy`) |
+| CI | None yet ([#5](https://github.com/TronkIshere/Luna-Dust/issues/5) `P0-ENV-03`) |
+
+## 2. Labels and milestones
+
+- One **milestone per phase**: `P0 — Alignment and Environment` … `P9 — Solana Simulated Integration Module`.
+- Exactly one `phase:P0` … `phase:P9` label per issue.
+- Exactly one type label per issue:
+  - `type:research`, `type:experiment`, `type:architecture` (ADR), `type:decision` (owner-only)
+  - `type:implementation`, `type:integration`, `type:testing`, `type:content` (team-authored production), `documentation`
+  - `type:gate` (phase closure / entry checks), `type:release`
+- No status labels. **Readiness is derived from dependencies:** an issue is ready when every "blocked by" issue is closed and accepted.
+- Assignees are added only once people and availability are confirmed ([#1](https://github.com/TronkIshere/Luna-Dust/issues/1) `P0-DEC-01`).
+
+## 3. Issue lifecycle and the six kinds of "done"
+
+### 3.1 Issue states
+
+1. **Not ready:** at least one hard, decision, integration or gate prerequisite is open.
+2. **Ready:**
+   - all native prerequisites are closed **and accepted**;
+   - their context documents' §M show `DONE` with a merged commit;
+   - the phase entry criteria are met.
+   Soft prerequisites may still be open.
+3. **In progress:** a branch exists, and context §M shows `IN PROGRESS` with the branch.
+4. **In review:** PR open, CI green, AC evidence attached, §M `IN REVIEW`.
+5. **Done:** PR merged, every AC and DoD item checked with evidence, §M `DONE` (final interfaces, downstream implications), and downstream issues notified.
+
+### 3.2 Six different completions (never conflate them)
+
+| Completion | Means | Evidence | Who confirms |
+|-----------|-------|----------|--------------|
+| **Code complete** | The implementer believes the scope is built | Branch commits, local test output | Implementer. **Not sufficient for anything below.** |
+| **PR approved** | A reviewer accepts the change | ≥ 1 approving review by someone other than the author | Reviewer |
+| **Merge complete** | The change is on `master` | Merge commit/squash SHA, CI green on `master` after the merge | Merger (§6) |
+| **Issue complete** | AC and DoD met with evidence. §M final. | AC/DoD checked with links. Issue closed. | Issue owner + reviewer |
+| **Integration complete** | Upstream issues work **together** | The integration issue's combined AC pass on the integrated build | Integration owner role |
+| **Phase gate complete** | Phase exit criteria are met | The gate issue with an evidence link per criterion, and PHASE_STATUS.md updated | Gate reviewer. Owner for G1/G2. |
+
+"It works locally" is none of these. An upstream issue is not *feature complete* until its integration issue is done. A phase is not complete because its issues are closed.
+
+Closing an issue without its evidence is not allowed. Reopen it if evidence turns out to be missing.
+
+## 4. Branches
+
+### 4.1 Naming (deterministic, so sessions can find the branch)
+
+`<prefix>/<issue-number>-<issue-key-lowercase>[-<optional-short-words>]`
+
+| Issue type | Prefix | Example |
+|-----------|--------|---------|
+| implementation, testing, content | `feature/` | `feature/45-p2-rl-01` |
+| bug fix found after an issue closed | `fix/` | `fix/152-settlement-retry` (a new issue number) |
+| research, experiment | `research/` | `research/22-p1-rb-e07` |
+| integration | `integration/` | `integration/52-p2-int-01` |
+| documentation, architecture, decision, gate, release | `docs/` | `docs/30-p1-adr-01` |
+
+The planned branch name is printed in each context document's §M. Find an existing branch with `git branch -a --list "*/<N>-*"`.
+
+### 4.2 Rules
+
+- **One issue per branch, one branch per issue.** Independent issues never share a branch. Out-of-scope discoveries become new issues.
+- **Base:** always `origin/master` at the time the branch is created. Record that SHA in §M as "Last verified commit". The only exception is an integration issue that explicitly names another base. Feature branches are never based on another unmerged feature branch.
+- Create a branch **only when work starts** and the issue is Ready. No branches are pre-created for planned issues.
+- **Dependent work starts only after its prerequisite is merged and verified.** "Its PR is approved" or "it's almost done" is not enough.
+- Keep branches short-lived. Rebase or merge `master` into the branch when `master` moves. Resolve conflicts on the branch, never on `master`.
+
+## 5. Pull requests
+
+- **Title:** `[<KEY>] <summary>`, e.g., `[P2-RL-01] Deterministic rules foundation`.
+- **Body:**
+  - `Closes #<number>`;
+  - AC evidence (one line per AC with a link);
+  - tests run (commands + CI link);
+  - documents updated;
+  - contract change notes, if any;
+  - confirmation that context §M was updated.
+- **Required before merge:**
+  - CI green: the docs link check and `issue_context.py check --offline` from P0, plus the Godot and Java jobs as they are added.
+  - ≥ 1 approving review by someone other than the author.
+  - Contract tests green on both sides when `contracts/` or content schemas change.
+  - For option-B architectures, conformance tests green.
+  - Context document §M updated (status `IN REVIEW`, then `DONE` with the merged commit right after the merge).
+- **No direct pushes** to `master` for feature work.
+  - Allowed exceptions (by owner decision, recorded in the issue): the planning-baseline commit ([#2](https://github.com/TronkIshere/Luna-Dust/issues/2) `P0-DOC-01`) and urgent fixes.
+- Never merge incomplete work to unblock another issue. Split the issue instead.
+- **Regression rule:** a PR that turns a previously green suite red is reverted or fixed before other merges.
+
+## 6. Merging: authority, strategy, manual checklist and cleanup
+
+### 6.1 Who may merge
+
+- Until [#1](https://github.com/TronkIshere/Luna-Dust/issues/1) `P0-DEC-01` records the team and its reviewer roles, only the **repository owner** merges PRs.
+- Afterwards, merges are done by the roles #1 authorizes, recorded in CONTRIBUTING.md (#3).
+- A PR author never merges their own PR without an approving review by someone else.
+- Claude sessions open PRs but **do not merge** unless the owner explicitly authorizes that specific merge.
+
+### 6.2 Strategy
+
+- **Squash-merge** is the default: one commit per issue, titled `[<KEY>] … (#<PR>)`.
+- **Merge commits** are allowed only for `integration/` branches whose individual fix commits must stay traceable.
+- **Rebase-merge** is not used.
+
+### 6.3 Manual pre-merge checklist (replaces branch protection)
+
+The merger ticks this list in a PR comment before merging:
+
+- [ ] The PR targets `master` (or the integration base named in the integration issue).
+- [ ] The linked issue was Ready at branch time: its prerequisites were closed (see §M "Last verified commit").
+- [ ] CI is green on the PR's latest commit, and the run is linked.
+- [ ] ≥ 1 approving review by a non-author.
+- [ ] Every AC has an evidence link. No unverified AC is checked.
+- [ ] Contract changes have an approved change note, and the consumers' contract tests are green.
+- [ ] Context document §M is updated, and `python scripts/planning/issue_context.py check --issue <N>` passes.
+- [ ] No unrelated files: the diff matches the issue's scope.
+- [ ] The branch is up to date with `master`, and conflicts were resolved on the branch.
+
+### 6.4 After the merge
+
+1. Confirm CI is green on `master`.
+2. Fill §M `Merged commit` and set `DONE`.
+3. Close the issue if all DoD items are met.
+4. Comment on the downstream issues.
+5. **Branch cleanup:**
+   - **Delete** merged `feature/`, `fix/`, `docs/` and `integration/` branches. Automatic deletion is off, so delete them manually or with `gh pr merge --delete-branch`.
+   - **Keep** `research/` branches. Experiment prototype code lives only there (P1 plan §5). Never delete them before the phase gate.
+   - Never force-push to `master`. Never rewrite published history.
+
+### 6.5 Incompatible work
+
+- If two PRs touch the same shared area (§8), the area owner sequences them.
+- When contracts conflict, fix the owning side through a change note. Never merge incompatible work to `master` hoping integration will sort it out.
+
+## 7. Integration branches and intermediate merges
+
+- Every convergence of ≥ 2 tasks has an **integration issue** (`type:integration`). See [INTEGRATION_CHECKPOINTS.md](INTEGRATION_CHECKPOINTS.md).
+- Upstream PRs merge to `master` individually when their own AC pass. The integration issue then wires them together on a short-lived `integration/<N>-<key>` branch from `master`, and merges **only when the combined AC pass**.
+- Defects found during integration are fixed in the owning area by small PRs that reference the integration issue. They merge to `master` first, then into the integration branch.
+- Avoid long-lived integration branches. If an integration needs more than one week, split it or fix upstream issues first.
+- An upstream issue is not "feature complete" until its integration issue is done.
+
+## 8. Shared contracts: coordinating conflicting changes
+
+- **Shared areas:**
+  - `contracts/` (the client/server contract);
+  - `content/schemas/`;
+  - database migrations;
+  - the `BlockchainPort` interface (P9);
+  - world-state and event schemas (P6/P8).
+- Each shared area has one **owner role**, recorded in the phase plan.
+- A change requires a **change note** in the PR: the version bump and the affected issues. It also needs approval by the owner of every consuming side. The changing PR appends an "Upstream change notice" to each affected downstream context document's §M ([ISSUE_CONTEXT_WORKFLOW.md](ISSUE_CONTEXT_WORKFLOW.md) §3.4).
+- Two in-flight PRs touching the same shared area must be sequenced by the owner, never merged blindly.
+- Migrations are numbered sequentially and coordinated by the migration owner before merging.
+
+## 9. Decision and gate issues
+
+- `type:architecture` and `type:decision` issues are closed only when the decision owner (from [#1](https://github.com/TronkIshere/Luna-Dust/issues/1) `P0-DEC-01`) records the decision in ARCHITECTURE_DECISIONS_TO_RESOLVE.md or OPEN_QUESTIONS_AND_DECISIONS.md. Claude may draft decision records but never records an approval.
+- `type:gate` and `type:release` issues are closed only when every criterion has linked evidence and PHASE_STATUS.md is updated. **A phase is not complete merely because its issues are closed.**
+
+## 10. CI expectations (grow over the phases)
+
+| Phase | Required checks |
+|-------|-----------------|
+| P0 | Docs link check. `python scripts/planning/issue_context.py check --offline`. Placeholder Godot export. Placeholder Java build ([#5](https://github.com/TronkIshere/Luna-Dust/issues/5) `P0-ENV-03`). |
+| P2+ | Godot tests, rules unit tests, golden replays (Windows and Linux), contract tests, content validation (plus conformance for option B) |
+| P5+ | Backend integration tests (real PostgreSQL), failure-injection suites, migration tests |
+| P7 | Full release pipeline ([#117](https://github.com/TronkIshere/Luna-Dust/issues/117) `P7-QA-01`) |
+
+The online `issue_context.py check` needs a token with read access to issues. Run it locally before merges until CI has such a token.

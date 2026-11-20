@@ -1,0 +1,160 @@
+# Luna Dust — Open Questions and Decisions
+
+> Labels: [/README.md](../README.md). The single register of what is decided, what awaits approval, and what is deferred. To change a decision, add a dated note here and update the affected docs in the same change.
+> Question IDs are kept stable from the v1 draft. IDs not listed here were retired or folded into deferred topics (see `archive/v1/OPEN_QUESTIONS_AND_DECISIONS.md`).
+> Technical architecture decisions are detailed in [planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md](planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md) (ADR-01…ADR-12). Phases are in [planning/PHASE_BREAKDOWN.md](planning/PHASE_BREAKDOWN.md).
+
+## 0. Status (updated 2026-11-20, after the Phase Breakdown alignment audit)
+
+- **C-13 recorded:** the backend is Java (owner direction).
+- **Withdrawn:** D-23 (C# client and Rules Engine), D-24 (ASP.NET Core with a shared C# rules engine), and PA-2 (shared .NET stack). They are replaced by **open** ADR-01 (rules execution boundary), ADR-02 (client language), and ADR-08 (Java framework). **No rules architecture is assumed**, including "Java-only rules" or "thin client". It is decided at the end of P1 from experiment E-07.
+- **Only blocker before P1:** OQ-32 (team capacity and availability). Items previously marked blocking for plan approval (D-31, D-32, D-33, D-34, OQ-40) are now **provisional until their evidence points** (§2, §3).
+
+**Classes used below:**
+- **P0 blocker**: needed to start P1.
+- **Evidence point**: stays provisional or open until the named phase or experiment.
+- **Deferred**: deliberately postponed.
+
+## 1. Confirmed directions
+
+| ID | Direction |
+|----|-----------|
+| C-1 | Permanent character death. No ordinary resurrection. |
+| C-2 | Luna Dust is the single primary currency |
+| C-3 | Permanent item destruction (burning) is a core economic direction |
+| C-4 | Top-down pixel art |
+| C-5 | Godot engine |
+| C-6 | A dedicated backend/server, owning important persistent and economic outcomes |
+| C-7 | Dark fantasy, turn-based tactical RPG, dungeon exploration, psychological stress and tension |
+| C-8 | A player-driven economy. Blockchain integration as a planned direction (Solana preferred, not final). Current blockchain work is educational simulation only: no real money, mainnet, token launch, or real NFT trading. |
+| C-9 | The game must be enjoyable without cryptocurrency speculation |
+| C-10 | Episodic releases as **Cantos**. Canto I ≈ 1 hour (an initial estimate). Number of Cantos not fixed. |
+| C-11 | A **World Director** live-operations concept. The team controls canon. |
+| C-12 | The team authors story, characters, dialogue, music, final art, and detailed worldbuilding |
+| C-13 | **The backend is Java.** The framework (ADR-08) and the rules execution boundary (ADR-01) are not yet decided. |
+
+## 2. Proposals awaiting approval
+
+| ID | Proposal | Class | Affects | Note |
+|----|----------|-------|---------|------|
+| D-31 | Canto content packs, stable namespaced IDs, server-side activation | Evidence point: E-16, before P6 | Architecture, saves | ADR-04 part 2 |
+| D-32 | Canon tiers and a team-owned Canon Bible | Evidence point: before P6 | Narrative process | Who canonises is OQ-39 |
+| D-33 | World Director events as data from a modifier vocabulary, pinned at Embark | Evidence point: P2 (ADR-12, E-15) | Rules layer, live ops | First hooks only in P2 |
+| D-34 | Canto I envelope: 1 hub, 1 region, 3–4 classes, 6–8 enemies, 1 mini-boss + 1 boss | Evidence point: P6 entry | Roadmap | A planning estimate |
+| D-01 | Original working class names and the prototype four (with OQ-01) | Evidence point: P3–P4 | Prototype content | Team may rename |
+| D-03 | Stress 75–99 = "Fraying" | Evidence point: P3–P4 | Stress | |
+| D-04 | Temperament-based breaks | Evidence point: P3–P4 | Stress | |
+| D-05 | Collapse (second 100 → Last Breath) | Evidence point: P3–P4 | Stress, death | |
+| D-06 | Item loss "Fall and Recover" (with OQ-07) | Evidence point: P3–P4 | Items, death | Interprets C-3 without changing it |
+| D-07 | Loadouts fixed at Embark | Evidence point: P3–P4 | Items | |
+| D-08 | Unsecured loot forfeited, not burned | Evidence point: P3–P4 | Items, economy | |
+| D-13 | No NPC buyback of loot | Evidence point: P5 (economy) | Economy | |
+| D-14 | Cost-relative reward scaling | Evidence point: P4–P6 tuning | Economy | |
+| D-21 | Weeks advance per expedition | Evidence point: P3–P4 | Hub | |
+| D-26 | Deterministic per-action RNG | Evidence point: end of P1 (ADR-07, E-08) | Rules layer | Commit-reveal/replay verifier **deferred** to the chain phase |
+| D-36 | 640×360, 16 px tiles, staged combat view | Evidence point: G0 (E-06) | Art | Final art direction is the team's |
+| D-35 | Daily allowance as Bound Dust (with OQ-10) | Deferred | Economy | Only once LD has trade value |
+| ~~D-23~~ | ~~C# client and Rules Engine~~ | **Withdrawn** → ADR-01/02 | | Conflicts with C-13 |
+| ~~D-24~~ | ~~ASP.NET Core with a shared C# rules engine~~ | **Withdrawn** → ADR-01/08 | | Conflicts with C-13 |
+
+## 3. Open questions
+
+| ID | Question | Recommendation | Class |
+|----|----------|----------------|-------|
+| OQ-32 | Team size, roles, availability, experience | Answer honestly. It sizes P1 and all estimates. | **P0 blocker** |
+| OQ-02 | Client language | Folded into **ADR-02** | Evidence point: end of P1 |
+| OQ-03 | Backend stack | Language confirmed (C-13). Framework → **ADR-08**. Rules boundary → **ADR-01**. | Evidence point: end of P1 / P5 platform start |
+| OQ-40 | Is an account and online connection required for Canto I? | Provisionally yes (PA-1) | Evidence point: P5 detailed planning |
+| OQ-01 | Class names and the prototype four | Approve working names | Evidence point: P3–P4 |
+| OQ-07 | Item loss model | Fall and Recover | Evidence point: P3–P4 |
+| OQ-37 | Canto I: 3 or 4 classes | 4 if art capacity allows | Evidence point: P4 |
+| OQ-41 | Dialogue and quest authoring tool | Research R-6 | Evidence point: end of P1 |
+| OQ-21 | Business model, including free vs. paid Cantos | Never sell power or LD | Evidence point: P6 entry |
+| OQ-39 | Who can canonise live-event outcomes | Narrative lead + creative director | Evidence point: before the first canonical event |
+| OQ-05 | Distribution (some storefronts prohibit blockchain games) | Verify current policies | Evidence point: before any storefront commitment |
+| OQ-36 | Canto release cadence | After Canto I telemetry | Evidence point: P8 |
+| OQ-38 | One global world state or shards | One global world with regional variables | Evidence point: P8 (Canto I needs one variable) |
+| OQ-42 | Player trading off-chain, before or without NFTs? | Decide with the economy expansion | Evidence point: P9 / future G3 |
+| OQ-08 | Dead characters' NFTs transferable? | Transferable, zero use | Deferred |
+| OQ-09 | "Stranger" penalty for traded veterans | Yes, briefly | Deferred |
+| OQ-10 | Bound Dust vs. single currency | A non-tradable credit | Deferred |
+| OQ-33 | Real-calendar lunar phases | Real calendar | Deferred |
+
+## 4. Provisional assumptions
+
+| ID | Assumption | Resolved by |
+|----|-----------|-------------|
+| PA-1 | Canto I is online-only with an account | OQ-40 (P5 planning) |
+| ~~PA-2~~ | ~~Client, Rules Engine, and server share .NET/C#~~ | **Withdrawn** (C-13). No rules boundary is assumed (ADR-01). |
+| PA-3 | A team of 4–6 FTE (at least 1 Godot dev, at least 1 Java dev, 1–2 artists, designer/writer, part-time audio and production) | OQ-32 (P0) |
+| PA-4 | The Canto I envelope fits ≈ 1 hour and 16–24 weeks of production | D-34 (P6 entry) |
+| PA-5 | Godot desktop builds meet the PC-first target | E-06 / P1 |
+
+## 5. Deferred [C] (documented possibilities, not requirements)
+
+Mainnet token launch · token supply and allocation · large-scale economy simulation · production marketplace and withdrawals · NFT delegate-authority models · commit-reveal seeds and a public replay verifier · on-chain governance · royalties · custody and proof-of-reserves · an autonomous AI game master · a live-operations dashboard UI · event scheduler and community goals (post-launch [B], P8) · large-scale multiplayer and co-op · guilds · deep endgame · detailed content for unreleased Cantos · a DLC store or runtime content download · modding · mobile and web builds · positional stealth validation.
+
+*Not deferred:* Solana **learning and standalone spikes** happen in P1. The complete **simulated** module is P9.
+
+## 6. Rejected
+
+| Idea | Reason |
+|------|--------|
+| Resurrection, paid revival, item insurance | Violates C-1/C-3 |
+| Transferable daily LD, login rewards, per-kill or time-online LD | Bots, claim-and-sell loops |
+| NPC buyback of loot | A farmable faucet |
+| A second token, dungeon marks, settlement vouchers | Fragmentation. Violates C-2. |
+| Paid random packs | Gambling risk |
+| Competitive PvP | Unfair with permadeath and a traded economy |
+| History/renown granting stats | Inflation |
+| Unchecked duplication of critical rules across languages | Divergence risk for death and burns. Any multi-implementation option (ADR-01 B) **requires** a shared specification and conformance tests. |
+| Pay to skip time | Pay-to-win |
+| A/B testing reward rates or death odds | Fairness |
+| Corpse runs | Exploitable. Long-lived locks. |
+
+## 7. Resolved inconsistencies
+
+| ID | Issue | Resolution |
+|----|-------|-----------|
+| R-01 | "Afflicted" for stress 75–99 vs. Affliction at 100 | 75–99 = Fraying |
+| R-02 | Four brief class names are Darkest Dungeon's | Original working names |
+| R-03 | Placeholder rewards ignored costs | Cost-relative reward principle |
+| R-04 | A login-based daily allowance contradicts "play because you want to" | Play-triggered, non-transferable (when introduced) |
+| R-05 | README titled "dev3pack" | README rewritten |
+| R-12 | v1 docs designed the whole long-term game | Consolidated to 8 docs. v1 archived. |
+| R-13 | v1 MVP assumed long content | Canto I scope |
+| R-14 | Solana and marketplace rules labelled confirmed | Relabelled as preferred and proposed |
+| R-15 | Unlabelled proposals in the World/Live Ops/Economy docs | PROPOSED labels added |
+| R-16 | GDD implied server authority in the offline prototype | Reworded |
+| R-17 | Desperate Retreat vs. recovered gear | Aligned |
+| R-18 | "Contract"/"Week" undefined | Glossary |
+| R-19 | Live-event rewards vs. a nonexistent Canto I emission budget | Pre-approved ranges until a budget exists |
+| R-20 | `world_events`/WebSocket listed as Canto I infrastructure | Post-launch |
+| R-21 | G1 needed prototype logging | Local play logs added |
+| R-22 | Dangling shared-seed contract pointer | Removed |
+| R-23 | C-8 vs. NFT-only trading | OQ-42 |
+| R-24 | The Phase Breakdown assumed ADR-01 option A (Java-only rules, thin client) in P2–P5 | P2–P5 made architecture-neutral. Comparative E-07 added. ADR-01/05 kept open. |
+| R-25 | All Solana learning postponed to P9 | Source-code research and standalone spikes (E-12…E-14) in P1. P9 = complete simulated module. |
+| R-26 | Godot RPG-system research narrowed to Java projects | R-2 covers Godot RPG systems regardless of ADR-01. E-01…E-05 added. |
+| R-27 | P0 required decisions that need research evidence | P0 now needs only OQ-32, C-13, and environment. Others moved to their evidence points. |
+| R-28 | ADR-06/08/11 decided at P5 start, while the platform track begins earlier | Decided at platform-track start |
+| R-29 | "Exactly-once" presented as a simple guarantee | Replaced by effectively-once outcomes via transactions, idempotency, deduplication, and recovery (ADR-07) |
+| R-30 | Modifier hooks and pack conventions came only in P6 | Hooks in P2/P3 (ADR-12). Pack conventions and migration validated before P6 (E-16). |
+| R-31 | Reference list was unnamed and unverified | Concrete URLs. Verification status marked. Facts checked in P1. |
+
+## 8. Top risks
+
+| Risk | Mitigation |
+|------|-----------|
+| The core loop isn't fun | G1 before content and game-specific backend work |
+| Rules-boundary choice made on bias rather than evidence | E-07 with criteria fixed before implementation |
+| Java rules work competing with Java backend work | Capacity-aware ADR-01. Generic-only P5 work before G1. |
+| Godot ↔ Java integration overhead | Contract tests, IP-1 early, E-11 |
+| Team learning curve | P1 sized from OQ-32 |
+| Art production capacity | G0 validation, fallback scaling |
+| Canto I scope creep | D-34 envelope, cut order |
+| Canon contradictions across Cantos | Canon tiers, Canon Bible, Mystery ledger |
+| Save breakage across Cantos | E-16 before P6, stable IDs, migrations |
+| Settlement bugs (wrongful deaths, burns) | Effectively-once design, chaos tests, deterministic replay |
+| Blockchain stigma, storefront bans | Chain optional and late (OQ-05) |
+| Regulatory exposure | No token without G3/G4 and a legal review |

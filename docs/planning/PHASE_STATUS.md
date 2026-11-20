@@ -1,0 +1,22 @@
+# Phase Status
+
+> Phase definitions: [PHASE_BREAKDOWN.md](PHASE_BREAKDOWN.md). Detailed plans: [phases/](phases/). Issues: [execution/PHASE_ISSUE_INDEX.md](execution/PHASE_ISSUE_INDEX.md). Update this table when a phase changes state, with the date and the evidence (link to the gate issue and its evidence).
+
+**Status values:** `AWAITING APPROVAL` (phase plan not yet approved) · `NOT STARTED` (approved, not begun) · `IN PROGRESS` · `AT GATE` (exit criteria under review) · `DONE` · `ON HOLD`.
+
+A phase is **DONE only when its gate issue passes with evidence**, not when all of its issues are closed.
+
+| Phase | Name | Status | Detailed plan | Gate issue | Last updated | Notes |
+|-------|------|--------|---------------|-----------|--------------|-------|
+| P0 | Alignment and Environment | AWAITING APPROVAL | [P0 plan](phases/P0_ALIGNMENT_AND_ENVIRONMENT.md) | [#7](https://github.com/TronkIshere/Luna-Dust/issues/7) `P0-GATE-01` | 2026-11-20 | Only blocker: OQ-32 ([#1](https://github.com/TronkIshere/Luna-Dust/issues/1) `P0-DEC-01`). Baseline publishing needs owner authorisation ([#2](https://github.com/TronkIshere/Luna-Dust/issues/2) `P0-DOC-01`). |
+| P1 | Research and Technical Spikes | AWAITING APPROVAL | [P1 plan](phases/P1_RESEARCH_AND_TECHNICAL_SPIKES.md) | [#39](https://github.com/TronkIshere/Luna-Dust/issues/39) `P1-GATE-01` (+ G0 [#38](https://github.com/TronkIshere/Luna-Dust/issues/38) `P1-GATE-G0`) | 2026-11-20 | Decides ADR-01–05 with evidence. Solana spikes E-12–E-14. |
+| P2 | Core Foundations and First Vertical Slice | AWAITING APPROVAL | [P2 plan](phases/P2_FOUNDATIONS_AND_VERTICAL_SLICE.md) | [#54](https://github.com/TronkIshere/Luna-Dust/issues/54) `P2-GATE-01` | 2026-11-20 | Architecture-neutral until ADR-01 |
+| P3 | Core Gameplay Systems | AWAITING APPROVAL | [P3 plan](phases/P3_CORE_GAMEPLAY_SYSTEMS.md) | [#72](https://github.com/TronkIshere/Luna-Dust/issues/72) `P3-GATE-01` | 2026-11-20 | |
+| P4 | Prototype Integration and Fun Validation | AWAITING APPROVAL | [P4 plan](phases/P4_PROTOTYPE_VALIDATION.md) | [#78](https://github.com/TronkIshere/Luna-Dust/issues/78) `P4-GATE-01` (G1) | 2026-11-20 | |
+| P5 | Online Backend Foundation | AWAITING APPROVAL | [P5 plan](phases/P5_ONLINE_BACKEND_FOUNDATION.md) | [#98](https://github.com/TronkIshere/Luna-Dust/issues/98) `P5-GATE-01` | 2026-11-20 | Platform track may start after P1. Game-specific authority after G1. |
+| P6 | Canto I Production | AWAITING APPROVAL | [P6 plan](phases/P6_CANTO_I_PRODUCTION.md) | [#116](https://github.com/TronkIshere/Luna-Dust/issues/116) `P6-GATE-01` (entry: [#102](https://github.com/TronkIshere/Luna-Dust/issues/102) `P6-GATE-ENTRY`) | 2026-11-20 | Pre-production after G1 + D-34. Pack-dependent work after the entry check. |
+| P7 | Canto I Hardening and Release | AWAITING APPROVAL | [P7 plan](phases/P7_HARDENING_AND_RELEASE.md) | [#126](https://github.com/TronkIshere/Luna-Dust/issues/126) `P7-GATE-G2` (G2) | 2026-11-20 | OQ-05 before any storefront commitment |
+| P8 | Live Operations and Next Canto | AWAITING APPROVAL | [P8 plan](phases/P8_LIVE_OPERATIONS_AND_NEXT_CANTO.md) | [#134](https://github.com/TronkIshere/Luna-Dust/issues/134) `P8-GATE-01` (first cycle) | 2026-11-20 | Ongoing phase. Re-planned per cycle. |
+| P9 | Solana Simulated Integration Module | AWAITING APPROVAL | [P9 plan](phases/P9_SOLANA_SIMULATION.md) | [#144](https://github.com/TronkIshere/Luna-Dust/issues/144) `P9-GATE-01` | 2026-11-20 | Simulation only. Parallel after P5. |
+
+**Implementation status:** no phase has started. No game code, Godot project, Java service, or blockchain code exists in the repository. GitHub issues exist for all planned work (created 2026-11-20), and each has an execution context document ([issue-context/INDEX.md](issue-context/INDEX.md)). None is in progress.

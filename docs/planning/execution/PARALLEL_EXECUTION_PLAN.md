@@ -1,0 +1,88 @@
+# Parallel Execution Plan
+
+> Which issues can proceed simultaneously, what they share, and where they converge. Per-issue dependencies are in [PHASE_ISSUE_INDEX.md](PHASE_ISSUE_INDEX.md) and [ISSUE_DEPENDENCY_GRAPH.md](ISSUE_DEPENDENCY_GRAPH.md). Owners are **roles**, never invented people. Assignments follow [#1](https://github.com/TronkIshere/Luna-Dust/issues/1) `P0-DEC-01`.
+
+## Principles
+
+- Tasks are parallel only if they **do not modify the same shared contract** and do not rely on an unapproved decision.
+- Every group ends in a named integration or gate issue.
+- Shared areas have one owner role (see [GITHUB_WORKFLOW.md](GITHUB_WORKFLOW.md) §8).
+- Parallel sessions work on separate branches (one issue per branch) and hand off through each issue's context document §M ([ISSUE_CONTEXT_WORKFLOW.md](ISSUE_CONTEXT_WORKFLOW.md)). A downstream issue starts only after its prerequisites are **merged and verified**.
+
+## P0
+
+| Group | Parallel tasks | Converges in |
+|-------|---------------|--------------|
+| A | [#1](https://github.com/TronkIshere/Luna-Dust/issues/1) `P0-DEC-01` · [#2](https://github.com/TronkIshere/Luna-Dust/issues/2) `P0-DOC-01` · [#3](https://github.com/TronkIshere/Luna-Dust/issues/3) `P0-ENV-01` · [#4](https://github.com/TronkIshere/Luna-Dust/issues/4) `P0-ENV-02` | — |
+| B | [#5](https://github.com/TronkIshere/Luna-Dust/issues/5) `P0-ENV-03` (after ENV-01) · [#6](https://github.com/TronkIshere/Luna-Dust/issues/6) `P0-PLN-01` (after DEC-01) | [#7](https://github.com/TronkIshere/Luna-Dust/issues/7) `P0-GATE-01` |
+
+## P1
+
+| Group | Parallel tasks | Shared | Converges in |
+|-------|---------------|--------|--------------|
+| Entry | [#8](https://github.com/TronkIshere/Luna-Dust/issues/8) `P1-PLN-01` · [#9](https://github.com/TronkIshere/Luna-Dust/issues/9) `P1-REF-01` | RESEARCH_AND_REFERENCE_PLAN.md (separate sections) | All research/experiments |
+| Research | [#10](https://github.com/TronkIshere/Luna-Dust/issues/10) `P1-GD-R1` · [#11](https://github.com/TronkIshere/Luna-Dust/issues/11) `P1-GD-R2` · [#12](https://github.com/TronkIshere/Luna-Dust/issues/12) `P1-GD-R3` · [#13](https://github.com/TronkIshere/Luna-Dust/issues/13) `P1-BE-R4` · [#14](https://github.com/TronkIshere/Luna-Dust/issues/14) `P1-SOL-R5` · [#15](https://github.com/TronkIshere/Luna-Dust/issues/15) `P1-NAR-R6` | Record template | ADRs, [#37](https://github.com/TronkIshere/Luna-Dust/issues/37) `P1-INT-01` |
+| Godot experiments | [#16](https://github.com/TronkIshere/Luna-Dust/issues/16) `P1-GD-E01` · [#17](https://github.com/TronkIshere/Luna-Dust/issues/17) `P1-GD-E02` · [#18](https://github.com/TronkIshere/Luna-Dust/issues/18) `P1-GD-E03` · [#19](https://github.com/TronkIshere/Luna-Dust/issues/19) `P1-GD-E04` · [#20](https://github.com/TronkIshere/Luna-Dust/issues/20) `P1-GD-E05` · [#21](https://github.com/TronkIshere/Luna-Dust/issues/21) `P1-ART-E06` | — (disposable) | [#31](https://github.com/TronkIshere/Luna-Dust/issues/31) `P1-ADR-02`, [#32](https://github.com/TronkIshere/Luna-Dust/issues/32) `P1-ADR-03`, [#33](https://github.com/TronkIshere/Luna-Dust/issues/33) `P1-ADR-04`, [#38](https://github.com/TronkIshere/Luna-Dust/issues/38) `P1-GATE-G0` |
+| Rules boundary + backend | [#22](https://github.com/TronkIshere/Luna-Dust/issues/22) `P1-RB-E07` · [#23](https://github.com/TronkIshere/Luna-Dust/issues/23) `P1-RB-E08` · [#24](https://github.com/TronkIshere/Luna-Dust/issues/24) `P1-RB-E09` · [#25](https://github.com/TronkIshere/Luna-Dust/issues/25) `P1-BE-E10` · [#26](https://github.com/TronkIshere/Luna-Dust/issues/26) `P1-BE-E11` | E-09 schema draft | [#30](https://github.com/TronkIshere/Luna-Dust/issues/30) `P1-ADR-01`, [#34](https://github.com/TronkIshere/Luna-Dust/issues/34) `P1-ADR-05`, [#35](https://github.com/TronkIshere/Luna-Dust/issues/35) `P1-ADR-07` |
+| Solana spikes | [#27](https://github.com/TronkIshere/Luna-Dust/issues/27) `P1-SOL-E12` · [#28](https://github.com/TronkIshere/Luna-Dust/issues/28) `P1-SOL-E13` · [#29](https://github.com/TronkIshere/Luna-Dust/issues/29) `P1-SOL-E14` | — | [#36](https://github.com/TronkIshere/Luna-Dust/issues/36) `P1-ADR-10` |
+| Decisions | [#30](https://github.com/TronkIshere/Luna-Dust/issues/30) `P1-ADR-01`, then [#31](https://github.com/TronkIshere/Luna-Dust/issues/31) `P1-ADR-02` · [#32](https://github.com/TronkIshere/Luna-Dust/issues/32) `P1-ADR-03` · [#33](https://github.com/TronkIshere/Luna-Dust/issues/33) `P1-ADR-04` · [#34](https://github.com/TronkIshere/Luna-Dust/issues/34) `P1-ADR-05`. [#35](https://github.com/TronkIshere/Luna-Dust/issues/35) `P1-ADR-07` and [#36](https://github.com/TronkIshere/Luna-Dust/issues/36) `P1-ADR-10` independently. | — | [#37](https://github.com/TronkIshere/Luna-Dust/issues/37) `P1-INT-01` → [#39](https://github.com/TronkIshere/Luna-Dust/issues/39) `P1-GATE-01` |
+
+## P2
+
+| Group | Parallel tasks | Shared contract | Converges in |
+|-------|---------------|-----------------|--------------|
+| G1 | [#40](https://github.com/TronkIshere/Luna-Dust/issues/40) `P2-GD-01` · [#45](https://github.com/TronkIshere/Luna-Dust/issues/45) `P2-RL-01` · [#46](https://github.com/TronkIshere/Luna-Dust/issues/46) `P2-DATA-01` · [#44](https://github.com/TronkIshere/Luna-Dust/issues/44) `P2-ART-01` | contract v0, format v0 | — |
+| G2 | [#41](https://github.com/TronkIshere/Luna-Dust/issues/41) `P2-GD-02` · [#42](https://github.com/TronkIshere/Luna-Dust/issues/42) `P2-GD-03` · [#43](https://github.com/TronkIshere/Luna-Dust/issues/43) `P2-GD-04` · [#47](https://github.com/TronkIshere/Luna-Dust/issues/47) `P2-RL-02` · [#48](https://github.com/TronkIshere/Luna-Dust/issues/48) `P2-RL-03` · [#49](https://github.com/TronkIshere/Luna-Dust/issues/49) `P2-RL-04` · [#51](https://github.com/TronkIshere/Luna-Dust/issues/51) `P2-RT-01` | contract v0→v1 (rules owner), schemas (content owner) | [#52](https://github.com/TronkIshere/Luna-Dust/issues/52) `P2-INT-01` |
+| G3 | [#50](https://github.com/TronkIshere/Luna-Dust/issues/50) `P2-ADR-12` → [#53](https://github.com/TronkIshere/Luna-Dust/issues/53) `P2-QA-01` | — | [#54](https://github.com/TronkIshere/Luna-Dust/issues/54) `P2-GATE-01` |
+| Cross-phase | P5 platform track ([#79](https://github.com/TronkIshere/Luna-Dust/issues/79) `P5-ADR-08`, [#80](https://github.com/TronkIshere/Luna-Dust/issues/80) `P5-ADR-06`, [#81](https://github.com/TronkIshere/Luna-Dust/issues/81) `P5-ADR-11`, then BE-01…) | — | [#88](https://github.com/TronkIshere/Luna-Dust/issues/88) `P5-INT-01` |
+
+## P3
+
+| Group | Parallel tasks | Converges in |
+|-------|---------------|--------------|
+| Combat | [#55](https://github.com/TronkIshere/Luna-Dust/issues/55) `P3-RL-01` · [#57](https://github.com/TronkIshere/Luna-Dust/issues/57) `P3-RL-03` · [#58](https://github.com/TronkIshere/Luna-Dust/issues/58) `P3-GD-01`, then [#56](https://github.com/TronkIshere/Luna-Dust/issues/56) `P3-RL-02` | [#59](https://github.com/TronkIshere/Luna-Dust/issues/59) `P3-INT-01` |
+| Exploration | [#60](https://github.com/TronkIshere/Luna-Dust/issues/60) `P3-RL-04` · [#61](https://github.com/TronkIshere/Luna-Dust/issues/61) `P3-RL-05` · [#62](https://github.com/TronkIshere/Luna-Dust/issues/62) `P3-GD-02` | [#63](https://github.com/TronkIshere/Luna-Dust/issues/63) `P3-INT-02` |
+| Mind and consequences | [#64](https://github.com/TronkIshere/Luna-Dust/issues/64) `P3-RL-06` · [#65](https://github.com/TronkIshere/Luna-Dust/issues/65) `P3-GD-03` · [#66](https://github.com/TronkIshere/Luna-Dust/issues/66) `P3-RL-07` · [#67](https://github.com/TronkIshere/Luna-Dust/issues/67) `P3-GD-04` · [#68](https://github.com/TronkIshere/Luna-Dust/issues/68) `P3-QA-01` | [#70](https://github.com/TronkIshere/Luna-Dust/issues/70) `P3-INT-03` |
+| QA | [#69](https://github.com/TronkIshere/Luna-Dust/issues/69) `P3-QA-02` (after RL-01/04/05) | [#71](https://github.com/TronkIshere/Luna-Dust/issues/71) `P3-QA-03` |
+| Cross-phase | [#73](https://github.com/TronkIshere/Luna-Dust/issues/73) `P4-QA-02` (protocol) late in P3. P5 platform track. | — |
+
+## P4
+
+[#74](https://github.com/TronkIshere/Luna-Dust/issues/74) `P4-QA-01` ∥ [#73](https://github.com/TronkIshere/Luna-Dust/issues/73) `P4-QA-02` → [#75](https://github.com/TronkIshere/Luna-Dust/issues/75) `P4-QA-03` → [#76](https://github.com/TronkIshere/Luna-Dust/issues/76) `P4-QA-04` → [#77](https://github.com/TronkIshere/Luna-Dust/issues/77) `P4-DEC-01` → [#78](https://github.com/TronkIshere/Luna-Dust/issues/78) `P4-GATE-01`. The P5 platform track continues. **No game-specific backend work and no content production before G1.**
+
+## P5
+
+| Group | Parallel tasks | Converges in |
+|-------|---------------|--------------|
+| Platform decisions | [#79](https://github.com/TronkIshere/Luna-Dust/issues/79) `P5-ADR-08` · [#80](https://github.com/TronkIshere/Luna-Dust/issues/80) `P5-ADR-06` · [#81](https://github.com/TronkIshere/Luna-Dust/issues/81) `P5-ADR-11` | [#82](https://github.com/TronkIshere/Luna-Dust/issues/82) `P5-BE-01` / [#83](https://github.com/TronkIshere/Luna-Dust/issues/83) `P5-BE-02` / [#84](https://github.com/TronkIshere/Luna-Dust/issues/84) `P5-BE-03` |
+| Platform build | [#84](https://github.com/TronkIshere/Luna-Dust/issues/84) `P5-BE-03` · [#85](https://github.com/TronkIshere/Luna-Dust/issues/85) `P5-BE-04` · [#87](https://github.com/TronkIshere/Luna-Dust/issues/87) `P5-BE-06`, then [#86](https://github.com/TronkIshere/Luna-Dust/issues/86) `P5-BE-05` | [#88](https://github.com/TronkIshere/Luna-Dust/issues/88) `P5-INT-01` |
+| Authority (after G1) | [#90](https://github.com/TronkIshere/Luna-Dust/issues/90) `P5-BE-07` ∥ [#92](https://github.com/TronkIshere/Luna-Dust/issues/92) `P5-GD-01`, then [#91](https://github.com/TronkIshere/Luna-Dust/issues/91) `P5-BE-08`. GD-01 may **start** after [#84](https://github.com/TronkIshere/Luna-Dust/issues/84) `P5-BE-03` + P2 gate (login, tokens, error mapping, retries are client work against the generic platform). It **completes** only after BE-07 (soft dependency: expedition resume). | [#93](https://github.com/TronkIshere/Luna-Dust/issues/93) `P5-INT-02` |
+| Content packs | [#95](https://github.com/TronkIshere/Luna-Dust/issues/95) `P5-DATA-01` → [#96](https://github.com/TronkIshere/Luna-Dust/issues/96) `P5-ADR-04B` (in parallel with authority) | [#97](https://github.com/TronkIshere/Luna-Dust/issues/97) `P5-INT-03` |
+
+## P6
+
+| Group | Parallel tasks | Converges in |
+|-------|---------------|--------------|
+| Decisions | [#99](https://github.com/TronkIshere/Luna-Dust/issues/99) `P6-DEC-21` · [#101](https://github.com/TronkIshere/Luna-Dust/issues/101) `P6-DEC-32` (anytime after P0). [#100](https://github.com/TronkIshere/Luna-Dust/issues/100) `P6-DEC-01` (after G1). | [#102](https://github.com/TronkIshere/Luna-Dust/issues/102) `P6-GATE-ENTRY` |
+| Pre-production (after G1 + D-34, not waiting for P5) | [#103](https://github.com/TronkIshere/Luna-Dust/issues/103) `P6-NAR-01` · [#107](https://github.com/TronkIshere/Luna-Dust/issues/107) `P6-ART-01` · [#108](https://github.com/TronkIshere/Luna-Dust/issues/108) `P6-AUD-01` | [#113](https://github.com/TronkIshere/Luna-Dust/issues/113) `P6-INT-01` |
+| Production (after the entry check) | [#104](https://github.com/TronkIshere/Luna-Dust/issues/104) `P6-DATA-01`, then [#105](https://github.com/TronkIshere/Luna-Dust/issues/105) `P6-RL-01` · [#106](https://github.com/TronkIshere/Luna-Dust/issues/106) `P6-LD-01` · [#109](https://github.com/TronkIshere/Luna-Dust/issues/109) `P6-NAR-02`. Also [#110](https://github.com/TronkIshere/Luna-Dust/issues/110) `P6-GD-01` · [#111](https://github.com/TronkIshere/Luna-Dust/issues/111) `P6-LO-01` · [#112](https://github.com/TronkIshere/Luna-Dust/issues/112) `P6-QA-01`. | [#113](https://github.com/TronkIshere/Luna-Dust/issues/113) `P6-INT-01` → [#114](https://github.com/TronkIshere/Luna-Dust/issues/114) `P6-INT-02` |
+
+## P7
+
+[#117](https://github.com/TronkIshere/Luna-Dust/issues/117) `P7-QA-01` · [#118](https://github.com/TronkIshere/Luna-Dust/issues/118) `P7-QA-02` · [#119](https://github.com/TronkIshere/Luna-Dust/issues/119) `P7-QA-03` · [#120](https://github.com/TronkIshere/Luna-Dust/issues/120) `P7-QA-04` in parallel. [#121](https://github.com/TronkIshere/Luna-Dust/issues/121) `P7-OPS-01` may start after P5. [#122](https://github.com/TronkIshere/Luna-Dust/issues/122) `P7-DEC-05` anytime after P0. All converge in [#124](https://github.com/TronkIshere/Luna-Dust/issues/124) `P7-QA-05` → [#125](https://github.com/TronkIshere/Luna-Dust/issues/125) `P7-INT-01` → [#126](https://github.com/TronkIshere/Luna-Dust/issues/126) `P7-GATE-G2`.
+
+## P8
+
+[#127](https://github.com/TronkIshere/Luna-Dust/issues/127) `P8-OPS-01` · [#129](https://github.com/TronkIshere/Luna-Dust/issues/129) `P8-LO-01` · [#133](https://github.com/TronkIshere/Luna-Dust/issues/133) `P8-NAR-01` in parallel after G2. [#128](https://github.com/TronkIshere/Luna-Dust/issues/128) `P8-DEC-39` anytime after P0. All converge in [#130](https://github.com/TronkIshere/Luna-Dust/issues/130) `P8-INT-01` → [#134](https://github.com/TronkIshere/Luna-Dust/issues/134) `P8-GATE-01`. Then [#132](https://github.com/TronkIshere/Luna-Dust/issues/132) `P8-LO-02` (after [#131](https://github.com/TronkIshere/Luna-Dust/issues/131) `P8-DEC-38`).
+
+## P9 (parallel to P6–P8, capped, never critical path)
+
+[#135](https://github.com/TronkIshere/Luna-Dust/issues/135) `P9-ADR-10` → [#136](https://github.com/TronkIshere/Luna-Dust/issues/136) `P9-SOL-01` ∥ [#139](https://github.com/TronkIshere/Luna-Dust/issues/139) `P9-SOL-04` → [#137](https://github.com/TronkIshere/Luna-Dust/issues/137) `P9-SOL-02` ∥ [#138](https://github.com/TronkIshere/Luna-Dust/issues/138) `P9-SOL-03` → [#140](https://github.com/TronkIshere/Luna-Dust/issues/140) `P9-SOL-05` → [#141](https://github.com/TronkIshere/Luna-Dust/issues/141) `P9-INT-01` → [#142](https://github.com/TronkIshere/Luna-Dust/issues/142) `P9-QA-01` → [#143](https://github.com/TronkIshere/Luna-Dust/issues/143) `P9-DOC-01` → [#144](https://github.com/TronkIshere/Luna-Dust/issues/144) `P9-GATE-01`.
+
+## Critical path to the Canto I release (by hard dependencies)
+
+[#1](https://github.com/TronkIshere/Luna-Dust/issues/1) `P0-DEC-01` → [#6](https://github.com/TronkIshere/Luna-Dust/issues/6) `P0-PLN-01` → [#7](https://github.com/TronkIshere/Luna-Dust/issues/7) `P0-GATE-01` → [#8](https://github.com/TronkIshere/Luna-Dust/issues/8) `P1-PLN-01` → [#22](https://github.com/TronkIshere/Luna-Dust/issues/22) `P1-RB-E07` → [#30](https://github.com/TronkIshere/Luna-Dust/issues/30) `P1-ADR-01` → [#32](https://github.com/TronkIshere/Luna-Dust/issues/32) `P1-ADR-03` → [#37](https://github.com/TronkIshere/Luna-Dust/issues/37) `P1-INT-01` → [#39](https://github.com/TronkIshere/Luna-Dust/issues/39) `P1-GATE-01` → [#45](https://github.com/TronkIshere/Luna-Dust/issues/45) `P2-RL-01` → [#47](https://github.com/TronkIshere/Luna-Dust/issues/47) `P2-RL-02` → [#52](https://github.com/TronkIshere/Luna-Dust/issues/52) `P2-INT-01` → [#53](https://github.com/TronkIshere/Luna-Dust/issues/53) `P2-QA-01` → [#54](https://github.com/TronkIshere/Luna-Dust/issues/54) `P2-GATE-01` → [#55](https://github.com/TronkIshere/Luna-Dust/issues/55) `P3-RL-01` → [#56](https://github.com/TronkIshere/Luna-Dust/issues/56) `P3-RL-02` → [#59](https://github.com/TronkIshere/Luna-Dust/issues/59) `P3-INT-01` → [#63](https://github.com/TronkIshere/Luna-Dust/issues/63) `P3-INT-02` → [#70](https://github.com/TronkIshere/Luna-Dust/issues/70) `P3-INT-03` → [#71](https://github.com/TronkIshere/Luna-Dust/issues/71) `P3-QA-03` → [#72](https://github.com/TronkIshere/Luna-Dust/issues/72) `P3-GATE-01` → [#74](https://github.com/TronkIshere/Luna-Dust/issues/74) `P4-QA-01` → [#75](https://github.com/TronkIshere/Luna-Dust/issues/75) `P4-QA-03` → [#76](https://github.com/TronkIshere/Luna-Dust/issues/76) `P4-QA-04` → [#77](https://github.com/TronkIshere/Luna-Dust/issues/77) `P4-DEC-01` → [#78](https://github.com/TronkIshere/Luna-Dust/issues/78) `P4-GATE-01` → [#90](https://github.com/TronkIshere/Luna-Dust/issues/90) `P5-BE-07` → [#91](https://github.com/TronkIshere/Luna-Dust/issues/91) `P5-BE-08` → [#93](https://github.com/TronkIshere/Luna-Dust/issues/93) `P5-INT-02` → [#94](https://github.com/TronkIshere/Luna-Dust/issues/94) `P5-QA-01` → [#98](https://github.com/TronkIshere/Luna-Dust/issues/98) `P5-GATE-01` → [#102](https://github.com/TronkIshere/Luna-Dust/issues/102) `P6-GATE-ENTRY` → [#104](https://github.com/TronkIshere/Luna-Dust/issues/104) `P6-DATA-01` → [#105](https://github.com/TronkIshere/Luna-Dust/issues/105) `P6-RL-01` → [#113](https://github.com/TronkIshere/Luna-Dust/issues/113) `P6-INT-01` → [#114](https://github.com/TronkIshere/Luna-Dust/issues/114) `P6-INT-02` → [#115](https://github.com/TronkIshere/Luna-Dust/issues/115) `P6-QA-02` → [#116](https://github.com/TronkIshere/Luna-Dust/issues/116) `P6-GATE-01` → [#117](https://github.com/TronkIshere/Luna-Dust/issues/117) `P7-QA-01` → [#124](https://github.com/TronkIshere/Luna-Dust/issues/124) `P7-QA-05` → [#125](https://github.com/TronkIshere/Luna-Dust/issues/125) `P7-INT-01` → [#126](https://github.com/TronkIshere/Luna-Dust/issues/126) `P7-GATE-G2`
+
+**Observation:** after G1, the P5 authority track (expedition lifecycle → settlement → online loop) sits on the critical path before pack-dependent Canto I production. To shorten it:
+- the platform track ([#88](https://github.com/TronkIshere/Luna-Dust/issues/88) `P5-INT-01`) must be finished **before** G1;
+- team pre-production ([#103](https://github.com/TronkIshere/Luna-Dust/issues/103) `P6-NAR-01`, [#107](https://github.com/TronkIshere/Luna-Dust/issues/107) `P6-ART-01`, [#108](https://github.com/TronkIshere/Luna-Dust/issues/108) `P6-AUD-01`) starts immediately after G1 and D-34.
