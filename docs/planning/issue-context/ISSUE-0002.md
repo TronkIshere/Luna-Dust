@@ -146,14 +146,14 @@ Synchronised from the GitHub issue:
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
 - **Status:** IN PROGRESS
-- **Status detail:** evidence for AC 3, 4 and 6 collected against the existing baseline. AC 1, 2 and 5 wait for owner decisions (see Blockers). No baseline files are changed by this branch.
+- **Status detail:** evidence for AC 3, 4 and 6 is collected against the existing baseline. AC 2's archive decision has been made by the owner and applied: README.md marks the archive as historical. AC 1 and AC 5 wait for the owner to confirm the wording (see Blockers).
 - **Started:** 2026-11-21. P0 approval: [owner record on #7](https://github.com/TronkIshere/Luna-Dust/issues/7#issuecomment-7049041263).
 - **Branch:** `docs/2-p0-doc-01` (GITHUB_WORKFLOW.md §4.1). Issue guidance suggests `docs/<issue-number>-planning-baseline`; this branch follows the context-document convention instead.
 - **PR:** —
 - **Last verified commit:** `08582e5` (`origin/master` at branch time; the published baseline).
 - **Merged commit:** —
 - **Work completed:** evidence collection only. The baseline itself reached `master` as the direct push `08582e5` (2026-11-20), not through a PR.
-- **Files changed:** this §M only.
+- **Files changed:** `README.md` (archive paragraph only); this §M.
 - **Tests run and results** (all against `08582e5`, 2026-11-21):
   - `python scripts/planning/issue_context.py check` (online) → `context documents: 144 · checked: 144 · GitHub: 144 issues fetched · errors: 0 · warnings: 0`, exit 0. Its built-in relative-link check covers README.md and docs/**.
   - Session link checker (not committed; relative file links plus GitHub heading-anchor slugs, code spans and fences excluded) over README.md + docs/**/*.md → `files scanned: 191 · relative links: 4049 · broken files: 0 · broken anchors: 0`. Self-tested first on a fixture with one planted broken file link and one broken anchor: both reported.
@@ -167,18 +167,20 @@ Synchronised from the GitHub issue:
   - AC 3 (links resolve): evidence ready (both link checks above, 0 broken). The verification method also asks for a GitHub page link or screenshot, which the reviewer supplies.
   - AC 4 (5-issue spot check): evidence ready (API results above). Same screenshot note.
   - AC 6 (`issue_context.py check` 0 errors on master): evidence ready (online run above on `08582e5`).
-  - AC 2 (master contents): README.md, docs/*.md, docs/planning/** (incl. issue-context/) and scripts/planning/ are present on `08582e5`. The "archive decision is applied" part is open: the owner has not decided whether docs/archive/v1 stays.
+  - AC 2 (master contents): README.md, docs/*.md, docs/planning/** (incl. issue-context/) and scripts/planning/ are present on `08582e5`.
+    - Archive decision (owner, 2026-11-21): **keep** docs/archive/v1, clearly marked as historical and not the current source of truth.
+    - Applied on this branch: the README.md paragraph says archived, historical, non-authoritative and not to be deleted. The old "feel free to delete them" is removed. docs/archive/v1/README.md already opens with an `ARCHIVED — superseded on 2026-11-20 … Non-authoritative` banner, so it is unchanged (docs/archive/** is out of scope).
+    - AC 2 is met on `master` only after this branch merges. A GitHub link for the owner's decision is pending: it is part of the proposed #2 comment.
   - AC 1 (owner authorization record) and AC 5 (reviewed and merged via PR): **not met.** They need owner decisions.
 - **Final interfaces and contracts:** —
 - **Known limitations / remaining work:** AC 3/4 screenshots, if the reviewer wants them. Re-run AC 6 on master if `master` moves before acceptance.
 - **Blockers (owner-only):**
   1. AC 1: a dated record of the owner's authorization to publish the baseline (decision document entry + owner comment).
   2. AC 5: the baseline was pushed directly (`08582e5`), not reviewed and merged through a PR. The owner decides whether to accept this as a recorded deviation or how to satisfy AC 5.
-  3. AC 2: keep or remove docs/archive/v1.
-  4. Review: no non-author reviewer exists. Pending the owner's reviewer policy (prepared in #1).
-- **Decisions made during execution:** none. Nothing in AC 1, 2 or 5 was inferred.
+  3. Review: Hybrid policy (GITHUB_WORKFLOW §5.1 in PR #149, not yet merged). With no independent qualified reviewer, the owner documents a solo-review exception. Merge authorization is separate.
+- **Decisions made during execution:** owner decision, 2026-11-21: "Keep `docs/archive/v1`. Clearly mark it as archived/historical and not the current source of truth. Do not delete it." Nothing about AC 1 or AC 5 was inferred or recorded as authorized.
 - **Downstream implications:** #7 `P0-GATE-01` AC 1 needs this issue accepted. C-13 is present on `08582e5` (docs/OPEN_QUESTIONS_AND_DECISIONS.md §0, §1).
-- **Next exact action:** the owner rules on Blockers 1–3. Then open the PR with "Refs #2" and this evidence (the PR, once merged, could itself serve as the AC 5 review path, if the owner accepts that).
+- **Next exact action:** the owner confirms or edits the proposed AC 1/AC 5 wording and posts it on #2. A session then records it in this §M with the comment link. The owner authorizes pushing this branch and opening its PR (`Refs #2`).
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; no prerequisite contexts; the documents in §C
 
 ### Upstream change notices
@@ -190,3 +192,4 @@ Synchronised from the GitHub issue:
 | Date | Session summary |
 |---|---|
 | 2026-11-21 | Branch `docs/2-p0-doc-01` from `08582e5`. Collected AC 3/4/6 evidence (0 broken links/anchors, 5-issue spot check, online check 0 errors). AC 1/2/5 left for the owner. No PR opened yet. |
+| 2026-11-21 | Recorded and applied the owner's archive decision (keep docs/archive/v1 as historical) in README.md. Prepared the AC 1/AC 5 wording for the owner to confirm, not recorded. Branch not pushed. |
