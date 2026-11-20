@@ -149,7 +149,7 @@ Synchronised from the GitHub issue:
 - **Status detail:** all owner decisions for AC 1, 2 and 5 are recorded ([owner comment, 2026-11-21](https://github.com/TronkIshere/Luna-Dust/issues/2#issuecomment-7049403358)). Evidence for AC 3, 4 and 6 is collected. Remaining: push this branch, open the PR, review under GITHUB_WORKFLOW §5.1, and the owner's merge authorization.
 - **Started:** 2026-11-21. P0 approval: [owner record on #7](https://github.com/TronkIshere/Luna-Dust/issues/7#issuecomment-7049041263).
 - **Branch:** `docs/2-p0-doc-01` (GITHUB_WORKFLOW.md §4.1). Issue guidance suggests `docs/<issue-number>-planning-baseline`; this branch follows the context-document convention instead.
-- **PR:** —
+- **PR:** [#150](https://github.com/TronkIshere/Luna-Dust/pull/150) (draft, `Refs #2`)
 - **Last verified commit:** `08582e5` (`origin/master` at branch time; the published baseline).
 - **Merged commit:** —
 - **Work completed:** evidence collection only. The baseline itself reached `master` as the direct push `08582e5` (2026-11-20), not through a PR.
