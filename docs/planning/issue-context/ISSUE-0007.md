@@ -200,22 +200,25 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `docs/7-p0-gate-01`)
-- **PR:** —
-- **Last verified commit:** —
+- **Status:** BLOCKED
+- **Status detail:** the gate cannot be evaluated until #1–#6 meet their AC. This branch and PR #148 hold the P0 approval record and will carry the gate evidence later (owner decision, 2026-11-21).
+- **Started:** 2026-11-21. The branch was created to record the owner's P0 approval, not as gate work.
+- **Branch:** `docs/7-p0-approval`, from `08582e5`.
+  - **Deviation 1 (name):** the convention would be `docs/7-p0-gate-01`. Kept, because renaming would close PR #148.
+  - **Deviation 2 (readiness):** the branch was created on 2026-11-21 while the hard prerequisites #1–#6 were all open. GITHUB_WORKFLOW §4.2 ("create a branch only when … the issue is Ready") and the §6.3 check "the linked issue was Ready at branch time" therefore **do not pass**. This is recorded as a historical deviation, not rewritten. Before any merge, the owner decides whether to accept it with evidence (owner decision of 2026-11-21: re-evaluate once #1–#6 are complete). A second #7 branch is not created.
+- **PR:** [#148](https://github.com/TronkIshere/Luna-Dust/pull/148), draft, `Refs #7`. It stays unmerged until every gate condition is met. It is not merged just to record `P0 → IN PROGRESS`.
+- **Last verified commit:** `08582e5` (`origin/master` at branch time)
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
+- **Work completed:** PHASE_STATUS.md P0 row set to `IN PROGRESS` with a link to the [owner approval record](https://github.com/TronkIshere/Luna-Dust/issues/7#issuecomment-7049041263) (commit `be7879f`). No gate evidence yet.
+- **Files changed:** `docs/planning/PHASE_STATUS.md` (P0 row and implementation-status line); this §M.
 - **Tests run and results:** —
-- **AC status:** 0/7 verified
+- **AC status:** 0/7 verified. Every AC depends on #1–#6.
 - **Final interfaces and contracts:** —
 - **Known limitations / remaining work:** —
 - **Blockers:** #1 open, #2 open, #3 open, #4 open, #5 open, #6 open
-- **Decisions made during execution:** —
+- **Decisions made during execution:** owner decisions, 2026-11-21: P0 approved (record linked above), and PR #148 is the #7 gate PR (kept as a draft until the gate conditions are met).
 - **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #1, #2, #3, #4, #5, #6 are open. Do not create a branch.
+- **Next exact action:** wait for #1–#6. Then rebase or merge `master` into this branch, add the gate evidence per AC, and have the owner rule on Deviation 2 before review and merge.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0001.md, ISSUE-0002.md, ISSUE-0003.md, ISSUE-0004.md, ISSUE-0005.md, ISSUE-0006.md; the documents in §C
 
 ### Upstream change notices
@@ -226,4 +229,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-21 | Branch `docs/7-p0-approval` (PR #148) recorded P0 approval in PHASE_STATUS. Owner made #148 the #7 gate PR. Recorded the name and readiness deviations. PR set back to draft. |
