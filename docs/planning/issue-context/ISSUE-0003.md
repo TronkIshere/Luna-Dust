@@ -152,23 +152,23 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/3-p0-env-01`)
-- **PR:** —
-- **Last verified commit:** —
+- **Status:** IN REVIEW
+- **Started:** 2026-11-21
+- **Branch:** `feature/issue-3-repository-conventions` (name requested by the owner for this session; differs from the §4.1 pattern `feature/3-p0-env-01`, so `git branch -a --list "*/3-*"` does not find it — search `*issue-3*`)
+- **PR:** pending (opened right after the first commit; link recorded in the next commit)
+- **Last verified commit:** `08582e5` (`origin/master` at branch time)
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/6 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** none
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Run CLAUDE_SESSION_STARTUP.md for #3, confirm Ready, then create `feature/3-p0-env-01`.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; no prerequisite contexts; the documents in §C
+- **Work completed:** CONTRIBUTING.md (summary of GITHUB_WORKFLOW.md: issues, branches, PRs/review, merging authority, Definition of Done; §6 reference-code licence policy restating RESEARCH_AND_REFERENCE_PLAN.md §1). Four issue templates (task, experiment, decision, integration) with the backlog section structure and an "Execution context" section. PR template with linked issue, AC evidence, tests run, documents updated, contract notes, external-code declaration and a "Context document §M updated" checkbox. GITHUB_WORKFLOW.md header now links the delivered files and states that workflow changes are made there first.
+- **Files changed:** `CONTRIBUTING.md` (new); `.github/ISSUE_TEMPLATE/{task,experiment,decision,integration}.md` (new); `.github/pull_request_template.md` (new); `docs/planning/execution/GITHUB_WORKFLOW.md` (header paragraph); this document (§M).
+- **Tests run and results:** `python scripts/planning/issue_context.py check --offline` → 144 checked, 0 errors, 0 warnings. Relative-link and heading-anchor check over CONTRIBUTING.md, GITHUB_WORKFLOW.md and the PR template → 0 broken. Every repository path quoted in the templates exists. `## ` headings of all four templates diffed against issue #3's body → identical (11 sections, in order). No CI exists yet (#5).
+- **AC status:** 0/6 verified by a reviewer. Prepared: AC 3, 5, 6 (document inspection, see PR body). AC 1, 2 need screenshots of the new-issue chooser and a pre-filled PR — GitHub reads templates from the default branch, so they can only be shown after merge. AC 4 needs a non-author review and the owner's merge.
+- **Final interfaces and contracts:** none (conventions only).
+- **Known limitations / remaining work:** `docs/planning/issue-context/INDEX.md` Handoff column for #3 not updated (rebuild with `issue_context.py index` after merge, to avoid conflicts with the parallel #4 branch). Task template carries no default type label (the type varies). After #1, record merge-authorised roles in CONTRIBUTING.md §4.
+- **Blockers:** none for review. Merge needs the repository owner (GITHUB_WORKFLOW.md §6.1).
+- **Decisions made during execution:** P0 approved by the owner in the session of 2026-11-21 (owner's message; not yet recorded on #7 or in PHASE_STATUS.md, which still shows AWAITING APPROVAL). No ADR or owner decision made.
+- **Downstream implications:** #5 (CI) can reference CONTRIBUTING.md and the PR template's "Tests and checks run" section. #7 gate evidence: this PR plus post-merge screenshots for AC 1–2.
+- **Next exact action:** Reviewer inspects AC 3/5/6; owner merges (squash). After merge: screenshot the issue chooser and a pre-filled PR for AC 1–2, set §M `DONE` with the merged commit, rebuild INDEX.md, comment on #5 and #7.
+- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; CONTRIBUTING.md; GITHUB_WORKFLOW.md §5–§6
 
 ### Upstream change notices
 
@@ -178,4 +178,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-21 | Verified Ready (no blockers; P0 approved by owner in session). Created branch in a separate worktree, delivered CONTRIBUTING.md, 4 issue templates, PR template, GITHUB_WORKFLOW.md header. Offline check and link check pass. PR opened for review. |

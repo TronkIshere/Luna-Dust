@@ -1,0 +1,66 @@
+---
+name: Integration
+about: Wire two or more merged upstream issues together and verify the combined AC
+title: "[<KEY>] <summary>"
+labels: [type:integration]
+---
+
+<!-- Structure mirrors the existing backlog issues. Workflow: docs/planning/execution/GITHUB_WORKFLOW.md. Add exactly one phase:P* label and the phase milestone. See docs/planning/execution/INTEGRATION_CHECKPOINTS.md. -->
+
+**Key:** `<KEY>` · **Phase:** <P#> — <phase name> · **Workstream:** <workstream> · **Type:** integration · **Estimate:** <S/M/L> — provisional until team capacity (OQ-32) is confirmed
+**Phase plan:** `docs/planning/phases/<PHASE_PLAN>.md` · **Dependency graph:** `docs/planning/execution/ISSUE_DEPENDENCY_GRAPH.md`
+
+## Execution context
+- **Context document:** `docs/planning/issue-context/ISSUE-<NNNN>.md` — create it with `python scripts/planning/issue_context.py generate <N>` after opening this issue. It is the execution and handoff packet: prerequisite outputs, contracts, files, AC verification, tests and the maintained handoff state (§M).
+- **Start a session with:** `docs/planning/execution/CLAUDE_SESSION_STARTUP.md`.
+- **Keep it current:** update §M when work starts, at milestones and before closing (`docs/planning/execution/ISSUE_CONTEXT_WORKFLOW.md`).
+
+## Context
+<Which upstream issues converge here and why they must be verified together.>
+
+## Objective
+<The combined behaviour that must work on the integrated build.>
+
+## Scope
+**Included**
+- 
+
+**Excluded**
+- 
+
+**Boundary:** do not expand beyond this scope or the phase scope. Raise a new issue for discovered work.
+
+## Prerequisites
+- <#N `KEY` — what it must deliver first, or "None">
+
+## Implementation guidance
+- Do not implement details that depend on unresolved ADRs. Check `docs/planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md` for current decision status.
+- Upstream PRs merge to master first. Integrate on a short-lived integration branch from master; fix defects in the owning area by small PRs that reference this issue.
+
+## Deliverables
+- 
+
+## Acceptance Criteria
+- [ ] 
+
+## Definition of Done
+- [ ] All Acceptance Criteria above are checked, each with linked evidence (PR, test output, report or comment)
+- [ ] Required tests and checks ran and passed (CI link), where applicable
+- [ ] Deliverables exist at the stated locations
+- [ ] Reviewed and approved by at least one person other than the author
+- [ ] Documentation updated: <documents>
+- [ ] Integration requirements satisfied (see Dependencies → Integration checkpoint)
+- [ ] Issues listed under **Blocks** are notified with a comment when this issue is accepted
+- [ ] Context document §M updated with the final state (PR, merged commit, tests, final interfaces, downstream implications): `docs/planning/issue-context/ISSUE-<NNNN>.md`
+
+## Dependencies
+- **Blocked by:** —
+- **Blocks:** —
+- **Can run in parallel with:** —
+- **Integration checkpoint:** —
+- Native GitHub "blocked by" relationships mirror the hard, decision, integration and gate dependencies above. Soft dependencies are recorded only in this body.
+
+## Branch and PR
+- Branch: integration work uses `integration/<issue-number>-<issue-key-lowercase>`. Create it **only when work starts** and every hard prerequisite is accepted.
+- PR: target `master` (or the integration branch named in the integration issue). Include `Closes #<this issue>`, fill the PR template, CI green, ≥ 1 approving review. Never merge incomplete work to unblock another issue.
+- Workflow: `docs/planning/execution/GITHUB_WORKFLOW.md`.
