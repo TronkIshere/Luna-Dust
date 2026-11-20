@@ -209,12 +209,19 @@ Synchronised from the GitHub issue:
 - **PR:** [#148](https://github.com/TronkIshere/Luna-Dust/pull/148), draft, `Refs #7`. It stays unmerged until every gate condition is met. It is not merged just to record `P0 → IN PROGRESS`.
 - **Last verified commit:** `08582e5` (`origin/master` at branch time)
 - **Merged commit:** —
-- **Work completed:** PHASE_STATUS.md P0 row set to `IN PROGRESS` with a link to the [owner approval record](https://github.com/TronkIshere/Luna-Dust/issues/7#issuecomment-7049041263) (commit `be7879f`). No gate evidence yet.
-- **Files changed:** `docs/planning/PHASE_STATUS.md` (P0 row and implementation-status line); this §M.
+- **Work completed:**
+  - PHASE_STATUS.md P0 row set to `IN PROGRESS` with a link to the [owner approval record](https://github.com/TronkIshere/Luna-Dust/issues/7#issuecomment-7049041263) (commit `be7879f`).
+  - D12 (Project Owner, 2026-11-21): stale "awaiting review / nothing approved / no phase has started" wording fixed in README.md:22, ROADMAP.md:4, PHASE_BREAKDOWN.md:3 and P0 plan line 4. The P1–P9 plans are still marked as awaiting approval, because only the Phase Breakdown and the P0 plan were approved.
+  - No gate evidence yet.
+- **Files changed:** `docs/planning/PHASE_STATUS.md`, `README.md` (line 22), `docs/ROADMAP.md` (line 4), `docs/planning/PHASE_BREAKDOWN.md` (line 3), `docs/planning/phases/P0_ALIGNMENT_AND_ENVIRONMENT.md` (line 4), this §M.
 - **Tests run and results:** —
 - **AC status:** 0/7 verified. Every AC depends on #1–#6.
 - **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
+- **Known limitations / remaining work:**
+  - **Workflow check on Deviation 2:** GITHUB_WORKFLOW defines no exception mechanism for §4.2 branch readiness. Its only recorded-exception mechanism is §5's direct-push list. So the Project Owner cannot waive §4.2 under the current workflow text.
+  - **Smallest compliant remediation, once #1–#6 are closed and #7 is Ready:** close #148 unmerged, delete `docs/7-p0-approval`, and create `docs/7-p0-gate-01` from `master`, carrying the same changes. There is still only one live branch for #7, and §4.2 is met.
+  - **Alternative:** amend GITHUB_WORKFLOW to allow a recorded readiness deviation. That is a policy change of its own.
+  - Either way it is a Project Owner choice at gate time. The current decision (keep #148) stands until then.
 - **Blockers:** #1 open, #2 open, #3 open, #4 open, #5 open, #6 open
 - **Decisions made during execution:** owner decisions, 2026-11-21: P0 approved (record linked above), and PR #148 is the #7 gate PR (kept as a draft until the gate conditions are met).
 - **Downstream implications:** —
@@ -230,3 +237,4 @@ Synchronised from the GitHub issue:
 | Date | Session summary |
 |---|---|
 | 2026-11-21 | Branch `docs/7-p0-approval` (PR #148) recorded P0 approval in PHASE_STATUS. Owner made #148 the #7 gate PR. Recorded the name and readiness deviations. PR set back to draft. |
+| 2026-11-21 | D12 stale-wording fixes committed. Recorded that the workflow has no exception mechanism for §4.2, and the smallest compliant remediation. |
