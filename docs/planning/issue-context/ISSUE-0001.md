@@ -157,7 +157,7 @@ Synchronised from the GitHub issue:
 - **Status detail:** the draft decision record is prepared in a draft PR. Everything else waits for the owner's answers to OQ-32 (owner-only decision).
 - **Started:** 2026-11-21. P0 approval: [owner record on #7](https://github.com/TronkIshere/Luna-Dust/issues/7#issuecomment-7049041263).
 - **Branch:** `docs/1-p0-dec-01` (worktree `D:/MiniProject/Luna-Dust-issue-1`)
-- **PR:** draft PR, `Refs #1` (number in the session log)
+- **PR:** [#149](https://github.com/TronkIshere/Luna-Dust/pull/149) (draft, `Refs #1`)
 - **Last verified commit:** `08582e5` (`origin/master` at branch time)
 - **Merged commit:** —
 - **Work completed:** draft OQ-32 decision record in docs/OPEN_QUESTIONS_AND_DECISIONS.md §3.1. It has an options and consequences table with each row's source in the existing plan, plus blank owner-only fields: team capacity by role (people, full-/part-time, weekly hours, experience with Godot 4, Java servers, PostgreSQL and Solana), machines for #4, decision ownership by role, reviewer and merge policy, PA-3 keep/replace, phases to re-plan, and the decision line.
@@ -189,4 +189,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| 2026-11-21 | Branch `docs/1-p0-dec-01` from `08582e5`. Drafted the OQ-32 decision record (§3.1) with blank owner fields. Opened a draft PR with Refs #1. No decision recorded. |
+| 2026-11-21 | Branch `docs/1-p0-dec-01` from `08582e5`. Drafted the OQ-32 decision record (§3.1) with blank owner fields. Opened draft PR #149 (Refs #1). No decision recorded. |
