@@ -145,22 +145,40 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `docs/2-p0-doc-01`)
+- **Status:** IN PROGRESS
+- **Status detail:** evidence for AC 3, 4 and 6 collected against the existing baseline. AC 1, 2 and 5 wait for owner decisions (see Blockers). No baseline files are changed by this branch.
+- **Started:** 2026-11-21. P0 approval: [owner record on #7](https://github.com/TronkIshere/Luna-Dust/issues/7#issuecomment-7049041263).
+- **Branch:** `docs/2-p0-doc-01` (GITHUB_WORKFLOW.md §4.1). Issue guidance suggests `docs/<issue-number>-planning-baseline`; this branch follows the context-document convention instead.
 - **PR:** —
-- **Last verified commit:** —
+- **Last verified commit:** `08582e5` (`origin/master` at branch time; the published baseline).
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/6 verified
+- **Work completed:** evidence collection only. The baseline itself reached `master` as the direct push `08582e5` (2026-11-20), not through a PR.
+- **Files changed:** this §M only.
+- **Tests run and results** (all against `08582e5`, 2026-11-21):
+  - `python scripts/planning/issue_context.py check` (online) → `context documents: 144 · checked: 144 · GitHub: 144 issues fetched · errors: 0 · warnings: 0`, exit 0. Its built-in relative-link check covers README.md and docs/**.
+  - Session link checker (not committed; relative file links plus GitHub heading-anchor slugs, code spans and fences excluded) over README.md + docs/**/*.md → `files scanned: 191 · relative links: 4049 · broken files: 0 · broken anchors: 0`. Self-tested first on a fixture with one planted broken file link and one broken anchor: both reported.
+  - GitHub spot check, `gh api repos/TronkIshere/Luna-Dust/contents/<path>?ref=08582e5`, up to 4 docs/scripts paths from each of 5 issue bodies:
+    - #1 `P0-DEC-01`: OPEN_QUESTIONS_AND_DECISIONS.md, planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md, planning/PHASE_BREAKDOWN.md, planning/execution/CLAUDE_SESSION_STARTUP.md → all `file`
+    - #9 `P1-REF-01`: planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md, planning/RESEARCH_AND_REFERENCE_PLAN.md, planning/execution/CLAUDE_SESSION_STARTUP.md, planning/execution/GITHUB_WORKFLOW.md → all `file`
+    - #30 `P1-ADR-01`: OPEN_QUESTIONS_AND_DECISIONS.md, TECHNICAL_ARCHITECTURE.md, planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md, planning/execution/CLAUDE_SESSION_STARTUP.md → all `file`
+    - #82: planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md, planning/execution/CLAUDE_SESSION_STARTUP.md, planning/execution/GITHUB_WORKFLOW.md → `file`. `docs/DEVELOPMENT_ENVIRONMENT.md` → 404, expected: it is a planned deliverable of #4 (PR #147), listed under #82's "Documentation updated", not a baseline document.
+    - #144 `P9-GATE-01`: planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md, planning/PHASE_STATUS.md, planning/execution/CLAUDE_SESSION_STARTUP.md, planning/execution/GITHUB_WORKFLOW.md → all `file`
+- **AC status:** 0/6 verified by a reviewer.
+  - AC 3 (links resolve): evidence ready (both link checks above, 0 broken). The verification method also asks for a GitHub page link or screenshot, which the reviewer supplies.
+  - AC 4 (5-issue spot check): evidence ready (API results above). Same screenshot note.
+  - AC 6 (`issue_context.py check` 0 errors on master): evidence ready (online run above on `08582e5`).
+  - AC 2 (master contents): README.md, docs/*.md, docs/planning/** (incl. issue-context/) and scripts/planning/ are present on `08582e5`. The "archive decision is applied" part is open: the owner has not decided whether docs/archive/v1 stays.
+  - AC 1 (owner authorization record) and AC 5 (reviewed and merged via PR): **not met.** They need owner decisions.
 - **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** none
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Run CLAUDE_SESSION_STARTUP.md for #2, confirm Ready, then create `docs/2-p0-doc-01`.
+- **Known limitations / remaining work:** AC 3/4 screenshots, if the reviewer wants them. Re-run AC 6 on master if `master` moves before acceptance.
+- **Blockers (owner-only):**
+  1. AC 1: a dated record of the owner's authorization to publish the baseline (decision document entry + owner comment).
+  2. AC 5: the baseline was pushed directly (`08582e5`), not reviewed and merged through a PR. The owner decides whether to accept this as a recorded deviation or how to satisfy AC 5.
+  3. AC 2: keep or remove docs/archive/v1.
+  4. Review: no non-author reviewer exists. Pending the owner's reviewer policy (prepared in #1).
+- **Decisions made during execution:** none. Nothing in AC 1, 2 or 5 was inferred.
+- **Downstream implications:** #7 `P0-GATE-01` AC 1 needs this issue accepted. C-13 is present on `08582e5` (docs/OPEN_QUESTIONS_AND_DECISIONS.md §0, §1).
+- **Next exact action:** the owner rules on Blockers 1–3. Then open the PR with "Refs #2" and this evidence (the PR, once merged, could itself serve as the AC 5 review path, if the owner accepts that).
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; no prerequisite contexts; the documents in §C
 
 ### Upstream change notices
@@ -171,4 +189,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-21 | Branch `docs/2-p0-doc-01` from `08582e5`. Collected AC 3/4/6 evidence (0 broken links/anchors, 5-issue spot check, online check 0 errors). AC 1/2/5 left for the owner. No PR opened yet. |
