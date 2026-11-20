@@ -129,7 +129,7 @@
 | If no independent qualified reviewer is available | The owner may do a documented self-review. It includes: the repository review checklist; evidence for the relevant AC; test and validation results; scope and dependency checks; and an explicit owner review comment that names it a solo-review exception and explains why independent review was unavailable. It does not create a GitHub approving review and must not be presented as one. |
 | Return to the default | When independent reviewers become available, independent review is the default again. The exception is not permanent permission to skip available reviewers. |
 | Who may merge | Unchanged: the existing merge-authorization policy ([GITHUB_WORKFLOW §6.1](planning/execution/GITHUB_WORKFLOW.md#61-who-may-merge)). The owner explicitly authorizes each merge. |
-| Which roles count as "qualified reviewer" | *(owner, open)* Depends on the decision-ownership and team answers above. |
+| Qualified independent reviewer | Decided 2026-11-21: "A qualified independent reviewer is someone other than the PR author who has sufficient knowledge to evaluate the change's scope, relevant acceptance criteria, design, security implications where applicable, and validation evidence. The reviewer does not need merge permission." |
 
 **PA-3** *(owner)*: kept / replaced. Reason: ___
 

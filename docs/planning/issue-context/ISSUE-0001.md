@@ -164,6 +164,7 @@ Synchronised from the GitHub issue:
   - Draft OQ-32 decision record in docs/OPEN_QUESTIONS_AND_DECISIONS.md §3.1: options and consequences with sources, and blank owner fields.
   - 2026-11-21: recorded the owner's Hybrid reviewer-policy decision in §3.1. It supersedes an earlier, unrecorded selection of pure solo review, which is not implemented.
   - Wrote the policy into GITHUB_WORKFLOW.md: new §5.1 (default, exception, evidence, return to default, and how the DoD wording is read), plus §3.2, §5, §6.1 and §6.3 aligned to it.
+  - 2026-11-21: added the owner's definition of a qualified independent reviewer, word for word, to GITHUB_WORKFLOW §5.1 and §3.1 (it replaces the open "which roles count" row). The Hybrid policy is unchanged.
 - **Files changed:**
   - `docs/OPEN_QUESTIONS_AND_DECISIONS.md`: §3.1 only. The OQ-32 row and PA-3 are unchanged.
   - `docs/planning/execution/GITHUB_WORKFLOW.md`: §3.2, §5, new §5.1, §6.1, §6.3.
@@ -182,13 +183,13 @@ Synchronised from the GitHub issue:
   - flag the phases to re-plan.
   PHASE_BREAKDOWN.md is not touched yet.
 - **Blockers:** owner-only:
-  - the remaining OQ-32 answers: team capacity, roles, availability, experience, machines, decision-owner roles, which roles count as a qualified reviewer, PA-3, and phases to re-plan.
+  - the remaining OQ-32 answers: team capacity, roles, availability, experience, machines, decision-owner roles, PA-3, and phases to re-plan.
   - The reviewer policy is no longer a blocker: Hybrid permits a documented owner self-review while no independent reviewer exists.
-- **Decisions made during execution:** owner decision, 2026-11-21: Hybrid review policy (GITHUB_WORKFLOW §5.1). Recorded as the owner stated it. Claude made no decision and inferred no other answer.
+- **Decisions made during execution:** owner decisions, 2026-11-21: the Hybrid review policy, and the definition of a qualified independent reviewer (both in GITHUB_WORKFLOW §5.1 and §3.1). Recorded as the owner stated it. Claude made no decision and inferred no other answer.
 - **Downstream implications:**
   - Unblocks #6 `P0-PLN-01` (capacity) and #4 AC 1/2/4 (machine list). It is input to #7.
   - The Hybrid policy, once merged, gives every PR a documented review path (GITHUB_WORKFLOW §5.1).
-  - PR #146 (#3) adds CONTRIBUTING.md, issue templates and a PR template that say "≥ 1 approving review" with no mention of the exception. §5.1's "Where other documents say approved" clause covers them. Aligning their wording is reported to the owner and is not done here.
+  - PR #146 (#3) adds CONTRIBUTING.md, issue templates and a PR template that say "≥ 1 approving review" with no mention of the exception. §5.1's "Where other documents say approved" clause covers them. **Deferred by owner decision (2026-11-21):** align CONTRIBUTING.md §3/§4, the four issue templates (DoD line, PR line) and the PR template (review line plus a separate merge-authorization line) with §5.1, after #146 merges, on a new branch from `master`. #146 stays unmodified while it is open. No follow-up branch exists yet.
   - The §M records of #3 (PR #146) and #4 (PR #147) list "no independent reviewer" as a blocker. They can use §5.1 after this merges.
 - **Next exact action:** the owner reviews this PR's §5.1 wording, answers the remaining *(owner)* fields of §3.1 (or states them on #1), and separately authorizes the merge.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; no prerequisite contexts; the documents in §C
@@ -203,3 +204,4 @@ Synchronised from the GitHub issue:
 |---|---|
 | 2026-11-21 | Branch `docs/1-p0-dec-01` from `08582e5`. Drafted the OQ-32 decision record (§3.1) with blank owner fields. Opened draft PR #149 (Refs #1). No decision recorded. |
 | 2026-11-21 | Recorded the owner's Hybrid reviewer-policy decision (§3.1) and wrote it into GITHUB_WORKFLOW §5.1. §3.2, §5, §6.1 and §6.3 aligned. The 144 context documents are not rewritten: §5.1 defines how their DoD wording is read. |
+| 2026-11-21 | Added the owner's qualified-reviewer definition (§5.1, §3.1). Recorded the #146 wording alignment as deferred until #146 merges. |

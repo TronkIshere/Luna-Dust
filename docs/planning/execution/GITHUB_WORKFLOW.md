@@ -107,6 +107,8 @@ Owner decision, 2026-11-21, recorded under OQ-32 ([OPEN_QUESTIONS_AND_DECISIONS.
 
 **Default: independent review.**
 
+**Qualified independent reviewer** (owner definition, 2026-11-21): A qualified independent reviewer is someone other than the PR author who has sufficient knowledge to evaluate the change's scope, relevant acceptance criteria, design, security implications where applicable, and validation evidence. The reviewer does not need merge permission.
+
 - When an independent qualified reviewer is available, every PR needs at least one approving review from someone other than its author.
 - The PR author cannot approve their own PR through GitHub's approving-review mechanism.
 
