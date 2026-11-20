@@ -1,0 +1,3 @@
+# Environment check outputs (docs/DEVELOPMENT_ENVIRONMENT.md)
+/build/
+.godot/

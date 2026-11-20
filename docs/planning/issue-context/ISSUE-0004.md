@@ -155,23 +155,62 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/4-p0-env-02`)
-- **PR:** —
-- **Last verified commit:** —
+- **Status:** BLOCKED
+- **Status detail:** the guide and config are in a draft PR for review. Per-machine verification (AC 1, 2, 4) is blocked on #1.
+- **Started:** 2026-11-21. The owner approved the Phase Breakdown and the P0 plan in a chat message on 2026-11-21. That approval is not yet recorded in PHASE_STATUS.md or on #7; this issue does not own those.
+- **Branch:** `feature/issue-4-developer-environment`. The owner named this branch; it replaces the planned `feature/4-p0-env-02`.
+- **PR:** see the session log (draft; `Refs #4`, not `Closes #4`, because AC 1, 2 and 4 are open)
+- **Last verified commit:** branch HEAD at PR creation (based on `08582e5`)
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/5 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** none
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Run CLAUDE_SESSION_STARTUP.md for #4, confirm Ready, then create `feature/4-p0-env-02`.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; no prerequisite contexts; the documents in §C
+- **Work completed:**
+  - Setup guide with pinned versions, each checked 2026-11-21 against the official release API.
+  - Verbatim verification commands per OS (Windows PowerShell + WSL2 for Solana, Linux bash).
+  - Dev-only PostgreSQL Compose file.
+  - Java hello-world and empty Godot project used by the checks.
+  - Search command for keys and public endpoints (AC 3).
+  - Per-machine checklist template and an empty machine register.
+- **Files changed:**
+  - `docs/DEVELOPMENT_ENVIRONMENT.md` (new)
+  - `docker-compose.dev.yml` (new)
+  - `scripts/env-check/HelloWorld.java` (new)
+  - `scripts/env-check/godot-empty/project.godot` (new)
+  - `.gitignore` (new: `/build/`, `.godot/`)
+  - this §M
+- **Tests run and results** (authoring workstation AM-1, Windows 11; **not** a registered team machine):
+  - `docker compose -f docker-compose.dev.yml config --quiet` → exit 0.
+  - D1–D6 run verbatim in PowerShell → all PASS.
+    - Docker 29.3.1, Compose v5.1.0.
+    - Container healthy; `select version()` → `PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5)`.
+    - `down` → exit 0.
+  - J3–J4 run verbatim → PASS, but on JDK 21.0.2. J1–J2 FAIL: the installed version is not the pinned Temurin 25.0.5.1+2.
+  - G1–G3 NOT RUN: Godot is not installed, and running a downloaded portable binary was not permitted in the session.
+  - S1–S7 NOT RUN: no WSL2 Ubuntu distribution on the machine.
+  - §4.5 search → no output, exit 1 (PASS).
+  - `python scripts/planning/issue_context.py check --issue 4 --offline` → 0 errors, 0 warnings.
+- **AC status:** 1/5 verified with evidence, pending reviewer confirmation.
+  - **AC 3:** search output in the guide §4.5 / §5.3 → met.
+  - **AC 5:** pinned versions and verification dates in the guide §2 → met.
+  - **AC 1, 2, 4:** NOT MET. The machine register is empty until #1, and no registered machine has run the checklist.
+- **Final interfaces and contracts:**
+  - Local PostgreSQL on `127.0.0.1:5432`: database `luna_dev`, user `luna`, password `luna-dev-only`. Throwaway values, dev only.
+  - Compose project `luna-dust-dev`, service `postgres`.
+- **Known limitations / remaining work:**
+  1. Each registered machine runs §4 verbatim and adds a §5.3 entry.
+  2. AM-1 still needs Temurin 25, Godot 4.7.2 and WSL2 Ubuntu 24.04 + Solana 4.4.1, if it becomes a registered machine.
+  3. The Godot G2 headless command is untested on any machine.
+- **Blockers:**
+  - #1 (OQ-32) is OPEN, so there is no machine register (AC 1, 2, 4).
+  - Recording P0 approval in PHASE_STATUS.md / #7 is owner work, outside #4.
+- **Decisions made during execution** (within #4 scope; the reviewer may change them):
+  - Pins: Godot 4.7.2 standard, Temurin 25.0.5.1+2, `postgres:18.7` (not 19.0), Agave 4.4.1.
+  - No build tool is documented (ADR-08 stays open).
+  - Windows runs Solana in WSL2 Ubuntu 24.04.
+- **Downstream implications:**
+  - #5 CI can reuse `docker-compose.dev.yml` and the version pins.
+  - P1 spikes connect to the database values above.
+  - The PostgreSQL major version may be revisited by ADR-06.
+- **Next exact action:** after #1 is accepted, fill the §5.1 register, run §4 on each machine, add the entries, then switch the PR to `Closes #4` and mark it ready.
+- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; `docs/DEVELOPMENT_ENVIRONMENT.md`; ISSUE-0001.md §M
 
 ### Upstream change notices
 
@@ -181,4 +220,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-21 | P0 approved by owner (chat). Guide, compose, checks written; Docker + Java commands validated on AM-1; Godot/Solana/machine verification outstanding (#1). Draft PR opened. |
