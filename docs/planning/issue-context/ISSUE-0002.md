@@ -146,7 +146,7 @@ Synchronised from the GitHub issue:
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
 - **Status:** IN PROGRESS
-- **Status detail:** evidence for AC 3, 4 and 6 is collected against the existing baseline. AC 2's archive decision has been made by the owner and applied: README.md marks the archive as historical. AC 1 and AC 5 wait for the owner to confirm the wording (see Blockers).
+- **Status detail:** all owner decisions for AC 1, 2 and 5 are recorded ([owner comment, 2026-11-21](https://github.com/TronkIshere/Luna-Dust/issues/2#issuecomment-7049403358)). Evidence for AC 3, 4 and 6 is collected. Remaining: push this branch, open the PR, review under GITHUB_WORKFLOW §5.1, and the owner's merge authorization.
 - **Started:** 2026-11-21. P0 approval: [owner record on #7](https://github.com/TronkIshere/Luna-Dust/issues/7#issuecomment-7049041263).
 - **Branch:** `docs/2-p0-doc-01` (GITHUB_WORKFLOW.md §4.1). Issue guidance suggests `docs/<issue-number>-planning-baseline`; this branch follows the context-document convention instead.
 - **PR:** —
@@ -170,17 +170,18 @@ Synchronised from the GitHub issue:
   - AC 2 (master contents): README.md, docs/*.md, docs/planning/** (incl. issue-context/) and scripts/planning/ are present on `08582e5`.
     - Archive decision (owner, 2026-11-21): **keep** docs/archive/v1, clearly marked as historical and not the current source of truth.
     - Applied on this branch: the README.md paragraph says archived, historical, non-authoritative and not to be deleted. The old "feel free to delete them" is removed. docs/archive/v1/README.md already opens with an `ARCHIVED — superseded on 2026-11-20 … Non-authoritative` banner, so it is unchanged (docs/archive/** is out of scope).
-    - AC 2 is met on `master` only after this branch merges. A GitHub link for the owner's decision is pending: it is part of the proposed #2 comment.
-  - AC 1 (owner authorization record) and AC 5 (reviewed and merged via PR): **not met.** They need owner decisions.
+    - AC 2 is met on `master` only after this branch merges. Owner decision link: [owner comment](https://github.com/TronkIshere/Luna-Dust/issues/2#issuecomment-7049403358), item 3.
+  - AC 1 (authorization): evidence ready. The owner's dated, retroactive authorization of publishing `08582e5` is in the [owner comment](https://github.com/TronkIshere/Luna-Dust/issues/2#issuecomment-7049403358), item 1.
+  - AC 5 (reviewed and merged via PR): `08582e5` was not merged through a PR. The owner explicitly accepted this as a historical deviation under the GITHUB_WORKFLOW §5 planning-baseline exception, linked to the AC 1 authorization ([owner comment](https://github.com/TronkIshere/Luna-Dust/issues/2#issuecomment-7049403358), item 2). The exception does not cover later baseline changes, and this branch's own changes go through a PR under §5.1. The reviewer judges whether the recorded deviation satisfies AC 5.
 - **Final interfaces and contracts:** —
 - **Known limitations / remaining work:** AC 3/4 screenshots, if the reviewer wants them. Re-run AC 6 on master if `master` moves before acceptance.
-- **Blockers (owner-only):**
-  1. AC 1: a dated record of the owner's authorization to publish the baseline (decision document entry + owner comment).
-  2. AC 5: the baseline was pushed directly (`08582e5`), not reviewed and merged through a PR. The owner decides whether to accept this as a recorded deviation or how to satisfy AC 5.
-  3. Review: Hybrid policy (GITHUB_WORKFLOW §5.1 in PR #149, not yet merged). With no independent qualified reviewer, the owner documents a solo-review exception. Merge authorization is separate.
-- **Decisions made during execution:** owner decision, 2026-11-21: "Keep `docs/archive/v1`. Clearly mark it as archived/historical and not the current source of truth. Do not delete it." Nothing about AC 1 or AC 5 was inferred or recorded as authorized.
+- **Blockers:** no owner decision is outstanding for #2. Still needed:
+  - the owner's authorization to push this branch and open its PR;
+  - review under GITHUB_WORKFLOW §5.1 (PR #149, not yet merged);
+  - a separate merge authorization.
+- **Decisions made during execution:** the owner's decisions of 2026-11-21, posted word for word as the [owner comment on #2](https://github.com/TronkIshere/Luna-Dust/issues/2#issuecomment-7049403358): (1) retroactive authorization of `08582e5`; (2) the direct push accepted as a historical deviation under GITHUB_WORKFLOW §5, not applying to later changes; (3) keep docs/archive/v1 as historical material. Claude inferred no decision.
 - **Downstream implications:** #7 `P0-GATE-01` AC 1 needs this issue accepted. C-13 is present on `08582e5` (docs/OPEN_QUESTIONS_AND_DECISIONS.md §0, §1).
-- **Next exact action:** the owner confirms or edits the proposed AC 1/AC 5 wording and posts it on #2. A session then records it in this §M with the comment link. The owner authorizes pushing this branch and opening its PR (`Refs #2`).
+- **Next exact action:** the owner authorizes pushing `docs/2-p0-doc-01` and opening a draft PR (`Refs #2`). After the merge, re-run `issue_context.py check` on master for AC 6.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; no prerequisite contexts; the documents in §C
 
 ### Upstream change notices
@@ -193,3 +194,4 @@ Synchronised from the GitHub issue:
 |---|---|
 | 2026-11-21 | Branch `docs/2-p0-doc-01` from `08582e5`. Collected AC 3/4/6 evidence (0 broken links/anchors, 5-issue spot check, online check 0 errors). AC 1/2/5 left for the owner. No PR opened yet. |
 | 2026-11-21 | Recorded and applied the owner's archive decision (keep docs/archive/v1 as historical) in README.md. Prepared the AC 1/AC 5 wording for the owner to confirm, not recorded. Branch not pushed. |
+| 2026-11-21 | Posted the owner's confirmed AC 1/2/5 decisions word for word on #2 ([comment](https://github.com/TronkIshere/Luna-Dust/issues/2#issuecomment-7049403358)) and linked them in §M. Branch not pushed. |
