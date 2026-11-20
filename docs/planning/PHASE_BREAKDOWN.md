@@ -310,8 +310,23 @@ flowchart LR
 
 ## 8. Timeline assumptions (unverified, not a commitment)
 
-- **Team (PA-3, OQ-32):** 4–6 FTE. At least 1 Godot-focused developer, at least 1 Java-focused developer, 1–2 artists, a designer/writer, and part-time audio and production. Mixed experience is assumed.
-- **Critical path to the Canto I release:** P0+P1+P2+P3+P4+P6+P7 ≈ **45–70 weeks (~11–17 months)**, assuming P5 fits within P2–P6 and G1 passes without a pivot.
+- **Team (OQ-32, §3.1 of OPEN_QUESTIONS_AND_DECISIONS):** **a small team** (Project Owner, 2026-11-21). No qualified independent reviewer is available. One registered machine (AM-1). The Project Owner holds every decision-owner role. Headcount, weekly hours and experience: **PENDING OWNER INPUT**.
+- **PA-3 (4–6 FTE) is replaced** (Project Owner decision D7, "Replan"). Every estimate below that was sized for 4–6 FTE is **superseded** until it is re-estimated.
+- **Former critical path, sized for PA-3 (superseded):** P0+P1+P2+P3+P4+P6+P7 ≈ 45–70 weeks (~11–17 months), assuming P5 fits within P2–P6 and G1 passes without a pivot.
+
+**Small-team re-plan (planning assumption, not confirmed).** Until the headcount and hours are known, the existing rule "durations scale with the inverse of the FTE ratio" is applied to the PA-3 midpoint of 5 FTE. The result is a mechanical range, not an estimate or a commitment:
+
+| Effective capacity (assumption) | Scale factor vs 5 FTE | Former 45–70 weeks becomes |
+|---|---|---|
+| 3 FTE | ×1.7 | ≈ 75–117 weeks |
+| 2 FTE | ×2.5 | ≈ 113–175 weeks |
+| 1 FTE | ×5 | ≈ 225–350 weeks |
+
+Consequences that hold for any small team (derived from the phase plans):
+- **Sequential, not parallel:** the P1 research areas and experiments; P5 platform work alongside P2–P6; P9 alongside P5+. With one person per skill, the parallel tracks join the critical path.
+- **Still parallelizable:** only work that needs no shared person, such as automated CI runs while someone works on design. Nothing else is assumed parallel.
+- **Candidates to reduce or defer** (recommendations only; each is a Project Owner decision): the P1 Solana spikes E-12–E-14 (standalone and time-boxed, so they can move to the end of P1 or later); P9 until after Canto I; a narrower Canto I envelope at D-34.
+- The P1 time-box and the P1 owner assignments are set by #6 `P0-PLN-01` from the confirmed capacity. P1 does not start until #7 `P0-GATE-01` passes.
 - **Not yet reflected, re-estimate after OQ-32 and P1:**
   - the ADR-01 outcome (B adds roughly 6–10 weeks plus ongoing cost);
   - corrective P3/P4 iterations (+6–10 weeks each);

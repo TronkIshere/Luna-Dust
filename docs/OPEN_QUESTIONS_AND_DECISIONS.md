@@ -61,7 +61,7 @@
 
 | ID | Question | Recommendation | Class |
 |----|----------|----------------|-------|
-| OQ-32 | Team size, roles, availability, experience | Answer honestly. It sizes P1 and all estimates. | **P0 blocker** |
+| OQ-32 | Team size, roles, availability, experience | Answer honestly. It sizes P1 and all estimates. | **P0 blocker**: partly answered, see §3.1 |
 | OQ-02 | Client language | Folded into **ADR-02** | Evidence point: end of P1 |
 | OQ-03 | Backend stack | Language confirmed (C-13). Framework → **ADR-08**. Rules boundary → **ADR-01**. | Evidence point: end of P1 / P5 platform start |
 | OQ-40 | Is an account and online connection required for Canto I? | Provisionally yes (PA-1) | Evidence point: P5 detailed planning |
@@ -80,9 +80,19 @@
 | OQ-10 | Bound Dust vs. single currency | A non-tradable credit | Deferred |
 | OQ-33 | Real-calendar lunar phases | Real calendar | Deferred |
 
-### 3.1 OQ-32 decision record — DRAFT, awaiting the owner
+### 3.1 OQ-32 decision record
 
-> **Status: OPEN, with one part decided.** The reviewer policy was decided by the owner on 2026-11-21 (below). Everything else is open. Prepared 2026-11-21 for [#1](https://github.com/TronkIshere/Luna-Dust/issues/1) `P0-DEC-01`. **This is not a decision.** Every field marked *(owner)* is left blank on purpose. Only the owner fills them in (owner-only decision). PA-3 (§4) and the OQ-32 row above stay unchanged until the owner answers. Record roles, not personal data.
+> **Status: OPEN, partly answered.** The Project Owner's answers of 2026-11-21 are recorded below, quoted as given. OQ-32 is **not resolved** while any field marked `PENDING OWNER INPUT` remains. Record roles, not personal data.
+
+**Project Owner answers** (2026-11-21, decision maker: Project Owner)
+
+| Field | Answer (as given) | Status |
+|---|---|---|
+| D3: team capacity | "Small team" | Confirmed **category only**. No headcount, roles per person, hours or experience given. |
+| Qualified independent reviewer available | "None currently available" | Confirmed. The solo-review exception of the review policy applies (C-14, §1; [#151](https://github.com/TronkIshere/Luna-Dust/issues/151)). The policy text itself lives there, not here (decision D8). |
+| D4: machine register | "AM-1 only" | Confirmed |
+| D6: decision owners | "Project Owner owns all decision-owner responsibilities" | Confirmed |
+| D7: PA-3 | "Replan" | Confirmed. PA-3 is replaced (§4). The re-plan direction is in [PHASE_BREAKDOWN §8](planning/PHASE_BREAKDOWN.md#8-timeline-assumptions-unverified-not-a-commitment). |
 
 **Options and consequences.** The consequences are taken from the existing plan. They are not recommendations.
 
@@ -93,49 +103,47 @@
 | has no Godot or no Java capability | P0 replanning trigger. Team learning-curve risk: P1 is sized from OQ-32, with pairing on unfamiliar areas. Under ADR-01 A/C, Java rules work competes with Java backend work. | [P0 plan §2](planning/phases/P0_ALIGNMENT_AND_ENVIRONMENT.md#2-scope), [PHASE_BREAKDOWN §9](planning/PHASE_BREAKDOWN.md#9-capacity-and-timeline-risks) |
 | has less art capacity than PA-3 | Art production risk: P6 slips. Mitigations: validate the pipeline at G0, fallback scaling, early asset budget. | [PHASE_BREAKDOWN §9](planning/PHASE_BREAKDOWN.md#9-capacity-and-timeline-risks) |
 | is larger than PA-3 | More P1 areas can run in parallel. Estimates are re-done after OQ-32 and P1, not before. | [PHASE_BREAKDOWN §8](planning/PHASE_BREAKDOWN.md#8-timeline-assumptions-unverified-not-a-commitment) |
-| has only one contributor, who is also the owner | The rows above apply as relevant. Also, the rule "≥ 1 approving review by someone other than the author" cannot be met, so the reviewer policy below must cover it. | [GITHUB_WORKFLOW §5–§6.1](planning/execution/GITHUB_WORKFLOW.md) |
+| has only one contributor, who is also the owner | The rows above apply as relevant. Also, the rule "≥ 1 approving review by someone other than the author" cannot be met, so the review policy covers it: C-14 (§1), [#151](https://github.com/TronkIshere/Luna-Dust/issues/151). | [GITHUB_WORKFLOW §5–§6.1](planning/execution/GITHUB_WORKFLOW.md) |
 
-**Team capacity** *(owner)*. One row per role.
+**Team capacity.** The confirmed category is "Small team". One row per role.
 
 | Role | People | Full-/part-time | Weekly hours | Godot 4 | Java servers | PostgreSQL | Solana |
 |---|---|---|---|---|---|---|---|
-| Godot development | | | | | | | |
-| Java development | | | | | | | |
-| Art | | | | | | | |
-| Design / writing | | | | | | | |
-| Audio | | | | | | | |
-| Production | | | | | | | |
+| Godot development | PENDING OWNER INPUT | PENDING OWNER INPUT | PENDING OWNER INPUT | PENDING OWNER INPUT | PENDING OWNER INPUT | PENDING OWNER INPUT | PENDING OWNER INPUT |
+| Java development | PENDING OWNER INPUT | PENDING OWNER INPUT | PENDING OWNER INPUT | PENDING OWNER INPUT | PENDING OWNER INPUT | PENDING OWNER INPUT | PENDING OWNER INPUT |
+| Art | PENDING OWNER INPUT | PENDING OWNER INPUT | PENDING OWNER INPUT | PENDING OWNER INPUT | PENDING OWNER INPUT | PENDING OWNER INPUT | PENDING OWNER INPUT |
+| Design / writing | PENDING OWNER INPUT | PENDING OWNER INPUT | PENDING OWNER INPUT | PENDING OWNER INPUT | PENDING OWNER INPUT | PENDING OWNER INPUT | PENDING OWNER INPUT |
+| Audio | PENDING OWNER INPUT | PENDING OWNER INPUT | PENDING OWNER INPUT | PENDING OWNER INPUT | PENDING OWNER INPUT | PENDING OWNER INPUT | PENDING OWNER INPUT |
+| Production | PENDING OWNER INPUT | PENDING OWNER INPUT | PENDING OWNER INPUT | PENDING OWNER INPUT | PENDING OWNER INPUT | PENDING OWNER INPUT | PENDING OWNER INPUT |
 
-**Machines to verify for [#4](https://github.com/TronkIshere/Luna-Dust/issues/4) `P0-ENV-02`** *(owner)*
+**Machines to verify for [#4](https://github.com/TronkIshere/Luna-Dust/issues/4) `P0-ENV-02`** (Project Owner: "AM-1 only")
 
-| Role | OS and version | Will run the Solana validator (Y/N) |
-|---|---|---|
-| | | |
+| Machine | Role | OS and version | Runs the Solana validator |
+|---|---|---|---|
+| AM-1 | Project Owner's authoring workstation | Windows 11 Home Single Language 10.0.26300, x64 (read-only inventory, 2026-11-21) | Yes: required by #4 AC 1 on every registered machine |
 
-**Decision ownership** *(owner, by role)*
+**Decision ownership** (Project Owner: "Project Owner owns all decision-owner responsibilities")
 
 | Decision area | Decision-owner role |
 |---|---|
-| ADR-01…ADR-12 | |
-| Owner-only decisions | |
-| Gate acceptance G1 / G2 | |
-| Other phase gates | |
+| ADR-01…ADR-12 | Project Owner |
+| Owner-only decisions | Project Owner |
+| Gate acceptance G1 / G2 | Project Owner |
+| Other phase gates | Project Owner |
 
-**Reviewer and merge policy: DECIDED, Hybrid** (owner, 2026-11-21). Full rules: [GITHUB_WORKFLOW §5.1](planning/execution/GITHUB_WORKFLOW.md#51-review-policy-hybrid). This supersedes an earlier, unrecorded selection of a pure solo-review policy, which must not be implemented.
+**PA-3:** replaced. Reason: Project Owner decision D7, "Replan", for a small team. New text in §4.
 
-| Item | Owner's decision |
-|---|---|
-| Default | Independent review. When an independent qualified reviewer is available, every PR needs at least one approving review from someone other than its author. The author cannot approve their own PR through GitHub's approving-review mechanism. |
-| If no independent qualified reviewer is available | The owner may do a documented self-review. It includes: the repository review checklist; evidence for the relevant AC; test and validation results; scope and dependency checks; and an explicit owner review comment that names it a solo-review exception and explains why independent review was unavailable. It does not create a GitHub approving review and must not be presented as one. |
-| Return to the default | When independent reviewers become available, independent review is the default again. The exception is not permanent permission to skip available reviewers. |
-| Who may merge | Unchanged: the existing merge-authorization policy ([GITHUB_WORKFLOW §6.1](planning/execution/GITHUB_WORKFLOW.md#61-who-may-merge)). The owner explicitly authorizes each merge. |
-| Qualified independent reviewer | Decided 2026-11-21: "A qualified independent reviewer is someone other than the PR author who has sufficient knowledge to evaluate the change's scope, relevant acceptance criteria, design, security implications where applicable, and validation evidence. The reviewer does not need merge permission." |
+**Phases flagged for re-planning:** every phase estimate in PHASE_BREAKDOWN §8, and the P1 time-box (set by [#6](https://github.com/TronkIshere/Luna-Dust/issues/6) `P0-PLN-01`). This follows from the §8 scaling rule and the P0 replanning trigger. It is not a separate owner decision.
 
-**PA-3** *(owner)*: kept / replaced. Reason: ___
+**Still needed before OQ-32 can be resolved** (all `PENDING OWNER INPUT`):
+1. headcount;
+2. which roles each person covers (by role, no names);
+3. full- or part-time, and weekly hours;
+4. experience with Godot 4, Java servers, PostgreSQL and Solana.
 
-**Phases flagged for re-planning** (filled in once the answers above exist): ___
+These feed #1 AC 3 and the #6 capacity check.
 
-**Decision:** date ___ · decision-maker role ___ · owner's statement (link) ___
+**Decision:** OQ-32 is not resolved yet. Partial answers: 2026-11-21, Project Owner.
 
 ## 4. Provisional assumptions
 
@@ -143,7 +151,7 @@
 |----|-----------|-------------|
 | PA-1 | Canto I is online-only with an account | OQ-40 (P5 planning) |
 | ~~PA-2~~ | ~~Client, Rules Engine, and server share .NET/C#~~ | **Withdrawn** (C-13). No rules boundary is assumed (ADR-01). |
-| PA-3 | A team of 4–6 FTE (at least 1 Godot dev, at least 1 Java dev, 1–2 artists, designer/writer, part-time audio and production) | OQ-32 (P0) |
+| PA-3 | ~~A team of 4–6 FTE (at least 1 Godot dev, at least 1 Java dev, 1–2 artists, designer/writer, part-time audio and production)~~ **Replaced** (Project Owner, D7 "Replan", 2026-11-21). Confirmed: a **small team**; no qualified independent reviewer; one machine, AM-1. Headcount, hours and experience: PENDING OWNER INPUT. Planning assumption, not confirmed: [PHASE_BREAKDOWN §8](planning/PHASE_BREAKDOWN.md#8-timeline-assumptions-unverified-not-a-commitment). | OQ-32 (P0), §3.1 |
 | PA-4 | The Canto I envelope fits ≈ 1 hour and 16–24 weeks of production | D-34 (P6 entry) |
 | PA-5 | Godot desktop builds meet the PC-first target | E-06 / P1 |
 

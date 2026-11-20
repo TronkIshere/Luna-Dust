@@ -154,45 +154,41 @@ Synchronised from the GitHub issue:
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
 - **Status:** BLOCKED
-- **Status detail:** the reviewer-policy part of OQ-32 is decided: Hybrid, owner, 2026-11-21. It is recorded in §3.1 and in GITHUB_WORKFLOW §5.1. Everything else waits for the owner's answers to OQ-32 (owner-only decision).
+- **Status detail:** the Project Owner answered D3, D4, D6, D7 and reviewer availability on 2026-11-21 (recorded in OPEN_QUESTIONS §3.1). OQ-32 stays **open**: the headcount, roles per person, hours and experience are PENDING OWNER INPUT.
 - **Started:** 2026-11-21. P0 approval: [owner record on #7](https://github.com/TronkIshere/Luna-Dust/issues/7#issuecomment-7049041263).
-- **Branch:** `docs/1-p0-dec-01` (worktree `D:/MiniProject/Luna-Dust-issue-1`)
+- **Branch:** `docs/1-p0-dec-01`
 - **PR:** [#149](https://github.com/TronkIshere/Luna-Dust/pull/149) (draft, `Refs #1`)
-- **Last verified commit:** `08582e5` (`origin/master` at branch time)
+- **Last verified commit:** `08582e5` (`origin/master` at branch time; still the current master)
 - **Merged commit:** —
 - **Work completed:**
-  - Draft OQ-32 decision record in docs/OPEN_QUESTIONS_AND_DECISIONS.md §3.1: options and consequences with sources, and blank owner fields.
-  - 2026-11-21: recorded the owner's Hybrid reviewer-policy decision in §3.1. It supersedes an earlier, unrecorded selection of pure solo review, which is not implemented.
-  - Wrote the policy into GITHUB_WORKFLOW.md: new §5.1 (default, exception, evidence, return to default, and how the DoD wording is read), plus §3.2, §5, §6.1 and §6.3 aligned to it.
-  - 2026-11-21: added the owner's definition of a qualified independent reviewer, word for word, to GITHUB_WORKFLOW §5.1 and §3.1 (it replaces the open "which roles count" row). The Hybrid policy is unchanged.
-- **Files changed:**
-  - `docs/OPEN_QUESTIONS_AND_DECISIONS.md`: §3.1 only. The OQ-32 row and PA-3 are unchanged.
-  - `docs/planning/execution/GITHUB_WORKFLOW.md`: §3.2, §5, new §5.1, §6.1, §6.3.
-  - This §M.
-- **Tests run and results:** see the PR body for the latest run. Commands: `python scripts/planning/issue_context.py check --issue 1 --offline`, `python scripts/planning/issue_context.py check --offline`, plus a session link and anchor checker over README.md + docs/** (not committed).
-- **AC status:** 0/6 verified.
-  - AC 5 (options and consequences) is prepared in §3.1 for review.
-  - AC 4 (decision owners named by role): partly addressed. The review fallback names the owner role. The decision-owner roles for ADRs and owner-only decisions are still blank.
-  - AC 1–3 and AC 6 need the owner's remaining answers.
+  - OQ-32 decision record (OPEN_QUESTIONS §3.1): the Project Owner's answers as given, the options and consequences table, the remaining PENDING fields, AM-1 as the only machine, and Project Owner for every decision-owner role.
+  - PA-3 (§4) replaced per D7. OQ-32 row marked "partly answered".
+  - PHASE_BREAKDOWN §8: small-team re-plan, with assumptions labelled, a scaling table, sequential/parallel consequences and reduce/defer candidates.
+  - Hybrid review policy **removed** from this PR (commit `8302b11`). It moved to #151 / PR #152 by decision D8. Nothing about the policy remains in this diff.
+- **Files changed:** `docs/OPEN_QUESTIONS_AND_DECISIONS.md` (§3.1, §3 OQ-32 row, §4 PA-3), `docs/planning/PHASE_BREAKDOWN.md` (§8), this §M.
+- **Tests run and results:** `python scripts/planning/issue_context.py check --offline` and the session link and anchor checker. Results are in the PR #149 body for the latest commit.
+- **AC status:**
+
+| AC | Status | Evidence | Remaining action |
+|---|---|---|---|
+| 1. OQ-32 resolved with date and role | PENDING | §3.1, partial answers dated 2026-11-21, Project Owner | Owner supplies the PENDING fields |
+| 2. PA-3 updated or kept with reason | PASS (pending review) | §4 PA-3 "Replaced" (D7) | Owner review |
+| 3. P1 areas and experiments matchable to a role with capacity | BLOCKED | Capacity numbers are PENDING | Owner input, then #6 |
+| 4. Decision owners named by role | PASS (pending review) | §3.1 Decision ownership: Project Owner for all | Owner review |
+| 5. Options and consequences summarised | PASS (pending review) | §3.1 options table | Owner review |
+| 6. Decision recorded by the owner with date | PENDING | Partial answers are recorded from the owner's statement. Final resolution waits for the PENDING fields. | Owner input |
+
 - **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** after the owner answers:
-  - record the answers word for word, with date and role, in §3.1;
-  - mark OQ-32 resolved;
-  - update or keep PA-3, with a reason;
-  - update PHASE_BREAKDOWN §8;
-  - flag the phases to re-plan.
-  PHASE_BREAKDOWN.md is not touched yet.
-- **Blockers:** owner-only:
-  - the remaining OQ-32 answers: team capacity, roles, availability, experience, machines, decision-owner roles, PA-3, and phases to re-plan.
-  - The reviewer policy is no longer a blocker: Hybrid permits a documented owner self-review while no independent reviewer exists.
-- **Decisions made during execution:** owner decisions, 2026-11-21: the Hybrid review policy, and the definition of a qualified independent reviewer (both in GITHUB_WORKFLOW §5.1 and §3.1). Recorded as the owner stated it. Claude made no decision and inferred no other answer.
+- **Known limitations / remaining work:** after the PENDING fields arrive: record them, mark OQ-32 resolved, and refine §8 with real capacity. #6 then sets the P1 time-box.
+- **Blockers:** owner input. The precise question is in the PR #149 body.
+- **Decisions made during execution:** none by Claude. Project Owner decisions recorded (2026-11-21): D3 "Small team"; reviewer availability "None currently available"; D4 "AM-1 only"; D6 "Project Owner owns all decision-owner responsibilities"; D7 "Replan"; D8 split the policy into #151.
 - **Downstream implications:**
-  - Unblocks #6 `P0-PLN-01` (capacity) and #4 AC 1/2/4 (machine list). It is input to #7.
-  - The Hybrid policy, once merged, gives every PR a documented review path (GITHUB_WORKFLOW §5.1).
-  - PR #146 (#3) adds CONTRIBUTING.md, issue templates and a PR template that say "≥ 1 approving review" with no mention of the exception. §5.1's "Where other documents say approved" clause covers them. **Deferred by owner decision (2026-11-21):** align CONTRIBUTING.md §3/§4, the four issue templates (DoD line, PR line) and the PR template (review line plus a separate merge-authorization line) with §5.1, after #146 merges, on a new branch from `master`. #146 stays unmodified while it is open. No follow-up branch exists yet.
-  - The §M records of #3 (PR #146) and #4 (PR #147) list "no independent reviewer" as a blocker. They can use §5.1 after this merges.
-- **Next exact action:** the owner reviews this PR's §5.1 wording, answers the remaining *(owner)* fields of §3.1 (or states them on #1), and separately authorizes the merge.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; no prerequisite contexts; the documents in §C
+  - #4: register = AM-1 only.
+  - #6: capacity check waits for the PENDING fields. Every owner role is Project Owner.
+  - Every PR uses the solo-review exception while no reviewer is available (#151).
+  - The P1 time-box and phase estimates must be re-planned.
+- **Next exact action:** the Project Owner gives the four PENDING items (headcount, roles per person, full-/part-time and hours, experience). A session records them in §3.1, resolves OQ-32 and marks PR #149 ready for the owner's review.
+- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; OPEN_QUESTIONS §3.1 and §4; PHASE_BREAKDOWN §8
 
 ### Upstream change notices
 
@@ -205,3 +201,4 @@ Synchronised from the GitHub issue:
 | 2026-11-21 | Branch `docs/1-p0-dec-01` from `08582e5`. Drafted the OQ-32 decision record (§3.1) with blank owner fields. Opened draft PR #149 (Refs #1). No decision recorded. |
 | 2026-11-21 | Recorded the owner's Hybrid reviewer-policy decision (§3.1) and wrote it into GITHUB_WORKFLOW §5.1. §3.2, §5, §6.1 and §6.3 aligned. The 144 context documents are not rewritten: §5.1 defines how their DoD wording is read. |
 | 2026-11-21 | Added the owner's qualified-reviewer definition (§5.1, §3.1). Recorded the #146 wording alignment as deferred until #146 merges. |
+| 2026-11-21 | Recorded the Project Owner's answers D3/D4/D6/D7 and reviewer availability. Replaced PA-3. Small-team re-plan in §8. Removed the Hybrid policy (moved to #151 / PR #152). OQ-32 still open. |
