@@ -156,11 +156,11 @@ Synchronised from the GitHub issue:
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
 - **Status:** BLOCKED
-- **Status detail:** the guide and config are in a draft PR for review. Per-machine verification (AC 1, 2, 4) is blocked on #1.
+- **Status detail:** the machine register is now AM-1 only (Project Owner D4, 2026-11-21). AM-1 does not pass yet: Godot and Solana were never run, and Java is not the pinned version. AC 1, 2 and 4 are open until the Project Owner installs the pinned tools and runs §4 verbatim on AM-1.
 - **Started:** 2026-11-21. The owner approved the Phase Breakdown and the P0 plan in a chat message on 2026-11-21. That approval is not yet recorded in PHASE_STATUS.md or on #7; this issue does not own those.
 - **Branch:** `feature/issue-4-developer-environment` (the owner named it at the start).
   - **Deviation:** the repository convention is `feature/4-p0-env-02`.
-  - **Not renamed:** GitHub cannot change an open PR's head branch, so renaming would close #147 and need a replacement PR (that is how #3's PR #145 closed). The rename waits for the owner's decision.
+  - **Not renamed:** a rename would close #147 and need a replacement PR. The Project Owner's instruction of 2026-11-21 is not to close and recreate PRs for cosmetic branch names, so the name stays as a recorded deviation.
 - **PR:** [#147](https://github.com/TronkIshere/Luna-Dust/pull/147) (draft; `Refs #4`, not `Closes #4`, because AC 1, 2 and 4 are open)
 - **Last verified commit:** `c5cd6ec` (implementation).
   - Later commits change only this §M.
@@ -180,7 +180,7 @@ Synchronised from the GitHub issue:
   - `scripts/env-check/godot-empty/project.godot` (new)
   - `.gitignore` (new: `/build/`, `.godot/`)
   - this §M
-- **Tests run and results** (authoring workstation AM-1, Windows 11; **not** a registered team machine):
+- **Tests run and results** (AM-1, Windows 11; registered 2026-11-21. These results are from before the registration, run on JDK 21):
   - `docker compose -f docker-compose.dev.yml config --quiet` → exit 0.
   - D1–D6 run verbatim in PowerShell → all PASS.
     - Docker 29.3.1, Compose v5.1.0.
@@ -191,10 +191,16 @@ Synchronised from the GitHub issue:
   - S1–S7 NOT RUN: no WSL2 Ubuntu distribution on the machine.
   - §4.5 search → no output, exit 1 (PASS).
   - `python scripts/planning/issue_context.py check --issue 4 --offline` → 0 errors, 0 warnings.
-- **AC status:** 1/5 verified with evidence, pending reviewer confirmation.
-  - **AC 3:** search output in the guide §4.5 / §5.3 → met.
-  - **AC 5:** pinned versions and verification dates in the guide §2 → met.
-  - **AC 1, 2, 4:** NOT MET. The machine register is empty until #1, and no registered machine has run the checklist.
+- **AC status:**
+
+| AC | Status | Evidence | Remaining action |
+|---|---|---|---|
+| 1. Every registered machine: Godot opens a project, Java builds and runs, PostgreSQL via Docker, `solana-test-validator` starts | FAIL | AM-1: D1–D6 PASS; J3–J4 PASS only on JDK 21; G1–G3 and S1–S7 NOT RUN | Install the pins on AM-1 and run §4 |
+| 2. Results recorded per machine/OS | FAIL | §5.3 AM-1 entry is incomplete | Complete the entry |
+| 3. No mainnet/devnet keys or real funds anywhere | PASS (pending review) | §4.5 `git grep` re-run 2026-11-21 at `41dc35b`: no output, exit 1. No tracked `.env`, `id.json`, keypair or wallet files. On AM-1, `%USERPROFILE%\.config\solana` and `%USERPROFILE%\.local\share\solana` do not exist (existence only, no contents read). | Repeat the S3 check inside WSL Ubuntu after the Solana install |
+| 4. Every command run verbatim, one entry per command and machine | FAIL | G1–G3 and S1–S7 not run; J1–J2 on the wrong JDK | Run §4 verbatim on AM-1 |
+| 5. Exact version and verification date per tool | PASS (pending review) | §2 pins re-checked 2026-11-21 against upstream: Godot `releases/latest` = 4.7.2-stable; Agave `releases/latest` = v4.4.1; Adoptium `most_recent_lts` = 25, latest 25 = `25.0.5.1+2-LTS`. Each is still the latest release. | Owner review |
+
 - **Final interfaces and contracts:**
   - Local PostgreSQL on `127.0.0.1:5432`: database `luna_dev`, user `luna`, password `luna-dev-only`. Throwaway values, dev only.
   - Compose project `luna-dust-dev`, service `postgres`.
@@ -203,9 +209,8 @@ Synchronised from the GitHub issue:
   2. AM-1 still needs Temurin 25, Godot 4.7.2 and WSL2 Ubuntu 24.04 + Solana 4.4.1, if it becomes a registered machine.
   3. The Godot G2 headless command is untested on any machine.
 - **Blockers:**
-  - Branch name vs. convention: owner decision (see Branch).
-  - #1 (OQ-32) is OPEN, so there is no machine register (AC 1, 2, 4).
-  - Recording P0 approval in PHASE_STATUS.md / #7 is owner work, outside #4.
+  - **Machine installation** (Project Owner, on AM-1): Temurin 25.0.5.1+2; `JAVA_HOME` and `PATH` pointing to it; Godot 4.7.2; WSL2 Ubuntu 24.04 with Agave 4.4.1. Installers are run by the owner, not by a Claude session.
+  - **Owner review** of PR #147 under GITHUB_WORKFLOW §5.1 (#151, PR #152), then a separate merge authorization.
 - **Decisions made during execution** (within #4 scope; the reviewer may change them):
   - Pins: Godot 4.7.2 standard, Temurin 25.0.5.1+2, `postgres:18.7` (not 19.0), Agave 4.4.1.
   - No build tool is documented (ADR-08 stays open).
@@ -214,7 +219,7 @@ Synchronised from the GitHub issue:
   - #5 CI can reuse `docker-compose.dev.yml` and the version pins.
   - P1 spikes connect to the database values above.
   - The PostgreSQL major version may be revisited by ADR-06.
-- **Next exact action:** after #1 is accepted, fill the §5.1 register, run §4 on each machine, add the entries, then switch the PR to `Closes #4` and mark it ready.
+- **Next exact action:** the Project Owner runs the install sequence in the PR #147 body (it includes the checksums: Temurin MSI SHA-256 `26599896b3fba3e3017c2e823a3fbb286a8a7b8a76f7dd05069e1a731f514513`; Godot win64 zip SHA-512 from `SHA512-SUMS.txt`). Then they run §4 verbatim and paste the outputs. A session records them in §5.3 and, only if every step passes, switches the PR to `Closes #4`.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; `docs/DEVELOPMENT_ENVIRONMENT.md`; ISSUE-0001.md §M
 
 ### Upstream change notices
@@ -231,3 +236,4 @@ Synchronised from the GitHub issue:
   - Removed wording in the PR body that GitHub parsed as a closing keyword for #4. #147 now closes no issue.
   - Recorded the branch-name deviation for an owner decision.
   - No implementation changes. AC 1, 2, 4 still open (#1). |
+| 2026-11-21 | Registered AM-1 only (Project Owner D4). Re-inventoried AM-1 read-only. Re-checked the pins upstream. Checked local Solana config existence. Branch-name deviation kept per the Project Owner's instruction. |

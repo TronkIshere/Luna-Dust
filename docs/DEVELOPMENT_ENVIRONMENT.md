@@ -158,7 +158,7 @@ Filled from the accepted team record in #1 (OQ-32), by role only, with no person
 
 | Machine ID | Role (from #1) | OS and version | Entry |
 |---|---|---|---|
-| — | *pending #1 (`P0-DEC-01`)* | — | — |
+| AM-1 | Project Owner's authoring workstation (Project Owner decision D4, 2026-11-21: "AM-1 only"; recorded in #1) | Windows 11 Home Single Language 10.0.26300, x64 | §5.3, entry AM-1 |
 
 ### 5.2 Entry template (copy once per machine)
 
@@ -194,12 +194,13 @@ Deviations and workarounds: <none, or step + what was done instead>
 
 ### 5.3 Entries
 
-#### AM-1 — authoring workstation, not in the register — Windows 11 Home 10.0.26300 x64 — checked 2026-11-21
+#### AM-1 — Project Owner's authoring workstation — Windows 11 Home Single Language 10.0.26300 x64 — registered 2026-11-21
 
-> **This entry does not count toward AC 1, 2 or 4.**
-> - **What it is:** the machine the guide was written on, used to check that the commands are correct.
-> - **What it is not:** a registered team machine (#1 is pending).
-> - **What was not run:** Godot and Solana steps, and Java with the pinned JDK.
+> **Registered machine. It does NOT pass yet:** Godot (G1–G3) and Solana (S1–S7) have not been run, and J1–J2 fail on the version.
+> - **Hardware** (read-only inventory, 2026-11-21): AMD Ryzen 5 5600H (6 cores / 12 threads), 23.4 GB RAM, Radeon RX 5500M.
+> - **Toolchain found** (2026-11-21): `java 21.0.2` (Oracle, first on `PATH`); `JAVA_HOME` = `C:\Program Files\Java\jdk-20`, which disagrees with `PATH`; Docker 29.3.1 with Compose v5.1.0; no `godot` or `solana` on `PATH`; WSL distributions: only `docker-desktop` (no Ubuntu 24.04).
+> - **Local Solana config:** `%USERPROFILE%\.config\solana` and `%USERPROFILE%\.local\share\solana` do not exist. Only existence was checked; no contents were read. There is no WSL Ubuntu home to check yet.
+> - The results below are from the authoring session on 2026-11-21. Rows marked PASS were run verbatim; the others were not run or failed.
 
 | Step | Result | Version / key output |
 |---|---|---|
