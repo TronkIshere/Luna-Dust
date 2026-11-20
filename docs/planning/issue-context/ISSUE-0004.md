@@ -159,8 +159,8 @@ Synchronised from the GitHub issue:
 - **Status detail:** the guide and config are in a draft PR for review. Per-machine verification (AC 1, 2, 4) is blocked on #1.
 - **Started:** 2026-11-21. The owner approved the Phase Breakdown and the P0 plan in a chat message on 2026-11-21. That approval is not yet recorded in PHASE_STATUS.md or on #7; this issue does not own those.
 - **Branch:** `feature/issue-4-developer-environment`. The owner named this branch; it replaces the planned `feature/4-p0-env-02`.
-- **PR:** see the session log (draft; `Refs #4`, not `Closes #4`, because AC 1, 2 and 4 are open)
-- **Last verified commit:** branch HEAD at PR creation (based on `08582e5`)
+- **PR:** [#147](https://github.com/TronkIshere/Luna-Dust/pull/147) (draft; `Refs #4`, not `Closes #4`, because AC 1, 2 and 4 are open)
+- **Last verified commit:** `c5cd6ec`
 - **Merged commit:** —
 - **Work completed:**
   - Setup guide with pinned versions, each checked 2026-11-21 against the official release API.
@@ -220,4 +220,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| 2026-11-21 | P0 approved by owner (chat). Guide, compose, checks written; Docker + Java commands validated on AM-1; Godot/Solana/machine verification outstanding (#1). Draft PR opened. |
+| 2026-11-21 | P0 approved by owner (chat). Guide, compose, checks written; Docker + Java commands validated on AM-1; Godot/Solana/machine verification outstanding (#1). Draft PR #147 opened. |
