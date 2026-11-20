@@ -1,7 +1,7 @@
 # P0 — Alignment and Environment (Detailed Phase Plan)
 
 > Source: [PHASE_BREAKDOWN.md](../PHASE_BREAKDOWN.md) §4 P0 · Status: [PHASE_STATUS.md](../PHASE_STATUS.md) · Issues: [PHASE_ISSUE_INDEX.md](../execution/PHASE_ISSUE_INDEX.md#p0--alignment-and-environment) · Workflow: [GITHUB_WORKFLOW.md](../execution/GITHUB_WORKFLOW.md)
-> Estimates are provisional until OQ-32 is answered. No phase has started.
+> Plan approved by the Project Owner on 2026-11-21 ([record](https://github.com/TronkIshere/Luna-Dust/issues/7#issuecomment-7049041263)). P0 is in progress. Estimates are provisional until OQ-32 is answered: a small team is confirmed, and the re-plan is in PHASE_BREAKDOWN §8 (#1).
 
 ## 1. Overview
 

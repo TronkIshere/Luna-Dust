@@ -19,7 +19,7 @@ The game releases in narrative chapters called **Cantos**. **Canto I** is the fi
 | [ROADMAP.md](docs/ROADMAP.md) | Development milestones vs. Canto releases, gates, priorities |
 | [OPEN_QUESTIONS_AND_DECISIONS.md](docs/OPEN_QUESTIONS_AND_DECISIONS.md) | Confirmed directions, decisions awaiting approval, open questions, deferred and rejected ideas, risks |
 
-**Planning** (awaiting team review):
+**Planning** (the Phase Breakdown and the P0 plan were approved as the execution baseline by the Project Owner on 2026-11-21, [record](https://github.com/TronkIshere/Luna-Dust/issues/7#issuecomment-7049041263). The P1–P9 detailed plans still await approval):
 
 | Document | What it covers |
 |----------|----------------|

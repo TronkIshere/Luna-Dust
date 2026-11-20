@@ -1,7 +1,7 @@
 # Luna Dust — Roadmap
 
 > Labels: [/README.md](../README.md). PROPOSED. Durations are **unverified estimates, not commitments**. They assume the team in PA-3 (4–6 FTE: at least 1 Godot developer, at least 1 Java developer, 1–2 artists, a designer/writer, part-time audio and production) and are re-estimated after OQ-32 and after P1.
-> **Detailed phase plan:** [planning/PHASE_BREAKDOWN.md](planning/PHASE_BREAKDOWN.md) (P0–P9, awaiting review) is the authoritative phase definition. This roadmap is the milestone and release summary. Mapping: Roadmap Phase 0 → P0 + P1 · Phase 1 → P2–P4 · Phase 2 → P5–P7 · Phase 3 → P8 · Phase 4 → P9 (simulation only) + the future horizon · Phase 5 → future horizon. The gates G0–G4 are unchanged.
+> **Detailed phase plan:** [planning/PHASE_BREAKDOWN.md](planning/PHASE_BREAKDOWN.md) (P0–P9; approved as the execution baseline by the Project Owner on 2026-11-21, [record](https://github.com/TronkIshere/Luna-Dust/issues/7#issuecomment-7049041263)) is the authoritative phase definition. This roadmap is the milestone and release summary. Mapping: Roadmap Phase 0 → P0 + P1 · Phase 1 → P2–P4 · Phase 2 → P5–P7 · Phase 3 → P8 · Phase 4 → P9 (simulation only) + the future horizon · Phase 5 → future horizon. The gates G0–G4 are unchanged.
 > **Two separate tracks:** *development milestones* (what the team builds) and *narrative releases* (Cantos players receive). A Canto ships when its milestone passes its gate.
 
 ## 1. Overview
