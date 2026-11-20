@@ -80,6 +80,61 @@
 | OQ-10 | Bound Dust vs. single currency | A non-tradable credit | Deferred |
 | OQ-33 | Real-calendar lunar phases | Real calendar | Deferred |
 
+### 3.1 OQ-32 decision record — DRAFT, awaiting the owner
+
+> **Status: OPEN.** Prepared 2026-11-21 for [#1](https://github.com/TronkIshere/Luna-Dust/issues/1) `P0-DEC-01`. **This is not a decision.** Every field marked *(owner)* is left blank on purpose. Only the owner fills them in (owner-only decision). PA-3 (§4) and the OQ-32 row above stay unchanged until the owner answers. Record roles, not personal data.
+
+**Options and consequences.** The consequences are taken from the existing plan. They are not recommendations.
+
+| If the confirmed team… | Consequence | Source |
+|---|---|---|
+| matches PA-3 (4–6 FTE, ≥ 1 Godot dev, ≥ 1 Java dev, 1–2 artists, designer/writer, part-time audio and production) | PA-3 kept with a reason. The §8 estimates stay as stated (still unverified). The P1 time-box stays provisional at 5–8 weeks until [#6](https://github.com/TronkIshere/Luna-Dust/issues/6) `P0-PLN-01` sets it. | [PHASE_BREAKDOWN §8](planning/PHASE_BREAKDOWN.md#8-timeline-assumptions-unverified-not-a-commitment), [P1 plan](planning/phases/P1_RESEARCH_AND_TECHNICAL_SPIKES.md) |
+| is smaller than 3 FTE, or mostly part-time | P0 replanning trigger: re-plan the P1 time-box and the phase estimates. Durations scale with the inverse of the FTE ratio. Fewer P1 areas can run in parallel (the #6 capacity check). | [P0 plan §2](planning/phases/P0_ALIGNMENT_AND_ENVIRONMENT.md#2-scope), [PHASE_BREAKDOWN §8](planning/PHASE_BREAKDOWN.md#8-timeline-assumptions-unverified-not-a-commitment) |
+| has no Godot or no Java capability | P0 replanning trigger. Team learning-curve risk: P1 is sized from OQ-32, with pairing on unfamiliar areas. Under ADR-01 A/C, Java rules work competes with Java backend work. | [P0 plan §2](planning/phases/P0_ALIGNMENT_AND_ENVIRONMENT.md#2-scope), [PHASE_BREAKDOWN §9](planning/PHASE_BREAKDOWN.md#9-capacity-and-timeline-risks) |
+| has less art capacity than PA-3 | Art production risk: P6 slips. Mitigations: validate the pipeline at G0, fallback scaling, early asset budget. | [PHASE_BREAKDOWN §9](planning/PHASE_BREAKDOWN.md#9-capacity-and-timeline-risks) |
+| is larger than PA-3 | More P1 areas can run in parallel. Estimates are re-done after OQ-32 and P1, not before. | [PHASE_BREAKDOWN §8](planning/PHASE_BREAKDOWN.md#8-timeline-assumptions-unverified-not-a-commitment) |
+| has only one contributor, who is also the owner | The rows above apply as relevant. Also, the rule "≥ 1 approving review by someone other than the author" cannot be met, so the reviewer policy below must cover it. | [GITHUB_WORKFLOW §5–§6.1](planning/execution/GITHUB_WORKFLOW.md) |
+
+**Team capacity** *(owner)*. One row per role.
+
+| Role | People | Full-/part-time | Weekly hours | Godot 4 | Java servers | PostgreSQL | Solana |
+|---|---|---|---|---|---|---|---|
+| Godot development | | | | | | | |
+| Java development | | | | | | | |
+| Art | | | | | | | |
+| Design / writing | | | | | | | |
+| Audio | | | | | | | |
+| Production | | | | | | | |
+
+**Machines to verify for [#4](https://github.com/TronkIshere/Luna-Dust/issues/4) `P0-ENV-02`** *(owner)*
+
+| Role | OS and version | Will run the Solana validator (Y/N) |
+|---|---|---|
+| | | |
+
+**Decision ownership** *(owner, by role)*
+
+| Decision area | Decision-owner role |
+|---|---|
+| ADR-01…ADR-12 | |
+| Owner-only decisions | |
+| Gate acceptance G1 / G2 | |
+| Other phase gates | |
+
+**Reviewer and merge policy** *(owner)*. This feeds GITHUB_WORKFLOW §5–§6.1 and CONTRIBUTING.md.
+
+| Item | Owner's answer |
+|---|---|
+| Who may approve a PR (a non-author role) | |
+| If no non-author reviewer exists: the rule that applies instead, and what evidence replaces the approving review | |
+| Who may merge | |
+
+**PA-3** *(owner)*: kept / replaced. Reason: ___
+
+**Phases flagged for re-planning** (filled in once the answers above exist): ___
+
+**Decision:** date ___ · decision-maker role ___ · owner's statement (link) ___
+
 ## 4. Provisional assumptions
 
 | ID | Assumption | Resolved by |

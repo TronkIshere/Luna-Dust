@@ -153,22 +153,32 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `docs/1-p0-dec-01`)
-- **PR:** —
-- **Last verified commit:** —
+- **Status:** BLOCKED
+- **Status detail:** the draft decision record is prepared in a draft PR. Everything else waits for the owner's answers to OQ-32 (owner-only decision).
+- **Started:** 2026-11-21. P0 approval: [owner record on #7](https://github.com/TronkIshere/Luna-Dust/issues/7#issuecomment-7049041263).
+- **Branch:** `docs/1-p0-dec-01` (worktree `D:/MiniProject/Luna-Dust-issue-1`)
+- **PR:** draft PR, `Refs #1` (number in the session log)
+- **Last verified commit:** `08582e5` (`origin/master` at branch time)
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/6 verified
+- **Work completed:** draft OQ-32 decision record in docs/OPEN_QUESTIONS_AND_DECISIONS.md §3.1. It has an options and consequences table with each row's source in the existing plan, plus blank owner-only fields: team capacity by role (people, full-/part-time, weekly hours, experience with Godot 4, Java servers, PostgreSQL and Solana), machines for #4, decision ownership by role, reviewer and merge policy, PA-3 keep/replace, phases to re-plan, and the decision line.
+- **Files changed:** `docs/OPEN_QUESTIONS_AND_DECISIONS.md` (new §3.1 only; the OQ-32 row and PA-3 are unchanged); this §M.
+- **Tests run and results:** `python scripts/planning/issue_context.py check --issue 1 --offline` → 0 errors, 0 warnings. A relative-link and GitHub heading-anchor check over README.md + docs/** (a session script, not committed) → 4058 links, 0 broken files, 0 broken anchors.
+- **AC status:** 0/6 verified. AC 5 (options and consequences summarised) is prepared in §3.1 for review. AC 1–4 and AC 6 need the owner's answers.
 - **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** none
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Run CLAUDE_SESSION_STARTUP.md for #1, confirm Ready, then create `docs/1-p0-dec-01`.
+- **Known limitations / remaining work:** after the owner answers:
+  - record the answers word for word, with date and role, in §3.1;
+  - mark OQ-32 resolved;
+  - update or keep PA-3, with a reason;
+  - update PHASE_BREAKDOWN §8;
+  - flag the phases to re-plan.
+  PHASE_BREAKDOWN.md is not touched yet.
+- **Blockers:** owner-only:
+  - the OQ-32 answers;
+  - decision-owner roles;
+  - the reviewer policy. Only one collaborator exists, who is also the PR author, so no non-author review is possible.
+- **Decisions made during execution:** none. No owner answers were inferred or filled in.
+- **Downstream implications:** unblocks #6 `P0-PLN-01` (capacity) and #4 AC 1/2/4 (machine list). It is input to #7. The reviewer policy affects every PR's merge path (GITHUB_WORKFLOW §5–§6.1, CONTRIBUTING.md from #3).
+- **Next exact action:** the owner fills in the *(owner)* fields of §3.1, or states the answers on #1. A session then records them word for word on this branch and marks the PR ready for review.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; no prerequisite contexts; the documents in §C
 
 ### Upstream change notices
@@ -179,4 +189,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-21 | Branch `docs/1-p0-dec-01` from `08582e5`. Drafted the OQ-32 decision record (§3.1) with blank owner fields. Opened a draft PR with Refs #1. No decision recorded. |
