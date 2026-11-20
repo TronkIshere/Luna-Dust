@@ -82,7 +82,7 @@
 
 ### 3.1 OQ-32 decision record — DRAFT, awaiting the owner
 
-> **Status: OPEN.** Prepared 2026-11-21 for [#1](https://github.com/TronkIshere/Luna-Dust/issues/1) `P0-DEC-01`. **This is not a decision.** Every field marked *(owner)* is left blank on purpose. Only the owner fills them in (owner-only decision). PA-3 (§4) and the OQ-32 row above stay unchanged until the owner answers. Record roles, not personal data.
+> **Status: OPEN, with one part decided.** The reviewer policy was decided by the owner on 2026-11-21 (below). Everything else is open. Prepared 2026-11-21 for [#1](https://github.com/TronkIshere/Luna-Dust/issues/1) `P0-DEC-01`. **This is not a decision.** Every field marked *(owner)* is left blank on purpose. Only the owner fills them in (owner-only decision). PA-3 (§4) and the OQ-32 row above stay unchanged until the owner answers. Record roles, not personal data.
 
 **Options and consequences.** The consequences are taken from the existing plan. They are not recommendations.
 
@@ -121,13 +121,15 @@
 | Gate acceptance G1 / G2 | |
 | Other phase gates | |
 
-**Reviewer and merge policy** *(owner)*. This feeds GITHUB_WORKFLOW §5–§6.1 and CONTRIBUTING.md.
+**Reviewer and merge policy: DECIDED, Hybrid** (owner, 2026-11-21). Full rules: [GITHUB_WORKFLOW §5.1](planning/execution/GITHUB_WORKFLOW.md#51-review-policy-hybrid). This supersedes an earlier, unrecorded selection of a pure solo-review policy, which must not be implemented.
 
-| Item | Owner's answer |
+| Item | Owner's decision |
 |---|---|
-| Who may approve a PR (a non-author role) | |
-| If no non-author reviewer exists: the rule that applies instead, and what evidence replaces the approving review | |
-| Who may merge | |
+| Default | Independent review. When an independent qualified reviewer is available, every PR needs at least one approving review from someone other than its author. The author cannot approve their own PR through GitHub's approving-review mechanism. |
+| If no independent qualified reviewer is available | The owner may do a documented self-review. It includes: the repository review checklist; evidence for the relevant AC; test and validation results; scope and dependency checks; and an explicit owner review comment that names it a solo-review exception and explains why independent review was unavailable. It does not create a GitHub approving review and must not be presented as one. |
+| Return to the default | When independent reviewers become available, independent review is the default again. The exception is not permanent permission to skip available reviewers. |
+| Who may merge | Unchanged: the existing merge-authorization policy ([GITHUB_WORKFLOW §6.1](planning/execution/GITHUB_WORKFLOW.md#61-who-may-merge)). The owner explicitly authorizes each merge. |
+| Which roles count as "qualified reviewer" | *(owner, open)* Depends on the decision-ownership and team answers above. |
 
 **PA-3** *(owner)*: kept / replaced. Reason: ___
 
