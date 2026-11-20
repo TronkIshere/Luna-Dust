@@ -150,23 +150,32 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `docs/151-p0-gov-01`)
-- **PR:** —
-- **Last verified commit:** —
+- **Status:** IN REVIEW
+- **Status detail:** every AC except "reviewed and merged via PR" has evidence in PR #152 (see below). Waiting for the Project Owner's personal review and a separate merge authorization.
+- **Started:** 2026-11-21. Split out of #1 by Project Owner decision D8.
+- **Branch:** `docs/151-p0-gov-01`
+- **PR:** [#152](https://github.com/TronkIshere/Luna-Dust/pull/152) (`Refs #151`)
+- **Last verified commit:** `08582e5` (`origin/master` at branch time)
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/5 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** none
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Run CLAUDE_SESSION_STARTUP.md for #151, confirm Ready, then create `docs/151-p0-gov-01`.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; no prerequisite contexts; the documents in §C
+- **Work completed:**
+  - GITHUB_WORKFLOW.md: new §5.1 Hybrid policy with the qualified-reviewer definition, plus §3.2, §5, §6.1 and §6.3 aligned to it. The text moved from PR #149 commits `69fe27e` and `ba80588`, with two changes: provenance now points to C-14 and #151 instead of OQ-32 §3.1, and the self-review is stated as performed by the Project Owner personally.
+  - OPEN_QUESTIONS_AND_DECISIONS.md §1: C-14 registered.
+  - This context document generated, and INDEX.md gained one row.
+- **Files changed:** `docs/planning/execution/GITHUB_WORKFLOW.md`, `docs/OPEN_QUESTIONS_AND_DECISIONS.md` (§1, one row), `docs/planning/issue-context/ISSUE-0151.md` (new), `docs/planning/issue-context/INDEX.md` (one row).
+- **Tests run and results:**
+  - `python scripts/planning/issue_context.py check --offline` → 145 checked, 0 errors, 0 warnings.
+  - A session link and anchor checker over root *.md, docs/** and .github/** (not committed) → 0 broken files, 0 broken anchors.
+  - `grep -c` for the exact required sentence → 1. For the verbatim definition → 1.
+- **AC status:**
+  - AC 1–4: evidence ready (PR #152 body).
+  - AC 5 (reviewed and merged via PR): OWNER REVIEW REQUIRED.
+- **Final interfaces and contracts:** GITHUB_WORKFLOW §5.1 (anchor `#51-review-policy-hybrid`) is the review rule that every other P0 PR's review relies on.
+- **Known limitations / remaining work:** CONTRIBUTING.md and the templates are aligned in #3's follow-up PR (decision D9).
+- **Blockers:** the Project Owner's personal review under §5.1 (no qualified independent reviewer is available), then a separate merge authorization.
+- **Decisions made during execution:** none by Claude. Project Owner decisions recorded: the Hybrid policy and the qualified-reviewer definition (2026-11-21), and D8, the split (2026-11-21).
+- **Downstream implications:** once merged, the solo-review comments for #146, #150 and later PRs cite `master`'s §5.1. #149 no longer carries the policy.
+- **Next exact action:** the Project Owner reviews PR #152, posts their own solo-review exception comment, and authorizes the merge. After the merge: the post-merge §M PR from this branch, then close #151.
+- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; GITHUB_WORKFLOW.md §5–§6
 
 ### Upstream change notices
 
@@ -176,4 +185,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-21 | Created #151 (D8 split). Branch from `08582e5`. Moved the Hybrid policy from #149. Registered C-14. Opened PR #152. |
