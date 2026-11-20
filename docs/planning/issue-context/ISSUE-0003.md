@@ -154,8 +154,8 @@ Synchronised from the GitHub issue:
 
 - **Status:** IN REVIEW
 - **Started:** 2026-11-21
-- **Branch:** `feature/issue-3-repository-conventions` (name requested by the owner for this session; differs from the §4.1 pattern `feature/3-p0-env-01`, so `git branch -a --list "*/3-*"` does not find it — search `*issue-3*`)
-- **PR:** [#145](https://github.com/TronkIshere/Luna-Dust/pull/145) (implementation commit `b7f4ef7`)
+- **Branch:** `feature/3-p0-env-01` (GITHUB_WORKFLOW.md §4.1). Originally pushed as `feature/issue-3-repository-conventions`; renamed 2026-11-21 at the owner's request, same commits.
+- **PR:** [#146](https://github.com/TronkIshere/Luna-Dust/pull/146). Supersedes [#145](https://github.com/TronkIshere/Luna-Dust/pull/145), closed unmerged because GitHub cannot change a PR's head branch. Implementation commit `b7f4ef7`.
 - **Last verified commit:** `08582e5` (`origin/master` at branch time)
 - **Merged commit:** —
 - **Work completed:** CONTRIBUTING.md (summary of GITHUB_WORKFLOW.md: issues, branches, PRs/review, merging authority, Definition of Done; §6 reference-code licence policy restating RESEARCH_AND_REFERENCE_PLAN.md §1). Four issue templates (task, experiment, decision, integration) with the backlog section structure and an "Execution context" section. PR template with linked issue, AC evidence, tests run, documents updated, contract notes, external-code declaration and a "Context document §M updated" checkbox. GITHUB_WORKFLOW.md header now links the delivered files and states that workflow changes are made there first.
@@ -164,10 +164,10 @@ Synchronised from the GitHub issue:
 - **AC status:** 0/6 verified by a reviewer. Prepared: AC 3, 5, 6 (document inspection, see PR body). AC 1, 2 need screenshots of the new-issue chooser and a pre-filled PR — GitHub reads templates from the default branch, so they can only be shown after merge. AC 4 needs a non-author review and the owner's merge.
 - **Final interfaces and contracts:** none (conventions only).
 - **Known limitations / remaining work:** `docs/planning/issue-context/INDEX.md` Handoff column for #3 not updated (rebuild with `issue_context.py index` after merge, to avoid conflicts with the parallel #4 branch). Task template carries no default type label (the type varies). After #1, record merge-authorised roles in CONTRIBUTING.md §4.
-- **Blockers:** none for review. Merge needs the repository owner (GITHUB_WORKFLOW.md §6.1).
+- **Blockers:** no independent reviewer. The only repository collaborator is the owner account `TronkIshere`, which also authored the PR, so it can neither approve nor be approved (GITHUB_WORKFLOW.md §5, §6.1). Review is waiting on a second person (#1 OQ-32).
 - **Decisions made during execution:** P0 approved by the owner in the session of 2026-11-21 (owner's message; not yet recorded on #7 or in PHASE_STATUS.md, which still shows AWAITING APPROVAL). No ADR or owner decision made.
 - **Downstream implications:** #5 (CI) can reference CONTRIBUTING.md and the PR template's "Tests and checks run" section. #7 gate evidence: this PR plus post-merge screenshots for AC 1–2.
-- **Next exact action:** Reviewer inspects AC 3/5/6; owner merges (squash). After merge: screenshot the issue chooser and a pre-filled PR for AC 1–2, set §M `DONE` with the merged commit, rebuild INDEX.md, comment on #5 and #7.
+- **Next exact action:** An independent reviewer approves #146. Reviewer inspects AC 3/5/6; owner merges (squash). After merge: screenshot the issue chooser and a pre-filled PR for AC 1–2, set §M `DONE` with the merged commit, rebuild INDEX.md, comment on #5 and #7.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; CONTRIBUTING.md; GITHUB_WORKFLOW.md §5–§6
 
 ### Upstream change notices
@@ -179,3 +179,4 @@ Synchronised from the GitHub issue:
 | Date | Session summary |
 |---|---|
 | 2026-11-21 | Verified Ready (no blockers; P0 approved by owner in session). Created branch in a separate worktree, delivered CONTRIBUTING.md, 4 issue templates, PR template, GITHUB_WORKFLOW.md header. Offline check and link check pass. PR opened for review. |
+| 2026-11-21 | Renamed branch to `feature/3-p0-env-01`. The rename closed #145, so I restored the old branch, reopened #145, then opened #146 from the new branch and closed #145 as superseded. Diff scope re-checked (8 files, #3 only). Blocked on independent review. |
