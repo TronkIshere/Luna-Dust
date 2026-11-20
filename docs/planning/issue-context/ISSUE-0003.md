@@ -155,7 +155,7 @@ Synchronised from the GitHub issue:
 - **Status:** IN REVIEW
 - **Started:** 2026-11-21
 - **Branch:** `feature/issue-3-repository-conventions` (name requested by the owner for this session; differs from the §4.1 pattern `feature/3-p0-env-01`, so `git branch -a --list "*/3-*"` does not find it — search `*issue-3*`)
-- **PR:** pending (opened right after the first commit; link recorded in the next commit)
+- **PR:** [#145](https://github.com/TronkIshere/Luna-Dust/pull/145) (implementation commit `b7f4ef7`)
 - **Last verified commit:** `08582e5` (`origin/master` at branch time)
 - **Merged commit:** —
 - **Work completed:** CONTRIBUTING.md (summary of GITHUB_WORKFLOW.md: issues, branches, PRs/review, merging authority, Definition of Done; §6 reference-code licence policy restating RESEARCH_AND_REFERENCE_PLAN.md §1). Four issue templates (task, experiment, decision, integration) with the backlog section structure and an "Execution context" section. PR template with linked issue, AC evidence, tests run, documents updated, contract notes, external-code declaration and a "Context document §M updated" checkbox. GITHUB_WORKFLOW.md header now links the delivered files and states that workflow changes are made there first.
