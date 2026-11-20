@@ -46,7 +46,7 @@
 | Completion | Means | Evidence | Who confirms |
 |-----------|-------|----------|--------------|
 | **Code complete** | The implementer believes the scope is built | Branch commits, local test output | Implementer. **Not sufficient for anything below.** |
-| **PR approved** | A reviewer accepts the change | ≥ 1 approving review by someone other than the author | Reviewer |
+| **PR approved** | A reviewer accepts the change | ≥ 1 approving review by someone other than the author, or a documented solo-review exception (§5.1) | Reviewer, or the owner under §5.1 |
 | **Merge complete** | The change is on `master` | Merge commit/squash SHA, CI green on `master` after the merge | Merger (§6) |
 | **Issue complete** | AC and DoD met with evidence. §M final. | AC/DoD checked with links. Issue closed. | Issue owner + reviewer |
 | **Integration complete** | Upstream issues work **together** | The integration issue's combined AC pass on the integrated build | Integration owner role |
@@ -92,7 +92,7 @@ The planned branch name is printed in each context document's §M. Find an exist
   - confirmation that context §M was updated.
 - **Required before merge:**
   - CI green: the docs link check and `issue_context.py check --offline` from P0, plus the Godot and Java jobs as they are added.
-  - ≥ 1 approving review by someone other than the author.
+  - Review under §5.1: ≥ 1 approving review by someone other than the author, or a documented solo-review exception when no independent qualified reviewer is available.
   - Contract tests green on both sides when `contracts/` or content schemas change.
   - For option-B architectures, conformance tests green.
   - Context document §M updated (status `IN REVIEW`, then `DONE` with the merged commit right after the merge).
@@ -101,13 +101,41 @@ The planned branch name is printed in each context document's §M. Find an exist
 - Never merge incomplete work to unblock another issue. Split the issue instead.
 - **Regression rule:** a PR that turns a previously green suite red is reverted or fixed before other merges.
 
+### 5.1 Review policy: Hybrid
+
+Project Owner decision, 2026-11-21, registered as C-14 in [OPEN_QUESTIONS_AND_DECISIONS.md §1](../../OPEN_QUESTIONS_AND_DECISIONS.md#1-confirmed-directions). Issue: [#151](https://github.com/TronkIshere/Luna-Dust/issues/151) `P0-GOV-01`.
+
+**Default: independent review.**
+
+**Qualified independent reviewer** (Project Owner definition, 2026-11-21): A qualified independent reviewer is someone other than the PR author who has sufficient knowledge to evaluate the change's scope, relevant acceptance criteria, design, security implications where applicable, and validation evidence. The reviewer does not need merge permission.
+
+- When an independent qualified reviewer is available, every PR needs at least one approving review from someone other than its author.
+- The PR author cannot approve their own PR through GitHub's approving-review mechanism.
+
+**Exception: solo review.**
+
+- When no independent qualified reviewer is available, the **Project Owner** may do a documented self-review instead, performed by the owner personally.
+- The self-review is one owner PR comment headed `Solo-review exception (GITHUB_WORKFLOW §5.1)`. It contains:
+  1. why independent review was unavailable;
+  2. the §6.3 checklist, ticked;
+  3. an evidence link for each relevant acceptance criterion;
+  4. the test and validation commands run, with their results or CI links;
+  5. the scope check (the diff matches the issue) and the dependency check (prerequisites merged and verified);
+  6. the statement "This is a solo-review exception, not a GitHub approving review."
+- A self-review never creates a GitHub approving review. It must never be presented as one, in a PR, an issue, §M or gate evidence.
+- The merge still needs the owner's explicit authorization of that specific merge (§6.1). A self-review is not a merge authorization.
+
+**Return to the default.** Once an independent qualified reviewer is available, independent review is required again. The exception is never permission to skip an available reviewer.
+
+**Where other documents say "approved".** The Definition of Done item "Reviewed and approved by at least one person other than the author" appears in issue bodies, in context documents' §L, and in the issue templates and CONTRIBUTING.md. That item, and any other requirement for an approving or non-author review, means review under this section: either an approving review by a non-author, or a solo-review exception that meets every point above.
+
 ## 6. Merging: authority, strategy, manual checklist and cleanup
 
 ### 6.1 Who may merge
 
 - Until [#1](https://github.com/TronkIshere/Luna-Dust/issues/1) `P0-DEC-01` records the team and its reviewer roles, only the **repository owner** merges PRs.
 - Afterwards, merges are done by the roles #1 authorizes, recorded in CONTRIBUTING.md (#3).
-- A PR author never merges their own PR without an approving review by someone else.
+- A PR author never merges their own PR without an approving review by someone else, except under a documented solo-review exception (§5.1) plus the owner's explicit merge authorization.
 - Claude sessions open PRs but **do not merge** unless the owner explicitly authorizes that specific merge.
 
 ### 6.2 Strategy
@@ -123,7 +151,8 @@ The merger ticks this list in a PR comment before merging:
 - [ ] The PR targets `master` (or the integration base named in the integration issue).
 - [ ] The linked issue was Ready at branch time: its prerequisites were closed (see §M "Last verified commit").
 - [ ] CI is green on the PR's latest commit, and the run is linked.
-- [ ] ≥ 1 approving review by a non-author.
+- [ ] Review under §5.1: ≥ 1 approving review by a non-author, **or** a linked solo-review exception comment (§5.1) stating why no independent qualified reviewer was available.
+- [ ] The owner explicitly authorized this specific merge (§6.1).
 - [ ] Every AC has an evidence link. No unverified AC is checked.
 - [ ] Contract changes have an approved change note, and the consumers' contract tests are green.
 - [ ] Context document §M is updated, and `python scripts/planning/issue_context.py check --issue <N>` passes.
