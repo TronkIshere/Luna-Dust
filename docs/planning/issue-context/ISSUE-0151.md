@@ -151,7 +151,7 @@ Synchronised from the GitHub issue:
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
 - **Status:** IN REVIEW
-- **Status detail:** every AC except "reviewed and merged via PR" has evidence in PR #152 (see below). Waiting for the Project Owner's personal review and a separate merge authorization.
+- **Status detail:** AC 1–4 have evidence. AC 4's owner comment is [here](https://github.com/TronkIshere/Luna-Dust/issues/151#issuecomment-7058463431). Waiting for the Project Owner's personal review (solo-review exception) and a separate merge authorization.
 - **Started:** 2026-11-21. Split out of #1 by Project Owner decision D8.
 - **Branch:** `docs/151-p0-gov-01`
 - **PR:** [#152](https://github.com/TronkIshere/Luna-Dust/pull/152) (`Refs #151`)
@@ -159,7 +159,8 @@ Synchronised from the GitHub issue:
 - **Merged commit:** —
 - **Work completed:**
   - GITHUB_WORKFLOW.md: new §5.1 Hybrid policy with the qualified-reviewer definition, plus §3.2, §5, §6.1 and §6.3 aligned to it. The text moved from PR #149 commits `69fe27e` and `ba80588`, with two changes: provenance now points to C-14 and #151 instead of OQ-32 §3.1, and the self-review is stated as performed by the Project Owner personally.
-  - OPEN_QUESTIONS_AND_DECISIONS.md §1: C-14 registered.
+  - OPEN_QUESTIONS_AND_DECISIONS.md §1: C-14 registered. Project Owner decision comment on #151: [issuecomment-7058463431](https://github.com/TronkIshere/Luna-Dust/issues/151#issuecomment-7058463431).
+  - `9869b57`: §5 and §6.3 state that no CI means "not applicable", never CI green, with local checks linked. §5.1 item 2 excludes the merge-authorization item from the solo-review checklist. INDEX row synced.
   - This context document generated, and INDEX.md gained one row.
 - **Files changed:** `docs/planning/execution/GITHUB_WORKFLOW.md`, `docs/OPEN_QUESTIONS_AND_DECISIONS.md` (§1, one row), `docs/planning/issue-context/ISSUE-0151.md` (new), `docs/planning/issue-context/INDEX.md` (one row).
 - **Tests run and results:**
@@ -167,8 +168,15 @@ Synchronised from the GitHub issue:
   - A session link and anchor checker over root *.md, docs/** and .github/** (not committed) → 0 broken files, 0 broken anchors.
   - `grep -c` for the exact required sentence → 1. For the verbatim definition → 1.
 - **AC status:**
-  - AC 1–4: evidence ready (PR #152 body).
-  - AC 5 (reviewed and merged via PR): OWNER REVIEW REQUIRED.
+
+| AC | Status | Evidence |
+|---|---|---|
+| 1. §5.1 elements, exact sentence, separate merge authorization, return to default | PASS (pending owner review) | GITHUB_WORKFLOW §5.1 |
+| 2. Definition verbatim | PASS (pending owner review) | §5.1 line 110 |
+| 3. §3.2/§5/§6.1/§6.3 refer to §5.1 | PASS (pending owner review) | GITHUB_WORKFLOW lines 49, 96, 139, 155 |
+| 4. Decision registered with date and role | PASS (pending owner review) | C-14 + [owner comment](https://github.com/TronkIshere/Luna-Dust/issues/151#issuecomment-7058463431) |
+| 5. Reviewed and merged via PR | PENDING | PR #152: owner review, then merge authorization |
+
 - **Final interfaces and contracts:** GITHUB_WORKFLOW §5.1 (anchor `#51-review-policy-hybrid`) is the review rule that every other P0 PR's review relies on.
 - **Known limitations / remaining work:** CONTRIBUTING.md and the templates are aligned in #3's follow-up PR (decision D9).
 - **Blockers:** the Project Owner's personal review under §5.1 (no qualified independent reviewer is available), then a separate merge authorization.
