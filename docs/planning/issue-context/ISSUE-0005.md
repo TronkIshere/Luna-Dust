@@ -168,23 +168,38 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/5-p0-env-03`)
-- **PR:** —
-- **Last verified commit:** —
+- **Status:** BLOCKED
+- **Status detail:** the CI skeleton is implemented and pushed. GitHub Actions does not start any job on this account: "The job was not started because recent account payments have failed or your spending limit needs to be increased" ([run](https://github.com/TronkIshere/Luna-Dust/actions/runs/44877187652)). AC 1, 3 and 4 need a real CI run. AC 2, 5 and 6 have local failure demonstrations.
+- **Started:** 2026-11-21. Hard prerequisite #3 closed (`0ceb21c`, §M DONE on master `f2ee4d6`).
+- **Branch:** `feature/5-p0-env-03`
+- **PR:** #153 (draft, `Refs #5`)
+- **Last verified commit:** `f2ee4d6` (`origin/master` at branch time)
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/6 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #3 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #3 are open. Do not create a branch.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0003.md; the documents in §C
+- **Work completed:**
+  - `.github/workflows/ci.yml`: 4 jobs (issue-context check, docs link check, Java placeholder build, Godot placeholder export with SHA-512-verified and cached Godot 4.7.2 and export templates). Push and pull_request triggers, `permissions: contents: read`, actions pinned to SHAs.
+  - `scripts/ci/check_links.py` with 5 unit tests (`scripts/ci/test_check_links.py`).
+  - Placeholder projects: `scripts/env-check/HelloWorld.java`, `scripts/env-check/godot-empty/project.godot` and `.gitignore`, all byte-identical to PR #147, plus a new `export_presets.cfg` (Linux preset).
+  - GITHUB_WORKFLOW §5.2, the CI section.
+- **Files changed:** `.github/workflows/ci.yml`, `.gitignore`, `scripts/ci/{check_links.py,test_check_links.py,godot-4.7.2.sha512}`, `scripts/env-check/HelloWorld.java`, `scripts/env-check/godot-empty/{project.godot,export_presets.cfg}`, `docs/planning/execution/GITHUB_WORKFLOW.md` (§5.2), this §M.
+- **Tests run and results:** local only (CI blocked by billing): link-check unit tests 5/5 OK; `check_links.py` 4090 links, 0 broken; `issue_context.py check --offline` 0 errors; `javac` and `java` on HelloWorld with JDK 21.0.2 → `Hello, Luna Dust (Java 21.0.2)`. The Godot export has not run anywhere yet.
+- **AC status:**
+
+| AC | Status | Evidence | Remaining action |
+|---|---|---|---|
+| 1. A push triggers CI; green run linked | BLOCKED | A push did trigger [run 44877187652](https://github.com/TronkIshere/Luna-Dust/actions/runs/44877187652), but no job started (billing) | Owner fixes billing, then a re-run |
+| 2. A broken docs link fails the link-check job | PASS (local; pending review) | Local: one broken link in README.md → `BROKEN  README.md: missing file -> docs/does-not-exist.md`, exit 1; after the revert, exit 0 | Optionally repeat in CI |
+| 3. CI duration recorded | BLOCKED | No completed run | Record from the first green run |
+| 4. Automated tests pass in CI | BLOCKED | 5/5 locally | First green run |
+| 5. A failing placeholder build fails readably | PASS (local; pending review) | Local: `System.out.printn` → `HelloWorld.java:4: error: cannot find symbol … symbol: method printn(String)`, exit 1; after the revert, exit 0 | Optionally repeat in CI |
+| 6. Offline issue-context check runs in CI; removing a section fails it | PARTLY | Local: renaming `## J. …` in ISSUE-0005.md → `ERROR ISSUE-0005.md: missing section "## J. Test and validation strategy"`, exit 1; after the revert, 0 errors. The CI-run half is blocked | First green run |
+
+- **Final interfaces and contracts:** CI job names as in GITHUB_WORKFLOW §5.2. The Godot version is pinned in `GODOT_VERSION` and `scripts/ci/godot-4.7.2.sha512`.
+- **Known limitations / remaining work:** the Godot export job is untested until Actions runs. The preset format follows Godot 4.x conventions; fix it from the first run's log if needed.
+- **Blockers:** **owner, GitHub billing.** Actions jobs are refused because recent payments failed or the spending limit is too low (Settings → Billing and plans).
+- **Decisions made during execution:** none by Claude. The Project Owner decided D10 (Godot export required, Actions minutes accepted).
+- **Downstream implications:** #7 AC 3 (CI green on master) needs this PR merged and a green run on master. #4 / PR #147 adds the same placeholder files byte for byte, so it will not conflict.
+- **Next exact action:** the owner fixes Actions billing. Then re-run [run 44877187652](https://github.com/TronkIshere/Luna-Dust/actions/runs/44877187652) or push, fix anything the Godot job reports, record the duration, and mark the PR ready.
+- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; GITHUB_WORKFLOW §5.2; `.github/workflows/ci.yml`
 
 ### Upstream change notices
 
@@ -194,4 +209,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-21 | Implemented the CI skeleton; local demonstrations of AC 2/5/6. Actions blocked by account billing. |

@@ -130,6 +130,19 @@ Project Owner decision, 2026-11-21, registered as C-14 in [OPEN_QUESTIONS_AND_DE
 
 **Where other documents say "approved".** The Definition of Done item "Reviewed and approved by at least one person other than the author" appears in issue bodies, in context documents' §L, and in the issue templates and CONTRIBUTING.md. That item, and any other requirement for an approving or non-author review, means review under this section: either an approving review by a non-author, or a solo-review exception that meets every point above.
 
+### 5.2 CI
+
+Workflow: [`.github/workflows/ci.yml`](../../../.github/workflows/ci.yml) ([#5](https://github.com/TronkIshere/Luna-Dust/issues/5) `P0-ENV-03`). It runs on every push to any branch and on every pull request, with `permissions: contents: read`. Actions are pinned to commit SHAs.
+
+| Job | What it runs | Local equivalent |
+|---|---|---|
+| Issue-context check (offline) | `python scripts/planning/issue_context.py check --offline` | same command |
+| Docs link check | `python -m unittest discover -s scripts/ci -p "test_*.py"`, then `python scripts/ci/check_links.py` (relative links and heading anchors in root `*.md`, `docs/`, `.github/`) | same commands |
+| Java placeholder build | Temurin 25: `javac` and `java` on `scripts/env-check/HelloWorld.java` | §4.2 of `docs/DEVELOPMENT_ENVIRONMENT.md` |
+| Godot placeholder export | Godot 4.7.2 and its export templates (SHA-512 checked against `scripts/ci/godot-4.7.2.sha512`, cached), then `--export-release "Linux"` of `scripts/env-check/godot-empty` | Godot 4.7.2 with export templates installed |
+
+A failing job is a failing check under §5 and §6.3. Fix it on the branch; never merge red.
+
 ## 6. Merging: authority, strategy, manual checklist and cleanup
 
 ### 6.1 Who may merge
