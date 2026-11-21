@@ -1,8 +1,9 @@
 name: CI
 
+# Hosted CI is deferred (Project Owner decision, 2026-11-21, #5). Validation is local-first:
+# python scripts/ci/validate_local.py (GITHUB_WORKFLOW §5.2). Manual runs only.
 on:
-  push:
-  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read

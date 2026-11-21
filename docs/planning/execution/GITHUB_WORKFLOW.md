@@ -38,7 +38,7 @@
    - the phase entry criteria are met.
    Soft prerequisites may still be open.
 3. **In progress:** a branch exists, and context §M shows `IN PROGRESS` with the branch.
-4. **In review:** PR open, CI green, AC evidence attached, §M `IN REVIEW`.
+4. **In review:** PR open, local validation passing (§5.2, output linked), AC evidence attached, §M `IN REVIEW`.
 5. **Done:** PR merged, every AC and DoD item checked with evidence, §M `DONE` (final interfaces, downstream implications), and downstream issues notified.
 
 ### 3.2 Six different completions (never conflate them)
@@ -47,7 +47,7 @@
 |-----------|-------|----------|--------------|
 | **Code complete** | The implementer believes the scope is built | Branch commits, local test output | Implementer. **Not sufficient for anything below.** |
 | **PR approved** | A reviewer accepts the change | ≥ 1 approving review by someone other than the author, or a documented solo-review exception (§5.1) | Reviewer, or the owner under §5.1 |
-| **Merge complete** | The change is on `master` | Merge commit/squash SHA, CI green on `master` after the merge | Merger (§6) |
+| **Merge complete** | The change is on `master` | Merge commit/squash SHA, local validation (§5.2) passing on `master` after the merge | Merger (§6) |
 | **Issue complete** | AC and DoD met with evidence. §M final. | AC/DoD checked with links. Issue closed. | Issue owner + reviewer |
 | **Integration complete** | Upstream issues work **together** | The integration issue's combined AC pass on the integrated build | Integration owner role |
 | **Phase gate complete** | Phase exit criteria are met | The gate issue with an evidence link per criterion, and PHASE_STATUS.md updated | Gate reviewer. Owner for G1/G2. |
@@ -91,8 +91,7 @@ The planned branch name is printed in each context document's §M. Find an exist
   - contract change notes, if any;
   - confirmation that context §M was updated.
 - **Required before merge:**
-  - CI green: the docs link check and `issue_context.py check --offline` from P0, plus the Godot and Java jobs as they are added.
-    - **Before CI exists** (until [#5](https://github.com/TronkIshere/Luna-Dust/issues/5) `P0-ENV-03` merges): this requirement is **not applicable: no CI exists**. That is **not** the same as CI passing. The PR links the local checks that were run, with their output (at least `python scripts/planning/issue_context.py check --issue <N>` and the docs link check). The CI item stays pending and is never ticked as green.
+  - Local validation passes (§5.2): `python scripts/ci/validate_local.py` on the PR's latest commit, with the full output linked in the PR. Hosted CI (GitHub Actions) is **not in use** (Project Owner decision, 2026-11-21, [#5](https://github.com/TronkIshere/Luna-Dust/issues/5)); never report it as run or green.
   - Review under §5.1: ≥ 1 approving review by someone other than the author, or a documented solo-review exception when no independent qualified reviewer is available.
   - Contract tests green on both sides when `contracts/` or content schemas change.
   - For option-B architectures, conformance tests green.
@@ -130,18 +129,25 @@ Project Owner decision, 2026-11-21, registered as C-14 in [OPEN_QUESTIONS_AND_DE
 
 **Where other documents say "approved".** The Definition of Done item "Reviewed and approved by at least one person other than the author" appears in issue bodies, in context documents' §L, and in the issue templates and CONTRIBUTING.md. That item, and any other requirement for an approving or non-author review, means review under this section: either an approving review by a non-author, or a solo-review exception that meets every point above.
 
-### 5.2 CI
+### 5.2 Validation (local-first)
 
-Workflow: [`.github/workflows/ci.yml`](../../../.github/workflows/ci.yml) ([#5](https://github.com/TronkIshere/Luna-Dust/issues/5) `P0-ENV-03`). It runs on every push to any branch and on every pull request, with `permissions: contents: read`. Actions are pinned to commit SHAs.
+Project Owner decision, 2026-11-21 ([#5](https://github.com/TronkIshere/Luna-Dust/issues/5) `P0-ENV-03`): validation is **local-first**. Hosted GitHub Actions CI is deferred and not in use. `.github/workflows/ci.yml` is kept for manual runs only (`workflow_dispatch`). It is not part of the review or merge rules, and a hosted run is never claimed as evidence unless one has actually completed.
 
-| Job | What it runs | Local equivalent |
-|---|---|---|
-| Issue-context check (offline) | `python scripts/planning/issue_context.py check --offline` | same command |
-| Docs link check | `python -m unittest discover -s scripts/ci -p "test_*.py"`, then `python scripts/ci/check_links.py` (relative links and heading anchors in root `*.md`, `docs/`, `.github/`) | same commands |
-| Java placeholder build | Temurin 25: `javac` and `java` on `scripts/env-check/HelloWorld.java` | §4.2 of `docs/DEVELOPMENT_ENVIRONMENT.md` |
-| Godot placeholder export | Godot 4.7.2 and its export templates (SHA-512 checked against `scripts/ci/godot-4.7.2.sha512`, cached), then `--export-release "Linux"` of `scripts/env-check/godot-empty` | Godot 4.7.2 with export templates installed |
+**Command:** `python scripts/ci/validate_local.py`. It runs every step, never skips one, prints the commit, a PASS/FAIL line per step and the durations, and exits 1 if any step fails.
 
-A failing job is a failing check under §5 and §6.3. Fix it on the branch; never merge red.
+| Step | What it runs |
+|---|---|
+| issue-context check (offline) | `python scripts/planning/issue_context.py check --offline` |
+| link-checker unit tests | `python -m unittest discover -s scripts/ci -p "test_*.py"` |
+| docs link check | `python scripts/ci/check_links.py` (relative links and heading anchors in root `*.md`, `docs/`, `.github/`) |
+| Java placeholder build | `javac` and `java` on `scripts/env-check/HelloWorld.java` |
+| Godot placeholder export | Godot 4.7.2 `--headless --import`, then `--export-release "Linux"` of `scripts/env-check/godot-empty` |
+
+**Godot prerequisites:** the Godot 4.7.2 console binary (set `GODOT` or put it on `PATH`), plus the 4.7.2 export templates. Install the templates from `Godot_v4.7.2-stable_export_templates.tpz` (SHA-512 in `scripts/ci/godot-4.7.2.sha512`) by extracting its `templates/` folder to `%APPDATA%\Godot\export_templates\4.7.2.stable\` (Windows) or `~/.local/share/godot/export_templates/4.7.2.stable/` (Linux).
+
+**Evidence:** paste the full output, including the commit line and the summary, into the PR. A failing step is a failing check under §5 and §6.3: fix it on the branch, and never merge with a failing step.
+
+**Where other documents say "CI".** Issue bodies, context documents, templates and plans written before this decision say "CI green", "CI link" or "CI run". These mean a passing local validation run (this section) with its output linked, until hosted CI is reinstated by a Project Owner decision.
 
 ## 6. Merging: authority, strategy, manual checklist and cleanup
 
@@ -164,7 +170,7 @@ The merger ticks this list in a PR comment before merging:
 
 - [ ] The PR targets `master` (or the integration base named in the integration issue).
 - [ ] The linked issue was Ready at branch time: its prerequisites were closed (see §M "Last verified commit").
-- [ ] CI is green on the PR's latest commit, and the run is linked. Before #5 establishes CI: leave it unticked, mark it "not applicable: no CI exists (pending #5)", and link the local checks run instead (§5). No CI never counts as CI green.
+- [ ] Local validation (§5.2) passed on the PR's latest commit, with the output linked. Hosted CI is not in use and is never reported as green.
 - [ ] Review under §5.1: ≥ 1 approving review by a non-author, **or** a linked solo-review exception comment (§5.1) stating why no independent qualified reviewer was available.
 - [ ] The owner explicitly authorized this specific merge (§6.1).
 - [ ] Every AC has an evidence link. No unverified AC is checked.
@@ -175,7 +181,7 @@ The merger ticks this list in a PR comment before merging:
 
 ### 6.4 After the merge
 
-1. Confirm CI is green on `master`.
+1. Run local validation (§5.2) on `master` and confirm that every step passes.
 2. Fill §M `Merged commit` and set `DONE`.
 3. Close the issue if all DoD items are met.
 4. Comment on the downstream issues.
