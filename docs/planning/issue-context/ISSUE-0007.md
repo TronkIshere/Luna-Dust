@@ -233,7 +233,7 @@ Synchronised from the GitHub issue:
 | #2 | #150 | `f2ee4d6` | none: AC 2/6 verified on master ([evidence](https://github.com/TronkIshere/Luna-Dust/issues/2#issuecomment-7058803726)) | pending: rides in #153 (`58c32fe`, `366bb85`) |
 | #1 | #149 | — | none beyond the merge | — |
 | #4 | #147 | — | none beyond the merge | — |
-| #5 | #153 | — | green CI run on `master` (Actions blocked by account billing) | — |
+| #5 | #153 | — | local validation run on `master`. Scope changed to local-first; hosted CI deferred (Project Owner, 2026-11-21) | — |
 | #6 | (to be opened) | — | none beyond the merge | — |
 - **Downstream implications:** —
 - **Next exact action:** wait for #1–#6. Then rebase or merge `master` into this branch, add the gate evidence per AC, and have the owner rule on Deviation 2 before review and merge.
