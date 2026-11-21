@@ -2,7 +2,7 @@
 
 > One execution-context document per GitHub issue. GitHub is the source of truth for status and dependencies; the context document holds the technical handoff. Rebuild with `python scripts/planning/issue_context.py index`. Workflow: [ISSUE_CONTEXT_WORKFLOW.md](../execution/ISSUE_CONTEXT_WORKFLOW.md). Session start: [CLAUDE_SESSION_STARTUP.md](../execution/CLAUDE_SESSION_STARTUP.md). Project facts: [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md).
 
-**144 context documents.** "GitHub" is the issue state when the index was built; "Handoff" is §M Status in the context document.
+**145 context documents.** "GitHub" is the issue state when the index was built; "Handoff" is §M Status in the context document.
 
 | # | Key | Title | Phase | Type | Context | GitHub | Handoff |
 |---|---|---|---|---|---|---|---|
@@ -150,3 +150,4 @@
 | [#142](https://github.com/TronkIshere/Luna-Dust/issues/142) | `P9-QA-01` | Failure-injection and blockchain-independence regression suite | P9 | testing | [ISSUE-0142.md](ISSUE-0142.md) | OPEN | NOT STARTED |
 | [#143](https://github.com/TronkIshere/Luna-Dust/issues/143) | `P9-DOC-01` | Real-integration gap analysis (input to future G3) including OQ-08, OQ-09, OQ-10, OQ-42 | P9 | documentation | [ISSUE-0143.md](ISSUE-0143.md) | OPEN | NOT STARTED |
 | [#144](https://github.com/TronkIshere/Luna-Dust/issues/144) | `P9-GATE-01` | P9 phase closure — simulated integration module accepted | P9 | gate | [ISSUE-0144.md](ISSUE-0144.md) | OPEN | NOT STARTED |
+| [#151](https://github.com/TronkIshere/Luna-Dust/issues/151) | `P0-GOV-01` | Hybrid review policy — independent review by default, documented solo-review exception | P0 | decision | [ISSUE-0151.md](ISSUE-0151.md) | OPEN | IN REVIEW |
