@@ -10,7 +10,11 @@ Runs every step, never skips one, and exits 1 if any step fails:
 Godot: set GODOT to the Godot 4.7.2 console binary, or put it on PATH. The Godot export
 templates for 4.7.2 must be installed. Paste the full output into the PR as evidence.
 
-Usage: python scripts/ci/validate_local.py
+--defer-godot (GITHUB_WORKFLOW §5.2 "Godot export deferral"): if Godot 4.7.2 is not installed,
+the Godot step is reported BLOCKED instead of FAIL. It is never reported PASS, and a Godot that
+is installed but fails still FAILs. Without the flag, a missing Godot is a FAIL.
+
+Usage: python scripts/ci/validate_local.py [--defer-godot]
 """
 import os
 import shutil
@@ -21,6 +25,7 @@ import time
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 GODOT_VERSION = '4.7.2'
 GODOT_NAMES = (f'Godot_v{GODOT_VERSION}-stable_win64_console.exe', f'Godot_v{GODOT_VERSION}-stable_linux.x86_64', 'godot')
+BLOCKED = 'BLOCKED'  # step could not run: a deferred environment dependency is missing
 PROJECT = os.path.join('scripts', 'env-check', 'godot-empty')
 EXPORT = os.path.join(ROOT, 'build', 'godot', 'env-check.x86_64')
 
@@ -47,7 +52,7 @@ def godot_step():
     godot = find_godot()
     if not godot:
         print(f'Godot {GODOT_VERSION} not found: set GODOT or put the Godot console binary on PATH (docs/DEVELOPMENT_ENVIRONMENT.md).')
-        return False
+        return BLOCKED if '--defer-godot' in sys.argv[1:] else False
     out = subprocess.run([godot, '--version'], capture_output=True, text=True).stdout.strip()
     print(f'godot --version: {out}')
     if not out.startswith(f'{GODOT_VERSION}.stable'):
@@ -82,16 +87,21 @@ def run(steps):
         print(f'\n== {name}', flush=True)
         t = time.monotonic()
         try:
-            ok = bool(step())
+            ok = step()
+            ok = BLOCKED if ok == BLOCKED else bool(ok)
         except OSError as e:
             print(f'Could not run: {e}')
             ok = False
         results.append((name, ok, time.monotonic() - t))
     print('\n== Summary')
     for name, ok, secs in results:
-        print(f'{"PASS" if ok else "FAIL"}  {name}  ({secs:.1f} s)')
+        print(f'{ok if ok == BLOCKED else "PASS" if ok else "FAIL"}  {name}  ({secs:.1f} s)')
     print(f'Total: {time.monotonic() - start:.1f} s')
-    return 0 if all(ok for _, ok, _ in results) else 1
+    if any(ok is False for _, ok, _ in results):
+        return 1
+    if any(ok == BLOCKED for _, ok, _ in results):
+        print('Not fully validated: a deferred step is BLOCKED (GITHUB_WORKFLOW §5.2). Record it as BLOCKED, never PASS.')
+    return 0
 
 
 if __name__ == '__main__':

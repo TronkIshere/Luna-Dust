@@ -29,6 +29,16 @@ class RunTest(unittest.TestCase):
         with mock.patch.object(validate_local, 'find_godot', return_value=None), mock.patch('builtins.print'):
             self.assertFalse(validate_local.godot_step())
 
+    def test_defer_godot_reports_missing_godot_as_blocked(self):
+        with mock.patch.object(validate_local, 'find_godot', return_value=None),                 mock.patch.object(sys, 'argv', ['validate_local.py', '--defer-godot']), mock.patch('builtins.print'):
+            self.assertEqual(validate_local.godot_step(), validate_local.BLOCKED)
+
+    def test_blocked_step_exits_zero_but_a_failure_still_exits_one(self):
+        blocked = ('godot', lambda: validate_local.BLOCKED)
+        with mock.patch('builtins.print'):
+            self.assertEqual(validate_local.run([('a', lambda: True), blocked]), 0)
+            self.assertEqual(validate_local.run([('a', lambda: False), blocked]), 1)
+
 
 if __name__ == '__main__':
     unittest.main()

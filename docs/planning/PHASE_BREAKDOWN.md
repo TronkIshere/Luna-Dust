@@ -72,7 +72,7 @@ flowchart LR
 | **Parallel** | Art-direction exploration. The team's own narrative pre-production (Canon Bible, team-owned). |
 | **Integration points** | — |
 | **Entry criteria** | Owner approval of this phase breakdown |
-| **Exit criteria** | OQ-32 answered (team size, roles, availability, experience). C-13 recorded. Every developer can run an empty Godot project, an empty Java service with PostgreSQL, and a local Solana validator. Local validation (GITHUB_WORKFLOW §5.2) passes on master; hosted CI is deferred (Project Owner, 2026-11-21). Each P1 research area and experiment has an owner. |
+| **Exit criteria** | OQ-32 answered (team size, roles, availability, experience). C-13 recorded. Every developer can run an empty Godot project, an empty Java service with PostgreSQL, and a local Solana validator. Local validation (GITHUB_WORKFLOW §5.2) passes every step on master, including the Godot export; hosted CI is deferred (Project Owner, 2026-11-21). Each P1 research area and experiment has an owner. |
 | **Risks** | Unknown experience slows P1. Mitigation: size the P1 time-box from OQ-32. |
 | **Unresolved decisions** | OQ-32 (needed here). Everything else is deferred to its evidence point. |
 | **Effort** | 1–2 weeks |

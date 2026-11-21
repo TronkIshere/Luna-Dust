@@ -174,7 +174,7 @@ Synchronised from the GitHub issue:
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
 - **Status:** IN REVIEW
-- **Status detail:** scope changed to **local-first validation** (Project Owner decision, 2026-11-21, [record](https://github.com/TronkIshere/Luna-Dust/issues/5#issuecomment-7058931544)). Hosted GitHub Actions CI is deferred and has never run a job on this repository; no hosted result is claimed. All 7 revised AC have local evidence. Waiting for the Project Owner's review under GITHUB_WORKFLOW §5.1 and a separate merge authorization.
+- **Status detail:** scope changed to **local-first validation** (Project Owner decision, 2026-11-21, [record](https://github.com/TronkIshere/Luna-Dust/issues/5#issuecomment-7058931544)). Hosted GitHub Actions CI is deferred and has never run a job on this repository; no hosted result is claimed. All 7 revised AC have local evidence. The Godot export is **BLOCKED** (Godot is not installed on AM-1) under the §5.2 Godot export deferral. Review is the AI-assisted P0-closure review (§5.1).
 - **Started:** 2026-11-21. Hard prerequisite #3 closed (`0ceb21c`).
 - **Branch:** `feature/5-p0-env-03`
 - **PR:** [#153](https://github.com/TronkIshere/Luna-Dust/pull/153) (draft, `Refs #5`)
@@ -186,9 +186,10 @@ Synchronised from the GitHub issue:
   - Placeholder projects (byte-identical to PR #147) plus `export_presets.cfg`; Godot SHA-512 pins.
   - `.github/workflows/ci.yml` switched to manual-only (`workflow_dispatch`).
   - The scope change propagated to GITHUB_WORKFLOW §3.1 ("In review"), §3.2, §5, §5.2 (rewritten), §6.3 and §6.4; PROJECT_CONTEXT rule 8; the P0 plan exit criteria, §6, §7, §9 and §10; and the PHASE_BREAKDOWN P0 exit. Issue #5 (title, scope, AC) and #7 AC 3 updated on GitHub; context docs 5 and 7 refreshed.
+  - Godot export deferral (Project Owner instruction, 2026-11-21): `validate_local.py --defer-godot` reports a missing Godot as BLOCKED, never PASS, and exits 0 only if no other step fails. Without the flag, a missing Godot is still FAIL (AC 1). The rule is in GITHUB_WORKFLOW §5.2: it expires when Godot is installed on AM-1 and never covers #7. The P0-closure AI-assisted review arrangement is in §5.1, §6.1 and §6.3.
   - Bytecode files committed by mistake in `2a1473e` were removed; `scripts/ci/.gitignore` added.
 - **Files changed:** `.github/workflows/ci.yml`, `.gitignore`, `scripts/ci/*` (except bytecode), `scripts/env-check/**`, `docs/planning/execution/{GITHUB_WORKFLOW,PROJECT_CONTEXT}.md`, `docs/planning/phases/P0_ALIGNMENT_AND_ENVIRONMENT.md`, `docs/planning/PHASE_BREAKDOWN.md`, `docs/planning/issue-context/{INDEX,ISSUE-0005,ISSUE-0007,ISSUE-0002}.md`.
-- **Tests run and results:** `python scripts/ci/validate_local.py` at `a840a45` on AM-1 → issue-context PASS (0.6 s), link-checker tests PASS (9 tests, 0.4 s), docs link check PASS (4089 links, 0 broken, 0.3 s), Java placeholder PASS (JDK 21.0.2, 1.2 s), Godot placeholder export **FAIL** (0.1 s: "Godot 4.7.2 not found"; Godot is not installed on AM-1), total 2.7 s, exit 1. Online `issue_context.py check` on this branch → 0 errors.
+- **Tests run and results:** `python scripts/ci/validate_local.py` on AM-1 → issue-context PASS, link-checker tests PASS (11 tests), docs link check PASS (0 broken), Java placeholder PASS (JDK 21.0.2), Godot placeholder export **FAIL** ("Godot 4.7.2 not found"), exit 1. With `--defer-godot`: the same four PASS, Godot **BLOCKED**, exit 0. The full output for the head commit is in PR #153. Online `issue_context.py check` on this branch → 0 errors.
 - **AC status:**
 
 | AC | Status | Evidence | Remaining action |
@@ -196,17 +197,17 @@ Synchronised from the GitHub issue:
 | 1. Command runs every step, a missing tool is FAIL not skipped, documented in §5.2 | PASS (pending review) | The run above: 5 steps; Godot is reported FAIL when missing. GITHUB_WORKFLOW §5.2. | — |
 | 2. A broken docs link fails local validation | PASS (pending review) | Broken link in README.md → `BROKEN  README.md: missing file -> docs/does-not-exist.md`, docs link check FAIL (and issue-context FAIL), exit 1; after the revert the failure is gone | — |
 | 3. Duration recorded | PASS (pending review) | Per step and total (2.7 s) above. The Godot step's real duration will be known once it can run | — |
-| 4. Automated tests pass locally | PASS (pending review) | `python -m unittest discover -s scripts/ci -p "test_*.py"` → Ran 9 tests, OK | — |
+| 4. Automated tests pass locally | PASS (pending review) | `python -m unittest discover -s scripts/ci -p "test_*.py"` → Ran 11 tests, OK | — |
 | 5. A failing placeholder build fails readably | PASS (pending review) | `HelloWorld.java:4: error: cannot find symbol … method printn(String)`, Java placeholder build FAIL, exit 1; after the revert, PASS | — |
 | 6. Offline context check runs; a removed section fails it | PASS (pending review) | `ERROR ISSUE-0005.md: missing section "## J. Test and validation strategy"`, issue-context FAIL, exit 1; after the revert, PASS | — |
 | 7. Hosted CI recorded as deferred; nothing reports it as passing | PASS (pending review) | §5.2, P0 plan, PHASE_BREAKDOWN, PROJECT_CONTEXT, #5 and #7. The only hosted run ([44877187652](https://github.com/TronkIshere/Luna-Dust/actions/runs/44877187652)) started no job and is not cited as evidence | — |
 
-- **Final interfaces and contracts:** the required check is `python scripts/ci/validate_local.py` (GITHUB_WORKFLOW §5.2). Godot is found via `GODOT` or `PATH`; the 4.7.2 export templates are required.
+- **Final interfaces and contracts:** the required check is `python scripts/ci/validate_local.py` (GITHUB_WORKFLOW §5.2); `--defer-godot` applies only under the §5.2 Godot export deferral. Godot is found via `GODOT` or `PATH`; the 4.7.2 export templates are required.
 - **Known limitations / remaining work:** the Godot export step has never passed anywhere. It needs Godot 4.7.2 and its export templates on AM-1 (#4). A full passing run on `master` is #7 AC 3 evidence, not part of #5. The Java step does not enforce the Temurin 25 pin; #4 verifies the pin.
-- **Blockers:** the Project Owner's review under §5.1, then a separate merge authorization.
-- **Decisions made during execution:** none by Claude. Project Owner decisions recorded: local-first validation, hosted CI deferred (2026-11-21); D10 (Godot export required).
+- **Blockers:** none for #5. The Godot export has never passed (BLOCKED, deferred); a full pass is #7 AC 3 evidence.
+- **Decisions made during execution:** none by Claude. Project Owner decisions recorded: local-first validation, hosted CI deferred (2026-11-21); D10 (Godot export required); the Godot export deferral and the AI-assisted P0-closure review (instruction of 2026-11-21).
 - **Downstream implications:** #7 AC 3 is now local validation on `master` (AM-1). #4 must also install the Godot 4.7.2 export templates for that run. Every PR links a local validation run (§5, §6.3).
-- **Next exact action:** the owner reviews #153 and authorizes the merge. After the merge: run `validate_local.py` on `master`, record the merged SHA and DONE (option A, in the next merged PR), and close #5.
+- **Next exact action:** AI-assisted review and merge of #153 (§5.1). After the merge: run `validate_local.py --defer-godot` on `master`, record the merged SHA and DONE, and close #5.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; GITHUB_WORKFLOW §5.2; `scripts/ci/validate_local.py`
 
 ### Upstream change notices
@@ -219,3 +220,4 @@ Synchronised from the GitHub issue:
 |---|---|
 | 2026-11-21 | Implemented the CI skeleton; local demonstrations of AC 2/5/6. Actions blocked by account billing. |
 | 2026-11-21 | Scope change to local-first (Project Owner). `validate_local.py`; hosted CI made manual-only; AC demonstrations re-run through the runner; docs, plans and #5/#7 issues updated. |
+| 2026-11-21 | Godot export deferral (`--defer-godot`, BLOCKED status, 2 new tests) and the AI-assisted P0-closure review arrangement added to GITHUB_WORKFLOW (Project Owner instruction). |

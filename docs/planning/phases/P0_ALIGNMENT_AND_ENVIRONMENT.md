@@ -12,7 +12,7 @@
 | Why it exists | Research must be sized to the real team. Issues reference docs that are not yet committed. Every researcher needs Godot, Java, PostgreSQL and a local Solana validator. |
 | Expected outcomes | A team that can begin P1 on day one with no environment blockers |
 | Entry criteria | Owner approval of the phase breakdown and of this plan |
-| Exit criteria | OQ-32 answered. Baseline published. Environments verified on every machine. Local validation (GITHUB_WORKFLOW §5.2) passes on master; hosted CI is deferred (Project Owner, 2026-11-21). All P1 work has owners. |
+| Exit criteria | OQ-32 answered. Baseline published. Environments verified on every machine. Local validation (GITHUB_WORKFLOW §5.2) passes every step on master, including the Godot export; hosted CI is deferred (Project Owner, 2026-11-21). All P1 work has owners. |
 | Phase-level acceptance | [#7](https://github.com/TronkIshere/Luna-Dust/issues/7) `P0-GATE-01` passes with evidence for each exit criterion |
 | Definition of Done | All P0 issues closed with evidence, [#7](https://github.com/TronkIshere/Luna-Dust/issues/7) `P0-GATE-01` accepted, PHASE_STATUS shows P0 DONE |
 
