@@ -1,6 +1,6 @@
 # GitHub Workflow — Issues, Branches, PRs, Integration and Merging
 
-> Applies to every issue in the Luna Dust backlog ([PHASE_ISSUE_INDEX.md](PHASE_ISSUE_INDEX.md), context documents in [issue-context/](../issue-context/INDEX.md)). Templates and CONTRIBUTING.md are created by [#3](https://github.com/TronkIshere/Luna-Dust/issues/3) `P0-ENV-01` and must stay consistent with this document. This file is the single source of the workflow. Revised 2026-11-20 by the execution-readiness audit ([EXECUTION_READINESS_AUDIT.md](EXECUTION_READINESS_AUDIT.md)).
+> Applies to every issue in the Luna Dust backlog ([PHASE_ISSUE_INDEX.md](PHASE_ISSUE_INDEX.md), context documents in [issue-context/](../issue-context/INDEX.md)). [CONTRIBUTING.md](../../../CONTRIBUTING.md) (summary and reference-licence policy), the issue templates in [.github/ISSUE_TEMPLATE/](../../../.github/ISSUE_TEMPLATE/) (task, experiment, decision, integration) and the [pull request template](../../../.github/pull_request_template.md) were created by [#3](https://github.com/TronkIshere/Luna-Dust/issues/3) `P0-ENV-01`; they summarise this document and must stay consistent with it. A change to the workflow is made here first, then mirrored there in the same PR. This file is the single source of the workflow. Revised 2026-11-20 by the execution-readiness audit ([EXECUTION_READINESS_AUDIT.md](EXECUTION_READINESS_AUDIT.md)).
 
 ## 1. Repository baseline (re-verified 2026-11-20)
 

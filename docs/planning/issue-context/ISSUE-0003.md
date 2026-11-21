@@ -152,23 +152,33 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/3-p0-env-01`)
-- **PR:** —
-- **Last verified commit:** —
+- **Status:** IN REVIEW
+- **Started:** 2026-11-21
+- **Branch:** `feature/3-p0-env-01` (GITHUB_WORKFLOW.md §4.1). Originally pushed as `feature/issue-3-repository-conventions`; renamed 2026-11-21 at the owner's request, same commits.
+- **PR:** [#146](https://github.com/TronkIshere/Luna-Dust/pull/146). Supersedes [#145](https://github.com/TronkIshere/Luna-Dust/pull/145), closed unmerged because GitHub cannot change a PR's head branch. Implementation commit `b7f4ef7`.
+- **Last verified commit:** `08582e5` (`origin/master` at branch time)
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/6 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** none
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Run CLAUDE_SESSION_STARTUP.md for #3, confirm Ready, then create `feature/3-p0-env-01`.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; no prerequisite contexts; the documents in §C
+- **Work completed:**
+  - CONTRIBUTING.md: a summary of GITHUB_WORKFLOW.md (issues, branches, PRs and review, merge authority, Definition of Done) and §6, the reference-code licence policy.
+  - Four issue templates and a PR template.
+  - `22ec094`: review and merge wording aligned with the Hybrid policy, GITHUB_WORKFLOW §5.1 (Project Owner decision D9, consolidated into this PR on 2026-11-21 instead of a follow-up PR).
+- **Files changed:** `CONTRIBUTING.md` (new); `.github/ISSUE_TEMPLATE/{task,experiment,decision,integration}.md` (new); `.github/pull_request_template.md` (new); `docs/planning/execution/GITHUB_WORKFLOW.md` (header line); this §M.
+- **Tests run and results** (at `22ec094`):
+  - `python scripts/planning/issue_context.py check --issue 3 --offline` → 0 errors.
+  - Session link and anchor checker over root *.md, docs/** and .github/** → 0 broken.
+  - The `## ` headings of all four templates are still identical to each other and to issue #3's body (AC 5).
+  - CI: not applicable, because no CI exists yet (#5).
+- **AC status:**
+  - AC 3, 5 and 6: evidence ready, pending the owner's review.
+  - AC 1 and 2: screenshots from `master` after the merge.
+  - AC 4: the review and the merge.
+- **Final interfaces and contracts:** none (conventions only).
+- **Known limitations / remaining work:** merge #152 first, so that the §5.1 that these files cite is on `master`. After this PR merges, the merged SHA, the AC 1/2 screenshots and `DONE` are recorded in the #7 gate PR #148 (Project Owner consolidation decision, 2026-11-21).
+- **Blockers:** the Project Owner's personal review under GITHUB_WORKFLOW §5.1 (no qualified independent reviewer is available), then a separate merge authorization. #152 should merge first.
+- **Decisions made during execution:** P0 approved by the owner in the session of 2026-11-21 (owner's message; not yet recorded on #7 or in PHASE_STATUS.md, which still shows AWAITING APPROVAL). No ADR or owner decision made.
+- **Downstream implications:** #5 (CI) can reference CONTRIBUTING.md and the PR template's "Tests and checks run" section. #7 gate evidence: this PR plus post-merge screenshots for AC 1–2.
+- **Next exact action:** the owner reviews #146, posts a solo-review exception comment and authorizes the merge. Then: squash-merge; capture the issue-chooser and PR-template screenshots from `master` for AC 1/2; record them in #148; close #3 once every AC has evidence.
+- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; CONTRIBUTING.md; GITHUB_WORKFLOW.md §5–§6
 
 ### Upstream change notices
 
@@ -178,4 +188,6 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-21 | Verified Ready (no blockers; P0 approved by owner in session). Created branch in a separate worktree, delivered CONTRIBUTING.md, 4 issue templates, PR template, GITHUB_WORKFLOW.md header. Offline check and link check pass. PR opened for review. |
+| 2026-11-21 | Renamed branch to `feature/3-p0-env-01`. The rename closed #145, so I restored the old branch, reopened #145, then opened #146 from the new branch and closed #145 as superseded. Diff scope re-checked (8 files, #3 only). Blocked on independent review. |
+| 2026-11-21 | D9 alignment consolidated into this PR (`22ec094`). Stale pre-Hybrid blockers removed. Post-merge record moves to #148. |
