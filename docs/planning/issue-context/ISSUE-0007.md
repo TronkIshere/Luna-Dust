@@ -55,8 +55,8 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
-| #1 `P0-DEC-01` Record team capacity, roles, availability and experience (OQ-32) | Decision dependency | The owner records the actual team composition so P1 can be sized and owners can be assigned. | [ISSUE-0001.md](ISSUE-0001.md) | OPEN |
-| #2 `P0-DOC-01` Publish the planning baseline to the repository (commit docs/ and README) | Hard dependency | With owner authorization, commit and push the documentation baseline so every issue's referenced document is readable by the team. | [ISSUE-0002.md](ISSUE-0002.md) | OPEN |
+| #1 `P0-DEC-01` Record team capacity, roles, availability and experience (OQ-32) | Hard dependency | The owner records the actual team composition so P1 can be sized and owners can be assigned. | [ISSUE-0001.md](ISSUE-0001.md) | CLOSED |
+| #2 `P0-DOC-01` Publish the planning baseline to the repository (commit docs/ and README) | Hard dependency | With owner authorization, commit and push the documentation baseline so every issue's referenced document is readable by the team. | [ISSUE-0002.md](ISSUE-0002.md) | CLOSED |
 | #3 `P0-ENV-01` Repository conventions — contribution guide, issue/PR templates, reference-licence policy | Hard dependency | Establish the minimal conventions every later issue relies on (docs/planning/execution/GITHUB_WORKFLOW.md defines the workflow). | [ISSUE-0003.md](ISSUE-0003.md) | CLOSED |
 | #4 `P0-ENV-02` Developer environment — Godot 4.x, Java LTS, PostgreSQL (Docker), Solana CLI and local validator | Hard dependency | A reproducible setup guide, verified on each team member's machine. | [ISSUE-0004.md](ISSUE-0004.md) | OPEN |
 | #5 `P0-ENV-03` Validation skeleton — local-first (issue-context, docs link check, Java and Godot placeholder builds); hosted CI deferred | Hard dependency | A minimal local validation command that later phases extend, documented as the repository's required check. | [ISSUE-0005.md](ISSUE-0005.md) | OPEN |
@@ -64,7 +64,7 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 #### #1 `P0-DEC-01`
 
-- **Why required:** A recorded decision fixes the direction this issue implements.
+- **Why required:** Produces an output this issue builds on.
 - **Outputs needed:** Capacity statement in OPEN_QUESTIONS_AND_DECISIONS.md; List of phase estimates flagged for re-planning, if any
 - **Decisions/contracts it establishes:** The owner's recorded decision and its consequences.
 - **Check before starting:** #1 is CLOSED with accepted evidence; [ISSUE-0001.md](ISSUE-0001.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
@@ -120,7 +120,7 @@ Snapshot at generation (2026-11-21); **re-verify** with `git ls-files` and the p
 
 | Decision | Topic | Decision issue(s) | Status at generation | Relation to this issue |
 |---|---|---|---|---|
-| OQ-32 | owner decision / gate | [#1](ISSUE-0001.md) `P0-DEC-01` | OPEN | Upstream: must be closed **before** this issue starts (direct) |
+| OQ-32 | owner decision / gate | [#1](ISSUE-0001.md) `P0-DEC-01` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (direct) |
 
 **Rule:** a status of OPEN means *no option is approved*. Never treat a proposal, recommendation or this table as a decision; read the decision record in [ARCHITECTURE_DECISIONS_TO_RESOLVE.md](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md) / [OPEN_QUESTIONS_AND_DECISIONS.md](../../OPEN_QUESTIONS_AND_DECISIONS.md).
 
@@ -175,12 +175,12 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#1](ISSUE-0001.md) `P0-DEC-01` (OPEN), [#2](ISSUE-0002.md) `P0-DOC-01` (OPEN), [#3](ISSUE-0003.md) `P0-ENV-01` (CLOSED), [#4](ISSUE-0004.md) `P0-ENV-02` (OPEN), [#5](ISSUE-0005.md) `P0-ENV-03` (OPEN), [#6](ISSUE-0006.md) `P0-PLN-01` (OPEN)
+- **Hard blockers:** [#1](ISSUE-0001.md) `P0-DEC-01` (CLOSED), [#2](ISSUE-0002.md) `P0-DOC-01` (CLOSED), [#3](ISSUE-0003.md) `P0-ENV-01` (CLOSED), [#4](ISSUE-0004.md) `P0-ENV-02` (OPEN), [#5](ISSUE-0005.md) `P0-ENV-03` (OPEN), [#6](ISSUE-0006.md) `P0-PLN-01` (OPEN)
 - **Soft dependencies:** none
 - **Can run in parallel with:** —
 - **Integration point:** —
 - **Downstream consumers (wait for this issue):** [#8](ISSUE-0008.md) `P1-PLN-01`, [#9](ISSUE-0009.md) `P1-REF-01`, [#73](ISSUE-0073.md) `P4-QA-02`, [#99](ISSUE-0099.md) `P6-DEC-21`, [#101](ISSUE-0101.md) `P6-DEC-32`, [#122](ISSUE-0122.md) `P7-DEC-05`, [#128](ISSUE-0128.md) `P8-DEC-39`
-- **Readiness at generation:** NOT READY — 5 hard prerequisite(s) open: #1, #2, #4, #5, #6.
+- **Readiness at generation:** NOT READY — 3 hard prerequisite(s) open: #4, #5, #6.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done

@@ -95,7 +95,7 @@ flowchart LR
 | **Exit criteria** | Every reference used is verified (licence, activity, version) or dropped. Every experiment report is complete with measured results. ADR-01/02/03/04(format)/05 decisions are recorded with the evidence that justified them. The E-08 golden replay is deterministic for the chosen architecture. Solana spikes E-12…E-14 completed or documented as infeasible, with reasons. G0 passed. |
 | **Risks** | Research sprawl (mitigation: time-box; leftovers become recorded risks). Licence misuse (mitigation: copyleft code is study-only). Biased comparison (mitigation: criteria fixed in advance, both options given equal effort). |
 | **Unresolved decisions** | ADR-01…05, 07, 09, 10 (initial), 08 (tentative). OQ-41. |
-| **Effort** | 5–8 weeks (upper end if the team is new to Godot, Java servers, or Solana) |
+| **Effort** | **15 weeks** for the 3-person team (36 person-weeks at the upper bounds of the issue estimates; capacity check in the [P1 plan §3](phases/P1_RESEARCH_AND_TECHNICAL_SPIKES.md#3-workstreams), set by #6 `P0-PLN-01`). This replaces 5–8 weeks, which was sized for PA-3. |
 
 ### P2 — Core Foundations and First Vertical Slice
 
@@ -325,7 +325,7 @@ How the three-person team executes:
 - **Parallel:** up to 3 independent items, for example one Godot item, one Java/backend item and one research or documentation item. **Sequential:** anything beyond 3 concurrent items, and the parallel tracks in the phase plans (P5 platform alongside P2–P6, P9 alongside P5+), which share the same 3 people.
 - **Decisions stay with the Project Owner** (ADRs, gates, owner-only decisions, reviews under GITHUB_WORKFLOW §5.1); execution is shared.
 - **Candidates to reduce or defer** (recommendations only; each is a Project Owner decision): the P1 Solana spikes E-12–E-14 (standalone and time-boxed, so they can move to the end of P1 or later); P9 until after Canto I; a narrower Canto I envelope at D-34.
-- The P1 time-box and the P1 owner assignments are set by #6 `P0-PLN-01` from the confirmed capacity. P1 does not start until #7 `P0-GATE-01` passes.
+- The P1 time-box is **15 weeks** and the P1 owner roles are the team pool plus the Project Owner for decisions (#6 `P0-PLN-01`, [P1 plan §3](phases/P1_RESEARCH_AND_TECHNICAL_SPIKES.md#3-workstreams)). P1 does not start until #7 `P0-GATE-01` passes.
 - **Not yet reflected, re-estimate after OQ-32 and P1:**
   - the ADR-01 outcome (B adds roughly 6–10 weeks plus ongoing cost);
   - corrective P3/P4 iterations (+6–10 weeks each);
