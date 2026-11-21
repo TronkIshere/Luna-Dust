@@ -310,8 +310,22 @@ flowchart LR
 
 ## 8. Timeline assumptions (unverified, not a commitment)
 
-- **Team (PA-3, OQ-32):** 4–6 FTE. At least 1 Godot-focused developer, at least 1 Java-focused developer, 1–2 artists, a designer/writer, and part-time audio and production. Mixed experience is assumed.
-- **Critical path to the Canto I release:** P0+P1+P2+P3+P4+P6+P7 ≈ **45–70 weeks (~11–17 months)**, assuming P5 fits within P2–P6 and G1 passes without a pivot.
+- **Team (OQ-32, resolved 2026-11-21; OPEN_QUESTIONS §3.1):** **3 people**. All three work across every area; tasks are pulled by urgency and suitability, with no fixed role ownership. Availability is flexible and urgency-driven (rush project), with no fixed weekly hours. Experience is not yet confirmed. One registered machine (AM-1). No qualified independent reviewer. The Project Owner holds every decision role; any of the 3 can execute tasks.
+- **PA-3 (4–6 FTE) is replaced** (Project Owner decision D7, "Replan"). Every estimate below that was sized for 4–6 FTE is **superseded** until it is re-estimated.
+- **Former critical path, sized for PA-3 (superseded):** P0+P1+P2+P3+P4+P6+P7 ≈ 45–70 weeks (~11–17 months), assuming P5 fits within P2–P6 and G1 passes without a pivot.
+
+**Three-person re-plan (planning assumption, not a commitment).** The existing rule "durations scale with the inverse of the FTE ratio" is applied to the PA-3 midpoint of 5 FTE, assuming 3 people working full-time-equivalent. No hour commitment is recorded: rush effort can shorten this, and unconfirmed experience can lengthen it.
+
+| Team | Scale factor vs 5 FTE | Former 45–70 weeks becomes |
+|---|---|---|
+| 3 people (≈ 3 FTE, assumed) | ×1.7 | ≈ 75–117 weeks (~17–27 months) |
+
+How the three-person team executes:
+- **Pull, don't assign.** Each person takes the most urgent Ready issue, one issue per person at a time, so at most 3 issues are in progress. No permanent issue ownership. Dependencies and the one-branch-per-issue rule still apply.
+- **Parallel:** up to 3 independent items, for example one Godot item, one Java/backend item and one research or documentation item. **Sequential:** anything beyond 3 concurrent items, and the parallel tracks in the phase plans (P5 platform alongside P2–P6, P9 alongside P5+), which share the same 3 people.
+- **Decisions stay with the Project Owner** (ADRs, gates, owner-only decisions, reviews under GITHUB_WORKFLOW §5.1); execution is shared.
+- **Candidates to reduce or defer** (recommendations only; each is a Project Owner decision): the P1 Solana spikes E-12–E-14 (standalone and time-boxed, so they can move to the end of P1 or later); P9 until after Canto I; a narrower Canto I envelope at D-34.
+- The P1 time-box and the P1 owner assignments are set by #6 `P0-PLN-01` from the confirmed capacity. P1 does not start until #7 `P0-GATE-01` passes.
 - **Not yet reflected, re-estimate after OQ-32 and P1:**
   - the ADR-01 outcome (B adds roughly 6–10 weeks plus ongoing cost);
   - corrective P3/P4 iterations (+6–10 weeks each);
@@ -324,7 +338,7 @@ flowchart LR
 |------|--------|-----------|
 | **Java rules work competes with Java backend work** (especially under ADR-01 A/C) | The critical path runs through the same people in P2–P5 | Keep the P5 platform track generic and small before G1. Consider an extra Java developer. Make ADR-01 capacity-aware. |
 | **Godot ↔ Java integration overhead** | Two languages and processes, contract churn, debugging across the boundary | Contract tests (E-09), IP-1 early, E-11 patterns |
-| **Team learning curve** (Godot, Java servers, Solana) | Slower P1–P3 | P1 sized from OQ-32. Pair on unfamiliar areas. |
+| **Team learning curve** (Godot, Java servers, PostgreSQL, Solana; experience not yet confirmed) | Slower P1–P3; P1 estimates uncertain | Research-first P1. Pair on the first item in an unfamiliar stack. Time-box contingency in #6. The Project Owner confirms experience when known. |
 | **Art production capacity** (two sprite scales, animation, enemies, portraits) | P6 slips | Validate the pipeline at G0. Fallback scaling. Early asset budget. |
 | **P1 Solana spikes** | Add roughly 1–2 weeks of P1 effort | Strictly standalone and time-boxed. Infeasible spikes are documented, not forced. |
 | **Rework if G1 fails** | Content and backend authority work wasted | Backend game-specific work only after G1. Content only after G1. |
