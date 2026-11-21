@@ -223,14 +223,14 @@ Synchronised from the GitHub issue:
   - **Alternative:** amend GITHUB_WORKFLOW to allow a recorded readiness deviation. That is a policy change of its own.
   - Either way it is a Project Owner choice at gate time. The current decision (keep #148) stands until then.
 - **Blockers:** #1 open, #2 open, #3 open, #4 open, #5 open, #6 open
-- **Decisions made during execution:** owner decisions, 2026-11-21: P0 approved (record linked above), and PR #148 is the #7 gate PR (kept as a draft until the gate conditions are met). Consolidation (Project Owner, 2026-11-21): post-merge records for P0 issues (merged SHA, post-merge evidence, `DONE`) are made **in this PR**, in each issue's §M, instead of one follow-up PR per issue. This is a stated exception to "must not modify other issues' context documents" for P0 post-merge records only.
+- **Decisions made during execution:** owner decisions, 2026-11-21: P0 approved (record linked above), and PR #148 is the #7 gate PR (kept as a draft until the gate conditions are met). Consolidation (Project Owner, 2026-11-21): post-merge records for P0 issues (merged SHA, post-merge evidence, `DONE`) are made **in this PR**, in each issue's §M, instead of one follow-up PR per issue. Option A (Project Owner, 2026-11-21): each DONE record rides in the next P0 PR that merges, so the issue can close as soon as that record is on master. This is a stated exception to "must not modify other issues' context documents" for P0 post-merge records only.
 - **P0 post-merge ledger** (filled in as each PR merges):
 
 | Issue | PR | Merged SHA | Post-merge evidence still needed | §M `DONE` recorded |
 |---|---|---|---|---|
-| #151 | #152 | `be639d8` | none. Master check after the merge: 0 errors | yes (2026-11-21) |
-| #3 | #146 | — | AC 1/2 screenshots from `master` | — |
-| #2 | #150 | — | AC 6: `issue_context.py check` on `master` | — |
+| #151 | #152 | `be639d8` | none. Master check after the merge: 0 errors | yes, via `0ceb21c` (#146); #151 closed |
+| #3 | #146 | `0ceb21c` | none: AC 1/2 verified on master ([evidence](https://github.com/TronkIshere/Luna-Dust/issues/3#issuecomment-7058786659)) | yes, via `f2ee4d6` (#150); #3 closed |
+| #2 | #150 | `f2ee4d6` | none: AC 2/6 verified on master ([evidence](https://github.com/TronkIshere/Luna-Dust/issues/2#issuecomment-7058803726)) | pending: rides in the next merged P0 PR |
 | #1 | #149 | — | none beyond the merge | — |
 | #4 | #147 | — | none beyond the merge | — |
 | #5 | (to be opened) | — | green CI run on `master` | — |
@@ -250,3 +250,4 @@ Synchronised from the GitHub issue:
 | 2026-11-21 | Branch `docs/7-p0-approval` (PR #148) recorded P0 approval in PHASE_STATUS. Owner made #148 the #7 gate PR. Recorded the name and readiness deviations. PR set back to draft. |
 | 2026-11-21 | D12 stale-wording fixes committed. Recorded that the workflow has no exception mechanism for §4.2, and the smallest compliant remediation. |
 | 2026-11-21 | Consolidation: this PR holds the post-merge records for every P0 issue (ledger in §M). |
+| 2026-11-21 | Ledger: #151 and #3 closed; #2 merged (`f2ee4d6`), its DONE record pending. |
