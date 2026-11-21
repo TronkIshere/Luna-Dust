@@ -12,7 +12,7 @@
 | Why it exists | Research must be sized to the real team. Issues reference docs that are not yet committed. Every researcher needs Godot, Java, PostgreSQL and a local Solana validator. |
 | Expected outcomes | A team that can begin P1 on day one with no environment blockers |
 | Entry criteria | Owner approval of the phase breakdown and of this plan |
-| Exit criteria | OQ-32 answered. Baseline published. Environments verified on every machine. CI green on master. All P1 work has owners. |
+| Exit criteria | OQ-32 answered. Baseline published. Environments verified on every machine. Local validation (GITHUB_WORKFLOW §5.2) passes every step on master, including the Godot export; hosted CI is deferred (Project Owner, 2026-11-21). All P1 work has owners. |
 | Phase-level acceptance | [#7](https://github.com/TronkIshere/Luna-Dust/issues/7) `P0-GATE-01` passes with evidence for each exit criterion |
 | Definition of Done | All P0 issues closed with evidence, [#7](https://github.com/TronkIshere/Luna-Dust/issues/7) `P0-GATE-01` accepted, PHASE_STATUS shows P0 DONE |
 
@@ -57,11 +57,11 @@
 
 | Checkpoint | Upstream | Integrated result | Checks | Failure/recovery |
 |-----------|----------|-------------------|--------|------------------|
-| P0 readiness ([#7](https://github.com/TronkIshere/Luna-Dust/issues/7) `P0-GATE-01`) | all P0 issues | Team can start P1 | CI green on the published baseline. Environment checklist complete for every machine. | Any machine failing → fix within P0. Baseline not authorised → gate stays open. |
+| P0 readiness ([#7](https://github.com/TronkIshere/Luna-Dust/issues/7) `P0-GATE-01`) | all P0 issues | Team can start P1 | Local validation passes on the published baseline (AM-1). Environment checklist complete for every machine. | Any machine failing → fix within P0. Baseline not authorised → gate stays open. |
 
 ## 7. Testing strategy
 
-- CI self-test: a broken link fails the docs job (ENV-03).
+- Validation self-test: a broken link fails the local validation (ENV-03).
 - Environment verification checklist per machine and OS (ENV-02).
 - No product tests in P0.
 
@@ -75,8 +75,8 @@
 
 ## 9. Deliverables
 
-Capacity statement · published baseline · CONTRIBUTING.md · issue/PR templates · DEVELOPMENT_ENVIRONMENT.md · docker-compose (dev) · CI workflow · P1 assignment table.
+Capacity statement · published baseline · CONTRIBUTING.md · issue/PR templates · DEVELOPMENT_ENVIRONMENT.md · docker-compose (dev) · local validation command (hosted CI workflow kept for manual runs only) · P1 assignment table.
 
 ## 10. Phase closure
 
-[#7](https://github.com/TronkIshere/Luna-Dust/issues/7) `P0-GATE-01` accepted with links to: OQ-32 record, merged baseline PR, environment checklist, a green CI run on master, and the P1 assignment table. Closing every P0 issue is not sufficient without this evidence.
+[#7](https://github.com/TronkIshere/Luna-Dust/issues/7) `P0-GATE-01` accepted with links to: OQ-32 record, merged baseline PR, environment checklist, a passing local validation run on master (output linked), and the P1 assignment table. Closing every P0 issue is not sufficient without this evidence.

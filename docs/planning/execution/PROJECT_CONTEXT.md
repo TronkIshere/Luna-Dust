@@ -80,7 +80,7 @@ All ADRs are **open** until their decision issue is closed with the decision own
    - P1 spikes stay standalone. The integrated simulation is P9.
 6. **Creative ownership:** canonical story, characters, dialogue, quests, music and final art are written by the team, never by Claude.
 7. **No invented people, capacity or decisions.** Owners are roles until #1 records the team. Never assign people without confirmation.
-8. **Evidence over claims:** an AC is met only with linked evidence (CI run, report, recording, decision record). "Works locally" is not evidence.
+8. **Evidence over claims:** an AC is met only with linked evidence (a recorded local validation run with its output and commit (GITHUB_WORKFLOW §5.2), a report, a recording, a decision record). "Works locally" with no recorded output is not evidence. Hosted CI is not in use (Project Owner, 2026-11-21).
 
 ## 5. Phases and gates
 
