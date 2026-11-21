@@ -224,11 +224,11 @@ Synchronised from the GitHub issue:
   - Either way it is a Project Owner choice at gate time. The current decision (keep #148) stands until then.
 - **Blockers:** #1 open, #2 open, #3 open, #4 open, #5 open, #6 open
 - **Decisions made during execution:** owner decisions, 2026-11-21: P0 approved (record linked above), and PR #148 is the #7 gate PR (kept as a draft until the gate conditions are met). Consolidation (Project Owner, 2026-11-21): post-merge records for P0 issues (merged SHA, post-merge evidence, `DONE`) are made **in this PR**, in each issue's §M, instead of one follow-up PR per issue. This is a stated exception to "must not modify other issues' context documents" for P0 post-merge records only.
-- **P0 post-merge ledger** (filled in as each PR merges; nothing has merged yet):
+- **P0 post-merge ledger** (filled in as each PR merges):
 
 | Issue | PR | Merged SHA | Post-merge evidence still needed | §M `DONE` recorded |
 |---|---|---|---|---|
-| #151 | #152 | — | none beyond the merge | — |
+| #151 | #152 | `be639d8` | none. Master check after the merge: 0 errors | yes (2026-11-21) |
 | #3 | #146 | — | AC 1/2 screenshots from `master` | — |
 | #2 | #150 | — | AC 6: `issue_context.py check` on `master` | — |
 | #1 | #149 | — | none beyond the merge | — |
