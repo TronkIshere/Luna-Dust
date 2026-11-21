@@ -201,30 +201,42 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** BLOCKED
-- **Status detail:** the gate cannot be evaluated until #1–#6 meet their AC. This branch and PR #148 hold the P0 approval record and will carry the gate evidence later (owner decision, 2026-11-21).
+- **Status:** DONE
+- **Status detail:** every P0 exit criterion is verified with evidence ([P0 closure note](../phases/P0_ALIGNMENT_AND_ENVIRONMENT.md#101-closure-note-2026-11-21)). The gate review is AI-assisted (GITHUB_WORKFLOW §5.1 P0-closure arrangement), not a human review. PHASE_STATUS shows P0 DONE.
 - **Started:** 2026-11-21. The branch was created to record the owner's P0 approval, not as gate work.
 - **Branch:** `docs/7-p0-approval`, from `08582e5`.
   - **Deviation 1 (name):** the convention would be `docs/7-p0-gate-01`. Kept, because renaming would close PR #148.
   - **Deviation 2 (readiness):** the branch was created on 2026-11-21 while the hard prerequisites #1–#6 were all open. GITHUB_WORKFLOW §4.2 ("create a branch only when … the issue is Ready") and the §6.3 check "the linked issue was Ready at branch time" therefore **do not pass**. This is recorded as a historical deviation, not rewritten. Before any merge, the owner decides whether to accept it with evidence (owner decision of 2026-11-21: re-evaluate once #1–#6 are complete). A second #7 branch is not created.
-- **PR:** [#148](https://github.com/TronkIshere/Luna-Dust/pull/148), draft, `Refs #7`. It stays unmerged until every gate condition is met. It is not merged just to record `P0 → IN PROGRESS`.
+- **PR:** [#148](https://github.com/TronkIshere/Luna-Dust/pull/148) (`Refs #7`)
 - **Last verified commit:** `08582e5` (`origin/master` at branch time)
-- **Merged commit:** —
+- **Merged commit:** the squash commit of PR #148, which contains this record. A commit cannot contain its own SHA, so the SHA is in the #7 closing comment.
 - **Work completed:**
   - PHASE_STATUS.md P0 row set to `IN PROGRESS` with a link to the [owner approval record](https://github.com/TronkIshere/Luna-Dust/issues/7#issuecomment-7049041263) (commit `be7879f`).
   - D12 (Project Owner, 2026-11-21): stale "awaiting review / nothing approved / no phase has started" wording fixed in README.md:22, ROADMAP.md:4, PHASE_BREAKDOWN.md:3 and P0 plan line 4. The P1–P9 plans are still marked as awaiting approval, because only the Phase Breakdown and the P0 plan were approved.
   - No gate evidence yet.
 - **Files changed:** `docs/planning/PHASE_STATUS.md`, `README.md` (line 22), `docs/ROADMAP.md` (line 4), `docs/planning/PHASE_BREAKDOWN.md` (line 3), `docs/planning/phases/P0_ALIGNMENT_AND_ENVIRONMENT.md` (line 4), this §M.
-- **Tests run and results:** —
-- **AC status:** 0/7 verified. Every AC depends on #1–#6.
-- **Final interfaces and contracts:** —
+- **Tests run and results:** strict `python scripts/ci/validate_local.py` (no `--defer-godot`) on `master` at `6ca958b` → 5/5 PASS, Godot 4.7.2 Linux export included, exit 0 ([output](https://github.com/TronkIshere/Luna-Dust/issues/7#issuecomment-7060034589)). The same run on the PR head is linked in PR #148. Online `issue_context.py check` → 0 errors. Hosted CI deferred, not run.
+- **AC status:**
+
+| AC | Status | Evidence |
+|---|---|---|
+| 1. OQ-32 resolved; C-13 in the committed baseline | PASS | #1 closed (`c069ea6`); C-13 in OPEN_QUESTIONS §1 (baseline `08582e5`); #2 closed |
+| 2. Environment verified on every team machine | PASS | AM-1 (the only registered machine): DEVELOPMENT_ENVIRONMENT §5.3; #147 `6ca958b` |
+| 3. Local validation passes every step on master | PASS | `6ca958b`: 5/5, no deferral ([output](https://github.com/TronkIshere/Luna-Dust/issues/7#issuecomment-7060034589)). Hosted CI deferred, never reported green |
+| 4. Every P1 area and experiment has an owner role | PASS | P1 plan §3; #6 closed (`77105c3`) |
+| 5. PHASE_STATUS shows P0 DONE with date and evidence | PASS | PHASE_STATUS P0 row (this PR) |
+| 6. Each phase exit criterion verified with evidence | PASS | P0 plan §10.1 closure note |
+| 7. Every milestone issue closed or deferred | PASS on merge | #1, #2, #3, #5, #6 and #151 closed. #4 closes right after this merge, once its DONE record (in this PR) is on master; #7 is this issue |
+
+- **Final interfaces and contracts:** P0 exit state: PHASE_STATUS P0 DONE; P1 assignment and time-box (P1 plan §3); required check `python scripts/ci/validate_local.py` (GITHUB_WORKFLOW §5.2).
 - **Known limitations / remaining work:**
-  - **Workflow check on Deviation 2:** GITHUB_WORKFLOW defines no exception mechanism for §4.2 branch readiness. Its only recorded-exception mechanism is §5's direct-push list. So the Project Owner cannot waive §4.2 under the current workflow text.
-  - **Smallest compliant remediation, once #1–#6 are closed and #7 is Ready:** close #148 unmerged, delete `docs/7-p0-approval`, and create `docs/7-p0-gate-01` from `master`, carrying the same changes. There is still only one live branch for #7, and §4.2 is met.
-  - **Alternative:** amend GITHUB_WORKFLOW to allow a recorded readiness deviation. That is a policy change of its own.
-  - Either way it is a Project Owner choice at gate time. The current decision (keep #148) stands until then.
-- **Blockers:** #4 open (AM-1 tool installs); #6 open until its DONE record lands via #147. AC 3 needs every local validation step to PASS on `master`, including the Godot export, without `--defer-godot` (GITHUB_WORKFLOW §5.2).
-- **Decisions made during execution:** owner decisions, 2026-11-21: P0 approved (record linked above), and PR #148 is the #7 gate PR (kept as a draft until the gate conditions are met). Consolidation (Project Owner, 2026-11-21): post-merge records for P0 issues (merged SHA, post-merge evidence, `DONE`) are made **in this PR**, in each issue's §M, instead of one follow-up PR per issue. Option A (Project Owner, 2026-11-21): each DONE record rides in the next P0 PR that merges, so the issue can close as soon as that record is on master. This is a stated exception to "must not modify other issues' context documents" for P0 post-merge records only.
+  - **Deviation 2 (branch readiness): accepted, with evidence.** Decided by Claude under the Project Owner's P0-closure instruction (2026-11-21), which authorizes acceptance-policy adjustments and requires each deviation to be recorded (GITHUB_WORKFLOW §5.1).
+    - **Evidence:** before #1–#6 closed, the branch held only the P0 approval status and the D12 wording fixes, plus post-merge records (option A). No gate evidence was added until #1–#6 were closed. `master` (`6ca958b`) was merged in before the gate work, so the diff is current.
+    - **Why not the alternative:** closing #148 and recreating the same changes on `docs/7-p0-gate-01` would add a PR without changing any content or risk.
+    - The §6.3 item "Ready at branch time" stays unticked, citing this deviation.
+  - Deviation 1 (branch name) is kept as recorded.
+- **Blockers:** none.
+- **Decisions made during execution:** owner decisions, 2026-11-21: P0 approved (record linked above), and PR #148 is the #7 gate PR (kept as a draft until the gate conditions are met). Consolidation (Project Owner, 2026-11-21): post-merge records for P0 issues (merged SHA, post-merge evidence, `DONE`) are made **in this PR**, in each issue's §M, instead of one follow-up PR per issue. Option A (Project Owner, 2026-11-21): each DONE record rides in the next P0 PR that merges, so the issue can close as soon as that record is on master. This is a stated exception to "must not modify other issues' context documents" for P0 post-merge records only. Gate (2026-11-21): Deviation 2 accepted (above).
 - **P0 post-merge ledger** (filled in as each PR merges):
 
 | Issue | PR | Merged SHA | Post-merge evidence still needed | §M `DONE` recorded |
@@ -233,11 +245,11 @@ Synchronised from the GitHub issue:
 | #3 | #146 | `0ceb21c` | none: AC 1/2 verified on master ([evidence](https://github.com/TronkIshere/Luna-Dust/issues/3#issuecomment-7058786659)) | yes, via `f2ee4d6` (#150); #3 closed |
 | #2 | #150 | `f2ee4d6` | none: AC 2/6 verified on master ([evidence](https://github.com/TronkIshere/Luna-Dust/issues/2#issuecomment-7058803726)) | yes, via `80a574b` (#153); #2 closed |
 | #1 | #149 | `c069ea6` | none | yes, via `80a574b` (#153); #1 closed |
-| #4 | #147 | — | AM-1 installs (Godot 4.7.2 and templates, Temurin 25, WSL Ubuntu, Agave) and a full validation pass without `--defer-godot` | — |
+| #4 | #147 | `6ca958b` | none: every §4 step PASS on AM-1 | pending: rides in #148 |
 | #5 | #153 | `80a574b` | none: local validation on master: 4 PASS, Godot BLOCKED (GITHUB_WORKFLOW §5.2 deferral) | yes, via `77105c3` (#154); #5 closed |
-| #6 | #154 | `77105c3` | none | pending: rides in #147 (`1058d92`) |
-- **Downstream implications:** —
-- **Next exact action:** wait for #1–#6. Then rebase or merge `master` into this branch, add the gate evidence per AC, and have the owner rule on Deviation 2 before review and merge.
+| #6 | #154 | `77105c3` | none | yes, via `6ca958b` (#147); #6 closed |
+- **Downstream implications:** P0 is DONE. P1 can start once its plan is approved; #8 and #9 go first (P1 plan §3). The P0-closure review arrangement and the Godot deferral end when #7 closes (GITHUB_WORKFLOW §5.1, §5.2).
+- **Next exact action:** none. After the merge, close #4 and then #7, and run strict validation on the new `master`.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0001.md, ISSUE-0002.md, ISSUE-0003.md, ISSUE-0004.md, ISSUE-0005.md, ISSUE-0006.md; the documents in §C
 
 ### Upstream change notices
@@ -252,3 +264,4 @@ Synchronised from the GitHub issue:
 | 2026-11-21 | D12 stale-wording fixes committed. Recorded that the workflow has no exception mechanism for §4.2, and the smallest compliant remediation. |
 | 2026-11-21 | Consolidation: this PR holds the post-merge records for every P0 issue (ledger in §M). |
 | 2026-11-21 | Ledger: #151 and #3 closed; #2 merged (`f2ee4d6`), its DONE record pending. |
+| 2026-11-21 | Gate evidence added after #1–#6 closed; Deviation 2 accepted; P0 DONE in PHASE_STATUS. AI-assisted gate review. |

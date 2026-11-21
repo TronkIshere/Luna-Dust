@@ -1,7 +1,7 @@
 # P0 — Alignment and Environment (Detailed Phase Plan)
 
 > Source: [PHASE_BREAKDOWN.md](../PHASE_BREAKDOWN.md) §4 P0 · Status: [PHASE_STATUS.md](../PHASE_STATUS.md) · Issues: [PHASE_ISSUE_INDEX.md](../execution/PHASE_ISSUE_INDEX.md#p0--alignment-and-environment) · Workflow: [GITHUB_WORKFLOW.md](../execution/GITHUB_WORKFLOW.md)
-> Plan approved by the Project Owner on 2026-11-21 ([record](https://github.com/TronkIshere/Luna-Dust/issues/7#issuecomment-7049041263)). P0 is in progress. Estimates are provisional until OQ-32 is answered: a small team is confirmed, and the re-plan is in PHASE_BREAKDOWN §8 (#1).
+> Plan approved by the Project Owner on 2026-11-21 ([record](https://github.com/TronkIshere/Luna-Dust/issues/7#issuecomment-7049041263)). **P0 is DONE** (2026-11-21, [#7](https://github.com/TronkIshere/Luna-Dust/issues/7) `P0-GATE-01`; closure note in §10). OQ-32 is resolved (#1); the three-person re-plan is in PHASE_BREAKDOWN §8.
 
 ## 1. Overview
 
@@ -80,3 +80,21 @@ Capacity statement · published baseline · CONTRIBUTING.md · issue/PR template
 ## 10. Phase closure
 
 [#7](https://github.com/TronkIshere/Luna-Dust/issues/7) `P0-GATE-01` accepted with links to: OQ-32 record, merged baseline PR, environment checklist, a passing local validation run on master (output linked), and the P1 assignment table. Closing every P0 issue is not sufficient without this evidence.
+
+### 10.1 Closure note (2026-11-21)
+
+Verified against the exit criteria (§1) by Claude in an AI-assisted gate review, under the GITHUB_WORKFLOW §5.1 P0-closure arrangement. This is not a human review.
+
+| Exit criterion | Evidence | Result |
+|---|---|---|
+| OQ-32 answered | [OPEN_QUESTIONS §3.1](../../OPEN_QUESTIONS_AND_DECISIONS.md#31-oq-32-decision-record), merged `c069ea6` ([#149](https://github.com/TronkIshere/Luna-Dust/pull/149)); [#1](https://github.com/TronkIshere/Luna-Dust/issues/1) closed | PASS |
+| Baseline published, C-13 recorded | Baseline commit `08582e5`; C-13 in [OPEN_QUESTIONS §1](../../OPEN_QUESTIONS_AND_DECISIONS.md#1-confirmed-directions); evidence and decisions `f2ee4d6` ([#150](https://github.com/TronkIshere/Luna-Dust/pull/150)); [#2](https://github.com/TronkIshere/Luna-Dust/issues/2) closed | PASS |
+| Repository conventions | CONTRIBUTING.md, issue and PR templates, `0ceb21c` ([#146](https://github.com/TronkIshere/Luna-Dust/pull/146)); [#3](https://github.com/TronkIshere/Luna-Dust/issues/3) closed. Review policy `be639d8` ([#152](https://github.com/TronkIshere/Luna-Dust/pull/152)); [#151](https://github.com/TronkIshere/Luna-Dust/issues/151) closed | PASS |
+| Environments verified on every machine | Register: AM-1 only. [DEVELOPMENT_ENVIRONMENT §5.3](../../DEVELOPMENT_ENVIRONMENT.md#53-entries): G1–G3, J1–J4, D1–D6, S1–S7 and §4.5 PASS; merged `6ca958b` ([#147](https://github.com/TronkIshere/Luna-Dust/pull/147), [review](https://github.com/TronkIshere/Luna-Dust/pull/147#issuecomment-7060020115)) | PASS |
+| Local validation passes every step on master, including the Godot export; hosted CI deferred | `python scripts/ci/validate_local.py` (no `--defer-godot`) on `master` at `6ca958b`: 5/5 PASS, exit 0 ([output](https://github.com/TronkIshere/Luna-Dust/issues/7#issuecomment-7060034589)). Hosted CI not run. Merged `80a574b` ([#153](https://github.com/TronkIshere/Luna-Dust/pull/153)); [#5](https://github.com/TronkIshere/Luna-Dust/issues/5) closed | PASS |
+| All P1 work has owners | [P1 plan §3](P1_RESEARCH_AND_TECHNICAL_SPIKES.md#3-workstreams) assignment table, capacity check and 15-week time-box, merged `77105c3` ([#154](https://github.com/TronkIshere/Luna-Dust/pull/154)); [#6](https://github.com/TronkIshere/Luna-Dust/issues/6) closed | PASS |
+
+**Recorded deviations:**
+- Reviews used the temporary AI-assisted arrangement (GITHUB_WORKFLOW §5.1).
+- The Godot export deferral (§5.2) was used for PRs #153 and #154 only. It ends here: Godot is installed on AM-1, and the gate run above used no deferral.
+- The #7 branch was created before its prerequisites closed (ISSUE-0007 §M).
