@@ -1,0 +1,24 @@
+# Local development only (P0-ENV-02, docs/DEVELOPMENT_ENVIRONMENT.md).
+# Not a deployment configuration. The credentials below are throwaway local values;
+# the port is bound to 127.0.0.1 so the database is not reachable from the network.
+name: luna-dust-dev
+
+services:
+  postgres:
+    image: postgres:18.7
+    environment:
+      POSTGRES_USER: luna
+      POSTGRES_PASSWORD: luna-dev-only
+      POSTGRES_DB: luna_dev
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U luna -d luna_dev"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres-data:

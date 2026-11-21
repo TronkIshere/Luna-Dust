@@ -155,23 +155,54 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/4-p0-env-02`)
-- **PR:** —
-- **Last verified commit:** —
+- **Status:** IN REVIEW
+- **Status detail:** every §4 step passes on AM-1, the only registered machine (2026-11-21). G3 was done by the Project Owner in the editor GUI. J1–J4 were run in a new terminal after the system `PATH` fix. Strict local validation passes 5/5. AI-assisted review (GITHUB_WORKFLOW §5.1), then merge.
+- **Started:** 2026-11-21. The owner approved the Phase Breakdown and the P0 plan in a chat message on 2026-11-21. That approval is not yet recorded in PHASE_STATUS.md or on #7; this issue does not own those.
+- **Branch:** `feature/issue-4-developer-environment` (the owner named it at the start).
+  - **Deviation:** the repository convention is `feature/4-p0-env-02`.
+  - **Not renamed:** a rename would close #147 and need a replacement PR. The Project Owner's instruction of 2026-11-21 is not to close and recreate PRs for cosmetic branch names, so the name stays as a recorded deviation.
+- **PR:** [#147](https://github.com/TronkIshere/Luna-Dust/pull/147) (draft; `Refs #4`, not `Closes #4`, because AC 1, 2 and 4 are open)
+- **Last verified commit:** `c78ca36` (strict local validation, all 5 PASS)
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/5 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** none
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Run CLAUDE_SESSION_STARTUP.md for #4, confirm Ready, then create `feature/4-p0-env-02`.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; no prerequisite contexts; the documents in §C
+- **Work completed:**
+  - Setup guide with pinned versions; verbatim verification commands; dev PostgreSQL Compose file; Java hello-world; Godot placeholder project; AC 3 search; checklist and machine register.
+  - 2026-11-21:
+    - Installed on AM-1, hash-checked, from official sources: Godot 4.7.2 and its Linux export templates, the Temurin 25.0.5.1+2 zip, WSL2 Ubuntu-24.04 (on D:), and Agave 4.4.1.
+    - Ran §4 and recorded the AM-1 entry.
+    - Godot Linux export preset moved here from #5. Defect fixed: the export failed with "Must select at least one file to export", so a one-node `main.tscn` is now the main scene.
+- **Files changed:** `docs/DEVELOPMENT_ENVIRONMENT.md`, `docker-compose.dev.yml`, `scripts/env-check/godot-empty/{project.godot,main.tscn,export_presets.cfg}`, this §M (also #6's DONE record, option A). `HelloWorld.java` and `.gitignore` are already on master via #153.
+- **Tests run and results** (AM-1, 2026-11-21; details in the [guide §5.3 AM-1 entry](../../DEVELOPMENT_ENVIRONMENT.md#53-entries)):
+  - G1 PASS (`4.7.2.stable.official.ed1daf0bf`). G2 PASS: exit 0, no `ERROR:` lines on two runs. The first launch printed one engine `ERROR:` line and did not recur. G3 PASS: the Project Owner opened the project in the editor GUI ("Luna Dust environment check", no error dialog).
+  - J1–J4 PASS in a new terminal, launched through Explorer after the system `PATH` fix: `openjdk 25.0.5.1 … Temurin-25.0.5.1+2`, `javac 25.0.5.1`, J3 exit 0, `Hello, Luna Dust (Java 25.0.5.1)`. `where java` lists Temurin first and the Oracle entries after it.
+  - D1–D6 PASS (PostgreSQL 18.7, healthy).
+  - S1–S7 PASS (Agave 4.4.1; validator slots advanced; `cluster-version` 4.4.1; SIGINT stop).
+  - §4.5 PASS.
+  - `python scripts/ci/validate_local.py` (strict) at `c78ca36` → all 5 PASS, including the Godot Linux export (7.9 s), exit 0. Its Java step ran on Oracle 21; the runner does not check the pin.
+- **AC status:**
+
+| AC | Status | Evidence | Remaining action |
+|---|---|---|---|
+| 1. Every registered machine: Godot opens a project, Java builds and runs, PostgreSQL, validator | PASS (pending review) | [guide §5.3 AM-1 entry](../../DEVELOPMENT_ENVIRONMENT.md#53-entries): G1–G3, J1–J4, D1–D6, S1–S7 PASS on AM-1 | — |
+| 2. Results recorded per machine/OS | PASS (pending review) | [guide §5.3 AM-1 entry](../../DEVELOPMENT_ENVIRONMENT.md#53-entries) | — |
+| 3. No mainnet/devnet keys or real funds | PASS (pending review) | §4.5 search: no output, exit 1. No keypair file exists in WSL | — |
+| 4. Every command run verbatim | PASS (pending review) | Every §4 command was run on AM-1 (G3 by the Project Owner). Recorded deviation: S5–S7 were scripted (background with job control, then SIGINT) instead of two terminals | — |
+| 5. Exact version and verification date per tool | PASS (pending review) | §2 pins; versions observed on AM-1 match (Godot 4.7.2, Temurin 25.0.5.1+2, PostgreSQL 18.7, Agave 4.4.1) | — |
+
+- **Final interfaces and contracts:**
+  - Local PostgreSQL on `127.0.0.1:5432`: database `luna_dev`, user `luna`, password `luna-dev-only`. Throwaway values, dev only.
+  - Compose project `luna-dust-dev`, service `postgres`.
+- **Known limitations / remaining work:** WSL steps ran as `root`, because creating a Linux user needs an interactive password. Only the Linux x86_64 export templates are installed (C: has little free space).
+- **Blockers:** none.
+- **Decisions made during execution** (within #4 scope; the reviewer may change them):
+  - Pins: Godot 4.7.2 standard, Temurin 25.0.5.1+2, `postgres:18.7` (not 19.0), Agave 4.4.1.
+  - No build tool is documented (ADR-08 stays open).
+  - Windows runs Solana in WSL2 Ubuntu 24.04.
+- **Downstream implications:**
+  - #5 CI can reuse `docker-compose.dev.yml` and the version pins.
+  - P1 spikes connect to the database values above.
+  - The PostgreSQL major version may be revisited by ADR-06.
+- **Next exact action:** AI-assisted review and merge of #147. Then record the merged SHA and DONE, and close #4 and #6.
+- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; `docs/DEVELOPMENT_ENVIRONMENT.md`; ISSUE-0001.md §M
 
 ### Upstream change notices
 
@@ -181,4 +212,12 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-21 | P0 approved by owner (chat). Guide, compose, checks written; Docker + Java commands validated on AM-1; Godot/Solana/machine verification outstanding (#1). Draft PR #147 opened. |
+| 2026-11-21 | Handoff pass.
+  - PR #147 verified: draft, base `master`.
+  - Removed wording in the PR body that GitHub parsed as a closing keyword for #4. #147 now closes no issue.
+  - Recorded the branch-name deviation for an owner decision.
+  - No implementation changes. AC 1, 2, 4 still open (#1). |
+| 2026-11-21 | Registered AM-1 only (Project Owner D4). Re-inventoried AM-1 read-only. Re-checked the pins upstream. Checked local Solana config existence. Branch-name deviation kept per the Project Owner's instruction. |
+| 2026-11-21 | Installed the pins on AM-1; §4 run (all PASS except G3, not run, and J1/J2 in a new terminal); Godot export fixed; strict validation 5/5 PASS at `c78ca36`. |
+| 2026-11-21 | System `PATH` fixed by the Project Owner; J1–J4 PASS in a new terminal; G3 PASS (Project Owner). All 5 AC have evidence. |

@@ -1,0 +1,235 @@
+# Development Environment
+
+> Issue: [#4](https://github.com/TronkIshere/Luna-Dust/issues/4) `P0-ENV-02` · Phase P0 · Context: [ISSUE-0004.md](planning/issue-context/ISSUE-0004.md)
+> Local development only. This guide sets up the tools P1 experiments need. It contains no deployment, staging or production configuration.
+
+## 1. Scope and constraints
+
+- **Tools:** Godot 4.x (client engine, C-5), a Java LTS JDK (backend language, C-13), PostgreSQL in Docker, and the Solana CLI with a local test validator.
+- **Not decided here:**
+  - **Java framework and build tool:** ADR-08. The hello-world check uses only `javac`/`java`. No build tool is documented, not even provisionally.
+  - **Godot client language:** ADR-02. Only the **standard** Godot edition is installed. The .NET edition is installed only if the ADR-02 evaluation (#31) asks for it.
+- **Blockchain boundary:**
+  - Solana is used only through a **local** `solana-test-validator`, for P1 spikes.
+  - No mainnet or devnet configuration, keypair or funds.
+  - Do not run `solana-keygen new`, `solana airdrop`, or `solana config set --url` with any value other than `localhost`.
+- **Machines to verify:** set by the team record in [#1](https://github.com/TronkIshere/Luna-Dust/issues/1) (`P0-DEC-01`, OQ-32). Until #1 is accepted, the machine register in §5 is empty. The supported OS families are Windows (with WSL2 for Solana) and Linux.
+
+## 2. Pinned versions
+
+Versions were checked against the official release sources on the date shown. Change a pin only between milestones, and record the new version and date here.
+
+| Tool | Pinned version | Edition / channel | Official source | Verified on |
+|---|---|---|---|---|
+| Godot | **4.7.2-stable** | Standard (not .NET) | [github.com/godotengine/godot/releases/tag/4.7.2-stable](https://github.com/godotengine/godot/releases/tag/4.7.2-stable) | 2026-11-21 |
+| JDK | **Eclipse Temurin 25.0.5.1+2** (Java 25 LTS) | HotSpot, x64 | [api.adoptium.net](https://api.adoptium.net/v3/info/available_releases): `most_recent_lts` = 25 | 2026-11-21 |
+| PostgreSQL | **18.7** (Docker image `postgres:18.7`) | Official Docker image | [hub.docker.com/_/postgres](https://hub.docker.com/_/postgres) | 2026-11-21 |
+| Docker Engine + Compose | Docker Desktop (Windows) or Docker Engine (Linux) with Compose **v2 or later** | — | [docs.docker.com](https://docs.docker.com/) | Record the installed version per machine (§5) |
+| Solana CLI (Agave) | **4.4.1** | Stable ("recommended for general adoption") | [github.com/anza-xyz/agave/releases/tag/v4.4.1](https://github.com/anza-xyz/agave/releases/tag/v4.4.1) | 2026-11-21 |
+
+Why these pins:
+- **PostgreSQL 18.7, not 19.0:** 19.0 was the newest tag on the verification date, but it is a first major release.
+- **Java 25, not 21:** 25 is the most recent LTS. Java 21 is still supported, but it is not the pin.
+
+## 3. Install
+
+Install everything once per machine. Verification (§4) is separate and must be run verbatim.
+
+### 3.1 Godot 4.7.2 (standard)
+
+- **Windows:**
+  1. Download `Godot_v4.7.2-stable_win64.exe.zip` from the release page in §2.
+  2. Extract it to a folder, for example `C:\Tools\Godot`.
+  3. Add that folder to the user `PATH`.
+  4. The zip contains `Godot_v4.7.2-stable_win64.exe` (editor) and `Godot_v4.7.2-stable_win64_console.exe` (same binary with console output, used for the commands below).
+- **Linux:**
+  1. Download `Godot_v4.7.2-stable_linux.x86_64.zip` from the release page.
+  2. Extract it to a folder on `PATH`, for example `~/.local/bin`.
+  3. Run `chmod +x ~/.local/bin/Godot_v4.7.2-stable_linux.x86_64`.
+
+### 3.2 JDK (Eclipse Temurin 25)
+
+- **Windows:** `winget install --id EclipseAdoptium.Temurin.25.JDK -e --version 25.0.5.102`. winget lists 25.0.5.1+2 as `25.0.5.102`. Open a new terminal afterwards.
+- **Linux:**
+  1. Download the JDK archive from `https://api.adoptium.net/v3/binary/version/jdk-25.0.5.1%2B2/linux/x64/jdk/hotspot/normal/eclipse`.
+  2. Extract it, for example to `~/.local/jdk-25.0.5.1+2`.
+  3. Put its `bin/` first on `PATH`.
+- **If another JDK is already installed:** make sure `java --version` reports 25.0.5.1 before you verify. The guide was checked on a machine with JDK 21 first on `PATH`.
+
+### 3.3 Docker
+
+- **Windows:** install Docker Desktop with the WSL2 backend, then start it.
+- **Linux:** install Docker Engine and the Compose plugin from the official Docker repository. Add your user to the `docker` group (sign out and back in).
+
+### 3.4 Solana CLI 4.4.1 and local validator
+
+- **Linux:** run in a bash terminal:
+
+  ```bash
+  sh -c "$(curl -sSfL https://release.anza.xyz/v4.4.1/install)"
+  ```
+
+  The installer adds `~/.local/share/solana/install/active_release/bin` to `PATH`. Open a new terminal afterwards.
+- **Windows:** the Solana steps run inside WSL2 Ubuntu 24.04 (P0 plan §8 mitigation).
+  1. Install WSL2 Ubuntu 24.04 once from PowerShell: `wsl --install -d Ubuntu-24.04`.
+  2. Open the **Ubuntu 24.04** terminal.
+  3. Follow the Linux steps above and the Linux verification in §4.4.
+  4. Docker Desktop's built-in `docker-desktop` distribution is not a substitute.
+
+## 4. Verification (run every command verbatim)
+
+Run from the repository root.
+- **Windows:** use PowerShell. Solana steps (§4.4) run in the WSL2 Ubuntu terminal.
+- **Linux:** use bash.
+
+Record each step's result in the machine's checklist entry (§5). A step passes only when the output matches **Expected**.
+
+### 4.1 Godot opens an empty project
+
+The empty project is `scripts/env-check/godot-empty/`: `project.godot`, a one-node `main.tscn` set as the main scene (an export needs at least one resource), and the Linux export preset used by local validation. Opening it creates a `.godot/` cache folder, which is git-ignored.
+
+| Step | Windows (PowerShell) | Linux (bash) | Expected |
+|---|---|---|---|
+| G1 | `Godot_v4.7.2-stable_win64_console.exe --version` | `Godot_v4.7.2-stable_linux.x86_64 --version` | Starts with `4.7.2.stable.official` |
+| G2 | `Godot_v4.7.2-stable_win64_console.exe --headless --editor --path scripts/env-check/godot-empty --quit` | `Godot_v4.7.2-stable_linux.x86_64 --headless --editor --path scripts/env-check/godot-empty --quit` | Exits with code 0, no `ERROR:` lines. `scripts/env-check/godot-empty/.godot/` now exists |
+| G3 | Manual, in the Godot editor GUI: Project Manager → **Import** → select `scripts/env-check/godot-empty/project.godot` → **Open** | Same | The editor opens a project named "Luna Dust environment check" with no error dialog |
+
+### 4.2 Java hello-world builds and runs
+
+| Step | Command (same in PowerShell and bash) | Expected |
+|---|---|---|
+| J1 | `java --version` | First line starts with `openjdk 25.0.5.1` and mentions `Temurin` |
+| J2 | `javac --version` | `javac 25.0.5.1` |
+| J3 | `javac -d build/env-check scripts/env-check/HelloWorld.java` | No output, exit code 0 |
+| J4 | `java -cp build/env-check HelloWorld` | `Hello, Luna Dust (Java 25.0.5.1)` |
+
+### 4.3 PostgreSQL starts via Docker and accepts a connection
+
+The service is defined in [`docker-compose.dev.yml`](../docker-compose.dev.yml):
+- **Image:** `postgres:18.7`.
+- **Port:** bound to `127.0.0.1:5432` only.
+- **Credentials:** throwaway local values (`luna` / `luna-dev-only`, database `luna_dev`). Never reuse them anywhere else.
+- **Port conflict:** if 5432 is already used on the machine, stop the other PostgreSQL first.
+
+| Step | Command (same in PowerShell and bash) | Expected |
+|---|---|---|
+| D1 | `docker --version` | `Docker version …`. Record it |
+| D2 | `docker compose version` | `Docker Compose version v2.x` or later. Record it |
+| D3 | `docker compose -f docker-compose.dev.yml config --quiet` | No output, exit code 0 |
+| D4 | `docker compose -f docker-compose.dev.yml up -d --wait` | Ends with `Container luna-dust-dev-postgres-1 Healthy` |
+| D5 | `docker compose -f docker-compose.dev.yml exec postgres psql -h localhost -U luna -d luna_dev -c "select version();"` | One row starting `PostgreSQL 18.7` |
+| D6 | `docker compose -f docker-compose.dev.yml down` | Container and network removed, exit code 0. The data volume is kept. Add `-v` to delete it |
+
+### 4.4 `solana-test-validator` starts locally
+
+Run in bash: on Linux, or in the WSL2 Ubuntu 24.04 terminal on Windows. S4 sets the CLI to the local validator **before** any other command can reach a public cluster. The CLI default is a public cluster URL, so do not skip S4.
+
+| Step | Command | Expected |
+|---|---|---|
+| S1 | `solana --version` | `solana-cli 4.4.1 …` |
+| S2 | `solana-test-validator --version` | `solana-test-validator 4.4.1 …` |
+| S3 | `solana config get` | Prints the config. Record the `RPC URL` before the change |
+| S4 | `solana config set --url localhost` | `RPC URL: http://localhost:8899` |
+| S5 | (terminal A) `solana-test-validator --reset --ledger /tmp/luna-dust-test-ledger` | Status display shows a growing slot number. Leave it running |
+| S6 | (terminal B) `solana cluster-version --url http://127.0.0.1:8899` | `4.4.1` |
+| S7 | (terminal A) press `Ctrl+C` | Validator stops |
+
+`solana-test-validator` creates a throwaway validator identity inside `/tmp/luna-dust-test-ledger`. That ledger is outside the repository. Never copy it in, and never fund it.
+
+### 4.5 No mainnet or devnet keys or funds (AC 3)
+
+Run in bash (Linux, WSL2, or Git Bash) from the repository root:
+
+```bash
+git grep -n -I -E 'api\.(mainnet-beta|devnet|testnet)\.solana\.com|\[([0-9]{1,3}, ?){63}[0-9]{1,3}\]' -- . ':(exclude)docs/archive'
+```
+
+- **What it searches:** tracked files for public Solana RPC endpoints and for 64-byte keypair arrays (the `id.json` format).
+- **Expected:** no output (exit code 1).
+- **Reviewer:** confirm in the PR that no wallet, keypair or `.env` file was added.
+
+## 5. Verification checklist
+
+AC 1, 2 and 4 are met only when every machine in the register has an entry in which every step passes, or has a documented workaround.
+
+### 5.1 Machine register
+
+Filled from the accepted team record in #1 (OQ-32), by role only, with no personal data.
+
+| Machine ID | Role (from #1) | OS and version | Entry |
+|---|---|---|---|
+| AM-1 | Project Owner's authoring workstation (Project Owner decision D4, 2026-11-21: "AM-1 only"; recorded in #1) | Windows 11 Home Single Language 10.0.26300, x64 | §5.3, entry AM-1 |
+
+### 5.2 Entry template (copy once per machine)
+
+```markdown
+#### <Machine ID> — <role> — <OS + version> — verified <YYYY-MM-DD>
+
+| Step | Result (PASS/FAIL/WORKAROUND) | Version / key output |
+|---|---|---|
+| G1 | | |
+| G2 | | |
+| G3 | | |
+| J1 | | |
+| J2 | | |
+| J3 | | |
+| J4 | | |
+| D1 | | |
+| D2 | | |
+| D3 | | |
+| D4 | | |
+| D5 | | |
+| D6 | | |
+| S1 | | |
+| S2 | | |
+| S3 | | |
+| S4 | | |
+| S5 | | |
+| S6 | | |
+| S7 | | |
+| §4.5 search | | |
+
+Deviations and workarounds: <none, or step + what was done instead>
+```
+
+### 5.3 Entries
+
+#### AM-1 — Project Owner's authoring workstation — Windows 11 Home Single Language 10.0.26300 x64 — verified 2026-11-21
+
+> **Registered machine. Every step passes** (2026-11-21). J1–J4 were re-run in a new terminal after the Project Owner put Temurin first on the system `PATH`.
+> - **Hardware** (read-only inventory): AMD Ryzen 5 5600H (6 cores / 12 threads), 23.4 GB RAM, Radeon RX 5500M.
+> - **Installed in this session (2026-11-21), from official sources, hash-checked:**
+>   - Godot 4.7.2 zip (SHA-512 `83decd58…2259993`), extracted to `C:\Tools\Godot` and added to the user `PATH`.
+>   - Export templates `.tpz` (SHA-512 matches `scripts/ci/godot-4.7.2.sha512`): only `linux_debug.x86_64`, `linux_release.x86_64` and `version.txt` extracted to `%APPDATA%\Godot\export_templates\4.7.2.stable\` (C: has about 5 GB free).
+>   - Temurin `OpenJDK25U-jdk_x64_windows_hotspot_25.0.5.1_2.zip` (SHA-256 matches Adoptium), extracted to `D:\Tools\jdk-25.0.5.1+2`. User `JAVA_HOME` points there, and its `bin` is at the front of the user `PATH`.
+>   - WSL2 `Ubuntu-24.04` (24.04.5), installed with `--location D:\WSL\Ubuntu-24.04`, plus `bzip2` (needed by the Agave installer), plus Agave 4.4.1 via the §3.4 installer.
+> - **Other tools found:** Docker 29.3.1 with Compose v5.1.0. Oracle `java 21.0.2` remains installed.
+
+| Step | Result | Version / key output |
+|---|---|---|
+| G1 | PASS | `4.7.2.stable.official.ed1daf0bf` |
+| G2 | PASS | Exit 0, `.godot/` created, no `ERROR:` lines (two runs, one from a clean cache). The first launch on this machine printed one engine line, `ERROR: Parameter "singleton" is null` (`editor_node.cpp`), with exit 0; it did not recur |
+| G3 | PASS | Project Owner, 2026-11-21, in the Godot 4.7.2 editor GUI: Import → `D:\MiniProject\Luna-Dust-pr147\scripts\env-check\godot-empty\project.godot` (PR #147 branch at `e87ac03`) → opened as "Luna Dust environment check", no error dialog |
+| J1 | PASS | New terminal: `openjdk 25.0.5.1 2026-11-17 LTS`, `OpenJDK Runtime Environment Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS)`. `where java`: Temurin first, then the four Oracle entries |
+| J2 | PASS | `javac 25.0.5.1` |
+| J3 | PASS | No output, exit 0 |
+| J4 | PASS | `Hello, Luna Dust (Java 25.0.5.1)` |
+| D1 | PASS | `Docker version 29.3.1, build c2be9cc` |
+| D2 | PASS | `Docker Compose version v5.1.0` |
+| D3 | PASS | No output, exit 0 |
+| D4 | PASS | `Container luna-dust-dev-postgres-1 Healthy` |
+| D5 | PASS | `PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on x86_64-pc-linux-gnu …` (1 row) |
+| D6 | PASS | Container and network removed, exit 0 |
+| S1 | PASS | `solana-cli 4.4.1 (src:5bb30402; feat:9fd5a0b5, client:Agave)` |
+| S2 | PASS | `solana-test-validator 4.4.1 (src:5bb30402; feat:9fd5a0b5, client:Agave)` |
+| S3 | PASS | RPC URL before the change: `https://api.mainnet-beta.solana.com` (CLI default; no keypair file exists) |
+| S4 | PASS | `RPC URL: http://localhost:8899` |
+| S5 | PASS | Validator started; slot 0 → 7 within 3 s |
+| S6 | PASS | `4.4.1` |
+| S7 | PASS | SIGINT (Ctrl+C) stopped it, exit 130 |
+| §4.5 search | PASS | No output, exit 1; no wallet, keypair or `.env` file tracked |
+
+Deviations and workarounds:
+- **JDK installed from the Adoptium zip, not with winget.** The winget MSI needs administrator rights, and this session is not elevated. Same build, hash-checked.
+- **System `PATH`:** the Project Owner (administrator) prepended `D:\Tools\jdk-25.0.5.1+2\bin`. The Oracle entries and installs are kept. The first attempt replaced the whole system `PATH`, because the saved value was empty. It was restored from the recorded original entries, and all 29 were verified present in a new process.
+- **WSL steps ran as `root`.** Creating a Linux user needs an interactive password. S5–S7 were run by script: the validator ran in the background with job control and was stopped with SIGINT, instead of two terminals.
