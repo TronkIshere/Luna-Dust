@@ -177,7 +177,7 @@ Synchronised from the GitHub issue:
 - **Status detail:** scope changed to **local-first validation** (Project Owner decision, 2026-11-21, [record](https://github.com/TronkIshere/Luna-Dust/issues/5#issuecomment-7058931544)). Hosted GitHub Actions CI is deferred and has never run a job on this repository; no hosted result is claimed. All 7 revised AC have local evidence. The Godot export is **BLOCKED** (Godot is not installed on AM-1) under the §5.2 Godot export deferral. Review is the AI-assisted P0-closure review (§5.1).
 - **Started:** 2026-11-21. Hard prerequisite #3 closed (`0ceb21c`).
 - **Branch:** `feature/5-p0-env-03`
-- **PR:** [#153](https://github.com/TronkIshere/Luna-Dust/pull/153) (draft, `Refs #5`)
+- **PR:** [#153](https://github.com/TronkIshere/Luna-Dust/pull/153) (`Refs #5`)
 - **Last verified commit:** `f2ee4d6` (`origin/master` at branch time)
 - **Merged commit:** —
 - **Work completed:**
