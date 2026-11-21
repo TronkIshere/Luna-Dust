@@ -230,10 +230,10 @@ Synchronised from the GitHub issue:
 |---|---|---|---|---|
 | #151 | #152 | `be639d8` | none. Master check after the merge: 0 errors | yes, via `0ceb21c` (#146); #151 closed |
 | #3 | #146 | `0ceb21c` | none: AC 1/2 verified on master ([evidence](https://github.com/TronkIshere/Luna-Dust/issues/3#issuecomment-7058786659)) | yes, via `f2ee4d6` (#150); #3 closed |
-| #2 | #150 | `f2ee4d6` | none: AC 2/6 verified on master ([evidence](https://github.com/TronkIshere/Luna-Dust/issues/2#issuecomment-7058803726)) | pending: rides in the next merged P0 PR |
+| #2 | #150 | `f2ee4d6` | none: AC 2/6 verified on master ([evidence](https://github.com/TronkIshere/Luna-Dust/issues/2#issuecomment-7058803726)) | pending: rides in #153 (`58c32fe`, `366bb85`) |
 | #1 | #149 | — | none beyond the merge | — |
 | #4 | #147 | — | none beyond the merge | — |
-| #5 | (to be opened) | — | green CI run on `master` | — |
+| #5 | #153 | — | green CI run on `master` (Actions blocked by account billing) | — |
 | #6 | (to be opened) | — | none beyond the merge | — |
 - **Downstream implications:** —
 - **Next exact action:** wait for #1–#6. Then rebase or merge `master` into this branch, add the gate evidence per AC, and have the owner rule on Deviation 2 before review and merge.
