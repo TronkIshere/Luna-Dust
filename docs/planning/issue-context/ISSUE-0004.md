@@ -156,7 +156,7 @@ Synchronised from the GitHub issue:
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
 - **Status:** BLOCKED
-- **Status detail:** the pinned tools are installed on AM-1 (2026-11-21, by Claude under the Project Owner's P0 instruction). Every §4 step passes except two. G3 is a manual GUI step, not run. J1/J2 fail in a new terminal because Oracle Java is first on the system `PATH`; fixing that needs administrator rights. Strict local validation (no `--defer-godot`) passes all 5 steps at `c78ca36`.
+- **Status detail:** the pinned tools are installed on AM-1 (2026-11-21, by Claude under the Project Owner's P0 instruction). Every §4 step passes except J1/J2 (G3 passed, done by the Project Owner in the GUI). J1/J2 fail in a new terminal because Oracle Java is first on the system `PATH`; fixing that needs administrator rights. Strict local validation (no `--defer-godot`) passes all 5 steps at `c78ca36`.
 - **Started:** 2026-11-21. The owner approved the Phase Breakdown and the P0 plan in a chat message on 2026-11-21. That approval is not yet recorded in PHASE_STATUS.md or on #7; this issue does not own those.
 - **Branch:** `feature/issue-4-developer-environment` (the owner named it at the start).
   - **Deviation:** the repository convention is `feature/4-p0-env-02`.
@@ -172,7 +172,7 @@ Synchronised from the GitHub issue:
     - Godot Linux export preset moved here from #5. Defect fixed: the export failed with "Must select at least one file to export", so a one-node `main.tscn` is now the main scene.
 - **Files changed:** `docs/DEVELOPMENT_ENVIRONMENT.md`, `docker-compose.dev.yml`, `scripts/env-check/godot-empty/{project.godot,main.tscn,export_presets.cfg}`, this §M (also #6's DONE record, option A). `HelloWorld.java` and `.gitignore` are already on master via #153.
 - **Tests run and results** (AM-1, 2026-11-21; details in the [guide §5.3 AM-1 entry](../../DEVELOPMENT_ENVIRONMENT.md#53-entries)):
-  - G1 PASS (`4.7.2.stable.official.ed1daf0bf`). G2 PASS: exit 0, no `ERROR:` lines on two runs. The first launch printed one engine `ERROR:` line and did not recur. G3 NOT RUN.
+  - G1 PASS (`4.7.2.stable.official.ed1daf0bf`). G2 PASS: exit 0, no `ERROR:` lines on two runs. The first launch printed one engine `ERROR:` line and did not recur. G3 PASS: the Project Owner opened the project in the editor GUI ("Luna Dust environment check", no error dialog).
   - J1/J2 FAIL in a new terminal (Oracle `java 21.0.2` comes first through the system `PATH`). With Temurin first on the session `PATH`, J1–J4 all PASS (`Hello, Luna Dust (Java 25.0.5.1)`).
   - D1–D6 PASS (PostgreSQL 18.7, healthy).
   - S1–S7 PASS (Agave 4.4.1; validator slots advanced; `cluster-version` 4.4.1; SIGINT stop).
@@ -182,10 +182,10 @@ Synchronised from the GitHub issue:
 
 | AC | Status | Evidence | Remaining action |
 |---|---|---|---|
-| 1. Every registered machine: Godot opens a project, Java builds and runs, PostgreSQL, validator | BLOCKED | [guide §5.3 AM-1 entry](../../DEVELOPMENT_ENVIRONMENT.md#53-entries): G2, J3/J4, D1–D6 and S1–S7 PASS | G3 (owner, GUI); Temurin first on `PATH` (administrator) |
+| 1. Every registered machine: Godot opens a project, Java builds and runs, PostgreSQL, validator | BLOCKED | [guide §5.3 AM-1 entry](../../DEVELOPMENT_ENVIRONMENT.md#53-entries): G2, J3/J4, D1–D6 and S1–S7 PASS | Temurin first on `PATH` (administrator) |
 | 2. Results recorded per machine/OS | PASS (pending review) | [guide §5.3 AM-1 entry](../../DEVELOPMENT_ENVIRONMENT.md#53-entries) | — |
 | 3. No mainnet/devnet keys or real funds | PASS (pending review) | §4.5 search at `1058d92`: no output, exit 1. No keypair file exists in WSL (`solana config get` only shows the default path) | — |
-| 4. Every command run verbatim | BLOCKED | All steps except G3 run. J1/J2 fail in a new terminal; S5–S7 were scripted (background with job control, SIGINT) | Owner runs G3; J1/J2 re-run in a new terminal after the `PATH` fix |
+| 4. Every command run verbatim | BLOCKED | All steps run; G3 by the Project Owner. J1/J2 fail in a new terminal; S5–S7 were scripted (background with job control, SIGINT) | J1/J2 re-run in a new terminal after the `PATH` fix |
 | 5. Exact version and verification date per tool | PASS (pending review) | §2 pins; versions observed on AM-1 match | — |
 
 - **Final interfaces and contracts:**
@@ -194,7 +194,6 @@ Synchronised from the GitHub issue:
 - **Known limitations / remaining work:** WSL steps ran as `root`, because creating a Linux user needs an interactive password. Only the Linux x86_64 export templates are installed (C: has little free space).
 - **Blockers:**
   - **Administrator (Project Owner):** remove the Oracle `javapath` entries from the system `PATH`, or uninstall Oracle Java, so that Temurin is first.
-  - **Project Owner at the desktop:** G3 (open the project in the Godot editor GUI).
 - **Decisions made during execution** (within #4 scope; the reviewer may change them):
   - Pins: Godot 4.7.2 standard, Temurin 25.0.5.1+2, `postgres:18.7` (not 19.0), Agave 4.4.1.
   - No build tool is documented (ADR-08 stays open).

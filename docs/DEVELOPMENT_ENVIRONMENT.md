@@ -196,7 +196,7 @@ Deviations and workarounds: <none, or step + what was done instead>
 
 #### AM-1 — Project Owner's authoring workstation — Windows 11 Home Single Language 10.0.26300 x64 — verified 2026-11-21
 
-> **Registered machine. Not fully passing:** G3 (manual GUI step) has not been run, and J1–J2 fail in a new terminal because Oracle Java is first on the system `PATH`. Both need the Project Owner (see Deviations).
+> **Registered machine. Not fully passing:** J1–J2 fail in a new terminal because Oracle Java is first on the system `PATH`. Fixing that needs an administrator (see Deviations).
 > - **Hardware** (read-only inventory): AMD Ryzen 5 5600H (6 cores / 12 threads), 23.4 GB RAM, Radeon RX 5500M.
 > - **Installed in this session (2026-11-21), from official sources, hash-checked:**
 >   - Godot 4.7.2 zip (SHA-512 `83decd58…2259993`), extracted to `C:\Tools\Godot` and added to the user `PATH`.
@@ -209,7 +209,7 @@ Deviations and workarounds: <none, or step + what was done instead>
 |---|---|---|
 | G1 | PASS | `4.7.2.stable.official.ed1daf0bf` |
 | G2 | PASS | Exit 0, `.godot/` created, no `ERROR:` lines (two runs, one from a clean cache). The first launch on this machine printed one engine line, `ERROR: Parameter "singleton" is null` (`editor_node.cpp`), with exit 0; it did not recur |
-| G3 | NOT RUN | Manual GUI step; needs the Project Owner at the desktop |
+| G3 | PASS | Project Owner, 2026-11-21, in the Godot 4.7.2 editor GUI: Import → `D:\MiniProject\Luna-Dust-pr147\scripts\env-check\godot-empty\project.godot` (PR #147 branch at `e87ac03`) → opened as "Luna Dust environment check", no error dialog |
 | J1 | FAIL in a new terminal | `java 21.0.2` (Oracle): the system `PATH` lists `C:\Program Files\Common Files\Oracle\Java\javapath` before the user `PATH`. With Temurin first on the session `PATH`: `openjdk 25.0.5.1 2026-11-17 LTS … Temurin-25.0.5.1+2` |
 | J2 | FAIL in a new terminal | Same cause. Session `PATH`: `javac 25.0.5.1` |
 | J3 | PASS (session `PATH`, Temurin 25) | No output, exit 0 |
