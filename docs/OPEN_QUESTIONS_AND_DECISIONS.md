@@ -8,7 +8,7 @@
 
 - **C-13 recorded:** the backend is Java (owner direction).
 - **Withdrawn:** D-23 (C# client and Rules Engine), D-24 (ASP.NET Core with a shared C# rules engine), and PA-2 (shared .NET stack). They are replaced by **open** ADR-01 (rules execution boundary), ADR-02 (client language), and ADR-08 (Java framework). **No rules architecture is assumed**, including "Java-only rules" or "thin client". It is decided at the end of P1 from experiment E-07.
-- **Only blocker before P1:** OQ-32 (team capacity and availability). Items previously marked blocking for plan approval (D-31, D-32, D-33, D-34, OQ-40) are now **provisional until their evidence points** (§2, §3).
+- **OQ-32 resolved** (Project Owner, 2026-11-21; §3.1): 3 people, flexible roles, urgency-driven availability; experience not yet confirmed (recorded as a risk). Items previously marked blocking for plan approval (D-31, D-32, D-33, D-34, OQ-40) are now **provisional until their evidence points** (§2, §3).
 
 **Classes used below:**
 - **P0 blocker**: needed to start P1.
@@ -32,6 +32,7 @@
 | C-11 | A **World Director** live-operations concept. The team controls canon. |
 | C-12 | The team authors story, characters, dialogue, music, final art, and detailed worldbuilding |
 | C-13 | **The backend is Java.** The framework (ADR-08) and the rules execution boundary (ADR-01) are not yet decided. |
+| C-14 | **Review policy: Hybrid** (Project Owner, 2026-11-21, [#151](https://github.com/TronkIshere/Luna-Dust/issues/151)). Independent review by a qualified reviewer is the default. A documented owner solo-review exception applies only while no qualified independent reviewer is available. Merge authorization is separate. Full rules: [GITHUB_WORKFLOW §5.1](planning/execution/GITHUB_WORKFLOW.md#51-review-policy-hybrid). |
 
 ## 2. Proposals awaiting approval
 
@@ -61,7 +62,7 @@
 
 | ID | Question | Recommendation | Class |
 |----|----------|----------------|-------|
-| OQ-32 | Team size, roles, availability, experience | Answer honestly. It sizes P1 and all estimates. | **P0 blocker** |
+| ~~OQ-32~~ | ~~Team size, roles, availability, experience~~ | **Resolved** (Project Owner, 2026-11-21): 3 people working across all areas, flexible urgency-driven availability; experience not yet confirmed. See §3.1. | Resolved |
 | OQ-02 | Client language | Folded into **ADR-02** | Evidence point: end of P1 |
 | OQ-03 | Backend stack | Language confirmed (C-13). Framework → **ADR-08**. Rules boundary → **ADR-01**. | Evidence point: end of P1 / P5 platform start |
 | OQ-40 | Is an account and online connection required for Canto I? | Provisionally yes (PA-1) | Evidence point: P5 detailed planning |
@@ -80,13 +81,70 @@
 | OQ-10 | Bound Dust vs. single currency | A non-tradable credit | Deferred |
 | OQ-33 | Real-calendar lunar phases | Real calendar | Deferred |
 
+### 3.1 OQ-32 decision record
+
+> **Status: RESOLVED** (Project Owner, 2026-11-21). The answers are recorded below as given. Technical experience is **not yet confirmed**: it is recorded as a delivery risk, not as a skill level. Record roles, not personal data.
+
+**Project Owner answers** (2026-11-21, decision maker: Project Owner)
+
+| Field | Answer (as given) | Status |
+|---|---|---|
+| D3: team capacity | "Small team" | Confirmed **category only**. No headcount, roles per person, hours or experience given. |
+| Qualified independent reviewer available | "None currently available" | Confirmed. The solo-review exception of the review policy applies (C-14, §1; [#151](https://github.com/TronkIshere/Luna-Dust/issues/151)). The policy text itself lives there, not here (decision D8). |
+| D4: machine register | "AM-1 only" | Confirmed |
+| D6: decision owners | "Project Owner owns all decision-owner responsibilities" | Confirmed |
+| D7: PA-3 | "Replan" | Confirmed. PA-3 is replaced (§4). The re-plan direction is in [PHASE_BREAKDOWN §8](planning/PHASE_BREAKDOWN.md#8-timeline-assumptions-unverified-not-a-commitment). |
+| Headcount | 3 people | Confirmed |
+| Role coverage | All three work across every project area as needed. No fixed role boundaries, no mandatory role-to-person assignments, no permanent issue ownership. Anyone takes the most urgent or suitable task at the time. | Confirmed |
+| Availability | Urgent, rush-oriented project. The team prioritizes it and increases working time as needed. No fixed weekly hours and no full-/part-time split for planning. | Confirmed: flexible and urgency-driven. No hour figures are recorded. |
+| Experience (Godot 4, Java servers, PostgreSQL, Solana) | Not provided | **Not yet confirmed.** No repository evidence exists. Recorded as a delivery risk (below), not as skill levels. |
+
+**Options and consequences.** The consequences are taken from the existing plan. They are not recommendations.
+
+| If the confirmed team… | Consequence | Source |
+|---|---|---|
+| matches PA-3 (4–6 FTE, ≥ 1 Godot dev, ≥ 1 Java dev, 1–2 artists, designer/writer, part-time audio and production) | PA-3 kept with a reason. The §8 estimates stay as stated (still unverified). The P1 time-box stays provisional at 5–8 weeks until [#6](https://github.com/TronkIshere/Luna-Dust/issues/6) `P0-PLN-01` sets it. | [PHASE_BREAKDOWN §8](planning/PHASE_BREAKDOWN.md#8-timeline-assumptions-unverified-not-a-commitment), [P1 plan](planning/phases/P1_RESEARCH_AND_TECHNICAL_SPIKES.md) |
+| is smaller than 3 FTE, or mostly part-time | P0 replanning trigger: re-plan the P1 time-box and the phase estimates. Durations scale with the inverse of the FTE ratio. Fewer P1 areas can run in parallel (the #6 capacity check). | [P0 plan §2](planning/phases/P0_ALIGNMENT_AND_ENVIRONMENT.md#2-scope), [PHASE_BREAKDOWN §8](planning/PHASE_BREAKDOWN.md#8-timeline-assumptions-unverified-not-a-commitment) |
+| has no Godot or no Java capability | P0 replanning trigger. Team learning-curve risk: P1 is sized from OQ-32, with pairing on unfamiliar areas. Under ADR-01 A/C, Java rules work competes with Java backend work. | [P0 plan §2](planning/phases/P0_ALIGNMENT_AND_ENVIRONMENT.md#2-scope), [PHASE_BREAKDOWN §9](planning/PHASE_BREAKDOWN.md#9-capacity-and-timeline-risks) |
+| has less art capacity than PA-3 | Art production risk: P6 slips. Mitigations: validate the pipeline at G0, fallback scaling, early asset budget. | [PHASE_BREAKDOWN §9](planning/PHASE_BREAKDOWN.md#9-capacity-and-timeline-risks) |
+| is larger than PA-3 | More P1 areas can run in parallel. Estimates are re-done after OQ-32 and P1, not before. | [PHASE_BREAKDOWN §8](planning/PHASE_BREAKDOWN.md#8-timeline-assumptions-unverified-not-a-commitment) |
+| has only one contributor, who is also the owner | The rows above apply as relevant. Also, the rule "≥ 1 approving review by someone other than the author" cannot be met, so the review policy covers it: C-14 (§1), [#151](https://github.com/TronkIshere/Luna-Dust/issues/151). | [GITHUB_WORKFLOW §5–§6.1](planning/execution/GITHUB_WORKFLOW.md) |
+
+**P1 matching (#1 AC 3).** Every P1 research area (R-1…R-6) and experiment (E-01…E-14) is matched to the **flexible team pool** (any of the 3 people). The pool has capacity for each item: up to 3 items can be in progress at once, one per person. Items are pulled by urgency and readiness, not assigned permanently. [#6](https://github.com/TronkIshere/Luna-Dust/issues/6) `P0-PLN-01` sets the order, the time-box and the capacity check.
+
+**Delivery risks from unconfirmed experience** (no skill levels assumed):
+- Godot 4, Java servers, PostgreSQL and Solana familiarity is unknown, so P1 effort per item is uncertain. Mitigation: P1 is research-first (verified references before experiments), and #6 keeps time-box contingency.
+- Learning a stack and building on it compete for the same 3 people. Mitigation: pair on the first item in an unfamiliar stack, then work solo.
+- The Solana spikes (E-12–E-14) and the rules-boundary prototypes (E-07/E-08) are the most experience-sensitive. Mitigation: their time-box overrun rule (P1 plan, more than 25 % → Project Owner review) applies.
+
+**Machines to verify for [#4](https://github.com/TronkIshere/Luna-Dust/issues/4) `P0-ENV-02`** (Project Owner: "AM-1 only")
+
+| Machine | Role | OS and version | Runs the Solana validator |
+|---|---|---|---|
+| AM-1 | Project Owner's authoring workstation | Windows 11 Home Single Language 10.0.26300, x64 (read-only inventory, 2026-11-21) | Yes: required by #4 AC 1 on every registered machine |
+
+**Decision ownership** (Project Owner: "Project Owner owns all decision-owner responsibilities")
+
+| Decision area | Decision-owner role |
+|---|---|
+| ADR-01…ADR-12 | Project Owner |
+| Owner-only decisions | Project Owner |
+| Gate acceptance G1 / G2 | Project Owner |
+| Other phase gates | Project Owner |
+
+**PA-3:** replaced. Reason: Project Owner decision D7, "Replan". New text in §4: 3 people, flexible, urgency-driven.
+
+**Phases flagged for re-planning:** every phase estimate in PHASE_BREAKDOWN §8 (re-planned there for 3 people), and the P1 time-box (set by [#6](https://github.com/TronkIshere/Luna-Dust/issues/6) `P0-PLN-01`).
+
+**Decision:** OQ-32 **resolved**, 2026-11-21, decision maker: Project Owner. Experience is not yet confirmed; this does not block resolution. It is handled as a risk above and should be confirmed by the Project Owner when it is known.
+
 ## 4. Provisional assumptions
 
 | ID | Assumption | Resolved by |
 |----|-----------|-------------|
 | PA-1 | Canto I is online-only with an account | OQ-40 (P5 planning) |
 | ~~PA-2~~ | ~~Client, Rules Engine, and server share .NET/C#~~ | **Withdrawn** (C-13). No rules boundary is assumed (ADR-01). |
-| PA-3 | A team of 4–6 FTE (at least 1 Godot dev, at least 1 Java dev, 1–2 artists, designer/writer, part-time audio and production) | OQ-32 (P0) |
+| PA-3 | ~~A team of 4–6 FTE (at least 1 Godot dev, at least 1 Java dev, 1–2 artists, designer/writer, part-time audio and production)~~ **Replaced** (Project Owner, D7 and OQ-32, 2026-11-21): **3 people**. Anyone works on any area; there is no fixed role ownership. Availability is flexible and urgency-driven, with no fixed hours. Experience is not yet confirmed. The Project Owner holds every decision role, separately from task execution. Planning model: [PHASE_BREAKDOWN §8](planning/PHASE_BREAKDOWN.md#8-timeline-assumptions-unverified-not-a-commitment). | OQ-32 (resolved), §3.1 |
 | PA-4 | The Canto I envelope fits ≈ 1 hour and 16–24 weeks of production | D-34 (P6 entry) |
 | PA-5 | Godot desktop builds meet the PC-first target | E-06 / P1 |
 

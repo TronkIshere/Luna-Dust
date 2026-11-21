@@ -145,22 +145,23 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `docs/2-p0-doc-01`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/6 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** none
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Run CLAUDE_SESSION_STARTUP.md for #2, confirm Ready, then create `docs/2-p0-doc-01`.
+- **Status:** DONE
+- **Status detail:** PR #150 merged as `f2ee4d6` (2026-11-21) after a [solo-review exception](https://github.com/TronkIshere/Luna-Dust/pull/150#issuecomment-7058762000) and a separately authorized merge. All 6 AC verified ([post-merge evidence](https://github.com/TronkIshere/Luna-Dust/issues/2#issuecomment-7058803726)).
+- **Started:** 2026-11-21. P0 approval: [owner record on #7](https://github.com/TronkIshere/Luna-Dust/issues/7#issuecomment-7049041263).
+- **Branch:** `docs/2-p0-doc-01` (GITHUB_WORKFLOW.md §4.1). Issue guidance suggests `docs/<issue-number>-planning-baseline`; this branch follows the context-document convention instead.
+- **PR:** [#150](https://github.com/TronkIshere/Luna-Dust/pull/150) (merged)
+- **Last verified commit:** `08582e5` (`origin/master` at branch time; the published baseline).
+- **Merged commit:** `f2ee4d6`
+- **Work completed:** evidence collection only. The baseline itself reached `master` as the direct push `08582e5` (2026-11-20), not through a PR.
+- **Files changed:** `README.md` (archive paragraph only); this §M.
+- **Tests run and results:** on `master` `f2ee4d6`: `issue_context.py check` (online) → 145 checked, 0 errors, 0 warnings; relative-link and anchor check → 4089 links, 0 broken. Baseline spot check of 5 issues via the GitHub contents API (before the merge, at `08582e5`): every baseline doc opens.
+- **AC status:** 6/6 PASS. AC 1: [owner authorization](https://github.com/TronkIshere/Luna-Dust/issues/2#issuecomment-7049403358) item 1. AC 2 and AC 6: [verified on master](https://github.com/TronkIshere/Luna-Dust/issues/2#issuecomment-7058803726). AC 3: 0 broken links. AC 4: 5-issue spot check. AC 5: PR #150 (solo review plus authorized merge) plus the owner-accepted deviation for `08582e5` (item 2).
+- **Final interfaces and contracts:** none (documentation baseline only). The published baseline is `08582e5` plus the README archive paragraph from `f2ee4d6`.
+- **Known limitations / remaining work:** none.
+- **Blockers:** none.
+- **Decisions made during execution:** the owner's decisions of 2026-11-21, posted word for word as the [owner comment on #2](https://github.com/TronkIshere/Luna-Dust/issues/2#issuecomment-7049403358): (1) retroactive authorization of `08582e5`; (2) the direct push accepted as a historical deviation under GITHUB_WORKFLOW §5, not applying to later changes; (3) keep docs/archive/v1 as historical material. Claude inferred no decision.
+- **Downstream implications:** #7 `P0-GATE-01` AC 1 needs this issue accepted. C-13 is present on `08582e5` (docs/OPEN_QUESTIONS_AND_DECISIONS.md §0, §1).
+- **Next exact action:** none. #2 closes once this record is on `master`.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; no prerequisite contexts; the documents in §C
 
 ### Upstream change notices
@@ -171,4 +172,7 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-21 | Branch `docs/2-p0-doc-01` from `08582e5`. Collected AC 3/4/6 evidence (0 broken links/anchors, 5-issue spot check, online check 0 errors). AC 1/2/5 left for the owner. No PR opened yet. |
+| 2026-11-21 | Recorded and applied the owner's archive decision (keep docs/archive/v1 as historical) in README.md. Prepared the AC 1/AC 5 wording for the owner to confirm, not recorded. Branch not pushed. |
+| 2026-11-21 | Posted the owner's confirmed AC 1/2/5 decisions word for word on #2 ([comment](https://github.com/TronkIshere/Luna-Dust/issues/2#issuecomment-7049403358)) and linked them in §M. Branch not pushed. |
+| 2026-11-21 | Merged `f2ee4d6`. AC 2/6 verified on master ([evidence](https://github.com/TronkIshere/Luna-Dust/issues/2#issuecomment-7058803726)). DONE. This record ships in the next merged P0 PR (option A). |

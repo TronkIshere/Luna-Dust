@@ -1,6 +1,6 @@
 # GitHub Workflow — Issues, Branches, PRs, Integration and Merging
 
-> Applies to every issue in the Luna Dust backlog ([PHASE_ISSUE_INDEX.md](PHASE_ISSUE_INDEX.md), context documents in [issue-context/](../issue-context/INDEX.md)). Templates and CONTRIBUTING.md are created by [#3](https://github.com/TronkIshere/Luna-Dust/issues/3) `P0-ENV-01` and must stay consistent with this document. This file is the single source of the workflow. Revised 2026-11-20 by the execution-readiness audit ([EXECUTION_READINESS_AUDIT.md](EXECUTION_READINESS_AUDIT.md)).
+> Applies to every issue in the Luna Dust backlog ([PHASE_ISSUE_INDEX.md](PHASE_ISSUE_INDEX.md), context documents in [issue-context/](../issue-context/INDEX.md)). [CONTRIBUTING.md](../../../CONTRIBUTING.md) (summary and reference-licence policy), the issue templates in [.github/ISSUE_TEMPLATE/](../../../.github/ISSUE_TEMPLATE/) (task, experiment, decision, integration) and the [pull request template](../../../.github/pull_request_template.md) were created by [#3](https://github.com/TronkIshere/Luna-Dust/issues/3) `P0-ENV-01`; they summarise this document and must stay consistent with it. A change to the workflow is made here first, then mirrored there in the same PR. This file is the single source of the workflow. Revised 2026-11-20 by the execution-readiness audit ([EXECUTION_READINESS_AUDIT.md](EXECUTION_READINESS_AUDIT.md)).
 
 ## 1. Repository baseline (re-verified 2026-11-20)
 
@@ -38,7 +38,7 @@
    - the phase entry criteria are met.
    Soft prerequisites may still be open.
 3. **In progress:** a branch exists, and context §M shows `IN PROGRESS` with the branch.
-4. **In review:** PR open, CI green, AC evidence attached, §M `IN REVIEW`.
+4. **In review:** PR open, local validation passing (§5.2, output linked), AC evidence attached, §M `IN REVIEW`.
 5. **Done:** PR merged, every AC and DoD item checked with evidence, §M `DONE` (final interfaces, downstream implications), and downstream issues notified.
 
 ### 3.2 Six different completions (never conflate them)
@@ -46,8 +46,8 @@
 | Completion | Means | Evidence | Who confirms |
 |-----------|-------|----------|--------------|
 | **Code complete** | The implementer believes the scope is built | Branch commits, local test output | Implementer. **Not sufficient for anything below.** |
-| **PR approved** | A reviewer accepts the change | ≥ 1 approving review by someone other than the author | Reviewer |
-| **Merge complete** | The change is on `master` | Merge commit/squash SHA, CI green on `master` after the merge | Merger (§6) |
+| **PR approved** | A reviewer accepts the change | ≥ 1 approving review by someone other than the author, or a documented solo-review exception (§5.1) | Reviewer, or the owner under §5.1 |
+| **Merge complete** | The change is on `master` | Merge commit/squash SHA, local validation (§5.2) passing on `master` after the merge | Merger (§6) |
 | **Issue complete** | AC and DoD met with evidence. §M final. | AC/DoD checked with links. Issue closed. | Issue owner + reviewer |
 | **Integration complete** | Upstream issues work **together** | The integration issue's combined AC pass on the integrated build | Integration owner role |
 | **Phase gate complete** | Phase exit criteria are met | The gate issue with an evidence link per criterion, and PHASE_STATUS.md updated | Gate reviewer. Owner for G1/G2. |
@@ -91,8 +91,8 @@ The planned branch name is printed in each context document's §M. Find an exist
   - contract change notes, if any;
   - confirmation that context §M was updated.
 - **Required before merge:**
-  - CI green: the docs link check and `issue_context.py check --offline` from P0, plus the Godot and Java jobs as they are added.
-  - ≥ 1 approving review by someone other than the author.
+  - Local validation passes (§5.2): `python scripts/ci/validate_local.py` on the PR's latest commit, with the full output linked in the PR. Hosted CI (GitHub Actions) is **not in use** (Project Owner decision, 2026-11-21, [#5](https://github.com/TronkIshere/Luna-Dust/issues/5)); never report it as run or green.
+  - Review under §5.1: ≥ 1 approving review by someone other than the author, or a documented solo-review exception when no independent qualified reviewer is available.
   - Contract tests green on both sides when `contracts/` or content schemas change.
   - For option-B architectures, conformance tests green.
   - Context document §M updated (status `IN REVIEW`, then `DONE` with the merged commit right after the merge).
@@ -101,14 +101,77 @@ The planned branch name is printed in each context document's §M. Find an exist
 - Never merge incomplete work to unblock another issue. Split the issue instead.
 - **Regression rule:** a PR that turns a previously green suite red is reverted or fixed before other merges.
 
+### 5.1 Review policy: Hybrid
+
+Project Owner decision, 2026-11-21, registered as C-14 in [OPEN_QUESTIONS_AND_DECISIONS.md §1](../../OPEN_QUESTIONS_AND_DECISIONS.md#1-confirmed-directions). Issue: [#151](https://github.com/TronkIshere/Luna-Dust/issues/151) `P0-GOV-01`.
+
+**Default: independent review.**
+
+**Qualified independent reviewer** (Project Owner definition, 2026-11-21): A qualified independent reviewer is someone other than the PR author who has sufficient knowledge to evaluate the change's scope, relevant acceptance criteria, design, security implications where applicable, and validation evidence. The reviewer does not need merge permission.
+
+- When an independent qualified reviewer is available, every PR needs at least one approving review from someone other than its author.
+- The PR author cannot approve their own PR through GitHub's approving-review mechanism.
+
+**Exception: solo review.**
+
+- When no independent qualified reviewer is available, the **Project Owner** may do a documented self-review instead, performed by the owner personally.
+- The self-review is one owner PR comment headed `Solo-review exception (GITHUB_WORKFLOW §5.1)`. It contains:
+  1. why independent review was unavailable;
+  2. the §6.3 checklist, ticked, **except** the item "The owner explicitly authorized this specific merge (§6.1)". Merge authorization is a separate owner action and is never given in the solo-review comment;
+  3. an evidence link for each relevant acceptance criterion;
+  4. the test and validation commands run, with their results or CI links;
+  5. the scope check (the diff matches the issue) and the dependency check (prerequisites merged and verified);
+  6. the statement "This is a solo-review exception, not a GitHub approving review."
+- A self-review never creates a GitHub approving review. It must never be presented as one, in a PR, an issue, §M or gate evidence.
+- The merge still needs the owner's explicit authorization of that specific merge (§6.1). A self-review is not a merge authorization.
+
+**Return to the default.** Once an independent qualified reviewer is available, independent review is required again. The exception is never permission to skip an available reviewer.
+
+**Temporary arrangement: AI-assisted review for P0 closure** (Project Owner instruction, 2026-11-21). For the remaining P0 closure work, until #7 `P0-GATE-01` closes:
+- Claude may review a PR against its issue's acceptance criteria, this workflow, the diff and the validation evidence. Claude records the review as a PR comment headed `AI-assisted review (Claude)`. That comment contains the scope check, the AC evidence table, the validation results and the findings.
+- That comment replaces the owner's solo-review comment, which is waived for this work. It is never a GitHub approving review, and it never claims that the Project Owner personally reviewed the change.
+- The same instruction authorizes Claude to merge a PR when its documented review finds the remaining risk acceptable. No per-PR merge authorization is needed. Claude posts a merge-record comment linking the review.
+- Each material deviation and its reason is recorded in the PR or in §M.
+- After #7 closes, the rules above apply again: independent review, or the owner's solo-review exception.
+
+**Where other documents say "approved".** The Definition of Done item "Reviewed and approved by at least one person other than the author" appears in issue bodies, in context documents' §L, and in the issue templates and CONTRIBUTING.md. That item, and any other requirement for an approving or non-author review, means review under this section: an approving review by a non-author, a solo-review exception that meets every point above, or, during P0 closure, an AI-assisted review under the temporary arrangement.
+
+### 5.2 Validation (local-first)
+
+Project Owner decision, 2026-11-21 ([#5](https://github.com/TronkIshere/Luna-Dust/issues/5) `P0-ENV-03`): validation is **local-first**. Hosted GitHub Actions CI is deferred and not in use. `.github/workflows/ci.yml` is kept for manual runs only (`workflow_dispatch`). It is not part of the review or merge rules, and a hosted run is never claimed as evidence unless one has actually completed.
+
+**Command:** `python scripts/ci/validate_local.py`. It runs every step, never skips one, prints the commit, a PASS/FAIL line per step (BLOCKED only under the Godot export deferral below) and the durations, and exits 1 if any step fails.
+
+| Step | What it runs |
+|---|---|
+| issue-context check (offline) | `python scripts/planning/issue_context.py check --offline` |
+| link-checker unit tests | `python -m unittest discover -s scripts/ci -p "test_*.py"` |
+| docs link check | `python scripts/ci/check_links.py` (relative links and heading anchors in root `*.md`, `docs/`, `.github/`) |
+| Java placeholder build | `javac` and `java` on `scripts/env-check/HelloWorld.java` |
+| Godot placeholder export | Godot 4.7.2 `--headless --import`, then `--export-release "Linux"` of `scripts/env-check/godot-empty` |
+
+**Godot prerequisites:** the Godot 4.7.2 console binary (set `GODOT` or put it on `PATH`), plus the 4.7.2 export templates. Install the templates from `Godot_v4.7.2-stable_export_templates.tpz` (SHA-512 in `scripts/ci/godot-4.7.2.sha512`) by extracting its `templates/` folder to `%APPDATA%\Godot\export_templates\4.7.2.stable\` (Windows) or `~/.local/share/godot/export_templates/4.7.2.stable/` (Linux).
+
+**Godot export deferral (P0)** (Project Owner instruction, 2026-11-21). Godot 4.7.2 and its export templates are not installed on AM-1, the only registered machine. Hosted CI cannot run because of the account's billing. No other machine is registered. So, until Godot 4.7.2 and the templates are installed on AM-1:
+- A PR may merge on `python scripts/ci/validate_local.py --defer-godot`. The other four steps must PASS. The Godot step is reported **BLOCKED** and is recorded as BLOCKED in the PR and in §M, never as PASS.
+- The deferral covers only a *missing* Godot. If Godot is installed and the step fails, it is a FAIL.
+- A PR that changes `scripts/env-check/godot-empty/` or any Godot project file cannot use the deferral.
+- The Godot placeholder project (`scripts/env-check/godot-empty/`) is delivered by [#4](https://github.com/TronkIshere/Luna-Dust/issues/4) `P0-ENV-02` (PR #147), not by #5. That PR therefore needs a real Godot run, without the deferral.
+- **Remaining risk:** a Godot export regression in those files would go unnoticed while the deferral applies.
+- **Expiry:** the deferral ends when Godot is installed on AM-1 ([#4](https://github.com/TronkIshere/Luna-Dust/issues/4) AC 2). It does not cover the P0 exit: #7 `P0-GATE-01` still needs every step to PASS on `master`, without `--defer-godot`.
+
+**Evidence:** paste the full output, including the commit line and the summary, into the PR. A failing step is a failing check under §5 and §6.3: fix it on the branch, and never merge with a failing step. A BLOCKED step is allowed only under the Godot export deferral above.
+
+**Where other documents say "CI".** Issue bodies, context documents, templates and plans written before this decision say "CI green", "CI link" or "CI run". These mean a passing local validation run (this section) with its output linked, until hosted CI is reinstated by a Project Owner decision.
+
 ## 6. Merging: authority, strategy, manual checklist and cleanup
 
 ### 6.1 Who may merge
 
 - Until [#1](https://github.com/TronkIshere/Luna-Dust/issues/1) `P0-DEC-01` records the team and its reviewer roles, only the **repository owner** merges PRs.
 - Afterwards, merges are done by the roles #1 authorizes, recorded in CONTRIBUTING.md (#3).
-- A PR author never merges their own PR without an approving review by someone else.
-- Claude sessions open PRs but **do not merge** unless the owner explicitly authorizes that specific merge.
+- A PR author never merges their own PR without an approving review by someone else, except under a documented solo-review exception (§5.1) plus the owner's explicit merge authorization.
+- Claude sessions open PRs but **do not merge** unless the owner explicitly authorizes that specific merge, or the P0-closure arrangement (§5.1) applies.
 
 ### 6.2 Strategy
 
@@ -122,8 +185,9 @@ The merger ticks this list in a PR comment before merging:
 
 - [ ] The PR targets `master` (or the integration base named in the integration issue).
 - [ ] The linked issue was Ready at branch time: its prerequisites were closed (see §M "Last verified commit").
-- [ ] CI is green on the PR's latest commit, and the run is linked.
-- [ ] ≥ 1 approving review by a non-author.
+- [ ] Local validation (§5.2) passed on the PR's latest commit, with the output linked (Godot BLOCKED only under the §5.2 deferral). Hosted CI is not in use and is never reported as green.
+- [ ] Review under §5.1: ≥ 1 approving review by a non-author, **or** a linked solo-review exception comment (§5.1) stating why no independent qualified reviewer was available, **or**, during P0 closure, a linked AI-assisted review (§5.1).
+- [ ] The owner explicitly authorized this specific merge (§6.1), or the P0-closure arrangement (§5.1) applies.
 - [ ] Every AC has an evidence link. No unverified AC is checked.
 - [ ] Contract changes have an approved change note, and the consumers' contract tests are green.
 - [ ] Context document §M is updated, and `python scripts/planning/issue_context.py check --issue <N>` passes.
@@ -132,7 +196,7 @@ The merger ticks this list in a PR comment before merging:
 
 ### 6.4 After the merge
 
-1. Confirm CI is green on `master`.
+1. Run local validation (§5.2) on `master` and confirm that every step passes (Godot BLOCKED only under the §5.2 deferral).
 2. Fill §M `Merged commit` and set `DONE`.
 3. Close the issue if all DoD items are met.
 4. Comment on the downstream issues.

@@ -1,7 +1,7 @@
 # P1 — Research and Technical Spikes (Detailed Phase Plan)
 
 > Source: [PHASE_BREAKDOWN.md](../PHASE_BREAKDOWN.md) §4 P1 · Research: [RESEARCH_AND_REFERENCE_PLAN.md](../RESEARCH_AND_REFERENCE_PLAN.md) · Decisions: [ARCHITECTURE_DECISIONS_TO_RESOLVE.md](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md) · Issues: [PHASE_ISSUE_INDEX.md](../execution/PHASE_ISSUE_INDEX.md#p1--research-and-technical-spikes)
-> Time-box: 5–8 weeks (provisional, set by [#6](https://github.com/TronkIshere/Luna-Dust/issues/6) `P0-PLN-01`). **No ADR is pre-decided.** All experiments are disposable unless deliberately promoted.
+> Time-box: **15 weeks** for the 3-person team (set by [#6](https://github.com/TronkIshere/Luna-Dust/issues/6) `P0-PLN-01`, §3 capacity check). It replaces the provisional 5–8 weeks, which assumed PA-3 (4–6 FTE). Overrun of more than 25 % (past week 19) → Project Owner review. **No ADR is pre-decided.** All experiments are disposable unless deliberately promoted.
 
 ## 1. Overview
 
@@ -42,9 +42,38 @@
 
 **Assignment table** (filled by [#6](https://github.com/TronkIshere/Luna-Dust/issues/6) `P0-PLN-01`; roles only):
 
-| Item | Owner role | Planned weeks |
-|------|-----------|---------------|
-| R-1…R-6, E-01…E-14 | *to be filled in P0* | *to be filled in P0* |
+**Roles** (OQ-32, [OPEN_QUESTIONS §3.1](../../OPEN_QUESTIONS_AND_DECISIONS.md#31-oq-32-decision-record)):
+- **Team pool:** any of the 3 people. Work is pulled by urgency and suitability, one item per person at a time, so at most 3 items are in progress. There is no permanent owner.
+- **Decision owner:** the Project Owner, for every ADR and gate.
+
+Effort is the upper bound of each issue's estimate, in person-weeks (pw): S = 0.6, M = 1.5, L = 3.
+
+| Wave (weeks) | Item | Owner role | Effort (pw) |
+|---|---|---|---|
+| 0 (1–2) | [#8](https://github.com/TronkIshere/Luna-Dust/issues/8) criteria · [#9](https://github.com/TronkIshere/Luna-Dust/issues/9) references | Team pool | 0.6 · 1.5 |
+| 0 (1–2) | E-06 pixel-art look (starts after #8) | Team pool | 1.5 |
+| 1 (3–6) | R-1 · R-2 · R-3 · R-4 | Team pool | 1.5 each |
+| 1 (3–6) | E-01 · E-02 · E-03 · E-05 | Team pool | 1.5 · 1.5 · 1.5 · 0.6 |
+| 2 (7–10) | E-07 rules boundary (both options with equal effort) | Team pool (pair recommended) | 3 |
+| 2 (7–10) | E-04 · E-08 · E-09 · E-10 · E-11 · R-6 | Team pool | 1.5 · 1.5 · 0.6 · 1.5 · 1.5 · 0.6 |
+| 3 (11–12) | R-5 · E-12 · E-13 · E-14 (standalone Solana track) · then [#36](https://github.com/TronkIshere/Luna-Dust/issues/36) ADR-10 | Team pool; ADR-10: Project Owner | 1.5 · 0.6 · 0.6 · 1.5 · 0.6 |
+| 4 (13–15) | [#30](https://github.com/TronkIshere/Luna-Dust/issues/30) ADR-01 first, then #31–#35 ADR-02/03/04/05/07, [#37](https://github.com/TronkIshere/Luna-Dust/issues/37) baseline, [#38](https://github.com/TronkIshere/Luna-Dust/issues/38) G0, [#39](https://github.com/TronkIshere/Luna-Dust/issues/39) closure | Decisions: Project Owner. Preparation: team pool | 0.6 each, ADR-03 1.5 (6.3 total) |
+
+**Capacity check** (3 people, assumed ≈ 1 FTE each: OQ-32 records no hours, so this is the PHASE_BREAKDOWN §8 assumption):
+
+| Wave | Weeks | Capacity (pw) | Planned (pw) | Fits |
+|---|---|---|---|---|
+| 0 | 2 | 6 | 3.6 | yes |
+| 1 | 4 | 12 | 11.1 | yes |
+| 2 | 4 | 12 | 10.2 | yes |
+| 3 | 2 | 6 | 4.8 | yes |
+| 4 | 3 | 9 | 6.3 | yes |
+| **P1** | **15** | **45** | **36.0** | yes, with 9 pw (20 %) slack for the unconfirmed-experience risk |
+
+Order rules:
+- Waves are a plan, not a gate. An item may start early once its hard prerequisites (§4) are met and a person is free.
+- Only #8 and #9 are hard prerequisites.
+- The Solana track (wave 3) is the first candidate to defer if P1 runs late. That is a Project Owner decision (PHASE_BREAKDOWN §8).
 
 ## 4. Task dependencies
 
