@@ -153,41 +153,37 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** BLOCKED
-- **Status detail:** the Project Owner answered D3, D4, D6, D7 and reviewer availability on 2026-11-21 (recorded in OPEN_QUESTIONS §3.1). OQ-32 stays **open**: the headcount, roles per person, hours and experience are PENDING OWNER INPUT.
+- **Status:** IN REVIEW
+- **Status detail:** OQ-32 is resolved (Project Owner answers of 2026-11-21: 3 people, flexible roles, urgency-driven availability). Experience is not yet confirmed and is recorded as a risk. AC 1–5 have evidence. AC 6 needs the Project Owner's own dated comment on #1. Then the owner's review under GITHUB_WORKFLOW §5.1 and a separate merge authorization.
 - **Started:** 2026-11-21. P0 approval: [owner record on #7](https://github.com/TronkIshere/Luna-Dust/issues/7#issuecomment-7049041263).
 - **Branch:** `docs/1-p0-dec-01`
 - **PR:** [#149](https://github.com/TronkIshere/Luna-Dust/pull/149) (draft, `Refs #1`)
 - **Last verified commit:** `08582e5` (`origin/master` at branch time; still the current master)
 - **Merged commit:** —
 - **Work completed:**
-  - OQ-32 decision record (OPEN_QUESTIONS §3.1): the Project Owner's answers as given, the options and consequences table, the remaining PENDING fields, AM-1 as the only machine, and Project Owner for every decision-owner role.
-  - PA-3 (§4) replaced per D7. OQ-32 row marked "partly answered".
-  - PHASE_BREAKDOWN §8: small-team re-plan, with assumptions labelled, a scaling table, sequential/parallel consequences and reduce/defer candidates.
-  - Hybrid review policy **removed** from this PR (commit `8302b11`). It moved to #151 / PR #152 by decision D8. Nothing about the policy remains in this diff.
-- **Files changed:** `docs/OPEN_QUESTIONS_AND_DECISIONS.md` (§3.1, §3 OQ-32 row, §4 PA-3), `docs/planning/PHASE_BREAKDOWN.md` (§8), this §M.
-- **Tests run and results:** `python scripts/planning/issue_context.py check --offline` and the session link and anchor checker. Results are in the PR #149 body for the latest commit.
+  - OPEN_QUESTIONS §3.1: OQ-32 record **resolved**. It holds every Project Owner answer (D3, reviewer availability, D4, D6, D7, headcount 3, flexible role coverage, flexible urgency-driven availability, experience not yet confirmed), the P1 matching to the flexible team pool (AC 3), and the delivery risks from unconfirmed experience.
+  - OPEN_QUESTIONS §0 and the §3 OQ-32 row: resolved. §4 PA-3: 3 people, flexible, urgency-driven.
+  - PHASE_BREAKDOWN §8: three-person re-plan (≈ 75–117 weeks, mechanical and labelled as an assumption) and the pull-based execution rules (at most 3 in progress, no permanent ownership, decisions stay with the Project Owner). §9: the learning-curve risk updated.
+  - The Hybrid review policy was moved to #151 (merged `be639d8`) by decision D8.
+- **Files changed:** `docs/OPEN_QUESTIONS_AND_DECISIONS.md` (§0, §3 OQ-32 row, §3.1, §4 PA-3), `docs/planning/PHASE_BREAKDOWN.md` (§8, §9), this §M.
+- **Tests run and results:** `python scripts/planning/issue_context.py check --offline` → 0 errors; the full results are in the PR #149 body. Online check for #1 → 0 errors.
 - **AC status:**
 
 | AC | Status | Evidence | Remaining action |
 |---|---|---|---|
-| 1. OQ-32 resolved with date and role | PENDING | §3.1, partial answers dated 2026-11-21, Project Owner | Owner supplies the PENDING fields |
-| 2. PA-3 updated or kept with reason | PASS (pending review) | §4 PA-3 "Replaced" (D7) | Owner review |
-| 3. P1 areas and experiments matchable to a role with capacity | BLOCKED | Capacity numbers are PENDING | Owner input, then #6 |
-| 4. Decision owners named by role | PASS (pending review) | §3.1 Decision ownership: Project Owner for all | Owner review |
-| 5. Options and consequences summarised | PASS (pending review) | §3.1 options table | Owner review |
-| 6. Decision recorded by the owner with date | PENDING | Partial answers are recorded from the owner's statement. Final resolution waits for the PENDING fields. | Owner input |
+| 1. OQ-32 resolved with date and role | PASS (pending review) | OPEN_QUESTIONS §3.1 "Status: RESOLVED (Project Owner, 2026-11-21)"; §3 row | — |
+| 2. PA-3 updated or kept with reason | PASS (pending review) | §4 PA-3: replaced, 3 people, flexible, urgency-driven | — |
+| 3. Every P1 area and experiment matchable to a role with capacity | PASS (pending review) | §3.1 "P1 matching": R-1…R-6 and E-01…E-14 go to the flexible pool of 3, at most 3 in progress. Unknown experience is a risk, not a matching gap. | #6 does the detailed order, time-box and capacity check |
+| 4. Decision owners named by role | PASS (pending review) | §3.1: the Project Owner for every decision area | — |
+| 5. Options and consequences summarised | PASS (pending review) | §3.1 options table | — |
+| 6. Decision recorded by the owner, with date, in OPEN_QUESTIONS | PENDING | The dated entry is in §3.1. The Project Owner's own comment on #1 confirming the answers is missing | The owner posts or authorizes the confirmation comment |
 
 - **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** after the PENDING fields arrive: record them, mark OQ-32 resolved, and refine §8 with real capacity. #6 then sets the P1 time-box.
-- **Blockers:** owner input. The precise question is in the PR #149 body.
-- **Decisions made during execution:** none by Claude. Project Owner decisions recorded (2026-11-21): D3 "Small team"; reviewer availability "None currently available"; D4 "AM-1 only"; D6 "Project Owner owns all decision-owner responsibilities"; D7 "Replan"; D8 split the policy into #151.
-- **Downstream implications:**
-  - #4: register = AM-1 only.
-  - #6: capacity check waits for the PENDING fields. Every owner role is Project Owner.
-  - Every PR uses the solo-review exception while no reviewer is available (#151).
-  - The P1 time-box and phase estimates must be re-planned.
-- **Next exact action:** the Project Owner gives the four PENDING items (headcount, roles per person, full-/part-time and hours, experience). A session records them in §3.1, resolves OQ-32 and marks PR #149 ready for the owner's review.
+- **Known limitations / remaining work:** experience levels are not yet confirmed; the Project Owner adds them to §3.1 when known. The P1 time-box is set by #6.
+- **Blockers:** AC 6 needs the Project Owner's confirmation comment on #1. Then review and merge authorization.
+- **Decisions made during execution:** none by Claude. Project Owner decisions recorded (2026-11-21): D3 small team; no reviewer available; D4 AM-1 only; D6 Project Owner for every decision role; D7 replan; D8 policy split; OQ-32 answers (3 people; all work across all areas with no fixed roles; flexible urgency-driven availability with no fixed hours; experience not yet provided).
+- **Downstream implications:** #6 `P0-PLN-01` becomes Ready once #1 is closed: it plans P1 for a flexible pool of 3 (no per-person assignment) with time-box contingency for the experience risk. #4: register AM-1 only. P1 does not start before #7.
+- **Next exact action:** the Project Owner posts (or authorizes) the OQ-32 confirmation comment on #1, then reviews PR #149 and authorizes the merge. After the merge, the DONE record rides in the next merged P0 PR (option A), #1 closes, and #6 starts.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; OPEN_QUESTIONS §3.1 and §4; PHASE_BREAKDOWN §8
 
 ### Upstream change notices
@@ -202,3 +198,4 @@ Synchronised from the GitHub issue:
 | 2026-11-21 | Recorded the owner's Hybrid reviewer-policy decision (§3.1) and wrote it into GITHUB_WORKFLOW §5.1. §3.2, §5, §6.1 and §6.3 aligned. The 144 context documents are not rewritten: §5.1 defines how their DoD wording is read. |
 | 2026-11-21 | Added the owner's qualified-reviewer definition (§5.1, §3.1). Recorded the #146 wording alignment as deferred until #146 merges. |
 | 2026-11-21 | Recorded the Project Owner's answers D3/D4/D6/D7 and reviewer availability. Replaced PA-3. Small-team re-plan in §8. Removed the Hybrid policy (moved to #151 / PR #152). OQ-32 still open. |
+| 2026-11-21 | OQ-32 resolved with the Project Owner's answers (3 people, flexible, urgency-driven; experience not yet confirmed). PA-3 and the §8 re-plan updated for 3 people. AC 1–5 have evidence; AC 6 waits for the owner's comment. |
