@@ -176,7 +176,7 @@ Synchronised from the GitHub issue:
 - **Final interfaces and contracts:** —
 - **Known limitations / remaining work:** AC 3/4 screenshots, if the reviewer wants them. Re-run AC 6 on master if `master` moves before acceptance.
 - **Blockers:** no owner decision is outstanding for #2. Still needed:
-  - the owner's own review under GITHUB_WORKFLOW §5.1 (PR #149, not yet merged). No independent qualified reviewer is available.
+  - the owner's own review under GITHUB_WORKFLOW §5.1 (PR #152, not yet merged). No independent qualified reviewer is available.
   - a separate merge authorization.
 - **Decisions made during execution:** the owner's decisions of 2026-11-21, posted word for word as the [owner comment on #2](https://github.com/TronkIshere/Luna-Dust/issues/2#issuecomment-7049403358): (1) retroactive authorization of `08582e5`; (2) the direct push accepted as a historical deviation under GITHUB_WORKFLOW §5, not applying to later changes; (3) keep docs/archive/v1 as historical material. Claude inferred no decision.
 - **Downstream implications:** #7 `P0-GATE-01` AC 1 needs this issue accepted. C-13 is present on `08582e5` (docs/OPEN_QUESTIONS_AND_DECISIONS.md §0, §1).
