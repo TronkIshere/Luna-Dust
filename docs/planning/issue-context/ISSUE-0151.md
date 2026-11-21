@@ -178,11 +178,11 @@ Synchronised from the GitHub issue:
 | 5. Reviewed and merged via PR | PENDING | PR #152: owner review, then merge authorization |
 
 - **Final interfaces and contracts:** GITHUB_WORKFLOW §5.1 (anchor `#51-review-policy-hybrid`) is the review rule that every other P0 PR's review relies on.
-- **Known limitations / remaining work:** CONTRIBUTING.md and the templates are aligned in #3's follow-up PR (decision D9).
+- **Known limitations / remaining work:** CONTRIBUTING.md and the templates are aligned inside PR #146 itself (D9, consolidated 2026-11-21).
 - **Blockers:** the Project Owner's personal review under §5.1 (no qualified independent reviewer is available), then a separate merge authorization.
 - **Decisions made during execution:** none by Claude. Project Owner decisions recorded: the Hybrid policy and the qualified-reviewer definition (2026-11-21), and D8, the split (2026-11-21).
 - **Downstream implications:** once merged, the solo-review comments for #146, #150 and later PRs cite `master`'s §5.1. #149 no longer carries the policy.
-- **Next exact action:** the Project Owner reviews PR #152, posts their own solo-review exception comment, and authorizes the merge. After the merge: the post-merge §M PR from this branch, then close #151.
+- **Next exact action:** the Project Owner reviews PR #152, posts their own solo-review exception comment, and authorizes the merge. After the merge, the merged SHA and `DONE` are recorded in the #7 gate PR #148 (Project Owner consolidation decision, 2026-11-21). Close #151 once every AC has evidence.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; GITHUB_WORKFLOW.md §5–§6
 
 ### Upstream change notices
