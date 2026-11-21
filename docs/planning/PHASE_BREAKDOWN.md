@@ -1,6 +1,6 @@
 # Luna Dust — Phase Breakdown
 
-> Status: **AWAITING OWNER REVIEW** (revised 2026-11-20 after the alignment audit). Nothing here is approved, and no phase has started ([PHASE_STATUS.md](PHASE_STATUS.md)).
+> Status: **APPROVED as the execution baseline** by the Project Owner on 2026-11-21 ([record](https://github.com/TronkIshere/Luna-Dust/issues/7#issuecomment-7049041263)); revised 2026-11-20 after the alignment audit. P0 is DONE (2026-11-21, #7). The P1–P9 detailed plans still await approval ([PHASE_STATUS.md](PHASE_STATUS.md)).
 > Inputs: the overall plan in `docs/`, confirmed directions C-1…C-13 including **Java backend (C-13)**, and the open decisions in [OPEN_QUESTIONS_AND_DECISIONS.md](../OPEN_QUESTIONS_AND_DECISIONS.md) and [ARCHITECTURE_DECISIONS_TO_RESOLVE.md](ARCHITECTURE_DECISIONS_TO_RESOLVE.md).
 > **Architecture neutrality:** the rules execution boundary (ADR-01) and the prototype runtime (ADR-05) are **open until P1 evidence**. Phases P2–P5 use the neutral term **"authoritative rules layer"**: wherever ADR-01 places authoritative outcome logic, with the Java backend as the final authority for persistent outcomes. Per-option differences are in §6.
 
