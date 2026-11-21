@@ -223,7 +223,7 @@ Synchronised from the GitHub issue:
   - **Smallest compliant remediation, once #1–#6 are closed and #7 is Ready:** close #148 unmerged, delete `docs/7-p0-approval`, and create `docs/7-p0-gate-01` from `master`, carrying the same changes. There is still only one live branch for #7, and §4.2 is met.
   - **Alternative:** amend GITHUB_WORKFLOW to allow a recorded readiness deviation. That is a policy change of its own.
   - Either way it is a Project Owner choice at gate time. The current decision (keep #148) stands until then.
-- **Blockers:** #1 open, #2 open, #3 open, #4 open, #5 open, #6 open
+- **Blockers:** #4 open (AM-1 tool installs); #6 open until its DONE record lands via #147. AC 3 needs every local validation step to PASS on `master`, including the Godot export, without `--defer-godot` (GITHUB_WORKFLOW §5.2).
 - **Decisions made during execution:** owner decisions, 2026-11-21: P0 approved (record linked above), and PR #148 is the #7 gate PR (kept as a draft until the gate conditions are met). Consolidation (Project Owner, 2026-11-21): post-merge records for P0 issues (merged SHA, post-merge evidence, `DONE`) are made **in this PR**, in each issue's §M, instead of one follow-up PR per issue. Option A (Project Owner, 2026-11-21): each DONE record rides in the next P0 PR that merges, so the issue can close as soon as that record is on master. This is a stated exception to "must not modify other issues' context documents" for P0 post-merge records only.
 - **P0 post-merge ledger** (filled in as each PR merges):
 
@@ -231,11 +231,11 @@ Synchronised from the GitHub issue:
 |---|---|---|---|---|
 | #151 | #152 | `be639d8` | none. Master check after the merge: 0 errors | yes, via `0ceb21c` (#146); #151 closed |
 | #3 | #146 | `0ceb21c` | none: AC 1/2 verified on master ([evidence](https://github.com/TronkIshere/Luna-Dust/issues/3#issuecomment-7058786659)) | yes, via `f2ee4d6` (#150); #3 closed |
-| #2 | #150 | `f2ee4d6` | none: AC 2/6 verified on master ([evidence](https://github.com/TronkIshere/Luna-Dust/issues/2#issuecomment-7058803726)) | pending: rides in #153 (`58c32fe`, `366bb85`) |
-| #1 | #149 | — | none beyond the merge | — |
-| #4 | #147 | — | none beyond the merge | — |
-| #5 | #153 | — | local validation run on `master`. Scope changed to local-first; hosted CI deferred (Project Owner, 2026-11-21) | — |
-| #6 | (to be opened) | — | none beyond the merge | — |
+| #2 | #150 | `f2ee4d6` | none: AC 2/6 verified on master ([evidence](https://github.com/TronkIshere/Luna-Dust/issues/2#issuecomment-7058803726)) | yes, via `80a574b` (#153); #2 closed |
+| #1 | #149 | `c069ea6` | none | yes, via `80a574b` (#153); #1 closed |
+| #4 | #147 | — | AM-1 installs (Godot 4.7.2 and templates, Temurin 25, WSL Ubuntu, Agave) and a full validation pass without `--defer-godot` | — |
+| #5 | #153 | `80a574b` | none: local validation on master: 4 PASS, Godot BLOCKED (GITHUB_WORKFLOW §5.2 deferral) | yes, via `77105c3` (#154); #5 closed |
+| #6 | #154 | `77105c3` | none | pending: rides in #147 (`1058d92`) |
 - **Downstream implications:** —
 - **Next exact action:** wait for #1–#6. Then rebase or merge `master` into this branch, add the gate evidence per AC, and have the owner rule on Deviation 2 before review and merge.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0001.md, ISSUE-0002.md, ISSUE-0003.md, ISSUE-0004.md, ISSUE-0005.md, ISSUE-0006.md; the documents in §C
