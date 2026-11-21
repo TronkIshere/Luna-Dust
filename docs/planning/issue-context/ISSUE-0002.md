@@ -146,7 +146,7 @@ Synchronised from the GitHub issue:
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
 - **Status:** IN PROGRESS
-- **Status detail:** all owner decisions for AC 1, 2 and 5 are recorded ([owner comment, 2026-11-21](https://github.com/TronkIshere/Luna-Dust/issues/2#issuecomment-7049403358)). Evidence for AC 3, 4 and 6 is collected. Remaining: the owner's own review of PR #150 under GITHUB_WORKFLOW §5.1 (solo-review exception while no independent qualified reviewer is available), and a separate merge authorization. After the merge: re-run AC 6 on `master`, then make the post-merge §M record through a second PR from this branch (owner decision, 2026-11-21).
+- **Status detail:** all owner decisions for AC 1, 2 and 5 are recorded ([owner comment, 2026-11-21](https://github.com/TronkIshere/Luna-Dust/issues/2#issuecomment-7049403358)). Evidence for AC 3, 4 and 6 is collected. Remaining: the owner's own review of PR #150 under GITHUB_WORKFLOW §5.1 (solo-review exception while no independent qualified reviewer is available), and a separate merge authorization. After the merge: re-run AC 6 on `master`, then record the post-merge state in the #7 gate PR #148 (consolidation decision, 2026-11-21).
 - **Started:** 2026-11-21. P0 approval: [owner record on #7](https://github.com/TronkIshere/Luna-Dust/issues/7#issuecomment-7049041263).
 - **Branch:** `docs/2-p0-doc-01` (GITHUB_WORKFLOW.md §4.1). Issue guidance suggests `docs/<issue-number>-planning-baseline`; this branch follows the context-document convention instead.
 - **PR:** [#150](https://github.com/TronkIshere/Luna-Dust/pull/150) (draft, `Refs #2`)
@@ -180,7 +180,7 @@ Synchronised from the GitHub issue:
   - a separate merge authorization.
 - **Decisions made during execution:** the owner's decisions of 2026-11-21, posted word for word as the [owner comment on #2](https://github.com/TronkIshere/Luna-Dust/issues/2#issuecomment-7049403358): (1) retroactive authorization of `08582e5`; (2) the direct push accepted as a historical deviation under GITHUB_WORKFLOW §5, not applying to later changes; (3) keep docs/archive/v1 as historical material. Claude inferred no decision.
 - **Downstream implications:** #7 `P0-GATE-01` AC 1 needs this issue accepted. C-13 is present on `08582e5` (docs/OPEN_QUESTIONS_AND_DECISIONS.md §0, §1).
-- **Next exact action:** the owner reviews PR #150 and, if satisfied, authorizes the posting of the solo-review comment and the merge. Then: run `python scripts/planning/issue_context.py check` on `master` for AC 6; commit the merged SHA, the AC 6 output and `DONE` on this branch; open the §M-only follow-up PR; close #2 only once every AC has evidence.
+- **Next exact action:** the Project Owner reviews PR #150, posts their own solo-review exception comment, and authorizes the merge, after #152 merges. Then run `python scripts/planning/issue_context.py check` on `master` for AC 6. The merged SHA, the AC 6 output and `DONE` are recorded in the #7 gate PR #148 (consolidation decision, 2026-11-21). Close #2 once every AC has evidence.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; no prerequisite contexts; the documents in §C
 
 ### Upstream change notices
