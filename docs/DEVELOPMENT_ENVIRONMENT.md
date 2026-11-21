@@ -86,7 +86,7 @@ Record each step's result in the machine's checklist entry (§5). A step passes 
 
 ### 4.1 Godot opens an empty project
 
-The empty project is `scripts/env-check/godot-empty/` (one `project.godot`, no content). Opening it creates a `.godot/` cache folder, which is git-ignored.
+The empty project is `scripts/env-check/godot-empty/`: `project.godot`, a one-node `main.tscn` set as the main scene (an export needs at least one resource), and the Linux export preset used by local validation. Opening it creates a `.godot/` cache folder, which is git-ignored.
 
 | Step | Windows (PowerShell) | Linux (bash) | Expected |
 |---|---|---|---|
@@ -194,28 +194,42 @@ Deviations and workarounds: <none, or step + what was done instead>
 
 ### 5.3 Entries
 
-#### AM-1 — Project Owner's authoring workstation — Windows 11 Home Single Language 10.0.26300 x64 — registered 2026-11-21
+#### AM-1 — Project Owner's authoring workstation — Windows 11 Home Single Language 10.0.26300 x64 — verified 2026-11-21
 
-> **Registered machine. It does NOT pass yet:** Godot (G1–G3) and Solana (S1–S7) have not been run, and J1–J2 fail on the version.
-> - **Hardware** (read-only inventory, 2026-11-21): AMD Ryzen 5 5600H (6 cores / 12 threads), 23.4 GB RAM, Radeon RX 5500M.
-> - **Toolchain found** (2026-11-21): `java 21.0.2` (Oracle, first on `PATH`); `JAVA_HOME` = `C:\Program Files\Java\jdk-20`, which disagrees with `PATH`; Docker 29.3.1 with Compose v5.1.0; no `godot` or `solana` on `PATH`; WSL distributions: only `docker-desktop` (no Ubuntu 24.04).
-> - **Local Solana config:** `%USERPROFILE%\.config\solana` and `%USERPROFILE%\.local\share\solana` do not exist. Only existence was checked; no contents were read. There is no WSL Ubuntu home to check yet.
-> - The results below are from the authoring session on 2026-11-21. Rows marked PASS were run verbatim; the others were not run or failed.
+> **Registered machine. Not fully passing:** G3 (manual GUI step) has not been run, and J1–J2 fail in a new terminal because Oracle Java is first on the system `PATH`. Both need the Project Owner (see Deviations).
+> - **Hardware** (read-only inventory): AMD Ryzen 5 5600H (6 cores / 12 threads), 23.4 GB RAM, Radeon RX 5500M.
+> - **Installed in this session (2026-11-21), from official sources, hash-checked:**
+>   - Godot 4.7.2 zip (SHA-512 `83decd58…2259993`), extracted to `C:\Tools\Godot` and added to the user `PATH`.
+>   - Export templates `.tpz` (SHA-512 matches `scripts/ci/godot-4.7.2.sha512`): only `linux_debug.x86_64`, `linux_release.x86_64` and `version.txt` extracted to `%APPDATA%\Godot\export_templates\4.7.2.stable\` (C: has about 5 GB free).
+>   - Temurin `OpenJDK25U-jdk_x64_windows_hotspot_25.0.5.1_2.zip` (SHA-256 matches Adoptium), extracted to `D:\Tools\jdk-25.0.5.1+2`. User `JAVA_HOME` points there, and its `bin` is at the front of the user `PATH`.
+>   - WSL2 `Ubuntu-24.04` (24.04.5), installed with `--location D:\WSL\Ubuntu-24.04`, plus `bzip2` (needed by the Agave installer), plus Agave 4.4.1 via the §3.4 installer.
+> - **Other tools found:** Docker 29.3.1 with Compose v5.1.0. Oracle `java 21.0.2` remains installed.
 
 | Step | Result | Version / key output |
 |---|---|---|
-| G1–G3 | NOT RUN | Godot not installed. Running a portable copy was not permitted in the authoring session |
-| J1 | FAIL (version) | `java 21.0.2 2024-01-16 LTS` (Oracle). Not the pinned Temurin 25 |
-| J2 | FAIL (version) | `javac 21.0.2` |
-| J3 | PASS (on JDK 21.0.2) | No output |
-| J4 | PASS (on JDK 21.0.2) | `Hello, Luna Dust (Java 21.0.2)` |
+| G1 | PASS | `4.7.2.stable.official.ed1daf0bf` |
+| G2 | PASS | Exit 0, `.godot/` created, no `ERROR:` lines (two runs, one from a clean cache). The first launch on this machine printed one engine line, `ERROR: Parameter "singleton" is null` (`editor_node.cpp`), with exit 0; it did not recur |
+| G3 | NOT RUN | Manual GUI step; needs the Project Owner at the desktop |
+| J1 | FAIL in a new terminal | `java 21.0.2` (Oracle): the system `PATH` lists `C:\Program Files\Common Files\Oracle\Java\javapath` before the user `PATH`. With Temurin first on the session `PATH`: `openjdk 25.0.5.1 2026-11-17 LTS … Temurin-25.0.5.1+2` |
+| J2 | FAIL in a new terminal | Same cause. Session `PATH`: `javac 25.0.5.1` |
+| J3 | PASS (session `PATH`, Temurin 25) | No output, exit 0 |
+| J4 | PASS (session `PATH`, Temurin 25) | `Hello, Luna Dust (Java 25.0.5.1)` |
 | D1 | PASS | `Docker version 29.3.1, build c2be9cc` |
 | D2 | PASS | `Docker Compose version v5.1.0` |
 | D3 | PASS | No output, exit 0 |
 | D4 | PASS | `Container luna-dust-dev-postgres-1 Healthy` |
 | D5 | PASS | `PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on x86_64-pc-linux-gnu …` (1 row) |
 | D6 | PASS | Container and network removed, exit 0 |
-| S1–S7 | NOT RUN | No WSL2 Ubuntu distribution on this machine (only `docker-desktop`) |
-| §4.5 search | PASS | No output, exit 1 |
+| S1 | PASS | `solana-cli 4.4.1 (src:5bb30402; feat:9fd5a0b5, client:Agave)` |
+| S2 | PASS | `solana-test-validator 4.4.1 (src:5bb30402; feat:9fd5a0b5, client:Agave)` |
+| S3 | PASS | RPC URL before the change: `https://api.mainnet-beta.solana.com` (CLI default; no keypair file exists) |
+| S4 | PASS | `RPC URL: http://localhost:8899` |
+| S5 | PASS | Validator started; slot 0 → 7 within 3 s |
+| S6 | PASS | `4.4.1` |
+| S7 | PASS | SIGINT (Ctrl+C) stopped it, exit 130 |
+| §4.5 search | PASS | No output, exit 1; no wallet, keypair or `.env` file tracked |
 
-Deviations: J1–J4 ran on JDK 21.0.2, so they check the commands, not the pinned version.
+Deviations and workarounds:
+- **JDK installed from the Adoptium zip, not with winget.** The winget MSI needs administrator rights, and this session is not elevated. Same build, hash-checked.
+- **J1/J2 need an administrator change.** Remove the four Oracle `javapath` entries from the system `PATH`, or uninstall Oracle Java. Until then a new terminal runs Java 21.
+- **WSL steps ran as `root`.** Creating a Linux user needs an interactive password. S5–S7 were run by script: the validator ran in the background with job control and was stopped with SIGINT, instead of two terminals.

@@ -5,3 +5,4 @@ config_version=5
 [application]
 
 config/name="Luna Dust environment check"
+run/main_scene="res://main.tscn"
