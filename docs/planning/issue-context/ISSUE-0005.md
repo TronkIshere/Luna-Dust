@@ -183,12 +183,12 @@ Synchronised from the GitHub issue:
 - **Work completed:**
   - `scripts/ci/validate_local.py`: runs the 5 steps, never skips, prints the commit, PASS/FAIL per step and the durations, exits 1 on any failure. 4 unit tests in `scripts/ci/test_validate_local.py`.
   - `scripts/ci/check_links.py` with 5 unit tests.
-  - Placeholder projects (byte-identical to PR #147) plus `export_presets.cfg`; Godot SHA-512 pins.
+  - Java placeholder (byte-identical to PR #147); Godot SHA-512 pins. **Deviation (scope moved):** the Godot placeholder project (`project.godot`, `export_presets.cfg`) was removed from this PR and is delivered by #4 (PR #147). Reason: the §5.2 deferral forbids merging Godot project files without a real Godot run, and Godot is not installed on AM-1. Until #147 merges, the Godot step cannot pass; it is BLOCKED under `--defer-godot`.
   - `.github/workflows/ci.yml` switched to manual-only (`workflow_dispatch`).
   - The scope change propagated to GITHUB_WORKFLOW §3.1 ("In review"), §3.2, §5, §5.2 (rewritten), §6.3 and §6.4; PROJECT_CONTEXT rule 8; the P0 plan exit criteria, §6, §7, §9 and §10; and the PHASE_BREAKDOWN P0 exit. Issue #5 (title, scope, AC) and #7 AC 3 updated on GitHub; context docs 5 and 7 refreshed.
   - Godot export deferral (Project Owner instruction, 2026-11-21): `validate_local.py --defer-godot` reports a missing Godot as BLOCKED, never PASS, and exits 0 only if no other step fails. Without the flag, a missing Godot is still FAIL (AC 1). The rule is in GITHUB_WORKFLOW §5.2: it expires when Godot is installed on AM-1 and never covers #7. The P0-closure AI-assisted review arrangement is in §5.1, §6.1 and §6.3.
   - Bytecode files committed by mistake in `2a1473e` were removed; `scripts/ci/.gitignore` added.
-- **Files changed:** `.github/workflows/ci.yml`, `.gitignore`, `scripts/ci/*` (except bytecode), `scripts/env-check/**`, `docs/planning/execution/{GITHUB_WORKFLOW,PROJECT_CONTEXT}.md`, `docs/planning/phases/P0_ALIGNMENT_AND_ENVIRONMENT.md`, `docs/planning/PHASE_BREAKDOWN.md`, `docs/planning/issue-context/{INDEX,ISSUE-0005,ISSUE-0007,ISSUE-0002}.md`.
+- **Files changed:** `.github/workflows/ci.yml`, `.gitignore`, `scripts/ci/*` (except bytecode), `scripts/env-check/HelloWorld.java`, `docs/planning/execution/{GITHUB_WORKFLOW,PROJECT_CONTEXT}.md`, `docs/planning/phases/P0_ALIGNMENT_AND_ENVIRONMENT.md`, `docs/planning/PHASE_BREAKDOWN.md`, `docs/planning/issue-context/{INDEX,ISSUE-0005,ISSUE-0007,ISSUE-0002}.md`.
 - **Tests run and results:** `python scripts/ci/validate_local.py` on AM-1 → issue-context PASS, link-checker tests PASS (11 tests), docs link check PASS (0 broken), Java placeholder PASS (JDK 21.0.2), Godot placeholder export **FAIL** ("Godot 4.7.2 not found"), exit 1. With `--defer-godot`: the same four PASS, Godot **BLOCKED**, exit 0. The full output for the head commit is in PR #153. Online `issue_context.py check` on this branch → 0 errors.
 - **AC status:**
 

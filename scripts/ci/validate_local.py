@@ -58,6 +58,9 @@ def godot_step():
     if not out.startswith(f'{GODOT_VERSION}.stable'):
         print(f'Expected Godot {GODOT_VERSION}.stable')
         return False
+    if not os.path.isfile(os.path.join(ROOT, PROJECT, 'project.godot')):
+        print(f'{PROJECT} is missing: the Godot placeholder project is delivered by #4 (PR #147).')
+        return False
     os.makedirs(os.path.dirname(EXPORT), exist_ok=True)
     for f in (EXPORT, EXPORT[:-len('.x86_64')] + '.pck'):
         if os.path.exists(f):

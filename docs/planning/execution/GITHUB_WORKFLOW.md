@@ -140,7 +140,7 @@ Project Owner decision, 2026-11-21, registered as C-14 in [OPEN_QUESTIONS_AND_DE
 
 Project Owner decision, 2026-11-21 ([#5](https://github.com/TronkIshere/Luna-Dust/issues/5) `P0-ENV-03`): validation is **local-first**. Hosted GitHub Actions CI is deferred and not in use. `.github/workflows/ci.yml` is kept for manual runs only (`workflow_dispatch`). It is not part of the review or merge rules, and a hosted run is never claimed as evidence unless one has actually completed.
 
-**Command:** `python scripts/ci/validate_local.py`. It runs every step, never skips one, prints the commit, a PASS/FAIL line per step and the durations, and exits 1 if any step fails.
+**Command:** `python scripts/ci/validate_local.py`. It runs every step, never skips one, prints the commit, a PASS/FAIL line per step (BLOCKED only under the Godot export deferral below) and the durations, and exits 1 if any step fails.
 
 | Step | What it runs |
 |---|---|
@@ -156,6 +156,7 @@ Project Owner decision, 2026-11-21 ([#5](https://github.com/TronkIshere/Luna-Dus
 - A PR may merge on `python scripts/ci/validate_local.py --defer-godot`. The other four steps must PASS. The Godot step is reported **BLOCKED** and is recorded as BLOCKED in the PR and in §M, never as PASS.
 - The deferral covers only a *missing* Godot. If Godot is installed and the step fails, it is a FAIL.
 - A PR that changes `scripts/env-check/godot-empty/` or any Godot project file cannot use the deferral.
+- The Godot placeholder project (`scripts/env-check/godot-empty/`) is delivered by [#4](https://github.com/TronkIshere/Luna-Dust/issues/4) `P0-ENV-02` (PR #147), not by #5. That PR therefore needs a real Godot run, without the deferral.
 - **Remaining risk:** a Godot export regression in those files would go unnoticed while the deferral applies.
 - **Expiry:** the deferral ends when Godot is installed on AM-1 ([#4](https://github.com/TronkIshere/Luna-Dust/issues/4) AC 2). It does not cover the P0 exit: #7 `P0-GATE-01` still needs every step to PASS on `master`, without `--defer-godot`.
 

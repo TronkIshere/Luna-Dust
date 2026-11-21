@@ -1,7 +1,0 @@
-; Empty project used only to check that Godot opens a project (docs/DEVELOPMENT_ENVIRONMENT.md).
-; Not the game project; that is created later under game/.
-config_version=5
-
-[application]
-
-config/name="Luna Dust environment check"
