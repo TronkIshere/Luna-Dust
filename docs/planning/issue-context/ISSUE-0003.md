@@ -158,16 +158,26 @@ Synchronised from the GitHub issue:
 - **PR:** [#146](https://github.com/TronkIshere/Luna-Dust/pull/146). Supersedes [#145](https://github.com/TronkIshere/Luna-Dust/pull/145), closed unmerged because GitHub cannot change a PR's head branch. Implementation commit `b7f4ef7`.
 - **Last verified commit:** `08582e5` (`origin/master` at branch time)
 - **Merged commit:** —
-- **Work completed:** CONTRIBUTING.md (summary of GITHUB_WORKFLOW.md: issues, branches, PRs/review, merging authority, Definition of Done; §6 reference-code licence policy restating RESEARCH_AND_REFERENCE_PLAN.md §1). Four issue templates (task, experiment, decision, integration) with the backlog section structure and an "Execution context" section. PR template with linked issue, AC evidence, tests run, documents updated, contract notes, external-code declaration and a "Context document §M updated" checkbox. GITHUB_WORKFLOW.md header now links the delivered files and states that workflow changes are made there first.
-- **Files changed:** `CONTRIBUTING.md` (new); `.github/ISSUE_TEMPLATE/{task,experiment,decision,integration}.md` (new); `.github/pull_request_template.md` (new); `docs/planning/execution/GITHUB_WORKFLOW.md` (header paragraph); this document (§M).
-- **Tests run and results:** `python scripts/planning/issue_context.py check --offline` → 144 checked, 0 errors, 0 warnings. Relative-link and heading-anchor check over CONTRIBUTING.md, GITHUB_WORKFLOW.md and the PR template → 0 broken. Every repository path quoted in the templates exists. `## ` headings of all four templates diffed against issue #3's body → identical (11 sections, in order). No CI exists yet (#5).
-- **AC status:** 0/6 verified by a reviewer. Prepared: AC 3, 5, 6 (document inspection, see PR body). AC 1, 2 need screenshots of the new-issue chooser and a pre-filled PR — GitHub reads templates from the default branch, so they can only be shown after merge. AC 4 needs a non-author review and the owner's merge.
+- **Work completed:**
+  - CONTRIBUTING.md: a summary of GITHUB_WORKFLOW.md (issues, branches, PRs and review, merge authority, Definition of Done) and §6, the reference-code licence policy.
+  - Four issue templates and a PR template.
+  - `22ec094`: review and merge wording aligned with the Hybrid policy, GITHUB_WORKFLOW §5.1 (Project Owner decision D9, consolidated into this PR on 2026-11-21 instead of a follow-up PR).
+- **Files changed:** `CONTRIBUTING.md` (new); `.github/ISSUE_TEMPLATE/{task,experiment,decision,integration}.md` (new); `.github/pull_request_template.md` (new); `docs/planning/execution/GITHUB_WORKFLOW.md` (header line); this §M.
+- **Tests run and results** (at `22ec094`):
+  - `python scripts/planning/issue_context.py check --issue 3 --offline` → 0 errors.
+  - Session link and anchor checker over root *.md, docs/** and .github/** → 0 broken.
+  - The `## ` headings of all four templates are still identical to each other and to issue #3's body (AC 5).
+  - CI: not applicable, because no CI exists yet (#5).
+- **AC status:**
+  - AC 3, 5 and 6: evidence ready, pending the owner's review.
+  - AC 1 and 2: screenshots from `master` after the merge.
+  - AC 4: the review and the merge.
 - **Final interfaces and contracts:** none (conventions only).
-- **Known limitations / remaining work:** `docs/planning/issue-context/INDEX.md` Handoff column for #3 not updated (rebuild with `issue_context.py index` after merge, to avoid conflicts with the parallel #4 branch). Task template carries no default type label (the type varies). After #1, record merge-authorised roles in CONTRIBUTING.md §4.
-- **Blockers:** no independent reviewer. The only repository collaborator is the owner account `TronkIshere`, which also authored the PR, so it can neither approve nor be approved (GITHUB_WORKFLOW.md §5, §6.1). Review is waiting on a second person (#1 OQ-32).
+- **Known limitations / remaining work:** merge #152 first, so that the §5.1 that these files cite is on `master`. After this PR merges, the merged SHA, the AC 1/2 screenshots and `DONE` are recorded in the #7 gate PR #148 (Project Owner consolidation decision, 2026-11-21).
+- **Blockers:** the Project Owner's personal review under GITHUB_WORKFLOW §5.1 (no qualified independent reviewer is available), then a separate merge authorization. #152 should merge first.
 - **Decisions made during execution:** P0 approved by the owner in the session of 2026-11-21 (owner's message; not yet recorded on #7 or in PHASE_STATUS.md, which still shows AWAITING APPROVAL). No ADR or owner decision made.
 - **Downstream implications:** #5 (CI) can reference CONTRIBUTING.md and the PR template's "Tests and checks run" section. #7 gate evidence: this PR plus post-merge screenshots for AC 1–2.
-- **Next exact action:** An independent reviewer approves #146. Reviewer inspects AC 3/5/6; owner merges (squash). After merge: screenshot the issue chooser and a pre-filled PR for AC 1–2, set §M `DONE` with the merged commit, rebuild INDEX.md, comment on #5 and #7.
+- **Next exact action:** the owner reviews #146, posts a solo-review exception comment and authorizes the merge. Then: squash-merge; capture the issue-chooser and PR-template screenshots from `master` for AC 1/2; record them in #148; close #3 once every AC has evidence.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; CONTRIBUTING.md; GITHUB_WORKFLOW.md §5–§6
 
 ### Upstream change notices
@@ -180,3 +190,4 @@ Synchronised from the GitHub issue:
 |---|---|
 | 2026-11-21 | Verified Ready (no blockers; P0 approved by owner in session). Created branch in a separate worktree, delivered CONTRIBUTING.md, 4 issue templates, PR template, GITHUB_WORKFLOW.md header. Offline check and link check pass. PR opened for review. |
 | 2026-11-21 | Renamed branch to `feature/3-p0-env-01`. The rename closed #145, so I restored the old branch, reopened #145, then opened #146 from the new branch and closed #145 as superseded. Diff scope re-checked (8 files, #3 only). Blocked on independent review. |
+| 2026-11-21 | D9 alignment consolidated into this PR (`22ec094`). Stale pre-Hybrid blockers removed. Post-merge record moves to #148. |
