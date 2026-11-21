@@ -42,7 +42,7 @@ The game releases in narrative chapters called **Cantos**. **Canto I** is the fi
 
 Validate the context system with `python scripts/planning/issue_context.py check` (needs `gh`), or `check --offline` (files only).
 
-`docs/archive/v1/` holds the earlier, much longer draft documents: full skill tables, formulas, database schema, tokenomics, and draft lore. They are **non-authoritative**. Use them only as optional reference when a topic is picked up, and feel free to delete them.
+`docs/archive/v1/` is **archived, historical material and not the current source of truth.** It holds the earlier, much longer draft documents: full skill tables, formulas, database schema, tokenomics, and draft lore. They are **non-authoritative**: nothing in them is canon or an approved requirement. Use them only as optional reference when a topic is picked up. The owner decided on 2026-11-21 to keep the archive in the repository, so do not delete it.
 
 ## How to read the labels
 
