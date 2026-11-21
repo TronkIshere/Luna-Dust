@@ -223,7 +223,18 @@ Synchronised from the GitHub issue:
   - **Alternative:** amend GITHUB_WORKFLOW to allow a recorded readiness deviation. That is a policy change of its own.
   - Either way it is a Project Owner choice at gate time. The current decision (keep #148) stands until then.
 - **Blockers:** #1 open, #2 open, #3 open, #4 open, #5 open, #6 open
-- **Decisions made during execution:** owner decisions, 2026-11-21: P0 approved (record linked above), and PR #148 is the #7 gate PR (kept as a draft until the gate conditions are met).
+- **Decisions made during execution:** owner decisions, 2026-11-21: P0 approved (record linked above), and PR #148 is the #7 gate PR (kept as a draft until the gate conditions are met). Consolidation (Project Owner, 2026-11-21): post-merge records for P0 issues (merged SHA, post-merge evidence, `DONE`) are made **in this PR**, in each issue's §M, instead of one follow-up PR per issue. This is a stated exception to "must not modify other issues' context documents" for P0 post-merge records only.
+- **P0 post-merge ledger** (filled in as each PR merges; nothing has merged yet):
+
+| Issue | PR | Merged SHA | Post-merge evidence still needed | §M `DONE` recorded |
+|---|---|---|---|---|
+| #151 | #152 | — | none beyond the merge | — |
+| #3 | #146 | — | AC 1/2 screenshots from `master` | — |
+| #2 | #150 | — | AC 6: `issue_context.py check` on `master` | — |
+| #1 | #149 | — | none beyond the merge | — |
+| #4 | #147 | — | none beyond the merge | — |
+| #5 | (to be opened) | — | green CI run on `master` | — |
+| #6 | (to be opened) | — | none beyond the merge | — |
 - **Downstream implications:** —
 - **Next exact action:** wait for #1–#6. Then rebase or merge `master` into this branch, add the gate evidence per AC, and have the owner rule on Deviation 2 before review and merge.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0001.md, ISSUE-0002.md, ISSUE-0003.md, ISSUE-0004.md, ISSUE-0005.md, ISSUE-0006.md; the documents in §C
@@ -238,3 +249,4 @@ Synchronised from the GitHub issue:
 |---|---|
 | 2026-11-21 | Branch `docs/7-p0-approval` (PR #148) recorded P0 approval in PHASE_STATUS. Owner made #148 the #7 gate PR. Recorded the name and readiness deviations. PR set back to draft. |
 | 2026-11-21 | D12 stale-wording fixes committed. Recorded that the workflow has no exception mechanism for §4.2, and the smallest compliant remediation. |
+| 2026-11-21 | Consolidation: this PR holds the post-merge records for every P0 issue (ledger in §M). |
