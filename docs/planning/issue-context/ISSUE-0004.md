@@ -156,61 +156,45 @@ Synchronised from the GitHub issue:
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
 - **Status:** BLOCKED
-- **Status detail:** the machine register is now AM-1 only (Project Owner D4, 2026-11-21). AM-1 does not pass yet: Godot and Solana were never run, and Java is not the pinned version. AC 1, 2 and 4 are open until the Project Owner installs the pinned tools and runs §4 verbatim on AM-1.
+- **Status detail:** the pinned tools are installed on AM-1 (2026-11-21, by Claude under the Project Owner's P0 instruction). Every §4 step passes except two. G3 is a manual GUI step, not run. J1/J2 fail in a new terminal because Oracle Java is first on the system `PATH`; fixing that needs administrator rights. Strict local validation (no `--defer-godot`) passes all 5 steps at `c78ca36`.
 - **Started:** 2026-11-21. The owner approved the Phase Breakdown and the P0 plan in a chat message on 2026-11-21. That approval is not yet recorded in PHASE_STATUS.md or on #7; this issue does not own those.
 - **Branch:** `feature/issue-4-developer-environment` (the owner named it at the start).
   - **Deviation:** the repository convention is `feature/4-p0-env-02`.
   - **Not renamed:** a rename would close #147 and need a replacement PR. The Project Owner's instruction of 2026-11-21 is not to close and recreate PRs for cosmetic branch names, so the name stays as a recorded deviation.
 - **PR:** [#147](https://github.com/TronkIshere/Luna-Dust/pull/147) (draft; `Refs #4`, not `Closes #4`, because AC 1, 2 and 4 are open)
-- **Last verified commit:** `c5cd6ec` (implementation).
-  - Later commits change only this §M.
-  - The branch head matches `origin` and the PR head.
+- **Last verified commit:** `c78ca36` (strict local validation, all 5 PASS)
 - **Merged commit:** —
 - **Work completed:**
-  - Setup guide with pinned versions, each checked 2026-11-21 against the official release API.
-  - Verbatim verification commands per OS (Windows PowerShell + WSL2 for Solana, Linux bash).
-  - Dev-only PostgreSQL Compose file.
-  - Java hello-world and empty Godot project used by the checks.
-  - Search command for keys and public endpoints (AC 3).
-  - Per-machine checklist template and an empty machine register.
-- **Files changed:**
-  - `docs/DEVELOPMENT_ENVIRONMENT.md` (new)
-  - `docker-compose.dev.yml` (new)
-  - `scripts/env-check/HelloWorld.java` (new)
-  - `scripts/env-check/godot-empty/project.godot` (new)
-  - `.gitignore` (new: `/build/`, `.godot/`)
-  - this §M
-- **Tests run and results** (AM-1, Windows 11; registered 2026-11-21. These results are from before the registration, run on JDK 21):
-  - `docker compose -f docker-compose.dev.yml config --quiet` → exit 0.
-  - D1–D6 run verbatim in PowerShell → all PASS.
-    - Docker 29.3.1, Compose v5.1.0.
-    - Container healthy; `select version()` → `PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5)`.
-    - `down` → exit 0.
-  - J3–J4 run verbatim → PASS, but on JDK 21.0.2. J1–J2 FAIL: the installed version is not the pinned Temurin 25.0.5.1+2.
-  - G1–G3 NOT RUN: Godot is not installed, and running a downloaded portable binary was not permitted in the session.
-  - S1–S7 NOT RUN: no WSL2 Ubuntu distribution on the machine.
-  - §4.5 search → no output, exit 1 (PASS).
-  - `python scripts/planning/issue_context.py check --issue 4 --offline` → 0 errors, 0 warnings.
+  - Setup guide with pinned versions; verbatim verification commands; dev PostgreSQL Compose file; Java hello-world; Godot placeholder project; AC 3 search; checklist and machine register.
+  - 2026-11-21:
+    - Installed on AM-1, hash-checked, from official sources: Godot 4.7.2 and its Linux export templates, the Temurin 25.0.5.1+2 zip, WSL2 Ubuntu-24.04 (on D:), and Agave 4.4.1.
+    - Ran §4 and recorded the AM-1 entry.
+    - Godot Linux export preset moved here from #5. Defect fixed: the export failed with "Must select at least one file to export", so a one-node `main.tscn` is now the main scene.
+- **Files changed:** `docs/DEVELOPMENT_ENVIRONMENT.md`, `docker-compose.dev.yml`, `scripts/env-check/godot-empty/{project.godot,main.tscn,export_presets.cfg}`, this §M (also #6's DONE record, option A). `HelloWorld.java` and `.gitignore` are already on master via #153.
+- **Tests run and results** (AM-1, 2026-11-21; details in the [guide §5.3 AM-1 entry](../../DEVELOPMENT_ENVIRONMENT.md#53-entries)):
+  - G1 PASS (`4.7.2.stable.official.ed1daf0bf`). G2 PASS: exit 0, no `ERROR:` lines on two runs. The first launch printed one engine `ERROR:` line and did not recur. G3 NOT RUN.
+  - J1/J2 FAIL in a new terminal (Oracle `java 21.0.2` comes first through the system `PATH`). With Temurin first on the session `PATH`, J1–J4 all PASS (`Hello, Luna Dust (Java 25.0.5.1)`).
+  - D1–D6 PASS (PostgreSQL 18.7, healthy).
+  - S1–S7 PASS (Agave 4.4.1; validator slots advanced; `cluster-version` 4.4.1; SIGINT stop).
+  - §4.5 PASS.
+  - `python scripts/ci/validate_local.py` (strict) at `c78ca36` → all 5 PASS, including the Godot Linux export (7.9 s), exit 0. Its Java step ran on Oracle 21; the runner does not check the pin.
 - **AC status:**
 
 | AC | Status | Evidence | Remaining action |
 |---|---|---|---|
-| 1. Every registered machine: Godot opens a project, Java builds and runs, PostgreSQL via Docker, `solana-test-validator` starts | FAIL | AM-1: D1–D6 PASS; J3–J4 PASS only on JDK 21; G1–G3 and S1–S7 NOT RUN | Install the pins on AM-1 and run §4 |
-| 2. Results recorded per machine/OS | FAIL | §5.3 AM-1 entry is incomplete | Complete the entry |
-| 3. No mainnet/devnet keys or real funds anywhere | PASS (pending review) | §4.5 `git grep` re-run 2026-11-21 at `41dc35b`: no output, exit 1. No tracked `.env`, `id.json`, keypair or wallet files. On AM-1, `%USERPROFILE%\.config\solana` and `%USERPROFILE%\.local\share\solana` do not exist (existence only, no contents read). | Repeat the S3 check inside WSL Ubuntu after the Solana install |
-| 4. Every command run verbatim, one entry per command and machine | FAIL | G1–G3 and S1–S7 not run; J1–J2 on the wrong JDK | Run §4 verbatim on AM-1 |
-| 5. Exact version and verification date per tool | PASS (pending review) | §2 pins re-checked 2026-11-21 against upstream: Godot `releases/latest` = 4.7.2-stable; Agave `releases/latest` = v4.4.1; Adoptium `most_recent_lts` = 25, latest 25 = `25.0.5.1+2-LTS`. Each is still the latest release. | Owner review |
+| 1. Every registered machine: Godot opens a project, Java builds and runs, PostgreSQL, validator | BLOCKED | [guide §5.3 AM-1 entry](../../DEVELOPMENT_ENVIRONMENT.md#53-entries): G2, J3/J4, D1–D6 and S1–S7 PASS | G3 (owner, GUI); Temurin first on `PATH` (administrator) |
+| 2. Results recorded per machine/OS | PASS (pending review) | [guide §5.3 AM-1 entry](../../DEVELOPMENT_ENVIRONMENT.md#53-entries) | — |
+| 3. No mainnet/devnet keys or real funds | PASS (pending review) | §4.5 search at `1058d92`: no output, exit 1. No keypair file exists in WSL (`solana config get` only shows the default path) | — |
+| 4. Every command run verbatim | BLOCKED | All steps except G3 run. J1/J2 fail in a new terminal; S5–S7 were scripted (background with job control, SIGINT) | Owner runs G3; J1/J2 re-run in a new terminal after the `PATH` fix |
+| 5. Exact version and verification date per tool | PASS (pending review) | §2 pins; versions observed on AM-1 match | — |
 
 - **Final interfaces and contracts:**
   - Local PostgreSQL on `127.0.0.1:5432`: database `luna_dev`, user `luna`, password `luna-dev-only`. Throwaway values, dev only.
   - Compose project `luna-dust-dev`, service `postgres`.
-- **Known limitations / remaining work:**
-  1. Each registered machine runs §4 verbatim and adds a §5.3 entry.
-  2. AM-1 still needs Temurin 25, Godot 4.7.2 and WSL2 Ubuntu 24.04 + Solana 4.4.1, if it becomes a registered machine.
-  3. The Godot G2 headless command is untested on any machine.
+- **Known limitations / remaining work:** WSL steps ran as `root`, because creating a Linux user needs an interactive password. Only the Linux x86_64 export templates are installed (C: has little free space).
 - **Blockers:**
-  - **Machine installation** (Project Owner, on AM-1): Temurin 25.0.5.1+2; `JAVA_HOME` and `PATH` pointing to it; Godot 4.7.2; WSL2 Ubuntu 24.04 with Agave 4.4.1. Installers are run by the owner, not by a Claude session.
-  - **Owner review** of PR #147 under GITHUB_WORKFLOW §5.1 (#151, PR #152), then a separate merge authorization.
+  - **Administrator (Project Owner):** remove the Oracle `javapath` entries from the system `PATH`, or uninstall Oracle Java, so that Temurin is first.
+  - **Project Owner at the desktop:** G3 (open the project in the Godot editor GUI).
 - **Decisions made during execution** (within #4 scope; the reviewer may change them):
   - Pins: Godot 4.7.2 standard, Temurin 25.0.5.1+2, `postgres:18.7` (not 19.0), Agave 4.4.1.
   - No build tool is documented (ADR-08 stays open).
@@ -219,7 +203,7 @@ Synchronised from the GitHub issue:
   - #5 CI can reuse `docker-compose.dev.yml` and the version pins.
   - P1 spikes connect to the database values above.
   - The PostgreSQL major version may be revisited by ADR-06.
-- **Next exact action:** the Project Owner runs the install sequence in the PR #147 body (it includes the checksums: Temurin MSI SHA-256 `26599896b3fba3e3017c2e823a3fbb286a8a7b8a76f7dd05069e1a731f514513`; Godot win64 zip SHA-512 from `SHA512-SUMS.txt`). Then they run §4 verbatim and paste the outputs. A session records them in §5.3 and, only if every step passes, switches the PR to `Closes #4`.
+- **Next exact action:** after both owner actions, re-run J1–J4 verbatim in a new terminal and record G3. Then AI-assisted review and merge of #147, verify on `master`, and close #4 and #6.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; `docs/DEVELOPMENT_ENVIRONMENT.md`; ISSUE-0001.md §M
 
 ### Upstream change notices
@@ -237,3 +221,4 @@ Synchronised from the GitHub issue:
   - Recorded the branch-name deviation for an owner decision.
   - No implementation changes. AC 1, 2, 4 still open (#1). |
 | 2026-11-21 | Registered AM-1 only (Project Owner D4). Re-inventoried AM-1 read-only. Re-checked the pins upstream. Checked local Solana config existence. Branch-name deviation kept per the Project Owner's instruction. |
+| 2026-11-21 | Installed the pins on AM-1; §4 run (all PASS except G3, not run, and J1/J2 in a new terminal); Godot export fixed; strict validation 5/5 PASS at `c78ca36`. |
