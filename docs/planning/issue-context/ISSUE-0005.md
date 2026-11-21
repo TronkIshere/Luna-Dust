@@ -173,13 +173,13 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN REVIEW
-- **Status detail:** scope changed to **local-first validation** (Project Owner decision, 2026-11-21, [record](https://github.com/TronkIshere/Luna-Dust/issues/5#issuecomment-7058931544)). Hosted GitHub Actions CI is deferred and has never run a job on this repository; no hosted result is claimed. All 7 revised AC have local evidence. The Godot export is **BLOCKED** (Godot is not installed on AM-1) under the §5.2 Godot export deferral. Review is the AI-assisted P0-closure review (§5.1).
+- **Status:** DONE
+- **Status detail:** merged `80a574b` (squash of PR #153, 2026-11-21) after an [AI-assisted review (Claude)](https://github.com/TronkIshere/Luna-Dust/pull/153#issuecomment-7059267614) under the GITHUB_WORKFLOW §5.1 P0-closure arrangement. All 7 AC pass. The Godot export is BLOCKED (deferred under §5.2), never PASS; hosted CI is deferred and has never run.
 - **Started:** 2026-11-21. Hard prerequisite #3 closed (`0ceb21c`).
 - **Branch:** `feature/5-p0-env-03`
 - **PR:** [#153](https://github.com/TronkIshere/Luna-Dust/pull/153) (`Refs #5`)
 - **Last verified commit:** `f2ee4d6` (`origin/master` at branch time)
-- **Merged commit:** —
+- **Merged commit:** `80a574b` (squash of PR #153, 2026-11-21)
 - **Work completed:**
   - `scripts/ci/validate_local.py`: runs the 5 steps, never skips, prints the commit, PASS/FAIL per step and the durations, exits 1 on any failure. 4 unit tests in `scripts/ci/test_validate_local.py`.
   - `scripts/ci/check_links.py` with 5 unit tests.
@@ -189,25 +189,25 @@ Synchronised from the GitHub issue:
   - Godot export deferral (Project Owner instruction, 2026-11-21): `validate_local.py --defer-godot` reports a missing Godot as BLOCKED, never PASS, and exits 0 only if no other step fails. Without the flag, a missing Godot is still FAIL (AC 1). The rule is in GITHUB_WORKFLOW §5.2: it expires when Godot is installed on AM-1 and never covers #7. The P0-closure AI-assisted review arrangement is in §5.1, §6.1 and §6.3.
   - Bytecode files committed by mistake in `2a1473e` were removed; `scripts/ci/.gitignore` added.
 - **Files changed:** `.github/workflows/ci.yml`, `.gitignore`, `scripts/ci/*` (except bytecode), `scripts/env-check/HelloWorld.java`, `docs/planning/execution/{GITHUB_WORKFLOW,PROJECT_CONTEXT}.md`, `docs/planning/phases/P0_ALIGNMENT_AND_ENVIRONMENT.md`, `docs/planning/PHASE_BREAKDOWN.md`, `docs/planning/issue-context/{INDEX,ISSUE-0005,ISSUE-0007,ISSUE-0002}.md`.
-- **Tests run and results:** `python scripts/ci/validate_local.py` on AM-1 → issue-context PASS, link-checker tests PASS (11 tests), docs link check PASS (0 broken), Java placeholder PASS (JDK 21.0.2), Godot placeholder export **FAIL** ("Godot 4.7.2 not found"), exit 1. With `--defer-godot`: the same four PASS, Godot **BLOCKED**, exit 0. The full output for the head commit is in PR #153. Online `issue_context.py check` on this branch → 0 errors.
+- **Tests run and results:** on `master` at `80a574b`: `validate_local.py --defer-godot` → issue-context PASS, link-checker tests PASS (11), docs link check PASS (0 broken), Java placeholder PASS (JDK 21.0.2), Godot export **BLOCKED**, total 3.1 s, exit 0. Without the flag → exit 1 (missing Godot is FAIL). Online `issue_context.py check` → 0 errors.
 - **AC status:**
 
 | AC | Status | Evidence | Remaining action |
 |---|---|---|---|
-| 1. Command runs every step, a missing tool is FAIL not skipped, documented in §5.2 | PASS (pending review) | The run above: 5 steps; Godot is reported FAIL when missing. GITHUB_WORKFLOW §5.2. | — |
-| 2. A broken docs link fails local validation | PASS (pending review) | Broken link in README.md → `BROKEN  README.md: missing file -> docs/does-not-exist.md`, docs link check FAIL (and issue-context FAIL), exit 1; after the revert the failure is gone | — |
-| 3. Duration recorded | PASS (pending review) | Per step and total (2.7 s) above. The Godot step's real duration will be known once it can run | — |
-| 4. Automated tests pass locally | PASS (pending review) | `python -m unittest discover -s scripts/ci -p "test_*.py"` → Ran 11 tests, OK | — |
-| 5. A failing placeholder build fails readably | PASS (pending review) | `HelloWorld.java:4: error: cannot find symbol … method printn(String)`, Java placeholder build FAIL, exit 1; after the revert, PASS | — |
-| 6. Offline context check runs; a removed section fails it | PASS (pending review) | `ERROR ISSUE-0005.md: missing section "## J. Test and validation strategy"`, issue-context FAIL, exit 1; after the revert, PASS | — |
-| 7. Hosted CI recorded as deferred; nothing reports it as passing | PASS (pending review) | §5.2, P0 plan, PHASE_BREAKDOWN, PROJECT_CONTEXT, #5 and #7. The only hosted run ([44877187652](https://github.com/TronkIshere/Luna-Dust/actions/runs/44877187652)) started no job and is not cited as evidence | — |
+| 1. Command runs every step, a missing tool is FAIL not skipped, documented in §5.2 | PASS | The run above: 5 steps; Godot is reported FAIL when missing. GITHUB_WORKFLOW §5.2. | — |
+| 2. A broken docs link fails local validation | PASS | Broken link in README.md → `BROKEN  README.md: missing file -> docs/does-not-exist.md`, docs link check FAIL (and issue-context FAIL), exit 1; after the revert the failure is gone | — |
+| 3. Duration recorded | PASS | Per step and total (2.7 s) above. The Godot step's real duration will be known once it can run | — |
+| 4. Automated tests pass locally | PASS | `python -m unittest discover -s scripts/ci -p "test_*.py"` → Ran 11 tests, OK | — |
+| 5. A failing placeholder build fails readably | PASS | `HelloWorld.java:4: error: cannot find symbol … method printn(String)`, Java placeholder build FAIL, exit 1; after the revert, PASS | — |
+| 6. Offline context check runs; a removed section fails it | PASS | `ERROR ISSUE-0005.md: missing section "## J. Test and validation strategy"`, issue-context FAIL, exit 1; after the revert, PASS | — |
+| 7. Hosted CI recorded as deferred; nothing reports it as passing | PASS | §5.2, P0 plan, PHASE_BREAKDOWN, PROJECT_CONTEXT, #5 and #7. The only hosted run ([44877187652](https://github.com/TronkIshere/Luna-Dust/actions/runs/44877187652)) started no job and is not cited as evidence | — |
 
 - **Final interfaces and contracts:** the required check is `python scripts/ci/validate_local.py` (GITHUB_WORKFLOW §5.2); `--defer-godot` applies only under the §5.2 Godot export deferral. Godot is found via `GODOT` or `PATH`; the 4.7.2 export templates are required.
 - **Known limitations / remaining work:** the Godot export step has never passed anywhere. It needs Godot 4.7.2 and its export templates on AM-1 (#4). A full passing run on `master` is #7 AC 3 evidence, not part of #5. The Java step does not enforce the Temurin 25 pin; #4 verifies the pin.
-- **Blockers:** none for #5. The Godot export has never passed (BLOCKED, deferred); a full pass is #7 AC 3 evidence.
+- **Blockers:** none.
 - **Decisions made during execution:** none by Claude. Project Owner decisions recorded: local-first validation, hosted CI deferred (2026-11-21); D10 (Godot export required); the Godot export deferral and the AI-assisted P0-closure review (instruction of 2026-11-21).
 - **Downstream implications:** #7 AC 3 is now local validation on `master` (AM-1). #4 must also install the Godot 4.7.2 export templates for that run. Every PR links a local validation run (§5, §6.3).
-- **Next exact action:** AI-assisted review and merge of #153 (§5.1). After the merge: run `validate_local.py --defer-godot` on `master`, record the merged SHA and DONE, and close #5.
+- **Next exact action:** none. #5 closes once this record is on `master`. The full Godot pass is #4 and #7 evidence.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; GITHUB_WORKFLOW §5.2; `scripts/ci/validate_local.py`
 
 ### Upstream change notices
@@ -221,3 +221,4 @@ Synchronised from the GitHub issue:
 | 2026-11-21 | Implemented the CI skeleton; local demonstrations of AC 2/5/6. Actions blocked by account billing. |
 | 2026-11-21 | Scope change to local-first (Project Owner). `validate_local.py`; hosted CI made manual-only; AC demonstrations re-run through the runner; docs, plans and #5/#7 issues updated. |
 | 2026-11-21 | Godot export deferral (`--defer-godot`, BLOCKED status, 2 new tests) and the AI-assisted P0-closure review arrangement added to GITHUB_WORKFLOW (Project Owner instruction). |
+| 2026-11-21 | Merged `80a574b` after an [AI-assisted review](https://github.com/TronkIshere/Luna-Dust/pull/153#issuecomment-7059267614). DONE. This record ships in the #6 PR (option A). |

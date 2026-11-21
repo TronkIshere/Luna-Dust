@@ -2,7 +2,7 @@
 issue: 30
 key: P1-ADR-01
 schema: 1
-generated: 2026-11-20
+generated: 2026-11-21
 -->
 # Issue #30 — P1-ADR-01: execution context
 
@@ -20,7 +20,7 @@ generated: 2026-11-20
 | Type | architecture |
 | Estimate | S (≤ 3 person-days) (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-11-20 (sections A–L) |
+| Context document | schema 1 · generated 2026-11-21 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
@@ -130,9 +130,9 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 ## E. Current technical state
 
-Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-11-21); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
-- **Repository:** no game code, Godot project, Java service, content files, contracts or CI exist yet; only `README.md`, `docs/` and `scripts/planning/`.
+- **Repository:** existing top-level code/config directories: `.github/`
 - **Paths named by the issue:**
   - `docs/OPEN_QUESTIONS_AND_DECISIONS.md` — EXISTS
   - `docs/TECHNICAL_ARCHITECTURE.md` — EXISTS
@@ -146,7 +146,7 @@ Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the p
 | Decision | Topic | Decision issue(s) | Status at generation | Relation to this issue |
 |---|---|---|---|---|
 | ADR-01 | Rules execution boundary (A: Java-authoritative + thin client; B: Godot logic + Java validation with shared spec and conformance vectors; C: A + non-authoritative preview mirror) | [#30](ISSUE-0030.md) `P1-ADR-01` | OPEN | Decided/recorded by **this issue** |
-| OQ-32 | owner decision / gate | [#1](ISSUE-0001.md) `P0-DEC-01` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
+| OQ-32 | owner decision / gate | [#1](ISSUE-0001.md) `P0-DEC-01` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
 
 **Rule:** a status of OPEN means *no option is approved*. Never treat a proposal, recommendation or this table as a decision; read the decision record in [ARCHITECTURE_DECISIONS_TO_RESOLVE.md](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md) / [OPEN_QUESTIONS_AND_DECISIONS.md](../../OPEN_QUESTIONS_AND_DECISIONS.md).
 
