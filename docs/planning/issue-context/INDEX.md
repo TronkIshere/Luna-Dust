@@ -7,10 +7,10 @@
 | # | Key | Title | Phase | Type | Context | GitHub | Handoff |
 |---|---|---|---|---|---|---|---|
 | [#1](https://github.com/TronkIshere/Luna-Dust/issues/1) | `P0-DEC-01` | Record team capacity, roles, availability and experience (OQ-32) | P0 | decision | [ISSUE-0001.md](ISSUE-0001.md) | OPEN | NOT STARTED |
-| [#2](https://github.com/TronkIshere/Luna-Dust/issues/2) | `P0-DOC-01` | Publish the planning baseline to the repository (commit docs/ and README) | P0 | documentation | [ISSUE-0002.md](ISSUE-0002.md) | OPEN | NOT STARTED |
-| [#3](https://github.com/TronkIshere/Luna-Dust/issues/3) | `P0-ENV-01` | Repository conventions — contribution guide, issue/PR templates, reference-licence policy | P0 | implementation | [ISSUE-0003.md](ISSUE-0003.md) | OPEN | NOT STARTED |
+| [#2](https://github.com/TronkIshere/Luna-Dust/issues/2) | `P0-DOC-01` | Publish the planning baseline to the repository (commit docs/ and README) | P0 | documentation | [ISSUE-0002.md](ISSUE-0002.md) | OPEN | DONE |
+| [#3](https://github.com/TronkIshere/Luna-Dust/issues/3) | `P0-ENV-01` | Repository conventions — contribution guide, issue/PR templates, reference-licence policy | P0 | implementation | [ISSUE-0003.md](ISSUE-0003.md) | CLOSED | DONE |
 | [#4](https://github.com/TronkIshere/Luna-Dust/issues/4) | `P0-ENV-02` | Developer environment — Godot 4.x, Java LTS, PostgreSQL (Docker), Solana CLI and local validator | P0 | implementation | [ISSUE-0004.md](ISSUE-0004.md) | OPEN | NOT STARTED |
-| [#5](https://github.com/TronkIshere/Luna-Dust/issues/5) | `P0-ENV-03` | CI skeleton — runs on every push (docs link check, Godot and Java placeholder builds) | P0 | implementation | [ISSUE-0005.md](ISSUE-0005.md) | OPEN | NOT STARTED |
+| [#5](https://github.com/TronkIshere/Luna-Dust/issues/5) | `P0-ENV-03` | Validation skeleton — local-first (issue-context, docs link check, Java and Godot placeholder builds); hosted CI deferred | P0 | implementation | [ISSUE-0005.md](ISSUE-0005.md) | OPEN | BLOCKED |
 | [#6](https://github.com/TronkIshere/Luna-Dust/issues/6) | `P0-PLN-01` | P1 research and experiment assignment and time-box | P0 | documentation | [ISSUE-0006.md](ISSUE-0006.md) | OPEN | NOT STARTED |
 | [#7](https://github.com/TronkIshere/Luna-Dust/issues/7) | `P0-GATE-01` | P0 phase closure — alignment and environment ready for P1 | P0 | gate | [ISSUE-0007.md](ISSUE-0007.md) | OPEN | NOT STARTED |
 | [#8](https://github.com/TronkIshere/Luna-Dust/issues/8) | `P1-PLN-01` | Agree evaluation criteria and thresholds for all P1 experiments before implementation | P1 | documentation | [ISSUE-0008.md](ISSUE-0008.md) | OPEN | NOT STARTED |
@@ -150,4 +150,4 @@
 | [#142](https://github.com/TronkIshere/Luna-Dust/issues/142) | `P9-QA-01` | Failure-injection and blockchain-independence regression suite | P9 | testing | [ISSUE-0142.md](ISSUE-0142.md) | OPEN | NOT STARTED |
 | [#143](https://github.com/TronkIshere/Luna-Dust/issues/143) | `P9-DOC-01` | Real-integration gap analysis (input to future G3) including OQ-08, OQ-09, OQ-10, OQ-42 | P9 | documentation | [ISSUE-0143.md](ISSUE-0143.md) | OPEN | NOT STARTED |
 | [#144](https://github.com/TronkIshere/Luna-Dust/issues/144) | `P9-GATE-01` | P9 phase closure — simulated integration module accepted | P9 | gate | [ISSUE-0144.md](ISSUE-0144.md) | OPEN | NOT STARTED |
-| [#151](https://github.com/TronkIshere/Luna-Dust/issues/151) | `P0-GOV-01` | Hybrid review policy — independent review by default, documented solo-review exception | P0 | decision | [ISSUE-0151.md](ISSUE-0151.md) | OPEN | IN REVIEW |
+| [#151](https://github.com/TronkIshere/Luna-Dust/issues/151) | `P0-GOV-01` | Hybrid review policy — independent review by default, documented solo-review exception | P0 | decision | [ISSUE-0151.md](ISSUE-0151.md) | CLOSED | DONE |
