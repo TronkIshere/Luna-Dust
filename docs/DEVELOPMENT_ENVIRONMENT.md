@@ -196,7 +196,7 @@ Deviations and workarounds: <none, or step + what was done instead>
 
 #### AM-1 — Project Owner's authoring workstation — Windows 11 Home Single Language 10.0.26300 x64 — verified 2026-11-21
 
-> **Registered machine. Not fully passing:** J1–J2 fail in a new terminal because Oracle Java is first on the system `PATH`. Fixing that needs an administrator (see Deviations).
+> **Registered machine. Every step passes** (2026-11-21). J1–J4 were re-run in a new terminal after the Project Owner put Temurin first on the system `PATH`.
 > - **Hardware** (read-only inventory): AMD Ryzen 5 5600H (6 cores / 12 threads), 23.4 GB RAM, Radeon RX 5500M.
 > - **Installed in this session (2026-11-21), from official sources, hash-checked:**
 >   - Godot 4.7.2 zip (SHA-512 `83decd58…2259993`), extracted to `C:\Tools\Godot` and added to the user `PATH`.
@@ -210,10 +210,10 @@ Deviations and workarounds: <none, or step + what was done instead>
 | G1 | PASS | `4.7.2.stable.official.ed1daf0bf` |
 | G2 | PASS | Exit 0, `.godot/` created, no `ERROR:` lines (two runs, one from a clean cache). The first launch on this machine printed one engine line, `ERROR: Parameter "singleton" is null` (`editor_node.cpp`), with exit 0; it did not recur |
 | G3 | PASS | Project Owner, 2026-11-21, in the Godot 4.7.2 editor GUI: Import → `D:\MiniProject\Luna-Dust-pr147\scripts\env-check\godot-empty\project.godot` (PR #147 branch at `e87ac03`) → opened as "Luna Dust environment check", no error dialog |
-| J1 | FAIL in a new terminal | `java 21.0.2` (Oracle): the system `PATH` lists `C:\Program Files\Common Files\Oracle\Java\javapath` before the user `PATH`. With Temurin first on the session `PATH`: `openjdk 25.0.5.1 2026-11-17 LTS … Temurin-25.0.5.1+2` |
-| J2 | FAIL in a new terminal | Same cause. Session `PATH`: `javac 25.0.5.1` |
-| J3 | PASS (session `PATH`, Temurin 25) | No output, exit 0 |
-| J4 | PASS (session `PATH`, Temurin 25) | `Hello, Luna Dust (Java 25.0.5.1)` |
+| J1 | PASS | New terminal: `openjdk 25.0.5.1 2026-11-17 LTS`, `OpenJDK Runtime Environment Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS)`. `where java`: Temurin first, then the four Oracle entries |
+| J2 | PASS | `javac 25.0.5.1` |
+| J3 | PASS | No output, exit 0 |
+| J4 | PASS | `Hello, Luna Dust (Java 25.0.5.1)` |
 | D1 | PASS | `Docker version 29.3.1, build c2be9cc` |
 | D2 | PASS | `Docker Compose version v5.1.0` |
 | D3 | PASS | No output, exit 0 |
@@ -231,5 +231,5 @@ Deviations and workarounds: <none, or step + what was done instead>
 
 Deviations and workarounds:
 - **JDK installed from the Adoptium zip, not with winget.** The winget MSI needs administrator rights, and this session is not elevated. Same build, hash-checked.
-- **J1/J2 need an administrator change.** Remove the four Oracle `javapath` entries from the system `PATH`, or uninstall Oracle Java. Until then a new terminal runs Java 21.
+- **System `PATH`:** the Project Owner (administrator) prepended `D:\Tools\jdk-25.0.5.1+2\bin`. The Oracle entries and installs are kept. The first attempt replaced the whole system `PATH`, because the saved value was empty. It was restored from the recorded original entries, and all 29 were verified present in a new process.
 - **WSL steps ran as `root`.** Creating a Linux user needs an interactive password. S5–S7 were run by script: the validator ran in the background with job control and was stopped with SIGINT, instead of two terminals.
