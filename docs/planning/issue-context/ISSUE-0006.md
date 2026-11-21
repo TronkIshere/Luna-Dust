@@ -157,30 +157,30 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN REVIEW
+- **Status:** DONE
 - **Started:** 2026-11-21, after #1 closed (`c069ea6`).
 - **Branch:** `docs/6-p0-pln-01`
-- **PR:** see the PR for branch `docs/6-p0-pln-01` (`Refs #6`)
+- **PR:** [#154](https://github.com/TronkIshere/Luna-Dust/pull/154) (merged, `Refs #6`)
 - **Last verified commit:** `80a574b` (`origin/master` at branch time)
-- **Merged commit:** —
+- **Merged commit:** `77105c3` (squash of PR #154, 2026-11-21)
 - **Work completed:** [P1 plan §3](../phases/P1_RESEARCH_AND_TECHNICAL_SPIKES.md#3-workstreams): the assignment table (5 waves; owner role = team pool of 3, decisions = Project Owner) and the capacity check (36.0 pw planned against 45 pw capacity over 15 weeks). The P1 time-box is set to 15 weeks in the P1 plan header and in PHASE_BREAKDOWN (P1 effort row, §8).
 - **Files changed:** `docs/planning/phases/P1_RESEARCH_AND_TECHNICAL_SPIKES.md`, `docs/planning/PHASE_BREAKDOWN.md`, this §M. Also refreshed context docs 1, 6, 7, 30 and 151, plus INDEX, and #5's DONE record (option A).
-- **Tests run and results:** `validate_local.py --defer-godot` → 4 PASS, Godot BLOCKED (deferred, never PASS); the full output is in the PR. Online `issue_context.py check` → 0 errors.
+- **Tests run and results:** on `master` at `77105c3`: `validate_local.py --defer-godot` → 4 PASS, Godot export BLOCKED (deferred, never PASS), exit 0. Online `issue_context.py check` → 0 errors. [AI-assisted review](https://github.com/TronkIshere/Luna-Dust/pull/154#issuecomment-7059312605).
 - **AC status:**
 
 | AC | Status | Evidence |
 |---|---|---|
-| 1. All 6 research areas and 14 experiments have an owner role | PASS (pending review) | [P1 plan §3](../phases/P1_RESEARCH_AND_TECHNICAL_SPIKES.md#3-workstreams) assignment table: R-1…R-6 and E-01…E-14 go to the team pool; ADRs and gates go to the Project Owner |
-| 2. No role over its availability (capacity check shown) | PASS (pending review) | [P1 plan §3](../phases/P1_RESEARCH_AND_TECHNICAL_SPIKES.md#3-workstreams) capacity check: every wave fits; total 36.0 of 45 pw. Availability is recorded as flexible, with no hours, so 1 FTE per person is the labelled PHASE_BREAKDOWN §8 assumption |
-| 3. Time-box in PHASE_BREAKDOWN and the P1 plan | PASS (pending review) | P1 plan header; PHASE_BREAKDOWN P1 effort row and §8 |
-| 4. Reviewed and merged via PR | PENDING | AI-assisted review (GITHUB_WORKFLOW §5.1), then merge |
+| 1. All 6 research areas and 14 experiments have an owner role | PASS | [P1 plan §3](../phases/P1_RESEARCH_AND_TECHNICAL_SPIKES.md#3-workstreams) assignment table: R-1…R-6 and E-01…E-14 go to the team pool; ADRs and gates go to the Project Owner |
+| 2. No role over its availability (capacity check shown) | PASS | [P1 plan §3](../phases/P1_RESEARCH_AND_TECHNICAL_SPIKES.md#3-workstreams) capacity check: every wave fits; total 36.0 of 45 pw. Availability is recorded as flexible, with no hours, so 1 FTE per person is the labelled PHASE_BREAKDOWN §8 assumption |
+| 3. Time-box in PHASE_BREAKDOWN and the P1 plan | PASS | P1 plan header; PHASE_BREAKDOWN P1 effort row and §8 |
+| 4. Reviewed and merged via PR | PASS | [AI-assisted review](https://github.com/TronkIshere/Luna-Dust/pull/154#issuecomment-7059312605); merged `77105c3` |
 
 - **Final interfaces and contracts:** P1 time-box of 15 weeks; overrun past week 19 (25 %) → Project Owner review.
 - **Known limitations / remaining work:** effort uses the upper bounds of each issue's provisional estimate, and the experience levels are unconfirmed. Re-check after wave 1. Deferring the Solana track is a Project Owner option, not a plan change.
 - **Blockers:** none.
 - **Decisions made during execution:** Claude set the 15-week time-box under the Project Owner's P0-closure instruction (2026-11-21; scope and sequencing authority). The scope allows "a re-estimate if OQ-32 differs": 36 pw does not fit 5–8 weeks for 3 people.
 - **Downstream implications:** #7 can cite the P1 assignment table. #8 and #9 go first when P1 starts. The P1 issue estimates stay provisional.
-- **Next exact action:** review and merge the PR, then put the DONE record in the next merged P0 PR and close #6.
+- **Next exact action:** none. #6 closes once this record is on `master`.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0001.md; the documents in §C
 
 ### Upstream change notices
@@ -193,3 +193,4 @@ Synchronised from the GitHub issue:
 |---|---|
 | — | — |
 | 2026-11-21 | Assignment table, capacity check, 15-week time-box. |
+| 2026-11-21 | Merged `77105c3`. DONE. This record ships in #147 (option A). |
