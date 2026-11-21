@@ -47,7 +47,7 @@ labels: [type:integration]
 - [ ] All Acceptance Criteria above are checked, each with linked evidence (PR, test output, report or comment)
 - [ ] Required tests and checks ran and passed (CI link), where applicable
 - [ ] Deliverables exist at the stated locations
-- [ ] Reviewed and approved by at least one person other than the author
+- [ ] Reviewed under GITHUB_WORKFLOW §5.1: an approving review by a qualified independent reviewer, or, only when none is available, a linked solo-review exception comment by the owner
 - [ ] Documentation updated: <documents>
 - [ ] Integration requirements satisfied (see Dependencies → Integration checkpoint)
 - [ ] Issues listed under **Blocks** are notified with a comment when this issue is accepted
@@ -62,5 +62,5 @@ labels: [type:integration]
 
 ## Branch and PR
 - Branch: integration work uses `integration/<issue-number>-<issue-key-lowercase>`. Create it **only when work starts** and every hard prerequisite is accepted.
-- PR: target `master` (or the integration branch named in the integration issue). Include `Closes #<this issue>`, fill the PR template, CI green, ≥ 1 approving review. Never merge incomplete work to unblock another issue.
+- PR: target `master` (or the integration branch named in the integration issue). Include `Closes #<this issue>`, fill the PR template, CI green, review under GITHUB_WORKFLOW §5.1, and the owner's explicit merge authorization. Never merge incomplete work to unblock another issue.
 - Workflow: `docs/planning/execution/GITHUB_WORKFLOW.md`.

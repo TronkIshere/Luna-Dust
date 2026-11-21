@@ -19,12 +19,12 @@ Before starting work, read [PROJECT_CONTEXT.md](docs/planning/execution/PROJECT_
 ## 3. Pull requests and review
 
 - Title `[<KEY>] <summary>`; the body follows the [pull request template](.github/pull_request_template.md): `Closes #<N>`, AC evidence, tests run, documents updated, contract change notes, context §M updated ([§5](docs/planning/execution/GITHUB_WORKFLOW.md#5-pull-requests)).
-- Required before merge: CI green (once [#5](https://github.com/TronkIshere/Luna-Dust/issues/5) adds it) and **≥ 1 approving review by someone other than the author**. Reviewers check the diff against the issue's scope and every AC against its evidence.
+- Required before merge: CI green (once [#5](https://github.com/TronkIshere/Luna-Dust/issues/5) adds it) review under [GITHUB_WORKFLOW §5.1](docs/planning/execution/GITHUB_WORKFLOW.md): by default **≥ 1 approving review by a qualified independent reviewer** (not the author). Only when no such reviewer is available may the Project Owner personally post a documented `Solo-review exception (GITHUB_WORKFLOW §5.1)` comment. That comment is not a GitHub approving review and must never be presented as one. Reviewers check the diff against the issue's scope and every AC against its evidence.
 - Changes to shared contracts (`contracts/`, `content/schemas/`, migrations, `BlockchainPort`, world-state/event schemas) need a change note approved by every consuming side ([§8](docs/planning/execution/GITHUB_WORKFLOW.md#8-shared-contracts-coordinating-conflicting-changes)).
 
 ## 4. Merging
 
-- **Who may merge:** only the repository owner, until [#1](https://github.com/TronkIshere/Luna-Dust/issues/1) `P0-DEC-01` records the team and its reviewer roles; the authorised roles will then be recorded here. Authors never merge their own unreviewed PR. Claude sessions open PRs but merge only with the owner's explicit authorisation for that PR ([§6.1](docs/planning/execution/GITHUB_WORKFLOW.md#61-who-may-merge)).
+- **Who may merge:** only the repository owner, until [#1](https://github.com/TronkIshere/Luna-Dust/issues/1) `P0-DEC-01` records the team and its reviewer roles; the authorised roles will then be recorded here. Authors never merge their own PR without review under §5.1 **and** the owner's explicit authorization of that specific merge. Review and merge authorization are separate requirements. Claude sessions open PRs but merge only with the owner's explicit authorisation for that PR ([§6.1](docs/planning/execution/GITHUB_WORKFLOW.md#61-who-may-merge)).
 - Squash-merge by default; merge commits only for `integration/` branches; no rebase-merge.
 - Branch protection is unavailable on this plan, so the merger ticks the [manual pre-merge checklist (§6.3)](docs/planning/execution/GITHUB_WORKFLOW.md#63-manual-pre-merge-checklist-replaces-branch-protection) in a PR comment.
 
@@ -33,7 +33,7 @@ Before starting work, read [PROJECT_CONTEXT.md](docs/planning/execution/PROJECT_
 An issue is done only when ([§3](docs/planning/execution/GITHUB_WORKFLOW.md#3-issue-lifecycle-and-the-six-kinds-of-done)):
 
 - every Acceptance Criterion is checked with linked evidence (PR, CI run, report, recording or decision record — "works locally" is not evidence);
-- required checks passed and the PR was approved by a non-author and merged;
+- required checks passed; the PR was reviewed under GITHUB_WORKFLOW §5.1 (a non-author approval, or a documented solo-review exception); and its merge was explicitly authorized and done;
 - deliverables exist at the stated paths and the named documents are updated;
 - integration requirements are satisfied;
 - context §M is `DONE` with the merged commit, and downstream (**Blocks**) issues were notified.

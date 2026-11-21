@@ -29,4 +29,5 @@ Closes #<issue-number>
 - [ ] Branch follows `<prefix>/<issue-number>-<issue-key-lowercase>` and was created from `origin/master` when the issue was Ready
 - [ ] Diff contains only files within the issue's scope
 - [ ] Context document §M updated (`docs/planning/issue-context/ISSUE-<NNNN>.md`: status `IN REVIEW`, branch, tests, AC status)
-- [ ] ≥ 1 approving review requested from someone other than the author
+- [ ] Review requested from a qualified independent reviewer (GITHUB_WORKFLOW §5.1). Only if none is available: the owner's solo-review exception comment, linked here, stating why
+- [ ] Merge explicitly authorized by the owner for this PR (GITHUB_WORKFLOW §6.1). Review is not merge authorization
