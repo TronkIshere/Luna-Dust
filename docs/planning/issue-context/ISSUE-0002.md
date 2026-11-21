@@ -156,7 +156,7 @@ Synchronised from the GitHub issue:
 - **Files changed:** `README.md` (archive paragraph only); this §M.
 - **Tests run and results:** on `master` `f2ee4d6`: `issue_context.py check` (online) → 145 checked, 0 errors, 0 warnings; relative-link and anchor check → 4089 links, 0 broken. Baseline spot check of 5 issues via the GitHub contents API (before the merge, at `08582e5`): every baseline doc opens.
 - **AC status:** 6/6 PASS. AC 1: [owner authorization](https://github.com/TronkIshere/Luna-Dust/issues/2#issuecomment-7049403358) item 1. AC 2 and AC 6: [verified on master](https://github.com/TronkIshere/Luna-Dust/issues/2#issuecomment-7058803726). AC 3: 0 broken links. AC 4: 5-issue spot check. AC 5: PR #150 (solo review plus authorized merge) plus the owner-accepted deviation for `08582e5` (item 2).
-- **Final interfaces and contracts:** —
+- **Final interfaces and contracts:** none (documentation baseline only). The published baseline is `08582e5` plus the README archive paragraph from `f2ee4d6`.
 - **Known limitations / remaining work:** none.
 - **Blockers:** none.
 - **Decisions made during execution:** the owner's decisions of 2026-11-21, posted word for word as the [owner comment on #2](https://github.com/TronkIshere/Luna-Dust/issues/2#issuecomment-7049403358): (1) retroactive authorization of `08582e5`; (2) the direct push accepted as a historical deviation under GITHUB_WORKFLOW §5, not applying to later changes; (3) keep docs/archive/v1 as historical material. Claude inferred no decision.
