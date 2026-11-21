@@ -154,7 +154,7 @@ Synchronised from the GitHub issue:
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
 - **Status:** IN REVIEW
-- **Status detail:** OQ-32 is resolved (Project Owner answers of 2026-11-21: 3 people, flexible roles, urgency-driven availability). Experience is not yet confirmed and is recorded as a risk. AC 1–5 have evidence. AC 6 needs the Project Owner's own dated comment on #1. Then the owner's review under GITHUB_WORKFLOW §5.1 and a separate merge authorization.
+- **Status detail:** OQ-32 resolved. AC 1–6 have evidence (AC 6: [Project Owner confirmation](https://github.com/TronkIshere/Luna-Dust/issues/1#issuecomment-7059090460)). Waiting for the Project Owner's solo-review comment on PR #149 under GITHUB_WORKFLOW §5.1; the merge is authorized once that review exists.
 - **Started:** 2026-11-21. P0 approval: [owner record on #7](https://github.com/TronkIshere/Luna-Dust/issues/7#issuecomment-7049041263).
 - **Branch:** `docs/1-p0-dec-01`
 - **PR:** [#149](https://github.com/TronkIshere/Luna-Dust/pull/149) (draft, `Refs #1`)
@@ -176,14 +176,14 @@ Synchronised from the GitHub issue:
 | 3. Every P1 area and experiment matchable to a role with capacity | PASS (pending review) | §3.1 "P1 matching": R-1…R-6 and E-01…E-14 go to the flexible pool of 3, at most 3 in progress. Unknown experience is a risk, not a matching gap. | #6 does the detailed order, time-box and capacity check |
 | 4. Decision owners named by role | PASS (pending review) | §3.1: the Project Owner for every decision area | — |
 | 5. Options and consequences summarised | PASS (pending review) | §3.1 options table | — |
-| 6. Decision recorded by the owner, with date, in OPEN_QUESTIONS | PENDING | The dated entry is in §3.1. The Project Owner's own comment on #1 confirming the answers is missing | The owner posts or authorizes the confirmation comment |
+| 6. Decision recorded by the owner, with date, in OPEN_QUESTIONS | PASS (pending review) | Dated entry in OPEN_QUESTIONS §3.1, plus the [Project Owner confirmation on #1](https://github.com/TronkIshere/Luna-Dust/issues/1#issuecomment-7059090460) | — |
 
 - **Final interfaces and contracts:** —
 - **Known limitations / remaining work:** experience levels are not yet confirmed; the Project Owner adds them to §3.1 when known. The P1 time-box is set by #6.
-- **Blockers:** AC 6 needs the Project Owner's confirmation comment on #1. Then review and merge authorization.
+- **Blockers:** the Project Owner's own solo-review comment on PR #149 (§5.1).
 - **Decisions made during execution:** none by Claude. Project Owner decisions recorded (2026-11-21): D3 small team; no reviewer available; D4 AM-1 only; D6 Project Owner for every decision role; D7 replan; D8 policy split; OQ-32 answers (3 people; all work across all areas with no fixed roles; flexible urgency-driven availability with no fixed hours; experience not yet provided).
 - **Downstream implications:** #6 `P0-PLN-01` becomes Ready once #1 is closed: it plans P1 for a flexible pool of 3 (no per-person assignment) with time-box contingency for the experience risk. #4: register AM-1 only. P1 does not start before #7.
-- **Next exact action:** the Project Owner posts (or authorizes) the OQ-32 confirmation comment on #1, then reviews PR #149 and authorizes the merge. After the merge, the DONE record rides in the next merged P0 PR (option A), #1 closes, and #6 starts.
+- **Next exact action:** the Project Owner posts the solo-review comment on PR #149. Then squash-merge, put the DONE record in the next merged P0 PR, close #1 and start #6.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; OPEN_QUESTIONS §3.1 and §4; PHASE_BREAKDOWN §8
 
 ### Upstream change notices
@@ -199,3 +199,4 @@ Synchronised from the GitHub issue:
 | 2026-11-21 | Added the owner's qualified-reviewer definition (§5.1, §3.1). Recorded the #146 wording alignment as deferred until #146 merges. |
 | 2026-11-21 | Recorded the Project Owner's answers D3/D4/D6/D7 and reviewer availability. Replaced PA-3. Small-team re-plan in §8. Removed the Hybrid policy (moved to #151 / PR #152). OQ-32 still open. |
 | 2026-11-21 | OQ-32 resolved with the Project Owner's answers (3 people, flexible, urgency-driven; experience not yet confirmed). PA-3 and the §8 re-plan updated for 3 people. AC 1–5 have evidence; AC 6 waits for the owner's comment. |
+| 2026-11-21 | AC 6 evidence: [Project Owner confirmation](https://github.com/TronkIshere/Luna-Dust/issues/1#issuecomment-7059090460). |
