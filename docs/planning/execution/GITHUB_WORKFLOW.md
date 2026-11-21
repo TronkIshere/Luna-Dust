@@ -92,6 +92,7 @@ The planned branch name is printed in each context document's §M. Find an exist
   - confirmation that context §M was updated.
 - **Required before merge:**
   - CI green: the docs link check and `issue_context.py check --offline` from P0, plus the Godot and Java jobs as they are added.
+    - **Before CI exists** (until [#5](https://github.com/TronkIshere/Luna-Dust/issues/5) `P0-ENV-03` merges): this requirement is **not applicable: no CI exists**. That is **not** the same as CI passing. The PR links the local checks that were run, with their output (at least `python scripts/planning/issue_context.py check --issue <N>` and the docs link check). The CI item stays pending and is never ticked as green.
   - Review under §5.1: ≥ 1 approving review by someone other than the author, or a documented solo-review exception when no independent qualified reviewer is available.
   - Contract tests green on both sides when `contracts/` or content schemas change.
   - For option-B architectures, conformance tests green.
@@ -117,7 +118,7 @@ Project Owner decision, 2026-11-21, registered as C-14 in [OPEN_QUESTIONS_AND_DE
 - When no independent qualified reviewer is available, the **Project Owner** may do a documented self-review instead, performed by the owner personally.
 - The self-review is one owner PR comment headed `Solo-review exception (GITHUB_WORKFLOW §5.1)`. It contains:
   1. why independent review was unavailable;
-  2. the §6.3 checklist, ticked;
+  2. the §6.3 checklist, ticked, **except** the item "The owner explicitly authorized this specific merge (§6.1)". Merge authorization is a separate owner action and is never given in the solo-review comment;
   3. an evidence link for each relevant acceptance criterion;
   4. the test and validation commands run, with their results or CI links;
   5. the scope check (the diff matches the issue) and the dependency check (prerequisites merged and verified);
@@ -150,7 +151,7 @@ The merger ticks this list in a PR comment before merging:
 
 - [ ] The PR targets `master` (or the integration base named in the integration issue).
 - [ ] The linked issue was Ready at branch time: its prerequisites were closed (see §M "Last verified commit").
-- [ ] CI is green on the PR's latest commit, and the run is linked.
+- [ ] CI is green on the PR's latest commit, and the run is linked. Before #5 establishes CI: leave it unticked, mark it "not applicable: no CI exists (pending #5)", and link the local checks run instead (§5). No CI never counts as CI green.
 - [ ] Review under §5.1: ≥ 1 approving review by a non-author, **or** a linked solo-review exception comment (§5.1) stating why no independent qualified reviewer was available.
 - [ ] The owner explicitly authorized this specific merge (§6.1).
 - [ ] Every AC has an evidence link. No unverified AC is checked.

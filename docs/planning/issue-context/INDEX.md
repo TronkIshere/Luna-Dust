@@ -150,4 +150,4 @@
 | [#142](https://github.com/TronkIshere/Luna-Dust/issues/142) | `P9-QA-01` | Failure-injection and blockchain-independence regression suite | P9 | testing | [ISSUE-0142.md](ISSUE-0142.md) | OPEN | NOT STARTED |
 | [#143](https://github.com/TronkIshere/Luna-Dust/issues/143) | `P9-DOC-01` | Real-integration gap analysis (input to future G3) including OQ-08, OQ-09, OQ-10, OQ-42 | P9 | documentation | [ISSUE-0143.md](ISSUE-0143.md) | OPEN | NOT STARTED |
 | [#144](https://github.com/TronkIshere/Luna-Dust/issues/144) | `P9-GATE-01` | P9 phase closure — simulated integration module accepted | P9 | gate | [ISSUE-0144.md](ISSUE-0144.md) | OPEN | NOT STARTED |
-| [#151](https://github.com/TronkIshere/Luna-Dust/issues/151) | `P0-GOV-01` | Hybrid review policy — independent review by default, documented solo-review exception | P0 | decision | [ISSUE-0151.md](ISSUE-0151.md) | OPEN | NOT STARTED |
+| [#151](https://github.com/TronkIshere/Luna-Dust/issues/151) | `P0-GOV-01` | Hybrid review policy — independent review by default, documented solo-review exception | P0 | decision | [ISSUE-0151.md](ISSUE-0151.md) | OPEN | IN REVIEW |
