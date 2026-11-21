@@ -163,7 +163,7 @@ Synchronised from the GitHub issue:
   - `9869b57`: §5 and §6.3 state that no CI means "not applicable", never CI green, with local checks linked. §5.1 item 2 excludes the merge-authorization item from the solo-review checklist. INDEX row synced.
   - This context document generated, and INDEX.md gained one row.
 - **Files changed:** `docs/planning/execution/GITHUB_WORKFLOW.md`, `docs/OPEN_QUESTIONS_AND_DECISIONS.md` (§1, one row), `docs/planning/issue-context/ISSUE-0151.md` (new), `docs/planning/issue-context/INDEX.md` (one row).
-- **Tests run and results:**
+- **Tests run and results:** after the merge on `master` (`be639d8`): `issue_context.py check` (online) → 145 checked, 0 errors, 0 warnings; link and anchor check → 0 broken. Earlier runs:
   - `python scripts/planning/issue_context.py check --offline` → 145 checked, 0 errors, 0 warnings.
   - A session link and anchor checker over root *.md, docs/** and .github/** (not committed) → 0 broken files, 0 broken anchors.
   - `grep -c` for the exact required sentence → 1. For the verbatim definition → 1.
