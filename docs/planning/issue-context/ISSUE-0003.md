@@ -152,23 +152,26 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/3-p0-env-01`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/6 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** none
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Run CLAUDE_SESSION_STARTUP.md for #3, confirm Ready, then create `feature/3-p0-env-01`.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; no prerequisite contexts; the documents in §C
+- **Status:** DONE
+- **Started:** 2026-11-21
+- **Branch:** `feature/3-p0-env-01` (GITHUB_WORKFLOW.md §4.1). Originally pushed as `feature/issue-3-repository-conventions`; renamed 2026-11-21 at the owner's request, same commits.
+- **PR:** [#146](https://github.com/TronkIshere/Luna-Dust/pull/146). Supersedes [#145](https://github.com/TronkIshere/Luna-Dust/pull/145), closed unmerged because GitHub cannot change a PR's head branch. Implementation commit `b7f4ef7`.
+- **Last verified commit:** `08582e5` (`origin/master` at branch time)
+- **Merged commit:** `0ceb21c` (squash of PR #146, 2026-11-21)
+- **Work completed:**
+  - CONTRIBUTING.md: a summary of GITHUB_WORKFLOW.md (issues, branches, PRs and review, merge authority, Definition of Done) and §6, the reference-code licence policy.
+  - Four issue templates and a PR template.
+  - `22ec094`: review and merge wording aligned with the Hybrid policy, GITHUB_WORKFLOW §5.1 (Project Owner decision D9, consolidated into this PR on 2026-11-21 instead of a follow-up PR).
+- **Files changed:** `CONTRIBUTING.md` (new); `.github/ISSUE_TEMPLATE/{task,experiment,decision,integration}.md` (new); `.github/pull_request_template.md` (new); `docs/planning/execution/GITHUB_WORKFLOW.md` (header line); this §M.
+- **Tests run and results:** on `master` after the merge (`0ceb21c`): `issue_context.py check` (online) → 145 checked, 0 errors, 0 warnings; GraphQL `issueTemplates` lists the 4 templates and `pullRequestTemplates` lists 1; chooser and PR pre-fill checked in the browser ([evidence](https://github.com/TronkIshere/Luna-Dust/issues/3#issuecomment-7058786659)). Before the merge, at `f31ae67`: link and anchor check → 0 broken; template headings identical to the #3 body.
+- **AC status:** 6/6 PASS. AC 1 and AC 2: [post-merge evidence](https://github.com/TronkIshere/Luna-Dust/issues/3#issuecomment-7058786659). AC 3, 5 and 6: [solo review](https://github.com/TronkIshere/Luna-Dust/pull/146#issuecomment-7058761737), still true on master. AC 4: solo-review exception plus a separately authorized merge (`0ceb21c`).
+- **Final interfaces and contracts:** none (conventions only).
+- **Known limitations / remaining work:** none in #3's scope.
+- **Blockers:** none.
+- **Decisions made during execution:** P0 approved by the owner in the session of 2026-11-21 (owner's message; not yet recorded on #7 or in PHASE_STATUS.md, which still shows AWAITING APPROVAL). No ADR or owner decision made.
+- **Downstream implications:** #5 `P0-ENV-03` (hard prerequisite) can start once #3 is closed. #7 is notified.
+- **Next exact action:** none. #3 closes once this record is on `master`.
+- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; CONTRIBUTING.md; GITHUB_WORKFLOW.md §5–§6
 
 ### Upstream change notices
 
@@ -178,4 +181,7 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-21 | Verified Ready (no blockers; P0 approved by owner in session). Created branch in a separate worktree, delivered CONTRIBUTING.md, 4 issue templates, PR template, GITHUB_WORKFLOW.md header. Offline check and link check pass. PR opened for review. |
+| 2026-11-21 | Renamed branch to `feature/3-p0-env-01`. The rename closed #145, so I restored the old branch, reopened #145, then opened #146 from the new branch and closed #145 as superseded. Diff scope re-checked (8 files, #3 only). Blocked on independent review. |
+| 2026-11-21 | D9 alignment consolidated into this PR (`22ec094`). Stale pre-Hybrid blockers removed. Post-merge record moves to #148. |
+| 2026-11-21 | Merged `0ceb21c`. AC 1/2 verified on master ([evidence](https://github.com/TronkIshere/Luna-Dust/issues/3#issuecomment-7058786659)). DONE. This record ships in #150 (option A). |

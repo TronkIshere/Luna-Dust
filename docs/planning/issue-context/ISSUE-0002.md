@@ -145,22 +145,42 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `docs/2-p0-doc-01`)
-- **PR:** —
-- **Last verified commit:** —
+- **Status:** IN PROGRESS
+- **Status detail:** all owner decisions for AC 1, 2 and 5 are recorded ([owner comment, 2026-11-21](https://github.com/TronkIshere/Luna-Dust/issues/2#issuecomment-7049403358)). Evidence for AC 3, 4 and 6 is collected. Remaining: the owner's own review of PR #150 under GITHUB_WORKFLOW §5.1 (solo-review exception while no independent qualified reviewer is available), and a separate merge authorization. After the merge: re-run AC 6 on `master`, then record the post-merge state in the #7 gate PR #148 (consolidation decision, 2026-11-21).
+- **Started:** 2026-11-21. P0 approval: [owner record on #7](https://github.com/TronkIshere/Luna-Dust/issues/7#issuecomment-7049041263).
+- **Branch:** `docs/2-p0-doc-01` (GITHUB_WORKFLOW.md §4.1). Issue guidance suggests `docs/<issue-number>-planning-baseline`; this branch follows the context-document convention instead.
+- **PR:** [#150](https://github.com/TronkIshere/Luna-Dust/pull/150) (draft, `Refs #2`)
+- **Last verified commit:** `08582e5` (`origin/master` at branch time; the published baseline).
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/6 verified
+- **Work completed:** evidence collection only. The baseline itself reached `master` as the direct push `08582e5` (2026-11-20), not through a PR.
+- **Files changed:** `README.md` (archive paragraph only); this §M.
+- **Tests run and results** (all against `08582e5`, 2026-11-21):
+  - `python scripts/planning/issue_context.py check` (online) → `context documents: 144 · checked: 144 · GitHub: 144 issues fetched · errors: 0 · warnings: 0`, exit 0. Its built-in relative-link check covers README.md and docs/**.
+  - Session link checker (not committed; relative file links plus GitHub heading-anchor slugs, code spans and fences excluded) over README.md + docs/**/*.md → `files scanned: 191 · relative links: 4049 · broken files: 0 · broken anchors: 0`. Self-tested first on a fixture with one planted broken file link and one broken anchor: both reported.
+  - GitHub spot check, `gh api repos/TronkIshere/Luna-Dust/contents/<path>?ref=08582e5`, up to 4 docs/scripts paths from each of 5 issue bodies:
+    - #1 `P0-DEC-01`: OPEN_QUESTIONS_AND_DECISIONS.md, planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md, planning/PHASE_BREAKDOWN.md, planning/execution/CLAUDE_SESSION_STARTUP.md → all `file`
+    - #9 `P1-REF-01`: planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md, planning/RESEARCH_AND_REFERENCE_PLAN.md, planning/execution/CLAUDE_SESSION_STARTUP.md, planning/execution/GITHUB_WORKFLOW.md → all `file`
+    - #30 `P1-ADR-01`: OPEN_QUESTIONS_AND_DECISIONS.md, TECHNICAL_ARCHITECTURE.md, planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md, planning/execution/CLAUDE_SESSION_STARTUP.md → all `file`
+    - #82: planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md, planning/execution/CLAUDE_SESSION_STARTUP.md, planning/execution/GITHUB_WORKFLOW.md → `file`. `docs/DEVELOPMENT_ENVIRONMENT.md` → 404, expected: it is a planned deliverable of #4 (PR #147), listed under #82's "Documentation updated", not a baseline document.
+    - #144 `P9-GATE-01`: planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md, planning/PHASE_STATUS.md, planning/execution/CLAUDE_SESSION_STARTUP.md, planning/execution/GITHUB_WORKFLOW.md → all `file`
+- **AC status:** 0/6 verified by a reviewer.
+  - AC 3 (links resolve): evidence ready (both link checks above, 0 broken). The verification method also asks for a GitHub page link or screenshot, which the reviewer supplies.
+  - AC 4 (5-issue spot check): evidence ready (API results above). Same screenshot note.
+  - AC 6 (`issue_context.py check` 0 errors on master): evidence ready (online run above on `08582e5`).
+  - AC 2 (master contents): README.md, docs/*.md, docs/planning/** (incl. issue-context/) and scripts/planning/ are present on `08582e5`.
+    - Archive decision (owner, 2026-11-21): **keep** docs/archive/v1, clearly marked as historical and not the current source of truth.
+    - Applied on this branch: the README.md paragraph says archived, historical, non-authoritative and not to be deleted. The old "feel free to delete them" is removed. docs/archive/v1/README.md already opens with an `ARCHIVED — superseded on 2026-11-20 … Non-authoritative` banner, so it is unchanged (docs/archive/** is out of scope).
+    - AC 2 is met on `master` only after this branch merges. Owner decision link: [owner comment](https://github.com/TronkIshere/Luna-Dust/issues/2#issuecomment-7049403358), item 3.
+  - AC 1 (authorization): evidence ready. The owner's dated, retroactive authorization of publishing `08582e5` is in the [owner comment](https://github.com/TronkIshere/Luna-Dust/issues/2#issuecomment-7049403358), item 1.
+  - AC 5 (reviewed and merged via PR): `08582e5` was not merged through a PR. The owner explicitly accepted this as a historical deviation under the GITHUB_WORKFLOW §5 planning-baseline exception, linked to the AC 1 authorization ([owner comment](https://github.com/TronkIshere/Luna-Dust/issues/2#issuecomment-7049403358), item 2). The exception does not cover later baseline changes, and this branch's own changes go through a PR under §5.1. The reviewer judges whether the recorded deviation satisfies AC 5.
 - **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** none
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Run CLAUDE_SESSION_STARTUP.md for #2, confirm Ready, then create `docs/2-p0-doc-01`.
+- **Known limitations / remaining work:** AC 3/4 screenshots, if the reviewer wants them. Re-run AC 6 on master if `master` moves before acceptance.
+- **Blockers:** no owner decision is outstanding for #2. Still needed:
+  - the owner's own review under GITHUB_WORKFLOW §5.1 (PR #152, not yet merged). No independent qualified reviewer is available.
+  - a separate merge authorization.
+- **Decisions made during execution:** the owner's decisions of 2026-11-21, posted word for word as the [owner comment on #2](https://github.com/TronkIshere/Luna-Dust/issues/2#issuecomment-7049403358): (1) retroactive authorization of `08582e5`; (2) the direct push accepted as a historical deviation under GITHUB_WORKFLOW §5, not applying to later changes; (3) keep docs/archive/v1 as historical material. Claude inferred no decision.
+- **Downstream implications:** #7 `P0-GATE-01` AC 1 needs this issue accepted. C-13 is present on `08582e5` (docs/OPEN_QUESTIONS_AND_DECISIONS.md §0, §1).
+- **Next exact action:** the Project Owner reviews PR #150, posts their own solo-review exception comment, and authorizes the merge, after #152 merges. Then run `python scripts/planning/issue_context.py check` on `master` for AC 6. The merged SHA, the AC 6 output and `DONE` are recorded in the #7 gate PR #148 (consolidation decision, 2026-11-21). Close #2 once every AC has evidence.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; no prerequisite contexts; the documents in §C
 
 ### Upstream change notices
@@ -171,4 +191,6 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-21 | Branch `docs/2-p0-doc-01` from `08582e5`. Collected AC 3/4/6 evidence (0 broken links/anchors, 5-issue spot check, online check 0 errors). AC 1/2/5 left for the owner. No PR opened yet. |
+| 2026-11-21 | Recorded and applied the owner's archive decision (keep docs/archive/v1 as historical) in README.md. Prepared the AC 1/AC 5 wording for the owner to confirm, not recorded. Branch not pushed. |
+| 2026-11-21 | Posted the owner's confirmed AC 1/2/5 decisions word for word on #2 ([comment](https://github.com/TronkIshere/Luna-Dust/issues/2#issuecomment-7049403358)) and linked them in §M. Branch not pushed. |
