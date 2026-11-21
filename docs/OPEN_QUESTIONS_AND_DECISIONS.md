@@ -32,6 +32,7 @@
 | C-11 | A **World Director** live-operations concept. The team controls canon. |
 | C-12 | The team authors story, characters, dialogue, music, final art, and detailed worldbuilding |
 | C-13 | **The backend is Java.** The framework (ADR-08) and the rules execution boundary (ADR-01) are not yet decided. |
+| C-14 | **Review policy: Hybrid** (Project Owner, 2026-11-21, [#151](https://github.com/TronkIshere/Luna-Dust/issues/151)). Independent review by a qualified reviewer is the default. A documented owner solo-review exception applies only while no qualified independent reviewer is available. Merge authorization is separate. Full rules: [GITHUB_WORKFLOW §5.1](planning/execution/GITHUB_WORKFLOW.md#51-review-policy-hybrid). |
 
 ## 2. Proposals awaiting approval
 
