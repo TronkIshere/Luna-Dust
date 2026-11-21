@@ -1,0 +1,102 @@
+name: CI
+
+# Hosted CI is deferred (Project Owner decision, 2026-11-21, #5). Validation is local-first:
+# python scripts/ci/validate_local.py (GITHUB_WORKFLOW §5.2). Manual runs only.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: "4.7.2"
+
+jobs:
+  issue-context:
+    name: Issue-context check (offline)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: python scripts/planning/issue_context.py check --offline
+        run: python scripts/planning/issue_context.py check --offline
+
+  link-check:
+    name: Docs link check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Link checker tests
+        run: python -m unittest discover -s scripts/ci -p "test_*.py" -v
+      - name: python scripts/ci/check_links.py
+        run: python scripts/ci/check_links.py
+
+  java:
+    name: Java placeholder build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "25"
+      - name: Compile scripts/env-check/HelloWorld.java
+        run: |
+          java --version
+          javac -d build/env-check scripts/env-check/HelloWorld.java
+      - name: Run HelloWorld
+        run: java -cp build/env-check HelloWorld
+
+  godot:
+    name: Godot placeholder export
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Cache Godot editor and export templates
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/godot-dist
+          key: godot-${{ env.GODOT_VERSION }}-stable-linux-x86_64
+      - name: Download Godot and verify SHA-512
+        run: |
+          set -euo pipefail
+          mkdir -p ~/godot-dist && cd ~/godot-dist
+          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
+          for f in "Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip" "Godot_v${GODOT_VERSION}-stable_export_templates.tpz"; do
+            [ -f "$f" ] || curl -fsSL --retry 3 -o "$f" "$base/$f"
+          done
+          sha512sum -c "$GITHUB_WORKSPACE/scripts/ci/godot-${GODOT_VERSION}.sha512"
+      - name: Install Godot and export templates
+        run: |
+          set -euo pipefail
+          cd ~/godot-dist
+          unzip -oq "Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip" -d bin
+          tpl="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          mkdir -p "$tpl" extract
+          unzip -oq "Godot_v${GODOT_VERSION}-stable_export_templates.tpz" -d extract
+          cp -r extract/templates/. "$tpl/"
+          echo "GODOT=$HOME/godot-dist/bin/Godot_v${GODOT_VERSION}-stable_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Export scripts/env-check/godot-empty (Linux release)
+        run: |
+          set -euo pipefail
+          "$GODOT" --version
+          mkdir -p build/godot
+          "$GODOT" --headless --path scripts/env-check/godot-empty --import
+          "$GODOT" --headless --path scripts/env-check/godot-empty --export-release "Linux" "$GITHUB_WORKSPACE/build/godot/env-check.x86_64"
+          for f in build/godot/env-check.x86_64 build/godot/env-check.pck; do
+            [ -s "$f" ] || { echo "::error::Godot export did not produce $f"; exit 1; }
+          done
+          ls -l build/godot

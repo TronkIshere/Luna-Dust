@@ -2,7 +2,7 @@
 issue: 5
 key: P0-ENV-03
 schema: 1
-generated: 2026-11-20
+generated: 2026-11-21
 -->
 # Issue #5 — P0-ENV-03: execution context
 
@@ -13,32 +13,34 @@ generated: 2026-11-20
 | Field | Value |
 |---|---|
 | Issue | [#5](https://github.com/TronkIshere/Luna-Dust/issues/5) |
-| Title | [P0-ENV-03] CI skeleton — runs on every push (docs link check, Godot and Java placeholder builds) |
+| Title | [P0-ENV-03] Validation skeleton — local-first (issue-context, docs link check, Java and Godot placeholder builds); hosted CI deferred |
 | Key | `P0-ENV-03` |
 | Phase | P0 — Alignment and Environment ([plan](../phases/P0_ALIGNMENT_AND_ENVIRONMENT.md)) |
 | Workstream | Infrastructure and tooling |
 | Type | implementation |
 | Estimate | S (≤ 3 person-days) (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-11-20 (sections A–L) |
+| Context document | schema 1 · generated 2026-11-21 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
-- **Why it exists:** PHASE_BREAKDOWN P0 exit requires CI on every push. No CI exists.
-- **Expected result:** A minimal CI pipeline that later phases extend.
+- **Why it exists:** PHASE_BREAKDOWN P0 exit originally required CI on every push. **Scope change (Project Owner decision, 2026-11-21):** validation is **local-first**. Hosted GitHub Actions CI is deferred and not in use (the account cannot run Actions jobs, and the owner chose not to enable them). The same checks are required, run locally with one command.
+- **Expected result:** A minimal local validation command that later phases extend, documented as the repository's required check.
 - **Contribution to the phase:** Start P1 with known capacity (OQ-32), a published planning baseline, conventions, working environments and CI. Only blocker before P1: OQ-32 (#1).
 - **Feeds:** [#7](ISSUE-0007.md) `P0-GATE-01` (integration/acceptance checkpoint).
 
 **Included**
 
-- GitHub Actions workflow triggered on push and PR
-- Markdown link check for README.md and docs/
-- Placeholder jobs that build an empty Godot project export and an empty Java project (no gameplay code)
-- A job running the offline issue-context check: `python scripts/planning/issue_context.py check --offline`
+- `python scripts/ci/validate_local.py`: one command that runs every step and fails if any step fails
+- Markdown link check (relative links and anchors) for README.md, docs/ and .github/
+- Placeholder steps that build an empty Godot project export and an empty Java project (no gameplay code)
+- A step running the offline issue-context check: `python scripts/planning/issue_context.py check --offline`
+- `.github/workflows/ci.yml` kept for manual runs only (`workflow_dispatch`); it is not a required check
 
 **Excluded**
 
 - Production pipelines, deployment, secrets
+- Enabling hosted GitHub Actions CI (deferred by Project Owner decision, 2026-11-21)
 - Framework-specific build configuration (ADR-08 decides later)
 
 ## C. Minimum project context
@@ -52,7 +54,7 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 **Authoritative documents referenced by this issue** (read only the named sections):
 
 - [docs/planning/PHASE_BREAKDOWN.md](../PHASE_BREAKDOWN.md)
-- [docs/planning/execution/GITHUB_WORKFLOW.md](../execution/GITHUB_WORKFLOW.md)
+- [docs/planning/execution/GITHUB_WORKFLOW.md](../execution/GITHUB_WORKFLOW.md) — §5.2
 
 ## D. Prerequisites and upstream context
 
@@ -60,7 +62,7 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
-| #3 `P0-ENV-01` Repository conventions — contribution guide, issue/PR templates, reference-licence policy | Hard dependency | Establish the minimal conventions every later issue relies on (docs/planning/execution/GITHUB_WORKFLOW.md defines the workflow). | [ISSUE-0003.md](ISSUE-0003.md) | OPEN |
+| #3 `P0-ENV-01` Repository conventions — contribution guide, issue/PR templates, reference-licence policy | Hard dependency | Establish the minimal conventions every later issue relies on (docs/planning/execution/GITHUB_WORKFLOW.md defines the workflow). | [ISSUE-0003.md](ISSUE-0003.md) | CLOSED |
 
 #### #3 `P0-ENV-01`
 
@@ -71,12 +73,14 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 ## E. Current technical state
 
-Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-11-21); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
-- **Repository:** no game code, Godot project, Java service, content files, contracts or CI exist yet; only `README.md`, `docs/` and `scripts/planning/`.
+- **Repository:** existing top-level code/config directories: `.github/`
 - **Paths named by the issue:**
-  - `.github/workflows/ci.yml` — PLANNED (not yet created)
+  - `.github/workflows/ci.yml` — EXISTS
   - `docs/planning/execution/GITHUB_WORKFLOW.md` — EXISTS
+  - `scripts/ci/check_links.py` — EXISTS
+  - `scripts/ci/validate_local.py` — EXISTS
   - `scripts/planning/issue_context.py` — EXISTS
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
 - **Known defects / limitations:** none recorded. Add them in §M.
@@ -116,8 +120,8 @@ Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the p
 Expectations, not permission: follow the actual repository structure if it has evolved, and record deviations in §M.
 
 - **Inspect:** this document; the prerequisite context documents in §D; `docs/planning/PHASE_BREAKDOWN.md`, `docs/planning/execution/GITHUB_WORKFLOW.md`.
-- **Create / deliver:** .github/workflows/ci.yml; Minimal empty Godot project and empty Java project used by CI (paths: `.github/workflows/ci.yml`)
-- **Modify (documentation):** docs/planning/execution/GITHUB_WORKFLOW.md (CI section).
+- **Create / deliver:** scripts/ci/validate_local.py (with tests) and scripts/ci/check_links.py (with tests); Minimal empty Godot project and empty Java project used by the validation; .github/workflows/ci.yml (manual-only) (paths: `.github/workflows/ci.yml`, `scripts/ci/check_links.py`, `scripts/ci/validate_local.py`)
+- **Modify (documentation):** docs/planning/execution/GITHUB_WORKFLOW.md (§5.2 validation section).
 - **Always update:** §M of this document (`docs/planning/issue-context/ISSUE-0005.md`).
 - **Must not modify:** `docs/archive/**` (non-authoritative history); other issues' context documents, except appending an "Upstream change notice" to a downstream §M (ISSUE_CONTEXT_WORKFLOW.md); decision status in ARCHITECTURE_DECISIONS_TO_RESOLVE.md / OPEN_QUESTIONS_AND_DECISIONS.md; shared contract areas (`contracts/`, `content/schemas/`, migrations, `BlockchainPort`, world-state/event schemas) without a change note approved by their owner.
 
@@ -127,28 +131,29 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 | # | Acceptance criterion (verbatim) | Verification method | Expected evidence | Pass condition |
 |---|---|---|---|---|
-| 1 | A push to any branch triggers CI, and a green run is linked as evidence | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
-| 2 | Introducing a broken docs link makes the link-check job fail (demonstrated once) | Deliberate failure demonstration | CI or local run link showing the failure, then the passing run after revert | The failure occurs for the stated reason and disappears after the revert |
-| 3 | CI duration is recorded | Measurement against the stated threshold | Measurement output or report table with raw numbers and the method | Measured value meets the threshold exactly as worded |
-| 4 | Automated tests for the new behaviour pass in CI (link) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
-| 5 | A failing placeholder build fails its job with a readable log (demonstrated once) | Deliberate failure demonstration | CI or local run link showing the failure, then the passing run after revert | The failure occurs for the stated reason and disappears after the revert |
-| 6 | CI runs the offline issue-context check, and removing a required section from a context document fails it (demonstrated once) | Deliberate failure demonstration | CI or local run link showing the failure, then the passing run after revert | The failure occurs for the stated reason and disappears after the revert |
+| 1 | `python scripts/ci/validate_local.py` runs the issue-context check, the link-checker tests, the docs link check, the Java placeholder build and the Godot placeholder export; it reports a missing tool as FAIL (never skipped); and it is documented in GITHUB_WORKFLOW.md §5.2 | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 2 | Introducing a broken docs link makes the local validation fail (demonstrated once) | Deliberate failure demonstration | CI or local run link showing the failure, then the passing run after revert | The failure occurs for the stated reason and disappears after the revert |
+| 3 | Local validation duration is recorded | Measurement against the stated threshold | Measurement output or report table with raw numbers and the method | Measured value meets the threshold exactly as worded |
+| 4 | Automated tests for the new behaviour pass locally (output linked) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 5 | A failing placeholder build fails the local validation with a readable log (demonstrated once) | Deliberate failure demonstration | CI or local run link showing the failure, then the passing run after revert | The failure occurs for the stated reason and disappears after the revert |
+| 6 | Local validation runs the offline issue-context check, and removing a required section from a context document fails it (demonstrated once) | Deliberate failure demonstration | CI or local run link showing the failure, then the passing run after revert | The failure occurs for the stated reason and disappears after the revert |
+| 7 | Hosted CI is recorded as deferred by Project Owner decision, and no document reports a hosted CI run as passing | Decision record inspection | Dated entry in the decision document + the decision owner's comment/approval link | The record exists, names the decision-maker role and date, and states the decision exactly |
 
 ## J. Test and validation strategy
 
 - No product tests in P0 (P0 plan §7): verification is the evidence named in §I (checklists, demonstrations, CI runs).
-- **Tests/measurements named by the AC:** A push to any branch triggers CI, and a green run is linked as evidence · CI duration is recorded · CI runs the offline issue-context check, and removing a required section from a context document fails it (demonstrated once)
+- **Tests/measurements named by the AC:** `python scripts/ci/validate_local.py` runs the issue-context check, the link-checker tests, the docs link check, the Java placeholder build and the Godot placeholder export; it reports a missing tool as FAIL (never skipped); and it is documented in GITHUB_WORKFLOW.md §5.2 · Automated tests for the new behaviour pass locally (output linked) · Hosted CI is recorded as deferred by Project Owner decision, and no document reports a hosted CI run as passing
 - **Commands:** not yet defined in the repository. CI is created by #5 `P0-ENV-03`; build/test commands arrive with #40 (Godot), #45 (rules), #82 (backend). Record the exact commands and outputs in §M.
 - **Expected artifacts:** CI run links, reports/recordings named in §I, attached to the issue or PR.
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#3](ISSUE-0003.md) `P0-ENV-01` (OPEN)
+- **Hard blockers:** [#3](ISSUE-0003.md) `P0-ENV-01` (CLOSED)
 - **Soft dependencies:** none
 - **Can run in parallel with:** [#4](ISSUE-0004.md) `P0-ENV-02`
 - **Integration point:** [#7](ISSUE-0007.md) `P0-GATE-01`
 - **Downstream consumers (wait for this issue):** [#7](ISSUE-0007.md) `P0-GATE-01`
-- **Readiness at generation:** NOT READY — 1 hard prerequisite(s) open: #3.
+- **Readiness at generation:** all hard prerequisites closed — confirm acceptance, then Ready.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done
@@ -159,7 +164,7 @@ Synchronised from the GitHub issue:
 - [ ] Required tests and checks ran and passed (CI link), where applicable
 - [ ] Deliverables exist at the stated locations
 - [ ] Reviewed and approved by at least one person other than the author
-- [ ] Documentation updated: docs/planning/execution/GITHUB_WORKFLOW.md (CI section)
+- [ ] Documentation updated: docs/planning/execution/GITHUB_WORKFLOW.md (§5.2 validation section)
 - [ ] Integration requirements satisfied (see Dependencies → Integration checkpoint)
 - [ ] Issues listed under **Blocks** are notified with a comment when this issue is accepted
 - [ ] Context document §M updated with the final state (PR, merged commit, tests, final interfaces, downstream implications): `docs/planning/issue-context/ISSUE-0005.md`
@@ -168,23 +173,42 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/5-p0-env-03`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/6 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #3 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #3 are open. Do not create a branch.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0003.md; the documents in §C
+- **Status:** DONE
+- **Status detail:** merged `80a574b` (squash of PR #153, 2026-11-21) after an [AI-assisted review (Claude)](https://github.com/TronkIshere/Luna-Dust/pull/153#issuecomment-7059267614) under the GITHUB_WORKFLOW §5.1 P0-closure arrangement. All 7 AC pass. The Godot export is BLOCKED (deferred under §5.2), never PASS; hosted CI is deferred and has never run.
+- **Started:** 2026-11-21. Hard prerequisite #3 closed (`0ceb21c`).
+- **Branch:** `feature/5-p0-env-03`
+- **PR:** [#153](https://github.com/TronkIshere/Luna-Dust/pull/153) (`Refs #5`)
+- **Last verified commit:** `f2ee4d6` (`origin/master` at branch time)
+- **Merged commit:** `80a574b` (squash of PR #153, 2026-11-21)
+- **Work completed:**
+  - `scripts/ci/validate_local.py`: runs the 5 steps, never skips, prints the commit, PASS/FAIL per step and the durations, exits 1 on any failure. 4 unit tests in `scripts/ci/test_validate_local.py`.
+  - `scripts/ci/check_links.py` with 5 unit tests.
+  - Java placeholder (byte-identical to PR #147); Godot SHA-512 pins. **Deviation (scope moved):** the Godot placeholder project (`project.godot`, `export_presets.cfg`) was removed from this PR and is delivered by #4 (PR #147). Reason: the §5.2 deferral forbids merging Godot project files without a real Godot run, and Godot is not installed on AM-1. Until #147 merges, the Godot step cannot pass; it is BLOCKED under `--defer-godot`.
+  - `.github/workflows/ci.yml` switched to manual-only (`workflow_dispatch`).
+  - The scope change propagated to GITHUB_WORKFLOW §3.1 ("In review"), §3.2, §5, §5.2 (rewritten), §6.3 and §6.4; PROJECT_CONTEXT rule 8; the P0 plan exit criteria, §6, §7, §9 and §10; and the PHASE_BREAKDOWN P0 exit. Issue #5 (title, scope, AC) and #7 AC 3 updated on GitHub; context docs 5 and 7 refreshed.
+  - Godot export deferral (Project Owner instruction, 2026-11-21): `validate_local.py --defer-godot` reports a missing Godot as BLOCKED, never PASS, and exits 0 only if no other step fails. Without the flag, a missing Godot is still FAIL (AC 1). The rule is in GITHUB_WORKFLOW §5.2: it expires when Godot is installed on AM-1 and never covers #7. The P0-closure AI-assisted review arrangement is in §5.1, §6.1 and §6.3.
+  - Bytecode files committed by mistake in `2a1473e` were removed; `scripts/ci/.gitignore` added.
+- **Files changed:** `.github/workflows/ci.yml`, `.gitignore`, `scripts/ci/*` (except bytecode), `scripts/env-check/HelloWorld.java`, `docs/planning/execution/{GITHUB_WORKFLOW,PROJECT_CONTEXT}.md`, `docs/planning/phases/P0_ALIGNMENT_AND_ENVIRONMENT.md`, `docs/planning/PHASE_BREAKDOWN.md`, `docs/planning/issue-context/{INDEX,ISSUE-0005,ISSUE-0007,ISSUE-0002}.md`.
+- **Tests run and results:** on `master` at `80a574b`: `validate_local.py --defer-godot` → issue-context PASS, link-checker tests PASS (11), docs link check PASS (0 broken), Java placeholder PASS (JDK 21.0.2), Godot export **BLOCKED**, total 3.1 s, exit 0. Without the flag → exit 1 (missing Godot is FAIL). Online `issue_context.py check` → 0 errors.
+- **AC status:**
+
+| AC | Status | Evidence | Remaining action |
+|---|---|---|---|
+| 1. Command runs every step, a missing tool is FAIL not skipped, documented in §5.2 | PASS | The run above: 5 steps; Godot is reported FAIL when missing. GITHUB_WORKFLOW §5.2. | — |
+| 2. A broken docs link fails local validation | PASS | Broken link in README.md → `BROKEN  README.md: missing file -> docs/does-not-exist.md`, docs link check FAIL (and issue-context FAIL), exit 1; after the revert the failure is gone | — |
+| 3. Duration recorded | PASS | Per step and total (2.7 s) above. The Godot step's real duration will be known once it can run | — |
+| 4. Automated tests pass locally | PASS | `python -m unittest discover -s scripts/ci -p "test_*.py"` → Ran 11 tests, OK | — |
+| 5. A failing placeholder build fails readably | PASS | `HelloWorld.java:4: error: cannot find symbol … method printn(String)`, Java placeholder build FAIL, exit 1; after the revert, PASS | — |
+| 6. Offline context check runs; a removed section fails it | PASS | `ERROR ISSUE-0005.md: missing section "## J. Test and validation strategy"`, issue-context FAIL, exit 1; after the revert, PASS | — |
+| 7. Hosted CI recorded as deferred; nothing reports it as passing | PASS | §5.2, P0 plan, PHASE_BREAKDOWN, PROJECT_CONTEXT, #5 and #7. The only hosted run ([44877187652](https://github.com/TronkIshere/Luna-Dust/actions/runs/44877187652)) started no job and is not cited as evidence | — |
+
+- **Final interfaces and contracts:** the required check is `python scripts/ci/validate_local.py` (GITHUB_WORKFLOW §5.2); `--defer-godot` applies only under the §5.2 Godot export deferral. Godot is found via `GODOT` or `PATH`; the 4.7.2 export templates are required.
+- **Known limitations / remaining work:** the Godot export step has never passed anywhere. It needs Godot 4.7.2 and its export templates on AM-1 (#4). A full passing run on `master` is #7 AC 3 evidence, not part of #5. The Java step does not enforce the Temurin 25 pin; #4 verifies the pin.
+- **Blockers:** none.
+- **Decisions made during execution:** none by Claude. Project Owner decisions recorded: local-first validation, hosted CI deferred (2026-11-21); D10 (Godot export required); the Godot export deferral and the AI-assisted P0-closure review (instruction of 2026-11-21).
+- **Downstream implications:** #7 AC 3 is now local validation on `master` (AM-1). #4 must also install the Godot 4.7.2 export templates for that run. Every PR links a local validation run (§5, §6.3).
+- **Next exact action:** none. #5 closes once this record is on `master`. The full Godot pass is #4 and #7 evidence.
+- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; GITHUB_WORKFLOW §5.2; `scripts/ci/validate_local.py`
 
 ### Upstream change notices
 
@@ -194,4 +218,7 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-21 | Implemented the CI skeleton; local demonstrations of AC 2/5/6. Actions blocked by account billing. |
+| 2026-11-21 | Scope change to local-first (Project Owner). `validate_local.py`; hosted CI made manual-only; AC demonstrations re-run through the runner; docs, plans and #5/#7 issues updated. |
+| 2026-11-21 | Godot export deferral (`--defer-godot`, BLOCKED status, 2 new tests) and the AI-assisted P0-closure review arrangement added to GITHUB_WORKFLOW (Project Owner instruction). |
+| 2026-11-21 | Merged `80a574b` after an [AI-assisted review](https://github.com/TronkIshere/Luna-Dust/pull/153#issuecomment-7059267614). DONE. This record ships in the #6 PR (option A). |

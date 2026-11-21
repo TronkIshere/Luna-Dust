@@ -2,7 +2,7 @@
 issue: 6
 key: P0-PLN-01
 schema: 1
-generated: 2026-11-20
+generated: 2026-11-21
 -->
 # Issue #6 — P0-PLN-01: execution context
 
@@ -20,7 +20,7 @@ generated: 2026-11-20
 | Type | documentation |
 | Estimate | S (≤ 3 person-days) (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-11-20 (sections A–L) |
+| Context document | schema 1 · generated 2026-11-21 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
@@ -57,20 +57,20 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
-| #1 `P0-DEC-01` Record team capacity, roles, availability and experience (OQ-32) | Decision dependency | The owner records the actual team composition so P1 can be sized and owners can be assigned. | [ISSUE-0001.md](ISSUE-0001.md) | OPEN |
+| #1 `P0-DEC-01` Record team capacity, roles, availability and experience (OQ-32) | Hard dependency | The owner records the actual team composition so P1 can be sized and owners can be assigned. | [ISSUE-0001.md](ISSUE-0001.md) | CLOSED |
 
 #### #1 `P0-DEC-01`
 
-- **Why required:** A recorded decision fixes the direction this issue implements.
+- **Why required:** Produces an output this issue builds on.
 - **Outputs needed:** Capacity statement in OPEN_QUESTIONS_AND_DECISIONS.md; List of phase estimates flagged for re-planning, if any
 - **Decisions/contracts it establishes:** The owner's recorded decision and its consequences.
 - **Check before starting:** #1 is CLOSED with accepted evidence; [ISSUE-0001.md](ISSUE-0001.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
 
 ## E. Current technical state
 
-Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-11-21); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
-- **Repository:** no game code, Godot project, Java service, content files, contracts or CI exist yet; only `README.md`, `docs/` and `scripts/planning/`.
+- **Repository:** existing top-level code/config directories: `.github/`
 - **Paths named by the issue:**
   - `docs/planning/PHASE_BREAKDOWN.md` — EXISTS
   - `docs/planning/phases/P1_RESEARCH_AND_TECHNICAL_SPIKES.md` — EXISTS
@@ -81,7 +81,7 @@ Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the p
 
 | Decision | Topic | Decision issue(s) | Status at generation | Relation to this issue |
 |---|---|---|---|---|
-| OQ-32 | owner decision / gate | [#1](ISSUE-0001.md) `P0-DEC-01` | OPEN | Upstream: must be closed **before** this issue starts (direct) |
+| OQ-32 | owner decision / gate | [#1](ISSUE-0001.md) `P0-DEC-01` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (direct) |
 
 **Rule:** a status of OPEN means *no option is approved*. Never treat a proposal, recommendation or this table as a decision; read the decision record in [ARCHITECTURE_DECISIONS_TO_RESOLVE.md](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md) / [OPEN_QUESTIONS_AND_DECISIONS.md](../../OPEN_QUESTIONS_AND_DECISIONS.md).
 
@@ -132,12 +132,12 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#1](ISSUE-0001.md) `P0-DEC-01` (OPEN)
+- **Hard blockers:** [#1](ISSUE-0001.md) `P0-DEC-01` (CLOSED)
 - **Soft dependencies:** none
 - **Can run in parallel with:** —
 - **Integration point:** [#7](ISSUE-0007.md) `P0-GATE-01`
 - **Downstream consumers (wait for this issue):** [#7](ISSUE-0007.md) `P0-GATE-01`
-- **Readiness at generation:** NOT READY — 1 hard prerequisite(s) open: #1.
+- **Readiness at generation:** all hard prerequisites closed — confirm acceptance, then Ready.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done
@@ -157,22 +157,30 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `docs/6-p0-pln-01`)
-- **PR:** —
-- **Last verified commit:** —
+- **Status:** IN REVIEW
+- **Started:** 2026-11-21, after #1 closed (`c069ea6`).
+- **Branch:** `docs/6-p0-pln-01`
+- **PR:** see the PR for branch `docs/6-p0-pln-01` (`Refs #6`)
+- **Last verified commit:** `80a574b` (`origin/master` at branch time)
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/4 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #1 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #1 are open. Do not create a branch.
+- **Work completed:** [P1 plan §3](../phases/P1_RESEARCH_AND_TECHNICAL_SPIKES.md#3-workstreams): the assignment table (5 waves; owner role = team pool of 3, decisions = Project Owner) and the capacity check (36.0 pw planned against 45 pw capacity over 15 weeks). The P1 time-box is set to 15 weeks in the P1 plan header and in PHASE_BREAKDOWN (P1 effort row, §8).
+- **Files changed:** `docs/planning/phases/P1_RESEARCH_AND_TECHNICAL_SPIKES.md`, `docs/planning/PHASE_BREAKDOWN.md`, this §M. Also refreshed context docs 1, 6, 7, 30 and 151, plus INDEX, and #5's DONE record (option A).
+- **Tests run and results:** `validate_local.py --defer-godot` → 4 PASS, Godot BLOCKED (deferred, never PASS); the full output is in the PR. Online `issue_context.py check` → 0 errors.
+- **AC status:**
+
+| AC | Status | Evidence |
+|---|---|---|
+| 1. All 6 research areas and 14 experiments have an owner role | PASS (pending review) | [P1 plan §3](../phases/P1_RESEARCH_AND_TECHNICAL_SPIKES.md#3-workstreams) assignment table: R-1…R-6 and E-01…E-14 go to the team pool; ADRs and gates go to the Project Owner |
+| 2. No role over its availability (capacity check shown) | PASS (pending review) | [P1 plan §3](../phases/P1_RESEARCH_AND_TECHNICAL_SPIKES.md#3-workstreams) capacity check: every wave fits; total 36.0 of 45 pw. Availability is recorded as flexible, with no hours, so 1 FTE per person is the labelled PHASE_BREAKDOWN §8 assumption |
+| 3. Time-box in PHASE_BREAKDOWN and the P1 plan | PASS (pending review) | P1 plan header; PHASE_BREAKDOWN P1 effort row and §8 |
+| 4. Reviewed and merged via PR | PENDING | AI-assisted review (GITHUB_WORKFLOW §5.1), then merge |
+
+- **Final interfaces and contracts:** P1 time-box of 15 weeks; overrun past week 19 (25 %) → Project Owner review.
+- **Known limitations / remaining work:** effort uses the upper bounds of each issue's provisional estimate, and the experience levels are unconfirmed. Re-check after wave 1. Deferring the Solana track is a Project Owner option, not a plan change.
+- **Blockers:** none.
+- **Decisions made during execution:** Claude set the 15-week time-box under the Project Owner's P0-closure instruction (2026-11-21; scope and sequencing authority). The scope allows "a re-estimate if OQ-32 differs": 36 pw does not fit 5–8 weeks for 3 people.
+- **Downstream implications:** #7 can cite the P1 assignment table. #8 and #9 go first when P1 starts. The P1 issue estimates stay provisional.
+- **Next exact action:** review and merge the PR, then put the DONE record in the next merged P0 PR and close #6.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0001.md; the documents in §C
 
 ### Upstream change notices
@@ -184,3 +192,4 @@ Synchronised from the GitHub issue:
 | Date | Session summary |
 |---|---|
 | — | — |
+| 2026-11-21 | Assignment table, capacity check, 15-week time-box. |
