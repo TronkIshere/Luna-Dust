@@ -152,20 +152,20 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN REVIEW
+- **Status:** DONE
 - **Started:** 2026-11-22 (P1 plan approved 2026-11-22, [record](https://github.com/TronkIshere/Luna-Dust/issues/39#issuecomment-7077580092); #7 closed)
 - **Branch:** `docs/8-p1-pln-01`, from `63c7feb`
-- **PR:** pending
+- **PR:** [#155](https://github.com/TronkIshere/Luna-Dust/pull/155) (`Closes #8`)
 - **Last verified commit:** `63c7feb` (`origin/master` at branch time)
-- **Merged commit:** —
+- **Merged commit:** the squash commit of PR #155, which contains this record. A commit cannot contain its own SHA, so the SHA is in the #8 closing comment.
 - **Work completed:**
   - RESEARCH_AND_REFERENCE_PLAN §5: every E-01…E-14 has measurable criteria, each marked "Criteria (agreed 2026-11-22)". The §5 intro records the agreement date and the reporting rules (PASS / FAIL / LIMITATION, team rubric).
   - New §5.0 Minimum target PC, with the E-06 frame-rate threshold and its measuring method.
   - E-07 table: thresholds agreed, with a "Change from proposal" column, a method per row and the equal-effort rule (logged time differs by ≤ 20 %).
   - PHASE_STATUS: P1 `IN PROGRESS`, plan approval linked.
 - **Files changed:** `docs/planning/RESEARCH_AND_REFERENCE_PLAN.md` (§5 only; §1–§4 and §6 untouched, #9 edits them), `docs/planning/PHASE_STATUS.md`, this §M.
-- **Tests run and results:** `python scripts/ci/validate_local.py` (strict, no `--defer-godot`) and `python scripts/planning/issue_context.py check --issue 8`; outputs in the PR. Hosted CI deferred, not run.
-- **AC status:** 5/5 on merge
+- **Tests run and results:** `python scripts/ci/validate_local.py` (strict, no `--defer-godot`) and `python scripts/planning/issue_context.py check --issue 8`; 5/5 PASS (Godot 4.7.2 Linux export included), 0 errors; full outputs in [PR #155](https://github.com/TronkIshere/Luna-Dust/pull/155). Hosted CI deferred, not run.
+- **AC status:** 5/5 (AC 5 on merge)
 
 | AC | Status | Evidence |
 |---|---|---|
@@ -173,7 +173,7 @@ Synchronised from the GitHub issue:
 | 2. E-07 thresholds agreed, edits recorded with a reason | PASS | [§5.2 E-07 table](../RESEARCH_AND_REFERENCE_PLAN.md#52-rules-boundary-experiments-p1), "Change from proposal" column. The generated verification method "measurement" does not fit: this AC is verified by **document inspection** |
 | 3. Minimum target PC recorded | PASS | [§5.0 Minimum target PC](../RESEARCH_AND_REFERENCE_PLAN.md#50-minimum-target-pc) |
 | 4. No experiment implementation started before #8 closes | PASS | `git branch -a` and `gh pr list --state all` on 2026-11-22: no branch or PR for #16–#29 (only `research/9-p1-ref-01`, which is #9 research, not an experiment) |
-| 5. Reviewed and merged via PR | PASS on merge | The PR, its `AI-assisted review (Claude)` comment and its merge record |
+| 5. Reviewed and merged via PR | PASS on merge | [PR #155](https://github.com/TronkIshere/Luna-Dust/pull/155), its `AI-assisted review (Claude)` comment and its merge record |
 
 - **Final interfaces and contracts:** the agreed criteria for E-01…E-14 in [RESEARCH_AND_REFERENCE_PLAN §5](../RESEARCH_AND_REFERENCE_PLAN.md#5-experiments), and the minimum target PC with the E-06 fps threshold in [§5.0](../RESEARCH_AND_REFERENCE_PLAN.md#50-minimum-target-pc). Changing a criterion after 2026-11-22 needs a recorded reason and Project Owner approval before the result is measured (§5 intro).
 - **Known limitations / remaining work:**
@@ -194,4 +194,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| 2026-11-22 | Branch `docs/8-p1-pln-01` from `63c7feb`. Agreed criteria for E-01…E-14, §5.0 minimum target PC, E-07 table edits; PHASE_STATUS P1 IN PROGRESS. PR opened, AI-assisted review. |
+| 2026-11-22 | Branch `docs/8-p1-pln-01` from `63c7feb`. Agreed criteria for E-01…E-14, §5.0 minimum target PC, E-07 table edits; PHASE_STATUS P1 IN PROGRESS. PR #155 opened, AI-assisted review, status DONE on merge. |
