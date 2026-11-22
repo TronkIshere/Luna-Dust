@@ -178,17 +178,17 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** BLOCKED
-- **Status note:** the report is complete for every machine-measurable criterion and goes in via [#163](https://github.com/TronkIshere/Luna-Dust/pull/163) (`Refs #17`). #17 stays open: AC 3 and AC 6 need the team (criterion (a) timed authoring and the (c) readability rubric), which Claude cannot claim ([authorization record](https://github.com/TronkIshere/Luna-Dust/issues/39#issuecomment-7078400172)).
+- **Status:** DONE
+- **Status note:** closed by owner decision on 2026-11-22 ([record](https://github.com/TronkIshere/Luna-Dust/issues/17#issuecomment-7078626235)). AC 3 and AC 6 were waived and moved to the ADR-04 decision #33.
 - **Started:** 2026-11-22 (#8 closed; batch authorization [#39 comment](https://github.com/TronkIshere/Luna-Dust/issues/39#issuecomment-7078400172))
 - **Branch:** prototype `research/17-p1-gd-e02` (from `e65c457`; never merged, kept until the phase gate). Report `docs/17-p1-gd-e02-report` (from `e65c457`, rebased onto `90dcbb2` after #161 and #162 merged)
 - **PR:** [#163](https://github.com/TronkIshere/Luna-Dust/pull/163) (report, `Refs #17`)
 - **Last verified commit:** `e65c457` (`origin/master` when both branches were created); prototype head [`07e33cf`](https://github.com/TronkIshere/Luna-Dust/tree/07e33cfc45b818fa2733139e630b36b0bf83da76/prototypes/e02)
-- **Merged commit:** report: the squash commit of [#163](https://github.com/TronkIshere/Luna-Dust/pull/163), which contains this record; a commit cannot contain its own SHA, so the SHA is in the #17 merge-record comment. Prototype: not merged, by design
+- **Merged commit:** `2eed76d` (report, #163). Prototype: not merged, by design
 - **Work completed:** prototype `prototypes/e02/` on the research branch: the same 1 class, 2 skills and 3 statuses as `.tres` (5 typed GDScript Resource classes) and as JSON; a shared `rules.json`; a Godot headless loader/validator for both formats; a JDK-only Java 25 loader for both formats that asserts Godot's values; a measurement driver for criteria (b), (c), (d), (e). The six-field report [docs/research/experiments/E-02.md](../../research/experiments/E-02.md).
 - **Files changed:** this PR: `docs/research/experiments/E-02.md` (new), this §M. Research branch only: `prototypes/e02/**`.
 - **Tests run and results:** `python prototypes/e02/run_e02.py` on the research branch: 36/36 checks PASS ([log](https://github.com/TronkIshere/Luna-Dust/blob/07e33cfc45b818fa2733139e630b36b0bf83da76/prototypes/e02/results/e02_results.txt)); `python scripts/ci/validate_local.py` (strict, no `--defer-godot`) 5/5 PASS and `python scripts/planning/issue_context.py check --issue 17` 0 errors, outputs in the PR.
-- **AC status:** 7/9 with evidence (AC 1, 2, 4, 5, 7, 8, 9); AC 3 and AC 6 PENDING (team).
+- **AC status:** 7/9 with evidence (AC 1, 2, 4, 5, 7, 8, 9). AC 3 and AC 6 were not met; the owner waived them and moved them to #33 ([record](https://github.com/TronkIshere/Luna-Dust/issues/17#issuecomment-7078626235)).
 
 | AC | Status | Evidence / what is needed |
 |---|---|---|
@@ -204,10 +204,10 @@ Synchronised from the GitHub issue:
 
 - **Final interfaces and contracts:** none (an experiment). Re-usable on the research branch: `rules.json` (a JSON-Schema-like rule table read by GDScript and Java), the canonical `id|field=value` dump used to compare Godot and Java, and `run_e02.py`.
 - **Known limitations / remaining work:** see [E-02 §5](../../research/experiments/E-02.md#5-limitations). Remaining: criterion (a) for both formats and the (c) readability rubric (team).
-- **Blockers:** team inputs for AC 3 and AC 6: criterion (a) authoring times (a team member per format, ≤ 10 min per definition) and the (c) diff-readability rubric (3 members).
+- **Blockers:** none. The open team inputs (criterion (a) authoring times, (c) readability rubric) belong to #33.
 - **Decisions made during execution:** none on ADRs. Prototype choices: one definition per file; kind from the ID (JSON) or script class (`.tres`); `-999999` / `""` as "unset" defaults so a missing `.tres` field is detectable; a custom rules file instead of JSON Schema (no validator without a new dependency); `.tres` written by `ResourceSaver`. Deviation: the PR body links the issue with `Refs`, not with a closing keyword (owner limit in the authorization record).
 - **Downstream implications:** #33 ADR-04: both formats pass (b), (c) counts, (d), (e). JSON is read identically by Godot and Java with a small reader; Godot's JSON parser is lenient and Godot-written JSON turns ints into floats. Resources: one-line diffs even when Godot saves, but Godot coerces wrong types silently, drops unknown fields, and Java needs a custom `.tres` reader. #30 ADR-01: options needing Java to read definitions can use either format; shared validation needs one rule source.
-- **Next exact action:** team: run criterion (a) per [E-02 §4.5](../../research/experiments/E-02.md#45-how-the-team-can-run-criterion-a-and-the-rubric) for both formats and score the (c) rubric; record the results in E-02 §4 and on #17; then the owner decides on the issue state (accept, or waive AC 3 / AC 6).
+- **Next exact action:** none for #17. #33 ADR-04 must collect criterion (a) and the (c) rubric before choosing a format.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; docs/research/experiments/E-02.md; RESEARCH_AND_REFERENCE_PLAN §5.1 E-02
 
 ### Upstream change notices
@@ -219,3 +219,4 @@ Synchronised from the GitHub issue:
 | Date | Session summary |
 |---|---|
 | 2026-11-22 | Branch `research/17-p1-gd-e02` from `e65c457`: prototype and measurement run (`07e33cf`, 36/36 PASS). Report branch `docs/17-p1-gd-e02-report` from `e65c457`: E-02.md and this §M. Status BLOCKED on the team for AC 3 and AC 6; #17 stays open. |
+| 2026-11-22 | Owner closed #17 with AC 3 and AC 6 waived and moved to #33 ([record](https://github.com/TronkIshere/Luna-Dust/issues/17#issuecomment-7078626235)). §M set to DONE. |
