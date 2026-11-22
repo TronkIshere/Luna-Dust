@@ -104,3 +104,21 @@ func test_dead_unit_does_not_act() -> void:
 	b.hero_attack("Wisp")
 	b.enemy_phase()
 	_check("hp", _hps(b), [26, 12, 0])
+
+
+# Change 1: third enemy "Husk" (HP 10, power 3): attacks the weakest hostile;
+# new behaviour: when it dies, it deals 4 damage once to every living hostile.
+func test_husk_attacks() -> void:
+	var b := _battle(["husk"])
+	b.enemy_phase()
+	_check("hp", _hps(b), [21, 12, 8, 10])
+
+
+func test_husk_death_burst() -> void:
+	var b := _battle(["husk"])
+	b.hero_attack("Husk")
+	b.hero_attack("Husk")
+	_check("husk dead", b.find("Husk").is_alive(), false)
+	_check("hp after burst", _hps(b), [26, 12, 8, 0])
+	b.hero_attack("Husk")
+	_check("burst only once", _hps(b), [26, 12, 8, 0])
