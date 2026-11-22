@@ -179,12 +179,12 @@ Synchronised from the GitHub issue:
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
 - **Status:** BLOCKED
-- **Status note:** the report is complete for every machine-measurable criterion and goes in via PR_PLACEHOLDER (`Refs #17`). #17 stays open: AC 3 and AC 6 need the team (criterion (a) timed authoring and the (c) readability rubric), which Claude cannot claim ([authorization record](https://github.com/TronkIshere/Luna-Dust/issues/39#issuecomment-7078400172)).
+- **Status note:** the report is complete for every machine-measurable criterion and goes in via [#163](https://github.com/TronkIshere/Luna-Dust/pull/163) (`Refs #17`). #17 stays open: AC 3 and AC 6 need the team (criterion (a) timed authoring and the (c) readability rubric), which Claude cannot claim ([authorization record](https://github.com/TronkIshere/Luna-Dust/issues/39#issuecomment-7078400172)).
 - **Started:** 2026-11-22 (#8 closed; batch authorization [#39 comment](https://github.com/TronkIshere/Luna-Dust/issues/39#issuecomment-7078400172))
 - **Branch:** prototype `research/17-p1-gd-e02` (from `e65c457`; never merged, kept until the phase gate). Report `docs/17-p1-gd-e02-report` (from `e65c457`)
-- **PR:** PR_PLACEHOLDER (report, `Refs #17`)
+- **PR:** [#163](https://github.com/TronkIshere/Luna-Dust/pull/163) (report, `Refs #17`)
 - **Last verified commit:** `e65c457` (`origin/master` when both branches were created); prototype head [`07e33cf`](https://github.com/TronkIshere/Luna-Dust/tree/07e33cfc45b818fa2733139e630b36b0bf83da76/prototypes/e02)
-- **Merged commit:** report: the squash commit of PR_PLACEHOLDER, which contains this record; a commit cannot contain its own SHA, so the SHA is in the #17 merge-record comment. Prototype: not merged, by design
+- **Merged commit:** report: the squash commit of [#163](https://github.com/TronkIshere/Luna-Dust/pull/163), which contains this record; a commit cannot contain its own SHA, so the SHA is in the #17 merge-record comment. Prototype: not merged, by design
 - **Work completed:** prototype `prototypes/e02/` on the research branch: the same 1 class, 2 skills and 3 statuses as `.tres` (5 typed GDScript Resource classes) and as JSON; a shared `rules.json`; a Godot headless loader/validator for both formats; a JDK-only Java 25 loader for both formats that asserts Godot's values; a measurement driver for criteria (b), (c), (d), (e). The six-field report [docs/research/experiments/E-02.md](../../research/experiments/E-02.md).
 - **Files changed:** this PR: `docs/research/experiments/E-02.md` (new), this §M. Research branch only: `prototypes/e02/**`.
 - **Tests run and results:** `python prototypes/e02/run_e02.py` on the research branch: 36/36 checks PASS ([log](https://github.com/TronkIshere/Luna-Dust/blob/07e33cfc45b818fa2733139e630b36b0bf83da76/prototypes/e02/results/e02_results.txt)); `python scripts/ci/validate_local.py` (strict, no `--defer-godot`) 5/5 PASS and `python scripts/planning/issue_context.py check --issue 17` 0 errors, outputs in the PR.
