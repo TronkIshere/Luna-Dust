@@ -4,6 +4,7 @@ extends Node
 signal died
 
 @export var max_hp: int = 10
+@export var armor: int = 0
 var hp: int
 
 
@@ -14,7 +15,7 @@ func _ready() -> void:
 func take_damage(amount: int) -> void:
 	if hp == 0:
 		return
-	hp = maxi(hp - amount, 0)
+	hp = maxi(hp - maxi(amount - armor, 1), 0)
 	if hp == 0:
 		died.emit()
 
