@@ -170,23 +170,23 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `research/12-p1-gd-r3`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
+- **Status:** IN PROGRESS
+- **Started:** 2026-11-22
+- **Branch:** `research/12-p1-gd-r3`
+- **PR:** — (not opened yet)
+- **Last verified commit:** `e65c457` (`origin/master` at branch time; #9 merged and closed)
+- **Merged commit:** — (not merged yet)
+- **Work completed:** branch created; R-3 §4 sources being read at their commits.
+- **Files changed:** this document (§M).
+- **Tests run and results:** none yet in this session.
 - **AC status:** 0/4 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #9 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #9 are open. Do not create a branch.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0009.md; the documents in §C
+- **Final interfaces and contracts:** — (research note; none expected)
+- **Known limitations / remaining work:** write `docs/research/R-3_COMBAT_AND_FEEDBACK.md`.
+- **Blockers:** none (#9 closed)
+- **Decisions made during execution:** none
+- **Downstream implications:** — (filled at handoff)
+- **Next exact action:** write the R-3 note, run `python scripts/ci/validate_local.py` and `issue_context.py check --issue 12`, open the PR.
+- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0009.md §M; RESEARCH_AND_REFERENCE_PLAN.md §3, §4 R-3, §5.1
 
 ### Upstream change notices
 
@@ -196,4 +196,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-22 | Branched `research/12-p1-gd-r3` from `e65c457`; started reading R-3 §4 sources. |
