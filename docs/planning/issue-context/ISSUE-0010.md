@@ -175,23 +175,24 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `research/10-p1-gd-r1`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/5 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #9 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #9 are open. Do not create a branch.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0009.md; the documents in §C
+- **Status:** IN REVIEW
+- **Status detail:** research note written from the six VERIFIED R-1 references in RESEARCH_AND_REFERENCE_PLAN §4. Review, merge and close are covered by the owner's P1 instruction ([#39 comment](https://github.com/TronkIshere/Luna-Dust/issues/39#issuecomment-7077770287)): AI-assisted review (Claude), never a GitHub approving review.
+- **Started:** 2026-11-22
+- **Branch:** `research/10-p1-gd-r1` (kept after merge per GITHUB_WORKFLOW §6.4)
+- **PR:** see the PR linked from #10 (`Closes #10`)
+- **Last verified commit:** `8718878` (`origin/master` at branch time; #9 closed)
+- **Merged commit:** the squash commit of the PR; a commit cannot contain its own SHA, so the SHA is in the #10 closing comment.
+- **Work completed:** read the source of all six R-1 references at their §4 commits via read-only `gh api` (godot-demo-projects `b761b4cd5718`, godot-docs `0f8142bf7252`, godot-open-rpg `d59f2f71bc04`, godot-statecharts `76d226a3efac`, limboai `d25f87629b93`, phantom-camera `1a722d6f2df4`). Answered all 8 R-1 questions with file citations; one §3 record per reference with a pattern table (Learn / Do not copy); 7 recommendations (REC-1…REC-7) mapped to the architecture baseline, ADR-02 and ADR-04; open doubts mapped to E-01…E-06. No code reproduced.
+- **Files changed:** `docs/research/R-1_GODOT_ARCHITECTURE.md` (new), this document (§M).
+- **Tests run and results:** `python scripts/ci/validate_local.py` (strict, Godot 4.7.2 included) and `python scripts/planning/issue_context.py check --issue 10`; results in the PR body.
+- **AC status:** 5/5 verified by document inspection — AC1 [§1](../../research/R-1_GODOT_ARCHITECTURE.md#1-answers-to-the-r-1-questions) Q1–Q8 each cite verified `owner/repo@sha:path`; AC2 [§2](../../research/R-1_GODOT_ARCHITECTURE.md#2-research-records-research_and_reference_plan-3-template) every pattern row has Learn and Do-not-copy cells; AC3 [§3](../../research/R-1_GODOT_ARCHITECTURE.md#3-recommendations-input-not-decisions) REC-1…REC-7 (baseline ×5, ADR-02 ×2, ADR-04 ×1); AC4 [§4](../../research/R-1_GODOT_ARCHITECTURE.md#4-open-doubts--experiments) doubts → E-01…E-06 with criteria; AC5 §2 records follow the RESEARCH_AND_REFERENCE_PLAN §3 fields, all sources VERIFIED.
+- **Final interfaces and contracts:** none (research note). Recommendations are input only.
+- **Known limitations / remaining work:** behaviour trees, Phantom Camera tween director and State Charts history state read by name/header only; no reference is an authoritative-server tactics game; nothing was run (performance deferred to E-06).
+- **Blockers:** none
+- **Decisions made during execution:** none (no ADR or owner decision touched).
+- **Downstream implications:** #30 `P1-ADR-01`: REC-3/REC-4 keep the combat flow and outcomes out of client scripts, compatible with every ADR-01 option; enemy AI placement stays with ADR-01. #31 ADR-02: REC-7 (no studied pattern needed C#). #33 ADR-04: REC-6 (split gameplay data from presentation Resources, test in E-02). #37 baseline: REC-1, REC-2, REC-5. #21 E-06: REC-5 setup and doubts in note §4. #39 gate: evidence for R-1.
+- **Next exact action:** review and merge the PR; then set `DONE` here with the merged SHA in the #10 closing comment.
+- **Recommended next-session reading list:** PROJECT_CONTEXT.md; docs/research/R-1_GODOT_ARCHITECTURE.md §3–§4
 
 ### Upstream change notices
 
@@ -201,4 +202,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-22 | Branched `research/10-p1-gd-r1` from `8718878`; read the six VERIFIED R-1 references read-only; wrote the R-1 note; strict local validation; PR opened, AI-assisted review, squash-merge, #10 closed, #30/#39 notified. |
