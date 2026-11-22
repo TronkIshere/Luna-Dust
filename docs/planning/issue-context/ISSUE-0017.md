@@ -181,7 +181,7 @@ Synchronised from the GitHub issue:
 - **Status:** BLOCKED
 - **Status note:** the report is complete for every machine-measurable criterion and goes in via [#163](https://github.com/TronkIshere/Luna-Dust/pull/163) (`Refs #17`). #17 stays open: AC 3 and AC 6 need the team (criterion (a) timed authoring and the (c) readability rubric), which Claude cannot claim ([authorization record](https://github.com/TronkIshere/Luna-Dust/issues/39#issuecomment-7078400172)).
 - **Started:** 2026-11-22 (#8 closed; batch authorization [#39 comment](https://github.com/TronkIshere/Luna-Dust/issues/39#issuecomment-7078400172))
-- **Branch:** prototype `research/17-p1-gd-e02` (from `e65c457`; never merged, kept until the phase gate). Report `docs/17-p1-gd-e02-report` (from `e65c457`)
+- **Branch:** prototype `research/17-p1-gd-e02` (from `e65c457`; never merged, kept until the phase gate). Report `docs/17-p1-gd-e02-report` (from `e65c457`, rebased onto `294b2e2` after #161 merged)
 - **PR:** [#163](https://github.com/TronkIshere/Luna-Dust/pull/163) (report, `Refs #17`)
 - **Last verified commit:** `e65c457` (`origin/master` when both branches were created); prototype head [`07e33cf`](https://github.com/TronkIshere/Luna-Dust/tree/07e33cfc45b818fa2733139e630b36b0bf83da76/prototypes/e02)
 - **Merged commit:** report: the squash commit of [#163](https://github.com/TronkIshere/Luna-Dust/pull/163), which contains this record; a commit cannot contain its own SHA, so the SHA is in the #17 merge-record comment. Prototype: not merged, by design
