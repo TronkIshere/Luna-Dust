@@ -94,7 +94,7 @@ func test_wisp_heals_most_damaged_ally() -> bool:
 	var b := _battle()
 	b.hero_attack("Ghoul")
 	b.enemy_phase()
-	_check("hp", _hps(b), [28, 9, 8])
+	_check("hp", _hps(b), [26, 9, 8])  # change 3: Ghoul at 6/12 is enraged, hits twice
 	return true
 
 
@@ -134,4 +134,25 @@ func test_husk_death_burst() -> bool:
 	_check("hp after burst", _hps(b), [28, 12, 8, 0])
 	b.hero_attack("Husk")
 	_check("burst only once", _hps(b), [28, 12, 8, 0])
+	return true
+
+
+# Change 3 (existing behaviour changed): a Ghoul at or below half its max HP attacks twice per turn.
+# Only the Ghoul: the Husk keeps attacking once. (test_wisp_heals_most_damaged_ally covers the Ghoul.)
+func test_ghoul_not_enraged_above_half() -> bool:
+	var b := _battle()
+	b.hero_attack("Wisp")
+	b.hero_attack("Wisp")
+	b.enemy_phase()
+	_check("hp", _hps(b), [28, 12, 0])
+	return true
+
+
+func test_husk_not_enraged() -> bool:
+	var b := _battle(["husk"])
+	b.hero_attack("Wisp")
+	b.hero_attack("Wisp")
+	b.hero_attack("Husk")
+	b.enemy_phase()
+	_check("hp", _hps(b), [27, 12, 0, 4])
 	return true
