@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://defs/effect_entry.gd" id="1_jo6l4"]
+[ext_resource type="Script" path="res://defs/skill_def.gd" id="2_b4i7d"]
+
+[sub_resource type="Resource" id="Resource_1gro2"]
+script = ExtResource("1_jo6l4")
+op = "apply_status"
+status_id = "core:status.bleed"
+chance = 75
+on = "hit"
+
+[sub_resource type="Resource" id="Resource_ni1yf"]
+script = ExtResource("1_jo6l4")
+op = "apply_status"
+status_id = "core:status.mark"
+chance = 100
+on = "crit"
+
+[resource]
+script = ExtResource("2_b4i7d")
+id = "core:skill.rending_strike"
+class_id = "core:class.knight"
+max_rank = 3
+cost = 0
+target_side = "enemy"
+target_scope = "single"
+accuracy = 90
+crit = 5
+damage_kind = "physical"
+damage_min = 4
+damage_max = 7
+skill_pct = 100
+scaling = "str"
+effects = Array[ExtResource("1_jo6l4")]([SubResource("Resource_1gro2"), SubResource("Resource_ni1yf")])
+tags = Array[String](["melee"])

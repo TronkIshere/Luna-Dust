@@ -1,0 +1,19 @@
+{
+  "id": "core:class.knight",
+  "display_name": "Knight",
+  "class_hp": 30,
+  "attr_str": 7,
+  "attr_vit": 7,
+  "attr_dex": 4,
+  "attr_int": 2,
+  "attr_wis": 3,
+  "attr_lck": 3,
+  "skill_ids": [
+    "core:skill.rending_strike",
+    "core:skill.shield_bash"
+  ],
+  "tags": [
+    "frontline",
+    "placeholder"
+  ]
+}

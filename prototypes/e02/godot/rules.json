@@ -1,0 +1,59 @@
+{
+  "id_pattern": "^[a-z0-9_]+:(class|skill|status)\\.[a-z0-9_]+$",
+  "kinds": {
+    "class": {
+      "id": {"type": "id", "required": true},
+      "display_name": {"type": "string", "required": true},
+      "class_hp": {"type": "int", "required": true, "min": 1, "max": 999},
+      "attr_str": {"type": "int", "required": true, "min": 1, "max": 20},
+      "attr_vit": {"type": "int", "required": true, "min": 1, "max": 20},
+      "attr_dex": {"type": "int", "required": true, "min": 1, "max": 20},
+      "attr_int": {"type": "int", "required": true, "min": 1, "max": 20},
+      "attr_wis": {"type": "int", "required": true, "min": 1, "max": 20},
+      "attr_lck": {"type": "int", "required": true, "min": 1, "max": 20},
+      "skill_ids": {"type": "id_list", "required": true, "ref": "skill"},
+      "tags": {"type": "string_list"}
+    },
+    "skill": {
+      "id": {"type": "id", "required": true},
+      "class_id": {"type": "id", "required": true, "ref": "class"},
+      "max_rank": {"type": "int", "required": true, "min": 1, "max": 5},
+      "cost": {"type": "int", "required": true, "min": 0, "max": 10},
+      "target_side": {"type": "enum", "required": true, "values": ["enemy", "ally", "self"]},
+      "target_scope": {"type": "enum", "required": true, "values": ["single", "all", "area"]},
+      "accuracy": {"type": "int", "required": true, "min": 0, "max": 100},
+      "crit": {"type": "int", "required": true, "min": 0, "max": 100},
+      "damage_kind": {"type": "enum", "required": true, "values": ["physical", "magic", "heal", "none"]},
+      "damage_min": {"type": "int", "required": true, "min": 0, "max": 999},
+      "damage_max": {"type": "int", "required": true, "min": 0, "max": 999},
+      "skill_pct": {"type": "int", "required": true, "min": 0, "max": 500},
+      "scaling": {"type": "enum", "required": true, "values": ["str", "vit", "dex", "int", "wis", "lck"]},
+      "effects": {"type": "object_list", "item": "effect"},
+      "tags": {"type": "string_list"}
+    },
+    "effect": {
+      "op": {"type": "enum", "required": true, "values": ["apply_status", "remove_status"]},
+      "status_id": {"type": "id", "required": true, "ref": "status"},
+      "chance": {"type": "int", "required": true, "min": 0, "max": 100},
+      "on": {"type": "enum", "required": true, "values": ["hit", "crit", "always"]}
+    },
+    "status": {
+      "id": {"type": "id", "required": true},
+      "kinds": {"type": "string_list", "required": true},
+      "stack_policy": {"type": "enum", "required": true, "values": ["refresh", "extend", "intensity", "independent"]},
+      "max_stacks": {"type": "int", "required": true, "min": 1, "max": 10},
+      "duration_unit": {"type": "enum", "required": true, "values": ["owner_turns", "rounds"]},
+      "duration_value": {"type": "int", "required": true, "min": 1, "max": 99},
+      "tick_phase": {"type": "enum", "required": true, "values": ["none", "owner_turn_start", "owner_turn_end", "round_end"]},
+      "tick_damage_per_stack": {"type": "int", "min": 0, "max": 99},
+      "skip_turn": {"type": "int", "min": 0, "max": 1},
+      "modifiers": {"type": "object_list", "item": "modifier"},
+      "resist": {"type": "enum", "required": true, "values": ["str", "vit", "dex", "int", "wis", "lck"]}
+    },
+    "modifier": {
+      "stat": {"type": "enum", "required": true, "values": ["prot", "dodge", "acc", "spd", "dmg"]},
+      "add": {"type": "int", "required": true, "min": -99, "max": 99},
+      "pct": {"type": "int", "required": true, "min": -100, "max": 100}
+    }
+  }
+}

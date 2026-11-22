@@ -1,0 +1,191 @@
+E-02 results. Godot: C:\Tools\Godot\Godot_v4.7.2-stable_win64_console.exe; JDK: D:\Tools\jdk-25.0.5.1+2\bin; temp: <tmp>
+godot --version: 4.7.2.stable.official.ed1daf0bf
+java --version: openjdk 25.0.5.1 2026-11-17 LTS
+[PASS] javac E02Load.java
+
+== AC1 / (d): load in Godot, then Java asserts the same field values ==
+E02 DEF class core:class.knight (classes/knight.json)
+E02 DEF skill core:skill.rending_strike (skills/rending_strike.json)
+E02 DEF skill core:skill.shield_bash (skills/shield_bash.json)
+E02 DEF status core:status.bleed (statuses/bleed.json)
+E02 DEF status core:status.mark (statuses/mark.json)
+E02 DEF status core:status.stun (statuses/stun.json)
+E02 OK format=json defs=6 class=1 skill=2 status=3 lines=84 sha256=675cbcbd72232f16533a885f622da820c5304923336b6bb5cb6be86f18ea6217 load_ms=3.7
+[PASS] Godot loads 6 json definitions
+E02 DEF class core:class.knight (classes/knight.json)
+E02 DEF skill core:skill.rending_strike (skills/rending_strike.json)
+E02 DEF skill core:skill.shield_bash (skills/shield_bash.json)
+E02 DEF status core:status.bleed (statuses/bleed.json)
+E02 DEF status core:status.mark (statuses/mark.json)
+E02 DEF status core:status.stun (statuses/stun.json)
+E02 OK java=25.0.5.1+2-LTS format=json defs=6 {class=1, skill=2, status=3} lines=84 sha256=675cbcbd72232f16533a885f622da820c5304923336b6bb5cb6be86f18ea6217 load_ms=38.3
+E02 ASSERT OK: all 84 field values equal the Godot dump <e02>\results\godot_json_dump.txt
+[PASS] (d) Java loads 6 json definitions and asserts all Godot field values
+E02 DEF class core:class.knight (classes/knight.tres)
+E02 DEF skill core:skill.rending_strike (skills/rending_strike.tres)
+E02 DEF skill core:skill.shield_bash (skills/shield_bash.tres)
+E02 DEF status core:status.bleed (statuses/bleed.tres)
+E02 DEF status core:status.mark (statuses/mark.tres)
+E02 DEF status core:status.stun (statuses/stun.tres)
+E02 OK format=tres defs=6 class=1 skill=2 status=3 lines=84 sha256=675cbcbd72232f16533a885f622da820c5304923336b6bb5cb6be86f18ea6217 load_ms=10.7
+[PASS] Godot loads 6 tres definitions
+E02 DEF class core:class.knight (classes/knight.tres)
+E02 DEF skill core:skill.rending_strike (skills/rending_strike.tres)
+E02 DEF skill core:skill.shield_bash (skills/shield_bash.tres)
+E02 DEF status core:status.bleed (statuses/bleed.tres)
+E02 DEF status core:status.mark (statuses/mark.tres)
+E02 DEF status core:status.stun (statuses/stun.tres)
+E02 OK java=25.0.5.1+2-LTS format=tres defs=6 {class=1, skill=2, status=3} lines=84 sha256=675cbcbd72232f16533a885f622da820c5304923336b6bb5cb6be86f18ea6217 load_ms=31.1
+E02 ASSERT OK: all 84 field values equal the Godot dump <e02>\results\godot_tres_dump.txt
+[PASS] (d) Java loads 6 tres definitions and asserts all Godot field values
+[PASS] same definitions: Godot json dump == Godot tres dump -- 675cbcbd72232f16533a885f622da820c5304923336b6bb5cb6be86f18ea6217
+
+== (b) seeded errors: detected at load, message names file and field ==
+  json seed 1 (missing required field) godot: exit=1
+    E02 ERROR skills/rending_strike.json: class_id: missing required field
+[PASS] (b) json godot seed 1 missing required field
+  json seed 1 (missing required field) java: exit=1
+    E02 ERROR skills/rending_strike.json: class_id: missing required field
+[PASS] (b) json java seed 1 missing required field
+  json seed 2 (wrong type) godot: exit=1
+    E02 ERROR skills/rending_strike.json: max_rank: wrong type: expected int, got String
+[PASS] (b) json godot seed 2 wrong type
+  json seed 2 (wrong type) java: exit=1
+    E02 ERROR skills/rending_strike.json: max_rank: wrong type: expected int, got String
+[PASS] (b) json java seed 2 wrong type
+  json seed 3 (unknown referenced id) godot: exit=1
+    E02 ERROR skills/rending_strike.json: effects[0].status_id: unknown referenced id core:status.bleeed
+[PASS] (b) json godot seed 3 unknown referenced id
+  json seed 3 (unknown referenced id) java: exit=1
+    E02 ERROR skills/rending_strike.json: effects[0].status_id: unknown referenced id core:status.bleeed
+[PASS] (b) json java seed 3 unknown referenced id
+  json seed 4 (duplicate id) godot: exit=1
+    E02 ERROR statuses/stun_copy.json: id: duplicate id core:status.stun (also defined in statuses/stun.json)
+[PASS] (b) json godot seed 4 duplicate id
+  json seed 4 (duplicate id) java: exit=1
+    E02 ERROR statuses/stun_copy.json: id: duplicate id core:status.stun (also defined in statuses/stun.json)
+[PASS] (b) json java seed 4 duplicate id
+  json seed 5 (out-of-range value) godot: exit=1
+    E02 ERROR skills/rending_strike.json: accuracy: out of range: 150 not in [0, 100]
+[PASS] (b) json godot seed 5 out-of-range value
+  json seed 5 (out-of-range value) java: exit=1
+    E02 ERROR skills/rending_strike.json: accuracy: out of range: 150 not in [0, 100]
+[PASS] (b) json java seed 5 out-of-range value
+  tres seed 1 (missing required field) godot: exit=1
+    E02 ERROR skills/rending_strike.tres: class_id: missing required field
+[PASS] (b) tres godot seed 1 missing required field
+  tres seed 1 (missing required field) java: exit=1
+    E02 ERROR skills/rending_strike.tres: class_id: missing required field
+[PASS] (b) tres java seed 1 missing required field
+  tres seed 2 (wrong type) godot: exit=1
+    E02 ERROR skills/rending_strike.tres: max_rank: out of range: 0 not in [1, 5]
+[PASS] (b) tres godot seed 2 wrong type
+  tres seed 2 (wrong type) java: exit=1
+    E02 ERROR skills/rending_strike.tres: max_rank: wrong type: expected int, got String
+[PASS] (b) tres java seed 2 wrong type
+  tres seed 3 (unknown referenced id) godot: exit=1
+    E02 ERROR skills/rending_strike.tres: effects[0].status_id: unknown referenced id core:status.bleeed
+[PASS] (b) tres godot seed 3 unknown referenced id
+  tres seed 3 (unknown referenced id) java: exit=1
+    E02 ERROR skills/rending_strike.tres: effects[0].status_id: unknown referenced id core:status.bleeed
+[PASS] (b) tres java seed 3 unknown referenced id
+  tres seed 4 (duplicate id) godot: exit=1
+    E02 ERROR statuses/stun_copy.tres: id: duplicate id core:status.stun (also defined in statuses/stun.tres)
+[PASS] (b) tres godot seed 4 duplicate id
+  tres seed 4 (duplicate id) java: exit=1
+    E02 ERROR statuses/stun_copy.tres: id: duplicate id core:status.stun (also defined in statuses/stun.tres)
+[PASS] (b) tres java seed 4 duplicate id
+  tres seed 5 (out-of-range value) godot: exit=1
+    E02 ERROR skills/rending_strike.tres: accuracy: out of range: 150 not in [0, 100]
+[PASS] (b) tres godot seed 5 out-of-range value
+  tres seed 5 (out-of-range value) java: exit=1
+    E02 ERROR skills/rending_strike.tres: accuracy: out of range: 150 not in [0, 100]
+[PASS] (b) tres java seed 5 out-of-range value
+
+-- probes (not criteria; recorded for the report) --
+  json probe 1 (wrong type, numeric string) godot: exit=1
+    E02 ERROR skills/rending_strike.json: max_rank: wrong type: expected int, got String
+  json probe 1 (wrong type, numeric string) java: exit=1
+    E02 ERROR skills/rending_strike.json: max_rank: wrong type: expected int, got String
+  json probe 2 (misspelled field name) godot: exit=1
+    E02 ERROR skills/rending_strike.json: crti: unknown field
+    E02 ERROR skills/rending_strike.json: crit: missing required field
+  json probe 2 (misspelled field name) java: exit=1
+    E02 ERROR skills/rending_strike.json: crti: unknown field
+    E02 ERROR skills/rending_strike.json: crit: missing required field
+  json probe 3 (syntax error (trailing comma)) godot: exit=0
+    E02 OK format=json defs=6 class=1 skill=2 status=3 lines=84 sha256=675cbcbd72232f16533a885f622da820c5304923336b6bb5cb6be86f18ea6217 load_ms=10.2
+  json probe 3 (syntax error (trailing comma)) java: exit=1
+    E02 ERROR statuses/bleed.json: -: parse error: expected '"' at line 13
+    E02 ERROR skills/rending_strike.json: effects[0].status_id: unknown referenced id core:status.bleed
+  tres probe 1 (wrong type, numeric string) godot: exit=0
+    E02 OK format=tres defs=6 class=1 skill=2 status=3 lines=84 sha256=696ea83d9e4f2ee114daac0e2afb7fa67112f3c5ee78a106ca881d649f20761d load_ms=22.9
+  tres probe 1 (wrong type, numeric string) java: exit=1
+    E02 ERROR skills/rending_strike.tres: max_rank: wrong type: expected int, got String
+  tres probe 2 (misspelled field name) godot: exit=1
+    E02 ERROR skills/rending_strike.tres: crit: missing required field
+  tres probe 2 (misspelled field name) java: exit=1
+    E02 ERROR skills/rending_strike.tres: crti: unknown field
+    E02 ERROR skills/rending_strike.tres: crit: missing required field
+  tres probe 3 (syntax error (unclosed string)) godot: exit=1
+    E02 ERROR statuses/bleed.tres: -: could not load as a definition Resource
+    E02 ERROR skills/rending_strike.tres: effects[0].status_id: unknown referenced id core:status.bleed
+    ERROR: C:/Users/ADMIN/AppData/Local/Temp/e02_2i2oxl13/tres_probe3/statuses/bleed.tres:17 - Parse Error: Expected value, got 'ERROR'.
+    ERROR: Failed loading resource: C:/Users/ADMIN/AppData/Local/Temp/e02_2i2oxl13/tres_probe3/statuses/bleed.tres.
+    ERROR: Error loading resource: 'C:/Users/ADMIN/AppData/Local/Temp/e02_2i2oxl13/tres_probe3/statuses/bleed.tres'.
+  tres probe 3 (syntax error (unclosed string)) java: exit=1
+    E02 ERROR statuses/bleed.tres: -: parse error: Index 4 out of bounds for length 4
+    E02 ERROR skills/rending_strike.tres: effects[0].status_id: unknown referenced id core:status.bleed
+
+== (e) rename and move definition files; every reference still resolves ==
+  json: skills/shield_bash -> moved/deeper/bash_v2, statuses/bleed -> moved/b, classes/knight -> k
+    E02 OK format=json defs=6 class=1 skill=2 status=3 lines=84 sha256=675cbcbd72232f16533a885f622da820c5304923336b6bb5cb6be86f18ea6217 load_ms=14.3
+[PASS] (e) json Godot: loads after rename/move, dump identical to baseline
+    E02 OK java=25.0.5.1+2-LTS format=json defs=6 {class=1, skill=2, status=3} lines=84 sha256=675cbcbd72232f16533a885f622da820c5304923336b6bb5cb6be86f18ea6217 load_ms=28.2
+    E02 ASSERT OK: all 84 field values equal the Godot dump <e02>\results\godot_json_dump.txt
+[PASS] (e) json Java: loads after rename/move, all baseline field values equal
+  tres: skills/shield_bash -> moved/deeper/bash_v2, statuses/bleed -> moved/b, classes/knight -> k
+    E02 OK format=tres defs=6 class=1 skill=2 status=3 lines=84 sha256=675cbcbd72232f16533a885f622da820c5304923336b6bb5cb6be86f18ea6217 load_ms=15.1
+[PASS] (e) tres Godot: loads after rename/move, dump identical to baseline
+    E02 OK java=25.0.5.1+2-LTS format=tres defs=6 {class=1, skill=2, status=3} lines=84 sha256=675cbcbd72232f16533a885f622da820c5304923336b6bb5cb6be86f18ea6217 load_ms=36.1
+    E02 ASSERT OK: all 84 field values equal the Godot dump <e02>\results\godot_tres_dump.txt
+[PASS] (e) tres Java: loads after rename/move, all baseline field values equal
+
+== (c) diff of a one-field change (threshold <= 3 changed lines) and merge of two edits ==
+  json hand edit accuracy 90->85: numstat [(1, 1, 'skills/rending_strike.json')]
+    -  "accuracy": 90,
+    +  "accuracy": 85,
+[PASS] (c) json hand edit: one-field change <= 3 changed lines -- 1 changed line(s)
+  json Godot-saved edit accuracy 90->85 (exit 0): numstat [(9, 9, 'skills/rending_strike.json')]
+    -  "max_rank": 3,
+    -  "cost": 0,
+    +  "max_rank": 3.0,
+    +  "cost": 0.0,
+    -  "accuracy": 90,
+    -  "crit": 5,
+    +  "accuracy": 85,
+    +  "crit": 5.0,
+    -  "damage_min": 4,
+    -  "damage_max": 7,
+    -  "skill_pct": 100,
+    +  "damage_min": 4.0,
+    ... 6 more
+  (info) json Godot-saved edit: 9 changed line(s)
+  json merge a (rending_strike crit) into b (shield_bash cost): exit=0 
+[PASS] (c) json two edits to different definitions merge without conflict
+[PASS] (c) json merged data loads with both edits
+  tres hand edit accuracy 90->85: numstat [(1, 1, 'skills/rending_strike.tres')]
+    -accuracy = 90
+    +accuracy = 85
+[PASS] (c) tres hand edit: one-field change <= 3 changed lines -- 1 changed line(s)
+  tres Godot-saved edit accuracy 90->85 (exit 0): numstat [(1, 1, 'skills/rending_strike.tres')]
+    -accuracy = 90
+    +accuracy = 85
+  (info) tres Godot-saved edit: 1 changed line(s)
+  tres merge a (rending_strike crit) into b (shield_bash cost): exit=0 
+[PASS] (c) tres two edits to different definitions merge without conflict
+[PASS] (c) tres merged data loads with both edits
+(info) json: 6 files, 124 lines, 2172 bytes
+(info) tres: 6 files, 136 lines, 3763 bytes
+
+SUMMARY: ALL PASS

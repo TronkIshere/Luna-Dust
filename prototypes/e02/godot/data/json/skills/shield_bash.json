@@ -1,0 +1,27 @@
+{
+  "id": "core:skill.shield_bash",
+  "class_id": "core:class.knight",
+  "max_rank": 3,
+  "cost": 1,
+  "target_side": "enemy",
+  "target_scope": "single",
+  "accuracy": 85,
+  "crit": 0,
+  "damage_kind": "physical",
+  "damage_min": 2,
+  "damage_max": 4,
+  "skill_pct": 60,
+  "scaling": "str",
+  "effects": [
+    {
+      "op": "apply_status",
+      "status_id": "core:status.stun",
+      "chance": 50,
+      "on": "hit"
+    }
+  ],
+  "tags": [
+    "melee",
+    "control"
+  ]
+}

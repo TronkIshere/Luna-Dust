@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ClassDef" format=3]
+
+[ext_resource type="Script" path="res://defs/class_def.gd" id="1_oc03s"]
+
+[resource]
+script = ExtResource("1_oc03s")
+id = "core:class.knight"
+display_name = "Knight"
+class_hp = 30
+attr_str = 7
+attr_vit = 7
+attr_dex = 4
+attr_int = 2
+attr_wis = 3
+attr_lck = 3
+skill_ids = Array[String](["core:skill.rending_strike", "core:skill.shield_bash"])
+tags = Array[String](["frontline", "placeholder"])

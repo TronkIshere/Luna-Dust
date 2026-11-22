@@ -1,0 +1,32 @@
+{
+  "id": "core:skill.rending_strike",
+  "class_id": "core:class.knight",
+  "max_rank": 3,
+  "cost": 0,
+  "target_side": "enemy",
+  "target_scope": "single",
+  "accuracy": 90,
+  "crit": 5,
+  "damage_kind": "physical",
+  "damage_min": 4,
+  "damage_max": 7,
+  "skill_pct": 100,
+  "scaling": "str",
+  "effects": [
+    {
+      "op": "apply_status",
+      "status_id": "core:status.bleed",
+      "chance": 75,
+      "on": "hit"
+    },
+    {
+      "op": "apply_status",
+      "status_id": "core:status.mark",
+      "chance": 100,
+      "on": "crit"
+    }
+  ],
+  "tags": [
+    "melee"
+  ]
+}

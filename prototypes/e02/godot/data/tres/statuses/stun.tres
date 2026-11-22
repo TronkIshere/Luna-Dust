@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="StatusDef" format=3]
+
+[ext_resource type="Script" path="res://defs/stat_modifier.gd" id="1_30aqc"]
+[ext_resource type="Script" path="res://defs/status_def.gd" id="2_bqd1m"]
+
+[resource]
+script = ExtResource("2_bqd1m")
+id = "core:status.stun"
+kinds = Array[String](["control"])
+stack_policy = "refresh"
+max_stacks = 1
+duration_unit = "owner_turns"
+duration_value = 1
+tick_phase = "owner_turn_start"
+skip_turn = 1
+resist = "vit"

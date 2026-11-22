@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="StatusDef" format=3]
+
+[ext_resource type="Script" path="res://defs/stat_modifier.gd" id="1_mpmpg"]
+[ext_resource type="Script" path="res://defs/status_def.gd" id="2_6cuw5"]
+
+[sub_resource type="Resource" id="Resource_3bx3w"]
+script = ExtResource("1_mpmpg")
+stat = "prot"
+add = -2
+pct = 0
+
+[resource]
+script = ExtResource("2_6cuw5")
+id = "core:status.mark"
+kinds = Array[String](["mark", "debuff"])
+stack_policy = "refresh"
+max_stacks = 1
+duration_unit = "rounds"
+duration_value = 2
+tick_phase = "none"
+modifiers = Array[ExtResource("1_mpmpg")]([SubResource("Resource_3bx3w")])
+resist = "wis"

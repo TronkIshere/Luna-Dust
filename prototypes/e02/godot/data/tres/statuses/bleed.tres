@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="StatusDef" format=3]
+
+[ext_resource type="Script" path="res://defs/stat_modifier.gd" id="1_ocn7u"]
+[ext_resource type="Script" path="res://defs/status_def.gd" id="2_b8ygf"]
+
+[resource]
+script = ExtResource("2_b8ygf")
+id = "core:status.bleed"
+kinds = Array[String](["dot"])
+stack_policy = "intensity"
+max_stacks = 3
+duration_unit = "owner_turns"
+duration_value = 3
+tick_phase = "owner_turn_start"
+tick_damage_per_stack = 2
+resist = "vit"

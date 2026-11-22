@@ -1,0 +1,13 @@
+{
+  "id": "core:status.stun",
+  "kinds": [
+    "control"
+  ],
+  "stack_policy": "refresh",
+  "max_stacks": 1,
+  "duration_unit": "owner_turns",
+  "duration_value": 1,
+  "tick_phase": "owner_turn_start",
+  "skip_turn": 1,
+  "resist": "vit"
+}

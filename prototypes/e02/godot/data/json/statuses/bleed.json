@@ -1,0 +1,13 @@
+{
+  "id": "core:status.bleed",
+  "kinds": [
+    "dot"
+  ],
+  "stack_policy": "intensity",
+  "max_stacks": 3,
+  "duration_unit": "owner_turns",
+  "duration_value": 3,
+  "tick_phase": "owner_turn_start",
+  "tick_damage_per_stack": 2,
+  "resist": "vit"
+}

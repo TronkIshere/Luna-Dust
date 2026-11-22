@@ -1,0 +1,20 @@
+{
+  "id": "core:status.mark",
+  "kinds": [
+    "mark",
+    "debuff"
+  ],
+  "stack_policy": "refresh",
+  "max_stacks": 1,
+  "duration_unit": "rounds",
+  "duration_value": 2,
+  "tick_phase": "none",
+  "modifiers": [
+    {
+      "stat": "prot",
+      "add": -2,
+      "pct": 0
+    }
+  ],
+  "resist": "wis"
+}
