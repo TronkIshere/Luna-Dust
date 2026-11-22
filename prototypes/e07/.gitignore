@@ -1,0 +1,5 @@
+# E-07: build outputs and regenerable data stay out of git
+build/
+__pycache__/
+# 1.16 MB (> 1 MB rule); regenerate: python shared/gen_vectors.py (seed 20261122), sha256 c3e4b762...51bb
+shared/vectors.json

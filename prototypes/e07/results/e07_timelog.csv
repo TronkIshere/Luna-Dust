@@ -1,0 +1,6 @@
+segment,option,start_utc,end_utc,minutes,note
+shared-1,shared,2026-11-22T16:04:31Z,2026-11-22T16:07:10Z,2.65,spec + content + Java rules + JSON reader + case/vector generators (used by both options)
+A-1,A,2026-11-22T16:07:15Z,2026-11-22T16:15:56Z,8.68,Java HTTP server + Godot thin client + A packaging/jlink (Win+WSL) + A iteration loop; also wrote the generic driver steps used by both options
+B-1,B,2026-11-22T16:16:05Z,2026-11-22T16:17:50Z,1.75,RECONSTRUCTED from file mtimes (b/ created 16:16:05Z; run_e07_b.py last written 16:17:50Z), not logged live: GDScript rules + B client + Java validator + B driver steps; the B client and Java side were adapted from A's files
+measure-1,shared,2026-11-22T16:23:19Z,2026-11-22T16:29:05Z,5.77,session 2: startup + iterate + linux runs; fixed driver bugs (B logic edit was a no-op; WSL $PWD expanded by wsl.exe and stale /tmp outputs)
+B-2,B,2026-11-22T16:29:05Z,2026-11-22T16:29:25Z,0.33,validator --server-setup option + security step re-run

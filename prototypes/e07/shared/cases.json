@@ -1,0 +1,613 @@
+{
+ "cases": [
+  {
+   "name": "crit",
+   "why": "roll 10*100*100/10000=10, crit 10*3/2=15, PROT 20: (15*80+99)/100=12",
+   "setup": {
+    "seed": 1,
+    "light": 0,
+    "units": [
+     {
+      "id": "p1",
+      "side": 0,
+      "hp": 20,
+      "str": 10,
+      "dex": 10,
+      "lck": 10,
+      "vit": 10,
+      "prot": 0,
+      "dodge": 0,
+      "resist": 0,
+      "weapon": "test_fixed"
+     },
+     {
+      "id": "e1",
+      "side": 1,
+      "hp": 20,
+      "str": 10,
+      "dex": 10,
+      "lck": 10,
+      "vit": 10,
+      "prot": 20,
+      "dodge": 0,
+      "resist": 0,
+      "weapon": "test_fixed"
+     }
+    ]
+   },
+   "commands": [
+    {
+     "skill": "strike",
+     "target": 1
+    }
+   ],
+   "expect_events": [
+    "hit:p1:e1:12:1"
+   ]
+  },
+  {
+   "name": "no_crit",
+   "why": "10, PROT 20: (10*80+99)/100=8",
+   "setup": {
+    "seed": 2,
+    "light": 0,
+    "units": [
+     {
+      "id": "p1",
+      "side": 0,
+      "hp": 20,
+      "str": 10,
+      "dex": 10,
+      "lck": 10,
+      "vit": 10,
+      "prot": 0,
+      "dodge": 0,
+      "resist": 0,
+      "weapon": "test_fixed"
+     },
+     {
+      "id": "e1",
+      "side": 1,
+      "hp": 20,
+      "str": 10,
+      "dex": 10,
+      "lck": 10,
+      "vit": 10,
+      "prot": 20,
+      "dodge": 0,
+      "resist": 0,
+      "weapon": "test_fixed"
+     }
+    ]
+   },
+   "commands": [
+    {
+     "skill": "strike",
+     "target": 1
+    }
+   ],
+   "expect_events": [
+    "hit:p1:e1:8:0"
+   ]
+  },
+  {
+   "name": "bleed_tick",
+   "why": "2 stacks tick 2 damage at the owner's turn start",
+   "setup": {
+    "seed": 1,
+    "light": 0,
+    "units": [
+     {
+      "id": "p1",
+      "side": 0,
+      "hp": 20,
+      "str": 10,
+      "dex": 10,
+      "lck": 10,
+      "vit": 10,
+      "prot": 0,
+      "dodge": 0,
+      "resist": 0,
+      "weapon": "test_fixed",
+      "statuses": [
+       {
+        "id": "bleed",
+        "stacks": 2,
+        "turns": 3
+       }
+      ]
+     },
+     {
+      "id": "e1",
+      "side": 1,
+      "hp": 20,
+      "str": 10,
+      "dex": 10,
+      "lck": 10,
+      "vit": 10,
+      "prot": 20,
+      "dodge": 0,
+      "resist": 0,
+      "weapon": "test_fixed"
+     }
+    ]
+   },
+   "commands": [
+    {
+     "skill": "strike",
+     "target": 1
+    }
+   ],
+   "expect_events": [
+    "tick:p1:2",
+    "hit:p1:e1:12:1"
+   ]
+  },
+  {
+   "name": "bleed_expire",
+   "why": "turns 1 -> 0 removes bleed after the tick",
+   "setup": {
+    "seed": 1,
+    "light": 0,
+    "units": [
+     {
+      "id": "p1",
+      "side": 0,
+      "hp": 20,
+      "str": 10,
+      "dex": 10,
+      "lck": 10,
+      "vit": 10,
+      "prot": 0,
+      "dodge": 0,
+      "resist": 0,
+      "weapon": "test_fixed",
+      "statuses": [
+       {
+        "id": "bleed",
+        "stacks": 1,
+        "turns": 1
+       }
+      ]
+     },
+     {
+      "id": "e1",
+      "side": 1,
+      "hp": 20,
+      "str": 10,
+      "dex": 10,
+      "lck": 10,
+      "vit": 10,
+      "prot": 20,
+      "dodge": 0,
+      "resist": 0,
+      "weapon": "test_fixed"
+     }
+    ]
+   },
+   "commands": [
+    {
+     "skill": "strike",
+     "target": 1
+    }
+   ],
+   "expect_events": [
+    "tick:p1:1",
+    "expire:p1:bleed",
+    "hit:p1:e1:12:1"
+   ]
+  },
+  {
+   "name": "stun_skip",
+   "why": "stunned actor skips; no hit/miss event",
+   "setup": {
+    "seed": 1,
+    "light": 0,
+    "units": [
+     {
+      "id": "p1",
+      "side": 0,
+      "hp": 20,
+      "str": 10,
+      "dex": 10,
+      "lck": 10,
+      "vit": 10,
+      "prot": 0,
+      "dodge": 0,
+      "resist": 0,
+      "weapon": "test_fixed",
+      "statuses": [
+       {
+        "id": "stun",
+        "stacks": 1,
+        "turns": 1
+       }
+      ]
+     },
+     {
+      "id": "e1",
+      "side": 1,
+      "hp": 20,
+      "str": 10,
+      "dex": 10,
+      "lck": 10,
+      "vit": 10,
+      "prot": 20,
+      "dodge": 0,
+      "resist": 0,
+      "weapon": "test_fixed"
+     }
+    ]
+   },
+   "commands": [
+    {
+     "skill": "strike",
+     "target": 1
+    }
+   ],
+   "expect_events": [
+    "skip:p1",
+    "expire:p1:stun"
+   ]
+  },
+  {
+   "name": "last_breath",
+   "why": "8 damage on 5 hp -> 0 -> Last Breath, no deathblow on entry",
+   "setup": {
+    "seed": 1,
+    "light": 0,
+    "units": [
+     {
+      "id": "p1",
+      "side": 0,
+      "hp": 20,
+      "str": 10,
+      "dex": 10,
+      "lck": 10,
+      "vit": 10,
+      "prot": 0,
+      "dodge": 0,
+      "resist": 0,
+      "weapon": "test_fixed"
+     },
+     {
+      "id": "e1",
+      "side": 1,
+      "hp": 5,
+      "str": 10,
+      "dex": 10,
+      "lck": 10,
+      "vit": 10,
+      "prot": 20,
+      "dodge": 0,
+      "resist": 0,
+      "weapon": "test_fixed"
+     }
+    ]
+   },
+   "commands": [
+    {
+     "skill": "strike",
+     "target": 1
+    }
+   ],
+   "expect_events": [
+    "hit:p1:e1:12:1",
+    "lastbreath:e1"
+   ]
+  },
+  {
+   "name": "death_check_dies",
+   "why": "hit on a Last Breath unit: deathblow resist 30+2*0=30, d100 > 30 dies, side 1 empty -> over:0",
+   "setup": {
+    "seed": 1,
+    "light": 0,
+    "units": [
+     {
+      "id": "p1",
+      "side": 0,
+      "hp": 20,
+      "str": 10,
+      "dex": 10,
+      "lck": 10,
+      "vit": 10,
+      "prot": 0,
+      "dodge": 0,
+      "resist": 0,
+      "weapon": "test_fixed"
+     },
+     {
+      "id": "e1",
+      "side": 1,
+      "hp": 20,
+      "str": 10,
+      "dex": 10,
+      "lck": 10,
+      "vit": 10,
+      "prot": 20,
+      "dodge": 0,
+      "resist": 0,
+      "weapon": "test_fixed",
+      "cur_hp": 0
+     }
+    ]
+   },
+   "commands": [
+    {
+     "skill": "strike",
+     "target": 1
+    }
+   ],
+   "expect_events": [
+    "hit:p1:e1:12:1",
+    "death:e1",
+    "over:0"
+   ]
+  },
+  {
+   "name": "death_check_survives",
+   "why": "d100 <= 30 survives at 0 hp",
+   "setup": {
+    "seed": 3,
+    "light": 0,
+    "units": [
+     {
+      "id": "p1",
+      "side": 0,
+      "hp": 20,
+      "str": 10,
+      "dex": 10,
+      "lck": 10,
+      "vit": 10,
+      "prot": 0,
+      "dodge": 0,
+      "resist": 0,
+      "weapon": "test_fixed"
+     },
+     {
+      "id": "e1",
+      "side": 1,
+      "hp": 20,
+      "str": 10,
+      "dex": 10,
+      "lck": 10,
+      "vit": 10,
+      "prot": 20,
+      "dodge": 0,
+      "resist": 0,
+      "weapon": "test_fixed",
+      "cur_hp": 0
+     }
+    ]
+   },
+   "commands": [
+    {
+     "skill": "strike",
+     "target": 1
+    }
+   ],
+   "expect_events": [
+    "hit:p1:e1:8:0",
+    "survive:e1"
+   ]
+  },
+  {
+   "name": "bleed_death",
+   "why": "bleed tick on a Last Breath actor triggers the deathblow; actor dies, over:1",
+   "setup": {
+    "seed": 1,
+    "light": 0,
+    "units": [
+     {
+      "id": "p1",
+      "side": 0,
+      "hp": 20,
+      "str": 10,
+      "dex": 10,
+      "lck": 10,
+      "vit": 10,
+      "prot": 0,
+      "dodge": 0,
+      "resist": 0,
+      "weapon": "test_fixed",
+      "cur_hp": 0,
+      "statuses": [
+       {
+        "id": "bleed",
+        "stacks": 1,
+        "turns": 2
+       }
+      ]
+     },
+     {
+      "id": "e1",
+      "side": 1,
+      "hp": 20,
+      "str": 10,
+      "dex": 10,
+      "lck": 10,
+      "vit": 10,
+      "prot": 20,
+      "dodge": 0,
+      "resist": 0,
+      "weapon": "test_fixed"
+     }
+    ]
+   },
+   "commands": [
+    {
+     "skill": "strike",
+     "target": 1
+    }
+   ],
+   "expect_events": [
+    "tick:p1:1",
+    "death:p1",
+    "over:1"
+   ]
+  },
+  {
+   "name": "bleed_apply_cap",
+   "why": "already 3 stacks: stays 3 (max_stacks), turns reset to 3",
+   "setup": {
+    "seed": 1,
+    "light": 0,
+    "units": [
+     {
+      "id": "p1",
+      "side": 0,
+      "hp": 20,
+      "str": 10,
+      "dex": 10,
+      "lck": 10,
+      "vit": 10,
+      "prot": 0,
+      "dodge": 0,
+      "resist": 0,
+      "weapon": "test_fixed"
+     },
+     {
+      "id": "e1",
+      "side": 1,
+      "hp": 20,
+      "str": 10,
+      "dex": 10,
+      "lck": 10,
+      "vit": 10,
+      "prot": 20,
+      "dodge": 0,
+      "resist": 0,
+      "weapon": "test_fixed",
+      "statuses": [
+       {
+        "id": "bleed",
+        "stacks": 3,
+        "turns": 1
+       }
+      ]
+     }
+    ]
+   },
+   "commands": [
+    {
+     "skill": "rend",
+     "target": 1
+    }
+   ],
+   "expect_events": [
+    "hit:p1:e1:10:1",
+    "status:e1:bleed:3"
+   ]
+  },
+  {
+   "name": "stun_apply_then_skip",
+   "why": "bash lands stun (60-0=60%), e1's next command is skipped",
+   "setup": {
+    "seed": 2,
+    "light": 0,
+    "units": [
+     {
+      "id": "p1",
+      "side": 0,
+      "hp": 20,
+      "str": 10,
+      "dex": 10,
+      "lck": 10,
+      "vit": 10,
+      "prot": 0,
+      "dodge": 0,
+      "resist": 0,
+      "weapon": "test_fixed"
+     },
+     {
+      "id": "e1",
+      "side": 1,
+      "hp": 20,
+      "str": 10,
+      "dex": 10,
+      "lck": 10,
+      "vit": 10,
+      "prot": 20,
+      "dodge": 0,
+      "resist": 0,
+      "weapon": "test_fixed"
+     }
+    ]
+   },
+   "commands": [
+    {
+     "skill": "bash",
+     "target": 1
+    },
+    {
+     "skill": "strike",
+     "target": 0
+    }
+   ],
+   "expect_events": [
+    "hit:p1:e1:6:0",
+    "status:e1:stun:1",
+    "skip:e1",
+    "expire:e1:stun"
+   ]
+  },
+  {
+   "name": "reject_own_side",
+   "why": "target on the actor's side is rejected, no seq consumed",
+   "setup": {
+    "seed": 1,
+    "light": 0,
+    "units": [
+     {
+      "id": "p1",
+      "side": 0,
+      "hp": 20,
+      "str": 10,
+      "dex": 10,
+      "lck": 10,
+      "vit": 10,
+      "prot": 0,
+      "dodge": 0,
+      "resist": 0,
+      "weapon": "test_fixed"
+     },
+     {
+      "id": "p2",
+      "side": 0,
+      "hp": 20,
+      "str": 10,
+      "dex": 10,
+      "lck": 10,
+      "vit": 10,
+      "prot": 0,
+      "dodge": 0,
+      "resist": 0,
+      "weapon": "test_fixed"
+     },
+     {
+      "id": "e1",
+      "side": 1,
+      "hp": 20,
+      "str": 10,
+      "dex": 10,
+      "lck": 10,
+      "vit": 10,
+      "prot": 20,
+      "dodge": 0,
+      "resist": 0,
+      "weapon": "test_fixed"
+     }
+    ]
+   },
+   "commands": [
+    {
+     "skill": "strike",
+     "target": 1
+    }
+   ],
+   "expect_events": [
+    "reject:side"
+   ]
+  }
+ ]
+}

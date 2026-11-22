@@ -1,0 +1,311 @@
+{
+ "id": "golden",
+ "setup": {
+  "seed": 90621425,
+  "light": -7,
+  "units": [
+   {
+    "id": "p1",
+    "side": 0,
+    "hp": 18,
+    "str": 7,
+    "dex": 15,
+    "lck": 4,
+    "vit": 5,
+    "prot": 68,
+    "dodge": 3,
+    "resist": 23,
+    "weapon": "maul",
+    "cur_hp": 16,
+    "statuses": [
+     {
+      "id": "bleed",
+      "stacks": 1,
+      "turns": 2
+     }
+    ]
+   },
+   {
+    "id": "p2",
+    "side": 0,
+    "hp": 15,
+    "str": 5,
+    "dex": 16,
+    "lck": 4,
+    "vit": 6,
+    "prot": 28,
+    "dodge": 20,
+    "resist": 40,
+    "weapon": "maul"
+   },
+   {
+    "id": "e1",
+    "side": 1,
+    "hp": 15,
+    "str": 4,
+    "dex": 7,
+    "lck": 12,
+    "vit": 16,
+    "prot": 18,
+    "dodge": 17,
+    "resist": 7,
+    "weapon": "maul"
+   },
+   {
+    "id": "e2",
+    "side": 1,
+    "hp": 26,
+    "str": 9,
+    "dex": 14,
+    "lck": 6,
+    "vit": 5,
+    "prot": 7,
+    "dodge": 19,
+    "resist": 13,
+    "weapon": "dagger"
+   }
+  ]
+ },
+ "commands": [
+  {
+   "skill": "precise",
+   "target": 1
+  },
+  {
+   "skill": "rend",
+   "target": 2
+  },
+  {
+   "skill": "bash",
+   "target": 2
+  },
+  {
+   "skill": "strike",
+   "target": 3
+  },
+  {
+   "skill": "bash",
+   "target": 3
+  },
+  {
+   "skill": "strike",
+   "target": 2
+  },
+  {
+   "skill": "bash",
+   "target": 3
+  },
+  {
+   "skill": "strike",
+   "target": 3
+  },
+  {
+   "skill": "strike",
+   "target": 2
+  },
+  {
+   "skill": "precise",
+   "target": 3
+  },
+  {
+   "skill": "bash",
+   "target": 3
+  },
+  {
+   "skill": "strike",
+   "target": 1
+  },
+  {
+   "skill": "rend",
+   "target": 3
+  },
+  {
+   "skill": "precise",
+   "target": 3
+  },
+  {
+   "skill": "bash",
+   "target": 3
+  },
+  {
+   "skill": "bash",
+   "target": 2
+  },
+  {
+   "skill": "precise",
+   "target": -1
+  },
+  {
+   "skill": "rend",
+   "target": 1
+  },
+  {
+   "skill": "rend",
+   "target": 0
+  },
+  {
+   "skill": "bash",
+   "target": 2
+  },
+  {
+   "skill": "strike",
+   "target": 3
+  },
+  {
+   "skill": "precise",
+   "target": 3
+  },
+  {
+   "skill": "strike",
+   "target": 4
+  },
+  {
+   "skill": "bash",
+   "target": 0
+  },
+  {
+   "skill": "rend",
+   "target": 2
+  },
+  {
+   "skill": "strike",
+   "target": 3
+  },
+  {
+   "skill": "bash",
+   "target": 4
+  },
+  {
+   "skill": "strike",
+   "target": 3
+  },
+  {
+   "skill": "bash",
+   "target": 0
+  },
+  {
+   "skill": "bash",
+   "target": 1
+  },
+  {
+   "skill": "rend",
+   "target": 4
+  },
+  {
+   "skill": "strike",
+   "target": 2
+  },
+  {
+   "skill": "nope",
+   "target": 2
+  },
+  {
+   "skill": "rend",
+   "target": 1
+  },
+  {
+   "skill": "bash",
+   "target": 1
+  },
+  {
+   "skill": "precise",
+   "target": 1
+  },
+  {
+   "skill": "precise",
+   "target": 0
+  },
+  {
+   "skill": "nope",
+   "target": 3
+  },
+  {
+   "skill": "bash",
+   "target": 2
+  },
+  {
+   "skill": "bash",
+   "target": 0
+  },
+  {
+   "skill": "rend",
+   "target": 3
+  },
+  {
+   "skill": "strike",
+   "target": 2
+  },
+  {
+   "skill": "strike",
+   "target": 0
+  },
+  {
+   "skill": "rend",
+   "target": 1
+  },
+  {
+   "skill": "bash",
+   "target": 3
+  },
+  {
+   "skill": "strike",
+   "target": 1
+  },
+  {
+   "skill": "nope",
+   "target": 3
+  },
+  {
+   "skill": "rend",
+   "target": 3
+  },
+  {
+   "skill": "bash",
+   "target": 1
+  },
+  {
+   "skill": "strike",
+   "target": 1
+  },
+  {
+   "skill": "rend",
+   "target": 1
+  },
+  {
+   "skill": "rend",
+   "target": 1
+  },
+  {
+   "skill": "bash",
+   "target": 3
+  },
+  {
+   "skill": "strike",
+   "target": 2
+  },
+  {
+   "skill": "precise",
+   "target": 1
+  },
+  {
+   "skill": "strike",
+   "target": 1
+  },
+  {
+   "skill": "rend",
+   "target": 3
+  },
+  {
+   "skill": "strike",
+   "target": 2
+  },
+  {
+   "skill": "precise",
+   "target": 0
+  },
+  {
+   "skill": "strike",
+   "target": 2
+  }
+ ]
+}

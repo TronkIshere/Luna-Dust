@@ -1,0 +1,271 @@
+{
+ "packaging": {
+  "Windows": {
+   "baseline_bytes": 109270952,
+   "a_bytes": 156554341,
+   "b_bytes": 109285244,
+   "a_added_mb": 45.09,
+   "b_added_mb": 0.01
+  },
+  "Linux": {
+   "baseline_bytes": 73521888,
+   "a_bytes": 131760947,
+   "b_bytes": 73536180,
+   "a_added_mb": 55.54,
+   "b_added_mb": 0.01
+  }
+ },
+ "cases": {
+  "A (Godot client -> Java server)": [
+   "PASS crit",
+   "PASS no_crit",
+   "PASS bleed_tick",
+   "PASS bleed_expire",
+   "PASS stun_skip",
+   "PASS last_breath",
+   "PASS death_check_dies",
+   "PASS death_check_survives",
+   "PASS bleed_death",
+   "PASS bleed_apply_cap",
+   "PASS stun_apply_then_skip",
+   "PASS reject_own_side",
+   "option A (Godot client -> Java server) cases: 0 failed"
+  ],
+  "B (GDScript rules)": [
+   "PASS crit",
+   "PASS no_crit",
+   "PASS bleed_tick",
+   "PASS bleed_expire",
+   "PASS stun_skip",
+   "PASS last_breath",
+   "PASS death_check_dies",
+   "PASS death_check_survives",
+   "PASS bleed_death",
+   "PASS bleed_apply_cap",
+   "PASS stun_apply_then_skip",
+   "PASS reject_own_side",
+   "option B (GDScript rules) cases: 0 failed"
+  ],
+  "B (Java validator rules)": [
+   "PASS crit",
+   "PASS no_crit",
+   "PASS bleed_tick",
+   "PASS bleed_expire",
+   "PASS stun_skip",
+   "PASS last_breath",
+   "PASS death_check_dies",
+   "PASS death_check_survives",
+   "PASS bleed_death",
+   "PASS bleed_apply_cap",
+   "PASS stun_apply_then_skip",
+   "PASS reject_own_side",
+   "java cases: 0 failed"
+  ]
+ },
+ "conformance": {
+  "vectors": 500,
+  "commands": 24495,
+  "b_gdscript_vs_java_agree": 500,
+  "a_vs_b_gdscript_agree": 500,
+  "first_b_diff": null
+ },
+ "latency_a_vectors_run": {
+  "n": 24495,
+  "p50_ms": 0.307,
+  "p95_ms": 0.432,
+  "max_ms": 5.769
+ },
+ "replay_windows": {
+  "A": [
+   "6d22c951",
+   "6d22c951",
+   "6d22c951",
+   "6d22c951",
+   "6d22c951",
+   "6d22c951",
+   "6d22c951",
+   "6d22c951",
+   "6d22c951",
+   "6d22c951"
+  ],
+  "B_gdscript": [
+   "6d22c951",
+   "6d22c951",
+   "6d22c951",
+   "6d22c951",
+   "6d22c951",
+   "6d22c951",
+   "6d22c951",
+   "6d22c951",
+   "6d22c951",
+   "6d22c951"
+  ],
+  "B_java_validator": [
+   "6d22c951",
+   "6d22c951",
+   "6d22c951",
+   "6d22c951",
+   "6d22c951",
+   "6d22c951",
+   "6d22c951",
+   "6d22c951",
+   "6d22c951",
+   "6d22c951"
+  ],
+  "A_identical": true,
+  "B_identical": true
+ },
+ "security_b_validator": [
+  "ACCEPT [claim-setup] e07_claim_honest.json claimed=6d22c951 recomputed=6d22c951 us=25308",
+  "REJECT [claim-setup] e07_claim_forged_hash.json claimed=00000000 recomputed=6d22c951 us=846",
+  "ACCEPT [claim-setup] e07_claim_forged_setup.json claimed=0fdd55ed recomputed=0fdd55ed us=1979",
+  "ACCEPT [server-setup] e07_claim_honest.json claimed=6d22c951 recomputed=6d22c951 us=20314",
+  "REJECT [server-setup] e07_claim_forged_hash.json claimed=00000000 recomputed=6d22c951 us=760",
+  "REJECT [server-setup] e07_claim_forged_setup.json claimed=0fdd55ed recomputed=6d22c951 us=746"
+ ],
+ "latency": {
+  "A": {
+   "n": 1500,
+   "p50_ms": 0.434,
+   "p95_ms": 0.795,
+   "max_ms": 5.207
+  },
+  "B": {
+   "n": 1500,
+   "p50_ms": 0.002,
+   "p95_ms": 0.011,
+   "max_ms": 0.049
+  }
+ },
+ "startup_windows": {
+  "baseline_s": [
+   1.1020876999828033,
+   0.919315800012555,
+   1.0156438000267372,
+   0.9250527000403963,
+   0.9525059000006877,
+   0.9398250000085682,
+   0.9320358000113629,
+   0.9124229999724776,
+   0.9063483999925666,
+   0.9083910000044852
+  ],
+  "a_s": [
+   1.8051322000101209,
+   1.5959788000327535,
+   1.5850338999880478,
+   1.6231662000063807,
+   1.609546199964825,
+   1.6393826000276022,
+   1.5790673000155948,
+   1.576423300022725,
+   1.5523507000179961,
+   1.5855654000188224
+  ],
+  "b_s": [
+   4.582955299993046,
+   1.0279185000108555,
+   0.9220571999903768,
+   0.9103191000176594,
+   0.9135463000275195,
+   0.9118159000063315,
+   0.9109923999640159,
+   0.9188470999943092,
+   0.9143396000145003,
+   0.907362500031013
+  ],
+  "median_baseline_s": 0.929,
+  "median_a_s": 1.591,
+  "median_b_s": 0.914,
+  "a_added_s": 0.662,
+  "b_added_s": -0.015
+ },
+ "iteration": {
+  "A": {
+   "data_s": [
+    0.0063996000098995864,
+    0.006457700044848025,
+    0.017176699999254197,
+    0.017591600015293807,
+    0.017037400044500828
+   ],
+   "logic_s": [
+    1.3798386999987997,
+    1.7537677999935113,
+    1.3247151999967173,
+    1.3263560000341386,
+    1.4078385999891907
+   ],
+   "median_data_s": 0.017,
+   "median_logic_s": 1.38
+  },
+  "B": {
+   "data_s": [
+    0.045804399996995926,
+    0.01719819998834282,
+    0.01728170004207641,
+    0.017019600025378168,
+    0.017567000002600253
+   ],
+   "logic_s": [
+    0.11346040002536029,
+    0.1162631000042893,
+    0.13322620000690222,
+    0.10590939997928217,
+    0.12334780005039647
+   ],
+   "median_data_s": 0.017,
+   "median_logic_s": 0.116
+  }
+ },
+ "linux_wsl": {
+  "A": [
+   "PASS crit",
+   "PASS no_crit",
+   "PASS bleed_tick",
+   "PASS bleed_expire",
+   "PASS stun_skip",
+   "PASS last_breath",
+   "PASS death_check_dies",
+   "PASS death_check_survives",
+   "PASS bleed_death",
+   "PASS bleed_apply_cap",
+   "PASS stun_apply_then_skip",
+   "PASS reject_own_side",
+   "option A (Godot client -> Java server) cases: 0 failed",
+   "A replay 1 6d22c951",
+   "A replay 2 6d22c951",
+   "A replay 3 6d22c951",
+   "A replay 4 6d22c951",
+   "A replay 5 6d22c951",
+   "A replay 6 6d22c951",
+   "A replay 7 6d22c951",
+   "A replay 8 6d22c951",
+   "A replay 9 6d22c951",
+   "A replay 10 6d22c951"
+  ],
+  "B": [
+   "option B (GDScript rules) cases: 0 failed",
+   "B replay 1 6d22c951",
+   "B replay 2 6d22c951",
+   "B replay 3 6d22c951",
+   "B replay 4 6d22c951",
+   "B replay 5 6d22c951",
+   "B replay 6 6d22c951",
+   "B replay 7 6d22c951",
+   "B replay 8 6d22c951",
+   "B replay 9 6d22c951",
+   "B replay 10 6d22c951",
+   "replay 1 6d22c951",
+   "replay 2 6d22c951",
+   "replay 3 6d22c951",
+   "replay 4 6d22c951",
+   "replay 5 6d22c951",
+   "replay 6 6d22c951",
+   "replay 7 6d22c951",
+   "replay 8 6d22c951",
+   "replay 9 6d22c951",
+   "replay 10 6d22c951"
+  ]
+ }
+}

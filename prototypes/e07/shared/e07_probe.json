@@ -1,0 +1,40 @@
+{
+ "setup": {
+  "seed": 1,
+  "light": 0,
+  "units": [
+   {
+    "id": "p1",
+    "side": 0,
+    "hp": 20,
+    "str": 10,
+    "dex": 10,
+    "lck": 10,
+    "vit": 10,
+    "prot": 0,
+    "dodge": 0,
+    "resist": 0,
+    "weapon": "test_fixed"
+   },
+   {
+    "id": "e1",
+    "side": 1,
+    "hp": 20,
+    "str": 10,
+    "dex": 10,
+    "lck": 10,
+    "vit": 10,
+    "prot": 20,
+    "dodge": 0,
+    "resist": 0,
+    "weapon": "test_fixed"
+   }
+  ]
+ },
+ "commands": [
+  {
+   "skill": "strike",
+   "target": 1
+  }
+ ]
+}
