@@ -1,3 +1,4 @@
 golden (unchanged): 6d22c951
-negative control 1, seed + 1: ef43eb91
-negative control 2, last command dropped: 6d22c951
+negative control 1, seed + 1: ef43eb91  (differs: caught)
+negative control 2, first command dropped: 6d22c951  (differs: caught)
+finding, last command dropped: 6d22c951  (same hash). The golden combat ends before its last command; the last event is "reject:dead", so that command is rejected without changing state. The hash covers state, not the command log.
