@@ -1,0 +1,7 @@
+; E-03 disposable prototype (#18). Not production code.
+config_version=5
+
+[application]
+
+config/name="E-03 combat flow"
+config/features=PackedStringArray("4.7")
