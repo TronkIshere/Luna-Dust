@@ -180,8 +180,8 @@ Synchronised from the GitHub issue:
 - **Status:** DONE
 - **Status detail:** reviewed in an `AI-assisted review (Claude)` PR comment and squash-merged under the owner's batch authorization for #16, #18 and #20 ([#39 comment](https://github.com/TronkIshere/Luna-Dust/issues/39#issuecomment-7078644441)); it is not a GitHub approving review.
 - **Started:** 2026-11-22 (prerequisites #8 and #12 were CLOSED on GitHub)
-- **Branch:** prototype `research/18-p1-gd-e03` (from `758466b`; never merged, kept until the phase gate). Report `docs/18-p1-gd-e03-report` (from `758466b`)
-- **PR:** PR_PLACEHOLDER (report; the PR body links the issue with a closing keyword)
+- **Branch:** prototype `research/18-p1-gd-e03` (from `758466b`; never merged, kept until the phase gate). Report `docs/18-p1-gd-e03-report` (from `758466b`, rebased onto `395dd9b` after #165 merged)
+- **PR:** [#166](https://github.com/TronkIshere/Luna-Dust/pull/166) (report; the PR body links the issue with a closing keyword)
 - **Last verified commit:** `758466b` (`origin/master` when both branches were created; #8 merged and closed); prototype head [`9bb4535`](https://github.com/TronkIshere/Luna-Dust/tree/9bb453590c88652d1b162919d024364a40600ee7/prototypes/e03)
 - **Merged commit:** the squash commit of the report PR, which contains this record. A commit cannot contain its own SHA, so the SHA is recorded in a comment on the issue after the merge. Prototype: not merged, by design
 - **Work completed:** prototype `prototypes/e03/` on the research branch: a combat-flow state machine in typed GDScript (`e03_flow.gd`, engine-light: one state Dictionary, an explicit `"STATE|event" → STATE` table, pure handlers, JSON save/load, SHA-256 state hash); a headless test suite with the 8 agreed cases, table-conformance and orphan-turn invariants after every command, and 3 probes (`e03_tests.gd`); a 6-bug mutation check (`e03_mutate.py`); a driver (`run_e03.py`). Criterion (d) done as a separate commit (`86192d7`). The six-field report [docs/research/experiments/E-03.md](../../research/experiments/E-03.md).
