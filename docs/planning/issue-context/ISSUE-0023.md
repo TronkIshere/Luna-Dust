@@ -179,23 +179,35 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `research/23-p1-rb-e08`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/8 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #8 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #8 are open. Do not create a branch.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0008.md; the documents in §C
+- **Status:** DONE
+- **Started:** 2026-11-23 (#8 closed; [authorization](https://github.com/TronkIshere/Luna-Dust/issues/39#issuecomment-7082559746))
+- **Branch:** prototype `research/23-p1-rb-e08` (from `9fffaa1`, the E-07 prototype; never merged, kept until the phase gate). Report `docs/23-p1-rb-e08-report`
+- **PR:** the report PR (`Closes #23`); the SHA is in the #23 closing comment
+- **Last verified commit:** `501e08c` (`origin/master` when the report branch was created); prototype head `0083842`
+- **Merged commit:** the squash commit of the report PR. A commit cannot contain its own SHA, so it is in the #23 closing comment. Prototype: not merged, by design
+- **Work completed:** `prototypes/e08/run_e08.py`: a replay matrix over the E-07 rules (2 OSs × Java Temurin/Ubuntu OpenJDK × GDScript, 5 cells × 1,000 replays); golden hash `6d22c951` committed first; negative controls; report [E-08](../../research/experiments/E-08.md)
+- **Files changed:** this PR: `docs/research/experiments/E-08.md` (new), this §M. Research branch only: `prototypes/e08/**`
+- **Tests run and results:** `python prototypes/e08/run_e08.py` on AM-1: 5/5 cells PASS, 5,000 replays, 0 mismatches, every hash `6d22c951` ([output](https://github.com/TronkIshere/Luna-Dust/blob/0083842/prototypes/e08/results/e08_run.txt)); negative controls: seed+1 caught, single-command drops caught 20/60 ([output](https://github.com/TronkIshere/Luna-Dust/blob/0083842/prototypes/e08/results/e08_negative_controls.txt)); strict `validate_local.py` 5/5 PASS
+- **AC status:** 8/8 with evidence (table below)
+
+| AC | Status | Evidence |
+|---|---|---|
+| 1. Identical hash across ≥ 1,000 runs per platform | PASS | [E-08 §4.1](../../research/experiments/E-08.md#41-results-raw-output-json): 1,000 per cell, 0 mismatches |
+| 2. Windows vs. Linux hashes match | PASS | [E-08 §4.1](../../research/experiments/E-08.md#41-results-raw-output-json): `6d22c951` on both, Java and GDScript (local run; hosted CI deferred, GITHUB_WORKFLOW §5.2) |
+| 3. Java and GDScript hashes match, or divergence documented | PASS | [E-08 §4.1](../../research/experiments/E-08.md#41-results-raw-output-json): identical |
+| 4. Prototype within scope (branch/commit linked) | PASS | `research/23-p1-rb-e08` @ `0083842` |
+| 5. All agreed test cases executed | PASS | 5 environment × runtime cells, 10 processes each, golden hash committed first |
+| 6. Measured results recorded against the criteria | PASS | [E-08 §4](../../research/experiments/E-08.md#4-measured-result) |
+| 7. Limitations documented | PASS | [E-08 §5](../../research/experiments/E-08.md#5-limitations) |
+| 8. Decision impact documented | PASS | [E-08 §6](../../research/experiments/E-08.md#6-decision-impact). The ADR decision records belong to #35 and #30 |
+
+- **Final interfaces and contracts:** none (an experiment). Re-usable on the research branch: `run_e08.py` (replay matrix) and `golden_hash.txt`
+- **Known limitations / remaining work:** see [E-08 §5](../../research/experiments/E-08.md#5-limitations): Linux is WSL on AM-1; second JVM build on Linux only; integer maths only
+- **Blockers:** none
+- **Decisions made during execution:** none on ADRs. Prototype choices: reuse the E-07 rules unchanged; 10 processes × 100 in-process replays per cell; Ubuntu OpenJDK 25 installed in WSL as the second JVM build
+- **Downstream implications:** #35 ADR-07: integer core + per-command seeding replayed identically across OS, JVM and language; the final-state hash missed 40/60 single-command omissions, so consider hashing the event log too. #30 ADR-01: determinism does not separate A and B. #38 G0: determinism evidence in E-08 §4.1
+- **Next exact action:** none for #23
+- **Recommended next-session reading list:** PROJECT_CONTEXT.md; docs/research/experiments/E-08.md; E-07.md §4.1
 
 ### Upstream change notices
 
@@ -205,4 +217,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-23 | Done directly, without sub-agents: E-08 matrix on the E-07 rules, 5 × 1,000 replays, 0 mismatches; negative controls; report and §M. |
