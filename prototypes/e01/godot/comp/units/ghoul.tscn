@@ -18,3 +18,4 @@ power = 4
 
 [node name="Brain" type="Node" parent="."]
 script = ExtResource("4")
+attacks_when_hurt = 2
