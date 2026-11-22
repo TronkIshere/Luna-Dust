@@ -177,23 +177,36 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `research/19-p1-gd-e04`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/8 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #8 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #8 are open. Do not create a branch.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0008.md; the documents in §C
+- **Status:** BLOCKED
+- **Status note:** report PR merged under the owner's batch authorization for #22, #19 and #15 ([#39 comment](https://github.com/TronkIshere/Luna-Dust/issues/39#issuecomment-7080589651)); the PR review is an `AI-assisted review (Claude)` comment, not a GitHub approving review. Criterion (c), the feel rating, needs human raters and is PENDING, so AC 3 and AC 5 are open and #19 stays OPEN for the owner (authorization limit).
+- **Started:** 2026-11-22 (#8 closed on GitHub; soft prerequisites #12 and #18 closed)
+- **Branch:** prototype `research/19-p1-gd-e04` (from `3599ab6`; never merged, kept until the phase gate). Report `docs/19-p1-gd-e04-report` (from `3599ab6`, rebased onto `1205f65` after #169 merged)
+- **PR:** the report PR (`Refs #19`), linked from the #19 comments
+- **Last verified commit:** `3599ab6` (`origin/master` when both branches were created); prototype head [`fbe875a`](https://github.com/TronkIshere/Luna-Dust/tree/fbe875a7808828d35f14256ea6bff0d93a379a83/prototypes/e04) (code `4351c9d`, control fix `a648bf4`)
+- **Merged commit:** the squash commit of the report PR, which contains this record; a commit cannot contain its own SHA, so it is recorded in a comment on #19 after the merge. Prototype: not merged, by design
+- **Work completed:** prototype `prototypes/e04/` on the research branch: engine-light rules (`e04_rules.gd`, own seeded RNG, ordered `seq` events handed out as copies, SHA-256 state hash), an EventPlayer (`e04_player.gd`), a feedback stage (`e04_stage.gd`: attack animation, hit-stop, camera shake, flash, floating numbers, particles, death animation, 4× via one presentation clock, skip and mid-replay skip, own VFX RNG), a headless suite (`e04_tests.gd`), 7 negative controls (`e04_mutate.py`), a driver (`run_e04.py`), a playable scene (`e04_main.tscn`) with a Windows export preset. The six-field report [E-04](../../research/experiments/E-04.md) with 3 captures in `docs/research/experiments/E-04/`.
+- **Files changed:** this PR: `docs/research/experiments/E-04.md` (new), `docs/research/experiments/E-04/e04-{hit,death,victory}.png` (new, 10–15 KB each), this §M. Research branch only: `prototypes/e04/**`.
+- **Tests run and results:** `python prototypes/e04/run_e04.py baseline` at `a648bf4`: 100 seeds × 4 agreed modes (+ skip_mid probe) = 500 runs, 0 hash mismatches, 0 dropped, 0 duplicated, 0 timeouts, 0 orphan nodes, 1302/1302 events per mode; negative controls 7/7 caught ([log](https://github.com/TronkIshere/Luna-Dust/blob/fbe875a7808828d35f14256ea6bff0d93a379a83/prototypes/e04/results/e04_results_baseline.txt)). Playable export `--export-release "Windows Desktop"` and its capture run: exit 0. On this branch: `python scripts/ci/validate_local.py` (strict, no `--defer-godot`) and `python scripts/planning/issue_context.py check --issue 19`, outputs in the PR.
+- **AC status:** 6/8 with evidence; AC 3 and AC 5 PENDING (human feel rating).
+
+| AC | Status | Evidence / what is needed |
+|---|---|---|
+| 1. Identical state hash with effects on, off, 4×, skipped, ≥ 100 seeded runs | PASS | [E-04 §4](../../research/experiments/E-04.md#4-measured-result): 400 runs, 0 mismatches against a presentation-free reference; results log linked there |
+| 2. No event dropped or duplicated (event count check) | PASS | [E-04 §4](../../research/experiments/E-04.md#4-measured-result): 1302/1302 events per mode, 0 dropped, 0 duplicated; controls M4/M5 show the check fails when it should ([§4.2](../../research/experiments/E-04.md#42-do-the-checks-catch-bugs-negative-controls)) |
+| 3. Feel rated, ratings and average recorded against the agreed threshold | **PENDING** | Needs ≥ 3 raters, ≥ 1 outside the team, each ≥ 5 attacks, score 1–5, pass mean ≥ 4.0 ([E-04 §4.4](../../research/experiments/E-04.md#44-criterion-c-how-the-raters-run-it-and-what-they-rate)). Claude does not rate |
+| 4. Prototype within scope (branch/commit linked) | PASS | [`research/19-p1-gd-e04`](https://github.com/TronkIshere/Luna-Dust/tree/research/19-p1-gd-e04/prototypes/e04) @ `fbe875a`; scope in [E-04 §2](../../research/experiments/E-04.md#2-scope-hard-limit-as-built) |
+| 5. All test cases of the agreed criteria executed | **PENDING** | (a) and (b) executed (recorded local run; "CI" means GITHUB_WORKFLOW §5.2). (c) needs the raters |
+| 6. Measured results recorded against the criteria | PASS | [E-04 §4](../../research/experiments/E-04.md#4-measured-result): (a) PASS, (b) PASS, (c) recorded as PENDING, not as a pass |
+| 7. Limitations documented | PASS | [E-04 §5](../../research/experiments/E-04.md#5-limitations) |
+| 8. Decision impact documented | PASS (documented) | [E-04 §6](../../research/experiments/E-04.md#6-decision-impact): presentation pattern (R-3, #37), ADR-03 (#32), ADR-07 (#35), ADR-01 neutral, ADR-02 weak. Nothing is decided, so no decision-record entry |
+
+- **Final interfaces and contracts:** none (an experiment). Re-usable on the research branch: the rules → `seq` event list → EventPlayer → stage pattern, the per-mode reference-hash and event-count suite, and the negative-control driver. Inputs to ADR-03, not a contract.
+- **Known limitations / remaining work:** see [E-04 §5](../../research/experiments/E-04.md#5-limitations). Remaining: criterion (c) feel rating by human raters (closes AC 3 and AC 5).
+- **Blockers:** criterion (c) needs ≥ 3 human raters including 1 outside the team (owner to arrange); instructions in E-04 §4.4 and the #19 comment.
+- **Decisions made during execution:** none on ADRs. Prototype choices: "effects off" keeps the attack and death animations (only feedback effects off); fast-forward is a toggle applied from the next replay; tests run at `--fixed-fps 60`; the playable build's VFX RNG is unseeded. Deviation: the PR uses `Refs #19`, not `Closes #19` (AC 3 and AC 5 open).
+- **Downstream implications:** #32 ADR-03: events need a gap-free `seq` and every value the presenter shows (`amount`, `miss`, `crit`, `hp_after`). #35 ADR-07: the rules own an explicitly seeded RNG instance that presentation cannot reach (Godot RNG instances start random); its position belongs in the state hash. #37 baseline: R-3 REC-1 to REC-5 held; hand events to presentation as copies; test against a presentation-free reference; headless Godot tests need a watchdog and a verdict line. #38 G0: the playable scene and captures are available for look-and-feel review.
+- **Next exact action:** owner arranges the feel rating (E-04 §4.4): ≥ 3 raters incl. 1 outside the team post their scores on #19; then record them in E-04 §4 (c) and this §M, and the owner decides on closing #19.
+- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this §M; docs/research/experiments/E-04.md; RESEARCH_AND_REFERENCE_PLAN §5.1 E-04
 
 ### Upstream change notices
 
@@ -203,4 +216,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-22 | Prototype built and measured on `research/19-p1-gd-e04` (500 runs, 0 failures, 7/7 controls); report E-04 and this §M via the docs PR; criterion (c) PENDING, status BLOCKED. A first session stopped after reading (usage limit); work restarted from `3599ab6` |
