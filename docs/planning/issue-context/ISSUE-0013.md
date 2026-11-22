@@ -176,23 +176,24 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `research/13-p1-be-r4`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/5 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #9 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #9 are open. Do not create a branch.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0009.md; the documents in §C
+- **Status:** DONE
+- **Status detail:** research note written from the seven VERIFIED R-4 references in RESEARCH_AND_REFERENCE_PLAN §4, plus godot-docs (a VERIFIED R-1 reference) for the Godot HTTP client side. Reviewed in an AI-assisted review (Claude) on PR #162 and squash-merged; review, merge and close are covered by the owner's P1 instruction ([#39 comment](https://github.com/TronkIshere/Luna-Dust/issues/39#issuecomment-7078400172)). The review is never a GitHub approving review.
+- **Started:** 2026-11-22
+- **Branch:** `research/13-p1-be-r4` (kept after merge per GITHUB_WORKFLOW §6.4)
+- **PR:** [#162](https://github.com/TronkIshere/Luna-Dust/pull/162) (`Closes #13`)
+- **Last verified commit:** `e65c457` (`origin/master` at branch time; #9 closed)
+- **Merged commit:** the squash commit of the PR. A commit cannot contain its own SHA, so the SHA is in the #13 closing comment.
+- **Work completed:** read the source of all seven R-4 references at their §4 commits via read-only `gh api` (spring-boot `ebb5e11c70c5`, spring-security `e6c3aab332a7`, testcontainers-java `9f7ada889f53`, flyway `106acda188f7`, mage `7fecba4e6f6c`, lila `1f25f6ae9108` study-only and described in prose only, fineract `f8f1da6042cf`), plus godot-docs `0f8142bf7252` networking pages. The note answers all 9 R-4 questions with file citations. It adds a guarantee-boundary table (database / application / client, 12 concerns), a framework comparison table for ADR-08, one §3 record per reference with Learn / Do-not-copy rows, REC-1…REC-7, considerations for ADR-01/ADR-05 with no recommendation, and open doubts mapped to E-10/E-11. No code was reproduced.
+- **Files changed:** `docs/research/R-4_JAVA_BACKEND.md` (new), this document (§M).
+- **Tests run and results:** `python scripts/ci/validate_local.py` (strict, Godot 4.7.2 included, no `--defer-godot`) gave 5/5 PASS, exit 0. `python scripts/planning/issue_context.py check --issue 13` gave 0 errors. The full output is in the PR body.
+- **AC status:** 5/5 verified by document inspection — AC1 [§1](../../research/R-4_JAVA_BACKEND.md#1-answers-to-the-r-4-questions) Q1–Q9 each cite verified `owner/repo@sha:path`; AC2 [§2](../../research/R-4_JAVA_BACKEND.md#2-guarantee-boundary-table-database-vs-application-vs-client) guarantee-boundary table; AC3 [§3](../../research/R-4_JAVA_BACKEND.md#3-framework-comparison-input-to-the-adr-08-tentative-recommendation) framework comparison feeding REC-1; AC4 [§7](../../research/R-4_JAVA_BACKEND.md#7-open-doubts--experiments) doubts → E-10 (a)/(b), E-11 (a)–(d), plus per-record lines; AC5 [§4](../../research/R-4_JAVA_BACKEND.md#4-research-records-research_and_reference_plan-3-template) records follow the §3 fields, all sources VERIFIED.
+- **Final interfaces and contracts:** none (research note). The §2 guarantee table and REC-6 (problem+json on every path, retry and resume rules) are hypotheses for E-10/E-11 and input to ADR-03 (#32). They are not a contract.
+- **Known limitations / remaining work:** Quarkus/Micronaut/Javalin have no VERIFIED reference, so the comparison is one-sided. No reference models inventory. The Fineract uniqueness constraint is inferred from its exception handling, not seen in DDL. Testcontainers' PostgreSQL runs with `fsync=off`, which affects how E-10 injects crashes. Nothing was run.
+- **Blockers:** none
+- **Decisions made during execution:** none (no ADR or owner decision touched). Using godot-docs (an R-1 VERIFIED reference) for the client side is a documented source choice; RESEARCH_AND_REFERENCE_PLAN.md is untouched.
+- **Downstream implications:** #25 E-10: REC-3/REC-4/REC-7 and note §7 doubts (one-transaction key vs. pre-inserted key, `fsync=off`, isolation, sum-to-zero). #26 E-11: REC-5/REC-6 and §7 doubts (single-flight queue, timeouts, refresh rotation, 401/403 schema, number precision). #37 baseline: REC-1 (tentative ADR-08 input: Spring Boot, alternatives unstudied), REC-7. #30 ADR-01 / #34 ADR-05: note §6 considerations only, no recommendation. #79/#80/#81 (P5 ADR-08/06/11): REC-1/REC-2/REC-4/REC-5. #39 gate: evidence for R-4.
+- **Next exact action:** none for #13. Consumers (#25, #26, #30, #34, #37) read note §2, §5–§7.
+- **Recommended next-session reading list:** PROJECT_CONTEXT.md; docs/research/R-4_JAVA_BACKEND.md §2, §5–§7
 
 ### Upstream change notices
 
@@ -202,4 +203,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-22 | Branched `research/13-p1-be-r4` from `e65c457`; read the seven VERIFIED R-4 references (+ godot-docs networking) read-only; wrote the R-4 note; strict local validation; PR opened, AI-assisted review, squash-merge, #13 closed, #30/#39 notified. |
