@@ -99,9 +99,13 @@ public final class E07Rules {
         int roll = i(w, "min") + r.below(i(w, "max") - i(w, "min") + 1);
         int dmg = Math.max(1, roll * i(skill, "pct") * (100 + 3 * mod(a.str)) / 10000);
         if (crit) dmg = dmg * 3 / 2;
+        Status wk = a.get("weaken"); // Weaken: -25 % per stack after crit, before PROT; one turn per hit
+        boolean wkExpired = false;
+        if (wk != null) { dmg = Math.max(1, dmg * (100 - 25 * wk.stacks) / 100); if (--wk.turns <= 0) { a.statuses.remove(wk); wkExpired = true; } }
         int p = clamp(t.prot, 0, 60);
         dmg = (dmg * (100 - p) + 99) / 100;
         ev.add("hit:" + a.id + ":" + t.id + ":" + dmg + ":" + (crit ? 1 : 0));
+        if (wkExpired) ev.add("expire:" + a.id + ":weaken");
         boolean pending = damage(t, dmg, ev);
         for (Object eo : (List<?>) ((Map<?, ?>) skill).get("effects")) {
             if (t.dead) break;

@@ -1,0 +1,3 @@
+PASS weaken_reduces_and_expires
+PASS hex_applies_weaken
+option A (Godot client -> Java server) cases: 0 failed
