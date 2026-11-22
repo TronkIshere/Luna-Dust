@@ -170,12 +170,13 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN REVIEW
+- **Status:** DONE
+- **Status detail:** reviewed in an `AI-assisted review (Claude)` PR comment on [#157](https://github.com/TronkIshere/Luna-Dust/pull/157) and squash-merged under the owner's P1 authorization ([#39 comment](https://github.com/TronkIshere/Luna-Dust/issues/39#issuecomment-7077770287)); it is not a GitHub approving review.
 - **Started:** 2026-11-22
 - **Branch:** `research/11-p1-gd-r2` (kept after merge per GITHUB_WORKFLOW §6.4)
-- **PR:** pending
+- **PR:** [#157](https://github.com/TronkIshere/Luna-Dust/pull/157) (`Closes #11`)
 - **Last verified commit:** `8718878` (`origin/master` at branch time; #9 merged and closed)
-- **Merged commit:** —
+- **Merged commit:** the squash commit of PR #157, which contains this record. A commit cannot contain its own SHA, so the SHA is in the #11 closing comment.
 - **Work completed:** wrote [R-2_RPG_SYSTEMS.md](../../research/R-2_RPG_SYSTEMS.md): topic coverage table with `owner/repo@sha:path` citations (§1); eight §3-template records (§2), Godot in depth: GDQuest Open RPG, SelinaDev roguelike, ramaureirac tactical RPG; focused: HopeMetal, GLoot; Java secondary: Shattered Pixel Dungeon (GPL, described only), XMage, Forge (GPL, described only); a format-neutral skills/statuses data model sketch labelled PROPOSAL for E-02/E-05 (§3); implications (§4). Source read read-only at the §4 commits via `gh api .../contents/PATH?ref=SHA`; no code copied.
 - **Files changed:** `docs/research/R-2_RPG_SYSTEMS.md` (new), this document (§M).
 - **Tests run and results:** `python scripts/ci/validate_local.py` (strict, Godot 4.7.2 found at `C:\Tools\Godot`): 5/5 PASS; `python scripts/planning/issue_context.py check --issue 11`: 0 errors / 0 warnings.
@@ -185,7 +186,7 @@ Synchronised from the GitHub issue:
 - **Blockers:** none
 - **Decisions made during execution:** none (no ADR or owner decision touched; ADR-04 format left open).
 - **Downstream implications:** #30 `P1-ADR-01`: Godot references couple rules to nodes/awaits/frame loops; B/C need a node-free rules core (§4). #17 `P1-GD-E02` and #20 `P1-GD-E05` may start from the §3 field list. ADR-07: no reference has a seeded RNG or defined tick order. #39 gate: R-2 note exists.
-- **Next exact action:** after merge: fill Merged commit, set DONE.
+- **Next exact action:** none for #11. Consumers: #30, #17, #20, #39.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this §M; R-2_RPG_SYSTEMS.md §3–§4
 
 ### Upstream change notices
@@ -196,4 +197,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| 2026-11-22 | Branched `research/11-p1-gd-r2` from `8718878`; read R-2 §4 sources at their commits; wrote R-2 note with PROPOSAL data model; strict validation 5/5 PASS; PR opened. |
+| 2026-11-22 | Branched `research/11-p1-gd-r2` from `8718878`; read R-2 §4 sources at their commits; wrote R-2 note with PROPOSAL data model; strict validation 5/5 PASS; PR #157 reviewed (AI-assisted) and squash-merged; #11 closed; #30 and #39 notified. |
