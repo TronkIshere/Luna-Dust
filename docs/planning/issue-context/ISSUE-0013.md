@@ -177,10 +177,10 @@ Synchronised from the GitHub issue:
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
 - **Status:** DONE
-- **Status detail:** research note written from the seven VERIFIED R-4 references in RESEARCH_AND_REFERENCE_PLAN §4, plus godot-docs (a VERIFIED R-1 reference) for the Godot HTTP client side. Reviewed in an AI-assisted review (Claude) on the PR and squash-merged; review, merge and close are covered by the owner's P1 instruction ([#39 comment](https://github.com/TronkIshere/Luna-Dust/issues/39#issuecomment-7078400172)). The review is never a GitHub approving review.
+- **Status detail:** research note written from the seven VERIFIED R-4 references in RESEARCH_AND_REFERENCE_PLAN §4, plus godot-docs (a VERIFIED R-1 reference) for the Godot HTTP client side. Reviewed in an AI-assisted review (Claude) on PR #162 and squash-merged; review, merge and close are covered by the owner's P1 instruction ([#39 comment](https://github.com/TronkIshere/Luna-Dust/issues/39#issuecomment-7078400172)). The review is never a GitHub approving review.
 - **Started:** 2026-11-22
 - **Branch:** `research/13-p1-be-r4` (kept after merge per GITHUB_WORKFLOW §6.4)
-- **PR:** opened from `research/13-p1-be-r4` with `Closes #13`; the number and link are in the #13 closing comment
+- **PR:** [#162](https://github.com/TronkIshere/Luna-Dust/pull/162) (`Closes #13`)
 - **Last verified commit:** `e65c457` (`origin/master` at branch time; #9 closed)
 - **Merged commit:** the squash commit of the PR. A commit cannot contain its own SHA, so the SHA is in the #13 closing comment.
 - **Work completed:** read the source of all seven R-4 references at their §4 commits via read-only `gh api` (spring-boot `ebb5e11c70c5`, spring-security `e6c3aab332a7`, testcontainers-java `9f7ada889f53`, flyway `106acda188f7`, mage `7fecba4e6f6c`, lila `1f25f6ae9108` study-only and described in prose only, fineract `f8f1da6042cf`), plus godot-docs `0f8142bf7252` networking pages. The note answers all 9 R-4 questions with file citations. It adds a guarantee-boundary table (database / application / client, 12 concerns), a framework comparison table for ADR-08, one §3 record per reference with Learn / Do-not-copy rows, REC-1…REC-7, considerations for ADR-01/ADR-05 with no recommendation, and open doubts mapped to E-10/E-11. No code was reproduced.
