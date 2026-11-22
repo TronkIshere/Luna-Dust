@@ -184,7 +184,7 @@ Synchronised from the GitHub issue:
 - **Status:** BLOCKED
 - **Status note:** prototype, measurements and report done; the report PR is reviewed (AI-assisted review (Claude)) and merged under the owner's batch authorization ([record](https://github.com/TronkIshere/Luna-Dust/issues/39#issuecomment-7078644441)). #16 stays OPEN: AC 3 and AC 5 need the 3-member team readability rubric (criterion c), which Claude cannot give. The owner decides on the open ACs.
 - **Started:** 2026-11-22 (#8 closed; batch authorization [#39 comment](https://github.com/TronkIshere/Luna-Dust/issues/39#issuecomment-7078644441))
-- **Branch:** prototype `research/16-p1-gd-e01` (from `758466b`; never merged, kept until the phase gate). Report `docs/16-p1-gd-e01-report` (from `758466b`)
+- **Branch:** prototype `research/16-p1-gd-e01` (from `758466b`; never merged, kept until the phase gate). Report `docs/16-p1-gd-e01-report` (from `758466b`, rebased onto `395dd9b` after #165 merged)
 - **PR:** [#167](https://github.com/TronkIshere/Luna-Dust/pull/167) (report, `Refs #16`)
 - **Last verified commit:** `758466b` (`origin/master` when both branches were created); prototype head [`fafe528`](https://github.com/TronkIshere/Luna-Dust/tree/fafe528833b54c5cfc66ffce6d3e6338bbc84db0/prototypes/e01), measured at `70e86e7`
 - **Merged commit:** the squash commit of the report PR (a commit cannot contain its own SHA; the SHA is in the merge-record comment on #16). Prototype: not merged, by design
