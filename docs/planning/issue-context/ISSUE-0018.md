@@ -177,23 +177,36 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `research/18-p1-gd-e03`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/8 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #8 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #8 are open. Do not create a branch.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0008.md; the documents in §C
+- **Status:** DONE
+- **Status detail:** reviewed in an `AI-assisted review (Claude)` PR comment and squash-merged under the owner's batch authorization for #16, #18 and #20 ([#39 comment](https://github.com/TronkIshere/Luna-Dust/issues/39#issuecomment-7078644441)); it is not a GitHub approving review.
+- **Started:** 2026-11-22 (prerequisites #8 and #12 were CLOSED on GitHub)
+- **Branch:** prototype `research/18-p1-gd-e03` (from `758466b`; never merged, kept until the phase gate). Report `docs/18-p1-gd-e03-report` (from `758466b`)
+- **PR:** PR_PLACEHOLDER (report; the PR body links the issue with a closing keyword)
+- **Last verified commit:** `758466b` (`origin/master` when both branches were created; #8 merged and closed); prototype head [`9bb4535`](https://github.com/TronkIshere/Luna-Dust/tree/9bb453590c88652d1b162919d024364a40600ee7/prototypes/e03)
+- **Merged commit:** the squash commit of the report PR, which contains this record. A commit cannot contain its own SHA, so the SHA is recorded in a comment on the issue after the merge. Prototype: not merged, by design
+- **Work completed:** prototype `prototypes/e03/` on the research branch: a combat-flow state machine in typed GDScript (`e03_flow.gd`, engine-light: one state Dictionary, an explicit `"STATE|event" → STATE` table, pure handlers, JSON save/load, SHA-256 state hash); a headless test suite with the 8 agreed cases, table-conformance and orphan-turn invariants after every command, and 3 probes (`e03_tests.gd`); a 6-bug mutation check (`e03_mutate.py`); a driver (`run_e03.py`). Criterion (d) done as a separate commit (`86192d7`). The six-field report [docs/research/experiments/E-03.md](../../research/experiments/E-03.md).
+- **Files changed:** this PR: `docs/research/experiments/E-03.md` (new), this §M. Research branch only: `prototypes/e03/**`.
+- **Tests run and results:** on the research branch, `python prototypes/e03/run_e03.py baseline` at `5143f4f`: 11/11 tests, 1945 checks, 0 failed, mutants 6/6 caught; `python prototypes/e03/run_e03.py round_phase` at `86192d7`: 12/12 tests, 2013 checks, 0 failed, mutants 6/6 caught ([logs](https://github.com/TronkIshere/Luna-Dust/tree/9bb453590c88652d1b162919d024364a40600ee7/prototypes/e03/results)). `git diff --stat 5143f4f..86192d7`: 2 files, 38 insertions, 0 deletions. On this branch: `python scripts/ci/validate_local.py` (strict, no `--defer-godot`) 5/5 PASS and `python scripts/planning/issue_context.py check --issue 18` 0 errors, outputs in the PR.
+- **AC status:** 8/8 with evidence.
+
+| AC | Status | Evidence |
+|---|---|---|
+| 1. Scripted scenarios complete without orphan turns (automated test) | PASS | [E-03 §4.1](../../research/experiments/E-03.md#41-the-flow-baseline-8-states-10-transitions): `test_2`, `test_3`, `test_4`, `test_6`; the orphan-turn invariant runs after every command in every test |
+| 2. Serialise and restore mid-round, identical continuation | PASS | [E-03 §4.2](../../research/experiments/E-03.md#42-save-and-restore-mid-round-case-8-ac-2): 9/9 save points (5 mid-round) give the uninterrupted final hash; reviewer verification is the AI-assisted review comment on the PR |
+| 3. Start-of-round phase without restructuring (diff linked) | PASS | [`86192d7`](https://github.com/TronkIshere/Luna-Dust/commit/86192d7bcf04d7c8e227607a8d09320decd18b4b), [E-03 §4.3](../../research/experiments/E-03.md#43-adding-the-start-of-round-phase-criterion-d-ac-3): 0 transitions modified, 3 added, 2 files, 0 deletions |
+| 4. Prototype within scope (branch/commit linked) | PASS | [`research/18-p1-gd-e03`](https://github.com/TronkIshere/Luna-Dust/tree/research/18-p1-gd-e03/prototypes/e03) @ `9bb4535`; scope table [E-03 §2](../../research/experiments/E-03.md#2-scope-hard-limit-as-built) |
+| 5. All agreed test cases executed | PASS | `test_1` … `test_8` PASS in both run logs; "CI" means recorded local runs (GITHUB_WORKFLOW §5.2) |
+| 6. Measured results recorded against the criteria | PASS | [E-03 §4](../../research/experiments/E-03.md#4-measured-result): (a) 8/8, (b), (c), (d) PASS with raw numbers and commands |
+| 7. Limitations documented | PASS | [E-03 §5](../../research/experiments/E-03.md#5-limitations) |
+| 8. Decision impact documented | PASS (documented) | [E-03 §6](../../research/experiments/E-03.md#6-decision-impact): informs ADR-01 (#30), ADR-03 (#32), ADR-02 (#31), the combat baseline. Nothing is decided, so there is no decision-record entry |
+
+- **Final interfaces and contracts:** none (an experiment). Re-usable on the research branch: the transition-table pattern (`"STATE|event" → STATE`, `fire()` as the only entry point, rest states `SETUP`/`AWAIT_COMMAND`/`ENDED`), the command set (`start`, `act {actor, action, target}`, `retreat`) and the ordered event types (`round_started`, `turn_started`, `hit`, `unit_died`, `turn_ended`, `round_ended`, `combat_ended`, with `seq`). These are inputs to ADR-03, not a contract.
+- **Known limitations / remaining work:** see [E-03 §5](../../research/experiments/E-03.md#5-limitations): no AI, statuses or randomness; GDScript only (no Java run); the (d) design was chosen knowing the criterion; hashes are version-specific; old-save restore untested; mutual-wipe and retreat rules are prototype choices for the design owner.
+- **Blockers:** none
+- **Decisions made during execution:** none on ADRs. Prototype choices: turn order speed desc then ID asc, recomputed from living units; resolution atomic inside one `fire()`; mutual wipe = defeat; start-of-round phase as a detour out of `SELECT_ACTOR`; `MAX_AUTO_STEPS` = 100 bound on the automatic loop; ints restored after JSON load (shortcut marked in code).
+- **Downstream implications:** #30 ADR-01: the flow is plain data plus pure functions (about 230 lines) and fits A, B or C; option B needs identical tie-break, integer typing and canonical JSON on both sides, and (commands → final hash) pairs are a usable conformance-vector shape. #32 ADR-03: 3 commands and 7 ordered ID-only event types were enough; JSON integers must be typed explicitly (Godot parses all numbers as floats). #31 ADR-02: typed GDScript sufficed. ADR-07: state hashes are only comparable within one flow version. Baseline (#37): payload guards are a separate layer from the table; the automatic loop needs a step bound.
+- **Next exact action:** none for #18. Consumers: #30, #31 (and #32, #37 as readers).
+- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this §M; docs/research/experiments/E-03.md; RESEARCH_AND_REFERENCE_PLAN §5.1 E-03
 
 ### Upstream change notices
 
@@ -203,4 +216,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-22 | Branch `research/18-p1-gd-e03` from `758466b`: prototype `5143f4f`, baseline results `5478adc`, start-of-round phase `86192d7`, results `9bb4535` (12/12 tests, 6/6 mutants). Report branch `docs/18-p1-gd-e03-report` from `758466b`: E-03.md and this §M; AI-assisted review, merge and closure under the #39 authorization. |
