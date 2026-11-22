@@ -1,0 +1,89 @@
+{
+	"acted": [
+		"p1"
+	],
+	"actor": "e2",
+	"events": [
+		{
+			"round": 1,
+			"seq": 1,
+			"type": "round_started"
+		},
+		{
+			"seq": 2,
+			"type": "turn_started",
+			"unit": "p1"
+		},
+		{
+			"amount": 6,
+			"hp": 0,
+			"seq": 3,
+			"source": "p1",
+			"type": "hit",
+			"unit": "e1"
+		},
+		{
+			"seq": 4,
+			"type": "unit_died",
+			"unit": "e1"
+		},
+		{
+			"amount": 4,
+			"hp": 6,
+			"seq": 5,
+			"source": "p1",
+			"type": "hit",
+			"unit": "p1"
+		},
+		{
+			"seq": 6,
+			"type": "turn_ended",
+			"unit": "p1"
+		},
+		{
+			"seq": 7,
+			"type": "turn_started",
+			"unit": "e2"
+		}
+	],
+	"outcome": "",
+	"pending": {},
+	"phase": "AWAIT_COMMAND",
+	"round": 1,
+	"seq": 7,
+	"transitions": [
+		"SETUP|start|ROUND_START",
+		"ROUND_START|order_ready|SELECT_ACTOR",
+		"SELECT_ACTOR|actor_selected|AWAIT_COMMAND",
+		"AWAIT_COMMAND|act|RESOLVING",
+		"RESOLVING|resolved|TURN_END",
+		"TURN_END|next_turn|SELECT_ACTOR",
+		"SELECT_ACTOR|actor_selected|AWAIT_COMMAND"
+	],
+	"units": {
+		"e1": {
+			"atk": 2,
+			"hp": 0,
+			"side": "enemy",
+			"spd": 4
+		},
+		"e2": {
+			"atk": 2,
+			"hp": 8,
+			"side": "enemy",
+			"spd": 3
+		},
+		"p1": {
+			"atk": 3,
+			"hp": 6,
+			"side": "party",
+			"spd": 5
+		},
+		"p2": {
+			"atk": 2,
+			"hp": 10,
+			"side": "party",
+			"spd": 3
+		}
+	}
+}
