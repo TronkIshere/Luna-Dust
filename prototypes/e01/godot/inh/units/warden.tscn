@@ -7,3 +7,4 @@ script = ExtResource("1")
 side = &"party"
 max_hp = 30
 power = 6
+armor = 2
