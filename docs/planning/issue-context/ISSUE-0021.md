@@ -168,23 +168,44 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `research/21-p1-art-e06`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/8 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #8 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #8 are open. Do not create a branch.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0008.md; the documents in §C
+- **Status:** BLOCKED
+- **Status note:** the report PR is in review or merged (see PR). AC 2, AC 3 and the rubric part of AC 5 need the owner or team; #21 stays open.
+- **Started:** 2026-11-22 (#8 closed; batch authorization [#39 comment](https://github.com/TronkIshere/Luna-Dust/issues/39#issuecomment-7077770287))
+- **Branch:** prototype `research/21-p1-art-e06` (from `8718878`; never merged, kept until the phase gate). Report `docs/21-p1-art-e06-report` (from `e894189`)
+- **PR:** report PR (`Refs #21`, not `Closes`), see the #21 timeline
+- **Last verified commit:** `e894189` (`origin/master` when the report branch was created); prototype head [`d61e8f5`](https://github.com/TronkIshere/Luna-Dust/tree/d61e8f51a6bd347bd2244a03b86fdc2b9f88bca7/prototypes/e06) (code [`4b8e06a`](https://github.com/TronkIshere/Luna-Dust/commit/4b8e06ae19fa2ff836b806dcfb3e67ea7ca2b6a8))
+- **Merged commit:** the squash commit of the report PR (the merge record on the PR holds the SHA). Prototype: not merged, by design
+- **Work completed:**
+  - The disposable mood piece in `prototypes/e06/` on the research branch: TileMapLayer room with occluders, lantern and brazier lights with hard shadows, 4 light states (keys `1`–`4` or `--state=`), a fog shader, GPU particles, a camera, a character and an enemy at 16×24 and 32×48, 640×360 integer-scaled, procedural placeholder art.
+  - Captures of all 4 light states.
+  - 15 × 70 s frame-time runs of the release export, by the §5.0 method: Forward+, Mobile and Compatibility on the iGPU, plus two dGPU references.
+  - The six-field report [docs/research/experiments/E-06.md](../../research/experiments/E-06.md).
+  - Environment: the Windows x86_64 Godot 4.7.2 export templates were added to AM-1 from the official `.tpz` (SHA-512 matches `scripts/ci/godot-4.7.2.sha512`), needed for the §5.0 release export.
+- **Files changed:** this PR: `docs/research/experiments/E-06.md`, `docs/research/experiments/E-06/e06-{bright,dim,dark,pitch}.png`, this §M. Research branch only: `prototypes/e06/**`.
+- **Tests run and results:**
+  - E-06 (b) bench: `e06.exe --fullscreen [renderer flags] -- --bench=<csv>`, then `python prototypes/e06/analyze.py` (includes an assert self-check). Results are in [E-06 §4.2](../../research/experiments/E-06.md#42-frame-rate-on-am-1-proxy-50-method).
+  - Captures: `e06.exe --gpu-index 1 -- --state=<s> --capture=<png>`, all 4 exit 0.
+  - `python scripts/ci/validate_local.py` (strict) and `python scripts/planning/issue_context.py check --issue 21`: outputs in the PR.
+- **AC status:** 5/8 with evidence (AC 1, 4, 6, 7, 8). AC 2, AC 3 and AC 5 are PENDING.
+
+| AC | Status | Evidence / what is needed |
+|---|---|---|
+| 1. All 4 light states in a capture | PASS | [E-06 §4.1](../../research/experiments/E-06.md#41-captures-of-the-4-light-states-ac-1) |
+| 2. Frame rate on the minimum target PC meets the threshold | **PENDING** | AM-1 proxy only: worst of 3 runs, 398.1 fps average / 241.0 fps 1 % low (Forward+, iGPU) = **LIMITATION**, not a pass. Needs the §5.0 method run on a machine at the §5.0 minimum spec (owner) |
+| 3. Creative-lead review against GDD §10 | **PENDING** | Needs a review comment from the creative lead (owner role). Claude cannot claim it |
+| 4. Prototype within scope (branch/commit linked) | PASS | [`research/21-p1-art-e06`](https://github.com/TronkIshere/Luna-Dust/tree/research/21-p1-art-e06/prototypes/e06) @ `4b8e06a`; scope table in [E-06 §2](../../research/experiments/E-06.md#2-scope-hard-limit-as-built) |
+| 5. All test cases of the agreed criteria executed | **PENDING** | (b) executed (AM-1 proxy) and (c) recorded. (a), the team rubric, needs the 3 team members' scores. "CI" means local validation (GITHUB_WORKFLOW §5.2) |
+| 6. Measured results recorded against the criteria | PASS | [E-06 §4](../../research/experiments/E-06.md#4-measured-result) (raw data linked) |
+| 7. Limitations documented | PASS | [E-06 §5](../../research/experiments/E-06.md#5-limitations) |
+| 8. Decision impact documented | PASS (documented) | [E-06 §6](../../research/experiments/E-06.md#6-decision-impact). No decision is made, so no decision-record entry exists; G0 is the owner's (#38) |
+
+- **Final interfaces and contracts:** none (an experiment). Re-usable outputs are the bench harness and the §5.0 analysis (`prototypes/e06/main.gd --bench`, `analyze.py`) on the research branch.
+- **Known limitations / remaining work:** see [E-06 §5](../../research/experiments/E-06.md#5-limitations). Remaining: the team rubric (a), the minimum-spec measurement (b), the creative-lead review (AC 3).
+- **Blockers:** owner/team inputs for AC 2, AC 3 and AC 5 (a). No technical blocker.
+- **Decisions made during execution:** none. Forward+ was used as the Godot default. Compatibility being faster on the iGPU is a finding, not a decision. Deviation: the PR uses `Refs #21` instead of `Closes #21` (owner limit in the authorization record).
+- **Downstream implications:** #38 G0 gets captures, a runnable prototype, AM-1 proxy fps and the renderer finding. Art-pipeline notes for the team: lighting for staged units in Pitch, occluder conventions for wall tiles, a pixel font for the HUD.
+- **Next exact action:** owner/team: run the prototype (E-06 §4.4), score the rubric (a), post the creative-lead review (AC 3), and run the §5.0 bench on a minimum-spec PC (AC 2). Then update this §M and close #21.
+- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; docs/research/experiments/E-06.md; RESEARCH_AND_REFERENCE_PLAN §5.0 and §5.1 E-06
 
 ### Upstream change notices
 
@@ -194,4 +215,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-22 | Branch `research/21-p1-art-e06` from `8718878`: mood piece (`4b8e06a`), release export, 4 captures, 15 × 70 s frame-time runs (`d61e8f5`). Report branch `docs/21-p1-art-e06-report` from `e894189`: E-06.md, captures, this §M. Status BLOCKED on owner/team for AC 2, AC 3 and AC 5 (a); #21 stays open. |
