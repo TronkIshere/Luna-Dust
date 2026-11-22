@@ -69,7 +69,7 @@
 | OQ-01 | Class names and the prototype four | Approve working names | Evidence point: P3–P4 |
 | OQ-07 | Item loss model | Fall and Recover | Evidence point: P3–P4 |
 | OQ-37 | Canto I: 3 or 4 classes | 4 if art capacity allows | Evidence point: P4 |
-| OQ-41 | Dialogue and quest authoring tool | Research R-6 | Evidence point: end of P1 |
+| OQ-41 | Dialogue and quest authoring tool | **Deferred to P6 entry** (Project Owner, 2026-11-22, [record](https://github.com/TronkIshere/Luna-Dust/issues/15#issuecomment-7082346340)): narrative production starts in P6 and there is no team writer yet. Input: [R-6](research/R-6_CONTENT_TOOLING.md) recommends Dialogue Manager for dialogue text, with quests and outcomes as server-readable ID-keyed data | Evidence point: P6 entry |
 | OQ-21 | Business model, including free vs. paid Cantos | Never sell power or LD | Evidence point: P6 entry |
 | OQ-39 | Who can canonise live-event outcomes | Narrative lead + creative director | Evidence point: before the first canonical event |
 | OQ-05 | Distribution (some storefronts prohibit blockchain games) | Verify current policies | Evidence point: before any storefront commitment |
