@@ -189,36 +189,36 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** BLOCKED
-- **Status note:** report PR merged under the owner's batch authorization for #22, #19 and #15 ([#39 comment](https://github.com/TronkIshere/Luna-Dust/issues/39#issuecomment-7080589651)); the PR review is an `AI-assisted review (Claude)` comment, not a GitHub approving review. The debuggability criterion needs the 3 developers and is PENDING, so AC 2 and AC 6 are open; AC 3 (equal effort) and AC 9 (decision record) need the owner. #22 stays OPEN for the owner (authorization limit).
+- **Status:** DONE
+- **Status note:** closed after the owner's decisions ([record](https://github.com/TronkIshere/Luna-Dust/issues/22#issuecomment-7082321488)): debuggability scored by 1 rater, Claude (A 4/5, B 3/5), the 64.3 % effort gap accepted as a LIMITATION, AC 9 met by E-07 §6.
 - **Started:** 2026-11-22 (#8 closed on GitHub; soft prerequisites #13, #17 and #18 closed)
 - **Branch:** prototype `research/22-p1-rb-e07` (from `3599ab6`; never merged, kept until the phase gate). Report `docs/22-p1-rb-e07-report` (from `8ef5eb9`)
-- **PR:** the report PR (`Refs #22`), linked from the #22 comments
+- **PR:** [#171](https://github.com/TronkIshere/Luna-Dust/pull/171) (report, `Refs #22`); this follow-up PR (debuggability, final §M)
 - **Last verified commit:** `3599ab6` (`origin/master` when the research branch was created); prototype head [`5e4af6c`](https://github.com/TronkIshere/Luna-Dust/tree/5e4af6c11676b7615db7d2301293c3ab561810da/prototypes/e07) (options at `da240ad`, change effort `eb33ebd`, `e8cc971`, `4696e22`)
-- **Merged commit:** the squash commit of the report PR, which contains this record; a commit cannot contain its own SHA, so it is recorded in a comment on #22 after the merge. Prototype: not merged, by design
+- **Merged commit:** `9340256` (report, #171). The follow-up's squash SHA is in the #22 closing comment. Prototype: not merged, by design, head `9fffaa1`
 - **Work completed:** prototype `prototypes/e07/` on the research branch: shared spec (`shared/SPEC.md`), 12 named cases, 500 generated vectors and a golden combat; option A (Java 25 rules behind a loopback `jdk.httpserver`, Godot thin client, `jlink` runtime, Windows + Linux packages); option B (GDScript rules in Godot, Java validator that re-executes settlement claims); a Godot-only baseline; the driver `run_e07.py` + `run_e07_b.py`; Weaken added to both options for change effort; a seeded-bug extra run for B. The six-field report [E-07](../../research/experiments/E-07.md).
 - **Files changed:** this PR: `docs/research/experiments/E-07.md` (new), this §M. Research branch only: `prototypes/e07/**` (build outputs and the 1.16 MB `vectors.json` not committed).
-- **Tests run and results:** `python prototypes/e07/run_e07.py build package cases vectors replay latency startup iterate linux security` at `da240ad` on AM-1: 12/12 named cases PASS in A (packaged Godot client → Java), B GDScript and B Java; conformance 500/500 vectors (24 495 commands); golden replay 10/10 identical (`6d22c951`) per implementation on Windows and WSL2 Linux; all threshold rows in [E-07 §4.1](../../research/experiments/E-07.md#41-results-table). Weaken: 2/2 + 12/12 cases per option, 200/200 Weaken vectors (B). On this branch: `python scripts/ci/validate_local.py` (strict, no `--defer-godot`) and `python scripts/planning/issue_context.py check --issue 22`, outputs in the PR.
-- **AC status:** 5/9 with evidence; AC 2 and AC 6 PENDING (debuggability rubric, 3 developers); AC 3 recorded but the 20 % equal-effort limit is not met (LIMITATION, owner to judge); AC 9 documented, decision-record entry PENDING (owner, #30/#34).
+- **Tests run and results:** debuggability session `9fffaa1` (jdb for A, Godot `-d` for B): both stopped at the 4th crit, where dmg 3 → 5 should be 4 ([output](https://github.com/TronkIshere/Luna-Dust/blob/9fffaa1/prototypes/e07/results/e07_debug_session.txt)). `python prototypes/e07/run_e07.py build package cases vectors replay latency startup iterate linux security` at `da240ad` on AM-1: 12/12 named cases PASS in A (packaged Godot client → Java), B GDScript and B Java; conformance 500/500 vectors (24 495 commands); golden replay 10/10 identical (`6d22c951`) per implementation on Windows and WSL2 Linux; all threshold rows in [E-07 §4.1](../../research/experiments/E-07.md#41-results-table). Weaken: 2/2 + 12/12 cases per option, 200/200 Weaken vectors (B). On this branch: `python scripts/ci/validate_local.py` (strict, no `--defer-godot`) and `python scripts/planning/issue_context.py check --issue 22`, outputs in the PR.
+- **AC status:** 9/9 met. AC 2 and AC 6 use the 1-rater debuggability scores (E-07 §4.7). AC 3 is a recorded LIMITATION the owner accepted. AC 9 is documented in E-07 §6 ([record](https://github.com/TronkIshere/Luna-Dust/issues/22#issuecomment-7082321488)).
 
 | AC | Status | Evidence / what is needed |
 |---|---|---|
 | 1. Both options pass the same test cases | PASS | [E-07 §4.1](../../research/experiments/E-07.md#41-results-table): 12/12 in A, B GDScript, B Java (recorded local run; "CI" means GITHUB_WORKFLOW §5.2) |
-| 2. Every agreed metric measured per option vs. threshold | **PENDING** | 7 of 8 rows measured ([§4.1](../../research/experiments/E-07.md#41-results-table)); debuggability needs the 3 developers ([§4.7](../../research/experiments/E-07.md#47-debuggability-pending-needs-the-3-developers)) |
-| 3. Time per option recorded to show comparable effort | **NOT MET as worded** | Recorded ([§4.6](../../research/experiments/E-07.md#46-time-per-option-equal-effort-rule)): A 9.06, B 3.23 min, 64.3 % > 20 %: LIMITATION; extra time-boxed run for B done (P1 plan §8). Owner to judge |
+| 2. Every agreed metric measured per option vs. threshold | PASS | 8 of 8 rows ([§4.1](../../research/experiments/E-07.md#41-results-table)). Debuggability: 1 rater, Claude ([§4.7](../../research/experiments/E-07.md#47-debuggability-scored-2026-11-22-1-rater-claude-at-the-owners-instruction)) |
+| 3. Time per option recorded to show comparable effort | PASS (LIMITATION accepted) | Recorded ([§4.6](../../research/experiments/E-07.md#46-time-per-option-equal-effort-rule)). The 64.3 % gap was accepted by the owner ([record](https://github.com/TronkIshere/Luna-Dust/issues/22#issuecomment-7082321488)) |
 | 4. Security note covers tampered-client scenarios per option | PASS | [E-07 §4.8](../../research/experiments/E-07.md#48-security-note-can-a-modified-client-force-an-outcome) |
 | 5. Prototype within scope (branch/commit linked) | PASS | `research/22-p1-rb-e07` @ `5e4af6c`; [E-07 §2](../../research/experiments/E-07.md#2-scope-hard-limit-as-built) |
-| 6. All agreed test cases executed | **PENDING** | cases, vectors, replays, measurements executed; the debuggability stepping session needs the 3 developers |
+| 6. All agreed test cases executed | PASS | Cases, vectors, replays, measurements, and the debuggability session `9fffaa1` |
 | 7. Measured results recorded against the criteria | PASS | [E-07 §4.1](../../research/experiments/E-07.md#41-results-table); debuggability recorded as PENDING, not as a pass |
 | 8. Limitations documented | PASS | [E-07 §5](../../research/experiments/E-07.md#5-limitations) |
-| 9. Decision impact documented | **Documented; decision record PENDING** | [E-07 §6](../../research/experiments/E-07.md#6-decision-impact) (ADR-01, ADR-02, ADR-05, ADR-07; no recommendation). The dated decision-record entry with the owner's approval belongs to #30 and #34 |
+| 9. Decision impact documented | PASS | [E-07 §6](../../research/experiments/E-07.md#6-decision-impact). The ADR decision records belong to #30 and #34 |
 
 - **Final interfaces and contracts:** none (an experiment). Re-usable on the research branch only: `shared/SPEC.md` (prototype rules text, not ADR-07), the conformance driver (`id|events|hash` per vector) and the settlement-claim format `{setup, commands, claimed_hash}`. Inputs to ADR-01/ADR-03, not a contract.
 - **Known limitations / remaining work:** see [E-07 §5](../../research/experiments/E-07.md#5-limitations). Remaining: the debuggability rubric by the 3 developers (AC 2, AC 6); the owner's judgement on the equal-effort LIMITATION (AC 3) and the decision record in #30/#34 (AC 9).
-- **Blockers:** the debuggability criterion needs the 3 team developers (the team is not yet recorded, #1 OQ-32); AC 3 and AC 9 need the Project Owner.
+- **Blockers:** none.
 - **Decisions made during execution:** none on ADRs. Prototype choices: xorshift32 + FNV-1a, JSON over loopback HTTP with `jdk.httpserver`, `jlink` with `java.base,jdk.httpserver`, B's validator re-executes the whole command log. Option C not built (no supporting research). Deviation: the PR uses `Refs #22`, not `Closes #22` (AC 2, 3, 6, 9 open).
 - **Downstream implications:** #30 ADR-01 and #34 ADR-05: measured values in E-07 §4.1 (no recommendation); under any option the server must own setup and seed; under B the validator must use the server's stored setup, and the client can predict its own rolls. #32 ADR-03: the prototype command is `{skill, target}` and events are strings; no contract proposed. #35 ADR-07: Java and GDScript agreed bit for bit with explicit 32-bit masking. #31 ADR-02: typed GDScript was sufficient for the rules copy.
-- **Next exact action:** the 3 developers each step through the seeded failing case (E-07 §4.7) in both options and post a 1–5 score per option on #22; record the means in E-07 §4.7 and this §M; the owner judges AC 3 and decides on closing #22.
+- **Next exact action:** none for #22. #30 and #34 use E-07 as evidence. Team debuggability scores are optional.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this §M; docs/research/experiments/E-07.md; RESEARCH_AND_REFERENCE_PLAN §5.2 E-07
 
 ### Upstream change notices
@@ -230,3 +230,4 @@ Synchronised from the GitHub issue:
 | Date | Session summary |
 |---|---|
 | 2026-11-22 | Prototype built and measured on `research/22-p1-rb-e07` (a first session stopped mid-way; resumed from its untracked work, which was kept); report E-07 and this §M via the docs PR; debuggability PENDING, status BLOCKED |
+| 2026-11-22 | Owner decisions ([record](https://github.com/TronkIshere/Luna-Dust/issues/22#issuecomment-7082321488)): Claude ran the debuggability session (`9fffaa1`, A 4/5, B 3/5, 1 rater) and the owner accepted the effort gap. §M set to DONE; #22 closed. |
