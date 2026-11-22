@@ -41,3 +41,10 @@ Bleed tick damage on a unit already in Last Breath also triggers step 9 (deathbl
 ## Hash
 Canonical string: per unit `id,hp,lb,dead,[sid:stacks:turns;...]` joined by `|`, then `|t<turn>|s<seq>|o<over 0|1>`.
 FNV-1a 32-bit over the ASCII bytes (`h = 2166136261; h ^= b; h = (h * 16777619) AND M`), as 8 lower-case hex digits.
+
+## Change-effort status: Weaken (added 2026-11-22 for the change-effort criterion)
+Content: status `weaken` (kind `weaken`, max_stacks 2, turns 2); skill `hex` (pct 60, acc 10, crit 0, effects [weaken 70]).
+Rule: in step 6, after the crit multiplier and before PROT, if the actor has weaken:
+`dmg = max(1, dmg * (100 - 25 * stacks) / 100)`, then its turns -= 1; at 0 it is removed and `expire:<actor>:weaken`
+is emitted right after the `hit` event. A miss does not consume it. Expected results in `cases_weaken.json` were
+derived by hand from this text (seed 2: d100 54, 67; the PRNG stream was computed independently of both options).

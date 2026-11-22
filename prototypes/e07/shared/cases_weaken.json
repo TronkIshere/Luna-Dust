@@ -1,0 +1,103 @@
+{
+ "cases": [
+  {
+   "name": "weaken_reduces_and_expires",
+   "why": "roll 10 -> 10, weaken 1 stack: 10*75/100=7, PROT 20: (7*80+99)/100=6; turns 1 -> 0 expires after the hit",
+   "setup": {
+    "seed": 2,
+    "light": 0,
+    "units": [
+     {
+      "id": "p1",
+      "side": 0,
+      "hp": 20,
+      "str": 10,
+      "dex": 10,
+      "lck": 10,
+      "vit": 10,
+      "prot": 0,
+      "dodge": 0,
+      "resist": 0,
+      "weapon": "test_fixed",
+      "statuses": [
+       {
+        "id": "weaken",
+        "stacks": 1,
+        "turns": 1
+       }
+      ]
+     },
+     {
+      "id": "e1",
+      "side": 1,
+      "hp": 20,
+      "str": 10,
+      "dex": 10,
+      "lck": 10,
+      "vit": 10,
+      "prot": 20,
+      "dodge": 0,
+      "resist": 0,
+      "weapon": "test_fixed"
+     }
+    ]
+   },
+   "commands": [
+    {
+     "skill": "strike",
+     "target": 1
+    }
+   ],
+   "expect_events": [
+    "hit:p1:e1:6:0",
+    "expire:p1:weaken"
+   ]
+  },
+  {
+   "name": "hex_applies_weaken",
+   "why": "hex 60%: 10*60*100/10000=6, PROT 20: (6*80+99)/100=5; land 70-0=70, 4th d100=42 lands",
+   "setup": {
+    "seed": 2,
+    "light": 0,
+    "units": [
+     {
+      "id": "p1",
+      "side": 0,
+      "hp": 20,
+      "str": 10,
+      "dex": 10,
+      "lck": 10,
+      "vit": 10,
+      "prot": 0,
+      "dodge": 0,
+      "resist": 0,
+      "weapon": "test_fixed"
+     },
+     {
+      "id": "e1",
+      "side": 1,
+      "hp": 20,
+      "str": 10,
+      "dex": 10,
+      "lck": 10,
+      "vit": 10,
+      "prot": 20,
+      "dodge": 0,
+      "resist": 0,
+      "weapon": "test_fixed"
+     }
+    ]
+   },
+   "commands": [
+    {
+     "skill": "hex",
+     "target": 1
+    }
+   ],
+   "expect_events": [
+    "hit:p1:e1:5:0",
+    "status:e1:weaken:1"
+   ]
+  }
+ ]
+}
