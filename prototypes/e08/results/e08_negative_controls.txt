@@ -1,4 +1,6 @@
-golden (unchanged): 6d22c951
-negative control 1, seed + 1: ef43eb91  (differs: caught)
-negative control 2, first command dropped: 6d22c951  (differs: caught)
-finding, last command dropped: 6d22c951  (same hash). The golden combat ends before its last command; the last event is "reject:dead", so that command is rejected without changing state. The hash covers state, not the command log.
+golden: 6d22c951
+seed + 1: ef43eb91 -> CAUGHT (hash differs)
+drop one command, each of the 60 in turn: hash differs for 20, unchanged for 40
+commands that leave the state unchanged when applied in sequence (rejected: wrong side, dead target, ...): 37
+of the 40 undetected drops, 37 are no-op commands (rejected in the golden run). The other 3 are accepted commands: once one is dropped, a later command that was rejected gets accepted instead, and the final state converges to the same hash.
+finding (input to ADR-07): a final-state hash alone misses 40 of 60 single-command omissions in this golden combat. Hashing the ordered event log as well, or per-command hashes, would detect them. This is not tested here.
