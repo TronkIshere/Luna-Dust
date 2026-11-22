@@ -61,6 +61,8 @@ func _hps(b: Node) -> Array:
 	return out
 
 
+# Change 2 (new character stat): the Warden has armor 2; every hit it takes deals max(1, damage - armor).
+# Enemies have no armor (test_hero_attack still deals the full 6). Expected HP values below include it.
 func test_shows_three_units() -> bool:
 	var b := _battle()
 	var names := []
@@ -84,7 +86,7 @@ func test_hero_attack() -> bool:
 func test_enemy_phase_nobody_hurt() -> bool:
 	var b := _battle()
 	b.enemy_phase()
-	_check("hp", _hps(b), [24, 12, 8])
+	_check("hp", _hps(b), [27, 12, 8])
 	return true
 
 
@@ -92,7 +94,7 @@ func test_wisp_heals_most_damaged_ally() -> bool:
 	var b := _battle()
 	b.hero_attack("Ghoul")
 	b.enemy_phase()
-	_check("hp", _hps(b), [26, 9, 8])
+	_check("hp", _hps(b), [28, 9, 8])
 	return true
 
 
@@ -100,7 +102,7 @@ func test_wisp_heals_itself() -> bool:
 	var b := _battle()
 	b.hero_attack("Wisp")
 	b.enemy_phase()
-	_check("hp", _hps(b), [26, 12, 5])
+	_check("hp", _hps(b), [28, 12, 5])
 	return true
 
 
@@ -111,7 +113,7 @@ func test_dead_unit_does_not_act() -> bool:
 	_check("wisp dead", b.find("Wisp").is_alive(), false)
 	b.hero_attack("Wisp")
 	b.enemy_phase()
-	_check("hp", _hps(b), [26, 12, 0])
+	_check("hp", _hps(b), [28, 12, 0])
 	return true
 
 
@@ -120,7 +122,7 @@ func test_dead_unit_does_not_act() -> bool:
 func test_husk_attacks() -> bool:
 	var b := _battle(["husk"])
 	b.enemy_phase()
-	_check("hp", _hps(b), [21, 12, 8, 10])
+	_check("hp", _hps(b), [26, 12, 8, 10])
 	return true
 
 
@@ -129,7 +131,7 @@ func test_husk_death_burst() -> bool:
 	b.hero_attack("Husk")
 	b.hero_attack("Husk")
 	_check("husk dead", b.find("Husk").is_alive(), false)
-	_check("hp after burst", _hps(b), [26, 12, 8, 0])
+	_check("hp after burst", _hps(b), [28, 12, 8, 0])
 	b.hero_attack("Husk")
-	_check("burst only once", _hps(b), [26, 12, 8, 0])
+	_check("burst only once", _hps(b), [28, 12, 8, 0])
 	return true
