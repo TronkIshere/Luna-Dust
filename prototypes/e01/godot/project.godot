@@ -1,0 +1,7 @@
+; E-01 disposable prototype (#16). Not production code.
+config_version=5
+
+[application]
+
+config/name="E-01 composition vs inheritance"
+config/features=PackedStringArray("4.7")
