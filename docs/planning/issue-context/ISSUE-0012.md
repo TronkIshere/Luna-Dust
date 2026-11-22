@@ -170,23 +170,24 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN PROGRESS
+- **Status:** DONE
+- **Status detail:** reviewed in an `AI-assisted review (Claude)` PR comment and squash-merged under the owner's P1 authorization ([#39 comment](https://github.com/TronkIshere/Luna-Dust/issues/39#issuecomment-7078400172)); it is not a GitHub approving review.
 - **Started:** 2026-11-22
-- **Branch:** `research/12-p1-gd-r3`
-- **PR:** — (not opened yet)
+- **Branch:** `research/12-p1-gd-r3` (kept after merge per GITHUB_WORKFLOW §6.4)
+- **PR:** the PR from `research/12-p1-gd-r3` (`Closes #12`); its number and link are in the #12 closing comment.
 - **Last verified commit:** `e65c457` (`origin/master` at branch time; #9 merged and closed)
-- **Merged commit:** — (not merged yet)
-- **Work completed:** branch created; R-3 §4 sources being read at their commits.
-- **Files changed:** this document (§M).
-- **Tests run and results:** none yet in this session.
-- **AC status:** 0/4 verified
-- **Final interfaces and contracts:** — (research note; none expected)
-- **Known limitations / remaining work:** write `docs/research/R-3_COMBAT_AND_FEEDBACK.md`.
-- **Blockers:** none (#9 closed)
-- **Decisions made during execution:** none
-- **Downstream implications:** — (filled at handoff)
-- **Next exact action:** write the R-3 note, run `python scripts/ci/validate_local.py` and `issue_context.py check --issue 12`, open the PR.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0009.md §M; RESEARCH_AND_REFERENCE_PLAN.md §3, §4 R-3, §5.1
+- **Merged commit:** the squash commit of the PR, which contains this record. A commit cannot contain its own SHA, so the SHA is in the #12 closing comment.
+- **Work completed:** wrote [R-3_COMBAT_AND_FEEDBACK.md](../../research/R-3_COMBAT_AND_FEEDBACK.md): answers to the nine R-3 questions with `owner/repo@sha:path` citations (§1); four §3-template records (§2: GDQuest Open RPG, Cute Fame 3D turn-based template, Godot demo projects, Godot docs); the "rules resolve, presentation replays" pattern with two cited partial implementations and one counter-example (§3); a feedback toolkit mapping 14 effects to Godot primitives (§4); nine failure modes FM-1…FM-9 mapped to E-03/E-04 cases (§5); REC-1…REC-6 (§6); doubts → E-03/E-04/E-05/E-06 (§7). Source read read-only at the §4 commits; no code copied.
+- **Files changed:** `docs/research/R-3_COMBAT_AND_FEEDBACK.md` (new), this document (§M).
+- **Tests run and results:** `python scripts/ci/validate_local.py` (strict, Godot included): 5/5 PASS; `python scripts/planning/issue_context.py check --issue 12`: 0 errors; full output in the PR body.
+- **AC status:** 4/4 verified by document inspection — AC1 note §3 (pattern + implementations `DEMO:…/combatant.gd` and `GDQ:…/battler.gd`); AC2 note §4 toolkit table; AC3 note §5 FM-1…FM-9, each with its E-03/E-04 case; AC4 §2 records follow the RESEARCH_AND_REFERENCE_PLAN §3 fields, all four sources are §4 VERIFIED rows at their listed commits. §I lists "Automated test(s) in CI" for AC1/AC3; this is a research issue (§J: no automated tests, hosted CI not in use per PROJECT_CONTEXT §4.8), so the evidence is the merged note plus the recorded local validation run.
+- **Final interfaces and contracts:** none (research note). §3 event list (`seq`, ID-only payloads such as `HitResolved`, `UnitDied`) and the `EventPlayer` are a PROPOSAL for ADR-03/baseline, not a contract.
+- **Known limitations / remaining work:** both §3 implementations are partial (no ordered event log); hit-stop, camera shake, intent display and skip appear in no reference and rest on docs only; Cute Fame `.tscn` animation tracks not opened; nothing was run.
+- **Blockers:** none
+- **Decisions made during execution:** none (no ADR or owner decision touched).
+- **Downstream implications:** #30 `P1-ADR-01`: the replay pattern works under A/B/C; only the event producer changes (note §3, REC-3, REC-6). #32 `P1-ADR-03`: REC-1 ordered ID-only events with `seq`. E-03 (#18) and E-04 (#19) may take FM-1…FM-9 as extra test cases; E-04 (c) feel rating needs human raters. ADR-07: REC-5 separate presentation RNG. #39 gate: R-3 note exists.
+- **Next exact action:** none for #12. Consumers: #30, #39 (and E-03/E-04 sessions).
+- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this §M; R-3_COMBAT_AND_FEEDBACK.md §3–§7
 
 ### Upstream change notices
 
@@ -196,4 +197,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| 2026-11-22 | Branched `research/12-p1-gd-r3` from `e65c457`; started reading R-3 §4 sources. |
+| 2026-11-22 | Branched `research/12-p1-gd-r3` from `e65c457`; read R-3 §4 sources at their commits; wrote R-3 note; strict validation 5/5 PASS; PR reviewed (AI-assisted) and squash-merged; #12 closed; #30 and #39 notified. |
