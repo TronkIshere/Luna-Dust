@@ -1,8 +1,9 @@
 """E-06 frame-time analysis, RESEARCH_AND_REFERENCE_PLAN §5.0 method.
 
 Drops the first 10 s (warm-up); average fps = frames / seconds; 1 % low = 1 / 99th-percentile frame time.
-Usage: python analyze.py <bench.csv> [...]
+Usage: python analyze.py <bench.csv[.gz]> [...]
 """
+import gzip
 import math
 import sys
 
@@ -42,7 +43,7 @@ assert _r['frames'] == 1000 and abs(_r['avg_fps'] - 1000 / 10.3) < 1e-6 and _r['
 
 if __name__ == '__main__':
     for path in sys.argv[1:]:
-        with open(path, encoding='utf-8') as f:
+        with (gzip.open if path.endswith('.gz') else open)(path, 'rt', encoding='utf-8') as f:
             r = analyze(f.read().splitlines())
         states = ' '.join(f'{k}={v:.1f}' for k, v in r['state_avg_fps'].items())
         print(f"{path}\n  {r['header']}\n  frames={r['frames']} seconds={r['seconds']:.2f} avg_fps={r['avg_fps']:.1f} "

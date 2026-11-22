@@ -1,0 +1,60 @@
+results/compat_default_1.csv.gz
+  adapter=Radeon RX 5500M | vendor=ATI Technologies Inc. | api=3.3.0 Core Profile Context 26.10.1.261008 | method=forward_plus | window=(1920, 1080) | vsync=0 | max_fps=0 | godot=4.7.2-stable (official)
+  frames=36216 seconds=60.00 avg_fps=603.6 p99_ms=2.326 1%low_fps=429.9 max_ms=5.02
+  per-state avg fps: dim=603.9 dark=604.9 pitch=605.8 bright=599.7
+results/compat_default_2.csv.gz
+  adapter=Radeon RX 5500M | vendor=ATI Technologies Inc. | api=3.3.0 Core Profile Context 26.10.1.261008 | method=forward_plus | window=(1920, 1080) | vsync=0 | max_fps=0 | godot=4.7.2-stable (official)
+  frames=35484 seconds=60.00 avg_fps=591.4 p99_ms=2.272 1%low_fps=440.1 max_ms=5.19
+  per-state avg fps: dim=591.6 dark=593.3 pitch=593.5 bright=587.2
+results/compat_default_3.csv.gz
+  adapter=Radeon RX 5500M | vendor=ATI Technologies Inc. | api=3.3.0 Core Profile Context 26.10.1.261008 | method=forward_plus | window=(1920, 1080) | vsync=0 | max_fps=0 | godot=4.7.2-stable (official)
+  frames=35349 seconds=60.00 avg_fps=589.1 p99_ms=2.409 1%low_fps=415.1 max_ms=12.21
+  per-state avg fps: dim=591.5 dark=589.4 pitch=588.6 bright=587.0
+results/compat_igpu_1.csv.gz
+  adapter=AMD Radeon(TM) Graphics | vendor=ATI Technologies Inc. | api=3.3.0 Core Profile Context 26.1.1.251211 | method=forward_plus | window=(1920, 1080) | vsync=0 | max_fps=0 | godot=4.7.2-stable (official)
+  frames=41663 seconds=60.00 avg_fps=694.4 p99_ms=2.172 1%low_fps=460.4 max_ms=16.02
+  per-state avg fps: dim=687.4 dark=701.7 pitch=714.4 bright=674.0
+results/compat_igpu_2.csv.gz
+  adapter=AMD Radeon(TM) Graphics | vendor=ATI Technologies Inc. | api=3.3.0 Core Profile Context 26.1.1.251211 | method=forward_plus | window=(1920, 1080) | vsync=0 | max_fps=0 | godot=4.7.2-stable (official)
+  frames=41494 seconds=60.00 avg_fps=691.5 p99_ms=2.257 1%low_fps=443.1 max_ms=32.32
+  per-state avg fps: dim=677.2 dark=702.8 pitch=710.8 bright=675.3
+results/compat_igpu_3.csv.gz
+  adapter=AMD Radeon(TM) Graphics | vendor=ATI Technologies Inc. | api=3.3.0 Core Profile Context 26.1.1.251211 | method=forward_plus | window=(1920, 1080) | vsync=0 | max_fps=0 | godot=4.7.2-stable (official)
+  frames=45428 seconds=60.00 avg_fps=757.1 p99_ms=2.269 1%low_fps=440.7 max_ms=4.59
+  per-state avg fps: dim=752.0 dark=771.0 pitch=778.4 bright=727.0
+results/fwd_dgpu_1.csv.gz
+  adapter=Radeon RX 5500M | vendor=AMD | api=1.4.315 | method=forward_plus | window=(1920, 1080) | vsync=0 | max_fps=0 | godot=4.7.2-stable (official)
+  frames=32269 seconds=60.00 avg_fps=537.8 p99_ms=3.870 1%low_fps=258.4 max_ms=17.34
+  per-state avg fps: dim=535.9 dark=545.3 pitch=534.0 bright=535.9
+results/fwd_dgpu_2.csv.gz
+  adapter=Radeon RX 5500M | vendor=AMD | api=1.4.315 | method=forward_plus | window=(1920, 1080) | vsync=0 | max_fps=0 | godot=4.7.2-stable (official)
+  frames=39015 seconds=60.00 avg_fps=650.2 p99_ms=2.642 1%low_fps=378.5 max_ms=47.18
+  per-state avg fps: dim=650.8 dark=656.1 pitch=656.0 bright=638.0
+results/fwd_dgpu_3.csv.gz
+  adapter=Radeon RX 5500M | vendor=AMD | api=1.4.315 | method=forward_plus | window=(1920, 1080) | vsync=0 | max_fps=0 | godot=4.7.2-stable (official)
+  frames=40129 seconds=60.00 avg_fps=668.8 p99_ms=2.397 1%low_fps=417.2 max_ms=6.77
+  per-state avg fps: dim=667.5 dark=670.6 pitch=677.7 bright=659.5
+results/fwd_igpu_1.csv.gz
+  adapter=AMD Radeon(TM) Graphics | vendor=AMD | api=1.3.260 | method=forward_plus | window=(1920, 1080) | vsync=0 | max_fps=0 | godot=4.7.2-stable (official)
+  frames=24544 seconds=60.00 avg_fps=409.1 p99_ms=3.829 1%low_fps=261.2 max_ms=8.40
+  per-state avg fps: dim=415.5 dark=406.2 pitch=411.7 bright=402.8
+results/fwd_igpu_2.csv.gz
+  adapter=AMD Radeon(TM) Graphics | vendor=AMD | api=1.3.260 | method=forward_plus | window=(1920, 1080) | vsync=0 | max_fps=0 | godot=4.7.2-stable (official)
+  frames=23888 seconds=60.00 avg_fps=398.1 p99_ms=4.149 1%low_fps=241.0 max_ms=20.84
+  per-state avg fps: dim=403.7 dark=394.4 pitch=401.8 bright=392.6
+results/fwd_igpu_3.csv.gz
+  adapter=AMD Radeon(TM) Graphics | vendor=AMD | api=1.3.260 | method=forward_plus | window=(1920, 1080) | vsync=0 | max_fps=0 | godot=4.7.2-stable (official)
+  frames=24661 seconds=60.00 avg_fps=411.0 p99_ms=3.961 1%low_fps=252.5 max_ms=9.00
+  per-state avg fps: dim=411.0 dark=406.1 pitch=418.4 bright=408.5
+results/mob_igpu_1.csv.gz
+  adapter=AMD Radeon(TM) Graphics | vendor=AMD | api=1.3.260 | method=forward_plus | window=(1920, 1080) | vsync=0 | max_fps=0 | godot=4.7.2-stable (official)
+  frames=24835 seconds=60.00 avg_fps=413.9 p99_ms=3.941 1%low_fps=253.7 max_ms=22.85
+  per-state avg fps: dim=414.0 dark=409.7 pitch=419.1 bright=412.9
+results/mob_igpu_2.csv.gz
+  adapter=AMD Radeon(TM) Graphics | vendor=AMD | api=1.3.260 | method=forward_plus | window=(1920, 1080) | vsync=0 | max_fps=0 | godot=4.7.2-stable (official)
+  frames=25078 seconds=60.00 avg_fps=417.9 p99_ms=3.740 1%low_fps=267.4 max_ms=6.37
+  per-state avg fps: dim=417.9 dark=416.9 pitch=421.0 bright=416.0
+results/mob_igpu_3.csv.gz
+  adapter=AMD Radeon(TM) Graphics | vendor=AMD | api=1.3.260 | method=forward_plus | window=(1920, 1080) | vsync=0 | max_fps=0 | godot=4.7.2-stable (official)
+  frames=24519 seconds=60.00 avg_fps=408.6 p99_ms=4.071 1%low_fps=245.6 max_ms=18.48
+  per-state avg fps: dim=412.4 dark=411.9 pitch=400.5 bright=409.8
