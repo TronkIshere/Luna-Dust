@@ -170,23 +170,23 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `research/11-p1-gd-r2`)
-- **PR:** —
-- **Last verified commit:** —
+- **Status:** IN REVIEW
+- **Started:** 2026-11-22
+- **Branch:** `research/11-p1-gd-r2` (kept after merge per GITHUB_WORKFLOW §6.4)
+- **PR:** pending
+- **Last verified commit:** `8718878` (`origin/master` at branch time; #9 merged and closed)
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/5 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #9 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #9 are open. Do not create a branch.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0009.md; the documents in §C
+- **Work completed:** wrote [R-2_RPG_SYSTEMS.md](../../research/R-2_RPG_SYSTEMS.md): topic coverage table with `owner/repo@sha:path` citations (§1); eight §3-template records (§2), Godot in depth: GDQuest Open RPG, SelinaDev roguelike, ramaureirac tactical RPG; focused: HopeMetal, GLoot; Java secondary: Shattered Pixel Dungeon (GPL, described only), XMage, Forge (GPL, described only); a format-neutral skills/statuses data model sketch labelled PROPOSAL for E-02/E-05 (§3); implications (§4). Source read read-only at the §4 commits via `gh api .../contents/PATH?ref=SHA`; no code copied.
+- **Files changed:** `docs/research/R-2_RPG_SYSTEMS.md` (new), this document (§M).
+- **Tests run and results:** `python scripts/ci/validate_local.py` (strict, Godot 4.7.2 found at `C:\Tools\Godot`): 5/5 PASS; `python scripts/planning/issue_context.py check --issue 11`: 0 errors / 0 warnings.
+- **AC status:** 5/5 verified by document inspection — AC1 §1 table + §2 records (all seven topics cited); AC2 §2.1–§2.3 in depth (+ §2.4, §2.5 focused); AC3 §3 labelled PROPOSAL, input to E-02/E-05; AC4 "Licence" line in every §2 record; AC5 §2 follows the §3 template, all eight sources are §4 VERIFIED rows at their listed commits.
+- **Final interfaces and contracts:** none (research note). The §3 sketch is a PROPOSAL, not a contract: `ClassDef`, `SkillDef` (+ ordered `EffectEntry[]`), `StatusDef` (`stack_policy` refresh/extend/intensity/independent, `duration` unit, `tick.phase`, `modifiers`, `resist`, `visibility`), `EnemyDef` (+ `ai` archetype weights); runtime `StatusInstance` with `applied_seq` tie-break; truth vs presented `Intent`.
+- **Known limitations / remaining work:** no Godot reference implements statuses with stacking/duration; that part leans on Java ideas (SPD study-only). Archive skill tables not consulted. Reads were targeted (key files), not whole repositories.
+- **Blockers:** none
+- **Decisions made during execution:** none (no ADR or owner decision touched; ADR-04 format left open).
+- **Downstream implications:** #30 `P1-ADR-01`: Godot references couple rules to nodes/awaits/frame loops; B/C need a node-free rules core (§4). #17 `P1-GD-E02` and #20 `P1-GD-E05` may start from the §3 field list. ADR-07: no reference has a seeded RNG or defined tick order. #39 gate: R-2 note exists.
+- **Next exact action:** after merge: fill Merged commit, set DONE.
+- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this §M; R-2_RPG_SYSTEMS.md §3–§4
 
 ### Upstream change notices
 
@@ -196,4 +196,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-22 | Branched `research/11-p1-gd-r2` from `8718878`; read R-2 §4 sources at their commits; wrote R-2 note with PROPOSAL data model; strict validation 5/5 PASS; PR opened. |
