@@ -179,7 +179,7 @@ Synchronised from the GitHub issue:
 - **Status detail:** research note written from the six VERIFIED R-1 references in RESEARCH_AND_REFERENCE_PLAN §4. Review, merge and close are covered by the owner's P1 instruction ([#39 comment](https://github.com/TronkIshere/Luna-Dust/issues/39#issuecomment-7077770287)): AI-assisted review (Claude), never a GitHub approving review.
 - **Started:** 2026-11-22
 - **Branch:** `research/10-p1-gd-r1` (kept after merge per GITHUB_WORKFLOW §6.4)
-- **PR:** see the PR linked from #10 (`Closes #10`)
+- **PR:** [#158](https://github.com/TronkIshere/Luna-Dust/pull/158) (`Closes #10`)
 - **Last verified commit:** `8718878` (`origin/master` at branch time; #9 closed)
 - **Merged commit:** the squash commit of the PR; a commit cannot contain its own SHA, so the SHA is in the #10 closing comment.
 - **Work completed:** read the source of all six R-1 references at their §4 commits via read-only `gh api` (godot-demo-projects `b761b4cd5718`, godot-docs `0f8142bf7252`, godot-open-rpg `d59f2f71bc04`, godot-statecharts `76d226a3efac`, limboai `d25f87629b93`, phantom-camera `1a722d6f2df4`). Answered all 8 R-1 questions with file citations; one §3 record per reference with a pattern table (Learn / Do not copy); 7 recommendations (REC-1…REC-7) mapped to the architecture baseline, ADR-02 and ADR-04; open doubts mapped to E-01…E-06. No code reproduced.
