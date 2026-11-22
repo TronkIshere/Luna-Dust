@@ -170,23 +170,32 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `research/15-p1-nar-r6`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/4 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #9 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #9 are open. Do not create a branch.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0009.md; the documents in §C
+- **Status:** BLOCKED
+- **Status note:** the research note is complete and goes in via the R-6 PR (`Refs #15`). #15 stays open: AC 2 needs a writer from the team and AC 3 needs the OQ-41 decision owner; Claude cannot claim either ([authorization record](https://github.com/TronkIshere/Luna-Dust/issues/39#issuecomment-7080589651)).
+- **Started:** 2026-11-22 (#9 closed; batch authorization [#39 comment](https://github.com/TronkIshere/Luna-Dust/issues/39#issuecomment-7080589651))
+- **Branch:** `research/15-p1-nar-r6` (from `3599ab6`; kept after merge per GITHUB_WORKFLOW §6.4)
+- **PR:** the R-6 PR from `research/15-p1-nar-r6` (`Refs #15`); its link is in the #15 merge-record comment
+- **Last verified commit:** `3599ab6` (`origin/master` at branch time)
+- **Merged commit:** the squash commit of the R-6 PR, which contains this record; a commit cannot contain its own SHA, so the SHA is in the #15 merge-record comment
+- **Work completed:** read the two R-6 VERIFIED references (Dialogic `a16087fc9fdf`, Dialogue Manager `1a9a37967b46`) and the Godot localisation docs (`godotengine/godot-docs@0f8142bf7252`, R-1 VERIFIED) read-only; wrote [R-6_CONTENT_TOOLING.md](../../research/R-6_CONTENT_TOOLING.md): comparison of 2 tools + 1 spreadsheet/JSON pipeline (§1), 3 §3-template records (§2), server-readability analysis (§3), findings (§4), OQ-41 INPUT recommendation (§5), what the team must do (§6).
+- **Files changed:** `docs/research/R-6_CONTENT_TOOLING.md` (new), this §M. Deviation from §H: `docs/OPEN_QUESTIONS_AND_DECISIONS.md` not modified, because OQ-41 is an owner decision (AC 3); OQ-41 stays OPEN.
+- **Tests run and results:** `python scripts/ci/validate_local.py` (strict, no `--defer-godot`) 5/5 PASS and `python scripts/planning/issue_context.py check --issue 15` 0 errors; full output in the PR.
+- **AC status:** 2/4 with evidence (AC 1, AC 4); AC 2 and AC 3 PENDING (named human roles).
+
+| AC | Status | Evidence / what is needed |
+|---|---|---|
+| 1. Two tools + one data-pipeline option compared on writer usability, localisation, ID referencing, export format | PASS | [R-6 §1](../../research/R-6_CONTENT_TOOLING.md#1-comparison-ac-1): Dialogic, Dialogue Manager, spreadsheet/CSV → JSON, 9 criteria |
+| 2. A writer from the team has reviewed the comparison | **PENDING** | A team writer reviews R-6 §1/§5 and comments on #15 ([R-6 §6](../../research/R-6_CONTENT_TOOLING.md#6-open-doubts-and-what-the-team-must-do)) |
+| 3. OQ-41 decided or deferred to P6 entry with a reason | **PENDING** | The OQ-41 decision owner records it in OPEN_QUESTIONS_AND_DECISIONS.md; input in [R-6 §5](../../research/R-6_CONTENT_TOOLING.md#5-recommendations-input-to-oq-41-not-a-decision) REC-1, REC-6 |
+| 4. Note follows the §3 template and cites verified sources | PASS | [R-6 §2](../../research/R-6_CONTENT_TOOLING.md#2-research-records-research_and_reference_plan-3-template): every record has the template fields; citations `owner/repo@sha:path` at the §4 commits |
+
+- **Final interfaces and contracts:** none (a research note). Proposed, not decided: dialogue text in Dialogue Manager with static line IDs; quests and dialogue-triggered outcomes as ID-keyed data in the ADR-04 format; dialogue emits request events by ID, never mutates outcome state (R-6 §3, §5).
+- **Known limitations / remaining work:** see [R-6 §7](../../research/R-6_CONTENT_TOOLING.md#7-limitations). Remaining: AC 2 (writer review) and AC 3 (OQ-41 owner record).
+- **Blockers:** AC 2 needs a writer from the team; AC 3 needs the OQ-41 decision owner.
+- **Decisions made during execution:** none (OQ-41 and ADR-04 untouched). Deviation: PR uses `Refs #15`, not a closing keyword (owner limit in the authorization record).
+- **Downstream implications:** #37 `P1-INT-01`: R-6 is available as input; OQ-41 still open. #33 ADR-04: quest and outcome data must be server-readable (R-6 §3); dialogue text may be Godot-only. #46 content pipeline: lint proposal REC-5.
+- **Next exact action:** team writer: review R-6 §1/§5 and comment on #15; then the OQ-41 owner records a decision or a deferral to P6 entry with the reason, and decides on the issue state.
+- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; docs/research/R-6_CONTENT_TOOLING.md; docs/research/experiments/E-02.md
 
 ### Upstream change notices
 
@@ -196,4 +205,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-22 | Branched `research/15-p1-nar-r6` from `3599ab6`; read the R-6 references read-only; wrote R-6_CONTENT_TOOLING.md; strict local validation; PR with `Refs #15`; AC 2 and AC 3 left to the team writer and the OQ-41 owner. |
