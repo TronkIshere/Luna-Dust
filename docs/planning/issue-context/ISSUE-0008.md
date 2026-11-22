@@ -152,23 +152,39 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `docs/8-p1-pln-01`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/5 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #7 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #7 are open. Do not create a branch.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0007.md; the documents in §C
+- **Status:** DONE
+- **Started:** 2026-11-22 (P1 plan approved 2026-11-22, [record](https://github.com/TronkIshere/Luna-Dust/issues/39#issuecomment-7077580092); #7 closed)
+- **Branch:** `docs/8-p1-pln-01`, from `63c7feb`
+- **PR:** [#155](https://github.com/TronkIshere/Luna-Dust/pull/155) (`Closes #8`)
+- **Last verified commit:** `63c7feb` (`origin/master` at branch time)
+- **Merged commit:** the squash commit of PR #155, which contains this record. A commit cannot contain its own SHA, so the SHA is in the #8 closing comment.
+- **Work completed:**
+  - RESEARCH_AND_REFERENCE_PLAN §5: every E-01…E-14 has measurable criteria, each marked "Criteria (agreed 2026-11-22)". The §5 intro records the agreement date and the reporting rules (PASS / FAIL / LIMITATION, team rubric).
+  - New §5.0 Minimum target PC, with the E-06 frame-rate threshold and its measuring method.
+  - E-07 table: thresholds agreed, with a "Change from proposal" column, a method per row and the equal-effort rule (logged time differs by ≤ 20 %).
+  - PHASE_STATUS: P1 `IN PROGRESS`, plan approval linked.
+- **Files changed:** `docs/planning/RESEARCH_AND_REFERENCE_PLAN.md` (§5 only; §1–§4 and §6 untouched, #9 edits them), `docs/planning/PHASE_STATUS.md`, this §M.
+- **Tests run and results:** `python scripts/ci/validate_local.py` (strict, no `--defer-godot`) and `python scripts/planning/issue_context.py check --issue 8`; 5/5 PASS (Godot 4.7.2 Linux export included), 0 errors; full outputs in [PR #155](https://github.com/TronkIshere/Luna-Dust/pull/155). Hosted CI deferred, not run.
+- **AC status:** 5/5 (AC 5 on merge)
+
+| AC | Status | Evidence |
+|---|---|---|
+| 1. E-01…E-14 have agreed, measurable criteria with a date | PASS | [RESEARCH_AND_REFERENCE_PLAN §5](../RESEARCH_AND_REFERENCE_PLAN.md#5-experiments), each experiment's "Criteria (agreed 2026-11-22)" |
+| 2. E-07 thresholds agreed, edits recorded with a reason | PASS | [§5.2 E-07 table](../RESEARCH_AND_REFERENCE_PLAN.md#52-rules-boundary-experiments-p1), "Change from proposal" column. The generated verification method "measurement" does not fit: this AC is verified by **document inspection** |
+| 3. Minimum target PC recorded | PASS | [§5.0 Minimum target PC](../RESEARCH_AND_REFERENCE_PLAN.md#50-minimum-target-pc) |
+| 4. No experiment implementation started before #8 closes | PASS | `git branch -a` and `gh pr list --state all` on 2026-11-22: no branch or PR for #16–#29 (only `research/9-p1-ref-01`, which is #9 research, not an experiment) |
+| 5. Reviewed and merged via PR | PASS on merge | [PR #155](https://github.com/TronkIshere/Luna-Dust/pull/155), its `AI-assisted review (Claude)` comment and its merge record |
+
+- **Final interfaces and contracts:** the agreed criteria for E-01…E-14 in [RESEARCH_AND_REFERENCE_PLAN §5](../RESEARCH_AND_REFERENCE_PLAN.md#5-experiments), and the minimum target PC with the E-06 fps threshold in [§5.0](../RESEARCH_AND_REFERENCE_PLAN.md#50-minimum-target-pc). Changing a criterion after 2026-11-22 needs a recorded reason and Project Owner approval before the result is measured (§5 intro).
+- **Known limitations / remaining work:**
+  - Only AM-1 is registered, and it is above the minimum spec. Without a min-spec machine, E-06 (b) can only be a LIMITATION.
+  - E-04 (c) needs ≥ 1 rater from outside the team; without one it is a LIMITATION.
+  - E-08 accepts WSL2 Ubuntu-24.04 on AM-1 as the Linux environment, and a second OpenJDK 25 build only if one can be installed.
+- **Blockers:** none.
+- **Decisions made during execution:** the Project Owner accepts the proposed values as the agreed baseline on merge ([authorization](https://github.com/TronkIshere/Luna-Dust/issues/39#issuecomment-7077580092)). Review is an AI-assisted review (Claude) under that authorization, not a GitHub approving review. E-07 edits: B latency reworded to a measurable ≤ 16 ms p95; debuggability scored 1–5; security-note row added (P1 plan §7). No ADR decided.
+- **Downstream implications:** #16–#29 may start: each experiment measures against its §5 criteria and reports PASS / FAIL / LIMITATION with raw numbers. #21 (E-06) uses §5.0. #22 (E-07) logs time per option. #24 (E-09) uses local validation, not hosted CI.
+- **Next exact action:** none after merge. Close #8 and comment on #16–#29.
+- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; RESEARCH_AND_REFERENCE_PLAN §5
 
 ### Upstream change notices
 
@@ -178,4 +194,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-22 | Branch `docs/8-p1-pln-01` from `63c7feb`. Agreed criteria for E-01…E-14, §5.0 minimum target PC, E-07 table edits; PHASE_STATUS P1 IN PROGRESS. PR #155 opened, AI-assisted review, status DONE on merge. |
