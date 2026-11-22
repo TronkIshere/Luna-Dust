@@ -1,0 +1,7 @@
+PASS weaken_reduces_and_expires
+PASS hex_applies_weaken
+option B (GDScript rules) cases: 0 failed
+PASS weaken_reduces_and_expires
+PASS hex_applies_weaken
+java cases: 0 failed
+weaken conformance: 200 vectors (gen_vectors.py 200 --weaken), GDScript vs Java agree 200/200, 159 contain a weaken event

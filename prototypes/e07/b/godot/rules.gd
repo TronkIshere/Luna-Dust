@@ -107,9 +107,20 @@ func apply(s: Dictionary, skill_id: String, target: int) -> Array:
 	var dmg := maxi(1, tdiv(roll * int(skill["pct"]) * (100 + 3 * mod(a["str"])), 10000))
 	if crit:
 		dmg = tdiv(dmg * 3, 2)
+	var wk_expired := false
+	for wk in a["statuses"]:  # Weaken: -25 % per stack after crit, before PROT; one turn per hit
+		if wk["id"] == "weaken":
+			dmg = maxi(1, tdiv(dmg * (100 - 25 * wk["stacks"]), 100))
+			wk["turns"] -= 1
+			if wk["turns"] <= 0:
+				a["statuses"].erase(wk)
+				wk_expired = true
+			break
 	var p := clampi(t["prot"], 0, 60)
 	dmg = tdiv(dmg * (100 - p) + 99, 100)
 	ev.append("hit:%s:%s:%d:%d" % [a["id"], t["id"], dmg, 1 if crit else 0])
+	if wk_expired:
+		ev.append("expire:%s:weaken" % a["id"])
 	var pending := damage(t, dmg, ev)
 	for e in skill["effects"]:
 		if t["dead"]:

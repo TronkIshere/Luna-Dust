@@ -27,6 +27,17 @@
     }
   },
   "skills": {
+    "hex": {
+      "pct": 60,
+      "acc": 10,
+      "crit": 0,
+      "effects": [
+        {
+          "status": "weaken",
+          "chance": 70
+        }
+      ]
+    },
     "strike": {
       "pct": 100,
       "acc": 10,
@@ -63,6 +74,11 @@
     }
   },
   "statuses": {
+    "weaken": {
+      "kind": "weaken",
+      "max_stacks": 2,
+      "turns": 2
+    },
     "bleed": {
       "kind": "dot",
       "max_stacks": 3,
