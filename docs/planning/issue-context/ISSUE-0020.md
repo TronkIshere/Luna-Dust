@@ -179,23 +179,36 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `research/20-p1-gd-e05`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/8 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #8 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #8 are open. Do not create a branch.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0008.md; the documents in §C
+- **Status:** DONE
+- **Status detail:** reviewed in an `AI-assisted review (Claude)` PR comment on PR_TBD and squash-merged under the owner's P1 batch authorization ([#39 comment](https://github.com/TronkIshere/Luna-Dust/issues/39#issuecomment-7078644441)); it is not a GitHub approving review.
+- **Started:** 2026-11-22 (#8 closed; batch authorization [#39 comment](https://github.com/TronkIshere/Luna-Dust/issues/39#issuecomment-7078644441))
+- **Branch:** prototype `research/20-p1-gd-e05` (from `758466b`; never merged, kept until the phase gate). Report `docs/20-p1-gd-e05-report` (from `758466b`)
+- **PR:** PR_TBD (report, `Closes #20`)
+- **Last verified commit:** `758466b` (`origin/master` when both branches were created); prototype head [`e058ccd`](https://github.com/TronkIshere/Luna-Dust/tree/e058ccd964788370ddb681bef329cd2380a509ae/prototypes/e05)
+- **Merged commit:** the squash commit of the report PR, which contains this record. A commit cannot contain its own SHA, so the SHA is in the #20 closing comment. Prototype: not merged, by design
+- **Work completed:** prototype `prototypes/e05/` on the research branch: a JDK-only Java 25 producer that holds the truth and writes a client stream and a server-only stream per seed; a closed JSON Schema DRAFT for client payloads; a Python hidden-truth scan with two negative controls; a Godot 4.7.2 headless renderer with no conditionals; the driver `run_e05.py`. The six-field report [docs/research/experiments/E-05.md](../../research/experiments/E-05.md), with the schema DRAFT in its §2.1.
+- **Files changed:** this PR: `docs/research/experiments/E-05.md` (new), this §M. Research branch only: `prototypes/e05/**`.
+- **Tests run and results:** `python prototypes/e05/run_e05.py` on the research branch: 15/15 checks PASS, 200 seeds, 25 352 client payloads, 0 leaks, 4 300 turns with the distortion active ([log](https://github.com/TronkIshere/Luna-Dust/blob/e058ccd964788370ddb681bef329cd2380a509ae/prototypes/e05/results/e05_results.txt)); `python scripts/ci/validate_local.py` (strict, no `--defer-godot`) 5/5 PASS and `python scripts/planning/issue_context.py check --issue 20` 0 errors, outputs in the PR.
+- **AC status:** 8/8 with evidence
+
+| AC | Status | Evidence |
+|---|---|---|
+| 1. Schema draft covers intents, statuses and the distortion flag | PASS | [E-05 §2.1](../../research/experiments/E-05.md#21-schema-draft-input-to-adr-03-not-a-contract): `presented_intent`, `presented_status`, `round_view.frame`; file [`e05_client_payload.draft.schema.json`](https://github.com/TronkIshere/Luna-Dust/blob/e058ccd964788370ddb681bef329cd2380a509ae/prototypes/e05/schema/e05_client_payload.draft.schema.json) |
+| 2. A test shows client-visible data never contains the hidden true intent when distorted | PASS | `e05_scan.py`, run by `run_e05.py` checks "scan: 0 leaks over all client payloads" and "seeded leak 'field' / 'per_viewer' detected": 25 352 payloads, 882 distorted intents, 0 leaks; the controls' 3 656 and 219 leaks are caught ([E-05 §4.2](../../research/experiments/E-05.md#42-hidden-truth-scan-criterion-b-ac-2)). "CI" means the recorded local run (GITHUB_WORKFLOW §5.2) |
+| 3. Client renders the distortion without special-case logic (code reference) | PASS | [`e05_render.gd` at `e058ccd`](https://github.com/TronkIshere/Luna-Dust/blob/e058ccd964788370ddb681bef329cd2380a509ae/prototypes/e05/godot/e05_render.gd): 0 conditionals; pair test identical ([E-05 §4.3](../../research/experiments/E-05.md#43-one-render-path-criterion-c-ac-3)) |
+| 4. Prototype within scope (branch/commit linked) | PASS | [`research/20-p1-gd-e05`](https://github.com/TronkIshere/Luna-Dust/tree/research/20-p1-gd-e05/prototypes/e05) at `e058ccd`; scope table [E-05 §2](../../research/experiments/E-05.md#2-scope-hard-limit-as-built) |
+| 5. All test cases of the agreed criteria executed | PASS | (a), (b), (c) all executed by `run_e05.py`, 15/15 PASS ([log](https://github.com/TronkIshere/Luna-Dust/blob/e058ccd964788370ddb681bef329cd2380a509ae/prototypes/e05/results/e05_results.txt)) |
+| 6. Measured results recorded against the agreed criteria | PASS | [E-05 §4](../../research/experiments/E-05.md#4-measured-result): (a) PASS, (b) 0 leaks over 4 300 turns (threshold ≥ 100 turns, 0 leaks), (c) 0 conditionals |
+| 7. Limitations documented | PASS | [E-05 §5](../../research/experiments/E-05.md#5-limitations) |
+| 8. Decision impact documented | PASS (documented) | [E-05 §6](../../research/experiments/E-05.md#6-decision-impact): informs ADR-03 (#32), note for ADR-01 (#30). Nothing is decided, so there is no decision-record entry (as for E-02) |
+
+- **Final interfaces and contracts:** none (an experiment). The schema in [E-05 §2.1](../../research/experiments/E-05.md#21-schema-draft-input-to-adr-03-not-a-contract) is a DRAFT input to ADR-03, not a contract: closed objects; `presented_intent` {`enemy_id`, `intent_type`, `skill_id`, `target_id`} with no truth fields; view-level `round_view.frame` (`normal` | `fractured`) as the distortion flag; `presented_status` projected through `StatusDef.visibility`. Re-usable on the research branch: `e05_scan.py` (leak scan and minimal schema validator).
+- **Known limitations / remaining work:** see [E-05 §5](../../research/experiments/E-05.md#5-limitations): one distortion, Fraying only; a structural scan with no side-channel or statistical-inference check; headless render only; accessibility toggle not built.
+- **Blockers:** none
+- **Decisions made during execution:** none on ADRs. Prototype choices: a Java producer (a process boundary; it does not prejudge ADR-01, E-05 §2); one presented intent per enemy per round; selected character = first party member in turn order; a separate RNG stream for the distortion; 50 % distortion rate; no Deathblow roll.
+- **Downstream implications:** #32 ADR-03: candidate payload shapes in E-05 §2.1; per-round vs per-character presented intents must be settled first (F-1: per-viewer views leaked 219 times); the accessibility toggle is a producer-side view option (F-3). #30 ADR-01: hidden intents need the truth outside the client process; under option B it would be readable in the client (E-05 §6). GDD owner: F-1 and F-3 are design questions.
+- **Next exact action:** none for #20. Consumer: #32 reads E-05 §2.1 and §6.
+- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; docs/research/experiments/E-05.md; RESEARCH_AND_REFERENCE_PLAN §5.1 E-05
 
 ### Upstream change notices
 
@@ -205,4 +218,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-22 | Branch `research/20-p1-gd-e05` from `758466b`: prototype and measurement run (`e058ccd`, 15/15 PASS, 0 leaks). Report branch `docs/20-p1-gd-e05-report` from `758466b`: E-05.md and this §M. AI-assisted review, squash-merge, #20 closed and #32 notified. |
