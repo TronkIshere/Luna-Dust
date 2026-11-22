@@ -1,0 +1,20 @@
+A (jdb, bug in Java E07Rules.java:101, breakpoint at line 101), vector v0000:
+
+hit 2 crit 1: dmg 4 -> 6 (expected x1.5 floor = 6)
+hit 7 crit 2: dmg 4 -> 6 (expected x1.5 floor = 6)
+hit 9 crit 3: dmg 4 -> 6 (expected x1.5 floor = 6)
+hit 11 crit 4: dmg 3 -> 5 (expected x1.5 floor = 4)
+MISMATCH at [1] E07Rules.apply (E07Rules.java:102)
+
+B (Godot 4.7.2 -d, bug in rules.gd crit line, 'breakpoint' keyword above it), vector v0000:
+["*Frame 0 - res://rules.gd:109 in function 'apply'", 'Enter "help" for assistance.', 'debug>']
+crit 1: dmg 4 -> 6 (expected x1.5 floor = 6)
+crit 2: dmg 4 -> 6 (expected x1.5 floor = 6)
+crit 3: dmg 4 -> 6 (expected x1.5 floor = 6)
+crit 4: dmg 3 -> 5 (expected x1.5 floor = 4)
+MISMATCH; backtrace:
+*Frame 0 - res://rules.gd:111 in function 'apply'
+ Frame 1 - res://main.gd:72 in function 'run_combat'
+ Frame 2 - res://main.gd:93 in function 'run_vectors'
+ Frame 3 - res://main.gd:25 in function '_ready'
+debug>
