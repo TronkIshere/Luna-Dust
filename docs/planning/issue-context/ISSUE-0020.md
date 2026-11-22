@@ -180,10 +180,10 @@ Synchronised from the GitHub issue:
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
 - **Status:** DONE
-- **Status detail:** reviewed in an `AI-assisted review (Claude)` PR comment on PR_TBD and squash-merged under the owner's P1 batch authorization ([#39 comment](https://github.com/TronkIshere/Luna-Dust/issues/39#issuecomment-7078644441)); it is not a GitHub approving review.
+- **Status detail:** reviewed in an `AI-assisted review (Claude)` PR comment on [#165](https://github.com/TronkIshere/Luna-Dust/pull/165) and squash-merged under the owner's P1 batch authorization ([#39 comment](https://github.com/TronkIshere/Luna-Dust/issues/39#issuecomment-7078644441)); it is not a GitHub approving review.
 - **Started:** 2026-11-22 (#8 closed; batch authorization [#39 comment](https://github.com/TronkIshere/Luna-Dust/issues/39#issuecomment-7078644441))
 - **Branch:** prototype `research/20-p1-gd-e05` (from `758466b`; never merged, kept until the phase gate). Report `docs/20-p1-gd-e05-report` (from `758466b`)
-- **PR:** PR_TBD (report, `Closes #20`)
+- **PR:** [#165](https://github.com/TronkIshere/Luna-Dust/pull/165) (report, `Closes #20`)
 - **Last verified commit:** `758466b` (`origin/master` when both branches were created); prototype head [`e058ccd`](https://github.com/TronkIshere/Luna-Dust/tree/e058ccd964788370ddb681bef329cd2380a509ae/prototypes/e05)
 - **Merged commit:** the squash commit of the report PR, which contains this record. A commit cannot contain its own SHA, so the SHA is in the #20 closing comment. Prototype: not merged, by design
 - **Work completed:** prototype `prototypes/e05/` on the research branch: a JDK-only Java 25 producer that holds the truth and writes a client stream and a server-only stream per seed; a closed JSON Schema DRAFT for client payloads; a Python hidden-truth scan with two negative controls; a Godot 4.7.2 headless renderer with no conditionals; the driver `run_e05.py`. The six-field report [docs/research/experiments/E-05.md](../../research/experiments/E-05.md), with the schema DRAFT in its §2.1.
