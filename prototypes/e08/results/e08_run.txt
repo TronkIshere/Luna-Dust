@@ -1,0 +1,6 @@
+windows / java / temurin-25              replays= 1000 mismatches=0 distinct=1 PASS  [java.runtime.version = 25.0.5.1+2-LTS | java.vendor = Eclipse Adoptium]
+linux-wsl / java / temurin-25            replays= 1000 mismatches=0 distinct=1 PASS  [java.runtime.version = 25.0.5.1+2-LTS | java.vendor = Eclipse Adoptium]
+linux-wsl / java / ubuntu-openjdk-25     replays= 1000 mismatches=0 distinct=1 PASS  [java.runtime.version = 25.0.5.1+2-1-24.04.1-Ubuntu | java.vendor = Ubuntu]
+windows / gdscript / godot-4.7.2         replays= 1000 mismatches=0 distinct=1 PASS  [Godot 4.7.2 export (E07B, GDScript rules)]
+linux-wsl / gdscript / godot-4.7.2       replays= 1000 mismatches=0 distinct=1 PASS  [Godot 4.7.2 export (E07B, GDScript rules)]
+E08 ALL PASS

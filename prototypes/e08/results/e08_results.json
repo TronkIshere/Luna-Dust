@@ -1,0 +1,56 @@
+{
+ "golden_hash": "6d22c951",
+ "cells": {
+  "windows / java / temurin-25": {
+   "runtime": "java.runtime.version = 25.0.5.1+2-LTS | java.vendor = Eclipse Adoptium",
+   "replays": 1000,
+   "processes": 10,
+   "distinct_hashes": [
+    "6d22c951"
+   ],
+   "mismatches_vs_golden": 0,
+   "pass": true
+  },
+  "linux-wsl / java / temurin-25": {
+   "runtime": "java.runtime.version = 25.0.5.1+2-LTS | java.vendor = Eclipse Adoptium",
+   "replays": 1000,
+   "processes": 10,
+   "distinct_hashes": [
+    "6d22c951"
+   ],
+   "mismatches_vs_golden": 0,
+   "pass": true
+  },
+  "linux-wsl / java / ubuntu-openjdk-25": {
+   "runtime": "java.runtime.version = 25.0.5.1+2-1-24.04.1-Ubuntu | java.vendor = Ubuntu",
+   "replays": 1000,
+   "processes": 10,
+   "distinct_hashes": [
+    "6d22c951"
+   ],
+   "mismatches_vs_golden": 0,
+   "pass": true
+  },
+  "windows / gdscript / godot-4.7.2": {
+   "runtime": "Godot 4.7.2 export (E07B, GDScript rules)",
+   "replays": 1000,
+   "processes": 10,
+   "distinct_hashes": [
+    "6d22c951"
+   ],
+   "mismatches_vs_golden": 0,
+   "pass": true
+  },
+  "linux-wsl / gdscript / godot-4.7.2": {
+   "runtime": "Godot 4.7.2 export (E07B, GDScript rules)",
+   "replays": 1000,
+   "processes": 10,
+   "distinct_hashes": [
+    "6d22c951"
+   ],
+   "mismatches_vs_golden": 0,
+   "pass": true
+  }
+ },
+ "all_pass": true
+}

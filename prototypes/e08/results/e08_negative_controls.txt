@@ -1,0 +1,3 @@
+golden (unchanged): 6d22c951
+negative control 1, seed + 1: ef43eb91
+negative control 2, last command dropped: 6d22c951
