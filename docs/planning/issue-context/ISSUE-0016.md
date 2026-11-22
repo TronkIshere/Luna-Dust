@@ -185,7 +185,7 @@ Synchronised from the GitHub issue:
 - **Status note:** prototype, measurements and report done; the report PR is reviewed (AI-assisted review (Claude)) and merged under the owner's batch authorization ([record](https://github.com/TronkIshere/Luna-Dust/issues/39#issuecomment-7078644441)). #16 stays OPEN: AC 3 and AC 5 need the 3-member team readability rubric (criterion c), which Claude cannot give. The owner decides on the open ACs.
 - **Started:** 2026-11-22 (#8 closed; batch authorization [#39 comment](https://github.com/TronkIshere/Luna-Dust/issues/39#issuecomment-7078644441))
 - **Branch:** prototype `research/16-p1-gd-e01` (from `758466b`; never merged, kept until the phase gate). Report `docs/16-p1-gd-e01-report` (from `758466b`)
-- **PR:** report PR to `master` (`Refs #16`); link added in the session log when opened
+- **PR:** [#167](https://github.com/TronkIshere/Luna-Dust/pull/167) (report, `Refs #16`)
 - **Last verified commit:** `758466b` (`origin/master` when both branches were created); prototype head [`fafe528`](https://github.com/TronkIshere/Luna-Dust/tree/fafe528833b54c5cfc66ffce6d3e6338bbc84db0/prototypes/e01), measured at `70e86e7`
 - **Merged commit:** the squash commit of the report PR (a commit cannot contain its own SHA; the SHA is in the merge-record comment on #16). Prototype: not merged, by design
 - **Work completed:** prototype `prototypes/e01/` on the research branch: 1 character + 2 enemies as a component variant (`comp/`) and an inheritance variant (`inh/`) in typed GDScript; one shared spec test file run headless against both; the three criterion (b) changes (third enemy Husk with a death burst, armor stat, Ghoul enrage), each as a spec commit then one commit per variant; a driver that re-runs the tests at every commit, renders one frame per variant and counts files and classes per change. The six-field report [docs/research/experiments/E-01.md](../../research/experiments/E-01.md).
@@ -220,4 +220,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| 2026-11-22 | Branch `research/16-p1-gd-e01` from `758466b`: both variants, three scripted changes, measurement run (`70e86e7`, both variants 15/15 checks PASS, head `fafe528`). Report branch `docs/16-p1-gd-e01-report` from `758466b`: E-01.md and this §M. Status BLOCKED on the team for AC 3 and AC 5; #16 stays open. |
+| 2026-11-22 | Branch `research/16-p1-gd-e01` from `758466b`: both variants, three scripted changes, measurement run (`70e86e7`, both variants 15/15 checks PASS, head `fafe528`). Report branch `docs/16-p1-gd-e01-report` from `758466b`: E-01.md and this §M; PR #167. Status BLOCKED on the team for AC 3 and AC 5; #16 stays open. |
