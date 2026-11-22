@@ -26,7 +26,10 @@ func _run() -> void:
 		if not test_name.begins_with("test_"):
 			continue
 		var before := _failures
-		call(test_name)
+		# A script error aborts the test and returns null instead of true: count it as a failure.
+		if call(test_name) != true:
+			_failures += 1
+			printerr("E01 %s ABORTED %s" % [_variant, test_name])
 		for b in _battles:
 			b.free()
 		_battles.clear()
@@ -58,7 +61,7 @@ func _hps(b: Node) -> Array:
 	return out
 
 
-func test_shows_three_units() -> void:
+func test_shows_three_units() -> bool:
 	var b := _battle()
 	var names := []
 	var sides := []
@@ -68,35 +71,40 @@ func test_shows_three_units() -> void:
 	_check("names", names, ["Warden", "Ghoul", "Wisp"])
 	_check("sides", sides, ["party", "enemy", "enemy"])
 	_check("hp", _hps(b), [30, 12, 8])
+	return true
 
 
-func test_hero_attack() -> void:
+func test_hero_attack() -> bool:
 	var b := _battle()
 	b.hero_attack("Ghoul")
 	_check("ghoul hp", b.hp_of("Ghoul"), 6)
+	return true
 
 
-func test_enemy_phase_nobody_hurt() -> void:
+func test_enemy_phase_nobody_hurt() -> bool:
 	var b := _battle()
 	b.enemy_phase()
 	_check("hp", _hps(b), [24, 12, 8])
+	return true
 
 
-func test_wisp_heals_most_damaged_ally() -> void:
+func test_wisp_heals_most_damaged_ally() -> bool:
 	var b := _battle()
 	b.hero_attack("Ghoul")
 	b.enemy_phase()
 	_check("hp", _hps(b), [26, 9, 8])
+	return true
 
 
-func test_wisp_heals_itself() -> void:
+func test_wisp_heals_itself() -> bool:
 	var b := _battle()
 	b.hero_attack("Wisp")
 	b.enemy_phase()
 	_check("hp", _hps(b), [26, 12, 5])
+	return true
 
 
-func test_dead_unit_does_not_act() -> void:
+func test_dead_unit_does_not_act() -> bool:
 	var b := _battle()
 	b.hero_attack("Wisp")
 	b.hero_attack("Wisp")
@@ -104,17 +112,19 @@ func test_dead_unit_does_not_act() -> void:
 	b.hero_attack("Wisp")
 	b.enemy_phase()
 	_check("hp", _hps(b), [26, 12, 0])
+	return true
 
 
 # Change 1: third enemy "Husk" (HP 10, power 3): attacks the weakest hostile;
 # new behaviour: when it dies, it deals 4 damage once to every living hostile.
-func test_husk_attacks() -> void:
+func test_husk_attacks() -> bool:
 	var b := _battle(["husk"])
 	b.enemy_phase()
 	_check("hp", _hps(b), [21, 12, 8, 10])
+	return true
 
 
-func test_husk_death_burst() -> void:
+func test_husk_death_burst() -> bool:
 	var b := _battle(["husk"])
 	b.hero_attack("Husk")
 	b.hero_attack("Husk")
@@ -122,3 +132,4 @@ func test_husk_death_burst() -> void:
 	_check("hp after burst", _hps(b), [26, 12, 8, 0])
 	b.hero_attack("Husk")
 	_check("burst only once", _hps(b), [26, 12, 8, 0])
+	return true
