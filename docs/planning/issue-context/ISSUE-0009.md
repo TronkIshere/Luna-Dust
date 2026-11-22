@@ -158,8 +158,8 @@ Synchronised from the GitHub issue:
 - **Status detail:** every §4 reference verified on 2026-11-22 (read-only `gh api`). Review is an AI-assisted review (Claude) under the owner's P1 instruction ([#39 comment](https://github.com/TronkIshere/Luna-Dust/issues/39#issuecomment-7077580092)); it is not a GitHub approving review.
 - **Started:** 2026-11-22
 - **Branch:** `research/9-p1-ref-01` (kept after merge per GITHUB_WORKFLOW §6.4)
-- **PR:** opened from this branch (`Closes #9`); link recorded in the PR and the #9 closing comment
-- **Last verified commit:** `63c7feb` (`origin/master` at branch time; rebased onto later `master` before merge)
+- **PR:** [#156](https://github.com/TronkIshere/Luna-Dust/pull/156) (`Closes #9`)
+- **Last verified commit:** `63c7feb` (`origin/master` at branch time); rebased onto `453e02e` (#8 merge) before review, no conflicts
 - **Merged commit:** —
 - **Work completed:** verified all 36 reference rows (31 distinct sources) in [RESEARCH_AND_REFERENCE_PLAN.md §4](../RESEARCH_AND_REFERENCE_PLAN.md#4-research-areas-and-references): licence (LICENSE file / SPDX), last commit date, engine/language version from `project.godot`/`plugin.cfg`/`pom.xml`/Gradle, default-branch commit SHA, concrete file paths checked against the recursive tree. §2 rewritten with the VERIFIED/DROPPED/study-only/needs-review marks and the re-check method. Nothing dropped; no replacements needed. Non-GitHub doc references (Godot docs, Spring Boot/Security, Solana docs) pinned to their source repositories.
 - **Files changed:** `docs/planning/RESEARCH_AND_REFERENCE_PLAN.md` (§2, §4 only), this document (§M).
