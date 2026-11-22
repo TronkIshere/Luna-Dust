@@ -1,3 +1,12 @@
+E-06 bench results, AM-1, 2026-11-22. Release export of commit 4b8e06a (Godot 4.7.2, embedded pck), fullscreen 1920x1080 (x3), V-Sync off, no frame cap.
+Each run: 70 s, light state cycles every 5 s, camera orbits the room; the first 10 s are discarded (analyze.py).
+The 'method=' header field echoes the project setting (forward_plus), not the CLI override; the api= field and the engine startup line identify the renderer.
+fwd_igpu:       e06.exe --fullscreen --gpu-index 1   (Forward+, Vulkan, AMD Radeon(TM) Graphics iGPU)
+mob_igpu:       e06.exe --fullscreen --rendering-method mobile --gpu-index 1   (Mobile, Vulkan, iGPU)
+compat_default: e06.exe --fullscreen --rendering-method gl_compatibility --rendering-driver opengl3   (OpenGL 3.3; the driver chose the RX 5500M dGPU)
+compat_igpu:    same as compat_default, with a temporary Windows per-app GPU preference "power saving" (removed after the runs) -> iGPU
+fwd_dgpu:       e06.exe --fullscreen --gpu-index 0   (Forward+, Vulkan, Radeon RX 5500M dGPU)
+
 results/compat_default_1.csv.gz
   adapter=Radeon RX 5500M | vendor=ATI Technologies Inc. | api=3.3.0 Core Profile Context 26.10.1.261008 | method=forward_plus | window=(1920, 1080) | vsync=0 | max_fps=0 | godot=4.7.2-stable (official)
   frames=36216 seconds=60.00 avg_fps=603.6 p99_ms=2.326 1%low_fps=429.9 max_ms=5.02
