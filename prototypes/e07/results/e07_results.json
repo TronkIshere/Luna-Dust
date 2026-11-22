@@ -267,5 +267,41 @@
    "replay 9 6d22c951",
    "replay 10 6d22c951"
   ]
+ },
+ "change_effort_weaken": {
+  "A": {
+   "commit": "e8cc971",
+   "window_utc": "16:30:42Z-16:31:05Z",
+   "seconds": 23,
+   "files_touched": 2,
+   "insertions": 20,
+   "files": [
+    "a/content.json",
+    "a/java/E07Rules.java"
+   ],
+   "cases": "weaken 2/2 PASS, original 12/12 PASS via Godot client -> Java"
+  },
+  "B": {
+   "commit": "4696e22",
+   "window_utc": "16:31:12Z-16:31:37Z",
+   "seconds": 25,
+   "files_touched": 5,
+   "insertions": 56,
+   "deletions": 2,
+   "files": [
+    "b/content.json",
+    "b/godot/content.json",
+    "b/godot/rules.gd",
+    "b/java/E07Rules.java",
+    "shared/gen_vectors.py"
+   ],
+   "cases": "weaken 2/2 PASS in GDScript and in Java, original 12/12 PASS; 200 weaken vectors agree 200/200 (159 contain a weaken event)"
+  },
+  "note": "files/insertions exclude the results/*.txt evidence file in each commit (git show --stat)"
+ },
+ "negative_control_crit_rounding": {
+  "B_named_cases_failed": 0,
+  "B_conformance_agree": "339/500",
+  "A_named_cases_failed": 0
  }
 }

@@ -5,3 +5,6 @@ B-1,B,2026-11-22T16:16:05Z,2026-11-22T16:17:50Z,1.75,RECONSTRUCTED from file mti
 measure-1,shared,2026-11-22T16:23:19Z,2026-11-22T16:29:05Z,5.77,session 2: startup + iterate + linux runs; fixed driver bugs (B logic edit was a no-op; WSL $PWD expanded by wsl.exe and stale /tmp outputs)
 B-2,B,2026-11-22T16:29:05Z,2026-11-22T16:29:25Z,0.33,validator --server-setup option + security step re-run
 prep-weaken,shared,2026-11-22T16:30:18Z,2026-11-22T16:30:37Z,0.32,change-effort prep: Weaken spec text + 2 hand-derived cases (shared/cases_weaken.json), seed search with an independent Python PRNG
+A-weaken,A,2026-11-22T16:30:42Z,2026-11-22T16:31:05Z,0.38,change effort: Weaken in A (content + Java rules) + cases through the Godot client; commit e8cc971
+B-weaken,B,2026-11-22T16:31:12Z,2026-11-22T16:31:37Z,0.42,change effort: Weaken in B (2 content copies + GDScript + Java validator + 200 weaken vectors); Java edit reused A's text; commit 4696e22
+B-extra,B,2026-11-22T16:31:37Z,2026-11-22T16:32:21Z,0.73,extra time-boxed run for the weaker-tested option (P1 plan §8, box 5 min): seeded crit-rounding bug in both options (results/e07_negative_control.txt)

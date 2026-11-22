@@ -1,0 +1,8 @@
+E-07 extra time-boxed run for B (P1 plan §8; box 5 min, used 0.73 min), 2026-11-22T16:31:37Z-16:32:21Z, AM-1
+Seeded bug (same in both options): crit rounding up, dmg = (dmg*3+1)/2 instead of dmg*3/2. Restored with git checkout afterwards.
+B (bug in GDScript rules.gd only = client drift):
+  12 named cases (shared/cases.json): 0 failed  -> NOT caught by the named cases
+  500 conformance vectors, GDScript vs Java: agree 339 of 500 -> caught
+  first diff: vector v0000, event 49: gd=hit:e2:p1:5:1 java=hit:e2:p1:4:1
+A (bug in Java rules E07Rules.java, run through the Godot thin client):
+  12 named cases: 0 failed -> NOT caught; option A has no second implementation to compare against
