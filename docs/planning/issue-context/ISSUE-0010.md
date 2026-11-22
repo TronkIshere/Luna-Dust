@@ -175,8 +175,8 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN REVIEW
-- **Status detail:** research note written from the six VERIFIED R-1 references in RESEARCH_AND_REFERENCE_PLAN §4. Review, merge and close are covered by the owner's P1 instruction ([#39 comment](https://github.com/TronkIshere/Luna-Dust/issues/39#issuecomment-7077770287)): AI-assisted review (Claude), never a GitHub approving review.
+- **Status:** DONE
+- **Status detail:** research note written from the six VERIFIED R-1 references in RESEARCH_AND_REFERENCE_PLAN §4. Reviewed in an AI-assisted review (Claude) on PR #158 and squash-merged; review, merge and close are covered by the owner's P1 instruction ([#39 comment](https://github.com/TronkIshere/Luna-Dust/issues/39#issuecomment-7077770287)): AI-assisted review (Claude), never a GitHub approving review.
 - **Started:** 2026-11-22
 - **Branch:** `research/10-p1-gd-r1` (kept after merge per GITHUB_WORKFLOW §6.4)
 - **PR:** [#158](https://github.com/TronkIshere/Luna-Dust/pull/158) (`Closes #10`)
@@ -190,8 +190,8 @@ Synchronised from the GitHub issue:
 - **Known limitations / remaining work:** behaviour trees, Phantom Camera tween director and State Charts history state read by name/header only; no reference is an authoritative-server tactics game; nothing was run (performance deferred to E-06).
 - **Blockers:** none
 - **Decisions made during execution:** none (no ADR or owner decision touched).
-- **Downstream implications:** #30 `P1-ADR-01`: REC-3/REC-4 keep the combat flow and outcomes out of client scripts, compatible with every ADR-01 option; enemy AI placement stays with ADR-01. #31 ADR-02: REC-7 (no studied pattern needed C#). #33 ADR-04: REC-6 (split gameplay data from presentation Resources, test in E-02). #37 baseline: REC-1, REC-2, REC-5. #21 E-06: REC-5 setup and doubts in note §4. #39 gate: evidence for R-1.
-- **Next exact action:** review and merge the PR; then set `DONE` here with the merged SHA in the #10 closing comment.
+- **Downstream implications:** #30 `P1-ADR-01`: REC-3/REC-4 keep outcomes in the rules layer, separate from presenters, wherever ADR-01 places that layer; enemy AI placement stays with ADR-01. #31 ADR-02: REC-7 (no studied pattern needed C#). #33 ADR-04: REC-6 (split gameplay data from presentation Resources, test in E-02). #37 baseline: REC-1, REC-2, REC-5. #21 E-06: REC-5 setup and doubts in note §4. #39 gate: evidence for R-1.
+- **Next exact action:** none for #10. Consumers (#30, #31, #33, #37, #21) read note §3–§4.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; docs/research/R-1_GODOT_ARCHITECTURE.md §3–§4
 
 ### Upstream change notices
