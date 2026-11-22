@@ -16,6 +16,9 @@ const TRANSITIONS: Dictionary = {
 	"TURN_END|next_turn": "SELECT_ACTOR",
 	"TURN_END|side_wiped": "ENDED",
 	"ROUND_END|next_round": "ROUND_START",
+	"SELECT_ACTOR|apply_round_effects": "ROUND_EFFECTS",
+	"ROUND_EFFECTS|effects_done": "SELECT_ACTOR",
+	"ROUND_EFFECTS|round_effects_wiped": "ENDED",
 }
 
 # States the machine leaves on its own. It rests (waits for a command) only in the others.
@@ -25,6 +28,7 @@ const AUTO_STATES: Array[String] = [
 	"RESOLVING",
 	"TURN_END",
 	"ROUND_END",
+	"ROUND_EFFECTS",
 ]
 
 # The 2 actions every unit has. "reckless" hurts the user too, so a unit can die in its own action.
@@ -121,6 +125,8 @@ func _auto_event() -> String:
 		"ROUND_START":
 			return "order_ready"
 		"SELECT_ACTOR":
+			if state.get("effects_round", 0) != state["round"]:
+				return "apply_round_effects"
 			return "actor_selected" if _next_actor() != "" else "round_complete"
 		"RESOLVING":
 			return "resolved"
@@ -128,6 +134,8 @@ func _auto_event() -> String:
 			return "side_wiped" if living("party").is_empty() or living("enemy").is_empty() else "next_turn"
 		"ROUND_END":
 			return "next_round"
+		"ROUND_EFFECTS":
+			return "round_effects_wiped" if living("party").is_empty() or living("enemy").is_empty() else "effects_done"
 	return ""
 
 
@@ -157,6 +165,16 @@ func _take(event: String, payload: Dictionary) -> void:
 		"side_wiped":
 			_end_turn()
 			# Prototype rule: a mutual wipe is a defeat (the party has no living unit).
+			_end_combat("defeat" if living("party").is_empty() else "victory")
+		"apply_round_effects":
+			# Start-of-round effects: each living unit with "burn" takes that much damage, in id order.
+			state["effects_round"] = state["round"]
+			var ids: Array = state["units"].keys()
+			ids.sort()
+			for id: String in ids:
+				if state["units"][id]["hp"] > 0 and state["units"][id].get("burn", 0) > 0:
+					_damage(id, state["units"][id]["burn"], "round_start")
+		"round_effects_wiped":
 			_end_combat("defeat" if living("party").is_empty() else "victory")
 	state["phase"] = to
 	state["transitions"].append("%s|%s|%s" % [from, event, to])

@@ -288,3 +288,23 @@ func probe_dump_is_json() -> void:
 	expect(file != null, "dump written")
 	if file:
 		file.store_string(text + "\n")
+
+
+# --- (d) added with the start-of-round phase ---------------------------------------------------
+
+func test_9_round_start_phase() -> void:
+	var f := started(units({"e1": {"burn": 2}}))
+	var ev: Array = f.state["events"]
+	expect(ev[1]["type"] == "hit" and ev[1]["unit"] == "e1" and ev[1]["source"] == "round_start", "burn applied after round_started, before the first turn: %s" % [ev.slice(0, 3)])
+	expect(f.state["units"]["e1"]["hp"] == 4 and f.state["actor"] == "p1", "e1 6 -> 4, then p1's turn")
+	act(f, "p1", "strike", "e2")
+	act(f, "e1", "strike", "p1")
+	act(f, "e2", "strike", "p2")
+	act(f, "p2", "strike", "e2")
+	expect(f.state["units"]["e1"]["hp"] == 2 and of_type(f, "hit").filter(func(e: Dictionary) -> bool: return e["source"] == "round_start").size() == 2, "burn applied once per round")
+	var g := started(units({"e1": {"hp": 2, "burn": 2}}))
+	expect(round_turns(g, 1) == ["p1"] and not "e1" in turns(g), "a unit burned to death at round start gets no turn")
+	var w := started(units({"e1": {"hp": 1, "burn": 1}, "e2": {"hp": 2, "burn": 2}}))
+	check_invariants(w)
+	expect(w.state["outcome"] == "victory" and turns(w).is_empty(), "burn kills the last enemy at round start: victory, no turn")
+	expect(w.state["transitions"][-1] == "ROUND_EFFECTS|round_effects_wiped|ENDED", "ended from ROUND_EFFECTS")
