@@ -181,23 +181,36 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `research/16-p1-gd-e01`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/8 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #8 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #8 are open. Do not create a branch.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0008.md; the documents in §C
+- **Status:** BLOCKED
+- **Status note:** prototype, measurements and report done; the report PR is reviewed (AI-assisted review (Claude)) and merged under the owner's batch authorization ([record](https://github.com/TronkIshere/Luna-Dust/issues/39#issuecomment-7078644441)). #16 stays OPEN: AC 3 and AC 5 need the 3-member team readability rubric (criterion c), which Claude cannot give. The owner decides on the open ACs.
+- **Started:** 2026-11-22 (#8 closed; batch authorization [#39 comment](https://github.com/TronkIshere/Luna-Dust/issues/39#issuecomment-7078644441))
+- **Branch:** prototype `research/16-p1-gd-e01` (from `758466b`; never merged, kept until the phase gate). Report `docs/16-p1-gd-e01-report` (from `758466b`)
+- **PR:** report PR to `master` (`Refs #16`); link added in the session log when opened
+- **Last verified commit:** `758466b` (`origin/master` when both branches were created); prototype head [`fafe528`](https://github.com/TronkIshere/Luna-Dust/tree/fafe528833b54c5cfc66ffce6d3e6338bbc84db0/prototypes/e01), measured at `70e86e7`
+- **Merged commit:** the squash commit of the report PR (a commit cannot contain its own SHA; the SHA is in the merge-record comment on #16). Prototype: not merged, by design
+- **Work completed:** prototype `prototypes/e01/` on the research branch: 1 character + 2 enemies as a component variant (`comp/`) and an inheritance variant (`inh/`) in typed GDScript; one shared spec test file run headless against both; the three criterion (b) changes (third enemy Husk with a death burst, armor stat, Ghoul enrage), each as a spec commit then one commit per variant; a driver that re-runs the tests at every commit, renders one frame per variant and counts files and classes per change. The six-field report [docs/research/experiments/E-01.md](../../research/experiments/E-01.md).
+- **Files changed:** this PR: `docs/research/experiments/E-01.md` (new), this §M. Research branch only: `prototypes/e01/**`.
+- **Tests run and results:** `python prototypes/e01/run_e01.py` on the research branch: both variants 10/10 tests, 15/15 checks PASS at `70e86e7`, `E01 DRIVER OK` ([log](https://github.com/TronkIshere/Luna-Dust/blob/fafe528833b54c5cfc66ffce6d3e6338bbc84db0/prototypes/e01/results/e01_results.txt)); `python scripts/ci/validate_local.py` (strict, no `--defer-godot`) and `python scripts/planning/issue_context.py check --issue 16`, outputs in the PR.
+- **AC status:** 6/8 with evidence (AC 1, 2, 4, 6, 7, 8). AC 3 and AC 5 PENDING (team rubric).
+
+| AC | Status | Evidence / what is needed |
+|---|---|---|
+| 1. Both variants run in Godot and show the 3 units | PASS | [E-01 §4.1](../../research/experiments/E-01.md#41-both-variants-run-and-show-the-3-units-ac-1): `test_shows_three_units` and 9 behaviour tests PASS in both variants (exit 0); a rendered frame of each `battle.tscn` shows Warden, Ghoul, Wisp |
+| 2. "Add a third enemy" done in both variants, files/classes counted | PASS | [E-01 §4.2](../../research/experiments/E-01.md#42-files-touched-per-change-criterion-b-ac-2) and [§4.3](../../research/experiments/E-01.md#43-classes-touched-per-change-criteria-a-and-b-ac-2): comp `c490bb8` 0 modified, 2 source + 1 `.uid` added, class `CompDeathBurst`; inh `b834fdb` 0 modified, 2 + 1 added, class `InhHusk` |
+| 3. A team readability review is recorded | **PENDING** | Needs the 3-member rubric of criterion (c); method in [E-01 §4.6](../../research/experiments/E-01.md#46-how-the-team-can-run-criterion-c) |
+| 4. Prototype within scope (branch/commit linked) | PASS | [`research/16-p1-gd-e01`](https://github.com/TronkIshere/Luna-Dust/tree/research/16-p1-gd-e01/prototypes/e01) @ `fafe528`; scope in [E-01 §2](../../research/experiments/E-01.md#2-scope-hard-limit-as-built) |
+| 5. All test cases of the agreed criteria executed | **PENDING** | (a) and (b) executed by `run_e01.py` (all PASS; "CI" means local runs, GITHUB_WORKFLOW §5.2). (c) needs the team rubric |
+| 6. Measured results recorded against the criteria | PASS | [E-01 §4](../../research/experiments/E-01.md#4-measured-result): (a) PASS, (b) comp 0/2/2 ≤ 3 PASS, inh 0/2/1 recorded; (c) recorded as NOT MEASURED, not as a pass |
+| 7. Limitations documented | PASS | [E-01 §5](../../research/experiments/E-01.md#5-limitations) |
+| 8. Decision impact documented | PASS (documented) | [E-01 §6](../../research/experiments/E-01.md#6-decision-impact): informs the architecture baseline (#37) and ADR-02 (#31). Nothing is decided, so there is no decision-record entry |
+
+- **Final interfaces and contracts:** none (an experiment). Re-usable on the research branch: the variant-neutral battle API used by the shared spec tests, and `run_e01.py` (per-commit test trail, files/classes per change commit).
+- **Known limitations / remaining work:** see [E-01 §5](../../research/experiments/E-01.md#5-limitations). Remaining: criterion (c) readability rubric (team), which closes AC 3 and AC 5.
+- **Blockers:** AC 3 and AC 5 need the 3-member team readability rubric (criterion c); the team is not yet recorded (#1).
+- **Decisions made during execution:** none on ADRs. Prototype choices: both variants get the same battle API and supporting hooks (`died` signal, `hostiles_of()`, a shared attack helper); each change is a tests-only spec commit followed by one commit per variant so `git diff --stat` counts one variant at a time; `.uid` files are counted as added files. Deviation: the PR body links the issue with `Refs`, not with a closing keyword, because AC 3 and AC 5 are pending (authorization record).
+- **Downstream implications:** #31 ADR-02: both variants were built in typed GDScript without friction (consistent with R-1 REC-7); no C# variant was built. #37 baseline: components meet (a) and (b) at this scale (0/2/2 existing files), inheritance was as cheap or cheaper (0/2/1); the difference is where a behaviour lives (one subclass vs. a shared component). Criterion (c) is still open.
+- **Next exact action:** team: run the criterion (c) rubric per [E-01 §4.6](../../research/experiments/E-01.md#46-how-the-team-can-run-criterion-c) and record the scores on #16; then the owner decides on AC 3 and AC 5 and on closing #16.
+- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; docs/research/experiments/E-01.md; RESEARCH_AND_REFERENCE_PLAN §5.1 E-01
 
 ### Upstream change notices
 
@@ -207,4 +220,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-22 | Branch `research/16-p1-gd-e01` from `758466b`: both variants, three scripted changes, measurement run (`70e86e7`, both variants 15/15 checks PASS, head `fafe528`). Report branch `docs/16-p1-gd-e01-report` from `758466b`: E-01.md and this §M. Status BLOCKED on the team for AC 3 and AC 5; #16 stays open. |
