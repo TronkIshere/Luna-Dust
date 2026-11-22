@@ -19,14 +19,23 @@ A reference qualifies only if it meets most of these. Popularity alone is not en
 
 ## 2. Verification status of references
 
-**No reference in §4 has had its source code reviewed yet.**
+**Every reference in §4 was verified on 2026-11-22** by [#9](https://github.com/TronkIshere/Luna-Dust/issues/9) `P1-REF-01`. The check was read-only, through the GitHub REST API (`gh api`): repository metadata, the latest commit on the default branch, the LICENSE file, the build or project file, and the recursive file tree. No source code has been studied for lessons yet; that is the work of the research notes (#10–#15).
 
 | Mark | Meaning |
 |------|---------|
-| **EXISTS** | The repository was seen in a web search on 2026-11-20. Nothing else is verified. |
-| **NAMED** | Named from general knowledge. Even its existence is unverified. |
+| **VERIFIED** | Licence, last activity, engine/language version, the commit to study and the file paths listed in §4 were checked against the repository on the date shown. Paths exist at that commit. |
+| **DROPPED** | Fails §1. The reason and any replacement are given in §4. |
+| **study-only** | Copyleft licence (GPL, AGPL, LGPL, MPL…). Read for ideas only; never copy or adapt the code. |
+| **needs-review** | Non-standard licence. No reuse of any kind until the team has reviewed the licence. |
 
-For **every** reference, the licence, maintenance status, engine/language version, and module/file locations are **UNVERIFIED**. They are the first thing checked in P1. "Modules to inspect" describes *what to look for*, not confirmed paths. A reference that fails §1 is dropped and replaced.
+How to read the §4 tables:
+
+- **Commit** is the 12-character prefix of the default-branch head on 2026-11-22. Research notes study that commit, or record the newer commit they actually used.
+- **Last activity** is the date of that commit.
+- **Version** comes from the repository: Godot `config/features` in `project.godot`, `plugin.cfg` version, or the Java release in `pom.xml`/Gradle.
+- **Paths** are a starting set, not a limit.
+- To re-check a row: `gh api repos/OWNER/REPO --jq '{license:.license.spdx_id, pushed:.pushed_at, archived}'` and `gh api repos/OWNER/REPO/commits/BRANCH --jq .sha`.
+- Nothing was dropped on 2026-11-22. Each area R-1…R-6 keeps at least two VERIFIED references with concrete paths, so no replacements were needed. Weak references are kept with a caveat in their Notes.
 
 ## 3. Research record template
 
@@ -46,6 +55,8 @@ Open doubts → experiment E-xx:
 
 ## 4. Research areas and references
 
+All rows were checked on **2026-11-22** (see §2 for the method and the marks). "Commit" is the default branch head on that date.
+
 ### R-1 Godot architecture
 **Questions:**
 - Project and scene organisation. Node hierarchy.
@@ -57,30 +68,30 @@ Open doubts → experiment E-xx:
 - TileMap/TileMapLayer, 2D lighting and occluders, shaders, particles, camera effects.
 - Save/load. Scene transitions. UI/gameplay separation.
 
-| Reference | URL | Status | Inspect for | Study, don't copy |
-|-----------|-----|--------|-------------|-------------------|
-| Godot demo projects (official) | https://github.com/godotengine/godot-demo-projects | NAMED (official repo) | 2D demos: lights and shadows, tilemaps, particles, GUI, scene loading, save/load. Autoload and signal usage. | Idiomatic engine usage. Not an RPG-scale architecture. |
-| Godot documentation, best-practices section | https://docs.godotengine.org | NAMED (official) | Scene organisation, autoloads vs. regular nodes, data preferences, Resources | Official guidance |
-| GDQuest Godot Open RPG | https://github.com/gdquest-demos/godot-open-rpg | EXISTS | Overall project layout, field ↔ combat scene transitions, UI separation, Resource usage | Structure and naming. A work-in-progress per its README. |
-| Godot State Charts (plugin) | https://github.com/derkork/godot-statecharts | NAMED | State chart model vs. hand-rolled state machines | When a plugin is worth it |
-| LimboAI (plugin) | https://github.com/limbonaut/limboai | NAMED | Hierarchical state machines and behaviour trees in Godot 4 | Whether enemy AI structure needs this (depends on ADR-01: AI may live in Java) |
-| Phantom Camera (plugin) | https://github.com/ramokz/phantom-camera | NAMED | Camera follow, shake, transitions | Camera feedback patterns |
+| Reference | Repository @ commit (date) | Licence | Version | Status | Paths of interest | Study, don't copy |
+|-----------|----------------------------|---------|---------|--------|-------------------|-------------------|
+| Godot demo projects (official) | [godotengine/godot-demo-projects](https://github.com/godotengine/godot-demo-projects) @ `b761b4cd5718` (2026-10-08) | MIT | Godot 4.7 (`2d/lights_and_shadows/project.godot`) | VERIFIED | `loading/autoload/`, `loading/scene_changer/`, `loading/serialization/`, `loading/runtime_save_load/`, `2d/finite_state_machine/state_machine/state_machine.gd`, `2d/lights_and_shadows/`, `2d/dynamic_tilemap_layers/`, `2d/particles/`, `gui/control_gallery/` | Idiomatic engine usage. Not an RPG-scale architecture. |
+| Godot documentation, best practices | [godotengine/godot-docs](https://github.com/godotengine/godot-docs) @ `0f8142bf7252` (2026-11-22); site https://docs.godotengine.org | CC BY 3.0 (README; `classes/` is derived from the MIT engine source) | Godot 4.x `master` docs | VERIFIED | `tutorials/best_practices/scene_organization.rst`, `autoloads_versus_regular_nodes.rst`, `data_preferences.rst`, `godot_notifications.rst`, `tutorials/io/saving_games.rst` | Official guidance. Attribute if quoted. |
+| GDQuest Godot Open RPG | [gdquest-demos/godot-open-rpg](https://github.com/gdquest-demos/godot-open-rpg) @ `d59f2f71bc04` (2026-10-13) | MIT | Godot 4.7, GL Compatibility | VERIFIED | `project.godot` (autoloads), `src/field/field.gd`, `src/field/field_events.gd`, `src/combat/combat_events.gd`, `src/common/screen_transitions/`, `src/field/ui/`, `src/combat/ui/` | Structure and naming. Its README calls it a work in progress. Bundles Dialogic (`addons/dialogic/`). |
+| Godot State Charts (plugin) | [derkork/godot-statecharts](https://github.com/derkork/godot-statecharts) @ `76d226a3efac` (2026-06-26) | MIT | addon 0.22.5; demo `project.godot` 4.0 (C#) | VERIFIED | `addons/godot_state_charts/compound_state.gd`, `atomic_state.gd`, `parallel_state.gd`, `history_state.gd`, `guard.gd`, `animation_tree_state.gd` | When a plugin is worth it |
+| LimboAI (plugin) | [limbonaut/limboai](https://github.com/limbonaut/limboai) @ `d25f87629b93` (2026-10-30) | MIT | GDExtension, `compatibility_minimum` 4.2; demo 4.6 | VERIFIED | `hsm/limbo_hsm.h`, `hsm/limbo_state.h`, `bt/behavior_tree.h`, `bt/bt_player.h`, `demo/` | C++ module/GDExtension. Whether enemy AI structure needs it depends on ADR-01 (AI may live in Java). |
+| Phantom Camera (plugin) | [ramokz/phantom-camera](https://github.com/ramokz/phantom-camera) @ `1a722d6f2df4` (2026-11-17) | MIT | addon 0.12 (Godot 4; no `project.godot` in the repo) | VERIFIED | `addons/phantom_camera/scripts/phantom_camera/phantom_camera_2d.gd`, `phantom_camera_noise_emitter_2d.gd`, `phantom_camera_tween_director.gd`, `scripts/phantom_camera_host/phantom_camera_host.gd` | Camera follow, shake and transition patterns |
 
 ### R-2 RPG systems (in Godot, and rules-heavy references elsewhere)
 **Questions:** classes and attributes, progression, equipment and inventory, skills and abilities as data, effect pipelines, status effects (stacking, duration, tick order), enemy representation and behaviour.
 
 **Studied in Godot regardless of where authoritative rules end up (ADR-01).**
 
-| Reference | URL | Status | Inspect for | Study, don't copy |
-|-----------|-----|--------|-------------|-------------------|
-| GDQuest Godot Open RPG | https://github.com/gdquest-demos/godot-open-rpg | EXISTS | Battler/character representation, actions/skills as data, turn queue, status handling | Data and composition patterns |
-| Godot Tactical RPG (ramaureirac) | https://github.com/ramaureirac/godot-tactical-rpg | EXISTS | Tactical unit, turn, and map organisation | Tactical structure (3D, but logic patterns transfer) |
-| 2D Tactical RPG Demo (HopeMetal) | https://github.com/HopeMetal/2DTacticalRPGDemo | NAMED (asset-library entry seen) | 2D combatant and turn handling | Small-scale structure |
-| SelinaDev Godot 4 roguelike tutorial | https://github.com/SelinaDev/Godot-Roguelike-Tutorial | EXISTS | Component-based entities, items, inventory, save/load (13-part written series) | Composition-first entity design |
-| GLoot (inventory plugin) | https://github.com/peter-kish/gloot | NAMED | Inventory and item data models in Godot 4 | Item and inventory modelling |
-| Shattered Pixel Dungeon (Java) | https://github.com/00-Evan/shattered-pixel-dungeon | NAMED | Buff/debuff classes, item hierarchy, mob behaviour (Java package structure) | **GPL: study only.** Effect modelling ideas. |
-| XMage (Java) | https://github.com/magefree/mage | NAMED | Rules resolution and effect layering (target the game-engine modules only; the repo is very large) | Complex-effect resolution patterns |
-| Forge (Java) | https://github.com/Card-Forge/forge | NAMED | Game-rules engine module | **GPL: study only** |
+| Reference | Repository @ commit (date) | Licence | Version | Status | Paths of interest | Study, don't copy |
+|-----------|----------------------------|---------|---------|--------|-------------------|-------------------|
+| GDQuest Godot Open RPG | [gdquest-demos/godot-open-rpg](https://github.com/gdquest-demos/godot-open-rpg) @ `d59f2f71bc04` (2026-10-13) | MIT | Godot 4.7 | VERIFIED | `src/combat/battlers/battler.gd`, `battler_stats.gd`, `src/combat/actions/battler_action.gd`, `battler_action_modify_stats.gd`, `src/combat/elements.gd`, `src/common/inventory.gd` | Data and composition patterns |
+| Godot Tactical RPG (ramaureirac) | [ramaureirac/godot-tactical-rpg](https://github.com/ramaureirac/godot-tactical-rpg) @ `cfe785e5b6f8` (2026-02-21, branch `development`) | MIT | Godot 4.3, Mobile | VERIFIED | `data/modules/tactics/level/participants/tactics_participant.gd`, `participants/player/tactics_player.gd`, `participants/opponent/tactics_opponent.gd`, `level/pawn/pawn.gd`, `level/arena/tactics_arena.gd` | Tactical structure (3D, but logic patterns transfer) |
+| 2D Tactical RPG Demo (HopeMetal) | [HopeMetal/2DTacticalRPGDemo](https://github.com/HopeMetal/2DTacticalRPGDemo) @ `c58849b67a89` (2025-06-23) | MIT | Godot 4.4, GL Compatibility | VERIFIED | `combat/Combat.gd`, `combat/resources/CombatantDefinition.gd`, `combat/resources/SkillDefinition.gd`, `databases/skill_database.gd`, `ui/tq_icon.gd` | Small-scale structure. Inactive for 17 months; small demo. |
+| SelinaDev Godot 4 roguelike tutorial | [SelinaDev/Godot-Roguelike-Tutorial](https://github.com/SelinaDev/Godot-Roguelike-Tutorial) @ `25cf7f708f93` (2024-10-07) | MIT | Godot 4.2 (`part_13/project.godot`) | VERIFIED | `part_13/src/Entities/Actors/Components/base_component.gd`, `inventory_component.gd`, `equipment_component.gd`, `Components/ComponentDefinitions/`, `part_13/src/Game/game.gd` | Composition-first entity design. Historical (finished tutorial, inactive since 2024); check Godot 4.2 → 4.7 API changes. |
+| GLoot (inventory plugin) | [peter-kish/gloot](https://github.com/peter-kish/gloot) @ `6b09b87ac07a` (2026-07-14) | MIT | addon 3.0.2; Godot 4.7 | VERIFIED | `addons/gloot/core/inventory.gd`, `inventory_item.gd`, `item_slot.gd`, `stack_manager.gd` | Item and inventory modelling |
+| Shattered Pixel Dungeon (Java) | [00-Evan/shattered-pixel-dungeon](https://github.com/00-Evan/shattered-pixel-dungeon) @ `57a4e06a4caf` (2026-10-06) | GPL-3.0, **study-only** | Java 11 (`build.gradle` `appJavaCompatibility`) | VERIFIED | `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/actors/buffs/Buff.java`, `FlavourBuff.java`, `Burning.java`, `Poison.java`, `actors/Actor.java`, `actors/mobs/Mob.java`, `items/Item.java`, `items/EquipableItem.java` | Effect-modelling ideas only |
+| XMage (Java) | [magefree/mage](https://github.com/magefree/mage) @ `7fecba4e6f6c` (2026-11-22) | MIT | Java 8 (`pom.xml` `java.release`) | VERIFIED | `Mage/src/main/java/mage/abilities/effects/ContinuousEffects.java`, `ContinuousEffect.java`, `Effect.java`, `Mage/src/main/java/mage/game/GameImpl.java`, `mage/game/stack/SpellStack.java` | Complex-effect resolution patterns. Very large repo; old Java target, so idioms are dated. |
+| Forge (Java) | [Card-Forge/forge](https://github.com/Card-Forge/forge) @ `cbcd17a87c00` (2026-11-22) | GPL-3.0, **study-only** | Java 17 (`maven.compiler.release`) | VERIFIED | `forge-game/src/main/java/forge/game/GameAction.java`, `Game.java`, `phase/PhaseHandler.java`, `zone/MagicStack.java`, `staticability/StaticAbilityContinuous.java`, `spellability/SpellAbility.java` | Game-rules engine ideas only |
 
 ### R-3 Turn-based combat and visual feedback
 **Questions:**
@@ -92,12 +103,12 @@ Open doubts → experiment E-xx:
 - Particles and shaders. Death and impact animations.
 - Fast-forward and skip.
 
-| Reference | URL | Status | Inspect for |
-|-----------|-----|--------|-------------|
-| GDQuest Godot Open RPG | https://github.com/gdquest-demos/godot-open-rpg | EXISTS | Combat flow, action sequencing, animation/feedback hooks |
-| 3D Turn-Based Combat template | https://github.com/Cute-Fame-Studio/3D-TurnBasedCombat | EXISTS | Turn system and UI flow (3D, logic patterns only) |
-| Godot docs: AnimationPlayer, AnimationTree, Tween, GPUParticles2D, CanvasItem shaders | https://docs.godotengine.org | NAMED (official) | Feedback toolkit primitives |
-| Godot demo projects | https://github.com/godotengine/godot-demo-projects | NAMED | Particle and shader demos |
+| Reference | Repository @ commit (date) | Licence | Version | Status | Paths of interest | Notes |
+|-----------|----------------------------|---------|---------|--------|-------------------|-------|
+| GDQuest Godot Open RPG | [gdquest-demos/godot-open-rpg](https://github.com/gdquest-demos/godot-open-rpg) @ `d59f2f71bc04` (2026-10-13) | MIT | Godot 4.7 | VERIFIED | `src/combat/combat.gd`, `combat_arena.gd`, `combat_ai_random.gd`, `src/combat/battlers/battler_roster.gd`, `battler_anim.gd`, `src/combat/actions/battler_hit.gd`, `src/combat/ui/effect_labels/` | Combat flow, action sequencing, animation/feedback hooks |
+| 3D Turn-Based Combat template | [Cute-Fame-Studio/3D-TurnBasedCombat](https://github.com/Cute-Fame-Studio/3D-TurnBasedCombat) @ `4d384b83ce47` (2026-04-13) | MIT | Godot 4.6, Forward Plus | VERIFIED | `battle-manager/battlemanager.gd`, `battle-manager/ai_manager.gd`, `battle-manager/battlehud/battlehud.gd`, `assets/globals/signal_bus.gd`, `assets/globals/save-system/save_loader.gd` | Turn system and UI flow (3D, logic patterns only) |
+| Godot docs: AnimationPlayer, AnimationTree, Tween, GPUParticles2D, CanvasItem shaders | [godotengine/godot-docs](https://github.com/godotengine/godot-docs) @ `0f8142bf7252` (2026-11-22) | CC BY 3.0 | Godot 4.x | VERIFIED | `tutorials/animation/introduction.rst`, `tutorials/animation/animation_tree.rst`, `classes/class_tween.rst`, `tutorials/2d/particle_systems_2d.rst`, `tutorials/shaders/shader_reference/canvas_item_shader.rst` | Feedback toolkit primitives |
+| Godot demo projects | [godotengine/godot-demo-projects](https://github.com/godotengine/godot-demo-projects) @ `b761b4cd5718` (2026-10-08) | MIT | Godot 4.7 | VERIFIED | `2d/role_playing_game/combat/turn_queue.gd`, `2d/role_playing_game/combat/combat.gd`, `combat/combatants/combatant.gd`, `2d/particles/`, `2d/sprite_shaders/`, `2d/screen_space_shaders/`, `2d/tween/` | Turn queue, particle and shader demos |
 
 **Target outcome:** a "rules resolve, presentation replays" pattern that works under *any* ADR-01 option. Outcomes are fixed before animation, and presentation consumes an ordered event list.
 
@@ -113,15 +124,15 @@ Open doubts → experiment E-xx:
 - Integration testing with a real database.
 - Godot ↔ Java over HTTP: auth token handling (access/refresh), error models, timeouts, retries, reconnect and resume.
 
-| Reference | URL | Status | Inspect for | Study, don't copy |
-|-----------|-----|--------|-------------|-------------------|
-| Spring Boot reference docs and guides | https://spring.io/guides | NAMED (official) | Project structure, transactions, security, testing | — |
-| Spring Security reference | https://docs.spring.io/spring-security/reference/ | NAMED (official) | Token-based auth, authorization | — |
-| Testcontainers for Java | https://github.com/testcontainers/testcontainers-java | NAMED | Real-PostgreSQL integration tests | — |
-| Flyway | https://github.com/flyway/flyway | NAMED | Schema migrations | Licence editions differ: check |
-| XMage server | https://github.com/magefree/mage | NAMED | Authoritative turn-based server/client split, session handling | Turn-based authority patterns |
-| Lichess server (Scala/JVM) | https://github.com/lichess-org/lila | NAMED | Move validation, game state persistence at scale | **AGPL: study only** |
-| Apache Fineract | https://github.com/apache/fineract | NAMED | Double-entry accounting and journal entries | Ledger concepts. Enterprise-scale, so take ideas only. |
+| Reference | Repository @ commit (date) | Licence | Version | Status | Paths of interest | Study, don't copy |
+|-----------|----------------------------|---------|---------|--------|-------------------|-------------------|
+| Spring Boot reference docs and guides | [spring-projects/spring-boot](https://github.com/spring-projects/spring-boot) @ `ebb5e11c70c5` (2026-11-21); site https://spring.io/guides | Apache-2.0 | `main` docs | VERIFIED | `documentation/spring-boot-docs/src/docs/antora/modules/reference/pages/using/structuring-your-code.adoc`, `reference/pages/data/sql.adoc`, `reference/pages/testing/testcontainers.adoc`, `how-to/pages/data-access.adoc` | Project structure, transactions, testing |
+| Spring Security reference | [spring-projects/spring-security](https://github.com/spring-projects/spring-security) @ `e6c3aab332a7` (2026-11-20); site https://docs.spring.io/spring-security/reference/ | Apache-2.0 | `main` docs | VERIFIED | `docs/modules/ROOT/pages/servlet/architecture.adoc`, `servlet/oauth2/resource-server/jwt.adoc`, `servlet/authorization/authorize-http-requests.adoc` | Token-based auth, authorization |
+| Testcontainers for Java | [testcontainers/testcontainers-java](https://github.com/testcontainers/testcontainers-java) @ `9f7ada889f53` (2026-11-19) | MIT | Java 17 toolchain (`build.gradle`) | VERIFIED | `modules/postgresql/src/main/java/org/testcontainers/containers/PostgreSQLContainer.java`, `modules/jdbc/src/main/java/org/testcontainers/containers/JdbcDatabaseContainer.java`, `core/src/main/java/org/testcontainers/containers/GenericContainer.java` | Real-PostgreSQL integration tests |
+| Flyway | [flyway/flyway](https://github.com/flyway/flyway) @ `106acda188f7` (2026-11-19) | Apache-2.0 (open-source edition in this repo) | Java 17 (`pom.xml` `release`) | VERIFIED | `flyway-core/src/main/java/org/flywaydb/core/Flyway.java`, `core/internal/command/DbMigrate.java`, `core/api/migration/JavaMigration.java` | The README points to separate commercial Redgate editions; use only the Apache-2.0 open-source edition. |
+| XMage server | [magefree/mage](https://github.com/magefree/mage) @ `7fecba4e6f6c` (2026-11-22) | MIT | Java 8 | VERIFIED | `Mage.Server/src/main/java/mage/server/MageServerImpl.java`, `Session.java`, `SessionManagerImpl.java`, `game/GameController.java`, `game/GameSessionPlayer.java` | Turn-based authority and session patterns. Old Java target. |
+| Lichess server (Scala/JVM) | [lichess-org/lila](https://github.com/lichess-org/lila) @ `1f25f6ae9108` (2026-11-22) | AGPL-3.0, **study-only** | Scala 3, `javacOptions --release 21` (`project/BuildSettings.scala`) | VERIFIED | `modules/round/src/main/RoundAsyncActor.scala`, `Finisher.scala`, `RoundSocket.scala`, `modules/game/src/main/GameRepo.scala`, `Game.scala`, `BinaryFormat.scala` | Move validation and game-state persistence ideas only |
+| Apache Fineract | [apache/fineract](https://github.com/apache/fineract) @ `f8f1da6042cf` (2026-11-22, branch `develop`) | Apache-2.0 | Java 25 toolchain (`build.gradle`) | VERIFIED | `fineract-accounting/src/main/java/org/apache/fineract/accounting/journalentry/domain/JournalEntry.java`, `journalentry/service/JournalEntryWritePlatformService.java`, `fineract-core/src/main/java/org/apache/fineract/commands/service/IdempotencyKeyResolver.java`, `IdempotencyKeyGenerator.java` | Ledger and idempotency concepts. Enterprise-scale, so take ideas only. |
 
 ### R-5 Solana (source-code study + P1 spikes; complete module in P9)
 **Questions:**
@@ -133,23 +144,23 @@ Open doubts → experiment E-xx:
 - Game-side inventory vs. on-chain ownership.
 - Mock and local-validator workflows.
 
-| Reference | URL | Status | Inspect for | Notes |
-|-----------|-----|--------|-------------|-------|
-| Solana documentation | https://solana.com/docs | EXISTS (official) | Core concepts, transactions, tokens, client SDK pages (incl. Java community SDKs) | Primary source |
-| Solana program examples | https://github.com/solana-foundation/program-examples | EXISTS (org location to confirm) | Small programs showing accounts, instructions, tokens | Read the code. No deployment needed. |
-| Anchor framework | https://github.com/solana-foundation/anchor | EXISTS (formerly coral-xyz/anchor) | Program/instruction/account structure, IDLs | Apache-2.0 per listing (verify) |
-| Wallet Adapter | https://github.com/anza-xyz/wallet-adapter | NAMED | Wallet connection and message signing in a browser | For E-14 |
-| Agave validator (includes `solana-test-validator`) | https://github.com/anza-xyz/agave | NAMED | Local validator usage (docs, not internals) | For E-15 |
-| SPL Token program and docs | https://spl.solana.com/token (docs). Programs under https://github.com/solana-program | NAMED | Mint, token account, transfer, burn semantics | Repo organisation may have changed: verify |
-| Metaplex Core | https://github.com/metaplex-foundation/mpl-core | NAMED | Current NFT asset model, freeze/burn concepts | **Metaplex has used non-standard licences: review before any reuse** |
-| solanaj (Java) | https://github.com/skynetcap/solanaj | EXISTS | RPC client, transaction building in Java | MIT per listing (verify). Maturity to assess. |
-| Sava (Java) | https://github.com/sava-software/sava | EXISTS (via its docs/site) | Modern Java SDK, RPC, transaction building | Requires a recent Java and GitHub Packages access per its docs (verify) |
+| Reference | Repository @ commit (date) | Licence | Version | Status | Paths of interest | Notes |
+|-----------|----------------------------|---------|---------|--------|-------------------|-------|
+| Solana documentation | [solana-foundation/solana-com](https://github.com/solana-foundation/solana-com) @ `82d49aed1934` (2026-11-20); site https://solana.com/docs | GPL-3.0 (site repository), **study-only** | current docs | VERIFIED | `apps/docs/content/docs/en/core/accounts/index.mdx`, `core/transactions/index.mdx`, `core/transactions/transaction-pipeline.mdx`, `core/transactions/durable-nonces.mdx`, `tokens/index.mdx`, `clients/community/java.mdx` | Primary source. Read; do not copy text or code into the repo. |
+| Solana program examples | [solana-foundation/program-examples](https://github.com/solana-foundation/program-examples) @ `b8008ebc18d6` (2026-11-20) | MIT | Rust; Anchor examples use `anchor-lang` 1.2.1 | VERIFIED | `basics/account-data/native/program/src/lib.rs`, `basics/counter/anchor/programs/counter_anchor/src/lib.rs`, `basics/transfer-sol/anchor/programs/transfer-sol/src/lib.rs`, `tokens/transfer-tokens/anchor/programs/transfer-tokens/src/lib.rs`, `tokens/nft-operations/` | Read the code. No deployment needed. Organisation confirmed as `solana-foundation`. |
+| Anchor framework | [otter-sec/anchor](https://github.com/otter-sec/anchor) @ `98846e3bb753` (2026-11-20) | Apache-2.0 | 1.2.2 (`VERSION`) | VERIFIED | `lang/src/lib.rs`, `lang/src/accounts/account.rs`, `lang/syn/src/codegen/program/accounts.rs`, `idl/src/lib.rs`, `idl/src/build.rs` | The API now redirects `solana-foundation/anchor` to `otter-sec/anchor`. |
+| Wallet Adapter | [anza-xyz/wallet-adapter](https://github.com/anza-xyz/wallet-adapter) @ `3663416165b9` (2026-10-05) | Apache-2.0 | TypeScript, `@solana/wallet-adapter-base` 0.9.28 | VERIFIED | `packages/core/base/src/adapter.ts`, `packages/core/base/src/signer.ts`, `packages/core/react/src/WalletProvider.tsx`, `packages/core/react/src/useWallet.ts` | For E-14 |
+| Agave validator (includes `solana-test-validator`) | [anza-xyz/agave](https://github.com/anza-xyz/agave) @ `07289a669228` (2026-11-21) | Apache-2.0 | 5.0.0-alpha.1 on `master` (Rust 1.99.1) | VERIFIED | `validator/src/bin/solana-test-validator.rs`, `test-validator/src/lib.rs` | For E-15: local-validator usage, not internals. GitHub lists it as a fork of the original Solana repository. Use a stable release, not `master`. |
+| SPL Token program and docs | [solana-program/token](https://github.com/solana-program/token) @ `fbdc5dadcc25` (2026-11-20); docs: `tokens/index.mdx` in the Solana documentation row | Apache-2.0 | Rust workspace (`interface`, `program`, `pinocchio`) | VERIFIED | `program/src/processor.rs`, `program/src/instruction.rs`, `program/src/state.rs`, `interface/src/instruction.rs` | Mint, token account, transfer, burn semantics. The repo moved to the `solana-program` org; token concepts are documented in the Solana documentation (row above). |
+| Metaplex Core | [metaplex-foundation/mpl-core](https://github.com/metaplex-foundation/mpl-core) @ `baa67cc0c77a` (2026-11-10) | Metaplex NFT Open Source License (non-standard; SPDX `NOASSERTION`), **needs-review** | program 0.2.0, `solana-program` 3.0.0 | VERIFIED | `programs/mpl-core/src/state/asset.rs`, `processor/create.rs`, `processor/transfer.rs`, `processor/burn.rs`, `plugins/internal/owner_managed/freeze_delegate.rs` | Concepts only until the licence is reviewed. Its `LICENSE` restricts modification. |
+| solanaj (Java) | [skynetcap/solanaj](https://github.com/skynetcap/solanaj) @ `7dd94c702d88` (2026-02-09) | MIT | Java 17 (`pom.xml`) | VERIFIED | `src/main/java/org/p2p/solanaj/core/Transaction.java`, `core/TransactionBuilder.java`, `core/Message.java`, `core/PublicKey.java`, `core/AccountMeta.java` | RPC client and transaction building in Java. Last commit 9 months old; assess maturity. |
+| Sava (Java) | [sava-software/sava](https://github.com/sava-software/sava) @ `e75586765bf3` (2026-11-20) | Apache-2.0 | Java 25 (`gradle/sava.properties` `javaVersion`) | VERIFIED | `sava-core/src/main/java/software/sava/core/tx/Transaction.java`, `core/tx/Instruction.java`, `core/accounts/PublicKey.java`, `sava-rpc/src/main/java/software/sava/rpc/json/http/client/SolanaRpcClient.java` | Modern Java SDK. Building it needs GitHub Packages credentials (`settings.gradle.kts`, README). Confirmed. |
 
 ### R-6 Content and dialogue tooling (supports OQ-41)
-| Reference | URL | Status | Inspect for |
-|-----------|-----|--------|-------------|
-| Dialogic | https://github.com/dialogic-godot/dialogic | NAMED | Dialogue authoring for writers, data format, localisation |
-| Dialogue Manager | https://github.com/nathanhoad/godot_dialogue_manager | NAMED | Script-based dialogue, data references to game state |
+| Reference | Repository @ commit (date) | Licence | Version | Status | Paths of interest | Notes |
+|-----------|----------------------------|---------|---------|--------|-------------------|-------|
+| Dialogic | [dialogic-godot/dialogic](https://github.com/dialogic-godot/dialogic) @ `a16087fc9fdf` (2026-11-19) | MIT | 2.0-Alpha-21 WIP, Godot 4.5+ (`plugin.cfg`) | VERIFIED | `addons/dialogic/Core/DialogicGameHandler.gd`, `Core/save_state.gd`, `Modules/Text/subsystem_text.gd`, `Modules/Variable/subsystem_variables.gd`, `Resources/character.gd`, `Editor/Settings/CoreSettingsPages/settings_translation.gd` | Writer authoring, data format, localisation. Still alpha. |
+| Dialogue Manager | [nathanhoad/godot_dialogue_manager](https://github.com/nathanhoad/godot_dialogue_manager) @ `1a9a37967b46` (2026-11-20) | MIT | addon 4.2.0; Godot 4.7 (`project.godot`) | VERIFIED | `addons/dialogue_manager/dialogue_manager.gd`, `dialogue_resource.gd`, `dialogue_line.gd`, `compiler/compiler.gd`, `compiler/expression_parser.gd`, `docs/Translations.md` | Script-based dialogue, data references to game state |
 
 ## 5. Experiments
 
