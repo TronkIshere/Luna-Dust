@@ -10,6 +10,8 @@ MUTANTS = [
     ("M1", "presentation and rules share the global RNG (FM-6)", [
         ("e04_rules.gd", "_rng.seed = battle_seed", "seed(battle_seed)", 1),
         ("e04_rules.gd", "_rng.randi_range(", "randi_range(", 2),
+        # the now unused _rng starts at a random state (Godot randomizes new RNG instances): keep it out of the hash
+        ("e04_rules.gd", "str(_rng.state)", "\"global\"", 1),
         ("e04_stage.gd", "vfx.randf_range(", "randf_range(", 3)]),
     ("M2", "presentation reads the rules RNG instance it was handed (FM-6)", [
         ("e04_tests.gd", "stage.setup(rules.state.units.duplicate(true))",
