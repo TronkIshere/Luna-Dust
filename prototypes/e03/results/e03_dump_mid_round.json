@@ -3,6 +3,7 @@
 		"p1"
 	],
 	"actor": "e2",
+	"effects_round": 1,
 	"events": [
 		{
 			"round": 1,
@@ -54,6 +55,8 @@
 	"transitions": [
 		"SETUP|start|ROUND_START",
 		"ROUND_START|order_ready|SELECT_ACTOR",
+		"SELECT_ACTOR|apply_round_effects|ROUND_EFFECTS",
+		"ROUND_EFFECTS|effects_done|SELECT_ACTOR",
 		"SELECT_ACTOR|actor_selected|AWAIT_COMMAND",
 		"AWAIT_COMMAND|act|RESOLVING",
 		"RESOLVING|resolved|TURN_END",

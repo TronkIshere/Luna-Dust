@@ -1,0 +1,67 @@
+# E-03 run 'round_phase' at commit 86192d7 (working tree may differ), 2026-11-22 18:55:40 +0700
+
+$ python.exe e03_mutate.py
+--- M1 turn order reversed: exit 1
+E03 FAIL probe_dump_is_json (8 checks)
+E03 FAIL probe_mutual_wipe (18 checks)
+E03 FAIL probe_off_table_check_bites (8 checks)
+E03 FAIL test_1_normal_round (34 checks)
+E03 FAIL test_2_killed_before_turn_is_skipped (29 checks)
+E03 FAIL test_3_dies_during_own_action (8 checks)
+E03 FAIL test_4_last_enemy_dies_mid_round (40 checks)
+E03 FAIL test_5_last_ally_dies_defeat (21 checks)
+E03 FAIL test_6_retreat_on_party_turn (16 checks)
+E03 FAIL test_7_invalid_event_rejected (29 checks)
+E03 FAIL test_8_save_restore_mid_round (769 checks)
+E03 FAIL test_9_round_start_phase (47 checks)
+E03 SUMMARY 0/12 tests PASS, 1027 checks, 101 failed
+--- M2 ints not restored after JSON load: exit 1
+E03 FAIL test_8_save_restore_mid_round (1569 checks)
+E03 SUMMARY 11/12 tests PASS, 2013 checks, 18 failed
+--- M3 dead units still get turns: exit 1
+E03 FAIL probe_dump_is_json (11 checks)
+E03 FAIL probe_mutual_wipe (33 checks)
+E03 FAIL test_2_killed_before_turn_is_skipped (29 checks)
+E03 FAIL test_3_dies_during_own_action (57 checks)
+E03 FAIL test_4_last_enemy_dies_mid_round (37 checks)
+E03 FAIL test_7_invalid_event_rejected (32 checks)
+E03 FAIL test_8_save_restore_mid_round (1339 checks)
+E03 SUMMARY 5/12 tests PASS, 1740 checks, 103 failed
+--- M4 auto event not in the table: exit 1
+E03 FAIL probe_mutual_wipe (29 checks)
+E03 FAIL test_1_normal_round (53 checks)
+E03 FAIL test_2_killed_before_turn_is_skipped (36 checks)
+E03 FAIL test_3_dies_during_own_action (55 checks)
+E03 FAIL test_4_last_enemy_dies_mid_round (48 checks)
+E03 FAIL test_8_save_restore_mid_round (1119 checks)
+E03 FAIL test_9_round_start_phase (66 checks)
+E03 SUMMARY 5/12 tests PASS, 1531 checks, 170 failed
+--- M5 retreat guard removed: exit 1
+E03 FAIL test_6_retreat_on_party_turn (27 checks)
+E03 SUMMARY 11/12 tests PASS, 2013 checks, 2 failed
+--- M6 combat end not checked after a turn: exit 1
+E03 FAIL test_4_last_enemy_dies_mid_round (55 checks)
+E03 FAIL test_8_save_restore_mid_round (1519 checks)
+E03 SUMMARY 10/12 tests PASS, 1958 checks, 5 failed
+E03 MUTANTS caught 6/6
+exit=0
+
+$ Godot_v4.7.2-stable_win64_console.exe --headless --path D:\MiniProject\Luna-Dust\.claude\worktrees\agent-a7d75d8d4556c7d25\prototypes\e03 --script res://e03_tests.gd
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+E03 PASS probe_dump_is_json (11 checks)
+E03 PASS probe_mutual_wipe (41 checks)
+E03 PASS probe_off_table_check_bites (11 checks)
+E03 PASS test_1_normal_round (55 checks)
+E03 PASS test_2_killed_before_turn_is_skipped (38 checks)
+E03 PASS test_3_dies_during_own_action (57 checks)
+E03 PASS test_4_last_enemy_dies_mid_round (60 checks)
+E03 PASS test_5_last_ally_dies_defeat (41 checks)
+E03 PASS test_6_retreat_on_party_turn (27 checks)
+E03 PASS test_7_invalid_event_rejected (35 checks)
+E03 case 8: final hash 75ade39c0e8354c16a26364f68cb2561aeedcd82bc4f395e3075be1df7006085, 9 save points, 5 mid-round
+E03 PASS test_8_save_restore_mid_round (1569 checks)
+E03 PASS test_9_round_start_phase (68 checks)
+E03 table: 13 transitions, 13 exercised, unused: []
+E03 SUMMARY 12/12 tests PASS, 2013 checks, 0 failed
+exit=0
