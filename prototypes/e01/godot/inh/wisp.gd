@@ -1,4 +1,4 @@
-## Heals the most damaged living ally (self included); attacks the weakest hostile if nobody is hurt.
+## Heals the most damaged living ally (never itself); attacks the weakest hostile if nobody is hurt.
 class_name InhWisp
 extends InhEnemy
 
@@ -6,7 +6,7 @@ extends InhEnemy
 
 
 func take_turn(battle: InhBattle) -> void:
-	var ally := battle.most_damaged_ally(self)
+	var ally := battle.most_damaged_ally(self, false)
 	if ally:
 		ally.heal(heal_amount)
 		return

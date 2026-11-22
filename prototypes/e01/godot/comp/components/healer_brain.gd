@@ -1,4 +1,4 @@
-## Heals the most damaged living ally (self included); attacks the weakest hostile if nobody is hurt.
+## Heals the most damaged living ally (never itself); attacks the weakest hostile if nobody is hurt.
 class_name CompHealerBrain
 extends CompBrain
 
@@ -6,7 +6,7 @@ extends CompBrain
 
 
 func act(unit: CompUnit, battle: CompBattle) -> void:
-	var ally := battle.most_damaged_ally(unit)
+	var ally := battle.most_damaged_ally(unit, false)
 	if ally:
 		ally.health().heal(heal_amount)
 		return

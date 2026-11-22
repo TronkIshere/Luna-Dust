@@ -98,11 +98,12 @@ func test_wisp_heals_most_damaged_ally() -> bool:
 	return true
 
 
-func test_wisp_heals_itself() -> bool:
+# Rubric change (E-01 criterion c): the Wisp never heals itself; nobody else is hurt, so it attacks.
+func test_wisp_does_not_heal_itself() -> bool:
 	var b := _battle()
 	b.hero_attack("Wisp")
 	b.enemy_phase()
-	_check("hp", _hps(b), [28, 12, 5])
+	_check("hp", _hps(b), [27, 12, 2])
 	return true
 
 

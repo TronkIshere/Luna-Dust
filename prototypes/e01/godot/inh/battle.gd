@@ -35,10 +35,10 @@ func weakest_hostile(unit: InhUnit) -> InhUnit:
 	return best
 
 
-func most_damaged_ally(unit: InhUnit) -> InhUnit:
+func most_damaged_ally(unit: InhUnit, include_self: bool = true) -> InhUnit:
 	var best: InhUnit = null
 	for u in units():
-		if u.side == unit.side and u.is_alive() and u.missing() > 0:
+		if u.side == unit.side and u.is_alive() and (include_self or u != unit) and u.missing() > 0:
 			if best == null or u.missing() > best.missing():
 				best = u
 	return best
