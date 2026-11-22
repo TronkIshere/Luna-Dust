@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "e05:client-payload.DRAFT",
+  "title": "E-05 DRAFT: client-visible combat payloads (intents, statuses, Unreliable Interface flag). Input to ADR-03 (#32). Not a contract.",
+  "description": "Every object is closed (additionalProperties false): a field that is not listed here cannot reach the client. The true intent is never a client field; the producer keeps it server-side.",
+  "oneOf": [
+    { "$ref": "#/$defs/round_view" },
+    { "$ref": "#/$defs/turn_start" },
+    { "$ref": "#/$defs/turn_skipped" },
+    { "$ref": "#/$defs/action_resolved" },
+    { "$ref": "#/$defs/hp_changed" },
+    { "$ref": "#/$defs/unit_died" },
+    { "$ref": "#/$defs/status_applied" },
+    { "$ref": "#/$defs/status_tick" },
+    { "$ref": "#/$defs/status_expired" },
+    { "$ref": "#/$defs/round_end" },
+    { "$ref": "#/$defs/battle_end" }
+  ],
+  "$defs": {
+    "unit_id": { "type": "string", "enum": ["p1", "p2", "p3", "p4", "e1", "e2", "e3"] },
+    "skill_id": { "type": "string", "enum": ["core:skill.rend", "core:skill.daze", "core:skill.brand", "core:skill.strike"] },
+    "status_id": { "type": "string", "enum": ["core:status.bleed", "core:status.stun", "core:status.mark"] },
+    "round": { "type": "integer", "minimum": 1 },
+    "presented_status": {
+      "description": "A status instance projected through StatusDef.visibility. instance_id, source_id, applied_seq never leave the server.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status_id", "remaining"],
+      "properties": {
+        "status_id": { "$ref": "#/$defs/status_id" },
+        "stacks": { "type": "integer", "minimum": 1, "maximum": 3 },
+        "remaining": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "presented_intent": {
+      "description": "What the client is shown for one enemy this round. It may be false when frame is fractured. It carries no marker saying whether it is false.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enemy_id", "intent_type", "skill_id", "target_id"],
+      "properties": {
+        "enemy_id": { "$ref": "#/$defs/unit_id" },
+        "intent_type": { "type": "string", "enum": ["attack", "debuff"] },
+        "skill_id": { "$ref": "#/$defs/skill_id" },
+        "target_id": { "$ref": "#/$defs/unit_id" }
+      }
+    },
+    "combatant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "side", "hp", "max_hp", "stress", "last_breath", "statuses"],
+      "properties": {
+        "id": { "$ref": "#/$defs/unit_id" },
+        "side": { "type": "string", "enum": ["party", "enemy"] },
+        "hp": { "type": "integer", "minimum": 0 },
+        "max_hp": { "type": "integer", "minimum": 1 },
+        "stress": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "last_breath": { "type": "boolean" },
+        "statuses": { "type": "array", "items": { "$ref": "#/$defs/presented_status" } }
+      }
+    },
+    "round_view": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["msg", "round", "viewer_id", "frame", "turn_order", "combatants", "intents"],
+      "properties": {
+        "msg": { "const": "round_view" },
+        "round": { "$ref": "#/$defs/round" },
+        "viewer_id": { "$ref": "#/$defs/unit_id" },
+        "frame": { "description": "The distortion flag (GDD §8.4 fractured frame). View-level: it says the intents may lie, never which one does.", "type": "string", "enum": ["normal", "fractured"] },
+        "turn_order": { "type": "array", "items": { "$ref": "#/$defs/unit_id" } },
+        "combatants": { "type": "array", "items": { "$ref": "#/$defs/combatant" } },
+        "intents": { "type": "array", "items": { "$ref": "#/$defs/presented_intent" } }
+      }
+    },
+    "turn_start": {
+      "type": "object", "additionalProperties": false, "required": ["msg", "round", "unit_id"],
+      "properties": { "msg": { "const": "turn_start" }, "round": { "$ref": "#/$defs/round" }, "unit_id": { "$ref": "#/$defs/unit_id" } }
+    },
+    "turn_skipped": {
+      "type": "object", "additionalProperties": false, "required": ["msg", "round", "unit_id"],
+      "properties": { "msg": { "const": "turn_skipped" }, "round": { "$ref": "#/$defs/round" }, "unit_id": { "$ref": "#/$defs/unit_id" } }
+    },
+    "action_resolved": {
+      "description": "The outcome after the action happened: the truth is revealed by the result, not by the intent.",
+      "type": "object", "additionalProperties": false, "required": ["msg", "round", "actor_id", "skill_id", "target_id", "hp_delta"],
+      "properties": {
+        "msg": { "const": "action_resolved" }, "round": { "$ref": "#/$defs/round" }, "actor_id": { "$ref": "#/$defs/unit_id" },
+        "skill_id": { "$ref": "#/$defs/skill_id" }, "target_id": { "$ref": "#/$defs/unit_id" }, "hp_delta": { "type": "integer", "maximum": 0 }
+      }
+    },
+    "hp_changed": {
+      "type": "object", "additionalProperties": false, "required": ["msg", "round", "unit_id", "hp", "last_breath"],
+      "properties": {
+        "msg": { "const": "hp_changed" }, "round": { "$ref": "#/$defs/round" }, "unit_id": { "$ref": "#/$defs/unit_id" },
+        "hp": { "type": "integer", "minimum": 0 }, "last_breath": { "type": "boolean" }
+      }
+    },
+    "unit_died": {
+      "type": "object", "additionalProperties": false, "required": ["msg", "round", "unit_id"],
+      "properties": { "msg": { "const": "unit_died" }, "round": { "$ref": "#/$defs/round" }, "unit_id": { "$ref": "#/$defs/unit_id" } }
+    },
+    "status_applied": {
+      "type": "object", "additionalProperties": false, "required": ["msg", "round", "target_id", "status"],
+      "properties": {
+        "msg": { "const": "status_applied" }, "round": { "$ref": "#/$defs/round" }, "target_id": { "$ref": "#/$defs/unit_id" },
+        "status": { "$ref": "#/$defs/presented_status" }
+      }
+    },
+    "status_tick": {
+      "type": "object", "additionalProperties": false, "required": ["msg", "round", "unit_id", "status_id", "hp_delta"],
+      "properties": {
+        "msg": { "const": "status_tick" }, "round": { "$ref": "#/$defs/round" }, "unit_id": { "$ref": "#/$defs/unit_id" },
+        "status_id": { "$ref": "#/$defs/status_id" }, "hp_delta": { "type": "integer", "maximum": 0 }
+      }
+    },
+    "status_expired": {
+      "type": "object", "additionalProperties": false, "required": ["msg", "round", "unit_id", "status_id"],
+      "properties": {
+        "msg": { "const": "status_expired" }, "round": { "$ref": "#/$defs/round" }, "unit_id": { "$ref": "#/$defs/unit_id" },
+        "status_id": { "$ref": "#/$defs/status_id" }
+      }
+    },
+    "round_end": {
+      "type": "object", "additionalProperties": false, "required": ["msg", "round"],
+      "properties": { "msg": { "const": "round_end" }, "round": { "$ref": "#/$defs/round" } }
+    },
+    "battle_end": {
+      "type": "object", "additionalProperties": false, "required": ["msg", "rounds"],
+      "properties": { "msg": { "const": "battle_end" }, "rounds": { "type": "integer", "minimum": 0 } }
+    }
+  }
+}

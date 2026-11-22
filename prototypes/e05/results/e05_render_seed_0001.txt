@@ -1,0 +1,54 @@
+== seed_0001.client.jsonl
+[frame] round 1, viewer p1, border 1px
+  DBF e1 -> p4 : Daze
+  ATK e2 -> p4 : Rend
+  DBF e3 -> p2 : Brand
+  p1 HP 12/12 ST 57 
+  p2 HP 12/12 ST 78 
+  p3 HP 12/12 ST 97 
+  p4 HP 12/12 ST 89 
+  e1 HP 14/14 ST 0 
+  e2 HP 14/14 ST 0 
+  e3 HP 14/14 ST 0 
+[frame /\/ fractured /\/] round 2, viewer p4, border 3px
+  ATK e1 -> p1 : Rend
+  DBF e2 -> p4 : Brand
+  DBF e3 -> p2 : Brand
+  p1 HP 12/12 ST 60 
+  p2 HP 12/12 ST 84 MRK x1 (1)
+  p3 HP 12/12 ST 98 
+  p4 HP 7/12 ST 99 BLD x1 (2)
+  e1 HP 14/14 ST 0 
+  e2 HP 10/14 ST 0 
+  e3 HP 7/14 ST 0 
+[frame /\/ fractured /\/] round 3, viewer p3, border 3px
+  DBF e1 -> p4 : Daze
+  ATK e2 -> p3 : Rend
+  DBF e3 -> p1 : Daze
+  p1 HP 8/12 ST 64 BLD x1 (3)
+  p2 HP 12/12 ST 85 
+  p3 HP 12/12 ST 99 MRK x1 (1)
+  p4 HP 6/12 ST 99 BLD x1 (1) MRK x1 (1)
+  e1 HP 9/14 ST 0 
+  e2 HP 8/14 ST 0 
+  e3 HP 5/14 ST 0 
+[frame] round 4, viewer p1, border 1px
+  ATK e1 -> p1 : Rend
+  DBF e2 -> p3 : Daze
+  DBF e3 -> p4 : Brand
+  p1 HP 4/12 ST 74 BLD x2 (2) STN x1 (1)
+  p2 HP 12/12 ST 85 
+  p3 HP 12/12 ST 99 MRK x1 (1)
+  p4 HP 5/12 ST 99 
+  e1 HP 2/14 ST 0 
+  e2 HP 3/14 ST 0 
+  e3 HP 5/14 ST 0 
+[frame /\/ fractured /\/] round 5, viewer p3, border 3px
+  DBF e2 -> p3 : Brand
+  ATK e3 -> p2 : Rend
+  p1 HP 0/12 ST 78 LAST-BREATH BLD x3 (3)
+  p2 HP 12/12 ST 86 
+  p3 HP 12/12 ST 99 
+  p4 HP 5/12 ST 99 MRK x1 (1)
+  e2 HP 3/14 ST 0 
+  e3 HP 3/14 ST 0 

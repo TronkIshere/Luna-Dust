@@ -1,0 +1,7 @@
+; E-05 disposable prototype (#20). Not production code.
+config_version=5
+
+[application]
+
+config/name="E-05 intent and status rendering"
+config/features=PackedStringArray("4.7")

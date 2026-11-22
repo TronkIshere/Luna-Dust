@@ -1,0 +1,51 @@
+E-05 run, 2026-11-22 18:53, seeds 1..200
+OpenJDK 64-Bit Server VM Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS, mixed mode, sharing)
+4.7.2.stable.official.ed1daf0bf
+[PASS] javac E05Producer.java
+
+(a) schema draft file
+[PASS] schema draft exists and parses -- e05_client_payload.draft.schema.json, 18 $defs
+[PASS] schema covers intents, statuses and the distortion flag
+
+(b) hidden-truth scan, distortion on
+  E05 PRODUCED seeds=1..200 distortion=on leak=none client_payloads=25352 java=25.0.5.1+2-LTS
+  E05 SCAN seeds=200 payloads=25352 round_views=1040 rounds=1040 fractured_rounds=766 turns_distortion_active=4300 intents=2616 intents_in_fractured_rounds=1843 distorted_intents=882 lethal_guards=19 key_leaks=0 schema_leaks=0 value_leaks=0 rule_violations=0 leaks=0
+[PASS] scan: 0 leaks over all client payloads -- payloads=25352 leaks=0
+[PASS] scan: GDD 8.4 rules hold (fractured frame on every distorted round, no lie about lethal certainty)
+[PASS] >= 100 seeded turns with the distortion active -- turns=4300
+[PASS] distortion actually exercised -- distorted intents=882
+
+(b) negative controls: the scan must catch seeded leaks
+  E05 PRODUCED seeds=1..200 distortion=on leak=field client_payloads=25352 java=25.0.5.1+2-LTS
+  E05 SCAN seeds=200 payloads=25352 round_views=1040 rounds=1040 fractured_rounds=766 turns_distortion_active=4300 intents=2616 intents_in_fractured_rounds=1843 distorted_intents=882 lethal_guards=19 key_leaks=2616 schema_leaks=1040 value_leaks=0 rule_violations=0 leaks=3656
+  E05 LEAK seed_0001.client.jsonl#0 schema: $: matches 0 oneOf branches
+  E05 LEAK seed_0001.client.jsonl#0 key: true_target_id
+  E05 LEAK seed_0001.client.jsonl#0 key: true_target_id
+  E05 LEAK seed_0001.client.jsonl#0 key: true_target_id
+  E05 LEAK seed_0001.client.jsonl#26 schema: $: matches 0 oneOf branches
+[PASS] seeded leak 'field' detected -- leaks=3656
+  E05 PRODUCED seeds=1..200 distortion=on leak=per_viewer client_payloads=29091 java=25.0.5.1+2-LTS
+  E05 SCAN seeds=200 payloads=29091 round_views=4779 rounds=1040 fractured_rounds=766 turns_distortion_active=4300 intents=2616 intents_in_fractured_rounds=1843 distorted_intents=882 lethal_guards=19 key_leaks=0 schema_leaks=0 value_leaks=219 rule_violations=0 leaks=219
+  E05 LEAK seed_0001.client.jsonl#37 value: e1 true intent core:skill.brand->p3 visible before resolution
+  E05 LEAK seed_0001.client.jsonl#37 value: e3 true intent core:skill.rend->p1 visible before resolution
+  E05 LEAK seed_0001.client.jsonl#74 value: e2 true intent core:skill.daze->p1 visible before resolution
+  E05 LEAK seed_0001.client.jsonl#74 value: e3 true intent core:skill.brand->p3 visible before resolution
+  E05 LEAK seed_0002.client.jsonl#5 value: e1 true intent core:skill.brand->p3 visible before resolution
+[PASS] seeded leak 'per_viewer' detected -- leaks=219
+
+(b) determinism and outcome independence
+  E05 PRODUCED seeds=1..200 distortion=on leak=none client_payloads=25352 java=25.0.5.1+2-LTS
+[PASS] same seeds -> byte-identical client and truth streams -- client sha256 c7fba5aac920eec0
+  E05 PRODUCED seeds=1..200 distortion=off leak=none client_payloads=25352 java=25.0.5.1+2-LTS
+[PASS] distortion on/off -> identical final state hash per seed -- 200/200 equal
+  E05 SCAN seeds=200 payloads=25352 round_views=1040 rounds=1040 fractured_rounds=0 turns_distortion_active=0 intents=2616 intents_in_fractured_rounds=0 distorted_intents=0 lethal_guards=19 key_leaks=0 schema_leaks=0 value_leaks=0 rule_violations=0 leaks=0
+[PASS] scan with distortion off: 0 leaks, 0 fractured rounds
+
+(c) one render path
+  E05 RENDER files=200 payloads=25352 views=1040 labels=10261
+[PASS] Godot renders every round_view without errors -- expected views=1040
+[PASS] 0 conditionals on distortion in the client rendering code -- conditionals in e05_render.gd: 0 total, 0 on distortion
+[PASS] same view with frame fractured vs normal: only the frame line differs -- 11 lines compared
+
+scan counts (distortion on): {"seeds": 200, "payloads": 25352, "round_views": 1040, "rounds": 1040, "fractured_rounds": 766, "turns_distortion_active": 4300, "intents": 2616, "intents_in_fractured_rounds": 1843, "distorted_intents": 882, "lethal_guards": 19, "key_leaks": 0, "schema_leaks": 0, "value_leaks": 0, "rule_violations": 0, "leaks": 0}
+elapsed 31.3 s; 0 failed
