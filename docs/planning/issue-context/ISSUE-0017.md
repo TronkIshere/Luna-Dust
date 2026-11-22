@@ -178,23 +178,37 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `research/17-p1-gd-e02`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/9 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #8 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #8 are open. Do not create a branch.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0008.md; the documents in §C
+- **Status:** BLOCKED
+- **Status note:** the report is complete for every machine-measurable criterion and goes in via [#163](https://github.com/TronkIshere/Luna-Dust/pull/163) (`Refs #17`). #17 stays open: AC 3 and AC 6 need the team (criterion (a) timed authoring and the (c) readability rubric), which Claude cannot claim ([authorization record](https://github.com/TronkIshere/Luna-Dust/issues/39#issuecomment-7078400172)).
+- **Started:** 2026-11-22 (#8 closed; batch authorization [#39 comment](https://github.com/TronkIshere/Luna-Dust/issues/39#issuecomment-7078400172))
+- **Branch:** prototype `research/17-p1-gd-e02` (from `e65c457`; never merged, kept until the phase gate). Report `docs/17-p1-gd-e02-report` (from `e65c457`, rebased onto `90dcbb2` after #161 and #162 merged)
+- **PR:** [#163](https://github.com/TronkIshere/Luna-Dust/pull/163) (report, `Refs #17`)
+- **Last verified commit:** `e65c457` (`origin/master` when both branches were created); prototype head [`07e33cf`](https://github.com/TronkIshere/Luna-Dust/tree/07e33cfc45b818fa2733139e630b36b0bf83da76/prototypes/e02)
+- **Merged commit:** report: the squash commit of [#163](https://github.com/TronkIshere/Luna-Dust/pull/163), which contains this record; a commit cannot contain its own SHA, so the SHA is in the #17 merge-record comment. Prototype: not merged, by design
+- **Work completed:** prototype `prototypes/e02/` on the research branch: the same 1 class, 2 skills and 3 statuses as `.tres` (5 typed GDScript Resource classes) and as JSON; a shared `rules.json`; a Godot headless loader/validator for both formats; a JDK-only Java 25 loader for both formats that asserts Godot's values; a measurement driver for criteria (b), (c), (d), (e). The six-field report [docs/research/experiments/E-02.md](../../research/experiments/E-02.md).
+- **Files changed:** this PR: `docs/research/experiments/E-02.md` (new), this §M. Research branch only: `prototypes/e02/**`.
+- **Tests run and results:** `python prototypes/e02/run_e02.py` on the research branch: 36/36 checks PASS ([log](https://github.com/TronkIshere/Luna-Dust/blob/07e33cfc45b818fa2733139e630b36b0bf83da76/prototypes/e02/results/e02_results.txt)); `python scripts/ci/validate_local.py` (strict, no `--defer-godot`) 5/5 PASS and `python scripts/planning/issue_context.py check --issue 17` 0 errors, outputs in the PR.
+- **AC status:** 7/9 with evidence (AC 1, 2, 4, 5, 7, 8, 9); AC 3 and AC 6 PENDING (team).
+
+| AC | Status | Evidence / what is needed |
+|---|---|---|
+| 1. Both formats exist for the same definitions and load in Godot | PASS | [E-02 §4.1](../../research/experiments/E-02.md#41-both-formats-load-in-godot-java-consumption-ac-1-ac-2-criterion-d): both load 6 definitions; byte-identical canonical dumps |
+| 2. A Java program loads the JSON definitions and prints a validated summary | PASS | [E-02 §4.1](../../research/experiments/E-02.md#41-both-formats-load-in-godot-java-consumption-ac-1-ac-2-criterion-d): `E02 OK java=25.0.5.1+2-LTS format=json defs=6`, `ASSERT OK` 84/84 (the `.tres` form too) |
+| 3. Authoring time, validation errors and diff readability measured | **PENDING** | Validation errors measured ([§4.2](../../research/experiments/E-02.md#42-seeded-errors-criterion-b-ac-4): 5/5 per format). Authoring time (a) needs timed runs by team members, diff readability (c) needs the 3-member rubric; method in [§4.5](../../research/experiments/E-02.md#45-how-the-team-can-run-criterion-a-and-the-rubric) |
+| 4. An orphan or missing ID is detected (demonstrated) | PASS | [E-02 §4.2](../../research/experiments/E-02.md#42-seeded-errors-criterion-b-ac-4) seed 3: `effects[0].status_id: unknown referenced id core:status.bleeed`, exit 1 in Godot and Java for both formats; unmodified data exits 0 |
+| 5. Prototype within scope (branch/commit linked) | PASS | [`research/17-p1-gd-e02`](https://github.com/TronkIshere/Luna-Dust/tree/research/17-p1-gd-e02/prototypes/e02) @ `07e33cf`; scope table in [E-02 §2](../../research/experiments/E-02.md#2-scope-hard-limit-as-built) |
+| 6. All test cases of the agreed criteria executed | **PENDING** | (b), (c) counts and merge, (d), (e) executed by `run_e02.py` (36/36 PASS; "CI" means local runs, GITHUB_WORKFLOW §5.2). (a) and the (c) rubric need the team |
+| 7. Measured results recorded against the criteria | PASS | [E-02 §4](../../research/experiments/E-02.md#4-measured-result); (a) and the rubric are recorded as NOT MEASURED, not as passes |
+| 8. Limitations documented | PASS | [E-02 §5](../../research/experiments/E-02.md#5-limitations) |
+| 9. Decision impact documented | PASS (documented) | [E-02 §6](../../research/experiments/E-02.md#6-decision-impact): informs ADR-04 part 1 (#33) and ADR-01 (#30). Nothing is decided, so there is no decision-record entry |
+
+- **Final interfaces and contracts:** none (an experiment). Re-usable on the research branch: `rules.json` (a JSON-Schema-like rule table read by GDScript and Java), the canonical `id|field=value` dump used to compare Godot and Java, and `run_e02.py`.
+- **Known limitations / remaining work:** see [E-02 §5](../../research/experiments/E-02.md#5-limitations). Remaining: criterion (a) for both formats and the (c) readability rubric (team).
+- **Blockers:** team inputs for AC 3 and AC 6: criterion (a) authoring times (a team member per format, ≤ 10 min per definition) and the (c) diff-readability rubric (3 members).
+- **Decisions made during execution:** none on ADRs. Prototype choices: one definition per file; kind from the ID (JSON) or script class (`.tres`); `-999999` / `""` as "unset" defaults so a missing `.tres` field is detectable; a custom rules file instead of JSON Schema (no validator without a new dependency); `.tres` written by `ResourceSaver`. Deviation: the PR body links the issue with `Refs`, not with a closing keyword (owner limit in the authorization record).
+- **Downstream implications:** #33 ADR-04: both formats pass (b), (c) counts, (d), (e). JSON is read identically by Godot and Java with a small reader; Godot's JSON parser is lenient and Godot-written JSON turns ints into floats. Resources: one-line diffs even when Godot saves, but Godot coerces wrong types silently, drops unknown fields, and Java needs a custom `.tres` reader. #30 ADR-01: options needing Java to read definitions can use either format; shared validation needs one rule source.
+- **Next exact action:** team: run criterion (a) per [E-02 §4.5](../../research/experiments/E-02.md#45-how-the-team-can-run-criterion-a-and-the-rubric) for both formats and score the (c) rubric; record the results in E-02 §4 and on #17; then the owner decides on the issue state (accept, or waive AC 3 / AC 6).
+- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; docs/research/experiments/E-02.md; RESEARCH_AND_REFERENCE_PLAN §5.1 E-02
 
 ### Upstream change notices
 
@@ -204,4 +218,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-22 | Branch `research/17-p1-gd-e02` from `e65c457`: prototype and measurement run (`07e33cf`, 36/36 PASS). Report branch `docs/17-p1-gd-e02-report` from `e65c457`: E-02.md and this §M. Status BLOCKED on the team for AC 3 and AC 6; #17 stays open. |
