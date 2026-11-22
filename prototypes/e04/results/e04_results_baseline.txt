@@ -1,13 +1,13 @@
-# E-04 run 'baseline' at commit 4351c9d (working tree may differ), 2026-11-22 23:12:12 +0700
+# E-04 run 'baseline' at commit a648bf4 (working tree may differ), 2026-11-22 23:14:54 +0700
 
 $ python.exe e04_mutate.py
 M1 presentation and rules share the global RNG (FM-6): exit=1 CAUGHT
     mode         runs hash_mismatch      dropped   duplicated   unknown_id out_of_order     timeouts orphan_nodes       events       frames
     on                  20           20           24            0           12           11            0            0          240         6602
-    off                 20           20            0            0            0            0            0            0          252         5126
+    off                 20            0            0            0            0            0            0            0          252         5126
     x4                  20           20           24            0           12           11            0            0          240         1746
-    skip                20           20            0            0            0            0            0            0          252            0
-    skip_mid            20           20            0            0            0            0            0            0          252         1166
+    skip                20            0            0            0            0            0            0            0          252            0
+    skip_mid            20            0            0            0            0            0            0            0          252         1166
 M2 presentation reads the rules RNG instance it was handed (FM-6): exit=1 CAUGHT
     mode         runs hash_mismatch      dropped   duplicated   unknown_id out_of_order     timeouts orphan_nodes       events       frames
     on                  20           20           26            0           38           15            0            0          264         7141
