@@ -154,23 +154,24 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `research/9-p1-ref-01`)
-- **PR:** —
-- **Last verified commit:** —
+- **Status:** IN REVIEW
+- **Status detail:** every §4 reference verified on 2026-11-22 (read-only `gh api`). Review is an AI-assisted review (Claude) under the owner's P1 instruction ([#39 comment](https://github.com/TronkIshere/Luna-Dust/issues/39#issuecomment-7077580092)); it is not a GitHub approving review.
+- **Started:** 2026-11-22
+- **Branch:** `research/9-p1-ref-01` (kept after merge per GITHUB_WORKFLOW §6.4)
+- **PR:** opened from this branch (`Closes #9`); link recorded in the PR and the #9 closing comment
+- **Last verified commit:** `63c7feb` (`origin/master` at branch time; rebased onto later `master` before merge)
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/4 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #7 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #7 are open. Do not create a branch.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0007.md; the documents in §C
+- **Work completed:** verified all 36 reference rows (31 distinct sources) in [RESEARCH_AND_REFERENCE_PLAN.md §4](../RESEARCH_AND_REFERENCE_PLAN.md#4-research-areas-and-references): licence (LICENSE file / SPDX), last commit date, engine/language version from `project.godot`/`plugin.cfg`/`pom.xml`/Gradle, default-branch commit SHA, concrete file paths checked against the recursive tree. §2 rewritten with the VERIFIED/DROPPED/study-only/needs-review marks and the re-check method. Nothing dropped; no replacements needed. Non-GitHub doc references (Godot docs, Spring Boot/Security, Solana docs) pinned to their source repositories.
+- **Files changed:** `docs/planning/RESEARCH_AND_REFERENCE_PLAN.md` (§2, §4 only), this document (§M).
+- **Tests run and results:** `python scripts/ci/validate_local.py` (strict, Godot included) and `python scripts/planning/issue_context.py check --issue 9`; full output in the PR.
+- **AC status:** 4/4 verified by document inspection — AC1 every §4 row VERIFIED with licence, last activity, version, commit; AC2 R-1 6, R-2 8, R-3 4, R-4 7, R-5 9, R-6 2 VERIFIED, each with paths; AC3 study-only: Shattered Pixel Dungeon (GPL-3.0), Forge (GPL-3.0), Lichess lila (AGPL-3.0), solana-com docs repo (GPL-3.0); needs-review: Metaplex Core (Metaplex NFT Open Source License); AC4 §4 preamble + per-row commit SHA and date, §2 re-check commands.
+- **Final interfaces and contracts:** the verified reference list is [RESEARCH_AND_REFERENCE_PLAN.md §4](../RESEARCH_AND_REFERENCE_PLAN.md#4-research-areas-and-references) (one table per area R-1…R-6; columns: repository @ commit (date), licence, version, status, paths of interest). Marks are defined in [§2](../RESEARCH_AND_REFERENCE_PLAN.md#2-verification-status-of-references). Research notes cite the commit listed there or record the newer one they studied.
+- **Known limitations / remaining work:** paths are a starting set from the file tree; the code itself was not read (that is #10–#15). Weak references kept with caveats: HopeMetal demo (inactive since 2025-06), SelinaDev tutorial (Godot 4.2, inactive since 2024-10), XMage (Java 8 target), solanaj (last commit 2026-02), Dialogic (2.0 alpha), Agave `master` is a pre-release (use a stable release for E-15). Flyway: use only the Apache-2.0 open-source edition. Anchor now resolves to `otter-sec/anchor`.
+- **Blockers:** none
+- **Decisions made during execution:** none (no ADR or owner decision touched). Licence marks follow §1 policy.
+- **Downstream implications:** #10 `P1-GD-R1` (R-1), #11 `P1-GD-R2` (R-2), #12 `P1-GD-R3` (R-3), #13 `P1-BE-R4` (R-4), #14 `P1-SOL-R5` (R-5), #15 `P1-NAR-R6` (R-6) may proceed once #9 is closed: use only §4 VERIFIED rows; never copy study-only code; no reuse of Metaplex code until its licence is reviewed. #14: Sava needs Java 25 and GitHub Packages credentials to build.
+- **Next exact action:** after merge: set `DONE`, comment on #10–#15.
+- **Recommended next-session reading list:** PROJECT_CONTEXT.md; RESEARCH_AND_REFERENCE_PLAN.md §1–§4
 
 ### Upstream change notices
 
@@ -180,4 +181,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-22 | Branched `research/9-p1-ref-01` from `63c7feb`; verified every §4 reference via read-only `gh api`; updated §2/§4; strict local validation; PR opened with AI-assisted review. |
