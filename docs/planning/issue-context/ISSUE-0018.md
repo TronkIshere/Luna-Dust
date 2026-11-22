@@ -180,7 +180,7 @@ Synchronised from the GitHub issue:
 - **Status:** DONE
 - **Status detail:** reviewed in an `AI-assisted review (Claude)` PR comment and squash-merged under the owner's batch authorization for #16, #18 and #20 ([#39 comment](https://github.com/TronkIshere/Luna-Dust/issues/39#issuecomment-7078644441)); it is not a GitHub approving review.
 - **Started:** 2026-11-22 (prerequisites #8 and #12 were CLOSED on GitHub)
-- **Branch:** prototype `research/18-p1-gd-e03` (from `758466b`; never merged, kept until the phase gate). Report `docs/18-p1-gd-e03-report` (from `758466b`, rebased onto `395dd9b` after #165 merged)
+- **Branch:** prototype `research/18-p1-gd-e03` (from `758466b`; never merged, kept until the phase gate). Report `docs/18-p1-gd-e03-report` (from `758466b`, rebased onto `395dd9b` after #165 merged, then onto `7b486f3` after #167 merged)
 - **PR:** [#166](https://github.com/TronkIshere/Luna-Dust/pull/166) (report; the PR body links the issue with a closing keyword)
 - **Last verified commit:** `758466b` (`origin/master` when both branches were created; #8 merged and closed); prototype head [`9bb4535`](https://github.com/TronkIshere/Luna-Dust/tree/9bb453590c88652d1b162919d024364a40600ee7/prototypes/e03)
 - **Merged commit:** the squash commit of the report PR, which contains this record. A commit cannot contain its own SHA, so the SHA is recorded in a comment on the issue after the merge. Prototype: not merged, by design
