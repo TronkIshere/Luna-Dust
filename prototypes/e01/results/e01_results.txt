@@ -1,0 +1,126 @@
+E-01 results. HEAD 70e86e771f51e1329b34e2c28b683d66ccd61993
+Godot: 4.7.2.stable.official.ed1daf0bf
+
+== 1. Spec tests at HEAD (tests/e01_tests.gd, same file for both variants) ==
+$ godot --headless --path prototypes/e01/godot --script res://tests/e01_tests.gd -- comp   -> exit 0
+  E01 comp PASS test_shows_three_units
+  E01 comp PASS test_hero_attack
+  E01 comp PASS test_enemy_phase_nobody_hurt
+  E01 comp PASS test_wisp_heals_most_damaged_ally
+  E01 comp PASS test_wisp_heals_itself
+  E01 comp PASS test_dead_unit_does_not_act
+  E01 comp PASS test_husk_attacks
+  E01 comp PASS test_husk_death_burst
+  E01 comp PASS test_ghoul_not_enraged_above_half
+  E01 comp PASS test_husk_not_enraged
+  E01 comp SUMMARY checks=15 failures=0
+$ godot --headless --path prototypes/e01/godot --script res://tests/e01_tests.gd -- inh   -> exit 0
+  E01 inh PASS test_shows_three_units
+  E01 inh PASS test_hero_attack
+  E01 inh PASS test_enemy_phase_nobody_hurt
+  E01 inh PASS test_wisp_heals_most_damaged_ally
+  E01 inh PASS test_wisp_heals_itself
+  E01 inh PASS test_dead_unit_does_not_act
+  E01 inh PASS test_husk_attacks
+  E01 inh PASS test_husk_death_burst
+  E01 inh PASS test_ghoul_not_enraged_above_half
+  E01 inh PASS test_husk_not_enraged
+  E01 inh SUMMARY checks=15 failures=0
+
+== 2. Rendered frame of res://<variant>/battle.tscn (Movie Maker, frame 2 of 2) ==
+comp: exit 0, frame saved as results/e01_comp_battle.png
+inh: exit 0, frame saved as results/e01_inh_battle.png
+
+== 3. Spec tests at every branch commit (git archive of the commit, import, run) ==
+d70a61a E01-BASELINE         comp: exit 0 (checks=9 failures=0) | inh: exit 0 (checks=9 failures=0)
+78ec748 E01-SPEC-1           comp: exit 0 (checks=9 failures=0) | inh: exit 0 (checks=9 failures=0)
+614291d E01-TESTFIX          comp: exit 1 (checks=9 failures=2) | inh: exit 1 (checks=9 failures=2)
+c490bb8 E01-CHANGE-1 comp    comp: exit 0 (checks=13 failures=0) | inh: exit 1 (checks=9 failures=2)
+b834fdb E01-CHANGE-1 inh     comp: exit 0 (checks=13 failures=0) | inh: exit 0 (checks=13 failures=0)
+e28fab2 E01-SPEC-2           comp: exit 1 (checks=13 failures=7) | inh: exit 1 (checks=13 failures=7)
+3dd80d7 E01-CHANGE-2 comp    comp: exit 0 (checks=13 failures=0) | inh: exit 1 (checks=13 failures=7)
+5adf4a9 E01-CHANGE-2 inh     comp: exit 0 (checks=13 failures=0) | inh: exit 0 (checks=13 failures=0)
+eec1f20 E01-SPEC-3           comp: exit 1 (checks=15 failures=1) | inh: exit 1 (checks=15 failures=1)
+d7db3e4 E01-CHANGE-3 comp    comp: exit 0 (checks=15 failures=0) | inh: exit 1 (checks=15 failures=1)
+be88e24 E01-CHANGE-3 inh     comp: exit 0 (checks=15 failures=0) | inh: exit 0 (checks=15 failures=0)
+70e86e7 E01-DRIVER           comp: exit 0 (checks=15 failures=0) | inh: exit 0 (checks=15 failures=0)
+
+== 4. Files and classes touched per change commit (criterion b: git diff --stat; criterion a: new base class) ==
+
+-- change 1, comp: c490bb8 [P1-GD-E01] E01-CHANGE-1 comp: third enemy Husk with a death-burst behaviour
+$ git diff --stat c490bb8^ c490bb8
+   .../e01/godot/comp/components/death_burst.gd       | 17 +++++++++++++++
+   .../e01/godot/comp/components/death_burst.gd.uid   |  1 +
+   prototypes/e01/godot/comp/units/husk.tscn          | 25 ++++++++++++++++++++++
+   3 files changed, 43 insertions(+)
+  class added: CompDeathBurst extends Node; extended by no class
+  existing files modified: 0 []
+  files added: 3 (2 source + 1 .uid) ['death_burst.gd', 'death_burst.gd.uid', 'husk.tscn']
+  new base class: none; files outside comp/: none
+
+-- change 1, inh: b834fdb [P1-GD-E01] E01-CHANGE-1 inh: third enemy Husk with a death-burst behaviour
+$ git diff --stat b834fdb^ b834fdb
+   prototypes/e01/godot/inh/husk.gd         | 21 +++++++++++++++++++++
+   prototypes/e01/godot/inh/husk.gd.uid     |  1 +
+   prototypes/e01/godot/inh/units/husk.tscn |  9 +++++++++
+   3 files changed, 31 insertions(+)
+  class added: InhHusk extends InhEnemy; extended by no class
+  existing files modified: 0 []
+  files added: 3 (2 source + 1 .uid) ['husk.gd', 'husk.gd.uid', 'husk.tscn']
+  new base class: none; files outside inh/: none
+
+-- change 2, comp: 3dd80d7 [P1-GD-E01] E01-CHANGE-2 comp: new character stat armor
+$ git diff --stat 3dd80d7^ 3dd80d7
+   prototypes/e01/godot/comp/components/health.gd | 3 ++-
+   prototypes/e01/godot/comp/units/warden.tscn    | 1 +
+   2 files changed, 3 insertions(+), 1 deletion(-)
+  class modified: CompHealth extends Node
+  existing files modified: 2 ['health.gd', 'warden.tscn']
+  files added: 0 (0 source + 0 .uid) []
+  new base class: none; files outside comp/: none
+
+-- change 2, inh: 5adf4a9 [P1-GD-E01] E01-CHANGE-2 inh: new character stat armor
+$ git diff --stat 5adf4a9^ 5adf4a9
+   prototypes/e01/godot/inh/unit.gd           | 3 ++-
+   prototypes/e01/godot/inh/units/warden.tscn | 1 +
+   2 files changed, 3 insertions(+), 1 deletion(-)
+  class modified: InhUnit extends Node2D
+  existing files modified: 2 ['unit.gd', 'warden.tscn']
+  files added: 0 (0 source + 0 .uid) []
+  new base class: none; files outside inh/: none
+
+-- change 3, comp: d7db3e4 [P1-GD-E01] E01-CHANGE-3 comp: Ghoul attacks twice at or below half HP
+$ git diff --stat d7db3e4^ d7db3e4
+   prototypes/e01/godot/comp/components/melee_brain.gd | 12 +++++++++---
+   prototypes/e01/godot/comp/units/ghoul.tscn          |  1 +
+   2 files changed, 10 insertions(+), 3 deletions(-)
+  class modified: CompMeleeBrain extends CompBrain
+  existing files modified: 2 ['melee_brain.gd', 'ghoul.tscn']
+  files added: 0 (0 source + 0 .uid) []
+  new base class: none; files outside comp/: none
+
+-- change 3, inh: be88e24 [P1-GD-E01] E01-CHANGE-3 inh: Ghoul attacks twice at or below half HP
+$ git diff --stat be88e24^ be88e24
+   prototypes/e01/godot/inh/ghoul.gd | 4 +++-
+   1 file changed, 3 insertions(+), 1 deletion(-)
+  class modified: InhGhoul extends InhEnemy
+  existing files modified: 1 ['ghoul.gd']
+  files added: 0 (0 source + 0 .uid) []
+  new base class: none; files outside inh/: none
+
+== Summary table ==
+change | variant | existing files modified | source files added | .uid added | new base class | (b) comp <= 3 modified
+1 | comp | 0 | 2 | 1 | none | PASS
+1 | inh | 0 | 2 | 1 | none | n/a (recorded)
+2 | comp | 2 | 0 | 0 | none | PASS
+2 | inh | 2 | 0 | 0 | none | n/a (recorded)
+3 | comp | 2 | 0 | 0 | none | PASS
+3 | inh | 1 | 0 | 0 | none | n/a (recorded)
+
+== 5. Variant size (information) ==
+comp at d70a61a (baseline): 7 .gd (156 lines), 4 .tscn (73 lines), 18 files incl. .uid; classes: CompBattle extends Node2D, CompAttack extends Node, CompBrain extends Node, CompHealerBrain extends CompBrain, CompHealth extends Node, CompMeleeBrain extends CompBrain, CompUnit extends Node2D
+comp at 70e86e7 (after 3 changes): 8 .gd (180 lines), 5 .tscn (100 lines), 21 files incl. .uid; classes: CompBattle extends Node2D, CompAttack extends Node, CompBrain extends Node, CompDeathBurst extends Node, CompHealerBrain extends CompBrain, CompHealth extends Node, CompMeleeBrain extends CompBrain, CompUnit extends Node2D
+inh at d70a61a (baseline): 5 .gd (140 lines), 4 .tscn (41 lines), 14 files incl. .uid; classes: InhBattle extends Node2D, InhEnemy extends InhUnit, InhGhoul extends InhEnemy, InhUnit extends Node2D, InhWisp extends InhEnemy
+inh at 70e86e7 (after 3 changes): 6 .gd (164 lines), 5 .tscn (51 lines), 17 files incl. .uid; classes: InhBattle extends Node2D, InhEnemy extends InhUnit, InhGhoul extends InhEnemy, InhHusk extends InhEnemy, InhUnit extends Node2D, InhWisp extends InhEnemy
+
+E01 DRIVER OK
