@@ -180,7 +180,7 @@ Synchronised from the GitHub issue:
 - **Status:** BLOCKED
 - **Status note:** report PR merged under the owner's batch authorization for #22, #19 and #15 ([#39 comment](https://github.com/TronkIshere/Luna-Dust/issues/39#issuecomment-7080589651)); the PR review is an `AI-assisted review (Claude)` comment, not a GitHub approving review. Criterion (c), the feel rating, needs human raters and is PENDING, so AC 3 and AC 5 are open and #19 stays OPEN for the owner (authorization limit).
 - **Started:** 2026-11-22 (#8 closed on GitHub; soft prerequisites #12 and #18 closed)
-- **Branch:** prototype `research/19-p1-gd-e04` (from `3599ab6`; never merged, kept until the phase gate). Report `docs/19-p1-gd-e04-report` (from `3599ab6`)
+- **Branch:** prototype `research/19-p1-gd-e04` (from `3599ab6`; never merged, kept until the phase gate). Report `docs/19-p1-gd-e04-report` (from `3599ab6`, rebased onto `1205f65` after #169 merged)
 - **PR:** the report PR (`Refs #19`), linked from the #19 comments
 - **Last verified commit:** `3599ab6` (`origin/master` when both branches were created); prototype head [`fbe875a`](https://github.com/TronkIshere/Luna-Dust/tree/fbe875a7808828d35f14256ea6bff0d93a379a83/prototypes/e04) (code `4351c9d`, control fix `a648bf4`)
 - **Merged commit:** the squash commit of the report PR, which contains this record; a commit cannot contain its own SHA, so it is recorded in a comment on #19 after the merge. Prototype: not merged, by design
