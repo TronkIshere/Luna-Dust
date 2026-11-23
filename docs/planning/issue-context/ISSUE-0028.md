@@ -169,22 +169,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN REVIEW
+- **Status:** DONE
 - **Started:** 2026-11-23
 - **Branch:** `research/28-p1-sol-e13` (prototype), `docs/28-p1-sol-e13` (report)
-- **PR:** —
-- **Last verified commit:** Prototype `01ce08e`. See report PR for repository validation.
-- **Merged commit:** —
+- **PR:** [#180](https://github.com/TronkIshere/Luna-Dust/pull/180)
+- **Last verified commit:** `f309b549e28f4aabaa09dac4dc75b2eef20264f5` (combined master, 5/5 local checks).
+- **Merged commit:** [`8ef15e7`](https://github.com/TronkIshere/Luna-Dust/commit/8ef15e72f7fca216f203285dd000caaa99e3d76c)
 - **Work completed:** Tested Ed25519 browser message signing against a Java verifier. [Report](../../research/experiments/E-13.md).
 - **Files changed:** E-13 report and this §M. Prototype on the research branch.
 - **Tests run and results:** 20/20 fresh challenges accepted, 5/5 negative cases rejected. Source inspection found no transaction signing or send calls.
-- **AC status:** Numeric checks passed. Reviewer acceptance and R-5 prerequisite pending.
+- **AC status:** Accepted for closure under the owner's AI-assisted review instruction. Evidence and limitations are recorded in [PR #180](https://github.com/TronkIshere/Luna-Dust/pull/180).
 - **Final interfaces and contracts:** Prototype challenge and verifier only.
 - **Known limitations / remaining work:** Browser-generated test wallet. External wallet providers remain unverified.
-- **Blockers:** #8 accepted. #14 must be accepted before E-13 completion.
+- **Blockers:** None for this issue.
 - **Decisions made during execution:** Use Chromium WebCrypto with ephemeral Ed25519 keys.
 - **Downstream implications:** ADR-10 can use the nonce verification findings as evidence.
-- **Next exact action:** Review the evidence after R-5 acceptance. On authorized merge, verify closure and notify downstream.
+- **Next exact action:** Use the accepted results in the downstream issues listed above.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0008.md; the documents in §C
 
 ### Upstream change notices
