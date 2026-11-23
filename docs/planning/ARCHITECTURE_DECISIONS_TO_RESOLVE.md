@@ -187,7 +187,7 @@ Godot starts the bundled Java process, waits for an explicit readiness response 
 | A lightweight HTTP library (e.g., Javalin) | Minimal. More glue to write. |
 
 **Structure (proposal):** a modular monolith. Any rules module stays framework-free so it can run inside the server and, if ADR-01 = A, as a local process. Build tool and Java LTS version chosen with the framework (⚠ verify current LTS).
-**Decision:** tentative at the end of P1. Final when the **P5 platform track begins**.
+**Tentative P1 recommendation:** Spring Boot as the online shell for a modular monolith, keeping the rules module framework-free. This is a framework candidate for P5 evaluation. [Baseline rationale](ARCHITECTURE_BASELINE.md#tentative-adr-08-recommendation)
 
 ## ADR-09 — Client-server transport
 

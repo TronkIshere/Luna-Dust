@@ -1,7 +1,7 @@
 # Luna Dust — Technical Architecture
 
 > Labels: [/README.md](../README.md). Godot, a dedicated backend, and a **Java backend (C-13)** are CONFIRMED. The rest is PROPOSED.
-> **Architecture status (2026-11-23):** ADR-01 selects Java-authoritative gameplay rules and a thin Godot client. ADR-02 (client language), ADR-05 (prototype runtime), and ADR-08 (Java framework) remain open. Code shown is illustrative. [Architecture decisions](planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md)
+> **Phase 1 architecture:** Java owns authoritative rules and previews. A typed-GDScript client consumes the frozen v0 contract over local HTTP/JSON for P2. [Architecture baseline](planning/ARCHITECTURE_BASELINE.md) · [Frozen contract v0](../contracts/v0/README.md)
 > **Current state (2026-11-20):** no code exists. Third-party claims marked ⚠ must be re-verified when the work starts.
 > The earlier full draft (DDL schema, endpoint list, Solana delegate analysis, key management, deployment) is in `archive/v1/TECHNICAL_ARCHITECTURE.md`.
 
@@ -12,23 +12,23 @@
 3. **Effectively-once outcomes:** database transactions for atomic commit, plus sequence numbers, idempotency keys, deduplication, and resumable settlement (ADR-07). Exactly-once *execution* is not assumed.
 4. **Content is data.** Classes, enemies, items, regions, quests, dialogue references, and modifiers live in data files. A new Canto or live event is mostly new data, not new code.
 5. **Boring technology.** A modular monolith, PostgreSQL, Redis. No microservices, no real-time netcode, no on-chain gameplay.
-6. **Build the prototype so it doesn't block the server.** The prototype already uses the command/event architecture, whatever runtime ADR-05 chooses.
+6. **Reuse the rules core online.** The prototype starts a bundled Java runtime and uses loopback HTTP/JSON. P5 can host the same framework-free rules with the online backend.
 
 ---
 
 ## 2. Godot client [A]
 
-- **Version:** latest stable Godot 4.x at project start, pinned (standard or .NET edition per ADR-02). Upgrade only between milestones. Desktop first.
-- **Language:** GDScript and/or C# per **ADR-02**, decided at the end of P1.
+- **Version:** pinned Godot 4.7.2 standard edition. Upgrade only between milestones. Desktop first.
+- **Language:** typed GDScript per **ADR-02**.
 - **Architecture** (to be refined by P1 research R-1…R-3):
   - `SceneRouter` (autoload) moves between Boot → Title → Sanctuary → Prep → Expedition (Exploration ⇄ Combat) → Settlement.
-  - **Session abstraction:** a local session (prototype runtime per ADR-05) and a remote session (Java backend). Presentation code is identical for both.
+- **Session abstraction:** the local session uses the bundled Java runtime over loopback HTTP/JSON. The remote Java session is planned for P5. Both use the same presentation path.
   - **Event-driven presentation:** the authoritative rules layer returns domain events (`AttackResolved`, `StressChanged`, `EnteredLastBreath`, `CharacterDied`…). Presenters animate them from a queue and never compute outcomes.
   - UI: Godot `Control` scenes with one shared Theme. No heavy UI framework.
 - **Repository layout (create folders only when needed):**
 
 ```
-content/               # game data (format per ADR-04) + schemas
+content/               # authoritative JSON gameplay data and schemas (ADR-04)
   core/                # systems data: classes, skills, traits, status effects, modifier vocabulary
   cantos/canto_01/     # regions, rooms, enemies, items, quests, dialogue refs, strings
 game/                  # Godot project (assets/, scenes/, src/)
@@ -80,7 +80,7 @@ Goal: future Cantos can be added **without rewriting core systems or breaking sa
 ## 5. Backend [A for Canto I]
 
 ### 5.1 Stack
-**Java (C-13).** The online backend hosts the authoritative rules (ADR-01). Framework and structure remain with **ADR-08**, persistence with **ADR-06**, and authentication with **ADR-11**.
+**Java (C-13).** The online backend hosts the authoritative rules (ADR-01). Spring Boot as a modular-monolith shell is tentative under **ADR-08**. P5 still decides the framework, persistence (**ADR-06**), authentication (**ADR-11**), online transport (**ADR-09**) and settlement recovery (**ADR-07 part 2**).
 
 ### 5.2 Responsibilities
 
