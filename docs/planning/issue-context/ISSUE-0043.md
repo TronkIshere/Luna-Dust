@@ -187,9 +187,9 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/43-p2-gd-04`)
+- **Status:** IN PROGRESS
+- **Started:** 2026-11-24
+- **Branch:** `codex/43-combat-hud`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
@@ -199,10 +199,10 @@ Synchronised from the GitHub issue:
 - **AC status:** 0/6 verified
 - **Final interfaces and contracts:** —
 - **Known limitations / remaining work:** —
-- **Blockers:** #32 open, #40 open
+- **Blockers:** —
 - **Decisions made during execution:** —
 - **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #32, #40 are open. Do not create a branch.
+- **Next exact action:** Validate the HUD, focus, skill-to-target intent flow and v0 fixture in Godot.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0032.md, ISSUE-0040.md; the documents in §C
 
 ### Upstream change notices

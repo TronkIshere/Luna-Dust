@@ -72,7 +72,7 @@ def godot_step():
     command = [godot, '--headless', '--path', PROJECT]
     if not sh(command + ['--import']):
         return False
-    for test in ('foundation_test.gd', 'sprite_frames_test.gd', 'presentation_queue_test.gd'):
+    for test in ('foundation_test.gd', 'sprite_frames_test.gd', 'presentation_queue_test.gd', 'combat_hud_test.gd'):
         if not sh(command + ['--script', f'res://tests/{test}']):
             return False
     for preset, extension in (('Windows', '.exe'), ('Linux', '.x86_64')):
