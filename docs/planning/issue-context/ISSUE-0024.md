@@ -174,22 +174,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN REVIEW
+- **Status:** DONE
 - **Started:** 2026-11-23
 - **Branch:** `research/24-p1-rb-e09` for the prototype and `docs/24-p1-rb-e09` for the report PR
-- **PR:** —
-- **Last verified commit:** Prototype `e510a97`. See the PR output for report-branch validation.
-- **Merged commit:** —
+- **PR:** [#176](https://github.com/TronkIshere/Luna-Dust/pull/176)
+- **Last verified commit:** `f309b549e28f4aabaa09dac4dc75b2eef20264f5` (combined master, 5/5 local checks).
+- **Merged commit:** [`624fb80`](https://github.com/TronkIshere/Luna-Dust/commit/624fb8018d950dbc142ccb4bfadabac430309d77)
 - **Work completed:** Draft 2020-12 schema and Godot/Java contract spike, including [results and reproducer](../../research/experiments/E-09.md).
 - **Files changed:** E-09 report and this §M. Prototype remains in the research branch.
 - **Tests run and results:** `python research/e09/run.py --godot <binary> --gson <jar>` produced 6/6 expected outcomes. See the report for exact dependencies and output.
-- **AC status:** Evidence for all seven criteria is in the report. Reviewer acceptance pending.
+- **AC status:** Accepted for closure under the owner's AI-assisted review instruction. Evidence and limitations are recorded in [PR #176](https://github.com/TronkIshere/Luna-Dust/pull/176).
 - **Final interfaces and contracts:** None adopted. Prototype payloads are ADR-03 research inputs.
 - **Known limitations / remaining work:** File-based fixtures, without HTTP, state snapshots or version negotiation.
-- **Blockers:** #8 closed and accepted. Review and merge authorization pending.
+- **Blockers:** None for this issue.
 - **Decisions made during execution:** Use independent schema validation plus explicit checks in each native runtime.
 - **Downstream implications:** ADR-03 can use both negative controls when deciding its compatibility checks.
-- **Next exact action:** Review report and prototype evidence. After authorized merge, verify closure and notify downstream issues.
+- **Next exact action:** Use the accepted results in the downstream issues listed above.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0008.md; the documents in §C
 
 ### Upstream change notices

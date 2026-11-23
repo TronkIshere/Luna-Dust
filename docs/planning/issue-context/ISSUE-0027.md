@@ -170,22 +170,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN REVIEW
+- **Status:** DONE
 - **Started:** 2026-11-23
 - **Branch:** `research/27-p1-sol-e12` (prototype), `docs/27-p1-sol-e12` (report)
-- **PR:** —
-- **Last verified commit:** Prototype `1d68d80`. See report PR for the validation commit.
-- **Merged commit:** —
+- **PR:** [#177](https://github.com/TronkIshere/Luna-Dust/pull/177)
+- **Last verified commit:** `f309b549e28f4aabaa09dac4dc75b2eef20264f5` (combined master, 5/5 local checks).
+- **Merged commit:** [`5d46f0a`](https://github.com/TronkIshere/Luna-Dust/commit/5d46f0a2dabd4ad98e6f8faadc8385883cb7c49e)
 - **Work completed:** Implemented and measured a nine-state in-memory mock. Compared with the R-5 research PR.
 - **Files changed:** [E-12 report](../../research/experiments/E-12.md) and this §M. Prototype is on the research branch.
 - **Tests run and results:** `python research/e12/mock_chain.py`, 1,200 runs, zero duplicate effects, all nine states logged and queried.
-- **AC status:** Evidence supplied in the report. Acceptance of the R-5 comparison depends on #14.
+- **AC status:** Accepted for closure under the owner's AI-assisted review instruction. Evidence and limitations are recorded in [PR #177](https://github.com/TronkIshere/Luna-Dust/pull/177).
 - **Final interfaces and contracts:** Research-only status, intent key and attempt identifier. ADR-10 remains open.
 - **Known limitations / remaining work:** No persistent storage, runtime/network behavior or concurrent worker model.
-- **Blockers:** #8 accepted. #14 must be accepted before E-12 completion. Review and merge authorization pending.
+- **Blockers:** None for this issue.
 - **Decisions made during execution:** —
 - **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #8 are open. Do not create a branch.
+- **Next exact action:** Use the accepted results in the downstream issues listed above.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0008.md; the documents in §C
 
 ### Upstream change notices

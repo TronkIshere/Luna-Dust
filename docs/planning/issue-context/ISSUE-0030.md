@@ -226,22 +226,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN REVIEW
+- **Status:** DONE
 - **Started:** 2026-11-23
 - **Branch:** `docs/30-p1-adr-01`
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
+- **PR:** [#182](https://github.com/TronkIshere/Luna-Dust/pull/182)
+- **Last verified commit:** `f309b549e28f4aabaa09dac4dc75b2eef20264f5` (combined master, 5/5 local checks).
+- **Merged commit:** [`712f1bb`](https://github.com/TronkIshere/Luna-Dust/commit/712f1bb46c854e6634b67a5343230bfbd0247ee9)
 - **Work completed:** [ADR-01 decision and evidence](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-01-decision-and-evidence) records the selected option, E-07 and E-08 evidence and its effects on P2, P3 and P5.
 - **Files changed:** ADR planning register, open decisions register, technical architecture and this §M.
 - **Tests run and results:** Documentation and full local validation evidence in the PR.
-- **AC status:** Evidence for all five criteria supplied. Reviewer acceptance pending.
+- **AC status:** Accepted for closure under the owner's AI-assisted review instruction. Evidence and limitations are recorded in [PR #182](https://github.com/TronkIshere/Luna-Dust/pull/182).
 - **Final interfaces and contracts:** Java authoritatively resolves gameplay and computes previews. Godot presents the resulting events and state. Wire contract remains with ADR-03.
-- **Known limitations / remaining work:** Local spike results. C was not measured. PR review and merge are still pending.
-- **Blockers:** The eight upstream issues are closed. PR review and specific merge authorization pending.
+- **Known limitations / remaining work:** Local spike results. C was not measured. PR reviewed and merged.
+- **Blockers:** None for this issue.
 - **Decisions made during execution:** Project Owner selected option A on 2026-11-23. [Approval record](https://github.com/TronkIshere/Luna-Dust/issues/30#issuecomment-7107033815)
 - **Downstream implications:** ADR-02/03/04/05 and the P2 rules foundation depend on acceptance of ADR-01.
-- **Next exact action:** Review and merge the ADR-01 PR under the repository workflow. Verify closure and notify downstream issues.
+- **Next exact action:** Use the accepted results in the downstream issues listed above.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0010.md, ISSUE-0011.md, ISSUE-0012.md, ISSUE-0013.md, ISSUE-0017.md, ISSUE-0018.md, ISSUE-0022.md, ISSUE-0023.md; the documents in §C
 
 ### Upstream change notices
