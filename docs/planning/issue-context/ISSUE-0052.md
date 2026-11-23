@@ -224,9 +224,9 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `integration/52-p2-int-01`)
+- **Status:** IN PROGRESS
+- **Started:** 2026-11-24
+- **Branch:** `integration/52-vertical-slice-1`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
@@ -236,10 +236,10 @@ Synchronised from the GitHub issue:
 - **AC status:** 0/5 verified
 - **Final interfaces and contracts:** —
 - **Known limitations / remaining work:** —
-- **Blockers:** #41 open, #42 open, #43 open, #44 open, #46 open, #47 open, #48 open, #51 open
+- **Blockers:** —
 - **Decisions made during execution:** —
 - **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #41, #42, #43, #44, #46, #47, #48, #51 are open. Do not create a branch.
+- **Next exact action:** Review the four packaged outcome runs and recorded state/trace replays.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0041.md, ISSUE-0042.md, ISSUE-0043.md, ISSUE-0044.md, ISSUE-0046.md, ISSUE-0047.md, ISSUE-0048.md, ISSUE-0051.md; the documents in §C
 
 ### Upstream change notices

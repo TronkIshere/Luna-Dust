@@ -11,15 +11,17 @@ var _number_origin := Vector2.ZERO
 var _sparks: CPUParticles2D
 
 
-func attach(queue: PresentationQueue, units: Dictionary[String, AnimatedSprite2D], camera: Camera2D) -> Error:
-	if queue.has_presenter("action_resolved") or queue.has_presenter("unit_died"):
-		return ERR_ALREADY_EXISTS
-	var action := queue.register("action_resolved", _show_action)
-	if action != OK:
-		return action
-	var death := queue.register("unit_died", _show_death)
-	if death != OK:
-		return death
+func attach(queue: PresentationQueue, units: Dictionary[String, AnimatedSprite2D], camera: Camera2D,
+		effects_enabled: bool = true) -> Error:
+	if effects_enabled:
+		if queue.has_presenter("action_resolved") or queue.has_presenter("unit_died"):
+			return ERR_ALREADY_EXISTS
+		var action := queue.register("action_resolved", _show_action)
+		if action != OK:
+			return action
+		var death := queue.register("unit_died", _show_death)
+		if death != OK:
+			return death
 	_units = units
 	_camera = camera
 	queue.event_applied.connect(_apply_pose)
