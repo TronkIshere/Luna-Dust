@@ -175,23 +175,36 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `docs/38-p1-gate-g0`)
+- **Status:** BLOCKED
+- **Started:** 2026-11-23
+- **Branch:** `docs/38-p1-gate-g0`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/6 verified
+- **Work completed:** Collated linked G0 evidence and prepared the collection checklist below.
+- **Files changed:** This §M.
+- **Tests run and results:** E-08 reports 5,000 matching replays. No new human observations or minimum-PC measurements have been collected.
+- **AC status:** AC 3 evidence available. AC 1, 2, 5 and 6 pending. AC 4 is conditional on a recorded failure.
 - **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #19 open, #21 open, #23 open
+- **Known limitations / remaining work:** E-06 ran on AM-1, a higher-spec proxy. E-04's outcome invariance passed, but its feel rating was carried into G0.
+- **Blockers:** #19, #21 and #23 are closed. Creative review, unfamiliar viewer notes, team rubric, combat feel ratings and a minimum-target-PC capture are still needed.
 - **Decisions made during execution:** —
 - **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #19, #21, #23 are open. Do not create a branch.
+- **Next exact action:** Collect the evidence below, then have the Project Owner record PASS or FAIL and update the P1 plan and phase status.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0019.md, ISSUE-0021.md, ISSUE-0023.md; the documents in §C
+
+### G0 evidence collection
+
+| Check | Existing evidence | Record before closing G0 |
+|---|---|---|
+| Deterministic replay | [E-08 replay results](../../research/experiments/E-08.md#41-results-raw-output-json) | Link the report in the final gate record. |
+| Creative distinctness | [E-06 mood piece](../../research/experiments/E-06.md), [GDD art direction](../../GAME_DESIGN_DOCUMENT.md) | Creative lead role, date, pass/fail and specific observations about the game's visual identity. |
+| Combat readability | [E-04 prototype and captures](../../research/experiments/E-04.md) | At least three unfamiliar viewers describe the outcome in their own words before anyone explains it. Log the anonymous viewer ID, scene/build and their description. Compare with the actual sequence afterward. |
+| Combat feel | [E-04 scoring instructions](../../research/experiments/E-04.md#44-criterion-c-how-the-raters-run-it-and-what-they-rate) | At least three independent scores of 1–5, with at least one rater from outside the team. Record role, inside/outside, attacks played (at least five) and score. Pass at mean ≥4.0. |
+| E-06 team visual rubric | [Agreed E-06 criteria](../RESEARCH_AND_REFERENCE_PLAN.md#51-godot-experiments-p1) | Capture team ratings for the existing rubric and preserve the individual scores and notes. |
+| E-06 minimum target PC | [Target hardware and method](../RESEARCH_AND_REFERENCE_PLAN.md#50-minimum-target-pc) | Record machine specs, renderer, engine, build commit and raw 60-second capture. Pass at average ≥60 fps and 1% low ≥50 fps. |
+
+Keep viewer instructions separate from expected outcomes. Record the gate date, decision owner, linked evidence, and any failed criterion with its required rework and rerun. [P1 plan](../phases/P1_RESEARCH_AND_TECHNICAL_SPIKES.md) · [Phase status](../PHASE_STATUS.md)
 
 ### Upstream change notices
 
