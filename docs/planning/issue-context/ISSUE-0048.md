@@ -205,22 +205,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN PROGRESS
+- **Status:** DONE
 - **Started:** 2026-11-24
 - **Branch:** `codex/48-contract-v1`
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
+- **PR:** [#208](https://github.com/TronkIshere/Luna-Dust/pull/208)
+- **Last verified commit:** `4007fea` (PR head)
+- **Merged commit:** `cd0fb03ecd2ff08382a47a1650ed652d7169bfcc`
+- **Work completed:** v1 contract and shared fixtures on both sides. Full deployed compatibility verified by #52.
 - **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/6 verified
+- **Tests run and results:** [PR-head validation](https://github.com/TronkIshere/Luna-Dust/pull/208#issuecomment-7114422276); [merge receipt](https://github.com/TronkIshere/Luna-Dust/issues/48#issuecomment-7114452874), 5/5 local checks.
+- **AC status:** Applicable criteria accepted. [Disposition and evidence](https://github.com/TronkIshere/Luna-Dust/pull/208#issuecomment-7114422276).
 - **Final interfaces and contracts:** —
 - **Known limitations / remaining work:** —
 - **Blockers:** —
 - **Decisions made during execution:** —
 - **Downstream implications:** —
-- **Next exact action:** Verify both consumers on the shared v0 and v1 fixtures. Preserve the IP-1 freeze condition.
+- **Next exact action:** No action on the closed issue. Follow its downstream or open follow-up links.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0032.md, ISSUE-0040.md, ISSUE-0045.md; the documents in §C
 
 ### Upstream change notices

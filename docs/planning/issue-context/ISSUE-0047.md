@@ -191,22 +191,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN PROGRESS
+- **Status:** DONE
 - **Started:** 2026-11-24
 - **Branch:** `codex/47-combat-rules`
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
+- **PR:** [#205](https://github.com/TronkIshere/Luna-Dust/pull/205)
+- **Last verified commit:** `e393546` (PR head)
+- **Merged commit:** `2b307b68fae690099a73bf031d6b5739b8432d68`
+- **Work completed:** Framework-free 1v1 authority, hit preview, formula and combat replay checks.
 - **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/6 verified
+- **Tests run and results:** [PR-head validation](https://github.com/TronkIshere/Luna-Dust/pull/205#issuecomment-7114120623); [merge receipt](https://github.com/TronkIshere/Luna-Dust/issues/47#issuecomment-7114144208), 5/5 local checks.
+- **AC status:** Applicable criteria accepted. [Disposition and evidence](https://github.com/TronkIshere/Luna-Dust/pull/205#issuecomment-7114120623).
 - **Final interfaces and contracts:** —
 - **Known limitations / remaining work:** —
 - **Blockers:** —
 - **Decisions made during execution:** —
 - **Downstream implications:** —
-- **Next exact action:** Reproduce the victory and defeat golden traces on Windows and Linux.
+- **Next exact action:** No action on the closed issue. Follow its downstream or open follow-up links.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0045.md, ISSUE-0046.md; the documents in §C
 
 ### Upstream change notices

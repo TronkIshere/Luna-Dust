@@ -192,22 +192,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN PROGRESS
+- **Status:** DONE
 - **Started:** 2026-11-24
 - **Branch:** `research/49-p2-e15` (prototype), `codex/49-e15-report` (report)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
+- **PR:** [#206](https://github.com/TronkIshere/Luna-Dust/pull/206)
+- **Last verified commit:** `90a3069` (PR head)
+- **Merged commit:** `eefa0d5aeba4072739169f731d47f5e9dfc94e98`
+- **Work completed:** E-15 measured pinning and replay, with research code retained on its own branch.
 - **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/8 verified
+- **Tests run and results:** [PR-head validation](https://github.com/TronkIshere/Luna-Dust/pull/206#issuecomment-7114207448); [merge receipt](https://github.com/TronkIshere/Luna-Dust/issues/49#issuecomment-7114234466), 5/5 local checks.
+- **AC status:** Applicable criteria accepted. [Disposition and evidence](https://github.com/TronkIshere/Luna-Dust/pull/206#issuecomment-7114207448).
 - **Final interfaces and contracts:** —
 - **Known limitations / remaining work:** —
 - **Blockers:** —
 - **Decisions made during execution:** —
 - **Downstream implications:** —
-- **Next exact action:** Review E-15 against its criteria, then use the results in ADR-12.
+- **Next exact action:** No action on the closed issue. Follow its downstream or open follow-up links.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0045.md, ISSUE-0046.md; the documents in §C
 
 ### Upstream change notices

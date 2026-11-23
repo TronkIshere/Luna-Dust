@@ -163,22 +163,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN PROGRESS
+- **Status:** DONE
 - **Started:** 2026-11-24
 - **Branch:** `codex/50-adr-12`
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
+- **PR:** [#207](https://github.com/TronkIshere/Luna-Dust/pull/207)
+- **Last verified commit:** `476dd9c` (PR head)
+- **Merged commit:** `36666eee97b6b9d24b6b9989e491d0d9a2b517c0`
+- **Work completed:** ADR-12 and D-33 recorded after the owner's conditional approval was satisfied.
 - **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/5 verified
+- **Tests run and results:** [PR-head validation](https://github.com/TronkIshere/Luna-Dust/pull/207#issuecomment-7114284684); [merge receipt](https://github.com/TronkIshere/Luna-Dust/issues/50#issuecomment-7114308175), 5/5 local checks.
+- **AC status:** Applicable criteria accepted. [Disposition and evidence](https://github.com/TronkIshere/Luna-Dust/pull/207#issuecomment-7114284684).
 - **Final interfaces and contracts:** —
 - **Known limitations / remaining work:** —
 - **Blockers:** —
 - **Decisions made during execution:** —
 - **Downstream implications:** —
-- **Next exact action:** Verify E-15 evidence and the conditional owner approval, then merge the decision record.
+- **Next exact action:** No action on the closed issue. Follow its downstream or open follow-up links.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0049.md; the documents in §C
 
 ### Upstream change notices

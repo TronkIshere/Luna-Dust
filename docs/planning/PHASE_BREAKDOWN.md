@@ -112,7 +112,7 @@ flowchart LR
 | **Parallel** | Client and rules-layer work against contract v0/v1. **P5 platform track** (generic) may begin once ADR-06/08/11 are decided at its start. |
 | **Integration points** | **IP-1: vertical slice 1** |
 | **Entry criteria** | P1 exit |
-| **Exit criteria** | Slice 1 runs end-to-end on two machines. **Authoritative outcomes are reproducible:** replaying the command log reproduces the identical state hash. **Conformance with the selected architecture:** the outcome authority defined by ADR-01 produces or validates every outcome, proven by tests (for B, conformance vectors pass 100%). Visual effects on/off/skipped do not change the state hash. A new enemy or skill can be added through data only. |
+| **Exit criteria** | Slice 1 runs end-to-end on Windows and Linux. AM-1 may supply both platform runs for P2. Independent clean machines remain [#209](https://github.com/TronkIshere/Luna-Dust/issues/209) under the [owner's disposition](https://github.com/TronkIshere/Luna-Dust/issues/54#issuecomment-7113038037). **Authoritative outcomes are reproducible:** replaying the command log reproduces the identical state hash. **Conformance with the selected architecture:** the outcome authority defined by ADR-01 produces or validates every outcome, proven by tests. Visual effects on/off/skipped do not change the state hash. A new enemy and skill can be added through data only. |
 | **Risks** | Over-built foundations (mitigation: only what slice 1 needs). Contract churn (mitigation: change notes and contract tests). |
 | **Unresolved decisions** | Dungeon generation approach (P3). D-33 vocabulary beyond the first hooks (later). |
 | **Effort** | 6–9 weeks |
