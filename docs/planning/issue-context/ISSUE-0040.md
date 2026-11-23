@@ -192,9 +192,9 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/40-p2-gd-01`)
+- **Status:** IN PROGRESS
+- **Started:** 2026-11-24
+- **Branch:** `codex/40-godot-foundation`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
@@ -204,10 +204,10 @@ Synchronised from the GitHub issue:
 - **AC status:** 0/7 verified
 - **Final interfaces and contracts:** —
 - **Known limitations / remaining work:** —
-- **Blockers:** #39 open
-- **Decisions made during execution:** —
+- **Blockers:** —
+- **Decisions made during execution:** [Owner delegation and P2 entry](https://github.com/TronkIshere/Luna-Dust/issues/54#issuecomment-7113038037).
 - **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #39 are open. Do not create a branch.
+- **Next exact action:** Validate the Godot foundation, routes, and export packages.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0039.md; the documents in §C
 
 ### Upstream change notices
