@@ -184,10 +184,10 @@ Synchronised from the GitHub issue:
 - **Work completed:** Collated linked G0 evidence, prepared the collection checklist and recorded the Project Owner's individual visual review below.
 - **Files changed:** This §M.
 - **Tests run and results:** E-08 reports 5,000 matching replays. No new human observations or minimum-PC measurements have been collected.
-- **AC status:** AC 3 evidence available. The owner rated the current lighting PASS. AC 1 still needs a distinctness verdict. AC 2, 5 and 6 remain pending. AC 4 is conditional on a recorded failure.
+- **AC status:** AC 1 PASS by the Project Owner acting as creative lead. AC 3 evidence available. AC 2, 5 and 6 remain pending. AC 4 is conditional on a recorded failure.
 - **Final interfaces and contracts:** —
 - **Known limitations / remaining work:** E-06 ran on AM-1, a higher-spec proxy. E-04's outcome invariance passed, but its feel rating was carried into G0.
-- **Blockers:** #19, #21 and #23 are closed. The distinctness verdict, moving-camera and combat visibility checks, unfamiliar viewer notes, team rubric, combat feel ratings and a minimum-target-PC capture remain pending.
+- **Blockers:** #19, #21 and #23 are closed. Moving-camera and combat visibility checks, unfamiliar viewer notes, team rubric, combat feel ratings and a minimum-target-PC capture remain pending.
 - **Decisions made during execution:** —
 - **Downstream implications:** —
 - **Next exact action:** Collect the evidence below, then have the Project Owner record PASS or FAIL and update the P1 plan and phase status.
@@ -198,7 +198,7 @@ Synchronised from the GitHub issue:
 | Check | Existing evidence | Record before closing G0 |
 |---|---|---|
 | Deterministic replay | [E-08 replay results](../../research/experiments/E-08.md#41-results-raw-output-json) | Link the report in the final gate record. |
-| Creative distinctness | [E-06 mood piece](../../research/experiments/E-06.md), [GDD art direction](../../GAME_DESIGN_DOCUMENT.md) | Creative lead role, date, pass/fail and specific observations about the game's visual identity. |
+| Creative distinctness | **PASS**, Project Owner acting as creative lead, 2026-11-24. [Visual review](#project-owner-visual-review--2026-11-24) | Carry the recorded verdict into the final gate record. |
 | Combat readability | [E-04 prototype and captures](../../research/experiments/E-04.md) | At least three unfamiliar viewers describe the outcome in their own words before anyone explains it. Log the anonymous viewer ID, scene/build and their description. Compare with the actual sequence afterward. |
 | Combat feel | [E-04 scoring instructions](../../research/experiments/E-04.md#44-criterion-c-how-the-raters-run-it-and-what-they-rate) | At least three independent scores of 1–5, with at least one rater from outside the team. Record role, inside/outside, attacks played (at least five) and score. Pass at mean ≥4.0. |
 | E-06 team visual rubric | [Agreed E-06 criteria](../RESEARCH_AND_REFERENCE_PLAN.md#51-godot-experiments-p1) | Capture team ratings for the existing rubric and preserve the individual scores and notes. |
@@ -217,7 +217,7 @@ Individual review of the [E-06 captures](../../research/experiments/E-06.md) and
 - **Camera movement:** the owner described visible pixel shimmer or movement as a way to make the scene feel less rigid. Verify in a running build which variation comes from intentional visual effects and how it interacts with the existing integer-scaling criterion. The screenshots do not establish camera behavior.
 - **Occlusion:** effects may obscure characters or enemies. Confirm the acceptable degree of obscuration in staged combat, especially with a low torch. E-06 already shows a column shadow partially covering an enemy and Pitch masking a large character outside the light.
 
-The owner approved the lighting effect and described the visual direction. A separate PASS/FAIL verdict on creative distinctness and the team rubric results are still pending.
+**Creative distinctness: PASS.** On 2026-11-24, the Project Owner accepted the visual direction for G0. The team rubric and moving-build checks are tracked separately.
 
 ### Upstream change notices
 
