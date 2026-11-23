@@ -4,6 +4,8 @@
 > Question IDs are kept stable from the v1 draft. IDs not listed here were retired or folded into deferred topics (see `archive/v1/OPEN_QUESTIONS_AND_DECISIONS.md`).
 > Technical architecture decisions are detailed in [planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md](planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md) (ADR-01…ADR-12). Phases are in [planning/PHASE_BREAKDOWN.md](planning/PHASE_BREAKDOWN.md).
 
+ADR-03 format and projection were approved on 2026-11-23. The [contract v0](../contracts/v0/README.md) is frozen after [client and rules sign-off](https://github.com/TronkIshere/Luna-Dust/pull/190#issuecomment-7107624874).
+
 ## 0. Status (updated 2026-11-20, after the Phase Breakdown alignment audit)
 
 - **C-13 recorded:** the backend is Java (owner direction).
