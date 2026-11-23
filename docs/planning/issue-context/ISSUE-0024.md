@@ -174,22 +174,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `research/24-p1-rb-e09`)
+- **Status:** IN REVIEW
+- **Started:** 2026-11-23
+- **Branch:** `research/24-p1-rb-e09` for the prototype and `docs/24-p1-rb-e09` for the report PR
 - **PR:** —
-- **Last verified commit:** —
+- **Last verified commit:** Prototype `e510a97`. See the PR output for report-branch validation.
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/7 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #8 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #8 are open. Do not create a branch.
+- **Work completed:** Draft 2020-12 schema and Godot/Java contract spike, including [results and reproducer](../../research/experiments/E-09.md).
+- **Files changed:** E-09 report and this §M. Prototype remains in the research branch.
+- **Tests run and results:** `python research/e09/run.py --godot <binary> --gson <jar>` produced 6/6 expected outcomes. See the report for exact dependencies and output.
+- **AC status:** Evidence for all seven criteria is in the report. Reviewer acceptance pending.
+- **Final interfaces and contracts:** None adopted. Prototype payloads are ADR-03 research inputs.
+- **Known limitations / remaining work:** File-based fixtures, without HTTP, state snapshots or version negotiation.
+- **Blockers:** #8 closed and accepted. Review and merge authorization pending.
+- **Decisions made during execution:** Use independent schema validation plus explicit checks in each native runtime.
+- **Downstream implications:** ADR-03 can use both negative controls when deciding its compatibility checks.
+- **Next exact action:** Review report and prototype evidence. After authorized merge, verify closure and notify downstream issues.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0008.md; the documents in §C
 
 ### Upstream change notices
