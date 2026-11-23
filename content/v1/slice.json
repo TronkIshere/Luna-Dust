@@ -1,0 +1,75 @@
+{
+  "format": "luna-content-v1",
+  "entry_room": "gate",
+  "party_member": "scout",
+  "characters": {
+    "scout": {
+      "max_hp": 18,
+      "accuracy": 84,
+      "dodge": 8,
+      "crit": 7,
+      "prot": 10,
+      "deathblow_resist": 55,
+      "damage_min": 4,
+      "damage_max": 7,
+      "skill_ids": [
+        "strike"
+      ]
+    }
+  },
+  "enemies": {
+    "foe": {
+      "max_hp": 14,
+      "accuracy": 78,
+      "dodge": 6,
+      "crit": 5,
+      "prot": 5,
+      "deathblow_resist": 30,
+      "damage_min": 3,
+      "damage_max": 6,
+      "skill_ids": [
+        "claw"
+      ]
+    }
+  },
+  "skills": {
+    "strike": {
+      "target_side": "enemy",
+      "accuracy_bonus": 0,
+      "crit_bonus": 0,
+      "damage_percent": 100,
+      "status_ids": []
+    },
+    "claw": {
+      "target_side": "enemy",
+      "accuracy_bonus": 0,
+      "crit_bonus": 0,
+      "damage_percent": 100,
+      "status_ids": []
+    }
+  },
+  "statuses": {},
+  "rooms": {
+    "gate": {
+      "exits": {
+        "east": "hall"
+      },
+      "enemy_ids": []
+    },
+    "hall": {
+      "exits": {
+        "west": "gate",
+        "east": "crypt"
+      },
+      "enemy_ids": []
+    },
+    "crypt": {
+      "exits": {
+        "west": "hall"
+      },
+      "enemy_ids": [
+        "foe"
+      ]
+    }
+  }
+}

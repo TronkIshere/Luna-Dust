@@ -16,12 +16,15 @@ is installed but fails still FAILs. Without the flag, a missing Godot is a FAIL.
 
 Usage: python scripts/ci/validate_local.py [--defer-godot]
 """
+from hashlib import sha256
 import os
 from pathlib import Path
 import shutil
 import subprocess
 import sys
 import time
+
+from validate_content import CONTENT, make_validation_cases
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 GODOT_VERSION = '4.7.2'
@@ -51,9 +54,22 @@ def java_step():
         print(f'No Java rules sources in {rules}.')
         return False
     output.mkdir(parents=True, exist_ok=True)
+    extended, missing, orphan = make_validation_cases(Path(ROOT) / 'build' / 'content-check')
+    validator = [sys.executable, os.path.join('scripts', 'ci', 'validate_content.py')]
+    if not sh(validator) or not sh(validator + [str(extended)]):
+        return False
+    for invalid, expected in [(missing, 'missing skills ID'), (orphan, 'orphan IDs')]:
+        result = subprocess.run(validator + [str(invalid)], text=True, capture_output=True, cwd=ROOT)
+        if result.returncode != 1 or expected not in result.stderr:
+            print(f'Invalid fixture {invalid.name} did not fail with {expected!r}.', result.stderr)
+            return False
+        print('PASS expected validator rejection:', result.stderr.strip())
+    content_tests = [str(path) for path in (CONTENT, extended, missing, orphan)]
+    hashes = [sha256(path.read_bytes()).hexdigest() for path in (CONTENT, extended)]
     return (sh(['java', '--version'])
             and sh(['javac', '-d', str(output), *sources])
-            and sh(['java', '-cp', str(output), 'lunadust.rules.GoldenReplayTest']))
+            and sh(['java', '-cp', str(output), 'lunadust.rules.GoldenReplayTest'])
+            and sh(['java', '-cp', str(output), 'lunadust.content.ContentCatalogTest', *content_tests, *hashes]))
 
 
 def godot_step():
@@ -76,6 +92,11 @@ def godot_step():
                  'combat_hud_test.gd', 'exploration_room_test.gd'):
         if not sh(command + ['--script', f'res://tests/{test}']):
             return False
+    extended, _, _ = make_validation_cases(Path(ROOT) / 'build' / 'content-check')
+    paths = [CONTENT, extended]
+    args = [str(path) for path in paths] + [sha256(path.read_bytes()).hexdigest() for path in paths]
+    if not sh(command + ['--script', 'res://tests/content_presentation_test.gd', '--', *args]):
+        return False
     for preset, extension in (('Windows', '.exe'), ('Linux', '.x86_64')):
         directory = os.path.join(EXPORT_DIR, preset.lower())
         os.makedirs(directory, exist_ok=True)
@@ -90,6 +111,9 @@ def godot_step():
             if not (os.path.isfile(artifact) and os.path.getsize(artifact) > 0):
                 print(f'Godot did not produce {artifact}. Check the {GODOT_VERSION} export templates.')
                 return False
+        content_directory = Path(directory) / 'content'
+        content_directory.mkdir(exist_ok=True)
+        shutil.copyfile(CONTENT, content_directory / 'slice.json')
     return True
 
 
