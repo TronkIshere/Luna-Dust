@@ -81,6 +81,16 @@ Depends on ADR-01. Under A or C the client mostly presents. Under B it also runs
 
 **Criteria:** E-01/E-03/E-04 experience, E-07 iteration-speed results, team skills (OQ-32). **Decision:** end of P1.
 
+### ADR-02 decision and evidence
+
+**Decided by the Project Owner on 2026-11-23.** [Approval](https://github.com/TronkIshere/Luna-Dust/issues/31#issuecomment-7107489158)
+
+**Decision:** Use typed GDScript throughout the P1/P2 Godot client. A C# module requires a new recorded exception with measured benefit and supported export targets.
+
+[E-01](../research/experiments/E-01.md) exercised scene/component composition in GDScript. [E-03](../research/experiments/E-03.md) implemented a data-driven combat flow, and [E-04](../research/experiments/E-04.md) separated playback from outcomes. [E-07](../research/experiments/E-07.md#41-results-table) measured GDScript logic iteration at 0.116 s in B and matched 500 Java conformance vectors. Those measurements do not compare GDScript against C#.
+
+ADR-01 gives the Godot client presentation, input and event playback. GDScript meets that scope with the native Godot export workflow. C# throughout adds a runtime and no shared implementation with Java. A mixed client adds tooling and boundary costs. P2 uses typed scripts for the session adapter, event queue, input and views. Java owns authoritative previews and outcomes.
+
 ## ADR-03 — Client/server contract
 
 Covers commands (player intents), domain events (ordered outcomes for presentation), client-visible state (hidden information stripped), action options and previews (possibly distorted by the Unreliable Interface), and versioning (contract, rules, content).
