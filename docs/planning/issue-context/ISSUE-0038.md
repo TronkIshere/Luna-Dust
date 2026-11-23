@@ -175,23 +175,60 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `docs/38-p1-gate-g0`)
-- **PR:** —
+- **Status:** IN REVIEW
+- **Started:** 2026-11-23
+- **Branch:** `docs/38-p1-gate-g0`
+- **PR:** [#184](https://github.com/TronkIshere/Luna-Dust/pull/184)
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/6 verified
+- **Work completed:** Collated linked G0 evidence, prepared the collection checklist and recorded the Project Owner's individual visual review and E-04 feedback below.
+- **Files changed:** This §M.
+- **Tests run and results:** E-08 reports 5,000 matching replays. No new human observations or minimum-PC measurements have been collected.
+- **AC status:** AC 1 and 3 evidenced. AC 2 and the outstanding E-04/E-06 measurements are deferred to P2 QA under [owner disposition](https://github.com/TronkIshere/Luna-Dust/issues/38#issuecomment-7112467891). The revised gate record is included in the P1 plan and phase status.
 - **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #19 open, #21 open, #23 open
+- **Known limitations / remaining work:** E-06 ran on AM-1, a higher-spec proxy. E-04's outcome invariance passed, but its feel rating was carried into G0.
+- **Blockers:** #19, #21 and #23 are closed. Review and merge the G0 record. The three pending measurements are required before P2 acceptance.
 - **Decisions made during execution:** —
 - **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #19, #21, #23 are open. Do not create a branch.
+- **Next exact action:** Merge the G0 disposition, then close P1 through #39. Collect the deferred evidence in #53.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0019.md, ISSUE-0021.md, ISSUE-0023.md; the documents in §C
+
+### G0 evidence collection
+
+**Final disposition:** Accepted for P1 with explicit deferrals on 2026-11-24. The Project Owner accepted individual visual evidence in place of the team rubric. Moving-camera and staged visibility observations remain useful for P2 art iteration. The original collection checklist below preserves the thresholds for the deferred measurements. [Owner decision](https://github.com/TronkIshere/Luna-Dust/issues/38#issuecomment-7112467891) · [P2 QA handoff](https://github.com/TronkIshere/Luna-Dust/issues/53#issuecomment-7112468538)
+
+| Check | Existing evidence | Record before closing G0 |
+|---|---|---|
+| Deterministic replay | [E-08 replay results](../../research/experiments/E-08.md#41-results-raw-output-json) | Link the report in the final gate record. |
+| Creative distinctness | **PASS**, Project Owner acting as creative lead, 2026-11-24. [Visual review](#project-owner-visual-review--2026-11-24) | Carry the recorded verdict into the final gate record. |
+| Combat readability | [E-04 prototype and captures](../../research/experiments/E-04.md) | At least three unfamiliar viewers describe the outcome in their own words before anyone explains it. Log the anonymous viewer ID, scene/build and their description. Compare with the actual sequence afterward. |
+| Combat feel | [E-04 scoring instructions](../../research/experiments/E-04.md#44-criterion-c-how-the-raters-run-it-and-what-they-rate) | At least three independent scores of 1–5, with at least one rater from outside the team. Record role, inside/outside, attacks played (at least five) and score. Pass at mean ≥4.0. |
+| E-06 team visual rubric | [Agreed E-06 criteria](../RESEARCH_AND_REFERENCE_PLAN.md#51-godot-experiments-p1) | Capture team ratings for the existing rubric and preserve the individual scores and notes. |
+| E-06 minimum target PC | [Target hardware and method](../RESEARCH_AND_REFERENCE_PLAN.md#50-minimum-target-pc) | Record machine specs, renderer, engine, build commit and raw 60-second capture. Pass at average ≥60 fps and 1% low ≥50 fps. |
+
+Keep viewer instructions separate from expected outcomes. Record the gate date, decision owner, linked evidence, and any failed criterion with its required rework and rerun. [P1 plan](../phases/P1_RESEARCH_AND_TECHNICAL_SPIKES.md) · [Phase status](../PHASE_STATUS.md)
+
+### Project Owner visual review — 2026-11-24
+
+Individual review of the [E-06 captures](../../research/experiments/E-06.md) and direction for the next visual iteration.
+
+- **Lighting effect: PASS.** Use Dim for ordinary dungeon areas and Dark for places intended to feel tense. Provide a brightness setting for comfortable viewing. The owner wants a mysterious, oppressive dungeon atmosphere.
+- **Visual identity direction:** combine that atmosphere with freely controlled movement and running during exploration, so players can avoid unnecessary fights or approach for a sneak attack. On engagement, switch to staged turn-based combat with a layout inspired by Darkest Dungeon. Torch level or area lighting controls the combat lighting.
+- **Environment readability:** floor, walls, pillars and passages are distinguishable in the reviewed presentation.
+- **Sprite direction:** most controllable characters share roughly the same scale, with slight variation. Enemies can vary more widely in size. Readability of the resulting range still needs a moving build and staged combat.
+- **Camera movement:** the owner described visible pixel shimmer or movement as a way to make the scene feel less rigid. Verify in a running build which variation comes from intentional visual effects and how it interacts with the existing integer-scaling criterion. The screenshots do not establish camera behavior.
+- **Occlusion:** effects may obscure characters or enemies. Confirm the acceptable degree of obscuration in staged combat, especially with a low torch. E-06 already shows a column shadow partially covering an enemy and Pitch masking a large character outside the light.
+
+**Creative distinctness: PASS.** On 2026-11-24, the Project Owner accepted the visual direction for G0. The team rubric and moving-build checks are tracked separately.
+
+### Project Owner combat review — 2026-11-24
+
+The Project Owner understood the E-04 combat presentation and found the rest of the prototype satisfactory apart from the requested impact feedback. This is an individual owner observation. The unfamiliar-viewer results and combat feel scores remain pending.
+
+- **Attack feedback:** The attack-state sprite change and lunge read correctly. Add a slight screen tilt and a brief shake to emphasize the impact of a damaging hit.
+- **Staged formation:** The game should display four party slots and four enemy slots at once. A large controllable character or large enemy can occupy two slots on its side.
+- **Turn-based input:** Space is an E-04 test shortcut. In the game, the player clicks a skill and then selects its target. Skills can attack, apply buffs or apply debuffs.
+- **Performance expectation:** The owner expects the finished game to run on ordinary PCs and sees low performance risk. No new minimum-target-PC result was supplied. The existing E-06 proxy measurement and its hardware limitation still apply.
 
 ### Upstream change notices
 
