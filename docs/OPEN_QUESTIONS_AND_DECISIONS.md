@@ -222,3 +222,7 @@ Mainnet token launch · token supply and allocation · large-scale economy simul
 ### ADR-02 P1 decision record
 
 2026-11-23 · Project Owner. Use typed GDScript throughout the P1/P2 Godot client. A C# module requires a new recorded exception with measured benefit and supported export targets. [Approval](https://github.com/TronkIshere/Luna-Dust/issues/31#issuecomment-7107489158) · [Decision details](planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-02-decision-and-evidence)
+
+### ADR-04 P1 decision record
+
+2026-11-23 · Project Owner. Use versioned JSON for authoritative gameplay definitions and Godot Resources for presentation, joined by stable content IDs. [Approval](https://github.com/TronkIshere/Luna-Dust/issues/33#issuecomment-7107499560) · [Decision details](planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-04-decision-and-evidence)
