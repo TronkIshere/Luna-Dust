@@ -178,16 +178,16 @@ Synchronised from the GitHub issue:
 - **Status:** BLOCKED
 - **Started:** 2026-11-23
 - **Branch:** `docs/38-p1-gate-g0`
-- **PR:** —
+- **PR:** [#184](https://github.com/TronkIshere/Luna-Dust/pull/184)
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** Collated linked G0 evidence and prepared the collection checklist below.
+- **Work completed:** Collated linked G0 evidence, prepared the collection checklist and recorded the Project Owner's individual visual review below.
 - **Files changed:** This §M.
 - **Tests run and results:** E-08 reports 5,000 matching replays. No new human observations or minimum-PC measurements have been collected.
-- **AC status:** AC 3 evidence available. AC 1, 2, 5 and 6 pending. AC 4 is conditional on a recorded failure.
+- **AC status:** AC 3 evidence available. The owner rated the current lighting PASS. AC 1 still needs a distinctness verdict. AC 2, 5 and 6 remain pending. AC 4 is conditional on a recorded failure.
 - **Final interfaces and contracts:** —
 - **Known limitations / remaining work:** E-06 ran on AM-1, a higher-spec proxy. E-04's outcome invariance passed, but its feel rating was carried into G0.
-- **Blockers:** #19, #21 and #23 are closed. Creative review, unfamiliar viewer notes, team rubric, combat feel ratings and a minimum-target-PC capture are still needed.
+- **Blockers:** #19, #21 and #23 are closed. The distinctness verdict, moving-camera and combat visibility checks, unfamiliar viewer notes, team rubric, combat feel ratings and a minimum-target-PC capture remain pending.
 - **Decisions made during execution:** —
 - **Downstream implications:** —
 - **Next exact action:** Collect the evidence below, then have the Project Owner record PASS or FAIL and update the P1 plan and phase status.
@@ -205,6 +205,19 @@ Synchronised from the GitHub issue:
 | E-06 minimum target PC | [Target hardware and method](../RESEARCH_AND_REFERENCE_PLAN.md#50-minimum-target-pc) | Record machine specs, renderer, engine, build commit and raw 60-second capture. Pass at average ≥60 fps and 1% low ≥50 fps. |
 
 Keep viewer instructions separate from expected outcomes. Record the gate date, decision owner, linked evidence, and any failed criterion with its required rework and rerun. [P1 plan](../phases/P1_RESEARCH_AND_TECHNICAL_SPIKES.md) · [Phase status](../PHASE_STATUS.md)
+
+### Project Owner visual review — 2026-11-24
+
+Individual review of the [E-06 captures](../../research/experiments/E-06.md) and direction for the next visual iteration.
+
+- **Lighting effect: PASS.** Use Dim for ordinary dungeon areas and Dark for places intended to feel tense. Provide a brightness setting for comfortable viewing. The owner wants a mysterious, oppressive dungeon atmosphere.
+- **Visual identity direction:** combine that atmosphere with freely controlled movement and running during exploration, so players can avoid unnecessary fights or approach for a sneak attack. On engagement, switch to staged turn-based combat with a layout inspired by Darkest Dungeon. Torch level or area lighting controls the combat lighting.
+- **Environment readability:** floor, walls, pillars and passages are distinguishable in the reviewed presentation.
+- **Sprite direction:** most controllable characters share roughly the same scale, with slight variation. Enemies can vary more widely in size. Readability of the resulting range still needs a moving build and staged combat.
+- **Camera movement:** the owner described visible pixel shimmer or movement as a way to make the scene feel less rigid. Verify in a running build which variation comes from intentional visual effects and how it interacts with the existing integer-scaling criterion. The screenshots do not establish camera behavior.
+- **Occlusion:** effects may obscure characters or enemies. Confirm the acceptable degree of obscuration in staged combat, especially with a low torch. E-06 already shows a column shadow partially covering an enemy and Pitch masking a large character outside the light.
+
+The owner approved the lighting effect and described the visual direction. A separate PASS/FAIL verdict on creative distinctness and the team rubric results are still pending.
 
 ### Upstream change notices
 
