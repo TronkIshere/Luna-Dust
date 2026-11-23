@@ -1,0 +1,224 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Luna Dust P2 rules content",
+  "type": "object",
+  "required": [
+    "format",
+    "entry_room",
+    "party_member",
+    "characters",
+    "enemies",
+    "skills",
+    "statuses",
+    "rooms"
+  ],
+  "properties": {
+    "format": {
+      "const": "luna-content-v1"
+    },
+    "entry_room": {
+      "$ref": "#/$defs/id"
+    },
+    "party_member": {
+      "$ref": "#/$defs/id"
+    },
+    "characters": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/id"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/unit"
+      }
+    },
+    "enemies": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/id"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/unit"
+      }
+    },
+    "skills": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/id"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/skill"
+      }
+    },
+    "statuses": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/id"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/status"
+      }
+    },
+    "rooms": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/id"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/room"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+    },
+    "unit": {
+      "type": "object",
+      "required": [
+        "max_hp",
+        "accuracy",
+        "dodge",
+        "crit",
+        "prot",
+        "deathblow_resist",
+        "damage_min",
+        "damage_max",
+        "skill_ids"
+      ],
+      "properties": {
+        "max_hp": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "accuracy": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "dodge": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "crit": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "prot": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "deathblow_resist": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "damage_min": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "damage_max": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "skill_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "skill": {
+      "type": "object",
+      "required": [
+        "target_side",
+        "accuracy_bonus",
+        "crit_bonus",
+        "damage_percent",
+        "status_ids"
+      ],
+      "properties": {
+        "target_side": {
+          "type": "string",
+          "enum": [
+            "enemy",
+            "ally"
+          ]
+        },
+        "accuracy_bonus": {
+          "type": "integer",
+          "minimum": -100,
+          "maximum": 100
+        },
+        "crit_bonus": {
+          "type": "integer",
+          "minimum": -100,
+          "maximum": 100
+        },
+        "damage_percent": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 500
+        },
+        "status_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "status": {
+      "type": "object",
+      "required": [
+        "duration_turns"
+      ],
+      "properties": {
+        "duration_turns": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        }
+      },
+      "additionalProperties": false
+    },
+    "room": {
+      "type": "object",
+      "required": [
+        "exits",
+        "enemy_ids"
+      ],
+      "properties": {
+        "exits": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "enemy_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}
