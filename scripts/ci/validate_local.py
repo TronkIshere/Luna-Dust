@@ -57,11 +57,12 @@ def find_godot():
 
 
 def java_step():
-    rules = Path(ROOT) / 'server' / 'rules'
+    server = Path(ROOT) / 'server'
     output = Path(ROOT) / 'build' / 'rules-classes'
-    sources = sorted(str(path) for path in (rules / 'src').rglob('*.java'))
+    sources = sorted(str(path) for module in ('rules', 'runtime')
+                     for path in (server / module / 'src').rglob('*.java'))
     if not sources:
-        print(f'No Java rules sources in {rules}.')
+        print(f'No Java rules sources in {server}.')
         return False
     output.mkdir(parents=True, exist_ok=True)
     extended, missing, orphan = make_validation_cases(Path(ROOT) / 'build' / 'content-check')
@@ -78,7 +79,7 @@ def java_step():
     hashes = [sha256(path.read_bytes()).hexdigest() for path in (CONTENT, extended)]
     wire_tests = make_contract_cases(Path(ROOT) / 'build' / 'contract-check')
     return (sh(['java', '--version'])
-            and sh(['javac', '-d', str(output), *sources])
+            and sh(['javac', '--add-modules', 'jdk.httpserver', '-d', str(output), *sources])
             and sh(['java', '-cp', str(output), 'lunadust.rules.GoldenReplayTest'])
             and sh(['java', '-cp', str(output), 'lunadust.rules.CombatRulesTest', str(CONTENT)])
             and sh(['java', '-cp', str(output), 'lunadust.content.ContentCatalogTest', *content_tests, *hashes])

@@ -187,9 +187,9 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/51-p2-rt-01`)
+- **Status:** IN PROGRESS
+- **Started:** 2026-11-24
+- **Branch:** `codex/51-local-runtime-package`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
@@ -199,10 +199,10 @@ Synchronised from the GitHub issue:
 - **AC status:** 0/6 verified
 - **Final interfaces and contracts:** —
 - **Known limitations / remaining work:** —
-- **Blockers:** #34 open, #40 open, #45 open
+- **Blockers:** —
 - **Decisions made during execution:** —
 - **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #34, #40, #45 are open. Do not create a branch.
+- **Next exact action:** Verify native packages, measure readiness and record the independent-machine follow-up.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0034.md, ISSUE-0040.md, ISSUE-0045.md; the documents in §C
 
 ### Upstream change notices

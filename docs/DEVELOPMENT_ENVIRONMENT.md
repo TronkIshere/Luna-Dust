@@ -148,6 +148,14 @@ git grep -n -I -E 'api\.(mainnet-beta|devnet|testnet)\.solana\.com|\[([0-9]{1,3}
 - **Expected:** no output (exit code 1).
 - **Reviewer:** confirm in the PR that no wallet, keypair or `.env` file was added.
 
+### 4.6 Package the P2 local runtime
+
+Run `python scripts/ci/validate_local.py --godot-only` with Godot 4.7.2 and its export templates. This produces both platform exports in `build/godot/`. On Windows, run `python scripts/ci/package_local.py`. On Linux, run the same script with the native JDK, pointing at the same checkout if using WSL. The native `jlink` image is built beside the Godot binary, PCK, contract schemas and data. Distribute the whole folder. The target machine runs the engine executable and needs no separate Java or Godot binary.
+
+`package_local.py --smoke-only --output <existing-package>` launches the native package three times without external Java or Godot on PATH. It verifies readiness, matching content hashes, health and a prompt error when the runtime is absent. The launcher binds to a per-process IPv4 loopback port, reports startup failures and stops its child at shutdown. E-07 timings include a different workload and remain an independent reference.
+
+Independent clean Windows/Linux verification remains open under [#209](https://github.com/TronkIshere/Luna-Dust/issues/209), per the [owner's QA disposition](https://github.com/TronkIshere/Luna-Dust/issues/54#issuecomment-7113038037).
+
 ## 5. Verification checklist
 
 AC 1, 2 and 4 are met only when every machine in the register has an entry in which every step passes, or has a documented workaround.
