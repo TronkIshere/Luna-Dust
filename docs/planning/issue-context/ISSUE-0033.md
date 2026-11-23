@@ -173,22 +173,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `docs/33-p1-adr-04`)
+- **Status:** IN REVIEW
+- **Started:** 2026-11-23
+- **Branch:** `docs/33-p1-adr-04`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/5 verified
+- **Work completed:** [Decision and evidence](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-04-decision-and-evidence).
+- **Files changed:** Both decision registers and this handoff.
+- **Tests run and results:** See the PR for the full local validation.
+- **AC status:** Evidence supplied for 5 criteria. Reviewer acceptance pending.
 - **Final interfaces and contracts:** —
 - **Known limitations / remaining work:** —
-- **Blockers:** #17 open, #30 open
-- **Decisions made during execution:** —
+- **Blockers:** PR review and merge pending.
+- **Decisions made during execution:** Use versioned JSON for authoritative gameplay definitions and Godot Resources for presentation, joined by stable content IDs. [Owner approval](https://github.com/TronkIshere/Luna-Dust/issues/33#issuecomment-7107499560)
 - **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #17, #30 are open. Do not create a branch.
+- **Next exact action:** Review the evidence and merge the approved decision before starting dependent work.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0017.md, ISSUE-0030.md; the documents in §C
 
 ### Upstream change notices
