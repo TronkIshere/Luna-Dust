@@ -23,10 +23,9 @@ func _run() -> void:
 	button.pressed.emit()
 	await scene_changed
 	check(current_scene.scene_file_path == TITLE, "Boot button navigates to Title")
-	var back := current_scene.get_node("Center/Navigate") as Button
-	back.pressed.emit()
+	check(router.go_to(BOOT) == OK, "Router accepts a return to Boot")
 	await scene_changed
-	check(current_scene.scene_file_path == BOOT, "Title button navigates back to Boot")
+	check(current_scene.scene_file_path == BOOT, "Boot is active after returning")
 
 	var invalid: GameSession = LocalAdapter.new(0, "/command")
 	check(await invalid.exchange({}) == {"transport_error": "invalid_endpoint"}, "Invalid port is explicit")

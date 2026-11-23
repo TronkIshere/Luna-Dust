@@ -1,0 +1,6 @@
+{
+  "format": "world-modifier-v1",
+  "id": "default_light",
+  "revision": 1,
+  "light_decay_per_move": 4
+}

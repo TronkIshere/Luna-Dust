@@ -24,6 +24,63 @@ public final class ContentJson {
         return value;
     }
 
+    /** Emits JSON in a stable key order for transport and replay evidence. */
+    public static String write(Object value) {
+        var output = new StringBuilder();
+        append(output, value);
+        return output.toString();
+    }
+
+    private static void append(StringBuilder output, Object value) {
+        switch (value) {
+            case null -> output.append("null");
+            case String text -> appendQuoted(output, text);
+            case Boolean bool -> output.append(bool);
+            case Integer integer -> output.append(integer);
+            case Long integer -> output.append(integer);
+            case List<?> array -> {
+                output.append('[');
+                for (int index = 0; index < array.size(); index++) {
+                    if (index != 0) {
+                        output.append(',');
+                    }
+                    append(output, array.get(index));
+                }
+                output.append(']');
+            }
+            case Map<?, ?> object -> {
+                output.append('{');
+                var keys = object.keySet().stream().map(String.class::cast).sorted().toList();
+                for (int index = 0; index < keys.size(); index++) {
+                    if (index != 0) {
+                        output.append(',');
+                    }
+                    String key = keys.get(index);
+                    appendQuoted(output, key);
+                    output.append(':');
+                    append(output, object.get(key));
+                }
+                output.append('}');
+            }
+            default -> throw new IllegalArgumentException("Unsupported JSON value " + value.getClass().getName());
+        }
+    }
+
+    private static void appendQuoted(StringBuilder output, String text) {
+        output.append('"');
+        for (int index = 0; index < text.length(); index++) {
+            char next = text.charAt(index);
+            if (next == '"' || next == '\\') {
+                output.append('\\').append(next);
+            } else if (next < 32 || Character.isSurrogate(next)) {
+                output.append(String.format("\\u%04x", (int) next));
+            } else {
+                output.append(next);
+            }
+        }
+        output.append('"');
+    }
+
     private Object value(int depth) {
         whitespace();
         if (index == text.length() || depth > 64) {

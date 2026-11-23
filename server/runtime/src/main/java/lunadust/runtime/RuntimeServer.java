@@ -3,6 +3,7 @@ package lunadust.runtime;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import lunadust.content.ContentCatalog;
+import lunadust.content.ContentJson;
 import lunadust.wire.WireContract;
 
 import java.io.IOException;
@@ -11,6 +12,8 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.security.SecureRandom;
+import java.util.Map;
 import java.util.concurrent.CountDownLatch;
 
 /** Private Java authority host for a single local game process. */
@@ -18,6 +21,10 @@ public final class RuntimeServer {
     private RuntimeServer() {}
 
     public static void main(String[] args) throws IOException, InterruptedException {
+        if (args.length == 3 && args[0].equals("--replay")) {
+            RuntimeReplay.verify(Path.of(args[1]), Path.of(args[2]));
+            return;
+        }
         if (args.length != 3 || !args[2].matches("[a-f0-9]{32}")) {
             throw new IllegalArgumentException("Usage: RuntimeServer <package> <ready-file> <session-token>");
         }
@@ -25,11 +32,23 @@ public final class RuntimeServer {
         Path ready = Path.of(args[1]);
         String token = args[2];
         var catalogue = ContentCatalog.load(root.resolve("content/slice.json"));
-        new WireContract(root.resolve("contracts/v1/schema.json"));
+        var wire = new WireContract(root.resolve("contracts/v1/schema.json"));
+        Path modifier = root.resolve("content/modifier.json");
+        WorldModifier.load(modifier);
+        var authority = new SessionAuthority(catalogue, wire, () -> WorldModifier.load(modifier),
+                new SecureRandom()::nextInt, RuntimeServer::writeTrace);
+        if (System.getenv("LUNADUST_TEST_SEED") != null) {
+            int seed = Integer.parseInt(System.getenv("LUNADUST_TEST_SEED"));
+            authority = new SessionAuthority(catalogue, wire, () -> WorldModifier.load(modifier),
+                    () -> seed, RuntimeServer::writeTrace);
+        }
 
         var server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 8);
         String healthPath = "/" + token + "/health";
         server.createContext(healthPath, exchange -> health(exchange, healthPath, catalogue.hash));
+        String commandPath = "/" + token + "/command";
+        SessionAuthority sessions = authority;
+        server.createContext(commandPath, exchange -> command(exchange, commandPath, wire, sessions));
         Runtime.getRuntime().addShutdownHook(new Thread(() -> server.stop(0)));
         server.start();
 
@@ -56,6 +75,45 @@ public final class RuntimeServer {
             exchange.getResponseHeaders().set("Content-Type", "text/plain; charset=us-ascii");
             exchange.sendResponseHeaders(200, content.length);
             exchange.getResponseBody().write(content);
+        }
+    }
+
+    private static void command(HttpExchange exchange, String path, WireContract wire,
+                                SessionAuthority authority) throws IOException {
+        try (exchange) {
+            if (!exchange.getRequestMethod().equals("POST") || !exchange.getRequestURI().getPath().equals(path)) {
+                exchange.sendResponseHeaders(404, -1);
+                return;
+            }
+            Map<String, Object> response;
+            byte[] input = exchange.getRequestBody().readNBytes(65537);
+            try {
+                Object message = input.length <= 65536
+                        ? ContentJson.read(StandardCharsets.UTF_8.newDecoder()
+                                .decode(java.nio.ByteBuffer.wrap(input)).toString()) : null;
+                response = authority.reply(message);
+            } catch (IllegalArgumentException | java.nio.charset.CharacterCodingException malformed) {
+                response = SessionAuthority.error("invalid", "invalid_message", false);
+            }
+            if (!wire.validResponse(response)) {
+                exchange.sendResponseHeaders(500, -1);
+                return;
+            }
+            byte[] body = ContentJson.write(response).getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().set("Content-Type", "application/json; charset=utf-8");
+            exchange.sendResponseHeaders(200, body.length);
+            exchange.getResponseBody().write(body);
+        }
+    }
+
+    private static void writeTrace(Map<String, Object> trace) {
+        String output = System.getenv("LUNADUST_TEST_TRACE");
+        if (output != null) {
+            try {
+                Files.writeString(Path.of(output), ContentJson.write(trace) + "\n");
+            } catch (IOException invalidOutput) {
+                System.err.println("Could not write the requested replay trace");
+            }
         }
     }
 }

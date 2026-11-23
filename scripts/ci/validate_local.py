@@ -83,7 +83,9 @@ def java_step():
             and sh(['java', '-cp', str(output), 'lunadust.rules.GoldenReplayTest'])
             and sh(['java', '-cp', str(output), 'lunadust.rules.CombatRulesTest', str(CONTENT)])
             and sh(['java', '-cp', str(output), 'lunadust.content.ContentCatalogTest', *content_tests, *hashes])
-            and sh(['java', '-cp', str(output), 'lunadust.wire.WireContractTest', *wire_tests]))
+            and sh(['java', '-cp', str(output), 'lunadust.wire.WireContractTest', *wire_tests])
+            and sh(['java', '-cp', str(output), 'lunadust.runtime.SessionAuthorityTest',
+                    str(CONTENT), str(SCHEMAS[1])]))
 
 
 def godot_step():
@@ -131,6 +133,7 @@ def godot_step():
         content_directory = Path(directory) / 'content'
         content_directory.mkdir(exist_ok=True)
         shutil.copyfile(CONTENT, content_directory / 'slice.json')
+        shutil.copyfile(CONTENT.with_name('modifier.json'), content_directory / 'modifier.json')
         for schema in SCHEMAS:
             schema_directory = Path(directory) / 'contracts' / schema.parent.name
             schema_directory.mkdir(parents=True, exist_ok=True)

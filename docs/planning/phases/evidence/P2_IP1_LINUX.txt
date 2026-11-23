@@ -1,0 +1,49 @@
+﻿Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Started the engine as `root`/superuser. This is a security risk, and subsystems like audio may not work correctly.
+Set the environment variable `GODOT_SILENCE_ROOT_WARNING` to 1 to silence this warning.
+   at: setup2 (main/main.cpp:3581)
+
+IP1 ROOM gate light=100
+IP1 ROOM hall light=96
+IP1 ROOM crypt light=92
+IP1 COMBAT scout,foe
+IP1 ACTION scout strike hit
+IP1 ACTION foe claw miss
+IP1 ACTION foe claw hit
+IP1 ACTION scout strike hit
+IP1 ACTION foe claw hit
+IP1 ACTION scout strike hit
+IP1 ACTION scout strike miss
+IP1 ACTION foe claw hit
+IP1 ACTION scout strike miss
+IP1 ACTION foe claw hit
+IP1 ACTION scout strike hit
+IP1 ACTION foe claw miss
+IP1 ACTION scout strike miss
+IP1 ACTION foe claw miss
+IP1 ACTION scout strike hit
+IP1 PASS victory
+REPLAY MATCH victory 2bb77ec8fe81ed982a4c2f578100efcc1a725ee7e1462e9f33423726c3e6c334
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Started the engine as `root`/superuser. This is a security risk, and subsystems like audio may not work correctly.
+Set the environment variable `GODOT_SILENCE_ROOT_WARNING` to 1 to silence this warning.
+   at: setup2 (main/main.cpp:3581)
+
+IP1 ROOM gate light=100
+IP1 ROOM hall light=96
+IP1 ROOM crypt light=92
+IP1 COMBAT scout,foe
+IP1 ACTION foe claw hit
+IP1 ACTION foe claw hit
+IP1 ACTION foe claw hit
+IP1 ACTION foe claw miss
+IP1 ACTION foe claw miss
+IP1 ACTION foe claw hit
+IP1 ACTION foe claw miss
+IP1 ACTION foe claw hit
+IP1 ACTION foe claw hit
+IP1 ACTION foe claw miss
+IP1 ACTION foe claw hit
+IP1 PASS defeat
+REPLAY MATCH defeat 353f3a2c39ff2afdca2a391d08ded2f736693d0bf109f2b22796086d660db4ea

@@ -34,6 +34,10 @@ func _start() -> void:
 
 	_status.text = ""
 	_navigate.disabled = false
+	for flag in OS.get_cmdline_user_args():
+		if flag.begins_with("--ip1="):
+			SceneRouter.go_to("res://scenes/slice_app.tscn")
+			return
 	if OS.get_cmdline_user_args().has("--runtime-smoke"):
 		print("RUNTIME READY ", runtime.content_hash)
 		print("RUNTIME STARTUP MS ", Time.get_ticks_msec() - started_at)
