@@ -1,0 +1,7 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>luna.research</groupId><artifactId>e14</artifactId><version>1</version>
+  <dependencies>
+    <dependency><groupId>com.mmorrell</groupId><artifactId>solanaj</artifactId><version>1.28.0</version></dependency>
+  </dependencies>
+</project>
