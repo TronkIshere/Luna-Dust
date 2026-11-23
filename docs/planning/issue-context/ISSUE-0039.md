@@ -225,22 +225,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN REVIEW
+- **Status:** DONE
 - **Started:** 2026-11-24
 - **Branch:** `docs/39-p1-gate-01`
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
+- **PR:** [#194](https://github.com/TronkIshere/Luna-Dust/pull/194)
+- **Last verified commit:** `32c69c8` on master, 5/5 local checks.
+- **Merged commit:** [`32c69c8`](https://github.com/TronkIshere/Luna-Dust/commit/32c69c8e9e872a0730c944048b5dad124fb94d9e)
 - **Work completed:** Compiled exit evidence, recorded G0 merge, and updated the P1 phase status to DONE.
 - **Files changed:** Phase status, P1 plan and issue context §M for #38 and #39.
 - **Tests run and results:** G0 master passed 5/5 local checks. See closure PR for gate revision validation.
 - **AC status:** P1 accepted by the Project Owner with explicit G0 deferrals. See evidence below.
 - **Final interfaces and contracts:** Accepted architecture baseline, frozen JSON Schema v0 and format v0 (Java gameplay JSON, Godot presentation Resources).
 - **Known limitations / remaining work:** P2 QA #53 must collect unfamiliar-viewer readability, combat feel scores and target-PC measurements before #54.
-- **Blockers:** All eight hard prerequisites are closed. The Phase 1 milestone contained only this gate when the closure record was prepared.
+- **Blockers:** None. Phase 1 milestone closed with zero open issues.
 - **Decisions made during execution:** Project Owner accepted P1 with the documented G0 deferrals. [Owner disposition](https://github.com/TronkIshere/Luna-Dust/issues/38#issuecomment-7112467891)
 - **Downstream implications:** P2 can be considered for entry. Its runtime integration remains required in #52 and G0 deferrals in #53.
-- **Next exact action:** Merge the P1 closure record and verify the milestone has no open issues.
+- **Next exact action:** P2 entry approval is separate. Keep the deferred G0 tests in P2 QA #53 before #54.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0010.md, ISSUE-0011.md, ISSUE-0012.md, ISSUE-0013.md, ISSUE-0014.md, ISSUE-0026.md, ISSUE-0037.md, ISSUE-0038.md; the documents in §C
 
 ### Phase 1 exit evidence
