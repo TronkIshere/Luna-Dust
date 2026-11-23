@@ -226,22 +226,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `docs/30-p1-adr-01`)
+- **Status:** IN REVIEW
+- **Started:** 2026-11-23
+- **Branch:** `docs/30-p1-adr-01`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/5 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #10 open, #11 open, #12 open, #13 open, #17 open, #18 open, #22 open, #23 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #10, #11, #12, #13, #17, #18, #22, #23 are open. Do not create a branch.
+- **Work completed:** [ADR-01 decision and evidence](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-01-decision-and-evidence) records the selected option, E-07 and E-08 evidence and its effects on P2, P3 and P5.
+- **Files changed:** ADR planning register, open decisions register, technical architecture and this §M.
+- **Tests run and results:** Documentation and full local validation evidence in the PR.
+- **AC status:** Evidence for all five criteria supplied. Reviewer acceptance pending.
+- **Final interfaces and contracts:** Java authoritatively resolves gameplay and computes previews. Godot presents the resulting events and state. Wire contract remains with ADR-03.
+- **Known limitations / remaining work:** Local spike results. C was not measured. PR review and merge are still pending.
+- **Blockers:** The eight upstream issues are closed. PR review and specific merge authorization pending.
+- **Decisions made during execution:** Project Owner selected option A on 2026-11-23. [Approval record](https://github.com/TronkIshere/Luna-Dust/issues/30#issuecomment-7107033815)
+- **Downstream implications:** ADR-02/03/04/05 and the P2 rules foundation depend on acceptance of ADR-01.
+- **Next exact action:** Review and merge the ADR-01 PR under the repository workflow. Verify closure and notify downstream issues.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0010.md, ISSUE-0011.md, ISSUE-0012.md, ISSUE-0013.md, ISSUE-0017.md, ISSUE-0018.md, ISSUE-0022.md, ISSUE-0023.md; the documents in §C
 
 ### Upstream change notices

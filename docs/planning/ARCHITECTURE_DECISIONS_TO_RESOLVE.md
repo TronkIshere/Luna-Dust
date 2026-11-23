@@ -1,7 +1,7 @@
 # Architecture Decisions to Resolve
 
 > Status: **all decisions below are OPEN** unless they restate a confirmed direction. This document records options, evaluation criteria, evidence, and the decision point. It does not decide. Decisions are recorded in [OPEN_QUESTIONS_AND_DECISIONS.md](../OPEN_QUESTIONS_AND_DECISIONS.md).
-> **Confirmed input:** the backend is **Java** (C-13). The **rules execution boundary is not decided.** Experiments (`E-xx`) are in [RESEARCH_AND_REFERENCE_PLAN.md](RESEARCH_AND_REFERENCE_PLAN.md). Phases (`P-x`) are in [PHASE_BREAKDOWN.md](PHASE_BREAKDOWN.md).
+> **Confirmed input:** the backend is **Java** (C-13). ADR-01 selects Java-authoritative rules and a thin Godot client. Experiments (`E-xx`) are in [RESEARCH_AND_REFERENCE_PLAN.md](RESEARCH_AND_REFERENCE_PLAN.md). Phases (`P-x`) are in [PHASE_BREAKDOWN.md](PHASE_BREAKDOWN.md).
 
 ## Summary
 
@@ -44,7 +44,28 @@
 
 **Evaluation criteria:** the comparative experiment **E-07** (packaging, startup, latency, iteration speed, rule consistency, change effort, debuggability), with thresholds agreed **before** implementation. Also E-08 (determinism) and security analysis (can a modified client force an outcome under each option?).
 
-**Recommendation:** **none until E-07 results exist.** The decision is recorded by the team at the end of P1 with the measured evidence.
+### ADR-01 decision and evidence
+
+**Status:** Decided, 2026-11-23, by the Project Owner. [Approval record](https://github.com/TronkIshere/Luna-Dust/issues/30#issuecomment-7107033815)
+
+**Decision:** Adopt **A**. Keep one Java rules implementation for authoritative resolution and previews. Godot sends commands and presents the resulting ordered events and state. A met the measured prototype thresholds and avoids maintaining a second rules implementation. Revisit C only if a later measurement shows a preview responsiveness problem.
+
+| Evidence | Result and consequence |
+|---|---|
+| Packaging and startup | A added 45.09 MB on Windows and 55.54 MB on Linux/WSL2 against the 80 MB ceiling. Median added startup was 0.662 s against the 3 s ceiling. B added 0.01 MB with no measured startup penalty. Both passed packaging and startup. |
+| Command latency and iteration | A measured 0.795 ms p95 against its 50 ms local threshold. B measured 0.011 ms against its 16 ms threshold. Both passed the data and logic iteration thresholds. These were local measurements on AM-1. |
+| Conformance and replay | B matched Java across 500/500 vectors. E-08 reproduced the same golden hash in 5,000 replays across Windows, Linux, Java and GDScript. Final-state hashing alone missed 40 of 60 negative controls, so golden replay checks should include ordered events. |
+| Change effort and debuggability | The sampled status change touched two files under A and five under B. Debuggability was scored by one rater. The implementation effort gap was 64.3% against a 20% target, an accepted limitation of the comparison. |
+| Trust boundary | Both options require server-owned setup and seed for persistent outcomes. In B, the validator accepted forged setup when it trusted the claimant's setup. It rejected that claim when it used stored server setup. B's client can still predict its local rolls. |
+| Option C | E-07 compared A and B. The value and drift cost of a client-side preview mirror remain unmeasured. |
+
+Source: [E-07 results and limitations](../research/experiments/E-07.md#41-results-table), [E-07 security note](../research/experiments/E-07.md#48-security-note-can-a-modified-client-force-an-outcome), [E-08 replay evidence](../research/experiments/E-08.md#41-results-raw-output-json).
+
+**Consequences:**
+
+- **P2:** Build the deterministic foundation in Java and pair it with Godot command and event presentation. ADR-05 and ADR-09 still select the prototype runtime and local transport.
+- **P3:** Implement gameplay rules and authoritative previews in Java. Godot owns presentation, accessibility and animation playback. Replays compare ordered events as well as final state, subject to ADR-07.
+- **P5:** Host the authoritative rules in the Java backend. Bind inputs to server-owned expedition setup, seed and version. Measure network and operational costs separately from E-07's loopback measurements.
 
 **Effect on phases:** P2–P5 are written architecture-neutrally, with per-option notes ([PHASE_BREAKDOWN.md](PHASE_BREAKDOWN.md) §6).
 
