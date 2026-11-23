@@ -97,6 +97,16 @@ Under option B the contract also covers **what the client submits for validation
 
 **Part 2, Canto packs (before P6 content production, E-16):** pack manifest, namespaced stable IDs, versioning, deprecation, server-side activation, and save migration. This builds on D-31 (proposal), which stays **provisional** until E-16.
 
+### ADR-04 decision and evidence
+
+**Decided by the Project Owner on 2026-11-23.** [Approval](https://github.com/TronkIshere/Luna-Dust/issues/33#issuecomment-7107499560)
+
+**Decision:** Use versioned JSON for authoritative gameplay definitions and Godot Resources for presentation, joined by stable content IDs.
+
+[E-02](../research/experiments/E-02.md#6-decision-impact) found that both formats passed the measured diff/merge checks. Java and Godot read the same JSON identically using a small reader, and strict checks rejected invalid field types. Godot JSON parsing was more lenient. Resource-only data has strong Godot editor integration but would require a second loader or conversion for Java.
+
+Java reads and validates gameplay definitions, including classes, skills, statuses, numerical values and references. Godot loads Resources for sprite, animation, audio and other presentation mappings and receives gameplay views over ADR-03. Resource fields cannot override authoritative values. Keep version and IDs stable and reject duplicate IDs, unresolved references and unsupported versions. This establishes the format boundary. Schema implementation is P2, and pack activation and migration remain ADR-04 part 2.
+
 ## ADR-05 — How the playable prototype runs the rules
 
 Depends on ADR-01.

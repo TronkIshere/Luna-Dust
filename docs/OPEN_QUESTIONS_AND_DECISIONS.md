@@ -216,3 +216,7 @@ Mainnet token launch · token supply and allocation · large-scale economy simul
 | Settlement bugs (wrongful deaths, burns) | Effectively-once design, chaos tests, deterministic replay |
 | Blockchain stigma, storefront bans | Chain optional and late (OQ-05) |
 | Regulatory exposure | No token without G3/G4 and a legal review |
+
+### ADR-04 P1 decision record
+
+2026-11-23 · Project Owner. Use versioned JSON for authoritative gameplay definitions and Godot Resources for presentation, joined by stable content IDs. [Approval](https://github.com/TronkIshere/Luna-Dust/issues/33#issuecomment-7107499560) · [Decision details](planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-04-decision-and-evidence)
