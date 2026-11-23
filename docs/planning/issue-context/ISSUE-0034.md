@@ -180,22 +180,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `docs/34-p1-adr-05`)
+- **Status:** IN REVIEW
+- **Started:** 2026-11-23
+- **Branch:** `docs/34-p1-adr-05`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/5 verified
+- **Work completed:** [Decision and evidence](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-05-decision-and-evidence).
+- **Files changed:** Both decision registers and this handoff.
+- **Tests run and results:** See the PR for the full local validation.
+- **AC status:** Evidence supplied for 5 criteria. Reviewer acceptance pending.
 - **Final interfaces and contracts:** —
 - **Known limitations / remaining work:** —
-- **Blockers:** #22 open, #26 open, #30 open
-- **Decisions made during execution:** —
+- **Blockers:** PR review and merge pending.
+- **Decisions made during execution:** Bundle a Java process for the prototype and use HTTP/JSON request-response over loopback. Keep online transport for P5. [Owner approval](https://github.com/TronkIshere/Luna-Dust/issues/34#issuecomment-7107509951)
 - **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #22, #26, #30 are open. Do not create a branch.
+- **Next exact action:** Review the evidence and merge the approved decision before starting dependent work.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0022.md, ISSUE-0026.md, ISSUE-0030.md; the documents in §C
 
 ### Upstream change notices

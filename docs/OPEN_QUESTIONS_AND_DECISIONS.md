@@ -226,3 +226,7 @@ Mainnet token launch · token supply and allocation · large-scale economy simul
 ### ADR-04 P1 decision record
 
 2026-11-23 · Project Owner. Use versioned JSON for authoritative gameplay definitions and Godot Resources for presentation, joined by stable content IDs. [Approval](https://github.com/TronkIshere/Luna-Dust/issues/33#issuecomment-7107499560) · [Decision details](planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-04-decision-and-evidence)
+
+### ADR-05 P1 decision record
+
+2026-11-23 · Project Owner. Bundle a Java process for the prototype and use HTTP/JSON request-response over loopback. Keep online transport for P5. [Approval](https://github.com/TronkIshere/Luna-Dust/issues/34#issuecomment-7107509951) · [Decision details](planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-05-decision-and-evidence)

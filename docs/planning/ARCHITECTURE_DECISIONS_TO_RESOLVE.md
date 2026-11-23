@@ -136,6 +136,16 @@ Depends on ADR-01.
 **Principle:** whatever the choice, the prototype runtime **must not become a permanent architecture constraint** for Canto I.
 **Decision:** end of P1 (E-07).
 
+### ADR-05 decision and evidence
+
+**Decided by the Project Owner on 2026-11-23.** [Approval](https://github.com/TronkIshere/Luna-Dust/issues/34#issuecomment-7107509951)
+
+**Decision:** Bundle a Java process for the prototype and use HTTP/JSON request-response over loopback. Keep online transport for P5.
+
+[E-07](../research/experiments/E-07.md#41-results-table) measured +45.09 MB on Windows and +55.54 MB on Linux/WSL2, +0.662 s median startup, and 0.795 ms p95 local action latency, within the agreed limits. [E-11](../research/experiments/E-11.md#measured-result) passed 100 retry, 20 refresh and 100 resume scenarios in the loopback spike.
+
+Godot starts the bundled Java process, waits for an explicit readiness response and connects only to its loopback address. Set a finite startup timeout and present a clear startup error; terminate the owned process on normal shutdown. The session adapter keeps request types and ordered outcomes independent of the transport endpoint. P5 hosts the same rules core in the online backend and replaces the endpoint and lifecycle, adding TLS, production authentication and durable operations under their own ADRs. A Godot-only rules implementation conflicts with ADR-01. A shared dev server introduces early infrastructure and connectivity dependencies. Local results do not establish online latency.
+
 ## ADR-06 — Persistence strategy
 
 **Direction (proposal):** PostgreSQL as the source of truth. An append-only expedition command log with snapshots. A double-entry ledger. No hard deletes. Redis optional for caches and rate limits.
@@ -181,7 +191,7 @@ Depends on ADR-01.
 
 ## ADR-09 — Client-server transport
 
-**Proposal:** HTTP/JSON request/response for commands (local and online). WebSocket push only when live events need it (post-launch).
+**Local transport:** HTTP/JSON request-response over loopback (decided with ADR-05). Online transport and any push mechanism remain open for P5.
 **Criteria:** E-07 latency, E-11 robustness (retries, token refresh, resume).
 
 ## ADR-10 — Solana simulation architecture
