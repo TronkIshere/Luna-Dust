@@ -71,6 +71,7 @@ Session target: 20–60 minutes per expedition. Expeditions can be suspended at 
 
 - **Canto I approach:** hand-authored room chunks assembled by a simple seeded generator (a main route from entry to objective, a few side branches, 1–2 extraction points, optional hidden rooms), plus fixed set-piece rooms where the team places story. *The world should feel handcrafted.*
 - **Invariants:** the objective is always reachable. An extraction point is always reachable without passing a sealed boss room. Same seed → same dungeon.
+- **Prototype implementation (#61):** seed a dedicated room-generation stream. Lay an orthogonal main route through authored entry, objective and extraction chunks. Connect optional sealed and hidden chunks as side leaves, then fill open side sockets until there are 15 rooms. A room's exits are reciprocal. Sealed and hidden branches never gate the objective or extraction. The Java invariant suite checks 12,000 seeds and exact same-seed reproduction.
 - **Advanced procedural generation** (loops, key-lock structures, region-specific mechanics such as shifting paths): **[B]**, designed per region in later Cantos.
 
 ## 6. Combat [A]
