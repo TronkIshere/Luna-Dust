@@ -6,11 +6,13 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 
 from package_local import BINARY, PLATFORM, WINDOWS, WORKSPACE
 
 
-def run_case(package, output, name, outcome, *, seed=1, effects='normal', enemy='foe', render=False):
+def run_case(package, output, name, outcome, *, seed=1, effects='normal', enemy='foe', render=False,
+             playtest_log=False):
     output.mkdir(parents=True, exist_ok=True)
     capture = output / name
     capture.mkdir(parents=True, exist_ok=True)
@@ -36,6 +38,8 @@ def run_case(package, output, name, outcome, *, seed=1, effects='normal', enemy=
                 f'--ip1-enemy={enemy}']
     if render:
         command.append(f'--ip1-capture={capture}')
+    if playtest_log:
+        command.append(f'--ip1-playtest-log={capture / "playtest"}')
     options = {}
     if WINDOWS:
         startup = subprocess.STARTUPINFO()
@@ -71,6 +75,7 @@ def main():
     parser.add_argument('package', type=Path)
     parser.add_argument('--output', type=Path, default=WORKSPACE / 'build' / 'ip1' / PLATFORM)
     parser.add_argument('--render', action='store_true')
+    parser.add_argument('--check-playtest-log', action='store_true')
     args = parser.parse_args()
     root = (WORKSPACE / 'build').resolve()
     package = args.package.resolve()
@@ -78,7 +83,26 @@ def main():
     if not package.is_relative_to(root) or not output.is_relative_to(root):
         parser.error('Package and outputs must stay under the workspace build directory.')
     run_case(package, output, 'victory', 'victory', render=args.render)
-    run_case(package, output, 'defeat', 'defeat')
+    defeat = run_case(package, output, 'defeat', 'defeat')
+    if args.check_playtest_log:
+        check_playtest_log(package, output, defeat)
+
+
+def check_playtest_log(package, output, baseline):
+    with tempfile.TemporaryDirectory(dir=output, prefix='playtest-compare-') as temporary:
+        target = Path(temporary)
+        checked = run_case(package, target, 'opt-in', 'defeat', playtest_log=True)
+        logs = list((target / 'opt-in' / 'playtest').glob('*.jsonl'))
+        if checked != baseline or (output / 'defeat' / 'playtest').exists():
+            raise RuntimeError('Local logging changed the authority trace or created data before opt-in')
+        if len(logs) != 1:
+            raise RuntimeError('Expected one opted-in JSONL log')
+        rows = [json.loads(line) for line in logs[0].read_text(encoding='utf-8').splitlines()]
+        events = [row['event'] for row in rows]
+        need = {'session_started', 'session_ended', 'expedition_started', 'last_breath', 'death', 'expedition_outcome'}
+        if not need.issubset(events) or events[0] != 'session_started' or events[-1] != 'session_ended':
+            raise RuntimeError(f'Incomplete played log: {events}')
+        print(f'PASS local opt-in wrote {len(rows)} events with unchanged authority state {checked["state_hash"]}')
 
 
 if __name__ == '__main__':

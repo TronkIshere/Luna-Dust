@@ -1,0 +1,344 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Luna Dust local playtest event",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "event",
+    "session",
+    "at_ms",
+    "data"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "event": {
+      "enum": [
+        "session_started",
+        "session_ended",
+        "expedition_started",
+        "expedition_outcome",
+        "last_breath",
+        "death",
+        "retreat",
+        "extraction_prompted",
+        "extraction_decided",
+        "response"
+      ]
+    },
+    "session": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{24}$"
+    },
+    "at_ms": {
+      "$ref": "#/$defs/elapsed"
+    },
+    "data": {
+      "type": "object"
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+    },
+    "elapsed": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "session_started"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [],
+            "properties": {}
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "session_ended"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [],
+            "properties": {}
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "expedition_started"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "run"
+            ],
+            "properties": {
+              "run": {
+                "$ref": "#/$defs/id"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "expedition_outcome"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "run",
+              "outcome"
+            ],
+            "properties": {
+              "run": {
+                "$ref": "#/$defs/id"
+              },
+              "outcome": {
+                "$ref": "#/$defs/id"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "last_breath"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "run",
+              "character"
+            ],
+            "properties": {
+              "run": {
+                "$ref": "#/$defs/id"
+              },
+              "character": {
+                "$ref": "#/$defs/id"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "death"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "run",
+              "character",
+              "cause",
+              "telegraph",
+              "choice"
+            ],
+            "properties": {
+              "run": {
+                "$ref": "#/$defs/id"
+              },
+              "character": {
+                "$ref": "#/$defs/id"
+              },
+              "cause": {
+                "$ref": "#/$defs/id"
+              },
+              "telegraph": {
+                "$ref": "#/$defs/id"
+              },
+              "choice": {
+                "$ref": "#/$defs/id"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "retreat"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "run",
+              "kind"
+            ],
+            "properties": {
+              "run": {
+                "$ref": "#/$defs/id"
+              },
+              "kind": {
+                "$ref": "#/$defs/id"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "extraction_prompted"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "run",
+              "decision"
+            ],
+            "properties": {
+              "run": {
+                "$ref": "#/$defs/id"
+              },
+              "decision": {
+                "$ref": "#/$defs/id"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "extraction_decided"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "run",
+              "decision",
+              "elapsed_ms",
+              "choice"
+            ],
+            "properties": {
+              "run": {
+                "$ref": "#/$defs/id"
+              },
+              "decision": {
+                "$ref": "#/$defs/id"
+              },
+              "elapsed_ms": {
+                "$ref": "#/$defs/elapsed"
+              },
+              "choice": {
+                "$ref": "#/$defs/id"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event": {
+            "const": "response"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "wants_to_continue",
+              "recalled_character",
+              "unfair_death"
+            ],
+            "properties": {
+              "wants_to_continue": {
+                "type": "boolean"
+              },
+              "recalled_character": {
+                "$ref": "#/$defs/id"
+              },
+              "unfair_death": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
