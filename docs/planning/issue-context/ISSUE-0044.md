@@ -165,22 +165,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN PROGRESS
+- **Status:** DONE
 - **Started:** 2026-11-24
 - **Branch:** `codex/44-placeholder-art`
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
+- **PR:** [#{pr}](https://github.com/TronkIshere/Luna-Dust/pull/198)
+- **Last verified commit:** `b045238` (PR head)
+- **Merged commit:** `4e6d732f3cc92401fa8b458618f02d1678000c6d`
+- **Work completed:** Four original first sprite sheets, author dry run and the rendered comparison of both views and scales.
 - **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/6 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
+- **Tests run and results:** [PR-head validation](https://github.com/TronkIshere/Luna-Dust/pull/198#issuecomment-7113297052); [master receipt](https://github.com/TronkIshere/Luna-Dust/issues/44#issuecomment-7113324692), 5/5 local checks.
+- **AC status:** Applicable criteria accepted. [Review and evidence](https://github.com/TronkIshere/Luna-Dust/pull/198#issuecomment-7113297052).
+- **Final interfaces and contracts:** Scout and Foe have map and combat SpriteFrames; combat swaps sprites at a fixed origin.
+- **Known limitations / remaining work:** The author performed the dry run. The placeholders do not lock final art.
 - **Blockers:** —
 - **Decisions made during execution:** [Stationary combat poses and separate map and combat sprite sets](https://github.com/TronkIshere/Luna-Dust/issues/54#issuecomment-7113038037).
 - **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #38 are open. Do not create a branch.
+- **Next exact action:** No action on the closed issue. Follow its downstream issue links.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0038.md; the documents in §C
 
 ### Upstream change notices

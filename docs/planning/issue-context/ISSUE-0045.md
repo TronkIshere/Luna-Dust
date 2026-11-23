@@ -192,22 +192,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN PROGRESS
+- **Status:** DONE
 - **Started:** 2026-11-24
 - **Branch:** `codex/45-java-rules-foundation`
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
+- **PR:** [#{pr}](https://github.com/TronkIshere/Luna-Dust/pull/199)
+- **Last verified commit:** `f3da103` (PR head)
+- **Merged commit:** `d999dc3fa3a573f4a633515a3f9a7b8e1770cc7d`
+- **Work completed:** Framework-free Java movement reducer, immutable accepted state, ordered room events and ADR-07 reference draws; golden hash matched Windows and Linux.
 - **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/7 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
+- **Tests run and results:** [PR-head validation](https://github.com/TronkIshere/Luna-Dust/pull/199#issuecomment-7113392357); [master receipt](https://github.com/TronkIshere/Luna-Dust/issues/45#issuecomment-7113419974), 5/5 local checks.
+- **AC status:** Applicable criteria accepted. [Review and evidence](https://github.com/TronkIshere/Luna-Dust/pull/199#issuecomment-7113392357).
+- **Final interfaces and contracts:** Expedition.apply returns a new state and events or invalid_command with unchanged state.
+- **Known limitations / remaining work:** #47 adds combat, #48 validates wire compatibility and #51 packages the runtime.
 - **Blockers:** —
 - **Decisions made during execution:** —
 - **Downstream implications:** —
-- **Next exact action:** Verify the golden replay on Windows and Linux and review the scoped rules change.
+- **Next exact action:** No action on the closed issue. Follow its downstream issue links.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0039.md; the documents in §C
 
 ### Upstream change notices

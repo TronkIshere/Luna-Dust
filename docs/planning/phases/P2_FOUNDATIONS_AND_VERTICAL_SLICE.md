@@ -63,7 +63,7 @@
 
 ## 5. Parallel development
 
-**G0 deferrals for P2 QA (#53):** before P2 gate #54, attach evidence for all three inherited measurements. At least three unfamiliar viewers correctly describe combat without explanation. At least three raters, including one outside the team, each play five or more attacks and score a mean of at least 4/5. Capture 60 measured seconds on the minimum target PC at an average of at least 60 FPS and 1% low of at least 50 FPS. [G0 handoff](https://github.com/TronkIshere/Luna-Dust/issues/53#issuecomment-7112468538) · [Target PC and capture method](../RESEARCH_AND_REFERENCE_PLAN.md#50-minimum-target-pc)
+**G0 follow-up:** [#197](https://github.com/TronkIshere/Luna-Dust/issues/197) tracks the three unmeasured combat-observation and minimum-PC checks. The owner approved moving them to an open follow-up where the people or hardware are unavailable. P2 QA retains the technical checks and packaged IP-1 evidence. [Owner decision](https://github.com/TronkIshere/Luna-Dust/issues/54#issuecomment-7113038037) · [Original handoff and thresholds](https://github.com/TronkIshere/Luna-Dust/issues/53#issuecomment-7112468538)
 
 | Group | Tasks | Shared contract | Ownership boundary | Coordinate before changing | Checkpoint |
 |-------|-------|-----------------|--------------------|---------------------------|-----------|

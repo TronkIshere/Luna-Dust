@@ -188,22 +188,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN PROGRESS
+- **Status:** DONE
 - **Started:** 2026-11-24
 - **Branch:** `codex/42-presentation-queue`
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
+- **PR:** [#{pr}](https://github.com/TronkIshere/Luna-Dust/pull/200)
+- **Last verified commit:** `d4cd7cc` (PR head)
+- **Merged commit:** `88b8d9feed25e8de4ad7aae52aec50d581bdc4e8`
+- **Work completed:** Ordered playback, 4× and skip parity, death interruption and stationary combat feedback.
 - **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/6 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
+- **Tests run and results:** [PR-head validation](https://github.com/TronkIshere/Luna-Dust/pull/200#issuecomment-7113519171); [master receipt](https://github.com/TronkIshere/Luna-Dust/issues/42#issuecomment-7113544363), 5/5 local checks.
+- **AC status:** Applicable criteria accepted. [Review and evidence](https://github.com/TronkIshere/Luna-Dust/pull/200#issuecomment-7113519171).
+- **Final interfaces and contracts:** PresentationQueue emits event_applied after a visual finishes, is interrupted or is skipped.
+- **Known limitations / remaining work:** #52 wires the queue to actual authoritative events.
 - **Blockers:** —
 - **Decisions made during execution:** —
 - **Downstream implications:** —
-- **Next exact action:** Validate the queue and stationary feedback on the actual Godot project.
+- **Next exact action:** No action on the closed issue. Follow its downstream issue links.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0032.md, ISSUE-0040.md; the documents in §C
 
 ### Upstream change notices

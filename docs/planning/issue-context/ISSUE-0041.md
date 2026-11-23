@@ -184,22 +184,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN PROGRESS
+- **Status:** DONE
 - **Started:** 2026-11-24
 - **Branch:** `codex/41-exploration-room`
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
+- **PR:** [#{pr}](https://github.com/TronkIshere/Luna-Dust/pull/202)
+- **Last verified commit:** `7f34fd5` (PR head)
+- **Merged commit:** `c1b77a4e7b2ba2a11d17e0c303bcf3c5df604238`
+- **Work completed:** Data-defined Gate, Hall and Crypt, movement, brightness and integer viewport sampling.
 - **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/6 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
+- **Tests run and results:** [PR-head validation](https://github.com/TronkIshere/Luna-Dust/pull/202#issuecomment-7113753528); [master receipt](https://github.com/TronkIshere/Luna-Dust/issues/41#issuecomment-7113786832), 5/5 local checks.
+- **AC status:** Applicable criteria accepted. [Review and evidence](https://github.com/TronkIshere/Luna-Dust/pull/202#issuecomment-7113753528).
+- **Final interfaces and contracts:** ExplorationRoom consumes an exploration view and emits one move intent per doorway crossing.
+- **Known limitations / remaining work:** #52 combines the room and the real authority. The display brightness setter is available to later settings UI.
 - **Blockers:** —
 - **Decisions made during execution:** —
 - **Downstream implications:** —
-- **Next exact action:** Validate the authored rooms, screen sampling and bidirectional session command boundary.
+- **Next exact action:** No action on the closed issue. Follow its downstream issue links.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0040.md; the documents in §C
 
 ### Upstream change notices
