@@ -229,4 +229,10 @@ Options: own accounts (strong password hashing) vs. an external identity provide
 
 **Context.** D-33 (proposal) defines World Director events as data built from a modifier vocabulary pinned at Embark. To avoid retrofitting, the rules need **lightweight hook points** early. The full World Director (activation, world state, scheduling, operations) stays in its later phases.
 **Proposal:** a small set of modifier hook points (e.g., light decay, enemy weighting, stress source scaling, reward scaling) applied at Embark and readable by the authoritative rules, whatever ADR-01 decides.
-**Decision:** P2 (E-15). D-33 remains provisional until then.
+**Decided 2026-11-24** under the [Project Owner's conditional approval](https://github.com/TronkIshere/Luna-Dust/issues/54#issuecomment-7113038037). [E-15](../research/experiments/E-15.md) met the condition with 1,000 unchanged mid-run activation controls and 1,000 matching replays.
+
+**Decision.** The first production vocabulary is a single authoritative integer hook, `light_decay_per_move`. It is a positive number from 1 to 100. Only accepted moves consume light, and the result is floored at zero. At Embark, Java pins the chosen modifier's ID, revision and concrete value. The replay records this snapshot. A later source update affects new expeditions.
+
+**Format and versions.** A definition has `format: "world-modifier-v1"`, `id`, positive integer `revision` and `light_decay_per_move`. Changing the value needs a new revision for that ID. New vocabulary or a changed shape requires a new format version and an explicit change note. Reject unsupported formats, unknown fields and invalid values before Embark.
+
+**Alternatives and consequences.** An always-current lookup breaks replay isolation. Shipping both light decay and enemy weights now would expand encounter behavior beyond the first slice. E-15 measured both in its research harness. Only light decay is selected for P2. Gameplay uses the Java value and Godot displays the projected result. Event scheduling, world state and activation remain later work. #53 verifies the hook in the packaged slice.
