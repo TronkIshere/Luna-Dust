@@ -5,7 +5,7 @@ Runs every step, never skips one, and exits 1 if any step fails:
   2. link-checker unit tests
   3. docs link check
   4. Java placeholder build and run
-  5. Godot placeholder export (Linux, release)
+  5. Godot foundation tests and release exports (Windows and Linux)
 
 Godot: set GODOT to the Godot 4.7.2 console binary, or put it on PATH. The Godot export
 templates for 4.7.2 must be installed. Paste the full output into the PR as evidence.
@@ -26,8 +26,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 GODOT_VERSION = '4.7.2'
 GODOT_NAMES = (f'Godot_v{GODOT_VERSION}-stable_win64_console.exe', f'Godot_v{GODOT_VERSION}-stable_linux.x86_64', 'godot')
 BLOCKED = 'BLOCKED'  # step could not run: a deferred environment dependency is missing
-PROJECT = os.path.join('scripts', 'env-check', 'godot-empty')
-EXPORT = os.path.join(ROOT, 'build', 'godot', 'env-check.x86_64')
+PROJECT = 'game'
+EXPORT_DIR = os.path.join(ROOT, 'build', 'godot')
 
 
 def sh(cmd):
@@ -59,18 +59,26 @@ def godot_step():
         print(f'Expected Godot {GODOT_VERSION}.stable')
         return False
     if not os.path.isfile(os.path.join(ROOT, PROJECT, 'project.godot')):
-        print(f'{PROJECT} is missing: the Godot placeholder project is delivered by #4 (PR #147).')
+        print(f'{PROJECT}/project.godot is missing.')
         return False
-    os.makedirs(os.path.dirname(EXPORT), exist_ok=True)
-    for f in (EXPORT, EXPORT[:-len('.x86_64')] + '.pck'):
-        if os.path.exists(f):
-            os.remove(f)
-    ok = (sh([godot, '--headless', '--path', PROJECT, '--import'])
-          and sh([godot, '--headless', '--path', PROJECT, '--export-release', 'Linux', EXPORT]))
-    missing = [f for f in (EXPORT, EXPORT[:-len('.x86_64')] + '.pck') if not (os.path.isfile(f) and os.path.getsize(f) > 0)]
-    for f in missing:
-        print(f'Godot export did not produce {os.path.relpath(f, ROOT)} (are the {GODOT_VERSION} export templates installed?)')
-    return ok and not missing
+    command = [godot, '--headless', '--path', PROJECT]
+    if not sh(command + ['--import']) or not sh(command + ['--script', 'res://tests/foundation_test.gd']):
+        return False
+    for preset, extension in (('Windows', '.exe'), ('Linux', '.x86_64')):
+        directory = os.path.join(EXPORT_DIR, preset.lower())
+        os.makedirs(directory, exist_ok=True)
+        binary = os.path.join(directory, 'luna-dust' + extension)
+        pack = os.path.join(directory, 'luna-dust.pck')
+        for artifact in (binary, pack):
+            if os.path.isfile(artifact):
+                os.remove(artifact)
+        if not sh(command + ['--export-release', preset, binary]):
+            return False
+        for artifact in (binary, pack):
+            if not (os.path.isfile(artifact) and os.path.getsize(artifact) > 0):
+                print(f'Godot did not produce {artifact}. Check the {GODOT_VERSION} export templates.')
+                return False
+    return True
 
 
 STEPS = [
@@ -78,7 +86,7 @@ STEPS = [
     ('link-checker unit tests', lambda: sh([sys.executable, '-m', 'unittest', 'discover', '-s', os.path.join('scripts', 'ci'), '-p', 'test_*.py'])),
     ('docs link check', lambda: sh([sys.executable, os.path.join('scripts', 'ci', 'check_links.py')])),
     ('Java placeholder build', java_step),
-    ('Godot placeholder export', godot_step),
+    ('Godot foundation tests and exports', godot_step),
 ]
 
 
@@ -108,4 +116,5 @@ def run(steps):
 
 
 if __name__ == '__main__':
-    sys.exit(run(STEPS))
+    selected_steps = STEPS[-1:] if '--godot-only' in sys.argv[1:] else STEPS
+    sys.exit(run(selected_steps))

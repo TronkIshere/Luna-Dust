@@ -60,7 +60,7 @@ jobs:
         run: java -cp build/env-check HelloWorld
 
   godot:
-    name: Godot placeholder export
+    name: Godot foundation tests and exports
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -89,14 +89,5 @@ jobs:
           unzip -oq "Godot_v${GODOT_VERSION}-stable_export_templates.tpz" -d extract
           cp -r extract/templates/. "$tpl/"
           echo "GODOT=$HOME/godot-dist/bin/Godot_v${GODOT_VERSION}-stable_linux.x86_64" >> "$GITHUB_ENV"
-      - name: Export scripts/env-check/godot-empty (Linux release)
-        run: |
-          set -euo pipefail
-          "$GODOT" --version
-          mkdir -p build/godot
-          "$GODOT" --headless --path scripts/env-check/godot-empty --import
-          "$GODOT" --headless --path scripts/env-check/godot-empty --export-release "Linux" "$GITHUB_WORKSPACE/build/godot/env-check.x86_64"
-          for f in build/godot/env-check.x86_64 build/godot/env-check.pck; do
-            [ -s "$f" ] || { echo "::error::Godot export did not produce $f"; exit 1; }
-          done
-          ls -l build/godot
+      - name: Test the Godot project and export Windows and Linux packages
+        run: python3 scripts/ci/validate_local.py --godot-only
