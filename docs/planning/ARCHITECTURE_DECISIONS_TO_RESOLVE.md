@@ -81,6 +81,16 @@ Depends on ADR-01. Under A or C the client mostly presents. Under B it also runs
 
 **Criteria:** E-01/E-03/E-04 experience, E-07 iteration-speed results, team skills (OQ-32). **Decision:** end of P1.
 
+### ADR-02 decision and evidence
+
+**Decided by the Project Owner on 2026-11-23.** [Approval](https://github.com/TronkIshere/Luna-Dust/issues/31#issuecomment-7107489158)
+
+**Decision:** Use typed GDScript throughout the P1/P2 Godot client. A C# module requires a new recorded exception with measured benefit and supported export targets.
+
+[E-01](../research/experiments/E-01.md) exercised scene/component composition in GDScript. [E-03](../research/experiments/E-03.md) implemented a data-driven combat flow, and [E-04](../research/experiments/E-04.md) separated playback from outcomes. [E-07](../research/experiments/E-07.md#41-results-table) measured GDScript logic iteration at 0.116 s in B and matched 500 Java conformance vectors. Those measurements do not compare GDScript against C#.
+
+ADR-01 gives the Godot client presentation, input and event playback. GDScript meets that scope with the native Godot export workflow. C# throughout adds a runtime and no shared implementation with Java. A mixed client adds tooling and boundary costs. P2 uses typed scripts for the session adapter, event queue, input and views. Java owns authoritative previews and outcomes.
+
 ## ADR-03 — Client/server contract
 
 Covers commands (player intents), domain events (ordered outcomes for presentation), client-visible state (hidden information stripped), action options and previews (possibly distorted by the Unreliable Interface), and versioning (contract, rules, content).
@@ -89,7 +99,13 @@ Under option B the contract also covers **what the client submits for validation
 
 **Schema options:** JSON + JSON Schema (evaluate first), Protocol Buffers (⚠ Godot support via plugin), or hand-written DTOs with contract tests.
 **Criteria:** E-09 (an outdated side fails CI), E-05 (hidden truth never leaks).
-**Decision:** v0 at the end of P1. Frozen for P2. Changed by change note afterwards.
+### ADR-03 decision and evidence
+
+**Format and projection decided by the Project Owner on 2026-11-23.** Adopt JSON Schema Draft 2020-12 with closed message types and a viewer-specific projection. [Approval](https://github.com/TronkIshere/Luna-Dust/issues/32#issuecomment-7107564762)
+
+[Contract v0](../../contracts/v0/README.md) covers starting a run, exploration, combat, previews, ordered results, recovery and terminal outcomes. The schema is frozen for P2 with [client and rules approval](https://github.com/TronkIshere/Luna-Dust/pull/190#issuecomment-7107624874). Later revisions follow the documented change-note process.
+
+[E-05](../research/experiments/E-05.md) scanned 25,352 projected payloads with zero unintended leaks and detected both seeded leaks. [E-09](../research/experiments/E-09.md) detected both breaking edits and accepted the optional-field edit. JSON Schema provides an inspectable shared source and explicit negative fixtures. Protocol Buffers would require a Godot integration decision and hand-written DTOs alone would leave schema drift less visible. Closed DTOs constrain shape, while the rules side must still verify that projected fields never contain hidden truth.
 
 ## ADR-04 — Content data format and Canto pack conventions
 
