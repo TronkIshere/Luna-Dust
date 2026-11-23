@@ -182,22 +182,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
+- **Status:** IN REVIEW
+- **Started:** 2026-11-23
 - **Branch:** — (planned: `research/25-p1-be-e10`)
 - **PR:** —
-- **Last verified commit:** —
+- **Last verified commit:** `d7cd7d2` (prototype). The PR log records report validation.
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/7 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #8 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #8 are open. Do not create a branch.
+- **Work completed:** Disposable prototype and [experiment report](../../research/experiments/E-10.md).
+- **Files changed:** Report and this §M. Prototype is on `research/25-p1-be-e10`. Report is on `docs/25-p1-be-e10`.
+- **Tests run and results:** 1,000/1,000 runs, zero duplicate effects and zero partial writes. Command and output are in the report.
+- **AC status:** Evidence for all seven criteria is in the report. Reviewer acceptance pending.
+- **Final interfaces and contracts:** Research-only database schema. No production migration or API.
+- **Known limitations / remaining work:** Synthetic workload and one PostgreSQL instance. No remote side effects or failover.
+- **Blockers:** #8 and #13 accepted. Review and merge authorization pending.
+- **Decisions made during execution:** Crash child JVMs before and after commit, and query the three database tables independently.
+- **Downstream implications:** ADR-06/07 can use the transaction and outcome lookup findings.
+- **Next exact action:** Review the measured evidence and guarantee boundaries. On authorized merge, verify closure and notify downstream.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0008.md; the documents in §C
 
 ### Upstream change notices
