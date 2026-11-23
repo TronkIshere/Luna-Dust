@@ -186,22 +186,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `docs/32-p1-adr-03`)
+- **Status:** IN REVIEW
+- **Started:** 2026-11-23
+- **Branch:** `docs/32-p1-adr-03`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/6 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #19 open, #20 open, #24 open, #30 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #19, #20, #24, #30 are open. Do not create a branch.
+- **Work completed:** Authored [contract v0](../../../contracts/v0/README.md) and recorded E-05/E-09 evidence and the owner's decision.
+- **Files changed:** Candidate v0 schema and contract document, decision registers and this §M.
+- **Tests run and results:** Draft 2020-12 validated. 32 valid variants and 39 rejected field/version controls. See PR for repository validation.
+- **AC status:** All six criteria have evidence. [Client and rules sign-off](https://github.com/TronkIshere/Luna-Dust/pull/190#issuecomment-7107624874).
+- **Final interfaces and contracts:** Frozen JSON Schema v0 with closed DTOs and viewer-specific projection.
+- **Known limitations / remaining work:** P2 will run real Godot and Java endpoint contract checks as those consumers are implemented.
+- **Blockers:** PR merge pending.
+- **Decisions made during execution:** Project Owner approved the format and projection on 2026-11-23. [Approval](https://github.com/TronkIshere/Luna-Dust/issues/32#issuecomment-7107564762)
+- **Downstream implications:** When accepted, v0 is the shared interface for P2 client and rules foundations. v1 changes use the contract change-note process.
+- **Next exact action:** Merge the approved contract and verify closure before P2.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0019.md, ISSUE-0020.md, ISSUE-0024.md, ISSUE-0030.md; the documents in §C
 
 ### Upstream change notices
