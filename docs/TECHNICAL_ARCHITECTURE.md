@@ -1,13 +1,13 @@
 # Luna Dust — Technical Architecture
 
 > Labels: [/README.md](../README.md). Godot, a dedicated backend, and a **Java backend (C-13)** are CONFIRMED. The rest is PROPOSED.
-> **Open architecture (2026-11-20):** the earlier C#/.NET shared-rules proposal is **withdrawn**. *Where* gameplay rules execute (ADR-01), the client language (ADR-02), the prototype runtime (ADR-05), and the Java framework (ADR-08) are **open** and decided with P1 evidence. See [planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md](planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md). This document states the language-neutral principles. Code shown is illustrative only.
+> **Architecture status (2026-11-23):** ADR-01 selects Java-authoritative gameplay rules and a thin Godot client. ADR-02 (client language), ADR-05 (prototype runtime), and ADR-08 (Java framework) remain open. Code shown is illustrative. [Architecture decisions](planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md)
 > **Current state (2026-11-20):** no code exists. Third-party claims marked ⚠ must be re-verified when the work starts.
 > The earlier full draft (DDL schema, endpoint list, Solana delegate analysis, key management, deployment) is in `archive/v1/TECHNICAL_ARCHITECTURE.md`.
 
 ## 1. Principles [A]
 
-1. **One authoritative rules definition.** A deterministic **authoritative rules layer** decides or validates every outcome. Whether it runs only in Java (thin client), or in Godot with Java validation against a shared specification and conformance tests, is ADR-01. Unchecked duplication of rules is rejected.
+1. **One authoritative rules definition.** A deterministic Java rules layer resolves outcomes and computes authoritative previews. Godot sends commands and presents the returned ordered events and state (ADR-01).
 2. **The Java backend is the final authority** for persistent and economic outcomes: loot, death, extraction, rewards, burns, Luna Dust. The client is never trusted to decide them.
 3. **Effectively-once outcomes:** database transactions for atomic commit, plus sequence numbers, idempotency keys, deduplication, and resumable settlement (ADR-07). Exactly-once *execution* is not assumed.
 4. **Content is data.** Classes, enemies, items, regions, quests, dialogue references, and modifiers live in data files. A new Canto or live event is mostly new data, not new code.
@@ -37,12 +37,12 @@ tools/sim/             # headless balance simulator using the authoritative rule
 docs/
 ```
 
-Where the rules code lives (a Java module, Godot scripts with a Java validator, or both) follows ADR-01. Folder names are illustrative.
+The authoritative rules live in Java (ADR-01). Folder names are illustrative.
 
 - **Saves:** in the prototype, a local versioned save with no manual slots (no save-scumming). From Canto I, the server holds the state and the client caches only settings.
 - **Offline is not a shipping mode.** The local session exists for the prototype, tests, and the simulator. It must not shape Canto I architecture. Canto I is planned as online with an account (provisional, OQ-40).
 
-## 3. Authoritative rules layer [A principles; location per ADR-01]
+## 3. Authoritative rules layer [A principles and ADR-01]
 
 Illustrative interface (language-neutral):
 
@@ -53,7 +53,7 @@ settle(finalState)                            -> SettlementResult   // deaths, b
 ```
 
 - Pure and deterministic: no I/O, no clock, **integer math only**, an in-house PRNG. **Per-action seeding** (`hash(expeditionSeed, seq)`) means a retried action yields the same result, so there are no crash-reroll exploits.
-- If ADR-01 places rules in more than one language: a **shared specification and conformance test vectors** are mandatory, and Java validation is final for persistent outcomes.
+- Keep authoritative resolution and previews in the same Java rules implementation. Bind persistent outcomes to server-owned setup, seed and versions.
 - **Modifier vocabulary** (first hooks in P2, ADR-12): the rules support a fixed, versioned set of modifier types (e.g., light decay ×, enemy family weight ×, stress source ×, reward ×, hazard on/off, room-tag weight). World Director events and Canto content combine these by data. **A new combination needs no client update. A new modifier *type* needs a code release.**
 - **Versioning:** each expedition records `rules_version` and `content_version`, and finishes on the version it started with.
 - **Tests:** formula unit tests, property tests (invariants), golden replays (same seed + commands → identical state hash on every OS), and dungeon-generation invariants.
@@ -80,7 +80,7 @@ Goal: future Cantos can be added **without rewriting core systems or breaking sa
 ## 5. Backend [A for Canto I]
 
 ### 5.1 Stack
-**Java (C-13).** Framework (e.g., Spring Boot vs. alternatives) and structure (a modular monolith is proposed) per **ADR-08**. Persistence approach per **ADR-06**. Auth per **ADR-11**. All three are decided when the P5 platform track begins. Whether the backend *hosts* the gameplay rules or *validates* client-run rules is **ADR-01**.
+**Java (C-13).** The online backend hosts the authoritative rules (ADR-01). Framework and structure remain with **ADR-08**, persistence with **ADR-06**, and authentication with **ADR-11**.
 
 ### 5.2 Responsibilities
 
