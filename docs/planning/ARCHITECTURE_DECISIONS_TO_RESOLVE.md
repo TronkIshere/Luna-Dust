@@ -97,7 +97,7 @@ Depends on ADR-01.
 
 ## ADR-07 — Determinism and effectively-once outcomes
 
-- **Determinism (end of P1, E-08):** integer arithmetic, a specified PRNG implemented by us (not platform-dependent), per-action seeding (`hash(expeditionSeed, seq)`), golden replays in CI.
+- **Determinism (P1, E-08):** decided. Use the per-action integer replay rules below. Run golden replay checks through local validation before enabling hosted CI.
 - **Effectively-once outcomes (P5 platform-track start, E-10):** networks and processes can fail and retry. "Exactly-once execution" is **not** assumed. Instead:
   - database transactions give atomic commit;
   - idempotency keys and sequence numbers give **deduplication** of retried requests;
@@ -106,11 +106,11 @@ Depends on ADR-01.
 
   The guarantee boundaries (what the database guarantees vs. what application logic guarantees) are documented explicitly.
 
-### ADR-07 part 1 proposal for owner review
+### ADR-07 part 1 decision and evidence
 
-**Status:** Proposed, 2026-11-23. The Project Owner records the decision in [#35](https://github.com/TronkIshere/Luna-Dust/issues/35).
+**Status:** Decided by the Project Owner on 2026-11-23. [Approval record](https://github.com/TronkIshere/Luna-Dust/issues/35#issuecomment-7107161704)
 
-**Proposed replay rules**
+**Replay rules**
 
 1. Each expedition pins the rules version, content version and seed. The accepted-action sequence starts at zero. Increment it once before executing each accepted command. Record rejected commands and their reasons in replay order without advancing the accepted-action sequence.
 2. Derive one PRNG stream per accepted command. Treat `x` as an unsigned 32-bit value and `>>` as a logical right shift. With `M = 0xFFFFFFFF`, initialize `x = (seed XOR (seq * 0x9E3779B1)) AND M`, then apply `x ^= x >> 16`, `x = (x * 0x045D9F3B) AND M`, and `x ^= x >> 16`. Substitute `0x6D2B79F5` if zero. Advance with `x ^= (x << 13) AND M`, `x ^= x >> 17`, and `x ^= (x << 5) AND M`. Interpret output as unsigned. The tested mapping uses `next() % n` for positive bounds and `next() % 100 + 1` for d100. It has a small modulo bias and is unsuitable for cryptographic uses.
@@ -119,7 +119,7 @@ Depends on ADR-01.
 
 **Evidence and alternatives:** E-08 reproduced `6d22c951` in 5,000 replays across five environment/runtime combinations, including Java and GDScript, with zero mismatches. A changed seed was detected. Final-state hashing alone detected only 20 of 60 single-command omissions, so final state is insufficient as a replay assertion. Platform-specific RNG, floating-point math and a single shared RNG stream would require independent conformance evidence. Comparing ordered records extends the measured approach and needs a new negative-control test. [E-08 results](../research/experiments/E-08.md#41-results-raw-output-json) · [Negative controls](../research/experiments/E-08.md#42-negative-controls-output) · [Prototype specification](https://github.com/TronkIshere/Luna-Dust/blob/0083842/prototypes/e07/shared/SPEC.md)
 
-**Consequences:** Rule implementations document draw order and rounding for each action. P2 can build reproducible replay fixtures once approved. The P5 settlement and effectively-once decision remains separate.
+**Consequences:** Rule implementations document draw order and rounding for each action. P2 builds reproducible replay fixtures. The P5 settlement and effectively-once decision remains separate.
 
 ## ADR-08 — Java framework and backend structure
 

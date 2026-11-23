@@ -165,19 +165,19 @@ Synchronised from the GitHub issue:
 - **Status:** IN REVIEW
 - **Started:** 2026-11-23
 - **Branch:** `docs/35-p1-adr-07`
-- **PR:** —
+- **PR:** [#183](https://github.com/TronkIshere/Luna-Dust/pull/183)
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** [ADR-07 proposal](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-07-part-1-proposal-for-owner-review) records the measured PRNG and rounding rules and proposes ordered replay checks.
-- **Files changed:** Architecture decision register and this §M.
-- **Tests run and results:** Repository validation evidence in the draft PR.
-- **AC status:** Proposal evidence supplied. Project Owner decision and reviewer review pending.
-- **Final interfaces and contracts:** Pending Project Owner acceptance.
-- **Known limitations / remaining work:** Ordered command and event checks are proposed. E-08 measured state hashing only.
-- **Blockers:** #23 accepted. Project Owner decision and review pending.
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #23 are open. Do not create a branch.
+- **Work completed:** [ADR-07 decision](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-07-part-1-decision-and-evidence) records the PRNG, rounding rules and ordered replay checks.
+- **Files changed:** Architecture decision register, decisions register and this §M.
+- **Tests run and results:** Repository validation evidence in the PR.
+- **AC status:** Evidence for all five criteria supplied. Reviewer acceptance pending.
+- **Final interfaces and contracts:** Per-accepted-command xorshift32. Integer division truncates toward zero. Golden replays compare ordered commands and events as well as state.
+- **Known limitations / remaining work:** E-08 measured state hashing. P2 will add the ordered checks and their negative controls.
+- **Blockers:** #23 accepted. PR review and specific merge authorization pending.
+- **Decisions made during execution:** The Project Owner approved ADR-07 part 1 on 2026-11-23. [Approval record](https://github.com/TronkIshere/Luna-Dust/issues/35#issuecomment-7107161704)
+- **Downstream implications:** P2 can build reproducible fixtures. The P5 settlement decision remains open.
+- **Next exact action:** Review and merge the ADR-07 PR under the repository workflow. Verify closure and notify downstream issues.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0023.md; the documents in §C
 
 ### Upstream change notices
