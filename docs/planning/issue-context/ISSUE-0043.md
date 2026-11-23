@@ -187,22 +187,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN PROGRESS
+- **Status:** DONE
 - **Started:** 2026-11-24
 - **Branch:** `codex/43-combat-hud`
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
+- **PR:** [#{pr}](https://github.com/TronkIshere/Luna-Dust/pull/201)
+- **Last verified commit:** `dd0e910` (PR head)
+- **Merged commit:** `f955d2281089eaaca96ad184a591ad8e2c02fffc`
+- **Work completed:** Shared theme, screen stack, room HUD and authoritative combat HUD; keyboard and target selection tested.
 - **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/6 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
+- **Tests run and results:** [PR-head validation](https://github.com/TronkIshere/Luna-Dust/pull/201#issuecomment-7113612501); [master receipt](https://github.com/TronkIshere/Luna-Dust/issues/43#issuecomment-7113643101), 5/5 local checks.
+- **AC status:** Applicable criteria accepted. [Review and evidence](https://github.com/TronkIshere/Luna-Dust/pull/201#issuecomment-7113612501).
+- **Final interfaces and contracts:** CombatHud consumes projected state, emits preview and command intents and renders hit previews.
+- **Known limitations / remaining work:** Frozen v0 has no visible crit probability. #52 owns request correlation and the packaged flow.
 - **Blockers:** —
 - **Decisions made during execution:** —
 - **Downstream implications:** —
-- **Next exact action:** Validate the HUD, focus, skill-to-target intent flow and v0 fixture in Godot.
+- **Next exact action:** No action on the closed issue. Follow its downstream issue links.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0032.md, ISSUE-0040.md; the documents in §C
 
 ### Upstream change notices

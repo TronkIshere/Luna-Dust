@@ -192,22 +192,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN PROGRESS
+- **Status:** DONE
 - **Started:** 2026-11-24
 - **Branch:** `codex/40-godot-foundation`
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
+- **PR:** [#{pr}](https://github.com/TronkIshere/Luna-Dust/pull/196)
+- **Last verified commit:** `da1eca3` (PR head)
+- **Merged commit:** `77b905ec2246c6ee8b9c70ba0a4c9e25bbb5a0c0`
+- **Work completed:** Boot and Title routes, explicit transport result, Windows and Linux exports.
 - **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/7 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
+- **Tests run and results:** [PR-head validation](https://github.com/TronkIshere/Luna-Dust/pull/196#issuecomment-7113142673); [master receipt](https://github.com/TronkIshere/Luna-Dust/issues/40#issuecomment-7113170099), 5/5 local checks.
+- **AC status:** Applicable criteria accepted. [Review and evidence](https://github.com/TronkIshere/Luna-Dust/pull/196#issuecomment-7113142673).
+- **Final interfaces and contracts:** SceneRouter and GameSession; LocalSession adapts loopback HTTP/JSON.
+- **Known limitations / remaining work:** #48 verifies wire compatibility. #51 owns Java runtime startup and clean-machine checks.
 - **Blockers:** —
 - **Decisions made during execution:** [Owner delegation and P2 entry](https://github.com/TronkIshere/Luna-Dust/issues/54#issuecomment-7113038037).
 - **Downstream implications:** —
-- **Next exact action:** Validate the Godot foundation, routes, and export packages.
+- **Next exact action:** No action on the closed issue. Follow its downstream issue links.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0039.md; the documents in §C
 
 ### Upstream change notices
