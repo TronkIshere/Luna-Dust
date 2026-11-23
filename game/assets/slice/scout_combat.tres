@@ -1,0 +1,50 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/slice/scout_combat.png" id="1"]
+
+[sub_resource type="AtlasTexture" id="idle_0"]
+atlas = ExtResource("1")
+region = Rect2(0, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="idle_1"]
+atlas = ExtResource("1")
+region = Rect2(96, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="attack_0"]
+atlas = ExtResource("1")
+region = Rect2(0, 96, 96, 96)
+
+[sub_resource type="AtlasTexture" id="attack_1"]
+atlas = ExtResource("1")
+region = Rect2(96, 96, 96, 96)
+
+[sub_resource type="AtlasTexture" id="hit_0"]
+atlas = ExtResource("1")
+region = Rect2(0, 192, 96, 96)
+
+[sub_resource type="AtlasTexture" id="hit_1"]
+atlas = ExtResource("1")
+region = Rect2(96, 192, 96, 96)
+
+[sub_resource type="AtlasTexture" id="death_0"]
+atlas = ExtResource("1")
+region = Rect2(0, 288, 96, 96)
+
+[sub_resource type="AtlasTexture" id="death_1"]
+atlas = ExtResource("1")
+region = Rect2(96, 288, 96, 96)
+
+[sub_resource type="AtlasTexture" id="stress_0"]
+atlas = ExtResource("1")
+region = Rect2(0, 384, 96, 96)
+
+[sub_resource type="AtlasTexture" id="stress_1"]
+atlas = ExtResource("1")
+region = Rect2(96, 384, 96, 96)
+
+[resource]
+animations = [{"frames": [{"duration": 1.0, "texture": SubResource("idle_0")}, {"duration": 1.0, "texture": SubResource("idle_1")}], "loop": true, "name": &"idle", "speed": 6.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("attack_0")}, {"duration": 1.0, "texture": SubResource("attack_1")}], "loop": false, "name": &"attack", "speed": 6.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("hit_0")}, {"duration": 1.0, "texture": SubResource("hit_1")}], "loop": false, "name": &"hit", "speed": 6.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("death_0")}, {"duration": 1.0, "texture": SubResource("death_1")}], "loop": false, "name": &"death", "speed": 6.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("stress_0")}, {"duration": 1.0, "texture": SubResource("stress_1")}], "loop": false, "name": &"stress", "speed": 6.0}]

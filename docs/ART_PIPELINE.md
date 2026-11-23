@@ -1,0 +1,26 @@
+# P2 placeholder art pipeline
+
+Use one low-detail top-down sheet and one more detailed staged combat sheet per unit. These original placeholder sprites establish the format for the slice. Their palette and proportions are temporary.
+
+| Role | Outline | Main cloth | Cloth shadow | Highlight | Face and effects |
+|---|---|---|---|---|---|
+| Scout | `#1C1926` | `#3D656B` | `#263D49` | `#6B8C7E` | `#DBA751` |
+| Foe | `#1C1926` | `#5C3552` | `#3D2741` | `#944F5C` | `#DC6358` |
+
+Common metal is `#CBBD99`. Keep transparent areas at alpha zero and draw opaque pixels without antialiasing. Keep the silhouette and effect readable against the dark scene.
+
+## Add a unit
+
+1. Draw frame cells on a transparent grid in Aseprite or another pixel editor. Use a 64 × 64 cell for exploration and 96 × 96 for combat. Use two columns and one row per animation. Keep the feet anchored within the cell when swapping combat poses so a stationary attacker stays in place.
+2. Export a standard RGBA PNG under `game/assets/slice/`. Name the exploration sheet `<unit_id>_map.png` and the combat sheet `<unit_id>_combat.png`, using lowercase letters, digits and underscores. Godot imports it as a lossless Texture2D with mipmaps off. Use a nearest filter and whole-pixel coordinates at integer scale.
+3. In Godot add an AnimatedSprite2D, set Sprite Frames to a new SpriteFrames, and use **Add frames from a sprite sheet**. Set the horizontal count to 2 and the vertical count to the number of rows. Select the left and right cells for each row and add them in that order. Save the SpriteFrames beside the PNG as `<unit_id>_map.tres` or `<unit_id>_combat.tres`. Keep it and the PNG in version control along with Godot's import sidecar.
+4. Use these row names in order. Loop the idle and movement clips. Play reactions once. Use 6 FPS for idle, walk and reactions, and 9 FPS for run.
+
+| Sheet | Row order |
+|---|---|
+| Map | `idle`, `walk_up`, `walk_right`, `walk_down`, `walk_left`, `run_up`, `run_right`, `run_down`, `run_left`, `attack`, `hit`, `death` |
+| Combat | `idle`, `attack`, `hit`, `death`, `stress` |
+
+Checks use the Scout and Foe sheets as examples. Play both views in Godot, inspect the edge pixels at integer zoom, and verify that an attack changes frames at a fixed origin. Stress is a presentation clip for future events. Thresholds and outcomes belong to Java. A missing sheet, missing clip or wrong-sized cell fails the headless sprite check with a unit/view diagnostic.
+
+The [Godot capture](planning/phases/evidence/P2_SPRITE_SCALE.png) shows Scout map, Scout combat, Foe map and Foe combat from left to right. The top row is 1× and the bottom row is 2×.
