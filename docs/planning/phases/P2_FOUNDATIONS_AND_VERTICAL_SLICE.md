@@ -1,7 +1,7 @@
 # P2 — Core Foundations and First Vertical Slice (Detailed Phase Plan)
 
 > Source: [PHASE_BREAKDOWN.md](../PHASE_BREAKDOWN.md) §4 P2 · Issues: [PHASE_ISSUE_INDEX.md](../execution/PHASE_ISSUE_INDEX.md#p2--core-foundations-and-first-vertical-slice) · Estimate 6–9 weeks (provisional)
-> **Architecture-neutral.** "Authoritative rules layer" means wherever ADR-01 places outcome logic. The conditional branches in §2 are pruned by [#37](https://github.com/TronkIshere/Luna-Dust/issues/37) `P1-INT-01` once ADR-01 is decided.
+> **Architecture baseline:** ADR-01 A applies. Java resolves outcomes and Godot presents them. [P1 architecture baseline](../ARCHITECTURE_BASELINE.md)
 
 ## 1. Overview
 
@@ -22,17 +22,17 @@
 - **Out of scope:** full classes, stress, items, hub, dungeon generation, persistence, accounts, World Director activation and world state.
 - **Deferred:** game systems (P3). Online (P5). Live ops (P6/P8).
 - **Assumptions:** ADR-01/02/04/05 decided in P1. Contract v0 frozen.
-- **Constraints:** no rule logic in presentation code under any option. Rules never depend on presentation.
+- **Constraints:** Java owns rules and previews. Rules never depend on presentation.
 - **Open:** dungeon generation approach (P3). The modifier vocabulary beyond the first hooks.
 - **Replanning triggers:** the vertical slice cannot meet a P1 threshold in practice (e.g., latency) → reopen ADR-01/05 with the owner.
 
-**Conditional branches by ADR-01 outcome**
+**P2 implementation under ADR-01 A**
 
-| Area | A: Java-authoritative, thin client | B: Godot logic + Java validation | C: A + preview mirror |
-|------|------------------------------------|----------------------------------|-----------------------|
-| [#45](https://github.com/TronkIshere/Luna-Dust/issues/45) `P2-RL-01` | Framework-free Java rules module, local runtime | Godot rules + Java validator skeleton + conformance harness | As A, plus a defined mirror subset |
-| [#48](https://github.com/TronkIshere/Luna-Dust/issues/48) `P2-RL-03` | Contract tests | Contract tests + conformance vectors (100%) | Contract tests + mirror-agreement tests |
-| [#51](https://github.com/TronkIshere/Luna-Dust/issues/51) `P2-RT-01` | Bundle the local Java runtime | Godot-only package (Java not needed locally) | As A |
+| Area | Implementation |
+|------|----------------|
+| [#45](https://github.com/TronkIshere/Luna-Dust/issues/45) `P2-RL-01` | Framework-free Java rules module. |
+| [#48](https://github.com/TronkIshere/Luna-Dust/issues/48) `P2-RL-03` | Contract tests across both consuming runtimes. |
+| [#51](https://github.com/TronkIshere/Luna-Dust/issues/51) `P2-RT-01` | Bundle the Java runtime with loopback HTTP/JSON. |
 
 ## 3. Workstreams
 
@@ -82,7 +82,7 @@ Merge conditions: every PR keeps contract tests green on both sides. Contract ch
 
 - Unit tests per formula.
 - Golden replays in CI (Windows and Linux).
-- Contract tests on both sides. Conformance vectors under option B.
+- Contract tests on both sides. [IP-1 (#52)](https://github.com/TronkIshere/Luna-Dust/issues/52) verifies contract compatibility on the packaged integrated build and runs the complete win/loss scenarios.
 - Presentation-queue tests (order, skip, speed, interruption).
 - Clean-machine package tests.
 - Manual slice play.

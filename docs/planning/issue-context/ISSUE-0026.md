@@ -183,22 +183,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `research/26-p1-be-e11`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/8 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #8 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #8 are open. Do not create a branch.
+- **Status:** DONE
+- **Started:** 2026-11-23
+- **Branch:** `research/26-p1-be-e11` (prototype), `docs/26-p1-be-e11` (report)
+- **PR:** [#179](https://github.com/TronkIshere/Luna-Dust/pull/179)
+- **Last verified commit:** `f309b549e28f4aabaa09dac4dc75b2eef20264f5` (combined master, 5/5 local checks).
+- **Merged commit:** [`49e991b`](https://github.com/TronkIshere/Luna-Dust/commit/49e991be448608c1fc5b04048a708e8a4216fda9)
+- **Work completed:** Disposable prototype and [experiment report](../../research/experiments/E-11.md).
+- **Files changed:** Report and this §M. Prototype is on `research/26-p1-be-e11`. Report is on `docs/26-p1-be-e11`.
+- **Tests run and results:** 100/100 retries, 20/20 refreshes, 100/100 resume hash matches, 20/20 error envelopes. Command and output are in the report.
+- **AC status:** Accepted for closure under the owner's AI-assisted review instruction. Evidence and limitations are recorded in [PR #179](https://github.com/TronkIshere/Luna-Dust/pull/179).
+- **Final interfaces and contracts:** Research-only HTTP routes and errors. ADR-09/11 remain open.
+- **Known limitations / remaining work:** No UI, TLS, persistent session state or production identity provider.
+- **Blockers:** None for this issue.
+- **Decisions made during execution:** Use a loopback fault-injection server and independent Godot state hashes.
+- **Downstream implications:** ADR-09/11 can use retry, refresh and resume findings.
+- **Next exact action:** Use the accepted results in the downstream issues listed above.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0008.md; the documents in §C
 
 ### Upstream change notices

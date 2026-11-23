@@ -234,22 +234,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `integration/37-p1-int-01`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/6 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #15 open, #25 open, #30 open, #31 open, #32 open, #33 open, #34 open, #35 open, #36 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #15, #25, #30, #31, #32, #33, #34, #35, #36 are open. Do not create a branch.
+- **Status:** DONE
+- **Started:** 2026-11-23
+- **Branch:** `integration/37-p1-int-01`
+- **PR:** [#192](https://github.com/TronkIshere/Luna-Dust/pull/192)
+- **Last verified commit:** `e6597b9` on master, 5/5 local checks.
+- **Merged commit:** [`e6597b9`](https://github.com/TronkIshere/Luna-Dust/commit/e6597b9dae1eea66db5e8e5a2311d109c1e1eb9d)
+- **Work completed:** [Architecture baseline](../ARCHITECTURE_BASELINE.md), pairwise consistency review, tentative ADR-08 recommendation and P2 plan pruning.
+- **Files changed:** Baseline, technical architecture, ADR-08 tentative recommendation, P2 plan and this §M.
+- **Tests run and results:** See PR for frozen schema verification and local validation on D.
+- **AC status:** AC 1–4 supplied. AC 5–6 runtime verification remains mandatory in P2 #52 under [owner clarification](https://github.com/TronkIshere/Luna-Dust/issues/37#issuecomment-7107803883).
+- **Final interfaces and contracts:** Frozen JSON Schema v0, framework-free Java rules, typed Godot client, loopback HTTP and split gameplay/presentation data.
+- **Known limitations / remaining work:** P2 implements both consumers and verifies them on an integrated build. P5 selects the final online framework.
+- **Blockers:** None for this issue. G0 remains a separate prerequisite for #39.
+- **Decisions made during execution:** Spring Boot is tentative only. The owner confirmed the test boundary for #37 and #52.
+- **Downstream implications:** #39 can review the baseline once accepted. #52 retains both runtime criteria.
+- **Next exact action:** Use the accepted baseline as evidence for #39. Run P2 runtime and integrated contract checks in #52.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0015.md, ISSUE-0025.md, ISSUE-0030.md, ISSUE-0031.md, ISSUE-0032.md, ISSUE-0033.md, ISSUE-0034.md, ISSUE-0035.md, ISSUE-0036.md; the documents in §C
 
 ### Upstream change notices

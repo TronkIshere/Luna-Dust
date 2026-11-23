@@ -215,3 +215,5 @@ Synchronised from the GitHub issue:
 | Date | Session summary |
 |---|---|
 | — | — |
+
+- 2026-11-23, ADR-03 (#32): contract v0 is frozen for P2. Consume the [shared schema](../../../contracts/v0/schema.json) and follow its change-note policy. [Consuming-owner approval](https://github.com/TronkIshere/Luna-Dust/pull/190#issuecomment-7107624874)

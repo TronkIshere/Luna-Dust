@@ -170,22 +170,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `research/29-p1-sol-e14`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/8 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #8 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #8 are open. Do not create a branch.
+- **Status:** DONE
+- **Started:** 2026-11-23
+- **Branch:** `research/29-p1-sol-e14` (prototype), `docs/29-p1-sol-e14` (report)
+- **PR:** [#181](https://github.com/TronkIshere/Luna-Dust/pull/181)
+- **Last verified commit:** `f309b549e28f4aabaa09dac4dc75b2eef20264f5` (combined master, 5/5 local checks).
+- **Merged commit:** [`c9d610c`](https://github.com/TronkIshere/Luna-Dust/commit/c9d610c3c23bb02da4a0ad4635f85063864d0c7f)
+- **Work completed:** Ran both clients against a local Agave validator and recorded signatures, commitment and final balances in the [E-14 report](../../research/experiments/E-14.md).
+- **Files changed:** E-14 report and this §M. Prototype remains on the research branch.
+- **Tests run and results:** CLI 4/4 and solanaj 4/4 finalized. Both final checks found supply 9 and recipient balance 3.
+- **AC status:** Accepted for closure under the owner's AI-assisted review instruction. Evidence and limitations are recorded in [PR #181](https://github.com/TronkIshere/Luna-Dust/pull/181).
+- **Final interfaces and contracts:** Research only. No production SDK or chain port adopted.
+- **Known limitations / remaining work:** Single-node success cases. Solanaj executed on Ubuntu OpenJDK 25. Temurin compilation passed. Sava was not run.
+- **Blockers:** None for this issue.
+- **Decisions made during execution:** Use SPL Token CLI and solanaj on a loopback validator with temporary identities.
+- **Downstream implications:** ADR-10 can compare adapter ergonomics and use the E-12 mapping.
+- **Next exact action:** Use the accepted results in the downstream issues listed above.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0008.md; the documents in §C
 
 ### Upstream change notices

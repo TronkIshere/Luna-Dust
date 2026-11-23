@@ -1,7 +1,7 @@
 # Architecture Decisions to Resolve
 
 > Status: **all decisions below are OPEN** unless they restate a confirmed direction. This document records options, evaluation criteria, evidence, and the decision point. It does not decide. Decisions are recorded in [OPEN_QUESTIONS_AND_DECISIONS.md](../OPEN_QUESTIONS_AND_DECISIONS.md).
-> **Confirmed input:** the backend is **Java** (C-13). The **rules execution boundary is not decided.** Experiments (`E-xx`) are in [RESEARCH_AND_REFERENCE_PLAN.md](RESEARCH_AND_REFERENCE_PLAN.md). Phases (`P-x`) are in [PHASE_BREAKDOWN.md](PHASE_BREAKDOWN.md).
+> **Confirmed input:** the backend is **Java** (C-13). ADR-01 selects Java-authoritative rules and a thin Godot client. Experiments (`E-xx`) are in [RESEARCH_AND_REFERENCE_PLAN.md](RESEARCH_AND_REFERENCE_PLAN.md). Phases (`P-x`) are in [PHASE_BREAKDOWN.md](PHASE_BREAKDOWN.md).
 
 ## Summary
 
@@ -44,7 +44,28 @@
 
 **Evaluation criteria:** the comparative experiment **E-07** (packaging, startup, latency, iteration speed, rule consistency, change effort, debuggability), with thresholds agreed **before** implementation. Also E-08 (determinism) and security analysis (can a modified client force an outcome under each option?).
 
-**Recommendation:** **none until E-07 results exist.** The decision is recorded by the team at the end of P1 with the measured evidence.
+### ADR-01 decision and evidence
+
+**Status:** Decided, 2026-11-23, by the Project Owner. [Approval record](https://github.com/TronkIshere/Luna-Dust/issues/30#issuecomment-7107033815)
+
+**Decision:** Adopt **A**. Keep one Java rules implementation for authoritative resolution and previews. Godot sends commands and presents the resulting ordered events and state. A met the measured prototype thresholds and avoids maintaining a second rules implementation. Revisit C only if a later measurement shows a preview responsiveness problem.
+
+| Evidence | Result and consequence |
+|---|---|
+| Packaging and startup | A added 45.09 MB on Windows and 55.54 MB on Linux/WSL2 against the 80 MB ceiling. Median added startup was 0.662 s against the 3 s ceiling. B added 0.01 MB with no measured startup penalty. Both passed packaging and startup. |
+| Command latency and iteration | A measured 0.795 ms p95 against its 50 ms local threshold. B measured 0.011 ms against its 16 ms threshold. Both passed the data and logic iteration thresholds. These were local measurements on AM-1. |
+| Conformance and replay | B matched Java across 500/500 vectors. E-08 reproduced the same golden hash in 5,000 replays across Windows, Linux, Java and GDScript. Final-state hashing alone missed 40 of 60 negative controls, so golden replay checks should include ordered events. |
+| Change effort and debuggability | The sampled status change touched two files under A and five under B. Debuggability was scored by one rater. The implementation effort gap was 64.3% against a 20% target, an accepted limitation of the comparison. |
+| Trust boundary | Both options require server-owned setup and seed for persistent outcomes. In B, the validator accepted forged setup when it trusted the claimant's setup. It rejected that claim when it used stored server setup. B's client can still predict its local rolls. |
+| Option C | E-07 compared A and B. The value and drift cost of a client-side preview mirror remain unmeasured. |
+
+Source: [E-07 results and limitations](../research/experiments/E-07.md#41-results-table), [E-07 security note](../research/experiments/E-07.md#48-security-note-can-a-modified-client-force-an-outcome), [E-08 replay evidence](../research/experiments/E-08.md#41-results-raw-output-json).
+
+**Consequences:**
+
+- **P2:** Build the deterministic foundation in Java and pair it with Godot command and event presentation. ADR-05 and ADR-09 still select the prototype runtime and local transport.
+- **P3:** Implement gameplay rules and authoritative previews in Java. Godot owns presentation, accessibility and animation playback. Replays compare ordered events as well as final state, subject to ADR-07.
+- **P5:** Host the authoritative rules in the Java backend. Bind inputs to server-owned expedition setup, seed and version. Measure network and operational costs separately from E-07's loopback measurements.
 
 **Effect on phases:** P2–P5 are written architecture-neutrally, with per-option notes ([PHASE_BREAKDOWN.md](PHASE_BREAKDOWN.md) §6).
 
@@ -60,6 +81,16 @@ Depends on ADR-01. Under A or C the client mostly presents. Under B it also runs
 
 **Criteria:** E-01/E-03/E-04 experience, E-07 iteration-speed results, team skills (OQ-32). **Decision:** end of P1.
 
+### ADR-02 decision and evidence
+
+**Decided by the Project Owner on 2026-11-23.** [Approval](https://github.com/TronkIshere/Luna-Dust/issues/31#issuecomment-7107489158)
+
+**Decision:** Use typed GDScript throughout the P1/P2 Godot client. A C# module requires a new recorded exception with measured benefit and supported export targets.
+
+[E-01](../research/experiments/E-01.md) exercised scene/component composition in GDScript. [E-03](../research/experiments/E-03.md) implemented a data-driven combat flow, and [E-04](../research/experiments/E-04.md) separated playback from outcomes. [E-07](../research/experiments/E-07.md#41-results-table) measured GDScript logic iteration at 0.116 s in B and matched 500 Java conformance vectors. Those measurements do not compare GDScript against C#.
+
+ADR-01 gives the Godot client presentation, input and event playback. GDScript meets that scope with the native Godot export workflow. C# throughout adds a runtime and no shared implementation with Java. A mixed client adds tooling and boundary costs. P2 uses typed scripts for the session adapter, event queue, input and views. Java owns authoritative previews and outcomes.
+
 ## ADR-03 — Client/server contract
 
 Covers commands (player intents), domain events (ordered outcomes for presentation), client-visible state (hidden information stripped), action options and previews (possibly distorted by the Unreliable Interface), and versioning (contract, rules, content).
@@ -68,13 +99,29 @@ Under option B the contract also covers **what the client submits for validation
 
 **Schema options:** JSON + JSON Schema (evaluate first), Protocol Buffers (⚠ Godot support via plugin), or hand-written DTOs with contract tests.
 **Criteria:** E-09 (an outdated side fails CI), E-05 (hidden truth never leaks).
-**Decision:** v0 at the end of P1. Frozen for P2. Changed by change note afterwards.
+### ADR-03 decision and evidence
+
+**Format and projection decided by the Project Owner on 2026-11-23.** Adopt JSON Schema Draft 2020-12 with closed message types and a viewer-specific projection. [Approval](https://github.com/TronkIshere/Luna-Dust/issues/32#issuecomment-7107564762)
+
+[Contract v0](../../contracts/v0/README.md) covers starting a run, exploration, combat, previews, ordered results, recovery and terminal outcomes. The schema is frozen for P2 with [client and rules approval](https://github.com/TronkIshere/Luna-Dust/pull/190#issuecomment-7107624874). Later revisions follow the documented change-note process.
+
+[E-05](../research/experiments/E-05.md) scanned 25,352 projected payloads with zero unintended leaks and detected both seeded leaks. [E-09](../research/experiments/E-09.md) detected both breaking edits and accepted the optional-field edit. JSON Schema provides an inspectable shared source and explicit negative fixtures. Protocol Buffers would require a Godot integration decision and hand-written DTOs alone would leave schema drift less visible. Closed DTOs constrain shape, while the rules side must still verify that projected fields never contain hidden truth.
 
 ## ADR-04 — Content data format and Canto pack conventions
 
 **Part 1, format (end of P1, E-02):** Godot Resources vs. JSON vs. both (e.g., gameplay definitions in JSON readable by Java, plus presentation in Resources keyed by the same IDs). The choice depends partly on ADR-01: under A, Java must read gameplay definitions.
 
 **Part 2, Canto packs (before P6 content production, E-16):** pack manifest, namespaced stable IDs, versioning, deprecation, server-side activation, and save migration. This builds on D-31 (proposal), which stays **provisional** until E-16.
+
+### ADR-04 decision and evidence
+
+**Decided by the Project Owner on 2026-11-23.** [Approval](https://github.com/TronkIshere/Luna-Dust/issues/33#issuecomment-7107499560)
+
+**Decision:** Use versioned JSON for authoritative gameplay definitions and Godot Resources for presentation, joined by stable content IDs.
+
+[E-02](../research/experiments/E-02.md#6-decision-impact) found that both formats passed the measured diff/merge checks. Java and Godot read the same JSON identically using a small reader, and strict checks rejected invalid field types. Godot JSON parsing was more lenient. Resource-only data has strong Godot editor integration but would require a second loader or conversion for Java.
+
+Java reads and validates gameplay definitions, including classes, skills, statuses, numerical values and references. Godot loads Resources for sprite, animation, audio and other presentation mappings and receives gameplay views over ADR-03. Resource fields cannot override authoritative values. Keep version and IDs stable and reject duplicate IDs, unresolved references and unsupported versions. This establishes the format boundary. Schema implementation is P2, and pack activation and migration remain ADR-04 part 2.
 
 ## ADR-05 — How the playable prototype runs the rules
 
@@ -89,6 +136,16 @@ Depends on ADR-01.
 **Principle:** whatever the choice, the prototype runtime **must not become a permanent architecture constraint** for Canto I.
 **Decision:** end of P1 (E-07).
 
+### ADR-05 decision and evidence
+
+**Decided by the Project Owner on 2026-11-23.** [Approval](https://github.com/TronkIshere/Luna-Dust/issues/34#issuecomment-7107509951)
+
+**Decision:** Bundle a Java process for the prototype and use HTTP/JSON request-response over loopback. Keep online transport for P5.
+
+[E-07](../research/experiments/E-07.md#41-results-table) measured +45.09 MB on Windows and +55.54 MB on Linux/WSL2, +0.662 s median startup, and 0.795 ms p95 local action latency, within the agreed limits. [E-11](../research/experiments/E-11.md#measured-result) passed 100 retry, 20 refresh and 100 resume scenarios in the loopback spike.
+
+Godot starts the bundled Java process, waits for an explicit readiness response and connects only to its loopback address. Set a finite startup timeout and present a clear startup error; terminate the owned process on normal shutdown. The session adapter keeps request types and ordered outcomes independent of the transport endpoint. P5 hosts the same rules core in the online backend and replaces the endpoint and lifecycle, adding TLS, production authentication and durable operations under their own ADRs. A Godot-only rules implementation conflicts with ADR-01. A shared dev server introduces early infrastructure and connectivity dependencies. Local results do not establish online latency.
+
 ## ADR-06 — Persistence strategy
 
 **Direction (proposal):** PostgreSQL as the source of truth. An append-only expedition command log with snapshots. A double-entry ledger. No hard deletes. Redis optional for caches and rate limits.
@@ -97,7 +154,7 @@ Depends on ADR-01.
 
 ## ADR-07 — Determinism and effectively-once outcomes
 
-- **Determinism (end of P1, E-08):** integer arithmetic, a specified PRNG implemented by us (not platform-dependent), per-action seeding (`hash(expeditionSeed, seq)`), golden replays in CI.
+- **Determinism (P1, E-08):** decided. Use the per-action integer replay rules below. Run golden replay checks through local validation before enabling hosted CI.
 - **Effectively-once outcomes (P5 platform-track start, E-10):** networks and processes can fail and retry. "Exactly-once execution" is **not** assumed. Instead:
   - database transactions give atomic commit;
   - idempotency keys and sequence numbers give **deduplication** of retried requests;
@@ -105,6 +162,21 @@ Depends on ADR-01.
   - settlement is keyed by expedition ID, so a crashed settlement **resumes or re-runs without duplicate effects**.
 
   The guarantee boundaries (what the database guarantees vs. what application logic guarantees) are documented explicitly.
+
+### ADR-07 part 1 decision and evidence
+
+**Status:** Decided by the Project Owner on 2026-11-23. [Approval record](https://github.com/TronkIshere/Luna-Dust/issues/35#issuecomment-7107161704)
+
+**Replay rules**
+
+1. Each expedition pins the rules version, content version and seed. The accepted-action sequence starts at zero. Increment it once before executing each accepted command. Record rejected commands and their reasons in replay order without advancing the accepted-action sequence.
+2. Derive one PRNG stream per accepted command. Treat `x` as an unsigned 32-bit value and `>>` as a logical right shift. With `M = 0xFFFFFFFF`, initialize `x = (seed XOR (seq * 0x9E3779B1)) AND M`, then apply `x ^= x >> 16`, `x = (x * 0x045D9F3B) AND M`, and `x ^= x >> 16`. Substitute `0x6D2B79F5` if zero. Advance with `x ^= (x << 13) AND M`, `x ^= x >> 17`, and `x ^= (x << 5) AND M`. Interpret output as unsigned. The tested mapping uses `next() % n` for positive bounds and `next() % 100 + 1` for d100. It has a small modulo bias and is unsuitable for cryptographic uses.
+3. Use integer gameplay arithmetic. Division truncates toward zero. A rule that needs a different rounding direction must specify it in the rule and include signed boundary cases. For example, the measured protection formula applies ceiling division to a nonnegative numerator with `(value + 99) / 100`. Only PRNG operations wrap modulo 2³². Check overflow in gameplay formulas and reject content or inputs that exceed their defined bounds.
+4. Golden fixtures compare the initial state and versions, ordered command inputs including rejects, ordered events, and final state. Compare canonical records or separately hash each using a pinned serialization before building a golden corpus. Include negative controls for altered seeds and dropped or reordered commands. The prototype's FNV-1a final-state hash remains a fixture reference. Production replay format and hash IDs should be versioned before fixtures are frozen.
+
+**Evidence and alternatives:** E-08 reproduced `6d22c951` in 5,000 replays across five environment/runtime combinations, including Java and GDScript, with zero mismatches. A changed seed was detected. Final-state hashing alone detected only 20 of 60 single-command omissions, so final state is insufficient as a replay assertion. Platform-specific RNG, floating-point math and a single shared RNG stream would require independent conformance evidence. Comparing ordered records extends the measured approach and needs a new negative-control test. [E-08 results](../research/experiments/E-08.md#41-results-raw-output-json) · [Negative controls](../research/experiments/E-08.md#42-negative-controls-output) · [Prototype specification](https://github.com/TronkIshere/Luna-Dust/blob/0083842/prototypes/e07/shared/SPEC.md)
+
+**Consequences:** Rule implementations document draw order and rounding for each action. P2 builds reproducible replay fixtures. The P5 settlement and effectively-once decision remains separate.
 
 ## ADR-08 — Java framework and backend structure
 
@@ -115,11 +187,11 @@ Depends on ADR-01.
 | A lightweight HTTP library (e.g., Javalin) | Minimal. More glue to write. |
 
 **Structure (proposal):** a modular monolith. Any rules module stays framework-free so it can run inside the server and, if ADR-01 = A, as a local process. Build tool and Java LTS version chosen with the framework (⚠ verify current LTS).
-**Decision:** tentative at the end of P1. Final when the **P5 platform track begins**.
+**Tentative P1 recommendation:** Spring Boot as the online shell for a modular monolith, keeping the rules module framework-free. This is a framework candidate for P5 evaluation. [Baseline rationale](ARCHITECTURE_BASELINE.md#tentative-adr-08-recommendation)
 
 ## ADR-09 — Client-server transport
 
-**Proposal:** HTTP/JSON request/response for commands (local and online). WebSocket push only when live events need it (post-launch).
+**Local transport:** HTTP/JSON request-response over loopback (decided with ADR-05). Online transport and any push mechanism remain open for P5.
 **Criteria:** E-07 latency, E-11 robustness (retries, token refresh, resume).
 
 ## ADR-10 — Solana simulation architecture
@@ -137,6 +209,16 @@ Depends on ADR-01.
 2. **P9 complete simulated module** integrates the port, adapters, outbox, and reconciliation with settlement, behind a feature flag (off by default).
 
 **Decision:** initial shape at the end of P1. Final at P9 start.
+
+### ADR-10 decision and evidence
+
+**Decided by the Project Owner on 2026-11-23.** [Approval](https://github.com/TronkIshere/Luna-Dust/issues/36#issuecomment-7107520497)
+
+**Decision:** Use a Java BlockchainPort behind a transactional outbox with a deterministic mock and an optional local-validator adapter. Gameplay remains fully playable with the adapter disabled.
+
+[R-5](../research/R-5_SOLANA.md) establishes the ownership, signing and RPC split. [E-12](../research/experiments/E-12.md) reported 1,200 injected cases, nine observed mock states and zero duplicate effects. [E-13](../research/experiments/E-13.md) accepted 20 fresh signatures and rejected five negative cases without broadcasting a transaction. [E-14](../research/experiments/E-14.md) completed four operations each with CLI and solanaj, and records the local validator differences and Java runtime limits.
+
+The Java domain writes intent to the outbox with the game transaction. The adapter records idempotency key, attempt identity and observed commitment separately. Reconciliation handles missing or ambiguous status before a replacement attempt. The Java database remains the authority for gameplay, and the adapter never decides gameplay outcomes. Wallet linking uses one-time signed challenges, independently of transaction submission. A mock-only approach covers failure injection but cannot validate RPC behavior. Direct chain calls or a mandatory validator would couple ordinary gameplay to chain availability. Use the mock by default for P9 tests, the CLI for diagnostics and the validator to check fidelity. The final SDK, provider and P9 architecture remain open. No real funds or public deployments are authorized.
 
 ## ADR-11 — Authentication approach
 

@@ -167,22 +167,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `research/14-p1-sol-r5`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/5 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #9 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #9 are open. Do not create a branch.
+- **Status:** DONE
+- **Started:** 2026-11-23
+- **Branch:** `research/14-p1-sol-r5`
+- **PR:** [#175](https://github.com/TronkIshere/Luna-Dust/pull/175)
+- **Last verified commit:** `f309b549e28f4aabaa09dac4dc75b2eef20264f5` (combined master, 5/5 local checks).
+- **Merged commit:** [`65c7867`](https://github.com/TronkIshere/Luna-Dust/commit/65c7867cd05a2f7ff1a25e87030c0830e85a174b)
+- **Work completed:** Inspected pinned reference sources and prepared the R-5 note, SDK comparison and proposed simulation boundary.
+- **Files changed:** [R-5_SOLANA.md](../../research/R-5_SOLANA.md), this §M.
+- **Tests run and results:** Source inspection and repository validation. Full validation output is attached to the PR.
+- **AC status:** Accepted for closure under the owner's AI-assisted review instruction. Evidence and limitations are recorded in [PR #175](https://github.com/TronkIshere/Luna-Dust/pull/175).
+- **Final interfaces and contracts:** Research only. The proposed boundary is input to ADR-10.
+- **Known limitations / remaining work:** E-12 through E-14 provide runtime evidence. SDK compatibility and local-validator behavior have not been measured in R-5.
+- **Blockers:** None for this issue.
+- **Decisions made during execution:** Compared both pinned Java SDKs with raw JSON-RPC as a baseline.
+- **Downstream implications:** #36 can evaluate the proposed Java port and use upcoming spike results to choose the client. #39 can use the accepted R-5 note as research evidence after merge.
+- **Next exact action:** Use the accepted results in the downstream issues listed above.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0009.md; the documents in §C
 
 ### Upstream change notices

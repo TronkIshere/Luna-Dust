@@ -4,10 +4,12 @@
 > Question IDs are kept stable from the v1 draft. IDs not listed here were retired or folded into deferred topics (see `archive/v1/OPEN_QUESTIONS_AND_DECISIONS.md`).
 > Technical architecture decisions are detailed in [planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md](planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md) (ADR-01…ADR-12). Phases are in [planning/PHASE_BREAKDOWN.md](planning/PHASE_BREAKDOWN.md).
 
+ADR-03 format and projection were approved on 2026-11-23. The [contract v0](../contracts/v0/README.md) is frozen after [client and rules sign-off](https://github.com/TronkIshere/Luna-Dust/pull/190#issuecomment-7107624874).
+
 ## 0. Status (updated 2026-11-20, after the Phase Breakdown alignment audit)
 
 - **C-13 recorded:** the backend is Java (owner direction).
-- **Withdrawn:** D-23 (C# client and Rules Engine), D-24 (ASP.NET Core with a shared C# rules engine), and PA-2 (shared .NET stack). They are replaced by **open** ADR-01 (rules execution boundary), ADR-02 (client language), and ADR-08 (Java framework). **No rules architecture is assumed**, including "Java-only rules" or "thin client". It is decided at the end of P1 from experiment E-07.
+- **Withdrawn:** D-23 (C# client and Rules Engine), D-24 (ASP.NET Core with a shared C# rules engine), and PA-2 (shared .NET stack). ADR-01 selects Java-authoritative rules and a thin Godot client. ADR-02 (client language) and ADR-08 (Java framework) remain open. [ADR-01 approval](https://github.com/TronkIshere/Luna-Dust/issues/30#issuecomment-7107033815)
 - **OQ-32 resolved** (Project Owner, 2026-11-21; §3.1): 3 people, flexible roles, urgency-driven availability; experience not yet confirmed (recorded as a risk). Items previously marked blocking for plan approval (D-31, D-32, D-33, D-34, OQ-40) are now **provisional until their evidence points** (§2, §3).
 
 **Classes used below:**
@@ -31,7 +33,7 @@
 | C-10 | Episodic releases as **Cantos**. Canto I ≈ 1 hour (an initial estimate). Number of Cantos not fixed. |
 | C-11 | A **World Director** live-operations concept. The team controls canon. |
 | C-12 | The team authors story, characters, dialogue, music, final art, and detailed worldbuilding |
-| C-13 | **The backend is Java.** The framework (ADR-08) and the rules execution boundary (ADR-01) are not yet decided. |
+| C-13 | **The backend is Java.** Java also runs the authoritative rules and previews under ADR-01. The framework remains with ADR-08. |
 | C-14 | **Review policy: Hybrid** (Project Owner, 2026-11-21, [#151](https://github.com/TronkIshere/Luna-Dust/issues/151)). Independent review by a qualified reviewer is the default. A documented owner solo-review exception applies only while no qualified independent reviewer is available. Merge authorization is separate. Full rules: [GITHUB_WORKFLOW §5.1](planning/execution/GITHUB_WORKFLOW.md#51-review-policy-hybrid). |
 
 ## 2. Proposals awaiting approval
@@ -52,7 +54,7 @@
 | D-13 | No NPC buyback of loot | Evidence point: P5 (economy) | Economy | |
 | D-14 | Cost-relative reward scaling | Evidence point: P4–P6 tuning | Economy | |
 | D-21 | Weeks advance per expedition | Evidence point: P3–P4 | Hub | |
-| D-26 | Deterministic per-action RNG | Evidence point: end of P1 (ADR-07, E-08) | Rules layer | Commit-reveal/replay verifier **deferred** to the chain phase |
+| D-26 | Deterministic per-action RNG | Decided 2026-11-23 by the Project Owner. Per-accepted-command xorshift32, integer arithmetic and ordered golden replay checks. [Approval](https://github.com/TronkIshere/Luna-Dust/issues/35#issuecomment-7107161704) | Rules layer | Commit-reveal/replay verifier **deferred** to the chain phase |
 | D-36 | 640×360, 16 px tiles, staged combat view | Evidence point: G0 (E-06) | Art | Final art direction is the team's |
 | D-35 | Daily allowance as Bound Dust (with OQ-10) | Deferred | Economy | Only once LD has trade value |
 | ~~D-23~~ | ~~C# client and Rules Engine~~ | **Withdrawn** → ADR-01/02 | | Conflicts with C-13 |
@@ -64,7 +66,7 @@
 |----|----------|----------------|-------|
 | ~~OQ-32~~ | ~~Team size, roles, availability, experience~~ | **Resolved** (Project Owner, 2026-11-21): 3 people working across all areas, flexible urgency-driven availability; experience not yet confirmed. See §3.1. | Resolved |
 | OQ-02 | Client language | Folded into **ADR-02** | Evidence point: end of P1 |
-| OQ-03 | Backend stack | Language confirmed (C-13). Framework → **ADR-08**. Rules boundary → **ADR-01**. | Evidence point: end of P1 / P5 platform start |
+| OQ-03 | Backend stack | Java confirmed (C-13). The Project Owner decided ADR-01 A on 2026-11-23. Framework remains with **ADR-08**. | [Approval record](https://github.com/TronkIshere/Luna-Dust/issues/30#issuecomment-7107033815) |
 | OQ-40 | Is an account and online connection required for Canto I? | Provisionally yes (PA-1) | Evidence point: P5 detailed planning |
 | OQ-01 | Class names and the prototype four | Approve working names | Evidence point: P3–P4 |
 | OQ-07 | Item loss model | Fall and Recover | Evidence point: P3–P4 |
@@ -143,7 +145,7 @@
 | ID | Assumption | Resolved by |
 |----|-----------|-------------|
 | PA-1 | Canto I is online-only with an account | OQ-40 (P5 planning) |
-| ~~PA-2~~ | ~~Client, Rules Engine, and server share .NET/C#~~ | **Withdrawn** (C-13). No rules boundary is assumed (ADR-01). |
+| ~~PA-2~~ | ~~Client, Rules Engine, and server share .NET/C#~~ | **Withdrawn** (C-13). ADR-01 selects Java rules and a thin Godot client. |
 | PA-3 | ~~A team of 4–6 FTE (at least 1 Godot dev, at least 1 Java dev, 1–2 artists, designer/writer, part-time audio and production)~~ **Replaced** (Project Owner, D7 and OQ-32, 2026-11-21): **3 people**. Anyone works on any area; there is no fixed role ownership. Availability is flexible and urgency-driven, with no fixed hours. Experience is not yet confirmed. The Project Owner holds every decision role, separately from task execution. Planning model: [PHASE_BREAKDOWN §8](planning/PHASE_BREAKDOWN.md#8-timeline-assumptions-unverified-not-a-commitment). | OQ-32 (resolved), §3.1 |
 | PA-4 | The Canto I envelope fits ≈ 1 hour and 16–24 weeks of production | D-34 (P6 entry) |
 | PA-5 | Godot desktop builds meet the PC-first target | E-06 / P1 |
@@ -216,3 +218,19 @@ Mainnet token launch · token supply and allocation · large-scale economy simul
 | Settlement bugs (wrongful deaths, burns) | Effectively-once design, chaos tests, deterministic replay |
 | Blockchain stigma, storefront bans | Chain optional and late (OQ-05) |
 | Regulatory exposure | No token without G3/G4 and a legal review |
+
+### ADR-02 P1 decision record
+
+2026-11-23 · Project Owner. Use typed GDScript throughout the P1/P2 Godot client. A C# module requires a new recorded exception with measured benefit and supported export targets. [Approval](https://github.com/TronkIshere/Luna-Dust/issues/31#issuecomment-7107489158) · [Decision details](planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-02-decision-and-evidence)
+
+### ADR-04 P1 decision record
+
+2026-11-23 · Project Owner. Use versioned JSON for authoritative gameplay definitions and Godot Resources for presentation, joined by stable content IDs. [Approval](https://github.com/TronkIshere/Luna-Dust/issues/33#issuecomment-7107499560) · [Decision details](planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-04-decision-and-evidence)
+
+### ADR-05 P1 decision record
+
+2026-11-23 · Project Owner. Bundle a Java process for the prototype and use HTTP/JSON request-response over loopback. Keep online transport for P5. [Approval](https://github.com/TronkIshere/Luna-Dust/issues/34#issuecomment-7107509951) · [Decision details](planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-05-decision-and-evidence)
+
+### ADR-10 P1 decision record
+
+2026-11-23 · Project Owner. Use a Java BlockchainPort behind a transactional outbox with a deterministic mock and an optional local-validator adapter. Gameplay remains fully playable with the adapter disabled. [Approval](https://github.com/TronkIshere/Luna-Dust/issues/36#issuecomment-7107520497) · [Decision details](planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-10-decision-and-evidence)

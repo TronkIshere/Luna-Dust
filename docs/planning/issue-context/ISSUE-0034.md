@@ -180,22 +180,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `docs/34-p1-adr-05`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/5 verified
-- **Final interfaces and contracts:** —
+- **Status:** DONE
+- **Started:** 2026-11-23
+- **Branch:** `docs/34-p1-adr-05`
+- **PR:** [#188](https://github.com/TronkIshere/Luna-Dust/pull/188)
+- **Last verified commit:** `fee5d5c0c7f71d8a314c4718e40c86a37b341e29` (combined master, 5/5 local checks).
+- **Merged commit:** [`e724e3d`](https://github.com/TronkIshere/Luna-Dust/commit/e724e3d0d46d109a41a8078a61d48cf7fcdd9883)
+- **Work completed:** [Decision and evidence](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-05-decision-and-evidence).
+- **Files changed:** Both decision registers and this handoff.
+- **Tests run and results:** See the PR for the full local validation.
+- **AC status:** Accepted under the recorded owner decision and AI-assisted review instruction.
+- **Final interfaces and contracts:** Bundled Java process and loopback HTTP/JSON for the prototype. Online transport remains P5.
 - **Known limitations / remaining work:** —
-- **Blockers:** #22 open, #26 open, #30 open
-- **Decisions made during execution:** —
+- **Blockers:** None for this issue.
+- **Decisions made during execution:** Bundle a Java process for the prototype and use HTTP/JSON request-response over loopback. Keep online transport for P5. [Owner approval](https://github.com/TronkIshere/Luna-Dust/issues/34#issuecomment-7107509951)
 - **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #22, #26, #30 are open. Do not create a branch.
+- **Next exact action:** Use the accepted decision when integrating the Phase 1 baseline.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0022.md, ISSUE-0026.md, ISSUE-0030.md; the documents in §C
 
 ### Upstream change notices
