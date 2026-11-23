@@ -174,6 +174,16 @@ Depends on ADR-01.
 
 **Decision:** initial shape at the end of P1. Final at P9 start.
 
+### ADR-10 decision and evidence
+
+**Decided by the Project Owner on 2026-11-23.** [Approval](https://github.com/TronkIshere/Luna-Dust/issues/36#issuecomment-7107520497)
+
+**Decision:** Use a Java BlockchainPort behind a transactional outbox with a deterministic mock and an optional local-validator adapter. Gameplay remains fully playable with the adapter disabled.
+
+[R-5](../research/R-5_SOLANA.md) establishes the ownership, signing and RPC split. [E-12](../research/experiments/E-12.md) reported 1,200 injected cases, nine observed mock states and zero duplicate effects. [E-13](../research/experiments/E-13.md) accepted 20 fresh signatures and rejected five negative cases without broadcasting a transaction. [E-14](../research/experiments/E-14.md) completed four operations each with CLI and solanaj, and records the local validator differences and Java runtime limits.
+
+The Java domain writes intent to the outbox with the game transaction. The adapter records idempotency key, attempt identity and observed commitment separately. Reconciliation handles missing or ambiguous status before a replacement attempt. The Java database remains the authority for gameplay, and the adapter never decides gameplay outcomes. Wallet linking uses one-time signed challenges, independently of transaction submission. A mock-only approach covers failure injection but cannot validate RPC behavior. Direct chain calls or a mandatory validator would couple ordinary gameplay to chain availability. Use the mock by default for P9 tests, the CLI for diagnostics and the validator to check fidelity. The final SDK, provider and P9 architecture remain open. No real funds or public deployments are authorized.
+
 ## ADR-11 — Authentication approach
 
 Options: own accounts (strong password hashing) vs. an external identity provider (OIDC). Token strategy: short-lived access + rotating refresh with reuse detection. Wallet linking (later) via signed messages (E-13).

@@ -216,3 +216,7 @@ Mainnet token launch · token supply and allocation · large-scale economy simul
 | Settlement bugs (wrongful deaths, burns) | Effectively-once design, chaos tests, deterministic replay |
 | Blockchain stigma, storefront bans | Chain optional and late (OQ-05) |
 | Regulatory exposure | No token without G3/G4 and a legal review |
+
+### ADR-10 P1 decision record
+
+2026-11-23 · Project Owner. Use a Java BlockchainPort behind a transactional outbox with a deterministic mock and an optional local-validator adapter. Gameplay remains fully playable with the adapter disabled. [Approval](https://github.com/TronkIshere/Luna-Dust/issues/36#issuecomment-7107520497) · [Decision details](planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-10-decision-and-evidence)
