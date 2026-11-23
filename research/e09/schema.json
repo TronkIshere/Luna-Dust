@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "E-09 wire examples",
+  "$defs": {
+    "commands": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "embark"
+            },
+            "route": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "route"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "act"
+            },
+            "action": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "action"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "extract"
+            },
+            "exit": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "exit"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "events": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "embarked"
+            },
+            "route": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "route"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "acted"
+            },
+            "action": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "action"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "hurt"
+            },
+            "actor": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "actor"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "extracted"
+            },
+            "exit": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "exit"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "settled"
+            },
+            "receipt": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "receipt"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/commands"
+    },
+    {
+      "$ref": "#/$defs/events"
+    }
+  ]
+}
