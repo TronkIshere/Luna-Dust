@@ -162,19 +162,19 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `docs/35-p1-adr-07`)
+- **Status:** IN REVIEW
+- **Started:** 2026-11-23
+- **Branch:** `docs/35-p1-adr-07`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/5 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #23 open
+- **Work completed:** [ADR-07 proposal](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-07-part-1-proposal-for-owner-review) records the measured PRNG and rounding rules and proposes ordered replay checks.
+- **Files changed:** Architecture decision register and this §M.
+- **Tests run and results:** Repository validation evidence in the draft PR.
+- **AC status:** Proposal evidence supplied. Project Owner decision and reviewer review pending.
+- **Final interfaces and contracts:** Pending Project Owner acceptance.
+- **Known limitations / remaining work:** Ordered command and event checks are proposed. E-08 measured state hashing only.
+- **Blockers:** #23 accepted. Project Owner decision and review pending.
 - **Decisions made during execution:** —
 - **Downstream implications:** —
 - **Next exact action:** Wait: hard prerequisites #23 are open. Do not create a branch.

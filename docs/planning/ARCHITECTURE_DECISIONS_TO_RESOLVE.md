@@ -106,6 +106,21 @@ Depends on ADR-01.
 
   The guarantee boundaries (what the database guarantees vs. what application logic guarantees) are documented explicitly.
 
+### ADR-07 part 1 proposal for owner review
+
+**Status:** Proposed, 2026-11-23. The Project Owner records the decision in [#35](https://github.com/TronkIshere/Luna-Dust/issues/35).
+
+**Proposed replay rules**
+
+1. Each expedition pins the rules version, content version and seed. The accepted-action sequence starts at zero. Increment it once before executing each accepted command. Record rejected commands and their reasons in replay order without advancing the accepted-action sequence.
+2. Derive one PRNG stream per accepted command. Treat `x` as an unsigned 32-bit value and `>>` as a logical right shift. With `M = 0xFFFFFFFF`, initialize `x = (seed XOR (seq * 0x9E3779B1)) AND M`, then apply `x ^= x >> 16`, `x = (x * 0x045D9F3B) AND M`, and `x ^= x >> 16`. Substitute `0x6D2B79F5` if zero. Advance with `x ^= (x << 13) AND M`, `x ^= x >> 17`, and `x ^= (x << 5) AND M`. Interpret output as unsigned. The tested mapping uses `next() % n` for positive bounds and `next() % 100 + 1` for d100. It has a small modulo bias and is unsuitable for cryptographic uses.
+3. Use integer gameplay arithmetic. Division truncates toward zero. A rule that needs a different rounding direction must specify it in the rule and include signed boundary cases. For example, the measured protection formula applies ceiling division to a nonnegative numerator with `(value + 99) / 100`. Only PRNG operations wrap modulo 2³². Check overflow in gameplay formulas and reject content or inputs that exceed their defined bounds.
+4. Golden fixtures compare the initial state and versions, ordered command inputs including rejects, ordered events, and final state. Compare canonical records or separately hash each using a pinned serialization before building a golden corpus. Include negative controls for altered seeds and dropped or reordered commands. The prototype's FNV-1a final-state hash remains a fixture reference. Production replay format and hash IDs should be versioned before fixtures are frozen.
+
+**Evidence and alternatives:** E-08 reproduced `6d22c951` in 5,000 replays across five environment/runtime combinations, including Java and GDScript, with zero mismatches. A changed seed was detected. Final-state hashing alone detected only 20 of 60 single-command omissions, so final state is insufficient as a replay assertion. Platform-specific RNG, floating-point math and a single shared RNG stream would require independent conformance evidence. Comparing ordered records extends the measured approach and needs a new negative-control test. [E-08 results](../research/experiments/E-08.md#41-results-raw-output-json) · [Negative controls](../research/experiments/E-08.md#42-negative-controls-output) · [Prototype specification](https://github.com/TronkIshere/Luna-Dust/blob/0083842/prototypes/e07/shared/SPEC.md)
+
+**Consequences:** Rule implementations document draw order and rounding for each action. P2 can build reproducible replay fixtures once approved. The P5 settlement and effectively-once decision remains separate.
+
 ## ADR-08 — Java framework and backend structure
 
 | Option | Notes |
