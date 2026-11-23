@@ -4,7 +4,7 @@ Runs every step, never skips one, and exits 1 if any step fails:
   1. issue-context check (offline)
   2. link-checker unit tests
   3. docs link check
-  4. Java placeholder build and run
+  4. Java rules build and golden replay
   5. Godot foundation tests and release exports (Windows and Linux)
 
 Godot: set GODOT to the Godot 4.7.2 console binary, or put it on PATH. The Godot export
@@ -17,6 +17,7 @@ is installed but fails still FAILs. Without the flag, a missing Godot is a FAIL.
 Usage: python scripts/ci/validate_local.py [--defer-godot]
 """
 import os
+from pathlib import Path
 import shutil
 import subprocess
 import sys
@@ -43,9 +44,16 @@ def find_godot():
 
 
 def java_step():
+    rules = Path(ROOT) / 'server' / 'rules'
+    output = Path(ROOT) / 'build' / 'rules-classes'
+    sources = sorted(str(path) for path in (rules / 'src').rglob('*.java'))
+    if not sources:
+        print(f'No Java rules sources in {rules}.')
+        return False
+    output.mkdir(parents=True, exist_ok=True)
     return (sh(['java', '--version'])
-            and sh(['javac', '-d', os.path.join('build', 'env-check'), os.path.join('scripts', 'env-check', 'HelloWorld.java')])
-            and sh(['java', '-cp', os.path.join('build', 'env-check'), 'HelloWorld']))
+            and sh(['javac', '-d', str(output), *sources])
+            and sh(['java', '-cp', str(output), 'lunadust.rules.GoldenReplayTest']))
 
 
 def godot_step():
@@ -88,7 +96,7 @@ STEPS = [
     ('issue-context check (offline)', lambda: sh([sys.executable, os.path.join('scripts', 'planning', 'issue_context.py'), 'check', '--offline'])),
     ('link-checker unit tests', lambda: sh([sys.executable, '-m', 'unittest', 'discover', '-s', os.path.join('scripts', 'ci'), '-p', 'test_*.py'])),
     ('docs link check', lambda: sh([sys.executable, os.path.join('scripts', 'ci', 'check_links.py')])),
-    ('Java placeholder build', java_step),
+    ('Java rules build and golden replay', java_step),
     ('Godot foundation tests and exports', godot_step),
 ]
 
@@ -119,5 +127,9 @@ def run(steps):
 
 
 if __name__ == '__main__':
-    selected_steps = STEPS[-1:] if '--godot-only' in sys.argv[1:] else STEPS
+    selected_steps = STEPS
+    if '--godot-only' in sys.argv[1:]:
+        selected_steps = STEPS[-1:]
+    elif '--java-only' in sys.argv[1:]:
+        selected_steps = STEPS[-2:-1]
     sys.exit(run(selected_steps))

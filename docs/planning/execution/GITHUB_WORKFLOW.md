@@ -147,7 +147,7 @@ Project Owner decision, 2026-11-21 ([#5](https://github.com/TronkIshere/Luna-Dus
 | issue-context check (offline) | `python scripts/planning/issue_context.py check --offline` |
 | link-checker unit tests | `python -m unittest discover -s scripts/ci -p "test_*.py"` |
 | docs link check | `python scripts/ci/check_links.py` (relative links and heading anchors in root `*.md`, `docs/`, `.github/`) |
-| Java placeholder build | `javac` and `java` on `scripts/env-check/HelloWorld.java` |
+| Java rules build and golden replay | `javac` and `java` on the framework-free rules and replay test under `server/rules/` |
 | Godot foundation tests and exports | Godot 4.7.2 imports and tests `game/`, then exports Windows and Linux release builds |
 
 **Godot prerequisites:** the Godot 4.7.2 console binary (set `GODOT` or put it on `PATH`), plus the 4.7.2 export templates. Install the templates from `Godot_v4.7.2-stable_export_templates.tpz` (SHA-512 in `scripts/ci/godot-4.7.2.sha512`) by extracting its `templates/` folder to `%APPDATA%\Godot\export_templates\4.7.2.stable\` (Windows) or `~/.local/share/godot/export_templates/4.7.2.stable/` (Linux).

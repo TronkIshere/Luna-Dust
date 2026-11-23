@@ -43,8 +43,11 @@ jobs:
         run: python scripts/ci/check_links.py
 
   java:
-    name: Java placeholder build
-    runs-on: ubuntu-24.04
+    name: Java rules and golden replay
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -52,12 +55,8 @@ jobs:
         with:
           distribution: temurin
           java-version: "25"
-      - name: Compile scripts/env-check/HelloWorld.java
-        run: |
-          java --version
-          javac -d build/env-check scripts/env-check/HelloWorld.java
-      - name: Run HelloWorld
-        run: java -cp build/env-check HelloWorld
+      - name: Compile and verify the golden replay
+        run: python scripts/ci/validate_local.py --java-only
 
   godot:
     name: Godot foundation tests and exports
