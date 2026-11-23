@@ -183,22 +183,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `research/26-p1-be-e11`)
+- **Status:** IN REVIEW
+- **Started:** 2026-11-23
+- **Branch:** `research/26-p1-be-e11` (prototype), `docs/26-p1-be-e11` (report)
 - **PR:** —
-- **Last verified commit:** —
+- **Last verified commit:** `d9c674d` (prototype). The PR log records report validation.
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/8 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #8 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #8 are open. Do not create a branch.
+- **Work completed:** Disposable prototype and [experiment report](../../research/experiments/E-11.md).
+- **Files changed:** Report and this §M. Prototype is on `research/26-p1-be-e11`. Report is on `docs/26-p1-be-e11`.
+- **Tests run and results:** 100/100 retries, 20/20 refreshes, 100/100 resume hash matches, 20/20 error envelopes. Command and output are in the report.
+- **AC status:** Evidence supplied for all eight criteria. Refresh evidence is a headless execution trace. Reviewer acceptance pending.
+- **Final interfaces and contracts:** Research-only HTTP routes and errors. ADR-09/11 remain open.
+- **Known limitations / remaining work:** No UI, TLS, persistent session state or production identity provider.
+- **Blockers:** #8 and #13 accepted. Review and merge authorization pending.
+- **Decisions made during execution:** Use a loopback fault-injection server and independent Godot state hashes.
+- **Downstream implications:** ADR-09/11 can use retry, refresh and resume findings.
+- **Next exact action:** Review the report, including the refresh trace. On authorized merge, verify closure and notify downstream.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0008.md; the documents in §C
 
 ### Upstream change notices
