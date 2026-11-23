@@ -188,9 +188,9 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/61-p3-rl-05`)
+- **Status:** IN PROGRESS
+- **Started:** 2026-11-24
+- **Branch:** `codex/61-seeded-dungeon`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
@@ -200,10 +200,10 @@ Synchronised from the GitHub issue:
 - **AC status:** 0/6 verified
 - **Final interfaces and contracts:** —
 - **Known limitations / remaining work:** —
-- **Blockers:** #54 open
+- **Blockers:** —
 - **Decisions made during execution:** —
 - **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #54 are open. Do not create a branch.
+- **Next exact action:** Review the 12,000-seed evidence and the graph interface for #63.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0054.md; the documents in §C
 
 ### Upstream change notices

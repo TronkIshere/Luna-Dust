@@ -83,6 +83,8 @@ def java_step():
             and sh(['javac', '--add-modules', 'jdk.httpserver', '-d', str(output), *sources])
             and sh(['java', '-cp', str(output), 'lunadust.rules.GoldenReplayTest'])
             and sh(['java', '-cp', str(output), 'lunadust.rules.CombatRulesTest', str(CONTENT)])
+            and sh(['java', '-cp', str(output), 'lunadust.rules.DungeonGeneratorTest',
+                    str(Path(ROOT) / 'content' / 'p3' / 'dungeon_chunks.json')])
             and sh(['java', '-cp', str(output), 'lunadust.content.ContentCatalogTest', *content_tests, *hashes])
             and sh(['java', '-cp', str(output), 'lunadust.wire.WireContractTest', *wire_tests])
             and sh(['java', '-cp', str(output), 'lunadust.runtime.SessionAuthorityTest',

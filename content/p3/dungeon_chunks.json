@@ -1,0 +1,29 @@
+{
+  "entry": [
+    "gate"
+  ],
+  "passage": [
+    "hall",
+    "vault",
+    "cistern",
+    "ossuary",
+    "cloister",
+    "cellar"
+  ],
+  "objective": [
+    "reliquary",
+    "marker_shrine"
+  ],
+  "extraction": [
+    "rope_lift",
+    "escape_stairs"
+  ],
+  "sealed": [
+    "sealed_crypt",
+    "locked_warden"
+  ],
+  "hidden": [
+    "behind_the_wall",
+    "forgotten_niche"
+  ]
+}
