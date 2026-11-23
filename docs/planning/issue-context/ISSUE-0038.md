@@ -185,7 +185,7 @@ Synchronised from the GitHub issue:
 - **Files changed:** This §M.
 - **Tests run and results:** E-08 reports 5,000 matching replays. No new human observations or minimum-PC measurements have been collected.
 - **AC status:** AC 1 and 3 evidenced. AC 2 and the outstanding E-04/E-06 measurements are deferred to P2 QA under [owner disposition](https://github.com/TronkIshere/Luna-Dust/issues/38#issuecomment-7112467891). The revised gate record is included in the P1 plan and phase status.
-- **Final interfaces and contracts:** —
+- **Final interfaces and contracts:** No interface changes. Individual visual review is accepted for G0. Three measurements carry forward to P2 QA #53.
 - **Known limitations / remaining work:** E-06 ran on AM-1, a higher-spec proxy. E-04's outcome invariance passed, but its feel rating was carried into G0.
 - **Blockers:** None for P1 under the owner disposition. The three pending measurements are required before P2 acceptance.
 - **Decisions made during execution:** —
