@@ -93,7 +93,7 @@ Under option B the contract also covers **what the client submits for validation
 
 **Format and projection decided by the Project Owner on 2026-11-23.** Adopt JSON Schema Draft 2020-12 with closed message types and a viewer-specific projection. [Approval](https://github.com/TronkIshere/Luna-Dust/issues/32#issuecomment-7107564762)
 
-[Contract v0](../../contracts/v0/README.md) covers starting a run, exploration, combat, previews, ordered results, recovery and terminal outcomes. The schema becomes frozen for P2 after client and rules approval. Later revisions follow the change-note process documented in the contract.
+[Contract v0](../../contracts/v0/README.md) covers starting a run, exploration, combat, previews, ordered results, recovery and terminal outcomes. The schema is frozen for P2 with [client and rules approval](https://github.com/TronkIshere/Luna-Dust/pull/190#issuecomment-7107624874). Later revisions follow the documented change-note process.
 
 [E-05](../research/experiments/E-05.md) scanned 25,352 projected payloads with zero unintended leaks and detected both seeded leaks. [E-09](../research/experiments/E-09.md) detected both breaking edits and accepted the optional-field edit. JSON Schema provides an inspectable shared source and explicit negative fixtures. Protocol Buffers would require a Godot integration decision and hand-written DTOs alone would leave schema drift less visible. Closed DTOs constrain shape, while the rules side must still verify that projected fields never contain hidden truth.
 

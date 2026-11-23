@@ -1,6 +1,6 @@
 # Client and rules contract v0
 
-Status: candidate for consuming-owner sign-off. [ADR-03](../../docs/planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-03--clientserver-contract) · [JSON Schema](schema.json)
+Status: frozen for P2. The Project Owner approved v0 for both consuming roles on 2026-11-23. [Sign-off](https://github.com/TronkIshere/Luna-Dust/pull/190#issuecomment-7107624874) · [ADR-03](../../docs/planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-03--clientserver-contract) · [JSON Schema](schema.json)
 
 ## Vertical slice coverage
 
@@ -26,4 +26,4 @@ All payload objects are closed. The server sends stable error codes and a retrya
 
 ## Versioning and change notes
 
-Freeze v0 after sign-off by the client and rules consuming roles. Record the old/new contract version, affected messages and issues, compatibility impact, migration and positive/negative tests in a change-note PR. Both consuming roles approve changes. Update the affected issue contexts and run both Godot and Java contract checks before merge once those consumers exist. [Repository shared-contract policy](../../docs/planning/execution/GITHUB_WORKFLOW.md#8-shared-contracts-coordinating-conflicting-changes)
+Record the old/new contract version, affected messages and issues, compatibility impact, migration and positive/negative tests in a change-note PR. Both consuming roles approve changes. Update the affected issue contexts and run both Godot and Java contract checks before merge once those consumers exist. [Repository shared-contract policy](../../docs/planning/execution/GITHUB_WORKFLOW.md#8-shared-contracts-coordinating-conflicting-changes)
