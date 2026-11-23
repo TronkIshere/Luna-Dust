@@ -170,19 +170,19 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `research/27-p1-sol-e12`)
+- **Status:** IN REVIEW
+- **Started:** 2026-11-23
+- **Branch:** `research/27-p1-sol-e12` (prototype), `docs/27-p1-sol-e12` (report)
 - **PR:** —
-- **Last verified commit:** —
+- **Last verified commit:** Prototype `1d68d80`. See report PR for the validation commit.
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/8 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #8 open
+- **Work completed:** Implemented and measured a nine-state in-memory mock. Compared with the R-5 research PR.
+- **Files changed:** [E-12 report](../../research/experiments/E-12.md) and this §M. Prototype is on the research branch.
+- **Tests run and results:** `python research/e12/mock_chain.py`, 1,200 runs, zero duplicate effects, all nine states logged and queried.
+- **AC status:** Evidence supplied in the report. Acceptance of the R-5 comparison depends on #14.
+- **Final interfaces and contracts:** Research-only status, intent key and attempt identifier. ADR-10 remains open.
+- **Known limitations / remaining work:** No persistent storage, runtime/network behavior or concurrent worker model.
+- **Blockers:** #8 accepted. #14 must be accepted before E-12 completion. Review and merge authorization pending.
 - **Decisions made during execution:** —
 - **Downstream implications:** —
 - **Next exact action:** Wait: hard prerequisites #8 are open. Do not create a branch.
