@@ -162,22 +162,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `docs/35-p1-adr-07`)
-- **PR:** —
+- **Status:** IN REVIEW
+- **Started:** 2026-11-23
+- **Branch:** `docs/35-p1-adr-07`
+- **PR:** [#183](https://github.com/TronkIshere/Luna-Dust/pull/183)
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/5 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #23 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #23 are open. Do not create a branch.
+- **Work completed:** [ADR-07 decision](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-07-part-1-decision-and-evidence) records the PRNG, rounding rules and ordered replay checks.
+- **Files changed:** Architecture decision register, decisions register and this §M.
+- **Tests run and results:** Repository validation evidence in the PR.
+- **AC status:** Evidence for all five criteria supplied. Reviewer acceptance pending.
+- **Final interfaces and contracts:** Per-accepted-command xorshift32. Integer division truncates toward zero. Golden replays compare ordered commands and events as well as state.
+- **Known limitations / remaining work:** E-08 measured state hashing. P2 will add the ordered checks and their negative controls.
+- **Blockers:** #23 accepted. PR review and specific merge authorization pending.
+- **Decisions made during execution:** The Project Owner approved ADR-07 part 1 on 2026-11-23. [Approval record](https://github.com/TronkIshere/Luna-Dust/issues/35#issuecomment-7107161704)
+- **Downstream implications:** P2 can build reproducible fixtures. The P5 settlement decision remains open.
+- **Next exact action:** Review and merge the ADR-07 PR under the repository workflow. Verify closure and notify downstream issues.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0023.md; the documents in §C
 
 ### Upstream change notices

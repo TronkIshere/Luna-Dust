@@ -52,7 +52,7 @@
 | D-13 | No NPC buyback of loot | Evidence point: P5 (economy) | Economy | |
 | D-14 | Cost-relative reward scaling | Evidence point: P4–P6 tuning | Economy | |
 | D-21 | Weeks advance per expedition | Evidence point: P3–P4 | Hub | |
-| D-26 | Deterministic per-action RNG | Evidence point: end of P1 (ADR-07, E-08) | Rules layer | Commit-reveal/replay verifier **deferred** to the chain phase |
+| D-26 | Deterministic per-action RNG | Decided 2026-11-23 by the Project Owner. Per-accepted-command xorshift32, integer arithmetic and ordered golden replay checks. [Approval](https://github.com/TronkIshere/Luna-Dust/issues/35#issuecomment-7107161704) | Rules layer | Commit-reveal/replay verifier **deferred** to the chain phase |
 | D-36 | 640×360, 16 px tiles, staged combat view | Evidence point: G0 (E-06) | Art | Final art direction is the team's |
 | D-35 | Daily allowance as Bound Dust (with OQ-10) | Deferred | Economy | Only once LD has trade value |
 | ~~D-23~~ | ~~C# client and Rules Engine~~ | **Withdrawn** → ADR-01/02 | | Conflicts with C-13 |
