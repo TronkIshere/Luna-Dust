@@ -1,0 +1,6 @@
+PASS data-only light (1000 runs each): base=92 modified=78
+PASS data-only weights (1000 runs each): baseline foe=511 modified foe=747
+PASS late activation unchanged: 1000/1000
+PASS pinned replay identity: 1000/1000
+seed 1 baseline: a17dcc67b5ef9a338209100fced38fdfb35874915b9abc998037ab998002d7f2
+seed 1 modified: 52abb4fef41a4742521c44de8432e0c012523191bd3223191f9ec29e3e25ff4b
