@@ -230,3 +230,7 @@ Mainnet token launch · token supply and allocation · large-scale economy simul
 ### ADR-05 P1 decision record
 
 2026-11-23 · Project Owner. Bundle a Java process for the prototype and use HTTP/JSON request-response over loopback. Keep online transport for P5. [Approval](https://github.com/TronkIshere/Luna-Dust/issues/34#issuecomment-7107509951) · [Decision details](planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-05-decision-and-evidence)
+
+### ADR-10 P1 decision record
+
+2026-11-23 · Project Owner. Use a Java BlockchainPort behind a transactional outbox with a deterministic mock and an optional local-validator adapter. Gameplay remains fully playable with the adapter disabled. [Approval](https://github.com/TronkIshere/Luna-Dust/issues/36#issuecomment-7107520497) · [Decision details](planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-10-decision-and-evidence)
