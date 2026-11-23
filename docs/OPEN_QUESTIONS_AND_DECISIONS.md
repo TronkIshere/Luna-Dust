@@ -42,7 +42,7 @@ ADR-03 format and projection were approved on 2026-11-23. The [contract v0](../c
 |----|----------|-------|---------|------|
 | D-31 | Canto content packs, stable namespaced IDs, server-side activation | Evidence point: E-16, before P6 | Architecture, saves | ADR-04 part 2 |
 | D-32 | Canon tiers and a team-owned Canon Bible | Evidence point: before P6 | Narrative process | Who canonises is OQ-39 |
-| D-33 | World Director events as data from a modifier vocabulary, pinned at Embark | Evidence point: P2 (ADR-12, E-15) | Rules layer, live ops | First hooks only in P2 |
+| D-33 | World Director events as data from a modifier vocabulary, pinned at Embark | Decided 2026-11-24 under [owner approval](https://github.com/TronkIshere/Luna-Dust/issues/54#issuecomment-7113038037) after [E-15](research/experiments/E-15.md) | Rules layer, live ops | [ADR-12](planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-12--world-director-modifier-hook-shape) selects light decay only for P2. |
 | D-34 | Canto I envelope: 1 hub, 1 region, 3–4 classes, 6–8 enemies, 1 mini-boss + 1 boss | Evidence point: P6 entry | Roadmap | A planning estimate |
 | D-01 | Original working class names and the prototype four (with OQ-01) | Evidence point: P3–P4 | Prototype content | Team may rename |
 | D-03 | Stress 75–99 = "Fraying" | Evidence point: P3–P4 | Stress | |
