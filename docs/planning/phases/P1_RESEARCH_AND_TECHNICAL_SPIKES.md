@@ -140,6 +140,6 @@ Experiment-specific tests as agreed in [#8](https://github.com/TronkIshere/Luna-
 
 ## 10. Phase closure
 
-[#39](https://github.com/TronkIshere/Luna-Dust/issues/39) `P1-GATE-01` accepted with links to every report, decision record and the baseline. Closed issues alone do not close P1. The decision-consistency integration ([#37](https://github.com/TronkIshere/Luna-Dust/issues/37) `P1-INT-01`) and G0 ([#38](https://github.com/TronkIshere/Luna-Dust/issues/38) `P1-GATE-G0`) must pass.
+**Closure record — 2026-11-24:** The Project Owner accepted the [architecture baseline](../ARCHITECTURE_BASELINE.md) and the G0 disposition below. [Closure evidence for #39](../issue-context/ISSUE-0039.md#m-execution-and-handoff-state) links every experiment, the baseline, and the prerequisites. P2 QA owns the three deferred measurements.
 
 **G0 record — 2026-11-24:** Accepted for P1 with explicit deferrals by the Project Owner. Individual visual review passed distinctness and lighting. E-04 has individual owner feedback. E-08 reproduced the golden replay in 5,000 runs. Combat readability with unfamiliar viewers, scored combat feel and minimum-target-PC performance move to #53 before P2 gate #54. Their results remain unmeasured. [G0 record](../issue-context/ISSUE-0038.md#m-execution-and-handoff-state) · [Owner disposition](https://github.com/TronkIshere/Luna-Dust/issues/38#issuecomment-7112467891) · [P2 QA handoff](https://github.com/TronkIshere/Luna-Dust/issues/53#issuecomment-7112468538)

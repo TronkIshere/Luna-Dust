@@ -225,23 +225,32 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `docs/39-p1-gate-01`)
+- **Status:** IN REVIEW
+- **Started:** 2026-11-24
+- **Branch:** `docs/39-p1-gate-01`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/7 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #10 open, #11 open, #12 open, #13 open, #14 open, #26 open, #37 open, #38 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #10, #11, #12, #13, #14, #26, #37, #38 are open. Do not create a branch.
+- **Work completed:** Compiled exit evidence, recorded G0 merge, and updated the P1 phase status to DONE.
+- **Files changed:** Phase status, P1 plan and issue context §M for #38 and #39.
+- **Tests run and results:** G0 master passed 5/5 local checks. See closure PR for gate revision validation.
+- **AC status:** P1 accepted by the Project Owner with explicit G0 deferrals. See evidence below.
+- **Final interfaces and contracts:** Accepted architecture baseline, frozen JSON Schema v0 and format v0 (Java gameplay JSON, Godot presentation Resources).
+- **Known limitations / remaining work:** P2 QA #53 must collect unfamiliar-viewer readability, combat feel scores and target-PC measurements before #54.
+- **Blockers:** All eight hard prerequisites are closed. The Phase 1 milestone contained only this gate when the closure record was prepared.
+- **Decisions made during execution:** Project Owner accepted P1 with the documented G0 deferrals. [Owner disposition](https://github.com/TronkIshere/Luna-Dust/issues/38#issuecomment-7112467891)
+- **Downstream implications:** P2 can be considered for entry. Its runtime integration remains required in #52 and G0 deferrals in #53.
+- **Next exact action:** Merge the P1 closure record and verify the milestone has no open issues.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0010.md, ISSUE-0011.md, ISSUE-0012.md, ISSUE-0013.md, ISSUE-0014.md, ISSUE-0026.md, ISSUE-0037.md, ISSUE-0038.md; the documents in §C
+
+### Phase 1 exit evidence
+
+- References: [#9 verification](ISSUE-0009.md#m-execution-and-handoff-state) and [verified reference register](../RESEARCH_AND_REFERENCE_PLAN.md#4-research-areas-and-references).
+- Six-field experiment reports: [E-01](../../research/experiments/E-01.md) · [E-02](../../research/experiments/E-02.md) · [E-03](../../research/experiments/E-03.md) · [E-04](../../research/experiments/E-04.md) · [E-05](../../research/experiments/E-05.md) · [E-06](../../research/experiments/E-06.md) · [E-07](../../research/experiments/E-07.md) · [E-08](../../research/experiments/E-08.md) · [E-09](../../research/experiments/E-09.md) · [E-10](../../research/experiments/E-10.md) · [E-11](../../research/experiments/E-11.md) · [E-12](../../research/experiments/E-12.md) · [E-13](../../research/experiments/E-13.md) · [E-14](../../research/experiments/E-14.md).
+- Decisions and contract: [ADR register](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md), [accepted baseline](../ARCHITECTURE_BASELINE.md) and [frozen v0](../../../contracts/v0/README.md). ADR-08 remains tentative.
+- Integration and replay: [#37 baseline merge](https://github.com/TronkIshere/Luna-Dust/pull/192) and [E-08 replay result](../../research/experiments/E-08.md#41-results-raw-output-json), 5,000 runs with zero mismatches.
+- G0 and P1 status: [G0 record](ISSUE-0038.md#m-execution-and-handoff-state) and [phase status](../PHASE_STATUS.md). The Project Owner accepted the individual review and moved three unmeasured items to [P2 QA #53](https://github.com/TronkIshere/Luna-Dust/issues/53#issuecomment-7112468538).
+- Milestone: #39 was the sole open issue at review. The closure PR links #39 for automatic closure.
 
 ### Upstream change notices
 

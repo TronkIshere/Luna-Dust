@@ -175,22 +175,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN REVIEW
+- **Status:** DONE
 - **Started:** 2026-11-23
 - **Branch:** `docs/38-p1-gate-g0`
 - **PR:** [#184](https://github.com/TronkIshere/Luna-Dust/pull/184)
-- **Last verified commit:** —
-- **Merged commit:** —
+- **Last verified commit:** `a0a85b5` on master, 5/5 local checks.
+- **Merged commit:** [`a0a85b5`](https://github.com/TronkIshere/Luna-Dust/commit/a0a85b5176f538501e58fff143654846103c52fe)
 - **Work completed:** Collated linked G0 evidence, prepared the collection checklist and recorded the Project Owner's individual visual review and E-04 feedback below.
 - **Files changed:** This §M.
 - **Tests run and results:** E-08 reports 5,000 matching replays. No new human observations or minimum-PC measurements have been collected.
 - **AC status:** AC 1 and 3 evidenced. AC 2 and the outstanding E-04/E-06 measurements are deferred to P2 QA under [owner disposition](https://github.com/TronkIshere/Luna-Dust/issues/38#issuecomment-7112467891). The revised gate record is included in the P1 plan and phase status.
 - **Final interfaces and contracts:** —
 - **Known limitations / remaining work:** E-06 ran on AM-1, a higher-spec proxy. E-04's outcome invariance passed, but its feel rating was carried into G0.
-- **Blockers:** #19, #21 and #23 are closed. Review and merge the G0 record. The three pending measurements are required before P2 acceptance.
+- **Blockers:** None for P1 under the owner disposition. The three pending measurements are required before P2 acceptance.
 - **Decisions made during execution:** —
 - **Downstream implications:** —
-- **Next exact action:** Merge the G0 disposition, then close P1 through #39. Collect the deferred evidence in #53.
+- **Next exact action:** Collect the deferred evidence in #53 before accepting P2.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0019.md, ISSUE-0021.md, ISSUE-0023.md; the documents in §C
 
 ### G0 evidence collection
