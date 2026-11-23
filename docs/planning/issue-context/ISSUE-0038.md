@@ -181,7 +181,7 @@ Synchronised from the GitHub issue:
 - **PR:** [#184](https://github.com/TronkIshere/Luna-Dust/pull/184)
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** Collated linked G0 evidence, prepared the collection checklist and recorded the Project Owner's individual visual review below.
+- **Work completed:** Collated linked G0 evidence, prepared the collection checklist and recorded the Project Owner's individual visual review and E-04 feedback below.
 - **Files changed:** This §M.
 - **Tests run and results:** E-08 reports 5,000 matching replays. No new human observations or minimum-PC measurements have been collected.
 - **AC status:** AC 1 PASS by the Project Owner acting as creative lead. AC 3 evidence available. AC 2, 5 and 6 remain pending. AC 4 is conditional on a recorded failure.
@@ -218,6 +218,15 @@ Individual review of the [E-06 captures](../../research/experiments/E-06.md) and
 - **Occlusion:** effects may obscure characters or enemies. Confirm the acceptable degree of obscuration in staged combat, especially with a low torch. E-06 already shows a column shadow partially covering an enemy and Pitch masking a large character outside the light.
 
 **Creative distinctness: PASS.** On 2026-11-24, the Project Owner accepted the visual direction for G0. The team rubric and moving-build checks are tracked separately.
+
+### Project Owner combat review — 2026-11-24
+
+The Project Owner understood the E-04 combat presentation and found the rest of the prototype satisfactory apart from the requested impact feedback. This is an individual owner observation. The unfamiliar-viewer results and combat feel scores remain pending.
+
+- **Attack feedback:** The attack-state sprite change and lunge read correctly. Add a slight screen tilt and a brief shake to emphasize the impact of a damaging hit.
+- **Staged formation:** The game should display four party slots and four enemy slots at once. A large controllable character or large enemy can occupy two slots on its side.
+- **Turn-based input:** Space is an E-04 test shortcut. In the game, the player clicks a skill and then selects its target. Skills can attack, apply buffs or apply debuffs.
+- **Performance expectation:** The owner expects the finished game to run on ordinary PCs and sees low performance risk. No new minimum-target-PC result was supplied. The existing E-06 proxy measurement and its hardware limitation still apply.
 
 ### Upstream change notices
 
