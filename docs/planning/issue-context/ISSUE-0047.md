@@ -191,9 +191,9 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/47-p2-rl-02`)
+- **Status:** IN PROGRESS
+- **Started:** 2026-11-24
+- **Branch:** `codex/47-combat-rules`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
@@ -203,10 +203,10 @@ Synchronised from the GitHub issue:
 - **AC status:** 0/6 verified
 - **Final interfaces and contracts:** —
 - **Known limitations / remaining work:** —
-- **Blockers:** #45 open, #46 open
+- **Blockers:** —
 - **Decisions made during execution:** —
 - **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #45, #46 are open. Do not create a branch.
+- **Next exact action:** Reproduce the victory and defeat golden traces on Windows and Linux.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0045.md, ISSUE-0046.md; the documents in §C
 
 ### Upstream change notices
