@@ -173,22 +173,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN REVIEW
+- **Status:** DONE
 - **Started:** 2026-11-23
 - **Branch:** `docs/33-p1-adr-04`
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
+- **PR:** [#187](https://github.com/TronkIshere/Luna-Dust/pull/187)
+- **Last verified commit:** `fee5d5c0c7f71d8a314c4718e40c86a37b341e29` (combined master, 5/5 local checks).
+- **Merged commit:** [`51f94b6`](https://github.com/TronkIshere/Luna-Dust/commit/51f94b6eb9bba426c15341b64b23ab3e89262b56)
 - **Work completed:** [Decision and evidence](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-04-decision-and-evidence).
 - **Files changed:** Both decision registers and this handoff.
 - **Tests run and results:** See the PR for the full local validation.
-- **AC status:** Evidence supplied for 5 criteria. Reviewer acceptance pending.
-- **Final interfaces and contracts:** —
+- **AC status:** Accepted under the recorded owner decision and AI-assisted review instruction.
+- **Final interfaces and contracts:** JSON gameplay definitions for Java; Godot Resources for presentation, joined by stable IDs.
 - **Known limitations / remaining work:** —
-- **Blockers:** PR review and merge pending.
+- **Blockers:** None for this issue.
 - **Decisions made during execution:** Use versioned JSON for authoritative gameplay definitions and Godot Resources for presentation, joined by stable content IDs. [Owner approval](https://github.com/TronkIshere/Luna-Dust/issues/33#issuecomment-7107499560)
 - **Downstream implications:** —
-- **Next exact action:** Review the evidence and merge the approved decision before starting dependent work.
+- **Next exact action:** Use the accepted decision when integrating the Phase 1 baseline.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0017.md, ISSUE-0030.md; the documents in §C
 
 ### Upstream change notices
