@@ -218,3 +218,7 @@ Mainnet token launch · token supply and allocation · large-scale economy simul
 | Settlement bugs (wrongful deaths, burns) | Effectively-once design, chaos tests, deterministic replay |
 | Blockchain stigma, storefront bans | Chain optional and late (OQ-05) |
 | Regulatory exposure | No token without G3/G4 and a legal review |
+
+### ADR-02 P1 decision record
+
+2026-11-23 · Project Owner. Use typed GDScript throughout the P1/P2 Godot client. A C# module requires a new recorded exception with measured benefit and supported export targets. [Approval](https://github.com/TronkIshere/Luna-Dust/issues/31#issuecomment-7107489158) · [Decision details](planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-02-decision-and-evidence)
