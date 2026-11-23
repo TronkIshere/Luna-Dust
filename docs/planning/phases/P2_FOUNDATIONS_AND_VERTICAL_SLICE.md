@@ -12,7 +12,7 @@
 | Why it exists | A thin end-to-end slice validates the chosen architecture before feature volume grows |
 | Expected outcomes | One fight, end-to-end, reproducible and extensible through data |
 | Entry criteria | [#39](https://github.com/TronkIshere/Luna-Dust/issues/39) `P1-GATE-01` accepted (ADR-01…05 recorded, contract v0, format v0). **Exception:** [#44](https://github.com/TronkIshere/Luna-Dust/issues/44) `P2-ART-01` may start after G0 ([#38](https://github.com/TronkIshere/Luna-Dust/issues/38) `P1-GATE-G0`), because the art pipeline does not depend on the rules architecture. |
-| Exit criteria | Slice runs on two machines. Replay reproduces the state hash. The outcome authority per ADR-01 is verified by tests. Visuals don't change outcomes. Data-only extension works. One modifier works. |
+| Exit criteria | Slice runs on Windows and Linux. AM-1 supplied both platform runs. Independent clean machines remain [#209](https://github.com/TronkIshere/Luna-Dust/issues/209) under the owner disposition. Replay reproduces the state hash. The outcome authority per ADR-01 is verified by tests. Visuals don't change outcomes. Data-only extension works. One modifier works. |
 | Phase-level acceptance | [#53](https://github.com/TronkIshere/Luna-Dust/issues/53) `P2-QA-01` then [#54](https://github.com/TronkIshere/Luna-Dust/issues/54) `P2-GATE-01` |
 | Definition of Done | IP-1 ([#52](https://github.com/TronkIshere/Luna-Dust/issues/52) `P2-INT-01`) accepted, validation report accepted, contract v1 frozen for P3 |
 
@@ -109,3 +109,15 @@ Merge conditions: every PR keeps contract tests green on both sides. Contract ch
 ## 10. Phase closure
 
 [#54](https://github.com/TronkIshere/Luna-Dust/issues/54) `P2-GATE-01` accepted with: IP-1 recordings, replay and invariance evidence, data-only extension proof, the modifier demo, and contract v1 frozen. Closing component issues is not sufficient without IP-1 and [#53](https://github.com/TronkIshere/Luna-Dust/issues/53) `P2-QA-01`.
+
+### 10.1 Closure record — 2026-11-24
+
+| Criterion | Disposition |
+|---|---|
+| Packaged IP-1 | [Accepted](evidence/P2_IP1_VALIDATION.md). Four outcome runs cover Windows and Ubuntu/WSL. |
+| Replay and presentation invariance | [Accepted](evidence/P2_SLICE_VALIDATION.md). Twenty distinct recorded runs reproduced. Normal, off and skip have identical outputs. |
+| Authority, data-only extension, light modifier | [Accepted](evidence/P2_SLICE_VALIDATION.md) under owner delegation for both roles. |
+| Wire v1 | [Frozen for P3](../../../contracts/v1/README.md) after actual packaged compatibility and both consumer suites. |
+| External observations and independent hardware | Open in [#197](https://github.com/TronkIshere/Luna-Dust/issues/197) and [#209](https://github.com/TronkIshere/Luna-Dust/issues/209), with [owner disposition](https://github.com/TronkIshere/Luna-Dust/issues/54#issuecomment-7113038037). |
+
+All P2 component issues and QA were closed before gate processing. The gate closes with this record. The milestone can close once GitHub confirms no open P2 issues.

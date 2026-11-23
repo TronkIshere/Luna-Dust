@@ -166,9 +166,9 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `docs/54-p2-gate-01`)
+- **Status:** IN REVIEW
+- **Started:** 2026-11-24
+- **Branch:** `codex/54-close-phase-2`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
@@ -178,10 +178,10 @@ Synchronised from the GitHub issue:
 - **AC status:** 0/5 verified
 - **Final interfaces and contracts:** —
 - **Known limitations / remaining work:** —
-- **Blockers:** #53 open
+- **Blockers:** —
 - **Decisions made during execution:** —
 - **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #53 are open. Do not create a branch.
+- **Next exact action:** Verify the gate PR, then close the milestone after zero open issues are confirmed.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0053.md; the documents in §C
 
 ### Upstream change notices

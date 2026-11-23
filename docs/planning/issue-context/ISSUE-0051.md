@@ -187,22 +187,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN PROGRESS
+- **Status:** DONE
 - **Started:** 2026-11-24
 - **Branch:** `codex/51-local-runtime-package`
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
+- **PR:** [#210](https://github.com/TronkIshere/Luna-Dust/pull/210)
+- **Last verified commit:** `d91177e` (PR head)
+- **Merged commit:** `0ae5dfd5b595a0c9624fe77c9bfd0b98e898540b`
+- **Work completed:** Native packaged runtime and lifecycle smoke passed on both platforms. Independent machines remain in #209.
 - **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/6 verified
+- **Tests run and results:** [PR-head validation](https://github.com/TronkIshere/Luna-Dust/pull/210#issuecomment-7114611333); [merge receipt](https://github.com/TronkIshere/Luna-Dust/issues/51#issuecomment-7114636689), 5/5 local checks.
+- **AC status:** Applicable criteria accepted. [Disposition and evidence](https://github.com/TronkIshere/Luna-Dust/pull/210#issuecomment-7114611333).
 - **Final interfaces and contracts:** —
 - **Known limitations / remaining work:** —
 - **Blockers:** —
 - **Decisions made during execution:** —
 - **Downstream implications:** —
-- **Next exact action:** Verify native packages, measure readiness and record the independent-machine follow-up.
+- **Next exact action:** No action on the closed issue. Follow its downstream or open follow-up links.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0034.md, ISSUE-0040.md, ISSUE-0045.md; the documents in §C
 
 ### Upstream change notices

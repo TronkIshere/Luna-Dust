@@ -173,22 +173,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN PROGRESS
+- **Status:** DONE
 - **Started:** 2026-11-24
 - **Branch:** `codex/53-vertical-slice-qa`
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
+- **PR:** [#212](https://github.com/TronkIshere/Luna-Dust/pull/212)
+- **Last verified commit:** `a549fe2` (PR head)
+- **Merged commit:** `274079fdd6deba666a801a00bab7c7b029d3a221`
+- **Work completed:** Twenty packaged replays, presentation invariance, data-only fight and modifier verified. #197 and #209 remain open.
 - **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/6 verified
+- **Tests run and results:** [PR-head validation](https://github.com/TronkIshere/Luna-Dust/pull/212#issuecomment-7115001791); [merge receipt](https://github.com/TronkIshere/Luna-Dust/issues/53#issuecomment-7115026000), 5/5 local checks.
+- **AC status:** Applicable criteria accepted. [Disposition and evidence](https://github.com/TronkIshere/Luna-Dust/pull/212#issuecomment-7115001791).
 - **Final interfaces and contracts:** —
 - **Known limitations / remaining work:** —
 - **Blockers:** —
 - **Decisions made during execution:** —
 - **Downstream implications:** —
-- **Next exact action:** Review the packaged QA measurements and baseline restoration, then hand evidence to #54.
+- **Next exact action:** No action on the closed issue. Follow its downstream or open follow-up links.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0050.md, ISSUE-0052.md; the documents in §C
 
 ### Upstream change notices

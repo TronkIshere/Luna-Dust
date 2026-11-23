@@ -180,22 +180,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN PROGRESS
+- **Status:** DONE
 - **Started:** 2026-11-24
 - **Branch:** `codex/46-content-pipeline`
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
+- **PR:** [#204](https://github.com/TronkIshere/Luna-Dust/pull/204)
+- **Last verified commit:** `eceba79` (PR head)
+- **Merged commit:** `b8b22694aba77194e7250dfd71c7202c7a97fa9c`
+- **Work completed:** Shared content loader and shape/ID checks; the alternate pack played in #53.
 - **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/6 verified
+- **Tests run and results:** [PR-head validation](https://github.com/TronkIshere/Luna-Dust/pull/204#issuecomment-7113972385); [merge receipt](https://github.com/TronkIshere/Luna-Dust/issues/46#issuecomment-7114004513), 5/5 local checks.
+- **AC status:** Applicable criteria accepted. [Disposition and evidence](https://github.com/TronkIshere/Luna-Dust/pull/204#issuecomment-7113972385).
 - **Final interfaces and contracts:** —
 - **Known limitations / remaining work:** —
 - **Blockers:** —
 - **Decisions made during execution:** —
 - **Downstream implications:** —
-- **Next exact action:** Verify the same pack hashes on both sides and link packaged data-only gameplay evidence in #53.
+- **Next exact action:** No action on the closed issue. Follow its downstream or open follow-up links.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0039.md; the documents in §C
 
 ### Upstream change notices
