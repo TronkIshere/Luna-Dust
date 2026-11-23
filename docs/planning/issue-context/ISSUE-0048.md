@@ -215,7 +215,7 @@ Synchronised from the GitHub issue:
 - **Files changed:** —
 - **Tests run and results:** [PR-head validation](https://github.com/TronkIshere/Luna-Dust/pull/208#issuecomment-7114422276); [merge receipt](https://github.com/TronkIshere/Luna-Dust/issues/48#issuecomment-7114452874), 5/5 local checks.
 - **AC status:** Applicable criteria accepted. [Disposition and evidence](https://github.com/TronkIshere/Luna-Dust/pull/208#issuecomment-7114422276).
-- **Final interfaces and contracts:** —
+- **Final interfaces and contracts:** Contract v1 adds public light to the active views. Both consumers validate the same closed DTO shapes.
 - **Known limitations / remaining work:** —
 - **Blockers:** —
 - **Decisions made during execution:** —

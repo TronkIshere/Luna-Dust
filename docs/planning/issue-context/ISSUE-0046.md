@@ -190,7 +190,7 @@ Synchronised from the GitHub issue:
 - **Files changed:** —
 - **Tests run and results:** [PR-head validation](https://github.com/TronkIshere/Luna-Dust/pull/204#issuecomment-7113972385); [merge receipt](https://github.com/TronkIshere/Luna-Dust/issues/46#issuecomment-7114004513), 5/5 local checks.
 - **AC status:** Applicable criteria accepted. [Disposition and evidence](https://github.com/TronkIshere/Luna-Dust/pull/204#issuecomment-7113972385).
-- **Final interfaces and contracts:** —
+- **Final interfaces and contracts:** ContentCatalog and ContentPresentation share SHA-256 and stable IDs, with Java owning gameplay values.
 - **Known limitations / remaining work:** —
 - **Blockers:** —
 - **Decisions made during execution:** —

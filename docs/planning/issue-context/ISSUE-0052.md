@@ -234,7 +234,7 @@ Synchronised from the GitHub issue:
 - **Files changed:** —
 - **Tests run and results:** [PR-head validation](https://github.com/TronkIshere/Luna-Dust/pull/211#issuecomment-7114891528); [merge receipt](https://github.com/TronkIshere/Luna-Dust/issues/52#issuecomment-7114915189), 5/5 local checks.
 - **AC status:** Applicable criteria accepted. [Disposition and evidence](https://github.com/TronkIshere/Luna-Dust/pull/211#issuecomment-7114891528).
-- **Final interfaces and contracts:** —
+- **Final interfaces and contracts:** The Windows and Linux packages execute the full session through contract v1 and record authority replay traces.
 - **Known limitations / remaining work:** —
 - **Blockers:** —
 - **Decisions made during execution:** —

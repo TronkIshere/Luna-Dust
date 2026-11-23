@@ -183,7 +183,7 @@ Synchronised from the GitHub issue:
 - **Files changed:** —
 - **Tests run and results:** [PR-head validation](https://github.com/TronkIshere/Luna-Dust/pull/212#issuecomment-7115001791); [merge receipt](https://github.com/TronkIshere/Luna-Dust/issues/53#issuecomment-7115026000), 5/5 local checks.
 - **AC status:** Applicable criteria accepted. [Disposition and evidence](https://github.com/TronkIshere/Luna-Dust/pull/212#issuecomment-7115001791).
-- **Final interfaces and contracts:** —
+- **Final interfaces and contracts:** The validation report and structured results reference the accepted v1 integration and ADR-12 proof.
 - **Known limitations / remaining work:** —
 - **Blockers:** —
 - **Decisions made during execution:** —

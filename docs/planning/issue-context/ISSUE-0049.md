@@ -202,7 +202,7 @@ Synchronised from the GitHub issue:
 - **Files changed:** —
 - **Tests run and results:** [PR-head validation](https://github.com/TronkIshere/Luna-Dust/pull/206#issuecomment-7114207448); [merge receipt](https://github.com/TronkIshere/Luna-Dust/issues/49#issuecomment-7114234466), 5/5 local checks.
 - **AC status:** Applicable criteria accepted. [Disposition and evidence](https://github.com/TronkIshere/Luna-Dust/pull/206#issuecomment-7114207448).
-- **Final interfaces and contracts:** —
+- **Final interfaces and contracts:** Research modifier uses immutable settings pinned at Embark. The source remains on its experiment branch.
 - **Known limitations / remaining work:** —
 - **Blockers:** —
 - **Decisions made during execution:** —
