@@ -173,7 +173,7 @@ Synchronised from the GitHub issue:
 - **Files changed:** —
 - **Tests run and results:** [PR-head validation](https://github.com/TronkIshere/Luna-Dust/pull/207#issuecomment-7114284684); [merge receipt](https://github.com/TronkIshere/Luna-Dust/issues/50#issuecomment-7114308175), 5/5 local checks.
 - **AC status:** Applicable criteria accepted. [Disposition and evidence](https://github.com/TronkIshere/Luna-Dust/pull/207#issuecomment-7114284684).
-- **Final interfaces and contracts:** —
+- **Final interfaces and contracts:** ADR-12 defines world-modifier-v1 and the light_decay_per_move hook pinned at Embark.
 - **Known limitations / remaining work:** —
 - **Blockers:** —
 - **Decisions made during execution:** —

@@ -197,7 +197,7 @@ Synchronised from the GitHub issue:
 - **Files changed:** —
 - **Tests run and results:** [PR-head validation](https://github.com/TronkIshere/Luna-Dust/pull/210#issuecomment-7114611333); [merge receipt](https://github.com/TronkIshere/Luna-Dust/issues/51#issuecomment-7114636689), 5/5 local checks.
 - **AC status:** Applicable criteria accepted. [Disposition and evidence](https://github.com/TronkIshere/Luna-Dust/pull/210#issuecomment-7114611333).
-- **Final interfaces and contracts:** —
+- **Final interfaces and contracts:** LocalRuntime manages bundled Java and private loopback readiness, health and shutdown.
 - **Known limitations / remaining work:** —
 - **Blockers:** —
 - **Decisions made during execution:** —

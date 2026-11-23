@@ -201,7 +201,7 @@ Synchronised from the GitHub issue:
 - **Files changed:** —
 - **Tests run and results:** [PR-head validation](https://github.com/TronkIshere/Luna-Dust/pull/205#issuecomment-7114120623); [merge receipt](https://github.com/TronkIshere/Luna-Dust/issues/47#issuecomment-7114144208), 5/5 local checks.
 - **AC status:** Applicable criteria accepted. [Disposition and evidence](https://github.com/TronkIshere/Luna-Dust/pull/205#issuecomment-7114120623).
-- **Final interfaces and contracts:** —
+- **Final interfaces and contracts:** Battle owns seeded initiative, ranks, hit previews, turn resolution, Last Breath and death.
 - **Known limitations / remaining work:** —
 - **Blockers:** —
 - **Decisions made during execution:** —

@@ -166,22 +166,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN REVIEW
+- **Status:** DONE
 - **Started:** 2026-11-24
 - **Branch:** `codex/54-close-phase-2`
-- **PR:** —
+- **PR:** [Initial gate publication #213](https://github.com/TronkIshere/Luna-Dust/pull/213). The repair and final receipt are linked in [#54](https://github.com/TronkIshere/Luna-Dust/issues/54).
 - **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
+- **Merged commit:** `50ee665cbcbb21ee28d9b582b031e74f7a96ed3d` (gate publication)
+- **Work completed:** Phase 2 gate evidence, version freeze and completion receipts.
 - **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/5 verified
-- **Final interfaces and contracts:** —
+- **Tests run and results:** [IP-1](../phases/evidence/P2_IP1_VALIDATION.md) and [QA](../phases/evidence/P2_SLICE_VALIDATION.md) passed. The first gate PR's offline context error and the corrected local validation are linked from #54.
+- **AC status:** Gate requirements, evidence and approved follow-ups are recorded in the [phase closure note](../phases/P2_FOUNDATIONS_AND_VERTICAL_SLICE.md#101-closure-record--2026-11-24).
+- **Final interfaces and contracts:** [Contract v1](../../../contracts/v1/README.md) is frozen for P3. Change notes remain required.
 - **Known limitations / remaining work:** —
 - **Blockers:** —
 - **Decisions made during execution:** —
 - **Downstream implications:** —
-- **Next exact action:** Verify the gate PR, then close the milestone after zero open issues are confirmed.
+- **Next exact action:** Phase 3 uses the frozen v1 baseline. Collect external QA in #197 and #209.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0053.md; the documents in §C
 
 ### Upstream change notices
