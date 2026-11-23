@@ -105,6 +105,8 @@ Under option B the contract also covers **what the client submits for validation
 
 [Contract v0](../../contracts/v0/README.md) covers starting a run, exploration, combat, previews, ordered results, recovery and terminal outcomes. The schema is frozen for P2 with [client and rules approval](https://github.com/TronkIshere/Luna-Dust/pull/190#issuecomment-7107624874). Later revisions follow the documented change-note process.
 
+P2 publishes [candidate v1 and its change note](../../contracts/v1/README.md). Both roles check that the version and current light projection match. Owner approval for the freeze applies after #52 validates the packaged integration.
+
 [E-05](../research/experiments/E-05.md) scanned 25,352 projected payloads with zero unintended leaks and detected both seeded leaks. [E-09](../research/experiments/E-09.md) detected both breaking edits and accepted the optional-field edit. JSON Schema provides an inspectable shared source and explicit negative fixtures. Protocol Buffers would require a Godot integration decision and hand-written DTOs alone would leave schema drift less visible. Closed DTOs constrain shape, while the rules side must still verify that projected fields never contain hidden truth.
 
 ## ADR-04 — Content data format and Canto pack conventions

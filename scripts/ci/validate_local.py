@@ -24,6 +24,7 @@ import subprocess
 import sys
 import time
 
+from contract_fixtures import SCHEMAS, make_contract_cases
 from validate_content import CONTENT, make_validation_cases
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -37,6 +38,15 @@ EXPORT_DIR = os.path.join(ROOT, 'build', 'godot')
 def sh(cmd):
     print('$ ' + ' '.join(cmd), flush=True)
     return subprocess.run(cmd, cwd=ROOT).returncode == 0
+
+
+def godot_command(cmd):
+    print('$ ' + ' '.join(cmd), flush=True)
+    result = subprocess.run(cmd, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                            encoding='utf-8', errors='replace', timeout=120)
+    print(result.stdout, end='')
+    return result.returncode == 0 and not any(
+        line.startswith(('ERROR:', 'SCRIPT ERROR:')) for line in result.stdout.splitlines())
 
 
 def find_godot():
@@ -66,11 +76,13 @@ def java_step():
         print('PASS expected validator rejection:', result.stderr.strip())
     content_tests = [str(path) for path in (CONTENT, extended, missing, orphan)]
     hashes = [sha256(path.read_bytes()).hexdigest() for path in (CONTENT, extended)]
+    wire_tests = make_contract_cases(Path(ROOT) / 'build' / 'contract-check')
     return (sh(['java', '--version'])
             and sh(['javac', '-d', str(output), *sources])
             and sh(['java', '-cp', str(output), 'lunadust.rules.GoldenReplayTest'])
             and sh(['java', '-cp', str(output), 'lunadust.rules.CombatRulesTest', str(CONTENT)])
-            and sh(['java', '-cp', str(output), 'lunadust.content.ContentCatalogTest', *content_tests, *hashes]))
+            and sh(['java', '-cp', str(output), 'lunadust.content.ContentCatalogTest', *content_tests, *hashes])
+            and sh(['java', '-cp', str(output), 'lunadust.wire.WireContractTest', *wire_tests]))
 
 
 def godot_step():
@@ -87,16 +99,19 @@ def godot_step():
         print(f'{PROJECT}/project.godot is missing.')
         return False
     command = [godot, '--headless', '--path', PROJECT]
-    if not sh(command + ['--import']):
+    if not godot_command(command + ['--import']):
         return False
     for test in ('foundation_test.gd', 'sprite_frames_test.gd', 'presentation_queue_test.gd',
                  'combat_hud_test.gd', 'exploration_room_test.gd'):
-        if not sh(command + ['--script', f'res://tests/{test}']):
+        if not godot_command(command + ['--script', f'res://tests/{test}']):
             return False
     extended, _, _ = make_validation_cases(Path(ROOT) / 'build' / 'content-check')
     paths = [CONTENT, extended]
     args = [str(path) for path in paths] + [sha256(path.read_bytes()).hexdigest() for path in paths]
-    if not sh(command + ['--script', 'res://tests/content_presentation_test.gd', '--', *args]):
+    if not godot_command(command + ['--script', 'res://tests/content_presentation_test.gd', '--', *args]):
+        return False
+    wire_tests = make_contract_cases(Path(ROOT) / 'build' / 'contract-check')
+    if not godot_command(command + ['--script', 'res://tests/wire_contract_test.gd', '--', *wire_tests]):
         return False
     for preset, extension in (('Windows', '.exe'), ('Linux', '.x86_64')):
         directory = os.path.join(EXPORT_DIR, preset.lower())
@@ -106,7 +121,7 @@ def godot_step():
         for artifact in (binary, pack):
             if os.path.isfile(artifact):
                 os.remove(artifact)
-        if not sh(command + ['--export-release', preset, binary]):
+        if not godot_command(command + ['--export-release', preset, binary]):
             return False
         for artifact in (binary, pack):
             if not (os.path.isfile(artifact) and os.path.getsize(artifact) > 0):
@@ -115,6 +130,10 @@ def godot_step():
         content_directory = Path(directory) / 'content'
         content_directory.mkdir(exist_ok=True)
         shutil.copyfile(CONTENT, content_directory / 'slice.json')
+        for schema in SCHEMAS:
+            schema_directory = Path(directory) / 'contracts' / schema.parent.name
+            schema_directory.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(schema, schema_directory / 'schema.json')
     return True
 
 
@@ -137,7 +156,7 @@ def run(steps):
         try:
             ok = step()
             ok = BLOCKED if ok == BLOCKED else bool(ok)
-        except OSError as e:
+        except (OSError, subprocess.TimeoutExpired) as e:
             print(f'Could not run: {e}')
             ok = False
         results.append((name, ok, time.monotonic() - t))
