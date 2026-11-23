@@ -29,6 +29,7 @@ var _test_enemy := "foe"
 var _capture_directory := ""
 var _effects := "normal"
 var _brightness_value := 1.0
+var _playtest_log: PlaytestLog
 
 
 func _ready() -> void:
@@ -64,6 +65,7 @@ func _start() -> void:
 		return
 	_session = LocalSession.new(runtime.port, runtime.command_path(), wire)
 	add_child(_session)
+	_playtest_log = get_tree().root.get_node_or_null("LocalPlaytestLog") as PlaytestLog
 	_versions = {"contract": "v1", "rules": RULES, "content": _content.content_hash}
 	_session_id = "run-" + Crypto.new().generate_random_bytes(12).hex_encode()
 	await _command({"type": "start_run", "scenario_id": "slice"})
@@ -97,6 +99,7 @@ func _command(command: Dictionary) -> void:
 		return
 	_revision = revision
 	var next: Dictionary = response["view"]
+	_log_accepted(command, response["events"], next)
 	if next["type"] == "combat" and _view.get("type") != "combat":
 		if not _enter_combat(next):
 			_busy = false
@@ -197,6 +200,42 @@ func _update_hp(fighters: Array) -> void:
 		label.text = "%s   %d / %d" % [fighter["id"], int(fighter["hp"]), int(fighter["max_hp"])]
 		if fighter["last_breath"]:
 			label.text += "\nLast Breath"
+
+
+func _log_accepted(command: Dictionary, events: Array, view: Dictionary) -> void:
+	if _playtest_log == null:
+		return
+	if command["type"] == "start_run":
+		_record("expedition_started", {"run": _session_id})
+	var causes: Dictionary = {}
+	var shown_intents: Dictionary = {}
+	for intent: Dictionary in _view.get("intents", []):
+		if intent.has("target_id") and intent.has("skill_id"):
+			shown_intents[intent["target_id"]] = intent["skill_id"]
+	for event: Dictionary in events:
+		match event["type"]:
+			"action_resolved":
+				if event["result"] != "miss":
+					causes[event["target_id"]] = event["skill_id"]
+			"last_breath":
+				_record("last_breath", {"run": _session_id, "character": event["unit_id"]})
+			"unit_died":
+				var unit: String = event["unit_id"]
+				_record("death", {"run": _session_id, "character": unit,
+					"cause": causes.get(unit, "unreported"), "telegraph": shown_intents.get(unit, "unreported"),
+					"choice": command["type"]})
+	if view["type"] == "complete":
+		_record("expedition_outcome", {"run": _session_id, "outcome": view["outcome"]})
+
+
+func _record(kind: String, data: Dictionary) -> void:
+	if _playtest_log == null:
+		return
+	var result := _playtest_log.record(kind, data)
+	if result != OK:
+		push_warning("Local playtest log stopped: %s" % error_string(result))
+		_playtest_log.queue_free()
+		_playtest_log = null
 
 
 func _display_combat_event(event: Dictionary) -> void:

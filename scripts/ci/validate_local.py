@@ -22,6 +22,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 
 from contract_fixtures import SCHEMAS, make_contract_cases
@@ -116,6 +117,9 @@ def godot_step():
     wire_tests = make_contract_cases(Path(ROOT) / 'build' / 'contract-check')
     if not godot_command(command + ['--script', 'res://tests/wire_contract_test.gd', '--', *wire_tests]):
         return False
+    with tempfile.TemporaryDirectory(dir=Path(ROOT) / 'build', prefix='playtest-log-') as temporary:
+        if not godot_command(command + ['--script', 'res://tests/playtest_log_test.gd', '--', temporary]):
+            return False
     for preset, extension in (('Windows', '.exe'), ('Linux', '.x86_64')):
         directory = os.path.join(EXPORT_DIR, preset.lower())
         os.makedirs(directory, exist_ok=True)
