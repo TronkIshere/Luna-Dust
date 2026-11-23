@@ -1,0 +1,65 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>E-13 local test wallet</title>
+<pre id="result">Running</pre>
+<script>
+const algorithm = "Ed25519";
+const encode = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes)));
+const decode = text => Uint8Array.from(atob(text), char => char.charCodeAt(0));
+async function wallet() {
+  const pair = await crypto.subtle.generateKey(algorithm, false, ["sign", "verify"]);
+  return {
+    publicKey: encode(await crypto.subtle.exportKey("spki", pair.publicKey)),
+    signMessage: message => crypto.subtle.sign(algorithm, pair.privateKey, message),
+  };
+}
+async function send(path, ...parts) {
+  const response = await fetch(path, {method: "POST", body: parts.join("\n")});
+  return [response.status, await response.text()];
+}
+async function nonce(signer, mode = "fresh") {
+  const [status, body] = await send("/nonce", signer.publicKey, mode);
+  if (status !== 200) throw Error(body);
+  const [id, encoded] = body.split("\n");
+  return {id, message: decode(encoded)};
+}
+async function verify(test, proof, signature, expected) {
+  const [status, result] = await send("/verify", proof.id, encode(proof.message), encode(signature));
+  if (status !== (expected === "accepted" ? 200 : 400) || result !== expected) {
+    throw Error(test + ": " + status + " " + result);
+  }
+  return test + ": " + result;
+}
+async function run() {
+  const signer = await wallet();
+  const other = await wallet();
+  let first;
+  for (let i = 0; i < 20; i++) {
+    const proof = await nonce(signer);
+    const signature = await signer.signMessage(proof.message);
+    await verify("fresh " + (i + 1), proof, signature, "accepted");
+    if (i === 0) first = [proof, signature];
+  }
+  const results = ["fresh: 20/20 accepted"];
+  results.push(await verify("replay", ...first, "replayed"));
+  const altered = await nonce(signer);
+  const originalSignature = await signer.signMessage(altered.message);
+  altered.message[0] ^= 1;
+  results.push(await verify("one-byte edit", altered, originalSignature, "altered"));
+  const wrongKey = await nonce(signer);
+  results.push(await verify("wrong key", wrongKey, await other.signMessage(wrongKey.message), "wrong_key"));
+  const expired = await nonce(signer, "expired");
+  results.push(await verify("expired", expired, await signer.signMessage(expired.message), "expired"));
+  const malformed = await nonce(signer);
+  results.push(await verify("63-byte signature", malformed, new Uint8Array(63), "bad_length"));
+  results.push("negative cases: 5/5 rejected");
+  const output = document.getElementById("result");
+  output.textContent = results.join("\n");
+  output.dataset.status = "pass";
+}
+run().catch(error => {
+  const output = document.getElementById("result");
+  output.textContent = String(error);
+  output.dataset.status = "fail";
+});
+</script>
