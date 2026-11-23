@@ -165,9 +165,9 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/44-p2-art-01`)
+- **Status:** IN PROGRESS
+- **Started:** 2026-11-24
+- **Branch:** `codex/44-placeholder-art`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
@@ -177,8 +177,8 @@ Synchronised from the GitHub issue:
 - **AC status:** 0/6 verified
 - **Final interfaces and contracts:** —
 - **Known limitations / remaining work:** —
-- **Blockers:** #38 open
-- **Decisions made during execution:** —
+- **Blockers:** —
+- **Decisions made during execution:** [Stationary combat poses and separate map and combat sprite sets](https://github.com/TronkIshere/Luna-Dust/issues/54#issuecomment-7113038037).
 - **Downstream implications:** —
 - **Next exact action:** Wait: hard prerequisites #38 are open. Do not create a branch.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0038.md; the documents in §C

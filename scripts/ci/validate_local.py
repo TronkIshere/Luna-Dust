@@ -62,8 +62,11 @@ def godot_step():
         print(f'{PROJECT}/project.godot is missing.')
         return False
     command = [godot, '--headless', '--path', PROJECT]
-    if not sh(command + ['--import']) or not sh(command + ['--script', 'res://tests/foundation_test.gd']):
+    if not sh(command + ['--import']):
         return False
+    for test in ('foundation_test.gd', 'sprite_frames_test.gd'):
+        if not sh(command + ['--script', f'res://tests/{test}']):
+            return False
     for preset, extension in (('Windows', '.exe'), ('Linux', '.x86_64')):
         directory = os.path.join(EXPORT_DIR, preset.lower())
         os.makedirs(directory, exist_ok=True)
