@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 /** Integer-only JSON reader for versioned Luna Dust data. */
-final class ContentJson {
+public final class ContentJson {
     private final String text;
     private int index;
 
@@ -14,7 +14,7 @@ final class ContentJson {
         this.text = text;
     }
 
-    static Object read(String text) {
+    public static Object read(String text) {
         var reader = new ContentJson(text);
         Object value = reader.value(0);
         reader.whitespace();

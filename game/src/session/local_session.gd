@@ -6,11 +6,13 @@ extends GameSession
 const REQUEST_TIMEOUT_SECONDS := 5.0
 var port: int
 var endpoint_path: String
+var contract: WireContract
 
 
-func _init(loopback_port: int, request_path: String) -> void:
+func _init(loopback_port: int, request_path: String, wire_contract: WireContract = null) -> void:
 	port = loopback_port
 	endpoint_path = request_path
+	contract = wire_contract
 
 
 func exchange(envelope: Dictionary) -> Dictionary:
@@ -18,6 +20,8 @@ func exchange(envelope: Dictionary) -> Dictionary:
 		return {"transport_error": "invalid_endpoint"}
 	if not is_inside_tree():
 		return {"transport_error": "session_not_attached"}
+	if contract != null and not contract.valid_request(envelope):
+		return {"transport_error": "invalid_contract_request"}
 
 	var http := HTTPRequest.new()
 	http.timeout = REQUEST_TIMEOUT_SECONDS
@@ -45,4 +49,6 @@ func exchange(envelope: Dictionary) -> Dictionary:
 	var parsed: Variant = JSON.parse_string(body.get_string_from_utf8())
 	if not parsed is Dictionary:
 		return {"transport_error": "invalid_response"}
+	if contract != null and not contract.valid_response(parsed):
+		return {"transport_error": "incompatible_contract_response"}
 	return {"response": parsed}
