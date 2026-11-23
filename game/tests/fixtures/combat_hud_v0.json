@@ -1,0 +1,62 @@
+{
+  "view": {
+    "type": "combat",
+    "round": 1,
+    "frame": "normal",
+    "active_actor_id": "scout",
+    "turn_order": [
+      "scout",
+      "foe"
+    ],
+    "combatants": [
+      {
+        "id": "scout",
+        "side": "party",
+        "hp": 16,
+        "max_hp": 16,
+        "stress": 0,
+        "last_breath": false,
+        "dead": false,
+        "statuses": []
+      },
+      {
+        "id": "foe",
+        "side": "enemy",
+        "hp": 12,
+        "max_hp": 12,
+        "stress": 0,
+        "last_breath": false,
+        "dead": false,
+        "statuses": []
+      }
+    ],
+    "intents": [
+      {
+        "enemy_id": "foe",
+        "intent_type": "attack",
+        "skill_id": "claw",
+        "target_id": "scout"
+      }
+    ],
+    "actions": [
+      {
+        "skill_id": "strike",
+        "target_ids": [
+          "foe"
+        ]
+      },
+      {
+        "skill_id": "guard",
+        "target_ids": [
+          "scout"
+        ]
+      }
+    ]
+  },
+  "preview": {
+    "frame": "normal",
+    "skill_id": "strike",
+    "target_id": "foe",
+    "hit_percent": 73
+  }
+}

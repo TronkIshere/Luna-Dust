@@ -1,0 +1,30 @@
+[gd_resource type="Theme" load_steps=4 format=3]
+
+[sub_resource type="StyleBoxFlat" id="panel"]
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+bg_color = Color(0.102, 0.093, 0.132, 1)
+
+[sub_resource type="StyleBoxFlat" id="button"]
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+bg_color = Color(0.180, 0.200, 0.235, 1)
+
+[sub_resource type="StyleBoxFlat" id="focus"]
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.86, 0.66, 0.32, 1)
+
+[resource]
+default_font_size = 16
+PanelContainer/styles/panel = SubResource("panel")
+Button/styles/normal = SubResource("button")
+Button/styles/focus = SubResource("focus")
+Label/colors/font_color = Color(0.91, 0.87, 0.80, 1)
