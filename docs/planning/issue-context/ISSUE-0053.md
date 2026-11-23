@@ -173,9 +173,9 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/53-p2-qa-01`)
+- **Status:** IN PROGRESS
+- **Started:** 2026-11-24
+- **Branch:** `codex/53-vertical-slice-qa`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
@@ -185,10 +185,10 @@ Synchronised from the GitHub issue:
 - **AC status:** 0/6 verified
 - **Final interfaces and contracts:** —
 - **Known limitations / remaining work:** —
-- **Blockers:** #50 open, #52 open
+- **Blockers:** —
 - **Decisions made during execution:** —
 - **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #50, #52 are open. Do not create a branch.
+- **Next exact action:** Review the packaged QA measurements and baseline restoration, then hand evidence to #54.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0050.md, ISSUE-0052.md; the documents in §C
 
 ### Upstream change notices

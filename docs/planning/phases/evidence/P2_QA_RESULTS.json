@@ -1,0 +1,144 @@
+{
+  "platform": "windows",
+  "replays": [
+    {
+      "seed": 1,
+      "commands": 15,
+      "events": 77,
+      "state_hash": "353f3a2c39ff2afdca2a391d08ded2f736693d0bf109f2b22796086d660db4ea"
+    },
+    {
+      "seed": 2,
+      "commands": 16,
+      "events": 83,
+      "state_hash": "f5e2a9804192ace45e237fe70321e117bcbe4994a2d8af1dfeb930d100fd069f"
+    },
+    {
+      "seed": 3,
+      "commands": 7,
+      "events": 32,
+      "state_hash": "baf76b2f511832570c6f17529c441ac7671d1c400963e0e3ac6a6e01d45fa84b"
+    },
+    {
+      "seed": 4,
+      "commands": 10,
+      "events": 51,
+      "state_hash": "e4d532c9e26d44fc33f0928925a6ce2ee9fcaccccab80eafa180108e01ba3bec"
+    },
+    {
+      "seed": 5,
+      "commands": 11,
+      "events": 57,
+      "state_hash": "fc1bf4a3de6125b9b676ed05bef54c527982847f36c2745a7cc2b8523bbbbd42"
+    },
+    {
+      "seed": 6,
+      "commands": 12,
+      "events": 63,
+      "state_hash": "ed388b88f8b8fd648ebdbf1a807713e2095cacf13bdcdaa4100c96f1e7f54064"
+    },
+    {
+      "seed": 7,
+      "commands": 11,
+      "events": 53,
+      "state_hash": "dc22ec3a9aa23a092cbd6247f6fa0840f8bcc726d8042fe43d67435b74590e61"
+    },
+    {
+      "seed": 8,
+      "commands": 11,
+      "events": 53,
+      "state_hash": "5f655f21c7ac0e3606f704615d881bbb9cc1c96a3f3a0e49835b1f61c7f8af90"
+    },
+    {
+      "seed": 9,
+      "commands": 17,
+      "events": 89,
+      "state_hash": "31b1116887ffa4321a80e7e8fabeada4c4b04d3911447afe3015b4d76fe77387"
+    },
+    {
+      "seed": 10,
+      "commands": 13,
+      "events": 70,
+      "state_hash": "4477e32b3b1aa8784786a0b6f54b58a390c2da68127f21619c02cbc248cd3b3e"
+    },
+    {
+      "seed": 11,
+      "commands": 10,
+      "events": 47,
+      "state_hash": "d37eb238b58ef6f56b381cb88cf9d9e77ede6c74307b968a7fc27c83c3f62260"
+    },
+    {
+      "seed": 12,
+      "commands": 22,
+      "events": 123,
+      "state_hash": "930ebbbc517194d98d8feba9fb1fc908dcf1be18cce39feffdffde2ab2953cc4"
+    },
+    {
+      "seed": 13,
+      "commands": 9,
+      "events": 41,
+      "state_hash": "270dac2d710cb3f07cd77f863acd51187e800ad7a32dbe9b0d1f9a2ea7f5c978"
+    },
+    {
+      "seed": 14,
+      "commands": 16,
+      "events": 84,
+      "state_hash": "176c55b4678897edac63fe230c290db7007a040508899069f30b56018adc26f3"
+    },
+    {
+      "seed": 15,
+      "commands": 19,
+      "events": 105,
+      "state_hash": "3b1ece7cbb3dbf5bff28c32e9af0733f963a133d71af360b3318ba1e882191d5"
+    },
+    {
+      "seed": 16,
+      "commands": 13,
+      "events": 65,
+      "state_hash": "59338e7b927714f7aca43e813c82d9feb86e8e2ae451fc6ea1ef9b3042e78d8d"
+    },
+    {
+      "seed": 17,
+      "commands": 10,
+      "events": 52,
+      "state_hash": "afaf725ac8472010ae76529399c9f1588a6d1256d1190d993ddb23e8e9d2ed1d"
+    },
+    {
+      "seed": 18,
+      "commands": 12,
+      "events": 63,
+      "state_hash": "4e8ea7f0befe0baa78feb90fed1f36628b932d120772688708a03bf1441f5bcd"
+    },
+    {
+      "seed": 19,
+      "commands": 10,
+      "events": 47,
+      "state_hash": "47826ac869a3c66835fbaebfa3f09f267f6450fb376ce4070dbc36f603e51dc2"
+    },
+    {
+      "seed": 20,
+      "commands": 14,
+      "events": 71,
+      "state_hash": "ca95bfee6815cd9150212cc540a3d64a0825c2c395db009f0db0c898f90c5c1c"
+    }
+  ],
+  "effects": {
+    "normal": "2bb77ec8fe81ed982a4c2f578100efcc1a725ee7e1462e9f33423726c3e6c334",
+    "off": "2bb77ec8fe81ed982a4c2f578100efcc1a725ee7e1462e9f33423726c3e6c334",
+    "skip": "2bb77ec8fe81ed982a4c2f578100efcc1a725ee7e1462e9f33423726c3e6c334"
+  },
+  "extension": {
+    "enemy": "data_foe",
+    "skill": "data_strike",
+    "hash": "90373c45286fb695ff403716301e5232f4e09e76ac41246b0004fc50abfe6b4d",
+    "state_hash": "8b8dcc20c98abd66601f99c1c86efe0c9909cd651e8cb086f68239613ca3d450"
+  },
+  "light": {
+    "baseline": 92,
+    "modified": 78,
+    "baseline_decay": 4,
+    "modified_decay": 11,
+    "state_hash": "9580d378d7257a6c845754f59534516b8fb906d65a3abf047e83a8f555cac595"
+  },
+  "modified_event_trace_rejected": true
+}
