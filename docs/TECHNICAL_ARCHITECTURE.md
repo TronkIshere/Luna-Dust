@@ -58,6 +58,8 @@ settle(finalState)                            -> SettlementResult   // deaths, b
 - **Versioning:** each expedition records `rules_version` and `content_version`, and finishes on the version it started with.
 - **Tests:** formula unit tests, property tests (invariants), golden replays (same seed + commands → identical state hash on every OS), and dungeon-generation invariants.
 
+The framework-free P2 module lives in `server/rules/`. Its exploration reducer takes a state and a move, and returns new state with ordered events or the original state with an explicit error. The first state hash is SHA-256 of the seed, accepted sequence and room ID as UTF-8 fields, each terminated by LF. Golden replays compare the command and event trace as well as this state hash. Java's unsigned remainder preserves the measured xorshift32 draws; ordinary integer division truncates toward zero. Run the golden replay with `python scripts/ci/validate_local.py --java-only`.
+
 ## 4. Canto content architecture [A]
 
 Goal: future Cantos can be added **without rewriting core systems or breaking saves**, and without building a DLC platform.
