@@ -175,7 +175,7 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** BLOCKED
+- **Status:** IN REVIEW
 - **Started:** 2026-11-23
 - **Branch:** `docs/38-p1-gate-g0`
 - **PR:** [#184](https://github.com/TronkIshere/Luna-Dust/pull/184)
@@ -184,16 +184,18 @@ Synchronised from the GitHub issue:
 - **Work completed:** Collated linked G0 evidence, prepared the collection checklist and recorded the Project Owner's individual visual review and E-04 feedback below.
 - **Files changed:** This §M.
 - **Tests run and results:** E-08 reports 5,000 matching replays. No new human observations or minimum-PC measurements have been collected.
-- **AC status:** AC 1 PASS by the Project Owner acting as creative lead. AC 3 evidence available. AC 2, 5 and 6 remain pending. AC 4 is conditional on a recorded failure.
+- **AC status:** AC 1 and 3 evidenced. AC 2 and the outstanding E-04/E-06 measurements are deferred to P2 QA under [owner disposition](https://github.com/TronkIshere/Luna-Dust/issues/38#issuecomment-7112467891). The revised gate record is included in the P1 plan and phase status.
 - **Final interfaces and contracts:** —
 - **Known limitations / remaining work:** E-06 ran on AM-1, a higher-spec proxy. E-04's outcome invariance passed, but its feel rating was carried into G0.
-- **Blockers:** #19, #21 and #23 are closed. Moving-camera and combat visibility checks, unfamiliar viewer notes, team rubric, combat feel ratings and a minimum-target-PC capture remain pending.
+- **Blockers:** #19, #21 and #23 are closed. Review and merge the G0 record. The three pending measurements are required before P2 acceptance.
 - **Decisions made during execution:** —
 - **Downstream implications:** —
-- **Next exact action:** Collect the evidence below, then have the Project Owner record PASS or FAIL and update the P1 plan and phase status.
+- **Next exact action:** Merge the G0 disposition, then close P1 through #39. Collect the deferred evidence in #53.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0019.md, ISSUE-0021.md, ISSUE-0023.md; the documents in §C
 
 ### G0 evidence collection
+
+**Final disposition:** Accepted for P1 with explicit deferrals on 2026-11-24. The Project Owner accepted individual visual evidence in place of the team rubric. Moving-camera and staged visibility observations remain useful for P2 art iteration. The original collection checklist below preserves the thresholds for the deferred measurements. [Owner decision](https://github.com/TronkIshere/Luna-Dust/issues/38#issuecomment-7112467891) · [P2 QA handoff](https://github.com/TronkIshere/Luna-Dust/issues/53#issuecomment-7112468538)
 
 | Check | Existing evidence | Record before closing G0 |
 |---|---|---|
