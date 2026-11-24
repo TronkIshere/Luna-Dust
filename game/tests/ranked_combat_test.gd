@@ -2,6 +2,7 @@ extends SceneTree
 
 const HUD := preload("res://scenes/ui/ranked_combat_hud.tscn")
 const SCENE := preload("res://scenes/ranked_combat.tscn")
+const EXPEDITION_STRESS_EVENTS := ["stress_break", "stress_collapse", "stress_tic"]
 var _failures := 0
 
 
@@ -59,6 +60,8 @@ func _run() -> void:
 		for entry: Dictionary in schema["$defs"]["event"]["oneOf"]:
 			var type: String = entry["properties"]["type"]["const"]
 			if type in ["run_started", "run_ended", "room_entered"]:
+				continue
+			if type in EXPEDITION_STRESS_EVENTS:
 				continue
 			if type in ExplorationHud.EVENT_TYPES and type not in [
 				"battle_started", "hp_changed", "last_breath", "last_breath_ended", "unit_died",

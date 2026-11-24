@@ -285,6 +285,12 @@ public final class RankedBattle {
     public Accepted begin(int seed, long priorSequence, String encounterId, List<Unit> party, List<Unit> enemies,
                           int light, int retreatLightAdjustment, boolean sealed, Opening opening,
                           Map<String, Integer> stock) {
+        return begin(seed, priorSequence, encounterId, party, enemies, light, retreatLightAdjustment, sealed, opening, stock, null);
+    }
+
+    public Accepted begin(int seed, long priorSequence, String encounterId, List<Unit> party, List<Unit> enemies,
+                          int light, int retreatLightAdjustment, boolean sealed, Opening opening,
+                          Map<String, Integer> stock, ExpeditionStress mind) {
         identifier(encounterId);
         Objects.requireNonNull(opening);
         range("lantern light", light, 0, 100);
@@ -299,7 +305,7 @@ public final class RankedBattle {
         }
         var state = new State(rulesHash, seed, priorSequence, encounterId, light, retreatLightAdjustment, sealed, opening,
                 0, List.of(), 0, fighters, List.of(), List.of(), stock, Outcome.ACTIVE, 0);
-        var run = new Run(state);
+        var run = new Run(state, mind);
         run.emit("battle_started", "encounter_id", encounterId, "opening", wire(opening));
         run.bindOaths(party);
         run.advance();
@@ -307,12 +313,17 @@ public final class RankedBattle {
     }
 
     public Result command(State state, Action action) {
+        return command(state, action, null);
+    }
+
+    public Result command(State state, Action action, ExpeditionStress mind) {
         if (!rulesHash.equals(state.rulesHash())) return new Rejected(state, "rules_mismatch", false);
         Fighter actor = state.fighter(state.actorId());
         if (actor == null || actor.side() != Side.PARTY) return new Rejected(state, "battle_inactive", false);
         if (!valid(state, actor, action)) return new Rejected(state, "invalid_command", false);
-        var run = new Run(state);
+        var run = new Run(state, mind);
         run.execute(actor, action);
+        run.flushStress();
         run.finishTurn();
         run.advance();
         return run.accepted();
@@ -413,6 +424,14 @@ public final class RankedBattle {
         return target;
     }
 
+    /** A protected party target can redirect an intended attack to a dying guard. */
+    public String actualIntentTarget(State state, Intent intent) {
+        Fighter actor = state.fighter(intent.enemyId());
+        Fighter target = state.fighter(intent.action().targetId());
+        if (actor == null || target == null || target.dead()) return intent.action().targetId();
+        return defended(state, actor, skills.get(intent.action().skillId()), target).id();
+    }
+
     private static boolean occupiesAny(Fighter fighter, Set<Integer> ranks) {
         return ranks.contains(fighter.rank()) || fighter.size() == 2 && ranks.contains(fighter.rank() + 1);
     }
@@ -464,6 +483,8 @@ public final class RankedBattle {
         private final long sequence;
         private final CommandRandom random;
         private final List<Map<String, Object>> events = new ArrayList<>();
+        private final ExpeditionStress mind;
+        private final ArrayList<ExpeditionStress.Source> stressSources = new ArrayList<>();
         private final List<CharacterCombat.Signal> characterSignals = new ArrayList<>();
         private final Map<String, Fighter> fighters = new LinkedHashMap<>();
         private final Map<String, Integer> stock;
@@ -475,8 +496,9 @@ public final class RankedBattle {
         private List<Intent> intents;
         private Outcome outcome;
 
-        Run(State state) {
+        Run(State state, ExpeditionStress mind) {
             start = state;
+            this.mind = mind;
             sequence = Math.incrementExact(state.sequence());
             random = new CommandRandom(state.seed(), sequence);
             state.fighters().forEach(unit -> fighters.put(unit.id(), unit));
@@ -512,6 +534,39 @@ public final class RankedBattle {
 
         private void signal(CharacterCombat.Hook type, String actor, String target, int amount) {
             characterSignals.add(new CharacterCombat.Signal(type, actor, target, amount));
+            if (mind == null) return;
+            switch (type) {
+                case ACTOR_STRESS -> stress(ExpeditionStress.Source.direct(actor, actor, amount, "actor_stress"));
+                case TARGET_STRESS -> stress(ExpeditionStress.Source.direct(actor, target, amount, "target_stress"));
+                case OATH_WARD_DIED, OATH_WARD_PROTECTED -> stress(ExpeditionStress.Source.direct(actor, actor, amount,
+                        type.name().toLowerCase(java.util.Locale.ROOT)));
+                case REVEAL_INTENT -> stress(new ExpeditionStress.Source(ExpeditionStress.Cause.REVEAL, actor, target, amount, ""));
+                default -> { }
+            }
+        }
+
+        private void stress(ExpeditionStress.Source source) {
+            if (mind != null) stressSources.add(source);
+        }
+
+        private void flushStress() {
+            for (int index = 0; index < stressSources.size(); index++) {
+                var party = fighters.values().stream().filter(unit -> unit.side() == Side.PARTY)
+                        .sorted(Comparator.comparingInt(Fighter::rank))
+                        .map(unit -> new ExpeditionStress.Member(unit.id(), unit.hp(), unit.maxHp(), unit.dead())).toList();
+                var effect = mind.apply(new ExpeditionStress.Frame(start.seed(), sequence, round, party), stressSources.get(index));
+                effect.events().stream().filter(event -> !"last_breath".equals(event.type()))
+                        .map(StressMind.Event::payload).forEach(events::add);
+                for (var change : effect.vitals()) {
+                    Fighter unit = fighters.get(change.id());
+                    if (!unit.dead() && unit.hp() > 0 && change.hp() == 0) {
+                        applyHealth(unit, 0 - unit.hp());
+                        emit("last_breath", "unit_id", unit.id());
+                        stress(ExpeditionStress.Source.event(ExpeditionStress.Cause.LAST_BREATH, unit.id(), unit.id()));
+                    }
+                }
+            }
+            stressSources.clear();
         }
 
         void emit(String type, Object... fields) {
@@ -534,20 +589,28 @@ public final class RankedBattle {
                 aging = actor.conditions();
                 refreshed.clear();
                 tickDamage(actor.id());
+                flushStress();
                 actor = fighters.get(actor.id());
                 if (!actor.dead() && !resolved()) {
                     if (actor.condition(Status.STUN) != null) {
                         emit("status_tick", "unit_id", actor.id(), "status_id", wire(Status.STUN));
                         execute(actor, new Pass());
                     } else if (actor.side() == Side.PARTY) {
+                        stress(ExpeditionStress.Source.event(ExpeditionStress.Cause.ACTIVE_TURN, actor.id(), actor.id()));
+                        flushStress();
                         return;
                     } else {
                         UseSkill choice = enemyAction(actor);
                         execute(actor, choice == null ? new Pass() : choice);
                     }
                 }
+                flushStress();
                 finishTurn();
                 turn++;
+            }
+            if (outcome == Outcome.VICTORY) {
+                stress(ExpeditionStress.Source.event(ExpeditionStress.Cause.VICTORY, "", ""));
+                flushStress();
             }
             emit("battle_ended", "outcome", wire(outcome));
         }
@@ -698,7 +761,10 @@ public final class RankedBattle {
                 case Retreat ignored -> {
                     boolean escaped = die(100) <= retreatChance(snapshot());
                     emit("retreat_resolved", "actor_id", actor.id(), "result", escaped ? "escaped" : "failed");
-                    if (escaped) outcome = Outcome.RETREAT;
+                    if (escaped) {
+                        outcome = Outcome.RETREAT;
+                        stress(ExpeditionStress.Source.direct(actor.id(), "", retreatStress, "combat_retreat"));
+                    }
                 }
             }
         }
@@ -717,6 +783,11 @@ public final class RankedBattle {
             int delta = damageOrHealing(actor, target, skill, critical);
             int next = clamp(target.hp() + delta, 0, target.maxHp());
             actionEvent(actor, skill, target, critical ? "critical" : "hit", next - target.hp());
+            if (critical && delta < 0) {
+                stress(ExpeditionStress.Source.event(ExpeditionStress.Cause.CRITICAL, actor.id(), target.id()));
+            } else if (critical && delta > 0) {
+                stress(ExpeditionStress.Source.event(ExpeditionStress.Cause.CRITICAL, actor.id(), ""));
+            }
             applyHealth(target, delta);
             for (Effect effect : skill.effects()) {
                 int resistance = target.stats().resistance().getOrDefault(effect.status(), 0);
@@ -810,9 +881,13 @@ public final class RankedBattle {
             if (fighter.hp() != 0) return;
             if (!wasLastBreath) {
                 emit("last_breath", "unit_id", id);
+                stress(ExpeditionStress.Source.event(ExpeditionStress.Cause.LAST_BREATH, id, id));
             } else if (die(100) > fighter.stats().deathblowResistance()) {
                 fighters.put(id, new Fighter(fighter.unit(), fighter.side(), 0, 0, List.of()));
                 emit("unit_died", "unit_id", id);
+                if (fighter.side() == Side.PARTY) {
+                    stress(ExpeditionStress.Source.event(ExpeditionStress.Cause.DEATH, id, id));
+                }
                 for (Fighter ally : fighters.values()) {
                     if (!ally.dead() && characters.perks(ally.id()).oathWardId().equals(id)) {
                         signal(CharacterCombat.Hook.OATH_WARD_DIED, ally.id(), id, 25);

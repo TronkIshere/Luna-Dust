@@ -60,15 +60,93 @@ public final class ExpeditionSessionsTest {
         }
         require(traces.size() == 2 && traces.getFirst().equals(traces.getLast()),
                 "Same seed and commands reproduce the entire ordered trace");
+        verifyFracturedCombat(sessions, wire);
+        verifyLiveCollapse(sessions, wire);
         System.out.println("PASS expedition authority projection, pinned light, pack boundary and deterministic retry");
     }
 
+    private static void verifyLiveCollapse(ExpeditionSessions sessions, WireContract wire) {
+        String id = "collapse";
+        var start = Map.<String, Object>of("type", "start_run", "scenario_id", "expedition",
+                "party_roles", List.of("knight"));
+        var current = asMap(sessions.reply(command(id, 0, "start", start)).get("view"));
+        boolean broke = false;
+        for (int revision = 1; revision < 90; revision++) {
+            String room = (String) current.get("room_id");
+            String next = room.equals("room-0") ? "room-1" : "room-0";
+            var response = sessions.reply(command(id, revision, "move-" + revision,
+                    Map.of("type", "move", "exit_id", route(current, room, next))));
+            require(wire.validResponse(response), "Each stress transition has a valid wire projection");
+            var events = ((List<?>) response.get("events")).stream().map(ExpeditionSessionsTest::asMap).toList();
+            broke |= events.stream().anyMatch(event -> "stress_break".equals(event.get("type")));
+            current = asMap(response.get("view"));
+            if (events.stream().noneMatch(event -> "stress_collapse".equals(event.get("type")))) continue;
+            require(broke && events.stream().anyMatch(event -> "last_breath".equals(event.get("type")))
+                    && "exploration".equals(current.get("type")), "A second threshold causes Last Breath, rather than an instant death");
+            var member = asMap(((List<?>) asMap(current.get("expedition")).get("party")).getFirst());
+            require(((Number) member.get("hp")).intValue() == 0, "Collapse updates authoritative exploration HP");
+            System.out.println("PASS live first Break and second-threshold Collapse with authoritative Last Breath HP");
+            return;
+        }
+        throw new AssertionError("Expected a live Collapse from darkness and hunger");
+    }
+
+    private static void verifyFracturedCombat(ExpeditionSessions sessions, WireContract wire) {
+        String id = "fraying";
+        var start = Map.<String, Object>of("type", "start_run", "scenario_id", "expedition",
+                "party_roles", List.of("rogue"));
+        var response = sessions.reply(command(id, 0, "start", start));
+        long revision = 1;
+        var current = asMap(response.get("view"));
+        while (revision < 60) {
+            String room = (String) current.get("room_id");
+            var member = asMap(((List<?>) asMap(current.get("expedition")).get("party")).getFirst());
+            int stress = ((Number) member.get("stress")).intValue();
+            if (room.equals("room-1") && stress >= 75 && stress < 90) break;
+            String next = room.equals("room-0") ? "room-1" : "room-0";
+            response = sessions.reply(command(id, revision, "move-" + revision,
+                    Map.of("type", "move", "exit_id", route(current, room, next))));
+            require(wire.validResponse(response) && response.containsKey("view"), "Darkness route stays playable");
+            current = asMap(response.get("view"));
+            revision++;
+        }
+        require(revision < 60 && "room-1".equals(current.get("room_id")), "Reach Fraying through actual room costs");
+        response = sessions.reply(command(id, revision++, "to-watch",
+                Map.of("type", "move", "exit_id", route(current, "room-1", "room-2"))));
+        require(wire.validResponse(response) && "room-2".equals(asMap(response.get("view")).get("room_id")), "Enter the Watch");
+        response = sessions.reply(command(id, revision++, "approach",
+                Map.of("type", "approach", "member_id", "rogue_1")));
+        var battle = asMap(response.get("view"));
+        for (int turn = 0; turn < 2 && "combat".equals(battle.get("type"))
+                && !"fractured".equals(battle.get("frame")); turn++) {
+            response = sessions.reply(command(id, revision++, "next-round-" + turn, Map.of("type", "pass_turn")));
+            battle = asMap(response.get("view"));
+        }
+        require(wire.validResponse(response) && "fractured".equals(battle.get("frame")),
+                "Fraying distorts the live combat view: " + response);
+        var intent = asMap(((List<?>) battle.get("intents")).getFirst());
+        require(!intent.containsKey("skill_id") && !intent.containsKey("target_id")
+                && !battle.containsKey("temperament") && !battle.containsKey("true_intents"),
+                "Serialized view contains projected intent and no private truth");
+        require(((List<?>) response.get("events")).stream().map(ExpeditionSessionsTest::asMap)
+                .noneMatch(event -> "intent_changed".equals(event.get("type"))), "The event stream cannot disclose hidden intent");
+        var refreshed = sessions.reply(Map.of("type", "query_request", "request_id", "refresh", "session_id", id,
+                "versions", RankedSessions.VERSIONS, "query", Map.of("type", "get_view")));
+        require(wire.validResponse(refreshed) && refreshed.get("view").equals(battle),
+                "Repeated projection cannot reroll a deception");
+        System.out.println("PASS live Fraying reached from room costs, private intent omitted from view and events");
+    }
+
     private static String route(Map<?, ?> view) {
+        return route(view, "room-0", "room-1");
+    }
+
+    private static String route(Map<?, ?> view, String from, String to) {
         var cells = (List<?>) asMap(view.get("expedition")).get("map");
         var entry = cells.stream().map(ExpeditionSessionsTest::asMap)
-                .filter(cell -> "room-0".equals(cell.get("room_id"))).findFirst().orElseThrow();
+                .filter(cell -> from.equals(cell.get("room_id"))).findFirst().orElseThrow();
         var next = cells.stream().map(ExpeditionSessionsTest::asMap)
-                .filter(cell -> "room-1".equals(cell.get("room_id"))).findFirst().orElseThrow();
+                .filter(cell -> to.equals(cell.get("room_id"))).findFirst().orElseThrow();
         int dx = ((Number) next.get("x")).intValue() - ((Number) entry.get("x")).intValue();
         int dy = ((Number) next.get("y")).intValue() - ((Number) entry.get("y")).intValue();
         if (dx != 0) return dx > 0 ? "east" : "west";

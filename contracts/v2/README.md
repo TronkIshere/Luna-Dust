@@ -32,3 +32,9 @@ The contract adds typed exploration events for light, stress, meals, deathblow, 
 The packaged game uses the private Java expedition endpoint for a generated dungeon. It accepts `start_run` with scenario `expedition` and the chosen `party_roles`. Exploration commands add `interact(member_id[, supply_id])`, `approach(member_id)`, `avoid(member_id)`, `camp(member_id, skill)`, `discard(slot)`, `use_oil`, `extract` and `desperate_retreat`. Pack indices are zero-based. A full pack returns `invalid_command` with public reason `pack_full` and can be retried after freeing space. Other public reasons are enumerated in the schema. Rejected commands do not advance the session revision.
 
 The expedition completion view adds `ending`, `reward` and the retained `pack`. The public view includes only living party members and known dungeon cells. The room transition back from ranked combat continues the same expedition. The frozen v1 route and v2 ranked sandbox retain their existing shapes and behavior.
+
+## Stress and unreliable intent, #64
+
+The expedition sends `stress_changed`, `stress_break`, `stress_tic` and `stress_collapse`. A break carries the triggering source and one public result, either an affliction or a clarity. Collapse uses the existing HP and Last Breath events. The player-visible view carries stress, while Temperament, seeded rolls and effect selection stay with Java.
+
+The combat view and skill preview use the same frame. A fractured view can replace one enemy's intent type and omit its true skill and target. Attacks on Last Breath allies still show their real target, including when Guard redirects a hit. A reveal skill or Lucid clarity restores reliable intent. #65 uses these cues for the fractured frame, plain accessibility label and break presentation.

@@ -239,6 +239,10 @@ public final class Exploration {
     }
 
     public Result apply(State state, Command command) {
+        return apply(state, command, null);
+    }
+
+    public Result apply(State state, Command command, ExpeditionStress mind) {
         if (!rulesHash.equals(state.rulesHash())) return reject(state, "rules_mismatch");
         if (state.ending() != null) return reject(state, "expedition_ended");
         if (state.pendingEncounter() != null && !(command instanceof ResolveBattle)) {
@@ -247,7 +251,7 @@ public final class Exploration {
         if (command instanceof ResolveBattle battle && (!validBattle(state, battle))) {
             return reject(state, "invalid_battle_result");
         }
-        var run = new Transition(state);
+        var run = new Transition(state, mind);
         String error = run.execute(command);
         if (error != null) return new Rejected(state, error, error.equals("pack_full"));
         if (run.ending == null && run.party.stream().allMatch(Member::dead)) run.finish(Ending.PARTY_WIPE);
@@ -305,6 +309,7 @@ public final class Exploration {
     private final class Transition {
         private final State start;
         private final List<Event> events = new ArrayList<>();
+        private final ExpeditionStress mind;
         private final List<Member> party;
         private final List<PackItem> pack;
         private final Set<String> visited, resolved, discoveredHidden;
@@ -316,8 +321,9 @@ public final class Exploration {
         private Ending ending;
         private long sequence;
 
-        Transition(State state) {
+        Transition(State state, ExpeditionStress mind) {
             start = state;
+            this.mind = mind;
             sequence = Math.incrementExact(state.sequence());
             random = new CommandRandom(state.seed(), sequence);
             roomId = state.roomId();
@@ -421,14 +427,15 @@ public final class Exploration {
                 if (supply != null && !guaranteed) return "wrong_supply";
                 if (guaranteed && supplyCount(pack, supply) == 0) return "missing_supply";
                 if (!guaranteed && pack.size() == MAX_PACK_SLOTS) return "pack_full";
-                boolean success = guaranteed || roll(checkChance(party.get(member).checkAttribute(), curio.modifier()));
+                boolean success = guaranteed || roll(memberCheck(member, curio.modifier()));
                 if (guaranteed) consume(supply, 1);
                 if (success) loot(curio.loot());
                 emit("curio_resolved", Map.of("room_id", roomId, "member_id", command.memberId(), "success", success,
                         "used_supply", guaranteed));
+                if (!success && mind != null) stress(member, 3, "failed_check");
             } else if (supply != null) return "wrong_supply";
             else if (feature instanceof Trap trap) {
-                boolean success = roll(checkChance(party.get(member).checkAttribute(), trap.modifier()));
+                boolean success = roll(memberCheck(member, trap.modifier()));
                 emit("trap_resolved", Map.of("room_id", roomId, "member_id", command.memberId(), "success", success));
                 if (!success) {
                     stress(member, trap.stress(), "trap");
@@ -533,12 +540,16 @@ public final class Exploration {
                 if (!survives) {
                     party.set(index, member.vitals(0, member.stress(), true));
                     emit("member_died", Map.of("member_id", member.id(), "source", source, "room_id", roomId));
+                    applyMind(ExpeditionStress.Source.event(ExpeditionStress.Cause.DEATH, member.id(), member.id()));
                 }
                 return;
             }
             int hp = Math.max(0, member.hp() - amount);
             updateHp(index, hp, source);
-            if (hp == 0) emit("last_breath_started", Map.of("member_id", member.id(), "source", source));
+            if (hp == 0) {
+                emit("last_breath_started", Map.of("member_id", member.id(), "source", source));
+                applyMind(ExpeditionStress.Source.event(ExpeditionStress.Cause.LAST_BREATH, member.id(), member.id()));
+            }
         }
 
         private void heal(int index, int amount, String source) {
@@ -561,11 +572,46 @@ public final class Exploration {
         private void stress(int index, int delta, String source) {
             Member member = party.get(index);
             if (member.dead()) return;
+            if (mind != null) {
+                if (delta != 0) applyMind(ExpeditionStress.Source.direct("", member.id(), delta, source));
+                return;
+            }
             int value = clamp(member.stress() + delta, 0, 100);
             if (value == member.stress()) return;
             party.set(index, member.vitals(member.hp(), value, false));
             emit("stress_changed", Map.of("member_id", member.id(), "stress", value, "delta", value - member.stress(),
                     "source", source));
+        }
+
+        private int memberCheck(int index, int modifier) {
+            var member = party.get(index);
+            int stressModifier = mind == null ? 0 : mind.checkModifier(member.id());
+            return checkChance(member.checkAttribute(), modifier + stressModifier);
+        }
+
+        private void applyMind(ExpeditionStress.Source source) {
+            if (mind == null) return;
+            var context = party.stream().map(member -> new ExpeditionStress.Member(member.id(), member.hp(),
+                    member.maxHp(), member.dead())).toList();
+            var effect = mind.apply(new ExpeditionStress.Frame(start.seed(), sequence, 0, context), source);
+            for (var event : effect.events()) {
+                if (!"last_breath".equals(event.type())) emit(event.type(), event.data());
+            }
+            var collapsed = new ArrayList<String>();
+            for (var change : effect.vitals()) {
+                int index = livingIndex(change.id());
+                if (index < 0) continue;
+                Member member = party.get(index);
+                party.set(index, member.vitals(change.hp(), change.stress(), false));
+                if (change.hp() == member.hp()) continue;
+                emit("hp_changed", Map.of("member_id", member.id(), "hp", change.hp(), "delta", change.hp() - member.hp(),
+                        "source", "collapse"));
+                if (change.hp() == 0) {
+                    emit("last_breath_started", Map.of("member_id", member.id(), "source", "collapse"));
+                    collapsed.add(member.id());
+                }
+            }
+            for (String id : collapsed) applyMind(ExpeditionStress.Source.event(ExpeditionStress.Cause.LAST_BREATH, id, id));
         }
 
         private int livingIndex(String id) {

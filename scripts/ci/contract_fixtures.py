@@ -218,6 +218,31 @@ def contract_cases():
         'type': 'error', 'request_id': 'request-1',
         'error': {'code': 'invalid_command', 'reason': 'pack_full', 'retryable': True},
     }, False, False, True)
+
+    fractured = {
+        **ranked, 'frame': 'fractured',
+        'intents': [{'enemy_id': 'foe', 'intent_type': 'debuff'}],
+    }
+    p3('fractured combat view contains only the projected intent', {**view_result, 'view': fractured})
+    p3('fractured combat view rejects hidden intent fields', {**view_result, 'view': {
+        **fractured, 'intents': [{**fractured['intents'][0], 'true_intent_type': 'attack', 'true_skill_id': 'claw'}],
+    }}, False)
+    p3('fractured combat view rejects hidden temperament and RNG', {**view_result, 'view': {
+        **fractured, 'temperament': 'freeze', 'rng_state': 4147,
+    }}, False)
+    for event in (
+        {'type': 'stress_break', 'member_id': 'scout', 'source': 'darkness', 'affliction': 'haunted'},
+        {'type': 'stress_break', 'member_id': 'scout', 'source': 'ally_died', 'clarity': 'kindled'},
+        {'type': 'stress_tic', 'member_id': 'scout', 'tic': 'seeks_reassurance'},
+        {'type': 'stress_collapse', 'member_id': 'scout', 'source': 'taking_crit'},
+    ):
+        p3(f'public {event["type"]} {event.get("affliction", event.get("clarity", ""))}',
+           {**view_result, 'view': fractured, 'type': 'command_result', 'events': [event]})
+        p3(f'{event["type"]} rejects hidden raw stress roll',
+           {**view_result, 'view': fractured, 'type': 'command_result', 'events': [{**event, 'roll': 79}]}, False)
+    p3('a break cannot publish both outcomes', {**view_result, 'type': 'command_result', 'events': [{
+        'type': 'stress_break', 'member_id': 'scout', 'source': 'hunger', 'affliction': 'paranoid', 'clarity': 'lucid',
+    }]}, False)
     check('versionless_contract_error', {'type': 'error', 'request_id': 'request-1',
                                        'error': {'code': 'invalid_command', 'retryable': False}}, True, True, True)
 
