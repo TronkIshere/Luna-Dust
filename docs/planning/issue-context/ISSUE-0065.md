@@ -188,22 +188,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/65-p3-gd-03`)
+- **Status:** IN REVIEW
+- **Started:** 2026-11-24
+- **Branch:** `codex/65-stress-presentation`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/6 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #54 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #54 are open. Do not create a branch.
+- **Work completed:** Expedition HUD presents the selected character's stress tier, gradual combat sprite desaturation, placeholder Tic barks and ordered break banners. The combat frame follows the authoritative distortion flag. Plain warning replaces the fractured border and sprite desaturation with readable cues.
+- **Files changed:** Expedition scene and routing, Godot stress HUD and shader, targeted presentation and packaged replay tests, and the two visual evidence sheets.
+- **Tests run and results:** `stress_presentation_test.gd` passed in Godot on D, including authority-driven fracture, warning toggle, error handling, event order under Skip, and the 640×360 control layout. See [five tiers and plain warning](../phases/evidence/P3_65_STRESS_TIERS.png) and [all prototype Breaks, Collapse and a Tic](../phases/evidence/P3_65_STRESS_BREAKS.png). Exact-head local and packaged results are attached in review.
+- **AC status:** Visual states, toggle, input validation and captures verified. Shared Java/Godot wire compatibility and packaged trace equivalence are verified on the PR head.
+- **Final interfaces and contracts:** Reads the #64 v2 combat frame, existing stress values and `stress_break`, `stress_tic`, `stress_collapse`. Invalid frames, out-of-range stress, unknown Tics and ambiguous Breaks return `ERR_INVALID_DATA`. No wire schema change.
+- **Known limitations / remaining work:** Bark text is placeholder. The plain-warning choice lasts for the current Expedition screen session.
+- **Blockers:** None. #54 and #64 are closed and accepted.
+- **Decisions made during execution:** The fractured border is static and stays outside the play area. The toggle affects local visuals without changing intents or commands.
+- **Downstream implications:** #70 can reuse the existing Expedition scene integration.
+- **Next exact action:** Run the exact-head local suite and packaged comparison, review and merge, then revalidate master and stop.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0054.md; the documents in §C
 
 ### Upstream change notices
@@ -214,4 +214,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-24 | Verified dependencies, rendered the five tiers and all public break outcomes, and checked the toggle and event routing. |

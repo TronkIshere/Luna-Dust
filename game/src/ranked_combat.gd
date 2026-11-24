@@ -29,6 +29,7 @@ const EXPEDITION_DRIVER := "res://src/qa/expedition_package_driver.gd"
 @onready var _pass: Button = $UI/Pass
 @onready var _room: ExplorationRoom = get_node_or_null("ExplorationRoom")
 @onready var _explore: ExplorationHud = get_node_or_null("UI/ExplorationHud")
+@onready var _stress: StressPresentation = get_node_or_null("UI/StressPresentation")
 
 var _session: LocalSession
 var _session_id := ""
@@ -64,6 +65,8 @@ func _ready() -> void:
 	if expedition_mode and _room != null and _explore != null:
 		_room.move_requested.connect(_command)
 		_explore.action_requested.connect(_command)
+		_explore.stress_subject_changed.connect(_refresh_exploration_stress)
+		_queue.event_applied.connect(_present_stress_event)
 		_hide_exploration()
 		_camera.enabled = false
 		$UI/Header.text = "Expedition"
@@ -134,6 +137,7 @@ func _show_setup() -> void:
 	if expedition_mode:
 		_room.reset_room()
 		_explore.reset_expedition()
+		_stress.reset()
 		$UI/Header.text = "Expedition"
 	$UI/Header.show()
 	_arena.reset()
@@ -247,8 +251,13 @@ func _command(command: Dictionary) -> void:
 	_status.text = ""
 	var combat_events := events
 	if expedition_mode:
+		for event: Dictionary in events:
+			if event["type"] in StressPresentation.EVENTS and not StressPresentation.valid_event(event):
+				_set_busy(false)
+				_fail("Invalid stress presentation event.")
+				return
 		combat_events = _expedition_events(events, next["type"] == "combat")
-	if _arena.visible and not combat_events.is_empty():
+	if (_arena.visible or expedition_mode) and not combat_events.is_empty():
 		if _queue.enqueue(combat_events) != OK:
 			_set_busy(false)
 			_fail("Invalid presentation events.")
@@ -276,6 +285,9 @@ func _expedition_events(events: Array, enters_combat: bool) -> Array:
 	var in_combat: bool = _view.get("type") == "combat"
 	for event: Dictionary in events:
 		var kind: String = event["type"]
+		if kind in StressPresentation.EVENTS:
+			combat.append(event)
+			continue
 		if kind == "battle_started" and enters_combat:
 			in_combat = true
 		if in_combat and _queue.has_presenter(kind):
@@ -288,6 +300,25 @@ func _expedition_events(events: Array, enters_combat: bool) -> Array:
 	if not exploration.is_empty() and _explore.present_events(exploration) != OK:
 		_fail("Invalid expedition presentation events.")
 	return combat
+
+
+func _present_stress_event(event: Dictionary) -> void:
+	if event["type"] in StressPresentation.EVENTS:
+		_stress.present_event(event)
+
+
+func _refresh_exploration_stress() -> void:
+	if _view.get("type") == "exploration":
+		_present_stress(_view)
+
+
+func _present_stress(view: Dictionary) -> void:
+	if _stress.present(view, _explore.selected_member_id()) == OK:
+		if view["type"] == "combat":
+			_stress.set_combat_sprite(_arena.sprites().get(view["active_actor_id"]))
+		_stress.show()
+	else:
+		_fail("Invalid stress view.")
 
 
 func _present_exploration(next: Dictionary) -> bool:
@@ -309,6 +340,7 @@ func _present_exploration(next: Dictionary) -> bool:
 	$UI/Brightness.show()
 	_status.position = Vector2(224, 32)
 	_status.size = Vector2(214, 30)
+	_present_stress(next)
 	_update_light()
 	return true
 
@@ -338,6 +370,8 @@ func _prepare_arena(next: Dictionary) -> bool:
 	_pass.show()
 	$UI/Brightness.position.x = 498
 	$UI/Brightness.show()
+	if expedition_mode:
+		_present_stress(next)
 	return true
 
 
@@ -350,6 +384,7 @@ func _show_result(view: Dictionary) -> void:
 	var outcome: String = view["outcome"]
 	var message: String = {"victory": "Victory", "defeat": "Defeat", "retreat": "Retreated"}.get(outcome, "Encounter ended")
 	if expedition_mode:
+		_stress.reset()
 		$UI/Brightness.hide()
 		$UI/Header.text = "Expedition"
 		$UI/Header.show()

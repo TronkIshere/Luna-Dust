@@ -1,5 +1,7 @@
 class_name ExplorationHud
 extends Control
+
+signal stress_subject_changed
 ## Draws the expedition projection and emits intent. This HUD never changes authoritative state.
 
 signal action_requested(action: Dictionary)
@@ -61,6 +63,7 @@ var _buttons: Dictionary[String, Button] = {}
 
 
 func _ready() -> void:
+	_members.item_selected.connect(stress_subject_changed.emit.unbind(1))
 	for index in range(PROJECTION.PACK_CAPACITY):
 		var button := Button.new()
 		button.custom_minimum_size = Vector2(36, 24)
@@ -134,6 +137,10 @@ func present_events(events: Array) -> Error:
 		_history = _history.slice(_history.size() - 6)
 	_show_recent()
 	return OK
+
+
+func selected_member_id() -> String:
+	return _selected_value(_members)
 
 
 func recent_events() -> PackedStringArray:

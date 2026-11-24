@@ -14,13 +14,14 @@ CASES = tuple((f'seed-{seed}', seed, 'full_extraction') for seed in (11, 29, 47,
 )
 
 
-def play(package, output, case, render):
+def play(package, output, case, render, plain_warning):
     name, seed, ending = case
     directory = output / name
     directory.mkdir(parents=True, exist_ok=True)
     capture = render and name == 'seed-11'
     fixture = directory / 'case.json'
-    fixture.write_text(json.dumps({'ending': ending, 'record': str(directory) if capture else ''}),
+    fixture.write_text(json.dumps({'ending': ending, 'record': str(directory) if capture else '',
+                                   'plain_warning': plain_warning}),
                        encoding='utf-8')
     log = directory / 'game.log'
     trace_path = directory / 'trace.json'
@@ -52,6 +53,8 @@ def play(package, output, case, render):
             fights < 2 or events.count('battle_started') != fights or 'objective_completed' not in events
             or 'P3 EXPEDITION PACK_FULL' not in recording or not {'use_skill', 'extract', 'discard'} <= command_types):
         raise RuntimeError(f'{name}: missing fights, objective, live full-pack retry or extraction')
+    if ending == 'full_extraction' and plain_warning and 'P3 EXPEDITION PLAIN WARNING' not in recording:
+        raise RuntimeError(f'{name}: accessibility control was not exercised')
     if ending == 'desperate_retreat' and 'desperate_retreat' not in command_types:
         raise RuntimeError(f'{name}: missing Desperate Retreat command')
 
@@ -80,6 +83,7 @@ def main():
     parser.add_argument('package', type=Path)
     parser.add_argument('--output', required=True, type=Path)
     parser.add_argument('--render', action='store_true')
+    parser.add_argument('--plain-warning', action='store_true')
     parser.add_argument('--case', choices=[case[0] for case in CASES])
     args = parser.parse_args()
     root = (WORKSPACE / 'build').resolve()
@@ -87,7 +91,7 @@ def main():
     if not package.is_relative_to(root) or not output.is_relative_to(root):
         parser.error('Package and evidence must stay under the workspace build directory.')
     cases = [case for case in CASES if args.case is None or case[0] == args.case]
-    report = [play(package, output, case, args.render) for case in cases]
+    report = [play(package, output, case, args.render, args.plain_warning) for case in cases]
     routes = [tuple(row['route']) for row in report if row['ending'] == 'full_extraction']
     if len(set(routes)) != len(routes):
         raise RuntimeError('Expected different generated main routes')
