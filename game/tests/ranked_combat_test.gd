@@ -58,8 +58,13 @@ func _run() -> void:
 	if schema is Dictionary:
 		for entry: Dictionary in schema["$defs"]["event"]["oneOf"]:
 			var type: String = entry["properties"]["type"]["const"]
-			if type not in ["run_started", "run_ended", "room_entered"]:
-				check(queue.has_presenter(type), "Registered v2 presenter " + type)
+			if type in ["run_started", "run_ended", "room_entered"]:
+				continue
+			if type in ExplorationHud.EVENT_TYPES and type not in [
+				"battle_started", "hp_changed", "last_breath", "last_breath_ended", "unit_died",
+			]:
+				continue
+			check(queue.has_presenter(type), "Registered v2 combat presenter " + type)
 
 	check(hud.present(view) == OK and not hud.move.disabled and not hud.items.disabled and not hud.retreat.disabled,
 		"Legal v2 movement, items and retreat are shown")
