@@ -17,6 +17,8 @@ func _run() -> void:
 	check(room.present({"type": "exploration", "room_id": "crypt"}) == OK, "Room ID comes from the exploration view")
 	check(stack.push(hud) == OK and not room.visible, "Combat covers the exploration screen")
 	check(hud.present({"type": "complete"}) == ERR_INVALID_DATA, "HUD explicitly rejects a noncombat view")
+	check(hud.present({"type": "combat", "turn_order": [], "intents": [], "actions": []}) == ERR_INVALID_DATA,
+		"Combat view requires combatants")
 	check(hud.present(fixture["view"]) == OK, "HUD accepts the combat fixture")
 	check(hud.initiative.text.contains("scout") and hud.initiative.text.contains("foe"), "Initiative uses the server turn order")
 	check((hud.intents.get_child(0) as Label).text.contains("Attack → scout"), "Intent uses the projected enemy target")
@@ -39,7 +41,11 @@ func _run() -> void:
 	strike.pressed.emit()
 	check(commands.is_empty() and queries == [{"type": "preview", "skill_id": "strike", "target_id": "foe"}],
 		"Selecting a skill requests a preview and sends no command")
-	check(hud.show_preview(fixture["preview"]) == OK and hud.preview.text == "Hit 73%",
+	var invalid_preview: Dictionary = fixture["preview"].duplicate()
+	invalid_preview["hit_percent"] = "bad"
+	check(hud.show_preview(invalid_preview) == ERR_INVALID_DATA, "HUD rejects a non-numeric matching hit preview")
+	check(hud.show_preview(fixture["preview"]) == OK and hud.preview.text == "Hit 73%"
+		and (hud.targets.get_child(0) as Button).tooltip_text == "Hit 73%",
 		"Hit preview is the exact server value")
 	check(hud.show_preview({"skill_id": "guard", "target_id": "foe", "hit_percent": 0}) == ERR_SKIP
 		and hud.preview.text == "Hit 73%", "An unrelated preview does not overwrite the selected skill")
@@ -47,9 +53,62 @@ func _run() -> void:
 	(hud.targets.get_child(0) as Button).pressed.emit()
 	check(commands == [{"type": "use_skill", "skill_id": "strike", "target_id": "foe"}],
 		"Target click sends the selected skill and target exactly once")
-	check(stack.pop() == OK and room.visible, "Returning to exploration restores its screen")
+	await _test_combat_readout(hud, fixture["view"])
+	check(stack.pop() == OK and room.visible and not hud.shake.is_visible_in_tree(),
+		"Returning to exploration hides the combat overlay")
 	print("Godot combat HUD: ", "PASS" if failures == 0 else "FAIL")
 	quit(0 if failures == 0 else 1)
+
+
+func _test_combat_readout(hud: CombatHud, view: Dictionary) -> void:
+	var retreat_signals: Array[bool] = []
+	hud.retreat_requested.connect(func() -> void: retreat_signals.append(true))
+	hud.retreat.pressed.emit()
+	check(hud.retreat.disabled and retreat_signals.is_empty(), "Unavailable retreat cannot emit intent")
+	hud.set_retreat_available(true, "Leave combat and return to the last room")
+	hud.retreat.pressed.emit()
+	check(retreat_signals == [true] and hud.retreat.tooltip_text.begins_with("Leave combat"),
+		"Available retreat emits one intent and shows the caller's hint")
+
+	var combatant: Dictionary = view["combatants"][0]
+	combatant["hp"] = 0
+	combatant["last_breath"] = true
+	combatant["statuses"] = [{"status_id": "bleed", "remaining": 2, "stacks": 3}]
+	hud.present(view)
+	check(hud.party_status.get_child_count() == 2
+		and (hud.party_status.get_child(0) as Label).text.contains("Last Breath")
+		and (hud.party_status.get_child(1) as Label).text.contains("Bleed")
+		and (hud.party_status.get_child(1) as Label).tooltip_text.contains("3 stacks"),
+		"Status and Last Breath badges use visible combatant fields")
+
+	var queue := PresentationQueue.new()
+	var feedback := CombatFeedback.new()
+	root.add_child(queue)
+	root.add_child(feedback)
+	check(feedback.attach(queue, {}, null) == OK and hud.attach(queue) == OK,
+		"HUD and feedback register presenters on the same queue")
+	check(hud.attach(queue) == OK and feedback.attach(queue, {}, null) == OK,
+		"A second encounter with the same queue can attach without double-registering")
+	var schema_file := ProjectSettings.globalize_path("res://../contracts/v1/schema.json")
+	var schema: Variant = JSON.parse_string(FileAccess.get_file_as_string(schema_file))
+	check(schema is Dictionary, "Combat coverage reads the v1 wire schema from source")
+	if schema is Dictionary:
+		for choice: Dictionary in schema["$defs"]["event"]["oneOf"]:
+			var event_type: String = choice["properties"]["type"]["const"]
+			if event_type not in ["run_started", "run_ended", "room_entered"]:
+				check(queue.has_presenter(event_type), "v1 presenter for " + event_type)
+	queue.enqueue([{"type": "last_breath", "unit_id": "scout"},
+		{"type": "turn_started", "actor_id": "foe"}])
+	await queue.drained
+	check(hud.cue.text == "scout is at Last Breath"
+		and (hud.get_node("LastBreathAudio") as AudioStreamPlayer).stream != null,
+		"Last Breath remains visible through the next turn cue and has a local audio cue")
+	queue.enqueue([{"type": "status_tick", "unit_id": "scout", "status_id": "bleed"}])
+	queue.skip()
+	await queue.drained
+	check(hud.cue.text == "scout suffers Bleed", "Skip still applies the status cue")
+	queue.queue_free()
+	feedback.queue_free()
 
 
 func check(passed: bool, description: String) -> void:
