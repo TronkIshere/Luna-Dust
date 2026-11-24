@@ -1,0 +1,16 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/ranked_combat.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/exploration_room.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/ui/exploration_hud.tscn" id="3"]
+
+[node name="Expedition" instance=ExtResource("1")]
+expedition_mode = true
+
+[node name="ExplorationRoom" parent="." index="2" instance=ExtResource("2")]
+visible = false
+
+[node name="ExplorationHud" parent="UI" index="0" instance=ExtResource("3")]
+visible = false
+offset_left = 12.0
+offset_top = 9.0

@@ -181,6 +181,134 @@
             "type"
           ],
           "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "interact"
+            },
+            "member_id": {
+              "$ref": "#/$defs/id"
+            },
+            "supply_id": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "type",
+            "member_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "approach"
+            },
+            "member_id": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "type",
+            "member_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "avoid"
+            },
+            "member_id": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "type",
+            "member_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "camp"
+            },
+            "member_id": {
+              "$ref": "#/$defs/id"
+            },
+            "skill": {
+              "enum": [
+                "tend",
+                "comfort"
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "member_id",
+            "skill"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "discard"
+            },
+            "slot": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 15
+            }
+          },
+          "required": [
+            "type",
+            "slot"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "use_oil"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "extract"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "desperate_retreat"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false
         }
       ]
     },
@@ -340,6 +468,30 @@
       ],
       "additionalProperties": false
     },
+    "expeditionPack": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "kind": {
+            "enum": [
+              "supply",
+              "found_loot",
+              "recovered_gear"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "kind"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 16
+    },
     "expeditionView": {
       "type": "object",
       "properties": {
@@ -417,28 +569,7 @@
           "minItems": 1
         },
         "pack": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "id": {
-                "$ref": "#/$defs/id"
-              },
-              "kind": {
-                "enum": [
-                  "supply",
-                  "found_loot",
-                  "recovered_gear"
-                ]
-              }
-            },
-            "required": [
-              "id",
-              "kind"
-            ],
-            "additionalProperties": false
-          },
-          "maxItems": 16
+          "$ref": "#/$defs/expeditionPack"
         },
         "hunger": {
           "type": "object",
@@ -687,6 +818,47 @@
           "required": [
             "type",
             "outcome"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "complete"
+            },
+            "outcome": {
+              "enum": [
+                "victory",
+                "defeat",
+                "retreat"
+              ]
+            },
+            "ending": {
+              "enum": [
+                "full_extraction",
+                "partial_extraction",
+                "desperate_retreat",
+                "party_wipe"
+              ]
+            },
+            "reward": {
+              "enum": [
+                "full",
+                "partial",
+                "none"
+              ]
+            },
+            "pack": {
+              "$ref": "#/$defs/expeditionPack"
+            }
+          },
+          "required": [
+            "type",
+            "outcome",
+            "ending",
+            "reward",
+            "pack"
           ],
           "additionalProperties": false
         }
@@ -1284,7 +1456,9 @@
               "maximum": 16
             },
             "capacity": {
-              "const": 16
+              "type": "integer",
+              "minimum": 16,
+              "maximum": 16
             }
           },
           "required": [
@@ -1524,6 +1698,28 @@
         },
         "retryable": {
           "type": "boolean"
+        },
+        "reason": {
+          "enum": [
+            "rules_mismatch",
+            "expedition_ended",
+            "combat_active",
+            "invalid_battle_result",
+            "invalid_command",
+            "light_full",
+            "missing_supply",
+            "invalid_slot",
+            "extraction_unavailable",
+            "room_blocked",
+            "invalid_exit",
+            "invalid_member",
+            "wrong_supply",
+            "pack_full",
+            "interaction_unavailable",
+            "encounter_unavoidable",
+            "camp_unavailable",
+            "invalid_camp_skill"
+          ]
         }
       },
       "required": [

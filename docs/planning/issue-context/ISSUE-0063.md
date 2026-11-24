@@ -191,22 +191,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `integration/63-p3-int-02`)
+- **Status:** IN REVIEW
+- **Started:** 2026-11-24
+- **Branch:** `codex/63-expedition-integration`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/5 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #59 open, #60 open, #61 open, #62 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #59, #60, #61, #62 are open. Do not create a branch.
+- **Work completed:** Connected the #61 generator, #60 exploration rules, #59 ranked combat and #62 presentation in the exported Expedition route. The Java authority carries character HP/stress, formation, light and supplies through battle and back to exploration.
+- **Files changed:** Java expedition runtime and content, Godot boot and expedition controller, additive v2 commands/response shapes, Java and Godot integration fixtures and packaged proof.
+- **Tests run and results:** [Six packaged runs and replays](../phases/evidence/P3_63_EXPEDITION.md), including five distinct extracts with two fights each, a Desperate Retreat, real 16-slot rejections with recovery and a reordered trace control. Full exact-head local validation is attached to the PR review.
+- **AC status:** All five pass by packaged integration, ordered replay and shared Java/Godot contract cases. Runtime proof is Windows. Linux export is checked by the full local suite.
+- **Final interfaces and contracts:** [Playable expedition v2](../../../contracts/v2/README.md#playable-expedition-63). New loopback expedition endpoint, while the Phase 2 route and ranked sandbox retain their own endpoints.
+- **Known limitations / remaining work:** Stress breaks, permanent Fallen gear and settlement are assigned to subsequent Phase 3 issues. The five evidence routes use a fixed four-class roster and preset prototype feature placements on seeded maps.
+- **Blockers:** None. #59, #60, #61 and #62 are closed and accepted.
+- **Decisions made during execution:** A generated main route contains two prototype encounters and the opening pack starts full so the curio teaches the pack limit. Public room map excludes undiscovered hidden rooms. Combat and exploration revisions continue together for one run.
+- **Downstream implications:** #70 can connect the completion projection and Java snapshot lineage to settlement. #69 can reuse the expedition runtime rather than reimplementing the loop.
+- **Next exact action:** Run exact-head validation and packaged proof, review and merge, recheck master and notify #70.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0059.md, ISSUE-0060.md, ISSUE-0061.md, ISSUE-0062.md; the documents in §C
 
 ### Upstream change notices
@@ -217,4 +217,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-24 | Verified all four prerequisites closed and launched six automated playthroughs from the packaged Windows app. |

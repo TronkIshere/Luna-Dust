@@ -26,3 +26,9 @@ The ranked combat sandbox can complete with `victory`, `defeat` or `retreat`. Fu
 The v2 exploration view optionally carries an `expedition` object with the light band, visible room template and feature, allowed actions, public party vitals, up to sixteen pack slots, next meal, and known map cells. The map contains only visited or discovered cells. Hidden exits, unrevealed room contents and check outcomes stay with the authority.
 
 The contract adds typed exploration events for light, stress, meals, deathblow, pack changes, discovered exits, interactions, encounter outcomes, camping, authored events, objectives and expedition endings. Exploration uses the existing `room_entered`, `battle_started`, `hp_changed`, `last_breath`, `last_breath_ended` and `unit_died` shapes. The shared fixture suite verifies these projections in Java and Godot. #63 connects the Java authority and adds the exploration commands.
+
+## Playable expedition, #63
+
+The packaged game uses the private Java expedition endpoint for a generated dungeon. It accepts `start_run` with scenario `expedition` and the chosen `party_roles`. Exploration commands add `interact(member_id[, supply_id])`, `approach(member_id)`, `avoid(member_id)`, `camp(member_id, skill)`, `discard(slot)`, `use_oil`, `extract` and `desperate_retreat`. Pack indices are zero-based. A full pack returns `invalid_command` with public reason `pack_full` and can be retried after freeing space. Other public reasons are enumerated in the schema. Rejected commands do not advance the session revision.
+
+The expedition completion view adds `ending`, `reward` and the retained `pack`. The public view includes only living party members and known dungeon cells. The room transition back from ranked combat continues the same expedition. The frozen v1 route and v2 ranked sandbox retain their existing shapes and behavior.

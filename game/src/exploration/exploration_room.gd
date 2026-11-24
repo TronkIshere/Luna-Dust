@@ -135,6 +135,15 @@ func _projected_layout(template: String, exits: Array) -> Dictionary:
 	return {"rows": rows, "doors": doors, "spawn": source["spawn"]}
 
 
+func reset_room() -> void:
+	_room_id = ""
+	_template = ""
+	_light_band = ""
+	_last_door = ""
+	_available.clear()
+	_pending = false
+
+
 func reject_move() -> void:
 	_pending = false
 

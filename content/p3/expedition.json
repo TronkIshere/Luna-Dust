@@ -1,0 +1,24 @@
+{
+  "format": "p3-expedition-v1",
+  "start_light": 88,
+  "supplies": {"ration": 6, "bandage": 4, "lantern_oil": 4, "key": 1, "tool": 1},
+  "encounters": {
+    "watch_post": ["watchman"],
+    "bone_watch": ["shade"],
+    "sealed_watch": ["warden", "drummer", "shade"]
+  },
+  "route": {
+    "1": {"type": "curio", "supply": "key", "modifier": 5, "loot": "watch_relic"},
+    "2": {"type": "encounter", "id": "watch_post", "avoidable": true, "modifier": 0},
+    "3": {"type": "camp"},
+    "4": {"type": "trap", "modifier": -5, "damage": 3, "stress": 4},
+    "5": {"type": "encounter", "id": "bone_watch", "avoidable": false, "modifier": 5}
+  },
+  "side_passages": [
+    {"type": "treasure", "loot": "old_coin"},
+    {"type": "authored_event", "id": "whispering_stone", "stress": 4},
+    {"type": "curio", "supply": "tool", "modifier": 0, "loot": "sealed_cache"}
+  ],
+  "hidden": {"type": "treasure", "loot": "hidden_reliquary"},
+  "sealed": {"type": "encounter", "id": "sealed_watch", "avoidable": false, "modifier": 10}
+}

@@ -56,6 +56,10 @@ func command_path(version: String = "v1") -> String:
 	return "/%s/%s" % [_token, "ranked" if version == "v2" else "command"]
 
 
+func expedition_path() -> String:
+	return "/%s/expedition" % _token
+
+
 func stop() -> void:
 	if _pid >= 0 and OS.is_process_running(_pid):
 		OS.kill(_pid)

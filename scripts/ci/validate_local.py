@@ -100,7 +100,8 @@ def java_step():
             and sh(['java', '-cp', str(output), 'lunadust.wire.WireContractTest', *wire_tests])
             and sh(['java', '-cp', str(output), 'lunadust.runtime.SessionAuthorityTest',
                     str(CONTENT), str(SCHEMAS[1])])
-            and sh(['java', '-cp', str(output), 'lunadust.runtime.RankedSessionsTest', ROOT]))
+            and sh(['java', '-cp', str(output), 'lunadust.runtime.RankedSessionsTest', ROOT])
+            and sh(['java', '-cp', str(output), 'lunadust.runtime.ExpeditionSessionsTest', ROOT]))
 
 
 def godot_step():
