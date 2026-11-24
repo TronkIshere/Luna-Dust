@@ -128,7 +128,14 @@ final class RankedSessions {
     PreparedParty prepare(List<?> roles, int seed) {
         var random = new CommandRandom(seed, 1);
         var ids = new ArrayList<String>(roles.size());
+        var seeds = new ArrayList<Integer>(roles.size());
         for (int i = 0; i < roles.size(); i++) ids.add(roles.get(i) + "_" + (i + 1));
+        for (int i = 0; i < roles.size(); i++) seeds.add(random.below(Integer.MAX_VALUE));
+        return prepare(roles, ids, seeds);
+    }
+
+    /** Builds a party from stable character identities, such as the persistent Sanctuary roster. */
+    PreparedParty prepare(List<?> roles, List<String> ids, List<Integer> seeds) {
         var units = new ArrayList<RankedBattle.Unit>();
         var prepared = new ArrayList<CharacterRules.Prepared>();
         var minds = new TreeMap<String, StressMind.Profile>();
@@ -138,7 +145,7 @@ final class RankedSessions {
             String raw = (String) roles.get(i);
             boolean heavy = raw.equals("knight_heavy");
             var role = CharacterRules.ClassId.valueOf(heavy ? "KNIGHT" : raw.toUpperCase(Locale.ROOT));
-            var recruit = catalog.recruit(role, ids.get(i), random.below(Integer.MAX_VALUE));
+            var recruit = catalog.recruit(role, ids.get(i), seeds.get(i));
             String ward = role == CharacterRules.ClassId.KNIGHT && roles.size() > 1
                     ? ids.get((i + 1) % roles.size()) : "";
             var member = catalog.prepare(recruit, catalog.starterLoadout(role), ward);

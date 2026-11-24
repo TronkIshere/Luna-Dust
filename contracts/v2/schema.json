@@ -68,6 +68,14 @@
                   "dustreader"
                 ]
               }
+            },
+            "party_ids": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 4,
+              "items": {
+                "$ref": "#/$defs/id"
+              }
             }
           },
           "required": [
@@ -333,6 +341,38 @@
             "type",
             "member_id",
             "item_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "recruit"
+            },
+            "recruit_id": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "type",
+            "recruit_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "rest"
+            },
+            "member_id": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "type",
+            "member_id"
           ],
           "additionalProperties": false
         }
@@ -958,6 +998,23 @@
               "items": {
                 "$ref": "#/$defs/sanctuaryReceipt"
               }
+            },
+            "roster": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/companyMember"
+              }
+            },
+            "recruits": {
+              "type": "array",
+              "maxItems": 2,
+              "items": {
+                "$ref": "#/$defs/recruitOffer"
+              }
+            },
+            "rest_cost": {
+              "type": "integer",
+              "minimum": 0
             }
           },
           "required": [
@@ -1949,7 +2006,11 @@
             "member_unavailable",
             "gear_unavailable",
             "invalid_pack",
-            "expedition_already_settled"
+            "expedition_already_settled",
+            "invalid_party",
+            "recruit_unavailable",
+            "insufficient_dust",
+            "no_ready_party"
           ]
         }
       },
@@ -2440,6 +2501,74 @@
         "recovered_gear",
         "survivors",
         "equipped_gear"
+      ],
+      "additionalProperties": false
+    },
+    "companyMember": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "role": {
+          "enum": [
+            "knight",
+            "rogue",
+            "barber_surgeon",
+            "dustreader"
+          ]
+        },
+        "stress": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "mind": {
+          "enum": [
+            "steady",
+            "wrathful",
+            "paranoid",
+            "haunted",
+            "devoted",
+            "lucid",
+            "kindled"
+          ]
+        },
+        "status": {
+          "enum": [
+            "ready",
+            "resting",
+            "away"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "role",
+        "stress",
+        "mind",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "recruitOffer": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "role": {
+          "enum": [
+            "knight",
+            "rogue",
+            "barber_surgeon",
+            "dustreader"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "role"
       ],
       "additionalProperties": false
     }
