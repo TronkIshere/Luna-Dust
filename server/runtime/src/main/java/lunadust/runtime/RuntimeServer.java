@@ -15,6 +15,8 @@ import java.nio.file.StandardCopyOption;
 import java.security.SecureRandom;
 import java.util.Map;
 import java.util.concurrent.CountDownLatch;
+import java.util.function.Function;
+import java.util.function.IntSupplier;
 
 /** Private Java authority host for a single local game process. */
 public final class RuntimeServer {
@@ -23,6 +25,10 @@ public final class RuntimeServer {
     public static void main(String[] args) throws IOException, InterruptedException {
         if (args.length == 3 && args[0].equals("--replay")) {
             RuntimeReplay.verify(Path.of(args[1]), Path.of(args[2]));
+            return;
+        }
+        if (args.length == 3 && args[0].equals("--ranked-replay")) {
+            RankedSessions.replay(Path.of(args[1]), Path.of(args[2]));
             return;
         }
         if (args.length != 3 || !args[2].matches("[a-f0-9]{32}")) {
@@ -35,20 +41,25 @@ public final class RuntimeServer {
         var wire = new WireContract(root.resolve("contracts/v1/schema.json"));
         Path modifier = root.resolve("content/modifier.json");
         WorldModifier.load(modifier);
-        var authority = new SessionAuthority(catalogue, wire, () -> WorldModifier.load(modifier),
-                new SecureRandom()::nextInt, RuntimeServer::writeTrace);
+        IntSupplier seeds = new SecureRandom()::nextInt;
         if (System.getenv("LUNADUST_TEST_SEED") != null) {
             int seed = Integer.parseInt(System.getenv("LUNADUST_TEST_SEED"));
-            authority = new SessionAuthority(catalogue, wire, () -> WorldModifier.load(modifier),
-                    () -> seed, RuntimeServer::writeTrace);
+            seeds = () -> seed;
         }
+        var authority = new SessionAuthority(catalogue, wire, () -> WorldModifier.load(modifier),
+                seeds, RuntimeServer::writeTrace);
 
         var server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 8);
         String healthPath = "/" + token + "/health";
         server.createContext(healthPath, exchange -> health(exchange, healthPath, catalogue.hash));
         String commandPath = "/" + token + "/command";
-        SessionAuthority sessions = authority;
-        server.createContext(commandPath, exchange -> command(exchange, commandPath, wire, sessions));
+        server.createContext(commandPath, exchange -> command(exchange, commandPath, wire, authority::reply));
+        if (Files.isRegularFile(root.resolve("content/p3/ranked_encounters.json"))) {
+            var rankedWire = new WireContract(root.resolve("contracts/v2/schema.json"));
+            var ranked = new RankedSessions(RankedEncounterContent.load(root), rankedWire, seeds, RuntimeServer::writeTrace);
+            String rankedPath = "/" + token + "/ranked";
+            server.createContext(rankedPath, exchange -> command(exchange, rankedPath, rankedWire, ranked::reply));
+        }
         Runtime.getRuntime().addShutdownHook(new Thread(() -> server.stop(0)));
         server.start();
 
@@ -79,7 +90,7 @@ public final class RuntimeServer {
     }
 
     private static void command(HttpExchange exchange, String path, WireContract wire,
-                                SessionAuthority authority) throws IOException {
+                                Function<Object, Map<String, Object>> reply) throws IOException {
         try (exchange) {
             if (!exchange.getRequestMethod().equals("POST") || !exchange.getRequestURI().getPath().equals(path)) {
                 exchange.sendResponseHeaders(404, -1);
@@ -91,7 +102,7 @@ public final class RuntimeServer {
                 Object message = input.length <= 65536
                         ? ContentJson.read(StandardCharsets.UTF_8.newDecoder()
                                 .decode(java.nio.ByteBuffer.wrap(input)).toString()) : null;
-                response = authority.reply(message);
+                response = reply.apply(message);
             } catch (IllegalArgumentException | java.nio.charset.CharacterCodingException malformed) {
                 response = SessionAuthority.error("invalid", "invalid_message", false);
             }

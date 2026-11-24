@@ -223,7 +223,7 @@ final class SessionAuthority {
         return Map.of("type", "error", "request_id", id, "error", Map.of("code", code, "retryable", retryable));
     }
 
-    private static String requestId(Object payload) {
+    static String requestId(Object payload) {
         return payload instanceof Map<?, ?> message && message.get("request_id") instanceof String id
                 && id.matches("[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}") ? id : "invalid";
     }

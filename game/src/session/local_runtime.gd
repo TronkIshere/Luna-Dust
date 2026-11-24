@@ -52,8 +52,8 @@ func start(package_dir: String) -> String:
 	return ""
 
 
-func command_path() -> String:
-	return "/%s/command" % _token
+func command_path(version: String = "v1") -> String:
+	return "/%s/%s" % [_token, "ranked" if version == "v2" else "command"]
 
 
 func stop() -> void:
