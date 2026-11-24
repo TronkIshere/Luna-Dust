@@ -67,11 +67,24 @@ Against GDD §11:
 |---|---|---|
 | `validate_local.py` (Java rules and replays, contract fixtures in Java and Godot, Godot tests and exports) | Windows | 5/5 |
 | Packaged core loop: 3 consecutive expeditions, Sanctuary checks, replays, G1 log | Windows (rendered) and Linux (WSL, headless) | PASS / PASS |
-| 2-hour machine soak, `validate_core_loop.py --session-minutes 120 --pace-ms 1500` | Windows | See §3.1 |
+| 2-hour machine soak, `validate_core_loop.py --session-minutes 120 --pace-ms 1500` | Windows | PASS (§3.1) |
 
 ### 3.1 Two-hour soak
 
-Pending; this section is filled in when the run ends.
+`validate_core_loop.py` played one company without a restart for 121 minutes, at a 1.5 s decision pace. It passed.
+
+| Measure | Result |
+|---|---|
+| Expeditions | 112 consecutive, Weeks 1–113 |
+| Endings | 65 full extraction, 22 Desperate Retreat, 25 party wipe |
+| Deaths / breaks | 59 / 65; the company kept recruiting and refilled the party |
+| Replays | 112 of 112 traces replayed to the same digest |
+| G1 log | 608 rows, one session, schema-valid |
+| Crashes, script errors | 0 (`game.log` has no error, exception or leak line) |
+| Pace drift | Mean 63.5 s per expedition in the first quarter and 66.9 s in the last (+5 %). Longest expedition 132 s. No slowdown trend. |
+| Trace coverage (M5m, `g1_metrics.py` from #75) | 50 of 59 deaths (84.7 %) trace to a telegraph, a hunger death or a declined extraction |
+
+Machine decisions take 1.5 s, so M4 (hesitation) cannot pass for a machine. M3 passes. The human metrics stay pending (protocol §5.1). The raw output stays in `build/p4-74-soak` and is not committed.
 
 **Crash and defect triage.**
 - **Fixed before the soak:** a full-screen onboarding overlay stayed on top during exploration and blocked the automated session.
@@ -84,7 +97,14 @@ The build is published as a GitHub pre-release on the private repository. Only r
 
 ### 4.1 Release
 
-Pending.
+[`p4-74-playtest`](https://github.com/TronkIshere/Luna-Dust/releases/tag/p4-74-playtest) is a pre-release, tagged at the build commit 5a380cc.
+
+| Asset | Size | SHA-256 |
+|---|---:|---|
+| `luna-dust-p4-74-windows.zip` | 55.2 MiB | `d25bad9d7699928b…` |
+| `luna-dust-p4-74-linux.tar.gz` (a tarball keeps the executable bit) | 48.8 MiB | `3cac1a0b45f46856…` |
+
+Each package bundles its own Java runtime. The full hashes are in the release notes. The Linux `rules.jar` was built in WSL and hashes `1c62c89d29d76672…`. It differs from the Windows jar only because of archive timestamps, since both are built from the same commit.
 
 ## 5. Human checks
 
