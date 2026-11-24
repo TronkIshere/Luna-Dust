@@ -222,7 +222,7 @@ Synchronised from the GitHub issue:
 - **Branch:** `integration/70-p3-int-03`
 - **PR:** [#230](https://github.com/TronkIshere/Luna-Dust/pull/230)
 - **Last verified commit:** `5d05a2b` (exact PR head)
-- **Merged commit:** `e0645dd`; master repeated `validate_local.py` 5/5
+- **Merged commit:** `168ba44` (rewritten from `e0645dd` to drop a co-author line; same tree); master repeated `validate_local.py` 5/5
 - **Work completed:** The Expedition opens on the Sanctuary. A durable local company (founders, free Wayfarers, carried stress and breaks, rest service, memorial) feeds Embark by roster ID, and every settlement returns to the hub with its consequences. The Expedition writes the #68 G1 log, including extraction hesitation and retreats.
 - **Files changed:** `LocalSettlement` company state, `ExpeditionSessions` roster Embark and Sanctuary commands, `RankedSessions.prepare` by identity, appended `.jsonl` traces; Godot Expedition controller, Sanctuary company list, boot log flag; `core_loop_driver.gd` and `validate_core_loop.py`; `CoreLoopTest`; v2 schema, fixtures and change note; [evidence](../phases/evidence/P3_70_CORE_LOOP.md).
 - **Tests run and results:** `validate_local.py` 5/5 including `CoreLoopTest`. Packaged Windows: `validate_core_loop.py` (3 consecutive expeditions, 1 death, 2 breaks, 2 extractions, 3/3 replays, headless and rendered hashes equal), `validate_expedition.py` 6/6, `validate_ranked_combat.py` 10/10, `validate_slice.py --check-playtest-log` with unchanged P2 hashes. Full 2×5,000 simulator digests compared with the #69 baseline.

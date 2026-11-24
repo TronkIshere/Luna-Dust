@@ -194,12 +194,12 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN REVIEW
+- **Status:** DONE
 - **Started:** 2026-11-24
 - **Branch:** `codex/64-stress-and-mind`
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
+- **PR:** [#226](https://github.com/TronkIshere/Luna-Dust/pull/226)
+- **Last verified commit:** `113a235` (PR head)
+- **Merged commit:** `dcc7f489cf1c99c135af3ea682221d3e6f5ca003`
 - **Work completed:** Deterministic stress tiers, Tics, four Temperament afflictions, two Clarities, source-specific break directives, recovery and second-threshold Collapse. Live Java expedition rules apply combat and excursion sources. One false-intent effect preserves attacks on Last Breath allies and uses the same frame for the view and preview.
 - **Files changed:** `StressMind`, the ordered expedition engine hook, Java runtime projection and mind state, Java tests, shared wire fixtures and the v2 change note.
 - **Tests run and results:** `StressMindTest` covers four afflictions, two Clarities, threshold rolls, resistance, Tics, invalid inputs, Collapse, and protected dying targets. `ExpeditionSessionsTest` reaches Fraying and Collapse through real room costs. The live combat view and event stream omit the false intent's underlying detail. Exact-head validation is attached to the PR.
@@ -209,7 +209,7 @@ Synchronised from the GitHub issue:
 - **Blockers:** None. #54 and the two event-source dependencies #55 and #60 are closed.
 - **Decisions made during execution:** The prototype uses Wrathful, Paranoid, Haunted and Devoted plus Lucid and Kindled. Uneasy and higher tiers apply a five-point exploration check penalty. Kindled relieves allies by five stress. Experimental values remain subject to later playtesting.
 - **Downstream implications:** #65 consumes the approved v2 events and frame. #70 receives authoritative stress, Last Breath HP and the break state in Java, with data for presentation kept public-only.
-- **Next exact action:** Run exact-head local validation and Windows expedition replays, review and merge, revalidate master, then stop.
+- **Next exact action:** No action on the closed issue. Follow its downstream or open follow-up links.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0054.md; the documents in §C
 
 ### Upstream change notices

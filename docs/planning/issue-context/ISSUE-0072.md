@@ -168,23 +168,23 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `docs/72-p3-gate-01`)
+- **Status:** IN REVIEW
+- **Started:** 2026-11-25
+- **Branch:** `docs/72-p3-gate-01`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/5 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #71 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #71 are open. Do not create a branch.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0071.md; the documents in §C
+- **Work completed:** Verified every P3 exit criterion against linked evidence, listed D-03…D-08 prototype observations for G1, marked P3 DONE in PHASE_STATUS.md and recorded the merged state in §M for #55–#71.
+- **Files changed:** P3 plan §10.1, `PHASE_STATUS.md`, context §M for #55–#72.
+- **Tests run and results:** `validate_local.py` 5/5 on the gate branch.
+- **AC status:** 5/5 verified. [Closure record](../phases/P3_CORE_GAMEPLAY_SYSTEMS.md#101-closure-record--2026-11-25). The 30-minute criterion uses labelled machine sessions under the owner direction. Simulator bands are accepted with deviations recorded for P4 tuning.
+- **Final interfaces and contracts:** None changed. Contract v1 stays frozen and v2 carries the P3 additions.
+- **Known limitations / remaining work:** Human play sessions, band tuning (#74) and the logging finding (#231) are in P4.
+- **Blockers:** None. #71 is closed.
+- **Decisions made during execution:** None. D-03…D-08 stay open for G1 (#77).
+- **Downstream implications:** #74, #90 and #95 can start once their other prerequisites hold.
+- **Next exact action:** Review, merge, recheck master, close and notify #74, #90 and #95.
+- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; P3 plan §10.1; ISSUE-0074.md
 
 ### Upstream change notices
 
@@ -194,4 +194,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-25 | Verified the P3 exit criteria and recorded the closure. |

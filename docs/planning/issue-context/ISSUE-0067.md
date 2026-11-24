@@ -184,22 +184,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN PROGRESS
+- **Status:** DONE
 - **Started:** 2026-11-24
 - **Branch:** `codex/67-hub-and-prep-ui`
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
+- **PR:** [#217](https://github.com/TronkIshere/Luna-Dust/pull/217)
+- **Last verified commit:** `a381f3d` (PR head)
+- **Merged commit:** `174308230915792f075f495fead7d031dd62fc69`
+- **Work completed:** See [PR #217](https://github.com/TronkIshere/Luna-Dust/pull/217) and its review.
 - **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/6 verified
-- **Final interfaces and contracts:** —
+- **Tests run and results:** [PR review and exact-head validation](https://github.com/TronkIshere/Luna-Dust/pull/217#issuecomment-7123128953).
+- **AC status:** Accepted at closure. [Review and evidence](https://github.com/TronkIshere/Luna-Dust/pull/217#issuecomment-7123128953).
+- **Final interfaces and contracts:** `SanctuaryScreen`: `present_hub`, `present_settlement`, `present_memorial` (and `present_company` since #70), with signals `hub_action_requested` and `embark_requested`. The screen presents only and the session owns acceptance.
 - **Known limitations / remaining work:** —
 - **Blockers:** —
 - **Decisions made during execution:** —
 - **Downstream implications:** —
-- **Next exact action:** Verify the four-rank prep fixture, one-shot Embark and settlement and memorial state bindings.
+- **Next exact action:** No action on the closed issue. Follow its downstream or open follow-up links.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0054.md; the documents in §C
 
 ### Upstream change notices

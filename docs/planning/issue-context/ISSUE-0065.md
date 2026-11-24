@@ -188,12 +188,12 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN REVIEW
+- **Status:** DONE
 - **Started:** 2026-11-24
 - **Branch:** `codex/65-stress-presentation`
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
+- **PR:** [#227](https://github.com/TronkIshere/Luna-Dust/pull/227)
+- **Last verified commit:** `9fec01c` (PR head)
+- **Merged commit:** `39dad3722c22eda618b9e055da3bf88a4f44d225`
 - **Work completed:** Expedition HUD presents the selected character's stress tier, gradual combat sprite desaturation, placeholder Tic barks and ordered break banners. The combat frame follows the authoritative distortion flag. Plain warning replaces the fractured border and sprite desaturation with readable cues.
 - **Files changed:** Expedition scene and routing, Godot stress HUD and shader, targeted presentation and packaged replay tests, and the two visual evidence sheets.
 - **Tests run and results:** `stress_presentation_test.gd` passed in Godot on D, including authority-driven fracture, warning toggle, error handling, event order under Skip, and the 640×360 control layout. See [five tiers and plain warning](../phases/evidence/P3_65_STRESS_TIERS.png) and [all prototype Breaks, Collapse and a Tic](../phases/evidence/P3_65_STRESS_BREAKS.png). Exact-head local and packaged results are attached in review.
@@ -203,7 +203,7 @@ Synchronised from the GitHub issue:
 - **Blockers:** None. #54 and #64 are closed and accepted.
 - **Decisions made during execution:** The fractured border is static and stays outside the play area. The toggle affects local visuals without changing intents or commands.
 - **Downstream implications:** #70 can reuse the existing Expedition scene integration.
-- **Next exact action:** Run the exact-head local suite and packaged comparison, review and merge, then revalidate master and stop.
+- **Next exact action:** No action on the closed issue. Follow its downstream or open follow-up links.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0054.md; the documents in §C
 
 ### Upstream change notices

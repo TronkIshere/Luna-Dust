@@ -158,22 +158,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN PROGRESS
+- **Status:** DONE
 - **Started:** 2026-11-24
 - **Branch:** `codex/68-local-playtest-log`
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
+- **PR:** [#215](https://github.com/TronkIshere/Luna-Dust/pull/215)
+- **Last verified commit:** `e181159` (PR head)
+- **Merged commit:** `46385cdc3370d8ce5ca9d7bb66cc71af2dfa6f8c`
+- **Work completed:** See [PR #215](https://github.com/TronkIshere/Luna-Dust/pull/215) and its review.
 - **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/5 verified
-- **Final interfaces and contracts:** —
+- **Tests run and results:** [PR review and exact-head validation](https://github.com/TronkIshere/Luna-Dust/pull/215#issuecomment-7115333590).
+- **AC status:** Accepted at closure. [Review and evidence](https://github.com/TronkIshere/Luna-Dust/pull/215#issuecomment-7115333590).
+- **Final interfaces and contracts:** `PlaytestLog.start(directory)` and `record(kind, data)` write opt-in JSON Lines in the [schema](../phases/evidence/P3_PLAYTEST_LOG_SCHEMA.json). The Expedition records the loop since #70.
 - **Known limitations / remaining work:** —
 - **Blockers:** —
 - **Decisions made during execution:** —
 - **Downstream implications:** —
-- **Next exact action:** Review the opt-in recording, error checks and packaged on/off replay parity.
+- **Next exact action:** No action on the closed issue. Follow its downstream or open follow-up links.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0054.md; the documents in §C
 
 ### Upstream change notices

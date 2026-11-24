@@ -191,12 +191,12 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN REVIEW
+- **Status:** DONE
 - **Started:** 2026-11-24
 - **Branch:** `codex/63-expedition-integration`
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
+- **PR:** [#225](https://github.com/TronkIshere/Luna-Dust/pull/225)
+- **Last verified commit:** `430c6a7` (PR head)
+- **Merged commit:** `1ba1a9dbe632a5bb5eb08c83a039f80ffcb4af1e`
 - **Work completed:** Connected the #61 generator, #60 exploration rules, #59 ranked combat and #62 presentation in the exported Expedition route. The Java authority carries character HP/stress, formation, light and supplies through battle and back to exploration.
 - **Files changed:** Java expedition runtime and content, Godot boot and expedition controller, additive v2 commands/response shapes, Java and Godot integration fixtures and packaged proof.
 - **Tests run and results:** [Six packaged runs and replays](../phases/evidence/P3_63_EXPEDITION.md), including five distinct extracts with two fights each, a Desperate Retreat, real 16-slot rejections with recovery and a reordered trace control. Full exact-head local validation is attached to the PR review.
@@ -206,7 +206,7 @@ Synchronised from the GitHub issue:
 - **Blockers:** None. #59, #60, #61 and #62 are closed and accepted.
 - **Decisions made during execution:** A generated main route contains two prototype encounters and the opening pack starts full so the curio teaches the pack limit. Public room map excludes undiscovered hidden rooms. Combat and exploration revisions continue together for one run.
 - **Downstream implications:** #70 can connect the completion projection and Java snapshot lineage to settlement. #69 can reuse the expedition runtime rather than reimplementing the loop.
-- **Next exact action:** Run exact-head validation and packaged proof, review and merge, recheck master and notify #70.
+- **Next exact action:** No action on the closed issue. Follow its downstream or open follow-up links.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0059.md, ISSUE-0060.md, ISSUE-0061.md, ISSUE-0062.md; the documents in §C
 
 ### Upstream change notices

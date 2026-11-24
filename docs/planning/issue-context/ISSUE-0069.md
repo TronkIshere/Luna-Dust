@@ -187,22 +187,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN REVIEW
+- **Status:** DONE
 - **Started:** 2026-11-24
 - **Branch:** `codex/69-headless-simulator`
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
+- **PR:** [#229](https://github.com/TronkIshere/Luna-Dust/pull/229)
+- **Last verified commit:** `c164fed` (PR head)
+- **Merged commit:** `193ae74b34e9055ae9c276dca91a3cbfa73f7806`
 - **Work completed:** Headless novice and competent command policies run the packaged Java expedition service. The tool reports GDD §11 comparisons and includes the artifact hash and deterministic trace digests.
 - **Files changed:** `tools/sim`, Java simulator launcher, local validation invocation and the Phase 3 baseline report.
 - **Tests run and results:** [Baseline report](../phases/evidence/P3_69_SIMULATION.md) and [raw counts](../phases/evidence/P3_69_SIMULATION.json) record 10,000 terminal expeditions in the Windows game package. Two JVM launches matched on a 32-seed repeat and the package verifier reproduced a representative trace.
-- **AC status:** Bundled artifact, both policies, executed batch and band report verified. The full run is available via `validate_local.py --sim-full` under §5.2. Exact-head local output is attached to the PR.
+- **AC status:** Accepted at closure. [Review and evidence](https://github.com/TronkIshere/Luna-Dust/pull/229#issuecomment-7137799620).
 - **Final interfaces and contracts:** `python tools/sim/run.py <package> --runs-per-agent 5000 --first-seed 1 --output <json>`. The tool uses standard v2 commands and the packaged JAR entry point. Wire and game balance data stay as recorded.
 - **Known limitations / remaining work:** The paired runs use a fixed four-class party on the known prototype route. The index of a roster's first permanent death requires the continuing loop in #70/#71.
 - **Blockers:** None. #55, #60 and #61 are closed, as are all four soft dependencies.
 - **Decisions made during execution:** Use paired consecutive seeds and report rate differences directly against GDD §11. Retain the prototype targets and record the short fights and zero permanent deaths for tuning.
 - **Downstream implications:** #71 can compare against the baseline and add consecutive expeditions and harder encounters without changing the recorded starting results.
-- **Next exact action:** Validate the exact PR head with `--sim-full`, attach results, merge, revalidate master and stop.
+- **Next exact action:** No action on the closed issue. Follow its downstream or open follow-up links.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0055.md, ISSUE-0060.md, ISSUE-0061.md; the documents in §C
 
 ### Upstream change notices
