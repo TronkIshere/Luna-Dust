@@ -217,12 +217,12 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN REVIEW
+- **Status:** DONE
 - **Started:** 2026-11-25
 - **Branch:** `integration/70-p3-int-03`
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
+- **PR:** [#230](https://github.com/TronkIshere/Luna-Dust/pull/230)
+- **Last verified commit:** `5d05a2b` (exact PR head)
+- **Merged commit:** `e0645dd`; master repeated `validate_local.py` 5/5
 - **Work completed:** The Expedition opens on the Sanctuary. A durable local company (founders, free Wayfarers, carried stress and breaks, rest service, memorial) feeds Embark by roster ID, and every settlement returns to the hub with its consequences. The Expedition writes the #68 G1 log, including extraction hesitation and retreats.
 - **Files changed:** `LocalSettlement` company state, `ExpeditionSessions` roster Embark and Sanctuary commands, `RankedSessions.prepare` by identity, appended `.jsonl` traces; Godot Expedition controller, Sanctuary company list, boot log flag; `core_loop_driver.gd` and `validate_core_loop.py`; `CoreLoopTest`; v2 schema, fixtures and change note; [evidence](../phases/evidence/P3_70_CORE_LOOP.md).
 - **Tests run and results:** `validate_local.py` 5/5 including `CoreLoopTest`. Packaged Windows: `validate_core_loop.py` (3 consecutive expeditions, 1 death, 2 breaks, 2 extractions, 3/3 replays, headless and rendered hashes equal), `validate_expedition.py` 6/6, `validate_ranked_combat.py` 10/10, `validate_slice.py --check-playtest-log` with unchanged P2 hashes. Full 2×5,000 simulator digests compared with the #69 baseline.
@@ -232,7 +232,7 @@ Synchronised from the GitHub issue:
 - **Blockers:** None. #59, #63, #64, #65, #66, #67 and #68 are closed.
 - **Decisions made during execution:** Prototype hub values: four founders with fixed recruit seeds, two free Wayfarers per Week, rest 10 Dust for −50 stress with the break treated and a one-Week bench, −10 stress per Week at home. The last ready member cannot be benched. Recording evidence follows the machine-playthrough precedent.
 - **Downstream implications:** #71 can play long sessions with `validate_core_loop.py` style drivers and read the G1 log. The simulator still uses `party_roles` and its #69 baseline is unchanged.
-- **Next exact action:** Attach exact-head validation to the PR, review, merge, recheck master, close and notify #71.
+- **Next exact action:** None. Closed 2026-11-25 and #71 notified.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; [P3_70_CORE_LOOP.md](../phases/evidence/P3_70_CORE_LOOP.md); ISSUE-0071.md
 
 ### Upstream change notices

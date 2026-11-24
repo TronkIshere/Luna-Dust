@@ -1,0 +1,87 @@
+{
+  "agents": [
+    {
+      "agent": "novice",
+      "breaks": 350,
+      "character_deaths": 0,
+      "deployed": 20000,
+      "endings": {
+        "desperate_retreat": 0,
+        "full_extraction": 5000,
+        "partial_extraction": 0,
+        "party_wipe": 0
+      },
+      "expeditions_with_deaths": 0,
+      "fights": 10000,
+      "first_death_expedition": {
+        "none": 500
+      },
+      "gdd_11": {
+        "companies_without_a_death": 500,
+        "death_delta_from_3_percentage_points": -3.0,
+        "death_percent_per_character_expedition": 0.0,
+        "extraction_meets_min_75": true,
+        "extraction_percent": 100.0,
+        "first_death_in_3_to_8_percent": 0.0,
+        "median_rounds": 1.0,
+        "median_rounds_in_3_to_4": false,
+        "wipe_meets_max_3": true,
+        "wipe_percent": 0.0
+      },
+      "round_histogram": {
+        "1": 5830,
+        "2": 4112,
+        "3": 57,
+        "4": 1
+      },
+      "runs": 5000,
+      "trace_digest": "19ab283e411decf024e9045123a8c471c78705dbd4e98533cdee603a5fda4b54"
+    },
+    {
+      "agent": "competent",
+      "breaks": 0,
+      "character_deaths": 0,
+      "deployed": 20000,
+      "endings": {
+        "desperate_retreat": 0,
+        "full_extraction": 5000,
+        "partial_extraction": 0,
+        "party_wipe": 0
+      },
+      "expeditions_with_deaths": 0,
+      "fights": 10000,
+      "first_death_expedition": {
+        "none": 500
+      },
+      "gdd_11": {
+        "companies_without_a_death": 500,
+        "death_delta_from_3_percentage_points": -3.0,
+        "death_percent_per_character_expedition": 0.0,
+        "extraction_meets_min_75": true,
+        "extraction_percent": 100.0,
+        "first_death_in_3_to_8_percent": 0.0,
+        "median_rounds": 1.0,
+        "median_rounds_in_3_to_4": false,
+        "wipe_meets_max_3": true,
+        "wipe_percent": 0.0
+      },
+      "round_histogram": {
+        "1": 6136,
+        "2": 3818,
+        "3": 46
+      },
+      "runs": 5000,
+      "trace_digest": "cd75a03183d7b7cc7e98bc6a9e04ddbbd83c80c9955641fb12dd6c56cbc5d51f"
+    }
+  ],
+  "companies": 500,
+  "expeditions_per_company": 10,
+  "first_seed": 1,
+  "modifier": {
+    "format": "world-modifier-v1",
+    "id": "default_light",
+    "light_decay_per_move": 4,
+    "revision": 1
+  },
+  "rules_jar_sha256": "ba8d737f75d13afeece9c90071d2fd81b96da6d4812fb089161a97731cfc4db6"
+}

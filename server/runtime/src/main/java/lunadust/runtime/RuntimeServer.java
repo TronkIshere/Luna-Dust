@@ -39,6 +39,11 @@ public final class RuntimeServer {
             ExpeditionSimulator.main(java.util.Arrays.copyOfRange(args, 1, args.length));
             return;
         }
+        if (args.length == 5 && args[0].equals("--campaign")) {
+            ExpeditionSimulator.campaign(Path.of(args[1]), Integer.parseInt(args[2]), Integer.parseInt(args[3]),
+                    Integer.parseInt(args[4]));
+            return;
+        }
         if (args.length != 3 || !args[2].matches("[a-f0-9]{32}")) {
             throw new IllegalArgumentException("Usage: RuntimeServer <package> <ready-file> <session-token>");
         }
