@@ -194,22 +194,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/64-p3-rl-06`)
+- **Status:** IN REVIEW
+- **Started:** 2026-11-24
+- **Branch:** `codex/64-stress-and-mind`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/6 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #54 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #54 are open. Do not create a branch.
+- **Work completed:** Deterministic stress tiers, Tics, four Temperament afflictions, two Clarities, source-specific break directives, recovery and second-threshold Collapse. Live Java expedition rules apply combat and excursion sources. One false-intent effect preserves attacks on Last Breath allies and uses the same frame for the view and preview.
+- **Files changed:** `StressMind`, the ordered expedition engine hook, Java runtime projection and mind state, Java tests, shared wire fixtures and the v2 change note.
+- **Tests run and results:** `StressMindTest` covers four afflictions, two Clarities, threshold rolls, resistance, Tics, invalid inputs, Collapse, and protected dying targets. `ExpeditionSessionsTest` reaches Fraying and Collapse through real room costs. The live combat view and event stream omit the false intent's underlying detail. Exact-head validation is attached to the PR.
+- **AC status:** Rule, protected-target, hidden projection and invalid input checks passed in Java. Confirm the complete local game and consumer validation at the PR head before merge.
+- **Final interfaces and contracts:** [Stress and unreliable intent](../../../contracts/v2/README.md#stress-and-unreliable-intent-64). Input errors include invalid ranges or source/amount combinations, inconsistent break state, invalid command sequences and duplicate intent identities. Validation rejects these with an explicit exception at the rules boundary.
+- **Known limitations / remaining work:** #65 owns the visible presentation for break, Tics and accessibility. Afflictions carry source-specific behavior directives; the live prototype realizes the intent distortion, Clarity effects and Collapse. Sanctuary recovery uses the recovery-source hooks in the subsequent integrated loop.
+- **Blockers:** None. #54 and the two event-source dependencies #55 and #60 are closed.
+- **Decisions made during execution:** The prototype uses Wrathful, Paranoid, Haunted and Devoted plus Lucid and Kindled. Uneasy and higher tiers apply a five-point exploration check penalty. Kindled relieves allies by five stress. Experimental values remain subject to later playtesting.
+- **Downstream implications:** #65 consumes the approved v2 events and frame. #70 receives authoritative stress, Last Breath HP and the break state in Java, with data for presentation kept public-only.
+- **Next exact action:** Run exact-head local validation and Windows expedition replays, review and merge, revalidate master, then stop.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0054.md; the documents in §C
 
 ### Upstream change notices
@@ -220,4 +220,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-24 | Verified #54, #55 and #60 accepted. Added deterministic stress rules and exercised real Fraying and Collapse through room transitions. |

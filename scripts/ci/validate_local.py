@@ -96,6 +96,7 @@ def java_step():
                     str(Path(ROOT) / 'content' / 'p3' / 'dungeon_chunks.json')])
             and sh(['java', '-cp', str(output), 'lunadust.rules.ExplorationTest',
                     str(server / 'rules' / 'src' / 'test' / 'fixtures' / 'exploration-golden.tsv')])
+            and sh(['java', '-cp', str(output), 'lunadust.rules.StressMindTest'])
             and sh(['java', '-cp', str(output), 'lunadust.content.ContentCatalogTest', *content_tests, *hashes])
             and sh(['java', '-cp', str(output), 'lunadust.wire.WireContractTest', *wire_tests])
             and sh(['java', '-cp', str(output), 'lunadust.runtime.SessionAuthorityTest',

@@ -423,6 +423,34 @@
       ],
       "additionalProperties": false
     },
+    "stressSource": {
+      "enum": [
+        "darkness",
+        "taking_crit",
+        "landing_crit",
+        "ally_last_breath",
+        "self_last_breath",
+        "ally_died",
+        "enemy_stress",
+        "hunger",
+        "trap",
+        "failed_check",
+        "desperate_retreat",
+        "combat_retreat",
+        "boss_kill",
+        "support_skill",
+        "camp",
+        "week_recovery",
+        "sanctuary_service",
+        "restless_night",
+        "isolation",
+        "oath_ward_died",
+        "oath_ward_protected",
+        "character_trait",
+        "authored_event",
+        "kindled"
+      ]
+    },
     "intent": {
       "type": "object",
       "properties": {
@@ -1677,6 +1705,107 @@
             "ending",
             "reward",
             "secures_loot"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "stress_break"
+            },
+            "member_id": {
+              "$ref": "#/$defs/id"
+            },
+            "source": {
+              "$ref": "#/$defs/stressSource"
+            },
+            "affliction": {
+              "enum": [
+                "wrathful",
+                "paranoid",
+                "haunted",
+                "devoted"
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "member_id",
+            "source",
+            "affliction"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "stress_break"
+            },
+            "member_id": {
+              "$ref": "#/$defs/id"
+            },
+            "source": {
+              "$ref": "#/$defs/stressSource"
+            },
+            "clarity": {
+              "enum": [
+                "lucid",
+                "kindled"
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "member_id",
+            "source",
+            "clarity"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "stress_collapse"
+            },
+            "member_id": {
+              "$ref": "#/$defs/id"
+            },
+            "source": {
+              "$ref": "#/$defs/stressSource"
+            }
+          },
+          "required": [
+            "type",
+            "member_id",
+            "source"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "stress_tic"
+            },
+            "member_id": {
+              "$ref": "#/$defs/id"
+            },
+            "tic": {
+              "enum": [
+                "clenched_fist",
+                "looks_for_exit",
+                "freezes",
+                "seeks_reassurance"
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "member_id",
+            "tic"
           ],
           "additionalProperties": false
         }

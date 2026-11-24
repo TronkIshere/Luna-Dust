@@ -6,6 +6,7 @@ import lunadust.rules.CharacterRules;
 import lunadust.rules.CommandRandom;
 import lunadust.rules.EnemyAi;
 import lunadust.rules.RankedBattle;
+import lunadust.rules.StressMind;
 import lunadust.wire.WireContract;
 
 import java.io.IOException;
@@ -17,6 +18,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
 import java.util.function.ToIntFunction;
 import java.util.function.Consumer;
 import java.util.function.IntSupplier;
@@ -127,6 +130,7 @@ final class RankedSessions {
         for (int i = 0; i < roles.size(); i++) ids.add(roles.get(i) + "_" + (i + 1));
         var units = new ArrayList<RankedBattle.Unit>();
         var prepared = new ArrayList<CharacterRules.Prepared>();
+        var minds = new TreeMap<String, StressMind.Profile>();
         var catalog = content.recruits();
         for (int i = 0; i < roles.size(); i++) {
             String raw = (String) roles.get(i);
@@ -138,10 +142,12 @@ final class RankedSessions {
             var member = catalog.prepare(recruit, catalog.starterLoadout(role), ward);
             prepared.add(member);
             var unit = member.unit();
+            minds.put(unit.id(), new StressMind.Profile(unit.id(), recruit.temperament(), unit.stats().wisdom(),
+                    member.stressPercent(), 0));
             units.add(heavy ? new RankedBattle.Unit(unit.id(), 2, unit.stats(), unit.weaponMin(),
                     unit.weaponMax(), unit.skills(), unit.hp(), unit.conditions()) : unit);
         }
-        return new PreparedParty(List.copyOf(units), catalog.combatFeatures(prepared));
+        return new PreparedParty(List.copyOf(units), catalog.combatFeatures(prepared), Map.copyOf(minds));
     }
 
     BattleSetup prepareBattle(List<String> enemyIds, PreparedParty party) {
@@ -208,6 +214,15 @@ final class RankedSessions {
                 "target_id", intent.action().targetId());
     }
 
+    List<StressMind.Intent> mindIntents(RankedBattle engine, RankedBattle.State state, Set<String> lastBreath) {
+        return state.pendingIntents().stream().map(intent -> {
+            String actual = engine.actualIntentTarget(state, intent);
+            return new StressMind.Intent(intent.enemyId(),
+                    StressMind.IntentKind.valueOf(intentType(skills.get(intent.action().skillId())).toUpperCase(Locale.ROOT)),
+                    intent.action().skillId(), lastBreath.contains(actual) ? actual : intent.action().targetId());
+        }).toList();
+    }
+
     private static Map<String, Object> fighter(RankedBattle.Fighter unit, int stress) {
         var conditions = unit.conditions().stream().map(status -> Map.of("status_id", token(status.status()),
                 "remaining", status.remaining(), "stacks", status.stacks())).toList();
@@ -240,7 +255,7 @@ final class RankedSessions {
 
     static String token(Enum<?> value) { return value.name().toLowerCase(Locale.ROOT); }
 
-    record PreparedParty(List<RankedBattle.Unit> units, CharacterCombat features) {}
+    record PreparedParty(List<RankedBattle.Unit> units, CharacterCombat features, Map<String, StressMind.Profile> minds) {}
     record BattleSetup(RankedBattle battle, List<RankedBattle.Unit> enemies) {}
     private record Initial(Fight fight, RankedBattle.Accepted accepted) {}
     private record Receipt(long revision, Map<?, ?> command, Map<String, Object> response) {}
