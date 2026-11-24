@@ -44,6 +44,7 @@ public final class ExplorationTest {
         require(step(rules, slower, FORWARD).state().light() == 78, "Embark-pinned decay modifier");
         reject(rules, initial, BACK, "invalid_exit");
         reject(rules, initial, new Extract(), "extraction_unavailable");
+        reject(rules, initial, null, "invalid_command");
         reject(rules, dim, new Interact("unknown", null), "invalid_member");
         reject(rules, dim, new Interact("scout", "ration"), "wrong_supply");
         var opened = step(rules, dim, new Interact("scout", "key")).state();
@@ -61,6 +62,8 @@ public final class ExplorationTest {
         var route = new Exploration(layout(), Map.of());
         var routeInitial = route.start(11, 80, 6, List.of(SCOUT, GUARD), supplies);
         reject(route, initial, FORWARD, "rules_mismatch");
+        reject(route, route.start(11, 100, 6, List.of(SCOUT), supplies), new UseOil(), "light_full");
+        reject(route, route.start(11, 80, 6, List.of(SCOUT), List.of()), new UseOil(), "missing_supply");
         var fed = travel(route, route.start(11, 100, 6, List.of(SCOUT, GUARD), List.of(supply("ration"))), 6);
         var starving = travel(route, route.start(11, 100, 6, List.of(SCOUT, GUARD), List.of()), 6);
         require(fed.pack().isEmpty() && starving.party().getFirst().hp() < fed.party().getFirst().hp()
@@ -89,6 +92,7 @@ public final class ExplorationTest {
 
         var camp = travel(rules, initial, 2);
         reject(rules, initial, new CampRest("scout", CampSkill.TEND), "camp_unavailable");
+        reject(rules, camp, new CampRest("scout", null), "invalid_camp_skill");
         var rested = step(rules, camp, new CampRest("scout", CampSkill.TEND)).state();
         require(rested.transitions() == camp.transitions() && rested.pack().size() < camp.pack().size()
                 && rested.party().getFirst().hp() > camp.party().getFirst().hp(),
@@ -167,6 +171,7 @@ public final class ExplorationTest {
                 "A party wipe loses the pack and pays no reward");
         require(fullExtraction.ending().reward() == Reward.FULL && fullExtraction.ending().securesLoot()
                 && partial.ending().reward() == Reward.PARTIAL && partial.ending().securesLoot(), "Extraction reward policy");
+        verifyHazardDeaths();
         verifyVisibility();
 
         var replayScripts = List.of(
@@ -240,6 +245,26 @@ public final class ExplorationTest {
         }
         require(pitchFinds > brightFinds && brightFinds < 100 && pitchLoot > brightLoot,
                 "More darkness reveals more hidden rooms and bonus loot for the same seeds");
+    }
+
+    private static void verifyHazardDeaths() {
+        var engine = new Exploration(layout(), Map.of("curio", new Trap(-100, 3, 2)));
+        var deathOutcomes = new HashSet<Boolean>();
+        var noRations = new Exploration(layout(), Map.of());
+        var weak = new Member("scout", 20, 2, 0, 13, 8);
+        require(travel(noRations, noRations.start(11, 100, 6, List.of(weak), List.of()), 6)
+                .party().getFirst().lastBreath(), "Hunger reaches Last Breath before death");
+        for (int seed = 0; seed < 100; seed++) {
+            var critical = new Member("scout", 20, 0, 0, 13, 8);
+            var before = step(engine, engine.start(seed, 100, 6, List.of(critical), List.of()), FORWARD).state();
+            var hazard = step(engine, before, new Interact("scout", null));
+            if (hazard.events().stream().noneMatch(event -> event.kind().equals("deathblow"))) continue;
+            boolean dead = hazard.state().party().getFirst().dead();
+            deathOutcomes.add(dead);
+            require(dead ? hazard.state().ending() == Ending.PARTY_WIPE : hazard.state().party().getFirst().lastBreath(),
+                    "A repeated hazard on Last Breath rolls Deathblow and can wipe the party");
+        }
+        require(deathOutcomes.size() == 2, "Both Last Breath outcomes exercised");
     }
 
     private static State travel(Exploration rules, State state, int rooms) {
