@@ -51,6 +51,10 @@ func run(controller: Node, fixture_path: String) -> void:
 					_fail("Combat view did not open the ranked combat HUD")
 					return
 				if not _recorded_combat:
+					if test.get("plain_warning", false):
+						var stress := controller.get_node("UI/StressPresentation") as StressPresentation
+						stress.plain.button_pressed = true
+						print("P3 EXPEDITION PLAIN WARNING")
 					await _capture("combat")
 					_recorded_combat = true
 				if not await _fight_turn():
