@@ -188,22 +188,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/60-p3-rl-04`)
+- **Status:** IN REVIEW
+- **Started:** 2026-11-24
+- **Branch:** `codex/60-exploration-rules`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/6 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #54 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #54 are open. Do not create a branch.
+- **Work completed:** Java authority for room transitions, light and modifiers, meals, the 16-slot pack, feature checks, encounter approach, camp, extraction and all four ending outcomes. Last Breath and Deathblow apply to exploration damage.
+- **Files changed:** `Exploration.java`, `ExplorationTest.java`, `exploration-golden.tsv`, the Java validation entry point and this handoff.
+- **Tests run and results:** Targeted Java compile and assertions passed. Five golden scripts pin the ordered commands, events and final state hash. Exact revision and full local validation output belong in the PR review.
+- **AC status:** Rule, modifier, replay and handled-rejection evidence in the Java test class. Confirm full local suite and consumer compatibility on the PR head before merge.
+- **Final interfaces and contracts:** `Exploration.start/apply`, public room/action affordances and trusted battle handoff. Published v1 and draft v2 wire schemas are unchanged. Only visible exits and features should be projected by #63. Internal rejection codes are `rules_mismatch`, `expedition_ended`, `combat_active`, `invalid_battle_result`, `invalid_command`, `light_full`, `missing_supply`, `invalid_slot`, `extraction_unavailable`, `room_blocked`, `invalid_exit`, `invalid_member`, `wrong_supply`, `pack_full`, `interaction_unavailable`, `encounter_unavoidable`, `camp_unavailable` and `invalid_camp_skill`. Only `pack_full` is flagged retryable.
+- **Known limitations / remaining work:** The prototype accepts one authored feature per room and one rest per safe room. #63 supplies the generated feature mix and wires light, exploration and combat to Godot. #66 owns persistent consequences and Fallen gear recovery.
+- **Blockers:** None. #54 is closed and accepted.
+- **Decisions made during execution:** One item per slot. Partial meals feed the first living members in formation. Missing food deals 2 HP and adds 5 stress, oil adds 25 light and camping has a 20% night-event chance. These are prototype tuning values. Combat retreat returns to the prior room without another transition charge. Desperate Retreat ends the expedition.
+- **Downstream implications:** #63 and #69 can use the same Java authority. Consume `Ending.reward()` and `Ending.securesLoot()` in #66 rather than recomputing the extraction policy.
+- **Next exact action:** Validate the PR head, review and merge. Recheck the suite on master and notify #63 and #69.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0054.md; the documents in §C
 
 ### Upstream change notices
@@ -214,4 +214,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-24 | Verified #54 closed and current master. Implemented and exercised the exploration authority and recorded five deterministic traces. |
