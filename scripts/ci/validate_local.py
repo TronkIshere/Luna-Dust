@@ -88,6 +88,10 @@ def java_step():
                     str(SCHEMAS[2])])
             and sh(['java', '-cp', str(output), 'lunadust.rules.EnemyAiTest',
                     str(Path(ROOT) / 'content' / 'p3' / 'enemy_ai.json')])
+            and sh(['java', '-cp', str(output), 'lunadust.rules.CharacterRulesTest',
+                    str(Path(ROOT) / 'content' / 'p3' / 'characters.json')])
+            and sh(['java', '-cp', str(output), 'lunadust.rules.RecruitBalanceTest',
+                    str(Path(ROOT) / 'content' / 'p3' / 'characters.json')])
             and sh(['java', '-cp', str(output), 'lunadust.rules.DungeonGeneratorTest',
                     str(Path(ROOT) / 'content' / 'p3' / 'dungeon_chunks.json')])
             and sh(['java', '-cp', str(output), 'lunadust.content.ContentCatalogTest', *content_tests, *hashes])

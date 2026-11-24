@@ -1,0 +1,671 @@
+{
+  "format": "p3-characters-v1",
+  "classes": [
+    {
+      "id": "knight",
+      "name": "Knight",
+      "attributes": [13, 13, 9, 8, 10, 9],
+      "temperament_weights": [40, 10, 20, 30],
+      "class_hp": 26,
+      "speed": 3,
+      "dodge": 5,
+      "starter_weapon": "knight_sword",
+      "starter_armor": "knight_mail",
+      "skills": [
+        {
+          "id": "knight_strike",
+          "kind": "strength",
+          "target": "opponent",
+          "actor_ranks": [1, 2],
+          "target_ranks": [1, 2, 3],
+          "accuracy": 90,
+          "crit": 5,
+          "percent": 100,
+          "roll": [0, 0]
+        },
+        {
+          "id": "knight_interpose",
+          "kind": "effect",
+          "target": "ally",
+          "actor_ranks": [1, 2, 3],
+          "target_ranks": [1, 2, 3, 4],
+          "accuracy": 100,
+          "crit": 0,
+          "percent": 0,
+          "roll": [0, 0],
+          "effects": [
+            {
+              "status_id": "guard",
+              "chance": 100,
+              "duration": 2,
+              "power": 0
+            }
+          ]
+        },
+        {
+          "id": "knight_bash",
+          "kind": "strength",
+          "target": "opponent",
+          "actor_ranks": [1, 2],
+          "target_ranks": [1, 2],
+          "accuracy": 90,
+          "crit": 0,
+          "percent": 55,
+          "roll": [0, 0],
+          "effects": [
+            {
+              "status_id": "stun",
+              "chance": 90,
+              "duration": 1,
+              "power": 0
+            }
+          ]
+        },
+        {
+          "id": "knight_rally",
+          "kind": "effect",
+          "target": "ally",
+          "actor_ranks": [1, 2, 3],
+          "target_ranks": [1, 2, 3, 4],
+          "accuracy": 100,
+          "crit": 0,
+          "percent": 0,
+          "roll": [0, 0],
+          "clears": [
+            "blind",
+            "weaken"
+          ],
+          "hooks": [
+            {
+              "kind": "target_stress",
+              "amount": -6
+            }
+          ]
+        },
+        {
+          "id": "knight_brace",
+          "kind": "effect",
+          "target": "self",
+          "actor_ranks": [1, 2],
+          "target_ranks": [1, 2],
+          "accuracy": 100,
+          "crit": 0,
+          "percent": 0,
+          "roll": [0, 0],
+          "effects": [
+            {
+              "status_id": "taunt",
+              "chance": 100,
+              "duration": 1,
+              "power": 0
+            }
+          ]
+        },
+        {
+          "id": "knight_oathblade",
+          "kind": "strength",
+          "target": "opponent",
+          "actor_ranks": [1, 2],
+          "target_ranks": [1, 2, 3],
+          "accuracy": 85,
+          "crit": 5,
+          "percent": 120,
+          "roll": [0, 0],
+          "hooks": [
+            {
+              "kind": "actor_stress",
+              "amount": -3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rogue",
+      "name": "Rogue",
+      "attributes": [9, 9, 14, 10, 8, 12],
+      "temperament_weights": [25, 40, 25, 10],
+      "class_hp": 18,
+      "speed": 7,
+      "dodge": 15,
+      "starter_weapon": "rogue_daggers",
+      "starter_armor": "rogue_leathers",
+      "skills": [
+        {
+          "id": "rogue_shiv",
+          "kind": "dexterity",
+          "target": "opponent",
+          "actor_ranks": [1, 2, 3],
+          "target_ranks": [1, 2, 3],
+          "accuracy": 95,
+          "crit": 8,
+          "percent": 85,
+          "roll": [0, 0]
+        },
+        {
+          "id": "rogue_backstab",
+          "kind": "dexterity",
+          "target": "opponent",
+          "actor_ranks": [1, 2],
+          "target_ranks": [1, 2, 3, 4],
+          "accuracy": 90,
+          "crit": 10,
+          "percent": 125,
+          "roll": [0, 0],
+          "marked_bonus": 25
+        },
+        {
+          "id": "rogue_throw",
+          "kind": "dexterity",
+          "target": "opponent",
+          "actor_ranks": [2, 3, 4],
+          "target_ranks": [2, 3, 4],
+          "accuracy": 90,
+          "crit": 3,
+          "percent": 85,
+          "roll": [0, 0]
+        },
+        {
+          "id": "rogue_fan",
+          "kind": "dexterity",
+          "target": "opponent",
+          "actor_ranks": [2, 3],
+          "target_ranks": [2, 3],
+          "accuracy": 85,
+          "crit": 0,
+          "percent": 55,
+          "roll": [0, 0],
+          "effects": [
+            {
+              "status_id": "bleed",
+              "chance": 85,
+              "duration": 3,
+              "power": 2
+            }
+          ]
+        },
+        {
+          "id": "rogue_smoke_step",
+          "kind": "effect",
+          "target": "self",
+          "actor_ranks": [1, 2, 3, 4],
+          "target_ranks": [1, 2, 3, 4],
+          "accuracy": 100,
+          "crit": 0,
+          "percent": 0,
+          "roll": [0, 0],
+          "displacement": "push"
+        },
+        {
+          "id": "rogue_mark",
+          "kind": "effect",
+          "target": "opponent",
+          "actor_ranks": [2, 3, 4],
+          "target_ranks": [1, 2, 3, 4],
+          "accuracy": 95,
+          "crit": 0,
+          "percent": 0,
+          "roll": [0, 0],
+          "effects": [
+            {
+              "status_id": "mark",
+              "chance": 95,
+              "duration": 3,
+              "power": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "barber_surgeon",
+      "name": "Barber-Surgeon",
+      "attributes": [8, 10, 11, 13, 11, 9],
+      "temperament_weights": [15, 25, 35, 25],
+      "class_hp": 18,
+      "speed": 5,
+      "dodge": 10,
+      "starter_weapon": "barber_saw",
+      "starter_armor": "barber_apron",
+      "skills": [
+        {
+          "id": "barber_bonesaw",
+          "kind": "strength",
+          "target": "opponent",
+          "actor_ranks": [1, 2],
+          "target_ranks": [1, 2],
+          "accuracy": 90,
+          "crit": 0,
+          "percent": 70,
+          "roll": [0, 0],
+          "effects": [
+            {
+              "status_id": "bleed",
+              "chance": 85,
+              "duration": 3,
+              "power": 4
+            }
+          ]
+        },
+        {
+          "id": "barber_field_surgery",
+          "kind": "heal",
+          "target": "ally",
+          "actor_ranks": [2, 3, 4],
+          "target_ranks": [1, 2, 3, 4],
+          "accuracy": 100,
+          "crit": 0,
+          "percent": 0,
+          "roll": [10, 14],
+          "hooks": [
+            {
+              "kind": "target_stress",
+              "amount": 6
+            }
+          ]
+        },
+        {
+          "id": "barber_tourniquet",
+          "kind": "heal",
+          "target": "ally",
+          "actor_ranks": [2, 3, 4],
+          "target_ranks": [1, 2, 3, 4],
+          "accuracy": 100,
+          "crit": 0,
+          "percent": 0,
+          "roll": [4, 6],
+          "clears": [
+            "bleed"
+          ]
+        },
+        {
+          "id": "barber_leech_jar",
+          "kind": "dexterity",
+          "target": "opponent",
+          "actor_ranks": [2, 3, 4],
+          "target_ranks": [1, 2, 3, 4],
+          "accuracy": 90,
+          "crit": 0,
+          "percent": 50,
+          "roll": [0, 0],
+          "effects": [
+            {
+              "status_id": "blight",
+              "chance": 85,
+              "duration": 3,
+              "power": 3
+            }
+          ]
+        },
+        {
+          "id": "barber_bloodletting",
+          "kind": "dexterity",
+          "target": "opponent",
+          "actor_ranks": [3, 4],
+          "target_ranks": [2, 3, 4],
+          "accuracy": 85,
+          "crit": 0,
+          "percent": 35,
+          "roll": [0, 0],
+          "effects": [
+            {
+              "status_id": "weaken",
+              "chance": 90,
+              "duration": 2,
+              "power": 20
+            }
+          ]
+        },
+        {
+          "id": "barber_laudanum",
+          "kind": "effect",
+          "target": "ally",
+          "actor_ranks": [2, 3, 4],
+          "target_ranks": [1, 2, 3, 4],
+          "accuracy": 100,
+          "crit": 0,
+          "percent": 0,
+          "roll": [0, 0],
+          "hooks": [
+            {
+              "kind": "target_stress",
+              "amount": -15
+            }
+          ],
+          "effects": [
+            {
+              "status_id": "blind",
+              "chance": 90,
+              "duration": 2,
+              "power": 10
+            }
+          ]
+        },
+        {
+          "id": "barber_amputate",
+          "kind": "heal",
+          "target": "ally",
+          "actor_ranks": [1, 2, 3],
+          "target_ranks": [1, 2, 3, 4],
+          "accuracy": 100,
+          "crit": 0,
+          "percent": 0,
+          "roll": [0, 0],
+          "requirement": "last_breath_adjacent",
+          "heal_percent": 50,
+          "hooks": [
+            {
+              "kind": "amputate_scar",
+              "amount": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dustreader",
+      "name": "Dustreader",
+      "attributes": [7, 9, 10, 14, 12, 10],
+      "temperament_weights": [10, 20, 30, 40],
+      "class_hp": 15,
+      "speed": 6,
+      "dodge": 10,
+      "starter_weapon": "dust_censer",
+      "starter_armor": "dust_robes",
+      "skills": [
+        {
+          "id": "dust_pale_bolt",
+          "kind": "magic",
+          "target": "opponent",
+          "actor_ranks": [2, 3, 4],
+          "target_ranks": [1, 2, 3, 4],
+          "accuracy": 93,
+          "crit": 3,
+          "percent": 0,
+          "roll": [6, 10]
+        },
+        {
+          "id": "dust_moonsight",
+          "kind": "effect",
+          "target": "self",
+          "actor_ranks": [2, 3, 4],
+          "target_ranks": [2, 3, 4],
+          "accuracy": 100,
+          "crit": 0,
+          "percent": 0,
+          "roll": [0, 0],
+          "hooks": [
+            {
+              "kind": "reveal_intent",
+              "amount": 2
+            },
+            {
+              "kind": "actor_stress",
+              "amount": 3
+            }
+          ]
+        },
+        {
+          "id": "dust_silver_seams",
+          "kind": "magic",
+          "target": "opponent",
+          "actor_ranks": [3, 4],
+          "target_ranks": [1, 2, 3, 4],
+          "accuracy": 90,
+          "crit": 0,
+          "percent": 0,
+          "roll": [3, 5],
+          "effects": [
+            {
+              "status_id": "mark",
+              "chance": 90,
+              "duration": 3,
+              "power": 0
+            }
+          ]
+        },
+        {
+          "id": "dust_weave_wounds",
+          "kind": "heal",
+          "target": "ally",
+          "actor_ranks": [2, 3, 4],
+          "target_ranks": [1, 2, 3, 4],
+          "accuracy": 100,
+          "crit": 0,
+          "percent": 0,
+          "roll": [3, 12],
+          "hooks": [
+            {
+              "kind": "actor_stress",
+              "amount": 2
+            }
+          ]
+        },
+        {
+          "id": "dust_hush",
+          "kind": "effect",
+          "target": "opponent",
+          "actor_ranks": [3, 4],
+          "target_ranks": [1, 2, 3, 4],
+          "accuracy": 90,
+          "crit": 0,
+          "percent": 0,
+          "roll": [0, 0],
+          "effects": [
+            {
+              "status_id": "stun",
+              "chance": 85,
+              "duration": 1,
+              "power": 0
+            }
+          ]
+        },
+        {
+          "id": "dust_unmaking",
+          "kind": "magic",
+          "target": "opponent",
+          "actor_ranks": [4],
+          "target_ranks": [2, 3, 4],
+          "accuracy": 85,
+          "crit": 5,
+          "percent": 0,
+          "roll": [12, 18],
+          "hooks": [
+            {
+              "kind": "actor_hp",
+              "amount": -4
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "gear": [
+    {
+      "id": "knight_sword",
+      "slot": "weapon",
+      "classes": [
+        "knight"
+      ],
+      "damage": [6, 11],
+      "crit": 3
+    },
+    {
+      "id": "knight_mail",
+      "slot": "armor",
+      "classes": [
+        "knight"
+      ],
+      "protection": 20
+    },
+    {
+      "id": "rogue_daggers",
+      "slot": "weapon",
+      "classes": [
+        "rogue"
+      ],
+      "damage": [4, 8],
+      "accuracy": 5,
+      "crit": 6,
+      "speed": 1
+    },
+    {
+      "id": "rogue_leathers",
+      "slot": "armor",
+      "classes": [
+        "rogue"
+      ],
+      "protection": 5,
+      "dodge": 10
+    },
+    {
+      "id": "barber_saw",
+      "slot": "weapon",
+      "classes": [
+        "barber_surgeon"
+      ],
+      "damage": [4, 7],
+      "crit": 3
+    },
+    {
+      "id": "barber_apron",
+      "slot": "armor",
+      "classes": [
+        "barber_surgeon"
+      ],
+      "protection": 5,
+      "dodge": 5
+    },
+    {
+      "id": "dust_censer",
+      "slot": "weapon",
+      "classes": [
+        "dustreader"
+      ],
+      "damage": [3, 6],
+      "crit": 2
+    },
+    {
+      "id": "dust_robes",
+      "slot": "armor",
+      "classes": [
+        "dustreader"
+      ],
+      "dodge": 10
+    },
+    {
+      "id": "measured_edge",
+      "slot": "weapon",
+      "classes": [],
+      "damage": [6, 9],
+      "accuracy": 4,
+      "crit": 2,
+      "speed": -1
+    },
+    {
+      "id": "reinforced_mail",
+      "slot": "armor",
+      "classes": [
+        "knight"
+      ],
+      "protection": 28,
+      "dodge": -2,
+      "speed": -1
+    },
+    {
+      "id": "etched_charm",
+      "slot": "trinket",
+      "classes": [],
+      "deathblow": 5,
+      "stress_percent": -3
+    },
+    {
+      "id": "river_glass",
+      "slot": "trinket",
+      "classes": [],
+      "dodge": 3,
+      "speed": 1
+    }
+  ],
+  "traits": [
+    {
+      "id": "steady_hand",
+      "visibility": "positive",
+      "accuracy": 1,
+      "temperament_weights": [2, 0, 0, 0]
+    },
+    {
+      "id": "resolute",
+      "visibility": "positive",
+      "stress_percent": -2,
+      "temperament_weights": [0, 0, 1, 2]
+    },
+    {
+      "id": "sharp_eye",
+      "visibility": "positive",
+      "crit": 1,
+      "temperament_weights": [0, 1, 0, 0]
+    },
+    {
+      "id": "restless",
+      "visibility": "negative",
+      "stress_percent": 2,
+      "temperament_weights": [0, 2, 0, 0]
+    },
+    {
+      "id": "faltering",
+      "visibility": "negative",
+      "accuracy": -1,
+      "temperament_weights": [0, 0, 2, 0]
+    },
+    {
+      "id": "sore_knee",
+      "visibility": "negative",
+      "dodge": -1,
+      "temperament_weights": [0, 0, 0, 2]
+    },
+    {
+      "id": "lantern_dread",
+      "visibility": "hidden",
+      "stress_percent": 2,
+      "reveal": "dark_room",
+      "temperament_weights": [0, 3, 0, 0]
+    },
+    {
+      "id": "iron_pulse",
+      "visibility": "hidden",
+      "deathblow": 1,
+      "reveal": "last_breath",
+      "temperament_weights": [2, 0, 0, 0]
+    },
+    {
+      "id": "night_echo",
+      "visibility": "hidden",
+      "stress_percent": 1,
+      "reveal": "first_break",
+      "temperament_weights": [0, 0, 2, 0]
+    }
+  ],
+  "backgrounds": [
+    {
+      "id": "sluice_keeper",
+      "history": "Kept the flood gates through three winters.",
+      "temperament_weights": [1, 0, 1, 0]
+    },
+    {
+      "id": "road_mender",
+      "history": "Patched bridges on the road to the Sanctuary.",
+      "temperament_weights": [0, 1, 0, 1]
+    },
+    {
+      "id": "lamp_carrier",
+      "history": "Carried an archive lamp along the eastern wall.",
+      "temperament_weights": [0, 0, 1, 1]
+    },
+    {
+      "id": "bell_foundry",
+      "history": "Worked the night shift at a foundry that no longer rings.",
+      "temperament_weights": [1, 0, 0, 1]
+    }
+  ]
+}
