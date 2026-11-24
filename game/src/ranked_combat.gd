@@ -747,7 +747,8 @@ func _log_accepted(command: Dictionary, events: Array, view: Dictionary) -> void
 			"unit_died":
 				var unit: String = event["unit_id"]
 				if unit in _embarked:
-					_record("death", {"run": run, "character": unit, "cause": causes.get(unit, "unreported"),
+					_record("death", {"run": run, "character": unit,
+						"cause": causes.get(unit, event.get("source", "unreported")),
 						"telegraph": shown.get(unit, "unreported"), "choice": command["type"]})
 			"battle_ended":
 				if event.get("outcome") == "retreat":

@@ -102,8 +102,11 @@ public final class ExpeditionSimulator {
 
     /**
      * Consecutive expeditions for persistent companies (#71). Each company keeps its roster, stress and breaks,
-     * hires free Wayfarers to field four and embarks the first four ready members. No recovery is bought.
+     * hires free Wayfarers to field four and embarks the first four ready members. The competent agent also rests
+     * its most stressed ready member (stress at least 60) once per week when Dust allows (#74); the novice buys none.
      */
+    private static final int REST_AT = 60;
+
     static void campaign(Path root, int companies, int expeditions, int first) throws IOException {
         if (companies < 1 || expeditions < 1 || (long) companies * expeditions > 100_000) {
             throw new IllegalArgumentException("Campaign size must be positive and at most 100000 expeditions");
@@ -124,7 +127,7 @@ public final class ExpeditionSimulator {
                 String died = "none";
                 for (int index = 0; index < expeditions; index++) {
                     seed[0] = Math.addExact(first, company * expeditions + index);
-                    var party = sim.muster(sessions);
+                    var party = sim.muster(agent, sessions);
                     var result = sim.run(agent, sessions, "company-" + company + "-" + index, Map.of("type", "start_run",
                             "scenario_id", "expedition", "party_ids", party), traces);
                     total.add(result);
@@ -147,8 +150,9 @@ public final class ExpeditionSimulator {
                 "expeditions_per_company", expeditions, "modifier", sim.modifier.snapshot(), "agents", reports)));
     }
 
-    /** Hires offered Wayfarers until four members are ready, then returns the first four ready IDs. */
-    private List<String> muster(ExpeditionSessions sessions) {
+    /** Optionally rests one stressed member, hires offered Wayfarers until four are ready, returns the first four. */
+    private List<String> muster(Agent agent, ExpeditionSessions sessions) {
+        boolean rested = agent != Agent.COMPETENT;
         while (true) {
             var response = sessions.reply(Map.of("type", "query_request", "request_id", "hub", "session_id", "sanctuary",
                     "versions", RankedSessions.VERSIONS, "query", Map.of("type", "get_sanctuary")));
@@ -156,11 +160,21 @@ public final class ExpeditionSimulator {
             var ready = rows(hub.get("roster")).stream().filter(member -> "ready".equals(member.get("status")))
                     .map(member -> (String) member.get("id")).toList();
             var offers = rows(hub.get("recruits"));
+            long revision = ((Number) response.get("revision")).longValue();
+            if (!rested) {
+                rested = true;
+                var stressed = rows(hub.get("roster")).stream().filter(member -> "ready".equals(member.get("status"))
+                        && number(member, "stress") >= REST_AT).max(java.util.Comparator.comparingInt(member -> number(member, "stress")));
+                if (stressed.isPresent() && number(hub, "dust") >= number(hub, "rest_cost")) {
+                    acceptedView(sessions.reply(request("sanctuary", revision, Map.of("type", "rest",
+                            "member_id", stressed.get().get("id")))));
+                    continue;
+                }
+            }
             if (ready.size() >= 4 || offers.isEmpty()) {
                 if (ready.isEmpty()) throw new IllegalStateException("Company has no one to embark");
                 return ready.subList(0, Math.min(4, ready.size()));
             }
-            long revision = ((Number) response.get("revision")).longValue();
             acceptedView(sessions.reply(request("sanctuary", revision, Map.of("type", "recruit",
                     "recruit_id", offers.getFirst().get("id")))));
         }

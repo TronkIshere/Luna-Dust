@@ -62,6 +62,7 @@ public final class ExpeditionSessionsTest {
                 "Same seed and commands reproduce the entire ordered trace");
         verifyFracturedCombat(sessions, wire);
         verifyLiveCollapse(sessions, wire);
+        verifyOutOfCombatDeathCause(sessions, wire);
         System.out.println("PASS expedition authority projection, pinned light, pack boundary and deterministic retry");
     }
 
@@ -89,6 +90,30 @@ public final class ExpeditionSessionsTest {
             return;
         }
         throw new AssertionError("Expected a live Collapse from darkness and hunger");
+    }
+
+    // #231: a death outside combat projects its authoritative source, so the G1 log can name the cause.
+    private static void verifyOutOfCombatDeathCause(ExpeditionSessions sessions, WireContract wire) {
+        String id = "lingering-death";
+        var start = Map.<String, Object>of("type", "start_run", "scenario_id", "expedition",
+                "party_roles", List.of("knight"));
+        var current = asMap(sessions.reply(command(id, 0, "start", start)).get("view"));
+        for (int revision = 1; revision < 400 && "exploration".equals(current.get("type")); revision++) {
+            String room = (String) current.get("room_id");
+            String next = room.equals("room-0") ? "room-1" : "room-0";
+            var response = sessions.reply(command(id, revision, "linger-" + revision,
+                    Map.of("type", "move", "exit_id", route(current, room, next))));
+            require(wire.validResponse(response), "A death outside combat has a valid wire projection");
+            for (var event : ((List<?>) response.get("events")).stream().map(ExpeditionSessionsTest::asMap).toList()) {
+                if (!"unit_died".equals(event.get("type"))) continue;
+                require(List.of("hunger", "trap").contains(event.get("source")),
+                        "An exploration death names its authoritative source: " + event);
+                System.out.println("PASS out-of-combat death projects source " + event.get("source"));
+                return;
+            }
+            current = asMap(response.get("view"));
+        }
+        throw new AssertionError("Expected a death outside combat while lingering");
     }
 
     private static void verifyFracturedCombat(ExpeditionSessions sessions, WireContract wire) {

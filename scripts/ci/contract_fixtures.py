@@ -173,6 +173,7 @@ def contract_cases():
         'stress_changed': {'member_id': 'scout', 'stress': 8, 'delta': 2, 'source': 'darkness'},
         'meal': {'required': 1, 'eaten': 0},
         'deathblow': {'member_id': 'scout', 'survived': True, 'source': 'trap'},
+        'unit_died': {'unit_id': 'scout', 'source': 'hunger'},
         'hidden_exit_found': {'room_id': 'gate', 'destination': 'alcove'},
         'pack_changed': {'used_slots': 16, 'capacity': 16},
         'curio_resolved': {'room_id': 'gate', 'member_id': 'scout', 'success': True, 'used_supply': True},

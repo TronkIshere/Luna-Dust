@@ -402,7 +402,8 @@ final class ExpeditionSessions {
                 case "hp_changed" -> visible.add(Map.of("type", "hp_changed", "unit_id", data.get("member_id"), "hp", data.get("hp")));
                 case "last_breath_started" -> visible.add(Map.of("type", "last_breath", "unit_id", data.get("member_id")));
                 case "last_breath_ended" -> visible.add(Map.of("type", "last_breath_ended", "unit_id", data.get("member_id")));
-                case "member_died" -> visible.add(Map.of("type", "unit_died", "unit_id", data.get("member_id")));
+                case "member_died" -> visible.add(Map.of("type", "unit_died", "unit_id", data.get("member_id"),
+                        "source", data.get("source")));
                 default -> {
                     var fields = new HashMap<String, Object>(data);
                     fields.put("type", event.kind());

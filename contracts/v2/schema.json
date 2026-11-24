@@ -1240,6 +1240,9 @@
             },
             "unit_id": {
               "$ref": "#/$defs/id"
+            },
+            "source": {
+              "$ref": "#/$defs/id"
             }
           },
           "required": [
