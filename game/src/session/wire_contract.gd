@@ -47,6 +47,8 @@ func _validate(value: Variant, shape: Dictionary) -> bool:
 		"array":
 			if not value is Array:
 				return false
+			if value.size() < int(shape.get("minItems", 0)) or value.size() > int(shape.get("maxItems", value.size())):
+				return false
 			for item: Variant in value:
 				if not _validate(item, shape["items"]):
 					return false

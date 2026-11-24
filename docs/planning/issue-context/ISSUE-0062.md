@@ -180,22 +180,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/62-p3-gd-02`)
+- **Status:** IN REVIEW
+- **Started:** 2026-11-24
+- **Branch:** `codex/62-exploration-presentation`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/6 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #54 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #54 are open. Do not create a branch.
+- **Work completed:** Phase 3 light and fog profiles, room interaction prompts, known-room minimap, meal indicator and a 16-slot pack with item selection. The presenters use the authoritative projection and emit player intent.
+- **Files changed:** Godot `ExplorationRoom` and `ExplorationHud` scenes, projection and minimap presentation, v2 schema and consumer validation, shared fixtures and Godot presentation tests.
+- **Tests run and results:** Targeted Java suite passed 510 fixture checks. Godot presentation test passed all 21 event kinds, valid and invalid views, and intent emission from the sixteen-slot pack. [Four Godot renders](../phases/evidence/P3_62_EXPLORATION_LIGHT.png) show Bright, Dim, Dark and Pitch in reading order. Full exact-head validation is attached to the PR review.
+- **AC status:** Event coverage, light captures, pack capacity and documented presentation errors checked. #63 verifies the pack limit in the connected build.
+- **Final interfaces and contracts:** [Exploration projection and events](../../../contracts/v2/README.md#exploration-presentation-62). Godot `present(view)` and `present_events(events)` return an `Error` before updating for invalid data. HUD `action_requested` and room `move_requested` publish intent without mutating rules.
+- **Known limitations / remaining work:** #63 connects the production v2 endpoint to these presenters. The capture is a Godot fixture using the public projection and stock prototype room art.
+- **Blockers:** None. #54 is closed and accepted.
+- **Decisions made during execution:** Four lighting profiles share a local brightness control. Only the visible room template, visible doors and known minimap cells enter the presentation. Pack slots report zero-based indices when requesting discard. v0 and v1 schemas stay frozen.
+- **Downstream implications:** #63 supplies living party members, action availability, pack and hunger snapshots and current/known map cells from Java. It wires the HUD intent signal, handles rejection and exercises the full 16-slot boundary against Java.
+- **Next exact action:** Finish exact-head validation, review and merge, then revalidate master and notify #63.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0054.md; the documents in §C
 
 ### Upstream change notices
@@ -206,4 +206,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-24 | Verified #54 closed, implemented additive v2 projection and used the shared fixtures to verify both consumers and the Godot event presenters. |

@@ -8,6 +8,15 @@ const TILE := 16
 const WALK_SPEED := 76.0
 const RUN_SPEED := 123.0
 const LAYOUT_PATH := "res://assets/maps/slice_rooms.json"
+const PROJECTION := preload("res://src/exploration/exploration_projection.gd")
+const FOG_SHADER := preload("res://src/exploration/room_fog.gdshader")
+# Ambient, local lantern energy, fog radius in pixels, fog opacity.
+const LIGHT_PROFILES := {
+	"bright": Vector4(0.78, 0.56, 200.0, 0.08),
+	"dim": Vector4(0.53, 0.74, 111.0, 0.22),
+	"dark": Vector4(0.36, 0.93, 75.0, 0.42),
+	"pitch": Vector4(0.23, 1.08, 48.0, 0.63),
+}
 
 @onready var tiles: TileMapLayer = $Tiles
 @onready var player: Node2D = $Player
@@ -15,6 +24,7 @@ const LAYOUT_PATH := "res://assets/maps/slice_rooms.json"
 @onready var camera: Camera2D = $Camera
 @onready var lantern: PointLight2D = $Player/Lantern
 @onready var ambient: CanvasModulate = $Ambient
+@onready var fog: ColorRect = $Fog
 
 var _layouts: Dictionary = {}
 var _rows: Array = []
@@ -25,6 +35,9 @@ var _last_door := ""
 var _pending := false
 var _dark := false
 var _brightness := 1.0
+var _light_band := ""
+var _template := ""
+var _fog_material := ShaderMaterial.new()
 
 
 func _ready() -> void:
@@ -32,12 +45,18 @@ func _ready() -> void:
 	if parsed is Dictionary:
 		_layouts = parsed
 	tiles.tile_set = _build_tiles()
+	_fog_material.shader = FOG_SHADER
+	fog.material = _fog_material
 
 
 func present(view: Dictionary) -> Error:
 	if view.get("type") != "exploration" or not view.get("room_id") is String or not view.get("exits") is Array:
 		return ERR_INVALID_DATA
 	var room_id: String = view["room_id"]
+	if view.has("expedition"):
+		if not PROJECTION.valid(view):
+			return ERR_INVALID_DATA
+		return _present_expedition(room_id, view["exits"], view["expedition"])
 	if not _layouts.has(room_id):
 		return ERR_DOES_NOT_EXIST
 	var room: Dictionary = _layouts[room_id]
@@ -46,8 +65,11 @@ func present(view: Dictionary) -> Error:
 			return ERR_INVALID_DATA
 	_available = view["exits"].duplicate()
 	_pending = false
-	if _room_id == room_id:
+	if _room_id == room_id and _light_band.is_empty():
 		return OK
+	_light_band = ""
+	_template = ""
+	fog.hide()
 	_room_id = room_id
 	_rows = room["rows"]
 	_doors = room["doors"]
@@ -58,6 +80,59 @@ func present(view: Dictionary) -> Error:
 	_update_camera()
 	_update_light()
 	return OK
+
+
+func display_light_band() -> String:
+	return _light_band
+
+
+func _present_expedition(room_id: String, exits: Array, data: Dictionary) -> Error:
+	var room := _projected_layout(data["room_template"], exits)
+	if room.is_empty():
+		return ERR_DOES_NOT_EXIST
+	var entered: bool = _room_id != room_id or _light_band.is_empty() or _template != data["room_template"]
+	if entered or _doors != room["doors"]:
+		_rows = room["rows"]
+		_doors = room["doors"]
+		_repaint()
+		var width: String = _rows[0]
+		fog.size = Vector2(width.length(), _rows.size()) * TILE
+		_fog_material.set_shader_parameter("chamber_size", fog.size)
+	if entered:
+		_last_door = ""
+		player.position = _tile_center(room["spawn"])
+	_room_id = room_id
+	_template = data["room_template"]
+	_light_band = data["light_band"]
+	_available = exits.duplicate() if "move" in data["actions"] else []
+	_pending = false
+	_update_camera()
+	_update_light()
+	return OK
+
+
+func _projected_layout(template: String, exits: Array) -> Dictionary:
+	var fallback := "crypt" if template in ["vault", "ossuary", "sealed_crypt", "locked_warden", "behind_the_wall", "forgotten_niche"] else "hall"
+	var source: Dictionary = _layouts.get(template, _layouts.get(fallback, {}))
+	if source.is_empty():
+		return {}
+	var rows: Array = source["rows"].duplicate()
+	for i in range(rows.size()):
+		rows[i] = (rows[i] as String).replace("+", ".")
+	var first: String = rows[0]
+	var center_x := floori(first.length() * 0.5)
+	var center_y := floori(rows.size() * 0.5)
+	var cells := {
+		"north": [center_x, 1], "east": [first.length() - 2, center_y],
+		"south": [center_x, rows.size() - 2], "west": [1, center_y],
+	}
+	var doors := {}
+	for exit_id: String in exits:
+		var cell: Array = cells[exit_id]
+		var row: String = rows[cell[1]]
+		rows[cell[1]] = row.substr(0, cell[0]) + "+" + row.substr(cell[0] + 1)
+		doors[exit_id] = cell
+	return {"rows": rows, "doors": doors, "spawn": source["spawn"]}
 
 
 func reject_move() -> void:
@@ -134,12 +209,25 @@ func _check_door() -> void:
 
 func _update_camera() -> void:
 	camera.position = player.position.round()
+	if not _light_band.is_empty():
+		_fog_material.set_shader_parameter("lantern_position", camera.position)
 
 
 func _update_light() -> void:
+	if not _light_band.is_empty():
+		var profile: Vector4 = LIGHT_PROFILES[_light_band]
+		var lit := profile.x * _brightness
+		ambient.color = Color(lit, lit, lit + 0.07 * _brightness)
+		lantern.energy = profile.y * _brightness
+		lantern.texture_scale = clampf(profile.z / 96.0, 0.55, 1.45)
+		_fog_material.set_shader_parameter("radius", profile.z)
+		_fog_material.set_shader_parameter("opacity", profile.w / _brightness)
+		fog.show()
+		return
 	var floor_light := 0.36 if _dark else 0.52
 	ambient.color = Color(floor_light, floor_light, minf(1.0, floor_light + 0.06)) * Color(_brightness, _brightness, _brightness, 1.0)
 	lantern.energy = (0.72 if _dark else 0.52) * _brightness
+	lantern.texture_scale = 1.0
 
 
 func _tile_center(cell: Array) -> Vector2:

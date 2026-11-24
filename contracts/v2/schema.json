@@ -340,6 +340,170 @@
       ],
       "additionalProperties": false
     },
+    "expeditionView": {
+      "type": "object",
+      "properties": {
+        "light_band": {
+          "enum": [
+            "bright",
+            "dim",
+            "dark",
+            "pitch"
+          ]
+        },
+        "room_template": {
+          "$ref": "#/$defs/id"
+        },
+        "feature": {
+          "enum": [
+            "none",
+            "curio",
+            "trap",
+            "encounter",
+            "treasure",
+            "camp",
+            "authored_event",
+            "objective"
+          ]
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "move",
+              "interact",
+              "approach",
+              "avoid",
+              "camp",
+              "discard",
+              "use_oil",
+              "extract",
+              "desperate_retreat"
+            ]
+          },
+          "maxItems": 9
+        },
+        "party": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "hp": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10000
+              },
+              "max_hp": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10000
+              },
+              "stress": {
+                "$ref": "#/$defs/light"
+              }
+            },
+            "required": [
+              "id",
+              "hp",
+              "max_hp",
+              "stress"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 4,
+          "minItems": 1
+        },
+        "pack": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "kind": {
+                "enum": [
+                  "supply",
+                  "found_loot",
+                  "recovered_gear"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "kind"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 16
+        },
+        "hunger": {
+          "type": "object",
+          "properties": {
+            "rooms_until_meal": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 6
+            },
+            "rations_required": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2
+            }
+          },
+          "required": [
+            "rooms_until_meal",
+            "rations_required"
+          ],
+          "additionalProperties": false
+        },
+        "map": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "room_id": {
+                "$ref": "#/$defs/id"
+              },
+              "x": {
+                "type": "integer",
+                "minimum": -32768,
+                "maximum": 32767
+              },
+              "y": {
+                "type": "integer",
+                "minimum": -32768,
+                "maximum": 32767
+              },
+              "visited": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "room_id",
+              "x",
+              "y",
+              "visited"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "light_band",
+        "room_template",
+        "feature",
+        "actions",
+        "party",
+        "pack",
+        "hunger",
+        "map"
+      ],
+      "additionalProperties": false
+    },
     "view": {
       "oneOf": [
         {
@@ -362,6 +526,9 @@
               "items": {
                 "$ref": "#/$defs/id"
               }
+            },
+            "expedition": {
+              "$ref": "#/$defs/expeditionView"
             },
             "light": {
               "$ref": "#/$defs/light"
@@ -973,6 +1140,369 @@
             "enemy_id",
             "skill_id",
             "target_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "light_changed"
+            },
+            "light": {
+              "$ref": "#/$defs/light"
+            },
+            "delta": {
+              "type": "integer",
+              "minimum": -100,
+              "maximum": 100
+            },
+            "band": {
+              "enum": [
+                "bright",
+                "dim",
+                "dark",
+                "pitch"
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "light",
+            "delta",
+            "band"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "stress_changed"
+            },
+            "member_id": {
+              "$ref": "#/$defs/id"
+            },
+            "stress": {
+              "$ref": "#/$defs/light"
+            },
+            "delta": {
+              "type": "integer",
+              "minimum": -100,
+              "maximum": 100
+            },
+            "source": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "type",
+            "member_id",
+            "stress",
+            "delta",
+            "source"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "meal"
+            },
+            "required": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2
+            },
+            "eaten": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2
+            }
+          },
+          "required": [
+            "type",
+            "required",
+            "eaten"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "deathblow"
+            },
+            "member_id": {
+              "$ref": "#/$defs/id"
+            },
+            "survived": {
+              "type": "boolean"
+            },
+            "source": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "type",
+            "member_id",
+            "survived",
+            "source"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "hidden_exit_found"
+            },
+            "room_id": {
+              "$ref": "#/$defs/id"
+            },
+            "destination": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "type",
+            "room_id",
+            "destination"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "pack_changed"
+            },
+            "used_slots": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 16
+            },
+            "capacity": {
+              "const": 16
+            }
+          },
+          "required": [
+            "type",
+            "used_slots",
+            "capacity"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "curio_resolved"
+            },
+            "room_id": {
+              "$ref": "#/$defs/id"
+            },
+            "member_id": {
+              "$ref": "#/$defs/id"
+            },
+            "success": {
+              "type": "boolean"
+            },
+            "used_supply": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "type",
+            "room_id",
+            "member_id",
+            "success",
+            "used_supply"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "trap_resolved"
+            },
+            "room_id": {
+              "$ref": "#/$defs/id"
+            },
+            "member_id": {
+              "$ref": "#/$defs/id"
+            },
+            "success": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "type",
+            "room_id",
+            "member_id",
+            "success"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "encounter_avoided"
+            },
+            "encounter_id": {
+              "$ref": "#/$defs/id"
+            },
+            "member_id": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "type",
+            "encounter_id",
+            "member_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "encounter_resolved"
+            },
+            "encounter_id": {
+              "$ref": "#/$defs/id"
+            },
+            "outcome": {
+              "enum": [
+                "victory",
+                "retreat",
+                "wipe"
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "encounter_id",
+            "outcome"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "camped"
+            },
+            "room_id": {
+              "$ref": "#/$defs/id"
+            },
+            "member_id": {
+              "$ref": "#/$defs/id"
+            },
+            "skill": {
+              "enum": [
+                "tend",
+                "comfort"
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "room_id",
+            "member_id",
+            "skill"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "night_event"
+            },
+            "room_id": {
+              "$ref": "#/$defs/id"
+            },
+            "event_id": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "type",
+            "room_id",
+            "event_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "authored_event"
+            },
+            "room_id": {
+              "$ref": "#/$defs/id"
+            },
+            "event_id": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "type",
+            "room_id",
+            "event_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "objective_completed"
+            },
+            "room_id": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "type",
+            "room_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "expedition_ended"
+            },
+            "ending": {
+              "enum": [
+                "full_extraction",
+                "partial_extraction",
+                "desperate_retreat",
+                "party_wipe"
+              ]
+            },
+            "reward": {
+              "enum": [
+                "full",
+                "partial",
+                "none"
+              ]
+            },
+            "secures_loot": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "type",
+            "ending",
+            "reward",
+            "secures_loot"
           ],
           "additionalProperties": false
         }

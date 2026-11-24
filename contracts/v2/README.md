@@ -20,3 +20,9 @@ The combat view still lists committed intents. If an enemy must re-pick a legal 
 The package serves v2 on the local ranked endpoint alongside the frozen v1 endpoint. In the combat prototype, `start_run` uses the selected encounter ID and an ordered `party_roles` array. Java generates the actual recruits and validates the formation against four ranks. `knight_heavy` is a two-rank Knight fixture; the other role variants occupy one rank. The client submits only class choices and commands. Java constructs the stats, gear, skills and enemy formations.
 
 The ranked combat sandbox can complete with `victory`, `defeat` or `retreat`. Future expedition integration connects retreat to room travel and settlement instead of ending the prototype encounter.
+
+## Exploration presentation, #62
+
+The v2 exploration view optionally carries an `expedition` object with the light band, visible room template and feature, allowed actions, public party vitals, up to sixteen pack slots, next meal, and known map cells. The map contains only visited or discovered cells. Hidden exits, unrevealed room contents and check outcomes stay with the authority.
+
+The contract adds typed exploration events for light, stress, meals, deathblow, pack changes, discovered exits, interactions, encounter outcomes, camping, authored events, objectives and expedition endings. Exploration uses the existing `room_entered`, `battle_started`, `hp_changed`, `last_breath`, `last_breath_ended` and `unit_died` shapes. The shared fixture suite verifies these projections in Java and Godot. #63 connects the Java authority and adds the exploration commands.

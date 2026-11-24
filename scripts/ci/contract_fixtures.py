@@ -145,6 +145,51 @@ def contract_cases():
     p3('intent change must exclude candidate scores', {**view_result, 'type': 'command_result',
        'events': [{'type': 'intent_changed', 'enemy_id': 'foe', 'skill_id': 'claw',
                    'target_id': 'scout', 'score': 100}]}, False)
+
+    expedition = {
+        'light_band': 'bright', 'room_template': 'gate', 'feature': 'curio',
+        'actions': ['move', 'interact', 'discard', 'desperate_retreat'],
+        'party': [{'id': 'scout', 'hp': 14, 'max_hp': 18, 'stress': 8}],
+        'pack': [{'id': 'ration', 'kind': 'supply'}] * 16,
+        'hunger': {'rooms_until_meal': 3, 'rations_required': 1},
+        'map': [{'room_id': 'gate', 'x': -1, 'y': 0, 'visited': True}],
+    }
+    expedition_view = {**view_result, 'view': {**exploration, 'expedition': expedition}}
+    p3('public expedition projection with sixteen pack slots', expedition_view)
+    check('new expedition projection with old version tag', new_version(expedition_view), False, False)
+    for field, invalid in {
+        'pack': [*expedition['pack'], {'id': 'oil', 'kind': 'supply'}],
+        'party': [],
+        'light_band': 'unknown',
+        'hunger': {'rooms_until_meal': 0, 'rations_required': 1},
+        'map': [{'room_id': 'crypt', 'x': 1, 'y': 0, 'visited': False, 'secret': True}],
+        'rng_seed': 11,
+    }.items():
+        p3(f'expedition rejects invalid or private field {field}', {
+            **expedition_view, 'view': {**exploration, 'expedition': {**expedition, field: invalid}},
+        }, False)
+    for name, fields in {
+        'light_changed': {'light': 40, 'delta': -6, 'band': 'dark'},
+        'stress_changed': {'member_id': 'scout', 'stress': 8, 'delta': 2, 'source': 'darkness'},
+        'meal': {'required': 1, 'eaten': 0},
+        'deathblow': {'member_id': 'scout', 'survived': True, 'source': 'trap'},
+        'hidden_exit_found': {'room_id': 'gate', 'destination': 'alcove'},
+        'pack_changed': {'used_slots': 16, 'capacity': 16},
+        'curio_resolved': {'room_id': 'gate', 'member_id': 'scout', 'success': True, 'used_supply': True},
+        'trap_resolved': {'room_id': 'gate', 'member_id': 'scout', 'success': False},
+        'encounter_avoided': {'encounter_id': 'watch', 'member_id': 'scout'},
+        'encounter_resolved': {'encounter_id': 'watch', 'outcome': 'retreat'},
+        'camped': {'room_id': 'gate', 'member_id': 'scout', 'skill': 'comfort'},
+        'night_event': {'room_id': 'gate', 'event_id': 'restless_night'},
+        'authored_event': {'room_id': 'gate', 'event_id': 'lost_echo'},
+        'objective_completed': {'room_id': 'gate'},
+        'expedition_ended': {'ending': 'partial_extraction', 'reward': 'partial', 'secures_loot': True},
+    }.items():
+        event = {'type': name, **fields}
+        result = {**expedition_view, 'type': 'command_result', 'events': [event]}
+        p3(f'expedition event {name}', result)
+        p3(f'expedition event {name} rejects hidden rolls',
+           {**result, 'events': [{**event, 'roll': 42}]}, False)
     check('versionless_contract_error', {'type': 'error', 'request_id': 'request-1',
                                        'error': {'code': 'invalid_command', 'retryable': False}}, True, True, True)
 
