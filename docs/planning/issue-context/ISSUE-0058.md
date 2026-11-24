@@ -180,22 +180,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN REVIEW
+- **Status:** DONE
 - **Started:** 2026-11-24
 - **Branch:** `codex/58-p3-gd-01`
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
+- **PR:** [#218](https://github.com/TronkIshere/Luna-Dust/pull/218)
+- **Last verified commit:** `62fb75f` (PR head)
+- **Merged commit:** `06b8beb4a0e80f2fc6f9279c7aa3b691261c7338`
 - **Work completed:** Added v1 combat cues, status badges, Last Breath audio, authoritative preview tooltips, and independent shake and flicker switches. Attack frames change in place; camera feedback is cosmetic.
 - **Files changed:** Godot combat HUD, feedback, slice scene and tests, packaged verifier, and [nine status captures](../phases/evidence/P3_58_COMBAT/).
 - **Tests run and results:** Godot combat HUD and presentation queue tests passed with 13/13 v1 combat event presenters. Full validation and packaged replays will be attached in the PR review.
-- **AC status:** 0/6 verified
+- **AC status:** Accepted at closure. [Review and evidence](https://github.com/TronkIshere/Luna-Dust/pull/218#issuecomment-7123365760).
 - **Final interfaces and contracts:** Frozen v0/v1 unchanged. The HUD emits retreat_requested only when the caller supplies authority-backed availability. CombatFeedback can rebind sprites on the same queue. Both effect toggles affect presentation only.
 - **Known limitations / remaining work:** Status captures use public v1-shaped fixtures. The P2 host has no retreat command or multi-rank encounters. Wire retreat and party-versus-party flows to the Java authority in #59.
 - **Blockers:** None. #54 accepted and closed.
 - **Decisions made during execution:** —
 - **Downstream implications:** #59 connects the combat commands, preview and state projections to the HUD. Add coverage for any new combat event vocabulary as the Phase 3 wire contract grows.
-- **Next exact action:** Verify the exact PR head and record its closure receipt after merge.
+- **Next exact action:** No action on the closed issue. Follow its downstream or open follow-up links.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0054.md; the documents in §C
 
 ### Upstream change notices

@@ -188,12 +188,12 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN REVIEW
+- **Status:** DONE
 - **Started:** 2026-11-24
 - **Branch:** `codex/60-exploration-rules`
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
+- **PR:** [#223](https://github.com/TronkIshere/Luna-Dust/pull/223)
+- **Last verified commit:** `83a32f7` (PR head)
+- **Merged commit:** `bc71894ce30eb010ad299479e4d867ceb72f7734`
 - **Work completed:** Java authority for room transitions, light and modifiers, meals, the 16-slot pack, feature checks, encounter approach, camp, extraction and all four ending outcomes. Last Breath and Deathblow apply to exploration damage.
 - **Files changed:** `Exploration.java`, `ExplorationTest.java`, `exploration-golden.tsv`, the Java validation entry point and this handoff.
 - **Tests run and results:** Targeted Java compile and assertions passed. Five golden scripts pin the ordered commands, events and final state hash. Exact revision and full local validation output belong in the PR review.
@@ -203,7 +203,7 @@ Synchronised from the GitHub issue:
 - **Blockers:** None. #54 is closed and accepted.
 - **Decisions made during execution:** One item per slot. Partial meals feed the first living members in formation. Missing food deals 2 HP and adds 5 stress, oil adds 25 light and camping has a 20% night-event chance. These are prototype tuning values. Combat retreat returns to the prior room without another transition charge. Desperate Retreat ends the expedition.
 - **Downstream implications:** #63 and #69 can use the same Java authority. Consume `Ending.reward()` and `Ending.securesLoot()` in #66 rather than recomputing the extraction policy.
-- **Next exact action:** Validate the PR head, review and merge. Recheck the suite on master and notify #63 and #69.
+- **Next exact action:** No action on the closed issue. Follow its downstream or open follow-up links.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0054.md; the documents in §C
 
 ### Upstream change notices

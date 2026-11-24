@@ -186,22 +186,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN REVIEW
+- **Status:** DONE
 - **Started:** 2026-11-24
 - **Branch:** `codex/56-p3-rl-02`
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
+- **PR:** [#220](https://github.com/TronkIshere/Luna-Dust/pull/220)
+- **Last verified commit:** `07214ca` (PR head)
+- **Merged commit:** `c5e807a51c8d9b4209036aaf9409856dd18a36cf`
 - **Work completed:** Added seven enemy archetypes, content-driven weights, deterministic top-three sampling, committed intents, same-family target replacement, and Last Breath focus protection.
 - **Files changed:** EnemyAi, RankedBattle intent handling, EnemyAiProfiles and its content, EnemyAiTest, the v2 intent_changed event, and shared verification fixtures.
 - **Tests run and results:** EnemyAiTest passed all seven intended preferences and 755 seeded draws, deterministic replay and negative controls, same-family fallback, configuration errors and cruelty edge cases. All 23 #55 frozen goldens still pass. Both consumers passed 381 contract checks. Full exact-head evidence will be attached in the review.
-- **AC status:** 0/6 verified
+- **AC status:** Accepted at closure. [Review and evidence](https://github.com/TronkIshere/Luna-Dust/pull/220#issuecomment-7123840057).
 - **Final interfaces and contracts:** EnemyAi receives immutable profiles per spawned enemy, optional skill family overrides and mind snapshots. RankedBattle records public intent_changed before the revised action. [v2 change note](../../../contracts/v2/README.md).
 - **Known limitations / remaining work:** Until #64 supplies live stress state, mind snapshots are optional prototype inputs. #59 connects the updated intents to the playable HUD. Boss scripts remain P6.
 - **Blockers:** None. #55 accepted and closed.
 - **Decisions made during execution:** Applies [ADR-07 part 1 as approved by the Project Owner on 2026-11-23](https://github.com/TronkIshere/Luna-Dust/issues/35#issuecomment-7107161704). Java evaluates and samples intents with its accepted-command xorshift32 stream and compares ordered replay events and final state.
 - **Downstream implications:** #59 loads content/p3/enemy_ai.json using EnemyAiProfiles, assigns archetypes by spawn, and presents intent_changed before the matching action.
-- **Next exact action:** Verify the exact PR head and record its closure receipt after merge.
+- **Next exact action:** No action on the closed issue. Follow its downstream or open follow-up links.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0055.md; the documents in §C
 
 ### Upstream change notices

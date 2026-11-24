@@ -180,12 +180,12 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN REVIEW
+- **Status:** DONE
 - **Started:** 2026-11-24
 - **Branch:** `codex/62-exploration-presentation`
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
+- **PR:** [#224](https://github.com/TronkIshere/Luna-Dust/pull/224)
+- **Last verified commit:** `1e5a4af` (PR head)
+- **Merged commit:** `782f5fd14c84aee94b7b82821cdd2d180fb5d160`
 - **Work completed:** Phase 3 light and fog profiles, room interaction prompts, known-room minimap, meal indicator and a 16-slot pack with item selection. The presenters use the authoritative projection and emit player intent.
 - **Files changed:** Godot `ExplorationRoom` and `ExplorationHud` scenes, projection and minimap presentation, v2 schema and consumer validation, shared fixtures and Godot presentation tests.
 - **Tests run and results:** Targeted Java suite passed 510 fixture checks. Godot presentation test passed all 21 event kinds, valid and invalid views, and intent emission from the sixteen-slot pack. [Four Godot renders](../phases/evidence/P3_62_EXPLORATION_LIGHT.png) show Bright, Dim, Dark and Pitch in reading order. Full exact-head validation is attached to the PR review.
@@ -195,7 +195,7 @@ Synchronised from the GitHub issue:
 - **Blockers:** None. #54 is closed and accepted.
 - **Decisions made during execution:** Four lighting profiles share a local brightness control. Only the visible room template, visible doors and known minimap cells enter the presentation. Pack slots report zero-based indices when requesting discard. v0 and v1 schemas stay frozen.
 - **Downstream implications:** #63 supplies living party members, action availability, pack and hunger snapshots and current/known map cells from Java. It wires the HUD intent signal, handles rejection and exercises the full 16-slot boundary against Java.
-- **Next exact action:** Finish exact-head validation, review and merge, then revalidate master and notify #63.
+- **Next exact action:** No action on the closed issue. Follow its downstream or open follow-up links.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0054.md; the documents in §C
 
 ### Upstream change notices

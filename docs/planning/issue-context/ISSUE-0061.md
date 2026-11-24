@@ -188,22 +188,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN PROGRESS
+- **Status:** DONE
 - **Started:** 2026-11-24
 - **Branch:** `codex/61-seeded-dungeon`
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
+- **PR:** [#216](https://github.com/TronkIshere/Luna-Dust/pull/216)
+- **Last verified commit:** `de8c235` (PR head)
+- **Merged commit:** `3327aa9d944e4e0f774f4e67f82c1a832b6cf3a5`
+- **Work completed:** See [PR #216](https://github.com/TronkIshere/Luna-Dust/pull/216) and its review.
 - **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/6 verified
+- **Tests run and results:** [PR review and exact-head validation](https://github.com/TronkIshere/Luna-Dust/pull/216#issuecomment-7115436722).
+- **AC status:** Accepted at closure. [Review and evidence](https://github.com/TronkIshere/Luna-Dust/pull/216#issuecomment-7115436722).
 - **Final interfaces and contracts:** —
 - **Known limitations / remaining work:** —
 - **Blockers:** —
 - **Decisions made during execution:** —
 - **Downstream implications:** —
-- **Next exact action:** Review the 12,000-seed evidence and the graph interface for #63.
+- **Next exact action:** No action on the closed issue. Follow its downstream or open follow-up links.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0054.md; the documents in §C
 
 ### Upstream change notices

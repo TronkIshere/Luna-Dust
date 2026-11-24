@@ -189,22 +189,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN REVIEW
+- **Status:** DONE
 - **Started:** 2026-11-24
 - **Branch:** `codex/55-p3-rl-01`
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
+- **PR:** [#219](https://github.com/TronkIshere/Luna-Dust/pull/219)
+- **Last verified commit:** `e93d73b` (PR head)
+- **Merged commit:** `c8c78a848bfbb033b41b60587c1ce56ce366ab72`
 - **Work completed:** Added authoritative ranked combat, including openings, initiative, damage and healing, all eight prototype statuses, Last Breath and deathblow, items, swaps and displacement, and retreat.
 - **Files changed:** RankedBattle, shared CombatMath, RankedBattleTest, golden replay fixtures, the v2 schema/change note, and shared Java/Godot wire verification.
 - **Tests run and results:** RankedBattleTest passed 23 fixed replays (293 ordered events), including 5 wins, 5 defeats, and a retreat; its commands and emitted events validate against v2. Shared v0/v1/v2 fixture matrix passed 372 checks in each consumer. Exact-head full results will be attached in the review.
-- **AC status:** 0/7 verified
+- **AC status:** Accepted at closure. [Review and evidence](https://github.com/TronkIshere/Luna-Dust/pull/219#issuecomment-7123647350).
 - **Final interfaces and contracts:** RankedBattle accepts a prior sequence, generated party and enemy formations, light 0–100, signed retreat-light adjustment, seal/opening and stock. Commands return an immutable state and ordered public events. See the [v2 change note](../../../contracts/v2/README.md); v0 and v1 remain frozen.
 - **Known limitations / remaining work:** #56 provides the enemy planner, #57 provides prototype classes, #59 wires production v2, #60 supplies opening and retreat-light tuning, #63 returns the party to the previous room, and #64 consumes the configured retreat stress.
 - **Blockers:** None. #54 accepted and closed.
 - **Decisions made during execution:** The owner [approved v2 for both roles](https://github.com/TronkIshere/Luna-Dust/issues/55#issuecomment-7123243570), preserving frozen v1 and the player-visible projection boundary.
 - **Downstream implications:** #56 implements the intent planner against legal candidates. #59 consumes ranked options and the public v2 results. #63 consumes the retreat outcome.
-- **Next exact action:** Verify the exact PR head and record its closure receipt after merge.
+- **Next exact action:** No action on the closed issue. Follow its downstream or open follow-up links.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0054.md; the documents in §C
 
 ### Upstream change notices

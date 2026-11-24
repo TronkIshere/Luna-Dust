@@ -192,22 +192,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN REVIEW
+- **Status:** DONE
 - **Started:** 2026-11-24
 - **Branch:** `codex/66-expedition-consequences`
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
+- **PR:** [#228](https://github.com/TronkIshere/Luna-Dust/pull/228)
+- **Last verified commit:** `dec9418` (PR head)
+- **Merged commit:** `8f0993bed26856f30008507a70033b4c2b6c5e31`
 - **Work completed:** Fixed Embark loadouts, permanent expedition deaths with memorials, same-fight Fallen recovery, all four ending policies, Chronicle burn tombstones and durable local settlement.
 - **Files changed:** Java consequences rules and local persistence, Expedition runtime and related Godot controls, additive v2 change note, shared contract fixtures and Java/Godot tests.
 - **Tests run and results:** `ExpeditionConsequencesTest` covers the GDD §9 and item-loss tables, including dropped recovered gear and idempotence. `SettlementRuntimeTest` exercises a real ranked death, victory, full-pack rejection, successful recovery, retreat tombstones, restart and retry. Exact-head Java/Godot validation and packaged evidence are attached in the PR.
-- **AC status:** Ending and item-loss matrix, fixed loadouts, durable idempotence, tombstones and explicit failures verified with targeted tests. Full consumer validation is tracked on the exact PR head.
+- **AC status:** Accepted at closure. [Review and evidence](https://github.com/TronkIshere/Luna-Dust/pull/228#issuecomment-7137457022).
 - **Final interfaces and contracts:** [v2 consequences and settlement](../../../contracts/v2/README.md#local-consequences-and-settlement-66). Public errors include `member_unavailable`, `gear_unavailable`, `pack_full`, `invalid_pack`, `expedition_already_settled` and a retryable `temporarily_unavailable` for inaccessible local data. Pure rules also reject invalid endings, scars, loadouts and conflicting repeated inputs.
 - **Known limitations / remaining work:** The Expedition result shows the awarded Dust and counts. #70 connects full Sanctuary receipt presentation and roster reuse. Each prototype Embark generates distinct recruits scoped to the expedition.
 - **Blockers:** None. #54, #55 and #60 are closed and accepted.
 - **Decisions made during execution:** Prototype rewards 24 / 8 / 0 Dust, one Week per settlement starting at Week 1, and Fallen recovery costs one pack slot and five base stress. These values support the P3 evidence point.
 - **Downstream implications:** #70 can consume the real v2 Sanctuary view, memorials, earned Dust and gear receipts.
-- **Next exact action:** Run exact-head local validation and Windows package regressions, then review, merge, revalidate master and stop.
+- **Next exact action:** No action on the closed issue. Follow its downstream or open follow-up links.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0054.md; the documents in §C
 
 ### Upstream change notices

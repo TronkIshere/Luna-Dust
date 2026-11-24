@@ -191,22 +191,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN REVIEW
+- **Status:** DONE
 - **Started:** 2026-11-24
 - **Branch:** `codex/59-p3-int-01`
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
+- **PR:** [#222](https://github.com/TronkIshere/Luna-Dust/pull/222)
+- **Last verified commit:** `07cd48c` (PR head)
+- **Merged commit:** `0ed2ab69001c3c0bd20867ff9b9c8c37be2f95f5`
 - **Work completed:** Connected the ranked Java authority, generated classes, AI, v2 session, four-rank Godot arena, combat controls, and package replay harness in the local branch.
 - **Files changed:** Ranked session and encounter content, private loopback endpoint, Godot arena and HUD, v2 change note/schema, and tests and packaging scripts.
 - **Tests run and results:** Java ranked authority and the Godot ranked combat component tests passed. Windows packaged Godot ran ten compositions (8 wins, 1 defeat, 1 retreat), all matching the bundled Java replays. A reordered trace was rejected. [Integration evidence](../phases/evidence/P3_59_RANKED_COMBAT.md).
-- **AC status:** 0/5 verified
+- **AC status:** Accepted at closure. [Review and evidence](https://github.com/TronkIshere/Luna-Dust/pull/222#issuecomment-7129251971).
 - **Final interfaces and contracts:** The local prototype uses the v2 ranked endpoint with ordered public party roles and authority-owned generation, previews and decisions. Previous v1 runtime and validation remain available.
 - **Known limitations / remaining work:** Windows runtime execution verified. Linux export verified. #63 and #70 connect exploration transitions and the expedition loop.
 - **Blockers:** None. The approval review recovered and the package verification completed.
 - **Decisions made during execution:** —
 - **Downstream implications:** #63 and #70 can consume the ranked combat flow. The current retreat endpoint completes the combat sandbox. Exploration will resolve return to the previous room.
-- **Next exact action:** Verify the exact PR head, merge, run validation on master, confirm issue closure, and pause Phase 3.
+- **Next exact action:** No action on the closed issue. Follow its downstream or open follow-up links.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0055.md, ISSUE-0056.md, ISSUE-0057.md, ISSUE-0058.md; the documents in §C
 
 ### Upstream change notices
