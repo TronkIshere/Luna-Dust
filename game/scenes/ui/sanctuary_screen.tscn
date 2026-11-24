@@ -1,0 +1,116 @@
+[gd_scene load_steps=3 format=3]
+[ext_resource type="Script" path="res://src/ui/sanctuary_screen.gd" id="1"]
+[ext_resource type="Theme" path="res://assets/ui/slice_theme.tres" id="2"]
+
+[node name="SanctuaryScreen" type="PanelContainer"]
+custom_minimum_size = Vector2(620, 338)
+theme = ExtResource("2")
+script = ExtResource("1")
+
+[node name="Tabs" type="TabContainer" parent="."]
+layout_mode = 2
+
+[node name="Sanctuary" type="ScrollContainer" parent="Tabs"]
+layout_mode = 2
+
+[node name="Rows" type="VBoxContainer" parent="Tabs/Sanctuary"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="RecruitsTitle" type="Label" parent="Tabs/Sanctuary/Rows"]
+layout_mode = 2
+text = "Recruit"
+
+[node name="Recruits" type="VBoxContainer" parent="Tabs/Sanctuary/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="RecoveryTitle" type="Label" parent="Tabs/Sanctuary/Rows"]
+layout_mode = 2
+text = "Recovery"
+
+[node name="Recovery" type="VBoxContainer" parent="Tabs/Sanctuary/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ShopTitle" type="Label" parent="Tabs/Sanctuary/Rows"]
+layout_mode = 2
+text = "Shop"
+
+[node name="Shop" type="VBoxContainer" parent="Tabs/Sanctuary/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Prep" type="ScrollContainer" parent="Tabs"]
+layout_mode = 2
+
+[node name="Rows" type="VBoxContainer" parent="Tabs/Prep"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="RanksTitle" type="Label" parent="Tabs/Prep/Rows"]
+layout_mode = 2
+text = "Party"
+
+[node name="Ranks" type="VBoxContainer" parent="Tabs/Prep/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="SuppliesTitle" type="Label" parent="Tabs/Prep/Rows"]
+layout_mode = 2
+text = "Supplies"
+
+[node name="Supplies" type="VBoxContainer" parent="Tabs/Prep/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Embark" type="Button" parent="Tabs/Prep/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Embark"
+
+[node name="Notice" type="Label" parent="Tabs/Prep/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Settlement" type="ScrollContainer" parent="Tabs"]
+layout_mode = 2
+
+[node name="Rows" type="VBoxContainer" parent="Tabs/Settlement"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="DeathsTitle" type="Label" parent="Tabs/Settlement/Rows"]
+layout_mode = 2
+text = "Deaths"
+
+[node name="Deaths" type="VBoxContainer" parent="Tabs/Settlement/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="BurnsTitle" type="Label" parent="Tabs/Settlement/Rows"]
+layout_mode = 2
+text = "Burns"
+
+[node name="Burns" type="VBoxContainer" parent="Tabs/Settlement/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="SecuredTitle" type="Label" parent="Tabs/Settlement/Rows"]
+layout_mode = 2
+text = "Secured loot"
+
+[node name="Secured" type="VBoxContainer" parent="Tabs/Settlement/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Memorial" type="ScrollContainer" parent="Tabs"]
+layout_mode = 2
+
+[node name="Rows" type="VBoxContainer" parent="Tabs/Memorial"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Memorial" type="VBoxContainer" parent="Tabs/Memorial/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
