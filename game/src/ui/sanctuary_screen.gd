@@ -78,9 +78,12 @@ func present_memorial(records: Array) -> Error:
 ## Lists every living company member, including those who cannot embark now.
 func present_company(heading: String, members: PackedStringArray) -> void:
 	summary.text = heading
+	summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_clear(company)
 	for member in members:
 		_label(company, member)
+		# Long rows (level, stress, tiers) wrap instead of running off the panel (#74 UX).
+		(company.get_child(company.get_child_count() - 1) as Label).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 
 func set_embark_pending(value: bool) -> void:

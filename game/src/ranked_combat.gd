@@ -694,6 +694,10 @@ func _present_sanctuary(response: Dictionary) -> bool:
 	$UI/Header.hide()
 	$UI/Result.hide()
 	_sanctuary.show()
+	# First-run onboarding (#74) for a new company, until the player finishes or skips it once.
+	# It lives inside the Sanctuary screen, so it hides with it and never covers exploration or combat.
+	if view["settlements"].is_empty() and not _sanctuary.has_node("Onboarding") and OnboardingPanel.should_show():
+		_sanctuary.add_child(OnboardingPanel.overlay())
 	return true
 
 

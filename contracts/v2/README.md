@@ -65,7 +65,7 @@ Additive change. `unit_died` may carry `source`, the authoritative cause of a de
 
 Additive change, under the [owner direction](https://github.com/TronkIshere/Luna-Dust/issues/235#issuecomment-7141272380) of 2026-11-25.
 
-- **Embark.** `start_run` accepts an optional `tier`: `easy`, `medium`, `hard` or `hell`. An omitted tier is Easy, the unscaled base content. A tier adds enemy types to the region's encounters and raises enemy level and damage (content `expedition.json` `tiers`).
+- **Embark.** `start_run` accepts an optional `tier`: `easy`, `medium`, `hard` or `hell`. An omitted tier is Easy. Each tier sets the enemy level and a damage bonus, and adds enemy types to the region's base encounters (content `expedition.json` `tiers`, tuned in #74).
 - **Willingness.** Each roster member answers each tier with `willing`, `afraid` or `refuses`. The bands come from content. With the prototype data:
   - Levels 1–3 go on Easy, and go on Medium afraid.
   - Levels 4–6 go on Easy to Hard, and go on Hell afraid.

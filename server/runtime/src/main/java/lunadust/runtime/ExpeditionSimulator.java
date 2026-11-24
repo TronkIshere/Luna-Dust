@@ -164,7 +164,7 @@ public final class ExpeditionSimulator {
 
     /**
      * Optionally rests one stressed member, hires offered Wayfarers until four are ready, and returns the first four
-     * with the fixed tier, or else the lowest tier none of them refuses.
+     * with the fixed tier, or else the agent's choice among the tiers none of them refuses.
      */
     private Muster muster(Agent agent, ExpeditionSessions sessions) {
         boolean rested = agent != Agent.COMPETENT;
@@ -190,9 +190,11 @@ public final class ExpeditionSimulator {
                 if (ready.isEmpty()) throw new IllegalStateException("Company has no one to embark");
                 var party = ready.subList(0, Math.min(4, ready.size()));
                 var members = rows(hub.get("roster")).stream().filter(member -> party.contains(member.get("id"))).toList();
-                String tier = TIER != null ? TIER : ExpeditionContent.TIERS.stream().filter(candidate -> members.stream()
-                        .noneMatch(member -> "refuses".equals(map(member.get("willingness")).get(candidate))))
-                        .findFirst().orElseThrow(() -> new IllegalStateException("No tier suits the party"));
+                // The novice takes the lowest tier nobody refuses; the competent agent one step harder, for experience.
+                var accepted = ExpeditionContent.TIERS.stream().filter(candidate -> members.stream()
+                        .noneMatch(member -> "refuses".equals(map(member.get("willingness")).get(candidate)))).toList();
+                if (accepted.isEmpty()) throw new IllegalStateException("No tier suits the party");
+                String tier = TIER != null ? TIER : accepted.get(agent == Agent.COMPETENT ? Math.min(1, accepted.size() - 1) : 0);
                 return new Muster(List.copyOf(party), tier);
             }
             acceptedView(sessions.reply(request("sanctuary", revision, Map.of("type", "recruit",
