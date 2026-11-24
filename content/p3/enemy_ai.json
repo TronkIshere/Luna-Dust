@@ -1,0 +1,12 @@
+{
+  "format": "p3-enemy-ai-v1",
+  "weights": {
+    "aggressive":     {"damage": 100, "guard": 8,   "taunt": 5,  "heal": 10,  "buff": 15, "cleanse": 5,  "displace": 14,  "stress": 10,  "control": 23},
+    "defensive":      {"damage": 25,  "guard": 100, "taunt": 70, "heal": 35,  "buff": 65, "cleanse": 20, "displace": 12,  "stress": 5,   "control": 24},
+    "support":        {"damage": 20,  "guard": 35,  "taunt": 5,  "heal": 100, "buff": 60, "cleanse": 85, "displace": 10,  "stress": 10,  "control": 20},
+    "ambusher":       {"damage": 100, "guard": 5,   "taunt": 5,  "heal": 10,  "buff": 18, "cleanse": 5,  "displace": 35,  "stress": 24,  "control": 50},
+    "manipulator":    {"damage": 30,  "guard": 10,  "taunt": 15, "heal": 10,  "buff": 14, "cleanse": 8,  "displace": 100, "stress": 20,  "control": 78},
+    "stress_attacker":{"damage": 30,  "guard": 8,   "taunt": 10, "heal": 10,  "buff": 14, "cleanse": 8,  "displace": 18,  "stress": 100, "control": 48},
+    "boss_controller":{"damage": 35, "guard": 45,  "taunt": 24, "heal": 30,  "buff": 45, "cleanse": 30, "displace": 65,  "stress": 50,  "control": 100}
+  }
+}

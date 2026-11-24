@@ -944,6 +944,30 @@
             "remaining"
           ],
           "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "intent_changed"
+            },
+            "enemy_id": {
+              "$ref": "#/$defs/id"
+            },
+            "skill_id": {
+              "$ref": "#/$defs/id"
+            },
+            "target_id": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "type",
+            "enemy_id",
+            "skill_id",
+            "target_id"
+          ],
+          "additionalProperties": false
         }
       ]
     },

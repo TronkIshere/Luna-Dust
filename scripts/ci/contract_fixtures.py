@@ -127,10 +127,14 @@ def contract_cases():
         ('rank_changed', {'unit_id': 'scout', 'from_rank': 1, 'to_rank': 2}),
         ('last_breath_ended', {'unit_id': 'scout'}),
         ('item_used', {'actor_id': 'scout', 'target_id': 'scout', 'item_id': 'bandage', 'remaining': 0}),
+        ('intent_changed', {'enemy_id': 'foe', 'skill_id': 'claw', 'target_id': 'scout'}),
     ):
         result = {**view_result, 'type': 'command_result', 'events': [{'type': name, **fields}]}
         p3(f'{name} expanded/v2', result)
         check(f'{name} expanded with old version tag', new_version(result), False, False)
+    p3('intent change must exclude candidate scores', {**view_result, 'type': 'command_result',
+       'events': [{'type': 'intent_changed', 'enemy_id': 'foe', 'skill_id': 'claw',
+                   'target_id': 'scout', 'score': 100}]}, False)
     check('versionless_contract_error', {'type': 'error', 'request_id': 'request-1',
                                        'error': {'code': 'invalid_command', 'retryable': False}}, True, True, True)
 

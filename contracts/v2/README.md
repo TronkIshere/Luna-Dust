@@ -10,3 +10,7 @@ Status: in development for Phase 3. The project owner approved the versioning ap
 - Temperament, RNG state, enemy scoring, outcomes of future rolls and other private rule inputs stay with Java. A command can have a valid shape and still be rejected by the authority as illegal for the current state.
 
 [The schema](schema.json) is the structural specification. The Java and Godot tests consume the same fixtures for all three versions. Run `python scripts/ci/validate_local.py` to verify both consumers. Production v2 producer/consumer integration is tracked in [#59](https://github.com/TronkIshere/Luna-Dust/issues/59).
+
+## Changed enemy intents, #56
+
+The combat view still lists committed intents. If an enemy must re-pick a legal target or a skill in the same action family, the authority emits `intent_changed(enemy_id, skill_id, target_id)` before resolving the action. The v2 client can present the revised intent ahead of animation. The event exposes the selected action and target. Utility scores, rejected candidates, RNG and cruelty reservations stay with Java.
