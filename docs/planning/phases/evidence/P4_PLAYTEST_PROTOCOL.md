@@ -2,6 +2,8 @@
 
 Issue [#73](https://github.com/TronkIshere/Luna-Dust/issues/73). This protocol turns the G1 criteria in [ROADMAP §3](../../../ROADMAP.md#3-phase-1--playable-prototype--47-months-p2p4-no-accounts-or-online-services-runtime-per-adr-05) into measured metrics and interview questions. Each metric has a pass threshold. The sessions run in [#75](https://github.com/TronkIshere/Luna-Dust/issues/75) on the playtest build from [#74](https://github.com/TronkIshere/Luna-Dust/issues/74). The analysis is [#76](https://github.com/TronkIshere/Luna-Dust/issues/76), and the G1 decision belongs to the owner in [#77](https://github.com/TronkIshere/Luna-Dust/issues/77). This document does not anticipate that decision.
 
+**Who plays (owner direction, [#73](https://github.com/TronkIshere/Luna-Dust/issues/73)).** The P4 sessions are played by **the developer**, together with **automated machine sessions** on the test machine. External testers are optional. The owner removed the 30–60 participant target ([owner delegation](https://github.com/TronkIshere/Luna-Dust/issues/54#issuecomment-7113038037)). Every session carries a source label (§5.1): `developer`, `machine` or `external`. Machine sessions are never reported as human sessions, as in [#71](P3_LOOP_VALIDATION.md).
+
 **Fixed before the first session.** Thresholds, definitions and the script below are frozen when this PR merges. Any change before #75 starts needs a PR. No change is allowed after the first session. #76 reports every metric as written, including failures.
 
 ## 1. Session format
@@ -12,7 +14,7 @@ Issue [#73](https://github.com/TronkIshere/Luna-Dust/issues/73). This protocol t
 | 2. Setup | 2 min | Fresh install of the #74 build, so every tester starts with the founders, Week 1 and no saved company. The facilitator ticks **Save local playtest log** on Boot. |
 | 3. Core play | 40 min | The tester plays with no help except for crashes or controls (§2). The facilitator observes and takes notes, without giving advice on tactics or decisions. |
 | 4. Free choice | up to 15 min | At 40 minutes the facilitator says the standard line: *"That's the required part. You're welcome to stop now or keep playing for up to 15 more minutes. Either is completely fine."* The facilitator writes down the time the tester stops. |
-| 5. Interview | 10–15 min | The script in §3, then the in-build response form (§2.3) or the facilitator sheet. |
+| 5. Interview | 10–15 min | The script in §3, then the in-build response form (§2.2) or the facilitator sheet. |
 | 6. Log hand-off | 2 min | The facilitator copies the `.jsonl` file from the log folder (§5.2) and writes the session ID (the file name) on the tester's sheet. |
 
 A session is **complete** when steps 1–5 finished and the log file has `session_started`. Testers who withdraw are not complete (§4.3). An incomplete session is listed in the report with its reason and excluded from every metric.
@@ -29,7 +31,7 @@ A session is **complete** when steps 1–5 finished and the log file has `sessio
 
 | Gate | Threshold | When it fails |
 |---|---|---|
-| Complete sessions | Reported with n. **The owner removed the 30–60 participant target** ([owner delegation](https://github.com/TronkIshere/Luna-Dust/issues/54#issuecomment-7113038037)), so there is no minimum n. Each metric is reported as a proportion with n and a 95 % Wilson interval. | — |
+| Complete sessions | Reported with n per source label. There is no minimum n. Each metric is reported as a proportion with n and a 95 % Wilson interval. | — |
 | Log capture | Log file present and schema-valid for ≥ 90 % of complete sessions (P4 plan §7) | #76 marks log metrics *interview-weighted* for the missing sessions and records it (P4 plan §8) |
 | Log integrity | Every `expedition_started` has an `expedition_outcome` with the same `run`, except the last expedition when the tester stopped mid-run | That run is excluded from metrics M3 and M4, and #76 lists it |
 
@@ -57,12 +59,12 @@ The interviewer does not tell the tester whether an answer is "right", and does 
 
 ## 4. Consent and data handling
 
-**Status:** awaiting the owner's approval. This section is used only once the owner approves this text on [#73](https://github.com/TronkIshere/Luna-Dust/issues/73).
+**Status:** approved by the owner on [#73](https://github.com/TronkIshere/Luna-Dust/issues/73) on 2026-11-25, with the age limit set to 13 and up.
 
 ### 4.1 Who may take part
 
-- Adults (18 or older) who agree to the text in §4.2.
-- No team member and nobody who has played a Luna Dust build before.
+- People aged 13 or older who agree to the text in §4.2. For a tester aged 13–17, a parent or guardian also agrees to §4.2 before the session.
+- For `external` sessions, nobody who has played a Luna Dust build before. The developer takes part under the `developer` label (§5.1).
 - Volunteers. Any thank-you is outside the game and never in-game currency, Dust, tokens or NFTs. No real-money or blockchain features exist in the build.
 
 ### 4.2 Consent text (read aloud, and given on paper or in the invitation)
@@ -71,7 +73,7 @@ The interviewer does not tell the tester whether an answer is "right", and does 
 >
 > **What you will do.** Play for about 40 minutes, with the option to play up to 15 minutes more, then answer a few questions for about 15 minutes. We are testing the game, not you. There are no right or wrong answers.
 >
-> **Content.** The game shows character death, fear and stress in a fantasy setting, without graphic gore.
+> **Content.** The game shows character death, fear and stress in a fantasy setting, without graphic gore or shock content. It is suitable for ages 13 and up.
 >
 > **What we record.**
 > 1. A **game log file** that the game saves on this computer. It holds a random session code, game events (for example, an expedition started or a character died) and their timing. It does not contain your name, anything you type or anything about your computer.
@@ -106,18 +108,19 @@ The facilitator records the answer as `consent: yes` on the tester sheet with th
 
 ## 5. Recruitment and logistics
 
-### 5.1 Recruitment plan
+### 5.1 Who plays, and recruitment
 
-The original target was 30–60 testers. The owner removed it as a requirement (see §2.1), so recruitment aims for that range without blocking the study on it.
+| Source | How it runs | What it can measure |
+|---|---|---|
+| `developer` | The developer plays the #74 build by §1, on a fresh install each time. No facilitator is needed: the developer times steps 3–4 themselves and answers §3 on the tester sheet straight after play, **before** reading the log. At least 3 complete developer sessions on different days, one of them the 2-hour soak (P4 plan §7). | Every metric, as self-report. The developer knows the rules and the design intent, so #76 labels these results *developer-biased* and #77 weighs them. |
+| `machine` | `python scripts/ci/validate_core_loop.py <package> --session-minutes 45 --tester <0..2> --pace-ms 1500` on the #74 package, with the four #71 policies. | Log metrics only: M3, M4 timing and M5 trace coverage, reported as the machine baseline. Machines have no wishes, memories or sense of fairness, so M1a, M2, the Q3 codes and M5 complaints are **not measured** by them and stay *pending* for people. Machine results never count as G1 human evidence. |
+| `external` (optional) | Volunteers who meet §4.1, if the owner invites any. | Every metric, as written. |
 
-| Item | Plan |
-|---|---|
-| Target | 30–60 complete sessions. Recruit about 1.3 times the target to cover no-shows. |
-| Profile | Mix of players who know tactical RPGs or roguelikes (target ≥ 50 %) and players who do not. A short screener records only: played this genre before (yes/no), and which platform they play on. No name or contact detail goes into the screener record. |
-| Channels | Personal networks of the team, local game-development and player communities, and university game clubs. The invitation carries §4.2 in full. |
-| Format | In person on a project test machine, or remotely when the tester runs the Windows build on their own computer and shares their screen with the facilitator live only (not recorded). |
-| Scheduling | Up to 6 sessions per facilitator per day, with 15 minutes between sessions to copy the log and clean the folder. |
-| Pilot | The first 3 sessions are pilots (P4 plan §7 onboarding test). Pilot results are reported separately and not counted in the metrics. Only defects in the script or the build may change between pilots and #75 proper, through a PR. |
+Units and thresholds stay as in §6, computed **separately per source**. The unit is the complete session for `developer` and `machine`, and the complete tester for `external`. #76 reports each source in its own column. Metrics no source measured are reported as *pending*, per the owner delegation.
+
+**Machine trace coverage (M5m).** For each machine session, #76 reports the share of `death` rows that a person could trace by §6.5 (a telegraph, or a death after a visible choice). An untraceable machine death is a defect to fix before people play, not a G1 result.
+
+**External volunteers, if invited.** Recruit through the team's personal networks and local player communities, with §4.2 in the invitation. A short screener records only whether the person has played tactical RPGs or roguelikes before, and on which platform. The first 3 external sessions are pilots, reported separately.
 
 ### 5.2 Log location
 
@@ -125,7 +128,7 @@ The game writes `<session>.jsonl` under `user://playtest`. With the project name
 
 ## 6. G1 metrics
 
-Every G1 criterion has at least one metric (M) with a threshold. The unit is the **complete tester** (one complete session per tester). "Most" means **more than 50 %**. All log fields come from P3-QA-01 ([#68](https://github.com/TronkIshere/Luna-Dust/issues/68), [schema](P3_PLAYTEST_LOG_SCHEMA.json)). A metric passes only when its measured proportion meets its threshold. Confidence intervals are reported for context, not used to pass or fail.
+Every G1 criterion has at least one metric (M) with a threshold. The unit is the **complete tester** (one complete session per tester), or the complete session for `developer` and `machine` sources (§5.1). "Most" means **more than 50 %**. All log fields come from P3-QA-01 ([#68](https://github.com/TronkIshere/Luna-Dust/issues/68), [schema](P3_PLAYTEST_LOG_SCHEMA.json)). A metric passes only when its measured proportion meets its threshold. Confidence intervals are reported for context, not used to pass or fail.
 
 | G1 criterion (ROADMAP §3) | Metric | Source fields (P3-QA-01) | Pass threshold |
 |---|---|---|---|
@@ -185,7 +188,7 @@ The P4 Definition of Done requires the statuses of D-03…D-08 and OQ-37. Their 
 
 ## 8. Analysis hand-off to #76
 
-1. Validate every log against the schema and apply the gates in §2.1.
+1. Validate every log against the schema, apply the gates in §2.1 and keep the source labels apart.
 2. Join each tester sheet to its log by session ID.
 3. Compute M1a–M5 exactly as in §6, and list n, exclusions and the reason for each exclusion.
 4. Report each metric as pass or fail against its threshold, with the 95 % Wilson interval.
