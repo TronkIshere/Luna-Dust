@@ -154,7 +154,20 @@ public final class RankedBattle {
     public record Pass() implements Action {}
     public record Retreat() implements Action {}
     public record Preview(String skillId, String targetId, int hitPercent) {}
-    public record Intent(String enemyId, UseSkill action) {}
+    public record Intent(String enemyId, UseSkill action, List<String> crueltyTargets) {
+        public Intent(String enemyId, UseSkill action) { this(enemyId, action, List.of()); }
+
+        public Intent {
+            crueltyTargets = crueltyTargets.stream().distinct().sorted().toList();
+        }
+
+        @Override
+        public String toString() {
+            // Keep the frozen baseline replay encoding for rounds without reservations.
+            String reservations = crueltyTargets.isEmpty() ? "" : ", crueltyTargets=" + crueltyTargets;
+            return "Intent[enemyId=" + enemyId + ", action=" + action + reservations + "]";
+        }
+    }
     public record Options(Map<String, List<String>> skillTargets, List<String> moveTargets,
                           Map<String, List<String>> itemTargets, Integer retreatPercent) {}
     public record State(String rulesHash, int seed, long sequence, String encounterId, int light, int retreatLightAdjustment,
@@ -185,10 +198,20 @@ public final class RankedBattle {
         public String hash() { return digest(toString()); }
     }
 
-    /** Choices are legal at round start. A commitment is skipped if its actor/target becomes illegal. */
+    /** Intents are authoritative. The legacy planner passes when its committed skill becomes illegal. */
     @FunctionalInterface
     public interface IntentPlanner {
         UseSkill choose(State state, Fighter enemy, List<UseSkill> choices, CommandRandom random);
+
+        default UseSkill retarget(State state, Fighter enemy, List<UseSkill> choices, CommandRandom random) {
+            return null;
+        }
+
+        default boolean sameActionFamily(String committedSkillId, String alternativeSkillId) { return false; }
+
+        default List<String> crueltyTargets(State state, Fighter enemy, UseSkill choice) { return List.of(); }
+
+        default void validateEnemy(Unit enemy) {}
     }
 
     public sealed interface Result permits Accepted, Rejected { State state(); }
@@ -206,6 +229,10 @@ public final class RankedBattle {
     public RankedBattle(List<Skill> skills, List<Item> items, int retreatStress) {
         this(skills, items, retreatStress, "first_legal",
                 (state, enemy, choices, random) -> choices.getFirst());
+    }
+
+    public RankedBattle(List<Skill> skills, List<Item> items, int retreatStress, EnemyAi ai) {
+        this(skills, items, retreatStress, ai.revision(), ai.bind(skills));
     }
 
     public RankedBattle(List<Skill> skills, List<Item> items, int retreatStress,
@@ -300,6 +327,7 @@ public final class RankedBattle {
                     || !skills.keySet().containsAll(unit.skills())) {
                 throw new IllegalArgumentException("Unknown or duplicate skill for " + unit.id());
             }
+            if (side == Side.ENEMY) planner.validateEnemy(unit);
             fighters.add(new Fighter(unit, side, rank, unit.hp(), unit.conditions()));
             rank += unit.size();
         }
@@ -343,7 +371,7 @@ public final class RankedBattle {
         return rankedTargets(state, actor, item.target());
     }
 
-    private static Fighter defended(State state, Fighter actor, Skill skill, Fighter target) {
+    static Fighter defended(State state, Fighter actor, Skill skill, Fighter target) {
         if (skill.target() != Target.OPPONENT) return target;
         Condition guard = target.condition(Status.GUARD);
         Fighter protector = guard == null ? null : state.fighter(guard.sourceId());
@@ -460,14 +488,8 @@ public final class RankedBattle {
                     } else if (actor.side() == Side.PARTY) {
                         return;
                     } else {
-                        UseSkill committed = null;
-                        for (Intent intent : intents) {
-                            if (intent.enemyId().equals(actor.id())) {
-                                committed = intent.action();
-                                break;
-                            }
-                        }
-                        execute(actor, valid(snapshot(), actor, committed) ? committed : new Pass());
+                        UseSkill choice = enemyAction(actor);
+                        execute(actor, choice == null ? new Pass() : choice);
                     }
                 }
                 finishTurn();
@@ -508,20 +530,69 @@ public final class RankedBattle {
             emit("round_started", "round", round);
             var committed = new ArrayList<Intent>();
             for (Fighter enemy : prior.living(Side.ENEMY)) {
-                var choices = new ArrayList<UseSkill>();
-                for (String id : enemy.unit().skills()) {
-                    targets(prior, enemy, skills.get(id)).forEach(target -> choices.add(new UseSkill(id, target.id())));
-                }
-                if (!choices.isEmpty()) {
-                    State context = snapshotWithIntents(committed);
-                    UseSkill choice = planner.choose(context, enemy, List.copyOf(choices), random);
-                    if (choice != null && !choices.contains(choice)) {
-                        throw new IllegalStateException("Enemy plan selected an illegal action for " + enemy.id());
-                    }
-                    if (choice != null) committed.add(new Intent(enemy.id(), choice));
-                }
+                State context = snapshotWithIntents(committed);
+                var choices = enemy.unit().skills().stream().flatMap(id -> enemyOptions(context, enemy, id).stream())
+                        .toList();
+                if (choices.isEmpty()) continue;
+                UseSkill choice = planner.choose(context, enemy, choices, random);
+                verifyChoice(enemy, choices, choice);
+                if (choice != null) committed.add(new Intent(enemy.id(), choice,
+                        planner.crueltyTargets(context, enemy, choice)));
             }
             intents = List.copyOf(committed);
+        }
+
+        private UseSkill enemyAction(Fighter enemy) {
+            State state = snapshot();
+            for (int index = 0; index < intents.size(); index++) {
+                Intent intent = intents.get(index);
+                if (!intent.enemyId().equals(enemy.id())) continue;
+                UseSkill choice = intent.action();
+                if (!valid(state, enemy, choice) || !withinCruelty(state, enemy, choice)) {
+                    String skillId = choice.skillId();
+                    var choices = enemyOptions(state, enemy, skillId);
+                    if (choices.isEmpty()) {
+                        choices = enemy.unit().skills().stream()
+                                .filter(alternative -> !skillId.equals(alternative) && planner.sameActionFamily(skillId, alternative))
+                                .flatMap(alternative -> enemyOptions(state, enemy, alternative).stream()).toList();
+                    }
+                    choice = choices.isEmpty() ? null : planner.retarget(state, enemy, choices, random);
+                    verifyChoice(enemy, choices, choice);
+                }
+                if (choice != null) {
+                    if (!choice.equals(intent.action())) {
+                        emit("intent_changed", "enemy_id", enemy.id(), "skill_id", choice.skillId(),
+                                "target_id", choice.targetId());
+                    }
+                    var claimed = new ArrayList<>(intent.crueltyTargets());
+                    claimed.addAll(planner.crueltyTargets(state, enemy, choice));
+                    var updated = new Intent(enemy.id(), choice, claimed);
+                    if (!updated.equals(intent)) {
+                        var current = new ArrayList<>(intents);
+                        current.set(index, updated);
+                        intents = List.copyOf(current);
+                    }
+                }
+                return choice;
+            }
+            return null;
+        }
+
+        private List<UseSkill> enemyOptions(State state, Fighter enemy, String skillId) {
+            return targets(state, enemy, skills.get(skillId)).stream().map(target -> new UseSkill(skillId, target.id()))
+                    .filter(choice -> withinCruelty(state, enemy, choice)).toList();
+        }
+
+        private boolean withinCruelty(State state, Fighter enemy, UseSkill choice) {
+            var proposed = planner.crueltyTargets(state, enemy, choice);
+            return proposed.isEmpty() || state.intents().stream().filter(intent -> !intent.enemyId().equals(enemy.id()))
+                    .noneMatch(intent -> intent.crueltyTargets().stream().anyMatch(proposed::contains));
+        }
+
+        private void verifyChoice(Fighter enemy, List<UseSkill> choices, UseSkill choice) {
+            if (choice != null && !choices.contains(choice)) {
+                throw new IllegalStateException("Enemy plan selected an illegal action for " + enemy.id());
+            }
         }
 
         private State snapshotWithIntents(List<Intent> committed) {
