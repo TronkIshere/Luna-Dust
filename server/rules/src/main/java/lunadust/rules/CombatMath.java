@@ -3,7 +3,7 @@ package lunadust.rules;
 import lunadust.content.ContentCatalog.Skill;
 import lunadust.content.ContentCatalog.Unit;
 
-/** Provisional GDD §6.2 formula order for the P2 physical attack. */
+/** Provisional GDD Â§6.2 formula order for the P2 physical attack. */
 public final class CombatMath {
     private CombatMath() {}
 
@@ -17,9 +17,27 @@ public final class CombatMath {
     }
 
     public static int damage(int roll, int skillPercent, int strength, boolean critical, int protection) {
-        long base = Math.max(1, roll * (long) skillPercent * (100 + 3 * (strength - 10)) / 10000);
-        long multiplied = critical ? base * 3 / 2 : base;
-        return Math.toIntExact((multiplied * (100 - clamp(protection, 0, 60)) + 99) / 100);
+        return protect(critical(physical(roll, skillPercent, strength), critical), protection);
+    }
+
+    static long physical(int roll, int skillPercent, int attribute) {
+        return Math.max(1, roll * (long) skillPercent * (100 + 3L * (attribute - 10)) / 10000);
+    }
+
+    static long magic(int roll, int intelligence) {
+        return Math.max(1, roll * (100 + 4L * (intelligence - 10)) / 100);
+    }
+
+    static long healing(int roll, int wisdom) {
+        return Math.max(0, roll * (100 + 3L * (wisdom - 10)) / 100);
+    }
+
+    static long critical(long amount, boolean critical) {
+        return critical ? amount * 3 / 2 : amount;
+    }
+
+    static int protect(long damage, int protection) {
+        return Math.toIntExact((damage * (100 - clamp(protection, 0, 60)) + 99) / 100);
     }
 
     public static int deathblowResistance(Unit target) {
@@ -30,7 +48,11 @@ public final class CombatMath {
         return roll <= deathblowResistance(target);
     }
 
-    private static int clamp(int value, int min, int max) {
+    static int effectChance(int chance, int resistance) {
+        return clamp(chance - resistance, 5, 95);
+    }
+
+    static int clamp(int value, int min, int max) {
         return Math.min(max, Math.max(min, value));
     }
 }

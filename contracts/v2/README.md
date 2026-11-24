@@ -1,0 +1,12 @@
+# Client and rules wire contract v2
+
+Status: in development for Phase 3. The project owner approved the versioning approach for Godot and Java in [#55](https://github.com/TronkIshere/Luna-Dust/issues/55#issuecomment-7123243570). [v1](../v1/README.md) stays frozen. The Phase 2 playable build continues to use v1 until the Phase 3 integration is wired.
+
+## Ranked combat, #55
+
+- Commands include `move_rank(target_id)` for an adjacent ally swap, `use_item(item_id, target_id)` and `retreat()`. The Java authority determines the active actor, checks targets and ranks, and verifies item stock and retreat availability.
+- A combat projection contains each living combatant's `rank` and `rank_size`, currently legal `move_target_ids`, and available items with remaining stock and legal targets. After `unit_died`, the authority retains the fallen unit for consequences and omits it from the ranked projection. `retreat.available` controls the button. `retreat.chance_percent` may be present only when retreat is available and the chance is visible to the player.
+- `battle_started` can report the opening as `normal`, `advantage` or `surprised`. `rank_changed`, `last_breath_ended`, `retreat_resolved` and `item_used` describe results that the client can present. `battle_ended` also accepts `retreat`. Movement to the previous room and consequences are handled by the exploration and expedition integration.
+- Temperament, RNG state, enemy scoring, outcomes of future rolls and other private rule inputs stay with Java. A command can have a valid shape and still be rejected by the authority as illegal for the current state.
+
+[The schema](schema.json) is the structural specification. The Java and Godot tests consume the same fixtures for all three versions. Run `python scripts/ci/validate_local.py` to verify both consumers. Production v2 producer/consumer integration is tracked in [#59](https://github.com/TronkIshere/Luna-Dust/issues/59).

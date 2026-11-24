@@ -53,7 +53,7 @@
 
 | Group | Tasks | Shared contract | Coordinate |
 |-------|-------|-----------------|-----------|
-| G1 (start together after P2) | RL-01, RL-03, RL-04, RL-05, RL-06, RL-07, GD-01, GD-02, GD-03, GD-04, QA-01 | contract v1, content schemas | Event/command additions via change notes. Rules owners own `contracts/`. Content schema owner reviews schema PRs. |
+| G1 (start together after P2) | RL-01, RL-03, RL-04, RL-05, RL-06, RL-07, GD-01, GD-02, GD-03, GD-04, QA-01 | frozen v1, [Phase 3 v2](../../../contracts/v2/README.md), content schemas | New events and commands are added to v2 via change notes. Rules owners own `contracts/`. Content schema owner reviews schema PRs. |
 | Integration 1 | INT-01 (combat) | combat events | — |
 | Integration 2 | INT-02 (exploration + combat transitions) | exploration events | — |
 | Final | INT-03 (loop) → QA-03 → GATE | all | — |

@@ -7,18 +7,19 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var files := OS.get_cmdline_user_args()
-	if files.size() != 3:
-		push_error("Expected wire fixture and both schema paths")
+	if files.size() != 4:
+		push_error("Expected wire fixture and schema paths for v0, v1, and v2")
 		quit(1)
 		return
 	var cases: Array = JSON.parse_string(FileAccess.get_file_as_string(files[0]))
 	var v0 := WireContract.load_from(files[1])
 	var v1 := WireContract.load_from(files[2])
-	if v0 == null or v1 == null:
+	var v2 := WireContract.load_from(files[3])
+	if v0 == null or v1 == null or v2 == null:
 		push_error("Could not read contract schema")
 		quit(1)
 		return
-	var opts := {"v0": v0, "v1": v1}
+	var opts := {"v0": v0, "v1": v1, "v2": v2}
 	var count := 0
 	for fixture: Dictionary in cases:
 		var payload: Dictionary = fixture["value"]
