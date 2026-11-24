@@ -132,6 +132,9 @@ def godot_step():
     wire_tests = make_contract_cases(Path(ROOT) / 'build' / 'contract-check')
     if not godot_command(command + ['--script', 'res://tests/wire_contract_test.gd', '--', *wire_tests]):
         return False
+    if not godot_command(command + ['--script', 'res://tests/expedition_presentation_test.gd', '--',
+                                    wire_tests[0], wire_tests[-1]]):
+        return False
     with tempfile.TemporaryDirectory(dir=Path(ROOT) / 'build', prefix='playtest-log-') as temporary:
         if not godot_command(command + ['--script', 'res://tests/playtest_log_test.gd', '--', temporary]):
             return False

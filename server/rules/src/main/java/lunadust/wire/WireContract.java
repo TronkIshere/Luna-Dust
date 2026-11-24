@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
 
-/** Validates the closed DTO shapes pinned by the P2 wire schema. */
+/** Validates closed request and response shapes for a bundled wire schema. */
 public final class WireContract {
     private final Map<?, ?> definitions;
 
@@ -48,7 +48,7 @@ public final class WireContract {
         return switch ((String) shape.get("type")) {
             case null -> true;
             case "object" -> value instanceof Map<?, ?> object && objectMatches(object, shape);
-            case "array" -> value instanceof List<?> array && arrayMatches(array, (Map<?, ?>) shape.get("items"));
+            case "array" -> value instanceof List<?> array && arrayMatches(array, shape);
             case "string" -> value instanceof String string && stringMatches(string, shape);
             case "integer" -> value instanceof Number number && integerMatches(number, shape);
             case "boolean" -> value instanceof Boolean;
@@ -71,7 +71,12 @@ public final class WireContract {
         return true;
     }
 
-    private boolean arrayMatches(List<?> values, Map<?, ?> items) {
+    private boolean arrayMatches(List<?> values, Map<?, ?> shape) {
+        if ((shape.get("minItems") instanceof Long min && values.size() < min)
+                || (shape.get("maxItems") instanceof Long max && values.size() > max)) {
+            return false;
+        }
+        var items = (Map<?, ?>) shape.get("items");
         for (Object element : values) {
             if (!validate(element, items)) {
                 return false;

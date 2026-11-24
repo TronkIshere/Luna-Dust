@@ -32,4 +32,9 @@ texture = SubResource("lantern")
 [node name="Ambient" type="CanvasModulate" parent="."]
 color = Color(0.52, 0.52, 0.58, 1)
 
+[node name="Fog" type="ColorRect" parent="."]
+visible = false
+z_index = 1
+mouse_filter = 2
+
 [node name="Camera" type="Camera2D" parent="."]
