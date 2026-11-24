@@ -26,7 +26,10 @@ func _run() -> void:
 	check(fast == normal, "4x speed applies the same presentation events")
 	check(skipped == normal, "Skip applies the same presentation events")
 	check(interrupted == normal, "Death interrupts its active actor without reordering events")
-	await test_feedback()
+	await test_feedback(true, true)
+	await test_feedback(false, true)
+	await test_feedback(true, false)
+	await test_feedback(false, false)
 	print("Godot presentation queue: ", "PASS" if failures == 0 else "FAIL")
 	quit(0 if failures == 0 else 1)
 
@@ -61,7 +64,7 @@ func run_sequence(mode: String) -> Array[Dictionary]:
 	return applied
 
 
-func test_feedback() -> void:
+func test_feedback(shake: bool, flicker: bool) -> void:
 	var queue := PresentationQueue.new()
 	var feedback := CombatFeedback.new()
 	var camera := Camera2D.new()
@@ -76,9 +79,23 @@ func test_feedback() -> void:
 		root.add_child(node)
 	var units: Dictionary[String, AnimatedSprite2D] = {"foe": foe, "scout": scout}
 	check(feedback.attach(queue, units, camera) == OK, "Combat feedback registers")
-	queue.set_fast_forward(true)
+	feedback.set_shake_enabled(shake)
+	feedback.set_flicker_enabled(flicker)
+	var applied: Array[Dictionary] = []
+	queue.event_applied.connect(func(event: Dictionary) -> void: applied.append(event))
 	queue.enqueue([ACTION, HEALTH, DEATH, NEXT_TURN])
+	var deadline := Time.get_ticks_msec() + 1000
+	while feedback.get_child_count() == 0 and Time.get_ticks_msec() < deadline:
+		await process_frame
+	check(feedback.get_child_count() > 0, "Impact played")
+	check((camera.offset != Vector2(1, 2) and not is_zero_approx(camera.rotation)) == shake,
+		"Shake and tilt obey their own setting")
+	check((scout.self_modulate != Color.WHITE) == flicker, "Impact flicker obeys its own setting")
+	queue.set_fast_forward(true)
 	await queue.drained
+	check(applied == [ACTION, HEALTH, DEATH, NEXT_TURN],
+		"Accessibility settings preserve the ordered authoritative events")
+	check(scout.self_modulate == Color.WHITE, "Impact clears its temporary color")
 	check(foe.animation == &"death" and not foe.is_playing(), "Death pose persists at the final frame")
 	check(foe.position == Vector2(90, 40) and scout.position == Vector2(30, 40), "Damage feedback leaves both units in place")
 	check(camera.offset == Vector2(1, 2) and is_zero_approx(camera.rotation), "Impact camera restores its baseline")

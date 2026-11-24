@@ -180,22 +180,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/58-p3-gd-01`)
+- **Status:** IN REVIEW
+- **Started:** 2026-11-24
+- **Branch:** `codex/58-p3-gd-01`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
+- **Work completed:** Added v1 combat cues, status badges, Last Breath audio, authoritative preview tooltips, and independent shake and flicker switches. Attack frames change in place; camera feedback is cosmetic.
+- **Files changed:** Godot combat HUD, feedback, slice scene and tests, packaged verifier, and [nine status captures](../phases/evidence/P3_58_COMBAT/).
+- **Tests run and results:** Godot combat HUD and presentation queue tests passed with 13/13 v1 combat event presenters. Full validation and packaged replays will be attached in the PR review.
 - **AC status:** 0/6 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #54 open
+- **Final interfaces and contracts:** Frozen v0/v1 unchanged. The HUD emits retreat_requested only when the caller supplies authority-backed availability. CombatFeedback can rebind sprites on the same queue. Both effect toggles affect presentation only.
+- **Known limitations / remaining work:** Status captures use public v1-shaped fixtures. The P2 host has no retreat command or multi-rank encounters. Wire retreat and party-versus-party flows to the Java authority in #59.
+- **Blockers:** None. #54 accepted and closed.
 - **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #54 are open. Do not create a branch.
+- **Downstream implications:** #59 connects the combat commands, preview and state projections to the HUD. Add coverage for any new combat event vocabulary as the Phase 3 wire contract grows.
+- **Next exact action:** Verify the exact PR head and record its closure receipt after merge.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0054.md; the documents in §C
 
 ### Upstream change notices

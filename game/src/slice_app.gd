@@ -36,6 +36,8 @@ func _ready() -> void:
 	_room.move_requested.connect(_command)
 	_combat.command_requested.connect(_command)
 	_combat.preview_requested.connect(_query_preview)
+	_combat.shake.toggled.connect(_feedback.set_shake_enabled)
+	_combat.flicker.toggled.connect(_feedback.set_flicker_enabled)
 	_pass.pressed.connect(_command.bind({"type": "pass_turn"}))
 	_brightness.value_changed.connect(_set_brightness)
 	_queue.event_applied.connect(_display_combat_event)
@@ -46,6 +48,10 @@ func _ready() -> void:
 			_test_enemy = flag.trim_prefix("--ip1-enemy=")
 		if flag.begins_with("--ip1-capture="):
 			_capture_directory = flag.trim_prefix("--ip1-capture=")
+		if flag == "--no-combat-shake":
+			_combat.shake.button_pressed = false
+		if flag == "--no-combat-flicker":
+			_combat.flicker.button_pressed = false
 		if flag.begins_with("--ip1-effects="):
 			_effects = flag.trim_prefix("--ip1-effects=")
 	_queue.set_fast_forward(_effects == "fast")
@@ -167,6 +173,8 @@ func _enter_combat(view: Dictionary) -> bool:
 		units[fighter["id"]] = sprite
 	if units.size() != 2 or _feedback.attach(_queue, units, _camera, _effects != "off") != OK:
 		return false
+	if _combat.attach(_queue, _effects != "off") != OK:
+		return false
 
 	_room.hide()
 	_room.set_physics_process(false)
@@ -239,8 +247,6 @@ func _record(kind: String, data: Dictionary) -> void:
 
 
 func _display_combat_event(event: Dictionary) -> void:
-	if event["type"] == "last_breath":
-		_status.text = "%s is at Last Breath" % event["unit_id"]
 	if event["type"] == "action_resolved" and not _test_outcome.is_empty():
 		print("IP1 ACTION ", event["actor_id"], " ", event["skill_id"], " ", event["result"])
 

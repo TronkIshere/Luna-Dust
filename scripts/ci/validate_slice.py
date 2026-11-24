@@ -12,7 +12,7 @@ from package_local import BINARY, PLATFORM, WINDOWS, WORKSPACE
 
 
 def run_case(package, output, name, outcome, *, seed=1, effects='normal', enemy='foe', render=False,
-             playtest_log=False):
+             playtest_log=False, shake=True, flicker=True):
     output.mkdir(parents=True, exist_ok=True)
     capture = output / name
     capture.mkdir(parents=True, exist_ok=True)
@@ -36,6 +36,10 @@ def run_case(package, output, name, outcome, *, seed=1, effects='normal', enemy=
         command.append('--headless')
     command += ['--log-file', str(log), '--', f'--ip1={outcome}', f'--ip1-effects={effects}',
                 f'--ip1-enemy={enemy}']
+    if not shake:
+        command.append('--no-combat-shake')
+    if not flicker:
+        command.append('--no-combat-flicker')
     if render:
         command.append(f'--ip1-capture={capture}')
     if playtest_log:
@@ -76,16 +80,28 @@ def main():
     parser.add_argument('--output', type=Path, default=WORKSPACE / 'build' / 'ip1' / PLATFORM)
     parser.add_argument('--render', action='store_true')
     parser.add_argument('--check-playtest-log', action='store_true')
+    parser.add_argument('--check-combat-accessibility', action='store_true')
     args = parser.parse_args()
     root = (WORKSPACE / 'build').resolve()
     package = args.package.resolve()
     output = args.output.resolve()
     if not package.is_relative_to(root) or not output.is_relative_to(root):
         parser.error('Package and outputs must stay under the workspace build directory.')
-    run_case(package, output, 'victory', 'victory', render=args.render)
+    victory = run_case(package, output, 'victory', 'victory', render=args.render)
     defeat = run_case(package, output, 'defeat', 'defeat')
     if args.check_playtest_log:
         check_playtest_log(package, output, defeat)
+    if args.check_combat_accessibility:
+        check_combat_accessibility(package, output, victory)
+
+
+def check_combat_accessibility(package, output, baseline):
+    for name, shake, flicker in (('shake-off', False, True), ('flicker-off', True, False),
+                                 ('both-off', False, False)):
+        replay = run_case(package, output, name, 'victory', shake=shake, flicker=flicker)
+        if replay != baseline:
+            raise RuntimeError(f'{name} changed the authoritative combat trace')
+    print('PASS combat accessibility: all four settings preserve the authority trace and hash')
 
 
 def check_playtest_log(package, output, baseline):
