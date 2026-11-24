@@ -74,25 +74,96 @@ public final class ExpeditionSimulator {
     private Result play(Agent agent, int seed) {
         var traces = new ArrayList<Map<String, Object>>(1);
         var sessions = new ExpeditionSessions(content, ranked, wire, () -> modifier, () -> seed, traces::add);
+        return run(agent, sessions, "simulation", Map.of("type", "start_run", "scenario_id", "expedition",
+                "party_roles", ROLES), traces);
+    }
+
+    private Result run(Agent agent, ExpeditionSessions sessions, String session, Map<String, Object> start,
+                       List<Map<String, Object>> traces) {
         long revision = 0;
-        var response = sessions.reply(request(revision++, Map.of("type", "start_run", "scenario_id", "expedition",
-                "party_roles", ROLES)));
+        var response = sessions.reply(request(session, revision++, start));
         for (int command = 0; command < COMMAND_LIMIT; command++) {
             var view = acceptedView(response);
             if ("complete".equals(view.get("type"))) {
                 return new Result((String) view.get("ending"), rows(map(view.get("settlement")).get("deaths")).size(),
-                        traces.getFirst());
+                        traces.getLast());
             }
-            var intent = "combat".equals(view.get("type")) ? fight(agent, view, sessions, "simulation", revision) : explore(agent, view);
-            response = sessions.reply(request(revision, intent));
+            var intent = "combat".equals(view.get("type")) ? fight(agent, view, sessions, session, revision) : explore(agent, view);
+            response = sessions.reply(request(session, revision, intent));
             if ("interact".equals(intent.get("type")) && "error".equals(response.get("type"))
                     && "pack_full".equals(map(response.get("error")).get("reason"))) {
                 var pack = rows(map(view.get("expedition")).get("pack"));
-                response = sessions.reply(request(revision, Map.of("type", "discard", "slot", pack.size() - 1)));
+                response = sessions.reply(request(session, revision, Map.of("type", "discard", "slot", pack.size() - 1)));
             }
             revision++;
         }
         throw new IllegalStateException("Expedition did not finish within " + COMMAND_LIMIT + " commands");
+    }
+
+    /**
+     * Consecutive expeditions for persistent companies (#71). Each company keeps its roster, stress and breaks,
+     * hires free Wayfarers to field four and embarks the first four ready members. No recovery is bought.
+     */
+    static void campaign(Path root, int companies, int expeditions, int first) throws IOException {
+        if (companies < 1 || expeditions < 1 || (long) companies * expeditions > 100_000) {
+            throw new IllegalArgumentException("Campaign size must be positive and at most 100000 expeditions");
+        }
+        var sim = new ExpeditionSimulator(root);
+        var reports = new ArrayList<Map<String, Object>>();
+        for (var agent : Agent.values()) {
+            var total = new Totals();
+            var digest = traceDigest();
+            var firstDeath = new TreeMap<String, Integer>();
+            int deployed = 0;
+            int breaks = 0;
+            for (int company = 0; company < companies; company++) {
+                int[] seed = {0};
+                var traces = new ArrayList<Map<String, Object>>();
+                var sessions = new ExpeditionSessions(sim.content, sim.ranked, sim.wire, () -> sim.modifier, () -> seed[0],
+                        traces::add, new LocalSettlement(null));
+                String died = "none";
+                for (int index = 0; index < expeditions; index++) {
+                    seed[0] = Math.addExact(first, company * expeditions + index);
+                    var party = sim.muster(sessions);
+                    var result = sim.run(agent, sessions, "company-" + company + "-" + index, Map.of("type", "start_run",
+                            "scenario_id", "expedition", "party_ids", party), traces);
+                    total.add(result);
+                    deployed += party.size();
+                    breaks += (int) rows(result.trace().get("events")).stream()
+                            .filter(event -> "stress_break".equals(event.get("type"))).count();
+                    if (result.deaths() > 0 && died.equals("none")) died = Integer.toString(index + 1);
+                    digest.update((ContentJson.write(result.trace()) + "\n").getBytes(StandardCharsets.UTF_8));
+                }
+                firstDeath.merge(died, 1, Integer::sum);
+            }
+            var report = new TreeMap<>(total.report(RankedSessions.token(agent), companies * expeditions,
+                    HexFormat.of().formatHex(digest.digest())));
+            report.put("deployed", deployed);
+            report.put("breaks", breaks);
+            report.put("first_death_expedition", firstDeath);
+            reports.add(report);
+        }
+        System.out.println(ContentJson.write(Map.of("first_seed", first, "companies", companies,
+                "expeditions_per_company", expeditions, "modifier", sim.modifier.snapshot(), "agents", reports)));
+    }
+
+    /** Hires offered Wayfarers until four members are ready, then returns the first four ready IDs. */
+    private List<String> muster(ExpeditionSessions sessions) {
+        while (true) {
+            var response = sessions.reply(Map.of("type", "query_request", "request_id", "hub", "session_id", "sanctuary",
+                    "versions", RankedSessions.VERSIONS, "query", Map.of("type", "get_sanctuary")));
+            var hub = map(response.get("view"));
+            var ready = rows(hub.get("roster")).stream().filter(member -> "ready".equals(member.get("status")))
+                    .map(member -> (String) member.get("id")).toList();
+            var offers = rows(hub.get("recruits"));
+            if (ready.size() >= 4 || offers.isEmpty()) {
+                if (ready.isEmpty()) throw new IllegalStateException("Company has no one to embark");
+                return ready.subList(0, Math.min(4, ready.size()));
+            }
+            long revision = ((Number) response.get("revision")).longValue();
+            acceptedView(sessions.reply(request("sanctuary", revision, Map.of("type", "recruit",
+                    "recruit_id", offers.getFirst().get("id")))));
+        }
     }
 
     static Map<String, Object> explore(Agent agent, Map<?, ?> view) {
@@ -188,10 +259,10 @@ public final class ExpeditionSimulator {
         return exit;
     }
 
-    private static Map<String, Object> request(long revision, Map<String, Object> command) {
-        String key = "command-" + revision;
-        return Map.of("type", "command_request", "request_id", key, "idempotency_key", key,
-                "session_id", "simulation", "versions", RankedSessions.VERSIONS, "expected_revision", revision, "command", command);
+    private static Map<String, Object> request(String session, long revision, Map<String, Object> command) {
+        String key = session + "-" + revision;
+        return Map.of("type", "command_request", "request_id", "command-" + revision, "idempotency_key", key,
+                "session_id", session, "versions", RankedSessions.VERSIONS, "expected_revision", revision, "command", command);
     }
 
     private static Map<?, ?> acceptedView(Map<String, Object> response) {

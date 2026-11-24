@@ -1,4 +1,7 @@
-"""IP-2: play three consecutive expeditions from the packaged Sanctuary and verify hub, log and replays."""
+"""IP-2: play three consecutive expeditions from the packaged Sanctuary and verify hub, log and replays.
+
+With --session-minutes it runs one paced machine session of consecutive expeditions (#71) instead.
+"""
 
 import argparse
 import json
@@ -42,7 +45,11 @@ def main():
     parser.add_argument('--output', required=True, type=Path)
     parser.add_argument('--seed', type=int, default=11)
     parser.add_argument('--render', action='store_true')
+    parser.add_argument('--session-minutes', type=float, default=0)
+    parser.add_argument('--tester', type=int, default=0)
+    parser.add_argument('--pace-ms', type=int, default=400)
     args = parser.parse_args()
+    session = args.session_minutes > 0
     root = (WORKSPACE / 'build').resolve()
     package, output = args.package.resolve(), args.output.resolve()
     if not package.is_relative_to(root) or not output.is_relative_to(root):
@@ -54,36 +61,41 @@ def main():
     for stale in logs.glob('*.jsonl') if logs.exists() else []:
         stale.unlink()
     fixture = output / 'loop.json'
-    fixture.write_text(json.dumps({'record': str(output) if args.render else ''}), encoding='utf-8')
+    fixture.write_text(json.dumps({'record': str(output) if args.render else '', 'minutes': args.session_minutes,
+                                   'tester': args.tester, 'pace_ms': args.pace_ms}), encoding='utf-8')
 
     env = {key: value for key, value in os.environ.items() if key not in {'GODOT', 'JAVA_HOME', 'JDK_HOME'}}
-    env.update(PATH=str(package), LUNADUST_TEST_SEED=str(args.seed), LUNADUST_TEST_TRACE=str(traces))
+    env.update(PATH=str(package), LUNADUST_TEST_TRACE=str(traces))
+    if not session:
+        env['LUNADUST_TEST_SEED'] = str(args.seed)  # sessions draw fresh authority seeds; traces still replay
     env.update({key: str(output) for key in ('TEMP', 'TMP', 'TMPDIR')})
     if not WINDOWS:
         env.update({f'XDG_{kind}_HOME': str(output / kind.lower()) for kind in ('DATA', 'CACHE', 'CONFIG')})
     binary = [str(package / BINARY)] + ([] if args.render else ['--headless'])
     game = run([*binary, '--log-file', str(log), '--', f'--p3-loop-test={fixture}',
-                f'--p3-playtest-log={logs}'], package, env, 600)
+                f'--p3-playtest-log={logs}'], package, env, 600 + int(args.session_minutes * 90))
     recording = log.read_text(encoding='utf-8') if log.exists() else game.stdout
-    if game.returncode or 'SCRIPT ERROR' in recording or 'P3 LOOP FAIL' in recording or 'P3 LOOP PASS' not in recording:
+    done = 'P3 LOOP SESSION PASS' if session else 'P3 LOOP PASS'
+    if game.returncode or 'SCRIPT ERROR' in recording or 'P3 LOOP FAIL' in recording or done not in recording:
         raise RuntimeError(f'Packaged core loop failed ({game.returncode}).\n{recording}\n{game.stdout}')
-    expeditions = [json.loads(line.split(' ', 4)[4]) for line in recording.splitlines()
-                   if line.startswith('P3 LOOP EXPEDITION ')]
+    marker = 'P3 LOOP SESSION EXPEDITION ' if session else 'P3 LOOP EXPEDITION '
+    expeditions = [json.loads(line[len(marker):] if session else line.split(' ', 4)[4])
+                   for line in recording.splitlines() if line.startswith(marker)]
 
     rows = check_log(logs)
     started = [row['data']['run'] for row in rows if row['event'] == 'expedition_started']
     outcomes = [row['data']['outcome'] for row in rows if row['event'] == 'expedition_outcome']
     deaths = [row['data']['character'] for row in rows if row['event'] == 'death']
-    if len(started) != 3 or outcomes != [row['ending'] for row in expeditions]:
+    if len(started) != len(expeditions) or (not session and len(started) != 3) or outcomes != [row['ending'] for row in expeditions]:
         raise RuntimeError('The playtest log does not match the three expeditions')
-    if sorted(deaths) != sorted(member for row in expeditions for member in row['deaths']):
+    if len(deaths) != sum(row['deaths'] if session else len(row['deaths']) for row in expeditions):
         raise RuntimeError('Logged deaths differ from the settlement receipts')
 
     java = package / 'runtime' / 'bin' / ('java.exe' if WINDOWS else 'java')
     replays = []
     lines = traces.read_text(encoding='utf-8').splitlines()
-    if len(lines) != 3:
-        raise RuntimeError(f'Expected three expedition traces, found {len(lines)}')
+    if len(lines) != len(expeditions):
+        raise RuntimeError(f'Expected {len(expeditions)} expedition traces, found {len(lines)}')
     for index, line in enumerate(lines):
         trace = json.loads(line)
         if 'embarked' not in trace or trace['ending'] != expeditions[index]['ending']:
@@ -99,11 +111,13 @@ def main():
                         'state_hash': trace['state_hash']})
         print(f'PASS {PLATFORM} replay {index + 1}: {trace["ending"]} {trace["state_hash"]}', flush=True)
 
-    summary = {'platform': PLATFORM, 'seed': args.seed, 'expeditions': expeditions, 'replays': replays,
+    summary = {'platform': PLATFORM, 'seed': None if session else args.seed, 'session_minutes': args.session_minutes,
+               'tester': args.tester, 'pace_ms': args.pace_ms, 'expeditions': expeditions, 'replays': replays,
                'log_events': {kind: sum(row['event'] == kind for row in rows) for kind in sorted({r['event'] for r in rows})},
-               'result': next(line for line in recording.splitlines() if line.startswith('P3 LOOP PASS'))}
+               'result': next(line for line in recording.splitlines() if line.startswith(done))}
     (output / 'summary.json').write_text(json.dumps(summary, indent=2) + '\n', encoding='utf-8')
-    print(f'PASS {PLATFORM} core loop: 3 consecutive expeditions, Sanctuary checks, {len(rows)} log rows, 3 replays')
+    print(f'PASS {PLATFORM} core loop: {len(expeditions)} consecutive expeditions, Sanctuary checks, '
+          f'{len(rows)} log rows, {len(replays)} replays. {summary["result"]}')
 
 
 if __name__ == '__main__':

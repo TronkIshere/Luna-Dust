@@ -1,0 +1,1083 @@
+{
+  "platform": "windows",
+  "seed": null,
+  "session_minutes": 31.0,
+  "tester": 1,
+  "pace_ms": 1500,
+  "expeditions": [
+    {
+      "breaks": 3,
+      "deaths": 0,
+      "dust": 24.0,
+      "elapsed_s": 93,
+      "ending": "full_extraction",
+      "index": 1,
+      "party": [
+        "knight_1",
+        "rogue_2",
+        "barber_surgeon_3",
+        "dustreader_4"
+      ],
+      "policy": "linger",
+      "week": 2.0
+    },
+    {
+      "breaks": 1,
+      "deaths": 0,
+      "dust": 14.0,
+      "elapsed_s": 115,
+      "ending": "desperate_retreat",
+      "index": 2,
+      "party": [
+        "rogue_2",
+        "barber_surgeon_3",
+        "dustreader_4",
+        "knight_5"
+      ],
+      "policy": "retreat",
+      "week": 3.0
+    },
+    {
+      "breaks": 0,
+      "deaths": 0,
+      "dust": 28.0,
+      "elapsed_s": 163,
+      "ending": "full_extraction",
+      "index": 3,
+      "party": [
+        "rogue_2",
+        "barber_surgeon_3",
+        "dustreader_4",
+        "knight_5"
+      ],
+      "policy": "fight",
+      "week": 4.0
+    },
+    {
+      "breaks": 0,
+      "deaths": 1,
+      "dust": 18.0,
+      "elapsed_s": 198,
+      "ending": "party_wipe",
+      "index": 4,
+      "party": [
+        "knight_5"
+      ],
+      "policy": "hold",
+      "week": 5.0
+    },
+    {
+      "breaks": 0,
+      "deaths": 0,
+      "dust": 32.0,
+      "elapsed_s": 242,
+      "ending": "full_extraction",
+      "index": 5,
+      "party": [
+        "knight_1",
+        "barber_surgeon_3",
+        "dustreader_4",
+        "barber_surgeon_6"
+      ],
+      "policy": "fight",
+      "week": 6.0
+    },
+    {
+      "breaks": 2,
+      "deaths": 2,
+      "dust": 46.0,
+      "elapsed_s": 336,
+      "ending": "full_extraction",
+      "index": 6,
+      "party": [
+        "rogue_2",
+        "barber_surgeon_3",
+        "dustreader_4",
+        "barber_surgeon_6"
+      ],
+      "policy": "linger",
+      "week": 7.0
+    },
+    {
+      "breaks": 0,
+      "deaths": 0,
+      "dust": 36.0,
+      "elapsed_s": 360,
+      "ending": "desperate_retreat",
+      "index": 7,
+      "party": [
+        "knight_1",
+        "barber_surgeon_6",
+        "barber_surgeon_7",
+        "dustreader_8"
+      ],
+      "policy": "retreat",
+      "week": 8.0
+    },
+    {
+      "breaks": 0,
+      "deaths": 0,
+      "dust": 50.0,
+      "elapsed_s": 405,
+      "ending": "full_extraction",
+      "index": 8,
+      "party": [
+        "rogue_2",
+        "barber_surgeon_6",
+        "barber_surgeon_7",
+        "dustreader_8"
+      ],
+      "policy": "fight",
+      "week": 9.0
+    },
+    {
+      "breaks": 0,
+      "deaths": 1,
+      "dust": 40.0,
+      "elapsed_s": 438,
+      "ending": "party_wipe",
+      "index": 9,
+      "party": [
+        "dustreader_8"
+      ],
+      "policy": "hold",
+      "week": 10.0
+    },
+    {
+      "breaks": 0,
+      "deaths": 0,
+      "dust": 54.0,
+      "elapsed_s": 485,
+      "ending": "full_extraction",
+      "index": 10,
+      "party": [
+        "knight_1",
+        "rogue_2",
+        "barber_surgeon_7",
+        "knight_9"
+      ],
+      "policy": "fight",
+      "week": 11.0
+    },
+    {
+      "breaks": 4,
+      "deaths": 0,
+      "dust": 78.0,
+      "elapsed_s": 578,
+      "ending": "full_extraction",
+      "index": 11,
+      "party": [
+        "knight_1",
+        "rogue_2",
+        "barber_surgeon_6",
+        "barber_surgeon_7"
+      ],
+      "policy": "linger",
+      "week": 12.0
+    },
+    {
+      "breaks": 0,
+      "deaths": 0,
+      "dust": 68.0,
+      "elapsed_s": 595,
+      "ending": "desperate_retreat",
+      "index": 12,
+      "party": [
+        "rogue_2",
+        "barber_surgeon_6",
+        "barber_surgeon_7",
+        "knight_9"
+      ],
+      "policy": "retreat",
+      "week": 13.0
+    },
+    {
+      "breaks": 0,
+      "deaths": 2,
+      "dust": 82.0,
+      "elapsed_s": 652,
+      "ending": "full_extraction",
+      "index": 13,
+      "party": [
+        "rogue_2",
+        "barber_surgeon_6",
+        "barber_surgeon_7",
+        "knight_9"
+      ],
+      "policy": "fight",
+      "week": 14.0
+    },
+    {
+      "breaks": 0,
+      "deaths": 1,
+      "dust": 72.0,
+      "elapsed_s": 683,
+      "ending": "party_wipe",
+      "index": 14,
+      "party": [
+        "rogue_11"
+      ],
+      "policy": "hold",
+      "week": 15.0
+    },
+    {
+      "breaks": 0,
+      "deaths": 0,
+      "dust": 86.0,
+      "elapsed_s": 731,
+      "ending": "full_extraction",
+      "index": 15,
+      "party": [
+        "knight_1",
+        "knight_9",
+        "knight_10",
+        "barber_surgeon_12"
+      ],
+      "policy": "fight",
+      "week": 16.0
+    },
+    {
+      "breaks": 1,
+      "deaths": 0,
+      "dust": 100.0,
+      "elapsed_s": 795,
+      "ending": "full_extraction",
+      "index": 16,
+      "party": [
+        "barber_surgeon_6",
+        "knight_9",
+        "knight_10",
+        "barber_surgeon_12"
+      ],
+      "policy": "linger",
+      "week": 17.0
+    },
+    {
+      "breaks": 0,
+      "deaths": 0,
+      "dust": 100.0,
+      "elapsed_s": 822,
+      "ending": "desperate_retreat",
+      "index": 17,
+      "party": [
+        "knight_1",
+        "barber_surgeon_6",
+        "knight_9",
+        "knight_10"
+      ],
+      "policy": "retreat",
+      "week": 18.0
+    },
+    {
+      "breaks": 0,
+      "deaths": 0,
+      "dust": 114.0,
+      "elapsed_s": 869,
+      "ending": "full_extraction",
+      "index": 18,
+      "party": [
+        "barber_surgeon_6",
+        "knight_9",
+        "knight_10",
+        "barber_surgeon_12"
+      ],
+      "policy": "fight",
+      "week": 19.0
+    },
+    {
+      "breaks": 0,
+      "deaths": 1,
+      "dust": 104.0,
+      "elapsed_s": 900,
+      "ending": "party_wipe",
+      "index": 19,
+      "party": [
+        "barber_surgeon_12"
+      ],
+      "policy": "hold",
+      "week": 20.0
+    },
+    {
+      "breaks": 0,
+      "deaths": 0,
+      "dust": 118.0,
+      "elapsed_s": 957,
+      "ending": "full_extraction",
+      "index": 20,
+      "party": [
+        "knight_1",
+        "barber_surgeon_6",
+        "knight_10",
+        "knight_13"
+      ],
+      "policy": "fight",
+      "week": 21.0
+    },
+    {
+      "breaks": 1,
+      "deaths": 0,
+      "dust": 142.0,
+      "elapsed_s": 1046,
+      "ending": "full_extraction",
+      "index": 21,
+      "party": [
+        "knight_1",
+        "barber_surgeon_6",
+        "knight_9",
+        "knight_10"
+      ],
+      "policy": "linger",
+      "week": 22.0
+    },
+    {
+      "breaks": 0,
+      "deaths": 0,
+      "dust": 132.0,
+      "elapsed_s": 1071,
+      "ending": "desperate_retreat",
+      "index": 22,
+      "party": [
+        "barber_surgeon_6",
+        "knight_9",
+        "knight_10",
+        "knight_13"
+      ],
+      "policy": "retreat",
+      "week": 23.0
+    },
+    {
+      "breaks": 1,
+      "deaths": 0,
+      "dust": 146.0,
+      "elapsed_s": 1128,
+      "ending": "full_extraction",
+      "index": 23,
+      "party": [
+        "barber_surgeon_6",
+        "knight_9",
+        "knight_10",
+        "knight_13"
+      ],
+      "policy": "fight",
+      "week": 24.0
+    },
+    {
+      "breaks": 0,
+      "deaths": 1,
+      "dust": 136.0,
+      "elapsed_s": 1163,
+      "ending": "party_wipe",
+      "index": 24,
+      "party": [
+        "knight_13"
+      ],
+      "policy": "hold",
+      "week": 25.0
+    },
+    {
+      "breaks": 0,
+      "deaths": 0,
+      "dust": 150.0,
+      "elapsed_s": 1209,
+      "ending": "full_extraction",
+      "index": 25,
+      "party": [
+        "knight_1",
+        "knight_9",
+        "knight_10",
+        "barber_surgeon_14"
+      ],
+      "policy": "fight",
+      "week": 26.0
+    },
+    {
+      "breaks": 2,
+      "deaths": 2,
+      "dust": 164.0,
+      "elapsed_s": 1302,
+      "ending": "full_extraction",
+      "index": 26,
+      "party": [
+        "barber_surgeon_6",
+        "knight_9",
+        "knight_10",
+        "barber_surgeon_14"
+      ],
+      "policy": "linger",
+      "week": 27.0
+    },
+    {
+      "breaks": 0,
+      "deaths": 0,
+      "dust": 154.0,
+      "elapsed_s": 1323,
+      "ending": "desperate_retreat",
+      "index": 27,
+      "party": [
+        "knight_1",
+        "barber_surgeon_14",
+        "barber_surgeon_15",
+        "dustreader_16"
+      ],
+      "policy": "retreat",
+      "week": 28.0
+    },
+    {
+      "breaks": 0,
+      "deaths": 0,
+      "dust": 168.0,
+      "elapsed_s": 1369,
+      "ending": "full_extraction",
+      "index": 28,
+      "party": [
+        "barber_surgeon_6",
+        "barber_surgeon_14",
+        "barber_surgeon_15",
+        "dustreader_16"
+      ],
+      "policy": "fight",
+      "week": 29.0
+    },
+    {
+      "breaks": 0,
+      "deaths": 1,
+      "dust": 158.0,
+      "elapsed_s": 1398,
+      "ending": "party_wipe",
+      "index": 29,
+      "party": [
+        "dustreader_16"
+      ],
+      "policy": "hold",
+      "week": 30.0
+    },
+    {
+      "breaks": 0,
+      "deaths": 0,
+      "dust": 172.0,
+      "elapsed_s": 1449,
+      "ending": "full_extraction",
+      "index": 30,
+      "party": [
+        "knight_1",
+        "barber_surgeon_6",
+        "barber_surgeon_15",
+        "knight_17"
+      ],
+      "policy": "fight",
+      "week": 31.0
+    },
+    {
+      "breaks": 1,
+      "deaths": 0,
+      "dust": 196.0,
+      "elapsed_s": 1543,
+      "ending": "full_extraction",
+      "index": 31,
+      "party": [
+        "knight_1",
+        "barber_surgeon_6",
+        "barber_surgeon_14",
+        "barber_surgeon_15"
+      ],
+      "policy": "linger",
+      "week": 32.0
+    },
+    {
+      "breaks": 1,
+      "deaths": 0,
+      "dust": 186.0,
+      "elapsed_s": 1567,
+      "ending": "desperate_retreat",
+      "index": 32,
+      "party": [
+        "barber_surgeon_6",
+        "barber_surgeon_14",
+        "barber_surgeon_15",
+        "knight_17"
+      ],
+      "policy": "retreat",
+      "week": 33.0
+    },
+    {
+      "breaks": 0,
+      "deaths": 0,
+      "dust": 200.0,
+      "elapsed_s": 1614,
+      "ending": "full_extraction",
+      "index": 33,
+      "party": [
+        "barber_surgeon_6",
+        "barber_surgeon_14",
+        "barber_surgeon_15",
+        "knight_17"
+      ],
+      "policy": "fight",
+      "week": 34.0
+    },
+    {
+      "breaks": 0,
+      "deaths": 1,
+      "dust": 190.0,
+      "elapsed_s": 1664,
+      "ending": "party_wipe",
+      "index": 34,
+      "party": [
+        "knight_17"
+      ],
+      "policy": "hold",
+      "week": 35.0
+    },
+    {
+      "breaks": 0,
+      "deaths": 0,
+      "dust": 204.0,
+      "elapsed_s": 1709,
+      "ending": "full_extraction",
+      "index": 35,
+      "party": [
+        "knight_1",
+        "barber_surgeon_14",
+        "barber_surgeon_15",
+        "barber_surgeon_18"
+      ],
+      "policy": "fight",
+      "week": 36.0
+    },
+    {
+      "breaks": 2,
+      "deaths": 2,
+      "dust": 218.0,
+      "elapsed_s": 1801,
+      "ending": "full_extraction",
+      "index": 36,
+      "party": [
+        "barber_surgeon_6",
+        "barber_surgeon_14",
+        "barber_surgeon_15",
+        "barber_surgeon_18"
+      ],
+      "policy": "linger",
+      "week": 37.0
+    },
+    {
+      "breaks": 0,
+      "deaths": 0,
+      "dust": 208.0,
+      "elapsed_s": 1825,
+      "ending": "desperate_retreat",
+      "index": 37,
+      "party": [
+        "knight_1",
+        "barber_surgeon_18",
+        "barber_surgeon_19",
+        "dustreader_20"
+      ],
+      "policy": "retreat",
+      "week": 38.0
+    },
+    {
+      "breaks": 0,
+      "deaths": 0,
+      "dust": 222.0,
+      "elapsed_s": 1867,
+      "ending": "full_extraction",
+      "index": 38,
+      "party": [
+        "barber_surgeon_6",
+        "barber_surgeon_18",
+        "barber_surgeon_19",
+        "dustreader_20"
+      ],
+      "policy": "fight",
+      "week": 39.0
+    }
+  ],
+  "replays": [
+    {
+      "expedition": 1,
+      "ending": "full_extraction",
+      "commands": 59,
+      "events": 289,
+      "embarked": [
+        "knight_1",
+        "rogue_2",
+        "barber_surgeon_3",
+        "dustreader_4"
+      ],
+      "state_hash": "2038d1d7b0d900bd49f846f72bcc72313415ae0ca730cb4a7366d4a1f9c27677"
+    },
+    {
+      "expedition": 2,
+      "ending": "desperate_retreat",
+      "commands": 12,
+      "events": 54,
+      "embarked": [
+        "rogue_2",
+        "barber_surgeon_3",
+        "dustreader_4",
+        "knight_5"
+      ],
+      "state_hash": "5437cb685500162e6314a407e2eb0a51a065e985f7afc1fa1cde28cd69abf11e"
+    },
+    {
+      "expedition": 3,
+      "ending": "full_extraction",
+      "commands": 28,
+      "events": 110,
+      "embarked": [
+        "rogue_2",
+        "barber_surgeon_3",
+        "dustreader_4",
+        "knight_5"
+      ],
+      "state_hash": "b81ee3a19f9efc8d22de272a2811f4dae593df8be1b1fb408f5a9fdda716ce27"
+    },
+    {
+      "expedition": 4,
+      "ending": "party_wipe",
+      "commands": 20,
+      "events": 109,
+      "embarked": [
+        "knight_5"
+      ],
+      "state_hash": "5f633f3b87ac7a6a3a698c9adcadb8c9a14d9b85ebf290e78cf4d551ffb541df"
+    },
+    {
+      "expedition": 5,
+      "ending": "full_extraction",
+      "commands": 25,
+      "events": 90,
+      "embarked": [
+        "knight_1",
+        "barber_surgeon_3",
+        "dustreader_4",
+        "barber_surgeon_6"
+      ],
+      "state_hash": "5c8188bfc92c967c49e36dadd8e9c819b0c02992fc8edb172211a0a05f2c9dad"
+    },
+    {
+      "expedition": 6,
+      "ending": "full_extraction",
+      "commands": 59,
+      "events": 242,
+      "embarked": [
+        "rogue_2",
+        "barber_surgeon_3",
+        "dustreader_4",
+        "barber_surgeon_6"
+      ],
+      "state_hash": "d0373b29a2e6bf9fcf3694d61175e6fbe36c77c72419e2c811185a271191c09e"
+    },
+    {
+      "expedition": 7,
+      "ending": "desperate_retreat",
+      "commands": 12,
+      "events": 42,
+      "embarked": [
+        "knight_1",
+        "barber_surgeon_6",
+        "barber_surgeon_7",
+        "dustreader_8"
+      ],
+      "state_hash": "51384c6725a6c8e1ab2e11a13b43582e4d927d9318a5e729685690b906cde017"
+    },
+    {
+      "expedition": 8,
+      "ending": "full_extraction",
+      "commands": 27,
+      "events": 92,
+      "embarked": [
+        "rogue_2",
+        "barber_surgeon_6",
+        "barber_surgeon_7",
+        "dustreader_8"
+      ],
+      "state_hash": "d3a1519ac6de45024d27b548e9b1f5ea8aad7d4ae7f32c07978699f6cc257d23"
+    },
+    {
+      "expedition": 9,
+      "ending": "party_wipe",
+      "commands": 19,
+      "events": 98,
+      "embarked": [
+        "dustreader_8"
+      ],
+      "state_hash": "85dd6cb7ccf080e155c33554d134c602b3b111b8de92a38503594c08685dd0aa"
+    },
+    {
+      "expedition": 10,
+      "ending": "full_extraction",
+      "commands": 27,
+      "events": 97,
+      "embarked": [
+        "knight_1",
+        "rogue_2",
+        "barber_surgeon_7",
+        "knight_9"
+      ],
+      "state_hash": "b39916d924085c150c53ef0185085da23998f944ab6c59a9a8ed66b7e0c3b21a"
+    },
+    {
+      "expedition": 11,
+      "ending": "full_extraction",
+      "commands": 58,
+      "events": 283,
+      "embarked": [
+        "knight_1",
+        "rogue_2",
+        "barber_surgeon_6",
+        "barber_surgeon_7"
+      ],
+      "state_hash": "1901d50dcdcdf6b2d02f0d44644495cb1ccbfa58c3e6d83453fc78a48b27ffc9"
+    },
+    {
+      "expedition": 12,
+      "ending": "desperate_retreat",
+      "commands": 10,
+      "events": 39,
+      "embarked": [
+        "rogue_2",
+        "barber_surgeon_6",
+        "barber_surgeon_7",
+        "knight_9"
+      ],
+      "state_hash": "e24f780ce4261a1378ebc4afe2c891f4cd887589725f85a6de95c80ffa4963e9"
+    },
+    {
+      "expedition": 13,
+      "ending": "full_extraction",
+      "commands": 33,
+      "events": 155,
+      "embarked": [
+        "rogue_2",
+        "barber_surgeon_6",
+        "barber_surgeon_7",
+        "knight_9"
+      ],
+      "state_hash": "18fd0663d39c278e5e7ea9ab35689e9f53b744dac81806703de3bef8b80d2377"
+    },
+    {
+      "expedition": 14,
+      "ending": "party_wipe",
+      "commands": 16,
+      "events": 82,
+      "embarked": [
+        "rogue_11"
+      ],
+      "state_hash": "5365128b6afceccbe28f8c6ed9e897174fa1a48087048dc7c6b8960d7b0cd3c0"
+    },
+    {
+      "expedition": 15,
+      "ending": "full_extraction",
+      "commands": 28,
+      "events": 93,
+      "embarked": [
+        "knight_1",
+        "knight_9",
+        "knight_10",
+        "barber_surgeon_12"
+      ],
+      "state_hash": "3fa68f438edd61a6f93b9f9b741bc530764f7a5c05f9688b224ec009d2d450b9"
+    },
+    {
+      "expedition": 16,
+      "ending": "full_extraction",
+      "commands": 39,
+      "events": 159,
+      "embarked": [
+        "barber_surgeon_6",
+        "knight_9",
+        "knight_10",
+        "barber_surgeon_12"
+      ],
+      "state_hash": "71c587bfefd4097b380a9f65141db859fe556405ddaa139d650422e4075a0e5d"
+    },
+    {
+      "expedition": 17,
+      "ending": "desperate_retreat",
+      "commands": 16,
+      "events": 60,
+      "embarked": [
+        "knight_1",
+        "barber_surgeon_6",
+        "knight_9",
+        "knight_10"
+      ],
+      "state_hash": "4839ba25fba21ca36cdde219c44e765e9e3cb3029582d561010a590048e90771"
+    },
+    {
+      "expedition": 18,
+      "ending": "full_extraction",
+      "commands": 28,
+      "events": 109,
+      "embarked": [
+        "barber_surgeon_6",
+        "knight_9",
+        "knight_10",
+        "barber_surgeon_12"
+      ],
+      "state_hash": "1ec8e261ee5a79b165d5323693b0d381f8c6d91ca69f5a7844e024c095ac2e7f"
+    },
+    {
+      "expedition": 19,
+      "ending": "party_wipe",
+      "commands": 18,
+      "events": 94,
+      "embarked": [
+        "barber_surgeon_12"
+      ],
+      "state_hash": "f41087d2932aef5c3c6db49d61027fc5391a224729e5cc8728bde67f682369d5"
+    },
+    {
+      "expedition": 20,
+      "ending": "full_extraction",
+      "commands": 33,
+      "events": 118,
+      "embarked": [
+        "knight_1",
+        "barber_surgeon_6",
+        "knight_10",
+        "knight_13"
+      ],
+      "state_hash": "75c303cc45db9f7cb8fa45043ca6c364128543c0be2bad816cf5dbc027cf2d34"
+    },
+    {
+      "expedition": 21,
+      "ending": "full_extraction",
+      "commands": 55,
+      "events": 247,
+      "embarked": [
+        "knight_1",
+        "barber_surgeon_6",
+        "knight_9",
+        "knight_10"
+      ],
+      "state_hash": "63b95061d8861aa58c3fa77d77e1e8e9289bde46eac06d3858b1edd8e328679d"
+    },
+    {
+      "expedition": 22,
+      "ending": "desperate_retreat",
+      "commands": 15,
+      "events": 57,
+      "embarked": [
+        "barber_surgeon_6",
+        "knight_9",
+        "knight_10",
+        "knight_13"
+      ],
+      "state_hash": "3b7fc128f23c63a32a38c7d44d3e465f7be14d9457eb79367a9e281d16c5cb12"
+    },
+    {
+      "expedition": 23,
+      "ending": "full_extraction",
+      "commands": 34,
+      "events": 127,
+      "embarked": [
+        "barber_surgeon_6",
+        "knight_9",
+        "knight_10",
+        "knight_13"
+      ],
+      "state_hash": "224770aca52932d82a20fd92d0dc35299c46155094270fca9691f8551f5d2435"
+    },
+    {
+      "expedition": 24,
+      "ending": "party_wipe",
+      "commands": 20,
+      "events": 114,
+      "embarked": [
+        "knight_13"
+      ],
+      "state_hash": "43dbe7c4c978a8304eed3909dc31a545dd710f9690a84b0a227ded0a374df6a8"
+    },
+    {
+      "expedition": 25,
+      "ending": "full_extraction",
+      "commands": 26,
+      "events": 95,
+      "embarked": [
+        "knight_1",
+        "knight_9",
+        "knight_10",
+        "barber_surgeon_14"
+      ],
+      "state_hash": "8ce86fe76b4d94833df375f59f17964d9fea5f71f8a71795f939023bddc58042"
+    },
+    {
+      "expedition": 26,
+      "ending": "full_extraction",
+      "commands": 57,
+      "events": 264,
+      "embarked": [
+        "barber_surgeon_6",
+        "knight_9",
+        "knight_10",
+        "barber_surgeon_14"
+      ],
+      "state_hash": "82b66b590ae5b215a3898dd6bd2aa7c411e8bca9636749f89b27495bf87f3d81"
+    },
+    {
+      "expedition": 27,
+      "ending": "desperate_retreat",
+      "commands": 11,
+      "events": 45,
+      "embarked": [
+        "knight_1",
+        "barber_surgeon_14",
+        "barber_surgeon_15",
+        "dustreader_16"
+      ],
+      "state_hash": "213ef3e9744a842855fbbb34fbbc3a6dfc5e50caa5a426ce11f38fe030904ba7"
+    },
+    {
+      "expedition": 28,
+      "ending": "full_extraction",
+      "commands": 27,
+      "events": 96,
+      "embarked": [
+        "barber_surgeon_6",
+        "barber_surgeon_14",
+        "barber_surgeon_15",
+        "dustreader_16"
+      ],
+      "state_hash": "16703392ed3a9dc9fd4a96234a15cc62be6a01d640697ec5ca186a481f54e6c4"
+    },
+    {
+      "expedition": 29,
+      "ending": "party_wipe",
+      "commands": 17,
+      "events": 87,
+      "embarked": [
+        "dustreader_16"
+      ],
+      "state_hash": "88e986d9e147f2f045fe322694be005b8989269fd1712dcee3982e96539f6d23"
+    },
+    {
+      "expedition": 30,
+      "ending": "full_extraction",
+      "commands": 29,
+      "events": 110,
+      "embarked": [
+        "knight_1",
+        "barber_surgeon_6",
+        "barber_surgeon_15",
+        "knight_17"
+      ],
+      "state_hash": "21889195e5997a5dcb2491825503f1e9a77d03fbb2c35101f09d4153af915cdf"
+    },
+    {
+      "expedition": 31,
+      "ending": "full_extraction",
+      "commands": 58,
+      "events": 268,
+      "embarked": [
+        "knight_1",
+        "barber_surgeon_6",
+        "barber_surgeon_14",
+        "barber_surgeon_15"
+      ],
+      "state_hash": "168243eba107e8347988a1a975e0a48c6792867cb4add3547a8a33b4b5f0d10f"
+    },
+    {
+      "expedition": 32,
+      "ending": "desperate_retreat",
+      "commands": 14,
+      "events": 66,
+      "embarked": [
+        "barber_surgeon_6",
+        "barber_surgeon_14",
+        "barber_surgeon_15",
+        "knight_17"
+      ],
+      "state_hash": "1e6afb4960d9941c6d6c2a519778a16b7f20a4a73145c3ae6bb6aa87fe207420"
+    },
+    {
+      "expedition": 33,
+      "ending": "full_extraction",
+      "commands": 28,
+      "events": 114,
+      "embarked": [
+        "barber_surgeon_6",
+        "barber_surgeon_14",
+        "barber_surgeon_15",
+        "knight_17"
+      ],
+      "state_hash": "723b1bc6772874d50fcebe3b1f5901a2684a413f5da256d2ddadcf1f31ef4767"
+    },
+    {
+      "expedition": 34,
+      "ending": "party_wipe",
+      "commands": 28,
+      "events": 162,
+      "embarked": [
+        "knight_17"
+      ],
+      "state_hash": "562345e50568293e6f33d0e13bec3973574ad00262cdf23074378a3b6483fdcd"
+    },
+    {
+      "expedition": 35,
+      "ending": "full_extraction",
+      "commands": 26,
+      "events": 89,
+      "embarked": [
+        "knight_1",
+        "barber_surgeon_14",
+        "barber_surgeon_15",
+        "barber_surgeon_18"
+      ],
+      "state_hash": "d8b76aea1deda0b0efe69220353e46352a3c08d875f92ca0e8f4ccffea2d75ec"
+    },
+    {
+      "expedition": 36,
+      "ending": "full_extraction",
+      "commands": 57,
+      "events": 261,
+      "embarked": [
+        "barber_surgeon_6",
+        "barber_surgeon_14",
+        "barber_surgeon_15",
+        "barber_surgeon_18"
+      ],
+      "state_hash": "1913c49c31f9534120c9afd1131b9a1a351857e67e70479da0a7229d7810f33f"
+    },
+    {
+      "expedition": 37,
+      "ending": "desperate_retreat",
+      "commands": 12,
+      "events": 43,
+      "embarked": [
+        "knight_1",
+        "barber_surgeon_18",
+        "barber_surgeon_19",
+        "dustreader_20"
+      ],
+      "state_hash": "6f678f744ba9f7d30099ef3dbeacfd93c2f5bacd78250e98d392639fcdcbce9c"
+    },
+    {
+      "expedition": 38,
+      "ending": "full_extraction",
+      "commands": 25,
+      "events": 91,
+      "embarked": [
+        "barber_surgeon_6",
+        "barber_surgeon_18",
+        "barber_surgeon_19",
+        "dustreader_20"
+      ],
+      "state_hash": "dd8d896c1e02444c942d1ba2d55a216a1c79c5e9fc248dcf14a246fa56053a58"
+    }
+  ],
+  "log_events": {
+    "death": 15,
+    "expedition_outcome": 38,
+    "expedition_started": 38,
+    "extraction_decided": 23,
+    "extraction_prompted": 23,
+    "last_breath": 32,
+    "retreat": 8,
+    "session_ended": 1,
+    "session_started": 1
+  },
+  "result": "P3 LOOP SESSION PASS {\"breaks\":19,\"deaths\":15,\"dust\":222.0,\"endings\":{\"desperate_retreat\":8,\"full_extraction\":23,\"party_wipe\":7},\"expeditions\":38,\"minutes\":31.1267,\"roster\":5,\"tester\":1,\"week\":39.0}"
+}

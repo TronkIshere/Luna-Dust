@@ -25,7 +25,18 @@ def compare_to_gdd(agent):
         'wipe_percent': wipe, 'wipe_meets_max_3': wipe <= 3,
         'death_percent_per_character_expedition': deaths, 'death_delta_from_3_percentage_points': deaths - 3,
         'median_rounds': rounds, 'median_rounds_in_3_to_4': None if rounds is None else 3 <= rounds <= 4,
-    }
+    } | first_death(agent)
+
+
+def first_death(agent):
+    """GDD §11: a company's first permanent death usually falls in expedition 3-8 (campaign runs only)."""
+    if 'first_death_expedition' not in agent:
+        return {}
+    histogram = agent['first_death_expedition']
+    companies = sum(histogram.values())
+    within = sum(count for index, count in histogram.items() if index != 'none' and 3 <= int(index) <= 8)
+    return {'companies_without_a_death': histogram.get('none', 0),
+            'first_death_in_3_to_8_percent': 100 * within / companies}
 
 
 def main():
@@ -35,6 +46,8 @@ def main():
     parser.add_argument('--first-seed', type=int, default=1)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--representative-trace', type=Path)
+    parser.add_argument('--companies', type=int, help='campaign mode: persistent companies per agent')
+    parser.add_argument('--expeditions-per-company', type=int, default=10)
     args = parser.parse_args()
     if not 1 <= args.runs_per_agent <= 100_000:
         parser.error('--runs-per-agent must be in 1..100000')
@@ -45,13 +58,18 @@ def main():
     args.output.parent.mkdir(parents=True, exist_ok=True)
     launcher = [str(java), '-XX:-UsePerfData', '-Xmx640m', '-jar', str(jar)]
     command = launcher + ['--simulate', str(package), str(args.runs_per_agent), str(args.first_seed)]
+    expected_runs = args.runs_per_agent
+    if args.companies:
+        expected_runs = args.companies * args.expeditions_per_company
+        command = launcher + ['--campaign', str(package), str(args.companies), str(args.expeditions_per_company),
+                              str(args.first_seed)]
     if args.representative_trace:
         args.representative_trace.parent.mkdir(parents=True, exist_ok=True)
         command.append(str(args.representative_trace.resolve()))
     output = subprocess.check_output(command, text=True, encoding='utf-8')
     report = json.loads(output)
     report['rules_jar_sha256'] = sha256(jar.read_bytes()).hexdigest()
-    if len(report['agents']) != 2 or any(agent['runs'] != args.runs_per_agent for agent in report['agents']):
+    if len(report['agents']) != 2 or any(agent['runs'] != expected_runs for agent in report['agents']):
         raise ValueError('Simulator did not complete the requested paired batch')
     for agent in report['agents']:
         agent['gdd_11'] = compare_to_gdd(agent)

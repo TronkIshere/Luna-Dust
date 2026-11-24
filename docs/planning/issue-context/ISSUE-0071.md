@@ -171,23 +171,23 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/71-p3-qa-03`)
+- **Status:** IN REVIEW
+- **Started:** 2026-11-25
+- **Branch:** `feature/71-p3-qa-03`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/4 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #69 open, #70 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #69, #70 are open. Do not create a branch.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0069.md, ISSUE-0070.md; the documents in §C
+- **Work completed:** Test plan, three 31+ minute paced machine sessions of the packaged loop (115 consecutive expeditions, all replayed), simulator bands for single expeditions and new persistent-company campaigns, and defect triage. [Report](../phases/evidence/P3_LOOP_VALIDATION.md).
+- **Files changed:** `core_loop_driver.gd` session mode, `validate_core_loop.py --session-minutes`, `ExpeditionSimulator.campaign` and `RuntimeServer --campaign`, `tools/sim/run.py --companies`, evidence report, session summaries and logs, campaign JSON.
+- **Tests run and results:** Sessions 31.25 / 31.13 / 32.58 min with no blocking defect. 115/115 replays. Single-expedition digests equal #69. Campaign 2 × 5,000 expeditions. `validate_local.py` 5/5.
+- **AC status:** 4/4 verified. AC 1 is met by machine sessions under the owner direction of 2026-11-24, labelled as machine runs. No person played them, and human sessions remain pending for P4.
+- **Final interfaces and contracts:** No wire change. Simulator CLI `--campaign <package> <companies> <expeditions> <first-seed>` and `tools/sim/run.py --companies N --expeditions-per-company K`.
+- **Known limitations / remaining work:** Band deviations (0 % deaths, 1-round fights, no first death within 10 expeditions) are recorded for P4 tuning in #74. #231 tracks the minor logging defect for deaths outside combat.
+- **Blockers:** None. #69 and #70 are closed.
+- **Decisions made during execution:** Session pacing of 1.5 s per decision at real presentation speed, with four rotating policies so that every ending and service occurs. The campaign buys no recovery and hires Wayfarers to field four.
+- **Downstream implications:** #72 can verify the P3 exit criteria from this report. P4 tuning should rerun both simulator modes.
+- **Next exact action:** Attach exact-head validation, review, merge, recheck master, close and notify #72.
+- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; [P3_LOOP_VALIDATION.md](../phases/evidence/P3_LOOP_VALIDATION.md); ISSUE-0072.md
 
 ### Upstream change notices
 
@@ -197,4 +197,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-25 | Ran the test plan: three paced 31+ minute machine sessions, campaign and baseline simulator bands, and defect triage (#231). |

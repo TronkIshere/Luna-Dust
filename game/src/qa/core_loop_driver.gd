@@ -2,6 +2,7 @@ extends "res://src/qa/expedition_package_driver.gd"
 ## Opt-in IP-2 driver: three consecutive expeditions from the packaged Sanctuary, checking the hub after each one.
 ## Policies: the founders fight and extract, a lone Wayfarer holds until they fall, and the survivors linger in
 ## the dark until a break, then press on to the exit.
+## With "minutes" in the fixture it instead plays a paced machine session of consecutive expeditions (#71).
 
 const POLICIES := ["fight", "hold", "linger"]
 const HOLD_LIMIT := 400
@@ -13,6 +14,8 @@ var _held := 0
 var _fallen := false
 var _breaks := 0
 var _commands := 0
+var _fights := 0
+var _pace_ms := 0
 
 
 func run(controller: Node, fixture_path: String) -> void:
@@ -26,6 +29,9 @@ func run(controller: Node, fixture_path: String) -> void:
 		_fail("Invalid core loop fixture")
 		return
 	_record = str(test.get("record", ""))
+	if float(test.get("minutes", 0)) > 0:
+		await _session(float(test["minutes"]), int(test.get("tester", 0)), int(test.get("pace_ms", 400)))
+		return
 	var totals := {"deaths": 0, "breaks": 0, "extractions": 0}
 	await _capture("sanctuary-0")
 	for index in range(POLICIES.size()):
@@ -80,7 +86,11 @@ func _play(party: Array) -> bool:
 				_breaks += 1
 			if event["type"] == "unit_died" and event["unit_id"] in party:
 				_fallen = true
+			if event["type"] == "battle_started":
+				_fights += 1
 		var view := _view()
+		if _pace_ms > 0 and view.get("type") != "complete":
+			await get_tree().create_timer(_pace_ms / 1000.0).timeout
 		match view.get("type"):
 			"complete":
 				return true
@@ -116,6 +126,8 @@ func _wander(view: Dictionary, step: int) -> bool:
 				return await _move_to(view, Vector2i(int(cell["x"]), int(cell["y"])))
 	if "extract" in actions:
 		return await _send("extract")
+	if _policy == "retreat" and _fights > 0 and "desperate_retreat" in actions:
+		return await _send("desperate_retreat")
 	if _policy == "linger" and "use_oil" in actions and int(view["light"]) < 50:
 		return await _send("use_oil")
 	for action: String in ["approach", "camp", "interact"]:
@@ -229,3 +241,71 @@ func _fail(message: String) -> void:
 	_failed = true
 	print("P3 LOOP FAIL ", message)
 	get_tree().quit(1)
+
+
+## A paced session: real presentation speed, a decision delay before every command, and the Sanctuary between
+## expeditions. Policies rotate per tester. Any failed command, rejected hub check or stall ends the session.
+func _session(minutes: float, tester: int, pace_ms: int) -> void:
+	var rotation := ["fight", "linger", "retreat", "fight", "hold"]
+	var started := Time.get_ticks_msec()
+	_pace_ms = pace_ms
+	(_controller.get_node("Arena/Queue") as PresentationQueue).set_fast_forward(false)
+	var played := 0
+	var endings := {}
+	var deaths := 0
+	var breaks := 0
+	while Time.get_ticks_msec() - started < int(minutes * 60000.0):
+		_policy = rotation[(played + tester) % rotation.size()]
+		var before: Dictionary = _hub()
+		if not await _muster(before):
+			return
+		before = _hub()
+		var ready: Array = []
+		for member: Dictionary in before["roster"]:
+			if member["status"] == "ready":
+				ready.append(member["id"])
+		var party: Array = [ready[-1]] if _policy == "hold" else ready.slice(0, 4)
+		_held = 0
+		_fallen = false
+		_breaks = 0
+		_fights = 0
+		if not _embark_ids(party) or not await _advanced(1) or not await _play(party):
+			return
+		var ending: String = _view()["ending"]
+		await get_tree().create_timer(pace_ms / 1000.0).timeout
+		(_controller.get_node("UI/Result/Again") as Button).pressed.emit()
+		if not await _until(func() -> bool: return _screen.visible and not _controller.get("_busy")):
+			_fail("The game did not return to the Sanctuary")
+			return
+		var after: Dictionary = _hub()
+		if not _reflects(before, after, party):
+			return
+		played += 1
+		endings[ending] = int(endings.get(ending, 0)) + 1
+		deaths += after["settlements"][-1]["deaths"].size()
+		breaks += _breaks
+		print("P3 LOOP SESSION EXPEDITION ", JSON.stringify({"index": played, "policy": _policy, "party": party,
+			"ending": ending, "breaks": _breaks, "deaths": after["settlements"][-1]["deaths"].size(),
+			"week": after["week"], "dust": after["dust"], "elapsed_s": (Time.get_ticks_msec() - started) / 1000}))
+	print("P3 LOOP SESSION PASS ", JSON.stringify({"tester": tester, "minutes": (Time.get_ticks_msec() - started) / 60000.0,
+		"expeditions": played, "endings": endings, "deaths": deaths, "breaks": breaks, "week": _hub()["week"],
+		"dust": _hub()["dust"], "roster": _hub()["roster"].size()}))
+	get_tree().quit()
+
+
+## Hires free Wayfarers until four members are ready, and rests one strained member when the company can afford it.
+func _muster(hub: Dictionary) -> bool:
+	var ready: Array = hub["roster"].filter(func(row: Dictionary) -> bool: return row["status"] == "ready")
+	var strained: Array = ready.filter(func(row: Dictionary) -> bool: return int(row["stress"]) >= 60)
+	if not strained.is_empty() and ready.size() > 1 and int(hub["dust"]) >= int(hub["rest_cost"]):
+		if not await _rest():
+			return false
+	while _screen.recruits.get_child_count() > 0 and _hub()["roster"].filter(
+			func(row: Dictionary) -> bool: return row["status"] == "ready").size() < 4:
+		await get_tree().create_timer(_pace_ms / 1000.0).timeout
+		if not await _hire():
+			return false
+	if _hub()["roster"].filter(func(row: Dictionary) -> bool: return row["status"] == "ready").is_empty():
+		_fail("The company has no one ready and no Wayfarer on offer")
+		return false
+	return true
