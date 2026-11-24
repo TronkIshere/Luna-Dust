@@ -22,7 +22,7 @@ record ExpeditionContent(DungeonGenerator generator, int light, List<Exploration
                          Map<String, List<String>> encounters, Map<Integer, Exploration.Feature> route,
                          List<Exploration.Feature> sidePassages, Exploration.Feature hidden, Exploration.Feature sealed,
                          Map<String, Tier> tiers) {
-    /** Expedition difficulty tiers in order (#235). An omitted tier is Easy, the unscaled base content. */
+    /** Expedition difficulty tiers in order (#235). An omitted tier is Easy. */
     static final List<String> TIERS = List.of("easy", "medium", "hard", "hell");
 
     /** How a character of a given level answers a tier offer. */

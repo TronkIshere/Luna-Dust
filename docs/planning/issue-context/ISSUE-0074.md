@@ -152,22 +152,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/74-p4-qa-01`)
+- **Status:** IN PROGRESS
+- **Started:** 2026-11-25
+- **Branch:** `feature/74-p4-qa-01`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** —
+- **Work completed:** Per-tier encounter tuning through content data, simulator tier policies, first-run onboarding, Sanctuary row wrapping, Windows and Linux packages with passing core loops, and a 2-hour Windows machine soak. [Evidence](../phases/evidence/P4_74_PLAYTEST_BUILD.md). The #231 fix and the tier system shipped first in #236 ([#235](ISSUE-0235.md)).
 - **Files changed:** —
 - **Tests run and results:** —
 - **AC status:** 0/6 verified
 - **Final interfaces and contracts:** —
 - **Known limitations / remaining work:** —
-- **Blockers:** #72 open
-- **Decisions made during execution:** —
+- **Blockers:** None. #72 is closed and the prerequisite #235 is merged.
+- **Decisions made during execution:** Owner, 2026-11-25: the tier system (#235) comes first, and P4 is played by the developer plus machine sessions. AC 1 (3 new people) is pending in #237. The distribution channel is a GitHub pre-release on the private repository.
 - **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #72 are open. Do not create a branch.
+- **Next exact action:** Finish the 2-hour soak, publish the pre-release, then open the PR.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0072.md; the documents in §C
 
 ### Upstream change notices

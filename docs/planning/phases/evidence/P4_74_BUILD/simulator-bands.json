@@ -1,0 +1,140 @@
+{
+ "package": "build/packages/p4-74-windows",
+ "rules_jar_sha256": "3d44e35055dcda0fdcf3db3441f3ac1b333f2c2781393f8ebda2ee23359cd619",
+ "rows": [
+  {
+   "run": "single-easy",
+   "agent": "novice",
+   "tiers": null,
+   "runs": 2000,
+   "extraction": 100.0,
+   "wipe": 0.0,
+   "death": 0.0,
+   "rounds": 3.0,
+   "first_death_3_8": null,
+   "no_death": null,
+   "digest": "7813ef9e0ad193a7"
+  },
+  {
+   "run": "single-easy",
+   "agent": "competent",
+   "tiers": null,
+   "runs": 2000,
+   "extraction": 100.0,
+   "wipe": 0.0,
+   "death": 0.0,
+   "rounds": 3.0,
+   "first_death_3_8": null,
+   "no_death": null,
+   "digest": "d0e27dd145f161d9"
+  },
+  {
+   "run": "single-medium",
+   "agent": "novice",
+   "tiers": null,
+   "runs": 2000,
+   "extraction": 100.0,
+   "wipe": 0.0,
+   "death": 0.62,
+   "rounds": 4.0,
+   "first_death_3_8": null,
+   "no_death": null,
+   "digest": "b2483d4b64c2c7bc"
+  },
+  {
+   "run": "single-medium",
+   "agent": "competent",
+   "tiers": null,
+   "runs": 2000,
+   "extraction": 100.0,
+   "wipe": 0.0,
+   "death": 0.01,
+   "rounds": 4.0,
+   "first_death_3_8": null,
+   "no_death": null,
+   "digest": "f611627ffed44d2b"
+  },
+  {
+   "run": "single-hard",
+   "agent": "novice",
+   "tiers": null,
+   "runs": 2000,
+   "extraction": 100.0,
+   "wipe": 0.0,
+   "death": 4.08,
+   "rounds": 5.0,
+   "first_death_3_8": null,
+   "no_death": null,
+   "digest": "d7a2603a14e3df96"
+  },
+  {
+   "run": "single-hard",
+   "agent": "competent",
+   "tiers": null,
+   "runs": 2000,
+   "extraction": 100.0,
+   "wipe": 0.0,
+   "death": 0.84,
+   "rounds": 6.0,
+   "first_death_3_8": null,
+   "no_death": null,
+   "digest": "3c11e4231b1de908"
+  },
+  {
+   "run": "single-hell",
+   "agent": "novice",
+   "tiers": null,
+   "runs": 2000,
+   "extraction": 99.95,
+   "wipe": 0.05,
+   "death": 10.05,
+   "rounds": 6.0,
+   "first_death_3_8": null,
+   "no_death": null,
+   "digest": "21895871e152286d"
+  },
+  {
+   "run": "single-hell",
+   "agent": "competent",
+   "tiers": null,
+   "runs": 2000,
+   "extraction": 100.0,
+   "wipe": 0.0,
+   "death": 4.46,
+   "rounds": 6.0,
+   "first_death_3_8": null,
+   "no_death": null,
+   "digest": "51f5f3a48b19ea9c"
+  },
+  {
+   "run": "campaign",
+   "agent": "novice",
+   "tiers": {
+    "easy": 5000
+   },
+   "runs": 5000,
+   "extraction": 98.5,
+   "wipe": 1.5,
+   "death": 7.68,
+   "rounds": 3,
+   "first_death_3_8": 86.8,
+   "no_death": 4,
+   "digest": "7dbd9774152737f8"
+  },
+  {
+   "run": "campaign",
+   "agent": "competent",
+   "tiers": {
+    "medium": 5000
+   },
+   "runs": 5000,
+   "extraction": 99.88,
+   "wipe": 0.12,
+   "death": 1.16,
+   "rounds": 4.0,
+   "first_death_3_8": 16.2,
+   "no_death": 336,
+   "digest": "0aa7ffeb774c434e"
+  }
+ ]
+}

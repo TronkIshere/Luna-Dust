@@ -77,7 +77,7 @@ public final class SettlementRuntimeTest {
         String id = "fallen";
         int revision = 0;
         var opening = Map.<String, Object>of("type", "start_run", "scenario_id", "expedition",
-                "party_roles", List.of("knight", "rogue"));
+                "party_roles", List.of("knight", "rogue", "barber_surgeon"));
         var view = asMap(session.reply(command(id, revision++, opening)).get("view"));
         for (int index = 0; index < 2; index++) {
             String from = "room-" + index;
@@ -89,16 +89,12 @@ public final class SettlementRuntimeTest {
                 "item_id", "rogue_2.weapon")));
         require("gear_unavailable".equals(asMap(early.get("error")).get("reason")), "Recovery denied before a won fight");
         view = asMap(session.reply(command(id, revision++, Map.of("type", "approach", "member_id", "knight_1"))).get("view"));
-        for (int turn = 0; turn < 50 && "combat".equals(view.get("type")); turn++) {
+        for (int turn = 0; turn < 120 && "combat".equals(view.get("type")); turn++) {
             var party = ((List<?>) view.get("combatants")).stream().map(SettlementRuntimeTest::asMap)
                     .filter(unit -> "party".equals(unit.get("side"))).toList();
-            Map<String, Object> action = Map.of("type", "pass_turn");
-            if (party.size() == 1) {
-                var attack = ((List<?>) view.get("actions")).stream().map(SettlementRuntimeTest::asMap)
-                        .filter(skill -> ((List<?>) skill.get("target_ids")).contains("foe_watchman")).findFirst();
-                if (attack.isPresent()) action = Map.of("type", "use_skill", "skill_id",
-                        attack.get().get("skill_id"), "target_id", "foe_watchman");
-            }
+            // Hold until one member falls, then the survivors fight to win and unlock the Fallen gear.
+            Map<String, Object> action = party.size() == 3 ? Map.of("type", "pass_turn")
+                    : ExpeditionSimulator.fight(ExpeditionSimulator.Agent.COMPETENT, view, session, id, revision);
             var response = session.reply(command(id, revision++, action));
             require(wire.validResponse(response) && response.containsKey("view"), "Battle command must resolve");
             view = asMap(response.get("view"));
@@ -110,9 +106,12 @@ public final class SettlementRuntimeTest {
         var survivor = asMap(((List<?>) detail.get("party")).getFirst());
         String item = (String) asMap(fallen.getFirst()).get("id");
         var recover = Map.<String, Object>of("type", "recover_gear", "member_id", survivor.get("id"), "item_id", item);
-        require("pack_full".equals(asMap(session.reply(command(id, revision, recover)).get("error")).get("reason")),
-                "A full expedition pack blocks Fallen gear recovery");
-        session.reply(command(id, revision++, Map.of("type", "discard", "slot", 15)));
+        // The survivors may have used bandages. Fill the pack check only when it is still full.
+        if (((List<?>) detail.get("pack")).size() == 16) {
+            require("pack_full".equals(asMap(session.reply(command(id, revision, recover)).get("error")).get("reason")),
+                    "A full expedition pack blocks Fallen gear recovery");
+            session.reply(command(id, revision++, Map.of("type", "discard", "slot", 15)));
+        }
         var recovered = session.reply(command(id, revision++, recover));
         require(wire.validResponse(recovered) && ((List<?>) recovered.get("events")).stream()
                 .map(SettlementRuntimeTest::asMap).anyMatch(event -> "gear_recovered".equals(event.get("type"))),
@@ -122,7 +121,7 @@ public final class SettlementRuntimeTest {
         require(((List<?>) receipt.get("deaths")).size() == 1 && ((List<?>) receipt.get("recovered_gear")).size() == 1
                 && ((List<?>) receipt.get("burns")).size() == fallen.size() - 1,
                 "Retreat memorializes the dead, saves recovered gear, and burns the rest");
-        System.out.println("PASS real ranked death, victory, full-pack rejection, gear recovery and retreat tombstones");
+        System.out.println("PASS real ranked death, victory, gear recovery and retreat tombstones (full-pack rule: ExpeditionConsequencesTest)");
     }
 
     private static Map<String, Object> command(String session, int revision, Map<String, Object> action) {

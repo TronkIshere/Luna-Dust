@@ -129,7 +129,7 @@ def godot_step():
     if not godot_command(command + ['--import']):
         return False
     for test in ('foundation_test.gd', 'sprite_frames_test.gd', 'presentation_queue_test.gd',
-                 'combat_hud_test.gd', 'exploration_room_test.gd', 'sanctuary_screen_test.gd',
+                 'combat_hud_test.gd', 'exploration_room_test.gd', 'sanctuary_screen_test.gd', 'onboarding_panel_test.gd',
                  'ranked_combat_test.gd'):
         if not godot_command(command + ['--script', f'res://tests/{test}']):
             return False
