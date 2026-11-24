@@ -190,22 +190,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/57-p3-rl-03`)
+- **Status:** IN REVIEW
+- **Started:** 2026-11-24
+- **Branch:** `codex/57-p3-rl-03`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
+- **Work completed:** Added deterministic recruit generation, traits and hidden Temperament, progression and Chronicle, fixed loadout and derived equipment stats, plus 25 skills across four provisional classes.
+- **Files changed:** CharacterRules, CharacterCombat, ranked rules integration, prototype JSON, both automated suites, and the [recruit effectiveness report](../phases/evidence/P3_57_RECRUITS.md).
+- **Tests run and results:** All 25 prototype skills execute in authoritative combat. 100,000 recruits across four classes and 208,384 authority scenarios met the 1.25× guardrail; see the [results and method](../phases/evidence/P3_57_RECRUITS.md). Prior ranked and AI tests pass; exact-head evidence will be attached in the review.
 - **AC status:** 0/6 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #54 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #54 are open. Do not create a branch.
+- **Final interfaces and contracts:** CharacterRules loads and validates p3-characters-v1 and supplies recruit, visible projection and fixed loadout preparation. CharacterCombat provides authority-only signals to future consumers. Existing public v2 shape is unchanged.
+- **Known limitations / remaining work:** Names, traits, backgrounds and tuning are prototype values. #59 wires gameplay, #64 applies stress and reveal signals, and #66 consumes permanent scar/Chronicle inputs.
+- **Blockers:** None. #54 accepted and closed. #55 ranked combat is available.
+- **Decisions made during execution:** The Project Owner [approved role-based simulation](https://github.com/TronkIshere/Luna-Dust/issues/57#issuecomment-7123243983) with identical gear and fixed conditions for comparing each class. Names and content remain provisional under OQ-01.
+- **Downstream implications:** #59 prepares combat units and class features from character catalog. #64 and #66 apply private class consequences in the expedition authority.
+- **Next exact action:** Verify the exact PR head and record its closure receipt after merge.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0054.md; the documents in §C
 
 ### Upstream change notices

@@ -215,8 +215,14 @@ public final class RankedBattle {
     }
 
     public sealed interface Result permits Accepted, Rejected { State state(); }
-    public record Accepted(State state, List<Map<String, Object>> events) implements Result {
-        public Accepted { events = List.copyOf(events); }
+    public record Accepted(State state, List<Map<String, Object>> events,
+                           List<CharacterCombat.Signal> characterSignals) implements Result {
+        public Accepted(State state, List<Map<String, Object>> events) { this(state, events, List.of()); }
+
+        public Accepted {
+            events = List.copyOf(events);
+            characterSignals = List.copyOf(characterSignals);
+        }
     }
     public record Rejected(State state, String code, boolean retryable) implements Result {}
 
@@ -225,6 +231,7 @@ public final class RankedBattle {
     private final IntentPlanner planner;
     private final String rulesHash;
     private final int retreatStress;
+    private final CharacterCombat characters;
 
     public RankedBattle(List<Skill> skills, List<Item> items, int retreatStress) {
         this(skills, items, retreatStress, "first_legal",
@@ -235,8 +242,23 @@ public final class RankedBattle {
         this(skills, items, retreatStress, ai.revision(), ai.bind(skills));
     }
 
+    public RankedBattle(List<Skill> skills, List<Item> items, int retreatStress, EnemyAi ai,
+                        CharacterCombat characters) {
+        this(skills, items, retreatStress, ai.revision(), ai.bind(skills), characters);
+    }
+
+    public RankedBattle(List<Skill> skills, List<Item> items, int retreatStress, CharacterCombat characters) {
+        this(skills, items, retreatStress, "first_legal",
+                (state, enemy, choices, random) -> choices.getFirst(), characters);
+    }
+
     public RankedBattle(List<Skill> skills, List<Item> items, int retreatStress,
                         String plannerRevision, IntentPlanner planner) {
+        this(skills, items, retreatStress, plannerRevision, planner, CharacterCombat.EMPTY);
+    }
+
+    private RankedBattle(List<Skill> skills, List<Item> items, int retreatStress,
+                         String plannerRevision, IntentPlanner planner, CharacterCombat characters) {
         var skillIndex = new TreeMap<String, Skill>();
         for (Skill skill : skills) {
             if (skillIndex.putIfAbsent(skill.id(), skill) != null) throw duplicate(skill.id());
@@ -251,7 +273,13 @@ public final class RankedBattle {
         this.items = Collections.unmodifiableMap(itemIndex);
         this.retreatStress = retreatStress;
         this.planner = Objects.requireNonNull(planner);
-        this.rulesHash = digest("ranked_battle_v1\n" + skillIndex + "\n" + itemIndex + "\n" + retreatStress + "\n" + plannerRevision);
+        this.characters = Objects.requireNonNull(characters);
+        if (!skillIndex.keySet().containsAll(characters.skillRules().keySet())) {
+            throw new IllegalArgumentException("Character rules reference an unknown combat skill");
+        }
+        String characterRevision = characters.isEmpty() ? "" : "\n" + characters;
+        this.rulesHash = digest("ranked_battle_v1\n" + skillIndex + "\n" + itemIndex + "\n" + retreatStress
+                + "\n" + plannerRevision + characterRevision);
     }
 
     public Accepted begin(int seed, long priorSequence, String encounterId, List<Unit> party, List<Unit> enemies,
@@ -273,6 +301,7 @@ public final class RankedBattle {
                 0, List.of(), 0, fighters, List.of(), List.of(), stock, Outcome.ACTIVE, 0);
         var run = new Run(state);
         run.emit("battle_started", "encounter_id", encounterId, "opening", wire(opening));
+        run.bindOaths(party);
         run.advance();
         return run.accepted();
     }
@@ -356,10 +385,14 @@ public final class RankedBattle {
         };
     }
 
-    private static List<Fighter> targets(State state, Fighter actor, Skill skill) {
+    private List<Fighter> targets(State state, Fighter actor, Skill skill) {
         if (!occupiesAny(actor, skill.actorRanks())) return List.of();
+        var requirement = characters.rules(skill.id()).requirement();
         var available = rankedTargets(state, actor, skill.target()).stream()
-                .filter(value -> occupiesAny(value, skill.targetRanks())).toList();
+                .filter(value -> occupiesAny(value, skill.targetRanks()))
+                .filter(value -> requirement == CharacterCombat.Requirement.ANY
+                        || value.lastBreath() && (value.rank() == actor.rank() + actor.size()
+                        || actor.rank() == value.rank() + value.size())).toList();
         if (skill.target() == Target.OPPONENT) {
             var taunters = available.stream().filter(value -> value.condition(Status.TAUNT) != null).toList();
             if (!taunters.isEmpty()) return taunters;
@@ -404,8 +437,12 @@ public final class RankedBattle {
     }
 
     static int crit(State state, Fighter actor, Skill skill) {
+        return clamp(rawCrit(state, actor, skill), 0, 40);
+    }
+
+    private static int rawCrit(State state, Fighter actor, Skill skill) {
         int lightBonus = actor.side() == Side.PARTY && state.light() <= 50 ? (state.light() <= 25 ? 6 : 3) : 0;
-        return clamp(skill.crit() + actor.stats().weaponCrit() + (actor.stats().luck() - 10) / 2 + lightBonus, 0, 40);
+        return skill.crit() + actor.stats().weaponCrit() + (actor.stats().luck() - 10) / 2 + lightBonus;
     }
 
     public static int retreatChance(State state) {
@@ -427,6 +464,7 @@ public final class RankedBattle {
         private final long sequence;
         private final CommandRandom random;
         private final List<Map<String, Object>> events = new ArrayList<>();
+        private final List<CharacterCombat.Signal> characterSignals = new ArrayList<>();
         private final Map<String, Fighter> fighters = new LinkedHashMap<>();
         private final Map<String, Integer> stock;
         private int round;
@@ -458,7 +496,23 @@ public final class RankedBattle {
                     outcome == Outcome.RETREAT ? retreatStress : 0);
         }
 
-        Accepted accepted() { return new Accepted(snapshot(), events); }
+        Accepted accepted() { return new Accepted(snapshot(), events, characterSignals); }
+
+        void bindOaths(List<Unit> party) {
+            var partyIds = party.stream().map(Unit::id).toList();
+            for (var unit : party) {
+                String ward = characters.perks(unit.id()).oathWardId();
+                if (ward.isEmpty()) continue;
+                if (ward.equals(unit.id()) || !partyIds.contains(ward)) {
+                    throw new IllegalArgumentException("Oath ward must be another deployed party member: " + ward);
+                }
+                signal(CharacterCombat.Hook.OATH_BOUND, unit.id(), ward, 0);
+            }
+        }
+
+        private void signal(CharacterCombat.Hook type, String actor, String target, int amount) {
+            characterSignals.add(new CharacterCombat.Signal(type, actor, target, amount));
+        }
 
         void emit(String type, Object... fields) {
             var event = new TreeMap<String, Object>();
@@ -655,9 +709,11 @@ public final class RankedBattle {
             int hitChance = hit(before, actor, target, skill);
             if (hitChance < 100 && die(100) > hitChance) {
                 actionEvent(actor, skill, target, "miss", 0);
+                applyCharacterSkill(actor, target, skill, false);
                 return;
             }
-            boolean critical = skill.kind() != Kind.EFFECT && die(100) <= crit(before, actor, skill);
+            boolean critical = skill.kind() != Kind.EFFECT && characters.rules(skill.id()).healPercent() == 0
+                    && die(100) <= critChance(before, actor, target, skill);
             int delta = damageOrHealing(actor, target, skill, critical);
             int next = clamp(target.hp() + delta, 0, target.maxHp());
             actionEvent(actor, skill, target, critical ? "critical" : "hit", next - target.hp());
@@ -668,16 +724,59 @@ public final class RankedBattle {
                     applyEffect(fighters.get(target.id()), actor.id(), effect);
                 }
             }
-            if (delta < 0) deathCheck(target.id(), target.lastBreath());
+            if (delta < 0) {
+                if (!chosen.id().equals(target.id()) && chosen.hp() * 2 > chosen.maxHp()
+                        && characters.perks(target.id()).oathWardId().equals(chosen.id())) {
+                    signal(CharacterCombat.Hook.OATH_WARD_PROTECTED, target.id(), chosen.id(), -15);
+                }
+                deathCheck(target.id(), target.lastBreath());
+            }
+            applyCharacterSkill(actor, target, skill, true);
             Fighter moved = fighters.get(target.id());
             if (!moved.dead()) displace(moved, skill.displacement());
+        }
+
+        private int critChance(State state, Fighter actor, Fighter target, Skill skill) {
+            int chance = rawCrit(state, actor, skill);
+            if (characters.perks(actor.id()).opportunist() && actor.side() != target.side()
+                    && (target.condition(Status.MARK) != null || target.condition(Status.STUN) != null
+                    || state.round() == 1 && state.opening() == Opening.ADVANTAGE)) chance += 15;
+            return clamp(chance, 0, 40);
+        }
+
+        private void applyCharacterSkill(Fighter actor, Fighter target, Skill skill, boolean landed) {
+            var features = characters.rules(skill.id());
+            if (landed) {
+                for (Status status : features.clears()) {
+                    Fighter current = fighters.get(target.id());
+                    if (current.condition(status) != null) expire(current, status);
+                }
+            }
+            for (var effect : features.effects()) {
+                switch (effect.kind()) {
+                    case ACTOR_HP -> {
+                        Fighter current = fighters.get(actor.id());
+                        if (effect.amount() < 0 && !current.dead()) {
+                            applyHealth(current, effect.amount());
+                            deathCheck(current.id(), current.lastBreath());
+                        }
+                    }
+                    case ACTOR_STRESS -> signal(effect.kind(), actor.id(), actor.id(), effect.amount());
+                    default -> {
+                        if (landed) signal(effect.kind(), actor.id(), target.id(), effect.amount());
+                    }
+                }
+            }
         }
 
         private int damageOrHealing(Fighter actor, Fighter target, Skill skill, boolean critical) {
             if (skill.kind() == Kind.EFFECT) return 0;
             if (skill.kind() == Kind.HEAL) {
-                return Math.toIntExact(CombatMath.critical(
-                        CombatMath.healing(roll(skill.rollMin(), skill.rollMax()), actor.stats().wisdom()), critical));
+                int percent = characters.rules(skill.id()).healPercent();
+                if (percent > 0) return Math.max(1, target.maxHp() * percent / 100);
+                long healing = CombatMath.healing(roll(skill.rollMin(), skill.rollMax()), actor.stats().wisdom());
+                if (target.lastBreath() && characters.perks(actor.id()).fieldSurgery()) healing = healing * 3 / 2;
+                return Math.toIntExact(CombatMath.critical(healing, critical));
             }
             long base = switch (skill.kind()) {
                 case STRENGTH -> CombatMath.physical(roll(actor.unit().weaponMin(), actor.unit().weaponMax()),
@@ -714,6 +813,11 @@ public final class RankedBattle {
             } else if (die(100) > fighter.stats().deathblowResistance()) {
                 fighters.put(id, new Fighter(fighter.unit(), fighter.side(), 0, 0, List.of()));
                 emit("unit_died", "unit_id", id);
+                for (Fighter ally : fighters.values()) {
+                    if (!ally.dead() && characters.perks(ally.id()).oathWardId().equals(id)) {
+                        signal(CharacterCombat.Hook.OATH_WARD_DIED, ally.id(), id, 25);
+                    }
+                }
                 arrange(snapshot().living(fighter.side()));
             }
         }
