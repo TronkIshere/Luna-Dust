@@ -275,6 +275,25 @@ def contract_cases():
     ]}
     p3('public Sanctuary view', {**view_result, 'view': sanctuary})
     p3('Sanctuary view rejects negative Dust', {**view_result, 'view': {**sanctuary, 'dust': -1}}, False)
+    company = {**sanctuary, 'rest_cost': 10, 'recruits': [{'id': 'wayfarer-2-0', 'role': 'barber_surgeon'}], 'roster': [
+        {'id': 'scout', 'role': 'rogue', 'stress': 93, 'mind': 'wrathful', 'status': 'ready'},
+        {'id': 'guard_2', 'role': 'knight', 'stress': 0, 'mind': 'steady', 'status': 'resting'},
+    ]}
+    p3('Sanctuary company roster and free recruits', {**view_result, 'view': company})
+    p3('Sanctuary roster rejects private recruit seeds', {**view_result, 'view': {
+        **company, 'roster': [{**company['roster'][0], 'seed': 7}]}}, False)
+    p3('Sanctuary roster rejects stress past Collapse', {**view_result, 'view': {
+        **company, 'roster': [{**company['roster'][0], 'stress': 101}]}}, False)
+    p3('Sanctuary service changes the company', {**view_result, 'type': 'command_result', 'view': company, 'events': []})
+    p3('embark a roster party', {**command_frame, 'command': {'type': 'start_run', 'scenario_id': 'expedition',
+                                                              'party_ids': ['scout', 'guard_2']}})
+    p3('a roster party has at most four members', {**command_frame, 'command': {
+        'type': 'start_run', 'scenario_id': 'expedition', 'party_ids': ['a', 'b', 'c', 'd', 'e']}}, False)
+    p3('recruit a Wayfarer', {**command_frame, 'command': {'type': 'recruit', 'recruit_id': 'wayfarer-2-0'}})
+    p3('rest a character', {**command_frame, 'command': {'type': 'rest', 'member_id': 'scout'}})
+    p3('rest names a character', {**command_frame, 'command': {'type': 'rest'}}, False)
+    check('Sanctuary services are unavailable on v1', new_version({**command_frame, 'command': {
+        'type': 'rest', 'member_id': 'scout'}}), False, False)
     check('versionless_contract_error', {'type': 'error', 'request_id': 'request-1',
                                        'error': {'code': 'invalid_command', 'retryable': False}}, True, True, True)
 

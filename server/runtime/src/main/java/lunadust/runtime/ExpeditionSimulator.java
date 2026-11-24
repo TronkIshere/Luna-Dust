@@ -83,7 +83,7 @@ public final class ExpeditionSimulator {
                 return new Result((String) view.get("ending"), rows(map(view.get("settlement")).get("deaths")).size(),
                         traces.getFirst());
             }
-            var intent = "combat".equals(view.get("type")) ? fight(agent, view, sessions, revision) : explore(agent, view);
+            var intent = "combat".equals(view.get("type")) ? fight(agent, view, sessions, "simulation", revision) : explore(agent, view);
             response = sessions.reply(request(revision, intent));
             if ("interact".equals(intent.get("type")) && "error".equals(response.get("type"))
                     && "pack_full".equals(map(response.get("error")).get("reason"))) {
@@ -95,7 +95,7 @@ public final class ExpeditionSimulator {
         throw new IllegalStateException("Expedition did not finish within " + COMMAND_LIMIT + " commands");
     }
 
-    private static Map<String, Object> explore(Agent agent, Map<?, ?> view) {
+    static Map<String, Object> explore(Agent agent, Map<?, ?> view) {
         var expedition = map(view.get("expedition"));
         var actions = (List<?>) expedition.get("actions");
         var party = rows(expedition.get("party"));
@@ -125,7 +125,8 @@ public final class ExpeditionSimulator {
         return Map.of("type", "move", "exit_id", nextExit(view, expedition));
     }
 
-    private static Map<String, Object> fight(Agent agent, Map<?, ?> view, ExpeditionSessions sessions, long revision) {
+    static Map<String, Object> fight(Agent agent, Map<?, ?> view, ExpeditionSessions sessions, String session,
+                                     long revision) {
         var combatants = rows(view.get("combatants"));
         var enemies = combatants.stream().filter(actor -> "enemy".equals(actor.get("side"))).toList();
         if (agent == Agent.COMPETENT) {
@@ -148,7 +149,7 @@ public final class ExpeditionSimulator {
                 var attack = Map.of("type", (Object) "use_skill", "skill_id", skill, "target_id", target);
                 if (agent == Agent.NOVICE) return attack;
                 var preview = sessions.reply(Map.of("type", "query_request", "request_id", "preview-" + revision,
-                        "session_id", "simulation", "versions", RankedSessions.VERSIONS,
+                        "session_id", session, "versions", RankedSessions.VERSIONS,
                         "query", Map.of("type", "preview", "skill_id", skill, "target_id", target)));
                 if (!"preview_result".equals(preview.get("type"))) throw new IllegalStateException("Preview rejected: " + preview);
                 int chance = number(map(preview.get("preview")), "hit_percent");
@@ -202,7 +203,7 @@ public final class ExpeditionSimulator {
     private static List<? extends Map<?, ?>> rows(Object value) { return ((List<?>) value).stream().map(ExpeditionSimulator::map).toList(); }
     private static int number(Map<?, ?> value, String field) { return ((Number) value.get(field)).intValue(); }
 
-    private enum Agent { NOVICE, COMPETENT }
+    enum Agent { NOVICE, COMPETENT }
     private record Result(String ending, int deaths, Map<String, Object> trace) {}
 
     private static final class Totals {

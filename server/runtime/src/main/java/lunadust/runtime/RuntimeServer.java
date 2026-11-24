@@ -139,7 +139,11 @@ public final class RuntimeServer {
         String output = System.getenv("LUNADUST_TEST_TRACE");
         if (output != null) {
             try {
-                Files.writeString(Path.of(output), ContentJson.write(trace) + "\n");
+                // A .jsonl target keeps every expedition of a consecutive loop, one trace per line.
+                var options = output.endsWith(".jsonl") ? new java.nio.file.OpenOption[] {
+                        java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND}
+                        : new java.nio.file.OpenOption[0];
+                Files.writeString(Path.of(output), ContentJson.write(trace) + "\n", options);
             } catch (IOException invalidOutput) {
                 System.err.println("Could not write the requested replay trace");
             }

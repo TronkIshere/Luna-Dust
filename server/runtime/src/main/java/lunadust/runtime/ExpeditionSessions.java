@@ -42,7 +42,10 @@ final class ExpeditionSessions {
     private final IntSupplier seeds;
     private final Consumer<Map<String, Object>> record;
     private final LocalSettlement settlement;
+    private static final Set<String> HUB = Set.of("recruit", "rest");
     private final Map<String, Run> sessions = new HashMap<>();
+    // shortcut: Sanctuary idempotency receipts live in memory, so a retry after a restart sees stale_revision.
+    private final Map<String, Receipt> hubReceipts = new HashMap<>();
 
     ExpeditionSessions(ExpeditionContent content, RankedSessions ranked, WireContract wire,
                        SessionAuthority.ModifierSource modifier, IntSupplier seeds,
@@ -73,8 +76,8 @@ final class ExpeditionSessions {
             var query = (Map<?, ?>) request.get("query");
             if ("get_sanctuary".equals(query.get("type"))) {
                 try {
-                    var response = envelope("view_result", id, session, run == null ? 0 : run.revision);
-                    response.put("view", settlement.sanctuary());
+                    var response = envelope("view_result", id, session, settlement.revision());
+                    response.put("view", settlement.sanctuary(away()));
                     return wire.validResponse(response) ? response : error(id, "temporarily_unavailable", true);
                 } catch (IOException unavailable) {
                     return error(id, "temporarily_unavailable", true);
@@ -85,6 +88,8 @@ final class ExpeditionSessions {
         String key = (String) request.get("idempotency_key");
         long expected = ((Number) request.get("expected_revision")).longValue();
         var command = (Map<?, ?>) request.get("command");
+        String kind = (String) command.get("type");
+        if (HUB.contains(kind)) return hub(id, session, key, expected, command);
         var receipt = run == null ? null : run.receipts.get(key);
         if (receipt != null) {
             if (expected != receipt.revision() || !receipt.command().equals(command)) return error(id, "idempotency_conflict", false);
@@ -94,16 +99,24 @@ final class ExpeditionSessions {
         }
         if (expected != (run == null ? 0 : run.revision)) return error(id, "stale_revision", true);
 
-        String kind = (String) command.get("type");
         Transition accepted;
         if (kind.equals("start_run")) {
-            if (run != null || !"expedition".equals(command.get("scenario_id"))
-                    || !(command.get("party_roles") instanceof List<?> roles) || !RankedSessions.fits(roles)) {
+            Object roles = command.get("party_roles");
+            Object ids = command.get("party_ids");
+            if (run != null || !"expedition".equals(command.get("scenario_id")) || (roles == null) == (ids == null)
+                    || roles instanceof List<?> listed && !RankedSessions.fits(listed)) {
                 return error(id, "invalid_command", false);
             }
             WorldModifier pinned;
+            List<LocalSettlement.Character> embarked = null;
             try {
                 if (settlement.contains(session)) return rejection(id, new Rejected("expedition_already_settled", false));
+                if (ids instanceof List<?> chosen) {
+                    embarked = settlement.embark(chosen, away());
+                    roles = embarked.stream().map(LocalSettlement.Character::role).toList();
+                }
+            } catch (LocalSettlement.Refused refused) {
+                return rejection(id, new Rejected(refused.reason, false));
             } catch (IOException unavailable) {
                 return error(id, "temporarily_unavailable", true);
             }
@@ -112,7 +125,7 @@ final class ExpeditionSessions {
             } catch (IOException | IllegalArgumentException invalidModifier) {
                 return error(id, "invalid_command", false);
             }
-            run = start(session, roles, seeds.getAsInt(), pinned);
+            run = start(session, (List<?>) roles, embarked, seeds.getAsInt(), pinned);
             accepted = new Transition(run.snapshot, List.of(Map.of("type", "run_started", "room_id", run.layout.entry())));
         } else {
             if (run == null) return error(id, "unknown_session", false);
@@ -128,7 +141,8 @@ final class ExpeditionSessions {
         if (!wire.validResponse(response)) throw new IllegalStateException("Invalid expedition authority projection");
         if (accepted.snapshot().settlement() != null) {
             try {
-                settlement.settle(session, accepted.snapshot().settlement());
+                settlement.settle(session, accepted.snapshot().settlement(),
+                        run.embarked == null ? null : accepted.snapshot().minds());
             } catch (IOException unavailable) {
                 return error(id, "temporarily_unavailable", true);
             }
@@ -143,19 +157,58 @@ final class ExpeditionSessions {
         return response;
     }
 
-    private Run start(String session, List<?> roles, int seed, WorldModifier pinned) {
+    private Run start(String session, List<?> roles, List<LocalSettlement.Character> embarked, int seed,
+                      WorldModifier pinned) {
         var layout = content.generator().generate(seed, true, true);
         var exploration = new Exploration(layout, content.features(layout, seed));
-        var party = ranked.prepare(roles, seed);
+        var party = embarked == null ? ranked.prepare(roles, seed) : ranked.prepare(roles,
+                embarked.stream().map(LocalSettlement.Character::id).toList(),
+                embarked.stream().map(LocalSettlement.Character::seed).toList());
+        var carried = new TreeMap<String, StressMind.State>();
+        if (embarked != null) embarked.forEach(member -> carried.put(member.id(), member.mind()));
         var members = party.units().stream().map(unit -> new Exploration.Member(unit.id(), unit.stats().maxHp(),
-                unit.hp(), 0, unit.stats().dexterity(), unit.id().startsWith("rogue_") ? 15 : 0,
-                unit.stats().deathblowResistance(), false)).toList();
+                unit.hp(), carried.getOrDefault(unit.id(), StressMind.initial(0)).stress(), unit.stats().dexterity(),
+                unit.id().startsWith("rogue_") ? 15 : 0, unit.stats().deathblowResistance(), false)).toList();
         var started = exploration.start(seed, content.light(), pinned.decay(), members, content.supplies());
         var minds = new TreeMap<String, StressMind.State>();
-        members.forEach(member -> minds.put(member.id(), StressMind.initial(member.stress())));
+        members.forEach(member -> minds.put(member.id(), carried.getOrDefault(member.id(), StressMind.initial(0))));
         var consequences = ExpeditionConsequences.embark(session, party.roster());
-        return new Run(exploration, layout, pinned, party, new Snapshot(started, null, Map.copyOf(minds), 0,
+        return new Run(exploration, layout, pinned, party, embarked, new Snapshot(started, null, Map.copyOf(minds), 0,
                 consequences, null));
+    }
+
+    /** Characters on an expedition that has not ended cannot be embarked or serviced. */
+    private Set<String> away() {
+        var away = new TreeSet<String>();
+        sessions.values().stream().filter(run -> run.embarked != null && run.snapshot.exploration().ending() == null)
+                .forEach(run -> run.embarked.forEach(member -> away.add(member.id())));
+        return away;
+    }
+
+    private Map<String, Object> hub(String id, String session, String key, long expected, Map<?, ?> command) {
+        var receipt = hubReceipts.get(key);
+        if (receipt != null) {
+            if (expected != receipt.revision() || !receipt.command().equals(command)) return error(id, "idempotency_conflict", false);
+            var repeated = new HashMap<>(receipt.response());
+            repeated.put("request_id", id);
+            return repeated;
+        }
+        try {
+            if (expected != settlement.revision()) return error(id, "stale_revision", true);
+            String kind = (String) command.get("type");
+            settlement.act(kind, (String) command.get(kind.equals("recruit") ? "recruit_id" : "member_id"),
+                    seeds.getAsInt(), away());
+            var response = envelope("command_result", id, session, settlement.revision());
+            response.put("view", settlement.sanctuary(away()));
+            response.put("events", List.of());
+            if (!wire.validResponse(response)) throw new IllegalStateException("Invalid Sanctuary projection");
+            hubReceipts.put(key, new Receipt(expected, Map.copyOf(command), Map.copyOf(response)));
+            return response;
+        } catch (LocalSettlement.Refused refused) {
+            return rejection(id, new Rejected(refused.reason, false));
+        } catch (IOException unavailable) {
+            return error(id, "temporarily_unavailable", true);
+        }
     }
 
     private Step advance(Run run, String kind, Map<?, ?> command) {
@@ -504,6 +557,7 @@ final class ExpeditionSessions {
         final DungeonGenerator.Layout layout;
         final WorldModifier modifier;
         final RankedSessions.PreparedParty party;
+        final List<LocalSettlement.Character> embarked;
         final Map<String, Receipt> receipts = new HashMap<>();
         final List<Map<?, ?>> commands = new ArrayList<>();
         final List<Map<String, Object>> events = new ArrayList<>();
@@ -511,21 +565,26 @@ final class ExpeditionSessions {
         long revision;
 
         Run(Exploration engine, DungeonGenerator.Layout layout, WorldModifier modifier,
-            RankedSessions.PreparedParty party, Snapshot snapshot) {
+            RankedSessions.PreparedParty party, List<LocalSettlement.Character> embarked, Snapshot snapshot) {
             this.engine = engine;
             this.layout = layout;
             this.modifier = modifier;
             this.party = party;
+            this.embarked = embarked;
             this.snapshot = snapshot;
         }
 
         Map<String, Object> trace() {
             var state = snapshot.exploration();
-            return Map.of("versions", VERSIONS, "seed", state.seed(), "commands", List.copyOf(commands), "events", List.copyOf(events),
+            var trace = new HashMap<String, Object>(Map.of("versions", VERSIONS, "seed", state.seed(), "commands", List.copyOf(commands), "events", List.copyOf(events),
                     "modifier", modifier.snapshot(), "ending", token(state.ending()), "outcome", outcome(state.ending()),
                     "state_hash", digest(state.hash() + "\n" + ContentJson.write(modifier.snapshot())
                             + "\n" + party.units() + "\n" + party.features() + "\n" + new TreeMap<>(party.minds())
-                            + "\n" + new TreeMap<>(snapshot.minds()) + "\n" + ContentJson.write(snapshot.settlement())));
+                            + "\n" + new TreeMap<>(snapshot.minds()) + "\n" + ContentJson.write(snapshot.settlement()))));
+            // Rest timing is a Sanctuary concern. The replay needs each member's identity and carried mind.
+            if (embarked != null) trace.put("embarked", embarked.stream().map(member -> new LocalSettlement.Character(
+                    member.id(), member.role(), member.seed(), member.mind(), 0).stored()).toList());
+            return Map.copyOf(trace);
         }
     }
 
@@ -541,7 +600,8 @@ final class ExpeditionSessions {
         var ranked = new RankedSessions(content, wire, seed::intValue, ignored -> {});
         var results = new ArrayList<Map<String, Object>>();
         var sessions = new ExpeditionSessions(ExpeditionContent.load(root, content), ranked, wire,
-                () -> modifier, seed::intValue, results::add);
+                () -> modifier, seed::intValue, results::add, expected.get("embarked") instanceof List<?> embarked
+                        ? LocalSettlement.replaying(embarked) : new LocalSettlement(null));
         int revision = 0;
         for (Object command : commands) {
             var response = sessions.reply(Map.of("type", "command_request", "session_id", "replay", "versions", VERSIONS,

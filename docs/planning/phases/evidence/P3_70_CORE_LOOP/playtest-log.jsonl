@@ -1,0 +1,14 @@
+{"at_ms":0,"data":{},"event":"session_started","session":"fcf8fcf0f19e6d90e12ae264","version":1}
+{"at_ms":400,"data":{"run":"expedition-8693ef1893cfada5faa41d74"},"event":"expedition_started","session":"fcf8fcf0f19e6d90e12ae264","version":1}
+{"at_ms":3347,"data":{"decision":"room-9","run":"expedition-8693ef1893cfada5faa41d74"},"event":"extraction_prompted","session":"fcf8fcf0f19e6d90e12ae264","version":1}
+{"at_ms":3480,"data":{"choice":"extract","decision":"room-9","elapsed_ms":133,"run":"expedition-8693ef1893cfada5faa41d74"},"event":"extraction_decided","session":"fcf8fcf0f19e6d90e12ae264","version":1}
+{"at_ms":3480,"data":{"outcome":"full_extraction","run":"expedition-8693ef1893cfada5faa41d74"},"event":"expedition_outcome","session":"fcf8fcf0f19e6d90e12ae264","version":1}
+{"at_ms":3766,"data":{"run":"expedition-f2211bf79be130873fe7d685"},"event":"expedition_started","session":"fcf8fcf0f19e6d90e12ae264","version":1}
+{"at_ms":5563,"data":{"character":"knight_5","run":"expedition-f2211bf79be130873fe7d685"},"event":"last_breath","session":"fcf8fcf0f19e6d90e12ae264","version":1}
+{"at_ms":5796,"data":{"cause":"watch_cut","character":"knight_5","choice":"pass_turn","run":"expedition-f2211bf79be130873fe7d685","telegraph":"unreported"},"event":"death","session":"fcf8fcf0f19e6d90e12ae264","version":1}
+{"at_ms":5796,"data":{"outcome":"party_wipe","run":"expedition-f2211bf79be130873fe7d685"},"event":"expedition_outcome","session":"fcf8fcf0f19e6d90e12ae264","version":1}
+{"at_ms":6227,"data":{"run":"expedition-da5615ebf5bda4d60bae0fb4"},"event":"expedition_started","session":"fcf8fcf0f19e6d90e12ae264","version":1}
+{"at_ms":12205,"data":{"decision":"room-9","run":"expedition-da5615ebf5bda4d60bae0fb4"},"event":"extraction_prompted","session":"fcf8fcf0f19e6d90e12ae264","version":1}
+{"at_ms":12288,"data":{"choice":"extract","decision":"room-9","elapsed_ms":83,"run":"expedition-da5615ebf5bda4d60bae0fb4"},"event":"extraction_decided","session":"fcf8fcf0f19e6d90e12ae264","version":1}
+{"at_ms":12288,"data":{"outcome":"full_extraction","run":"expedition-da5615ebf5bda4d60bae0fb4"},"event":"expedition_outcome","session":"fcf8fcf0f19e6d90e12ae264","version":1}
+{"at_ms":12441,"data":{},"event":"session_ended","session":"fcf8fcf0f19e6d90e12ae264","version":1}

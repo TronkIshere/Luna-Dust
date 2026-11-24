@@ -217,23 +217,23 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `integration/70-p3-int-03`)
+- **Status:** IN REVIEW
+- **Started:** 2026-11-25
+- **Branch:** `integration/70-p3-int-03`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/5 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #59 open, #63 open, #64 open, #65 open, #66 open, #67 open, #68 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #59, #63, #64, #65, #66, #67, #68 are open. Do not create a branch.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0059.md, ISSUE-0063.md, ISSUE-0064.md, ISSUE-0065.md, ISSUE-0066.md, ISSUE-0067.md, ISSUE-0068.md; the documents in §C
+- **Work completed:** The Expedition opens on the Sanctuary. A durable local company (founders, free Wayfarers, carried stress and breaks, rest service, memorial) feeds Embark by roster ID, and every settlement returns to the hub with its consequences. The Expedition writes the #68 G1 log, including extraction hesitation and retreats.
+- **Files changed:** `LocalSettlement` company state, `ExpeditionSessions` roster Embark and Sanctuary commands, `RankedSessions.prepare` by identity, appended `.jsonl` traces; Godot Expedition controller, Sanctuary company list, boot log flag; `core_loop_driver.gd` and `validate_core_loop.py`; `CoreLoopTest`; v2 schema, fixtures and change note; [evidence](../phases/evidence/P3_70_CORE_LOOP.md).
+- **Tests run and results:** `validate_local.py` 5/5 including `CoreLoopTest`. Packaged Windows: `validate_core_loop.py` (3 consecutive expeditions, 1 death, 2 breaks, 2 extractions, 3/3 replays, headless and rendered hashes equal), `validate_expedition.py` 6/6, `validate_ranked_combat.py` 10/10, `validate_slice.py --check-playtest-log` with unchanged P2 hashes. Full 2×5,000 simulator digests compared with the #69 baseline.
+- **AC status:** 5/5 verified by machine-run evidence (recording = ordered replay traces and captures, as in #52 and #63).
+- **Final interfaces and contracts:** [v2 Sanctuary company and loop](../../../contracts/v2/README.md#sanctuary-company-and-the-complete-loop-70): `get_sanctuary` roster, recruits and `rest_cost`; `start_run.party_ids`; `recruit` and `rest` commands at the company revision; four new rejection reasons. Local save `p3-local-settlement-v1` gains an optional `company` object, so older files open with the founders.
+- **Known limitations / remaining work:** No mid-expedition save. Fixed supply loadout and an empty shop. Sanctuary service receipts are in memory only. Prototype values are untuned.
+- **Blockers:** None. #59, #63, #64, #65, #66, #67 and #68 are closed.
+- **Decisions made during execution:** Prototype hub values: four founders with fixed recruit seeds, two free Wayfarers per Week, rest 10 Dust for −50 stress with the break treated and a one-Week bench, −10 stress per Week at home. The last ready member cannot be benched. Recording evidence follows the machine-playthrough precedent.
+- **Downstream implications:** #71 can play long sessions with `validate_core_loop.py` style drivers and read the G1 log. The simulator still uses `party_roles` and its #69 baseline is unchanged.
+- **Next exact action:** Attach exact-head validation to the PR, review, merge, recheck master, close and notify #71.
+- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; [P3_70_CORE_LOOP.md](../phases/evidence/P3_70_CORE_LOOP.md); ISSUE-0071.md
 
 ### Upstream change notices
 
@@ -243,4 +243,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-25 | Wired the Sanctuary company, roster Embark, settlement return and G1 log into the packaged loop. Verified three consecutive machine-played expeditions. |

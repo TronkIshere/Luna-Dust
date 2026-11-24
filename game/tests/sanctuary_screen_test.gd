@@ -62,5 +62,10 @@ func _run() -> void:
 	good = screen.present_memorial([record]) == OK and good
 	good = screen.present_memorial([{"character": "Scout"}]) == ERR_INVALID_DATA and good
 	good = (screen.memorial.get_child(0) as Label).text == "Scout  ·  Claw  ·  Crypt" and good
+	screen.present_company("Week 3  ·  24 Luna Dust  ·  1 fallen", PackedStringArray(["Rogue 2  ·  stress 93  ·  Wrathful  ·  ready",
+		"Knight 1  ·  stress 0  ·  resting"]))
+	good = screen.summary.text.begins_with("Week 3") and screen.company.get_child_count() == 2 and good
+	screen.present_company("Week 4  ·  24 Luna Dust  ·  2 fallen", PackedStringArray(["Knight 1  ·  stress 0  ·  ready"]))
+	good = screen.company.get_child_count() == 1 and (screen.company.get_child(0) as Label).text.begins_with("Knight 1") and good
 	print("Godot sanctuary screen: ", "PASS" if good else "FAIL")
 	quit(0 if good else 1)
