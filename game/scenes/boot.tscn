@@ -20,11 +20,20 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Navigate" type="Button" parent="Center"]
+[node name="Choices" type="VBoxContainer" parent="Center"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Navigate" type="Button" parent="Center/Choices"]
 layout_mode = 2
 text = "Open title"
 script = ExtResource("1")
 destination = "res://scenes/title.tscn"
+
+[node name="Ranked" type="Button" parent="Center/Choices"]
+layout_mode = 2
+disabled = true
+text = "Ranked combat"
 
 [node name="Status" type="Label" parent="."]
 layout_mode = 1
@@ -44,8 +53,8 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -115.0
-offset_top = 42.0
+offset_top = 54.0
 offset_right = 115.0
-offset_bottom = 74.0
+offset_bottom = 86.0
 text = "Save local playtest log"
 tooltip_text = "Stores anonymous play events on this computer. You choose whether to share the file."

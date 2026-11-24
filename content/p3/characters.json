@@ -377,7 +377,7 @@
           "id": "dust_pale_bolt",
           "kind": "magic",
           "target": "opponent",
-          "actor_ranks": [2, 3, 4],
+          "actor_ranks": [1, 2, 3, 4],
           "target_ranks": [1, 2, 3, 4],
           "accuracy": 93,
           "crit": 3,

@@ -97,7 +97,8 @@ def java_step():
             and sh(['java', '-cp', str(output), 'lunadust.content.ContentCatalogTest', *content_tests, *hashes])
             and sh(['java', '-cp', str(output), 'lunadust.wire.WireContractTest', *wire_tests])
             and sh(['java', '-cp', str(output), 'lunadust.runtime.SessionAuthorityTest',
-                    str(CONTENT), str(SCHEMAS[1])]))
+                    str(CONTENT), str(SCHEMAS[1])])
+            and sh(['java', '-cp', str(output), 'lunadust.runtime.RankedSessionsTest', ROOT]))
 
 
 def godot_step():
@@ -117,7 +118,8 @@ def godot_step():
     if not godot_command(command + ['--import']):
         return False
     for test in ('foundation_test.gd', 'sprite_frames_test.gd', 'presentation_queue_test.gd',
-                 'combat_hud_test.gd', 'exploration_room_test.gd', 'sanctuary_screen_test.gd'):
+                 'combat_hud_test.gd', 'exploration_room_test.gd', 'sanctuary_screen_test.gd',
+                 'ranked_combat_test.gd'):
         if not godot_command(command + ['--script', f'res://tests/{test}']):
             return False
     extended, _, _ = make_validation_cases(Path(ROOT) / 'build' / 'content-check')
@@ -149,6 +151,10 @@ def godot_step():
         content_directory.mkdir(exist_ok=True)
         shutil.copyfile(CONTENT, content_directory / 'slice.json')
         shutil.copyfile(CONTENT.with_name('modifier.json'), content_directory / 'modifier.json')
+        p3_content = content_directory / 'p3'
+        p3_content.mkdir(exist_ok=True)
+        for asset in sorted((Path(ROOT) / 'content' / 'p3').glob('*.json')):
+            shutil.copyfile(asset, p3_content / asset.name)
         for schema in SCHEMAS:
             schema_directory = Path(directory) / 'contracts' / schema.parent.name
             schema_directory.mkdir(parents=True, exist_ok=True)

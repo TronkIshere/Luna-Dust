@@ -55,6 +55,15 @@ def contract_cases():
                      'idempotency_key': 'command-1'}
     for name, fields in commands.items():
         common(name, {**command_frame, 'command': {'type': name, **fields}})
+    ranked_start = {'type': 'start_run', 'scenario_id': 'watch_post',
+                    'party_roles': ['knight_heavy', 'dustreader', 'rogue']}
+    p3('ranked start', {**command_frame, 'command': ranked_start})
+    check('ranked start with old version tag',
+          new_version({**command_frame, 'command': ranked_start}), False, False)
+    p3('ranked start rejects private attributes',
+       {**command_frame, 'command': {**ranked_start, 'attributes': [20, 20, 20, 20, 20, 20]}}, False)
+    p3('ranked start rejects an unknown role',
+       {**command_frame, 'command': {**ranked_start, 'party_roles': ['unknown']}}, False)
     for name, fields in {'move_rank': {'target_id': 'ally'}, 'retreat': {},
                          'use_item': {'item_id': 'bandage', 'target_id': 'scout'}}.items():
         command = {**command_frame, 'command': {'type': name, **fields}}
@@ -73,6 +82,7 @@ def contract_cases():
     common('exploration_view', view_result)
     common('v1 combat projection', {**view_result, 'view': combat}, accepts_v2=False)
     common('complete_view', {**view_result, 'view': {'type': 'complete', 'outcome': 'victory'}})
+    p3('complete retreat', {**view_result, 'view': {'type': 'complete', 'outcome': 'retreat'}})
     party = {**player, 'rank': 1, 'rank_size': 2}
     ranked = {
         **combat, 'combatants': [party], 'move_target_ids': ['ally'],

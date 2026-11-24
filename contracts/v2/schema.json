@@ -56,6 +56,12 @@
             },
             "scenario_id": {
               "$ref": "#/$defs/id"
+            },
+            "party_roles": {
+              "type": "array",
+              "items": {
+                "enum": ["knight", "knight_heavy", "rogue", "barber_surgeon", "dustreader"]
+              }
             }
           },
           "required": [
@@ -506,7 +512,8 @@
             "outcome": {
               "enum": [
                 "victory",
-                "defeat"
+                "defeat",
+                "retreat"
               ]
             }
           },

@@ -14,3 +14,9 @@ Status: in development for Phase 3. The project owner approved the versioning ap
 ## Changed enemy intents, #56
 
 The combat view still lists committed intents. If an enemy must re-pick a legal target or a skill in the same action family, the authority emits `intent_changed(enemy_id, skill_id, target_id)` before resolving the action. The v2 client can present the revised intent ahead of animation. The event exposes the selected action and target. Utility scores, rejected candidates, RNG and cruelty reservations stay with Java.
+
+## Playable ranked combat, #59
+
+The package serves v2 on the local ranked endpoint alongside the frozen v1 endpoint. In the combat prototype, `start_run` uses the selected encounter ID and an ordered `party_roles` array. Java generates the actual recruits and validates the formation against four ranks. `knight_heavy` is a two-rank Knight fixture; the other role variants occupy one rank. The client submits only class choices and commands. Java constructs the stats, gear, skills and enemy formations.
+
+The ranked combat sandbox can complete with `victory`, `defeat` or `retreat`. Future expedition integration connects retreat to room travel and settlement instead of ending the prototype encounter.

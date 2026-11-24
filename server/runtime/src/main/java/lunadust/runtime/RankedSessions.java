@@ -1,0 +1,260 @@
+package lunadust.runtime;
+
+import lunadust.content.ContentJson;
+import lunadust.rules.CharacterRules;
+import lunadust.rules.CommandRandom;
+import lunadust.rules.EnemyAi;
+import lunadust.rules.RankedBattle;
+import lunadust.wire.WireContract;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.function.Consumer;
+import java.util.function.IntSupplier;
+
+import static lunadust.runtime.SessionAuthority.error;
+import static lunadust.runtime.SessionAuthority.requestId;
+
+/** Private loopback sessions for the Phase 3 ranked combat checkpoint. */
+final class RankedSessions {
+    private static final Map<String, String> VERSIONS = Map.of("contract", "v2", "rules", "p3", "content", "p3");
+    private final RankedEncounterContent content;
+    private final WireContract wire;
+    private final IntSupplier seeds;
+    private final Consumer<Map<String, Object>> record;
+    private final Map<String, RankedBattle.Skill> skills = new HashMap<>();
+    private final Map<String, Fight> fights = new HashMap<>();
+
+    RankedSessions(RankedEncounterContent content, WireContract wire, IntSupplier seeds,
+                   Consumer<Map<String, Object>> record) {
+        this.content = content;
+        this.wire = wire;
+        this.seeds = seeds;
+        this.record = record;
+        for (var skill : content.skills()) {
+            if (skills.putIfAbsent(skill.id(), skill) != null) {
+                throw new IllegalArgumentException("Duplicate ranked skill " + skill.id());
+            }
+        }
+    }
+
+    synchronized Map<String, Object> reply(Object payload) {
+        String id = requestId(payload);
+        if (!wire.validRequest(payload)) return error(id, "invalid_message", false);
+        var request = (Map<?, ?>) payload;
+        if (!VERSIONS.equals(request.get("versions"))) return error(id, "unsupported_version", false);
+        String session = (String) request.get("session_id");
+        Fight fight = fights.get(session);
+        if ("query_request".equals(request.get("type"))) {
+            return fight == null ? error(id, "unknown_session", false) : query(id, session, fight,
+                    (Map<?, ?>) request.get("query"));
+        }
+        String key = (String) request.get("idempotency_key");
+        long expected = ((Number) request.get("expected_revision")).longValue();
+        var command = (Map<?, ?>) request.get("command");
+        var receipt = fight == null ? null : fight.receipts.get(key);
+        if (receipt != null) {
+            if (expected != receipt.revision() || !receipt.command().equals(command)) {
+                return error(id, "idempotency_conflict", false);
+            }
+            var result = new LinkedHashMap<>(receipt.response());
+            result.put("request_id", id);
+            return result;
+        }
+        if (expected != (fight == null ? 0 : fight.state.sequence())) return error(id, "stale_revision", true);
+
+        String kind = (String) command.get("type");
+        RankedBattle.Accepted accepted;
+        if (kind.equals("start_run")) {
+            if (fight != null) return error(id, "invalid_command", false);
+            var encounter = content.encounters().get(command.get("scenario_id"));
+            if (encounter == null || !(command.get("party_roles") instanceof List<?> party) || !fits(party)) {
+                return error(id, "invalid_command", false);
+            }
+            var initial = start((String) command.get("scenario_id"), encounter, party, seeds.getAsInt());
+            fight = initial.fight();
+            accepted = initial.accepted();
+        } else {
+            if (fight == null) return error(id, "unknown_session", false);
+            var action = action(kind, command);
+            if (action == null || !(fight.battle.command(fight.state, action) instanceof RankedBattle.Accepted next)) {
+                return error(id, "invalid_command", false);
+            }
+            accepted = next;
+        }
+        var response = envelope("command_result", id, session, accepted.state());
+        response.put("view", view(fight.battle, accepted.state()));
+        response.put("events", accepted.events());
+        if (!wire.validResponse(response)) throw new IllegalStateException("Invalid ranked authority projection");
+
+        fight.state = accepted.state();
+        fight.commands.add(Map.copyOf(command));
+        fight.events.addAll(accepted.events());
+        for (var signal : accepted.characterSignals()) {
+            fight.signals.add(Map.of("type", token(signal.kind()), "actor_id", signal.actorId(),
+                    "target_id", signal.targetId(), "amount", signal.amount()));
+        }
+        fight.receipts.put(key, new Receipt(expected, Map.copyOf(command), Map.copyOf(response)));
+        fights.putIfAbsent(session, fight);
+        if (fight.state.outcome() != RankedBattle.Outcome.ACTIVE) record.accept(fight.trace());
+        return response;
+    }
+
+    private static boolean fits(List<?> roles) {
+        return !roles.isEmpty() && roles.stream().mapToInt(role -> "knight_heavy".equals(role) ? 2 : 1).sum() <= 4;
+    }
+
+    private Initial start(String name, RankedEncounterContent.Encounter encounter, List<?> roles, int seed) {
+        var random = new CommandRandom(seed, 1);
+        var ids = new ArrayList<String>(roles.size());
+        for (int i = 0; i < roles.size(); i++) ids.add(roles.get(i) + "_" + (i + 1));
+        var units = new ArrayList<RankedBattle.Unit>();
+        var prepared = new ArrayList<CharacterRules.Prepared>();
+        var catalog = content.recruits();
+        for (int i = 0; i < roles.size(); i++) {
+            String raw = (String) roles.get(i);
+            boolean heavy = raw.equals("knight_heavy");
+            var role = CharacterRules.ClassId.valueOf(heavy ? "KNIGHT" : raw.toUpperCase(Locale.ROOT));
+            var recruit = catalog.recruit(role, ids.get(i), random.below(Integer.MAX_VALUE));
+            String ward = role == CharacterRules.ClassId.KNIGHT && roles.size() > 1
+                    ? ids.get((i + 1) % roles.size()) : "";
+            var member = catalog.prepare(recruit, catalog.starterLoadout(role), ward);
+            prepared.add(member);
+            var unit = member.unit();
+            units.add(heavy ? new RankedBattle.Unit(unit.id(), 2, unit.stats(), unit.weaponMin(),
+                    unit.weaponMax(), unit.skills(), unit.hp(), unit.conditions()) : unit);
+        }
+        var foes = new ArrayList<RankedBattle.Unit>();
+        var profiles = new HashMap<String, EnemyAi.Profile>();
+        for (var enemyId : encounter.enemies()) {
+            var enemy = content.enemies().get(enemyId);
+            foes.add(enemy.unit());
+            profiles.put(enemy.unit().id(), enemy.profile());
+        }
+        var battle = new RankedBattle(content.skills(), List.of(content.bandage()), content.retreatStress(),
+                new EnemyAi(profiles, Map.of()), catalog.combatFeatures(prepared));
+        var opened = battle.begin(seed, 0, name, units, foes, encounter.light(), 0,
+                encounter.sealed(), RankedBattle.Opening.NORMAL, Map.of(content.bandage().id(), content.bandages()));
+        return new Initial(new Fight(battle, opened.state()), opened);
+    }
+
+    private Map<String, Object> query(String id, String session, Fight fight, Map<?, ?> query) {
+        if ("get_view".equals(query.get("type"))) {
+            var response = envelope("view_result", id, session, fight.state);
+            response.put("view", view(fight.battle, fight.state));
+            return response;
+        }
+        var preview = fight.battle.preview(fight.state, (String) query.get("skill_id"), (String) query.get("target_id"));
+        if (preview == null) return error(id, "invalid_command", false);
+        var response = envelope("preview_result", id, session, fight.state);
+        response.put("preview", Map.of("frame", "normal", "skill_id", preview.skillId(),
+                "target_id", preview.targetId(), "hit_percent", preview.hitPercent()));
+        return response;
+    }
+
+    private Map<String, Object> view(RankedBattle battle, RankedBattle.State state) {
+        if (state.outcome() != RankedBattle.Outcome.ACTIVE) {
+            return Map.of("type", "complete", "outcome", token(state.outcome()));
+        }
+        var options = battle.options(state);
+        var fighters = new ArrayList<Map<String, Object>>();
+        for (var side : RankedBattle.Side.values()) state.living(side).forEach(unit -> fighters.add(fighter(unit)));
+        var intents = state.pendingIntents().stream().map(intent -> Map.of("enemy_id", intent.enemyId(),
+                "intent_type", intentType(skills.get(intent.action().skillId())), "skill_id", intent.action().skillId(),
+                "target_id", intent.action().targetId())).toList();
+        var actions = options.skillTargets().entrySet().stream().map(entry -> Map.of(
+                "skill_id", entry.getKey(), "target_ids", entry.getValue())).toList();
+        var items = options.itemTargets().entrySet().stream().map(entry -> Map.of("item_id", entry.getKey(),
+                "target_ids", entry.getValue(), "remaining", state.items().get(entry.getKey()))).toList();
+        Map<String, Object> retreat = options.retreatPercent() == null ? Map.of("available", false)
+                : Map.of("available", true, "chance_percent", options.retreatPercent());
+        return Map.ofEntries(Map.entry("type", "combat"), Map.entry("round", state.round()), Map.entry("frame", "normal"),
+                Map.entry("active_actor_id", state.actorId()), Map.entry("light", state.light()),
+                Map.entry("turn_order", state.order().stream().filter(id -> !state.fighter(id).dead()).toList()),
+                Map.entry("combatants", fighters), Map.entry("intents", intents), Map.entry("actions", actions),
+                Map.entry("items", items), Map.entry("move_target_ids", options.moveTargets()), Map.entry("retreat", retreat));
+    }
+
+    private static Map<String, Object> fighter(RankedBattle.Fighter unit) {
+        var conditions = unit.conditions().stream().map(status -> Map.of("status_id", token(status.status()),
+                "remaining", status.remaining(), "stacks", status.stacks())).toList();
+        return Map.of("id", unit.id(), "side", token(unit.side()), "rank", unit.rank(), "rank_size", unit.size(),
+                "hp", unit.hp(), "max_hp", unit.maxHp(), "dead", false, "last_breath", unit.lastBreath(),
+                "stress", 0, "statuses", conditions);
+    }
+
+    private static String intentType(RankedBattle.Skill skill) {
+        if (skill.target() != RankedBattle.Target.OPPONENT) return "other";
+        return skill.kind() == RankedBattle.Kind.EFFECT ? "debuff" : "attack";
+    }
+
+    private static RankedBattle.Action action(String kind, Map<?, ?> action) {
+        String target = (String) action.get("target_id");
+        return switch (kind) {
+            case "use_skill" -> new RankedBattle.UseSkill((String) action.get("skill_id"), target);
+            case "move_rank" -> new RankedBattle.Move(target);
+            case "use_item" -> new RankedBattle.UseItem((String) action.get("item_id"), target);
+            case "pass_turn" -> new RankedBattle.Pass();
+            case "retreat" -> new RankedBattle.Retreat();
+            default -> null;
+        };
+    }
+
+    private static Map<String, Object> envelope(String type, String id, String session, RankedBattle.State state) {
+        return new HashMap<>(Map.of("type", type, "request_id", id, "session_id", session,
+                "versions", VERSIONS, "revision", state.sequence()));
+    }
+
+    private static String token(Enum<?> value) { return value.name().toLowerCase(Locale.ROOT); }
+
+    private record Initial(Fight fight, RankedBattle.Accepted accepted) {}
+    private record Receipt(long revision, Map<?, ?> command, Map<String, Object> response) {}
+
+    private static final class Fight {
+        final RankedBattle battle;
+        RankedBattle.State state;
+        final Map<String, Receipt> receipts = new HashMap<>();
+        final List<Map<?, ?>> commands = new ArrayList<>();
+        final List<Map<String, Object>> events = new ArrayList<>();
+        final List<Map<String, Object>> signals = new ArrayList<>();
+
+        Fight(RankedBattle battle, RankedBattle.State state) { this.battle = battle; this.state = state; }
+        Map<String, Object> trace() {
+            return Map.of("versions", VERSIONS, "seed", state.seed(), "commands", List.copyOf(commands),
+                    "events", List.copyOf(events), "signals", List.copyOf(signals),
+                    "outcome", token(state.outcome()), "state_hash", state.hash());
+        }
+    }
+
+    static void replay(Path root, Path log) throws IOException {
+        if (!(ContentJson.read(Files.readString(log)) instanceof Map<?, ?> expected)
+                || !(expected.get("commands") instanceof List<?> commands) || commands.isEmpty()
+                || !(expected.get("seed") instanceof Long seed)) {
+            throw new IllegalArgumentException("Invalid ranked replay input");
+        }
+        var results = new ArrayList<Map<String, Object>>();
+        var wire = new WireContract(root.resolve("contracts/v2/schema.json"));
+        var session = new RankedSessions(RankedEncounterContent.load(root), wire, seed::intValue, results::add);
+        int revision = 0;
+        for (Object command : commands) {
+            var result = session.reply(Map.of("type", "command_request", "session_id", "replay", "versions", VERSIONS,
+                    "request_id", "r-" + revision, "idempotency_key", "c-" + revision,
+                    "expected_revision", revision, "command", command));
+            if (!"command_result".equals(result.get("type")) || !wire.validResponse(result)) {
+                throw new IllegalArgumentException("Ranked replay command rejected at " + revision);
+            }
+            revision++;
+        }
+        if (results.size() != 1 || !ContentJson.write(expected).equals(ContentJson.write(results.getFirst()))) {
+            throw new IllegalArgumentException("Ranked replay trace or state hash mismatch");
+        }
+        System.out.println("RANKED REPLAY MATCH " + expected.get("outcome") + " " + expected.get("state_hash"));
+    }
+}

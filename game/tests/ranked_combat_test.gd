@@ -1,0 +1,128 @@
+extends SceneTree
+
+const HUD := preload("res://scenes/ui/ranked_combat_hud.tscn")
+const SCENE := preload("res://scenes/ranked_combat.tscn")
+var _failures := 0
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	var scene := SCENE.instantiate()
+	scene.free()
+	var arena := RankedArena.new()
+	var queue := PresentationQueue.new()
+	var camera := Camera2D.new()
+	var feedback := CombatFeedback.new()
+	var hud := HUD.instantiate() as CombatHud
+	for node: Node in [arena, queue, camera, feedback, hud]:
+		root.add_child(node)
+	var view := {
+		"type": "combat", "frame": "normal", "round": 1, "active_actor_id": "knight_1", "light": 58,
+		"turn_order": ["knight_1", "barber_surgeon_2", "dustreader_3", "foe_warden", "foe_witch", "foe_guard"],
+		"combatants": [
+			_fighter("knight_1", "party", 1, 2), _fighter("barber_surgeon_2", "party", 3, 1),
+			_fighter("dustreader_3", "party", 4, 1), _fighter("foe_warden", "enemy", 1, 2),
+			_fighter("foe_witch", "enemy", 3, 1), _fighter("foe_guard", "enemy", 4, 1),
+		],
+		"intents": [{"enemy_id": "foe_warden", "intent_type": "attack", "skill_id": "bash", "target_id": "knight_1"}],
+		"actions": [{"skill_id": "knight_strike", "target_ids": ["foe_warden", "foe_witch"]}],
+		"move_target_ids": ["barber_surgeon_2"],
+		"items": [{"item_id": "bandage", "target_ids": ["knight_1"], "remaining": 2}],
+		"retreat": {"available": true, "chance_percent": 63},
+	}
+	check(arena.present(view) == OK, "Each side can render three units filling four rank slots")
+	check(arena.sprites().size() == 6, "Each two-slot combatant is one sprite with one identity")
+	var knight_before := arena.unit_position("knight_1")
+	var enemy_before := arena.unit_position("foe_warden")
+	check(knight_before.x == (RankedArena.rank_x("party", 1) + RankedArena.rank_x("party", 2)) * 0.5
+		and enemy_before.x == (RankedArena.rank_x("enemy", 1) + RankedArena.rank_x("enemy", 2)) * 0.5,
+		"Two-slot party and enemy center between the correct mirrored ranks")
+	check(arena.unit_position("dustreader_3").x == RankedArena.rank_x("party", 4)
+		and arena.unit_position("foe_guard").x == RankedArena.rank_x("enemy", 4),
+		"Last party and enemy slots remain distinct")
+	var overlap := view.duplicate(true)
+	overlap["combatants"][1]["rank"] = 2
+	check(arena.present(overlap) == ERR_INVALID_DATA and arena.unit_position("knight_1") == knight_before,
+		"An overlapping view cannot partially replace the existing formation")
+	var outside := view.duplicate(true)
+	outside["combatants"][2]["rank_size"] = 2
+	check(arena.present(outside) == ERR_INVALID_DATA, "A two-slot actor cannot overflow rank four")
+	check(feedback.attach(queue, arena.sprites(), camera) == OK and hud.attach(queue, false) == OK,
+		"Ranked battle registers HUD and feedback")
+	var file := ProjectSettings.globalize_path("res://../contracts/v2/schema.json")
+	var schema: Variant = JSON.parse_string(FileAccess.get_file_as_string(file))
+	check(schema is Dictionary, "v2 contract available for combat presenter coverage")
+	if schema is Dictionary:
+		for entry: Dictionary in schema["$defs"]["event"]["oneOf"]:
+			var type: String = entry["properties"]["type"]["const"]
+			if type not in ["run_started", "run_ended", "room_entered"]:
+				check(queue.has_presenter(type), "Registered v2 presenter " + type)
+
+	check(hud.present(view) == OK and not hud.move.disabled and not hud.items.disabled and not hud.retreat.disabled,
+		"Legal v2 movement, items and retreat are shown")
+	check(hud.retreat.tooltip_text.contains("63%"), "Retreat preview uses authoritative chance")
+	var commands: Array[Dictionary] = []
+	var previews: Array[Dictionary] = []
+	var choices: Array = []
+	hud.command_requested.connect(func(cmd: Dictionary) -> void: commands.append(cmd))
+	hud.preview_requested.connect(func(q: Dictionary) -> void: previews.append(q))
+	hud.targets_changed.connect(func(ids: Array) -> void: choices.append(ids))
+	await process_frame
+	hud.move.pressed.emit()
+	check(hud.select_target("foe_witch") == ERR_INVALID_PARAMETER, "Move does not send a non-ally target")
+	(hud.targets.get_child(0) as Button).pressed.emit()
+	hud.items.item_selected.emit(1)
+	(hud.targets.get_child(0) as Button).pressed.emit()
+	(hud.skills.get_child(0) as Button).pressed.emit()
+	check(previews == [{"type": "preview", "skill_id": "knight_strike", "target_id": "foe_warden"}],
+		"Only a skill selection requests authoritative preview")
+	check(choices.back() == ["foe_warden", "foe_witch"], "The arena receives exactly the selected skill's legal targets")
+	(hud.targets.get_child(1) as Button).pressed.emit()
+	check(commands == [
+		{"type": "move_rank", "target_id": "barber_surgeon_2"},
+		{"type": "use_item", "item_id": "bandage", "target_id": "knight_1"},
+		{"type": "use_skill", "skill_id": "knight_strike", "target_id": "foe_witch"},
+	], "Clicking through every control emits the exact appropriate envelope command")
+	hud.set_input_locked(true)
+	check(hud.move.disabled and hud.items.disabled and hud.retreat.disabled
+		and hud.select_target("foe_warden") == ERR_BUSY, "Busy HUD blocks duplicate submissions")
+	hud.set_input_locked(false)
+	var sealed := view.duplicate(true)
+	sealed["retreat"] = {"available": false}
+	sealed["move_target_ids"] = []
+	sealed["items"] = []
+	hud.present(sealed)
+	check(hud.retreat.disabled and hud.move.disabled and hud.items.disabled, "An unavailable action cannot be selected")
+
+	queue.event_applied.connect(arena.apply_event)
+	var applied: Array = []
+	queue.event_applied.connect(func(event: Dictionary) -> void: applied.append(event["type"]))
+	queue.set_fast_forward(true)
+	queue.enqueue([
+		{"type": "intent_changed", "enemy_id": "foe_warden", "skill_id": "bash", "target_id": "barber_surgeon_2"},
+		{"type": "action_resolved", "actor_id": "foe_warden", "skill_id": "bash", "target_id": "barber_surgeon_2",
+			"result": "hit", "hp_delta": -4},
+	])
+	await queue.drained
+	check(applied == ["intent_changed", "action_resolved"], "A changed intent presents ahead of attack")
+	check(arena.unit_position("knight_1") == knight_before and arena.unit_position("foe_warden") == enemy_before,
+		"Playing attack feedback never moves combatant sprites")
+	arena.apply_event({"type": "rank_changed", "unit_id": "knight_1", "from_rank": 1, "to_rank": 2})
+	check(arena.unit_position("knight_1") == RankedArena.footprint_center("party", 2, 2),
+		"An authoritative rank event moves the entire two-slot footprint")
+	print("Godot ranked combat: ", "PASS" if _failures == 0 else "FAIL")
+	quit(0 if _failures == 0 else 1)
+
+
+func _fighter(id: String, side: String, rank: int, size: int) -> Dictionary:
+	return {"id": id, "side": side, "rank": rank, "rank_size": size, "hp": 22, "max_hp": 25,
+		"stress": 0, "last_breath": false, "dead": false, "statuses": []}
+
+
+func check(valid: bool, description: String) -> void:
+	print("PASS " if valid else "FAIL ", description)
+	if not valid:
+		_failures += 1
