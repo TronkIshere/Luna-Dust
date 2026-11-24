@@ -198,7 +198,7 @@ Synchronised from the GitHub issue:
 - **Files changed:** —
 - **Tests run and results:** [PR review and exact-head validation](https://github.com/TronkIshere/Luna-Dust/pull/216#issuecomment-7115436722).
 - **AC status:** Accepted at closure. [Review and evidence](https://github.com/TronkIshere/Luna-Dust/pull/216#issuecomment-7115436722).
-- **Final interfaces and contracts:** —
+- **Final interfaces and contracts:** `DungeonGenerator.generate(seed, …)` returns a deterministic `Layout` of rooms, cells, exits and kinds from `content/p3/dungeon_chunks.json`. Consumed by the #63 expedition authority.
 - **Known limitations / remaining work:** —
 - **Blockers:** —
 - **Decisions made during execution:** —

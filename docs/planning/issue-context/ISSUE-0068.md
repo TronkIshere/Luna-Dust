@@ -168,7 +168,7 @@ Synchronised from the GitHub issue:
 - **Files changed:** —
 - **Tests run and results:** [PR review and exact-head validation](https://github.com/TronkIshere/Luna-Dust/pull/215#issuecomment-7115333590).
 - **AC status:** Accepted at closure. [Review and evidence](https://github.com/TronkIshere/Luna-Dust/pull/215#issuecomment-7115333590).
-- **Final interfaces and contracts:** —
+- **Final interfaces and contracts:** `PlaytestLog.start(directory)` and `record(kind, data)` write opt-in JSON Lines in the [schema](../phases/evidence/P3_PLAYTEST_LOG_SCHEMA.json). The Expedition records the loop since #70.
 - **Known limitations / remaining work:** —
 - **Blockers:** —
 - **Decisions made during execution:** —

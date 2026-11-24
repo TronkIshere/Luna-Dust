@@ -194,7 +194,7 @@ Synchronised from the GitHub issue:
 - **Files changed:** —
 - **Tests run and results:** [PR review and exact-head validation](https://github.com/TronkIshere/Luna-Dust/pull/217#issuecomment-7123128953).
 - **AC status:** Accepted at closure. [Review and evidence](https://github.com/TronkIshere/Luna-Dust/pull/217#issuecomment-7123128953).
-- **Final interfaces and contracts:** —
+- **Final interfaces and contracts:** `SanctuaryScreen`: `present_hub`, `present_settlement`, `present_memorial` (and `present_company` since #70), with signals `hub_action_requested` and `embark_requested`. The screen presents only and the session owns acceptance.
 - **Known limitations / remaining work:** —
 - **Blockers:** —
 - **Decisions made during execution:** —
