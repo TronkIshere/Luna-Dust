@@ -51,7 +51,7 @@ public final class StressMind {
         RESTLESS_NIGHT(0, 100, Trigger.STRAIN), ISOLATION(0, 100, Trigger.STRAIN),
         OATH_WARD_DIED(25, Trigger.LOSS), OATH_WARD_PROTECTED(-15, Trigger.RELIEF),
         CHARACTER_TRAIT(-100, 100, Trigger.STRAIN), AUTHORED_EVENT(-100, 100, Trigger.STRAIN),
-        KINDLED(-5, Trigger.RELIEF);
+        KINDLED(-5, Trigger.RELIEF), RECOVERED_GEAR(5, Trigger.LOSS);
 
         private final int minimum;
         private final int maximum;

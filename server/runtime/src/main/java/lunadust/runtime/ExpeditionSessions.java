@@ -3,6 +3,7 @@ package lunadust.runtime;
 import lunadust.content.ContentJson;
 import lunadust.rules.CharacterCombat;
 import lunadust.rules.DungeonGenerator;
+import lunadust.rules.ExpeditionConsequences;
 import lunadust.rules.Exploration;
 import lunadust.rules.RankedBattle;
 import lunadust.rules.StressMind;
@@ -40,17 +41,25 @@ final class ExpeditionSessions {
     private final SessionAuthority.ModifierSource modifier;
     private final IntSupplier seeds;
     private final Consumer<Map<String, Object>> record;
+    private final LocalSettlement settlement;
     private final Map<String, Run> sessions = new HashMap<>();
 
     ExpeditionSessions(ExpeditionContent content, RankedSessions ranked, WireContract wire,
                        SessionAuthority.ModifierSource modifier, IntSupplier seeds,
                        Consumer<Map<String, Object>> record) {
+        this(content, ranked, wire, modifier, seeds, record, new LocalSettlement(null));
+    }
+
+    ExpeditionSessions(ExpeditionContent content, RankedSessions ranked, WireContract wire,
+                       SessionAuthority.ModifierSource modifier, IntSupplier seeds,
+                       Consumer<Map<String, Object>> record, LocalSettlement settlement) {
         this.content = content;
         this.ranked = ranked;
         this.wire = wire;
         this.modifier = modifier;
         this.seeds = seeds;
         this.record = record;
+        this.settlement = settlement;
     }
 
     synchronized Map<String, Object> reply(Object payload) {
@@ -61,7 +70,17 @@ final class ExpeditionSessions {
         String session = (String) request.get("session_id");
         Run run = sessions.get(session);
         if ("query_request".equals(request.get("type"))) {
-            return run == null ? error(id, "unknown_session", false) : query(id, session, run, (Map<?, ?>) request.get("query"));
+            var query = (Map<?, ?>) request.get("query");
+            if ("get_sanctuary".equals(query.get("type"))) {
+                try {
+                    var response = envelope("view_result", id, session, run == null ? 0 : run.revision);
+                    response.put("view", settlement.sanctuary());
+                    return wire.validResponse(response) ? response : error(id, "temporarily_unavailable", true);
+                } catch (IOException unavailable) {
+                    return error(id, "temporarily_unavailable", true);
+                }
+            }
+            return run == null ? error(id, "unknown_session", false) : query(id, session, run, query);
         }
         String key = (String) request.get("idempotency_key");
         long expected = ((Number) request.get("expected_revision")).longValue();
@@ -84,11 +103,16 @@ final class ExpeditionSessions {
             }
             WorldModifier pinned;
             try {
+                if (settlement.contains(session)) return rejection(id, new Rejected("expedition_already_settled", false));
+            } catch (IOException unavailable) {
+                return error(id, "temporarily_unavailable", true);
+            }
+            try {
                 pinned = modifier.load();
             } catch (IOException | IllegalArgumentException invalidModifier) {
                 return error(id, "invalid_command", false);
             }
-            run = start(roles, seeds.getAsInt(), pinned);
+            run = start(session, roles, seeds.getAsInt(), pinned);
             accepted = new Transition(run.snapshot, List.of(Map.of("type", "run_started", "room_id", run.layout.entry())));
         } else {
             if (run == null) return error(id, "unknown_session", false);
@@ -102,6 +126,13 @@ final class ExpeditionSessions {
         response.put("view", view(run, accepted.snapshot()));
         response.put("events", accepted.events());
         if (!wire.validResponse(response)) throw new IllegalStateException("Invalid expedition authority projection");
+        if (accepted.snapshot().settlement() != null) {
+            try {
+                settlement.settle(session, accepted.snapshot().settlement());
+            } catch (IOException unavailable) {
+                return error(id, "temporarily_unavailable", true);
+            }
+        }
         run.revision = revision;
         run.snapshot = accepted.snapshot();
         run.commands.add(Map.copyOf(command));
@@ -112,7 +143,7 @@ final class ExpeditionSessions {
         return response;
     }
 
-    private Run start(List<?> roles, int seed, WorldModifier pinned) {
+    private Run start(String session, List<?> roles, int seed, WorldModifier pinned) {
         var layout = content.generator().generate(seed, true, true);
         var exploration = new Exploration(layout, content.features(layout, seed));
         var party = ranked.prepare(roles, seed);
@@ -122,13 +153,16 @@ final class ExpeditionSessions {
         var started = exploration.start(seed, content.light(), pinned.decay(), members, content.supplies());
         var minds = new TreeMap<String, StressMind.State>();
         members.forEach(member -> minds.put(member.id(), StressMind.initial(member.stress())));
-        return new Run(exploration, layout, pinned, party, new Snapshot(started, null, Map.copyOf(minds), 0));
+        var consequences = ExpeditionConsequences.embark(session, party.roster());
+        return new Run(exploration, layout, pinned, party, new Snapshot(started, null, Map.copyOf(minds), 0,
+                consequences, null));
     }
 
     private Step advance(Run run, String kind, Map<?, ?> command) {
         var state = run.snapshot.exploration();
         if (state.ending() != null) return new Rejected("expedition_ended", false);
         var fight = run.snapshot.fight();
+        var consequences = run.snapshot.consequences();
         var mind = new ExpeditionMind(run.party.minds(), run.snapshot.minds(), run.snapshot.revealedThrough());
         if (fight != null) {
             var action = RankedSessions.action(kind, command);
@@ -136,20 +170,43 @@ final class ExpeditionSessions {
             if (!(fight.engine().command(fight.state(), action, mind) instanceof RankedBattle.Accepted accepted)) {
                 return Rejected.INVALID;
             }
-            return acceptBattle(run, state, fight.engine(), accepted, mind, List.of());
+            return acceptBattle(run, state, fight.engine(), accepted, mind, consequences, List.of());
         }
         var action = explorationCommand(kind, command);
+        Map<String, Object> recovered = null;
+        if ("recover_gear".equals(kind)) {
+            String member = (String) command.get("member_id");
+            String item = (String) command.get("item_id");
+            try {
+                var recovery = ExpeditionConsequences.recover(consequences, state.roomId(), member, item, state.pack());
+                consequences = recovery.run();
+                action = new Exploration.RecoverGear(member, item, recovery.stressCost());
+                recovered = Map.of("type", "gear_recovered", "member_id", member, "item_id", item);
+            } catch (ExpeditionConsequences.RuleError failure) {
+                return new Rejected(failure.code(), "pack_full".equals(failure.code()));
+            }
+        }
         if (action == null) return Rejected.INVALID;
         var result = run.engine.apply(state, action, mind);
         if (result instanceof Exploration.Rejected failure) return new Rejected(failure.code(), failure.retryable());
         var accepted = (Exploration.Accepted) result;
         var events = project(accepted.events());
+        if (recovered != null) events.add(recovered);
         var next = accepted.state();
-        if (next.pendingEncounter() == null) return new Transition(snapshot(next, null, mind), events);
-        return openBattle(run, next, mind, events);
+        for (var event : accepted.events()) {
+            if ("member_died".equals(event.kind())) {
+                consequences = ExpeditionConsequences.recordDeath(consequences, (String) event.data().get("member_id"),
+                        (String) event.data().get("source"), (String) event.data().get("room_id"), null);
+            }
+        }
+        if (next.pendingEncounter() == null) {
+            return new Transition(snapshot(next, null, mind, consequences, accepted.packBeforeEnding()), events);
+        }
+        return openBattle(run, next, mind, consequences, events);
     }
 
-    private Transition openBattle(Run run, Exploration.State next, ExpeditionMind mind, List<Map<String, Object>> events) {
+    private Transition openBattle(Run run, Exploration.State next, ExpeditionMind mind,
+                                  ExpeditionConsequences.Run consequences, List<Map<String, Object>> events) {
         var encounter = next.pendingEncounter();
         var baseline = new HashMap<String, RankedBattle.Unit>();
         run.party.units().forEach(unit -> baseline.put(unit.id(), unit));
@@ -172,14 +229,21 @@ final class ExpeditionSessions {
         mind.startBattle();
         var opened = setup.battle().begin(next.seed(), next.sequence(), encounter.id(), deployed, setup.enemies(), next.light(),
                 retreatAdjustment, encounter.sealed(), encounter.opening(), Map.of("bandage", bandages), mind);
-        return acceptBattle(run, next, setup.battle(), opened, mind, events);
+        return acceptBattle(run, next, setup.battle(), opened, mind, consequences, events);
     }
 
     private Transition acceptBattle(Run run, Exploration.State state, RankedBattle engine, RankedBattle.Accepted accepted,
-                                    ExpeditionMind mind, List<Map<String, Object>> before) {
+                                    ExpeditionMind mind, ExpeditionConsequences.Run consequences, List<Map<String, Object>> before) {
         var battle = accepted.state();
         var events = new ArrayList<>(before);
-        var next = snapshot(state, new Fight(engine, battle), mind);
+        String battleId = "battle-" + state.sequence();
+        for (var event : accepted.events()) {
+            if ("unit_died".equals(event.get("type")) && run.party.minds().containsKey(event.get("unit_id"))) {
+                consequences = ExpeditionConsequences.recordDeath(consequences, (String) event.get("unit_id"),
+                        "combat", state.roomId(), battleId);
+            }
+        }
+        var next = snapshot(state, new Fight(engine, battle), mind, consequences, List.of());
         // Projections publish the current intents. An intermediate reroll has no separate visibility grant.
         boolean fullIntents = state.lightBand().showsFullIntent() && battle.outcome() == RankedBattle.Outcome.ACTIVE
                 && projection(run, next).frame() == StressMind.Frame.NORMAL
@@ -198,12 +262,15 @@ final class ExpeditionSessions {
             case VICTORY -> Exploration.BattleOutcome.VICTORY;
             case ACTIVE -> throw new IllegalStateException("Cannot settle an active battle");
         };
+        if (outcome == Exploration.BattleOutcome.VICTORY) {
+            consequences = ExpeditionConsequences.recordVictory(consequences, battleId);
+        }
         var handoff = new Exploration.ResolveBattle(outcome, members, battle.light(), pack, battle.sequence());
         if (!(run.engine.apply(state, handoff) instanceof Exploration.Accepted resolved)) {
             throw new IllegalStateException("Invalid internal ranked expedition handoff");
         }
         events.addAll(project(resolved.events()));
-        return new Transition(snapshot(resolved.state(), null, mind), events);
+        return new Transition(snapshot(resolved.state(), null, mind, consequences, resolved.packBeforeEnding()), events);
     }
 
     private static CharacterCombat liveOaths(CharacterCombat original, List<RankedBattle.Unit> deployed) {
@@ -214,8 +281,15 @@ final class ExpeditionSessions {
         return new CharacterCombat(perks, original.skillRules());
     }
 
-    private static Snapshot snapshot(Exploration.State state, Fight fight, ExpeditionMind mind) {
-        return new Snapshot(state, fight, mind.snapshot(), mind.revealedThrough());
+    private static Snapshot snapshot(Exploration.State state, Fight fight, ExpeditionMind mind,
+                                     ExpeditionConsequences.Run consequences, List<Exploration.PackItem> endingPack) {
+        Map<String, Object> receipt = null;
+        if (state.ending() != null) {
+            var settled = ExpeditionConsequences.settle(ExpeditionConsequences.Home.empty(), consequences,
+                    state.ending(), endingPack, List.of());
+            receipt = receiptView(settled.receipt());
+        }
+        return new Snapshot(state, fight, mind.snapshot(), mind.revealedThrough(), consequences, receipt);
     }
 
     private static List<Exploration.Member> battleParty(Exploration.State state, RankedBattle.State battle,
@@ -320,17 +394,49 @@ final class ExpeditionSessions {
             return view;
         }
         if (state.ending() != null) return Map.of("type", "complete", "outcome", outcome(state.ending()),
-                "ending", token(state.ending()), "reward", token(state.ending().reward()), "pack", packView(state.pack()));
+                "ending", token(state.ending()), "reward", token(state.ending().reward()), "pack", packView(state.pack()),
+                "settlement", snapshot.settlement());
         var room = run.layout.rooms().get(state.roomId());
         long living = state.party().stream().filter(member -> !member.dead()).count();
+        var fallen = run.engine.availableActions(state).contains("desperate_retreat")
+                ? ExpeditionConsequences.recoverable(snapshot.consequences(), state.roomId()) : List.<ExpeditionConsequences.Fallen>of();
+        var actions = new ArrayList<>(run.engine.availableActions(state));
+        if (!fallen.isEmpty()) actions.add("recover_gear");
         var expedition = Map.of("light_band", token(state.lightBand()), "room_template", room.template(),
-                "feature", run.engine.visibleFeature(state), "actions", List.copyOf(run.engine.availableActions(state)),
+                "feature", run.engine.visibleFeature(state), "actions", List.copyOf(actions),
                 "party", state.party().stream().filter(member -> !member.dead()).map(member -> Map.of("id", member.id(), "hp", member.hp(),
                         "max_hp", member.maxHp(), "stress", member.stress())).toList(), "pack", packView(state.pack()),
                 "hunger", Map.of("rooms_until_meal", 6 - state.transitions() % 6, "rations_required", (living + 1) / 2),
-                "map", knownMap(run.layout, state));
+                "map", knownMap(run.layout, state), "fallen_gear", fallen.stream().map(item -> gearView(item.gear(), item.memberId())).toList());
         return Map.of("type", "exploration", "room_id", state.roomId(), "light", state.light(), "encounters", List.of(),
                 "exits", List.copyOf(run.engine.visibleExits(state).keySet()), "expedition", expedition);
+    }
+
+    private static Map<String, Object> receiptView(ExpeditionConsequences.Receipt receipt) {
+        return Map.ofEntries(Map.entry("ending", token(receipt.ending())), Map.entry("dust_awarded", receipt.lunaDustGained()),
+                Map.entry("deaths", receipt.memorials().stream().map(death -> Map.of("character", death.name(),
+                        "member_id", death.memberId(), "portrait", death.portrait(), "history", death.history(),
+                        "cause", death.cause(), "place", death.roomId(), "epitaph", death.epitaph())).toList()),
+                Map.entry("burns", receipt.tombstones().stream().map(ExpeditionSessions::burnView).toList()),
+                Map.entry("secured_loot", receipt.securedLoot().stream().map(Exploration.PackItem::id).toList()),
+                Map.entry("forfeited_loot", receipt.forfeitedLoot().stream().map(Exploration.PackItem::id).toList()),
+                Map.entry("returned_pack", packView(receipt.returnedPack())),
+                Map.entry("recovered_gear", receipt.recoveredGear().stream().map(gear ->
+                        Map.of("id", gear.id(), "template_id", gear.templateId())).toList()),
+                Map.entry("equipped_gear", receipt.survivors().stream().flatMap(member -> member.loadout().stream().map(gear ->
+                        gearView(gear, member.id()))).toList()),
+                Map.entry("survivors", receipt.survivors().stream().map(ExpeditionConsequences.Member::id).toList()));
+    }
+
+    private static Map<String, String> gearView(ExpeditionConsequences.Gear gear, String member) {
+        return Map.of("id", gear.id(), "template_id", gear.templateId(), "member_id", member);
+    }
+
+    private static Map<String, Object> burnView(ExpeditionConsequences.Tombstone burn) {
+        var row = new HashMap<String, Object>(Map.of("item", burn.templateId(), "item_id", burn.itemId(),
+                "source", token(burn.source()), "quantity", burn.quantity()));
+        if (burn.memberId() != null) row.put("member_id", burn.memberId());
+        return Map.copyOf(row);
     }
 
     private StressMind.Projection projection(Run run, Snapshot snapshot) {
@@ -389,7 +495,7 @@ final class ExpeditionSessions {
         static final Rejected INVALID = new Rejected(null, false);
     }
     private record Snapshot(Exploration.State exploration, Fight fight, Map<String, StressMind.State> minds,
-                            int revealedThrough) {}
+                            int revealedThrough, ExpeditionConsequences.Run consequences, Map<String, Object> settlement) {}
     private record Fight(RankedBattle engine, RankedBattle.State state) {}
     private record Receipt(long revision, Map<?, ?> command, Map<String, Object> response) {}
 
@@ -419,7 +525,7 @@ final class ExpeditionSessions {
                     "modifier", modifier.snapshot(), "ending", token(state.ending()), "outcome", outcome(state.ending()),
                     "state_hash", digest(state.hash() + "\n" + ContentJson.write(modifier.snapshot())
                             + "\n" + party.units() + "\n" + party.features() + "\n" + new TreeMap<>(party.minds())
-                            + "\n" + new TreeMap<>(snapshot.minds())));
+                            + "\n" + new TreeMap<>(snapshot.minds()) + "\n" + ContentJson.write(snapshot.settlement())));
         }
     }
 

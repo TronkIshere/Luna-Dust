@@ -38,3 +38,9 @@ The expedition completion view adds `ending`, `reward` and the retained `pack`. 
 The expedition sends `stress_changed`, `stress_break`, `stress_tic` and `stress_collapse`. A break carries the triggering source and one public result, either an affliction or a clarity. Collapse uses the existing HP and Last Breath events. The player-visible view carries stress, while Temperament, seeded rolls and effect selection stay with Java.
 
 The combat view and skill preview use the same frame. A fractured view can replace one enemy's intent type and omit its true skill and target. Attacks on Last Breath allies still show their real target, including when Guard redirects a hit. A reveal skill or Lucid clarity restores reliable intent. #65 uses these cues for the fractured frame, plain accessibility label and break presentation.
+
+## Local consequences and settlement, #66
+
+After the party wins the fight where an ally died, the exploration view can list that ally's `fallen_gear` in the room. `recover_gear(member_id, item_id)` takes one pack slot, applies a base cost of five stress and emits `gear_recovered`. The authority rejects attempts by dead members, gear the survivor cannot recover and a full pack.
+
+The completed Expedition carries a `settlement` receipt with awarded Luna Dust, survivors and equipped gear, returned supplies, recovered gear, loot, deaths and Chronicle tombstones. `get_sanctuary` on the expedition endpoint reads the local Week, Dust balance and durable receipts in settlement order. Member and item identifiers in receipts are scoped to their expedition. Prototype rewards are 24 Dust for full extraction, 8 for partial extraction and 0 for retreat or wipe. Every accepted settlement advances one Week from Week 1. A duplicate receipt does not advance either counter.

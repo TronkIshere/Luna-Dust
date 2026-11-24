@@ -11,6 +11,7 @@ const MAP_VIEW := preload("res://src/ui/exploration_minimap.gd")
 const ACTION_LABELS := {
 	"interact": "Interact", "approach": "Approach", "avoid": "Avoid", "camp": "Camp",
 	"discard": "Discard", "use_oil": "Use oil", "extract": "Extract", "desperate_retreat": "Retreat",
+	"recover_gear": "Recover",
 }
 const PROMPTS := {
 	"none": "Walk or run to a doorway.", "curio": "Choose a member to search the curio. A suitable supply guarantees success.",
@@ -23,6 +24,7 @@ const ITEM_COLORS := {
 }
 # Required fields and their shapes for the exploration events shared by the projectors.
 const EVENT_TYPES := {
+	"gear_recovered": {"member_id": "id", "item_id": "id"},
 	"room_entered": {"room_id": "id"},
 	"light_changed": {"light": "light", "delta": "integer", "band": "band"},
 	"stress_changed": {"member_id": "id", "stress": "light", "delta": "integer", "source": "id"},
@@ -55,6 +57,7 @@ const EVENT_TYPES := {
 var _actions: Array = []
 var _party: Array = []
 var _pack: Array = []
+var _fallen_gear: Array = []
 var _feature := ""
 var _selected_slot := -1
 var _input_locked := false
@@ -105,6 +108,7 @@ func present(view: Dictionary) -> Error:
 	_actions = data["actions"].duplicate()
 	_party = data["party"].duplicate(true)
 	_pack = data["pack"].duplicate(true)
+	_fallen_gear = data.get("fallen_gear", []).duplicate(true)
 	_feature = data["feature"]
 	if not same_pack:
 		_selected_slot = -1
@@ -118,7 +122,7 @@ func present(view: Dictionary) -> Error:
 	var meals := int(hunger["rooms_until_meal"])
 	var required := int(hunger["rations_required"])
 	(%Meal as Label).text = "Meal in %d room%s  ·  %d ration%s" % [meals, "" if meals == 1 else "s", required, "" if required == 1 else "s"]
-	(%Prompt as Label).text = PROMPTS[_feature]
+	(%Prompt as Label).text = PROMPTS[_feature] if _fallen_gear.is_empty() else "Recover Fallen gear using one pack slot and gaining stress."
 	_minimap.present(data["map"], view["room_id"])
 	_show_recent()
 	_show_pack()
@@ -151,6 +155,7 @@ func reset_expedition() -> void:
 	_actions.clear()
 	_party.clear()
 	_pack.clear()
+	_fallen_gear.clear()
 	_feature = ""
 	_selected_slot = -1
 	_history.clear()
@@ -174,7 +179,7 @@ func request_action(action: String) -> Error:
 	if action not in _actions or action not in ACTION_LABELS:
 		return ERR_UNAVAILABLE
 	var request := {"type": action}
-	if action in ["interact", "approach", "avoid", "camp"]:
+	if action in ["interact", "approach", "avoid", "camp", "recover_gear"]:
 		var member := _selected_value(_members)
 		if member.is_empty():
 			return ERR_UNCONFIGURED
@@ -188,6 +193,11 @@ func request_action(action: String) -> Error:
 		if skill.is_empty():
 			return ERR_UNCONFIGURED
 		request["skill"] = skill
+	if action == "recover_gear":
+		var gear := _selected_value(_options)
+		if gear.is_empty():
+			return ERR_UNCONFIGURED
+		request["item_id"] = gear
 	if action == "discard":
 		if _selected_slot < 0 or _selected_slot >= _pack.size():
 			return ERR_UNCONFIGURED
@@ -228,7 +238,7 @@ func _select_slot(index: int) -> void:
 func _show_choices(member: String, option: String) -> void:
 	for action: String in _buttons:
 		_buttons[action].visible = action in _actions
-	_members.visible = "interact" in _actions or "approach" in _actions or "avoid" in _actions or "camp" in _actions
+	_members.visible = "interact" in _actions or "approach" in _actions or "avoid" in _actions or "camp" in _actions or "recover_gear" in _actions
 	_members.clear()
 	for value: Dictionary in _party:
 		_add_choice(_members, _display(value["id"]), value["id"])
@@ -251,6 +261,11 @@ func _show_choices(member: String, option: String) -> void:
 		_options.tooltip_text = "Tend adds healing. Comfort reduces more stress."
 		_add_choice(_options, "Tend", "tend")
 		_add_choice(_options, "Comfort", "comfort")
+	elif not _fallen_gear.is_empty():
+		_options.visible = true
+		_options.tooltip_text = "Choose the Fallen gear to take back."
+		for gear: Dictionary in _fallen_gear:
+			_add_choice(_options, _display(gear["template_id"]), gear["id"])
 	_choose(_options, option)
 
 
@@ -313,6 +328,7 @@ static func _valid_field(value: Variant, shape: String) -> bool:
 
 static func _event_text(event: Dictionary) -> String:
 	match event["type"]:
+		"gear_recovered": return "%s recovers %s." % [_display(event["member_id"]), _display(event["item_id"])]
 		"room_entered": return "Entered %s." % _display(event["room_id"])
 		"light_changed": return "Lantern light %d / 100 · %s." % [int(event["light"]), _display(event["band"])]
 		"stress_changed": return "%s · Stress %d (%s)." % [_display(event["member_id"]), int(event["stress"]), _display(event["source"])]

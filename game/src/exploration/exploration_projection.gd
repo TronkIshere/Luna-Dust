@@ -3,7 +3,7 @@ extends RefCounted
 
 const BANDS := ["bright", "dim", "dark", "pitch"]
 const FEATURES := ["none", "curio", "trap", "encounter", "treasure", "camp", "authored_event", "objective"]
-const ACTIONS := ["move", "interact", "approach", "avoid", "camp", "discard", "use_oil", "extract", "desperate_retreat"]
+const ACTIONS := ["move", "interact", "approach", "avoid", "camp", "discard", "use_oil", "extract", "desperate_retreat", "recover_gear"]
 const DIRECTIONS := ["north", "east", "south", "west"]
 const ITEM_KINDS := ["supply", "found_loot", "recovered_gear"]
 const PACK_CAPACITY := 16
@@ -27,6 +27,12 @@ static func valid(view: Dictionary) -> bool:
 	var hunger: Variant = data.get("hunger")
 	if not hunger is Dictionary or not is_integer(hunger.get("rooms_until_meal"), 1, 6) or not is_integer(hunger.get("rations_required"), 0, 2):
 		return false
+	var fallen: Variant = data.get("fallen_gear", [])
+	if not fallen is Array or ("recover_gear" in data["actions"]) != (not fallen.is_empty()):
+		return false
+	for gear: Variant in fallen:
+		if not gear is Dictionary or not is_id(gear.get("id")) or not is_id(gear.get("template_id")) or not is_id(gear.get("member_id")):
+			return false
 	return _valid_party(data.get("party")) and _valid_pack(data.get("pack")) and _valid_map(data.get("map"), view["room_id"])
 
 

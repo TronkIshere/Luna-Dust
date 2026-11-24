@@ -69,6 +69,17 @@ func run() -> void:
 		"Interaction and the sixteenth slot emit intent using authority IDs")
 	check(hud.request_action("extract") == ERR_UNAVAILABLE and requested.size() == 2,
 		"Unavailable action cannot be emitted")
+	var recovery := view.duplicate(true)
+	recovery["expedition"]["feature"] = "none"
+	recovery["expedition"]["actions"] = ["move", "recover_gear"]
+	recovery["expedition"]["fallen_gear"] = [{"id": "knight_1.weapon", "template_id": "iron_sword", "member_id": "knight_1"}]
+	check(hud.present(recovery) == OK and room.present(recovery) == OK, "Won fight projects Fallen gear")
+	(actions.get_node("RecoverGear") as Button).pressed.emit()
+	check(requested.back() == {"type": "recover_gear", "member_id": "scout", "item_id": "knight_1.weapon"},
+		"Recovery control emits the selected member and gear IDs")
+	check(hud.present_events([{"type": "gear_recovered", "member_id": "scout", "item_id": "knight_1.weapon"}]) == OK,
+		"Recovered gear event is presented")
+	hud.present(view)
 
 	var expected: Array[String] = SHARED_EVENTS.duplicate()
 	for entry: Dictionary in schemas["$defs"]["event"]["oneOf"]:

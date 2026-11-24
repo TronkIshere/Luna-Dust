@@ -97,12 +97,14 @@ def java_step():
             and sh(['java', '-cp', str(output), 'lunadust.rules.ExplorationTest',
                     str(server / 'rules' / 'src' / 'test' / 'fixtures' / 'exploration-golden.tsv')])
             and sh(['java', '-cp', str(output), 'lunadust.rules.StressMindTest'])
+            and sh(['java', '-cp', str(output), 'lunadust.rules.ExpeditionConsequencesTest'])
             and sh(['java', '-cp', str(output), 'lunadust.content.ContentCatalogTest', *content_tests, *hashes])
             and sh(['java', '-cp', str(output), 'lunadust.wire.WireContractTest', *wire_tests])
             and sh(['java', '-cp', str(output), 'lunadust.runtime.SessionAuthorityTest',
                     str(CONTENT), str(SCHEMAS[1])])
             and sh(['java', '-cp', str(output), 'lunadust.runtime.RankedSessionsTest', ROOT])
-            and sh(['java', '-cp', str(output), 'lunadust.runtime.ExpeditionSessionsTest', ROOT]))
+            and sh(['java', '-cp', str(output), 'lunadust.runtime.ExpeditionSessionsTest', ROOT])
+            and sh(['java', '-cp', str(output), 'lunadust.runtime.SettlementRuntimeTest', ROOT]))
 
 
 def godot_step():
