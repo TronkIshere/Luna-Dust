@@ -50,7 +50,25 @@ func _run() -> void:
 		good = commands[0] == {"type": "embark",
 			"party": [{"rank": 1, "character_id": "scout"}, {"rank": 2, "character_id": "medic"},
 				{"rank": 3, "character_id": "guard"}, {"rank": 4, "character_id": "tinker"}],
-			"supplies": [{"id": "rations", "quantity": 3}]} and good
+			"supplies": [{"id": "rations", "quantity": 3}], "tier": "easy"} and good
+
+	# #235: a difficulty choice, and sending a recruit away.
+	var tiers := [{"id": "easy", "label": "Easy"}, {"id": "hard", "label": "Hard"}]
+	good = screen.present_hub(hub.merged({"tiers": [{"id": "easy"}]})) == ERR_INVALID_DATA and good
+	good = screen.present_hub(hub.merged({"dismiss": [{"id": ""}]})) == ERR_INVALID_DATA and good
+	good = screen.present_hub(hub.merged({"tiers": tiers, "dismiss": [{"id": "scout", "label": "Send away scout"}]})) == OK and good
+	good = screen.ranks.get_child_count() == 5 and screen.rank_menus().size() == 4 and good
+	good = screen.recruits.get_child_count() == 2 and good
+	actions.clear()
+	(screen.recruits.get_child(1) as Button).pressed.emit()
+	good = actions == [{"type": "dismiss", "id": "scout"}] and good
+	good = screen.select_tier("hard") and not screen.select_tier("hell") and screen.selected_tier() == "hard" and good
+	commands.clear()
+	screen.rank_menus()[0].select(1)
+	screen.set_embark_pending(false)
+	screen.embark.pressed.emit()
+	good = commands.size() == 1 and commands[0]["tier"] == "hard" and good
+	good = screen.present_hub(hub.merged({"tiers": tiers})) == OK and screen.selected_tier() == "hard" and good
 
 	var record := {"character": "Scout", "cause": "Claw", "place": "Crypt"}
 	var settlement := {"deaths": [record], "burns": [{"id": "lantern", "quantity": 1}],

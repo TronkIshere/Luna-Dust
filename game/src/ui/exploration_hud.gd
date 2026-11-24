@@ -22,6 +22,12 @@ const PROMPTS := {
 const ITEM_COLORS := {
 	"supply": Color("#a3c2be"), "found_loot": Color("#edc482"), "recovered_gear": Color("#c7addd"),
 }
+# Placeholder fear barks for a member sent on a tier they fear (#235). The writing team owns the final voice.
+const FEAR_LINES := {
+	"fear_1": "This is beyond me. I'll go, but I won't like it.",
+	"fear_2": "My hands won't stop shaking.",
+	"fear_3": "If I don't come back, remember my name.",
+}
 # Required fields and their shapes for the exploration events shared by the projectors.
 const EVENT_TYPES := {
 	"gear_recovered": {"member_id": "id", "item_id": "id"},
@@ -34,6 +40,7 @@ const EVENT_TYPES := {
 	"last_breath_ended": {"unit_id": "id"},
 	"deathblow": {"member_id": "id", "survived": "bool", "source": "id"},
 	"unit_died": {"unit_id": "id"},
+	"fear_spoken": {"member_id": "id", "line_id": "id"},
 	"hidden_exit_found": {"room_id": "id", "destination": "id"},
 	"pack_changed": {"used_slots": "slots", "capacity": "capacity"},
 	"curio_resolved": {"room_id": "id", "member_id": "id", "success": "bool", "used_supply": "bool"},
@@ -338,6 +345,7 @@ static func _event_text(event: Dictionary) -> String:
 		"last_breath_ended": return "%s pulled back from Last Breath." % _display(event["unit_id"])
 		"deathblow": return "%s %s a deathblow." % [_display(event["member_id"]), "survived" if event["survived"] else "suffered"]
 		"unit_died": return "%s died." % _display(event["unit_id"])
+		"fear_spoken": return "%s: \"%s\"" % [_display(event["member_id"]), FEAR_LINES.get(event["line_id"], "...")]
 		"hidden_exit_found": return "Discovered a hidden exit."
 		"pack_changed": return "Pack · %d / %d slots used." % [int(event["used_slots"]), int(event["capacity"])]
 		"curio_resolved": return "Searched the curio %s." % ("successfully" if event["success"] else "without success")

@@ -23,7 +23,11 @@ public final class ExpeditionSimulator {
     private final WireContract wire;
     private final WorldModifier modifier;
 
+    /** Optional fixed difficulty tier (#235), from {@code -Dlunadust.tier}. Unset keeps single runs on Easy. */
+    private static final String TIER = System.getProperty("lunadust.tier");
+
     private ExpeditionSimulator(Path root) throws IOException {
+        if (TIER != null && !ExpeditionContent.TIERS.contains(TIER)) throw new IllegalArgumentException("Unknown tier: " + TIER);
         wire = new WireContract(root.resolve("contracts/v2/schema.json"));
         var catalogue = RankedEncounterContent.load(root);
         ranked = new RankedSessions(catalogue, wire, () -> 0, ignored -> {});
@@ -59,7 +63,7 @@ public final class ExpeditionSimulator {
             }
             reports.add(total.report(RankedSessions.token(agent), runs, HexFormat.of().formatHex(digest.digest())));
         }
-        System.out.println(ContentJson.write(Map.of("first_seed", first, "last_seed", last,
+        System.out.println(ContentJson.write(Map.of("first_seed", first, "last_seed", last, "tier", TIER == null ? "easy" : TIER,
                 "party", ROLES, "modifier", sim.modifier.snapshot(), "agents", reports)));
     }
 
@@ -74,8 +78,10 @@ public final class ExpeditionSimulator {
     private Result play(Agent agent, int seed) {
         var traces = new ArrayList<Map<String, Object>>(1);
         var sessions = new ExpeditionSessions(content, ranked, wire, () -> modifier, () -> seed, traces::add);
-        return run(agent, sessions, "simulation", Map.of("type", "start_run", "scenario_id", "expedition",
-                "party_roles", ROLES), traces);
+        var start = new java.util.HashMap<String, Object>(Map.of("type", "start_run", "scenario_id", "expedition",
+                "party_roles", ROLES));
+        if (TIER != null) start.put("tier", TIER);
+        return run(agent, sessions, "simulation", Map.copyOf(start), traces);
     }
 
     private Result run(Agent agent, ExpeditionSessions sessions, String session, Map<String, Object> start,
@@ -117,6 +123,7 @@ public final class ExpeditionSimulator {
             var total = new Totals();
             var digest = traceDigest();
             var firstDeath = new TreeMap<String, Integer>();
+            var tiers = new TreeMap<String, Integer>();
             int deployed = 0;
             int breaks = 0;
             for (int company = 0; company < companies; company++) {
@@ -127,9 +134,11 @@ public final class ExpeditionSimulator {
                 String died = "none";
                 for (int index = 0; index < expeditions; index++) {
                     seed[0] = Math.addExact(first, company * expeditions + index);
-                    var party = sim.muster(agent, sessions);
+                    var hub = sim.muster(agent, sessions);
+                    var party = hub.ids();
                     var result = sim.run(agent, sessions, "company-" + company + "-" + index, Map.of("type", "start_run",
-                            "scenario_id", "expedition", "party_ids", party), traces);
+                            "scenario_id", "expedition", "party_ids", party, "tier", hub.tier()), traces);
+                    tiers.merge(hub.tier(), 1, Integer::sum);
                     total.add(result);
                     deployed += party.size();
                     breaks += (int) rows(result.trace().get("events")).stream()
@@ -144,14 +153,20 @@ public final class ExpeditionSimulator {
             report.put("deployed", deployed);
             report.put("breaks", breaks);
             report.put("first_death_expedition", firstDeath);
+            report.put("tiers", tiers);
             reports.add(report);
         }
-        System.out.println(ContentJson.write(Map.of("first_seed", first, "companies", companies,
+        System.out.println(ContentJson.write(Map.of("first_seed", first, "companies", companies, "tier", TIER == null ? "lowest_willing" : TIER,
                 "expeditions_per_company", expeditions, "modifier", sim.modifier.snapshot(), "agents", reports)));
     }
 
-    /** Optionally rests one stressed member, hires offered Wayfarers until four are ready, returns the first four. */
-    private List<String> muster(Agent agent, ExpeditionSessions sessions) {
+    private record Muster(List<String> ids, String tier) {}
+
+    /**
+     * Optionally rests one stressed member, hires offered Wayfarers until four are ready, and returns the first four
+     * with the fixed tier, or else the lowest tier none of them refuses.
+     */
+    private Muster muster(Agent agent, ExpeditionSessions sessions) {
         boolean rested = agent != Agent.COMPETENT;
         while (true) {
             var response = sessions.reply(Map.of("type", "query_request", "request_id", "hub", "session_id", "sanctuary",
@@ -173,7 +188,12 @@ public final class ExpeditionSimulator {
             }
             if (ready.size() >= 4 || offers.isEmpty()) {
                 if (ready.isEmpty()) throw new IllegalStateException("Company has no one to embark");
-                return ready.subList(0, Math.min(4, ready.size()));
+                var party = ready.subList(0, Math.min(4, ready.size()));
+                var members = rows(hub.get("roster")).stream().filter(member -> party.contains(member.get("id"))).toList();
+                String tier = TIER != null ? TIER : ExpeditionContent.TIERS.stream().filter(candidate -> members.stream()
+                        .noneMatch(member -> "refuses".equals(map(member.get("willingness")).get(candidate))))
+                        .findFirst().orElseThrow(() -> new IllegalStateException("No tier suits the party"));
+                return new Muster(List.copyOf(party), tier);
             }
             acceptedView(sessions.reply(request("sanctuary", revision, Map.of("type", "recruit",
                     "recruit_id", offers.getFirst().get("id")))));

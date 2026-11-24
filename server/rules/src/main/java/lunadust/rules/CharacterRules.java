@@ -234,13 +234,16 @@ public final class CharacterRules {
             recruit.temperamentRevealed() || trigger == Reveal.FIRST_BREAK, recruit.chronicle());
     }
 
+    /** Canto I level cap (owner direction on #235; GDD §7.3). */
+    public static final int MAX_LEVEL = 10;
+
     public Recruit levelUp(Recruit recruit, Attribute raise) {
         requireOwn(recruit);
         int next = recruit.level() + 1;
-        if (next > 8) throw new IllegalArgumentException("Level cap is eight");
-        boolean gainsAttribute = next == 3 || next == 5 || next == 7;
+        if (next > MAX_LEVEL) throw new IllegalArgumentException("Level cap is ten");
+        boolean gainsAttribute = next % 2 == 1;
         if (gainsAttribute != (raise != null)) {
-            throw new IllegalArgumentException("Choose an attribute only at levels 3, 5, and 7");
+            throw new IllegalArgumentException("Choose an attribute only at levels 3, 5, 7, and 9");
         }
         var attributes = gainsAttribute ? recruit.attributes().raise(raise) : recruit.attributes();
         int points = recruit.skillRankPoints() + (next % 2 == 0 ? 1 : 0);

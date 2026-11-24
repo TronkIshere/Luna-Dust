@@ -76,6 +76,14 @@
               "items": {
                 "$ref": "#/$defs/id"
               }
+            },
+            "tier": {
+              "enum": [
+                "easy",
+                "medium",
+                "hard",
+                "hell"
+              ]
             }
           },
           "required": [
@@ -349,6 +357,22 @@
           "properties": {
             "type": {
               "const": "recruit"
+            },
+            "recruit_id": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "type",
+            "recruit_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "dismiss"
             },
             "recruit_id": {
               "$ref": "#/$defs/id"
@@ -1007,7 +1031,7 @@
             },
             "recruits": {
               "type": "array",
-              "maxItems": 2,
+              "maxItems": 4,
               "items": {
                 "$ref": "#/$defs/recruitOffer"
               }
@@ -1015,6 +1039,35 @@
             "rest_cost": {
               "type": "integer",
               "minimum": 0
+            },
+            "roster_limit": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "tiers": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "enum": [
+                      "easy",
+                      "medium",
+                      "hard",
+                      "hell"
+                    ]
+                  },
+                  "xp": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "id",
+                  "xp"
+                ],
+                "additionalProperties": false
+              }
             }
           },
           "required": [
@@ -1966,6 +2019,26 @@
             "item_id"
           ],
           "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "fear_spoken"
+            },
+            "member_id": {
+              "$ref": "#/$defs/id"
+            },
+            "line_id": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "type",
+            "member_id",
+            "line_id"
+          ],
+          "additionalProperties": false
         }
       ]
     },
@@ -2013,7 +2086,10 @@
             "invalid_party",
             "recruit_unavailable",
             "insufficient_dust",
-            "no_ready_party"
+            "no_ready_party",
+            "member_afraid",
+            "member_proud",
+            "roster_full"
           ]
         }
       },
@@ -2543,6 +2619,59 @@
             "resting",
             "away"
           ]
+        },
+        "level": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "xp": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "xp_next": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "willingness": {
+          "type": "object",
+          "properties": {
+            "easy": {
+              "enum": [
+                "willing",
+                "afraid",
+                "refuses"
+              ]
+            },
+            "medium": {
+              "enum": [
+                "willing",
+                "afraid",
+                "refuses"
+              ]
+            },
+            "hard": {
+              "enum": [
+                "willing",
+                "afraid",
+                "refuses"
+              ]
+            },
+            "hell": {
+              "enum": [
+                "willing",
+                "afraid",
+                "refuses"
+              ]
+            }
+          },
+          "required": [
+            "easy",
+            "medium",
+            "hard",
+            "hell"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -2550,7 +2679,11 @@
         "role",
         "stress",
         "mind",
-        "status"
+        "status",
+        "level",
+        "xp",
+        "xp_next",
+        "willingness"
       ],
       "additionalProperties": false
     },

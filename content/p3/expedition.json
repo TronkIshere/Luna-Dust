@@ -20,5 +20,18 @@
     {"type": "curio", "supply": "tool", "modifier": 0, "loot": "sealed_cache"}
   ],
   "hidden": {"type": "treasure", "loot": "hidden_reliquary"},
-  "sealed": {"type": "encounter", "id": "sealed_watch", "avoidable": false, "modifier": 10}
+  "sealed": {"type": "encounter", "id": "sealed_watch", "avoidable": false, "modifier": 10},
+  "tiers": {
+    "easy": {"xp": 1, "enemy_level": 1, "damage_bonus": 0, "added": {},
+             "refuse_below": 1, "fear_below": 1, "refuse_from": 7},
+    "medium": {"xp": 2, "enemy_level": 3, "damage_bonus": 1,
+               "added": {"watch_post": ["drummer"], "bone_watch": ["watchman"]},
+               "refuse_below": 1, "fear_below": 4, "refuse_from": 10},
+    "hard": {"xp": 3, "enemy_level": 5, "damage_bonus": 2,
+             "added": {"watch_post": ["drummer", "shade"], "bone_watch": ["warden"]},
+             "refuse_below": 4, "fear_below": 4, "refuse_from": 11},
+    "hell": {"xp": 3, "enemy_level": 8, "damage_bonus": 3,
+             "added": {"watch_post": ["drummer", "shade"], "bone_watch": ["warden", "watchman"]},
+             "refuse_below": 4, "fear_below": 7, "refuse_from": 11}
+  }
 }

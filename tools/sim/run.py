@@ -48,6 +48,9 @@ def main():
     parser.add_argument('--representative-trace', type=Path)
     parser.add_argument('--companies', type=int, help='campaign mode: persistent companies per agent')
     parser.add_argument('--expeditions-per-company', type=int, default=10)
+    parser.add_argument('--tier', choices=['easy', 'medium', 'hard', 'hell'],
+                        help='difficulty tier (#235). Single runs default to Easy; campaigns default to the lowest tier '
+                             'no party member refuses')
     args = parser.parse_args()
     if not 1 <= args.runs_per_agent <= 100_000:
         parser.error('--runs-per-agent must be in 1..100000')
@@ -56,7 +59,8 @@ def main():
     jar = package / 'rules.jar'
     java = package / 'runtime' / 'bin' / ('java.exe' if os.name == 'nt' else 'java')
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    launcher = [str(java), '-XX:-UsePerfData', '-Xmx640m', '-jar', str(jar)]
+    launcher = [str(java), '-XX:-UsePerfData', '-Xmx640m', *([f'-Dlunadust.tier={args.tier}'] if args.tier else []),
+                '-jar', str(jar)]
     command = launcher + ['--simulate', str(package), str(args.runs_per_agent), str(args.first_seed)]
     expected_runs = args.runs_per_agent
     if args.companies:

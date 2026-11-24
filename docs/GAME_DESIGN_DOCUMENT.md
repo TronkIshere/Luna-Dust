@@ -41,7 +41,7 @@ Session target: 20–60 minutes per expedition. Expeditions can be suspended at 
 
 ## 3. Expedition preparation [A]
 
-- **Contract:** the player picks an expedition offer at the Sanctuary (region, objective, reward preview). Authored quest steps use the same structure (WORLD_AND_CANTOS §4.5).
+- **Contract:** the player picks an expedition offer at the Sanctuary (region, difficulty tier, objective, reward preview). The tier (Easy, Medium, Hard, Hell) only makes the region's own enemies stronger and adds new enemy types (§7.3, [#235](https://github.com/TronkIshere/Luna-Dust/issues/235)). Authored quest steps use the same structure (WORLD_AND_CANTOS §4.5).
 - **Party:** up to 4 characters in ranks 1 (front) to 4 (back). Smaller parties take extra stress (Isolation).
 - **Pack:** 16 shared slots (provisional). Supplies and found loot compete for space. This is the core greed tension.
 - **Supplies (prototype set):** lantern oil, rations, bandages, herbs, a tool for obstacles, keys. Prices: ECONOMY_AND_ITEMS §2.
@@ -141,9 +141,11 @@ No attribute affects the *amount* of Luna Dust earned.
 - **Chronicle:** notable events (expeditions survived, bosses, near-deaths, breaks, deaths witnessed) are recorded from day one. This is what makes a veteran *theirs*.
 
 ### 7.3 Progression
-- Levels 1–8 (provisional cap). Small gains: +2 HP per level, a skill rank point on even levels, and +1 attribute at levels 3, 5, and 7.
+- Levels 1–10 (Canto I cap, owner direction on [#235](https://github.com/TronkIshere/Luna-Dust/issues/235)). Small gains: +2 HP per level, a skill rank point on even levels, and +1 attribute at levels 3, 5, 7, and 9.
 - A veteran should be about **1.5–1.8×** as effective as a recruit, not 5×. Long-term depth comes from traits, gear, and history, not stat inflation.
-- In Canto I (≈ 1 hour) players will see levels 1–3. The cap matters for later Cantos.
+- **Experience comes from difficulty, not kills.** A survivor gains +1, +2 or +3 experience per expedition by its tier (Easy, Medium, Hard, Hell). It does not depend on enemies killed or stress taken. Reaching level L + 1 costs 2 × L (provisional).
+- **Willingness by level (anti-farming).** Inexperienced characters take Easy, go on Medium with a fearful line, and refuse Hard and above out of fear. Veterans refuse Easy. At the cap they demand Hard or above. This stops endless farming of easy expeditions, which would inflate Dust and harm the later trade economy (ECONOMY_AND_ITEMS). The level bands are content data, and the prototype values are in `contracts/v2/README.md`.
+- **Recruiting.** Each Week, 4 random recruits of random classes appear. The player hires or dismisses each one. The roster has a limit. Upgrades to the roster limit and to the level of new recruits are planned later, because they need an economy cost.
 - Injuries and scars from near-death and breaks: **[A-lite]** (one or two examples in Canto I) / **[B]** catalog.
 
 ### 7.4 Classes [A for the prototype / B roster]

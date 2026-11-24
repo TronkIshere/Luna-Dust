@@ -81,8 +81,20 @@ func _embark_ids(ids: Array) -> bool:
 	if not screen.visible:
 		_fail("The Sanctuary is not open for Embark")
 		return false
+	# The lowest tier that no member refuses, so leveled veterans are never sent on a tier they turn down (#235).
+	var roster: Array = _controller.get("_hub_view").get("roster", [])
+	for tier: String in ["easy", "medium", "hard", "hell"]:
+		var willing := true
+		for row: Dictionary in roster:
+			if row["id"] in ids and row["willingness"][tier] == "refuses":
+				willing = false
+		if willing:
+			if not screen.select_tier(tier):
+				_fail("The Sanctuary does not offer " + tier)
+				return false
+			break
 	for index in range(SanctuaryScreen.PARTY_RANKS):
-		var menu := screen.ranks.get_child(index).get_child(1) as OptionButton
+		var menu := screen.rank_menus()[index]
 		var wanted: String = ids[index] if index < ids.size() else ""
 		var found := false
 		for item in range(menu.item_count):

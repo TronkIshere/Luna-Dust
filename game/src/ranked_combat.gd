@@ -6,6 +6,8 @@ const ROLES := {
 	"knight": "Knight", "knight_heavy": "Heavy Knight", "rogue": "Rogue",
 	"barber_surgeon": "Barber-Surgeon", "dustreader": "Dustreader",
 }
+## Expedition difficulty tiers in authority order (#235).
+const TIER_NAMES := {"easy": "Easy", "medium": "Medium", "hard": "Hard", "hell": "Hell"}
 const SCENARIOS := ["watch_post", "sealed_watch"]
 const EXPEDITION_ENDINGS := {
 	"full_extraction": "Full extraction", "partial_extraction": "Partial extraction",
@@ -642,21 +644,37 @@ func _present_sanctuary(response: Dictionary) -> bool:
 		var name := RankedArena.short_name(member["id"])
 		var mind: String = member["mind"]
 		var shown := "" if mind == "steady" else "  ·  " + mind.capitalize()
-		lines.append("%s  ·  stress %d%s  ·  %s" % [name, int(member["stress"]), shown, member["status"]])
+		var level := "Lv %d" % int(member["level"])
+		if int(member["xp_next"]) > 0:
+			level += " (%d/%d xp)" % [int(member["xp"]), int(member["xp_next"])]
+		var answers := PackedStringArray()
+		for tier: String in TIER_NAMES:
+			var answer: String = member["willingness"][tier]
+			if answer != "refuses":
+				answers.append(TIER_NAMES[tier] + (" (afraid)" if answer == "afraid" else ""))
+		lines.append("%s  ·  %s  ·  stress %d%s  ·  %s  ·  goes: %s" % [name, level, int(member["stress"]), shown,
+			member["status"], ", ".join(answers)])
 		if member["status"] == "ready":
-			ready.append({"id": member["id"], "label": "%s  ·  stress %d%s" % [name, int(member["stress"]), shown]})
+			ready.append({"id": member["id"], "label": "%s  ·  %s  ·  stress %d%s" % [name, level, int(member["stress"]), shown]})
 			if int(member["stress"]) > 0 or mind != "steady":
 				recovery.append({"id": member["id"], "label": "Rest %s  ·  %d Dust" % [name, int(view["rest_cost"])]})
 	var recruits: Array[Dictionary] = []
+	var dismiss: Array[Dictionary] = []
 	for offer: Dictionary in view["recruits"]:
 		recruits.append({"id": offer["id"], "label": "Hire Wayfarer %s  ·  free" % ROLES[offer["role"]]})
+		dismiss.append({"id": offer["id"], "label": "Send away Wayfarer %s" % ROLES[offer["role"]]})
+	var tiers: Array[Dictionary] = []
+	for tier: Dictionary in view.get("tiers", []):
+		tiers.append({"id": tier["id"], "label": "%s  ·  +%d xp" % [TIER_NAMES[tier["id"]], int(tier["xp"])]})
 	var memorials: Array[Dictionary] = []
 	for receipt: Dictionary in view["settlements"]:
 		for death: Dictionary in receipt["deaths"]:
 			memorials.append(death)
-	var heading := "Week %d  ·  %d Luna Dust  ·  %d fallen" % [int(view["week"]), int(view["dust"]), memorials.size()]
+	var heading := "Week %d  ·  %d Luna Dust  ·  %d fallen  ·  roster %d / %d" % [int(view["week"]), int(view["dust"]),
+		memorials.size(), view["roster"].size(), int(view.get("roster_limit", view["roster"].size()))]
 	_sanctuary.present_company(heading, lines)
-	var hub := {"recruits": recruits, "recovery": recovery, "shop": [], "roster": ready, "supplies": []}
+	var hub := {"recruits": recruits, "dismiss": dismiss, "recovery": recovery, "shop": [], "roster": ready,
+		"supplies": [], "tiers": tiers}
 	if _sanctuary.present_hub(hub) != OK or _sanctuary.present_memorial(memorials) != OK:
 		return false
 	if not view["settlements"].is_empty():
@@ -683,8 +701,8 @@ func _hub_action(action: Dictionary) -> void:
 	if _busy or _session == null:
 		return
 	var command := {"type": "rest", "member_id": action["id"]}
-	if action["type"] == "recruit":
-		command = {"type": "recruit", "recruit_id": action["id"]}
+	if action["type"] in ["recruit", "dismiss"]:
+		command = {"type": action["type"], "recruit_id": action["id"]}
 	_set_busy(true)
 	var request := _hub_request("command_request")
 	request.merge({"expected_revision": _hub_revision, "idempotency_key": "hub-%d" % _hub_revision, "command": command})
@@ -711,7 +729,8 @@ func _embark(action: Dictionary) -> void:
 	_session_id = "expedition-" + Crypto.new().generate_random_bytes(12).hex_encode()
 	_revision = 0
 	_view.clear()
-	await _command({"type": "start_run", "scenario_id": "expedition", "party_ids": ids})
+	await _command({"type": "start_run", "scenario_id": "expedition", "party_ids": ids,
+		"tier": action.get("tier", "easy")})
 	if _view.is_empty():
 		_sanctuary.notice.text = _status.text
 		_status.text = ""

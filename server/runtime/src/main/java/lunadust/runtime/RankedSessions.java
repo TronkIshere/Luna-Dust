@@ -134,8 +134,15 @@ final class RankedSessions {
         return prepare(roles, ids, seeds);
     }
 
-    /** Builds a party from stable character identities, such as the persistent Sanctuary roster. */
     PreparedParty prepare(List<?> roles, List<String> ids, List<Integer> seeds) {
+        return prepare(roles, ids, seeds, java.util.Collections.nCopies(roles.size(), 1));
+    }
+
+    /**
+     * Builds a party from stable character identities, such as the persistent Sanctuary roster, at their levels.
+     * Odd levels raise the recruit's highest attribute below the cap, so a level is reproducible from its seed.
+     */
+    PreparedParty prepare(List<?> roles, List<String> ids, List<Integer> seeds, List<Integer> levels) {
         var units = new ArrayList<RankedBattle.Unit>();
         var prepared = new ArrayList<CharacterRules.Prepared>();
         var minds = new TreeMap<String, StressMind.Profile>();
@@ -146,6 +153,10 @@ final class RankedSessions {
             boolean heavy = raw.equals("knight_heavy");
             var role = CharacterRules.ClassId.valueOf(heavy ? "KNIGHT" : raw.toUpperCase(Locale.ROOT));
             var recruit = catalog.recruit(role, ids.get(i), seeds.get(i));
+            while (recruit.level() < levels.get(i)) {
+                var raise = (recruit.level() + 1) % 2 == 1 ? highest(recruit.attributes()) : null;
+                recruit = catalog.levelUp(recruit, raise);
+            }
             String ward = role == CharacterRules.ClassId.KNIGHT && roles.size() > 1
                     ? ids.get((i + 1) % roles.size()) : "";
             var member = catalog.prepare(recruit, catalog.starterLoadout(role), ward);
@@ -174,16 +185,39 @@ final class RankedSessions {
     }
 
     BattleSetup prepareBattle(List<String> enemyIds, CharacterCombat features) {
+        return prepareBattle(enemyIds, features, 1, 0);
+    }
+
+    /** Enemies at a difficulty tier's level and damage bonus (#235). Level 1 and bonus 0 are the authored units. */
+    BattleSetup prepareBattle(List<String> enemyIds, CharacterCombat features, int level, int damageBonus) {
         var foes = new ArrayList<RankedBattle.Unit>();
         var profiles = new HashMap<String, EnemyAi.Profile>();
         for (var enemyId : enemyIds) {
             var enemy = content.enemies().get(enemyId);
-            foes.add(enemy.unit());
-            profiles.put(enemy.unit().id(), enemy.profile());
+            var unit = enemy.unit();
+            if (level != 1 || damageBonus != 0) {
+                var s = unit.stats();
+                var stats = new RankedBattle.Stats(s.classHp(), level, s.vitality(), s.strength(), s.dexterity(),
+                        s.intelligence(), s.wisdom(), s.luck(), s.speed(), s.weaponAccuracy(), s.weaponCrit(), s.dodge(),
+                        s.protection(), s.deathblowBonus(), s.resistance());
+                unit = new RankedBattle.Unit(unit.id(), unit.size(), stats, unit.weaponMin() + damageBonus,
+                        unit.weaponMax() + damageBonus, unit.skills(), stats.maxHp(), unit.conditions());
+            }
+            foes.add(unit);
+            profiles.put(unit.id(), enemy.profile());
         }
         var battle = new RankedBattle(content.skills(), List.of(content.bandage()), content.retreatStress(),
                 new EnemyAi(profiles, Map.of()), features);
         return new BattleSetup(battle, List.copyOf(foes));
+    }
+
+    private static CharacterRules.Attribute highest(CharacterRules.Attributes attributes) {
+        CharacterRules.Attribute best = null;
+        for (var attribute : CharacterRules.Attribute.values()) {
+            int value = attributes.get(attribute);
+            if (value < 20 && (best == null || value > attributes.get(best))) best = attribute;
+        }
+        return best;
     }
 
     private Map<String, Object> query(String id, String session, Fight fight, Map<?, ?> query) {
