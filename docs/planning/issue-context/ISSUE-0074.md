@@ -152,7 +152,7 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** DONE (AC 1 pending in #237)
+- **Status:** IN REVIEW
 - **Started:** 2026-11-25
 - **Branch:** `feature/74-p4-qa-01`
 - **PR:** opened from `feature/74-p4-qa-01`

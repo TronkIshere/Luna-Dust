@@ -151,12 +151,12 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN REVIEW
+- **Status:** DONE
 - **Started:** 2026-11-25
 - **Branch:** `feature/235-p4-gd-01`
-- **PR:** —
+- **PR:** [#236](https://github.com/TronkIshere/Luna-Dust/pull/236)
 - **Last verified commit:** —
-- **Merged commit:** —
+- **Merged commit:** 1f0c4d7
 - **Work completed:** Difficulty tiers in content and authority (enemy level, damage bonus, added enemy types); experience by tier with levels 1–10; willingness by level (refusal as `member_afraid` or `member_proud`, `fear_spoken` lines); 4 random Wayfarers per Week with `dismiss` and an 8-member roster limit; Sanctuary tier choice and level, experience and willingness display; tier-aware QA drivers and simulator (`--tier`, campaign picks the lowest tier no member refuses). The branch also carries the #231 death-source fix and the resting competent campaign agent from the paused #74 work.
 - **Files changed:** `contracts/v2/schema.json` and README, `content/p3/expedition.json` `tiers`, `CharacterRules` (cap 10), `ExpeditionContent`, `RankedSessions`, `LocalSettlement`, `ExpeditionSessions`, `ExpeditionSimulator`, `tools/sim/run.py` and README, `scripts/ci/contract_fixtures.py`, `validate_local.py`, new `TierTest`, `CharacterRulesTest`, `CoreLoopTest`, `ExpeditionSessionsTest`, Godot `ranked_combat.gd`, `sanctuary_screen.gd`, `exploration_hud.gd`, QA driver, `sanctuary_screen_test.gd`, GDD §3 and §7.3.
 - **Tests run and results:** `validate_local.py` 5/5 (TierTest, contract fixtures in Java and Godot, golden replays, Godot tests and exports). Packaged Windows: `validate_core_loop.py` PASS (3 expeditions, 3 replays) and with `--render`; `validate_expedition.py` PASS (6 replays); `validate_slice.py --check-playtest-log` PASS. Simulator per tier (300 paired runs): Easy and an omitted tier reproduce the #69 digests exactly.
@@ -166,7 +166,7 @@ Synchronised from the GitHub issue:
 - **Blockers:** none
 - **Decisions made during execution:** An omitted tier is Easy, the unscaled base content, so earlier traces and digests stay valid. Odd levels raise the highest attribute below 20, so a level is reproducible. Attribute gains extend to level 9.
 - **Downstream implications:** #74 tunes the per-tier encounters and bands. #73 metrics are unchanged. The G1 log is unchanged.
-- **Next exact action:** Review and merge, close #235 and #231, then resume #74.
+- **Next exact action:** None. Merged and closed.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; no prerequisite contexts; the documents in §C
 
 ### Upstream change notices

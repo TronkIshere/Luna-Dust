@@ -157,12 +157,12 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN REVIEW
+- **Status:** DONE
 - **Started:** 2026-11-25
 - **Branch:** `docs/73-p4-qa-02`
 - **PR:** [#234](https://github.com/TronkIshere/Luna-Dust/pull/234)
 - **Last verified commit:** —
-- **Merged commit:** —
+- **Merged commit:** ece9555
 - **Work completed:** [Playtest protocol](../phases/evidence/P4_PLAYTEST_PROTOCOL.md): session format, facilitator rules, data-quality gates, interview script Q1–Q8, consent and data handling, recruitment plan, G1 metrics M1a–M5 with thresholds mapped to the P3-QA-01 log fields, P4 decision inputs and the #76 hand-off.
 - **Files changed:** `docs/planning/phases/evidence/P4_PLAYTEST_PROTOCOL.md` (new), this §M.
 - **Tests run and results:** `python scripts/ci/check_links.py`: 0 broken links. `python scripts/planning/issue_context.py check --issue 73 --offline`.
@@ -172,7 +172,7 @@ Synchronised from the GitHub issue:
 - **Blockers:** None. #7 and #72 are closed.
 - **Decisions made during execution:** Owner, 2026-11-25: testers aged 13 and up (13–17 with a guardian's agreement). P4 sessions are played by the developer plus automated machine sessions, labelled by source, with no 30–60 target. "Most" means > 50 %. M3 needs ≥ 70 %. Hesitation is ≥ 5 s or pushing on. M5 needs zero untraced complaints. Thresholds freeze at merge.
 - **Downstream implications:** #74 should fix #231 and may add an in-game `response` form. #75 runs at least 3 developer sessions (one of them the 2-hour soak) plus machine sessions by §5.1. #76 computes §6 per source label and records unmeasured human metrics as pending. #77 owns decisions on failed or pending metrics.
-- **Next exact action:** Merge PR #234, close #73 and notify #75.
+- **Next exact action:** None. Merged and closed.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; [P4_PLAYTEST_PROTOCOL.md](../phases/evidence/P4_PLAYTEST_PROTOCOL.md); [P3_PLAYTEST_LOG.md](../phases/evidence/P3_PLAYTEST_LOG.md)
 
 ### Upstream change notices

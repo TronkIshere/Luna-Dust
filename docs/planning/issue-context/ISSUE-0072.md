@@ -168,12 +168,12 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN REVIEW
+- **Status:** DONE
 - **Started:** 2026-11-25
 - **Branch:** `docs/72-p3-gate-01`
-- **PR:** —
+- **PR:** [#233](https://github.com/TronkIshere/Luna-Dust/pull/233)
 - **Last verified commit:** —
-- **Merged commit:** —
+- **Merged commit:** ea9c97d
 - **Work completed:** Verified every P3 exit criterion against linked evidence, listed D-03…D-08 prototype observations for G1, marked P3 DONE in PHASE_STATUS.md and recorded the merged state in §M for #55–#71.
 - **Files changed:** P3 plan §10.1, `PHASE_STATUS.md`, context §M for #55–#72.
 - **Tests run and results:** `validate_local.py` 5/5 on the gate branch.
@@ -183,7 +183,7 @@ Synchronised from the GitHub issue:
 - **Blockers:** None. #71 is closed.
 - **Decisions made during execution:** None. D-03…D-08 stay open for G1 (#77).
 - **Downstream implications:** #74, #90 and #95 can start once their other prerequisites hold.
-- **Next exact action:** Review, merge, recheck master, close and notify #74, #90 and #95.
+- **Next exact action:** None. Merged and closed.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; P3 plan §10.1; ISSUE-0074.md
 
 ### Upstream change notices
