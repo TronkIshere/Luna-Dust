@@ -1,0 +1,1180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Luna Dust client/server contract v2",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/request"
+    },
+    {
+      "$ref": "#/$defs/response"
+    }
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$"
+    },
+    "integer": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "versions": {
+      "type": "object",
+      "properties": {
+        "contract": {
+          "const": "v2"
+        },
+        "rules": {
+          "$ref": "#/$defs/id"
+        },
+        "content": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "required": [
+        "contract",
+        "rules",
+        "content"
+      ],
+      "additionalProperties": false
+    },
+    "command": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "start_run"
+            },
+            "scenario_id": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "type",
+            "scenario_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "move"
+            },
+            "exit_id": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "type",
+            "exit_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "engage"
+            },
+            "encounter_id": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "type",
+            "encounter_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "use_skill"
+            },
+            "skill_id": {
+              "$ref": "#/$defs/id"
+            },
+            "target_id": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "type",
+            "skill_id",
+            "target_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "pass_turn"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "move_rank"
+            },
+            "target_id": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "type",
+            "target_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "use_item"
+            },
+            "item_id": {
+              "$ref": "#/$defs/id"
+            },
+            "target_id": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "type",
+            "item_id",
+            "target_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "retreat"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "query": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "get_view"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "preview"
+            },
+            "skill_id": {
+              "$ref": "#/$defs/id"
+            },
+            "target_id": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "type",
+            "skill_id",
+            "target_id"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "status": {
+      "type": "object",
+      "properties": {
+        "status_id": {
+          "$ref": "#/$defs/id"
+        },
+        "remaining": {
+          "$ref": "#/$defs/count"
+        },
+        "stacks": {
+          "$ref": "#/$defs/count"
+        }
+      },
+      "required": [
+        "status_id",
+        "remaining"
+      ],
+      "additionalProperties": false
+    },
+    "combatant": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "side": {
+          "enum": [
+            "party",
+            "enemy"
+          ]
+        },
+        "hp": {
+          "$ref": "#/$defs/count"
+        },
+        "max_hp": {
+          "$ref": "#/$defs/count"
+        },
+        "stress": {
+          "$ref": "#/$defs/count"
+        },
+        "last_breath": {
+          "type": "boolean"
+        },
+        "dead": {
+          "type": "boolean"
+        },
+        "statuses": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/status"
+          }
+        },
+        "rank": {
+          "$ref": "#/$defs/rank"
+        },
+        "rank_size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2
+        }
+      },
+      "required": [
+        "id",
+        "side",
+        "hp",
+        "max_hp",
+        "stress",
+        "last_breath",
+        "dead",
+        "statuses",
+        "rank",
+        "rank_size"
+      ],
+      "additionalProperties": false
+    },
+    "intent": {
+      "type": "object",
+      "properties": {
+        "enemy_id": {
+          "$ref": "#/$defs/id"
+        },
+        "intent_type": {
+          "enum": [
+            "attack",
+            "debuff",
+            "other"
+          ]
+        },
+        "skill_id": {
+          "$ref": "#/$defs/id"
+        },
+        "target_id": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "required": [
+        "enemy_id",
+        "intent_type"
+      ],
+      "additionalProperties": false
+    },
+    "actionOption": {
+      "type": "object",
+      "properties": {
+        "skill_id": {
+          "$ref": "#/$defs/id"
+        },
+        "target_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        }
+      },
+      "required": [
+        "skill_id",
+        "target_ids"
+      ],
+      "additionalProperties": false
+    },
+    "view": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "exploration"
+            },
+            "room_id": {
+              "$ref": "#/$defs/id"
+            },
+            "exits": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/id"
+              }
+            },
+            "encounters": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/id"
+              }
+            },
+            "light": {
+              "$ref": "#/$defs/light"
+            }
+          },
+          "required": [
+            "type",
+            "room_id",
+            "exits",
+            "encounters",
+            "light"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "combat"
+            },
+            "round": {
+              "$ref": "#/$defs/count"
+            },
+            "frame": {
+              "enum": [
+                "normal",
+                "fractured"
+              ]
+            },
+            "active_actor_id": {
+              "$ref": "#/$defs/id"
+            },
+            "turn_order": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/id"
+              }
+            },
+            "combatants": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/combatant"
+              }
+            },
+            "intents": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/intent"
+              }
+            },
+            "actions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/actionOption"
+              }
+            },
+            "light": {
+              "$ref": "#/$defs/light"
+            },
+            "move_target_ids": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/id"
+              }
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "item_id": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "target_ids": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/id"
+                    }
+                  },
+                  "remaining": {
+                    "$ref": "#/$defs/count"
+                  }
+                },
+                "required": [
+                  "item_id",
+                  "target_ids",
+                  "remaining"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "retreat": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "available": {
+                      "const": false
+                    }
+                  },
+                  "required": [
+                    "available"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "available": {
+                      "const": true
+                    },
+                    "chance_percent": {
+                      "type": "integer",
+                      "minimum": 10,
+                      "maximum": 90
+                    }
+                  },
+                  "required": [
+                    "available"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "round",
+            "frame",
+            "active_actor_id",
+            "turn_order",
+            "combatants",
+            "intents",
+            "actions",
+            "light",
+            "move_target_ids",
+            "items",
+            "retreat"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "complete"
+            },
+            "outcome": {
+              "enum": [
+                "victory",
+                "defeat"
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "outcome"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "preview": {
+      "type": "object",
+      "properties": {
+        "frame": {
+          "enum": [
+            "normal",
+            "fractured"
+          ]
+        },
+        "skill_id": {
+          "$ref": "#/$defs/id"
+        },
+        "target_id": {
+          "$ref": "#/$defs/id"
+        },
+        "hit_percent": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "frame",
+        "skill_id",
+        "target_id"
+      ],
+      "additionalProperties": false
+    },
+    "event": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "run_started"
+            },
+            "room_id": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "type",
+            "room_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "room_entered"
+            },
+            "room_id": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "type",
+            "room_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "battle_started"
+            },
+            "encounter_id": {
+              "$ref": "#/$defs/id"
+            },
+            "opening": {
+              "enum": [
+                "normal",
+                "advantage",
+                "surprised"
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "encounter_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "round_started"
+            },
+            "round": {
+              "$ref": "#/$defs/count"
+            }
+          },
+          "required": [
+            "type",
+            "round"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "turn_started"
+            },
+            "actor_id": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "type",
+            "actor_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "turn_skipped"
+            },
+            "actor_id": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "type",
+            "actor_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "action_resolved"
+            },
+            "actor_id": {
+              "$ref": "#/$defs/id"
+            },
+            "skill_id": {
+              "$ref": "#/$defs/id"
+            },
+            "target_id": {
+              "$ref": "#/$defs/id"
+            },
+            "result": {
+              "enum": [
+                "hit",
+                "miss",
+                "critical"
+              ]
+            },
+            "hp_delta": {
+              "$ref": "#/$defs/integer"
+            }
+          },
+          "required": [
+            "type",
+            "actor_id",
+            "skill_id",
+            "target_id",
+            "result",
+            "hp_delta"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "hp_changed"
+            },
+            "unit_id": {
+              "$ref": "#/$defs/id"
+            },
+            "hp": {
+              "$ref": "#/$defs/count"
+            }
+          },
+          "required": [
+            "type",
+            "unit_id",
+            "hp"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "last_breath"
+            },
+            "unit_id": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "type",
+            "unit_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "unit_died"
+            },
+            "unit_id": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "type",
+            "unit_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "status_applied"
+            },
+            "unit_id": {
+              "$ref": "#/$defs/id"
+            },
+            "status": {
+              "$ref": "#/$defs/status"
+            }
+          },
+          "required": [
+            "type",
+            "unit_id",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "status_tick"
+            },
+            "unit_id": {
+              "$ref": "#/$defs/id"
+            },
+            "status_id": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "type",
+            "unit_id",
+            "status_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "status_expired"
+            },
+            "unit_id": {
+              "$ref": "#/$defs/id"
+            },
+            "status_id": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "type",
+            "unit_id",
+            "status_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "round_ended"
+            },
+            "round": {
+              "$ref": "#/$defs/count"
+            }
+          },
+          "required": [
+            "type",
+            "round"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "battle_ended"
+            },
+            "outcome": {
+              "enum": [
+                "victory",
+                "defeat",
+                "retreat"
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "outcome"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "run_ended"
+            },
+            "outcome": {
+              "enum": [
+                "victory",
+                "defeat"
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "outcome"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "rank_changed"
+            },
+            "unit_id": {
+              "$ref": "#/$defs/id"
+            },
+            "from_rank": {
+              "$ref": "#/$defs/rank"
+            },
+            "to_rank": {
+              "$ref": "#/$defs/rank"
+            }
+          },
+          "required": [
+            "type",
+            "unit_id",
+            "from_rank",
+            "to_rank"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "last_breath_ended"
+            },
+            "unit_id": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "type",
+            "unit_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "retreat_resolved"
+            },
+            "actor_id": {
+              "$ref": "#/$defs/id"
+            },
+            "result": {
+              "enum": [
+                "escaped",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "actor_id",
+            "result"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "item_used"
+            },
+            "actor_id": {
+              "$ref": "#/$defs/id"
+            },
+            "target_id": {
+              "$ref": "#/$defs/id"
+            },
+            "item_id": {
+              "$ref": "#/$defs/id"
+            },
+            "remaining": {
+              "$ref": "#/$defs/count"
+            }
+          },
+          "required": [
+            "type",
+            "actor_id",
+            "target_id",
+            "item_id",
+            "remaining"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "error": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "enum": [
+            "invalid_message",
+            "unsupported_version",
+            "unknown_session",
+            "stale_revision",
+            "invalid_command",
+            "idempotency_conflict",
+            "temporarily_unavailable"
+          ]
+        },
+        "retryable": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "code",
+        "retryable"
+      ],
+      "additionalProperties": false
+    },
+    "request": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "command_request"
+            },
+            "request_id": {
+              "$ref": "#/$defs/id"
+            },
+            "session_id": {
+              "$ref": "#/$defs/id"
+            },
+            "versions": {
+              "$ref": "#/$defs/versions"
+            },
+            "idempotency_key": {
+              "$ref": "#/$defs/id"
+            },
+            "expected_revision": {
+              "$ref": "#/$defs/count"
+            },
+            "command": {
+              "$ref": "#/$defs/command"
+            }
+          },
+          "required": [
+            "type",
+            "request_id",
+            "session_id",
+            "versions",
+            "idempotency_key",
+            "expected_revision",
+            "command"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "query_request"
+            },
+            "request_id": {
+              "$ref": "#/$defs/id"
+            },
+            "session_id": {
+              "$ref": "#/$defs/id"
+            },
+            "versions": {
+              "$ref": "#/$defs/versions"
+            },
+            "query": {
+              "$ref": "#/$defs/query"
+            }
+          },
+          "required": [
+            "type",
+            "request_id",
+            "session_id",
+            "versions",
+            "query"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "response": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "command_result"
+            },
+            "request_id": {
+              "$ref": "#/$defs/id"
+            },
+            "session_id": {
+              "$ref": "#/$defs/id"
+            },
+            "versions": {
+              "$ref": "#/$defs/versions"
+            },
+            "revision": {
+              "$ref": "#/$defs/count"
+            },
+            "events": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/event"
+              }
+            },
+            "view": {
+              "$ref": "#/$defs/view"
+            }
+          },
+          "required": [
+            "type",
+            "request_id",
+            "session_id",
+            "versions",
+            "revision",
+            "events",
+            "view"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "view_result"
+            },
+            "request_id": {
+              "$ref": "#/$defs/id"
+            },
+            "session_id": {
+              "$ref": "#/$defs/id"
+            },
+            "versions": {
+              "$ref": "#/$defs/versions"
+            },
+            "revision": {
+              "$ref": "#/$defs/count"
+            },
+            "view": {
+              "$ref": "#/$defs/view"
+            }
+          },
+          "required": [
+            "type",
+            "request_id",
+            "session_id",
+            "versions",
+            "revision",
+            "view"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "preview_result"
+            },
+            "request_id": {
+              "$ref": "#/$defs/id"
+            },
+            "session_id": {
+              "$ref": "#/$defs/id"
+            },
+            "versions": {
+              "$ref": "#/$defs/versions"
+            },
+            "revision": {
+              "$ref": "#/$defs/count"
+            },
+            "preview": {
+              "$ref": "#/$defs/preview"
+            }
+          },
+          "required": [
+            "type",
+            "request_id",
+            "session_id",
+            "versions",
+            "revision",
+            "preview"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "error"
+            },
+            "request_id": {
+              "$ref": "#/$defs/id"
+            },
+            "error": {
+              "$ref": "#/$defs/error"
+            }
+          },
+          "required": [
+            "type",
+            "request_id",
+            "error"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "light": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "rank": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 4
+    }
+  }
+}

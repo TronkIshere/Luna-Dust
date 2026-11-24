@@ -83,6 +83,9 @@ def java_step():
             and sh(['javac', '--add-modules', 'jdk.httpserver', '-d', str(output), *sources])
             and sh(['java', '-cp', str(output), 'lunadust.rules.GoldenReplayTest'])
             and sh(['java', '-cp', str(output), 'lunadust.rules.CombatRulesTest', str(CONTENT)])
+            and sh(['java', '-cp', str(output), 'lunadust.rules.RankedBattleTest',
+                    str(server / 'rules' / 'src' / 'test' / 'fixtures' / 'ranked-combat-golden.tsv'),
+                    str(SCHEMAS[2])])
             and sh(['java', '-cp', str(output), 'lunadust.rules.DungeonGeneratorTest',
                     str(Path(ROOT) / 'content' / 'p3' / 'dungeon_chunks.json')])
             and sh(['java', '-cp', str(output), 'lunadust.content.ContentCatalogTest', *content_tests, *hashes])

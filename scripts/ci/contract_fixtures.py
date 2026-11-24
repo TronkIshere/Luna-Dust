@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-SCHEMAS = [ROOT / 'contracts' / version / 'schema.json' for version in ('v0', 'v1')]
+SCHEMAS = [ROOT / 'contracts' / version / 'schema.json' for version in ('v0', 'v1', 'v2')]
 
 
 def contract_cases():
@@ -21,8 +21,8 @@ def contract_cases():
 
     cases = []
 
-    def check(name, value, v0, v1):
-        cases.append({'name': name, 'value': value, 'v0': v0, 'v1': v1})
+    def check(name, value, v0, v1, v2=False):
+        cases.append({'name': name, 'value': value, 'v0': v0, 'v1': v1, 'v2': v2})
 
     def new_version(value):
         versioned = deepcopy(value)
@@ -31,9 +31,18 @@ def contract_cases():
             versioned['view']['light'] = 92
         return versioned
 
-    def both(name, payload):
+    def v2_payload(value):
+        versioned = new_version(value)
+        versioned['versions']['contract'] = 'v2'
+        return versioned
+
+    def p3(name, payload, valid=True):
+        check(name, v2_payload(payload), False, False, valid)
+
+    def common(name, payload, *, accepts_v2=True):
         check(f'{name}/v0', payload, True, False)
         check(f'{name}/v1', new_version(payload), False, True)
+        p3(f'{name}/v2', payload, valid=accepts_v2)
 
     commands = {
         'start_run': {'scenario_id': 'slice'},
@@ -42,21 +51,51 @@ def contract_cases():
         'use_skill': {'skill_id': 'strike', 'target_id': 'foe'},
         'pass_turn': {},
     }
+    command_frame = {**base, 'type': 'command_request', 'expected_revision': 0,
+                     'idempotency_key': 'command-1'}
     for name, fields in commands.items():
-        both(name, {**base, 'type': 'command_request', 'expected_revision': 0,
-                    'idempotency_key': 'move-1', 'command': {'type': name, **fields}})
+        common(name, {**command_frame, 'command': {'type': name, **fields}})
+    for name, fields in {'move_rank': {'target_id': 'ally'}, 'retreat': {},
+                         'use_item': {'item_id': 'bandage', 'target_id': 'scout'}}.items():
+        command = {**command_frame, 'command': {'type': name, **fields}}
+        p3(name, command)
+        check(f'{name} with old version tag', new_version(command), False, False)
+    p3('item lacks target', {**command_frame, 'command': {'type': 'use_item', 'item_id': 'bandage'}}, False)
 
-    both('get_view', {**base, 'type': 'query_request', 'query': {'type': 'get_view'}})
-    both('preview', {**base, 'type': 'query_request',
+    common('get_view', {**base, 'type': 'query_request', 'query': {'type': 'get_view'}})
+    common('preview', {**base, 'type': 'query_request',
                      'query': {'type': 'preview', 'skill_id': 'strike', 'target_id': 'foe'}})
-    both('preview_result', {**base, 'type': 'preview_result', 'revision': 1,
+    common('preview_result', {**base, 'type': 'preview_result', 'revision': 1,
                             'preview': {'frame': 'normal', 'skill_id': 'strike', 'target_id': 'foe', 'hit_percent': 78}})
-    both('hidden_preview', {**base, 'type': 'preview_result', 'revision': 1,
+    common('hidden_preview', {**base, 'type': 'preview_result', 'revision': 1,
                             'preview': {'frame': 'fractured', 'skill_id': 'strike', 'target_id': 'foe'}})
     view_result = {**base, 'type': 'view_result', 'revision': 2, 'view': exploration}
-    both('exploration_view', view_result)
-    both('combat_view', {**view_result, 'view': combat})
-    both('complete_view', {**view_result, 'view': {'type': 'complete', 'outcome': 'victory'}})
+    common('exploration_view', view_result)
+    common('v1 combat projection', {**view_result, 'view': combat}, accepts_v2=False)
+    common('complete_view', {**view_result, 'view': {'type': 'complete', 'outcome': 'victory'}})
+    party = {**player, 'rank': 1, 'rank_size': 2}
+    ranked = {
+        **combat, 'combatants': [party], 'move_target_ids': ['ally'],
+        'items': [{'item_id': 'bandage', 'target_ids': ['scout'], 'remaining': 1}],
+        'retreat': {'available': True, 'chance_percent': 63},
+    }
+    p3('ranked combat view', {**view_result, 'view': ranked})
+    for label, overrides in (
+        ('sealed room', {'retreat': {'available': False}}),
+        ('hidden retreat preview', {'retreat': {'available': True}}),
+    ):
+        p3(label, {**view_result, 'view': {**ranked, **overrides}})
+    for label, overrides in (
+        ('retreat chance leaked in sealed room', {'retreat': {'available': False, 'chance_percent': 49}}),
+        ('invalid retreat chance', {'retreat': {'available': True, 'chance_percent': 91}}),
+        ('rank out of range', {'combatants': [{**party, 'rank': 0}]}),
+        ('rank footprint out of range', {'combatants': [{**party, 'rank_size': 3}]}),
+        ('negative item stock', {'items': [{**ranked['items'][0], 'remaining': -1}]}),
+        ('hidden temperament', {'combatants': [{**party, 'temperament': 'flight'}]}),
+        ('leaked AI weighting', {'intents': [{**combat['intents'][0], 'utility': 13}]}),
+        ('leaked random stream', {'rng': 284}),
+    ):
+        p3(label, {**view_result, 'view': {**ranked, **overrides}}, False)
 
     events = {
         'run_started': {'room_id': 'gate'},
@@ -70,15 +109,30 @@ def contract_cases():
         'hp_changed': {'unit_id': 'foe', 'hp': 0},
         'last_breath': {'unit_id': 'foe'},
         'unit_died': {'unit_id': 'foe'},
+        'status_applied': {'unit_id': 'foe', 'status': {'status_id': 'bleed', 'remaining': 2}},
+        'status_tick': {'unit_id': 'foe', 'status_id': 'bleed'},
+        'status_expired': {'unit_id': 'foe', 'status_id': 'bleed'},
         'round_ended': {'round': 1},
         'battle_ended': {'outcome': 'victory'},
         'run_ended': {'outcome': 'victory'},
     }
     for name, fields in events.items():
         result = {**view_result, 'type': 'command_result', 'events': [{'type': name, **fields}]}
-        both(name, result)
+        common(name, result)
+    for name, fields in (
+        ('battle_started', {'encounter_id': 'crypt_foe', 'opening': 'surprised'}),
+        ('battle_ended', {'outcome': 'retreat'}),
+        ('retreat_resolved', {'actor_id': 'scout', 'result': 'escaped'}),
+        ('retreat_resolved', {'actor_id': 'scout', 'result': 'failed'}),
+        ('rank_changed', {'unit_id': 'scout', 'from_rank': 1, 'to_rank': 2}),
+        ('last_breath_ended', {'unit_id': 'scout'}),
+        ('item_used', {'actor_id': 'scout', 'target_id': 'scout', 'item_id': 'bandage', 'remaining': 0}),
+    ):
+        result = {**view_result, 'type': 'command_result', 'events': [{'type': name, **fields}]}
+        p3(f'{name} expanded/v2', result)
+        check(f'{name} expanded with old version tag', new_version(result), False, False)
     check('versionless_contract_error', {'type': 'error', 'request_id': 'request-1',
-                                       'error': {'code': 'invalid_command', 'retryable': False}}, True, True)
+                                       'error': {'code': 'invalid_command', 'retryable': False}}, True, True, True)
 
     missing_light = new_version(view_result)
     del missing_light['view']['light']

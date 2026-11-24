@@ -11,6 +11,7 @@ public final class WireContractTest {
     public static void main(String[] args) throws Exception {
         var v0 = new WireContract(Path.of(args[1]));
         var v1 = new WireContract(Path.of(args[2]));
+        var v2 = new WireContract(Path.of(args[3]));
         var cases = (List<?>) ContentJson.read(Files.readString(Path.of(args[0])));
         int count = 0;
         for (Object item : cases) {
@@ -20,7 +21,8 @@ public final class WireContractTest {
             boolean request = payload.get("type") instanceof String kind && kind.endsWith("_request");
             expect(v0, payload, request, (Boolean) fixture.get("v0"), name + " @ v0");
             expect(v1, payload, request, (Boolean) fixture.get("v1"), name + " @ v1");
-            count += 2;
+            expect(v2, payload, request, (Boolean) fixture.get("v2"), name + " @ v2");
+            count += 3;
         }
         System.out.println("PASS Java contracts: " + count + " version/fixture checks");
     }
