@@ -79,6 +79,7 @@ def java_step():
     content_tests = [str(path) for path in (CONTENT, extended, missing, orphan)]
     hashes = [sha256(path.read_bytes()).hexdigest() for path in (CONTENT, extended)]
     wire_tests = make_contract_cases(Path(ROOT) / 'build' / 'contract-check')
+    simulations = '5000' if '--sim-full' in sys.argv[1:] else '8'
     return (sh(['java', '--version'])
             and sh(['javac', '--add-modules', 'jdk.httpserver', '-d', str(output), *sources])
             and sh(['java', '-cp', str(output), 'lunadust.rules.GoldenReplayTest'])
@@ -104,7 +105,9 @@ def java_step():
                     str(CONTENT), str(SCHEMAS[1])])
             and sh(['java', '-cp', str(output), 'lunadust.runtime.RankedSessionsTest', ROOT])
             and sh(['java', '-cp', str(output), 'lunadust.runtime.ExpeditionSessionsTest', ROOT])
-            and sh(['java', '-cp', str(output), 'lunadust.runtime.SettlementRuntimeTest', ROOT]))
+            and sh(['java', '-cp', str(output), 'lunadust.runtime.SettlementRuntimeTest', ROOT])
+            and sh(['java', '-XX:-UsePerfData', '-Xmx640m', '-cp', str(output),
+                    'lunadust.runtime.ExpeditionSimulator', ROOT, simulations, '1']))
 
 
 def godot_step():

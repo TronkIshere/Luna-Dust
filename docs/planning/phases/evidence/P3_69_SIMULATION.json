@@ -1,0 +1,79 @@
+{
+  "agents": [
+    {
+      "agent": "novice",
+      "character_deaths": 0,
+      "deployed": 20000,
+      "endings": {
+        "desperate_retreat": 0,
+        "full_extraction": 5000,
+        "partial_extraction": 0,
+        "party_wipe": 0
+      },
+      "expeditions_with_deaths": 0,
+      "fights": 10000,
+      "gdd_11": {
+        "death_delta_from_3_percentage_points": -3.0,
+        "death_percent_per_character_expedition": 0.0,
+        "extraction_meets_min_75": true,
+        "extraction_percent": 100.0,
+        "median_rounds": 1.0,
+        "median_rounds_in_3_to_4": false,
+        "wipe_meets_max_3": true,
+        "wipe_percent": 0.0
+      },
+      "round_histogram": {
+        "1": 5683,
+        "2": 4261,
+        "3": 56
+      },
+      "runs": 5000,
+      "trace_digest": "a3f3032ebe76f313b2dfdfc93696eaf73fed9aa74a81b1cbbb0ebd7ec2660d40"
+    },
+    {
+      "agent": "competent",
+      "character_deaths": 0,
+      "deployed": 20000,
+      "endings": {
+        "desperate_retreat": 0,
+        "full_extraction": 5000,
+        "partial_extraction": 0,
+        "party_wipe": 0
+      },
+      "expeditions_with_deaths": 0,
+      "fights": 10000,
+      "gdd_11": {
+        "death_delta_from_3_percentage_points": -3.0,
+        "death_percent_per_character_expedition": 0.0,
+        "extraction_meets_min_75": true,
+        "extraction_percent": 100.0,
+        "median_rounds": 1.0,
+        "median_rounds_in_3_to_4": false,
+        "wipe_meets_max_3": true,
+        "wipe_percent": 0.0
+      },
+      "round_histogram": {
+        "1": 5957,
+        "2": 3996,
+        "3": 47
+      },
+      "runs": 5000,
+      "trace_digest": "3435acab880f9a7fa5e8683d39f9d6d30d6e20d9b0d0225702f2bd27f495b858"
+    }
+  ],
+  "first_seed": 1,
+  "last_seed": 5000,
+  "modifier": {
+    "format": "world-modifier-v1",
+    "id": "default_light",
+    "light_decay_per_move": 4,
+    "revision": 1
+  },
+  "party": [
+    "knight",
+    "rogue",
+    "barber_surgeon",
+    "dustreader"
+  ],
+  "rules_jar_sha256": "a607fb73ae9faf7ece507ad78110f653e9b397fdcbff724d1c6cf72d9b942545"
+}
