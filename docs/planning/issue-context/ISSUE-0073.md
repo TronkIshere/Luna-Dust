@@ -157,23 +157,23 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `docs/73-p4-qa-02`)
-- **PR:** —
+- **Status:** IN REVIEW
+- **Started:** 2026-11-25
+- **Branch:** `docs/73-p4-qa-02`
+- **PR:** [#234](https://github.com/TronkIshere/Luna-Dust/pull/234)
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/4 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #7 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #7 are open. Do not create a branch.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0007.md; the documents in §C
+- **Work completed:** [Playtest protocol](../phases/evidence/P4_PLAYTEST_PROTOCOL.md): session format, facilitator rules, data-quality gates, interview script Q1–Q8, consent and data handling, recruitment plan, G1 metrics M1a–M5 with thresholds mapped to the P3-QA-01 log fields, P4 decision inputs and the #76 hand-off.
+- **Files changed:** `docs/planning/phases/evidence/P4_PLAYTEST_PROTOCOL.md` (new), this §M.
+- **Tests run and results:** `python scripts/ci/check_links.py`: 0 broken links. `python scripts/planning/issue_context.py check --issue 73 --offline`.
+- **AC status:** 4/4. AC 1 and AC 3: protocol §6 table. AC 2: [owner approval](https://github.com/TronkIshere/Luna-Dust/issues/73#issuecomment-7140713783), with ages 13 and up and developer plus machine sessions. AC 4: PR #234.
+- **Final interfaces and contracts:** No code, wire or log-schema change. The protocol consumes the P3-QA-01 log schema v1 unchanged, including the `response` event fields (`wants_to_continue`, `recalled_character`, `unfair_death`).
+- **Known limitations / remaining work:** The build has no in-game `response` form. The facilitator sheet uses the same fields unless #74 adds one. #231 limits M5 tracing for out-of-combat deaths until it is fixed.
+- **Blockers:** None. #7 and #72 are closed.
+- **Decisions made during execution:** Owner, 2026-11-25: testers aged 13 and up (13–17 with a guardian's agreement). P4 sessions are played by the developer plus automated machine sessions, labelled by source, with no 30–60 target. "Most" means > 50 %. M3 needs ≥ 70 %. Hesitation is ≥ 5 s or pushing on. M5 needs zero untraced complaints. Thresholds freeze at merge.
+- **Downstream implications:** #74 should fix #231 and may add an in-game `response` form. #75 runs at least 3 developer sessions (one of them the 2-hour soak) plus machine sessions by §5.1. #76 computes §6 per source label and records unmeasured human metrics as pending. #77 owns decisions on failed or pending metrics.
+- **Next exact action:** Merge PR #234, close #73 and notify #75.
+- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; [P4_PLAYTEST_PROTOCOL.md](../phases/evidence/P4_PLAYTEST_PROTOCOL.md); [P3_PLAYTEST_LOG.md](../phases/evidence/P3_PLAYTEST_LOG.md)
 
 ### Upstream change notices
 
@@ -183,4 +183,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-25 | Wrote the playtest protocol and opened the PR. |
