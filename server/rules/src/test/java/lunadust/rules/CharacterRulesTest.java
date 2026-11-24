@@ -95,14 +95,14 @@ public final class CharacterRulesTest {
             "Invalid WEAPON");
         expectIllegal(() -> rules.prepare(knight, rules.starterLoadout(ClassId.ROGUE), ""), "another class");
         expectIllegal(() -> rules.prepare(knight, starter, knight.id()), "another recruit");
-        expectIllegal(() -> rules.levelUp(knight, Attribute.VIT), "levels 3, 5, and 7");
+        expectIllegal(() -> rules.levelUp(knight, Attribute.VIT), "levels 3, 5, 7, and 9");
         var recruit = knight;
-        for (int next = 2; next <= 8; next++) {
+        for (int next = 2; next <= 10; next++) {
             recruit = rules.levelUp(recruit, next % 2 == 0 ? null : Attribute.VIT);
         }
-        require(recruit.level() == 8 && recruit.skillRankPoints() == 4
-            && recruit.attributes().get(Attribute.VIT) == knight.attributes().get(Attribute.VIT) + 3
-            && rules.prepare(recruit, starter, "").unit().stats().maxHp() == unit.stats().maxHp() + 17, "Progression accrues HP and points");
+        require(recruit.level() == 10 && recruit.skillRankPoints() == 5
+            && recruit.attributes().get(Attribute.VIT) == knight.attributes().get(Attribute.VIT) + 4
+            && rules.prepare(recruit, starter, "").unit().stats().maxHp() == unit.stats().maxHp() + 22, "Progression accrues HP and points");
         Recruit veteran = recruit;
         expectIllegal(() -> rules.levelUp(veteran, null), "Level cap");
     }

@@ -13,6 +13,7 @@ const STATUS := {
 	"roster": {"id": TYPE_STRING, "label": TYPE_STRING},
 	"supplies": {"id": TYPE_STRING, "label": TYPE_STRING, "available": TYPE_INT},
 }
+const TIER := {"id": TYPE_STRING, "label": TYPE_STRING}
 const MEMORIAL := {"character": TYPE_STRING, "cause": TYPE_STRING, "place": TYPE_STRING}
 const LOOT := {"id": TYPE_STRING, "quantity": TYPE_INT}
 
@@ -31,6 +32,7 @@ const LOOT := {"id": TYPE_STRING, "quantity": TYPE_INT}
 @onready var company: VBoxContainer = %Company
 
 var _rank_options: Array[OptionButton] = []
+var _tier: OptionButton
 var _supply_amounts: Array[SpinBox] = []
 var _embarking := false
 
@@ -45,10 +47,13 @@ func present_hub(view: Dictionary) -> Error:
 		if not _valid_rows(view.get(category), STATUS[category]):
 			return ERR_INVALID_DATA
 
+	if not _valid_rows(view.get("dismiss", []), STATUS["recruits"]) or not _valid_rows(view.get("tiers", []), TIER):
+		return ERR_INVALID_DATA
 	_service_rows(recruits, view["recruits"], "recruit")
+	_service_rows(recruits, view.get("dismiss", []), "dismiss", false)
 	_service_rows(recovery, view["recovery"], "recover")
 	_service_rows(shop, view["shop"], "buy")
-	_setup_party(view["roster"])
+	_setup_party(view["roster"], view.get("tiers", []))
 	_setup_supplies(view["supplies"])
 	set_embark_pending(_embarking)
 	return OK
@@ -83,8 +88,9 @@ func set_embark_pending(value: bool) -> void:
 	embark.disabled = _embarking or _rank_options.is_empty()
 
 
-func _service_rows(parent: VBoxContainer, options: Array, action_kind: String) -> void:
-	_clear(parent)
+func _service_rows(parent: VBoxContainer, options: Array, action_kind: String, replace := true) -> void:
+	if replace:
+		_clear(parent)
 	for option: Dictionary in options:
 		var button := Button.new()
 		button.text = option["label"]
@@ -92,9 +98,45 @@ func _service_rows(parent: VBoxContainer, options: Array, action_kind: String) -
 		parent.add_child(button)
 
 
-func _setup_party(roster: Array) -> void:
+## The rank selectors, front rank first.
+func rank_menus() -> Array[OptionButton]:
+	return _rank_options
+
+
+## Selects a difficulty tier by ID. Returns false when the hub does not offer it.
+func select_tier(id: String) -> bool:
+	if _tier == null:
+		return id == "easy"
+	for item in range(_tier.item_count):
+		if _tier.get_item_metadata(item) == id:
+			_tier.select(item)
+			return true
+	return false
+
+
+## The selected difficulty tier, or Easy when the hub offers no choice.
+func selected_tier() -> String:
+	return "easy" if _tier == null or _tier.item_count == 0 else String(_tier.get_item_metadata(_tier.selected))
+
+
+func _setup_party(roster: Array, tiers: Array) -> void:
+	var previous := selected_tier()
 	_clear(ranks)
 	_rank_options.clear()
+	_tier = null
+	if not tiers.is_empty():
+		var row := HBoxContainer.new()
+		ranks.add_child(row)
+		_label(row, "Difficulty")
+		_tier = OptionButton.new()
+		_tier.name = "Tier"
+		_tier.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		for tier: Dictionary in tiers:
+			_tier.add_item(tier["label"])
+			_tier.set_item_metadata(_tier.item_count - 1, tier["id"])
+			if tier["id"] == previous:
+				_tier.select(_tier.item_count - 1)
+		row.add_child(_tier)
 	for index in PARTY_RANKS:
 		var row := HBoxContainer.new()
 		ranks.add_child(row)
@@ -151,7 +193,7 @@ func _submit_embark() -> void:
 			loadout.append({"id": amount.get_meta("supply_id"), "quantity": int(amount.value)})
 	notice.text = ""
 	set_embark_pending(true)
-	embark_requested.emit({"type": "embark", "party": party, "supplies": loadout})
+	embark_requested.emit({"type": "embark", "party": party, "supplies": loadout, "tier": selected_tier()})
 
 
 func _memorial_rows(parent: VBoxContainer, records: Array) -> void:

@@ -56,3 +56,27 @@ Additive change for IP-2. Ranked combat and existing expedition messages are unc
 Two Sanctuary commands use the company revision as `expected_revision`, with any `session_id`. `recruit(recruit_id)` hires an offered Wayfarer at no cost. `rest(member_id)` costs `rest_cost` Dust, removes 50 stress, treats the break and benches the member until the next Week. New rejection reasons are `invalid_party`, `recruit_unavailable`, `insufficient_dust` and `no_ready_party` (the last ready member cannot be benched, because Weeks pass only through expeditions). `member_unavailable` also covers dead, resting and away members at Embark.
 
 Supplies are the fixed prototype loadout. There is no shop purchase yet.
+
+## Exploration death source, #231
+
+Additive change. `unit_died` may carry `source`, the authoritative cause of a death outside combat (`hunger` or `trap`). Combat deaths keep the unchanged shape. The local G1 log records it as `death.cause` instead of `unreported`.
+
+## Difficulty tiers, experience and willingness, #235
+
+Additive change, under the [owner direction](https://github.com/TronkIshere/Luna-Dust/issues/235#issuecomment-7141272380) of 2026-11-25.
+
+- **Embark.** `start_run` accepts an optional `tier`: `easy`, `medium`, `hard` or `hell`. An omitted tier is Easy, the unscaled base content. A tier adds enemy types to the region's encounters and raises enemy level and damage (content `expedition.json` `tiers`).
+- **Willingness.** Each roster member answers each tier with `willing`, `afraid` or `refuses`. The bands come from content. With the prototype data:
+  - Levels 1–3 go on Easy, and go on Medium afraid.
+  - Levels 4–6 go on Easy to Hard, and go on Hell afraid.
+  - Levels 7–9 refuse Easy.
+  - Level 10 goes only on Hard and Hell.
+- **Refusals.** A refusal rejects Embark with `member_afraid` (level too low) or `member_proud` (level too high).
+- **Fear lines.** An afraid member still embarks. `run_started` is followed by `fear_spoken(member_id, line_id)`. The line ID is a placeholder bark key, chosen deterministically from the run seed.
+- **Experience.** Survivors gain the tier's experience at settlement: Easy +1, Medium +2, Hard +3, Hell +3. It does not depend on kills or stress. Reaching level L + 1 costs 2 × L, and the cap is level 10, which takes 90 in total.
+- **Sanctuary projection.**
+  - Each `roster` row adds `level`, `xp`, `xp_next` (0 at the cap) and `willingness`, keyed by tier.
+  - The view adds `tiers` (each `id` with its `xp`) and `roster_limit`.
+  - `recruits` offers up to four level 1 Wayfarers per Week, each of a random prototype class.
+- **Recruit commands.** `dismiss(recruit_id)` sends an offered recruit away. `recruit` is refused with `roster_full` at the roster limit (8).
+- **Compatibility.** Saved companies from before #235 open at level 1 with 0 experience.

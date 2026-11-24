@@ -173,6 +173,7 @@ def contract_cases():
         'stress_changed': {'member_id': 'scout', 'stress': 8, 'delta': 2, 'source': 'darkness'},
         'meal': {'required': 1, 'eaten': 0},
         'deathblow': {'member_id': 'scout', 'survived': True, 'source': 'trap'},
+        'unit_died': {'unit_id': 'scout', 'source': 'hunger'},
         'hidden_exit_found': {'room_id': 'gate', 'destination': 'alcove'},
         'pack_changed': {'used_slots': 16, 'capacity': 16},
         'curio_resolved': {'room_id': 'gate', 'member_id': 'scout', 'success': True, 'used_supply': True},
@@ -275,9 +276,16 @@ def contract_cases():
     ]}
     p3('public Sanctuary view', {**view_result, 'view': sanctuary})
     p3('Sanctuary view rejects negative Dust', {**view_result, 'view': {**sanctuary, 'dust': -1}}, False)
-    company = {**sanctuary, 'rest_cost': 10, 'recruits': [{'id': 'wayfarer-2-0', 'role': 'barber_surgeon'}], 'roster': [
-        {'id': 'scout', 'role': 'rogue', 'stress': 93, 'mind': 'wrathful', 'status': 'ready'},
-        {'id': 'guard_2', 'role': 'knight', 'stress': 0, 'mind': 'steady', 'status': 'resting'},
+    novice = {'easy': 'willing', 'medium': 'afraid', 'hard': 'refuses', 'hell': 'refuses'}
+    veteran = {'easy': 'refuses', 'medium': 'willing', 'hard': 'willing', 'hell': 'willing'}
+    tiers = [{'id': 'easy', 'xp': 1}, {'id': 'medium', 'xp': 2}, {'id': 'hard', 'xp': 3}, {'id': 'hell', 'xp': 3}]
+    company = {**sanctuary, 'rest_cost': 10, 'roster_limit': 8, 'tiers': tiers, 'recruits': [
+        {'id': 'wayfarer-2-0', 'role': 'barber_surgeon'}, {'id': 'wayfarer-2-1', 'role': 'rogue'},
+        {'id': 'wayfarer-2-2', 'role': 'knight'}, {'id': 'wayfarer-2-3', 'role': 'dustreader'}], 'roster': [
+        {'id': 'scout', 'role': 'rogue', 'stress': 93, 'mind': 'wrathful', 'status': 'ready',
+         'level': 1, 'xp': 1, 'xp_next': 2, 'willingness': novice},
+        {'id': 'guard_2', 'role': 'knight', 'stress': 0, 'mind': 'steady', 'status': 'resting',
+         'level': 7, 'xp': 3, 'xp_next': 14, 'willingness': veteran},
     ]}
     p3('Sanctuary company roster and free recruits', {**view_result, 'view': company})
     p3('Sanctuary roster rejects private recruit seeds', {**view_result, 'view': {
@@ -285,6 +293,32 @@ def contract_cases():
     p3('Sanctuary roster rejects stress past Collapse', {**view_result, 'view': {
         **company, 'roster': [{**company['roster'][0], 'stress': 101}]}}, False)
     p3('Sanctuary service changes the company', {**view_result, 'type': 'command_result', 'view': company, 'events': []})
+    p3('Sanctuary offers at most four recruits', {**view_result, 'view': {
+        **company, 'recruits': company['recruits'] + [{'id': 'wayfarer-2-4', 'role': 'rogue'}]}}, False)
+    p3('Sanctuary roster member needs a level', {**view_result, 'view': {
+        **company, 'roster': [{k: v for k, v in company['roster'][0].items() if k != 'level'}]}}, False)
+    p3('Sanctuary level is capped at ten', {**view_result, 'view': {
+        **company, 'roster': [{**company['roster'][0], 'level': 11}]}}, False)
+    p3('Sanctuary willingness covers every tier', {**view_result, 'view': {
+        **company, 'roster': [{**company['roster'][0], 'willingness': {'easy': 'willing'}}]}}, False)
+    p3('Sanctuary willingness rejects unknown answers', {**view_result, 'view': {
+        **company, 'roster': [{**company['roster'][0], 'willingness': {**novice, 'hard': 'maybe'}}]}}, False)
+    p3('Sanctuary tiers name a known tier', {**view_result, 'view': {
+        **company, 'tiers': [{'id': 'nightmare', 'xp': 9}]}}, False)
+    for tier in ('easy', 'medium', 'hard', 'hell'):
+        p3(f'embark a roster party on {tier}', {**command_frame, 'command': {
+            'type': 'start_run', 'scenario_id': 'expedition', 'party_ids': ['scout'], 'tier': tier}})
+    p3('embark rejects an unknown tier', {**command_frame, 'command': {
+        'type': 'start_run', 'scenario_id': 'expedition', 'party_ids': ['scout'], 'tier': 'nightmare'}}, False)
+    p3('dismiss a recruit offer', {**command_frame, 'command': {'type': 'dismiss', 'recruit_id': 'wayfarer-2-0'}})
+    p3('dismiss names an offer', {**command_frame, 'command': {'type': 'dismiss'}}, False)
+    fear = {'type': 'fear_spoken', 'member_id': 'scout', 'line_id': 'fear_2'}
+    p3('a frightened member speaks at Embark', {**expedition_view, 'type': 'command_result', 'events': [fear]})
+    p3('a fear line carries no hidden roll', {**expedition_view, 'type': 'command_result',
+                                              'events': [{**fear, 'roll': 3}]}, False)
+    for reason in ('member_afraid', 'member_proud', 'roster_full'):
+        check(f'expedition rejection reason {reason}', {'type': 'error', 'request_id': 'request-1',
+              'error': {'code': 'invalid_command', 'reason': reason, 'retryable': False}}, False, False, True)
     p3('embark a roster party', {**command_frame, 'command': {'type': 'start_run', 'scenario_id': 'expedition',
                                                               'party_ids': ['scout', 'guard_2']}})
     p3('a roster party has at most four members', {**command_frame, 'command': {

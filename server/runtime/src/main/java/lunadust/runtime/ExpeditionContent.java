@@ -20,7 +20,38 @@ import java.util.TreeMap;
 /** Authored encounters and interactions assigned to the generated graph at Embark. */
 record ExpeditionContent(DungeonGenerator generator, int light, List<Exploration.PackItem> supplies,
                          Map<String, List<String>> encounters, Map<Integer, Exploration.Feature> route,
-                         List<Exploration.Feature> sidePassages, Exploration.Feature hidden, Exploration.Feature sealed) {
+                         List<Exploration.Feature> sidePassages, Exploration.Feature hidden, Exploration.Feature sealed,
+                         Map<String, Tier> tiers) {
+    /** Expedition difficulty tiers in order (#235). An omitted tier is Easy, the unscaled base content. */
+    static final List<String> TIERS = List.of("easy", "medium", "hard", "hell");
+
+    /** How a character of a given level answers a tier offer. */
+    enum Willingness { WILLING, AFRAID, REFUSES }
+
+    /**
+     * One difficulty tier: experience for each survivor, enemy level and damage bonus, enemy types added to each
+     * encounter, and the level bands that refuse (below {@code refuseBelow} or from {@code refuseFrom}) or go afraid.
+     */
+    record Tier(String id, int xp, int enemyLevel, int damageBonus, Map<String, List<String>> added,
+                int refuseBelow, int fearBelow, int refuseFrom) {
+        Willingness willingness(int level) {
+            if (level < refuseBelow || level >= refuseFrom) return Willingness.REFUSES;
+            return level < fearBelow ? Willingness.AFRAID : Willingness.WILLING;
+        }
+
+        /** The refusal reason for an unwilling member: too inexperienced, or too proud for the tier. */
+        String refusal(int level) { return level < refuseBelow ? "member_afraid" : "member_proud"; }
+    }
+
+    Tier tier(String id) { return tiers.get(id == null ? "easy" : id); }
+
+    /** The base formation of an encounter plus the enemy types the tier adds. */
+    List<String> enemies(String encounter, Tier tier) {
+        var enemies = new ArrayList<>(encounters.get(encounter));
+        enemies.addAll(tier.added().getOrDefault(encounter, List.of()));
+        return List.copyOf(enemies);
+    }
+
     private static final List<String> STARTER_SUPPLIES = List.of("ration", "bandage", "lantern_oil", "key", "tool");
 
     static ExpeditionContent load(Path root, RankedEncounterContent ranked) throws IOException {
@@ -41,12 +72,29 @@ record ExpeditionContent(DungeonGenerator generator, int light, List<Exploration
         var encounters = new TreeMap<String, List<String>>();
         object(data.get("encounters")).forEach((key, value) -> {
             var enemies = list(value).stream().map(ExpeditionContent::id).toList();
-            if (enemies.isEmpty() || Set.copyOf(enemies).size() != enemies.size() || !ranked.enemies().keySet().containsAll(enemies)
-                    || enemies.stream().mapToInt(enemy -> ranked.enemies().get(enemy).unit().size()).sum() > 4) {
-                throw new IllegalArgumentException("Invalid expedition enemy formation: " + key);
-            }
+            formation(ranked, enemies, key);
             encounters.put(id(key), enemies);
         });
+        var tiers = new TreeMap<String, Tier>();
+        var tierRows = object(data.get("tiers"));
+        if (!Set.copyOf(TIERS).equals(tierRows.keySet())) throw new IllegalArgumentException("Expedition tiers must be " + TIERS);
+        for (String id : TIERS) {
+            var row = object(tierRows.get(id));
+            var added = new TreeMap<String, List<String>>();
+            object(row.get("added")).forEach((key, value) -> {
+                if (!encounters.containsKey(key)) throw new IllegalArgumentException("Tier adds to unknown encounter: " + key);
+                var extra = list(value).stream().map(ExpeditionContent::id).toList();
+                var formation = new ArrayList<>(encounters.get(key));
+                formation.addAll(extra);
+                formation(ranked, formation, id + "." + key);
+                added.put((String) key, extra);
+            });
+            int refuseBelow = number(row.get("refuse_below"), 1, 11);
+            int fearBelow = number(row.get("fear_below"), refuseBelow, 11);
+            int refuseFrom = number(row.get("refuse_from"), fearBelow, 11);
+            tiers.put(id, new Tier(id, number(row.get("xp"), 0, 10), number(row.get("enemy_level"), 1, 10),
+                    number(row.get("damage_bonus"), 0, 20), Map.copyOf(added), refuseBelow, fearBelow, refuseFrom));
+        }
 
         var route = new TreeMap<Integer, Exploration.Feature>();
         object(data.get("route")).forEach((key, value) -> {
@@ -62,7 +110,14 @@ record ExpeditionContent(DungeonGenerator generator, int light, List<Exploration
         if (sides.isEmpty()) throw new IllegalArgumentException("Missing expedition side content");
         return new ExpeditionContent(generator, number(data.get("start_light"), 0, 100), List.copyOf(supplies),
                 Map.copyOf(encounters), Map.copyOf(route), sides, feature(data.get("hidden"), encounters),
-                feature(data.get("sealed"), encounters));
+                feature(data.get("sealed"), encounters), Map.copyOf(tiers));
+    }
+
+    private static void formation(RankedEncounterContent ranked, List<String> enemies, Object key) {
+        if (enemies.isEmpty() || Set.copyOf(enemies).size() != enemies.size() || !ranked.enemies().keySet().containsAll(enemies)
+                || enemies.stream().mapToInt(enemy -> ranked.enemies().get(enemy).unit().size()).sum() > 4) {
+            throw new IllegalArgumentException("Invalid expedition enemy formation: " + key);
+        }
     }
 
     Map<String, Exploration.Feature> features(DungeonGenerator.Layout layout, int seed) {

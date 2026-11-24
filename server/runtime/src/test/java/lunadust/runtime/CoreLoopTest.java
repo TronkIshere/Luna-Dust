@@ -29,7 +29,8 @@ public final class CoreLoopTest {
 
             var hub = loop.sanctuary();
             require(number(hub, "week") == 1 && number(hub, "dust") == 0 && rows(hub.get("roster")).size() == 4
-                    && rows(hub.get("recruits")).size() == 2, "A new company has four founders and two free Wayfarers");
+                    && rows(hub.get("recruits")).size() == LocalSettlement.RECRUITS_PER_WEEK,
+                    "A new company has four founders and four free Wayfarers");
             require("member_unavailable".equals(loop.reject(Map.of("type", "start_run", "scenario_id", "expedition",
                     "party_ids", List.of("nobody_9")))), "Embark rejects a name outside the roster");
             require("insufficient_dust".equals(loop.reject(Map.of("type", "rest", "member_id", "rogue_2"))),
@@ -82,7 +83,8 @@ public final class CoreLoopTest {
                     var offer = rows(after.get("recruits")).getFirst();
                     var recruited = loop.accept(Map.of("type", "recruit", "recruit_id", offer.get("id")));
                     require(rows(recruited.get("roster")).size() == roster.size() + 1
-                            && rows(recruited.get("recruits")).size() == 1, "A free Wayfarer joins the company once");
+                            && rows(recruited.get("recruits")).size() == rows(after.get("recruits")).size() - 1,
+                            "A free Wayfarer joins the company once");
                     require("recruit_unavailable".equals(loop.reject(Map.of("type", "recruit", "recruit_id", offer.get("id")))),
                             "The same offer cannot be hired twice");
                 }

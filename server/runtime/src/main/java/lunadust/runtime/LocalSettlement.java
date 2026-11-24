@@ -29,13 +29,33 @@ final class LocalSettlement {
     static final int REST_COST = 10;
     static final int REST_RELIEF = 50;
     static final int WEEK_RELIEF = 10;
+    static final int ROSTER_LIMIT = 8;
+    static final int RECRUITS_PER_WEEK = 4;
+    static final int MAX_LEVEL = lunadust.rules.CharacterRules.MAX_LEVEL;
     private static final int[] FOUNDER_SEEDS = {1_103_515_245, 12_345, 2_147_483_029, 65_521};
 
-    /** A persistent company member. Stress state carries between expeditions. */
-    record Character(String id, String role, int seed, StressMind.State mind, long restingUntil) {
+    /** A persistent company member. Stress state, level and experience carry between expeditions. */
+    record Character(String id, String role, int seed, StressMind.State mind, long restingUntil, int level, long xp) {
+        Character(String id, String role, int seed, StressMind.State mind, long restingUntil) {
+            this(id, role, seed, mind, restingUntil, 1, 0);
+        }
+
+        Character with(StressMind.State next, long resting) { return new Character(id, role, seed, next, resting, level, xp); }
+
+        /** Adds tier experience: reaching level L + 1 costs 2 x L, up to the level cap (#235). */
+        Character gain(int earned) {
+            int nextLevel = level;
+            long banked = xp + earned;
+            while (nextLevel < MAX_LEVEL && banked >= toNext(nextLevel)) banked -= toNext(nextLevel++);
+            return new Character(id, role, seed, mind, restingUntil, nextLevel, nextLevel == MAX_LEVEL ? 0 : banked);
+        }
+
+        static long toNext(int level) { return level >= MAX_LEVEL ? 0 : 2L * level; }
+
         Map<String, Object> stored() {
             var row = new TreeMap<String, Object>(Map.of("id", id, "role", role, "seed", (long) seed,
-                    "stress", (long) mind.stress(), "collapsed", mind.collapsed(), "resting_until", restingUntil));
+                    "stress", (long) mind.stress(), "collapsed", mind.collapsed(), "resting_until", restingUntil,
+                    "level", (long) level, "xp", xp));
             if (mind.affliction() != null) row.put("affliction", token(mind.affliction()));
             if (mind.clarity() != null) row.put("clarity", token(mind.clarity()));
             if (mind.breakSource() != null) row.put("break_source", token(mind.breakSource()));
@@ -49,12 +69,18 @@ final class LocalSettlement {
                     || !(row.get("resting_until") instanceof Long resting) || resting < 0) {
                 throw new IllegalArgumentException("Invalid Sanctuary character");
             }
+            // Rows saved before #235 have no level or experience. They open at level 1.
+            long level = row.get("level") instanceof Long stored ? stored : row.containsKey("level") ? -1 : 1;
+            long xp = row.get("xp") instanceof Long stored ? stored : row.containsKey("xp") ? -1 : 0;
+            if (level < 1 || level > MAX_LEVEL || xp < 0 || xp >= Math.max(1, toNext((int) level))) {
+                throw new IllegalArgumentException("Invalid Sanctuary character level");
+            }
             var mind = new StressMind.State(Math.toIntExact(stress),
                     row.get("affliction") == null ? null : StressMind.Affliction.valueOf(upper(row.get("affliction"))),
                     row.get("clarity") == null ? null : StressMind.Clarity.valueOf(upper(row.get("clarity"))),
                     row.get("break_source") == null ? null : StressMind.Source.valueOf(upper(row.get("break_source"))),
                     collapsed);
-            return new Character(id, (String) row.get("role"), seed.intValue(), mind, resting);
+            return new Character(id, (String) row.get("role"), seed.intValue(), mind, resting, (int) level, xp);
         }
     }
 
@@ -140,13 +166,16 @@ final class LocalSettlement {
             var recruited = new ArrayList<>(company.recruited);
             long next = company.next;
             long spent = company.spent;
-            if (kind.equals("recruit")) {
+            if (kind.equals("recruit") || kind.equals("dismiss")) {
                 var offer = offers(document).stream().filter(row -> row.get("id").equals(target)).findFirst()
                         .orElseThrow(() -> new Refused("recruit_unavailable"));
+                if (kind.equals("recruit") && roster.size() >= ROSTER_LIMIT) throw new Refused("roster_full");
                 String role = (String) offer.get("role");
-                roster.add(new Character(role + "_" + next, role, seed, StressMind.initial(0), 0));
                 recruited.add(target);
-                next++;
+                if (kind.equals("recruit")) {
+                    roster.add(new Character(role + "_" + next, role, seed, StressMind.initial(0), 0));
+                    next++;
+                }
             } else {
                 int index = indexOf(roster, target);
                 if (index < 0) throw new Refused("member_unavailable");
@@ -157,8 +186,7 @@ final class LocalSettlement {
                 // Weeks pass only through expeditions, so the last ready character cannot be benched.
                 if (ready <= 1) throw new Refused("no_ready_party");
                 var mind = member.mind;
-                roster.set(index, new Character(member.id, member.role, member.seed,
-                        StressMind.initial(Math.max(0, mind.stress() - REST_RELIEF)), week + 1));
+                roster.set(index, member.with(StressMind.initial(Math.max(0, mind.stress() - REST_RELIEF)), week + 1));
                 spent += REST_COST;
             }
             document.company = new Company(next, spent, company.revision + 1, List.copyOf(roster), List.copyOf(recruited));
@@ -168,15 +196,20 @@ final class LocalSettlement {
     }
 
     synchronized void settle(String expedition, Map<String, Object> result) throws IOException {
-        settle(expedition, result, null);
+        settle(expedition, result, null, 0);
+    }
+
+    synchronized void settle(String expedition, Map<String, Object> result, Map<String, StressMind.State> party)
+            throws IOException {
+        settle(expedition, result, party, 0);
     }
 
     /**
-     * Stores a receipt. With a roster party, the dead leave the company, survivors keep their final mind and
-     * benched members recover a little for the Week.
+     * Stores a receipt. With a roster party, the dead leave the company, survivors keep their final mind and gain
+     * the tier's experience, and benched members recover a little for the Week.
      */
-    synchronized void settle(String expedition, Map<String, Object> result, Map<String, StressMind.State> party)
-            throws IOException {
+    synchronized void settle(String expedition, Map<String, Object> result, Map<String, StressMind.State> party,
+                             int experience) throws IOException {
         query(document -> {
             var existing = document.receipts.get(expedition);
             if (existing != null) {
@@ -193,12 +226,12 @@ final class LocalSettlement {
                 for (var member : company.roster) {
                     if (!party.containsKey(member.id)) {
                         var mind = member.mind;
-                        roster.add(new Character(member.id, member.role, member.seed, new StressMind.State(
+                        roster.add(member.with(new StressMind.State(
                                 Math.max(0, mind.stress() - WEEK_RELIEF), mind.affliction(), mind.clarity(),
                                 mind.breakSource(), false),
                                 member.restingUntil));
                     } else if (survivors.contains(member.id)) {
-                        roster.add(new Character(member.id, member.role, member.seed, party.get(member.id), member.restingUntil));
+                        roster.add(member.with(party.get(member.id), member.restingUntil).gain(experience));
                     }
                 }
                 document.company = new Company(company.next, company.spent, company.revision + 1, List.copyOf(roster),
@@ -222,14 +255,16 @@ final class LocalSettlement {
         return awarded - document.company.spent;
     }
 
-    /** Two free Wayfarers per Week (GDD §2), rotating through the prototype classes. */
+    /** Four free level 1 Wayfarers per Week (#235), each of a random prototype class fixed for that Week and slot. */
     private static List<Map<String, Object>> offers(Document document) {
         long week = week(document);
         var offers = new ArrayList<Map<String, Object>>();
-        for (int slot = 0; slot < 2; slot++) {
+        for (int slot = 0; slot < RECRUITS_PER_WEEK; slot++) {
             String id = "wayfarer-" + week + "-" + slot;
             if (!document.company.recruited.contains(id)) {
-                offers.add(Map.of("id", id, "role", CLASSES.get((int) ((week * 2 + slot) % CLASSES.size()))));
+                long mixed = (week * RECRUITS_PER_WEEK + slot + 1) * 0x9E3779B97F4A7C15L;
+                mixed = (mixed ^ (mixed >>> 31)) * 0xBF58476D1CE4E5B9L;
+                offers.add(Map.of("id", id, "role", CLASSES.get((int) Math.floorMod(mixed >>> 33, (long) CLASSES.size()))));
             }
         }
         return offers;
@@ -328,10 +363,12 @@ final class LocalSettlement {
                     ? token(mind.clarity()) : "steady";
             String status = away.contains(member.id) ? "away" : member.restingUntil > week ? "resting" : "ready";
             return Map.<String, Object>of("id", member.id, "role", member.role, "stress", (long) mind.stress(),
-                    "mind", state, "status", status);
+                    "mind", state, "status", status, "level", (long) member.level, "xp", member.xp,
+                    "xp_next", Character.toNext(member.level));
         }).toList();
         return Map.of("type", "sanctuary", "week", week, "dust", dust(document), "settlements", history,
-                "roster", roster, "recruits", offers(document), "rest_cost", (long) REST_COST);
+                "roster", roster, "recruits", offers(document), "rest_cost", (long) REST_COST,
+                "roster_limit", (long) ROSTER_LIMIT);
     }
 
     private static String token(Enum<?> value) { return value.name().toLowerCase(Locale.ROOT); }
