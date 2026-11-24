@@ -31,6 +31,10 @@ public final class RuntimeServer {
             RankedSessions.replay(Path.of(args[1]), Path.of(args[2]));
             return;
         }
+        if (args.length == 3 && args[0].equals("--expedition-replay")) {
+            ExpeditionSessions.replay(Path.of(args[1]), Path.of(args[2]));
+            return;
+        }
         if (args.length != 3 || !args[2].matches("[a-f0-9]{32}")) {
             throw new IllegalArgumentException("Usage: RuntimeServer <package> <ready-file> <session-token>");
         }
@@ -56,9 +60,17 @@ public final class RuntimeServer {
         server.createContext(commandPath, exchange -> command(exchange, commandPath, wire, authority::reply));
         if (Files.isRegularFile(root.resolve("content/p3/ranked_encounters.json"))) {
             var rankedWire = new WireContract(root.resolve("contracts/v2/schema.json"));
-            var ranked = new RankedSessions(RankedEncounterContent.load(root), rankedWire, seeds, RuntimeServer::writeTrace);
+            var rankedContent = RankedEncounterContent.load(root);
+            var ranked = new RankedSessions(rankedContent, rankedWire, seeds, RuntimeServer::writeTrace);
             String rankedPath = "/" + token + "/ranked";
             server.createContext(rankedPath, exchange -> command(exchange, rankedPath, rankedWire, ranked::reply));
+            if (Files.isRegularFile(root.resolve("content/p3/expedition.json"))) {
+                var expeditions = new ExpeditionSessions(ExpeditionContent.load(root, rankedContent), ranked, rankedWire,
+                        () -> WorldModifier.load(modifier), seeds, RuntimeServer::writeTrace);
+                String expeditionPath = "/" + token + "/expedition";
+                server.createContext(expeditionPath,
+                        exchange -> command(exchange, expeditionPath, rankedWire, expeditions::reply));
+            }
         }
         Runtime.getRuntime().addShutdownHook(new Thread(() -> server.stop(0)));
         server.start();

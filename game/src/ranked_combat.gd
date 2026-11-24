@@ -7,6 +7,13 @@ const ROLES := {
 	"barber_surgeon": "Barber-Surgeon", "dustreader": "Dustreader",
 }
 const SCENARIOS := ["watch_post", "sealed_watch"]
+const EXPEDITION_ENDINGS := {
+	"full_extraction": "Full extraction", "partial_extraction": "Partial extraction",
+	"desperate_retreat": "Desperate retreat", "party_wipe": "Party lost",
+}
+const EXPEDITION_DRIVER := "res://src/qa/expedition_package_driver.gd"
+
+@export var expedition_mode := false
 
 @onready var _arena: RankedArena = $Arena
 @onready var _camera: Camera2D = $Arena/Camera
@@ -20,6 +27,8 @@ const SCENARIOS := ["watch_post", "sealed_watch"]
 @onready var _roster: VBoxContainer = %Roster
 @onready var _start_button: Button = %Start
 @onready var _pass: Button = $UI/Pass
+@onready var _room: ExplorationRoom = get_node_or_null("ExplorationRoom")
+@onready var _explore: ExplorationHud = get_node_or_null("UI/ExplorationHud")
 
 var _session: LocalSession
 var _session_id := ""
@@ -32,6 +41,8 @@ var _test_requested := false
 var _test_failed := false
 var _test_file := ""
 var _capture_directory := ""
+var _expedition_fixture := ""
+var _expedition_test := false
 
 
 func _ready() -> void:
@@ -50,8 +61,19 @@ func _ready() -> void:
 	%Leave.pressed.connect(_go_to_title)
 	_queue.event_applied.connect(_arena.apply_event)
 	_queue.event_applied.connect(_test_event)
+	if expedition_mode and _room != null and _explore != null:
+		_room.move_requested.connect(_command)
+		_explore.action_requested.connect(_command)
+		_hide_exploration()
+		_camera.enabled = false
+		$UI/Header.text = "Expedition"
+		$UI/Setup/Rows/ScenarioRow.hide()
+		_start_button.text = "Embark"
 	for flag in OS.get_cmdline_user_args():
-		if flag.begins_with("--p3-combat="):
+		if expedition_mode and flag.begins_with("--p3-expedition-test="):
+			_expedition_test = true
+			_expedition_fixture = flag.trim_prefix("--p3-expedition-test=")
+		if not expedition_mode and flag.begins_with("--p3-combat="):
 			_test_requested = true
 			_test_file = flag.trim_prefix("--p3-combat=")
 		if flag.begins_with("--p3-capture="):
@@ -60,7 +82,7 @@ func _ready() -> void:
 			_hud.shake.button_pressed = false
 		if flag == "--no-combat-flicker":
 			_hud.flicker.button_pressed = false
-	_queue.set_fast_forward(_test_requested and _capture_directory.is_empty())
+	_queue.set_fast_forward(_expedition_test or _test_requested and _capture_directory.is_empty())
 	_start.call_deferred()
 
 
@@ -68,16 +90,24 @@ func _start() -> void:
 	var runtime := get_tree().root.get_node_or_null("LocalRulesRuntime") as LocalRuntime
 	var schema := OS.get_executable_path().get_base_dir().path_join("contracts/v2/schema.json")
 	var wire := WireContract.load_from(schema)
-	if runtime == null or wire == null:
-		_fail("Open Ranked Combat from an exported game with bundled rules v2.")
-		_start_button.disabled = true
+	if runtime == null or wire == null or expedition_mode and (_room == null or _explore == null):
+		_startup_failure("Open the game from a package with bundled rules v2.")
 		return
-	_session = LocalSession.new(runtime.port, runtime.command_path("v2"), wire)
+	var endpoint := runtime.expedition_path() if expedition_mode else runtime.command_path("v2")
+	_session = LocalSession.new(runtime.port, endpoint, wire)
 	add_child(_session)
 	if _hud.attach(_queue) != OK:
-		_fail("Could not initialize battle controls.")
+		_startup_failure("Could not initialize battle controls.")
 		return
 	_setup_roster()
+	if _expedition_test:
+		var script := load(EXPEDITION_DRIVER) as Script if ResourceLoader.exists(EXPEDITION_DRIVER) else null
+		if script == null or _expedition_fixture.is_empty():
+			_startup_failure("The expedition test driver or fixture is unavailable.")
+			return
+		var driver := script.new() as Node
+		add_child(driver)
+		driver.call_deferred("run", self, _expedition_fixture)
 	if _test_requested:
 		await _drive_test()
 
@@ -100,6 +130,12 @@ func _go_to_title() -> void:
 
 
 func _show_setup() -> void:
+	_hide_exploration()
+	if expedition_mode:
+		_room.reset_room()
+		_explore.reset_expedition()
+		$UI/Header.text = "Expedition"
+	$UI/Header.show()
 	_arena.reset()
 	_arena.hide()
 	_hud.hide()
@@ -162,10 +198,11 @@ func _size_of(role: String) -> int:
 func _enter() -> void:
 	if _party.is_empty() or _busy or _session == null:
 		return
-	_session_id = "ranked-" + Crypto.new().generate_random_bytes(12).hex_encode()
+	_session_id = ("expedition-" if expedition_mode else "ranked-") + Crypto.new().generate_random_bytes(12).hex_encode()
 	_revision = 0
 	_view.clear()
-	_command({"type": "start_run", "scenario_id": SCENARIOS[_scenario.selected], "party_roles": _party.duplicate()})
+	var scenario: String = "expedition" if expedition_mode else SCENARIOS[_scenario.selected]
+	_command({"type": "start_run", "scenario_id": scenario, "party_roles": _party.duplicate()})
 
 
 func _request(kind: String) -> Dictionary:
@@ -183,10 +220,15 @@ func _command(command: Dictionary) -> void:
 	var response: Dictionary = result.get("response", {})
 	if response.get("request_id") != request["request_id"] or response.get("type") != "command_result":
 		var error: Dictionary = response.get("error", {})
+		if _room != null:
+			_room.reject_move()
 		_set_busy(false)
-		_fail("Rules request failed (%s)." % error.get("code", result.get("transport_error", "invalid_response")))
+		var code: String = error.get("reason", error.get("code", result.get("transport_error", "invalid_response")))
+		_fail("Rules request failed (%s)." % code)
 		return
 	if int(response["revision"]) != _revision + 1:
+		if _room != null:
+			_room.reject_move()
 		_set_busy(false)
 		_fail("Unexpected rules revision.")
 		return
@@ -195,57 +237,133 @@ func _command(command: Dictionary) -> void:
 	var events: Array = response["events"]
 	if _test_requested:
 		print("P3 COMBAT ACCEPT ", command["type"], " revision=", _revision)
-	if next["type"] == "combat" and _view.is_empty():
+	if next["type"] == "combat" and _view.get("type") != "combat":
 		if not _prepare_arena(next):
 			_set_busy(false)
 			_fail("Could not place the authoritative formation.")
 			return
 		if _test_requested:
 			_print_roster(next)
-	if _arena.visible and not events.is_empty():
-		if _queue.enqueue(events) != OK:
+	_status.text = ""
+	var combat_events := events
+	if expedition_mode:
+		combat_events = _expedition_events(events, next["type"] == "combat")
+	if _arena.visible and not combat_events.is_empty():
+		if _queue.enqueue(combat_events) != OK:
 			_set_busy(false)
 			_fail("Invalid presentation events.")
 			return
 		await _queue.drained
 	_view = next
-	_status.text = ""
 	match next["type"]:
 		"combat":
 			if not _prepare_arena(next) or _hud.present(next) != OK:
 				_fail("Could not refresh the authoritative formation.")
 			_update_light()
+		"exploration":
+			if not expedition_mode or not _present_exploration(next):
+				_fail("Could not display the authoritative room.")
 		"complete":
-			_show_result(str(next["outcome"]))
+			_show_result(next)
 		_:
-			_fail("The ranked battle returned an unexpected screen.")
+			_fail("The rules engine returned an unexpected screen.")
 	_set_busy(false)
+
+
+func _expedition_events(events: Array, enters_combat: bool) -> Array:
+	var combat: Array = []
+	var exploration: Array = []
+	var in_combat: bool = _view.get("type") == "combat"
+	for event: Dictionary in events:
+		var kind: String = event["type"]
+		if kind == "battle_started" and enters_combat:
+			in_combat = true
+		if in_combat and _queue.has_presenter(kind):
+			combat.append(event)
+		if ExplorationHud.EVENT_TYPES.has(kind) and (not in_combat or kind == "battle_started"
+				or not _queue.has_presenter(kind)):
+			exploration.append(event)
+		if kind == "battle_ended":
+			in_combat = false
+	if not exploration.is_empty() and _explore.present_events(exploration) != OK:
+		_fail("Invalid expedition presentation events.")
+	return combat
+
+
+func _present_exploration(next: Dictionary) -> bool:
+	if not next.has("expedition") or _room.present(next) != OK or _explore.present(next) != OK:
+		return false
+	$UI/Setup.hide()
+	$UI/Header.hide()
+	$UI/Result.hide()
+	_arena.hide()
+	_arena.reset()
+	_camera.enabled = false
+	_hud.hide()
+	_pass.hide()
+	_room.show()
+	_room.camera.enabled = true
+	_room.camera.make_current()
+	_explore.show()
+	$UI/Brightness.position.x = 246
+	$UI/Brightness.show()
+	_status.position = Vector2(224, 32)
+	_status.size = Vector2(214, 30)
+	_update_light()
+	return true
+
+
+func _hide_exploration() -> void:
+	if _room != null:
+		_room.hide()
+		_room.camera.enabled = false
+		_room.set_physics_process(false)
+		_explore.hide()
+	_status.position = Vector2(12, 324)
+	_status.size = Vector2(616, 31)
 
 
 func _prepare_arena(next: Dictionary) -> bool:
 	if _arena.present(next) != OK or _feedback.attach(_queue, _arena.sprites(), _camera) != OK:
 		return false
+	_hide_exploration()
 	$UI/Setup.hide()
+	$UI/Header.show()
+	if expedition_mode:
+		$UI/Header.text = "Expedition combat"
 	_arena.show()
 	_camera.enabled = true
 	_camera.make_current()
 	_hud.show()
 	_pass.show()
+	$UI/Brightness.position.x = 498
 	$UI/Brightness.show()
 	return true
 
 
-func _show_result(outcome: String) -> void:
+func _show_result(view: Dictionary) -> void:
+	_hide_exploration()
 	_hud.hide()
 	_pass.hide()
 	_arena.set_targets([])
 	$UI/Setup.hide()
-	$UI/Result/Outcome.text = {"victory": "Victory", "defeat": "Defeat", "retreat": "Retreated"}.get(outcome, "Encounter ended")
+	var outcome: String = view["outcome"]
+	var message: String = {"victory": "Victory", "defeat": "Defeat", "retreat": "Retreated"}.get(outcome, "Encounter ended")
+	if expedition_mode:
+		$UI/Brightness.hide()
+		$UI/Header.text = "Expedition"
+		$UI/Header.show()
+		message = EXPEDITION_ENDINGS.get(view.get("ending", ""), message)
+		if view.has("reward") and int(view["reward"]) > 0:
+			message += " · %d Dust" % int(view["reward"])
+	$UI/Result/Outcome.text = message
 	$UI/Result.show()
 	$UI/Result/Again.grab_focus()
 
 
 func _update_light() -> void:
+	if _room != null and _room.visible:
+		_room.set_display_brightness(_brightness.value)
 	var value := _brightness.value * lerpf(0.62, 1.0, float(_view.get("light", 100)) / 100.0)
 	_arena.modulate = Color(value, value, value, 1.0)
 
@@ -255,6 +373,9 @@ func _set_busy(busy: bool) -> void:
 	_pass.disabled = busy
 	_start_button.disabled = busy or _party.is_empty()
 	_hud.set_input_locked(busy)
+	if _room != null:
+		_room.set_physics_process(not busy and _view.get("type") == "exploration" and _room.visible)
+		_explore.set_input_locked(busy)
 	if busy:
 		_arena.set_targets([])
 
@@ -269,6 +390,14 @@ func _preview(query: Dictionary) -> void:
 	if response.get("request_id") == request["request_id"] and response.get("type") == "preview_result":
 		if not _busy and int(response["revision"]) == _revision:
 			_hud.show_preview(response["preview"])
+
+
+func _startup_failure(message: String) -> void:
+	_start_button.disabled = true
+	if _expedition_test:
+		print("P3 EXPEDITION FAIL ", message)
+		get_tree().quit(2)
+	_fail(message)
 
 
 func _fail(message: String) -> void:

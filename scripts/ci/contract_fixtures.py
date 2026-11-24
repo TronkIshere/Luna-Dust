@@ -190,6 +190,34 @@ def contract_cases():
         p3(f'expedition event {name}', result)
         p3(f'expedition event {name} rejects hidden rolls',
            {**result, 'events': [{**event, 'roll': 42}]}, False)
+
+    for name, fields in {
+        'interact': {'member_id': 'scout', 'supply_id': 'key'},
+        'approach': {'member_id': 'scout'},
+        'avoid': {'member_id': 'scout'},
+        'camp': {'member_id': 'scout', 'skill': 'tend'},
+        'discard': {'slot': 15},
+        'use_oil': {}, 'extract': {}, 'desperate_retreat': {},
+    }.items():
+        command = {**command_frame, 'command': {'type': name, **fields}}
+        p3(f'expedition command {name}', command)
+        check(f'expedition command {name} with old version tag', new_version(command), False, False)
+    p3('expedition command discard out of bounds',
+       {**command_frame, 'command': {'type': 'discard', 'slot': 16}}, False)
+    p3('expedition interaction without supply',
+       {**command_frame, 'command': {'type': 'interact', 'member_id': 'scout'}})
+    p3('expedition interaction rejects self-asserted win',
+       {**command_frame, 'command': {'type': 'interact', 'member_id': 'scout', 'success': True}}, False)
+    p3('expedition complete', {**view_result, 'view': {
+        'type': 'complete', 'outcome': 'victory', 'ending': 'full_extraction', 'reward': 'full', 'pack': [],
+    }})
+    p3('expedition complete needs reward and pack', {**view_result, 'view': {
+        'type': 'complete', 'outcome': 'victory', 'ending': 'full_extraction',
+    }}, False)
+    check('expedition rejection includes public reason', {
+        'type': 'error', 'request_id': 'request-1',
+        'error': {'code': 'invalid_command', 'reason': 'pack_full', 'retryable': True},
+    }, False, False, True)
     check('versionless_contract_error', {'type': 'error', 'request_id': 'request-1',
                                        'error': {'code': 'invalid_command', 'retryable': False}}, True, True, True)
 

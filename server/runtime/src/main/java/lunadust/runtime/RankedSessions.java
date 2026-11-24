@@ -1,6 +1,7 @@
 package lunadust.runtime;
 
 import lunadust.content.ContentJson;
+import lunadust.rules.CharacterCombat;
 import lunadust.rules.CharacterRules;
 import lunadust.rules.CommandRandom;
 import lunadust.rules.EnemyAi;
@@ -16,6 +17,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.ToIntFunction;
 import java.util.function.Consumer;
 import java.util.function.IntSupplier;
 
@@ -24,7 +26,7 @@ import static lunadust.runtime.SessionAuthority.requestId;
 
 /** Private loopback sessions for the Phase 3 ranked combat checkpoint. */
 final class RankedSessions {
-    private static final Map<String, String> VERSIONS = Map.of("contract", "v2", "rules", "p3", "content", "p3");
+    static final Map<String, String> VERSIONS = Map.of("contract", "v2", "rules", "p3", "content", "p3");
     private final RankedEncounterContent content;
     private final WireContract wire;
     private final IntSupplier seeds;
@@ -107,11 +109,19 @@ final class RankedSessions {
         return response;
     }
 
-    private static boolean fits(List<?> roles) {
+    static boolean fits(List<?> roles) {
         return !roles.isEmpty() && roles.stream().mapToInt(role -> "knight_heavy".equals(role) ? 2 : 1).sum() <= 4;
     }
 
     private Initial start(String name, RankedEncounterContent.Encounter encounter, List<?> roles, int seed) {
+        var party = prepare(roles, seed);
+        var setup = prepareBattle(encounter.enemies(), party);
+        var opened = setup.battle().begin(seed, 0, name, party.units(), setup.enemies(), encounter.light(), 0,
+                encounter.sealed(), RankedBattle.Opening.NORMAL, Map.of(content.bandage().id(), content.bandages()));
+        return new Initial(new Fight(setup.battle(), opened.state()), opened);
+    }
+
+    PreparedParty prepare(List<?> roles, int seed) {
         var random = new CommandRandom(seed, 1);
         var ids = new ArrayList<String>(roles.size());
         for (int i = 0; i < roles.size(); i++) ids.add(roles.get(i) + "_" + (i + 1));
@@ -131,18 +141,24 @@ final class RankedSessions {
             units.add(heavy ? new RankedBattle.Unit(unit.id(), 2, unit.stats(), unit.weaponMin(),
                     unit.weaponMax(), unit.skills(), unit.hp(), unit.conditions()) : unit);
         }
+        return new PreparedParty(List.copyOf(units), catalog.combatFeatures(prepared));
+    }
+
+    BattleSetup prepareBattle(List<String> enemyIds, PreparedParty party) {
+        return prepareBattle(enemyIds, party.features());
+    }
+
+    BattleSetup prepareBattle(List<String> enemyIds, CharacterCombat features) {
         var foes = new ArrayList<RankedBattle.Unit>();
         var profiles = new HashMap<String, EnemyAi.Profile>();
-        for (var enemyId : encounter.enemies()) {
+        for (var enemyId : enemyIds) {
             var enemy = content.enemies().get(enemyId);
             foes.add(enemy.unit());
             profiles.put(enemy.unit().id(), enemy.profile());
         }
         var battle = new RankedBattle(content.skills(), List.of(content.bandage()), content.retreatStress(),
-                new EnemyAi(profiles, Map.of()), catalog.combatFeatures(prepared));
-        var opened = battle.begin(seed, 0, name, units, foes, encounter.light(), 0,
-                encounter.sealed(), RankedBattle.Opening.NORMAL, Map.of(content.bandage().id(), content.bandages()));
-        return new Initial(new Fight(battle, opened.state()), opened);
+                new EnemyAi(profiles, Map.of()), features);
+        return new BattleSetup(battle, List.copyOf(foes));
     }
 
     private Map<String, Object> query(String id, String session, Fight fight, Map<?, ?> query) {
@@ -160,15 +176,18 @@ final class RankedSessions {
     }
 
     private Map<String, Object> view(RankedBattle battle, RankedBattle.State state) {
+        return combatView(battle, state, unused -> 0, true);
+    }
+
+    Map<String, Object> combatView(RankedBattle battle, RankedBattle.State state, ToIntFunction<String> stress,
+                                   boolean fullIntents) {
         if (state.outcome() != RankedBattle.Outcome.ACTIVE) {
             return Map.of("type", "complete", "outcome", token(state.outcome()));
         }
         var options = battle.options(state);
         var fighters = new ArrayList<Map<String, Object>>();
-        for (var side : RankedBattle.Side.values()) state.living(side).forEach(unit -> fighters.add(fighter(unit)));
-        var intents = state.pendingIntents().stream().map(intent -> Map.of("enemy_id", intent.enemyId(),
-                "intent_type", intentType(skills.get(intent.action().skillId())), "skill_id", intent.action().skillId(),
-                "target_id", intent.action().targetId())).toList();
+        for (var side : RankedBattle.Side.values()) state.living(side).forEach(unit -> fighters.add(fighter(unit, stress.applyAsInt(unit.id()))));
+        var intents = state.pendingIntents().stream().map(intent -> intentView(intent, fullIntents)).toList();
         var actions = options.skillTargets().entrySet().stream().map(entry -> Map.of(
                 "skill_id", entry.getKey(), "target_ids", entry.getValue())).toList();
         var items = options.itemTargets().entrySet().stream().map(entry -> Map.of("item_id", entry.getKey(),
@@ -182,12 +201,19 @@ final class RankedSessions {
                 Map.entry("items", items), Map.entry("move_target_ids", options.moveTargets()), Map.entry("retreat", retreat));
     }
 
-    private static Map<String, Object> fighter(RankedBattle.Fighter unit) {
+    private Map<String, String> intentView(RankedBattle.Intent intent, boolean full) {
+        String kind = intentType(skills.get(intent.action().skillId()));
+        if (!full) return Map.of("enemy_id", intent.enemyId(), "intent_type", kind);
+        return Map.of("enemy_id", intent.enemyId(), "intent_type", kind, "skill_id", intent.action().skillId(),
+                "target_id", intent.action().targetId());
+    }
+
+    private static Map<String, Object> fighter(RankedBattle.Fighter unit, int stress) {
         var conditions = unit.conditions().stream().map(status -> Map.of("status_id", token(status.status()),
                 "remaining", status.remaining(), "stacks", status.stacks())).toList();
         return Map.of("id", unit.id(), "side", token(unit.side()), "rank", unit.rank(), "rank_size", unit.size(),
                 "hp", unit.hp(), "max_hp", unit.maxHp(), "dead", false, "last_breath", unit.lastBreath(),
-                "stress", 0, "statuses", conditions);
+                "stress", stress, "statuses", conditions);
     }
 
     private static String intentType(RankedBattle.Skill skill) {
@@ -195,7 +221,7 @@ final class RankedSessions {
         return skill.kind() == RankedBattle.Kind.EFFECT ? "debuff" : "attack";
     }
 
-    private static RankedBattle.Action action(String kind, Map<?, ?> action) {
+    static RankedBattle.Action action(String kind, Map<?, ?> action) {
         String target = (String) action.get("target_id");
         return switch (kind) {
             case "use_skill" -> new RankedBattle.UseSkill((String) action.get("skill_id"), target);
@@ -212,8 +238,10 @@ final class RankedSessions {
                 "versions", VERSIONS, "revision", state.sequence()));
     }
 
-    private static String token(Enum<?> value) { return value.name().toLowerCase(Locale.ROOT); }
+    static String token(Enum<?> value) { return value.name().toLowerCase(Locale.ROOT); }
 
+    record PreparedParty(List<RankedBattle.Unit> units, CharacterCombat features) {}
+    record BattleSetup(RankedBattle battle, List<RankedBattle.Unit> enemies) {}
     private record Initial(Fight fight, RankedBattle.Accepted accepted) {}
     private record Receipt(long revision, Map<?, ?> command, Map<String, Object> response) {}
 

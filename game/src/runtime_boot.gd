@@ -2,6 +2,7 @@ extends Control
 
 @onready var _navigate: Button = $Center/Choices/Navigate
 @onready var _ranked: Button = $Center/Choices/Ranked
+@onready var _expedition: Button = $Center/Choices/Expedition
 @onready var _status: Label = $Status
 @onready var _playtest_opt_in: CheckButton = $PlaytestOptIn
 
@@ -9,6 +10,7 @@ extends Control
 func _ready() -> void:
 	_navigate.pressed.connect(_try_local_log)
 	_ranked.pressed.connect(_open_ranked)
+	_expedition.pressed.connect(_open_expedition)
 	if not OS.has_feature("editor"):
 		_navigate.disabled = true
 		_status.text = "Starting rules…"
@@ -31,6 +33,9 @@ func _start() -> void:
 	if not error.is_empty():
 		runtime.queue_free()
 		_status.text = "Could not start the local rules engine (%s)." % error
+		if _expedition_auto_requested():
+			print("P3 EXPEDITION FAIL runtime ", error)
+			get_tree().quit(2)
 		if _ranked_auto_requested():
 			print("P3 COMBAT FAIL runtime ", error)
 			get_tree().quit(2)
@@ -42,6 +47,14 @@ func _start() -> void:
 	_status.text = ""
 	_navigate.disabled = false
 	_ranked.disabled = not FileAccess.file_exists(OS.get_executable_path().get_base_dir().path_join("contracts/v2/schema.json"))
+	_expedition.disabled = _ranked.disabled
+	if _expedition_auto_requested():
+		if _expedition.disabled:
+			print("P3 EXPEDITION FAIL missing v2 schema")
+			get_tree().quit(2)
+		else:
+			_open_expedition()
+		return
 	if _ranked_auto_requested():
 		if _ranked.disabled:
 			print("P3 COMBAT FAIL missing v2 schema")
@@ -60,6 +73,21 @@ func _start() -> void:
 		print("RUNTIME READY ", runtime.content_hash)
 		print("RUNTIME STARTUP MS ", Time.get_ticks_msec() - started_at)
 		get_tree().quit()
+
+
+func _expedition_auto_requested() -> bool:
+	for flag: String in OS.get_cmdline_user_args():
+		if flag == "--p3-expedition" or flag.begins_with("--p3-expedition-test="):
+			return true
+	return false
+
+
+func _open_expedition() -> void:
+	if SceneRouter.go_to("res://scenes/expedition.tscn") != OK:
+		_status.text = "Could not open the expedition."
+		if _expedition_auto_requested():
+			print("P3 EXPEDITION FAIL could not open Expedition")
+			get_tree().quit(2)
 
 
 func _ranked_auto_requested() -> bool:

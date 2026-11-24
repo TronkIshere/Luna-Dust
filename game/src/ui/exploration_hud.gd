@@ -55,6 +55,7 @@ var _party: Array = []
 var _pack: Array = []
 var _feature := ""
 var _selected_slot := -1
+var _input_locked := false
 var _history := PackedStringArray()
 var _buttons: Dictionary[String, Button] = {}
 
@@ -139,7 +140,30 @@ func recent_events() -> PackedStringArray:
 	return _history.duplicate()
 
 
+func reset_expedition() -> void:
+	_actions.clear()
+	_party.clear()
+	_pack.clear()
+	_feature = ""
+	_selected_slot = -1
+	_history.clear()
+	_show_recent()
+
+
+func set_input_locked(locked: bool) -> void:
+	_input_locked = locked
+	_members.disabled = locked
+	_options.disabled = locked
+	for action: String in _buttons:
+		_buttons[action].disabled = locked or (action == "discard" and _selected_slot < 0)
+	for index in _slots.get_child_count():
+		var slot := _slots.get_child(index) as Button
+		slot.disabled = locked or index >= _pack.size()
+
+
 func request_action(action: String) -> Error:
+	if _input_locked:
+		return ERR_BUSY
 	if action not in _actions or action not in ACTION_LABELS:
 		return ERR_UNAVAILABLE
 	var request := {"type": action}
@@ -169,9 +193,10 @@ func _show_pack() -> void:
 	(%PackSummary as Label).text = "Pack  %d / %d" % [_pack.size(), PROJECTION.PACK_CAPACITY]
 	for index in range(PROJECTION.PACK_CAPACITY):
 		var button := _slots.get_child(index) as Button
-		button.disabled = index >= _pack.size()
+		var empty := index >= _pack.size()
+		button.disabled = _input_locked or empty
 		button.set_pressed_no_signal(index == _selected_slot)
-		if button.disabled:
+		if empty:
 			button.text = "–"
 			button.tooltip_text = "Empty slot"
 			continue
@@ -183,7 +208,7 @@ func _show_pack() -> void:
 	var selected := %Selected as Label
 	selected.text = "Select an item" if _selected_slot < 0 else _display(_pack[_selected_slot]["id"])
 	selected.tooltip_text = selected.text
-	_buttons["discard"].disabled = _selected_slot < 0
+	_buttons["discard"].disabled = _input_locked or _selected_slot < 0
 
 
 func _select_slot(index: int) -> void:
