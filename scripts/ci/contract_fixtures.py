@@ -243,6 +243,38 @@ def contract_cases():
     p3('a break cannot publish both outcomes', {**view_result, 'type': 'command_result', 'events': [{
         'type': 'stress_break', 'member_id': 'scout', 'source': 'hunger', 'affliction': 'paranoid', 'clarity': 'lucid',
     }]}, False)
+    fallen = {'id': 'knight_1.weapon', 'template_id': 'iron_sword', 'member_id': 'knight_1'}
+    recovery = {'type': 'recover_gear', 'member_id': 'scout', 'item_id': fallen['id']}
+    p3('recover Fallen gear', {**command_frame, 'command': recovery})
+    check('recovery is unavailable on v1', new_version({**command_frame, 'command': recovery}), False, False)
+    p3('recovery requires an item ID', {**command_frame, 'command': {'type': 'recover_gear', 'member_id': 'scout'}}, False)
+    p3('public Fallen gear is projected', {**view_result, 'view': {**exploration, 'expedition': {
+        **expedition, 'actions': [*expedition['actions'], 'recover_gear'], 'fallen_gear': [fallen],
+    }}})
+    p3('public recovery event', {**expedition_view, 'type': 'command_result', 'events': [{
+        'type': 'gear_recovered', 'member_id': 'scout', 'item_id': fallen['id'],
+    }]})
+    completed_settlement = {
+        'ending': 'full_extraction', 'dust_awarded': 24,
+        'deaths': [{'member_id': 'knight_1', 'character': 'Knight 1', 'portrait': 'knight',
+                    'history': 'Former watchkeeper.', 'cause': 'combat', 'place': 'room-2', 'epitaph': 'Gone at dawn.'}],
+        'burns': [{'item': 'iron_armor', 'item_id': 'knight_1.armor', 'member_id': 'knight_1', 'source': 'fallen',
+                   'quantity': 1}],
+        'secured_loot': ['watch_relic'], 'forfeited_loot': [], 'returned_pack': [],
+        'recovered_gear': [{'id': fallen['id'], 'template_id': fallen['template_id']}],
+        'equipped_gear': [{'id': 'scout.weapon', 'template_id': 'knife', 'member_id': 'scout'}],
+        'survivors': ['scout'],
+    }
+    p3('settlement is attached to completion', {**view_result, 'view': {
+        'type': 'complete', 'outcome': 'victory', 'ending': 'full_extraction',
+        'reward': 'full', 'pack': [], 'settlement': completed_settlement,
+    }})
+    p3('get Sanctuary history', {**base, 'type': 'query_request', 'query': {'type': 'get_sanctuary'}})
+    sanctuary = {'type': 'sanctuary', 'week': 2, 'dust': 24, 'settlements': [
+        {'expedition_id': 'run-one', 'week': 2, **completed_settlement},
+    ]}
+    p3('public Sanctuary view', {**view_result, 'view': sanctuary})
+    p3('Sanctuary view rejects negative Dust', {**view_result, 'view': {**sanctuary, 'dust': -1}}, False)
     check('versionless_contract_error', {'type': 'error', 'request_id': 'request-1',
                                        'error': {'code': 'invalid_command', 'retryable': False}}, True, True, True)
 

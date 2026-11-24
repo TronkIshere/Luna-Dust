@@ -389,8 +389,11 @@ func _show_result(view: Dictionary) -> void:
 		$UI/Header.text = "Expedition"
 		$UI/Header.show()
 		message = EXPEDITION_ENDINGS.get(view.get("ending", ""), message)
-		if view.has("reward") and int(view["reward"]) > 0:
-			message += " · %d Dust" % int(view["reward"])
+		if view.has("settlement"):
+			var receipt: Dictionary = view["settlement"]
+			message += " · %d Dust" % int(receipt["dust_awarded"])
+			if not receipt["deaths"].is_empty() or not receipt["burns"].is_empty():
+				message += "\nMemorials %d · Burn records %d" % [receipt["deaths"].size(), receipt["burns"].size()]
 	$UI/Result/Outcome.text = message
 	$UI/Result.show()
 	$UI/Result/Again.grab_focus()

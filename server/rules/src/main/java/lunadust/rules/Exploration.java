@@ -125,7 +125,7 @@ public final class Exploration {
     }
 
     public sealed interface Command permits Move, Interact, Approach, ResolveBattle, CampRest, UseOil, Discard,
-            Extract, DesperateRetreat {}
+            Extract, DesperateRetreat, RecoverGear {}
     public record Move(String exitId) implements Command {}
     public record Interact(String memberId, String supplyId) implements Command {}
     public record Approach(String memberId, boolean avoid) implements Command {}
@@ -139,6 +139,8 @@ public final class Exploration {
     public record Discard(int slot) implements Command {}
     public record Extract() implements Command {}
     public record DesperateRetreat() implements Command {}
+    /** Issued internally after the consequences rules verify Fallen ownership and eligibility. */
+    public record RecoverGear(String memberId, String gearId, int stressCost) implements Command {}
 
     public record PendingEncounter(String id, RankedBattle.Opening opening, boolean sealed) {}
 
@@ -163,8 +165,11 @@ public final class Exploration {
     }
 
     public sealed interface Result permits Accepted, Rejected { State state(); }
-    public record Accepted(State state, List<Event> events) implements Result {
-        public Accepted { events = List.copyOf(events); }
+    public record Accepted(State state, List<Event> events, List<PackItem> packBeforeEnding) implements Result {
+        public Accepted {
+            events = List.copyOf(events);
+            packBeforeEnding = List.copyOf(packBeforeEnding);
+        }
     }
     public record Rejected(State state, String code, boolean retryable) implements Result {}
 
@@ -319,6 +324,7 @@ public final class Exploration {
         private boolean objectiveDone;
         private PendingEncounter pendingEncounter;
         private Ending ending;
+        private List<PackItem> packBeforeEnding = List.of();
         private long sequence;
 
         Transition(State state, ExpeditionStress mind) {
@@ -364,6 +370,15 @@ public final class Exploration {
             if (command instanceof Extract) {
                 if (!roomId.equals(layout.extraction()) || blocksExit(feature)) return "extraction_unavailable";
                 finish(objectiveDone ? Ending.FULL_EXTRACTION : Ending.PARTIAL_EXTRACTION);
+                return null;
+            }
+            if (command instanceof RecoverGear recovery) {
+                int member = livingIndex(recovery.memberId());
+                if (member < 0) return "invalid_member";
+                if (pack.size() >= MAX_PACK_SLOTS) return "pack_full";
+                pack.add(new PackItem(recovery.gearId(), ItemKind.RECOVERED_GEAR));
+                packChanged();
+                stress(member, recovery.stressCost(), "recovered_gear");
                 return null;
             }
             if (command instanceof DesperateRetreat) {
@@ -525,6 +540,7 @@ public final class Exploration {
         private void finish(Ending outcome) {
             ending = outcome;
             if (outcome == Ending.DESPERATE_RETREAT) stressParty(RETREAT_STRESS, "desperate_retreat");
+            packBeforeEnding = List.copyOf(pack);
             if (pack.removeIf(item -> outcome == Ending.PARTY_WIPE
                     || (outcome == Ending.DESPERATE_RETREAT && item.kind() == ItemKind.FOUND_LOOT))) packChanged();
             emit("expedition_ended", Map.of("ending", ending.name(), "reward", ending.reward().name(),
@@ -656,7 +672,8 @@ public final class Exploration {
 
         private Accepted accept() {
             return new Accepted(new State(rulesHash, start.seed(), sequence, roomId, previousRoom, light, start.lightDecay(),
-                    transitions, party, pack, visited, resolved, discoveredHidden, objectiveDone, pendingEncounter, ending), events);
+                    transitions, party, pack, visited, resolved, discoveredHidden, objectiveDone, pendingEncounter, ending),
+                    events, packBeforeEnding);
         }
     }
 

@@ -7,6 +7,7 @@ import lunadust.rules.CommandRandom;
 import lunadust.rules.EnemyAi;
 import lunadust.rules.RankedBattle;
 import lunadust.rules.StressMind;
+import lunadust.rules.ExpeditionConsequences;
 import lunadust.wire.WireContract;
 
 import java.io.IOException;
@@ -131,6 +132,7 @@ final class RankedSessions {
         var units = new ArrayList<RankedBattle.Unit>();
         var prepared = new ArrayList<CharacterRules.Prepared>();
         var minds = new TreeMap<String, StressMind.Profile>();
+        var roster = new ArrayList<ExpeditionConsequences.Member>();
         var catalog = content.recruits();
         for (int i = 0; i < roles.size(); i++) {
             String raw = (String) roles.get(i);
@@ -142,12 +144,22 @@ final class RankedSessions {
             var member = catalog.prepare(recruit, catalog.starterLoadout(role), ward);
             prepared.add(member);
             var unit = member.unit();
+            var loadout = member.loadout();
+            var gear = new ArrayList<ExpeditionConsequences.Gear>();
+            gear.add(new ExpeditionConsequences.Gear(unit.id() + ".weapon", loadout.weapon(), ExpeditionConsequences.GearKind.WEAPON));
+            gear.add(new ExpeditionConsequences.Gear(unit.id() + ".armor", loadout.armor(), ExpeditionConsequences.GearKind.ARMOR));
+            for (int index = 0; index < loadout.trinkets().size(); index++) {
+                gear.add(new ExpeditionConsequences.Gear(unit.id() + ".trinket" + (index + 1),
+                        loadout.trinkets().get(index), ExpeditionConsequences.GearKind.TRINKET));
+            }
+            roster.add(new ExpeditionConsequences.Member(unit.id(), unit.id().replace('_', ' '),
+                    role.name().toLowerCase(Locale.ROOT), recruit.history(), gear));
             minds.put(unit.id(), new StressMind.Profile(unit.id(), recruit.temperament(), unit.stats().wisdom(),
                     member.stressPercent(), 0));
             units.add(heavy ? new RankedBattle.Unit(unit.id(), 2, unit.stats(), unit.weaponMin(),
                     unit.weaponMax(), unit.skills(), unit.hp(), unit.conditions()) : unit);
         }
-        return new PreparedParty(List.copyOf(units), catalog.combatFeatures(prepared), Map.copyOf(minds));
+        return new PreparedParty(List.copyOf(units), catalog.combatFeatures(prepared), Map.copyOf(minds), List.copyOf(roster));
     }
 
     BattleSetup prepareBattle(List<String> enemyIds, PreparedParty party) {
@@ -255,7 +267,8 @@ final class RankedSessions {
 
     static String token(Enum<?> value) { return value.name().toLowerCase(Locale.ROOT); }
 
-    record PreparedParty(List<RankedBattle.Unit> units, CharacterCombat features, Map<String, StressMind.Profile> minds) {}
+    record PreparedParty(List<RankedBattle.Unit> units, CharacterCombat features, Map<String, StressMind.Profile> minds,
+                         List<ExpeditionConsequences.Member> roster) {}
     record BattleSetup(RankedBattle battle, List<RankedBattle.Unit> enemies) {}
     private record Initial(Fight fight, RankedBattle.Accepted accepted) {}
     private record Receipt(long revision, Map<?, ?> command, Map<String, Object> response) {}

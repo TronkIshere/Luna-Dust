@@ -105,6 +105,7 @@ final class ExpeditionMind implements ExpeditionStress {
             case "restless_night" -> StressMind.Source.RESTLESS_NIGHT;
             case "oath_ward_died" -> StressMind.Source.OATH_WARD_DIED;
             case "oath_ward_protected" -> StressMind.Source.OATH_WARD_PROTECTED;
+            case "recovered_gear" -> StressMind.Source.RECOVERED_GEAR;
             case "target_stress", "actor_stress" -> amount < 0 ? StressMind.Source.SUPPORT_SKILL
                     : amount >= 4 && amount <= 15 && tag.equals("target_stress")
                             ? StressMind.Source.ENEMY_STRESS : StressMind.Source.CHARACTER_TRAIT;

@@ -141,7 +141,7 @@ public final class ExpeditionSessionsTest {
         return route(view, "room-0", "room-1");
     }
 
-    private static String route(Map<?, ?> view, String from, String to) {
+    static String route(Map<?, ?> view, String from, String to) {
         var cells = (List<?>) asMap(view.get("expedition")).get("map");
         var entry = cells.stream().map(ExpeditionSessionsTest::asMap)
                 .filter(cell -> from.equals(cell.get("room_id"))).findFirst().orElseThrow();

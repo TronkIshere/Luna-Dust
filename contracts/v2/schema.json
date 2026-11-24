@@ -60,7 +60,13 @@
             "party_roles": {
               "type": "array",
               "items": {
-                "enum": ["knight", "knight_heavy", "rogue", "barber_surgeon", "dustreader"]
+                "enum": [
+                  "knight",
+                  "knight_heavy",
+                  "rogue",
+                  "barber_surgeon",
+                  "dustreader"
+                ]
               }
             }
           },
@@ -309,6 +315,26 @@
             "type"
           ],
           "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "recover_gear"
+            },
+            "member_id": {
+              "$ref": "#/$defs/id"
+            },
+            "item_id": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "type",
+            "member_id",
+            "item_id"
+          ],
+          "additionalProperties": false
         }
       ]
     },
@@ -343,6 +369,18 @@
             "type",
             "skill_id",
             "target_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "get_sanctuary"
+            }
+          },
+          "required": [
+            "type"
           ],
           "additionalProperties": false
         }
@@ -448,7 +486,8 @@
         "oath_ward_protected",
         "character_trait",
         "authored_event",
-        "kindled"
+        "kindled",
+        "recovered_gear"
       ]
     },
     "intent": {
@@ -558,10 +597,11 @@
               "discard",
               "use_oil",
               "extract",
-              "desperate_retreat"
+              "desperate_retreat",
+              "recover_gear"
             ]
           },
-          "maxItems": 9
+          "maxItems": 10
         },
         "party": {
           "type": "array",
@@ -648,6 +688,12 @@
               "visited"
             ],
             "additionalProperties": false
+          }
+        },
+        "fallen_gear": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/fallenGear"
           }
         }
       },
@@ -879,6 +925,9 @@
             },
             "pack": {
               "$ref": "#/$defs/expeditionPack"
+            },
+            "settlement": {
+              "$ref": "#/$defs/settlementReceipt"
             }
           },
           "required": [
@@ -887,6 +936,35 @@
             "ending",
             "reward",
             "pack"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "sanctuary"
+            },
+            "week": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "dust": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "settlements": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/sanctuaryReceipt"
+              }
+            }
+          },
+          "required": [
+            "type",
+            "week",
+            "dust",
+            "settlements"
           ],
           "additionalProperties": false
         }
@@ -1808,6 +1886,26 @@
             "tic"
           ],
           "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "gear_recovered"
+            },
+            "member_id": {
+              "$ref": "#/$defs/id"
+            },
+            "item_id": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "type",
+            "member_id",
+            "item_id"
+          ],
+          "additionalProperties": false
         }
       ]
     },
@@ -1847,7 +1945,11 @@
             "interaction_unavailable",
             "encounter_unavoidable",
             "camp_unavailable",
-            "invalid_camp_skill"
+            "invalid_camp_skill",
+            "member_unavailable",
+            "gear_unavailable",
+            "invalid_pack",
+            "expedition_already_settled"
           ]
         }
       },
@@ -2061,6 +2163,285 @@
       "type": "integer",
       "minimum": 1,
       "maximum": 4
+    },
+    "fallenGear": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "template_id": {
+          "$ref": "#/$defs/id"
+        },
+        "member_id": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "required": [
+        "id",
+        "template_id",
+        "member_id"
+      ],
+      "additionalProperties": false
+    },
+    "memorialRecord": {
+      "type": "object",
+      "properties": {
+        "character": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "member_id": {
+          "$ref": "#/$defs/id"
+        },
+        "portrait": {
+          "$ref": "#/$defs/id"
+        },
+        "history": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "cause": {
+          "$ref": "#/$defs/id"
+        },
+        "place": {
+          "$ref": "#/$defs/id"
+        },
+        "epitaph": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        }
+      },
+      "required": [
+        "character",
+        "member_id",
+        "portrait",
+        "history",
+        "cause",
+        "place",
+        "epitaph"
+      ],
+      "additionalProperties": false
+    },
+    "burnRecord": {
+      "type": "object",
+      "properties": {
+        "item": {
+          "$ref": "#/$defs/id"
+        },
+        "item_id": {
+          "$ref": "#/$defs/id"
+        },
+        "source": {
+          "enum": [
+            "fallen",
+            "pack_wipe",
+            "recovered_wipe"
+          ]
+        },
+        "quantity": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "member_id": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "required": [
+        "item",
+        "item_id",
+        "source",
+        "quantity"
+      ],
+      "additionalProperties": false
+    },
+    "settlementReceipt": {
+      "type": "object",
+      "properties": {
+        "ending": {
+          "enum": [
+            "full_extraction",
+            "partial_extraction",
+            "desperate_retreat",
+            "party_wipe"
+          ]
+        },
+        "dust_awarded": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "deaths": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/memorialRecord"
+          }
+        },
+        "burns": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/burnRecord"
+          }
+        },
+        "secured_loot": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "forfeited_loot": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "returned_pack": {
+          "$ref": "#/$defs/expeditionPack"
+        },
+        "recovered_gear": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "template_id": {
+                "$ref": "#/$defs/id"
+              }
+            },
+            "required": [
+              "id",
+              "template_id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "survivors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "equipped_gear": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/fallenGear"
+          }
+        }
+      },
+      "required": [
+        "ending",
+        "dust_awarded",
+        "deaths",
+        "burns",
+        "secured_loot",
+        "forfeited_loot",
+        "returned_pack",
+        "recovered_gear",
+        "survivors",
+        "equipped_gear"
+      ],
+      "additionalProperties": false
+    },
+    "sanctuaryReceipt": {
+      "type": "object",
+      "properties": {
+        "expedition_id": {
+          "$ref": "#/$defs/id"
+        },
+        "week": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "ending": {
+          "enum": [
+            "full_extraction",
+            "partial_extraction",
+            "desperate_retreat",
+            "party_wipe"
+          ]
+        },
+        "dust_awarded": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "deaths": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/memorialRecord"
+          }
+        },
+        "burns": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/burnRecord"
+          }
+        },
+        "secured_loot": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "forfeited_loot": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "returned_pack": {
+          "$ref": "#/$defs/expeditionPack"
+        },
+        "recovered_gear": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "template_id": {
+                "$ref": "#/$defs/id"
+              }
+            },
+            "required": [
+              "id",
+              "template_id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "survivors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "equipped_gear": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/fallenGear"
+          }
+        }
+      },
+      "required": [
+        "expedition_id",
+        "week",
+        "ending",
+        "dust_awarded",
+        "deaths",
+        "burns",
+        "secured_loot",
+        "forfeited_loot",
+        "returned_pack",
+        "recovered_gear",
+        "survivors",
+        "equipped_gear"
+      ],
+      "additionalProperties": false
     }
   }
 }

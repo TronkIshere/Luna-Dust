@@ -66,7 +66,9 @@ public final class RuntimeServer {
             server.createContext(rankedPath, exchange -> command(exchange, rankedPath, rankedWire, ranked::reply));
             if (Files.isRegularFile(root.resolve("content/p3/expedition.json"))) {
                 var expeditions = new ExpeditionSessions(ExpeditionContent.load(root, rankedContent), ranked, rankedWire,
-                        () -> WorldModifier.load(modifier), seeds, RuntimeServer::writeTrace);
+                        () -> WorldModifier.load(modifier), seeds, RuntimeServer::writeTrace,
+                        new LocalSettlement(System.getenv("LUNADUST_TEST_TRACE") == null
+                                ? ready.resolveSibling("settlements-v1.json") : null));
                 String expeditionPath = "/" + token + "/expedition";
                 server.createContext(expeditionPath,
                         exchange -> command(exchange, expeditionPath, rankedWire, expeditions::reply));
