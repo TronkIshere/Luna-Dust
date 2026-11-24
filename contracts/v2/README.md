@@ -44,3 +44,15 @@ The combat view and skill preview use the same frame. A fractured view can repla
 After the party wins the fight where an ally died, the exploration view can list that ally's `fallen_gear` in the room. `recover_gear(member_id, item_id)` takes one pack slot, applies a base cost of five stress and emits `gear_recovered`. The authority rejects attempts by dead members, gear the survivor cannot recover and a full pack.
 
 The completed Expedition carries a `settlement` receipt with awarded Luna Dust, survivors and equipped gear, returned supplies, recovered gear, loot, deaths and Chronicle tombstones. `get_sanctuary` on the expedition endpoint reads the local Week, Dust balance and durable receipts in settlement order. Member and item identifiers in receipts are scoped to their expedition. Prototype rewards are 24 Dust for full extraction, 8 for partial extraction and 0 for retreat or wipe. Every accepted settlement advances one Week from Week 1. A duplicate receipt does not advance either counter.
+
+## Sanctuary company and the complete loop, #70
+
+Additive change for IP-2. Ranked combat and existing expedition messages are unchanged.
+
+`get_sanctuary` also returns the persistent company. Each `roster` row has the member `id`, prototype `role`, carried `stress` (0–100), `mind` (`steady` or the current Affliction or Clarity) and `status` (`ready`, `resting` or `away` on an expedition that has not ended). Recruit seeds stay private. `recruits` lists the free Wayfarers offered this Week (at most two, GDD §2) and `rest_cost` is the Dust price of recovery. The response `revision` is the company revision. It advances with every accepted service and every roster settlement.
+
+`start_run` accepts `party_ids` (one to four roster IDs in rank order) instead of `party_roles`. Exactly one of the two is required. Roster members keep their identity, recruit statistics and mind between expeditions. The dead leave the roster when the receipt is stored, survivors keep their final stress and break, and members who stayed home recover 10 stress for the Week. A new company starts with four founders (`knight_1`, `rogue_2`, `barber_surgeon_3`, `dustreader_4`). `party_roles` remains for scripted checks and the simulator, and does not change the company.
+
+Two Sanctuary commands use the company revision as `expected_revision`, with any `session_id`. `recruit(recruit_id)` hires an offered Wayfarer at no cost. `rest(member_id)` costs `rest_cost` Dust, removes 50 stress, treats the break and benches the member until the next Week. New rejection reasons are `invalid_party`, `recruit_unavailable`, `insufficient_dust` and `no_ready_party` (the last ready member cannot be benched, because Weeks pass only through expeditions). `member_unavailable` also covers dead, resting and away members at Embark.
+
+Supplies are the fixed prototype loadout. There is no shop purchase yet.

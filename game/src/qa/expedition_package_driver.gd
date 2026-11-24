@@ -14,6 +14,8 @@ var _failed := false
 var _record := ""
 var _recorded_combat := false
 
+const FOUNDERS := ["knight_1", "rogue_2", "barber_surgeon_3", "dustreader_4"]
+
 
 func run(controller: Node, fixture_path: String) -> void:
 	_controller = controller
@@ -25,7 +27,8 @@ func run(controller: Node, fixture_path: String) -> void:
 		_fail("Invalid packaged expedition fixture")
 		return
 	_record = str(test.get("record", ""))
-	(controller.get("_start_button") as Button).pressed.emit()
+	if not _embark_ids(FOUNDERS):
+		return
 	if not await _advanced(1):
 		return
 	var explored := 0
@@ -70,6 +73,28 @@ func run(controller: Node, fixture_path: String) -> void:
 				_fail("Unknown authoritative view")
 				return
 	_fail("Expedition did not end in 180 commands")
+
+
+## Places the given company members in rank order on the Sanctuary screen and presses Embark.
+func _embark_ids(ids: Array) -> bool:
+	var screen := _controller.get_node("UI/SanctuaryScreen") as SanctuaryScreen
+	if not screen.visible:
+		_fail("The Sanctuary is not open for Embark")
+		return false
+	for index in range(SanctuaryScreen.PARTY_RANKS):
+		var menu := screen.ranks.get_child(index).get_child(1) as OptionButton
+		var wanted: String = ids[index] if index < ids.size() else ""
+		var found := false
+		for item in range(menu.item_count):
+			if menu.get_item_metadata(item) == wanted:
+				menu.select(item)
+				found = true
+				break
+		if not found:
+			_fail("The Sanctuary cannot place " + wanted)
+			return false
+	screen.embark.pressed.emit()
+	return true
 
 
 func _explore(view: Dictionary, test: Dictionary) -> bool:

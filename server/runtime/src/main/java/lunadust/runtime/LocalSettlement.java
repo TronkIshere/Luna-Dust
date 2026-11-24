@@ -1,6 +1,7 @@
 package lunadust.runtime;
 
 import lunadust.content.ContentJson;
+import lunadust.rules.StressMind;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
@@ -11,42 +12,230 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 
-/** Durable local receipts. An expedition ID is settled at most once, including after a restart. */
+/**
+ * Durable local receipts and the Sanctuary company. An expedition ID is settled at most once, including after a
+ * restart, and its roster consequences are written in the same atomic save as its receipt.
+ */
 final class LocalSettlement {
+    static final List<String> CLASSES = List.of("knight", "rogue", "barber_surgeon", "dustreader");
+    static final int REST_COST = 10;
+    static final int REST_RELIEF = 50;
+    static final int WEEK_RELIEF = 10;
+    private static final int[] FOUNDER_SEEDS = {1_103_515_245, 12_345, 2_147_483_029, 65_521};
+
+    /** A persistent company member. Stress state carries between expeditions. */
+    record Character(String id, String role, int seed, StressMind.State mind, long restingUntil) {
+        Map<String, Object> stored() {
+            var row = new TreeMap<String, Object>(Map.of("id", id, "role", role, "seed", (long) seed,
+                    "stress", (long) mind.stress(), "collapsed", mind.collapsed(), "resting_until", restingUntil));
+            if (mind.affliction() != null) row.put("affliction", token(mind.affliction()));
+            if (mind.clarity() != null) row.put("clarity", token(mind.clarity()));
+            if (mind.breakSource() != null) row.put("break_source", token(mind.breakSource()));
+            return row;
+        }
+
+        static Character parse(Object value) {
+            if (!(value instanceof Map<?, ?> row) || !(row.get("id") instanceof String id) || !CLASSES.contains(row.get("role"))
+                    || !(row.get("seed") instanceof Long seed) || seed.intValue() != seed
+                    || !(row.get("stress") instanceof Long stress) || !(row.get("collapsed") instanceof Boolean collapsed)
+                    || !(row.get("resting_until") instanceof Long resting) || resting < 0) {
+                throw new IllegalArgumentException("Invalid Sanctuary character");
+            }
+            var mind = new StressMind.State(Math.toIntExact(stress),
+                    row.get("affliction") == null ? null : StressMind.Affliction.valueOf(upper(row.get("affliction"))),
+                    row.get("clarity") == null ? null : StressMind.Clarity.valueOf(upper(row.get("clarity"))),
+                    row.get("break_source") == null ? null : StressMind.Source.valueOf(upper(row.get("break_source"))),
+                    collapsed);
+            return new Character(id, (String) row.get("role"), seed.intValue(), mind, resting);
+        }
+    }
+
+    /** Thrown for an accepted request shape that the current company state rejects. */
+    static final class Refused extends Exception {
+        final String reason;
+
+        Refused(String reason) {
+            super(reason);
+            this.reason = reason;
+        }
+    }
+
+    private record Company(long next, long spent, long revision, List<Character> roster, List<String> recruited) {
+        static Company founded() {
+            var roster = new ArrayList<Character>();
+            for (int index = 0; index < CLASSES.size(); index++) {
+                roster.add(new Character(CLASSES.get(index) + "_" + (index + 1), CLASSES.get(index), FOUNDER_SEEDS[index],
+                        StressMind.initial(0), 0));
+            }
+            return new Company(CLASSES.size() + 1, 0, 0, List.copyOf(roster), List.of());
+        }
+
+        Map<String, Object> stored() {
+            return Map.of("next", next, "spent", spent, "revision", revision,
+                    "roster", roster.stream().map(Character::stored).toList(), "recruited", recruited);
+        }
+    }
+
+    private static final class Document {
+        final Map<String, Map<String, Object>> receipts = new LinkedHashMap<>();
+        Company company = Company.founded();
+    }
+
     private final Path file;
-    private final Map<String, Map<String, Object>> memory = new LinkedHashMap<>();
+    private final Document memory = new Document();
 
     LocalSettlement(Path file) { this.file = file; }
 
-    synchronized Map<String, Object> sanctuary() throws IOException {
-        return withReceipts(LocalSettlement::projection);
+    /** An in-memory company holding exactly the given members, used to replay one expedition trace. */
+    static LocalSettlement replaying(List<?> embarked) {
+        var settlement = new LocalSettlement(null);
+        var roster = embarked.stream().map(Character::parse).toList();
+        settlement.memory.company = new Company(Long.MAX_VALUE / 2, 0, 0, roster, List.of());
+        return settlement;
+    }
+
+    synchronized Map<String, Object> sanctuary(Set<String> away) throws IOException {
+        return query(document -> projection(document, away));
+    }
+
+    synchronized long revision() throws IOException {
+        return query(document -> document.company.revision);
     }
 
     synchronized boolean contains(String expedition) throws IOException {
-        return withReceipts(receipts -> receipts.containsKey(expedition));
+        return query(document -> document.receipts.containsKey(expedition));
+    }
+
+    /** Validates an Embark party from the roster, in rank order. */
+    synchronized List<Character> embark(List<?> ids, Set<String> away) throws IOException, Refused {
+        return withDocument(document -> {
+            var week = week(document);
+            var chosen = new ArrayList<Character>();
+            var unique = new HashSet<Object>(ids);
+            if (ids.isEmpty() || ids.size() > 4 || unique.size() != ids.size()) throw new Refused("invalid_party");
+            for (Object id : ids) {
+                var member = document.company.roster.stream().filter(character -> character.id.equals(id)).findFirst()
+                        .orElseThrow(() -> new Refused("member_unavailable"));
+                if (member.restingUntil > week || away.contains(member.id)) throw new Refused("member_unavailable");
+                chosen.add(member);
+            }
+            return List.copyOf(chosen);
+        });
+    }
+
+    /** Applies one Sanctuary service. The caller has already checked the expected revision. */
+    synchronized void act(String kind, String target, int seed, Set<String> away) throws IOException, Refused {
+        withDocument(document -> {
+            var company = document.company;
+            long week = week(document);
+            var roster = new ArrayList<>(company.roster);
+            var recruited = new ArrayList<>(company.recruited);
+            long next = company.next;
+            long spent = company.spent;
+            if (kind.equals("recruit")) {
+                var offer = offers(document).stream().filter(row -> row.get("id").equals(target)).findFirst()
+                        .orElseThrow(() -> new Refused("recruit_unavailable"));
+                String role = (String) offer.get("role");
+                roster.add(new Character(role + "_" + next, role, seed, StressMind.initial(0), 0));
+                recruited.add(target);
+                next++;
+            } else {
+                int index = indexOf(roster, target);
+                if (index < 0) throw new Refused("member_unavailable");
+                var member = roster.get(index);
+                if (member.restingUntil > week || away.contains(member.id)) throw new Refused("member_unavailable");
+                if (dust(document) < REST_COST) throw new Refused("insufficient_dust");
+                long ready = roster.stream().filter(other -> other.restingUntil <= week && !away.contains(other.id)).count();
+                // Weeks pass only through expeditions, so the last ready character cannot be benched.
+                if (ready <= 1) throw new Refused("no_ready_party");
+                var mind = member.mind;
+                roster.set(index, new Character(member.id, member.role, member.seed,
+                        StressMind.initial(Math.max(0, mind.stress() - REST_RELIEF)), week + 1));
+                spent += REST_COST;
+            }
+            document.company = new Company(next, spent, company.revision + 1, List.copyOf(roster), List.copyOf(recruited));
+            save(document);
+            return null;
+        });
     }
 
     synchronized void settle(String expedition, Map<String, Object> result) throws IOException {
-        withReceipts(receipts -> {
-            var existing = receipts.get(expedition);
+        settle(expedition, result, null);
+    }
+
+    /**
+     * Stores a receipt. With a roster party, the dead leave the company, survivors keep their final mind and
+     * benched members recover a little for the Week.
+     */
+    synchronized void settle(String expedition, Map<String, Object> result, Map<String, StressMind.State> party)
+            throws IOException {
+        query(document -> {
+            var existing = document.receipts.get(expedition);
             if (existing != null) {
                 if (!ContentJson.write(existing).equals(ContentJson.write(result))) {
                     throw new IOException("Conflicting settlement receipt for expedition");
                 }
                 return null;
             }
-            receipts.put(expedition, Map.copyOf(result));
-            if (file != null) save(receipts);
+            document.receipts.put(expedition, Map.copyOf(result));
+            if (party != null) {
+                var survivors = new HashSet<Object>((List<?>) result.get("survivors"));
+                var company = document.company;
+                var roster = new ArrayList<Character>();
+                for (var member : company.roster) {
+                    if (!party.containsKey(member.id)) {
+                        var mind = member.mind;
+                        roster.add(new Character(member.id, member.role, member.seed, new StressMind.State(
+                                Math.max(0, mind.stress() - WEEK_RELIEF), mind.affliction(), mind.clarity(),
+                                mind.breakSource(), false),
+                                member.restingUntil));
+                    } else if (survivors.contains(member.id)) {
+                        roster.add(new Character(member.id, member.role, member.seed, party.get(member.id), member.restingUntil));
+                    }
+                }
+                document.company = new Company(company.next, company.spent, company.revision + 1, List.copyOf(roster),
+                        company.recruited);
+            }
+            save(document);
             return null;
         });
     }
 
-    private <T> T withReceipts(Operation<T> operation) throws IOException {
+    private static int indexOf(List<Character> roster, String id) {
+        for (int index = 0; index < roster.size(); index++) if (roster.get(index).id.equals(id)) return index;
+        return -1;
+    }
+
+    private static long week(Document document) { return 1L + document.receipts.size(); }
+
+    private static long dust(Document document) {
+        long awarded = 0;
+        for (var receipt : document.receipts.values()) awarded = Math.addExact(awarded, ((Number) receipt.get("dust_awarded")).longValue());
+        return awarded - document.company.spent;
+    }
+
+    /** Two free Wayfarers per Week (GDD §2), rotating through the prototype classes. */
+    private static List<Map<String, Object>> offers(Document document) {
+        long week = week(document);
+        var offers = new ArrayList<Map<String, Object>>();
+        for (int slot = 0; slot < 2; slot++) {
+            String id = "wayfarer-" + week + "-" + slot;
+            if (!document.company.recruited.contains(id)) {
+                offers.add(Map.of("id", id, "role", CLASSES.get((int) ((week * 2 + slot) % CLASSES.size()))));
+            }
+        }
+        return offers;
+    }
+
+    private <T> T withDocument(Operation<T> operation) throws IOException, Refused {
         if (file == null) return operation.apply(memory);
         var lock = file.resolveSibling(file.getFileName() + ".lock");
         try (var channel = FileChannel.open(lock, StandardOpenOption.CREATE, StandardOpenOption.WRITE);
@@ -57,39 +246,62 @@ final class LocalSettlement {
         }
     }
 
-    private Map<String, Map<String, Object>> read() throws IOException {
-        var receipts = new LinkedHashMap<String, Map<String, Object>>();
-        if (Files.notExists(file)) return receipts;
+    private <T> T query(Reader<T> reader) throws IOException {
         try {
-            if (!(ContentJson.read(Files.readString(file)) instanceof Map<?, ?> document)
-                    || !"p3-local-settlement-v1".equals(document.get("format"))
-                    || !(document.get("receipts") instanceof List<?> stored)) {
+            return withDocument((Operation<T>) reader::apply);
+        } catch (Refused impossible) {
+            throw new IllegalStateException(impossible);
+        }
+    }
+
+    private Document read() throws IOException {
+        var document = new Document();
+        if (Files.notExists(file)) return document;
+        try {
+            if (!(ContentJson.read(Files.readString(file)) instanceof Map<?, ?> stored)
+                    || !"p3-local-settlement-v1".equals(stored.get("format"))
+                    || !(stored.get("receipts") instanceof List<?> receipts)) {
                 throw new IllegalArgumentException("Invalid local settlement format");
             }
-            for (var entry : stored) {
+            for (var entry : receipts) {
                 if (!(entry instanceof Map<?, ?> record) || !(record.get("id") instanceof String id)
                         || !(record.get("result") instanceof Map<?, ?> receipt)
                         || !(receipt.get("dust_awarded") instanceof Long dust) || dust < 0 || dust > 24
-                        || receipts.containsKey(id)) {
+                        || document.receipts.containsKey(id)) {
                     throw new IllegalArgumentException("Invalid local settlement receipt");
                 }
                 var row = new TreeMap<String, Object>();
                 receipt.forEach((key, value) -> row.put((String) key, value));
-                receipts.put(id, Map.copyOf(row));
+                document.receipts.put(id, Map.copyOf(row));
             }
-            return receipts;
+            // Files written before #70 have receipts only. They open with the founding company.
+            if (stored.get("company") instanceof Map<?, ?> company) {
+                if (!(company.get("next") instanceof Long next) || !(company.get("spent") instanceof Long spent)
+                        || !(company.get("revision") instanceof Long revision) || !(company.get("roster") instanceof List<?> roster)
+                        || !(company.get("recruited") instanceof List<?> recruited)
+                        || recruited.stream().anyMatch(id -> !(id instanceof String))) {
+                    throw new IllegalArgumentException("Invalid Sanctuary company");
+                }
+                document.company = new Company(next, spent, revision, roster.stream().map(Character::parse).toList(),
+                        recruited.stream().map(String.class::cast).toList());
+            } else if (stored.containsKey("company")) {
+                throw new IllegalArgumentException("Invalid Sanctuary company");
+            }
+            if (dust(document) < 0) throw new IllegalArgumentException("Negative Sanctuary balance");
+            return document;
         } catch (RuntimeException invalid) {
             throw new IOException("Invalid local settlement file", invalid);
         }
     }
 
-    private void save(Map<String, Map<String, Object>> receipts) throws IOException {
+    private void save(Document document) throws IOException {
+        if (file == null) return;
         Path staged = Files.createTempFile(file.toAbsolutePath().getParent(), "settlement-", ".tmp");
         try {
-            var ordered = receipts.entrySet().stream().map(entry ->
+            var ordered = document.receipts.entrySet().stream().map(entry ->
                     Map.of("id", entry.getKey(), "result", entry.getValue())).toList();
-            byte[] bytes = ContentJson.write(Map.of("format", "p3-local-settlement-v1", "receipts", ordered))
-                    .getBytes(StandardCharsets.UTF_8);
+            byte[] bytes = ContentJson.write(Map.of("format", "p3-local-settlement-v1", "receipts", ordered,
+                    "company", document.company.stored())).getBytes(StandardCharsets.UTF_8);
             try (var output = FileChannel.open(staged, StandardOpenOption.WRITE)) {
                 var data = ByteBuffer.wrap(bytes);
                 while (data.hasRemaining()) output.write(data);
@@ -101,21 +313,37 @@ final class LocalSettlement {
         }
     }
 
-    private static Map<String, Object> projection(Map<String, Map<String, Object>> receipts) {
-        long dust = 0;
+    private static Map<String, Object> projection(Document document, Set<String> away) {
         var history = new ArrayList<Map<String, Object>>();
-        for (var entry : receipts.entrySet()) {
+        for (var entry : document.receipts.entrySet()) {
             var row = new TreeMap<>(entry.getValue());
             row.put("expedition_id", entry.getKey());
             row.put("week", 2 + history.size());
             history.add(Map.copyOf(row));
-            dust = Math.addExact(dust, ((Number) row.get("dust_awarded")).longValue());
         }
-        return Map.of("type", "sanctuary", "week", 1L + receipts.size(), "dust", dust, "settlements", history);
+        long week = week(document);
+        var roster = document.company.roster.stream().map(member -> {
+            var mind = member.mind;
+            String state = mind.affliction() != null ? token(mind.affliction()) : mind.clarity() != null
+                    ? token(mind.clarity()) : "steady";
+            String status = away.contains(member.id) ? "away" : member.restingUntil > week ? "resting" : "ready";
+            return Map.<String, Object>of("id", member.id, "role", member.role, "stress", (long) mind.stress(),
+                    "mind", state, "status", status);
+        }).toList();
+        return Map.of("type", "sanctuary", "week", week, "dust", dust(document), "settlements", history,
+                "roster", roster, "recruits", offers(document), "rest_cost", (long) REST_COST);
     }
+
+    private static String token(Enum<?> value) { return value.name().toLowerCase(Locale.ROOT); }
+    private static String upper(Object value) { return ((String) value).toUpperCase(Locale.ROOT); }
 
     @FunctionalInterface
     private interface Operation<T> {
-        T apply(Map<String, Map<String, Object>> receipts) throws IOException;
+        T apply(Document document) throws IOException, Refused;
+    }
+
+    @FunctionalInterface
+    private interface Reader<T> {
+        T apply(Document document) throws IOException;
     }
 }

@@ -48,6 +48,9 @@ func _start() -> void:
 	_navigate.disabled = false
 	_ranked.disabled = not FileAccess.file_exists(OS.get_executable_path().get_base_dir().path_join("contracts/v2/schema.json"))
 	_expedition.disabled = _ranked.disabled
+	for option: String in OS.get_cmdline_user_args():
+		if option.begins_with("--p3-playtest-log="):
+			_start_local_log(option.trim_prefix("--p3-playtest-log="))
 	if _expedition_auto_requested():
 		if _expedition.disabled:
 			print("P3 EXPEDITION FAIL missing v2 schema")
@@ -77,12 +80,13 @@ func _start() -> void:
 
 func _expedition_auto_requested() -> bool:
 	for flag: String in OS.get_cmdline_user_args():
-		if flag == "--p3-expedition" or flag.begins_with("--p3-expedition-test="):
+		if flag == "--p3-expedition" or flag.begins_with("--p3-expedition-test=") or flag.begins_with("--p3-loop-test="):
 			return true
 	return false
 
 
 func _open_expedition() -> void:
+	_try_local_log()
 	if SceneRouter.go_to("res://scenes/expedition.tscn") != OK:
 		_status.text = "Could not open the expedition."
 		if _expedition_auto_requested():

@@ -1,0 +1,3230 @@
+{
+ "platform": "windows",
+ "seed": 11,
+ "expeditions": [
+  {
+   "breaks": 0,
+   "commands": 26,
+   "company": "Week 2  \u00b7  24 Luna Dust  \u00b7  0 fallen",
+   "deaths": [],
+   "dust": 24.0,
+   "ending": "full_extraction",
+   "memorial": 0,
+   "party": [
+    "knight_1",
+    "rogue_2",
+    "barber_surgeon_3",
+    "dustreader_4"
+   ],
+   "policy": "fight",
+   "roster": [
+    {
+     "id": "knight_1",
+     "mind": "steady",
+     "role": "knight",
+     "status": "ready",
+     "stress": 12.0
+    },
+    {
+     "id": "rogue_2",
+     "mind": "steady",
+     "role": "rogue",
+     "status": "ready",
+     "stress": 8.0
+    },
+    {
+     "id": "barber_surgeon_3",
+     "mind": "steady",
+     "role": "barber_surgeon",
+     "status": "ready",
+     "stress": 8.0
+    },
+    {
+     "id": "dustreader_4",
+     "mind": "steady",
+     "role": "dustreader",
+     "status": "ready",
+     "stress": 5.0
+    }
+   ],
+   "week": 2.0
+  },
+  {
+   "breaks": 0,
+   "commands": 16,
+   "company": "Week 3  \u00b7  24 Luna Dust  \u00b7  1 fallen",
+   "deaths": [
+    "knight_5"
+   ],
+   "dust": 24.0,
+   "ending": "party_wipe",
+   "memorial": 1,
+   "party": [
+    "knight_5"
+   ],
+   "policy": "hold",
+   "roster": [
+    {
+     "id": "knight_1",
+     "mind": "steady",
+     "role": "knight",
+     "status": "ready",
+     "stress": 2.0
+    },
+    {
+     "id": "rogue_2",
+     "mind": "steady",
+     "role": "rogue",
+     "status": "ready",
+     "stress": 0.0
+    },
+    {
+     "id": "barber_surgeon_3",
+     "mind": "steady",
+     "role": "barber_surgeon",
+     "status": "ready",
+     "stress": 0.0
+    },
+    {
+     "id": "dustreader_4",
+     "mind": "steady",
+     "role": "dustreader",
+     "status": "ready",
+     "stress": 0.0
+    }
+   ],
+   "week": 3.0
+  },
+  {
+   "breaks": 2,
+   "commands": 63,
+   "company": "Week 4  \u00b7  38 Luna Dust  \u00b7  1 fallen",
+   "deaths": [],
+   "dust": 38.0,
+   "ending": "full_extraction",
+   "memorial": 1,
+   "party": [
+    "rogue_2",
+    "barber_surgeon_3",
+    "dustreader_4"
+   ],
+   "policy": "linger",
+   "roster": [
+    {
+     "id": "knight_1",
+     "mind": "steady",
+     "role": "knight",
+     "status": "ready",
+     "stress": 0.0
+    },
+    {
+     "id": "rogue_2",
+     "mind": "wrathful",
+     "role": "rogue",
+     "status": "ready",
+     "stress": 97.0
+    },
+    {
+     "id": "barber_surgeon_3",
+     "mind": "haunted",
+     "role": "barber_surgeon",
+     "status": "ready",
+     "stress": 94.0
+    },
+    {
+     "id": "dustreader_4",
+     "mind": "steady",
+     "role": "dustreader",
+     "status": "ready",
+     "stress": 92.0
+    }
+   ],
+   "week": 4.0
+  }
+ ],
+ "replays": [
+  {
+   "expedition": 1,
+   "ending": "full_extraction",
+   "commands": 26,
+   "events": 88,
+   "embarked": [
+    "knight_1",
+    "rogue_2",
+    "barber_surgeon_3",
+    "dustreader_4"
+   ],
+   "state_hash": "a7ce4dc2ee84e48607d93cba88cf06afa2d460e4d8335423f35d1cc7a76ded77"
+  },
+  {
+   "expedition": 2,
+   "ending": "party_wipe",
+   "commands": 16,
+   "events": 90,
+   "embarked": [
+    "knight_5"
+   ],
+   "state_hash": "8a66d9ae3a31c890750adfcee573b7275ca25d7029d0e5c7e4fa798fa1038ca8"
+  },
+  {
+   "expedition": 3,
+   "ending": "full_extraction",
+   "commands": 63,
+   "events": 264,
+   "embarked": [
+    "rogue_2",
+    "barber_surgeon_3",
+    "dustreader_4"
+   ],
+   "state_hash": "e9710278502aa4f5a7008de630790bba2a3ce26822b40388308388a898a0114c"
+  }
+ ],
+ "log_events": {
+  "death": 1,
+  "expedition_outcome": 3,
+  "expedition_started": 3,
+  "extraction_decided": 2,
+  "extraction_prompted": 2,
+  "last_breath": 1,
+  "session_ended": 1,
+  "session_started": 1
+ },
+ "result": "P3 LOOP PASS {\"breaks\":2,\"deaths\":1,\"extractions\":2}",
+ "recordings": [
+  {
+   "commands": [
+    {
+     "party_ids": [
+      "knight_1",
+      "rogue_2",
+      "barber_surgeon_3",
+      "dustreader_4"
+     ],
+     "scenario_id": "expedition",
+     "type": "start_run"
+    },
+    {
+     "exit_id": "east",
+     "type": "move"
+    },
+    {
+     "slot": 15,
+     "type": "discard"
+    },
+    {
+     "member_id": "knight_1",
+     "type": "interact"
+    },
+    {
+     "exit_id": "south",
+     "type": "move"
+    },
+    {
+     "member_id": "knight_1",
+     "type": "approach"
+    },
+    {
+     "skill_id": "dust_pale_bolt",
+     "target_id": "foe_watchman",
+     "type": "use_skill"
+    },
+    {
+     "skill_id": "rogue_shiv",
+     "target_id": "foe_watchman",
+     "type": "use_skill"
+    },
+    {
+     "skill_id": "barber_leech_jar",
+     "target_id": "foe_watchman",
+     "type": "use_skill"
+    },
+    {
+     "exit_id": "south",
+     "type": "move"
+    },
+    {
+     "member_id": "knight_1",
+     "skill": "tend",
+     "type": "camp"
+    },
+    {
+     "exit_id": "south",
+     "type": "move"
+    },
+    {
+     "member_id": "knight_1",
+     "type": "interact"
+    },
+    {
+     "exit_id": "south",
+     "type": "move"
+    },
+    {
+     "member_id": "knight_1",
+     "type": "approach"
+    },
+    {
+     "skill_id": "rogue_shiv",
+     "target_id": "foe_shade",
+     "type": "use_skill"
+    },
+    {
+     "skill_id": "dust_pale_bolt",
+     "target_id": "foe_shade",
+     "type": "use_skill"
+    },
+    {
+     "skill_id": "knight_strike",
+     "target_id": "foe_shade",
+     "type": "use_skill"
+    },
+    {
+     "skill_id": "barber_leech_jar",
+     "target_id": "foe_shade",
+     "type": "use_skill"
+    },
+    {
+     "skill_id": "rogue_shiv",
+     "target_id": "foe_shade",
+     "type": "use_skill"
+    },
+    {
+     "exit_id": "east",
+     "type": "move"
+    },
+    {
+     "exit_id": "south",
+     "type": "move"
+    },
+    {
+     "exit_id": "south",
+     "type": "move"
+    },
+    {
+     "member_id": "knight_1",
+     "type": "interact"
+    },
+    {
+     "exit_id": "south",
+     "type": "move"
+    },
+    {
+     "type": "extract"
+    }
+   ],
+   "embarked": [
+    {
+     "collapsed": false,
+     "id": "knight_1",
+     "resting_until": 0,
+     "role": "knight",
+     "seed": 1103515245,
+     "stress": 0
+    },
+    {
+     "collapsed": false,
+     "id": "rogue_2",
+     "resting_until": 0,
+     "role": "rogue",
+     "seed": 12345,
+     "stress": 0
+    },
+    {
+     "collapsed": false,
+     "id": "barber_surgeon_3",
+     "resting_until": 0,
+     "role": "barber_surgeon",
+     "seed": 2147483029,
+     "stress": 0
+    },
+    {
+     "collapsed": false,
+     "id": "dustreader_4",
+     "resting_until": 0,
+     "role": "dustreader",
+     "seed": 65521,
+     "stress": 0
+    }
+   ],
+   "ending": "full_extraction",
+   "events": [
+    {
+     "room_id": "room-0",
+     "type": "run_started"
+    },
+    {
+     "room_id": "room-1",
+     "type": "room_entered"
+    },
+    {
+     "band": "bright",
+     "delta": -4,
+     "light": 84,
+     "type": "light_changed"
+    },
+    {
+     "capacity": 16,
+     "type": "pack_changed",
+     "used_slots": 15
+    },
+    {
+     "capacity": 16,
+     "type": "pack_changed",
+     "used_slots": 16
+    },
+    {
+     "member_id": "knight_1",
+     "room_id": "room-1",
+     "success": true,
+     "type": "curio_resolved",
+     "used_supply": false
+    },
+    {
+     "room_id": "room-2",
+     "type": "room_entered"
+    },
+    {
+     "band": "bright",
+     "delta": -4,
+     "light": 80,
+     "type": "light_changed"
+    },
+    {
+     "destination": "room-11",
+     "room_id": "room-2",
+     "type": "hidden_exit_found"
+    },
+    {
+     "encounter_id": "watch_post",
+     "opening": "advantage",
+     "type": "battle_started"
+    },
+    {
+     "round": 1,
+     "type": "round_started"
+    },
+    {
+     "actor_id": "dustreader_4",
+     "type": "turn_started"
+    },
+    {
+     "actor_id": "dustreader_4",
+     "hp_delta": -9,
+     "result": "hit",
+     "skill_id": "dust_pale_bolt",
+     "target_id": "foe_watchman",
+     "type": "action_resolved"
+    },
+    {
+     "hp": 7,
+     "type": "hp_changed",
+     "unit_id": "foe_watchman"
+    },
+    {
+     "actor_id": "rogue_2",
+     "type": "turn_started"
+    },
+    {
+     "actor_id": "rogue_2",
+     "hp_delta": -7,
+     "result": "hit",
+     "skill_id": "rogue_shiv",
+     "target_id": "foe_watchman",
+     "type": "action_resolved"
+    },
+    {
+     "hp": 0,
+     "type": "hp_changed",
+     "unit_id": "foe_watchman"
+    },
+    {
+     "type": "last_breath",
+     "unit_id": "foe_watchman"
+    },
+    {
+     "delta": 5,
+     "member_id": "knight_1",
+     "source": "ally_last_breath",
+     "stress": 5,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 5,
+     "member_id": "rogue_2",
+     "source": "ally_last_breath",
+     "stress": 5,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 5,
+     "member_id": "barber_surgeon_3",
+     "source": "ally_last_breath",
+     "stress": 5,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 4,
+     "member_id": "dustreader_4",
+     "source": "ally_last_breath",
+     "stress": 4,
+     "type": "stress_changed"
+    },
+    {
+     "actor_id": "barber_surgeon_3",
+     "type": "turn_started"
+    },
+    {
+     "actor_id": "barber_surgeon_3",
+     "hp_delta": 0,
+     "result": "hit",
+     "skill_id": "barber_leech_jar",
+     "target_id": "foe_watchman",
+     "type": "action_resolved"
+    },
+    {
+     "status": {
+      "remaining": 3,
+      "stacks": 1,
+      "status_id": "blight"
+     },
+     "type": "status_applied",
+     "unit_id": "foe_watchman"
+    },
+    {
+     "type": "unit_died",
+     "unit_id": "foe_watchman"
+    },
+    {
+     "outcome": "victory",
+     "type": "battle_ended"
+    },
+    {
+     "encounter_id": "watch_post",
+     "outcome": "victory",
+     "type": "encounter_resolved"
+    },
+    {
+     "room_id": "room-3",
+     "type": "room_entered"
+    },
+    {
+     "band": "bright",
+     "delta": -4,
+     "light": 76,
+     "type": "light_changed"
+    },
+    {
+     "capacity": 16,
+     "type": "pack_changed",
+     "used_slots": 15
+    },
+    {
+     "member_id": "knight_1",
+     "room_id": "room-3",
+     "skill": "tend",
+     "type": "camped"
+    },
+    {
+     "delta": -4,
+     "member_id": "knight_1",
+     "source": "camp",
+     "stress": 1,
+     "type": "stress_changed"
+    },
+    {
+     "delta": -4,
+     "member_id": "rogue_2",
+     "source": "camp",
+     "stress": 1,
+     "type": "stress_changed"
+    },
+    {
+     "delta": -4,
+     "member_id": "barber_surgeon_3",
+     "source": "camp",
+     "stress": 1,
+     "type": "stress_changed"
+    },
+    {
+     "delta": -4,
+     "member_id": "dustreader_4",
+     "source": "camp",
+     "stress": 0,
+     "type": "stress_changed"
+    },
+    {
+     "event_id": "restless_night",
+     "room_id": "room-3",
+     "type": "night_event"
+    },
+    {
+     "delta": 2,
+     "member_id": "knight_1",
+     "source": "restless_night",
+     "stress": 3,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 2,
+     "member_id": "rogue_2",
+     "source": "restless_night",
+     "stress": 3,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 2,
+     "member_id": "barber_surgeon_3",
+     "source": "restless_night",
+     "stress": 3,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 1,
+     "member_id": "dustreader_4",
+     "source": "restless_night",
+     "stress": 1,
+     "type": "stress_changed"
+    },
+    {
+     "room_id": "room-4",
+     "type": "room_entered"
+    },
+    {
+     "band": "dim",
+     "delta": -4,
+     "light": 72,
+     "type": "light_changed"
+    },
+    {
+     "member_id": "knight_1",
+     "room_id": "room-4",
+     "success": false,
+     "type": "trap_resolved"
+    },
+    {
+     "delta": 4,
+     "member_id": "knight_1",
+     "source": "trap",
+     "stress": 7,
+     "type": "stress_changed"
+    },
+    {
+     "hp": 36,
+     "type": "hp_changed",
+     "unit_id": "knight_1"
+    },
+    {
+     "room_id": "room-5",
+     "type": "room_entered"
+    },
+    {
+     "band": "dim",
+     "delta": -4,
+     "light": 68,
+     "type": "light_changed"
+    },
+    {
+     "encounter_id": "bone_watch",
+     "opening": "surprised",
+     "type": "battle_started"
+    },
+    {
+     "round": 1,
+     "type": "round_started"
+    },
+    {
+     "actor_id": "foe_shade",
+     "type": "turn_started"
+    },
+    {
+     "actor_id": "foe_shade",
+     "hp_delta": 0,
+     "result": "miss",
+     "skill_id": "watch_push",
+     "target_id": "rogue_2",
+     "type": "action_resolved"
+    },
+    {
+     "actor_id": "rogue_2",
+     "type": "turn_started"
+    },
+    {
+     "actor_id": "rogue_2",
+     "hp_delta": 0,
+     "result": "miss",
+     "skill_id": "rogue_shiv",
+     "target_id": "foe_shade",
+     "type": "action_resolved"
+    },
+    {
+     "actor_id": "dustreader_4",
+     "type": "turn_started"
+    },
+    {
+     "actor_id": "dustreader_4",
+     "hp_delta": -9,
+     "result": "hit",
+     "skill_id": "dust_pale_bolt",
+     "target_id": "foe_shade",
+     "type": "action_resolved"
+    },
+    {
+     "hp": 8,
+     "type": "hp_changed",
+     "unit_id": "foe_shade"
+    },
+    {
+     "actor_id": "knight_1",
+     "type": "turn_started"
+    },
+    {
+     "actor_id": "knight_1",
+     "hp_delta": -6,
+     "result": "hit",
+     "skill_id": "knight_strike",
+     "target_id": "foe_shade",
+     "type": "action_resolved"
+    },
+    {
+     "hp": 2,
+     "type": "hp_changed",
+     "unit_id": "foe_shade"
+    },
+    {
+     "actor_id": "barber_surgeon_3",
+     "type": "turn_started"
+    },
+    {
+     "actor_id": "barber_surgeon_3",
+     "hp_delta": -2,
+     "result": "hit",
+     "skill_id": "barber_leech_jar",
+     "target_id": "foe_shade",
+     "type": "action_resolved"
+    },
+    {
+     "hp": 0,
+     "type": "hp_changed",
+     "unit_id": "foe_shade"
+    },
+    {
+     "status": {
+      "remaining": 3,
+      "stacks": 1,
+      "status_id": "blight"
+     },
+     "type": "status_applied",
+     "unit_id": "foe_shade"
+    },
+    {
+     "type": "last_breath",
+     "unit_id": "foe_shade"
+    },
+    {
+     "delta": 5,
+     "member_id": "knight_1",
+     "source": "ally_last_breath",
+     "stress": 12,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 5,
+     "member_id": "rogue_2",
+     "source": "ally_last_breath",
+     "stress": 8,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 5,
+     "member_id": "barber_surgeon_3",
+     "source": "ally_last_breath",
+     "stress": 8,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 4,
+     "member_id": "dustreader_4",
+     "source": "ally_last_breath",
+     "stress": 5,
+     "type": "stress_changed"
+    },
+    {
+     "round": 1,
+     "type": "round_ended"
+    },
+    {
+     "round": 2,
+     "type": "round_started"
+    },
+    {
+     "actor_id": "rogue_2",
+     "type": "turn_started"
+    },
+    {
+     "actor_id": "rogue_2",
+     "hp_delta": 0,
+     "result": "hit",
+     "skill_id": "rogue_shiv",
+     "target_id": "foe_shade",
+     "type": "action_resolved"
+    },
+    {
+     "type": "unit_died",
+     "unit_id": "foe_shade"
+    },
+    {
+     "outcome": "victory",
+     "type": "battle_ended"
+    },
+    {
+     "encounter_id": "bone_watch",
+     "outcome": "victory",
+     "type": "encounter_resolved"
+    },
+    {
+     "room_id": "room-6",
+     "type": "room_entered"
+    },
+    {
+     "band": "dim",
+     "delta": -4,
+     "light": 64,
+     "type": "light_changed"
+    },
+    {
+     "capacity": 16,
+     "type": "pack_changed",
+     "used_slots": 13
+    },
+    {
+     "eaten": 2,
+     "required": 2,
+     "type": "meal"
+    },
+    {
+     "room_id": "room-7",
+     "type": "room_entered"
+    },
+    {
+     "band": "dim",
+     "delta": -4,
+     "light": 60,
+     "type": "light_changed"
+    },
+    {
+     "room_id": "room-8",
+     "type": "room_entered"
+    },
+    {
+     "band": "dim",
+     "delta": -4,
+     "light": 56,
+     "type": "light_changed"
+    },
+    {
+     "room_id": "room-8",
+     "type": "objective_completed"
+    },
+    {
+     "room_id": "room-9",
+     "type": "room_entered"
+    },
+    {
+     "band": "dim",
+     "delta": -4,
+     "light": 52,
+     "type": "light_changed"
+    },
+    {
+     "ending": "full_extraction",
+     "reward": "full",
+     "secures_loot": true,
+     "type": "expedition_ended"
+    }
+   ],
+   "modifier": {
+    "format": "world-modifier-v1",
+    "id": "default_light",
+    "light_decay_per_move": 4,
+    "revision": 1
+   },
+   "outcome": "victory",
+   "seed": 11,
+   "state_hash": "a7ce4dc2ee84e48607d93cba88cf06afa2d460e4d8335423f35d1cc7a76ded77",
+   "versions": {
+    "content": "p3",
+    "contract": "v2",
+    "rules": "p3"
+   }
+  },
+  {
+   "commands": [
+    {
+     "party_ids": [
+      "knight_5"
+     ],
+     "scenario_id": "expedition",
+     "type": "start_run"
+    },
+    {
+     "exit_id": "east",
+     "type": "move"
+    },
+    {
+     "slot": 15,
+     "type": "discard"
+    },
+    {
+     "member_id": "knight_5",
+     "type": "interact"
+    },
+    {
+     "exit_id": "south",
+     "type": "move"
+    },
+    {
+     "member_id": "knight_5",
+     "type": "approach"
+    },
+    {
+     "type": "pass_turn"
+    },
+    {
+     "type": "pass_turn"
+    },
+    {
+     "type": "pass_turn"
+    },
+    {
+     "type": "pass_turn"
+    },
+    {
+     "type": "pass_turn"
+    },
+    {
+     "type": "pass_turn"
+    },
+    {
+     "type": "pass_turn"
+    },
+    {
+     "type": "pass_turn"
+    },
+    {
+     "type": "pass_turn"
+    },
+    {
+     "type": "pass_turn"
+    }
+   ],
+   "embarked": [
+    {
+     "collapsed": false,
+     "id": "knight_5",
+     "resting_until": 0,
+     "role": "knight",
+     "seed": 11,
+     "stress": 0
+    }
+   ],
+   "ending": "party_wipe",
+   "events": [
+    {
+     "room_id": "room-0",
+     "type": "run_started"
+    },
+    {
+     "room_id": "room-1",
+     "type": "room_entered"
+    },
+    {
+     "band": "bright",
+     "delta": -4,
+     "light": 84,
+     "type": "light_changed"
+    },
+    {
+     "capacity": 16,
+     "type": "pack_changed",
+     "used_slots": 15
+    },
+    {
+     "capacity": 16,
+     "type": "pack_changed",
+     "used_slots": 16
+    },
+    {
+     "member_id": "knight_5",
+     "room_id": "room-1",
+     "success": true,
+     "type": "curio_resolved",
+     "used_supply": false
+    },
+    {
+     "room_id": "room-2",
+     "type": "room_entered"
+    },
+    {
+     "band": "bright",
+     "delta": -4,
+     "light": 80,
+     "type": "light_changed"
+    },
+    {
+     "destination": "room-11",
+     "room_id": "room-2",
+     "type": "hidden_exit_found"
+    },
+    {
+     "encounter_id": "watch_post",
+     "opening": "advantage",
+     "type": "battle_started"
+    },
+    {
+     "round": 1,
+     "type": "round_started"
+    },
+    {
+     "actor_id": "knight_5",
+     "type": "turn_started"
+    },
+    {
+     "actor_id": "knight_5",
+     "type": "turn_skipped"
+    },
+    {
+     "actor_id": "foe_watchman",
+     "type": "turn_started"
+    },
+    {
+     "actor_id": "foe_watchman",
+     "hp_delta": -5,
+     "result": "hit",
+     "skill_id": "watch_cut",
+     "target_id": "knight_5",
+     "type": "action_resolved"
+    },
+    {
+     "hp": 34,
+     "type": "hp_changed",
+     "unit_id": "knight_5"
+    },
+    {
+     "round": 1,
+     "type": "round_ended"
+    },
+    {
+     "round": 2,
+     "type": "round_started"
+    },
+    {
+     "actor_id": "knight_5",
+     "type": "turn_started"
+    },
+    {
+     "actor_id": "knight_5",
+     "type": "turn_skipped"
+    },
+    {
+     "actor_id": "foe_watchman",
+     "type": "turn_started"
+    },
+    {
+     "actor_id": "foe_watchman",
+     "hp_delta": -5,
+     "result": "hit",
+     "skill_id": "watch_cut",
+     "target_id": "knight_5",
+     "type": "action_resolved"
+    },
+    {
+     "hp": 29,
+     "type": "hp_changed",
+     "unit_id": "knight_5"
+    },
+    {
+     "round": 2,
+     "type": "round_ended"
+    },
+    {
+     "round": 3,
+     "type": "round_started"
+    },
+    {
+     "actor_id": "knight_5",
+     "type": "turn_started"
+    },
+    {
+     "actor_id": "knight_5",
+     "type": "turn_skipped"
+    },
+    {
+     "actor_id": "foe_watchman",
+     "type": "turn_started"
+    },
+    {
+     "actor_id": "foe_watchman",
+     "hp_delta": -4,
+     "result": "hit",
+     "skill_id": "watch_cut",
+     "target_id": "knight_5",
+     "type": "action_resolved"
+    },
+    {
+     "hp": 25,
+     "type": "hp_changed",
+     "unit_id": "knight_5"
+    },
+    {
+     "round": 3,
+     "type": "round_ended"
+    },
+    {
+     "round": 4,
+     "type": "round_started"
+    },
+    {
+     "actor_id": "foe_watchman",
+     "type": "turn_started"
+    },
+    {
+     "actor_id": "foe_watchman",
+     "hp_delta": -5,
+     "result": "hit",
+     "skill_id": "watch_cut",
+     "target_id": "knight_5",
+     "type": "action_resolved"
+    },
+    {
+     "hp": 20,
+     "type": "hp_changed",
+     "unit_id": "knight_5"
+    },
+    {
+     "actor_id": "knight_5",
+     "type": "turn_started"
+    },
+    {
+     "actor_id": "knight_5",
+     "type": "turn_skipped"
+    },
+    {
+     "round": 4,
+     "type": "round_ended"
+    },
+    {
+     "round": 5,
+     "type": "round_started"
+    },
+    {
+     "actor_id": "knight_5",
+     "type": "turn_started"
+    },
+    {
+     "actor_id": "knight_5",
+     "type": "turn_skipped"
+    },
+    {
+     "actor_id": "foe_watchman",
+     "type": "turn_started"
+    },
+    {
+     "actor_id": "foe_watchman",
+     "hp_delta": 0,
+     "result": "miss",
+     "skill_id": "watch_cut",
+     "target_id": "knight_5",
+     "type": "action_resolved"
+    },
+    {
+     "round": 5,
+     "type": "round_ended"
+    },
+    {
+     "round": 6,
+     "type": "round_started"
+    },
+    {
+     "actor_id": "knight_5",
+     "type": "turn_started"
+    },
+    {
+     "actor_id": "knight_5",
+     "type": "turn_skipped"
+    },
+    {
+     "actor_id": "foe_watchman",
+     "type": "turn_started"
+    },
+    {
+     "actor_id": "foe_watchman",
+     "hp_delta": -5,
+     "result": "critical",
+     "skill_id": "watch_cut",
+     "target_id": "knight_5",
+     "type": "action_resolved"
+    },
+    {
+     "hp": 15,
+     "type": "hp_changed",
+     "unit_id": "knight_5"
+    },
+    {
+     "delta": 8,
+     "member_id": "knight_5",
+     "source": "taking_crit",
+     "stress": 8,
+     "type": "stress_changed"
+    },
+    {
+     "round": 6,
+     "type": "round_ended"
+    },
+    {
+     "round": 7,
+     "type": "round_started"
+    },
+    {
+     "actor_id": "foe_watchman",
+     "type": "turn_started"
+    },
+    {
+     "actor_id": "foe_watchman",
+     "hp_delta": -5,
+     "result": "hit",
+     "skill_id": "watch_cut",
+     "target_id": "knight_5",
+     "type": "action_resolved"
+    },
+    {
+     "hp": 10,
+     "type": "hp_changed",
+     "unit_id": "knight_5"
+    },
+    {
+     "actor_id": "knight_5",
+     "type": "turn_started"
+    },
+    {
+     "actor_id": "knight_5",
+     "type": "turn_skipped"
+    },
+    {
+     "round": 7,
+     "type": "round_ended"
+    },
+    {
+     "round": 8,
+     "type": "round_started"
+    },
+    {
+     "actor_id": "knight_5",
+     "type": "turn_started"
+    },
+    {
+     "actor_id": "knight_5",
+     "type": "turn_skipped"
+    },
+    {
+     "actor_id": "foe_watchman",
+     "type": "turn_started"
+    },
+    {
+     "actor_id": "foe_watchman",
+     "hp_delta": -3,
+     "result": "hit",
+     "skill_id": "watch_cut",
+     "target_id": "knight_5",
+     "type": "action_resolved"
+    },
+    {
+     "hp": 7,
+     "type": "hp_changed",
+     "unit_id": "knight_5"
+    },
+    {
+     "round": 8,
+     "type": "round_ended"
+    },
+    {
+     "round": 9,
+     "type": "round_started"
+    },
+    {
+     "actor_id": "knight_5",
+     "type": "turn_started"
+    },
+    {
+     "actor_id": "knight_5",
+     "type": "turn_skipped"
+    },
+    {
+     "actor_id": "foe_watchman",
+     "type": "turn_started"
+    },
+    {
+     "actor_id": "foe_watchman",
+     "hp_delta": -4,
+     "result": "hit",
+     "skill_id": "watch_cut",
+     "target_id": "knight_5",
+     "type": "action_resolved"
+    },
+    {
+     "hp": 3,
+     "type": "hp_changed",
+     "unit_id": "knight_5"
+    },
+    {
+     "round": 9,
+     "type": "round_ended"
+    },
+    {
+     "round": 10,
+     "type": "round_started"
+    },
+    {
+     "actor_id": "foe_watchman",
+     "type": "turn_started"
+    },
+    {
+     "actor_id": "foe_watchman",
+     "hp_delta": -3,
+     "result": "hit",
+     "skill_id": "watch_cut",
+     "target_id": "knight_5",
+     "type": "action_resolved"
+    },
+    {
+     "hp": 0,
+     "type": "hp_changed",
+     "unit_id": "knight_5"
+    },
+    {
+     "type": "last_breath",
+     "unit_id": "knight_5"
+    },
+    {
+     "delta": 10,
+     "member_id": "knight_5",
+     "source": "self_last_breath",
+     "stress": 18,
+     "type": "stress_changed"
+    },
+    {
+     "actor_id": "knight_5",
+     "type": "turn_started"
+    },
+    {
+     "actor_id": "knight_5",
+     "type": "turn_skipped"
+    },
+    {
+     "round": 10,
+     "type": "round_ended"
+    },
+    {
+     "round": 11,
+     "type": "round_started"
+    },
+    {
+     "actor_id": "foe_watchman",
+     "type": "turn_started"
+    },
+    {
+     "actor_id": "foe_watchman",
+     "hp_delta": 0,
+     "result": "hit",
+     "skill_id": "watch_cut",
+     "target_id": "knight_5",
+     "type": "action_resolved"
+    },
+    {
+     "type": "unit_died",
+     "unit_id": "knight_5"
+    },
+    {
+     "outcome": "defeat",
+     "type": "battle_ended"
+    },
+    {
+     "encounter_id": "watch_post",
+     "outcome": "wipe",
+     "type": "encounter_resolved"
+    },
+    {
+     "capacity": 16,
+     "type": "pack_changed",
+     "used_slots": 0
+    },
+    {
+     "ending": "party_wipe",
+     "reward": "none",
+     "secures_loot": false,
+     "type": "expedition_ended"
+    }
+   ],
+   "modifier": {
+    "format": "world-modifier-v1",
+    "id": "default_light",
+    "light_decay_per_move": 4,
+    "revision": 1
+   },
+   "outcome": "defeat",
+   "seed": 11,
+   "state_hash": "8a66d9ae3a31c890750adfcee573b7275ca25d7029d0e5c7e4fa798fa1038ca8",
+   "versions": {
+    "content": "p3",
+    "contract": "v2",
+    "rules": "p3"
+   }
+  },
+  {
+   "commands": [
+    {
+     "party_ids": [
+      "rogue_2",
+      "barber_surgeon_3",
+      "dustreader_4"
+     ],
+     "scenario_id": "expedition",
+     "type": "start_run"
+    },
+    {
+     "exit_id": "east",
+     "type": "move"
+    },
+    {
+     "exit_id": "west",
+     "type": "move"
+    },
+    {
+     "exit_id": "east",
+     "type": "move"
+    },
+    {
+     "exit_id": "west",
+     "type": "move"
+    },
+    {
+     "exit_id": "east",
+     "type": "move"
+    },
+    {
+     "exit_id": "west",
+     "type": "move"
+    },
+    {
+     "exit_id": "east",
+     "type": "move"
+    },
+    {
+     "exit_id": "west",
+     "type": "move"
+    },
+    {
+     "exit_id": "east",
+     "type": "move"
+    },
+    {
+     "exit_id": "west",
+     "type": "move"
+    },
+    {
+     "exit_id": "east",
+     "type": "move"
+    },
+    {
+     "exit_id": "west",
+     "type": "move"
+    },
+    {
+     "exit_id": "east",
+     "type": "move"
+    },
+    {
+     "exit_id": "west",
+     "type": "move"
+    },
+    {
+     "exit_id": "east",
+     "type": "move"
+    },
+    {
+     "exit_id": "west",
+     "type": "move"
+    },
+    {
+     "exit_id": "east",
+     "type": "move"
+    },
+    {
+     "exit_id": "west",
+     "type": "move"
+    },
+    {
+     "exit_id": "east",
+     "type": "move"
+    },
+    {
+     "exit_id": "west",
+     "type": "move"
+    },
+    {
+     "exit_id": "east",
+     "type": "move"
+    },
+    {
+     "exit_id": "west",
+     "type": "move"
+    },
+    {
+     "exit_id": "east",
+     "type": "move"
+    },
+    {
+     "exit_id": "west",
+     "type": "move"
+    },
+    {
+     "exit_id": "east",
+     "type": "move"
+    },
+    {
+     "exit_id": "west",
+     "type": "move"
+    },
+    {
+     "exit_id": "east",
+     "type": "move"
+    },
+    {
+     "exit_id": "west",
+     "type": "move"
+    },
+    {
+     "exit_id": "east",
+     "type": "move"
+    },
+    {
+     "exit_id": "west",
+     "type": "move"
+    },
+    {
+     "exit_id": "east",
+     "type": "move"
+    },
+    {
+     "exit_id": "west",
+     "type": "move"
+    },
+    {
+     "exit_id": "east",
+     "type": "move"
+    },
+    {
+     "exit_id": "west",
+     "type": "move"
+    },
+    {
+     "exit_id": "east",
+     "type": "move"
+    },
+    {
+     "type": "use_oil"
+    },
+    {
+     "type": "use_oil"
+    },
+    {
+     "member_id": "rogue_2",
+     "type": "interact"
+    },
+    {
+     "exit_id": "south",
+     "type": "move"
+    },
+    {
+     "type": "use_oil"
+    },
+    {
+     "member_id": "rogue_2",
+     "type": "approach"
+    },
+    {
+     "skill_id": "rogue_shiv",
+     "target_id": "foe_watchman",
+     "type": "use_skill"
+    },
+    {
+     "skill_id": "dust_pale_bolt",
+     "target_id": "foe_watchman",
+     "type": "use_skill"
+    },
+    {
+     "skill_id": "barber_bonesaw",
+     "target_id": "foe_watchman",
+     "type": "use_skill"
+    },
+    {
+     "skill_id": "rogue_shiv",
+     "target_id": "foe_watchman",
+     "type": "use_skill"
+    },
+    {
+     "skill_id": "dust_pale_bolt",
+     "target_id": "foe_watchman",
+     "type": "use_skill"
+    },
+    {
+     "exit_id": "south",
+     "type": "move"
+    },
+    {
+     "exit_id": "south",
+     "type": "move"
+    },
+    {
+     "member_id": "rogue_2",
+     "type": "interact"
+    },
+    {
+     "exit_id": "south",
+     "type": "move"
+    },
+    {
+     "member_id": "rogue_2",
+     "type": "approach"
+    },
+    {
+     "skill_id": "rogue_shiv",
+     "target_id": "foe_shade",
+     "type": "use_skill"
+    },
+    {
+     "skill_id": "dust_pale_bolt",
+     "target_id": "foe_shade",
+     "type": "use_skill"
+    },
+    {
+     "skill_id": "barber_bonesaw",
+     "target_id": "foe_shade",
+     "type": "use_skill"
+    },
+    {
+     "skill_id": "rogue_shiv",
+     "target_id": "foe_shade",
+     "type": "use_skill"
+    },
+    {
+     "exit_id": "east",
+     "type": "move"
+    },
+    {
+     "exit_id": "south",
+     "type": "move"
+    },
+    {
+     "exit_id": "south",
+     "type": "move"
+    },
+    {
+     "type": "use_oil"
+    },
+    {
+     "member_id": "rogue_2",
+     "type": "interact"
+    },
+    {
+     "exit_id": "south",
+     "type": "move"
+    },
+    {
+     "type": "extract"
+    }
+   ],
+   "embarked": [
+    {
+     "collapsed": false,
+     "id": "rogue_2",
+     "resting_until": 0,
+     "role": "rogue",
+     "seed": 12345,
+     "stress": 0
+    },
+    {
+     "collapsed": false,
+     "id": "barber_surgeon_3",
+     "resting_until": 0,
+     "role": "barber_surgeon",
+     "seed": 2147483029,
+     "stress": 0
+    },
+    {
+     "collapsed": false,
+     "id": "dustreader_4",
+     "resting_until": 0,
+     "role": "dustreader",
+     "seed": 65521,
+     "stress": 0
+    }
+   ],
+   "ending": "full_extraction",
+   "events": [
+    {
+     "room_id": "room-0",
+     "type": "run_started"
+    },
+    {
+     "room_id": "room-1",
+     "type": "room_entered"
+    },
+    {
+     "band": "bright",
+     "delta": -4,
+     "light": 84,
+     "type": "light_changed"
+    },
+    {
+     "room_id": "room-0",
+     "type": "room_entered"
+    },
+    {
+     "band": "bright",
+     "delta": -4,
+     "light": 80,
+     "type": "light_changed"
+    },
+    {
+     "room_id": "room-1",
+     "type": "room_entered"
+    },
+    {
+     "band": "bright",
+     "delta": -4,
+     "light": 76,
+     "type": "light_changed"
+    },
+    {
+     "room_id": "room-0",
+     "type": "room_entered"
+    },
+    {
+     "band": "dim",
+     "delta": -4,
+     "light": 72,
+     "type": "light_changed"
+    },
+    {
+     "room_id": "room-1",
+     "type": "room_entered"
+    },
+    {
+     "band": "dim",
+     "delta": -4,
+     "light": 68,
+     "type": "light_changed"
+    },
+    {
+     "room_id": "room-0",
+     "type": "room_entered"
+    },
+    {
+     "band": "dim",
+     "delta": -4,
+     "light": 64,
+     "type": "light_changed"
+    },
+    {
+     "capacity": 16,
+     "type": "pack_changed",
+     "used_slots": 14
+    },
+    {
+     "eaten": 2,
+     "required": 2,
+     "type": "meal"
+    },
+    {
+     "room_id": "room-1",
+     "type": "room_entered"
+    },
+    {
+     "band": "dim",
+     "delta": -4,
+     "light": 60,
+     "type": "light_changed"
+    },
+    {
+     "room_id": "room-0",
+     "type": "room_entered"
+    },
+    {
+     "band": "dim",
+     "delta": -4,
+     "light": 56,
+     "type": "light_changed"
+    },
+    {
+     "room_id": "room-1",
+     "type": "room_entered"
+    },
+    {
+     "band": "dim",
+     "delta": -4,
+     "light": 52,
+     "type": "light_changed"
+    },
+    {
+     "room_id": "room-0",
+     "type": "room_entered"
+    },
+    {
+     "band": "dark",
+     "delta": -4,
+     "light": 48,
+     "type": "light_changed"
+    },
+    {
+     "delta": 2,
+     "member_id": "rogue_2",
+     "source": "darkness",
+     "stress": 2,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 2,
+     "member_id": "barber_surgeon_3",
+     "source": "darkness",
+     "stress": 2,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 1,
+     "member_id": "dustreader_4",
+     "source": "darkness",
+     "stress": 1,
+     "type": "stress_changed"
+    },
+    {
+     "room_id": "room-1",
+     "type": "room_entered"
+    },
+    {
+     "band": "dark",
+     "delta": -4,
+     "light": 44,
+     "type": "light_changed"
+    },
+    {
+     "delta": 2,
+     "member_id": "rogue_2",
+     "source": "darkness",
+     "stress": 4,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 2,
+     "member_id": "barber_surgeon_3",
+     "source": "darkness",
+     "stress": 4,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 1,
+     "member_id": "dustreader_4",
+     "source": "darkness",
+     "stress": 2,
+     "type": "stress_changed"
+    },
+    {
+     "room_id": "room-0",
+     "type": "room_entered"
+    },
+    {
+     "band": "dark",
+     "delta": -4,
+     "light": 40,
+     "type": "light_changed"
+    },
+    {
+     "delta": 2,
+     "member_id": "rogue_2",
+     "source": "darkness",
+     "stress": 6,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 2,
+     "member_id": "barber_surgeon_3",
+     "source": "darkness",
+     "stress": 6,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 1,
+     "member_id": "dustreader_4",
+     "source": "darkness",
+     "stress": 3,
+     "type": "stress_changed"
+    },
+    {
+     "capacity": 16,
+     "type": "pack_changed",
+     "used_slots": 12
+    },
+    {
+     "eaten": 2,
+     "required": 2,
+     "type": "meal"
+    },
+    {
+     "room_id": "room-1",
+     "type": "room_entered"
+    },
+    {
+     "band": "dark",
+     "delta": -4,
+     "light": 36,
+     "type": "light_changed"
+    },
+    {
+     "delta": 2,
+     "member_id": "rogue_2",
+     "source": "darkness",
+     "stress": 8,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 2,
+     "member_id": "barber_surgeon_3",
+     "source": "darkness",
+     "stress": 8,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 1,
+     "member_id": "dustreader_4",
+     "source": "darkness",
+     "stress": 4,
+     "type": "stress_changed"
+    },
+    {
+     "room_id": "room-0",
+     "type": "room_entered"
+    },
+    {
+     "band": "dark",
+     "delta": -4,
+     "light": 32,
+     "type": "light_changed"
+    },
+    {
+     "delta": 2,
+     "member_id": "rogue_2",
+     "source": "darkness",
+     "stress": 10,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 2,
+     "member_id": "barber_surgeon_3",
+     "source": "darkness",
+     "stress": 10,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 1,
+     "member_id": "dustreader_4",
+     "source": "darkness",
+     "stress": 5,
+     "type": "stress_changed"
+    },
+    {
+     "room_id": "room-1",
+     "type": "room_entered"
+    },
+    {
+     "band": "dark",
+     "delta": -4,
+     "light": 28,
+     "type": "light_changed"
+    },
+    {
+     "delta": 2,
+     "member_id": "rogue_2",
+     "source": "darkness",
+     "stress": 12,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 2,
+     "member_id": "barber_surgeon_3",
+     "source": "darkness",
+     "stress": 12,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 1,
+     "member_id": "dustreader_4",
+     "source": "darkness",
+     "stress": 6,
+     "type": "stress_changed"
+    },
+    {
+     "room_id": "room-0",
+     "type": "room_entered"
+    },
+    {
+     "band": "pitch",
+     "delta": -4,
+     "light": 24,
+     "type": "light_changed"
+    },
+    {
+     "delta": 4,
+     "member_id": "rogue_2",
+     "source": "darkness",
+     "stress": 16,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 4,
+     "member_id": "barber_surgeon_3",
+     "source": "darkness",
+     "stress": 16,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 3,
+     "member_id": "dustreader_4",
+     "source": "darkness",
+     "stress": 9,
+     "type": "stress_changed"
+    },
+    {
+     "room_id": "room-1",
+     "type": "room_entered"
+    },
+    {
+     "band": "pitch",
+     "delta": -4,
+     "light": 20,
+     "type": "light_changed"
+    },
+    {
+     "delta": 4,
+     "member_id": "rogue_2",
+     "source": "darkness",
+     "stress": 20,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 4,
+     "member_id": "barber_surgeon_3",
+     "source": "darkness",
+     "stress": 20,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 3,
+     "member_id": "dustreader_4",
+     "source": "darkness",
+     "stress": 12,
+     "type": "stress_changed"
+    },
+    {
+     "room_id": "room-0",
+     "type": "room_entered"
+    },
+    {
+     "band": "pitch",
+     "delta": -4,
+     "light": 16,
+     "type": "light_changed"
+    },
+    {
+     "delta": 4,
+     "member_id": "rogue_2",
+     "source": "darkness",
+     "stress": 24,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 4,
+     "member_id": "barber_surgeon_3",
+     "source": "darkness",
+     "stress": 24,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 3,
+     "member_id": "dustreader_4",
+     "source": "darkness",
+     "stress": 15,
+     "type": "stress_changed"
+    },
+    {
+     "capacity": 16,
+     "type": "pack_changed",
+     "used_slots": 10
+    },
+    {
+     "eaten": 2,
+     "required": 2,
+     "type": "meal"
+    },
+    {
+     "room_id": "room-1",
+     "type": "room_entered"
+    },
+    {
+     "band": "pitch",
+     "delta": -4,
+     "light": 12,
+     "type": "light_changed"
+    },
+    {
+     "delta": 4,
+     "member_id": "rogue_2",
+     "source": "darkness",
+     "stress": 28,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 4,
+     "member_id": "barber_surgeon_3",
+     "source": "darkness",
+     "stress": 28,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 3,
+     "member_id": "dustreader_4",
+     "source": "darkness",
+     "stress": 18,
+     "type": "stress_changed"
+    },
+    {
+     "room_id": "room-0",
+     "type": "room_entered"
+    },
+    {
+     "band": "pitch",
+     "delta": -4,
+     "light": 8,
+     "type": "light_changed"
+    },
+    {
+     "delta": 4,
+     "member_id": "rogue_2",
+     "source": "darkness",
+     "stress": 32,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 4,
+     "member_id": "barber_surgeon_3",
+     "source": "darkness",
+     "stress": 32,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 3,
+     "member_id": "dustreader_4",
+     "source": "darkness",
+     "stress": 21,
+     "type": "stress_changed"
+    },
+    {
+     "room_id": "room-1",
+     "type": "room_entered"
+    },
+    {
+     "band": "pitch",
+     "delta": -4,
+     "light": 4,
+     "type": "light_changed"
+    },
+    {
+     "delta": 4,
+     "member_id": "rogue_2",
+     "source": "darkness",
+     "stress": 36,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 4,
+     "member_id": "barber_surgeon_3",
+     "source": "darkness",
+     "stress": 36,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 3,
+     "member_id": "dustreader_4",
+     "source": "darkness",
+     "stress": 24,
+     "type": "stress_changed"
+    },
+    {
+     "room_id": "room-0",
+     "type": "room_entered"
+    },
+    {
+     "band": "pitch",
+     "delta": -4,
+     "light": 0,
+     "type": "light_changed"
+    },
+    {
+     "delta": 4,
+     "member_id": "rogue_2",
+     "source": "darkness",
+     "stress": 40,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 4,
+     "member_id": "barber_surgeon_3",
+     "source": "darkness",
+     "stress": 40,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 3,
+     "member_id": "dustreader_4",
+     "source": "darkness",
+     "stress": 27,
+     "type": "stress_changed"
+    },
+    {
+     "room_id": "room-1",
+     "type": "room_entered"
+    },
+    {
+     "delta": 4,
+     "member_id": "rogue_2",
+     "source": "darkness",
+     "stress": 44,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 4,
+     "member_id": "barber_surgeon_3",
+     "source": "darkness",
+     "stress": 44,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 3,
+     "member_id": "dustreader_4",
+     "source": "darkness",
+     "stress": 30,
+     "type": "stress_changed"
+    },
+    {
+     "room_id": "room-0",
+     "type": "room_entered"
+    },
+    {
+     "delta": 4,
+     "member_id": "rogue_2",
+     "source": "darkness",
+     "stress": 48,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 4,
+     "member_id": "barber_surgeon_3",
+     "source": "darkness",
+     "stress": 48,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 3,
+     "member_id": "dustreader_4",
+     "source": "darkness",
+     "stress": 33,
+     "type": "stress_changed"
+    },
+    {
+     "eaten": 0,
+     "required": 2,
+     "type": "meal"
+    },
+    {
+     "delta": 5,
+     "member_id": "rogue_2",
+     "source": "hunger",
+     "stress": 53,
+     "type": "stress_changed"
+    },
+    {
+     "hp": 25,
+     "type": "hp_changed",
+     "unit_id": "rogue_2"
+    },
+    {
+     "delta": 5,
+     "member_id": "barber_surgeon_3",
+     "source": "hunger",
+     "stress": 53,
+     "type": "stress_changed"
+    },
+    {
+     "hp": 26,
+     "type": "hp_changed",
+     "unit_id": "barber_surgeon_3"
+    },
+    {
+     "delta": 4,
+     "member_id": "dustreader_4",
+     "source": "hunger",
+     "stress": 37,
+     "type": "stress_changed"
+    },
+    {
+     "hp": 23,
+     "type": "hp_changed",
+     "unit_id": "dustreader_4"
+    },
+    {
+     "room_id": "room-1",
+     "type": "room_entered"
+    },
+    {
+     "delta": 4,
+     "member_id": "rogue_2",
+     "source": "darkness",
+     "stress": 57,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 4,
+     "member_id": "barber_surgeon_3",
+     "source": "darkness",
+     "stress": 57,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 3,
+     "member_id": "dustreader_4",
+     "source": "darkness",
+     "stress": 40,
+     "type": "stress_changed"
+    },
+    {
+     "room_id": "room-0",
+     "type": "room_entered"
+    },
+    {
+     "delta": 4,
+     "member_id": "rogue_2",
+     "source": "darkness",
+     "stress": 61,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 4,
+     "member_id": "barber_surgeon_3",
+     "source": "darkness",
+     "stress": 61,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 3,
+     "member_id": "dustreader_4",
+     "source": "darkness",
+     "stress": 43,
+     "type": "stress_changed"
+    },
+    {
+     "room_id": "room-1",
+     "type": "room_entered"
+    },
+    {
+     "delta": 4,
+     "member_id": "rogue_2",
+     "source": "darkness",
+     "stress": 65,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 4,
+     "member_id": "barber_surgeon_3",
+     "source": "darkness",
+     "stress": 65,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 3,
+     "member_id": "dustreader_4",
+     "source": "darkness",
+     "stress": 46,
+     "type": "stress_changed"
+    },
+    {
+     "room_id": "room-0",
+     "type": "room_entered"
+    },
+    {
+     "delta": 4,
+     "member_id": "rogue_2",
+     "source": "darkness",
+     "stress": 69,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 4,
+     "member_id": "barber_surgeon_3",
+     "source": "darkness",
+     "stress": 69,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 3,
+     "member_id": "dustreader_4",
+     "source": "darkness",
+     "stress": 49,
+     "type": "stress_changed"
+    },
+    {
+     "room_id": "room-1",
+     "type": "room_entered"
+    },
+    {
+     "delta": 4,
+     "member_id": "rogue_2",
+     "source": "darkness",
+     "stress": 73,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 4,
+     "member_id": "barber_surgeon_3",
+     "source": "darkness",
+     "stress": 73,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 3,
+     "member_id": "dustreader_4",
+     "source": "darkness",
+     "stress": 52,
+     "type": "stress_changed"
+    },
+    {
+     "room_id": "room-0",
+     "type": "room_entered"
+    },
+    {
+     "delta": 4,
+     "member_id": "rogue_2",
+     "source": "darkness",
+     "stress": 77,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 4,
+     "member_id": "barber_surgeon_3",
+     "source": "darkness",
+     "stress": 77,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 3,
+     "member_id": "dustreader_4",
+     "source": "darkness",
+     "stress": 55,
+     "type": "stress_changed"
+    },
+    {
+     "eaten": 0,
+     "required": 2,
+     "type": "meal"
+    },
+    {
+     "delta": 5,
+     "member_id": "rogue_2",
+     "source": "hunger",
+     "stress": 82,
+     "type": "stress_changed"
+    },
+    {
+     "hp": 23,
+     "type": "hp_changed",
+     "unit_id": "rogue_2"
+    },
+    {
+     "delta": 5,
+     "member_id": "barber_surgeon_3",
+     "source": "hunger",
+     "stress": 82,
+     "type": "stress_changed"
+    },
+    {
+     "hp": 24,
+     "type": "hp_changed",
+     "unit_id": "barber_surgeon_3"
+    },
+    {
+     "delta": 4,
+     "member_id": "dustreader_4",
+     "source": "hunger",
+     "stress": 59,
+     "type": "stress_changed"
+    },
+    {
+     "hp": 21,
+     "type": "hp_changed",
+     "unit_id": "dustreader_4"
+    },
+    {
+     "room_id": "room-1",
+     "type": "room_entered"
+    },
+    {
+     "delta": 4,
+     "member_id": "rogue_2",
+     "source": "darkness",
+     "stress": 86,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 4,
+     "member_id": "barber_surgeon_3",
+     "source": "darkness",
+     "stress": 86,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 3,
+     "member_id": "dustreader_4",
+     "source": "darkness",
+     "stress": 62,
+     "type": "stress_changed"
+    },
+    {
+     "room_id": "room-0",
+     "type": "room_entered"
+    },
+    {
+     "delta": 4,
+     "member_id": "rogue_2",
+     "source": "darkness",
+     "stress": 90,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 4,
+     "member_id": "barber_surgeon_3",
+     "source": "darkness",
+     "stress": 90,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 3,
+     "member_id": "dustreader_4",
+     "source": "darkness",
+     "stress": 65,
+     "type": "stress_changed"
+    },
+    {
+     "room_id": "room-1",
+     "type": "room_entered"
+    },
+    {
+     "delta": 4,
+     "member_id": "rogue_2",
+     "source": "darkness",
+     "stress": 94,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 4,
+     "member_id": "barber_surgeon_3",
+     "source": "darkness",
+     "stress": 94,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 3,
+     "member_id": "dustreader_4",
+     "source": "darkness",
+     "stress": 68,
+     "type": "stress_changed"
+    },
+    {
+     "room_id": "room-0",
+     "type": "room_entered"
+    },
+    {
+     "delta": 4,
+     "member_id": "rogue_2",
+     "source": "darkness",
+     "stress": 98,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 4,
+     "member_id": "barber_surgeon_3",
+     "source": "darkness",
+     "stress": 98,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 3,
+     "member_id": "dustreader_4",
+     "source": "darkness",
+     "stress": 71,
+     "type": "stress_changed"
+    },
+    {
+     "room_id": "room-1",
+     "type": "room_entered"
+    },
+    {
+     "delta": 2,
+     "member_id": "rogue_2",
+     "source": "darkness",
+     "stress": 100,
+     "type": "stress_changed"
+    },
+    {
+     "affliction": "wrathful",
+     "member_id": "rogue_2",
+     "source": "darkness",
+     "type": "stress_break"
+    },
+    {
+     "delta": -30,
+     "member_id": "rogue_2",
+     "source": "darkness",
+     "stress": 70,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 2,
+     "member_id": "barber_surgeon_3",
+     "source": "darkness",
+     "stress": 100,
+     "type": "stress_changed"
+    },
+    {
+     "affliction": "haunted",
+     "member_id": "barber_surgeon_3",
+     "source": "darkness",
+     "type": "stress_break"
+    },
+    {
+     "delta": -30,
+     "member_id": "barber_surgeon_3",
+     "source": "darkness",
+     "stress": 70,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 3,
+     "member_id": "dustreader_4",
+     "source": "darkness",
+     "stress": 74,
+     "type": "stress_changed"
+    },
+    {
+     "capacity": 16,
+     "type": "pack_changed",
+     "used_slots": 9
+    },
+    {
+     "band": "pitch",
+     "delta": 25,
+     "light": 25,
+     "type": "light_changed"
+    },
+    {
+     "capacity": 16,
+     "type": "pack_changed",
+     "used_slots": 8
+    },
+    {
+     "band": "dark",
+     "delta": 25,
+     "light": 50,
+     "type": "light_changed"
+    },
+    {
+     "member_id": "rogue_2",
+     "room_id": "room-1",
+     "success": false,
+     "type": "curio_resolved",
+     "used_supply": false
+    },
+    {
+     "delta": 3,
+     "member_id": "rogue_2",
+     "source": "failed_check",
+     "stress": 73,
+     "type": "stress_changed"
+    },
+    {
+     "room_id": "room-2",
+     "type": "room_entered"
+    },
+    {
+     "band": "dark",
+     "delta": -4,
+     "light": 46,
+     "type": "light_changed"
+    },
+    {
+     "delta": 2,
+     "member_id": "rogue_2",
+     "source": "darkness",
+     "stress": 75,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 2,
+     "member_id": "barber_surgeon_3",
+     "source": "darkness",
+     "stress": 72,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 1,
+     "member_id": "dustreader_4",
+     "source": "darkness",
+     "stress": 75,
+     "type": "stress_changed"
+    },
+    {
+     "eaten": 0,
+     "required": 2,
+     "type": "meal"
+    },
+    {
+     "delta": 5,
+     "member_id": "rogue_2",
+     "source": "hunger",
+     "stress": 80,
+     "type": "stress_changed"
+    },
+    {
+     "hp": 21,
+     "type": "hp_changed",
+     "unit_id": "rogue_2"
+    },
+    {
+     "delta": 5,
+     "member_id": "barber_surgeon_3",
+     "source": "hunger",
+     "stress": 77,
+     "type": "stress_changed"
+    },
+    {
+     "hp": 22,
+     "type": "hp_changed",
+     "unit_id": "barber_surgeon_3"
+    },
+    {
+     "delta": 4,
+     "member_id": "dustreader_4",
+     "source": "hunger",
+     "stress": 79,
+     "type": "stress_changed"
+    },
+    {
+     "hp": 19,
+     "type": "hp_changed",
+     "unit_id": "dustreader_4"
+    },
+    {
+     "capacity": 16,
+     "type": "pack_changed",
+     "used_slots": 7
+    },
+    {
+     "band": "dim",
+     "delta": 25,
+     "light": 71,
+     "type": "light_changed"
+    },
+    {
+     "encounter_id": "watch_post",
+     "opening": "surprised",
+     "type": "battle_started"
+    },
+    {
+     "round": 1,
+     "type": "round_started"
+    },
+    {
+     "actor_id": "foe_watchman",
+     "type": "turn_started"
+    },
+    {
+     "actor_id": "foe_watchman",
+     "hp_delta": -6,
+     "result": "hit",
+     "skill_id": "watch_cut",
+     "target_id": "dustreader_4",
+     "type": "action_resolved"
+    },
+    {
+     "hp": 13,
+     "type": "hp_changed",
+     "unit_id": "dustreader_4"
+    },
+    {
+     "actor_id": "rogue_2",
+     "type": "turn_started"
+    },
+    {
+     "actor_id": "rogue_2",
+     "hp_delta": -3,
+     "result": "hit",
+     "skill_id": "rogue_shiv",
+     "target_id": "foe_watchman",
+     "type": "action_resolved"
+    },
+    {
+     "hp": 13,
+     "type": "hp_changed",
+     "unit_id": "foe_watchman"
+    },
+    {
+     "actor_id": "dustreader_4",
+     "type": "turn_started"
+    },
+    {
+     "actor_id": "dustreader_4",
+     "hp_delta": -7,
+     "result": "hit",
+     "skill_id": "dust_pale_bolt",
+     "target_id": "foe_watchman",
+     "type": "action_resolved"
+    },
+    {
+     "hp": 6,
+     "type": "hp_changed",
+     "unit_id": "foe_watchman"
+    },
+    {
+     "actor_id": "barber_surgeon_3",
+     "type": "turn_started"
+    },
+    {
+     "actor_id": "barber_surgeon_3",
+     "hp_delta": -4,
+     "result": "hit",
+     "skill_id": "barber_bonesaw",
+     "target_id": "foe_watchman",
+     "type": "action_resolved"
+    },
+    {
+     "hp": 2,
+     "type": "hp_changed",
+     "unit_id": "foe_watchman"
+    },
+    {
+     "round": 1,
+     "type": "round_ended"
+    },
+    {
+     "round": 2,
+     "type": "round_started"
+    },
+    {
+     "actor_id": "rogue_2",
+     "type": "turn_started"
+    },
+    {
+     "actor_id": "rogue_2",
+     "hp_delta": -2,
+     "result": "hit",
+     "skill_id": "rogue_shiv",
+     "target_id": "foe_watchman",
+     "type": "action_resolved"
+    },
+    {
+     "hp": 0,
+     "type": "hp_changed",
+     "unit_id": "foe_watchman"
+    },
+    {
+     "type": "last_breath",
+     "unit_id": "foe_watchman"
+    },
+    {
+     "delta": 5,
+     "member_id": "rogue_2",
+     "source": "ally_last_breath",
+     "stress": 85,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 5,
+     "member_id": "barber_surgeon_3",
+     "source": "ally_last_breath",
+     "stress": 82,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 4,
+     "member_id": "dustreader_4",
+     "source": "ally_last_breath",
+     "stress": 83,
+     "type": "stress_changed"
+    },
+    {
+     "actor_id": "dustreader_4",
+     "type": "turn_started"
+    },
+    {
+     "actor_id": "dustreader_4",
+     "hp_delta": 0,
+     "result": "hit",
+     "skill_id": "dust_pale_bolt",
+     "target_id": "foe_watchman",
+     "type": "action_resolved"
+    },
+    {
+     "type": "unit_died",
+     "unit_id": "foe_watchman"
+    },
+    {
+     "outcome": "victory",
+     "type": "battle_ended"
+    },
+    {
+     "encounter_id": "watch_post",
+     "outcome": "victory",
+     "type": "encounter_resolved"
+    },
+    {
+     "room_id": "room-3",
+     "type": "room_entered"
+    },
+    {
+     "band": "dim",
+     "delta": -4,
+     "light": 67,
+     "type": "light_changed"
+    },
+    {
+     "room_id": "room-4",
+     "type": "room_entered"
+    },
+    {
+     "band": "dim",
+     "delta": -4,
+     "light": 63,
+     "type": "light_changed"
+    },
+    {
+     "member_id": "rogue_2",
+     "room_id": "room-4",
+     "success": true,
+     "type": "trap_resolved"
+    },
+    {
+     "room_id": "room-5",
+     "type": "room_entered"
+    },
+    {
+     "band": "dim",
+     "delta": -4,
+     "light": 59,
+     "type": "light_changed"
+    },
+    {
+     "encounter_id": "bone_watch",
+     "opening": "normal",
+     "type": "battle_started"
+    },
+    {
+     "round": 1,
+     "type": "round_started"
+    },
+    {
+     "actor_id": "rogue_2",
+     "type": "turn_started"
+    },
+    {
+     "actor_id": "rogue_2",
+     "hp_delta": -3,
+     "result": "hit",
+     "skill_id": "rogue_shiv",
+     "target_id": "foe_shade",
+     "type": "action_resolved"
+    },
+    {
+     "hp": 14,
+     "type": "hp_changed",
+     "unit_id": "foe_shade"
+    },
+    {
+     "actor_id": "dustreader_4",
+     "type": "turn_started"
+    },
+    {
+     "actor_id": "dustreader_4",
+     "hp_delta": -7,
+     "result": "hit",
+     "skill_id": "dust_pale_bolt",
+     "target_id": "foe_shade",
+     "type": "action_resolved"
+    },
+    {
+     "hp": 7,
+     "type": "hp_changed",
+     "unit_id": "foe_shade"
+    },
+    {
+     "actor_id": "barber_surgeon_3",
+     "type": "turn_started"
+    },
+    {
+     "actor_id": "barber_surgeon_3",
+     "hp_delta": -3,
+     "result": "hit",
+     "skill_id": "barber_bonesaw",
+     "target_id": "foe_shade",
+     "type": "action_resolved"
+    },
+    {
+     "hp": 4,
+     "type": "hp_changed",
+     "unit_id": "foe_shade"
+    },
+    {
+     "status": {
+      "remaining": 3,
+      "stacks": 1,
+      "status_id": "bleed"
+     },
+     "type": "status_applied",
+     "unit_id": "foe_shade"
+    },
+    {
+     "actor_id": "foe_shade",
+     "type": "turn_started"
+    },
+    {
+     "status_id": "bleed",
+     "type": "status_tick",
+     "unit_id": "foe_shade"
+    },
+    {
+     "hp": 0,
+     "type": "hp_changed",
+     "unit_id": "foe_shade"
+    },
+    {
+     "type": "last_breath",
+     "unit_id": "foe_shade"
+    },
+    {
+     "delta": 5,
+     "member_id": "rogue_2",
+     "source": "ally_last_breath",
+     "stress": 90,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 5,
+     "member_id": "barber_surgeon_3",
+     "source": "ally_last_breath",
+     "stress": 87,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 4,
+     "member_id": "dustreader_4",
+     "source": "ally_last_breath",
+     "stress": 87,
+     "type": "stress_changed"
+    },
+    {
+     "actor_id": "foe_shade",
+     "hp_delta": 0,
+     "result": "miss",
+     "skill_id": "watch_push",
+     "target_id": "barber_surgeon_3",
+     "type": "action_resolved"
+    },
+    {
+     "round": 1,
+     "type": "round_ended"
+    },
+    {
+     "round": 2,
+     "type": "round_started"
+    },
+    {
+     "actor_id": "rogue_2",
+     "type": "turn_started"
+    },
+    {
+     "actor_id": "rogue_2",
+     "hp_delta": 0,
+     "result": "hit",
+     "skill_id": "rogue_shiv",
+     "target_id": "foe_shade",
+     "type": "action_resolved"
+    },
+    {
+     "type": "unit_died",
+     "unit_id": "foe_shade"
+    },
+    {
+     "outcome": "victory",
+     "type": "battle_ended"
+    },
+    {
+     "encounter_id": "bone_watch",
+     "outcome": "victory",
+     "type": "encounter_resolved"
+    },
+    {
+     "room_id": "room-6",
+     "type": "room_entered"
+    },
+    {
+     "band": "dim",
+     "delta": -4,
+     "light": 55,
+     "type": "light_changed"
+    },
+    {
+     "room_id": "room-7",
+     "type": "room_entered"
+    },
+    {
+     "band": "dim",
+     "delta": -4,
+     "light": 51,
+     "type": "light_changed"
+    },
+    {
+     "room_id": "room-8",
+     "type": "room_entered"
+    },
+    {
+     "band": "dark",
+     "delta": -4,
+     "light": 47,
+     "type": "light_changed"
+    },
+    {
+     "delta": 2,
+     "member_id": "rogue_2",
+     "source": "darkness",
+     "stress": 92,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 2,
+     "member_id": "barber_surgeon_3",
+     "source": "darkness",
+     "stress": 89,
+     "type": "stress_changed"
+    },
+    {
+     "delta": 1,
+     "member_id": "dustreader_4",
+     "source": "darkness",
+     "stress": 88,
+     "type": "stress_changed"
+    },
+    {
+     "eaten": 0,
+     "required": 2,
+     "type": "meal"
+    },
+    {
+     "delta": 5,
+     "member_id": "rogue_2",
+     "source": "hunger",
+     "stress": 97,
+     "type": "stress_changed"
+    },
+    {
+     "hp": 19,
+     "type": "hp_changed",
+     "unit_id": "rogue_2"
+    },
+    {
+     "delta": 5,
+     "member_id": "barber_surgeon_3",
+     "source": "hunger",
+     "stress": 94,
+     "type": "stress_changed"
+    },
+    {
+     "hp": 20,
+     "type": "hp_changed",
+     "unit_id": "barber_surgeon_3"
+    },
+    {
+     "delta": 4,
+     "member_id": "dustreader_4",
+     "source": "hunger",
+     "stress": 92,
+     "type": "stress_changed"
+    },
+    {
+     "hp": 11,
+     "type": "hp_changed",
+     "unit_id": "dustreader_4"
+    },
+    {
+     "capacity": 16,
+     "type": "pack_changed",
+     "used_slots": 6
+    },
+    {
+     "band": "dim",
+     "delta": 25,
+     "light": 72,
+     "type": "light_changed"
+    },
+    {
+     "room_id": "room-8",
+     "type": "objective_completed"
+    },
+    {
+     "room_id": "room-9",
+     "type": "room_entered"
+    },
+    {
+     "band": "dim",
+     "delta": -4,
+     "light": 68,
+     "type": "light_changed"
+    },
+    {
+     "ending": "full_extraction",
+     "reward": "full",
+     "secures_loot": true,
+     "type": "expedition_ended"
+    }
+   ],
+   "modifier": {
+    "format": "world-modifier-v1",
+    "id": "default_light",
+    "light_decay_per_move": 4,
+    "revision": 1
+   },
+   "outcome": "victory",
+   "seed": 11,
+   "state_hash": "e9710278502aa4f5a7008de630790bba2a3ce26822b40388308388a898a0114c",
+   "versions": {
+    "content": "p3",
+    "contract": "v2",
+    "rules": "p3"
+   }
+  }
+ ]
+}

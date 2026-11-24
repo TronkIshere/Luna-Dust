@@ -12,6 +12,7 @@ const EXPEDITION_ENDINGS := {
 	"desperate_retreat": "Desperate retreat", "party_wipe": "Party lost",
 }
 const EXPEDITION_DRIVER := "res://src/qa/expedition_package_driver.gd"
+const LOOP_DRIVER := "res://src/qa/core_loop_driver.gd"
 
 @export var expedition_mode := false
 
@@ -30,6 +31,7 @@ const EXPEDITION_DRIVER := "res://src/qa/expedition_package_driver.gd"
 @onready var _room: ExplorationRoom = get_node_or_null("ExplorationRoom")
 @onready var _explore: ExplorationHud = get_node_or_null("UI/ExplorationHud")
 @onready var _stress: StressPresentation = get_node_or_null("UI/StressPresentation")
+@onready var _sanctuary: SanctuaryScreen = get_node_or_null("UI/SanctuaryScreen")
 
 var _session: LocalSession
 var _session_id := ""
@@ -44,6 +46,14 @@ var _test_file := ""
 var _capture_directory := ""
 var _expedition_fixture := ""
 var _expedition_test := false
+var _loop_fixture := ""
+var _hub_revision := 0
+var _hub_view: Dictionary = {}
+var _embarked: Array = []
+var _playtest_log: PlaytestLog
+var _extraction_prompt: Dictionary = {}
+## Events of the last accepted command, for QA drivers that observe outcomes they cannot see on screen.
+var last_events: Array = []
 
 
 func _ready() -> void:
@@ -72,10 +82,16 @@ func _ready() -> void:
 		$UI/Header.text = "Expedition"
 		$UI/Setup/Rows/ScenarioRow.hide()
 		_start_button.text = "Embark"
+		$UI/Result/Again.text = "Return to the Sanctuary"
+		_sanctuary.hub_action_requested.connect(_hub_action)
+		_sanctuary.embark_requested.connect(_embark)
 	for flag in OS.get_cmdline_user_args():
 		if expedition_mode and flag.begins_with("--p3-expedition-test="):
 			_expedition_test = true
 			_expedition_fixture = flag.trim_prefix("--p3-expedition-test=")
+		if expedition_mode and flag.begins_with("--p3-loop-test="):
+			_expedition_test = true
+			_loop_fixture = flag.trim_prefix("--p3-loop-test=")
 		if not expedition_mode and flag.begins_with("--p3-combat="):
 			_test_requested = true
 			_test_file = flag.trim_prefix("--p3-combat=")
@@ -103,14 +119,22 @@ func _start() -> void:
 		_startup_failure("Could not initialize battle controls.")
 		return
 	_setup_roster()
+	_playtest_log = get_tree().root.get_node_or_null("LocalPlaytestLog") as PlaytestLog
+	if expedition_mode:
+		$UI/Setup.hide()
+		if not await _open_sanctuary():
+			_startup_failure("Could not open the Sanctuary.")
+			return
 	if _expedition_test:
-		var script := load(EXPEDITION_DRIVER) as Script if ResourceLoader.exists(EXPEDITION_DRIVER) else null
-		if script == null or _expedition_fixture.is_empty():
+		var path := LOOP_DRIVER if not _loop_fixture.is_empty() else EXPEDITION_DRIVER
+		var fixture := _expedition_fixture if _loop_fixture.is_empty() else _loop_fixture
+		var script := load(path) as Script if ResourceLoader.exists(path) else null
+		if script == null or fixture.is_empty():
 			_startup_failure("The expedition test driver or fixture is unavailable.")
 			return
 		var driver := script.new() as Node
 		add_child(driver)
-		driver.call_deferred("run", self, _expedition_fixture)
+		driver.call_deferred("run", self, fixture)
 	if _test_requested:
 		await _drive_test()
 
@@ -148,6 +172,10 @@ func _show_setup() -> void:
 	$UI/Brightness.hide()
 	_status.text = ""
 	_view.clear()
+	if expedition_mode:
+		if not await _open_sanctuary():
+			_fail("Could not open the Sanctuary.")
+		return
 	$UI/Setup.show()
 	_update_roster()
 
@@ -239,6 +267,9 @@ func _command(command: Dictionary) -> void:
 	_revision += 1
 	var next: Dictionary = response["view"]
 	var events: Array = response["events"]
+	last_events = events
+	if expedition_mode:
+		_log_accepted(command, events, next)
 	if _test_requested:
 		print("P3 COMBAT ACCEPT ", command["type"], " revision=", _revision)
 	if next["type"] == "combat" and _view.get("type") != "combat":
@@ -324,6 +355,7 @@ func _present_stress(view: Dictionary) -> void:
 func _present_exploration(next: Dictionary) -> bool:
 	if not next.has("expedition") or _room.present(next) != OK or _explore.present(next) != OK:
 		return false
+	_sanctuary.hide()
 	$UI/Setup.hide()
 	$UI/Header.hide()
 	$UI/Result.hide()
@@ -362,6 +394,7 @@ func _prepare_arena(next: Dictionary) -> bool:
 	$UI/Setup.hide()
 	$UI/Header.show()
 	if expedition_mode:
+		_sanctuary.hide()
 		$UI/Header.text = "Expedition combat"
 	_arena.show()
 	_camera.enabled = true
@@ -577,3 +610,161 @@ func _capture(name: String) -> void:
 	var result := get_viewport().get_texture().get_image().save_png(_capture_directory.path_join(name + ".png"))
 	if result != OK:
 		_fail("Could not save the ranked combat capture.")
+
+
+func _hub_request(kind: String) -> Dictionary:
+	_request_sequence += 1
+	return {"type": kind, "request_id": "r-%d" % _request_sequence, "session_id": "sanctuary", "versions": VERSIONS}
+
+
+func _open_sanctuary() -> bool:
+	$UI/Setup.hide()
+	var request := _hub_request("query_request")
+	request["query"] = {"type": "get_sanctuary"}
+	var result: Dictionary = await _session.exchange(request)
+	var response: Dictionary = result.get("response", {})
+	if response.get("request_id") != request["request_id"] or response.get("type") != "view_result":
+		return false
+	return _present_sanctuary(response)
+
+
+## Formats the authoritative company for the presentational Sanctuary screen.
+func _present_sanctuary(response: Dictionary) -> bool:
+	var view: Dictionary = response["view"]
+	if view.get("type") != "sanctuary" or not view.has("roster"):
+		return false
+	_hub_revision = int(response["revision"])
+	_hub_view = view
+	var ready: Array[Dictionary] = []
+	var recovery: Array[Dictionary] = []
+	var lines := PackedStringArray()
+	for member: Dictionary in view["roster"]:
+		var name := RankedArena.short_name(member["id"])
+		var mind: String = member["mind"]
+		var shown := "" if mind == "steady" else "  ·  " + mind.capitalize()
+		lines.append("%s  ·  stress %d%s  ·  %s" % [name, int(member["stress"]), shown, member["status"]])
+		if member["status"] == "ready":
+			ready.append({"id": member["id"], "label": "%s  ·  stress %d%s" % [name, int(member["stress"]), shown]})
+			if int(member["stress"]) > 0 or mind != "steady":
+				recovery.append({"id": member["id"], "label": "Rest %s  ·  %d Dust" % [name, int(view["rest_cost"])]})
+	var recruits: Array[Dictionary] = []
+	for offer: Dictionary in view["recruits"]:
+		recruits.append({"id": offer["id"], "label": "Hire Wayfarer %s  ·  free" % ROLES[offer["role"]]})
+	var memorials: Array[Dictionary] = []
+	for receipt: Dictionary in view["settlements"]:
+		for death: Dictionary in receipt["deaths"]:
+			memorials.append(death)
+	var heading := "Week %d  ·  %d Luna Dust  ·  %d fallen" % [int(view["week"]), int(view["dust"]), memorials.size()]
+	_sanctuary.present_company(heading, lines)
+	var hub := {"recruits": recruits, "recovery": recovery, "shop": [], "roster": ready, "supplies": []}
+	if _sanctuary.present_hub(hub) != OK or _sanctuary.present_memorial(memorials) != OK:
+		return false
+	if not view["settlements"].is_empty():
+		var last: Dictionary = view["settlements"][-1]
+		var burns: Array[Dictionary] = []
+		for burn: Dictionary in last["burns"]:
+			burns.append({"id": burn["item"], "quantity": int(burn["quantity"])})
+		var counts: Dictionary = {}
+		for item: String in last["secured_loot"]:
+			counts[item] = int(counts.get(item, 0)) + 1
+		var secured: Array[Dictionary] = []
+		for item: String in counts:
+			secured.append({"id": item, "quantity": counts[item]})
+		if _sanctuary.present_settlement({"deaths": last["deaths"], "burns": burns, "secured_loot": secured}) != OK:
+			return false
+	_sanctuary.set_embark_pending(false)
+	$UI/Header.hide()
+	$UI/Result.hide()
+	_sanctuary.show()
+	return true
+
+
+func _hub_action(action: Dictionary) -> void:
+	if _busy or _session == null:
+		return
+	var command := {"type": "rest", "member_id": action["id"]}
+	if action["type"] == "recruit":
+		command = {"type": "recruit", "recruit_id": action["id"]}
+	_set_busy(true)
+	var request := _hub_request("command_request")
+	request.merge({"expected_revision": _hub_revision, "idempotency_key": "hub-%d" % _hub_revision, "command": command})
+	var result: Dictionary = await _session.exchange(request)
+	var response: Dictionary = result.get("response", {})
+	_set_busy(false)
+	var accepted: bool = response.get("request_id") == request["request_id"] and response.get("type") == "command_result"
+	if not accepted or not _present_sanctuary(response):
+		var error: Dictionary = response.get("error", {})
+		var reason: String = error.get("reason", error.get("code", "invalid_response"))
+		await _open_sanctuary()
+		_sanctuary.notice.text = "The Sanctuary refused (%s)." % reason
+
+
+func _embark(action: Dictionary) -> void:
+	if _busy or _session == null:
+		_sanctuary.set_embark_pending(false)
+		return
+	var ids: Array = []
+	for slot: Dictionary in action["party"]:
+		ids.append(slot["character_id"])
+	_embarked = ids
+	_extraction_prompt = {}
+	_session_id = "expedition-" + Crypto.new().generate_random_bytes(12).hex_encode()
+	_revision = 0
+	_view.clear()
+	await _command({"type": "start_run", "scenario_id": "expedition", "party_ids": ids})
+	if _view.is_empty():
+		_sanctuary.notice.text = _status.text
+		_status.text = ""
+		_sanctuary.set_embark_pending(false)
+
+
+## Local G1 observations (docs/planning/phases/evidence/P3_PLAYTEST_LOG.md). Logging never affects play.
+func _log_accepted(command: Dictionary, events: Array, view: Dictionary) -> void:
+	if _playtest_log == null:
+		return
+	var run := _session_id
+	if command["type"] == "start_run":
+		_record("expedition_started", {"run": run})
+	elif not _extraction_prompt.is_empty():
+		_record("extraction_decided", {"run": run, "decision": _extraction_prompt["room"],
+			"elapsed_ms": Time.get_ticks_msec() - int(_extraction_prompt["at"]), "choice": command["type"]})
+		_extraction_prompt = {}
+	if command["type"] == "desperate_retreat":
+		_record("retreat", {"run": run, "kind": "desperate"})
+	var causes: Dictionary = {}
+	var shown: Dictionary = {}
+	for intent: Dictionary in _view.get("intents", []):
+		if intent.has("target_id") and intent.has("skill_id"):
+			shown[intent["target_id"]] = intent["skill_id"]
+	for event: Dictionary in events:
+		match event["type"]:
+			"action_resolved":
+				if event["result"] != "miss":
+					causes[event["target_id"]] = event["skill_id"]
+			"last_breath":
+				if event["unit_id"] in _embarked:
+					_record("last_breath", {"run": run, "character": event["unit_id"]})
+			"unit_died":
+				var unit: String = event["unit_id"]
+				if unit in _embarked:
+					_record("death", {"run": run, "character": unit, "cause": causes.get(unit, "unreported"),
+						"telegraph": shown.get(unit, "unreported"), "choice": command["type"]})
+			"battle_ended":
+				if event.get("outcome") == "retreat":
+					_record("retreat", {"run": run, "kind": "combat"})
+	match view["type"]:
+		"complete":
+			_record("expedition_outcome", {"run": run, "outcome": view["ending"]})
+		"exploration":
+			if "extract" in view["expedition"]["actions"]:
+				_extraction_prompt = {"room": view["room_id"], "at": Time.get_ticks_msec()}
+				_record("extraction_prompted", {"run": run, "decision": view["room_id"]})
+
+
+func _record(kind: String, data: Dictionary) -> void:
+	if _playtest_log == null:
+		return
+	var result := _playtest_log.record(kind, data)
+	if result != OK:
+		push_warning("Local playtest log stopped: %s" % error_string(result))
+		_playtest_log = null

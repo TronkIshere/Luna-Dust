@@ -27,6 +27,8 @@ const LOOT := {"id": TYPE_STRING, "quantity": TYPE_INT}
 @onready var memorial: VBoxContainer = %Memorial
 @onready var embark: Button = %Embark
 @onready var notice: Label = %Notice
+@onready var summary: Label = %Summary
+@onready var company: VBoxContainer = %Company
 
 var _rank_options: Array[OptionButton] = []
 var _supply_amounts: Array[SpinBox] = []
@@ -66,6 +68,14 @@ func present_memorial(records: Array) -> Error:
 		return ERR_INVALID_DATA
 	_memorial_rows(memorial, records)
 	return OK
+
+
+## Lists every living company member, including those who cannot embark now.
+func present_company(heading: String, members: PackedStringArray) -> void:
+	summary.text = heading
+	_clear(company)
+	for member in members:
+		_label(company, member)
 
 
 func set_embark_pending(value: bool) -> void:
