@@ -1,0 +1,184 @@
+class_name SanctuaryScreen
+extends PanelContainer
+## Presents a local hub projection. The session owns acceptance and outcomes.
+
+signal hub_action_requested(action: Dictionary)
+signal embark_requested(action: Dictionary)
+
+const PARTY_RANKS := 4
+const STATUS := {
+	"recruits": {"id": TYPE_STRING, "label": TYPE_STRING},
+	"recovery": {"id": TYPE_STRING, "label": TYPE_STRING},
+	"shop": {"id": TYPE_STRING, "label": TYPE_STRING},
+	"roster": {"id": TYPE_STRING, "label": TYPE_STRING},
+	"supplies": {"id": TYPE_STRING, "label": TYPE_STRING, "available": TYPE_INT},
+}
+const MEMORIAL := {"character": TYPE_STRING, "cause": TYPE_STRING, "place": TYPE_STRING}
+const LOOT := {"id": TYPE_STRING, "quantity": TYPE_INT}
+
+@onready var recruits: VBoxContainer = %Recruits
+@onready var recovery: VBoxContainer = %Recovery
+@onready var shop: VBoxContainer = %Shop
+@onready var ranks: VBoxContainer = %Ranks
+@onready var supplies: VBoxContainer = %Supplies
+@onready var deaths: VBoxContainer = %Deaths
+@onready var burns: VBoxContainer = %Burns
+@onready var secured: VBoxContainer = %Secured
+@onready var memorial: VBoxContainer = %Memorial
+@onready var embark: Button = %Embark
+@onready var notice: Label = %Notice
+
+var _rank_options: Array[OptionButton] = []
+var _supply_amounts: Array[SpinBox] = []
+var _embarking := false
+
+
+func _ready() -> void:
+	embark.pressed.connect(_submit_embark)
+	embark.disabled = true
+
+
+func present_hub(view: Dictionary) -> Error:
+	for category: String in STATUS:
+		if not _valid_rows(view.get(category), STATUS[category]):
+			return ERR_INVALID_DATA
+
+	_service_rows(recruits, view["recruits"], "recruit")
+	_service_rows(recovery, view["recovery"], "recover")
+	_service_rows(shop, view["shop"], "buy")
+	_setup_party(view["roster"])
+	_setup_supplies(view["supplies"])
+	set_embark_pending(_embarking)
+	return OK
+
+
+func present_settlement(view: Dictionary) -> Error:
+	if not _valid_rows(view.get("deaths"), MEMORIAL) or not _valid_rows(view.get("burns"), LOOT) or not _valid_rows(view.get("secured_loot"), LOOT):
+		return ERR_INVALID_DATA
+	_memorial_rows(deaths, view["deaths"])
+	_item_rows(burns, view["burns"])
+	_item_rows(secured, view["secured_loot"])
+	return OK
+
+
+func present_memorial(records: Array) -> Error:
+	if not _valid_rows(records, MEMORIAL):
+		return ERR_INVALID_DATA
+	_memorial_rows(memorial, records)
+	return OK
+
+
+func set_embark_pending(value: bool) -> void:
+	_embarking = value
+	embark.disabled = _embarking or _rank_options.is_empty()
+
+
+func _service_rows(parent: VBoxContainer, options: Array, action_kind: String) -> void:
+	_clear(parent)
+	for option: Dictionary in options:
+		var button := Button.new()
+		button.text = option["label"]
+		button.pressed.connect(hub_action_requested.emit.bind({"type": action_kind, "id": option["id"]}))
+		parent.add_child(button)
+
+
+func _setup_party(roster: Array) -> void:
+	_clear(ranks)
+	_rank_options.clear()
+	for index in PARTY_RANKS:
+		var row := HBoxContainer.new()
+		ranks.add_child(row)
+		_label(row, "Rank %d" % (index + 1))
+		var options := OptionButton.new()
+		options.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		options.add_item("Empty")
+		options.set_item_metadata(0, "")
+		for character: Dictionary in roster:
+			options.add_item(character["label"])
+			options.set_item_metadata(options.item_count - 1, character["id"])
+		options.select(0)
+		row.add_child(options)
+		_rank_options.append(options)
+
+
+func _setup_supplies(available: Array) -> void:
+	_clear(supplies)
+	_supply_amounts.clear()
+	for supply: Dictionary in available:
+		var row := HBoxContainer.new()
+		supplies.add_child(row)
+		_label(row, supply["label"])
+		var amount := SpinBox.new()
+		amount.min_value = 0
+		amount.max_value = int(supply["available"])
+		amount.set_meta("supply_id", supply["id"])
+		row.add_child(amount)
+		_supply_amounts.append(amount)
+
+
+func _submit_embark() -> void:
+	if _embarking:
+		return
+	var party: Array[Dictionary] = []
+	var used: Dictionary = {}
+	for index in _rank_options.size():
+		var option := _rank_options[index]
+		var id: String = option.get_item_metadata(option.selected)
+		if id.is_empty():
+			continue
+		if used.has(id):
+			notice.text = "Each character can occupy only one rank."
+			return
+		used[id] = true
+		party.append({"rank": index + 1, "character_id": id})
+	if party.is_empty():
+		notice.text = "Choose at least one character."
+		return
+
+	var loadout: Array[Dictionary] = []
+	for amount in _supply_amounts:
+		if amount.value > 0:
+			loadout.append({"id": amount.get_meta("supply_id"), "quantity": int(amount.value)})
+	notice.text = ""
+	set_embark_pending(true)
+	embark_requested.emit({"type": "embark", "party": party, "supplies": loadout})
+
+
+func _memorial_rows(parent: VBoxContainer, records: Array) -> void:
+	_clear(parent)
+	for record: Dictionary in records:
+		_label(parent, "%s  ·  %s  ·  %s" % [record["character"], record["cause"], record["place"]])
+
+
+func _item_rows(parent: VBoxContainer, items: Array) -> void:
+	_clear(parent)
+	for item: Dictionary in items:
+		_label(parent, "%s  ×  %d" % [item["id"], int(item["quantity"])])
+
+
+func _valid_rows(value: Variant, shape: Dictionary) -> bool:
+	if not value is Array:
+		return false
+	for row: Variant in value:
+		if not row is Dictionary:
+			return false
+		for key: String in shape:
+			var field: Variant = row.get(key)
+			if shape[key] == TYPE_STRING:
+				if not field is String or field.is_empty():
+					return false
+			elif not (field is int or field is float) or not is_finite(float(field)) or field < 0 or floorf(float(field)) != float(field):
+				return false
+	return true
+
+
+func _label(parent: Control, title: String) -> void:
+	var label := Label.new()
+	label.text = title
+	parent.add_child(label)
+
+
+func _clear(parent: Control) -> void:
+	for child in parent.get_children():
+		parent.remove_child(child)
+		child.queue_free()
