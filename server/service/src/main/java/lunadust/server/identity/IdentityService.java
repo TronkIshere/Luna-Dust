@@ -13,6 +13,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.regex.Pattern;
+import lunadust.server.audit.AuditLog;
 import lunadust.server.web.ApiException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DuplicateKeyException;
@@ -40,6 +41,7 @@ public class IdentityService {
     private static final SecureRandom RANDOM = new SecureRandom();
 
     private final JdbcClient jdbc;
+    private final AuditLog audit;
     private final TransactionTemplate tx;
     private final PasswordEncoder passwords;
     private final JwtEncoder jwt;
@@ -51,7 +53,7 @@ public class IdentityService {
     private final Duration lockoutDuration;
     private final String dummyHash;
 
-    IdentityService(JdbcClient jdbc, TransactionTemplate tx, PasswordEncoder passwords, JwtEncoder jwt,
+    IdentityService(JdbcClient jdbc, AuditLog audit, TransactionTemplate tx, PasswordEncoder passwords, JwtEncoder jwt,
                     @Value("${luna.identity.issuer}") String issuer,
                     @Value("${luna.identity.jwt-key-id}") String keyId,
                     @Value("${luna.identity.access-token-ttl}") Duration accessTtl,
@@ -59,6 +61,7 @@ public class IdentityService {
                     @Value("${luna.identity.lockout-failures}") int lockoutFailures,
                     @Value("${luna.identity.lockout-duration}") Duration lockoutDuration) {
         this.jdbc = jdbc;
+        this.audit = audit;
         this.tx = tx;
         this.passwords = passwords;
         this.jwt = jwt;
@@ -79,8 +82,10 @@ public class IdentityService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "invalid_request", "The password must be 12 to 128 characters.");
         }
         try {
-            return jdbc.sql("INSERT INTO accounts (email, password_hash) VALUES (?, ?) RETURNING id")
+            long id = jdbc.sql("INSERT INTO accounts (email, password_hash) VALUES (?, ?) RETURNING id")
                     .params(email, passwords.encode(password)).query(Long.class).single();
+            audit.record(id, "account.registered", "account:" + id);
+            return id;
         } catch (DuplicateKeyException e) {
             throw new ApiException(HttpStatus.CONFLICT, "email_taken", "An account with this email already exists.");
         }
@@ -100,6 +105,7 @@ public class IdentityService {
         Optional<Instant> lockedUntil = jdbc.sql("SELECT locked_until FROM login_attempts WHERE account_id = ? AND ip = ? AND locked_until > now()")
                 .params(account.id(), ip).query(Instant.class).optional();
         if (lockedUntil.isPresent()) {
+            audit.record(account.id(), "auth.locked_out", "account:" + account.id(), ipDetails(ip));
             long retryAfter = Math.max(1, Duration.between(Instant.now(), lockedUntil.get()).toSeconds());
             throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "locked_out", true,
                     "Too many failed logins. Try again later.", Map.of("retry_after", retryAfter));
@@ -113,12 +119,14 @@ public class IdentityService {
                 jdbc.sql("UPDATE login_attempts SET failures = 0, locked_until = now() + make_interval(secs => ?) WHERE account_id = ? AND ip = ?")
                         .params(lockoutDuration.toSeconds(), account.id(), ip).update();
             }
+            audit.record(account.id(), "auth.login_failed", "account:" + account.id(), ipDetails(ip));
             throw invalidCredentials();
         }
         if (!"active".equals(account.status())) {
             throw new ApiException(HttpStatus.FORBIDDEN, "account_disabled", "This account is disabled.");
         }
         jdbc.sql("DELETE FROM login_attempts WHERE account_id = ? AND ip = ?").params(account.id(), ip).update();
+        audit.record(account.id(), "auth.login", "account:" + account.id(), ipDetails(ip));
         return tx.execute(s -> issue(account.id(), List.of(account.roles()), UUID.randomUUID()));
     }
 
@@ -139,6 +147,8 @@ public class IdentityService {
                 // Reuse of a rotated (or revoked) token: assume theft and revoke the whole family (ADR-11).
                 jdbc.sql("UPDATE refresh_tokens SET status = 'revoked' WHERE family_id = ? AND status = 'active'")
                         .param(r.family()).update();
+                audit.record(r.accountId(), "auth.refresh_reused", "account:" + r.accountId(),
+                        "{\"family\":\"" + r.family() + "\"}");
                 return Outcome.REUSED;
             }
             if (r.expiresAt().isBefore(Instant.now())) {
@@ -182,6 +192,10 @@ public class IdentityService {
         JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).keyId(keyId).build();
         String access = jwt.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
         return new Tokens(Long.toString(accountId), access, refresh, accessTtl.toSeconds());
+    }
+
+    private static String ipDetails(String ip) {
+        return "{\"ip\":\"" + ip.replace("\\", "").replace("\"", "") + "\"}";
     }
 
     private static ApiException invalidCredentials() {
