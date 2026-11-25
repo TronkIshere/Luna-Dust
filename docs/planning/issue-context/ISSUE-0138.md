@@ -2,7 +2,7 @@
 issue: 138
 key: P9-SOL-03
 schema: 1
-generated: 2026-11-20
+generated: 2026-11-26
 -->
 # Issue #138 — P9-SOL-03: execution context
 
@@ -20,7 +20,7 @@ generated: 2026-11-20
 | Type | implementation |
 | Estimate | M (≤ 1.5 person-weeks) (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-11-20 (sections A–L) |
+| Context document | schema 1 · generated 2026-11-26 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
@@ -55,7 +55,7 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
-| #136 `P9-SOL-01` BlockchainPort interface and outbox integration in the Java backend (feature flag, default off) | Hard dependency | A port interface and outbox consumer framework behind a feature flag. | [ISSUE-0136.md](ISSUE-0136.md) | OPEN |
+| #136 `P9-SOL-01` BlockchainPort interface and outbox integration in the Java backend (feature flag, default off) | Hard dependency | A port interface and outbox consumer framework behind a feature flag. | [ISSUE-0136.md](ISSUE-0136.md) | CLOSED |
 
 #### #136 `P9-SOL-01`
 
@@ -75,22 +75,19 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 ## E. Current technical state
 
-Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
-- **Repository:** no game code, Godot project, Java service, content files, contracts or CI exist yet; only `README.md`, `docs/` and `scripts/planning/`.
+- **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Expected locations (PLANNED, illustrative until the architecture baseline #37):** backend module behind `BlockchainPort` (P9); P1 spikes live only on `research/` branches.
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
 - **Known defects / limitations:** none recorded. Add them in §M.
-- **Unresolved questions:** ADR-10 (see §F).
 
 ## F. Architecture and contracts
 
 | Decision | Topic | Decision issue(s) | Status at generation | Relation to this issue |
 |---|---|---|---|---|
-| ADR-10 | Solana simulation architecture (initial P1, final P9) | [#36](ISSUE-0036.md) `P1-ADR-10` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-| ADR-10 | Solana simulation architecture (initial P1, final P9) | [#135](ISSUE-0135.md) `P9-ADR-10` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-
-**Implementation is blocked until ADR-10 is decided.** Proposals in the docs are not approvals.
+| ADR-10 | Solana simulation architecture (initial P1, final P9) | [#36](ISSUE-0036.md) `P1-ADR-10` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
+| ADR-10 | Solana simulation architecture (initial P1, final P9) | [#135](ISSUE-0135.md) `P9-ADR-10` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
 
 **Rule:** a status of OPEN means *no option is approved*. Never treat a proposal, recommendation or this table as a decision; read the decision record in [ARCHITECTURE_DECISIONS_TO_RESOLVE.md](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md) / [OPEN_QUESTIONS_AND_DECISIONS.md](../../OPEN_QUESTIONS_AND_DECISIONS.md).
 
@@ -149,12 +146,12 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#136](ISSUE-0136.md) `P9-SOL-01` (OPEN)
+- **Hard blockers:** [#136](ISSUE-0136.md) `P9-SOL-01` (CLOSED)
 - **Soft dependencies:** none
 - **Can run in parallel with:** [#137](ISSUE-0137.md) `P9-SOL-02`
 - **Integration point:** [#142](ISSUE-0142.md) `P9-QA-01`
 - **Downstream consumers (wait for this issue):** [#142](ISSUE-0142.md) `P9-QA-01`
-- **Readiness at generation:** NOT READY — 1 hard prerequisite(s) open: #136.
+- **Readiness at generation:** all hard prerequisites closed — confirm acceptance, then Ready.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done
@@ -174,23 +171,23 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/138-p9-sol-03`)
+- **Status:** IN REVIEW
+- **Started:** 2026-11-26
+- **Branch:** `feature/138-p9-sol-03`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/5 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #136 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #136 are open. Do not create a branch.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0136.md; the documents in §C
+- **Work completed:** `SolanaChainAdapter` (`luna.chain.adapter=solana`): MINT, TRANSFER and BURN of tLD (Token-2022, decimals 0, idempotent associated token accounts) and FREEZE/THAW of Core assets (UpdatePluginV1 on PermanentFreezeDelegate); transactions built and signed with solanaj, sent and observed through raw JSON-RPC (`SolanaRpc`, Jackson parsing, rate-limit back-off) so execution errors are seen (E-17); expiry from `lastValidBlockHeight`; endpoint guard (local validator; devnet only with `devnet-approved`; anything else refused). Settlement mint intents now carry the linked wallet (`owner`) and are skipped without one.
+- **Files changed:** `server/service/pom.xml` (solanaj 1.28.0), `chain/solana/{SolanaChainAdapter,SolanaRpc}.java`, `expeditions/Settlements.java`, `chain/solana/{SolanaEndpointTest,SolanaLocalValidatorTest}.java`, `docs/DEVELOPMENT_ENVIRONMENT.md` §4.7, this §M.
+- **Tests run and results:** Local validator (Agave 4.4.1, Core cloned): `SolanaLocalValidatorTest` 2/2 — MINT 5 to a player, MINT 10 to the authority, TRANSFER 3, BURN 2 (balances 5/3/5), FREEZE blocks a Core transfer and THAW allows it, all FINALIZED; invalid payloads and a non-positive amount FAILED without sending, an over-balance transfer FAILED at preflight, an unseen signature UNKNOWN. `SolanaEndpointTest` (endpoint guard). Full suite passes (the validator test is skipped without `LUNA_SOLANA_TEST_RPC`).
+- **AC status:** AC 1–5 supplied in the PR, pending review.
+- **Final interfaces and contracts:** Properties `luna.chain.solana.{rpc,devnet-approved,authority-keypair,mint,token-program,decimals}`; payloads MINT {owner, amount}, TRANSFER {to, amount}, BURN {amount}, FREEZE/THAW {asset, collection}; attempt IDs are signatures, or `invalid:`/`rejected:` for definite failures.
+- **Known limitations / remaining work:** The devnet tLD mint (with Token-2022 metadata name and symbol) is not created yet; #141 creates it and the bridge assets. Expiry is known only for attempts sent by this process; after a restart an unseen signature is UNKNOWN for reconciliation (#140). The validator test is opt-in, not part of the default validation.
+- **Blockers:** None.
+- **Decisions made during execution:** FREEZE/THAW act on Core assets, since the tLD mint has no freeze authority (ADR-10).
+- **Downstream implications:** #140 reconciles UNKNOWN attempts and balances; #141 adds the NFT bridge on top; #142 drills failures.
+- **Next exact action:** Review and merge the PR, then record the merged commit here.
+- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; SolanaChainAdapter.java; E-17
 
 ### Upstream change notices
 
@@ -200,4 +197,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-26 | Readiness verified (#136 closed). Built the Solana adapter and ran all five operations on the local validator; opened the PR. |
