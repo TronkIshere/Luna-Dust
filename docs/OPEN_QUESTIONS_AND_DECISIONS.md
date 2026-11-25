@@ -242,3 +242,11 @@ Mainnet token launch · token supply and allocation · large-scale economy simul
 ### ADR-09 P5 online decision record
 
 2026-11-25 · Project Owner (recorded on the owner's behalf). Confirm HTTP/JSON request-response over TLS for online commands, with the same request types as the loopback transport. Server push stays deferred until live events need it. [Approval](https://github.com/TronkIshere/Luna-Dust/issues/79#issuecomment-7156294561) · [Decision details](planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-09-online-decision-and-evidence)
+
+### ADR-06 P5 decision record
+
+2026-11-25 · Project Owner (recorded on the owner's behalf). PostgreSQL is the source of truth, accessed with explicit SQL through Spring JdbcClient and migrated with Flyway. Expeditions keep an append-only command log keyed by `(expedition_id, seq)` with snapshots at suspend and settlement. The ledger is double-entry in integer minor units with reversal-only corrections and no hard deletes. [Approval](https://github.com/TronkIshere/Luna-Dust/issues/80#issuecomment-7156659002) · [Decision details](planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-06-decision-and-evidence)
+
+### ADR-07 part 2 P5 decision record
+
+2026-11-25 · Project Owner (recorded on the owner's behalf). Exactly-once execution is not assumed. Outcomes are effectively-once: one transaction per outcome, client-supplied keys or `seq`, stored responses for duplicates, and settlement keyed by expedition ID. [Approval](https://github.com/TronkIshere/Luna-Dust/issues/80#issuecomment-7156659002) · [Decision details](planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-07-part-2-decision-and-evidence)

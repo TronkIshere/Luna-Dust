@@ -2,7 +2,7 @@
 issue: 80
 key: P5-ADR-06
 schema: 1
-generated: 2026-11-20
+generated: 2026-11-25
 -->
 # Issue #80 — P5-ADR-06: execution context
 
@@ -20,7 +20,7 @@ generated: 2026-11-20
 | Type | architecture |
 | Estimate | S (≤ 3 person-days) (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-11-20 (sections A–L) |
+| Context document | schema 1 · generated 2026-11-25 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
@@ -57,11 +57,11 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
-| #39 `P1-GATE-01` P1 phase closure — research complete, architecture baseline decided | Phase gate | Verify all P1 exit criteria and mark P1 DONE. | [ISSUE-0039.md](ISSUE-0039.md) | OPEN |
+| #39 `P1-GATE-01` P1 phase closure — research complete, architecture baseline decided | Hard dependency | Verify all P1 exit criteria and mark P1 DONE. | [ISSUE-0039.md](ISSUE-0039.md) | CLOSED |
 
 #### #39 `P1-GATE-01`
 
-- **Why required:** Phase entry: the previous phase's exit evidence (decisions, contracts, artifacts) must be accepted.
+- **Why required:** Produces an output this issue builds on.
 - **Outputs needed:** Closure note with evidence links in the P1 plan
 - **Decisions/contracts it establishes:** Phase exit evidence and every decision/contract recorded during that phase.
 - **Check before starting:** #39 is CLOSED with accepted evidence; [ISSUE-0039.md](ISSUE-0039.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
@@ -72,9 +72,9 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 ## E. Current technical state
 
-Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-11-25); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
-- **Repository:** no game code, Godot project, Java service, content files, contracts or CI exist yet; only `README.md`, `docs/` and `scripts/planning/`.
+- **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Paths named by the issue:**
   - `docs/planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md` — EXISTS
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
@@ -86,10 +86,8 @@ Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the p
 | Decision | Topic | Decision issue(s) | Status at generation | Relation to this issue |
 |---|---|---|---|---|
 | ADR-06 | Persistence strategy | [#80](ISSUE-0080.md) `P5-ADR-06` | OPEN | Decided/recorded by **this issue** |
-| ADR-07 | Determinism (part 1, P1) and effectively-once settlement (part 2, P5 platform start) | [#35](ISSUE-0035.md) `P1-ADR-07` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
+| ADR-07 | Determinism (part 1, P1) and effectively-once settlement (part 2, P5 platform start) | [#35](ISSUE-0035.md) `P1-ADR-07` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
 | ADR-07 | Determinism (part 1, P1) and effectively-once settlement (part 2, P5 platform start) | [#80](ISSUE-0080.md) `P5-ADR-06` | OPEN | Decided/recorded by **this issue** |
-
-**Implementation is blocked until ADR-07 is decided.** Proposals in the docs are not approvals.
 
 **Rule:** a status of OPEN means *no option is approved*. Never treat a proposal, recommendation or this table as a decision; read the decision record in [ARCHITECTURE_DECISIONS_TO_RESOLVE.md](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md) / [OPEN_QUESTIONS_AND_DECISIONS.md](../../OPEN_QUESTIONS_AND_DECISIONS.md).
 
@@ -144,12 +142,12 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#39](ISSUE-0039.md) `P1-GATE-01` (OPEN)
+- **Hard blockers:** [#39](ISSUE-0039.md) `P1-GATE-01` (CLOSED)
 - **Soft dependencies:** none
 - **Can run in parallel with:** [#79](ISSUE-0079.md) `P5-ADR-08`, [#81](ISSUE-0081.md) `P5-ADR-11`
 - **Integration point:** [#83](ISSUE-0083.md) `P5-BE-02`
 - **Downstream consumers (wait for this issue):** [#83](ISSUE-0083.md) `P5-BE-02`
-- **Readiness at generation:** NOT READY — 1 hard prerequisite(s) open: #39.
+- **Readiness at generation:** all hard prerequisites closed — confirm acceptance, then Ready.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done
@@ -170,23 +168,23 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `docs/80-p5-adr-06`)
+- **Status:** IN REVIEW
+- **Started:** 2026-11-25
+- **Branch:** `docs/80-p5-adr-06`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/5 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #39 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #39 are open. Do not create a branch.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0039.md; the documents in §C
+- **Work completed:** Recorded [ADR-06 decision and evidence](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-06-decision-and-evidence) and [ADR-07 part 2 decision and evidence](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-07-part-2-decision-and-evidence); added both P5 decision records to OPEN_QUESTIONS_AND_DECISIONS.md.
+- **Files changed:** `docs/planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md`, `docs/OPEN_QUESTIONS_AND_DECISIONS.md`, this §M, `INDEX.md` (refresh).
+- **Tests run and results:** Local validation (`scripts/ci/validate_local.py`); output in the PR.
+- **AC status:** AC 1–5 supplied in the PR, pending review.
+- **Final interfaces and contracts:** PostgreSQL source of truth; Spring `JdbcClient` explicit SQL, no ORM; Flyway OSS; append-only command log unique on `(expedition_id, seq)` with stored responses, snapshots at suspend and settlement; double-entry ledger in `bigint` minor units with reversal-only corrections; no hard deletes. Effectively-once: one transaction per outcome, client keys or `seq`, settlement keyed by expedition ID, outbox for external side effects.
+- **Known limitations / remaining work:** E-10 covers one database and a synthetic effect; remote effects, failover and connection-pool exhaustion are unmeasured.
+- **Blockers:** None.
+- **Decisions made during execution:** Project Owner decided ADR-06 and ADR-07 part 2 on 2026-11-25, recorded on the owner's behalf by a team member under delegation. [Approval](https://github.com/TronkIshere/Luna-Dust/issues/80#issuecomment-7156659002)
+- **Downstream implications:** #83 writes the schema and Flyway migrations on Testcontainers PostgreSQL; #85 the command log and idempotency store; #86 the ledger; #91 the settlement key; #94 the online failure tests.
+- **Next exact action:** Review and merge the PR, then record the merged commit here.
+- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; the ADR-06 and ADR-07 part 2 records; R-4 §2
 
 ### Upstream change notices
 
@@ -196,4 +194,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-25 | Readiness verified (#39 closed). Recorded ADR-06 and ADR-07 part 2 from the owner's decision and opened the PR. |
