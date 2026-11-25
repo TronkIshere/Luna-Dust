@@ -68,6 +68,14 @@ class Metrics(unittest.TestCase):
         self.assertEqual(self.facts(rows, {**sheet, 'complaints': [{'character': 'rogue_2', 'traced_by_note': True}]})['M5'], 0)
         self.assertEqual((traced['deaths'], traced['traced_deaths']), (3, 2))
 
+    def test_obscured_intent_and_chosen_trap_are_traced(self):
+        rows = [*expedition('r1', 1, 9 * MIN, 'party_wipe',
+                            death('r1', 2, 'knight_1', telegraph='obscured', choice='use_skill'),
+                            death('r1', 3, 'rogue_2', cause='trap', telegraph='unreported', choice='interact'),
+                            death('r1', 4, 'barber_surgeon_3', cause='trap', telegraph='unreported', choice='move'))]
+        facts = self.facts(rows)
+        self.assertEqual((facts['deaths'], facts['traced_deaths']), (3, 2), 'A trap is a choice only after interact')
+
     def test_machine_sessions_leave_human_metrics_pending(self):
         facts = self.facts([*expedition('r1', 1, 10 * MIN, 'party_wipe'), *expedition('r2', 11 * MIN, 20 * MIN, 'full_extraction'),
                             row('session_ended', 50 * MIN)])

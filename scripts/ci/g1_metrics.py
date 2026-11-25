@@ -67,8 +67,10 @@ def session_facts(rows, sheet):
 
     # M5m: how many deaths a person could trace to a telegraph or a visible choice.
     declined = {row['data']['run'] for row in rows if row['event'] == 'extraction_decided' and row['data']['choice'] != 'extract'}
+    # A telegraph includes `obscured`: the killer's intent was on screen, its detail hidden by stress (#240 owner ruling).
     traced = [d for d in (row['data'] for row in deaths) if d['telegraph'] != 'unreported'
-              or d['cause'] in EXPLORATION_CAUSES or d['run'] in declined]
+              or d['cause'] in EXPLORATION_CAUSES or d['run'] in declined
+              or (d['cause'] == 'trap' and d['choice'] == 'interact')]
     facts['deaths'] = len(deaths)
     facts['traced_deaths'] = len(traced)
 

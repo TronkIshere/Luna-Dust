@@ -173,6 +173,9 @@ G1 metrics pass when every metric above passes. #77 owns what follows from a fai
 - A complaint is **traced** when the analyst finds one of these in the log:
   1. **Telegraph:** `death.telegraph` ≠ `unreported`. An enemy intent shown on screen targeted that character.
   2. **Choice:** the death followed a choice the tester made with the risk visible: holding a fight they could retreat from (`retreat.kind` was available), pushing on in the dark or hungry (`death.choice` is an exploration command and the cause is light or hunger), or declining extraction earlier in the same run (an `extraction_decided.choice` ≠ `extract`).
+  3. **Owner ruling, 2026-11-25 ([#240](https://github.com/TronkIshere/Luna-Dust/issues/240)).** Two more cases count as the risk being visible:
+     - `death.telegraph` is `obscured`: the killer's intent was on screen, and stress hid its skill and target. The stress state and the fractured frame are visible.
+     - A trap death (`cause: trap`) after `choice: interact`: the tester chose to touch the curio.
 - `cause: unreported` with no telegraph is **untraced**. The exception is a death outside combat once #231 is fixed, where `death.cause` names light or hunger. Until then, the analyst may trace an out-of-combat death only through the facilitator's timestamped note of the on-screen warning, and #76 reports how many complaints were traced this way.
 - **Pass:** zero untraced complaints. #76 lists every complaint with its trace, and #77 decides on each untraced one.
 
