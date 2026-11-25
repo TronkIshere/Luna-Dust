@@ -162,7 +162,7 @@ Godot starts the bundled Java process, waits for an explicit readiness response 
 - PostgreSQL is the source of truth. Redis, if added, holds only caches, rate limits and locks.
 - Data access is explicit SQL through Spring `JdbcClient` on every path, with no ORM. Queries for ledger, settlement and commands stay visible and reviewable.
 - Migrations use Flyway open-source edition: one run before the service takes traffic, validate on migrate, no out-of-order migrations, no mixed transactional and non-transactional groups.
-- Expeditions keep an append-only command log: one row per accepted command, unique on `(expedition_id, seq)`, holding the command and its stored response. Rejected commands are recorded in replay order without advancing `seq` (ADR-07 part 1).
+- Expeditions keep an append-only command log ordered by a per-expedition log position. Each accepted command is one row unique on `(expedition_id, seq)`, holding the command and its stored response. Rejected commands are logged in replay order with their reason and no `seq`, so they never advance or collide with it (ADR-07 part 1).
 - A state snapshot is written at suspend and at settlement. Resume loads the latest snapshot and replays the later log rows.
 - The ledger has one row per leg in integer minor units (`bigint`), grouped by a transaction ID. Corrections are reversal entries only. Legs sum to zero and balances stay non-negative, checked inside the transaction and by an invariant query in every test run.
 - Characters, items, Chronicles, ledger rows and audit rows are never hard-deleted: `DELETE` is revoked on those tables and state changes use status columns.
