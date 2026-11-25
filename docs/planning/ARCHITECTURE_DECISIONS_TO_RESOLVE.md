@@ -277,6 +277,37 @@ The Java domain writes intent to the outbox with the game transaction. The adapt
 Options: own accounts (strong password hashing) vs. an external identity provider (OIDC). Token strategy: short-lived access + rotating refresh with reuse detection. Wallet linking (later) via signed messages (E-13).
 **Decision:** when the **P5 platform track begins**.
 
+### ADR-11 decision and evidence
+
+**Decided by the Project Owner on 2026-11-25** (recorded on the owner's behalf). [Approval](https://github.com/TronkIshere/Luna-Dust/issues/81#issuecomment-7156659523)
+
+**Decision:** Luna Dust runs its own accounts; no external identity provider.
+- Passwords are hashed with Argon2id. Plain passwords are never stored or logged.
+- Access tokens are short-lived JWTs validated by the Spring Security resource server: signature, `exp`, `nbf` and `iss`. Every request is authenticated by default, and unknown paths are denied.
+- Refresh tokens are opaque random values stored hashed as PostgreSQL rows, grouped by family. Each use rotates the token. Reuse of a rotated token revokes the whole family.
+- Login is rate-limited per account and per IP, with a temporary lockout after repeated failures.
+- Wallet linking (P9) attaches a wallet to an existing account through an expiring, single-use signed message (E-13). It never replaces the account.
+
+**Threats and mitigations:**
+
+| Threat | Mitigation |
+|---|---|
+| Access-token theft | Short lifetime, signature and `iss` checks, TLS only (ADR-09), tokens kept out of logs and exports |
+| Refresh-token theft or reuse | Opaque, hashed at rest, rotated on each use; reuse of a rotated token revokes the family and forces a new login |
+| Brute-force and credential stuffing | Rate limits per account and IP, temporary lockout, Argon2id cost |
+| Password database leak | Argon2id with per-password salt; no reversible storage |
+| Inconsistent error paths | One problem+json schema with stable codes, also on 401 and 403 (R-4 REC-6) |
+
+**Options and evidence:**
+
+| Option | Evidence | Outcome |
+|---|---|---|
+| Own accounts + JWT access + opaque rotating refresh | [R-4](../research/R-4_JAVA_BACKEND.md#5-recommendations-input-not-decisions) REC-5: the resource server validates JWTs but does not provide refresh rotation, so rotation is our code. [E-11](../research/experiments/E-11.md#measured-result) passed 20/20 transparent refreshes and the full 401 → refresh → retry trace. | Selected |
+| Self-hosted OIDC server (for example Keycloak) | Rotation and MFA built in, but one more service to operate. Not studied. | Not selected |
+| Managed identity provider | Least code, but cost, vendor lock-in and an unclear fit with wallet linking. Not studied. | Not selected |
+
+**Consequences:** [#84](https://github.com/TronkIshere/Luna-Dust/issues/84) implements accounts, token issuance, refresh rotation and rate limits, with tests for reuse detection and lockout. The client refreshes once on 401 and retries with the same idempotency key (E-11). E-11 used synthetic token invalidation in memory; clock-based expiry and concurrent refresh are tested in #84 and #94.
+
 ## ADR-12 — World Director modifier hook shape
 
 **Context.** D-33 (proposal) defines World Director events as data built from a modifier vocabulary pinned at Embark. To avoid retrofitting, the rules need **lightweight hook points** early. The full World Director (activation, world state, scheduling, operations) stays in its later phases.

@@ -235,6 +235,10 @@ Mainnet token launch · token supply and allocation · large-scale economy simul
 
 2026-11-23 · Project Owner. Use a Java BlockchainPort behind a transactional outbox with a deterministic mock and an optional local-validator adapter. Gameplay remains fully playable with the adapter disabled. [Approval](https://github.com/TronkIshere/Luna-Dust/issues/36#issuecomment-7107520497) · [Decision details](planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-10-decision-and-evidence)
 
+### ADR-11 P5 decision record
+
+2026-11-25 · Project Owner (recorded on the owner's behalf). Own accounts with Argon2id password hashing, short-lived JWT access tokens validated by Spring Security, opaque rotating refresh tokens with family revocation on reuse, and rate-limited login with temporary lockout. Wallet linking later attaches to an existing account through signed messages. [Approval](https://github.com/TronkIshere/Luna-Dust/issues/81#issuecomment-7156659523) · [Decision details](planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-11-decision-and-evidence)
+
 ### ADR-08 P5 decision record
 
 2026-11-25 · Project Owner (recorded on the owner's behalf). Use Spring Boot as the online shell of a single-deployable modular monolith, built with Maven as a multi-module project on Java 25 LTS. The rules module stays framework-free. [Approval](https://github.com/TronkIshere/Luna-Dust/issues/79#issuecomment-7156294561) · [Decision details](planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-08-decision-and-evidence)
