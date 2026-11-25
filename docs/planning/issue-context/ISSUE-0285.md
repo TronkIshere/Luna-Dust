@@ -155,11 +155,11 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `docs/285-p6-dec-38`)
+- **Status:** IN PROGRESS
+- **Started:** 2026-11-26
+- **Branch:** `docs/285-canto1-rulings`
 - **PR:** —
-- **Last verified commit:** —
+- **Last verified commit:** `de657bb` (origin/master at branch time)
 - **Merged commit:** —
 - **Work completed:** —
 - **Files changed:** —
@@ -170,7 +170,7 @@ Synchronised from the GitHub issue:
 - **Blockers:** none
 - **Decisions made during execution:** —
 - **Downstream implications:** —
-- **Next exact action:** Run CLAUDE_SESSION_STARTUP.md for #285, confirm Ready, then create `docs/285-p6-dec-38`.
+- **Next exact action:** Propagate D-38…D-42, D-45, D-47 into OPEN_QUESTIONS, GDD and ECONOMY_AND_ITEMS, run the consistency check, open the docs PR.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; no prerequisite contexts; the documents in §C
 
 ### Upstream change notices
@@ -181,4 +181,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-26 | Started under the owner's 2026-11-26 delegation (P6 plan §11); unattended P6 run. |
