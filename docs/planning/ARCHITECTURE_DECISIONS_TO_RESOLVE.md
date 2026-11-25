@@ -295,6 +295,8 @@ Options: own accounts (strong password hashing) vs. an external identity provide
 | Access-token theft | Short lifetime, signature and `iss` checks, TLS only (ADR-09), tokens kept out of logs and exports |
 | Refresh-token theft or reuse | Opaque, hashed at rest, rotated on each use; reuse of a rotated token revokes the family and forces a new login |
 | Brute-force and credential stuffing | Rate limits per account and IP, temporary lockout, Argon2id cost |
+| Lockout abuse (locking a victim out) | Lockout is temporary and counted per account and source IP, so one attacker cannot lock an account from every address |
+| Signing-key exposure | The JWT signing key comes from the environment, never the repository; tokens carry a key ID so the key can be rotated |
 | Password database leak | Argon2id with per-password salt; no reversible storage |
 | Inconsistent error paths | One problem+json schema with stable codes, also on 401 and 403 (R-4 REC-6) |
 
