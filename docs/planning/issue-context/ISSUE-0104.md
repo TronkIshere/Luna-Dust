@@ -187,7 +187,7 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN PROGRESS
+- **Status:** BLOCKED
 - **Started:** 2026-11-26
 - **Branch:** `feature/104-p6-data-01`
 - **PR:** —
@@ -195,14 +195,14 @@ Synchronised from the GitHub issue:
 - **Merged commit:** —
 - **Work completed:** —
 - **Files changed:** —
-- **Tests run and results:** —
+- **Tests run and results:** scripts/ci/test_validate_packs.py 4/4 OK; validate_packs.py: 2 packs (core=1, canto1=1), 0 errors; server `mvnw test-compile` OK; validate_local.py --java-only PASS. CantoPackTest and the full server `verify` NOT run: Docker engine down (Testcontainers).
 - **AC status:** 0/5 verified
 - **Final interfaces and contracts:** —
 - **Known limitations / remaining work:** —
-- **Blockers:** #96 open, #102 open
+- **Blockers:** Docker Desktop engine not running (docker info hangs; /var/run/docker.sock missing in the docker-desktop VM). Restarting Docker Desktop needs the owner. Then run `server/mvnw -B -ntp verify` (or validate_local.py).
 - **Decisions made during execution:** —
 - **Downstream implications:** —
-- **Next exact action:** WIP committed (validator + tests pass; CantoPacks/V9/CantoPackTest written, NOT yet compiled or run). Next: run server tests (mvnw test -Dtest=CantoPackTest,PackVersionTest; Docker needed), fix, then PR.
+- **Next exact action:** Owner restarts Docker Desktop. Then: server/mvnw -B -ntp -Dtest=CantoPackTest,PackVersionTest test; fix; full validate_local.py; ponytail review; PR.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0096.md, ISSUE-0102.md; the documents in §C
 
 ### Upstream change notices
@@ -215,3 +215,4 @@ Synchronised from the GitHub issue:
 |---|---|
 | 2026-11-26 | Started under the owner's 2026-11-26 delegation (P6 plan §11). |
 | 2026-11-26 | WIP: canto1 manifest, validate_packs.py (+tests 4/4 OK), server CantoPacks + V9 migration + CantoPackTest (untested). |
+| 2026-11-26 | BLOCKED on Docker: server code compiles, java-only PASS, pack validator OK; CantoPackTest not run. |
