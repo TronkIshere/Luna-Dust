@@ -152,11 +152,11 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `docs/286-p6-dec-43`)
+- **Status:** IN PROGRESS
+- **Started:** 2026-11-26
+- **Branch:** `docs/286-p6-dec-43`
 - **PR:** —
-- **Last verified commit:** —
+- **Last verified commit:** `e1dd5bb` (origin/master at branch time)
 - **Merged commit:** —
 - **Work completed:** —
 - **Files changed:** —
@@ -167,7 +167,7 @@ Synchronised from the GitHub issue:
 - **Blockers:** none
 - **Decisions made during execution:** —
 - **Downstream implications:** —
-- **Next exact action:** Run CLAUDE_SESSION_STARTUP.md for #286, confirm Ready, then create `docs/286-p6-dec-43`.
+- **Next exact action:** Record D-43, D-44, D-46 with a decision record; align GDD §10 and ART_PIPELINE.md to spec §4; open the docs PR.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; no prerequisite contexts; the documents in §C
 
 ### Upstream change notices
@@ -178,4 +178,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-26 | Started under the owner's 2026-11-26 delegation (P6 plan §11). |
