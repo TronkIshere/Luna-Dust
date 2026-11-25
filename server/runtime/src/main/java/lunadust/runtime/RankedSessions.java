@@ -185,19 +185,25 @@ final class RankedSessions {
     }
 
     BattleSetup prepareBattle(List<String> enemyIds, CharacterCombat features) {
-        return prepareBattle(enemyIds, features, 1, 0);
+        return prepareBattle(enemyIds, features, 1, 0, 0);
     }
 
-    /** Enemies at a difficulty tier's level and damage bonus (#235). Level 1 and bonus 0 are the authored units. */
-    BattleSetup prepareBattle(List<String> enemyIds, CharacterCombat features, int level, int damageBonus) {
+    /** Enemies at a difficulty tier's level, damage and HP bonus (#235). Level 1 and no bonus are the authored units. */
+    BattleSetup prepareBattle(List<String> enemyIds, CharacterCombat features, int level, int damageBonus, int hpBonus) {
         var foes = new ArrayList<RankedBattle.Unit>();
         var profiles = new HashMap<String, EnemyAi.Profile>();
+        var seen = new HashMap<String, Integer>();
         for (var enemyId : enemyIds) {
             var enemy = content.enemies().get(enemyId);
             var unit = enemy.unit();
-            if (level != 1 || damageBonus != 0) {
+            int copy = seen.merge(enemyId, 1, Integer::sum);
+            if (copy > 1) {  // A repeated type gets its own combat ID: foe_watchman_2.
+                unit = new RankedBattle.Unit(unit.id() + "_" + copy, unit.size(), unit.stats(), unit.weaponMin(),
+                        unit.weaponMax(), unit.skills(), unit.hp(), unit.conditions());
+            }
+            if (level != 1 || damageBonus != 0 || hpBonus != 0) {
                 var s = unit.stats();
-                var stats = new RankedBattle.Stats(s.classHp(), level, s.vitality(), s.strength(), s.dexterity(),
+                var stats = new RankedBattle.Stats(s.classHp() + hpBonus, level, s.vitality(), s.strength(), s.dexterity(),
                         s.intelligence(), s.wisdom(), s.luck(), s.speed(), s.weaponAccuracy(), s.weaponCrit(), s.dodge(),
                         s.protection(), s.deathblowBonus(), s.resistance());
                 unit = new RankedBattle.Unit(unit.id(), unit.size(), stats, unit.weaponMin() + damageBonus,

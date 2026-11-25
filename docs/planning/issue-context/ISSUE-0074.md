@@ -152,15 +152,15 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN REVIEW
+- **Status:** DONE
 - **Started:** 2026-11-25
 - **Branch:** `feature/74-p4-qa-01`
 - **PR:** opened from `feature/74-p4-qa-01`
 - **Last verified commit:** 5a380cc (build). Later commits change evidence only.
-- **Merged commit:** —
+- **Merged commit:** 8074636 (PR #238)
 - **Work completed:** Per-tier encounter tuning through content data, simulator tier policies, first-run onboarding, Sanctuary row wrapping, Windows and Linux packages with passing core loops, and a 2-hour Windows machine soak. [Evidence](../phases/evidence/P4_74_PLAYTEST_BUILD.md). The #231 fix and the tier system shipped first in #236 ([#235](ISSUE-0235.md)).
 - **Files changed:** `content/p3/expedition.json`, `contracts/v2/README.md` (tier note), `ExpeditionContent.java`, `ExpeditionSimulator.java`, `SettlementRuntimeTest.java`, `game/src/ui/onboarding_panel.gd`, `sanctuary_screen.gd`, `ranked_combat.gd`, `game/tests/onboarding_panel_test.gd`, `scripts/ci/validate_local.py`, `tools/sim/README.md`, and the evidence under `docs/planning/phases/evidence/P4_74_*`.
-- **Tests run and results:**
+- **Tests run and results:** all passed, as listed below.
   - `validate_local.py` 5/5: Java rules and replays, contract fixtures in Java and Godot, Godot tests including `onboarding_panel_test.gd`, and exports.
   - Packaged core loop: Windows PASS (rendered), Linux PASS (WSL).
   - 2-hour Windows soak: PASS, 112 expeditions, 0 crashes.
@@ -179,7 +179,7 @@ Synchronised from the GitHub issue:
   - The onboarding text is a placeholder.
 - **Blockers:** None. #72 is closed and the prerequisite #235 is merged.
 - **Decisions made during execution:** Owner, 2026-11-25: the tier system (#235) comes first, and P4 is played by the developer plus machine sessions. AC 1 (3 new people) is pending in #237. The distribution channel is a GitHub pre-release on the private repository.
-- **Downstream implications:** #75 plays the `p4-74-playtest` build. Number changes are frozen during testing (P4 plan §2).
+- **Downstream implications:** #75 plays `p4-74-playtest-2`, which replaces `p4-74-playtest` after the #239 and #240 fixes and the retune. Number changes are frozen during testing (P4 plan §2).
 - **Next exact action:** None. #75 is next.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0072.md; the documents in §C
 

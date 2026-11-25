@@ -41,7 +41,7 @@ Session target: 20–60 minutes per expedition. Expeditions can be suspended at 
 
 ## 3. Expedition preparation [A]
 
-- **Contract:** the player picks an expedition offer at the Sanctuary (region, difficulty tier, objective, reward preview). The tier (Easy, Medium, Hard, Hell) only makes the region's own enemies stronger and adds new enemy types (§7.3, [#235](https://github.com/TronkIshere/Luna-Dust/issues/235)). Authored quest steps use the same structure (WORLD_AND_CANTOS §4.5).
+- **Contract:** the player picks an expedition offer at the Sanctuary (region, difficulty tier, objective, reward preview). The tier (Easy, Medium, Hard, Hell) only makes the region's own enemies stronger and adds new enemy types (§7.3, [#235](https://github.com/TronkIshere/Luna-Dust/issues/235)). Each fight draws 1 to 4 enemies at random. Treasure guards and the final fight usually bring 3–4. The aim is random tension, not exact balance (owner, [#239](https://github.com/TronkIshere/Luna-Dust/issues/239)). Authored quest steps use the same structure (WORLD_AND_CANTOS §4.5).
 - **Party:** up to 4 characters in ranks 1 (front) to 4 (back). Smaller parties take extra stress (Isolation).
 - **Pack:** 16 shared slots (provisional). Supplies and found loot compete for space. This is the core greed tension.
 - **Supplies (prototype set):** lantern oil, rations, bandages, herbs, a tool for obstacles, keys. Prices: ECONOMY_AND_ITEMS §2.
@@ -78,7 +78,7 @@ Session target: 20–60 minutes per expedition. Expeditions can be suspended at 
 
 ### 6.1 Structure
 - 4 party ranks vs. 4 enemy ranks. Large enemies take 2 ranks.
-- Each round: everyone rolls initiative (`SPD + 1d8`). **Enemies commit and display intents** (action + target). Units act in order.
+- Each round: everyone rolls initiative (`SPD + 1d8`). **Enemies commit and display intents** (action + target). Units act in order. The next round is rolled and committed at the last party decision of the current round, so an enemy that acts first next round is shown before the player commits (#240).
 - Turn actions: a skill, Move (swap with an adjacent ally), Use Item, Pass, or Retreat.
 - Dead units are removed and remaining units shift forward.
 - Displacement (push, pull, shuffle) is a core threat: a character pushed out of their skills' ranks has few options.

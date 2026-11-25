@@ -49,7 +49,7 @@ mouse_filter = 2
 [node name="Cue" type="Label" parent="Overlay"]
 unique_name_in_owner = true
 offset_left = 16.0
-offset_top = 32.0
+offset_top = 54.0
 offset_right = 624.0
 theme = ExtResource("2")
 theme_override_font_sizes/font_size = 12
