@@ -62,7 +62,7 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
 | #102 `P6-GATE-ENTRY` P6 entry check — G1 passed, online loop and pack conventions validated, decisions recorded | Phase gate | Verify the P6 entry criteria before any production work starts. | [ISSUE-0102.md](ISSUE-0102.md) | OPEN |
-| #286 `P6-DEC-43` Decide the Canto I presentation spec — grid, sprite sizes, font, detail tier, combat staging, visual distinctiveness (D-43, D-44, D-46) | Decision dependency | One presentation spec that the art, UI and localisation work builds on. | [ISSUE-0286.md](ISSUE-0286.md) | OPEN |
+| #286 `P6-DEC-43` Decide the Canto I presentation spec — grid, sprite sizes, font, detail tier, combat staging, visual distinctiveness (D-43, D-44, D-46) | Hard dependency | One presentation spec that the art, UI and localisation work builds on. | [ISSUE-0286.md](ISSUE-0286.md) | CLOSED |
 | #289 `P6-RL-03` Canto I items and equipment with lore text — 20–25 items, schema lore field, pack validation | Hard dependency | The first item set is playable, tradeable where eligible, and shows its lore. | [ISSUE-0289.md](ISSUE-0289.md) | OPEN |
 
 #### #102 `P6-GATE-ENTRY`
@@ -74,7 +74,7 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 #### #286 `P6-DEC-43`
 
-- **Why required:** A recorded decision fixes the direction this issue implements.
+- **Why required:** Produces an output this issue builds on.
 - **Outputs needed:** GDD §10 and ART_PIPELINE.md updated to the spec
 - **Decisions/contracts it establishes:** The owner's recorded decision and its consequences.
 - **Check before starting:** #286 is CLOSED with accepted evidence; [ISSUE-0286.md](ISSUE-0286.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
@@ -180,12 +180,12 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#102](ISSUE-0102.md) `P6-GATE-ENTRY` (OPEN), [#286](ISSUE-0286.md) `P6-DEC-43` (OPEN), [#289](ISSUE-0289.md) `P6-RL-03` (OPEN)
+- **Hard blockers:** [#102](ISSUE-0102.md) `P6-GATE-ENTRY` (OPEN), [#286](ISSUE-0286.md) `P6-DEC-43` (CLOSED), [#289](ISSUE-0289.md) `P6-RL-03` (OPEN)
 - **Soft dependencies:** none
 - **Can run in parallel with:** —
 - **Integration point:** [#113](ISSUE-0113.md) `P6-INT-01`
 - **Downstream consumers (wait for this issue):** [#113](ISSUE-0113.md) `P6-INT-01`
-- **Readiness at generation:** NOT READY — 3 hard prerequisite(s) open: #102, #286, #289.
+- **Readiness at generation:** NOT READY — 2 hard prerequisite(s) open: #102, #289.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done

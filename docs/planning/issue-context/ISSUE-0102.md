@@ -210,22 +210,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `docs/102-p6-gate-entry`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/4 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
+- **Status:** DONE
+- **Started:** 2026-11-26
+- **Branch:** `docs/102-p6-gate-entry`
+- **PR:** docs PR from `docs/102-p6-gate-entry`, closes #102
+- **Last verified commit:** `4579c4b` (origin/master at branch time)
+- **Merged commit:** squash merge of that PR into master (SHA in the closing comment on #102)
+- **Work completed:** Entry record (P6 plan §1.1): **PASS**. Every criterion is linked: G1 (#78), P5 DONE with IP-3 #93 and IP-4a #97 (#98 closure record), D-34 met via its successor D-37 (#100), OQ-21 moved to P7 by owner ruling (#102 comment, §11 item 6), D-32 (#101), D-38…D-47 (#285, #286), pack conventions (#96/#97), branch check. PHASE_STATUS shows P6 IN PROGRESS. Phase-entry refresh (ISSUE_CONTEXT_WORKFLOW §4): `generate --refresh` for all 33 open P6 context docs, then `index`. Content baseline recorded.
+- **Files changed:** docs/planning/phases/P6_CANTO_I_PRODUCTION.md, docs/planning/PHASE_STATUS.md, docs/planning/issue-context/INDEX.md and the refreshed P6 ISSUE-0103…0310 documents (A–L only), this document
+- **Tests run and results:** `issue_context.py check --offline`: 0 errors, 0 warnings. Branch check on 2026-11-26: `git branch -r` and `gh pr list --state all` show no branch or PR for #104, #110, #111, #112. `/content-audit`: NOT ASSESSED — NO DATA (no systems index), replaced by a direct count of content/ (no canto1 pack; prototype 4 classes, 12 gear, 4 ranked enemies, 0 bosses, 6 skills). `/gate-check` not run (P6 plan §12 rule 2).
+- **AC status:** 4/4 verified: (1) G1, P5 (IP-3, IP-4a), D-34 (via D-37), OQ-21 (moved to P7 by the owner) and D-32, each linked in §1.1; (2) PHASE_STATUS shows P6 IN PROGRESS; (3) every pack-dependent entry criterion of P6 plan §1 is verified in the §1.1 table; (4) branch check attached (no branch or PR for #104, #110, #111, #112).
+- **Final interfaces and contracts:** P6 is IN PROGRESS (PHASE_STATUS, P6 plan §1.1 entry record). Pack-dependent production may start: #104 DATA-01, #110 GD-01, #111 LO-01, #112 QA-01, #287 LOC-01, #290 RL-04, #299, #300, #307 BE-01. Canto I content starts from zero in the `canto1:` namespace; prototype packs `core`/p3 stay as they are. The P6 context documents A–L reflect the decisions closed on 2026-11-26.
+- **Known limitations / remaining work:** OQ-21 (business model) is still open in P7 (#99); P6 does not depend on it. Human G1 data is still owed in #265/#306.
 - **Blockers:** #78 open, #98 open, #99 open, #100 open, #101 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #78, #98, #99, #100, #101 are open. Do not create a branch.
+- **Decisions made during execution:** (1) AC1's 'D-34 confirmed' is met through D-37, which superseded it, and 'OQ-21 decided' through the owner's ruling that moves it to P7. Both are stated openly in §1.1 and the AC text is left as written. (2) The phase-entry refresh was folded into this PR (ISSUE_CONTEXT_WORKFLOW §4).
+- **Downstream implications:** #104, #110, #111, #112, #287, #290, #299, #300, #307 may start once their other prerequisites are closed.
+- **Next exact action:** None. Closed.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0078.md, ISSUE-0098.md, ISSUE-0099.md, ISSUE-0100.md, ISSUE-0101.md; the documents in §C
 
 ### Upstream change notices
@@ -236,4 +236,5 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-26 | Started under the owner's 2026-11-26 delegation (P6 plan §11). |
+| 2026-11-26 | Entry check PASS recorded, PHASE_STATUS updated, P6 context docs refreshed. |
