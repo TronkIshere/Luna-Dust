@@ -1,7 +1,7 @@
 {
   "tester": "D01",
   "source": "developer",
-  "build": "p4-74 (rules.jar 3d44e35055dcda0f)",
+  "build": "p4-74-playtest-2",
   "consent": "yes",
   "date": "2026-11-26",
   "session_id": "<the .jsonl file name, without extension>",

@@ -74,6 +74,14 @@ def session_facts(rows, sheet):
     facts['deaths'] = len(deaths)
     facts['traced_deaths'] = len(traced)
 
+    # §7 decision inputs from the log: no threshold, reported for #77.
+    facts['last_breaths'] = sum(1 for row in rows if row['event'] == 'last_breath')
+    facts['desperate_retreats'] = sum(1 for row in rows if row['event'] == 'retreat' and row['data']['kind'] == 'desperate')
+    facts['outcomes'] = {}
+    for row in outcomes.values():
+        facts['outcomes'][row['data']['outcome']] = facts['outcomes'].get(row['data']['outcome'], 0) + 1
+    facts['notes'] = sheet.get('notes', {})
+
     # Human metrics come from the tester sheet.
     if 'wants_to_continue' in sheet:
         facts['M1a'] = bool(sheet['wants_to_continue'])
@@ -131,11 +139,34 @@ def report(sessions):
     return by_source
 
 
+def markdown(result):
+    """Report tables for #76 (protocol §8): one block per source, never pooled."""
+    lines = ['| Source | Metric | Status | n | Share | Threshold | Wilson 95 % |', '|---|---|---|---:|---:|---|---|']
+    for source, block in result.items():
+        for name, m in block['metrics'].items():
+            if name == 'M5m':
+                lines.append(f"| {source} | M5m | {m['traced']} of {m['deaths']} traced | | {m['share']} | | |")
+            elif 'untraced_complaints' in m:
+                lines.append(f"| {source} | M5 | {m['status']} | {m['complaints']} | | {m['threshold']} | |")
+            else:
+                lines.append(f"| {source} | {name} | {m['status']} | {m.get('n', '')} | {m.get('share', '')} | "
+                             f"{m.get('threshold', '')} | {m.get('wilson_95') or ''} |")
+    lines += ['', '| Source | Session | Expeditions | Outcomes | Deaths | Last Breaths | Desperate retreats |',
+              '|---|---|---:|---|---:|---:|---:|']
+    for source, block in result.items():
+        for f in block['per_session']:
+            outcomes = ', '.join(f'{k} {v}' for k, v in sorted(f['outcomes'].items()))
+            lines.append(f"| {source} | {f['session'][:8]} | {f['expeditions']} | {outcomes} | {f['deaths']} | "
+                         f"{f['last_breaths']} | {f['desperate_retreats']} |")
+    return '\n'.join(lines) + '\n'
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--session', action='append', nargs='+', required=True, metavar='ARG',
                         help='<source> <log.jsonl> [<sheet.json>]')
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--markdown', type=Path, help='also write the #76 report tables')
     args = parser.parse_args()
     sessions = []
     for spec in args.session:
@@ -147,6 +178,8 @@ def main():
     result = report(sessions)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
+    if args.markdown:
+        args.markdown.write_text(markdown(result), encoding='utf-8')
     for source, block in result.items():
         print(source, block['sessions'], {name: m['status'] if 'status' in m else m for name, m in block['metrics'].items()})
 

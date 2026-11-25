@@ -2,7 +2,7 @@
 
 Use this for each `developer` session from [protocol §5.1](../P4_PLAYTEST_PROTOCOL.md#51-who-plays-and-recruitment). Play at least 3 sessions, on different days, on a fresh install each time. One session is the 2-hour soak.
 
-1. **Fresh install.** Unzip the playtest build into a new folder, and delete `%APPDATA%\Godot\app_userdata\Luna Dust`. This gives a new company and shows onboarding again.
+1. **Fresh install.** Download `luna-dust-p4-74-windows.zip` from the [`p4-74-playtest-2`](https://github.com/TronkIshere/Luna-Dust/releases/tag/p4-74-playtest-2) pre-release and unzip it into a new folder, and delete `%APPDATA%\Godot\app_userdata\Luna Dust`. This gives a new company and shows onboarding again.
 2. **Start the log.** Start the game and tick **Save local playtest log** on Boot. Start a timer.
 3. **Play.** Play for 40 minutes. Then you may keep going for up to 15 more minutes, or stop ([§1](../P4_PLAYTEST_PROTOCOL.md#1-session-format) step 4). Write down the minute you stop.
 4. **Answer before reading anything.** Before opening the log, answer [§3](../P4_PLAYTEST_PROTOCOL.md#3-interview-script) Q1–Q8 in a copy of [tester-sheet-template.json](tester-sheet-template.json). Name the character for Q2 by its ID, as shown in the Sanctuary or Memorial (for example `knight_1`). Record each unfair death in `complaints` as `{"character": "<id>"}`.

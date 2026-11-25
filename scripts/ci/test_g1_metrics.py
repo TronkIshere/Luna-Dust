@@ -85,6 +85,19 @@ class Metrics(unittest.TestCase):
         self.assertEqual(result['M3']['status'], 'pass')
         self.assertEqual(result['M4']['status'], 'pending', 'No prompt in any session')
 
+    def test_decision_inputs_and_markdown(self):
+        rows = [*expedition('r1', 1, 9 * MIN, 'full_extraction', row('last_breath', 3, run='r1', character='knight_1'),
+                            row('retreat', 4, run='r1', kind='desperate')), *expedition('r2', 10 * MIN, 19 * MIN, 'party_wipe')]
+        facts = self.facts(rows, {'wants_to_continue': True, 'recalled_character': 'knight_1', 'unfair_death': False,
+                                  'notes': {'Q8_least_liked_role': 'rogue'}})
+        self.assertEqual((facts['last_breaths'], facts['desperate_retreats']), (1, 1))
+        self.assertEqual(facts['outcomes'], {'full_extraction': 1, 'party_wipe': 1})
+        self.assertEqual(facts['notes']['Q8_least_liked_role'], 'rogue')
+        table = g1.markdown(g1.report([('developer', facts), ('machine', facts)]))
+        self.assertIn('| developer | M1a | pass | 1 |', table)
+        self.assertIn('| machine | M1a | pending |', table)
+        self.assertIn('| developer | M5 | pass | 0 |', table)
+
     def test_thresholds_and_interval(self):
         self.assertEqual(g1.proportion('M3', [True] * 7 + [False] * 3)['status'], 'pass')
         self.assertEqual(g1.proportion('M1a', [True, False])['status'], 'fail', 'Most means more than half')
