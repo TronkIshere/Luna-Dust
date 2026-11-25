@@ -56,9 +56,31 @@ public class MockChainAdapter implements BlockchainPort {
         scripts.put(key, outcome);
     }
 
-    /** The simulated on-chain tLD balance of a game account (for tests and reconciliation, #140). */
-    public long balance(String account) {
-        return balances.getOrDefault(account, 0L);
+    static final String TREASURY = "mock-treasury";
+
+    /** The simulated on-chain tLD balance of a wallet (or, for payloads without an owner, a game account). */
+    @Override
+    public long balance(String owner) {
+        if (balanceError) {
+            throw new IllegalStateException("mock: balance RPC unavailable");
+        }
+        return balances.getOrDefault(owner, 0L);
+    }
+
+    @Override
+    public String treasury() {
+        return TREASURY;
+    }
+
+    private volatile boolean balanceError;
+
+    /** Failure drills for reconciliation: an out-of-band balance change, or an unreadable balance. */
+    public void inject(String owner, long delta) {
+        balances.merge(owner, delta, Long::sum);
+    }
+
+    public void balanceUnavailable(boolean unavailable) {
+        balanceError = unavailable;
     }
 
     @Override
@@ -107,14 +129,24 @@ public class MockChainAdapter implements BlockchainPort {
     }
 
     private void apply(Run run) {
-        if (run.applied || run.intent.kind() != Kind.MINT) {
-            run.applied = true;
+        if (run.applied) {
             return;
         }
         run.applied = true;
-        String account = String.valueOf(run.intent.payload().get("account"));
-        long amount = ((Number) run.intent.payload().get("amount")).longValue();
-        balances.merge(account, amount, Long::sum);
+        Map<String, Object> p = run.intent.payload();
+        switch (run.intent.kind()) {
+            case MINT -> balances.merge(String.valueOf(p.getOrDefault("owner", p.get("account"))), amount(p), Long::sum);
+            case TRANSFER -> {
+                balances.merge(TREASURY, -amount(p), Long::sum);
+                balances.merge(String.valueOf(p.get("to")), amount(p), Long::sum);
+            }
+            case BURN -> balances.merge(TREASURY, -amount(p), Long::sum);
+            default -> { }  // FREEZE/THAW change asset state, not balances
+        }
+    }
+
+    private static long amount(Map<String, Object> payload) {
+        return ((Number) payload.get("amount")).longValue();
     }
 
     private void pause() {

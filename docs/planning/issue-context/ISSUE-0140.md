@@ -2,7 +2,7 @@
 issue: 140
 key: P9-SOL-05
 schema: 1
-generated: 2026-11-20
+generated: 2026-11-26
 -->
 # Issue #140 — P9-SOL-05: execution context
 
@@ -20,7 +20,7 @@ generated: 2026-11-20
 | Type | implementation |
 | Estimate | S (≤ 3 person-days) (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-11-20 (sections A–L) |
+| Context document | schema 1 · generated 2026-11-26 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
@@ -55,7 +55,7 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
-| #137 `P9-SOL-02` Mock chain adapter with realistic lifecycle and failure injection | Hard dependency | A mock adapter simulating submitted→processed→confirmed→finalized plus drops, expiry and failures. | [ISSUE-0137.md](ISSUE-0137.md) | OPEN |
+| #137 `P9-SOL-02` Mock chain adapter with realistic lifecycle and failure injection | Hard dependency | A mock adapter simulating submitted→processed→confirmed→finalized plus drops, expiry and failures. | [ISSUE-0137.md](ISSUE-0137.md) | CLOSED |
 
 #### #137 `P9-SOL-02`
 
@@ -76,22 +76,19 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 ## E. Current technical state
 
-Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
-- **Repository:** no game code, Godot project, Java service, content files, contracts or CI exist yet; only `README.md`, `docs/` and `scripts/planning/`.
+- **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Expected locations (PLANNED, illustrative until the architecture baseline #37):** backend module behind `BlockchainPort` (P9); P1 spikes live only on `research/` branches.
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
 - **Known defects / limitations:** none recorded. Add them in §M.
-- **Unresolved questions:** ADR-10 (see §F).
 
 ## F. Architecture and contracts
 
 | Decision | Topic | Decision issue(s) | Status at generation | Relation to this issue |
 |---|---|---|---|---|
-| ADR-10 | Solana simulation architecture (initial P1, final P9) | [#36](ISSUE-0036.md) `P1-ADR-10` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-| ADR-10 | Solana simulation architecture (initial P1, final P9) | [#135](ISSUE-0135.md) `P9-ADR-10` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-
-**Implementation is blocked until ADR-10 is decided.** Proposals in the docs are not approvals.
+| ADR-10 | Solana simulation architecture (initial P1, final P9) | [#36](ISSUE-0036.md) `P1-ADR-10` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
+| ADR-10 | Solana simulation architecture (initial P1, final P9) | [#135](ISSUE-0135.md) `P9-ADR-10` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
 
 **Rule:** a status of OPEN means *no option is approved*. Never treat a proposal, recommendation or this table as a decision; read the decision record in [ARCHITECTURE_DECISIONS_TO_RESOLVE.md](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md) / [OPEN_QUESTIONS_AND_DECISIONS.md](../../OPEN_QUESTIONS_AND_DECISIONS.md).
 
@@ -150,12 +147,12 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#137](ISSUE-0137.md) `P9-SOL-02` (OPEN)
+- **Hard blockers:** [#137](ISSUE-0137.md) `P9-SOL-02` (CLOSED)
 - **Soft dependencies:** none
 - **Can run in parallel with:** —
 - **Integration point:** [#141](ISSUE-0141.md) `P9-INT-01`
 - **Downstream consumers (wait for this issue):** [#141](ISSUE-0141.md) `P9-INT-01`
-- **Readiness at generation:** NOT READY — 1 hard prerequisite(s) open: #137.
+- **Readiness at generation:** all hard prerequisites closed — confirm acceptance, then Ready.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done
@@ -175,23 +172,23 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/140-p9-sol-05`)
+- **Status:** IN REVIEW
+- **Started:** 2026-11-26
+- **Branch:** `feature/140-p9-sol-05`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/5 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #137 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #137 are open. Do not create a branch.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0137.md; the documents in §C
+- **Work completed:** `ChainReconciler` (periodic and `POST /admin/chain/reconcile`): expected tLD per wallet from finalized mint/transfer/burn intents against `BlockchainPort.balance`, with in-flight transactions allowed for; `unknown` intents proven by the balance are marked finalized, unproven ones reported as `not_landed`; reports stored append-only (V8); problems write an audit alert and an error log. The port gained `balance(owner)` and `treasury()` (mock and Solana adapters); the mock now models transfer and burn and offers failure drills.
+- **Files changed:** `V8__chain_reconciliation.sql`, `chain/{BlockchainPort,MockChainAdapter,ChainReconciler,ChainAdminController}.java`, `chain/solana/SolanaChainAdapter.java`, `chain/{ChainReconcilerTest,ChainOutboxTest}.java`, `docs/DEVELOPMENT_ENVIRONMENT.md` §4.7, this §M.
+- **Tests run and results:** `ChainReconcilerTest` 4/4: clean state with mints, a treasury transfer and a burn reports 0; an injected out-of-band balance change is reported (expected 5, actual 8) with an audit alert; a lost acknowledgement is resolved to finalized while a never-sent mint is reported `not_landed`; an unreadable chain reports `chain_unavailable`. Chain suites (`ChainOutboxTest`, `MockChainAdapterTest`, `MockChainFlowTest`) still pass. Local validation in the PR.
+- **AC status:** AC 1–5 supplied in the PR, pending review.
+- **Final interfaces and contracts:** `BlockchainPort.balance(owner)`, `treasury()`; `ChainReconciler.reconcile()` report {wallets, mismatches[{kind, wallet, expected, actual, intent?}], resolved_unknown, error?}; table `chain_reconciliations`; audit action `chain.reconciliation_alert`; `POST /admin/chain/reconcile`.
+- **Known limitations / remaining work:** Covers tLD balances; Core asset ownership is reconciled when the bridge exists (#141). An unknown intent is resolved only when the balance difference matches exactly; overlapping ambiguous intents for one wallet stay reported. Replacement of `not_landed` intents is an operator decision.
+- **Blockers:** None.
+- **Decisions made during execution:** None.
+- **Downstream implications:** #141 extends reconciliation to bridged assets; #142 drills failures through the mock and reconciliation.
+- **Next exact action:** Review and merge the PR, then record the merged commit here.
+- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ChainReconciler.java
 
 ### Upstream change notices
 
@@ -201,4 +198,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-26 | Readiness verified (#137 closed). Built chain reconciliation with balance reads, unknown-intent resolution, reports and alerts; opened the PR. |

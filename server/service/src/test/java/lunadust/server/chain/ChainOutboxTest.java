@@ -48,6 +48,14 @@ class ChainOutboxTest {
                 public Status status(String attemptId) {
                     return NEXT_STATUS.get();
                 }
+
+                public long balance(String owner) {
+                    return 0;
+                }
+
+                public String treasury() {
+                    return "scripted-treasury";
+                }
             };
         }
     }

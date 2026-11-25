@@ -25,4 +25,10 @@ public interface BlockchainPort {
 
     /** Observes a previous attempt. Throwing means the status could not be read now. */
     Status status(String attemptId);
+
+    /** The tLD balance a wallet holds on chain (0 if it has no token account). Throwing means it could not be read. */
+    long balance(String owner);
+
+    /** The wallet that holds the authority's own tLD (the target of TRANSFER and BURN). */
+    String treasury();
 }
