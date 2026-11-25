@@ -129,7 +129,7 @@ Synchronised from the GitHub issue:
 - **Started:** 2026-11-25
 - **Branch:** `fix/239-240-telegraph-stress` (shared with #240)
 - **PR:** from `fix/239-240-telegraph-stress`, closes #239 and #240
-- **Last verified commit:** b70f15a (build). Later commits change evidence only.
+- **Last verified commit:** 2d08d9e (build p4-74d). Later commits change evidence only.
 - **Merged commit:** squash merge of that PR into master
 - **Work completed:** `RankedBattle.deathCheck` queues Last Breath stress only when the falling fighter is on the party side. Following the owner's retune direction, fights now draw a random 1–4 enemies (elite rooms lean to 3–4), and enemy HP rises by tier. [Evidence §7](../phases/evidence/P4_74_PLAYTEST_BUILD.md).
 - **Files changed:** `RankedBattle.java`, `RankedBattleTest.java`, `ExpeditionContent.java`, `ExpeditionSessions.java`, `RankedSessions.java`, `ExpeditionSimulator.java`, `content/p3/expedition.json`, `TierTest.java`, `SettlementRuntimeTest.java`, `contracts/v2/README.md`, GDD §3, `tools/sim/README.md`, evidence `P4_74_PLAYTEST_BUILD.md` §7.
@@ -139,7 +139,7 @@ Synchronised from the GitHub issue:
 - **Known limitations / remaining work:** The risk to levelled parties on Hard and Hell is not measured, because single-tier simulator runs use level-1 parties.
 - **Blockers:** None.
 - **Decisions made during execution:** Owner, 2026-11-25: Easy must still kill about 2–5 % of players who mismanage resources. Enemy HP rises with difficulty. Each fight has a random 1–4 enemies, and treasure rooms and boss fights lean to 3–4.
-- **Downstream implications:** #75 plays `p4-74-playtest-2`.
+- **Downstream implications:** #75 plays `p4-74-playtest-3`.
 - **Next exact action:** None.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; no prerequisite contexts; the documents in §C
 

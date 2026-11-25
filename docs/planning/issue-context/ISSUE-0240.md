@@ -129,17 +129,17 @@ Synchronised from the GitHub issue:
 - **Started:** 2026-11-25
 - **Branch:** `fix/239-240-telegraph-stress` (shared with #239)
 - **PR:** from `fix/239-240-telegraph-stress`, closes #239 and #240
-- **Last verified commit:** b70f15a (build). Later commits change evidence only.
+- **Last verified commit:** 2d08d9e (build p4-74d). Later commits change evidence only.
 - **Merged commit:** squash merge of that PR into master
-- **Work completed:** `RankedBattle` plans the next round's order and enemy intents at the last party decision of a round, and `pendingIntents()` shows them, so a round-opening enemy action is always telegraphed. The client death log labels a death under a stress-obscured intent `obscured`. [Evidence §7](../phases/evidence/P4_74_PLAYTEST_BUILD.md).
-- **Files changed:** `RankedBattle.java`, `ranked-combat-golden.tsv` (only `displacement` changed its event stream), `RankedBattleTest.java`, `game/src/ranked_combat.gd`, `contracts/v2/README.md`, GDD §5, `P3_PLAYTEST_LOG.md`.
-- **Tests run and results:** `validate_local.py` 5/5, with 23 combat goldens re-recorded; `testRoundPlanAndLastBreathStress` covers the visibility and execution of next-round intents; Windows and Linux packaged core loops; a 2-hour Windows soak.
+- **Work completed:** `RankedBattle` plans the next round's order and enemy intents at the last party decision of a round, and `pendingIntents()` lists them after this round's intents. An enemy that acts last this round and first in the next shows both intents. This second gap was found on `p4-74-playtest-2`, where 101 of 103 machine deaths were traced, and the 2 untraced deaths came from it. `StressMind` accepts two intents for one enemy, and the arena shows them as "A, then B". The client death log labels a death under a stress-obscured intent `obscured`. [Evidence §7](../phases/evidence/P4_74_PLAYTEST_BUILD.md).
+- **Files changed:** `RankedBattle.java`, `StressMind.java`, `ranked-combat-golden.tsv` (only `displacement` changed its event stream), `RankedBattleTest.java`, `StressMindTest.java`, `game/src/ranked_combat.gd`, `ranked_arena.gd`, `combat_hud.gd`, `contracts/v2/README.md`, GDD §5, `P3_PLAYTEST_LOG.md`.
+- **Tests run and results:** `validate_local.py` merged with master: steps 1–4 and Godot PASS, Docker staging BLOCKED (the local Docker engine stopped responding; that step belongs to P5). `RankedBattleTest` covers next-round intent visibility and execution, including an enemy with two intents in order. Packaged loops on p4-74d PASS on Windows and Linux. A 2-hour soak on p4-74c PASS, and the owner waived another soak for p4-74d.
 - **AC status:** No AC is listed on the issue. The bug is fixed and has a regression test.
 - **Final interfaces and contracts:** No schema change. `pending_intents` may now include next-round intents for enemies with no pending intent this round.
 - **Known limitations / remaining work:** —
 - **Blockers:** None.
 - **Decisions made during execution:** Owner, 2026-11-25: plan the next round early. Protocol §6.5 counts deaths under an obscured intent, and trap deaths after `interact`, as traced.
-- **Downstream implications:** #75's `g1_metrics` applies the §6.5 ruling.
+- **Downstream implications:** #75 plays `p4-74-playtest-3`. `g1_metrics` applies the §6.5 ruling.
 - **Next exact action:** None.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; no prerequisite contexts; the documents in §C
 
