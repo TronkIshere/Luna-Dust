@@ -18,6 +18,9 @@ func _ready() -> void:
 
 
 func _start() -> void:
+	if Array(OS.get_cmdline_user_args()).any(func(flag: String) -> bool: return flag.begins_with("--online=")):
+		_start_online()
+		return
 	var started_at := Time.get_ticks_msec()
 	var runtime := get_tree().root.get_node_or_null("LocalRulesRuntime") as LocalRuntime
 	var error := ""
@@ -76,6 +79,19 @@ func _start() -> void:
 		print("RUNTIME READY ", runtime.content_hash)
 		print("RUNTIME STARTUP MS ", Time.get_ticks_msec() - started_at)
 		get_tree().quit()
+
+
+## Online (OQ-40): the backend is the authority, so no local rules process is started.
+func _start_online() -> void:
+	_status.text = ""
+	_navigate.disabled = false
+	_ranked.disabled = true
+	_expedition.disabled = false
+	for option: String in OS.get_cmdline_user_args():
+		if option.begins_with("--p3-playtest-log="):
+			_start_local_log(option.trim_prefix("--p3-playtest-log="))
+	if _expedition_auto_requested():
+		_open_expedition()
 
 
 func _expedition_auto_requested() -> bool:

@@ -36,7 +36,7 @@ const LOOP_DRIVER := "res://src/qa/core_loop_driver.gd"
 @onready var _stress: StressPresentation = get_node_or_null("UI/StressPresentation")
 @onready var _sanctuary: SanctuaryScreen = get_node_or_null("UI/SanctuaryScreen")
 
-var _session: LocalSession
+var _session: GameSession
 var _session_id := ""
 var _revision := 0
 var _request_sequence := 0
@@ -120,12 +120,17 @@ func _start() -> void:
 	var runtime := get_tree().root.get_node_or_null("LocalRulesRuntime") as LocalRuntime
 	var schema := OS.get_executable_path().get_base_dir().path_join("contracts/v2/schema.json")
 	var wire := WireContract.load_from(schema)
-	if runtime == null or wire == null or expedition_mode and (_room == null or _explore == null):
+	var online := _option("--online=")
+	if (runtime == null and online.is_empty()) or wire == null or expedition_mode and (_room == null or _explore == null):
 		_startup_failure("Open the game from a package with bundled rules v2.")
 		return
-	var endpoint := runtime.expedition_path() if expedition_mode else runtime.command_path("v2")
-	_session = LocalSession.new(runtime.port, endpoint, wire)
-	add_child(_session)
+	if expedition_mode and not online.is_empty():
+		if not await _sign_in(online, wire):
+			return
+	else:
+		var endpoint := runtime.expedition_path() if expedition_mode else runtime.command_path("v2")
+		_session = LocalSession.new(runtime.port, endpoint, wire)
+		add_child(_session)
 	if _hud.attach(_queue) != OK:
 		_startup_failure("Could not initialize battle controls.")
 		return
@@ -538,6 +543,34 @@ func _preview(query: Dictionary) -> void:
 	if response.get("request_id") == request["request_id"] and response.get("type") == "preview_result":
 		if not _busy and int(response["revision"]) == _revision:
 			_hud.show_preview(response["preview"])
+
+
+## Online play (#93, OQ-40): sign in, then send the same envelopes to the backend through ExpeditionRemote.
+## --online-email/--online-password sign in directly (QA); otherwise the login screen is shown.
+func _sign_in(url: String, wire: WireContract) -> bool:
+	var remote := RemoteSession.new(url, "")
+	add_child(remote)
+	var email := _option("--online-email=")
+	if email.is_empty():
+		var screen := LoginScreen.new(remote)
+		$UI.add_child(screen)
+		await screen.logged_in
+		screen.queue_free()
+	else:
+		var error := await remote.login(email, _option("--online-password="))
+		if not error.is_empty():
+			_startup_failure("Online sign-in failed (%s)." % error)
+			return false
+	_session = ExpeditionRemote.new(remote, wire)
+	add_child(_session)
+	return true
+
+
+func _option(prefix: String) -> String:
+	for flag: String in OS.get_cmdline_user_args():
+		if flag.begins_with(prefix):
+			return flag.trim_prefix(prefix)
+	return ""
 
 
 func _startup_failure(message: String) -> void:

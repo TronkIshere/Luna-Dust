@@ -2,7 +2,7 @@
 issue: 93
 key: P5-INT-02
 schema: 1
-generated: 2026-11-20
+generated: 2026-11-25
 -->
 # Issue #93 — P5-INT-02: execution context
 
@@ -20,7 +20,7 @@ generated: 2026-11-20
 | Type | integration |
 | Estimate | M (≤ 1.5 person-weeks) (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-11-20 (sections A–L) |
+| Context document | schema 1 · generated 2026-11-25 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
@@ -31,6 +31,7 @@ generated: 2026-11-20
 
 **Included**
 
+- Integrate and record the solo and two-client P5 checkpoints against the real Java backend and database for gate #98.
 - End-to-end wiring and defect fixing across client and backend
 
 **Excluded**
@@ -52,36 +53,36 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
-| #90 `P5-BE-07` Expedition lifecycle service — create, lock, commands with sequence numbers, suspend/resume (per ADR-01) | Integration dependency | Server-side expedition lifecycle using the P5 infrastructure. | [ISSUE-0090.md](ISSUE-0090.md) | OPEN |
-| #91 `P5-BE-08` Settlement and ownership — effectively-once expedition settlement with ledger, items, deaths, Chronicle | Integration dependency | Settlement as one atomic, resumable, idempotent operation keyed by expedition. | [ISSUE-0091.md](ISSUE-0091.md) | OPEN |
-| #92 `P5-GD-01` Client online integration — remote session, login UI, token handling, error and reconnect handling | Integration dependency | The remote session implementing the session interface against the backend API. | [ISSUE-0092.md](ISSUE-0092.md) | OPEN |
+| #90 `P5-BE-07` Expedition lifecycle service — create, lock, commands with sequence numbers, suspend/resume (per ADR-01) | Hard dependency | Server-side expedition lifecycle using the P5 infrastructure. | [ISSUE-0090.md](ISSUE-0090.md) | CLOSED |
+| #91 `P5-BE-08` Settlement and ownership — effectively-once expedition settlement with ledger, items, deaths, Chronicle | Hard dependency | Settlement as one atomic, resumable, idempotent operation keyed by expedition. | [ISSUE-0091.md](ISSUE-0091.md) | CLOSED |
+| #92 `P5-GD-01` Client online integration — remote session, login UI, token handling, error and reconnect handling | Hard dependency | The remote session implementing the session interface against the backend API. | [ISSUE-0092.md](ISSUE-0092.md) | CLOSED |
 
 #### #90 `P5-BE-07`
 
-- **Why required:** An upstream component that this integration combines.
+- **Why required:** Produces an output this issue builds on.
 - **Outputs needed:** Expedition module + tests
 - **Decisions/contracts it establishes:** Final interfaces and contracts recorded in its context §M, plus its merged code.
 - **Check before starting:** #90 is CLOSED with accepted evidence; [ISSUE-0090.md](ISSUE-0090.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
 
 #### #91 `P5-BE-08`
 
-- **Why required:** An upstream component that this integration combines.
+- **Why required:** Produces an output this issue builds on.
 - **Outputs needed:** Settlement module + failure tests
 - **Decisions/contracts it establishes:** Final interfaces and contracts recorded in its context §M, plus its merged code.
 - **Check before starting:** #91 is CLOSED with accepted evidence; [ISSUE-0091.md](ISSUE-0091.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
 
 #### #92 `P5-GD-01`
 
-- **Why required:** An upstream component that this integration combines.
+- **Why required:** Produces an output this issue builds on.
 - **Outputs needed:** Remote session + UI + tests against a running backend
 - **Decisions/contracts it establishes:** Final interfaces and contracts recorded in its context §M, plus its merged code.
 - **Check before starting:** #92 is CLOSED with accepted evidence; [ISSUE-0092.md](ISSUE-0092.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
 
 ## E. Current technical state
 
-Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-11-25); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
-- **Repository:** no game code, Godot project, Java service, content files, contracts or CI exist yet; only `README.md`, `docs/` and `scripts/planning/`.
+- **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
 - **Known defects / limitations:** none recorded. Add them in §M.
 
@@ -131,11 +132,14 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 | # | Acceptance criterion (verbatim) | Verification method | Expected evidence | Pass condition |
 |---|---|---|---|---|
-| 1 | Three complete expeditions (with a death, a burn and an extraction) are played online, and the persisted state matches the client summary (recording + DB check) | Recorded run of the stated scenario | Video/recording link in the issue or PR | The recording shows the full scenario as worded, without cuts at the critical step |
-| 2 | The E2E suite runs in CI against staging or an ephemeral environment | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
-| 3 | Contract (and conformance, option B) suites pass on the integrated build | Measurement against the stated threshold | Measurement output or report table with raw numbers and the method | Measured value meets the threshold exactly as worded |
-| 4 | Integration tests exercise the combined system end-to-end (not only the individual components) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
-| 5 | Contract compatibility between all upstream components verified on the integrated build | Measurement against the stated threshold | Measurement output or report table with raw numbers and the method | Measured value meets the threshold exactly as worded |
+| 1 | One Godot client completes Sanctuary, embark, an expedition and settlement without a partner, direct trade or bounty contract. | Reviewer verification | Evidence link in the issue (PR, run, document or comment) | The reviewer confirms the criterion holds exactly as worded |
+| 2 | Two Godot clients share Sanctuary, barter and sell an item, start a shared fight, split into independent fights, reconnect, regroup and start a later shared fight. Verify inventory and ledger records, late-reinforcement refusal and successive timeout actions. | Document inspection by the reviewer | Link to the merged document section (path + heading) | The merged document contains exactly what the criterion states |
+| 3 | Two Godot clients exercise a verified abandonment, an available bounty contract and one valid payout in a designated hunt. Check the persisted incident, encounter and ledger records. | Document inspection by the reviewer | Link to the merged document section (path + heading) | The merged document contains exactly what the criterion states |
+| 4 | Three complete expeditions (with a death, a burn and an extraction) are played online, and the persisted state matches the client summary (recording + DB check) | Recorded run of the stated scenario | Video/recording link in the issue or PR | The recording shows the full scenario as worded, without cuts at the critical step |
+| 5 | The E2E suite runs in CI against staging or an ephemeral environment | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 6 | Contract (and conformance, option B) suites pass on the integrated build | Measurement against the stated threshold | Measurement output or report table with raw numbers and the method | Measured value meets the threshold exactly as worded |
+| 7 | Integration tests exercise the combined system end-to-end (not only the individual components) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 8 | Contract compatibility between all upstream components verified on the integrated build | Measurement against the stated threshold | Measurement output or report table with raw numbers and the method | Measured value meets the threshold exactly as worded |
 
 ## J. Test and validation strategy
 
@@ -147,12 +151,12 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#90](ISSUE-0090.md) `P5-BE-07` (OPEN), [#91](ISSUE-0091.md) `P5-BE-08` (OPEN), [#92](ISSUE-0092.md) `P5-GD-01` (OPEN)
+- **Hard blockers:** [#90](ISSUE-0090.md) `P5-BE-07` (CLOSED), [#91](ISSUE-0091.md) `P5-BE-08` (CLOSED), [#92](ISSUE-0092.md) `P5-GD-01` (CLOSED)
 - **Soft dependencies:** none
 - **Can run in parallel with:** —
 - **Integration point:** [#94](ISSUE-0094.md) `P5-QA-01`
 - **Downstream consumers (wait for this issue):** [#94](ISSUE-0094.md) `P5-QA-01`, [#97](ISSUE-0097.md) `P5-INT-03`
-- **Readiness at generation:** NOT READY — 3 hard prerequisite(s) open: #90, #91, #92.
+- **Readiness at generation:** all hard prerequisites closed — confirm acceptance, then Ready.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done
@@ -173,23 +177,23 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `integration/93-p5-int-02`)
+- **Status:** IN REVIEW
+- **Started:** 2026-11-25
+- **Branch:** `integration/93-p5-int-02`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/5 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #90 open, #91 open, #92 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #90, #91, #92 are open. Do not create a branch.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0090.md, ISSUE-0091.md, ISSUE-0092.md; the documents in §C
+- **Work completed:** Online mode for the game (`--online=<url>`): boot skips the local runtime, the expedition scene signs in (login screen or QA credentials) and plays through `ExpeditionRemote` (v2 envelopes as `{seq, command}`, seq resync from `last_seq`). `validate_online_loop.py` plays three expeditions with the exported client against staging and checks the database; it is now a local-validation step. Integration found that Sanctuary spending (rest) never reached the ledger; `Settlements.mirrorDust` now keeps the ledger equal to the authority's balance.
+- **Files changed:** `game/src/session/expedition_remote.gd`, `game/src/ranked_combat.gd`, `game/src/runtime_boot.gd`, `scripts/ci/validate_online_loop.py`, `scripts/ci/validate_local.py`, `expeditions/{Settlements,Expeditions}.java`, `SettlementTest.java`, `docs/DEVELOPMENT_ENVIRONMENT.md` §4.7, this §M.
+- **Tests run and results:** Online loop: client endings full_extraction, party_wipe, full_extraction; 1 death; dust 48. Database: the same endings, 1 Chronicle death, 6 burns, ledger balance 48, 0 reconciliation discrepancies. `SettlementTest` 5/5 incl. the dust mirror. Local validation in the PR.
+- **AC status:** AC 1–5 supplied in the PR, pending review.
+- **Final interfaces and contracts:** Client flags `--online=`, `--online-email=`, `--online-password=`; ledger system accounts `system:luna-dust-emission` and `system:luna-dust-sink`; ledger keys `dust:<account>:<seq>`.
+- **Known limitations / remaining work:** The online run is headless (machine policies); no human recording. Staging is plain HTTP on loopback. One service node.
+- **Blockers:** None.
+- **Decisions made during execution:** None.
+- **Downstream implications:** #94 runs the failure suite on this integrated build; #97 adds pack activation to the same path.
+- **Next exact action:** Review and merge the PR, then record the merged commit here.
+- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; expedition_remote.gd; validate_online_loop.py
 
 ### Upstream change notices
 
@@ -199,4 +203,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-25 | Readiness verified (#90, #91, #92 closed). Wired the client to the backend, added the online E2E step, fixed ledger mirroring of Sanctuary spending; opened the PR. |

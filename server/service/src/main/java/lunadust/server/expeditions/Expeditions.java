@@ -102,6 +102,7 @@ public class Expeditions {
                     Map<String, Object> reply = host.authority.reply(request);
                     host.lastSeq = seq;
                     settlements.project(account, reply);  // same transaction: settles exactly once with the command
+                    settlements.mirrorDust(account, seq, reply);
                     return new StoredResponse(200, ContentJson.write(reply));
                 });
             }
