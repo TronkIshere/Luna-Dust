@@ -16,6 +16,23 @@ var _flicker_enabled := true
 var _camera_moved := false
 var _flashed_target: AnimatedSprite2D
 var _target_color := Color.WHITE
+var _closeups_enabled := true
+var _closeup: CanvasLayer
+var _closeup_root: Control
+var _closeup_actor: AnimatedSprite2D
+var _closeup_target: AnimatedSprite2D
+var _closeup_number: Label
+
+const CLOSEUP_SIZE := Vector2(640, 360)
+const CLOSEUP_HEIGHT := 210.0
+const BLUR_SHADER := """
+shader_type canvas_item;
+uniform sampler2D screen : hint_screen_texture, filter_linear_mipmap;
+void fragment() {
+	vec3 blurred = textureLod(screen, SCREEN_UV, 3.0).rgb;
+	COLOR = vec4(blurred * 0.45, 1.0);
+}
+"""
 
 
 func attach(queue: PresentationQueue, units: Dictionary[String, AnimatedSprite2D], camera: Camera2D,
@@ -41,6 +58,10 @@ func set_shake_enabled(enabled: bool) -> void:
 		_reset_camera()
 
 
+func set_closeups_enabled(enabled: bool) -> void:
+	_closeups_enabled = enabled
+
+
 func set_flicker_enabled(enabled: bool) -> void:
 	_flicker_enabled = enabled
 	if not enabled:
@@ -52,6 +73,8 @@ func _show_action(event: Dictionary) -> Tween:
 		return null
 	var actor: AnimatedSprite2D = _units.get(event.get("actor_id", ""))
 	var target: AnimatedSprite2D = _units.get(event.get("target_id", ""))
+	if _closeups_enabled and _opposed(actor, target):
+		return _show_closeup(event, actor, target)
 	_play(actor, &"attack")
 	var timeline := create_tween()
 	if target == null or int(event.get("hp_delta", 0)) >= 0:
@@ -66,6 +89,101 @@ func _show_action(event: Dictionary) -> Tween:
 	timeline.tween_callback(_reset_flash)
 	timeline.tween_method(_float_number, 3.0, 12.0, 0.21)
 	return timeline
+
+
+## An attack between the two sides: both fighters appear large at once over a blurred arena.
+## A party attacker slides right and an enemy attacker slides left, then the target reacts.
+func _show_closeup(event: Dictionary, actor: AnimatedSprite2D, target: AnimatedSprite2D) -> Tween:
+	_ensure_closeup()
+	var party_attacks := actor.global_position.x < target.global_position.x
+	var delta := int(event.get("hp_delta", 0))
+	var missed: bool = event.get("result", "") == "miss"
+	_dress(_closeup_actor, actor)
+	_dress(_closeup_target, target)
+	var floor_y := CLOSEUP_SIZE.y * 0.5 + CLOSEUP_HEIGHT * 0.5 - 20.0
+	var actor_from := Vector2(110.0 if party_attacks else 530.0, floor_y)
+	var actor_to := Vector2(250.0 if party_attacks else 390.0, floor_y)
+	var target_at := Vector2(440.0 if party_attacks else 200.0, floor_y)
+	_closeup_actor.position = actor_from
+	_closeup_target.position = target_at
+	_closeup_number.text = "Miss" if missed else (str(delta) if delta != 0 else "")
+	_closeup_number.hide()
+	_closeup_root.position = Vector2.ZERO
+	_closeup.show()
+	_play(_closeup_actor, &"attack")
+	_play(_closeup_target, &"idle")
+	_play(actor, &"attack")
+	var timeline := create_tween()
+	timeline.tween_property(_closeup_actor, "position", actor_to, 0.2).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
+	timeline.tween_callback(_closeup_impact.bind(target_at, missed or delta >= 0))
+	if _shake_enabled and not missed and delta < 0:
+		for offset: Vector2 in [Vector2(9, -6), Vector2(-8, 5), Vector2(6, 4), Vector2(-4, -3), Vector2.ZERO]:
+			timeline.tween_property(_closeup_root, "position", offset, 0.035)
+	timeline.tween_interval(0.42)
+	timeline.tween_callback(_closeup.hide)
+	return timeline
+
+
+func _closeup_impact(target_at: Vector2, harmless: bool) -> void:
+	if not harmless:
+		_play(_closeup_target, &"hit")
+		if _flicker_enabled:
+			_closeup_target.self_modulate = Color(1.0, 0.55, 0.47)
+	_closeup_number.position = target_at + Vector2(-40, -CLOSEUP_HEIGHT - 10)
+	_closeup_number.visible = not _closeup_number.text.is_empty()
+
+
+func _dress(big: AnimatedSprite2D, unit: AnimatedSprite2D) -> void:
+	big.sprite_frames = unit.sprite_frames
+	big.flip_h = unit.flip_h
+	big.modulate = unit.modulate
+	big.self_modulate = Color.WHITE
+	big.offset = Vector2(0, -48)
+	var frame_height := 96.0
+	if unit.sprite_frames != null and unit.sprite_frames.has_animation(&"idle"):
+		frame_height = unit.sprite_frames.get_frame_texture(&"idle", 0).get_size().y
+	big.scale = Vector2.ONE * (CLOSEUP_HEIGHT / frame_height)
+
+
+func _opposed(actor: AnimatedSprite2D, target: AnimatedSprite2D) -> bool:
+	if actor == null or target == null or actor == target:
+		return false
+	var sides := {}
+	for unit: AnimatedSprite2D in _units.values():
+		sides[unit] = unit.flip_h
+	return sides.get(actor) != sides.get(target)
+
+
+func _ensure_closeup() -> void:
+	if _closeup != null:
+		return
+	_closeup = CanvasLayer.new()
+	_closeup.layer = 5
+	add_child(_closeup)
+	var blur := ColorRect.new()
+	blur.size = CLOSEUP_SIZE
+	blur.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var shader := Shader.new()
+	shader.code = BLUR_SHADER
+	var material := ShaderMaterial.new()
+	material.shader = shader
+	blur.material = material
+	_closeup.add_child(blur)
+	_closeup_root = Control.new()
+	_closeup_root.size = CLOSEUP_SIZE
+	_closeup_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_closeup.add_child(_closeup_root)
+	_closeup_target = AnimatedSprite2D.new()
+	_closeup_actor = AnimatedSprite2D.new()
+	_closeup_root.add_child(_closeup_target)
+	_closeup_root.add_child(_closeup_actor)
+	_closeup_number = Label.new()
+	_closeup_number.add_theme_font_size_override("font_size", 34)
+	_closeup_number.add_theme_color_override("font_color", Color(1.0, 0.86, 0.62))
+	_closeup_number.add_theme_constant_override("outline_size", 6)
+	_closeup_number.add_theme_color_override("font_outline_color", Color(0.12, 0.05, 0.05))
+	_closeup_root.add_child(_closeup_number)
+	_closeup.hide()
 
 
 func _impact(actor: AnimatedSprite2D, target: AnimatedSprite2D, delta: int) -> void:
@@ -141,6 +259,8 @@ func _apply_pose(event: Dictionary) -> void:
 				_sparks = null
 			_reset_camera()
 			_reset_flash()
+			if _closeup != null:
+				_closeup.hide()
 		"unit_died":
 			var unit: AnimatedSprite2D = _units.get(event.get("unit_id", ""))
 			if unit != null and unit.sprite_frames != null and unit.sprite_frames.has_animation(&"death"):

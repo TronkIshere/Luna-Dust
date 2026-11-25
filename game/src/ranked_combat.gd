@@ -57,6 +57,7 @@ var _playtest_log: PlaytestLog
 var _extraction_prompt: Dictionary = {}
 ## Events of the last accepted command, for QA drivers that observe outcomes they cannot see on screen.
 var last_events: Array = []
+var _closeups: CheckButton
 
 
 func _ready() -> void:
@@ -457,6 +458,12 @@ func _build_settings() -> void:
 	brightness.show()
 	_hud.shake.reparent(rows)
 	_hud.flicker.reparent(rows)
+	_closeups = CheckButton.new()
+	_closeups.text = "Attack close-ups"
+	_closeups.tooltip_text = "Show both fighters large, over a blurred arena, on each attack"
+	_closeups.button_pressed = true
+	_closeups.toggled.connect(_feedback.set_closeups_enabled)
+	rows.add_child(_closeups)
 	if _stress != null:
 		_stress.plain.reparent(rows)
 	var close := Button.new()
@@ -475,11 +482,13 @@ func _load_settings() -> void:
 		_brightness.value = float(saved.get_value("display", "brightness", 1.0))
 		_hud.shake.button_pressed = bool(saved.get_value("motion", "shake", true))
 		_hud.flicker.button_pressed = bool(saved.get_value("motion", "flicker", true))
+		_closeups.button_pressed = bool(saved.get_value("motion", "closeups", true))
 		if _stress != null:
 			_stress.plain.button_pressed = bool(saved.get_value("display", "plain_warning", false))
 	_brightness.value_changed.connect(_save_settings.unbind(1))
 	_hud.shake.toggled.connect(_save_settings.unbind(1))
 	_hud.flicker.toggled.connect(_save_settings.unbind(1))
+	_closeups.toggled.connect(_save_settings.unbind(1))
 	if _stress != null:
 		_stress.plain.toggled.connect(_save_settings.unbind(1))
 
@@ -489,6 +498,7 @@ func _save_settings() -> void:
 	saved.set_value("display", "brightness", _brightness.value)
 	saved.set_value("motion", "shake", _hud.shake.button_pressed)
 	saved.set_value("motion", "flicker", _hud.flicker.button_pressed)
+	saved.set_value("motion", "closeups", _closeups.button_pressed)
 	if _stress != null:
 		saved.set_value("display", "plain_warning", _stress.plain.button_pressed)
 	if saved.save(SETTINGS_PATH) != OK:
