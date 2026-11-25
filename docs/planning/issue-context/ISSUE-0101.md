@@ -165,22 +165,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `docs/101-p6-dec-32`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/4 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
+- **Status:** DONE
+- **Started:** 2026-11-26
+- **Branch:** `docs/101-p6-dec-32`
+- **PR:** docs PR from `docs/101-p6-dec-32`, closes #101
+- **Last verified commit:** `9303e7a` (origin/master at branch time)
+- **Merged commit:** squash merge of that PR into master (SHA in the closing comment on #101)
+- **Work completed:** The owner's Lore Bible was imported verbatim to docs/canon/LORE_BIBLE_CANTO_I.md (29 sections, 56 tables, lists, code blocks) with a stdlib converter, scripts/canon/docx_to_md.py. The converter's --check mode compares the raw .docx text with the Markdown section by section. A header states the canon tier and precedence, and an **errata table E-1…E-13** lists every place the 2026-11-26 rulings (D-37…D-47) change the Lore Bible. D-32 is marked Decided (issuecomment-7170867789). WORLD_AND_CANTOS §3 is no longer PROPOSED, and §3.2 points to the Canon Bible.
+- **Files changed:** docs/canon/LORE_BIBLE_CANTO_I.md (new), docs/canon/IMPORT_CHECK.md (new), scripts/canon/docx_to_md.py (new), docs/OPEN_QUESTIONS_AND_DECISIONS.md, docs/WORLD_AND_CANTOS.md, this document
+- **Tests run and results:** `python scripts/canon/docx_to_md.py --check ../Lore_Bible_Canto1.docx docs/canon/LORE_BIBLE_CANTO_I.md`: 29 sections, 0 differences (docs/canon/IMPORT_CHECK.md). `issue_context.py check --offline`: 0 errors. `anthropic-skills:docx`: pandoc is unavailable, so the XML was parsed directly as the skill describes. `/consistency-check`: NOT ASSESSED (no entity registry); the errata places were found by grepping the imported text for each ruling's terms (other game names, 480×270, 120–144, 56 px, 3-expression portraits, the four-skill kits, infection levels, the player-death costs, unnamed knight and priestess).
+- **AC status:** 3/3 verified: (1) the import matches the .docx section by section (IMPORT_CHECK.md, 0 differences); (2) the errata list every place the 2026-11-26 rulings change it (E-1…E-13, with passages named per ruling); (3) the owner decided D-32 (approval comment on #101, P6 plan §11).
+- **Final interfaces and contracts:** **Canon source:** `docs/canon/LORE_BIBLE_CANTO_I.md`. The owner's text sits below its first H1 and must not be edited. Corrections go into the errata table at the top. **Precedence:** GitHub issue > OPEN_QUESTIONS > CANTO_I_PRODUCTION_SPEC > GDD > Lore Bible text; the errata apply the D-rows. **Section references** (e.g. 'Lore XIII-G', 'XVIII §6', 'q57') mean its Phần/Phụ lục headings and numbered **Câu** entries. **Re-import:** `python scripts/canon/docx_to_md.py <docx> body.md`, then prepend the header and errata and rerun `--check`. Items marked *(gợi ý)* or *(đề xuất)* are proposals until the owner confirms them (NAR-01 drafts, owner review batched at #116).
+- **Known limitations / remaining work:** The .docx itself is not committed; it stays at D:/MiniProject/Lore_Bible_Canto1.docx. The byline is kept verbatim as part of the owner's text. Proposal-marked names (e.g. Root-Mother working names) still need NAR-01.
 - **Blockers:** #7 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #7 are open. Do not create a branch.
+- **Decisions made during execution:** (1) The errata were written in English (the repo language), with Vietnamese terms quoted. (2) The converter was committed so the diff check can be reproduced; no pandoc dependency was added.
+- **Downstream implications:** #102 can record D-32 as done. #103 NAR-01 and every narrative and art issue cite this file with its errata.
+- **Next exact action:** None. Closed.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0007.md; the documents in §C
 
 ### Upstream change notices
@@ -191,4 +191,5 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-26 | Started under the owner's 2026-11-26 delegation (P6 plan §11). |
+| 2026-11-26 | Imported the Lore Bible with errata E-1…E-13, recorded D-32, section check 0 differences. |

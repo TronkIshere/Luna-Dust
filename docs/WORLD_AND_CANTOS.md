@@ -34,7 +34,7 @@ Candidate regions from the original concept (**not assigned to any Canto**): *Fo
 
 ---
 
-## 3. Canon and continuity rules [A] (PROPOSED, D-32)
+## 3. Canon and continuity rules [A] (D-32, decided 2026-11-26)
 
 Episodic releases and a live World Director can easily produce contradictions. These rules prevent that.
 
@@ -48,7 +48,7 @@ Episodic releases and a live World Director can easily produce contradictions. T
 | **Player history** | Individual companies' deeds, deaths, and Chronicles | Systems | Never canon. Recorded as *history* (memorials, records). |
 
 ### 3.2 Continuity practices
-- **Canon Bible:** a team-owned living document (format is the team's choice) listing core truths, what each Canto revealed, and open mysteries. It is the single reference for writers and the World Director.
+- **Canon Bible:** a team-owned living document listing core truths, what each Canto revealed, and open mysteries. It is the single reference for writers and the World Director. For Canto I it is the owner's Lore Bible, imported verbatim to [canon/LORE_BIBLE_CANTO_I.md](canon/LORE_BIBLE_CANTO_I.md). Rulings that change it are recorded as errata at its top, never as silent edits. The owner canonises (D-32).
 - **Mystery ledger:** every major question has an entry: who knows the answer internally, when (which Canto) it is planned to be developed, and what has been shown so far. **Each Canto should develop at least one existing question and open at least one new one.**
 - **Unreliable sources:** in-world texts may contradict each other. This gives future Cantos room to reinterpret without retconning.
 - **Stable content IDs:** a released location, NPC, item, or enemy ID is never reused for something else (save compatibility, TECHNICAL_ARCHITECTURE §4).

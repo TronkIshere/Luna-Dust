@@ -1,0 +1,36 @@
+# Lore Bible import check (#101)
+
+Command: `python scripts/canon/docx_to_md.py --check Lore_Bible_Canto1.docx docs/canon/LORE_BIBLE_CANTO_I.md` (2026-11-26). The source side is the raw `w:t` text of every paragraph and table cell in the .docx, split at its headings. The Markdown side has its markup stripped. Each section is compared after whitespace normalisation.
+
+```
+OK   01 Lore Bible – Trả lời đầy đủ (Canto 1)  (193 chars)
+OK   02 Phần I: Tầm nhìn và bản sắc (câu 1–6)  (1221 chars)
+OK   03 Phần II: Bối cảnh thế giới (câu 7–15)  (6767 chars)
+OK   04 Phần III: Lịch sử và các biến cố (câu 16–23)  (7838 chars)
+OK   05 Phần III (tiếp): câu 22, 23  (1067 chars)
+OK   06 Phần IV: Chủng tộc và nền văn minh (câu 24–30)  (6189 chars)
+OK   07 Phần V: Thần thoại, phép thuật và sức mạnh (câu 31–38)  (3286 chars)
+OK   08 Phần VI: Phe phái và xung đột (câu 39–47)  (3977 chars)
+OK   09 Phần VII: Nhân vật chính và nhân vật lịch sử (câu 48–55)  (1371 chars)
+OK   10 Phần VIII: NPC và hệ thống nhân vật (câu 56, 62–65)  (1972 chars)
+OK   11 Phần IX: Cốt truyện chính và nhánh (câu 66–73)  (2488 chars)
+OK   12 Phần X: Người chơi và quyền viết lịch sử (câu 74–84)  (3561 chars)
+OK   13 Phần XI: Sinh vật, quái vật và mối đe dọa (câu 85–91)  (2521 chars)
+OK   14 Phần XII: Văn hóa, xã hội và đời sống (câu 92–99)  (2858 chars)
+OK   15 Phần XIII: Định hướng nghệ thuật và asset (câu 100–108, phụ lục XIII A  (6070 chars)
+OK   16 Phụ lục XIII A: Bảng màu thống nhất  (2996 chars)
+OK   17 Phụ lục XIII B: Asset chế độ khám phá và thị trấn (phong cách Fear & H  (1017 chars)
+OK   18 Phụ lục XIII C: Asset chế độ chiến đấu theo lượt (phong cách Darkest D  (1492 chars)
+OK   19 Phụ lục XIII D: Đội hình và giao diện chiến đấu  (1017 chars)
+OK   20 Phụ lục XIII E: Hiệu ứng khi trúng đòn và tung chiêu  (782 chars)
+OK   21 Phụ lục XIII F: Kỹ năng cụ thể cho từng nhân vật (gợi ý)  (865 chars)
+OK   22 Phụ lục XIII G: Thông số pixel art (đề xuất)  (1348 chars)
+OK   23 Phụ lục XIII H: Đặc tả asset nhân vật khi render bằng AI  (6141 chars)
+OK   24 Phụ lục XIII I: Assets môi trường, dinh thự và phòng sinh ngẫu nhiên  (8579 chars)
+OK   25 Phụ lục XIII J: Tăng độ chi tiết và tỉ lệ generate thành công  (10213 chars)
+OK   26 Phần XIV–XV: Phát triển lâu dài và câu hỏi tổng kết (câu 109–122)  (4069 chars)
+OK   27 Phần XVI: Giải quyết các điểm mâu thuẫn (quyết định thiết kế)  (6888 chars)
+OK   28 Phần XVII: Truyện mở đầu Canto 1: Người Tỉnh Dậy  (8824 chars)
+OK   29 Phần XVIII: Canto 1 mở đầu, hướng dẫn chơi (tàn tích, thoát map, về ba  (16578 chars)
+29 sections, 0 differences
+```
