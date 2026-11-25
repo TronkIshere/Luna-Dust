@@ -213,7 +213,7 @@ Synchronised from the GitHub issue:
 - **Blockers:** #100 open, #101 open
 - **Decisions made during execution:** —
 - **Downstream implications:** —
-- **Next exact action:** Draft docs/canon/CANTO_I_PLAN.md on the WORLD_AND_CANTOS §5.2 template with /team-narrative; visual cards with /asset-spec.
+- **Next exact action:** Draft docs/canon/CANTO_I_PLAN.md written by the writer agent (uncommitted→committed as WIP). Next: review it, address agent concerns (Tidewarden grotto placement, #D9A441 palette gap, playtime 60–67 min, ITM_010/011), link from WORLD_AND_CANTOS §5.3, post technical-requirements review comment, /asset-spec pass, PR.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0100.md, ISSUE-0101.md; the documents in §C
 
 ### Upstream change notices
@@ -225,3 +225,4 @@ Synchronised from the GitHub issue:
 | Date | Session summary |
 |---|---|
 | 2026-11-26 | Started under the owner's 2026-11-26 delegation (P6 plan §11). |
+| 2026-11-26 | WIP: writer agent drafted CANTO_I_PLAN.md (renames: Maddened Merfolk, Dust-Drowned Miner; keepers Corwin, Marta, Sister Ines, Odo, Pell; ledger M-01…M-12). |
