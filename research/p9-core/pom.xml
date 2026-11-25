@@ -1,0 +1,20 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>luna.research</groupId><artifactId>p9-core-spike</artifactId><version>1</version>
+  <properties>
+    <maven.compiler.release>25</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+  </properties>
+  <dependencies>
+    <dependency><groupId>com.mmorrell</groupId><artifactId>solanaj</artifactId><version>1.28.0</version></dependency>
+  </dependencies>
+  <build>
+    <sourceDirectory>.</sourceDirectory>
+    <plugins>
+      <plugin><groupId>org.codehaus.mojo</groupId><artifactId>exec-maven-plugin</artifactId><version>3.5.1</version>
+        <configuration><executable>java</executable><arguments><argument>-classpath</argument><classpath/>
+          <argument>CoreSpike</argument><argument>${rpc}</argument><argument>${authority}</argument></arguments></configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>
