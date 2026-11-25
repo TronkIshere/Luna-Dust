@@ -231,6 +231,12 @@
             },
             "member_id": {
               "$ref": "#/$defs/id"
+            },
+            "initiative": {
+              "enum": [
+                "party",
+                "enemy"
+              ]
             }
           },
           "required": [

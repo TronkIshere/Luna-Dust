@@ -154,6 +154,12 @@ public final class ExplorationTest {
         var watch = step(fightRules, fightRules.start(11, 80, 6, List.of(SCOUT, GUARD), supplies), FORWARD).state();
         reject(fightRules, watch, new Approach("scout", true), "encounter_unavoidable");
         var fighting = step(fightRules, watch, new Approach("scout", false)).state();
+        // #257: a real-time strike or catch decides the opening without the detection roll.
+        require(step(fightRules, watch, new Approach("scout", false, Initiative.PARTY)).state().pendingEncounter().opening()
+                == RankedBattle.Opening.ADVANTAGE, "Striking the foe first opens with advantage");
+        require(step(fightRules, watch, new Approach("scout", false, Initiative.ENEMY)).state().pendingEncounter().opening()
+                == RankedBattle.Opening.SURPRISED, "A foe that catches the party opens surprised");
+        reject(fightRules, watch, new Approach("scout", true, Initiative.PARTY), "encounter_unavoidable");
         var extraLoot = new ArrayList<>(fighting.pack());
         extraLoot.add(new PackItem("forged", ItemKind.FOUND_LOOT));
         reject(fightRules, fighting, new ResolveBattle(BattleOutcome.VICTORY, fighting.party(),

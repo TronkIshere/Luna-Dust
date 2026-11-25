@@ -121,6 +121,13 @@ func _run() -> void:
 	arena.apply_event({"type": "rank_changed", "unit_id": "knight_1", "from_rank": 1, "to_rank": 2})
 	check(arena.unit_position("knight_1") == RankedArena.footprint_center("party", 2, 2),
 		"An authoritative rank event moves the entire two-slot footprint")
+	arena.set_lighting(90, 1.0)
+	var bright := arena.ambient_color()
+	arena.set_lighting(10, 1.0)
+	var pitch := arena.ambient_color()
+	check(RankedArena.light_band(76) == "bright" and RankedArena.light_band(51) == "dim"
+		and RankedArena.light_band(26) == "dark" and RankedArena.light_band(25) == "pitch", "Light bands follow the GDD thresholds")
+	check(pitch.v < bright.v and pitch.b > pitch.r, "Pitch combat is darker than bright and keeps a cold blue cast")
 	print("Godot ranked combat: ", "PASS" if _failures == 0 else "FAIL")
 	quit(0 if _failures == 0 else 1)
 

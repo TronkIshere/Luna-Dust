@@ -15,7 +15,7 @@ const ACTION_LABELS := {
 }
 const PROMPTS := {
 	"none": "Walk or run to a doorway.", "curio": "Choose a member to search the curio. A suitable supply guarantees success.",
-	"trap": "Choose a member to handle the trap.", "encounter": "Choose a scout to approach or, if available, avoid the enemy.",
+	"trap": "Choose a member to handle the trap.", "encounter": "Walk up and press Space to strike first. If the foe catches you, it strikes first. Avoid tries to sneak past.",
 	"treasure": "Claim the treasure if you have space in the pack.", "camp": "Spend a ration to rest and use a camp skill.",
 	"authored_event": "Choose a member to investigate.", "objective": "Interact to complete the objective.",
 }
@@ -180,7 +180,7 @@ func set_input_locked(locked: bool) -> void:
 		slot.disabled = locked or index >= _pack.size()
 
 
-func request_action(action: String) -> Error:
+func request_action(action: String, initiative := "") -> Error:
 	if _input_locked:
 		return ERR_BUSY
 	if action not in _actions or action not in ACTION_LABELS:
@@ -191,6 +191,8 @@ func request_action(action: String) -> Error:
 		if member.is_empty():
 			return ERR_UNCONFIGURED
 		request["member_id"] = member
+	if action == "approach" and not initiative.is_empty():
+		request["initiative"] = initiative
 	if action == "interact" and _feature == "curio":
 		var supply := _selected_value(_options)
 		if not supply.is_empty():
@@ -244,7 +246,8 @@ func _select_slot(index: int) -> void:
 
 func _show_choices(member: String, option: String) -> void:
 	for action: String in _buttons:
-		_buttons[action].visible = action in _actions
+		# #257: the party approaches by walking into the foe in the room, so there is no Approach button.
+		_buttons[action].visible = action in _actions and action != "approach"
 	_members.visible = "interact" in _actions or "approach" in _actions or "avoid" in _actions or "camp" in _actions or "recover_gear" in _actions
 	_members.clear()
 	for value: Dictionary in _party:
