@@ -150,22 +150,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/257-p4-iter-01`)
-- **PR:** —
+- **Status:** BLOCKED
+- **Started:** 2026-11-25
+- **Branch:** `feature/257-p4-iter-01`
+- **PR:** Correction PR for the report addendum (does not close #257)
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/0 verified
+- **Work completed:** A per-policy check of the round-2 traces shows that the darkness and barber surgeon findings were machine-agent artifacts, and the owner decided [no tuning](https://github.com/TronkIshere/Luna-Dust/issues/257#issuecomment-7158983973). The P4 report §6 records the correction.
+- **Files changed:** `docs/planning/phases/evidence/P4_PLAYTEST_REPORT.md` (§4 ranks 2 and 3 withdrawn, §6 addendum).
+- **Tests run and results:** Trace re-aggregation by policy over 177 expeditions. `check_links.py` reports 0 broken links.
+- **AC status:** 2/4 verified. AC 1 and AC 2 are met by the check, with the owner's decision of no tuning. AC 3 (3 developer sessions) is pending. AC 4 runs to the 2026-12-02 time-box.
 - **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** none
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Run CLAUDE_SESSION_STARTUP.md for #257, confirm Ready, then create `feature/257-p4-iter-01`.
+- **Known limitations / remaining work:** The 3 developer sessions and the human G1 metrics.
+- **Blockers:** The owner plays 3 developer sessions on `p4-74-playtest-3` and shares the logs and sheets.
+- **Decisions made during execution:** Owner, 2026-11-25: no tuning. The GDD darkness and class numbers are kept.
+- **Downstream implications:** #78 waits for the human metrics in report §6.
+- **Next exact action:** When the sheets arrive, run `g1_metrics.py --session developer <log> <sheet> ... --markdown`, fill report §6, then close #257.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; no prerequisite contexts; the documents in §C
 
 ### Upstream change notices

@@ -47,8 +47,8 @@ Ranked by effect on the G1 decision. Estimates are provisional (OQ-32).
 | Rank | Change | Why | Estimate | Owner input |
 |---:|---|---|---|---|
 | 1 | Run people on `p4-74-playtest-3`: at least the 3 developer sessions ([checklist](P4_75_SESSIONS/DEVELOPER_SESSION.md)), plus the [#237](https://github.com/TronkIshere/Luna-Dust/issues/237) onboarding checks | M1a, M1b, M2 and M5 cannot be scored otherwise, and G1 needs them | S (3 sessions × 1 h, plus `g1_metrics.py`) | #77 decides whether to require it before the gate |
-| 2 | Re-tune stress from darkness | Darkness drives 53 % of breaks, and Fraying covers half of all deaths. That risks the "unfair" perception M5 measures | S (content data, then simulator bands) | Yes: the stress targets are design numbers |
-| 3 | Check barber surgeon survivability | Its death rate of 20.8 % is about 1.6 × the dustreader's. It feeds OQ-37 (3 or 4 classes) | S | Yes |
+| 2 | ~~Re-tune stress from darkness~~ (withdrawn, §6) | Darkness drives 53 % of breaks, and Fraying covers half of all deaths. That risks the "unfair" perception M5 measures | S (content data, then simulator bands) | Yes: the stress targets are design numbers |
+| 3 | ~~Check barber surgeon survivability~~ (done: not an outlier, §6) | Its death rate of 20.8 % is about 1.6 × the dustreader's. It feeds OQ-37 (3 or 4 classes) | S | Yes |
 | 4 | Simulator: a levelled-party mode for Hard and Hell | Hard and Hell risk for level-4+ parties is not measured ([P4_74 §7.1](P4_74_PLAYTEST_BUILD.md#71-retuning-random-formations-and-hp-by-tier)) | M | No |
 | 5 | Machine policy that recovers fallen gear | D-06 has no play evidence | S | No |
 | 6 | Fight length | The median is 4–5 rounds, against the GDD §11 band of 3–4. This follows from the owner's random 1–4 enemy fights | S | Yes: the band or the formations |
@@ -60,3 +60,38 @@ Ranked by effect on the G1 decision. Estimates are provisional (OQ-32).
 - Builds, bands and soak: [P4_74_PLAYTEST_BUILD.md](P4_74_PLAYTEST_BUILD.md).
 - Calculator: `scripts/ci/g1_metrics.py`, tested by `scripts/ci/test_g1_metrics.py`.
 - The aggregates in §3 come from the authoritative traces that each machine session writes (`trace-<n>.json`). Raw logs stay out of the repository (protocol §4.3).
+
+## 6. Iteration addendum (#257)
+
+**Correction, 2026-11-25.** Two §3 findings were artifacts of the machine agents. A per-policy breakdown of the same 177 round-2 traces shows this.
+
+**Darkness (D-03, D-04).** All darkness stress comes from the `linger` agent, which stays in the dark on purpose.
+
+| Agent policy | Expeditions | Darkness stress per expedition | Breaks: darkness / other |
+|---|---:|---:|---|
+| `linger` | 36 | 234.8 | 50 / 30 |
+| `fight` | 71 | 0 | 0 / 3 |
+| `retreat` | 36 | 0 | 0 / 11 |
+| `hold` | 34 | 0 | 0 / 0 |
+
+Darkness is 48.6 % of all stress gained, and every point of it comes from the choice to keep exploring at low light. This is the GDD rule that darkness is a choice with upside, working as designed. It is not excess stress.
+
+**Barber surgeon (OQ-37).** The `hold` agent stands until it dies, and it embarked the barber surgeon 18 times against 5–6 for each other class.
+
+| Class | All policies | Without `hold` |
+|---|---:|---:|
+| Barber surgeon | 47 / 226 (20.8 %) | 29 / 208 (13.9 %) |
+| Rogue | 19 / 113 (16.8 %) | 14 / 108 (13.0 %) |
+| Knight | 24 / 166 (14.5 %) | 18 / 160 (11.3 %) |
+| Dustreader | 13 / 101 (12.9 %) | 8 / 96 (8.3 %) |
+
+Without `hold`, the barber surgeon is in line with the rogue and is not an outlier.
+
+**Owner decision** ([#257](https://github.com/TronkIshere/Luna-Dust/issues/257#issuecomment-7158983973), 2026-11-25): **no tuning.** The GDD numbers stay: darkness +2 in Dark and +4 in Pitch, and the class stats. Change-list ranks 2 and 3 are withdrawn.
+
+The iteration is now:
+1. 3 developer sessions on `p4-74-playtest-3`, using the [checklist](P4_75_SESSIONS/DEVELOPER_SESSION.md).
+2. Re-score G1 with `g1_metrics.py --session developer <log> <sheet> ...`.
+3. Add the human metrics to this section.
+
+**Status:** waiting for the developer sessions.

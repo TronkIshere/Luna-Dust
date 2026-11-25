@@ -240,6 +240,8 @@ Consequence: a time-boxed P3/P4 repeat, [#257](https://github.com/TronkIshere/Lu
 
 The owner makes the final G1 call at the gate ([#78](https://github.com/TronkIshere/Luna-Dust/issues/78)). D-03…D-08 are confirmed, and stress numbers stay tunable. OQ-37 is resolved as 4 classes. [Approval](https://github.com/TronkIshere/Luna-Dust/issues/77#issuecomment-7158875052)
 
+**Amended 2026-11-25** ([#257](https://github.com/TronkIshere/Luna-Dust/issues/257#issuecomment-7158983973)): there is no tuning. The darkness and barber surgeon findings were machine-agent artifacts ([report §6](planning/phases/evidence/P4_PLAYTEST_REPORT.md#6-iteration-addendum-257)). The iteration is now the 3 developer sessions and the re-score.
+
 ### ADR-02 P1 decision record
 
 2026-11-23 · Project Owner. Use typed GDScript throughout the P1/P2 Godot client. A C# module requires a new recorded exception with measured benefit and supported export targets. [Approval](https://github.com/TronkIshere/Luna-Dust/issues/31#issuecomment-7107489158) · [Decision details](planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-02-decision-and-evidence)
