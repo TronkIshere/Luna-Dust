@@ -191,16 +191,16 @@ Synchronised from the GitHub issue:
 - **Started:** 2026-11-25
 - **Branch:** `feature/82-p5-be-01`
 - **PR:** —
-- **Last verified commit:** —
+- **Last verified commit:** `015de5f`, local validation 5/6 (Godot export templates missing on this machine)
 - **Merged commit:** —
 - **Work completed:** Maven multi-module build (`server/pom.xml`, Spring Boot 4.1.3 parent, Java 25) with the Maven Wrapper; `server/rules` as a framework-free Maven module in place; `server/service` Spring Boot app with `/actuator/health` (only exposed endpoint), problem+json errors, ECS structured logging and env-overridable non-secret config; Dockerfile (Temurin 25 JRE by digest, non-root) and `server/compose.staging.yml` local staging on 127.0.0.1:18080; new validation step that builds, tests, starts staging and requires health UP.
 - **Files changed:** `server/pom.xml`, `server/rules/pom.xml`, `server/service/**`, `server/compose.staging.yml`, `server/mvnw`, `server/mvnw.cmd`, `server/.mvn/wrapper/maven-wrapper.properties`, `scripts/ci/validate_local.py`, `scripts/ci/test_validate_local.py`, `docs/DEVELOPMENT_ENVIRONMENT.md` §1, §2, §4.7, `docs/planning/execution/GITHUB_WORKFLOW.md` §5.2, `.gitignore`, `.gitattributes`, this §M.
-- **Tests run and results:** `python scripts/ci/validate_local.py`: backend step PASS (`LunaDustServerTest` 4/4: health UP, 404 and 405 as problem+json, unexposed actuator endpoint 404; staging `GET /actuator/health` 200 UP); Java rules, docs and unit-test steps PASS (`BackendStepTest` 3/3); Godot step tests pass but the Windows export fails for missing export templates on this machine.
+- **Tests run and results:** `python scripts/ci/validate_local.py`: backend step PASS (`LunaDustServerTest` 4/4: health UP, 404 and 405 as problem+json, unexposed actuator endpoint 404; staging `GET /actuator/health` 200 UP); Java rules, docs and unit-test steps PASS (`BackendStepTest` 4/4); Godot step tests pass but the Windows export fails for missing export templates on this machine.
 - **AC status:** AC 1–6 supplied in the PR, pending review. "CI" means local validation (GITHUB_WORKFLOW §5.2); "staging" is the local Docker Compose staging.
 - **Final interfaces and contracts:** Build: `server/mvnw -B -ntp verify`. Service: `lunadust.server.LunaDustServer`, `GET /actuator/health`, errors as `application/problem+json`, port from `PORT`. Staging: `docker compose -f server/compose.staging.yml up -d --build` on 127.0.0.1:18080. No shared contract touched.
 - **Known limitations / remaining work:** No database or authentication (ADR-06/ADR-11 are not upstream; #83 and #84 add them). Staging is local, not hosted. `server/runtime` and the prototype package still build with `javac`. `mvnw` is untested on Linux in this session.
 - **Blockers:** None.
-- **Decisions made during execution:** Spring Boot 4.1.3 (the 4.2.0 line is newer than needed for a skeleton); staging is local Docker Compose under the owner's decision recorded in the PR.
+- **Decisions made during execution:** Spring Boot 4.1.3. Staging is local Docker Compose, recorded on the owner's behalf by a team member under delegation. [Decision](https://github.com/TronkIshere/Luna-Dust/issues/82#issuecomment-7156916843)
 - **Downstream implications:** #83 adds PostgreSQL, Flyway and Testcontainers to `server/service` and extends the staging compose with a database; #84 adds Spring Security. Feature packages go under `lunadust.server`.
 - **Next exact action:** Review and merge the PR, then record the merged commit here.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; DEVELOPMENT_ENVIRONMENT §4.7; the ADR-08 record
