@@ -118,7 +118,8 @@ public final class SettlementRuntimeTest {
                 "A real recovery must appear on the wire");
         var ending = session.reply(command(id, revision, Map.of("type", "desperate_retreat")));
         var receipt = asMap(asMap(ending.get("view")).get("settlement"));
-        require(((List<?>) receipt.get("deaths")).size() == 1 && ((List<?>) receipt.get("recovered_gear")).size() == 1
+        // Each fallen member leaves a weapon and armour; the fight may claim more than one.
+        require(((List<?>) receipt.get("deaths")).size() == fallen.size() / 2 && ((List<?>) receipt.get("recovered_gear")).size() == 1
                 && ((List<?>) receipt.get("burns")).size() == fallen.size() - 1,
                 "Retreat memorializes the dead, saves recovered gear, and burns the rest");
         System.out.println("PASS real ranked death, victory, gear recovery and retreat tombstones (full-pack rule: ExpeditionConsequencesTest)");

@@ -755,15 +755,20 @@ func _log_accepted(command: Dictionary, events: Array, view: Dictionary) -> void
 	if command["type"] == "desperate_retreat":
 		_record("retreat", {"run": run, "kind": "desperate"})
 	var causes: Dictionary = {}
+	var killers: Dictionary = {}
 	var shown: Dictionary = {}
+	var obscured: Array = []
 	for intent: Dictionary in _view.get("intents", []):
 		if intent.has("target_id") and intent.has("skill_id"):
 			shown[intent["target_id"]] = intent["skill_id"]
+		else:
+			obscured.append(intent["enemy_id"])
 	for event: Dictionary in events:
 		match event["type"]:
 			"action_resolved":
 				if event["result"] != "miss":
 					causes[event["target_id"]] = event["skill_id"]
+					killers[event["target_id"]] = event["actor_id"]
 			"last_breath":
 				if event["unit_id"] in _embarked:
 					_record("last_breath", {"run": run, "character": event["unit_id"]})
@@ -772,7 +777,8 @@ func _log_accepted(command: Dictionary, events: Array, view: Dictionary) -> void
 				if unit in _embarked:
 					_record("death", {"run": run, "character": unit,
 						"cause": causes.get(unit, event.get("source", "unreported")),
-						"telegraph": shown.get(unit, "unreported"), "choice": command["type"]})
+						"telegraph": shown.get(unit, "obscured" if killers.get(unit, "") in obscured else "unreported"),
+						"choice": command["type"]})
 			"battle_ended":
 				if event.get("outcome") == "retreat":
 					_record("retreat", {"run": run, "kind": "combat"})

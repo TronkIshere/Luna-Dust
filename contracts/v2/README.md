@@ -11,6 +11,10 @@ Status: in development for Phase 3. The project owner approved the versioning ap
 
 [The schema](schema.json) is the structural specification. The Java and Godot tests consume the same fixtures for all three versions. Run `python scripts/ci/validate_local.py` to verify both consumers. Production v2 producer/consumer integration is tracked in [#59](https://github.com/TronkIshere/Luna-Dust/issues/59).
 
+## Next-round intents, #240
+
+At the last party decision of a round, the authority plans the next round's order and intents. From then on, the combat view's `intents` also lists the next round's plan for each enemy that has no intent left this round. So an enemy that opens the next round is telegraphed before it acts. There is still at most one intent per enemy. Revisions use `intent_changed`, as below. The schema is unchanged.
+
 ## Changed enemy intents, #56
 
 The combat view still lists committed intents. If an enemy must re-pick a legal target or a skill in the same action family, the authority emits `intent_changed(enemy_id, skill_id, target_id)` before resolving the action. The v2 client can present the revised intent ahead of animation. The event exposes the selected action and target. Utility scores, rejected candidates, RNG and cruelty reservations stay with Java.

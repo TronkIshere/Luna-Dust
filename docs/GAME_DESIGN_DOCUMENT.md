@@ -78,7 +78,7 @@ Session target: 20–60 minutes per expedition. Expeditions can be suspended at 
 
 ### 6.1 Structure
 - 4 party ranks vs. 4 enemy ranks. Large enemies take 2 ranks.
-- Each round: everyone rolls initiative (`SPD + 1d8`). **Enemies commit and display intents** (action + target). Units act in order.
+- Each round: everyone rolls initiative (`SPD + 1d8`). **Enemies commit and display intents** (action + target). Units act in order. The next round is rolled and committed at the last party decision of the current round, so an enemy that acts first next round is shown before the player commits (#240).
 - Turn actions: a skill, Move (swap with an adjacent ally), Use Item, Pass, or Retreat.
 - Dead units are removed and remaining units shift forward.
 - Displacement (push, pull, shuffle) is a core threat: a character pushed out of their skills' ranks has few options.

@@ -174,8 +174,10 @@ public final class RankedBattle {
                         boolean sealed,
                         Opening opening, int round, List<String> order, int turnIndex, List<Fighter> fighters,
                         List<Condition> aging, List<Intent> intents, Map<String, Integer> items, Outcome outcome,
-                        int retreatStress) {
+                        int retreatStress, List<String> nextOrder, List<Intent> nextIntents) {
         public State {
+            nextOrder = List.copyOf(nextOrder);
+            nextIntents = List.copyOf(nextIntents);
             order = List.copyOf(order);
             fighters = List.copyOf(fighters);
             aging = List.copyOf(aging);
@@ -192,8 +194,13 @@ public final class RankedBattle {
         }
         public List<Intent> pendingIntents() {
             if (outcome != Outcome.ACTIVE) return List.of();
-            return intents.stream().filter(intent -> order.indexOf(intent.enemyId()) >= turnIndex
-                    && !fighter(intent.enemyId()).dead()).toList();
+            var pending = new ArrayList<>(intents.stream().filter(intent -> order.indexOf(intent.enemyId()) >= turnIndex
+                    && !fighter(intent.enemyId()).dead()).toList());
+            // #240: the next round, planned at the last party turn. An enemy still to act this round shows only its current intent.
+            var shown = pending.stream().map(Intent::enemyId).toList();
+            nextIntents.stream().filter(intent -> !shown.contains(intent.enemyId()) && !fighter(intent.enemyId()).dead())
+                    .forEach(pending::add);
+            return List.copyOf(pending);
         }
         public String hash() { return digest(toString()); }
     }
@@ -304,7 +311,7 @@ public final class RankedBattle {
             range("item quantity", entry.getValue(), 0, 1000);
         }
         var state = new State(rulesHash, seed, priorSequence, encounterId, light, retreatLightAdjustment, sealed, opening,
-                0, List.of(), 0, fighters, List.of(), List.of(), stock, Outcome.ACTIVE, 0);
+                0, List.of(), 0, fighters, List.of(), List.of(), stock, Outcome.ACTIVE, 0, List.of(), List.of());
         var run = new Run(state, mind);
         run.emit("battle_started", "encounter_id", encounterId, "opening", wire(opening));
         run.bindOaths(party);
@@ -494,6 +501,8 @@ public final class RankedBattle {
         private List<Condition> aging;
         private final Set<Status> refreshed = new HashSet<>();
         private List<Intent> intents;
+        private List<String> nextOrder;
+        private List<Intent> nextIntents;
         private Outcome outcome;
 
         Run(State state, ExpeditionStress mind) {
@@ -508,6 +517,8 @@ public final class RankedBattle {
             turn = state.turnIndex();
             aging = state.aging();
             intents = state.intents();
+            nextOrder = state.nextOrder();
+            nextIntents = state.nextIntents();
             outcome = state.outcome();
         }
 
@@ -515,7 +526,7 @@ public final class RankedBattle {
             return new State(rulesHash, start.seed(), sequence, start.encounterId(), start.light(),
                     start.retreatLightAdjustment(), start.sealed(),
                     start.opening(), round, order, turn, List.copyOf(fighters.values()), aging, intents, stock, outcome,
-                    outcome == Outcome.RETREAT ? retreatStress : 0);
+                    outcome == Outcome.RETREAT ? retreatStress : 0, nextOrder, nextIntents);
         }
 
         Accepted accepted() { return new Accepted(snapshot(), events, characterSignals); }
@@ -596,6 +607,7 @@ public final class RankedBattle {
                         emit("status_tick", "unit_id", actor.id(), "status_id", wire(Status.STUN));
                         execute(actor, new Pass());
                     } else if (actor.side() == Side.PARTY) {
+                        planAheadIfLastPartyTurn();
                         stress(ExpeditionStress.Source.event(ExpeditionStress.Cause.ACTIVE_TURN, actor.id(), actor.id()));
                         flushStress();
                         return;
@@ -635,19 +647,37 @@ public final class RankedBattle {
             round++;
             turn = 0;
             aging = List.of();
+            if (nextOrder.isEmpty()) planRound(round);
+            order = nextOrder.stream().filter(id -> !fighters.get(id).dead()).toList();
+            intents = nextIntents.stream().filter(intent -> !fighters.get(intent.enemyId()).dead()).toList();
+            nextOrder = List.of();
+            nextIntents = List.of();
+            emit("round_started", "round", round);
+        }
+
+        /** #240: at the last party decision of a round, plan the next one so its opening enemy actions are telegraphed. */
+        private void planAheadIfLastPartyTurn() {
+            if (!nextOrder.isEmpty()) return;
+            for (int index = turn + 1; index < order.size(); index++) {
+                Fighter later = fighters.get(order.get(index));
+                if (later.side() == Side.PARTY && !later.dead() && later.condition(Status.STUN) == null) return;
+            }
+            planRound(round + 1);
+        }
+
+        private void planRound(int planned) {
             State prior = snapshot();
             var active = new ArrayList<Fighter>();
             active.addAll(prior.living(Side.PARTY));
             active.addAll(prior.living(Side.ENEMY));
             var roll = new LinkedHashMap<String, Integer>();
             active.forEach(fighter -> roll.put(fighter.id(), fighter.stats().speed() + random.below(8) + 1));
-            active.sort(Comparator.comparingInt(this::openingPriority)
+            active.sort(Comparator.comparingInt((Fighter fighter) -> openingPriority(fighter, planned))
                     .thenComparing(fighter -> roll.get(fighter.id()), Comparator.reverseOrder()));
-            order = active.stream().map(Fighter::id).toList();
-            emit("round_started", "round", round);
+            var plannedOrder = active.stream().map(Fighter::id).toList();
             var committed = new ArrayList<Intent>();
             for (Fighter enemy : prior.living(Side.ENEMY)) {
-                State context = snapshotWithIntents(committed);
+                State context = planningContext(planned, plannedOrder, committed);
                 var choices = enemy.unit().skills().stream().flatMap(id -> enemyOptions(context, enemy, id).stream())
                         .toList();
                 if (choices.isEmpty()) continue;
@@ -656,7 +686,8 @@ public final class RankedBattle {
                 if (choice != null) committed.add(new Intent(enemy.id(), choice,
                         planner.crueltyTargets(context, enemy, choice)));
             }
-            intents = List.copyOf(committed);
+            nextOrder = plannedOrder;
+            nextIntents = List.copyOf(committed);
         }
 
         private UseSkill enemyAction(Fighter enemy) {
@@ -712,15 +743,15 @@ public final class RankedBattle {
             }
         }
 
-        private State snapshotWithIntents(List<Intent> committed) {
+        private State planningContext(int planned, List<String> plannedOrder, List<Intent> committed) {
             return new State(rulesHash, start.seed(), sequence, start.encounterId(), start.light(),
                     start.retreatLightAdjustment(), start.sealed(),
-                    start.opening(), round, order, turn, List.copyOf(fighters.values()), aging, committed, stock,
-                    outcome, 0);
+                    start.opening(), planned, plannedOrder, 0, List.copyOf(fighters.values()), List.of(), committed, stock,
+                    outcome, 0, List.of(), List.of());
         }
 
-        private int openingPriority(Fighter fighter) {
-            if (round != 1 || start.opening() == Opening.NORMAL) return 0;
+        private int openingPriority(Fighter fighter, int planned) {
+            if (planned != 1 || start.opening() == Opening.NORMAL) return 0;
             Side first = start.opening() == Opening.ADVANTAGE ? Side.PARTY : Side.ENEMY;
             return fighter.side() == first ? 0 : 1;
         }
@@ -881,7 +912,9 @@ public final class RankedBattle {
             if (fighter.hp() != 0) return;
             if (!wasLastBreath) {
                 emit("last_breath", "unit_id", id);
-                stress(ExpeditionStress.Source.event(ExpeditionStress.Cause.LAST_BREATH, id, id));
+                if (fighter.side() == Side.PARTY) {
+                    stress(ExpeditionStress.Source.event(ExpeditionStress.Cause.LAST_BREATH, id, id));
+                }
             } else if (die(100) > fighter.stats().deathblowResistance()) {
                 fighters.put(id, new Fighter(fighter.unit(), fighter.side(), 0, 0, List.of()));
                 emit("unit_died", "unit_id", id);
