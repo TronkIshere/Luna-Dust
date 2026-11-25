@@ -187,11 +187,11 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/104-p6-data-01`)
+- **Status:** IN PROGRESS
+- **Started:** 2026-11-26
+- **Branch:** `feature/104-p6-data-01`
 - **PR:** —
-- **Last verified commit:** —
+- **Last verified commit:** `b50aae9` (origin/master at branch time)
 - **Merged commit:** —
 - **Work completed:** —
 - **Files changed:** —
@@ -202,7 +202,7 @@ Synchronised from the GitHub issue:
 - **Blockers:** #96 open, #102 open
 - **Decisions made during execution:** —
 - **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #96, #102 are open. Do not create a branch.
+- **Next exact action:** Add content/cantos/canto_01 manifest, scripts/ci/validate_packs.py with tests, server canto pack activate/deactivate + per-pack client gating, tests.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0096.md, ISSUE-0102.md; the documents in §C
 
 ### Upstream change notices
@@ -213,4 +213,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-26 | Started under the owner's 2026-11-26 delegation (P6 plan §11). |
