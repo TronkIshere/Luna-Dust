@@ -50,7 +50,7 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
-| #78 `P4-GATE-01` Gate G1 — prototype validated (P4 phase closure) | Hard dependency | Close P4 with G1 = pass recorded. | [ISSUE-0078.md](ISSUE-0078.md) | OPEN |
+| #78 `P4-GATE-01` Gate G1 — prototype validated (P4 phase closure) | Hard dependency | Close P4 with G1 = pass recorded. | [ISSUE-0078.md](ISSUE-0078.md) | CLOSED |
 
 #### #78 `P4-GATE-01`
 
@@ -79,7 +79,7 @@ Snapshot at generation (2026-11-25); **re-verify** with `git ls-files` and the p
 | Decision | Topic | Decision issue(s) | Status at generation | Relation to this issue |
 |---|---|---|---|---|
 | G1 | owner decision / gate | [#77](ISSUE-0077.md) `P4-DEC-01` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
-| G1 | owner decision / gate | [#78](ISSUE-0078.md) `P4-GATE-01` | OPEN | Upstream: must be closed **before** this issue starts (direct) |
+| G1 | owner decision / gate | [#78](ISSUE-0078.md) `P4-GATE-01` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (direct) |
 | G2 | owner decision / gate | [#126](ISSUE-0126.md) `P7-GATE-G2` | OPEN | Downstream (decided later): do not anticipate it |
 
 **Rule:** a status of OPEN means *no option is approved*. Never treat a proposal, recommendation or this table as a decision; read the decision record in [ARCHITECTURE_DECISIONS_TO_RESOLVE.md](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md) / [OPEN_QUESTIONS_AND_DECISIONS.md](../../OPEN_QUESTIONS_AND_DECISIONS.md).
@@ -120,6 +120,7 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 | 1 | At least 3 logged human sessions, run under `docs/planning/phases/evidence/P4_PLAYTEST_PROTOCOL.md` with sheets, on a then-current build | Reviewer verification | Evidence link in the issue (PR, run, document or comment) | The reviewer confirms the criterion holds exactly as worded |
 | 2 | M1a, M1b, M2, M4 and M5 scored with `scripts/ci/g1_metrics.py`, and the result reported before G2 (#126) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
 | 3 | Any metric that fails is raised with the owner before the G2 decision | Decision record inspection | Dated entry in the decision document + the decision owner's comment/approval link | The record exists, names the decision-maker role and date, and states the decision exactly |
+| 4 | At least 3 people who have never played complete a first expedition without help, following protocol §1–§2 (moved from #237). Notes record where each person hesitated or asked for help, and whether they read or skipped onboarding. | Measurement against the stated threshold | Measurement output or report table with raw numbers and the method | Measured value meets the threshold exactly as worded |
 
 ## J. Test and validation strategy
 
@@ -129,12 +130,12 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#78](ISSUE-0078.md) `P4-GATE-01` (OPEN)
+- **Hard blockers:** [#78](ISSUE-0078.md) `P4-GATE-01` (CLOSED)
 - **Soft dependencies:** none
 - **Can run in parallel with:** —
 - **Integration point:** —
 - **Downstream consumers (wait for this issue):** [#126](ISSUE-0126.md) `P7-GATE-G2`
-- **Readiness at generation:** NOT READY — 1 hard prerequisite(s) open: #78.
+- **Readiness at generation:** all hard prerequisites closed — confirm acceptance, then Ready.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done

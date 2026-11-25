@@ -122,22 +122,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/237-qa`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/0 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** none
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Run CLAUDE_SESSION_STARTUP.md for #237, confirm Ready, then create `feature/237-qa`.
+- **Status:** DONE
+- **Started:** 2026-11-25
+- **Branch:** `chore/237-close`
+- **PR:** from `chore/237-close`, closes #237
+- **Last verified commit:** Branch head (docs only).
+- **Merged commit:** squash merge of that PR into master
+- **Work completed:** Closed by [owner decision](https://github.com/TronkIshere/Luna-Dust/issues/237#issuecomment-7160403732) on the owner's own clean first run: onboarding shown and marked seen, 2 expeditions completed (both party wipes, 1 death each). The 3-new-people check moves into [#265](ISSUE-0265.md).
+- **Files changed:** Issue-context documents for #237 and #265.
+- **Tests run and results:** `onboarding_panel_test.gd` passes in `validate_local.py --godot-only`. `issue_context.py check` reports no errors for #237 or #265.
+- **AC status:** 0/3 as written. AC 1 (3 new people) and AC 2 (hesitation notes) are not met: the owner is not a new person, and both move to #265. AC 3 (build version) is met: `p4-74-playtest-3` and its play-feedback builds.
+- **Final interfaces and contracts:** None.
+- **Known limitations / remaining work:** New-player onboarding is unverified with people (#265, before G2). Both of the owner's first expeditions wiped.
+- **Blockers:** None.
+- **Decisions made during execution:** Owner, 2026-11-25: close on the owner's first run, and fold the new-people check into #265.
+- **Downstream implications:** #265 now owns the first-run check with new people before G2.
+- **Next exact action:** None.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; no prerequisite contexts; the documents in §C
 
 ### Upstream change notices
