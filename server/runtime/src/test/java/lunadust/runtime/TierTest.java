@@ -1,6 +1,7 @@
 package lunadust.runtime;
 
 import lunadust.content.ContentJson;
+import lunadust.rules.RankedBattle;
 import lunadust.rules.StressMind;
 import lunadust.wire.WireContract;
 
@@ -88,14 +89,40 @@ public final class TierTest {
         var party = ranked.prepare(List.of("knight"), 3).features();
         var base = ranked.prepareBattle(easy, party).enemies().getFirst();
         var tier = content.tier("hard");
-        var scaled = ranked.prepareBattle(content.enemies("watch_post", tier), party, tier.enemyLevel(), tier.damageBonus())
+        var scaled = ranked.prepareBattle(content.enemies("watch_post", tier), party, tier.enemyLevel(), tier.damageBonus(),
+                tier.hpBonus())
                 .enemies().getFirst();
-        require(scaled.hp() == base.hp() + 2 * (tier.enemyLevel() - 1) && scaled.weaponMax() == base.weaponMax() + tier.damageBonus(),
-                "A tier raises enemy level and damage");
+        require(scaled.hp() == base.hp() + 2 * (tier.enemyLevel() - 1) + tier.hpBonus()
+                && scaled.weaponMax() == base.weaponMax() + tier.damageBonus(), "A tier raises enemy level, HP and damage");
         var leveled = ranked.prepare(List.of("knight"), List.of("knight_1"), List.of(5), List.of(4)).units().getFirst();
         var fresh = ranked.prepare(List.of("knight"), List.of("knight_1"), List.of(5), List.of(1)).units().getFirst();
         require(leveled.stats().level() == 4 && leveled.stats().maxHp() > fresh.stats().maxHp(),
                 "Character level reaches combat");
+        for (int i = 1; i < ExpeditionContent.TIERS.size(); i++) {
+            var lower = content.tier(ExpeditionContent.TIERS.get(i - 1));
+            var higher = content.tier(ExpeditionContent.TIERS.get(i));
+            require(higher.damageBonus() >= lower.damageBonus() && higher.hpBonus() + 2 * higher.enemyLevel()
+                    > lower.hpBonus() + 2 * lower.enemyLevel(), "Enemy HP and damage rise with each tier");
+        }
+
+        // Random formations (owner, #239): 1 to 4 enemies, within 4 ranks, repeats get their own IDs, elite fights run larger.
+        var counts = new int[5];
+        double normal = 0;
+        double elite = 0;
+        for (int seed = 1; seed <= 400; seed++) {
+            var drawn = content.formation("watch_post", content.tier("medium"), new lunadust.rules.CommandRandom(seed, 1));
+            require(drawn.equals(content.formation("watch_post", content.tier("medium"), new lunadust.rules.CommandRandom(seed, 1))),
+                    "A formation is deterministic for its seed");
+            require(!drawn.isEmpty() && drawn.size() <= 4 && content.enemies("watch_post", content.tier("medium")).containsAll(drawn)
+                    && drawn.stream().mapToInt(id -> content.sizes().get(id)).sum() <= 4, "A formation fits 1-4 enemies in 4 ranks");
+            counts[drawn.size()]++;
+            normal += drawn.size();
+            elite += content.formation("bone_watch", content.tier("medium"), new lunadust.rules.CommandRandom(seed, 1)).size();
+            var units = ranked.prepareBattle(drawn, party).enemies().stream().map(RankedBattle.Unit::id).toList();
+            require(units.stream().distinct().count() == units.size(), "Repeated enemy types get distinct combat IDs");
+        }
+        require(counts[1] > 0 && counts[2] > 0 && counts[3] > 0 && counts[4] > 0, "Every size from 1 to 4 occurs");
+        require(elite > normal, "Elite fights draw more enemies");
     }
 
     private static void embark(Path root, ExpeditionContent content, RankedSessions ranked, WireContract wire) throws Exception {

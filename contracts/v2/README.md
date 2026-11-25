@@ -11,6 +11,10 @@ Status: in development for Phase 3. The project owner approved the versioning ap
 
 [The schema](schema.json) is the structural specification. The Java and Godot tests consume the same fixtures for all three versions. Run `python scripts/ci/validate_local.py` to verify both consumers. Production v2 producer/consumer integration is tracked in [#59](https://github.com/TronkIshere/Luna-Dust/issues/59).
 
+## Next-round intents, #240
+
+At the last party decision of a round, the authority plans the next round's order and intents. From then on, the combat view's `intents` also lists the next round's plan for each living enemy, after this round's intents. So an enemy that opens the next round is telegraphed before it acts. An enemy still to act this round therefore appears twice, with its current intent first, because it may act last this round and first in the next before the party decides again. Revisions use `intent_changed`, as below. The schema is unchanged.
+
 ## Changed enemy intents, #56
 
 The combat view still lists committed intents. If an enemy must re-pick a legal target or a skill in the same action family, the authority emits `intent_changed(enemy_id, skill_id, target_id)` before resolving the action. The v2 client can present the revised intent ahead of animation. The event exposes the selected action and target. Utility scores, rejected candidates, RNG and cruelty reservations stay with Java.
@@ -65,7 +69,7 @@ Additive change. `unit_died` may carry `source`, the authoritative cause of a de
 
 Additive change, under the [owner direction](https://github.com/TronkIshere/Luna-Dust/issues/235#issuecomment-7141272380) of 2026-11-25.
 
-- **Embark.** `start_run` accepts an optional `tier`: `easy`, `medium`, `hard` or `hell`. An omitted tier is Easy. Each tier sets the enemy level and a damage bonus, and adds enemy types to the region's base encounters (content `expedition.json` `tiers`, tuned in #74).
+- **Embark.** `start_run` accepts an optional `tier`: `easy`, `medium`, `hard` or `hell`. An omitted tier is Easy. Each tier sets the enemy level, a damage bonus and an HP bonus, and adds enemy types to each encounter's pool (content `expedition.json` `tiers`, tuned in #74 and #239). Each fight draws 1 to 4 enemies from its pool, within four ranks, by the tier's `counts` weights. Elite fights (`elite_encounters`: the final fight and the sealed treasure guard) use `elite_counts` and lean to 3–4. A repeated type gets its own combat ID, such as `foe_watchman_2`. The draw is seeded from the run, so replays are unchanged in shape.
 - **Willingness.** Each roster member answers each tier with `willing`, `afraid` or `refuses`. The bands come from content. With the prototype data:
   - Levels 1–3 go on Easy, and go on Medium afraid.
   - Levels 4–6 go on Easy to Hard, and go on Hell afraid.

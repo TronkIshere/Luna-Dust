@@ -120,7 +120,9 @@ public final class StressMindTest {
         var dark = project(initial(80), profile, intents, protectedTargets, false, false, 11, 1);
         check(dark.intents().getFirst().payload().get("target_id").equals("dying_scout"),
                 "Darkness also preserves the lethal warning");
-        invalid(() -> project(initial(80), profile, List.of(lethal, lethal), protectedTargets, false, 11, 1));
+        // #240: an enemy acting last this round and first next round carries two intents, projected in order.
+        check(project(initial(80), profile, List.of(lethal, lethal), protectedTargets, false, 11, 1).intents().size() == 2,
+                "An enemy that acts twice before the next party decision shows both intents");
     }
 
     private static void invalid(Runnable action) {

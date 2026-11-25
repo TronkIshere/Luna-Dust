@@ -327,6 +327,7 @@ func _apply_cue(event: Dictionary) -> void:
 				if label.get_meta("enemy_id", "") == event["enemy_id"]:
 					label.text = "%s → %s" % [event["enemy_id"], event["target_id"]]
 					label.tooltip_text = "%s · %s" % [label.text, event["skill_id"]]
+					break  # #240: the first label is this round's intent; a second one is next round's plan
 			if _cue_priority == 2:
 				_cue_priority = 0
 		"round_ended":

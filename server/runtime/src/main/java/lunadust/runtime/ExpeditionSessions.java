@@ -313,8 +313,9 @@ final class ExpeditionSessions {
                     unit.skills(), member.hp(), unit.conditions()));
         }
         var features = liveOaths(run.party.features(), deployed);
-        var setup = ranked.prepareBattle(content.enemies(encounter.id(), run.tier), features, run.tier.enemyLevel(),
-                run.tier.damageBonus());
+        var drawn = content.formation(encounter.id(), run.tier, new CommandRandom(next.seed() ^ 0x4F0E5EED, next.sequence()));
+        var setup = ranked.prepareBattle(drawn, features, run.tier.enemyLevel(),
+                run.tier.damageBonus(), run.tier.hpBonus());
         int bandages = (int) next.pack().stream().filter(ExpeditionSessions::bandage).count();
         int retreatAdjustment = switch (next.lightBand()) {
             case BRIGHT -> 5;

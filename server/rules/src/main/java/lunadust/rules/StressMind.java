@@ -240,12 +240,10 @@ public final class StressMind {
         Objects.requireNonNull(truth, "true intents");
         Objects.requireNonNull(lastBreathAllies, "Last Breath allies");
         requireSequence(acceptedSequence);
-        var all = new HashSet<String>();
         var eligible = new ArrayList<Integer>();
         var dangerous = new HashSet<Integer>();
         for (int i = 0; i < truth.size(); i++) {
             var intent = Objects.requireNonNull(truth.get(i), "true intent");
-            if (!all.add(intent.enemyId())) throw new IllegalArgumentException("Duplicate enemy intent");
             if (intent.targetId() != null && lastBreathAllies.contains(intent.targetId())) dangerous.add(i);
             else if (intent.kind() != IntentKind.ATTACK || intent.targetId() != null || lastBreathAllies.isEmpty()) eligible.add(i);
         }

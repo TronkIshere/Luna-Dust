@@ -47,6 +47,7 @@ public final class RankedBattleTest {
     public static void main(String[] args) throws Exception {
         testMathAndFailures();
         testIntentCommitmentAndRefresh();
+        testRoundPlanAndLastBreathStress();
         var contract = new WireContract(Path.of(args[1]));
         var expected = new TreeMap<String, String>();
         for (String row : Files.readAllLines(Path.of(args[0]))) {
@@ -302,6 +303,64 @@ public final class RankedBattleTest {
         var tick = accept(survivor, new Pass());
         require(tick.state().fighter("watcher").lastBreath() && count(tick.events(), "unit_died") == 0,
             "A resisted DoT deathblow leaves the fighter at zero HP");
+    }
+
+    private static void testRoundPlanAndLastBreathStress() {
+        // #240: a round-opening enemy action is shown at the last party decision of the previous round, then executed.
+        var opening = BATTLE.begin(4, 0, "fixture", List.of(unit("scout", NORMAL, "strike")),
+            List.of(unit("watcher", FAST, "claw")), 75, 0, false, Opening.NORMAL, Map.of()).state();
+        require("scout".equals(opening.actorId()) && opening.round() == 1, "The fast enemy opens round 1");
+        var shown = opening.pendingIntents();
+        require(shown.size() == 1 && shown.equals(opening.nextIntents()) && opening.nextOrder().getFirst().equals("watcher"),
+            "The next round's opening intent is visible before the last party member acts");
+        var next = accept(opening, new Pass());
+        var acted = next.events().stream().filter(event -> "action_resolved".equals(event.get("type"))).findFirst().orElseThrow();
+        require(shown.getFirst().action().equals(new UseSkill((String) acted.get("skill_id"), (String) acted.get("target_id")))
+            && count(next.events(), "intent_changed") == 0, "The shown intent is the action the enemy takes");
+
+        // #240: an enemy still to act this round also shows its next-round intent. Both are the actions it takes, in order.
+        boolean doubled = false;
+        for (int seed = 1; seed <= 60 && !doubled; seed++) {
+            var state = BATTLE.begin(seed, 0, "fixture", List.of(unit("scout", NORMAL, "strike")),
+                List.of(unit("watcher", NORMAL, "claw")), 75, 0, false, Opening.NORMAL, Map.of()).state();
+            List<UseSkill> twice = List.of();
+            var taken = new ArrayList<UseSkill>();
+            for (int turn = 0; turn < 8 && state.outcome() == RankedBattle.Outcome.ACTIVE && taken.size() < 2; turn++) {
+                if (twice.isEmpty()) {
+                    twice = state.pendingIntents().stream().filter(intent -> intent.enemyId().equals("watcher"))
+                        .map(Intent::action).toList();
+                    if (twice.size() < 2) twice = List.of();
+                }
+                var step = accept(state, new Pass());
+                if (!twice.isEmpty()) step.events().stream().filter(event -> "action_resolved".equals(event.get("type"))
+                    && "watcher".equals(event.get("actor_id"))).forEach(event -> taken.add(
+                    new UseSkill((String) event.get("skill_id"), (String) event.get("target_id"))));
+                state = step.state();
+            }
+            if (taken.size() >= 2) {
+                doubled = true;
+                require(taken.subList(0, 2).equals(twice), "Both shown intents are the actions the enemy takes, in order");
+            }
+        }
+        require(doubled, "A fixture seed shows an enemy's current and next-round intents together");
+
+        // #239: only a party member's Last Breath stresses the party.
+        var sources = new ArrayList<ExpeditionStress.Source>();
+        ExpeditionStress mind = (frame, source) -> {
+            sources.add(source);
+            return new ExpeditionStress.Effect(List.of(), List.of());
+        };
+        var enemyFalls = BATTLE.begin(1, 0, "fixture", List.of(unit("scout", FAST, "strike")),
+            List.of(unit("watcher", 1, NORMAL, 1, "claw")), 75, 0, false, Opening.ADVANTAGE, Map.of(), mind).state();
+        var struck = (Accepted) BATTLE.command(enemyFalls, new UseSkill("strike", "watcher"), mind);
+        require(count(struck.events(), "last_breath") == 1 && sources.stream().noneMatch(source ->
+            source.cause() == ExpeditionStress.Cause.LAST_BREATH), "An enemy's Last Breath adds no party stress");
+        sources.clear();
+        var allyFalls = BATTLE.begin(1, 0, "fixture", List.of(unit("scout", 1, NORMAL, 1, "strike")),
+            List.of(unit("watcher", FAST, "claw")), 75, 0, false, Opening.SURPRISED, Map.of(), mind);
+        require(count(allyFalls.events(), "last_breath") == 1 && sources.stream().anyMatch(source ->
+            source.cause() == ExpeditionStress.Cause.LAST_BREATH && source.target().equals("scout")),
+            "A party member's Last Breath still stresses the party");
     }
 
     private static Trace replay(Scenario scenario, WireContract contract) {
