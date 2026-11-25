@@ -191,5 +191,5 @@ Packages are `build/packages/p4-74c-windows` and `p4-74c-linux`, built from b70f
 | 2-hour machine soak (`--pace-ms 1500`) | Windows | PASS: 120.9 min, 73 expeditions (40 extractions, 15 retreats, 18 wipes), 73 replays match, 46 deaths, 42 breaks, no errors in `game.log` |
 | Three 45-minute machine sessions (testers 0–2) | Windows | PASS: 34, 35 and 35 expeditions, all replays match, no errors |
 
-Release: pending.
+Release: GitHub pre-release [`p4-74-playtest-2`](https://github.com/TronkIshere/Luna-Dust/releases/tag/p4-74-playtest-2), tagged at b70f15a. SHA-256: `a926f1d16788d6393bbd4752d4adf397eb7bf7fb3b7a74feca47bcf11b3a9a23` (`luna-dust-p4-74-2-windows.zip`) and `062b74a2edebd8b1fe4cf63f2c8f8a167c9896d59ce33ba80e940ef020822530` (`luna-dust-p4-74-2-linux.tar.gz`).
 
