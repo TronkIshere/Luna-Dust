@@ -19,7 +19,7 @@ generated: 2026-11-25
 | Workstream | Data, persistence and content pipeline |
 | Type | experiment |
 | Estimate | M (≤ 1.5 person-weeks) (provisional until OQ-32) |
-| GitHub state at generation | OPEN |
+| GitHub state at generation | CLOSED |
 | Context document | schema 1 · generated 2026-11-25 (sections A–L) |
 
 ## B. Purpose and expected outcome
@@ -87,7 +87,6 @@ Snapshot at generation (2026-11-25); **re-verify** with `git ls-files` and the p
   - `docs/research/experiments/E-16.md` — EXISTS
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
 - **Known defects / limitations:** none recorded. Add them in §M.
-- **Unresolved questions:** ADR-04 (see §F).
 
 ## F. Architecture and contracts
 
@@ -95,8 +94,8 @@ Snapshot at generation (2026-11-25); **re-verify** with `git ls-files` and the p
 |---|---|---|---|---|
 | ADR-01 | Rules execution boundary (A: Java-authoritative + thin client; B: Godot logic + Java validation with shared spec and conformance vectors; C: A + non-authoritative preview mirror) | [#30](ISSUE-0030.md) `P1-ADR-01` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
 | ADR-04 | Content data format (part 1, P1) and Canto pack conventions (part 2, E-16 before P6) | [#33](ISSUE-0033.md) `P1-ADR-04` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
-| ADR-04 | Content data format (part 1, P1) and Canto pack conventions (part 2, E-16 before P6) | [#96](ISSUE-0096.md) `P5-ADR-04B` | OPEN | Downstream: this issue provides evidence for it |
-| D-31 | owner decision / gate | [#96](ISSUE-0096.md) `P5-ADR-04B` | OPEN | Downstream: this issue provides evidence for it |
+| ADR-04 | Content data format (part 1, P1) and Canto pack conventions (part 2, E-16 before P6) | [#96](ISSUE-0096.md) `P5-ADR-04B` | CLOSED on GitHub — read the recorded decision | Downstream: this issue provides evidence for it |
+| D-31 | owner decision / gate | [#96](ISSUE-0096.md) `P5-ADR-04B` | CLOSED on GitHub — read the recorded decision | Downstream: this issue provides evidence for it |
 
 **Rule:** a status of OPEN means *no option is approved*. Never treat a proposal, recommendation or this table as a decision; read the decision record in [ARCHITECTURE_DECISIONS_TO_RESOLVE.md](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md) / [OPEN_QUESTIONS_AND_DECISIONS.md](../../OPEN_QUESTIONS_AND_DECISIONS.md).
 
@@ -186,22 +185,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN REVIEW
+- **Status:** DONE
 - **Started:** 2026-11-25
 - **Branch:** `research/95-p5-data-01`
-- **PR:** —
+- **PR:** [#262](https://github.com/TronkIshere/Luna-Dust/pull/262)
 - **Last verified commit:** —
-- **Merged commit:** —
+- **Merged commit:** [`bb56dcf`](https://github.com/TronkIshere/Luna-Dust/commit/bb56dcf)
 - **Work completed:** E-16 prototype `E16PackMigrationTest` (real gear IDs from content/p3, PostgreSQL 18.7) and report [E-16](../../research/experiments/E-16.md): namespaced pack v1/v2, deprecation rule with successor validation, per-save idempotent migration, pinning of active expeditions with a deliberate failure demonstration.
 - **Files changed:** `server/service/src/test/java/lunadust/server/content/E16PackMigrationTest.java`, `docs/research/experiments/E-16.md`, this §M.
 - **Tests run and results:** `E16PackMigrationTest` 4/4: 1,001 saves migrated in 492 ms with 0 bare IDs left and 224 keeping the deprecated `core:barber_saw`; second run migrated 0 with identical rows; pinned expedition resolved `[6, 11]` under v2. Deliberate failure with `-De16.ignorePin=true`: `expected <[6, 11]> but was <[7, 12]>`. Local validation in the PR.
-- **AC status:** AC 1–8 supplied in the PR, pending review. AC 8: decision impact documented in E-16 §6; the decision is #96's.
+- **AC status:** All AC supplied in [PR #262](https://github.com/TronkIshere/Luna-Dust/pull/262), merged 2026-11-25. [Review](https://github.com/TronkIshere/Luna-Dust/pull/262#pullrequestreview-6055744048).
 - **Final interfaces and contracts:** None in production. Evidence for ADR-04 part 2 (#96) and D-31.
 - **Known limitations / remaining work:** See E-16 §5: one namespace and one version step, gear only, prototype tables, no online activation.
 - **Blockers:** None.
 - **Decisions made during execution:** None.
 - **Downstream implications:** #96 can decide ADR-04 part 2 on this evidence; #97 implements activation and migration in the service.
-- **Next exact action:** Review and merge the PR, then record the merged commit here.
+- **Next exact action:** None for this issue; P5 closes through #98.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; E-16.md
 
 ### Upstream change notices
@@ -213,3 +212,4 @@ Synchronised from the GitHub issue:
 | Date | Session summary |
 |---|---|
 | 2026-11-25 | Readiness verified (#83, #72 closed). Ran E-16 on real gear IDs and PostgreSQL, wrote the report; opened the PR. |
+| 2026-11-25 | PR #262 merged as `bb56dcf`. Marked DONE. |

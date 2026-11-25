@@ -19,7 +19,7 @@ generated: 2026-11-25
 | Workstream | Decisions |
 | Type | decision |
 | Estimate | S (≤ 3 person-days) (provisional until OQ-32) |
-| GitHub state at generation | OPEN |
+| GitHub state at generation | CLOSED |
 | Context document | schema 1 · generated 2026-11-25 (sections A–L) |
 
 ## B. Purpose and expected outcome
@@ -80,7 +80,7 @@ Snapshot at generation (2026-11-25); **re-verify** with `git ls-files` and the p
 
 | Decision | Topic | Decision issue(s) | Status at generation | Relation to this issue |
 |---|---|---|---|---|
-| OQ-40 | owner decision / gate | [#89](ISSUE-0089.md) `P5-DEC-40` | OPEN | Decided/recorded by **this issue** |
+| OQ-40 | owner decision / gate | [#89](ISSUE-0089.md) `P5-DEC-40` | CLOSED on GitHub — read the recorded decision | Decided/recorded by **this issue** |
 
 **Rule:** a status of OPEN means *no option is approved*. Never treat a proposal, recommendation or this table as a decision; read the decision record in [ARCHITECTURE_DECISIONS_TO_RESOLVE.md](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md) / [OPEN_QUESTIONS_AND_DECISIONS.md](../../OPEN_QUESTIONS_AND_DECISIONS.md).
 
@@ -159,22 +159,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN REVIEW
+- **Status:** DONE
 - **Started:** 2026-11-25
 - **Branch:** `docs/89-p5-dec-40`
-- **PR:** —
+- **PR:** [#268](https://github.com/TronkIshere/Luna-Dust/pull/268)
 - **Last verified commit:** —
-- **Merged commit:** —
+- **Merged commit:** [`a205a57`](https://github.com/TronkIshere/Luna-Dust/commit/a205a57)
 - **Work completed:** Recorded OQ-40 = online-only with an account, confirmed PA-1, and added the OQ-40 P5 decision record with options and P5–P7 consequences.
 - **Files changed:** `docs/OPEN_QUESTIONS_AND_DECISIONS.md`, this §M.
 - **Tests run and results:** Local validation (output in the PR).
-- **AC status:** AC 1, 3, 4 supplied; AC 2 not applicable (online-only, no re-scoping).
+- **AC status:** All AC supplied in [PR #268](https://github.com/TronkIshere/Luna-Dust/pull/268), merged 2026-11-25. [Review](https://github.com/TronkIshere/Luna-Dust/pull/268#pullrequestreview-6056353658).
 - **Final interfaces and contracts:** Canto I requires an account and a connection; the local runtime is for tests, the simulator and development only.
 - **Known limitations / remaining work:** P7 owns hosted infrastructure, TLS and availability targets.
 - **Blockers:** None.
 - **Decisions made during execution:** Project Owner decided OQ-40 on 2026-11-25 after G1, recorded on the owner's behalf by a team member under delegation. [Approval](https://github.com/TronkIshere/Luna-Dust/issues/89#issuecomment-7160422421)
 - **Downstream implications:** #90 can start; #93 wires the online loop only.
-- **Next exact action:** Review and merge the PR.
+- **Next exact action:** None for this issue; P5 closes through #98.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; the OQ-40 record
 
 ### Upstream change notices
@@ -186,3 +186,4 @@ Synchronised from the GitHub issue:
 | Date | Session summary |
 |---|---|
 | 2026-11-25 | G1 closed (#78). Recorded OQ-40 = online-only and confirmed PA-1; opened the PR. |
+| 2026-11-25 | PR #268 merged as `a205a57`. Marked DONE. |

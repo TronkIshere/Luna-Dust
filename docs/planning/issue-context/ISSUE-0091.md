@@ -19,7 +19,7 @@ generated: 2026-11-25
 | Workstream | Java backend |
 | Type | implementation |
 | Estimate | L (≤ 3 person-weeks) (provisional until OQ-32) |
-| GitHub state at generation | OPEN |
+| GitHub state at generation | CLOSED |
 | Context document | schema 1 · generated 2026-11-25 (sections A–L) |
 
 ## B. Purpose and expected outcome
@@ -200,22 +200,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN REVIEW
+- **Status:** DONE
 - **Started:** 2026-11-25
 - **Branch:** `feature/91-p5-be-08`
-- **PR:** —
+- **PR:** [#270](https://github.com/TronkIshere/Luna-Dust/pull/270)
 - **Last verified commit:** —
-- **Merged commit:** —
+- **Merged commit:** [`3115610`](https://github.com/TronkIshere/Luna-Dust/commit/3115610)
 - **Work completed:** `Settlements` projects the authority's GDD §9 receipt in the same transaction as the ending command: `settlements` row, LD via `Ledger.post` (keyed per expedition), Chronicle death entries, item burns and an audit row; migration V4 (append-only tables); D-21 confirmed in the register.
 - **Files changed:** `V4__settlement.sql`, `expeditions/{Settlements,Expeditions}.java`, `expeditions/SettlementTest.java`, `docs/OPEN_QUESTIONS_AND_DECISIONS.md` (D-21), `docs/DEVELOPMENT_ENVIRONMENT.md` §4.7, this §M.
 - **Tests run and results:** `SettlementTest` 4/4: every GDD §9 endings row settled with the right LD, deaths and burns; duplicates change nothing and create one ledger transaction; a crash after each of the 5 steps leaves nothing and the retry equals a clean run; through the API, a crash before commit returns `internal_error`, the retry settles once and a duplicate delivery returns the stored reply. Local validation in the PR.
-- **AC status:** AC 1–6 supplied in the PR, pending review.
+- **AC status:** All AC supplied in [PR #270](https://github.com/TronkIshere/Luna-Dust/pull/270), merged 2026-11-25. [Review](https://github.com/TronkIshere/Luna-Dust/pull/270#pullrequestreview-6056557389).
 - **Final interfaces and contracts:** Tables `settlements`, `chronicle_entries`, `item_burns`; ledger accounts `system:luna-dust-emission`, `player:<account>`; audit action `expedition.settled`.
 - **Known limitations / remaining work:** Roster and inventory between expeditions are owned by the replayed authority (event-sourced from the command log), not by row-per-character tables; snapshots to bound replay length are not built. The rules for each ending are tested in `ExpeditionConsequencesTest`; this issue tests their projection.
 - **Blockers:** None.
 - **Decisions made during execution:** D-21 confirmed ([decision](https://github.com/TronkIshere/Luna-Dust/issues/91#issuecomment-7160407096)).
 - **Downstream implications:** #93 shows settlement results online; #94 adds crash-mid-settlement and reconciliation checks online.
-- **Next exact action:** Review and merge the PR, then record the merged commit here.
+- **Next exact action:** None for this issue; P5 closes through #98.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; Settlements.java; SettlementTest.java
 
 ### Upstream change notices
@@ -227,3 +227,4 @@ Synchronised from the GitHub issue:
 | Date | Session summary |
 |---|---|
 | 2026-11-25 | Readiness verified (#90 closed). Built the effectively-once settlement projection and confirmed D-21; opened the PR. |
+| 2026-11-25 | PR #270 merged as `3115610`. Marked DONE. |

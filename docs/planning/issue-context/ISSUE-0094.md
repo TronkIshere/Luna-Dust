@@ -19,7 +19,7 @@ generated: 2026-11-25
 | Workstream | Quality assurance |
 | Type | testing |
 | Estimate | M (≤ 1.5 person-weeks) (provisional until OQ-32) |
-| GitHub state at generation | OPEN |
+| GitHub state at generation | CLOSED |
 | Context document | schema 1 · generated 2026-11-25 (sections A–L) |
 
 ## B. Purpose and expected outcome
@@ -157,22 +157,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN REVIEW
+- **Status:** DONE
 - **Started:** 2026-11-25
 - **Branch:** `feature/94-p5-qa-01`
-- **PR:** —
+- **PR:** [#273](https://github.com/TronkIshere/Luna-Dust/pull/273)
 - **Last verified commit:** —
-- **Merged commit:** —
+- **Merged commit:** [`a798627`](https://github.com/TronkIshere/Luna-Dust/commit/a798627)
 - **Work completed:** `OnlineFailureSuiteTest` (replayed, concurrent and gapped commands; disconnect at every lifecycle state with the authority rebuilt from the log; authorization on every protected endpoint; automated scan of every GET endpoint and every response for hidden fields; ledger reconciliation after the suite) and the test plan with results in [P5_ONLINE_QA.md](../phases/evidence/P5_ONLINE_QA.md), which also maps the earlier suites (idempotency, settlement crashes, client resume, online loop).
 - **Files changed:** `server/service/src/test/java/lunadust/server/qa/OnlineFailureSuiteTest.java`, `docs/planning/phases/evidence/P5_ONLINE_QA.md`, this §M.
 - **Tests run and results:** `OnlineFailureSuiteTest` 4/4 and the reconciliation check after it; full local validation in the PR.
-- **AC status:** AC 1–4 supplied in the PR, pending review.
+- **AC status:** All AC supplied in [PR #273](https://github.com/TronkIshere/Luna-Dust/pull/273), merged 2026-11-25. [Review](https://github.com/TronkIshere/Luna-Dust/pull/273#pullrequestreview-6059242218).
 - **Final interfaces and contracts:** None (tests and evidence only).
 - **Known limitations / remaining work:** In-process crashes; one node; no load test (P7).
 - **Blockers:** None.
 - **Decisions made during execution:** None.
 - **Downstream implications:** #98 uses P5_ONLINE_QA.md as exit evidence.
-- **Next exact action:** Review and merge the PR, then record the merged commit here.
+- **Next exact action:** None for this issue; P5 closes through #98.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; P5_ONLINE_QA.md
 
 ### Upstream change notices
@@ -184,3 +184,4 @@ Synchronised from the GitHub issue:
 | Date | Session summary |
 |---|---|
 | 2026-11-25 | Readiness verified (#93 closed). Added the online failure suite and the QA plan with results; opened the PR. |
+| 2026-11-25 | PR #273 merged as `a798627`. Marked DONE. |

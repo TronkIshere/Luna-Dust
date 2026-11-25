@@ -19,7 +19,7 @@ generated: 2026-11-25
 | Workstream | Architecture decisions |
 | Type | architecture |
 | Estimate | S (≤ 3 person-days) (provisional until OQ-32) |
-| GitHub state at generation | OPEN |
+| GitHub state at generation | CLOSED |
 | Context document | schema 1 · generated 2026-11-25 (sections A–L) |
 
 ## B. Purpose and expected outcome
@@ -81,15 +81,14 @@ Snapshot at generation (2026-11-25); **re-verify** with `git ls-files` and the p
   - `docs/planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md` — EXISTS
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
 - **Known defects / limitations:** none recorded. Add them in §M.
-- **Unresolved questions:** ADR-04 (see §F).
 
 ## F. Architecture and contracts
 
 | Decision | Topic | Decision issue(s) | Status at generation | Relation to this issue |
 |---|---|---|---|---|
 | ADR-04 | Content data format (part 1, P1) and Canto pack conventions (part 2, E-16 before P6) | [#33](ISSUE-0033.md) `P1-ADR-04` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
-| ADR-04 | Content data format (part 1, P1) and Canto pack conventions (part 2, E-16 before P6) | [#96](ISSUE-0096.md) `P5-ADR-04B` | OPEN | Decided/recorded by **this issue** |
-| D-31 | owner decision / gate | [#96](ISSUE-0096.md) `P5-ADR-04B` | OPEN | Decided/recorded by **this issue** |
+| ADR-04 | Content data format (part 1, P1) and Canto pack conventions (part 2, E-16 before P6) | [#96](ISSUE-0096.md) `P5-ADR-04B` | CLOSED on GitHub — read the recorded decision | Decided/recorded by **this issue** |
+| D-31 | owner decision / gate | [#96](ISSUE-0096.md) `P5-ADR-04B` | CLOSED on GitHub — read the recorded decision | Decided/recorded by **this issue** |
 
 **Rule:** a status of OPEN means *no option is approved*. Never treat a proposal, recommendation or this table as a decision; read the decision record in [ARCHITECTURE_DECISIONS_TO_RESOLVE.md](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md) / [OPEN_QUESTIONS_AND_DECISIONS.md](../../OPEN_QUESTIONS_AND_DECISIONS.md).
 
@@ -170,22 +169,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN REVIEW
+- **Status:** DONE
 - **Started:** 2026-11-25
 - **Branch:** `docs/96-p5-adr-04b`
-- **PR:** —
+- **PR:** [#263](https://github.com/TronkIshere/Luna-Dust/pull/263)
 - **Last verified commit:** —
-- **Merged commit:** —
+- **Merged commit:** [`da23d97`](https://github.com/TronkIshere/Luna-Dust/commit/da23d97)
 - **Work completed:** Recorded [ADR-04 part 2 decision and evidence](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-04-part-2-decision-and-evidence) from E-16, confirmed D-31 and added the P5 record in OPEN_QUESTIONS_AND_DECISIONS.md, aligned TECHNICAL_ARCHITECTURE §4 (IDs, manifest, activation, save compatibility).
 - **Files changed:** `docs/planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md`, `docs/OPEN_QUESTIONS_AND_DECISIONS.md`, `docs/TECHNICAL_ARCHITECTURE.md` §4, this §M.
 - **Tests run and results:** Local validation (output in the PR).
-- **AC status:** AC 1–5 supplied in the PR, pending review.
+- **AC status:** All AC supplied in [PR #263](https://github.com/TronkIshere/Luna-Dust/pull/263), merged 2026-11-25. [Review](https://github.com/TronkIshere/Luna-Dust/pull/263#pullrequestreview-6055844149).
 - **Final interfaces and contracts:** IDs `<pack>:<id>`; manifest `pack, version, requires, content_hash, deprecated`; integer pack versions; deprecate never delete; server-held active versions pinned at Embark; per-character idempotent migration outside active expeditions; "update required" for clients without the pack version.
 - **Known limitations / remaining work:** E-16 covered one namespace, one version step and gear only; #97 extends it.
 - **Blockers:** None.
 - **Decisions made during execution:** Project Owner decided ADR-04 part 2 on 2026-11-25, recorded on the owner's behalf by a team member under delegation. [Approval](https://github.com/TronkIshere/Luna-Dust/issues/96#issuecomment-7159675214)
 - **Downstream implications:** #97 implements activation, per-pack versions in saves and expeditions, and the "update required" flow; the content build adds the successor-pack check; P6 content uses `canto1:` IDs.
-- **Next exact action:** Review and merge the PR, then record the merged commit here.
+- **Next exact action:** None for this issue; P5 closes through #98.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; the ADR-04 part 2 record; E-16.md
 
 ### Upstream change notices
@@ -197,3 +196,4 @@ Synchronised from the GitHub issue:
 | Date | Session summary |
 |---|---|
 | 2026-11-25 | Readiness verified (#95 closed). Recorded ADR-04 part 2 and confirmed D-31 from the owner's decision; opened the PR. |
+| 2026-11-25 | PR #263 merged as `da23d97`. Marked DONE. |
