@@ -4,6 +4,8 @@ import lunadust.server.web.ApiException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.boot.SpringApplication;
+import org.springframework.context.ApplicationContext;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
@@ -20,18 +22,31 @@ public class AdminGrant implements ApplicationRunner {
     private final TransactionTemplate tx;
     private final AuditLog audit;
     private final String email;
+    private final ApplicationContext context;
 
-    AdminGrant(JdbcClient jdbc, TransactionTemplate tx, AuditLog audit, @Value("${luna.admin.grant:}") String email) {
+    AdminGrant(JdbcClient jdbc, TransactionTemplate tx, AuditLog audit, @Value("${luna.admin.grant:}") String email,
+               ApplicationContext context) {
         this.jdbc = jdbc;
         this.tx = tx;
         this.audit = audit;
         this.email = email;
+        this.context = context;
     }
 
     @Override
     public void run(ApplicationArguments args) {
         if (!email.isBlank()) {
-            grant(email);
+            int status = 0;
+            try {
+                grant(email);
+                System.out.println("Granted ADMIN to " + email);
+            } catch (ApiException e) {
+                System.err.println(e.getMessage());
+                status = 1;
+            }
+            // A one-shot command: stop here instead of serving (the scheduler would keep the JVM alive).
+            int exit = status;
+            System.exit(SpringApplication.exit(context, () -> exit));
         }
     }
 
