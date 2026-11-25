@@ -38,6 +38,12 @@
             <version>1.87</version>
         </dependency>
         <dependency>
+            <!-- Solana transaction building and signing (ADR-10, E-14, E-17). RPC calls use raw JSON-RPC. -->
+            <groupId>com.mmorrell</groupId>
+            <artifactId>solanaj</artifactId>
+            <version>1.28.0</version>
+        </dependency>
+        <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-jdbc</artifactId>
         </dependency>

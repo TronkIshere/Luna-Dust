@@ -76,10 +76,13 @@ public class Settlements {
                     List.of(new Ledger.Leg(emission, -dust), new Ledger.Leg(player, dust)));
         }
         faults.after("ledger");
-        if (dust > 0) {
-            // ADR-10: the award is mirrored on chain later; the intent commits with the settlement (no-op when disabled).
-            chain.enqueue("mint:settlement:" + account + ":" + expedition, BlockchainPort.Kind.MINT,
-                    Map.of("account", Long.toString(account), "amount", dust, "event", "settlement:" + account + ":" + expedition));
+        if (dust > 0 && chain.enabled()) {
+            // ADR-10: the award is mirrored to the linked wallet later; the intent commits with the settlement.
+            // Without a linked wallet the award stays in game only.
+            jdbc.sql("SELECT address FROM wallet_links WHERE account_id = ? AND unlinked_at IS NULL").param(account)
+                    .query(String.class).optional().ifPresent(owner -> chain.enqueue("mint:settlement:" + account + ":" + expedition,
+                            BlockchainPort.Kind.MINT, Map.of("account", Long.toString(account), "owner", owner, "amount", dust,
+                                    "event", "settlement:" + account + ":" + expedition)));
         }
         faults.after("chain");
         for (Object death : (List<?>) receipt.get("deaths")) {
