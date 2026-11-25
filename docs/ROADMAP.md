@@ -65,14 +65,14 @@ flowchart LR
 
 ## 4. Phase 2 — Canto I production (5–8 months)
 
-**Goal: a polished, coherent ≈ 1-hour first release on a stable online foundation.** The scope figures below are estimates (D-34), not commitments.
+**Goal: a polished, coherent ≈ 1-hour first release on a stable online foundation.** The scope is the D-37 envelope (owner, 2026-11-26; [CANTO_I_PRODUCTION_SPEC.md](CANTO_I_PRODUCTION_SPEC.md) §1).
 
 | Canto I content (team-authored within WORLD_AND_CANTOS §5.3) | Canto I systems and tech |
 |---------------------------------------------------------------|--------------------------|
-| The Sanctuary hub with a few authored NPCs | Everything proven in Phase 1, tuned and polished |
-| One region: ~15–25 room chunks, 3–5 set pieces | Canto content pack structure, manifest, stable IDs (Tech §4), validated before content production (E-16) |
-| 3–4 classes, 6–8 enemy types, 1 mini-boss, 1 boss | Accounts, Java backend persistence, **server-authoritative outcomes** (per ADR-01), settlement, the LD ledger |
-| A small item set (Common–Rare + a few story items) | Item Chronicle (recorded, simple display) |
+| The prologue (Z0–Z5) and the Sanctuary hub: poor quarter and guild hall, with Julian, Alice and named keepers | Everything proven in Phase 1, tuned and polished |
+| Two regions, the Ancient Ruins and the Tidecaves, each with room chunks and set pieces | Canto content pack structure, manifest, stable IDs (Tech §4), validated before content production (E-16) |
+| 5 classes (6–7 skills each), 4–5 enemy types and 2 two-rank bosses per region (8–10 types, 4 bosses) | Accounts, Java backend persistence, **server-authoritative outcomes** (per ADR-01), settlement, the LD ledger |
+| 20–25 items (Common–Rare + story items), each with EN/VI lore | Item Chronicle (recorded, simple display) |
 | Tutorial woven into the first expedition | Save/progress structure ready for Canto II (migrations, per-Canto flags) |
 | The opening mystery and an ending hook | World Director foundation (LIVE_OPERATIONS §7) |
 | Music and ambience on the audio-state framework (GDD §10) | Telemetry (basic), accessibility v1, rate limits, audit log |
@@ -105,4 +105,17 @@ Only after G3 = yes and **G4**: a legal review for target markets, an external s
 
 **Build order:** research and architecture decisions → authoritative-rules determinism → combat + stress → exploration + light + extraction → permadeath + memorial → hub loop → server authority → Canto I content → live foundation.
 
-**If behind schedule, cut (first → last):** the Unreliable Interface beyond 1 effect · camping events · the mini-boss · the 4th class · set pieces beyond 3. **Never cut:** fair-death guarantees, server authority, settlement correctness, save compatibility, accessibility basics.
+**If behind schedule, cut (first → last):** the Unreliable Interface beyond 1 effect · camping events · the mini-boss · the 4th class · set pieces beyond 3. *(Prototype order. Canto I uses the order below.)*
+
+**Canto I cut order (D-37, revised 2026-11-26 in #100).** Applied when an asset budget overrun exceeds 15 %, the #292 slice pass rate is below one half, or QA-02 finds the playtime far from ≈ 1 hour. Steps 1–6 stay inside the D-37 ranges. Steps 7–9 change the owner's envelope and need the owner's decision.
+1. The Unreliable Interface beyond 1 effect, and camping events.
+2. Animation density: fewer drawn combat frames (key frames plus code in-betweens), paper-doll reuse, fewer recruit palette variants.
+3. Set pieces beyond 3 per region.
+4. The 5th enemy type in each region (down to 4 per region, 8 total).
+5. Items down to 20, the D-37 floor. Story items are kept.
+6. Skill VFX beyond the shared library of about 20, and caster key frames down to 2 per skill.
+7. *(Owner)* Each region's first boss becomes a single-rank mini-boss.
+8. *(Owner)* Skills per class down to 6 (D-41 floor).
+9. *(Owner)* The Tidecaves move to Canto II.
+
+Never cut in Canto I: the five classes (D-41), the prologue, EN/VI parity (D-42), D-38/D-39 rules, the co-op flows (#307–#310), and the general list that follows. **Never cut:** fair-death guarantees, server authority, settlement correctness, save compatibility, accessibility basics.

@@ -165,22 +165,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN PROGRESS
+- **Status:** DONE
 - **Started:** 2026-11-26
 - **Branch:** `docs/100-p6-dec-01`
-- **PR:** —
+- **PR:** docs PR from `docs/100-p6-dec-01`, closes #100
 - **Last verified commit:** `bdcd1d8` (origin/master at branch time)
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/4 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
+- **Merged commit:** squash merge of that PR into master (SHA in the closing comment on #100)
+- **Work completed:** D-37 marked Decided 2026-11-26 by the Project Owner (issuecomment-7170867115). New 'D-37 decision record' in OPEN_QUESTIONS: options and consequences, the playtime risk, and a capacity check (≈ 1,330–1,525 drawn pieces; 16/20/28 weeks; low confidence until #292). PA-4 and the scope-creep risk row point to D-37. ROADMAP §4 content rows now state D-37; ROADMAP §8 has a Canto I cut order of 9 steps (steps 1–6 stay inside D-37's ranges, steps 7–9 are owner-only) plus a Canto I never-cut list. WORLD_AND_CANTOS §5.3 is no longer PROPOSED (D-34) and its Items row says 20–25 with lore.
+- **Files changed:** docs/OPEN_QUESTIONS_AND_DECISIONS.md, docs/ROADMAP.md, docs/WORLD_AND_CANTOS.md, this document
+- **Tests run and results:** `issue_context.py check --offline`: 0 errors, 0 warnings. `/estimate`: 16/20/28 weeks, low confidence. `/scope-check`: FAIL (+40 % content units against D-34). The additions are owner-approved, so this is a recorded risk rather than unapproved creep. `/cut`: stopped at Phase 1 (no design/game-brief.md; in autonomous mode it writes nothing), so the cut order was drafted directly from D-37 and the P6 risk table.
+- **AC status:** 4/4 verified: (1) envelope and asset budget recorded with a capacity check (decision record); (2) cut order revised for two regions and four bosses (ROADMAP §8); (3) options and consequences summarised (decision record); (4) the owner decided (approval comment on #100, P6 plan §11).
+- **Final interfaces and contracts:** Canto I envelope D-37 (CANTO_I_PRODUCTION_SPEC.md §1, §5): prologue Z0–Z5 + Sanctuary; Ancient Ruins + Tidecaves; 4–5 enemy types and 2 two-rank bosses per region; 5 classes; Julian, Alice and named NPCs; 20–25 items with EN/VI lore. **Cut-order triggers:** asset overrun > 15 %, #292 slice pass rate < 1/2, or QA-02 playtime far from ≈ 1 h. **Cut order:** ROADMAP §8 'Canto I cut order', steps 1–6 inside D-37 ranges; steps 7–9 (boss → mini-boss, 6 skills per class, Tidecaves to Canto II) need the owner. The run measures and reports; it does not cut content on its own (P6 plan §11).
+- **Known limitations / remaining work:** The throughput of ≈ 75 pieces a week is an assumption until #292 measures it. Playtime is unknown until #115.
 - **Blockers:** #78 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Record D-37 with a decision record, capacity check and revised cut order; update WORLD_AND_CANTOS §5.3 and ROADMAP §4/§8.
+- **Decisions made during execution:** (1) Cut-order wording and ranking drafted under delegation: art density, then set pieces, then the 5th enemy type, then items to 20, then VFX; owner-only steps last. (2) The Canto I never-cut list adds the five classes, prologue, EN/VI parity, D-38/D-39 and co-op flows, because each is an owner ruling.
+- **Downstream implications:** #102 can record D-37 as confirmed. #292 must report its slice pass rate and pieces per week against the triggers. #115 measures playtime; #116 is where the owner applies any cut.
+- **Next exact action:** None. Closed.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0078.md; the documents in §C
 
 ### Upstream change notices
@@ -192,3 +192,4 @@ Synchronised from the GitHub issue:
 | Date | Session summary |
 |---|---|
 | 2026-11-26 | Started under the owner's 2026-11-26 delegation (P6 plan §11). |
+| 2026-11-26 | Recorded D-37, the capacity check and the Canto I cut order; ran /estimate, /scope-check and /cut (stopped, no brief). |

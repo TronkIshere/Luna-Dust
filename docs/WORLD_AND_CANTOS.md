@@ -119,7 +119,7 @@ A major narrative release that adds a defined slice of story and content on top 
 
 ### 5.3 Canto I framework (structure only; the story is the team's)
 
-PROPOSED (D-34). The ≈ 1-hour target is CONFIRMED. All scope figures below are **planning estimates, not commitments**, to be revised after the prototype.
+**D-37, decided by the owner 2026-11-26** (supersedes D-34; [CANTO_I_PRODUCTION_SPEC.md](CANTO_I_PRODUCTION_SPEC.md) §1 and §5). The ≈ 1-hour target is CONFIRMED and is re-measured at #115 `P6-QA-02`. An overrun triggers the Canto I cut order (ROADMAP §8), not a silent scope increase.
 
 | Field | Framework |
 |-------|-----------|
@@ -129,7 +129,7 @@ PROPOSED (D-34). The ≈ 1-hour target is CONFIRMED. All scope figures below are
 | Locations (D-37) | The prologue (Z0–Z5) and the Sanctuary (poor quarter and guild hall) + **two regions**: Ancient Ruins and Tidecaves |
 | Gameplay | The full core loop: exploration, light, hunger, combat, stress with Breaks, Last Breath, permadeath, extraction, item loss. A tutorial woven into the first expedition. |
 | Cast (D-37, D-41) | **5 playable classes**. Julian, Alice and the Sanctuary NPCs. 4–5 enemy types and 2 two-rank bosses per region. |
-| Items | A small set (Common–Rare, plus a few unique story items). LD as an in-game currency only. |
+| Items (D-37) | 20–25 items in the first stage (Common–Rare plus story items), each with EN/VI lore text. LD as an in-game currency only. |
 | Narrative questions | At least one central question opened. At least one partly answered by the boss/ending. |
 | Technical requirements | The authoritative rules layer, Canto content pack structure, accounts, Java backend persistence, server-authoritative outcomes (per ADR-01), basic memorial, World Director *foundation* (server-delivered modifiers; LIVE_OPERATIONS §7) |
 | Dependencies | None (first release) |
