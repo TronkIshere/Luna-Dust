@@ -24,21 +24,28 @@ grow_vertical = 2
 layout_mode = 2
 theme_override_constants/separation = 8
 
+[node name="Title" type="Label" parent="Center/Choices"]
+auto_translate_mode = 2
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "Luna Dust"
+horizontal_alignment = 1
+
 [node name="Expedition" type="Button" parent="Center/Choices"]
 layout_mode = 2
 disabled = true
-text = "Play: Expedition and Sanctuary"
+text = "ui.boot.play"
 
 [node name="Navigate" type="Button" parent="Center/Choices"]
 layout_mode = 2
-text = "Legacy P2 vertical slice"
+text = "ui.boot.legacy_slice"
 script = ExtResource("1")
 destination = "res://scenes/title.tscn"
 
 [node name="Ranked" type="Button" parent="Center/Choices"]
 layout_mode = 2
 disabled = true
-text = "Combat test (P3)"
+text = "ui.boot.combat_test"
 
 [node name="Status" type="Label" parent="."]
 layout_mode = 1
@@ -61,5 +68,5 @@ offset_left = -115.0
 offset_top = 70.0
 offset_right = 115.0
 offset_bottom = 102.0
-text = "Save local playtest log"
-tooltip_text = "Stores anonymous play events on this computer. You choose whether to share the file."
+text = "ui.boot.playtest_log"
+tooltip_text = "ui.boot.playtest_log_tip"

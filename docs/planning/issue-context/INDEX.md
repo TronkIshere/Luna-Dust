@@ -2,7 +2,7 @@
 
 > One execution-context document per GitHub issue. GitHub is the source of truth for status and dependencies; the context document holds the technical handoff. Rebuild with `python scripts/planning/issue_context.py index`. Workflow: [ISSUE_CONTEXT_WORKFLOW.md](../execution/ISSUE_CONTEXT_WORKFLOW.md). Session start: [CLAUDE_SESSION_STARTUP.md](../execution/CLAUDE_SESSION_STARTUP.md). Project facts: [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md).
 
-**174 context documents.** "GitHub" is the issue state when the index was built; "Handoff" is §M Status in the context document.
+**175 context documents.** "GitHub" is the issue state when the index was built; "Handoff" is §M Status in the context document.
 
 | # | Key | Title | Phase | Type | Context | GitHub | Handoff |
 |---|---|---|---|---|---|---|---|
@@ -107,8 +107,8 @@
 | [#99](https://github.com/TronkIshere/Luna-Dust/issues/99) | `P7-DEC-21` | Decide OQ-21 — Business model (including free vs. paid Cantos) | P7 | decision | [ISSUE-0099.md](ISSUE-0099.md) | OPEN | NOT STARTED |
 | [#100](https://github.com/TronkIshere/Luna-Dust/issues/100) | `P6-DEC-01` | Confirm the Canto I envelope and asset budget (D-37, revises D-34) | P6 | decision | [ISSUE-0100.md](ISSUE-0100.md) | CLOSED | DONE |
 | [#101](https://github.com/TronkIshere/Luna-Dust/issues/101) | `P6-DEC-32` | Confirm canon tiers and the Canon Bible (D-32) — import the owner's Lore Bible | P6 | decision | [ISSUE-0101.md](ISSUE-0101.md) | CLOSED | DONE |
-| [#102](https://github.com/TronkIshere/Luna-Dust/issues/102) | `P6-GATE-ENTRY` | P6 entry check — G1 passed, online loop and pack conventions validated, decisions recorded | P6 | gate | [ISSUE-0102.md](ISSUE-0102.md) | OPEN | IN PROGRESS |
-| [#103](https://github.com/TronkIshere/Luna-Dust/issues/103) | `P6-NAR-01` | Canto I planning page from the Canon Bible — prologue, Sanctuary, Ruins and Tidecaves arcs, four bosses, ending hook | P6 | content | [ISSUE-0103.md](ISSUE-0103.md) | OPEN | NOT STARTED |
+| [#102](https://github.com/TronkIshere/Luna-Dust/issues/102) | `P6-GATE-ENTRY` | P6 entry check — G1 passed, online loop and pack conventions validated, decisions recorded | P6 | gate | [ISSUE-0102.md](ISSUE-0102.md) | CLOSED | DONE |
+| [#103](https://github.com/TronkIshere/Luna-Dust/issues/103) | `P6-NAR-01` | Canto I planning page from the Canon Bible — prologue, Sanctuary, Ruins and Tidecaves arcs, four bosses, ending hook | P6 | content | [ISSUE-0103.md](ISSUE-0103.md) | CLOSED | DONE |
 | [#104](https://github.com/TronkIshere/Luna-Dust/issues/104) | `P6-DATA-01` | Canto I content pack setup on the validated conventions (manifest, namespaces, activation) | P6 | implementation | [ISSUE-0104.md](ISSUE-0104.md) | OPEN | NOT STARTED |
 | [#105](https://github.com/TronkIshere/Luna-Dust/issues/105) | `P6-RL-01` | Canto I classes and skills in the authoritative rules — five classes, 6–7 rank-restricted skills each, prologue and guest kits | P6 | implementation | [ISSUE-0105.md](ISSUE-0105.md) | OPEN | NOT STARTED |
 | [#106](https://github.com/TronkIshere/Luna-Dust/issues/106) | `P6-LD-01` | Prologue Z0–Z5 and Sanctuary layout — maps, triggers, guild hall, trade and bounty board placement | P6 | content | [ISSUE-0106.md](ISSUE-0106.md) | OPEN | NOT STARTED |
@@ -165,7 +165,7 @@
 | [#289](https://github.com/TronkIshere/Luna-Dust/issues/289) | `P6-RL-03` | Canto I items and equipment with lore text — 20–25 items, schema lore field, pack validation | P6 | implementation | [ISSUE-0289.md](ISSUE-0289.md) | OPEN | NOT STARTED |
 | [#290](https://github.com/TronkIshere/Luna-Dust/issues/290) | `P6-RL-04` | Fallen-gear recovery — co-op corpse looting and the 60-minute solo recovery window (D-39) | P6 | implementation | [ISSUE-0290.md](ISSUE-0290.md) | OPEN | NOT STARTED |
 | [#291](https://github.com/TronkIshere/Luna-Dust/issues/291) | `P6-LD-02` | Ancient Ruins and Tidecaves regions — room chunks, set pieces, encounters, boss rooms, solo and co-op routes | P6 | content | [ISSUE-0291.md](ISSUE-0291.md) | OPEN | NOT STARTED |
-| [#292](https://github.com/TronkIshere/Luna-Dust/issues/292) | `P6-ART-00` | Canto I art bible, pxl toolchain, asset validator and style slice | P6 | implementation | [ISSUE-0292.md](ISSUE-0292.md) | OPEN | NOT STARTED |
+| [#292](https://github.com/TronkIshere/Luna-Dust/issues/292) | `P6-ART-00` | Canto I art bible, pxl toolchain, asset validator and style slice | P6 | implementation | [ISSUE-0292.md](ISSUE-0292.md) | CLOSED | DONE |
 | [#293](https://github.com/TronkIshere/Luna-Dust/issues/293) | `P6-ART-02` | Canto I character art — exploration sets and combat rigs for the Awakened, five classes, Julian, Alice and town NPCs | P6 | content | [ISSUE-0293.md](ISSUE-0293.md) | OPEN | NOT STARTED |
 | [#294](https://github.com/TronkIshere/Luna-Dust/issues/294) | `P6-ART-03` | Canto I skill art — 47 skill icons, caster key frames and the shared VFX library | P6 | content | [ISSUE-0294.md](ISSUE-0294.md) | OPEN | NOT STARTED |
 | [#295](https://github.com/TronkIshere/Luna-Dust/issues/295) | `P6-ART-04` | Canto I enemy and boss art — 8–10 enemy types and four two-rank bosses | P6 | content | [ISSUE-0295.md](ISSUE-0295.md) | OPEN | NOT STARTED |
@@ -180,3 +180,4 @@
 | [#308](https://github.com/TronkIshere/Luna-Dust/issues/308) | `P6-BE-02` | Direct trade in Sanctuary — barter and LD sales with atomic server commit (deferred from P5 §6.1) | P6 | implementation | [ISSUE-0308.md](ISSUE-0308.md) | OPEN | NOT STARTED |
 | [#309](https://github.com/TronkIshere/Luna-Dust/issues/309) | `P6-BE-03` | Two-player expedition — joint and separate encounters, four-slot rosters, 30-second co-op turns (deferred from P5 §6.1) | P6 | implementation | [ISSUE-0309.md](ISSUE-0309.md) | OPEN | NOT STARTED |
 | [#310](https://github.com/TronkIshere/Luna-Dust/issues/310) | `P6-BE-04` | Abandonment bounties and designated hunts — verified events, bounty board, capped one-time rewards (deferred from P5 §6.2) | P6 | implementation | [ISSUE-0310.md](ISSUE-0310.md) | OPEN | NOT STARTED |
+| [#318](https://github.com/TronkIshere/Luna-Dust/issues/318) | `P6-QA-FLAKY-01` | Flaky check: impact flicker in presentation_queue_test | P6 | bug | [ISSUE-0318.md](ISSUE-0318.md) | OPEN | NOT STARTED |

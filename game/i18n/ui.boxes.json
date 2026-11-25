@@ -1,0 +1,1306 @@
+{
+ "format": "luna-string-boxes-v1",
+ "boxes": {
+  "ui.arena.fallen": {
+   "w": 96,
+   "lines": 1
+  },
+  "ui.arena.hp": {
+   "w": 96,
+   "lines": 1
+  },
+  "ui.arena.then": {
+   "w": 200,
+   "lines": 1,
+   "font": "body",
+   "args": [
+    "→ Knight 1",
+    "→ Rogue 2"
+   ]
+  },
+  "ui.bark.clenched_fist": {
+   "w": 300,
+   "lines": 2
+  },
+  "ui.bark.freezes": {
+   "w": 300,
+   "lines": 2
+  },
+  "ui.bark.looks_for_exit": {
+   "w": 300,
+   "lines": 2
+  },
+  "ui.bark.seeks_reassurance": {
+   "w": 300,
+   "lines": 2
+  },
+  "ui.boot.combat_test": {
+   "w": 260,
+   "lines": 1
+  },
+  "ui.boot.legacy_slice": {
+   "w": 260,
+   "lines": 1
+  },
+  "ui.boot.open_combat_failed": {
+   "w": 600,
+   "lines": 2
+  },
+  "ui.boot.open_expedition_failed": {
+   "w": 600,
+   "lines": 2
+  },
+  "ui.boot.play": {
+   "w": 260,
+   "lines": 1
+  },
+  "ui.boot.playtest_log": {
+   "w": 260,
+   "lines": 1
+  },
+  "ui.boot.playtest_log_tip": {
+   "w": 300,
+   "lines": 3
+  },
+  "ui.boot.rules_failed": {
+   "w": 600,
+   "lines": 2
+  },
+  "ui.boot.starting_rules": {
+   "w": 600,
+   "lines": 2
+  },
+  "ui.combat.choose_ally": {
+   "w": 200,
+   "lines": 1
+  },
+  "ui.combat.choose_recipient": {
+   "w": 200,
+   "lines": 1
+  },
+  "ui.combat.hit_hidden": {
+   "w": 120,
+   "lines": 1
+  },
+  "ui.combat.hit_percent": {
+   "w": 120,
+   "lines": 1
+  },
+  "ui.combat.items": {
+   "w": 100,
+   "lines": 1
+  },
+  "ui.combat.last_breath": {
+   "w": 120,
+   "lines": 1
+  },
+  "ui.combat.last_breath_tip": {
+   "w": 300,
+   "lines": 2
+  },
+  "ui.combat.move_rank": {
+   "w": 80,
+   "lines": 1
+  },
+  "ui.combat.pass": {
+   "w": 80,
+   "lines": 1
+  },
+  "ui.combat.retreat": {
+   "w": 80,
+   "lines": 1
+  },
+  "ui.combat.retreat_chance": {
+   "w": 300,
+   "lines": 2
+  },
+  "ui.combat.retreat_leave": {
+   "w": 300,
+   "lines": 2
+  },
+  "ui.combat.retreat_unavailable": {
+   "w": 300,
+   "lines": 2
+  },
+  "ui.combat.retreat_unavailable_expedition": {
+   "w": 300,
+   "lines": 2
+  },
+  "ui.combat.round_order": {
+   "w": 600,
+   "lines": 1,
+   "font": "body",
+   "args": [
+    12,
+    "▶ Knight 1  →  Rogue 2  →  Shade  →  Watchman"
+   ]
+  },
+  "ui.combat.stacks": {
+   "w": 100,
+   "lines": 1
+  },
+  "ui.combat.turns_left": {
+   "w": 200,
+   "lines": 1
+  },
+  "ui.common.close": {
+   "w": 200,
+   "lines": 1
+  },
+  "ui.common.open_scene_failed": {
+   "w": 260,
+   "lines": 2
+  },
+  "ui.common.return_title": {
+   "w": 200,
+   "lines": 1
+  },
+  "ui.cue.encounter": {
+   "w": 400,
+   "lines": 2,
+   "font": "body",
+   "args": [
+    "Locked Warden"
+   ]
+  },
+  "ui.cue.fallen": {
+   "w": 400,
+   "lines": 2,
+   "font": "body",
+   "args": [
+    "Barber 3"
+   ]
+  },
+  "ui.cue.hp": {
+   "w": 400,
+   "lines": 2,
+   "font": "body",
+   "args": [
+    "Barber 3",
+    88
+   ]
+  },
+  "ui.cue.item_used": {
+   "w": 400,
+   "lines": 2,
+   "font": "body",
+   "args": [
+    "Barber 3",
+    "Reinforced Mail"
+   ]
+  },
+  "ui.cue.last_breath": {
+   "w": 400,
+   "lines": 2,
+   "font": "body",
+   "args": [
+    "Barber 3"
+   ]
+  },
+  "ui.cue.last_breath_ended": {
+   "w": 400,
+   "lines": 2,
+   "font": "body",
+   "args": [
+    "Barber 3"
+   ]
+  },
+  "ui.cue.passes": {
+   "w": 400,
+   "lines": 2,
+   "font": "body",
+   "args": [
+    "Barber 3"
+   ]
+  },
+  "ui.cue.rank_changed": {
+   "w": 400,
+   "lines": 2,
+   "font": "body",
+   "args": [
+    "Barber 3",
+    4
+   ]
+  },
+  "ui.cue.retreat_failed": {
+   "w": 400,
+   "lines": 2
+  },
+  "ui.cue.retreat_succeeded": {
+   "w": 400,
+   "lines": 2
+  },
+  "ui.cue.round_begins": {
+   "w": 400,
+   "lines": 2
+  },
+  "ui.cue.round_ends": {
+   "w": 400,
+   "lines": 2
+  },
+  "ui.cue.status_expired": {
+   "w": 400,
+   "lines": 2,
+   "font": "body",
+   "args": [
+    "Khiêu khích",
+    "Barber 3"
+   ]
+  },
+  "ui.cue.status_gained": {
+   "w": 400,
+   "lines": 2,
+   "font": "body",
+   "args": [
+    "Barber 3",
+    "Khiêu khích"
+   ]
+  },
+  "ui.cue.status_tick": {
+   "w": 400,
+   "lines": 2,
+   "font": "body",
+   "args": [
+    "Barber 3",
+    "Khiêu khích"
+   ]
+  },
+  "ui.cue.target_changed": {
+   "w": 400,
+   "lines": 2,
+   "font": "body",
+   "args": [
+    "Watchman",
+    "Barber 3"
+   ]
+  },
+  "ui.cue.turn": {
+   "w": 400,
+   "lines": 2,
+   "font": "body",
+   "args": [
+    "Barber 3"
+   ]
+  },
+  "ui.ending.desperate_retreat": {
+   "w": 300,
+   "lines": 1
+  },
+  "ui.ending.full_extraction": {
+   "w": 300,
+   "lines": 1
+  },
+  "ui.ending.partial_extraction": {
+   "w": 300,
+   "lines": 1
+  },
+  "ui.ending.party_wipe": {
+   "w": 300,
+   "lines": 1
+  },
+  "ui.error.battle_controls": {
+   "w": 616,
+   "lines": 2
+  },
+  "ui.error.display_room": {
+   "w": 616,
+   "lines": 2
+  },
+  "ui.error.expedition_events": {
+   "w": 616,
+   "lines": 2
+  },
+  "ui.error.no_bundled_rules": {
+   "w": 616,
+   "lines": 2
+  },
+  "ui.error.open_sanctuary": {
+   "w": 616,
+   "lines": 2
+  },
+  "ui.error.place_formation": {
+   "w": 616,
+   "lines": 2
+  },
+  "ui.error.presentation_events": {
+   "w": 616,
+   "lines": 2
+  },
+  "ui.error.refresh_formation": {
+   "w": 616,
+   "lines": 2
+  },
+  "ui.error.rules_request": {
+   "w": 616,
+   "lines": 2
+  },
+  "ui.error.rules_revision": {
+   "w": 616,
+   "lines": 2
+  },
+  "ui.error.sign_in": {
+   "w": 616,
+   "lines": 2
+  },
+  "ui.error.stress_event": {
+   "w": 616,
+   "lines": 2
+  },
+  "ui.error.stress_view": {
+   "w": 616,
+   "lines": 2
+  },
+  "ui.error.test_capture": {
+   "w": 616,
+   "lines": 2
+  },
+  "ui.error.test_command": {
+   "w": 616,
+   "lines": 2
+  },
+  "ui.error.test_driver": {
+   "w": 616,
+   "lines": 2
+  },
+  "ui.error.test_incomplete": {
+   "w": 616,
+   "lines": 2
+  },
+  "ui.error.test_input": {
+   "w": 616,
+   "lines": 2
+  },
+  "ui.error.test_outcome": {
+   "w": 616,
+   "lines": 2
+  },
+  "ui.error.test_party": {
+   "w": 616,
+   "lines": 2
+  },
+  "ui.error.test_preview": {
+   "w": 616,
+   "lines": 2
+  },
+  "ui.error.test_role": {
+   "w": 616,
+   "lines": 2
+  },
+  "ui.error.unexpected_screen": {
+   "w": 616,
+   "lines": 2
+  },
+  "ui.error.update_required": {
+   "w": 616,
+   "lines": 2
+  },
+  "ui.event.battle_started": {
+   "w": 300,
+   "lines": 2,
+   "font": "body",
+   "args": [
+    "Locked Warden"
+   ]
+  },
+  "ui.event.camped": {
+   "w": 300,
+   "lines": 2,
+   "font": "body",
+   "args": [
+    "Wayfarer 12",
+    "Comfort"
+   ]
+  },
+  "ui.event.curio_failure": {
+   "w": 300,
+   "lines": 2
+  },
+  "ui.event.curio_success": {
+   "w": 300,
+   "lines": 2
+  },
+  "ui.event.deathblow_suffered": {
+   "w": 300,
+   "lines": 2,
+   "font": "body",
+   "args": [
+    "Wayfarer 12"
+   ]
+  },
+  "ui.event.deathblow_survived": {
+   "w": 300,
+   "lines": 2,
+   "font": "body",
+   "args": [
+    "Wayfarer 12"
+   ]
+  },
+  "ui.event.encounter_avoided": {
+   "w": 300,
+   "lines": 2,
+   "font": "body",
+   "args": [
+    "Locked Warden"
+   ]
+  },
+  "ui.event.encounter_resolved": {
+   "w": 300,
+   "lines": 2,
+   "font": "body",
+   "args": [
+    "Victory"
+   ]
+  },
+  "ui.event.expedition_ended": {
+   "w": 300,
+   "lines": 2,
+   "font": "body",
+   "args": [
+    "Partial Extraction",
+    "Partial"
+   ]
+  },
+  "ui.event.gear_recovered": {
+   "w": 300,
+   "lines": 2,
+   "font": "body",
+   "args": [
+    "Wayfarer 12",
+    "Reinforced Mail"
+   ]
+  },
+  "ui.event.hidden_exit": {
+   "w": 300,
+   "lines": 2
+  },
+  "ui.event.hp_changed": {
+   "w": 300,
+   "lines": 2,
+   "font": "body",
+   "args": [
+    "Wayfarer 12",
+    88
+   ]
+  },
+  "ui.event.last_breath": {
+   "w": 300,
+   "lines": 2,
+   "font": "body",
+   "args": [
+    "Wayfarer 12"
+   ]
+  },
+  "ui.event.last_breath_ended": {
+   "w": 300,
+   "lines": 2,
+   "font": "body",
+   "args": [
+    "Wayfarer 12"
+   ]
+  },
+  "ui.event.light_changed": {
+   "w": 300,
+   "lines": 2,
+   "font": "body",
+   "args": [
+    88,
+    "Pitch"
+   ]
+  },
+  "ui.event.meal": {
+   "w": 300,
+   "lines": 2
+  },
+  "ui.event.objective_completed": {
+   "w": 300,
+   "lines": 2
+  },
+  "ui.event.pack_changed": {
+   "w": 300,
+   "lines": 2
+  },
+  "ui.event.room_entered": {
+   "w": 300,
+   "lines": 2,
+   "font": "body",
+   "args": [
+    "Hidden Reliquary"
+   ]
+  },
+  "ui.event.stress_changed": {
+   "w": 300,
+   "lines": 2,
+   "font": "body",
+   "args": [
+    "Wayfarer 12",
+    88,
+    "Lantern Dread"
+   ]
+  },
+  "ui.event.trap_disarmed": {
+   "w": 300,
+   "lines": 2
+  },
+  "ui.event.trap_struck": {
+   "w": 300,
+   "lines": 2,
+   "font": "body",
+   "args": [
+    "Wayfarer 12"
+   ]
+  },
+  "ui.event.unit_died": {
+   "w": 300,
+   "lines": 2,
+   "font": "body",
+   "args": [
+    "Wayfarer 12"
+   ]
+  },
+  "ui.explore.action_approach": {
+   "w": 74,
+   "lines": 1
+  },
+  "ui.explore.action_avoid": {
+   "w": 74,
+   "lines": 1
+  },
+  "ui.explore.action_camp": {
+   "w": 74,
+   "lines": 1
+  },
+  "ui.explore.action_discard": {
+   "w": 74,
+   "lines": 1
+  },
+  "ui.explore.action_extract": {
+   "w": 74,
+   "lines": 1
+  },
+  "ui.explore.action_interact": {
+   "w": 74,
+   "lines": 1
+  },
+  "ui.explore.action_recover": {
+   "w": 74,
+   "lines": 1
+  },
+  "ui.explore.action_retreat": {
+   "w": 74,
+   "lines": 1
+  },
+  "ui.explore.action_use_oil": {
+   "w": 74,
+   "lines": 1
+  },
+  "ui.explore.camp_tip": {
+   "w": 300,
+   "lines": 2
+  },
+  "ui.explore.choose_actor": {
+   "w": 300,
+   "lines": 2
+  },
+  "ui.explore.discard_tip": {
+   "w": 300,
+   "lines": 2
+  },
+  "ui.explore.empty_slot": {
+   "w": 200,
+   "lines": 1
+  },
+  "ui.explore.fallen_gear_tip": {
+   "w": 300,
+   "lines": 2
+  },
+  "ui.explore.light": {
+   "w": 200,
+   "lines": 1,
+   "font": "body",
+   "args": [
+    "Bright",
+    88
+   ]
+  },
+  "ui.explore.map_legend": {
+   "w": 300,
+   "lines": 3
+  },
+  "ui.explore.meal_many": {
+   "w": 181,
+   "lines": 2
+  },
+  "ui.explore.meal_one": {
+   "w": 181,
+   "lines": 2
+  },
+  "ui.explore.member_tip": {
+   "w": 200,
+   "lines": 1
+  },
+  "ui.explore.no_supply": {
+   "w": 150,
+   "lines": 1
+  },
+  "ui.explore.pack": {
+   "w": 120,
+   "lines": 1
+  },
+  "ui.explore.prompt_camp": {
+   "w": 300,
+   "lines": 3
+  },
+  "ui.explore.prompt_curio": {
+   "w": 300,
+   "lines": 3
+  },
+  "ui.explore.prompt_encounter": {
+   "w": 300,
+   "lines": 4
+  },
+  "ui.explore.prompt_event": {
+   "w": 300,
+   "lines": 3
+  },
+  "ui.explore.prompt_fallen_gear": {
+   "w": 300,
+   "lines": 3
+  },
+  "ui.explore.prompt_none": {
+   "w": 300,
+   "lines": 3
+  },
+  "ui.explore.prompt_objective": {
+   "w": 300,
+   "lines": 3
+  },
+  "ui.explore.prompt_trap": {
+   "w": 300,
+   "lines": 3
+  },
+  "ui.explore.prompt_treasure": {
+   "w": 300,
+   "lines": 3
+  },
+  "ui.explore.rations_many": {
+   "w": 181,
+   "lines": 2
+  },
+  "ui.explore.rations_one": {
+   "w": 181,
+   "lines": 2
+  },
+  "ui.explore.retreat_tip": {
+   "w": 300,
+   "lines": 3
+  },
+  "ui.explore.select_item": {
+   "w": 200,
+   "lines": 1
+  },
+  "ui.explore.supply_tip": {
+   "w": 300,
+   "lines": 2
+  },
+  "ui.explore.visible_rooms": {
+   "w": 150,
+   "lines": 1
+  },
+  "ui.fear.fear_1": {
+   "w": 300,
+   "lines": 3
+  },
+  "ui.fear.fear_2": {
+   "w": 300,
+   "lines": 3
+  },
+  "ui.fear.fear_3": {
+   "w": 300,
+   "lines": 3
+  },
+  "ui.feedback.miss": {
+   "w": 120,
+   "lines": 1,
+   "font": "title"
+  },
+  "ui.login.account_disabled": {
+   "w": 300,
+   "lines": 3
+  },
+  "ui.login.connecting": {
+   "w": 300,
+   "lines": 3
+  },
+  "ui.login.create_account": {
+   "w": 300,
+   "lines": 1
+  },
+  "ui.login.email": {
+   "w": 300,
+   "lines": 1
+  },
+  "ui.login.email_taken": {
+   "w": 300,
+   "lines": 3
+  },
+  "ui.login.invalid_credentials": {
+   "w": 300,
+   "lines": 3
+  },
+  "ui.login.invalid_request": {
+   "w": 300,
+   "lines": 3
+  },
+  "ui.login.locked_out": {
+   "w": 300,
+   "lines": 3
+  },
+  "ui.login.password": {
+   "w": 300,
+   "lines": 1
+  },
+  "ui.login.sign_in": {
+   "w": 300,
+   "lines": 1
+  },
+  "ui.login.unavailable": {
+   "w": 300,
+   "lines": 3
+  },
+  "ui.member_status.away": {
+   "w": 80,
+   "lines": 1
+  },
+  "ui.member_status.ready": {
+   "w": 80,
+   "lines": 1
+  },
+  "ui.member_status.resting": {
+   "w": 80,
+   "lines": 1
+  },
+  "ui.mind.devoted": {
+   "w": 100,
+   "lines": 1
+  },
+  "ui.mind.haunted": {
+   "w": 100,
+   "lines": 1
+  },
+  "ui.mind.kindled": {
+   "w": 100,
+   "lines": 1
+  },
+  "ui.mind.lucid": {
+   "w": 100,
+   "lines": 1
+  },
+  "ui.mind.paranoid": {
+   "w": 100,
+   "lines": 1
+  },
+  "ui.mind.steady": {
+   "w": 100,
+   "lines": 1
+  },
+  "ui.mind.wrathful": {
+   "w": 100,
+   "lines": 1
+  },
+  "ui.onboarding.back": {
+   "w": 120,
+   "lines": 1
+  },
+  "ui.onboarding.begin": {
+   "w": 120,
+   "lines": 1
+  },
+  "ui.onboarding.next": {
+   "w": 120,
+   "lines": 1
+  },
+  "ui.onboarding.p1_body": {
+   "w": 440,
+   "lines": 6
+  },
+  "ui.onboarding.p1_title": {
+   "w": 440,
+   "lines": 1,
+   "font": "heading"
+  },
+  "ui.onboarding.p2_body": {
+   "w": 440,
+   "lines": 6
+  },
+  "ui.onboarding.p2_title": {
+   "w": 440,
+   "lines": 1,
+   "font": "heading"
+  },
+  "ui.onboarding.p3_body": {
+   "w": 440,
+   "lines": 6
+  },
+  "ui.onboarding.p3_title": {
+   "w": 440,
+   "lines": 1,
+   "font": "heading"
+  },
+  "ui.onboarding.p4_body": {
+   "w": 440,
+   "lines": 6
+  },
+  "ui.onboarding.p4_title": {
+   "w": 440,
+   "lines": 1,
+   "font": "heading"
+  },
+  "ui.onboarding.p5_body": {
+   "w": 440,
+   "lines": 6
+  },
+  "ui.onboarding.p5_title": {
+   "w": 440,
+   "lines": 1,
+   "font": "heading"
+  },
+  "ui.onboarding.p6_body": {
+   "w": 440,
+   "lines": 6
+  },
+  "ui.onboarding.p6_title": {
+   "w": 440,
+   "lines": 1,
+   "font": "heading"
+  },
+  "ui.onboarding.skip": {
+   "w": 120,
+   "lines": 1
+  },
+  "ui.outcome.defeat": {
+   "w": 300,
+   "lines": 1
+  },
+  "ui.outcome.ended": {
+   "w": 300,
+   "lines": 1
+  },
+  "ui.outcome.retreat": {
+   "w": 300,
+   "lines": 1
+  },
+  "ui.outcome.victory": {
+   "w": 300,
+   "lines": 1
+  },
+  "ui.ranked.choose_recruit": {
+   "w": 200,
+   "lines": 1
+  },
+  "ui.ranked.dust_awarded": {
+   "w": 120,
+   "lines": 1
+  },
+  "ui.ranked.embark": {
+   "w": 120,
+   "lines": 1
+  },
+  "ui.ranked.encounter": {
+   "w": 120,
+   "lines": 1
+  },
+  "ui.ranked.enter_combat": {
+   "w": 160,
+   "lines": 1
+  },
+  "ui.ranked.header_combat": {
+   "w": 300,
+   "lines": 1,
+   "font": "heading"
+  },
+  "ui.ranked.header_expedition": {
+   "w": 300,
+   "lines": 1,
+   "font": "heading"
+  },
+  "ui.ranked.header_ranked": {
+   "w": 300,
+   "lines": 1
+  },
+  "ui.ranked.memorials_burns": {
+   "w": 300,
+   "lines": 1
+  },
+  "ui.ranked.prepare_another": {
+   "w": 200,
+   "lines": 1
+  },
+  "ui.ranked.remove_recruit": {
+   "w": 200,
+   "lines": 1
+  },
+  "ui.ranked.return_sanctuary": {
+   "w": 200,
+   "lines": 1
+  },
+  "ui.ranked.two_ranks": {
+   "w": 100,
+   "lines": 1
+  },
+  "ui.role.barber_surgeon": {
+   "w": 120,
+   "lines": 1
+  },
+  "ui.role.dustreader": {
+   "w": 120,
+   "lines": 1
+  },
+  "ui.role.knight": {
+   "w": 120,
+   "lines": 1
+  },
+  "ui.role.knight_heavy": {
+   "w": 120,
+   "lines": 1
+  },
+  "ui.role.priestess": {
+   "w": 120,
+   "lines": 1
+  },
+  "ui.role.rogue": {
+   "w": 120,
+   "lines": 1
+  },
+  "ui.sanctuary.afraid": {
+   "w": 60,
+   "lines": 1
+  },
+  "ui.sanctuary.burns": {
+   "w": 150,
+   "lines": 1
+  },
+  "ui.sanctuary.choose_character": {
+   "w": 300,
+   "lines": 2
+  },
+  "ui.sanctuary.deaths": {
+   "w": 150,
+   "lines": 1
+  },
+  "ui.sanctuary.difficulty": {
+   "w": 90,
+   "lines": 1
+  },
+  "ui.sanctuary.dismiss": {
+   "w": 300,
+   "lines": 1,
+   "font": "body",
+   "args": [
+    "Barber-Surgeon"
+   ]
+  },
+  "ui.sanctuary.empty": {
+   "w": 150,
+   "lines": 1
+  },
+  "ui.sanctuary.heading": {
+   "w": 600,
+   "lines": 1,
+   "font": "body",
+   "args": [
+    12,
+    1200,
+    3,
+    8,
+    12
+   ]
+  },
+  "ui.sanctuary.hire": {
+   "w": 300,
+   "lines": 1,
+   "font": "body",
+   "args": [
+    "Barber-Surgeon"
+   ]
+  },
+  "ui.sanctuary.level": {
+   "w": 60,
+   "lines": 1
+  },
+  "ui.sanctuary.member_line": {
+   "w": 580,
+   "lines": 2,
+   "font": "body",
+   "args": [
+    "Wayfarer 12",
+    "Lv 3 (120/240 xp)",
+    88,
+    "  ·  Paranoid",
+    "resting",
+    "Easy, Medium, Hard (afraid)"
+   ]
+  },
+  "ui.sanctuary.one_rank_each": {
+   "w": 300,
+   "lines": 2
+  },
+  "ui.sanctuary.party": {
+   "w": 150,
+   "lines": 1
+  },
+  "ui.sanctuary.rank": {
+   "w": 90,
+   "lines": 1
+  },
+  "ui.sanctuary.ready_line": {
+   "w": 580,
+   "lines": 1,
+   "font": "body",
+   "args": [
+    "Wayfarer 12",
+    "Lv 3 (120/240 xp)",
+    88,
+    "  ·  Paranoid"
+   ]
+  },
+  "ui.sanctuary.recovery": {
+   "w": 150,
+   "lines": 1
+  },
+  "ui.sanctuary.recruit": {
+   "w": 150,
+   "lines": 1
+  },
+  "ui.sanctuary.refused": {
+   "w": 400,
+   "lines": 2,
+   "font": "body",
+   "args": [
+    "insufficient_dust"
+   ]
+  },
+  "ui.sanctuary.rest": {
+   "w": 300,
+   "lines": 1,
+   "font": "body",
+   "args": [
+    "Wayfarer 12",
+    88
+   ]
+  },
+  "ui.sanctuary.secured_loot": {
+   "w": 150,
+   "lines": 1
+  },
+  "ui.sanctuary.shop": {
+   "w": 150,
+   "lines": 1
+  },
+  "ui.sanctuary.supplies": {
+   "w": 150,
+   "lines": 1
+  },
+  "ui.sanctuary.tier_xp": {
+   "w": 200,
+   "lines": 1,
+   "font": "body",
+   "args": [
+    "Medium",
+    120
+   ]
+  },
+  "ui.sanctuary.xp_progress": {
+   "w": 80,
+   "lines": 1
+  },
+  "ui.scenario.sealed_watch": {
+   "w": 160,
+   "lines": 1
+  },
+  "ui.scenario.watch_post": {
+   "w": 160,
+   "lines": 1
+  },
+  "ui.settings.brightness": {
+   "w": 90,
+   "lines": 1
+  },
+  "ui.settings.closeups": {
+   "w": 150,
+   "lines": 1
+  },
+  "ui.settings.closeups_tip": {
+   "w": 300,
+   "lines": 2
+  },
+  "ui.settings.flicker": {
+   "w": 150,
+   "lines": 1
+  },
+  "ui.settings.flicker_tip": {
+   "w": 300,
+   "lines": 2
+  },
+  "ui.settings.language": {
+   "w": 90,
+   "lines": 1
+  },
+  "ui.settings.open": {
+   "w": 62,
+   "lines": 1
+  },
+  "ui.settings.plain_warning": {
+   "w": 150,
+   "lines": 1
+  },
+  "ui.settings.plain_warning_tip": {
+   "w": 300,
+   "lines": 2
+  },
+  "ui.settings.shake": {
+   "w": 150,
+   "lines": 1
+  },
+  "ui.settings.shake_tip": {
+   "w": 300,
+   "lines": 2
+  },
+  "ui.settings.title": {
+   "w": 200,
+   "lines": 1,
+   "font": "heading"
+  },
+  "ui.slice.combat_view": {
+   "w": 600,
+   "lines": 2
+  },
+  "ui.slice.content_mismatch": {
+   "w": 600,
+   "lines": 2
+  },
+  "ui.slice.engage": {
+   "w": 200,
+   "lines": 1,
+   "font": "body",
+   "args": [
+    "Locked Warden"
+   ]
+  },
+  "ui.slice.load_combatants": {
+   "w": 600,
+   "lines": 2
+  },
+  "ui.slice.room_layout": {
+   "w": 600,
+   "lines": 2
+  },
+  "ui.slice.start_exported": {
+   "w": 600,
+   "lines": 2
+  },
+  "ui.slice.test_combat": {
+   "w": 600,
+   "lines": 2
+  },
+  "ui.slice.test_enemy": {
+   "w": 600,
+   "lines": 2
+  },
+  "ui.slice.test_rooms": {
+   "w": 600,
+   "lines": 2
+  },
+  "ui.status.bleed": {
+   "w": 100,
+   "lines": 1
+  },
+  "ui.status.blight": {
+   "w": 100,
+   "lines": 1
+  },
+  "ui.status.blind": {
+   "w": 100,
+   "lines": 1
+  },
+  "ui.status.guard": {
+   "w": 100,
+   "lines": 1
+  },
+  "ui.status.mark": {
+   "w": 100,
+   "lines": 1
+  },
+  "ui.status.stun": {
+   "w": 100,
+   "lines": 1
+  },
+  "ui.status.taunt": {
+   "w": 100,
+   "lines": 1
+  },
+  "ui.status.weaken": {
+   "w": 100,
+   "lines": 1
+  },
+  "ui.stress.affliction": {
+   "w": 120,
+   "lines": 1
+  },
+  "ui.stress.breaking": {
+   "w": 100,
+   "lines": 1
+  },
+  "ui.stress.calm": {
+   "w": 100,
+   "lines": 1
+  },
+  "ui.stress.clarity": {
+   "w": 120,
+   "lines": 1
+  },
+  "ui.stress.collapse": {
+   "w": 300,
+   "lines": 1,
+   "font": "body",
+   "args": [
+    "Barber 3"
+   ]
+  },
+  "ui.stress.distressed": {
+   "w": 100,
+   "lines": 1
+  },
+  "ui.stress.fraying": {
+   "w": 100,
+   "lines": 1
+  },
+  "ui.stress.uneasy": {
+   "w": 100,
+   "lines": 1
+  },
+  "ui.stress.unreliable": {
+   "w": 200,
+   "lines": 1
+  },
+  "ui.tier.easy": {
+   "w": 80,
+   "lines": 1
+  },
+  "ui.tier.hard": {
+   "w": 80,
+   "lines": 1
+  },
+  "ui.tier.hell": {
+   "w": 80,
+   "lines": 1
+  },
+  "ui.tier.medium": {
+   "w": 80,
+   "lines": 1
+  },
+  "ui.title.start_expedition": {
+   "w": 200,
+   "lines": 1
+  }
+ }
+}

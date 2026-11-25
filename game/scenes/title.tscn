@@ -20,6 +20,6 @@ grow_vertical = 2
 
 [node name="Navigate" type="Button" parent="Center"]
 layout_mode = 2
-text = "Start expedition"
+text = "ui.title.start_expedition"
 script = ExtResource("1")
 destination = "res://scenes/slice_app.tscn"

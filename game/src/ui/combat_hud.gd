@@ -13,8 +13,8 @@ const CUE_TYPES := [
 ]
 const RANKED_CUES := ["rank_changed", "last_breath_ended", "retreat_resolved", "item_used", "intent_changed"]
 const STATUS_TEXT := {
-	"bleed": "Bleed", "blight": "Blight", "stun": "Stun", "mark": "Mark",
-	"weaken": "Weaken", "blind": "Blind", "guard": "Guard", "taunt": "Taunt",
+	"bleed": "ui.status.bleed", "blight": "ui.status.blight", "stun": "ui.status.stun", "mark": "ui.status.mark",
+	"weaken": "ui.status.weaken", "blind": "ui.status.blind", "guard": "ui.status.guard", "taunt": "ui.status.taunt",
 }
 const STATUS_COLOR := {
 	"bleed": Color(1.0, 0.66, 0.66), "blight": Color(0.70, 0.87, 0.57),
@@ -49,6 +49,7 @@ var _choice: Dictionary = {}
 var _move_targets: Array = []
 var _item_choices: Array = []
 var _ranked := false
+var _last_view: Dictionary = {}
 
 
 func _ready() -> void:
@@ -100,9 +101,21 @@ func set_input_locked(locked: bool) -> void:
 
 
 
+## Formatted text follows a language switch (#287): the last view is presented again.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready() and not _last_view.is_empty() and not _input_locked:
+		present(_last_view)
+
+
+## A unit or content ID as the player reads it.
+func _name(id: String) -> String:
+	return RankedArena.short_name(id) if _ranked else Localization.display(id)
+
+
 func present(view: Dictionary) -> Error:
 	if view.get("type") != "combat":
 		return ERR_INVALID_DATA
+	_last_view = view
 	for field: String in ["turn_order", "intents", "actions", "combatants"]:
 		if not view.get(field) is Array:
 			return ERR_INVALID_DATA
@@ -117,8 +130,8 @@ func present(view: Dictionary) -> Error:
 	preview.text = ""
 	var order: Array[String] = []
 	for actor: String in view["turn_order"]:
-		order.append("▶ " + actor if actor == view.get("active_actor_id") else actor)
-	initiative.text = "Round %d   ·   %s" % [int(view.get("round", 0)), "  →  ".join(order)]
+		order.append("▶ " + _name(actor) if actor == view.get("active_actor_id") else _name(actor))
+	initiative.text = tr("ui.combat.round_order") % [int(view.get("round", 0)), "  →  ".join(order)]
 	initiative.tooltip_text = initiative.text
 
 	for intent: Dictionary in view["intents"]:
@@ -126,15 +139,14 @@ func present(view: Dictionary) -> Error:
 		label.set_meta("enemy_id", intent["enemy_id"])
 		var kind: String = intent["intent_type"]
 		var marker: String = {"attack": "⚔", "debuff": "↓", "other": "·"}.get(kind, "·")
-		label.text = "%s %s: %s" % [marker, intent["enemy_id"], kind.capitalize()]
+		label.text = "%s %s: %s" % [marker, _name(intent["enemy_id"]), Localization.display(kind)]
 		if intent.has("skill_id"):
-			label.tooltip_text = str(intent["skill_id"])
+			label.tooltip_text = Localization.display(str(intent["skill_id"]))
 			label.mouse_filter = Control.MOUSE_FILTER_STOP
 		if intent.has("target_id"):
-			label.text += " → " + str(intent["target_id"])
+			label.text += " → " + _name(str(intent["target_id"]))
 		if _ranked:
 			label.custom_minimum_size.x = 111
-			label.add_theme_font_size_override("font_size", 10)
 			label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 			label.tooltip_text = label.text + (" · " + label.tooltip_text if not label.tooltip_text.is_empty() else "")
 		intents.add_child(label)
@@ -159,9 +171,9 @@ func show_preview(data: Dictionary) -> Error:
 	if data.has("hit_percent"):
 		if not (data["hit_percent"] is float or data["hit_percent"] is int):
 			return ERR_INVALID_DATA
-		preview.text = "Hit %d%%" % int(data["hit_percent"])
+		preview.text = tr("ui.combat.hit_percent") % int(data["hit_percent"])
 	else:
-		preview.text = "Hit chance hidden"
+		preview.text = tr("ui.combat.hit_hidden")
 	for target: Button in targets.get_children():
 		if target.get_meta("target_id", "") == _preview_target:
 			target.tooltip_text = preview.text
@@ -202,10 +214,10 @@ func _set_targets(command: Dictionary, target_ids: Array) -> void:
 	_choice = command
 	_selected_skill = command.get("skill_id", "")
 	_preview_target = ""
-	preview.text = {"move_rank": "Choose an adjacent ally", "use_item": "Choose a recipient"}.get(command["type"], "")
+	preview.text = tr({"move_rank": "ui.combat.choose_ally", "use_item": "ui.combat.choose_recipient"}.get(command["type"], "")) if command["type"] in ["move_rank", "use_item"] else ""
 	_clear(targets)
 	for target_id: String in target_ids:
-		var button := _button(RankedArena.short_name(target_id) if _ranked else target_id, targets)
+		var button := _button(_name(target_id), targets)
 		button.set_meta("target_id", target_id)
 		button.pressed.connect(select_target.bind(target_id))
 		if not _selected_skill.is_empty():
@@ -220,21 +232,20 @@ func _present_ranked(view: Dictionary) -> void:
 	_move_targets = view.get("move_target_ids", [])
 	_item_choices = view.get("items", [])
 	items.clear()
-	items.add_item("Items")
+	items.add_item(tr("ui.combat.items"))
 	for item: Dictionary in _item_choices:
-		items.add_item("%s  ×%d" % [item["item_id"].replace("_", " ").capitalize(), int(item["remaining"])])
+		items.add_item("%s  ×%d" % [Localization.display(item["item_id"]), int(item["remaining"])])
 	items.select(0)
 	var retreat_data: Dictionary = view.get("retreat", {})
 	var available: bool = retreat_data.get("available", false)
-	var hint := "Retreat is unavailable in this encounter."
+	var hint := tr("ui.combat.retreat_unavailable")
 	if available:
-		hint = "Chance to retreat: %d%%." % int(retreat_data["chance_percent"]) if retreat_data.has("chance_percent") else "Leave this encounter."
+		hint = tr("ui.combat.retreat_chance") % int(retreat_data["chance_percent"]) if retreat_data.has("chance_percent") else tr("ui.combat.retreat_leave")
 	set_retreat_available(available, hint)
 
 
 func _short_skill(id: String) -> String:
-	var parts := id.split("_", false, 1)
-	return parts[-1].replace("_", " ").capitalize()
+	return Localization.display(id)
 
 
 func _request_preview(target_id: String) -> void:
@@ -252,20 +263,18 @@ func _sync_status(combatants: Array) -> void:
 		var row := party_status if fighter["side"] == "party" else enemy_status
 		var unit_id: String = fighter["id"]
 		if fighter["last_breath"] and not fighter["dead"]:
-			_badge(row, unit_id, "Last Breath", Color(1.0, 0.61, 0.61), "At 0 HP. Further damage can kill.")
+			_badge(row, unit_id, tr("ui.combat.last_breath"), Color(1.0, 0.61, 0.61), tr("ui.combat.last_breath_tip"))
 		for status: Dictionary in fighter["statuses"]:
 			var id: String = status["status_id"]
-			var detail := "%d turns left" % int(status["remaining"])
+			var detail := tr("ui.combat.turns_left") % int(status["remaining"])
 			if status.has("stacks"):
-				detail += " · %d stacks" % int(status["stacks"])
+				detail += " · " + tr("ui.combat.stacks") % int(status["stacks"])
 			_badge(row, unit_id, _status_name(id), STATUS_COLOR.get(id, Color.WHITE), detail)
 
 
 func _badge(row: HFlowContainer, unit_id: String, title: String, tint: Color, detail: String) -> void:
 	var label := Label.new()
-	label.text = "%s · %s" % [RankedArena.short_name(unit_id) if _ranked else unit_id, title]
-	if _ranked:
-		label.add_theme_font_size_override("font_size", 10)
+	label.text = "%s · %s" % [_name(unit_id), title]
 	label.tooltip_text = detail
 	label.mouse_filter = Control.MOUSE_FILTER_STOP
 	label.add_theme_color_override("font_color", tint)
@@ -273,12 +282,12 @@ func _badge(row: HFlowContainer, unit_id: String, title: String, tint: Color, de
 
 
 func _status_name(id: String) -> String:
-	return STATUS_TEXT.get(id, id.replace("_", " ").capitalize())
+	return tr(STATUS_TEXT[id]) if STATUS_TEXT.has(id) else Localization.display(id)
 
 
 func _present_cue(event: Dictionary) -> Tween:
 	if event["type"] == "intent_changed":
-		_cue("%s changes target to %s" % [event["enemy_id"], event["target_id"]], 2)
+		_cue(tr("ui.cue.target_changed") % [_name(event["enemy_id"]), _name(event["target_id"])], 2)
 		var timeline := create_tween()
 		timeline.tween_interval(0.18)
 		return timeline
@@ -293,47 +302,47 @@ func _present_cue(event: Dictionary) -> Tween:
 func _apply_cue(event: Dictionary) -> void:
 	match event["type"]:
 		"battle_started":
-			_cue("Encounter: %s" % event["encounter_id"])
+			_cue(tr("ui.cue.encounter") % Localization.display(event["encounter_id"]))
 		"round_started":
-			_cue("Round %d begins" % int(event["round"]))
+			_cue(tr("ui.cue.round_begins") % int(event["round"]))
 		"turn_started":
-			_cue("%s's turn" % event["actor_id"])
+			_cue(tr("ui.cue.turn") % _name(event["actor_id"]))
 		"turn_skipped":
-			_cue("%s passes the turn" % event["actor_id"], 1)
+			_cue(tr("ui.cue.passes") % _name(event["actor_id"]), 1)
 		"action_resolved":
-			_cue("%s · %s" % [event["skill_id"], str(event["result"]).capitalize()], 1)
+			_cue("%s · %s" % [Localization.display(event["skill_id"]), Localization.display(str(event["result"]))], 1)
 		"hp_changed":
-			_cue("%s · %d HP" % [event["unit_id"], int(event["hp"])])
+			_cue(tr("ui.cue.hp") % [_name(event["unit_id"]), int(event["hp"])])
 		"last_breath":
-			_cue("%s is at Last Breath" % event["unit_id"], 3)
+			_cue(tr("ui.cue.last_breath") % _name(event["unit_id"]), 3)
 		"unit_died":
-			_cue("%s has fallen" % event["unit_id"], 4)
+			_cue(tr("ui.cue.fallen") % _name(event["unit_id"]), 4)
 		"status_applied":
-			_cue("%s gains %s" % [event["unit_id"], _status_name(event["status"]["status_id"])], 2)
+			_cue(tr("ui.cue.status_gained") % [_name(event["unit_id"]), _status_name(event["status"]["status_id"])], 2)
 		"status_tick":
-			_cue("%s suffers %s" % [event["unit_id"], _status_name(event["status_id"])], 2)
+			_cue(tr("ui.cue.status_tick") % [_name(event["unit_id"]), _status_name(event["status_id"])], 2)
 		"status_expired":
-			_cue("%s ends on %s" % [_status_name(event["status_id"]), event["unit_id"]], 2)
+			_cue(tr("ui.cue.status_expired") % [_status_name(event["status_id"]), _name(event["unit_id"])], 2)
 		"rank_changed":
-			_cue("%s shifts to rank %d" % [event["unit_id"], int(event["to_rank"])], 1)
+			_cue(tr("ui.cue.rank_changed") % [_name(event["unit_id"]), int(event["to_rank"])], 1)
 		"last_breath_ended":
-			_cue("%s recovers from Last Breath" % event["unit_id"], 3)
+			_cue(tr("ui.cue.last_breath_ended") % _name(event["unit_id"]), 3)
 		"retreat_resolved":
-			_cue("Retreat succeeded" if event["result"] == "escaped" else "Retreat failed", 3)
+			_cue(tr("ui.cue.retreat_succeeded") if event["result"] == "escaped" else tr("ui.cue.retreat_failed"), 3)
 		"item_used":
-			_cue("%s uses %s" % [event["actor_id"], event["item_id"]], 2)
+			_cue(tr("ui.cue.item_used") % [_name(event["actor_id"]), Localization.display(event["item_id"])], 2)
 		"intent_changed":
 			for label: Label in intents.get_children():
 				if label.get_meta("enemy_id", "") == event["enemy_id"]:
-					label.text = "%s → %s" % [event["enemy_id"], event["target_id"]]
-					label.tooltip_text = "%s · %s" % [label.text, event["skill_id"]]
+					label.text = "%s → %s" % [_name(event["enemy_id"]), _name(event["target_id"])]
+					label.tooltip_text = "%s · %s" % [label.text, Localization.display(event["skill_id"])]
 					break  # #240: the first label is this round's intent; a second one is next round's plan
 			if _cue_priority == 2:
 				_cue_priority = 0
 		"round_ended":
-			_cue("Round %d ends" % int(event["round"]))
+			_cue(tr("ui.cue.round_ends") % int(event["round"]))
 		"battle_ended":
-			_cue(str(event["outcome"]).capitalize(), 5)
+			_cue(Localization.display(str(event["outcome"])), 5)
 
 
 func _cue(message: String, priority: int = 0) -> void:

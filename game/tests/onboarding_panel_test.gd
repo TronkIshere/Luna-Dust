@@ -14,7 +14,7 @@ func _run() -> void:
 	var panel := center.get_child(0) as OnboardingPanel
 	var done := [false]
 	panel.finished.connect(func() -> void: done[0] = true)
-	good = panel.page() == 0 and panel.back.disabled and panel.next.text == "Next" and good
+	good = panel.page() == 0 and panel.back.disabled and panel.next.atr(panel.next.text) == "Next" and good
 	await process_frame
 	var screen := Rect2(Vector2.ZERO, Vector2(640, 360))
 	good = screen.encloses(panel.get_global_rect()) and good
@@ -22,7 +22,7 @@ func _run() -> void:
 	good = panel.page() == 0 and good
 	for step in range(OnboardingPanel.PAGES.size() - 1):
 		panel.next.pressed.emit()
-	good = panel.page() == OnboardingPanel.PAGES.size() - 1 and panel.next.text == "Begin" and not done[0] and good
+	good = panel.page() == OnboardingPanel.PAGES.size() - 1 and panel.next.atr(panel.next.text) == "Begin" and not done[0] and good
 	panel.back.pressed.emit()
 	good = panel.page() == OnboardingPanel.PAGES.size() - 2 and good
 	panel.next.pressed.emit()

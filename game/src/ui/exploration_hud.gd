@@ -9,24 +9,21 @@ signal action_requested(action: Dictionary)
 const PROJECTION := preload("res://src/exploration/exploration_projection.gd")
 const MAP_VIEW := preload("res://src/ui/exploration_minimap.gd")
 const ACTION_LABELS := {
-	"interact": "Interact", "approach": "Approach", "avoid": "Avoid", "camp": "Camp",
-	"discard": "Discard", "use_oil": "Use oil", "extract": "Extract", "desperate_retreat": "Retreat",
-	"recover_gear": "Recover",
+	"interact": "ui.explore.action_interact", "approach": "ui.explore.action_approach", "avoid": "ui.explore.action_avoid",
+	"camp": "ui.explore.action_camp", "discard": "ui.explore.action_discard", "use_oil": "ui.explore.action_use_oil",
+	"extract": "ui.explore.action_extract", "desperate_retreat": "ui.explore.action_retreat", "recover_gear": "ui.explore.action_recover",
 }
 const PROMPTS := {
-	"none": "Walk or run to a doorway.", "curio": "Choose a member to search the curio. A suitable supply guarantees success.",
-	"trap": "Choose a member to handle the trap.", "encounter": "Walk up and press Space to strike first. If the foe catches you, it strikes first. Avoid tries to sneak past.",
-	"treasure": "Claim the treasure if you have space in the pack.", "camp": "Spend a ration to rest and use a camp skill.",
-	"authored_event": "Choose a member to investigate.", "objective": "Interact to complete the objective.",
+	"none": "ui.explore.prompt_none", "curio": "ui.explore.prompt_curio", "trap": "ui.explore.prompt_trap",
+	"encounter": "ui.explore.prompt_encounter", "treasure": "ui.explore.prompt_treasure", "camp": "ui.explore.prompt_camp",
+	"authored_event": "ui.explore.prompt_event", "objective": "ui.explore.prompt_objective",
 }
 const ITEM_COLORS := {
 	"supply": Color("#a3c2be"), "found_loot": Color("#edc482"), "recovered_gear": Color("#c7addd"),
 }
 # Placeholder fear barks for a member sent on a tier they fear (#235). The writing team owns the final voice.
 const FEAR_LINES := {
-	"fear_1": "This is beyond me. I'll go, but I won't like it.",
-	"fear_2": "My hands won't stop shaking.",
-	"fear_3": "If I don't come back, remember my name.",
+	"fear_1": "ui.fear.fear_1", "fear_2": "ui.fear.fear_2", "fear_3": "ui.fear.fear_3",
 }
 # Required fields and their shapes for the exploration events shared by the projectors.
 const EVENT_TYPES := {
@@ -68,7 +65,8 @@ var _fallen_gear: Array = []
 var _feature := ""
 var _selected_slot := -1
 var _input_locked := false
-var _history := PackedStringArray()
+var _history: Array = []  # recent events, formatted when shown so they follow the language
+var _last_view: Dictionary = {}
 var _buttons: Dictionary[String, Button] = {}
 
 
@@ -86,19 +84,25 @@ func _ready() -> void:
 		var button := Button.new()
 		button.name = action.capitalize().replace(" ", "")
 		button.text = ACTION_LABELS[action]
-		button.add_theme_font_size_override("font_size", 12)
 		button.pressed.connect(request_action.bind(action))
 		(%Actions as GridContainer).add_child(button)
 		_buttons[action] = button
-	_buttons["desperate_retreat"].tooltip_text = "Leave the expedition immediately. Found loot is lost and survivors gain stress."
-	_buttons["discard"].tooltip_text = "Discard the selected pack item."
+	_buttons["desperate_retreat"].tooltip_text = "ui.explore.retreat_tip"
+	_buttons["discard"].tooltip_text = "ui.explore.discard_tip"
+
+
+## Formatted text follows a language switch (#287): the last view is presented again.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready() and not _last_view.is_empty():
+		present(_last_view)
 
 
 func present(view: Dictionary) -> Error:
 	if view.get("type") != "exploration" or not view.get("room_id") is String:
 		return ERR_INVALID_DATA
+	_last_view = view
 	if not view.has("expedition"):
-		(%Room as Label).text = view["room_id"]
+		(%Room as Label).text = _display(view["room_id"])
 		(%Legacy as PanelContainer).show()
 		(%Expedition as Control).hide()
 		_actions.clear()
@@ -124,12 +128,13 @@ func present(view: Dictionary) -> Error:
 	var chamber := %Chamber as Label
 	chamber.text = _display(data["room_template"])
 	chamber.tooltip_text = chamber.text
-	(%Light as Label).text = "%s  ·  Light %d / 100" % [_display(data["light_band"]), int(view["light"])]
+	(%Light as Label).text = tr("ui.explore.light") % [_display(data["light_band"]), int(view["light"])]
 	var hunger: Dictionary = data["hunger"]
 	var meals := int(hunger["rooms_until_meal"])
 	var required := int(hunger["rations_required"])
-	(%Meal as Label).text = "Meal in %d room%s  ·  %d ration%s" % [meals, "" if meals == 1 else "s", required, "" if required == 1 else "s"]
-	(%Prompt as Label).text = PROMPTS[_feature] if _fallen_gear.is_empty() else "Recover Fallen gear using one pack slot and gaining stress."
+	(%Meal as Label).text = (tr("ui.explore.meal_one") if meals == 1 else tr("ui.explore.meal_many")) % meals + "  ·  " \
+		+ (tr("ui.explore.rations_one") if required == 1 else tr("ui.explore.rations_many")) % required
+	(%Prompt as Label).text = PROMPTS[_feature] if _fallen_gear.is_empty() else "ui.explore.prompt_fallen_gear"
 	_minimap.present(data["map"], view["room_id"])
 	_show_recent()
 	_show_pack()
@@ -138,11 +143,11 @@ func present(view: Dictionary) -> Error:
 
 
 func present_events(events: Array) -> Error:
-	var added := PackedStringArray()
+	var added: Array = []
 	for event: Variant in events:
 		if not event is Dictionary or not _valid_event(event):
 			return ERR_INVALID_DATA
-		added.append(_event_text(event))
+		added.append(event)
 	_history.append_array(added)
 	if _history.size() > 6:
 		_history = _history.slice(_history.size() - 6)
@@ -155,7 +160,7 @@ func selected_member_id() -> String:
 
 
 func recent_events() -> PackedStringArray:
-	return _history.duplicate()
+	return PackedStringArray(_history.map(_event_text))
 
 
 func reset_expedition() -> void:
@@ -216,7 +221,7 @@ func request_action(action: String, initiative := "") -> Error:
 
 
 func _show_pack() -> void:
-	(%PackSummary as Label).text = "Pack  %d / %d" % [_pack.size(), PROJECTION.PACK_CAPACITY]
+	(%PackSummary as Label).text = tr("ui.explore.pack") % [_pack.size(), PROJECTION.PACK_CAPACITY]
 	for index in range(PROJECTION.PACK_CAPACITY):
 		var button := _slots.get_child(index) as Button
 		var empty := index >= _pack.size()
@@ -224,7 +229,7 @@ func _show_pack() -> void:
 		button.set_pressed_no_signal(index == _selected_slot)
 		if empty:
 			button.text = "–"
-			button.tooltip_text = "Empty slot"
+			button.tooltip_text = "ui.explore.empty_slot"
 			continue
 		var item: Dictionary = _pack[index]
 		var item_name := _display(item["id"])
@@ -232,7 +237,7 @@ func _show_pack() -> void:
 		button.tooltip_text = "%s  ·  %s" % [item_name, _display(item["kind"])]
 		button.add_theme_color_override("font_color", ITEM_COLORS[item["kind"]])
 	var selected := %Selected as Label
-	selected.text = "Select an item" if _selected_slot < 0 else _display(_pack[_selected_slot]["id"])
+	selected.text = tr("ui.explore.select_item") if _selected_slot < 0 else _display(_pack[_selected_slot]["id"])
 	selected.tooltip_text = selected.text
 	_buttons["discard"].disabled = _input_locked or _selected_slot < 0
 
@@ -253,14 +258,14 @@ func _show_choices(member: String, option: String) -> void:
 	for value: Dictionary in _party:
 		_add_choice(_members, _display(value["id"]), value["id"])
 		_members.get_popup().set_item_tooltip(_members.item_count - 1,
-			"HP %d/%d · Stress %d" % [int(value["hp"]), int(value["max_hp"]), int(value["stress"])])
+			tr("ui.explore.member_tip") % [int(value["hp"]), int(value["max_hp"]), int(value["stress"])])
 	_choose(_members, member)
 	_options.clear()
 	_options.visible = false
 	if _feature == "curio" and "interact" in _actions:
 		_options.visible = true
-		_options.tooltip_text = "Choose a supply or attempt the curio check directly."
-		_add_choice(_options, "No supply", "")
+		_options.tooltip_text = "ui.explore.supply_tip"
+		_add_choice(_options, tr("ui.explore.no_supply"), "")
 		var seen := {}
 		for item: Dictionary in _pack:
 			if item["kind"] == "supply" and not seen.has(item["id"]):
@@ -268,20 +273,20 @@ func _show_choices(member: String, option: String) -> void:
 				seen[item["id"]] = true
 	elif "camp" in _actions:
 		_options.visible = true
-		_options.tooltip_text = "Tend adds healing. Comfort reduces more stress."
-		_add_choice(_options, "Tend", "tend")
-		_add_choice(_options, "Comfort", "comfort")
+		_options.tooltip_text = "ui.explore.camp_tip"
+		_add_choice(_options, _display("tend"), "tend")
+		_add_choice(_options, _display("comfort"), "comfort")
 	elif not _fallen_gear.is_empty():
 		_options.visible = true
-		_options.tooltip_text = "Choose the Fallen gear to take back."
+		_options.tooltip_text = "ui.explore.fallen_gear_tip"
 		for gear: Dictionary in _fallen_gear:
 			_add_choice(_options, _display(gear["template_id"]), gear["id"])
 	_choose(_options, option)
 
 
 func _show_recent() -> void:
-	_recent.text = _history[-1] if not _history.is_empty() else ""
-	_recent.tooltip_text = "\n".join(_history)
+	_recent.text = _event_text(_history[-1]) if not _history.is_empty() else ""
+	_recent.tooltip_text = "\n".join(recent_events())
 	_recent.visible = not _history.is_empty()
 
 
@@ -304,7 +309,7 @@ static func _selected_value(control: OptionButton) -> String:
 
 
 static func _display(value: String) -> String:
-	return value.replace("_", " ").replace("-", " ").capitalize()
+	return Localization.display(value)
 
 
 static func _valid_event(event: Dictionary) -> bool:
@@ -338,26 +343,26 @@ static func _valid_field(value: Variant, shape: String) -> bool:
 
 static func _event_text(event: Dictionary) -> String:
 	match event["type"]:
-		"gear_recovered": return "%s recovers %s." % [_display(event["member_id"]), _display(event["item_id"])]
-		"room_entered": return "Entered %s." % _display(event["room_id"])
-		"light_changed": return "Lantern light %d / 100 · %s." % [int(event["light"]), _display(event["band"])]
-		"stress_changed": return "%s · Stress %d (%s)." % [_display(event["member_id"]), int(event["stress"]), _display(event["source"])]
-		"meal": return "Meal · %d of %d rations eaten." % [int(event["eaten"]), int(event["required"])]
-		"hp_changed": return "%s · %d HP." % [_display(event["unit_id"]), int(event["hp"])]
-		"last_breath": return "%s is at Last Breath." % _display(event["unit_id"])
-		"last_breath_ended": return "%s pulled back from Last Breath." % _display(event["unit_id"])
-		"deathblow": return "%s %s a deathblow." % [_display(event["member_id"]), "survived" if event["survived"] else "suffered"]
-		"unit_died": return "%s died." % _display(event["unit_id"])
-		"fear_spoken": return "%s: \"%s\"" % [_display(event["member_id"]), FEAR_LINES.get(event["line_id"], "...")]
-		"hidden_exit_found": return "Discovered a hidden exit."
-		"pack_changed": return "Pack · %d / %d slots used." % [int(event["used_slots"]), int(event["capacity"])]
-		"curio_resolved": return "Searched the curio %s." % ("successfully" if event["success"] else "without success")
-		"trap_resolved": return "Trap disarmed." if event["success"] else "The trap struck %s." % _display(event["member_id"])
-		"encounter_avoided": return "Slipped past %s." % _display(event["encounter_id"])
-		"battle_started": return "Encountered %s." % _display(event["encounter_id"])
-		"encounter_resolved": return "Encounter ended · %s." % _display(event["outcome"])
-		"camped": return "%s used %s at camp." % [_display(event["member_id"]), _display(event["skill"])]
+		"gear_recovered": return TranslationServer.translate("ui.event.gear_recovered") % [_display(event["member_id"]), _display(event["item_id"])]
+		"room_entered": return TranslationServer.translate("ui.event.room_entered") % _display(event["room_id"])
+		"light_changed": return TranslationServer.translate("ui.event.light_changed") % [int(event["light"]), _display(event["band"])]
+		"stress_changed": return TranslationServer.translate("ui.event.stress_changed") % [_display(event["member_id"]), int(event["stress"]), _display(event["source"])]
+		"meal": return TranslationServer.translate("ui.event.meal") % [int(event["eaten"]), int(event["required"])]
+		"hp_changed": return TranslationServer.translate("ui.event.hp_changed") % [_display(event["unit_id"]), int(event["hp"])]
+		"last_breath": return TranslationServer.translate("ui.event.last_breath") % _display(event["unit_id"])
+		"last_breath_ended": return TranslationServer.translate("ui.event.last_breath_ended") % _display(event["unit_id"])
+		"deathblow": return TranslationServer.translate("ui.event.deathblow_survived" if event["survived"] else "ui.event.deathblow_suffered") % _display(event["member_id"])
+		"unit_died": return TranslationServer.translate("ui.event.unit_died") % _display(event["unit_id"])
+		"fear_spoken": return "%s: \"%s\"" % [_display(event["member_id"]), TranslationServer.translate(FEAR_LINES.get(event["line_id"], "..."))]
+		"hidden_exit_found": return TranslationServer.translate("ui.event.hidden_exit")
+		"pack_changed": return TranslationServer.translate("ui.event.pack_changed") % [int(event["used_slots"]), int(event["capacity"])]
+		"curio_resolved": return TranslationServer.translate("ui.event.curio_success" if event["success"] else "ui.event.curio_failure")
+		"trap_resolved": return TranslationServer.translate("ui.event.trap_disarmed") if event["success"] else TranslationServer.translate("ui.event.trap_struck") % _display(event["member_id"])
+		"encounter_avoided": return TranslationServer.translate("ui.event.encounter_avoided") % _display(event["encounter_id"])
+		"battle_started": return TranslationServer.translate("ui.event.battle_started") % _display(event["encounter_id"])
+		"encounter_resolved": return TranslationServer.translate("ui.event.encounter_resolved") % _display(event["outcome"])
+		"camped": return TranslationServer.translate("ui.event.camped") % [_display(event["member_id"]), _display(event["skill"])]
 		"night_event", "authored_event": return "%s." % _display(event["event_id"])
-		"objective_completed": return "Objective complete. Reach extraction."
-		"expedition_ended": return "%s · %s reward." % [_display(event["ending"]), _display(event["reward"])]
+		"objective_completed": return TranslationServer.translate("ui.event.objective_completed")
+		"expedition_ended": return TranslationServer.translate("ui.event.expedition_ended") % [_display(event["ending"]), _display(event["reward"])]
 	return ""

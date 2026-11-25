@@ -7,12 +7,9 @@ signal finished
 
 const SEEN_FILE := "user://onboarding.cfg"
 const PAGES := [
-	["The Sanctuary", "This is your company. Every expedition takes one Week. Survivors come home with stress, the dead stay dead, and the Memorial remembers them."],
-	["Difficulty and experience", "Pick Easy, Medium, Hard or Hell before you set out. Survivors earn more experience on harder tiers. New recruits are afraid of hard tiers, and veterans refuse easy ones."],
-	["Prepare and Embark", "Place up to four characters in ranks, front rank first. The front takes the blows. Once you Embark, the party and supplies are locked."],
-	["In the dark", "The lantern dims with every room. Use oil to keep it bright, and eat rations when hunger comes. Supplies and found loot share sixteen pack slots."],
-	["Fights", "Each enemy shows its intent before it acts. Read it, then strike, guard, heal or retreat. A character at 0 HP enters Last Breath. One more blow may kill them."],
-	["Getting out", "Extract at the exit to keep what you found. A Desperate Retreat saves lives but forfeits found loot. Stress that reaches 100 breaks a character's mind."],
+	["ui.onboarding.p1_title", "ui.onboarding.p1_body"], ["ui.onboarding.p2_title", "ui.onboarding.p2_body"],
+	["ui.onboarding.p3_title", "ui.onboarding.p3_body"], ["ui.onboarding.p4_title", "ui.onboarding.p4_body"],
+	["ui.onboarding.p5_title", "ui.onboarding.p5_body"], ["ui.onboarding.p6_title", "ui.onboarding.p6_body"],
 ]
 
 var _page := 0
@@ -39,7 +36,7 @@ func _init(seen_path: String = SEEN_FILE) -> void:
 	column.add_theme_constant_override("separation", 10)
 	add_child(column)
 	_title = Label.new()
-	_title.add_theme_font_size_override("font_size", 20)
+	_title.theme_type_variation = &"HeadingLabel"
 	column.add_child(_title)
 	_body = Label.new()
 	_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -49,9 +46,9 @@ func _init(seen_path: String = SEEN_FILE) -> void:
 	column.add_child(_progress)
 	var buttons := HBoxContainer.new()
 	column.add_child(buttons)
-	skip = _button(buttons, "Skip", _finish)
-	back = _button(buttons, "Back", func() -> void: _show(_page - 1))
-	next = _button(buttons, "Next", func() -> void: _show(_page + 1) if _page < PAGES.size() - 1 else _finish())
+	skip = _button(buttons, "ui.onboarding.skip", _finish)
+	back = _button(buttons, "ui.onboarding.back", func() -> void: _show(_page - 1))
+	next = _button(buttons, "ui.onboarding.next", func() -> void: _show(_page + 1) if _page < PAGES.size() - 1 else _finish())
 	_show(0)
 
 
@@ -83,7 +80,7 @@ func _show(index: int) -> void:
 	_body.text = PAGES[_page][1]
 	_progress.text = "%d / %d" % [_page + 1, PAGES.size()]
 	back.disabled = _page == 0
-	next.text = "Begin" if _page == PAGES.size() - 1 else "Next"
+	next.text = "ui.onboarding.begin" if _page == PAGES.size() - 1 else "ui.onboarding.next"
 
 
 func _finish() -> void:

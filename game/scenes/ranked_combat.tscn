@@ -32,7 +32,7 @@ offset_left = 14.0
 offset_top = 9.0
 offset_right = 301.0
 theme = ExtResource("6")
-text = "Ranked combat"
+text = "ui.ranked.header_ranked"
 
 [node name="CombatHud" parent="UI" instance=ExtResource("3")]
 visible = false
@@ -46,8 +46,7 @@ theme = ExtResource("6")
 
 [node name="Label" type="Label" parent="UI/Brightness"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 10
-text = "Brightness"
+text = "ui.settings.brightness"
 
 [node name="Slider" type="HSlider" parent="UI/Brightness"]
 layout_mode = 2
@@ -65,7 +64,7 @@ offset_top = 310.0
 offset_right = 627.0
 offset_bottom = 345.0
 theme = ExtResource("6")
-text = "Pass"
+text = "ui.combat.pass"
 
 [node name="Setup" type="PanelContainer" parent="UI"]
 offset_left = 72.0
@@ -83,7 +82,7 @@ layout_mode = 2
 
 [node name="Prompt" type="Label" parent="UI/Setup/Rows/ScenarioRow"]
 layout_mode = 2
-text = "Encounter"
+text = "ui.ranked.encounter"
 
 [node name="Scenario" type="OptionButton" parent="UI/Setup/Rows/ScenarioRow"]
 unique_name_in_owner = true
@@ -107,12 +106,12 @@ size_flags_horizontal = 3
 [node name="Start" type="Button" parent="UI/Setup/Rows"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Enter combat"
+text = "ui.ranked.enter_combat"
 
 [node name="Leave" type="Button" parent="UI/Setup/Rows"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Return to title"
+text = "ui.common.return_title"
 
 [node name="Status" type="Label" parent="UI"]
 offset_left = 12.0
@@ -120,7 +119,6 @@ offset_top = 324.0
 offset_right = 628.0
 offset_bottom = 355.0
 theme = ExtResource("6")
-theme_override_font_sizes/font_size = 13
 horizontal_alignment = 1
 
 [node name="Result" type="VBoxContainer" parent="UI"]
@@ -136,8 +134,8 @@ horizontal_alignment = 1
 
 [node name="Again" type="Button" parent="UI/Result"]
 layout_mode = 2
-text = "Prepare another party"
+text = "ui.ranked.prepare_another"
 
 [node name="Title" type="Button" parent="UI/Result"]
 layout_mode = 2
-text = "Return to title"
+text = "ui.common.return_title"

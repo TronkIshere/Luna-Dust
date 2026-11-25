@@ -20,8 +20,8 @@ func _run() -> void:
 	check(hud.present({"type": "combat", "turn_order": [], "intents": [], "actions": []}) == ERR_INVALID_DATA,
 		"Combat view requires combatants")
 	check(hud.present(fixture["view"]) == OK, "HUD accepts the combat fixture")
-	check(hud.initiative.text.contains("scout") and hud.initiative.text.contains("foe"), "Initiative uses the server turn order")
-	check((hud.intents.get_child(0) as Label).text.contains("Attack → scout"), "Intent uses the projected enemy target")
+	check(hud.initiative.text.contains("Scout") and hud.initiative.text.contains("Foe"), "Initiative uses the server turn order")
+	check((hud.intents.get_child(0) as Label).text.contains("Attack → Scout"), "Intent uses the projected enemy target")
 	var queries: Array[Dictionary] = []
 	var commands: Array[Dictionary] = []
 	hud.preview_requested.connect(func(query: Dictionary) -> void: queries.append(query))
@@ -100,13 +100,13 @@ func _test_combat_readout(hud: CombatHud, view: Dictionary) -> void:
 	queue.enqueue([{"type": "last_breath", "unit_id": "scout"},
 		{"type": "turn_started", "actor_id": "foe"}])
 	await queue.drained
-	check(hud.cue.text == "scout is at Last Breath"
+	check(hud.cue.text == "Scout is at Last Breath"
 		and (hud.get_node("LastBreathAudio") as AudioStreamPlayer).stream != null,
 		"Last Breath remains visible through the next turn cue and has a local audio cue")
 	queue.enqueue([{"type": "status_tick", "unit_id": "scout", "status_id": "bleed"}])
 	queue.skip()
 	await queue.drained
-	check(hud.cue.text == "scout suffers Bleed", "Skip still applies the status cue")
+	check(hud.cue.text == "Scout suffers Bleed", "Skip still applies the status cue")
 	queue.queue_free()
 	feedback.queue_free()
 

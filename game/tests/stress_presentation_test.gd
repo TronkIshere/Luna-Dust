@@ -30,7 +30,8 @@ func run() -> void:
 		var view := snapshot(VALUES[index], "fractured" if fractured else "normal")
 		check(bool(app.call("_prepare_arena", view)), "Prepare production arena")
 		check(hud.present(view) == OK, "Present combat HUD")
-		check(stress.tier.text.contains(StressPresentation.TIERS[index]), "Tier " + StressPresentation.TIERS[index])
+		var tier_name := TranslationServer.translate(StressPresentation.TIERS[index])
+		check(stress.tier.text.contains(tier_name), "Tier " + tier_name)
 		check(stress.shows_fracture() == fractured and not stress.warning.visible, "Frame follows authority")
 		check((arena.sprites()["knight_1"].material != null) == (index != 0), "Selected character tier shading")
 		check(arena.sprites()["foe_watchman"].material == null, "Enemy art stays legible")
@@ -46,7 +47,7 @@ func run() -> void:
 		and not app.get_node("UI/Settings").visible,
 		"Accessibility and motion controls live in the Settings panel")
 	stress.plain.button_pressed = true
-	check(stress.warning.visible and stress.warning.text == "UNRELIABLE" and not stress.shows_fracture(),
+	check(stress.warning.visible and stress.warning.atr(stress.warning.text) == "UNRELIABLE" and not stress.shows_fracture(),
 		"Accessible label replaces the fractured border")
 	check(arena.sprites()["knight_1"].material == null and affected == before, "Accessibility changes presentation only")
 	if capture:

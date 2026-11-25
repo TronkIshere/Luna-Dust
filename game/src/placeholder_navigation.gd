@@ -10,4 +10,4 @@ func _ready() -> void:
 func _navigate() -> void:
 	var result := SceneRouter.go_to(destination)
 	if result != OK:
-		text = "Could not open scene (%s)" % error_string(result)
+		text = tr("ui.common.open_scene_failed") % error_string(result)

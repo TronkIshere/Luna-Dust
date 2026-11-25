@@ -77,7 +77,7 @@ theme = ExtResource("5")
 
 [node name="Label" type="Label" parent="Interface/Brightness"]
 layout_mode = 2
-text = "Brightness"
+text = "ui.settings.brightness"
 
 [node name="Slider" type="HSlider" parent="Interface/Brightness"]
 custom_minimum_size = Vector2(100, 18)
@@ -107,7 +107,7 @@ offset_top = 309.0
 offset_right = 626.0
 offset_bottom = 348.0
 theme = ExtResource("5")
-text = "Pass"
+text = "ui.combat.pass"
 
 [node name="Status" type="Label" parent="Interface"]
 offset_left = 12.0
@@ -123,6 +123,6 @@ offset_top = 309.0
 offset_right = 390.0
 offset_bottom = 348.0
 theme = ExtResource("5")
-text = "Return to title"
+text = "ui.common.return_title"
 script = ExtResource("8")
 destination = "res://scenes/title.tscn"

@@ -4,18 +4,23 @@ extends Node2D
 const SETTINGS_PATH := "user://settings.cfg"
 const VERSIONS := {"contract": "v2", "rules": "p3", "content": "p3"}
 const ROLES := {
-	"knight": "Knight", "knight_heavy": "Heavy Knight", "rogue": "Rogue",
-	"barber_surgeon": "Barber-Surgeon", "dustreader": "Dustreader",
+	"knight": "ui.role.knight", "knight_heavy": "ui.role.knight_heavy", "rogue": "ui.role.rogue",
+	"barber_surgeon": "ui.role.barber_surgeon", "dustreader": "ui.role.dustreader",
 }
 ## Expedition difficulty tiers in authority order (#235).
-const TIER_NAMES := {"easy": "Easy", "medium": "Medium", "hard": "Hard", "hell": "Hell"}
+const TIER_NAMES := {"easy": "ui.tier.easy", "medium": "ui.tier.medium", "hard": "ui.tier.hard", "hell": "ui.tier.hell"}
 const SCENARIOS := ["watch_post", "sealed_watch"]
 const EXPEDITION_ENDINGS := {
-	"full_extraction": "Full extraction", "partial_extraction": "Partial extraction",
-	"desperate_retreat": "Desperate retreat", "party_wipe": "Party lost",
+	"full_extraction": "ui.ending.full_extraction", "partial_extraction": "ui.ending.partial_extraction",
+	"desperate_retreat": "ui.ending.desperate_retreat", "party_wipe": "ui.ending.party_wipe",
 }
 const EXPEDITION_DRIVER := "res://src/qa/expedition_package_driver.gd"
 const LOOP_DRIVER := "res://src/qa/core_loop_driver.gd"
+
+var _status_message: Array = []
+var _notice_message: Array = []
+var _result_view: Dictionary = {}
+var _language: OptionButton
 
 @export var expedition_mode := false
 
@@ -87,10 +92,10 @@ func _ready() -> void:
 		_queue.event_applied.connect(_present_stress_event)
 		_hide_exploration()
 		_camera.enabled = false
-		$UI/Header.text = "Expedition"
+		$UI/Header.text = "ui.ranked.header_expedition"
 		$UI/Setup/Rows/ScenarioRow.hide()
-		_start_button.text = "Embark"
-		$UI/Result/Again.text = "Return to the Sanctuary"
+		_start_button.text = "ui.ranked.embark"
+		$UI/Result/Again.text = "ui.ranked.return_sanctuary"
 		_sanctuary.hub_action_requested.connect(_hub_action)
 		_sanctuary.embark_requested.connect(_embark)
 	_load_settings()
@@ -122,7 +127,7 @@ func _start() -> void:
 	var wire := WireContract.load_from(schema)
 	var online := _option("--online=")
 	if (runtime == null and online.is_empty()) or wire == null or expedition_mode and (_room == null or _explore == null):
-		_startup_failure("Open the game from a package with bundled rules v2.")
+		_startup_failure("ui.error.no_bundled_rules")
 		return
 	if expedition_mode and not online.is_empty():
 		if not await _sign_in(online, wire):
@@ -132,21 +137,21 @@ func _start() -> void:
 		_session = LocalSession.new(runtime.port, endpoint, wire)
 		add_child(_session)
 	if _hud.attach(_queue) != OK:
-		_startup_failure("Could not initialize battle controls.")
+		_startup_failure("ui.error.battle_controls")
 		return
 	_setup_roster()
 	_playtest_log = get_tree().root.get_node_or_null("LocalPlaytestLog") as PlaytestLog
 	if expedition_mode:
 		$UI/Setup.hide()
 		if not await _open_sanctuary():
-			_startup_failure("Could not open the Sanctuary.")
+			_startup_failure("ui.error.open_sanctuary")
 			return
 	if _expedition_test:
 		var path := LOOP_DRIVER if not _loop_fixture.is_empty() else EXPEDITION_DRIVER
 		var fixture := _expedition_fixture if _loop_fixture.is_empty() else _loop_fixture
 		var script := load(path) as Script if ResourceLoader.exists(path) else null
 		if script == null or fixture.is_empty():
-			_startup_failure("The expedition test driver or fixture is unavailable.")
+			_startup_failure("ui.error.test_driver")
 			return
 		var driver := script.new() as Node
 		add_child(driver)
@@ -156,16 +161,39 @@ func _start() -> void:
 
 
 func _setup_roster() -> void:
-	_scenario.add_item("Watch Post")
-	_scenario.add_item("Sealed Watch")
+	_scenario.add_item("ui.scenario.watch_post")
+	_scenario.add_item("ui.scenario.sealed_watch")
 	_scenario.select(0)
 	for role: String in ROLES:
 		var button := Button.new()
-		button.text = "+  " + ROLES[role] + ("  ·  2 ranks" if _size_of(role) == 2 else "")
 		button.set_meta("role_id", role)
 		button.pressed.connect(_add_role.bind(role))
 		_roles.add_child(button)
+	_label_roles()
 	_update_roster()
+
+
+func _label_roles() -> void:
+	for button: Button in _roles.get_children():
+		var role: String = button.get_meta("role_id")
+		button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		button.text = "+  " + tr(ROLES[role]) + ("  ·  " + tr("ui.ranked.two_ranks") if _size_of(role) == 2 else "")
+
+
+## Text built from formats follows a language switch (#287); plain IDs are translated by Godot itself.
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_TRANSLATION_CHANGED or not is_node_ready() or _roles == null:
+		return
+	_label_roles()
+	_update_roster()
+	if not _status_message.is_empty():
+		_status.text = _message(_status_message)
+	if not _result_view.is_empty():
+		$UI/Result/Outcome.text = _result_message(_result_view)
+	if not _hub_view.is_empty() and _sanctuary != null and _sanctuary.visible:
+		_present_sanctuary({"view": _hub_view, "revision": _hub_revision})
+	if not _notice_message.is_empty() and _sanctuary != null:
+		_sanctuary.notice.text = _message(_notice_message)
 
 
 func _go_to_title() -> void:
@@ -178,7 +206,7 @@ func _show_setup() -> void:
 		_room.reset_room()
 		_explore.reset_expedition()
 		_stress.reset()
-		$UI/Header.text = "Expedition"
+		$UI/Header.text = "ui.ranked.header_expedition"
 	$UI/Header.show()
 	_arena.reset()
 	_arena.hide()
@@ -189,7 +217,7 @@ func _show_setup() -> void:
 	_view.clear()
 	if expedition_mode:
 		if not await _open_sanctuary():
-			_fail("Could not open the Sanctuary.")
+			_fail("ui.error.open_sanctuary")
 		return
 	$UI/Setup.show()
 	_update_roster()
@@ -217,14 +245,15 @@ func _update_roster() -> void:
 		var width := _size_of(role)
 		var positions := str(rank) if width == 1 else "%d–%d" % [rank, rank + 1]
 		var remove := Button.new()
-		remove.text = "%s   %s   ×" % [positions, ROLES[role]]
-		remove.tooltip_text = "Remove this recruit"
+		remove.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		remove.text = "%s   %s   ×" % [positions, tr(ROLES[role])]
+		remove.tooltip_text = tr("ui.ranked.remove_recruit")
 		remove.pressed.connect(_remove_role.bind(index))
 		_roster.add_child(remove)
 		rank += width
 	if _party.is_empty():
 		var prompt := Label.new()
-		prompt.text = "Choose a recruit."
+		prompt.text = "ui.ranked.choose_recruit"
 		_roster.add_child(prompt)
 	for button: Button in _roles.get_children():
 		button.disabled = _busy or rank + _size_of(button.get_meta("role_id")) > 5
@@ -271,13 +300,16 @@ func _command(command: Dictionary) -> void:
 			_room.reject_move()
 		_set_busy(false)
 		var code: String = error.get("reason", error.get("code", result.get("transport_error", "invalid_response")))
-		_fail("This game version is out of date. Update to continue." if code == "update_required" else "Rules request failed (%s)." % code)
+		if code == "update_required":
+			_fail("ui.error.update_required")
+		else:
+			_fail("ui.error.rules_request", [code])
 		return
 	if int(response["revision"]) != _revision + 1:
 		if _room != null:
 			_room.reject_move()
 		_set_busy(false)
-		_fail("Unexpected rules revision.")
+		_fail("ui.error.rules_revision")
 		return
 	_revision += 1
 	var next: Dictionary = response["view"]
@@ -290,7 +322,7 @@ func _command(command: Dictionary) -> void:
 	if next["type"] == "combat" and _view.get("type") != "combat":
 		if not _prepare_arena(next):
 			_set_busy(false)
-			_fail("Could not place the authoritative formation.")
+			_fail("ui.error.place_formation")
 			return
 		if _test_requested:
 			_print_roster(next)
@@ -300,28 +332,28 @@ func _command(command: Dictionary) -> void:
 		for event: Dictionary in events:
 			if event["type"] in StressPresentation.EVENTS and not StressPresentation.valid_event(event):
 				_set_busy(false)
-				_fail("Invalid stress presentation event.")
+				_fail("ui.error.stress_event")
 				return
 		combat_events = _expedition_events(events, next["type"] == "combat")
 	if (_arena.visible or expedition_mode) and not combat_events.is_empty():
 		if _queue.enqueue(combat_events) != OK:
 			_set_busy(false)
-			_fail("Invalid presentation events.")
+			_fail("ui.error.presentation_events")
 			return
 		await _queue.drained
 	_view = next
 	match next["type"]:
 		"combat":
 			if not _prepare_arena(next) or _hud.present(next) != OK:
-				_fail("Could not refresh the authoritative formation.")
+				_fail("ui.error.refresh_formation")
 			_update_light()
 		"exploration":
 			if not expedition_mode or not _present_exploration(next):
-				_fail("Could not display the authoritative room.")
+				_fail("ui.error.display_room")
 		"complete":
 			_show_result(next)
 		_:
-			_fail("The rules engine returned an unexpected screen.")
+			_fail("ui.error.unexpected_screen")
 	_set_busy(false)
 
 
@@ -344,7 +376,7 @@ func _expedition_events(events: Array, enters_combat: bool) -> Array:
 		if kind == "battle_ended":
 			in_combat = false
 	if not exploration.is_empty() and _explore.present_events(exploration) != OK:
-		_fail("Invalid expedition presentation events.")
+		_fail("ui.error.expedition_events")
 	return combat
 
 
@@ -364,7 +396,7 @@ func _present_stress(view: Dictionary) -> void:
 			_stress.set_combat_sprite(_arena.sprites().get(view["active_actor_id"]))
 		_stress.show()
 	else:
-		_fail("Invalid stress view.")
+		_fail("ui.error.stress_view")
 
 
 func _present_exploration(next: Dictionary) -> bool:
@@ -408,7 +440,7 @@ func _prepare_arena(next: Dictionary) -> bool:
 	$UI/Header.show()
 	if expedition_mode:
 		_sanctuary.hide()
-		$UI/Header.text = "Expedition combat"
+		$UI/Header.text = "ui.ranked.header_combat"
 	_arena.show()
 	_camera.enabled = true
 	_camera.make_current()
@@ -425,21 +457,29 @@ func _show_result(view: Dictionary) -> void:
 	_pass.hide()
 	_arena.set_targets([])
 	$UI/Setup.hide()
-	var outcome: String = view["outcome"]
-	var message: String = {"victory": "Victory", "defeat": "Defeat", "retreat": "Retreated"}.get(outcome, "Encounter ended")
 	if expedition_mode:
 		_stress.reset()
-		$UI/Header.text = "Expedition"
+		$UI/Header.text = "ui.ranked.header_expedition"
 		$UI/Header.show()
-		message = EXPEDITION_ENDINGS.get(view.get("ending", ""), message)
-		if view.has("settlement"):
-			var receipt: Dictionary = view["settlement"]
-			message += " · %d Dust" % int(receipt["dust_awarded"])
-			if not receipt["deaths"].is_empty() or not receipt["burns"].is_empty():
-				message += "\nMemorials %d · Burn records %d" % [receipt["deaths"].size(), receipt["burns"].size()]
-	$UI/Result/Outcome.text = message
+	_result_view = view
+	$UI/Result/Outcome.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	$UI/Result/Outcome.text = _result_message(view)
 	$UI/Result.show()
 	$UI/Result/Again.grab_focus()
+
+
+func _result_message(view: Dictionary) -> String:
+	var outcome: String = view["outcome"]
+	var id: String = {"victory": "ui.outcome.victory", "defeat": "ui.outcome.defeat", "retreat": "ui.outcome.retreat"}.get(outcome, "ui.outcome.ended")
+	if expedition_mode:
+		id = EXPEDITION_ENDINGS.get(view.get("ending", ""), id)
+	var message := tr(id)
+	if expedition_mode and view.has("settlement"):
+		var receipt: Dictionary = view["settlement"]
+		message += " · " + tr("ui.ranked.dust_awarded") % int(receipt["dust_awarded"])
+		if not receipt["deaths"].is_empty() or not receipt["burns"].is_empty():
+			message += "\n" + tr("ui.ranked.memorials_burns") % [receipt["deaths"].size(), receipt["burns"].size()]
+	return message
 
 
 ## Display and motion options live in one Settings panel, reachable on every screen and saved between sessions.
@@ -448,9 +488,8 @@ func _build_settings() -> void:
 	var theme: Theme = brightness.theme
 	var button := Button.new()
 	button.name = "SettingsButton"
-	button.text = "Settings"
+	button.text = "ui.settings.open"
 	button.theme = theme
-	button.add_theme_font_size_override("font_size", 10)
 	button.position = Vector2(572, 4)
 	button.size = Vector2(62, 18)
 	var panel := PanelContainer.new()
@@ -461,7 +500,8 @@ func _build_settings() -> void:
 	panel.hide()
 	var rows := VBoxContainer.new()
 	var title := Label.new()
-	title.text = "Settings"
+	title.text = "ui.settings.title"
+	title.theme_type_variation = &"HeadingLabel"
 	rows.add_child(title)
 	panel.add_child(rows)
 	brightness.reparent(rows)
@@ -469,15 +509,30 @@ func _build_settings() -> void:
 	_hud.shake.reparent(rows)
 	_hud.flicker.reparent(rows)
 	_closeups = CheckButton.new()
-	_closeups.text = "Attack close-ups"
-	_closeups.tooltip_text = "Show both fighters large, over a blurred arena, on each attack"
+	_closeups.text = "ui.settings.closeups"
+	_closeups.tooltip_text = "ui.settings.closeups_tip"
 	_closeups.button_pressed = true
 	_closeups.toggled.connect(_feedback.set_closeups_enabled)
 	rows.add_child(_closeups)
 	if _stress != null:
 		_stress.plain.reparent(rows)
+	_language = OptionButton.new()
+	_language.name = "Language"
+	_language.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # language names are shown in their own language
+	for code: String in Localization.LANGUAGES:
+		_language.add_item(Localization.LANGUAGES[code])
+		_language.set_item_metadata(_language.item_count - 1, code)
+		if code == Localization.language():
+			_language.select(_language.item_count - 1)
+	_language.item_selected.connect(func(index: int) -> void: Localization.set_language(_language.get_item_metadata(index)))
+	var language_row := HBoxContainer.new()
+	var language_label := Label.new()
+	language_label.text = "ui.settings.language"
+	language_row.add_child(language_label)
+	language_row.add_child(_language)
+	rows.add_child(language_row)
 	var close := Button.new()
-	close.text = "Close"
+	close.text = "ui.common.close"
 	rows.add_child(close)
 	$UI.add_child(panel)
 	$UI.add_child(button)
@@ -505,6 +560,7 @@ func _load_settings() -> void:
 
 func _save_settings() -> void:
 	var saved := ConfigFile.new()
+	saved.load(SETTINGS_PATH)  # keep keys this screen does not own, such as [general] language
 	saved.set_value("display", "brightness", _brightness.value)
 	saved.set_value("motion", "shake", _hud.shake.button_pressed)
 	saved.set_value("motion", "flicker", _hud.flicker.button_pressed)
@@ -559,7 +615,7 @@ func _sign_in(url: String, wire: WireContract) -> bool:
 	else:
 		var error := await remote.login(email, _option("--online-password="))
 		if not error.is_empty():
-			_startup_failure("Online sign-in failed (%s)." % error)
+			_startup_failure("ui.error.sign_in", [error])
 			return false
 	_session = ExpeditionRemote.new(remote, wire)
 	add_child(_session)
@@ -573,15 +629,23 @@ func _option(prefix: String) -> String:
 	return ""
 
 
-func _startup_failure(message: String) -> void:
+func _startup_failure(id: String, args: Array = []) -> void:
 	_start_button.disabled = true
 	if _expedition_test:
-		print("P3 EXPEDITION FAIL ", message)
+		print("P3 EXPEDITION FAIL ", _message([id, args]))
 		get_tree().quit(2)
-	_fail(message)
+	_fail(id, args)
 
 
-func _fail(message: String) -> void:
+## A message is [string ID, format arguments]; it is kept so it can be shown again in another language.
+func _message(message: Array) -> String:
+	return tr(message[0]) % message[1] if not message[1].is_empty() else tr(message[0])
+
+
+func _fail(id: String, args: Array = []) -> void:
+	var message := _message([id, args])
+	_status_message = [id, args]
+	_status.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_status.text = message
 	if _test_requested:
 		_test_failed = true
@@ -606,16 +670,16 @@ func _test_event(event: Dictionary) -> void:
 func _drive_test() -> void:
 	var test: Variant = JSON.parse_string(FileAccess.get_file_as_string(_test_file))
 	if not test is Dictionary or test.get("scenario") not in SCENARIOS or not test.get("party_roles") is Array 			or test.get("policy") not in ["attack", "pass", "retreat"] or not test.get("exercise", []) is Array:
-		_fail("Invalid ranked combat test input.")
+		_fail("ui.error.test_input")
 		return
 	var occupied := 0
 	for role: Variant in test["party_roles"]:
 		if not role is String or not ROLES.has(role):
-			_fail("Unknown party role.")
+			_fail("ui.error.test_role")
 			return
 		occupied += _size_of(role)
 	if occupied < 1 or occupied > 4:
-		_fail("Expected a party covering one to four ranks.")
+		_fail("ui.error.test_party")
 		return
 	_party.clear()
 	_update_roster()
@@ -642,7 +706,7 @@ func _drive_test() -> void:
 		elif test["policy"] == "attack" and _select_attack():
 			if not saw_preview:
 				if not await _wait_until(func() -> bool: return not _hud.preview.text.is_empty(), 4000):
-					_fail("No authoritative skill preview arrived.")
+					_fail("ui.error.test_preview")
 					return
 				saw_preview = true
 				print("P3 COMBAT PREVIEW ", _hud.preview.text)
@@ -652,11 +716,11 @@ func _drive_test() -> void:
 		if not await _wait_for_revision(wanted):
 			return
 	if _view.get("type") != "complete" or not exercises.is_empty():
-		_fail("The test did not reach a complete outcome with all requested controls exercised.")
+		_fail("ui.error.test_incomplete")
 		return
 	var outcome: String = _view["outcome"]
 	if test.has("expected_outcome") and outcome != test["expected_outcome"]:
-		_fail("Expected %s and saw %s." % [test["expected_outcome"], outcome])
+		_fail("ui.error.test_outcome", [test["expected_outcome"], outcome])
 		return
 	await _capture("ranked-result")
 	if not _test_failed:
@@ -699,7 +763,7 @@ func _select_attack() -> bool:
 func _wait_for_revision(wanted: int) -> bool:
 	if not await _wait_until(func() -> bool: return _revision >= wanted and not _busy, 12000):
 		if not _test_failed:
-			_fail("Ranked command did not finish.")
+			_fail("ui.error.test_command")
 		return false
 	return not _test_failed
 
@@ -719,7 +783,7 @@ func _capture(name: String) -> void:
 	await RenderingServer.frame_post_draw
 	var result := get_viewport().get_texture().get_image().save_png(_capture_directory.path_join(name + ".png"))
 	if result != OK:
-		_fail("Could not save the ranked combat capture.")
+		_fail("ui.error.test_capture")
 
 
 func _hub_request(kind: String) -> Dictionary:
@@ -751,34 +815,34 @@ func _present_sanctuary(response: Dictionary) -> bool:
 	for member: Dictionary in view["roster"]:
 		var name := RankedArena.short_name(member["id"])
 		var mind: String = member["mind"]
-		var shown := "" if mind == "steady" else "  ·  " + mind.capitalize()
-		var level := "Lv %d" % int(member["level"])
+		var shown := "" if mind == "steady" else "  ·  " + tr("ui.mind." + mind)
+		var level := tr("ui.sanctuary.level") % int(member["level"])
 		if int(member["xp_next"]) > 0:
-			level += " (%d/%d xp)" % [int(member["xp"]), int(member["xp_next"])]
+			level += " " + tr("ui.sanctuary.xp_progress") % [int(member["xp"]), int(member["xp_next"])]
 		var answers := PackedStringArray()
 		for tier: String in TIER_NAMES:
 			var answer: String = member["willingness"][tier]
 			if answer != "refuses":
-				answers.append(TIER_NAMES[tier] + (" (afraid)" if answer == "afraid" else ""))
-		lines.append("%s  ·  %s  ·  stress %d%s  ·  %s  ·  goes: %s" % [name, level, int(member["stress"]), shown,
-			member["status"], ", ".join(answers)])
+				answers.append(tr(TIER_NAMES[tier]) + (" " + tr("ui.sanctuary.afraid") if answer == "afraid" else ""))
+		lines.append(tr("ui.sanctuary.member_line") % [name, level, int(member["stress"]), shown,
+			tr("ui.member_status." + str(member["status"])), ", ".join(answers)])
 		if member["status"] == "ready":
-			ready.append({"id": member["id"], "label": "%s  ·  %s  ·  stress %d%s" % [name, level, int(member["stress"]), shown]})
+			ready.append({"id": member["id"], "label": tr("ui.sanctuary.ready_line") % [name, level, int(member["stress"]), shown]})
 			if int(member["stress"]) > 0 or mind != "steady":
-				recovery.append({"id": member["id"], "label": "Rest %s  ·  %d Dust" % [name, int(view["rest_cost"])]})
+				recovery.append({"id": member["id"], "label": tr("ui.sanctuary.rest") % [name, int(view["rest_cost"])]})
 	var recruits: Array[Dictionary] = []
 	var dismiss: Array[Dictionary] = []
 	for offer: Dictionary in view["recruits"]:
-		recruits.append({"id": offer["id"], "label": "Hire Wayfarer %s  ·  free" % ROLES[offer["role"]]})
-		dismiss.append({"id": offer["id"], "label": "Send away Wayfarer %s" % ROLES[offer["role"]]})
+		recruits.append({"id": offer["id"], "label": tr("ui.sanctuary.hire") % tr(ROLES[offer["role"]])})
+		dismiss.append({"id": offer["id"], "label": tr("ui.sanctuary.dismiss") % tr(ROLES[offer["role"]])})
 	var tiers: Array[Dictionary] = []
 	for tier: Dictionary in view.get("tiers", []):
-		tiers.append({"id": tier["id"], "label": "%s  ·  +%d xp" % [TIER_NAMES[tier["id"]], int(tier["xp"])]})
+		tiers.append({"id": tier["id"], "label": tr("ui.sanctuary.tier_xp") % [tr(TIER_NAMES[tier["id"]]), int(tier["xp"])]})
 	var memorials: Array[Dictionary] = []
 	for receipt: Dictionary in view["settlements"]:
 		for death: Dictionary in receipt["deaths"]:
 			memorials.append(death)
-	var heading := "Week %d  ·  %d Luna Dust  ·  %d fallen  ·  roster %d / %d" % [int(view["week"]), int(view["dust"]),
+	var heading := tr("ui.sanctuary.heading") % [int(view["week"]), int(view["dust"]),
 		memorials.size(), view["roster"].size(), int(view.get("roster_limit", view["roster"].size()))]
 	_sanctuary.present_company(heading, lines)
 	var hub := {"recruits": recruits, "dismiss": dismiss, "recovery": recovery, "shop": [], "roster": ready,
@@ -826,7 +890,8 @@ func _hub_action(action: Dictionary) -> void:
 		var error: Dictionary = response.get("error", {})
 		var reason: String = error.get("reason", error.get("code", "invalid_response"))
 		await _open_sanctuary()
-		_sanctuary.notice.text = "The Sanctuary refused (%s)." % reason
+		_notice_message = ["ui.sanctuary.refused", [reason]]
+		_sanctuary.notice.text = _message(_notice_message)
 
 
 func _embark(action: Dictionary) -> void:

@@ -8,6 +8,7 @@ run/main_scene="res://scenes/boot.tscn"
 
 [autoload]
 
+Loc="*res://src/i18n/loc.gd"
 SceneRouter="*res://src/scene_router.gd"
 
 [display]
@@ -18,6 +19,10 @@ window/size/window_width_override=1280
 window/size/window_height_override=720
 window/stretch/mode="viewport"
 window/stretch/scale_mode="integer"
+
+[gui]
+
+theme/custom="res://assets/ui/slice_theme.tres"
 
 [input]
 
@@ -53,3 +58,7 @@ renderer/rendering_method.mobile="gl_compatibility"
 textures/canvas_textures/default_texture_filter=0
 2d/snap/snap_2d_transforms_to_pixel=true
 environment/defaults/default_clear_color=Color(0.055, 0.047, 0.077, 1)
+
+[internationalization]
+
+locale/fallback="en"

@@ -4,18 +4,17 @@ extends Control
 const PROJECTION := preload("res://src/exploration/exploration_projection.gd")
 const DESATURATION := preload("res://src/ui/stress_desaturation.gdshader")
 const EVENTS := ["stress_break", "stress_tic", "stress_collapse"]
-const TIERS := ["Calm", "Uneasy", "Distressed", "Fraying", "Breaking Point"]
+const TIERS := ["ui.stress.calm", "ui.stress.uneasy", "ui.stress.distressed", "ui.stress.fraying", "ui.stress.breaking"]
 const TINTS := [Color("#b9d6cd"), Color("#b8bcc8"), Color("#dfbb81"), Color("#dda0c1"), Color("#ff9d9b")]
 const AFFLICTIONS := ["wrathful", "paranoid", "haunted", "devoted"]
 const CLARITIES := ["lucid", "kindled"]
 const BARKS := {
-	"clenched_fist": "Keep your grip.",
-	"looks_for_exit": "Where's the way out?",
-	"freezes": "Just… give me a moment.",
-	"seeks_reassurance": "You're still with me, right?",
+	"clenched_fist": "ui.bark.clenched_fist", "looks_for_exit": "ui.bark.looks_for_exit",
+	"freezes": "ui.bark.freezes", "seeks_reassurance": "ui.bark.seeks_reassurance",
 }
 
 @onready var tier: Label = %Tier
+var _tier_line: Array = []
 @onready var warning: Label = %Warning
 @onready var plain: CheckButton = %Plain
 @onready var banner: Label = %Banner
@@ -72,7 +71,9 @@ func present(view: Dictionary, selected: String = "") -> Error:
 	if tier.visible:
 		var value := int(subject["stress"])
 		_tier_index = tier_index(value)
-		tier.text = "%s  ·  %s %d" % [RankedArena.short_name(subject["id"]), TIERS[_tier_index], value]
+		_tier_line = [str(subject["id"]), value]
+		tier.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		tier.text = _tier_text()
 		tier.add_theme_color_override("font_color", TINTS[_tier_index])
 	tier.position.y = 28 if mode == "combat" else 60
 	banner.position.y = 49 if mode == "combat" else 83
@@ -82,6 +83,16 @@ func present(view: Dictionary, selected: String = "") -> Error:
 		set_combat_sprite(null)
 	_refresh_frame()
 	return OK
+
+
+func _tier_text() -> String:
+	return "%s  ·  %s %d" % [RankedArena.short_name(_tier_line[0]), tr(TIERS[_tier_index]), _tier_line[1]]
+
+
+## The tier line follows a language switch (#287); banners and barks are short-lived and keep their language.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready() and not _tier_line.is_empty():
+		tier.text = _tier_text()
 
 
 static func valid_event(event: Dictionary) -> bool:
@@ -104,16 +115,16 @@ func present_event(event: Dictionary) -> Error:
 	var name := RankedArena.short_name(event["member_id"])
 	match event["type"]:
 		"stress_tic":
-			bark.text = "%s  ·  “%s”" % [name, BARKS[event["tic"]]]
+			bark.text = "%s  ·  “%s”" % [name, tr(BARKS[event["tic"]])]
 			bark.show()
 			_message_timer.start()
 		"stress_break":
-			var kind := "Affliction" if event.has("affliction") else "Clarity"
+			var afflicted := event.has("affliction")
 			var result: String = event.get("affliction", event.get("clarity"))
-			_queue_banner("%s  ·  %s  ·  %s" % [kind, result.capitalize(), name],
-				Color("#f1b0bc") if kind == "Affliction" else Color("#b9e3d2"))
+			_queue_banner("%s  ·  %s  ·  %s" % [tr("ui.stress.affliction" if afflicted else "ui.stress.clarity"), Localization.display(result), name],
+				Color("#f1b0bc") if afflicted else Color("#b9e3d2"))
 		"stress_collapse":
-			_queue_banner("Collapse  ·  %s" % name, Color("#ffaaa9"))
+			_queue_banner(tr("ui.stress.collapse") % name, Color("#ffaaa9"))
 	return OK
 
 

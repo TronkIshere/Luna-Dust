@@ -33,12 +33,12 @@ func _run() -> void:
 	var commands: Array[Dictionary] = []
 	screen.embark_requested.connect(func(action: Dictionary) -> void: commands.append(action))
 	screen.embark.pressed.emit()
-	good = commands.is_empty() and screen.notice.text.contains("at least one") and good
+	good = commands.is_empty() and screen.notice.atr(screen.notice.text).contains("at least one") and good
 	for index in range(4):
 		var menu := screen.ranks.get_child(index).get_child(1) as OptionButton
 		menu.select(1)
 	screen.embark.pressed.emit()
-	good = commands.is_empty() and screen.notice.text.contains("one rank") and good
+	good = commands.is_empty() and screen.notice.atr(screen.notice.text).contains("one rank") and good
 	for index in range(4):
 		var menu := screen.ranks.get_child(index).get_child(1) as OptionButton
 		menu.select(index + 1)
@@ -75,8 +75,8 @@ func _run() -> void:
 		"secured_loot": [{"id": "silver", "quantity": 2}]}
 	good = screen.present_settlement(settlement) == OK and good
 	good = (screen.deaths.get_child(0) as Label).text == "Scout  ·  Claw  ·  Crypt" and good
-	good = (screen.burns.get_child(0) as Label).text == "lantern  ×  1" and good
-	good = (screen.secured.get_child(0) as Label).text == "silver  ×  2" and good
+	good = (screen.burns.get_child(0) as Label).text == "Lantern  ×  1" and good
+	good = (screen.secured.get_child(0) as Label).text == "Silver  ×  2" and good
 	good = screen.present_memorial([record]) == OK and good
 	good = screen.present_memorial([{"character": "Scout"}]) == ERR_INVALID_DATA and good
 	good = (screen.memorial.get_child(0) as Label).text == "Scout  ·  Claw  ·  Crypt" and good

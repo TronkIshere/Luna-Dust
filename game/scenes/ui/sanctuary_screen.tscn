@@ -27,7 +27,7 @@ layout_mode = 2
 
 [node name="RecruitsTitle" type="Label" parent="Tabs/Sanctuary/Rows"]
 layout_mode = 2
-text = "Recruit"
+text = "ui.sanctuary.recruit"
 
 [node name="Recruits" type="VBoxContainer" parent="Tabs/Sanctuary/Rows"]
 unique_name_in_owner = true
@@ -35,7 +35,7 @@ layout_mode = 2
 
 [node name="RecoveryTitle" type="Label" parent="Tabs/Sanctuary/Rows"]
 layout_mode = 2
-text = "Recovery"
+text = "ui.sanctuary.recovery"
 
 [node name="Recovery" type="VBoxContainer" parent="Tabs/Sanctuary/Rows"]
 unique_name_in_owner = true
@@ -43,7 +43,7 @@ layout_mode = 2
 
 [node name="ShopTitle" type="Label" parent="Tabs/Sanctuary/Rows"]
 layout_mode = 2
-text = "Shop"
+text = "ui.sanctuary.shop"
 
 [node name="Shop" type="VBoxContainer" parent="Tabs/Sanctuary/Rows"]
 unique_name_in_owner = true
@@ -58,7 +58,7 @@ size_flags_horizontal = 3
 
 [node name="RanksTitle" type="Label" parent="Tabs/Prep/Rows"]
 layout_mode = 2
-text = "Party"
+text = "ui.sanctuary.party"
 
 [node name="Ranks" type="VBoxContainer" parent="Tabs/Prep/Rows"]
 unique_name_in_owner = true
@@ -66,7 +66,7 @@ layout_mode = 2
 
 [node name="SuppliesTitle" type="Label" parent="Tabs/Prep/Rows"]
 layout_mode = 2
-text = "Supplies"
+text = "ui.sanctuary.supplies"
 
 [node name="Supplies" type="VBoxContainer" parent="Tabs/Prep/Rows"]
 unique_name_in_owner = true
@@ -75,7 +75,7 @@ layout_mode = 2
 [node name="Embark" type="Button" parent="Tabs/Prep/Rows"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Embark"
+text = "ui.ranked.embark"
 
 [node name="Notice" type="Label" parent="Tabs/Prep/Rows"]
 unique_name_in_owner = true
@@ -90,7 +90,7 @@ size_flags_horizontal = 3
 
 [node name="DeathsTitle" type="Label" parent="Tabs/Settlement/Rows"]
 layout_mode = 2
-text = "Deaths"
+text = "ui.sanctuary.deaths"
 
 [node name="Deaths" type="VBoxContainer" parent="Tabs/Settlement/Rows"]
 unique_name_in_owner = true
@@ -98,7 +98,7 @@ layout_mode = 2
 
 [node name="BurnsTitle" type="Label" parent="Tabs/Settlement/Rows"]
 layout_mode = 2
-text = "Burns"
+text = "ui.sanctuary.burns"
 
 [node name="Burns" type="VBoxContainer" parent="Tabs/Settlement/Rows"]
 unique_name_in_owner = true
@@ -106,7 +106,7 @@ layout_mode = 2
 
 [node name="SecuredTitle" type="Label" parent="Tabs/Settlement/Rows"]
 layout_mode = 2
-text = "Secured loot"
+text = "ui.sanctuary.secured_loot"
 
 [node name="Secured" type="VBoxContainer" parent="Tabs/Settlement/Rows"]
 unique_name_in_owner = true

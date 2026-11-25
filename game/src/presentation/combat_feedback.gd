@@ -108,7 +108,7 @@ func _show_closeup(event: Dictionary, actor: AnimatedSprite2D, target: AnimatedS
 	var target_at := Vector2(440.0 if party_attacks else 200.0, floor_y)
 	_closeup_actor.position = actor_from
 	_closeup_target.position = target_at
-	_closeup_number.text = "Miss" if missed else (str(delta) if delta != 0 else "")
+	_closeup_number.text = tr("ui.feedback.miss") if missed else (str(delta) if delta != 0 else "")
 	_closeup_number.hide()
 	_closeup_root.position = Vector2.ZERO
 	_closeup_root.rotation_degrees = 0.0
@@ -186,7 +186,7 @@ func _ensure_closeup() -> void:
 	_closeup_root.add_child(_closeup_target)
 	_closeup_root.add_child(_closeup_actor)
 	_closeup_number = Label.new()
-	_closeup_number.add_theme_font_size_override("font_size", 34)
+	_closeup_number.theme_type_variation = &"TitleLabel"
 	_closeup_number.add_theme_color_override("font_color", Color(1.0, 0.86, 0.62))
 	_closeup_number.add_theme_constant_override("outline_size", 6)
 	_closeup_number.add_theme_color_override("font_outline_color", Color(0.12, 0.05, 0.05))

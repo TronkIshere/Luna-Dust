@@ -13,7 +13,7 @@ func _ready() -> void:
 	_expedition.pressed.connect(_open_expedition)
 	if not OS.has_feature("editor"):
 		_navigate.disabled = true
-		_status.text = "Starting rules…"
+		_status.text = "ui.boot.starting_rules"
 		_start.call_deferred()
 
 
@@ -35,7 +35,7 @@ func _start() -> void:
 			error = "runtime_content_mismatch"
 	if not error.is_empty():
 		runtime.queue_free()
-		_status.text = "Could not start the local rules engine (%s)." % error
+		_status.text = tr("ui.boot.rules_failed") % error
 		if _expedition_auto_requested():
 			print("P3 EXPEDITION FAIL runtime ", error)
 			get_tree().quit(2)
@@ -104,7 +104,7 @@ func _expedition_auto_requested() -> bool:
 func _open_expedition() -> void:
 	_try_local_log()
 	if SceneRouter.go_to("res://scenes/expedition.tscn") != OK:
-		_status.text = "Could not open the expedition."
+		_status.text = "ui.boot.open_expedition_failed"
 		if _expedition_auto_requested():
 			print("P3 EXPEDITION FAIL could not open Expedition")
 			get_tree().quit(2)
@@ -119,7 +119,7 @@ func _ranked_auto_requested() -> bool:
 
 func _open_ranked() -> void:
 	if SceneRouter.go_to("res://scenes/ranked_combat.tscn") != OK:
-		_status.text = "Could not open Ranked Combat."
+		_status.text = "ui.boot.open_combat_failed"
 		if _ranked_auto_requested():
 			print("P3 COMBAT FAIL could not open Ranked Combat")
 			get_tree().quit(2)

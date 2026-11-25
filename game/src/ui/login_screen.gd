@@ -5,12 +5,9 @@ extends VBoxContainer
 signal logged_in
 
 const MESSAGES := {
-	"invalid_credentials": "Email or password is incorrect.",
-	"locked_out": "Too many attempts. Wait a few minutes and try again.",
-	"email_taken": "An account with this email already exists.",
-	"invalid_request": "Enter a valid email and a password of at least 12 characters.",
-	"account_disabled": "This account is disabled.",
-	"unavailable": "The server cannot be reached. Try again.",
+	"invalid_credentials": "ui.login.invalid_credentials", "locked_out": "ui.login.locked_out",
+	"email_taken": "ui.login.email_taken", "invalid_request": "ui.login.invalid_request",
+	"account_disabled": "ui.login.account_disabled", "unavailable": "ui.login.unavailable",
 }
 
 var session: RemoteSession
@@ -26,13 +23,13 @@ func _init(remote: RemoteSession) -> void:
 
 
 func _ready() -> void:
-	email.placeholder_text = "Email"
-	email.accessibility_name = "Email"
-	password.placeholder_text = "Password"
-	password.accessibility_name = "Password"
+	email.placeholder_text = "ui.login.email"
+	email.accessibility_name = tr("ui.login.email")
+	password.placeholder_text = "ui.login.password"
+	password.accessibility_name = tr("ui.login.password")
 	password.secret = true
-	sign_in.text = "Sign in"
-	sign_up.text = "Create account"
+	sign_in.text = "ui.login.sign_in"
+	sign_up.text = "ui.login.create_account"
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD
 	for control in [email, password, sign_in, sign_up, status]:
 		add_child(control)
@@ -44,7 +41,7 @@ func _ready() -> void:
 func submit(create_account: bool) -> void:
 	sign_in.disabled = true
 	sign_up.disabled = true
-	status.text = "Connecting…"
+	status.text = "ui.login.connecting"
 	var error := ""
 	if create_account:
 		error = await session.register(email.text, password.text)
@@ -56,4 +53,4 @@ func submit(create_account: bool) -> void:
 		status.text = ""
 		logged_in.emit()
 	else:
-		status.text = MESSAGES.get(error, "Sign-in failed (%s)." % error)
+		status.text = MESSAGES[error] if MESSAGES.has(error) else tr("ui.error.sign_in") % error
