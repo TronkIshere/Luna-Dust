@@ -19,7 +19,7 @@ generated: 2026-11-25
 | Workstream | Integration |
 | Type | integration |
 | Estimate | S (≤ 3 person-days) (provisional until OQ-32) |
-| GitHub state at generation | OPEN |
+| GitHub state at generation | CLOSED |
 | Context document | schema 1 · generated 2026-11-25 (sections A–L) |
 
 ## B. Purpose and expected outcome
@@ -164,22 +164,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN REVIEW
+- **Status:** DONE
 - **Started:** 2026-11-25
 - **Branch:** `integration/97-p5-int-03`
-- **PR:** —
+- **PR:** [#274](https://github.com/TronkIshere/Luna-Dust/pull/274)
 - **Last verified commit:** —
-- **Merged commit:** —
+- **Merged commit:** [`266cecf`](https://github.com/TronkIshere/Luna-Dust/commit/266cecf)
 - **Work completed:** Versioned content in the online backend: `content/manifest.json` (core v1); archived versions loaded from `luna.content-archive`; `pack_activations` (V5, append-only) with `POST /admin/packs/{pack}/activate` and `GET /packs/active`; clients declaring an older pack get 426 `update_required`; every logged command records `pack_version`; `HostedAuthority.use` switches content between expeditions only (runtime `ExpeditionSessions.use`/`hasActiveRun`), and replay switches at the same points. Client sends `X-Content-Packs` from its bundled manifest and shows an update message.
 - **Files changed:** `content/manifest.json`, `server/runtime/.../{ExpeditionSessions,HostedAuthority}.java`, `persistence/SequencedCommands.java` (log after effect), `V5__pack_activation.sql`, `expeditions/{Expeditions,ExpeditionController}.java`, `PackVersionTest.java`, `audit/AuditTest.java`, `game/src/session/expedition_remote.gd`, `game/src/ranked_combat.gd`, `scripts/ci/validate_local.py`, `docs/DEVELOPMENT_ENVIRONMENT.md` §4.7, this §M.
 - **Tests run and results:** `PackVersionTest`: with core v2 archived (knight_sword damage changed), activation → `GET /packs/active` = 2; client core=1 → 426 `update_required` (required core 2), core=2 → 200; a run embarked on v1 stays on v1 (log versions 1, 1, 2), a resting company moves to v2 with its roster unchanged, and after a restart both accounts replay across the version change; activation errors `version_not_newer`, `pack_version_not_found`. `AuditTest` covers the new admin endpoint. Full local validation incl. the online loop in the PR.
-- **AC status:** AC 1–4 supplied in the PR, pending review. AC 2 evidence is the integrated service on real PostgreSQL (Testcontainers), not the compose staging, because no released v2 exists to ship in the image yet.
+- **AC status:** All AC supplied in [PR #274](https://github.com/TronkIshere/Luna-Dust/pull/274), merged 2026-11-25. [Review](https://github.com/TronkIshere/Luna-Dust/pull/274#pullrequestreview-6059424148).
 - **Final interfaces and contracts:** `content/manifest.json` (`pack`, `version`, `requires`, `deprecated`); header `X-Content-Packs: core=N`; `GET /packs/active`; `POST /admin/packs/{pack}/activate {version}`; `LUNA_CONTENT_ARCHIVE`; log entries `{pack_version, request}`.
 - **Known limitations / remaining work:** One pack (`core`); `requires` and `deprecated` are not enforced yet (no second pack). `content_hash` is not in the manifest; the server can compute it when Canto packs need it. Clients that omit the header are not gated (compatibility check, not security).
 - **Blockers:** None.
 - **Decisions made during execution:** Versioned content for save migration, chosen by the owner's delegate in this session.
 - **Downstream implications:** P6 Canto I ships as a pack version with its manifest; keep every released version in the archive so old logs replay. #98 can review P5 exit.
-- **Next exact action:** Review and merge the PR, then record the merged commit here.
+- **Next exact action:** None for this issue; P5 closes through #98.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; PackVersionTest.java; the ADR-04 part 2 record
 
 ### Upstream change notices
@@ -191,3 +191,4 @@ Synchronised from the GitHub issue:
 | Date | Session summary |
 |---|---|
 | 2026-11-25 | Readiness verified (#93, #96 closed). Added versioned content, activation, update-required gating and version-aware replay; opened the PR. |
+| 2026-11-25 | PR #274 merged as `266cecf`. Marked DONE. |

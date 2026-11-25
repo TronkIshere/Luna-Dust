@@ -19,7 +19,7 @@ generated: 2026-11-25
 | Workstream | Integration |
 | Type | integration |
 | Estimate | M (≤ 1.5 person-weeks) (provisional until OQ-32) |
-| GitHub state at generation | OPEN |
+| GitHub state at generation | CLOSED |
 | Context document | schema 1 · generated 2026-11-25 (sections A–L) |
 
 ## B. Purpose and expected outcome
@@ -177,22 +177,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN REVIEW
+- **Status:** DONE
 - **Started:** 2026-11-25
 - **Branch:** `integration/93-p5-int-02`
-- **PR:** —
+- **PR:** [#272](https://github.com/TronkIshere/Luna-Dust/pull/272)
 - **Last verified commit:** —
-- **Merged commit:** —
+- **Merged commit:** [`f6f85c7`](https://github.com/TronkIshere/Luna-Dust/commit/f6f85c7)
 - **Work completed:** Online mode for the game (`--online=<url>`): boot skips the local runtime, the expedition scene signs in (login screen or QA credentials) and plays through `ExpeditionRemote` (v2 envelopes as `{seq, command}`, seq resync from `last_seq`). `validate_online_loop.py` plays three expeditions with the exported client against staging and checks the database; it is now a local-validation step. Integration found that Sanctuary spending (rest) never reached the ledger; `Settlements.mirrorDust` now keeps the ledger equal to the authority's balance.
 - **Files changed:** `game/src/session/expedition_remote.gd`, `game/src/ranked_combat.gd`, `game/src/runtime_boot.gd`, `scripts/ci/validate_online_loop.py`, `scripts/ci/validate_local.py`, `expeditions/{Settlements,Expeditions}.java`, `SettlementTest.java`, `docs/DEVELOPMENT_ENVIRONMENT.md` §4.7, this §M.
 - **Tests run and results:** Online loop: client endings full_extraction, party_wipe, full_extraction; 1 death; dust 48. Database: the same endings, 1 Chronicle death, 6 burns, ledger balance 48, 0 reconciliation discrepancies. `SettlementTest` 5/5 incl. the dust mirror. Local validation in the PR.
-- **AC status:** AC 1–5 supplied in the PR, pending review.
+- **AC status:** All AC supplied in [PR #272](https://github.com/TronkIshere/Luna-Dust/pull/272), merged 2026-11-25. [Review](https://github.com/TronkIshere/Luna-Dust/pull/272#pullrequestreview-6059172169).
 - **Final interfaces and contracts:** Client flags `--online=`, `--online-email=`, `--online-password=`; ledger system accounts `system:luna-dust-emission` and `system:luna-dust-sink`; ledger keys `dust:<account>:<seq>`.
 - **Known limitations / remaining work:** The online run is headless (machine policies); no human recording. Staging is plain HTTP on loopback. One service node.
 - **Blockers:** None.
 - **Decisions made during execution:** None.
 - **Downstream implications:** #94 runs the failure suite on this integrated build; #97 adds pack activation to the same path.
-- **Next exact action:** Review and merge the PR, then record the merged commit here.
+- **Next exact action:** None for this issue; P5 closes through #98.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; expedition_remote.gd; validate_online_loop.py
 
 ### Upstream change notices
@@ -204,3 +204,4 @@ Synchronised from the GitHub issue:
 | Date | Session summary |
 |---|---|
 | 2026-11-25 | Readiness verified (#90, #91, #92 closed). Wired the client to the backend, added the online E2E step, fixed ledger mirroring of Sanctuary spending; opened the PR. |
+| 2026-11-25 | PR #272 merged as `f6f85c7`. Marked DONE. |

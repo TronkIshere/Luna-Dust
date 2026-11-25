@@ -19,7 +19,7 @@ generated: 2026-11-25
 | Workstream | Java backend |
 | Type | implementation |
 | Estimate | L (≤ 3 person-weeks) (provisional until OQ-32) |
-| GitHub state at generation | OPEN |
+| GitHub state at generation | CLOSED |
 | Context document | schema 1 · generated 2026-11-25 (sections A–L) |
 
 ## B. Purpose and expected outcome
@@ -229,22 +229,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN REVIEW
+- **Status:** DONE
 - **Started:** 2026-11-25
 - **Branch:** `feature/90-p5-be-07`
-- **PR:** —
+- **PR:** [#269](https://github.com/TronkIshere/Luna-Dust/pull/269)
 - **Last verified commit:** —
-- **Merged commit:** —
+- **Merged commit:** [`a2cd4bb`](https://github.com/TronkIshere/Luna-Dust/commit/a2cd4bb)
 - **Work completed:** `server/runtime` is now a Maven module (its `javac` path is unchanged); `HostedAuthority` exposes the local expedition authority to the service; `lunadust.server.expeditions.Expeditions` hosts one authority per account, appends every command and reply to the command log through `SequencedCommands`, rebuilds by replaying the log and fails loudly if a replayed reply differs; seeds derive from a per-account secret (migration V3); `ExpeditionController` serves the ADR-03 change note endpoints; the staging image ships `content/` and `contracts/`.
 - **Files changed:** `server/pom.xml`, `server/runtime/pom.xml`, `HostedAuthority.java`, `server/service/pom.xml`, `application.yaml`, `V3__expedition_authority.sql`, `expeditions/{Expeditions,ExpeditionController}.java`, `ExpeditionApiTest.java`, `server/service/Dockerfile`, `/.dockerignore`, `server/compose.staging.yml`, `docs/DEVELOPMENT_ENVIRONMENT.md` §4.7, this §M.
 - **Tests run and results:** `ExpeditionApiTest` 4/4: start → move → (restart: evict, replay, resume view identical) → desperate retreat ending; duplicate seq returns the stored reply, gap → 409 `seq_gap` with `last_seq`, rule `stale_revision` is a 200 reply and the rebuilt authority continues; documented errors; accounts isolated; no `seed`, `rng_state`, `layout` or `secret` in any response and every response passes the v2 contract. Local validation in the PR.
-- **AC status:** AC 1, 2, 4–7 supplied in the PR; AC 3 not applicable (ADR-01 = A, no client-run results).
+- **AC status:** All AC supplied in [PR #269](https://github.com/TronkIshere/Luna-Dust/pull/269), merged 2026-11-25. [Review](https://github.com/TronkIshere/Luna-Dust/pull/269#pullrequestreview-6056470357).
 - **Final interfaces and contracts:** `POST /expeditions/{id}/commands {seq, command}`, `POST /expeditions/queries`, `GET /expeditions/active`; v2 envelopes unchanged; `LUNA_CONTENT_ROOT`.
 - **Known limitations / remaining work:** Single-node cache (shortcut noted in code). Ownership, LD, burns and Chronicle persist only through the replayed authority's in-memory settlement until #91 maps them to the ledger and tables. Replay cost grows with the log; snapshots at suspend/settle (ADR-06) arrive with #91.
 - **Blockers:** None.
 - **Decisions made during execution:** Wire contract change note approved on #90 ([decision](https://github.com/TronkIshere/Luna-Dust/issues/90#issuecomment-7160406652)).
 - **Downstream implications:** #91 settles from this authority into the ledger and ownership tables; #93 points `RemoteSession.command_path` at `/expeditions/{id}/commands`.
-- **Next exact action:** Review and merge the PR, then record the merged commit here.
+- **Next exact action:** None for this issue; P5 closes through #98.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; Expeditions.java; ExpeditionApiTest.java
 
 ### Upstream change notices
@@ -256,3 +256,4 @@ Synchronised from the GitHub issue:
 | Date | Session summary |
 |---|---|
 | 2026-11-25 | G1 and #89 closed. Hosted the runtime authority online with log replay and derived seeds; opened the PR. |
+| 2026-11-25 | PR #269 merged as `a2cd4bb`. Marked DONE. |

@@ -2,7 +2,7 @@
 issue: 98
 key: P5-GATE-01
 schema: 1
-generated: 2026-11-20
+generated: 2026-11-25
 -->
 # Issue #98 — P5-GATE-01: execution context
 
@@ -20,7 +20,7 @@ generated: 2026-11-20
 | Type | gate |
 | Estimate | S (≤ 3 person-days) (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-11-20 (sections A–L) |
+| Context document | schema 1 · generated 2026-11-25 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
@@ -58,8 +58,8 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
-| #94 `P5-QA-01` Online failure, security and consistency tests (duplicates, crashes, disconnects, leakage, reconciliation) | Hard dependency | An automated suite proving P5 failure and security behaviour. | [ISSUE-0094.md](ISSUE-0094.md) | OPEN |
-| #97 `P5-INT-03` Integration IP-4a — Content-pack activation and save migration in the online backend | Hard dependency | The server activates a test pack, and stored saves migrate across a version bump in the online environment. | [ISSUE-0097.md](ISSUE-0097.md) | OPEN |
+| #94 `P5-QA-01` Online failure, security and consistency tests (duplicates, crashes, disconnects, leakage, reconciliation) | Hard dependency | An automated suite proving P5 failure and security behaviour. | [ISSUE-0094.md](ISSUE-0094.md) | CLOSED |
+| #97 `P5-INT-03` Integration IP-4a — Content-pack activation and save migration in the online backend | Hard dependency | The server activates a test pack, and stored saves migrate across a version bump in the online environment. | [ISSUE-0097.md](ISSUE-0097.md) | CLOSED |
 
 #### #94 `P5-QA-01`
 
@@ -77,9 +77,9 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 ## E. Current technical state
 
-Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-11-25); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
-- **Repository:** no game code, Godot project, Java service, content files, contracts or CI exist yet; only `README.md`, `docs/` and `scripts/planning/`.
+- **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Paths named by the issue:**
   - `docs/planning/PHASE_STATUS.md` — EXISTS
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
@@ -125,11 +125,14 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 | # | Acceptance criterion (verbatim) | Verification method | Expected evidence | Pass condition |
 |---|---|---|---|---|
 | 1 | IP-3 (P5-INT-02) and IP-4a (P5-INT-03) are accepted | Demonstrated behaviour (test or recorded run) | Test output or a recorded run of the stated behaviour | The behaviour occurs exactly as worded, including the negative cases named |
-| 2 | P5-QA-01 is accepted with 0 reconciliation discrepancies | Demonstrated behaviour (test or recorded run) | Test output or a recorded run of the stated behaviour | The behaviour occurs exactly as worded, including the negative cases named |
-| 3 | Guarantee boundaries are documented (effectively-once) | Document inspection by the reviewer | Link to the merged document section (path + heading) | The merged document contains exactly what the criterion states |
-| 4 | PHASE_STATUS.md shows P5 DONE | Document inspection by the reviewer | Link to the merged document section (path + heading) | The merged document contains exactly what the criterion states |
-| 5 | Each phase-level exit criterion in the phase plan is verified with linked evidence | Linked artifact inspection | The linked artifact (diff, commit, output, report) referenced in the issue | The link exists and the artifact itself shows the claim |
-| 6 | Every issue in this phase milestone is closed or explicitly deferred with a reason | GitHub milestone query | `gh issue list --milestone "<phase milestone>" --state open` output, with the deferral reason for each open issue | No open issue in the milestone without a recorded deferral reason |
+| 2 | Two Godot clients verify the shared Sanctuary, direct trade, paired and separate encounters, locked rosters and automatic turns on timeout | Measurement against the stated threshold | Measurement output or report table with raw numbers and the method | Measured value meets the threshold exactly as worded |
+| 3 | Two Godot clients verify that eligible abandonment opens one contract and a valid hunt pays once. Test ordinary split play, agreed extraction, reconnect, ineligible attacks, duplicate claims and repeat-pair farming. The ledger reconciles. | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 4 | One Godot client verifies solo campaign progress from Sanctuary through a complete expedition and settlement without a partner, player trade or bounty contract | Reviewer verification | Evidence link in the issue (PR, run, document or comment) | The reviewer confirms the criterion holds exactly as worded |
+| 5 | P5-QA-01 is accepted with 0 reconciliation discrepancies | Demonstrated behaviour (test or recorded run) | Test output or a recorded run of the stated behaviour | The behaviour occurs exactly as worded, including the negative cases named |
+| 6 | Guarantee boundaries are documented (effectively-once) | Document inspection by the reviewer | Link to the merged document section (path + heading) | The merged document contains exactly what the criterion states |
+| 7 | PHASE_STATUS.md shows P5 DONE | Document inspection by the reviewer | Link to the merged document section (path + heading) | The merged document contains exactly what the criterion states |
+| 8 | Each phase-level exit criterion in the phase plan is verified with linked evidence | Linked artifact inspection | The linked artifact (diff, commit, output, report) referenced in the issue | The link exists and the artifact itself shows the claim |
+| 9 | Every issue in this phase milestone is closed or explicitly deferred with a reason | GitHub milestone query | `gh issue list --milestone "<phase milestone>" --state open` output, with the deferral reason for each open issue | No open issue in the milestone without a recorded deferral reason |
 
 ## J. Test and validation strategy
 
@@ -139,12 +142,12 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#94](ISSUE-0094.md) `P5-QA-01` (OPEN), [#97](ISSUE-0097.md) `P5-INT-03` (OPEN)
+- **Hard blockers:** [#94](ISSUE-0094.md) `P5-QA-01` (CLOSED), [#97](ISSUE-0097.md) `P5-INT-03` (CLOSED)
 - **Soft dependencies:** none
 - **Can run in parallel with:** —
 - **Integration point:** —
 - **Downstream consumers (wait for this issue):** [#102](ISSUE-0102.md) `P6-GATE-ENTRY`, [#121](ISSUE-0121.md) `P7-OPS-01`, [#135](ISSUE-0135.md) `P9-ADR-10`, [#139](ISSUE-0139.md) `P9-SOL-04`
-- **Readiness at generation:** NOT READY — 2 hard prerequisite(s) open: #94, #97.
+- **Readiness at generation:** all hard prerequisites closed — confirm acceptance, then Ready.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done
@@ -165,23 +168,23 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `docs/98-p5-gate-01`)
+- **Status:** IN REVIEW
+- **Started:** 2026-11-25
+- **Branch:** `docs/98-p5-gate-01`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/6 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #94 open, #97 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #94, #97 are open. Do not create a branch.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0094.md, ISSUE-0097.md; the documents in §C
+- **Work completed:** P5 closure record (P5 plan §10.1) with every exit criterion mapped to evidence and the accepted limitations; PHASE_STATUS shows P5 DONE; §M of #89–#97 record their merges.
+- **Files changed:** `docs/planning/phases/P5_ONLINE_BACKEND_FOUNDATION.md` §10.1, `docs/planning/PHASE_STATUS.md`, `docs/planning/issue-context/ISSUE-0089.md` … `ISSUE-0098.md`, `INDEX.md`.
+- **Tests run and results:** Local validation in the PR.
+- **AC status:** AC 1–6 supplied in the PR (closure record), pending review.
+- **Final interfaces and contracts:** P5 exit: online backend with identity, effectively-once commands, ledger, audit, hosted expedition authority, settlement, online client and content packs.
+- **Known limitations / remaining work:** Local staging and one node until P7; staging migration with the first Canto pack (P6); online test for approach.initiative not written; human G1 metrics owed before G2 (#265).
+- **Blockers:** None.
+- **Decisions made during execution:** Project Owner accepted the P5 gate on 2026-11-25, recorded on the owner's behalf by a team member under delegation. [Decision](https://github.com/TronkIshere/Luna-Dust/issues/98#issuecomment-7165360043)
+- **Downstream implications:** P6 and P7 can build on the online backend; P9 may start after P5.
+- **Next exact action:** Review and merge the PR.
+- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; P5 plan §10.1
 
 ### Upstream change notices
 
@@ -191,4 +194,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-25 | All P5 issues closed. Recorded the owner's gate acceptance, the closure record and P5 DONE; opened the PR. |

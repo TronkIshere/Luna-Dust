@@ -105,3 +105,27 @@
 ## 10. Phase closure
 
 [#98](https://github.com/TronkIshere/Luna-Dust/issues/98) `P5-GATE-01` accepted with IP-3 and IP-4a evidence, 0 reconciliation discrepancies, and documented guarantee boundaries.
+
+### 10.1 Closure record — 2026-11-25
+
+**P5 = DONE.** The Project Owner accepted the gate on 2026-11-25 ([decision](https://github.com/TronkIshere/Luna-Dust/issues/98#issuecomment-7165360043)).
+
+| Exit criterion | Evidence | Disposition |
+|---|---|---|
+| Online loop E2E with the real client | [#93](https://github.com/TronkIshere/Luna-Dust/issues/93): the exported Godot client plays three expeditions through staging; endings, deaths, burns and Luna Dust in PostgreSQL match the client, 0 reconciliation discrepancies. It runs in every local validation | Accepted |
+| No duplicate effects under duplicates, replays, concurrency and crashes | [#85](https://github.com/TronkIshere/Luna-Dust/issues/85) (1,000 injected runs each for keys and seq), [#91](https://github.com/TronkIshere/Luna-Dust/issues/91) (crash after every settlement step), [#94](https://github.com/TronkIshere/Luna-Dust/issues/94) ([QA results](evidence/P5_ONLINE_QA.md)) | Accepted |
+| Disconnect resume | [#92](https://github.com/TronkIshere/Luna-Dust/issues/92) (client resume; 1-hour session with 3 transparent refreshes, 0 errors), [#94](https://github.com/TronkIshere/Luna-Dust/issues/94) (every lifecycle state, authority rebuilt from the log) | Accepted |
+| Ledger reconciles | 0 discrepancies after the #94 suite and in the online loop | Accepted |
+| No hidden-information leakage | [#94](https://github.com/TronkIshere/Luna-Dust/issues/94): every GET endpoint and every suite response scanned; v2 replies validated against the contract | Accepted |
+| E-16 passes | [E-16](../../research/experiments/E-16.md) ([#95](https://github.com/TronkIshere/Luna-Dust/issues/95)); decision [ADR-04 part 2](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-04-part-2-decision-and-evidence) ([#96](https://github.com/TronkIshere/Luna-Dust/issues/96)) | Accepted |
+| IP-3 and IP-4a accepted | [#93](https://github.com/TronkIshere/Luna-Dust/issues/93), [#97](https://github.com/TronkIshere/Luna-Dust/issues/97) (pack activation, update-required gating, pinned runs, version-aware replay) | Accepted |
+| Guarantee boundaries documented | [ADR-07 part 2](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-07-part-2-decision-and-evidence); Javadoc of `Idempotency` and `SequencedCommands`; [TECHNICAL_ARCHITECTURE §6](../../TECHNICAL_ARCHITECTURE.md#6-api-and-communication-a) | Accepted |
+
+**Accepted limitations.**
+- Staging is local Docker Compose; hosted staging, TLS and availability targets belong to P7 (OQ-40 consequences).
+- One service node; the per-node authority cache relies on the seq check (shortcut noted in `Expeditions`).
+- #97 AC 2 is evidenced by the integrated service on PostgreSQL; a staging migration runs with the first released Canto pack (P6).
+- The P4 change list asked P5 to re-verify `approach.initiative` on the server: the server hosts the same authority that validates it, but no online-specific test exercises it yet.
+- Human G1 metrics stay owed before G2 ([#265](https://github.com/TronkIshere/Luna-Dust/issues/265)).
+
+**Milestone issues.** #79–#98 are closed. No P5 issue is deferred.
