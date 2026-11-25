@@ -113,7 +113,8 @@ Goal: future Cantos can be added **without rewriting core systems or breaking sa
 
 - **REST/JSON** for everything request/response. A **WebSocket** for server push only (event announcements, notifications) is not required for Canto I. It is added with live events. Turn-based play needs no real-time channel.
 - **Expedition commands:** `POST /expeditions/{id}/commands {seq, command}`. Duplicate `seq` → returns the stored result. A gap → `409` with the current `last_seq`. Processing holds a row lock, applies or validates the command with the authoritative rules, appends to the log, and commits.
-- Other mutations carry an `Idempotency-Key`.
+- Other mutations carry an `Idempotency-Key` (1–128 characters, scoped per account and operation, kept 7 days). A duplicate returns the stored response; the same key with a different request is `422 idempotency_key_reused`.
+- **Effectively-once infrastructure (#85, ADR-07 part 2):** `lunadust.server.persistence.Idempotency` and `SequencedCommands` commit the claim or log entry, the caller's effect and the stored response in one transaction. A unique key arbitrates concurrent duplicates and a row lock serialises commands per resource. Their guarantee boundaries are documented in the class Javadoc. `EffectivelyOnceTest` runs 1,000 injected-failure runs for each (sequential and concurrent duplicates, abort before commit, response lost after commit) with zero duplicate effects and zero partial writes.
 - **Auth:** short-lived access tokens and rotating refresh tokens with reuse detection.
 - Rate limits per account/IP. Problem+json errors with stable codes.
 - **Reconnect:** `GET /expeditions/active` returns the state and `last_seq`, and the client resumes.
