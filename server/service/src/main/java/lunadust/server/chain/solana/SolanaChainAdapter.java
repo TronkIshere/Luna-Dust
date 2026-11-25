@@ -126,6 +126,25 @@ public class SolanaChainAdapter implements BlockchainPort {
         return height > expiry ? Status.EXPIRED : Status.SUBMITTED;
     }
 
+    @Override
+    public long balance(String owner) {
+        try {
+            Map<?, ?> result = (Map<?, ?>) rpc.call("getTokenAccountBalance",
+                    List.of(tokenAccount(new PublicKey(owner)).toBase58(), Map.of("commitment", "finalized")));
+            return Long.parseLong(String.valueOf(((Map<?, ?>) result.get("value")).get("amount")));
+        } catch (SolanaRpc.RpcError missing) {
+            if (String.valueOf(missing.getMessage()).contains("could not find account")) {
+                return 0;  // no token account yet
+            }
+            throw missing;
+        }
+    }
+
+    @Override
+    public String treasury() {
+        return authority.getPublicKey().toBase58();
+    }
+
     TransactionInstruction[] instructions(Intent intent) {
         Map<String, Object> p = intent.payload();
         return switch (intent.kind()) {
