@@ -198,11 +198,11 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/103-p6-nar-01`)
+- **Status:** IN PROGRESS
+- **Started:** 2026-11-26
+- **Branch:** `docs/103-p6-nar-01`
 - **PR:** —
-- **Last verified commit:** —
+- **Last verified commit:** `4579c4b` (origin/master at branch time)
 - **Merged commit:** —
 - **Work completed:** —
 - **Files changed:** —
@@ -213,7 +213,7 @@ Synchronised from the GitHub issue:
 - **Blockers:** #100 open, #101 open
 - **Decisions made during execution:** —
 - **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #100, #101 are open. Do not create a branch.
+- **Next exact action:** Draft docs/canon/CANTO_I_PLAN.md on the WORLD_AND_CANTOS §5.2 template with /team-narrative; visual cards with /asset-spec.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0100.md, ISSUE-0101.md; the documents in §C
 
 ### Upstream change notices
@@ -224,4 +224,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-26 | Started under the owner's 2026-11-26 delegation (P6 plan §11). |
