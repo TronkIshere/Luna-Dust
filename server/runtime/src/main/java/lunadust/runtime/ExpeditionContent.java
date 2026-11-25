@@ -21,7 +21,7 @@ import java.util.TreeMap;
 record ExpeditionContent(DungeonGenerator generator, int light, List<Exploration.PackItem> supplies,
                          Map<String, List<String>> encounters, Map<Integer, Exploration.Feature> route,
                          List<Exploration.Feature> sidePassages, Exploration.Feature hidden, Exploration.Feature sealed,
-                         Map<String, Tier> tiers) {
+                         Map<String, Tier> tiers, Set<String> elite, Map<String, Integer> sizes) {
     /** Expedition difficulty tiers in order (#235). An omitted tier is Easy. */
     static final List<String> TIERS = List.of("easy", "medium", "hard", "hell");
 
@@ -29,11 +29,12 @@ record ExpeditionContent(DungeonGenerator generator, int light, List<Exploration
     enum Willingness { WILLING, AFRAID, REFUSES }
 
     /**
-     * One difficulty tier: experience for each survivor, enemy level and damage bonus, enemy types added to each
-     * encounter, and the level bands that refuse (below {@code refuseBelow} or from {@code refuseFrom}) or go afraid.
+     * One difficulty tier: experience for each survivor, enemy level, damage and HP bonus, enemy types added to each
+     * encounter's pool, the weights of a fight having 1 to 4 enemies (normal and elite fights), and the level bands
+     * that refuse (below {@code refuseBelow} or from {@code refuseFrom}) or go afraid.
      */
-    record Tier(String id, int xp, int enemyLevel, int damageBonus, Map<String, List<String>> added,
-                int refuseBelow, int fearBelow, int refuseFrom) {
+    record Tier(String id, int xp, int enemyLevel, int damageBonus, int hpBonus, Map<String, List<String>> added,
+                List<Integer> counts, List<Integer> eliteCounts, int refuseBelow, int fearBelow, int refuseFrom) {
         Willingness willingness(int level) {
             if (level < refuseBelow || level >= refuseFrom) return Willingness.REFUSES;
             return level < fearBelow ? Willingness.AFRAID : Willingness.WILLING;
@@ -45,11 +46,34 @@ record ExpeditionContent(DungeonGenerator generator, int light, List<Exploration
 
     Tier tier(String id) { return tiers.get(id == null ? "easy" : id); }
 
-    /** The base formation of an encounter plus the enemy types the tier adds. */
+    /** The enemy types an encounter can draw from: the region's pool plus the types the tier adds. */
     List<String> enemies(String encounter, Tier tier) {
         var enemies = new ArrayList<>(encounters.get(encounter));
         enemies.addAll(tier.added().getOrDefault(encounter, List.of()));
         return List.copyOf(enemies);
+    }
+
+    /**
+     * A random formation of 1 to 4 enemies from the encounter's pool, weighted by the tier. Elite fights (treasure
+     * guards and the final fight) lean to 3 or 4. Types may repeat while the formation fits in 4 ranks (owner, #239).
+     */
+    List<String> formation(String encounter, Tier tier, CommandRandom random) {
+        var pool = enemies(encounter, tier);
+        var weights = elite.contains(encounter) ? tier.eliteCounts() : tier.counts();
+        int roll = random.below(weights.stream().mapToInt(Integer::intValue).sum());
+        int count = 1;
+        while (roll >= weights.get(count - 1)) roll -= weights.get(count++ - 1);
+        var drawn = new ArrayList<String>();
+        int ranks = 0;
+        for (int index = 0; index < count; index++) {
+            int used = ranks;
+            var fits = pool.stream().filter(enemy -> used + sizes.get(enemy) <= 4).toList();
+            if (fits.isEmpty()) break;
+            String enemy = fits.get(random.below(fits.size()));
+            drawn.add(enemy);
+            ranks += sizes.get(enemy);
+        }
+        return List.copyOf(drawn);
     }
 
     private static final List<String> STARTER_SUPPLIES = List.of("ration", "bandage", "lantern_oil", "key", "tool");
@@ -72,7 +96,7 @@ record ExpeditionContent(DungeonGenerator generator, int light, List<Exploration
         var encounters = new TreeMap<String, List<String>>();
         object(data.get("encounters")).forEach((key, value) -> {
             var enemies = list(value).stream().map(ExpeditionContent::id).toList();
-            formation(ranked, enemies, key);
+            pool(ranked, enemies, key);
             encounters.put(id(key), enemies);
         });
         var tiers = new TreeMap<String, Tier>();
@@ -86,14 +110,15 @@ record ExpeditionContent(DungeonGenerator generator, int light, List<Exploration
                 var extra = list(value).stream().map(ExpeditionContent::id).toList();
                 var formation = new ArrayList<>(encounters.get(key));
                 formation.addAll(extra);
-                formation(ranked, formation, id + "." + key);
+                pool(ranked, formation, id + "." + key);
                 added.put((String) key, extra);
             });
             int refuseBelow = number(row.get("refuse_below"), 1, 11);
             int fearBelow = number(row.get("fear_below"), refuseBelow, 11);
             int refuseFrom = number(row.get("refuse_from"), fearBelow, 11);
             tiers.put(id, new Tier(id, number(row.get("xp"), 0, 10), number(row.get("enemy_level"), 1, 10),
-                    number(row.get("damage_bonus"), 0, 20), Map.copyOf(added), refuseBelow, fearBelow, refuseFrom));
+                    number(row.get("damage_bonus"), 0, 20), number(row.get("hp_bonus"), 0, 60), Map.copyOf(added),
+                    weights(row.get("counts"), id), weights(row.get("elite_counts"), id), refuseBelow, fearBelow, refuseFrom));
         }
 
         var route = new TreeMap<Integer, Exploration.Feature>();
@@ -108,16 +133,30 @@ record ExpeditionContent(DungeonGenerator generator, int light, List<Exploration
         }
         var sides = list(data.get("side_passages")).stream().map(value -> feature(value, encounters)).toList();
         if (sides.isEmpty()) throw new IllegalArgumentException("Missing expedition side content");
+        var elite = list(data.get("elite_encounters")).stream().map(ExpeditionContent::id).toList();
+        if (!encounters.keySet().containsAll(elite)) throw new IllegalArgumentException("Unknown elite encounter");
+        var sizes = new TreeMap<String, Integer>();
+        ranked.enemies().forEach((id, enemy) -> sizes.put(id, enemy.unit().size()));
         return new ExpeditionContent(generator, number(data.get("start_light"), 0, 100), List.copyOf(supplies),
                 Map.copyOf(encounters), Map.copyOf(route), sides, feature(data.get("hidden"), encounters),
-                feature(data.get("sealed"), encounters), Map.copyOf(tiers));
+                feature(data.get("sealed"), encounters), Map.copyOf(tiers), Set.copyOf(elite), Map.copyOf(sizes));
     }
 
-    private static void formation(RankedEncounterContent ranked, List<String> enemies, Object key) {
+    /** An encounter's pool: known enemy types, no repeats, and at least one that fits a formation. */
+    private static void pool(RankedEncounterContent ranked, List<String> enemies, Object key) {
         if (enemies.isEmpty() || Set.copyOf(enemies).size() != enemies.size() || !ranked.enemies().keySet().containsAll(enemies)
-                || enemies.stream().mapToInt(enemy -> ranked.enemies().get(enemy).unit().size()).sum() > 4) {
-            throw new IllegalArgumentException("Invalid expedition enemy formation: " + key);
+                || enemies.stream().noneMatch(enemy -> ranked.enemies().get(enemy).unit().size() <= 4)) {
+            throw new IllegalArgumentException("Invalid expedition enemy pool: " + key);
         }
+    }
+
+    /** Weights for a fight of 1, 2, 3 or 4 enemies; at least one is positive. */
+    private static List<Integer> weights(Object value, String tier) {
+        var weights = list(value).stream().map(weight -> number(weight, 0, 1000)).toList();
+        if (weights.size() != 4 || weights.stream().mapToInt(Integer::intValue).sum() == 0) {
+            throw new IllegalArgumentException("Tier enemy-count weights must be four numbers: " + tier);
+        }
+        return weights;
     }
 
     Map<String, Exploration.Feature> features(DungeonGenerator.Layout layout, int seed) {

@@ -69,7 +69,7 @@ Additive change. `unit_died` may carry `source`, the authoritative cause of a de
 
 Additive change, under the [owner direction](https://github.com/TronkIshere/Luna-Dust/issues/235#issuecomment-7141272380) of 2026-11-25.
 
-- **Embark.** `start_run` accepts an optional `tier`: `easy`, `medium`, `hard` or `hell`. An omitted tier is Easy. Each tier sets the enemy level and a damage bonus, and adds enemy types to the region's base encounters (content `expedition.json` `tiers`, tuned in #74).
+- **Embark.** `start_run` accepts an optional `tier`: `easy`, `medium`, `hard` or `hell`. An omitted tier is Easy. Each tier sets the enemy level, a damage bonus and an HP bonus, and adds enemy types to each encounter's pool (content `expedition.json` `tiers`, tuned in #74 and #239). Each fight draws 1 to 4 enemies from its pool, within four ranks, by the tier's `counts` weights. Elite fights (`elite_encounters`: the final fight and the sealed treasure guard) use `elite_counts` and lean to 3–4. A repeated type gets its own combat ID, such as `foe_watchman_2`. The draw is seeded from the run, so replays are unchanged in shape.
 - **Willingness.** Each roster member answers each tier with `willing`, `afraid` or `refuses`. The bands come from content. With the prototype data:
   - Levels 1–3 go on Easy, and go on Medium afraid.
   - Levels 4–6 go on Easy to Hard, and go on Hell afraid.

@@ -72,32 +72,39 @@ public final class SettlementRuntimeTest {
     }
 
     private static void verifyBattleRecovery(ExpeditionContent expeditions, RankedSessions ranked, WireContract wire) {
-        var session = new ExpeditionSessions(expeditions, ranked, wire, () -> new WorldModifier("test", 1, 6),
-                () -> 11, ignored -> {});
+        // Random formations (#239) make one seed's fight unpredictable, so try worlds until one ally falls and the rest win.
+        ExpeditionSessions session = null;
         String id = "fallen";
         int revision = 0;
-        var opening = Map.<String, Object>of("type", "start_run", "scenario_id", "expedition",
-                "party_roles", List.of("knight", "rogue", "barber_surgeon"));
-        var view = asMap(session.reply(command(id, revision++, opening)).get("view"));
-        for (int index = 0; index < 2; index++) {
-            String from = "room-" + index;
-            String to = "room-" + (index + 1);
-            view = asMap(session.reply(command(id, revision++, Map.of("type", "move", "exit_id",
-                    ExpeditionSessionsTest.route(view, from, to)))).get("view"));
-        }
-        var early = session.reply(command(id, revision, Map.of("type", "recover_gear", "member_id", "knight_1",
-                "item_id", "rogue_2.weapon")));
-        require("gear_unavailable".equals(asMap(early.get("error")).get("reason")), "Recovery denied before a won fight");
-        view = asMap(session.reply(command(id, revision++, Map.of("type", "approach", "member_id", "knight_1"))).get("view"));
-        for (int turn = 0; turn < 120 && "combat".equals(view.get("type")); turn++) {
-            var party = ((List<?>) view.get("combatants")).stream().map(SettlementRuntimeTest::asMap)
-                    .filter(unit -> "party".equals(unit.get("side"))).toList();
-            // Hold until one member falls, then the survivors fight to win and unlock the Fallen gear.
-            Map<String, Object> action = party.size() == 3 ? Map.of("type", "pass_turn")
-                    : ExpeditionSimulator.fight(ExpeditionSimulator.Agent.COMPETENT, view, session, id, revision);
-            var response = session.reply(command(id, revision++, action));
-            require(wire.validResponse(response) && response.containsKey("view"), "Battle command must resolve");
-            view = asMap(response.get("view"));
+        Map<?, ?> view = Map.of();
+        for (int seed = 11; seed < 71 && !"exploration".equals(view.get("type")); seed++) {
+            int world = seed;
+            session = new ExpeditionSessions(expeditions, ranked, wire, () -> new WorldModifier("test", 1, 6),
+                    () -> world, ignored -> {});
+            revision = 0;
+            var opening = Map.<String, Object>of("type", "start_run", "scenario_id", "expedition",
+                    "party_roles", List.of("knight", "rogue", "barber_surgeon"));
+            view = asMap(session.reply(command(id, revision++, opening)).get("view"));
+            for (int index = 0; index < 2; index++) {
+                String from = "room-" + index;
+                String to = "room-" + (index + 1);
+                view = asMap(session.reply(command(id, revision++, Map.of("type", "move", "exit_id",
+                        ExpeditionSessionsTest.route(view, from, to)))).get("view"));
+            }
+            var early = session.reply(command(id, revision, Map.of("type", "recover_gear", "member_id", "knight_1",
+                    "item_id", "rogue_2.weapon")));
+            require("gear_unavailable".equals(asMap(early.get("error")).get("reason")), "Recovery denied before a won fight");
+            view = asMap(session.reply(command(id, revision++, Map.of("type", "approach", "member_id", "knight_1"))).get("view"));
+            for (int turn = 0; turn < 120 && "combat".equals(view.get("type")); turn++) {
+                var party = ((List<?>) view.get("combatants")).stream().map(SettlementRuntimeTest::asMap)
+                        .filter(unit -> "party".equals(unit.get("side"))).toList();
+                // Hold until one member falls, then the survivors fight to win and unlock the Fallen gear.
+                Map<String, Object> action = party.size() == 3 ? Map.of("type", "pass_turn")
+                        : ExpeditionSimulator.fight(ExpeditionSimulator.Agent.COMPETENT, view, session, id, revision);
+                var response = session.reply(command(id, revision++, action));
+                require(wire.validResponse(response) && response.containsKey("view"), "Battle command must resolve");
+                view = asMap(response.get("view"));
+            }
         }
         require("exploration".equals(view.get("type")), "Surviving party member wins the encounter");
         var detail = asMap(view.get("expedition"));

@@ -17,7 +17,7 @@ import java.util.TreeMap;
 /** Headless client of the same expedition service that handles the game's loopback requests. */
 public final class ExpeditionSimulator {
     private static final List<String> ROLES = List.of("knight", "rogue", "barber_surgeon", "dustreader");
-    private static final int COMMAND_LIMIT = 240;
+    private static final int COMMAND_LIMIT = 800;  // Hell fights with 4 enemies and high HP run long.
     private final ExpeditionContent content;
     private final RankedSessions ranked;
     private final WireContract wire;
@@ -180,7 +180,8 @@ public final class ExpeditionSimulator {
                 rested = true;
                 var stressed = rows(hub.get("roster")).stream().filter(member -> "ready".equals(member.get("status"))
                         && number(member, "stress") >= REST_AT).max(java.util.Comparator.comparingInt(member -> number(member, "stress")));
-                if (stressed.isPresent() && number(hub, "dust") >= number(hub, "rest_cost")) {
+                // The settlement never benches the last ready character (no_ready_party).
+                if (stressed.isPresent() && ready.size() > 1 && number(hub, "dust") >= number(hub, "rest_cost")) {
                     acceptedView(sessions.reply(request("sanctuary", revision, Map.of("type", "rest",
                             "member_id", stressed.get().get("id")))));
                     continue;
