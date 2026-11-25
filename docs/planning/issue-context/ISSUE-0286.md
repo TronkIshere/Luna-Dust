@@ -152,22 +152,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN PROGRESS
+- **Status:** DONE
 - **Started:** 2026-11-26
 - **Branch:** `docs/286-p6-dec-43`
-- **PR:** —
+- **PR:** docs PR from `docs/286-p6-dec-43`, closes #286
 - **Last verified commit:** `e1dd5bb` (origin/master at branch time)
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/4 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
+- **Merged commit:** squash merge of that PR into master (SHA in the closing comment on #286)
+- **Work completed:** D-43, D-44 and D-46 marked Decided 2026-11-26 by the Project Owner (issuecomment-7170869200). New 'D-43, D-44 and D-46 decision record' in OPEN_QUESTIONS (options, choice and consequences for each question; engine compatibility, ADR dependencies, GDD requirements; ux-review notes). D-36 superseded without '(proposal)'. GDD §10 matches spec §4 (grid, detail tier + 3× fallback, stage geometry, backdrops, signifiers, text sizes, palette, Settings-only options). GDD §7.4 no longer names another game (D-44). ART_PIPELINE.md gains the Canto I presentation section and toolchain summary.
+- **Files changed:** docs/OPEN_QUESTIONS_AND_DECISIONS.md, docs/GAME_DESIGN_DOCUMENT.md, docs/ART_PIPELINE.md, this document
+- **Tests run and results:** `issue_context.py check --offline`: 0 errors, 0 warnings (all links, including the new decision-record anchor). `/ux-review` on spec §4.2–§4.5: verdict NOT ASSESSED (no committed accessibility tier), 0 blocking, 3 advisory (see decision record). `/architecture-decision` (terse): the record was checked against the ADR skeleton, and the missing engine, dependency and GDD rows were added. No docs/architecture/ tree was created (P6 plan §12 rule 1).
+- **AC status:** 4/4 verified: (1) GDD §10 and ART_PIPELINE.md match spec §4 (this diff); (2) the 1080p detail-tier risk and the 3× fallback are recorded in GDD §10, ART_PIPELINE and the decision record, to be verified in #292; (3) options and consequences are in the decision record; (4) the owner decided (approval comment on #286, P6 plan §11).
+- **Final interfaces and contracts:** Presentation contract for all art, UI and localisation work: 640×360 world grid, integer scaled, letterboxed; 32 px tiles; 32×48 exploration cells, feet on the bottom row; combat sprites 144–160 px (bosses 2 ranks, ≤ 208 px), pivot at the feet; side-view stage 640×272 over an 88 px decision bar, ranks 72 px apart; 11 backdrops × 4 light overlays; 12/16/24 px pixel font with full Vietnamese; 2× detail tier (fallback 3×) only for logo, key art, illustrations, portraits; Luna Dust palette limits 16/24/32, outline `#060707`, no pure black/white, no semi-transparency; D-44 signifiers (dust halo + moon shard, crescent brackets, dust-vial HP, cracked stress crescent, initiative ribbon with intents). Presentation never changes the rules state hash (ADR-01). Canonical text: CANTO_I_PRODUCTION_SPEC.md §4, summarised in ART_PIPELINE.md.
+- **Known limitations / remaining work:** The 1080p uneven-pixel check is #292's. No accessibility tier is committed; spec §4.4 items 5 and 9 are the baseline.
 - **Blockers:** none
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Record D-43, D-44, D-46 with a decision record; align GDD §10 and ART_PIPELINE.md to spec §4; open the docs PR.
+- **Decisions made during execution:** (1) The GDD §7.4 reference to another game's class names reworded to 'a genre peer' under D-44; GAME_VISION's market-positioning references and risk R-02 left unchanged, because they are not art prompts or specs. (2) ux-review advisories routed: initiative ribbon overlays the top of the stage and skill names move to tooltips (#300); 12 px ascender headroom for stacked marks (#287).
+- **Downstream implications:** #102, #287, #292, #300 can rely on the presentation contract. #300 must take the ribbon and tooltip advisories; #287 the ascender headroom.
+- **Next exact action:** None. Closed.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; no prerequisite contexts; the documents in §C
 
 ### Upstream change notices
@@ -179,3 +179,4 @@ Synchronised from the GitHub issue:
 | Date | Session summary |
 |---|---|
 | 2026-11-26 | Started under the owner's 2026-11-26 delegation (P6 plan §11). |
+| 2026-11-26 | Recorded D-43/44/46 with a decision record, aligned GDD §10 and ART_PIPELINE.md, ran /ux-review and /architecture-decision (terse). |

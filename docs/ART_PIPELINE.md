@@ -1,6 +1,25 @@
 # Art pipeline
 
-> **Canto I production** follows [CANTO_I_PRODUCTION_SPEC.md](CANTO_I_PRODUCTION_SPEC.md) §4–§5 (D-43…D-47) and the art bible delivered by [#292](https://github.com/TronkIshere/Luna-Dust/issues/292) `P6-ART-00`. The sections below describe the P2 placeholder pipeline and stay valid only for the slice placeholders.
+> **Canto I production** follows [CANTO_I_PRODUCTION_SPEC.md](CANTO_I_PRODUCTION_SPEC.md) §4–§5 (D-43…D-47) and the art bible delivered by [#292](https://github.com/TronkIshere/Luna-Dust/issues/292) `P6-ART-00`. The P2 placeholder section further down stays valid only for the slice placeholders.
+
+## Canto I presentation (D-43, D-44, D-46, decided 2026-11-26)
+
+The full rules are in [CANTO_I_PRODUCTION_SPEC.md](CANTO_I_PRODUCTION_SPEC.md) §4. This is the production summary every asset follows.
+
+| Item | Rule |
+|------|------|
+| World grid | 640×360, integer scaled ×2/×3/×4/×6, letterboxed otherwise |
+| Tiles | 32×32, three-quarter top-down |
+| Exploration sprites | 32×48 cell, feet on the bottom row, 4 directions. Idle 1–2 frames, walk 4 per direction, interact 2. |
+| Combat sprites | 144–160 px tall, 64–96 px wide, pivot at the feet. Bosses take 2 ranks and stand up to 208 px. About 30–40 drawn frames per rig; in-betweens by code; paper-doll layers (body, armour, cloak, weapon, effects) that only translate, flip or swap. |
+| Combat stage | Side view, 640×272 over an 88 px decision bar, ranks 72 px apart. 11 backdrops (far wall, mid props, floor strip, foreground frame), each in 4 light tones by overlay. |
+| Detail tier | Logo, key art, title and loading illustrations and expression portraits may use 2× density (1 art pixel = ½ world pixel) on a native-resolution layer. **Risk:** 1080p is 1.5×. #292 `P6-ART-00` checks it; if pixels look uneven, the tier moves to 3× density. World sprites never mix densities. |
+| Palette | Luna Dust palette (Lore XIII-A + XIII-I ramps, plus fog `#1A1F1E`). Max 16 colours per world sprite, 24 per scene, 32 per detail-tier piece. 1 px `#060707` outline. No `#000000` or `#FFFFFF`. No semi-transparent pixels. |
+| Lighting | Godot 2D lights and occluders. Light tones are overlays, not redrawn art. The Awakened casts no shadow. |
+| Text | 12 px pixel font with full Vietnamese; no text inside images except the logo |
+| Distinctiveness | Never name another game in a prompt or spec. Turn: pale-teal dust halo + floating moon shard. Target: crescent-shard brackets (teal ally, `#880808` enemy). HP: segmented dust vial. Stress: cracked crescent beside the portrait. |
+
+**Toolchain** (delivered by #292): pxl sources in `art/src/**/*.px.js` → PNG and sheet JSON → Godot import. The asset validator rejects off-palette colours, too many colours, a wrong cell size, feet off the baseline, outline gaps, semi-transparent pixels and bounding-box jumps between adjacent frames.
 
 ## P2 placeholder art pipeline
 

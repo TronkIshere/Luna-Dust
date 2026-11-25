@@ -157,7 +157,7 @@ No attribute affects the *amount* of Luna Dust earned.
 ### 7.4 Classes [A for the prototype / B roster]
 **Class design rules:** a clear combat role, a signature mechanic, 6–7 skills with rank restrictions (a character equips 4 per expedition), and a psychological vulnerability (Temperament weighting).
 
-**Canto I classes (D-41, decided 2026-11-26; resolves OQ-01):** the prototype's four roles plus the Priestess. Names are working names. The brief's "Crusader / Plague Doctor / Occultist / Arbalist" are recognisable Darkest Dungeon class names, so original names are proposed:
+**Canto I classes (D-41, decided 2026-11-26; resolves OQ-01):** the prototype's four roles plus the Priestess. Names are working names. The brief's "Crusader / Plague Doctor / Occultist / Arbalist" are recognisable class names from a genre peer, so original names are used (D-44):
 
 | Working name | Role | Signature mechanic |
 |--------------|------|--------------------|
@@ -240,15 +240,17 @@ When the selected character is Fraying, Paranoid, or Haunted, some information s
 
 | Element | Proposal |
 |---------|----------|
-| Internal resolution | 640×360, integer-scaled (×2, ×3, ×4, ×6). A 2× detail tier is used for the logo, key art, illustrations and portraits (D-43, proposal). |
+| Internal resolution | 640×360, integer-scaled (×2, ×3, ×4, ×6), letterboxed otherwise. A 2× detail tier is used for the logo, key art, illustrations and portraits (D-43, decided 2026-11-26). If 1080p (1.5×) shows uneven pixels in the #292 check, the detail tier moves to 3× density. |
 | Tiles | 32×32, ¾ top-down |
 | Exploration sprites | 32×48 |
-| Combat | A side-view layered stage built from the room's kit: party left, enemies right, 144–160 px sprites, bosses take 2 ranks (D-46). Distinct markers and decision bar: [CANTO_I_PRODUCTION_SPEC.md](CANTO_I_PRODUCTION_SPEC.md) §4.2. |
-| Text | Pixel font with full Vietnamese, 12 px body line. EN default, VI (D-42). |
+| Combat | A side-view layered stage (640×272 over an 88 px decision bar, ranks 72 px apart) built from the room's kit: party left, enemies right, 144–160 px sprites, bosses take 2 ranks up to 208 px. 11 backdrops, each in 4 light tones by overlay (D-46). |
+| Signifiers | Original turn marker (dust halo and moon shard), crescent target brackets, dust-vial HP bar, cracked stress crescent, initiative ribbon with enemy intents, expression portrait on the decision bar (D-44, D-47; [CANTO_I_PRODUCTION_SPEC.md](CANTO_I_PRODUCTION_SPEC.md) §4.2). |
+| Text | Pixel font with full Vietnamese and Latin-1: 12 px body line, 16 px headings, 24 px titles. EN default, VI (D-42). Text size is an accessibility option. |
+| Palette | The Luna Dust palette: max 16 colours per world sprite, 24 per scene, 32 per detail-tier piece; 1 px `#060707` outline; no pure black or white |
 | Lighting | Godot 2D lights and occluders, near-black ambient, lantern radius by light state, flicker |
 | Stress visuals | Effects follow the selected character's tier (desaturation → fractured frame). All have accessibility toggles. |
 | UI screens | Exploration HUD (portraits, HP, stress, light, pack, minimap), combat (initiative, intents, skill bar, hit/crit preview), character sheet (stats, traits, Chronicle), memorial, dialogue |
-| Accessibility | Distortion off, flicker reduction, colour-blind status icons, text size, remapping |
+| Accessibility | Distortion off, flicker reduction, colour-blind status icons, text size, remapping. Every option lives in Settings only (spec §4.4). |
 
 **Audio framework (the team composes):** music and ambience are *state-driven*. The game exposes states (region, exploration/combat/boss, light level, party stress tier, Last Breath, Break, safe room) and the audio system blends layers by state. Proposed rules: silence is a tool (music can drop out in Pitch darkness), every enemy intent type has a distinct audio cue (tension and accessibility), and stress may distort the mix. The soundtrack, palette, and final art direction are team decisions.
 
