@@ -54,13 +54,15 @@ public class SequencedCommands {
                         "Commands must be sent in order; resync from last_seq.", Map.of("last_seq", Long.toString(last)));
             }
             StoredResponse response = effect.get();
-            jdbc.sql("""
+            // Return the stored form so the first reply and every replay are byte-identical.
+            String stored = jdbc.sql("""
                     INSERT INTO command_log (resource_type, resource_id, seq, command, response)
-                    VALUES (?, ?, ?, ?::jsonb, jsonb_build_object('status', ?, 'body', ?::jsonb))""")
-                    .params(type, id, seq, commandJson, response.status(), response.body()).update();
+                    VALUES (?, ?, ?, ?::jsonb, jsonb_build_object('status', ?, 'body', ?::jsonb))
+                    RETURNING (response->'body')::text""")
+                    .params(type, id, seq, commandJson, response.status(), response.body()).query(String.class).single();
             jdbc.sql("UPDATE sequenced_resources SET last_seq = ? WHERE resource_type = ? AND resource_id = ?")
                     .params(seq, type, id).update();
-            return response;
+            return new StoredResponse(response.status(), stored);
         });
     }
 }
