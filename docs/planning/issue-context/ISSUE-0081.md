@@ -19,7 +19,7 @@ generated: 2026-11-25
 | Workstream | Architecture decisions |
 | Type | architecture |
 | Estimate | S (≤ 3 person-days) (provisional until OQ-32) |
-| GitHub state at generation | OPEN |
+| GitHub state at generation | CLOSED |
 | Context document | schema 1 · generated 2026-11-25 (sections A–L) |
 
 ## B. Purpose and expected outcome
@@ -75,13 +75,12 @@ Snapshot at generation (2026-11-25); **re-verify** with `git ls-files` and the p
   - `docs/planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md` — EXISTS
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
 - **Known defects / limitations:** none recorded. Add them in §M.
-- **Unresolved questions:** ADR-11 (see §F).
 
 ## F. Architecture and contracts
 
 | Decision | Topic | Decision issue(s) | Status at generation | Relation to this issue |
 |---|---|---|---|---|
-| ADR-11 | Authentication approach | [#81](ISSUE-0081.md) `P5-ADR-11` | OPEN | Decided/recorded by **this issue** |
+| ADR-11 | Authentication approach | [#81](ISSUE-0081.md) `P5-ADR-11` | CLOSED on GitHub — read the recorded decision | Decided/recorded by **this issue** |
 | OQ-40 | owner decision / gate | [#89](ISSUE-0089.md) `P5-DEC-40` | OPEN | Not upstream: do not assume its outcome; keep the work neutral to it |
 
 **Rule:** a status of OPEN means *no option is approved*. Never treat a proposal, recommendation or this table as a decision; read the decision record in [ARCHITECTURE_DECISIONS_TO_RESOLVE.md](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md) / [OPEN_QUESTIONS_AND_DECISIONS.md](../../OPEN_QUESTIONS_AND_DECISIONS.md).
@@ -163,22 +162,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN REVIEW
+- **Status:** DONE
 - **Started:** 2026-11-25
 - **Branch:** `docs/81-p5-adr-11`
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
+- **PR:** [#245](https://github.com/TronkIshere/Luna-Dust/pull/245)
+- **Last verified commit:** `85b1497` on master, local validation 6/6 PASS.
+- **Merged commit:** [`d464322`](https://github.com/TronkIshere/Luna-Dust/commit/d464322)
 - **Work completed:** Recorded [ADR-11 decision and evidence](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-11-decision-and-evidence) with the threat table, and the ADR-11 P5 record in OPEN_QUESTIONS_AND_DECISIONS.md.
 - **Files changed:** `docs/planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md`, `docs/OPEN_QUESTIONS_AND_DECISIONS.md`, this §M.
-- **Tests run and results:** Local validation (`scripts/ci/validate_local.py`); output in the PR.
-- **AC status:** AC 1–5 supplied in the PR, pending review.
+- **Tests run and results:** Local validation on the PR head `eb9dd3f`: 5/5 PASS ([output](https://github.com/TronkIshere/Luna-Dust/pull/245#issuecomment-7157011468)); on master `85b1497`: 6/6 PASS.
+- **AC status:** AC 1–5 supplied in [PR #245](https://github.com/TronkIshere/Luna-Dust/pull/245), merged 2026-11-25. [Review](https://github.com/TronkIshere/Luna-Dust/pull/245#pullrequestreview-6053958003).
 - **Final interfaces and contracts:** Own accounts; Argon2id; short-lived JWT access tokens validated by the Spring Security resource server (signature, `exp`/`nbf`/`iss`, deny by default); opaque hashed refresh tokens in PostgreSQL by family, rotated on use, family revoked on reuse; per-account and per-IP login rate limits with temporary lockout; wallet linking attaches to an account via signed messages (P9).
 - **Known limitations / remaining work:** E-11 used in-memory synthetic token invalidation; clock-based expiry and concurrent refresh are untested until #84 and #94. Self-hosted OIDC and managed providers were not studied.
 - **Blockers:** None.
 - **Decisions made during execution:** Project Owner decided ADR-11 on 2026-11-25, recorded on the owner's behalf by a team member under delegation. [Approval](https://github.com/TronkIshere/Luna-Dust/issues/81#issuecomment-7156659523)
 - **Downstream implications:** #84 implements accounts, tokens, rotation and rate limits with reuse and lockout tests; #92 handles refresh-once-then-retry in the client.
-- **Next exact action:** Review and merge the PR, then record the merged commit here.
+- **Next exact action:** #84 implements accounts, tokens and rate limits per the ADR-11 record once #83 is done.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; the ADR-11 record; R-4 REC-5; E-11
 
 ### Upstream change notices
@@ -190,3 +189,4 @@ Synchronised from the GitHub issue:
 | Date | Session summary |
 |---|---|
 | 2026-11-25 | Readiness verified (#39 closed). Recorded ADR-11 from the owner's decision and opened the PR. |
+| 2026-11-25 | PR #245 merged as `d464322`; master validation 6/6 PASS. Marked DONE and notified #84. |

@@ -19,7 +19,7 @@ generated: 2026-11-25
 | Workstream | Java backend |
 | Type | implementation |
 | Estimate | M (≤ 1.5 person-weeks) (provisional until OQ-32) |
-| GitHub state at generation | OPEN |
+| GitHub state at generation | CLOSED |
 | Context document | schema 1 · generated 2026-11-25 (sections A–L) |
 
 ## B. Purpose and expected outcome
@@ -85,19 +85,18 @@ Snapshot at generation (2026-11-25); **re-verify** with `git ls-files` and the p
   - `docs/DEVELOPMENT_ENVIRONMENT.md` — EXISTS
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
 - **Known defects / limitations:** none recorded. Add them in §M.
-- **Unresolved questions:** ADR-06, ADR-07, ADR-11 (see §F).
 
 ## F. Architecture and contracts
 
 | Decision | Topic | Decision issue(s) | Status at generation | Relation to this issue |
 |---|---|---|---|---|
 | ADR-01 | Rules execution boundary (A: Java-authoritative + thin client; B: Godot logic + Java validation with shared spec and conformance vectors; C: A + non-authoritative preview mirror) | [#30](ISSUE-0030.md) `P1-ADR-01` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
-| ADR-06 | Persistence strategy | [#80](ISSUE-0080.md) `P5-ADR-06` | OPEN | Not upstream: do not assume its outcome; keep the work neutral to it |
+| ADR-06 | Persistence strategy | [#80](ISSUE-0080.md) `P5-ADR-06` | CLOSED on GitHub — read the recorded decision | Not upstream: do not assume its outcome; keep the work neutral to it |
 | ADR-07 | Determinism (part 1, P1) and effectively-once settlement (part 2, P5 platform start) | [#35](ISSUE-0035.md) `P1-ADR-07` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
-| ADR-07 | Determinism (part 1, P1) and effectively-once settlement (part 2, P5 platform start) | [#80](ISSUE-0080.md) `P5-ADR-06` | OPEN | Not upstream: do not assume its outcome; keep the work neutral to it |
+| ADR-07 | Determinism (part 1, P1) and effectively-once settlement (part 2, P5 platform start) | [#80](ISSUE-0080.md) `P5-ADR-06` | CLOSED on GitHub — read the recorded decision | Not upstream: do not assume its outcome; keep the work neutral to it |
 | ADR-08 | Java framework and backend structure (tentative in P1-INT-01, final at P5 platform start) | [#37](ISSUE-0037.md) `P1-INT-01` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
 | ADR-08 | Java framework and backend structure (tentative in P1-INT-01, final at P5 platform start) | [#79](ISSUE-0079.md) `P5-ADR-08` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (direct) |
-| ADR-11 | Authentication approach | [#81](ISSUE-0081.md) `P5-ADR-11` | OPEN | Not upstream: do not assume its outcome; keep the work neutral to it |
+| ADR-11 | Authentication approach | [#81](ISSUE-0081.md) `P5-ADR-11` | CLOSED on GitHub — read the recorded decision | Not upstream: do not assume its outcome; keep the work neutral to it |
 | G1 | owner decision / gate | [#77](ISSUE-0077.md) `P4-DEC-01` | OPEN | Not upstream: do not assume its outcome; keep the work neutral to it |
 | G1 | owner decision / gate | [#78](ISSUE-0078.md) `P4-GATE-01` | OPEN | Not upstream: do not assume its outcome; keep the work neutral to it |
 
@@ -187,22 +186,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN REVIEW
+- **Status:** DONE
 - **Started:** 2026-11-25
 - **Branch:** `feature/82-p5-be-01`
-- **PR:** —
-- **Last verified commit:** `015de5f`, local validation 5/6 (Godot export templates missing on this machine)
-- **Merged commit:** —
+- **PR:** [#246](https://github.com/TronkIshere/Luna-Dust/pull/246)
+- **Last verified commit:** `85b1497` on master, local validation 6/6 PASS.
+- **Merged commit:** [`85b1497`](https://github.com/TronkIshere/Luna-Dust/commit/85b1497)
 - **Work completed:** Maven multi-module build (`server/pom.xml`, Spring Boot 4.1.3 parent, Java 25) with the Maven Wrapper; `server/rules` as a framework-free Maven module in place; `server/service` Spring Boot app with `/actuator/health` (only exposed endpoint), problem+json errors, ECS structured logging and env-overridable non-secret config; Dockerfile (Temurin 25 JRE by digest, non-root) and `server/compose.staging.yml` local staging on 127.0.0.1:18080; new validation step that builds, tests, starts staging and requires health UP.
 - **Files changed:** `server/pom.xml`, `server/rules/pom.xml`, `server/service/**`, `server/compose.staging.yml`, `server/mvnw`, `server/mvnw.cmd`, `server/.mvn/wrapper/maven-wrapper.properties`, `scripts/ci/validate_local.py`, `scripts/ci/test_validate_local.py`, `docs/DEVELOPMENT_ENVIRONMENT.md` §1, §2, §4.7, `docs/planning/execution/GITHUB_WORKFLOW.md` §5.2, `.gitignore`, `.gitattributes`, this §M.
-- **Tests run and results:** `python scripts/ci/validate_local.py`: backend step PASS (`LunaDustServerTest` 4/4: health UP, 404 and 405 as problem+json, unexposed actuator endpoint 404; staging `GET /actuator/health` 200 UP); Java rules, docs and unit-test steps PASS (`BackendStepTest` 4/4); Godot step tests pass but the Windows export fails for missing export templates on this machine.
-- **AC status:** AC 1–6 supplied in the PR, pending review. "CI" means local validation (GITHUB_WORKFLOW §5.2); "staging" is the local Docker Compose staging.
+- **Tests run and results:** Local validation on the PR head `d6e0b5a`: 6/6 PASS ([output](https://github.com/TronkIshere/Luna-Dust/pull/246#issuecomment-7157012406)), including `LunaDustServerTest` 4/4, `BackendStepTest` 4/4 and staging `GET /actuator/health` 200 UP; on master `85b1497`: 6/6 PASS.
+- **AC status:** AC 1–6 supplied in [PR #246](https://github.com/TronkIshere/Luna-Dust/pull/246), merged 2026-11-25. [Review](https://github.com/TronkIshere/Luna-Dust/pull/246#pullrequestreview-6054043709).
 - **Final interfaces and contracts:** Build: `server/mvnw -B -ntp verify`. Service: `lunadust.server.LunaDustServer`, `GET /actuator/health`, errors as `application/problem+json`, port from `PORT`. Staging: `docker compose -f server/compose.staging.yml up -d --build` on 127.0.0.1:18080. No shared contract touched.
 - **Known limitations / remaining work:** No database or authentication (ADR-06/ADR-11 are not upstream; #83 and #84 add them). Staging is local, not hosted. `server/runtime` and the prototype package still build with `javac`. `mvnw` is untested on Linux in this session.
 - **Blockers:** None.
 - **Decisions made during execution:** Spring Boot 4.1.3. Staging is local Docker Compose, recorded on the owner's behalf by a team member under delegation. [Decision](https://github.com/TronkIshere/Luna-Dust/issues/82#issuecomment-7156916843)
 - **Downstream implications:** #83 adds PostgreSQL, Flyway and Testcontainers to `server/service` and extends the staging compose with a database; #84 adds Spring Security. Feature packages go under `lunadust.server`.
-- **Next exact action:** Review and merge the PR, then record the merged commit here.
+- **Next exact action:** #83 adds PostgreSQL, Flyway and Testcontainers to `server/service`.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; DEVELOPMENT_ENVIRONMENT §4.7; the ADR-08 record
 
 ### Upstream change notices
@@ -214,3 +213,4 @@ Synchronised from the GitHub issue:
 | Date | Session summary |
 |---|---|
 | 2026-11-25 | Readiness verified (#79 closed). Built the Maven/Spring Boot skeleton, local staging and the backend validation step; opened the PR. |
+| 2026-11-25 | PR #246 merged as `85b1497`; master validation 6/6 PASS. Marked DONE and notified #83. |

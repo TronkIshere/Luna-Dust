@@ -19,7 +19,7 @@ generated: 2026-11-25
 | Workstream | Architecture decisions |
 | Type | architecture |
 | Estimate | S (≤ 3 person-days) (provisional until OQ-32) |
-| GitHub state at generation | OPEN |
+| GitHub state at generation | CLOSED |
 | Context document | schema 1 · generated 2026-11-25 (sections A–L) |
 
 ## B. Purpose and expected outcome
@@ -79,15 +79,14 @@ Snapshot at generation (2026-11-25); **re-verify** with `git ls-files` and the p
   - `docs/planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md` — EXISTS
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
 - **Known defects / limitations:** none recorded. Add them in §M.
-- **Unresolved questions:** ADR-06, ADR-07 (see §F).
 
 ## F. Architecture and contracts
 
 | Decision | Topic | Decision issue(s) | Status at generation | Relation to this issue |
 |---|---|---|---|---|
-| ADR-06 | Persistence strategy | [#80](ISSUE-0080.md) `P5-ADR-06` | OPEN | Decided/recorded by **this issue** |
+| ADR-06 | Persistence strategy | [#80](ISSUE-0080.md) `P5-ADR-06` | CLOSED on GitHub — read the recorded decision | Decided/recorded by **this issue** |
 | ADR-07 | Determinism (part 1, P1) and effectively-once settlement (part 2, P5 platform start) | [#35](ISSUE-0035.md) `P1-ADR-07` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
-| ADR-07 | Determinism (part 1, P1) and effectively-once settlement (part 2, P5 platform start) | [#80](ISSUE-0080.md) `P5-ADR-06` | OPEN | Decided/recorded by **this issue** |
+| ADR-07 | Determinism (part 1, P1) and effectively-once settlement (part 2, P5 platform start) | [#80](ISSUE-0080.md) `P5-ADR-06` | CLOSED on GitHub — read the recorded decision | Decided/recorded by **this issue** |
 
 **Rule:** a status of OPEN means *no option is approved*. Never treat a proposal, recommendation or this table as a decision; read the decision record in [ARCHITECTURE_DECISIONS_TO_RESOLVE.md](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md) / [OPEN_QUESTIONS_AND_DECISIONS.md](../../OPEN_QUESTIONS_AND_DECISIONS.md).
 
@@ -168,22 +167,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN REVIEW
+- **Status:** DONE
 - **Started:** 2026-11-25
 - **Branch:** `docs/80-p5-adr-06`
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
+- **PR:** [#244](https://github.com/TronkIshere/Luna-Dust/pull/244)
+- **Last verified commit:** `85b1497` on master, local validation 6/6 PASS.
+- **Merged commit:** [`51e5e91`](https://github.com/TronkIshere/Luna-Dust/commit/51e5e91)
 - **Work completed:** Recorded [ADR-06 decision and evidence](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-06-decision-and-evidence) and [ADR-07 part 2 decision and evidence](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-07-part-2-decision-and-evidence); added both P5 decision records to OPEN_QUESTIONS_AND_DECISIONS.md.
 - **Files changed:** `docs/planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md`, `docs/OPEN_QUESTIONS_AND_DECISIONS.md`, this §M, `INDEX.md` (refresh).
-- **Tests run and results:** Local validation (`scripts/ci/validate_local.py`); output in the PR.
-- **AC status:** AC 1–5 supplied in the PR, pending review.
+- **Tests run and results:** Local validation on the PR head `505a548`: 5/5 PASS ([output](https://github.com/TronkIshere/Luna-Dust/pull/244#issuecomment-7157010663)); on master `85b1497`: 6/6 PASS.
+- **AC status:** AC 1–5 supplied in [PR #244](https://github.com/TronkIshere/Luna-Dust/pull/244), merged 2026-11-25. [Review](https://github.com/TronkIshere/Luna-Dust/pull/244#pullrequestreview-6053934617).
 - **Final interfaces and contracts:** PostgreSQL source of truth; Spring `JdbcClient` explicit SQL, no ORM; Flyway OSS; append-only command log unique on `(expedition_id, seq)` with stored responses, snapshots at suspend and settlement; double-entry ledger in `bigint` minor units with reversal-only corrections; no hard deletes. Effectively-once: one transaction per outcome, client keys or `seq`, settlement keyed by expedition ID, outbox for external side effects.
 - **Known limitations / remaining work:** E-10 covers one database and a synthetic effect; remote effects, failover and connection-pool exhaustion are unmeasured.
 - **Blockers:** None.
 - **Decisions made during execution:** Project Owner decided ADR-06 and ADR-07 part 2 on 2026-11-25, recorded on the owner's behalf by a team member under delegation. [Approval](https://github.com/TronkIshere/Luna-Dust/issues/80#issuecomment-7156659002)
 - **Downstream implications:** #83 writes the schema and Flyway migrations on Testcontainers PostgreSQL; #85 the command log and idempotency store; #86 the ledger; #91 the settlement key; #94 the online failure tests.
-- **Next exact action:** Review and merge the PR, then record the merged commit here.
+- **Next exact action:** #83 implements the schema, Flyway and Testcontainers per the ADR-06 record.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; the ADR-06 and ADR-07 part 2 records; R-4 §2
 
 ### Upstream change notices
@@ -195,3 +194,4 @@ Synchronised from the GitHub issue:
 | Date | Session summary |
 |---|---|
 | 2026-11-25 | Readiness verified (#39 closed). Recorded ADR-06 and ADR-07 part 2 from the owner's decision and opened the PR. |
+| 2026-11-25 | PR #244 merged as `51e5e91`; master validation 6/6 PASS. Marked DONE and notified #83. |
