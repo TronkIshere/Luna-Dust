@@ -153,22 +153,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `docs/144-p9-gate-01`)
+- **Status:** IN REVIEW
+- **Started:** 2026-11-26
+- **Branch:** `gate/144-p9-gate-01`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/5 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #143 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #143 are open. Do not create a branch.
+- **Work completed:** Checked every P9 exit criterion against linked evidence ([gate check](https://github.com/TronkIshere/Luna-Dust/issues/144#issuecomment-7170407361)); Project Owner accepted ([decision](https://github.com/TronkIshere/Luna-Dust/issues/144#issuecomment-7170505377)). Closure record in the P9 plan §10.1; PHASE_STATUS shows P9 DONE. #283 deferred with a reason.
+- **Files changed:** docs/planning/PHASE_STATUS.md; docs/planning/phases/P9_SOLANA_SIMULATION.md
+- **Tests run and results:** `python scripts/ci/validate_local.py` (see PR)
+- **AC status:** 5/5 verified
+- **Final interfaces and contracts:** No code or contract change
+- **Known limitations / remaining work:** #283 deferred (item-ownership model); #265 human G1 metrics owed before G2
+- **Blockers:** —
+- **Decisions made during execution:** Project Owner accepted the P9 gate and deferred #283 (2026-11-26)
+- **Downstream implications:** Inputs to a future G3: the gap analysis. Real value stays gated by G3/G4.
+- **Next exact action:** Merge the PR; P9 is closed.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0143.md; the documents in §C
 
 ### Upstream change notices
@@ -179,4 +179,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-26 | Gate check posted, owner accepted, closure recorded; PR opened. |
