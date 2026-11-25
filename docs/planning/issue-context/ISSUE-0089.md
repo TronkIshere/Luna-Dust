@@ -2,7 +2,7 @@
 issue: 89
 key: P5-DEC-40
 schema: 1
-generated: 2026-11-20
+generated: 2026-11-25
 -->
 # Issue #89 — P5-DEC-40: execution context
 
@@ -20,7 +20,7 @@ generated: 2026-11-20
 | Type | decision |
 | Estimate | S (≤ 3 person-days) (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-11-20 (sections A–L) |
+| Context document | schema 1 · generated 2026-11-25 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
@@ -57,20 +57,20 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
-| #78 `P4-GATE-01` Gate G1 — prototype validated (P4 phase closure) | Phase gate | Close P4 with G1 = pass recorded. | [ISSUE-0078.md](ISSUE-0078.md) | OPEN |
+| #78 `P4-GATE-01` Gate G1 — prototype validated (P4 phase closure) | Hard dependency | Close P4 with G1 = pass recorded. | [ISSUE-0078.md](ISSUE-0078.md) | CLOSED |
 
 #### #78 `P4-GATE-01`
 
-- **Why required:** Phase entry: the previous phase's exit evidence (decisions, contracts, artifacts) must be accepted.
+- **Why required:** Produces an output this issue builds on.
 - **Outputs needed:** Closure note in the P4 plan
 - **Decisions/contracts it establishes:** Phase exit evidence and every decision/contract recorded during that phase.
 - **Check before starting:** #78 is CLOSED with accepted evidence; [ISSUE-0078.md](ISSUE-0078.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
 
 ## E. Current technical state
 
-Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-11-25); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
-- **Repository:** no game code, Godot project, Java service, content files, contracts or CI exist yet; only `README.md`, `docs/` and `scripts/planning/`.
+- **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Paths named by the issue:**
   - `docs/OPEN_QUESTIONS_AND_DECISIONS.md` — EXISTS
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
@@ -133,12 +133,12 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#78](ISSUE-0078.md) `P4-GATE-01` (OPEN)
+- **Hard blockers:** [#78](ISSUE-0078.md) `P4-GATE-01` (CLOSED)
 - **Soft dependencies:** none
 - **Can run in parallel with:** —
 - **Integration point:** [#90](ISSUE-0090.md) `P5-BE-07`
 - **Downstream consumers (wait for this issue):** [#90](ISSUE-0090.md) `P5-BE-07`
-- **Readiness at generation:** NOT READY — 1 hard prerequisite(s) open: #78.
+- **Readiness at generation:** all hard prerequisites closed — confirm acceptance, then Ready.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done
@@ -159,23 +159,23 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `docs/89-p5-dec-40`)
+- **Status:** IN REVIEW
+- **Started:** 2026-11-25
+- **Branch:** `docs/89-p5-dec-40`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/4 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #78 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #78 are open. Do not create a branch.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0078.md; the documents in §C
+- **Work completed:** Recorded OQ-40 = online-only with an account, confirmed PA-1, and added the OQ-40 P5 decision record with options and P5–P7 consequences.
+- **Files changed:** `docs/OPEN_QUESTIONS_AND_DECISIONS.md`, this §M.
+- **Tests run and results:** Local validation (output in the PR).
+- **AC status:** AC 1, 3, 4 supplied; AC 2 not applicable (online-only, no re-scoping).
+- **Final interfaces and contracts:** Canto I requires an account and a connection; the local runtime is for tests, the simulator and development only.
+- **Known limitations / remaining work:** P7 owns hosted infrastructure, TLS and availability targets.
+- **Blockers:** None.
+- **Decisions made during execution:** Project Owner decided OQ-40 on 2026-11-25 after G1, recorded on the owner's behalf by a team member under delegation. [Approval](https://github.com/TronkIshere/Luna-Dust/issues/89#issuecomment-7160422421)
+- **Downstream implications:** #90 can start; #93 wires the online loop only.
+- **Next exact action:** Review and merge the PR.
+- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; the OQ-40 record
 
 ### Upstream change notices
 
@@ -185,4 +185,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-25 | G1 closed (#78). Recorded OQ-40 = online-only and confirmed PA-1; opened the PR. |

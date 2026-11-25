@@ -67,7 +67,7 @@ ADR-03 format and projection were approved on 2026-11-23. The [contract v0](../c
 | ~~OQ-32~~ | ~~Team size, roles, availability, experience~~ | **Resolved** (Project Owner, 2026-11-21): 3 people working across all areas, flexible urgency-driven availability; experience not yet confirmed. See §3.1. | Resolved |
 | OQ-02 | Client language | Folded into **ADR-02** | Evidence point: end of P1 |
 | OQ-03 | Backend stack | Java confirmed (C-13). The Project Owner decided ADR-01 A on 2026-11-23. The Project Owner decided **ADR-08** on 2026-11-25: Spring Boot modular monolith, Maven, Java 25 LTS. | [ADR-01 approval](https://github.com/TronkIshere/Luna-Dust/issues/30#issuecomment-7107033815) · [ADR-08 approval](https://github.com/TronkIshere/Luna-Dust/issues/79#issuecomment-7156294561) |
-| OQ-40 | Is an account and online connection required for Canto I? | Provisionally yes (PA-1) | Evidence point: P5 detailed planning |
+| OQ-40 | Is an account and online connection required for Canto I? | **Yes: online-only with an account** (Project Owner, 2026-11-25, after G1) | [Approval](https://github.com/TronkIshere/Luna-Dust/issues/89#issuecomment-7160422421) · [Decision record](#oq-40-p5-decision-record) |
 | OQ-01 | Class names and the prototype four | Approve working names | Evidence point: P3–P4 |
 | OQ-07 | Item loss model | Fall and Recover | Evidence point: P3–P4 |
 | ~~OQ-37~~ | ~~Canto I: 3 or 4 classes~~ | **Resolved** (Project Owner, 2026-11-25, [#77](https://github.com/TronkIshere/Luna-Dust/issues/77#issuecomment-7158875052)): **4 classes**. The barber surgeon gets a survivability check in [#257](https://github.com/TronkIshere/Luna-Dust/issues/257) | Evidence point: P4 |
@@ -144,7 +144,7 @@ ADR-03 format and projection were approved on 2026-11-23. The [contract v0](../c
 
 | ID | Assumption | Resolved by |
 |----|-----------|-------------|
-| PA-1 | Canto I is online-only with an account | OQ-40 (P5 planning) |
+| PA-1 | Canto I is online-only with an account | Confirmed by OQ-40 on 2026-11-25 ([approval](https://github.com/TronkIshere/Luna-Dust/issues/89#issuecomment-7160422421)) |
 | ~~PA-2~~ | ~~Client, Rules Engine, and server share .NET/C#~~ | **Withdrawn** (C-13). ADR-01 selects Java rules and a thin Godot client. |
 | PA-3 | ~~A team of 4–6 FTE (at least 1 Godot dev, at least 1 Java dev, 1–2 artists, designer/writer, part-time audio and production)~~ **Replaced** (Project Owner, D7 and OQ-32, 2026-11-21): **3 people**. Anyone works on any area; there is no fixed role ownership. Availability is flexible and urgency-driven, with no fixed hours. Experience is not yet confirmed. The Project Owner holds every decision role, separately from task execution. Planning model: [PHASE_BREAKDOWN §8](planning/PHASE_BREAKDOWN.md#8-timeline-assumptions-unverified-not-a-commitment). | OQ-32 (resolved), §3.1 |
 | PA-4 | The Canto I envelope fits ≈ 1 hour and 16–24 weeks of production | D-34 (P6 entry) |
@@ -267,6 +267,10 @@ The owner makes the final G1 call at the gate ([#78](https://github.com/TronkIsh
 ### ADR-04 part 2 P5 decision record
 
 2026-11-25 · Project Owner (recorded on the owner's behalf). Canto content ships as packs with `<pack>:<id>` IDs, an integer version per pack, deprecation instead of deletion, server-side activation with versions pinned at Embark, and idempotent per-character save migration outside active expeditions. Confirms D-31. [Approval](https://github.com/TronkIshere/Luna-Dust/issues/96#issuecomment-7159675214) · [Decision details](planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-04-part-2-decision-and-evidence)
+
+### OQ-40 P5 decision record
+
+2026-11-25 · Project Owner (recorded on the owner's behalf). Canto I is online-only with an account; PA-1 is confirmed. Options considered: online-only (selected); online plus an offline mode without persistent economy (two play paths to build and keep apart); deferring the choice (blocks #90). Consequences: P5 delivers the online loop only (#93) and keeps the bundled local runtime for tests, the simulator and development, not as a player mode; P6 content assumes server-side activation (ADR-04 part 2); P7 must provide hosted infrastructure with TLS and availability targets, including the hosted staging deferred to P7. No P5/P6 issue needs re-scoping. [Approval](https://github.com/TronkIshere/Luna-Dust/issues/89#issuecomment-7160422421)
 
 ### ADR-08 P5 decision record
 
