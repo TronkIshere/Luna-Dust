@@ -8,6 +8,7 @@ Runs every step, never skips one, and exits 1 if any step fails:
   5. Backend service build and tests (server/mvnw), local staging up, /actuator/health UP and the Godot
      remote session test against it (Docker, Godot)
   6. Godot foundation tests and release exports (Windows and Linux)
+  7. Online end-to-end loop: the export plays three expeditions against staging; the database must match
 
 Godot: set GODOT to the Godot 4.7.2 console binary, or put it on PATH. The Godot export
 templates for 4.7.2 must be installed. Paste the full output into the PR as evidence.
@@ -228,6 +229,16 @@ def remote_session_test():
     command = [godot, '--headless', '--path', PROJECT]
     return godot_command(command + ['--import']) and godot_command(command + ['--script', 'res://tests/remote_session_test.gd'])
 
+
+def online_step():
+    """IP-3 (#93): the Windows or Linux export plays three expeditions online; the database must match the client."""
+    if not find_godot():
+        print('Godot export is not available: the online loop cannot run.')
+        return BLOCKED if '--defer-godot' in sys.argv[1:] else False
+    platform = 'windows' if os.name == 'nt' else 'linux'
+    return sh([sys.executable, os.path.join('scripts', 'ci', 'validate_online_loop.py'), os.path.join(EXPORT_DIR, platform),
+               '--output', os.path.join(ROOT, 'build', 'online-loop')])
+
 STEPS = [
     ('issue-context check (offline)', lambda: sh([sys.executable, os.path.join('scripts', 'planning', 'issue_context.py'), 'check', '--offline'])),
     ('link-checker unit tests', lambda: sh([sys.executable, '-m', 'unittest', 'discover', '-s', os.path.join('scripts', 'ci'), '-p', 'test_*.py'])),
@@ -235,6 +246,7 @@ STEPS = [
     ('Java rules build and golden replay', java_step),
     ('Backend service build, tests and staging health', backend_step),
     ('Godot foundation tests and exports', godot_step),
+    ('Online end-to-end loop (exported client + staging)', lambda: online_step()),
 ]
 
 
@@ -266,7 +278,7 @@ def run(steps):
 if __name__ == '__main__':
     selected_steps = STEPS
     if '--godot-only' in sys.argv[1:]:
-        selected_steps = STEPS[-1:]
+        selected_steps = STEPS[-2:-1]
     elif '--java-only' in sys.argv[1:]:
-        selected_steps = STEPS[-3:-2]
+        selected_steps = STEPS[-4:-3]
     sys.exit(run(selected_steps))

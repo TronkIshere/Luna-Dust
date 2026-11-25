@@ -25,6 +25,7 @@ public class Settlements {
 
     static final List<String> STEPS = List.of("ledger", "chronicle", "burns", "settlement", "audit");
     static final String EMISSION = "system:luna-dust-emission";
+    static final String SINK = "system:luna-dust-sink";
 
     private final JdbcClient jdbc;
     private final Ledger ledger;
@@ -35,6 +36,25 @@ public class Settlements {
         this.jdbc = jdbc;
         this.ledger = ledger;
         this.audit = audit;
+    }
+
+    /**
+     * Keeps the ledger equal to the authority's Sanctuary balance: when a command reply shows the company's dust, the
+     * difference from the player's ledger balance is posted against the emission or sink account, keyed by seq.
+     * Settlement awards are posted first (keyed by expedition), so a Sanctuary view after them shows no difference.
+     */
+    public void mirrorDust(long account, long seq, Map<?, ?> reply) {
+        if (!(reply.get("view") instanceof Map<?, ?> view) || !"sanctuary".equals(view.get("type"))
+                || !(view.get("dust") instanceof Number dust)) {
+            return;
+        }
+        long player = ledger.open("player:" + account, "player", account);
+        long delta = dust.longValue() - ledger.balance(player);
+        if (delta != 0) {
+            long system = ledger.open(delta > 0 ? EMISSION : SINK, "system", null);
+            ledger.post("dust:" + account + ":" + seq, "sanctuary balance change",
+                    List.of(new Ledger.Leg(system, -delta), new Ledger.Leg(player, delta)));
+        }
     }
 
     /** Settles if {@code reply} ends an expedition (its view carries a settlement receipt); otherwise does nothing. */

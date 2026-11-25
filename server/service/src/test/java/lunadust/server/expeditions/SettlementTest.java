@@ -160,4 +160,21 @@ class SettlementTest {
         assertEquals(after, state(account), "and settles nothing more");
         assertEquals(1, jdbc.sql("SELECT count(*) FROM settlements WHERE account_id = ?").param(account).query(Long.class).single());
     }
+
+    @Test
+    void theLedgerFollowsTheSanctuaryBalanceIncludingSpending() {
+        long account = newAccount();
+        settle(account, reply("full", "full_extraction", 30, 0, 0));
+        Map<String, Object> afterAward = Map.of("view", Map.of("type", "sanctuary", "dust", 30));
+        Map<String, Object> afterRest = Map.of("view", Map.of("type", "sanctuary", "dust", 20));
+        tx.executeWithoutResult(s -> settlements.mirrorDust(account, 5, afterAward));
+        tx.executeWithoutResult(s -> settlements.mirrorDust(account, 6, afterRest));
+        tx.executeWithoutResult(s -> settlements.mirrorDust(account, 6, afterRest));  // duplicate: same key
+        assertEquals(20, ledger.balance(ledger.open("player:" + account, "player", account)));
+        assertEquals(List.of(10L), jdbc.sql("""
+                SELECT e.amount FROM ledger_entries e JOIN ledger_transactions t ON t.id = e.transaction_id
+                JOIN ledger_accounts a ON a.id = e.account_id WHERE t.idempotency_key LIKE ? AND a.code = ?""")
+                .params("dust:" + account + ":%", Settlements.SINK).query(Long.class).list(), "the rest cost reached the sink once");
+        assertEquals(List.of(), ledger.reconcile());
+    }
 }
