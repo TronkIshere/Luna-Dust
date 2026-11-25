@@ -2,7 +2,7 @@
 
 Issue [#74](https://github.com/TronkIshere/Luna-Dust/issues/74). Built on master after [#235](https://github.com/TronkIshere/Luna-Dust/issues/235), which added difficulty tiers, experience and level-based willingness, and the [#231](https://github.com/TronkIshere/Luna-Dust/issues/231) death-cause fix. Packages: Windows `build/packages/p4-74-windows` and Linux `build/packages/p4-74-linux` (packaged in WSL2 Ubuntu 24.04), `rules.jar` SHA-256 `3d44e35055dcda0f…`.
 
-> **Superseded build.** Sections 1–4 describe the first build, `p4-74-playtest`. The #75 machine sessions found two defects in it. [§7](#7-second-build-p4-74-playtest-2-239-240) describes the fixed and retuned build, `p4-74-playtest-2`. The developer sessions play that build.
+> **Superseded build.** Sections 1–4 describe the first build, `p4-74-playtest`. The #75 machine sessions found two defects in it. [§7](#7-second-build-p4-74-playtest-2-and--3-239-240) describes the fixed and retuned builds. The developer sessions play `p4-74-playtest-3`.
 
 **Who played.** Every check below is a machine run, under the [owner direction](https://github.com/TronkIshere/Luna-Dust/issues/73#issuecomment-7140713783) for P4. No person played this build for this report.
 
@@ -125,7 +125,7 @@ python tools/sim/run.py build/packages/p4-74-windows --runs-per-agent 2000 --tie
 python tools/sim/run.py build/packages/p4-74-windows --companies 500 --expeditions-per-company 10 --output build/p4-74-sim/campaign.json
 ```
 
-## 7. Second build: p4-74-playtest-2 (#239, #240)
+## 7. Second build: p4-74-playtest-2 and -3 (#239, #240)
 
 The #75 machine sessions on `p4-74-playtest` traced only 99 of 117 deaths (M5m), and their traces exposed two defects. The protocol requires fixing an untraceable machine death before people play (§5.1). The owner decided on each defect on 2026-11-25.
 
@@ -133,6 +133,7 @@ The #75 machine sessions on `p4-74-playtest` traced only 99 of 117 deaths (M5m),
 |---|---|---|
 | [#239](https://github.com/TronkIshere/Luna-Dust/issues/239) | Every enemy that entered Last Breath gave each party member +5 stress (`ally_last_breath`). This bug drove most deaths in §1. | Only a party member's Last Breath stresses the party. Test: `RankedBattleTest`. |
 | [#240](https://github.com/TronkIshere/Luna-Dust/issues/240) | An enemy that opened a round acted before its intent was ever shown. | At the last party decision of a round, the next round's order and intents are planned and shown (owner option A). Test: `RankedBattleTest`. The 23 goldens were re-recorded. Only `displacement` changed its event stream. |
+| [#240](https://github.com/TronkIshere/Luna-Dust/issues/240), second gap | Found by the machine sessions on `p4-74-playtest-2`, where 101 of 103 deaths were traced. The 2 untraced deaths came from an enemy that acted last in one round and first in the next. The view listed only its current intent, so the second action was never shown. | An enemy still to act this round also lists its next-round intent, after the current one. `StressMind` accepts two intents for one enemy. The arena shows them as "A, then B". Test: `RankedBattleTest` and `StressMindTest`. The goldens are unchanged. |
 
 The owner also ruled, in protocol §6.5, that two kinds of death are traced:
 - A death under an intent that stress hid. The log records `telegraph: obscured`.
@@ -181,15 +182,19 @@ Against GDD §11 and the owner's target:
 
 ### 7.2 Stability and release
 
-Packages are `build/packages/p4-74c-windows` and `p4-74c-linux`, built from b70f15a. That commit also fixes a P3 layout defect, in which the combat turn cue overlapped the stress header (`ranked_combat_hud.tscn`, checked against a rendered capture). The simulator bands above ran on the `p4-74b` package. It has the same rules sources, and only the client label moved.
+Packages are `build/packages/p4-74d-windows` and `p4-74d-linux`, built from 2d08d9e. That build includes the second #240 gap above. It also fixes a P3 layout defect from b70f15a, in which the combat turn cue overlapped the stress header (`ranked_combat_hud.tscn`, checked against a rendered capture).
 
-| Check | Platform | Result |
-|---|---|---|
-| `validate_local.py` | Windows | 5/5 |
-| Packaged core loop (rendered) and 6 packaged expeditions with replays, combat capture with three enemies and a repeated type | Windows | PASS |
-| Packaged core loop | Linux (WSL) | PASS |
-| 2-hour machine soak (`--pace-ms 1500`) | Windows | PASS: 120.9 min, 73 expeditions (40 extractions, 15 retreats, 18 wipes), 73 replays match, 46 deaths, 42 breaks, no errors in `game.log` |
-| Three 45-minute machine sessions (testers 0–2) | Windows | PASS: 34, 35 and 35 expeditions, all replays match, no errors |
+| Check | Build | Platform | Result |
+|---|---|---|---|
+| `validate_local.py`, merged with master | 2d08d9e | Windows | Steps 1–4 and Godot PASS. Backend service tests PASS. Docker staging is **BLOCKED** because the local Docker engine stopped responding. That step belongs to P5 and is unrelated to this change |
+| Packaged core loop (rendered) and 6 packaged expeditions with replays | p4-74d | Windows | PASS |
+| Packaged core loop | p4-74d | Linux (WSL) | PASS |
+| Combat capture with three enemies and a repeated type | p4-74c | Windows | PASS |
+| 2-hour machine soak (`--pace-ms 1500`) | p4-74c | Windows | PASS: 120.9 min, 73 expeditions (40 extractions, 15 retreats, 18 wipes), 73 replays match, 46 deaths, 42 breaks, no errors in `game.log` |
+| Three 45-minute machine sessions (testers 0–2) | p4-74c | Windows | PASS: 34, 35 and 35 expeditions, all replays match, no errors |
 
-Release: GitHub pre-release [`p4-74-playtest-2`](https://github.com/TronkIshere/Luna-Dust/releases/tag/p4-74-playtest-2), tagged at b70f15a. SHA-256: `a926f1d16788d6393bbd4752d4adf397eb7bf7fb3b7a74feca47bcf11b3a9a23` (`luna-dust-p4-74-2-windows.zip`) and `062b74a2edebd8b1fe4cf63f2c8f8a167c9896d59ce33ba80e940ef020822530` (`luna-dust-p4-74-2-linux.tar.gz`).
+The owner waived another soak for p4-74d (2026-11-25). The soak on p4-74c ran after the #239 fix and the retune. p4-74d changes only which intents are shown, plus the stress projection when one enemy has two intents.
 
+Releases:
+- [`p4-74-playtest-2`](https://github.com/TronkIshere/Luna-Dust/releases/tag/p4-74-playtest-2), tagged at b70f15a (p4-74c). It is superseded and was never played by a person.
+- [`p4-74-playtest-3`](https://github.com/TronkIshere/Luna-Dust/releases/tag/p4-74-playtest-3), tagged at 2d08d9e (p4-74d). This is the build for the developer sessions. SHA-256 values are in its release notes.
