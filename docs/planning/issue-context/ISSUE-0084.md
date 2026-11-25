@@ -19,7 +19,7 @@ generated: 2026-11-25
 | Workstream | Java backend |
 | Type | implementation |
 | Estimate | M (≤ 1.5 person-weeks) (provisional until OQ-32) |
-| GitHub state at generation | OPEN |
+| GitHub state at generation | CLOSED |
 | Context document | schema 1 · generated 2026-11-25 (sections A–L) |
 
 ## B. Purpose and expected outcome
@@ -194,22 +194,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN REVIEW
+- **Status:** DONE
 - **Started:** 2026-11-25
 - **Branch:** `feature/84-p5-be-03`
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
+- **PR:** [#250](https://github.com/TronkIshere/Luna-Dust/pull/250)
+- **Last verified commit:** `23c99d1` on master (all P5 platform PRs merged); each PR head passed local validation 6/6 (output in the PR comments).
+- **Merged commit:** [`9f81a05`](https://github.com/TronkIshere/Luna-Dust/commit/9f81a05)
 - **Work completed:** Identity module (`lunadust.server.identity`): registration, login with per-account+IP lockout, HS256 JWT access tokens with a key ID validated by the Spring Security resource server, opaque rotating refresh tokens (SHA-256 at rest) with family revocation on reuse, Argon2id passwords; deny-by-default security chain with problem+json 401/403; shared error model `lunadust.server.web` (ApiException, Problems) adding `code` and `retryable` to every error including framework 404/405 and an `internal_error` fallback; migration V2 (refresh_tokens, login_attempts).
 - **Files changed:** `server/service/pom.xml`, `application.yaml`, `db/migration/V2__identity.sql`, `lunadust/server/identity/*`, `lunadust/server/web/*`, tests `ApiClient`, `TestDatabase`, `LunaDustServerTest`, `identity/IdentityTest`, `server/compose.staging.yml`, `scripts/ci/validate_local.py`, `docs/DEVELOPMENT_ENVIRONMENT.md` §4.7, this §M.
 - **Tests run and results:** Local validation: all steps PASS (output in the PR). `IdentityTest` 9/9, `LunaDustServerTest` 4/4, `MigrationTest` 4/4.
-- **AC status:** AC 1–6 supplied in the PR, pending review.
+- **AC status:** All AC supplied in [PR #250](https://github.com/TronkIshere/Luna-Dust/pull/250), merged 2026-11-25. [Review](https://github.com/TronkIshere/Luna-Dust/pull/250#pullrequestreview-6054562163).
 - **Final interfaces and contracts:** `POST /auth/register {email,password}` → 201 `{accountId}`; `POST /auth/login` → `{accountId, accessToken, refreshToken, expiresIn}`; `POST /auth/refresh {refreshToken}` → same shape; `GET /auth/me`. JWT claims `iss=luna-dust`, `sub`=account ID, `roles`; header `kid`. IDs are strings. Error codes listed in DEVELOPMENT_ENVIRONMENT §4.7. Env `LUNA_JWT_SECRET` (required), `LUNA_JWT_KEY_ID`.
 - **Known limitations / remaining work:** Client IP is the socket address (shortcut until a trusted proxy header in P7). No email verification (owner decision). Rate limiting is the login lockout; a general per-IP request limit is not implemented.
 - **Blockers:** None.
 - **Decisions made during execution:** Token lifetimes, lockout and sign-up parameters per the [owner decision](https://github.com/TronkIshere/Luna-Dust/issues/84#issuecomment-7157386195).
 - **Downstream implications:** #87 adds `/admin/**` endpoints (already restricted to `ROLE_ADMIN`) and audits identity events; #88 uses the login flow; #92 maps these error codes in the client.
-- **Next exact action:** Review and merge the PR, then record the merged commit here.
+- **Next exact action:** None for this issue. The P5 authority track (#89–#98) waits for G1 (#78).
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; the ADR-11 record; IdentityService.java
 
 ### Upstream change notices
@@ -221,3 +221,4 @@ Synchronised from the GitHub issue:
 | Date | Session summary |
 |---|---|
 | 2026-11-25 | Readiness verified (#81, #83 closed). Built the identity module and the shared problem+json error model; opened the PR. |
+| 2026-11-25 | PR #250 merged as `9f81a05`. Marked DONE. |

@@ -19,7 +19,7 @@ generated: 2026-11-25
 | Workstream | Integration |
 | Type | integration |
 | Estimate | S (≤ 3 person-days) (provisional until OQ-32) |
-| GitHub state at generation | OPEN |
+| GitHub state at generation | CLOSED |
 | Context document | schema 1 · generated 2026-11-25 (sections A–L) |
 
 ## B. Purpose and expected outcome
@@ -181,22 +181,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN REVIEW
+- **Status:** DONE
 - **Started:** 2026-11-25
 - **Branch:** `integration/88-p5-int-01`
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
+- **PR:** [#254](https://github.com/TronkIshere/Luna-Dust/pull/254)
+- **Last verified commit:** `23c99d1` on master (all P5 platform PRs merged); each PR head passed local validation 6/6 (output in the PR comments).
+- **Merged commit:** [`23c99d1`](https://github.com/TronkIshere/Luna-Dust/commit/23c99d1)
 - **Work completed:** `PlatformFlowTest`: a test-only `POST /test/platform-command` runs login → `Idempotency` → `Ledger.post` → `AuditLog` over HTTP on real PostgreSQL, with sequential, concurrent, crash-before-commit and lost-response injection. Integration found and fixed a defect in #85: the first reply and later duplicates differed byte-wise (raw vs `jsonb` form); `Idempotency` and `SequencedCommands` now return the stored form every time, and `EffectivelyOnceTest` asserts byte-identical replays.
 - **Files changed:** `platform/PlatformFlowTest.java` (test), `persistence/Idempotency.java`, `persistence/SequencedCommands.java`, `persistence/EffectivelyOnceTest.java`, this §M.
 - **Tests run and results:** Local validation: all steps PASS (output in the PR). `PlatformFlowTest` 3/3: end-to-end flow with audit steps `account.registered`, `auth.login`, `test.platform_command <tx>`; 100 injected runs via HTTP → 100 ledger transactions, balance 1,000, 100 audit rows, empty reconciliation; 401, `idempotency_key_required`, `idempotency_key_reused`. Every earlier suite passes in the same build.
-- **AC status:** AC 1–5 supplied in the PR, pending review.
+- **AC status:** All AC supplied in [PR #254](https://github.com/TronkIshere/Luna-Dust/pull/254), merged 2026-11-25. [Review](https://github.com/TronkIshere/Luna-Dust/pull/254#pullrequestreview-6054834428).
 - **Final interfaces and contracts:** No new production interface. `Idempotency.execute` and `SequencedCommands.apply` now return the stored (`jsonb`-normalised) body on the first call too.
 - **Known limitations / remaining work:** The platform command is test-only by design (no gameplay before G1). Crashes are in-process aborts; E-10 covers JVM halts.
 - **Blockers:** None.
 - **Decisions made during execution:** None.
 - **Downstream implications:** P5 platform track is integrated. #90/#91 (after G1) reuse these modules; clients must treat response bodies as JSON, not compare raw strings with their request.
-- **Next exact action:** Review and merge the PR, then record the merged commits of #83–#88 in their §M.
+- **Next exact action:** None for this issue. The P5 authority track (#89–#98) waits for G1 (#78).
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; PlatformFlowTest.java; §M of #83–#87
 
 ### Upstream change notices
@@ -208,3 +208,4 @@ Synchronised from the GitHub issue:
 | Date | Session summary |
 |---|---|
 | 2026-11-25 | Readiness verified (#84–#87 closed). Built the platform end-to-end suite, fixed byte-identical replay in #85's code; opened the PR. |
+| 2026-11-25 | PR #254 merged as `23c99d1`. Marked DONE. |

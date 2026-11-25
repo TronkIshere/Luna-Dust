@@ -19,7 +19,7 @@ generated: 2026-11-25
 | Workstream | Data, persistence and content pipeline |
 | Type | implementation |
 | Estimate | M (≤ 1.5 person-weeks) (provisional until OQ-32) |
-| GitHub state at generation | OPEN |
+| GitHub state at generation | CLOSED |
 | Context document | schema 1 · generated 2026-11-25 (sections A–L) |
 
 ## B. Purpose and expected outcome
@@ -104,7 +104,7 @@ Snapshot at generation (2026-11-25); **re-verify** with `git ls-files` and the p
 | ADR-08 | Java framework and backend structure (tentative in P1-INT-01, final at P5 platform start) | [#37](ISSUE-0037.md) `P1-INT-01` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
 | ADR-08 | Java framework and backend structure (tentative in P1-INT-01, final at P5 platform start) | [#79](ISSUE-0079.md) `P5-ADR-08` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
 | ADR-11 | Authentication approach | [#81](ISSUE-0081.md) `P5-ADR-11` | CLOSED on GitHub — read the recorded decision | Not upstream: do not assume its outcome; keep the work neutral to it |
-| G1 | owner decision / gate | [#77](ISSUE-0077.md) `P4-DEC-01` | OPEN | Not upstream: do not assume its outcome; keep the work neutral to it |
+| G1 | owner decision / gate | [#77](ISSUE-0077.md) `P4-DEC-01` | CLOSED on GitHub — read the recorded decision | Not upstream: do not assume its outcome; keep the work neutral to it |
 | G1 | owner decision / gate | [#78](ISSUE-0078.md) `P4-GATE-01` | OPEN | Not upstream: do not assume its outcome; keep the work neutral to it |
 
 **Rule:** a status of OPEN means *no option is approved*. Never treat a proposal, recommendation or this table as a decision; read the decision record in [ARCHITECTURE_DECISIONS_TO_RESOLVE.md](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md) / [OPEN_QUESTIONS_AND_DECISIONS.md](../../OPEN_QUESTIONS_AND_DECISIONS.md).
@@ -193,22 +193,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN REVIEW
+- **Status:** DONE
 - **Started:** 2026-11-25
 - **Branch:** `feature/83-p5-be-02`
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
+- **PR:** [#249](https://github.com/TronkIshere/Luna-Dust/pull/249)
+- **Last verified commit:** `23c99d1` on master (all P5 platform PRs merged); each PR head passed local validation 6/6 (output in the PR comments).
+- **Merged commit:** [`d6e37ba`](https://github.com/TronkIshere/Luna-Dust/commit/d6e37ba)
 - **Work completed:** Flyway baseline `V1__platform_baseline.sql` (accounts, audit_log, idempotency_records, sequenced_resources, command_log, ledger_accounts, ledger_transactions, ledger_entries) with database triggers that make protected tables append-only or delete-free (SQLSTATE `LD001`) and a non-negative player balance constraint; JDBC + Flyway + PostgreSQL driver in `server/service`; Testcontainers harness `TestDatabase` (`postgres:18.7` as a bean with `@ServiceConnection`); staging compose gains PostgreSQL with a per-run password from local validation.
 - **Files changed:** `server/service/pom.xml`, `server/service/src/main/resources/application.yaml`, `server/service/src/main/resources/db/migration/V1__platform_baseline.sql`, `server/service/src/test/java/lunadust/server/{TestDatabase,LunaDustServerTest}.java`, `server/service/src/test/java/lunadust/server/persistence/MigrationTest.java`, `server/compose.staging.yml`, `scripts/ci/validate_local.py`, `scripts/ci/test_validate_local.py`, `docs/DEVELOPMENT_ENVIRONMENT.md` §4.7, this §M.
 - **Tests run and results:** Local validation: all steps PASS (output in the PR). `MigrationTest` 4/4 (migrations from empty + no-op re-run, append-only UPDATE/DELETE/TRUNCATE rejected on 4 tables, deletes rejected on 3 tables while status updates work, negative player balance rejected); `LunaDustServerTest` 4/4 on real PostgreSQL; staging health UP with its database.
-- **AC status:** AC 1–6 supplied in the PR, pending review.
+- **AC status:** All AC supplied in [PR #249](https://github.com/TronkIshere/Luna-Dust/pull/249), merged 2026-11-25. [Review](https://github.com/TronkIshere/Luna-Dust/pull/249#pullrequestreview-6054456301).
 - **Final interfaces and contracts:** Schema V1 (tables above); `LD001` = protected-table violation; env `LUNA_DB_URL`, `LUNA_DB_USER`, `LUNA_DB_PASSWORD` (no default); test harness `lunadust.server.TestDatabase`.
 - **Known limitations / remaining work:** Crash-durability tests keep Testcontainers defaults; #85 owns failure injection. Game-specific tables wait for #90/#91.
 - **Blockers:** None.
 - **Decisions made during execution:** Testcontainers image `postgres:18.7` ([decision](https://github.com/TronkIshere/Luna-Dust/issues/83#issuecomment-7157385318)). Protection by triggers rather than role grants, so no database role password is needed in the repository.
 - **Downstream implications:** #84 adds refresh-token and login-attempt tables in V2; #85 builds on `idempotency_records`, `sequenced_resources`, `command_log`; #86 on the ledger tables; #87 on `audit_log`.
-- **Next exact action:** Review and merge the PR, then record the merged commit here.
+- **Next exact action:** None for this issue. The P5 authority track (#89–#98) waits for G1 (#78).
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; V1__platform_baseline.sql; DEVELOPMENT_ENVIRONMENT §4.7
 
 ### Upstream change notices
@@ -220,3 +220,4 @@ Synchronised from the GitHub issue:
 | Date | Session summary |
 |---|---|
 | 2026-11-25 | Readiness verified (#80, #82 closed). Built the Flyway baseline, protected-table triggers and Testcontainers harness; opened the PR. |
+| 2026-11-25 | PR #249 merged as `d6e37ba`. Marked DONE. |
