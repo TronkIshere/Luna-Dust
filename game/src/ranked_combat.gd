@@ -1,6 +1,7 @@
 extends Node2D
 ## Rank placement and choices display the Java v2 response. The client submits intent only.
 
+const SETTINGS_PATH := "user://settings.cfg"
 const VERSIONS := {"contract": "v2", "rules": "p3", "content": "p3"}
 const ROLES := {
 	"knight": "Knight", "knight_heavy": "Heavy Knight", "rogue": "Rogue",
@@ -56,9 +57,11 @@ var _playtest_log: PlaytestLog
 var _extraction_prompt: Dictionary = {}
 ## Events of the last accepted command, for QA drivers that observe outcomes they cannot see on screen.
 var last_events: Array = []
+var _closeups: CheckButton
 
 
 func _ready() -> void:
+	_build_settings()
 	_hud.command_requested.connect(_command)
 	_hud.preview_requested.connect(_preview)
 	_hud.retreat_requested.connect(_command.bind({"type": "retreat"}))
@@ -76,6 +79,9 @@ func _ready() -> void:
 	_queue.event_applied.connect(_test_event)
 	if expedition_mode and _room != null and _explore != null:
 		_room.move_requested.connect(_command)
+		_room.encounter_requested.connect(func(initiative: String) -> void:
+			if _explore.request_action("approach", initiative) != OK:
+				_room.reject_move())
 		_explore.action_requested.connect(_command)
 		_explore.stress_subject_changed.connect(_refresh_exploration_stress)
 		_queue.event_applied.connect(_present_stress_event)
@@ -87,6 +93,7 @@ func _ready() -> void:
 		$UI/Result/Again.text = "Return to the Sanctuary"
 		_sanctuary.hub_action_requested.connect(_hub_action)
 		_sanctuary.embark_requested.connect(_embark)
+	_load_settings()
 	for flag in OS.get_cmdline_user_args():
 		if expedition_mode and flag.begins_with("--p3-expedition-test="):
 			_expedition_test = true
@@ -104,6 +111,8 @@ func _ready() -> void:
 		if flag == "--no-combat-flicker":
 			_hud.flicker.button_pressed = false
 	_queue.set_fast_forward(_expedition_test or _test_requested and _capture_directory.is_empty())
+	if _room != null:
+		_room.chase_enabled = not _expedition_test
 	_start.call_deferred()
 
 
@@ -171,7 +180,6 @@ func _show_setup() -> void:
 	_hud.hide()
 	_pass.hide()
 	$UI/Result.hide()
-	$UI/Brightness.hide()
 	_status.text = ""
 	_view.clear()
 	if expedition_mode:
@@ -370,8 +378,6 @@ func _present_exploration(next: Dictionary) -> bool:
 	_room.camera.enabled = true
 	_room.camera.make_current()
 	_explore.show()
-	$UI/Brightness.position.x = 246
-	$UI/Brightness.show()
 	_status.position = Vector2(224, 32)
 	_status.size = Vector2(214, 30)
 	_present_stress(next)
@@ -403,8 +409,6 @@ func _prepare_arena(next: Dictionary) -> bool:
 	_camera.make_current()
 	_hud.show()
 	_pass.show()
-	$UI/Brightness.position.x = 498
-	$UI/Brightness.show()
 	if expedition_mode:
 		_present_stress(next)
 	return true
@@ -420,7 +424,6 @@ func _show_result(view: Dictionary) -> void:
 	var message: String = {"victory": "Victory", "defeat": "Defeat", "retreat": "Retreated"}.get(outcome, "Encounter ended")
 	if expedition_mode:
 		_stress.reset()
-		$UI/Brightness.hide()
 		$UI/Header.text = "Expedition"
 		$UI/Header.show()
 		message = EXPEDITION_ENDINGS.get(view.get("ending", ""), message)
@@ -434,11 +437,83 @@ func _show_result(view: Dictionary) -> void:
 	$UI/Result/Again.grab_focus()
 
 
+## Display and motion options live in one Settings panel, reachable on every screen and saved between sessions.
+func _build_settings() -> void:
+	var brightness: Control = $UI/Brightness
+	var theme: Theme = brightness.theme
+	var button := Button.new()
+	button.name = "SettingsButton"
+	button.text = "Settings"
+	button.theme = theme
+	button.add_theme_font_size_override("font_size", 10)
+	button.position = Vector2(572, 4)
+	button.size = Vector2(62, 18)
+	var panel := PanelContainer.new()
+	panel.name = "Settings"
+	panel.theme = theme
+	panel.position = Vector2(220, 100)
+	panel.custom_minimum_size = Vector2(200, 0)
+	panel.hide()
+	var rows := VBoxContainer.new()
+	var title := Label.new()
+	title.text = "Settings"
+	rows.add_child(title)
+	panel.add_child(rows)
+	brightness.reparent(rows)
+	brightness.show()
+	_hud.shake.reparent(rows)
+	_hud.flicker.reparent(rows)
+	_closeups = CheckButton.new()
+	_closeups.text = "Attack close-ups"
+	_closeups.tooltip_text = "Show both fighters large, over a blurred arena, on each attack"
+	_closeups.button_pressed = true
+	_closeups.toggled.connect(_feedback.set_closeups_enabled)
+	rows.add_child(_closeups)
+	if _stress != null:
+		_stress.plain.reparent(rows)
+	var close := Button.new()
+	close.text = "Close"
+	rows.add_child(close)
+	$UI.add_child(panel)
+	$UI.add_child(button)
+	button.pressed.connect(func() -> void: panel.visible = not panel.visible)
+	close.pressed.connect(panel.hide)
+
+
+## Runs after the toggles are wired to their effects, and before command-line overrides.
+func _load_settings() -> void:
+	var saved := ConfigFile.new()
+	if saved.load(SETTINGS_PATH) == OK:
+		_brightness.value = float(saved.get_value("display", "brightness", 1.0))
+		_hud.shake.button_pressed = bool(saved.get_value("motion", "shake", true))
+		_hud.flicker.button_pressed = bool(saved.get_value("motion", "flicker", true))
+		_closeups.button_pressed = bool(saved.get_value("motion", "closeups", true))
+		if _stress != null:
+			_stress.plain.button_pressed = bool(saved.get_value("display", "plain_warning", false))
+	_brightness.value_changed.connect(_save_settings.unbind(1))
+	_hud.shake.toggled.connect(_save_settings.unbind(1))
+	_hud.flicker.toggled.connect(_save_settings.unbind(1))
+	_closeups.toggled.connect(_save_settings.unbind(1))
+	if _stress != null:
+		_stress.plain.toggled.connect(_save_settings.unbind(1))
+
+
+func _save_settings() -> void:
+	var saved := ConfigFile.new()
+	saved.set_value("display", "brightness", _brightness.value)
+	saved.set_value("motion", "shake", _hud.shake.button_pressed)
+	saved.set_value("motion", "flicker", _hud.flicker.button_pressed)
+	saved.set_value("motion", "closeups", _closeups.button_pressed)
+	if _stress != null:
+		saved.set_value("display", "plain_warning", _stress.plain.button_pressed)
+	if saved.save(SETTINGS_PATH) != OK:
+		push_warning("Could not save settings to " + SETTINGS_PATH)
+
+
 func _update_light() -> void:
 	if _room != null and _room.visible:
 		_room.set_display_brightness(_brightness.value)
-	var value := _brightness.value * lerpf(0.62, 1.0, float(_view.get("light", 100)) / 100.0)
-	_arena.modulate = Color(value, value, value, 1.0)
+	_arena.set_lighting(int(_view.get("light", 100)), _brightness.value)
 
 
 func _set_busy(busy: bool) -> void:

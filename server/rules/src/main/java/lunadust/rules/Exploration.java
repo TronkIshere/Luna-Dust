@@ -128,7 +128,17 @@ public final class Exploration {
             Extract, DesperateRetreat, RecoverGear {}
     public record Move(String exitId) implements Command {}
     public record Interact(String memberId, String supplyId) implements Command {}
-    public record Approach(String memberId, boolean avoid) implements Command {}
+    /** Who struck first in the room, when the client resolved the approach in real time; null keeps the detection roll. */
+    public enum Initiative { PARTY, ENEMY }
+    public record Approach(String memberId, boolean avoid, Initiative initiative) implements Command {
+        public Approach(String memberId, boolean avoid) { this(memberId, avoid, null); }
+
+        @Override
+        public String toString() {
+            // Keep the frozen replay encoding for approaches without a real-time initiative.
+            return "Approach[memberId=" + memberId + ", avoid=" + avoid + (initiative == null ? "" : ", initiative=" + initiative) + "]";
+        }
+    }
     /** Internal handoff from the ranked authority; this command is never accepted from a client. */
     public record ResolveBattle(BattleOutcome outcome, List<Member> party, int light, List<PackItem> pack,
                                 long acceptedSequence) implements Command {
@@ -476,19 +486,26 @@ public final class Exploration {
             int member = livingIndex(command.memberId());
             if (member < 0) return "invalid_member";
             if (command.avoid() && !encounter.avoidable()) return "encounter_unavoidable";
-            LightBand band = LightBand.at(light);
-            int stealth = party.get(member).stealthModifier() + encounter.stealthModifier();
-            int roll = random.below(100) + 1;
-            int surprised = clamp(25 + band.detection - stealth, 5, 90);
-            boolean undetected = roll > surprised;
-            if (command.avoid() && undetected) {
-                resolved.add(roomId);
-                emit("encounter_avoided", Map.of("encounter_id", encounter.id(), "member_id", command.memberId()));
-                return null;
+            if (command.avoid() && command.initiative() != null) return "invalid_command";
+            RankedBattle.Opening opening;
+            if (command.initiative() != null) {
+                // #257 owner direction: striking the foe first takes the first turn; being caught gives it to the foe.
+                opening = command.initiative() == Initiative.PARTY ? RankedBattle.Opening.ADVANTAGE : RankedBattle.Opening.SURPRISED;
+            } else {
+                LightBand band = LightBand.at(light);
+                int stealth = party.get(member).stealthModifier() + encounter.stealthModifier();
+                int roll = random.below(100) + 1;
+                int surprised = clamp(25 + band.detection - stealth, 5, 90);
+                boolean undetected = roll > surprised;
+                if (command.avoid() && undetected) {
+                    resolved.add(roomId);
+                    emit("encounter_avoided", Map.of("encounter_id", encounter.id(), "member_id", command.memberId()));
+                    return null;
+                }
+                opening = RankedBattle.Opening.NORMAL;
+                if (!undetected) opening = RankedBattle.Opening.SURPRISED;
+                else if (roll > clamp(70 + (band.detection - stealth) / 2, surprised, 95)) opening = RankedBattle.Opening.ADVANTAGE;
             }
-            var opening = RankedBattle.Opening.NORMAL;
-            if (!undetected) opening = RankedBattle.Opening.SURPRISED;
-            else if (roll > clamp(70 + (band.detection - stealth) / 2, surprised, 95)) opening = RankedBattle.Opening.ADVANTAGE;
             pendingEncounter = new PendingEncounter(encounter.id(), opening,
                     previousRoom == null || layout.rooms().get(roomId).kind() == DungeonGenerator.Kind.SEALED);
             emit("encounter_started", Map.of("encounter_id", encounter.id(), "opening", opening.name(),

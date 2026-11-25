@@ -42,9 +42,9 @@ func run() -> void:
 	app.call("_present_stress", affected)
 	hud.present(affected)
 	await process_frame
-	check(not stress.plain.get_global_rect().intersects(hud.shake.get_parent().get_global_rect())
-		and not stress.plain.get_global_rect().intersects(app.get_node("UI/Brightness").get_global_rect()),
-		"Accessibility control has its own space")
+	check(app.get_node("UI/Settings").is_ancestor_of(stress.plain) and app.get_node("UI/Settings").is_ancestor_of(hud.shake)
+		and not app.get_node("UI/Settings").visible,
+		"Accessibility and motion controls live in the Settings panel")
 	stress.plain.button_pressed = true
 	check(stress.warning.visible and stress.warning.text == "UNRELIABLE" and not stress.shows_fracture(),
 		"Accessible label replaces the fractured border")

@@ -74,7 +74,6 @@ func present(view: Dictionary, selected: String = "") -> Error:
 		_tier_index = tier_index(value)
 		tier.text = "%s  ·  %s %d" % [RankedArena.short_name(subject["id"]), TIERS[_tier_index], value]
 		tier.add_theme_color_override("font_color", TINTS[_tier_index])
-	plain.visible = mode == "combat"
 	tier.position.y = 28 if mode == "combat" else 60
 	banner.position.y = 49 if mode == "combat" else 83
 	bark.position.y = 79 if mode == "combat" else 107

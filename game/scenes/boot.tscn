@@ -24,21 +24,21 @@ grow_vertical = 2
 layout_mode = 2
 theme_override_constants/separation = 8
 
+[node name="Expedition" type="Button" parent="Center/Choices"]
+layout_mode = 2
+disabled = true
+text = "Play: Expedition and Sanctuary"
+
 [node name="Navigate" type="Button" parent="Center/Choices"]
 layout_mode = 2
-text = "Open title"
+text = "Legacy P2 vertical slice"
 script = ExtResource("1")
 destination = "res://scenes/title.tscn"
 
 [node name="Ranked" type="Button" parent="Center/Choices"]
 layout_mode = 2
 disabled = true
-text = "Ranked combat"
-
-[node name="Expedition" type="Button" parent="Center/Choices"]
-layout_mode = 2
-disabled = true
-text = "Expedition"
+text = "Combat test (P3)"
 
 [node name="Status" type="Label" parent="."]
 layout_mode = 1

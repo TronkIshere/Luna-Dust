@@ -150,22 +150,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** BLOCKED
+- **Status:** DONE
 - **Started:** 2026-11-25
-- **Branch:** `feature/257-p4-iter-01`
-- **PR:** Correction PR for the report addendum (does not close #257)
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** A per-policy check of the round-2 traces shows that the darkness and barber surgeon findings were machine-agent artifacts, and the owner decided [no tuning](https://github.com/TronkIshere/Luna-Dust/issues/257#issuecomment-7158983973). The P4 report §6 records the correction.
-- **Files changed:** `docs/planning/phases/evidence/P4_PLAYTEST_REPORT.md` (§4 ranks 2 and 3 withdrawn, §6 addendum).
-- **Tests run and results:** Trace re-aggregation by policy over 177 expeditions. `check_links.py` reports 0 broken links.
-- **AC status:** 2/4 verified. AC 1 and AC 2 are met by the check, with the owner's decision of no tuning. AC 3 (3 developer sessions) is pending. AC 4 runs to the 2026-12-02 time-box.
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** The 3 developer sessions and the human G1 metrics.
-- **Blockers:** The owner plays 3 developer sessions on `p4-74-playtest-3` and shares the logs and sheets.
-- **Decisions made during execution:** Owner, 2026-11-25: no tuning. The GDD darkness and class numbers are kept.
-- **Downstream implications:** #78 waits for the human metrics in report §6.
-- **Next exact action:** When the sheets arrive, run `g1_metrics.py --session developer <log> <sheet> ... --markdown`, fill report §6, then close #257.
+- **Branch:** `p4-play-build` (fixes from the owner's play sessions)
+- **PR:** from `p4-play-build`, closes #257
+- **Last verified commit:** Branch head; build p4-74j.
+- **Merged commit:** squash merge of that PR into master
+- **Work completed:** Owner decision of no tuning (report §6). The owner's play sessions on builds p4-74d to p4-74j produced fixes for door entry, the visible encounter foe, the Boot menu, a Settings panel, attack close-ups, the real-time foe chase with approach initiative, and band lighting in combat ([report §6.1](../phases/evidence/P4_PLAYTEST_REPORT.md)).
+- **Files changed:** `Exploration.java`, `ExpeditionSessions.java`, `ExplorationTest.java`, `ExpeditionSessionsTest.java`, `contracts/v2/schema.json` and `README.md` (`approach.initiative`), `exploration_room.gd`, `exploration_hud.gd`, `ranked_combat.gd`, `combat_feedback.gd`, `ranked_arena.gd`, `stress_presentation.gd`, `boot.tscn`, `ranked_combat.tscn`, `project.godot` (`strike` input), Godot tests, `capture_closeup.gd`, `capture_lighting.gd`, GDD §3 encounters, `P4_PLAYTEST_REPORT.md` §6.1, and evidence `P4_257_ITERATION/`.
+- **Tests run and results:** `validate_local.py --java-only` PASS and `--godot-only` PASS. The packaged core loop on p4-74j PASS. The chase race fix was checked with 3 of 3 runs on p4-74h. Docker staging is not run (P5, BLOCKED locally).
+- **AC status:** AC 1 and 2: met by the per-policy check, and the owner decided no tuning. AC 3: not met. The owner played without logging and waived the logged sessions, so the human metrics are owed (gate #78). AC 4: closed inside the time-box, on 2026-11-25.
+- **Final interfaces and contracts:** `approach.initiative` (`party` or `enemy`) in the v2 contract. `ExplorationRoom.encounter_requested(initiative)`. `ExplorationRoom.chase_enabled`. `RankedArena.set_lighting(light, brightness)` and `light_band(light)`. `CombatFeedback.set_closeups_enabled`.
+- **Known limitations / remaining work:** Human G1 metrics are unmeasured. The client reports the initiative, so P5 online play must re-verify it on the server. Arena text dims in pitch light. Close-up sprites are unlit.
+- **Blockers:** None.
+- **Decisions made during execution:** Owner, 2026-11-25: no tuning; foes chase and striking first decides the opening; Settings panel; close-ups; one area light per band; close #257 without logged sessions.
+- **Downstream implications:** Gate #78 records G1 = pass, human data owed. P5 online authority must validate the approach initiative.
+- **Next exact action:** None. Gate #78.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; no prerequisite contexts; the documents in §C
 
 ### Upstream change notices
