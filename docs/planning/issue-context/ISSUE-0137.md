@@ -2,7 +2,7 @@
 issue: 137
 key: P9-SOL-02
 schema: 1
-generated: 2026-11-20
+generated: 2026-11-25
 -->
 # Issue #137 — P9-SOL-02: execution context
 
@@ -20,7 +20,7 @@ generated: 2026-11-20
 | Type | implementation |
 | Estimate | M (≤ 1.5 person-weeks) (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-11-20 (sections A–L) |
+| Context document | schema 1 · generated 2026-11-25 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
@@ -55,7 +55,7 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
-| #136 `P9-SOL-01` BlockchainPort interface and outbox integration in the Java backend (feature flag, default off) | Hard dependency | A port interface and outbox consumer framework behind a feature flag. | [ISSUE-0136.md](ISSUE-0136.md) | OPEN |
+| #136 `P9-SOL-01` BlockchainPort interface and outbox integration in the Java backend (feature flag, default off) | Hard dependency | A port interface and outbox consumer framework behind a feature flag. | [ISSUE-0136.md](ISSUE-0136.md) | CLOSED |
 
 #### #136 `P9-SOL-01`
 
@@ -75,22 +75,19 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 ## E. Current technical state
 
-Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-11-25); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
-- **Repository:** no game code, Godot project, Java service, content files, contracts or CI exist yet; only `README.md`, `docs/` and `scripts/planning/`.
+- **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Expected locations (PLANNED, illustrative until the architecture baseline #37):** backend module behind `BlockchainPort` (P9); P1 spikes live only on `research/` branches.
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
 - **Known defects / limitations:** none recorded. Add them in §M.
-- **Unresolved questions:** ADR-10 (see §F).
 
 ## F. Architecture and contracts
 
 | Decision | Topic | Decision issue(s) | Status at generation | Relation to this issue |
 |---|---|---|---|---|
-| ADR-10 | Solana simulation architecture (initial P1, final P9) | [#36](ISSUE-0036.md) `P1-ADR-10` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-| ADR-10 | Solana simulation architecture (initial P1, final P9) | [#135](ISSUE-0135.md) `P9-ADR-10` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-
-**Implementation is blocked until ADR-10 is decided.** Proposals in the docs are not approvals.
+| ADR-10 | Solana simulation architecture (initial P1, final P9) | [#36](ISSUE-0036.md) `P1-ADR-10` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
+| ADR-10 | Solana simulation architecture (initial P1, final P9) | [#135](ISSUE-0135.md) `P9-ADR-10` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
 
 **Rule:** a status of OPEN means *no option is approved*. Never treat a proposal, recommendation or this table as a decision; read the decision record in [ARCHITECTURE_DECISIONS_TO_RESOLVE.md](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md) / [OPEN_QUESTIONS_AND_DECISIONS.md](../../OPEN_QUESTIONS_AND_DECISIONS.md).
 
@@ -149,12 +146,12 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#136](ISSUE-0136.md) `P9-SOL-01` (OPEN)
+- **Hard blockers:** [#136](ISSUE-0136.md) `P9-SOL-01` (CLOSED)
 - **Soft dependencies:** none
 - **Can run in parallel with:** [#138](ISSUE-0138.md) `P9-SOL-03`
 - **Integration point:** [#141](ISSUE-0141.md) `P9-INT-01`
 - **Downstream consumers (wait for this issue):** [#140](ISSUE-0140.md) `P9-SOL-05`, [#141](ISSUE-0141.md) `P9-INT-01`
-- **Readiness at generation:** NOT READY — 1 hard prerequisite(s) open: #136.
+- **Readiness at generation:** all hard prerequisites closed — confirm acceptance, then Ready.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done
@@ -174,23 +171,23 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/137-p9-sol-02`)
+- **Status:** IN REVIEW
+- **Started:** 2026-11-25
+- **Branch:** `feature/137-p9-sol-02`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/5 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #136 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #136 are open. Do not create a branch.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0136.md; the documents in §C
+- **Work completed:** `MockChainAdapter` (`luna.chain.adapter=mock`): E-12 lifecycle with eight configurable outcomes (finalized, failed, expired, dropped, lost-ack, timeout-before-send, unknown-status, status-error), latency, per-intent scripts, simulated tLD balances; a new attempt only after a definite failure or expiry; the effect lands once.
+- **Files changed:** `lunadust/server/chain/MockChainAdapter.java`, `chain/{MockChainAdapterTest,MockChainFlowTest}.java`, `docs/DEVELOPMENT_ENVIRONMENT.md` §4.7, this §M.
+- **Tests run and results:** `MockChainAdapterTest` 2/2: all six statuses reached through the lifecycle and both send-time failures; 1,000 seeded runs with aggressive resubmission apply each effect at most once and exactly once for every resolvable outcome. `MockChainFlowTest`: an outbox intent lands once; a lost acknowledgement leaves the intent `unknown` while the chain holds it once. Local validation in the PR.
+- **AC status:** AC 1–5 supplied in the PR, pending review.
+- **Final interfaces and contracts:** `MockChainAdapter.Outcome`, `script(key, outcome)`, `balance(account)`; properties `luna.chain.adapter=mock`, `luna.chain.mock.outcome`, `luna.chain.mock.latency-ms`.
+- **Known limitations / remaining work:** In-memory only (lost on restart); models one linear commitment path (E-12 limits: no forks, no node disagreement). Only MINT changes balances; other kinds are accepted without modelled state until #141.
+- **Blockers:** None.
+- **Decisions made during execution:** None.
+- **Downstream implications:** #140 reconciles `unknown` intents against `balance`; #142 drives failure drills through scripts.
+- **Next exact action:** Review and merge the PR, then record the merged commit here.
+- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; MockChainAdapter.java; E-12
 
 ### Upstream change notices
 
@@ -200,4 +197,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-25 | Readiness verified (#136 closed). Built the configurable mock chain with retry-safe attempts; opened the PR. |
