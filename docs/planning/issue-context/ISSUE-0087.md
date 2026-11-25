@@ -19,7 +19,7 @@ generated: 2026-11-25
 | Workstream | Java backend |
 | Type | implementation |
 | Estimate | S (≤ 3 person-days) (provisional until OQ-32) |
-| GitHub state at generation | OPEN |
+| GitHub state at generation | CLOSED |
 | Context document | schema 1 · generated 2026-11-25 (sections A–L) |
 
 ## B. Purpose and expected outcome
@@ -198,22 +198,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN REVIEW
+- **Status:** DONE
 - **Started:** 2026-11-25
 - **Branch:** `feature/87-p5-be-06`
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
+- **PR:** [#253](https://github.com/TronkIshere/Luna-Dust/pull/253)
+- **Last verified commit:** `23c99d1` on master (all P5 platform PRs merged); each PR head passed local validation 6/6 (output in the PR comments).
+- **Merged commit:** [`94fecd9`](https://github.com/TronkIshere/Luna-Dust/commit/94fecd9)
 - **Work completed:** `lunadust.server.audit`: `AuditLog` (append-only records), `AdminAudit` interceptor auditing every `/admin/**` request before it runs, `AdminController` (`GET /admin/audit`, `GET /admin/ledger/reconciliation`), `AdminGrant` CLI-only role grant (audited, idempotent); identity events audited in `IdentityService`.
 - **Files changed:** `lunadust/server/audit/{AuditLog,AdminAudit,AdminController,AdminGrant}.java`, `identity/IdentityService.java`, `audit/AuditTest.java`, `docs/DEVELOPMENT_ENVIRONMENT.md` §4.7, this §M.
 - **Tests run and results:** Local validation: all steps PASS (output in the PR). `AuditTest` 4/4: enumerates every `/admin/**` mapping and checks each request adds an audit row; non-admin 403 `forbidden`, anonymous 401; UPDATE/DELETE/TRUNCATE on `audit_log` rejected for the application's own connection; identity events and grants audited, grant idempotent, unknown email `account_not_found`.
-- **AC status:** AC 1–5 supplied in the PR, pending review.
+- **AC status:** All AC supplied in [PR #253](https://github.com/TronkIshere/Luna-Dust/pull/253), merged 2026-11-25. [Review](https://github.com/TronkIshere/Luna-Dust/pull/253#pullrequestreview-6054772436).
 - **Final interfaces and contracts:** `AuditLog.record(actor, action, subject[, detailsJson])`; actions `account.registered`, `auth.login`, `auth.login_failed`, `auth.locked_out`, `auth.refresh_reused`, `admin.granted`, `admin.request`; admin endpoints above; CLI `--luna.admin.grant=<email>`.
 - **Known limitations / remaining work:** An admin request is audited as an attempt (before it runs), not with its outcome. Live-ops tooling is P6/P8.
 - **Blockers:** None.
 - **Decisions made during execution:** Admin role on regular accounts, CLI grant only, per the [owner decision](https://github.com/TronkIshere/Luna-Dust/issues/87#issuecomment-7157387379).
 - **Downstream implications:** #88 checks every flow step in `audit_log`; new `/admin/**` endpoints are audited automatically and must be added to `AuditTest`.
-- **Next exact action:** Review and merge the PR, then record the merged commit here.
+- **Next exact action:** None for this issue. The P5 authority track (#89–#98) waits for G1 (#78).
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; AdminAudit.java; DEVELOPMENT_ENVIRONMENT §4.7
 
 ### Upstream change notices
@@ -225,3 +225,4 @@ Synchronised from the GitHub issue:
 | Date | Session summary |
 |---|---|
 | 2026-11-25 | Readiness verified (#83, #84 closed). Built the audit log, admin role, audited admin endpoints and CLI grant; opened the PR. |
+| 2026-11-25 | PR #253 merged as `94fecd9`. Marked DONE. |

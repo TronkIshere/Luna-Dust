@@ -19,7 +19,7 @@ generated: 2026-11-25
 | Workstream | Java backend |
 | Type | implementation |
 | Estimate | M (≤ 1.5 person-weeks) (provisional until OQ-32) |
-| GitHub state at generation | OPEN |
+| GitHub state at generation | CLOSED |
 | Context document | schema 1 · generated 2026-11-25 (sections A–L) |
 
 ## B. Purpose and expected outcome
@@ -105,7 +105,7 @@ Snapshot at generation (2026-11-25); **re-verify** with `git ls-files` and the p
 | ADR-08 | Java framework and backend structure (tentative in P1-INT-01, final at P5 platform start) | [#37](ISSUE-0037.md) `P1-INT-01` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
 | ADR-08 | Java framework and backend structure (tentative in P1-INT-01, final at P5 platform start) | [#79](ISSUE-0079.md) `P5-ADR-08` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
 | ADR-11 | Authentication approach | [#81](ISSUE-0081.md) `P5-ADR-11` | CLOSED on GitHub — read the recorded decision | Not upstream: do not assume its outcome; keep the work neutral to it |
-| G1 | owner decision / gate | [#77](ISSUE-0077.md) `P4-DEC-01` | OPEN | Not upstream: do not assume its outcome; keep the work neutral to it |
+| G1 | owner decision / gate | [#77](ISSUE-0077.md) `P4-DEC-01` | CLOSED on GitHub — read the recorded decision | Not upstream: do not assume its outcome; keep the work neutral to it |
 | G1 | owner decision / gate | [#78](ISSUE-0078.md) `P4-GATE-01` | OPEN | Not upstream: do not assume its outcome; keep the work neutral to it |
 
 **Rule:** a status of OPEN means *no option is approved*. Never treat a proposal, recommendation or this table as a decision; read the decision record in [ARCHITECTURE_DECISIONS_TO_RESOLVE.md](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md) / [OPEN_QUESTIONS_AND_DECISIONS.md](../../OPEN_QUESTIONS_AND_DECISIONS.md).
@@ -194,22 +194,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN REVIEW
+- **Status:** DONE
 - **Started:** 2026-11-25
 - **Branch:** `feature/85-p5-be-04`
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
+- **PR:** [#251](https://github.com/TronkIshere/Luna-Dust/pull/251)
+- **Last verified commit:** `23c99d1` on master (all P5 platform PRs merged); each PR head passed local validation 6/6 (output in the PR comments).
+- **Merged commit:** [`53ae719`](https://github.com/TronkIshere/Luna-Dust/commit/53ae719)
 - **Work completed:** `lunadust.server.persistence.Idempotency` (claim + effect + stored response in one transaction, key reuse with a different request rejected, 7-day retention job) and `SequencedCommands` (row-locked per-resource seq over the append-only command log, stored responses for replays, `seq_gap` with `last_seq`); guarantee boundaries in Javadoc; failure-injection tests; TECHNICAL_ARCHITECTURE §6 and the error-code list updated.
 - **Files changed:** `lunadust/server/persistence/{Idempotency,SequencedCommands,StoredResponse}.java`, `LunaDustServer.java` (`@EnableScheduling`), `persistence/EffectivelyOnceTest.java`, `docs/TECHNICAL_ARCHITECTURE.md` §6, `docs/DEVELOPMENT_ENVIRONMENT.md` §4.7, this §M.
 - **Tests run and results:** Local validation: all steps PASS (output in the PR). `EffectivelyOnceTest` 5/5: 1,000 injected-failure runs each for idempotency keys and sequenced commands with exactly one effect per run, every committed claim has its stored response, `last_seq` = 1,000; seq gap, key reuse and retention tests.
-- **AC status:** AC 1–6 supplied in the PR, pending review.
+- **AC status:** All AC supplied in [PR #251](https://github.com/TronkIshere/Luna-Dust/pull/251), merged 2026-11-25. [Review](https://github.com/TronkIshere/Luna-Dust/pull/251#pullrequestreview-6054616724).
 - **Final interfaces and contracts:** `Idempotency.execute(accountId, scope, key, requestHash, effect)` and `SequencedCommands.apply(type, id, seq, commandJson, effect)` return `StoredResponse(status, jsonBody)`. Errors: `idempotency_key_required` 400, `idempotency_key_reused` 422, `seq_gap` 409 with `last_seq` (string), `invalid_request` 400 for seq < 1.
 - **Known limitations / remaining work:** Crashes are simulated in-process (abort before commit, lost response after commit); E-10 measured real JVM halts. Remote side effects need the outbox (not built yet).
 - **Blockers:** None.
 - **Decisions made during execution:** Retention 7 days per the [owner decision](https://github.com/TronkIshere/Luna-Dust/issues/85#issuecomment-7157386890).
 - **Downstream implications:** #86 ledger posts and #88 platform command use `Idempotency`; #90 expedition commands use `SequencedCommands`.
-- **Next exact action:** Review and merge the PR, then record the merged commit here.
+- **Next exact action:** None for this issue. The P5 authority track (#89–#98) waits for G1 (#78).
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; Idempotency.java and SequencedCommands.java Javadoc; the ADR-07 part 2 record
 
 ### Upstream change notices
@@ -221,3 +221,4 @@ Synchronised from the GitHub issue:
 | Date | Session summary |
 |---|---|
 | 2026-11-25 | Readiness verified (#83 closed). Built idempotency and sequenced-command infrastructure with 2 × 1,000 failure-injection runs; opened the PR. |
+| 2026-11-25 | PR #251 merged as `53ae719`. Marked DONE. |

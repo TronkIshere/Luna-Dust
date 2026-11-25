@@ -19,7 +19,7 @@ generated: 2026-11-25
 | Workstream | Java backend |
 | Type | implementation |
 | Estimate | M (≤ 1.5 person-weeks) (provisional until OQ-32) |
-| GitHub state at generation | OPEN |
+| GitHub state at generation | CLOSED |
 | Context document | schema 1 · generated 2026-11-25 (sections A–L) |
 
 ## B. Purpose and expected outcome
@@ -107,7 +107,7 @@ Snapshot at generation (2026-11-25); **re-verify** with `git ls-files` and the p
 | ADR-08 | Java framework and backend structure (tentative in P1-INT-01, final at P5 platform start) | [#37](ISSUE-0037.md) `P1-INT-01` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
 | ADR-08 | Java framework and backend structure (tentative in P1-INT-01, final at P5 platform start) | [#79](ISSUE-0079.md) `P5-ADR-08` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
 | ADR-11 | Authentication approach | [#81](ISSUE-0081.md) `P5-ADR-11` | CLOSED on GitHub — read the recorded decision | Not upstream: do not assume its outcome; keep the work neutral to it |
-| G1 | owner decision / gate | [#77](ISSUE-0077.md) `P4-DEC-01` | OPEN | Not upstream: do not assume its outcome; keep the work neutral to it |
+| G1 | owner decision / gate | [#77](ISSUE-0077.md) `P4-DEC-01` | CLOSED on GitHub — read the recorded decision | Not upstream: do not assume its outcome; keep the work neutral to it |
 | G1 | owner decision / gate | [#78](ISSUE-0078.md) `P4-GATE-01` | OPEN | Not upstream: do not assume its outcome; keep the work neutral to it |
 
 **Rule:** a status of OPEN means *no option is approved*. Never treat a proposal, recommendation or this table as a decision; read the decision record in [ARCHITECTURE_DECISIONS_TO_RESOLVE.md](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md) / [OPEN_QUESTIONS_AND_DECISIONS.md](../../OPEN_QUESTIONS_AND_DECISIONS.md).
@@ -197,22 +197,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN REVIEW
+- **Status:** DONE
 - **Started:** 2026-11-25
 - **Branch:** `feature/86-p5-be-05`
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
+- **PR:** [#252](https://github.com/TronkIshere/Luna-Dust/pull/252)
+- **Last verified commit:** `23c99d1` on master (all P5 platform PRs merged); each PR head passed local validation 6/6 (output in the PR comments).
+- **Merged commit:** [`a88bc4c`](https://github.com/TronkIshere/Luna-Dust/commit/a88bc4c)
 - **Work completed:** `lunadust.server.economy.Ledger`: idempotent account opening, balanced posts (≥ 2 non-zero legs, zero sum, 64-bit overflow guarded) applied once per key, accounts locked in ID order, non-negative player balances (database CHECK mapped to `insufficient_funds`), reversal transactions, and a reconciliation query that re-derives balances from entries and checks every transaction sums to zero.
 - **Files changed:** `lunadust/server/economy/Ledger.java`, `economy/LedgerTest.java`, `docs/DEVELOPMENT_ENVIRONMENT.md` §4.7 (error codes), this §M.
 - **Tests run and results:** Local validation: all steps PASS (output in the PR). `LedgerTest` 5/5: unbalanced, single-leg, zero and overflowing posts rejected; 20 concurrent debits of 10 on a balance of 100 give exactly 10 successes, 10 `insufficient_funds` and a final balance of 0; the same key (sequential and concurrent) creates one transaction; reconciliation is empty on a 52-transaction dataset with a reversal and flags a planted balance change.
-- **AC status:** AC 1–7 supplied in the PR, pending review.
+- **AC status:** All AC supplied in [PR #252](https://github.com/TronkIshere/Luna-Dust/pull/252), merged 2026-11-25. [Review](https://github.com/TronkIshere/Luna-Dust/pull/252#pullrequestreview-6054664001).
 - **Final interfaces and contracts:** `Ledger.open(code, kind, ownerAccountId)`, `post(key, memo, legs)`, `reverse(transactionId, key)`, `balance(accountId)`, `reconcile()`. Errors: `ledger_unbalanced` 422, `insufficient_funds` 409, `ledger_account_not_found` 404, `ledger_transaction_not_found` 404, `invalid_request` 400.
 - **Known limitations / remaining work:** A repeated key returns the first transaction even if the legs differ (keys are caller-scoped; #91 derives them from expedition IDs). No economy rules (by scope).
 - **Blockers:** None.
 - **Decisions made during execution:** None beyond ADR-06.
 - **Downstream implications:** #88 credits through `Ledger.post` inside an `Idempotency` effect; #91 settles expeditions through it; #87 can expose `reconcile()` to admins.
-- **Next exact action:** Review and merge the PR, then record the merged commit here.
+- **Next exact action:** None for this issue. The P5 authority track (#89–#98) waits for G1 (#78).
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; Ledger.java; the ADR-06 record
 
 ### Upstream change notices
@@ -224,3 +224,4 @@ Synchronised from the GitHub issue:
 | Date | Session summary |
 |---|---|
 | 2026-11-25 | Readiness verified (#83, #85 closed). Built the generic double-entry ledger with concurrency and reconciliation tests; opened the PR. |
+| 2026-11-25 | PR #252 merged as `a88bc4c`. Marked DONE. |
