@@ -2,7 +2,7 @@
 
 > One execution-context document per GitHub issue. GitHub is the source of truth for status and dependencies; the context document holds the technical handoff. Rebuild with `python scripts/planning/issue_context.py index`. Workflow: [ISSUE_CONTEXT_WORKFLOW.md](../execution/ISSUE_CONTEXT_WORKFLOW.md). Session start: [CLAUDE_SESSION_STARTUP.md](../execution/CLAUDE_SESSION_STARTUP.md). Project facts: [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md).
 
-**150 context documents.** "GitHub" is the issue state when the index was built; "Handoff" is §M Status in the context document.
+**151 context documents.** "GitHub" is the issue state when the index was built; "Handoff" is §M Status in the context document.
 
 | # | Key | Title | Phase | Type | Context | GitHub | Handoff |
 |---|---|---|---|---|---|---|---|
@@ -83,7 +83,7 @@
 | [#75](https://github.com/TronkIshere/Luna-Dust/issues/75) | `P4-QA-03` | Run playtests and collect data (30–60 testers) | P4 | testing | [ISSUE-0075.md](ISSUE-0075.md) | CLOSED | DONE |
 | [#76](https://github.com/TronkIshere/Luna-Dust/issues/76) | `P4-QA-04` | Playtest analysis and report | P4 | testing | [ISSUE-0076.md](ISSUE-0076.md) | CLOSED | DONE |
 | [#77](https://github.com/TronkIshere/Luna-Dust/issues/77) | `P4-DEC-01` | G1 decision — pass, iterate or pivot; confirm D-03…D-08 and OQ-37 | P4 | decision | [ISSUE-0077.md](ISSUE-0077.md) | CLOSED | DONE |
-| [#78](https://github.com/TronkIshere/Luna-Dust/issues/78) | `P4-GATE-01` | Gate G1 — prototype validated (P4 phase closure) | P4 | gate | [ISSUE-0078.md](ISSUE-0078.md) | OPEN | NOT STARTED |
+| [#78](https://github.com/TronkIshere/Luna-Dust/issues/78) | `P4-GATE-01` | Gate G1 — prototype validated (P4 phase closure) | P4 | gate | [ISSUE-0078.md](ISSUE-0078.md) | OPEN | DONE |
 | [#79](https://github.com/TronkIshere/Luna-Dust/issues/79) | `P5-ADR-08` | Decide ADR-08 (final) and ADR-09 (online) — Java framework, backend structure and online transport (P5 platform-track start) | P5 | architecture | [ISSUE-0079.md](ISSUE-0079.md) | CLOSED | DONE |
 | [#80](https://github.com/TronkIshere/Luna-Dust/issues/80) | `P5-ADR-06` | Decide ADR-06 and ADR-07 part 2 — Persistence strategy and effectively-once settlement model | P5 | architecture | [ISSUE-0080.md](ISSUE-0080.md) | CLOSED | DONE |
 | [#81](https://github.com/TronkIshere/Luna-Dust/issues/81) | `P5-ADR-11` | Decide ADR-11 — Authentication approach | P5 | architecture | [ISSUE-0081.md](ISSUE-0081.md) | CLOSED | DONE |
@@ -155,4 +155,5 @@
 | [#237](https://github.com/TronkIshere/Luna-Dust/issues/237) | `QA` | Human first-run onboarding checks deferred from #74 | QA | testing | [ISSUE-0237.md](ISSUE-0237.md) | OPEN | NOT STARTED |
 | [#239](https://github.com/TronkIshere/Luna-Dust/issues/239) | `P4-BUG` | Enemy Last Breath adds 'ally_last_breath' stress to the party | P4 | implementation | [ISSUE-0239.md](ISSUE-0239.md) | CLOSED | DONE |
 | [#240](https://github.com/TronkIshere/Luna-Dust/issues/240) | `P4-BUG` | Round-opening enemy actions are never telegraphed | P4 | implementation | [ISSUE-0240.md](ISSUE-0240.md) | CLOSED | DONE |
-| [#257](https://github.com/TronkIshere/Luna-Dust/issues/257) | `P4-ITER-01` | G1 iteration: darkness stress, barber surgeon check, developer sessions | P4 | implementation | [ISSUE-0257.md](ISSUE-0257.md) | OPEN | DONE |
+| [#257](https://github.com/TronkIshere/Luna-Dust/issues/257) | `P4-ITER-01` | G1 iteration: darkness stress, barber surgeon check, developer sessions | P4 | implementation | [ISSUE-0257.md](ISSUE-0257.md) | CLOSED | DONE |
+| [#265](https://github.com/TronkIshere/Luna-Dust/issues/265) | `QA` | Human G1 metrics owed before G2 (P4 gate follow-up) | QA | testing | [ISSUE-0265.md](ISSUE-0265.md) | OPEN | NOT STARTED |

@@ -242,6 +242,8 @@ The owner makes the final G1 call at the gate ([#78](https://github.com/TronkIsh
 
 **Amended 2026-11-25** ([#257](https://github.com/TronkIshere/Luna-Dust/issues/257#issuecomment-7158983973)): there is no tuning. The darkness and barber surgeon findings were machine-agent artifacts ([report §6](planning/phases/evidence/P4_PLAYTEST_REPORT.md#6-iteration-addendum-257)). The iteration is now the 3 developer sessions and the re-score.
 
+**Gate, 2026-11-25** ([#78](https://github.com/TronkIshere/Luna-Dust/issues/78#issuecomment-7159112440)): **G1 = pass, human data owed.** After #257 closed without logged human sessions, the owner passed G1 on the machine baseline and their own play. M1a, M1b, M2 and M5 stay unmeasured and are owed before G2 in [#265](https://github.com/TronkIshere/Luna-Dust/issues/265).
+
 ### ADR-02 P1 decision record
 
 2026-11-23 · Project Owner. Use typed GDScript throughout the P1/P2 Godot client. A C# module requires a new recorded exception with measured benefit and supported export targets. [Approval](https://github.com/TronkIshere/Luna-Dust/issues/31#issuecomment-7107489158) · [Decision details](planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-02-decision-and-evidence)
