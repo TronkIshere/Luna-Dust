@@ -111,6 +111,8 @@ func _ready() -> void:
 		if flag == "--no-combat-flicker":
 			_hud.flicker.button_pressed = false
 	_queue.set_fast_forward(_expedition_test or _test_requested and _capture_directory.is_empty())
+	if _room != null:
+		_room.chase_enabled = not _expedition_test
 	_start.call_deferred()
 
 

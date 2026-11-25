@@ -43,6 +43,8 @@ var _last_door := ""
 var _exited := ""
 var _foe := AnimatedSprite2D.new()
 var _foe_alert := false
+## Automated drivers send their own approach commands, so the real-time chase is off for them.
+var chase_enabled := true
 var _pending := false
 var _dark := false
 var _brightness := 1.0
@@ -223,7 +225,7 @@ func _physics_process(delta: float) -> void:
 
 ## The foe sees the party inside the party's own light, then chases. Touching decides who strikes first.
 func _update_foe(delta: float) -> void:
-	if not _foe.visible or _pending:
+	if not _foe.visible or _pending or not chase_enabled:
 		return
 	var distance := player.position.distance_to(_foe.position)
 	if Input.is_action_just_pressed("strike") and distance <= STRIKE_REACH:
