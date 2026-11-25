@@ -36,6 +36,7 @@ public class Expeditions {
     private static final String LOG_TYPE = "expedition";
 
     private final SequencedCommands commands;
+    private final Settlements settlements;
     private final JdbcClient jdbc;
     private final HostedAuthority.Content content;
     // shortcut: one in-process cache per node; a second node would need the seq check below to force a rebuild (P7).
@@ -78,9 +79,10 @@ public class Expeditions {
         }
     }
 
-    public Expeditions(SequencedCommands commands, JdbcClient jdbc, @Value("${luna.content-root}") String contentRoot)
-            throws IOException {
+    public Expeditions(SequencedCommands commands, Settlements settlements, JdbcClient jdbc,
+                       @Value("${luna.content-root}") String contentRoot) throws IOException {
         this.commands = commands;
+        this.settlements = settlements;
         this.jdbc = jdbc;
         this.content = HostedAuthority.Content.load(Path.of(contentRoot));
     }
@@ -99,6 +101,7 @@ public class Expeditions {
                     host.seeds.at(seq);
                     Map<String, Object> reply = host.authority.reply(request);
                     host.lastSeq = seq;
+                    settlements.project(account, reply);  // same transaction: settles exactly once with the command
                     return new StoredResponse(200, ContentJson.write(reply));
                 });
             }

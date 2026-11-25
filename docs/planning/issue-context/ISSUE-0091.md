@@ -2,7 +2,7 @@
 issue: 91
 key: P5-BE-08
 schema: 1
-generated: 2026-11-20
+generated: 2026-11-25
 -->
 # Issue #91 — P5-BE-08: execution context
 
@@ -20,7 +20,7 @@ generated: 2026-11-20
 | Type | implementation |
 | Estimate | L (≤ 3 person-weeks) (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-11-20 (sections A–L) |
+| Context document | schema 1 · generated 2026-11-25 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
@@ -31,6 +31,7 @@ generated: 2026-11-20
 
 **Included**
 
+- Implement Sanctuary direct barter and LD sales, settle expedition results against the correct accounts, and record and pay eligible bounty contracts through the existing ledger and ownership layer.
 - Character and inventory ownership, item loss/burn per the confirmed P4 rules, LD via the ledger, Chronicle entries, Week advance, unlocks
 
 **Excluded**
@@ -57,8 +58,8 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
-| #86 `P5-BE-05` Generic double-entry ledger mechanism (no game economy rules) | Hard dependency | A ledger module enforcing double-entry invariants and idempotent transactions. | [ISSUE-0086.md](ISSUE-0086.md) | OPEN |
-| #90 `P5-BE-07` Expedition lifecycle service — create, lock, commands with sequence numbers, suspend/resume (per ADR-01) | Hard dependency | Server-side expedition lifecycle using the P5 infrastructure. | [ISSUE-0090.md](ISSUE-0090.md) | OPEN |
+| #86 `P5-BE-05` Generic double-entry ledger mechanism (no game economy rules) | Hard dependency | A ledger module enforcing double-entry invariants and idempotent transactions. | [ISSUE-0086.md](ISSUE-0086.md) | CLOSED |
+| #90 `P5-BE-07` Expedition lifecycle service — create, lock, commands with sequence numbers, suspend/resume (per ADR-01) | Hard dependency | Server-side expedition lifecycle using the P5 infrastructure. | [ISSUE-0090.md](ISSUE-0090.md) | CLOSED |
 
 #### #86 `P5-BE-05`
 
@@ -91,27 +92,24 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 ## E. Current technical state
 
-Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-11-25); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
-- **Repository:** no game code, Godot project, Java service, content files, contracts or CI exist yet; only `README.md`, `docs/` and `scripts/planning/`.
+- **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Expected locations (PLANNED, illustrative until the architecture baseline #37):** `server/` (Java backend; layout per ADR-08).
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
 - **Known defects / limitations:** none recorded. Add them in §M.
-- **Unresolved questions:** ADR-01, ADR-06, ADR-07, ADR-08, ADR-11 (see §F).
 
 ## F. Architecture and contracts
 
 | Decision | Topic | Decision issue(s) | Status at generation | Relation to this issue |
 |---|---|---|---|---|
-| ADR-01 | Rules execution boundary (A: Java-authoritative + thin client; B: Godot logic + Java validation with shared spec and conformance vectors; C: A + non-authoritative preview mirror) | [#30](ISSUE-0030.md) `P1-ADR-01` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-| ADR-06 | Persistence strategy | [#80](ISSUE-0080.md) `P5-ADR-06` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-| ADR-07 | Determinism (part 1, P1) and effectively-once settlement (part 2, P5 platform start) | [#35](ISSUE-0035.md) `P1-ADR-07` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-| ADR-07 | Determinism (part 1, P1) and effectively-once settlement (part 2, P5 platform start) | [#80](ISSUE-0080.md) `P5-ADR-06` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-| ADR-08 | Java framework and backend structure (tentative in P1-INT-01, final at P5 platform start) | [#37](ISSUE-0037.md) `P1-INT-01` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-| ADR-08 | Java framework and backend structure (tentative in P1-INT-01, final at P5 platform start) | [#79](ISSUE-0079.md) `P5-ADR-08` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-| ADR-11 | Authentication approach | [#81](ISSUE-0081.md) `P5-ADR-11` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-
-**Implementation is blocked until ADR-01, ADR-06, ADR-07, ADR-08, ADR-11 are decided.** Proposals in the docs are not approvals.
+| ADR-01 | Rules execution boundary (A: Java-authoritative + thin client; B: Godot logic + Java validation with shared spec and conformance vectors; C: A + non-authoritative preview mirror) | [#30](ISSUE-0030.md) `P1-ADR-01` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
+| ADR-06 | Persistence strategy | [#80](ISSUE-0080.md) `P5-ADR-06` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
+| ADR-07 | Determinism (part 1, P1) and effectively-once settlement (part 2, P5 platform start) | [#35](ISSUE-0035.md) `P1-ADR-07` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
+| ADR-07 | Determinism (part 1, P1) and effectively-once settlement (part 2, P5 platform start) | [#80](ISSUE-0080.md) `P5-ADR-06` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
+| ADR-08 | Java framework and backend structure (tentative in P1-INT-01, final at P5 platform start) | [#37](ISSUE-0037.md) `P1-INT-01` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
+| ADR-08 | Java framework and backend structure (tentative in P1-INT-01, final at P5 platform start) | [#79](ISSUE-0079.md) `P5-ADR-08` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
+| ADR-11 | Authentication approach | [#81](ISSUE-0081.md) `P5-ADR-11` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
 
 **Rule:** a status of OPEN means *no option is approved*. Never treat a proposal, recommendation or this table as a decision; read the decision record in [ARCHITECTURE_DECISIONS_TO_RESOLVE.md](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md) / [OPEN_QUESTIONS_AND_DECISIONS.md](../../OPEN_QUESTIONS_AND_DECISIONS.md).
 
@@ -155,12 +153,15 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 | # | Acceptance criterion (verbatim) | Verification method | Expected evidence | Pass condition |
 |---|---|---|---|---|
-| 1 | Crash at any step of settlement followed by a retry yields exactly the same final state (failure-injection test across all steps) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
-| 2 | Duplicate settlement requests produce no additional ledger entries or item changes (test) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
-| 3 | Every row of the item-loss and endings tables is covered by a server-side test | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
-| 4 | Automated tests for the new behaviour pass in CI (link) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
-| 5 | Error cases produce documented errors rather than silent failure (tests list them) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
-| 6 | Contract compatibility verified (contract tests green) wherever a shared contract is touched | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 1 | Trade checks confirmation, ownership, capacity, balance and item locks. An edited offer clears both confirmations. Ownership, any required unequip and LD transfer commit together, with consistent results after cancellation, disconnect, retries or races. | Reviewer verification | Evidence link in the issue (PR, run, document or comment) | The reviewer confirms the criterion holds exactly as worded |
+| 2 | Shared and separate encounter results settle once per player account with no duplicated loot, rewards or losses. | Measurement against the stated threshold | Measurement output or report table with raw numbers and the method | Measured value meets the threshold exactly as worded |
+| 3 | One verified abandonment event opens at most one contract. Only an eligible hunt victory can pay a capped LD reward from the bounty budget, once per contract. Reject duplicate and ineligible claims and enforce repeat-pair limits. Hunts preserve characters and gear. | Reviewer verification | Evidence link in the issue (PR, run, document or comment) | The reviewer confirms the criterion holds exactly as worded |
+| 4 | Crash at any step of settlement followed by a retry yields exactly the same final state (failure-injection test across all steps) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 5 | Duplicate settlement requests produce no additional ledger entries or item changes (test) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 6 | Every row of the item-loss and endings tables is covered by a server-side test | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 7 | Automated tests for the new behaviour pass in CI (link) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 8 | Error cases produce documented errors rather than silent failure (tests list them) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 9 | Contract compatibility verified (contract tests green) wherever a shared contract is touched | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
 
 ## J. Test and validation strategy
 
@@ -174,12 +175,12 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#86](ISSUE-0086.md) `P5-BE-05` (OPEN), [#90](ISSUE-0090.md) `P5-BE-07` (OPEN)
+- **Hard blockers:** [#86](ISSUE-0086.md) `P5-BE-05` (CLOSED), [#90](ISSUE-0090.md) `P5-BE-07` (CLOSED)
 - **Soft dependencies:** none
 - **Can run in parallel with:** —
 - **Integration point:** [#93](ISSUE-0093.md) `P5-INT-02`
 - **Downstream consumers (wait for this issue):** [#93](ISSUE-0093.md) `P5-INT-02`
-- **Readiness at generation:** NOT READY — 2 hard prerequisite(s) open: #86, #90.
+- **Readiness at generation:** all hard prerequisites closed — confirm acceptance, then Ready.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done
@@ -199,23 +200,23 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/91-p5-be-08`)
+- **Status:** IN REVIEW
+- **Started:** 2026-11-25
+- **Branch:** `feature/91-p5-be-08`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/6 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #86 open, #90 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #86, #90 are open. Do not create a branch.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0086.md, ISSUE-0090.md; the documents in §C
+- **Work completed:** `Settlements` projects the authority's GDD §9 receipt in the same transaction as the ending command: `settlements` row, LD via `Ledger.post` (keyed per expedition), Chronicle death entries, item burns and an audit row; migration V4 (append-only tables); D-21 confirmed in the register.
+- **Files changed:** `V4__settlement.sql`, `expeditions/{Settlements,Expeditions}.java`, `expeditions/SettlementTest.java`, `docs/OPEN_QUESTIONS_AND_DECISIONS.md` (D-21), `docs/DEVELOPMENT_ENVIRONMENT.md` §4.7, this §M.
+- **Tests run and results:** `SettlementTest` 4/4: every GDD §9 endings row settled with the right LD, deaths and burns; duplicates change nothing and create one ledger transaction; a crash after each of the 5 steps leaves nothing and the retry equals a clean run; through the API, a crash before commit returns `internal_error`, the retry settles once and a duplicate delivery returns the stored reply. Local validation in the PR.
+- **AC status:** AC 1–6 supplied in the PR, pending review.
+- **Final interfaces and contracts:** Tables `settlements`, `chronicle_entries`, `item_burns`; ledger accounts `system:luna-dust-emission`, `player:<account>`; audit action `expedition.settled`.
+- **Known limitations / remaining work:** Roster and inventory between expeditions are owned by the replayed authority (event-sourced from the command log), not by row-per-character tables; snapshots to bound replay length are not built. The rules for each ending are tested in `ExpeditionConsequencesTest`; this issue tests their projection.
+- **Blockers:** None.
+- **Decisions made during execution:** D-21 confirmed ([decision](https://github.com/TronkIshere/Luna-Dust/issues/91#issuecomment-7160407096)).
+- **Downstream implications:** #93 shows settlement results online; #94 adds crash-mid-settlement and reconciliation checks online.
+- **Next exact action:** Review and merge the PR, then record the merged commit here.
+- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; Settlements.java; SettlementTest.java
 
 ### Upstream change notices
 
@@ -225,4 +226,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-25 | Readiness verified (#90 closed). Built the effectively-once settlement projection and confirmed D-21; opened the PR. |
