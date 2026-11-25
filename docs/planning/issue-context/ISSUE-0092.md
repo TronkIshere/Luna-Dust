@@ -2,7 +2,7 @@
 issue: 92
 key: P5-GD-01
 schema: 1
-generated: 2026-11-20
+generated: 2026-11-25
 -->
 # Issue #92 — P5-GD-01: execution context
 
@@ -20,7 +20,7 @@ generated: 2026-11-20
 | Type | implementation |
 | Estimate | M (≤ 1.5 person-weeks) (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-11-20 (sections A–L) |
+| Context document | schema 1 · generated 2026-11-25 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
@@ -31,11 +31,12 @@ generated: 2026-11-20
 
 **Included**
 
+- Wire the online Godot screens for shared Sanctuary, direct trade, solo or paired embark, encounter state, and the bounty board to server projections and commands.
 - Login/registration UI, token refresh, error model mapping, retries with idempotency keys, reconnect and resume
 
 **Excluded**
 
-- Gameplay changes
+- Changes to authoritative gameplay rules
 
 ## C. Minimum project context
 
@@ -56,12 +57,12 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
-| #54 `P2-GATE-01` P2 phase closure — foundations and vertical slice 1 accepted | Phase gate | Verify P2 exit criteria and mark P2 DONE. | [ISSUE-0054.md](ISSUE-0054.md) | OPEN |
-| #84 `P5-BE-03` Identity — accounts, authentication, token refresh, rate limiting (per ADR-11) | Hard dependency | Working account registration and login, session tokens with rotation, and rate limits. | [ISSUE-0084.md](ISSUE-0084.md) | OPEN |
+| #54 `P2-GATE-01` P2 phase closure — foundations and vertical slice 1 accepted | Hard dependency | Verify P2 exit criteria and mark P2 DONE. | [ISSUE-0054.md](ISSUE-0054.md) | CLOSED |
+| #84 `P5-BE-03` Identity — accounts, authentication, token refresh, rate limiting (per ADR-11) | Hard dependency | Working account registration and login, session tokens with rotation, and rate limits. | [ISSUE-0084.md](ISSUE-0084.md) | CLOSED |
 
 #### #54 `P2-GATE-01`
 
-- **Why required:** Phase entry: the previous phase's exit evidence (decisions, contracts, artifacts) must be accepted.
+- **Why required:** Produces an output this issue builds on.
 - **Outputs needed:** Closure note in the P2 plan
 - **Decisions/contracts it establishes:** Phase exit evidence and every decision/contract recorded during that phase.
 - **Check before starting:** #54 is CLOSED with accepted evidence; [ISSUE-0054.md](ISSUE-0054.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
@@ -90,23 +91,20 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 ## E. Current technical state
 
-Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-11-25); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
-- **Repository:** no game code, Godot project, Java service, content files, contracts or CI exist yet; only `README.md`, `docs/` and `scripts/planning/`.
+- **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Expected locations (PLANNED, illustrative until the architecture baseline #37):** `game/` (Godot project: `assets/`, `scenes/`, `src/`).
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
 - **Known defects / limitations:** none recorded. Add them in §M.
-- **Unresolved questions:** ADR-01, ADR-02, ADR-03 (see §F).
 
 ## F. Architecture and contracts
 
 | Decision | Topic | Decision issue(s) | Status at generation | Relation to this issue |
 |---|---|---|---|---|
-| ADR-01 | Rules execution boundary (A: Java-authoritative + thin client; B: Godot logic + Java validation with shared spec and conformance vectors; C: A + non-authoritative preview mirror) | [#30](ISSUE-0030.md) `P1-ADR-01` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-| ADR-02 | Godot client language(s): GDScript / C# | [#31](ISSUE-0031.md) `P1-ADR-02` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-| ADR-03 | Client/server contract: commands, events, state, previews (v0 in P1, then change notes) | [#32](ISSUE-0032.md) `P1-ADR-03` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-
-**Implementation is blocked until ADR-01, ADR-02, ADR-03 are decided.** Proposals in the docs are not approvals.
+| ADR-01 | Rules execution boundary (A: Java-authoritative + thin client; B: Godot logic + Java validation with shared spec and conformance vectors; C: A + non-authoritative preview mirror) | [#30](ISSUE-0030.md) `P1-ADR-01` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
+| ADR-02 | Godot client language(s): GDScript / C# | [#31](ISSUE-0031.md) `P1-ADR-02` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
+| ADR-03 | Client/server contract: commands, events, state, previews (v0 in P1, then change notes) | [#32](ISSUE-0032.md) `P1-ADR-03` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
 
 **Rule:** a status of OPEN means *no option is approved*. Never treat a proposal, recommendation or this table as a decision; read the decision record in [ARCHITECTURE_DECISIONS_TO_RESOLVE.md](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md) / [OPEN_QUESTIONS_AND_DECISIONS.md](../../OPEN_QUESTIONS_AND_DECISIONS.md).
 
@@ -151,12 +149,14 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 | # | Acceptance criterion (verbatim) | Verification method | Expected evidence | Pass condition |
 |---|---|---|---|---|
-| 1 | The client logs in and refreshes tokens transparently during a 1-hour session (recorded) | Document inspection by the reviewer | Link to the merged document section (path + heading) | The merged document contains exactly what the criterion states |
-| 2 | Forced disconnects resume at the last committed state (test) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
-| 3 | The local session still works for tests/simulator (regression test) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
-| 4 | Automated tests for the new behaviour pass in CI (link) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
-| 5 | Error cases produce documented errors rather than silent failure (tests list them) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
-| 6 | Contract compatibility verified (contract tests green) wherever a shared contract is touched | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 1 | One player can enter a campaign expedition without selecting a partner, trade or bounty. Two accounts can see each other, invite and embark from the shared Sanctuary and use the direct-trade UI with explicit offer confirmations. | Reviewer verification | Evidence link in the issue (PR, run, document or comment) | The reviewer confirms the criterion holds exactly as worded |
+| 2 | Render each player's authorized roster and reconnection state. Show the server's 30-second countdown on co-op decisions, the extraction consequence warning when applicable, and bounty eligibility before entering the designated area. | Decision record inspection | Dated entry in the decision document + the decision owner's comment/approval link | The record exists, names the decision-maker role and date, and states the decision exactly |
+| 3 | The client logs in and refreshes tokens transparently during a 1-hour session (recorded) | Document inspection by the reviewer | Link to the merged document section (path + heading) | The merged document contains exactly what the criterion states |
+| 4 | Forced disconnects resume at the last committed state (test) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 5 | The local session still works for tests/simulator (regression test) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 6 | Automated tests for the new behaviour pass in CI (link) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 7 | Error cases produce documented errors rather than silent failure (tests list them) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 8 | Contract compatibility verified (contract tests green) wherever a shared contract is touched | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
 
 ## J. Test and validation strategy
 
@@ -169,12 +169,12 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#54](ISSUE-0054.md) `P2-GATE-01` (OPEN), [#84](ISSUE-0084.md) `P5-BE-03` (OPEN)
+- **Hard blockers:** [#54](ISSUE-0054.md) `P2-GATE-01` (CLOSED), [#84](ISSUE-0084.md) `P5-BE-03` (CLOSED)
 - **Soft dependencies:** [#90](ISSUE-0090.md) `P5-BE-07`
 - **Can run in parallel with:** [#90](ISSUE-0090.md) `P5-BE-07`
 - **Integration point:** [#93](ISSUE-0093.md) `P5-INT-02`
 - **Downstream consumers (wait for this issue):** [#93](ISSUE-0093.md) `P5-INT-02`
-- **Readiness at generation:** NOT READY — 2 hard prerequisite(s) open: #54, #84.
+- **Readiness at generation:** all hard prerequisites closed — confirm acceptance, then Ready.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done
@@ -194,23 +194,23 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/92-p5-gd-01`)
+- **Status:** IN PROGRESS
+- **Started:** 2026-11-25
+- **Branch:** `feature/92-p5-gd-01`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/6 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #54 open, #84 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #54, #84 are open. Do not create a branch.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0054.md, ISSUE-0084.md; the documents in §C
+- **Work completed:** `RemoteSession` (replaces the P2 placeholder): login/register, Bearer + fixed Idempotency-Key per call, one transparent refresh on 401, retries with backoff on transport errors and 5xx, single-flight, tokens in memory; `LoginScreen` with documented error messages; flag-gated transport-test endpoints (`luna.test-endpoints`, off by default) over `SequencedCommands`; `remote_session_test.gd` run against local staging inside the backend validation step; `remote_soak.gd` for the 1-hour session.
+- **Files changed:** `game/src/session/remote_session.gd`, `game/src/ui/login_screen.gd`, `game/tests/remote_session_test.gd`, `game/tests/remote_soak.gd`, `server/.../platform/TestCommands.java`, `TestCommandsTest.java`, `server/compose.staging.yml`, `scripts/ci/validate_local.py`, `scripts/ci/test_validate_local.py`, `docs/DEVELOPMENT_ENVIRONMENT.md` §4.7, this §M.
+- **Tests run and results:** Local validation on `b13df3c`: all steps PASS; `remote_session_test.gd` 17/17 against staging; existing Godot suites (LocalSession) pass; `TestCommandsTest` shows the endpoints are off by default. 1-hour soak running.
+- **AC status:** AC 2–6 supplied; AC 1 waits for the 1-hour soak result.
+- **Final interfaces and contracts:** `RemoteSession.new(base_url, command_path)`, `login`, `register`, `exchange(envelope)`, `call_api(method, path, body, extra_header)`; results `{response, status}` or `{transport_error}` (codes in DEVELOPMENT_ENVIRONMENT §4.7). Test-only `POST /test/commands`, `GET /test/commands/state`.
+- **Known limitations / remaining work:** Not wired into the game's scene flow (online play arrives with #93). Commands target the test endpoint until #90. No TLS locally (staging is loopback HTTP).
+- **Blockers:** None.
+- **Decisions made during execution:** Test endpoints behind a default-off flag, chosen by the owner's delegate in this session.
+- **Downstream implications:** #93 wires `RemoteSession` and `LoginScreen` into the game and points `command_path` at the expedition endpoints from #90.
+- **Next exact action:** Add the soak result to the PR, review and merge.
+- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; remote_session.gd; remote_session_test.gd
 
 ### Upstream change notices
 
@@ -220,4 +220,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-25 | Readiness verified (#84, #54 closed). Built the online client session, login screen and staging-backed tests; started the 1-hour soak. |
