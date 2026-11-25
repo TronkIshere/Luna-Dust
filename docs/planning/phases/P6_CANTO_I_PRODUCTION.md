@@ -18,7 +18,7 @@
 
 ## 2. Scope
 
-Integrate the P5 online play checkpoint into the real Sanctuary and Canto I pack. Supply the town layout and trade interaction, define eligible gear in content, and validate campaign paths that support two-character encounters and four-slot shared encounters. Include co-op onboarding, turn countdown feedback and retreat/reunion in the integrated playthrough. Place the bounty board and designated hunt area and validate the extraction warning with production content.
+Integrate the [P5 online play checkpoint](P5_ONLINE_BACKEND_FOUNDATION.md#61-two-client-online-play) into the real Sanctuary and Canto I pack. Supply the town layout and trade interaction, define eligible gear in content, and validate campaign paths that support two-character encounters and four-slot shared encounters. Include co-op onboarding, turn countdown feedback and retreat/reunion in the integrated playthrough. Place the [bounty board and designated hunt area](P5_ONLINE_BACKEND_FOUNDATION.md#62-abandonment-bounties) and validate the extraction warning with production content.
 
 - **In scope:** the D-37 envelope. The World Director **foundation** only.
 - **Out of scope:** more regions or Cantos. Factions with standing. Crafting. Moonmark (D-40 keeps dust infection as Blight) and Bonds. Event scheduler. Community goals. Dashboard. Marketplace and chain.
@@ -40,6 +40,7 @@ Integrate the P5 online play checkpoint into the real Sanctuary and Canto I pack
 | Art and animation | [#292](https://github.com/TronkIshere/Luna-Dust/issues/292) `P6-ART-00`, [#107](https://github.com/TronkIshere/Luna-Dust/issues/107) `P6-ART-01`, [#293](https://github.com/TronkIshere/Luna-Dust/issues/293) `P6-ART-02`, [#294](https://github.com/TronkIshere/Luna-Dust/issues/294) `P6-ART-03`, [#295](https://github.com/TronkIshere/Luna-Dust/issues/295) `P6-ART-04`, [#296](https://github.com/TronkIshere/Luna-Dust/issues/296) `P6-ART-05`, [#297](https://github.com/TronkIshere/Luna-Dust/issues/297) `P6-ART-06`, [#298](https://github.com/TronkIshere/Luna-Dust/issues/298) `P6-ART-07` | Claude (pxl), owner sign-off |
 | Audio | [#301](https://github.com/TronkIshere/Luna-Dust/issues/301) `P6-AUD-00`, [#108](https://github.com/TronkIshere/Luna-Dust/issues/108) `P6-AUD-01` | Producer chosen in AUD-00 |
 | Godot client | [#110](https://github.com/TronkIshere/Luna-Dust/issues/110) `P6-GD-01`, [#299](https://github.com/TronkIshere/Luna-Dust/issues/299) `P6-GD-02`, [#300](https://github.com/TronkIshere/Luna-Dust/issues/300) `P6-GD-03` | Client |
+| Online co-op (deferred from P5 §6.1–§6.2) | [#307](https://github.com/TronkIshere/Luna-Dust/issues/307) `P6-BE-01`, [#308](https://github.com/TronkIshere/Luna-Dust/issues/308) `P6-BE-02`, [#309](https://github.com/TronkIshere/Luna-Dust/issues/309) `P6-BE-03`, [#310](https://github.com/TronkIshere/Luna-Dust/issues/310) `P6-BE-04` | Backend + client |
 | Live operations | [#111](https://github.com/TronkIshere/Luna-Dust/issues/111) `P6-LO-01` | Backend + client |
 | QA and integration | [#112](https://github.com/TronkIshere/Luna-Dust/issues/112) `P6-QA-01`, [#113](https://github.com/TronkIshere/Luna-Dust/issues/113) `P6-INT-01`, [#114](https://github.com/TronkIshere/Luna-Dust/issues/114) `P6-INT-02`, [#115](https://github.com/TronkIshere/Luna-Dust/issues/115) `P6-QA-02`, [#116](https://github.com/TronkIshere/Luna-Dust/issues/116) `P6-GATE-01` | Integration owner role |
 
@@ -61,12 +62,16 @@ Native GitHub "blocked by" links are the source of truth. This table summarises 
 | RL-01 | DATA-01, DEC-38 | GD-01, ART-03 |
 | RL-02 | DATA-01, NAR-01 | LD-02, ART-04 |
 | RL-03 | DATA-01, NAR-01, DEC-38 | ART-06, GD-03 |
-| RL-04 | GATE-ENTRY, DEC-38 | INT-01 |
+| RL-04 | GATE-ENTRY, DEC-38, BE-03 | INT-01 |
 | LD-01, LD-02 | DATA-01, NAR-01 (LD-02 also RL-02) | GD-01, INT-01 |
 | LOC-01 | GATE-ENTRY, DEC-38, DEC-43 | NAR-02, GD-02 |
 | GD-01 | GATE-ENTRY, LD-01, RL-01 | INT-01 |
 | GD-02 | GATE-ENTRY, ART-07, LOC-01 | INT-01 |
 | GD-03 | GATE-ENTRY, DEC-43, RL-03 | INT-01 |
+| BE-01 | GATE-ENTRY | BE-02, BE-03 |
+| BE-02 | BE-01, RL-03 | INT-01 |
+| BE-03 | BE-01 | BE-04, RL-04 |
+| BE-04 | BE-03 | INT-01 |
 | LO-01 | GATE-ENTRY, [#50](https://github.com/TronkIshere/Luna-Dust/issues/50) `P2-ADR-12` | INT-02 |
 | [#113](https://github.com/TronkIshere/Luna-Dust/issues/113) `P6-INT-01` | all rules, level, narrative, localisation, art, audio and client issues | INT-02 |
 | [#114](https://github.com/TronkIshere/Luna-Dust/issues/114) `P6-INT-02` | INT-01, LO-01 | QA-02 |
@@ -77,14 +82,14 @@ Native GitHub "blocked by" links are the source of truth. This table summarises 
 |-------|-------|--------|-----------|
 | Decisions | DEC-32, DEC-38, DEC-43 now (approved 2026-11-26, §11). DEC-01 after G1 (passed). | — | — |
 | Pre-production | NAR-01, ART-00, AUD-00, then ART-01, ART-02, ART-07 | Canon Bible, art bible | The owner signs off each asset group |
-| Production | RL-01…04, LD-01…02, NAR-02, LOC-01, ART-03…06, GD-01…03, AUD-01, LO-01, QA-01 | Canto I pack, IDs, string tables | The pack ID registry has one owner. New sounds go to AUD-00. |
+| Production | BE-01…04, RL-01…04, LD-01…02, NAR-02, LOC-01, ART-03…06, GD-01…03, AUD-01, LO-01, QA-01 | Canto I pack, IDs, string tables | The pack ID registry has one owner. New sounds go to AUD-00. |
 | Integration | INT-01 → INT-02 → QA-02 → GATE | — | Integration owner role |
 
 ## 6. Integration checkpoints
 
 | Checkpoint | Upstream | Result | Tests | Failure/recovery |
 |-----------|----------|--------|-------|------------------|
-| [#113](https://github.com/TronkIshere/Luna-Dust/issues/113) `P6-INT-01` Content | 19 production issues | Canto I playable from the cliff to the ending, beats in order, in EN and VI | Playthrough + beat checklist + content inventory + suites | Cut order if content can't converge |
+| [#113](https://github.com/TronkIshere/Luna-Dust/issues/113) `P6-INT-01` Content | 23 production issues | Canto I playable from the cliff to the ending, beats in order, in EN and VI | Playthrough + beat checklist + content inventory + suites | Cut order if content can't converge |
 | [#114](https://github.com/TronkIshere/Luna-Dust/issues/114) `P6-INT-02` IP-4b | INT-01, LO-01 | Server-activated pack, real-save migration, WD modifier on a Canto I region | Activation/version, migration, risk preview | Block release until it passes |
 
 ## 7. Testing strategy

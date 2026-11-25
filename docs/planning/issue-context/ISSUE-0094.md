@@ -123,6 +123,14 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 | 6 | No endpoint returns hidden fields (automated scan of responses) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
 | 7 | Test plan, executed results and evidence attached or linked | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
 
+### Solo, co-op and Sanctuary scope
+
+Extend online failure, authorization and reconciliation coverage to co-op, direct trade and bounty contracts, and verify that the solo path remains independent.
+
+- Test rejected command ownership, hidden information between encounters, stale orders, late reinforcement, deadline races and reconnect without timer reset.
+- Test trade with insufficient balance or capacity, stale item ownership, edited offers, disconnect and duplicate requests. Verify atomic results and zero ledger and inventory discrepancies.
+- Test ordinary split play, agreed extraction, reconnect within the allowed window, ineligible hunts, duplicate claims and repeat-pair farming. Verify a valid reward pays once.
+
 ## J. Test and validation strategy
 
 - The suite or study defined by this issue is the deliverable; its plan, raw output and evidence are attached.

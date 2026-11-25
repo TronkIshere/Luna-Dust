@@ -28,7 +28,7 @@
 
 ## 2. Canto I economy [A]
 
-A small, closed, server-side economy with no trading and no withdrawals.
+A small, closed, server-side economy with direct player trade in Sanctuary. Luna Dust (LD) and traded gear stay inside the game economy. Withdrawals are outside Canto I.
 
 **Sources of LD**
 - Contract completion + extraction (the main source). Partial reward for extraction without the objective. Nothing for a retreat or wipe.
@@ -53,6 +53,12 @@ A small, closed, server-side economy with no trading and no withdrawals.
 **Emission controls** (needed once LD can be traded, **[B]**): a weekly reward budget with a bounded multiplier locked at Embark, plus a per-account weekly earning band with rested carry-over. Drafted in archive v1 §6.
 
 ---
+
+### 2.1 Direct player trade [A]
+
+Players in the shared Sanctuary can barter eligible carried items or agree on an LD price. A sale transfers existing LD between accounts. Trade is available only in Sanctuary and uses server-verified ownership, item eligibility, inventory capacity and balance. A trade records both sides together in one committed operation. Active expedition gear and bound items cannot be traded.
+
+P5 validates this with two clients and reconciles balances and items after retries and disconnects. Limit eligible gear in the Canto I content pack and review reward, price and trade volume during P6–P7. See the [P5 two-client checkpoint](planning/phases/P5_ONLINE_BACKEND_FOUNDATION.md#61-two-client-online-play).
 
 ## 3. Items and equipment [A]
 
@@ -138,7 +144,7 @@ CONFIRMED direction: blockchain integration and a player-driven economy. Solana 
 - **Mint on demand ("Inscription"):** only veterans and Rare+ items, by player choice and for a fee. Most items never become NFTs.
 - **Locking:** minted assets are frozen on-chain while in an expedition, so they cannot be transferred to escape death or burning.
 - **Dead characters' NFTs are not burned.** They become permanent records with zero gameplay use. Whether they stay transferable: OQ-08.
-- **Marketplace (future):** only minted, available (not locked) assets can be listed. Whether player-to-player trading could exist off-chain, before or without NFTs, is open (OQ-42). Listed assets cannot change. A fee in LD, part of which is burned (a transfer to the treasury is not a burn).
+- **Marketplace (future):** only minted, available (not locked) assets can be listed in the proposed marketplace. Listed assets cannot change. A fee in LD, part of which is burned (a transfer to the treasury is not a burn). Direct in-game trade is specified in §2.1.
 - **Anti-buy-to-win:** region access is gated by company progress, not character level. Traded veterans may arrive as "strangers" for a few expeditions (OQ-09).
 
 ### 6.3 Token supply and allocation [B]

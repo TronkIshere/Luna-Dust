@@ -260,7 +260,19 @@ When the selected character is Fraying, Paranoid, or Haunted, some information s
 - Reward rates and death odds are never A/B tested. All players play by the same rules.
 - The full target tables and analytics list are in `archive/v1/BALANCING_AND_ANALYTICS.md`. Live monitoring is in LIVE_OPERATIONS §6.
 
-## 12. Future systems (not approved requirements)
+## 12. Online play and future systems
+
+### 12.1 Sanctuary and two-player expeditions [A]
+
+Sanctuary is a walkable shared town where players can meet, barter or sell eligible gear and form a pair for a campaign expedition. Each player moves one map avatar and commands their own two characters. A nearby pair enters a joint turn-based encounter with four characters total, within the four allied slots. Separated players fight independently with two characters each and can explore, regroup and share a later fight. The encounter roster is fixed at its start.
+
+Each co-op decision has 30 seconds. On expiry, the authority chooses one legal automatic action and the next decision gets a fresh timer. See the [P5 checkpoint](planning/phases/P5_ONLINE_BACKEND_FOUNDATION.md#61-two-client-online-play) for participation, reconnect and timeout rules.
+
+### 12.2 Bounty hunts [A]
+
+Sanctuary posts bounties for server-verified incidents such as extracting early after a partner requests assistance in a qualifying dungeon emergency. A hunter can earn in-game Luna Dust by defeating the wanted player in a designated hunt. Hunts are turn-based and carry no permanent character death or PvP item transfer. See [P5 bounty rules and acceptance](planning/phases/P5_ONLINE_BACKEND_FOUNDATION.md#62-abandonment-bounties).
+
+### 12.3 Future systems (not approved requirements)
 
 | System | Purpose | Level |
 |--------|---------|-------|
@@ -273,6 +285,6 @@ When the selected character is Fraying, Paranoid, or Haunted, some information s
 | Echoes (fallen characters return as enemies elsewhere) | Shared-world legend | B |
 | Daily shared-seed contract | Social comparison | B |
 | Guilds | Social | B/C |
-| Co-op expeditions | Multiplayer | C |
+| Multiplayer beyond two-player expeditions | Larger groups or modes | C |
 | Positional stealth validated by the server | Precision stealth | C |
-| PvP | — | **REJECTED** (unfair with permadeath and a tradable economy) |
+| Open or competitive PvP | — | **REJECTED** (unfair with permadeath and a tradable economy) |

@@ -188,7 +188,7 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 - **Soft dependencies:** none
 - **Can run in parallel with:** —
 - **Integration point:** —
-- **Downstream consumers (wait for this issue):** [#104](ISSUE-0104.md) `P6-DATA-01`, [#110](ISSUE-0110.md) `P6-GD-01`, [#111](ISSUE-0111.md) `P6-LO-01`, [#112](ISSUE-0112.md) `P6-QA-01`, [#287](ISSUE-0287.md) `P6-LOC-01`, [#290](ISSUE-0290.md) `P6-RL-04`, [#299](ISSUE-0299.md) `P6-GD-02`, [#300](ISSUE-0300.md) `P6-GD-03`
+- **Downstream consumers (wait for this issue):** [#104](ISSUE-0104.md) `P6-DATA-01`, [#110](ISSUE-0110.md) `P6-GD-01`, [#111](ISSUE-0111.md) `P6-LO-01`, [#112](ISSUE-0112.md) `P6-QA-01`, [#287](ISSUE-0287.md) `P6-LOC-01`, [#290](ISSUE-0290.md) `P6-RL-04`, [#299](ISSUE-0299.md) `P6-GD-02`, [#300](ISSUE-0300.md) `P6-GD-03`, [#307](ISSUE-0307.md) `P6-BE-01`
 - **Readiness at generation:** NOT READY — 4 hard prerequisite(s) open: #100, #101, #285, #286.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 

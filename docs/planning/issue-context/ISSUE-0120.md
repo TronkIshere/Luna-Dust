@@ -118,6 +118,12 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 | 3 | Net supply change per session is reported and reviewed by the economy owner | Review / sign-off by the named role | Linked review or comment from that role | An explicit approval from the named role (not the implementer) |
 | 4 | Test plan, executed results and evidence attached or linked | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
 
+### Solo, co-op and Sanctuary scope
+
+Include direct LD sales and bounty payouts in Canto I ledger and economy simulations.
+
+- Separate LD transferred by sales from bounty disbursements, rewards and sinks in the reconciliation report. Verify the configured bounty cap and budget, repeat-pair limits and absence of duplicate inventory or LD movements.
+
 ## J. Test and validation strategy
 
 - The suite or study defined by this issue is the deliverable; its plan, raw output and evidence are attached.

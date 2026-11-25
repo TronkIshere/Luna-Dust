@@ -447,6 +447,10 @@ flowchart TD
     P6_GD_02["#299 P6-GD-02"]
     P6_GD_03["#300 P6-GD-03"]
     P6_AUD_00["#301 P6-AUD-00"]
+    P6_BE_01["#307 P6-BE-01"]
+    P6_BE_02["#308 P6-BE-02"]
+    P6_BE_03["#309 P6-BE-03"]
+    P6_BE_04["#310 P6-BE-04"]
     P4_GATE_01["↗ #78 P4-GATE-01"] --> P6_DEC_01
     P0_GATE_01["↗ #7 P0-GATE-01"] --> P6_DEC_32
     P4_GATE_01["↗ #78 P4-GATE-01"] --> P6_GATE_ENTRY
@@ -494,6 +498,10 @@ flowchart TD
     P6_ART_07["#298 P6-ART-07"] --> P6_INT_01
     P6_GD_02["#299 P6-GD-02"] --> P6_INT_01
     P6_GD_03["#300 P6-GD-03"] --> P6_INT_01
+    P6_BE_01["#307 P6-BE-01"] --> P6_INT_01
+    P6_BE_02["#308 P6-BE-02"] --> P6_INT_01
+    P6_BE_03["#309 P6-BE-03"] --> P6_INT_01
+    P6_BE_04["#310 P6-BE-04"] --> P6_INT_01
     P6_INT_01["#113 P6-INT-01"] --> P6_INT_02
     P6_LO_01["#111 P6-LO-01"] --> P6_INT_02
     P6_INT_02["#114 P6-INT-02"] --> P6_QA_02
@@ -509,6 +517,7 @@ flowchart TD
     P6_DEC_38["#285 P6-DEC-38"] --> P6_RL_03
     P6_GATE_ENTRY["#102 P6-GATE-ENTRY"] --> P6_RL_04
     P6_DEC_38["#285 P6-DEC-38"] --> P6_RL_04
+    P6_BE_03["#309 P6-BE-03"] --> P6_RL_04
     P6_DATA_01["#104 P6-DATA-01"] --> P6_LD_02
     P6_NAR_01["#103 P6-NAR-01"] --> P6_LD_02
     P6_RL_02["#288 P6-RL-02"] --> P6_LD_02
@@ -532,6 +541,11 @@ flowchart TD
     P6_DEC_43["#286 P6-DEC-43"] --> P6_GD_03
     P6_RL_03["#289 P6-RL-03"] --> P6_GD_03
     P6_DEC_01["#100 P6-DEC-01"] --> P6_AUD_00
+    P6_GATE_ENTRY["#102 P6-GATE-ENTRY"] --> P6_BE_01
+    P6_BE_01["#307 P6-BE-01"] --> P6_BE_02
+    P6_RL_03["#289 P6-RL-03"] --> P6_BE_02
+    P6_BE_01["#307 P6-BE-01"] --> P6_BE_03
+    P6_BE_03["#309 P6-BE-03"] --> P6_BE_04
 ```
 
 ## P7 — Canto I Hardening and Release

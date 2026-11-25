@@ -57,6 +57,8 @@ QA-01, QA-02, QA-03 and QA-04 start together after P6. OPS-01 can start once P5 
 
 ## 7. Testing strategy
 
+Include two-client regression coverage on the release candidate for the shared Sanctuary, direct trade and co-op expeditions. Exercise concurrent offers, retries and disconnects, ledger and inventory reconciliation, timer races, reconnect to separate encounters, and solo play. Use the [P5 acceptance flow](P5_ONLINE_BACKEND_FOUNDATION.md#61-two-client-online-play) with production content. Repeat the [bounty payout and ineligibility checks](P5_ONLINE_BACKEND_FOUNDATION.md#62-abandonment-bounties) against the release ledger.
+
 - Full regression: functional, integration, determinism, contract, migration, E2E.
 - Security review and dependency scan.
 - Load tests at 2× expected concurrency.

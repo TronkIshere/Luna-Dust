@@ -169,7 +169,7 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 |---|---|---|---|---|
 | 1 | 20–25 items validate, each with EN and VI lore (test) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
 | 2 | Schema change is versioned and old saves migrate (test) | Measurement against the stated threshold | Measurement output or report table with raw numbers and the method | Measured value meets the threshold exactly as worded |
-| 3 | Trade eligibility follows the content flag (test) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 3 | Every item carries a trade-eligibility flag that P6-BE-02 honours (validation) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
 | 4 | Automated tests for the new behaviour pass in CI (link) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
 
 ## J. Test and validation strategy
@@ -178,7 +178,7 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 - Regression: existing suites stay green (a PR that turns a green suite red is reverted or fixed first).
 - Golden replays (same seed + command log → identical state hash) on Windows and Linux.
 - Determinism and property (invariant) tests; under ADR-01 option B, conformance vectors for every new rule.
-- **Tests/measurements named by the AC:** 20–25 items validate, each with EN and VI lore (test) · Schema change is versioned and old saves migrate (test) · Trade eligibility follows the content flag (test)
+- **Tests/measurements named by the AC:** 20–25 items validate, each with EN and VI lore (test) · Schema change is versioned and old saves migrate (test)
 - **Commands:** not yet defined in the repository. CI is created by #5 `P0-ENV-03`; build/test commands arrive with #40 (Godot), #45 (rules), #82 (backend). Record the exact commands and outputs in §M.
 - **Expected artifacts:** CI run links, reports/recordings named in §I, attached to the issue or PR.
 
@@ -188,7 +188,7 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 - **Soft dependencies:** none
 - **Can run in parallel with:** —
 - **Integration point:** [#113](ISSUE-0113.md) `P6-INT-01`
-- **Downstream consumers (wait for this issue):** [#113](ISSUE-0113.md) `P6-INT-01`, [#297](ISSUE-0297.md) `P6-ART-06`, [#300](ISSUE-0300.md) `P6-GD-03`
+- **Downstream consumers (wait for this issue):** [#113](ISSUE-0113.md) `P6-INT-01`, [#297](ISSUE-0297.md) `P6-ART-06`, [#300](ISSUE-0300.md) `P6-GD-03`, [#308](ISSUE-0308.md) `P6-BE-02`
 - **Readiness at generation:** NOT READY — 3 hard prerequisite(s) open: #103, #104, #285.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 

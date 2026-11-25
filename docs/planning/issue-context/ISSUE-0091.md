@@ -163,6 +163,14 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 | 8 | Error cases produce documented errors rather than silent failure (tests list them) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
 | 9 | Contract compatibility verified (contract tests green) wherever a shared contract is touched | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
 
+### Solo, co-op and Sanctuary scope
+
+Implement Sanctuary direct barter and LD sales, settle expedition results against the correct accounts, and record and pay eligible bounty contracts through the existing ledger and ownership layer.
+
+- Trade checks confirmation, ownership, capacity, balance and item locks. An edited offer clears both confirmations. Ownership, any required unequip and LD transfer commit together, with consistent results after cancellation, disconnect, retries or races.
+- Shared and separate encounter results settle once per player account with no duplicated loot, rewards or losses.
+- One verified abandonment event opens at most one contract. Only an eligible hunt victory can pay a capped LD reward from the bounty budget, once per contract. Reject duplicate and ineligible claims and enforce repeat-pair limits. Hunts preserve characters and gear.
+
 ## J. Test and validation strategy
 
 - Unit tests for every new rule, formula or branch named in the AC.

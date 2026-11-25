@@ -2,7 +2,7 @@
 
 > One execution-context document per GitHub issue. GitHub is the source of truth for status and dependencies; the context document holds the technical handoff. Rebuild with `python scripts/planning/issue_context.py index`. Workflow: [ISSUE_CONTEXT_WORKFLOW.md](../execution/ISSUE_CONTEXT_WORKFLOW.md). Session start: [CLAUDE_SESSION_STARTUP.md](../execution/CLAUDE_SESSION_STARTUP.md). Project facts: [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md).
 
-**169 context documents.** "GitHub" is the issue state when the index was built; "Handoff" is §M Status in the context document.
+**173 context documents.** "GitHub" is the issue state when the index was built; "Handoff" is §M Status in the context document.
 
 | # | Key | Title | Phase | Type | Context | GitHub | Handoff |
 |---|---|---|---|---|---|---|---|
@@ -175,3 +175,7 @@
 | [#300](https://github.com/TronkIshere/Luna-Dust/issues/300) | `P6-GD-03` | Combat and inventory presentation — side-view stage, decision bar with expression portrait, markers, item inspect with lore | P6 | implementation | [ISSUE-0300.md](ISSUE-0300.md) | OPEN | NOT STARTED |
 | [#301](https://github.com/TronkIshere/Luna-Dust/issues/301) | `P6-AUD-00` | Canto I audio list — every music, ambience and sound effect needed, kept current as production proceeds | P6 | content | [ISSUE-0301.md](ISSUE-0301.md) | OPEN | NOT STARTED |
 | [#306](https://github.com/TronkIshere/Luna-Dust/issues/306) | `P7-QA-06` | Human new-player data owed for Canto I — prologue (5) and full playthrough (≥ 8) | P7 | testing | [ISSUE-0306.md](ISSUE-0306.md) | OPEN | NOT STARTED |
+| [#307](https://github.com/TronkIshere/Luna-Dust/issues/307) | `P6-BE-01` | Shared Sanctuary — authoritative presence, avatars, invitations and the solo path (deferred from P5 §6.1) | P6 | implementation | [ISSUE-0307.md](ISSUE-0307.md) | OPEN | NOT STARTED |
+| [#308](https://github.com/TronkIshere/Luna-Dust/issues/308) | `P6-BE-02` | Direct trade in Sanctuary — barter and LD sales with atomic server commit (deferred from P5 §6.1) | P6 | implementation | [ISSUE-0308.md](ISSUE-0308.md) | OPEN | NOT STARTED |
+| [#309](https://github.com/TronkIshere/Luna-Dust/issues/309) | `P6-BE-03` | Two-player expedition — joint and separate encounters, four-slot rosters, 30-second co-op turns (deferred from P5 §6.1) | P6 | implementation | [ISSUE-0309.md](ISSUE-0309.md) | OPEN | NOT STARTED |
+| [#310](https://github.com/TronkIshere/Luna-Dust/issues/310) | `P6-BE-04` | Abandonment bounties and designated hunts — verified events, bounty board, capped one-time rewards (deferred from P5 §6.2) | P6 | implementation | [ISSUE-0310.md](ISSUE-0310.md) | OPEN | NOT STARTED |

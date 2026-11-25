@@ -122,6 +122,12 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 | 3 | Flaky tests are fixed or quarantined with an issue (list attached) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
 | 4 | Test plan, executed results and evidence attached or linked | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
 
+### Solo, co-op and Sanctuary scope
+
+Include solo, two-client co-op, direct trade and bounty regressions in the release-candidate pipeline.
+
+- The release-candidate report includes independent solo progression, co-op split and regroup with reconnect and timeout, atomic trade, bounty eligibility and rejection of duplicate payout.
+
 ## J. Test and validation strategy
 
 - The suite or study defined by this issue is the deliverable; its plan, raw output and evidence are attached.

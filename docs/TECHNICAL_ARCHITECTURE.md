@@ -111,6 +111,8 @@ Goal: future Cantos can be added **without rewriting core systems or breaking sa
 
 ## 6. API and communication [A]
 
+The [P5 two-client checkpoint](planning/phases/P5_ONLINE_BACKEND_FOUNDATION.md#61-two-client-online-play) adds shared Sanctuary presence, two-player expeditions and direct trades. Under ADR-01, Java owns movement state, encounter membership, character command ownership and turn deadlines. Godot renders each player's authorized view and submits intents. ADR-09 must cover ordered updates and reconnect to the correct encounter and deadline. ADR-06 and ADR-07 part 2 must cover atomic trade, inventory locks and retries of trades and per-account expedition settlement. Evaluate the new messages at P5 contract design.
+
 - **REST/JSON** for everything request/response. A **WebSocket** for server push only (event announcements, notifications) is not required for Canto I. It is added with live events. Turn-based play needs no real-time channel.
 - **Expedition commands:** `POST /expeditions/{id}/commands {seq, command}`. Duplicate `seq` → returns the stored result. A gap → `409` with the current `last_seq`. Processing holds a row lock, applies or validates the command with the authoritative rules, appends to the log, and commits.
 - Other mutations carry an `Idempotency-Key` (1–128 characters, scoped per account and operation, kept 7 days). A duplicate returns the stored response; the same key with a different request is `422 idempotency_key_reused`.

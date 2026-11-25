@@ -71,6 +71,10 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 | #298 `P6-ART-07` Canto I front-end art — logo, title key art, loading illustrations and the UI kit | Integration dependency | A front end that sets the tone before the first step. | [ISSUE-0298.md](ISSUE-0298.md) | OPEN |
 | #299 `P6-GD-02` Front-end screens — title and main menu, loading screen, Settings and credits | Integration dependency | A complete, polished front end in both languages. | [ISSUE-0299.md](ISSUE-0299.md) | OPEN |
 | #300 `P6-GD-03` Combat and inventory presentation — side-view stage, decision bar with expression portrait, markers, item inspect with lore | Integration dependency | The combat and inventory screens match the presentation spec. | [ISSUE-0300.md](ISSUE-0300.md) | OPEN |
+| #307 `P6-BE-01` Shared Sanctuary — authoritative presence, avatars, invitations and the solo path (deferred from P5 §6.1) | Integration dependency | Two Godot clients share the Sanctuary through the Java backend, and a solo player still completes the campaign alone. | [ISSUE-0307.md](ISSUE-0307.md) | OPEN |
+| #308 `P6-BE-02` Direct trade in Sanctuary — barter and LD sales with atomic server commit (deferred from P5 §6.1) | Integration dependency | Trades commit exactly once, or not at all, under every failure. | [ISSUE-0308.md](ISSUE-0308.md) | OPEN |
+| #309 `P6-BE-03` Two-player expedition — joint and separate encounters, four-slot rosters, 30-second co-op turns (deferred from P5 §6.1) | Integration dependency | Paired campaign expeditions run end to end on the server, with fair deadlines and correct settlement per account. | [ISSUE-0309.md](ISSUE-0309.md) | OPEN |
+| #310 `P6-BE-04` Abandonment bounties and designated hunts — verified events, bounty board, capped one-time rewards (deferred from P5 §6.2) | Integration dependency | Bounties open only from verified abandonment and pay once. | [ISSUE-0310.md](ISSUE-0310.md) | OPEN |
 
 #### #105 `P6-RL-01`
 
@@ -205,6 +209,34 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 - **Decisions/contracts it establishes:** Final interfaces and contracts recorded in its context §M, plus its merged code.
 - **Check before starting:** #300 is CLOSED with accepted evidence; [ISSUE-0300.md](ISSUE-0300.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
 
+#### #307 `P6-BE-01`
+
+- **Why required:** An upstream component that this integration combines.
+- **Outputs needed:** Server and client changes, contract update, tests
+- **Decisions/contracts it establishes:** Final interfaces and contracts recorded in its context §M, plus its merged code.
+- **Check before starting:** #307 is CLOSED with accepted evidence; [ISSUE-0307.md](ISSUE-0307.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
+
+#### #308 `P6-BE-02`
+
+- **Why required:** An upstream component that this integration combines.
+- **Outputs needed:** Server and client changes, ledger entries, tests
+- **Decisions/contracts it establishes:** Final interfaces and contracts recorded in its context §M, plus its merged code.
+- **Check before starting:** #308 is CLOSED with accepted evidence; [ISSUE-0308.md](ISSUE-0308.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
+
+#### #309 `P6-BE-03`
+
+- **Why required:** An upstream component that this integration combines.
+- **Outputs needed:** Server, rules and client changes, contract update, tests
+- **Decisions/contracts it establishes:** Final interfaces and contracts recorded in its context §M, plus its merged code.
+- **Check before starting:** #309 is CLOSED with accepted evidence; [ISSUE-0309.md](ISSUE-0309.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
+
+#### #310 `P6-BE-04`
+
+- **Why required:** An upstream component that this integration combines.
+- **Outputs needed:** Server and client changes, tests
+- **Decisions/contracts it establishes:** Final interfaces and contracts recorded in its context §M, plus its merged code.
+- **Check before starting:** #310 is CLOSED with accepted evidence; [ISSUE-0310.md](ISSUE-0310.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
+
 ## E. Current technical state
 
 Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
@@ -224,7 +256,7 @@ Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the p
 - Canonical content is authored and approved by the team (C-12, D-32).
 - Released content IDs are never deleted or reused; saves are never invalidated.
 
-**Integration contract:** this issue combines the outputs of [#105](ISSUE-0105.md) `P6-RL-01`, [#106](ISSUE-0106.md) `P6-LD-01`, [#107](ISSUE-0107.md) `P6-ART-01`, [#108](ISSUE-0108.md) `P6-AUD-01`, [#109](ISSUE-0109.md) `P6-NAR-02`, [#110](ISSUE-0110.md) `P6-GD-01`, [#287](ISSUE-0287.md) `P6-LOC-01`, [#288](ISSUE-0288.md) `P6-RL-02`, [#289](ISSUE-0289.md) `P6-RL-03`, [#290](ISSUE-0290.md) `P6-RL-04`, [#291](ISSUE-0291.md) `P6-LD-02`, [#293](ISSUE-0293.md) `P6-ART-02`, [#294](ISSUE-0294.md) `P6-ART-03`, [#295](ISSUE-0295.md) `P6-ART-04`, [#296](ISSUE-0296.md) `P6-ART-05`, [#297](ISSUE-0297.md) `P6-ART-06`, [#298](ISSUE-0298.md) `P6-ART-07`, [#299](ISSUE-0299.md) `P6-GD-02`, [#300](ISSUE-0300.md) `P6-GD-03`. Two completed issues are not assumed compatible: list each upstream interface from its §M, verify data/event flow across each boundary, and if contracts conflict, fix the owning side via a change note — never patch around it inside the integration.
+**Integration contract:** this issue combines the outputs of [#105](ISSUE-0105.md) `P6-RL-01`, [#106](ISSUE-0106.md) `P6-LD-01`, [#107](ISSUE-0107.md) `P6-ART-01`, [#108](ISSUE-0108.md) `P6-AUD-01`, [#109](ISSUE-0109.md) `P6-NAR-02`, [#110](ISSUE-0110.md) `P6-GD-01`, [#287](ISSUE-0287.md) `P6-LOC-01`, [#288](ISSUE-0288.md) `P6-RL-02`, [#289](ISSUE-0289.md) `P6-RL-03`, [#290](ISSUE-0290.md) `P6-RL-04`, [#291](ISSUE-0291.md) `P6-LD-02`, [#293](ISSUE-0293.md) `P6-ART-02`, [#294](ISSUE-0294.md) `P6-ART-03`, [#295](ISSUE-0295.md) `P6-ART-04`, [#296](ISSUE-0296.md) `P6-ART-05`, [#297](ISSUE-0297.md) `P6-ART-06`, [#298](ISSUE-0298.md) `P6-ART-07`, [#299](ISSUE-0299.md) `P6-GD-02`, [#300](ISSUE-0300.md) `P6-GD-03`, [#307](ISSUE-0307.md) `P6-BE-01`, [#308](ISSUE-0308.md) `P6-BE-02`, [#309](ISSUE-0309.md) `P6-BE-03`, [#310](ISSUE-0310.md) `P6-BE-04`. Two completed issues are not assumed compatible: list each upstream interface from its §M, verify data/event flow across each boundary, and if contracts conflict, fix the owning side via a change note — never patch around it inside the integration.
 
 ## G. Execution instructions
 
@@ -274,12 +306,12 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#105](ISSUE-0105.md) `P6-RL-01` (OPEN), [#106](ISSUE-0106.md) `P6-LD-01` (OPEN), [#107](ISSUE-0107.md) `P6-ART-01` (OPEN), [#108](ISSUE-0108.md) `P6-AUD-01` (OPEN), [#109](ISSUE-0109.md) `P6-NAR-02` (OPEN), [#110](ISSUE-0110.md) `P6-GD-01` (OPEN), [#287](ISSUE-0287.md) `P6-LOC-01` (OPEN), [#288](ISSUE-0288.md) `P6-RL-02` (OPEN), [#289](ISSUE-0289.md) `P6-RL-03` (OPEN), [#290](ISSUE-0290.md) `P6-RL-04` (OPEN), [#291](ISSUE-0291.md) `P6-LD-02` (OPEN), [#293](ISSUE-0293.md) `P6-ART-02` (OPEN), [#294](ISSUE-0294.md) `P6-ART-03` (OPEN), [#295](ISSUE-0295.md) `P6-ART-04` (OPEN), [#296](ISSUE-0296.md) `P6-ART-05` (OPEN), [#297](ISSUE-0297.md) `P6-ART-06` (OPEN), [#298](ISSUE-0298.md) `P6-ART-07` (OPEN), [#299](ISSUE-0299.md) `P6-GD-02` (OPEN), [#300](ISSUE-0300.md) `P6-GD-03` (OPEN)
+- **Hard blockers:** [#105](ISSUE-0105.md) `P6-RL-01` (OPEN), [#106](ISSUE-0106.md) `P6-LD-01` (OPEN), [#107](ISSUE-0107.md) `P6-ART-01` (OPEN), [#108](ISSUE-0108.md) `P6-AUD-01` (OPEN), [#109](ISSUE-0109.md) `P6-NAR-02` (OPEN), [#110](ISSUE-0110.md) `P6-GD-01` (OPEN), [#287](ISSUE-0287.md) `P6-LOC-01` (OPEN), [#288](ISSUE-0288.md) `P6-RL-02` (OPEN), [#289](ISSUE-0289.md) `P6-RL-03` (OPEN), [#290](ISSUE-0290.md) `P6-RL-04` (OPEN), [#291](ISSUE-0291.md) `P6-LD-02` (OPEN), [#293](ISSUE-0293.md) `P6-ART-02` (OPEN), [#294](ISSUE-0294.md) `P6-ART-03` (OPEN), [#295](ISSUE-0295.md) `P6-ART-04` (OPEN), [#296](ISSUE-0296.md) `P6-ART-05` (OPEN), [#297](ISSUE-0297.md) `P6-ART-06` (OPEN), [#298](ISSUE-0298.md) `P6-ART-07` (OPEN), [#299](ISSUE-0299.md) `P6-GD-02` (OPEN), [#300](ISSUE-0300.md) `P6-GD-03` (OPEN), [#307](ISSUE-0307.md) `P6-BE-01` (OPEN), [#308](ISSUE-0308.md) `P6-BE-02` (OPEN), [#309](ISSUE-0309.md) `P6-BE-03` (OPEN), [#310](ISSUE-0310.md) `P6-BE-04` (OPEN)
 - **Soft dependencies:** none
 - **Can run in parallel with:** —
 - **Integration point:** [#114](ISSUE-0114.md) `P6-INT-02`
 - **Downstream consumers (wait for this issue):** [#114](ISSUE-0114.md) `P6-INT-02`
-- **Readiness at generation:** NOT READY — 19 hard prerequisite(s) open: #105, #106, #107, #108, #109, #110, #287, #288, #289, #290, #291, #293, #294, #295, #296, #297, #298, #299, #300.
+- **Readiness at generation:** NOT READY — 23 hard prerequisite(s) open: #105, #106, #107, #108, #109, #110, #287, #288, #289, #290, #291, #293, #294, #295, #296, #297, #298, #299, #300, #307, #308, #309, #310.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done

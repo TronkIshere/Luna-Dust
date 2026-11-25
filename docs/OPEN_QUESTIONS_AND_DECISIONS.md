@@ -88,7 +88,7 @@ ADR-03 format and projection were approved on 2026-11-23. The [contract v0](../c
 | OQ-05 | Distribution (some storefronts prohibit blockchain games) | Verify current policies | Evidence point: before any storefront commitment |
 | OQ-36 | Canto release cadence | After Canto I telemetry | Evidence point: P8 |
 | OQ-38 | One global world state or shards | One global world with regional variables | Evidence point: P8 (Canto I needs one variable) |
-| OQ-42 | Player trading off-chain, before or without NFTs? | Direction 2026-11-25: off-chain in-game marketplace first, NFT bridge later ([approval](https://github.com/TronkIshere/Luna-Dust/issues/135#issuecomment-7167381477)); systems wait until gameplay and the Solana module are stable | Evidence point: P9 / future G3 · [P9 findings](#oq-08-oq-09-oq-10-and-oq-42-p9-findings) |
+| OQ-42 | Player trading off-chain, before or without NFTs? | Direct barter and in-game LD sales in Sanctuary: resolved by the owner, built in P6 (`P6-BE-02`, deferred from P5). Public listings: direction 2026-11-25, off-chain in-game marketplace first, NFT bridge later ([approval](https://github.com/TronkIshere/Luna-Dust/issues/135#issuecomment-7167381477)); those systems wait until gameplay and the Solana module are stable | Barter: P6 ([P5 two-client checkpoint](planning/phases/P5_ONLINE_BACKEND_FOUNDATION.md#61-two-client-online-play) spec). Listings: P9 / future G3 · [P9 findings](#oq-08-oq-09-oq-10-and-oq-42-p9-findings) |
 | OQ-08 | Dead characters' NFTs transferable? | Transferable, zero use | Deferred · [P9 findings](#oq-08-oq-09-oq-10-and-oq-42-p9-findings) |
 | OQ-09 | "Stranger" penalty for traded veterans | Yes, briefly | Deferred · [P9 findings](#oq-08-oq-09-oq-10-and-oq-42-p9-findings) |
 | OQ-10 | Bound Dust vs. single currency | A non-tradable credit | Deferred · [P9 findings](#oq-08-oq-09-oq-10-and-oq-42-p9-findings) |
@@ -176,7 +176,7 @@ Mainnet token launch · token supply and allocation · large-scale economy simul
 | NPC buyback of loot | A farmable faucet |
 | A second token, dungeon marks, settlement vouchers | Fragmentation. Violates C-2. |
 | Paid random packs | Gambling risk |
-| Competitive PvP | Unfair with permadeath and a traded economy |
+| Open or competitive PvP | Unfair with permadeath and a traded economy. [Bounty hunts](planning/phases/P5_ONLINE_BACKEND_FOUNDATION.md#62-abandonment-bounties) are limited turn-based encounters that preserve characters and gear. |
 | History/renown granting stats | Inflation |
 | Unchecked duplication of critical rules across languages | Divergence risk for death and burns. Any multi-implementation option (ADR-01 B) **requires** a shared specification and conformance tests. |
 | Pay to skip time | Pay-to-win |
@@ -203,7 +203,7 @@ Mainnet token launch · token supply and allocation · large-scale economy simul
 | R-20 | `world_events`/WebSocket listed as Canto I infrastructure | Post-launch |
 | R-21 | G1 needed prototype logging | Local play logs added |
 | R-22 | Dangling shared-seed contract pointer | Removed |
-| R-23 | C-8 vs. NFT-only trading | OQ-42 |
+| R-23 | C-8 vs. NFT-only trading | OQ-42 permits direct in-game trade. NFT marketplace listings are a separate future feature. |
 | R-24 | The Phase Breakdown assumed ADR-01 option A (Java-only rules, thin client) in P2–P5 | P2–P5 made architecture-neutral. Comparative E-07 added. ADR-01/05 kept open. |
 | R-25 | All Solana learning postponed to P9 | Source-code research and standalone spikes (E-12…E-14) in P1. P9 = complete simulated module. |
 | R-26 | Godot RPG-system research narrowed to Java projects | R-2 covers Godot RPG systems regardless of ADR-01. E-01…E-05 added. |
