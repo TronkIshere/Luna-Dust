@@ -34,6 +34,11 @@ public class SequencedCommands {
     }
 
     public StoredResponse apply(String type, String id, long seq, String commandJson, Supplier<StoredResponse> effect) {
+        return apply(type, id, seq, effect, () -> commandJson);
+    }
+
+    /** As above, but the logged command is produced after the effect (for data the effect decides, such as a version). */
+    public StoredResponse apply(String type, String id, long seq, Supplier<StoredResponse> effect, Supplier<String> logged) {
         if (seq < 1) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "invalid_request", "seq must be a positive integer.");
         }
@@ -59,7 +64,7 @@ public class SequencedCommands {
                     INSERT INTO command_log (resource_type, resource_id, seq, command, response)
                     VALUES (?, ?, ?, ?::jsonb, jsonb_build_object('status', ?, 'body', ?::jsonb))
                     RETURNING (response->'body')::text""")
-                    .params(type, id, seq, commandJson, response.status(), response.body()).query(String.class).single();
+                    .params(type, id, seq, logged.get(), response.status(), response.body()).query(String.class).single();
             jdbc.sql("UPDATE sequenced_resources SET last_seq = ? WHERE resource_type = ? AND resource_id = ?")
                     .params(seq, type, id).update();
             return new StoredResponse(response.status(), stored);

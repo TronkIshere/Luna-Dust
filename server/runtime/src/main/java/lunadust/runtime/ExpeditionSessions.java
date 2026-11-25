@@ -36,8 +36,8 @@ import static lunadust.runtime.SessionAuthority.requestId;
 
 /** Composes the exploration and ranked authorities for one continuous local expedition. */
 final class ExpeditionSessions {
-    private final ExpeditionContent content;
-    private final RankedSessions ranked;
+    private ExpeditionContent content;
+    private RankedSessions ranked;
     private final WireContract wire;
     private final SessionAuthority.ModifierSource modifier;
     private final IntSupplier seeds;
@@ -66,6 +66,18 @@ final class ExpeditionSessions {
         this.seeds = seeds;
         this.record = record;
         this.settlement = settlement;
+    }
+
+    /** True while any expedition has not reached its ending (its content is pinned until then). */
+    synchronized boolean hasActiveRun() {
+        return sessions.values().stream().anyMatch(run -> run.snapshot == null || run.snapshot.exploration().ending() == null);
+    }
+
+    /** Switches to another content version between expeditions (ADR-04 part 2); the company is kept. */
+    synchronized void use(ExpeditionContent next, RankedSessions nextRanked) {
+        if (hasActiveRun()) throw new IllegalStateException("Content is pinned while an expedition is active");
+        content = next;
+        ranked = nextRanked;
     }
 
     synchronized Map<String, Object> reply(Object payload) {

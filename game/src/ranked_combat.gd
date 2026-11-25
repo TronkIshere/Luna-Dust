@@ -271,7 +271,7 @@ func _command(command: Dictionary) -> void:
 			_room.reject_move()
 		_set_busy(false)
 		var code: String = error.get("reason", error.get("code", result.get("transport_error", "invalid_response")))
-		_fail("Rules request failed (%s)." % code)
+		_fail("This game version is out of date. Update to continue." if code == "update_required" else "Rules request failed (%s)." % code)
 		return
 	if int(response["revision"]) != _revision + 1:
 		if _room != null:
