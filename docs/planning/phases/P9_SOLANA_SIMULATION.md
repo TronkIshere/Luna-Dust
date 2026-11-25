@@ -79,3 +79,22 @@ ADR-10 final · port + outbox · mock adapter · local-validator adapter · wall
 ## 10. Phase closure
 
 [#144](https://github.com/TronkIshere/Luna-Dust/issues/144) `P9-GATE-01` accepted with IP-6 evidence, passing failure suites, the adapter-disabled regression, and the published gap analysis.
+
+### 10.1 Closure record — 2026-11-26
+
+**P9 = DONE.** The Project Owner accepted the gate on 2026-11-26 ([decision](https://github.com/TronkIshere/Luna-Dust/issues/144#issuecomment-7170505377), [evidence](https://github.com/TronkIshere/Luna-Dust/issues/144#issuecomment-7170407361)).
+
+| Exit criterion | Evidence | Disposition |
+|---|---|---|
+| IP-6 passes under injected failures | [#141](https://github.com/TronkIshere/Luna-Dust/issues/141): `Ip6FlowTest`, 40 settlements with crashes, duplicates and chain failures; one intent per settlement, on-chain balance equals landed rewards, game LD unaffected | Accepted |
+| Reconciliation detects mismatches | [#140](https://github.com/TronkIshere/Luna-Dust/issues/140): `ChainReconcilerTest` (injected mismatch, clean state, `not_landed`, unreadable chain) | Accepted |
+| Failure suites pass | [#142](https://github.com/TronkIshere/Luna-Dust/issues/142): 26/26 including a real local validator ([report](evidence/P9_SIMULATION_TESTS.md)) | Accepted |
+| Adapter-disabled regression passes | Every P9 PR's local validation ran with the chain off: full service suite, staging and online E2E; `ChainDisabledTest` | Accepted |
+| Nothing enabled in shipping builds | `luna.chain.enabled` defaults to false and no configuration sets it | Accepted |
+| Gap analysis published | [#143](https://github.com/TronkIshere/Luna-Dust/issues/143): [SOLANA_REAL_INTEGRATION_GAPS.md](../SOLANA_REAL_INTEGRATION_GAPS.md) | Accepted |
+
+**Accepted limitations.**
+- [#283](https://github.com/TronkIshere/Luna-Dust/issues/283) (weapon bridge and devnet marketplace) is deferred: it waits for the item-ownership model, after gameplay and the Solana module are stable.
+- The local validator run is manual; hosted CI is not used.
+- A sent transaction's expiry is held in memory (gap O3); `unknown` intents without an attempt ID need an operator.
+- Human G1 metrics stay owed before G2 ([#265](https://github.com/TronkIshere/Luna-Dust/issues/265)).
