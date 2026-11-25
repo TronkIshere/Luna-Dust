@@ -59,12 +59,12 @@ class BackendStepTest(unittest.TestCase):
     def test_healthy_staging_passes_and_is_torn_down(self):
         ok, commands = self.run_step('{"status":"UP","groups":["liveness","readiness"]}')
         self.assertTrue(ok)
-        self.assertEqual(commands[-1][-1], 'down')
+        self.assertEqual(commands[-1][-2:], ['down', '-v'])
 
     def test_unhealthy_staging_fails_and_is_still_torn_down(self):
         ok, commands = self.run_step('{"status":"DOWN"}')
         self.assertFalse(ok)
-        self.assertEqual(commands[-1][-1], 'down')
+        self.assertEqual(commands[-1][-2:], ['down', '-v'])
 
     def test_503_health_fails_at_once_and_is_torn_down(self):
         error = validate_local.urllib.error.HTTPError('u', 503, 'down', {}, io.BytesIO(b'{"status":"DOWN"}'))
@@ -73,7 +73,7 @@ class BackendStepTest(unittest.TestCase):
                 mock.patch.object(validate_local.urllib.request, 'urlopen', side_effect=error), \
                 mock.patch('builtins.print'):
             self.assertFalse(validate_local.backend_step())
-        self.assertEqual(commands[-1][-1], 'down')
+        self.assertEqual(commands[-1][-2:], ['down', '-v'])
 
     def test_failed_build_never_starts_staging(self):
         ok, commands = self.run_step('{"status":"UP"}', build_ok=False)

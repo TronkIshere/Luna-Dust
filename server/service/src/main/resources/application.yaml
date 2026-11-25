@@ -3,6 +3,13 @@
 spring:
   application:
     name: luna-dust-service
+  datasource:
+    url: ${LUNA_DB_URL:jdbc:postgresql://127.0.0.1:5432/luna_dev}
+    username: ${LUNA_DB_USER:luna}
+    password: ${LUNA_DB_PASSWORD:}  # no default: supplied by the environment
+  flyway:
+    out-of-order: false
+    validate-on-migrate: true
   mvc:
     problemdetails:
       enabled: true  # errors are application/problem+json, never the default HTML/JSON body
