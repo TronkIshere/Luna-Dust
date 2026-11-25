@@ -1,0 +1,83 @@
+package lunadust.server.expeditions;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import lunadust.content.ContentJson;
+import lunadust.server.audit.AuditLog;
+import lunadust.server.economy.Ledger;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Service;
+
+/**
+ * Projects an authoritative expedition receipt (GDD §9, computed by the rules) into persistent records (#91):
+ * the settlement row, Luna Dust through the ledger, Chronicle death entries and item burns. It runs inside the
+ * transaction of the command that ended the run, so a crash at any step rolls back every step and the retry of the
+ * same seq produces the same final state. Each record is keyed by (account, expedition), so it is written at most once.
+ */
+@Service
+public class Settlements {
+
+    /** Test hook for failure injection: throws after the named step. Production leaves it null. */
+    interface Faults {
+        void after(String step);
+    }
+
+    static final List<String> STEPS = List.of("ledger", "chronicle", "burns", "settlement", "audit");
+    static final String EMISSION = "system:luna-dust-emission";
+
+    private final JdbcClient jdbc;
+    private final Ledger ledger;
+    private final AuditLog audit;
+    Faults faults = step -> { };
+
+    public Settlements(JdbcClient jdbc, Ledger ledger, AuditLog audit) {
+        this.jdbc = jdbc;
+        this.ledger = ledger;
+        this.audit = audit;
+    }
+
+    /** Settles if {@code reply} ends an expedition (its view carries a settlement receipt); otherwise does nothing. */
+    public void project(long account, Map<?, ?> reply) {
+        if (!(reply.get("view") instanceof Map<?, ?> view) || !(view.get("settlement") instanceof Map<?, ?> receipt)) {
+            return;
+        }
+        String expedition = Objects.toString(reply.get("session_id"));
+        long dust = ((Number) receipt.get("dust_awarded")).longValue();
+        Long tx = null;
+        if (dust > 0) {
+            long emission = ledger.open(EMISSION, "system", null);
+            long player = ledger.open("player:" + account, "player", account);
+            tx = ledger.post("settlement:" + account + ":" + expedition, "expedition settlement",
+                    List.of(new Ledger.Leg(emission, -dust), new Ledger.Leg(player, dust)));
+        }
+        faults.after("ledger");
+        for (Object death : (List<?>) receipt.get("deaths")) {
+            Map<?, ?> row = (Map<?, ?>) death;
+            jdbc.sql("""
+                    INSERT INTO chronicle_entries (account_id, expedition_id, member_id, kind, entry)
+                    VALUES (?, ?, ?, 'death', ?::jsonb) ON CONFLICT DO NOTHING""")
+                    .params(account, expedition, row.get("member_id"), ContentJson.write(row)).update();
+        }
+        faults.after("chronicle");
+        for (Object burn : (List<?>) receipt.get("burns")) {
+            Map<?, ?> row = (Map<?, ?>) burn;
+            jdbc.sql("""
+                    INSERT INTO item_burns (account_id, expedition_id, item_id, template_id, source, quantity, member_id)
+                    VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING""")
+                    .params(account, expedition, row.get("item_id"), row.get("item"), row.get("source"),
+                            ((Number) row.get("quantity")).intValue(), row.get("member_id")).update();
+        }
+        faults.after("burns");
+        int inserted = jdbc.sql("""
+                INSERT INTO settlements (account_id, expedition_id, ending, dust_awarded, ledger_tx, receipt)
+                VALUES (?, ?, ?, ?, ?, ?::jsonb) ON CONFLICT DO NOTHING""")
+                .params(account, expedition, receipt.get("ending"), dust, tx, ContentJson.write(receipt)).update();
+        faults.after("settlement");
+        if (inserted == 1) {
+            audit.record(account, "expedition.settled", "expedition:" + expedition,
+                    "{\"ending\":\"" + receipt.get("ending") + "\",\"dust\":" + dust + "}");
+        }
+        faults.after("audit");
+    }
+}

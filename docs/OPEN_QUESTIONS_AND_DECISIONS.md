@@ -53,7 +53,7 @@ ADR-03 format and projection were approved on 2026-11-23. The [contract v0](../c
 | D-08 | Unsecured loot forfeited, not burned | Confirmed 2026-11-25 by the Project Owner at G1 ([#77](https://github.com/TronkIshere/Luna-Dust/issues/77#issuecomment-7158875052)) | Items, economy | |
 | D-13 | No NPC buyback of loot | Evidence point: P5 (economy) | Economy | |
 | D-14 | Cost-relative reward scaling | Evidence point: P4–P6 tuning | Economy | |
-| D-21 | Weeks advance per expedition | Evidence point: P3–P4 | Hub | |
+| D-21 | Weeks advance per expedition | Decided 2026-11-25 under [owner approval](https://github.com/TronkIshere/Luna-Dust/issues/91#issuecomment-7160407096): the Week advances by one when an expedition settles | Hub | Settled server-side by #91 |
 | D-26 | Deterministic per-action RNG | Decided 2026-11-23 by the Project Owner. Per-accepted-command xorshift32, integer arithmetic and ordered golden replay checks. [Approval](https://github.com/TronkIshere/Luna-Dust/issues/35#issuecomment-7107161704) | Rules layer | Commit-reveal/replay verifier **deferred** to the chain phase |
 | D-36 | 640×360, 16 px tiles, staged combat view | Evidence point: G0 (E-06) | Art | Final art direction is the team's |
 | D-35 | Daily allowance as Bound Dust (with OQ-10) | Deferred | Economy | Only once LD has trade value |
