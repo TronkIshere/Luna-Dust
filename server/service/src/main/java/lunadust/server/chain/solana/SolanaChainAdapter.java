@@ -90,14 +90,19 @@ public class SolanaChainAdapter implements BlockchainPort {
         }
         tx.setRecentBlockHash(String.valueOf(latest.get("blockhash")));
         tx.sign(authority);
-        String encoded = Base64.getEncoder().encodeToString(tx.serialize());
+        byte[] serialized = tx.serialize();
+        String encoded = Base64.getEncoder().encodeToString(serialized);
+        // One signer: the signature is bytes 1..64 (after the compact signature count); known before sending.
+        String signature = org.p2p.solanaj.utils.Base58.encode(java.util.Arrays.copyOfRange(serialized, 1, 65));
+        expiries.put(signature, ((Number) latest.get("lastValidBlockHeight")).longValue());
         try {
-            String signature = String.valueOf(rpc.call("sendTransaction", List.of(encoded,
-                    Map.of("encoding", "base64", "preflightCommitment", "confirmed"))));
-            expiries.put(signature, ((Number) latest.get("lastValidBlockHeight")).longValue());
+            rpc.call("sendTransaction", List.of(encoded, Map.of("encoding", "base64", "preflightCommitment", "confirmed")));
             return new Attempt(signature, Status.SUBMITTED);
         } catch (SolanaRpc.RpcError rejected) {
+            expiries.remove(signature);
             return new Attempt("rejected:" + intent.key(), Status.FAILED);  // preflight failed: nothing was broadcast
+        } catch (RuntimeException lost) {
+            throw new AmbiguousSubmit(signature, "send reply lost: " + lost.getMessage(), lost);  // may have landed
         }
     }
 

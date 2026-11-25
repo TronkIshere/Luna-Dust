@@ -20,7 +20,27 @@ public interface BlockchainPort {
     /** A submitted attempt: the chain-side identity (for Solana, the transaction signature) and its first status. */
     record Attempt(String id, Status status) {}
 
-    /** Submits an intent once. Throwing means the outcome is unknown (for example a timeout after sending). */
+    /**
+     * The transaction was signed and possibly sent, but the reply was lost. Its attempt ID (for Solana, the signature)
+     * is known, so its status can be looked up later instead of guessed.
+     */
+    final class AmbiguousSubmit extends RuntimeException {
+        private final String attemptId;
+
+        public AmbiguousSubmit(String attemptId, String message, Throwable cause) {
+            super(message, cause);
+            this.attemptId = attemptId;
+        }
+
+        public String attemptId() {
+            return attemptId;
+        }
+    }
+
+    /**
+     * Submits an intent once. {@link AmbiguousSubmit} means it may have been sent (status can be looked up); any other
+     * exception means the outcome is unknown and nothing identifies a sent transaction.
+     */
     Attempt submit(Intent intent);
 
     /** Observes a previous attempt. Throwing means the status could not be read now. */

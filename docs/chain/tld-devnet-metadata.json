@@ -1,0 +1,7 @@
+{
+  "name": "LunaDust (Devnet Test)",
+  "symbol": "tLD",
+  "description": "Test token for the Luna Dust devnet simulation (ADR-10). Test only, no value. Not a financial product; never redeemable.",
+  "image": "",
+  "external_url": "https://github.com/TronkIshere/Luna-Dust"
+}

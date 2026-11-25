@@ -2,7 +2,7 @@
 issue: 141
 key: P9-INT-01
 schema: 1
-generated: 2026-11-20
+generated: 2026-11-26
 -->
 # Issue #141 — P9-INT-01: execution context
 
@@ -20,7 +20,7 @@ generated: 2026-11-20
 | Type | integration |
 | Estimate | M (≤ 1.5 person-weeks) (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-11-20 (sections A–L) |
+| Context document | schema 1 · generated 2026-11-26 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
@@ -51,36 +51,36 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
-| #136 `P9-SOL-01` BlockchainPort interface and outbox integration in the Java backend (feature flag, default off) | Integration dependency | A port interface and outbox consumer framework behind a feature flag. | [ISSUE-0136.md](ISSUE-0136.md) | OPEN |
-| #137 `P9-SOL-02` Mock chain adapter with realistic lifecycle and failure injection | Integration dependency | A mock adapter simulating submitted→processed→confirmed→finalized plus drops, expiry and failures. | [ISSUE-0137.md](ISSUE-0137.md) | OPEN |
-| #140 `P9-SOL-05` Reconciliation job — game records vs. simulated chain state | Integration dependency | A job detecting and reporting mismatches. | [ISSUE-0140.md](ISSUE-0140.md) | OPEN |
+| #136 `P9-SOL-01` BlockchainPort interface and outbox integration in the Java backend (feature flag, default off) | Hard dependency | A port interface and outbox consumer framework behind a feature flag. | [ISSUE-0136.md](ISSUE-0136.md) | CLOSED |
+| #137 `P9-SOL-02` Mock chain adapter with realistic lifecycle and failure injection | Hard dependency | A mock adapter simulating submitted→processed→confirmed→finalized plus drops, expiry and failures. | [ISSUE-0137.md](ISSUE-0137.md) | CLOSED |
+| #140 `P9-SOL-05` Reconciliation job — game records vs. simulated chain state | Hard dependency | A job detecting and reporting mismatches. | [ISSUE-0140.md](ISSUE-0140.md) | CLOSED |
 
 #### #136 `P9-SOL-01`
 
-- **Why required:** An upstream component that this integration combines.
+- **Why required:** Produces an output this issue builds on.
 - **Outputs needed:** Port + outbox module + tests
 - **Decisions/contracts it establishes:** Final interfaces and contracts recorded in its context §M, plus its merged code.
 - **Check before starting:** #136 is CLOSED with accepted evidence; [ISSUE-0136.md](ISSUE-0136.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
 
 #### #137 `P9-SOL-02`
 
-- **Why required:** An upstream component that this integration combines.
+- **Why required:** Produces an output this issue builds on.
 - **Outputs needed:** Mock adapter + tests
 - **Decisions/contracts it establishes:** Final interfaces and contracts recorded in its context §M, plus its merged code.
 - **Check before starting:** #137 is CLOSED with accepted evidence; [ISSUE-0137.md](ISSUE-0137.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
 
 #### #140 `P9-SOL-05`
 
-- **Why required:** An upstream component that this integration combines.
+- **Why required:** Produces an output this issue builds on.
 - **Outputs needed:** Reconciliation job + tests
 - **Decisions/contracts it establishes:** Final interfaces and contracts recorded in its context §M, plus its merged code.
 - **Check before starting:** #140 is CLOSED with accepted evidence; [ISSUE-0140.md](ISSUE-0140.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
 
 ## E. Current technical state
 
-Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
-- **Repository:** no game code, Godot project, Java service, content files, contracts or CI exist yet; only `README.md`, `docs/` and `scripts/planning/`.
+- **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
 - **Known defects / limitations:** none recorded. Add them in §M.
 
@@ -139,12 +139,12 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#136](ISSUE-0136.md) `P9-SOL-01` (OPEN), [#137](ISSUE-0137.md) `P9-SOL-02` (OPEN), [#140](ISSUE-0140.md) `P9-SOL-05` (OPEN)
+- **Hard blockers:** [#136](ISSUE-0136.md) `P9-SOL-01` (CLOSED), [#137](ISSUE-0137.md) `P9-SOL-02` (CLOSED), [#140](ISSUE-0140.md) `P9-SOL-05` (CLOSED)
 - **Soft dependencies:** none
 - **Can run in parallel with:** —
 - **Integration point:** [#142](ISSUE-0142.md) `P9-QA-01`
-- **Downstream consumers (wait for this issue):** [#142](ISSUE-0142.md) `P9-QA-01`
-- **Readiness at generation:** NOT READY — 3 hard prerequisite(s) open: #136, #137, #140.
+- **Downstream consumers (wait for this issue):** [#142](ISSUE-0142.md) `P9-QA-01`, [#283](ISSUE-0283.md) `P9-SOL-06`
+- **Readiness at generation:** all hard prerequisites closed — confirm acceptance, then Ready.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done
@@ -165,22 +165,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `integration/141-p9-int-01`)
+- **Status:** IN REVIEW
+- **Started:** 2026-11-26
+- **Branch:** `integration/141-p9-int-01`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/4 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #136 open, #137 open, #140 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #136, #137, #140 are open. Do not create a branch.
+- **Work completed:** IP-6 core: settlement → outbox → chain → reconciliation driven by `Ip6FlowTest` (40 settlements with crashes, duplicate deliveries and mock failures). Lost send replies now carry the attempt ID (`BlockchainPort.AmbiguousSubmit`; Solana signature computed before sending) and reconciliation resolves them by status. Official devnet tLD mint created and minted to by the adapter. Bridge and marketplace split to #283.
+- **Files changed:** chain/{BlockchainPort, ChainOutboxWorker, ChainReconciler, MockChainAdapter}.java, chain/solana/SolanaChainAdapter.java; tests Ip6FlowTest, SolanaDevnetSmokeTest, MockChainAdapterTest; docs/chain/tld-devnet-metadata.json; DEVELOPMENT_ENVIRONMENT.md §4.7; ADR-10 consequences
+- **Tests run and results:** Full service suite PASS; `Ip6FlowTest`: runs=40 awarded=378 on-chain=189 == landed, 10 unknown resolved by status, 4 `not_landed` (never sent); `SolanaLocalValidatorTest` 2/2; `SolanaDevnetSmokeTest` mint 3 tLD FINALIZED (tx 2fZWX7oE…), balance 3
+- **AC status:** 4/4 verified (evidence in the PR)
+- **Final interfaces and contracts:** `BlockchainPort.AmbiguousSubmit(attemptId)`; no wire contract change
+- **Known limitations / remaining work:** Weapon bridge and devnet marketplace moved to #283 (waits for the item-ownership model). `unknown` intents without an attempt ID need an operator decision.
+- **Blockers:** —
+- **Decisions made during execution:** Scope: IP-6 core only, bridge and marketplace split to #283 (Project Owner choice, 2026-11-26). Devnet tLD mint `HVSSbCtMCoC5HGKp3V5ZoprjeSHVEMSAA1kjXVt2FB6i`.
+- **Downstream implications:** #142 can build failure-injection suites on `Ip6FlowTest` and `MockChainAdapter`; #283 depends on this PR.
+- **Next exact action:** Review and merge the PR, then start #142.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0136.md, ISSUE-0137.md, ISSUE-0140.md; the documents in §C
 
 ### Upstream change notices
@@ -191,4 +191,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-26 | Implemented IP-6 core, devnet tLD mint, split #283; validation run and PR opened. |

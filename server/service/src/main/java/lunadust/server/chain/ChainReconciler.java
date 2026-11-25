@@ -36,7 +36,7 @@ public class ChainReconciler {
         this.audit = audit;
     }
 
-    record Intent(String key, String kind, String status, String owner, String to, long amount) {}
+    record Intent(String key, String kind, String status, String owner, String to, long amount, boolean sent) {}
 
     @Scheduled(fixedDelayString = "${luna.chain.reconcile-ms:600000}", initialDelayString = "${luna.chain.reconcile-ms:600000}")
     public void scheduled() {
@@ -46,26 +46,34 @@ public class ChainReconciler {
     /** Runs one comparison and returns the stored report. */
     public Map<String, Object> reconcile() {
         String treasury = port.treasury();
+        List<String> resolved = resolveByAttempt();
         List<Intent> intents = jdbc.sql("""
-                SELECT intent_key, kind, status, payload->>'owner', payload->>'to', coalesce((payload->>'amount')::bigint, 0)
+                SELECT intent_key, kind, status, payload->>'owner', payload->>'to', coalesce((payload->>'amount')::bigint, 0),
+                       attempt_id IS NOT NULL
                 FROM chain_outbox WHERE kind IN ('mint', 'transfer', 'burn') ORDER BY id""")
-                .query((rs, n) -> new Intent(rs.getString(1), rs.getString(2), rs.getString(3), rs.getString(4), rs.getString(5), rs.getLong(6)))
+                .query((rs, n) -> new Intent(rs.getString(1), rs.getString(2), rs.getString(3), rs.getString(4), rs.getString(5), rs.getLong(6), rs.getBoolean(7)))
                 .list();
         Map<String, Long> expected = new TreeMap<>();
         Map<String, Long> pending = new TreeMap<>();
         Map<String, List<Intent>> unknown = new TreeMap<>();
+        List<Map<String, Object>> mismatches = new ArrayList<>();
         for (Intent intent : intents) {
             Map<String, Long> effect = effect(intent, treasury);
             switch (intent.status()) {
                 case "finalized" -> effect.forEach((wallet, delta) -> expected.merge(wallet, delta, Long::sum));
-                case "unknown" -> effect.forEach((wallet, delta) -> unknown.computeIfAbsent(wallet, w -> new ArrayList<>()).add(intent));
+                // No attempt ID: nothing identifies a sent transaction, so no effect is expected; an operator decides.
+                case "unknown" -> {
+                    if (intent.sent()) {
+                        effect.forEach((wallet, delta) -> unknown.computeIfAbsent(wallet, w -> new ArrayList<>()).add(intent));
+                    } else {
+                        mismatches.add(row("not_landed", effect.keySet().iterator().next(), 0, 0, intent.key()));
+                    }
+                }
                 case "submitted", "confirmed", "submitting", "created" -> effect.forEach((wallet, delta) -> pending.merge(wallet, delta, Long::sum));
                 default -> { }  // failed or expired: no effect expected
             }
             effect.keySet().forEach(wallet -> expected.putIfAbsent(wallet, 0L));
         }
-        List<Map<String, Object>> mismatches = new ArrayList<>();
-        List<String> resolved = new ArrayList<>();
         String error = null;
         for (Map.Entry<String, Long> entry : expected.entrySet()) {
             String wallet = entry.getKey();
@@ -113,6 +121,33 @@ public class ChainReconciler {
             audit.record(null, "chain.reconciliation_alert", "chain", ContentJson.write(Map.of("problems", count)));
         }
         return report;
+    }
+
+    /** Looks up every unknown intent that has an attempt ID and records what the chain says. */
+    private List<String> resolveByAttempt() {
+        record Open(String key, String attempt) {}
+        List<String> resolved = new ArrayList<>();
+        for (Open open : jdbc.sql("SELECT intent_key, attempt_id FROM chain_outbox WHERE status = 'unknown' AND attempt_id IS NOT NULL")
+                .query((rs, n) -> new Open(rs.getString(1), rs.getString(2))).list()) {
+            BlockchainPort.Status status;
+            try {
+                status = port.status(open.attempt());
+            } catch (RuntimeException e) {
+                continue;  // still unknown; the balance check below may resolve it
+            }
+            String next = switch (status) {
+                case FINALIZED, CONFIRMED -> "finalized";
+                case FAILED -> "failed";
+                case EXPIRED -> "expired";
+                default -> null;
+            };
+            if (next != null) {
+                jdbc.sql("UPDATE chain_outbox SET status = ?, last_error = 'reconciled by status', updated_at = now() WHERE intent_key = ? AND status = 'unknown'")
+                        .params(next, open.key()).update();
+                resolved.add(open.key());
+            }
+        }
+        return resolved;
     }
 
     /** The balance change an intent makes per wallet. */
