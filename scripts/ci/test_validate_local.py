@@ -53,6 +53,7 @@ class BackendStepTest(unittest.TestCase):
             return build_ok or 'verify' not in cmd
         with mock.patch.object(validate_local, 'sh', side_effect=sh), \
                 mock.patch.object(validate_local.urllib.request, 'urlopen', return_value=response), \
+                mock.patch.object(validate_local, 'remote_session_test', return_value=True), \
                 mock.patch('builtins.print'):
             return validate_local.backend_step(), commands
 

@@ -5,7 +5,8 @@ Runs every step, never skips one, and exits 1 if any step fails:
   2. link-checker unit tests
   3. docs link check
   4. Java rules build and golden replay
-  5. Backend service build and tests (server/mvnw), local staging up and /actuator/health UP (Docker)
+  5. Backend service build and tests (server/mvnw), local staging up, /actuator/health UP and the Godot
+     remote session test against it (Docker, Godot)
   6. Godot foundation tests and release exports (Windows and Linux)
 
 Godot: set GODOT to the Godot 4.7.2 console binary, or put it on PATH. The Godot export
@@ -204,7 +205,7 @@ def backend_step():
                 with urllib.request.urlopen(STAGING_HEALTH, timeout=2) as response:
                     body = response.read().decode('utf-8')
                 print(f'GET {STAGING_HEALTH} -> {response.status} {body}')
-                return response.status == 200 and '"status":"UP"' in body
+                return response.status == 200 and '"status":"UP"' in body and remote_session_test()
             except urllib.error.HTTPError as e:  # the service answered, but not healthy (e.g. 503 DOWN)
                 print(f'GET {STAGING_HEALTH} -> {e.code} {e.read().decode("utf-8", "replace")}')
                 return False
@@ -215,6 +216,17 @@ def backend_step():
     finally:
         sh(compose + ['down', '-v'])
 
+
+
+def remote_session_test():
+    """The Godot RemoteSession against the running staging service (#92)."""
+    godot = find_godot()
+    if not godot:
+        print(f'Godot {GODOT_VERSION} not found: the remote session test cannot run.')
+        return BLOCKED if '--defer-godot' in sys.argv[1:] else False
+    os.environ['LUNA_BACKEND_URL'] = STAGING_HEALTH.rsplit('/actuator', 1)[0]
+    command = [godot, '--headless', '--path', PROJECT]
+    return godot_command(command + ['--import']) and godot_command(command + ['--script', 'res://tests/remote_session_test.gd'])
 
 STEPS = [
     ('issue-context check (offline)', lambda: sh([sys.executable, os.path.join('scripts', 'planning', 'issue_context.py'), 'check', '--offline'])),
