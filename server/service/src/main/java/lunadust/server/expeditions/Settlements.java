@@ -5,6 +5,8 @@ import java.util.Map;
 import java.util.Objects;
 import lunadust.content.ContentJson;
 import lunadust.server.audit.AuditLog;
+import lunadust.server.chain.BlockchainPort;
+import lunadust.server.chain.ChainOutbox;
 import lunadust.server.economy.Ledger;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
@@ -23,19 +25,21 @@ public class Settlements {
         void after(String step);
     }
 
-    static final List<String> STEPS = List.of("ledger", "chronicle", "burns", "settlement", "audit");
+    static final List<String> STEPS = List.of("ledger", "chain", "chronicle", "burns", "settlement", "audit");
     static final String EMISSION = "system:luna-dust-emission";
     static final String SINK = "system:luna-dust-sink";
 
     private final JdbcClient jdbc;
     private final Ledger ledger;
     private final AuditLog audit;
+    private final ChainOutbox chain;
     Faults faults = step -> { };
 
-    public Settlements(JdbcClient jdbc, Ledger ledger, AuditLog audit) {
+    public Settlements(JdbcClient jdbc, Ledger ledger, AuditLog audit, ChainOutbox chain) {
         this.jdbc = jdbc;
         this.ledger = ledger;
         this.audit = audit;
+        this.chain = chain;
     }
 
     /**
@@ -72,6 +76,12 @@ public class Settlements {
                     List.of(new Ledger.Leg(emission, -dust), new Ledger.Leg(player, dust)));
         }
         faults.after("ledger");
+        if (dust > 0) {
+            // ADR-10: the award is mirrored on chain later; the intent commits with the settlement (no-op when disabled).
+            chain.enqueue("mint:settlement:" + account + ":" + expedition, BlockchainPort.Kind.MINT,
+                    Map.of("account", Long.toString(account), "amount", dust, "event", "settlement:" + account + ":" + expedition));
+        }
+        faults.after("chain");
         for (Object death : (List<?>) receipt.get("deaths")) {
             Map<?, ?> row = (Map<?, ?>) death;
             jdbc.sql("""
