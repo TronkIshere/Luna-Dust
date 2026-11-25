@@ -1,3 +1,6 @@
 # Environment check outputs (docs/DEVELOPMENT_ENVIRONMENT.md)
 /build/
 .godot/
+
+# Maven build output (server/, ADR-08)
+target/
