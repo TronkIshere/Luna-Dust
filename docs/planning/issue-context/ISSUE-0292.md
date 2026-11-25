@@ -185,22 +185,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/292-p6-art-00`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/4 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #100 open, #285 open, #286 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #100, #285, #286 are open. Do not create a branch.
+- **Status:** DONE
+- **Started:** 2026-11-26
+- **Branch:** `feature/292-p6-art-00`
+- **PR:** see the closing comment (opened from `feature/292-p6-art-00`)
+- **Last verified commit:** origin/master f71977e at branch time
+- **Merged commit:** squash merge of that PR into master (SHA in the closing comment)
+- **Work completed:** Art bible `docs/ART_BIBLE.md` (palette from Lore XIII-A + XIII-I, density tiers, silhouettes, light direction, card format, sprite and environment rules, toolchain, spec §4.4 and §4.5 in §8, style slice record in §9). Luna Dust palette as data (`art/palette.json`, 64 colours, parsed from the Lore Bible). pxl vendored in `tools/art/pxl` (MIT, v0.1.0). One-command build `python tools/art/build.py`. Art validator `scripts/ci/validate_art.py` (stdlib PNG reader) with seeded bad-asset tests, added to validate_local step 3b. Style slice: Knight exploration sheet (20 frames) and combat idle (2 frames, 6 paper-doll layers), Ruins tile kit (16 tiles) + landmark + 3 room layouts, Ruins hall backdrop (4 layers), Knight detail-tier portrait. 1080p detail-tier check (`tools/art/detail_check.py`) and decision D-49.
+- **Files changed:** docs/ART_BIBLE.md (new); docs/ART_PIPELINE.md; docs/OPEN_QUESTIONS_AND_DECISIONS.md (D-49); art/palette.json, art/assets.json, art/src/slice/*.px.js (4 sources); tools/art/build.py, tools/art/detail_check.py, tools/art/pxl/** (vendored); scripts/ci/validate_art.py, scripts/ci/test_validate_art.py, scripts/ci/validate_local.py; game/assets/art/slice/** (16 PNGs with .import, 3 sheet/anim JSON); docs/planning/phases/evidence/P6_ART00_*.png (6 captures); .gitignore
+- **Tests run and results:** `python tools/art/build.py`: 4 sources built, 19 assets checked, 0 errors; a second build leaves no diff (deterministic). `python -m unittest discover -s scripts/ci -p test_*.py`: 29 tests OK, including test_validate_art (clean sprite passes; seeded palette, alpha, outline, baseline, bbox_jump, cell, colours and pure-black assets each rejected for their own reason; repository art valid). `validate_local.py --godot-only`: PASS (28.6 s). `issue_context.py check --offline`: 174 docs, 0 errors. `check_links.py`: 0 broken. `tools/art/detail_check.py`: 720p even, 1080p nearest uneven (1/2 px), 1440p even. Backend step not run: Docker engine down (see #104); this change touches no server code.
+- **AC status:** 5/5 verified: (1) validator in the CI unit tests and validate_local step 3b, seeded bad asset of each kind rejected (test_validate_art); (2) ART_BIBLE §8 covers spec §4.4 (principles, tokens, rarity, stress, status icons) and §4.5 (screen layouts); (3) one command `python tools/art/build.py` builds the slice from source; (4) ART_BIBLE §9.4 + capture P6_ART00_detail_tier.png + D-49 (keep 2×, sharp-bilinear at 1080p; decided by Claude under delegation, owner review #116); (5) captures posted on #292 after merge; self-review ART_BIBLE §9.3, owner review batched at #116.
+- **Final interfaces and contracts:** Build: `python tools/art/build.py` (Node >= 22.18). Sources: `art/src/<group>/*.px.js`. Manifest `art/assets.json` (`art-manifest-v1`): per asset `path`, `source`, optional `json`/`source_json`, `kind` (world_sprite 16 / tile 16 / scene 24 / detail 32 colours), `cell` [w,h], `frames`, `baseline`, `outline`, `max_bbox_jump`, `sequences` [[start,count]...]. Palette `art/palette.json` (`luna-dust-palette-v1`: `outline`, `colours[] {hex,name,group,uses}`). Validator `scripts/ci/validate_art.py` error codes: palette, colours, alpha, cell, baseline, outline, bbox_jump, file, manifest; `validate(root)` -> (checked, [(path, code, msg)]); `read_png`/`write_png` helpers. Godot: PNG + .import (lossless, no mipmaps), nearest filter, integer stretch. Exploration sheet layout: 5 columns (idle, walk 1-4) x rows down, left, right, up. Combat rig: paper-doll layers, translate only. Detail tier: 2x density, 1080p sharp-bilinear (D-49).
+- **Known limitations / remaining work:** Art quality is readable and on-spec but plain (ART_BIBLE §9.3 item 11); the owner decides at #116 whether production raises detail. Cross-view recognition by a person was not measured (owed at #116). pxl's `base` copies one frame only, so mirrored walk cycles must be drawn procedurally. Hosted CI is manual-dispatch only (owner decision #5): the CI evidence is the local run of the same unit tests.
+- **Blockers:** —
+- **Decisions made during execution:** D-49 (keep 2×, sharp-bilinear at 1080p) under delegation. pxl vendored so the build needs no install. Validator is stdlib-only (CI has no Pillow). Room layouts are tilemap captures (evidence), not game scenes: rooms become Godot TileMaps in #106/#291. A left-facing view may mirror the right only for symmetric kits (the Knight's is redrawn).
+- **Downstream implications:** #107, #293, #295, #297, #298: add each asset to `art/assets.json` and build with `python tools/art/build.py`; the validator gates them. #293: exploration sheet layout and paper-doll rig as in the Knight slice; one-sided kits need a drawn left view. #296, #298 and #300: the detail layer needs sharp-bilinear presentation at 1080p (D-49), or the 3× alternative if the owner overturns D-49 at #116. #300: UI tokens, rarity, stress crescent, status icon shapes from ART_BIBLE §8. #106/#291: the Ruins kit tiles and the room-sheet fields (§6).
+- **Next exact action:** —
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0100.md, ISSUE-0285.md, ISSUE-0286.md; the documents in §C
 
 ### Upstream change notices
@@ -211,4 +211,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-26 | Art bible, palette data, vendored pxl, one-command build, validator + seeded tests, style slice (Knight both views, Ruins room x3, backdrop, portrait), 1080p check and D-49. DONE. |

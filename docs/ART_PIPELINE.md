@@ -19,9 +19,13 @@ The full rules are in [CANTO_I_PRODUCTION_SPEC.md](CANTO_I_PRODUCTION_SPEC.md) �
 | Text | 12 px pixel font with full Vietnamese; no text inside images except the logo |
 | Distinctiveness | Never name another game in a prompt or spec. Turn: pale-teal dust halo + floating moon shard. Target: crescent-shard brackets (teal ally, `#880808` enemy). HP: segmented dust vial. Stress: cracked crescent beside the portrait. |
 
-**Toolchain** (delivered by #292): pxl sources in `art/src/**/*.px.js` → PNG and sheet JSON → Godot import. The asset validator rejects off-palette colours, too many colours, a wrong cell size, feet off the baseline, outline gaps, semi-transparent pixels and bounding-box jumps between adjacent frames.
+**Toolchain** (delivered by #292): pxl sources in `art/src/**/*.px.js` → PNG and sheet JSON → Godot import, built with one command, `python tools/art/build.py`. The asset validator (`scripts/ci/validate_art.py`) rejects off-palette colours, too many colours, a wrong cell size, feet off the baseline, outline gaps, semi-transparent pixels and bounding-box jumps between adjacent frames. The full rules, the palette, the UI rules and the style slice are in the [Art Bible](ART_BIBLE.md).
+
+**Detail tier at 1080p (D-49):** 2× density is kept; at 1080p the detail layer is presented with sharp-bilinear scaling (×3 nearest, then ÷2 box filter). See [ART_BIBLE §9.4](ART_BIBLE.md#94-1080p-detail-tier-check-ac-4--d-49).
 
 ## P2 placeholder art pipeline
+
+> Superseded for Canto I art by the section above and the [Art Bible](ART_BIBLE.md). Kept for the P2 slice sheets in `game/assets/slice/`.
 
 Use one low-detail top-down sheet and one more detailed staged combat sheet per unit. These original placeholder sprites establish the format for the slice. Their palette and proportions are temporary.
 

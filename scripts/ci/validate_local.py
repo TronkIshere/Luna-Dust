@@ -4,6 +4,7 @@ Runs every step, never skips one, and exits 1 if any step fails:
   1. issue-context check (offline)
   2. link-checker unit tests
   3. docs link check
+  3b. art assets: scripts/ci/validate_art.py on art/assets.json (#292)
   4. Java rules build and golden replay
   5. Backend service build and tests (server/mvnw), local staging up, /actuator/health UP and the Godot
      remote session test against it (Docker, Godot)
@@ -244,6 +245,7 @@ STEPS = [
     ('issue-context check (offline)', lambda: sh([sys.executable, os.path.join('scripts', 'planning', 'issue_context.py'), 'check', '--offline'])),
     ('link-checker unit tests', lambda: sh([sys.executable, '-m', 'unittest', 'discover', '-s', os.path.join('scripts', 'ci'), '-p', 'test_*.py'])),
     ('docs link check', lambda: sh([sys.executable, os.path.join('scripts', 'ci', 'check_links.py')])),
+    ('art assets (palette, cells, outline, baseline)', lambda: sh([sys.executable, os.path.join('scripts', 'ci', 'validate_art.py')])),
     ('Java rules build and golden replay', java_step),
     ('Backend service build, tests and staging health', backend_step),
     ('Godot foundation tests and exports', godot_step),
