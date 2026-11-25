@@ -2,7 +2,7 @@
 issue: 135
 key: P9-ADR-10
 schema: 1
-generated: 2026-11-20
+generated: 2026-11-25
 -->
 # Issue #135 — P9-ADR-10: execution context
 
@@ -20,7 +20,7 @@ generated: 2026-11-20
 | Type | architecture |
 | Estimate | S (≤ 3 person-days) (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-11-20 (sections A–L) |
+| Context document | schema 1 · generated 2026-11-25 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
@@ -56,28 +56,28 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
-| #36 `P1-ADR-10` Decide ADR-10 (initial) — Shape of the Solana simulation boundary | Decision dependency | An initial recorded shape of the BlockchainPort, adapters and Java client direction. | [ISSUE-0036.md](ISSUE-0036.md) | OPEN |
-| #98 `P5-GATE-01` P5 phase closure — online backend foundation accepted | Phase gate | Verify P5 exit criteria and mark P5 DONE. | [ISSUE-0098.md](ISSUE-0098.md) | OPEN |
+| #36 `P1-ADR-10` Decide ADR-10 (initial) — Shape of the Solana simulation boundary | Hard dependency | An initial recorded shape of the BlockchainPort, adapters and Java client direction. | [ISSUE-0036.md](ISSUE-0036.md) | CLOSED |
+| #98 `P5-GATE-01` P5 phase closure — online backend foundation accepted | Hard dependency | Verify P5 exit criteria and mark P5 DONE. | [ISSUE-0098.md](ISSUE-0098.md) | CLOSED |
 
 #### #36 `P1-ADR-10`
 
-- **Why required:** A recorded decision fixes the direction this issue implements.
+- **Why required:** Produces an output this issue builds on.
 - **Outputs needed:** ADR-10 initial decision recorded
 - **Decisions/contracts it establishes:** The recorded ADR decision (read the decision record, not the proposal text) and its listed consequences.
 - **Check before starting:** #36 is CLOSED with accepted evidence; [ISSUE-0036.md](ISSUE-0036.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
 
 #### #98 `P5-GATE-01`
 
-- **Why required:** Phase entry: the previous phase's exit evidence (decisions, contracts, artifacts) must be accepted.
+- **Why required:** Produces an output this issue builds on.
 - **Outputs needed:** Closure note in the P5 plan
 - **Decisions/contracts it establishes:** Phase exit evidence and every decision/contract recorded during that phase.
 - **Check before starting:** #98 is CLOSED with accepted evidence; [ISSUE-0098.md](ISSUE-0098.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
 
 ## E. Current technical state
 
-Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-11-25); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
-- **Repository:** no game code, Godot project, Java service, content files, contracts or CI exist yet; only `README.md`, `docs/` and `scripts/planning/`.
+- **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Paths named by the issue:**
   - `docs/planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md` — EXISTS
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
@@ -88,10 +88,8 @@ Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the p
 
 | Decision | Topic | Decision issue(s) | Status at generation | Relation to this issue |
 |---|---|---|---|---|
-| ADR-10 | Solana simulation architecture (initial P1, final P9) | [#36](ISSUE-0036.md) `P1-ADR-10` | OPEN | Upstream: must be closed **before** this issue starts (direct) |
+| ADR-10 | Solana simulation architecture (initial P1, final P9) | [#36](ISSUE-0036.md) `P1-ADR-10` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (direct) |
 | ADR-10 | Solana simulation architecture (initial P1, final P9) | [#135](ISSUE-0135.md) `P9-ADR-10` | OPEN | Decided/recorded by **this issue** |
-
-**Implementation is blocked until ADR-10 is decided.** Proposals in the docs are not approvals.
 
 **Rule:** a status of OPEN means *no option is approved*. Never treat a proposal, recommendation or this table as a decision; read the decision record in [ARCHITECTURE_DECISIONS_TO_RESOLVE.md](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md) / [OPEN_QUESTIONS_AND_DECISIONS.md](../../OPEN_QUESTIONS_AND_DECISIONS.md).
 
@@ -144,12 +142,12 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#36](ISSUE-0036.md) `P1-ADR-10` (OPEN), [#98](ISSUE-0098.md) `P5-GATE-01` (OPEN)
+- **Hard blockers:** [#36](ISSUE-0036.md) `P1-ADR-10` (CLOSED), [#98](ISSUE-0098.md) `P5-GATE-01` (CLOSED)
 - **Soft dependencies:** none
 - **Can run in parallel with:** —
 - **Integration point:** [#136](ISSUE-0136.md) `P9-SOL-01`
 - **Downstream consumers (wait for this issue):** [#136](ISSUE-0136.md) `P9-SOL-01`, [#139](ISSUE-0139.md) `P9-SOL-04`
-- **Readiness at generation:** NOT READY — 2 hard prerequisite(s) open: #36, #98.
+- **Readiness at generation:** all hard prerequisites closed — confirm acceptance, then Ready.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done
@@ -170,23 +168,23 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `docs/135-p9-adr-10`)
+- **Status:** IN REVIEW
+- **Started:** 2026-11-25
+- **Branch:** `docs/135-p9-adr-10`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/5 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #36 open, #98 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #36, #98 are open. Do not create a branch.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0036.md, ISSUE-0098.md; the documents in §C
+- **Work completed:** Recorded the economy direction (C-8 updated, C-9 clarified, OQ-42 direction) and ADR-10 final with options and consequences; PROJECT_CONTEXT aligned; upstream change notices on #136–#143.
+- **Files changed:** `docs/OPEN_QUESTIONS_AND_DECISIONS.md`, `docs/planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md`, `docs/planning/execution/PROJECT_CONTEXT.md`, §M notices in ISSUE-0136…0143, this §M.
+- **Tests run and results:** Local validation in the PR.
+- **AC status:** AC 1–5 supplied in the PR, pending review.
+- **Final interfaces and contracts:** ADR-10 final: devnet approved for P9, solanaj, tLD decimals 0, Metaplex Core conditional on a Java spike, weapon bridge, devnet marketplace simulation, one wallet per account.
+- **Known limitations / remaining work:** Metaplex Core from Java is unproven until the spike; devnet faucet limits and storage choice are verified in #138/#141.
+- **Blockers:** None.
+- **Decisions made during execution:** Project Owner decided the economy direction and ADR-10 final on 2026-11-25, recorded on the owner's behalf by a team member under delegation. [Approval](https://github.com/TronkIshere/Luna-Dust/issues/135#issuecomment-7167381477)
+- **Downstream implications:** #136–#143 scope per the change notices.
+- **Next exact action:** Review and merge the PR; then #136 (port and outbox) and the Metaplex Core Java spike.
+- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; the ADR-10 final record
 
 ### Upstream change notices
 
@@ -196,4 +194,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-25 | Recorded the economy direction and ADR-10 final from the owner's decision; opened the PR. |

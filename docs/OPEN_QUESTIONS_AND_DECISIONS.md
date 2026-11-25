@@ -28,8 +28,8 @@ ADR-03 format and projection were approved on 2026-11-23. The [contract v0](../c
 | C-5 | Godot engine |
 | C-6 | A dedicated backend/server, owning important persistent and economic outcomes |
 | C-7 | Dark fantasy, turn-based tactical RPG, dungeon exploration, psychological stress and tension |
-| C-8 | A player-driven economy. Blockchain integration as a planned direction (Solana preferred, not final). Current blockchain work is educational simulation only: no real money, mainnet, token launch, or real NFT trading. |
-| C-9 | The game must be enjoyable without cryptocurrency speculation |
+| C-8 | A player-driven economy, aimed at the Solana ecosystem: players trade gear for LD and other in-game currencies on an in-game marketplace first, with a Solana bridge for items later. Blockchain work stays on devnet (approved for P9) with no real money, mainnet, token launch or valued NFT trading until G3/G4. Updated 2026-11-25 ([approval](https://github.com/TronkIshere/Luna-Dust/issues/135#issuecomment-7167381477)). |
+| C-9 | The game must be enjoyable without cryptocurrency speculation: fun first, earning optional. Clarified 2026-11-25 ([approval](https://github.com/TronkIshere/Luna-Dust/issues/135#issuecomment-7167381477)). |
 | C-10 | Episodic releases as **Cantos**. Canto I ≈ 1 hour (an initial estimate). Number of Cantos not fixed. |
 | C-11 | A **World Director** live-operations concept. The team controls canon. |
 | C-12 | The team authors story, characters, dialogue, music, final art, and detailed worldbuilding |
@@ -77,7 +77,7 @@ ADR-03 format and projection were approved on 2026-11-23. The [contract v0](../c
 | OQ-05 | Distribution (some storefronts prohibit blockchain games) | Verify current policies | Evidence point: before any storefront commitment |
 | OQ-36 | Canto release cadence | After Canto I telemetry | Evidence point: P8 |
 | OQ-38 | One global world state or shards | One global world with regional variables | Evidence point: P8 (Canto I needs one variable) |
-| OQ-42 | Player trading off-chain, before or without NFTs? | Decide with the economy expansion | Evidence point: P9 / future G3 |
+| OQ-42 | Player trading off-chain, before or without NFTs? | Direction 2026-11-25: off-chain in-game marketplace first, NFT bridge later ([approval](https://github.com/TronkIshere/Luna-Dust/issues/135#issuecomment-7167381477)); systems wait until gameplay and the Solana module are stable | Evidence point: P9 / future G3 |
 | OQ-08 | Dead characters' NFTs transferable? | Transferable, zero use | Deferred |
 | OQ-09 | "Stranger" penalty for traded veterans | Yes, briefly | Deferred |
 | OQ-10 | Bound Dust vs. single currency | A non-tradable credit | Deferred |
@@ -271,6 +271,10 @@ The owner makes the final G1 call at the gate ([#78](https://github.com/TronkIsh
 ### OQ-40 P5 decision record
 
 2026-11-25 · Project Owner (recorded on the owner's behalf). Canto I is online-only with an account; PA-1 is confirmed. Options considered: online-only (selected); online plus an offline mode without persistent economy (two play paths to build and keep apart); deferring the choice (blocks #90). Consequences: P5 delivers the online loop only (#93) and keeps the bundled local runtime for tests, the simulator and development, not as a player mode; P6 content assumes server-side activation (ADR-04 part 2); P7 must provide hosted infrastructure with TLS and availability targets, including the hosted staging deferred to P7. No P5/P6 issue needs re-scoping. [Approval](https://github.com/TronkIshere/Luna-Dust/issues/89#issuecomment-7160422421)
+
+### Economy direction and ADR-10 P9 decision record
+
+2026-11-25 · Project Owner (recorded on the owner's behalf). Economy direction: a player-driven gear economy in the Solana ecosystem, fun first and earning optional; an in-game marketplace first and a Solana item bridge later; real value only after G3/G4 with an economic model, legal review, storefront strategy and anti-bot controls. ADR-10 final: devnet approved for P9 as the on-chain verification network behind a default-off flag; solanaj; tLD (decimals 0) on devnet; Metaplex Core NFTs conditional on a Java spike; weapon withdraw/deposit bridge; devnet marketplace and conversion simulation; one wallet per account. [Approval](https://github.com/TronkIshere/Luna-Dust/issues/135#issuecomment-7167381477) · [Decision details](planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-10-final-decision-and-evidence-p9)
 
 ### ADR-08 P5 decision record
 

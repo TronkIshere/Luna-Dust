@@ -199,7 +199,7 @@ Synchronised from the GitHub issue:
 
 ### Upstream change notices
 
-—
+- 2026-11-25 · #135 decided ADR-10 final and the economy direction ([record](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-10-final-decision-and-evidence-p9), [approval](https://github.com/TronkIshere/Luna-Dust/issues/135#issuecomment-7167381477)). Port and outbox as decided; settlement commits first, the adapter is asynchronous, flag off by default.
 
 ### Session log
 

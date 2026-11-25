@@ -24,8 +24,8 @@ Sources: [README.md](../../../README.md) (glossary), [GAME_VISION.md](../../GAME
 | C-5 | Godot engine. |
 | C-6 | A dedicated backend owns important persistent and economic outcomes. |
 | C-7 | Dark fantasy, turn-based tactics, dungeon exploration, psychological stress. |
-| C-8 | A player-driven economy. Blockchain is a planned direction (Solana preferred, not final). **Current blockchain work is an educational simulation only.** |
-| C-9 | The game must be enjoyable without cryptocurrency speculation. |
+| C-8 | A player-driven economy aimed at the Solana ecosystem: in-game gear marketplace first, Solana item bridge later. **Blockchain work stays on devnet (approved for P9) with no real value until G3/G4.** |
+| C-9 | The game must be enjoyable without cryptocurrency speculation: fun first, earning optional. |
 | C-10 | Episodic Cantos. Canto I ≈ 1 hour (estimate). |
 | C-11 | World Director live operations. The team controls canon. |
 | C-12 | The team authors story, characters, dialogue, music, final art and detailed worldbuilding. |
@@ -74,8 +74,8 @@ All ADRs are **open** until their decision issue is closed with the decision own
 3. **Effectively-once outcomes:** transactions, idempotency keys, deduplication and resumable settlement. Exactly-once *execution* is not assumed.
 4. **Content is data.** Content IDs are namespaced and stable, never deleted or reused. Saves are never invalidated.
 5. **Blockchain boundary:**
-   - No real money, mainnet, token launch or real NFT trading.
-   - Devnet only with explicit owner approval.
+   - No real money, mainnet, token launch or valued NFT trading before G3/G4.
+   - Devnet is approved for P9 (owner, 2026-11-25); devnet assets are test-only and never promoted as having value.
    - The game must stay fully playable with the blockchain adapter disabled.
    - P1 spikes stay standalone. The integrated simulation is P9.
 6. **Creative ownership:** canonical story, characters, dialogue, quests, music and final art are written by the team, never by Claude.
