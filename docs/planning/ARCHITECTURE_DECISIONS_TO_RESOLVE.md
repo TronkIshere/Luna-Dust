@@ -371,7 +371,7 @@ The Java domain writes intent to the outbox with the game transaction. The adapt
 | solanaj | [E-14](../research/experiments/E-14.md): create mint, mint, transfer and burn all finalized on the local validator | Selected |
 | Sava | Java 25 native and newer, but unmeasured in E-14 and its source build needs extra plugin resolution | Not selected |
 | Raw JSON-RPC | No SDK, but Luna Dust would own serialization, signing and error classification | Not selected |
-| Metaplex Core | Plugin-based non-transferability (Permanent Freeze Delegate) and one account per asset; no Java SDK, hence the spike | Selected, conditional |
+| Metaplex Core | Plugin-based non-transferability (Permanent Freeze Delegate) and one account per asset; no Java SDK. [E-17](../research/experiments/E-17.md) (2026-11-26): created, transferred and blocked a frozen transfer from Java on the local validator and devnet | Selected; condition met |
 | Token Metadata | Widely supported; the fallback if the Core spike fails | Fallback |
 | Mock or local validator only | [E-12](../research/experiments/E-12.md) and E-14 cover failure injection and fidelity but not public RPC behaviour | Kept for tests; devnet added |
 
