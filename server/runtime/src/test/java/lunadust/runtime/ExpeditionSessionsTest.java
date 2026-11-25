@@ -139,6 +139,11 @@ public final class ExpeditionSessionsTest {
         response = sessions.reply(command(id, revision++, "to-watch",
                 Map.of("type", "move", "exit_id", route(current, "room-1", "room-2"))));
         require(wire.validResponse(response) && "room-2".equals(asMap(response.get("view")).get("room_id")), "Enter the Watch");
+        // #257: a real-time approach may name who struck first. Anything else is rejected at the wire.
+        require(wire.validRequest(command(id, revision, "strike-first",
+                Map.of("type", "approach", "member_id", "rogue_1", "initiative", "party")))
+                && !wire.validRequest(command(id, revision, "bad-initiative",
+                Map.of("type", "approach", "member_id", "rogue_1", "initiative", "both"))), "Approach initiative is in the contract");
         response = sessions.reply(command(id, revision++, "approach",
                 Map.of("type", "approach", "member_id", "rogue_1")));
         var battle = asMap(response.get("view"));
