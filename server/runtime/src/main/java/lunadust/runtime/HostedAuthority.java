@@ -1,0 +1,36 @@
+package lunadust.runtime;
+
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.Map;
+import java.util.function.IntSupplier;
+import lunadust.wire.WireContract;
+
+/**
+ * Public entry for the online service (#90): one player's expedition authority, the same composition the local
+ * runtime serves (ADR-05). State is in memory; the host persists requests and rebuilds by replaying them.
+ */
+public final class HostedAuthority {
+
+    /** Content and contract loaded once and shared by every player's authority. */
+    public record Content(ExpeditionContent expedition, RankedEncounterContent ranked, WireContract wire, Path modifier) {
+        public static Content load(Path root) throws IOException {
+            RankedEncounterContent ranked = RankedEncounterContent.load(root);
+            return new Content(ExpeditionContent.load(root, ranked), ranked,
+                    new WireContract(root.resolve("contracts/v2/schema.json")), root.resolve("content/v1/modifier.json"));  // repository layout, as the service ships it
+        }
+    }
+
+    private final ExpeditionSessions sessions;
+
+    public HostedAuthority(Content content, IntSupplier seeds) {
+        RankedSessions ranked = new RankedSessions(content.ranked(), content.wire(), seeds, trace -> { });
+        sessions = new ExpeditionSessions(content.expedition(), ranked, content.wire(),
+                () -> WorldModifier.load(content.modifier()), seeds, trace -> { }, new LocalSettlement(null));
+    }
+
+    /** A v2 request envelope in, the authoritative v2 response envelope out (including rule rejections). */
+    public Map<String, Object> reply(Object request) {
+        return sessions.reply(request);
+    }
+}

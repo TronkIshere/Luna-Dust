@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Expedition authority (ADR-05): the same runtime the local package runs, hosted by the online service (#90). -->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>lunadust</groupId>
+        <artifactId>luna-dust-server</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>runtime</artifactId>
+
+    <properties>
+        <!-- The runtime tests are fixture-driven mains run by scripts/ci/validate_local.py. -->
+        <maven.test.skip>true</maven.test.skip>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>lunadust</groupId>
+            <artifactId>rules</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+    </dependencies>
+</project>
