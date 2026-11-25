@@ -156,6 +156,8 @@ What changed:
   | Hard | 5 | +9 | +6 | 5/45/35/15 | 0/0/40/60 |
   | Hell | 8 | +10 | +8 | 0/35/45/20 | 0/0/30/70 |
 
+  ![A random Easy formation with a repeated Watchman](P4_74_BUILD/combat-random-formation.png)
+
   `TierTest` checks that HP and damage rise with each tier, that formations are deterministic and fit 1–4 enemies in 4 ranks, that repeats get distinct IDs, and that elite fights are larger.
 
 Results are in [simulator-bands-2.json](P4_74_BUILD/simulator-bands-2.json), `rules.jar` `4ec76ba7df3c5dff…`:
@@ -179,12 +181,15 @@ Against GDD §11 and the owner's target:
 
 ### 7.2 Stability and release
 
+Packages are `build/packages/p4-74c-windows` and `p4-74c-linux`, built from b70f15a. That commit also fixes a P3 layout defect, in which the combat turn cue overlapped the stress header (`ranked_combat_hud.tscn`, checked against a rendered capture). The simulator bands above ran on the `p4-74b` package. It has the same rules sources, and only the client label moved.
+
 | Check | Platform | Result |
 |---|---|---|
 | `validate_local.py` | Windows | 5/5 |
-| Packaged core loop (rendered) and 6 packaged expeditions with replays | Windows | PASS |
+| Packaged core loop (rendered) and 6 packaged expeditions with replays, combat capture with three enemies and a repeated type | Windows | PASS |
 | Packaged core loop | Linux (WSL) | PASS |
-| 2-hour machine soak | Windows | Pending |
+| 2-hour machine soak (`--pace-ms 1500`) | Windows | PASS: 120.9 min, 73 expeditions (40 extractions, 15 retreats, 18 wipes), 73 replays match, 46 deaths, 42 breaks, no errors in `game.log` |
+| Three 45-minute machine sessions (testers 0–2) | Windows | PASS: 34, 35 and 35 expeditions, all replays match, no errors |
 
 Release: pending.
 
