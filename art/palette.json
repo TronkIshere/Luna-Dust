@@ -1,0 +1,547 @@
+{
+ "format": "luna-dust-palette-v1",
+ "source": "Lore XIII-A §1-§6 and XIII-I §2 ramps (docs/canon/LORE_BIBLE_CANTO_I.md), plus spec §4.4 fog",
+ "outline": "#060707",
+ "colours": [
+  {
+   "hex": "#060707",
+   "name": "Hố Đen",
+   "group": "XIII-A §1",
+   "uses": [
+    "XIII-A §1"
+   ]
+  },
+  {
+   "hex": "#121212",
+   "name": "Bóng Tối",
+   "group": "XIII-A §1",
+   "uses": [
+    "XIII-A §1",
+    "XIII-A §6",
+    "XIII-I §2"
+   ]
+  },
+  {
+   "hex": "#1E1E1E",
+   "name": "Đá Than",
+   "group": "XIII-A §1",
+   "uses": [
+    "XIII-A §1"
+   ]
+  },
+  {
+   "hex": "#232624",
+   "name": "Đá Than Xanh",
+   "group": "XIII-A §1",
+   "uses": [
+    "XIII-A §1"
+   ]
+  },
+  {
+   "hex": "#363636",
+   "name": "Đá Xám",
+   "group": "XIII-A §1",
+   "uses": [
+    "XIII-A §1",
+    "XIII-I §2"
+   ]
+  },
+  {
+   "hex": "#424242",
+   "name": "Đá Sáng",
+   "group": "XIII-A §1",
+   "uses": [
+    "XIII-A §1",
+    "XIII-A §6"
+   ]
+  },
+  {
+   "hex": "#34352F",
+   "name": "Khung Giao Diện",
+   "group": "XIII-A §1",
+   "uses": [
+    "XIII-A §1",
+    "XIII-A §6"
+   ]
+  },
+  {
+   "hex": "#4E4E42",
+   "name": "Ô Liều Tối",
+   "group": "XIII-A §2",
+   "uses": [
+    "XIII-A §2",
+    "XIII-A §6"
+   ]
+  },
+  {
+   "hex": "#5A5A4E",
+   "name": "Ô Liều Giữa",
+   "group": "XIII-A §2",
+   "uses": [
+    "XIII-A §2",
+    "XIII-I §2"
+   ]
+  },
+  {
+   "hex": "#727266",
+   "name": "Ô Liều Sáng",
+   "group": "XIII-A §2",
+   "uses": [
+    "XIII-A §2"
+   ]
+  },
+  {
+   "hex": "#7E7E72",
+   "name": "Ô Liều Xám",
+   "group": "XIII-A §2",
+   "uses": [
+    "XIII-A §2"
+   ]
+  },
+  {
+   "hex": "#584838",
+   "name": "Da Thuộc",
+   "group": "XIII-A §2",
+   "uses": [
+    "XIII-A §2",
+    "XIII-A §6"
+   ]
+  },
+  {
+   "hex": "#685848",
+   "name": "Da Thuộc Sáng",
+   "group": "XIII-A §2",
+   "uses": [
+    "XIII-A §2"
+   ]
+  },
+  {
+   "hex": "#96968A",
+   "name": "Tro Xương Tối",
+   "group": "XIII-A §2",
+   "uses": [
+    "XIII-A §2"
+   ]
+  },
+  {
+   "hex": "#AEAEA2",
+   "name": "Tro Xương",
+   "group": "XIII-A §2",
+   "uses": [
+    "XIII-A §2",
+    "XIII-A §6",
+    "XIII-I §2",
+    "XIII-I §2",
+    "XIII-I §2"
+   ]
+  },
+  {
+   "hex": "#C6C6BA",
+   "name": "Tro Xương Sáng",
+   "group": "XIII-A §2",
+   "uses": [
+    "XIII-A §2",
+    "XIII-A §6"
+   ]
+  },
+  {
+   "hex": "#D2D2C6",
+   "name": "Trắng Ngà",
+   "group": "XIII-A §2",
+   "uses": [
+    "XIII-A §2",
+    "XIII-A §6"
+   ]
+  },
+  {
+   "hex": "#182828",
+   "name": "Sương Xanh Tối",
+   "group": "XIII-A §3",
+   "uses": [
+    "XIII-A §3",
+    "XIII-A §6"
+   ]
+  },
+  {
+   "hex": "#284848",
+   "name": "Sương Xanh",
+   "group": "XIII-A §3",
+   "uses": [
+    "XIII-A §3"
+   ]
+  },
+  {
+   "hex": "#385858",
+   "name": "Ánh Xanh Lục Lạnh",
+   "group": "XIII-A §3",
+   "uses": [
+    "XIII-A §3"
+   ]
+  },
+  {
+   "hex": "#380808",
+   "name": "Máu Khô",
+   "group": "XIII-A §4",
+   "uses": [
+    "XIII-A §4"
+   ]
+  },
+  {
+   "hex": "#580808",
+   "name": "Máu Sẫm",
+   "group": "XIII-A §4",
+   "uses": [
+    "XIII-A §4",
+    "XIII-A §6",
+    "XIII-I §2",
+    "XIII-I §2"
+   ]
+  },
+  {
+   "hex": "#780808",
+   "name": "Máu",
+   "group": "XIII-A §4",
+   "uses": [
+    "XIII-A §4",
+    "XIII-A §6"
+   ]
+  },
+  {
+   "hex": "#880808",
+   "name": "Máu Tươi",
+   "group": "XIII-A §4",
+   "uses": [
+    "XIII-A §4",
+    "XIII-I §2",
+    "XIII-I §2"
+   ]
+  },
+  {
+   "hex": "#881818",
+   "name": "Máu Sáng",
+   "group": "XIII-A §4",
+   "uses": [
+    "XIII-A §4"
+   ]
+  },
+  {
+   "hex": "#8FC7C4",
+   "name": "Bình tĩnh",
+   "group": "XIII-A §5",
+   "uses": [
+    "XIII-A §5",
+    "XIII-I §2",
+    "XIII-I §2"
+   ]
+  },
+  {
+   "hex": "#C9B26A",
+   "name": "Lo âu",
+   "group": "XIII-A §5",
+   "uses": [
+    "XIII-A §5"
+   ]
+  },
+  {
+   "hex": "#B5483A",
+   "name": "Giận dữ",
+   "group": "XIII-A §5",
+   "uses": [
+    "XIII-A §5"
+   ]
+  },
+  {
+   "hex": "#6F7FB8",
+   "name": "Sợ hãi",
+   "group": "XIII-A §5",
+   "uses": [
+    "XIII-A §5"
+   ]
+  },
+  {
+   "hex": "#9A6FB5",
+   "name": "Nhiễm sâu",
+   "group": "XIII-A §5",
+   "uses": [
+    "XIII-A §5"
+   ]
+  },
+  {
+   "hex": "#B8862B",
+   "name": "Chọn mục tiêu",
+   "group": "XIII-A §5",
+   "uses": [
+    "XIII-A §5",
+    "XIII-I §2",
+    "XIII-I §2"
+   ]
+  },
+  {
+   "hex": "#8C7A4A",
+   "name": "Faction Hoàng gia",
+   "group": "XIII-A §6",
+   "uses": [
+    "XIII-A §6",
+    "XIII-I §2",
+    "XIII-I §2"
+   ]
+  },
+  {
+   "hex": "#8FA3A8",
+   "name": "Faction Aeloria",
+   "group": "XIII-A §6",
+   "uses": [
+    "XIII-A §6"
+   ]
+  },
+  {
+   "hex": "#8A5A2B",
+   "name": "Faction Hội Mạo hiểm giả",
+   "group": "XIII-A §6",
+   "uses": [
+    "XIII-A §6"
+   ]
+  },
+  {
+   "hex": "#B5651D",
+   "name": "Faction Địa Tộc",
+   "group": "XIII-A §6",
+   "uses": [
+    "XIII-A §6"
+   ]
+  },
+  {
+   "hex": "#3E4A32",
+   "name": "Faction Cổ Duệ",
+   "group": "XIII-A §6",
+   "uses": [
+    "XIII-A §6"
+   ]
+  },
+  {
+   "hex": "#B9B07A",
+   "name": "Faction Cổ Duệ",
+   "group": "XIII-A §6",
+   "uses": [
+    "XIII-A §6"
+   ]
+  },
+  {
+   "hex": "#3FA9A0",
+   "name": "Faction Ngư nhân",
+   "group": "XIII-A §6",
+   "uses": [
+    "XIII-A §6"
+   ]
+  },
+  {
+   "hex": "#1E1712",
+   "name": "Gỗ cũ (bàn, ghế, tủ) tone 1",
+   "group": "XIII-I §2",
+   "uses": [
+    "XIII-I §2"
+   ]
+  },
+  {
+   "hex": "#2E2219",
+   "name": "Gỗ cũ (bàn, ghế, tủ) tone 2",
+   "group": "XIII-I §2",
+   "uses": [
+    "XIII-I §2"
+   ]
+  },
+  {
+   "hex": "#4A3626",
+   "name": "Gỗ cũ (bàn, ghế, tủ) tone 3",
+   "group": "XIII-I §2",
+   "uses": [
+    "XIII-I §2"
+   ]
+  },
+  {
+   "hex": "#6B5238",
+   "name": "Gỗ cũ (bàn, ghế, tủ) tone 4",
+   "group": "XIII-I §2",
+   "uses": [
+    "XIII-I §2"
+   ]
+  },
+  {
+   "hex": "#2A0808",
+   "name": "Vải, thảm, rèm tone 1",
+   "group": "XIII-I §2",
+   "uses": [
+    "XIII-I §2"
+   ]
+  },
+  {
+   "hex": "#A3463A",
+   "name": "Vải, thảm, rèm tone 4",
+   "group": "XIII-I §2",
+   "uses": [
+    "XIII-I §2"
+   ]
+  },
+  {
+   "hex": "#1A1512",
+   "name": "Kim loại gỉ, song sắt tone 1",
+   "group": "XIII-I §2",
+   "uses": [
+    "XIII-I §2"
+   ]
+  },
+  {
+   "hex": "#3A2A20",
+   "name": "Kim loại gỉ, song sắt tone 2",
+   "group": "XIII-I §2",
+   "uses": [
+    "XIII-I §2"
+   ]
+  },
+  {
+   "hex": "#6B3A22",
+   "name": "Kim loại gỉ, song sắt tone 3",
+   "group": "XIII-I §2",
+   "uses": [
+    "XIII-I §2",
+    "XIII-I §2"
+   ]
+  },
+  {
+   "hex": "#8C5A38",
+   "name": "Kim loại gỉ, song sắt tone 4",
+   "group": "XIII-I §2",
+   "uses": [
+    "XIII-I §2"
+   ]
+  },
+  {
+   "hex": "#1C2420",
+   "name": "Rêu, ẩm mốc tone 1",
+   "group": "XIII-I §2",
+   "uses": [
+    "XIII-I §2"
+   ]
+  },
+  {
+   "hex": "#2E3A30",
+   "name": "Rêu, ẩm mốc tone 2",
+   "group": "XIII-I §2",
+   "uses": [
+    "XIII-I §2"
+   ]
+  },
+  {
+   "hex": "#4F5A3A",
+   "name": "Rêu, ẩm mốc tone 3",
+   "group": "XIII-I §2",
+   "uses": [
+    "XIII-I §2"
+   ]
+  },
+  {
+   "hex": "#6E7A50",
+   "name": "Rêu, ẩm mốc tone 4",
+   "group": "XIII-I §2",
+   "uses": [
+    "XIII-I §2"
+   ]
+  },
+  {
+   "hex": "#3A2E18",
+   "name": "Vàng đồng, đồ trang trí hoàng gia tone 1",
+   "group": "XIII-I §2",
+   "uses": [
+    "XIII-I §2"
+   ]
+  },
+  {
+   "hex": "#6B5A30",
+   "name": "Vàng đồng, đồ trang trí hoàng gia tone 2",
+   "group": "XIII-I §2",
+   "uses": [
+    "XIII-I §2"
+   ]
+  },
+  {
+   "hex": "#A5612A",
+   "name": "Nến, đuốc tone 2",
+   "group": "XIII-I §2",
+   "uses": [
+    "XIII-I §2"
+   ]
+  },
+  {
+   "hex": "#D9A441",
+   "name": "Nến, đuốc tone 3",
+   "group": "XIII-I §2",
+   "uses": [
+    "XIII-I §2"
+   ]
+  },
+  {
+   "hex": "#F0D58A",
+   "name": "Nến, đuốc tone 4",
+   "group": "XIII-I §2",
+   "uses": [
+    "XIII-I §2"
+   ]
+  },
+  {
+   "hex": "#2E4A48",
+   "name": "Luna Dust trong môi trường tone 1",
+   "group": "XIII-I §2",
+   "uses": [
+    "XIII-I §2"
+   ]
+  },
+  {
+   "hex": "#5E8F8C",
+   "name": "Luna Dust trong môi trường tone 2",
+   "group": "XIII-I §2",
+   "uses": [
+    "XIII-I §2"
+   ]
+  },
+  {
+   "hex": "#C6E6E2",
+   "name": "Luna Dust trong môi trường tone 4",
+   "group": "XIII-I §2",
+   "uses": [
+    "XIII-I §2"
+   ]
+  },
+  {
+   "hex": "#3E3A32",
+   "name": "Xương, bụi trắng, giấy cũ tone 1",
+   "group": "XIII-I §2",
+   "uses": [
+    "XIII-I §2"
+   ]
+  },
+  {
+   "hex": "#6E6A5C",
+   "name": "Xương, bụi trắng, giấy cũ tone 2",
+   "group": "XIII-I §2",
+   "uses": [
+    "XIII-I §2"
+   ]
+  },
+  {
+   "hex": "#C9C4B0",
+   "name": "Xương, bụi trắng, giấy cũ tone 4",
+   "group": "XIII-I §2",
+   "uses": [
+    "XIII-I §2"
+   ]
+  },
+  {
+   "hex": "#1A1F1E",
+   "name": "Fog (logo, menus)",
+   "group": "spec §4.4",
+   "uses": [
+    "spec §4.4"
+   ]
+  }
+ ]
+}

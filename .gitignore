@@ -8,3 +8,7 @@ target/
 # Claude Code worktrees (local only)
 /.claude/worktrees/
 /project.local.yaml
+
+# Art build output (#292); committed copies live under game/assets/art/
+/art/build/
+/art/src/**/out/
