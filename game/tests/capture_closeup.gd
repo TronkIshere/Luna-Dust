@@ -19,6 +19,7 @@ func _capture() -> void:
 	var camera := Camera2D.new()
 	var feedback := CombatFeedback.new()
 	var layer := CanvasLayer.new()
+	layer.layer = 2
 	var hud := preload("res://scenes/ui/ranked_combat_hud.tscn").instantiate() as CombatHud
 	for node: Node in [arena, queue, camera, feedback, layer]:
 		root.add_child(node)

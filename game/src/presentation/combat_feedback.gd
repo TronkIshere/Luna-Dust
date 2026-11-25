@@ -24,7 +24,9 @@ var _closeup_target: AnimatedSprite2D
 var _closeup_number: Label
 
 const CLOSEUP_SIZE := Vector2(640, 360)
-const CLOSEUP_HEIGHT := 210.0
+const CLOSEUP_HEIGHT := 168.0
+## The close-up stays above the command bar, which the game UI draws crisp on a higher canvas layer.
+const CLOSEUP_FLOOR := 210.0
 const BLUR_SHADER := """
 shader_type canvas_item;
 uniform sampler2D screen : hint_screen_texture, filter_linear_mipmap;
@@ -100,7 +102,7 @@ func _show_closeup(event: Dictionary, actor: AnimatedSprite2D, target: AnimatedS
 	var missed: bool = event.get("result", "") == "miss"
 	_dress(_closeup_actor, actor)
 	_dress(_closeup_target, target)
-	var floor_y := CLOSEUP_SIZE.y * 0.5 + CLOSEUP_HEIGHT * 0.5 - 20.0
+	var floor_y := CLOSEUP_FLOOR
 	var actor_from := Vector2(110.0 if party_attacks else 530.0, floor_y)
 	var actor_to := Vector2(250.0 if party_attacks else 390.0, floor_y)
 	var target_at := Vector2(440.0 if party_attacks else 200.0, floor_y)
@@ -163,7 +165,7 @@ func _ensure_closeup() -> void:
 	if _closeup != null:
 		return
 	_closeup = CanvasLayer.new()
-	_closeup.layer = 5
+	_closeup.layer = 1
 	add_child(_closeup)
 	var blur := ColorRect.new()
 	blur.size = CLOSEUP_SIZE
