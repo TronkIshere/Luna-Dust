@@ -86,7 +86,7 @@ Goal: future Cantos can be added **without rewriting core systems or breaking sa
 ## 5. Backend [A for Canto I]
 
 ### 5.1 Stack
-**Java (C-13).** The online backend hosts the authoritative rules (ADR-01). Spring Boot as a modular-monolith shell is tentative under **ADR-08**. P5 still decides the framework, persistence (**ADR-06**), authentication (**ADR-11**), online transport (**ADR-09**) and settlement recovery (**ADR-07 part 2**).
+**Java (C-13).** The online backend hosts the authoritative rules (ADR-01). **ADR-08 (decided 2026-11-25):** Spring Boot as the shell of a single-deployable modular monolith, Maven multi-module, Java 25 LTS. Modules: identity, persistence, expeditions, economy, content, worldstate, audit, plus a framework-free rules module ([module table](planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-08-decision-and-evidence)). **ADR-09 (online, decided 2026-11-25):** HTTP/JSON over TLS, push deferred (§6). P5 still decides persistence (**ADR-06**), authentication (**ADR-11**) and settlement recovery (**ADR-07 part 2**).
 
 ### 5.2 Responsibilities
 

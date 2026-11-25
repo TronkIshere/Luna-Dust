@@ -2,7 +2,7 @@
 issue: 82
 key: P5-BE-01
 schema: 1
-generated: 2026-11-20
+generated: 2026-11-25
 -->
 # Issue #82 — P5-BE-01: execution context
 
@@ -19,8 +19,8 @@ generated: 2026-11-20
 | Workstream | Java backend |
 | Type | implementation |
 | Estimate | M (≤ 1.5 person-weeks) (provisional until OQ-32) |
-| GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-11-20 (sections A–L) |
+| GitHub state at generation | CLOSED |
+| Context document | schema 1 · generated 2026-11-25 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
@@ -57,11 +57,11 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
-| #79 `P5-ADR-08` Decide ADR-08 (final) and ADR-09 (online) — Java framework, backend structure and online transport (P5 platform-track start) | Decision dependency | A recorded framework, build tool and module structure for the Java backend. | [ISSUE-0079.md](ISSUE-0079.md) | OPEN |
+| #79 `P5-ADR-08` Decide ADR-08 (final) and ADR-09 (online) — Java framework, backend structure and online transport (P5 platform-track start) | Hard dependency | A recorded framework, build tool and module structure for the Java backend. | [ISSUE-0079.md](ISSUE-0079.md) | CLOSED |
 
 #### #79 `P5-ADR-08`
 
-- **Why required:** A recorded decision fixes the direction this issue implements.
+- **Why required:** Produces an output this issue builds on.
 - **Outputs needed:** ADR-09 online-transport decision recorded; ADR-08 final decision recorded
 - **Decisions/contracts it establishes:** The recorded ADR decision (read the decision record, not the proposal text) and its listed consequences.
 - **Check before starting:** #79 is CLOSED with accepted evidence; [ISSUE-0079.md](ISSUE-0079.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
@@ -77,31 +77,28 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 ## E. Current technical state
 
-Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-11-25); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
-- **Repository:** no game code, Godot project, Java service, content files, contracts or CI exist yet; only `README.md`, `docs/` and `scripts/planning/`.
+- **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Expected locations (PLANNED, illustrative until the architecture baseline #37):** `server/` (Java backend; layout per ADR-08).
 - **Paths named by the issue:**
-  - `docs/DEVELOPMENT_ENVIRONMENT.md` — PLANNED (not yet created)
+  - `docs/DEVELOPMENT_ENVIRONMENT.md` — EXISTS
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
 - **Known defects / limitations:** none recorded. Add them in §M.
-- **Unresolved questions:** ADR-01, ADR-06, ADR-07, ADR-08, ADR-11 (see §F).
 
 ## F. Architecture and contracts
 
 | Decision | Topic | Decision issue(s) | Status at generation | Relation to this issue |
 |---|---|---|---|---|
-| ADR-01 | Rules execution boundary (A: Java-authoritative + thin client; B: Godot logic + Java validation with shared spec and conformance vectors; C: A + non-authoritative preview mirror) | [#30](ISSUE-0030.md) `P1-ADR-01` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-| ADR-06 | Persistence strategy | [#80](ISSUE-0080.md) `P5-ADR-06` | OPEN | Not upstream: do not assume its outcome; keep the work neutral to it |
-| ADR-07 | Determinism (part 1, P1) and effectively-once settlement (part 2, P5 platform start) | [#35](ISSUE-0035.md) `P1-ADR-07` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-| ADR-07 | Determinism (part 1, P1) and effectively-once settlement (part 2, P5 platform start) | [#80](ISSUE-0080.md) `P5-ADR-06` | OPEN | Not upstream: do not assume its outcome; keep the work neutral to it |
-| ADR-08 | Java framework and backend structure (tentative in P1-INT-01, final at P5 platform start) | [#37](ISSUE-0037.md) `P1-INT-01` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-| ADR-08 | Java framework and backend structure (tentative in P1-INT-01, final at P5 platform start) | [#79](ISSUE-0079.md) `P5-ADR-08` | OPEN | Upstream: must be closed **before** this issue starts (direct) |
-| ADR-11 | Authentication approach | [#81](ISSUE-0081.md) `P5-ADR-11` | OPEN | Not upstream: do not assume its outcome; keep the work neutral to it |
+| ADR-01 | Rules execution boundary (A: Java-authoritative + thin client; B: Godot logic + Java validation with shared spec and conformance vectors; C: A + non-authoritative preview mirror) | [#30](ISSUE-0030.md) `P1-ADR-01` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
+| ADR-06 | Persistence strategy | [#80](ISSUE-0080.md) `P5-ADR-06` | CLOSED on GitHub — read the recorded decision | Not upstream: do not assume its outcome; keep the work neutral to it |
+| ADR-07 | Determinism (part 1, P1) and effectively-once settlement (part 2, P5 platform start) | [#35](ISSUE-0035.md) `P1-ADR-07` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
+| ADR-07 | Determinism (part 1, P1) and effectively-once settlement (part 2, P5 platform start) | [#80](ISSUE-0080.md) `P5-ADR-06` | CLOSED on GitHub — read the recorded decision | Not upstream: do not assume its outcome; keep the work neutral to it |
+| ADR-08 | Java framework and backend structure (tentative in P1-INT-01, final at P5 platform start) | [#37](ISSUE-0037.md) `P1-INT-01` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
+| ADR-08 | Java framework and backend structure (tentative in P1-INT-01, final at P5 platform start) | [#79](ISSUE-0079.md) `P5-ADR-08` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (direct) |
+| ADR-11 | Authentication approach | [#81](ISSUE-0081.md) `P5-ADR-11` | CLOSED on GitHub — read the recorded decision | Not upstream: do not assume its outcome; keep the work neutral to it |
 | G1 | owner decision / gate | [#77](ISSUE-0077.md) `P4-DEC-01` | OPEN | Not upstream: do not assume its outcome; keep the work neutral to it |
 | G1 | owner decision / gate | [#78](ISSUE-0078.md) `P4-GATE-01` | OPEN | Not upstream: do not assume its outcome; keep the work neutral to it |
-
-**Implementation is blocked until ADR-01, ADR-07, ADR-08 are decided.** Proposals in the docs are not approvals.
 
 **Rule:** a status of OPEN means *no option is approved*. Never treat a proposal, recommendation or this table as a decision; read the decision record in [ARCHITECTURE_DECISIONS_TO_RESOLVE.md](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md) / [OPEN_QUESTIONS_AND_DECISIONS.md](../../OPEN_QUESTIONS_AND_DECISIONS.md).
 
@@ -164,12 +161,12 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#79](ISSUE-0079.md) `P5-ADR-08` (OPEN)
+- **Hard blockers:** [#79](ISSUE-0079.md) `P5-ADR-08` (CLOSED)
 - **Soft dependencies:** none
 - **Can run in parallel with:** [#83](ISSUE-0083.md) `P5-BE-02`
 - **Integration point:** [#88](ISSUE-0088.md) `P5-INT-01`
 - **Downstream consumers (wait for this issue):** [#83](ISSUE-0083.md) `P5-BE-02`
-- **Readiness at generation:** NOT READY — 1 hard prerequisite(s) open: #79.
+- **Readiness at generation:** all hard prerequisites closed — confirm acceptance, then Ready.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done
@@ -189,23 +186,23 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/82-p5-be-01`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/6 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #79 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #79 are open. Do not create a branch.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0079.md; the documents in §C
+- **Status:** DONE
+- **Started:** 2026-11-25
+- **Branch:** `feature/82-p5-be-01`
+- **PR:** [#246](https://github.com/TronkIshere/Luna-Dust/pull/246)
+- **Last verified commit:** `85b1497` on master, local validation 6/6 PASS.
+- **Merged commit:** [`85b1497`](https://github.com/TronkIshere/Luna-Dust/commit/85b1497)
+- **Work completed:** Maven multi-module build (`server/pom.xml`, Spring Boot 4.1.3 parent, Java 25) with the Maven Wrapper; `server/rules` as a framework-free Maven module in place; `server/service` Spring Boot app with `/actuator/health` (only exposed endpoint), problem+json errors, ECS structured logging and env-overridable non-secret config; Dockerfile (Temurin 25 JRE by digest, non-root) and `server/compose.staging.yml` local staging on 127.0.0.1:18080; new validation step that builds, tests, starts staging and requires health UP.
+- **Files changed:** `server/pom.xml`, `server/rules/pom.xml`, `server/service/**`, `server/compose.staging.yml`, `server/mvnw`, `server/mvnw.cmd`, `server/.mvn/wrapper/maven-wrapper.properties`, `scripts/ci/validate_local.py`, `scripts/ci/test_validate_local.py`, `docs/DEVELOPMENT_ENVIRONMENT.md` §1, §2, §4.7, `docs/planning/execution/GITHUB_WORKFLOW.md` §5.2, `.gitignore`, `.gitattributes`, this §M.
+- **Tests run and results:** Local validation on the PR head `d6e0b5a`: 6/6 PASS ([output](https://github.com/TronkIshere/Luna-Dust/pull/246#issuecomment-7157012406)), including `LunaDustServerTest` 4/4, `BackendStepTest` 4/4 and staging `GET /actuator/health` 200 UP; on master `85b1497`: 6/6 PASS.
+- **AC status:** AC 1–6 supplied in [PR #246](https://github.com/TronkIshere/Luna-Dust/pull/246), merged 2026-11-25. [Review](https://github.com/TronkIshere/Luna-Dust/pull/246#pullrequestreview-6054043709).
+- **Final interfaces and contracts:** Build: `server/mvnw -B -ntp verify`. Service: `lunadust.server.LunaDustServer`, `GET /actuator/health`, errors as `application/problem+json`, port from `PORT`. Staging: `docker compose -f server/compose.staging.yml up -d --build` on 127.0.0.1:18080. No shared contract touched.
+- **Known limitations / remaining work:** No database or authentication (ADR-06/ADR-11 are not upstream; #83 and #84 add them). Staging is local, not hosted. `server/runtime` and the prototype package still build with `javac`. `mvnw` is untested on Linux in this session.
+- **Blockers:** None.
+- **Decisions made during execution:** Spring Boot 4.1.3. Staging is local Docker Compose, recorded on the owner's behalf by a team member under delegation. [Decision](https://github.com/TronkIshere/Luna-Dust/issues/82#issuecomment-7156916843)
+- **Downstream implications:** #83 adds PostgreSQL, Flyway and Testcontainers to `server/service` and extends the staging compose with a database; #84 adds Spring Security. Feature packages go under `lunadust.server`.
+- **Next exact action:** #83 adds PostgreSQL, Flyway and Testcontainers to `server/service`.
+- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; DEVELOPMENT_ENVIRONMENT §4.7; the ADR-08 record
 
 ### Upstream change notices
 
@@ -215,4 +212,5 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-25 | Readiness verified (#79 closed). Built the Maven/Spring Boot skeleton, local staging and the backend validation step; opened the PR. |
+| 2026-11-25 | PR #246 merged as `85b1497`; master validation 6/6 PASS. Marked DONE and notified #83. |

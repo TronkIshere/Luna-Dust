@@ -2,7 +2,7 @@
 issue: 79
 key: P5-ADR-08
 schema: 1
-generated: 2026-11-20
+generated: 2026-11-25
 -->
 # Issue #79 — P5-ADR-08: execution context
 
@@ -19,8 +19,8 @@ generated: 2026-11-20
 | Workstream | Architecture decisions |
 | Type | architecture |
 | Estimate | S (≤ 3 person-days) (provisional until OQ-32) |
-| GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-11-20 (sections A–L) |
+| GitHub state at generation | CLOSED |
+| Context document | schema 1 · generated 2026-11-25 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
@@ -59,11 +59,11 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
-| #39 `P1-GATE-01` P1 phase closure — research complete, architecture baseline decided | Phase gate | Verify all P1 exit criteria and mark P1 DONE. | [ISSUE-0039.md](ISSUE-0039.md) | OPEN |
+| #39 `P1-GATE-01` P1 phase closure — research complete, architecture baseline decided | Hard dependency | Verify all P1 exit criteria and mark P1 DONE. | [ISSUE-0039.md](ISSUE-0039.md) | CLOSED |
 
 #### #39 `P1-GATE-01`
 
-- **Why required:** Phase entry: the previous phase's exit evidence (decisions, contracts, artifacts) must be accepted.
+- **Why required:** Produces an output this issue builds on.
 - **Outputs needed:** Closure note with evidence links in the P1 plan
 - **Decisions/contracts it establishes:** Phase exit evidence and every decision/contract recorded during that phase.
 - **Check before starting:** #39 is CLOSED with accepted evidence; [ISSUE-0039.md](ISSUE-0039.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
@@ -76,27 +76,24 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 ## E. Current technical state
 
-Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-11-25); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
-- **Repository:** no game code, Godot project, Java service, content files, contracts or CI exist yet; only `README.md`, `docs/` and `scripts/planning/`.
+- **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Paths named by the issue:**
   - `docs/TECHNICAL_ARCHITECTURE.md` — EXISTS
   - `docs/planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md` — EXISTS
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
 - **Known defects / limitations:** none recorded. Add them in §M.
-- **Unresolved questions:** ADR-01, ADR-08, ADR-09 (see §F).
 
 ## F. Architecture and contracts
 
 | Decision | Topic | Decision issue(s) | Status at generation | Relation to this issue |
 |---|---|---|---|---|
-| ADR-01 | Rules execution boundary (A: Java-authoritative + thin client; B: Godot logic + Java validation with shared spec and conformance vectors; C: A + non-authoritative preview mirror) | [#30](ISSUE-0030.md) `P1-ADR-01` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-| ADR-08 | Java framework and backend structure (tentative in P1-INT-01, final at P5 platform start) | [#37](ISSUE-0037.md) `P1-INT-01` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-| ADR-08 | Java framework and backend structure (tentative in P1-INT-01, final at P5 platform start) | [#79](ISSUE-0079.md) `P5-ADR-08` | OPEN | Decided/recorded by **this issue** |
-| ADR-09 | Client-server transport (local in P1, online in P5) | [#34](ISSUE-0034.md) `P1-ADR-05` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-| ADR-09 | Client-server transport (local in P1, online in P5) | [#79](ISSUE-0079.md) `P5-ADR-08` | OPEN | Decided/recorded by **this issue** |
-
-**Implementation is blocked until ADR-01, ADR-08, ADR-09 are decided.** Proposals in the docs are not approvals.
+| ADR-01 | Rules execution boundary (A: Java-authoritative + thin client; B: Godot logic + Java validation with shared spec and conformance vectors; C: A + non-authoritative preview mirror) | [#30](ISSUE-0030.md) `P1-ADR-01` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
+| ADR-08 | Java framework and backend structure (tentative in P1-INT-01, final at P5 platform start) | [#37](ISSUE-0037.md) `P1-INT-01` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
+| ADR-08 | Java framework and backend structure (tentative in P1-INT-01, final at P5 platform start) | [#79](ISSUE-0079.md) `P5-ADR-08` | CLOSED on GitHub — read the recorded decision | Decided/recorded by **this issue** |
+| ADR-09 | Client-server transport (local in P1, online in P5) | [#34](ISSUE-0034.md) `P1-ADR-05` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
+| ADR-09 | Client-server transport (local in P1, online in P5) | [#79](ISSUE-0079.md) `P5-ADR-08` | CLOSED on GitHub — read the recorded decision | Decided/recorded by **this issue** |
 
 **Rule:** a status of OPEN means *no option is approved*. Never treat a proposal, recommendation or this table as a decision; read the decision record in [ARCHITECTURE_DECISIONS_TO_RESOLVE.md](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md) / [OPEN_QUESTIONS_AND_DECISIONS.md](../../OPEN_QUESTIONS_AND_DECISIONS.md).
 
@@ -152,12 +149,12 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#39](ISSUE-0039.md) `P1-GATE-01` (OPEN)
+- **Hard blockers:** [#39](ISSUE-0039.md) `P1-GATE-01` (CLOSED)
 - **Soft dependencies:** none
 - **Can run in parallel with:** [#80](ISSUE-0080.md) `P5-ADR-06`, [#81](ISSUE-0081.md) `P5-ADR-11`
 - **Integration point:** [#82](ISSUE-0082.md) `P5-BE-01`
 - **Downstream consumers (wait for this issue):** [#82](ISSUE-0082.md) `P5-BE-01`
-- **Readiness at generation:** NOT READY — 1 hard prerequisite(s) open: #39.
+- **Readiness at generation:** all hard prerequisites closed — confirm acceptance, then Ready.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done
@@ -178,23 +175,23 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `docs/79-p5-adr-08`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/6 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #39 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #39 are open. Do not create a branch.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0039.md; the documents in §C
+- **Status:** DONE
+- **Started:** 2026-11-25
+- **Branch:** `docs/79-p5-adr-08`
+- **PR:** [#241](https://github.com/TronkIshere/Luna-Dust/pull/241)
+- **Last verified commit:** `81e32c1`, local validation 4/5 (Godot tests pass; Windows export needs templates not installed on this machine).
+- **Merged commit:** [`a262f42`](https://github.com/TronkIshere/Luna-Dust/commit/a262f4235876848733453c45f49865531014f51f)
+- **Work completed:** Refreshed A–L. Recorded [ADR-08 decision and evidence](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-08-decision-and-evidence) and [ADR-09 online decision and evidence](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-09-online-decision-and-evidence) as decided, updated TECHNICAL_ARCHITECTURE §5.1 and the decision register (C-13, OQ-03, two decision records).
+- **Files changed:** `docs/planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md`, `docs/TECHNICAL_ARCHITECTURE.md`, `docs/OPEN_QUESTIONS_AND_DECISIONS.md`, this §M, `INDEX.md` (refresh).
+- **Tests run and results:** `python scripts/planning/issue_context.py check --issue 79 --offline` and `python scripts/ci/check_links.py`; results recorded in the PR.
+- **AC status:** AC 1–6 supplied in [PR #241](https://github.com/TronkIshere/Luna-Dust/pull/241), merged 2026-11-25. [Review](https://github.com/TronkIshere/Luna-Dust/pull/241#pullrequestreview-6053852527).
+- **Final interfaces and contracts:** Spring Boot modular monolith, Maven multi-module, Java 25 LTS, framework-free rules module, modules identity/persistence/expeditions/economy/content/worldstate/audit; online HTTP/JSON over TLS, push deferred.
+- **Known limitations / remaining work:** R-4 REC-1 alternatives remain unstudied. Online latency, TLS, server restart and concurrent refresh are unmeasured. Spring Boot support for Java 25 is verified when #82 pins versions.
+- **Blockers:** None.
+- **Decisions made during execution:** Project Owner decided ADR-08 and ADR-09 (online) on 2026-11-25, recorded on the owner's behalf by a team member under delegation. [Approval](https://github.com/TronkIshere/Luna-Dust/issues/79#issuecomment-7156294561)
+- **Downstream implications:** #82 builds the Maven/Spring Boot skeleton and moves `server/rules` into a framework-free module. #80 picks the data-access style. #81 owns token issuance and refresh rotation.
+- **Next exact action:** #82 builds the Maven/Spring Boot skeleton from the ADR-08 record.
+- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; the ADR-08 and ADR-09 records above; R-4 §3
 
 ### Upstream change notices
 
@@ -204,4 +201,5 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-25 | Verified #39 closed and readiness. Refreshed A–L, created the branch and drafted ADR-08 and ADR-09 (online). Recorded the owner's approval on #79 and marked both decided. |
+| 2026-11-25 | PR #241 merged as `a262f42`. Marked DONE and notified #82. |

@@ -154,6 +154,30 @@ Godot starts the bundled Java process, waits for an explicit readiness response 
 **To decide:** data access approach (JPA/Hibernate, jOOQ, plain JDBC; ledger and settlement code may favour explicit SQL), migration tooling, event-log granularity, snapshot policy.
 **Decision:** when the **P5 platform track begins** (which may be during P2). **Evidence:** E-10.
 
+### ADR-06 decision and evidence
+
+**Decided by the Project Owner on 2026-11-25** (recorded on the owner's behalf). [Approval](https://github.com/TronkIshere/Luna-Dust/issues/80#issuecomment-7156659002)
+
+**Decision:**
+- PostgreSQL is the source of truth. Redis, if added, holds only caches, rate limits and locks.
+- Data access is explicit SQL through Spring `JdbcClient` on every path, with no ORM. Queries for ledger, settlement and commands stay visible and reviewable.
+- Migrations use Flyway open-source edition: one run before the service takes traffic, validate on migrate, no out-of-order migrations, no mixed transactional and non-transactional groups.
+- Expeditions keep an append-only command log ordered by a per-expedition log position. Each accepted command is one row unique on `(expedition_id, seq)`, holding the command and its stored response. Rejected commands are logged in replay order with their reason and no `seq`, so they never advance or collide with it (ADR-07 part 1).
+- A state snapshot is written at suspend and at settlement. Resume loads the latest snapshot and replays the later log rows.
+- The ledger has one row per leg in integer minor units (`bigint`), grouped by a transaction ID. Corrections are reversal entries only. Legs sum to zero and balances stay non-negative, checked inside the transaction and by an invariant query in every test run.
+- Characters, items, Chronicles, ledger rows and audit rows are never hard-deleted: `DELETE` is revoked on those tables and state changes use status columns.
+
+**Options and evidence:**
+
+| Option | Evidence | Outcome |
+|---|---|---|
+| `JdbcClient` + Flyway | [R-4](../research/R-4_JAVA_BACKEND.md#5-recommendations-input-not-decisions) REC-2: explicit SQL for ledger, settlement and command paths. [E-10](../research/experiments/E-10.md#measured-result) used plain JDBC on PostgreSQL. | Selected |
+| jOOQ + Flyway | Type-safe SQL, but code generation against a live schema adds a build step. Not measured. | Not selected |
+| `JdbcClient` + JPA for plain CRUD | Two data-access styles. JPA needs Open-in-View and `ddl-auto` disabled (R-4 §4.1). | Not selected |
+| Log with periodic snapshots, or log only | Periodic snapshots add a tuning parameter; log-only resume slows as expeditions grow. | Not selected |
+
+**Consequences:** [#83](https://github.com/TronkIshere/Luna-Dust/issues/83) writes the baseline schema and Flyway migrations and runs integration tests on Testcontainers PostgreSQL with a pinned image (R-4 REC-7). [#85](https://github.com/TronkIshere/Luna-Dust/issues/85) builds the command log and idempotency store, and [#86](https://github.com/TronkIshere/Luna-Dust/issues/86) the ledger. Game-specific tables are designed in their implementation issues.
+
 ## ADR-07 — Determinism and effectively-once outcomes
 
 - **Determinism (P1, E-08):** decided. Use the per-action integer replay rules below. Run golden replay checks through local validation before enabling hosted CI.
@@ -178,7 +202,25 @@ Godot starts the bundled Java process, waits for an explicit readiness response 
 
 **Evidence and alternatives:** E-08 reproduced `6d22c951` in 5,000 replays across five environment/runtime combinations, including Java and GDScript, with zero mismatches. A changed seed was detected. Final-state hashing alone detected only 20 of 60 single-command omissions, so final state is insufficient as a replay assertion. Platform-specific RNG, floating-point math and a single shared RNG stream would require independent conformance evidence. Comparing ordered records extends the measured approach and needs a new negative-control test. [E-08 results](../research/experiments/E-08.md#41-results-raw-output-json) · [Negative controls](../research/experiments/E-08.md#42-negative-controls-output) · [Prototype specification](https://github.com/TronkIshere/Luna-Dust/blob/0083842/prototypes/e07/shared/SPEC.md)
 
-**Consequences:** Rule implementations document draw order and rounding for each action. P2 builds reproducible replay fixtures. The P5 settlement and effectively-once decision remains separate.
+**Consequences:** Rule implementations document draw order and rounding for each action. P2 builds reproducible replay fixtures. The P5 settlement decision is recorded below.
+
+### ADR-07 part 2 decision and evidence
+
+**Decided by the Project Owner on 2026-11-25** (recorded on the owner's behalf). [Approval](https://github.com/TronkIshere/Luna-Dust/issues/80#issuecomment-7156659002)
+
+**Exactly-once execution is not assumed.** Networks and processes fail, and a client may retry after an ambiguous result. Luna Dust makes each outcome **effectively-once** instead:
+
+1. **One transaction per outcome.** The dedup record, the effect, the ledger legs and the stored response commit together or not at all. Side effects outside the database go through an outbox and run after commit.
+2. **Client-supplied keys.** An expedition command is keyed by its `seq`; every other mutation carries an `Idempotency-Key` scoped by account and operation. The server never generates a key per request.
+3. **Deduplication.** A unique constraint arbitrates concurrent duplicates. A repeated key or `seq` returns the stored response; a `seq` gap returns `409` with `last_seq`.
+4. **Ordered commands.** A row lock on the expedition serialises writers; the service checks `seq = last_seq + 1` before applying the rules.
+5. **Resumable settlement.** Settlement is keyed by expedition ID. A crashed settlement resumes or re-runs and finds its prior effects through that key, so effects are never duplicated.
+
+**Guarantee boundaries:** the database guarantees atomic commit, durability with `fsync` on, and uniqueness. The application guarantees one transaction per outcome, key scope and stored responses. The client reuses the same key or `seq` for every retry of one intent. Full table: [R-4 §2](../research/R-4_JAVA_BACKEND.md#2-guarantee-boundary-table-database-vs-application-vs-client).
+
+**Evidence:** [E-10](../research/experiments/E-10.md#measured-result) passed 1,000/1,000 runs with zero duplicate effects and zero partial writes: 250 sequential and 250 concurrent duplicates, 250 crashes after commit and 250 crashes mid-transaction. E-10 covers one database and a synthetic effect; remote effects, failover and pool exhaustion are not measured.
+
+**Consequences:** [#85](https://github.com/TronkIshere/Luna-Dust/issues/85) implements the dedup store and its crash tests with `fsync` on. [#91](https://github.com/TronkIshere/Luna-Dust/issues/91) applies the settlement key. [#94](https://github.com/TronkIshere/Luna-Dust/issues/94) tests duplicates, crashes and disconnects online.
 
 ## ADR-08 — Java framework and backend structure
 
@@ -191,10 +233,60 @@ Godot starts the bundled Java process, waits for an explicit readiness response 
 **Structure (proposal):** a modular monolith. Any rules module stays framework-free so it can run inside the server and, if ADR-01 = A, as a local process. Build tool and Java LTS version chosen with the framework (⚠ verify current LTS).
 **Tentative P1 recommendation:** Spring Boot as the online shell for a modular monolith, keeping the rules module framework-free. This is a framework candidate for P5 evaluation. [Baseline rationale](ARCHITECTURE_BASELINE.md#tentative-adr-08-recommendation)
 
+### ADR-08 decision and evidence
+
+**Decided by the Project Owner on 2026-11-25** (recorded on the owner's behalf). [Approval](https://github.com/TronkIshere/Luna-Dust/issues/79#issuecomment-7156294561)
+
+**Decision:** Use Spring Boot as the online shell of a single-deployable modular monolith. Build with Maven as a multi-module project and target Java 25 LTS. The rules module stays framework-free: the Spring application depends on it, and the prototype's local process keeps running it without Spring.
+
+**Module boundaries** (package-by-feature, one root package; cross-module calls go through each module's public API, enforced with Spring Modulith or package-private classes):
+
+| Module | Owns | Decided under |
+|---|---|---|
+| `identity` | Accounts, credentials, sessions and tokens | ADR-11 |
+| `persistence` | Data source, transactions, migrations and idempotency records shared by the other modules | ADR-06, ADR-07 part 2 |
+| `expeditions` | Embark, command log, suspend/resume and settlement; calls the framework-free rules module | ADR-01, ADR-07 |
+| `economy` | Double-entry Luna Dust ledger, items, burns and loot outcomes | ADR-06, ADR-07 part 2 |
+| `content` | Content and Canto pack loading, versions and activation | ADR-04 |
+| `worldstate` | World state and World Director modifiers pinned at Embark | ADR-12 |
+| `audit` | Append-only audit log of authoritative outcomes | ADR-06 |
+| `rules` (framework-free) | Deterministic gameplay resolution and previews; no Spring dependency | ADR-01, ADR-07 part 1 |
+
+**Options and evidence:**
+
+| Option | Evidence | Outcome |
+|---|---|---|
+| Spring Boot | [R-4 §3](../research/R-4_JAVA_BACKEND.md#3-framework-comparison-input-to-the-adr-08-tentative-recommendation): the only option with verified references for security, data access, migrations and real-database tests, plus a ledger/idempotency precedent (Apache Fineract). P1 tentative recommendation ([#37](https://github.com/TronkIshere/Luna-Dust/issues/37)). | Selected |
+| Quarkus / Micronaut | Not studied in R-4. No measured footprint or startup data. | Not selected |
+| Javalin or the JDK HTTP server | Not studied in R-4. The prototype runtime uses `jdk.httpserver`, but authentication, error contract and data-access wiring would be written by hand. | Not selected |
+
+[E-10](../research/experiments/E-10.md#measured-result) passed 1,000/1,000 duplicate and crash runs on real PostgreSQL with a Maven build and no framework, so the effectively-once baseline does not depend on Spring. [E-11](../research/experiments/E-11.md#measured-result) passed retry, refresh and resume over HTTP/JSON. Neither experiment benchmarks Spring Boot against the alternatives.
+
+**Known gap:** R-4 REC-1 asked for verified references or a spike for Quarkus, Micronaut and Javalin before this decision. They remain unstudied rather than rejected. Revisit if measured startup time or memory of the online service becomes a problem.
+
+**Consequences:**
+- [#82](https://github.com/TronkIshere/Luna-Dust/issues/82) creates the Maven multi-module skeleton, pins the Spring Boot and dependency versions that support Java 25, and moves `server/rules` into a Maven module without adding a Spring dependency.
+- JPA "Open EntityManager in View" and schema auto-creation stay off outside tests. The data-access style stays with ADR-06 ([#80](https://github.com/TronkIshere/Luna-Dust/issues/80)).
+- Integration tests use Testcontainers with a pinned PostgreSQL image (R-4 REC-7).
+- Spring Security provides the request filter chain. Token issuance and refresh rotation stay with ADR-11 ([#81](https://github.com/TronkIshere/Luna-Dust/issues/81)).
+- The local prototype keeps its current `javac` build and loopback runtime until #82 migrates it.
+
 ## ADR-09 — Client-server transport
 
-**Local transport:** HTTP/JSON request-response over loopback (decided with ADR-05). Online transport and any push mechanism remain open for P5.
+**Local transport:** HTTP/JSON request-response over loopback (decided with ADR-05). Online transport: HTTP/JSON over TLS, push deferred (decided below).
 **Criteria:** E-07 latency, E-11 robustness (retries, token refresh, resume).
+
+### ADR-09 online decision and evidence
+
+**Decided by the Project Owner on 2026-11-25** (recorded on the owner's behalf). [Approval](https://github.com/TronkIshere/Luna-Dust/issues/79#issuecomment-7156294561)
+
+**Decision:** Confirm HTTP/JSON request-response for online commands, over TLS. Online play uses the same request types and ordered outcomes as the loopback transport; only the endpoint, lifecycle and security change. Expedition commands deduplicate by `seq`, other mutations carry an `Idempotency-Key`, and errors use problem+json with a stable `code` and a Boolean `retryable`. Server push (WebSocket or SSE) stays deferred until live events need it.
+
+**Evidence:** [E-11](../research/experiments/E-11.md#measured-result) passed 100/100 retries after a lost response with one effect per session, 20/20 transparent access-token refreshes, 100/100 resumed state hashes after a forced disconnect, and 20/20 error bodies matching the schema. [E-07](../research/experiments/E-07.md#41-results-table) measured 0.795 ms p95 action latency on loopback. Turn-based play needs no real-time channel ([TECHNICAL_ARCHITECTURE §6](../TECHNICAL_ARCHITECTURE.md#6-api-and-communication-a)).
+
+**Options:** keep HTTP/JSON (selected); add WebSocket now (infrastructure before any live event needs it); add SSE now (no evidence, not needed for Canto I).
+
+**Limits and consequences:** E-11 ran on loopback with an in-memory backend. Online latency, TLS, server restart and concurrent refresh are not measured; [#82](https://github.com/TronkIshere/Luna-Dust/issues/82) and the IP-3 online loop measure them. Production authentication and reconnection limits stay with ADR-11 ([#81](https://github.com/TronkIshere/Luna-Dust/issues/81)).
 
 ## ADR-10 — Solana simulation architecture
 
@@ -226,6 +318,39 @@ The Java domain writes intent to the outbox with the game transaction. The adapt
 
 Options: own accounts (strong password hashing) vs. an external identity provider (OIDC). Token strategy: short-lived access + rotating refresh with reuse detection. Wallet linking (later) via signed messages (E-13).
 **Decision:** when the **P5 platform track begins**.
+
+### ADR-11 decision and evidence
+
+**Decided by the Project Owner on 2026-11-25** (recorded on the owner's behalf). [Approval](https://github.com/TronkIshere/Luna-Dust/issues/81#issuecomment-7156659523)
+
+**Decision:** Luna Dust runs its own accounts; no external identity provider.
+- Passwords are hashed with Argon2id. Plain passwords are never stored or logged.
+- Access tokens are short-lived JWTs validated by the Spring Security resource server: signature, `exp`, `nbf` and `iss`. Every request is authenticated by default, and unknown paths are denied.
+- Refresh tokens are opaque random values stored hashed as PostgreSQL rows, grouped by family. Each use rotates the token. Reuse of a rotated token revokes the whole family.
+- Login is rate-limited per account and per IP, with a temporary lockout after repeated failures.
+- Wallet linking (P9) attaches a wallet to an existing account through an expiring, single-use signed message (E-13). It never replaces the account.
+
+**Threats and mitigations:**
+
+| Threat | Mitigation |
+|---|---|
+| Access-token theft | Short lifetime, signature and `iss` checks, TLS only (ADR-09), tokens kept out of logs and exports |
+| Refresh-token theft or reuse | Opaque, hashed at rest, rotated on each use; reuse of a rotated token revokes the family and forces a new login |
+| Brute-force and credential stuffing | Rate limits per account and IP, temporary lockout, Argon2id cost |
+| Lockout abuse (locking a victim out) | Lockout is temporary and counted per account and source IP, so one attacker cannot lock an account from every address |
+| Signing-key exposure | The JWT signing key comes from the environment, never the repository; tokens carry a key ID so the key can be rotated |
+| Password database leak | Argon2id with per-password salt; no reversible storage |
+| Inconsistent error paths | One problem+json schema with stable codes, also on 401 and 403 (R-4 REC-6) |
+
+**Options and evidence:**
+
+| Option | Evidence | Outcome |
+|---|---|---|
+| Own accounts + JWT access + opaque rotating refresh | [R-4](../research/R-4_JAVA_BACKEND.md#5-recommendations-input-not-decisions) REC-5: the resource server validates JWTs but does not provide refresh rotation, so rotation is our code. [E-11](../research/experiments/E-11.md#measured-result) passed 20/20 transparent refreshes and the full 401 → refresh → retry trace. | Selected |
+| Self-hosted OIDC server (for example Keycloak) | Rotation and MFA built in, but one more service to operate. Not studied. | Not selected |
+| Managed identity provider | Least code, but cost, vendor lock-in and an unclear fit with wallet linking. Not studied. | Not selected |
+
+**Consequences:** [#84](https://github.com/TronkIshere/Luna-Dust/issues/84) implements accounts, token issuance, refresh rotation and rate limits, with tests for reuse detection and lockout. The client refreshes once on 401 and retries with the same idempotency key (E-11). E-11 used synthetic token invalidation in memory; clock-based expiry and concurrent refresh are tested in #84 and #94.
 
 ## ADR-12 — World Director modifier hook shape
 

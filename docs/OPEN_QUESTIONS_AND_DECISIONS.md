@@ -33,7 +33,7 @@ ADR-03 format and projection were approved on 2026-11-23. The [contract v0](../c
 | C-10 | Episodic releases as **Cantos**. Canto I ≈ 1 hour (an initial estimate). Number of Cantos not fixed. |
 | C-11 | A **World Director** live-operations concept. The team controls canon. |
 | C-12 | The team authors story, characters, dialogue, music, final art, and detailed worldbuilding |
-| C-13 | **The backend is Java.** Java also runs the authoritative rules and previews under ADR-01. The framework remains with ADR-08. |
+| C-13 | **The backend is Java.** Java also runs the authoritative rules and previews under ADR-01. ADR-08 selects Spring Boot, Maven and Java 25 LTS (2026-11-25). |
 | C-14 | **Review policy: Hybrid** (Project Owner, 2026-11-21, [#151](https://github.com/TronkIshere/Luna-Dust/issues/151)). Independent review by a qualified reviewer is the default. A documented owner solo-review exception applies only while no qualified independent reviewer is available. Merge authorization is separate. Full rules: [GITHUB_WORKFLOW §5.1](planning/execution/GITHUB_WORKFLOW.md#51-review-policy-hybrid). |
 
 ## 2. Proposals awaiting approval
@@ -66,7 +66,7 @@ ADR-03 format and projection were approved on 2026-11-23. The [contract v0](../c
 |----|----------|----------------|-------|
 | ~~OQ-32~~ | ~~Team size, roles, availability, experience~~ | **Resolved** (Project Owner, 2026-11-21): 3 people working across all areas, flexible urgency-driven availability; experience not yet confirmed. See §3.1. | Resolved |
 | OQ-02 | Client language | Folded into **ADR-02** | Evidence point: end of P1 |
-| OQ-03 | Backend stack | Java confirmed (C-13). The Project Owner decided ADR-01 A on 2026-11-23. Framework remains with **ADR-08**. | [Approval record](https://github.com/TronkIshere/Luna-Dust/issues/30#issuecomment-7107033815) |
+| OQ-03 | Backend stack | Java confirmed (C-13). The Project Owner decided ADR-01 A on 2026-11-23. The Project Owner decided **ADR-08** on 2026-11-25: Spring Boot modular monolith, Maven, Java 25 LTS. | [ADR-01 approval](https://github.com/TronkIshere/Luna-Dust/issues/30#issuecomment-7107033815) · [ADR-08 approval](https://github.com/TronkIshere/Luna-Dust/issues/79#issuecomment-7156294561) |
 | OQ-40 | Is an account and online connection required for Canto I? | Provisionally yes (PA-1) | Evidence point: P5 detailed planning |
 | OQ-01 | Class names and the prototype four | Approve working names | Evidence point: P3–P4 |
 | OQ-07 | Item loss model | Fall and Recover | Evidence point: P3–P4 |
@@ -234,3 +234,23 @@ Mainnet token launch · token supply and allocation · large-scale economy simul
 ### ADR-10 P1 decision record
 
 2026-11-23 · Project Owner. Use a Java BlockchainPort behind a transactional outbox with a deterministic mock and an optional local-validator adapter. Gameplay remains fully playable with the adapter disabled. [Approval](https://github.com/TronkIshere/Luna-Dust/issues/36#issuecomment-7107520497) · [Decision details](planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-10-decision-and-evidence)
+
+### ADR-11 P5 decision record
+
+2026-11-25 · Project Owner (recorded on the owner's behalf). Own accounts with Argon2id password hashing, short-lived JWT access tokens validated by Spring Security, opaque rotating refresh tokens with family revocation on reuse, and rate-limited login with temporary lockout. Wallet linking later attaches to an existing account through signed messages. [Approval](https://github.com/TronkIshere/Luna-Dust/issues/81#issuecomment-7156659523) · [Decision details](planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-11-decision-and-evidence)
+
+### ADR-08 P5 decision record
+
+2026-11-25 · Project Owner (recorded on the owner's behalf). Use Spring Boot as the online shell of a single-deployable modular monolith, built with Maven as a multi-module project on Java 25 LTS. The rules module stays framework-free. [Approval](https://github.com/TronkIshere/Luna-Dust/issues/79#issuecomment-7156294561) · [Decision details](planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-08-decision-and-evidence)
+
+### ADR-09 P5 online decision record
+
+2026-11-25 · Project Owner (recorded on the owner's behalf). Confirm HTTP/JSON request-response over TLS for online commands, with the same request types as the loopback transport. Server push stays deferred until live events need it. [Approval](https://github.com/TronkIshere/Luna-Dust/issues/79#issuecomment-7156294561) · [Decision details](planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-09-online-decision-and-evidence)
+
+### ADR-06 P5 decision record
+
+2026-11-25 · Project Owner (recorded on the owner's behalf). PostgreSQL is the source of truth, accessed with explicit SQL through Spring JdbcClient and migrated with Flyway. Expeditions keep an append-only command log keyed by `(expedition_id, seq)` with snapshots at suspend and settlement. The ledger is double-entry in integer minor units with reversal-only corrections and no hard deletes. [Approval](https://github.com/TronkIshere/Luna-Dust/issues/80#issuecomment-7156659002) · [Decision details](planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-06-decision-and-evidence)
+
+### ADR-07 part 2 P5 decision record
+
+2026-11-25 · Project Owner (recorded on the owner's behalf). Exactly-once execution is not assumed. Outcomes are effectively-once: one transaction per outcome, client-supplied keys or `seq`, stored responses for duplicates, and settlement keyed by expedition ID. [Approval](https://github.com/TronkIshere/Luna-Dust/issues/80#issuecomment-7156659002) · [Decision details](planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-07-part-2-decision-and-evidence)

@@ -1,0 +1,24 @@
+# Non-secret defaults only. Override any value with an environment variable
+# (e.g. SERVER_PORT); secrets are supplied by the environment, never committed.
+spring:
+  application:
+    name: luna-dust-service
+  mvc:
+    problemdetails:
+      enabled: true  # errors are application/problem+json, never the default HTML/JSON body
+server:
+  port: ${PORT:8080}
+  shutdown: graceful
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+logging:
+  structured:
+    format:
+      console: ecs

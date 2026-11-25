@@ -2,7 +2,7 @@
 issue: 81
 key: P5-ADR-11
 schema: 1
-generated: 2026-11-20
+generated: 2026-11-25
 -->
 # Issue #81 — P5-ADR-11: execution context
 
@@ -19,8 +19,8 @@ generated: 2026-11-20
 | Workstream | Architecture decisions |
 | Type | architecture |
 | Estimate | S (≤ 3 person-days) (provisional until OQ-32) |
-| GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-11-20 (sections A–L) |
+| GitHub state at generation | CLOSED |
+| Context document | schema 1 · generated 2026-11-25 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
@@ -57,31 +57,30 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
-| #39 `P1-GATE-01` P1 phase closure — research complete, architecture baseline decided | Phase gate | Verify all P1 exit criteria and mark P1 DONE. | [ISSUE-0039.md](ISSUE-0039.md) | OPEN |
+| #39 `P1-GATE-01` P1 phase closure — research complete, architecture baseline decided | Hard dependency | Verify all P1 exit criteria and mark P1 DONE. | [ISSUE-0039.md](ISSUE-0039.md) | CLOSED |
 
 #### #39 `P1-GATE-01`
 
-- **Why required:** Phase entry: the previous phase's exit evidence (decisions, contracts, artifacts) must be accepted.
+- **Why required:** Produces an output this issue builds on.
 - **Outputs needed:** Closure note with evidence links in the P1 plan
 - **Decisions/contracts it establishes:** Phase exit evidence and every decision/contract recorded during that phase.
 - **Check before starting:** #39 is CLOSED with accepted evidence; [ISSUE-0039.md](ISSUE-0039.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
 
 ## E. Current technical state
 
-Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-11-25); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
-- **Repository:** no game code, Godot project, Java service, content files, contracts or CI exist yet; only `README.md`, `docs/` and `scripts/planning/`.
+- **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Paths named by the issue:**
   - `docs/planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md` — EXISTS
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
 - **Known defects / limitations:** none recorded. Add them in §M.
-- **Unresolved questions:** ADR-11 (see §F).
 
 ## F. Architecture and contracts
 
 | Decision | Topic | Decision issue(s) | Status at generation | Relation to this issue |
 |---|---|---|---|---|
-| ADR-11 | Authentication approach | [#81](ISSUE-0081.md) `P5-ADR-11` | OPEN | Decided/recorded by **this issue** |
+| ADR-11 | Authentication approach | [#81](ISSUE-0081.md) `P5-ADR-11` | CLOSED on GitHub — read the recorded decision | Decided/recorded by **this issue** |
 | OQ-40 | owner decision / gate | [#89](ISSUE-0089.md) `P5-DEC-40` | OPEN | Not upstream: do not assume its outcome; keep the work neutral to it |
 
 **Rule:** a status of OPEN means *no option is approved*. Never treat a proposal, recommendation or this table as a decision; read the decision record in [ARCHITECTURE_DECISIONS_TO_RESOLVE.md](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md) / [OPEN_QUESTIONS_AND_DECISIONS.md](../../OPEN_QUESTIONS_AND_DECISIONS.md).
@@ -137,12 +136,12 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#39](ISSUE-0039.md) `P1-GATE-01` (OPEN)
+- **Hard blockers:** [#39](ISSUE-0039.md) `P1-GATE-01` (CLOSED)
 - **Soft dependencies:** none
 - **Can run in parallel with:** [#80](ISSUE-0080.md) `P5-ADR-06`, [#79](ISSUE-0079.md) `P5-ADR-08`
 - **Integration point:** [#84](ISSUE-0084.md) `P5-BE-03`
 - **Downstream consumers (wait for this issue):** [#84](ISSUE-0084.md) `P5-BE-03`
-- **Readiness at generation:** NOT READY — 1 hard prerequisite(s) open: #39.
+- **Readiness at generation:** all hard prerequisites closed — confirm acceptance, then Ready.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done
@@ -163,23 +162,23 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `docs/81-p5-adr-11`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/5 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #39 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #39 are open. Do not create a branch.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0039.md; the documents in §C
+- **Status:** DONE
+- **Started:** 2026-11-25
+- **Branch:** `docs/81-p5-adr-11`
+- **PR:** [#245](https://github.com/TronkIshere/Luna-Dust/pull/245)
+- **Last verified commit:** `85b1497` on master, local validation 6/6 PASS.
+- **Merged commit:** [`d464322`](https://github.com/TronkIshere/Luna-Dust/commit/d464322)
+- **Work completed:** Recorded [ADR-11 decision and evidence](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-11-decision-and-evidence) with the threat table, and the ADR-11 P5 record in OPEN_QUESTIONS_AND_DECISIONS.md.
+- **Files changed:** `docs/planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md`, `docs/OPEN_QUESTIONS_AND_DECISIONS.md`, this §M.
+- **Tests run and results:** Local validation on the PR head `eb9dd3f`: 5/5 PASS ([output](https://github.com/TronkIshere/Luna-Dust/pull/245#issuecomment-7157011468)); on master `85b1497`: 6/6 PASS.
+- **AC status:** AC 1–5 supplied in [PR #245](https://github.com/TronkIshere/Luna-Dust/pull/245), merged 2026-11-25. [Review](https://github.com/TronkIshere/Luna-Dust/pull/245#pullrequestreview-6053958003).
+- **Final interfaces and contracts:** Own accounts; Argon2id; short-lived JWT access tokens validated by the Spring Security resource server (signature, `exp`/`nbf`/`iss`, deny by default); opaque hashed refresh tokens in PostgreSQL by family, rotated on use, family revoked on reuse; per-account and per-IP login rate limits with temporary lockout; wallet linking attaches to an account via signed messages (P9).
+- **Known limitations / remaining work:** E-11 used in-memory synthetic token invalidation; clock-based expiry and concurrent refresh are untested until #84 and #94. Self-hosted OIDC and managed providers were not studied.
+- **Blockers:** None.
+- **Decisions made during execution:** Project Owner decided ADR-11 on 2026-11-25, recorded on the owner's behalf by a team member under delegation. [Approval](https://github.com/TronkIshere/Luna-Dust/issues/81#issuecomment-7156659523)
+- **Downstream implications:** #84 implements accounts, tokens, rotation and rate limits with reuse and lockout tests; #92 handles refresh-once-then-retry in the client.
+- **Next exact action:** #84 implements accounts, tokens and rate limits per the ADR-11 record once #83 is done.
+- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; the ADR-11 record; R-4 REC-5; E-11
 
 ### Upstream change notices
 
@@ -189,4 +188,5 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-25 | Readiness verified (#39 closed). Recorded ADR-11 from the owner's decision and opened the PR. |
+| 2026-11-25 | PR #245 merged as `d464322`; master validation 6/6 PASS. Marked DONE and notified #84. |

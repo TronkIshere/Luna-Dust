@@ -5,7 +5,8 @@ Runs every step, never skips one, and exits 1 if any step fails:
   2. link-checker unit tests
   3. docs link check
   4. Java rules build and golden replay
-  5. Godot foundation tests and release exports (Windows and Linux)
+  5. Backend service build and tests (server/mvnw), local staging up and /actuator/health UP (Docker)
+  6. Godot foundation tests and release exports (Windows and Linux)
 
 Godot: set GODOT to the Godot 4.7.2 console binary, or put it on PATH. The Godot export
 templates for 4.7.2 must be installed. Paste the full output into the PR as evidence.
@@ -24,6 +25,8 @@ import subprocess
 import sys
 import tempfile
 import time
+import urllib.error
+import urllib.request
 
 from contract_fixtures import SCHEMAS, make_contract_cases
 from validate_content import CONTENT, make_validation_cases
@@ -34,6 +37,7 @@ GODOT_NAMES = (f'Godot_v{GODOT_VERSION}-stable_win64_console.exe', f'Godot_v{GOD
 BLOCKED = 'BLOCKED'  # step could not run: a deferred environment dependency is missing
 PROJECT = 'game'
 EXPORT_DIR = os.path.join(ROOT, 'build', 'godot')
+STAGING_HEALTH = 'http://127.0.0.1:18080/actuator/health'  # server/compose.staging.yml
 
 
 def sh(cmd):
@@ -178,11 +182,40 @@ def godot_step():
     return True
 
 
+def backend_step():
+    """Builds and tests the Spring Boot service, then runs local staging and probes its health endpoint."""
+    server = os.path.join(ROOT, 'server')
+    mvnw = os.path.join(server, 'mvnw.cmd' if os.name == 'nt' else 'mvnw')
+    compose = ['docker', 'compose', '-f', os.path.join(server, 'compose.staging.yml')]
+    if not sh([mvnw, '-B', '-ntp', '-f', os.path.join(server, 'pom.xml'), 'verify']):
+        return False
+    try:
+        if not sh(compose + ['up', '-d', '--build']):
+            return False
+        deadline = time.monotonic() + 60
+        while time.monotonic() < deadline:
+            try:
+                with urllib.request.urlopen(STAGING_HEALTH, timeout=2) as response:
+                    body = response.read().decode('utf-8')
+                print(f'GET {STAGING_HEALTH} -> {response.status} {body}')
+                return response.status == 200 and '"status":"UP"' in body
+            except urllib.error.HTTPError as e:  # the service answered, but not healthy (e.g. 503 DOWN)
+                print(f'GET {STAGING_HEALTH} -> {e.code} {e.read().decode("utf-8", "replace")}')
+                return False
+            except OSError:  # not listening yet
+                time.sleep(1)
+        print(f'Staging health endpoint did not respond within 60 s: {STAGING_HEALTH}')
+        return False
+    finally:
+        sh(compose + ['down'])
+
+
 STEPS = [
     ('issue-context check (offline)', lambda: sh([sys.executable, os.path.join('scripts', 'planning', 'issue_context.py'), 'check', '--offline'])),
     ('link-checker unit tests', lambda: sh([sys.executable, '-m', 'unittest', 'discover', '-s', os.path.join('scripts', 'ci'), '-p', 'test_*.py'])),
     ('docs link check', lambda: sh([sys.executable, os.path.join('scripts', 'ci', 'check_links.py')])),
     ('Java rules build and golden replay', java_step),
+    ('Backend service build, tests and staging health', backend_step),
     ('Godot foundation tests and exports', godot_step),
 ]
 
@@ -217,5 +250,5 @@ if __name__ == '__main__':
     if '--godot-only' in sys.argv[1:]:
         selected_steps = STEPS[-1:]
     elif '--java-only' in sys.argv[1:]:
-        selected_steps = STEPS[-2:-1]
+        selected_steps = STEPS[-3:-2]
     sys.exit(run(selected_steps))
