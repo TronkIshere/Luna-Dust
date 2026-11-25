@@ -56,7 +56,7 @@ ADR-03 format and projection were approved on 2026-11-23. The [contract v0](../c
 | D-21 | Weeks advance per expedition | Decided 2026-11-25 under [owner approval](https://github.com/TronkIshere/Luna-Dust/issues/91#issuecomment-7160407096): the Week advances by one when an expedition settles | Hub | Settled server-side by #91 |
 | D-26 | Deterministic per-action RNG | Decided 2026-11-23 by the Project Owner. Per-accepted-command xorshift32, integer arithmetic and ordered golden replay checks. [Approval](https://github.com/TronkIshere/Luna-Dust/issues/35#issuecomment-7107161704) | Rules layer | Commit-reveal/replay verifier **deferred** to the chain phase |
 | D-36 | 640×360, 16 px tiles, staged combat view | Superseded 2026-11-26 by D-43 | Art | Final art direction is the team's |
-| D-37 | Canto I envelope: prologue + Sanctuary, Ancient Ruins and Tidecaves, 4–5 enemy types and 2 two-rank bosses per region, 5 classes, named NPCs, 20–25 items. Supersedes D-34. | Approved by the owner 2026-11-26 (P6 plan §11); sign-off in [#100](https://github.com/TronkIshere/Luna-Dust/issues/100) | Roadmap, all P6 content | [CANTO_I_PRODUCTION_SPEC](CANTO_I_PRODUCTION_SPEC.md) §1 |
+| D-37 | Canto I envelope: prologue + Sanctuary, Ancient Ruins and Tidecaves, 4–5 enemy types and 2 two-rank bosses per region, 5 classes, named NPCs, 20–25 items. Supersedes D-34. | **Decided** 2026-11-26 by the Project Owner ([approval](https://github.com/TronkIshere/Luna-Dust/issues/100#issuecomment-7170867115), [P6 plan §11](planning/phases/P6_CANTO_I_PRODUCTION.md#11-owner-delegation-for-the-unattended-run-2026-11-26)); [decision record](#d-37-decision-record) | Roadmap, all P6 content | [CANTO_I_PRODUCTION_SPEC](CANTO_I_PRODUCTION_SPEC.md) §1 |
 | D-38 | The Awakened is an observer avatar who never dies permanently and fights only in the prologue. Town and guild NPCs cannot be attacked or die. Recruited adventurers keep C-1. | **Decided** 2026-11-26 by the Project Owner ([approval](https://github.com/TronkIshere/Luna-Dust/issues/285#issuecomment-7170868358), [P6 plan §11](planning/phases/P6_CANTO_I_PRODUCTION.md#11-owner-delegation-for-the-unattended-run-2026-11-26)) | Rules, narrative | [CANTO_I_PRODUCTION_SPEC](CANTO_I_PRODUCTION_SPEC.md) §2 |
 | D-39 | Fallen gear: the co-op partner may loot it; otherwise a 60-minute real-time recovery window on the same map, then burned. Revises D-06. | **Decided** 2026-11-26 by the Project Owner ([approval](https://github.com/TronkIshere/Luna-Dust/issues/285#issuecomment-7170868358), [P6 plan §11](planning/phases/P6_CANTO_I_PRODUCTION.md#11-owner-delegation-for-the-unattended-run-2026-11-26)); built in [#290](https://github.com/TronkIshere/Luna-Dust/issues/290) | Items, economy, server | [CANTO_I_PRODUCTION_SPEC](CANTO_I_PRODUCTION_SPEC.md) §2 |
 | D-40 | Dust infection is the Blight status in Canto I (Moonmark stays [B]) | **Decided** 2026-11-26 by the Project Owner ([approval](https://github.com/TronkIshere/Luna-Dust/issues/285#issuecomment-7170868358), [P6 plan §11](planning/phases/P6_CANTO_I_PRODUCTION.md#11-owner-delegation-for-the-unattended-run-2026-11-26)) | Combat | [CANTO_I_PRODUCTION_SPEC](CANTO_I_PRODUCTION_SPEC.md) §2 |
@@ -93,6 +93,33 @@ ADR-03 format and projection were approved on 2026-11-23. The [contract v0](../c
 | OQ-09 | "Stranger" penalty for traded veterans | Yes, briefly | Deferred · [P9 findings](#oq-08-oq-09-oq-10-and-oq-42-p9-findings) |
 | OQ-10 | Bound Dust vs. single currency | A non-tradable credit | Deferred · [P9 findings](#oq-08-oq-09-oq-10-and-oq-42-p9-findings) |
 | OQ-33 | Real-calendar lunar phases | Real calendar | Deferred |
+
+### D-37 decision record
+
+> **Status: DECIDED** (Project Owner, 2026-11-26, [approval](https://github.com/TronkIshere/Luna-Dust/issues/100#issuecomment-7170867115)). The envelope and asset budget of [CANTO_I_PRODUCTION_SPEC.md](CANTO_I_PRODUCTION_SPEC.md) §1 and §5 replace the D-34 estimate. Recorded by [#100](https://github.com/TronkIshere/Luna-Dust/issues/100) `P6-DEC-01`.
+
+**Options and consequences.**
+
+| Option | Content | Consequence |
+|--------|---------|-------------|
+| Keep D-34 | 1 hub, 1 region, 3–4 classes, 6–8 enemy types, 1 mini-boss + 1 boss | Fits ≈ 1 hour with margin, but drops the Tidecaves and the Priestess that the Lore Bible builds on |
+| **D-37 (chosen)** | Prologue Z0–Z5 + Sanctuary; Ancient Ruins and Tidecaves; 4–5 enemy types and 2 two-rank bosses per region; 5 classes; named NPCs; 20–25 items with lore | Matches the canon. About +40 % content units over D-34 (`/scope-check`): 21 against 15, counted as regions + classes + enemy types + bosses. **Playtime may exceed ≈ 1 hour (C-10).** The owner accepted this risk: QA-02 re-measures it and the owner decides cuts at #116. |
+| D-37 minus one region | Ruins only, with the Tidecaves in Canto II | Lowest risk, but contradicts the owner's ruling. Kept as the last step of the cut order, for the owner only. |
+
+**Capacity check** (`/estimate`, 2026-11-26). Spec §5 budgets about **1,330–1,525 drawn pieces**:
+
+| Group | Pieces |
+|-------|--------|
+| Combat rigs (8 × 30–40) | 240–320 |
+| Exploration sets (8 full sets, 8 NPCs) | ≈ 240 |
+| Enemies (10 × 8–12) and bosses (4 × 20–24) | 160–216 |
+| Skills (47 icons, ≈ 118 key frames, ≈ 20 VFX strips) | ≈ 285 |
+| Portraits | ≈ 60 |
+| Item icons | 25 |
+| Environment (tiles, overlays, prop variants, masks, 11 backdrops) | ≈ 280 |
+| Front end | ≈ 40 |
+
+Art is the critical path. At an assumed ≈ 75 pieces a week after the style slice, P6 takes **16 / 20 / 28 weeks** (optimistic / expected / pessimistic), against the 16–24-week plan. The code workstreams run in parallel: co-op BE-01…04, rules RL-01…04, client GD-01…03, LO-01. **Confidence: low.** There is no velocity history, and #292 `P6-ART-00` measures the real throughput. A slice pass rate below one half, or a budget overrun above 15 %, triggers the cut order.
 
 ### D-43, D-44 and D-46 decision record
 
@@ -175,7 +202,7 @@ ADR-03 format and projection were approved on 2026-11-23. The [contract v0](../c
 | PA-1 | Canto I is online-only with an account | Confirmed by OQ-40 on 2026-11-25 ([approval](https://github.com/TronkIshere/Luna-Dust/issues/89#issuecomment-7160422421)) |
 | ~~PA-2~~ | ~~Client, Rules Engine, and server share .NET/C#~~ | **Withdrawn** (C-13). ADR-01 selects Java rules and a thin Godot client. |
 | PA-3 | ~~A team of 4–6 FTE (at least 1 Godot dev, at least 1 Java dev, 1–2 artists, designer/writer, part-time audio and production)~~ **Replaced** (Project Owner, D7 and OQ-32, 2026-11-21): **3 people**. Anyone works on any area; there is no fixed role ownership. Availability is flexible and urgency-driven, with no fixed hours. Experience is not yet confirmed. The Project Owner holds every decision role, separately from task execution. Planning model: [PHASE_BREAKDOWN §8](planning/PHASE_BREAKDOWN.md#8-timeline-assumptions-unverified-not-a-commitment). | OQ-32 (resolved), §3.1 |
-| PA-4 | The Canto I envelope fits ≈ 1 hour and 16–24 weeks of production | D-34 (P6 entry) |
+| PA-4 | The Canto I envelope fits ≈ 1 hour and 16–24 weeks of production | D-37 (re-measured at #115 `P6-QA-02`) |
 | PA-5 | Godot desktop builds meet the PC-first target | E-06 / P1 |
 
 ## 5. Deferred [C] (documented possibilities, not requirements)
@@ -240,7 +267,7 @@ Mainnet token launch · token supply and allocation · large-scale economy simul
 | Godot ↔ Java integration overhead | Contract tests, IP-1 early, E-11 |
 | Team learning curve | P1 sized from OQ-32 |
 | Art production capacity | G0 validation, fallback scaling |
-| Canto I scope creep | D-34 envelope, cut order |
+| Canto I scope creep | D-37 envelope, cut order (ROADMAP §8) |
 | Canon contradictions across Cantos | Canon tiers, Canon Bible, Mystery ledger |
 | Save breakage across Cantos | E-16 before P6, stable IDs, migrations |
 | Settlement bugs (wrongful deaths, burns) | Effectively-once design, chaos tests, deterministic replay |
