@@ -25,6 +25,7 @@ class ChainDisabledTest {
     void theChainIsOffByDefault() {
         assertEquals(0, context.getBeanNamesForType(ChainOutboxWorker.class).length, "no outbox consumer runs");
         assertEquals(0, context.getBeanNamesForType(BlockchainPort.class).length, "no adapter is needed");
+        assertEquals(0, context.getBeanNamesForType(lunadust.server.wallet.Wallets.class).length, "wallet linking is off (#139)");
         assertFalse(outbox.enabled());
         assertFalse(outbox.enqueue("mint:off", BlockchainPort.Kind.MINT, Map.of("account", "1", "amount", 5)));
         assertEquals(0, jdbc.sql("SELECT count(*) FROM chain_outbox").query(Long.class).single(), "no intent is written");
