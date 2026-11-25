@@ -194,22 +194,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN PROGRESS
+- **Status:** IN REVIEW
 - **Started:** 2026-11-25
 - **Branch:** `feature/92-p5-gd-01`
-- **PR:** —
+- **PR:** [#271](https://github.com/TronkIshere/Luna-Dust/pull/271)
 - **Last verified commit:** —
 - **Merged commit:** —
 - **Work completed:** `RemoteSession` (replaces the P2 placeholder): login/register, Bearer + fixed Idempotency-Key per call, one transparent refresh on 401, retries with backoff on transport errors and 5xx, single-flight, tokens in memory; `LoginScreen` with documented error messages; flag-gated transport-test endpoints (`luna.test-endpoints`, off by default) over `SequencedCommands`; `remote_session_test.gd` run against local staging inside the backend validation step; `remote_soak.gd` for the 1-hour session.
 - **Files changed:** `game/src/session/remote_session.gd`, `game/src/ui/login_screen.gd`, `game/tests/remote_session_test.gd`, `game/tests/remote_soak.gd`, `server/.../platform/TestCommands.java`, `TestCommandsTest.java`, `server/compose.staging.yml`, `scripts/ci/validate_local.py`, `scripts/ci/test_validate_local.py`, `docs/DEVELOPMENT_ENVIRONMENT.md` §4.7, this §M.
 - **Tests run and results:** Local validation on `b13df3c`: all steps PASS; `remote_session_test.gd` 17/17 against staging; existing Godot suites (LocalSession) pass; `TestCommandsTest` shows the endpoints are off by default. 1-hour soak running.
-- **AC status:** AC 2–6 supplied; AC 1 waits for the 1-hour soak result.
+- **AC status:** AC 1–6 supplied in [PR #271](https://github.com/TronkIshere/Luna-Dust/pull/271); AC 1 soak: 60.1 min, 120 commands, 3 transparent refreshes, 0 errors ([result](https://github.com/TronkIshere/Luna-Dust/pull/271)).
 - **Final interfaces and contracts:** `RemoteSession.new(base_url, command_path)`, `login`, `register`, `exchange(envelope)`, `call_api(method, path, body, extra_header)`; results `{response, status}` or `{transport_error}` (codes in DEVELOPMENT_ENVIRONMENT §4.7). Test-only `POST /test/commands`, `GET /test/commands/state`.
 - **Known limitations / remaining work:** Not wired into the game's scene flow (online play arrives with #93). Commands target the test endpoint until #90. No TLS locally (staging is loopback HTTP).
 - **Blockers:** None.
 - **Decisions made during execution:** Test endpoints behind a default-off flag, chosen by the owner's delegate in this session.
 - **Downstream implications:** #93 wires `RemoteSession` and `LoginScreen` into the game and points `command_path` at the expedition endpoints from #90.
-- **Next exact action:** Add the soak result to the PR, review and merge.
+- **Next exact action:** Merge the PR and record the merged commit here.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; remote_session.gd; remote_session_test.gd
 
 ### Upstream change notices
