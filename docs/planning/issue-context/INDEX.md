@@ -2,7 +2,7 @@
 
 > One execution-context document per GitHub issue. GitHub is the source of truth for status and dependencies; the context document holds the technical handoff. Rebuild with `python scripts/planning/issue_context.py index`. Workflow: [ISSUE_CONTEXT_WORKFLOW.md](../execution/ISSUE_CONTEXT_WORKFLOW.md). Session start: [CLAUDE_SESSION_STARTUP.md](../execution/CLAUDE_SESSION_STARTUP.md). Project facts: [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md).
 
-**151 context documents.** "GitHub" is the issue state when the index was built; "Handoff" is §M Status in the context document.
+**152 context documents.** "GitHub" is the issue state when the index was built; "Handoff" is §M Status in the context document.
 
 | # | Key | Title | Phase | Type | Context | GitHub | Handoff |
 |---|---|---|---|---|---|---|---|
@@ -103,7 +103,7 @@
 | [#95](https://github.com/TronkIshere/Luna-Dust/issues/95) | `P5-DATA-01` | Experiment E-16 — Canto pack conventions, versioning and save migration | P5 | experiment | [ISSUE-0095.md](ISSUE-0095.md) | CLOSED | DONE |
 | [#96](https://github.com/TronkIshere/Luna-Dust/issues/96) | `P5-ADR-04B` | Decide ADR-04 part 2 — Canto pack conventions, versioning and activation (confirms or revises D-31) | P5 | architecture | [ISSUE-0096.md](ISSUE-0096.md) | CLOSED | DONE |
 | [#97](https://github.com/TronkIshere/Luna-Dust/issues/97) | `P5-INT-03` | Integration IP-4a — Content-pack activation and save migration in the online backend | P5 | integration | [ISSUE-0097.md](ISSUE-0097.md) | CLOSED | DONE |
-| [#98](https://github.com/TronkIshere/Luna-Dust/issues/98) | `P5-GATE-01` | P5 phase closure — online backend foundation accepted | P5 | gate | [ISSUE-0098.md](ISSUE-0098.md) | OPEN | IN REVIEW |
+| [#98](https://github.com/TronkIshere/Luna-Dust/issues/98) | `P5-GATE-01` | P5 phase closure — online backend foundation accepted | P5 | gate | [ISSUE-0098.md](ISSUE-0098.md) | CLOSED | IN REVIEW |
 | [#99](https://github.com/TronkIshere/Luna-Dust/issues/99) | `P6-DEC-21` | Decide OQ-21 — Business model (including free vs. paid Cantos) | P6 | decision | [ISSUE-0099.md](ISSUE-0099.md) | OPEN | NOT STARTED |
 | [#100](https://github.com/TronkIshere/Luna-Dust/issues/100) | `P6-DEC-01` | Confirm the Canto I content envelope (D-34) from G1 results and capacity | P6 | decision | [ISSUE-0100.md](ISSUE-0100.md) | OPEN | NOT STARTED |
 | [#101](https://github.com/TronkIshere/Luna-Dust/issues/101) | `P6-DEC-32` | Confirm canon tiers and Canon Bible ownership (D-32) | P6 | decision | [ISSUE-0101.md](ISSUE-0101.md) | OPEN | NOT STARTED |
@@ -140,13 +140,13 @@
 | [#132](https://github.com/TronkIshere/Luna-Dust/issues/132) | `P8-LO-02` | World Director v2 — community goals, outcomes, regional threat automation | P8 | implementation | [ISSUE-0132.md](ISSUE-0132.md) | OPEN | NOT STARTED |
 | [#133](https://github.com/TronkIshere/Luna-Dust/issues/133) | `P8-NAR-01` | Next Canto planning (team-authored) and release cadence decision (OQ-36) | P8 | content | [ISSUE-0133.md](ISSUE-0133.md) | OPEN | NOT STARTED |
 | [#134](https://github.com/TronkIshere/Luna-Dust/issues/134) | `P8-GATE-01` | P8 first live-operations cycle closure | P8 | gate | [ISSUE-0134.md](ISSUE-0134.md) | OPEN | NOT STARTED |
-| [#135](https://github.com/TronkIshere/Luna-Dust/issues/135) | `P9-ADR-10` | Decide ADR-10 (final) — Solana simulation architecture | P9 | architecture | [ISSUE-0135.md](ISSUE-0135.md) | OPEN | NOT STARTED |
-| [#136](https://github.com/TronkIshere/Luna-Dust/issues/136) | `P9-SOL-01` | BlockchainPort interface and outbox integration in the Java backend (feature flag, default off) | P9 | implementation | [ISSUE-0136.md](ISSUE-0136.md) | OPEN | NOT STARTED |
-| [#137](https://github.com/TronkIshere/Luna-Dust/issues/137) | `P9-SOL-02` | Mock chain adapter with realistic lifecycle and failure injection | P9 | implementation | [ISSUE-0137.md](ISSUE-0137.md) | OPEN | NOT STARTED |
-| [#138](https://github.com/TronkIshere/Luna-Dust/issues/138) | `P9-SOL-03` | Local-validator adapter (simulation only) | P9 | implementation | [ISSUE-0138.md](ISSUE-0138.md) | OPEN | NOT STARTED |
-| [#139](https://github.com/TronkIshere/Luna-Dust/issues/139) | `P9-SOL-04` | Simulated wallet linking via message signing | P9 | implementation | [ISSUE-0139.md](ISSUE-0139.md) | OPEN | NOT STARTED |
-| [#140](https://github.com/TronkIshere/Luna-Dust/issues/140) | `P9-SOL-05` | Reconciliation job — game records vs. simulated chain state | P9 | implementation | [ISSUE-0140.md](ISSUE-0140.md) | OPEN | NOT STARTED |
-| [#141](https://github.com/TronkIshere/Luna-Dust/issues/141) | `P9-INT-01` | Integration IP-6 — Simulated chain in settlement (lock, settle, burn via mock); game playable with adapter disabled | P9 | integration | [ISSUE-0141.md](ISSUE-0141.md) | OPEN | NOT STARTED |
+| [#135](https://github.com/TronkIshere/Luna-Dust/issues/135) | `P9-ADR-10` | Decide ADR-10 (final) — Solana simulation architecture | P9 | architecture | [ISSUE-0135.md](ISSUE-0135.md) | CLOSED | IN REVIEW |
+| [#136](https://github.com/TronkIshere/Luna-Dust/issues/136) | `P9-SOL-01` | BlockchainPort interface and outbox integration in the Java backend (feature flag, default off) | P9 | implementation | [ISSUE-0136.md](ISSUE-0136.md) | CLOSED | IN REVIEW |
+| [#137](https://github.com/TronkIshere/Luna-Dust/issues/137) | `P9-SOL-02` | Mock chain adapter with realistic lifecycle and failure injection | P9 | implementation | [ISSUE-0137.md](ISSUE-0137.md) | CLOSED | IN REVIEW |
+| [#138](https://github.com/TronkIshere/Luna-Dust/issues/138) | `P9-SOL-03` | Local-validator adapter (simulation only) | P9 | implementation | [ISSUE-0138.md](ISSUE-0138.md) | CLOSED | IN REVIEW |
+| [#139](https://github.com/TronkIshere/Luna-Dust/issues/139) | `P9-SOL-04` | Simulated wallet linking via message signing | P9 | implementation | [ISSUE-0139.md](ISSUE-0139.md) | CLOSED | IN REVIEW |
+| [#140](https://github.com/TronkIshere/Luna-Dust/issues/140) | `P9-SOL-05` | Reconciliation job — game records vs. simulated chain state | P9 | implementation | [ISSUE-0140.md](ISSUE-0140.md) | CLOSED | IN REVIEW |
+| [#141](https://github.com/TronkIshere/Luna-Dust/issues/141) | `P9-INT-01` | Integration IP-6 — Simulated chain in settlement (lock, settle, burn via mock); game playable with adapter disabled | P9 | integration | [ISSUE-0141.md](ISSUE-0141.md) | OPEN | IN REVIEW |
 | [#142](https://github.com/TronkIshere/Luna-Dust/issues/142) | `P9-QA-01` | Failure-injection and blockchain-independence regression suite | P9 | testing | [ISSUE-0142.md](ISSUE-0142.md) | OPEN | NOT STARTED |
 | [#143](https://github.com/TronkIshere/Luna-Dust/issues/143) | `P9-DOC-01` | Real-integration gap analysis (input to future G3) including OQ-08, OQ-09, OQ-10, OQ-42 | P9 | documentation | [ISSUE-0143.md](ISSUE-0143.md) | OPEN | NOT STARTED |
 | [#144](https://github.com/TronkIshere/Luna-Dust/issues/144) | `P9-GATE-01` | P9 phase closure — simulated integration module accepted | P9 | gate | [ISSUE-0144.md](ISSUE-0144.md) | OPEN | NOT STARTED |
@@ -157,3 +157,4 @@
 | [#240](https://github.com/TronkIshere/Luna-Dust/issues/240) | `P4-BUG` | Round-opening enemy actions are never telegraphed | P4 | implementation | [ISSUE-0240.md](ISSUE-0240.md) | CLOSED | DONE |
 | [#257](https://github.com/TronkIshere/Luna-Dust/issues/257) | `P4-ITER-01` | G1 iteration: darkness stress, barber surgeon check, developer sessions | P4 | implementation | [ISSUE-0257.md](ISSUE-0257.md) | CLOSED | DONE |
 | [#265](https://github.com/TronkIshere/Luna-Dust/issues/265) | `QA` | Human G1 metrics owed before G2 (P4 gate follow-up) | QA | testing | [ISSUE-0265.md](ISSUE-0265.md) | OPEN | NOT STARTED |
+| [#283](https://github.com/TronkIshere/Luna-Dust/issues/283) | `P9-SOL-06` | Weapon bridge and devnet marketplace simulation (split from #141) | P9 | implementation | [ISSUE-0283.md](ISSUE-0283.md) | OPEN | NOT STARTED |

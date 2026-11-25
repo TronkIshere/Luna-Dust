@@ -72,6 +72,9 @@ public class ChainOutboxWorker {
             try {
                 BlockchainPort.Attempt attempt = port.submit(intent);
                 record(row.id(), attempt.status(), attempt.id(), null);
+            } catch (BlockchainPort.AmbiguousSubmit e) {
+                LOG.warn("Chain submit reply lost for {} (attempt {})", row.key(), e.attemptId(), e);
+                record(row.id(), BlockchainPort.Status.UNKNOWN, e.attemptId(), "AmbiguousSubmit");
             } catch (RuntimeException e) {
                 LOG.warn("Chain submit outcome unknown for {}", row.key(), e);
                 record(row.id(), BlockchainPort.Status.UNKNOWN, null, e.getClass().getSimpleName());

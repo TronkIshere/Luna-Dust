@@ -102,7 +102,7 @@ public class MockChainAdapter implements BlockchainPort {
         if (outcome == Outcome.LOST_ACK) {
             run.status = Status.FINALIZED;
             apply(run);
-            throw new IllegalStateException("mock: sent and landed, but the acknowledgement was lost");
+            throw new AmbiguousSubmit(id, "mock: sent and landed, but the acknowledgement was lost", null);
         }
         return new Attempt(id, Status.SUBMITTED);
     }

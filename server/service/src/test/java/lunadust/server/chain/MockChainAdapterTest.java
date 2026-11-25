@@ -66,8 +66,9 @@ class MockChainAdapterTest {
         assertThrows(IllegalStateException.class, () -> chain.submit(mint("timeout", "b", 7)));
         assertEquals(0, chain.balance("b"), "nothing landed before the send");
         chain.script("lost", Outcome.LOST_ACK);
-        assertThrows(IllegalStateException.class, () -> chain.submit(mint("lost", "c", 7)));
+        BlockchainPort.AmbiguousSubmit lost = assertThrows(BlockchainPort.AmbiguousSubmit.class, () -> chain.submit(mint("lost", "c", 7)));
         assertEquals(7, chain.balance("c"), "the transaction landed even though the acknowledgement was lost");
+        assertEquals(Status.FINALIZED, chain.status(lost.attemptId()), "its attempt ID lets reconciliation look it up");
         chain.script("rpc", Outcome.STATUS_ERROR);
         String rpc = chain.submit(mint("rpc", "d", 1)).id();
         assertThrows(IllegalStateException.class, () -> chain.status(rpc));
