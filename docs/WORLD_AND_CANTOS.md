@@ -136,5 +136,7 @@ A major narrative release that adds a defined slice of story and content on top 
 | Live hooks | At least one regional world-state variable and a few modifier types usable after launch |
 | Exit state | Defined by the team, and recorded in the Canon Bible before Canto II planning begins |
 
+**Canto I planning page:** [docs/canon/CANTO_I_PLAN.md](canon/CANTO_I_PLAN.md) (#103 `P6-NAR-01`) fills every field above, confirms or renames the working roster and carries the beat list, mystery ledger and visual cards.
+
 ### 5.4 Future Cantos
 Each gets a §5.2 page when planning starts. Not before. The candidate regions and factions in §2 are a pool, not a plan. A Canto may also *deepen* existing places (new depths, changed states) rather than add new ones.
