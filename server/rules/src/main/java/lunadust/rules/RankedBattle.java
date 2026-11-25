@@ -196,10 +196,9 @@ public final class RankedBattle {
             if (outcome != Outcome.ACTIVE) return List.of();
             var pending = new ArrayList<>(intents.stream().filter(intent -> order.indexOf(intent.enemyId()) >= turnIndex
                     && !fighter(intent.enemyId()).dead()).toList());
-            // #240: the next round, planned at the last party turn. An enemy still to act this round shows only its current intent.
-            var shown = pending.stream().map(Intent::enemyId).toList();
-            nextIntents.stream().filter(intent -> !shown.contains(intent.enemyId()) && !fighter(intent.enemyId()).dead())
-                    .forEach(pending::add);
+            // #240: the next round, planned at the last party turn. An enemy that acts last this round and first in the
+            // next acts twice before the next party decision, so it lists both intents, the current one first.
+            nextIntents.stream().filter(intent -> !fighter(intent.enemyId()).dead()).forEach(pending::add);
             return List.copyOf(pending);
         }
         public String hash() { return digest(toString()); }

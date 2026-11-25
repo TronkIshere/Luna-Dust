@@ -13,7 +13,7 @@ Status: in development for Phase 3. The project owner approved the versioning ap
 
 ## Next-round intents, #240
 
-At the last party decision of a round, the authority plans the next round's order and intents. From then on, the combat view's `intents` also lists the next round's plan for each enemy that has no intent left this round. So an enemy that opens the next round is telegraphed before it acts. There is still at most one intent per enemy. Revisions use `intent_changed`, as below. The schema is unchanged.
+At the last party decision of a round, the authority plans the next round's order and intents. From then on, the combat view's `intents` also lists the next round's plan for each living enemy, after this round's intents. So an enemy that opens the next round is telegraphed before it acts. An enemy still to act this round therefore appears twice, with its current intent first, because it may act last this round and first in the next before the party decides again. Revisions use `intent_changed`, as below. The schema is unchanged.
 
 ## Changed enemy intents, #56
 

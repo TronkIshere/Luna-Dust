@@ -318,6 +318,32 @@ public final class RankedBattleTest {
         require(shown.getFirst().action().equals(new UseSkill((String) acted.get("skill_id"), (String) acted.get("target_id")))
             && count(next.events(), "intent_changed") == 0, "The shown intent is the action the enemy takes");
 
+        // #240: an enemy still to act this round also shows its next-round intent. Both are the actions it takes, in order.
+        boolean doubled = false;
+        for (int seed = 1; seed <= 60 && !doubled; seed++) {
+            var state = BATTLE.begin(seed, 0, "fixture", List.of(unit("scout", NORMAL, "strike")),
+                List.of(unit("watcher", NORMAL, "claw")), 75, 0, false, Opening.NORMAL, Map.of()).state();
+            List<UseSkill> twice = List.of();
+            var taken = new ArrayList<UseSkill>();
+            for (int turn = 0; turn < 8 && state.outcome() == RankedBattle.Outcome.ACTIVE && taken.size() < 2; turn++) {
+                if (twice.isEmpty()) {
+                    twice = state.pendingIntents().stream().filter(intent -> intent.enemyId().equals("watcher"))
+                        .map(Intent::action).toList();
+                    if (twice.size() < 2) twice = List.of();
+                }
+                var step = accept(state, new Pass());
+                if (!twice.isEmpty()) step.events().stream().filter(event -> "action_resolved".equals(event.get("type"))
+                    && "watcher".equals(event.get("actor_id"))).forEach(event -> taken.add(
+                    new UseSkill((String) event.get("skill_id"), (String) event.get("target_id"))));
+                state = step.state();
+            }
+            if (taken.size() >= 2) {
+                doubled = true;
+                require(taken.subList(0, 2).equals(twice), "Both shown intents are the actions the enemy takes, in order");
+            }
+        }
+        require(doubled, "A fixture seed shows an enemy's current and next-round intents together");
+
         // #239: only a party member's Last Breath stresses the party.
         var sources = new ArrayList<ExpeditionStress.Source>();
         ExpeditionStress mind = (frame, source) -> {

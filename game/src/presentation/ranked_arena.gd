@@ -60,8 +60,15 @@ func present(view: Dictionary) -> Error:
 		entry["data"] = fighter.duplicate(true)
 		entry["intent"].text = ""
 		_update_entry(entry)
+	var listed: Dictionary = {}
 	for intent: Dictionary in view["intents"]:
+		# #240: an enemy acting last this round and first next round has two intents; show both in order.
+		var id: String = intent.get("enemy_id", "")
+		var before: String = _entries[id]["intent"].text if listed.has(id) and _entries.has(id) else ""
 		_update_intent(intent)
+		if not before.is_empty():
+			_entries[id]["intent"].text = before + ", then " + _entries[id]["intent"].text
+		listed[id] = true
 	set_targets(_target_ids)
 	return OK
 
