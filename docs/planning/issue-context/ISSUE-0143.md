@@ -143,22 +143,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `docs/143-p9-doc-01`)
+- **Status:** IN REVIEW
+- **Started:** 2026-11-26
+- **Branch:** `docs/143-p9-doc-01`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/3 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #142 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #142 are open. Do not create a branch.
+- **Work completed:** Gap analysis `docs/planning/SOLANA_REAL_INTEGRATION_GAPS.md`: what P9 proved, 22 gaps across economy, security, operations and legal, each with its gate (G3/G4). OQ-08/09/10/42 findings recorded in OPEN_QUESTIONS_AND_DECISIONS.md; all stay open.
+- **Files changed:** docs/planning/SOLANA_REAL_INTEGRATION_GAPS.md; docs/OPEN_QUESTIONS_AND_DECISIONS.md (findings record and links, no status change)
+- **Tests run and results:** `python scripts/ci/validate_local.py` (see PR); issue-context check and docs link check pass
+- **AC status:** 3/3 verified (evidence in the PR)
+- **Final interfaces and contracts:** No code or contract change
+- **Known limitations / remaining work:** No token launch recommended (excluded). Gaps are inputs to a future G3/G4, not plans.
+- **Blockers:** —
+- **Decisions made during execution:** None; findings only.
+- **Downstream implications:** #144 gate can cite the gap analysis as the published exit criterion.
+- **Next exact action:** Review and merge the PR, then run the P9 gate #144.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0142.md; the documents in §C
 
 ### Upstream change notices
@@ -169,4 +169,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-26 | Wrote the Solana gap analysis and OQ findings; PR opened. |
