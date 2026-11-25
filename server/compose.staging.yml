@@ -18,7 +18,9 @@ services:
       retries: 30
 
   service:
-    build: service
+    build:
+      context: ..
+      dockerfile: server/service/Dockerfile
     image: luna-dust-service:staging
     depends_on:
       postgres:

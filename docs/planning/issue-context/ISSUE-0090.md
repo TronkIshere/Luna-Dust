@@ -2,7 +2,7 @@
 issue: 90
 key: P5-BE-07
 schema: 1
-generated: 2026-11-20
+generated: 2026-11-25
 -->
 # Issue #90 — P5-BE-07: execution context
 
@@ -20,7 +20,7 @@ generated: 2026-11-20
 | Type | implementation |
 | Estimate | L (≤ 3 person-weeks) (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-11-20 (sections A–L) |
+| Context document | schema 1 · generated 2026-11-25 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
@@ -31,6 +31,7 @@ generated: 2026-11-20
 
 **Included**
 
+- Implement server-authoritative Sanctuary presence and invitations, solo and paired campaign sessions, and the encounter lifecycle for co-op and designated bounty hunts. Apply the approved rules core under ADR-01.
 - Create/validate party, lock assets, commands with seq + idempotency, suspend/resume, end states
 - Option A/C: host the authoritative rules module
 - Option B: validate client-run results with the Java implementation, plus a conformance gate in CI
@@ -63,21 +64,21 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
-| #72 `P3-GATE-01` P3 phase closure — core gameplay systems integrated | Phase gate | Verify P3 exit criteria and mark P3 DONE. | [ISSUE-0072.md](ISSUE-0072.md) | OPEN |
-| #78 `P4-GATE-01` Gate G1 — prototype validated (P4 phase closure) | Phase gate | Close P4 with G1 = pass recorded. | [ISSUE-0078.md](ISSUE-0078.md) | OPEN |
-| #88 `P5-INT-01` Integration — platform track: identity + persistence + idempotency + ledger + audit (generic end-to-end) | Hard dependency | A generic end-to-end flow (log in → idempotent command → ledger transaction → audit) passing under failure injection. | [ISSUE-0088.md](ISSUE-0088.md) | OPEN |
-| #89 `P5-DEC-40` Decide OQ-40 — Is an account and online connection required for Canto I? | Decision dependency | The owner records the OQ-40 decision before game-specific backend work begins. | [ISSUE-0089.md](ISSUE-0089.md) | OPEN |
+| #72 `P3-GATE-01` P3 phase closure — core gameplay systems integrated | Hard dependency | Verify P3 exit criteria and mark P3 DONE. | [ISSUE-0072.md](ISSUE-0072.md) | CLOSED |
+| #78 `P4-GATE-01` Gate G1 — prototype validated (P4 phase closure) | Hard dependency | Close P4 with G1 = pass recorded. | [ISSUE-0078.md](ISSUE-0078.md) | CLOSED |
+| #88 `P5-INT-01` Integration — platform track: identity + persistence + idempotency + ledger + audit (generic end-to-end) | Hard dependency | A generic end-to-end flow (log in → idempotent command → ledger transaction → audit) passing under failure injection. | [ISSUE-0088.md](ISSUE-0088.md) | CLOSED |
+| #89 `P5-DEC-40` Decide OQ-40 — Is an account and online connection required for Canto I? | Hard dependency | The owner records the OQ-40 decision before game-specific backend work begins. | [ISSUE-0089.md](ISSUE-0089.md) | CLOSED |
 
 #### #72 `P3-GATE-01`
 
-- **Why required:** Phase entry: the previous phase's exit evidence (decisions, contracts, artifacts) must be accepted.
+- **Why required:** Produces an output this issue builds on.
 - **Outputs needed:** Closure note in the P3 plan
 - **Decisions/contracts it establishes:** Phase exit evidence and every decision/contract recorded during that phase.
 - **Check before starting:** #72 is CLOSED with accepted evidence; [ISSUE-0072.md](ISSUE-0072.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
 
 #### #78 `P4-GATE-01`
 
-- **Why required:** Phase entry: the previous phase's exit evidence (decisions, contracts, artifacts) must be accepted.
+- **Why required:** Produces an output this issue builds on.
 - **Outputs needed:** Closure note in the P4 plan
 - **Decisions/contracts it establishes:** Phase exit evidence and every decision/contract recorded during that phase.
 - **Check before starting:** #78 is CLOSED with accepted evidence; [ISSUE-0078.md](ISSUE-0078.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
@@ -91,7 +92,7 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 #### #89 `P5-DEC-40`
 
-- **Why required:** A recorded decision fixes the direction this issue implements.
+- **Why required:** Produces an output this issue builds on.
 - **Outputs needed:** OQ-40 and PA-1 updated
 - **Decisions/contracts it establishes:** The owner's recorded decision and its consequences.
 - **Check before starting:** #89 is CLOSED with accepted evidence; [ISSUE-0089.md](ISSUE-0089.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
@@ -114,31 +115,28 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 ## E. Current technical state
 
-Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-11-25); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
-- **Repository:** no game code, Godot project, Java service, content files, contracts or CI exist yet; only `README.md`, `docs/` and `scripts/planning/`.
+- **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Expected locations (PLANNED, illustrative until the architecture baseline #37):** `server/` (Java backend; layout per ADR-08).
 - **Paths named by the issue:**
   - `docs/TECHNICAL_ARCHITECTURE.md` — EXISTS
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
 - **Known defects / limitations:** none recorded. Add them in §M.
-- **Unresolved questions:** ADR-01, ADR-06, ADR-07, ADR-08, ADR-11 (see §F).
 
 ## F. Architecture and contracts
 
 | Decision | Topic | Decision issue(s) | Status at generation | Relation to this issue |
 |---|---|---|---|---|
-| ADR-01 | Rules execution boundary (A: Java-authoritative + thin client; B: Godot logic + Java validation with shared spec and conformance vectors; C: A + non-authoritative preview mirror) | [#30](ISSUE-0030.md) `P1-ADR-01` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-| ADR-06 | Persistence strategy | [#80](ISSUE-0080.md) `P5-ADR-06` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-| ADR-07 | Determinism (part 1, P1) and effectively-once settlement (part 2, P5 platform start) | [#35](ISSUE-0035.md) `P1-ADR-07` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-| ADR-07 | Determinism (part 1, P1) and effectively-once settlement (part 2, P5 platform start) | [#80](ISSUE-0080.md) `P5-ADR-06` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-| ADR-08 | Java framework and backend structure (tentative in P1-INT-01, final at P5 platform start) | [#37](ISSUE-0037.md) `P1-INT-01` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-| ADR-08 | Java framework and backend structure (tentative in P1-INT-01, final at P5 platform start) | [#79](ISSUE-0079.md) `P5-ADR-08` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-| ADR-11 | Authentication approach | [#81](ISSUE-0081.md) `P5-ADR-11` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-| G1 | owner decision / gate | [#77](ISSUE-0077.md) `P4-DEC-01` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-| G1 | owner decision / gate | [#78](ISSUE-0078.md) `P4-GATE-01` | OPEN | Upstream: must be closed **before** this issue starts (direct) |
-
-**Implementation is blocked until ADR-01, ADR-06, ADR-07, ADR-08, ADR-11 are decided.** Proposals in the docs are not approvals.
+| ADR-01 | Rules execution boundary (A: Java-authoritative + thin client; B: Godot logic + Java validation with shared spec and conformance vectors; C: A + non-authoritative preview mirror) | [#30](ISSUE-0030.md) `P1-ADR-01` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
+| ADR-06 | Persistence strategy | [#80](ISSUE-0080.md) `P5-ADR-06` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
+| ADR-07 | Determinism (part 1, P1) and effectively-once settlement (part 2, P5 platform start) | [#35](ISSUE-0035.md) `P1-ADR-07` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
+| ADR-07 | Determinism (part 1, P1) and effectively-once settlement (part 2, P5 platform start) | [#80](ISSUE-0080.md) `P5-ADR-06` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
+| ADR-08 | Java framework and backend structure (tentative in P1-INT-01, final at P5 platform start) | [#37](ISSUE-0037.md) `P1-INT-01` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
+| ADR-08 | Java framework and backend structure (tentative in P1-INT-01, final at P5 platform start) | [#79](ISSUE-0079.md) `P5-ADR-08` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
+| ADR-11 | Authentication approach | [#81](ISSUE-0081.md) `P5-ADR-11` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
+| G1 | owner decision / gate | [#77](ISSUE-0077.md) `P4-DEC-01` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
+| G1 | owner decision / gate | [#78](ISSUE-0078.md) `P4-GATE-01` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (direct) |
 
 **Rule:** a status of OPEN means *no option is approved*. Never treat a proposal, recommendation or this table as a decision; read the decision record in [ARCHITECTURE_DECISIONS_TO_RESOLVE.md](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md) / [OPEN_QUESTIONS_AND_DECISIONS.md](../../OPEN_QUESTIONS_AND_DECISIONS.md).
 
@@ -183,13 +181,16 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 | # | Acceptance criterion (verbatim) | Verification method | Expected evidence | Pass condition |
 |---|---|---|---|---|
-| 1 | A full scripted expedition runs through the API with correct state transitions (test) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
-| 2 | Duplicate/stale sequence numbers behave as documented (tests) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
-| 3 | Option B: a tampered client result is rejected (test) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
-| 4 | Hidden information never appears in API responses (contract test) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
-| 5 | Automated tests for the new behaviour pass in CI (link) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
-| 6 | Error cases produce documented errors rather than silent failure (tests list them) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
-| 7 | Contract compatibility verified (contract tests green) wherever a shared contract is touched | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 1 | Solo expeditions can start, progress and settle on the existing path. Nearby partners enter a shared encounter with two characters per player and four allied slots. Separated partners can explore or fight independently with their own two characters. Validate slot capacity at embark and freeze ownership and rosters when each encounter starts. | Measurement against the stated threshold | Measurement output or report table with raw numbers and the method | Measured value meets the threshold exactly as worded |
+| 2 | The server applies a 30-second deadline only to co-op decisions, resolves a command-versus-timeout race once, selects one legal fallback and restores the current encounter and deadline on reconnect. A late arrival cannot reinforce a running encounter. | Decision record inspection | Dated entry in the decision document + the decision owner's comment/approval link | The record exists, names the decision-maker role and date, and states the decision exactly |
+| 3 | Record qualifying abandonment only after a warned and confirmed extraction while a partner remains in qualifying danger after requesting help. Normal separation, agreed extraction and eligible reconnect do not produce an event. A designated hunt emits an authoritative result linked to its contract. | Linked artifact inspection | The linked artifact (diff, commit, output, report) referenced in the issue | The link exists and the artifact itself shows the claim |
+| 4 | A full scripted expedition runs through the API with correct state transitions (test) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 5 | Duplicate/stale sequence numbers behave as documented (tests) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 6 | Option B: a tampered client result is rejected (test) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 7 | Hidden information never appears in API responses (contract test) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 8 | Automated tests for the new behaviour pass in CI (link) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 9 | Error cases produce documented errors rather than silent failure (tests list them) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 10 | Contract compatibility verified (contract tests green) wherever a shared contract is touched | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
 
 ## J. Test and validation strategy
 
@@ -203,12 +204,12 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#72](ISSUE-0072.md) `P3-GATE-01` (OPEN), [#78](ISSUE-0078.md) `P4-GATE-01` (OPEN), [#88](ISSUE-0088.md) `P5-INT-01` (OPEN), [#89](ISSUE-0089.md) `P5-DEC-40` (OPEN)
+- **Hard blockers:** [#72](ISSUE-0072.md) `P3-GATE-01` (CLOSED), [#78](ISSUE-0078.md) `P4-GATE-01` (CLOSED), [#88](ISSUE-0088.md) `P5-INT-01` (CLOSED), [#89](ISSUE-0089.md) `P5-DEC-40` (CLOSED)
 - **Soft dependencies:** none
 - **Can run in parallel with:** [#92](ISSUE-0092.md) `P5-GD-01`
 - **Integration point:** [#93](ISSUE-0093.md) `P5-INT-02`
 - **Downstream consumers (wait for this issue):** [#91](ISSUE-0091.md) `P5-BE-08`, [#93](ISSUE-0093.md) `P5-INT-02`
-- **Readiness at generation:** NOT READY — 4 hard prerequisite(s) open: #72, #78, #88, #89.
+- **Readiness at generation:** all hard prerequisites closed — confirm acceptance, then Ready.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done
@@ -228,23 +229,23 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/90-p5-be-07`)
+- **Status:** IN REVIEW
+- **Started:** 2026-11-25
+- **Branch:** `feature/90-p5-be-07`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/7 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #72 open, #78 open, #88 open, #89 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #72, #78, #88, #89 are open. Do not create a branch.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0072.md, ISSUE-0078.md, ISSUE-0088.md, ISSUE-0089.md; the documents in §C
+- **Work completed:** `server/runtime` is now a Maven module (its `javac` path is unchanged); `HostedAuthority` exposes the local expedition authority to the service; `lunadust.server.expeditions.Expeditions` hosts one authority per account, appends every command and reply to the command log through `SequencedCommands`, rebuilds by replaying the log and fails loudly if a replayed reply differs; seeds derive from a per-account secret (migration V3); `ExpeditionController` serves the ADR-03 change note endpoints; the staging image ships `content/` and `contracts/`.
+- **Files changed:** `server/pom.xml`, `server/runtime/pom.xml`, `HostedAuthority.java`, `server/service/pom.xml`, `application.yaml`, `V3__expedition_authority.sql`, `expeditions/{Expeditions,ExpeditionController}.java`, `ExpeditionApiTest.java`, `server/service/Dockerfile`, `/.dockerignore`, `server/compose.staging.yml`, `docs/DEVELOPMENT_ENVIRONMENT.md` §4.7, this §M.
+- **Tests run and results:** `ExpeditionApiTest` 4/4: start → move → (restart: evict, replay, resume view identical) → desperate retreat ending; duplicate seq returns the stored reply, gap → 409 `seq_gap` with `last_seq`, rule `stale_revision` is a 200 reply and the rebuilt authority continues; documented errors; accounts isolated; no `seed`, `rng_state`, `layout` or `secret` in any response and every response passes the v2 contract. Local validation in the PR.
+- **AC status:** AC 1, 2, 4–7 supplied in the PR; AC 3 not applicable (ADR-01 = A, no client-run results).
+- **Final interfaces and contracts:** `POST /expeditions/{id}/commands {seq, command}`, `POST /expeditions/queries`, `GET /expeditions/active`; v2 envelopes unchanged; `LUNA_CONTENT_ROOT`.
+- **Known limitations / remaining work:** Single-node cache (shortcut noted in code). Ownership, LD, burns and Chronicle persist only through the replayed authority's in-memory settlement until #91 maps them to the ledger and tables. Replay cost grows with the log; snapshots at suspend/settle (ADR-06) arrive with #91.
+- **Blockers:** None.
+- **Decisions made during execution:** Wire contract change note approved on #90 ([decision](https://github.com/TronkIshere/Luna-Dust/issues/90#issuecomment-7160406652)).
+- **Downstream implications:** #91 settles from this authority into the ledger and ownership tables; #93 points `RemoteSession.command_path` at `/expeditions/{id}/commands`.
+- **Next exact action:** Review and merge the PR, then record the merged commit here.
+- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; Expeditions.java; ExpeditionApiTest.java
 
 ### Upstream change notices
 
@@ -254,4 +255,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-25 | G1 and #89 closed. Hosted the runtime authority online with log replay and derived seeds; opened the PR. |

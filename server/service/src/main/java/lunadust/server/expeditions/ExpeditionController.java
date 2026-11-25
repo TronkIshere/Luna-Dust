@@ -1,0 +1,61 @@
+package lunadust.server.expeditions;
+
+import java.util.Map;
+import lunadust.content.ContentJson;
+import lunadust.server.persistence.StoredResponse;
+import lunadust.server.web.ApiException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * Online expedition transport (ADR-03 change note on #90): the v2 command and query envelopes of the local contract,
+ * unchanged. {@code POST /expeditions/{id}/commands {seq, command}}: a seq already applied returns its stored reply,
+ * a gap returns 409 {@code seq_gap} with {@code last_seq}. {@code GET /expeditions/active} returns {@code last_seq}.
+ */
+@RestController
+class ExpeditionController {
+
+    private final Expeditions expeditions;
+
+    ExpeditionController(Expeditions expeditions) {
+        this.expeditions = expeditions;
+    }
+
+    @PostMapping(path = "/expeditions/{id}/commands", produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<String> command(@AuthenticationPrincipal Jwt token, @PathVariable String id, @RequestBody String body) {
+        Object parsed;
+        try {
+            parsed = ContentJson.read(body);
+        } catch (RuntimeException e) {
+            parsed = null;
+        }
+        if (!(parsed instanceof Map<?, ?> request) || !(request.get("seq") instanceof Number seq)
+                || !(request.get("command") instanceof Map<?, ?> command)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "invalid_request", "The body must be {seq, command}.");
+        }
+        StoredResponse response = expeditions.command(account(token), seq.longValue(), id, ContentJson.write(command));
+        return ResponseEntity.status(response.status()).contentType(MediaType.APPLICATION_JSON).body(response.body());
+    }
+
+    @PostMapping(path = "/expeditions/queries", produces = MediaType.APPLICATION_JSON_VALUE)
+    String query(@AuthenticationPrincipal Jwt token, @RequestBody String body) {
+        return expeditions.query(account(token), body);
+    }
+
+    @GetMapping("/expeditions/active")
+    Map<String, String> active(@AuthenticationPrincipal Jwt token) {
+        return Map.of("last_seq", Long.toString(expeditions.lastSeq(account(token))));
+    }
+
+    private static long account(Jwt token) {
+        return Long.parseLong(token.getSubject());
+    }
+}

@@ -1,0 +1,5 @@
+# Only what server/service/Dockerfile copies.
+*
+!server/service/target/luna-dust-service.jar
+!content
+!contracts

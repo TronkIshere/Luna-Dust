@@ -16,7 +16,7 @@
     <dependencies>
         <dependency>
             <groupId>lunadust</groupId>
-            <artifactId>rules</artifactId>
+            <artifactId>runtime</artifactId>
             <version>${project.version}</version>
         </dependency>
         <dependency>

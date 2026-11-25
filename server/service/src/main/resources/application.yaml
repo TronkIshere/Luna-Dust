@@ -30,6 +30,7 @@ logging:
     format:
       console: ecs
 luna:
+  content-root: ${LUNA_CONTENT_ROOT:../..}  # repository root in development; the image sets /app
   identity:
     jwt-secret: ${LUNA_JWT_SECRET:}  # base64, >= 32 bytes; no default: supplied by the environment
     jwt-key-id: ${LUNA_JWT_KEY_ID:k1}
