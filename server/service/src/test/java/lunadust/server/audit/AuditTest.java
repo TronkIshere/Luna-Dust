@@ -1,0 +1,107 @@
+package lunadust.server.audit;
+
+import static lunadust.server.ApiClient.read;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.net.http.HttpResponse;
+import java.util.List;
+import java.util.UUID;
+import lunadust.server.ApiClient;
+import lunadust.server.TestDatabase;
+import lunadust.server.web.ApiException;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.dao.DataAccessException;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
+
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@Import(TestDatabase.class)
+class AuditTest {
+
+    @Value("${local.server.port}") int port;
+    @Autowired JdbcClient jdbc;
+    @Autowired AdminGrant grant;
+    @Autowired @Qualifier("requestMappingHandlerMapping") RequestMappingHandlerMapping mappings;
+    ApiClient api;
+
+    @BeforeEach
+    void client() {
+        api = new ApiClient(port);
+    }
+
+    /** Signs up, grants admin from the "CLI", and logs in again so the token carries the role. */
+    private String adminToken() {
+        String email = UUID.randomUUID() + "@example.test";
+        api.signUp(email);
+        grant.grant(email);
+        return read(api.post("/auth/login", "{\"email\":\"" + email + "\",\"password\":\"correct horse battery\"}"), "$.accessToken");
+    }
+
+    private List<String> adminPaths() {
+        return mappings.getHandlerMethods().entrySet().stream()
+                .filter(e -> e.getValue().getBeanType().getPackageName().startsWith("lunadust"))
+                .map(java.util.Map.Entry::getKey)
+                .flatMap(info -> info.getPatternValues().stream())
+                .filter(path -> path.startsWith("/admin/"))
+                .sorted().toList();
+    }
+
+    @Test
+    void everyAdminEndpointWritesAnAuditRecord() {
+        List<String> paths = adminPaths();
+        assertEquals(List.of("/admin/audit", "/admin/ledger/reconciliation"), paths, "update this test when adding admin endpoints");
+        String token = adminToken();
+        for (String path : paths) {
+            long before = jdbc.sql("SELECT count(*) FROM audit_log WHERE action = 'admin.request' AND subject = ?")
+                    .param("GET " + path).query(Long.class).single();
+            HttpResponse<String> response = api.call("GET", path, null, "Authorization", "Bearer " + token);
+            assertEquals(200, response.statusCode(), path + " " + response.body());
+            assertEquals(before + 1, jdbc.sql("SELECT count(*) FROM audit_log WHERE action = 'admin.request' AND subject = ?")
+                    .param("GET " + path).query(Long.class).single(), path);
+        }
+        HttpResponse<String> reconciliation = api.call("GET", "/admin/ledger/reconciliation", null, "Authorization", "Bearer " + token);
+        assertEquals(0, ((Number) read(reconciliation, "$.count")).intValue());
+    }
+
+    @Test
+    void adminEndpointsRequireTheAdminRole() {
+        String player = read(api.signUp(UUID.randomUUID() + "@example.test"), "$.accessToken");
+        HttpResponse<String> response = api.call("GET", "/admin/audit", null, "Authorization", "Bearer " + player);
+        assertEquals(403, response.statusCode());
+        assertEquals("forbidden", (String) read(response, "$.code"));
+        assertEquals(401, api.call("GET", "/admin/audit", null).statusCode());
+    }
+
+    @Test
+    void theApplicationRoleCannotUpdateOrDeleteAuditRows() {
+        api.signUp(UUID.randomUUID() + "@example.test");  // guarantees at least one audit row
+        for (String sql : List.of("UPDATE audit_log SET action = 'tampered'", "DELETE FROM audit_log", "TRUNCATE audit_log")) {
+            DataAccessException e = assertThrows(DataAccessException.class, () -> jdbc.sql(sql).update(), sql);
+            assertTrue(e.getMessage().contains("is not allowed"), e.getMessage());
+        }
+        assertFalse(jdbc.sql("SELECT count(*) FROM audit_log WHERE action = 'tampered'").query(Long.class).single() > 0);
+    }
+
+    @Test
+    void identityEventsAndGrantsAreAudited() {
+        String email = UUID.randomUUID() + "@example.test";
+        String accountId = read(api.signUp(email), "$.accountId");
+        api.post("/auth/login", "{\"email\":\"" + email + "\",\"password\":\"wrong password!!\"}");
+        grant.grant(email);
+        grant.grant(email);  // idempotent: the role is added once
+        List<String> actions = jdbc.sql("SELECT action FROM audit_log WHERE subject = ? ORDER BY id")
+                .param("account:" + accountId).query(String.class).list();
+        assertEquals(List.of("account.registered", "auth.login", "auth.login_failed", "admin.granted", "admin.granted"), actions);
+        assertEquals(1, jdbc.sql("SELECT cardinality(roles) FROM accounts WHERE id = ?").param(Long.parseLong(accountId)).query(Integer.class).single());
+        assertEquals("account_not_found", assertThrows(ApiException.class, () -> grant.grant("nobody@example.test")).code());
+    }
+}

@@ -2,7 +2,7 @@
 issue: 83
 key: P5-BE-02
 schema: 1
-generated: 2026-11-20
+generated: 2026-11-25
 -->
 # Issue #83 — P5-BE-02: execution context
 
@@ -20,7 +20,7 @@ generated: 2026-11-20
 | Type | implementation |
 | Estimate | M (≤ 1.5 person-weeks) (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-11-20 (sections A–L) |
+| Context document | schema 1 · generated 2026-11-25 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
@@ -57,12 +57,12 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
-| #80 `P5-ADR-06` Decide ADR-06 and ADR-07 part 2 — Persistence strategy and effectively-once settlement model | Decision dependency | Recorded persistence and settlement-guarantee decisions. | [ISSUE-0080.md](ISSUE-0080.md) | OPEN |
-| #82 `P5-BE-01` Java backend service skeleton, environments and CI/CD (framework per ADR-08) | Hard dependency | A deployable backend skeleton with local, staging and CI pipelines. | [ISSUE-0082.md](ISSUE-0082.md) | OPEN |
+| #80 `P5-ADR-06` Decide ADR-06 and ADR-07 part 2 — Persistence strategy and effectively-once settlement model | Hard dependency | Recorded persistence and settlement-guarantee decisions. | [ISSUE-0080.md](ISSUE-0080.md) | CLOSED |
+| #82 `P5-BE-01` Java backend service skeleton, environments and CI/CD (framework per ADR-08) | Hard dependency | A deployable backend skeleton with local, staging and CI pipelines. | [ISSUE-0082.md](ISSUE-0082.md) | CLOSED |
 
 #### #80 `P5-ADR-06`
 
-- **Why required:** A recorded decision fixes the direction this issue implements.
+- **Why required:** Produces an output this issue builds on.
 - **Outputs needed:** ADR-06 and ADR-07 part 2 decisions recorded
 - **Decisions/contracts it establishes:** The recorded ADR decision (read the decision record, not the proposal text) and its listed consequences.
 - **Check before starting:** #80 is CLOSED with accepted evidence; [ISSUE-0080.md](ISSUE-0080.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
@@ -86,29 +86,26 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 ## E. Current technical state
 
-Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-11-25); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
-- **Repository:** no game code, Godot project, Java service, content files, contracts or CI exist yet; only `README.md`, `docs/` and `scripts/planning/`.
+- **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Expected locations (PLANNED, illustrative until the architecture baseline #37):** `server/` (Java backend; layout per ADR-08).
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
 - **Known defects / limitations:** none recorded. Add them in §M.
-- **Unresolved questions:** ADR-01, ADR-06, ADR-07, ADR-08, ADR-11 (see §F).
 
 ## F. Architecture and contracts
 
 | Decision | Topic | Decision issue(s) | Status at generation | Relation to this issue |
 |---|---|---|---|---|
-| ADR-01 | Rules execution boundary (A: Java-authoritative + thin client; B: Godot logic + Java validation with shared spec and conformance vectors; C: A + non-authoritative preview mirror) | [#30](ISSUE-0030.md) `P1-ADR-01` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-| ADR-06 | Persistence strategy | [#80](ISSUE-0080.md) `P5-ADR-06` | OPEN | Upstream: must be closed **before** this issue starts (direct) |
-| ADR-07 | Determinism (part 1, P1) and effectively-once settlement (part 2, P5 platform start) | [#35](ISSUE-0035.md) `P1-ADR-07` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-| ADR-07 | Determinism (part 1, P1) and effectively-once settlement (part 2, P5 platform start) | [#80](ISSUE-0080.md) `P5-ADR-06` | OPEN | Upstream: must be closed **before** this issue starts (direct) |
-| ADR-08 | Java framework and backend structure (tentative in P1-INT-01, final at P5 platform start) | [#37](ISSUE-0037.md) `P1-INT-01` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-| ADR-08 | Java framework and backend structure (tentative in P1-INT-01, final at P5 platform start) | [#79](ISSUE-0079.md) `P5-ADR-08` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-| ADR-11 | Authentication approach | [#81](ISSUE-0081.md) `P5-ADR-11` | OPEN | Not upstream: do not assume its outcome; keep the work neutral to it |
+| ADR-01 | Rules execution boundary (A: Java-authoritative + thin client; B: Godot logic + Java validation with shared spec and conformance vectors; C: A + non-authoritative preview mirror) | [#30](ISSUE-0030.md) `P1-ADR-01` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
+| ADR-06 | Persistence strategy | [#80](ISSUE-0080.md) `P5-ADR-06` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (direct) |
+| ADR-07 | Determinism (part 1, P1) and effectively-once settlement (part 2, P5 platform start) | [#35](ISSUE-0035.md) `P1-ADR-07` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
+| ADR-07 | Determinism (part 1, P1) and effectively-once settlement (part 2, P5 platform start) | [#80](ISSUE-0080.md) `P5-ADR-06` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (direct) |
+| ADR-08 | Java framework and backend structure (tentative in P1-INT-01, final at P5 platform start) | [#37](ISSUE-0037.md) `P1-INT-01` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
+| ADR-08 | Java framework and backend structure (tentative in P1-INT-01, final at P5 platform start) | [#79](ISSUE-0079.md) `P5-ADR-08` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
+| ADR-11 | Authentication approach | [#81](ISSUE-0081.md) `P5-ADR-11` | CLOSED on GitHub — read the recorded decision | Not upstream: do not assume its outcome; keep the work neutral to it |
 | G1 | owner decision / gate | [#77](ISSUE-0077.md) `P4-DEC-01` | OPEN | Not upstream: do not assume its outcome; keep the work neutral to it |
 | G1 | owner decision / gate | [#78](ISSUE-0078.md) `P4-GATE-01` | OPEN | Not upstream: do not assume its outcome; keep the work neutral to it |
-
-**Implementation is blocked until ADR-01, ADR-06, ADR-07, ADR-08 are decided.** Proposals in the docs are not approvals.
 
 **Rule:** a status of OPEN means *no option is approved*. Never treat a proposal, recommendation or this table as a decision; read the decision record in [ARCHITECTURE_DECISIONS_TO_RESOLVE.md](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md) / [OPEN_QUESTIONS_AND_DECISIONS.md](../../OPEN_QUESTIONS_AND_DECISIONS.md).
 
@@ -171,12 +168,12 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#80](ISSUE-0080.md) `P5-ADR-06` (OPEN), [#82](ISSUE-0082.md) `P5-BE-01` (OPEN)
+- **Hard blockers:** [#80](ISSUE-0080.md) `P5-ADR-06` (CLOSED), [#82](ISSUE-0082.md) `P5-BE-01` (CLOSED)
 - **Soft dependencies:** none
 - **Can run in parallel with:** —
 - **Integration point:** [#88](ISSUE-0088.md) `P5-INT-01`
 - **Downstream consumers (wait for this issue):** [#84](ISSUE-0084.md) `P5-BE-03`, [#85](ISSUE-0085.md) `P5-BE-04`, [#86](ISSUE-0086.md) `P5-BE-05`, [#87](ISSUE-0087.md) `P5-BE-06`, [#95](ISSUE-0095.md) `P5-DATA-01`
-- **Readiness at generation:** NOT READY — 2 hard prerequisite(s) open: #80, #82.
+- **Readiness at generation:** all hard prerequisites closed — confirm acceptance, then Ready.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done
@@ -196,23 +193,23 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/83-p5-be-02`)
+- **Status:** IN REVIEW
+- **Started:** 2026-11-25
+- **Branch:** `feature/83-p5-be-02`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/6 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #80 open, #82 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #80, #82 are open. Do not create a branch.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0080.md, ISSUE-0082.md; the documents in §C
+- **Work completed:** Flyway baseline `V1__platform_baseline.sql` (accounts, audit_log, idempotency_records, sequenced_resources, command_log, ledger_accounts, ledger_transactions, ledger_entries) with database triggers that make protected tables append-only or delete-free (SQLSTATE `LD001`) and a non-negative player balance constraint; JDBC + Flyway + PostgreSQL driver in `server/service`; Testcontainers harness `TestDatabase` (`postgres:18.7` as a bean with `@ServiceConnection`); staging compose gains PostgreSQL with a per-run password from local validation.
+- **Files changed:** `server/service/pom.xml`, `server/service/src/main/resources/application.yaml`, `server/service/src/main/resources/db/migration/V1__platform_baseline.sql`, `server/service/src/test/java/lunadust/server/{TestDatabase,LunaDustServerTest}.java`, `server/service/src/test/java/lunadust/server/persistence/MigrationTest.java`, `server/compose.staging.yml`, `scripts/ci/validate_local.py`, `scripts/ci/test_validate_local.py`, `docs/DEVELOPMENT_ENVIRONMENT.md` §4.7, this §M.
+- **Tests run and results:** Local validation: all steps PASS (output in the PR). `MigrationTest` 4/4 (migrations from empty + no-op re-run, append-only UPDATE/DELETE/TRUNCATE rejected on 4 tables, deletes rejected on 3 tables while status updates work, negative player balance rejected); `LunaDustServerTest` 4/4 on real PostgreSQL; staging health UP with its database.
+- **AC status:** AC 1–6 supplied in the PR, pending review.
+- **Final interfaces and contracts:** Schema V1 (tables above); `LD001` = protected-table violation; env `LUNA_DB_URL`, `LUNA_DB_USER`, `LUNA_DB_PASSWORD` (no default); test harness `lunadust.server.TestDatabase`.
+- **Known limitations / remaining work:** Crash-durability tests keep Testcontainers defaults; #85 owns failure injection. Game-specific tables wait for #90/#91.
+- **Blockers:** None.
+- **Decisions made during execution:** Testcontainers image `postgres:18.7` ([decision](https://github.com/TronkIshere/Luna-Dust/issues/83#issuecomment-7157385318)). Protection by triggers rather than role grants, so no database role password is needed in the repository.
+- **Downstream implications:** #84 adds refresh-token and login-attempt tables in V2; #85 builds on `idempotency_records`, `sequenced_resources`, `command_log`; #86 on the ledger tables; #87 on `audit_log`.
+- **Next exact action:** Review and merge the PR, then record the merged commit here.
+- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; V1__platform_baseline.sql; DEVELOPMENT_ENVIRONMENT §4.7
 
 ### Upstream change notices
 
@@ -222,4 +219,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-25 | Readiness verified (#80, #82 closed). Built the Flyway baseline, protected-table triggers and Testcontainers harness; opened the PR. |

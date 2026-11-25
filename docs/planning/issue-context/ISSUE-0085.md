@@ -2,7 +2,7 @@
 issue: 85
 key: P5-BE-04
 schema: 1
-generated: 2026-11-20
+generated: 2026-11-25
 -->
 # Issue #85 — P5-BE-04: execution context
 
@@ -20,7 +20,7 @@ generated: 2026-11-20
 | Type | implementation |
 | Estimate | M (≤ 1.5 person-weeks) (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-11-20 (sections A–L) |
+| Context document | schema 1 · generated 2026-11-25 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
@@ -61,7 +61,7 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
-| #83 `P5-BE-02` Persistence foundation — PostgreSQL baseline schema, migrations, integration-test harness (per ADR-06) | Hard dependency | The migration-managed schema baseline and a real-database integration-test harness. | [ISSUE-0083.md](ISSUE-0083.md) | OPEN |
+| #83 `P5-BE-02` Persistence foundation — PostgreSQL baseline schema, migrations, integration-test harness (per ADR-06) | Hard dependency | The migration-managed schema baseline and a real-database integration-test harness. | [ISSUE-0083.md](ISSUE-0083.md) | CLOSED |
 
 #### #83 `P5-BE-02`
 
@@ -85,31 +85,28 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 ## E. Current technical state
 
-Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-11-25); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
-- **Repository:** no game code, Godot project, Java service, content files, contracts or CI exist yet; only `README.md`, `docs/` and `scripts/planning/`.
+- **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Expected locations (PLANNED, illustrative until the architecture baseline #37):** `server/` (Java backend; layout per ADR-08).
 - **Paths named by the issue:**
   - `docs/TECHNICAL_ARCHITECTURE.md` — EXISTS
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
 - **Known defects / limitations:** none recorded. Add them in §M.
-- **Unresolved questions:** ADR-01, ADR-06, ADR-07, ADR-08, ADR-11 (see §F).
 
 ## F. Architecture and contracts
 
 | Decision | Topic | Decision issue(s) | Status at generation | Relation to this issue |
 |---|---|---|---|---|
-| ADR-01 | Rules execution boundary (A: Java-authoritative + thin client; B: Godot logic + Java validation with shared spec and conformance vectors; C: A + non-authoritative preview mirror) | [#30](ISSUE-0030.md) `P1-ADR-01` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-| ADR-06 | Persistence strategy | [#80](ISSUE-0080.md) `P5-ADR-06` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-| ADR-07 | Determinism (part 1, P1) and effectively-once settlement (part 2, P5 platform start) | [#35](ISSUE-0035.md) `P1-ADR-07` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-| ADR-07 | Determinism (part 1, P1) and effectively-once settlement (part 2, P5 platform start) | [#80](ISSUE-0080.md) `P5-ADR-06` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-| ADR-08 | Java framework and backend structure (tentative in P1-INT-01, final at P5 platform start) | [#37](ISSUE-0037.md) `P1-INT-01` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-| ADR-08 | Java framework and backend structure (tentative in P1-INT-01, final at P5 platform start) | [#79](ISSUE-0079.md) `P5-ADR-08` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-| ADR-11 | Authentication approach | [#81](ISSUE-0081.md) `P5-ADR-11` | OPEN | Not upstream: do not assume its outcome; keep the work neutral to it |
+| ADR-01 | Rules execution boundary (A: Java-authoritative + thin client; B: Godot logic + Java validation with shared spec and conformance vectors; C: A + non-authoritative preview mirror) | [#30](ISSUE-0030.md) `P1-ADR-01` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
+| ADR-06 | Persistence strategy | [#80](ISSUE-0080.md) `P5-ADR-06` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
+| ADR-07 | Determinism (part 1, P1) and effectively-once settlement (part 2, P5 platform start) | [#35](ISSUE-0035.md) `P1-ADR-07` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
+| ADR-07 | Determinism (part 1, P1) and effectively-once settlement (part 2, P5 platform start) | [#80](ISSUE-0080.md) `P5-ADR-06` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
+| ADR-08 | Java framework and backend structure (tentative in P1-INT-01, final at P5 platform start) | [#37](ISSUE-0037.md) `P1-INT-01` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
+| ADR-08 | Java framework and backend structure (tentative in P1-INT-01, final at P5 platform start) | [#79](ISSUE-0079.md) `P5-ADR-08` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
+| ADR-11 | Authentication approach | [#81](ISSUE-0081.md) `P5-ADR-11` | CLOSED on GitHub — read the recorded decision | Not upstream: do not assume its outcome; keep the work neutral to it |
 | G1 | owner decision / gate | [#77](ISSUE-0077.md) `P4-DEC-01` | OPEN | Not upstream: do not assume its outcome; keep the work neutral to it |
 | G1 | owner decision / gate | [#78](ISSUE-0078.md) `P4-GATE-01` | OPEN | Not upstream: do not assume its outcome; keep the work neutral to it |
-
-**Implementation is blocked until ADR-01, ADR-06, ADR-07, ADR-08 are decided.** Proposals in the docs are not approvals.
 
 **Rule:** a status of OPEN means *no option is approved*. Never treat a proposal, recommendation or this table as a decision; read the decision record in [ARCHITECTURE_DECISIONS_TO_RESOLVE.md](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md) / [OPEN_QUESTIONS_AND_DECISIONS.md](../../OPEN_QUESTIONS_AND_DECISIONS.md).
 
@@ -172,12 +169,12 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#83](ISSUE-0083.md) `P5-BE-02` (OPEN)
+- **Hard blockers:** [#83](ISSUE-0083.md) `P5-BE-02` (CLOSED)
 - **Soft dependencies:** none
 - **Can run in parallel with:** [#84](ISSUE-0084.md) `P5-BE-03`, [#86](ISSUE-0086.md) `P5-BE-05`
 - **Integration point:** [#88](ISSUE-0088.md) `P5-INT-01`
 - **Downstream consumers (wait for this issue):** [#86](ISSUE-0086.md) `P5-BE-05`, [#88](ISSUE-0088.md) `P5-INT-01`
-- **Readiness at generation:** NOT READY — 1 hard prerequisite(s) open: #83.
+- **Readiness at generation:** all hard prerequisites closed — confirm acceptance, then Ready.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done
@@ -197,23 +194,23 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/85-p5-be-04`)
+- **Status:** IN REVIEW
+- **Started:** 2026-11-25
+- **Branch:** `feature/85-p5-be-04`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/6 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #83 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #83 are open. Do not create a branch.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0083.md; the documents in §C
+- **Work completed:** `lunadust.server.persistence.Idempotency` (claim + effect + stored response in one transaction, key reuse with a different request rejected, 7-day retention job) and `SequencedCommands` (row-locked per-resource seq over the append-only command log, stored responses for replays, `seq_gap` with `last_seq`); guarantee boundaries in Javadoc; failure-injection tests; TECHNICAL_ARCHITECTURE §6 and the error-code list updated.
+- **Files changed:** `lunadust/server/persistence/{Idempotency,SequencedCommands,StoredResponse}.java`, `LunaDustServer.java` (`@EnableScheduling`), `persistence/EffectivelyOnceTest.java`, `docs/TECHNICAL_ARCHITECTURE.md` §6, `docs/DEVELOPMENT_ENVIRONMENT.md` §4.7, this §M.
+- **Tests run and results:** Local validation: all steps PASS (output in the PR). `EffectivelyOnceTest` 5/5: 1,000 injected-failure runs each for idempotency keys and sequenced commands with exactly one effect per run, every committed claim has its stored response, `last_seq` = 1,000; seq gap, key reuse and retention tests.
+- **AC status:** AC 1–6 supplied in the PR, pending review.
+- **Final interfaces and contracts:** `Idempotency.execute(accountId, scope, key, requestHash, effect)` and `SequencedCommands.apply(type, id, seq, commandJson, effect)` return `StoredResponse(status, jsonBody)`. Errors: `idempotency_key_required` 400, `idempotency_key_reused` 422, `seq_gap` 409 with `last_seq` (string), `invalid_request` 400 for seq < 1.
+- **Known limitations / remaining work:** Crashes are simulated in-process (abort before commit, lost response after commit); E-10 measured real JVM halts. Remote side effects need the outbox (not built yet).
+- **Blockers:** None.
+- **Decisions made during execution:** Retention 7 days per the [owner decision](https://github.com/TronkIshere/Luna-Dust/issues/85#issuecomment-7157386890).
+- **Downstream implications:** #86 ledger posts and #88 platform command use `Idempotency`; #90 expedition commands use `SequencedCommands`.
+- **Next exact action:** Review and merge the PR, then record the merged commit here.
+- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; Idempotency.java and SequencedCommands.java Javadoc; the ADR-07 part 2 record
 
 ### Upstream change notices
 
@@ -223,4 +220,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-25 | Readiness verified (#83 closed). Built idempotency and sequenced-command infrastructure with 2 × 1,000 failure-injection runs; opened the PR. |

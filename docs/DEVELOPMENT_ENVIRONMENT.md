@@ -164,14 +164,21 @@ The backend service is a Spring Boot application in `server/service/`, built wit
 
 ```text
 cd server
-./mvnw -B -ntp verify                         # Windows: mvnw.cmd -B -ntp verify
+./mvnw -B -ntp verify                         # Windows: mvnw.cmd -B -ntp verify (needs Docker: Testcontainers)
+export LUNA_DB_PASSWORD=<any throwaway value>  # PowerShell: $env:LUNA_DB_PASSWORD = '...'
+export LUNA_JWT_SECRET=$(openssl rand -base64 32)  # base64, at least 32 bytes
 docker compose -f compose.staging.yml up -d --build
 curl http://127.0.0.1:18080/actuator/health   # {"status":"UP",...}
-docker compose -f compose.staging.yml down
+docker compose -f compose.staging.yml down -v
 ```
 
 - `verify` compiles both modules and runs the service tests: health `UP`, unknown path `404` and unsupported method `405` as `application/problem+json`, and no actuator endpoint other than health exposed.
-- **Local staging** runs the packaged image (`server/service/Dockerfile`, Temurin 25 JRE pinned by digest, non-root user) on `127.0.0.1:18080`. It is the staging environment until a hosted one is decided.
+- **Database:** PostgreSQL with Flyway migrations in `server/service/src/main/resources/db/migration/` (ADR-06). Integration tests start a real `postgres:18.7` with Testcontainers, so `verify` needs Docker. The service reads `LUNA_DB_URL`, `LUNA_DB_USER` and `LUNA_DB_PASSWORD`; the password has no default.
+- **Protected tables:** `audit_log`, `command_log`, `ledger_transactions` and `ledger_entries` are append-only; `accounts`, `ledger_accounts` and `sequenced_resources` allow updates but no deletes. A violation fails with SQLSTATE `LD001`.
+- **Identity (ADR-11):** `POST /auth/register`, `POST /auth/login`, `POST /auth/refresh`, `GET /auth/me`. The service refuses to start without `LUNA_JWT_SECRET`. Access tokens last 15 minutes and refresh tokens 30 days; 10 failed logins from one address lock that account there for 5 minutes.
+- **Audit and admin (#87):** `audit_log` records identity events (`account.registered`, `auth.login`, `auth.login_failed`, `auth.locked_out`, `auth.refresh_reused`), admin grants and every `/admin/**` request (`admin.request`, written before the endpoint runs). Admin endpoints: `GET /admin/audit?limit=`, `GET /admin/ledger/reconciliation`, both `ROLE_ADMIN` only. Grant the role only from the server: `java -jar luna-dust-service.jar --spring.main.web-application-type=none --luna.admin.grant=<email>`, then log in again.
+- **Error codes** (problem+json `code`, with `retryable`): `invalid_request` 400, `unauthenticated` 401, `invalid_credentials` 401, `invalid_refresh` 401, `refresh_reused` 401, `refresh_expired` 401, `forbidden` 403, `account_disabled` 403, `not_found` 404, `method_not_allowed` 405, `email_taken` 409, `seq_gap` 409 (with `last_seq`), `idempotency_key_required` 400, `idempotency_key_reused` 422, `ledger_unbalanced` 422, `insufficient_funds` 409, `ledger_account_not_found` 404, `ledger_transaction_not_found` 404, `account_not_found` 404 (admin grant), `locked_out` 429 (retryable, `retry_after` seconds), `internal_error` 500 (retryable).
+- **Local staging** runs the packaged image (`server/service/Dockerfile`, Temurin 25 JRE pinned by digest, non-root user) on `127.0.0.1:18080` with its own PostgreSQL. It is the staging environment until a hosted one is decided.
 - **Configuration:** `server/service/src/main/resources/application.yaml` holds non-secret defaults only. Override any value with an environment variable (for example `PORT` or `SERVER_PORT`). Secrets come from the environment and are never committed.
 - **Logs** are structured JSON (ECS) on the console.
 - `python scripts/ci/validate_local.py` runs all of the above as the "Backend service build, tests and staging health" step.

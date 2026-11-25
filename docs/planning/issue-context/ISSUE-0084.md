@@ -2,7 +2,7 @@
 issue: 84
 key: P5-BE-03
 schema: 1
-generated: 2026-11-20
+generated: 2026-11-25
 -->
 # Issue #84 — P5-BE-03: execution context
 
@@ -20,7 +20,7 @@ generated: 2026-11-20
 | Type | implementation |
 | Estimate | M (≤ 1.5 person-weeks) (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-11-20 (sections A–L) |
+| Context document | schema 1 · generated 2026-11-25 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
@@ -57,12 +57,12 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
-| #81 `P5-ADR-11` Decide ADR-11 — Authentication approach | Decision dependency | A recorded authentication approach. | [ISSUE-0081.md](ISSUE-0081.md) | OPEN |
-| #83 `P5-BE-02` Persistence foundation — PostgreSQL baseline schema, migrations, integration-test harness (per ADR-06) | Hard dependency | The migration-managed schema baseline and a real-database integration-test harness. | [ISSUE-0083.md](ISSUE-0083.md) | OPEN |
+| #81 `P5-ADR-11` Decide ADR-11 — Authentication approach | Hard dependency | A recorded authentication approach. | [ISSUE-0081.md](ISSUE-0081.md) | CLOSED |
+| #83 `P5-BE-02` Persistence foundation — PostgreSQL baseline schema, migrations, integration-test harness (per ADR-06) | Hard dependency | The migration-managed schema baseline and a real-database integration-test harness. | [ISSUE-0083.md](ISSUE-0083.md) | CLOSED |
 
 #### #81 `P5-ADR-11`
 
-- **Why required:** A recorded decision fixes the direction this issue implements.
+- **Why required:** Produces an output this issue builds on.
 - **Outputs needed:** ADR-11 decision recorded
 - **Decisions/contracts it establishes:** The recorded ADR decision (read the decision record, not the proposal text) and its listed consequences.
 - **Check before starting:** #81 is CLOSED with accepted evidence; [ISSUE-0081.md](ISSUE-0081.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
@@ -89,27 +89,24 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 ## E. Current technical state
 
-Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-11-25); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
-- **Repository:** no game code, Godot project, Java service, content files, contracts or CI exist yet; only `README.md`, `docs/` and `scripts/planning/`.
+- **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Expected locations (PLANNED, illustrative until the architecture baseline #37):** `server/` (Java backend; layout per ADR-08).
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
 - **Known defects / limitations:** none recorded. Add them in §M.
-- **Unresolved questions:** ADR-01, ADR-06, ADR-07, ADR-08, ADR-11 (see §F).
 
 ## F. Architecture and contracts
 
 | Decision | Topic | Decision issue(s) | Status at generation | Relation to this issue |
 |---|---|---|---|---|
-| ADR-01 | Rules execution boundary (A: Java-authoritative + thin client; B: Godot logic + Java validation with shared spec and conformance vectors; C: A + non-authoritative preview mirror) | [#30](ISSUE-0030.md) `P1-ADR-01` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-| ADR-06 | Persistence strategy | [#80](ISSUE-0080.md) `P5-ADR-06` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-| ADR-07 | Determinism (part 1, P1) and effectively-once settlement (part 2, P5 platform start) | [#35](ISSUE-0035.md) `P1-ADR-07` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-| ADR-07 | Determinism (part 1, P1) and effectively-once settlement (part 2, P5 platform start) | [#80](ISSUE-0080.md) `P5-ADR-06` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-| ADR-08 | Java framework and backend structure (tentative in P1-INT-01, final at P5 platform start) | [#37](ISSUE-0037.md) `P1-INT-01` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-| ADR-08 | Java framework and backend structure (tentative in P1-INT-01, final at P5 platform start) | [#79](ISSUE-0079.md) `P5-ADR-08` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-| ADR-11 | Authentication approach | [#81](ISSUE-0081.md) `P5-ADR-11` | OPEN | Upstream: must be closed **before** this issue starts (direct) |
-
-**Implementation is blocked until ADR-01, ADR-06, ADR-07, ADR-08, ADR-11 are decided.** Proposals in the docs are not approvals.
+| ADR-01 | Rules execution boundary (A: Java-authoritative + thin client; B: Godot logic + Java validation with shared spec and conformance vectors; C: A + non-authoritative preview mirror) | [#30](ISSUE-0030.md) `P1-ADR-01` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
+| ADR-06 | Persistence strategy | [#80](ISSUE-0080.md) `P5-ADR-06` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
+| ADR-07 | Determinism (part 1, P1) and effectively-once settlement (part 2, P5 platform start) | [#35](ISSUE-0035.md) `P1-ADR-07` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
+| ADR-07 | Determinism (part 1, P1) and effectively-once settlement (part 2, P5 platform start) | [#80](ISSUE-0080.md) `P5-ADR-06` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
+| ADR-08 | Java framework and backend structure (tentative in P1-INT-01, final at P5 platform start) | [#37](ISSUE-0037.md) `P1-INT-01` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
+| ADR-08 | Java framework and backend structure (tentative in P1-INT-01, final at P5 platform start) | [#79](ISSUE-0079.md) `P5-ADR-08` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
+| ADR-11 | Authentication approach | [#81](ISSUE-0081.md) `P5-ADR-11` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (direct) |
 
 **Rule:** a status of OPEN means *no option is approved*. Never treat a proposal, recommendation or this table as a decision; read the decision record in [ARCHITECTURE_DECISIONS_TO_RESOLVE.md](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md) / [OPEN_QUESTIONS_AND_DECISIONS.md](../../OPEN_QUESTIONS_AND_DECISIONS.md).
 
@@ -172,12 +169,12 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#81](ISSUE-0081.md) `P5-ADR-11` (OPEN), [#83](ISSUE-0083.md) `P5-BE-02` (OPEN)
+- **Hard blockers:** [#81](ISSUE-0081.md) `P5-ADR-11` (CLOSED), [#83](ISSUE-0083.md) `P5-BE-02` (CLOSED)
 - **Soft dependencies:** none
 - **Can run in parallel with:** [#85](ISSUE-0085.md) `P5-BE-04`, [#87](ISSUE-0087.md) `P5-BE-06`
 - **Integration point:** [#88](ISSUE-0088.md) `P5-INT-01`
 - **Downstream consumers (wait for this issue):** [#87](ISSUE-0087.md) `P5-BE-06`, [#88](ISSUE-0088.md) `P5-INT-01`, [#92](ISSUE-0092.md) `P5-GD-01`
-- **Readiness at generation:** NOT READY — 2 hard prerequisite(s) open: #81, #83.
+- **Readiness at generation:** all hard prerequisites closed — confirm acceptance, then Ready.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done
@@ -197,23 +194,23 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/84-p5-be-03`)
+- **Status:** IN REVIEW
+- **Started:** 2026-11-25
+- **Branch:** `feature/84-p5-be-03`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/6 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #81 open, #83 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #81, #83 are open. Do not create a branch.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0081.md, ISSUE-0083.md; the documents in §C
+- **Work completed:** Identity module (`lunadust.server.identity`): registration, login with per-account+IP lockout, HS256 JWT access tokens with a key ID validated by the Spring Security resource server, opaque rotating refresh tokens (SHA-256 at rest) with family revocation on reuse, Argon2id passwords; deny-by-default security chain with problem+json 401/403; shared error model `lunadust.server.web` (ApiException, Problems) adding `code` and `retryable` to every error including framework 404/405 and an `internal_error` fallback; migration V2 (refresh_tokens, login_attempts).
+- **Files changed:** `server/service/pom.xml`, `application.yaml`, `db/migration/V2__identity.sql`, `lunadust/server/identity/*`, `lunadust/server/web/*`, tests `ApiClient`, `TestDatabase`, `LunaDustServerTest`, `identity/IdentityTest`, `server/compose.staging.yml`, `scripts/ci/validate_local.py`, `docs/DEVELOPMENT_ENVIRONMENT.md` §4.7, this §M.
+- **Tests run and results:** Local validation: all steps PASS (output in the PR). `IdentityTest` 9/9, `LunaDustServerTest` 4/4, `MigrationTest` 4/4.
+- **AC status:** AC 1–6 supplied in the PR, pending review.
+- **Final interfaces and contracts:** `POST /auth/register {email,password}` → 201 `{accountId}`; `POST /auth/login` → `{accountId, accessToken, refreshToken, expiresIn}`; `POST /auth/refresh {refreshToken}` → same shape; `GET /auth/me`. JWT claims `iss=luna-dust`, `sub`=account ID, `roles`; header `kid`. IDs are strings. Error codes listed in DEVELOPMENT_ENVIRONMENT §4.7. Env `LUNA_JWT_SECRET` (required), `LUNA_JWT_KEY_ID`.
+- **Known limitations / remaining work:** Client IP is the socket address (shortcut until a trusted proxy header in P7). No email verification (owner decision). Rate limiting is the login lockout; a general per-IP request limit is not implemented.
+- **Blockers:** None.
+- **Decisions made during execution:** Token lifetimes, lockout and sign-up parameters per the [owner decision](https://github.com/TronkIshere/Luna-Dust/issues/84#issuecomment-7157386195).
+- **Downstream implications:** #87 adds `/admin/**` endpoints (already restricted to `ROLE_ADMIN`) and audits identity events; #88 uses the login flow; #92 maps these error codes in the client.
+- **Next exact action:** Review and merge the PR, then record the merged commit here.
+- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; the ADR-11 record; IdentityService.java
 
 ### Upstream change notices
 
@@ -223,4 +220,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-25 | Readiness verified (#81, #83 closed). Built the identity module and the shared problem+json error model; opened the PR. |
