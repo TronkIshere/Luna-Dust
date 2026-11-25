@@ -2,7 +2,7 @@
 
 > One execution-context document per GitHub issue. GitHub is the source of truth for status and dependencies; the context document holds the technical handoff. Rebuild with `python scripts/planning/issue_context.py index`. Workflow: [ISSUE_CONTEXT_WORKFLOW.md](../execution/ISSUE_CONTEXT_WORKFLOW.md). Session start: [CLAUDE_SESSION_STARTUP.md](../execution/CLAUDE_SESSION_STARTUP.md). Project facts: [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md).
 
-**149 context documents.** "GitHub" is the issue state when the index was built; "Handoff" is §M Status in the context document.
+**150 context documents.** "GitHub" is the issue state when the index was built; "Handoff" is §M Status in the context document.
 
 | # | Key | Title | Phase | Type | Context | GitHub | Handoff |
 |---|---|---|---|---|---|---|---|
@@ -152,6 +152,7 @@
 | [#144](https://github.com/TronkIshere/Luna-Dust/issues/144) | `P9-GATE-01` | P9 phase closure — simulated integration module accepted | P9 | gate | [ISSUE-0144.md](ISSUE-0144.md) | OPEN | NOT STARTED |
 | [#151](https://github.com/TronkIshere/Luna-Dust/issues/151) | `P0-GOV-01` | Hybrid review policy — independent review by default, documented solo-review exception | P0 | decision | [ISSUE-0151.md](ISSUE-0151.md) | CLOSED | DONE |
 | [#235](https://github.com/TronkIshere/Luna-Dust/issues/235) | `P4-GD-01` | Expedition difficulty tiers, experience by tier, level-based willingness and daily recruits | P4 | implementation | [ISSUE-0235.md](ISSUE-0235.md) | CLOSED | DONE |
+| [#237](https://github.com/TronkIshere/Luna-Dust/issues/237) | `QA` | Human first-run onboarding checks deferred from #74 | QA | testing | [ISSUE-0237.md](ISSUE-0237.md) | OPEN | NOT STARTED |
 | [#239](https://github.com/TronkIshere/Luna-Dust/issues/239) | `P4-BUG` | Enemy Last Breath adds 'ally_last_breath' stress to the party | P4 | implementation | [ISSUE-0239.md](ISSUE-0239.md) | CLOSED | DONE |
 | [#240](https://github.com/TronkIshere/Luna-Dust/issues/240) | `P4-BUG` | Round-opening enemy actions are never telegraphed | P4 | implementation | [ISSUE-0240.md](ISSUE-0240.md) | CLOSED | DONE |
 | [#257](https://github.com/TronkIshere/Luna-Dust/issues/257) | `P4-ITER-01` | G1 iteration: darkness stress, barber surgeon check, developer sessions | P4 | implementation | [ISSUE-0257.md](ISSUE-0257.md) | OPEN | BLOCKED |
