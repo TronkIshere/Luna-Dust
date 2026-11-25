@@ -2,7 +2,7 @@
 
 > One execution-context document per GitHub issue. GitHub is the source of truth for status and dependencies; the context document holds the technical handoff. Rebuild with `python scripts/planning/issue_context.py index`. Workflow: [ISSUE_CONTEXT_WORKFLOW.md](../execution/ISSUE_CONTEXT_WORKFLOW.md). Session start: [CLAUDE_SESSION_STARTUP.md](../execution/CLAUDE_SESSION_STARTUP.md). Project facts: [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md).
 
-**146 context documents.** "GitHub" is the issue state when the index was built; "Handoff" is §M Status in the context document.
+**148 context documents.** "GitHub" is the issue state when the index was built; "Handoff" is §M Status in the context document.
 
 | # | Key | Title | Phase | Type | Context | GitHub | Handoff |
 |---|---|---|---|---|---|---|---|
@@ -77,17 +77,17 @@
 | [#69](https://github.com/TronkIshere/Luna-Dust/issues/69) | `P3-QA-02` | Headless simulator v1 and outcome-band report | P3 | testing | [ISSUE-0069.md](ISSUE-0069.md) | CLOSED | DONE |
 | [#70](https://github.com/TronkIshere/Luna-Dust/issues/70) | `P3-INT-03` | Integration IP-2 — Complete core loop (prep → expedition → stress → consequences → settlement → hub) | P3 | integration | [ISSUE-0070.md](ISSUE-0070.md) | CLOSED | DONE |
 | [#71](https://github.com/TronkIshere/Luna-Dust/issues/71) | `P3-QA-03` | Complete-loop validation — 30+ minute session, end-to-end checks, simulator bands | P3 | testing | [ISSUE-0071.md](ISSUE-0071.md) | CLOSED | DONE |
-| [#72](https://github.com/TronkIshere/Luna-Dust/issues/72) | `P3-GATE-01` | P3 phase closure — core gameplay systems integrated | P3 | gate | [ISSUE-0072.md](ISSUE-0072.md) | CLOSED | IN REVIEW |
-| [#73](https://github.com/TronkIshere/Luna-Dust/issues/73) | `P4-QA-02` | Playtest protocol — tester recruitment, consent, interview script, measurable G1 metrics | P4 | documentation | [ISSUE-0073.md](ISSUE-0073.md) | CLOSED | IN REVIEW |
-| [#74](https://github.com/TronkIshere/Luna-Dust/issues/74) | `P4-QA-01` | Playtest build — polish, tuning, onboarding pass | P4 | implementation | [ISSUE-0074.md](ISSUE-0074.md) | OPEN | NOT STARTED |
+| [#72](https://github.com/TronkIshere/Luna-Dust/issues/72) | `P3-GATE-01` | P3 phase closure — core gameplay systems integrated | P3 | gate | [ISSUE-0072.md](ISSUE-0072.md) | CLOSED | DONE |
+| [#73](https://github.com/TronkIshere/Luna-Dust/issues/73) | `P4-QA-02` | Playtest protocol — tester recruitment, consent, interview script, measurable G1 metrics | P4 | documentation | [ISSUE-0073.md](ISSUE-0073.md) | CLOSED | DONE |
+| [#74](https://github.com/TronkIshere/Luna-Dust/issues/74) | `P4-QA-01` | Playtest build — polish, tuning, onboarding pass | P4 | implementation | [ISSUE-0074.md](ISSUE-0074.md) | CLOSED | DONE |
 | [#75](https://github.com/TronkIshere/Luna-Dust/issues/75) | `P4-QA-03` | Run playtests and collect data (30–60 testers) | P4 | testing | [ISSUE-0075.md](ISSUE-0075.md) | OPEN | NOT STARTED |
 | [#76](https://github.com/TronkIshere/Luna-Dust/issues/76) | `P4-QA-04` | Playtest analysis and report | P4 | testing | [ISSUE-0076.md](ISSUE-0076.md) | OPEN | NOT STARTED |
 | [#77](https://github.com/TronkIshere/Luna-Dust/issues/77) | `P4-DEC-01` | G1 decision — pass, iterate or pivot; confirm D-03…D-08 and OQ-37 | P4 | decision | [ISSUE-0077.md](ISSUE-0077.md) | OPEN | NOT STARTED |
 | [#78](https://github.com/TronkIshere/Luna-Dust/issues/78) | `P4-GATE-01` | Gate G1 — prototype validated (P4 phase closure) | P4 | gate | [ISSUE-0078.md](ISSUE-0078.md) | OPEN | NOT STARTED |
-| [#79](https://github.com/TronkIshere/Luna-Dust/issues/79) | `P5-ADR-08` | Decide ADR-08 (final) and ADR-09 (online) — Java framework, backend structure and online transport (P5 platform-track start) | P5 | architecture | [ISSUE-0079.md](ISSUE-0079.md) | OPEN | NOT STARTED |
-| [#80](https://github.com/TronkIshere/Luna-Dust/issues/80) | `P5-ADR-06` | Decide ADR-06 and ADR-07 part 2 — Persistence strategy and effectively-once settlement model | P5 | architecture | [ISSUE-0080.md](ISSUE-0080.md) | OPEN | NOT STARTED |
-| [#81](https://github.com/TronkIshere/Luna-Dust/issues/81) | `P5-ADR-11` | Decide ADR-11 — Authentication approach | P5 | architecture | [ISSUE-0081.md](ISSUE-0081.md) | OPEN | NOT STARTED |
-| [#82](https://github.com/TronkIshere/Luna-Dust/issues/82) | `P5-BE-01` | Java backend service skeleton, environments and CI/CD (framework per ADR-08) | P5 | implementation | [ISSUE-0082.md](ISSUE-0082.md) | OPEN | NOT STARTED |
+| [#79](https://github.com/TronkIshere/Luna-Dust/issues/79) | `P5-ADR-08` | Decide ADR-08 (final) and ADR-09 (online) — Java framework, backend structure and online transport (P5 platform-track start) | P5 | architecture | [ISSUE-0079.md](ISSUE-0079.md) | CLOSED | NOT STARTED |
+| [#80](https://github.com/TronkIshere/Luna-Dust/issues/80) | `P5-ADR-06` | Decide ADR-06 and ADR-07 part 2 — Persistence strategy and effectively-once settlement model | P5 | architecture | [ISSUE-0080.md](ISSUE-0080.md) | CLOSED | NOT STARTED |
+| [#81](https://github.com/TronkIshere/Luna-Dust/issues/81) | `P5-ADR-11` | Decide ADR-11 — Authentication approach | P5 | architecture | [ISSUE-0081.md](ISSUE-0081.md) | CLOSED | NOT STARTED |
+| [#82](https://github.com/TronkIshere/Luna-Dust/issues/82) | `P5-BE-01` | Java backend service skeleton, environments and CI/CD (framework per ADR-08) | P5 | implementation | [ISSUE-0082.md](ISSUE-0082.md) | CLOSED | NOT STARTED |
 | [#83](https://github.com/TronkIshere/Luna-Dust/issues/83) | `P5-BE-02` | Persistence foundation — PostgreSQL baseline schema, migrations, integration-test harness (per ADR-06) | P5 | implementation | [ISSUE-0083.md](ISSUE-0083.md) | OPEN | NOT STARTED |
 | [#84](https://github.com/TronkIshere/Luna-Dust/issues/84) | `P5-BE-03` | Identity — accounts, authentication, token refresh, rate limiting (per ADR-11) | P5 | implementation | [ISSUE-0084.md](ISSUE-0084.md) | OPEN | NOT STARTED |
 | [#85](https://github.com/TronkIshere/Luna-Dust/issues/85) | `P5-BE-04` | Generic command log, idempotency keys and deduplication infrastructure (effectively-once) | P5 | implementation | [ISSUE-0085.md](ISSUE-0085.md) | OPEN | NOT STARTED |
@@ -151,4 +151,6 @@
 | [#143](https://github.com/TronkIshere/Luna-Dust/issues/143) | `P9-DOC-01` | Real-integration gap analysis (input to future G3) including OQ-08, OQ-09, OQ-10, OQ-42 | P9 | documentation | [ISSUE-0143.md](ISSUE-0143.md) | OPEN | NOT STARTED |
 | [#144](https://github.com/TronkIshere/Luna-Dust/issues/144) | `P9-GATE-01` | P9 phase closure — simulated integration module accepted | P9 | gate | [ISSUE-0144.md](ISSUE-0144.md) | OPEN | NOT STARTED |
 | [#151](https://github.com/TronkIshere/Luna-Dust/issues/151) | `P0-GOV-01` | Hybrid review policy — independent review by default, documented solo-review exception | P0 | decision | [ISSUE-0151.md](ISSUE-0151.md) | CLOSED | DONE |
-| [#235](https://github.com/TronkIshere/Luna-Dust/issues/235) | `P4-GD-01` | Expedition difficulty tiers, experience by tier, level-based willingness and daily recruits | P4 | implementation | [ISSUE-0235.md](ISSUE-0235.md) | OPEN | NOT STARTED |
+| [#235](https://github.com/TronkIshere/Luna-Dust/issues/235) | `P4-GD-01` | Expedition difficulty tiers, experience by tier, level-based willingness and daily recruits | P4 | implementation | [ISSUE-0235.md](ISSUE-0235.md) | CLOSED | DONE |
+| [#239](https://github.com/TronkIshere/Luna-Dust/issues/239) | `P4-BUG` | Enemy Last Breath adds 'ally_last_breath' stress to the party | P4 | implementation | [ISSUE-0239.md](ISSUE-0239.md) | OPEN | DONE |
+| [#240](https://github.com/TronkIshere/Luna-Dust/issues/240) | `P4-BUG` | Round-opening enemy actions are never telegraphed | P4 | implementation | [ISSUE-0240.md](ISSUE-0240.md) | OPEN | DONE |
