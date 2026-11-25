@@ -184,7 +184,7 @@ Synchronised from the GitHub issue:
 - **Work completed:** Refreshed A–L. Recorded [ADR-08 decision and evidence](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-08-decision-and-evidence) and [ADR-09 online decision and evidence](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-09-online-decision-and-evidence) as decided, updated TECHNICAL_ARCHITECTURE §5.1 and the decision register (C-13, OQ-03, two decision records).
 - **Files changed:** `docs/planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md`, `docs/TECHNICAL_ARCHITECTURE.md`, `docs/OPEN_QUESTIONS_AND_DECISIONS.md`, this §M, `INDEX.md` (refresh).
 - **Tests run and results:** `python scripts/planning/issue_context.py check --issue 79 --offline` and `python scripts/ci/check_links.py`; results recorded in the PR.
-- **AC status:** AC 1–6 supplied in [PR #241](https://github.com/TronkIshere/Luna-Dust/pull/241), merged 2026-11-25. No review was recorded on the PR.
+- **AC status:** AC 1–6 supplied in [PR #241](https://github.com/TronkIshere/Luna-Dust/pull/241), merged 2026-11-25. [Review](https://github.com/TronkIshere/Luna-Dust/pull/241#pullrequestreview-6053852527).
 - **Final interfaces and contracts:** Spring Boot modular monolith, Maven multi-module, Java 25 LTS, framework-free rules module, modules identity/persistence/expeditions/economy/content/worldstate/audit; online HTTP/JSON over TLS, push deferred.
 - **Known limitations / remaining work:** R-4 REC-1 alternatives remain unstudied. Online latency, TLS, server restart and concurrent refresh are unmeasured. Spring Boot support for Java 25 is verified when #82 pins versions.
 - **Blockers:** None.
