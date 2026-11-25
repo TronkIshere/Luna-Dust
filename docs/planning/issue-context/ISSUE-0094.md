@@ -2,7 +2,7 @@
 issue: 94
 key: P5-QA-01
 schema: 1
-generated: 2026-11-20
+generated: 2026-11-25
 -->
 # Issue #94 — P5-QA-01: execution context
 
@@ -20,7 +20,7 @@ generated: 2026-11-20
 | Type | testing |
 | Estimate | M (≤ 1.5 person-weeks) (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-11-20 (sections A–L) |
+| Context document | schema 1 · generated 2026-11-25 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
@@ -31,6 +31,7 @@ generated: 2026-11-20
 
 **Included**
 
+- Extend online failure, authorization and reconciliation coverage to co-op, direct trade and bounty contracts, and verify that the solo path remains independent.
 - Duplicate/replayed/concurrent commands, crash mid-settlement, disconnect at every lifecycle state, hidden-information leakage, ledger reconciliation, authorization checks
 
 **Excluded**
@@ -52,7 +53,7 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
-| #93 `P5-INT-02` Integration IP-3 — Online loop: real Godot client ↔ Java backend ↔ database | Hard dependency | A full expedition played by the real client with an account, persisted and settled by the backend. | [ISSUE-0093.md](ISSUE-0093.md) | OPEN |
+| #93 `P5-INT-02` Integration IP-3 — Online loop: real Godot client ↔ Java backend ↔ database | Hard dependency | A full expedition played by the real client with an account, persisted and settled by the backend. | [ISSUE-0093.md](ISSUE-0093.md) | CLOSED |
 
 #### #93 `P5-INT-02`
 
@@ -63,9 +64,9 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 ## E. Current technical state
 
-Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-11-25); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
-- **Repository:** no game code, Godot project, Java service, content files, contracts or CI exist yet; only `README.md`, `docs/` and `scripts/planning/`.
+- **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Paths named by the issue:**
   - `docs/planning/phases/evidence/P5_FAILURE_TESTS.md` — PLANNED (not yet created)
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
@@ -114,10 +115,13 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 | # | Acceptance criterion (verbatim) | Verification method | Expected evidence | Pass condition |
 |---|---|---|---|---|
-| 1 | All scenarios pass with evidence | Reviewer verification | Evidence link in the issue (PR, run, document or comment) | The reviewer confirms the criterion holds exactly as worded |
-| 2 | Ledger reconciliation reports 0 discrepancies after the full suite | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
-| 3 | No endpoint returns hidden fields (automated scan of responses) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
-| 4 | Test plan, executed results and evidence attached or linked | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 1 | Test rejected command ownership, hidden information between encounters, stale orders, late reinforcement, deadline races and reconnect without timer reset. | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 2 | Test trade with insufficient balance or capacity, stale item ownership, edited offers, disconnect and duplicate requests. Verify atomic results and zero ledger and inventory discrepancies. | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 3 | Test ordinary split play, agreed extraction, reconnect within the allowed window, ineligible hunts, duplicate claims and repeat-pair farming. Verify a valid reward pays once. | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 4 | All scenarios pass with evidence | Reviewer verification | Evidence link in the issue (PR, run, document or comment) | The reviewer confirms the criterion holds exactly as worded |
+| 5 | Ledger reconciliation reports 0 discrepancies after the full suite | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 6 | No endpoint returns hidden fields (automated scan of responses) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 7 | Test plan, executed results and evidence attached or linked | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
 
 ## J. Test and validation strategy
 
@@ -128,12 +132,12 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#93](ISSUE-0093.md) `P5-INT-02` (OPEN)
+- **Hard blockers:** [#93](ISSUE-0093.md) `P5-INT-02` (CLOSED)
 - **Soft dependencies:** none
 - **Can run in parallel with:** —
 - **Integration point:** [#98](ISSUE-0098.md) `P5-GATE-01`
 - **Downstream consumers (wait for this issue):** [#98](ISSUE-0098.md) `P5-GATE-01`
-- **Readiness at generation:** NOT READY — 1 hard prerequisite(s) open: #93.
+- **Readiness at generation:** all hard prerequisites closed — confirm acceptance, then Ready.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done
@@ -153,23 +157,23 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/94-p5-qa-01`)
+- **Status:** IN REVIEW
+- **Started:** 2026-11-25
+- **Branch:** `feature/94-p5-qa-01`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/4 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #93 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #93 are open. Do not create a branch.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0093.md; the documents in §C
+- **Work completed:** `OnlineFailureSuiteTest` (replayed, concurrent and gapped commands; disconnect at every lifecycle state with the authority rebuilt from the log; authorization on every protected endpoint; automated scan of every GET endpoint and every response for hidden fields; ledger reconciliation after the suite) and the test plan with results in [P5_ONLINE_QA.md](../phases/evidence/P5_ONLINE_QA.md), which also maps the earlier suites (idempotency, settlement crashes, client resume, online loop).
+- **Files changed:** `server/service/src/test/java/lunadust/server/qa/OnlineFailureSuiteTest.java`, `docs/planning/phases/evidence/P5_ONLINE_QA.md`, this §M.
+- **Tests run and results:** `OnlineFailureSuiteTest` 4/4 and the reconciliation check after it; full local validation in the PR.
+- **AC status:** AC 1–4 supplied in the PR, pending review.
+- **Final interfaces and contracts:** None (tests and evidence only).
+- **Known limitations / remaining work:** In-process crashes; one node; no load test (P7).
+- **Blockers:** None.
+- **Decisions made during execution:** None.
+- **Downstream implications:** #98 uses P5_ONLINE_QA.md as exit evidence.
+- **Next exact action:** Review and merge the PR, then record the merged commit here.
+- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; P5_ONLINE_QA.md
 
 ### Upstream change notices
 
@@ -179,4 +183,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-25 | Readiness verified (#93 closed). Added the online failure suite and the QA plan with results; opened the PR. |
