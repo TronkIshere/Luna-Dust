@@ -165,11 +165,11 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `docs/101-p6-dec-32`)
+- **Status:** IN PROGRESS
+- **Started:** 2026-11-26
+- **Branch:** `docs/101-p6-dec-32`
 - **PR:** —
-- **Last verified commit:** —
+- **Last verified commit:** `9303e7a` (origin/master at branch time)
 - **Merged commit:** —
 - **Work completed:** —
 - **Files changed:** —
@@ -180,7 +180,7 @@ Synchronised from the GitHub issue:
 - **Blockers:** #7 open
 - **Decisions made during execution:** —
 - **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #7 are open. Do not create a branch.
+- **Next exact action:** Import the Lore Bible to docs/canon/LORE_BIBLE_CANTO_I.md with errata and a section diff check; record D-32.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0007.md; the documents in §C
 
 ### Upstream change notices
@@ -191,4 +191,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-26 | Started under the owner's 2026-11-26 delegation (P6 plan §11). |
