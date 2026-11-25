@@ -77,10 +77,10 @@ ADR-03 format and projection were approved on 2026-11-23. The [contract v0](../c
 | OQ-05 | Distribution (some storefronts prohibit blockchain games) | Verify current policies | Evidence point: before any storefront commitment |
 | OQ-36 | Canto release cadence | After Canto I telemetry | Evidence point: P8 |
 | OQ-38 | One global world state or shards | One global world with regional variables | Evidence point: P8 (Canto I needs one variable) |
-| OQ-42 | Player trading off-chain, before or without NFTs? | Direction 2026-11-25: off-chain in-game marketplace first, NFT bridge later ([approval](https://github.com/TronkIshere/Luna-Dust/issues/135#issuecomment-7167381477)); systems wait until gameplay and the Solana module are stable | Evidence point: P9 / future G3 |
-| OQ-08 | Dead characters' NFTs transferable? | Transferable, zero use | Deferred |
-| OQ-09 | "Stranger" penalty for traded veterans | Yes, briefly | Deferred |
-| OQ-10 | Bound Dust vs. single currency | A non-tradable credit | Deferred |
+| OQ-42 | Player trading off-chain, before or without NFTs? | Direction 2026-11-25: off-chain in-game marketplace first, NFT bridge later ([approval](https://github.com/TronkIshere/Luna-Dust/issues/135#issuecomment-7167381477)); systems wait until gameplay and the Solana module are stable | Evidence point: P9 / future G3 · [P9 findings](#oq-08-oq-09-oq-10-and-oq-42-p9-findings) |
+| OQ-08 | Dead characters' NFTs transferable? | Transferable, zero use | Deferred · [P9 findings](#oq-08-oq-09-oq-10-and-oq-42-p9-findings) |
+| OQ-09 | "Stranger" penalty for traded veterans | Yes, briefly | Deferred · [P9 findings](#oq-08-oq-09-oq-10-and-oq-42-p9-findings) |
+| OQ-10 | Bound Dust vs. single currency | A non-tradable credit | Deferred · [P9 findings](#oq-08-oq-09-oq-10-and-oq-42-p9-findings) |
 | OQ-33 | Real-calendar lunar phases | Real calendar | Deferred |
 
 ### 3.1 OQ-32 decision record
@@ -275,6 +275,10 @@ The owner makes the final G1 call at the gate ([#78](https://github.com/TronkIsh
 ### Economy direction and ADR-10 P9 decision record
 
 2026-11-25 · Project Owner (recorded on the owner's behalf). Economy direction: a player-driven gear economy in the Solana ecosystem, fun first and earning optional; an in-game marketplace first and a Solana item bridge later; real value only after G3/G4 with an economic model, legal review, storefront strategy and anti-bot controls. ADR-10 final: devnet approved for P9 as the on-chain verification network behind a default-off flag; solanaj; tLD (decimals 0) on devnet; Metaplex Core NFTs conditional on a Java spike; weapon withdraw/deposit bridge; devnet marketplace and conversion simulation; one wallet per account. [Approval](https://github.com/TronkIshere/Luna-Dust/issues/135#issuecomment-7167381477) · [Decision details](planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-10-final-decision-and-evidence-p9)
+
+### OQ-08, OQ-09, OQ-10 and OQ-42 P9 findings
+
+2026-11-26 · Findings from the P9 simulation ([#143](https://github.com/TronkIshere/Luna-Dust/issues/143)). No decision: all four stay open and their status above is unchanged. OQ-08: P9 bridges weapons, not characters; a Core asset can be frozen or burned on chain (E-17), so either answer is enforceable if characters ever become NFTs. OQ-09: not exercised, because the current direction trades gear, not characters. OQ-10: the game ledger and tLD are separate and settlement mints only to a linked wallet; a bound credit could stay ledger-only while a tradable share is minted, once an emission model exists. OQ-42: the chain lock for a bridge works on a real validator; the in-game marketplace and bridge wait for the item-ownership model ([#283](https://github.com/TronkIshere/Luna-Dust/issues/283)). [Gap analysis](planning/SOLANA_REAL_INTEGRATION_GAPS.md)
 
 ### ADR-08 P5 decision record
 
