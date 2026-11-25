@@ -14,13 +14,14 @@ const PARTY_COLORS := {
 	"barber_surgeon": Color(1.0, 0.79, 0.62), "dustreader": Color(0.81, 0.74, 1.0),
 }
 
-## GDD light bands: ambient tint, warm torch energy behind the party, cold ghost light over the enemy line.
+## GDD light bands: one light for the whole area sets its mood. Ambient tint, area light color, energy, flicker.
+## Bright and dim burn warm like torchlight in a cold dungeon; dark and pitch turn ghost blue.
 const LIGHT_BANDS := {
-	"bright": [Color(0.8, 0.84, 0.96), 0.8, 0.0], "dim": [Color(0.56, 0.62, 0.8), 1.25, 0.45],
-	"dark": [Color(0.34, 0.41, 0.63), 1.7, 0.95], "pitch": [Color(0.2, 0.25, 0.45), 2.0, 1.25],
+	"bright": [Color(0.8, 0.84, 0.96), Color(1.0, 0.74, 0.42), 0.85, 0.07],
+	"dim": [Color(0.56, 0.62, 0.8), Color(1.0, 0.64, 0.32), 1.15, 0.08],
+	"dark": [Color(0.34, 0.41, 0.63), Color(0.45, 0.66, 1.0), 1.3, 0.04],
+	"pitch": [Color(0.2, 0.25, 0.45), Color(0.38, 0.55, 1.0), 1.5, 0.03],
 }
-const TORCH_COLOR := Color(1.0, 0.62, 0.26)
-const GHOST_COLOR := Color(0.42, 0.68, 1.0)
 
 var _entries: Dictionary = {}
 var _target_ids: Array = []
@@ -28,9 +29,9 @@ var _active := ""
 
 
 var _ambient: CanvasModulate
-var _torch: PointLight2D
-var _ghost: PointLight2D
-var _torch_energy := 0.0
+var _area: PointLight2D
+var _area_energy := 0.0
+var _flicker := 0.0
 var _clock := 0.0
 
 
@@ -47,30 +48,32 @@ func set_lighting(light: int, brightness: float) -> void:
 	if _ambient == null:
 		_ambient = CanvasModulate.new()
 		add_child(_ambient)
-		_torch = _make_light(TORCH_COLOR, Vector2(rank_x("party", 2) - 30.0, ROW_Y - 18.0), 2.4)
-		_ghost = _make_light(GHOST_COLOR, Vector2(rank_x("enemy", 2) + 34.0, ROW_Y - 30.0), 2.2)
+		_area = _make_light(Vector2(320, ROW_Y - 20.0), 5.2)
 	var band: Array = LIGHT_BANDS[light_band(light)]
 	var tint: Color = band[0]
 	_ambient.color = Color(tint.r * brightness, tint.g * brightness, tint.b * brightness)
-	_torch_energy = float(band[1]) * brightness
-	_ghost.energy = float(band[2]) * brightness
-	_ghost.visible = _ghost.energy > 0.0
+	_area.color = band[1]
+	_area_energy = float(band[2]) * brightness
+	_flicker = band[3]
 
 
 func ambient_color() -> Color:
 	return _ambient.color if _ambient != null else Color.WHITE
 
 
+func area_light_color() -> Color:
+	return _area.color if _area != null else Color.WHITE
+
+
 func _process(delta: float) -> void:
-	if _torch == null:
+	if _area == null:
 		return
 	_clock += delta
-	# A torch never burns steady: two out-of-phase waves keep the flicker from looking mechanical.
-	_torch.energy = _torch_energy * (1.0 + 0.07 * sin(_clock * 9.0) + 0.04 * sin(_clock * 23.7))
-	_torch.texture_scale = 2.4 + 0.05 * sin(_clock * 6.3)
+	# Light never holds steady: two out-of-phase waves keep the flicker from looking mechanical.
+	_area.energy = _area_energy * (1.0 + _flicker * sin(_clock * 9.0) + _flicker * 0.6 * sin(_clock * 23.7))
 
 
-func _make_light(color: Color, at: Vector2, scale: float) -> PointLight2D:
+func _make_light(at: Vector2, scale: float) -> PointLight2D:
 	var gradient := Gradient.new()
 	gradient.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 0)])
 	var texture := GradientTexture2D.new()
@@ -83,7 +86,6 @@ func _make_light(color: Color, at: Vector2, scale: float) -> PointLight2D:
 	var light := PointLight2D.new()
 	light.texture = texture
 	light.texture_scale = scale
-	light.color = color
 	light.position = at
 	add_child(light)
 	return light
@@ -287,8 +289,6 @@ func _place_label(label: Label, width: float, y: float) -> void:
 func _draw() -> void:
 	draw_rect(Rect2(-14, -14, 668, 388), Color("#191622"))
 	draw_rect(Rect2(-14, 148, 668, 230), Color("#24212b"))
-	draw_rect(Rect2(307, 61, 26, 119), Color("#342a35"), false, 2)
-	draw_rect(Rect2(312, 68, 16, 106), Color("#15131c"))
 	for side: String in ["party", "enemy"]:
 		var tint := Color("#5d5267") if side == "party" else Color("#714d50")
 		for rank in range(1, 5):
