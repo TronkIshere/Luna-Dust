@@ -69,6 +69,17 @@ func run() -> void:
 		"Interaction and the sixteenth slot emit intent using authority IDs")
 	check(hud.request_action("extract") == ERR_UNAVAILABLE and requested.size() == 2,
 		"Unavailable action cannot be emitted")
+	var fight := view.duplicate(true)
+	fight["expedition"]["feature"] = "encounter"
+	check(room.present(fight) == OK and room._foe.visible, "An unresolved encounter shows its foe in the room")
+	var entered := fight.duplicate(true)
+	entered["expedition"]["room_template"] = "hall"
+	room._exited = "west"
+	check(room.present(entered) == OK and room.player.position == room._tile_center([15, 5]),
+		"Entering through a door places the party beside the way back, not in the middle")
+	var cleared := entered.duplicate(true)
+	cleared["expedition"]["feature"] = "none"
+	check(room.present(cleared) == OK and not room._foe.visible, "A resolved encounter hides its foe")
 	var recovery := view.duplicate(true)
 	recovery["expedition"]["feature"] = "none"
 	recovery["expedition"]["actions"] = ["move", "recover_gear"]

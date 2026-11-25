@@ -10,6 +10,9 @@ const RUN_SPEED := 123.0
 const LAYOUT_PATH := "res://assets/maps/slice_rooms.json"
 const PROJECTION := preload("res://src/exploration/exploration_projection.gd")
 const FOG_SHADER := preload("res://src/exploration/room_fog.gdshader")
+const FOE_MAP := preload("res://assets/slice/foe_map.tres")
+const OPPOSITE := {"north": "south", "south": "north", "east": "west", "west": "east"}
+const INWARD := {"north": Vector2i(0, 1), "south": Vector2i(0, -1), "east": Vector2i(-1, 0), "west": Vector2i(1, 0)}
 # Ambient, local lantern energy, fog radius in pixels, fog opacity.
 const LIGHT_PROFILES := {
 	"bright": Vector4(0.78, 0.56, 200.0, 0.08),
@@ -32,6 +35,8 @@ var _doors: Dictionary = {}
 var _available: Array = []
 var _room_id := ""
 var _last_door := ""
+var _exited := ""
+var _foe := AnimatedSprite2D.new()
 var _pending := false
 var _dark := false
 var _brightness := 1.0
@@ -47,6 +52,13 @@ func _ready() -> void:
 	tiles.tile_set = _build_tiles()
 	_fog_material.shader = FOG_SHADER
 	fog.material = _fog_material
+	# The room's unresolved encounter, drawn above the fog so "Engage" always has a visible foe.
+	_foe.sprite_frames = FOE_MAP
+	_foe.offset = Vector2(0, -18)
+	_foe.z_index = 2
+	_foe.flip_h = true
+	_foe.hide()
+	add_child(_foe)
 
 
 func present(view: Dictionary) -> Error:
@@ -100,7 +112,11 @@ func _present_expedition(room_id: String, exits: Array, data: Dictionary) -> Err
 		_fog_material.set_shader_parameter("chamber_size", fog.size)
 	if entered:
 		_last_door = ""
-		player.position = _tile_center(room["spawn"])
+		player.position = _entry_position(room)
+	_foe.position = _tile_center(room["spawn"])
+	_foe.visible = data["feature"] == "encounter"
+	if _foe.visible:
+		_foe.play(&"idle")
 	_room_id = room_id
 	_template = data["room_template"]
 	_light_band = data["light_band"]
@@ -109,6 +125,18 @@ func _present_expedition(room_id: String, exits: Array, data: Dictionary) -> Err
 	_update_camera()
 	_update_light()
 	return OK
+
+
+## Enter beside the door that leads back to the previous room, or at the template spawn on the first room.
+func _entry_position(room: Dictionary) -> Vector2:
+	var entry: String = OPPOSITE.get(_exited, "")
+	_exited = ""
+	if not room["doors"].has(entry):
+		return _tile_center(room["spawn"])
+	var door: Array = room["doors"][entry]
+	var step: Vector2i = INWARD[entry]
+	var inside := _tile_center([door[0] + step.x, door[1] + step.y])
+	return inside if _can_walk(inside) else _tile_center(room["spawn"])
 
 
 func _projected_layout(template: String, exits: Array) -> Dictionary:
@@ -140,12 +168,15 @@ func reset_room() -> void:
 	_template = ""
 	_light_band = ""
 	_last_door = ""
+	_exited = ""
+	_foe.hide()
 	_available.clear()
 	_pending = false
 
 
 func reject_move() -> void:
 	_pending = false
+	_exited = ""
 
 
 func set_display_brightness(value: float) -> void:
@@ -210,6 +241,7 @@ func _check_door() -> void:
 	if door != _last_door and not door.is_empty():
 		_pending = true
 		_last_door = door
+		_exited = door
 		sprite.play(&"idle")
 		move_requested.emit({"type": "move", "exit_id": door})
 	else:
