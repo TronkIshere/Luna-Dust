@@ -176,11 +176,11 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN PROGRESS
+- **Status:** IN REVIEW
 - **Started:** 2026-11-25
 - **Branch:** `docs/79-p5-adr-08`
-- **PR:** —
-- **Last verified commit:** — (uncommitted draft on `origin/master` `8074636`)
+- **PR:** [#241](https://github.com/TronkIshere/Luna-Dust/pull/241)
+- **Last verified commit:** `81e32c1`, local validation 4/5 (Godot tests pass; Windows export needs templates not installed on this machine).
 - **Merged commit:** —
 - **Work completed:** Refreshed A–L. Recorded [ADR-08 decision and evidence](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-08-decision-and-evidence) and [ADR-09 online decision and evidence](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-09-online-decision-and-evidence) as decided, updated TECHNICAL_ARCHITECTURE §5.1 and the decision register (C-13, OQ-03, two decision records).
 - **Files changed:** `docs/planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md`, `docs/TECHNICAL_ARCHITECTURE.md`, `docs/OPEN_QUESTIONS_AND_DECISIONS.md`, this §M, `INDEX.md` (refresh).
@@ -191,7 +191,7 @@ Synchronised from the GitHub issue:
 - **Blockers:** None.
 - **Decisions made during execution:** Project Owner decided ADR-08 and ADR-09 (online) on 2026-11-25, recorded on the owner's behalf by a team member under delegation. [Approval](https://github.com/TronkIshere/Luna-Dust/issues/79#issuecomment-7156294561)
 - **Downstream implications:** #82 builds the Maven/Spring Boot skeleton and moves `server/rules` into a framework-free module. #80 picks the data-access style. #81 owns token issuance and refresh rotation.
-- **Next exact action:** Commit, open the PR with AC evidence and request a review.
+- **Next exact action:** Get ≥ 1 review on #241, then merge and record the merged commit here.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; the ADR-08 and ADR-09 records above; R-4 §3
 
 ### Upstream change notices
