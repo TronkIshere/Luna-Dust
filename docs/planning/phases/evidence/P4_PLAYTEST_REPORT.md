@@ -94,4 +94,20 @@ The iteration is now:
 2. Re-score G1 with `g1_metrics.py --session developer <log> <sheet> ...`.
 3. Add the human metrics to this section.
 
-**Status:** waiting for the developer sessions.
+### 6.1 Owner play sessions, 2026-11-25
+
+The owner played builds p4-74d to p4-74j in Expedition mode, 17:03–17:50. The local playtest log was not enabled, so **no session log or tester sheet exists**, and the human G1 metrics (M1a, M1b, M2, M5) are still unmeasured. The owner gave play feedback in the working session instead. Each item was fixed and tested, and the owner confirmed the result in play.
+
+| Feedback | Change |
+|---|---|
+| "Engage foe" showed no enemy, and the party appeared mid-room after a door | Boot opened the legacy P2 slice ("Open title"). Boot now lists **Play: Expedition and Sanctuary** first and labels the legacy modes. In Expedition, a room with an unresolved encounter shows its foe, and the party enters beside the door it came through |
+| Brightness and shake controls belong in a Settings screen | A **Settings** button opens one panel with Brightness, Shake, Flicker, Plain warning and Attack close-ups. The panel is saved in `user://settings.cfg` |
+| Attacks need a cinematic close-up | Attacker and target appear large at once over a blurred arena. A party attacker slides right and an enemy attacker slides left. The target reacts and flashes. The frame shakes and tilts about 3.5°. The command bar stays crisp below. ![Party attack](P4_257_ITERATION/closeup-party-attack.png) |
+| Foes should wait in the room, chase the party, and decide the first turn by who strikes first | The foe sees the party inside the party's light and chases. Striking it first (Space or F) opens with advantage, and being caught opens surprised. This adds the contract field `approach.initiative` and the GDD §3 encounter rule. Automated drivers keep the roll |
+| Turn-based combat needs lighting, one mood per area | One area light per GDD light band: warm torchlight in a cold dungeon when bright or dim, ghost blue when dark or pitch, with a flicker. The centre divider is gone. ![Dim](P4_257_ITERATION/light-dim.png) ![Pitch](P4_257_ITERATION/light-pitch.png) |
+
+**Validation:**
+- Java rules and replays, `ExplorationTest` (initiative), `ExpeditionSessionsTest` (contract) and the Godot suite all pass. The Godot suite includes tests for the door entry, the foe being shown and hidden, a catch giving the first turn, lighting bands and Settings ownership.
+- The packaged core loop passes on p4-74j. On p4-74g it once failed 1 run in 3, because the chase raced the automated driver. The chase is now off for automated drivers, and p4-74h passed 3 of 3.
+
+**Outcome.** The owner closed #257 on 2026-11-25 without logged sessions. The human metrics move to the follow-up that the gate (#78) records as owed before G2.

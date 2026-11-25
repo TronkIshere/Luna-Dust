@@ -64,7 +64,13 @@ Session target: 20–60 minutes per expedition. Expeditions can be suspended at 
 - **Hunger:** every 6 room transitions the party eats (1 ration per 2 members). Missing a meal causes stress and HP loss.
 - **Room contents** (weighted per region): empty or atmospheric, combat, searchable objects (curios), traps, authored events, treasure, safe rooms (camping), hidden rooms.
 - **Checks:** `chance = clamp(50 + 4 × (ATTR − 10) + modifiers, 5, 95)`. The player picks who attempts. Using the *right supply* on a curio guarantees the good outcome (rewards knowledge).
-- **Encounters:** visible enemy groups can sometimes be avoided. Approaching undetected gives **Advantage** (party acts first). Being detected or ambushed means **Surprised** (enemies act first). The Rules Engine decides this with a roll modified by light and skills. Precise positional stealth is [C].
+- **Encounters:** the foe waits in its room.
+  - It sees the party only inside the party's own light, so darkness lets the party creep close. Once it sees the party, it chases.
+  - **Striking it first** (walk up and strike) gives **Advantage**: the party acts first.
+  - **Being caught** means **Surprised**: the enemies act first.
+  - Visible groups can sometimes be avoided. **Avoid** keeps the roll, which the Rules Engine modifies by light and skills.
+  - Reflexes decide only the opening turn, never a death.
+  - Owner direction, 2026-11-25 ([#257](https://github.com/TronkIshere/Luna-Dust/issues/257)). The client reports who struck first, so online play (P5) must re-verify it on the server.
 - **Camping (safe rooms):** spend rations to heal a little, relieve stress, and use simple camp skills. There is a chance of a night event. **[A-lite]** in Canto I.
 
 ## 5. Dungeons [A for Canto I / B advanced]
