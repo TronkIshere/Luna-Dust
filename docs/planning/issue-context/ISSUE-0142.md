@@ -161,22 +161,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/142-p9-qa-01`)
+- **Status:** IN REVIEW
+- **Started:** 2026-11-26
+- **Branch:** `feature/142-p9-qa-01`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/3 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #138 open, #139 open, #141 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #138, #139, #141 are open. Do not create a branch.
+- **Work completed:** Suite plan, run and evidence in `docs/planning/phases/evidence/P9_SIMULATION_TESTS.md`. New `SolanaFailureTest` covers adapter failures without a validator (RPC down, lost send reply, failed preflight, executed-but-failed). Local validator scenarios run as a documented manual run.
+- **Files changed:** server/service/src/test/java/lunadust/server/chain/solana/SolanaFailureTest.java; docs/planning/phases/evidence/P9_SIMULATION_TESTS.md
+- **Tests run and results:** P9 suite 26/26 PASS with `LUNA_SOLANA_TEST_RPC=http://127.0.0.1:8899` (Agave 4.4.1), including `SolanaLocalValidatorTest` 2/2; local validation 7 steps (see PR)
+- **AC status:** 3/3 verified (evidence in the report and PR)
+- **Final interfaces and contracts:** No production code or contract change
+- **Known limitations / remaining work:** Local validator not hosted in CI: documented manual run. No load testing (excluded).
+- **Blockers:** —
+- **Decisions made during execution:** Adapter failure cases use a scripted JSON-RPC endpoint on 127.0.0.1 so they run in every validation, not only with a validator.
+- **Downstream implications:** #143 can cite the report for the tested surface; #144 gate evidence.
+- **Next exact action:** Review and merge the PR, then start #143.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0138.md, ISSUE-0139.md, ISSUE-0141.md; the documents in §C
 
 ### Upstream change notices
@@ -187,4 +187,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-26 | Wrote the P9 suite report, added SolanaFailureTest, ran the suite on a local validator; PR opened. |
