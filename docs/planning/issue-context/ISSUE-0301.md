@@ -59,11 +59,11 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
-| #100 `P6-DEC-01` Confirm the Canto I envelope and asset budget (D-37, revises D-34) | Decision dependency | The owner confirms D-37 and its asset budget, which replace the D-34 estimate. | [ISSUE-0100.md](ISSUE-0100.md) | OPEN |
+| #100 `P6-DEC-01` Confirm the Canto I envelope and asset budget (D-37, revises D-34) | Hard dependency | The owner confirms D-37 and its asset budget, which replace the D-34 estimate. | [ISSUE-0100.md](ISSUE-0100.md) | CLOSED |
 
 #### #100 `P6-DEC-01`
 
-- **Why required:** A recorded decision fixes the direction this issue implements.
+- **Why required:** Produces an output this issue builds on.
 - **Outputs needed:** D-37 recorded in OPEN_QUESTIONS_AND_DECISIONS.md, D-34 marked superseded; WORLD_AND_CANTOS §5.3 updated
 - **Decisions/contracts it establishes:** The owner's recorded decision and its consequences.
 - **Check before starting:** #100 is CLOSED with accepted evidence; [ISSUE-0100.md](ISSUE-0100.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
@@ -135,12 +135,12 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#100](ISSUE-0100.md) `P6-DEC-01` (OPEN)
+- **Hard blockers:** [#100](ISSUE-0100.md) `P6-DEC-01` (CLOSED)
 - **Soft dependencies:** none
 - **Can run in parallel with:** —
 - **Integration point:** [#113](ISSUE-0113.md) `P6-INT-01`
 - **Downstream consumers (wait for this issue):** [#108](ISSUE-0108.md) `P6-AUD-01`
-- **Readiness at generation:** NOT READY — 1 hard prerequisite(s) open: #100.
+- **Readiness at generation:** all hard prerequisites closed — confirm acceptance, then Ready.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done

@@ -16,6 +16,24 @@
 | Phase-level acceptance | [#115](https://github.com/TronkIshere/Luna-Dust/issues/115) `P6-QA-02` then [#116](https://github.com/TronkIshere/Luna-Dust/issues/116) `P6-GATE-01` |
 | Definition of Done | IP-4b ([#114](https://github.com/TronkIshere/Luna-Dust/issues/114) `P6-INT-02`) and the content integration ([#113](https://github.com/TronkIshere/Luna-Dust/issues/113) `P6-INT-01`) accepted |
 
+### 1.1 Entry record — 2026-11-26
+
+**Result: PASS. P6 is IN PROGRESS.** Recorded by [#102](https://github.com/TronkIshere/Luna-Dust/issues/102) `P6-GATE-ENTRY` under the owner's delegation (§11). `/gate-check` was not run (§12 rule 2). Each criterion was checked against GitHub on 2026-11-26.
+
+| Criterion | Evidence | Result |
+|-----------|----------|--------|
+| G1 passed | [#78](https://github.com/TronkIshere/Luna-Dust/issues/78) `P4-GATE-01` closed; [owner decision](https://github.com/TronkIshere/Luna-Dust/issues/78#issuecomment-7159112440) and [gate proceeding](https://github.com/TronkIshere/Luna-Dust/issues/78#issuecomment-7160294380): pass, with human data owed in #265 | PASS |
+| P5 DONE (IP-3, IP-4a) | [#98](https://github.com/TronkIshere/Luna-Dust/issues/98) `P5-GATE-01` closed 2026-11-25 ([closure record](P5_ONLINE_BACKEND_FOUNDATION.md#101-closure-record--2026-11-25)); IP-3 [#93](https://github.com/TronkIshere/Luna-Dust/issues/93) and IP-4a [#97](https://github.com/TronkIshere/Luna-Dust/issues/97) closed and accepted | PASS |
+| D-34 confirmed | D-34 is **superseded by D-37**, which the owner decided on 2026-11-26 ([#100](https://github.com/TronkIshere/Luna-Dust/issues/100), PR #313, [record](../../OPEN_QUESTIONS_AND_DECISIONS.md#d-37-decision-record)). The envelope criterion is met through D-37. | PASS (via D-37) |
+| OQ-21 decided | The owner ruled on 2026-11-26 that OQ-21 moves to P7 and no longer gates P6 ([ruling on #102](https://github.com/TronkIshere/Luna-Dust/issues/102#issuecomment-7170870077), §11 item 6). #99 is now `P7-DEC-21`. The business model itself is still open, and P6 does not depend on it. | PASS (moved to P7 by owner) |
+| D-32 confirmed | [#101](https://github.com/TronkIshere/Luna-Dust/issues/101) closed (PR #314); the Canon Bible is in [docs/canon/](../../canon/LORE_BIBLE_CANTO_I.md) | PASS |
+| Rulings D-38…D-42, D-45, D-47 recorded | [#285](https://github.com/TronkIshere/Luna-Dust/issues/285) closed (PR #311) | PASS |
+| Presentation D-43, D-44, D-46 decided | [#286](https://github.com/TronkIshere/Luna-Dust/issues/286) closed (PR #312) | PASS |
+| Pack conventions validated (ADR-04 part 2) | [#96](https://github.com/TronkIshere/Luna-Dust/issues/96) `P5-ADR-04B` closed; IP-4a [#97](https://github.com/TronkIshere/Luna-Dust/issues/97) accepted | PASS |
+| No blocked issue started early | No branch or PR exists for #104, #110, #111 or #112 (`git branch -r`, `gh pr list --state all`, 2026-11-26) | PASS |
+
+**Content baseline** (`/content-audit`): NOT ASSESSED — NO DATA, because there is no systems index. A direct count of `content/` shows the `canto1` pack does not exist yet, and the prototype packs hold 4 classes, 12 gear, 4 ranked enemies, 0 bosses and 6 skills. Every Canto I count (5 classes, 47 skills, 8–10 enemies, 4 bosses, 20–25 items, 2 regions) starts from zero in the `canto1:` namespace. #104 creates the pack.
+
 ## 2. Scope
 
 Integrate the [P5 online play checkpoint](P5_ONLINE_BACKEND_FOUNDATION.md#61-two-client-online-play) into the real Sanctuary and Canto I pack. Supply the town layout and trade interaction, define eligible gear in content, and validate campaign paths that support two-character encounters and four-slot shared encounters. Include co-op onboarding, turn countdown feedback and retreat/reunion in the integrated playthrough. Place the [bounty board and designated hunt area](P5_ONLINE_BACKEND_FOUNDATION.md#62-abandonment-bounties) and validate the extraction warning with production content.
