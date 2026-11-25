@@ -77,9 +77,9 @@
 | [#69](https://github.com/TronkIshere/Luna-Dust/issues/69) | `P3-QA-02` | Headless simulator v1 and outcome-band report | P3 | testing | [ISSUE-0069.md](ISSUE-0069.md) | CLOSED | DONE |
 | [#70](https://github.com/TronkIshere/Luna-Dust/issues/70) | `P3-INT-03` | Integration IP-2 — Complete core loop (prep → expedition → stress → consequences → settlement → hub) | P3 | integration | [ISSUE-0070.md](ISSUE-0070.md) | CLOSED | DONE |
 | [#71](https://github.com/TronkIshere/Luna-Dust/issues/71) | `P3-QA-03` | Complete-loop validation — 30+ minute session, end-to-end checks, simulator bands | P3 | testing | [ISSUE-0071.md](ISSUE-0071.md) | CLOSED | DONE |
-| [#72](https://github.com/TronkIshere/Luna-Dust/issues/72) | `P3-GATE-01` | P3 phase closure — core gameplay systems integrated | P3 | gate | [ISSUE-0072.md](ISSUE-0072.md) | CLOSED | IN REVIEW |
-| [#73](https://github.com/TronkIshere/Luna-Dust/issues/73) | `P4-QA-02` | Playtest protocol — tester recruitment, consent, interview script, measurable G1 metrics | P4 | documentation | [ISSUE-0073.md](ISSUE-0073.md) | CLOSED | IN REVIEW |
-| [#74](https://github.com/TronkIshere/Luna-Dust/issues/74) | `P4-QA-01` | Playtest build — polish, tuning, onboarding pass | P4 | implementation | [ISSUE-0074.md](ISSUE-0074.md) | OPEN | NOT STARTED |
+| [#72](https://github.com/TronkIshere/Luna-Dust/issues/72) | `P3-GATE-01` | P3 phase closure — core gameplay systems integrated | P3 | gate | [ISSUE-0072.md](ISSUE-0072.md) | CLOSED | DONE |
+| [#73](https://github.com/TronkIshere/Luna-Dust/issues/73) | `P4-QA-02` | Playtest protocol — tester recruitment, consent, interview script, measurable G1 metrics | P4 | documentation | [ISSUE-0073.md](ISSUE-0073.md) | CLOSED | DONE |
+| [#74](https://github.com/TronkIshere/Luna-Dust/issues/74) | `P4-QA-01` | Playtest build — polish, tuning, onboarding pass | P4 | implementation | [ISSUE-0074.md](ISSUE-0074.md) | CLOSED | IN REVIEW |
 | [#75](https://github.com/TronkIshere/Luna-Dust/issues/75) | `P4-QA-03` | Run playtests and collect data (30–60 testers) | P4 | testing | [ISSUE-0075.md](ISSUE-0075.md) | OPEN | NOT STARTED |
 | [#76](https://github.com/TronkIshere/Luna-Dust/issues/76) | `P4-QA-04` | Playtest analysis and report | P4 | testing | [ISSUE-0076.md](ISSUE-0076.md) | OPEN | NOT STARTED |
 | [#77](https://github.com/TronkIshere/Luna-Dust/issues/77) | `P4-DEC-01` | G1 decision — pass, iterate or pivot; confirm D-03…D-08 and OQ-37 | P4 | decision | [ISSUE-0077.md](ISSUE-0077.md) | OPEN | NOT STARTED |
@@ -151,4 +151,4 @@
 | [#143](https://github.com/TronkIshere/Luna-Dust/issues/143) | `P9-DOC-01` | Real-integration gap analysis (input to future G3) including OQ-08, OQ-09, OQ-10, OQ-42 | P9 | documentation | [ISSUE-0143.md](ISSUE-0143.md) | OPEN | NOT STARTED |
 | [#144](https://github.com/TronkIshere/Luna-Dust/issues/144) | `P9-GATE-01` | P9 phase closure — simulated integration module accepted | P9 | gate | [ISSUE-0144.md](ISSUE-0144.md) | OPEN | NOT STARTED |
 | [#151](https://github.com/TronkIshere/Luna-Dust/issues/151) | `P0-GOV-01` | Hybrid review policy — independent review by default, documented solo-review exception | P0 | decision | [ISSUE-0151.md](ISSUE-0151.md) | CLOSED | DONE |
-| [#235](https://github.com/TronkIshere/Luna-Dust/issues/235) | `P4-GD-01` | Expedition difficulty tiers, experience by tier, level-based willingness and daily recruits | P4 | implementation | [ISSUE-0235.md](ISSUE-0235.md) | OPEN | NOT STARTED |
+| [#235](https://github.com/TronkIshere/Luna-Dust/issues/235) | `P4-GD-01` | Expedition difficulty tiers, experience by tier, level-based willingness and daily recruits | P4 | implementation | [ISSUE-0235.md](ISSUE-0235.md) | CLOSED | DONE |
