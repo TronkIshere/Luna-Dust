@@ -135,7 +135,7 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 - **Soft dependencies:** none
 - **Can run in parallel with:** —
 - **Integration point:** —
-- **Downstream consumers (wait for this issue):** [#117](ISSUE-0117.md) `P7-QA-01`, [#118](ISSUE-0118.md) `P7-QA-02`, [#119](ISSUE-0119.md) `P7-QA-03`, [#120](ISSUE-0120.md) `P7-QA-04`, [#123](ISSUE-0123.md) `P7-OPS-02`
+- **Downstream consumers (wait for this issue):** [#117](ISSUE-0117.md) `P7-QA-01`, [#118](ISSUE-0118.md) `P7-QA-02`, [#119](ISSUE-0119.md) `P7-QA-03`, [#120](ISSUE-0120.md) `P7-QA-04`, [#123](ISSUE-0123.md) `P7-OPS-02`, [#306](ISSUE-0306.md) `P7-QA-06`
 - **Readiness at generation:** NOT READY — 1 hard prerequisite(s) open: #115.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 

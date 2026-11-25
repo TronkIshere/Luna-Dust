@@ -34,7 +34,10 @@ generated: 2026-11-26
 - Side-view stage with the room's backdrop and light tone; close-ups kept
 - Decision bar with the expression portrait on the left, the stress crescent, skills, Move, Pass, Item and the hit/crit preview
 - Turn halo, crescent-shard target brackets, dust-vial HP bars, initiative ribbon with intents
-- Inventory with 4 slots and an inspect panel showing stats and lore
+- Inventory with 4 slots and an inspect panel showing stats and lore (layout spec §4.5)
+- Exploration HUD per spec §4.5
+- Rarity glyphs, stress crescent tiers and status icon shapes per spec §4.4
+- A wireframe of each screen posted on the issue before building
 
 **Excluded**
 
@@ -159,16 +162,17 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 |---|---|---|---|---|
 | 1 | The portrait shown always matches the deciding character's state (test) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
 | 2 | Rank restrictions are shown on every skill slot (test) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
-| 3 | Item inspect shows lore in the selected language (test) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
-| 4 | Presentation changes leave the rules state hash unchanged (test) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
-| 5 | Automated tests for the new behaviour pass in CI (link) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 3 | Colour is never the only signal: rarity, stress and status also show a glyph, crack count or shape (test) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 4 | Item inspect shows lore in the selected language (test) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 5 | Presentation changes leave the rules state hash unchanged (test) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 6 | Automated tests for the new behaviour pass in CI (link) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
 
 ## J. Test and validation strategy
 
 - Unit tests for every new rule, formula or branch named in the AC.
 - Regression: existing suites stay green (a PR that turns a green suite red is reverted or fixed first).
 - Presentation tests: event order, skip/speed/interruption; state hash unchanged with effects/accessibility toggles.
-- **Tests/measurements named by the AC:** The portrait shown always matches the deciding character's state (test) · Rank restrictions are shown on every skill slot (test) · Item inspect shows lore in the selected language (test) · Presentation changes leave the rules state hash unchanged (test)
+- **Tests/measurements named by the AC:** The portrait shown always matches the deciding character's state (test) · Rank restrictions are shown on every skill slot (test) · Colour is never the only signal: rarity, stress and status also show a glyph, crack count or shape (test) · Item inspect shows lore in the selected language (test) · Presentation changes leave the rules state hash unchanged (test)
 - **Commands:** not yet defined in the repository. CI is created by #5 `P0-ENV-03`; build/test commands arrive with #40 (Godot), #45 (rules), #82 (backend). Record the exact commands and outputs in §M.
 - **Expected artifacts:** CI run links, reports/recordings named in §I, attached to the issue or PR.
 

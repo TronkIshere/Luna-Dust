@@ -413,7 +413,6 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    P6_DEC_21["#99 P6-DEC-21"]
     P6_DEC_01["#100 P6-DEC-01"]
     P6_DEC_32["#101 P6-DEC-32"]
     P6_GATE_ENTRY["#102 P6-GATE-ENTRY"]
@@ -448,13 +447,11 @@ flowchart TD
     P6_GD_02["#299 P6-GD-02"]
     P6_GD_03["#300 P6-GD-03"]
     P6_AUD_00["#301 P6-AUD-00"]
-    P0_GATE_01["↗ #7 P0-GATE-01"] --> P6_DEC_21
     P4_GATE_01["↗ #78 P4-GATE-01"] --> P6_DEC_01
     P0_GATE_01["↗ #7 P0-GATE-01"] --> P6_DEC_32
     P4_GATE_01["↗ #78 P4-GATE-01"] --> P6_GATE_ENTRY
     P5_GATE_01["↗ #98 P5-GATE-01"] --> P6_GATE_ENTRY
     P6_DEC_01["#100 P6-DEC-01"] --> P6_GATE_ENTRY
-    P6_DEC_21["#99 P6-DEC-21"] --> P6_GATE_ENTRY
     P6_DEC_32["#101 P6-DEC-32"] --> P6_GATE_ENTRY
     P6_DEC_38["#285 P6-DEC-38"] --> P6_GATE_ENTRY
     P6_DEC_43["#286 P6-DEC-43"] --> P6_GATE_ENTRY
@@ -541,6 +538,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
+    P7_DEC_21["#99 P7-DEC-21"]
     P7_QA_01["#117 P7-QA-01"]
     P7_QA_02["#118 P7-QA-02"]
     P7_QA_03["#119 P7-QA-03"]
@@ -551,15 +549,19 @@ flowchart TD
     P7_QA_05["#124 P7-QA-05"]
     P7_INT_01["#125 P7-INT-01"]
     P7_GATE_G2["#126 P7-GATE-G2"]
+    QA["#237 QA"]
+    QA["#265 QA"]
+    P7_QA_06["#306 P7-QA-06"]
+    P0_GATE_01["↗ #7 P0-GATE-01"] --> P7_DEC_21
     P6_GATE_01["↗ #116 P6-GATE-01"] --> P7_QA_01
     P6_GATE_01["↗ #116 P6-GATE-01"] --> P7_QA_02
     P6_GATE_01["↗ #116 P6-GATE-01"] --> P7_QA_03
     P6_GATE_01["↗ #116 P6-GATE-01"] --> P7_QA_04
     P5_GATE_01["↗ #98 P5-GATE-01"] --> P7_OPS_01
-    P6_GATE_01["↗ #116 P6-GATE-01"] -.-> P7_OPS_01
     P0_GATE_01["↗ #7 P0-GATE-01"] --> P7_DEC_05
     P7_DEC_05["#122 P7-DEC-05"] --> P7_OPS_02
     P6_GATE_01["↗ #116 P6-GATE-01"] --> P7_OPS_02
+    P7_DEC_21["#99 P7-DEC-21"] --> P7_OPS_02
     P7_QA_01["#117 P7-QA-01"] --> P7_QA_05
     P7_QA_02["#118 P7-QA-02"] --> P7_QA_05
     P7_QA_03["#119 P7-QA-03"] --> P7_QA_05
@@ -568,6 +570,10 @@ flowchart TD
     P7_QA_05["#124 P7-QA-05"] --> P7_INT_01
     P7_OPS_02["#123 P7-OPS-02"] --> P7_INT_01
     P7_INT_01["#125 P7-INT-01"] --> P7_GATE_G2
+    QA["↗ #265 QA"] --> P7_GATE_G2
+    P7_QA_06["#306 P7-QA-06"] --> P7_GATE_G2
+    P4_GATE_01["↗ #78 P4-GATE-01"] --> QA
+    P6_GATE_01["↗ #116 P6-GATE-01"] --> P7_QA_06
 ```
 
 ## P8 — Live Operations and Next Canto

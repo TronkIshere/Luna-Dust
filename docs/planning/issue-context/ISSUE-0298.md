@@ -34,7 +34,8 @@ generated: 2026-11-26
 - Logo per the owner's brief, readable at 64×64
 - Title key art in parallax layers with particle and shard motion
 - 3 loading illustrations and the dust-vial progress bar
-- UI kit: 9-slice panels, buttons, sliders, toggles, tabs, tooltips, cursor, 12×12 status icons distinguished by shape
+- UI kit: 9-slice panels, buttons, sliders, selectors, tabs, tooltips, dialogs, list rows, focus frame, cursor, 12×12 status icons distinguished by shape (spec §4.4)
+- Every component in its normal, hover, pressed, focus and disabled states, using the spec §4.4 colour tokens
 
 **Excluded**
 
@@ -124,7 +125,8 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 |---|---|---|---|---|
 | 1 | Every asset in spec §5.5 is delivered and imported (checklist 100%) | Checklist run | Completed checklist attached (who, when, result per item) | Every checklist item passes or has an accepted, recorded exception |
 | 2 | The logo uses only the brief's palette and reads at 64×64 (capture) | Visual capture | Screenshots/captures attached to the PR | Captures cover every case named in the criterion |
-| 3 | The validator passes in CI | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 3 | Every UI kit component exists in all five states (capture sheet) | Visual capture | Screenshots/captures attached to the PR | Captures cover every case named in the criterion |
+| 4 | The validator passes in CI | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
 
 ## J. Test and validation strategy
 
@@ -155,7 +157,7 @@ Synchronised from the GitHub issue:
 - [ ] Documentation updated: none
 - [ ] Integration requirements satisfied (see Dependencies → Integration checkpoint)
 - [ ] Issues listed under **Blocks** are notified with a comment when this issue is accepted
-- [ ] Creative sign-off by the owner recorded per asset group or content set (D-45)
+- [ ] Self-check against the spec recorded with captures; owner creative review batched at #116 (D-45, P6 plan §11)
 - [ ] New audio needs found during this work are appended to `P6-AUD-00`
 - [ ] Context document §M updated with the final state (PR, merged commit, tests, final interfaces, downstream implications): `docs/planning/issue-context/ISSUE-0298.md`
 

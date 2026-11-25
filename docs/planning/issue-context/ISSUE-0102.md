@@ -60,7 +60,6 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 |---|---|---|---|---|
 | #78 `P4-GATE-01` Gate G1 — prototype validated (P4 phase closure) | Hard dependency | Close P4 with G1 = pass recorded. | [ISSUE-0078.md](ISSUE-0078.md) | CLOSED |
 | #98 `P5-GATE-01` P5 phase closure — online backend foundation accepted | Hard dependency | Verify P5 exit criteria and mark P5 DONE. | [ISSUE-0098.md](ISSUE-0098.md) | CLOSED |
-| #99 `P6-DEC-21` Decide OQ-21 — Business model (including free vs. paid Cantos) | Decision dependency | The owner records the business model before Canto I production planning. | [ISSUE-0099.md](ISSUE-0099.md) | OPEN |
 | #100 `P6-DEC-01` Confirm the Canto I envelope and asset budget (D-37, revises D-34) | Decision dependency | The owner confirms D-37 and its asset budget, which replace the D-34 estimate. | [ISSUE-0100.md](ISSUE-0100.md) | OPEN |
 | #101 `P6-DEC-32` Confirm canon tiers and the Canon Bible (D-32) — import the owner's Lore Bible | Decision dependency | The Canon Bible is in the repository, its canon tiers are confirmed, and the 2026-11-26 rulings appear as errata. | [ISSUE-0101.md](ISSUE-0101.md) | OPEN |
 | #285 `P6-DEC-38` Record the Canto I gameplay and production rulings (D-38…D-42, D-45, D-47) | Decision dependency | The rulings are recorded, the affected documents agree, and downstream issues can rely on them. | [ISSUE-0285.md](ISSUE-0285.md) | OPEN |
@@ -79,13 +78,6 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 - **Outputs needed:** Closure note in the P5 plan
 - **Decisions/contracts it establishes:** Phase exit evidence and every decision/contract recorded during that phase.
 - **Check before starting:** #98 is CLOSED with accepted evidence; [ISSUE-0098.md](ISSUE-0098.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
-
-#### #99 `P6-DEC-21`
-
-- **Why required:** A recorded decision fixes the direction this issue implements.
-- **Outputs needed:** OQ-21 decision recorded
-- **Decisions/contracts it establishes:** The owner's recorded decision and its consequences.
-- **Check before starting:** #99 is CLOSED with accepted evidence; [ISSUE-0099.md](ISSUE-0099.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
 
 #### #100 `P6-DEC-01`
 
@@ -137,7 +129,7 @@ Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the p
 | D-34 | owner decision / gate | [#100](ISSUE-0100.md) `P6-DEC-01` | OPEN | Upstream: must be closed **before** this issue starts (direct) |
 | G1 | owner decision / gate | [#77](ISSUE-0077.md) `P4-DEC-01` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
 | G1 | owner decision / gate | [#78](ISSUE-0078.md) `P4-GATE-01` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (direct) |
-| OQ-21 | owner decision / gate | [#99](ISSUE-0099.md) `P6-DEC-21` | OPEN | Upstream: must be closed **before** this issue starts (direct) |
+| OQ-21 | owner decision / gate | [#99](ISSUE-0099.md) `P7-DEC-21` | OPEN | Not upstream: do not assume its outcome; keep the work neutral to it |
 
 **Rule:** a status of OPEN means *no option is approved*. Never treat a proposal, recommendation or this table as a decision; read the decision record in [ARCHITECTURE_DECISIONS_TO_RESOLVE.md](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md) / [OPEN_QUESTIONS_AND_DECISIONS.md](../../OPEN_QUESTIONS_AND_DECISIONS.md).
 
@@ -189,12 +181,12 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#78](ISSUE-0078.md) `P4-GATE-01` (CLOSED), [#98](ISSUE-0098.md) `P5-GATE-01` (CLOSED), [#99](ISSUE-0099.md) `P6-DEC-21` (OPEN), [#100](ISSUE-0100.md) `P6-DEC-01` (OPEN), [#101](ISSUE-0101.md) `P6-DEC-32` (OPEN), [#285](ISSUE-0285.md) `P6-DEC-38` (OPEN), [#286](ISSUE-0286.md) `P6-DEC-43` (OPEN)
+- **Hard blockers:** [#78](ISSUE-0078.md) `P4-GATE-01` (CLOSED), [#98](ISSUE-0098.md) `P5-GATE-01` (CLOSED), [#100](ISSUE-0100.md) `P6-DEC-01` (OPEN), [#101](ISSUE-0101.md) `P6-DEC-32` (OPEN), [#285](ISSUE-0285.md) `P6-DEC-38` (OPEN), [#286](ISSUE-0286.md) `P6-DEC-43` (OPEN)
 - **Soft dependencies:** none
 - **Can run in parallel with:** —
 - **Integration point:** —
 - **Downstream consumers (wait for this issue):** [#104](ISSUE-0104.md) `P6-DATA-01`, [#110](ISSUE-0110.md) `P6-GD-01`, [#111](ISSUE-0111.md) `P6-LO-01`, [#112](ISSUE-0112.md) `P6-QA-01`, [#287](ISSUE-0287.md) `P6-LOC-01`, [#290](ISSUE-0290.md) `P6-RL-04`, [#299](ISSUE-0299.md) `P6-GD-02`, [#300](ISSUE-0300.md) `P6-GD-03`
-- **Readiness at generation:** NOT READY — 5 hard prerequisite(s) open: #99, #100, #101, #285, #286.
+- **Readiness at generation:** NOT READY — 4 hard prerequisite(s) open: #100, #101, #285, #286.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done

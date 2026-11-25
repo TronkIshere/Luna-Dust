@@ -31,7 +31,7 @@ generated: 2026-11-26
 
 **Included**
 
-- Art bible page: palette ramps, density tiers, silhouettes, light direction, character-card format
+- Art bible page: palette ramps, density tiers, silhouettes, light direction, character-card format, and the UI/UX principles, colour tokens, rarity, stress and status-icon rules of spec §4.4
 - pxl sources under `art/src/`, build script, Godot import presets
 - CI validator (spec §5.6)
 - Style slice: one character in both views, one ruins room in 3 layouts, one backdrop, one detail-tier piece checked at 720p, 1080p and 1440p
@@ -142,9 +142,10 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 | # | Acceptance criterion (verbatim) | Verification method | Expected evidence | Pass condition |
 |---|---|---|---|---|
 | 1 | The validator runs in CI and rejects a seeded bad asset of each kind (test) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
-| 2 | The slice builds from source with one command | Reviewer verification | Evidence link in the issue (PR, run, document or comment) | The reviewer confirms the criterion holds exactly as worded |
-| 3 | The 1080p detail-tier check is recorded with a capture and a keep or 3× decision | Decision record inspection | Dated entry in the decision document + the decision owner's comment/approval link | The record exists, names the decision-maker role and date, and states the decision exactly |
-| 4 | The owner approves the slice look (comment linked) | Review / sign-off by the named role | Linked review or comment from that role | An explicit approval from the named role (not the implementer) |
+| 2 | The art bible covers spec §4.4 and §4.5 | Document inspection by the reviewer | Link to the merged document section (path + heading) | The merged document contains exactly what the criterion states |
+| 3 | The slice builds from source with one command | Reviewer verification | Evidence link in the issue (PR, run, document or comment) | The reviewer confirms the criterion holds exactly as worded |
+| 4 | The 1080p detail-tier check is recorded with a capture and a keep or 3× decision | Decision record inspection | Dated entry in the decision document + the decision owner's comment/approval link | The record exists, names the decision-maker role and date, and states the decision exactly |
+| 5 | Slice captures posted on the issue; self-review recorded against the spec checklist; owner review batched at #116 (delegation, P6 plan §11) | Visual capture | Screenshots/captures attached to the PR | Captures cover every case named in the criterion |
 
 ## J. Test and validation strategy
 

@@ -121,7 +121,7 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 |---|---|---|---|---|
 | 1 | Every audio state transition is triggered in a test scene (checklist) | Checklist run | Completed checklist attached (who, when, result per item) | Every checklist item passes or has an accepted, recorded exception |
 | 2 | Distinct intent audio cues exist for each intent type (accessibility) | Reviewer verification | Evidence link in the issue (PR, run, document or comment) | The reviewer confirms the criterion holds exactly as worded |
-| 3 | The owner signs off the mix in the integrated build | Review / sign-off by the named role | Linked review or comment from that role | An explicit approval from the named role (not the implementer) |
+| 3 | Mix captured in the integrated build; self-review recorded against the spec checklist; owner review batched at #116 (delegation, P6 plan §11) | Visual capture | Screenshots/captures attached to the PR | Captures cover every case named in the criterion |
 
 ## J. Test and validation strategy
 

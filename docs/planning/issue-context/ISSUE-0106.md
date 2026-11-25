@@ -141,7 +141,7 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 |---|---|---|---|---|
 | 1 | Every T01–T15 trigger fires once in order (test) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
 | 2 | The Sanctuary is safe and its hunt-area entry is readable (walkthrough) | Reviewer verification | Evidence link in the issue (PR, run, document or comment) | The reviewer confirms the criterion holds exactly as worded |
-| 3 | The design walkthrough is approved by the owner (comment linked) | Review / sign-off by the named role | Linked review or comment from that role | An explicit approval from the named role (not the implementer) |
+| 3 | Design walkthrough posted on the issue; self-review recorded against the spec checklist; owner review batched at #116 (delegation, P6 plan §11) | Checklist run | Completed checklist attached (who, when, result per item) | Every checklist item passes or has an accepted, recorded exception |
 
 ## J. Test and validation strategy
 
@@ -172,7 +172,7 @@ Synchronised from the GitHub issue:
 - [ ] Documentation updated: none
 - [ ] Integration requirements satisfied (see Dependencies → Integration checkpoint)
 - [ ] Issues listed under **Blocks** are notified with a comment when this issue is accepted
-- [ ] Creative sign-off by the owner recorded per asset group or content set (D-45)
+- [ ] Self-check against the spec recorded with captures; owner creative review batched at #116 (D-45, P6 plan §11)
 - [ ] New audio needs found during this work are appended to `P6-AUD-00`
 - [ ] Context document §M updated with the final state (PR, merged commit, tests, final interfaces, downstream implications): `docs/planning/issue-context/ISSUE-0106.md`
 

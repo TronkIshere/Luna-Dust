@@ -35,6 +35,7 @@ generated: 2026-11-26
 - Working roster of `docs/CANTO_I_PRODUCTION_SPEC.md` §5.3 confirmed or renamed: enemies, bosses, Sanctuary keepers
 - Beat list from the cliff to the ending, with the mystery ledger (Lore q69: Canto I reveals that Luna Dust reacts to emotion, and where and why the Awakened woke)
 - Character cards (Lore XIII-J §3) for the Awakened, the five classes, Julian, Alice and the merchant
+- Visual cards for every enemy and boss: silhouette, size (1 or 2 ranks), 3 identity colours, signature feature, motion notes
 
 **Excluded**
 
@@ -156,7 +157,8 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 | 1 | Every template field is filled | Document inspection by the reviewer | Link to the merged document section (path + heading) | The merged document contains exactly what the criterion states |
 | 2 | Technical requirements are reviewed against the rules and backend (comments linked) | Linked artifact inspection | The linked artifact (diff, commit, output, report) referenced in the issue | The link exists and the artifact itself shows the claim |
 | 3 | Scope fits the confirmed D-37 envelope (producer check) | Reviewer verification | Evidence link in the issue (PR, run, document or comment) | The reviewer confirms the criterion holds exactly as worded |
-| 4 | The owner signs off the plan and the character cards | Review / sign-off by the named role | Linked review or comment from that role | An explicit approval from the named role (not the implementer) |
+| 4 | Every enemy and boss in the roster has a visual card | Reviewer verification | Evidence link in the issue (PR, run, document or comment) | The reviewer confirms the criterion holds exactly as worded |
+| 5 | Plan and character cards: self-review recorded against the spec checklist; owner review batched at #116 (delegation, P6 plan §11) | Checklist run | Completed checklist attached (who, when, result per item) | Every checklist item passes or has an accepted, recorded exception |
 
 ## J. Test and validation strategy
 
@@ -186,7 +188,7 @@ Synchronised from the GitHub issue:
 - [ ] Documentation updated: docs/WORLD_AND_CANTOS.md (link to the planning page)
 - [ ] Integration requirements satisfied (see Dependencies → Integration checkpoint)
 - [ ] Issues listed under **Blocks** are notified with a comment when this issue is accepted
-- [ ] Creative sign-off by the owner recorded per asset group or content set (D-45)
+- [ ] Self-check against the spec recorded with captures; owner creative review batched at #116 (D-45, P6 plan §11)
 - [ ] New audio needs found during this work are appended to `P6-AUD-00`
 - [ ] Context document §M updated with the final state (PR, merged commit, tests, final interfaces, downstream implications): `docs/planning/issue-context/ISSUE-0103.md`
 

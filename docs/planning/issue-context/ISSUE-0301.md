@@ -24,7 +24,7 @@ generated: 2026-11-26
 
 ## B. Purpose and expected outcome
 
-- **Why it exists:** The owner asked for one issue that lists all Canto I audio. Every production issue appends what it finds. GDD §10 defines the audio states. The producer of each item (composer, Claude with procedural tools, or licensed CC0 with a licence record) is chosen here.
+- **Why it exists:** The owner asked for one issue that lists all Canto I audio. Every production issue appends what it finds. GDD §10 defines the audio states. Owner ruling 2026-11-26: Claude produces the SFX with procedural tools; music and ambience come from CC0 or CC-BY libraries with a licence record (no non-commercial licences), replaceable by a composer later.
 - **Expected result:** A complete, prioritised audio list with a producer and status for every entry.
 - **Contribution to the phase:** Produce the ≈1-hour Canto I on validated pack conventions plus the World Director foundation. The team owns all canonical content. Pre-production after G1 + D-34; pack-dependent work after #102.
 - **Feeds:** [#113](ISSUE-0113.md) `P6-INT-01` (integration/acceptance checkpoint).
@@ -122,7 +122,7 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 |---|---|---|---|---|
 | 1 | Every entry has a producer, a licence and a status | Reviewer verification | Evidence link in the issue (PR, run, document or comment) | The reviewer confirms the criterion holds exactly as worded |
 | 2 | Every intent type has a distinct cue (accessibility) | Reviewer verification | Evidence link in the issue (PR, run, document or comment) | The reviewer confirms the criterion holds exactly as worded |
-| 3 | All entries are delivered or explicitly cut by the owner | Reviewer verification | Evidence link in the issue (PR, run, document or comment) | The reviewer confirms the criterion holds exactly as worded |
+| 3 | All entries are delivered, or cut with the reason recorded for the owner's review at #116 | Document inspection by the reviewer | Link to the merged document section (path + heading) | The merged document contains exactly what the criterion states |
 
 ## J. Test and validation strategy
 
@@ -152,7 +152,7 @@ Synchronised from the GitHub issue:
 - [ ] Documentation updated: none
 - [ ] Integration requirements satisfied (see Dependencies → Integration checkpoint)
 - [ ] Issues listed under **Blocks** are notified with a comment when this issue is accepted
-- [ ] Creative sign-off by the owner recorded per asset group or content set (D-45)
+- [ ] Self-check against the spec recorded with captures; owner creative review batched at #116 (D-45, P6 plan §11)
 - [ ] Context document §M updated with the final state (PR, merged commit, tests, final interfaces, downstream implications): `docs/planning/issue-context/ISSUE-0301.md`
 
 ## M. Execution and handoff state

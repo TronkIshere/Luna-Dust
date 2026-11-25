@@ -2,7 +2,7 @@
 issue: 120
 key: P7-QA-04
 schema: 1
-generated: 2026-11-20
+generated: 2026-11-26
 -->
 # Issue #120 — P7-QA-04: execution context
 
@@ -20,7 +20,7 @@ generated: 2026-11-20
 | Type | testing |
 | Estimate | S (≤ 3 person-days) (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-11-20 (sections A–L) |
+| Context document | schema 1 · generated 2026-11-26 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
@@ -31,6 +31,7 @@ generated: 2026-11-20
 
 **Included**
 
+- Include direct LD sales and bounty payouts in Canto I ledger and economy simulations.
 - Scripted and simulated Canto I sessions, reconciliation, net emission vs. burn report
 
 **Excluded**
@@ -62,9 +63,9 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 ## E. Current technical state
 
-Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
-- **Repository:** no game code, Godot project, Java service, content files, contracts or CI exist yet; only `README.md`, `docs/` and `scripts/planning/`.
+- **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Paths named by the issue:**
   - `docs/planning/phases/evidence/P7_LEDGER_SANITY.md` — PLANNED (not yet created)
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
@@ -112,9 +113,10 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 | # | Acceptance criterion (verbatim) | Verification method | Expected evidence | Pass condition |
 |---|---|---|---|---|
-| 1 | 0 reconciliation discrepancies after ≥ 1,000 simulated sessions | Measurement against the stated threshold | Measurement output or report table with raw numbers and the method | Measured value meets the threshold exactly as worded |
-| 2 | Net supply change per session is reported and reviewed by the economy owner | Review / sign-off by the named role | Linked review or comment from that role | An explicit approval from the named role (not the implementer) |
-| 3 | Test plan, executed results and evidence attached or linked | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 1 | Separate LD transferred by sales from bounty disbursements, rewards and sinks in the reconciliation report. Verify the configured bounty cap and budget, repeat-pair limits and absence of duplicate inventory or LD movements. | Measurement against the stated threshold | Measurement output or report table with raw numbers and the method | Measured value meets the threshold exactly as worded |
+| 2 | 0 reconciliation discrepancies after ≥ 1,000 simulated sessions | Measurement against the stated threshold | Measurement output or report table with raw numbers and the method | Measured value meets the threshold exactly as worded |
+| 3 | Net supply change per session is reported and reviewed by the economy owner | Review / sign-off by the named role | Linked review or comment from that role | An explicit approval from the named role (not the implementer) |
+| 4 | Test plan, executed results and evidence attached or linked | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
 
 ## J. Test and validation strategy
 

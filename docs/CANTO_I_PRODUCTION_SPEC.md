@@ -46,7 +46,7 @@
 - Claude produces the final art and animation with dedicated tools: the [pxl](https://github.com/crsolver/claude-pxl) pixel DSL, scripted post-processing and the asset validator (§5.6). Claude self-tests, post-processes and records evidence.
 - The owner keeps creative sign-off per asset group.
 - Narrative: the owner's Lore Bible is canon. Claude drafts the remaining dialogue, readables and item lore from it, and the owner approves what becomes canon (D-32).
-- Music and sound: the producer is chosen in `P6-AUD-00`.
+- Music and sound: Claude makes the SFX with procedural tools. Music and ambience come from CC0 or CC-BY libraries with a licence record (owner ruling 2026-11-26; list in `P6-AUD-00`).
 
 **D-47 Expression portraits.**
 - A separate asset class, distinct from the exploration and combat sprites.
@@ -86,7 +86,127 @@ Luna Dust shares a genre with other dark turn-based dungeon games. Mechanics are
 
 - Combat cuts to a **side-view layered stage** (far wall, mid props, dark floor strip, foreground frame), built from the room's own tile and prop kit (Lore XIII-I §7).
 - Backdrops: 1 prologue ruin, 3 Ruins (hall, collapsed corridor, shrine), 3 Tidecaves (tunnel, tide pool, grotto) and 4 boss arenas = **11 drawings**, each in 4 light tones by overlay.
-- The existing attack close-ups stay (Settings toggle).
+- The existing attack close-ups stay, with their on/off option in Settings › Gameplay.
+
+### 4.4 UI/UX principles (owner request 2026-11-26)
+
+1. **Every option lives in Settings, and only there.**
+   - No screen, HUD or panel shows a switch, checkbox or toggle for a preference.
+   - Settings opens from the title menu and the pause menu.
+   - Today's in-HUD switches move into Settings and are deleted from the HUD:
+     - `Shake` and `Flicker` in `combat_hud.tscn`;
+     - the `Effects` toggles in `ranked_combat_hud.tscn`;
+     - `Plain` in `stress_presentation.tscn`.
+   - The boot `PlaytestOptIn` becomes a one-time consent dialog plus a Settings › Privacy entry.
+2. **Function first, then mood.** Panels look like carved stone and dark iron (`#34352F` frames) with small dust motifs. Decoration never covers information.
+3. **Information hierarchy:**
+   - **Always shown:** HP, stress, turn order, enemy intents, light, pack fill.
+   - **On demand** (hover or focus tooltip, ≤ 1 step away): hit/crit numbers, status details, skill rank rules, item stats and lore.
+   - **Never hidden:** lethal certainty (GDD §8.4).
+   - The same fact is never shown twice on one screen.
+4. **Readable at 640×360:**
+   - Body text is at least the 12 px line.
+   - Text is `#D2D2C6` on `#121212`, or on a panel, never over busy art.
+   - Numbers are right-aligned.
+   - One accent colour per element.
+5. **Input parity:**
+   - Every action works by keyboard, mouse and controller.
+   - Every focusable element has a visible focus frame.
+   - Esc or B always goes back, and confirm and cancel always sit in the same place.
+   - All bindings are remappable.
+6. **Feedback timing:**
+   - Hover reacts on the next frame.
+   - A press shows feedback within 100 ms.
+   - Panels open in 120–180 ms in stepped pixel motion: no blur, no fades below the pixel grid.
+   - Only combat resolution may block input.
+   - Dialogue is skippable line by line.
+7. **One component per job.** Panels, buttons, tabs, sliders, selectors, tooltips, dialogs, list rows and the focus frame come from the UI kit. No one-off widgets.
+8. **Bilingual layout:**
+   - Every text box fits Vietnamese at +35 % length over English.
+   - No text inside images except the logo.
+   - Strings never truncate. They wrap, or the overflow test fails.
+9. **Colour is never the only signal.**
+   - Status icons differ by shape.
+   - Rarity and stress also show a glyph or a crack count.
+   - A colour-blind mode swaps the hues, but the shapes already carry the meaning.
+10. **Pause menu:** Resume, Settings, Journal, Quit to Sanctuary or title. Quitting during an expedition shows the GDD §9 consequence first.
+
+**UI colour tokens** (all from the Luna Dust palette):
+
+| Token | Hex | Token | Hex |
+|-------|-----|-------|-----|
+| panel | `#121212` | text | `#D2D2C6` |
+| frame | `#34352F` | text-dim | `#96968A` |
+| frame-hover | `#727266` | disabled | `#5A5A4E` |
+| pressed | `#1E1E1E` | focus / selection | `#B8862B` |
+| danger | `#880808` | dust / info | `#8FC7C4` |
+| fog (logo, menus) | `#1A1F1E` (added to the palette) | | |
+
+**Rarity:**
+
+| Rarity | Colour | Glyph |
+|--------|--------|-------|
+| Common | `#AEAEA2` | ● |
+| Uncommon | `#B9B07A` | ◆ |
+| Rare | `#6F7FB8` | ★ |
+| Story | `#D9A441` | ✦ |
+
+**Stress crescent (GDD §8.2):**
+
+| Tier | Colour | Cracks |
+|------|--------|--------|
+| Calm | `#5E8F8C` | 0 |
+| Uneasy | `#C9B26A` | 1 |
+| Distressed | `#B5651D` | 2 |
+| Fraying | `#B5483A` | 3 |
+| Breaking | `#9A6FB5` | 4 (shattered) |
+
+**Status icons (12×12):**
+
+| Status | Shape |
+|--------|-------|
+| Bleed | drop |
+| Blight | crystal |
+| Stun | spiral |
+| Mark | crosshair |
+| Weaken | broken blade |
+| Blind | closed eye |
+| Guard | shield |
+| Taunt | open mouth |
+
+Buffs have a raised top edge and debuffs a notched bottom edge.
+
+### 4.5 Screen layouts
+
+Each GD issue posts a wireframe on its issue before building and builds to it.
+
+- **Title:**
+  - The logo sits in the upper centre over the parallax key art.
+  - The menu is a vertical list, lower left.
+  - The version and online status sit bottom right.
+  - Nothing else is on screen.
+- **Settings:**
+  - Category tabs run in a vertical column on the left: Display, Audio, Language, Gameplay, Accessibility, Controls, Privacy.
+  - The options are on the right as label | control rows.
+  - A one-line description of the focused option sits at the bottom.
+  - Apply and Back sit bottom right.
+  - Changes preview live. Leaving with unsaved changes asks once.
+- **Loading:**
+  - A full-screen illustration with a lore tip box at the bottom centre.
+  - The dust vial at the bottom right.
+- **Combat:**
+  - The initiative ribbon is on top.
+  - The stage is 640×272.
+  - The 88 px decision bar sits below it: portrait | name, class, stress | 4 skills, Move, Pass, Item | preview.
+- **Exploration HUD:**
+  - Party portraits, HP and stress top left.
+  - Light and pack top centre.
+  - The minimap top right.
+  - Hint lines bottom centre, and only when tutorial hints are on.
+- **Inventory:**
+  - The 4 equipment slots on the left over a character figure.
+  - The pack grid in the centre.
+  - The inspect panel on the right: icon at 3×, name with rarity glyph, stats, lore.
 
 ## 5. Asset plan (budget for #100; production issues in brackets)
 
@@ -141,6 +261,7 @@ Enemies have 8–12 frames each (Lore XIII-C). Bosses have 2 telegraphed phases 
   - Gameplay: tutorial hints, combat close-ups, screen shake.
   - Accessibility: distortion off, flicker reduction, colour-blind status icons, text size, plain warnings.
   - Controls: remap.
+  - Privacy: playtest consent.
   - The existing #257 settings fold in.
 - **UI kit:** 9-slice panels in `#34352F` on `#121212`, buttons, sliders, toggles, tabs, tooltips and a cursor. 12×12 status icons distinguished by shape as well as colour. The font (§4.1).
 

@@ -11,7 +11,7 @@
 | Objectives | Entry decisions. Canto I plan. Pack setup. Classes, enemies, items and fallen-gear rules. Level design. Art (environment, characters, skills, enemies, portraits, items, front end). Audio. Bilingual narrative. Prologue and front end. World Director foundation. Telemetry. Integration. Playthrough validation. |
 | Why it exists | C-10: Canto I is the first public release |
 | Expected outcomes | A content-complete Canto I on the online backend: 5 classes with their skills, 8–10 enemies, 4 bosses, 20–25 items, named NPCs and all dialogue in EN and VI. It includes the production Sanctuary and a campaign path playable solo or by a pair. |
-| Entry criteria | **Pre-production** (planning page [#103](https://github.com/TronkIshere/Luna-Dust/issues/103) `P6-NAR-01`, art pipeline [#292](https://github.com/TronkIshere/Luna-Dust/issues/292) `P6-ART-00`, audio list [#301](https://github.com/TronkIshere/Luna-Dust/issues/301) `P6-AUD-00`): G1 passed, D-37 confirmed ([#100](https://github.com/TronkIshere/Luna-Dust/issues/100) `P6-DEC-01`), rulings recorded ([#285](https://github.com/TronkIshere/Luna-Dust/issues/285) `P6-DEC-38`), presentation decided ([#286](https://github.com/TronkIshere/Luna-Dust/issues/286) `P6-DEC-43`), canon imported ([#101](https://github.com/TronkIshere/Luna-Dust/issues/101) `P6-DEC-32`). **Pack-dependent production and integration:** [#102](https://github.com/TronkIshere/Luna-Dust/issues/102) `P6-GATE-ENTRY`: G1 passed, P5 DONE, OQ-21 decided and the decisions above recorded. |
+| Entry criteria | **Pre-production** (planning page [#103](https://github.com/TronkIshere/Luna-Dust/issues/103) `P6-NAR-01`, art pipeline [#292](https://github.com/TronkIshere/Luna-Dust/issues/292) `P6-ART-00`, audio list [#301](https://github.com/TronkIshere/Luna-Dust/issues/301) `P6-AUD-00`): G1 passed, D-37 confirmed ([#100](https://github.com/TronkIshere/Luna-Dust/issues/100) `P6-DEC-01`), rulings recorded ([#285](https://github.com/TronkIshere/Luna-Dust/issues/285) `P6-DEC-38`), presentation decided ([#286](https://github.com/TronkIshere/Luna-Dust/issues/286) `P6-DEC-43`), canon imported ([#101](https://github.com/TronkIshere/Luna-Dust/issues/101) `P6-DEC-32`). **Pack-dependent production and integration:** [#102](https://github.com/TronkIshere/Luna-Dust/issues/102) `P6-GATE-ENTRY`: G1 passed, P5 DONE and the decisions above recorded (OQ-21 moved to P7, §11). |
 | Exit criteria | New players finish the prologue in 12–15 minutes and Canto I near the target (re-measured against C-10). Migration on real Canto I content. A modifier can be activated without a client update. The owner's creative sign-off. Two clients validate Sanctuary onboarding, direct trade with Canto I gear, a campaign expedition with separate and shared encounters, and fallen-gear looting. |
 | Phase-level acceptance | [#115](https://github.com/TronkIshere/Luna-Dust/issues/115) `P6-QA-02` then [#116](https://github.com/TronkIshere/Luna-Dust/issues/116) `P6-GATE-01` |
 | Definition of Done | IP-4b ([#114](https://github.com/TronkIshere/Luna-Dust/issues/114) `P6-INT-02`) and the content integration ([#113](https://github.com/TronkIshere/Luna-Dust/issues/113) `P6-INT-01`) accepted |
@@ -32,7 +32,7 @@ Integrate the P5 online play checkpoint into the real Sanctuary and Canto I pack
 
 | Workstream | Issues | Owner type |
 |-----------|--------|-----------|
-| Entry decisions | [#99](https://github.com/TronkIshere/Luna-Dust/issues/99) `P6-DEC-21`, [#100](https://github.com/TronkIshere/Luna-Dust/issues/100) `P6-DEC-01`, [#101](https://github.com/TronkIshere/Luna-Dust/issues/101) `P6-DEC-32`, [#285](https://github.com/TronkIshere/Luna-Dust/issues/285) `P6-DEC-38`, [#286](https://github.com/TronkIshere/Luna-Dust/issues/286) `P6-DEC-43`, [#102](https://github.com/TronkIshere/Luna-Dust/issues/102) `P6-GATE-ENTRY` | Owner |
+| Entry decisions | [#100](https://github.com/TronkIshere/Luna-Dust/issues/100) `P6-DEC-01`, [#101](https://github.com/TronkIshere/Luna-Dust/issues/101) `P6-DEC-32`, [#285](https://github.com/TronkIshere/Luna-Dust/issues/285) `P6-DEC-38`, [#286](https://github.com/TronkIshere/Luna-Dust/issues/286) `P6-DEC-43`, [#102](https://github.com/TronkIshere/Luna-Dust/issues/102) `P6-GATE-ENTRY` | Owner |
 | Narrative and localisation | [#103](https://github.com/TronkIshere/Luna-Dust/issues/103) `P6-NAR-01`, [#109](https://github.com/TronkIshere/Luna-Dust/issues/109) `P6-NAR-02`, [#287](https://github.com/TronkIshere/Luna-Dust/issues/287) `P6-LOC-01` | Claude drafts, owner approves |
 | Data and content | [#104](https://github.com/TronkIshere/Luna-Dust/issues/104) `P6-DATA-01` | Content pipeline owner |
 | Authoritative rules | [#105](https://github.com/TronkIshere/Luna-Dust/issues/105) `P6-RL-01`, [#288](https://github.com/TronkIshere/Luna-Dust/issues/288) `P6-RL-02`, [#289](https://github.com/TronkIshere/Luna-Dust/issues/289) `P6-RL-03`, [#290](https://github.com/TronkIshere/Luna-Dust/issues/290) `P6-RL-04` | Rules owner |
@@ -75,7 +75,7 @@ Native GitHub "blocked by" links are the source of truth. This table summarises 
 
 | Group | Tasks | Shared | Coordinate |
 |-------|-------|--------|-----------|
-| Decisions | DEC-21, DEC-32, DEC-38, DEC-43 now. DEC-01 after G1 (passed). | — | — |
+| Decisions | DEC-32, DEC-38, DEC-43 now (approved 2026-11-26, §11). DEC-01 after G1 (passed). | — | — |
 | Pre-production | NAR-01, ART-00, AUD-00, then ART-01, ART-02, ART-07 | Canon Bible, art bible | The owner signs off each asset group |
 | Production | RL-01…04, LD-01…02, NAR-02, LOC-01, ART-03…06, GD-01…03, AUD-01, LO-01, QA-01 | Canto I pack, IDs, string tables | The pack ID registry has one owner. New sounds go to AUD-00. |
 | Integration | INT-01 → INT-02 → QA-02 → GATE | — | Integration owner role |
@@ -118,3 +118,30 @@ Canon Bible in the repository · Canto I planning page · Canto I content pack (
 ## 10. Phase closure
 
 [#116](https://github.com/TronkIshere/Luna-Dust/issues/116) `P6-GATE-01` accepted with the owner's creative sign-off, the content inventory, IP-4b evidence and the playthrough report.
+
+## 11. Owner delegation for the unattended run (2026-11-26)
+
+The owner asked Claude to run all of P6 end to end without supervision, and ruled in chat on 2026-11-26:
+
+1. **Decisions approved now.**
+   - [#100](https://github.com/TronkIshere/Luna-Dust/issues/100) `P6-DEC-01` (D-37), [#285](https://github.com/TronkIshere/Luna-Dust/issues/285) `P6-DEC-38` (D-38…D-42, D-45, D-47), [#286](https://github.com/TronkIshere/Luna-Dust/issues/286) `P6-DEC-43` (D-43, D-44, D-46, including Claude's proposals in spec §4) and [#101](https://github.com/TronkIshere/Luna-Dust/issues/101) `P6-DEC-32` (Lore Bible as the Canon Bible) are approved as written in [CANTO_I_PRODUCTION_SPEC.md](../../CANTO_I_PRODUCTION_SPEC.md).
+   - The run records them through docs PRs and closes the issues.
+2. **Review and merge.** As in the P2–P4 delegation, documented AI-assisted review replaces the owner PR review. A scoped PR is squash-merged once its acceptance criteria, dependencies, review and local validation pass. Close and verify each issue before starting its successor, and keep the review, validation output and merge SHA. No Claude co-author lines.
+3. **Creative sign-off is batched.**
+   - Each asset group and text set records a self-check against the spec checklist, with captures.
+   - The owner reviews all of it once at [#116](https://github.com/TronkIshere/Luna-Dust/issues/116) `P6-GATE-01`. Changes the owner asks for then become follow-up issues.
+4. **New-player criteria** ([#110](https://github.com/TronkIshere/Luna-Dust/issues/110) `P6-GD-01`, [#115](https://github.com/TronkIshere/Luna-Dust/issues/115) `P6-QA-02`) are met with machine runs, labelled as machine runs and never reported as human sessions. The human data is owed in [#306](https://github.com/TronkIshere/Luna-Dust/issues/306) `P7-QA-06` before G2.
+5. **Audio.** Claude produces the SFX with procedural tools. Music and ambience come from CC0 or CC-BY libraries, never non-commercial licences, with every licence recorded in the credits. A composer may replace them later.
+6. **OQ-21** (business model, [#99](https://github.com/TronkIshere/Luna-Dust/issues/99) `P7-DEC-21`) moves to P7 and no longer gates P6.
+
+**Defaults for questions the owner did not answer.** Record each use in the issue's §M.
+
+- **OQ-41 dialogue tool:** Dialogue Manager for the dialogue text, with quests and outcomes as server-readable ID-keyed data (R-6 recommendation).
+- **Playtime:** the run measures and reports Canto I's length at QA-02 and does not cut content on its own. The owner decides at the gate.
+- **Fonts and libraries:** OFL, CC0 or CC-BY only, with a licence record.
+- **Guild-name filter:** EN and VI word lists authored by Claude.
+- **Working names:** working names from spec §5.3 stand unless NAR-01 finds a canon conflict.
+- **Stop and ask the owner only when:**
+  - a change would break C-1…C-14 or a decided D-row;
+  - real money, a public release or an external publication is involved;
+  - two upstream decisions contradict each other.

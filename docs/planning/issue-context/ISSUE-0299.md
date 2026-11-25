@@ -33,8 +33,11 @@ generated: 2026-11-26
 
 - Title and menu: Continue, New Game, Online, Settings, Credits, Quit
 - Loading screen with real progress (pack download, region load) and EN/VI tips
-- Settings tabs: Display, Audio, Language, Gameplay, Accessibility, Controls
-- Credits
+- Settings tabs: Display, Audio, Language, Gameplay, Accessibility, Controls, Privacy (layout spec §4.5)
+- Pause menu (spec §4.4 item 10)
+- Credits, including audio and font licences
+- Move every option into Settings (spec §4.4 item 1): delete the in-HUD Shake and Flicker switches (combat_hud.tscn, ranked_combat_hud.tscn) and the stress-panel Plain switch; the boot playtest opt-in becomes a one-time consent dialog plus Settings › Privacy
+- A wireframe of each screen posted on the issue before building
 
 **Excluded**
 
@@ -160,14 +163,16 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 | 1 | Every menu path works with keyboard, mouse and controller (test) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
 | 2 | The loading screen reflects real progress and never adds a fake delay (test) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
 | 3 | Every setting persists and applies without a restart (test) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
-| 4 | Automated tests for the new behaviour pass in CI (link) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 4 | No switch, checkbox or toggle exists outside the Settings screen (scene scan test) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 5 | Screens follow the spec §4.4 principles: focus frame, Esc/B back, VI text fits (test and captures) | Visual capture | Screenshots/captures attached to the PR | Captures cover every case named in the criterion |
+| 6 | Automated tests for the new behaviour pass in CI (link) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
 
 ## J. Test and validation strategy
 
 - Unit tests for every new rule, formula or branch named in the AC.
 - Regression: existing suites stay green (a PR that turns a green suite red is reverted or fixed first).
 - Presentation tests: event order, skip/speed/interruption; state hash unchanged with effects/accessibility toggles.
-- **Tests/measurements named by the AC:** Every menu path works with keyboard, mouse and controller (test) · The loading screen reflects real progress and never adds a fake delay (test) · Every setting persists and applies without a restart (test)
+- **Tests/measurements named by the AC:** Every menu path works with keyboard, mouse and controller (test) · The loading screen reflects real progress and never adds a fake delay (test) · Every setting persists and applies without a restart (test) · No switch, checkbox or toggle exists outside the Settings screen (scene scan test) · Screens follow the spec §4.4 principles: focus frame, Esc/B back, VI text fits (test and captures)
 - **Commands:** not yet defined in the repository. CI is created by #5 `P0-ENV-03`; build/test commands arrive with #40 (Godot), #45 (rules), #82 (backend). Record the exact commands and outputs in §M.
 - **Expected artifacts:** CI run links, reports/recordings named in §I, attached to the issue or PR.
 

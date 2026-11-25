@@ -28,9 +28,9 @@
 
 | Workstream | Issues |
 |-----------|--------|
-| Quality assurance | [#117](https://github.com/TronkIshere/Luna-Dust/issues/117) `P7-QA-01`, [#118](https://github.com/TronkIshere/Luna-Dust/issues/118) `P7-QA-02`, [#119](https://github.com/TronkIshere/Luna-Dust/issues/119) `P7-QA-03`, [#120](https://github.com/TronkIshere/Luna-Dust/issues/120) `P7-QA-04`, [#124](https://github.com/TronkIshere/Luna-Dust/issues/124) `P7-QA-05` |
+| Quality assurance | [#117](https://github.com/TronkIshere/Luna-Dust/issues/117) `P7-QA-01`, [#118](https://github.com/TronkIshere/Luna-Dust/issues/118) `P7-QA-02`, [#119](https://github.com/TronkIshere/Luna-Dust/issues/119) `P7-QA-03`, [#120](https://github.com/TronkIshere/Luna-Dust/issues/120) `P7-QA-04`, [#124](https://github.com/TronkIshere/Luna-Dust/issues/124) `P7-QA-05`, [#306](https://github.com/TronkIshere/Luna-Dust/issues/306) `P7-QA-06` (human new-player data owed by the P6 run; gates G2) |
 | Operations | [#121](https://github.com/TronkIshere/Luna-Dust/issues/121) `P7-OPS-01`, [#123](https://github.com/TronkIshere/Luna-Dust/issues/123) `P7-OPS-02` |
-| Decisions | [#122](https://github.com/TronkIshere/Luna-Dust/issues/122) `P7-DEC-05` |
+| Decisions | [#122](https://github.com/TronkIshere/Luna-Dust/issues/122) `P7-DEC-05`, [#99](https://github.com/TronkIshere/Luna-Dust/issues/99) `P7-DEC-21` (moved from P6 on 2026-11-26; gates #123) |
 | Integration and release | [#125](https://github.com/TronkIshere/Luna-Dust/issues/125) `P7-INT-01`, [#126](https://github.com/TronkIshere/Luna-Dust/issues/126) `P7-GATE-G2` |
 
 ## 4. Task dependencies
