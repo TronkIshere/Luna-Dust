@@ -18,24 +18,33 @@ func _capture() -> void:
 	var queue := PresentationQueue.new()
 	var camera := Camera2D.new()
 	var feedback := CombatFeedback.new()
-	for node: Node in [arena, queue, camera, feedback]:
+	var layer := CanvasLayer.new()
+	var hud := preload("res://scenes/ui/ranked_combat_hud.tscn").instantiate() as CombatHud
+	for node: Node in [arena, queue, camera, feedback, layer]:
 		root.add_child(node)
+	layer.add_child(hud)
 	camera.position = Vector2(320, 180)
 	camera.make_current()
 	var view := {
 		"type": "combat", "frame": "normal", "round": 1, "active_actor_id": "knight_1", "light": 70,
 		"turn_order": ["knight_1", "foe_warden"],
 		"combatants": [_fighter("knight_1", "party", 1, 2), _fighter("foe_warden", "enemy", 1, 2)],
-		"intents": [], "actions": [], "move_target_ids": [], "items": [], "retreat": {"available": false},
+		"intents": [{"enemy_id": "foe_warden", "intent_type": "attack", "skill_id": "bash", "target_id": "knight_1"}],
+		"actions": [{"skill_id": "knight_strike", "target_ids": ["foe_warden"]}], "move_target_ids": [],
+		"items": [{"item_id": "bandage", "target_ids": ["knight_1"], "remaining": 2}],
+		"retreat": {"available": true, "chance_percent": 63},
 	}
-	if arena.present(view) != OK or feedback.attach(queue, arena.sprites(), camera) != OK:
+	hud.show()
+	if arena.present(view) != OK or feedback.attach(queue, arena.sprites(), camera) != OK or hud.present(view) != OK:
 		push_error("Could not present the capture view.")
 		quit(1)
 		return
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(arguments[0].path_join("closeup-before.png"))
 	for shot: Array in [["party-attack", "knight_1", "foe_warden"], ["enemy-attack", "foe_warden", "knight_1"]]:
 		queue.enqueue([{"type": "action_resolved", "actor_id": shot[1], "skill_id": "strike", "target_id": shot[2],
 			"result": "hit", "hp_delta": -6}])
-		await create_timer(0.27).timeout
+		await create_timer(0.29).timeout
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png(arguments[0].path_join("closeup-%s.png" % shot[0]))
 		await queue.drained

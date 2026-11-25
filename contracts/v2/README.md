@@ -11,6 +11,10 @@ Status: in development for Phase 3. The project owner approved the versioning ap
 
 [The schema](schema.json) is the structural specification. The Java and Godot tests consume the same fixtures for all three versions. Run `python scripts/ci/validate_local.py` to verify both consumers. Production v2 producer/consumer integration is tracked in [#59](https://github.com/TronkIshere/Luna-Dust/issues/59).
 
+## Real-time approach initiative, #257
+
+The `approach` command may carry `initiative`: `party` when the player struck the foe first in the room, or `enemy` when the foe caught the party. `party` opens the battle with advantage, and `enemy` opens it surprised. Without `initiative`, the detection roll decides as before. `avoid` never takes `initiative`.
+
 ## Next-round intents, #240
 
 At the last party decision of a round, the authority plans the next round's order and intents. From then on, the combat view's `intents` also lists the next round's plan for each living enemy, after this round's intents. So an enemy that opens the next round is telegraphed before it acts. An enemy still to act this round therefore appears twice, with its current intent first, because it may act last this round and first in the next before the party decides again. Revisions use `intent_changed`, as below. The schema is unchanged.

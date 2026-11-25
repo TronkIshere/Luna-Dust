@@ -79,6 +79,9 @@ func _ready() -> void:
 	_queue.event_applied.connect(_test_event)
 	if expedition_mode and _room != null and _explore != null:
 		_room.move_requested.connect(_command)
+		_room.encounter_requested.connect(func(initiative: String) -> void:
+			if _explore.request_action("approach", initiative) != OK:
+				_room.reject_move())
 		_explore.action_requested.connect(_command)
 		_explore.stress_subject_changed.connect(_refresh_exploration_stress)
 		_queue.event_applied.connect(_present_stress_event)

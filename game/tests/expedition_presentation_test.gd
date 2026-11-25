@@ -71,6 +71,7 @@ func run() -> void:
 		"Unavailable action cannot be emitted")
 	var fight := view.duplicate(true)
 	fight["expedition"]["feature"] = "encounter"
+	fight["expedition"]["actions"] = ["approach", "discard", "desperate_retreat"]
 	check(room.present(fight) == OK and room._foe.visible, "An unresolved encounter shows its foe in the room")
 	var entered := fight.duplicate(true)
 	entered["expedition"]["room_template"] = "hall"
@@ -80,6 +81,13 @@ func run() -> void:
 	var cleared := entered.duplicate(true)
 	cleared["expedition"]["feature"] = "none"
 	check(room.present(cleared) == OK and not room._foe.visible, "A resolved encounter hides its foe")
+	var engaged: Array[String] = []
+	room.encounter_requested.connect(func(initiative: String) -> void: engaged.append(initiative))
+	check(room.present(entered) == OK and room._foe.visible, "The foe returns while its encounter is unresolved")
+	room._foe.position = room.player.position + Vector2(8, 0)
+	room._foe_alert = true
+	room._update_foe(0.016)
+	check(engaged == ["enemy"], "A foe that reaches the party takes the first turn")
 	var recovery := view.duplicate(true)
 	recovery["expedition"]["feature"] = "none"
 	recovery["expedition"]["actions"] = ["move", "recover_gear"]

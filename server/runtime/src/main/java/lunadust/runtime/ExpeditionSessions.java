@@ -424,7 +424,8 @@ final class ExpeditionSessions {
         return switch (kind) {
             case "move" -> new Exploration.Move((String) command.get("exit_id"));
             case "interact" -> new Exploration.Interact(member, (String) command.get("supply_id"));
-            case "approach" -> new Exploration.Approach(member, false);
+            case "approach" -> new Exploration.Approach(member, false, command.get("initiative") == null ? null
+                    : Exploration.Initiative.valueOf(((String) command.get("initiative")).toUpperCase(Locale.ROOT)));
             case "avoid" -> new Exploration.Approach(member, true);
             case "camp" -> new Exploration.CampRest(member,
                     Exploration.CampSkill.valueOf(((String) command.get("skill")).toUpperCase(Locale.ROOT)));

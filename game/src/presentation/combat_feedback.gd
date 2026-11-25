@@ -109,6 +109,7 @@ func _show_closeup(event: Dictionary, actor: AnimatedSprite2D, target: AnimatedS
 	_closeup_number.text = "Miss" if missed else (str(delta) if delta != 0 else "")
 	_closeup_number.hide()
 	_closeup_root.position = Vector2.ZERO
+	_closeup_root.rotation_degrees = 0.0
 	_closeup.show()
 	_play(_closeup_actor, &"attack")
 	_play(_closeup_target, &"idle")
@@ -117,8 +118,12 @@ func _show_closeup(event: Dictionary, actor: AnimatedSprite2D, target: AnimatedS
 	timeline.tween_property(_closeup_actor, "position", actor_to, 0.2).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
 	timeline.tween_callback(_closeup_impact.bind(target_at, missed or delta >= 0))
 	if _shake_enabled and not missed and delta < 0:
+		# The frame tips a few degrees away from the attacker to give the blow weight, then settles while it shakes.
+		var tilt := 3.5 if party_attacks else -3.5
+		timeline.tween_property(_closeup_root, "rotation_degrees", tilt, 0.05).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		for offset: Vector2 in [Vector2(9, -6), Vector2(-8, 5), Vector2(6, 4), Vector2(-4, -3), Vector2.ZERO]:
 			timeline.tween_property(_closeup_root, "position", offset, 0.035)
+		timeline.tween_property(_closeup_root, "rotation_degrees", 0.0, 0.18).set_trans(Tween.TRANS_SINE)
 	timeline.tween_interval(0.42)
 	timeline.tween_callback(_closeup.hide)
 	return timeline
@@ -171,6 +176,7 @@ func _ensure_closeup() -> void:
 	_closeup.add_child(blur)
 	_closeup_root = Control.new()
 	_closeup_root.size = CLOSEUP_SIZE
+	_closeup_root.pivot_offset = CLOSEUP_SIZE * 0.5
 	_closeup_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_closeup.add_child(_closeup_root)
 	_closeup_target = AnimatedSprite2D.new()

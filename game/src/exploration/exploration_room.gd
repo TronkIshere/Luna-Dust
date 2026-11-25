@@ -3,9 +3,14 @@ extends Node2D
 ## Applies the projected room after a session response. Walking is local presentation.
 
 signal move_requested(command: Dictionary)
+## The party struck the foe first ("party") or the foe caught the party ("enemy").
+signal encounter_requested(initiative: String)
 
 const TILE := 16
 const WALK_SPEED := 76.0
+const FOE_SPEED := 64.0
+const STRIKE_REACH := 28.0
+const CAUGHT_REACH := 13.0
 const RUN_SPEED := 123.0
 const LAYOUT_PATH := "res://assets/maps/slice_rooms.json"
 const PROJECTION := preload("res://src/exploration/exploration_projection.gd")
@@ -37,6 +42,7 @@ var _room_id := ""
 var _last_door := ""
 var _exited := ""
 var _foe := AnimatedSprite2D.new()
+var _foe_alert := false
 var _pending := false
 var _dark := false
 var _brightness := 1.0
@@ -113,9 +119,12 @@ func _present_expedition(room_id: String, exits: Array, data: Dictionary) -> Err
 	if entered:
 		_last_door = ""
 		player.position = _entry_position(room)
-	_foe.position = _tile_center(room["spawn"])
-	_foe.visible = data["feature"] == "encounter"
-	if _foe.visible:
+	var engaged: bool = data["feature"] == "encounter" and "approach" in data["actions"]
+	if entered or not _foe.visible:
+		_foe.position = _tile_center(room["spawn"])
+		_foe_alert = false
+	_foe.visible = engaged
+	if engaged and not _foe_alert:
 		_foe.play(&"idle")
 	_room_id = room_id
 	_template = data["room_template"]
@@ -208,7 +217,38 @@ func _physics_process(delta: float) -> void:
 			facing = "down" if direction.y > 0.0 else "up"
 		sprite.play(StringName(("run_" if running else "walk_") + facing))
 	_update_camera()
+	_update_foe(delta)
 	_check_door()
+
+
+## The foe sees the party inside the party's own light, then chases. Touching decides who strikes first.
+func _update_foe(delta: float) -> void:
+	if not _foe.visible or _pending:
+		return
+	var distance := player.position.distance_to(_foe.position)
+	if Input.is_action_just_pressed("strike") and distance <= STRIKE_REACH:
+		_engage("party")
+		return
+	var sight: float = LIGHT_PROFILES.get(_light_band, Vector4(0, 0, 120.0, 0)).z + 16.0
+	_foe_alert = _foe_alert or distance <= sight
+	if not _foe_alert:
+		return
+	if distance <= CAUGHT_REACH:
+		_engage("enemy")
+		return
+	var step := (player.position - _foe.position).normalized() * FOE_SPEED * delta
+	for axis: Vector2 in [Vector2(step.x, 0), Vector2(0, step.y)]:
+		if _can_walk(_foe.position + axis):
+			_foe.position += axis
+	_foe.flip_h = false
+	_foe.play(&"walk_left" if step.x < 0.0 else &"walk_right")
+
+
+func _engage(initiative: String) -> void:
+	_pending = true
+	_foe.play(&"attack")
+	sprite.play(&"idle")
+	encounter_requested.emit(initiative)
 
 
 func _repaint() -> void:
