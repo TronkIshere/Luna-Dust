@@ -145,3 +145,22 @@ The owner asked Claude to run all of P6 end to end without supervision, and rule
   - a change would break C-1…C-14 or a decided D-row;
   - real money, a public release or an external publication is involved;
   - two upstream decisions contradict each other.
+
+## 12. Tools and skills
+
+Each P6 issue lists its skills under **Implementation guidance → Skills**. These rules apply to all of them.
+
+| Tool | Where | Use |
+|------|-------|-----|
+| `pxl-pixel-art` ([pxl](https://github.com/crsolver/claude-pxl), MIT) | `~/.claude/skills/pxl-pixel-art`, Node ≥ 22.18 | All pixel art. Sources live in `art/src/**/*.px.js`, are built to PNG and sheet JSON, and the `out/_preview` images are read back before every commit. `pxl serve` gives a live view. |
+| Claude Code Game Studios ([CCGS](https://github.com/Donchitos/Claude-Code-Game-Studios) 1.3.0, MIT) | skills in `~/.claude/skills`; agents, docs, engines and scripts in `.claude/`; `project.yaml` | Design, art-spec, UX, narrative, level, audio, balance, audit and QA skills, as listed per issue. `project.yaml` sets `automation: autonomous` and `rigor: minimal` (solo review, no director-agent gates). The CCGS `settings.json`, hook registration and rules are **not** enabled. |
+| `ponytail:ponytail-review` or `/code-review` | plugin | Review of every code PR before the squash merge. Its output is the AI-assisted review of §11 item 2. |
+| `run` | built-in | Launch the Godot build for captures (Godot 4.7.2 at `D:\Games\Godot`). |
+| context7 MCP | MCP | Current Godot and Spring Boot API documentation before using an API. |
+
+1. **The repository wins.** A studio skill writes to the path the issue names, never to its default `design/` or `production/` tree. The studio's story pipeline (`/create-epics`, `/create-stories`, `/sprint-plan`, `/dev-story`, `/story-readiness`) is not used: GitHub issues and §M replace it.
+2. **Never unattended:** `/gate-check`, `/setup-engine` (Godot 4.7.2 is already pinned), `/hotfix`, `/day-one-patch`, `/start`, `/brainstorm` and `/prototype`. These always ask the user or change project-wide settings.
+3. **Decision logs.** Copy each logged decision of an autonomous skill into the issue's §M under "Decisions made".
+4. **Team skills** (`/team-*`) spawn CCGS agents. Use them only where an issue lists them, to keep the run's cost in check.
+5. **Audio.** Procedural SFX tools are committed under `tools/audio/`. Library music and ambience are CC0 or CC-BY only, with each licence in the credits.
+6. **Validation.** `python scripts/ci/validate_local.py`. If its Docker step hangs, mark it BLOCKED and run `--godot-only`. One 2-hour soak after a fix is enough.

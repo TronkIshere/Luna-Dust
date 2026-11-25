@@ -99,8 +99,10 @@ Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the p
 6. Read §M ("Final interfaces and contracts") of **every** upstream context document in §D and list the interfaces being joined (§F).
 7. Create the short-lived `integration/...` branch from `master` (all upstream PRs must already be merged).
 8. Write the combined end-to-end tests first; then wire the components. Fix defects in the owning area via small PRs that reference this issue. Merge only when the combined AC pass on the integrated build.
-9. Run the checks in §J and `python scripts/planning/issue_context.py check --issue 114 --offline`. Build/test commands for code are defined by #5 and the phase foundations; record the exact commands you used in §M (do not invent them).
-10. Update §M (work completed, files, tests, AC status, final interfaces, downstream implications), then open the PR: `gh pr create --base master --title "[P6-INT-02] …" --body "Closes #114 …"` with AC evidence; request ≥ 1 review. Do not merge your own unreviewed PR.
+9. Issue guidance: **Skills:** `/regression-suite`, `/security-audit`
+10. Issue guidance: Skill rules for this phase: P6 plan §12.
+11. Run the checks in §J and `python scripts/planning/issue_context.py check --issue 114 --offline`. Build/test commands for code are defined by #5 and the phase foundations; record the exact commands you used in §M (do not invent them).
+12. Update §M (work completed, files, tests, AC status, final interfaces, downstream implications), then open the PR: `gh pr create --base master --title "[P6-INT-02] …" --body "Closes #114 …"` with AC evidence; request ≥ 1 review. Do not merge your own unreviewed PR.
 
 ## H. Files and expected changes
 

@@ -118,6 +118,7 @@ Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the p
 - **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Paths named by the issue:**
   - `docs/planning/PHASE_STATUS.md` — EXISTS
+  - `scripts/planning/issue_context.py` — EXISTS
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
 - **Known defects / limitations:** none recorded. Add them in §M.
 
@@ -149,8 +150,10 @@ Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the p
 5. Create the branch only when Ready: `git switch -c docs/102-p6-gate-entry origin/master`. Record status `IN PROGRESS`, date and branch in §M.
 6. For each AC, collect an evidence link (merged PR, report, CI run, decision record). An issue being closed is **not** evidence by itself.
 7. Record pass/fail per criterion in PHASE_STATUS.md (date + links). If any criterion fails, leave the gate open and comment what is missing.
-8. Run the checks in §J and `python scripts/planning/issue_context.py check --issue 102 --offline`. Build/test commands for code are defined by #5 and the phase foundations; record the exact commands you used in §M (do not invent them).
-9. Update §M (work completed, files, tests, AC status, final interfaces, downstream implications), then open the PR: `gh pr create --base master --title "[P6-GATE-ENTRY] …" --body "Closes #102 …"` with AC evidence; request ≥ 1 review. Do not merge your own unreviewed PR.
+8. Issue guidance: **Skills:** `/content-audit` and `python scripts/planning/issue_context.py check`. Do not run `/gate-check` unattended: it always asks the user.
+9. Issue guidance: Skill rules for this phase: P6 plan §12.
+10. Run the checks in §J and `python scripts/planning/issue_context.py check --issue 102 --offline`. Build/test commands for code are defined by #5 and the phase foundations; record the exact commands you used in §M (do not invent them).
+11. Update §M (work completed, files, tests, AC status, final interfaces, downstream implications), then open the PR: `gh pr create --base master --title "[P6-GATE-ENTRY] …" --body "Closes #102 …"` with AC evidence; request ≥ 1 review. Do not merge your own unreviewed PR.
 
 ## H. Files and expected changes
 

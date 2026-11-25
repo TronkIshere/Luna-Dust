@@ -105,8 +105,10 @@ Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the p
 6. **Owner-only decision.** Claude may prepare an options/consequences summary from the referenced documents but must never infer, propose as final, or record a decision the owner has not stated.
 7. Record the owner's stated decision verbatim with date and role in OPEN_QUESTIONS_AND_DECISIONS.md via a docs PR; list affected downstream issues in §M.
 8. Issue guidance: Product rulings and the asset plan: `docs/CANTO_I_PRODUCTION_SPEC.md`.
-9. Run the checks in §J and `python scripts/planning/issue_context.py check --issue 101 --offline`. Build/test commands for code are defined by #5 and the phase foundations; record the exact commands you used in §M (do not invent them).
-10. Update §M (work completed, files, tests, AC status, final interfaces, downstream implications), then open the PR: `gh pr create --base master --title "[P6-DEC-32] …" --body "Closes #101 …"` with AC evidence; request ≥ 1 review. Do not merge your own unreviewed PR.
+9. Issue guidance: **Skills:** `anthropic-skills:docx` to read the .docx with its tables intact, `/consistency-check` to find every place the errata touch
+10. Issue guidance: Skill rules for this phase: P6 plan §12.
+11. Run the checks in §J and `python scripts/planning/issue_context.py check --issue 101 --offline`. Build/test commands for code are defined by #5 and the phase foundations; record the exact commands you used in §M (do not invent them).
+12. Update §M (work completed, files, tests, AC status, final interfaces, downstream implications), then open the PR: `gh pr create --base master --title "[P6-DEC-32] …" --body "Closes #101 …"` with AC evidence; request ≥ 1 review. Do not merge your own unreviewed PR.
 
 ## H. Files and expected changes
 

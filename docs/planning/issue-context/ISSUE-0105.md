@@ -101,6 +101,7 @@ Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the p
 - **Expected locations (PLANNED, illustrative until the architecture baseline #37):** rules module (location per ADR-01: a Java module under `server/`, Godot scripts under `game/`, or both); `tools/sim/` (simulator, P3).
 - **Paths named by the issue:**
   - `docs/CANTO_I_PRODUCTION_SPEC.md` — EXISTS
+  - `tools/sim/run.py` — EXISTS
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
 - **Known defects / limitations:** none recorded. Add them in §M.
 
@@ -138,8 +139,10 @@ Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the p
 7. Implement only the **Included** scope (§B). Out-of-scope discoveries become new issues.
 8. Write the tests named in §I/§J with the code; run them locally, then in CI.
 9. Issue guidance: Product rulings and the asset plan: `docs/CANTO_I_PRODUCTION_SPEC.md`.
-10. Run the checks in §J and `python scripts/planning/issue_context.py check --issue 105 --offline`. Build/test commands for code are defined by #5 and the phase foundations; record the exact commands you used in §M (do not invent them).
-11. Update §M (work completed, files, tests, AC status, final interfaces, downstream implications), then open the PR: `gh pr create --base master --title "[P6-RL-01] …" --body "Closes #105 …"` with AC evidence; request ≥ 1 review. Do not merge your own unreviewed PR.
+10. Issue guidance: **Skills:** `/design-system` for each class and skill spec, `/team-combat`, `/balance-check` with the simulator (`tools/sim/run.py`), `ponytail:ponytail-review` before merge
+11. Issue guidance: Skill rules for this phase: P6 plan §12.
+12. Run the checks in §J and `python scripts/planning/issue_context.py check --issue 105 --offline`. Build/test commands for code are defined by #5 and the phase foundations; record the exact commands you used in §M (do not invent them).
+13. Update §M (work completed, files, tests, AC status, final interfaces, downstream implications), then open the PR: `gh pr create --base master --title "[P6-RL-01] …" --body "Closes #105 …"` with AC evidence; request ≥ 1 review. Do not merge your own unreviewed PR.
 
 ## H. Files and expected changes
 

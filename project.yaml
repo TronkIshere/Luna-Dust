@@ -1,0 +1,44 @@
+# Claude Code Game Studios configuration (framework 1.3.0, MIT, see .claude/CCGS-LICENSE).
+# Only the parts the studio skills read are installed: .claude/{agents,docs,engines,scripts,hooks}.
+# The studio's settings.json, hooks registration and rules are NOT enabled: this repository's own
+# workflow (docs/planning/execution/, issue-context §M, GitHub issues) stays the source of truth.
+# Skill outputs go to the paths each GitHub issue names, not to the studio's default design/ tree.
+schema_version: 1
+
+framework:
+  version: "1.3.0"
+  last_upgraded: "2026-11-26"
+
+project:
+  name: "Luna Dust"
+  genre: "Dark fantasy turn-based tactical RPG"
+  stage: Production
+  kind: game
+  goal: sell
+
+modes:
+  rigor: minimal             # solo review: no director-agent gates; the repo's own review rules apply
+  automation: autonomous     # owner delegation for the unattended P6 run (docs/planning/phases/P6_CANTO_I_PRODUCTION.md §11)
+  automation_always_ask: []  # the delegation's stop conditions replace the studio's always-ask list
+
+platform:
+  multiplayer: true
+  online: true
+  targets: [PC]
+  primary_input: "Keyboard/Mouse"
+  gamepad_support: "Full"
+  touch_support: "None"
+
+engine:
+  name: "Godot"
+  version: "4.7"
+  language: "GDScript"
+  code_root: "game/src"
+  test_root: "game/tests"
+
+accessibility:
+  target: standard
+
+commands:
+  test: "python scripts/ci/validate_local.py --godot-only"
+  run: "godot --path game --windowed --resolution 1280x720"

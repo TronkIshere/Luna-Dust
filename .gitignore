@@ -4,3 +4,7 @@
 
 # Maven build output (server/, ADR-08)
 target/
+
+# Claude Code worktrees (local only)
+/.claude/worktrees/
+/project.local.yaml

@@ -1,3 +1,6 @@
 /content/v1/*.json text eol=lf
 /content/p3/*.json text eol=lf
 /server/mvnw text eol=lf
+
+# CCGS shell scripts must keep LF endings for bash on Windows
+.claude/**/*.sh text eol=lf

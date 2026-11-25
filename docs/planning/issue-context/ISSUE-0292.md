@@ -122,8 +122,10 @@ Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the p
 7. Implement only the **Included** scope (§B). Out-of-scope discoveries become new issues.
 8. Write the tests named in §I/§J with the code; run them locally, then in CI.
 9. Issue guidance: Product rulings and the asset plan: `docs/CANTO_I_PRODUCTION_SPEC.md`.
-10. Run the checks in §J and `python scripts/planning/issue_context.py check --issue 292 --offline`. Build/test commands for code are defined by #5 and the phase foundations; record the exact commands you used in §M (do not invent them).
-11. Update §M (work completed, files, tests, AC status, final interfaces, downstream implications), then open the PR: `gh pr create --base master --title "[P6-ART-00] …" --body "Closes #292 …"` with AC evidence; request ≥ 1 review. Do not merge your own unreviewed PR.
+10. Issue guidance: **Skills:** `/art-bible` (write to `docs/ART_BIBLE.md`), `pxl-pixel-art` for the slice, `/asset-audit` to shape the validator
+11. Issue guidance: Skill rules for this phase: P6 plan §12.
+12. Run the checks in §J and `python scripts/planning/issue_context.py check --issue 292 --offline`. Build/test commands for code are defined by #5 and the phase foundations; record the exact commands you used in §M (do not invent them).
+13. Update §M (work completed, files, tests, AC status, final interfaces, downstream implications), then open the PR: `gh pr create --base master --title "[P6-ART-00] …" --body "Closes #292 …"` with AC evidence; request ≥ 1 review. Do not merge your own unreviewed PR.
 
 ## H. Files and expected changes
 
