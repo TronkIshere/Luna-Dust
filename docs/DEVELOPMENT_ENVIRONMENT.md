@@ -1,13 +1,13 @@
 # Development Environment
 
 > Issue: [#4](https://github.com/TronkIshere/Luna-Dust/issues/4) `P0-ENV-02` · Phase P0 · Context: [ISSUE-0004.md](planning/issue-context/ISSUE-0004.md)
-> Local development only. This guide sets up the tools P1 experiments need. It contains no deployment, staging or production configuration.
+> Local development only. This guide sets up the tools P1 experiments need and the P5 backend service with its local staging (§4.7). It contains no hosted deployment or production configuration.
 
 ## 1. Scope and constraints
 
 - **Tools:** Godot 4.x (client engine, C-5), a Java LTS JDK (backend language, C-13), PostgreSQL in Docker, and the Solana CLI with a local test validator.
 - **Not decided here:**
-  - **Java framework and build tool:** ADR-08. The hello-world check uses only `javac`/`java`. No build tool is documented, not even provisionally.
+  - **Java framework and build tool:** decided by [ADR-08](planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-08-decision-and-evidence): Spring Boot and Maven. The hello-world check and the prototype runtime still use only `javac`/`java`; the backend service builds with the Maven Wrapper (§4.7).
   - **Godot client language:** ADR-02. Only the **standard** Godot edition is installed. The .NET edition is installed only if the ADR-02 evaluation (#31) asks for it.
 - **Blockchain boundary:**
   - Solana is used only through a **local** `solana-test-validator`, for P1 spikes.
@@ -25,6 +25,8 @@ Versions were checked against the official release sources on the date shown. Ch
 | JDK | **Eclipse Temurin 25.0.5.1+2** (Java 25 LTS) | HotSpot, x64 | [api.adoptium.net](https://api.adoptium.net/v3/info/available_releases): `most_recent_lts` = 25 | 2026-11-21 |
 | PostgreSQL | **18.7** (Docker image `postgres:18.7`) | Official Docker image | [hub.docker.com/_/postgres](https://hub.docker.com/_/postgres) | 2026-11-21 |
 | Docker Engine + Compose | Docker Desktop (Windows) or Docker Engine (Linux) with Compose **v2 or later** | — | [docs.docker.com](https://docs.docker.com/) | Record the installed version per machine (§5) |
+| Maven | **3.9.16**, fetched by the Maven Wrapper (`server/mvnw`) and checked against its SHA-256 | — | [repo.maven.apache.org](https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.16/) | 2026-11-25 |
+| Spring Boot | **4.1.3** (parent POM in `server/pom.xml`) | — | [repo.maven.apache.org](https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-starter-parent/) | 2026-11-25 |
 | Solana CLI (Agave) | **4.4.1** | Stable ("recommended for general adoption") | [github.com/anza-xyz/agave/releases/tag/v4.4.1](https://github.com/anza-xyz/agave/releases/tag/v4.4.1) | 2026-11-21 |
 
 Why these pins:
@@ -155,6 +157,24 @@ Run `python scripts/ci/validate_local.py --godot-only` with Godot 4.7.2 and its 
 `package_local.py --smoke-only --output <existing-package>` launches the native package three times without external Java or Godot on PATH. It verifies readiness, matching content hashes, health and a prompt error when the runtime is absent. The launcher binds to a per-process IPv4 loopback port, reports startup failures and stops its child at shutdown. E-07 timings include a different workload and remain an independent reference.
 
 Independent clean Windows/Linux verification remains open under [#209](https://github.com/TronkIshere/Luna-Dust/issues/209), per the [owner's QA disposition](https://github.com/TronkIshere/Luna-Dust/issues/54#issuecomment-7113038037).
+
+### 4.7 Backend service and local staging
+
+The backend service is a Spring Boot application in `server/service/`, built with the framework-free rules module `server/rules/` by the Maven Wrapper. Maven needs no separate install.
+
+```text
+cd server
+./mvnw -B -ntp verify                         # Windows: mvnw.cmd -B -ntp verify
+docker compose -f compose.staging.yml up -d --build
+curl http://127.0.0.1:18080/actuator/health   # {"status":"UP",...}
+docker compose -f compose.staging.yml down
+```
+
+- `verify` compiles both modules and runs the service tests: health `UP`, unknown path `404` and unsupported method `405` as `application/problem+json`, and no actuator endpoint other than health exposed.
+- **Local staging** runs the packaged image (`server/service/Dockerfile`, Temurin 25 JRE pinned by digest, non-root user) on `127.0.0.1:18080`. It is the staging environment until a hosted one is decided.
+- **Configuration:** `server/service/src/main/resources/application.yaml` holds non-secret defaults only. Override any value with an environment variable (for example `PORT` or `SERVER_PORT`). Secrets come from the environment and are never committed.
+- **Logs** are structured JSON (ECS) on the console.
+- `python scripts/ci/validate_local.py` runs all of the above as the "Backend service build, tests and staging health" step.
 
 ## 5. Verification checklist
 

@@ -148,12 +148,13 @@ Project Owner decision, 2026-11-21 ([#5](https://github.com/TronkIshere/Luna-Dus
 | link-checker unit tests | `python -m unittest discover -s scripts/ci -p "test_*.py"` |
 | docs link check | `python scripts/ci/check_links.py` (relative links and heading anchors in root `*.md`, `docs/`, `.github/`) |
 | Java rules build and golden replay | `javac` and `java` on the framework-free rules and replay test under `server/rules/` |
+| Backend service build, tests and staging health | `server/mvnw verify` (Spring Boot service tests), then `docker compose` local staging and a `GET /actuator/health` that must report `UP` ([DEVELOPMENT_ENVIRONMENT §4.7](../../DEVELOPMENT_ENVIRONMENT.md#47-backend-service-and-local-staging)) |
 | Godot foundation tests and exports | Godot 4.7.2 imports and tests `game/`, then exports Windows and Linux release builds |
 
 **Godot prerequisites:** the Godot 4.7.2 console binary (set `GODOT` or put it on `PATH`), plus the 4.7.2 export templates. Install the templates from `Godot_v4.7.2-stable_export_templates.tpz` (SHA-512 in `scripts/ci/godot-4.7.2.sha512`) by extracting its `templates/` folder to `%APPDATA%\Godot\export_templates\4.7.2.stable\` (Windows) or `~/.local/share/godot/export_templates/4.7.2.stable/` (Linux).
 
 **Godot export deferral (P0)** (Project Owner instruction, 2026-11-21). Godot 4.7.2 and its export templates are not installed on AM-1, the only registered machine. Hosted CI cannot run because of the account's billing. No other machine is registered. So, until Godot 4.7.2 and the templates are installed on AM-1:
-- A PR may merge on `python scripts/ci/validate_local.py --defer-godot`. The other four steps must PASS. The Godot step is reported **BLOCKED** and is recorded as BLOCKED in the PR and in §M, never as PASS.
+- A PR may merge on `python scripts/ci/validate_local.py --defer-godot`. The other steps must PASS. The Godot step is reported **BLOCKED** and is recorded as BLOCKED in the PR and in §M, never as PASS.
 - The deferral covers only a *missing* Godot. If Godot is installed and the step fails, it is a FAIL.
 - A PR that changes `scripts/env-check/godot-empty/` or any Godot project file cannot use the deferral.
 - The Godot placeholder project (`scripts/env-check/godot-empty/`) is delivered by [#4](https://github.com/TronkIshere/Luna-Dust/issues/4) `P0-ENV-02` (PR #147), not by #5. That PR therefore needs a real Godot run, without the deferral.

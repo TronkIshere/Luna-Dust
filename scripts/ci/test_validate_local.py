@@ -1,3 +1,4 @@
+import io
 import os
 import sys
 import unittest
@@ -38,6 +39,46 @@ class RunTest(unittest.TestCase):
         with mock.patch('builtins.print'):
             self.assertEqual(validate_local.run([('a', lambda: True), blocked]), 0)
             self.assertEqual(validate_local.run([('a', lambda: False), blocked]), 1)
+
+
+class BackendStepTest(unittest.TestCase):
+    def run_step(self, health_body, build_ok=True):
+        commands = []
+        response = mock.MagicMock(status=200)
+        response.__enter__.return_value = response  # like http.client.HTTPResponse
+        response.read.return_value = health_body.encode()
+
+        def sh(cmd):
+            commands.append(cmd)
+            return build_ok or 'verify' not in cmd
+        with mock.patch.object(validate_local, 'sh', side_effect=sh), \
+                mock.patch.object(validate_local.urllib.request, 'urlopen', return_value=response), \
+                mock.patch('builtins.print'):
+            return validate_local.backend_step(), commands
+
+    def test_healthy_staging_passes_and_is_torn_down(self):
+        ok, commands = self.run_step('{"status":"UP","groups":["liveness","readiness"]}')
+        self.assertTrue(ok)
+        self.assertEqual(commands[-1][-1], 'down')
+
+    def test_unhealthy_staging_fails_and_is_still_torn_down(self):
+        ok, commands = self.run_step('{"status":"DOWN"}')
+        self.assertFalse(ok)
+        self.assertEqual(commands[-1][-1], 'down')
+
+    def test_503_health_fails_at_once_and_is_torn_down(self):
+        error = validate_local.urllib.error.HTTPError('u', 503, 'down', {}, io.BytesIO(b'{"status":"DOWN"}'))
+        commands = []
+        with mock.patch.object(validate_local, 'sh', side_effect=lambda cmd: commands.append(cmd) or True), \
+                mock.patch.object(validate_local.urllib.request, 'urlopen', side_effect=error), \
+                mock.patch('builtins.print'):
+            self.assertFalse(validate_local.backend_step())
+        self.assertEqual(commands[-1][-1], 'down')
+
+    def test_failed_build_never_starts_staging(self):
+        ok, commands = self.run_step('{"status":"UP"}', build_ok=False)
+        self.assertFalse(ok)
+        self.assertEqual(len(commands), 1)
 
 
 if __name__ == '__main__':
