@@ -55,7 +55,15 @@ class ExpeditionController {
 
     @GetMapping("/packs/active")
     Map<String, Object> packs() {
-        return Map.of(Expeditions.PACK, Map.of("version", Integer.toString(expeditions.activeVersion())));
+        Map<String, Object> active = new java.util.TreeMap<>();
+        expeditions.activePacks().forEach((pack, version) -> active.put(pack, Map.of("version", Integer.toString(version))));
+        return active;
+    }
+
+    @PostMapping("/admin/packs/{pack}/deactivate")
+    Map<String, Object> deactivate(@AuthenticationPrincipal Jwt token, @PathVariable String pack) {
+        expeditions.deactivate(pack, account(token));
+        return packs();
     }
 
     @PostMapping("/admin/packs/{pack}/activate")

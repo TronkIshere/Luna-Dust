@@ -202,7 +202,7 @@ Synchronised from the GitHub issue:
 - **Blockers:** #96 open, #102 open
 - **Decisions made during execution:** —
 - **Downstream implications:** —
-- **Next exact action:** Add content/cantos/canto_01 manifest, scripts/ci/validate_packs.py with tests, server canto pack activate/deactivate + per-pack client gating, tests.
+- **Next exact action:** WIP committed (validator + tests pass; CantoPacks/V9/CantoPackTest written, NOT yet compiled or run). Next: run server tests (mvnw test -Dtest=CantoPackTest,PackVersionTest; Docker needed), fix, then PR.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0096.md, ISSUE-0102.md; the documents in §C
 
 ### Upstream change notices
@@ -214,3 +214,4 @@ Synchronised from the GitHub issue:
 | Date | Session summary |
 |---|---|
 | 2026-11-26 | Started under the owner's 2026-11-26 delegation (P6 plan §11). |
+| 2026-11-26 | WIP: canto1 manifest, validate_packs.py (+tests 4/4 OK), server CantoPacks + V9 migration + CantoPackTest (untested). |

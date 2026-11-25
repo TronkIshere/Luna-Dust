@@ -38,6 +38,7 @@ public class Expeditions {
     private final SequencedCommands commands;
     private final Settlements settlements;
     private final JdbcClient jdbc;
+    private final CantoPacks cantos;
     private final Map<Integer, HostedAuthority.Content> contents = new java.util.TreeMap<>();
     private final int deployedVersion;
     static final String PACK = "core";
@@ -87,12 +88,13 @@ public class Expeditions {
      * Loads the deployed pack (content root) and every archived version under {@code <archive>/core/<any>}, so logs
      * written under an earlier version replay with that version's content (ADR-04 part 2).
      */
-    public Expeditions(SequencedCommands commands, Settlements settlements, JdbcClient jdbc,
+    public Expeditions(SequencedCommands commands, Settlements settlements, JdbcClient jdbc, CantoPacks cantos,
                        @Value("${luna.content-root}") String contentRoot,
                        @Value("${luna.content-archive:}") String archive) throws IOException {
         this.commands = commands;
         this.settlements = settlements;
         this.jdbc = jdbc;
+        this.cantos = cantos;
         Path root = Path.of(contentRoot);
         deployedVersion = manifestVersion(root);
         contents.put(deployedVersion, HostedAuthority.Content.load(root));
@@ -128,22 +130,39 @@ public class Expeditions {
         if (installed == null || installed.isBlank()) {
             return;
         }
-        int client = 0;
+        Map<String, Integer> client = new java.util.HashMap<>();
         for (String entry : installed.split(",")) {
             String[] pair = entry.trim().split("=");
-            if (pair.length == 2 && pair[0].equals(PACK) && pair[1].matches("[0-9]{1,6}")) {
-                client = Integer.parseInt(pair[1]);
+            if (pair.length == 2 && pair[1].matches("[0-9]{1,6}")) {
+                client.put(pair[0], Integer.parseInt(pair[1]));
             }
         }
-        int active = activeVersion();
-        if (client < active) {
+        Map<String, Object> required = new java.util.TreeMap<>();
+        activePacks().forEach((pack, version) -> {
+            if (client.getOrDefault(pack, 0) < version) {
+                required.put(pack, Integer.toString(version));
+            }
+        });
+        if (!required.isEmpty()) {
+            // One response names every pack the client lacks: core and any active Canto pack (#104).
             throw new ApiException(HttpStatus.UPGRADE_REQUIRED, "update_required", false,
-                    "This game version is out of date. Update to continue.", Map.of("required", Map.of(PACK, Integer.toString(active))));
+                    "This game version is out of date. Update to continue.", Map.of("required", required));
         }
+    }
+
+    /** Every active pack and its version: core (always on) plus the Canto packs an admin switched on. */
+    public Map<String, Integer> activePacks() {
+        Map<String, Integer> active = new java.util.TreeMap<>(cantos.active());
+        active.put(PACK, activeVersion());
+        return active;
     }
 
     /** Activates a deployed or archived version; versions only move forward. Audited by AdminAudit. */
     public void activate(String pack, int version, long actor) {
+        if (cantos.deployed(pack)) {
+            cantos.activate(pack, version, actor);
+            return;
+        }
         if (!PACK.equals(pack) || !contents.containsKey(version)) {
             throw new ApiException(HttpStatus.NOT_FOUND, "pack_version_not_found", "This pack version is not deployed.");
         }
@@ -152,6 +171,14 @@ public class Expeditions {
         }
         jdbc.sql("INSERT INTO pack_activations (pack, version, activated_by) VALUES (?, ?, ?) ON CONFLICT DO NOTHING")
                 .params(pack, version, actor).update();
+    }
+
+    /** Switches a Canto pack off (#104). The core pack cannot be switched off. Audited by AdminAudit. */
+    public void deactivate(String pack, long actor) {
+        if (PACK.equals(pack)) {
+            throw new ApiException(HttpStatus.CONFLICT, "core_pack_required", "The core pack cannot be switched off.");
+        }
+        cantos.deactivate(pack, actor);
     }
 
     private void use(Host host, int version) {
