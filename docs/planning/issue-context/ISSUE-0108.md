@@ -2,7 +2,7 @@
 issue: 108
 key: P6-AUD-01
 schema: 1
-generated: 2026-11-20
+generated: 2026-11-26
 -->
 # Issue #108 — P6-AUD-01: execution context
 
@@ -13,29 +13,30 @@ generated: 2026-11-20
 | Field | Value |
 |---|---|
 | Issue | [#108](https://github.com/TronkIshere/Luna-Dust/issues/108) |
-| Title | [P6-AUD-01] Canto I audio and music (team-authored) on the audio-state framework |
+| Title | [P6-AUD-01] Canto I audio integration on the audio-state framework (assets from the P6-AUD-00 list) |
 | Key | `P6-AUD-01` |
 | Phase | P6 — Canto I Production ([plan](../phases/P6_CANTO_I_PRODUCTION.md)) |
 | Workstream | Audio |
 | Type | content |
 | Estimate | L (≤ 3 person-weeks) (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-11-20 (sections A–L) |
+| Context document | schema 1 · generated 2026-11-26 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
-- **Why it exists:** Music and sound are team-authored. The game exposes audio states (GDD §10).
-- **Expected result:** Audio-state integration code plus the team's music and sound delivered for Canto I.
+- **Why it exists:** GDD §10: music and ambience are state-driven. The assets come from P6-AUD-00.
+- **Expected result:** Audio-state integration plus every listed asset in the build.
 - **Contribution to the phase:** Produce the ≈1-hour Canto I on validated pack conventions plus the World Director foundation. The team owns all canonical content. Pre-production after G1 + D-34; pack-dependent work after #102.
 - **Feeds:** [#113](ISSUE-0113.md) `P6-INT-01` (integration/acceptance checkpoint).
 
 **Included**
 
-- Audio state machine (region, exploration/combat/boss, light, stress tier, Last Breath, safe room), the team's tracks and SFX
+- Audio state machine (region, exploration/combat/boss, light, stress tier, Last Breath, Break, safe room)
+- Mix buses matching the Settings sliders
 
 **Excluded**
 
-- Composing on behalf of the team
+- Making the assets (P6-AUD-00)
 
 ## C. Minimum project context
 
@@ -58,21 +59,23 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
-| #100 `P6-DEC-01` Confirm the Canto I content envelope (D-34) from G1 results and capacity | Decision dependency | The owner confirms or revises the Canto I envelope using G1 evidence and confirmed capacity. | [ISSUE-0100.md](ISSUE-0100.md) | OPEN |
+| #301 `P6-AUD-00` Canto I audio list — every music, ambience and sound effect needed, kept current as production proceeds | Hard dependency | A complete, prioritised audio list with a producer and status for every entry. | [ISSUE-0301.md](ISSUE-0301.md) | OPEN |
 
-#### #100 `P6-DEC-01`
+#### #301 `P6-AUD-00`
 
-- **Why required:** A recorded decision fixes the direction this issue implements.
-- **Outputs needed:** D-34 updated, with the asset budget
-- **Decisions/contracts it establishes:** The owner's recorded decision and its consequences.
-- **Check before starting:** #100 is CLOSED with accepted evidence; [ISSUE-0100.md](ISSUE-0100.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
+- **Why required:** Produces an output this issue builds on.
+- **Outputs needed:** This issue's list, mirrored to docs/AUDIO_LIST.md at closure
+- **Decisions/contracts it establishes:** Final interfaces and contracts recorded in its context §M, plus its merged code.
+- **Check before starting:** #301 is CLOSED with accepted evidence; [ISSUE-0301.md](ISSUE-0301.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
 
 ## E. Current technical state
 
-Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
-- **Repository:** no game code, Godot project, Java service, content files, contracts or CI exist yet; only `README.md`, `docs/` and `scripts/planning/`.
+- **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Expected locations (PLANNED, illustrative until the architecture baseline #37):** `game/assets/cantos/canto_NN/`, `content/cantos/canto_NN/`.
+- **Paths named by the issue:**
+  - `docs/CANTO_I_PRODUCTION_SPEC.md` — EXISTS
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
 - **Known defects / limitations:** none recorded. Add them in §M.
 
@@ -96,8 +99,11 @@ Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the p
 5. Create the branch only when Ready: `git switch -c feature/108-p6-aud-01 origin/master`. Record status `IN PROGRESS`, date and branch in §M.
 6. **Team-authored content.** Claude must not create canonical story, characters, dialogue, music or final art. Claude may help with integration, validation tooling or checklists only when the content owner asks.
 7. Track delivery against the confirmed budget/plan; run the content validation named in §J.
-8. Run the checks in §J and `python scripts/planning/issue_context.py check --issue 108 --offline`. Build/test commands for code are defined by #5 and the phase foundations; record the exact commands you used in §M (do not invent them).
-9. Update §M (work completed, files, tests, AC status, final interfaces, downstream implications), then open the PR: `gh pr create --base master --title "[P6-AUD-01] …" --body "Closes #108 …"` with AC evidence; request ≥ 1 review. Do not merge your own unreviewed PR.
+8. Issue guidance: Product rulings and the asset plan: `docs/CANTO_I_PRODUCTION_SPEC.md`.
+9. Issue guidance: **Skills:** `/team-audio` for the integration plan and mix review
+10. Issue guidance: Skill rules for this phase: P6 plan §12.
+11. Run the checks in §J and `python scripts/planning/issue_context.py check --issue 108 --offline`. Build/test commands for code are defined by #5 and the phase foundations; record the exact commands you used in §M (do not invent them).
+12. Update §M (work completed, files, tests, AC status, final interfaces, downstream implications), then open the PR: `gh pr create --base master --title "[P6-AUD-01] …" --body "Closes #108 …"` with AC evidence; request ≥ 1 review. Do not merge your own unreviewed PR.
 
 ## H. Files and expected changes
 
@@ -117,8 +123,7 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 |---|---|---|---|---|
 | 1 | Every audio state transition is triggered in a test scene (checklist) | Checklist run | Completed checklist attached (who, when, result per item) | Every checklist item passes or has an accepted, recorded exception |
 | 2 | Distinct intent audio cues exist for each intent type (accessibility) | Reviewer verification | Evidence link in the issue (PR, run, document or comment) | The reviewer confirms the criterion holds exactly as worded |
-| 3 | The audio lead signs off on the mix in the integrated build | Review / sign-off by the named role | Linked review or comment from that role | An explicit approval from the named role (not the implementer) |
-| 4 | Content authored by the team's named content owners. Sign-off recorded. | Review / sign-off by the named role | Linked review or comment from that role | An explicit approval from the named role (not the implementer) |
+| 3 | Mix captured in the integrated build; self-review recorded against the spec checklist; owner review batched at #116 (delegation, P6 plan §11) | Visual capture | Screenshots/captures attached to the PR | Captures cover every case named in the criterion |
 
 ## J. Test and validation strategy
 
@@ -130,12 +135,12 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#100](ISSUE-0100.md) `P6-DEC-01` (OPEN)
+- **Hard blockers:** [#301](ISSUE-0301.md) `P6-AUD-00` (OPEN)
 - **Soft dependencies:** none
-- **Can run in parallel with:** [#107](ISSUE-0107.md) `P6-ART-01`, [#109](ISSUE-0109.md) `P6-NAR-02`
+- **Can run in parallel with:** —
 - **Integration point:** [#113](ISSUE-0113.md) `P6-INT-01`
 - **Downstream consumers (wait for this issue):** [#113](ISSUE-0113.md) `P6-INT-01`
-- **Readiness at generation:** NOT READY — 1 hard prerequisite(s) open: #100.
+- **Readiness at generation:** NOT READY — 1 hard prerequisite(s) open: #301.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done
@@ -149,7 +154,6 @@ Synchronised from the GitHub issue:
 - [ ] Documentation updated: none
 - [ ] Integration requirements satisfied (see Dependencies → Integration checkpoint)
 - [ ] Issues listed under **Blocks** are notified with a comment when this issue is accepted
-- [ ] Creative ownership respected: no canonical content created outside the team's owners
 - [ ] Context document §M updated with the final state (PR, merged commit, tests, final interfaces, downstream implications): `docs/planning/issue-context/ISSUE-0108.md`
 
 ## M. Execution and handoff state

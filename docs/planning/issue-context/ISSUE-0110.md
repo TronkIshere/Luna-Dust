@@ -2,7 +2,7 @@
 issue: 110
 key: P6-GD-01
 schema: 1
-generated: 2026-11-20
+generated: 2026-11-26
 -->
 # Issue #110 — P6-GD-01: execution context
 
@@ -13,29 +13,31 @@ generated: 2026-11-20
 | Field | Value |
 |---|---|
 | Issue | [#110](https://github.com/TronkIshere/Luna-Dust/issues/110) |
-| Title | [P6-GD-01] Onboarding/tutorial flow and accessibility v1 |
+| Title | [P6-GD-01] Prologue Z0–Z5 playable flow, tutorial hints G1–G18, guild naming and accessibility v1 |
 | Key | `P6-GD-01` |
 | Phase | P6 — Canto I Production ([plan](../phases/P6_CANTO_I_PRODUCTION.md)) |
 | Workstream | Godot client |
 | Type | implementation |
-| Estimate | M (≤ 1.5 person-weeks) (provisional until OQ-32) |
+| Estimate | L (≤ 3 person-weeks) (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-11-20 (sections A–L) |
+| Context document | schema 1 · generated 2026-11-26 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
-- **Why it exists:** Canto I must be playable by new players without help. GDD §10 accessibility options.
-- **Expected result:** A tutorial woven into the first expedition, and the accessibility v1 options.
+- **Why it exists:** Lore XVIII specifies the 12–15 minute prologue: events T01–T15, hints G1–G18, flags FLAG_WOKE…FLAG_GUILD_NAMED, three teaching fights and the guild naming at the fireplace.
+- **Expected result:** A new player finishes the prologue without help and names a guild.
 - **Contribution to the phase:** Produce the ≈1-hour Canto I on validated pack conventions plus the World Director foundation. The team owns all canonical content. Pre-production after G1 + D-34; pack-dependent work after #102.
 - **Feeds:** [#113](ISSUE-0113.md) `P6-INT-01` (integration/acceptance checkpoint).
 
 **Included**
 
-- First-expedition teaching beats, accessibility options (distortion off, flicker reduction, colour-blind status icons, text size, remapping)
+- Prologue flow, hints (can be turned off), journal, no permanent death in the prologue
+- Guild name (3–24 characters, Vietnamese allowed, unique on the server, profanity filter, one rename per 24 hours) and emblem from the faction palette
+- Accessibility v1: distortion off, flicker reduction, colour-blind status icons, text size, remapping
 
 **Excluded**
 
-- Story content of the tutorial (team-owned text)
+- Story text (P6-NAR-02)
 
 ## C. Minimum project context
 
@@ -49,10 +51,6 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 - Workflow, branches, PR and merge rules: [GITHUB_WORKFLOW.md](../execution/GITHUB_WORKFLOW.md). Merge safety is process-enforced (no branch protection on this plan).
 - No invented people: owners are roles until #1 (OQ-32) records the team.
 
-**Authoritative documents referenced by this issue** (read only the named sections):
-
-- [docs/GAME_DESIGN_DOCUMENT.md](../../GAME_DESIGN_DOCUMENT.md) — §10
-
 ## D. Prerequisites and upstream context
 
 **Direct hard prerequisites** (native GitHub "blocked by"; all must be closed **and accepted** before work starts):
@@ -60,6 +58,8 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
 | #102 `P6-GATE-ENTRY` P6 entry check — G1 passed, online loop and pack conventions validated, decisions recorded | Phase gate | Verify the P6 entry criteria before any production work starts. | [ISSUE-0102.md](ISSUE-0102.md) | OPEN |
+| #105 `P6-RL-01` Canto I classes and skills in the authoritative rules — five classes, 6–7 rank-restricted skills each, prologue and guest kits | Hard dependency | All Canto I classes, skills and prologue kits run in the Java rules with balance evidence. | [ISSUE-0105.md](ISSUE-0105.md) | OPEN |
+| #106 `P6-LD-01` Prologue Z0–Z5 and Sanctuary layout — maps, triggers, guild hall, trade and bounty board placement | Hard dependency | Playable prologue maps and the shared Sanctuary town. | [ISSUE-0106.md](ISSUE-0106.md) | OPEN |
 
 #### #102 `P6-GATE-ENTRY`
 
@@ -68,11 +68,27 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 - **Decisions/contracts it establishes:** Phase exit evidence and every decision/contract recorded during that phase.
 - **Check before starting:** #102 is CLOSED with accepted evidence; [ISSUE-0102.md](ISSUE-0102.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
 
+#### #105 `P6-RL-01`
+
+- **Why required:** Produces an output this issue builds on.
+- **Outputs needed:** Class and skill content in the Canto I pack, rules and tests
+- **Decisions/contracts it establishes:** Final interfaces and contracts recorded in its context §M, plus its merged code.
+- **Check before starting:** #105 is CLOSED with accepted evidence; [ISSUE-0105.md](ISSUE-0105.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
+
+#### #106 `P6-LD-01`
+
+- **Why required:** Produces an output this issue builds on.
+- **Outputs needed:** Prologue and Sanctuary map content in the Canto I pack
+- **Decisions/contracts it establishes:** Final interfaces and contracts recorded in its context §M, plus its merged code.
+- **Check before starting:** #106 is CLOSED with accepted evidence; [ISSUE-0106.md](ISSUE-0106.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
+
 **Inherited upstream context** (transitive; read §M of these only for the decisions/interfaces named — do not re-read the whole tree):
 
 - [#30](ISSUE-0030.md) `P1-ADR-01` — ADR-01: the recorded decision constrains this issue.
 - [#31](ISSUE-0031.md) `P1-ADR-02` — ADR-02: the recorded decision constrains this issue.
 - [#32](ISSUE-0032.md) `P1-ADR-03` — ADR-03: the recorded decision constrains this issue.
+- [#77](ISSUE-0077.md) `P4-DEC-01` — G1: the recorded decision constrains this issue.
+- [#78](ISSUE-0078.md) `P4-GATE-01` — G1: the recorded decision constrains this issue.
 - [#92](ISSUE-0092.md) `P5-GD-01` — same workstream (GD): reuse its interfaces/findings; do not re-derive them.
 - [#67](ISSUE-0067.md) `P3-GD-04` — same workstream (GD): reuse its interfaces/findings; do not re-derive them.
 - [#65](ISSUE-0065.md) `P3-GD-03` — same workstream (GD): reuse its interfaces/findings; do not re-derive them.
@@ -81,23 +97,24 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 ## E. Current technical state
 
-Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
-- **Repository:** no game code, Godot project, Java service, content files, contracts or CI exist yet; only `README.md`, `docs/` and `scripts/planning/`.
+- **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Expected locations (PLANNED, illustrative until the architecture baseline #37):** `game/` (Godot project: `assets/`, `scenes/`, `src/`).
+- **Paths named by the issue:**
+  - `docs/CANTO_I_PRODUCTION_SPEC.md` — EXISTS
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
 - **Known defects / limitations:** none recorded. Add them in §M.
-- **Unresolved questions:** ADR-01, ADR-02, ADR-03 (see §F).
 
 ## F. Architecture and contracts
 
 | Decision | Topic | Decision issue(s) | Status at generation | Relation to this issue |
 |---|---|---|---|---|
-| ADR-01 | Rules execution boundary (A: Java-authoritative + thin client; B: Godot logic + Java validation with shared spec and conformance vectors; C: A + non-authoritative preview mirror) | [#30](ISSUE-0030.md) `P1-ADR-01` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-| ADR-02 | Godot client language(s): GDScript / C# | [#31](ISSUE-0031.md) `P1-ADR-02` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-| ADR-03 | Client/server contract: commands, events, state, previews (v0 in P1, then change notes) | [#32](ISSUE-0032.md) `P1-ADR-03` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-
-**Implementation is blocked until ADR-01, ADR-02, ADR-03 are decided.** Proposals in the docs are not approvals.
+| ADR-01 | Rules execution boundary (A: Java-authoritative + thin client; B: Godot logic + Java validation with shared spec and conformance vectors; C: A + non-authoritative preview mirror) | [#30](ISSUE-0030.md) `P1-ADR-01` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
+| ADR-02 | Godot client language(s): GDScript / C# | [#31](ISSUE-0031.md) `P1-ADR-02` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
+| ADR-03 | Client/server contract: commands, events, state, previews (v0 in P1, then change notes) | [#32](ISSUE-0032.md) `P1-ADR-03` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
+| G1 | owner decision / gate | [#77](ISSUE-0077.md) `P4-DEC-01` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
+| G1 | owner decision / gate | [#78](ISSUE-0078.md) `P4-GATE-01` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
 
 **Rule:** a status of OPEN means *no option is approved*. Never treat a proposal, recommendation or this table as a decision; read the decision record in [ARCHITECTURE_DECISIONS_TO_RESOLVE.md](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md) / [OPEN_QUESTIONS_AND_DECISIONS.md](../../OPEN_QUESTIONS_AND_DECISIONS.md).
 
@@ -123,15 +140,18 @@ Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the p
 6. Confirm the contracts in §F exist on `master` and match what this issue needs (`contracts/`, content schemas, APIs). If one is missing or contradicts §D, stop and record it (change note or new issue) instead of inventing it.
 7. Implement only the **Included** scope (§B). Out-of-scope discoveries become new issues.
 8. Write the tests named in §I/§J with the code; run them locally, then in CI.
-9. Run the checks in §J and `python scripts/planning/issue_context.py check --issue 110 --offline`. Build/test commands for code are defined by #5 and the phase foundations; record the exact commands you used in §M (do not invent them).
-10. Update §M (work completed, files, tests, AC status, final interfaces, downstream implications), then open the PR: `gh pr create --base master --title "[P6-GD-01] …" --body "Closes #110 …"` with AC evidence; request ≥ 1 review. Do not merge your own unreviewed PR.
+9. Issue guidance: Product rulings and the asset plan: `docs/CANTO_I_PRODUCTION_SPEC.md`.
+10. Issue guidance: **Skills:** `/ux-design` for the prologue onboarding flow, `/playtest-report` for the labelled machine runs, `run` to drive the build, `ponytail:ponytail-review` before merge
+11. Issue guidance: Skill rules for this phase: P6 plan §12.
+12. Run the checks in §J and `python scripts/planning/issue_context.py check --issue 110 --offline`. Build/test commands for code are defined by #5 and the phase foundations; record the exact commands you used in §M (do not invent them).
+13. Update §M (work completed, files, tests, AC status, final interfaces, downstream implications), then open the PR: `gh pr create --base master --title "[P6-GD-01] …" --body "Closes #110 …"` with AC evidence; request ≥ 1 review. Do not merge your own unreviewed PR.
 
 ## H. Files and expected changes
 
 Expectations, not permission: follow the actual repository structure if it has evolved, and record deviations in §M.
 
-- **Inspect:** this document; the prerequisite context documents in §D; `docs/GAME_DESIGN_DOCUMENT.md`.
-- **Create / deliver:** Tutorial flow + options menu
+- **Inspect:** this document; the prerequisite context documents in §D; the documents in §C.
+- **Create / deliver:** Prologue flow, guild naming, options
 - **Modify (documentation):** none required beyond §M of this document.
 - **Always update:** §M of this document (`docs/planning/issue-context/ISSUE-0110.md`).
 - **Must not modify:** `docs/archive/**` (non-authoritative history); other issues' context documents, except appending an "Upstream change notice" to a downstream §M (ISSUE_CONTEXT_WORKFLOW.md); decision status in ARCHITECTURE_DECISIONS_TO_RESOLVE.md / OPEN_QUESTIONS_AND_DECISIONS.md; shared contract areas (`contracts/`, `content/schemas/`, migrations, `BlockchainPort`, world-state/event schemas) without a change note approved by their owner.
@@ -142,29 +162,29 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 | # | Acceptance criterion (verbatim) | Verification method | Expected evidence | Pass condition |
 |---|---|---|---|---|
-| 1 | 5 new players complete the tutorial without help (notes) | Document inspection by the reviewer | Link to the merged document section (path + heading) | The merged document contains exactly what the criterion states |
-| 2 | Each accessibility option changes presentation only (state hash unchanged; test) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
-| 3 | Automated tests for the new behaviour pass in CI (link) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
-| 4 | Error cases produce documented errors rather than silent failure (tests list them) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
-| 5 | Contract compatibility verified (contract tests green) wherever a shared contract is touched | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 1 | 5 new players complete the prologue without help in 12–15 minutes (notes; machine runs labelled as such) | Manual verification on each machine | Verification checklist entry per machine/OS with tool versions and command output | Every listed machine passes every step, or the failure has a documented workaround |
+| 2 | Every dialogue choice leads to the same outcome, and a fall in any prologue fight wakes the player at Z1a with all items (test) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 3 | Guild names are filtered, unique and never empty (test) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 4 | Each accessibility option changes presentation only (state hash unchanged; test) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 5 | Automated tests for the new behaviour pass in CI (link) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
 
 ## J. Test and validation strategy
 
 - Unit tests for every new rule, formula or branch named in the AC.
 - Regression: existing suites stay green (a PR that turns a green suite red is reverted or fixed first).
 - Presentation tests: event order, skip/speed/interruption; state hash unchanged with effects/accessibility toggles.
-- **Tests/measurements named by the AC:** Each accessibility option changes presentation only (state hash unchanged; test)
+- **Tests/measurements named by the AC:** Every dialogue choice leads to the same outcome, and a fall in any prologue fight wakes the player at Z1a with all items (test) · Guild names are filtered, unique and never empty (test) · Each accessibility option changes presentation only (state hash unchanged; test)
 - **Commands:** not yet defined in the repository. CI is created by #5 `P0-ENV-03`; build/test commands arrive with #40 (Godot), #45 (rules), #82 (backend). Record the exact commands and outputs in §M.
 - **Expected artifacts:** CI run links, reports/recordings named in §I, attached to the issue or PR.
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#102](ISSUE-0102.md) `P6-GATE-ENTRY` (OPEN)
+- **Hard blockers:** [#102](ISSUE-0102.md) `P6-GATE-ENTRY` (OPEN), [#105](ISSUE-0105.md) `P6-RL-01` (OPEN), [#106](ISSUE-0106.md) `P6-LD-01` (OPEN)
 - **Soft dependencies:** none
-- **Can run in parallel with:** [#107](ISSUE-0107.md) `P6-ART-01`, [#105](ISSUE-0105.md) `P6-RL-01`
+- **Can run in parallel with:** —
 - **Integration point:** [#113](ISSUE-0113.md) `P6-INT-01`
 - **Downstream consumers (wait for this issue):** [#113](ISSUE-0113.md) `P6-INT-01`
-- **Readiness at generation:** NOT READY — 1 hard prerequisite(s) open: #102.
+- **Readiness at generation:** NOT READY — 3 hard prerequisite(s) open: #102, #105, #106.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done
@@ -178,6 +198,7 @@ Synchronised from the GitHub issue:
 - [ ] Documentation updated: none
 - [ ] Integration requirements satisfied (see Dependencies → Integration checkpoint)
 - [ ] Issues listed under **Blocks** are notified with a comment when this issue is accepted
+- [ ] New audio needs found during this work are appended to `P6-AUD-00`
 - [ ] Context document §M updated with the final state (PR, merged commit, tests, final interfaces, downstream implications): `docs/planning/issue-context/ISSUE-0110.md`
 
 ## M. Execution and handoff state

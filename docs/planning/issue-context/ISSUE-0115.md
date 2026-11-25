@@ -2,7 +2,7 @@
 issue: 115
 key: P6-QA-02
 schema: 1
-generated: 2026-11-20
+generated: 2026-11-26
 -->
 # Issue #115 — P6-QA-02: execution context
 
@@ -20,7 +20,7 @@ generated: 2026-11-20
 | Type | testing |
 | Estimate | M (≤ 1.5 person-weeks) (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-11-20 (sections A–L) |
+| Context document | schema 1 · generated 2026-11-26 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
@@ -70,9 +70,9 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 ## E. Current technical state
 
-Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
-- **Repository:** no game code, Godot project, Java service, content files, contracts or CI exist yet; only `README.md`, `docs/` and `scripts/planning/`.
+- **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Paths named by the issue:**
   - `docs/planning/phases/evidence/P6_PLAYTHROUGH.md` — PLANNED (not yet created)
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
@@ -98,8 +98,10 @@ Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the p
 5. Create the branch only when Ready: `git switch -c feature/115-p6-qa-02 origin/master`. Record status `IN PROGRESS`, date and branch in §M.
 6. Write the test plan from the AC thresholds **before** executing (cases, data, environment, pass/fail rule).
 7. Execute, attach raw outputs, and file defects against their owning issues (this issue does not fix other issues' code).
-8. Run the checks in §J and `python scripts/planning/issue_context.py check --issue 115 --offline`. Build/test commands for code are defined by #5 and the phase foundations; record the exact commands you used in §M (do not invent them).
-9. Update §M (work completed, files, tests, AC status, final interfaces, downstream implications), then open the PR: `gh pr create --base master --title "[P6-QA-02] …" --body "Closes #115 …"` with AC evidence; request ≥ 1 review. Do not merge your own unreviewed PR.
+8. Issue guidance: **Skills:** `/team-qa`, `/playtest-report` (machine runs, labelled), `/soak-test` (one 2-hour soak only), `/perf-profile`
+9. Issue guidance: Skill rules for this phase: P6 plan §12.
+10. Run the checks in §J and `python scripts/planning/issue_context.py check --issue 115 --offline`. Build/test commands for code are defined by #5 and the phase foundations; record the exact commands you used in §M (do not invent them).
+11. Update §M (work completed, files, tests, AC status, final interfaces, downstream implications), then open the PR: `gh pr create --base master --title "[P6-QA-02] …" --body "Closes #115 …"` with AC evidence; request ≥ 1 review. Do not merge your own unreviewed PR.
 
 ## H. Files and expected changes
 

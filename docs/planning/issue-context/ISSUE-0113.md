@@ -2,7 +2,7 @@
 issue: 113
 key: P6-INT-01
 schema: 1
-generated: 2026-11-20
+generated: 2026-11-26
 -->
 # Issue #113 — P6-INT-01: execution context
 
@@ -20,7 +20,7 @@ generated: 2026-11-20
 | Type | integration |
 | Estimate | L (≤ 3 person-weeks) (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-11-20 (sections A–L) |
+| Context document | schema 1 · generated 2026-11-26 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
@@ -31,6 +31,7 @@ generated: 2026-11-20
 
 **Included**
 
+- Integrate production Canto I content with the P5 solo and optional online social flows.
 - Integration defects across content streams
 
 **Excluded**
@@ -51,31 +52,48 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
-| #105 `P6-RL-01` Canto I systems content in the authoritative rules — enemies, mini-boss, boss mechanics, equipment set | Integration dependency | Mechanics and data for the Canto I enemies, bosses and items. | [ISSUE-0105.md](ISSUE-0105.md) | OPEN |
-| #106 `P6-LD-01` Canto I level and encounter design — region room chunks, set pieces, encounter placement | Integration dependency | The playable region layout and encounters, built from the team's plan. | [ISSUE-0106.md](ISSUE-0106.md) | OPEN |
-| #107 `P6-ART-01` Canto I art and animation production (per the confirmed asset budget) | Integration dependency | All Canto I sprites, tiles, portraits and animations delivered through the P2 pipeline. | [ISSUE-0107.md](ISSUE-0107.md) | OPEN |
-| #108 `P6-AUD-01` Canto I audio and music (team-authored) on the audio-state framework | Integration dependency | Audio-state integration code plus the team's music and sound delivered for Canto I. | [ISSUE-0108.md](ISSUE-0108.md) | OPEN |
-| #109 `P6-NAR-02` Canto I narrative and dialogue implementation (team-authored text, tool per OQ-41) | Integration dependency | All Canto I dialogue, readables and quest steps present as data and referenced by ID. | [ISSUE-0109.md](ISSUE-0109.md) | OPEN |
-| #110 `P6-GD-01` Onboarding/tutorial flow and accessibility v1 | Integration dependency | A tutorial woven into the first expedition, and the accessibility v1 options. | [ISSUE-0110.md](ISSUE-0110.md) | OPEN |
+| #105 `P6-RL-01` Canto I classes and skills in the authoritative rules — five classes, 6–7 rank-restricted skills each, prologue and guest kits | Integration dependency | All Canto I classes, skills and prologue kits run in the Java rules with balance evidence. | [ISSUE-0105.md](ISSUE-0105.md) | OPEN |
+| #106 `P6-LD-01` Prologue Z0–Z5 and Sanctuary layout — maps, triggers, guild hall, trade and bounty board placement | Integration dependency | Playable prologue maps and the shared Sanctuary town. | [ISSUE-0106.md](ISSUE-0106.md) | OPEN |
+| #107 `P6-ART-01` Canto I environment art — tile kits, walls, floors, corridors, props, light masks and combat backdrops | Integration dependency | All Canto I environment art delivered through the ART-00 pipeline. | [ISSUE-0107.md](ISSUE-0107.md) | OPEN |
+| #108 `P6-AUD-01` Canto I audio integration on the audio-state framework (assets from the P6-AUD-00 list) | Integration dependency | Audio-state integration plus every listed asset in the build. | [ISSUE-0108.md](ISSUE-0108.md) | OPEN |
+| #109 `P6-NAR-02` Canto I dialogue, readables, barks and quest steps in EN and VI as ID-keyed data | Integration dependency | All Canto I text is present as data in both languages and referenced by ID. | [ISSUE-0109.md](ISSUE-0109.md) | OPEN |
+| #110 `P6-GD-01` Prologue Z0–Z5 playable flow, tutorial hints G1–G18, guild naming and accessibility v1 | Integration dependency | A new player finishes the prologue without help and names a guild. | [ISSUE-0110.md](ISSUE-0110.md) | OPEN |
+| #287 `P6-LOC-01` Bilingual text pipeline — EN default and VI string tables, language switch, Vietnamese-capable pixel font | Integration dependency | Every player-facing string comes from EN/VI tables, the language switches at runtime, and both languages render crisply. | [ISSUE-0287.md](ISSUE-0287.md) | OPEN |
+| #288 `P6-RL-02` Canto I enemies and bosses in the authoritative rules — 8–10 types, four two-rank bosses, AI profiles, boss phases | Integration dependency | Every Canto I enemy and boss runs in the rules with telegraphed intents and boss phases. | [ISSUE-0288.md](ISSUE-0288.md) | OPEN |
+| #289 `P6-RL-03` Canto I items and equipment with lore text — 20–25 items, schema lore field, pack validation | Integration dependency | The first item set is playable, tradeable where eligible, and shows its lore. | [ISSUE-0289.md](ISSUE-0289.md) | OPEN |
+| #290 `P6-RL-04` Fallen-gear recovery — co-op corpse looting and the 60-minute solo recovery window (D-39) | Integration dependency | Fallen gear moves and burns exactly as D-39 says, decided by the server. | [ISSUE-0290.md](ISSUE-0290.md) | OPEN |
+| #291 `P6-LD-02` Ancient Ruins and Tidecaves regions — room chunks, set pieces, encounters, boss rooms, solo and co-op routes | Integration dependency | Both regions playable through the seeded generator with authored set pieces and boss rooms. | [ISSUE-0291.md](ISSUE-0291.md) | OPEN |
+| #293 `P6-ART-02` Canto I character art — exploration sets and combat rigs for the Awakened, five classes, Julian, Alice and town NPCs | Integration dependency | Every Canto I character is drawn in both views. | [ISSUE-0293.md](ISSUE-0293.md) | OPEN |
+| #294 `P6-ART-03` Canto I skill art — 47 skill icons, caster key frames and the shared VFX library | Integration dependency | Every skill reads clearly on screen. | [ISSUE-0294.md](ISSUE-0294.md) | OPEN |
+| #295 `P6-ART-04` Canto I enemy and boss art — 8–10 enemy types and four two-rank bosses | Integration dependency | Every Canto I enemy and boss is drawn and animated. | [ISSUE-0295.md](ISSUE-0295.md) | OPEN |
+| #296 `P6-ART-05` Canto I expression and dialogue portraits — decision-bar portraits per class and story character | Integration dependency | Portraits that show each character's state at a glance. | [ISSUE-0296.md](ISSUE-0296.md) | OPEN |
+| #297 `P6-ART-06` Canto I item icons — 20–25 icons for the first item stage | Integration dependency | Every first-stage item has a readable icon. | [ISSUE-0297.md](ISSUE-0297.md) | OPEN |
+| #298 `P6-ART-07` Canto I front-end art — logo, title key art, loading illustrations and the UI kit | Integration dependency | A front end that sets the tone before the first step. | [ISSUE-0298.md](ISSUE-0298.md) | OPEN |
+| #299 `P6-GD-02` Front-end screens — title and main menu, loading screen, Settings and credits | Integration dependency | A complete, polished front end in both languages. | [ISSUE-0299.md](ISSUE-0299.md) | OPEN |
+| #300 `P6-GD-03` Combat and inventory presentation — side-view stage, decision bar with expression portrait, markers, item inspect with lore | Integration dependency | The combat and inventory screens match the presentation spec. | [ISSUE-0300.md](ISSUE-0300.md) | OPEN |
+| #307 `P6-BE-01` Shared Sanctuary — authoritative presence, avatars, invitations and the solo path (deferred from P5 §6.1) | Integration dependency | Two Godot clients share the Sanctuary through the Java backend, and a solo player still completes the campaign alone. | [ISSUE-0307.md](ISSUE-0307.md) | OPEN |
+| #308 `P6-BE-02` Direct trade in Sanctuary — barter and LD sales with atomic server commit (deferred from P5 §6.1) | Integration dependency | Trades commit exactly once, or not at all, under every failure. | [ISSUE-0308.md](ISSUE-0308.md) | OPEN |
+| #309 `P6-BE-03` Two-player expedition — joint and separate encounters, four-slot rosters, 30-second co-op turns (deferred from P5 §6.1) | Integration dependency | Paired campaign expeditions run end to end on the server, with fair deadlines and correct settlement per account. | [ISSUE-0309.md](ISSUE-0309.md) | OPEN |
+| #310 `P6-BE-04` Abandonment bounties and designated hunts — verified events, bounty board, capped one-time rewards (deferred from P5 §6.2) | Integration dependency | Bounties open only from verified abandonment and pay once. | [ISSUE-0310.md](ISSUE-0310.md) | OPEN |
 
 #### #105 `P6-RL-01`
 
 - **Why required:** An upstream component that this integration combines.
-- **Outputs needed:** Rules + content data + tests
+- **Outputs needed:** Class and skill content in the Canto I pack, rules and tests
 - **Decisions/contracts it establishes:** Final interfaces and contracts recorded in its context §M, plus its merged code.
 - **Check before starting:** #105 is CLOSED with accepted evidence; [ISSUE-0105.md](ISSUE-0105.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
 
 #### #106 `P6-LD-01`
 
 - **Why required:** An upstream component that this integration combines.
-- **Outputs needed:** Region content in the Canto I pack
+- **Outputs needed:** Prologue and Sanctuary map content in the Canto I pack
 - **Decisions/contracts it establishes:** Final interfaces and contracts recorded in its context §M, plus its merged code.
 - **Check before starting:** #106 is CLOSED with accepted evidence; [ISSUE-0106.md](ISSUE-0106.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
 
 #### #107 `P6-ART-01`
 
 - **Why required:** An upstream component that this integration combines.
-- **Outputs needed:** Assets in the Canto I pack
+- **Outputs needed:** Environment assets in the Canto I pack
 - **Decisions/contracts it establishes:** Final interfaces and contracts recorded in its context §M, plus its merged code.
 - **Check before starting:** #107 is CLOSED with accepted evidence; [ISSUE-0107.md](ISSUE-0107.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
 
@@ -89,22 +107,141 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 #### #109 `P6-NAR-02`
 
 - **Why required:** An upstream component that this integration combines.
-- **Outputs needed:** Narrative data in the Canto I pack
+- **Outputs needed:** Narrative data in the Canto I pack, EN and VI
 - **Decisions/contracts it establishes:** Final interfaces and contracts recorded in its context §M, plus its merged code.
 - **Check before starting:** #109 is CLOSED with accepted evidence; [ISSUE-0109.md](ISSUE-0109.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
 
 #### #110 `P6-GD-01`
 
 - **Why required:** An upstream component that this integration combines.
-- **Outputs needed:** Tutorial flow + options menu
+- **Outputs needed:** Prologue flow, guild naming, options
 - **Decisions/contracts it establishes:** Final interfaces and contracts recorded in its context §M, plus its merged code.
 - **Check before starting:** #110 is CLOSED with accepted evidence; [ISSUE-0110.md](ISSUE-0110.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
 
+#### #287 `P6-LOC-01`
+
+- **Why required:** An upstream component that this integration combines.
+- **Outputs needed:** String tables and loader; Font resources with licence record
+- **Decisions/contracts it establishes:** Final interfaces and contracts recorded in its context §M, plus its merged code.
+- **Check before starting:** #287 is CLOSED with accepted evidence; [ISSUE-0287.md](ISSUE-0287.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
+
+#### #288 `P6-RL-02`
+
+- **Why required:** An upstream component that this integration combines.
+- **Outputs needed:** Enemy and boss content, rules and tests
+- **Decisions/contracts it establishes:** Final interfaces and contracts recorded in its context §M, plus its merged code.
+- **Check before starting:** #288 is CLOSED with accepted evidence; [ISSUE-0288.md](ISSUE-0288.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
+
+#### #289 `P6-RL-03`
+
+- **Why required:** An upstream component that this integration combines.
+- **Outputs needed:** Item content and schema change, with migration notes
+- **Decisions/contracts it establishes:** Final interfaces and contracts recorded in its context §M, plus its merged code.
+- **Check before starting:** #289 is CLOSED with accepted evidence; [ISSUE-0289.md](ISSUE-0289.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
+
+#### #290 `P6-RL-04`
+
+- **Why required:** An upstream component that this integration combines.
+- **Outputs needed:** Server and rules changes with tests
+- **Decisions/contracts it establishes:** Final interfaces and contracts recorded in its context §M, plus its merged code.
+- **Check before starting:** #290 is CLOSED with accepted evidence; [ISSUE-0290.md](ISSUE-0290.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
+
+#### #291 `P6-LD-02`
+
+- **Why required:** An upstream component that this integration combines.
+- **Outputs needed:** Region content in the Canto I pack
+- **Decisions/contracts it establishes:** Final interfaces and contracts recorded in its context §M, plus its merged code.
+- **Check before starting:** #291 is CLOSED with accepted evidence; [ISSUE-0291.md](ISSUE-0291.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
+
+#### #293 `P6-ART-02`
+
+- **Why required:** An upstream component that this integration combines.
+- **Outputs needed:** Character assets in the Canto I pack
+- **Decisions/contracts it establishes:** Final interfaces and contracts recorded in its context §M, plus its merged code.
+- **Check before starting:** #293 is CLOSED with accepted evidence; [ISSUE-0293.md](ISSUE-0293.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
+
+#### #294 `P6-ART-03`
+
+- **Why required:** An upstream component that this integration combines.
+- **Outputs needed:** Skill assets in the Canto I pack
+- **Decisions/contracts it establishes:** Final interfaces and contracts recorded in its context §M, plus its merged code.
+- **Check before starting:** #294 is CLOSED with accepted evidence; [ISSUE-0294.md](ISSUE-0294.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
+
+#### #295 `P6-ART-04`
+
+- **Why required:** An upstream component that this integration combines.
+- **Outputs needed:** Enemy and boss assets in the Canto I pack
+- **Decisions/contracts it establishes:** Final interfaces and contracts recorded in its context §M, plus its merged code.
+- **Check before starting:** #295 is CLOSED with accepted evidence; [ISSUE-0295.md](ISSUE-0295.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
+
+#### #296 `P6-ART-05`
+
+- **Why required:** An upstream component that this integration combines.
+- **Outputs needed:** Portrait assets in the Canto I pack
+- **Decisions/contracts it establishes:** Final interfaces and contracts recorded in its context §M, plus its merged code.
+- **Check before starting:** #296 is CLOSED with accepted evidence; [ISSUE-0296.md](ISSUE-0296.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
+
+#### #297 `P6-ART-06`
+
+- **Why required:** An upstream component that this integration combines.
+- **Outputs needed:** Item icons in the Canto I pack
+- **Decisions/contracts it establishes:** Final interfaces and contracts recorded in its context §M, plus its merged code.
+- **Check before starting:** #297 is CLOSED with accepted evidence; [ISSUE-0297.md](ISSUE-0297.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
+
+#### #298 `P6-ART-07`
+
+- **Why required:** An upstream component that this integration combines.
+- **Outputs needed:** Front-end assets in the Canto I pack
+- **Decisions/contracts it establishes:** Final interfaces and contracts recorded in its context §M, plus its merged code.
+- **Check before starting:** #298 is CLOSED with accepted evidence; [ISSUE-0298.md](ISSUE-0298.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
+
+#### #299 `P6-GD-02`
+
+- **Why required:** An upstream component that this integration combines.
+- **Outputs needed:** Front-end scenes
+- **Decisions/contracts it establishes:** Final interfaces and contracts recorded in its context §M, plus its merged code.
+- **Check before starting:** #299 is CLOSED with accepted evidence; [ISSUE-0299.md](ISSUE-0299.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
+
+#### #300 `P6-GD-03`
+
+- **Why required:** An upstream component that this integration combines.
+- **Outputs needed:** Combat and inventory scenes
+- **Decisions/contracts it establishes:** Final interfaces and contracts recorded in its context §M, plus its merged code.
+- **Check before starting:** #300 is CLOSED with accepted evidence; [ISSUE-0300.md](ISSUE-0300.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
+
+#### #307 `P6-BE-01`
+
+- **Why required:** An upstream component that this integration combines.
+- **Outputs needed:** Server and client changes, contract update, tests
+- **Decisions/contracts it establishes:** Final interfaces and contracts recorded in its context §M, plus its merged code.
+- **Check before starting:** #307 is CLOSED with accepted evidence; [ISSUE-0307.md](ISSUE-0307.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
+
+#### #308 `P6-BE-02`
+
+- **Why required:** An upstream component that this integration combines.
+- **Outputs needed:** Server and client changes, ledger entries, tests
+- **Decisions/contracts it establishes:** Final interfaces and contracts recorded in its context §M, plus its merged code.
+- **Check before starting:** #308 is CLOSED with accepted evidence; [ISSUE-0308.md](ISSUE-0308.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
+
+#### #309 `P6-BE-03`
+
+- **Why required:** An upstream component that this integration combines.
+- **Outputs needed:** Server, rules and client changes, contract update, tests
+- **Decisions/contracts it establishes:** Final interfaces and contracts recorded in its context §M, plus its merged code.
+- **Check before starting:** #309 is CLOSED with accepted evidence; [ISSUE-0309.md](ISSUE-0309.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
+
+#### #310 `P6-BE-04`
+
+- **Why required:** An upstream component that this integration combines.
+- **Outputs needed:** Server and client changes, tests
+- **Decisions/contracts it establishes:** Final interfaces and contracts recorded in its context §M, plus its merged code.
+- **Check before starting:** #310 is CLOSED with accepted evidence; [ISSUE-0310.md](ISSUE-0310.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
+
 ## E. Current technical state
 
-Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
-- **Repository:** no game code, Godot project, Java service, content files, contracts or CI exist yet; only `README.md`, `docs/` and `scripts/planning/`.
+- **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
 - **Known defects / limitations:** none recorded. Add them in §M.
 
@@ -119,7 +256,7 @@ Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the p
 - Canonical content is authored and approved by the team (C-12, D-32).
 - Released content IDs are never deleted or reused; saves are never invalidated.
 
-**Integration contract:** this issue combines the outputs of [#105](ISSUE-0105.md) `P6-RL-01`, [#106](ISSUE-0106.md) `P6-LD-01`, [#107](ISSUE-0107.md) `P6-ART-01`, [#108](ISSUE-0108.md) `P6-AUD-01`, [#109](ISSUE-0109.md) `P6-NAR-02`, [#110](ISSUE-0110.md) `P6-GD-01`. Two completed issues are not assumed compatible: list each upstream interface from its §M, verify data/event flow across each boundary, and if contracts conflict, fix the owning side via a change note — never patch around it inside the integration.
+**Integration contract:** this issue combines the outputs of [#105](ISSUE-0105.md) `P6-RL-01`, [#106](ISSUE-0106.md) `P6-LD-01`, [#107](ISSUE-0107.md) `P6-ART-01`, [#108](ISSUE-0108.md) `P6-AUD-01`, [#109](ISSUE-0109.md) `P6-NAR-02`, [#110](ISSUE-0110.md) `P6-GD-01`, [#287](ISSUE-0287.md) `P6-LOC-01`, [#288](ISSUE-0288.md) `P6-RL-02`, [#289](ISSUE-0289.md) `P6-RL-03`, [#290](ISSUE-0290.md) `P6-RL-04`, [#291](ISSUE-0291.md) `P6-LD-02`, [#293](ISSUE-0293.md) `P6-ART-02`, [#294](ISSUE-0294.md) `P6-ART-03`, [#295](ISSUE-0295.md) `P6-ART-04`, [#296](ISSUE-0296.md) `P6-ART-05`, [#297](ISSUE-0297.md) `P6-ART-06`, [#298](ISSUE-0298.md) `P6-ART-07`, [#299](ISSUE-0299.md) `P6-GD-02`, [#300](ISSUE-0300.md) `P6-GD-03`, [#307](ISSUE-0307.md) `P6-BE-01`, [#308](ISSUE-0308.md) `P6-BE-02`, [#309](ISSUE-0309.md) `P6-BE-03`, [#310](ISSUE-0310.md) `P6-BE-04`. Two completed issues are not assumed compatible: list each upstream interface from its §M, verify data/event flow across each boundary, and if contracts conflict, fix the owning side via a change note — never patch around it inside the integration.
 
 ## G. Execution instructions
 
@@ -131,8 +268,10 @@ Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the p
 6. Read §M ("Final interfaces and contracts") of **every** upstream context document in §D and list the interfaces being joined (§F).
 7. Create the short-lived `integration/...` branch from `master` (all upstream PRs must already be merged).
 8. Write the combined end-to-end tests first; then wire the components. Fix defects in the owning area via small PRs that reference this issue. Merge only when the combined AC pass on the integrated build.
-9. Run the checks in §J and `python scripts/planning/issue_context.py check --issue 113 --offline`. Build/test commands for code are defined by #5 and the phase foundations; record the exact commands you used in §M (do not invent them).
-10. Update §M (work completed, files, tests, AC status, final interfaces, downstream implications), then open the PR: `gh pr create --base master --title "[P6-INT-01] …" --body "Closes #113 …"` with AC evidence; request ≥ 1 review. Do not merge your own unreviewed PR.
+9. Issue guidance: **Skills:** `/smoke-check`, `/regression-suite`, `/content-audit` (content inventory), `/consistency-check`
+10. Issue guidance: Skill rules for this phase: P6 plan §12.
+11. Run the checks in §J and `python scripts/planning/issue_context.py check --issue 113 --offline`. Build/test commands for code are defined by #5 and the phase foundations; record the exact commands you used in §M (do not invent them).
+12. Update §M (work completed, files, tests, AC status, final interfaces, downstream implications), then open the PR: `gh pr create --base master --title "[P6-INT-01] …" --body "Closes #113 …"` with AC evidence; request ≥ 1 review. Do not merge your own unreviewed PR.
 
 ## H. Files and expected changes
 
@@ -150,11 +289,12 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 | # | Acceptance criterion (verbatim) | Verification method | Expected evidence | Pass condition |
 |---|---|---|---|---|
-| 1 | A full playthrough reaches the ending (recording) | Recorded run of the stated scenario | Video/recording link in the issue or PR | The recording shows the full scenario as worded, without cuts at the critical step |
-| 2 | Every story beat in the team's plan occurs in sequence (checklist signed by the narrative lead) | Checklist run | Completed checklist attached (who, when, result per item) | Every checklist item passes or has an accepted, recorded exception |
-| 3 | Pack validation, contract and determinism suites pass | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
-| 4 | Integration tests exercise the combined system end-to-end (not only the individual components) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
-| 5 | Contract compatibility between all upstream components verified on the integrated build | Measurement against the stated threshold | Measurement output or report table with raw numbers and the method | Measured value meets the threshold exactly as worded |
+| 1 | Complete a solo Canto I playthrough without co-op, player trade or bounty hunts. Record a two-client production-content run covering Sanctuary trade, shared and separate encounters, regrouping and the bounty warning and hunt flow. | Measurement against the stated threshold | Measurement output or report table with raw numbers and the method | Measured value meets the threshold exactly as worded |
+| 2 | A full playthrough reaches the ending (recording) | Recorded run of the stated scenario | Video/recording link in the issue or PR | The recording shows the full scenario as worded, without cuts at the critical step |
+| 3 | Every story beat in the team's plan occurs in sequence (checklist signed by the narrative lead) | Checklist run | Completed checklist attached (who, when, result per item) | Every checklist item passes or has an accepted, recorded exception |
+| 4 | Pack validation, contract and determinism suites pass | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 5 | Integration tests exercise the combined system end-to-end (not only the individual components) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 6 | Contract compatibility between all upstream components verified on the integrated build | Measurement against the stated threshold | Measurement output or report table with raw numbers and the method | Measured value meets the threshold exactly as worded |
 
 ## J. Test and validation strategy
 
@@ -166,12 +306,12 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#105](ISSUE-0105.md) `P6-RL-01` (OPEN), [#106](ISSUE-0106.md) `P6-LD-01` (OPEN), [#107](ISSUE-0107.md) `P6-ART-01` (OPEN), [#108](ISSUE-0108.md) `P6-AUD-01` (OPEN), [#109](ISSUE-0109.md) `P6-NAR-02` (OPEN), [#110](ISSUE-0110.md) `P6-GD-01` (OPEN)
+- **Hard blockers:** [#105](ISSUE-0105.md) `P6-RL-01` (OPEN), [#106](ISSUE-0106.md) `P6-LD-01` (OPEN), [#107](ISSUE-0107.md) `P6-ART-01` (OPEN), [#108](ISSUE-0108.md) `P6-AUD-01` (OPEN), [#109](ISSUE-0109.md) `P6-NAR-02` (OPEN), [#110](ISSUE-0110.md) `P6-GD-01` (OPEN), [#287](ISSUE-0287.md) `P6-LOC-01` (OPEN), [#288](ISSUE-0288.md) `P6-RL-02` (OPEN), [#289](ISSUE-0289.md) `P6-RL-03` (OPEN), [#290](ISSUE-0290.md) `P6-RL-04` (OPEN), [#291](ISSUE-0291.md) `P6-LD-02` (OPEN), [#293](ISSUE-0293.md) `P6-ART-02` (OPEN), [#294](ISSUE-0294.md) `P6-ART-03` (OPEN), [#295](ISSUE-0295.md) `P6-ART-04` (OPEN), [#296](ISSUE-0296.md) `P6-ART-05` (OPEN), [#297](ISSUE-0297.md) `P6-ART-06` (OPEN), [#298](ISSUE-0298.md) `P6-ART-07` (OPEN), [#299](ISSUE-0299.md) `P6-GD-02` (OPEN), [#300](ISSUE-0300.md) `P6-GD-03` (OPEN), [#307](ISSUE-0307.md) `P6-BE-01` (OPEN), [#308](ISSUE-0308.md) `P6-BE-02` (OPEN), [#309](ISSUE-0309.md) `P6-BE-03` (OPEN), [#310](ISSUE-0310.md) `P6-BE-04` (OPEN)
 - **Soft dependencies:** none
 - **Can run in parallel with:** —
 - **Integration point:** [#114](ISSUE-0114.md) `P6-INT-02`
 - **Downstream consumers (wait for this issue):** [#114](ISSUE-0114.md) `P6-INT-02`
-- **Readiness at generation:** NOT READY — 6 hard prerequisite(s) open: #105, #106, #107, #108, #109, #110.
+- **Readiness at generation:** NOT READY — 23 hard prerequisite(s) open: #105, #106, #107, #108, #109, #110, #287, #288, #289, #290, #291, #293, #294, #295, #296, #297, #298, #299, #300, #307, #308, #309, #310.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done

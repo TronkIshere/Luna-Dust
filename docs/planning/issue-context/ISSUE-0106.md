@@ -2,7 +2,7 @@
 issue: 106
 key: P6-LD-01
 schema: 1
-generated: 2026-11-20
+generated: 2026-11-26
 -->
 # Issue #106 — P6-LD-01: execution context
 
@@ -13,28 +13,31 @@ generated: 2026-11-20
 | Field | Value |
 |---|---|
 | Issue | [#106](https://github.com/TronkIshere/Luna-Dust/issues/106) |
-| Title | [P6-LD-01] Canto I level and encounter design — region room chunks, set pieces, encounter placement |
+| Title | [P6-LD-01] Prologue Z0–Z5 and Sanctuary layout — maps, triggers, guild hall, trade and bounty board placement |
 | Key | `P6-LD-01` |
 | Phase | P6 — Canto I Production ([plan](../phases/P6_CANTO_I_PRODUCTION.md)) |
 | Workstream | Level design |
 | Type | content |
-| Estimate | L (≤ 3 person-weeks) (provisional until OQ-32) |
+| Estimate | M (≤ 1.5 person-weeks) (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-11-20 (sections A–L) |
+| Context document | schema 1 · generated 2026-11-26 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
-- **Why it exists:** The region (≈ 15–25 room chunks, 3–5 set pieces, provisional) carries the team's environmental storytelling.
-- **Expected result:** The playable region layout and encounters, built from the team's plan.
+- **Why it exists:** Lore XVIII §2–§3 gives the prologue zones, sizes, exits, light and events T01–T15. The Sanctuary is the poor quarter and the guild hall (D-37).
+- **Expected result:** Playable prologue maps and the shared Sanctuary town.
 - **Contribution to the phase:** Produce the ≈1-hour Canto I on validated pack conventions plus the World Director foundation. The team owns all canonical content. Pre-production after G1 + D-34; pack-dependent work after #102.
 - **Feeds:** [#113](ISSUE-0113.md) `P6-INT-01` (integration/acceptance checkpoint).
 
 **Included**
 
-- Room chunks, set pieces, encounter and curio placement, generation tuning
+- Z0–Z5 maps on 32 px tiles with T01–T15 triggers and flags
+- Per-player instance for Z0–Z2
+- Sanctuary: guild hall anchor, merchant, recruiter, recovery services, memorial, trade spot, bounty board and the readable hunt-area boundary
 
 **Excluded**
 
+- Region dungeons (P6-LD-02)
 - Story text (P6-NAR-02)
 
 ## C. Minimum project context
@@ -54,13 +57,13 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
-| #103 `P6-NAR-01` Canto I planning page (team-authored, on the WORLD_AND_CANTOS §5.2 template) | Hard dependency | The team completes the Canto I planning page within the confirmed envelope. | [ISSUE-0103.md](ISSUE-0103.md) | OPEN |
+| #103 `P6-NAR-01` Canto I planning page from the Canon Bible — prologue, Sanctuary, Ruins and Tidecaves arcs, four bosses, ending hook | Hard dependency | A complete Canto I planning page on the WORLD_AND_CANTOS §5.2 template within D-37. | [ISSUE-0103.md](ISSUE-0103.md) | OPEN |
 | #104 `P6-DATA-01` Canto I content pack setup on the validated conventions (manifest, namespaces, activation) | Hard dependency | An empty but valid Canto I pack wired into validation and activation. | [ISSUE-0104.md](ISSUE-0104.md) | OPEN |
 
 #### #103 `P6-NAR-01`
 
 - **Why required:** Produces an output this issue builds on.
-- **Outputs needed:** Canto I planning page (location chosen by the team)
+- **Outputs needed:** docs/canon/CANTO_I_PLAN.md
 - **Decisions/contracts it establishes:** Final interfaces and contracts recorded in its context §M, plus its merged code.
 - **Check before starting:** #103 is CLOSED with accepted evidence; [ISSUE-0103.md](ISSUE-0103.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
 
@@ -78,22 +81,21 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 ## E. Current technical state
 
-Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
-- **Repository:** no game code, Godot project, Java service, content files, contracts or CI exist yet; only `README.md`, `docs/` and `scripts/planning/`.
+- **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Expected locations (PLANNED, illustrative until the architecture baseline #37):** `game/assets/cantos/canto_NN/`, `content/cantos/canto_NN/`.
+- **Paths named by the issue:**
+  - `docs/CANTO_I_PRODUCTION_SPEC.md` — EXISTS
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
 - **Known defects / limitations:** none recorded. Add them in §M.
-- **Unresolved questions:** ADR-04 (see §F).
 
 ## F. Architecture and contracts
 
 | Decision | Topic | Decision issue(s) | Status at generation | Relation to this issue |
 |---|---|---|---|---|
-| ADR-04 | Content data format (part 1, P1) and Canto pack conventions (part 2, E-16 before P6) | [#33](ISSUE-0033.md) `P1-ADR-04` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-| ADR-04 | Content data format (part 1, P1) and Canto pack conventions (part 2, E-16 before P6) | [#96](ISSUE-0096.md) `P5-ADR-04B` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-
-**Implementation is blocked until ADR-04 is decided.** Proposals in the docs are not approvals.
+| ADR-04 | Content data format (part 1, P1) and Canto pack conventions (part 2, E-16 before P6) | [#33](ISSUE-0033.md) `P1-ADR-04` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
+| ADR-04 | Content data format (part 1, P1) and Canto pack conventions (part 2, E-16 before P6) | [#96](ISSUE-0096.md) `P5-ADR-04B` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
 
 **Rule:** a status of OPEN means *no option is approved*. Never treat a proposal, recommendation or this table as a decision; read the decision record in [ARCHITECTURE_DECISIONS_TO_RESOLVE.md](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md) / [OPEN_QUESTIONS_AND_DECISIONS.md](../../OPEN_QUESTIONS_AND_DECISIONS.md).
 
@@ -117,15 +119,18 @@ Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the p
 5. Create the branch only when Ready: `git switch -c feature/106-p6-ld-01 origin/master`. Record status `IN PROGRESS`, date and branch in §M.
 6. **Team-authored content.** Claude must not create canonical story, characters, dialogue, music or final art. Claude may help with integration, validation tooling or checklists only when the content owner asks.
 7. Track delivery against the confirmed budget/plan; run the content validation named in §J.
-8. Run the checks in §J and `python scripts/planning/issue_context.py check --issue 106 --offline`. Build/test commands for code are defined by #5 and the phase foundations; record the exact commands you used in §M (do not invent them).
-9. Update §M (work completed, files, tests, AC status, final interfaces, downstream implications), then open the PR: `gh pr create --base master --title "[P6-LD-01] …" --body "Closes #106 …"` with AC evidence; request ≥ 1 review. Do not merge your own unreviewed PR.
+8. Issue guidance: Product rulings and the asset plan: `docs/CANTO_I_PRODUCTION_SPEC.md`.
+9. Issue guidance: **Skills:** `/team-level` (level-designer, world-builder agents), `/design-review` of the walkthrough
+10. Issue guidance: Skill rules for this phase: P6 plan §12.
+11. Run the checks in §J and `python scripts/planning/issue_context.py check --issue 106 --offline`. Build/test commands for code are defined by #5 and the phase foundations; record the exact commands you used in §M (do not invent them).
+12. Update §M (work completed, files, tests, AC status, final interfaces, downstream implications), then open the PR: `gh pr create --base master --title "[P6-LD-01] …" --body "Closes #106 …"` with AC evidence; request ≥ 1 review. Do not merge your own unreviewed PR.
 
 ## H. Files and expected changes
 
 Expectations, not permission: follow the actual repository structure if it has evolved, and record deviations in §M.
 
 - **Inspect:** this document; the prerequisite context documents in §D; the documents in §C.
-- **Create / deliver:** Region content in the Canto I pack
+- **Create / deliver:** Prologue and Sanctuary map content in the Canto I pack
 - **Modify (documentation):** none required beyond §M of this document.
 - **Always update:** §M of this document (`docs/planning/issue-context/ISSUE-0106.md`).
 - **Must not modify:** `docs/archive/**` (non-authoritative history); other issues' context documents, except appending an "Upstream change notice" to a downstream §M (ISSUE_CONTEXT_WORKFLOW.md); decision status in ARCHITECTURE_DECISIONS_TO_RESOLVE.md / OPEN_QUESTIONS_AND_DECISIONS.md; shared contract areas (`contracts/`, `content/schemas/`, migrations, `BlockchainPort`, world-state/event schemas) without a change note approved by their owner.
@@ -136,16 +141,15 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 | # | Acceptance criterion (verbatim) | Verification method | Expected evidence | Pass condition |
 |---|---|---|---|---|
-| 1 | Every room chunk passes the generator invariants (test) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
-| 2 | Set pieces appear as specified by the team's plan (checklist) | Checklist run | Completed checklist attached (who, when, result per item) | Every checklist item passes or has an accepted, recorded exception |
-| 3 | A design walkthrough is reviewed by the narrative lead (comment linked) | Review / sign-off by the named role | Linked review or comment from that role | An explicit approval from the named role (not the implementer) |
-| 4 | Content authored by the team's named content owners. Sign-off recorded. | Review / sign-off by the named role | Linked review or comment from that role | An explicit approval from the named role (not the implementer) |
+| 1 | Every T01–T15 trigger fires once in order (test) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 2 | The Sanctuary is safe and its hunt-area entry is readable (walkthrough) | Reviewer verification | Evidence link in the issue (PR, run, document or comment) | The reviewer confirms the criterion holds exactly as worded |
+| 3 | Design walkthrough posted on the issue; self-review recorded against the spec checklist; owner review batched at #116 (delegation, P6 plan §11) | Checklist run | Completed checklist attached (who, when, result per item) | Every checklist item passes or has an accepted, recorded exception |
 
 ## J. Test and validation strategy
 
 - Content validation (pack/ID/asset validation) in CI where it exists; sign-off by the named creative role.
 - Asset/content validation in CI where it exists; walkthrough or sign-off by the content owner.
-- **Tests/measurements named by the AC:** Every room chunk passes the generator invariants (test)
+- **Tests/measurements named by the AC:** Every T01–T15 trigger fires once in order (test)
 - **Commands:** not yet defined in the repository. CI is created by #5 `P0-ENV-03`; build/test commands arrive with #40 (Godot), #45 (rules), #82 (backend). Record the exact commands and outputs in §M.
 - **Expected artifacts:** CI run links, reports/recordings named in §I, attached to the issue or PR.
 
@@ -153,9 +157,9 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 - **Hard blockers:** [#103](ISSUE-0103.md) `P6-NAR-01` (OPEN), [#104](ISSUE-0104.md) `P6-DATA-01` (OPEN)
 - **Soft dependencies:** none
-- **Can run in parallel with:** [#105](ISSUE-0105.md) `P6-RL-01`, [#107](ISSUE-0107.md) `P6-ART-01`
+- **Can run in parallel with:** —
 - **Integration point:** [#113](ISSUE-0113.md) `P6-INT-01`
-- **Downstream consumers (wait for this issue):** [#113](ISSUE-0113.md) `P6-INT-01`
+- **Downstream consumers (wait for this issue):** [#110](ISSUE-0110.md) `P6-GD-01`, [#113](ISSUE-0113.md) `P6-INT-01`
 - **Readiness at generation:** NOT READY — 2 hard prerequisite(s) open: #103, #104.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
@@ -170,7 +174,8 @@ Synchronised from the GitHub issue:
 - [ ] Documentation updated: none
 - [ ] Integration requirements satisfied (see Dependencies → Integration checkpoint)
 - [ ] Issues listed under **Blocks** are notified with a comment when this issue is accepted
-- [ ] Creative ownership respected: no canonical content created outside the team's owners
+- [ ] Self-check against the spec recorded with captures; owner creative review batched at #116 (D-45, P6 plan §11)
+- [ ] New audio needs found during this work are appended to `P6-AUD-00`
 - [ ] Context document §M updated with the final state (PR, merged commit, tests, final interfaces, downstream implications): `docs/planning/issue-context/ISSUE-0106.md`
 
 ## M. Execution and handoff state

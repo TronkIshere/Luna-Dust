@@ -109,7 +109,7 @@ Integer math. The percentages shown are the percentages used. Let `mod(X) = X �
 Attack order: hit roll → crit roll → damage → PROT → effects → stress and death checks. The roll order is part of the rules contract.
 
 ### 6.3 Status effects (prototype set)
-Bleed, Blight (damage over time), Stun (skip a turn), Mark (enables synergy skills), Weaken (−damage), Blind (−accuracy), Guard (an ally takes hits for another), Taunt.
+Bleed, Blight (damage over time), Stun (skip a turn), Mark (enables synergy skills), Weaken (−damage), Blind (−accuracy), Guard (an ally takes hits for another), Taunt. In Canto I, **Blight is the dust infection** (D-40): dust creatures apply it and the Priestess cleanses it.
 
 ### 6.4 Last Breath and death
 - At 0 HP a character enters **Last Breath**: weaker, with a clear audio-visual cue. Any further HP damage triggers a **Deathblow check** (`d100 ≤ resist` → survives at 0 HP, else dies). Any healing ends Last Breath.
@@ -165,6 +165,9 @@ No attribute affects the *amount* of Luna Dust earned.
 | Rogue | Agile striker, utility | **Opportunist**: crits against marked or stunned targets. Best at traps and locks. |
 | Barber-Surgeon | Healer and attrition | Painful field surgery (heals add stress). **Amputate** saves a dying ally at a permanent cost. |
 | Dustreader | Lunar caster, truth-seer | Powerful magic that reveals true enemy intents, paid for in stress or HP (or in corruption, if Moonmark is adopted later) |
+| Priestess | Faith support, cleanser | Prayers that may fail (no guaranteed result), and **Cleanse Dust** removes Blight. Heals without the Barber-Surgeon's stress cost, but weaker and less reliable. |
+
+**Canto I ships all five** (D-41, owner 2026-11-26). Each has 6–7 skills usable and targeting only from certain ranks. The story NPCs Julian (a mercenary knight) and Alice (a priestess) are guests in the prologue, not recruits. The player's **Awakened** avatar is an observer who never dies permanently and fights only in the prologue. Town and guild NPCs cannot be attacked and do not die. Recruited adventurers die permanently (D-38). See [CANTO_I_PRODUCTION_SPEC.md](CANTO_I_PRODUCTION_SPEC.md).
 
 Further roles (e.g., a holy self-harming front-liner, a ranged lantern-bearer) are **[B]** candidates for later Cantos. Draft skill tables for all six: `archive/v1/CHARACTER_AND_COMBAT_SYSTEMS.md` §3.
 
@@ -231,16 +234,17 @@ When the selected character is Fraying, Paranoid, or Haunted, some information s
 - **Loadouts** are fixed at Embark. Gear cannot be stripped from a doomed character.
 - **Long-abandoned expedition:** the player is offered a Desperate Retreat on return. Never silently.
 
-**Death is permanent** (CONFIRMED). No resurrection, paid revival, or admin restoration. The only exception (PROPOSED) is reversing a verified server bug, which is publicly logged. The dead get a memorial entry: name, portrait, history, cause and place of death, and an epitaph. A dead character has no gameplay use and is never an economic resource. Item rules are in ECONOMY_AND_ITEMS §3.
+**Death is permanent** (CONFIRMED). No resurrection, paid revival, or admin restoration. The only exception (PROPOSED) is reversing a verified server bug, which is publicly logged. The dead get a memorial entry: name, portrait, history, cause and place of death, and an epitaph. A dead character has no gameplay use and is never an economic resource. Item rules are in ECONOMY_AND_ITEMS §3. **Fallen gear (D-39):** in co-op the partner may loot a dead adventurer's gear. Otherwise the corpse keeps it for 60 real-time minutes after the expedition, recoverable through a same-map recovery contract, and then it is burned.
 
 ## 10. Presentation [A technical / team: final art and audio]
 
 | Element | Proposal |
 |---------|----------|
-| Internal resolution | 640×360, integer-scaled (×2, ×3, ×4, ×6) |
-| Tiles | 16×16, ¾ top-down |
-| Exploration sprites | 16×24 |
-| Combat | Staged in the same room and perspective: party left, enemies right, at 32×48 (bosses larger). This is a cost risk, so validate early. Fallback: 2× scaled exploration sprites. |
+| Internal resolution | 640×360, integer-scaled (×2, ×3, ×4, ×6). A 2× detail tier is used for the logo, key art, illustrations and portraits (D-43, proposal). |
+| Tiles | 32×32, ¾ top-down |
+| Exploration sprites | 32×48 |
+| Combat | A side-view layered stage built from the room's kit: party left, enemies right, 144–160 px sprites, bosses take 2 ranks (D-46). Distinct markers and decision bar: [CANTO_I_PRODUCTION_SPEC.md](CANTO_I_PRODUCTION_SPEC.md) §4.2. |
+| Text | Pixel font with full Vietnamese, 12 px body line. EN default, VI (D-42). |
 | Lighting | Godot 2D lights and occluders, near-black ambient, lantern radius by light state, flicker |
 | Stress visuals | Effects follow the selected character's tier (desaturation → fractured frame). All have accessibility toggles. |
 | UI screens | Exploration HUD (portraits, HP, stress, light, pack, minimap), combat (initiative, intents, skill bar, hit/crit preview), character sheet (stats, traits, Chronicle), memorial, dialogue |
@@ -256,7 +260,19 @@ When the selected character is Fraying, Paranoid, or Haunted, some information s
 - Reward rates and death odds are never A/B tested. All players play by the same rules.
 - The full target tables and analytics list are in `archive/v1/BALANCING_AND_ANALYTICS.md`. Live monitoring is in LIVE_OPERATIONS §6.
 
-## 12. Future systems (not approved requirements)
+## 12. Online play and future systems
+
+### 12.1 Sanctuary and two-player expeditions [A]
+
+Sanctuary is a walkable shared town where players can meet, barter or sell eligible gear and form a pair for a campaign expedition. Each player moves one map avatar and commands their own two characters. A nearby pair enters a joint turn-based encounter with four characters total, within the four allied slots. Separated players fight independently with two characters each and can explore, regroup and share a later fight. The encounter roster is fixed at its start.
+
+Each co-op decision has 30 seconds. On expiry, the authority chooses one legal automatic action and the next decision gets a fresh timer. See the [P5 checkpoint](planning/phases/P5_ONLINE_BACKEND_FOUNDATION.md#61-two-client-online-play) for participation, reconnect and timeout rules.
+
+### 12.2 Bounty hunts [A]
+
+Sanctuary posts bounties for server-verified incidents such as extracting early after a partner requests assistance in a qualifying dungeon emergency. A hunter can earn in-game Luna Dust by defeating the wanted player in a designated hunt. Hunts are turn-based and carry no permanent character death or PvP item transfer. See [P5 bounty rules and acceptance](planning/phases/P5_ONLINE_BACKEND_FOUNDATION.md#62-abandonment-bounties).
+
+### 12.3 Future systems (not approved requirements)
 
 | System | Purpose | Level |
 |--------|---------|-------|
@@ -269,6 +285,6 @@ When the selected character is Fraying, Paranoid, or Haunted, some information s
 | Echoes (fallen characters return as enemies elsewhere) | Shared-world legend | B |
 | Daily shared-seed contract | Social comparison | B |
 | Guilds | Social | B/C |
-| Co-op expeditions | Multiplayer | C |
+| Multiplayer beyond two-player expeditions | Larger groups or modes | C |
 | Positional stealth validated by the server | Precision stealth | C |
-| PvP | — | **REJECTED** (unfair with permadeath and a tradable economy) |
+| Open or competitive PvP | — | **REJECTED** (unfair with permadeath and a tradable economy) |

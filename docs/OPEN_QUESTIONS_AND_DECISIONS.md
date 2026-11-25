@@ -32,7 +32,7 @@ ADR-03 format and projection were approved on 2026-11-23. The [contract v0](../c
 | C-9 | The game must be enjoyable without cryptocurrency speculation: fun first, earning optional. Clarified 2026-11-25 ([approval](https://github.com/TronkIshere/Luna-Dust/issues/135#issuecomment-7167381477)). |
 | C-10 | Episodic releases as **Cantos**. Canto I ≈ 1 hour (an initial estimate). Number of Cantos not fixed. |
 | C-11 | A **World Director** live-operations concept. The team controls canon. |
-| C-12 | The team authors story, characters, dialogue, music, final art, and detailed worldbuilding |
+| C-12 | The owner holds canon and creative sign-off. Claude produces final art and animation with dedicated tools and drafts story text from the owner's Canon Bible for owner approval. The music and sound producer is chosen in [#301](https://github.com/TronkIshere/Luna-Dust/issues/301). Revised 2026-11-26 by D-45 (owner ruling, recorded in [#285](https://github.com/TronkIshere/Luna-Dust/issues/285)). |
 | C-13 | **The backend is Java.** Java also runs the authoritative rules and previews under ADR-01. ADR-08 selects Spring Boot, Maven and Java 25 LTS (2026-11-25). |
 | C-14 | **Review policy: Hybrid** (Project Owner, 2026-11-21, [#151](https://github.com/TronkIshere/Luna-Dust/issues/151)). Independent review by a qualified reviewer is the default. A documented owner solo-review exception applies only while no qualified independent reviewer is available. Merge authorization is separate. Full rules: [GITHUB_WORKFLOW §5.1](planning/execution/GITHUB_WORKFLOW.md#51-review-policy-hybrid). |
 
@@ -43,19 +43,30 @@ ADR-03 format and projection were approved on 2026-11-23. The [contract v0](../c
 | D-31 | Canto content packs, stable namespaced IDs, server-side activation | Decided 2026-11-25 under [owner approval](https://github.com/TronkIshere/Luna-Dust/issues/96#issuecomment-7159675214) after [E-16](research/experiments/E-16.md) | Architecture, saves | [ADR-04 part 2](planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-04-part-2-decision-and-evidence): `<pack>:<id>`, integer versions, deprecate never delete |
 | D-32 | Canon tiers and a team-owned Canon Bible | Evidence point: before P6 | Narrative process | Who canonises is OQ-39 |
 | D-33 | World Director events as data from a modifier vocabulary, pinned at Embark | Decided 2026-11-24 under [owner approval](https://github.com/TronkIshere/Luna-Dust/issues/54#issuecomment-7113038037) after [E-15](research/experiments/E-15.md) | Rules layer, live ops | [ADR-12](planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-12--world-director-modifier-hook-shape) selects light decay only for P2. |
-| D-34 | Canto I envelope: 1 hub, 1 region, 3–4 classes, 6–8 enemies, 1 mini-boss + 1 boss | Evidence point: P6 entry | Roadmap | A planning estimate |
+| D-34 | Canto I envelope: 1 hub, 1 region, 3–4 classes, 6–8 enemies, 1 mini-boss + 1 boss | Superseded 2026-11-26 by D-37 | Roadmap | A planning estimate |
 | D-01 | Original working class names and the prototype four (with OQ-01) | Evidence point: P3–P4 | Prototype content | Team may rename |
 | D-03 | Stress 75–99 = "Fraying" | Confirmed 2026-11-25 by the Project Owner at G1 ([#77](https://github.com/TronkIshere/Luna-Dust/issues/77#issuecomment-7158875052)) | Stress | |
 | D-04 | Temperament-based breaks | Confirmed 2026-11-25 by the Project Owner at G1 ([#77](https://github.com/TronkIshere/Luna-Dust/issues/77#issuecomment-7158875052)) | Stress | |
 | D-05 | Collapse (second 100 → Last Breath) | Confirmed 2026-11-25 by the Project Owner at G1 ([#77](https://github.com/TronkIshere/Luna-Dust/issues/77#issuecomment-7158875052)) | Stress, death | |
-| D-06 | Item loss "Fall and Recover" (with OQ-07) | Confirmed 2026-11-25 by the Project Owner at G1 ([#77](https://github.com/TronkIshere/Luna-Dust/issues/77#issuecomment-7158875052)), on test evidence (not exercised in play) | Items, death | Interprets C-3 without changing it |
+| D-06 | Item loss "Fall and Recover" (with OQ-07) | Revised 2026-11-26 by D-39. Confirmed 2026-11-25 by the Project Owner at G1 ([#77](https://github.com/TronkIshere/Luna-Dust/issues/77#issuecomment-7158875052)), on test evidence (not exercised in play) | Items, death | Interprets C-3 without changing it |
 | D-07 | Loadouts fixed at Embark | Confirmed 2026-11-25 by the Project Owner at G1 ([#77](https://github.com/TronkIshere/Luna-Dust/issues/77#issuecomment-7158875052)) | Items | |
 | D-08 | Unsecured loot forfeited, not burned | Confirmed 2026-11-25 by the Project Owner at G1 ([#77](https://github.com/TronkIshere/Luna-Dust/issues/77#issuecomment-7158875052)) | Items, economy | |
 | D-13 | No NPC buyback of loot | Evidence point: P5 (economy) | Economy | |
 | D-14 | Cost-relative reward scaling | Evidence point: P4–P6 tuning | Economy | |
 | D-21 | Weeks advance per expedition | Decided 2026-11-25 under [owner approval](https://github.com/TronkIshere/Luna-Dust/issues/91#issuecomment-7160407096): the Week advances by one when an expedition settles | Hub | Settled server-side by #91 |
 | D-26 | Deterministic per-action RNG | Decided 2026-11-23 by the Project Owner. Per-accepted-command xorshift32, integer arithmetic and ordered golden replay checks. [Approval](https://github.com/TronkIshere/Luna-Dust/issues/35#issuecomment-7107161704) | Rules layer | Commit-reveal/replay verifier **deferred** to the chain phase |
-| D-36 | 640×360, 16 px tiles, staged combat view | Evidence point: G0 (E-06) | Art | Final art direction is the team's |
+| D-36 | 640×360, 16 px tiles, staged combat view | Superseded 2026-11-26 by D-43 (proposal) | Art | Final art direction is the team's |
+| D-37 | Canto I envelope: prologue + Sanctuary, Ancient Ruins and Tidecaves, 4–5 enemy types and 2 two-rank bosses per region, 5 classes, named NPCs, 20–25 items. Supersedes D-34. | Approved by the owner 2026-11-26 (P6 plan §11); sign-off in [#100](https://github.com/TronkIshere/Luna-Dust/issues/100) | Roadmap, all P6 content | [CANTO_I_PRODUCTION_SPEC](CANTO_I_PRODUCTION_SPEC.md) §1 |
+| D-38 | The Awakened is an observer avatar who never dies permanently and fights only in the prologue. Town and guild NPCs cannot be attacked or die. Recruited adventurers keep C-1. | Approved by the owner 2026-11-26 (P6 plan §11); record in [#285](https://github.com/TronkIshere/Luna-Dust/issues/285) | Rules, narrative | [CANTO_I_PRODUCTION_SPEC](CANTO_I_PRODUCTION_SPEC.md) §2 |
+| D-39 | Fallen gear: the co-op partner may loot it; otherwise a 60-minute real-time recovery window on the same map, then burned. Revises D-06. | Approved by the owner 2026-11-26 (P6 plan §11); record in [#285](https://github.com/TronkIshere/Luna-Dust/issues/285), built in [#290](https://github.com/TronkIshere/Luna-Dust/issues/290) | Items, economy, server | [CANTO_I_PRODUCTION_SPEC](CANTO_I_PRODUCTION_SPEC.md) §2 |
+| D-40 | Dust infection is the Blight status in Canto I (Moonmark stays [B]) | Approved by the owner 2026-11-26 (P6 plan §11); record in [#285](https://github.com/TronkIshere/Luna-Dust/issues/285) | Combat | [CANTO_I_PRODUCTION_SPEC](CANTO_I_PRODUCTION_SPEC.md) §2 |
+| D-41 | Five classes: Knight, Rogue, Barber-Surgeon, Dustreader, Priestess; 6–7 rank-restricted skills each. Julian (knight) and Alice (priestess) are story NPCs. Resolves OQ-01 and OQ-37. | Approved by the owner 2026-11-26 (P6 plan §11); record in [#285](https://github.com/TronkIshere/Luna-Dust/issues/285) | Classes | [CANTO_I_PRODUCTION_SPEC](CANTO_I_PRODUCTION_SPEC.md) §2 |
+| D-42 | English (default) and Vietnamese; the title "Luna Dust" is never translated | Approved by the owner 2026-11-26 (P6 plan §11); record in [#285](https://github.com/TronkIshere/Luna-Dust/issues/285) | Client, content | [CANTO_I_PRODUCTION_SPEC](CANTO_I_PRODUCTION_SPEC.md) §2 |
+| D-43 | Presentation grid: 640×360, 32 px tiles, 32×48 exploration, 144–160 px combat sprites, 12 px Vietnamese-capable pixel font, 2× detail tier for logo, key art and portraits. Supersedes D-36. | Approved by the owner 2026-11-26 (P6 plan §11); decide in [#286](https://github.com/TronkIshere/Luna-Dust/issues/286) | Art, UI | [CANTO_I_PRODUCTION_SPEC](CANTO_I_PRODUCTION_SPEC.md) §4.1 |
+| D-44 | Visual distinctiveness: no other game named in prompts or specs; original turn, target, health, stress and decision-bar signifiers | Approved by the owner 2026-11-26 (P6 plan §11); decide in [#286](https://github.com/TronkIshere/Luna-Dust/issues/286) | Art, UI | [CANTO_I_PRODUCTION_SPEC](CANTO_I_PRODUCTION_SPEC.md) §4.2 |
+| D-45 | Production ownership (revises C-12) | Approved by the owner 2026-11-26 (P6 plan §11); record in [#285](https://github.com/TronkIshere/Luna-Dust/issues/285) | Process | [CANTO_I_PRODUCTION_SPEC](CANTO_I_PRODUCTION_SPEC.md) §3 |
+| D-46 | Side-view layered combat stage, 11 backdrops with 4 light tones by overlay | Approved by the owner 2026-11-26 (P6 plan §11); decide in [#286](https://github.com/TronkIshere/Luna-Dust/issues/286) | Art, client | [CANTO_I_PRODUCTION_SPEC](CANTO_I_PRODUCTION_SPEC.md) §4.3 |
+| D-47 | Expression portraits are a separate asset class, shown on the left of the decision bar | Approved by the owner 2026-11-26 (P6 plan §11); record in [#285](https://github.com/TronkIshere/Luna-Dust/issues/285) | Art, UI | [CANTO_I_PRODUCTION_SPEC](CANTO_I_PRODUCTION_SPEC.md) §3 |
 | D-35 | Daily allowance as Bound Dust (with OQ-10) | Deferred | Economy | Only once LD has trade value |
 | ~~D-23~~ | ~~C# client and Rules Engine~~ | **Withdrawn** → ADR-01/02 | | Conflicts with C-13 |
 | ~~D-24~~ | ~~ASP.NET Core with a shared C# rules engine~~ | **Withdrawn** → ADR-01/08 | | Conflicts with C-13 |
@@ -68,16 +79,16 @@ ADR-03 format and projection were approved on 2026-11-23. The [contract v0](../c
 | OQ-02 | Client language | Folded into **ADR-02** | Evidence point: end of P1 |
 | OQ-03 | Backend stack | Java confirmed (C-13). The Project Owner decided ADR-01 A on 2026-11-23. The Project Owner decided **ADR-08** on 2026-11-25: Spring Boot modular monolith, Maven, Java 25 LTS. | [ADR-01 approval](https://github.com/TronkIshere/Luna-Dust/issues/30#issuecomment-7107033815) · [ADR-08 approval](https://github.com/TronkIshere/Luna-Dust/issues/79#issuecomment-7156294561) |
 | OQ-40 | Is an account and online connection required for Canto I? | **Yes: online-only with an account** (Project Owner, 2026-11-25, after G1) | [Approval](https://github.com/TronkIshere/Luna-Dust/issues/89#issuecomment-7160422421) · [Decision record](#oq-40-p5-decision-record) |
-| OQ-01 | Class names and the prototype four | Approve working names | Evidence point: P3–P4 |
+| OQ-01 | Class names and the prototype four | Resolved 2026-11-26 by D-41. Approve working names | Evidence point: P3–P4 |
 | OQ-07 | Item loss model | Fall and Recover | Evidence point: P3–P4 |
 | ~~OQ-37~~ | ~~Canto I: 3 or 4 classes~~ | **Resolved** (Project Owner, 2026-11-25, [#77](https://github.com/TronkIshere/Luna-Dust/issues/77#issuecomment-7158875052)): **4 classes**. The barber surgeon gets a survivability check in [#257](https://github.com/TronkIshere/Luna-Dust/issues/257) | Evidence point: P4 |
 | OQ-41 | Dialogue and quest authoring tool | **Deferred to P6 entry** (Project Owner, 2026-11-22, [record](https://github.com/TronkIshere/Luna-Dust/issues/15#issuecomment-7082346340)): narrative production starts in P6 and there is no team writer yet. Input: [R-6](research/R-6_CONTENT_TOOLING.md) recommends Dialogue Manager for dialogue text, with quests and outcomes as server-readable ID-keyed data | Evidence point: P6 entry |
-| OQ-21 | Business model, including free vs. paid Cantos | Never sell power or LD | Evidence point: P6 entry |
+| OQ-21 | Business model, including free vs. paid Cantos | Never sell power or LD | Evidence point: P7, with storefront preparation (moved from P6 entry by owner ruling 2026-11-26; [#99](https://github.com/TronkIshere/Luna-Dust/issues/99)) |
 | OQ-39 | Who can canonise live-event outcomes | Narrative lead + creative director | Evidence point: before the first canonical event |
 | OQ-05 | Distribution (some storefronts prohibit blockchain games) | Verify current policies | Evidence point: before any storefront commitment |
 | OQ-36 | Canto release cadence | After Canto I telemetry | Evidence point: P8 |
 | OQ-38 | One global world state or shards | One global world with regional variables | Evidence point: P8 (Canto I needs one variable) |
-| OQ-42 | Player trading off-chain, before or without NFTs? | Direction 2026-11-25: off-chain in-game marketplace first, NFT bridge later ([approval](https://github.com/TronkIshere/Luna-Dust/issues/135#issuecomment-7167381477)); systems wait until gameplay and the Solana module are stable | Evidence point: P9 / future G3 · [P9 findings](#oq-08-oq-09-oq-10-and-oq-42-p9-findings) |
+| OQ-42 | Player trading off-chain, before or without NFTs? | Direct barter and in-game LD sales in Sanctuary: resolved by the owner, built in P6 (`P6-BE-02`, deferred from P5). Public listings: direction 2026-11-25, off-chain in-game marketplace first, NFT bridge later ([approval](https://github.com/TronkIshere/Luna-Dust/issues/135#issuecomment-7167381477)); those systems wait until gameplay and the Solana module are stable | Barter: P6 ([P5 two-client checkpoint](planning/phases/P5_ONLINE_BACKEND_FOUNDATION.md#61-two-client-online-play) spec). Listings: P9 / future G3 · [P9 findings](#oq-08-oq-09-oq-10-and-oq-42-p9-findings) |
 | OQ-08 | Dead characters' NFTs transferable? | Transferable, zero use | Deferred · [P9 findings](#oq-08-oq-09-oq-10-and-oq-42-p9-findings) |
 | OQ-09 | "Stranger" penalty for traded veterans | Yes, briefly | Deferred · [P9 findings](#oq-08-oq-09-oq-10-and-oq-42-p9-findings) |
 | OQ-10 | Bound Dust vs. single currency | A non-tradable credit | Deferred · [P9 findings](#oq-08-oq-09-oq-10-and-oq-42-p9-findings) |
@@ -165,7 +176,7 @@ Mainnet token launch · token supply and allocation · large-scale economy simul
 | NPC buyback of loot | A farmable faucet |
 | A second token, dungeon marks, settlement vouchers | Fragmentation. Violates C-2. |
 | Paid random packs | Gambling risk |
-| Competitive PvP | Unfair with permadeath and a traded economy |
+| Open or competitive PvP | Unfair with permadeath and a traded economy. [Bounty hunts](planning/phases/P5_ONLINE_BACKEND_FOUNDATION.md#62-abandonment-bounties) are limited turn-based encounters that preserve characters and gear. |
 | History/renown granting stats | Inflation |
 | Unchecked duplication of critical rules across languages | Divergence risk for death and burns. Any multi-implementation option (ADR-01 B) **requires** a shared specification and conformance tests. |
 | Pay to skip time | Pay-to-win |
@@ -192,7 +203,7 @@ Mainnet token launch · token supply and allocation · large-scale economy simul
 | R-20 | `world_events`/WebSocket listed as Canto I infrastructure | Post-launch |
 | R-21 | G1 needed prototype logging | Local play logs added |
 | R-22 | Dangling shared-seed contract pointer | Removed |
-| R-23 | C-8 vs. NFT-only trading | OQ-42 |
+| R-23 | C-8 vs. NFT-only trading | OQ-42 permits direct in-game trade. NFT marketplace listings are a separate future feature. |
 | R-24 | The Phase Breakdown assumed ADR-01 option A (Java-only rules, thin client) in P2–P5 | P2–P5 made architecture-neutral. Comparative E-07 added. ADR-01/05 kept open. |
 | R-25 | All Solana learning postponed to P9 | Source-code research and standalone spikes (E-12…E-14) in P1. P9 = complete simulated module. |
 | R-26 | Godot RPG-system research narrowed to Java projects | R-2 covers Godot RPG systems regardless of ADR-01. E-01…E-05 added. |

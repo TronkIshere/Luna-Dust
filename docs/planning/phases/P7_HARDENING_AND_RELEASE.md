@@ -28,9 +28,9 @@
 
 | Workstream | Issues |
 |-----------|--------|
-| Quality assurance | [#117](https://github.com/TronkIshere/Luna-Dust/issues/117) `P7-QA-01`, [#118](https://github.com/TronkIshere/Luna-Dust/issues/118) `P7-QA-02`, [#119](https://github.com/TronkIshere/Luna-Dust/issues/119) `P7-QA-03`, [#120](https://github.com/TronkIshere/Luna-Dust/issues/120) `P7-QA-04`, [#124](https://github.com/TronkIshere/Luna-Dust/issues/124) `P7-QA-05` |
+| Quality assurance | [#117](https://github.com/TronkIshere/Luna-Dust/issues/117) `P7-QA-01`, [#118](https://github.com/TronkIshere/Luna-Dust/issues/118) `P7-QA-02`, [#119](https://github.com/TronkIshere/Luna-Dust/issues/119) `P7-QA-03`, [#120](https://github.com/TronkIshere/Luna-Dust/issues/120) `P7-QA-04`, [#124](https://github.com/TronkIshere/Luna-Dust/issues/124) `P7-QA-05`, [#306](https://github.com/TronkIshere/Luna-Dust/issues/306) `P7-QA-06` (human new-player data owed by the P6 run; gates G2) |
 | Operations | [#121](https://github.com/TronkIshere/Luna-Dust/issues/121) `P7-OPS-01`, [#123](https://github.com/TronkIshere/Luna-Dust/issues/123) `P7-OPS-02` |
-| Decisions | [#122](https://github.com/TronkIshere/Luna-Dust/issues/122) `P7-DEC-05` |
+| Decisions | [#122](https://github.com/TronkIshere/Luna-Dust/issues/122) `P7-DEC-05`, [#99](https://github.com/TronkIshere/Luna-Dust/issues/99) `P7-DEC-21` (moved from P6 on 2026-11-26; gates #123) |
 | Integration and release | [#125](https://github.com/TronkIshere/Luna-Dust/issues/125) `P7-INT-01`, [#126](https://github.com/TronkIshere/Luna-Dust/issues/126) `P7-GATE-G2` |
 
 ## 4. Task dependencies
@@ -56,6 +56,8 @@ QA-01, QA-02, QA-03 and QA-04 start together after P6. OPS-01 can start once P5 
 | [#125](https://github.com/TronkIshere/Luna-Dust/issues/125) `P7-INT-01` IP-5 Release candidate | QA-05, OPS-02 | RC proven end-to-end | Full regression, beta-save migration, playthrough | No release until green |
 
 ## 7. Testing strategy
+
+Include two-client regression coverage on the release candidate for the shared Sanctuary, direct trade and co-op expeditions. Exercise concurrent offers, retries and disconnects, ledger and inventory reconciliation, timer races, reconnect to separate encounters, and solo play. Use the [P5 acceptance flow](P5_ONLINE_BACKEND_FOUNDATION.md#61-two-client-online-play) with production content. Repeat the [bounty payout and ineligibility checks](P5_ONLINE_BACKEND_FOUNDATION.md#62-abandonment-bounties) against the release ledger.
 
 - Full regression: functional, integration, determinism, contract, migration, E2E.
 - Security review and dependency scan.

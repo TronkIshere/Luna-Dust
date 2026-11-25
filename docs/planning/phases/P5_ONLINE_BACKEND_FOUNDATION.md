@@ -10,17 +10,18 @@
 | Purpose | A Java backend (C-13) that is the final authority for persistent and economic outcomes, connected to the real Godot client |
 | Objectives | Platform decisions and generic mechanisms. Expedition authority and settlement after G1. Client online integration. Pack conventions + migration (E-16) before P6. |
 | Why it exists | C-6, C-13. Canto I planned online (OQ-40, provisional until [#89](https://github.com/TronkIshere/Luna-Dust/issues/89) `P5-DEC-40`). |
-| Expected outcomes | The online loop (IP-3) and validated pack conventions (IP-4a) |
+| Expected outcomes | The online loop (IP-3), a playable two-client Sanctuary, trade and co-op flow (§6.1), and validated pack conventions (IP-4a) |
 | Entry criteria | Platform: [#39](https://github.com/TronkIshere/Luna-Dust/issues/39) `P1-GATE-01` + ADR-06/08/11 decided at platform-track start. Authority: [#78](https://github.com/TronkIshere/Luna-Dust/issues/78) `P4-GATE-01` (G1) + [#72](https://github.com/TronkIshere/Luna-Dust/issues/72) `P3-GATE-01` + [#89](https://github.com/TronkIshere/Luna-Dust/issues/89) `P5-DEC-40`. |
 | Exit criteria | Online loop E2E with the real client. No duplicate effects under duplicates/replays/concurrency/crashes. Disconnect resume. Ledger reconciles. No hidden-info leakage. E-16 passes. |
 | Phase-level acceptance | [#94](https://github.com/TronkIshere/Luna-Dust/issues/94) `P5-QA-01`, [#97](https://github.com/TronkIshere/Luna-Dust/issues/97) `P5-INT-03`, then [#98](https://github.com/TronkIshere/Luna-Dust/issues/98) `P5-GATE-01` |
-| Definition of Done | IP-3 and IP-4a accepted. Guarantee boundaries documented. |
+| Definition of Done | IP-3, the two-client online play and bounty checkpoints in §§6.1–6.2, and IP-4a accepted. Guarantee boundaries documented. |
 
 ## 2. Scope
 
 - **Platform track (in scope):** framework, persistence, identity, command log/idempotency/deduplication, generic ledger, audit, CI/CD and environments.
 - **Authority track (in scope, after G1):** expedition lifecycle per ADR-01, settlement and ownership, client online integration.
-- **Out of scope:** game-specific settlement or economy before G1. Marketplace, wallets, chain (P9). Bound Dust and emission controls. World Director activation (P6).
+- **After G1:** add the Sanctuary hub, direct player trade, two-player expeditions and bounty hunts described in §§6.1–6.2.
+- **Out of scope:** game-specific settlement or economy before G1. Public listings, auction houses, wallets, chain (P9), withdrawals, Bound Dust and World Director activation (P6).
 - **Assumptions:** PostgreSQL as the source of truth (ADR-06 to confirm). Online-only Canto I (PA-1, to confirm).
 - **Constraints:** effectively-once outcomes via transactions + idempotency + deduplication + recovery.
 - **Open:** ADR-06/08/11 (at platform start), OQ-40, OQ-38 (one world-state variable suffices here).
@@ -76,6 +77,26 @@
 | [#93](https://github.com/TronkIshere/Luna-Dust/issues/93) `P5-INT-02` IP-3 Online loop | BE-07, BE-08, GD-01 | Real client plays online. State persists. | 3 expeditions + DB check. E2E in CI. | An API passing in isolation is not acceptance |
 | [#97](https://github.com/TronkIshere/Luna-Dust/issues/97) `P5-INT-03` IP-4a Packs | ADR-04B, INT-02 | Server activation + save migration in staging | Activation/version tests, migration evidence | Must pass before P6 entry |
 
+### 6.1 Two-client online play
+
+Plan the work as three slices after G1. Sanctuary can start once authenticated online sessions are available. Trade needs inventory ownership and the ledger. Co-op needs expedition authority and the remote Godot session. [#90](https://github.com/TronkIshere/Luna-Dust/issues/90) owns server lifecycle, [#91](https://github.com/TronkIshere/Luna-Dust/issues/91) owns trade and settlement, and [#92](https://github.com/TronkIshere/Luna-Dust/issues/92) owns client integration. [#93](https://github.com/TronkIshere/Luna-Dust/issues/93) and [#94](https://github.com/TronkIshere/Luna-Dust/issues/94) supply integration and QA evidence for [#98](https://github.com/TronkIshere/Luna-Dust/issues/98). Re-estimate at P5 entry and use prototype content for the checkpoint.
+
+1. **Shared Sanctuary.** Two accounts enter a walkable shared town, see each other's avatars, invite each other and start a campaign expedition together. Co-op is optional. One player can complete the campaign, including embark and settlement, without a partner, player trade or bounty hunts. Verify the solo path with one Godot client against the Java backend.
+2. **Direct trade in Sanctuary.** Two present players may barter or sell eligible carried gear for in-game Luna Dust (LD). Eligible equipped gear may be offered and unequipped as part of a valid transfer. Show both sides the exact offer. Changes invalidate both confirmations. Commit inventory and LD transfers together through the server, with capacity, ownership, balance and item-lock checks. Active expedition gear and bound items are ineligible. Cancelling, disconnecting before commit or retrying a committed request must leave a consistent result. See [economy rules](../../ECONOMY_AND_ITEMS.md#21-direct-player-trade-a).
+3. **Two-player expedition.** Each player moves one map avatar representing two characters. The server checks the support range when a fight starts. Nearby partners enter one turn-based encounter with four characters, two controlled by each player. A separated player fights with their own two while their partner may keep exploring or fight a separate encounter. The shared roster must fit the existing four allied slots, counting multi-slot units. Validate this at embark. Freeze the participants and character ownership when combat begins. A partner arriving later can meet the team after the encounter or after a valid retreat. They can join a later encounter.
+
+**Co-op turn deadline.** Each decision has 30 seconds on the server clock. On expiry, the server applies one deterministic legal fallback for the active character, preferring defence where legal and preserving consumables. The next decision receives a fresh 30 seconds. Reconnecting neither pauses nor restarts the deadline. Resolve a race between a manual command and timeout once, and include the accepted action in the replay log. A player may command only their own characters.
+
+**Acceptance with two Godot clients.** Walk in the same Sanctuary, complete a barter and an LD sale, and check both inventories and the ledger. Cover edited offers, cancellation, stale ownership, insufficient balance or capacity, and duplicate confirmation. Embark together, trigger a four-character encounter, split into independent two-character encounters, attempt late reinforcement, let the timer expire on successive turns, reconnect during a turn, regroup and enter a later joint encounter. Verify command ownership, four-slot capacity, visibility, reconnect state and that loot, losses and settlement apply once to the correct account. Define the support range, fallbacks and loot allocation before implementation.
+
+### 6.2 Abandonment bounties
+
+Use the Sanctuary bounty board to let a player take a contract and fight a wanted player in a designated turn-based hunt. The server opens the contract from a verified expedition event. The first supported reason is confirming early extraction while the partner remains in a qualifying danger state after requesting assistance. Show the consequence before that extraction is confirmed. Ordinary split exploration, agreed extraction and interrupted connections during the reconnect window do not qualify. Freeze the exact danger, assistance and reconnect rules before implementation.
+
+For the initial scope, make hunt eligibility visible before entering a designated hunt area. Keep Sanctuary safe. A valid defeat in a hunt can pay a capped in-game LD reward once per contract from a bounded bounty budget, with ledger entries and a link to the qualifying event and encounter. Hunts carry no permanent character death or PvP item transfer. Limit repeat rewards for the same hunter and target pair.
+
+Before [#98](https://github.com/TronkIshere/Luna-Dust/issues/98) closes, show two real Godot clients reaching the board and resolving a valid hunt, and test a legitimate split, agreed extraction, reconnect, ineligible attack, duplicate claim and repeat-pair abuse. A valid hunt must pay once and the ledger must reconcile. Implement after the relevant §6.1 foundations using the same lifecycle, settlement, client and verification issue owners.
+
 ## 7. Testing strategy
 
 - Integration tests on real PostgreSQL (Testcontainers).
@@ -129,3 +150,5 @@
 - Human G1 metrics stay owed before G2 ([#265](https://github.com/TronkIshere/Luna-Dust/issues/265)).
 
 **Milestone issues.** #79–#98 are closed. No P5 issue is deferred.
+
+**Scope added after closure.** The two-client play (§6.1) and abandonment bounty (§6.2) checkpoints were written into this plan after the gate closed and were **not built in P5**. By owner ruling on 2026-11-26 they are built in P6: `P6-BE-01` (shared Sanctuary, direct trade, paired expeditions, co-op turns) and `P6-BE-02` (abandonment bounties and designated hunts). See [the P6 plan](P6_CANTO_I_PRODUCTION.md).

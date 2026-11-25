@@ -126,9 +126,9 @@ PROPOSED (D-34). The ≈ 1-hour target is CONFIRMED. All scope figures below are
 | Narrative purpose | Establish the world, its atmosphere, the Dust, the company, and the first mystery. End with a meaningful revelation or turn that makes players want Canto II. |
 | Intended experience | Arrive → learn to survive → first losses → understand what's at stake → first major confrontation → a hook |
 | Playtime | **≈ 1 hour** for a first playthrough. Replayable expeditions extend it, but scope is planned for one hour. |
-| Locations (proposed scope) | The Sanctuary hub (minimal services) + **one region** with ~15–25 room chunks and 3–5 authored set pieces |
+| Locations (D-37) | The prologue (Z0–Z5) and the Sanctuary (poor quarter and guild hall) + **two regions**: Ancient Ruins and Tidecaves |
 | Gameplay | The full core loop: exploration, light, hunger, combat, stress with Breaks, Last Breath, permadeath, extraction, item loss. A tutorial woven into the first expedition. |
-| Cast (proposed scope) | **3–4 playable classes**. A handful of authored NPCs at the hub. 6–8 enemy types, 1 mini-boss, 1 boss. |
+| Cast (D-37, D-41) | **5 playable classes**. Julian, Alice and the Sanctuary NPCs. 4–5 enemy types and 2 two-rank bosses per region. |
 | Items | A small set (Common–Rare, plus a few unique story items). LD as an in-game currency only. |
 | Narrative questions | At least one central question opened. At least one partly answered by the boss/ending. |
 | Technical requirements | The authoritative rules layer, Canto content pack structure, accounts, Java backend persistence, server-authoritative outcomes (per ADR-01), basic memorial, World Director *foundation* (server-delivered modifiers; LIVE_OPERATIONS §7) |

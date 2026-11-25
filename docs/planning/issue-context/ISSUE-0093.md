@@ -141,6 +141,14 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 | 7 | Integration tests exercise the combined system end-to-end (not only the individual components) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
 | 8 | Contract compatibility between all upstream components verified on the integrated build | Measurement against the stated threshold | Measurement output or report table with raw numbers and the method | Measured value meets the threshold exactly as worded |
 
+### Solo, co-op and Sanctuary scope
+
+Integrate and record the solo and two-client P5 checkpoints against the real Java backend and database for gate #98.
+
+- One Godot client completes Sanctuary, embark, an expedition and settlement without a partner, direct trade or bounty contract.
+- Two Godot clients share Sanctuary, barter and sell an item, start a shared fight, split into independent fights, reconnect, regroup and start a later shared fight. Verify inventory and ledger records, late-reinforcement refusal and successive timeout actions.
+- Two Godot clients exercise a verified abandonment, an available bounty contract and one valid payout in a designated hunt. Check the persisted incident, encounter and ledger records.
+
 ## J. Test and validation strategy
 
 - End-to-end tests of the combined system (not only the components).

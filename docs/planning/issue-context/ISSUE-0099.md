@@ -1,10 +1,10 @@
 <!-- issue-context
 issue: 99
-key: P6-DEC-21
+key: P7-DEC-21
 schema: 1
-generated: 2026-11-20
+generated: 2026-11-26
 -->
-# Issue #99 — P6-DEC-21: execution context
+# Issue #99 — P7-DEC-21: execution context
 
 > Execution and handoff packet for [#99](https://github.com/TronkIshere/Luna-Dust/issues/99). **GitHub is the source of truth** for status, discussion, assignment and dependencies; this document holds the technical execution handoff. Sections A–L are generated from the issue (`python scripts/planning/issue_context.py generate 99 --refresh` keeps §M). §M is maintained by whoever works on the issue. Start with [CLAUDE_SESSION_STARTUP.md](../execution/CLAUDE_SESSION_STARTUP.md).
 
@@ -13,21 +13,23 @@ generated: 2026-11-20
 | Field | Value |
 |---|---|
 | Issue | [#99](https://github.com/TronkIshere/Luna-Dust/issues/99) |
-| Title | [P6-DEC-21] Decide OQ-21 — Business model (including free vs. paid Cantos) |
-| Key | `P6-DEC-21` |
-| Phase | P6 — Canto I Production ([plan](../phases/P6_CANTO_I_PRODUCTION.md)) |
+| Title | [P7-DEC-21] Decide OQ-21 — Business model (including free vs. paid Cantos) |
+| Key | `P7-DEC-21` |
+| Phase | P7 — Canto I Hardening and Release ([plan](../phases/P7_HARDENING_AND_RELEASE.md)) |
 | Workstream | Decisions |
 | Type | decision |
 | Estimate | S (≤ 3 person-days) (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-11-20 (sections A–L) |
+| Context document | schema 1 · generated 2026-11-26 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
-- **Why it exists:** The business model affects entitlements, distribution and Canto planning. Principle: never sell power or Luna Dust.
+- **Why it exists:** Moved from P6 to P7 by owner ruling on 2026-11-26: Canto I content does not depend on the business model, which is decided with storefront preparation (#123 `P7-OPS-02`).
+
+The business model affects entitlements, distribution and Canto planning. Principle: never sell power or Luna Dust.
 - **Expected result:** The owner records the business model before Canto I production planning.
-- **Contribution to the phase:** Produce the ≈1-hour Canto I on validated pack conventions plus the World Director foundation. The team owns all canonical content. Pre-production after G1 + D-34; pack-dependent work after #102.
-- **Feeds:** [#102](ISSUE-0102.md) `P6-GATE-ENTRY` (integration/acceptance checkpoint).
+- **Contribution to the phase:** Regression, security, load, ledger sanity, operations, closed beta, release candidate (IP-5) and the G2 launch decision. No new features or content.
+- **Feeds:** [#123](ISSUE-0123.md) `P7-OPS-02` (integration/acceptance checkpoint).
 
 **Included**
 
@@ -41,7 +43,7 @@ generated: 2026-11-20
 
 Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for the stable cross-project facts. Only what this issue needs:
 
-- **Phase P6:** Produce the ≈1-hour Canto I on validated pack conventions plus the World Director foundation. The team owns all canonical content. Pre-production after G1 + D-34; pack-dependent work after #102.
+- **Phase P7:** Regression, security, load, ledger sanity, operations, closed beta, release candidate (IP-5) and the G2 launch decision. No new features or content.
 - Workflow, branches, PR and merge rules: [GITHUB_WORKFLOW.md](../execution/GITHUB_WORKFLOW.md). Merge safety is process-enforced (no branch protection on this plan).
 - No invented people: owners are roles until #1 (OQ-32) records the team.
 
@@ -57,20 +59,20 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
-| #7 `P0-GATE-01` P0 phase closure — alignment and environment ready for P1 | Phase gate | Verify every P0 exit criterion with evidence and mark P0 DONE in PHASE_STATUS.md. | [ISSUE-0007.md](ISSUE-0007.md) | OPEN |
+| #7 `P0-GATE-01` P0 phase closure — alignment and environment ready for P1 | Hard dependency | Verify every P0 exit criterion with evidence and mark P0 DONE in PHASE_STATUS.md. | [ISSUE-0007.md](ISSUE-0007.md) | CLOSED |
 
 #### #7 `P0-GATE-01`
 
-- **Why required:** Phase entry: the previous phase's exit evidence (decisions, contracts, artifacts) must be accepted.
+- **Why required:** Produces an output this issue builds on.
 - **Outputs needed:** Closure note in docs/planning/phases/P0_ALIGNMENT_AND_ENVIRONMENT.md with links to evidence
 - **Decisions/contracts it establishes:** Phase exit evidence and every decision/contract recorded during that phase.
 - **Check before starting:** #7 is CLOSED with accepted evidence; [ISSUE-0007.md](ISSUE-0007.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
 
 ## E. Current technical state
 
-Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
-- **Repository:** no game code, Godot project, Java service, content files, contracts or CI exist yet; only `README.md`, `docs/` and `scripts/planning/`.
+- **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Paths named by the issue:**
   - `docs/OPEN_QUESTIONS_AND_DECISIONS.md` — EXISTS
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
@@ -80,7 +82,7 @@ Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the p
 
 | Decision | Topic | Decision issue(s) | Status at generation | Relation to this issue |
 |---|---|---|---|---|
-| OQ-21 | owner decision / gate | [#99](ISSUE-0099.md) `P6-DEC-21` | OPEN | Decided/recorded by **this issue** |
+| OQ-21 | owner decision / gate | [#99](ISSUE-0099.md) `P7-DEC-21` | OPEN | Decided/recorded by **this issue** |
 
 **Rule:** a status of OPEN means *no option is approved*. Never treat a proposal, recommendation or this table as a decision; read the decision record in [ARCHITECTURE_DECISIONS_TO_RESOLVE.md](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md) / [OPEN_QUESTIONS_AND_DECISIONS.md](../../OPEN_QUESTIONS_AND_DECISIONS.md).
 
@@ -88,8 +90,7 @@ Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the p
 
 - Never mark an ADR or owner decision as decided without the recorded approval of its decision owner.
 - No real money, mainnet, token launch or real NFT trading; the game never requires the blockchain.
-- Canonical content is authored and approved by the team (C-12, D-32).
-- Released content IDs are never deleted or reused; saves are never invalidated.
+- Effectively-once: retries, duplicates and crash recovery never duplicate effects; no hard deletes of characters, items, Chronicles or ledger rows.
 
 ## G. Execution instructions
 
@@ -101,7 +102,7 @@ Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the p
 6. **Owner-only decision.** Claude may prepare an options/consequences summary from the referenced documents but must never infer, propose as final, or record a decision the owner has not stated.
 7. Record the owner's stated decision verbatim with date and role in OPEN_QUESTIONS_AND_DECISIONS.md via a docs PR; list affected downstream issues in §M.
 8. Run the checks in §J and `python scripts/planning/issue_context.py check --issue 99 --offline`. Build/test commands for code are defined by #5 and the phase foundations; record the exact commands you used in §M (do not invent them).
-9. Update §M (work completed, files, tests, AC status, final interfaces, downstream implications), then open the PR: `gh pr create --base master --title "[P6-DEC-21] …" --body "Closes #99 …"` with AC evidence; request ≥ 1 review. Do not merge your own unreviewed PR.
+9. Update §M (work completed, files, tests, AC status, final interfaces, downstream implications), then open the PR: `gh pr create --base master --title "[P7-DEC-21] …" --body "Closes #99 …"` with AC evidence; request ≥ 1 review. Do not merge your own unreviewed PR.
 
 ## H. Files and expected changes
 
@@ -133,12 +134,12 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#7](ISSUE-0007.md) `P0-GATE-01` (OPEN)
+- **Hard blockers:** [#7](ISSUE-0007.md) `P0-GATE-01` (CLOSED)
 - **Soft dependencies:** none
 - **Can run in parallel with:** —
-- **Integration point:** [#102](ISSUE-0102.md) `P6-GATE-ENTRY`
-- **Downstream consumers (wait for this issue):** [#102](ISSUE-0102.md) `P6-GATE-ENTRY`
-- **Readiness at generation:** NOT READY — 1 hard prerequisite(s) open: #7.
+- **Integration point:** [#123](ISSUE-0123.md) `P7-OPS-02`
+- **Downstream consumers (wait for this issue):** [#123](ISSUE-0123.md) `P7-OPS-02`
+- **Readiness at generation:** all hard prerequisites closed — confirm acceptance, then Ready.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done

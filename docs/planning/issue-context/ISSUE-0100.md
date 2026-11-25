@@ -2,7 +2,7 @@
 issue: 100
 key: P6-DEC-01
 schema: 1
-generated: 2026-11-20
+generated: 2026-11-26
 -->
 # Issue #100 — P6-DEC-01: execution context
 
@@ -13,29 +13,30 @@ generated: 2026-11-20
 | Field | Value |
 |---|---|
 | Issue | [#100](https://github.com/TronkIshere/Luna-Dust/issues/100) |
-| Title | [P6-DEC-01] Confirm the Canto I content envelope (D-34) from G1 results and capacity |
+| Title | [P6-DEC-01] Confirm the Canto I envelope and asset budget (D-37, revises D-34) |
 | Key | `P6-DEC-01` |
 | Phase | P6 — Canto I Production ([plan](../phases/P6_CANTO_I_PRODUCTION.md)) |
 | Workstream | Decisions |
 | Type | decision |
 | Estimate | S (≤ 3 person-days) (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-11-20 (sections A–L) |
+| Context document | schema 1 · generated 2026-11-26 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
-- **Why it exists:** D-34 is a provisional estimate (1 hub, 1 region, 3–4 classes, 6–8 enemies, 1 mini-boss + 1 boss).
-- **Expected result:** The owner confirms or revises the Canto I envelope using G1 evidence and confirmed capacity.
+- **Why it exists:** On 2026-11-26 the owner set the Canto I envelope after the Lore Bible review: the prologue and Sanctuary, two regions (Ancient Ruins, Tidecaves), 4–5 enemy types and 2 two-rank bosses per region, five classes, named NPCs and 20–25 items. `docs/CANTO_I_PRODUCTION_SPEC.md` §1 and §5 hold the envelope and the asset budget.
+- **Expected result:** The owner confirms D-37 and its asset budget, which replace the D-34 estimate.
 - **Contribution to the phase:** Produce the ≈1-hour Canto I on validated pack conventions plus the World Director foundation. The team owns all canonical content. Pre-production after G1 + D-34; pack-dependent work after #102.
 - **Feeds:** [#102](ISSUE-0102.md) `P6-GATE-ENTRY` (integration/acceptance checkpoint).
 
 **Included**
 
-- Scope envelope, class count (OQ-37 outcome), asset budget, cut order
+- Envelope (spec §1), asset budget (spec §5), cut order
+- Playtime risk: two regions and four bosses may exceed ≈ 1 hour (C-10)
 
 **Excluded**
 
-- Story content (team-owned, P6-NAR-01)
+- Story content (P6-NAR-01)
 
 ## C. Minimum project context
 
@@ -57,26 +58,22 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
-| #78 `P4-GATE-01` Gate G1 — prototype validated (P4 phase closure) | Phase gate | Close P4 with G1 = pass recorded. | [ISSUE-0078.md](ISSUE-0078.md) | OPEN |
+| #78 `P4-GATE-01` Gate G1 — prototype validated (P4 phase closure) | Hard dependency | Close P4 with G1 = pass recorded. | [ISSUE-0078.md](ISSUE-0078.md) | CLOSED |
 
 #### #78 `P4-GATE-01`
 
-- **Why required:** Phase entry: the previous phase's exit evidence (decisions, contracts, artifacts) must be accepted.
+- **Why required:** Produces an output this issue builds on.
 - **Outputs needed:** Closure note in the P4 plan
 - **Decisions/contracts it establishes:** Phase exit evidence and every decision/contract recorded during that phase.
 - **Check before starting:** #78 is CLOSED with accepted evidence; [ISSUE-0078.md](ISSUE-0078.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
 
-**Inherited upstream context** (transitive; read §M of these only for the decisions/interfaces named — do not re-read the whole tree):
-
-- [#77](ISSUE-0077.md) `P4-DEC-01` — G1: the recorded decision constrains this issue.
-- [#77](ISSUE-0077.md) `P4-DEC-01` — OQ-37: the recorded decision constrains this issue.
-
 ## E. Current technical state
 
-Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
-- **Repository:** no game code, Godot project, Java service, content files, contracts or CI exist yet; only `README.md`, `docs/` and `scripts/planning/`.
+- **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Paths named by the issue:**
+  - `docs/CANTO_I_PRODUCTION_SPEC.md` — EXISTS
   - `docs/OPEN_QUESTIONS_AND_DECISIONS.md` — EXISTS
   - `docs/WORLD_AND_CANTOS.md` — EXISTS
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
@@ -87,9 +84,6 @@ Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the p
 | Decision | Topic | Decision issue(s) | Status at generation | Relation to this issue |
 |---|---|---|---|---|
 | D-34 | owner decision / gate | [#100](ISSUE-0100.md) `P6-DEC-01` | OPEN | Decided/recorded by **this issue** |
-| G1 | owner decision / gate | [#77](ISSUE-0077.md) `P4-DEC-01` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-| G1 | owner decision / gate | [#78](ISSUE-0078.md) `P4-GATE-01` | OPEN | Upstream: must be closed **before** this issue starts (direct) |
-| OQ-37 | owner decision / gate | [#77](ISSUE-0077.md) `P4-DEC-01` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
 
 **Rule:** a status of OPEN means *no option is approved*. Never treat a proposal, recommendation or this table as a decision; read the decision record in [ARCHITECTURE_DECISIONS_TO_RESOLVE.md](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md) / [OPEN_QUESTIONS_AND_DECISIONS.md](../../OPEN_QUESTIONS_AND_DECISIONS.md).
 
@@ -109,15 +103,18 @@ Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the p
 5. No code branch. If the owner has stated the decision, record it on a `docs/...` branch.
 6. **Owner-only decision.** Claude may prepare an options/consequences summary from the referenced documents but must never infer, propose as final, or record a decision the owner has not stated.
 7. Record the owner's stated decision verbatim with date and role in OPEN_QUESTIONS_AND_DECISIONS.md via a docs PR; list affected downstream issues in §M.
-8. Run the checks in §J and `python scripts/planning/issue_context.py check --issue 100 --offline`. Build/test commands for code are defined by #5 and the phase foundations; record the exact commands you used in §M (do not invent them).
-9. Update §M (work completed, files, tests, AC status, final interfaces, downstream implications), then open the PR: `gh pr create --base master --title "[P6-DEC-01] …" --body "Closes #100 …"` with AC evidence; request ≥ 1 review. Do not merge your own unreviewed PR.
+8. Issue guidance: Product rulings and the asset plan: `docs/CANTO_I_PRODUCTION_SPEC.md`.
+9. Issue guidance: **Skills:** `/estimate` for the capacity check, `/scope-check` against the envelope, `/cut` to draft the cut order
+10. Issue guidance: Skill rules for this phase: P6 plan §12.
+11. Run the checks in §J and `python scripts/planning/issue_context.py check --issue 100 --offline`. Build/test commands for code are defined by #5 and the phase foundations; record the exact commands you used in §M (do not invent them).
+12. Update §M (work completed, files, tests, AC status, final interfaces, downstream implications), then open the PR: `gh pr create --base master --title "[P6-DEC-01] …" --body "Closes #100 …"` with AC evidence; request ≥ 1 review. Do not merge your own unreviewed PR.
 
 ## H. Files and expected changes
 
 Expectations, not permission: follow the actual repository structure if it has evolved, and record deviations in §M.
 
 - **Inspect:** this document; the prerequisite context documents in §D; `docs/OPEN_QUESTIONS_AND_DECISIONS.md`, `docs/ROADMAP.md`, `docs/WORLD_AND_CANTOS.md`.
-- **Create / deliver:** D-34 updated, with the asset budget
+- **Create / deliver:** D-37 recorded in OPEN_QUESTIONS_AND_DECISIONS.md, D-34 marked superseded; WORLD_AND_CANTOS §5.3 updated
 - **Modify (documentation):** docs/OPEN_QUESTIONS_AND_DECISIONS.md, docs/WORLD_AND_CANTOS.md §5.3.
 - **Always update:** §M of this document (`docs/planning/issue-context/ISSUE-0100.md`).
 - **Must not modify:** `docs/archive/**` (non-authoritative history); other issues' context documents, except appending an "Upstream change notice" to a downstream §M (ISSUE_CONTEXT_WORKFLOW.md); shared contract areas (`contracts/`, `content/schemas/`, migrations, `BlockchainPort`, world-state/event schemas) without a change note approved by their owner.
@@ -129,7 +126,7 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 | # | Acceptance criterion (verbatim) | Verification method | Expected evidence | Pass condition |
 |---|---|---|---|---|
 | 1 | The envelope and asset budget are recorded with a capacity check | Document inspection by the reviewer | Link to the merged document section (path + heading) | The merged document contains exactly what the criterion states |
-| 2 | The cut order (ROADMAP §8) is confirmed or revised | Reviewer verification | Evidence link in the issue (PR, run, document or comment) | The reviewer confirms the criterion holds exactly as worded |
+| 2 | The cut order (ROADMAP §8) is confirmed or revised for two regions and four bosses | Reviewer verification | Evidence link in the issue (PR, run, document or comment) | The reviewer confirms the criterion holds exactly as worded |
 | 3 | Options and consequences summarised in the decision record | Decision record inspection | Dated entry in the decision document + the decision owner's comment/approval link | The record exists, names the decision-maker role and date, and states the decision exactly |
 | 4 | Decision recorded by the owner (not by an implementer) with date in OPEN_QUESTIONS_AND_DECISIONS.md | Decision record inspection | Dated entry in the decision document + the decision owner's comment/approval link | The record exists, names the decision-maker role and date, and states the decision exactly |
 
@@ -142,12 +139,12 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#78](ISSUE-0078.md) `P4-GATE-01` (OPEN)
+- **Hard blockers:** [#78](ISSUE-0078.md) `P4-GATE-01` (CLOSED)
 - **Soft dependencies:** none
 - **Can run in parallel with:** —
 - **Integration point:** [#102](ISSUE-0102.md) `P6-GATE-ENTRY`
-- **Downstream consumers (wait for this issue):** [#102](ISSUE-0102.md) `P6-GATE-ENTRY`, [#103](ISSUE-0103.md) `P6-NAR-01`, [#107](ISSUE-0107.md) `P6-ART-01`, [#108](ISSUE-0108.md) `P6-AUD-01`
-- **Readiness at generation:** NOT READY — 1 hard prerequisite(s) open: #78.
+- **Downstream consumers (wait for this issue):** [#102](ISSUE-0102.md) `P6-GATE-ENTRY`, [#103](ISSUE-0103.md) `P6-NAR-01`, [#292](ISSUE-0292.md) `P6-ART-00`, [#301](ISSUE-0301.md) `P6-AUD-00`
+- **Readiness at generation:** all hard prerequisites closed — confirm acceptance, then Ready.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done

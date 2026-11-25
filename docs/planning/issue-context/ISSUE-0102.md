@@ -2,7 +2,7 @@
 issue: 102
 key: P6-GATE-ENTRY
 schema: 1
-generated: 2026-11-20
+generated: 2026-11-26
 -->
 # Issue #102 — P6-GATE-ENTRY: execution context
 
@@ -20,7 +20,7 @@ generated: 2026-11-20
 | Type | gate |
 | Estimate | S (≤ 3 person-days) (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-11-20 (sections A–L) |
+| Context document | schema 1 · generated 2026-11-26 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
@@ -58,46 +58,54 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
-| #78 `P4-GATE-01` Gate G1 — prototype validated (P4 phase closure) | Phase gate | Close P4 with G1 = pass recorded. | [ISSUE-0078.md](ISSUE-0078.md) | OPEN |
-| #98 `P5-GATE-01` P5 phase closure — online backend foundation accepted | Phase gate | Verify P5 exit criteria and mark P5 DONE. | [ISSUE-0098.md](ISSUE-0098.md) | OPEN |
-| #99 `P6-DEC-21` Decide OQ-21 — Business model (including free vs. paid Cantos) | Decision dependency | The owner records the business model before Canto I production planning. | [ISSUE-0099.md](ISSUE-0099.md) | OPEN |
-| #100 `P6-DEC-01` Confirm the Canto I content envelope (D-34) from G1 results and capacity | Decision dependency | The owner confirms or revises the Canto I envelope using G1 evidence and confirmed capacity. | [ISSUE-0100.md](ISSUE-0100.md) | OPEN |
-| #101 `P6-DEC-32` Confirm canon tiers and Canon Bible ownership (D-32) | Decision dependency | The narrative lead/owner confirms the canon process before Canto I writing. | [ISSUE-0101.md](ISSUE-0101.md) | OPEN |
+| #78 `P4-GATE-01` Gate G1 — prototype validated (P4 phase closure) | Hard dependency | Close P4 with G1 = pass recorded. | [ISSUE-0078.md](ISSUE-0078.md) | CLOSED |
+| #98 `P5-GATE-01` P5 phase closure — online backend foundation accepted | Hard dependency | Verify P5 exit criteria and mark P5 DONE. | [ISSUE-0098.md](ISSUE-0098.md) | CLOSED |
+| #100 `P6-DEC-01` Confirm the Canto I envelope and asset budget (D-37, revises D-34) | Decision dependency | The owner confirms D-37 and its asset budget, which replace the D-34 estimate. | [ISSUE-0100.md](ISSUE-0100.md) | OPEN |
+| #101 `P6-DEC-32` Confirm canon tiers and the Canon Bible (D-32) — import the owner's Lore Bible | Decision dependency | The Canon Bible is in the repository, its canon tiers are confirmed, and the 2026-11-26 rulings appear as errata. | [ISSUE-0101.md](ISSUE-0101.md) | OPEN |
+| #285 `P6-DEC-38` Record the Canto I gameplay and production rulings (D-38…D-42, D-45, D-47) | Decision dependency | The rulings are recorded, the affected documents agree, and downstream issues can rely on them. | [ISSUE-0285.md](ISSUE-0285.md) | OPEN |
+| #286 `P6-DEC-43` Decide the Canto I presentation spec — grid, sprite sizes, font, detail tier, combat staging, visual distinctiveness (D-43, D-44, D-46) | Decision dependency | One presentation spec that the art, UI and localisation work builds on. | [ISSUE-0286.md](ISSUE-0286.md) | OPEN |
 
 #### #78 `P4-GATE-01`
 
-- **Why required:** Phase entry: the previous phase's exit evidence (decisions, contracts, artifacts) must be accepted.
+- **Why required:** Produces an output this issue builds on.
 - **Outputs needed:** Closure note in the P4 plan
 - **Decisions/contracts it establishes:** Phase exit evidence and every decision/contract recorded during that phase.
 - **Check before starting:** #78 is CLOSED with accepted evidence; [ISSUE-0078.md](ISSUE-0078.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
 
 #### #98 `P5-GATE-01`
 
-- **Why required:** Phase entry: the previous phase's exit evidence (decisions, contracts, artifacts) must be accepted.
+- **Why required:** Produces an output this issue builds on.
 - **Outputs needed:** Closure note in the P5 plan
 - **Decisions/contracts it establishes:** Phase exit evidence and every decision/contract recorded during that phase.
 - **Check before starting:** #98 is CLOSED with accepted evidence; [ISSUE-0098.md](ISSUE-0098.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
 
-#### #99 `P6-DEC-21`
-
-- **Why required:** A recorded decision fixes the direction this issue implements.
-- **Outputs needed:** OQ-21 decision recorded
-- **Decisions/contracts it establishes:** The owner's recorded decision and its consequences.
-- **Check before starting:** #99 is CLOSED with accepted evidence; [ISSUE-0099.md](ISSUE-0099.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
-
 #### #100 `P6-DEC-01`
 
 - **Why required:** A recorded decision fixes the direction this issue implements.
-- **Outputs needed:** D-34 updated, with the asset budget
+- **Outputs needed:** D-37 recorded in OPEN_QUESTIONS_AND_DECISIONS.md, D-34 marked superseded; WORLD_AND_CANTOS §5.3 updated
 - **Decisions/contracts it establishes:** The owner's recorded decision and its consequences.
 - **Check before starting:** #100 is CLOSED with accepted evidence; [ISSUE-0100.md](ISSUE-0100.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
 
 #### #101 `P6-DEC-32`
 
 - **Why required:** A recorded decision fixes the direction this issue implements.
-- **Outputs needed:** D-32 status updated
+- **Outputs needed:** docs/canon/LORE_BIBLE_CANTO_I.md; D-32 status updated
 - **Decisions/contracts it establishes:** The owner's recorded decision and its consequences.
 - **Check before starting:** #101 is CLOSED with accepted evidence; [ISSUE-0101.md](ISSUE-0101.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
+
+#### #285 `P6-DEC-38`
+
+- **Why required:** A recorded decision fixes the direction this issue implements.
+- **Outputs needed:** Decision rows and `docs/CANTO_I_PRODUCTION_SPEC.md` §2–§3
+- **Decisions/contracts it establishes:** The owner's recorded decision and its consequences.
+- **Check before starting:** #285 is CLOSED with accepted evidence; [ISSUE-0285.md](ISSUE-0285.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
+
+#### #286 `P6-DEC-43`
+
+- **Why required:** A recorded decision fixes the direction this issue implements.
+- **Outputs needed:** GDD §10 and ART_PIPELINE.md updated to the spec
+- **Decisions/contracts it establishes:** The owner's recorded decision and its consequences.
+- **Check before starting:** #286 is CLOSED with accepted evidence; [ISSUE-0286.md](ISSUE-0286.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
 
 **Inherited upstream context** (transitive; read §M of these only for the decisions/interfaces named — do not re-read the whole tree):
 
@@ -105,11 +113,12 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 ## E. Current technical state
 
-Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
-- **Repository:** no game code, Godot project, Java service, content files, contracts or CI exist yet; only `README.md`, `docs/` and `scripts/planning/`.
+- **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Paths named by the issue:**
   - `docs/planning/PHASE_STATUS.md` — EXISTS
+  - `scripts/planning/issue_context.py` — EXISTS
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
 - **Known defects / limitations:** none recorded. Add them in §M.
 
@@ -119,9 +128,9 @@ Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the p
 |---|---|---|---|---|
 | D-32 | owner decision / gate | [#101](ISSUE-0101.md) `P6-DEC-32` | OPEN | Upstream: must be closed **before** this issue starts (direct) |
 | D-34 | owner decision / gate | [#100](ISSUE-0100.md) `P6-DEC-01` | OPEN | Upstream: must be closed **before** this issue starts (direct) |
-| G1 | owner decision / gate | [#77](ISSUE-0077.md) `P4-DEC-01` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-| G1 | owner decision / gate | [#78](ISSUE-0078.md) `P4-GATE-01` | OPEN | Upstream: must be closed **before** this issue starts (direct) |
-| OQ-21 | owner decision / gate | [#99](ISSUE-0099.md) `P6-DEC-21` | OPEN | Upstream: must be closed **before** this issue starts (direct) |
+| G1 | owner decision / gate | [#77](ISSUE-0077.md) `P4-DEC-01` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
+| G1 | owner decision / gate | [#78](ISSUE-0078.md) `P4-GATE-01` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (direct) |
+| OQ-21 | owner decision / gate | [#99](ISSUE-0099.md) `P7-DEC-21` | OPEN | Not upstream: do not assume its outcome; keep the work neutral to it |
 
 **Rule:** a status of OPEN means *no option is approved*. Never treat a proposal, recommendation or this table as a decision; read the decision record in [ARCHITECTURE_DECISIONS_TO_RESOLVE.md](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md) / [OPEN_QUESTIONS_AND_DECISIONS.md](../../OPEN_QUESTIONS_AND_DECISIONS.md).
 
@@ -141,8 +150,10 @@ Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the p
 5. Create the branch only when Ready: `git switch -c docs/102-p6-gate-entry origin/master`. Record status `IN PROGRESS`, date and branch in §M.
 6. For each AC, collect an evidence link (merged PR, report, CI run, decision record). An issue being closed is **not** evidence by itself.
 7. Record pass/fail per criterion in PHASE_STATUS.md (date + links). If any criterion fails, leave the gate open and comment what is missing.
-8. Run the checks in §J and `python scripts/planning/issue_context.py check --issue 102 --offline`. Build/test commands for code are defined by #5 and the phase foundations; record the exact commands you used in §M (do not invent them).
-9. Update §M (work completed, files, tests, AC status, final interfaces, downstream implications), then open the PR: `gh pr create --base master --title "[P6-GATE-ENTRY] …" --body "Closes #102 …"` with AC evidence; request ≥ 1 review. Do not merge your own unreviewed PR.
+8. Issue guidance: **Skills:** `/content-audit` and `python scripts/planning/issue_context.py check`. Do not run `/gate-check` unattended: it always asks the user.
+9. Issue guidance: Skill rules for this phase: P6 plan §12.
+10. Run the checks in §J and `python scripts/planning/issue_context.py check --issue 102 --offline`. Build/test commands for code are defined by #5 and the phase foundations; record the exact commands you used in §M (do not invent them).
+11. Update §M (work completed, files, tests, AC status, final interfaces, downstream implications), then open the PR: `gh pr create --base master --title "[P6-GATE-ENTRY] …" --body "Closes #102 …"` with AC evidence; request ≥ 1 review. Do not merge your own unreviewed PR.
 
 ## H. Files and expected changes
 
@@ -173,12 +184,12 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#78](ISSUE-0078.md) `P4-GATE-01` (OPEN), [#98](ISSUE-0098.md) `P5-GATE-01` (OPEN), [#99](ISSUE-0099.md) `P6-DEC-21` (OPEN), [#100](ISSUE-0100.md) `P6-DEC-01` (OPEN), [#101](ISSUE-0101.md) `P6-DEC-32` (OPEN)
+- **Hard blockers:** [#78](ISSUE-0078.md) `P4-GATE-01` (CLOSED), [#98](ISSUE-0098.md) `P5-GATE-01` (CLOSED), [#100](ISSUE-0100.md) `P6-DEC-01` (OPEN), [#101](ISSUE-0101.md) `P6-DEC-32` (OPEN), [#285](ISSUE-0285.md) `P6-DEC-38` (OPEN), [#286](ISSUE-0286.md) `P6-DEC-43` (OPEN)
 - **Soft dependencies:** none
 - **Can run in parallel with:** —
 - **Integration point:** —
-- **Downstream consumers (wait for this issue):** [#104](ISSUE-0104.md) `P6-DATA-01`, [#110](ISSUE-0110.md) `P6-GD-01`, [#111](ISSUE-0111.md) `P6-LO-01`, [#112](ISSUE-0112.md) `P6-QA-01`
-- **Readiness at generation:** NOT READY — 5 hard prerequisite(s) open: #78, #98, #99, #100, #101.
+- **Downstream consumers (wait for this issue):** [#104](ISSUE-0104.md) `P6-DATA-01`, [#110](ISSUE-0110.md) `P6-GD-01`, [#111](ISSUE-0111.md) `P6-LO-01`, [#112](ISSUE-0112.md) `P6-QA-01`, [#287](ISSUE-0287.md) `P6-LOC-01`, [#290](ISSUE-0290.md) `P6-RL-04`, [#299](ISSUE-0299.md) `P6-GD-02`, [#300](ISSUE-0300.md) `P6-GD-03`, [#307](ISSUE-0307.md) `P6-BE-01`
+- **Readiness at generation:** NOT READY — 4 hard prerequisite(s) open: #100, #101, #285, #286.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done

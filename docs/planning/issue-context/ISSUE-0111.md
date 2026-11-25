@@ -2,7 +2,7 @@
 issue: 111
 key: P6-LO-01
 schema: 1
-generated: 2026-11-20
+generated: 2026-11-26
 -->
 # Issue #111 — P6-LO-01: execution context
 
@@ -20,7 +20,7 @@ generated: 2026-11-20
 | Type | implementation |
 | Estimate | M (≤ 1.5 person-weeks) (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-11-20 (sections A–L) |
+| Context document | schema 1 · generated 2026-11-26 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
@@ -58,12 +58,12 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
-| #50 `P2-ADR-12` Decide ADR-12 — World Director modifier hook interface | Decision dependency | A recorded decision on the modifier hook interface and the initial vocabulary. | [ISSUE-0050.md](ISSUE-0050.md) | OPEN |
+| #50 `P2-ADR-12` Decide ADR-12 — World Director modifier hook interface | Hard dependency | A recorded decision on the modifier hook interface and the initial vocabulary. | [ISSUE-0050.md](ISSUE-0050.md) | CLOSED |
 | #102 `P6-GATE-ENTRY` P6 entry check — G1 passed, online loop and pack conventions validated, decisions recorded | Phase gate | Verify the P6 entry criteria before any production work starts. | [ISSUE-0102.md](ISSUE-0102.md) | OPEN |
 
 #### #50 `P2-ADR-12`
 
-- **Why required:** A recorded decision fixes the direction this issue implements.
+- **Why required:** Produces an output this issue builds on.
 - **Outputs needed:** ADR-12 decision recorded. D-33 status updated.
 - **Decisions/contracts it establishes:** The recorded ADR decision (read the decision record, not the proposal text) and its listed consequences.
 - **Check before starting:** #50 is CLOSED with accepted evidence; [ISSUE-0050.md](ISSUE-0050.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
@@ -82,25 +82,22 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 ## E. Current technical state
 
-Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
-- **Repository:** no game code, Godot project, Java service, content files, contracts or CI exist yet; only `README.md`, `docs/` and `scripts/planning/`.
+- **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Expected locations (PLANNED, illustrative until the architecture baseline #37):** world-state / modifier modules in `server/` and `content/core/` (modifier vocabulary).
 - **Paths named by the issue:**
   - `docs/LIVE_OPERATIONS.md` — EXISTS
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
 - **Known defects / limitations:** none recorded. Add them in §M.
-- **Unresolved questions:** ADR-04, ADR-12 (see §F).
 
 ## F. Architecture and contracts
 
 | Decision | Topic | Decision issue(s) | Status at generation | Relation to this issue |
 |---|---|---|---|---|
-| ADR-04 | Content data format (part 1, P1) and Canto pack conventions (part 2, E-16 before P6) | [#33](ISSUE-0033.md) `P1-ADR-04` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-| ADR-04 | Content data format (part 1, P1) and Canto pack conventions (part 2, E-16 before P6) | [#96](ISSUE-0096.md) `P5-ADR-04B` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-| ADR-12 | World Director modifier hook shape | [#50](ISSUE-0050.md) `P2-ADR-12` | OPEN | Upstream: must be closed **before** this issue starts (direct) |
-
-**Implementation is blocked until ADR-04, ADR-12 are decided.** Proposals in the docs are not approvals.
+| ADR-04 | Content data format (part 1, P1) and Canto pack conventions (part 2, E-16 before P6) | [#33](ISSUE-0033.md) `P1-ADR-04` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
+| ADR-04 | Content data format (part 1, P1) and Canto pack conventions (part 2, E-16 before P6) | [#96](ISSUE-0096.md) `P5-ADR-04B` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
+| ADR-12 | World Director modifier hook shape | [#50](ISSUE-0050.md) `P2-ADR-12` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (direct) |
 
 **Rule:** a status of OPEN means *no option is approved*. Never treat a proposal, recommendation or this table as a decision; read the decision record in [ARCHITECTURE_DECISIONS_TO_RESOLVE.md](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md) / [OPEN_QUESTIONS_AND_DECISIONS.md](../../OPEN_QUESTIONS_AND_DECISIONS.md).
 
@@ -125,8 +122,10 @@ Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the p
 6. Confirm the contracts in §F exist on `master` and match what this issue needs (`contracts/`, content schemas, APIs). If one is missing or contradicts §D, stop and record it (change note or new issue) instead of inventing it.
 7. Implement only the **Included** scope (§B). Out-of-scope discoveries become new issues.
 8. Write the tests named in §I/§J with the code; run them locally, then in CI.
-9. Run the checks in §J and `python scripts/planning/issue_context.py check --issue 111 --offline`. Build/test commands for code are defined by #5 and the phase foundations; record the exact commands you used in §M (do not invent them).
-10. Update §M (work completed, files, tests, AC status, final interfaces, downstream implications), then open the PR: `gh pr create --base master --title "[P6-LO-01] …" --body "Closes #111 …"` with AC evidence; request ≥ 1 review. Do not merge your own unreviewed PR.
+9. Issue guidance: **Skills:** `/team-live-ops`, `/security-audit` for the admin tooling
+10. Issue guidance: Skill rules for this phase: P6 plan §12.
+11. Run the checks in §J and `python scripts/planning/issue_context.py check --issue 111 --offline`. Build/test commands for code are defined by #5 and the phase foundations; record the exact commands you used in §M (do not invent them).
+12. Update §M (work completed, files, tests, AC status, final interfaces, downstream implications), then open the PR: `gh pr create --base master --title "[P6-LO-01] …" --body "Closes #111 …"` with AC evidence; request ≥ 1 review. Do not merge your own unreviewed PR.
 
 ## H. Files and expected changes
 
@@ -162,12 +161,12 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#50](ISSUE-0050.md) `P2-ADR-12` (OPEN), [#102](ISSUE-0102.md) `P6-GATE-ENTRY` (OPEN)
+- **Hard blockers:** [#50](ISSUE-0050.md) `P2-ADR-12` (CLOSED), [#102](ISSUE-0102.md) `P6-GATE-ENTRY` (OPEN)
 - **Soft dependencies:** none
 - **Can run in parallel with:** [#105](ISSUE-0105.md) `P6-RL-01`, [#112](ISSUE-0112.md) `P6-QA-01`
 - **Integration point:** [#114](ISSUE-0114.md) `P6-INT-02`
 - **Downstream consumers (wait for this issue):** [#114](ISSUE-0114.md) `P6-INT-02`
-- **Readiness at generation:** NOT READY — 2 hard prerequisite(s) open: #50, #102.
+- **Readiness at generation:** NOT READY — 1 hard prerequisite(s) open: #102.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done

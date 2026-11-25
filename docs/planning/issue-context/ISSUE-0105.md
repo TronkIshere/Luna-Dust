@@ -2,7 +2,7 @@
 issue: 105
 key: P6-RL-01
 schema: 1
-generated: 2026-11-20
+generated: 2026-11-26
 -->
 # Issue #105 — P6-RL-01: execution context
 
@@ -13,29 +13,33 @@ generated: 2026-11-20
 | Field | Value |
 |---|---|
 | Issue | [#105](https://github.com/TronkIshere/Luna-Dust/issues/105) |
-| Title | [P6-RL-01] Canto I systems content in the authoritative rules — enemies, mini-boss, boss mechanics, equipment set |
+| Title | [P6-RL-01] Canto I classes and skills in the authoritative rules — five classes, 6–7 rank-restricted skills each, prologue and guest kits |
 | Key | `P6-RL-01` |
 | Phase | P6 — Canto I Production ([plan](../phases/P6_CANTO_I_PRODUCTION.md)) |
-| Workstream | Authoritative rules and gameplay |
+| Workstream | Authoritative rules |
 | Type | implementation |
 | Estimate | L (≤ 3 person-weeks) (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-11-20 (sections A–L) |
+| Context document | schema 1 · generated 2026-11-26 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
-- **Why it exists:** Canto I needs 6–8 enemy types, a mini-boss and a boss (per the confirmed envelope). Their fiction is team-authored. The mechanics are implemented here.
-- **Expected result:** Mechanics and data for the Canto I enemies, bosses and items.
+- **Why it exists:** D-41: Knight, Rogue, Barber-Surgeon, Dustreader and Priestess, each with 6–7 skills usable and targeting only from certain ranks; 4 equipped. D-38: the Awakened fights only in the prologue; Julian and Alice join as guests. D-40: Blight is dust infection.
+- **Expected result:** All Canto I classes, skills and prologue kits run in the Java rules with balance evidence.
 - **Contribution to the phase:** Produce the ≈1-hour Canto I on validated pack conventions plus the World Director foundation. The team owns all canonical content. Pre-production after G1 + D-34; pack-dependent work after #102.
 - **Feeds:** [#113](ISSUE-0113.md) `P6-INT-01` (integration/acceptance checkpoint).
 
 **Included**
 
-- Enemy definitions and AI weights, boss phase logic per the GDD §6.6 rules, the Canto I item set
+- Class and skill data (ranks used, ranks targeted, effects, stress, signature mechanics: GDD §7.4)
+- Priestess kit, with Cleanse Dust removing Blight; distinct from the Barber-Surgeon
+- Prologue: the Awakened kit, guest join and leave, no permanent death, the scripted fall of Julian on turn 4 of fight 2 (Lore XVIII §6)
+- Simulator runs per class
 
 **Excluded**
 
-- Story text and names (team-owned)
+- Enemies (P6-RL-02)
+- Items (P6-RL-03)
 
 ## C. Minimum project context
 
@@ -52,7 +56,7 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 **Authoritative documents referenced by this issue** (read only the named sections):
 
-- [docs/GAME_DESIGN_DOCUMENT.md](../../GAME_DESIGN_DOCUMENT.md) — §6.6
+- [docs/GAME_DESIGN_DOCUMENT.md](../../GAME_DESIGN_DOCUMENT.md) — §11, §7.4
 
 ## D. Prerequisites and upstream context
 
@@ -61,6 +65,7 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
 | #104 `P6-DATA-01` Canto I content pack setup on the validated conventions (manifest, namespaces, activation) | Hard dependency | An empty but valid Canto I pack wired into validation and activation. | [ISSUE-0104.md](ISSUE-0104.md) | OPEN |
+| #285 `P6-DEC-38` Record the Canto I gameplay and production rulings (D-38…D-42, D-45, D-47) | Decision dependency | The rulings are recorded, the affected documents agree, and downstream issues can rely on them. | [ISSUE-0285.md](ISSUE-0285.md) | OPEN |
 
 #### #104 `P6-DATA-01`
 
@@ -69,9 +74,12 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 - **Decisions/contracts it establishes:** Final interfaces and contracts recorded in its context §M, plus its merged code.
 - **Check before starting:** #104 is CLOSED with accepted evidence; [ISSUE-0104.md](ISSUE-0104.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
 
-**Soft prerequisites** (work may start earlier; they must be accepted before this issue is completed):
+#### #285 `P6-DEC-38`
 
-- [#103](ISSUE-0103.md) `P6-NAR-01` — The team completes the Canto I planning page within the confirmed envelope. (state at generation: OPEN)
+- **Why required:** A recorded decision fixes the direction this issue implements.
+- **Outputs needed:** Decision rows and `docs/CANTO_I_PRODUCTION_SPEC.md` §2–§3
+- **Decisions/contracts it establishes:** The owner's recorded decision and its consequences.
+- **Check before starting:** #285 is CLOSED with accepted evidence; [ISSUE-0285.md](ISSUE-0285.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
 
 **Inherited upstream context** (transitive; read §M of these only for the decisions/interfaces named — do not re-read the whole tree):
 
@@ -87,24 +95,24 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 ## E. Current technical state
 
-Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
-- **Repository:** no game code, Godot project, Java service, content files, contracts or CI exist yet; only `README.md`, `docs/` and `scripts/planning/`.
+- **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Expected locations (PLANNED, illustrative until the architecture baseline #37):** rules module (location per ADR-01: a Java module under `server/`, Godot scripts under `game/`, or both); `tools/sim/` (simulator, P3).
+- **Paths named by the issue:**
+  - `docs/CANTO_I_PRODUCTION_SPEC.md` — EXISTS
+  - `tools/sim/run.py` — EXISTS
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
 - **Known defects / limitations:** none recorded. Add them in §M.
-- **Unresolved questions:** ADR-01, ADR-03, ADR-07 (see §F).
 
 ## F. Architecture and contracts
 
 | Decision | Topic | Decision issue(s) | Status at generation | Relation to this issue |
 |---|---|---|---|---|
-| ADR-01 | Rules execution boundary (A: Java-authoritative + thin client; B: Godot logic + Java validation with shared spec and conformance vectors; C: A + non-authoritative preview mirror) | [#30](ISSUE-0030.md) `P1-ADR-01` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-| ADR-03 | Client/server contract: commands, events, state, previews (v0 in P1, then change notes) | [#32](ISSUE-0032.md) `P1-ADR-03` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-| ADR-07 | Determinism (part 1, P1) and effectively-once settlement (part 2, P5 platform start) | [#35](ISSUE-0035.md) `P1-ADR-07` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-| ADR-07 | Determinism (part 1, P1) and effectively-once settlement (part 2, P5 platform start) | [#80](ISSUE-0080.md) `P5-ADR-06` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-
-**Implementation is blocked until ADR-01, ADR-03, ADR-07 are decided.** Proposals in the docs are not approvals.
+| ADR-01 | Rules execution boundary (A: Java-authoritative + thin client; B: Godot logic + Java validation with shared spec and conformance vectors; C: A + non-authoritative preview mirror) | [#30](ISSUE-0030.md) `P1-ADR-01` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
+| ADR-03 | Client/server contract: commands, events, state, previews (v0 in P1, then change notes) | [#32](ISSUE-0032.md) `P1-ADR-03` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
+| ADR-07 | Determinism (part 1, P1) and effectively-once settlement (part 2, P5 platform start) | [#35](ISSUE-0035.md) `P1-ADR-07` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
+| ADR-07 | Determinism (part 1, P1) and effectively-once settlement (part 2, P5 platform start) | [#80](ISSUE-0080.md) `P5-ADR-06` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
 
 **Rule:** a status of OPEN means *no option is approved*. Never treat a proposal, recommendation or this table as a decision; read the decision record in [ARCHITECTURE_DECISIONS_TO_RESOLVE.md](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md) / [OPEN_QUESTIONS_AND_DECISIONS.md](../../OPEN_QUESTIONS_AND_DECISIONS.md).
 
@@ -130,15 +138,18 @@ Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the p
 6. Confirm the contracts in §F exist on `master` and match what this issue needs (`contracts/`, content schemas, APIs). If one is missing or contradicts §D, stop and record it (change note or new issue) instead of inventing it.
 7. Implement only the **Included** scope (§B). Out-of-scope discoveries become new issues.
 8. Write the tests named in §I/§J with the code; run them locally, then in CI.
-9. Run the checks in §J and `python scripts/planning/issue_context.py check --issue 105 --offline`. Build/test commands for code are defined by #5 and the phase foundations; record the exact commands you used in §M (do not invent them).
-10. Update §M (work completed, files, tests, AC status, final interfaces, downstream implications), then open the PR: `gh pr create --base master --title "[P6-RL-01] …" --body "Closes #105 …"` with AC evidence; request ≥ 1 review. Do not merge your own unreviewed PR.
+9. Issue guidance: Product rulings and the asset plan: `docs/CANTO_I_PRODUCTION_SPEC.md`.
+10. Issue guidance: **Skills:** `/design-system` for each class and skill spec, `/team-combat`, `/balance-check` with the simulator (`tools/sim/run.py`), `ponytail:ponytail-review` before merge
+11. Issue guidance: Skill rules for this phase: P6 plan §12.
+12. Run the checks in §J and `python scripts/planning/issue_context.py check --issue 105 --offline`. Build/test commands for code are defined by #5 and the phase foundations; record the exact commands you used in §M (do not invent them).
+13. Update §M (work completed, files, tests, AC status, final interfaces, downstream implications), then open the PR: `gh pr create --base master --title "[P6-RL-01] …" --body "Closes #105 …"` with AC evidence; request ≥ 1 review. Do not merge your own unreviewed PR.
 
 ## H. Files and expected changes
 
 Expectations, not permission: follow the actual repository structure if it has evolved, and record deviations in §M.
 
 - **Inspect:** this document; the prerequisite context documents in §D; `docs/GAME_DESIGN_DOCUMENT.md`.
-- **Create / deliver:** Rules + content data + tests
+- **Create / deliver:** Class and skill content in the Canto I pack, rules and tests
 - **Modify (documentation):** none required beyond §M of this document.
 - **Always update:** §M of this document (`docs/planning/issue-context/ISSUE-0105.md`).
 - **Must not modify:** `docs/archive/**` (non-authoritative history); other issues' context documents, except appending an "Upstream change notice" to a downstream §M (ISSUE_CONTEXT_WORKFLOW.md); decision status in ARCHITECTURE_DECISIONS_TO_RESOLVE.md / OPEN_QUESTIONS_AND_DECISIONS.md; shared contract areas (`contracts/`, `content/schemas/`, migrations, `BlockchainPort`, world-state/event schemas) without a change note approved by their owner.
@@ -149,12 +160,11 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 | # | Acceptance criterion (verbatim) | Verification method | Expected evidence | Pass condition |
 |---|---|---|---|---|
-| 1 | Each enemy and boss mechanic has tests, including phase transitions | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
-| 2 | The simulator shows each boss beatable with common gear by competent agents at ≥ the agreed rate | Measurement against the stated threshold | Measurement output or report table with raw numbers and the method | Measured value meets the threshold exactly as worded |
-| 3 | All content passes pack validation | Reviewer verification | Evidence link in the issue (PR, run, document or comment) | The reviewer confirms the criterion holds exactly as worded |
-| 4 | Automated tests for the new behaviour pass in CI (link) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
-| 5 | Error cases produce documented errors rather than silent failure (tests list them) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
-| 6 | Contract compatibility verified (contract tests green) wherever a shared contract is touched | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 1 | Five classes with 6–7 skills each validate in the pack (test) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 2 | Every skill honours its rank use and target restrictions (test) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 3 | Prologue guests join and leave, and nobody dies permanently in the prologue (test) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 4 | The simulator shows no class outside the GDD §11 bands (report) | Document inspection by the reviewer | Link to the merged document section (path + heading) | The merged document contains exactly what the criterion states |
+| 5 | Automated tests for the new behaviour pass in CI (link) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
 
 ## J. Test and validation strategy
 
@@ -162,18 +172,18 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 - Regression: existing suites stay green (a PR that turns a green suite red is reverted or fixed first).
 - Golden replays (same seed + command log → identical state hash) on Windows and Linux.
 - Determinism and property (invariant) tests; under ADR-01 option B, conformance vectors for every new rule.
-- **Tests/measurements named by the AC:** Each enemy and boss mechanic has tests, including phase transitions · The simulator shows each boss beatable with common gear by competent agents at ≥ the agreed rate
+- **Tests/measurements named by the AC:** Five classes with 6–7 skills each validate in the pack (test) · Every skill honours its rank use and target restrictions (test) · Prologue guests join and leave, and nobody dies permanently in the prologue (test)
 - **Commands:** not yet defined in the repository. CI is created by #5 `P0-ENV-03`; build/test commands arrive with #40 (Godot), #45 (rules), #82 (backend). Record the exact commands and outputs in §M.
 - **Expected artifacts:** CI run links, reports/recordings named in §I, attached to the issue or PR.
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#104](ISSUE-0104.md) `P6-DATA-01` (OPEN)
-- **Soft dependencies:** [#103](ISSUE-0103.md) `P6-NAR-01`
-- **Can run in parallel with:** [#106](ISSUE-0106.md) `P6-LD-01`, [#107](ISSUE-0107.md) `P6-ART-01`
+- **Hard blockers:** [#104](ISSUE-0104.md) `P6-DATA-01` (OPEN), [#285](ISSUE-0285.md) `P6-DEC-38` (OPEN)
+- **Soft dependencies:** none
+- **Can run in parallel with:** —
 - **Integration point:** [#113](ISSUE-0113.md) `P6-INT-01`
-- **Downstream consumers (wait for this issue):** [#113](ISSUE-0113.md) `P6-INT-01`
-- **Readiness at generation:** NOT READY — 1 hard prerequisite(s) open: #104.
+- **Downstream consumers (wait for this issue):** [#110](ISSUE-0110.md) `P6-GD-01`, [#113](ISSUE-0113.md) `P6-INT-01`, [#294](ISSUE-0294.md) `P6-ART-03`
+- **Readiness at generation:** NOT READY — 2 hard prerequisite(s) open: #104, #285.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done
@@ -187,6 +197,7 @@ Synchronised from the GitHub issue:
 - [ ] Documentation updated: none
 - [ ] Integration requirements satisfied (see Dependencies → Integration checkpoint)
 - [ ] Issues listed under **Blocks** are notified with a comment when this issue is accepted
+- [ ] New audio needs found during this work are appended to `P6-AUD-00`
 - [ ] Context document §M updated with the final state (PR, merged commit, tests, final interfaces, downstream implications): `docs/planning/issue-context/ISSUE-0105.md`
 
 ## M. Execution and handoff state

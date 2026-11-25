@@ -192,6 +192,14 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 | 9 | Error cases produce documented errors rather than silent failure (tests list them) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
 | 10 | Contract compatibility verified (contract tests green) wherever a shared contract is touched | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
 
+### Solo, co-op and Sanctuary scope
+
+Implement server-authoritative Sanctuary presence and invitations, solo and paired campaign sessions, and the encounter lifecycle for co-op and designated bounty hunts. Apply the approved rules core under ADR-01.
+
+- Solo expeditions can start, progress and settle on the existing path. Nearby partners enter a shared encounter with two characters per player and four allied slots. Separated partners can explore or fight independently with their own two characters. Validate slot capacity at embark and freeze ownership and rosters when each encounter starts.
+- The server applies a 30-second deadline only to co-op decisions, resolves a command-versus-timeout race once, selects one legal fallback and restores the current encounter and deadline on reconnect. A late arrival cannot reinforce a running encounter.
+- Record qualifying abandonment only after a warned and confirmed extraction while a partner remains in qualifying danger after requesting help. Normal separation, agreed extraction and eligible reconnect do not produce an event. A designated hunt emits an authoritative result linked to its contract.
+
 ## J. Test and validation strategy
 
 - Unit tests for every new rule, formula or branch named in the AC.

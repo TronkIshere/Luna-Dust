@@ -158,6 +158,13 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 | 7 | Error cases produce documented errors rather than silent failure (tests list them) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
 | 8 | Contract compatibility verified (contract tests green) wherever a shared contract is touched | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
 
+### Solo, co-op and Sanctuary scope
+
+Wire the online Godot screens for shared Sanctuary, direct trade, solo or paired embark, encounter state, and the bounty board to server projections and commands.
+
+- One player can enter a campaign expedition without selecting a partner, trade or bounty. Two accounts can see each other, invite and embark from the shared Sanctuary and use the direct-trade UI with explicit offer confirmations.
+- Render each player's authorized roster and reconnection state. Show the server's 30-second countdown on co-op decisions, the extraction consequence warning when applicable, and bounty eligibility before entering the designated area.
+
 ## J. Test and validation strategy
 
 - Unit tests for every new rule, formula or branch named in the AC.

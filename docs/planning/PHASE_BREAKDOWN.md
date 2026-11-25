@@ -26,7 +26,7 @@
 | **P2** | Core Foundations and First Vertical Slice | Foundations on agreed contracts. One end-to-end fight. | — | 6–9 |
 | **P3** | Core Gameplay Systems | The full core loop inside the continuously integrated slice | — | 10–14 |
 | **P4** | Prototype Integration and Fun Validation | Playtest, measure, decide | **G1** | 3–5 |
-| **P5** | Online Backend Foundation | Java platform. Generic mechanisms before G1, game-specific authority after G1. | — | 8–12 (overlaps P2–P6) |
+| **P5** | Online Backend Foundation | Java platform. After G1, game authority, shared Sanctuary, direct trade and paired expeditions. | — | Re-estimate at P5 entry |
 | **P6** | Canto I Production | ≈ 1 hour of Canto I on validated pack conventions. World Director foundation. | — | 16–24 |
 | **P7** | Canto I Hardening and Release | Test, harden, closed beta, launch | **G2** | 4–8 |
 | **P8** | Live Operations and Next Canto | Operate, balance, grow the World Director, next Canto | — | ongoing |
@@ -164,10 +164,10 @@ flowchart LR
 | **Purpose** | A Java backend that is the final authority for persistent and economic outcomes, connected to the real Godot client |
 | **Why it exists** | C-6, C-13. Canto I is planned online (OQ-40, **provisional**, confirmed or revised when this phase is planned in detail). |
 | **Objectives** | **Platform track (generic; may start during P2):** decide ADR-06/08/11 at its start. Service structure, environments, CI/CD, database and migrations, accounts and auth, the command log, idempotency and deduplication infrastructure, a generic ledger mechanism, audit log, rate limiting. **Authority track (game-specific; after G1):** expedition lifecycle, authoritative outcome processing per ADR-01 (hosting the rules, or validating client-run rules), settlement with effectively-once outcomes, character and inventory ownership, Luna Dust accounting. Client switched to the online service. **Canto pack conventions and save-migration validation** (ADR-04 part 2, E-16) before P6 content production. |
-| **Scope** | As above |
-| **Out of scope** | Before G1: game-specific settlement or economy logic. Always: marketplace, wallets, chain integration (P9), Bound Dust, emission controls, World Director activation (P6). |
+| **Scope** | As above. After G1, add a shared walkable Sanctuary, direct barter and LD sales, and two-player expeditions with separate and joint fights, locked encounter rosters and 30-second co-op turns. Verify [two-client play](phases/P5_ONLINE_BACKEND_FOUNDATION.md#61-two-client-online-play) and [abandonment bounties](phases/P5_ONLINE_BACKEND_FOUNDATION.md#62-abandonment-bounties) before exit. |
+| **Out of scope** | Before G1: game-specific settlement or economy logic. Always: public marketplace listings, wallets, chain integration (P9), withdrawals, Bound Dust, World Director activation (P6). |
 | **Workstreams** | Platform and DevOps · identity · persistence · generic idempotency and ledger mechanisms · (after G1) expedition authority and settlement · ownership · client online integration · content packs and migration · security |
-| **Deliverables** | **Online loop:** the real client plays a full expedition against the Java backend with an account. State persists. Validated pack conventions and migration. |
+| **Deliverables** | **Online loop:** the real client plays a full expedition against the Java backend with an account. State persists. Two real clients pass the Sanctuary, trade and co-op checkpoint. Validated pack conventions and migration. |
 | **Dependencies** | Platform track: P1 decisions. Authority track: **G1** + stable P3 contract. |
 | **Parallel** | Runs alongside P2–P4 (platform) and early P6 (tail) |
 | **Integration points** | **IP-3: online loop** (Godot client ↔ Java backend ↔ database). An isolated API is not acceptance. **IP-4a: pack activation + save migration test.** |
@@ -175,7 +175,7 @@ flowchart LR
 | **Exit criteria** | The online loop passes end-to-end with the real client. Duplicate, replayed, and concurrent commands cause no duplicate effects. A crash mid-settlement leaves no partial state and recovers on retry (**effectively-once**, with guarantee boundaries documented). Disconnect at any point resumes. Ledger reconciliation passes. Hidden information never reaches the client. E-16 passes: a content-version bump keeps old saves valid. |
 | **Risks** | Java capacity split between the rules layer and the backend (§9). Settlement bugs (mitigation: E-10 patterns, chaos tests). Late client integration (mitigation: IP-3 is required for exit). |
 | **Unresolved decisions** | ADR-06/08/11 (at platform start). OQ-40. OQ-38 (one world-state variable is enough here). |
-| **Effort** | 8–12 weeks, spread across P2–P6. Plus option-B conformance work if chosen. |
+| **Effort** | The original backend estimate was 8–12 weeks across P2–P6. Re-estimate at P5 entry to include the two-client scope. |
 
 ### P6 — Canto I Production
 

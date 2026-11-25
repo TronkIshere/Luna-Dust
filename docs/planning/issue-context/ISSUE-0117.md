@@ -2,7 +2,7 @@
 issue: 117
 key: P7-QA-01
 schema: 1
-generated: 2026-11-20
+generated: 2026-11-26
 -->
 # Issue #117 — P7-QA-01: execution context
 
@@ -20,7 +20,7 @@ generated: 2026-11-20
 | Type | testing |
 | Estimate | M (≤ 1.5 person-weeks) (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-11-20 (sections A–L) |
+| Context document | schema 1 · generated 2026-11-26 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
@@ -31,6 +31,7 @@ generated: 2026-11-20
 
 **Included**
 
+- Include solo, two-client co-op, direct trade and bounty regressions in the release-candidate pipeline.
 - Functional, integration, determinism, contract, migration and E2E suites in one release pipeline
 
 **Excluded**
@@ -66,9 +67,9 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 ## E. Current technical state
 
-Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
-- **Repository:** no game code, Godot project, Java service, content files, contracts or CI exist yet; only `README.md`, `docs/` and `scripts/planning/`.
+- **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Paths named by the issue:**
   - `docs/planning/execution/GITHUB_WORKFLOW.md` — EXISTS
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
@@ -116,9 +117,16 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 | # | Acceptance criterion (verbatim) | Verification method | Expected evidence | Pass condition |
 |---|---|---|---|---|
-| 1 | One pipeline runs all suites against a release candidate, with a pass/fail report | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
-| 2 | Flaky tests are fixed or quarantined with an issue (list attached) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
-| 3 | Test plan, executed results and evidence attached or linked | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 1 | The release-candidate report includes independent solo progression, co-op split and regroup with reconnect and timeout, atomic trade, bounty eligibility and rejection of duplicate payout. | Document inspection by the reviewer | Link to the merged document section (path + heading) | The merged document contains exactly what the criterion states |
+| 2 | One pipeline runs all suites against a release candidate, with a pass/fail report | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 3 | Flaky tests are fixed or quarantined with an issue (list attached) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 4 | Test plan, executed results and evidence attached or linked | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+
+### Solo, co-op and Sanctuary scope
+
+Include solo, two-client co-op, direct trade and bounty regressions in the release-candidate pipeline.
+
+- The release-candidate report includes independent solo progression, co-op split and regroup with reconnect and timeout, atomic trade, bounty eligibility and rejection of duplicate payout.
 
 ## J. Test and validation strategy
 
