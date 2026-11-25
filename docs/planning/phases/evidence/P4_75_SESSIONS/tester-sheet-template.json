@@ -1,0 +1,20 @@
+{
+  "tester": "D01",
+  "source": "developer",
+  "build": "p4-74-playtest-3",
+  "consent": "yes",
+  "date": "2026-11-26",
+  "session_id": "<the .jsonl file name, without extension>",
+  "stop_ms": 2700000,
+  "wants_to_continue": true,
+  "recalled_character": "<stable ID such as knight_1, or none>",
+  "unfair_death": false,
+  "complaints": [],
+  "extraction_reason": "trade_off",
+  "notes": {
+    "Q5_after_loss": "",
+    "Q6_stress": "",
+    "Q7_after_embark": "",
+    "Q8_least_liked_role": ""
+  }
+}

@@ -157,22 +157,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/75-p4-qa-03`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/4 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #73 open, #74 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #73, #74 are open. Do not create a branch.
+- **Status:** DONE
+- **Started:** 2026-11-25
+- **Branch:** `feature/75-p4-qa-03`
+- **PR:** from `feature/75-p4-qa-03`
+- **Last verified commit:** Branch head (docs and tooling only).
+- **Merged commit:** squash merge of that PR into master
+- **Work completed:** Ran two rounds of machine sessions (8 sessions, 419 expeditions). Added the G1 metric calculator `g1_metrics.py` with the owner's §6.5 ruling and #76 report tables, the developer session checklist and the tester sheet template. Recorded four timed hotfixes (#239, #240, the retune, a cue overlap), which merged in #248. [Evidence](../phases/evidence/P4_75_PLAYTEST_SESSIONS.md).
+- **Files changed:** `scripts/ci/g1_metrics.py`, `scripts/ci/test_g1_metrics.py`, `docs/planning/phases/evidence/P4_75_PLAYTEST_SESSIONS.md`, `P4_75_SESSIONS/DEVELOPER_SESSION.md`, `P4_75_SESSIONS/tester-sheet-template.json`, `P4_PLAYTEST_PROTOCOL.md` (§6.5 item 3).
+- **Tests run and results:** `test_g1_metrics.py` passes, and is also run by the `validate_local.py` unit-test step. In round 2 on p4-74c, 101 of 103 deaths were traced (M5m), and the 2 untraced ones were fixed in p4-74d. Every session's replays matched.
+- **AC status:** 3/4 verified; AC 1 (≥ 30 testers) is superseded by the owner direction (developer and machine play), and #75 closes on machine data by the owner's ruling of 2026-11-25.
+- **Final interfaces and contracts:** `g1_metrics.py --session <source> <log> [<sheet>] ... --output <json> [--markdown <md>]`.
+- **Known limitations / remaining work:** Human metrics M1a, M1b, M2 and M5 are pending. Machines do not hesitate, so M4 is only a timing baseline.
+- **Blockers:** None.
+- **Decisions made during execution:** Owner, 2026-11-25: §6.5 counts deaths under an obscured intent, and trap deaths after `interact`, as traced. Close #75 on the machine data, the hotfixes and the soak, without the 45-minute re-runs on p4-74d.
+- **Downstream implications:** #76 analyses the machine baseline and any developer sheets played on `p4-74-playtest-3`. Human G1 metrics stay pending for #77.
+- **Next exact action:** None. #76 is next.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0073.md, ISSUE-0074.md; the documents in §C
 
 ### Upstream change notices
