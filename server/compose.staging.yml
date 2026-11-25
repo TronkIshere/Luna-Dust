@@ -29,5 +29,6 @@ services:
       LUNA_DB_PASSWORD: ${LUNA_DB_PASSWORD:?set LUNA_DB_PASSWORD}
       LUNA_JWT_SECRET: ${LUNA_JWT_SECRET:?set LUNA_JWT_SECRET}
       REDGATE_DISABLE_TELEMETRY: "true"
+      LUNA_TEST_ENDPOINTS: "true"  # client transport tests (#92); never set in production
     ports:
       - "127.0.0.1:18080:8080"
