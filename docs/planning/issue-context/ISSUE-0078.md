@@ -2,7 +2,7 @@
 issue: 78
 key: P4-GATE-01
 schema: 1
-generated: 2026-11-20
+generated: 2026-11-25
 -->
 # Issue #78 — P4-GATE-01: execution context
 
@@ -20,7 +20,7 @@ generated: 2026-11-20
 | Type | gate |
 | Estimate | S (≤ 3 person-days) (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-11-20 (sections A–L) |
+| Context document | schema 1 · generated 2026-11-25 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
@@ -58,6 +58,7 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
 | #77 `P4-DEC-01` G1 decision — pass, iterate or pivot; confirm D-03…D-08 and OQ-37 | Decision dependency | The owner records the G1 outcome and the provisional design decisions it settles. | [ISSUE-0077.md](ISSUE-0077.md) | OPEN |
+| #257 `P4-ITER-01` G1 iteration: darkness stress, barber surgeon check, developer sessions | Hard dependency | Run the time-boxed P3/P4 repeat, then re-score G1. | [ISSUE-0257.md](ISSUE-0257.md) | OPEN |
 
 #### #77 `P4-DEC-01`
 
@@ -66,11 +67,18 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 - **Decisions/contracts it establishes:** The owner's recorded decision and its consequences.
 - **Check before starting:** #77 is CLOSED with accepted evidence; [ISSUE-0077.md](ISSUE-0077.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
 
+#### #257 `P4-ITER-01`
+
+- **Why required:** Produces an output this issue builds on.
+- **Outputs needed:** Tuned `content/p3/*.json`; A new pre-release; `docs/planning/phases/evidence/P4_PLAYTEST_REPORT.md` §6 (iteration addendum)
+- **Decisions/contracts it establishes:** Final interfaces and contracts recorded in its context §M, plus its merged code.
+- **Check before starting:** #257 is CLOSED with accepted evidence; [ISSUE-0257.md](ISSUE-0257.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
+
 ## E. Current technical state
 
-Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-11-25); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
-- **Repository:** no game code, Godot project, Java service, content files, contracts or CI exist yet; only `README.md`, `docs/` and `scripts/planning/`.
+- **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Paths named by the issue:**
   - `docs/planning/PHASE_STATUS.md` — EXISTS
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
@@ -131,12 +139,12 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#77](ISSUE-0077.md) `P4-DEC-01` (OPEN)
+- **Hard blockers:** [#77](ISSUE-0077.md) `P4-DEC-01` (OPEN), [#257](ISSUE-0257.md) `P4-ITER-01` (OPEN)
 - **Soft dependencies:** none
 - **Can run in parallel with:** —
 - **Integration point:** —
 - **Downstream consumers (wait for this issue):** [#89](ISSUE-0089.md) `P5-DEC-40`, [#90](ISSUE-0090.md) `P5-BE-07`, [#100](ISSUE-0100.md) `P6-DEC-01`, [#102](ISSUE-0102.md) `P6-GATE-ENTRY`
-- **Readiness at generation:** NOT READY — 1 hard prerequisite(s) open: #77.
+- **Readiness at generation:** NOT READY — 2 hard prerequisite(s) open: #77, #257.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done

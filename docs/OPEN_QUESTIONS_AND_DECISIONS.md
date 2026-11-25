@@ -45,12 +45,12 @@ ADR-03 format and projection were approved on 2026-11-23. The [contract v0](../c
 | D-33 | World Director events as data from a modifier vocabulary, pinned at Embark | Decided 2026-11-24 under [owner approval](https://github.com/TronkIshere/Luna-Dust/issues/54#issuecomment-7113038037) after [E-15](research/experiments/E-15.md) | Rules layer, live ops | [ADR-12](planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-12--world-director-modifier-hook-shape) selects light decay only for P2. |
 | D-34 | Canto I envelope: 1 hub, 1 region, 3–4 classes, 6–8 enemies, 1 mini-boss + 1 boss | Evidence point: P6 entry | Roadmap | A planning estimate |
 | D-01 | Original working class names and the prototype four (with OQ-01) | Evidence point: P3–P4 | Prototype content | Team may rename |
-| D-03 | Stress 75–99 = "Fraying" | Evidence point: P3–P4 | Stress | |
-| D-04 | Temperament-based breaks | Evidence point: P3–P4 | Stress | |
-| D-05 | Collapse (second 100 → Last Breath) | Evidence point: P3–P4 | Stress, death | |
-| D-06 | Item loss "Fall and Recover" (with OQ-07) | Evidence point: P3–P4 | Items, death | Interprets C-3 without changing it |
-| D-07 | Loadouts fixed at Embark | Evidence point: P3–P4 | Items | |
-| D-08 | Unsecured loot forfeited, not burned | Evidence point: P3–P4 | Items, economy | |
+| D-03 | Stress 75–99 = "Fraying" | Confirmed 2026-11-25 by the Project Owner at G1 ([#77](https://github.com/TronkIshere/Luna-Dust/issues/77#issuecomment-7158875052)) | Stress | |
+| D-04 | Temperament-based breaks | Confirmed 2026-11-25 by the Project Owner at G1 ([#77](https://github.com/TronkIshere/Luna-Dust/issues/77#issuecomment-7158875052)) | Stress | |
+| D-05 | Collapse (second 100 → Last Breath) | Confirmed 2026-11-25 by the Project Owner at G1 ([#77](https://github.com/TronkIshere/Luna-Dust/issues/77#issuecomment-7158875052)) | Stress, death | |
+| D-06 | Item loss "Fall and Recover" (with OQ-07) | Confirmed 2026-11-25 by the Project Owner at G1 ([#77](https://github.com/TronkIshere/Luna-Dust/issues/77#issuecomment-7158875052)), on test evidence (not exercised in play) | Items, death | Interprets C-3 without changing it |
+| D-07 | Loadouts fixed at Embark | Confirmed 2026-11-25 by the Project Owner at G1 ([#77](https://github.com/TronkIshere/Luna-Dust/issues/77#issuecomment-7158875052)) | Items | |
+| D-08 | Unsecured loot forfeited, not burned | Confirmed 2026-11-25 by the Project Owner at G1 ([#77](https://github.com/TronkIshere/Luna-Dust/issues/77#issuecomment-7158875052)) | Items, economy | |
 | D-13 | No NPC buyback of loot | Evidence point: P5 (economy) | Economy | |
 | D-14 | Cost-relative reward scaling | Evidence point: P4–P6 tuning | Economy | |
 | D-21 | Weeks advance per expedition | Evidence point: P3–P4 | Hub | |
@@ -70,7 +70,7 @@ ADR-03 format and projection were approved on 2026-11-23. The [contract v0](../c
 | OQ-40 | Is an account and online connection required for Canto I? | Provisionally yes (PA-1) | Evidence point: P5 detailed planning |
 | OQ-01 | Class names and the prototype four | Approve working names | Evidence point: P3–P4 |
 | OQ-07 | Item loss model | Fall and Recover | Evidence point: P3–P4 |
-| OQ-37 | Canto I: 3 or 4 classes | 4 if art capacity allows | Evidence point: P4 |
+| ~~OQ-37~~ | ~~Canto I: 3 or 4 classes~~ | **Resolved** (Project Owner, 2026-11-25, [#77](https://github.com/TronkIshere/Luna-Dust/issues/77#issuecomment-7158875052)): **4 classes**. The barber surgeon gets a survivability check in [#257](https://github.com/TronkIshere/Luna-Dust/issues/257) | Evidence point: P4 |
 | OQ-41 | Dialogue and quest authoring tool | **Deferred to P6 entry** (Project Owner, 2026-11-22, [record](https://github.com/TronkIshere/Luna-Dust/issues/15#issuecomment-7082346340)): narrative production starts in P6 and there is no team writer yet. Input: [R-6](research/R-6_CONTENT_TOOLING.md) recommends Dialogue Manager for dialogue text, with quests and outcomes as server-readable ID-keyed data | Evidence point: P6 entry |
 | OQ-21 | Business model, including free vs. paid Cantos | Never sell power or LD | Evidence point: P6 entry |
 | OQ-39 | Who can canonise live-event outcomes | Narrative lead + creative director | Evidence point: before the first canonical event |
@@ -218,6 +218,27 @@ Mainnet token launch · token supply and allocation · large-scale economy simul
 | Settlement bugs (wrongful deaths, burns) | Effectively-once design, chaos tests, deterministic replay |
 | Blockchain stigma, storefront bans | Chain optional and late (OQ-05) |
 | Regulatory exposure | No token without G3/G4 and a legal review |
+
+### G1 P4 decision record
+
+2026-11-25 · Project Owner (recorded on the owner's behalf). **G1: iterate.** The [P4 report](planning/phases/evidence/P4_PLAYTEST_REPORT.md) has machine data only:
+- M3 passes as a baseline.
+- M5m trace coverage is 98.1 %, and the remaining gaps are fixed in `p4-74-playtest-3`.
+- M4 is a machine timing baseline.
+- M1a, M1b, M2 and M5 have no human data, so G1 is not demonstrated.
+
+Options considered:
+- **Pass on the machine baseline.** The fun criteria would stay unmeasured into P5.
+- **Iterate.** One time-boxed week.
+- **Pivot.** Re-plan P5–P7, with no evidence that the loop fails.
+
+Consequence: a time-boxed P3/P4 repeat, [#257](https://github.com/TronkIshere/Luna-Dust/issues/257) `P4-ITER-01`, runs until 2026-12-02:
+1. Tune darkness stress (53 % of breaks).
+2. Check barber surgeon survivability (20.8 % deaths).
+3. Play 3 developer sessions on the tuned build.
+4. Re-score G1.
+
+The owner makes the final G1 call at the gate ([#78](https://github.com/TronkIshere/Luna-Dust/issues/78)). D-03…D-08 are confirmed, and stress numbers stay tunable. OQ-37 is resolved as 4 classes. [Approval](https://github.com/TronkIshere/Luna-Dust/issues/77#issuecomment-7158875052)
 
 ### ADR-02 P1 decision record
 
