@@ -157,7 +157,7 @@ No attribute affects the *amount* of Luna Dust earned.
 ### 7.4 Classes [A for the prototype / B roster]
 **Class design rules:** a clear combat role, a signature mechanic, 6–7 skills with rank restrictions (a character equips 4 per expedition), and a psychological vulnerability (Temperament weighting).
 
-**Prototype classes (PROPOSED, OQ-01):** four roles that exercise every core system. Names are working names. The brief's "Crusader / Plague Doctor / Occultist / Arbalist" are recognisable Darkest Dungeon class names, so original names are proposed:
+**Canto I classes (D-41, decided 2026-11-26; resolves OQ-01):** the prototype's four roles plus the Priestess. Names are working names. The brief's "Crusader / Plague Doctor / Occultist / Arbalist" are recognisable Darkest Dungeon class names, so original names are proposed:
 
 | Working name | Role | Signature mechanic |
 |--------------|------|--------------------|
@@ -221,10 +221,10 @@ When the selected character is Fraying, Paranoid, or Haunted, some information s
 
 | Ending | Survivors | Found loot | Survivors' gear | Dead characters' gear | LD reward |
 |--------|-----------|-----------|-----------------|----------------------|-----------|
-| Extraction, objective done | Return | Secured | Safe | Burned unless recovered | Full |
-| Extraction, objective not done | Return | Secured | Safe | Burned unless recovered | Partial |
-| Desperate Retreat | Return, +15 stress | **Forfeited** | Safe | Burned unless already recovered into the pack | None |
-| Party wipe | — | Lost | — | Burned | None |
+| Extraction, objective done | Return | Secured | Safe | Partner may loot (co-op); else 60-min recovery window, then burned | Full |
+| Extraction, objective not done | Return | Secured | Safe | Partner may loot (co-op); else 60-min recovery window, then burned | Partial |
+| Desperate Retreat | Return, +15 stress | **Forfeited** | Safe | Partner may loot (co-op); else 60-min recovery window, then burned | None |
+| Party wipe | — | Lost | — | 60-min recovery window (or a co-op partner loots it), then burned | None |
 
 **Edge cases:**
 - **Disconnect:** the expedition pauses server-side and nothing advances. Resume on reconnect.
@@ -234,7 +234,7 @@ When the selected character is Fraying, Paranoid, or Haunted, some information s
 - **Loadouts** are fixed at Embark. Gear cannot be stripped from a doomed character.
 - **Long-abandoned expedition:** the player is offered a Desperate Retreat on return. Never silently.
 
-**Death is permanent** (CONFIRMED). No resurrection, paid revival, or admin restoration. The only exception (PROPOSED) is reversing a verified server bug, which is publicly logged. The dead get a memorial entry: name, portrait, history, cause and place of death, and an epitaph. A dead character has no gameplay use and is never an economic resource. Item rules are in ECONOMY_AND_ITEMS §3. **Fallen gear (D-39):** in co-op the partner may loot a dead adventurer's gear. Otherwise the corpse keeps it for 60 real-time minutes after the expedition, recoverable through a same-map recovery contract, and then it is burned.
+**Death is permanent** (CONFIRMED). No resurrection, paid revival, or admin restoration. The only exception (PROPOSED) is reversing a verified server bug, which is publicly logged. The dead get a memorial entry: name, portrait, history, cause and place of death, and an epitaph. A dead character has no gameplay use and is never an economic resource. Item rules are in ECONOMY_AND_ITEMS §3. **Fallen gear (D-39):** in co-op the partner may loot a dead adventurer's gear. Otherwise the corpse keeps it for 60 real-time minutes after the expedition, recoverable through a same-map recovery contract, and then it is burned. The window applies to every ending, including a wipe, and the server owns the timer and every transfer.
 
 ## 10. Presentation [A technical / team: final art and audio]
 

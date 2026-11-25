@@ -80,7 +80,7 @@ Common · Uncommon · Rare · Epic · Legendary · Mythic.
 ### 3.4 Item history
 Each item records a Chronicle from day one (found where, by whom, carried on which expeditions, notable deeds, wielders who died, recovered from the fallen, burned). Storied items are valued for their history **without stat bonuses** (history granting stats is REJECTED). Display can be simple in Canto I.
 
-### 3.5 Item loss and burning rules (PROPOSED, OQ-07)
+### 3.5 Item loss and burning rules (D-06 confirmed at G1, revised by D-39 on 2026-11-26)
 
 | Situation | Outcome |
 |-----------|---------|
@@ -91,7 +91,7 @@ Each item records a Chronicle from day one (found where, by whom, carried on whi
 | Loot found this expedition | Secured on extraction. **Forfeited** on Desperate Retreat or wipe (it was never owned, so nothing is burned). |
 | Changing gear mid-expedition | Not allowed |
 
-Why this model: it keeps permanent destruction central while turning a death into a dramatic choice ("I carried her blade out") rather than pure punishment. Alternatives considered: destroy-on-death (harsher), wipe-only loss (too soft), and corpse runs (REJECTED: exploitable, long-lived locks).
+Why this model: it keeps permanent destruction central while turning a death into a dramatic choice ("I carried her blade out") rather than pure punishment. Alternatives considered: destroy-on-death (harsher), wipe-only loss (too soft), and open-ended corpse runs (REJECTED: exploitable, long-lived locks). D-39 allows only a bounded recovery: a server-owned 60-minute window on the same map and seed, after which the gear burns, so no lock outlives an hour.
 
 **Burn definition:** in Canto I, burning is a permanent database destruction with an audit record and a Chronicle "tombstone". For an item minted as an NFT later, it must be a verifiable on-chain burn.
 
