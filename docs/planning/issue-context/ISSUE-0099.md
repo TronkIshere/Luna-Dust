@@ -2,7 +2,7 @@
 issue: 99
 key: P6-DEC-21
 schema: 1
-generated: 2026-11-20
+generated: 2026-11-26
 -->
 # Issue #99 — P6-DEC-21: execution context
 
@@ -20,7 +20,7 @@ generated: 2026-11-20
 | Type | decision |
 | Estimate | S (≤ 3 person-days) (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-11-20 (sections A–L) |
+| Context document | schema 1 · generated 2026-11-26 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
@@ -57,20 +57,20 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
-| #7 `P0-GATE-01` P0 phase closure — alignment and environment ready for P1 | Phase gate | Verify every P0 exit criterion with evidence and mark P0 DONE in PHASE_STATUS.md. | [ISSUE-0007.md](ISSUE-0007.md) | OPEN |
+| #7 `P0-GATE-01` P0 phase closure — alignment and environment ready for P1 | Hard dependency | Verify every P0 exit criterion with evidence and mark P0 DONE in PHASE_STATUS.md. | [ISSUE-0007.md](ISSUE-0007.md) | CLOSED |
 
 #### #7 `P0-GATE-01`
 
-- **Why required:** Phase entry: the previous phase's exit evidence (decisions, contracts, artifacts) must be accepted.
+- **Why required:** Produces an output this issue builds on.
 - **Outputs needed:** Closure note in docs/planning/phases/P0_ALIGNMENT_AND_ENVIRONMENT.md with links to evidence
 - **Decisions/contracts it establishes:** Phase exit evidence and every decision/contract recorded during that phase.
 - **Check before starting:** #7 is CLOSED with accepted evidence; [ISSUE-0007.md](ISSUE-0007.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
 
 ## E. Current technical state
 
-Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
-- **Repository:** no game code, Godot project, Java service, content files, contracts or CI exist yet; only `README.md`, `docs/` and `scripts/planning/`.
+- **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Paths named by the issue:**
   - `docs/OPEN_QUESTIONS_AND_DECISIONS.md` — EXISTS
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
@@ -133,12 +133,12 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#7](ISSUE-0007.md) `P0-GATE-01` (OPEN)
+- **Hard blockers:** [#7](ISSUE-0007.md) `P0-GATE-01` (CLOSED)
 - **Soft dependencies:** none
 - **Can run in parallel with:** —
 - **Integration point:** [#102](ISSUE-0102.md) `P6-GATE-ENTRY`
 - **Downstream consumers (wait for this issue):** [#102](ISSUE-0102.md) `P6-GATE-ENTRY`
-- **Readiness at generation:** NOT READY — 1 hard prerequisite(s) open: #7.
+- **Readiness at generation:** all hard prerequisites closed — confirm acceptance, then Ready.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done

@@ -2,7 +2,7 @@
 issue: 101
 key: P6-DEC-32
 schema: 1
-generated: 2026-11-20
+generated: 2026-11-26
 -->
 # Issue #101 — P6-DEC-32: execution context
 
@@ -13,29 +13,31 @@ generated: 2026-11-20
 | Field | Value |
 |---|---|
 | Issue | [#101](https://github.com/TronkIshere/Luna-Dust/issues/101) |
-| Title | [P6-DEC-32] Confirm canon tiers and Canon Bible ownership (D-32) |
+| Title | [P6-DEC-32] Confirm canon tiers and the Canon Bible (D-32) — import the owner's Lore Bible |
 | Key | `P6-DEC-32` |
 | Phase | P6 — Canto I Production ([plan](../phases/P6_CANTO_I_PRODUCTION.md)) |
 | Workstream | Decisions |
 | Type | decision |
 | Estimate | S (≤ 3 person-days) (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-11-20 (sections A–L) |
+| Context document | schema 1 · generated 2026-11-26 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
-- **Why it exists:** Canon tiers protect continuity across Cantos and live events. The team owns canon.
-- **Expected result:** The narrative lead/owner confirms the canon process before Canto I writing.
+- **Why it exists:** The owner's Lore Bible (`Lore_Bible_Canto1.docx`, 2026-11-25, Vietnamese) is the Canon Bible for Canto I. It lives outside the repository as a .docx file, which cannot be reviewed or diffed.
+- **Expected result:** The Canon Bible is in the repository, its canon tiers are confirmed, and the 2026-11-26 rulings appear as errata.
 - **Contribution to the phase:** Produce the ≈1-hour Canto I on validated pack conventions plus the World Director foundation. The team owns all canonical content. Pre-production after G1 + D-34; pack-dependent work after #102.
 - **Feeds:** [#102](ISSUE-0102.md) `P6-GATE-ENTRY` (integration/acceptance checkpoint).
 
 **Included**
 
-- Canon tiers, Canon Bible owner and format, the Mystery ledger practice
+- Import the Lore Bible to `docs/canon/LORE_BIBLE_CANTO_I.md` with its tables intact
+- Errata block: Julian and Alice named, D-38…D-41, D-44 (no other game named as a style source)
+- Canon tiers (WORLD_AND_CANTOS §3.1); the owner canonises
 
 **Excluded**
 
-- Writing canon (team-owned)
+- New story content (P6-NAR-01)
 
 ## C. Minimum project context
 
@@ -48,7 +50,7 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 **Authoritative documents referenced by this issue** (read only the named sections):
 
 - [docs/OPEN_QUESTIONS_AND_DECISIONS.md](../../OPEN_QUESTIONS_AND_DECISIONS.md)
-- [docs/WORLD_AND_CANTOS.md](../../WORLD_AND_CANTOS.md) — §3
+- [docs/WORLD_AND_CANTOS.md](../../WORLD_AND_CANTOS.md) — §3, §3.1
 
 ## D. Prerequisites and upstream context
 
@@ -56,23 +58,25 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
-| #7 `P0-GATE-01` P0 phase closure — alignment and environment ready for P1 | Phase gate | Verify every P0 exit criterion with evidence and mark P0 DONE in PHASE_STATUS.md. | [ISSUE-0007.md](ISSUE-0007.md) | OPEN |
+| #7 `P0-GATE-01` P0 phase closure — alignment and environment ready for P1 | Hard dependency | Verify every P0 exit criterion with evidence and mark P0 DONE in PHASE_STATUS.md. | [ISSUE-0007.md](ISSUE-0007.md) | CLOSED |
 
 #### #7 `P0-GATE-01`
 
-- **Why required:** Phase entry: the previous phase's exit evidence (decisions, contracts, artifacts) must be accepted.
+- **Why required:** Produces an output this issue builds on.
 - **Outputs needed:** Closure note in docs/planning/phases/P0_ALIGNMENT_AND_ENVIRONMENT.md with links to evidence
 - **Decisions/contracts it establishes:** Phase exit evidence and every decision/contract recorded during that phase.
 - **Check before starting:** #7 is CLOSED with accepted evidence; [ISSUE-0007.md](ISSUE-0007.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
 
 ## E. Current technical state
 
-Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
-- **Repository:** no game code, Godot project, Java service, content files, contracts or CI exist yet; only `README.md`, `docs/` and `scripts/planning/`.
+- **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Paths named by the issue:**
+  - `docs/CANTO_I_PRODUCTION_SPEC.md` — EXISTS
   - `docs/OPEN_QUESTIONS_AND_DECISIONS.md` — EXISTS
   - `docs/WORLD_AND_CANTOS.md` — EXISTS
+  - `docs/canon/LORE_BIBLE_CANTO_I.md` — PLANNED (not yet created)
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
 - **Known defects / limitations:** none recorded. Add them in §M.
 
@@ -100,15 +104,16 @@ Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the p
 5. No code branch. If the owner has stated the decision, record it on a `docs/...` branch.
 6. **Owner-only decision.** Claude may prepare an options/consequences summary from the referenced documents but must never infer, propose as final, or record a decision the owner has not stated.
 7. Record the owner's stated decision verbatim with date and role in OPEN_QUESTIONS_AND_DECISIONS.md via a docs PR; list affected downstream issues in §M.
-8. Run the checks in §J and `python scripts/planning/issue_context.py check --issue 101 --offline`. Build/test commands for code are defined by #5 and the phase foundations; record the exact commands you used in §M (do not invent them).
-9. Update §M (work completed, files, tests, AC status, final interfaces, downstream implications), then open the PR: `gh pr create --base master --title "[P6-DEC-32] …" --body "Closes #101 …"` with AC evidence; request ≥ 1 review. Do not merge your own unreviewed PR.
+8. Issue guidance: Product rulings and the asset plan: `docs/CANTO_I_PRODUCTION_SPEC.md`.
+9. Run the checks in §J and `python scripts/planning/issue_context.py check --issue 101 --offline`. Build/test commands for code are defined by #5 and the phase foundations; record the exact commands you used in §M (do not invent them).
+10. Update §M (work completed, files, tests, AC status, final interfaces, downstream implications), then open the PR: `gh pr create --base master --title "[P6-DEC-32] …" --body "Closes #101 …"` with AC evidence; request ≥ 1 review. Do not merge your own unreviewed PR.
 
 ## H. Files and expected changes
 
 Expectations, not permission: follow the actual repository structure if it has evolved, and record deviations in §M.
 
 - **Inspect:** this document; the prerequisite context documents in §D; `docs/OPEN_QUESTIONS_AND_DECISIONS.md`, `docs/WORLD_AND_CANTOS.md`.
-- **Create / deliver:** D-32 status updated
+- **Create / deliver:** docs/canon/LORE_BIBLE_CANTO_I.md; D-32 status updated (paths: `docs/canon/LORE_BIBLE_CANTO_I.md`)
 - **Modify (documentation):** docs/OPEN_QUESTIONS_AND_DECISIONS.md, docs/WORLD_AND_CANTOS.md §3.
 - **Always update:** §M of this document (`docs/planning/issue-context/ISSUE-0101.md`).
 - **Must not modify:** `docs/archive/**` (non-authoritative history); other issues' context documents, except appending an "Upstream change notice" to a downstream §M (ISSUE_CONTEXT_WORKFLOW.md); shared contract areas (`contracts/`, `content/schemas/`, migrations, `BlockchainPort`, world-state/event schemas) without a change note approved by their owner.
@@ -119,10 +124,9 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 | # | Acceptance criterion (verbatim) | Verification method | Expected evidence | Pass condition |
 |---|---|---|---|---|
-| 1 | D-32 is confirmed or revised, with the owning role recorded | Document inspection by the reviewer | Link to the merged document section (path + heading) | The merged document contains exactly what the criterion states |
-| 2 | The location of the team's Canon Bible is recorded (its content remains team-owned) | Document inspection by the reviewer | Link to the merged document section (path + heading) | The merged document contains exactly what the criterion states |
-| 3 | Options and consequences summarised in the decision record | Decision record inspection | Dated entry in the decision document + the decision owner's comment/approval link | The record exists, names the decision-maker role and date, and states the decision exactly |
-| 4 | Decision recorded by the owner (not by an implementer) with date in OPEN_QUESTIONS_AND_DECISIONS.md | Decision record inspection | Dated entry in the decision document + the decision owner's comment/approval link | The record exists, names the decision-maker role and date, and states the decision exactly |
+| 1 | The imported text matches the .docx section by section (diff check recorded) | Linked artifact inspection | The linked artifact (diff, commit, output, report) referenced in the issue | The link exists and the artifact itself shows the claim |
+| 2 | Errata list every place the 2026-11-26 rulings change the Lore Bible | Reviewer verification | Evidence link in the issue (PR, run, document or comment) | The reviewer confirms the criterion holds exactly as worded |
+| 3 | Decision recorded by the owner (not by an implementer) with date in OPEN_QUESTIONS_AND_DECISIONS.md | Decision record inspection | Dated entry in the decision document + the decision owner's comment/approval link | The record exists, names the decision-maker role and date, and states the decision exactly |
 
 ## J. Test and validation strategy
 
@@ -133,12 +137,12 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#7](ISSUE-0007.md) `P0-GATE-01` (OPEN)
+- **Hard blockers:** [#7](ISSUE-0007.md) `P0-GATE-01` (CLOSED)
 - **Soft dependencies:** none
 - **Can run in parallel with:** —
 - **Integration point:** [#102](ISSUE-0102.md) `P6-GATE-ENTRY`
 - **Downstream consumers (wait for this issue):** [#102](ISSUE-0102.md) `P6-GATE-ENTRY`, [#103](ISSUE-0103.md) `P6-NAR-01`
-- **Readiness at generation:** NOT READY — 1 hard prerequisite(s) open: #7.
+- **Readiness at generation:** all hard prerequisites closed — confirm acceptance, then Ready.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done

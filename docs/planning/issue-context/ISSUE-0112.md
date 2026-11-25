@@ -2,7 +2,7 @@
 issue: 112
 key: P6-QA-01
 schema: 1
-generated: 2026-11-20
+generated: 2026-11-26
 -->
 # Issue #112 — P6-QA-01: execution context
 
@@ -20,7 +20,7 @@ generated: 2026-11-20
 | Type | implementation |
 | Estimate | S (≤ 3 person-days) (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-11-20 (sections A–L) |
+| Context document | schema 1 · generated 2026-11-26 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
@@ -66,9 +66,9 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 ## E. Current technical state
 
-Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
-- **Repository:** no game code, Godot project, Java service, content files, contracts or CI exist yet; only `README.md`, `docs/` and `scripts/planning/`.
+- **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Paths named by the issue:**
   - `docs/LIVE_OPERATIONS.md` — EXISTS
 - **Related tests:** none exist yet unless a prerequisite §M lists them.

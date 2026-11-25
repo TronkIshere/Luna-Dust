@@ -1,4 +1,8 @@
-# P2 placeholder art pipeline
+# Art pipeline
+
+> **Canto I production** follows [CANTO_I_PRODUCTION_SPEC.md](CANTO_I_PRODUCTION_SPEC.md) §4–§5 (D-43…D-47) and the art bible delivered by [#292](https://github.com/TronkIshere/Luna-Dust/issues/292) `P6-ART-00`. The sections below describe the P2 placeholder pipeline and stay valid only for the slice placeholders.
+
+## P2 placeholder art pipeline
 
 Use one low-detail top-down sheet and one more detailed staged combat sheet per unit. These original placeholder sprites establish the format for the slice. Their palette and proportions are temporary.
 

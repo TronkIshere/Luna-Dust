@@ -2,7 +2,7 @@
 issue: 109
 key: P6-NAR-02
 schema: 1
-generated: 2026-11-20
+generated: 2026-11-26
 -->
 # Issue #109 — P6-NAR-02: execution context
 
@@ -13,29 +13,32 @@ generated: 2026-11-20
 | Field | Value |
 |---|---|
 | Issue | [#109](https://github.com/TronkIshere/Luna-Dust/issues/109) |
-| Title | [P6-NAR-02] Canto I narrative and dialogue implementation (team-authored text, tool per OQ-41) |
+| Title | [P6-NAR-02] Canto I dialogue, readables, barks and quest steps in EN and VI as ID-keyed data |
 | Key | `P6-NAR-02` |
 | Phase | P6 — Canto I Production ([plan](../phases/P6_CANTO_I_PRODUCTION.md)) |
-| Workstream | Narrative and content pipeline |
+| Workstream | Narrative |
 | Type | content |
 | Estimate | L (≤ 3 person-weeks) (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-11-20 (sections A–L) |
+| Context document | schema 1 · generated 2026-11-26 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
-- **Why it exists:** Writers author all dialogue and readables. This issue implements them in the data pipeline.
-- **Expected result:** All Canto I dialogue, readables and quest steps present as data and referenced by ID.
+- **Why it exists:** The prologue dialogue A–D and the journal are canon (Lore XVII–XVIII). Claude drafts the rest from the planning page and translates the canon to English. The owner approves (D-45).
+- **Expected result:** All Canto I text is present as data in both languages and referenced by ID.
 - **Contribution to the phase:** Produce the ≈1-hour Canto I on validated pack conventions plus the World Director foundation. The team owns all canonical content. Pre-production after G1 + D-34; pack-dependent work after #102.
 - **Feeds:** [#113](ISSUE-0113.md) `P6-INT-01` (integration/acceptance checkpoint).
 
 **Included**
 
-- Dialogue/quest data, hooks to world and quest state, localisation string tables
+- Prologue dialogue A–D, the merchant, the villagers and the journal
+- Sanctuary NPC lines, region events, curios, boss lines, recruit barks by Temperament and stress tier
+- Readables and loading-screen lore tips
+- Quest steps and flags
 
 **Excluded**
 
-- Writing done by anyone other than the narrative team
+- Item lore (P6-RL-03)
 
 ## C. Minimum project context
 
@@ -54,13 +57,14 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
-| #103 `P6-NAR-01` Canto I planning page (team-authored, on the WORLD_AND_CANTOS §5.2 template) | Hard dependency | The team completes the Canto I planning page within the confirmed envelope. | [ISSUE-0103.md](ISSUE-0103.md) | OPEN |
+| #103 `P6-NAR-01` Canto I planning page from the Canon Bible — prologue, Sanctuary, Ruins and Tidecaves arcs, four bosses, ending hook | Hard dependency | A complete Canto I planning page on the WORLD_AND_CANTOS §5.2 template within D-37. | [ISSUE-0103.md](ISSUE-0103.md) | OPEN |
 | #104 `P6-DATA-01` Canto I content pack setup on the validated conventions (manifest, namespaces, activation) | Hard dependency | An empty but valid Canto I pack wired into validation and activation. | [ISSUE-0104.md](ISSUE-0104.md) | OPEN |
+| #287 `P6-LOC-01` Bilingual text pipeline — EN default and VI string tables, language switch, Vietnamese-capable pixel font | Hard dependency | Every player-facing string comes from EN/VI tables, the language switches at runtime, and both languages render crisply. | [ISSUE-0287.md](ISSUE-0287.md) | OPEN |
 
 #### #103 `P6-NAR-01`
 
 - **Why required:** Produces an output this issue builds on.
-- **Outputs needed:** Canto I planning page (location chosen by the team)
+- **Outputs needed:** docs/canon/CANTO_I_PLAN.md
 - **Decisions/contracts it establishes:** Final interfaces and contracts recorded in its context §M, plus its merged code.
 - **Check before starting:** #103 is CLOSED with accepted evidence; [ISSUE-0103.md](ISSUE-0103.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
 
@@ -71,32 +75,36 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 - **Decisions/contracts it establishes:** Final interfaces and contracts recorded in its context §M, plus its merged code.
 - **Check before starting:** #104 is CLOSED with accepted evidence; [ISSUE-0104.md](ISSUE-0104.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
 
+#### #287 `P6-LOC-01`
+
+- **Why required:** Produces an output this issue builds on.
+- **Outputs needed:** String tables and loader; Font resources with licence record
+- **Decisions/contracts it establishes:** Final interfaces and contracts recorded in its context §M, plus its merged code.
+- **Check before starting:** #287 is CLOSED with accepted evidence; [ISSUE-0287.md](ISSUE-0287.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
+
 **Inherited upstream context** (transitive; read §M of these only for the decisions/interfaces named — do not re-read the whole tree):
 
-- [#15](ISSUE-0015.md) `P1-NAR-R6` — OQ-41: the recorded decision constrains this issue.
 - [#33](ISSUE-0033.md) `P1-ADR-04` — ADR-04: the recorded decision constrains this issue.
 - [#96](ISSUE-0096.md) `P5-ADR-04B` — ADR-04: the recorded decision constrains this issue.
 - [#15](ISSUE-0015.md) `P1-NAR-R6` — same workstream (NAR): reuse its interfaces/findings; do not re-derive them.
 
 ## E. Current technical state
 
-Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
-- **Repository:** no game code, Godot project, Java service, content files, contracts or CI exist yet; only `README.md`, `docs/` and `scripts/planning/`.
+- **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Expected locations (PLANNED, illustrative until the architecture baseline #37):** `game/assets/cantos/canto_NN/`, `content/cantos/canto_NN/`.
+- **Paths named by the issue:**
+  - `docs/CANTO_I_PRODUCTION_SPEC.md` — EXISTS
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
 - **Known defects / limitations:** none recorded. Add them in §M.
-- **Unresolved questions:** ADR-04 (see §F).
 
 ## F. Architecture and contracts
 
 | Decision | Topic | Decision issue(s) | Status at generation | Relation to this issue |
 |---|---|---|---|---|
-| ADR-04 | Content data format (part 1, P1) and Canto pack conventions (part 2, E-16 before P6) | [#33](ISSUE-0033.md) `P1-ADR-04` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-| ADR-04 | Content data format (part 1, P1) and Canto pack conventions (part 2, E-16 before P6) | [#96](ISSUE-0096.md) `P5-ADR-04B` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-| OQ-41 | owner decision / gate | [#15](ISSUE-0015.md) `P1-NAR-R6` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-
-**Implementation is blocked until ADR-04 is decided.** Proposals in the docs are not approvals.
+| ADR-04 | Content data format (part 1, P1) and Canto pack conventions (part 2, E-16 before P6) | [#33](ISSUE-0033.md) `P1-ADR-04` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
+| ADR-04 | Content data format (part 1, P1) and Canto pack conventions (part 2, E-16 before P6) | [#96](ISSUE-0096.md) `P5-ADR-04B` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
 
 **Rule:** a status of OPEN means *no option is approved*. Never treat a proposal, recommendation or this table as a decision; read the decision record in [ARCHITECTURE_DECISIONS_TO_RESOLVE.md](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md) / [OPEN_QUESTIONS_AND_DECISIONS.md](../../OPEN_QUESTIONS_AND_DECISIONS.md).
 
@@ -120,15 +128,16 @@ Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the p
 5. Create the branch only when Ready: `git switch -c feature/109-p6-nar-02 origin/master`. Record status `IN PROGRESS`, date and branch in §M.
 6. **Team-authored content.** Claude must not create canonical story, characters, dialogue, music or final art. Claude may help with integration, validation tooling or checklists only when the content owner asks.
 7. Track delivery against the confirmed budget/plan; run the content validation named in §J.
-8. Run the checks in §J and `python scripts/planning/issue_context.py check --issue 109 --offline`. Build/test commands for code are defined by #5 and the phase foundations; record the exact commands you used in §M (do not invent them).
-9. Update §M (work completed, files, tests, AC status, final interfaces, downstream implications), then open the PR: `gh pr create --base master --title "[P6-NAR-02] …" --body "Closes #109 …"` with AC evidence; request ≥ 1 review. Do not merge your own unreviewed PR.
+8. Issue guidance: Product rulings and the asset plan: `docs/CANTO_I_PRODUCTION_SPEC.md`.
+9. Run the checks in §J and `python scripts/planning/issue_context.py check --issue 109 --offline`. Build/test commands for code are defined by #5 and the phase foundations; record the exact commands you used in §M (do not invent them).
+10. Update §M (work completed, files, tests, AC status, final interfaces, downstream implications), then open the PR: `gh pr create --base master --title "[P6-NAR-02] …" --body "Closes #109 …"` with AC evidence; request ≥ 1 review. Do not merge your own unreviewed PR.
 
 ## H. Files and expected changes
 
 Expectations, not permission: follow the actual repository structure if it has evolved, and record deviations in §M.
 
 - **Inspect:** this document; the prerequisite context documents in §D; the documents in §C.
-- **Create / deliver:** Narrative data in the Canto I pack
+- **Create / deliver:** Narrative data in the Canto I pack, EN and VI
 - **Modify (documentation):** none required beyond §M of this document.
 - **Always update:** §M of this document (`docs/planning/issue-context/ISSUE-0109.md`).
 - **Must not modify:** `docs/archive/**` (non-authoritative history); other issues' context documents, except appending an "Upstream change notice" to a downstream §M (ISSUE_CONTEXT_WORKFLOW.md); decision status in ARCHITECTURE_DECISIONS_TO_RESOLVE.md / OPEN_QUESTIONS_AND_DECISIONS.md; shared contract areas (`contracts/`, `content/schemas/`, migrations, `BlockchainPort`, world-state/event schemas) without a change note approved by their owner.
@@ -140,8 +149,9 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 | # | Acceptance criterion (verbatim) | Verification method | Expected evidence | Pass condition |
 |---|---|---|---|---|
 | 1 | Every dialogue/quest ID referenced in content resolves (validation) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
-| 2 | The narrative lead confirms that all planned beats are present (checklist) | Review / sign-off by the named role | Linked review or comment from that role | An explicit approval from the named role (not the implementer) |
-| 3 | Content authored by the team's named content owners. Sign-off recorded. | Review / sign-off by the named role | Linked review or comment from that role | An explicit approval from the named role (not the implementer) |
+| 2 | Every string exists in EN and VI (validation) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 3 | Every planned beat is present (checklist against the planning page) | Checklist run | Completed checklist attached (who, when, result per item) | Every checklist item passes or has an accepted, recorded exception |
+| 4 | The owner signs off the text | Review / sign-off by the named role | Linked review or comment from that role | An explicit approval from the named role (not the implementer) |
 
 ## J. Test and validation strategy
 
@@ -152,12 +162,12 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#103](ISSUE-0103.md) `P6-NAR-01` (OPEN), [#104](ISSUE-0104.md) `P6-DATA-01` (OPEN)
+- **Hard blockers:** [#103](ISSUE-0103.md) `P6-NAR-01` (OPEN), [#104](ISSUE-0104.md) `P6-DATA-01` (OPEN), [#287](ISSUE-0287.md) `P6-LOC-01` (OPEN)
 - **Soft dependencies:** none
-- **Can run in parallel with:** [#106](ISSUE-0106.md) `P6-LD-01`, [#108](ISSUE-0108.md) `P6-AUD-01`
+- **Can run in parallel with:** —
 - **Integration point:** [#113](ISSUE-0113.md) `P6-INT-01`
 - **Downstream consumers (wait for this issue):** [#113](ISSUE-0113.md) `P6-INT-01`
-- **Readiness at generation:** NOT READY — 2 hard prerequisite(s) open: #103, #104.
+- **Readiness at generation:** NOT READY — 3 hard prerequisite(s) open: #103, #104, #287.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done
@@ -171,7 +181,8 @@ Synchronised from the GitHub issue:
 - [ ] Documentation updated: none
 - [ ] Integration requirements satisfied (see Dependencies → Integration checkpoint)
 - [ ] Issues listed under **Blocks** are notified with a comment when this issue is accepted
-- [ ] Creative ownership respected: no canonical content created outside the team's owners
+- [ ] Creative sign-off by the owner recorded per asset group or content set (D-45)
+- [ ] New audio needs found during this work are appended to `P6-AUD-00`
 - [ ] Context document §M updated with the final state (PR, merged commit, tests, final interfaces, downstream implications): `docs/planning/issue-context/ISSUE-0109.md`
 
 ## M. Execution and handoff state

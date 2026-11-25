@@ -80,7 +80,7 @@ Each item records a Chronicle from day one (found where, by whom, carried on whi
 |-----------|---------|
 | Stored at the Sanctuary | Never at risk |
 | Equipped by a survivor | Safe |
-| Equipped by a character who dies | Becomes **Fallen**. After a **won** fight, a survivor may recover it into the pack (costs a slot and stress). Unrecovered at the end → **burned**. |
+| Equipped by a character who dies | Becomes **Fallen**. After a **won** fight, a survivor may recover it into the pack (costs a slot and stress). In co-op the partner may loot it into their own pack. Gear nobody recovered stays on the corpse for **60 real-time minutes** after the expedition, recoverable through a same-map recovery contract, and then it is **burned** (D-39, 2026-11-26). |
 | Pack items brought from home | Safe if anyone extracts or retreats. Burned on a wipe. |
 | Loot found this expedition | Secured on extraction. **Forfeited** on Desperate Retreat or wipe (it was never owned, so nothing is burned). |
 | Changing gear mid-expedition | Not allowed |

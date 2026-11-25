@@ -2,7 +2,7 @@
 issue: 104
 key: P6-DATA-01
 schema: 1
-generated: 2026-11-20
+generated: 2026-11-26
 -->
 # Issue #104 — P6-DATA-01: execution context
 
@@ -20,7 +20,7 @@ generated: 2026-11-20
 | Type | implementation |
 | Estimate | S (≤ 3 person-days) (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-11-20 (sections A–L) |
+| Context document | schema 1 · generated 2026-11-26 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
@@ -54,12 +54,12 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
-| #96 `P5-ADR-04B` Decide ADR-04 part 2 — Canto pack conventions, versioning and activation (confirms or revises D-31) | Decision dependency | Recorded pack conventions used by P6. | [ISSUE-0096.md](ISSUE-0096.md) | OPEN |
+| #96 `P5-ADR-04B` Decide ADR-04 part 2 — Canto pack conventions, versioning and activation (confirms or revises D-31) | Hard dependency | Recorded pack conventions used by P6. | [ISSUE-0096.md](ISSUE-0096.md) | CLOSED |
 | #102 `P6-GATE-ENTRY` P6 entry check — G1 passed, online loop and pack conventions validated, decisions recorded | Phase gate | Verify the P6 entry criteria before any production work starts. | [ISSUE-0102.md](ISSUE-0102.md) | OPEN |
 
 #### #96 `P5-ADR-04B`
 
-- **Why required:** A recorded decision fixes the direction this issue implements.
+- **Why required:** Produces an output this issue builds on.
 - **Outputs needed:** ADR-04 part 2 decision. D-31 status updated.
 - **Decisions/contracts it establishes:** The recorded ADR decision (read the decision record, not the proposal text) and its listed consequences.
 - **Check before starting:** #96 is CLOSED with accepted evidence; [ISSUE-0096.md](ISSUE-0096.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
@@ -73,7 +73,7 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 **Soft prerequisites** (work may start earlier; they must be accepted before this issue is completed):
 
-- [#103](ISSUE-0103.md) `P6-NAR-01` — The team completes the Canto I planning page within the confirmed envelope. (state at generation: OPEN)
+- [#103](ISSUE-0103.md) `P6-NAR-01` — A complete Canto I planning page on the WORLD_AND_CANTOS §5.2 template within D-37. (state at generation: OPEN)
 
 **Inherited upstream context** (transitive; read §M of these only for the decisions/interfaces named — do not re-read the whole tree):
 
@@ -84,25 +84,22 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 ## E. Current technical state
 
-Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
-- **Repository:** no game code, Godot project, Java service, content files, contracts or CI exist yet; only `README.md`, `docs/` and `scripts/planning/`.
+- **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Expected locations (PLANNED, illustrative until the architecture baseline #37):** `content/core/`, `content/cantos/canto_NN/`, `content/schemas/`.
 - **Paths named by the issue:**
   - `content/cantos/canto_01` — PLANNED (not yet created)
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
 - **Known defects / limitations:** none recorded. Add them in §M.
-- **Unresolved questions:** ADR-01, ADR-04 (see §F).
 
 ## F. Architecture and contracts
 
 | Decision | Topic | Decision issue(s) | Status at generation | Relation to this issue |
 |---|---|---|---|---|
-| ADR-01 | Rules execution boundary (A: Java-authoritative + thin client; B: Godot logic + Java validation with shared spec and conformance vectors; C: A + non-authoritative preview mirror) | [#30](ISSUE-0030.md) `P1-ADR-01` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-| ADR-04 | Content data format (part 1, P1) and Canto pack conventions (part 2, E-16 before P6) | [#33](ISSUE-0033.md) `P1-ADR-04` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-| ADR-04 | Content data format (part 1, P1) and Canto pack conventions (part 2, E-16 before P6) | [#96](ISSUE-0096.md) `P5-ADR-04B` | OPEN | Upstream: must be closed **before** this issue starts (direct) |
-
-**Implementation is blocked until ADR-01, ADR-04 are decided.** Proposals in the docs are not approvals.
+| ADR-01 | Rules execution boundary (A: Java-authoritative + thin client; B: Godot logic + Java validation with shared spec and conformance vectors; C: A + non-authoritative preview mirror) | [#30](ISSUE-0030.md) `P1-ADR-01` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
+| ADR-04 | Content data format (part 1, P1) and Canto pack conventions (part 2, E-16 before P6) | [#33](ISSUE-0033.md) `P1-ADR-04` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
+| ADR-04 | Content data format (part 1, P1) and Canto pack conventions (part 2, E-16 before P6) | [#96](ISSUE-0096.md) `P5-ADR-04B` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (direct) |
 
 **Rule:** a status of OPEN means *no option is approved*. Never treat a proposal, recommendation or this table as a decision; read the decision record in [ARCHITECTURE_DECISIONS_TO_RESOLVE.md](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md) / [OPEN_QUESTIONS_AND_DECISIONS.md](../../OPEN_QUESTIONS_AND_DECISIONS.md).
 
@@ -163,12 +160,12 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#96](ISSUE-0096.md) `P5-ADR-04B` (OPEN), [#102](ISSUE-0102.md) `P6-GATE-ENTRY` (OPEN)
+- **Hard blockers:** [#96](ISSUE-0096.md) `P5-ADR-04B` (CLOSED), [#102](ISSUE-0102.md) `P6-GATE-ENTRY` (OPEN)
 - **Soft dependencies:** [#103](ISSUE-0103.md) `P6-NAR-01`
 - **Can run in parallel with:** —
 - **Integration point:** [#113](ISSUE-0113.md) `P6-INT-01`
-- **Downstream consumers (wait for this issue):** [#105](ISSUE-0105.md) `P6-RL-01`, [#106](ISSUE-0106.md) `P6-LD-01`, [#109](ISSUE-0109.md) `P6-NAR-02`
-- **Readiness at generation:** NOT READY — 2 hard prerequisite(s) open: #96, #102.
+- **Downstream consumers (wait for this issue):** [#105](ISSUE-0105.md) `P6-RL-01`, [#106](ISSUE-0106.md) `P6-LD-01`, [#109](ISSUE-0109.md) `P6-NAR-02`, [#288](ISSUE-0288.md) `P6-RL-02`, [#289](ISSUE-0289.md) `P6-RL-03`, [#291](ISSUE-0291.md) `P6-LD-02`
+- **Readiness at generation:** NOT READY — 1 hard prerequisite(s) open: #102.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done

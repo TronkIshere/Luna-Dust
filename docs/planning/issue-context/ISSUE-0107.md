@@ -2,7 +2,7 @@
 issue: 107
 key: P6-ART-01
 schema: 1
-generated: 2026-11-20
+generated: 2026-11-26
 -->
 # Issue #107 — P6-ART-01: execution context
 
@@ -13,29 +13,32 @@ generated: 2026-11-20
 | Field | Value |
 |---|---|
 | Issue | [#107](https://github.com/TronkIshere/Luna-Dust/issues/107) |
-| Title | [P6-ART-01] Canto I art and animation production (per the confirmed asset budget) |
+| Title | [P6-ART-01] Canto I environment art — tile kits, walls, floors, corridors, props, light masks and combat backdrops |
 | Key | `P6-ART-01` |
 | Phase | P6 — Canto I Production ([plan](../phases/P6_CANTO_I_PRODUCTION.md)) |
-| Workstream | Art and animation |
+| Workstream | Art |
 | Type | content |
 | Estimate | L (≤ 3 person-weeks) (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-11-20 (sections A–L) |
+| Context document | schema 1 · generated 2026-11-26 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
-- **Why it exists:** Art capacity is a top risk. The budget is set in P6-DEC-01.
-- **Expected result:** All Canto I sprites, tiles, portraits and animations delivered through the P2 pipeline.
+- **Why it exists:** `docs/CANTO_I_PRODUCTION_SPEC.md` §5.4: four tile kits (coast cliff, ruins, tidecaves, Sanctuary), damage overlays, 40–60 props with variants, light masks, fog and the 11 combat backdrops.
+- **Expected result:** All Canto I environment art delivered through the ART-00 pipeline.
 - **Contribution to the phase:** Produce the ≈1-hour Canto I on validated pack conventions plus the World Director foundation. The team owns all canonical content. Pre-production after G1 + D-34; pack-dependent work after #102.
 - **Feeds:** [#113](ISSUE-0113.md) `P6-INT-01` (integration/acceptance checkpoint).
 
 **Included**
 
-- Assets listed in the asset budget
+- Tile kits with walls, floors, corridors, rounded corners and door frames
+- Props from Lore XIII-I §3 and XVIII §11, including the guild sign and the fireplace states
+- Light masks and fog layers
+- 11 combat backdrops in 4 light tones by overlay
 
 **Excluded**
 
-- Assets beyond the budget (require a scope change)
+- Characters and enemies
 
 ## C. Minimum project context
 
@@ -54,14 +57,14 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
-| #100 `P6-DEC-01` Confirm the Canto I content envelope (D-34) from G1 results and capacity | Decision dependency | The owner confirms or revises the Canto I envelope using G1 evidence and confirmed capacity. | [ISSUE-0100.md](ISSUE-0100.md) | OPEN |
+| #292 `P6-ART-00` Canto I art bible, pxl toolchain, asset validator and style slice | Hard dependency | A proven pipeline and an approved look before any mass production. | [ISSUE-0292.md](ISSUE-0292.md) | OPEN |
 
-#### #100 `P6-DEC-01`
+#### #292 `P6-ART-00`
 
-- **Why required:** A recorded decision fixes the direction this issue implements.
-- **Outputs needed:** D-34 updated, with the asset budget
-- **Decisions/contracts it establishes:** The owner's recorded decision and its consequences.
-- **Check before starting:** #100 is CLOSED with accepted evidence; [ISSUE-0100.md](ISSUE-0100.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
+- **Why required:** Produces an output this issue builds on.
+- **Outputs needed:** docs/ART_BIBLE.md; art/ sources, build and validator scripts; Slice captures
+- **Decisions/contracts it establishes:** Final interfaces and contracts recorded in its context §M, plus its merged code.
+- **Check before starting:** #292 is CLOSED with accepted evidence; [ISSUE-0292.md](ISSUE-0292.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
 
 **Inherited upstream context** (transitive; read §M of these only for the decisions/interfaces named — do not re-read the whole tree):
 
@@ -70,12 +73,12 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 ## E. Current technical state
 
-Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
-- **Repository:** no game code, Godot project, Java service, content files, contracts or CI exist yet; only `README.md`, `docs/` and `scripts/planning/`.
+- **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Expected locations (PLANNED, illustrative until the architecture baseline #37):** `game/assets/cantos/canto_NN/`, `content/cantos/canto_NN/`.
 - **Paths named by the issue:**
-  - `docs/ART_PIPELINE.md` — PLANNED (not yet created)
+  - `docs/CANTO_I_PRODUCTION_SPEC.md` — EXISTS
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
 - **Known defects / limitations:** none recorded. Add them in §M.
 
@@ -99,16 +102,17 @@ Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the p
 5. Create the branch only when Ready: `git switch -c feature/107-p6-art-01 origin/master`. Record status `IN PROGRESS`, date and branch in §M.
 6. **Team-authored content.** Claude must not create canonical story, characters, dialogue, music or final art. Claude may help with integration, validation tooling or checklists only when the content owner asks.
 7. Track delivery against the confirmed budget/plan; run the content validation named in §J.
-8. Run the checks in §J and `python scripts/planning/issue_context.py check --issue 107 --offline`. Build/test commands for code are defined by #5 and the phase foundations; record the exact commands you used in §M (do not invent them).
-9. Update §M (work completed, files, tests, AC status, final interfaces, downstream implications), then open the PR: `gh pr create --base master --title "[P6-ART-01] …" --body "Closes #107 …"` with AC evidence; request ≥ 1 review. Do not merge your own unreviewed PR.
+8. Issue guidance: Product rulings and the asset plan: `docs/CANTO_I_PRODUCTION_SPEC.md`.
+9. Run the checks in §J and `python scripts/planning/issue_context.py check --issue 107 --offline`. Build/test commands for code are defined by #5 and the phase foundations; record the exact commands you used in §M (do not invent them).
+10. Update §M (work completed, files, tests, AC status, final interfaces, downstream implications), then open the PR: `gh pr create --base master --title "[P6-ART-01] …" --body "Closes #107 …"` with AC evidence; request ≥ 1 review. Do not merge your own unreviewed PR.
 
 ## H. Files and expected changes
 
 Expectations, not permission: follow the actual repository structure if it has evolved, and record deviations in §M.
 
 - **Inspect:** this document; the prerequisite context documents in §D; the documents in §C.
-- **Create / deliver:** Assets in the Canto I pack
-- **Modify (documentation):** docs/ART_PIPELINE.md (if the pipeline changes).
+- **Create / deliver:** Environment assets in the Canto I pack
+- **Modify (documentation):** none required beyond §M of this document.
 - **Always update:** §M of this document (`docs/planning/issue-context/ISSUE-0107.md`).
 - **Must not modify:** `docs/archive/**` (non-authoritative history); other issues' context documents, except appending an "Upstream change notice" to a downstream §M (ISSUE_CONTEXT_WORKFLOW.md); decision status in ARCHITECTURE_DECISIONS_TO_RESOLVE.md / OPEN_QUESTIONS_AND_DECISIONS.md; shared contract areas (`contracts/`, `content/schemas/`, migrations, `BlockchainPort`, world-state/event schemas) without a change note approved by their owner.
 
@@ -118,27 +122,26 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 | # | Acceptance criterion (verbatim) | Verification method | Expected evidence | Pass condition |
 |---|---|---|---|---|
-| 1 | Every asset in the budget is delivered and imported (budget checklist 100%) | Checklist run | Completed checklist attached (who, when, result per item) | Every checklist item passes or has an accepted, recorded exception |
-| 2 | Asset validation (naming, import settings) passes in CI | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
-| 3 | The creative lead signs off on each asset group | Review / sign-off by the named role | Linked review or comment from that role | An explicit approval from the named role (not the implementer) |
-| 4 | Content authored by the team's named content owners. Sign-off recorded. | Review / sign-off by the named role | Linked review or comment from that role | An explicit approval from the named role (not the implementer) |
+| 1 | Every environment asset in spec §5.4 is delivered and imported (checklist 100%) | Checklist run | Completed checklist attached (who, when, result per item) | Every checklist item passes or has an accepted, recorded exception |
+| 2 | The validator passes in CI | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 3 | Three generated rooms of each kind read as that kind and differ (captures) | Visual capture | Screenshots/captures attached to the PR | Captures cover every case named in the criterion |
 
 ## J. Test and validation strategy
 
 - Content validation (pack/ID/asset validation) in CI where it exists; sign-off by the named creative role.
 - Asset/content validation in CI where it exists; walkthrough or sign-off by the content owner.
-- **Tests/measurements named by the AC:** Asset validation (naming, import settings) passes in CI
+- **Tests/measurements named by the AC:** The validator passes in CI
 - **Commands:** not yet defined in the repository. CI is created by #5 `P0-ENV-03`; build/test commands arrive with #40 (Godot), #45 (rules), #82 (backend). Record the exact commands and outputs in §M.
 - **Expected artifacts:** CI run links, reports/recordings named in §I, attached to the issue or PR.
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#100](ISSUE-0100.md) `P6-DEC-01` (OPEN)
+- **Hard blockers:** [#292](ISSUE-0292.md) `P6-ART-00` (OPEN)
 - **Soft dependencies:** none
-- **Can run in parallel with:** [#105](ISSUE-0105.md) `P6-RL-01`, [#106](ISSUE-0106.md) `P6-LD-01`, [#108](ISSUE-0108.md) `P6-AUD-01`
+- **Can run in parallel with:** —
 - **Integration point:** [#113](ISSUE-0113.md) `P6-INT-01`
 - **Downstream consumers (wait for this issue):** [#113](ISSUE-0113.md) `P6-INT-01`
-- **Readiness at generation:** NOT READY — 1 hard prerequisite(s) open: #100.
+- **Readiness at generation:** NOT READY — 1 hard prerequisite(s) open: #292.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done
@@ -149,10 +152,11 @@ Synchronised from the GitHub issue:
 - [ ] Required tests and checks ran and passed (CI link), where applicable
 - [ ] Deliverables exist at the stated locations
 - [ ] Reviewed and approved by at least one person other than the author
-- [ ] Documentation updated: docs/ART_PIPELINE.md (if the pipeline changes)
+- [ ] Documentation updated: none
 - [ ] Integration requirements satisfied (see Dependencies → Integration checkpoint)
 - [ ] Issues listed under **Blocks** are notified with a comment when this issue is accepted
-- [ ] Creative ownership respected: no canonical content created outside the team's owners
+- [ ] Creative sign-off by the owner recorded per asset group or content set (D-45)
+- [ ] New audio needs found during this work are appended to `P6-AUD-00`
 - [ ] Context document §M updated with the final state (PR, merged commit, tests, final interfaces, downstream implications): `docs/planning/issue-context/ISSUE-0107.md`
 
 ## M. Execution and handoff state
