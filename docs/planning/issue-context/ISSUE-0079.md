@@ -19,7 +19,7 @@ generated: 2026-11-25
 | Workstream | Architecture decisions |
 | Type | architecture |
 | Estimate | S (≤ 3 person-days) (provisional until OQ-32) |
-| GitHub state at generation | OPEN |
+| GitHub state at generation | CLOSED |
 | Context document | schema 1 · generated 2026-11-25 (sections A–L) |
 
 ## B. Purpose and expected outcome
@@ -84,7 +84,6 @@ Snapshot at generation (2026-11-25); **re-verify** with `git ls-files` and the p
   - `docs/planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md` — EXISTS
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
 - **Known defects / limitations:** none recorded. Add them in §M.
-- **Unresolved questions:** ADR-08, ADR-09 (see §F).
 
 ## F. Architecture and contracts
 
@@ -92,9 +91,9 @@ Snapshot at generation (2026-11-25); **re-verify** with `git ls-files` and the p
 |---|---|---|---|---|
 | ADR-01 | Rules execution boundary (A: Java-authoritative + thin client; B: Godot logic + Java validation with shared spec and conformance vectors; C: A + non-authoritative preview mirror) | [#30](ISSUE-0030.md) `P1-ADR-01` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
 | ADR-08 | Java framework and backend structure (tentative in P1-INT-01, final at P5 platform start) | [#37](ISSUE-0037.md) `P1-INT-01` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
-| ADR-08 | Java framework and backend structure (tentative in P1-INT-01, final at P5 platform start) | [#79](ISSUE-0079.md) `P5-ADR-08` | OPEN | Decided/recorded by **this issue** |
+| ADR-08 | Java framework and backend structure (tentative in P1-INT-01, final at P5 platform start) | [#79](ISSUE-0079.md) `P5-ADR-08` | CLOSED on GitHub — read the recorded decision | Decided/recorded by **this issue** |
 | ADR-09 | Client-server transport (local in P1, online in P5) | [#34](ISSUE-0034.md) `P1-ADR-05` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
-| ADR-09 | Client-server transport (local in P1, online in P5) | [#79](ISSUE-0079.md) `P5-ADR-08` | OPEN | Decided/recorded by **this issue** |
+| ADR-09 | Client-server transport (local in P1, online in P5) | [#79](ISSUE-0079.md) `P5-ADR-08` | CLOSED on GitHub — read the recorded decision | Decided/recorded by **this issue** |
 
 **Rule:** a status of OPEN means *no option is approved*. Never treat a proposal, recommendation or this table as a decision; read the decision record in [ARCHITECTURE_DECISIONS_TO_RESOLVE.md](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md) / [OPEN_QUESTIONS_AND_DECISIONS.md](../../OPEN_QUESTIONS_AND_DECISIONS.md).
 
@@ -176,22 +175,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN REVIEW
+- **Status:** DONE
 - **Started:** 2026-11-25
 - **Branch:** `docs/79-p5-adr-08`
 - **PR:** [#241](https://github.com/TronkIshere/Luna-Dust/pull/241)
 - **Last verified commit:** `81e32c1`, local validation 4/5 (Godot tests pass; Windows export needs templates not installed on this machine).
-- **Merged commit:** —
+- **Merged commit:** [`a262f42`](https://github.com/TronkIshere/Luna-Dust/commit/a262f4235876848733453c45f49865531014f51f)
 - **Work completed:** Refreshed A–L. Recorded [ADR-08 decision and evidence](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-08-decision-and-evidence) and [ADR-09 online decision and evidence](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-09-online-decision-and-evidence) as decided, updated TECHNICAL_ARCHITECTURE §5.1 and the decision register (C-13, OQ-03, two decision records).
 - **Files changed:** `docs/planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md`, `docs/TECHNICAL_ARCHITECTURE.md`, `docs/OPEN_QUESTIONS_AND_DECISIONS.md`, this §M, `INDEX.md` (refresh).
 - **Tests run and results:** `python scripts/planning/issue_context.py check --issue 79 --offline` and `python scripts/ci/check_links.py`; results recorded in the PR.
-- **AC status:** AC 1–6 supplied, pending reviewer verification in the PR.
+- **AC status:** AC 1–6 supplied in [PR #241](https://github.com/TronkIshere/Luna-Dust/pull/241), merged 2026-11-25. No review was recorded on the PR.
 - **Final interfaces and contracts:** Spring Boot modular monolith, Maven multi-module, Java 25 LTS, framework-free rules module, modules identity/persistence/expeditions/economy/content/worldstate/audit; online HTTP/JSON over TLS, push deferred.
 - **Known limitations / remaining work:** R-4 REC-1 alternatives remain unstudied. Online latency, TLS, server restart and concurrent refresh are unmeasured. Spring Boot support for Java 25 is verified when #82 pins versions.
 - **Blockers:** None.
 - **Decisions made during execution:** Project Owner decided ADR-08 and ADR-09 (online) on 2026-11-25, recorded on the owner's behalf by a team member under delegation. [Approval](https://github.com/TronkIshere/Luna-Dust/issues/79#issuecomment-7156294561)
 - **Downstream implications:** #82 builds the Maven/Spring Boot skeleton and moves `server/rules` into a framework-free module. #80 picks the data-access style. #81 owns token issuance and refresh rotation.
-- **Next exact action:** Get ≥ 1 review on #241, then merge and record the merged commit here.
+- **Next exact action:** #82 builds the Maven/Spring Boot skeleton from the ADR-08 record.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; the ADR-08 and ADR-09 records above; R-4 §3
 
 ### Upstream change notices
@@ -203,3 +202,4 @@ Synchronised from the GitHub issue:
 | Date | Session summary |
 |---|---|
 | 2026-11-25 | Verified #39 closed and readiness. Refreshed A–L, created the branch and drafted ADR-08 and ADR-09 (online). Recorded the owner's approval on #79 and marked both decided. |
+| 2026-11-25 | PR #241 merged as `a262f42`. Marked DONE and notified #82. |
