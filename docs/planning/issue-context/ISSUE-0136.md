@@ -2,7 +2,7 @@
 issue: 136
 key: P9-SOL-01
 schema: 1
-generated: 2026-11-20
+generated: 2026-11-25
 -->
 # Issue #136 — P9-SOL-01: execution context
 
@@ -20,7 +20,7 @@ generated: 2026-11-20
 | Type | implementation |
 | Estimate | M (≤ 1.5 person-weeks) (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-11-20 (sections A–L) |
+| Context document | schema 1 · generated 2026-11-25 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
@@ -59,11 +59,11 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
-| #135 `P9-ADR-10` Decide ADR-10 (final) — Solana simulation architecture | Decision dependency | The final simulation architecture recorded. | [ISSUE-0135.md](ISSUE-0135.md) | OPEN |
+| #135 `P9-ADR-10` Decide ADR-10 (final) — Solana simulation architecture | Hard dependency | The final simulation architecture recorded. | [ISSUE-0135.md](ISSUE-0135.md) | CLOSED |
 
 #### #135 `P9-ADR-10`
 
-- **Why required:** A recorded decision fixes the direction this issue implements.
+- **Why required:** Produces an output this issue builds on.
 - **Outputs needed:** ADR-10 final decision recorded
 - **Decisions/contracts it establishes:** The recorded ADR decision (read the decision record, not the proposal text) and its listed consequences.
 - **Check before starting:** #135 is CLOSED with accepted evidence; [ISSUE-0135.md](ISSUE-0135.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
@@ -78,24 +78,21 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 ## E. Current technical state
 
-Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-11-25); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
-- **Repository:** no game code, Godot project, Java service, content files, contracts or CI exist yet; only `README.md`, `docs/` and `scripts/planning/`.
+- **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Expected locations (PLANNED, illustrative until the architecture baseline #37):** backend module behind `BlockchainPort` (P9); P1 spikes live only on `research/` branches.
 - **Paths named by the issue:**
   - `docs/TECHNICAL_ARCHITECTURE.md` — EXISTS
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
 - **Known defects / limitations:** none recorded. Add them in §M.
-- **Unresolved questions:** ADR-10 (see §F).
 
 ## F. Architecture and contracts
 
 | Decision | Topic | Decision issue(s) | Status at generation | Relation to this issue |
 |---|---|---|---|---|
-| ADR-10 | Solana simulation architecture (initial P1, final P9) | [#36](ISSUE-0036.md) `P1-ADR-10` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-| ADR-10 | Solana simulation architecture (initial P1, final P9) | [#135](ISSUE-0135.md) `P9-ADR-10` | OPEN | Upstream: must be closed **before** this issue starts (direct) |
-
-**Implementation is blocked until ADR-10 is decided.** Proposals in the docs are not approvals.
+| ADR-10 | Solana simulation architecture (initial P1, final P9) | [#36](ISSUE-0036.md) `P1-ADR-10` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
+| ADR-10 | Solana simulation architecture (initial P1, final P9) | [#135](ISSUE-0135.md) `P9-ADR-10` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (direct) |
 
 **Rule:** a status of OPEN means *no option is approved*. Never treat a proposal, recommendation or this table as a decision; read the decision record in [ARCHITECTURE_DECISIONS_TO_RESOLVE.md](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md) / [OPEN_QUESTIONS_AND_DECISIONS.md](../../OPEN_QUESTIONS_AND_DECISIONS.md).
 
@@ -154,12 +151,12 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#135](ISSUE-0135.md) `P9-ADR-10` (OPEN)
+- **Hard blockers:** [#135](ISSUE-0135.md) `P9-ADR-10` (CLOSED)
 - **Soft dependencies:** none
 - **Can run in parallel with:** [#139](ISSUE-0139.md) `P9-SOL-04`
 - **Integration point:** [#141](ISSUE-0141.md) `P9-INT-01`
 - **Downstream consumers (wait for this issue):** [#137](ISSUE-0137.md) `P9-SOL-02`, [#138](ISSUE-0138.md) `P9-SOL-03`, [#141](ISSUE-0141.md) `P9-INT-01`
-- **Readiness at generation:** NOT READY — 1 hard prerequisite(s) open: #135.
+- **Readiness at generation:** all hard prerequisites closed — confirm acceptance, then Ready.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done
@@ -179,23 +176,23 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/136-p9-sol-01`)
+- **Status:** IN REVIEW
+- **Started:** 2026-11-25
+- **Branch:** `feature/136-p9-sol-01`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/5 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #135 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #135 are open. Do not create a branch.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0135.md; the documents in §C
+- **Work completed:** `BlockchainPort` (mint, freeze, thaw, burn, transfer, status), `chain_outbox` (V6, status changes only), `ChainOutbox` writing intents in the caller's transaction only when `luna.chain.enabled`, `ChainOutboxWorker` (claim and commit before the chain call, record in a second transaction, ambiguous outcomes parked as `unknown`, interrupted claims parked after a minute, SKIP LOCKED); settlement awards enqueue a `mint` intent (new crash-injection step `chain`).
+- **Files changed:** `V6__chain_outbox.sql`, `lunadust/server/chain/{BlockchainPort,ChainOutbox,ChainOutboxWorker}.java`, `expeditions/Settlements.java`, `chain/{ChainOutboxTest,ChainDisabledTest}.java`, `docs/DEVELOPMENT_ENVIRONMENT.md` §4.7, this §M.
+- **Tests run and results:** `ChainOutboxTest` 6/6 (transactional intents and rollback, single submit to finality, ambiguous submit parked and not resubmitted, failed and unknown statuses, interrupted claim parked, invalid intents and no deletes); `ChainDisabledTest` (no worker, no adapter, nothing written); full suite passes twice in a row; `SettlementTest` covers the new `chain` crash step. Local validation in the PR.
+- **AC status:** AC 1–5 supplied in the PR, pending review.
+- **Final interfaces and contracts:** `BlockchainPort.submit(Intent) → Attempt`, `status(attemptId) → Status`; `ChainOutbox.enqueue(key, kind, payload)`; table `chain_outbox`; flags `luna.chain.enabled`, `luna.chain.poll-ms`, `luna.chain.initial-delay-ms`; intent key `mint:settlement:<account>:<expedition>`.
+- **Known limitations / remaining work:** No adapter yet (#137, #138). The mint target wallet is resolved by the adapter once wallet linking exists (#139). Reconciliation of `unknown` intents is #140.
+- **Blockers:** None.
+- **Decisions made during execution:** Intents are written only when the chain is enabled, so turning the flag on never mints a backlog from before.
+- **Downstream implications:** #137/#138 implement `BlockchainPort`; #140 resolves `unknown`; #141 adds bridge intents.
+- **Next exact action:** Review and merge the PR, then record the merged commit here.
+- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ChainOutboxWorker.java; the ADR-10 final record
 
 ### Upstream change notices
 
@@ -205,4 +202,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-25 | Readiness verified (#135 closed). Built the port, the transactional outbox and the worker; fixed a startup race in the test; opened the PR. |
