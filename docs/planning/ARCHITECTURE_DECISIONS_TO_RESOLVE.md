@@ -113,7 +113,7 @@ P2 froze [contract v1 and its change note](../../contracts/v1/README.md) for P3.
 
 **Part 1, format (end of P1, E-02):** Godot Resources vs. JSON vs. both (e.g., gameplay definitions in JSON readable by Java, plus presentation in Resources keyed by the same IDs). The choice depends partly on ADR-01: under A, Java must read gameplay definitions.
 
-**Part 2, Canto packs (before P6 content production, E-16):** pack manifest, namespaced stable IDs, versioning, deprecation, server-side activation, and save migration. This builds on D-31 (proposal), which stays **provisional** until E-16.
+**Part 2, Canto packs (before P6 content production, E-16):** pack manifest, namespaced stable IDs, versioning, deprecation, server-side activation, and save migration. Decided on 2026-11-25; see [ADR-04 part 2 decision and evidence](#adr-04-part-2-decision-and-evidence).
 
 ### ADR-04 decision and evidence
 
@@ -124,6 +124,33 @@ P2 froze [contract v1 and its change note](../../contracts/v1/README.md) for P3.
 [E-02](../research/experiments/E-02.md#6-decision-impact) found that both formats passed the measured diff/merge checks. Java and Godot read the same JSON identically using a small reader, and strict checks rejected invalid field types. Godot JSON parsing was more lenient. Resource-only data has strong Godot editor integration but would require a second loader or conversion for Java.
 
 Java reads and validates gameplay definitions, including classes, skills, statuses, numerical values and references. Godot loads Resources for sprite, animation, audio and other presentation mappings and receives gameplay views over ADR-03. Resource fields cannot override authoritative values. Keep version and IDs stable and reject duplicate IDs, unresolved references and unsupported versions. This establishes the format boundary. Schema implementation is P2, and pack activation and migration remain ADR-04 part 2.
+
+### ADR-04 part 2 decision and evidence
+
+**Decided by the Project Owner on 2026-11-25** (recorded on the owner's behalf). [Approval](https://github.com/TronkIshere/Luna-Dust/issues/96#issuecomment-7159675214)
+
+**Decision:** Canto content ships as versioned packs. This confirms D-31.
+
+| Concern | Rule |
+|---|---|
+| IDs | `<pack>:<id>`, for example `core:knight_sword` or `canto1:ashen_blade`. Each pack owns its namespace. Bare IDs written before packs existed map to `core:`. |
+| Manifest | `pack`, `version`, `requires` (other packs with minimum versions), `content_hash`, and `deprecated` (ID → replacement ID). |
+| Versioning | An integer `version` per pack, increased by one for every content change after release. Saves and expeditions store the version of each pack they use. Migrations run from v to v+1. |
+| Deprecation | Released IDs are never deleted or reused. An unused ID is deprecated with a replacement that exists in the pack. Owned items stay in inventories; deprecated items are not generated as new loot or rewards. The content build rejects a pack that drops an earlier ID. |
+| Activation | The server holds the active version of each pack. Expeditions pin the versions active at Embark. A client without the required pack version gets "update required", never broken data. |
+| Save migration | Per character, idempotent, in one transaction. A character is migrated only when it is not in an active expedition. A migration refuses an ID that is in no pack. |
+
+**Options and evidence:**
+
+| Option | Evidence | Outcome |
+|---|---|---|
+| `<pack>:<id>`, integer versions, deprecate-never-delete, server activation with per-character migration | [E-16](../research/experiments/E-16.md#4-results): 1,001 saves migrated with 0 bare IDs left, 224 kept the deprecated `core:barber_saw`, a second run changed nothing, and an active expedition resolved v1 data while v2 was active (deliberate failure shown) | Selected |
+| `<pack>/<type>/<id>` IDs | Longer IDs; not exercised by E-16 | Not selected |
+| Semantic versions | Extra comparison and migration rules; not exercised | Not selected |
+| Replace deprecated items during migration | Players would lose the exact item they owned | Not selected |
+| Maintenance-window migration of all saves | Downtime and open expeditions to resolve; not exercised | Not selected |
+
+**Consequences:** [#97](https://github.com/TronkIshere/Luna-Dust/issues/97) implements activation, the pack version per save and expedition, and the "update required" path in the service and client. The content build gains a successor-pack check (no deleted IDs, replacements present). E-16 covered one namespace, one version step and gear only (E-16 §5); #97 extends it to the pack types Canto I needs.
 
 ## ADR-05 — How the playable prototype runs the rules
 

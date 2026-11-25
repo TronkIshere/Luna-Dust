@@ -2,7 +2,7 @@
 issue: 96
 key: P5-ADR-04B
 schema: 1
-generated: 2026-11-20
+generated: 2026-11-25
 -->
 # Issue #96 — P5-ADR-04B: execution context
 
@@ -20,7 +20,7 @@ generated: 2026-11-20
 | Type | architecture |
 | Estimate | S (≤ 3 person-days) (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-11-20 (sections A–L) |
+| Context document | schema 1 · generated 2026-11-25 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
@@ -58,7 +58,7 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
-| #95 `P5-DATA-01` Experiment E-16 — Canto pack conventions, versioning and save migration | Hard dependency | Show that a content-version bump keeps old saves valid. | [ISSUE-0095.md](ISSUE-0095.md) | OPEN |
+| #95 `P5-DATA-01` Experiment E-16 — Canto pack conventions, versioning and save migration | Hard dependency | Show that a content-version bump keeps old saves valid. | [ISSUE-0095.md](ISSUE-0095.md) | CLOSED |
 
 #### #95 `P5-DATA-01`
 
@@ -73,9 +73,9 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 ## E. Current technical state
 
-Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-11-25); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
-- **Repository:** no game code, Godot project, Java service, content files, contracts or CI exist yet; only `README.md`, `docs/` and `scripts/planning/`.
+- **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Paths named by the issue:**
   - `docs/TECHNICAL_ARCHITECTURE.md` — EXISTS
   - `docs/planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md` — EXISTS
@@ -87,11 +87,9 @@ Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the p
 
 | Decision | Topic | Decision issue(s) | Status at generation | Relation to this issue |
 |---|---|---|---|---|
-| ADR-04 | Content data format (part 1, P1) and Canto pack conventions (part 2, E-16 before P6) | [#33](ISSUE-0033.md) `P1-ADR-04` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
+| ADR-04 | Content data format (part 1, P1) and Canto pack conventions (part 2, E-16 before P6) | [#33](ISSUE-0033.md) `P1-ADR-04` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
 | ADR-04 | Content data format (part 1, P1) and Canto pack conventions (part 2, E-16 before P6) | [#96](ISSUE-0096.md) `P5-ADR-04B` | OPEN | Decided/recorded by **this issue** |
 | D-31 | owner decision / gate | [#96](ISSUE-0096.md) `P5-ADR-04B` | OPEN | Decided/recorded by **this issue** |
-
-**Implementation is blocked until ADR-04 is decided.** Proposals in the docs are not approvals.
 
 **Rule:** a status of OPEN means *no option is approved*. Never treat a proposal, recommendation or this table as a decision; read the decision record in [ARCHITECTURE_DECISIONS_TO_RESOLVE.md](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md) / [OPEN_QUESTIONS_AND_DECISIONS.md](../../OPEN_QUESTIONS_AND_DECISIONS.md).
 
@@ -146,12 +144,12 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#95](ISSUE-0095.md) `P5-DATA-01` (OPEN)
+- **Hard blockers:** [#95](ISSUE-0095.md) `P5-DATA-01` (CLOSED)
 - **Soft dependencies:** none
 - **Can run in parallel with:** —
 - **Integration point:** [#97](ISSUE-0097.md) `P5-INT-03`
 - **Downstream consumers (wait for this issue):** [#97](ISSUE-0097.md) `P5-INT-03`, [#104](ISSUE-0104.md) `P6-DATA-01`
-- **Readiness at generation:** NOT READY — 1 hard prerequisite(s) open: #95.
+- **Readiness at generation:** all hard prerequisites closed — confirm acceptance, then Ready.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done
@@ -172,23 +170,23 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `docs/96-p5-adr-04b`)
+- **Status:** IN REVIEW
+- **Started:** 2026-11-25
+- **Branch:** `docs/96-p5-adr-04b`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/5 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #95 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #95 are open. Do not create a branch.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0095.md; the documents in §C
+- **Work completed:** Recorded [ADR-04 part 2 decision and evidence](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-04-part-2-decision-and-evidence) from E-16, confirmed D-31 and added the P5 record in OPEN_QUESTIONS_AND_DECISIONS.md, aligned TECHNICAL_ARCHITECTURE §4 (IDs, manifest, activation, save compatibility).
+- **Files changed:** `docs/planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md`, `docs/OPEN_QUESTIONS_AND_DECISIONS.md`, `docs/TECHNICAL_ARCHITECTURE.md` §4, this §M.
+- **Tests run and results:** Local validation (output in the PR).
+- **AC status:** AC 1–5 supplied in the PR, pending review.
+- **Final interfaces and contracts:** IDs `<pack>:<id>`; manifest `pack, version, requires, content_hash, deprecated`; integer pack versions; deprecate never delete; server-held active versions pinned at Embark; per-character idempotent migration outside active expeditions; "update required" for clients without the pack version.
+- **Known limitations / remaining work:** E-16 covered one namespace, one version step and gear only; #97 extends it.
+- **Blockers:** None.
+- **Decisions made during execution:** Project Owner decided ADR-04 part 2 on 2026-11-25, recorded on the owner's behalf by a team member under delegation. [Approval](https://github.com/TronkIshere/Luna-Dust/issues/96#issuecomment-7159675214)
+- **Downstream implications:** #97 implements activation, per-pack versions in saves and expeditions, and the "update required" flow; the content build adds the successor-pack check; P6 content uses `canto1:` IDs.
+- **Next exact action:** Review and merge the PR, then record the merged commit here.
+- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; the ADR-04 part 2 record; E-16.md
 
 ### Upstream change notices
 
@@ -198,4 +196,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-25 | Readiness verified (#95 closed). Recorded ADR-04 part 2 and confirmed D-31 from the owner's decision; opened the PR. |

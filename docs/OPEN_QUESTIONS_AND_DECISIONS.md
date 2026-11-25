@@ -40,7 +40,7 @@ ADR-03 format and projection were approved on 2026-11-23. The [contract v0](../c
 
 | ID | Proposal | Class | Affects | Note |
 |----|----------|-------|---------|------|
-| D-31 | Canto content packs, stable namespaced IDs, server-side activation | Evidence point: E-16, before P6 | Architecture, saves | ADR-04 part 2 |
+| D-31 | Canto content packs, stable namespaced IDs, server-side activation | Decided 2026-11-25 under [owner approval](https://github.com/TronkIshere/Luna-Dust/issues/96#issuecomment-7159675214) after [E-16](research/experiments/E-16.md) | Architecture, saves | [ADR-04 part 2](planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-04-part-2-decision-and-evidence): `<pack>:<id>`, integer versions, deprecate never delete |
 | D-32 | Canon tiers and a team-owned Canon Bible | Evidence point: before P6 | Narrative process | Who canonises is OQ-39 |
 | D-33 | World Director events as data from a modifier vocabulary, pinned at Embark | Decided 2026-11-24 under [owner approval](https://github.com/TronkIshere/Luna-Dust/issues/54#issuecomment-7113038037) after [E-15](research/experiments/E-15.md) | Rules layer, live ops | [ADR-12](planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-12--world-director-modifier-hook-shape) selects light decay only for P2. |
 | D-34 | Canto I envelope: 1 hub, 1 region, 3–4 classes, 6–8 enemies, 1 mini-boss + 1 boss | Evidence point: P6 entry | Roadmap | A planning estimate |
@@ -261,6 +261,10 @@ The owner makes the final G1 call at the gate ([#78](https://github.com/TronkIsh
 ### ADR-11 P5 decision record
 
 2026-11-25 · Project Owner (recorded on the owner's behalf). Own accounts with Argon2id password hashing, short-lived JWT access tokens validated by Spring Security, opaque rotating refresh tokens with family revocation on reuse, and rate-limited login with temporary lockout. Wallet linking later attaches to an existing account through signed messages. [Approval](https://github.com/TronkIshere/Luna-Dust/issues/81#issuecomment-7156659523) · [Decision details](planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-11-decision-and-evidence)
+
+### ADR-04 part 2 P5 decision record
+
+2026-11-25 · Project Owner (recorded on the owner's behalf). Canto content ships as packs with `<pack>:<id>` IDs, an integer version per pack, deprecation instead of deletion, server-side activation with versions pinned at Embark, and idempotent per-character save migration outside active expeditions. Confirms D-31. [Approval](https://github.com/TronkIshere/Luna-Dust/issues/96#issuecomment-7159675214) · [Decision details](planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-04-part-2-decision-and-evidence)
 
 ### ADR-08 P5 decision record
 
