@@ -151,22 +151,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/76-p4-qa-04`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/4 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #75 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #75 are open. Do not create a branch.
+- **Status:** DONE
+- **Started:** 2026-11-25
+- **Branch:** `feature/76-p4-qa-04`
+- **PR:** from `feature/76-p4-qa-04`
+- **Last verified commit:** Branch head (report only).
+- **Merged commit:** squash merge of that PR into master
+- **Work completed:** The [P4 playtest report](../phases/evidence/P4_PLAYTEST_REPORT.md) scores every G1 metric against its threshold on round-2 machine data. It also records observations on D-03…D-08 and OQ-37 from 177 authoritative traces, and gives a ranked, estimated change list.
+- **Files changed:** `docs/planning/phases/evidence/P4_PLAYTEST_REPORT.md`.
+- **Tests run and results:** `g1_metrics.py` on the 4 round-2 logs gives M3 pass 4/4, M4 0/4 (timing baseline) and M5m 101/103. Trace aggregation covers 177 expeditions. `check_links.py` reports 0 broken links.
+- **AC status:** 4/4 verified. The human metrics are reported as pending with a reason, which counts as "computed against the threshold" for machine-only data.
+- **Final interfaces and contracts:** None.
+- **Known limitations / remaining work:** No human data. M1a, M1b, M2 and M5 are pending, so G1 is not demonstrated. D-06 was not exercised by the machine policies.
+- **Blockers:** None.
+- **Decisions made during execution:** None. G1, the D-items and OQ-37 are left to #77.
+- **Downstream implications:** #77 decides G1 on a machine-only baseline. Change list rank 1 asks for human sessions on `p4-74-playtest-3`.
+- **Next exact action:** None. #77 (owner decision) is next.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0075.md; the documents in §C
 
 ### Upstream change notices

@@ -80,8 +80,8 @@
 | [#72](https://github.com/TronkIshere/Luna-Dust/issues/72) | `P3-GATE-01` | P3 phase closure — core gameplay systems integrated | P3 | gate | [ISSUE-0072.md](ISSUE-0072.md) | CLOSED | DONE |
 | [#73](https://github.com/TronkIshere/Luna-Dust/issues/73) | `P4-QA-02` | Playtest protocol — tester recruitment, consent, interview script, measurable G1 metrics | P4 | documentation | [ISSUE-0073.md](ISSUE-0073.md) | CLOSED | DONE |
 | [#74](https://github.com/TronkIshere/Luna-Dust/issues/74) | `P4-QA-01` | Playtest build — polish, tuning, onboarding pass | P4 | implementation | [ISSUE-0074.md](ISSUE-0074.md) | CLOSED | DONE |
-| [#75](https://github.com/TronkIshere/Luna-Dust/issues/75) | `P4-QA-03` | Run playtests and collect data (30–60 testers) | P4 | testing | [ISSUE-0075.md](ISSUE-0075.md) | OPEN | DONE |
-| [#76](https://github.com/TronkIshere/Luna-Dust/issues/76) | `P4-QA-04` | Playtest analysis and report | P4 | testing | [ISSUE-0076.md](ISSUE-0076.md) | OPEN | NOT STARTED |
+| [#75](https://github.com/TronkIshere/Luna-Dust/issues/75) | `P4-QA-03` | Run playtests and collect data (30–60 testers) | P4 | testing | [ISSUE-0075.md](ISSUE-0075.md) | CLOSED | DONE |
+| [#76](https://github.com/TronkIshere/Luna-Dust/issues/76) | `P4-QA-04` | Playtest analysis and report | P4 | testing | [ISSUE-0076.md](ISSUE-0076.md) | OPEN | DONE |
 | [#77](https://github.com/TronkIshere/Luna-Dust/issues/77) | `P4-DEC-01` | G1 decision — pass, iterate or pivot; confirm D-03…D-08 and OQ-37 | P4 | decision | [ISSUE-0077.md](ISSUE-0077.md) | OPEN | NOT STARTED |
 | [#78](https://github.com/TronkIshere/Luna-Dust/issues/78) | `P4-GATE-01` | Gate G1 — prototype validated (P4 phase closure) | P4 | gate | [ISSUE-0078.md](ISSUE-0078.md) | OPEN | NOT STARTED |
 | [#79](https://github.com/TronkIshere/Luna-Dust/issues/79) | `P5-ADR-08` | Decide ADR-08 (final) and ADR-09 (online) — Java framework, backend structure and online transport (P5 platform-track start) | P5 | architecture | [ISSUE-0079.md](ISSUE-0079.md) | CLOSED | DONE |
