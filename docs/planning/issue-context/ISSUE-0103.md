@@ -198,22 +198,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN PROGRESS
+- **Status:** DONE
 - **Started:** 2026-11-26
 - **Branch:** `docs/103-p6-nar-01`
-- **PR:** —
-- **Last verified commit:** `4579c4b` (origin/master at branch time)
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/4 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #100 open, #101 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Draft docs/canon/CANTO_I_PLAN.md written by the writer agent (uncommitted→committed as WIP). Next: review it, address agent concerns (Tidewarden grotto placement, #D9A441 palette gap, playtime 60–67 min, ITM_010/011), link from WORLD_AND_CANTOS §5.3, post technical-requirements review comment, /asset-spec pass, PR.
+- **PR:** see the closing comment (opened from `docs/103-p6-nar-01`)
+- **Last verified commit:** origin/master at rebase (b50aae9)
+- **Merged commit:** squash merge of that PR into master (SHA in the closing comment)
+- **Work completed:** Canto I planning page `docs/canon/CANTO_I_PLAN.md`: all 11 WORLD_AND_CANTOS §5.2 fields (§1); roster decisions for 10 enemies, 4 bosses and 5 Sanctuary keepers (§2); beat list B01–B31 from the Z0 cliff to the Canto II hook (§3); mystery ledger M-01…M-12 (§4); 9 character cards in the Lore XIII-J §3 format (§5); visual cards for every enemy and boss (§6); self-review checklist (§7). Linked from WORLD_AND_CANTOS §5.3. D-48 records the proposals that go beyond canon. Technical requirements reviewed against rules and backend ([comment](https://github.com/TronkIshere/Luna-Dust/issues/103#issuecomment-7173731659)).
+- **Files changed:** docs/canon/CANTO_I_PLAN.md (new); docs/WORLD_AND_CANTOS.md §5.3 (link); docs/OPEN_QUESTIONS_AND_DECISIONS.md (D-48); this document
+- **Tests run and results:** check_links.py: 274 files, 5433 links, 0 broken. issue_context.py check --issue 103: only the 3 known pre-existing errors (#197, #209, #231 have no context document). Palette check: 32/32 hex codes in the plan appear in the Lore Bible or the spec. Card check (script): 10 enemy rows with rank, size and 3 identity colours; 4 boss cards with every field. No other game named (grep).
+- **AC status:** 5/5 verified: (1) §1 has all 11 template fields; (2) [technical requirements comment](https://github.com/TronkIshere/Luna-Dust/issues/103#issuecomment-7173731659); (3) §7 items 2–4: D-37 counts 5+5 enemies, 2+2 two-rank bosses, two regions, prologue instanced to Z2; (4) §6: 14/14 roster entries carded; (5) §7 self-review, 16/16 pass, owner review batched at #116 (D-48).
+- **Final interfaces and contracts:** Roster names (EN/VI) in §2 are the names #288, #295 and #109 use: Repeater, Dust-Root, Lamp-Keeper, Crystal Sentinel, Ossuary Hound, Root-Mother, Moonwatch Beast; Tide-Eye, Maddened Merfolk, Shellback, Tide-Caller, Dust-Drowned Miner, Tide-Eye Matriarch, Tidewarden. Keepers: Corwin, Marta, Sister Ines, Odo, Pell (working). Beat IDs B01–B31 and ledger IDs M-01…M-12 are stable references for #106, #109, #291. Live-hook IDs `c01.ruins.threat`, `c01.tidecaves.tide`, `c01.sanctuary.dust_price`, `moon_phase` for #111. Boss mechanics per card (phases, tells, arena objects, escape rules, stilling) for #288.
+- **Known limitations / remaining work:** Creative content is Claude's proposal until the owner reviews it at #116 (D-48). Playtime is estimated at 60–67 min and is measured at #115. ND-CONSISTENCY was not run (narrative-director not active at team.size individual); the writer and I self-checked consistency. /consistency-check is registry-based and the project has no design registry, so a grep check replaced it. /asset-spec was not invoked because it writes under design/ (P6 plan §12); its card fields were checked by script instead.
+- **Blockers:** —
+- **Decisions made during execution:** D-48 (under delegation): Tidewarden grotto and waking niche under the Z0 cliff; first contract in the Ruins; Maddened Merfolk retreat at 0 HP, never killed on screen; Julian has a shield, the Awakened does not; ITM_010 is a readable, ITM_011 folds into the Tide-Eye tooth charm; renames Maddened Merfolk and Dust-Drowned Miner (canon conflicts with Q30, Q14). Ember `#D9A441` resolved from the XIII-I §2 ramp. Playtime not cut (P6 plan §11 default).
+- **Downstream implications:** #288: new rules capabilities (boss phases, arena objects, round-counter stage effects, stress-keyed AI, light-changing enemy skill, stilled outcome). #289: item lore field; ITM_010 is a readable, not an item. #105/#110: guest kits, scripted downed state, no-loss prologue fall, guild naming. #111: three regional world-state variables and five new modifier types. #106/#291: beats B01–B31 and set pieces. #109: dialogue estimate ≈ 220 authored lines. #293/#295: character and visual cards. #301: ≈ 12 music cues listed in §1.
+- **Next exact action:** —
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0100.md, ISSUE-0101.md; the documents in §C
 
 ### Upstream change notices
@@ -226,3 +226,4 @@ Synchronised from the GitHub issue:
 |---|---|
 | 2026-11-26 | Started under the owner's 2026-11-26 delegation (P6 plan §11). |
 | 2026-11-26 | WIP: writer agent drafted CANTO_I_PLAN.md (renames: Maddened Merfolk, Dust-Drowned Miner; keepers Corwin, Marta, Sister Ines, Odo, Pell; ledger M-01…M-12). |
+| 2026-11-26 | Reviewed the draft, resolved the palette concern (XIII-I §2), recorded D-48, linked from WORLD_AND_CANTOS §5.3, posted the technical requirements review, ran card/palette/link checks. DONE. |
