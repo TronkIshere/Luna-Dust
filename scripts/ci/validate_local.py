@@ -25,6 +25,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import urllib.error
 import urllib.request
 
 from contract_fixtures import SCHEMAS, make_contract_cases
@@ -188,9 +189,9 @@ def backend_step():
     compose = ['docker', 'compose', '-f', os.path.join(server, 'compose.staging.yml')]
     if not sh([mvnw, '-B', '-ntp', '-f', os.path.join(server, 'pom.xml'), 'verify']):
         return False
-    if not sh(compose + ['up', '-d', '--build']):
-        return False
     try:
+        if not sh(compose + ['up', '-d', '--build']):
+            return False
         deadline = time.monotonic() + 60
         while time.monotonic() < deadline:
             try:
@@ -198,7 +199,10 @@ def backend_step():
                     body = response.read().decode('utf-8')
                 print(f'GET {STAGING_HEALTH} -> {response.status} {body}')
                 return response.status == 200 and '"status":"UP"' in body
-            except OSError:
+            except urllib.error.HTTPError as e:  # the service answered, but not healthy (e.g. 503 DOWN)
+                print(f'GET {STAGING_HEALTH} -> {e.code} {e.read().decode("utf-8", "replace")}')
+                return False
+            except OSError:  # not listening yet
                 time.sleep(1)
         print(f'Staging health endpoint did not respond within 60 s: {STAGING_HEALTH}')
         return False
