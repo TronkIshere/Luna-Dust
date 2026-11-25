@@ -153,6 +153,9 @@ def check_asset(asset, w, h, px, palette, outline):
     limit = asset.get('max_bbox_jump')
     if limit is not None:
         for start, count in asset.get('sequences', [[0, frames]]):
+            if start < 0 or start + count > frames:
+                errs.append(('manifest', 'sequence [%d, %d] runs past %d frames' % (start, count, frames)))
+                continue
             for f in range(start, start + count - 1):
                 a, b = boxes[f], boxes[f + 1]
                 if a and b and max(abs(i - j) for i, j in zip(a, b)) > limit:

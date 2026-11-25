@@ -84,6 +84,10 @@ class ValidateArtTest(unittest.TestCase):
         for path, code in found:
             self.assertTrue(path.startswith(code) or path == 'black.png', (path, code))
 
+    def test_bad_sequence_is_reported_not_raised(self):
+        self.add('seq.png', sprite(), sequences=[[1, 5]])
+        self.assertEqual(self.codes(), [('seq.png', 'manifest')])
+
     def test_repository_art_is_valid(self):
         checked, errors = validate_art.validate(ROOT)
         self.assertGreater(checked, 0)
