@@ -341,6 +341,42 @@ Godot starts the bundled Java process, waits for an explicit readiness response 
 
 The Java domain writes intent to the outbox with the game transaction. The adapter records idempotency key, attempt identity and observed commitment separately. Reconciliation handles missing or ambiguous status before a replacement attempt. The Java database remains the authority for gameplay, and the adapter never decides gameplay outcomes. Wallet linking uses one-time signed challenges, independently of transaction submission. A mock-only approach covers failure injection but cannot validate RPC behavior. Direct chain calls or a mandatory validator would couple ordinary gameplay to chain availability. Use the mock by default for P9 tests, the CLI for diagnostics and the validator to check fidelity. The final SDK, provider and P9 architecture remain open. No real funds or public deployments are authorized.
 
+### ADR-10 final decision and evidence (P9)
+
+**Decided by the Project Owner on 2026-11-25** (recorded on the owner's behalf). [Approval](https://github.com/TronkIshere/Luna-Dust/issues/135#issuecomment-7167381477)
+
+**Context.** The owner set the economy direction: a player-driven gear economy in the Solana ecosystem, fun first and earning optional, with an in-game marketplace first and a Solana item bridge later. Real value stays behind G3/G4. P9 builds and tests the bridge on devnet.
+
+**Decision:**
+
+| Concern | Rule |
+|---|---|
+| Authority | PostgreSQL decides gameplay. Settlement commits first and writes an outbox intent (P5 #91); the adapter submits asynchronously and never decides outcomes. Chain ownership governs only items that are on chain. |
+| Independence | A feature flag, off by default. With it off, or with devnet or RPC down, the game runs fully. Tested by the regression suite with the adapter disabled (#142). |
+| Networks | Mock adapter for automated tests; local validator for fidelity; devnet approved as the on-chain verification network, opt-in and never a required validation step. |
+| Java client | solanaj (E-14: 4/4 operations on the local validator). |
+| LD token | One SPL mint on devnet: `LunaDust (Devnet Test)`, symbol `tLD`, decimals 0 (game LD is whole units), mint authority from a server secret, no freeze authority, metadata "test only, no value". Awards mint to the linked wallet, keyed by the game event. |
+| NFT standard | Metaplex Core, conditional on a Java spike: create a collection, mint an asset with Permanent Freeze Delegate, and show a transfer of a frozen asset is rejected, on the local validator and devnet. If Java cannot, the choice returns to the owner (Node sidecar or Token Metadata). |
+| Weapon bridge | Withdraw locks the item in game and mints an NFT with its stats and history; deposit locks or burns the NFT and restores the item to the holder's account. Items on chain cannot enter expeditions, so C-3 burns apply only in game. |
+| NFT groups | Weapons and gear via the bridge (transferable); achievements non-transferable, enforced by the standard; characters and territory deferred (OQ-08, OQ-09). |
+| Marketplace simulation | Devnet listing, purchase with tLD, a fee with a burned share, royalty, transfer, and a simulated tLD to devnet SOL conversion. No value, never promoted. |
+| Wallets | One wallet per account; an expiring one-time ed25519 challenge signed on a small web page (E-13); unlink and relink audited; a wallet cannot link to two accounts; no player keys on the server. |
+| Transactions | Created, Submitted, Confirmed, Finalized, or Failed, Expired, Unknown then Reconciliation. Resubmit only after a definite failure or blockhash expiry. A server fee payer funded from the devnet faucet. |
+| Storage | Metadata and images on free storage (Irys devnet or a project static host); no paid permanent storage. |
+
+**Options and evidence:**
+
+| Option | Evidence | Outcome |
+|---|---|---|
+| solanaj | [E-14](../research/experiments/E-14.md): create mint, mint, transfer and burn all finalized on the local validator | Selected |
+| Sava | Java 25 native and newer, but unmeasured in E-14 and its source build needs extra plugin resolution | Not selected |
+| Raw JSON-RPC | No SDK, but Luna Dust would own serialization, signing and error classification | Not selected |
+| Metaplex Core | Plugin-based non-transferability (Permanent Freeze Delegate) and one account per asset; no Java SDK, hence the spike | Selected, conditional |
+| Token Metadata | Widely supported; the fallback if the Core spike fails | Fallback |
+| Mock or local validator only | [E-12](../research/experiments/E-12.md) and E-14 cover failure injection and fidelity but not public RPC behaviour | Kept for tests; devnet added |
+
+**Consequences:** #136 builds the port and outbox; #137 the mock with E-12's lifecycle; #138 a local-validator and devnet adapter; #139 wallet linking with the web signing page; #140 reconciliation of game records and chain state; #141 the weapon bridge and the devnet marketplace simulation in settlement; #142 adds devnet-down and adapter-disabled regressions; #143 records the gap to a real integration (value, conversion, legal, storefront, anti-bot). The in-game marketplace, affixes and rarity, boss drop tables and crafting are new gameplay systems for later, after gameplay and the Solana module are stable.
+
 ## ADR-11 — Authentication approach
 
 Options: own accounts (strong password hashing) vs. an external identity provider (OIDC). Token strategy: short-lived access + rotating refresh with reuse detection. Wallet linking (later) via signed messages (E-13).

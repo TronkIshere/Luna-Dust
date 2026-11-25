@@ -194,7 +194,7 @@ Synchronised from the GitHub issue:
 
 ### Upstream change notices
 
-—
+- 2026-11-25 · #135 decided ADR-10 final and the economy direction ([record](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-10-final-decision-and-evidence-p9), [approval](https://github.com/TronkIshere/Luna-Dust/issues/135#issuecomment-7167381477)). Adapter targets the local validator for fidelity and, opt-in, devnet (approved for P9); solanaj; tLD mint with decimals 0.
 
 ### Session log
 
