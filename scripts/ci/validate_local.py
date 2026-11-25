@@ -174,6 +174,7 @@ def godot_step():
         content_directory = Path(directory) / 'content'
         content_directory.mkdir(exist_ok=True)
         shutil.copyfile(CONTENT, content_directory / 'slice.json')
+        shutil.copyfile(Path(ROOT) / 'content' / 'manifest.json', content_directory / 'manifest.json')
         shutil.copyfile(CONTENT.with_name('modifier.json'), content_directory / 'modifier.json')
         p3_content = content_directory / 'p3'
         p3_content.mkdir(exist_ok=True)

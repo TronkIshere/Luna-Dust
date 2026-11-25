@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -30,7 +31,9 @@ class ExpeditionController {
     }
 
     @PostMapping(path = "/expeditions/{id}/commands", produces = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<String> command(@AuthenticationPrincipal Jwt token, @PathVariable String id, @RequestBody String body) {
+    ResponseEntity<String> command(@AuthenticationPrincipal Jwt token, @PathVariable String id, @RequestBody String body,
+                                   @RequestHeader(value = "X-Content-Packs", required = false) String packs) {
+        expeditions.requireClient(packs);  // 426 update_required for a client without the active pack version
         Object parsed;
         try {
             parsed = ContentJson.read(body);
@@ -48,6 +51,26 @@ class ExpeditionController {
     @PostMapping(path = "/expeditions/queries", produces = MediaType.APPLICATION_JSON_VALUE)
     String query(@AuthenticationPrincipal Jwt token, @RequestBody String body) {
         return expeditions.query(account(token), body);
+    }
+
+    @GetMapping("/packs/active")
+    Map<String, Object> packs() {
+        return Map.of(Expeditions.PACK, Map.of("version", Integer.toString(expeditions.activeVersion())));
+    }
+
+    @PostMapping("/admin/packs/{pack}/activate")
+    Map<String, Object> activate(@AuthenticationPrincipal Jwt token, @PathVariable String pack, @RequestBody String body) {
+        Object parsed;
+        try {
+            parsed = ContentJson.read(body);
+        } catch (RuntimeException e) {
+            parsed = null;
+        }
+        if (!(parsed instanceof Map<?, ?> request) || !(request.get("version") instanceof Number version)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "invalid_request", "The body must be {version}.");
+        }
+        expeditions.activate(pack, version.intValue(), account(token));
+        return packs();
     }
 
     @GetMapping("/expeditions/active")

@@ -57,16 +57,21 @@ class AuditTest {
 
     @Test
     void everyAdminEndpointWritesAnAuditRecord() {
-        List<String> paths = adminPaths();
-        assertEquals(List.of("/admin/audit", "/admin/ledger/reconciliation"), paths, "update this test when adding admin endpoints");
+        // path pattern -> {method, concrete path, body}
+        java.util.Map<String, String[]> calls = java.util.Map.of(
+                "/admin/audit", new String[] {"GET", "/admin/audit", null},
+                "/admin/ledger/reconciliation", new String[] {"GET", "/admin/ledger/reconciliation", null},
+                "/admin/packs/{pack}/activate", new String[] {"POST", "/admin/packs/core/activate", "{\"version\":1}"});
+        assertEquals(calls.keySet().stream().sorted().toList(), adminPaths(), "update this test when adding admin endpoints");
         String token = adminToken();
-        for (String path : paths) {
+        for (String[] call : calls.values()) {
+            String subject = call[0] + " " + call[1];
             long before = jdbc.sql("SELECT count(*) FROM audit_log WHERE action = 'admin.request' AND subject = ?")
-                    .param("GET " + path).query(Long.class).single();
-            HttpResponse<String> response = api.call("GET", path, null, "Authorization", "Bearer " + token);
-            assertEquals(200, response.statusCode(), path + " " + response.body());
+                    .param(subject).query(Long.class).single();
+            HttpResponse<String> response = api.call(call[0], call[1], call[2], "Authorization", "Bearer " + token);
+            assertEquals(200, response.statusCode(), subject + " " + response.body());
             assertEquals(before + 1, jdbc.sql("SELECT count(*) FROM audit_log WHERE action = 'admin.request' AND subject = ?")
-                    .param("GET " + path).query(Long.class).single(), path);
+                    .param(subject).query(Long.class).single(), subject);
         }
         HttpResponse<String> reconciliation = api.call("GET", "/admin/ledger/reconciliation", null, "Authorization", "Bearer " + token);
         assertEquals(0, ((Number) read(reconciliation, "$.count")).intValue());

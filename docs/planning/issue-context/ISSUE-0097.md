@@ -2,7 +2,7 @@
 issue: 97
 key: P5-INT-03
 schema: 1
-generated: 2026-11-20
+generated: 2026-11-25
 -->
 # Issue #97 — P5-INT-03: execution context
 
@@ -20,7 +20,7 @@ generated: 2026-11-20
 | Type | integration |
 | Estimate | S (≤ 3 person-days) (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-11-20 (sections A–L) |
+| Context document | schema 1 · generated 2026-11-25 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
@@ -52,28 +52,28 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
-| #93 `P5-INT-02` Integration IP-3 — Online loop: real Godot client ↔ Java backend ↔ database | Integration dependency | A full expedition played by the real client with an account, persisted and settled by the backend. | [ISSUE-0093.md](ISSUE-0093.md) | OPEN |
-| #96 `P5-ADR-04B` Decide ADR-04 part 2 — Canto pack conventions, versioning and activation (confirms or revises D-31) | Decision dependency | Recorded pack conventions used by P6. | [ISSUE-0096.md](ISSUE-0096.md) | OPEN |
+| #93 `P5-INT-02` Integration IP-3 — Online loop: real Godot client ↔ Java backend ↔ database | Hard dependency | A full expedition played by the real client with an account, persisted and settled by the backend. | [ISSUE-0093.md](ISSUE-0093.md) | CLOSED |
+| #96 `P5-ADR-04B` Decide ADR-04 part 2 — Canto pack conventions, versioning and activation (confirms or revises D-31) | Hard dependency | Recorded pack conventions used by P6. | [ISSUE-0096.md](ISSUE-0096.md) | CLOSED |
 
 #### #93 `P5-INT-02`
 
-- **Why required:** An upstream component that this integration combines.
+- **Why required:** Produces an output this issue builds on.
 - **Outputs needed:** Integrated online build + E2E test suite
 - **Decisions/contracts it establishes:** Final interfaces and contracts recorded in its context §M, plus its merged code.
 - **Check before starting:** #93 is CLOSED with accepted evidence; [ISSUE-0093.md](ISSUE-0093.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
 
 #### #96 `P5-ADR-04B`
 
-- **Why required:** A recorded decision fixes the direction this issue implements.
+- **Why required:** Produces an output this issue builds on.
 - **Outputs needed:** ADR-04 part 2 decision. D-31 status updated.
 - **Decisions/contracts it establishes:** The recorded ADR decision (read the decision record, not the proposal text) and its listed consequences.
 - **Check before starting:** #96 is CLOSED with accepted evidence; [ISSUE-0096.md](ISSUE-0096.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
 
 ## E. Current technical state
 
-Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-11-25); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
-- **Repository:** no game code, Godot project, Java service, content files, contracts or CI exist yet; only `README.md`, `docs/` and `scripts/planning/`.
+- **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
 - **Known defects / limitations:** none recorded. Add them in §M.
 
@@ -138,12 +138,12 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#93](ISSUE-0093.md) `P5-INT-02` (OPEN), [#96](ISSUE-0096.md) `P5-ADR-04B` (OPEN)
+- **Hard blockers:** [#93](ISSUE-0093.md) `P5-INT-02` (CLOSED), [#96](ISSUE-0096.md) `P5-ADR-04B` (CLOSED)
 - **Soft dependencies:** none
 - **Can run in parallel with:** —
 - **Integration point:** [#98](ISSUE-0098.md) `P5-GATE-01`
 - **Downstream consumers (wait for this issue):** [#98](ISSUE-0098.md) `P5-GATE-01`
-- **Readiness at generation:** NOT READY — 2 hard prerequisite(s) open: #93, #96.
+- **Readiness at generation:** all hard prerequisites closed — confirm acceptance, then Ready.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done
@@ -164,23 +164,23 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `integration/97-p5-int-03`)
+- **Status:** IN REVIEW
+- **Started:** 2026-11-25
+- **Branch:** `integration/97-p5-int-03`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/4 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #93 open, #96 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #93, #96 are open. Do not create a branch.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0093.md, ISSUE-0096.md; the documents in §C
+- **Work completed:** Versioned content in the online backend: `content/manifest.json` (core v1); archived versions loaded from `luna.content-archive`; `pack_activations` (V5, append-only) with `POST /admin/packs/{pack}/activate` and `GET /packs/active`; clients declaring an older pack get 426 `update_required`; every logged command records `pack_version`; `HostedAuthority.use` switches content between expeditions only (runtime `ExpeditionSessions.use`/`hasActiveRun`), and replay switches at the same points. Client sends `X-Content-Packs` from its bundled manifest and shows an update message.
+- **Files changed:** `content/manifest.json`, `server/runtime/.../{ExpeditionSessions,HostedAuthority}.java`, `persistence/SequencedCommands.java` (log after effect), `V5__pack_activation.sql`, `expeditions/{Expeditions,ExpeditionController}.java`, `PackVersionTest.java`, `audit/AuditTest.java`, `game/src/session/expedition_remote.gd`, `game/src/ranked_combat.gd`, `scripts/ci/validate_local.py`, `docs/DEVELOPMENT_ENVIRONMENT.md` §4.7, this §M.
+- **Tests run and results:** `PackVersionTest`: with core v2 archived (knight_sword damage changed), activation → `GET /packs/active` = 2; client core=1 → 426 `update_required` (required core 2), core=2 → 200; a run embarked on v1 stays on v1 (log versions 1, 1, 2), a resting company moves to v2 with its roster unchanged, and after a restart both accounts replay across the version change; activation errors `version_not_newer`, `pack_version_not_found`. `AuditTest` covers the new admin endpoint. Full local validation incl. the online loop in the PR.
+- **AC status:** AC 1–4 supplied in the PR, pending review. AC 2 evidence is the integrated service on real PostgreSQL (Testcontainers), not the compose staging, because no released v2 exists to ship in the image yet.
+- **Final interfaces and contracts:** `content/manifest.json` (`pack`, `version`, `requires`, `deprecated`); header `X-Content-Packs: core=N`; `GET /packs/active`; `POST /admin/packs/{pack}/activate {version}`; `LUNA_CONTENT_ARCHIVE`; log entries `{pack_version, request}`.
+- **Known limitations / remaining work:** One pack (`core`); `requires` and `deprecated` are not enforced yet (no second pack). `content_hash` is not in the manifest; the server can compute it when Canto packs need it. Clients that omit the header are not gated (compatibility check, not security).
+- **Blockers:** None.
+- **Decisions made during execution:** Versioned content for save migration, chosen by the owner's delegate in this session.
+- **Downstream implications:** P6 Canto I ships as a pack version with its manifest; keep every released version in the archive so old logs replay. #98 can review P5 exit.
+- **Next exact action:** Review and merge the PR, then record the merged commit here.
+- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; PackVersionTest.java; the ADR-04 part 2 record
 
 ### Upstream change notices
 
@@ -190,4 +190,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-25 | Readiness verified (#93, #96 closed). Added versioned content, activation, update-required gating and version-aware replay; opened the PR. |

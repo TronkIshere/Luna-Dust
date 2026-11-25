@@ -22,11 +22,23 @@ public final class HostedAuthority {
     }
 
     private final ExpeditionSessions sessions;
+    private final IntSupplier seeds;
 
     public HostedAuthority(Content content, IntSupplier seeds) {
+        this.seeds = seeds;
         RankedSessions ranked = new RankedSessions(content.ranked(), content.wire(), seeds, trace -> { });
         sessions = new ExpeditionSessions(content.expedition(), ranked, content.wire(),
                 () -> WorldModifier.load(content.modifier()), seeds, trace -> { }, new LocalSettlement(null));
+    }
+
+    /** True while an expedition is running; its content version is pinned until it ends. */
+    public boolean hasActiveRun() {
+        return sessions.hasActiveRun();
+    }
+
+    /** Moves the company to another content version between expeditions. Fails while an expedition is active. */
+    public void use(Content next) {
+        sessions.use(next.expedition(), new RankedSessions(next.ranked(), next.wire(), seeds, trace -> { }));
     }
 
     /** A v2 request envelope in, the authoritative v2 response envelope out (including rule rejections). */

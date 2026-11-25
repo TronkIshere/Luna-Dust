@@ -38,7 +38,9 @@ public class Expeditions {
     private final SequencedCommands commands;
     private final Settlements settlements;
     private final JdbcClient jdbc;
-    private final HostedAuthority.Content content;
+    private final Map<Integer, HostedAuthority.Content> contents = new java.util.TreeMap<>();
+    private final int deployedVersion;
+    static final String PACK = "core";
     // shortcut: one in-process cache per node; a second node would need the seq check below to force a rebuild (P7).
     private final Map<Long, Host> hosts = new ConcurrentHashMap<>();
     private final Map<Long, Object> locks = new ConcurrentHashMap<>();
@@ -47,10 +49,12 @@ public class Expeditions {
         final HostedAuthority authority;
         final Seeds seeds;
         long lastSeq;
+        int version;
 
-        Host(HostedAuthority.Content content, byte[] secret) {
+        Host(HostedAuthority.Content content, int version, byte[] secret) {
             seeds = new Seeds(secret);
             authority = new HostedAuthority(content, seeds::next);
+            this.version = version;
         }
     }
 
@@ -79,12 +83,80 @@ public class Expeditions {
         }
     }
 
+    /**
+     * Loads the deployed pack (content root) and every archived version under {@code <archive>/core/<any>}, so logs
+     * written under an earlier version replay with that version's content (ADR-04 part 2).
+     */
     public Expeditions(SequencedCommands commands, Settlements settlements, JdbcClient jdbc,
-                       @Value("${luna.content-root}") String contentRoot) throws IOException {
+                       @Value("${luna.content-root}") String contentRoot,
+                       @Value("${luna.content-archive:}") String archive) throws IOException {
         this.commands = commands;
         this.settlements = settlements;
         this.jdbc = jdbc;
-        this.content = HostedAuthority.Content.load(Path.of(contentRoot));
+        Path root = Path.of(contentRoot);
+        deployedVersion = manifestVersion(root);
+        contents.put(deployedVersion, HostedAuthority.Content.load(root));
+        if (!archive.isBlank() && java.nio.file.Files.isDirectory(Path.of(archive, PACK))) {
+            try (var versions = java.nio.file.Files.list(Path.of(archive, PACK))) {
+                for (Path version : versions.toList()) {
+                    contents.putIfAbsent(manifestVersion(version), HostedAuthority.Content.load(version));
+                }
+            }
+        }
+    }
+
+    private static int manifestVersion(Path root) throws IOException {
+        Map<?, ?> manifest = (Map<?, ?>) ContentJson.read(java.nio.file.Files.readString(root.resolve("content/manifest.json")));
+        if (!PACK.equals(manifest.get("pack")) || !(manifest.get("version") instanceof Number version) || version.intValue() < 1) {
+            throw new IOException("content/manifest.json must declare pack core and a positive version: " + root);
+        }
+        return version.intValue();
+    }
+
+    /** The server-held active version: the highest activation, or the deployed version if none was activated. */
+    public int activeVersion() {
+        int activated = jdbc.sql("SELECT coalesce(max(version), 0) FROM pack_activations WHERE pack = ?").param(PACK)
+                .query(Integer.class).single();
+        return activated == 0 ? deployedVersion : activated;
+    }
+
+    /**
+     * Rejects a client that declares an installed pack older than the active one. A client that declares nothing is a
+     * compatibility check skipped, not a security boundary (the server stays authoritative either way).
+     */
+    public void requireClient(String installed) {
+        if (installed == null || installed.isBlank()) {
+            return;
+        }
+        int client = 0;
+        for (String entry : installed.split(",")) {
+            String[] pair = entry.trim().split("=");
+            if (pair.length == 2 && pair[0].equals(PACK) && pair[1].matches("[0-9]{1,6}")) {
+                client = Integer.parseInt(pair[1]);
+            }
+        }
+        int active = activeVersion();
+        if (client < active) {
+            throw new ApiException(HttpStatus.UPGRADE_REQUIRED, "update_required", false,
+                    "This game version is out of date. Update to continue.", Map.of("required", Map.of(PACK, Integer.toString(active))));
+        }
+    }
+
+    /** Activates a deployed or archived version; versions only move forward. Audited by AdminAudit. */
+    public void activate(String pack, int version, long actor) {
+        if (!PACK.equals(pack) || !contents.containsKey(version)) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "pack_version_not_found", "This pack version is not deployed.");
+        }
+        if (version < activeVersion()) {
+            throw new ApiException(HttpStatus.CONFLICT, "version_not_newer", "Pack versions only move forward.");
+        }
+        jdbc.sql("INSERT INTO pack_activations (pack, version, activated_by) VALUES (?, ?, ?) ON CONFLICT DO NOTHING")
+                .params(pack, version, actor).update();
+    }
+
+    private void use(Host host, int version) {
+        host.authority.use(contentFor(version));
+        host.version = version;
     }
 
     /** Applies one v2 command envelope at {@code seq}. A replayed seq returns the stored response. */
@@ -96,15 +168,21 @@ public class Expeditions {
         }
         try {
             synchronized (lock(account)) {
-                return commands.apply(LOG_TYPE, Long.toString(account), seq, body, () -> {
+                int[] version = {0};
+                return commands.apply(LOG_TYPE, Long.toString(account), seq, () -> {
                     Host host = host(account, seq - 1);
+                    int active = activeVersion();
+                    if (host.version != active && !host.authority.hasActiveRun()) {
+                        use(host, active);  // migrate the company between expeditions; a running one stays pinned
+                    }
+                    version[0] = host.version;
                     host.seeds.at(seq);
                     Map<String, Object> reply = host.authority.reply(request);
                     host.lastSeq = seq;
                     settlements.project(account, reply);  // same transaction: settles exactly once with the command
                     settlements.mirrorDust(account, seq, reply);
                     return new StoredResponse(200, ContentJson.write(reply));
-                });
+                }, () -> "{\"pack_version\":" + version[0] + ",\"request\":" + body + "}");
             }
         } catch (RuntimeException e) {
             hosts.remove(account);  // the transaction did not commit, so the cache may be ahead of the log
@@ -142,24 +220,45 @@ public class Expeditions {
         if (cached != null && cached.lastSeq == expectedSeq) {
             return cached;
         }
-        Host rebuilt = new Host(content, secret(account));
         record Entry(long seq, String request, String response) {}
         List<Entry> log = jdbc.sql("""
                 SELECT seq, command::text, (response->'body')::text FROM command_log
                 WHERE resource_type = ? AND resource_id = ? AND seq <= ? ORDER BY seq""")
                 .params(LOG_TYPE, Long.toString(account), expectedSeq)
                 .query((rs, n) -> new Entry(rs.getLong(1), rs.getString(2), rs.getString(3))).list();
+        Host rebuilt = null;
         for (Entry entry : log) {
+            Map<?, ?> logged = (Map<?, ?>) ContentJson.read(entry.request());
+            // Entries written before #97 hold the bare envelope and ran on version 1.
+            int version = logged.get("pack_version") instanceof Number v ? v.intValue() : 1;
+            Object request = logged.containsKey("request") ? logged.get("request") : logged;
+            if (rebuilt == null) {
+                rebuilt = new Host(contentFor(version), version, secret(account));
+            } else if (rebuilt.version != version) {
+                use(rebuilt, version);
+            }
             rebuilt.seeds.at(entry.seq());
-            Map<String, Object> reply = rebuilt.authority.reply(ContentJson.read(entry.request()));
+            Map<String, Object> reply = rebuilt.authority.reply(request);
             if (!ContentJson.read(ContentJson.write(reply)).equals(ContentJson.read(entry.response()))) {
                 LOG.error("Expedition replay diverged for account {} at seq {}", account, entry.seq());
                 throw new IllegalStateException("expedition replay diverged at seq " + entry.seq());
             }
             rebuilt.lastSeq = entry.seq();
         }
+        if (rebuilt == null) {
+            int active = activeVersion();
+            rebuilt = new Host(contentFor(active), active, secret(account));
+        }
         hosts.put(account, rebuilt);
         return rebuilt;
+    }
+
+    private HostedAuthority.Content contentFor(int version) {
+        HostedAuthority.Content found = contents.get(version);
+        if (found == null) {
+            throw new IllegalStateException("content version " + version + " is not deployed");
+        }
+        return found;
     }
 
     private byte[] secret(long account) {
