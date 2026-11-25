@@ -61,13 +61,13 @@ func _ready() -> void:
 func _start() -> void:
 	var runtime := get_tree().root.get_node_or_null("LocalRulesRuntime") as LocalRuntime
 	if runtime == null:
-		_fail("Start the exported Luna Dust executable.")
+		_fail(tr("ui.slice.start_exported"))
 		return
 	var schema_file := OS.get_executable_path().get_base_dir().path_join("contracts/v1/schema.json")
 	var wire := WireContract.load_from(schema_file)
 	_content = ContentPresentation.load_default()
 	if wire == null or _content == null or _content.content_hash != runtime.content_hash:
-		_fail("The game and local rules content do not match.")
+		_fail(tr("ui.slice.content_mismatch"))
 		return
 	_session = LocalSession.new(runtime.port, runtime.command_path(), wire)
 	add_child(_session)
@@ -101,7 +101,7 @@ func _command(command: Dictionary) -> void:
 	if revision != _revision + 1:
 		_busy = false
 		_room.reject_move()
-		_fail("An unexpected rules revision arrived.")
+		_fail(tr("ui.error.rules_revision"))
 		return
 	_revision = revision
 	var next: Dictionary = response["view"]
@@ -109,12 +109,12 @@ func _command(command: Dictionary) -> void:
 	if next["type"] == "combat" and _view.get("type") != "combat":
 		if not _enter_combat(next):
 			_busy = false
-			_fail("Could not load the combatants from the content pack.")
+			_fail(tr("ui.slice.load_combatants"))
 			return
 	if _stage.visible and not response["events"].is_empty():
 		if _queue.enqueue(response["events"]) != OK:
 			_busy = false
-			_fail("The local rules returned invalid presentation events.")
+			_fail(tr("ui.error.presentation_events"))
 			return
 		if _effects == "skip":
 			_queue.skip()
@@ -142,7 +142,7 @@ func _present(next: Dictionary) -> void:
 	match next["type"]:
 		"exploration":
 			if _room.present(next) != OK or _explore.present(next) != OK:
-				_fail("Could not present the room layout.")
+				_fail(tr("ui.slice.room_layout"))
 				return
 			_room.set_display_brightness(_brightness_value * _light_factor())
 			_sync_encounters(next["encounters"])
@@ -150,14 +150,14 @@ func _present(next: Dictionary) -> void:
 				print("IP1 ROOM ", next["room_id"], " light=", int(next["light"]))
 		"combat":
 			if _combat.present(next) != OK:
-				_fail("Could not present the combat view.")
+				_fail(tr("ui.slice.combat_view"))
 				return
 			_update_hp(next["combatants"])
 			_set_brightness(_brightness_value)
 		"complete":
 			_combat.hide()
 			_pass.hide()
-			_status.text = "Victory" if next["outcome"] == "victory" else "Defeat"
+			_status.text = "ui.outcome.victory" if next["outcome"] == "victory" else "ui.outcome.defeat"
 			$Interface/ReturnToTitle.show()
 
 
@@ -196,7 +196,8 @@ func _sync_encounters(ids: Array) -> void:
 		child.queue_free()
 	for id: String in ids:
 		var button := Button.new()
-		button.text = "Engage " + id
+		button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		button.text = tr("ui.slice.engage") % Localization.display(id)
 		button.pressed.connect(_command.bind({"type": "engage", "encounter_id": id}))
 		button.set_meta("encounter_id", id)
 		_encounters.add_child(button)
@@ -205,9 +206,9 @@ func _sync_encounters(ids: Array) -> void:
 func _update_hp(fighters: Array) -> void:
 	for fighter: Dictionary in fighters:
 		var label: Label = $CombatStage/PartyHp if fighter["side"] == "party" else $CombatStage/FoeHp
-		label.text = "%s   %d / %d" % [fighter["id"], int(fighter["hp"]), int(fighter["max_hp"])]
+		label.text = "%s   %d / %d" % [Localization.display(fighter["id"]), int(fighter["hp"]), int(fighter["max_hp"])]
 		if fighter["last_breath"]:
-			label.text += "\nLast Breath"
+			label.text += "\n" + tr("ui.combat.last_breath")
 
 
 func _log_accepted(command: Dictionary, events: Array, view: Dictionary) -> void:
@@ -267,10 +268,11 @@ func _set_brightness(value: float) -> void:
 func _error_text(result: Dictionary) -> String:
 	var response: Dictionary = result.get("response", {})
 	var error: Dictionary = response.get("error", {})
-	return "Local rules request failed (%s)." % error.get("code", result.get("transport_error", "invalid_response"))
+	return tr("ui.error.rules_request") % error.get("code", result.get("transport_error", "invalid_response"))
 
 
 func _fail(message: String) -> void:
+	_status.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_status.text = message
 	if not _test_outcome.is_empty():
 		print("IP1 FAIL ", message)
@@ -285,7 +287,7 @@ func _drive_test() -> void:
 	Input.action_release("walk_right")
 	Input.action_release("walk_run")
 	if not entered:
-		_fail("Did not walk through the three rooms.")
+		_fail(tr("ui.slice.test_rooms"))
 		return
 	var selected: Button
 	for item: Button in _encounters.get_children():
@@ -293,11 +295,11 @@ func _drive_test() -> void:
 			selected = item
 			break
 	if selected == null:
-		_fail("The requested enemy did not appear in the authoritative view.")
+		_fail(tr("ui.slice.test_enemy"))
 		return
 	selected.pressed.emit()
 	if not await _wait_for(func() -> bool: return _view.get("type") == "combat" and not _busy, 8000):
-		_fail("Combat did not load.")
+		_fail(tr("ui.slice.test_combat"))
 		return
 	await _capture("combat")
 
@@ -308,15 +310,15 @@ func _drive_test() -> void:
 			_pass.pressed.emit()
 		else:
 			(_combat.skills.get_child(0) as Button).pressed.emit()
-			if not await _wait_for(func() -> bool: return _combat.preview.text.begins_with("Hit "), 3000):
-				_fail("A target did not receive an authoritative preview.")
+			if not await _wait_for(func() -> bool: return not _combat.preview.text.is_empty(), 3000):
+				_fail(tr("ui.error.test_preview"))
 				return
 			(_combat.targets.get_child(0) as Button).pressed.emit()
 		if not await _wait_for(func() -> bool: return not _busy, 10000):
-			_fail("A combat action did not finish.")
+			_fail(tr("ui.error.test_command"))
 			return
 	if _view.get("outcome") != _test_outcome:
-		_fail("Expected %s and saw %s." % [_test_outcome, _view.get("outcome", "no outcome")])
+		_fail(tr("ui.error.test_outcome") % [_test_outcome, _view.get("outcome", "none")])
 		return
 	print("IP1 PASS ", _test_outcome)
 	get_tree().quit()
@@ -329,7 +331,7 @@ func _capture(name: String) -> void:
 	var file := _capture_directory.path_join(name + ".png")
 	var saved := get_viewport().get_texture().get_image().save_png(file)
 	if saved != OK:
-		_fail("Could not save the validation capture.")
+		_fail(tr("ui.error.test_capture"))
 
 
 func _wait_for(condition: Callable, timeout: int) -> bool:

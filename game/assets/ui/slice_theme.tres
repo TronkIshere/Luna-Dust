@@ -1,4 +1,7 @@
-[gd_resource type="Theme" load_steps=4 format=3]
+[gd_resource type="Theme" load_steps=6 format=3]
+
+[ext_resource type="FontVariation" path="res://assets/fonts/body_12.tres" id="1_body"]
+[ext_resource type="FontVariation" path="res://assets/fonts/heading_16.tres" id="2_heading"]
 
 [sub_resource type="StyleBoxFlat" id="panel"]
 content_margin_left = 12.0
@@ -23,7 +26,13 @@ border_width_bottom = 2
 border_color = Color(0.86, 0.66, 0.32, 1)
 
 [resource]
-default_font_size = 16
+default_font = ExtResource("1_body")
+default_font_size = 12
+HeadingLabel/base_type = &"Label"
+HeadingLabel/font_sizes/font_size = 16
+HeadingLabel/fonts/font = ExtResource("2_heading")
+TitleLabel/base_type = &"Label"
+TitleLabel/font_sizes/font_size = 24
 PanelContainer/styles/panel = SubResource("panel")
 Button/styles/normal = SubResource("button")
 Button/styles/focus = SubResource("focus")

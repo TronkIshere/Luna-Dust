@@ -26,6 +26,7 @@ const LIGHT_BANDS := {
 var _entries: Dictionary = {}
 var _target_ids: Array = []
 var _active := ""
+var _last_view: Dictionary = {}
 
 
 var _ambient: CanvasModulate
@@ -99,6 +100,12 @@ static func footprint_center(side: String, rank: int, size: int) -> Vector2:
 	return Vector2((rank_x(side, rank) + rank_x(side, rank + size - 1)) * 0.5, ROW_Y)
 
 
+## Labels follow a language switch (#287): the last view is presented again.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready() and not _last_view.is_empty():
+		present(_last_view)
+
+
 func present(view: Dictionary) -> Error:
 	if not view.get("combatants") is Array or not view.get("intents") is Array:
 		return ERR_INVALID_DATA
@@ -139,9 +146,10 @@ func present(view: Dictionary) -> Error:
 		var before: String = _entries[id]["intent"].text if listed.has(id) and _entries.has(id) else ""
 		_update_intent(intent)
 		if not before.is_empty():
-			_entries[id]["intent"].text = before + ", then " + _entries[id]["intent"].text
+			_entries[id]["intent"].text = tr("ui.arena.then") % [before, _entries[id]["intent"].text]
 		listed[id] = true
 	set_targets(_target_ids)
+	_last_view = view
 	return OK
 
 
@@ -241,11 +249,11 @@ func _update_entry(entry: Dictionary) -> void:
 	name_tag.add_theme_color_override("font_color", Color(1.0, 0.84, 0.48) if fighter["id"] == _active else Color(0.87, 0.86, 0.91))
 	name_tag.tooltip_text = str(fighter["id"])
 	var health: Label = entry["health"]
-	health.text = "%d / %d HP" % [int(fighter["hp"]), int(fighter["max_hp"])]
+	health.text = tr("ui.arena.hp") % [int(fighter["hp"]), int(fighter["max_hp"])]
 	if fighter.get("dead", false):
-		health.text = "Fallen"
+		health.text = tr("ui.arena.fallen")
 	elif fighter.get("last_breath", false):
-		health.text = "Last Breath"
+		health.text = tr("ui.combat.last_breath")
 	health.modulate = Color(1.0, 0.58, 0.52) if fighter.get("last_breath", false) else Color(0.82, 0.80, 0.85)
 	_place_label(name_tag, width, 38)
 	_place_label(health, width, 51)
@@ -261,19 +269,18 @@ func _update_intent(intent: Dictionary) -> void:
 	if _entries.has(id):
 		var label: Label = _entries[id]["intent"]
 		var target_id: String = intent.get("target_id", "")
-		label.text = "→ " + short_name(target_id) if not target_id.is_empty() else str(intent.get("intent_type", "Intent")).capitalize()
-		label.tooltip_text = "%s · %s" % [intent.get("skill_id", intent.get("intent_type", "Intent")), target_id]
+		label.text = "→ " + short_name(target_id) if not target_id.is_empty() else Localization.display(str(intent.get("intent_type", "other")))
+		label.tooltip_text = "%s · %s" % [Localization.display(str(intent.get("skill_id", intent.get("intent_type", "other")))), short_name(target_id)]
 
 
 static func short_name(id: String) -> String:
-	var shown := id.trim_prefix("foe_").replace("barber_surgeon", "Barber").replace("knight_heavy", "Heavy Knight")
-	return shown.replace("_", " ").capitalize()
+	return Localization.display(id.trim_prefix("foe_").replace("barber_surgeon", "barber"))
 
 
 func _label(parent: Node2D, size: int) -> Label:
 	var label := Label.new()
 	label.theme = THEME
-	label.add_theme_font_size_override("font_size", size)
+	label.set_meta("design_size", size)  # the 12 px pixel font is the minimum (#287); sizes below it are not used
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	label.mouse_filter = Control.MOUSE_FILTER_PASS

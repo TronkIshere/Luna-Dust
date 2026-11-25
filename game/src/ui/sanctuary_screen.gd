@@ -130,7 +130,7 @@ func _setup_party(roster: Array, tiers: Array) -> void:
 	if not tiers.is_empty():
 		var row := HBoxContainer.new()
 		ranks.add_child(row)
-		_label(row, "Difficulty")
+		_label(row, "ui.sanctuary.difficulty")
 		_tier = OptionButton.new()
 		_tier.name = "Tier"
 		_tier.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -143,10 +143,10 @@ func _setup_party(roster: Array, tiers: Array) -> void:
 	for index in PARTY_RANKS:
 		var row := HBoxContainer.new()
 		ranks.add_child(row)
-		_label(row, "Rank %d" % (index + 1))
+		_label(row, tr("ui.sanctuary.rank") % (index + 1))
 		var options := OptionButton.new()
 		options.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		options.add_item("Empty")
+		options.add_item(tr("ui.sanctuary.empty"))
 		options.set_item_metadata(0, "")
 		for character: Dictionary in roster:
 			options.add_item(character["label"])
@@ -182,12 +182,12 @@ func _submit_embark() -> void:
 		if id.is_empty():
 			continue
 		if used.has(id):
-			notice.text = "Each character can occupy only one rank."
+			notice.text = "ui.sanctuary.one_rank_each"
 			return
 		used[id] = true
 		party.append({"rank": index + 1, "character_id": id})
 	if party.is_empty():
-		notice.text = "Choose at least one character."
+		notice.text = "ui.sanctuary.choose_character"
 		return
 
 	var loadout: Array[Dictionary] = []
@@ -202,13 +202,14 @@ func _submit_embark() -> void:
 func _memorial_rows(parent: VBoxContainer, records: Array) -> void:
 	_clear(parent)
 	for record: Dictionary in records:
-		_label(parent, "%s  ·  %s  ·  %s" % [record["character"], record["cause"], record["place"]])
+		_label(parent, "%s  ·  %s  ·  %s" % [Localization.display(str(record["character"])), Localization.display(str(record["cause"])),
+			Localization.display(str(record["place"]))])
 
 
 func _item_rows(parent: VBoxContainer, items: Array) -> void:
 	_clear(parent)
 	for item: Dictionary in items:
-		_label(parent, "%s  ×  %d" % [item["id"], int(item["quantity"])])
+		_label(parent, "%s  ×  %d" % [Localization.display(str(item["id"])), int(item["quantity"])])
 
 
 func _valid_rows(value: Variant, shape: Dictionary) -> bool:

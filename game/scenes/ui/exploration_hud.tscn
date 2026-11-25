@@ -44,18 +44,17 @@ theme_override_constants/separation = 1
 [node name="Chamber" type="Label" parent="Expedition/Heading/Details"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 17
+theme_type_variation = &"HeadingLabel"
 text_overrun_behavior = 3
 
 [node name="Light" type="Label" parent="Expedition/Heading/Details"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 13
 
 [node name="Meal" type="Label" parent="Expedition/Heading/Details"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 12
+autowrap_mode = 3
 
 [node name="Sidebar" type="PanelContainer" parent="Expedition"]
 layout_mode = 0
@@ -69,21 +68,19 @@ theme_override_constants/separation = 4
 
 [node name="MapLabel" type="Label" parent="Expedition/Sidebar/Details"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 13
-text = "Visible rooms"
+text = "ui.explore.visible_rooms"
 
 [node name="Minimap" type="Control" parent="Expedition/Sidebar/Details"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(130, 66)
 layout_mode = 2
 mouse_filter = 1
-tooltip_text = "Gold: current room\nFilled: visited\nOutlined: discovered"
+tooltip_text = "ui.explore.map_legend"
 script = ExtResource("3")
 
 [node name="PackSummary" type="Label" parent="Expedition/Sidebar/Details"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 13
 
 [node name="PackSlots" type="GridContainer" parent="Expedition/Sidebar/Details"]
 unique_name_in_owner = true
@@ -95,7 +92,6 @@ columns = 4
 [node name="Selected" type="Label" parent="Expedition/Sidebar/Details"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 12
 text_overrun_behavior = 3
 
 [node name="Footer" type="PanelContainer" parent="Expedition"]
@@ -112,14 +108,12 @@ theme_override_constants/separation = 3
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.94, 0.77, 0.54, 1)
-theme_override_font_sizes/font_size = 13
 text_overrun_behavior = 3
 
 [node name="Recent" type="Label" parent="Expedition/Footer/Rows"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.79, 0.78, 0.83, 1)
-theme_override_font_sizes/font_size = 12
 text_overrun_behavior = 3
 
 [node name="Controls" type="HBoxContainer" parent="Expedition/Footer/Rows"]
@@ -133,16 +127,14 @@ theme_override_constants/separation = 3
 [node name="Member" type="OptionButton" parent="Expedition/Footer/Rows/Controls/Selections"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 12
 fit_to_longest_item = false
 text_overrun_behavior = 3
 custom_minimum_size = Vector2(104, 24)
-tooltip_text = "Choose who acts"
+tooltip_text = "ui.explore.choose_actor"
 
 [node name="Option" type="OptionButton" parent="Expedition/Footer/Rows/Controls/Selections"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 12
 fit_to_longest_item = false
 text_overrun_behavior = 3
 custom_minimum_size = Vector2(103, 24)

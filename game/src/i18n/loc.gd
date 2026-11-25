@@ -1,0 +1,100 @@
+class_name Localization
+extends Node
+## EN/VI text (#287, D-42). Every player-facing string comes from a `luna-strings-v1` table keyed by a stable ID:
+## client UI `ui.<screen>.<name>`, content packs `<pack>:<area>.<name>` (ADR-04 part 2). Tables load into Godot
+## Translations, so a Control whose text is an ID shows it translated and follows a language switch at once;
+## code that formats text uses `tr(id) % args` and re-renders on NOTIFICATION_TRANSLATION_CHANGED.
+## English is the default; the choice persists in user://settings.cfg [general] language. "Luna Dust" is never translated.
+
+const LANGUAGES := {"en": "English", "vi": "Tiếng Việt"}
+const DEFAULT := "en"
+const TITLE := "Luna Dust"
+const FORMAT := "luna-strings-v1"
+const TABLES_DIR := "res://i18n"
+const SETTINGS_PATH := "user://settings.cfg"
+
+var _translations: Dictionary = {}  # locale -> Translation
+var _strings: Dictionary = {}        # locale -> {id: text}
+
+
+func _ready() -> void:
+	for file: String in DirAccess.get_files_at(TABLES_DIR):
+		if file.ends_with(".json") and not file.ends_with(".boxes.json"):  # <pack>.<locale>.json
+			var error := load_table(TABLES_DIR.path_join(file))
+			if error != OK:
+				push_error("Could not load string table %s (%s)" % [file, error_string(error)])
+	set_language(saved_language(), false)
+
+
+## Adds one table (client or content pack) to the translations. Rejects a wrong format, an unknown locale or a bad ID.
+func load_table(path: String) -> Error:
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not parsed is Dictionary or parsed.get("format") != FORMAT or not parsed.get("strings") is Dictionary:
+		return ERR_PARSE_ERROR
+	var locale := str(parsed.get("locale", ""))
+	if not LANGUAGES.has(locale):
+		return ERR_INVALID_DATA
+	if not _translations.has(locale):
+		var translation := Translation.new()
+		translation.locale = locale
+		TranslationServer.add_translation(translation)
+		_translations[locale] = translation
+		_strings[locale] = {}
+	for id: String in parsed["strings"]:
+		if not is_valid_id(id):
+			return ERR_INVALID_DATA
+		_translations[locale].add_message(id, str(parsed["strings"][id]))
+		_strings[locale][id] = str(parsed["strings"][id])
+	return OK
+
+
+static func is_valid_id(id: String) -> bool:
+	var rx := RegEx.create_from_string("^(ui|[a-z][a-z0-9_]*:)[a-z0-9_.]*[a-z0-9_]$")
+	return rx.search(id) != null and (id.begins_with("ui.") or id.contains(":"))
+
+
+## Static, so scenes do not depend on the autoload being registered (tests run scenes with --script).
+static func set_language(code: String, persist := true) -> void:
+	if not LANGUAGES.has(code):
+		code = DEFAULT
+	TranslationServer.set_locale(code)
+	if persist:
+		var saved := ConfigFile.new()
+		saved.load(SETTINGS_PATH)  # keep the other settings
+		saved.set_value("general", "language", code)
+		if saved.save(SETTINGS_PATH) != OK:
+			push_warning("Could not save the language to " + SETTINGS_PATH)
+
+
+static func language() -> String:
+	return TranslationServer.get_locale().substr(0, 2)
+
+
+static func saved_language() -> String:
+	var saved := ConfigFile.new()
+	if saved.load(SETTINGS_PATH) != OK:
+		return DEFAULT
+	return str(saved.get_value("general", "language", DEFAULT))
+
+
+## A content ID shown to the player: its core-pack name (`core:<id>`), a numbered ID as name + number
+## ("knight_2" -> "Knight 2"), or, for an ID no table names yet, the ID made readable.
+static func display(id: String) -> String:
+	var named := TranslationServer.translate("core:" + id)
+	if named != "core:" + id:
+		return named
+	var numbered := RegEx.create_from_string("^(.+)_([0-9]+)$").search(id)
+	if numbered != null:
+		var base := TranslationServer.translate("core:" + numbered.get_string(1))
+		if base != "core:" + numbered.get_string(1):
+			return base + " " + numbered.get_string(2)
+	return id.replace("_", " ").replace("-", " ").capitalize()
+
+
+## The text of an ID in a locale, or "" when the table lacks it (tests and tools).
+func text(id: String, locale: String) -> String:
+	return _strings.get(locale, {}).get(id, "")
+
+
+func ids(locale: String) -> Array:
+	return _strings.get(locale, {}).keys()

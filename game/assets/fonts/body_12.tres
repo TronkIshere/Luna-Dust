@@ -1,0 +1,8 @@
+[gd_resource type="FontVariation" load_steps=3 format=3]
+
+[ext_resource type="FontFile" uid="uid://dma1d61b181df" path="res://assets/fonts/ark_pixel_12.ttf" id="1_ark"]
+[ext_resource type="FontFile" uid="uid://cbwslv2x0i1qe" path="res://assets/fonts/unifont_16.otf" id="2_uni"]
+
+[resource]
+base_font = ExtResource("1_ark")
+fallbacks = Array[Font]([ExtResource("2_uni")])

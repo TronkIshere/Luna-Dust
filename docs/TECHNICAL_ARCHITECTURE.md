@@ -42,6 +42,16 @@ The authoritative rules live in Java (ADR-01). Folder names are illustrative.
 - **Saves:** in the prototype, a local versioned save with no manual slots (no save-scumming). From Canto I, the server holds the state and the client caches only settings.
 - **Offline is not a shipping mode.** The local session exists for the prototype, tests, and the simulator. It must not shape Canto I architecture. Canto I is planned as online with an account (provisional, OQ-40).
 
+### 2.1 Localisation (D-42, #287)
+
+- **Languages:** English (default) and Vietnamese. The title "Luna Dust" is never translated.
+- **String tables:** `luna-strings-v1` JSON, one file per pack and locale: `{"format": "luna-strings-v1", "pack": "<pack>", "locale": "en"|"vi", "strings": {"<id>": "<text>"}}`. Client tables are `game/i18n/ui.<locale>.json`; a Canto pack ships its own as `content/cantos/<dir>/strings/<locale>.json` (pack `canto1`, etc.).
+- **IDs:** client `ui.<screen>.<name>`; content `<pack>:<area>.<name>` (ADR-04 part 2, e.g. `canto1:item.itm_003.name`). Lowercase `a-z 0-9 _ .` only. IDs follow pack versioning: never reused, deprecated not deleted. Formatted strings use `%s`/`%d` with the same placeholders in both languages.
+- **Runtime:** the `Loc` autoload (`game/src/i18n/loc.gd`) loads every table into Godot `Translation`s; `Loc.load_table(path)` adds a pack's tables when the pack loads. A Control whose text is an ID is translated by Godot and follows a language switch at once; code that formats text uses `tr(id) % args` and re-renders on `NOTIFICATION_TRANSLATION_CHANGED`. `Loc.set_language(code)` switches without a restart and saves `user://settings.cfg [general] language`. Missing Vietnamese falls back to English (`internationalization/locale/fallback`).
+- **Overflow boxes:** `game/i18n/ui.boxes.json` gives each client ID the width and line count of the Control that shows it. Strings wrap and never truncate.
+- **Fonts:** Ark Pixel 12 px (body; 24 px titles at ×2) and GNU Unifont 16 px (headings, fallback), both SIL OFL 1.1, subset by `tools/fonts/subset_fonts.py`. They are imported without antialiasing, hinting or subpixel positioning, so they are crisp at integer scales. Licences: `game/assets/fonts/LICENSES.md`.
+- **Checks:** `scripts/ci/validate_strings.py` (format, EN/VI parity, IDs, placeholders, untranslated title, boxes, and a scan for hard-coded UI text) and `game/tests/i18n_test.gd` (glyph coverage, overflow in both languages, runtime switch). `game/tests/capture_glyphs.gd` renders every Vietnamese letter at 12 and 16 px.
+
 ## 3. Authoritative rules layer [A principles and ADR-01]
 
 Illustrative interface (language-neutral):

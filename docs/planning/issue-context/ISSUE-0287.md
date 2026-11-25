@@ -178,22 +178,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/287-p6-loc-01`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/5 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #102 open, #285 open, #286 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #102, #285, #286 are open. Do not create a branch.
+- **Status:** DONE
+- **Started:** 2026-11-26
+- **Branch:** `feature/287-p6-loc-01`
+- **PR:** see the closing comment (opened from `feature/287-p6-loc-01`)
+- **Last verified commit:** origin/master fafb145 at branch time
+- **Merged commit:** squash merge of that PR into master (SHA in the closing comment)
+- **Work completed:** String-table format `luna-strings-v1` and ID conventions (client `ui.<screen>.<name>`, content `<pack>:<area>.<name>`); `Loc` autoload + `Localization` class (game/src/i18n/loc.gd): loads tables into Godot Translations, static set_language/language (persisted in user://settings.cfg [general] language, default EN), `display(id)` for content names. Every player-facing string in game/src (QA drivers excluded) and game/scenes moved to IDs: 274 `ui.` IDs and 274 `core:` content names, each in EN and VI. Formatted texts re-render on NOTIFICATION_TRANSLATION_CHANGED. Language selector in the Settings panel. Fonts: Ark Pixel 12 px (body; titles 24 px) and GNU Unifont 16 px (headings, fallback), both OFL 1.1, subset by tools/fonts/subset_fonts.py, imported without antialiasing; theme default 12 px, type variations HeadingLabel and TitleLabel; font sizes below 12 removed. Title label "Luna Dust" on the boot menu, never translated.
+- **Files changed:** game/src/i18n/loc.gd (new); game/i18n/ui.{en,vi}.json, ui.boxes.json, core.{en,vi}.json (new); game/assets/fonts/** (fonts, .import, body_12.tres, heading_16.tres, LICENSES.md, OFL texts); game/assets/ui/slice_theme.tres; game/project.godot (autoload, theme, fallback locale); 14 scripts in game/src; 9 scenes in game/scenes; game/tests/i18n_test.gd, capture_glyphs.gd, capture_language.gd (new) and 5 updated tests; scripts/ci/validate_strings.py + test_validate_strings.py (new), validate_local.py (step 3c, i18n test); tools/fonts/subset_fonts.py; docs/TECHNICAL_ARCHITECTURE.md §2.1; evidence P6_LOC01_glyphs.png, P6_LOC01_language_switch.png; ISSUE-0318.md (follow-up)
+- **Tests run and results:** `validate_local.py --godot-only`: PASS (i18n: 334 glyphs in 2 fonts, 546 strings in both languages inside their boxes, runtime switch changed every visible translatable text in 7 scenes, title in both languages). `python -m unittest discover -s scripts/ci -p test_*.py`: 34 OK. `validate_strings.py`: 547 IDs, 0 errors. `check_links.py`: 0 broken. `issue_context.py check --offline`: 0 errors. Pre-existing flaky check found (presentation_queue_test flicker, fails 1 in 2 on master too) → #318. Backend step not run (Docker down, #104); no server change.
+- **AC status:** 5/5 verified: (1) i18n_test runtime switch + capture P6_LOC01_language_switch.png; (2) capture P6_LOC01_glyphs.png (all 134 Vietnamese letters at 12 and 16 px) + glyph coverage check; (3) i18n_test overflow, 546 strings, both languages; (4) i18n_test title check (boot title in EN and VI) + validate_strings `title` rule; (5) i18n_test and test_validate_strings in validate_local / CI unit tests.
+- **Final interfaces and contracts:** Table: `{"format": "luna-strings-v1", "pack", "locale": "en"|"vi", "strings": {id: text}}`; client tables game/i18n/<pack>.<locale>.json; Canto packs ship content/cantos/<dir>/strings/<locale>.json and load them with `Loc.load_table(path)` (pack `canto1`, IDs `canto1:<area>.<name>`). Boxes: game/i18n/ui.boxes.json `{"boxes": {id: {w, lines, font: body|heading|title, args?}}}`. API: `Localization.set_language(code, persist)`, `Localization.language()`, `Localization.display(id)` (core:<id>, numbered ids), `Localization.TITLE`, `Localization.LANGUAGES`; static Control text = ID (auto-translated); formatted = `tr(id) % args` + re-render on NOTIFICATION_TRANSLATION_CHANGED. Fonts: res://assets/fonts/body_12.tres, heading_16.tres; theme variations HeadingLabel (16), TitleLabel (24). Checks: validate_strings.py codes format, id, parity, empty, placeholder, title, box, hardcoded.
+- **Known limitations / remaining work:** Ark Pixel lacks ✦ (Story rarity glyph); it renders from the Unifont fallback, so #298 should draw the rarity glyphs as UI-kit icons. Short-lived cues, barks and banners keep the language they were shown in until they fade. Content names of the prototype core pack ship with the client (game/i18n/core.*); Canto content names come with their packs (#289, #109). Vietnamese text is Claude's translation; owner review batched at #116.
+- **Blockers:** —
+- **Decisions made during execution:** Fonts: Ark Pixel 12 px (Ark's 16 px build has no Vietnamese) + GNU Unifont 16 px for headings, both OFL; titles are the 12 px font at ×2. Tables are runtime JSON (content packs load the same way), not Godot's import-time CSV. `Localization` is a class with static API because test scripts compile scenes before autoloads exist. Class-prefixed core skill and gear names keep the short English forms the HUD showed before.
+- **Downstream implications:** #109: write dialogue, readables and barks as luna-strings-v1 tables with `canto1:` IDs, EN and VI, and boxes for UI-shown lines. #289: item names and lore as `canto1:item.<id>.name/.lore` strings. #299 Settings: move the Language selector into Settings › Language (today in the existing panel). #298: draw rarity glyphs as icons (✦ missing from the body font). #300/#110: new UI text uses IDs and boxes; the validator fails on hard-coded literals. #301: no new sound needs.
+- **Next exact action:** —
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0102.md, ISSUE-0285.md, ISSUE-0286.md; the documents in §C
 
 ### Upstream change notices
@@ -204,4 +204,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-26 | Fonts, tables, Loc, migration of all client UI strings to EN/VI (548 IDs), Settings language selector, validators and tests, captures. Follow-up #318 (pre-existing flaky test). DONE. |
