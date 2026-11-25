@@ -155,22 +155,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN PROGRESS
+- **Status:** DONE
 - **Started:** 2026-11-26
 - **Branch:** `docs/285-canto1-rulings`
-- **PR:** —
+- **PR:** docs PR from `docs/285-canto1-rulings`, closes #285
 - **Last verified commit:** `de657bb` (origin/master at branch time)
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/3 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
+- **Merged commit:** squash merge of that PR into master (SHA in the closing comment on #285)
+- **Work completed:** D-38, D-39, D-40, D-41, D-42, D-45 and D-47 marked **Decided 2026-11-26 by the Project Owner** with the approval link (issuecomment-7170868358) and P6 plan §11. C-12 revision linked. D-01 superseded by D-41; OQ-01 resolved by D-41; OQ-37 marked superseded (five classes); OQ-07 resolved by D-06 + D-39. GDD §7.4 heading no longer PROPOSED; GDD §9 ending table now applies D-39 to every ending including a wipe; ECONOMY_AND_ITEMS §3.5 heading and the corpse-run rationale reconciled with D-39.
+- **Files changed:** docs/OPEN_QUESTIONS_AND_DECISIONS.md, docs/GAME_DESIGN_DOCUMENT.md, docs/ECONOMY_AND_ITEMS.md, this document
+- **Tests run and results:** `python scripts/planning/issue_context.py check --offline` PASS (see PR). `/propagate-design-change`: workflow minimal, no ADR impact check; grep of ARCHITECTURE_DECISIONS_TO_RESOLVE finds only ADR-01's server-owned burns, which D-39 keeps. `/consistency-check`: NOT ASSESSED (no entity registry); replaced by a grep of GDD, ECONOMY, WORLD_AND_CANTOS, ROADMAP, TECHNICAL_ARCHITECTURE for 4-class, burned-on-wipe and corpse-run statements: none left that contradict D-38…D-41 (ROADMAP §6 Canto I row is D-34, owned by #100).
+- **AC status:** 3/3 verified: (1) each ruling has date + owner approval in OPEN_QUESTIONS §2; (2) GDD and ECONOMY contain no contradicting rule (grep evidence above); (3) the owner decided (approval comment on #285, P6 plan §11), the implementer only recorded it.
+- **Final interfaces and contracts:** Rules downstream issues rely on: **D-38** the Awakened never dies permanently, fights only in the prologue, holds no combat rank afterwards; town/guild NPCs are unattackable and immortal; recruits keep C-1. **D-39** co-op partner may loot a dead adventurer's equipped gear outside combat; otherwise a server-clock 60-minute window after the expedition ends, same map and seed, via a recovery contract, then burned; applies to every ending including a wipe (GDD §9, ECONOMY §3.5). **D-40** Blight = dust infection (Dust-Root applies, Priestess *Cleanse Dust* removes). **D-41** five classes Knight, Rogue, Barber-Surgeon, Dustreader, Priestess, 6–7 rank-restricted skills, equip 4; Julian/Alice are non-recruitable guests. **D-42** EN default, VI second, all text from string tables, "Luna Dust" untranslated. **D-45** Claude produces art (pxl) and drafts text; owner signs off (batched at #116). **D-47** expression portraits: separate asset class, left of the decision bar, 4 state expressions + 2 dialogue.
+- **Known limitations / remaining work:** Pack items brought from home still burn on a wipe (D-39 covers equipped gear only). ROADMAP §6 Canto I envelope row is left for #100.
 - **Blockers:** none
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Propagate D-38…D-42, D-45, D-47 into OPEN_QUESTIONS, GDD and ECONOMY_AND_ITEMS, run the consistency check, open the docs PR.
+- **Decisions made during execution:** None beyond recording; wording of the GDD §9 fallen-gear column chosen to match spec §2.
+- **Downstream implications:** #102, #103, #105, #287, #289, #290, #292 may rely on the rulings above.
+- **Next exact action:** None. Closed.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; no prerequisite contexts; the documents in §C
 
 ### Upstream change notices
@@ -182,3 +182,4 @@ Synchronised from the GitHub issue:
 | Date | Session summary |
 |---|---|
 | 2026-11-26 | Started under the owner's 2026-11-26 delegation (P6 plan §11); unattended P6 run. |
+| 2026-11-26 | Recorded the rulings, reconciled GDD §7.4/§9 and ECONOMY §3.5, ran the listed skills (minimal tier) and the offline check. |
