@@ -92,8 +92,8 @@ class EffectivelyOnceTest {
                     once.run();
                 }
                 default -> {
-                    once.run();  // the response is lost on the way to the client
-                    assertEquals("{\"run\": " + r + "}", idempotency.execute(account, "test", key, "h", effect(source, r)).body());
+                    String first = idempotency.execute(account, "test", key, "h", effect(source, r)).body();  // lost in transit
+                    assertEquals(first, idempotency.execute(account, "test", key, "h", effect(source, r)).body(), "byte-identical replay");
                 }
             }
         }
@@ -118,8 +118,8 @@ class EffectivelyOnceTest {
                     once.run();
                 }
                 default -> {
-                    once.run();
-                    assertEquals(200, commands.apply("test", resource, seq, "{}", effect(source, r)).status());
+                    String first = commands.apply("test", resource, seq, "{}", effect(source, r)).body();
+                    assertEquals(first, commands.apply("test", resource, seq, "{}", effect(source, r)).body(), "byte-identical replay");
                 }
             }
         }

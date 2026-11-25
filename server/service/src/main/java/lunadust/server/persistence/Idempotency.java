@@ -44,11 +44,12 @@ public class Idempotency {
                     ON CONFLICT DO NOTHING""").params(accountId, scope, key, requestHash).update();
             if (claimed == 1) {
                 StoredResponse response = effect.get();
-                jdbc.sql("""
+                // Return the stored form so the first reply and every duplicate are byte-identical.
+                String stored = jdbc.sql("""
                         UPDATE idempotency_records SET response_status = ?, response_body = ?::jsonb
-                        WHERE account_id = ? AND scope = ? AND idempotency_key = ?""")
-                        .params(response.status(), response.body(), accountId, scope, key).update();
-                return response;
+                        WHERE account_id = ? AND scope = ? AND idempotency_key = ? RETURNING response_body::text""")
+                        .params(response.status(), response.body(), accountId, scope, key).query(String.class).single();
+                return new StoredResponse(response.status(), stored);
             }
             record Prior(String hash, int status, String body) {}
             Prior prior = jdbc.sql("""
