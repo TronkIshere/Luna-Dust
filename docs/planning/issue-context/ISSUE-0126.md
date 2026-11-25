@@ -2,7 +2,7 @@
 issue: 126
 key: P7-GATE-G2
 schema: 1
-generated: 2026-11-20
+generated: 2026-11-25
 -->
 # Issue #126 — P7-GATE-G2: execution context
 
@@ -20,7 +20,7 @@ generated: 2026-11-20
 | Type | release |
 | Estimate | S (≤ 3 person-days) (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-11-20 (sections A–L) |
+| Context document | schema 1 · generated 2026-11-25 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
@@ -59,6 +59,7 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
 | #125 `P7-INT-01` Integration IP-5 — Release candidate end-to-end in a production-like environment | Hard dependency | The final release candidate passes the full regression suite and an end-to-end playthrough in production-like infrastructure. | [ISSUE-0125.md](ISSUE-0125.md) | OPEN |
+| #265 `QA` Human G1 metrics owed before G2 (P4 gate follow-up) | Hard dependency |  | [ISSUE-0265.md](ISSUE-0265.md) | OPEN |
 
 #### #125 `P7-INT-01`
 
@@ -67,11 +68,18 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 - **Decisions/contracts it establishes:** Final interfaces and contracts recorded in its context §M, plus its merged code.
 - **Check before starting:** #125 is CLOSED with accepted evidence; [ISSUE-0125.md](ISSUE-0125.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
 
+#### #265 `QA`
+
+- **Why required:** Produces an output this issue builds on.
+- **Outputs needed:** (see issue)
+- **Decisions/contracts it establishes:** Final interfaces and contracts recorded in its context §M, plus its merged code.
+- **Check before starting:** #265 is CLOSED with accepted evidence; [ISSUE-0265.md](ISSUE-0265.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
+
 ## E. Current technical state
 
-Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-11-25); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
-- **Repository:** no game code, Godot project, Java service, content files, contracts or CI exist yet; only `README.md`, `docs/` and `scripts/planning/`.
+- **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Paths named by the issue:**
   - `docs/planning/PHASE_STATUS.md` — EXISTS
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
@@ -134,12 +142,12 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#125](ISSUE-0125.md) `P7-INT-01` (OPEN)
+- **Hard blockers:** [#125](ISSUE-0125.md) `P7-INT-01` (OPEN), [#265](ISSUE-0265.md) `QA` (OPEN)
 - **Soft dependencies:** none
 - **Can run in parallel with:** —
 - **Integration point:** —
 - **Downstream consumers (wait for this issue):** [#127](ISSUE-0127.md) `P8-OPS-01`, [#129](ISSUE-0129.md) `P8-LO-01`, [#131](ISSUE-0131.md) `P8-DEC-38`, [#133](ISSUE-0133.md) `P8-NAR-01`
-- **Readiness at generation:** NOT READY — 1 hard prerequisite(s) open: #125.
+- **Readiness at generation:** NOT READY — 2 hard prerequisite(s) open: #125, #265.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done

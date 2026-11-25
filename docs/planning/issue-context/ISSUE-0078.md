@@ -165,22 +165,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `docs/78-p4-gate-01`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/4 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #77 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #77 are open. Do not create a branch.
+- **Status:** DONE
+- **Started:** 2026-11-25
+- **Branch:** `feature/78-p4-gate-01`
+- **PR:** from `feature/78-p4-gate-01`
+- **Last verified commit:** Branch head (docs only).
+- **Merged commit:** squash merge of that PR into master
+- **Work completed:** Recorded the [P4 closure](../phases/P4_PROTOTYPE_VALIDATION.md#101-closure-record--2026-11-25), with G1 = pass and human data owed by owner decision. PHASE_STATUS shows P4 DONE. The G1 decision record is amended. The follow-up [#265](ISSUE-0265.md) owes the human metrics before G2 and blocks #126.
+- **Files changed:** `docs/planning/phases/P4_PROTOTYPE_VALIDATION.md` §10.1, `docs/planning/PHASE_STATUS.md`, `docs/OPEN_QUESTIONS_AND_DECISIONS.md`, and the issue-context documents for #78, #126 and #265.
+- **Tests run and results:** `issue_context.py check` reports no errors for #78, #126 or #265. `check_links.py` reports 0 broken links.
+- **AC status:** 4/4. AC 1: G1 = pass recorded by the owner on #78, after #77's iterate decision and #257. AC 2: PHASE_STATUS shows P4 DONE. AC 3: each exit criterion is in §10.1 with evidence, and the G1 metrics criterion is accepted by owner decision with a recorded deviation. AC 4: all milestone issues are closed, or deferred with a reason (#237 to P7, #265).
+- **Final interfaces and contracts:** None.
+- **Known limitations / remaining work:** Human G1 metrics are unmeasured (#265, due before G2).
+- **Blockers:** None.
+- **Decisions made during execution:** Owner, 2026-11-25: G1 = pass, human data owed. #237 moves to P7.
+- **Downstream implications:** P5 game-specific authority and P6 pre-production may start after G1. G2 (#126) is blocked by #265. The P5 server must re-verify `approach.initiative`.
+- **Next exact action:** None. P4 is DONE.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0077.md; the documents in §C
 
 ### Upstream change notices
