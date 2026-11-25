@@ -14,9 +14,79 @@ const PARTY_COLORS := {
 	"barber_surgeon": Color(1.0, 0.79, 0.62), "dustreader": Color(0.81, 0.74, 1.0),
 }
 
+## GDD light bands: ambient tint, warm torch energy behind the party, cold ghost light over the enemy line.
+const LIGHT_BANDS := {
+	"bright": [Color(0.8, 0.84, 0.96), 0.8, 0.0], "dim": [Color(0.56, 0.62, 0.8), 1.25, 0.45],
+	"dark": [Color(0.34, 0.41, 0.63), 1.7, 0.95], "pitch": [Color(0.2, 0.25, 0.45), 2.0, 1.25],
+}
+const TORCH_COLOR := Color(1.0, 0.62, 0.26)
+const GHOST_COLOR := Color(0.42, 0.68, 1.0)
+
 var _entries: Dictionary = {}
 var _target_ids: Array = []
 var _active := ""
+
+
+var _ambient: CanvasModulate
+var _torch: PointLight2D
+var _ghost: PointLight2D
+var _torch_energy := 0.0
+var _clock := 0.0
+
+
+static func light_band(light: int) -> String:
+	if light >= 76:
+		return "bright"
+	if light >= 51:
+		return "dim"
+	return "dark" if light >= 26 else "pitch"
+
+
+## Applies the band of the authoritative light value. Brightness is the player's display setting.
+func set_lighting(light: int, brightness: float) -> void:
+	if _ambient == null:
+		_ambient = CanvasModulate.new()
+		add_child(_ambient)
+		_torch = _make_light(TORCH_COLOR, Vector2(rank_x("party", 2) - 30.0, ROW_Y - 18.0), 2.4)
+		_ghost = _make_light(GHOST_COLOR, Vector2(rank_x("enemy", 2) + 34.0, ROW_Y - 30.0), 2.2)
+	var band: Array = LIGHT_BANDS[light_band(light)]
+	var tint: Color = band[0]
+	_ambient.color = Color(tint.r * brightness, tint.g * brightness, tint.b * brightness)
+	_torch_energy = float(band[1]) * brightness
+	_ghost.energy = float(band[2]) * brightness
+	_ghost.visible = _ghost.energy > 0.0
+
+
+func ambient_color() -> Color:
+	return _ambient.color if _ambient != null else Color.WHITE
+
+
+func _process(delta: float) -> void:
+	if _torch == null:
+		return
+	_clock += delta
+	# A torch never burns steady: two out-of-phase waves keep the flicker from looking mechanical.
+	_torch.energy = _torch_energy * (1.0 + 0.07 * sin(_clock * 9.0) + 0.04 * sin(_clock * 23.7))
+	_torch.texture_scale = 2.4 + 0.05 * sin(_clock * 6.3)
+
+
+func _make_light(color: Color, at: Vector2, scale: float) -> PointLight2D:
+	var gradient := Gradient.new()
+	gradient.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 0)])
+	var texture := GradientTexture2D.new()
+	texture.gradient = gradient
+	texture.fill = GradientTexture2D.FILL_RADIAL
+	texture.fill_from = Vector2(0.5, 0.5)
+	texture.fill_to = Vector2(1.0, 0.5)
+	texture.width = 128
+	texture.height = 128
+	var light := PointLight2D.new()
+	light.texture = texture
+	light.texture_scale = scale
+	light.color = color
+	light.position = at
+	add_child(light)
+	return light
 
 
 static func rank_x(side: String, rank: int) -> float:

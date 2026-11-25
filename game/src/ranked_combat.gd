@@ -513,8 +513,7 @@ func _save_settings() -> void:
 func _update_light() -> void:
 	if _room != null and _room.visible:
 		_room.set_display_brightness(_brightness.value)
-	var value := _brightness.value * lerpf(0.62, 1.0, float(_view.get("light", 100)) / 100.0)
-	_arena.modulate = Color(value, value, value, 1.0)
+	_arena.set_lighting(int(_view.get("light", 100)), _brightness.value)
 
 
 func _set_busy(busy: bool) -> void:
