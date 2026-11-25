@@ -35,8 +35,10 @@ class LunaDustServerTest {
     }
 
     @Test
-    void unknownPathIsProblemJson404() throws Exception {
-        assertProblem(send("GET", "/no-such-path"), 404);
+    void unauthenticatedRequestIsProblemJson401() throws Exception {
+        HttpResponse<String> response = send("GET", "/no-such-path");
+        assertProblem(response, 401);
+        assertTrue(response.body().contains("\"code\":\"unauthenticated\""), response.body());
     }
 
     @Test
@@ -46,7 +48,7 @@ class LunaDustServerTest {
 
     @Test
     void unexposedActuatorEndpointIsNotServed() throws Exception {
-        assertEquals(404, send("GET", "/actuator/env").statusCode());
+        assertEquals(401, send("GET", "/actuator/env").statusCode());
     }
 
     private static void assertProblem(HttpResponse<String> response, int status) {

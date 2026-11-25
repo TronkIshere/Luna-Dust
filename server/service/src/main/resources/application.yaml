@@ -29,3 +29,12 @@ logging:
   structured:
     format:
       console: ecs
+luna:
+  identity:
+    jwt-secret: ${LUNA_JWT_SECRET:}  # base64, >= 32 bytes; no default: supplied by the environment
+    jwt-key-id: ${LUNA_JWT_KEY_ID:k1}
+    issuer: luna-dust
+    access-token-ttl: 15m
+    refresh-token-ttl: 30d
+    lockout-failures: 10
+    lockout-duration: 5m
