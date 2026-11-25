@@ -17,6 +17,7 @@ is installed but fails still FAILs. Without the flag, a missing Godot is a FAIL.
 
 Usage: python scripts/ci/validate_local.py [--defer-godot]
 """
+import base64
 from hashlib import sha256
 import os
 from pathlib import Path
@@ -190,6 +191,7 @@ def backend_step():
     compose = ['docker', 'compose', '-f', os.path.join(server, 'compose.staging.yml')]
     # Throwaway per-run secrets for local staging; never written to disk.
     os.environ.setdefault('LUNA_DB_PASSWORD', secrets.token_urlsafe(24))
+    os.environ.setdefault('LUNA_JWT_SECRET', base64.b64encode(secrets.token_bytes(32)).decode())
     os.environ.setdefault('REDGATE_DISABLE_TELEMETRY', 'true')
     if not sh([mvnw, '-B', '-ntp', '-f', os.path.join(server, 'pom.xml'), 'verify']):
         return False

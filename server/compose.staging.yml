@@ -1,5 +1,5 @@
 # Local staging (P5-BE-01, #83): the packaged service image with PostgreSQL, not the dev JVM.
-# Build the jar first (`./mvnw verify`), then set LUNA_DB_PASSWORD and run
+# Build the jar first (`./mvnw verify`), then set LUNA_DB_PASSWORD and LUNA_JWT_SECRET (base64, >= 32 bytes) and run
 # `docker compose -f compose.staging.yml up -d --build`. scripts/ci/validate_local.py generates a
 # random password per run. Bound to 127.0.0.1 only. No secrets are stored in this file.
 name: luna-dust-staging
@@ -27,6 +27,7 @@ services:
       LUNA_DB_URL: jdbc:postgresql://postgres:5432/luna
       LUNA_DB_USER: luna
       LUNA_DB_PASSWORD: ${LUNA_DB_PASSWORD:?set LUNA_DB_PASSWORD}
+      LUNA_JWT_SECRET: ${LUNA_JWT_SECRET:?set LUNA_JWT_SECRET}
       REDGATE_DISABLE_TELEMETRY: "true"
     ports:
       - "127.0.0.1:18080:8080"
