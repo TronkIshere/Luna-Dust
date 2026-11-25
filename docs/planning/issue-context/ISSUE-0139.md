@@ -2,7 +2,7 @@
 issue: 139
 key: P9-SOL-04
 schema: 1
-generated: 2026-11-20
+generated: 2026-11-25
 -->
 # Issue #139 — P9-SOL-04: execution context
 
@@ -20,7 +20,7 @@ generated: 2026-11-20
 | Type | implementation |
 | Estimate | S (≤ 3 person-days) (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-11-20 (sections A–L) |
+| Context document | schema 1 · generated 2026-11-25 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
@@ -55,19 +55,19 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
-| #98 `P5-GATE-01` P5 phase closure — online backend foundation accepted | Phase gate | Verify P5 exit criteria and mark P5 DONE. | [ISSUE-0098.md](ISSUE-0098.md) | OPEN |
-| #135 `P9-ADR-10` Decide ADR-10 (final) — Solana simulation architecture | Decision dependency | The final simulation architecture recorded. | [ISSUE-0135.md](ISSUE-0135.md) | OPEN |
+| #98 `P5-GATE-01` P5 phase closure — online backend foundation accepted | Hard dependency | Verify P5 exit criteria and mark P5 DONE. | [ISSUE-0098.md](ISSUE-0098.md) | CLOSED |
+| #135 `P9-ADR-10` Decide ADR-10 (final) — Solana simulation architecture | Hard dependency | The final simulation architecture recorded. | [ISSUE-0135.md](ISSUE-0135.md) | CLOSED |
 
 #### #98 `P5-GATE-01`
 
-- **Why required:** Phase entry: the previous phase's exit evidence (decisions, contracts, artifacts) must be accepted.
+- **Why required:** Produces an output this issue builds on.
 - **Outputs needed:** Closure note in the P5 plan
 - **Decisions/contracts it establishes:** Phase exit evidence and every decision/contract recorded during that phase.
 - **Check before starting:** #98 is CLOSED with accepted evidence; [ISSUE-0098.md](ISSUE-0098.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
 
 #### #135 `P9-ADR-10`
 
-- **Why required:** A recorded decision fixes the direction this issue implements.
+- **Why required:** Produces an output this issue builds on.
 - **Outputs needed:** ADR-10 final decision recorded
 - **Decisions/contracts it establishes:** The recorded ADR decision (read the decision record, not the proposal text) and its listed consequences.
 - **Check before starting:** #135 is CLOSED with accepted evidence; [ISSUE-0135.md](ISSUE-0135.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
@@ -82,22 +82,19 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 ## E. Current technical state
 
-Snapshot at generation (2026-11-20); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-11-25); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
-- **Repository:** no game code, Godot project, Java service, content files, contracts or CI exist yet; only `README.md`, `docs/` and `scripts/planning/`.
+- **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Expected locations (PLANNED, illustrative until the architecture baseline #37):** backend module behind `BlockchainPort` (P9); P1 spikes live only on `research/` branches.
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
 - **Known defects / limitations:** none recorded. Add them in §M.
-- **Unresolved questions:** ADR-10 (see §F).
 
 ## F. Architecture and contracts
 
 | Decision | Topic | Decision issue(s) | Status at generation | Relation to this issue |
 |---|---|---|---|---|
-| ADR-10 | Solana simulation architecture (initial P1, final P9) | [#36](ISSUE-0036.md) `P1-ADR-10` | OPEN | Upstream: must be closed **before** this issue starts (transitive) |
-| ADR-10 | Solana simulation architecture (initial P1, final P9) | [#135](ISSUE-0135.md) `P9-ADR-10` | OPEN | Upstream: must be closed **before** this issue starts (direct) |
-
-**Implementation is blocked until ADR-10 is decided.** Proposals in the docs are not approvals.
+| ADR-10 | Solana simulation architecture (initial P1, final P9) | [#36](ISSUE-0036.md) `P1-ADR-10` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (transitive) |
+| ADR-10 | Solana simulation architecture (initial P1, final P9) | [#135](ISSUE-0135.md) `P9-ADR-10` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (direct) |
 
 **Rule:** a status of OPEN means *no option is approved*. Never treat a proposal, recommendation or this table as a decision; read the decision record in [ARCHITECTURE_DECISIONS_TO_RESOLVE.md](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md) / [OPEN_QUESTIONS_AND_DECISIONS.md](../../OPEN_QUESTIONS_AND_DECISIONS.md).
 
@@ -156,12 +153,12 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#98](ISSUE-0098.md) `P5-GATE-01` (OPEN), [#135](ISSUE-0135.md) `P9-ADR-10` (OPEN)
+- **Hard blockers:** [#98](ISSUE-0098.md) `P5-GATE-01` (CLOSED), [#135](ISSUE-0135.md) `P9-ADR-10` (CLOSED)
 - **Soft dependencies:** none
 - **Can run in parallel with:** [#136](ISSUE-0136.md) `P9-SOL-01`
 - **Integration point:** [#142](ISSUE-0142.md) `P9-QA-01`
 - **Downstream consumers (wait for this issue):** [#142](ISSUE-0142.md) `P9-QA-01`
-- **Readiness at generation:** NOT READY — 2 hard prerequisite(s) open: #98, #135.
+- **Readiness at generation:** all hard prerequisites closed — confirm acceptance, then Ready.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done
@@ -181,23 +178,23 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/139-p9-sol-04`)
+- **Status:** IN REVIEW
+- **Started:** 2026-11-25
+- **Branch:** `feature/139-p9-sol-04`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/5 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #98 open, #135 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #98, #135 are open. Do not create a branch.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0098.md, ISSUE-0135.md; the documents in §C
+- **Work completed:** Wallet linking behind `luna.chain.enabled`: single-use, account-bound, 5-minute challenges; Ed25519 verification with the JDK; one active wallet per account and per address (partial unique indexes, V7), relink and unlink audited, links never deleted; a Wallet Standard signing page (`/wallet/link.html`) for MetaMask's Solana account, Phantom and Solflare.
+- **Files changed:** `V7__wallet_links.sql`, `lunadust/server/wallet/{Wallets,WalletController}.java`, `resources/wallet/link.html`, `identity/SecurityConfig.java` (challenge-authorized routes), `wallet/WalletTest.java`, `chain/ChainDisabledTest.java`, `docs/DEVELOPMENT_ENVIRONMENT.md` §4.7, this §M.
+- **Tests run and results:** `WalletTest` 4/4 (valid link and replay rejected; altered message, wrong key, 63-byte signature, bad base64, unknown and expired challenges; wallet in use, relink, unlink, audit; page served without login); `ChainDisabledTest` shows no wallet service by default. Local validation in the PR.
+- **AC status:** AC 1–5 supplied in the PR, pending review. A manual MetaMask signature is optional evidence the owner can add (steps in DEVELOPMENT_ENVIRONMENT §4.7).
+- **Final interfaces and contracts:** `POST /wallet/challenge`, `GET /wallet/challenges/{id}`, `POST /wallet/link {challengeId, publicKey, signature}` (base64), `GET /wallet`, `DELETE /wallet`, `/wallet/link.html`; addresses stored in base58.
+- **Known limitations / remaining work:** The challenge ID is the page's credential: anyone holding an unexpired link could attach their own wallet to the account (5-minute, single-use window; the client opens it locally). The Godot client does not yet show a link button (#141 uses the linked address).
+- **Blockers:** None.
+- **Decisions made during execution:** MetaMask (Solana account) as the owner's test wallet; the page uses the Wallet Standard so any Solana wallet works.
+- **Downstream implications:** #138/#141 mint to the account's linked address; #142 adds wallet-off regressions.
+- **Next exact action:** Review and merge the PR, then record the merged commit here.
+- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; Wallets.java; link.html
 
 ### Upstream change notices
 
@@ -207,4 +204,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-25 | Readiness verified (#135 closed). Built challenge-based wallet linking with a Wallet Standard signing page; opened the PR. |

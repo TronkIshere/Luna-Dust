@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luna Dust wallet link</title>
+<style>
+  :root { color-scheme: light dark; --bg: #fafafa; --fg: #1c1c1c; --muted: #5b5b5b; --accent: #4a5bd4; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #16161a; --fg: #ececec; --muted: #a8a8a8; --accent: #8f9bff; } }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 34rem; margin: 3rem auto; padding: 0 16px; }
+  pre { white-space: pre-wrap; padding: 12px; border: 1px solid var(--muted); border-radius: 6px; }
+  button { font: inherit; padding: 10px 16px; margin: 4px 8px 4px 0; border-radius: 6px; border: 1px solid var(--accent);
+           background: transparent; color: var(--fg); cursor: pointer; }
+  button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Link a Solana wallet</h1>
+  <p class="muted">Devnet simulation. Signing this message proves you control the wallet. It sends no transaction and costs nothing. Never share a seed phrase.</p>
+  <pre id="message">Loading…</pre>
+  <div id="wallets" aria-live="polite"></div>
+  <p id="status" role="status"></p>
+</main>
+<script>
+// Wallet Standard discovery (MetaMask, Phantom, Solflare and other Solana wallets register here).
+const found = [];
+const register = (...wallets) => { for (const w of wallets) if (!found.includes(w)) found.push(w); render(); return () => {}; };
+window.addEventListener('wallet-standard:register-wallet', (event) => event.detail({ register }));
+window.dispatchEvent(new CustomEvent('wallet-standard:app-ready', { detail: { register } }));
+
+const id = new URLSearchParams(location.search).get('c') || '';
+const status = (text) => { document.getElementById('status').textContent = text; };
+const b64 = (bytes) => btoa(String.fromCharCode(...bytes));
+let message = null;
+
+fetch('/wallet/challenges/' + encodeURIComponent(id)).then(async (r) => {
+  const body = await r.json();
+  if (!r.ok) throw new Error(body.detail || body.code);
+  message = body.message;
+  document.getElementById('message').textContent = message;
+  render();
+}).catch((e) => { document.getElementById('message').textContent = ''; status('Cannot link: ' + e.message); });
+
+function render() {
+  const list = document.getElementById('wallets');
+  list.replaceChildren();
+  if (!message) return;
+  const usable = found.filter((w) => w.features['standard:connect'] && w.features['solana:signMessage']);
+  if (usable.length === 0) { status('No Solana wallet found. Install or unlock MetaMask (Solana account) or another Solana wallet, then reload.'); return; }
+  status('');
+  for (const wallet of usable) {
+    const button = document.createElement('button');
+    button.textContent = 'Sign with ' + wallet.name;
+    button.onclick = () => sign(wallet);
+    list.append(button);
+  }
+}
+
+async function sign(wallet) {
+  try {
+    status('Waiting for ' + wallet.name + '…');
+    const { accounts } = await wallet.features['standard:connect'].connect();
+    const account = accounts.find((a) => a.chains.some((c) => c.startsWith('solana:'))) || accounts[0];
+    const [result] = await wallet.features['solana:signMessage'].signMessage({ account, message: new TextEncoder().encode(message) });
+    const r = await fetch('/wallet/link', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ challengeId: id, publicKey: b64(account.publicKey), signature: b64(result.signature) }) });
+    const body = await r.json();
+    if (!r.ok) throw new Error(body.detail || body.code);
+    status('Linked ' + body.address + '. You can close this page and return to the game.');
+    document.getElementById('wallets').replaceChildren();
+  } catch (e) {
+    status('Not linked: ' + (e.message || e));
+  }
+}
+</script>
+</body>
+</html>
