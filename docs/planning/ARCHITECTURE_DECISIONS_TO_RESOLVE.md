@@ -154,6 +154,30 @@ Godot starts the bundled Java process, waits for an explicit readiness response 
 **To decide:** data access approach (JPA/Hibernate, jOOQ, plain JDBC; ledger and settlement code may favour explicit SQL), migration tooling, event-log granularity, snapshot policy.
 **Decision:** when the **P5 platform track begins** (which may be during P2). **Evidence:** E-10.
 
+### ADR-06 decision and evidence
+
+**Decided by the Project Owner on 2026-11-25** (recorded on the owner's behalf). [Approval](https://github.com/TronkIshere/Luna-Dust/issues/80#issuecomment-7156659002)
+
+**Decision:**
+- PostgreSQL is the source of truth. Redis, if added, holds only caches, rate limits and locks.
+- Data access is explicit SQL through Spring `JdbcClient` on every path, with no ORM. Queries for ledger, settlement and commands stay visible and reviewable.
+- Migrations use Flyway open-source edition: one run before the service takes traffic, validate on migrate, no out-of-order migrations, no mixed transactional and non-transactional groups.
+- Expeditions keep an append-only command log ordered by a per-expedition log position. Each accepted command is one row unique on `(expedition_id, seq)`, holding the command and its stored response. Rejected commands are logged in replay order with their reason and no `seq`, so they never advance or collide with it (ADR-07 part 1).
+- A state snapshot is written at suspend and at settlement. Resume loads the latest snapshot and replays the later log rows.
+- The ledger has one row per leg in integer minor units (`bigint`), grouped by a transaction ID. Corrections are reversal entries only. Legs sum to zero and balances stay non-negative, checked inside the transaction and by an invariant query in every test run.
+- Characters, items, Chronicles, ledger rows and audit rows are never hard-deleted: `DELETE` is revoked on those tables and state changes use status columns.
+
+**Options and evidence:**
+
+| Option | Evidence | Outcome |
+|---|---|---|
+| `JdbcClient` + Flyway | [R-4](../research/R-4_JAVA_BACKEND.md#5-recommendations-input-not-decisions) REC-2: explicit SQL for ledger, settlement and command paths. [E-10](../research/experiments/E-10.md#measured-result) used plain JDBC on PostgreSQL. | Selected |
+| jOOQ + Flyway | Type-safe SQL, but code generation against a live schema adds a build step. Not measured. | Not selected |
+| `JdbcClient` + JPA for plain CRUD | Two data-access styles. JPA needs Open-in-View and `ddl-auto` disabled (R-4 §4.1). | Not selected |
+| Log with periodic snapshots, or log only | Periodic snapshots add a tuning parameter; log-only resume slows as expeditions grow. | Not selected |
+
+**Consequences:** [#83](https://github.com/TronkIshere/Luna-Dust/issues/83) writes the baseline schema and Flyway migrations and runs integration tests on Testcontainers PostgreSQL with a pinned image (R-4 REC-7). [#85](https://github.com/TronkIshere/Luna-Dust/issues/85) builds the command log and idempotency store, and [#86](https://github.com/TronkIshere/Luna-Dust/issues/86) the ledger. Game-specific tables are designed in their implementation issues.
+
 ## ADR-07 — Determinism and effectively-once outcomes
 
 - **Determinism (P1, E-08):** decided. Use the per-action integer replay rules below. Run golden replay checks through local validation before enabling hosted CI.
@@ -178,7 +202,25 @@ Godot starts the bundled Java process, waits for an explicit readiness response 
 
 **Evidence and alternatives:** E-08 reproduced `6d22c951` in 5,000 replays across five environment/runtime combinations, including Java and GDScript, with zero mismatches. A changed seed was detected. Final-state hashing alone detected only 20 of 60 single-command omissions, so final state is insufficient as a replay assertion. Platform-specific RNG, floating-point math and a single shared RNG stream would require independent conformance evidence. Comparing ordered records extends the measured approach and needs a new negative-control test. [E-08 results](../research/experiments/E-08.md#41-results-raw-output-json) · [Negative controls](../research/experiments/E-08.md#42-negative-controls-output) · [Prototype specification](https://github.com/TronkIshere/Luna-Dust/blob/0083842/prototypes/e07/shared/SPEC.md)
 
-**Consequences:** Rule implementations document draw order and rounding for each action. P2 builds reproducible replay fixtures. The P5 settlement and effectively-once decision remains separate.
+**Consequences:** Rule implementations document draw order and rounding for each action. P2 builds reproducible replay fixtures. The P5 settlement decision is recorded below.
+
+### ADR-07 part 2 decision and evidence
+
+**Decided by the Project Owner on 2026-11-25** (recorded on the owner's behalf). [Approval](https://github.com/TronkIshere/Luna-Dust/issues/80#issuecomment-7156659002)
+
+**Exactly-once execution is not assumed.** Networks and processes fail, and a client may retry after an ambiguous result. Luna Dust makes each outcome **effectively-once** instead:
+
+1. **One transaction per outcome.** The dedup record, the effect, the ledger legs and the stored response commit together or not at all. Side effects outside the database go through an outbox and run after commit.
+2. **Client-supplied keys.** An expedition command is keyed by its `seq`; every other mutation carries an `Idempotency-Key` scoped by account and operation. The server never generates a key per request.
+3. **Deduplication.** A unique constraint arbitrates concurrent duplicates. A repeated key or `seq` returns the stored response; a `seq` gap returns `409` with `last_seq`.
+4. **Ordered commands.** A row lock on the expedition serialises writers; the service checks `seq = last_seq + 1` before applying the rules.
+5. **Resumable settlement.** Settlement is keyed by expedition ID. A crashed settlement resumes or re-runs and finds its prior effects through that key, so effects are never duplicated.
+
+**Guarantee boundaries:** the database guarantees atomic commit, durability with `fsync` on, and uniqueness. The application guarantees one transaction per outcome, key scope and stored responses. The client reuses the same key or `seq` for every retry of one intent. Full table: [R-4 §2](../research/R-4_JAVA_BACKEND.md#2-guarantee-boundary-table-database-vs-application-vs-client).
+
+**Evidence:** [E-10](../research/experiments/E-10.md#measured-result) passed 1,000/1,000 runs with zero duplicate effects and zero partial writes: 250 sequential and 250 concurrent duplicates, 250 crashes after commit and 250 crashes mid-transaction. E-10 covers one database and a synthetic effect; remote effects, failover and pool exhaustion are not measured.
+
+**Consequences:** [#85](https://github.com/TronkIshere/Luna-Dust/issues/85) implements the dedup store and its crash tests with `fsync` on. [#91](https://github.com/TronkIshere/Luna-Dust/issues/91) applies the settlement key. [#94](https://github.com/TronkIshere/Luna-Dust/issues/94) tests duplicates, crashes and disconnects online.
 
 ## ADR-08 — Java framework and backend structure
 
