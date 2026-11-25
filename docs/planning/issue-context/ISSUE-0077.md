@@ -162,22 +162,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `docs/77-p4-dec-01`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/5 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #76 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #76 are open. Do not create a branch.
+- **Status:** DONE
+- **Started:** 2026-11-25
+- **Branch:** `feature/77-p4-dec-01`
+- **PR:** from `feature/77-p4-dec-01`
+- **Last verified commit:** Branch head (docs only).
+- **Merged commit:** squash merge of that PR into master
+- **Work completed:** The owner decided [G1: iterate](https://github.com/TronkIshere/Luna-Dust/issues/77#issuecomment-7158875052), and it was recorded on the owner's behalf. D-03…D-08 are confirmed, and OQ-37 is resolved as 4 classes. The time-boxed repeat is [#257](ISSUE-0257.md) `P4-ITER-01`, which runs until 2026-12-02. #78 is now blocked by #257.
+- **Files changed:** `docs/OPEN_QUESTIONS_AND_DECISIONS.md` (D-03…D-08, OQ-37, G1 P4 decision record), `docs/planning/PHASE_STATUS.md` (P4 IN PROGRESS, with the iteration note).
+- **Tests run and results:** `issue_context.py check` reports no errors for #77, #78 or #257. `check_links.py` reports 0 broken links.
+- **AC status:** 5/5 verified. The decision cites the report's metrics. The iteration is time-boxed in #257 and PHASE_STATUS. D-03…D-08 and OQ-37 have statuses. The options and consequences are in the decision record, which is dated and owner-approved.
+- **Final interfaces and contracts:** None.
+- **Known limitations / remaining work:** The final G1 call is made at the gate (#78), after #257.
+- **Blockers:** None.
+- **Decisions made during execution:** Owner, 2026-11-25: G1 iterate for 1 week; D-03…D-08 confirmed; OQ-37 = 4 classes.
+- **Downstream implications:** #257 runs the iteration. #78 waits on it. D-34's class count is now 4.
+- **Next exact action:** None. #257 is next.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0076.md; the documents in §C
 
 ### Upstream change notices
