@@ -156,9 +156,9 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/112-p6-qa-01`)
+- **Status:** IN PROGRESS
+- **Started:** 2026-11-26
+- **Branch:** `feature/112-online-telemetry`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
@@ -168,10 +168,10 @@ Synchronised from the GitHub issue:
 - **AC status:** 0/5 verified
 - **Final interfaces and contracts:** —
 - **Known limitations / remaining work:** —
-- **Blockers:** #102 open
+- **Blockers:** none (#102 checked off in the issue body)
 - **Decisions made during execution:** —
 - **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #102 are open. Do not create a branch.
+- **Next exact action:** Implement the server-side telemetry events and queries.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0102.md; the documents in §C
 
 ### Upstream change notices
