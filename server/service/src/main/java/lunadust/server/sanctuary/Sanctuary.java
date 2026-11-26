@@ -26,8 +26,9 @@ public class Sanctuary {
     public static final int HEIGHT = 224;
     /** Pixels per second: above the client's run speed (123) so honest clients are never clamped. */
     static final int MAX_SPEED = 140;
-    /** Extra pixels allowed per move for request jitter; elapsed time counts at most one second. */
+    /** Extra pixels for request jitter, earned over one poll interval so a burst of moves cannot add it up. */
     static final int SLACK = 24;
+    static final double POLL_SECONDS = 0.2;
     static final int TIMEOUT_SECONDS = 15;
     private static final String PRESENT = "seen_at > now() - make_interval(secs => " + TIMEOUT_SECONDS + ")";
 
@@ -79,7 +80,7 @@ public class Sanctuary {
         double tx = Math.clamp(toX, 0, WIDTH);
         double ty = Math.clamp(toY, 0, HEIGHT);
         double distance = Math.hypot(tx - x, ty - y);
-        double allowed = MAX_SPEED * Math.clamp(elapsed, 0.0, 1.0) + SLACK;
+        double allowed = MAX_SPEED * Math.clamp(elapsed, 0.0, 1.0) + SLACK * Math.clamp(elapsed / POLL_SECONDS, 0.0, 1.0);
         if (distance > allowed) {
             tx = x + (tx - x) * allowed / distance;
             ty = y + (ty - y) * allowed / distance;

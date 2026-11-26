@@ -99,7 +99,11 @@ class SanctuaryTest {
     void movementIsClampedToSpeedAndBounds() {
         assertArrayEquals(new int[] {100 + Sanctuary.MAX_SPEED + Sanctuary.SLACK, 50}, Sanctuary.clamp(100, 50, 2000, 50, 5.0),
                 "elapsed time counts at most one second");
-        assertArrayEquals(new int[] {100 + Sanctuary.SLACK, 50}, Sanctuary.clamp(100, 50, 2000, 50, 0.0), "a burst only gets the slack");
+        assertArrayEquals(new int[] {100, 50}, Sanctuary.clamp(100, 50, 2000, 50, 0.0), "a burst with no elapsed time moves nowhere");
+        int[] spam = {100, 50};
+        for (int i = 0; i < 100; i++) spam = Sanctuary.clamp(spam[0], spam[1], 2000, 50, 0.01);  // 100 moves in one second
+        assertTrue(spam[0] - 100 <= Sanctuary.MAX_SPEED + Sanctuary.SLACK / Sanctuary.POLL_SECONDS + 100, "spamming moves cannot outrun the limit: " + spam[0]);
+        assertArrayEquals(new int[] {100 + 28 + 24, 50}, Sanctuary.clamp(100, 50, 2000, 50, 0.2), "one poll interval: speed plus full slack");
         assertArrayEquals(new int[] {0, Sanctuary.HEIGHT}, Sanctuary.clamp(10, Sanctuary.HEIGHT - 10, -50, 900, 1.0), "never outside the area");
         assertArrayEquals(new int[] {120, 60}, Sanctuary.clamp(100, 50, 120, 60, 0.5), "an honest step is unchanged");
 
