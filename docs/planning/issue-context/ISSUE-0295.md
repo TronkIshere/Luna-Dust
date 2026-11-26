@@ -18,25 +18,26 @@ generated: 2026-11-26
 | Phase | P6 — Canto I Production ([plan](../phases/P6_CANTO_I_PRODUCTION.md)) |
 | Workstream | Art |
 | Type | content |
-| Estimate | L (≤ 3 person-weeks) (provisional until OQ-32) |
+| Estimate | S (≤ 1 person-week) (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
 | Context document | schema 1 · generated 2026-11-26 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
 - **Why it exists:** `docs/CANTO_I_PRODUCTION_SPEC.md` §5.3. Enemies face left. Bosses take two ranks and show two phases.
-- **Expected result:** Every Canto I enemy and boss has art that loads and plays, enough to play and test combat (placeholder quality).
+- **Expected result:** Combat and the visible-foe chase can be played and tested with shared placeholders, and every enemy and boss has a detailed art spec that #329 (Phase 6.5) generates from.
 - **Contribution to the phase:** Produce the ≈1-hour Canto I on validated pack conventions plus the World Director foundation. The team owns all canonical content. Pre-production after G1 + D-34; pack-dependent work after #102.
 - **Feeds:** [#113](ISSUE-0113.md) `P6-INT-01` (integration/acceptance checkpoint).
 
 **Included**
 
-- Enemies: the frames the combat stage reads (idle, attack, hit, death); one frame per state is enough
-- Bosses: the same states plus a visible phase change (a colour or shape change is enough)
-- Exploration-map versions for the visible-foe chase
+- One shared placeholder enemy (combat and map) reused by every enemy type, and one shared placeholder boss with a visible phase change (tint), reused by every boss; told apart by name and the existing intent markers
+- Each enemy and boss in the rules content maps to the shared placeholder (data mapping, no per-enemy art)
+- Detailed spec per enemy and boss in `docs/art/specs/enemies.md`, built from the visual cards in `docs/canon/CANTO_I_PLAN.md` §6: silhouette, ranks, identity colours, signature feature, materials, the pose set (idle, move, attack per intent type, hit, collapse, death; boss phase change), motion notes, the generation group in Phase 6.5
 
 **Excluded**
 
+- Per-enemy art (Phase 6.5, #329)
 - Player characters
 
 ## C. Minimum project context
@@ -86,6 +87,8 @@ Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the p
 - **Expected locations (PLANNED, illustrative until the architecture baseline #37):** `game/assets/cantos/canto_NN/`, `content/cantos/canto_NN/`.
 - **Paths named by the issue:**
   - `docs/CANTO_I_PRODUCTION_SPEC.md` — EXISTS
+  - `docs/art/specs/enemies.md` — PLANNED (not yet created)
+  - `docs/canon/CANTO_I_PLAN.md` — EXISTS
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
 - **Known defects / limitations:** none recorded. Add them in §M.
 
@@ -111,7 +114,7 @@ Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the p
 7. Track delivery against the confirmed budget/plan; run the content validation named in §J.
 8. Issue guidance: Product rulings and the asset plan: `docs/CANTO_I_PRODUCTION_SPEC.md`.
 9. Issue guidance: **Skills:** none (D-50: placeholder art is made without skills to save tokens). Use the pxl tool directly: draw each asset once, no polish, no revision loops.
-10. Issue guidance: Placeholder rules (D-50): simple shapes and the existing palette are enough. The asset only has to load, play and let gameplay and flow be tested. Every new manifest entry carries `"placeholder": true`.
+10. Issue guidance: Placeholder rules (D-50): one shared placeholder per function, simple shapes and the existing palette; no per-item art. The effort goes into the spec: every field filled from the Lore Bible, `docs/canon/CANTO_I_PLAN.md` and the rules content, so Phase 6.5 can generate without asking.
 11. Issue guidance: Skill rules for this phase: P6 plan §12.
 12. Run the checks in §J and `python scripts/planning/issue_context.py check --issue 295 --offline`. Build/test commands for code are defined by #5 and the phase foundations; record the exact commands you used in §M (do not invent them).
 13. Update §M (work completed, files, tests, AC status, final interfaces, downstream implications), then open the PR: `gh pr create --base master --title "[P6-ART-04] …" --body "Closes #295 …"` with AC evidence; request ≥ 1 review. Do not merge your own unreviewed PR.
@@ -121,8 +124,8 @@ Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the p
 Expectations, not permission: follow the actual repository structure if it has evolved, and record deviations in §M.
 
 - **Inspect:** this document; the prerequisite context documents in §D; the documents in §C.
-- **Create / deliver:** Enemy and boss assets in the Canto I pack
-- **Modify (documentation):** none required beyond §M of this document.
+- **Create / deliver:** The shared placeholders and the enemy-to-placeholder mapping; `docs/art/specs/enemies.md` (paths: `docs/art/specs/enemies.md`)
+- **Modify (documentation):** `docs/art/specs/enemies.md` (spec for Phase 6.5).
 - **Always update:** §M of this document (`docs/planning/issue-context/ISSUE-0295.md`).
 - **Must not modify:** `docs/archive/**` (non-authoritative history); other issues' context documents, except appending an "Upstream change notice" to a downstream §M (ISSUE_CONTEXT_WORKFLOW.md); decision status in ARCHITECTURE_DECISIONS_TO_RESOLVE.md / OPEN_QUESTIONS_AND_DECISIONS.md; shared contract areas (`contracts/`, `content/schemas/`, migrations, `BlockchainPort`, world-state/event schemas) without a change note approved by their owner.
 
@@ -132,10 +135,10 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 | # | Acceptance criterion (verbatim) | Verification method | Expected evidence | Pass condition |
 |---|---|---|---|---|
-| 1 | Every enemy and boss in the rules content is delivered and imported (checklist generated from the pack) | Checklist run | Completed checklist attached (who, when, result per item) | Every checklist item passes or has an accepted, recorded exception |
-| 2 | The validator passes in CI | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
-| 3 | Each intent type can be told apart in a capture (shape or colour is enough) | Visual capture | Screenshots/captures attached to the PR | Captures cover every case named in the criterion |
-| 4 | Every asset this issue adds carries `"placeholder": true` in `art/assets.json` | Reviewer verification | Evidence link in the issue (PR, run, document or comment) | The reviewer confirms the criterion holds exactly as worded |
+| 1 | Every enemy and boss in the rules content appears in combat and on the map with the shared placeholder (checklist generated from the pack) | Checklist run | Completed checklist attached (who, when, result per item) | Every checklist item passes or has an accepted, recorded exception |
+| 2 | Every enemy and boss has a complete spec entry in `docs/art/specs/enemies.md` (script check: one entry per content ID, every field filled) | Document inspection by the reviewer | Link to the merged document section (path + heading) | The merged document contains exactly what the criterion states |
+| 3 | The validator passes in CI | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 4 | Every placeholder asset carries `"placeholder": true` in `art/assets.json` | Reviewer verification | Evidence link in the issue (PR, run, document or comment) | The reviewer confirms the criterion holds exactly as worded |
 
 ## J. Test and validation strategy
 
@@ -163,7 +166,7 @@ Synchronised from the GitHub issue:
 - [ ] Required tests and checks ran and passed (CI link), where applicable
 - [ ] Deliverables exist at the stated locations
 - [ ] Reviewed and approved by at least one person other than the author
-- [ ] Documentation updated: none
+- [ ] Documentation updated: `docs/art/specs/enemies.md` (spec for Phase 6.5)
 - [ ] Integration requirements satisfied (see Dependencies → Integration checkpoint)
 - [ ] Issues listed under **Blocks** are notified with a comment when this issue is accepted
 - [ ] Functional check only (assets load and play in the game); no creative review: these are placeholders replaced in Phase 6.5 (#329)

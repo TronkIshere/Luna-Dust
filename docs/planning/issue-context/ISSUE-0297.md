@@ -25,16 +25,19 @@ generated: 2026-11-26
 ## B. Purpose and expected outcome
 
 - **Why it exists:** `docs/CANTO_I_PRODUCTION_SPEC.md` §6 lists the first-stage items.
-- **Expected result:** Every first-stage item has an icon that tells items apart, enough to play and test the inventory (placeholder quality).
+- **Expected result:** The inventory can be played and tested with shared placeholder icons, and every item has a detailed art spec that #331 (Phase 6.5) generates from.
 - **Contribution to the phase:** Produce the ≈1-hour Canto I on validated pack conventions plus the World Director foundation. The team owns all canonical content. Pre-production after G1 + D-34; pack-dependent work after #102.
 - **Feeds:** [#113](ISSUE-0113.md) `P6-INT-01` (integration/acceptance checkpoint).
 
 **Included**
 
-- 32×32 icons on the world grid; a 3× inspect view by integer scaling
+- One shared placeholder icon per item slot (weapon, armour, trinket, consumable, story item), reused by every item of that slot; told apart by name in the inventory
+- Each item in the rules content maps to its slot's placeholder (data mapping, no per-item art)
+- Detailed spec per item in `docs/art/specs/items.md`: subject, silhouette, materials, colours, rarity treatment, the 3× inspect view, the generation group in Phase 6.5
 
 **Excluded**
 
+- Per-item art (Phase 6.5, #331)
 - Item rules and lore (P6-RL-03)
 
 ## C. Minimum project context
@@ -84,6 +87,8 @@ Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the p
 - **Expected locations (PLANNED, illustrative until the architecture baseline #37):** `game/assets/cantos/canto_NN/`, `content/cantos/canto_NN/`.
 - **Paths named by the issue:**
   - `docs/CANTO_I_PRODUCTION_SPEC.md` — EXISTS
+  - `docs/art/specs/items.md` — PLANNED (not yet created)
+  - `docs/canon/CANTO_I_PLAN.md` — EXISTS
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
 - **Known defects / limitations:** none recorded. Add them in §M.
 
@@ -109,7 +114,7 @@ Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the p
 7. Track delivery against the confirmed budget/plan; run the content validation named in §J.
 8. Issue guidance: Product rulings and the asset plan: `docs/CANTO_I_PRODUCTION_SPEC.md`.
 9. Issue guidance: **Skills:** none (D-50: placeholder art is made without skills to save tokens). Use the pxl tool directly: draw each asset once, no polish, no revision loops.
-10. Issue guidance: Placeholder rules (D-50): simple shapes and the existing palette are enough. The asset only has to load, play and let gameplay and flow be tested. Every new manifest entry carries `"placeholder": true`.
+10. Issue guidance: Placeholder rules (D-50): one shared placeholder per function, simple shapes and the existing palette; no per-item art. The effort goes into the spec: every field filled from the Lore Bible, `docs/canon/CANTO_I_PLAN.md` and the rules content, so Phase 6.5 can generate without asking.
 11. Issue guidance: Skill rules for this phase: P6 plan §12.
 12. Run the checks in §J and `python scripts/planning/issue_context.py check --issue 297 --offline`. Build/test commands for code are defined by #5 and the phase foundations; record the exact commands you used in §M (do not invent them).
 13. Update §M (work completed, files, tests, AC status, final interfaces, downstream implications), then open the PR: `gh pr create --base master --title "[P6-ART-06] …" --body "Closes #297 …"` with AC evidence; request ≥ 1 review. Do not merge your own unreviewed PR.
@@ -119,8 +124,8 @@ Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the p
 Expectations, not permission: follow the actual repository structure if it has evolved, and record deviations in §M.
 
 - **Inspect:** this document; the prerequisite context documents in §D; the documents in §C.
-- **Create / deliver:** Item icons in the Canto I pack
-- **Modify (documentation):** none required beyond §M of this document.
+- **Create / deliver:** The shared placeholder icons and the item-to-icon mapping; `docs/art/specs/items.md` (paths: `docs/art/specs/items.md`)
+- **Modify (documentation):** `docs/art/specs/items.md` (spec for Phase 6.5).
 - **Always update:** §M of this document (`docs/planning/issue-context/ISSUE-0297.md`).
 - **Must not modify:** `docs/archive/**` (non-authoritative history); other issues' context documents, except appending an "Upstream change notice" to a downstream §M (ISSUE_CONTEXT_WORKFLOW.md); decision status in ARCHITECTURE_DECISIONS_TO_RESOLVE.md / OPEN_QUESTIONS_AND_DECISIONS.md; shared contract areas (`contracts/`, `content/schemas/`, migrations, `BlockchainPort`, world-state/event schemas) without a change note approved by their owner.
 
@@ -130,9 +135,10 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 | # | Acceptance criterion (verbatim) | Verification method | Expected evidence | Pass condition |
 |---|---|---|---|---|
-| 1 | Every item in the rules content has an icon (checklist generated from the pack) | Checklist run | Completed checklist attached (who, when, result per item) | Every checklist item passes or has an accepted, recorded exception |
-| 2 | The validator passes in CI | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
-| 3 | Every asset this issue adds carries `"placeholder": true` in `art/assets.json` | Reviewer verification | Evidence link in the issue (PR, run, document or comment) | The reviewer confirms the criterion holds exactly as worded |
+| 1 | Every item in the rules content shows its slot's placeholder icon (checklist generated from the pack) | Checklist run | Completed checklist attached (who, when, result per item) | Every checklist item passes or has an accepted, recorded exception |
+| 2 | Every item has a complete spec entry in `docs/art/specs/items.md` (script check: one entry per item ID, every field filled) | Document inspection by the reviewer | Link to the merged document section (path + heading) | The merged document contains exactly what the criterion states |
+| 3 | The validator passes in CI | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 4 | Every placeholder asset carries `"placeholder": true` in `art/assets.json` | Reviewer verification | Evidence link in the issue (PR, run, document or comment) | The reviewer confirms the criterion holds exactly as worded |
 
 ## J. Test and validation strategy
 
@@ -160,7 +166,7 @@ Synchronised from the GitHub issue:
 - [ ] Required tests and checks ran and passed (CI link), where applicable
 - [ ] Deliverables exist at the stated locations
 - [ ] Reviewed and approved by at least one person other than the author
-- [ ] Documentation updated: none
+- [ ] Documentation updated: `docs/art/specs/items.md` (spec for Phase 6.5)
 - [ ] Integration requirements satisfied (see Dependencies → Integration checkpoint)
 - [ ] Issues listed under **Blocks** are notified with a comment when this issue is accepted
 - [ ] Functional check only (assets load and play in the game); no creative review: these are placeholders replaced in Phase 6.5 (#331)

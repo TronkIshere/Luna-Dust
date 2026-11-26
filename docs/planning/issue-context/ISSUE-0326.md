@@ -38,6 +38,7 @@ generated: 2026-11-26
 - Inventory of every current asset in `art/assets.json`, sorted into groups: characters, backgrounds/scenes, props, FX/light, UI, title/emblem; for each group the generation batches (one generate/sheet/atlas per batch) and the record format for prompt, seed and parameters
 - Pixel Lab MCP: the installed server's tools and limits (canvas sizes, directions, animation, palette input) recorded from the server itself, and how each D-43 size (32×32 tiles, 32×48 map sprites, 144–160 px combat sprites, 640×272 stages, 12 px UI grid) is produced within them
 - Add `"placeholder": true` to every Phase 6 entry in `art/assets.json` and make `scripts/ci/validate_art.py` report the placeholder count
+- Fold the Phase 6 specs `docs/art/specs/skills.md`, `enemies.md` and `items.md` (from #294, #295, #297) into the inventory and the generation batches; the bible links them rather than copying them
 
 **Excluded**
 
@@ -62,28 +63,28 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
-| #294 `P6-ART-03` Canto I skill art — 47 skill icons, caster key frames and the shared VFX library | Hard dependency | Every skill shows something on screen, enough to play and test combat (placeholder quality). | [ISSUE-0294.md](ISSUE-0294.md) | OPEN |
-| #295 `P6-ART-04` Canto I enemy and boss art — 8–10 enemy types and four two-rank bosses | Hard dependency | Every Canto I enemy and boss has art that loads and plays, enough to play and test combat (placeholder quality). | [ISSUE-0295.md](ISSUE-0295.md) | OPEN |
-| #297 `P6-ART-06` Canto I item icons — 20–25 icons for the first item stage | Hard dependency | Every first-stage item has an icon that tells items apart, enough to play and test the inventory (placeholder quality). | [ISSUE-0297.md](ISSUE-0297.md) | OPEN |
+| #294 `P6-ART-03` Canto I skill art — 47 skill icons, caster key frames and the shared VFX library | Hard dependency | Combat can be played and tested with shared placeholders, and every skill has a detailed art spec that #331 (Phase 6.5) generates from. | [ISSUE-0294.md](ISSUE-0294.md) | OPEN |
+| #295 `P6-ART-04` Canto I enemy and boss art — 8–10 enemy types and four two-rank bosses | Hard dependency | Combat and the visible-foe chase can be played and tested with shared placeholders, and every enemy and boss has a detailed art spec that #329 (Phase 6.5) generates from. | [ISSUE-0295.md](ISSUE-0295.md) | OPEN |
+| #297 `P6-ART-06` Canto I item icons — 20–25 icons for the first item stage | Hard dependency | The inventory can be played and tested with shared placeholder icons, and every item has a detailed art spec that #331 (Phase 6.5) generates from. | [ISSUE-0297.md](ISSUE-0297.md) | OPEN |
 
 #### #294 `P6-ART-03`
 
 - **Why required:** Produces an output this issue builds on.
-- **Outputs needed:** Skill assets in the Canto I pack
+- **Outputs needed:** The shared placeholders and the skill-to-placeholder mapping; `docs/art/specs/skills.md`
 - **Decisions/contracts it establishes:** Final interfaces and contracts recorded in its context §M, plus its merged code.
 - **Check before starting:** #294 is CLOSED with accepted evidence; [ISSUE-0294.md](ISSUE-0294.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
 
 #### #295 `P6-ART-04`
 
 - **Why required:** Produces an output this issue builds on.
-- **Outputs needed:** Enemy and boss assets in the Canto I pack
+- **Outputs needed:** The shared placeholders and the enemy-to-placeholder mapping; `docs/art/specs/enemies.md`
 - **Decisions/contracts it establishes:** Final interfaces and contracts recorded in its context §M, plus its merged code.
 - **Check before starting:** #295 is CLOSED with accepted evidence; [ISSUE-0295.md](ISSUE-0295.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
 
 #### #297 `P6-ART-06`
 
 - **Why required:** Produces an output this issue builds on.
-- **Outputs needed:** Item icons in the Canto I pack
+- **Outputs needed:** The shared placeholder icons and the item-to-icon mapping; `docs/art/specs/items.md`
 - **Decisions/contracts it establishes:** Final interfaces and contracts recorded in its context §M, plus its merged code.
 - **Check before starting:** #297 is CLOSED with accepted evidence; [ISSUE-0297.md](ISSUE-0297.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
 
@@ -103,6 +104,7 @@ Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the p
 - **Paths named by the issue:**
   - `docs/ART_BIBLE.md` — EXISTS
   - `docs/CANTO_I_PRODUCTION_SPEC.md` — EXISTS
+  - `docs/art/specs/skills.md` — PLANNED (not yet created)
   - `docs/canon/CANTO_I_PLAN.md` — EXISTS
   - `docs/canon/LORE_BIBLE_CANTO_I.md` — EXISTS
   - `docs/planning/phases/P6_5_REFACTOR_ASSETS.md` — EXISTS

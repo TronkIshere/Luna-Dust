@@ -54,6 +54,15 @@ Native GitHub "blocked by" links are the source of truth.
 - `scripts/ci/validate_art.py` reports the placeholder count (#326). A 6.5 issue removes the flag only for assets it has replaced.
 - The gate #332 needs a count of 0.
 
+## 5a. Specs from Phase 6
+
+The open Phase 6 asset issues ship only shared placeholders, one per function. Their main output is a detailed spec that Phase 6.5 generates from:
+- #294 writes `docs/art/specs/skills.md`, which feeds #331.
+- #295 writes `docs/art/specs/enemies.md`, which feeds #329.
+- #297 writes `docs/art/specs/items.md`, which feeds #331.
+
+#326 folds these specs into the inventory and the generation batches.
+
 ## 6. Cost rules (whole phase)
 
 1. **Generate by group, never sprite by sprite.**
@@ -105,6 +114,7 @@ Native GitHub "blocked by" links are the source of truth.
    - No skills, to save tokens.
    - Each Phase 6 asset issue carries the banner "PLACEHOLDER, sẽ bị thay ở Phase 6.5".
    - Their creative review at #116 is replaced by a functional check.
+   - The open asset issues (#294, #295, #297) use one shared placeholder per function and write the detailed specs of §5a.
 2. **Phase 6.5 replaces the art** with Pixel Lab through MCP. The phase follows the issue order in §3 and the cost rules in §6.
 3. **D-45 is amended for art only.** The producer is Pixel Lab, directed by Claude from the art bible v2. Claude still drafts the text.
 
