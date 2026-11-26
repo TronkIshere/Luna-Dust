@@ -167,11 +167,11 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/298-p6-art-07`)
+- **Status:** IN PROGRESS
+- **Started:** 2026-11-26
+- **Branch:** `feature/298-p6-art-07`
 - **PR:** —
-- **Last verified commit:** —
+- **Last verified commit:** origin/master 175a19f at branch time
 - **Merged commit:** —
 - **Work completed:** —
 - **Files changed:** —
@@ -179,10 +179,10 @@ Synchronised from the GitHub issue:
 - **AC status:** 0/3 verified
 - **Final interfaces and contracts:** —
 - **Known limitations / remaining work:** —
-- **Blockers:** #292 open
+- **Blockers:** —
 - **Decisions made during execution:** —
 - **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #292 are open. Do not create a branch.
+- **Next exact action:** Draw the logo, key art, loading illustrations and UI kit in pxl; import; captures; theme.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0292.md; the documents in §C
 
 ### Upstream change notices
@@ -193,4 +193,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-26 | Started: front-end art in pxl (logo, key art, loading, UI kit). |
