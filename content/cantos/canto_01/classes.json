@@ -822,7 +822,7 @@
       "class_hp": 17,
       "speed": 4,
       "dodge": 8,
-      "starter_weapon": "core:dust_censer",
+      "starter_weapon": "core:measured_edge",
       "starter_armor": "core:dust_robes",
       "skills": [
         {
@@ -832,18 +832,28 @@
           "actor_ranks": [
             1,
             2,
-            3
+            3,
+            4
           ],
           "target_ranks": [
             1,
-            2
+            2,
+            3
           ],
-          "accuracy": 85,
+          "accuracy": 90,
           "crit": 2,
-          "percent": 75,
+          "percent": 100,
           "roll": [
             0,
             0
+          ],
+          "effects": [
+            {
+              "status_id": "stun",
+              "chance": 40,
+              "duration": 1,
+              "power": 0
+            }
           ]
         },
         {

@@ -1,0 +1,145 @@
+{
+  "agents": [
+    {
+      "agent": "novice",
+      "character_deaths": 501,
+      "deaths_by_role": {
+        "barber_surgeon": 155,
+        "dustreader": 157,
+        "knight": 165,
+        "rogue": 24
+      },
+      "deployed": 20000,
+      "endings": {
+        "desperate_retreat": 0,
+        "full_extraction": 4979,
+        "partial_extraction": 0,
+        "party_wipe": 21
+      },
+      "expeditions_with_deaths": 395,
+      "fights": 9999,
+      "gdd_11": {
+        "death_delta_from_3_percentage_points": -0.4950000000000001,
+        "death_percent_by_class": {
+          "barber_surgeon": 3.1,
+          "dustreader": 3.14,
+          "knight": 3.3,
+          "rogue": 0.48
+        },
+        "death_percent_per_character_expedition": 2.505,
+        "extraction_meets_min_75": true,
+        "extraction_percent": 99.58,
+        "median_rounds": 4,
+        "median_rounds_in_3_to_4": true,
+        "wipe_meets_max_3": true,
+        "wipe_percent": 0.42
+      },
+      "party": [
+        "knight",
+        "rogue",
+        "barber_surgeon",
+        "dustreader"
+      ],
+      "round_histogram": {
+        "1": 183,
+        "10": 18,
+        "11": 5,
+        "12": 4,
+        "13": 3,
+        "15": 1,
+        "19": 1,
+        "2": 570,
+        "3": 2102,
+        "4": 3064,
+        "5": 2462,
+        "6": 1108,
+        "7": 348,
+        "8": 93,
+        "9": 37
+      },
+      "runs": 5000,
+      "trace_digest": "a37c79344e92fe522ab68713fa7649e78259e62f6b3366959cf6c7a586addb5c"
+    },
+    {
+      "agent": "competent",
+      "character_deaths": 279,
+      "deaths_by_role": {
+        "barber_surgeon": 87,
+        "dustreader": 78,
+        "knight": 91,
+        "rogue": 23
+      },
+      "deployed": 20000,
+      "endings": {
+        "desperate_retreat": 0,
+        "full_extraction": 4981,
+        "partial_extraction": 0,
+        "party_wipe": 19
+      },
+      "expeditions_with_deaths": 185,
+      "fights": 9997,
+      "gdd_11": {
+        "death_delta_from_3_percentage_points": -1.605,
+        "death_percent_by_class": {
+          "barber_surgeon": 1.74,
+          "dustreader": 1.56,
+          "knight": 1.82,
+          "rogue": 0.46
+        },
+        "death_percent_per_character_expedition": 1.395,
+        "extraction_meets_min_75": true,
+        "extraction_percent": 99.62,
+        "median_rounds": 4,
+        "median_rounds_in_3_to_4": true,
+        "wipe_meets_max_3": true,
+        "wipe_percent": 0.38
+      },
+      "party": [
+        "knight",
+        "rogue",
+        "barber_surgeon",
+        "dustreader"
+      ],
+      "round_histogram": {
+        "1": 227,
+        "10": 22,
+        "11": 10,
+        "12": 2,
+        "13": 1,
+        "14": 1,
+        "15": 2,
+        "16": 1,
+        "18": 2,
+        "2": 503,
+        "20": 1,
+        "21": 1,
+        "3": 2005,
+        "4": 2566,
+        "5": 2378,
+        "6": 1359,
+        "7": 633,
+        "8": 217,
+        "9": 66
+      },
+      "runs": 5000,
+      "trace_digest": "60e0d6c83c090f587ac6e5b2aadfe313740d679c6faa0f122aa046487a1af0a7"
+    }
+  ],
+  "classes": "content/cantos/canto_01/classes.json",
+  "first_seed": 1,
+  "last_seed": 5000,
+  "modifier": {
+    "format": "world-modifier-v1",
+    "id": "default_light",
+    "light_decay_per_move": 4,
+    "revision": 1
+  },
+  "party": [
+    "knight",
+    "rogue",
+    "barber_surgeon",
+    "dustreader"
+  ],
+  "rules_jar_sha256": "b2eb22af3bde280d3e33ce5c880bf43777b828e37e46d475609d273649a9eded",
+  "tier": "easy"
+}

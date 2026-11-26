@@ -687,8 +687,8 @@ Card: CANTO_I_PLAN §5.6. Pose base: holy rod upright in the right hand, veiled,
 |---|---|
 | Name (EN / VI) | Holy Rod Strike / Đánh Cần Thánh |
 | Owner | Priestess |
-| Ranks | uses 1–3 · enemy 1–2 |
-| Effect | Light physical hit (75 % of the weapon). |
+| Ranks | uses 1–4 · enemy 1–3 |
+| Effect | Physical hit with the long rod; Stun (40 %). |
 | Type | melee |
 | Placeholder | icon `skill_icons.png` frame 0; pose `priestess_rig.png` frame 2; VFX `skill_vfx_hit.png` |
 | Icon subject | a short rod with a crowned head |
