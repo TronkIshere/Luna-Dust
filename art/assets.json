@@ -2173,6 +2173,253 @@
    "outline": true,
    "max_bbox_jump": 2,
    "note": "combat key frames: idle 0, idle 1, ready, hit, dodge, guard, last breath, death 0, death 1, victory"
+  },
+  {
+   "path": "game/assets/art/portraits/awakened.png",
+   "json": "game/assets/art/portraits/awakened.json",
+   "source": "art/build/characters/anims/awakened_portraits.png",
+   "source_json": "art/build/characters/anims/awakened_portraits.json",
+   "kind": "detail",
+   "cell": [
+    96,
+    96
+   ],
+   "frames": 6,
+   "note": "expression portraits, detail tier 2x: steady, strained, afraid, dying, surprised, doubtful"
+  },
+  {
+   "path": "game/assets/art/portraits/julian.png",
+   "json": "game/assets/art/portraits/julian.json",
+   "source": "art/build/characters/anims/julian_portraits.png",
+   "source_json": "art/build/characters/anims/julian_portraits.json",
+   "kind": "detail",
+   "cell": [
+    96,
+    96
+   ],
+   "frames": 6,
+   "note": "expression portraits, detail tier 2x: steady, strained, afraid, dying, surprised, doubtful"
+  },
+  {
+   "path": "game/assets/art/portraits/alice.png",
+   "json": "game/assets/art/portraits/alice.json",
+   "source": "art/build/characters/anims/alice_portraits.png",
+   "source_json": "art/build/characters/anims/alice_portraits.json",
+   "kind": "detail",
+   "cell": [
+    96,
+    96
+   ],
+   "frames": 6,
+   "note": "expression portraits, detail tier 2x: steady, strained, afraid, dying, surprised, doubtful"
+  },
+  {
+   "path": "game/assets/art/portraits/knight.png",
+   "json": "game/assets/art/portraits/knight.json",
+   "source": "art/build/characters/anims/knight_portraits.png",
+   "source_json": "art/build/characters/anims/knight_portraits.json",
+   "kind": "detail",
+   "cell": [
+    96,
+    96
+   ],
+   "frames": 4,
+   "note": "expression portraits, detail tier 2x: steady, strained, afraid, dying"
+  },
+  {
+   "path": "game/assets/art/portraits/knight_r1.png",
+   "json": "game/assets/art/portraits/knight_r1.json",
+   "source": "art/build/characters/anims/knight_r1_portraits.png",
+   "source_json": "art/build/characters/anims/knight_r1_portraits.json",
+   "kind": "detail",
+   "cell": [
+    96,
+    96
+   ],
+   "frames": 4,
+   "note": "expression portraits, detail tier 2x: steady, strained, afraid, dying"
+  },
+  {
+   "path": "game/assets/art/portraits/knight_r2.png",
+   "json": "game/assets/art/portraits/knight_r2.json",
+   "source": "art/build/characters/anims/knight_r2_portraits.png",
+   "source_json": "art/build/characters/anims/knight_r2_portraits.json",
+   "kind": "detail",
+   "cell": [
+    96,
+    96
+   ],
+   "frames": 4,
+   "note": "expression portraits, detail tier 2x: steady, strained, afraid, dying"
+  },
+  {
+   "path": "game/assets/art/portraits/rogue.png",
+   "json": "game/assets/art/portraits/rogue.json",
+   "source": "art/build/characters/anims/rogue_portraits.png",
+   "source_json": "art/build/characters/anims/rogue_portraits.json",
+   "kind": "detail",
+   "cell": [
+    96,
+    96
+   ],
+   "frames": 4,
+   "note": "expression portraits, detail tier 2x: steady, strained, afraid, dying"
+  },
+  {
+   "path": "game/assets/art/portraits/rogue_r1.png",
+   "json": "game/assets/art/portraits/rogue_r1.json",
+   "source": "art/build/characters/anims/rogue_r1_portraits.png",
+   "source_json": "art/build/characters/anims/rogue_r1_portraits.json",
+   "kind": "detail",
+   "cell": [
+    96,
+    96
+   ],
+   "frames": 4,
+   "note": "expression portraits, detail tier 2x: steady, strained, afraid, dying"
+  },
+  {
+   "path": "game/assets/art/portraits/rogue_r2.png",
+   "json": "game/assets/art/portraits/rogue_r2.json",
+   "source": "art/build/characters/anims/rogue_r2_portraits.png",
+   "source_json": "art/build/characters/anims/rogue_r2_portraits.json",
+   "kind": "detail",
+   "cell": [
+    96,
+    96
+   ],
+   "frames": 4,
+   "note": "expression portraits, detail tier 2x: steady, strained, afraid, dying"
+  },
+  {
+   "path": "game/assets/art/portraits/barber.png",
+   "json": "game/assets/art/portraits/barber.json",
+   "source": "art/build/characters/anims/barber_portraits.png",
+   "source_json": "art/build/characters/anims/barber_portraits.json",
+   "kind": "detail",
+   "cell": [
+    96,
+    96
+   ],
+   "frames": 4,
+   "note": "expression portraits, detail tier 2x: steady, strained, afraid, dying"
+  },
+  {
+   "path": "game/assets/art/portraits/barber_r1.png",
+   "json": "game/assets/art/portraits/barber_r1.json",
+   "source": "art/build/characters/anims/barber_r1_portraits.png",
+   "source_json": "art/build/characters/anims/barber_r1_portraits.json",
+   "kind": "detail",
+   "cell": [
+    96,
+    96
+   ],
+   "frames": 4,
+   "note": "expression portraits, detail tier 2x: steady, strained, afraid, dying"
+  },
+  {
+   "path": "game/assets/art/portraits/barber_r2.png",
+   "json": "game/assets/art/portraits/barber_r2.json",
+   "source": "art/build/characters/anims/barber_r2_portraits.png",
+   "source_json": "art/build/characters/anims/barber_r2_portraits.json",
+   "kind": "detail",
+   "cell": [
+    96,
+    96
+   ],
+   "frames": 4,
+   "note": "expression portraits, detail tier 2x: steady, strained, afraid, dying"
+  },
+  {
+   "path": "game/assets/art/portraits/dustreader.png",
+   "json": "game/assets/art/portraits/dustreader.json",
+   "source": "art/build/characters/anims/dustreader_portraits.png",
+   "source_json": "art/build/characters/anims/dustreader_portraits.json",
+   "kind": "detail",
+   "cell": [
+    96,
+    96
+   ],
+   "frames": 4,
+   "note": "expression portraits, detail tier 2x: steady, strained, afraid, dying"
+  },
+  {
+   "path": "game/assets/art/portraits/dustreader_r1.png",
+   "json": "game/assets/art/portraits/dustreader_r1.json",
+   "source": "art/build/characters/anims/dustreader_r1_portraits.png",
+   "source_json": "art/build/characters/anims/dustreader_r1_portraits.json",
+   "kind": "detail",
+   "cell": [
+    96,
+    96
+   ],
+   "frames": 4,
+   "note": "expression portraits, detail tier 2x: steady, strained, afraid, dying"
+  },
+  {
+   "path": "game/assets/art/portraits/dustreader_r2.png",
+   "json": "game/assets/art/portraits/dustreader_r2.json",
+   "source": "art/build/characters/anims/dustreader_r2_portraits.png",
+   "source_json": "art/build/characters/anims/dustreader_r2_portraits.json",
+   "kind": "detail",
+   "cell": [
+    96,
+    96
+   ],
+   "frames": 4,
+   "note": "expression portraits, detail tier 2x: steady, strained, afraid, dying"
+  },
+  {
+   "path": "game/assets/art/portraits/priestess.png",
+   "json": "game/assets/art/portraits/priestess.json",
+   "source": "art/build/characters/anims/priestess_portraits.png",
+   "source_json": "art/build/characters/anims/priestess_portraits.json",
+   "kind": "detail",
+   "cell": [
+    96,
+    96
+   ],
+   "frames": 4,
+   "note": "expression portraits, detail tier 2x: steady, strained, afraid, dying"
+  },
+  {
+   "path": "game/assets/art/portraits/priestess_r1.png",
+   "json": "game/assets/art/portraits/priestess_r1.json",
+   "source": "art/build/characters/anims/priestess_r1_portraits.png",
+   "source_json": "art/build/characters/anims/priestess_r1_portraits.json",
+   "kind": "detail",
+   "cell": [
+    96,
+    96
+   ],
+   "frames": 4,
+   "note": "expression portraits, detail tier 2x: steady, strained, afraid, dying"
+  },
+  {
+   "path": "game/assets/art/portraits/priestess_r2.png",
+   "json": "game/assets/art/portraits/priestess_r2.json",
+   "source": "art/build/characters/anims/priestess_r2_portraits.png",
+   "source_json": "art/build/characters/anims/priestess_r2_portraits.json",
+   "kind": "detail",
+   "cell": [
+    96,
+    96
+   ],
+   "frames": 4,
+   "note": "expression portraits, detail tier 2x: steady, strained, afraid, dying"
+  },
+  {
+   "path": "game/assets/art/portraits/merchant.png",
+   "json": "game/assets/art/portraits/merchant.json",
+   "source": "art/build/characters/anims/merchant_portraits.png",
+   "source_json": "art/build/characters/anims/merchant_portraits.json",
+   "kind": "detail",
+   "cell": [
+    96,
+    96
+   ],
+   "frames": 3,
+   "note": "expression portraits, detail tier 2x: steady, surprised, doubtful"
   }
  ]
 }

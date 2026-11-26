@@ -22,6 +22,12 @@ func _run() -> void:
 	for id in ["corwin", "marta", "ines", "odo", "pell"]:
 		_sheet(id + "_map.png", Vector2(32, 48), "keeper %s: idle" % id)
 	_sheet("awakened_wake.png", Vector2(32 * 6, 48), "the Awakened's wake-up: 6 frames")
+	# expression portraits (#296, D-47): 96x96 detail tier
+	for id in ["awakened", "julian", "alice"]:
+		_portrait(id, 6, "%s: steady, strained, afraid, dying, surprised, doubtful" % id)
+	for id in FULL.slice(3):
+		_portrait(id, 4, "%s: steady, strained, afraid, dying" % id)
+	_portrait("merchant", 3, "merchant: steady, surprised, doubtful")
 	if failures.is_empty():
 		print("characters_test: PASS")
 		quit(0)
@@ -34,6 +40,11 @@ func _run() -> void:
 func _sheet(file: String, size: Vector2, what: String) -> void:
 	var texture: Texture2D = load(ART + file)
 	_check(texture != null and texture.get_size() == size, what)
+
+
+func _portrait(id: String, frames: int, what: String) -> void:
+	var texture: Texture2D = load("res://assets/art/portraits/%s.png" % id)
+	_check(texture != null and texture.get_size() == Vector2(96 * frames, 96), "portraits " + what)
 
 
 func _check(ok: bool, what: String) -> void:

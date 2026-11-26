@@ -1,7 +1,8 @@
 extends SceneTree
 ## #293 AC 3: each character side by side in both views, at game scale (combat 80x160, exploration 32x48 shown x2).
 ## Run with the renderer: godot --path game --script res://tests/capture_characters.gd -- <existing output directory>
-## Writes characters_main.png, characters_recruits.png and characters_npcs.png (each rendered x2).
+## Writes characters_main.png, characters_recruits.png and characters_npcs.png (each rendered x2), and
+## portraits_main.png and portraits_recruits.png (#296: every expression strip at its 2x-density art size).
 
 const ART := "res://assets/art/characters/"
 const MAIN := ["awakened", "knight", "rogue", "barber", "dustreader", "priestess", "julian", "alice"]
@@ -25,6 +26,8 @@ func _capture() -> void:
 	await _pairs(MAIN, "characters_main.png")
 	await _pairs(RECRUITS, "characters_recruits.png")
 	await _npcs()
+	await _portraits(["awakened", "julian", "alice", "merchant", "knight", "rogue", "barber", "dustreader", "priestess"], "portraits_main.png")
+	await _portraits(RECRUITS, "portraits_recruits.png")
 	quit(0)
 
 
@@ -58,6 +61,21 @@ func _npcs() -> void:
 	for f in 6:
 		_frame(viewport, ART + "awakened_wake.png", f, Vector2i(32, 48), Vector2(430 + (f % 3) * 68, 20 + (f / 3) * 100), 2)
 	await _save(viewport, "characters_npcs.png")
+
+
+## Expression portraits at art size (the native detail layer): one row per character, expressions left to right.
+func _portraits(ids: Array, file: String) -> void:
+	var viewport := _viewport(Vector2i(128 + 6 * 100, 24 + ids.size() * 100))
+	var names := ["steady", "strained", "afraid", "dying", "surprised", "doubtful"]
+	for i in names.size():
+		_text(viewport, names[i], Vector2(128 + i * 100, 4))
+	for row in ids.size():
+		var sheet: Texture2D = load("res://assets/art/portraits/%s.png" % ids[row])
+		_text(viewport, ids[row], Vector2(8, 60 + row * 100))
+		for f in sheet.get_width() / 96:
+			var column: int = f if ids[row] != "merchant" else [0, 4, 5][f]
+			_frame(viewport, "res://assets/art/portraits/%s.png" % ids[row], f, Vector2i(96, 96), Vector2(128 + column * 100, 24 + row * 100), 1)
+	await _save(viewport, file, 1)
 
 
 func _viewport(size: Vector2i) -> SubViewport:
@@ -96,11 +114,12 @@ func _text(parent: Node, text: String, at: Vector2) -> void:
 	parent.add_child(label)
 
 
-func _save(viewport: SubViewport, file: String) -> void:
+func _save(viewport: SubViewport, file: String, scale := 2) -> void:
 	for i in 3:
 		await process_frame
 	await RenderingServer.frame_post_draw
 	var image := viewport.get_texture().get_image()
-	image.resize(image.get_width() * 2, image.get_height() * 2, Image.INTERPOLATE_NEAREST)
+	if scale > 1:
+		image.resize(image.get_width() * scale, image.get_height() * scale, Image.INTERPOLATE_NEAREST)
 	image.save_png(out.path_join(file))
 	viewport.queue_free()
