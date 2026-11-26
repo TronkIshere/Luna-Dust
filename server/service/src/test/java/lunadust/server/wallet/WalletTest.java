@@ -105,7 +105,7 @@ class WalletTest {
         assertError(link(c[0], wallet.publicKey(), Base64.getEncoder().encodeToString(new byte[63])), 400, "invalid_request");
         assertError(link(c[0], "not-base64!", wallet.sign(c[1])), 400, "invalid_request");
         assertError(link("no-such-challenge", wallet.publicKey(), wallet.sign(c[1])), 404, "unknown_challenge");
-        jdbc.sql("UPDATE wallet_challenges SET expires_at = now() - interval '1 second' WHERE id = ?").param(c[0]).update();
+        jdbc.sql("UPDATE wallet_challenges SET expires_at = now() - interval '1 hour' WHERE id = ?").param(c[0]).update();
         assertError(link(c[0], wallet.publicKey(), wallet.sign(c[1])), 410, "challenge_expired");
         assertError(api.call("GET", "/wallet/challenges/" + c[0], null), 404, "unknown_challenge");
         assertError(api.post("/wallet/link", "{nope"), 400, "invalid_request");

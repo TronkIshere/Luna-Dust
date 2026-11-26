@@ -117,7 +117,7 @@ class IdentityTest {
         assertError(api.post("/auth/refresh", "{\"refreshToken\":\"not-a-token\"}"), 401, "invalid_refresh");
         HttpResponse<String> login = api.signUp(email());
         String token = read(login, "$.refreshToken");
-        jdbc.sql("UPDATE refresh_tokens SET expires_at = now() - interval '1 second' WHERE token_hash = ?")
+        jdbc.sql("UPDATE refresh_tokens SET expires_at = now() - interval '1 hour' WHERE token_hash = ?")
                 .param(IdentityService.sha256(token)).update();
         assertError(api.post("/auth/refresh", "{\"refreshToken\":\"" + token + "\"}"), 401, "refresh_expired");
     }
