@@ -954,11 +954,13 @@ public final class RankedBattle {
             }
             if (skill.target() != Target.PARTY) {
                 land(before, actor, skill, chosen, target);
-                return;
+            } else {
+                for (Fighter ally : targets(before, actor, skill)) {  // one roll for the whole party, like a prayer
+                    land(before, fighters.get(actor.id()), skill, ally, fighters.get(ally.id()));
+                }
             }
-            for (Fighter ally : targets(before, actor, skill)) {  // one roll for the whole party, like a prayer
-                land(before, fighters.get(actor.id()), skill, ally, fighters.get(ally.id()));
-            }
+            if (!enemyRules.summon().isEmpty()) spawn(skill.id());  // once per skill, after every hit has landed
+            if (enemies.isTell(skill.id())) changePhase(fighters.get(actor.id()));
         }
 
         private void land(State before, Fighter actor, Skill skill, Fighter chosen, Fighter target) {
@@ -991,10 +993,8 @@ public final class RankedBattle {
             if (skill.displacement() == Displacement.ADVANCE) {
                 Fighter self = fighters.get(actor.id());
                 if (!self.dead()) rearrange(self, -1);
-            } else if (!moved.dead() && enemyRules.toFront()) arrange(front(moved));
+            } else if (!moved.dead() && enemies.rules(skill.id()).toFront()) arrange(front(moved));
             else if (!moved.dead()) displace(moved, skill.displacement());
-            if (!enemyRules.summon().isEmpty()) spawn(skill.id());
-            if (enemies.isTell(skill.id())) changePhase(fighters.get(actor.id()));
         }
 
         private List<Fighter> front(Fighter target) {

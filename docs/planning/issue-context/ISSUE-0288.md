@@ -201,12 +201,12 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN REVIEW
+- **Status:** DONE
 - **Started:** 2026-11-26
 - **Branch:** `feature/288-canto1-enemies-bosses`
-- **PR:** — (orchestrator opens it)
+- **PR:** see the closing comment on #288 (squash merge of the PR that carries this §M)
 - **Last verified commit:** branch head (rebased on origin/master `6a87d64`, after #289)
-- **Merged commit:** —
+- **Merged commit:** the squash merge of that PR into master (SHA in the closing comment on #288)
 - **Work completed:**
   - `content/cantos/canto_01/enemies.json` (`canto1-enemies-v1`): 40 enemy skills (characters.json skill format plus enemy fields), 10 enemy types and 4 two-rank bosses (p3 enemy format plus `name`, `kind`, `region`, boss `phases`, `light_hunter`), region × tier spawn tables (Ruins, Tidecaves; easy..hell) and the four boss fights. Every pack ID is a D-51 roster ID; enemy names are string IDs `canto1:enemy.<type>.name` in `game/i18n/canto1.{en,vi}.json`.
   - Loader `RankedEncounterContent.withCanto1(root)`: the p3 loader extended, not forked. It accepts namespaced IDs, reuses `CharacterRules.readSkill` (now public) and validates kinds, boss phases and tells, summons, spawn tables, boss fights and D-37 (4–5 spawnable types and 2 two-rank bosses per region). The running game stays on p3 (`load`). Activation is #114.
@@ -260,7 +260,7 @@ Synchronised from the GitHub issue:
   - #329 (Phase 6.5): art by `type_id`/`foe_type_id`, roster unchanged.
   - #109: bark or text keys can use `canto1:enemy.<type>.name`.
   - #105: Cleanse Dust (removing BLIGHT) counters the Root-Mother's Feed and the Dust-Root's Siphon.
-- **Next exact action:** orchestrator: full validate_local, review, PR.
+- **Next exact action:** none (DONE)
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; contracts/v2/README.md (#288 section); docs/planning/phases/evidence/P6_288_BOSS_SIMULATION.md
 
 ### Upstream change notices
@@ -272,3 +272,4 @@ Synchronised from the GitHub issue:
 | Date | Session summary |
 |---|---|
 | 2026-11-26 | Started; pack file, loader, enemy rules, boss phases, tests, wire type_id, win-rate report; IN REVIEW. |
+| 2026-11-27 | Orchestrator: rebased on da4f9cd (#105's prologue copy constructor now copies the enemy rules; summon and phase tell run once per skill after #105's party-target split; contract notes and canto1 tables merged), D-61, full validate_local, PR, merge. |
