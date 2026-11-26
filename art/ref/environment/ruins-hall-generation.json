@@ -1,0 +1,65 @@
+{
+  "stage": "Ruins Hall",
+  "revision": 3,
+  "runtime_art": "game/assets/art/environment/ruins_hall/",
+  "approved_combat_display_multiplier": 1.2,
+  "sources": {
+    "exploration_plate": {
+      "id": "ruins-hall-map",
+      "art_source": "host_image",
+      "model": "Codex built-in ImageGen",
+      "seed": null,
+      "estimateUsd": null,
+      "transparent_background": false,
+      "references": [
+        "docs/planning/phases/evidence/P6_ART00_room_a.png"
+      ],
+      "prompt": "Original art direction for Luna Dust, a grimdark medieval dungeon RPG. Deliberate gothic comic pixel art at game scale. Angular bevelled volumes, uneven dark charcoal ink contours, crisp square-pixel clusters, 3–4 hard values per material and selective sparse pixel engraving marks. Restrained desaturated charcoal, muted slate-teal and ash olive limestone. Material shading under quiet neutral diffuse ambient. No cast shadows, baked rim, glow, bright sources, gradients, bloom, photoreal detail, fine dithering, text, captions, frames, user interface, or characters. A few broad planes stand out at small scale. Leave walk and combat zones visually quiet and legible against dark foreground forms. Create one landscape finished game map backdrop with clean orthographic close three-quarter top-down camera, entirely uncropped single rectangular ruin room. Composition guide is the attached old map, using only its camera and rough topology. Draw a complete medieval abbey hall in overhead orthographic projection, room rectangle oriented perfectly to the screen axes, horizontal stone courses, back wall visible at the top, front wall omitted as a low cutaway, left and right walls framing the edges. Keep recognizable exit apertures at the middle left AND middle right on same horizontal axis. Main open oblong courtyard of worn large rectangular flagstones occupies middle 85 percent width and 66 percent height with uncluttered uninterrupted broad walking areas. Precisely two ruined pier bases, offset one around (31% width, 38% height), other (70% width, 65% height), each with 3-dimensional polygonal side shading and small footprints; no other objects on central floor, no stairs or large holes on traversable surfaces. One high blind lancet arch centered on distant north wall with broken masonry around it, a faint teal mineral seam on an exterior wall without glow. Near bottom edge low broken masonry silhouettes on left and right, with center open. Artwork extends to all edges, no margin or graphic border. Natural widescreen canvas as close to 16:9 as possible. Visibly pixelated tiled world, readable at 576x352 logical pixels.",
+      "sha256": "37f1d41c637cd08df1b0eaa543b50e53a283cdf1bd6d99ceac3262a85c11b2d7"
+    },
+    "foreground_sheet": {
+      "id": "ruins-hall-foreground",
+      "art_source": "host_image",
+      "model": "Codex built-in ImageGen",
+      "seed": null,
+      "estimateUsd": null,
+      "transparent_background": true,
+      "references": [],
+      "prompt": "Original art direction for Luna Dust, a grimdark medieval dungeon RPG. Deliberate gothic comic pixel art at game scale. Angular bevelled volumes, uneven dark charcoal ink contours, crisp square-pixel clusters, 3–4 hard values per material and selective sparse pixel engraving marks. Restrained desaturated charcoal, muted slate-teal and ash olive limestone. Material shading under quiet neutral diffuse ambient. No cast shadows, baked rim, glow, bright sources, gradients, bloom, photoreal detail, fine dithering, text, captions, frames, user interface, or characters. A few broad planes stand out at small scale. Leave walk and combat zones visually quiet and legible against dark foreground forms. A game foreground overlay asset sheet with EXACTLY four isolated dark stone ruin cutouts in a strict 2x2 grid on genuine transparent background, equal cells separated by ample empty gutters, no frame or shared ground plane, each silhouette fully in its cell, no cast shadows. TOP LEFT: side-on broken tall gothic arch jamb with upper fragment leaning toward the right, lower left edge stone footing, narrow width. TOP RIGHT: side-on cropped-height chunk of shattered abbey pier and wedge shaped low stones, spiky left top edge. BOTTOM LEFT: three-quarter orthographic top-down very low wedge of shattered masonry blocks and wall cap for near-left lip of a rectangular room, extends horizontally. BOTTOM RIGHT: 3/4 orthographic top-down low broken square stone wall corner and two chunky slabs for near-right room lip. Separate all four, careful alpha, no props outside, graphite almost-black outer outlines, subdued gray olive bevels and tiny sparse chips. No floor behind them. All original medieval ruin components.",
+      "sha256": "6e99ee1ea2eee80a210e4dd001368260c540fcc1eea92af859fb828294534185"
+    },
+    "combat_plate_reference": {
+      "id": "ruins-hall-combat",
+      "art_source": "host_image",
+      "model": "Codex built-in ImageGen",
+      "seed": null,
+      "estimateUsd": null,
+      "transparent_background": false,
+      "references": [
+        "game/assets/art/backdrops/ruins_hall.png",
+        "art/ref/characters/scale-comparison.png"
+      ],
+      "prompt": "Original art direction for Luna Dust, a grimdark medieval dungeon RPG. Deliberate gothic comic pixel art at game scale. Angular bevelled volumes, uneven dark charcoal ink contours, crisp square-pixel clusters, 3–4 hard values per material and selective sparse pixel engraving marks. Restrained desaturated charcoal, muted slate-teal and ash olive limestone. Material shading under quiet neutral diffuse ambient. No cast shadows, baked rim, glow, bright sources, gradients, bloom, photoreal detail, fine dithering, text, captions, frames, user interface, or characters. A few broad planes stand out at small scale. Leave walk and combat zones visually quiet and legible against dark foreground forms. Create a single widescreen side-on battle backdrop for the exact same abbey ruins. Reference one is the game's old ruins arena placement only. Reference two shows the character rendering style and dark steel values; do not depict either character. Stage is landscape, very wide 2.35:1 ideal. Extend art edge to edge. A massive asymmetrical stone arcade recedes in the top 55%; the main broken pointed arch is slightly left of center, with smaller open arches to either side, faded slate silhouettes behind those arch openings, a buttress and broken shallow stone platform on the outer edges. Long pale low-value ash-limestone flagstone floor, wall/floor seam at about 60% of image height and flat uninterrupted standing strip covering bottom 40%, pale enough for charcoal-armored characters to read. Understated engraved pixel lines, tiny rubble against FAR walls only. Nothing protrudes into the walkable floor. Head-to-toe combat figures would stand feet at 83% height. Avoid symmetry, cinematic vanishing point, torches, fire, light shafts, and near pillars that cover the center. Real game-ready pixel clusters and visual contrast using clean readable slabs and hard surface changes, not painting or microscopic noise.",
+      "sha256": "558e2ad45b40d7ef1ebd3b17c11708253373df225a568b4c9a4132338ec30a5f"
+    },
+    "combat_plate_revision": {
+      "art_source": "host_image",
+      "model": "Codex built-in ImageGen",
+      "reference": "p65-ruins-hall-review/source/ruins-hall-combat.png",
+      "prompt": "Edit the attached ORIGINAL Luna Dust Ruins Hall COMBAT BACKDROP PLATE with deliberate localized revisions. It is a game background for a 640x272 side-view combat stage. Copy its ultra-wide 2.35:1 aspect, exact eye-level side-on camera, framing, masonry palette, lower floor strip and wall-to-floor seam at 67% height. Preserve the position, relative sizes and outline of all four pointed arches, the main broken arch left of center, flank buttresses and rubbled corners. Only improve the wall and the chambers behind it. The same recognizable hall should read significantly deeper at 640x272. Give the main pointed opening THREE clearly separated stepped archivolts with large faceted stone voussoirs across the top, 8–16 game pixels of visible inner jamb return and smooth wholly dark lower reveals. Behind it, place a SECOND substantially smaller pointed arch, slightly offset right and farther back, with a few low-contrast angular pillars receding behind it. Rear masonry glimpses and silhouettes are quieter, value contrast gets lower with depth. Side doorways have visible shadowed stone thickness and different recess depths. Add a handful of large split blocks, shallow pilaster shafts, stepped bases, irregular joints and sparse clustered engraver chips where they explain three dimensional shapes. No busy marks at actor head height. Upper stone palette cold charcoal, neutral gray green and ash olive with clearly differentiated planes. Keep the main profiles and dark atmosphere. Solid hard band material shading under flat neutral ambient, with chunky hand-placed pixels, almost-black ink and no tiny alternating stipple. No baked beams, gradient fog, diffuse glow, sun, candles, fires, characters, silhouettes of people, new near foreground framing, text or UI. Keep the bottom THIRD as the existing broad low-contrast pale stone fighting floor, empty and untouched. Wall-to-floor seam must remain perfectly horizontal at the exact original location (about 67%). Preserve framing edge to edge with no borders. Output same wide landscape aspect as the source.",
+      "source_seam": 0.6691176,
+      "combat_scale_multiplier": 1.2,
+      "seed": null,
+      "estimateUsd": null,
+      "sha256": "9626163af56dbe0f7d22805e0468d605d65aa556f1648c0de1c346085b4b94e3"
+    },
+    "cloud_bank": {
+      "art_source": "host_image",
+      "model": "Codex built-in ImageGen",
+      "prompt": "A single extra-wide game layer of sparse low stratocumulus cloud strips for the dark gothic comic pixel art game Luna Dust. Genuine transparent RGBA, evenly transparent outside the paint. Pixel art native coarse crisp pixels and deliberate stair-step angular contours, 3 forms of desaturated muted slate teal and charcoal, uniformly dark, small value contrast. Render exactly two long, thin ragged horizontal wisps, one around one-third of the height and one near two-thirds, with much empty canvas above and between. Delicate long breaks in each cloud, end silhouettes taper into a few distinct clusters. The clouds belong to distant medieval night sky, no setting sunlight or glow. No moon, stars, people, text, frame, scenery, smoke columns, gradient, airbrush or haze filling the canvas. 3:1 landscape sparse flanking cloud bank overlay asset. An austere background layer, not an illustration.",
+      "seed": null,
+      "estimateUsd": null,
+      "sha256": "6b14d6b6187c5103571a1aa7ed6d8609d8fa02f42c9fcf8d1f11309bc34be775"
+    }
+  }
+}

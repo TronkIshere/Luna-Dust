@@ -6,6 +6,9 @@ signal fighter_selected(id: String)
 
 const SLOT_WIDTH := 62
 const ROW_Y := 135
+const HALL_ROW_OFFSET := 22.0
+const HALL_COMBAT_SCALE := 1.2
+const HALL_BACKDROP := preload("res://scenes/ruins_hall_combat.tscn")
 const PARTY_FRAMES := preload("res://assets/slice/scout_combat.tres")
 const ENEMY_FRAMES := preload("res://assets/slice/foe_combat.tres")
 const THEME := preload("res://assets/ui/slice_theme.tres")
@@ -27,6 +30,8 @@ var _entries: Dictionary = {}
 var _target_ids: Array = []
 var _active := ""
 var _last_view: Dictionary = {}
+var _hall_backdrop: Node2D
+var _hall_active := false
 
 
 var _ambient: CanvasModulate
@@ -56,6 +61,22 @@ func set_lighting(light: int, brightness: float) -> void:
 	_area.color = band[1]
 	_area_energy = float(band[2]) * brightness
 	_flicker = band[3]
+	_area.position.y = ROW_Y - 20.0 + (HALL_ROW_OFFSET if _hall_active else 0.0)
+
+
+func set_ruins_hall(active: bool) -> void:
+	if _hall_active == active:
+		return
+	_hall_active = active
+	if active and _hall_backdrop == null:
+		_hall_backdrop = HALL_BACKDROP.instantiate()
+		_hall_backdrop.position.y = -10.0
+		add_child(_hall_backdrop)
+	if _hall_backdrop != null:
+		_hall_backdrop.visible = active
+	for entry: Dictionary in _entries.values():
+		_update_entry(entry)
+	queue_redraw()
 
 
 func ambient_color() -> Color:
@@ -247,10 +268,13 @@ func _update_entry(entry: Dictionary) -> void:
 	var fighter: Dictionary = entry["data"]
 	var width := float(SLOT_WIDTH) + (int(fighter["rank_size"]) - 1) * 68.0
 	entry["root"].position = footprint_center(fighter["side"], int(fighter["rank"]), int(fighter["rank_size"]))
+	if _hall_active:
+		entry["root"].position.y += HALL_ROW_OFFSET
 	var sprite: AnimatedSprite2D = entry["sprite"]
 	var slot_scale := 0.68 if int(fighter["rank_size"]) == 1 else 1.02
 	if CharacterArt.is_combat_art(sprite):
-		CharacterArt.place_combat(sprite, 90.0 * slot_scale, 34.0)
+		var height := 90.0 * slot_scale * (HALL_COMBAT_SCALE if _hall_active else 1.0)
+		CharacterArt.place_combat(sprite, height, 34.0)
 	else:
 		sprite.scale = Vector2.ONE * slot_scale
 	if fighter["side"] == "enemy":
@@ -305,6 +329,9 @@ func _place_label(label: Label, width: float, y: float) -> void:
 
 
 func _draw() -> void:
+	if _hall_active:
+		draw_rect(Rect2(-14, 262, 668, 112), Color("#191622"))
+		return
 	draw_rect(Rect2(-14, -14, 668, 388), Color("#191622"))
 	draw_rect(Rect2(-14, 148, 668, 230), Color("#24212b"))
 	for side: String in ["party", "enemy"]:

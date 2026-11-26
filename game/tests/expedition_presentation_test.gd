@@ -52,6 +52,17 @@ func run() -> void:
 		"The expedition projection draws the Knight when he leads the party")
 	check(room.present(view) == OK and room.sprite.sprite_frames != CharacterArt.KNIGHT_MAP,
 		"A different expedition leader restores the legacy sprite")
+	var hall := view.duplicate(true)
+	hall["expedition"]["room_template"] = "hall"
+	hall["exits"] = ["west", "east"]
+	check(room.present(hall) == OK and room.get_node("RuinsHallMap").visible
+		and room._can_walk(Vector2(24, 88)) and room._can_walk(Vector2(264, 88)),
+		"Expedition Hall uses the plate with both drawn exits reachable")
+	check(room.camera.position == Vector2(232, 88), "Both Hall exits are framed left of the inventory panel")
+	hall["exits"] = ["north", "east"]
+	check(room.present(hall) == OK and not room.get_node("RuinsHallMap").visible and room.tiles.visible,
+		"Expedition Hall with a north exit keeps its matching modular layout")
+	check(room.present(view) == OK, "Restore the expedition fixture after the Hall checks")
 	var pack_slots := hud.get_node_or_null("%PackSlots") as Control
 	var meal := hud.get_node_or_null("%Meal") as Label
 	var meal_before := meal.text if meal != null else ""

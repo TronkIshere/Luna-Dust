@@ -33,10 +33,16 @@ func _run() -> void:
 	await run_direction("walk_right", 0.1)
 	check(commands.size() == 1, "A rejected doorway is latched until the player leaves")
 	check(room.present(VIEW_HALL) == OK, "Authoritative response loads Hall")
+	check(room.is_ruins_hall() and room.get_node("RuinsHallMap").visible and not room.tiles.visible,
+		"Hall with east and west exits draws the approved layered map")
+	check(not room._can_walk(Vector2(89, 81)) and not room._can_walk(Vector2(197, 123))
+		and not room._can_walk(Vector2(135, 24)) and not room._can_walk(Vector2(233, 163))
+		and room._can_walk(Vector2(135, 88)), "Hall collision follows pillar bases, rear wall and foreground masonry")
 	await run_direction("walk_right")
 	check(commands.size() == 2 and commands[1].get("exit_id") == "east", "Hall emits one move to the crypt")
 
 	check(room.present(VIEW_CRYPT) == OK, "Authoritative response loads Crypt")
+	check(not room.is_ruins_hall() and room.tiles.visible, "Other rooms keep their own layout and visuals")
 	check(room.ambient.color.r < dim.r, "The crypt is darker than the ordinary room")
 	await run_direction("walk_left")
 	check(commands.size() == 3 and commands[2].get("exit_id") == "west", "Crypt emits one move back")

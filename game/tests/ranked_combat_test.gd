@@ -36,6 +36,27 @@ func _run() -> void:
 	}
 	check(arena.present(view) == OK, "Each side can render three units filling four rank slots")
 	check(arena.sprites().size() == 6, "Each two-slot combatant is one sprite with one identity")
+	var knight := arena.sprites()["knight_1"]
+	var base_scale := knight.scale.x
+	arena.set_ruins_hall(true)
+	var hall := arena.get_node("RuinsHallCombat") as Node2D
+	var sky := hall.get_node("SkyWeather")
+	var foot := arena.unit_position("knight_1").y + (knight.offset.y + 116.0) * knight.scale.y
+	check(hall.visible and is_equal_approx(knight.scale.x, base_scale * 1.2)
+		and foot > hall.position.y + 182.0 and foot < 220.0,
+		"Ruins Hall displays the approved combat art at 1.2x with feet on the floor and above the HUD")
+	check(sky._stars.size() >= 25 and sky.get_child_count() == 1 and hall.has_node("Fireflies"),
+		"Ruins Hall combat loads stars, moving clouds and a separate firefly layer")
+	var reduced: bool = GameSettings.value("flicker_reduction")
+	GameSettings.set_value("flicker_reduction", true, false)
+	check(not sky.is_processing(), "Reduced flicker freezes Ruins Hall weather effects")
+	GameSettings.set_value("flicker_reduction", false, false)
+	var elapsed: float = sky.elapsed
+	await create_timer(0.05).timeout
+	check(sky.elapsed > elapsed, "Ruins Hall weather advances during combat")
+	GameSettings.set_value("flicker_reduction", reduced, false)
+	arena.set_ruins_hall(false)
+	check(not hall.visible and is_equal_approx(knight.scale.x, base_scale), "Leaving the Hall restores standard arena art and scale")
 	var knight_before := arena.unit_position("knight_1")
 	var enemy_before := arena.unit_position("foe_warden")
 	check(knight_before.x == (RankedArena.rank_x("party", 1) + RankedArena.rank_x("party", 2)) * 0.5

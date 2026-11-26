@@ -3,6 +3,48 @@
  "note": "Built by python tools/art/build.py; validated by scripts/ci/validate_art.py",
  "assets": [
   {
+   "path": "game/assets/art/environment/ruins_hall/map/background.png",
+   "kind": "scene",
+   "cell": [576, 352],
+   "frames": 1
+  },
+  {
+   "path": "game/assets/art/environment/ruins_hall/map/flagstones.png",
+   "kind": "scene",
+   "cell": [576, 352],
+   "frames": 1
+  },
+  {
+   "path": "game/assets/art/environment/ruins_hall/map/foreground.png",
+   "kind": "scene",
+   "cell": [576, 352],
+   "frames": 1
+  },
+  {
+   "path": "game/assets/art/environment/ruins_hall/combat/far_wall.png",
+   "kind": "scene",
+   "cell": [640, 272],
+   "frames": 1
+  },
+  {
+   "path": "game/assets/art/environment/ruins_hall/combat/mid_props.png",
+   "kind": "scene",
+   "cell": [640, 272],
+   "frames": 1
+  },
+  {
+   "path": "game/assets/art/environment/ruins_hall/combat/floor_strip.png",
+   "kind": "scene",
+   "cell": [640, 272],
+   "frames": 1
+  },
+  {
+   "path": "game/assets/art/environment/ruins_hall/combat/foreground_frame.png",
+   "kind": "scene",
+   "cell": [640, 272],
+   "frames": 1
+  },
+  {
    "path": "game/assets/art/slice/knight_map.png",
    "json": "game/assets/art/slice/knight_map.json",
    "source": "art/build/slice/knight_map.png",

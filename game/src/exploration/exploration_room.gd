@@ -16,6 +16,13 @@ const LAYOUT_PATH := "res://assets/maps/slice_rooms.json"
 const PROJECTION := preload("res://src/exploration/exploration_projection.gd")
 const FOG_SHADER := preload("res://src/exploration/room_fog.gdshader")
 const FOE_MAP := preload("res://assets/slice/foe_map.tres")
+const RUINS_HALL_MAP := preload("res://scenes/ruins_hall_map.tscn")
+# Bounds and ground-level footprints in the existing 288×176 room coordinates.
+const HALL_FLOOR := Rect2(12, 40, 264, 129)
+const HALL_BLOCKS := [
+	Rect2(80, 77, 18, 7), Rect2(187, 117, 19, 12),
+	Rect2(12, 155, 52, 14), Rect2(225, 151, 51, 18),
+]
 const OPPOSITE := {"north": "south", "south": "north", "east": "west", "west": "east"}
 const INWARD := {"north": Vector2i(0, 1), "south": Vector2i(0, -1), "east": Vector2i(-1, 0), "west": Vector2i(1, 0)}
 # Ambient, local lantern energy, fog radius in pixels, fog opacity.
@@ -54,6 +61,7 @@ var _fog_material := ShaderMaterial.new()
 var _legacy_frames: SpriteFrames
 var _approved_map := false
 var _walk_clip := &"walk_S"
+var _hall_art: Node2D
 
 
 func _ready() -> void:
@@ -62,6 +70,10 @@ func _ready() -> void:
 	if parsed is Dictionary:
 		_layouts = parsed
 	tiles.tile_set = _build_tiles()
+	_hall_art = RUINS_HALL_MAP.instantiate()
+	_hall_art.hide()
+	add_child(_hall_art)
+	move_child(_hall_art, player.get_index())
 	_fog_material.shader = FOG_SHADER
 	fog.material = _fog_material
 	# The room's unresolved encounter, drawn above the fog so "Engage" always has a visible foe.
@@ -89,6 +101,7 @@ func present(view: Dictionary) -> Error:
 			return ERR_INVALID_DATA
 	_available = view["exits"].duplicate()
 	_pending = false
+	_show_hall_art(room_id, view["exits"])
 	if _room_id == room_id and _light_band.is_empty():
 		return OK
 	_light_band = ""
@@ -110,11 +123,16 @@ func display_light_band() -> String:
 	return _light_band
 
 
+func is_ruins_hall() -> bool:
+	return (_template if not _template.is_empty() else _room_id) == "hall"
+
+
 func _present_expedition(room_id: String, exits: Array, data: Dictionary) -> Error:
 	var room := _projected_layout(data["room_template"], exits)
 	if room.is_empty():
 		return ERR_DOES_NOT_EXIST
 	set_map_character(data["party"][0]["id"])
+	_show_hall_art(data["room_template"], exits)
 	var entered: bool = _room_id != room_id or _light_band.is_empty() or _template != data["room_template"]
 	if entered or _doors != room["doors"]:
 		_rows = room["rows"]
@@ -186,6 +204,7 @@ func reset_room() -> void:
 	_last_door = ""
 	_exited = ""
 	_foe.hide()
+	_show_hall_art("", [])
 	_available.clear()
 	_pending = false
 	set_map_character("")
@@ -297,6 +316,13 @@ func _repaint() -> void:
 func _can_walk(at: Vector2) -> bool:
 	for corner: Vector2 in [Vector2(-4, -4), Vector2(-4, 4), Vector2(4, -4), Vector2(4, 4)]:
 		var position_px := at + corner
+		if _hall_art.visible:
+			if not HALL_FLOOR.has_point(position_px):
+				return false
+			for block: Rect2 in HALL_BLOCKS:
+				if block.has_point(position_px):
+					return false
+			continue
 		var cell := Vector2i(floori(position_px.x / TILE), floori(position_px.y / TILE))
 		if cell.y < 0 or cell.y >= _rows.size():
 			return false
@@ -304,6 +330,13 @@ func _can_walk(at: Vector2) -> bool:
 		if cell.x < 0 or cell.x >= row.length() or row[cell.x] not in [".", "+"]:
 			return false
 	return true
+
+
+func _show_hall_art(template: String, exits: Array) -> void:
+	# The approved painting has doors at the west and east only.
+	var use_art := template == "hall" and exits.size() == 2 and "east" in exits and "west" in exits
+	_hall_art.visible = use_art
+	tiles.visible = not use_art
 
 
 func _check_door() -> void:
@@ -323,9 +356,13 @@ func _check_door() -> void:
 
 
 func _update_camera() -> void:
-	camera.position = player.position.round()
+	if _hall_art.visible:
+		# Keep both exits on screen, to the left of the Expedition inventory panel.
+		camera.position = Vector2(232 if not _light_band.is_empty() else 144, 88)
+	else:
+		camera.position = player.position.round()
 	if not _light_band.is_empty():
-		_fog_material.set_shader_parameter("lantern_position", camera.position)
+		_fog_material.set_shader_parameter("lantern_position", player.position.round())
 
 
 func _update_light() -> void:
