@@ -57,15 +57,7 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
-| #289 `P6-RL-03` Canto I items and equipment with lore text — 20–25 items, schema lore field, pack validation | Hard dependency | The first item set is playable, tradeable where eligible, and shows its lore. | [ISSUE-0289.md](ISSUE-0289.md) | OPEN |
 | #292 `P6-ART-00` Canto I art bible, pxl toolchain, asset validator and style slice | Hard dependency | A proven pipeline and an approved look before any mass production. | [ISSUE-0292.md](ISSUE-0292.md) | CLOSED |
-
-#### #289 `P6-RL-03`
-
-- **Why required:** Produces an output this issue builds on.
-- **Outputs needed:** Item content and schema change, with migration notes
-- **Decisions/contracts it establishes:** Final interfaces and contracts recorded in its context §M, plus its merged code.
-- **Check before starting:** #289 is CLOSED with accepted evidence; [ISSUE-0289.md](ISSUE-0289.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
 
 #### #292 `P6-ART-00`
 
@@ -89,6 +81,7 @@ Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the p
   - `docs/CANTO_I_PRODUCTION_SPEC.md` — EXISTS
   - `docs/art/specs/items.md` — PLANNED (not yet created)
   - `docs/canon/CANTO_I_PLAN.md` — EXISTS
+  - `game/assets/art/items/item_art.json` — PLANNED (not yet created)
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
 - **Known defects / limitations:** none recorded. Add them in §M.
 
@@ -150,12 +143,12 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#289](ISSUE-0289.md) `P6-RL-03` (OPEN), [#292](ISSUE-0292.md) `P6-ART-00` (CLOSED)
+- **Hard blockers:** [#292](ISSUE-0292.md) `P6-ART-00` (CLOSED)
 - **Soft dependencies:** none
 - **Can run in parallel with:** —
 - **Integration point:** [#113](ISSUE-0113.md) `P6-INT-01`
 - **Downstream consumers (wait for this issue):** [#113](ISSUE-0113.md) `P6-INT-01`, [#326](ISSUE-0326.md) `P65-ART-01`
-- **Readiness at generation:** NOT READY — 1 hard prerequisite(s) open: #289.
+- **Readiness at generation:** all hard prerequisites closed — confirm acceptance, then Ready.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done
@@ -176,9 +169,9 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/297-p6-art-06`)
+- **Status:** IN PROGRESS
+- **Started:** 2026-11-26
+- **Branch:** `feature/297-p6-art-06`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
@@ -188,10 +181,10 @@ Synchronised from the GitHub issue:
 - **AC status:** 0/2 verified
 - **Final interfaces and contracts:** —
 - **Known limitations / remaining work:** —
-- **Blockers:** #289 open, #292 open
+- **Blockers:** none (#292 closed; #289 is a soft dependency under D-51)
 - **Decisions made during execution:** —
 - **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #289, #292 are open. Do not create a branch.
+- **Next exact action:** Draw the shared item-slot icons, write the mapping and `docs/art/specs/items.md`.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0289.md, ISSUE-0292.md; the documents in §C
 
 ### Upstream change notices
