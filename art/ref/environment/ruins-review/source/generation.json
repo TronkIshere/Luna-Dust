@@ -1,0 +1,68 @@
+[
+  {
+    "id": "collapsed-corridor",
+    "source": "source/collapsed-corridor.png",
+    "art_source": "host_image",
+    "model": "Codex built-in ImageGen",
+    "prompt": "Original Luna Dust art. Match the two supplied art direction references, Ruins Hall combat and exploration respectively. Medieval dark fantasy gothic COMIC PIXEL ART with coarse deliberate square pixel clusters, angular stone volumes, crisp nearly black contours, sparse engraving chips, muted charcoal, ash olive gray and slate teal. Neutral material shading, hard stepped values, no baked cast shadows, rays, emissive glow or gradient. No characters, enemies, UI, writing, labels, graphic border or symbols resembling text. Respect empty traversable paths and clean stance spaces. Location: Collapsed medieval abbey passage. A diagonal slump of rubble eats one outer flank, while an uninterrupted narrow route through still connects the west and east sides. Jagged fallen lintel, broken offset alcoves, three levels of stone occlusion. Arena behind the actors is fractured perpendicular masonry, a receding side passage and shadowy unlit wall holes, a solid unbroken standing strip. Create an exact GAME ART SHEET with TWO stacked EDGE-TO-EDGE RECTANGULAR PANELS of equal height divided at precisely 50 percent of the canvas. No gutter or blank rows. Full canvas is landscape about 1.7:1. TOP HALF: side-on 2D turn-based arena plate viewed straight on, horizontally aligned floor-to-wall seam at 66 percent of the top panel with an empty forward floor for actors; complex but readable architecture receding in the upper part. BOTTOM HALF: entirely separate straight overhead orthographic three-quarter exploration map of the same location, x and y axes parallel to canvas edges. Readable room boundary and traversable flagstone floor at the center, far wall toward top, low obstructive rubble only at outer margins and distinct openings. Fill the full bottom panel, do not leak anything across the precise horizontal center line. Each panel is an independent game asset, full-bleed, each clearly distinct without any text.",
+    "seed": null,
+    "estimateUsd": null,
+    "visual_reference": "Ruins Hall v3",
+    "sha256": "153b93d6d2e96d225b22f693301536fafbfef821b207fddcf8955a0f0f6fb502"
+  },
+  {
+    "id": "ruins-shrine",
+    "source": "source/ruins-shrine.png",
+    "art_source": "host_image",
+    "model": "Codex built-in ImageGen",
+    "prompt": "Original Luna Dust art. Match the two supplied art direction references, Ruins Hall combat and exploration respectively. Medieval dark fantasy gothic COMIC PIXEL ART with coarse deliberate square pixel clusters, angular stone volumes, crisp nearly black contours, sparse engraving chips, muted charcoal, ash olive gray and slate teal. Neutral material shading, hard stepped values, no baked cast shadows, rays, emissive glow or gradient. No characters, enemies, UI, writing, labels, graphic border or symbols resembling text. Respect empty traversable paths and clean stance spaces. Location: Fallen chapel shrine. Low broken altar and two asymmetrical worn reliquary plinths tucked toward the back; one carved circular stone recess, fragmented columns, quiet acanthus ash reliefs, tiny dormant roots in joints. Map has a clear center aisle around the recessed shrine and a side route. Combat has the altar against the middle wall behind the actor plane, grounded blocky surfaces, depth through recesses. Create an exact GAME ART SHEET with TWO stacked EDGE-TO-EDGE RECTANGULAR PANELS of equal height divided at precisely 50 percent of the canvas. No gutter or blank rows. Full canvas is landscape about 1.7:1. TOP HALF: side-on 2D turn-based arena plate viewed straight on, horizontally aligned floor-to-wall seam at 66 percent of the top panel with an empty forward floor for actors; complex but readable architecture receding in the upper part. BOTTOM HALF: entirely separate straight overhead orthographic three-quarter exploration map of the same location, x and y axes parallel to canvas edges. Readable room boundary and traversable flagstone floor at the center, far wall toward top, low obstructive rubble only at outer margins and distinct openings. Fill the full bottom panel, do not leak anything across the precise horizontal center line. Each panel is an independent game asset, full-bleed, each clearly distinct without any text.",
+    "seed": null,
+    "estimateUsd": null,
+    "visual_reference": "Ruins Hall v3",
+    "sha256": "0f99e032b56db3b13755a51f0329da39dcd020256ab099f62de7af36475337c6"
+  },
+  {
+    "id": "ossuary-well",
+    "source": "source/ossuary-well.png",
+    "art_source": "host_image",
+    "model": "Codex built-in ImageGen",
+    "prompt": "Original Luna Dust art. Match the two supplied art direction references, Ruins Hall combat and exploration respectively. Medieval dark fantasy gothic COMIC PIXEL ART with coarse deliberate square pixel clusters, angular stone volumes, crisp nearly black contours, sparse engraving chips, muted charcoal, ash olive gray and slate teal. Neutral material shading, hard stepped values, no baked cast shadows, rays, emissive glow or gradient. No characters, enemies, UI, writing, labels, graphic border or symbols resembling text. Respect empty traversable paths and clean stance spaces. Location: Root-Mother's ossuary well. Ancient rectangular ossuary built from huge dark blocks, with a large unmistakable circular dry well and polygonal rim, recessed bone niches and a few thick dead root masses. Gothic, stark, non-graphic. Keep the well as a clearly separated obstacle on the map toward the back center with passage round both sides. Combat well stands behind the actor line, quiet unoccupied slate stone fighting floor in front, dramatic receding arches. Create an exact GAME ART SHEET with TWO stacked EDGE-TO-EDGE RECTANGULAR PANELS of equal height divided at precisely 50 percent of the canvas. No gutter or blank rows. Full canvas is landscape about 1.7:1. TOP HALF: side-on 2D turn-based arena plate viewed straight on, horizontally aligned floor-to-wall seam at 66 percent of the top panel with an empty forward floor for actors; complex but readable architecture receding in the upper part. BOTTOM HALF: entirely separate straight overhead orthographic three-quarter exploration map of the same location, x and y axes parallel to canvas edges. Readable room boundary and traversable flagstone floor at the center, far wall toward top, low obstructive rubble only at outer margins and distinct openings. Fill the full bottom panel, do not leak anything across the precise horizontal center line. Each panel is an independent game asset, full-bleed, each clearly distinct without any text.",
+    "seed": null,
+    "estimateUsd": null,
+    "visual_reference": "Ruins Hall v3",
+    "sha256": "fb048d15582dea356cae385dbbf0387c77826301c7bfe3bdeed6519689b3604d"
+  },
+  {
+    "id": "moonwatch-temple",
+    "source": "source/moonwatch-temple.png",
+    "art_source": "host_image",
+    "model": "Codex built-in ImageGen",
+    "prompt": "Original Luna Dust art. Match the two supplied art direction references, Ruins Hall combat and exploration respectively. Medieval dark fantasy gothic COMIC PIXEL ART with coarse deliberate square pixel clusters, angular stone volumes, crisp nearly black contours, sparse engraving chips, muted charcoal, ash olive gray and slate teal. Neutral material shading, hard stepped values, no baked cast shadows, rays, emissive glow or gradient. No characters, enemies, UI, writing, labels, graphic border or symbols resembling text. Respect empty traversable paths and clean stance spaces. Location: Temple of the extinct Moonwatch. Deep ribbed stone altar arcade, ringed oculus that frames a sliver of midnight sky, inert moon dial engraved with simple concentric marks, a pair of broken ancient stone observation instruments to one side and one old chain anchor. Distinct architecture from Hall. Map floor below and around the dial is traversable, ensure main path clear. Combat dial and instruments are set in a back tier and frame the fighters, an uninterrupted flat standing strip across the full width. Create an exact GAME ART SHEET with TWO stacked EDGE-TO-EDGE RECTANGULAR PANELS of equal height divided at precisely 50 percent of the canvas. No gutter or blank rows. Full canvas is landscape about 1.7:1. TOP HALF: side-on 2D turn-based arena plate viewed straight on, horizontally aligned floor-to-wall seam at 66 percent of the top panel with an empty forward floor for actors; complex but readable architecture receding in the upper part. BOTTOM HALF: entirely separate straight overhead orthographic three-quarter exploration map of the same location, x and y axes parallel to canvas edges. Readable room boundary and traversable flagstone floor at the center, far wall toward top, low obstructive rubble only at outer margins and distinct openings. Fill the full bottom panel, do not leak anything across the precise horizontal center line. Each panel is an independent game asset, full-bleed, each clearly distinct without any text.",
+    "seed": null,
+    "estimateUsd": null,
+    "visual_reference": "Ruins Hall v3",
+    "sha256": "41db8e2c29574a5ed87cea91c7e9f2e5f337f42809dae36ae01dc6c2327c9cd6"
+  },
+  {
+    "id": "prologue-ruin",
+    "source": "source/prologue-ruin.png",
+    "art_source": "host_image",
+    "model": "Codex built-in ImageGen",
+    "prompt": "Original Luna Dust art. Match the two supplied art direction references, Ruins Hall combat and exploration respectively. Medieval dark fantasy gothic COMIC PIXEL ART with coarse deliberate square pixel clusters, angular stone volumes, crisp nearly black contours, sparse engraving chips, muted charcoal, ash olive gray and slate teal. Neutral material shading, hard stepped values, no baked cast shadows, rays, emissive glow or gradient. No characters, enemies, UI, writing, labels, graphic border or symbols resembling text. Respect empty traversable paths and clean stance spaces. Location: Ruined abbey's seaward edge where the Awakened begins. Short broken seawall, collapsed stone portal and layered open view toward distant dark sea and cliff, eroded rain-worn flagstones and very restrained trace of pale mineral without glow. Map has a safe visible rectangular courtyard walkway, rock boundaries and a clear opening on the landward side. Side-view battle backdrop keeps the seaward silhouette in the far layer and a quiet level stone standing strip. Create an exact GAME ART SHEET with TWO stacked EDGE-TO-EDGE RECTANGULAR PANELS of equal height divided at precisely 50 percent of the canvas. No gutter or blank rows. Full canvas is landscape about 1.7:1. TOP HALF: side-on 2D turn-based arena plate viewed straight on, horizontally aligned floor-to-wall seam at 66 percent of the top panel with an empty forward floor for actors; complex but readable architecture receding in the upper part. BOTTOM HALF: entirely separate straight overhead orthographic three-quarter exploration map of the same location, x and y axes parallel to canvas edges. Readable room boundary and traversable flagstone floor at the center, far wall toward top, low obstructive rubble only at outer margins and distinct openings. Fill the full bottom panel, do not leak anything across the precise horizontal center line. Each panel is an independent game asset, full-bleed, each clearly distinct without any text.",
+    "seed": null,
+    "estimateUsd": null,
+    "visual_reference": "Ruins Hall v3",
+    "sha256": "6577c95107959e241638ed5b52e9939150c94b269eb31dde40f1f964d4ed8931"
+  },
+  {
+    "id": "ruins-tiles",
+    "source": "source/ruins-tiles.png",
+    "art_source": "host_image",
+    "model": "Codex built-in ImageGen",
+    "prompt": "Luna Dust authentic 2D dark fantasy gothic comic pixel art Ruins tile swatch sheet. Exactly 5 columns by 4 rows of equal square cells. Entire 5:4 canvas committed to that grid. No borders, no lettering, no gutters; image should be as close as possible to 5:4. Orthographic floor and modular wall game tiles, neutral ambient, palette muted ash olive gray, slate teal and gray-black ink. Each cell drawn in chunky pixel clusters, no gradients, bloom, cast shadows or anti-aliasing. Stone treatment and palette must match the Ruins Hall exploration art reference. Grid ordering exact, left to right: row 1 four mild variations of empty repeating horizontal flagstone paving and one cracked flagstone variation. Row 2 rubble detail paving, broad wall cap seen from above, wall face dark blocks, wall face damaged masonry, wall face worn ornament. Row 3 pre-event engraved wall center piece with no lettering, open rectangular doorway threshold seen from close three-quarter top-down, outer corner left, outer corner right, inner corner left. Row 4 inner corner right, broken rounded corner, pillar cap top-down, pillar foot frontal beveled, wall foot edge straight horizontal. Basic floors match each other at edges and use sparse fine thin grout. All assets original and matched to one tile scale. Grout lines and bevels are structural, no cell divider lines. Surface-only artwork swatch without characters or signage.",
+    "seed": null,
+    "estimateUsd": null,
+    "visual_reference": "Ruins Hall v3",
+    "sha256": "6030194f1d17852ea778305b6a7799abbbf21c0e73950dd10c2944c350dae164"
+  }
+]
