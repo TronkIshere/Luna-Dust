@@ -1,30 +1,20 @@
 {
- "format": "luna-narrative-v1",
- "note": "Flags the narrative reads (requires, done_when) or requests (emits), beyond the prologue flags of triggers.json (#106). Triggers and rules set them; dialogue only requests them (R-6 §3).",
- "flags": {
-  "FLAG_RUINS_OPEN": "B16: First Ruins contract taken at the board",
-  "FLAG_RUINS_EXTRACTED": "B17: First extraction from the Ancient Ruins",
-  "FLAG_FIRST_DEATH": "B18: The company's first recruit died (memorial entry)",
-  "FLAG_DEBT_PAID": "B18: ITM_015 cleared at the merchant",
-  "FLAG_ROOT_MOTHER_DOWN": "B20: Root-Mother defeated",
-  "FLAG_MOONWATCH_FOUND": "B21: Moonwatch temple reached",
-  "FLAG_MOONWATCH_DOWN": "B22: Moonwatch Beast defeated; the Ruins arc ends",
-  "FLAG_TIDECAVES_OPEN": "B23: Tidecaves contract posted and taken",
-  "FLAG_MATRIARCH_DOWN": "B26: Tide-Eye Matriarch defeated",
-  "FLAG_GROTTO_REACHED": "B27: Grotto approach reached",
-  "FLAG_TIDEWARDEN_DOWN": "B28: Tidewarden stilled or killed (either ending)",
-  "FLAG_TIDEWARDEN_STILLED": "B28: Tidewarden stilled, not killed (Chronicle records which)",
-  "FLAG_NICHE_FOUND": "B29: The niche under the cliff seen",
-  "FLAG_CANTO_COMPLETE": "B30: Back at the Sanctuary after the ending",
-  "FLAG_WOKE": "B01: T01 wake scene ends",
-  "FLAG_GEAR": "B02: sword equipped",
-  "FLAG_MET_PAIR": "B05: dialogue A ends",
-  "FLAG_B1_DONE": "B06: battle 1 won",
-  "FLAG_B2_DONE": "B08: battle 2 won",
-  "FLAG_SHARD": "B09: armour shard received",
-  "FLAG_B3_DONE": "B10: battle 3 won",
-  "FLAG_MERCHANT": "B13: credit taken at Z3",
-  "FLAG_FIRE_LIT": "B15: fireplace lit",
-  "FLAG_GUILD_NAMED": "B15: guild name confirmed"
- }
+  "format": "luna-narrative-v1",
+  "note": "Flags the narrative reads (requires, done_when) or requests (emits), beyond the prologue flags of triggers.json (#106). Triggers and rules set them; dialogue only requests them (R-6 §3).",
+  "flags": {
+    "FLAG_RUINS_OPEN": "B16: First Ruins contract taken at the board",
+    "FLAG_RUINS_EXTRACTED": "B17: First extraction from the Ancient Ruins",
+    "FLAG_FIRST_DEATH": "B18: The company's first recruit died (memorial entry)",
+    "FLAG_DEBT_PAID": "B18: ITM_015 cleared at the merchant",
+    "FLAG_ROOT_MOTHER_DOWN": "B20: Root-Mother defeated",
+    "FLAG_MOONWATCH_FOUND": "B21: Moonwatch temple reached",
+    "FLAG_MOONWATCH_DOWN": "B22: Moonwatch Beast defeated; the Ruins arc ends",
+    "FLAG_TIDECAVES_OPEN": "B23: Tidecaves contract posted and taken",
+    "FLAG_MATRIARCH_DOWN": "B26: Tide-Eye Matriarch defeated",
+    "FLAG_GROTTO_REACHED": "B27: Grotto approach reached",
+    "FLAG_TIDEWARDEN_DOWN": "B28: Tidewarden stilled or killed (either ending)",
+    "FLAG_TIDEWARDEN_STILLED": "B28: Tidewarden stilled, not killed (Chronicle records which)",
+    "FLAG_NICHE_FOUND": "B29: The niche under the cliff seen",
+    "FLAG_CANTO_COMPLETE": "B30: Back at the Sanctuary after the ending"
+  }
 }
