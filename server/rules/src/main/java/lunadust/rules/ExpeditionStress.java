@@ -28,4 +28,7 @@ public interface ExpeditionStress {
     Effect apply(Frame frame, Source source);
 
     default int checkModifier(String memberId) { return 0; }
+
+    /** The member's current stress, read by the Tidewarden heart (#288). */
+    default int stress(String memberId) { return 0; }
 }

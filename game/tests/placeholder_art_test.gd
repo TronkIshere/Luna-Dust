@@ -55,10 +55,11 @@ func _enemies() -> void:
 		var boss := PlaceholderArt.is_boss(id)
 		var combat := PlaceholderArt.enemy_frames(id, true)
 		var map := PlaceholderArt.enemy_frames(id, false)
-		var fighter := {"id": id, "side": "enemy", "rank": 1, "rank_size": 2 if boss else 1, "hp": 10, "max_hp": 20}
+		var combat_id := "encounter_unit_2"
+		var fighter := {"id": combat_id, "type_id": id, "side": "enemy", "rank": 1, "rank_size": 2 if boss else 1, "hp": 10, "max_hp": 20}
 		var view := {"combatants": [{"id": "hero", "side": "party", "rank": 1, "rank_size": 1, "hp": 9, "max_hp": 9}, fighter], "intents": []}
-		var shown := arena.present(view) == OK and arena.sprites()[id].sprite_frames == combat and not arena.sprites()[id].flip_h
-		var tint := arena.sprites()[id].modulate if shown else Color.BLACK
+		var shown := arena.present(view) == OK and arena.sprites()[combat_id].sprite_frames == combat and not arena.sprites()[combat_id].flip_h
+		var tint := arena.sprites()[combat_id].modulate if shown else Color.BLACK
 		var ok: bool = shown and combat != null and map != null
 		ok = ok and content.sprite_frames(id, "enemy", true) == combat and content.sprite_frames(id, "enemy", false) == map
 		ok = ok and ["idle", "attack", "hit", "death"].all(func(a: String) -> bool: return combat.has_animation(a))
@@ -68,7 +69,7 @@ func _enemies() -> void:
 			ok = idle != null and idle.atlas is CanvasTexture and (idle.atlas as CanvasTexture).normal_texture != null
 			ok = ok and combat.get_frame_count(&"attack") >= 2 and tint == Color.WHITE
 			if boss:
-				ok = ok and arena.sprites()[id].animation == &"idle_phase_2"
+				ok = ok and arena.sprites()[combat_id].animation == &"idle_phase_2"
 		check(ok, "%s: correct resource, facing, map and combat presentation" % id)
 		arena.reset()
 	check(PlaceholderArt.enemy_frames("canto1:missing", true) == null, "an unmapped enemy keeps the slice frames")

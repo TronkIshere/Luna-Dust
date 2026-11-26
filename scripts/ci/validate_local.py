@@ -70,6 +70,9 @@ def find_godot():
     return next((p for p in map(shutil.which, GODOT_NAMES) if p), None)
 
 
+CANTO1_CLASSES = Path(ROOT) / 'content' / 'cantos' / 'canto_01' / 'classes.json'
+
+
 def java_step():
     server = Path(ROOT) / 'server'
     output = Path(ROOT) / 'build' / 'rules-classes'
@@ -107,6 +110,11 @@ def java_step():
             and sh(['java', '-cp', str(output), 'lunadust.rules.CantoItemsTest', ROOT])
             and sh(['java', '-cp', str(output), 'lunadust.rules.RecruitBalanceTest',
                     str(Path(ROOT) / 'content' / 'p3' / 'characters.json')])
+            and sh(['java', '-cp', str(output), 'lunadust.rules.RecruitBalanceTest',
+                    str(Path(ROOT) / 'content' / 'p3' / 'characters.json'), str(CANTO1_CLASSES)])
+            and sh(['java', '-cp', str(output), 'lunadust.rules.CantoClassesTest',
+                    str(Path(ROOT) / 'content' / 'p3' / 'characters.json'), str(CANTO1_CLASSES),
+                    str(Path(ROOT) / 'game' / 'assets' / 'art' / 'skills' / 'skill_art.json')])
             and sh(['java', '-cp', str(output), 'lunadust.rules.DungeonGeneratorTest',
                     str(Path(ROOT) / 'content' / 'p3' / 'dungeon_chunks.json')])
             and sh(['java', '-cp', str(output), 'lunadust.rules.ExplorationTest',
@@ -122,6 +130,7 @@ def java_step():
             and sh(['java', '-cp', str(output), 'lunadust.runtime.SettlementRuntimeTest', ROOT])
             and sh(['java', '-cp', str(output), 'lunadust.runtime.CoreLoopTest', ROOT])
             and sh(['java', '-cp', str(output), 'lunadust.runtime.TierTest', ROOT])
+            and sh(['java', '-cp', str(output), 'lunadust.runtime.CantoEnemiesTest', ROOT])
             and sh(['java', '-XX:-UsePerfData', '-Xmx640m', '-cp', str(output),
                     'lunadust.runtime.ExpeditionSimulator', ROOT, simulations, '1']))
 

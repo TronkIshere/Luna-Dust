@@ -236,13 +236,18 @@ func apply_event(event: Dictionary) -> void:
 	_update_entry(entry)
 
 
+## The content ID art is looked up by: the enemy's type (#288), else its combat ID.
+static func art_id(fighter: Dictionary) -> String:
+	return str(fighter.get("type_id", fighter["id"]))
+
+
 func _make_entry(fighter: Dictionary) -> Dictionary:
 	var anchor := Node2D.new()
 	add_child(anchor)
 	var sprite := AnimatedSprite2D.new()
 	sprite.set_meta(&"combat_side", fighter["side"])
 	# The individual Canto I enemy sheets already face left.
-	var art := CharacterArt.frames(fighter["id"], true) if fighter["side"] == "party" else PlaceholderArt.enemy_frames(fighter["id"], true)
+	var art := CharacterArt.frames(fighter["id"], true) if fighter["side"] == "party" else PlaceholderArt.enemy_frames(art_id(fighter), true)
 	var fallback := PARTY_FRAMES if fighter["side"] == "party" else ENEMY_FRAMES
 	sprite.sprite_frames = art if art != null else fallback
 	sprite.flip_h = fighter["side"] == "enemy" and art == null
@@ -257,7 +262,7 @@ func _make_entry(fighter: Dictionary) -> Dictionary:
 		shadow = _floor_shadow(anchor, sprite)
 	sprite.play(&"idle")
 	if fighter["side"] == "enemy":
-		var emission := SceneLighting.emission(fighter["id"])
+		var emission := SceneLighting.emission(art_id(fighter))
 		if emission != null:
 			emission.position = Vector2(0, -9)
 			anchor.add_child(emission)
@@ -319,7 +324,7 @@ func _update_entry(entry: Dictionary) -> void:
 	if CharacterArt.is_combat_art(sprite):
 		var height := 90.0 * slot_scale * (RUINS_COMBAT_SCALE if not _ruins_stage.is_empty() else 1.0)
 		CharacterArt.place_combat(sprite, height, 34.0)
-	elif (PlaceholderArt.enemy_frames(fighter["id"], true) if fighter["side"] == "enemy" else CharacterArt.frames(fighter["id"], true)) == sprite.sprite_frames:
+	elif (PlaceholderArt.enemy_frames(art_id(fighter), true) if fighter["side"] == "enemy" else CharacterArt.frames(fighter["id"], true)) == sprite.sprite_frames:
 		var frame_texture := sprite.sprite_frames.get_frame_texture(&"idle", 0)
 		var size := frame_texture.get_size()
 		var height := (110.0 if int(fighter["rank_size"]) == 2 else 67.0)
@@ -344,7 +349,7 @@ func _update_entry(entry: Dictionary) -> void:
 			elif sprite.animation == &"idle" or sprite.animation == &"idle_phase_2":
 				sprite.play(sprite.get_meta(&"phase_idle"))
 		else:
-			sprite.modulate = PlaceholderArt.enemy_tint(str(fighter["id"]), int(fighter["hp"]), int(fighter["max_hp"]))
+			sprite.modulate = PlaceholderArt.enemy_tint(art_id(fighter), int(fighter["hp"]), int(fighter["max_hp"]))
 	var name_tag: Label = entry["name"]
 	name_tag.text = short_name(fighter["id"])
 	name_tag.add_theme_color_override("font_color", Color(1.0, 0.84, 0.48) if fighter["id"] == _active else Color(0.87, 0.86, 0.91))

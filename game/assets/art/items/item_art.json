@@ -1,6 +1,6 @@
 {
  "format": "luna-dust-item-art-v1",
- "note": "PLACEHOLDER (D-50, #297): every item shows the item_icons.png frame of its slot; replaced by #331. IDs are the provisional spec-first roster until #289 reconciles them with the pack.",
+ "note": "Maps item IDs to equipment slots. Their individual Phase 6.5 icons resolve by canonical ID.",
  "slots": [
   "weapon",
   "armour",

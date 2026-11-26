@@ -1,6 +1,6 @@
 {
  "format": "luna-dust-enemy-art-v1",
- "note": "PLACEHOLDER (D-50, #295): every enemy uses enemy_combat.png and enemy_map.png, every boss boss_combat.png with phase_tint in phase 2 (HP <= 50 %); replaced by #329. IDs are the provisional spec-first roster until #288 reconciles them with the pack.",
+ "note": "Maps canonical enemy IDs and rank size. Phase 6.5 atlases resolve by the server type ID on the map and in combat.",
  "phase_tint": "#9A6FB5",
  "enemies": {
   "canto1:repeater": {

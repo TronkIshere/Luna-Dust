@@ -92,3 +92,17 @@ Additive change, under the [owner direction](https://github.com/TronkIshere/Luna
 ## World Director risk preview, #111
 
 Additive change. The `sanctuary` view may carry `modifier`: the ADR-12 `world-modifier-v1` snapshot (`format`, `id`, `revision`, `light_decay_per_move` from 1 to 100) that the next Embark pins. Online, it is the World Director modifier activated for the region, or the pack's `content/v1/modifier.json` when none is active. The client shows it in the risk preview. A running expedition keeps the modifier it pinned at Embark. Older producers omit the field and older consumers are unaffected.
+
+## Canto I Priestess role, #105
+
+Additive change. `start_run.party_roles` and the roster and recruit `role` enums accept `priestess`, the fifth Canto I class (D-41). Only a server running the Canto I classes (`content/cantos/canto_01/classes.json`, today the simulator with `-Dlunadust.classes`) builds a Priestess; the prototype service still offers and seats only the four prototype roles, so no current client receives the value. Its skills use the namespaced IDs `canto1:<skill>` (the `id` pattern already allows them) and may apply two new status IDs, `empower` and `ward`. Pack activation for the client is #114.
+
+## Enemy type IDs and Canto I enemy mechanics, #288
+
+Additive change. Commands and existing fields are unchanged.
+
+- **`type_id` on enemy combatants.** An enemy `combatant` may carry `type_id`, the enemy's content type (for example `canto1:tide_eye` for the combat ID `foe_canto1:tide_eye_2`, or `watchman` for `foe_watchman_2`). Party combatants never carry it. The client looks the enemy's art up by `type_id` and falls back to `id` when it is absent.
+- **`foe_type_id` on the exploration view.** While the room has an unresolved encounter, `expedition.foe_type_id` names the lead enemy type of that encounter's pool, so the room can show its foe's map art. The fight's formation is still drawn on approach.
+- **Fleeing.** `unit_died` may carry `source: "fled"`: the enemy left the fight without being killed (the Tidewarden's Maddened Merfolk in its second phase, M-06, D-48). It counts as defeated.
+- **Summoned enemies.** A boss may call an enemy into a free rank (combat IDs such as `foe_canto1:dust_root_s1`). It appears in the next view's `combatants` and acts only after its intent has been shown. There is no new event.
+- **Boss phases.** A boss shows its phase change as an ordinary intent one turn ahead (its tell skill, such as `canto1:root_mother_uproot`); its later intents use the next phase's skills.

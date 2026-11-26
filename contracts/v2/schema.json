@@ -65,7 +65,8 @@
                   "knight_heavy",
                   "rogue",
                   "barber_surgeon",
-                  "dustreader"
+                  "dustreader",
+                  "priestess"
                 ]
               }
             },
@@ -515,6 +516,9 @@
           "type": "integer",
           "minimum": 1,
           "maximum": 2
+        },
+        "type_id": {
+          "$ref": "#/$defs/id"
         }
       },
       "required": [
@@ -765,6 +769,9 @@
           "items": {
             "$ref": "#/$defs/fallenGear"
           }
+        },
+        "foe_type_id": {
+          "$ref": "#/$defs/id"
         }
       },
       "required": [
@@ -2627,7 +2634,8 @@
             "knight",
             "rogue",
             "barber_surgeon",
-            "dustreader"
+            "dustreader",
+            "priestess"
           ]
         },
         "stress": {
@@ -2731,7 +2739,8 @@
             "knight",
             "rogue",
             "barber_surgeon",
-            "dustreader"
+            "dustreader",
+            "priestess"
           ]
         }
       },

@@ -56,8 +56,8 @@ static func combat_id(template: String, fighters: Array) -> String:
 	for fighter: Dictionary in fighters:
 		if fighter.get("side") != "enemy":
 			continue
-		var id: String = fighter.get("id", "")
-		match id.trim_prefix("foe_").trim_prefix("canto1:"):
+		var id := PhaseArt.unit_id(str(fighter.get("type_id", fighter.get("id", ""))))
+		match id:
 			"root_mother": return "boss_ossuary_well"
 			"moonwatch_beast": return "boss_moonwatch"
 			"tide_eye_matriarch":

@@ -1,0 +1,141 @@
+{
+  "agents": [
+    {
+      "agent": "novice",
+      "character_deaths": 503,
+      "deaths_by_role": {
+        "dustreader": 152,
+        "knight": 161,
+        "priestess": 164,
+        "rogue": 26
+      },
+      "deployed": 20000,
+      "endings": {
+        "desperate_retreat": 0,
+        "full_extraction": 4981,
+        "partial_extraction": 0,
+        "party_wipe": 19
+      },
+      "expeditions_with_deaths": 389,
+      "fights": 9998,
+      "gdd_11": {
+        "death_delta_from_3_percentage_points": -0.4849999999999999,
+        "death_percent_by_class": {
+          "dustreader": 3.04,
+          "knight": 3.22,
+          "priestess": 3.28,
+          "rogue": 0.52
+        },
+        "death_percent_per_character_expedition": 2.515,
+        "extraction_meets_min_75": true,
+        "extraction_percent": 99.62,
+        "median_rounds": 4.0,
+        "median_rounds_in_3_to_4": true,
+        "wipe_meets_max_3": true,
+        "wipe_percent": 0.38
+      },
+      "party": [
+        "knight",
+        "rogue",
+        "priestess",
+        "dustreader"
+      ],
+      "round_histogram": {
+        "1": 216,
+        "10": 20,
+        "11": 4,
+        "13": 10,
+        "14": 1,
+        "2": 530,
+        "3": 1888,
+        "4": 3173,
+        "5": 2437,
+        "6": 1116,
+        "7": 425,
+        "8": 139,
+        "9": 39
+      },
+      "runs": 5000,
+      "trace_digest": "356675fff6ae78eb12fbb50a3d89542329baef047d78ab5258e1e734b6bb7627"
+    },
+    {
+      "agent": "competent",
+      "character_deaths": 352,
+      "deaths_by_role": {
+        "dustreader": 95,
+        "knight": 137,
+        "priestess": 92,
+        "rogue": 28
+      },
+      "deployed": 20000,
+      "endings": {
+        "desperate_retreat": 0,
+        "full_extraction": 4977,
+        "partial_extraction": 0,
+        "party_wipe": 23
+      },
+      "expeditions_with_deaths": 234,
+      "fights": 9993,
+      "gdd_11": {
+        "death_delta_from_3_percentage_points": -1.24,
+        "death_percent_by_class": {
+          "dustreader": 1.9,
+          "knight": 2.74,
+          "priestess": 1.84,
+          "rogue": 0.56
+        },
+        "death_percent_per_character_expedition": 1.76,
+        "extraction_meets_min_75": true,
+        "extraction_percent": 99.54,
+        "median_rounds": 4,
+        "median_rounds_in_3_to_4": true,
+        "wipe_meets_max_3": true,
+        "wipe_percent": 0.46
+      },
+      "party": [
+        "knight",
+        "rogue",
+        "priestess",
+        "dustreader"
+      ],
+      "round_histogram": {
+        "1": 236,
+        "10": 47,
+        "11": 16,
+        "12": 8,
+        "13": 1,
+        "14": 5,
+        "15": 1,
+        "2": 509,
+        "21": 1,
+        "22": 1,
+        "3": 1800,
+        "4": 2614,
+        "5": 2258,
+        "6": 1369,
+        "7": 728,
+        "8": 285,
+        "9": 114
+      },
+      "runs": 5000,
+      "trace_digest": "137aeddc52b1e9ac6a7d908cb75450c741f9aae96896241e28b2008d50e7fa3d"
+    }
+  ],
+  "classes": "content/cantos/canto_01/classes.json",
+  "first_seed": 1,
+  "last_seed": 5000,
+  "modifier": {
+    "format": "world-modifier-v1",
+    "id": "default_light",
+    "light_decay_per_move": 4,
+    "revision": 1
+  },
+  "party": [
+    "knight",
+    "rogue",
+    "priestess",
+    "dustreader"
+  ],
+  "rules_jar_sha256": "b2eb22af3bde280d3e33ce5c880bf43777b828e37e46d475609d273649a9eded",
+  "tier": "easy"
+}

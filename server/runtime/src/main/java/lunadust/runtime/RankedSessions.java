@@ -5,6 +5,7 @@ import lunadust.rules.CharacterCombat;
 import lunadust.rules.CharacterRules;
 import lunadust.rules.CommandRandom;
 import lunadust.rules.EnemyAi;
+import lunadust.rules.EnemyCombat;
 import lunadust.rules.RankedBattle;
 import lunadust.rules.StressMind;
 import lunadust.rules.ExpeditionConsequences;
@@ -37,6 +38,8 @@ final class RankedSessions {
     private final Consumer<Map<String, Object>> record;
     private final Map<String, RankedBattle.Skill> skills = new HashMap<>();
     private final Map<String, Fight> fights = new HashMap<>();
+    /** Combat ID to enemy type (content ID), for the view's {@code type_id} (#288). The mapping is fixed by the ID. */
+    private final Map<String, String> types = new java.util.concurrent.ConcurrentHashMap<>();
 
     RankedSessions(RankedEncounterContent content, WireContract wire, IntSupplier seeds,
                    Consumer<Map<String, Object>> record) {
@@ -113,8 +116,12 @@ final class RankedSessions {
         return response;
     }
 
-    static boolean fits(List<?> roles) {
-        return !roles.isEmpty() && roles.stream().mapToInt(role -> "knight_heavy".equals(role) ? 2 : 1).sum() <= 4;
+    /** One to four ranks of roles this catalog has: the Priestess needs the Canto I classes (#105). */
+    boolean fits(List<?> roles) {
+        var classes = content.recruits().classIds();
+        return !roles.isEmpty() && roles.stream().mapToInt(role -> "knight_heavy".equals(role) ? 2 : 1).sum() <= 4
+                && roles.stream().allMatch(role -> "knight_heavy".equals(role) || classes.stream()
+                .anyMatch(id -> id.name().toLowerCase(Locale.ROOT).equals(role)));
     }
 
     private Initial start(String name, RankedEncounterContent.Encounter encounter, List<?> roles, int seed) {
@@ -193,28 +200,60 @@ final class RankedSessions {
         var foes = new ArrayList<RankedBattle.Unit>();
         var profiles = new HashMap<String, EnemyAi.Profile>();
         var seen = new HashMap<String, Integer>();
+        var rules = content.enemyRules();
+        var unitRules = new TreeMap<String, EnemyCombat.UnitRules>();
+        var spawns = new TreeMap<String, List<RankedBattle.Unit>>();
+        var used = new java.util.TreeSet<String>();
         for (var enemyId : enemyIds) {
             var enemy = content.enemies().get(enemyId);
-            var unit = enemy.unit();
             int copy = seen.merge(enemyId, 1, Integer::sum);
-            if (copy > 1) {  // A repeated type gets its own combat ID: foe_watchman_2.
-                unit = new RankedBattle.Unit(unit.id() + "_" + copy, unit.size(), unit.stats(), unit.weaponMin(),
-                        unit.weaponMax(), unit.skills(), unit.hp(), unit.conditions());
-            }
-            if (level != 1 || damageBonus != 0 || hpBonus != 0) {
-                var s = unit.stats();
-                var stats = new RankedBattle.Stats(s.classHp() + hpBonus, level, s.vitality(), s.strength(), s.dexterity(),
-                        s.intelligence(), s.wisdom(), s.luck(), s.speed(), s.weaponAccuracy(), s.weaponCrit(), s.dodge(),
-                        s.protection(), s.deathblowBonus(), s.resistance());
-                unit = new RankedBattle.Unit(unit.id(), unit.size(), stats, unit.weaponMin() + damageBonus,
-                        unit.weaponMax() + damageBonus, unit.skills(), stats.maxHp(), unit.conditions());
-            }
+            // A repeated type gets its own combat ID: foe_watchman_2.
+            var unit = scaled(enemy.unit(), copy > 1 ? "_" + copy : "", level, damageBonus, hpBonus);
             foes.add(unit);
             profiles.put(unit.id(), enemy.profile());
+            types.put(unit.id(), enemyId);
+            var boss = rules.unitRules().get(enemyId);
+            if (boss != null) unitRules.put(unit.id(), boss);
+            used.addAll(unit.skills());
+            if (boss != null) boss.phases().forEach(phase -> used.addAll(phase.skills()));
         }
+        // #288: summons get fixed combat IDs (foe_canto1:dust_root_s1, _s2) and a phase's fleeing types become IDs.
+        for (String skill : List.copyOf(used)) {
+            String summon = rules.skillRules().getOrDefault(skill, EnemyCombat.NO_RULES).summon();
+            if (summon.isEmpty()) continue;
+            var called = new ArrayList<RankedBattle.Unit>();
+            for (int n = 1; n <= 2; n++) {
+                var unit = scaled(content.enemies().get(summon).unit(), "_s" + n, level, damageBonus, hpBonus);
+                called.add(unit);
+                profiles.put(unit.id(), content.enemies().get(summon).profile());
+                types.put(unit.id(), summon);
+                used.addAll(unit.skills());
+            }
+            spawns.put(skill, called);
+        }
+        unitRules.replaceAll((id, boss) -> new EnemyCombat.UnitRules(boss.phases().stream().map(phase ->
+                new EnemyCombat.Phase(phase.hpPercent(), phase.tell(), phase.skills(), phase.protection(),
+                        foes.stream().map(RankedBattle.Unit::id).filter(foe -> phase.flee().contains(types.get(foe))).toList(),
+                        phase.heart())).toList(), boss.lightHunter()));
+        var skillRules = new TreeMap<>(rules.skillRules());
+        skillRules.keySet().retainAll(used);
+        var families = new TreeMap<>(content.families());
+        families.keySet().retainAll(used);
+        var hooks = new TreeMap<>(features.skillRules());
+        content.skillHooks().forEach((id, hook) -> { if (used.contains(id)) hooks.put(id, hook); });
         var battle = new RankedBattle(content.skills(), List.of(content.bandage()), content.retreatStress(),
-                new EnemyAi(profiles, Map.of()), features);
+                new EnemyAi(profiles, families), new CharacterCombat(features.fighterPerks(), hooks),
+                new EnemyCombat(skillRules, unitRules, spawns));
         return new BattleSetup(battle, List.copyOf(foes));
+    }
+
+    private static RankedBattle.Unit scaled(RankedBattle.Unit unit, String suffix, int level, int damageBonus, int hpBonus) {
+        var s = unit.stats();
+        var stats = level == 1 && hpBonus == 0 ? s : new RankedBattle.Stats(s.classHp() + hpBonus, level, s.vitality(),
+                s.strength(), s.dexterity(), s.intelligence(), s.wisdom(), s.luck(), s.speed(), s.weaponAccuracy(),
+                s.weaponCrit(), s.dodge(), s.protection(), s.deathblowBonus(), s.resistance());
+        return new RankedBattle.Unit(unit.id() + suffix, unit.size(), stats, unit.weaponMin() + damageBonus,
+                unit.weaponMax() + damageBonus, unit.skills(), stats.maxHp(), unit.conditions());
     }
 
     private static CharacterRules.Attribute highest(CharacterRules.Attributes attributes) {
@@ -251,7 +290,9 @@ final class RankedSessions {
         }
         var options = battle.options(state);
         var fighters = new ArrayList<Map<String, Object>>();
-        for (var side : RankedBattle.Side.values()) state.living(side).forEach(unit -> fighters.add(fighter(unit, stress.applyAsInt(unit.id()))));
+        for (var side : RankedBattle.Side.values()) {
+            state.living(side).forEach(unit -> fighters.add(fighter(unit, stress.applyAsInt(unit.id()), types.get(unit.id()))));
+        }
         var intents = state.pendingIntents().stream().map(intent -> intentView(intent, fullIntents)).toList();
         var actions = options.skillTargets().entrySet().stream().map(entry -> Map.of(
                 "skill_id", entry.getKey(), "target_ids", entry.getValue())).toList();
@@ -282,13 +323,18 @@ final class RankedSessions {
         }).toList();
     }
 
-    private static Map<String, Object> fighter(RankedBattle.Fighter unit, int stress) {
+    private static Map<String, Object> fighter(RankedBattle.Fighter unit, int stress, String type) {
         var conditions = unit.conditions().stream().map(status -> Map.of("status_id", token(status.status()),
                 "remaining", status.remaining(), "stacks", status.stacks())).toList();
-        return Map.of("id", unit.id(), "side", token(unit.side()), "rank", unit.rank(), "rank_size", unit.size(),
-                "hp", unit.hp(), "max_hp", unit.maxHp(), "dead", false, "last_breath", unit.lastBreath(),
-                "stress", stress, "statuses", conditions);
+        var view = new HashMap<String, Object>(Map.of("id", unit.id(), "side", token(unit.side()), "rank", unit.rank(),
+                "rank_size", unit.size(), "hp", unit.hp(), "max_hp", unit.maxHp(), "dead", false,
+                "last_breath", unit.lastBreath(), "stress", stress, "statuses", conditions));
+        if (type != null && unit.side() == RankedBattle.Side.ENEMY) view.put("type_id", type);  // #288: art by type
+        return view;
     }
+
+    /** The enemy type (content ID) of a prepared combat ID, or null. */
+    String typeOf(String unitId) { return types.get(unitId); }
 
     private static String intentType(RankedBattle.Skill skill) {
         if (skill.target() != RankedBattle.Target.OPPONENT) return "other";

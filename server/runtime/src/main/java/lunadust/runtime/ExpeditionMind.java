@@ -31,6 +31,12 @@ final class ExpeditionMind implements ExpeditionStress {
     }
 
     @Override
+    public int stress(String memberId) {
+        var mind = minds.get(memberId);
+        return mind == null ? 0 : mind.stress();
+    }
+
+    @Override
     public Effect apply(Frame frame, Source source) {
         var events = new ArrayList<StressMind.Event>();
         var vitals = new TreeMap<String, Vitals>();

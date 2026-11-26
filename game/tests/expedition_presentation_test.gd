@@ -90,6 +90,13 @@ func run() -> void:
 	fight["expedition"]["feature"] = "encounter"
 	fight["expedition"]["actions"] = ["approach", "discard", "desperate_retreat"]
 	check(room.present(fight) == OK and room._foe.visible, "An unresolved encounter shows its foe in the room")
+	check(room._foe.sprite_frames == room.FOE_MAP, "A foe without a mapped type keeps the slice foe")
+	var typed := fight.duplicate(true)
+	typed["expedition"]["foe_type_id"] = "canto1:repeater"
+	check(room.present(typed) == OK and room._foe.sprite_frames == PlaceholderArt.enemy_frames("canto1:repeater", false)
+		and not room._foe.flip_h, "#288: the room shows its foe's map art by foe_type_id")
+	check(room.present(fight) == OK and room._foe.sprite_frames == room.FOE_MAP and room._foe.flip_h,
+		"A room without foe_type_id goes back to the slice foe")
 	var entered := fight.duplicate(true)
 	entered["expedition"]["room_template"] = "hall"
 	room._exited = "west"

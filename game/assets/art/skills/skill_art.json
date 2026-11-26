@@ -1,6 +1,6 @@
 {
  "format": "luna-dust-skill-art-v1",
- "note": "PLACEHOLDER (D-50, #294): every skill maps to the shared asset of its function; replaced by #331. IDs are the provisional spec-first roster until #105 reconciles them with the pack. icon = frame of skill_icons.png by type; pose = the caster rig \"ready\" frame; vfx = skill_vfx_<vfx>.png.",
+ "note": "Maps canonical Canto I skill IDs to their owners and type. Runtime icons, caster clips and effect strips resolve by the same ID in the Phase 6.5 art index.",
  "types": [
   "melee",
   "spell",

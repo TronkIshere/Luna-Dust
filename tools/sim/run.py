@@ -25,7 +25,16 @@ def compare_to_gdd(agent):
         'wipe_percent': wipe, 'wipe_meets_max_3': wipe <= 3,
         'death_percent_per_character_expedition': deaths, 'death_delta_from_3_percentage_points': deaths - 3,
         'median_rounds': rounds, 'median_rounds_in_3_to_4': None if rounds is None else 3 <= rounds <= 4,
-    } | first_death(agent)
+    } | first_death(agent) | class_deaths(agent)
+
+
+def class_deaths(agent):
+    """#105: deaths per character-expedition for each class in the party (single runs only)."""
+    if 'party' not in agent:
+        return {}
+    seats = {role: agent['party'].count(role) * agent['runs'] for role in agent['party']}
+    return {'death_percent_by_class': {role: 100 * agent['deaths_by_role'].get(role, 0) / seats[role]
+                                       for role in sorted(seats)}}
 
 
 def first_death(agent):
@@ -48,6 +57,10 @@ def main():
     parser.add_argument('--representative-trace', type=Path)
     parser.add_argument('--companies', type=int, help='campaign mode: persistent companies per agent')
     parser.add_argument('--expeditions-per-company', type=int, default=10)
+    parser.add_argument('--party', help='comma-separated party roles in rank order (#105), e.g. '
+                                        'knight,rogue,priestess,dustreader; single runs only')
+    parser.add_argument('--classes', help='class content relative to the package, e.g. '
+                                          'content/cantos/canto_01/classes.json (#105)')
     parser.add_argument('--tier', choices=['easy', 'medium', 'hard', 'hell'],
                         help='difficulty tier (#235). Single runs default to Easy; campaigns default to the lowest tier '
                              'no party member refuses')
@@ -59,8 +72,9 @@ def main():
     jar = package / 'rules.jar'
     java = package / 'runtime' / 'bin' / ('java.exe' if os.name == 'nt' else 'java')
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    launcher = [str(java), '-XX:-UsePerfData', '-Xmx640m', *([f'-Dlunadust.tier={args.tier}'] if args.tier else []),
-                '-jar', str(jar)]
+    properties = [f'-Dlunadust.{name}={value}' for name, value in
+                  (('tier', args.tier), ('party', args.party), ('classes', args.classes)) if value]
+    launcher = [str(java), '-XX:-UsePerfData', '-Xmx640m', *properties, '-jar', str(jar)]
     command = launcher + ['--simulate', str(package), str(args.runs_per_agent), str(args.first_seed)]
     expected_runs = args.runs_per_agent
     if args.companies:
@@ -76,6 +90,8 @@ def main():
     if len(report['agents']) != 2 or any(agent['runs'] != expected_runs for agent in report['agents']):
         raise ValueError('Simulator did not complete the requested paired batch')
     for agent in report['agents']:
+        if not args.companies:
+            agent['party'] = report['party']
         agent['gdd_11'] = compare_to_gdd(agent)
     if args.representative_trace:
         subprocess.run(launcher + ['--expedition-replay', str(package), str(args.representative_trace.resolve())],
