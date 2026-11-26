@@ -70,13 +70,13 @@
   "canto1:empty_vial": {
    "slot": "story"
   },
+  "canto1:full_dust_vial": {
+   "slot": "story"
+  },
   "canto1:remembering_armour_shard": {
    "slot": "story"
   },
   "canto1:temple_badge": {
-   "slot": "story"
-  },
-  "canto1:full_dust_vial": {
    "slot": "story"
   },
   "canto1:debt_note": {

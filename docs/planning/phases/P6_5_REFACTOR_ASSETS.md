@@ -19,7 +19,7 @@
 
 - **In scope:** every asset in `art/assets.json` that Phase 6 produced. That covers characters, enemies, bosses, portraits, environments, backdrops, title and loading art, the UI kit, FX, skill art and item icons. Also in scope: the art bible v2, the material palette and dynamic lighting.
 - **Out of scope:** new content beyond the D-37 envelope. Changes to rules, layouts or sizes.
-- **Constraints:** the D-43 sizes and grids (32×32 tiles, 32×48 map sprites, 144–160 px combat sprites, 640×272 stage, 12 px UI) and the D-46 views stay. Changing any of them needs an owner ruling. Light is presentation only: the rules state hash never changes.
+- **Constraints:** the D-43 sizes and grids (32×32 tiles, 32×48 map sprites, 144–160 px combat sprites, 640×272 stage, 12 px UI) and the D-46 views stay: they are the *world* sizes an asset occupies. Changing any of them needs an owner ruling. **Art-pixel density may rise (D-52):** an asset may be drawn at 2× or more and shown scaled to its world size on the detail layer (§6b). Light is presentation only: the rules state hash never changes.
 
 ## 3. Issues (in order)
 
@@ -72,7 +72,41 @@ The open Phase 6 asset issues ship only shared placeholders, one per function. T
    - The FX set (dust, glow, shards) is generated in one run.
    - UI pieces that share a style are generated in one run.
 2. **Record every group.** Each group's prompt, seed and parameters go in `art/pixellab/<group>.json`, so the group can be remade or edited without starting over.
-3. **Review by group.** The owner reviews each group once, never single sprites.
+3. **Review by group.** A team member other than the one who generated it reviews each group once, never single sprites. The owner's approval is not needed (D-52).
+4. **Fewest generations.** Follow the batch plan in §6a. Variants that differ only by palette or a small swap (recruit variants, the boss phase tint, the Tidewarden heart states, VFX colour variants) are made with pxl from the generated sheet, never generated. A reference sheet from an earlier batch (§6a "Reference") is passed to the next related batch instead of re-rolling for consistency.
+5. **This plan may be changed by the team** when a better batching is found (D-52): record the change in this section and in the issue §M.
+
+### 6a. Batch plan (one generation each; split only when a Pixel Lab canvas limit recorded by #326 forces it)
+
+| Batch | Issue | Contents | Reference | Generations |
+|---|---|---|---|---|
+| `sheet_<hero>` | #329 | One per hero: the Awakened, Knight, Rogue, Barber-Surgeon, Dustreader, Priestess, Julian, Alice. Combat key frames (including every skill key frame of `docs/art/specs/skills.md`) and the 4-direction map set on one sheet | the ART_BIBLE v2 card | 8 |
+| recruit variants | #329 | `_r1`, `_r2` of each class | the class sheet: palette, hair and one accessory swapped with pxl (the #293 rule) | 0 |
+| `portraits_<hero>` | #329 | All expressions of one character in one sheet (detail tier, 2×) | `sheet_<hero>` | 9 (8 heroes + merchant) |
+| `lineup_town` | #329 | Merchant, old woman, child and the 5 keepers as one lineup, sliced | `sheet_awakened` for scale | 1 |
+| `sheet_<enemy>` | #329 | One per enemy and boss: combat poses and the map sprite (`docs/art/specs/enemies.md`) | the "Reference" field of each enemy | 14 |
+| `kit_<region>` | #330 | Tiles, damage overlays and props of one region | — | 4 |
+| `backdrop_<region>` | #330 | All backdrop layers of one region's combat stages | `kit_<region>` | 4 |
+| `icons_skills` | #331 | All 43 skill icons on one sheet (cells in the skills spec) | — | 1 |
+| `icons_items` | #331 | All 26 item icons on one sheet (cells in the items spec) | `icons_skills` | 1 |
+| `fx_library` | #331 | The VFX library of the skills spec plus the FX set (dust, dust_1, glow, shards) | — | 1 |
+| `ui_kit` | #331 | UI kit, status and rarity icons | `icons_skills` | 1 |
+| `vial`, `title` | #331 | The three vial layers; emblem, logo and title text | — | 2 |
+
+About 46 generations for the whole phase, before re-rolls. Re-roll a batch only for a failed check (§7) or a failed group review, never for single sprites.
+
+### 6b. Density (D-52)
+
+| Asset | Authored at | Shown as |
+|---|---|---|
+| Skill and item icons | 2× (64×64 art px for a 32×32 icon) | 32×32 world px in grids and bars; the 2× source fills the 3× inspect view (96×96 world px) |
+| Status and rarity icons | 2× (24×24 / 16×16) | 12×12 / 8×8 world px |
+| Portraits, logo, title, loading | 2× (unchanged, detail tier) | as before |
+| Combat sprites and bosses | 1× by default; 2× allowed for a sheet when 1× loses the card's signature detail (record why in the batch record) | 144–208 world px tall |
+| Map sprites, tiles, props, VFX | 1× (grid seams and motion read better than detail) | world size |
+| Backdrop far layers | 1×, or 2× on the detail layer when it helps depth | 640×272 |
+
+A 2× asset declares its density in `art/assets.json` (`"density": 2`, with `cell` in art pixels) so the validator and the presenter scale it; #326 adds the field. The detail layer and its 1080p sharp-bilinear scaling (D-49) present every 2× asset, so one screen may mix densities, like a layer laid over the background.
 
 ## 7. Testing
 
@@ -92,7 +126,7 @@ The open Phase 6 asset issues ship only shared placeholders, one per function. T
 | Pixel Lab cannot produce a D-43 size or frame layout | The 6.5.1 limits record shows a gap | Generate at the supported size and cut or assemble the frames by integer steps | Owner ruling on the size |
 | Generated colours drift off the palette | Validator palette failures | Pass the palette image to generation; quantise to palette v2 | Hand fix with pxl |
 | Characters still look alike | Silhouette comparison shows the same body | Character cards define build and stance before generation | Regenerate that group |
-| Credit spend grows | Many re-runs of one group | Group generation, recorded seeds, review by group | Pause and ask the owner |
+| Credit spend grows | Many re-runs of one group | The §6a batch plan, recorded seeds, review by group | Pause and ask the owner |
 | Lighting cost on low-end machines | Stress test over budget | Light count limits per scene | Baked light masks |
 
 ## 9. Deliverables
@@ -105,7 +139,7 @@ The open Phase 6 asset issues ship only shared placeholders, one per function. T
 
 ## 10. Phase closure
 
-[#332](https://github.com/TronkIshere/Luna-Dust/issues/332) `P65-GATE-01` accepted, with the owner's approval of every asset group.
+[#332](https://github.com/TronkIshere/Luna-Dust/issues/332) `P65-GATE-01` accepted, with a team member's approval of every asset group (D-52: no owner approval needed).
 
 ## 11. Owner ruling D-50 (2026-11-26)
 

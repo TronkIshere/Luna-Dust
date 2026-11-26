@@ -24,7 +24,9 @@ generated: 2026-11-26
 
 ## B. Purpose and expected outcome
 
-- **Why it exists:** Owner ruling D-50 (2026-11-26): every Phase 6 asset is a placeholder. Backgrounds are flat with few layers, characters are flat colour masses with no material shading, cast shadow or rim light, and every pose comes from one body template. Phase 6.5 replaces them with detailed art made with Pixel Lab (MCP). This issue writes the single specification every later 6.5 issue follows. It must be finished before any other 6.5 issue starts.
+- **Why it exists:** > **Owner ruling D-52 (2026-11-26):** art-pixel density may rise (draw at 2× or more, show at the D-43 world size on the detail layer; icons at 2×). Generate with the fewest runs: the batch plan and density table are `docs/planning/phases/P6_5_REFACTOR_ASSETS.md` §6a–§6b, and the team may change them when that lowers cost. Phase 6.5 is done by team members; a team member reviews each asset group and the owner's approval is not needed.
+
+Owner ruling D-50 (2026-11-26): every Phase 6 asset is a placeholder. Backgrounds are flat with few layers, characters are flat colour masses with no material shading, cast shadow or rim light, and every pose comes from one body template. Phase 6.5 replaces them with detailed art made with Pixel Lab (MCP). This issue writes the single specification every later 6.5 issue follows. It must be finished before any other 6.5 issue starts.
 - **Expected result:** One art bible that a generation run can follow without asking: who each character is and how they look, how the camera and light work, and which assets are generated together.
 - **Contribution to the phase:** Replace every Phase 6 placeholder asset (D-50) with Pixel Lab art (MCP) on one art bible v2, material palette and dynamic lighting. Opens after the P6 asset issues close; runs alongside P6; gate #332 before G2.
 - **Feeds:** [#332](ISSUE-0332.md) `P65-GATE-01` (integration/acceptance checkpoint).
@@ -38,6 +40,7 @@ generated: 2026-11-26
 - Inventory of every current asset in `art/assets.json`, sorted into groups: characters, backgrounds/scenes, props, FX/light, UI, title/emblem; for each group the generation batches (one generate/sheet/atlas per batch) and the record format for prompt, seed and parameters
 - Pixel Lab MCP: the installed server's tools and limits (canvas sizes, directions, animation, palette input) recorded from the server itself, and how each D-43 size (32×32 tiles, 32×48 map sprites, 144–160 px combat sprites, 640×272 stages, 12 px UI grid) is produced within them
 - Add `"placeholder": true` to every Phase 6 entry in `art/assets.json` and make `scripts/ci/validate_art.py` report the placeholder count
+- Start the generation batches from the P6.5 plan §6a batch plan and §6b density table (D-52); add a `"density"` field to `art/assets.json` and teach `scripts/ci/validate_art.py` and the presenter to scale 2× assets to their world size
 - Fold the Phase 6 specs `docs/art/specs/skills.md`, `enemies.md` and `items.md` (from #294, #295, #297) into the inventory and the generation batches; the bible links them rather than copying them
 
 **Excluded**
@@ -63,9 +66,9 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
-| #294 `P6-ART-03` Canto I skill art — 47 skill icons, caster key frames and the shared VFX library | Hard dependency | Combat can be played and tested with shared placeholders, and every skill has a detailed art spec that #331 (Phase 6.5) generates from. | [ISSUE-0294.md](ISSUE-0294.md) | OPEN |
-| #295 `P6-ART-04` Canto I enemy and boss art — 8–10 enemy types and four two-rank bosses | Hard dependency | Combat and the visible-foe chase can be played and tested with shared placeholders, and every enemy and boss has a detailed art spec that #329 (Phase 6.5) generates from. | [ISSUE-0295.md](ISSUE-0295.md) | OPEN |
-| #297 `P6-ART-06` Canto I item icons — 20–25 icons for the first item stage | Hard dependency | The inventory can be played and tested with shared placeholder icons, and every item has a detailed art spec that #331 (Phase 6.5) generates from. | [ISSUE-0297.md](ISSUE-0297.md) | OPEN |
+| #294 `P6-ART-03` Canto I skill art — 47 skill icons, caster key frames and the shared VFX library | Hard dependency | Combat can be played and tested with shared placeholders, and every skill has a detailed art spec that #331 (Phase 6.5) generates from. | [ISSUE-0294.md](ISSUE-0294.md) | CLOSED |
+| #295 `P6-ART-04` Canto I enemy and boss art — 8–10 enemy types and four two-rank bosses | Hard dependency | Combat and the visible-foe chase can be played and tested with shared placeholders, and every enemy and boss has a detailed art spec that #329 (Phase 6.5) generates from. | [ISSUE-0295.md](ISSUE-0295.md) | CLOSED |
+| #297 `P6-ART-06` Canto I item icons — 20–25 icons for the first item stage | Hard dependency | The inventory can be played and tested with shared placeholder icons, and every item has a detailed art spec that #331 (Phase 6.5) generates from. | [ISSUE-0297.md](ISSUE-0297.md) | CLOSED |
 
 #### #294 `P6-ART-03`
 
@@ -104,7 +107,7 @@ Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the p
 - **Paths named by the issue:**
   - `docs/ART_BIBLE.md` — EXISTS
   - `docs/CANTO_I_PRODUCTION_SPEC.md` — EXISTS
-  - `docs/art/specs/skills.md` — PLANNED (not yet created)
+  - `docs/art/specs/skills.md` — EXISTS
   - `docs/canon/CANTO_I_PLAN.md` — EXISTS
   - `docs/canon/LORE_BIBLE_CANTO_I.md` — EXISTS
   - `docs/planning/phases/P6_5_REFACTOR_ASSETS.md` — EXISTS
@@ -171,12 +174,12 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#294](ISSUE-0294.md) `P6-ART-03` (OPEN), [#295](ISSUE-0295.md) `P6-ART-04` (OPEN), [#297](ISSUE-0297.md) `P6-ART-06` (OPEN)
+- **Hard blockers:** [#294](ISSUE-0294.md) `P6-ART-03` (CLOSED), [#295](ISSUE-0295.md) `P6-ART-04` (CLOSED), [#297](ISSUE-0297.md) `P6-ART-06` (CLOSED)
 - **Soft dependencies:** none
 - **Can run in parallel with:** —
 - **Integration point:** [#332](ISSUE-0332.md) `P65-GATE-01`
 - **Downstream consumers (wait for this issue):** [#327](ISSUE-0327.md) `P65-ART-02`, [#328](ISSUE-0328.md) `P65-GD-01`, [#329](ISSUE-0329.md) `P65-ART-03`, [#330](ISSUE-0330.md) `P65-ART-04`, [#331](ISSUE-0331.md) `P65-ART-05`, [#332](ISSUE-0332.md) `P65-GATE-01`
-- **Readiness at generation:** NOT READY — 3 hard prerequisite(s) open: #294, #295, #297.
+- **Readiness at generation:** all hard prerequisites closed — confirm acceptance, then Ready.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done
@@ -186,7 +189,7 @@ Synchronised from the GitHub issue:
 - [ ] All Acceptance Criteria above are checked, each with linked evidence (PR, test output, report or comment)
 - [ ] Required tests and checks ran and passed (CI link), where applicable
 - [ ] Deliverables exist at the stated locations
-- [ ] Reviewed and approved by at least one person other than the author; asset groups reviewed by the owner group by group, not sprite by sprite
+- [ ] Reviewed and approved by at least one person other than the author; asset groups reviewed group by group by a team member other than the generator, not sprite by sprite; no owner approval needed (D-52)
 - [ ] Documentation updated: `docs/ART_BIBLE.md` v2, `art/pixellab/README.md`
 - [ ] Integration requirements satisfied (see Dependencies → Integration checkpoint)
 - [ ] Issues listed under **Blocks** are notified with a comment when this issue is accepted

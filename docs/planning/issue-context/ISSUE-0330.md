@@ -24,7 +24,9 @@ generated: 2026-11-26
 
 ## B. Purpose and expected outcome
 
-- **Why it exists:** D-50. Phase 6 backgrounds are nearly flat with few layers. Every environment is redrawn with Pixel Lab from the art bible v2.
+- **Why it exists:** > **Owner ruling D-52 (2026-11-26):** art-pixel density may rise (draw at 2× or more, show at the D-43 world size on the detail layer; icons at 2×). Generate with the fewest runs: the batch plan and density table are `docs/planning/phases/P6_5_REFACTOR_ASSETS.md` §6a–§6b, and the team may change them when that lowers cost. Phase 6.5 is done by team members; a team member reviews each asset group and the owner's approval is not needed.
+
+D-50. Phase 6 backgrounds are nearly flat with few layers. Every environment is redrawn with Pixel Lab from the art bible v2.
 - **Expected result:** Environments with real depth and material, lit by the dynamic lighting.
 - **Contribution to the phase:** Replace every Phase 6 placeholder asset (D-50) with Pixel Lab art (MCP) on one art bible v2, material palette and dynamic lighting. Opens after the P6 asset issues close; runs alongside P6; gate #332 before G2.
 - **Feeds:** [#332](ISSUE-0332.md) `P65-GATE-01` (integration/acceptance checkpoint).
@@ -176,7 +178,7 @@ Synchronised from the GitHub issue:
 - [ ] All Acceptance Criteria above are checked, each with linked evidence (PR, test output, report or comment)
 - [ ] Required tests and checks ran and passed (CI link), where applicable
 - [ ] Deliverables exist at the stated locations
-- [ ] Reviewed and approved by at least one person other than the author; asset groups reviewed by the owner group by group, not sprite by sprite
+- [ ] Reviewed and approved by at least one person other than the author; asset groups reviewed group by group by a team member other than the generator, not sprite by sprite; no owner approval needed (D-52)
 - [ ] Documentation updated: Art Bible v2 environment section (checklist)
 - [ ] Integration requirements satisfied (see Dependencies → Integration checkpoint)
 - [ ] Issues listed under **Blocks** are notified with a comment when this issue is accepted

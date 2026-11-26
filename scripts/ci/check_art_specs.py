@@ -15,14 +15,14 @@ import sys
 # (spec, mapping, mapping key, required fields)
 SPECS = [
     ('docs/art/specs/skills.md', 'game/assets/art/skills/skill_art.json', 'skills',
-     ['Name (EN / VI)', 'Owner', 'Ranks', 'Effect', 'Type', 'Placeholder', 'Icon subject', 'Icon silhouette', 'Icon colours',
-      'Key frames', 'Timing', 'VFX shape', 'VFX motion', 'VFX colour', 'VFX light', 'Generation group', 'Sources']),
+     ['Name (EN / VI)', 'Owner', 'Ranks', 'Effect', 'Type', 'Placeholder', 'Icon subject', 'Icon silhouette', 'Icon colours', 'Icon sheet cell',
+      'Key frames', 'Timing', 'VFX shape', 'VFX motion', 'VFX colour', 'VFX light', 'VFX library', 'Generation group', 'Sources']),
     ('docs/art/specs/enemies.md', 'game/assets/art/enemies/enemy_art.json', 'enemies',
      ['Name (EN / VI)', 'Kind', 'Region', 'Archetype', 'Ranks and size', 'Silhouette', 'Identity colours', 'Signature', 'Materials',
-      'Poses', 'Motion', 'Phases', 'Map sprite', 'Placeholder', 'Generation group', 'Sources']),
+      'Poses', 'Motion', 'Phases', 'Map sprite', 'Placeholder', 'Reference', 'Generation group', 'Sources']),
     ('docs/art/specs/items.md', 'game/assets/art/items/item_art.json', 'items',
      ['Name (EN / VI)', 'Slot', 'Lore ID', 'Effect', 'Subject', 'Silhouette', 'Materials', 'Colours', 'Rarity treatment',
-      'Inspect view (3×)', 'Placeholder', 'Generation group', 'Sources']),
+      'Inspect view (3×)', 'Sheet cell', 'Placeholder', 'Generation group', 'Sources']),
 ]
 HEADING = re.compile(r'^### `(canto1:[a-z0-9_]+)`\s*$')
 ROW = re.compile(r'^\|\s*([^|]+?)\s*\|\s*(.*?)\s*\|\s*$')

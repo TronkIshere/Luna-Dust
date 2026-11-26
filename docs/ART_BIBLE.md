@@ -45,7 +45,7 @@ The **Luna Dust palette** is Lore XIII-A plus the XIII-I environment ramps, plus
 | Combat sprites | 144–160 px tall, 64–96 px wide, pivot at the feet; bosses 2 ranks, up to 208 px |
 | Combat stage | Side view, 640×272 above the 88 px decision bar; ranks 72 px apart |
 | **World tier** | 1 art pixel = 1 world pixel. Every exploration and combat sprite, tile, prop and backdrop. |
-| **Detail tier** | 2× density (1 art pixel = ½ world pixel) for the logo, key art, title and loading illustrations and expression portraits, on a native-resolution layer. One piece never mixes tiers, and world sprites are never detail tier. |
+| **Detail tier** | 2× density (1 art pixel = ½ world pixel) for the logo, key art, title and loading illustrations and expression portraits, on a native-resolution layer. One piece never mixes tiers. **Phase 6.5 (D-52):** icons are authored at 2×, and any other asset may be when 1× loses detail; it is shown at its world size on the detail layer. The density table is [P6.5 plan §6b](planning/phases/P6_5_REFACTOR_ASSETS.md#6b-density-d-52). |
 | **1080p presentation** (D-49) | At 1080p a 2× art pixel is 1.5 screen pixels. Nearest scaling makes it 1 or 2 px wide (measured, §9.4). The detail layer therefore scales up ×3 with nearest and down ÷2 with a box filter (sharp-bilinear). 720p, 1440p and 4K stay pure nearest. |
 
 ## 3. Silhouette, proportion and light
