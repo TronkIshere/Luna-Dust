@@ -84,6 +84,11 @@ class ValidateArtTest(unittest.TestCase):
         for path, code in found:
             self.assertTrue(path.startswith(code) or path == 'black.png', (path, code))
 
+    def test_allowed_list_rejects_other_palette_colours(self):
+        self.add('ok.png', sprite(), allowed=['#060707', '#424242'])
+        self.add('allowed.png', sprite(), allowed=['#060707'])                       # #424242 is in the palette, not the list
+        self.assertEqual(self.codes(), [('allowed.png', 'allowed')])
+
     def test_bad_sequence_is_reported_not_raised(self):
         self.add('seq.png', sprite(), sequences=[[1, 5]])
         self.assertEqual(self.codes(), [('seq.png', 'manifest')])
