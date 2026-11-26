@@ -798,6 +798,8 @@ func _present_sanctuary(response: Dictionary) -> bool:
 	_sanctuary.present_company(heading, lines)
 	var hub := {"recruits": recruits, "dismiss": dismiss, "recovery": recovery, "shop": [], "roster": ready,
 		"supplies": [], "tiers": tiers}
+	if view.get("modifier") is Dictionary:  # the modifier the next Embark pins (#111)
+		hub["risk"] = tr("ui.sanctuary.world_modifier") % int(view["modifier"]["light_decay_per_move"])
 	if _sanctuary.present_hub(hub) != OK or _sanctuary.present_memorial(memorials) != OK:
 		return false
 	if not view["settlements"].is_empty():

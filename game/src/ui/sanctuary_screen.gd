@@ -54,6 +54,7 @@ func present_hub(view: Dictionary) -> Error:
 	_service_rows(recovery, view["recovery"], "recover")
 	_service_rows(shop, view["shop"], "buy")
 	_setup_party(view["roster"], view.get("tiers", []))
+	_setup_risk(str(view.get("risk", "")))
 	_setup_supplies(view["supplies"])
 	set_embark_pending(_embarking)
 	return OK
@@ -154,6 +155,17 @@ func _setup_party(roster: Array, tiers: Array) -> void:
 		options.select(0)
 		row.add_child(options)
 		_rank_options.append(options)
+
+
+## The risk preview line, below the party ranks: the World Director modifier the next Embark pins (#111).
+func _setup_risk(text: String) -> void:
+	if text.is_empty():
+		return
+	var label := Label.new()
+	label.name = "Risk"
+	label.text = text
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	ranks.add_child(label)
 
 
 func _setup_supplies(available: Array) -> void:

@@ -259,6 +259,7 @@
   "ui.sanctuary.shop": "Shop",
   "ui.sanctuary.supplies": "Supplies",
   "ui.sanctuary.tier_xp": "%s  ·  +%d xp",
+  "ui.sanctuary.world_modifier": "Risk: the light fades by %d with each move",
   "ui.sanctuary.xp_progress": "(%d/%d xp)",
   "ui.scenario.sealed_watch": "Sealed Watch",
   "ui.scenario.watch_post": "Watch Post",

@@ -17,6 +17,7 @@ import lunadust.server.persistence.SequencedCommands;
 import lunadust.server.persistence.StoredResponse;
 import lunadust.server.telemetry.Telemetry;
 import lunadust.server.web.ApiException;
+import lunadust.server.worldstate.WorldState;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -41,9 +42,12 @@ public class Expeditions {
     private final Telemetry telemetry;
     private final JdbcClient jdbc;
     private final CantoPacks cantos;
+    private final WorldState world;
     private final Map<Integer, HostedAuthority.Content> contents = new java.util.TreeMap<>();
     private final int deployedVersion;
     static final String PACK = "core";
+    // shortcut: the one playable expedition is the Ruins slice; Embark takes a region once Canto I regions are playable.
+    static final String REGION = "ruins";
     // shortcut: one in-process cache per node; a second node would need the seq check below to force a rebuild (P7).
     private final Map<Long, Host> hosts = new ConcurrentHashMap<>();
     private final Map<Long, Object> locks = new ConcurrentHashMap<>();
@@ -90,7 +94,7 @@ public class Expeditions {
      * Loads the deployed pack (content root) and every archived version under {@code <archive>/core/<any>}, so logs
      * written under an earlier version replay with that version's content (ADR-04 part 2).
      */
-    public Expeditions(SequencedCommands commands, Settlements settlements, Telemetry telemetry, JdbcClient jdbc, CantoPacks cantos,
+    public Expeditions(SequencedCommands commands, Settlements settlements, Telemetry telemetry, JdbcClient jdbc, CantoPacks cantos, WorldState world,
                        @Value("${luna.content-root}") String contentRoot,
                        @Value("${luna.content-archive:}") String archive) throws IOException {
         this.commands = commands;
@@ -98,6 +102,7 @@ public class Expeditions {
         this.telemetry = telemetry;
         this.jdbc = jdbc;
         this.cantos = cantos;
+        this.world = world;
         Path root = Path.of(contentRoot);
         deployedVersion = manifestVersion(root);
         contents.put(deployedVersion, HostedAuthority.Content.load(root));
@@ -199,6 +204,7 @@ public class Expeditions {
         try {
             synchronized (lock(account)) {
                 int[] version = {0};
+                Map<?, ?> modifier = world.activeModifier(REGION);  // what an Embark in this command pins (#111)
                 return commands.apply(LOG_TYPE, Long.toString(account), seq, () -> {
                     Host host = host(account, seq - 1);
                     int active = activeVersion();
@@ -207,13 +213,14 @@ public class Expeditions {
                     }
                     version[0] = host.version;
                     host.seeds.at(seq);
-                    Map<String, Object> reply = host.authority.reply(request);
+                    Map<String, Object> reply = host.authority.reply(request, modifier);
                     host.lastSeq = seq;
                     settlements.project(account, reply);  // same transaction: settles exactly once with the command
                     long dust = settlements.mirrorDust(account, seq, reply);
                     telemetry.observe(account, host.version, request, reply, dust, host.authority::roles);
                     return new StoredResponse(200, ContentJson.write(reply));
-                }, () -> "{\"pack_version\":" + version[0] + ",\"request\":" + body + "}");
+                }, () -> "{\"pack_version\":" + version[0]
+                        + (modifier == null ? "" : ",\"modifier\":" + ContentJson.write(modifier)) + ",\"request\":" + body + "}");
             }
         } catch (RuntimeException e) {
             hosts.remove(account);  // the transaction did not commit, so the cache may be ahead of the log
@@ -228,7 +235,7 @@ public class Expeditions {
             throw new ApiException(HttpStatus.BAD_REQUEST, "invalid_request", "The body must be a query_request.");
         }
         synchronized (lock(account)) {
-            return ContentJson.write(host(account, lastSeq(account)).authority.reply(request));
+            return ContentJson.write(host(account, lastSeq(account)).authority.reply(request, world.activeModifier(REGION)));
         }
     }
 
@@ -269,7 +276,7 @@ public class Expeditions {
                 use(rebuilt, version);
             }
             rebuilt.seeds.at(entry.seq());
-            Map<String, Object> reply = rebuilt.authority.reply(request);
+            Map<String, Object> reply = rebuilt.authority.reply(request, logged.get("modifier"));  // as logged: replay pins the same
             if (!ContentJson.read(ContentJson.write(reply)).equals(ContentJson.read(entry.response()))) {
                 LOG.error("Expedition replay diverged for account {} at seq {}", account, entry.seq());
                 throw new IllegalStateException("expedition replay diverged at seq " + entry.seq());

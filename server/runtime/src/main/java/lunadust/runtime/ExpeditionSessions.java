@@ -236,6 +236,11 @@ final class ExpeditionSessions {
         view.put("roster", List.copyOf(roster));
         view.put("tiers", ExpeditionContent.TIERS.stream().map(tier ->
                 Map.<String, Object>of("id", tier, "xp", (long) content.tier(tier).xp())).toList());
+        try {
+            view.put("modifier", modifier.load().snapshot());  // the risk preview: what the next Embark pins (#111)
+        } catch (IllegalArgumentException invalid) {
+            // no preview; Embark rejects the same modifier with invalid_command
+        }
         return Map.copyOf(view);
     }
 

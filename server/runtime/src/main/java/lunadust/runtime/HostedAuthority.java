@@ -24,12 +24,13 @@ public final class HostedAuthority {
 
     private final ExpeditionSessions sessions;
     private final IntSupplier seeds;
+    private WorldModifier worldModifier;  // the World Director activation for this reply; null = the pack's modifier file
 
     public HostedAuthority(Content content, IntSupplier seeds) {
         this.seeds = seeds;
         RankedSessions ranked = new RankedSessions(content.ranked(), content.wire(), seeds, trace -> { });
         sessions = new ExpeditionSessions(content.expedition(), ranked, content.wire(),
-                () -> WorldModifier.load(content.modifier()), seeds, trace -> { }, new LocalSettlement(null));
+                () -> worldModifier != null ? worldModifier : WorldModifier.load(content.modifier()), seeds, trace -> { }, new LocalSettlement(null));
     }
 
     /** True while an expedition is running; its content version is pinned until it ends. */
@@ -49,6 +50,20 @@ public final class HostedAuthority {
 
     /** A v2 request envelope in, the authoritative v2 response envelope out (including rule rejections). */
     public Map<String, Object> reply(Object request) {
+        return reply(request, null);
+    }
+
+    /**
+     * Like {@link #reply(Object)}, with {@code worldModifier} (a world-modifier-v1 definition, or null for the pack's
+     * file) as the modifier an Embark in this request pins (#111). A running expedition keeps the one it pinned.
+     */
+    public Map<String, Object> reply(Object request, Object worldModifier) {
+        this.worldModifier = worldModifier == null ? null : WorldModifier.parse(worldModifier);
         return sessions.reply(request);
+    }
+
+    /** Validates a world-modifier-v1 definition (ADR-12 shape and 1-100 range); returns its canonical snapshot. */
+    public static Map<String, Object> worldModifier(Object definition) {
+        return WorldModifier.parse(definition).snapshot();
     }
 }
