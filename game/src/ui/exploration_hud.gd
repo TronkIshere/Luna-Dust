@@ -229,6 +229,8 @@ func _show_pack() -> void:
 			button.add_theme_stylebox_override("normal", _selected_style())
 		else:
 			button.remove_theme_stylebox_override("normal")
+		button.icon = null if empty else PlaceholderArt.item_icon(_pack[index]["id"])  # D-50 slot icon; the name still tells items apart
+		button.add_theme_constant_override("icon_max_width", 16)  # keep pack slots their current size
 		if empty:
 			button.text = "–"
 			button.tooltip_text = "ui.explore.empty_slot"

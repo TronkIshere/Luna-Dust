@@ -1,5 +1,5 @@
 extends SceneTree
-## D-50 shared placeholders (#294, #295): every mapped content ID resolves to its shared asset and shows in combat.
+## D-50 shared placeholders (#294, #295, #297): every mapped content ID resolves to its shared asset and shows in combat.
 ## Prints one checklist line per ID (the AC checklist generated from the mapping). Headless.
 
 var failures := 0
@@ -32,6 +32,7 @@ func _run() -> void:
 	check(PlaceholderArt.skill_icon("canto1:missing") == null, "an unmapped skill has no icon (text only)")
 	hud.queue_free()
 	_enemies()
+	await _items()
 	print("placeholder_art_test: ", "PASS" if failures == 0 else "FAIL")
 	quit(0 if failures == 0 else 1)
 
@@ -65,6 +66,34 @@ func _enemies() -> void:
 		arena.reset()
 	check(PlaceholderArt.enemy_frames("canto1:missing", true) == null, "an unmapped enemy keeps the slice frames")
 	arena.queue_free()
+
+
+func _items() -> void:
+	var ids := PlaceholderArt.item_ids()
+	check(ids.size() > 0, "the item mapping lists items")
+	var slots: Array = ["weapon", "armour", "trinket", "consumable", "story", "material"]
+	var queue := PresentationQueue.new()
+	var hud := preload("res://scenes/ui/ranked_combat_hud.tscn").instantiate() as CombatHud
+	root.add_child(queue)
+	root.add_child(hud)
+	await process_frame
+	var hero := {"id": "hero", "side": "party", "rank": 1, "rank_size": 1, "hp": 9, "max_hp": 9, "stress": 0, "last_breath": false, "dead": false, "statuses": []}
+	var foe := {"id": "foe", "side": "enemy", "rank": 1, "rank_size": 1, "hp": 9, "max_hp": 9, "stress": 0, "last_breath": false, "dead": false, "statuses": []}
+	var view := {"type": "combat", "frame": "normal", "round": 1, "active_actor_id": "hero", "light": 58, "turn_order": ["hero", "foe"],
+		"combatants": [hero, foe], "intents": [], "actions": [], "move_target_ids": [], "retreat": {"available": true, "chance_percent": 50},
+		"items": ids.map(func(id: String) -> Dictionary: return {"item_id": id, "target_ids": ["hero"], "remaining": 1})}
+	check(hud.attach(queue, false) == OK and hud.present(view) == OK, "the combat HUD accepts every mapped item")
+	for i in ids.size():
+		var id: String = ids[i]
+		var icon := PlaceholderArt.item_icon(id) as AtlasTexture
+		var shown := hud.items.get_item_icon(i + 1) as AtlasTexture  # index 0 is the "Items" header
+		var ok: bool = icon != null and icon.get_size() == Vector2(32, 32) and shown != null and shown.region == icon.region
+		check(ok, "%s: slot icon loads and shows in the combat item list" % id)
+		if ok:
+			print("PASS %s slot=%s" % [id, slots[int(icon.region.position.x) / 32]])
+	check(PlaceholderArt.item_icon("canto1:missing") == null, "an unmapped item has no icon (text only)")
+	hud.queue_free()
+	queue.queue_free()
 
 
 func check(passed: bool, description: String) -> void:

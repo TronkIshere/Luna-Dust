@@ -248,6 +248,7 @@ func _present_ranked(view: Dictionary) -> void:
 	items.add_item(tr("ui.combat.items"))
 	for item: Dictionary in _item_choices:
 		items.add_item("%s  ×%d" % [Localization.display(item["item_id"]), int(item["remaining"])])
+		items.set_item_icon(items.item_count - 1, PlaceholderArt.item_icon(item["item_id"]))  # null: text only
 	items.select(0)
 	var retreat_data: Dictionary = view.get("retreat", {})
 	var available: bool = retreat_data.get("available", false)

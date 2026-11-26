@@ -20,6 +20,9 @@ SPECS = [
     ('docs/art/specs/enemies.md', 'game/assets/art/enemies/enemy_art.json', 'enemies',
      ['Name (EN / VI)', 'Kind', 'Region', 'Archetype', 'Ranks and size', 'Silhouette', 'Identity colours', 'Signature', 'Materials',
       'Poses', 'Motion', 'Phases', 'Map sprite', 'Placeholder', 'Generation group', 'Sources']),
+    ('docs/art/specs/items.md', 'game/assets/art/items/item_art.json', 'items',
+     ['Name (EN / VI)', 'Slot', 'Lore ID', 'Effect', 'Subject', 'Silhouette', 'Materials', 'Colours', 'Rarity treatment',
+      'Inspect view (3×)', 'Placeholder', 'Generation group', 'Sources']),
 ]
 HEADING = re.compile(r'^### `(canto1:[a-z0-9_]+)`\s*$')
 ROW = re.compile(r'^\|\s*([^|]+?)\s*\|\s*(.*?)\s*\|\s*$')

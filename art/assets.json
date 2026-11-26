@@ -3945,6 +3945,21 @@
    "outline": true,
    "placeholder": true,
    "note": "PLACEHOLDER (D-50, replaced by #329): shared visible foe on the map, frames idle_0, idle_1, step, lunge"
+  },
+  {
+   "path": "game/assets/art/items/item_icons.png",
+   "json": "game/assets/art/items/item_icons.json",
+   "source": "art/build/items/anims/item_icons.png",
+   "source_json": "art/build/items/anims/item_icons.json",
+   "kind": "world_sprite",
+   "cell": [
+    32,
+    32
+   ],
+   "frames": 6,
+   "outline": true,
+   "placeholder": true,
+   "note": "PLACEHOLDER (D-50, replaced by #331): item slot icons weapon, armour, trinket, consumable, story, material"
   }
  ]
 }
