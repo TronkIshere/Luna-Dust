@@ -157,11 +157,11 @@ func run() -> void:
 		index += 1
 	if args.size() == 3:
 		check(should_capture and strip.save_png(args[2]) == OK, "Saved four rendered light states")
-	check_ruins_routes(room, view)
+	check_environment_routes(room, view)
 	quit(1 if failures else 0)
 
 
-func check_ruins_routes(room: ExplorationRoom, baseline: Dictionary) -> void:
+func check_environment_routes(room: ExplorationRoom, baseline: Dictionary) -> void:
 	var cases := [
 		["cloister", "ruins_corridor", ["west", "east"]],
 		["marker_shrine", "ruins_shrine", ["west", "east"]],
@@ -169,6 +169,11 @@ func check_ruins_routes(room: ExplorationRoom, baseline: Dictionary) -> void:
 		["canto1:moonwatch_temple", "boss_moonwatch", ["west", "east"]],
 		["prologue_ruin", "prologue_ruin", ["south"]],
 		["gate", "prologue_ruin", ["south"]],
+		["tidecaves_tunnel", "tidecaves_tunnel", ["west", "east"]],
+		["tidecaves_pool", "tidecaves_pool", ["west", "east"]],
+		["tidecaves_grotto", "tidecaves_grotto", ["west", "east"]],
+		["boss_tide_matriarch", "boss_tide_matriarch", ["west", "east"]],
+		["boss_tidewarden_grotto", "boss_tidewarden_grotto", ["west", "east"]],
 	]
 	var commands: Array[Dictionary] = []
 	room.move_requested.connect(func(command: Dictionary) -> void: commands.append(command))
@@ -183,11 +188,11 @@ func check_ruins_routes(room: ExplorationRoom, baseline: Dictionary) -> void:
 		var id: String = entry[1]
 		var art_path := NodePath(id)
 		check(room.present(data) == OK and room.has_node(art_path) and not room.tiles.visible,
-			"Approved room plate is selected for " + str(entry[0]))
+			"Matching room plate is selected for " + str(entry[0]))
 		if not room.has_node(art_path):
 			continue
 		var open := true
-		var geometry: Dictionary = RuinsArt.MAP_GEOMETRY[id]
+		var geometry := RuinsArt.geometry(id)
 		for block: Rect2 in geometry["blocks"]:
 			open = open and not room._can_walk(block.get_center())
 		open = open and not room._can_walk(Vector2(144, 12))
@@ -213,7 +218,9 @@ func check_ruins_routes(room: ExplorationRoom, baseline: Dictionary) -> void:
 		check(stage == id and backdrop != null and backdrop.get_child_count() == 4,
 			"Room encounter selects its four-layer arena " + id)
 	check(RuinsArt.combat_id("hall", [{"side": "enemy", "id": "foe_canto1:root_mother"}]) == "boss_ossuary_well"
-		and RuinsArt.combat_id("hall", [{"side": "enemy", "id": "canto1:moonwatch_beast"}]) == "boss_moonwatch",
+		and RuinsArt.combat_id("hall", [{"side": "enemy", "id": "canto1:moonwatch_beast"}]) == "boss_moonwatch"
+		and RuinsArt.combat_id("tidecaves_pool", [{"side": "enemy", "id": "canto1:tide_eye_matriarch"}]) == "boss_tide_matriarch"
+		and RuinsArt.combat_id("tidecaves_grotto", [{"side": "enemy", "id": "canto1:tidewarden"}]) == "boss_tidewarden_grotto",
 		"Canonical boss IDs take precedence over the room template")
 	var modular := baseline.duplicate(true)
 	modular["expedition"]["room_template"] = "cloister"
