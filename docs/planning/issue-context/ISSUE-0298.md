@@ -167,22 +167,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN PROGRESS
+- **Status:** DONE
 - **Started:** 2026-11-26
 - **Branch:** `feature/298-p6-art-07`
-- **PR:** —
+- **PR:** see the closing comment (opened from `feature/298-p6-art-07`)
 - **Last verified commit:** origin/master 175a19f at branch time
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/3 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
+- **Merged commit:** squash merge of that PR into master (SHA in the closing comment)
+- **Work completed:** Front-end art drawn in pxl (art/src/frontend/): the logo from the owner's brief (spec §7) at detail tier 2x (400x272, layers glow/emblem/title/dust) and a 64x64 emblem icon; title key art in parallax layers (ash sky, drifting moon shards, Aeloria far and cold, cliff with the Awakened casting no shadow) plus a 4-frame sea and falling-dust particle frames; 3 loading illustrations (Ruins, Tidecaves, Sanctuary, 1280x576) and the dust-vial progress bar (under/fill/over); the UI kit as 5-state strips (panel, button, tab, tooltip, dialog, list row, focus frame, slider track/fill/grabber, selector left/right, toggle off/on, cursor), 8 status icons by shape (buff raised top / debuff notched bottom) in colour and colour-blind hues, 4 rarity glyphs. Godot: imported PNGs, generated theme game/assets/ui/ui_kit_theme.tres (tools/art/ui_theme.py, run by build.py), TitleBackdrop scene (Parallax2D shard drift, AnimatedSprite2D sea, CPUParticles2D dust with per-particle frames, logo layers). Validator gains an `allowed` colour list per asset; the logo and its layers carry the brief's palette. Art Bible §10 (assets, backdrop, kit states and margins, status icons, §5.5 checklist).
+- **Files changed:** art/src/frontend/{logo,title,loading,ui_kit}.px.js (new); art/assets.json (37 front-end entries + 1 evidence); game/assets/art/frontend/** (36 PNGs + .import, sea.json); game/assets/ui/ui_kit_theme.tres; game/scenes/ui/title_backdrop.tscn; game/src/presentation/title_backdrop.gd; game/tests/ui_kit_test.gd, capture_frontend.gd (new); scripts/ci/validate_art.py (allowed), test_validate_art.py, validate_local.py (ui_kit_test); tools/art/ui_theme.py (new), build.py; docs/ART_BIBLE.md §10; evidence P6_ART07_{title_key_art,title_screen,logo_64,ui_kit_states,loading_ruins,loading_tidecaves,loading_sanctuary}.png; .gitignore (__pycache__)
+- **Tests run and results:** `python tools/art/build.py`: 8 sources, 56 assets checked, 0 errors; a rebuild leaves no diff. `validate_local.py --godot-only`: PASS (includes ui_kit_test: strips have 5 frames, every themed state maps to a strip region, focus items are overlays, 5 distinct Button frames, backdrop sea 4 frames, dust frames, shard layer moves on screen). `python -m unittest discover -s scripts/ci -p test_*.py`: 36 OK (new test_allowed_list_rejects_other_palette_colours). validate_strings 0 errors; check_links 0 broken; issue_context check 0 errors. /asset-audit: 37 scanned, naming/format/missing clean, one orphan (logo/back.png) removed; size NOT ASSESSED (no budget in the Art Bible). Backend step not run (Docker down, #104); no server change.
+- **AC status:** 4/4 verified: (1) ART_BIBLE §10.4 checklist: every art item of spec §5.5 delivered and imported; menu, lore tips and Settings are screen logic, excluded by the issue (P6-GD-02 #299) and recorded there; (2) validator `allowed` list = brief palette on logo + layers + icon (0 errors), capture P6_ART07_logo_64.png (icon at 64x64 and logo reduced to 64 px); (3) capture P6_ART07_ui_kit_states.png: every kit component in normal/hover/pressed/focus/disabled, plus live themed controls; (4) validate_art in validate_local step 3b and the CI unit tests (test_repository_art_is_valid, test_allowed_list...). Hosted CI is manual-dispatch only (owner decision #5): local runs are the evidence.
+- **Final interfaces and contracts:** Art at game/assets/art/frontend/: logo.png, logo/{glow,emblem,title,dust}.png (400x272), logo_icon.png (64x64), title/{sky,shards,aeloria,cliff}.png (1280x720), title/sea.png (4x 1280x280, +sea.json), title/dust.png (4x 4x4), loading/{ruins,tidecaves,sanctuary}.png (1280x576), loading/vial_{under,fill,over}.png (160x16, TextureProgressBar), ui/<strip>.png (5 frames: normal, hover, pressed, focus, disabled), ui/status_icons(_cb).png (8x 12x12: bleed, blight, stun, mark, weaken, blind, guard, taunt), ui/rarity.png (4x 8x8: common, uncommon, rare, story). Theme res://assets/ui/ui_kit_theme.tres: Button, OptionButton, Panel, PanelContainer, TabBar, TabContainer, HSlider, CheckBox, TooltipPanel, PopupPanel, AcceptDialog, ItemList, Label; 12 px body font + HeadingLabel/TitleLabel. Scene res://scenes/ui/title_backdrop.tscn (TitleBackdrop: SIZE 1280x720 art px, sea, dust, shards). Manifest field `allowed` (validator code `allowed`). Margins in tools/art/ui_theme.py.
+- **Known limitations / remaining work:** The native-resolution detail layer (D-43, sharp-bilinear at 1080p per D-49) does not exist yet: the title backdrop and loading art are authored at 1280x720 art px and #299 must host them on that layer. The kit theme is not the project theme yet (#299 switches screens to it). Cursor is art only (#299 sets it). Art quality is readable and on spec but plain, like the #292 slice; the eye in the logo is subtle by design (brief). Owner creative review batched at #116.
 - **Blockers:** —
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Draw the logo, key art, loading illustrations and UI kit in pxl; import; captures; theme.
+- **Decisions made during execution:** Front-end detail pieces are authored as full 1280x720 art-pixel layers (2x density) rather than world-size; the logo ships as transparent layers so it sits on the key-art sky, and as a composite on #121212 per the brief. Non-interactive components (panel, tooltip, dialog, focus frame) also get all 5 states, so AC 3 holds literally and #299 can use them as focusable cards. The toggle-on mark is a dust crescent; the selected tab uses the focus/selection gold. The colour-blind status sheet swaps hues to yellow/blue/orange/violet ramps from the palette. Dust particles use frame-picking, not colour ramps, so every pixel stays in the palette.
+- **Downstream implications:** #299 (GD-02): build the native detail layer and host TitleBackdrop and the loading art on it; apply ui_kit_theme.tres to screens; use selector_left/right for the left/right selectors, the cursor strip via Input.set_custom_mouse_cursor, vial_* in a TextureProgressBar driven by real progress, and the reserved 72 px loading strip for the lore tip (canon text from #109). #300: status_icons(_cb).png and rarity.png for HUD and inspect. #113: front-end art present. #301: no new sound needs (title ambience already listed).
+- **Next exact action:** —
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0292.md; the documents in §C
 
 ### Upstream change notices
@@ -194,3 +194,4 @@ Synchronised from the GitHub issue:
 | Date | Session summary |
 |---|---|
 | 2026-11-26 | Started: front-end art in pxl (logo, key art, loading, UI kit). |
+| 2026-11-26 | Logo, key art, loading, vial, UI kit, theme, backdrop scene, tests, captures, Art Bible §10, asset audit, review fixes. DONE. |
