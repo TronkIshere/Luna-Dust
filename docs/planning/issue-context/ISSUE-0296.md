@@ -164,11 +164,11 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/296-p6-art-05`)
+- **Status:** IN PROGRESS
+- **Started:** 2026-11-26
+- **Branch:** `feature/296-p6-art-05`
 - **PR:** —
-- **Last verified commit:** —
+- **Last verified commit:** origin/master 3e7f9d3 at branch time
 - **Merged commit:** —
 - **Work completed:** —
 - **Files changed:** —
@@ -176,7 +176,7 @@ Synchronised from the GitHub issue:
 - **AC status:** 0/3 verified
 - **Final interfaces and contracts:** —
 - **Known limitations / remaining work:** —
-- **Blockers:** #293 open
+- **Blockers:** —
 - **Decisions made during execution:** —
 - **Downstream implications:** —
 - **Next exact action:** Wait: hard prerequisites #293 are open. Do not create a branch.
@@ -190,4 +190,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-26 | Started: portrait generator on the character specs. |
