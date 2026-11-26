@@ -103,6 +103,7 @@ def java_step():
                     str(Path(ROOT) / 'content' / 'p3' / 'enemy_ai.json')])
             and sh(['java', '-cp', str(output), 'lunadust.rules.CharacterRulesTest',
                     str(Path(ROOT) / 'content' / 'p3' / 'characters.json')])
+            and sh(['java', '-cp', str(output), 'lunadust.rules.CantoItemsTest', ROOT])
             and sh(['java', '-cp', str(output), 'lunadust.rules.RecruitBalanceTest',
                     str(Path(ROOT) / 'content' / 'p3' / 'characters.json')])
             and sh(['java', '-cp', str(output), 'lunadust.rules.DungeonGeneratorTest',

@@ -210,23 +210,24 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/289-p6-rl-03`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/4 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #103 open, #104 open, #285 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #103, #104, #285 are open. Do not create a branch.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0103.md, ISSUE-0104.md, ISSUE-0285.md; the documents in §C
+- **Status:** DONE
+- **Started:** 2026-11-26
+- **Branch:** `feature/289-canto1-items-lore`
+- **PR:** see the closing comment on #289 (squash merge of the PR that carries this §M)
+- **Last verified commit:** branch head (see the final report)
+- **Merged commit:** the squash merge of that PR into master (SHA in the closing comment on #289)
+- **Work completed:** `content/cantos/canto_01/items.json` (format `canto1-items-v1`): the 26 D-51 roster items (24 first-stage items of spec §6 + the Awakened's prologue gear ITM_001/ITM_002) in the slots of ECONOMY_AND_ITEMS §3.1, each with rarity, `tradeable`, EN/VI `name` and `lore` string IDs; gear keeps the p3 gear fields (classes, damage, modifiers), consumables have a `use` effect; the Remembering armour shard has a `lore_variant` keyed by the world flag `canto1:moonwatch_beast_defeated` (CANTO_I_PLAN B22). EN/VI text in `game/i18n/canto1.{en,vi}.json` (53 lines per language; the ITM items keep the Lore Bible XVIII §7 lines verbatim in VI). Java loader `lunadust.rules.CantoItems` (validation, `tradeable`, `loreId`, `migrate`) and `CantoItemsTest` (added to the validate_local java_step). Godot: `placeholder_art_test.gd` now shows every canto1 pack item in the exploration pack grid through PlaceholderArt. Pack README: item schema and migration notes. Art spec `docs/art/specs/items.md`: final stats in the "Effect" fields and the lore string ID in each "Lore ID" field. No ID changes.
+- **Files changed:** content/cantos/canto_01/{items.json (new), README.md}; game/i18n/canto1.en.json, canto1.vi.json (new); server/rules/src/main/java/lunadust/rules/CantoItems.java (new); server/rules/src/main/java/lunadust/rules/CharacterRules.java (`modifiers`, `withModifiers` made package-private, no behaviour change); server/rules/src/test/java/lunadust/rules/CantoItemsTest.java (new); scripts/ci/validate_local.py (one java_step line); game/tests/placeholder_art_test.gd; docs/art/specs/items.md; this §M.
+- **Tests run and results:** `javac --add-modules jdk.httpserver -d build/rules-classes <rules + runtime sources>`, then `java -cp build/rules-classes lunadust.rules.CantoItemsTest .` → "PASS 26 items (24 first-stage + 2 prologue), 53 EN/VI lore lines, 11 tradeable, art roster parity, shard variant, 12-item p3 save migrated"; `CharacterRulesTest content/p3/characters.json` PASS; `RecruitBalanceTest content/p3/characters.json` PASS; `python scripts/ci/validate_packs.py` 0 errors; `python scripts/ci/validate_strings.py` 670 IDs, 0 errors; `python scripts/ci/check_art_specs.py` 0 errors; `python -m unittest discover -s scripts/ci -p "test_*.py"` 44 tests OK; `python scripts/ci/check_links.py` 0 broken; `$GODOT --headless --path game --script res://tests/placeholder_art_test.gd` PASS (26 `pack_grid` lines); `$GODOT --headless --path game --script res://tests/i18n_test.gd` PASS. Full validate_local not run (the orchestrator runs it).
+- **AC status:** 5/5 with local evidence, CI link pending. (1) `CantoItemsTest`: 24 first-stage items (inside 20–25) + 2 prologue items load and validate; every name, lore and variant ID is non-empty in EN and VI; validate_strings parity. (2) The schema is versioned by `format` (`canto1-items-v1`; other formats are rejected); `CantoItemsTest` migrates a p3-era save (all 12 bare gear IDs) to canto1 or `core:` IDs, the second run changes nothing, unknown IDs are rejected, and a v1 save still loads on a later pack version. (3) `tradeable` is required on every item (a missing flag is rejected), story items cannot be tradeable, and `CantoItems.tradeable(id)` refuses unknown IDs (#308 reads it). (4) The tests above; CI runs them in `validate_local.py --java-only` and `--godot-only`. (5) Pack IDs and slots equal `item_art.json` (CantoItemsTest); check_art_specs passes; no roster ID lacks a pack record.
+- **Final interfaces and contracts:** Content: `content/cantos/canto_01/items.json`, format `canto1-items-v1` (fields in the pack README). Strings: `canto1:item.<id>.name`, `canto1:item.<id>.lore`, `canto1:item.remembering_armour_shard.lore_dimmed`. Java: `CantoItems.load(Path)`; `items()` → `Map<String, Item>` with `Item(id, slot, rarity, tradeable, name, lore, loreVariant, classes, minDamage, maxDamage, modifiers, use, replaces)`; `tradeable(String id)`; `loreId(String id, Set<String> worldFlags)`; `migrate(List<String> savedIds)`. Enums `CantoItems.Slot` {WEAPON, ARMOUR, TRINKET, CONSUMABLE, STORY, MATERIAL} and `Rarity` {COMMON, UNCOMMON, RARE, STORY}. No `contracts/` change, no Flyway migration.
+- **Known limitations / remaining work:** Nothing loads `CantoItems` at runtime yet, and no save path calls `migrate` (pack activation #114, integration #113). Consumable `use` effects are data only; exploration and combat still use the p3 supplies. Class references are not cross-checked against `classes.json` (owned by #105). The client shows a canto1 item through `Localization.display(id)` (for example "Canto1:knight Longsword"), not its `name` string; the inspect panel is #300. Owner approval of the lore text is batched at #116.
+- **Blockers:** none
+- **Decisions made during execution:** D-56 (decided under delegation): 26 roster items, tradeable = non-story gear only (11), shard variant flag, legacy-ID migration, provisional numbers tuned in #113; lore owner review at #116.
+- **Self-review against the spec (owner review batched at #116, D-45):** group counts 5/3/4/5/5/2 as in spec §6 ✓; every item has EN and VI name and lore ✓; Lore Bible XVIII §7 lines kept verbatim in VI ✓; ITM_010 stays a readable and ITM_011 folds into the tooth charm (D-48) ✓; no new proper names, "Luna Dust" untranslated ✓; rarities Common, Uncommon and Story only (ECONOMY §3.2) ✓; prologue numbers from XVIII §7 (sword 4–6, plate 2, bandage 6 and clears Bleed, bread 4 out of combat, water 3) ✓; one flag-keyed variant on the shard (spec §6) ✓.
+- **Downstream implications:** #308 reads `CantoItems.tradeable`. #105: class IDs `canto1:knight`, `canto1:rogue`, `canto1:barber_surgeon`, `canto1:dustreader`, `canto1:priestess`, `canto1:awakened`; prologue kit items `canto1:rusted_sword`, `canto1:holed_plate`; a class's starter weapon and armour are the items whose `classes` list it. #106/#109: world flag `canto1:moonwatch_beast_defeated`; item IDs for placements and dialogue. #109, #105 and #288 share `game/i18n/canto1.{en,vi}.json` (merge on rebase). #300: the inspect panel shows `name`, rarity, stats and `loreId(id, flags)`. #114/#113: load `CantoItems`, call `migrate` on company saves, use the consumable `use` data.
+- **Next exact action:** none (DONE)
+- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; content/cantos/canto_01/README.md
 
 ### Upstream change notices
 
@@ -236,4 +237,5 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-26 | Items pack, EN/VI lore, CantoItems loader and tests, pack-grid art test; IN REVIEW. |
+| 2026-11-27 | Orchestrator: rebased on 6f344f2, D-56, full validate_local, PR, merge. |
