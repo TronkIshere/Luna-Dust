@@ -2,14 +2,15 @@
 
 > - **Issue:** #109 `P6-NAR-02`. Checks the Canto I narrative data against the [planning page](CANTO_I_PLAN.md) (beats B01–B31) and the [production spec](../CANTO_I_PRODUCTION_SPEC.md).
 > - **Status:** Run by Claude on 2026-11-26 under the owner's delegation (D-48, P6 plan §11). The text is a draft until the owner approves it in the batch review at #116 (D-32, D-45).
-> - **Data:** `content/cantos/canto_01/narrative/` (format `luna-narrative-v1`). EN and VI strings: `narrative/strings/en.json` and `vi.json` (`luna-strings-v1`, IDs `canto1:<area>.<name>`).
-> - **Machine check:** `python scripts/ci/validate_narrative.py` (run by `validate_local.py`). It fails when a referenced ID does not resolve, a string is missing in EN or VI, a table string is unused, or a planning-page beat has no narrative record.
+> - **Data:** `content/cantos/canto_01/narrative/` (format `luna-narrative-v1`). EN and VI strings: `game/i18n/canto1.en.json` and `canto1.vi.json` (`luna-strings-v1`, IDs `canto1:<area>.<name>`), shared with the item text of #289.
+> - **IDs used by the triggers (#106):** `prologue_wake`, `prologue_puddle`, `prologue_sea`, `prologue_dialogue_a`…`_d`, `prologue_road`, `prologue_merchant`, `prologue_whisper`, `prologue_quarter`, `prologue_fire` and the readable `torn_page`. Flags use the `FLAG_*` names of `triggers.json`.
+> - **Machine check:** `python scripts/ci/validate_narrative.py` (run by `validate_local.py`). It fails when a referenced ID or flag does not resolve (narrative files, and the dialogue, scene and readable references of other pack files), a string is missing in EN or VI, a table string is unused, or a planning-page beat has no narrative record.
 
 ## 1. Scope inventory
 
 | Scope item (issue #109) | Files | Count | Planning estimate (§1 scope) |
 |---|---|---|---|
-| Prologue dialogue A–D, the merchant, the villagers | `dialogue_prologue.json` | 16 scenes, 89 lines and choices | about 45 prologue + 15 merchant lines |
+| Prologue dialogue A–D, the merchant, the villagers | `dialogue_prologue.json` | 17 scenes, 89 lines and choices | about 45 prologue + 15 merchant lines |
 | The journal (Lore XVII scenes 1–6 and Canto I entries) | `journal.json` | 12 entries | — |
 | Sanctuary NPC lines (keepers, Julian, Alice, merchant) | `keepers.json`, `dialogue_sanctuary.json` | 64 keeper lines in 6 keepers; 6 scenes, 41 lines | 60 keeper, 25 Julian and Alice lines |
 | Set pieces, ending and Canto II hook | `dialogue_regions.json` | 12 scenes, 51 lines | 40 set-piece + 20 ending lines |
@@ -19,7 +20,7 @@
 | Curios | `curios.json` | 10 (5 per region), each name, look, good and bad outcome | — |
 | Readables | `readables.json` | 13 | about 12 |
 | Loading-screen lore tips | `tips.json` | 16 | — |
-| Quest steps and flags | `quests.json`, `flags.json` | 6 quests, 24 steps; 27 flags | — |
+| Quest steps and flags | `quests.json`, `flags.json` | 6 quests, 24 steps; 14 Canto flags (the prologue flags are `triggers.json`'s, #106) | — |
 | Speakers | `speakers.json` | 18 | — |
 | **Item lore** | — | excluded: #289 `P6-RL-03` | 26 item lore texts |
 
@@ -31,22 +32,22 @@ Every beat of the planning page §3 has its text. "Records" are the IDs (without
 
 | # | Text the beat needs | Records | Result |
 |---|---|---|---|
-| B01 | Waking on the cliff, cheerful then afraid (XVII 1–2) | `dlg_wake`, `journal_scene_1`, `journal_scene_2`, `flag_woke`, `quest_prologue` | ✅ |
-| B02 | Taking the sword and plate | `dlg_gear`, `flag_gear` | ✅ |
-| B03 | No shadow, teal points in the eyes; the journal opens | `dlg_puddle`, `journal_scene_2`, `tip_03` | ✅ |
-| B04 | The Dust line on the sea, Aeloria, the empty vial, the cloak memory | `dlg_sea`, `journal_scene_3`, `tip_01`, `tip_02` | ✅ |
-| B05 | Dialogue A: Julian, Alice, "another one", the waning-night light | `dlg_prologue_a`, `journal_scene_4`, `tip_16` | ✅ |
-| B06 | Julian's contract covers only Alice; battle 1 | `dlg_prologue_a` (last lines), `flag_b1_done` | ✅ |
-| B07 | Dialogue B: food, the guild hall "for someone like you", Julian joins | `dlg_prologue_b`, `flag_julian_guest` | ✅ |
-| B08 | Julian downed on turn 4, not dead | `dlg_julian_downed`, `flag_b2_done`, `tip_06` | ✅ |
-| B09 | Dialogue C: the armour shard, touch or leave; torn page; Alice joins | `dlg_prologue_c`, `read_torn_page`, `flag_shard`, `flag_alice_guest` | ✅ |
-| B10 | The Repeater shows its next strike | `dlg_corridor`, `tip_05` | ✅ |
-| B11 | Temple badge "You know this mark"; Dialogue D; journal oath entry | `dlg_prologue_d`, `journal_oath`, `flag_pair_parted` | ✅ |
-| B12 | Cart, beasts and tree, the prayer and price-list stone | `dlg_road`, `read_hill_stone`, `journal_scene_5` | ✅ |
-| B13 | The merchant's credit and the whisper "Do you still remember me?" | `dlg_merchant`, `journal_scene_5`, `flag_merchant`, `tip_04` | ✅ |
-| B14 | The poor quarter: the child runs, the old woman grips her beads | `dlg_poor_quarter`, `journal_scene_6` | ✅ |
-| B15 | Blank sign, teal fire, guild naming, the closing line | `dlg_guild_hall`, `dlg_guild_fire`, `dlg_guild_named`, `flag_fire_lit`, `flag_guild_named`, `tip_15` | ✅ |
-| B16 | First morning: the keepers arrive, first contract | `dlg_first_morning`, `dlg_keeper_*`, `read_contract_board`, `quest_debt`, `flag_ruins_open` | ✅ |
+| B01 | Waking on the cliff, cheerful then afraid (XVII 1–2) | `prologue_wake`, `journal_scene_1`, `journal_scene_2`, `quest_prologue` | ✅ |
+| B02 | Taking the sword and plate | `prologue_gear` | ✅ |
+| B03 | No shadow, teal points in the eyes; the journal opens | `prologue_puddle`, `journal_scene_2`, `tip_03` | ✅ |
+| B04 | The Dust line on the sea, Aeloria, the empty vial, the cloak memory | `prologue_sea`, `journal_scene_3`, `tip_01`, `tip_02` | ✅ |
+| B05 | Dialogue A: Julian, Alice, "another one", the waning-night light | `prologue_dialogue_a`, `journal_scene_4`, `tip_16` | ✅ |
+| B06 | Julian's contract covers only Alice; battle 1 | `prologue_dialogue_a` (last lines) | ✅ |
+| B07 | Dialogue B: food, the guild hall "for someone like you", Julian joins | `prologue_dialogue_b` | ✅ |
+| B08 | Julian downed on turn 4, not dead | `prologue_julian_downed`, `tip_06` | ✅ |
+| B09 | Dialogue C: the armour shard, touch or leave; torn page; Alice joins | `prologue_dialogue_c`, `torn_page` | ✅ |
+| B10 | The Repeater shows its next strike | `prologue_corridor`, `tip_05` | ✅ |
+| B11 | Temple badge "You know this mark"; Dialogue D; journal oath entry | `prologue_dialogue_d`, `journal_oath` | ✅ |
+| B12 | Cart, beasts and tree, the prayer and price-list stone | `prologue_road`, `read_hill_stone`, `journal_scene_5` | ✅ |
+| B13 | The merchant's credit and the whisper "Do you still remember me?" | `prologue_merchant`, `prologue_whisper`, `journal_scene_5`, `tip_04` | ✅ |
+| B14 | The poor quarter: the child runs, the old woman grips her beads | `prologue_quarter`, `journal_scene_6` | ✅ |
+| B15 | Blank sign, teal fire, guild naming, the closing line | `prologue_hall`, `prologue_fire`, `prologue_named`, `tip_15` | ✅ |
+| B16 | First morning: the keepers arrive, first contract | `dlg_first_morning`, `dlg_keeper_*`, `read_contract_board`, `quest_debt` | ✅ |
 | B17 | Ruins exp. 1: old script, first Lamp-Keeper sighting, first camp; barks begin | `dlg_ruins_entry`, `dlg_first_camp`, `read_ruins_inscription`, `barks_*`, `curio_*` (ruins), `quest_ruins` | ✅ |
 | B18 | Settlement: the debt paid or not, memorial, recovery contract | `dlg_merchant_settle`, `read_memorial_wall`, keeper sets `fallen`, `memorial`, `recovery`, `debt_*`, `quest_recovery` | ✅ |
 | B19 | Lamp-Keepers dim the light; the lord whose cloak never darkened | `dlg_lamp_keepers`, `read_lamp_plaque`, `tip_07`, `tip_08` | ✅ |
@@ -57,10 +58,10 @@ Every beat of the planning page §3 has its text. "Records" are the IDs (without
 | B24 | Tidecaves exp. 1: patterned claw marks and tide carvings | `dlg_tidecaves_entry`, `read_tide_carving`, `event_spring_tide`, `curio_*` (tidecaves) | ✅ |
 | B25 | Maddened Merfolk sick with Blight; miners muttering shift calls | `dlg_tidecaves_deep`, `read_shift_tally`, `tip_12` | ✅ |
 | B26 | Tide-Eye Matriarch at high tide | `dlg_tide_pool`, `boss_tide_eye_matriarch`, `journal_matriarch` | ✅ |
-| B27 | The Dust carried upward; the party is under Z0 | `dlg_grotto_approach`, `flag_grotto_reached` | ✅ |
-| B28 | Tidewarden: fear-coloured heart, merfolk flee, stilling | `boss_tidewarden` (incl. `calm`, `stilled`), `journal_tidewarden`, `flag_tidewarden_stilled` | ✅ |
-| B29 | The niche shaped like a body, the order's mark, "the Dust came to them", the whisper again | `dlg_ending`, `read_niche_mark`, `journal_niche`, `flag_niche_found` | ✅ |
-| B30 | Epilogue: the marks read "stay out", Ines does not ask, sign, fire, memorial | `dlg_epilogue`, keeper sets `epilogue`, `flag_canto_complete` | ✅ |
+| B27 | The Dust carried upward; the party is under Z0 | `dlg_grotto_approach`, `FLAG_GROTTO_REACHED` | ✅ |
+| B28 | Tidewarden: fear-coloured heart, merfolk flee, stilling | `boss_tidewarden` (incl. `calm`, `stilled`), `journal_tidewarden`, `FLAG_TIDEWARDEN_STILLED` | ✅ |
+| B29 | The niche shaped like a body, the order's mark, "the Dust came to them", the whisper again | `dlg_ending`, `read_niche_mark`, `journal_niche`, `FLAG_NICHE_FOUND` | ✅ |
+| B30 | Epilogue: the marks read "stay out", Ines does not ask, sign, fire, memorial | `dlg_epilogue`, keeper sets `epilogue`, `FLAG_CANTO_COMPLETE` | ✅ |
 | B31 | "They were …", Julian on the Church taking carvings, fade on the shards | `dlg_hook`, `read_defaced_carving`, `read_chapel_notice` | ✅ |
 
 ## 3. Self-review against the spec checklist

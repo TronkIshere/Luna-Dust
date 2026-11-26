@@ -13,12 +13,12 @@ import validate_narrative  # noqa: E402
 FMT = 'luna-narrative-v1'
 GOOD = {
     'narrative/speakers.json': {'format': FMT, 'speakers': [{'id': 'canto1:spk_a', 'name': 'canto1:speaker.a'}]},
-    'narrative/flags.json': {'format': FMT, 'flags': [{'id': 'canto1:flag_done', 'beat': 'B02'}]},
-    'narrative/dialogue.json': {'format': FMT, 'dialogues': [{'id': 'canto1:dlg_one', 'beats': ['B01'], 'requires': ['canto1:flag_done'],
+    'narrative/flags.json': {'format': FMT, 'flags': {'FLAG_DONE': 'B02: done'}},
+    'narrative/dialogue.json': {'format': FMT, 'dialogues': [{'id': 'canto1:dlg_one', 'beats': ['B01'], 'requires': ['FLAG_DONE'],
                                                               'lines': [{'speaker': 'canto1:spk_a', 'expression': 'steady', 'text': 'canto1:dlg.one.01'}]}]},
-    'narrative/barks.json': {'format': FMT, 'bark_sets': [{'id': 'canto1:barks_fight_calm', 'temperament': 'fight', 'tier': 'calm',
+    'narrative/barks.json': {'format': FMT, 'bark_sets': [{'id': 'canto1:barks_fight_calm', 'beats': ['B02'], 'temperament': 'fight', 'tier': 'calm',
                                                            'enemy': 'canto1:tide_eye', 'lines': ['canto1:bark.fight.calm_1']}]},
-    'triggers.json': {'triggers': [{'id': 'canto1:t05', 'dialogue': 'canto1:dlg_one', 'map': 'canto1:z1a'}]},
+    'triggers.json': {'triggers': [{'id': 'canto1:t05', 'dialogue': 'canto1:dlg_one', 'map': 'canto1:z1a', 'sets': ['FLAG_DONE']}]},
 }
 STRINGS = {'canto1:speaker.a': ('A', 'A'), 'canto1:dlg.one.01': ('Hello.', 'Chào.'), 'canto1:bark.fight.calm_1': ('Go.', 'Đi.')}
 
@@ -56,7 +56,10 @@ class ValidateNarrativeTest(unittest.TestCase):
             return data
         cases = [
             ('format', dict(data=mutate(lambda d: d['narrative/flags.json'].pop('format')))),
-            ('ref', dict(data=mutate(lambda d: d['narrative/dialogue.json']['dialogues'][0].update(requires=['canto1:flag_missing'])))),
+            ('ref', dict(data=mutate(lambda d: d['narrative/dialogue.json']['dialogues'][0]['lines'][0].update(speaker='canto1:spk_missing')))),
+            ('flag', dict(data=mutate(lambda d: d['narrative/dialogue.json']['dialogues'][0].update(requires=['FLAG_MISSING'])))),
+            ('flag', dict(data=mutate(lambda d: d['triggers.json']['triggers'][0].update(sets=['FLAG_OTHER'])))),
+            ('ref', dict(data=mutate(lambda d: d['triggers.json']['triggers'][0].update(scene='canto1:prologue_missing')))),
             ('ref', dict(data=mutate(lambda d: d['triggers.json']['triggers'][0].update(dialogue='canto1:dlg_missing')))),
             ('string', dict(strings=dict(STRINGS, **{'canto1:dlg.one.01': ('Hello.', None)}))),
             ('table', dict(strings=dict(STRINGS, **{'canto1:speaker.a': ('A', ' ')}))),
