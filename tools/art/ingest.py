@@ -36,6 +36,8 @@ def ingest(sheet, cell, out, names=None, palette_path=None):
     cw, ch = cell
     if w % cw or h % ch:
         raise ValueError('sheet %dx%d is not a whole number of %dx%d cells' % (w, h, cw, ch))
+    if names and len(names) != (w // cw) * (h // ch):
+        print('WARNING: %d names for %d cells: check the order against the spec sheet cells' % (len(names), (w // cw) * (h // ch)))
     os.makedirs(out, exist_ok=True)
     cache, done, index = {}, [], 0
     for row in range(h // ch):
