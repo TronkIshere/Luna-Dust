@@ -182,9 +182,9 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/106-p6-ld-01`)
+- **Status:** IN PROGRESS
+- **Started:** 2026-11-26
+- **Branch:** `feature/106-prologue-sanctuary-layout`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
@@ -194,10 +194,10 @@ Synchronised from the GitHub issue:
 - **AC status:** 0/4 verified
 - **Final interfaces and contracts:** —
 - **Known limitations / remaining work:** —
-- **Blockers:** #103 open, #104 open
+- **Blockers:** —
 - **Decisions made during execution:** —
 - **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #103, #104 are open. Do not create a branch.
+- **Next exact action:** Build the Z0–Z5 map data, triggers.json, the TileSet/map scene and the trigger test.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0103.md, ISSUE-0104.md; the documents in §C
 
 ### Upstream change notices
@@ -208,4 +208,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-26 | Started under the owner's 2026-11-26 delegation (P6 plan §11); #103 and #104 closed. |
