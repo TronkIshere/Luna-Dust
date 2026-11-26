@@ -108,7 +108,9 @@ func _kit() -> void:
 			viewport.add_child(panel)
 		y += int(row[4].y) + 4
 	for row in ICON_STRIPS:
-		var strip: Texture2D = load(ART + "ui/%s.png" % row[0])
+		var strip := PhaseArt.texture("controls", row[0])
+		if strip == null:
+			strip = load(ART + "ui/%s.png" % row[0]) as Texture2D
 		_text(viewport, row[0], Vector2(4, y - 1))
 		for i in STATES.size():
 			_tex(viewport, _frame(strip, i, row[1]), Vector2(92 + i * 64 + 22, y), 1)

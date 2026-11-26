@@ -30,6 +30,13 @@ const CLOSEUP_SIZE := Vector2(640, 360)
 const CLOSEUP_HEIGHT := 168.0
 ## The close-up stays above the command bar, which the game UI draws crisp on a higher canvas layer.
 const CLOSEUP_FLOOR := 210.0
+const PROJECTILES := [&"knife_throw", &"dust_bolt", &"thrust_streak"]
+const FX_EMISSION := {
+	"impact_sparks": Color("#D9A441"), "heal_glow": Color("#8FC7C4"), "threads": Color("#8FC7C4"),
+	"guard_ring": Color("#B8862B"), "prayer_halo": Color("#C9B26A"), "dust_bolt": Color("#8FC7C4"),
+	"blight_crystals": Color("#9A6FB5"), "rally_arcs": Color("#8FC7C4"), "dust_dissolve": Color("#8FC7C4"),
+	"powder_scatter": Color("#8FC7C4"), "silver_seams": Color("#8FC7C4"), "reveal_rings": Color("#8FC7C4"),
+}
 const BLUR_SHADER := """
 shader_type canvas_item;
 uniform sampler2D screen : hint_screen_texture, filter_linear_mipmap;
@@ -98,12 +105,18 @@ func _show_action(event: Dictionary) -> Tween:
 		return _show_closeup(event, actor, target, clip, clip_length, impact_at)
 	_play(actor, clip)
 	var timeline := create_tween()
+	var receiver := target if target != null else actor
+	var show_fx: bool = receiver != null and event.get("result", "") != "miss"
 	if target == null or int(event.get("hp_delta", 0)) >= 0:
+		if show_fx:
+			_play_skill_fx(event.get("skill_id", ""), actor, receiver, self)
 		timeline.tween_interval(maxf(0.24, clip_length if clip != &"attack" else 0.0))
 		return timeline
 	if clip == &"attack" and actor != null:
 		actor.pause()
 	timeline.tween_interval(impact_at)
+	if show_fx:
+		timeline.tween_callback(_play_skill_fx.bind(event.get("skill_id", ""), actor, receiver, self))
 	timeline.tween_callback(_impact.bind(actor, target, int(event["hp_delta"]), clip))
 	timeline.tween_method(_float_number, 0.0, 3.0, 0.06)
 	timeline.tween_callback(_reset_flash)
@@ -140,6 +153,8 @@ func _show_closeup(event: Dictionary, actor: AnimatedSprite2D, target: AnimatedS
 	if impact_at > 0.2:
 		timeline.tween_interval(impact_at - 0.2)
 	timeline.tween_callback(_closeup_impact.bind(target_at, missed or delta >= 0))
+	if not missed:
+		timeline.tween_callback(_play_skill_fx.bind(event.get("skill_id", ""), _closeup_actor, _closeup_target, _closeup_root))
 	if _shake_enabled and not missed and delta < 0:
 		# The frame tips a few degrees away from the attacker to give the blow weight, then settles while it shakes.
 		var tilt := 3.5 if party_attacks else -3.5
@@ -150,6 +165,46 @@ func _show_closeup(event: Dictionary, actor: AnimatedSprite2D, target: AnimatedS
 	timeline.tween_interval(maxf(0.42, clip_length - maxf(0.2, impact_at)) if clip != &"attack" else 0.42)
 	timeline.tween_callback(_closeup.hide)
 	return timeline
+
+
+func _play_skill_fx(skill: String, actor: AnimatedSprite2D, receiver: AnimatedSprite2D, container: CanvasItem) -> void:
+	if not is_instance_valid(receiver):
+		return
+	var effects: Array = PhaseArt.table("skill_vfx").get(skill.trim_prefix("canto1:"), [])
+	for effect: String in effects:
+		var texture := PhaseArt.texture("vfx", effect)
+		if texture == null:
+			continue
+		var art := Sprite2D.new()
+		art.texture = texture
+		art.hframes = roundi(texture.get_width() / 32.0)
+		art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		art.z_index = 8
+		container.add_child(art)
+		var offset := Vector2(0, -28.0)
+		if container == _closeup_root:
+			offset *= 2.5
+			art.scale = Vector2(2, 2)
+		var destination := receiver.global_position + offset
+		var travel := _flicker_enabled and effect in PROJECTILES and is_instance_valid(actor) and actor != receiver
+		art.global_position = actor.global_position + offset if travel else destination
+		art.flip_h = travel and art.global_position.x > destination.x
+		var lifetime := art.hframes / 15.0
+		var animation := art.create_tween().set_parallel()
+		if _flicker_enabled:
+			animation.tween_method(func(frame: float) -> void: art.frame = floori(frame),
+				0.0, float(art.hframes) - 0.01, lifetime)
+			if FX_EMISSION.has(effect) and container == self:
+				var light := SceneLighting.point_light(FX_EMISSION[effect], 0.32)
+				light.texture_scale = 0.65
+				art.add_child(light)
+				animation.tween_property(light, "energy", 0.0, lifetime)
+		else:
+			art.frame = floori(art.hframes * 0.5)
+		if travel:
+			animation.tween_property(art, "global_position", destination, lifetime * 0.8)
+		animation.tween_property(art, "modulate:a", 0.0, lifetime)
+		animation.chain().tween_callback(art.queue_free)
 
 
 func _closeup_impact(target_at: Vector2, harmless: bool) -> void:
@@ -278,9 +333,10 @@ func _reset_flash() -> void:
 func _show_death(event: Dictionary) -> Tween:
 	if not _effects_enabled:
 		return null
-	_play(_units.get(event.get("unit_id", "")), &"death")
+	var unit: AnimatedSprite2D = _units.get(event.get("unit_id", ""))
+	_play(unit, &"death")
 	var timeline := create_tween()
-	timeline.tween_interval(0.34)
+	timeline.tween_interval(maxf(0.34, _clip_seconds(unit, &"death")))
 	return timeline
 
 

@@ -70,7 +70,9 @@ func _focus(on: bool) -> void:
 
 
 func _arrow(strip: String, direction: int) -> TextureButton:
-	var sheet: Texture2D = load(ART + strip + ".png")
+	var sheet := PhaseArt.texture("controls", strip)
+	if sheet == null:
+		sheet = load(ART + strip + ".png") as Texture2D
 	var button := TextureButton.new()
 	button.focus_mode = Control.FOCUS_NONE
 	button.texture_normal = _frame(sheet, 0)

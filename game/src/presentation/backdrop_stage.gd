@@ -4,7 +4,6 @@ extends Node2D
 ## foreground frame in front of them. The four light tones are an overlay on the neutral art, using the arena's light
 ## bands (bright, dim, dark, pitch), so the 11 drawings x 4 tones need no redrawn art.
 
-const DIR := "res://assets/art/backdrops/"
 const IDS := ["prologue_ruin", "ruins_hall", "ruins_corridor", "ruins_shrine", "tidecaves_tunnel", "tidecaves_pool",
 	"tidecaves_grotto", "boss_ossuary_well", "boss_moonwatch", "boss_tide_matriarch", "boss_tidewarden_grotto"]
 const BACK_LAYERS := ["far_wall", "mid_props", "floor_strip"]
@@ -26,8 +25,7 @@ func show_backdrop(backdrop_id: String) -> Error:
 		var sprite := Sprite2D.new()
 		sprite.name = layer
 		sprite.centered = false
-		var phase_path := PhaseArt.PATH + "environment/%s/combat/%s.png" % [id, layer]
-		sprite.texture = load(phase_path) if PhaseArt.table("stages").has(id) else load(DIR + "%s/%s.png" % [id, layer])
+		sprite.texture = RuinsArt.combat_layer(id, layer)
 		if layer == "foreground_frame":
 			sprite.z_index = FRONT_Z
 		add_child(sprite)

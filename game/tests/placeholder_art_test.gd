@@ -1,5 +1,5 @@
 extends SceneTree
-## D-50 shared placeholders (#294, #295, #297): every mapped content ID resolves to its shared asset and shows in combat.
+## Canto I art coverage (#294, #295, #297, #329, #331): each mapped ID resolves to the assets shown in combat.
 ## Prints one checklist line per ID (the AC checklist generated from the mapping). Headless.
 
 var failures := 0
@@ -22,10 +22,13 @@ func _run() -> void:
 		var icon := PlaceholderArt.skill_icon(id)
 		var pose := PlaceholderArt.skill_pose(id)
 		var vfx := PlaceholderArt.skill_vfx(id)
+		var skill_art := PlaceholderArt._entry(PlaceholderArt.SKILL_MAP, "skills", id)
+		var sheet := CharacterArt.frames(skill_art["owner"], true)
+		var clip := CharacterArt.skill_clip_for(sheet, id)
 		var button := hud.skills.get_child(i) as Button
-		var ok: bool = icon != null and icon.get_size() == Vector2(32, 32) and pose != null and pose.get_size() == Vector2(80, 160) \
-			and vfx != null and vfx.get_size() == Vector2(128, 32) and button.get_meta("skill_id") == id \
-			and _same_icon(button.icon, icon)
+		var ok: bool = icon != null and icon.get_size() == Vector2(32, 32) and pose != null and pose.get_height() in [160, 256] \
+			and vfx != null and vfx.get_height() == 32 and vfx.get_width() >= 96 and button.get_meta("skill_id") == id \
+			and clip != &"attack" and _same_icon(button.icon, icon)
 		check(ok, "%s: icon, caster pose and VFX load and the combat skill button shows the icon" % id)
 	check(PlaceholderArt.skill_icon("canto1:missing") == null, "an unmapped skill has no icon (text only)")
 	hud.queue_free()
@@ -38,7 +41,7 @@ func _run() -> void:
 func _enemies() -> void:
 	var ids := PlaceholderArt.enemy_ids()
 	check(ids.size() > 0, "the enemy mapping lists enemies")
-	# the pack path (ContentPresentation) resolves every mapped ID to the shared placeholder in combat and on the map
+	# ContentPresentation and the arena both resolve the individual atlases by content ID.
 	var pack := {"format": "luna-content-v1", "characters": {}, "skills": {}, "statuses": {}, "rooms": {}, "enemies": {}}
 	for id: String in ids:
 		pack["enemies"][id] = {}
@@ -52,26 +55,20 @@ func _enemies() -> void:
 		var boss := PlaceholderArt.is_boss(id)
 		var combat := PlaceholderArt.enemy_frames(id, true)
 		var map := PlaceholderArt.enemy_frames(id, false)
-		var cell := Vector2(160, 208) if boss else Vector2(80, 160)
 		var fighter := {"id": id, "side": "enemy", "rank": 1, "rank_size": 2 if boss else 1, "hp": 10, "max_hp": 20}
 		var view := {"combatants": [{"id": "hero", "side": "party", "rank": 1, "rank_size": 1, "hp": 9, "max_hp": 9}, fighter], "intents": []}
 		var shown := arena.present(view) == OK and arena.sprites()[id].sprite_frames == combat and not arena.sprites()[id].flip_h
 		var tint := arena.sprites()[id].modulate if shown else Color.BLACK
-		var generated := PhaseArt.frames(id, "enemies", true)
 		var ok: bool = shown and combat != null and map != null
 		ok = ok and content.sprite_frames(id, "enemy", true) == combat and content.sprite_frames(id, "enemy", false) == map
 		ok = ok and ["idle", "attack", "hit", "death"].all(func(a: String) -> bool: return combat.has_animation(a))
 		ok = ok and map.get_frame_texture(&"idle", 0).get_size() == Vector2(32, 48)
-		if generated != null:
+		if ok:
 			var idle := combat.get_frame_texture(&"idle", 0) as AtlasTexture
-			ok = ok and idle.atlas is CanvasTexture and (idle.atlas as CanvasTexture).normal_texture != null
+			ok = idle != null and idle.atlas is CanvasTexture and (idle.atlas as CanvasTexture).normal_texture != null
 			ok = ok and combat.get_frame_count(&"attack") >= 2 and tint == Color.WHITE
 			if boss:
 				ok = ok and arena.sprites()[id].animation == &"idle_phase_2"
-		else:
-			ok = ok and combat.get_frame_texture(&"idle", 0).get_size() == cell
-			ok = ok and map.has_animation(&"walk_left") and map.has_animation(&"walk_right")
-			ok = ok and (tint != Color.WHITE) == boss and PlaceholderArt.enemy_tint(id, 11, 20) == Color.WHITE
 		check(ok, "%s: correct resource, facing, map and combat presentation" % id)
 		arena.reset()
 	check(PlaceholderArt.enemy_frames("canto1:missing", true) == null, "an unmapped enemy keeps the slice frames")

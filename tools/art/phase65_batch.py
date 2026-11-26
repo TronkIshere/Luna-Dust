@@ -3,6 +3,7 @@
 from collections import Counter
 from pathlib import Path
 import json
+import re
 
 import numpy as np
 from PIL import Image, ImageOps
@@ -19,6 +20,17 @@ STONE = ["060707", "121212", "1E1E1E", "1A1F1E", "232624", "363636", "34352F", "
          "182828", "284848", "385858", "1C2420", "2E3A30", "3E4A32", "2E4A48", "5E8F8C"]
 ASSET_ROWS: list[dict] = []
 INDEX: dict[str, dict] = {}
+HERO_POSES = {
+    "rogue": {"shiv": [1], "backstab": [2, 3], "throw": [4], "fan": [5], "smoke_step": [6], "mark": [7]},
+    "barber": {"bonesaw": [1], "field_surgery": [2], "tourniquet": [3], "leech_jar": [4],
+               "bloodletting": [5], "laudanum": [6], "amputate": [7]},
+    "dustreader": {"pale_bolt": [1], "moonsight": [2], "silver_seams": [3], "weave_wounds": [4],
+                   "hush": [5], "unmaking": [6]},
+    "priestess": {"rod_strike": [1], "mending": [2], "prayer": [3], "cleanse_dust": [4],
+                  "vigil": [5], "benediction": [6]},
+    "julian": {"piercing_thrust": [1], "shield_bash": [2], "cover": [3], "rallying_call": [4]},
+    "alice": {"healing": [1], "prayer": [2, 4]},
+}
 
 
 def input_image(name: str) -> Image.Image | None:
@@ -50,7 +62,7 @@ def quantize(image: Image.Image, colors: list[tuple[int, int, int]]) -> Image.Im
 
 
 def grid(image: Image.Image, columns: int, rows: int,
-         row_edges: tuple[float, ...] = ()) -> list[Image.Image] | None:
+         row_edges: tuple[float, ...] = (), min_fraction: float = 0.06) -> list[Image.Image] | None:
     if image.getchannel("A").getextrema()[0] > 32:
         image_array = np.asarray(image).copy()
         rgb = image_array[:, :, :3].astype(np.int16)
@@ -79,7 +91,7 @@ def grid(image: Image.Image, columns: int, rows: int,
                     clipped[~np.isin(labels, stray[stray > 0]), 3] = 0
                     crop = Image.fromarray(clipped)
             box = crop.getchannel("A").point(lambda value: 255 if value >= 136 else 0).getbbox()
-            if box is None or (box[2] - box[0]) * (box[3] - box[1]) < crop.width * crop.height * 0.06:
+            if box is None or (box[2] - box[0]) * (box[3] - box[1]) < crop.width * crop.height * min_fraction:
                 return None
             cells.append(crop.crop(box))
     return cells
@@ -141,6 +153,35 @@ def sprite_record(frames: list[Image.Image], path: str, cell: tuple[int, int], a
     return row
 
 
+def dedicated_poses(unit: str, group: str, poses: list[Image.Image]) -> tuple[list[Image.Image], dict]:
+    clips = {"idle": [0], "attack": [1, 2], "hit": [3], "death": [3], "ready": [0]}
+    if group == "enemies":
+        new = input_image(f"poses-{unit}")
+        if new is not None and (take := grid(new, 3, 3, (0., 1 / 3, 2 / 3, 1.))) is not None:
+            return take, {"idle": [0, 1], "ready": [2], "attack": [2, 3, 4], "hit": [5], "death": [6, 7, 8]}
+        return poses, clips
+    new = input_image(f"keyframes-{unit}")
+    if new is not None and (take := grid(new, 4, 2, (0., 0.5, 1.))) is not None:
+        scale = take[0].height / poses[0].height
+        poses = [take[0]] + [part.resize((max(1, round(part.width * scale)), max(1, round(part.height * scale))),
+                                        Image.Resampling.LANCZOS) for part in poses[1:]]
+        offset = len(poses) - 1
+        poses += take[1:]
+        prefix = "dust" if unit == "dustreader" else unit
+        for skill, frames in HERO_POSES[unit].items():
+            clips[prefix + "_" + skill] = [0] + [offset + index for index in frames] + [0]
+    if unit == "alice":
+        sheet = input_image("alice-rod-cleanse")
+        if sheet is not None and (take := grid(sheet, 4, 2, (0., 0.5, 1.))) is not None:
+            offset = len(poses)
+            scale = poses[0].height / take[3].height
+            poses += [part.resize((max(1, round(part.width * scale)), max(1, round(part.height * scale))),
+                                  Image.Resampling.LANCZOS) for part in take]
+            clips["alice_holy_rod_strike"] = list(range(offset, offset + 3))
+            clips["alice_cleanse_dust"] = [offset + 4, offset + 5]
+    return poses, clips
+
+
 def entities() -> None:
     groups = {
         "ruins-enemies": ("enemies", ["repeater", "dust_root", "lamp_keeper", "crystal_sentinel", "ossuary_hound"]),
@@ -161,9 +202,15 @@ def entities() -> None:
             poses = row[1:]
             if key in ("ruins-enemies", "tide-enemies") and unit != "dust_root":
                 poses = [ImageOps.mirror(frame) for frame in poses]
-            combat = sprite_record(poses, path + "_combat", (128, 160),
-                                   {"idle": [0], "attack": [1, 2], "hit": [3], "death": [3], "ready": [0]})
-            map_pose = sprite_record(row[:1], path + "_map", (32, 48), {"idle": [0]})
+            poses, combat_clips = dedicated_poses(unit, group, poses)
+            combat = sprite_record(poses, path + "_combat", (128, 160), combat_clips)
+            walks = row[:1]
+            map_clips = {"idle": [0]}
+            walk = input_image(f"walk-{unit}") if group == "party" else None
+            if walk is not None and (take := grid(walk, 4, 2, (0., 0.5, 1.))) is not None:
+                walks = take
+                map_clips.update({"walk_S": [0, 1], "walk_E": [2, 3], "walk_N": [4, 5], "walk_W": [6, 7]})
+            map_pose = sprite_record(walks, path + "_map", (32, 48), map_clips)
             entry = {"combat": combat, "map": map_pose}
             INDEX.setdefault(group, {})[unit] = entry
             if key == "story-guests":
@@ -180,9 +227,16 @@ def entities() -> None:
         rows = (0.0, 0.5, 1.0) if unit == "tidewarden" else ()
         if image is None or (poses := grid(image, 3, 2, rows)) is None:
             continue
+        sprites = poses
+        clips = {"idle": [0], "attack": [1, 2], "hit": [3],
+                 "idle_phase_2": [4], "phase_change": [4], "death": [5]}
+        redraw = input_image(f"poses-{unit}")
+        if redraw is not None and (take := grid(redraw, 4, 5, (0., 0.2, 0.4, 0.6, 0.8, 1.))) is not None:
+            sprites = take
+            clips = {"idle": [0, 1], "ready": [2, 3], "attack": [4, 5, 6, 7], "hit": [10, 11],
+                     "idle_phase_2": [15], "phase_change": [12, 13, 14, 15], "death": [16, 17, 18, 19]}
         INDEX.setdefault("enemies", {})[unit] = {"combat": sprite_record(
-            poses, f"enemies/{unit}_combat", (160, 208), {"idle": [0], "attack": [1, 2], "hit": [3],
-            "idle_phase_2": [4], "phase_change": [4], "death": [5]}),
+            sprites, f"enemies/{unit}_combat", (160, 208), clips),
             "map": sprite_record(poses[:1], f"enemies/{unit}_marker", (32, 48), {"idle": [0]})}
 
 
@@ -343,8 +397,30 @@ def ui() -> None:
                 strip.alpha_composite(quantize(part, palette), (i * size[0], 0))
             INDEX.setdefault("controls", {})[key] = write(strip, f"controls/{key}", "world_sprite", size)
 
+    new_controls = input_image("ui-components-2")
+    if new_controls is not None and (pieces := grid(new_controls, 4, 3)) is not None:
+        entries = {"tooltip": (0, (16, 16)), "slider_track": (3, (16, 6)), "slider_fill": (3, (16, 6)),
+                   "slider_grabber": (4, (8, 12)), "selector_left": (5, (8, 12)),
+                   "selector_right": (6, (8, 12)), "focus_frame": (7, (16, 16))}
+        for key, (part, size) in entries.items():
+            base = pieces[part].resize(size, Image.Resampling.BOX)
+            pixels = np.asarray(base).copy()
+            strip = Image.new("RGBA", (size[0] * 5, size[1]))
+            levels = (1.0, 1.22, 0.88, 1.4, 0.62) if key != "slider_fill" else (1.5, 1.75, 1.25, 1.85, 0.82)
+            variants = []
+            for level in levels:
+                tinted = pixels.copy()
+                tinted[..., :3] = np.clip(pixels[..., :3] * level, 0, 255).astype(np.uint8)
+                variants.append(quantize(Image.fromarray(tinted), PALETTE))
+            pallet = colors_used(variants, 16)
+            for i, part in enumerate(variants):
+                strip.alpha_composite(quantize(part, pallet), (i * size[0], 0))
+            INDEX.setdefault("controls", {})[key] = write(strip, f"controls/{key}", "world_sprite", size)
+
 
 def prop_states() -> None:
+    geometry = json.loads((SOURCE.parent / "environment_cells.json").read_text(encoding="utf-8"))
+    INDEX["prop_cells"] = geometry["prop_cells"]
     image = input_image("ruins-prop-states")
     if image is None or (pieces := grid(image, 3, 4)) is None:
         return
@@ -354,6 +430,124 @@ def prop_states() -> None:
             path = f"{name}/{state}"
             palette = colors_used([quantize(art, PALETTE)], 16)
             INDEX.setdefault("prop_states", {})[path] = write(quantize(art, palette), "prop_states/" + path, "world_sprite")
+
+    interactive = input_image("interactive-props")
+    if interactive is not None and (pieces := grid(interactive, 2, 2)) is not None:
+        for i, name in enumerate(("fireplace", "trapdoor")):
+            versions = [fitted(piece, (64, 64), baseline=True) for piece in pieces[i * 2:i * 2 + 2]]
+            palette = colors_used([quantize(part, PALETTE) for part in versions], 16)
+            for part, state in zip(versions, ("intact", "damaged"), strict=True):
+                key = f"{name}/{state}"
+                INDEX["prop_states"][key] = write(quantize(part, palette), "prop_states/" + key, "world_sprite")
+
+    extra = input_image("prop-states-2")
+    if extra is not None and (pieces := grid(extra, 4, 3)) is not None:
+        for row, name in enumerate(("crate", "urn", "sarcophagus")):
+            for col, state in enumerate(("intact", "damaged", "broken", "opened")):
+                art = fitted(pieces[row * 4 + col], (64, 64), baseline=True)
+                palette = colors_used([quantize(art, PALETTE)], 16)
+                path = f"{name}/{state}"
+                INDEX["prop_states"][path] = write(quantize(art, palette), "prop_states/" + path, "world_sprite")
+
+    kits = {
+        "props-sanctuary": ["bed", "bookshelf", "window", "carpet", "cart", "chair", "counter", "long_table",
+                            "market_stall", "portrait", "recruit_table", "sign"],
+        "props-ruins": ["bone_pile", "candelabra", "candle_rack", "carved_rock", "crystal_cluster", "door_wood",
+                       "ember_pile", "fireplace", "hanging_lamp", "lantern_post", "memorial_stone", "stele"],
+        "props-tide": ["barnacle_rock", "coral_shard", "driftwood", "net", "rotten_boat", "sack", "shell_heap",
+                       "tide_pool", "trapdoor", "stairs", "well", "table_broken"],
+        "props-utility": ["chest", "strongbox", "root_bed", "fallen_column", "fallen_altar", "candle_rack",
+                          "door_wood", "window", None, None, None, None],
+    }
+    for batch, names in kits.items():
+        image = input_image(batch)
+        if image is None or (pieces := grid(image, 4, 3, min_fraction=0.018)) is None:
+            continue
+        for name, piece in zip(names, pieces, strict=True):
+            if name is None or all(f"{name}/{state}" in INDEX["prop_states"] for state in ("intact", "damaged", "broken")):
+                continue
+            art = fitted(piece, (64, 64), baseline=True)
+            palette = colors_used([quantize(art, PALETTE)], 16)
+            clean = quantize(art, palette)
+            pixels = np.asarray(clean).copy()
+            ys, xs = np.indices(pixels.shape[:2])
+            scar = (abs(xs - (19 + (ys // 3) % 20)) <= 1) & (ys > 25) & (ys < 49) & (pixels[..., 3] > 0)
+            damage = pixels.copy()
+            damage[scar, :3] = min(palette, key=sum)
+            broken = clean.resize((59, 36), Image.Resampling.NEAREST).rotate(-12, resample=Image.Resampling.NEAREST)
+            debris = Image.new("RGBA", (64, 64))
+            debris.alpha_composite(broken, (3, 26))
+            for state, variant in (("intact", clean), ("damaged", Image.fromarray(damage)), ("broken", debris)):
+                key = f"{name}/{state}"
+                if key not in INDEX["prop_states"]:
+                    INDEX["prop_states"][key] = write(variant, "prop_states/" + key, "world_sprite")
+
+    overlays = input_image("environment-overlays-2")
+    if overlays is not None and (pieces := grid(overlays, 4, 3, min_fraction=0.005)) is not None:
+        for key, slots in {"cracks": [0, 1, 2, 3], "rubble": [4, 5, 6, 7], "roots": [8],
+                           "tide": [9], "soot": [10, 11]}.items():
+            count = geometry["overlay_frames"][key]
+            strip = Image.new("RGBA", (count * 32, 32))
+            for i in range(count):
+                part = fitted(pieces[slots[i % len(slots)]], (32, 32))
+                if i >= len(slots):
+                    part = part.transpose(Image.Transpose.FLIP_LEFT_RIGHT).rotate(90 * i)
+                palette = colors_used([quantize(part, PALETTE)], 16)
+                strip.alpha_composite(quantize(part, palette), (i * 32, 0))
+            INDEX.setdefault("overlays", {})[key] = write(strip, f"overlays/{key}", "scene", (32, 32))
+
+
+def skill_effects() -> None:
+    spec = (ROOT / "docs/art/specs/skills.md").read_text(encoding="utf-8")
+    names = dict(re.findall(r"^\| \d+ \| `fx_(\w+)` \|[^|]+\| (\d+) \|", spec, re.M))
+    order = list(names) + ["prayer_failure", "dust_grains", "stone_shards"]
+    paths = ("fx-melee", "fx-ritual")
+    for sheet, name in enumerate(paths):
+        image = input_image(name)
+        if image is None or (parts := grid(image, 4, 3, min_fraction=0.008)) is None:
+            continue
+        for part, effect in zip(parts, order[sheet * 12:], strict=False):
+            count = int(names.get(effect, 4))
+            strip = Image.new("RGBA", (32 * count, 32))
+            art = fitted(part, (32, 32))
+            palette = colors_used([quantize(art, PALETTE)], 16)
+            for i in range(count):
+                progress = i / (count - 1)
+                scale = (0.65, 0.9, 1.0, 0.95, 0.8, 0.64)[round(progress * 5)]
+                size = (max(1, round(art.width * scale)), max(1, round(art.height * scale)))
+                pose = art.resize(size, Image.Resampling.NEAREST)
+                rising = effect in {"heal_glow", "guard_ring", "dust_dissolve", "smoke_step", "threads"}
+                if effect == "knife_throw":
+                    pose = pose.rotate(i * 90, resample=Image.Resampling.NEAREST)
+                if effect == "slash_arc":
+                    pose = pose.rotate(round(34 - progress * 68), resample=Image.Resampling.NEAREST)
+                offset = -round(progress * 4) if rising else 0
+                strip.alpha_composite(quantize(pose, palette),
+                                      (i * 32 + (32 - pose.width) // 2, (32 - pose.height) // 2 + offset))
+            INDEX.setdefault("vfx", {})[effect] = write(strip, "vfx/" + effect, "world_sprite", (32, 32))
+    for block in re.split(r"^### `canto1:", spec, flags=re.M)[1:]:
+        skill = block.split("`", 1)[0]
+        line = re.search(r"^\| VFX library \| (.*?) \|", block, re.M)
+        if line:
+            INDEX.setdefault("skill_vfx", {})[skill] = re.findall(r"`fx_(\w+)", line[1])
+
+
+def portrait_expressions() -> None:
+    lineups = {
+        "portraits-crew-1": ["knight", "rogue", "barber", "dustreader"],
+        "portraits-crew-2": ["priestess", "awakened", "julian", "alice"],
+        "portraits-town-2": ["merchant", "marta", "odo", "ines"],
+    }
+    for batch, characters in lineups.items():
+        image = input_image(batch)
+        if image is None or (pieces := grid(image, 4, 4)) is None:
+            continue
+        for row, role in enumerate(characters):
+            for col, mood in enumerate(("steady", "strained", "afraid", "dying")):
+                art = fitted(pieces[row * 4 + col], (132, 132))
+                ink = quantize(art, colors_used([quantize(art, PALETTE)], 32))
+                key = f"{role}/{mood}"
+                INDEX.setdefault("expressions", {})[key] = write(ink, "portraits/expressions/" + key, "detail")
 
 
 def vial() -> None:
@@ -398,6 +592,8 @@ def main() -> None:
     full_icons()
     ui()
     prop_states()
+    skill_effects()
+    portrait_expressions()
     vial()
     for selected, shade in {"lamp_keeper":"#D9A441", "crystal_sentinel":"#8FC7C4",
          "tide_eye":"#8FC7C4", "tide_eye_matriarch":"#8FC7C4", "tidewarden":"#5E8F8C",

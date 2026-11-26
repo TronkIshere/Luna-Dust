@@ -253,7 +253,8 @@ func set_map_character(unit_id: String) -> void:
 	_walk_clip = &"walk_S" if full_walk else &"idle"
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if _approved_map else CanvasItem.TEXTURE_FILTER_PARENT_NODE
 	sprite.scale = Vector2.ONE * CharacterArt.MAP_SCALE if _approved_map else Vector2.ONE
-	sprite.offset = Vector2(0, -26) if full_walk else Vector2(0, -22 if _approved_map else -18)
+	var d54 := frames in [CharacterArt.KNIGHT_MAP, CharacterArt.AWAKENED_MAP]
+	sprite.offset = Vector2(0, -26 if d54 else (-22 if _approved_map else -18))
 	_idle_player()
 
 
@@ -294,7 +295,7 @@ func _physics_process(delta: float) -> void:
 		_idle_player()
 	elif _approved_map:
 		if sprite.sprite_frames.has_animation(&"walk_S"):
-			_walk_clip = CharacterArt.walk_clip(direction)
+			_walk_clip = CharacterArt.walk_clip(direction, sprite.sprite_frames)
 		sprite.play(_walk_clip, RUN_SPEED / WALK_SPEED if running else 1.0)
 	else:
 		var facing: String

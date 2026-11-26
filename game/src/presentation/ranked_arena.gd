@@ -39,6 +39,7 @@ var _area: PointLight2D
 var _area_energy := 0.0
 var _flicker := 0.0
 var _clock := 0.0
+var _shadow_ink: ShaderMaterial
 
 
 static func light_band(light: int) -> String:
@@ -62,6 +63,10 @@ func set_lighting(light: int, brightness: float) -> void:
 	_area_energy = float(band[2]) * brightness
 	_flicker = band[3]
 	_area.position.y = ROW_Y - 20.0 + (RUINS_ROW_OFFSET if not _ruins_stage.is_empty() else 0.0)
+	for entry: Dictionary in _entries.values():
+		var shadow: Sprite2D = entry.get("shadow")
+		if shadow != null:
+			shadow.modulate.a = 0.44 * tint.get_luminance()
 
 
 func set_ruins_stage(id: String) -> void:
@@ -236,7 +241,7 @@ func _make_entry(fighter: Dictionary) -> Dictionary:
 	add_child(anchor)
 	var sprite := AnimatedSprite2D.new()
 	sprite.set_meta(&"combat_side", fighter["side"])
-	# D-50: a mapped Canto I enemy or boss uses the shared placeholder, which already faces left
+	# The individual Canto I enemy sheets already face left.
 	var art := CharacterArt.frames(fighter["id"], true) if fighter["side"] == "party" else PlaceholderArt.enemy_frames(fighter["id"], true)
 	var fallback := PARTY_FRAMES if fighter["side"] == "party" else ENEMY_FRAMES
 	sprite.sprite_frames = art if art != null else fallback
@@ -247,6 +252,9 @@ func _make_entry(fighter: Dictionary) -> Dictionary:
 				sprite.modulate = PARTY_COLORS[role]
 				break
 	anchor.add_child(sprite)
+	var shadow: Sprite2D
+	if PhaseArt.unit_id(fighter["id"]) != "awakened":
+		shadow = _floor_shadow(anchor, sprite)
 	sprite.play(&"idle")
 	if fighter["side"] == "enemy":
 		var emission := SceneLighting.emission(fighter["id"])
@@ -271,7 +279,33 @@ func _make_entry(fighter: Dictionary) -> Dictionary:
 	target.add_theme_stylebox_override("pressed", outline)
 	target.pressed.connect(fighter_selected.emit.bind(fighter["id"]))
 	anchor.add_child(target)
-	return {"root": anchor, "sprite": sprite, "name": name_tag, "health": health, "intent": intent, "target": target}
+	return {"root": anchor, "sprite": sprite, "shadow": shadow, "name": name_tag, "health": health, "intent": intent, "target": target}
+
+
+func _floor_shadow(anchor: Node2D, source: AnimatedSprite2D) -> Sprite2D:
+	if _shadow_ink == null:
+		_shadow_ink = ShaderMaterial.new()
+		var shader := Shader.new()
+		shader.code = "shader_type canvas_item; render_mode unshaded; void fragment(){ COLOR = vec4(vec3(0.024, 0.027, 0.029), COLOR.a); }"
+		_shadow_ink.shader = shader
+	var shadow := Sprite2D.new()
+	shadow.name = "FloorShadow"
+	shadow.material = _shadow_ink
+	shadow.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	shadow.modulate.a = 0.44 * ambient_color().get_luminance()
+	anchor.add_child(shadow)
+	anchor.move_child(shadow, source.get_index())
+	source.frame_changed.connect(_sync_floor_shadow.bind(source, shadow))
+	return shadow
+
+
+func _sync_floor_shadow(source: AnimatedSprite2D, shadow: Sprite2D) -> void:
+	if not source.sprite_frames.has_animation(source.animation):
+		return
+	shadow.texture = source.sprite_frames.get_frame_texture(source.animation, source.frame)
+	shadow.flip_h = source.flip_h
+	shadow.position = Vector2(-9.0 if source.global_position.x < 320.0 else 9.0, 34.0)
+	shadow.scale = source.scale * Vector2(1.05, 0.18)
 
 
 func _update_entry(entry: Dictionary) -> void:
@@ -293,12 +327,21 @@ func _update_entry(entry: Dictionary) -> void:
 		sprite.offset.y = 34.0 / sprite.scale.y - size.y * 0.47
 	else:
 		sprite.scale = Vector2.ONE * slot_scale
+	var shadow: Sprite2D = entry.get("shadow")
+	if shadow != null:
+		_sync_floor_shadow(sprite, shadow)
 	if fighter["side"] == "enemy":
 		var phased := sprite.sprite_frames.has_animation(&"idle_phase_2")
 		if phased:
 			var lower_phase := int(fighter["hp"]) * 2 <= int(fighter["max_hp"])
+			var transition: bool = lower_phase and sprite.has_meta(&"phase_idle") and sprite.get_meta(&"phase_idle") == &"idle"
 			sprite.set_meta(&"phase_idle", &"idle_phase_2" if lower_phase else &"idle")
-			if sprite.animation == &"idle" or sprite.animation == &"idle_phase_2":
+			if transition and sprite.sprite_frames.get_frame_count(&"phase_change") > 1:
+				sprite.play(&"phase_change")
+				sprite.animation_finished.connect(func() -> void:
+					if sprite.animation == &"phase_change":
+						sprite.play(&"idle_phase_2"), CONNECT_ONE_SHOT)
+			elif sprite.animation == &"idle" or sprite.animation == &"idle_phase_2":
 				sprite.play(sprite.get_meta(&"phase_idle"))
 		else:
 			sprite.modulate = PlaceholderArt.enemy_tint(str(fighter["id"]), int(fighter["hp"]), int(fighter["max_hp"]))

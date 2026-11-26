@@ -1,0 +1,195 @@
+{
+  "prop_cells": {
+    "barnacle_rock": [
+      34,
+      34
+    ],
+    "barrel": [
+      34,
+      34
+    ],
+    "bed": [
+      66,
+      98
+    ],
+    "bench": [
+      66,
+      34
+    ],
+    "bone_pile": [
+      34,
+      34
+    ],
+    "bookshelf": [
+      66,
+      98
+    ],
+    "candelabra": [
+      34,
+      66
+    ],
+    "candle_rack": [
+      66,
+      34
+    ],
+    "carpet": [
+      98,
+      130
+    ],
+    "cart": [
+      66,
+      34
+    ],
+    "carved_rock": [
+      34,
+      34
+    ],
+    "chair": [
+      34,
+      34
+    ],
+    "chest": [
+      34,
+      34
+    ],
+    "coral_shard": [
+      34,
+      34
+    ],
+    "counter": [
+      98,
+      34
+    ],
+    "crate": [
+      34,
+      34
+    ],
+    "crystal_cluster": [
+      34,
+      34
+    ],
+    "door_wood": [
+      34,
+      66
+    ],
+    "driftwood": [
+      66,
+      34
+    ],
+    "ember_pile": [
+      34,
+      34
+    ],
+    "fallen_altar": [
+      66,
+      34
+    ],
+    "fallen_column": [
+      66,
+      66
+    ],
+    "fireplace": [
+      98,
+      66
+    ],
+    "hanging_lamp": [
+      34,
+      66
+    ],
+    "lantern_post": [
+      34,
+      66
+    ],
+    "long_table": [
+      130,
+      66
+    ],
+    "market_stall": [
+      98,
+      66
+    ],
+    "memorial_stone": [
+      34,
+      66
+    ],
+    "net": [
+      66,
+      34
+    ],
+    "notice_board": [
+      66,
+      66
+    ],
+    "portrait": [
+      34,
+      66
+    ],
+    "recruit_table": [
+      66,
+      34
+    ],
+    "root_bed": [
+      66,
+      66
+    ],
+    "rotten_boat": [
+      98,
+      66
+    ],
+    "sack": [
+      34,
+      34
+    ],
+    "shell_heap": [
+      34,
+      34
+    ],
+    "sign": [
+      34,
+      34
+    ],
+    "stairs": [
+      98,
+      98
+    ],
+    "stele": [
+      34,
+      66
+    ],
+    "strongbox": [
+      66,
+      34
+    ],
+    "table_broken": [
+      66,
+      34
+    ],
+    "tide_pool": [
+      66,
+      66
+    ],
+    "trapdoor": [
+      34,
+      34
+    ],
+    "urn": [
+      34,
+      34
+    ],
+    "well": [
+      66,
+      66
+    ],
+    "window": [
+      66,
+      66
+    ]
+  },
+  "overlay_frames": {
+    "cracks": 7,
+    "roots": 7,
+    "rubble": 7,
+    "soot": 7,
+    "tide": 7
+  }
+}

@@ -16,6 +16,22 @@ func _run() -> void:
 		"All Canto I skill and item icons are addressed by ID")
 	check(PhaseArt.table("stages").size() == 5, "Five new Tidecaves arenas")
 	check(PhaseArt.table("maps").size() == 10, "Five Tidecaves and five overland or town maps")
+	var skill_vfx := PhaseArt.table("skill_vfx")
+	for skill: String in PhaseArt.table("skills"):
+		var effects: Array = skill_vfx.get(skill, [])
+		check(not effects.is_empty() and effects.all(func(id: String) -> bool:
+			var strip := PhaseArt.texture("vfx", id)
+			return strip != null and strip.get_height() == 32 and strip.get_width() % 32 == 0),
+			"Individual VFX by skill ID " + skill)
+	var combatant := AnimatedSprite2D.new()
+	combatant.sprite_frames = CharacterArt.frames("rogue_1", true)
+	check(CharacterArt.skill_clip(combatant, "canto1:rogue_backstab") == &"rogue_backstab",
+		"A combat event selects the Rogue's distinct Backstab animation")
+	combatant.free()
+	var rogue_walk := CharacterArt.frames("rogue", false)
+	check(rogue_walk.has_animation(&"walk_W") and rogue_walk.get_frame_count(&"walk_W") == 2
+		and rogue_walk.has_animation(CharacterArt.walk_clip(Vector2(-1, -1), rogue_walk)),
+		"Cardinal walk animates both contact poses and handles diagonal motion")
 	for id: String in PhaseArt.table("enemies"):
 		var resolved := PhaseArt.frames("foe_canto1:" + id, "enemies", true)
 		var marker := PhaseArt.frames("canto1:" + id, "enemies", false)
@@ -32,6 +48,24 @@ func _run() -> void:
 				ok = ok and layer.texture != null and layer.texture.get_size() == Vector2(640, 272)
 		check(ok, "RankedArena loads all four layers for " + id)
 		arena.queue_free()
+	var lighting := RankedArena.new()
+	root.add_child(lighting)
+	var state := {"combatants": [{"id": "knight_1", "side": "party", "rank": 1, "rank_size": 1, "hp": 10, "max_hp": 14},
+		{"id": "awakened_2", "side": "party", "rank": 2, "rank_size": 1, "hp": 11, "max_hp": 15}], "intents": []}
+	var original := JSON.stringify(state).sha256_text()
+	check(lighting.present(state) == OK, "Combat lighting fixture accepts the projected state")
+	var tone := 1.0
+	for band: int in [86, 65, 40, 14]:
+		lighting.set_lighting(band, 1.0)
+		var measured := lighting.ambient_color().get_luminance()
+		check(measured < tone, "Combat ambient decreases for light band at %d" % band)
+		tone = measured
+	var knight: AnimatedSprite2D = lighting.sprites()["knight_1"]
+	var awakened: AnimatedSprite2D = lighting.sprites()["awakened_2"]
+	check(knight.get_parent().has_node("FloorShadow") and not awakened.get_parent().has_node("FloorShadow"),
+		"Knight casts a ground shadow and the Awakened does not")
+	check(JSON.stringify(state).sha256_text() == original, "Lighting leaves the input projection byte-identical")
+	lighting.queue_free()
 	for id: String in PhaseArt.table("maps"):
 		var stage := RuinsArt.make_layers(id, false)
 		var layout := RuinsArt.geometry(id)

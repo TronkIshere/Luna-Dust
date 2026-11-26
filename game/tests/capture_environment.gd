@@ -25,21 +25,23 @@ func _run() -> void:
 	var x := 4
 	var y := 4
 	var row_h := 0
-	for file: String in DirAccess.get_files_at("res://assets/art/environment/props"):
-		if not file.ends_with(".png"):
+	for name: String in PhaseArt.table("prop_cells"):
+		var first := PlaceholderArt.prop_texture(name, "intact")
+		if first == null:
 			continue
-		var sheet: Texture2D = load("res://assets/art/environment/props/" + file)
-		if x + sheet.get_width() > 1276:
+		if x + first.get_width() * 3 > 1276:
 			x = 4
 			y += row_h + 6
 			row_h = 0
-		var sprite := Sprite2D.new()
-		sprite.centered = false
-		sprite.texture = sheet
-		sprite.position = Vector2(x, y)
-		view.add_child(sprite)
-		x += sheet.get_width() + 8
-		row_h = maxi(row_h, sheet.get_height())
+		for state: String in PlaceholderArt.PROP_STATES:
+			var sprite := Sprite2D.new()
+			sprite.centered = false
+			sprite.texture = PlaceholderArt.prop_texture(name, state)
+			sprite.position = Vector2(x, y)
+			view.add_child(sprite)
+			x += first.get_width()
+		x += 8
+		row_h = maxi(row_h, first.get_height())
 	await _save(view, out.path_join("props.png"))
 	quit(0)
 

@@ -92,14 +92,15 @@ static func make_layers(id: String, combat: bool) -> Node2D:
 	room.name = id
 	room.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	room.z_index = -1 if combat else 0
-	var mode := "combat" if combat else "map"
-	var registry := PhaseArt.table("stages" if combat else "maps")
-	var directory := PhaseArt.PATH + "environment/" if registry.has(id) else PATH
 	for layer: String in (COMBAT_LAYERS if combat else MAP_LAYERS):
 		var image := Sprite2D.new()
 		image.name = layer
 		image.centered = false
-		image.texture = load(directory + "%s/%s/%s.png" % [id, mode, layer])
+		if combat:
+			image.texture = combat_layer(id, layer)
+		else:
+			var directory := PhaseArt.PATH + "environment/" if PhaseArt.table("maps").has(id) else PATH
+			image.texture = load(directory + "%s/map/%s.png" % [id, layer])
 		if layer.begins_with("foreground"):
 			image.z_index = 3 if combat else 1
 		room.add_child(image)
@@ -107,6 +108,13 @@ static func make_layers(id: String, combat: bool) -> Node2D:
 		var background := room.get_child(0) as Sprite2D
 		room.scale = ROOM_SIZE / background.texture.get_size()
 	return room
+
+
+static func combat_layer(id: String, layer: String) -> Texture2D:
+	if id == "ruins_hall":
+		return load("res://assets/art/environment/ruins_hall/combat/%s.png" % layer) as Texture2D
+	var directory := PhaseArt.PATH + "environment/" if PhaseArt.table("stages").has(id) else PATH
+	return load(directory + "%s/combat/%s.png" % [id, layer]) as Texture2D
 
 
 static func tile_set(tile_size: int, texture: Texture2D = TILES) -> TileSet:

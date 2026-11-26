@@ -151,7 +151,12 @@ func _setup_party(roster: Array, tiers: Array) -> void:
 		options.set_item_metadata(0, "")
 		for character: Dictionary in roster:
 			options.add_item(character["label"])
-			options.set_item_metadata(options.item_count - 1, character["id"])
+			var item := options.item_count - 1
+			options.set_item_metadata(item, character["id"])
+			var face := PhaseArt.portrait(character["id"])
+			if face != null:
+				options.set_item_icon(item, face)
+				options.get_popup().set_item_icon_max_width(item, 16)
 		options.select(0)
 		row.add_child(options)
 		_rank_options.append(options)

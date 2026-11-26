@@ -76,3 +76,9 @@ static func icon(section: String, id: String) -> Texture2D:
 		image.resize(32, 32, Image.INTERPOLATE_NEAREST)
 		_icons[key] = ImageTexture.create_from_image(image)
 	return _icons[key]
+
+
+static func portrait(id: String, expression := "steady") -> Texture2D:
+	var role := unit_id(id)
+	var art := texture("expressions", role + "/" + expression)
+	return art if art != null else texture("portraits", role)

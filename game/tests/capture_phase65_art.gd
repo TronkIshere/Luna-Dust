@@ -21,6 +21,8 @@ func _capture() -> void:
 	var pairs := {
 		"ruins_hall": ["repeater", 1], "boss_ossuary_well": ["root_mother", 2],
 		"boss_moonwatch": ["moonwatch_beast", 2],
+		"ruins_corridor": ["dust_root", 1], "ruins_shrine": ["lamp_keeper", 1],
+		"prologue_ruin": ["ossuary_hound", 1],
 		"tidecaves_tunnel": ["tide_eye", 1], "tidecaves_pool": ["maddened_merfolk", 1],
 		"tidecaves_grotto": ["tide_caller", 1], "boss_tide_matriarch": ["tide_eye_matriarch", 2],
 		"boss_tidewarden_grotto": ["tidewarden", 2],
@@ -42,6 +44,24 @@ func _capture() -> void:
 			return
 		viewport.remove_child(arena)
 		arena.queue_free()
+
+	var lighting_arena := RankedArena.new()
+	viewport.add_child(lighting_arena)
+	lighting_arena.set_ruins_stage("tidecaves_grotto")
+	var adventurers := [{"id": "knight_1", "side": "party", "rank": 1, "rank_size": 1, "hp": 15, "max_hp": 18},
+		{"id": "awakened_2", "side": "party", "rank": 2, "rank_size": 1, "hp": 12, "max_hp": 18},
+		{"id": "canto1:lamp_keeper", "side": "enemy", "rank": 1, "rank_size": 1, "hp": 17, "max_hp": 20}]
+	if lighting_arena.present({"combatants": adventurers, "intents": []}) != OK:
+		quit(2)
+		return
+	for band: int in [86, 65, 40, 14]:
+		lighting_arena.set_lighting(band, 1.0)
+		await RenderingServer.frame_post_draw
+		if _save(viewport, output.path_join("lighting-%02d.png" % band)) != OK:
+			quit(3)
+			return
+	viewport.remove_child(lighting_arena)
+	lighting_arena.queue_free()
 
 	for zone: String in ["z0_cliff_outcrop", "z2_hill_road", "z3_hill_foot", "z4_poor_quarter", "z5_guild_hall"]:
 		var map := CantoMap.new()
@@ -68,7 +88,7 @@ func _capture() -> void:
 		if _save(root, output.path_join("vial-%02d.png" % roundi(level * 100))) != OK:
 			quit(5)
 			return
-	print("Captured eight arenas, five authored zones and four loader levels.")
+	print("Captured 11 arenas, four arena light bands, five authored zones and four loader levels.")
 	quit()
 
 

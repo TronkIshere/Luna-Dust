@@ -14,13 +14,18 @@ func _run() -> void:
 		var tiles: Texture2D = load(ENV + "tiles/%s_tiles.png" % kit)
 		check(tiles != null and tiles.get_size() == Vector2(320, 64), "%s kit: 20 tiles of 32x32" % kit)
 	for set_id in ["cracks", "rubble", "roots", "tide", "soot"]:
-		var overlay: Texture2D = load(ENV + "overlays/%s.png" % set_id)
-		check(overlay != null and overlay.get_size() == Vector2(224, 32), "overlay set %s: 7 tiles" % set_id)
-	var props := Array(DirAccess.get_files_at(ENV + "props")).filter(func(f: String) -> bool: return f.ends_with(".png"))
+		var overlay := PhaseArt.texture("overlays", set_id)
+		check(overlay != null and overlay.get_size() == Vector2(224, 32)
+			and PlaceholderArt.overlay_texture(set_id, 6) != null and PlaceholderArt.overlay_texture(set_id, 7) == null,
+			"overlay set %s: 7 usable tiles" % set_id)
+	var props := PhaseArt.table("prop_cells")
 	check(props.size() >= 40 and props.size() <= 60, "40-60 props (%d)" % props.size())
-	for file: String in props:
-		var sheet: Texture2D = load(ENV + "props/" + file)
-		check(sheet != null and int(sheet.get_width()) % 3 == 0 and (sheet.get_width() / 3 - 2) % 32 == 0, "prop %s has 3 states on whole tiles" % file)
+	for name: String in props:
+		var size := Vector2(props[name][0], props[name][1])
+		for state: String in PlaceholderArt.PROP_STATES:
+			var texture := PlaceholderArt.prop_texture(name, state)
+			check(texture != null and texture.get_size() == size and (texture.get_width() - 2) % 32 == 0,
+				"prop %s/%s keeps its whole-tile footprint" % [name, state])
 	for mask in ["lantern", "torch", "shaft", "dust_glow"]:
 		check(load(ENV + "light/%s.png" % mask) is Texture2D, "light mask %s" % mask)
 	for fog in ["fog_low", "fog_high"]:

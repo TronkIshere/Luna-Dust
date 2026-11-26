@@ -32,9 +32,14 @@ static func frames(unit_id: String, combat: bool) -> SpriteFrames:
 	return PhaseArt.frames(unit_id, "party", combat)
 
 
-static func walk_clip(direction: Vector2) -> StringName:
+static func walk_clip(direction: Vector2, sheet: SpriteFrames = null) -> StringName:
 	var octant := posmod(roundi(direction.angle() / (PI / 4.0)), MAP_DIRECTIONS.size())
-	return StringName("walk_" + MAP_DIRECTIONS[octant])
+	var clip := StringName("walk_" + MAP_DIRECTIONS[octant])
+	if sheet == null or sheet.has_animation(clip):
+		return clip
+	if absf(direction.y) >= absf(direction.x):
+		return &"walk_S" if direction.y >= 0.0 else &"walk_N"
+	return &"walk_E" if direction.x >= 0.0 else &"walk_W"
 
 
 static func is_combat_art(sprite: AnimatedSprite2D) -> bool:
@@ -49,8 +54,13 @@ static func place_combat(sprite: AnimatedSprite2D, height: float, feet_y: float)
 
 
 static func skill_clip(sprite: AnimatedSprite2D, skill_id: String) -> StringName:
-	if sprite != null and is_combat_art(sprite):
-		var clip: StringName = SKILL_CLIPS.get(skill_id.trim_prefix("canto1:"), &"")
-		if sprite.sprite_frames.has_animation(clip):
+	return skill_clip_for(sprite.sprite_frames if sprite != null else null, skill_id)
+
+
+static func skill_clip_for(sheet: SpriteFrames, skill_id: String) -> StringName:
+	if sheet != null:
+		var token := skill_id.trim_prefix("canto1:")
+		var clip: StringName = SKILL_CLIPS.get(token, StringName(token))
+		if sheet.has_animation(clip):
 			return clip
 	return &"attack"

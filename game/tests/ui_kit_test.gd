@@ -36,7 +36,9 @@ func _initialize() -> void:
 
 func _run() -> void:
 	for strip in STRIPS:
-		var texture: Texture2D = load(ART + "ui/%s.png" % strip)
+		var texture := PhaseArt.texture("controls", strip)
+		if texture == null:
+			texture = load(ART + "ui/%s.png" % strip) as Texture2D
 		_check(texture != null, "strip %s loads" % strip)
 		if texture:
 			_check(texture.get_size() == Vector2(STRIPS[strip].x * 5, STRIPS[strip].y), "strip %s has 5 state frames" % strip)

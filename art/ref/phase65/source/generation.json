@@ -441,5 +441,485 @@
     "prompt": "Original Luna Dust gothic comic pixel art, exact two equal columns in one row, one full standing person per cell with genuine transparent RGBA, padding, no shadow or labels. LEFT Dust Merchant male stooped late middle age, wide worn hat and dark olive brown long coat, gray scarf, bandolier of small teal vials across chest FROM LEFT SHOULDER, a closed rough ledger tucked prominently under RIGHT ARM against ribs, tall thin lantern pole held in LEFT HAND, eyes obscured by brim, all three objects visible and distinct. RIGHT Marta female adult innkeeper, middle-aged woman with stern tired expression face mostly in hood shadow, simple threadbare ash-brown floor length skirt and lower tan apron over a soot-stained linen top, serving a dull small clay mug; no beard or facial hair, warm skin tones restrained. Game map top down 3/4 tall perspective. Original ink-like contour, clean square hard pixel clusters, muted charcoal, neutral material shading, no spotlights or modern objects.",
     "references": [],
     "sha256": "4492cdbb40769a962028cfcec0947481730006b3fb380d25f1dfdd32f80b8aeb"
+  },
+  {
+    "source": "alice-rod-cleanse.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Luna Dust original gothic comic medieval pixel art sprite keyframes of alice only. Match the same costume and silhouette from named character in reference. Strict four equal columns by two equal rows of isolated full figure poses, generous gutters, true transparent alpha, neutral lighting, no text, no ground shadow, no effects. Tied-back hair, rosary and unarmored travel clothes, no veil. Top row holy rod strike: lift short wooden devotional rod on right side, quick hesitant low knock with rod, half step back into recovery and hands lower, braced idle. Bottom row Cleanse Dust: left hand in belt pouch while right holds rod low, scatter handful of powder from left but do not draw powder, settle back and lower arm, braced idle. Combat side view facing right toward enemy with a consistent feet line.",
+    "references": [
+      "art/ref/phase65/source/story-guests.png"
+    ],
+    "sha256": "773edb57a5247f7aa4c6f0202232b2eaf911442dc97b4aafedd56668b7316614"
+  },
+  {
+    "source": "fx-melee.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Game production sprite sheet for Luna Dust, original gothic comic pixel art. Precisely four equal columns and three equal rows, one isolated centered effect in each cell, generous empty gutters; nothing crosses cell boundaries. Genuine transparent background, transparent pixels at edges; no labels, borders, user interface, ground shadows, framing or text. Use hard-edged pixel clusters with just three bright values per effect, readable at 32x32. Same material and palette as the supplied reference, never reuse its subjects. Order exactly left to right, top to bottom: silver crescent blade slash, thin horizontal silver thrust streak with sharp tip, orange starburst of six angular sparks, red jagged cut with three blood-like droplets; three pale gold four-point stars in a compact cluster, low muted olive grey dust puff, a rising teal column of luminous motes, two cyan taut threads crossing and knotted at center; upright amber protective half-ring, thin warm gold prayer halo, bright compact teal projectile with leftward trail, a group of five violet splinters with cyan faces.",
+    "references": [
+      "art/ref/phase65/source/fx-forms.png"
+    ],
+    "sha256": "59c82cfb9cd0cc6f9b3c5e4b085f1fbe0815891aa6ef2719df2942e78c34c86c"
+  },
+  {
+    "source": "fx-ritual.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Game production sprite sheet for Luna Dust, original gothic comic pixel art. Precisely four equal columns and three equal rows, one isolated centered effect in each cell, generous empty gutters; nothing crosses cell boundaries. Genuine transparent background, transparent pixels at edges; no labels, borders, user interface, ground shadows, framing or text. Use hard-edged pixel clusters with just three bright values per effect, readable at 32x32. Same material and palette as the supplied reference, never reuse its subjects. Order exactly left to right, top to bottom: ochre targeting reticle with four ticks, a grey smoke puff with horizontal dust trail, silver dagger seen in flight, three teal sound wave arcs; a compact spray of bright teal rising motes, muted amber eye-level haze, a fan of pale turquoise powder and violet shattering crystals, branching silver and teal cracks; three nested pale teal reveal circles, muted fractured grey halo, loose teal dust grains, a group of scattered slate shards.",
+    "references": [
+      "art/ref/phase65/source/fx-forms.png"
+    ],
+    "sha256": "9b0b3edebe907457bb647652bb24674bf25401dfe71fb985486c15fdb207889e"
+  },
+  {
+    "source": "keyframes-alice.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Original Luna Dust game sprites, use attached identity sheet as strict reference to the named character (match age, class, build, gear, handedness, covered eye policy and cloak). One clean hand-drawn gothic medieval comic pixel art sprite keyframe in EACH of the 8 cells, precisely FOUR columns by TWO rows on a wide canvas, large gutters both axes, zero crossing or cropped objects. Full-body, combat profile facing screen right, identical costume and weapon construction in all poses, same body size in all poses. Camera at body height, same foot baseline per row, hard clean outline with restrained cross-hatching, 16 muted colors, neutral material lighting. Use genuine transparent background, no shadows, captions, effects, weapons in other hands or extra equipment. Row order: alice. First row: quiet traveler's idle with no armor, hood or veil and a simple rosary with cord, arm reaching to a wounded ally in support, clutching the rosary close in concentration, leaning back with lifted protective palm. Second row: forward clasped prayer, knees low with rosary in one hand, flinch pose, exhausted knees bent at recovery. Hair tied back, eyes downcast, no shiny eyes.",
+    "references": [
+      "art/ref/phase65/source/story-guests.png"
+    ],
+    "sha256": "624462231ad077a2c22779993a8cbbb3ee7ce29234c5c096882fe8c38c24260e"
+  },
+  {
+    "source": "keyframes-barber.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Original Luna Dust game sprites, use attached identity sheet as strict reference to the named character (match age, class, build, gear, handedness, covered eye policy and cloak). One clean hand-drawn gothic medieval comic pixel art sprite keyframe in EACH of the 8 cells, precisely FOUR columns by TWO rows on a wide canvas, large gutters both axes, zero crossing or cropped objects. Full-body, combat profile facing screen right, identical costume and weapon construction in all poses, same body size in all poses. Camera at body height, same foot baseline per row, hard clean outline with restrained cross-hatching, 16 muted colors, neutral material lighting. Use genuine transparent background, no shadows, captions, effects, weapons in other hands or extra equipment. Row order: barber. First row: stooped idle with bonesaw beside thigh, wide firm bonesaw stroke, kneeling field surgery with left-hand open pouch, leaning forward tightening a fabric tourniquet. Second row: underhand leech jar toss, deliberate right-hand lancet bloodletting, administering a small amber bottle, firm and deliberate angled bonesaw preparation for Amputate.",
+    "references": [
+      "art/ref/phase65/source/remaining-heroes.png"
+    ],
+    "sha256": "ee9e2f440a96357d20718d92cb8b90c7c90b7cbd25e99f4412f831b9a3274b62"
+  },
+  {
+    "source": "keyframes-dustreader.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Original Luna Dust game sprites, use attached identity sheet as strict reference to the named character (match age, class, build, gear, handedness, covered eye policy and cloak). One clean hand-drawn gothic medieval comic pixel art sprite keyframe in EACH of the 8 cells, precisely FOUR columns by TWO rows on a wide canvas, large gutters both axes, zero crossing or cropped objects. Full-body, combat profile facing screen right, identical costume and weapon construction in all poses, same body size in all poses. Camera at body height, same foot baseline per row, hard clean outline with restrained cross-hatching, 16 muted colors, neutral material lighting. Use genuine transparent background, no shadows, captions, effects, weapons in other hands or extra equipment. Row order: dustreader. First row: narrow long-coat idle, leaning into extended palm casting Pale Bolt, raising the dusty monocle or lens to one eye for Moonsight, kneeling palm to ground casting Silver Seams. Second row: weaving fingers together for Weave Wounds, warning raised finger near closed lips for Hush, low back-leaning two-handed Unmaking pose, weighted recovery crouch. Maintain same narrow copper lens, no bright exposed eye.",
+    "references": [
+      "art/ref/phase65/source/remaining-heroes.png"
+    ],
+    "sha256": "b2bdadb20f5226adc1a1851405469f52f005235e083fb19e6b69ef1a03fd9ad8"
+  },
+  {
+    "source": "keyframes-julian.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Original Luna Dust game sprites, use attached identity sheet as strict reference to the named character (match age, class, build, gear, handedness, covered eye policy and cloak). One clean hand-drawn gothic medieval comic pixel art sprite keyframe in EACH of the 8 cells, precisely FOUR columns by TWO rows on a wide canvas, large gutters both axes, zero crossing or cropped objects. Full-body, combat profile facing screen right, identical costume and weapon construction in all poses, same body size in all poses. Camera at body height, same foot baseline per row, hard clean outline with restrained cross-hatching, 16 muted colors, neutral material lighting. Use genuine transparent background, no shadows, captions, effects, weapons in other hands or extra equipment. Row order: julian. First row: tense idle new soldier with worn small round shield LEFT and broken blade in RIGHT, measured thrust with short broken blade, broad shield bash, low shield posted in Cover. Second row: rallying call with shield at side, awkward braced guard, recoil with one foot back, exhausted kneel. Keep the broken sword short with truncated point, no helmet added.",
+    "references": [
+      "art/ref/phase65/source/story-guests.png"
+    ],
+    "sha256": "5331858ed6293324a457fd0f26ebde0bb7865cfee1bde630daf9d837e761a009"
+  },
+  {
+    "source": "keyframes-priestess.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Original Luna Dust game sprites, use attached identity sheet as strict reference to the named character (match age, class, build, gear, handedness, covered eye policy and cloak). One clean hand-drawn gothic medieval comic pixel art sprite keyframe in EACH of the 8 cells, precisely FOUR columns by TWO rows on a wide canvas, large gutters both axes, zero crossing or cropped objects. Full-body, combat profile facing screen right, identical costume and weapon construction in all poses, same body size in all poses. Camera at body height, same foot baseline per row, hard clean outline with restrained cross-hatching, 16 muted colors, neutral material lighting. Use genuine transparent background, no shadows, captions, effects, weapons in other hands or extra equipment. Row order: priestess. First row: measured idle with ceremonial rod and dark veil, right-handed short swinging Rod Strike, one knee bent using free hand for Mending, both shoulders bowed in Prayer with rod upright and mouth hidden. Second row: free-hand sweeping powder for Cleanse Dust, planted rod and long vigil gaze held under veil, arm extended at slight angle to bless allies, shrouded kneeling recovery. Match her steel-grey veil and narrow heritage gold trim.",
+    "references": [
+      "art/ref/phase65/source/remaining-heroes.png"
+    ],
+    "sha256": "c692a5a8f72f8c0b71cc0e3b9ad5dd0c7773144224d200c5c4ae2f436ba104f1"
+  },
+  {
+    "source": "keyframes-rogue.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Original Luna Dust game sprites, use attached identity sheet as strict reference to the named character (match age, class, build, gear, handedness, covered eye policy and cloak). One clean hand-drawn gothic medieval comic pixel art sprite keyframe in EACH of the 8 cells, precisely FOUR columns by TWO rows on a wide canvas, large gutters both axes, zero crossing or cropped objects. Full-body, combat profile facing screen right, identical costume and weapon construction in all poses, same body size in all poses. Camera at body height, same foot baseline per row, hard clean outline with restrained cross-hatching, 16 muted colors, neutral material lighting. Use genuine transparent background, no shadows, captions, effects, weapons in other hands or extra equipment. Row order: rogue. First row: compact idle with right-hand dagger down, low forward shiv, winding motion with left shoulder low to lunge, finishing a deep kneeling downward stabbing backstab. Second row: poised right-hand knife throw, broad crouched fan throw, low sliding evasive smoke step with hands tucked in, left-hand marking point with dagger still in right hand.",
+    "references": [
+      "art/ref/phase65/source/remaining-heroes.png"
+    ],
+    "sha256": "cdda1a721dde7d93908cc4329610a02d6867245eb5f1c3ef1443fe2b43d7ce7d"
+  },
+  {
+    "source": "poses-crystal_sentinel.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Luna Dust original dark medieval gothic comic pixel art. Use reference strictly for the named identity crystal_sentinel: blocky iron automaton with bulky block arms, single teal chest core and worn crest. Separate same body at the same size in every combat pose. Facing LEFT throughout, grounded and side-on, no labels or backgrounds. True transparency, no cast shadow or lighting, 16 restrained colours, hard outlines, wide gutters and no cell crossings. Exactly 3 columns by 3 rows, one pose per grid cell. Row 1 idle and breathing shift, then attack anticipation. Row 2 contact attack, release, hit flinch. Row 3 death anticipation, death low, flattened final death. arms pull back then pound forward.",
+    "references": [
+      "art/ref/phase65/source/ruins-enemies.png"
+    ],
+    "sha256": "12d43750a2a1f93a2c97b365386934b2b104479b0c51149fdd8e34bf94e473af"
+  },
+  {
+    "source": "poses-dust_root.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Luna Dust original dark medieval gothic comic pixel art. Use reference strictly for the named identity dust_root: a gruesome low corpse-and-root knot with thorn crown and tiny teal crystals. Separate same body at the same size in every combat pose. Facing LEFT throughout, grounded and side-on, no labels or backgrounds. True transparency, no cast shadow or lighting, 16 restrained colours, hard outlines, wide gutters and no cell crossings. Exactly 3 columns by 3 rows, one pose per grid cell. Row 1 idle and breathing shift, then attack anticipation. Row 2 contact attack, release, hit flinch. Row 3 death anticipation, death low, flattened final death. roots reach low then coil tightly inward.",
+    "references": [
+      "art/ref/phase65/source/ruins-enemies.png"
+    ],
+    "sha256": "9a846937428aa720a01517df7f0c83b6d789001c03f46c27862fe874d27a4c0a"
+  },
+  {
+    "source": "poses-lamp_keeper.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Luna Dust original dark medieval gothic comic pixel art. Use reference strictly for the named identity lamp_keeper: gaunt hoodless robe and lantern-cage head. Separate same body at the same size in every combat pose. Facing LEFT throughout, grounded and side-on, no labels or backgrounds. True transparency, no cast shadow or lighting, 16 restrained colours, hard outlines, wide gutters and no cell crossings. Exactly 3 columns by 3 rows, one pose per grid cell. Row 1 idle and breathing shift, then attack anticipation. Row 2 contact attack, release, hit flinch. Row 3 death anticipation, death low, flattened final death. the tall iron cage tilts and the robe sweeps while striking.",
+    "references": [
+      "art/ref/phase65/source/ruins-enemies.png"
+    ],
+    "sha256": "d3e5c0c723816dffe197dad114fa4c49ff13efbeecd53a0c434a4aa1d6dcf210"
+  },
+  {
+    "source": "prop-states-2.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Original Luna Dust gothic medieval pixel art prop atlas. Four columns by three rows strictly, same-size cells, one isolated object per cell, true transparent background, neutral shading, no cast shadows, no letters, no grid lines. Exactly the same three-quarter top-down viewing angle, base and scale in each row across all four columns. Row one: wet stone-and-oak storeroom crate closed, same crate cracked, same crate collapsed into angular boards, same crate with lid propped open. Row two: dark stone burial urn intact, same urn hairline cracks, same urn shattered into a tidy group of fragments, same urn cleanly opened with lid beside it. Row three: black stone sarcophagus shut, same cracked sarcophagus, same sarcophagus ruined exposing collapsed masonry, same sarcophagus with its stone lid slid aside. Muted seasonless slate teal, olive, warm grey. Angular forms, black outlines, deliberate handful of colors.",
+    "references": [
+      "art/ref/phase65/source/ruins-prop-states.png"
+    ],
+    "sha256": "9b4962259888e6aecea80d29d8041f9bc9b705844f09534fc03faabac361035e"
+  },
+  {
+    "source": "ui-components-2.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Original Luna Dust gothic comic pixel art GUI components on genuine transparent background, strictly four equal columns by three equal rows. Each component centered independently and filling about 85 percent of its cell, no text, no icons or labels inside frames, no dividers. Pixel handmade finish, medieval forged pewter and olive charcoal with occasional worn brass. Row one: empty wide tooltip frame, wide blank selected tab, dark blank disabled tab, empty wide horizontal slider track. Row two: small bronze diamond slider thumb, left-facing brass arrow on square steel button, right-facing brass arrow on square steel button, dark empty rectangular focus border. Row three: empty square dark inventory slot, square inventory slot with rare teal outline, decorative tiny open gothic chest, tiny chalk-coloured critical exclamation mark.",
+    "references": [
+      "art/ref/phase65/source/ui-surfaces.png"
+    ],
+    "sha256": "1ae417bd448cbe3e5309e817c5d24468fcc47ee5b2604023b90b1198d6cd780e"
+  },
+  {
+    "source": "walk-barber.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Luna Dust original gothic comic medieval pixel art sprite keyframes of barber only. Match the same costume and silhouette from named character in reference. Strict four equal columns by two equal rows of isolated full figure poses, generous gutters, true transparent alpha, neutral lighting, no text, no ground shadow, no effects. Stooped barber-surgeon with apron and right-handed bonesaw. Orthographic close three-quarter camera, 35 degrees down, same head-to-body height all 8. Top row: two decisive opposing contact steps facing south toward camera (right boot forward then left boot forward), then two decisive opposing steps facing east right in profile. Bottom row: two decisive opposing steps facing north with back visible, then two decisive opposing steps facing west left in profile. Hands hold equipment on same anatomical side in each direction. Keep steps even and natural; separate silhouettes.",
+    "references": [
+      "art/ref/phase65/source/remaining-heroes.png"
+    ],
+    "sha256": "9e135df97aaf3bb89463e8a14200ab8350e358686f5fa6abcdeb0a454bf22d0d"
+  },
+  {
+    "source": "walk-dustreader.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Luna Dust original gothic comic medieval pixel art sprite keyframes of dustreader only. Match the same costume and silhouette from named character in reference. Strict four equal columns by two equal rows of isolated full figure poses, generous gutters, true transparent alpha, neutral lighting, no text, no ground shadow, no effects. Slender dark robed dustreader with small copper lens and long coat. Orthographic close three-quarter camera, 35 degrees down, same head-to-body height all 8. Top row: two decisive opposing contact steps facing south toward camera (right boot forward then left boot forward), then two decisive opposing steps facing east right in profile. Bottom row: two decisive opposing steps facing north with back visible, then two decisive opposing steps facing west left in profile. Hands hold equipment on same anatomical side in each direction. Keep steps even and natural; separate silhouettes.",
+    "references": [
+      "art/ref/phase65/source/remaining-heroes.png"
+    ],
+    "sha256": "6ec0408807580dbc482ab0055f7128be0bd1cacdeeef1ff58bc15d105780b09b"
+  },
+  {
+    "source": "walk-priestess.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Luna Dust original gothic comic medieval pixel art sprite keyframes of priestess only. Match the same costume and silhouette from named character in reference. Strict four equal columns by two equal rows of isolated full figure poses, generous gutters, true transparent alpha, neutral lighting, no text, no ground shadow, no effects. Veiled priestess with muted gold trim, dark veil covers eyes, ceremonial rod right. Orthographic close three-quarter camera, 35 degrees down, same head-to-body height all 8. Top row: two decisive opposing contact steps facing south toward camera (right boot forward then left boot forward), then two decisive opposing steps facing east right in profile. Bottom row: two decisive opposing steps facing north with back visible, then two decisive opposing steps facing west left in profile. Hands hold equipment on same anatomical side in each direction. Keep steps even and natural; separate silhouettes.",
+    "references": [
+      "art/ref/phase65/source/remaining-heroes.png"
+    ],
+    "sha256": "1d80982658cfc31743177724faea0ef7431ddc2fa9088fd6480f2bd29374bbca"
+  },
+  {
+    "source": "walk-rogue.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Luna Dust original gothic comic medieval pixel art sprite keyframes of rogue only. Match the same costume and silhouette from named character in reference. Strict four equal columns by two equal rows of isolated full figure poses, generous gutters, true transparent alpha, neutral lighting, no text, no ground shadow, no effects. Slim hooded rogue with low wide stance, hood hides eyes, right-hand dagger. Orthographic close three-quarter camera, 35 degrees down, same head-to-body height all 8. Top row: two decisive opposing contact steps facing south toward camera (right boot forward then left boot forward), then two decisive opposing steps facing east right in profile. Bottom row: two decisive opposing steps facing north with back visible, then two decisive opposing steps facing west left in profile. Hands hold equipment on same anatomical side in each direction. Keep steps even and natural; separate silhouettes.",
+    "references": [
+      "art/ref/phase65/source/remaining-heroes.png"
+    ],
+    "sha256": "ab483d5f4dbb00dfd6804ad57d372e37058a9ff58c3b2356406434ef217ce5fe"
+  },
+  {
+    "source": "poses-tide_eye.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Luna Dust original dark medieval gothic comic pixel art. Use reference strictly for the named identity tide_eye: low wet reared crustacean-like crawler with many small teal eyes and hooked mouth. Separate same body at the same size in every combat pose. Facing LEFT throughout, grounded and side-on, no labels or backgrounds. True transparency, no cast shadow or lighting, 16 restrained colours, hard outlines, wide gutters and no cell crossings. Exactly 3 columns by 3 rows, one pose per grid cell. Row 1 idle and breathing shift, then attack anticipation. Row 2 contact attack, release, hit flinch. Row 3 death anticipation, death low, flattened final death. foreclaw reaches then scythes down.",
+    "references": [
+      "art/ref/phase65/source/tide-enemies.png"
+    ],
+    "sha256": "98448a978ec6b7a4d1950badb5283024606608d9d2524b460cb81930b0ee22cc"
+  },
+  {
+    "source": "walk-alice.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Luna Dust original gothic comic medieval pixel art sprite keyframes of alice only. Match the same costume and silhouette from named character in reference. Strict four equal columns by two equal rows of isolated full figure poses, generous gutters, true transparent alpha, neutral lighting, no text, no ground shadow, no effects. Traveller with tied-back dark hair, rosary and unarmored travel clothes, no veil. Orthographic close three-quarter camera, 35 degrees down, same head-to-body height all 8. Top row: two decisive opposing contact steps facing south toward camera (right boot forward then left boot forward), then two decisive opposing steps facing east right in profile. Bottom row: two decisive opposing steps facing north with back visible, then two decisive opposing steps facing west left in profile. Hands hold equipment on same anatomical side in each direction. Keep steps even and natural; separate silhouettes.",
+    "references": [
+      "art/ref/phase65/source/story-guests.png"
+    ],
+    "sha256": "b3089ead628cc84d67d535fab1266a8d267e50eece533d4834817590bae3c9ee"
+  },
+  {
+    "source": "poses-maddened_merfolk.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Luna Dust original dark medieval gothic comic pixel art. Use reference strictly for the named identity maddened_merfolk: lean finned humanoid, muted teal tide charm and violet crystals only on one side of its head. Separate same body at the same size in every combat pose. Facing LEFT throughout, grounded and side-on, no labels or backgrounds. True transparency, no cast shadow or lighting, 16 restrained colours, hard outlines, wide gutters and no cell crossings. Exactly 3 columns by 3 rows, one pose per grid cell. Row 1 idle and breathing shift, then attack anticipation. Row 2 contact attack, release, hit flinch. Row 3 death anticipation, death low, flattened final death. low claw swipe. The last row shows it dropping lower and diving into water rather than leaving a corpse.",
+    "references": [
+      "art/ref/phase65/source/tide-enemies.png"
+    ],
+    "sha256": "71e657b8061b5d02055f7f168165495a2fe6652b714d097369607b793809793d"
+  },
+  {
+    "source": "poses-ossuary_hound.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Luna Dust original dark medieval gothic comic pixel art. Use reference strictly for the named identity ossuary_hound: low long-jawed hound with bone crust and pointed haunches. Separate same body at the same size in every combat pose. Facing LEFT throughout, grounded and side-on, no labels or backgrounds. True transparency, no cast shadow or lighting, 16 restrained colours, hard outlines, wide gutters and no cell crossings. Exactly 3 columns by 3 rows, one pose per grid cell. Row 1 idle and breathing shift, then attack anticipation. Row 2 contact attack, release, hit flinch. Row 3 death anticipation, death low, flattened final death. legs gather then jaw bites, forelegs braced.",
+    "references": [
+      "art/ref/phase65/source/ruins-enemies.png"
+    ],
+    "sha256": "9f4f9783ed788336be03f20d20c5bfb810a2b02ea900a8be5f48f4b9de2015ac"
+  },
+  {
+    "source": "poses-repeater.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Luna Dust original dark medieval gothic comic pixel art. Use reference strictly for the named identity repeater: a ghostly emaciated soldier with raised broken blade, hollow wound, slate green. Separate same body at the same size in every combat pose. Facing LEFT throughout, grounded and side-on, no labels or backgrounds. True transparency, no cast shadow or lighting, 16 restrained colours, hard outlines, wide gutters and no cell crossings. Exactly 3 columns by 3 rows, one pose per grid cell. Row 1 idle and breathing shift, then attack anticipation. Row 2 contact attack, release, hit flinch. Row 3 death anticipation, death low, flattened final death. a short blade cuts low then hooks back.",
+    "references": [
+      "art/ref/phase65/source/ruins-enemies.png"
+    ],
+    "sha256": "903c5115cc0318f2ae5c8aebabfd6fdcd98d5cd5a18c650d8ee034008edbaa6b"
+  },
+  {
+    "source": "poses-shellback.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Luna Dust original dark medieval gothic comic pixel art. Use reference strictly for the named identity shellback: heavy low spiral-shell creature, claws and eye stalks. Separate same body at the same size in every combat pose. Facing LEFT throughout, grounded and side-on, no labels or backgrounds. True transparency, no cast shadow or lighting, 16 restrained colours, hard outlines, wide gutters and no cell crossings. Exactly 3 columns by 3 rows, one pose per grid cell. Row 1 idle and breathing shift, then attack anticipation. Row 2 contact attack, release, hit flinch. Row 3 death anticipation, death low, flattened final death. claw stretches then snaps with shell at an angle.",
+    "references": [
+      "art/ref/phase65/source/tide-enemies.png"
+    ],
+    "sha256": "3161e05756cba1d670ef50e96369159f80d3d18d8b4af0dafb8c7a26972f73c6"
+  },
+  {
+    "source": "props-ruins.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Luna Dust original gothic-medieval comic pixel art, orthographic three-quarter down-facing game environment kit. An exact 4-column by 3-row production sprite sheet, 12 clearly isolated sprites, one centered prop per cell, no label, caption, ground tile or environment. True transparent background around every sprite. Hard small pixel clusters, near-black edges, desaturated neutral materials using slate teal, olive, dark grey or worn oak. No cast shadows, no dynamic scene lighting or gradients. Same scale and camera as supplied reference. The three rows in strict left-to-right order: dark stack of old bones, iron candelabra with unlit candles, small candle rack, low carved stone altar rock; ochre crystal cluster with tiny cyan faces, dark wooden door, low pile of spent coals, cracked chunky stone fireplace; an iron gothic hanging lamp, stone lantern post, memorial stone slab standing upright, carved pillar stele.",
+    "references": [
+      "art/ref/phase65/source/environment-props.png"
+    ],
+    "sha256": "b9dd3bc29eee3e9155023907e1c2637fd340215d20a18c59f9d4e14eb11547a7"
+  },
+  {
+    "source": "walk-julian.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Luna Dust original gothic comic medieval pixel art sprite keyframes of julian only. Match the same costume and silhouette from named character in reference. Strict four equal columns by two equal rows of isolated full figure poses, generous gutters, true transparent alpha, neutral lighting, no text, no ground shadow, no effects. Young soldier with round shield left and short broken blade right, eyes shadowed. Orthographic close three-quarter camera, 35 degrees down, same head-to-body height all 8. Top row: two decisive opposing contact steps facing south toward camera (right boot forward then left boot forward), then two decisive opposing steps facing east right in profile. Bottom row: two decisive opposing steps facing north with back visible, then two decisive opposing steps facing west left in profile. Hands hold equipment on same anatomical side in each direction. Keep steps even and natural; separate silhouettes.",
+    "references": [
+      "art/ref/phase65/source/story-guests.png"
+    ],
+    "sha256": "67fe06d5ea303c10e0d2557e39950e70a824fae96060d238c9e5c23754457187"
+  },
+  {
+    "source": "props-tide.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Luna Dust original gothic-medieval comic pixel art, orthographic three-quarter down-facing game environment kit. An exact 4-column by 3-row production sprite sheet, 12 clearly isolated sprites, one centered prop per cell, no label, caption, ground tile or environment. True transparent background around every sprite. Hard small pixel clusters, near-black edges, desaturated neutral materials using slate teal, olive, dark grey or worn oak. No cast shadows, no dynamic scene lighting or gradients. Same scale and camera as supplied reference. The three rows in strict left-to-right order: low barnacled rock, broken coral fragment, salt thick driftwood log, narrow loose fishing net; rotten wooden boat half, brine burlap sack, clump of sharp shell fragments, small depression wet tide pool; boarded square trapdoor, short rectangular flight of stone stairs, low square well, broken wooden table.",
+    "references": [
+      "art/ref/phase65/source/environment-props.png"
+    ],
+    "sha256": "fd6a59e04c55b7222346d33aa68f3f11c1a3f070bf094c773b9e7463148500ff"
+  },
+  {
+    "source": "environment-overlays-2.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Luna Dust original gothic-medieval comic pixel art, orthographic three-quarter down-facing game environment kit. An exact 4-column by 3-row production sprite sheet, 12 clearly isolated sprites, one centered prop per cell, no label, caption, ground tile or environment. True transparent background around every sprite. Hard small pixel clusters, near-black edges, desaturated neutral materials using slate teal, olive, dark grey or worn oak. No cast shadows, no dynamic scene lighting or gradients. Same scale and camera as supplied reference. The three rows in strict left-to-right order: three slate cracks in a horizontal surface as isolated line cluster, short branching cobble cracks, broken circle of cracks, horizontal impact split; small piles of three rubble rocks, rubble fine scree, small broken grey tiles, curved rubble ridge; roots branching around stones, exposed edge of tidal puddle, thin soot streaks, small blackened abrasion patch.",
+    "references": [
+      "art/ref/phase65/source/cliff-tiles.png"
+    ],
+    "sha256": "889d16d8fc5d73a965ae420c4522a708e48a80b32dcee1fffd16c0de4233ed4a"
+  },
+  {
+    "source": "portraits-crew-1.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Original Luna Dust gothic comic pixel portrait asset sheet. Use attached existing costumes and identities as strict references. Exactly FOUR equal columns by FOUR equal rows, one character type per row: Row one Knight, entirely closed dark steel helmet, eyes and jaw never visible, four expressive head angles. Row two Rogue under an olive charcoal deep hood, eyes in shade but a cheek cut visible. Row three Barber-Surgeon with ash brown hair and stubble, cheeks weathered, eyes in shadow. Row four Dustreader with the single small copper lens, hair and brow obscure the other eye. Columns left to right mean steady, strained, afraid, dying/exhausted; adjust pose and facial tension without unmasking covered eyes, changing outfit, or bleeding. Shoulder-up view, head entirely inside the cell, neutral material lighting, restrained charcoal and olive with original muted accent, ink edge, clusters not smooth paint. Genuine transparent background, cropped bust separated by lots of empty gutters, no cast shadow, no label, no decoration.",
+    "references": [
+      "art/ref/phase65/source/hero-portraits.png"
+    ],
+    "sha256": "09af7fcdfa459e179edd825d59301fe4599e405d3a2cb9ea07aa565cb7e5bca3"
+  },
+  {
+    "source": "portraits-crew-2.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Original Luna Dust gothic comic pixel portrait asset sheet. Use attached existing costumes and identities as strict references. Exactly FOUR equal columns by FOUR equal rows, one character type per row: Row one Priestess wearing a medieval veil that fully covers her eyes, small religious trim. Row two Awakened with mussed brown hair over his eyes and a single steel right shoulder guard only. Row three Julian the young soldier with round shield strap and eyes in shadow. Row four Alice, a young brunette traveler with tied-back hair and simple linen collar, no veil or armor, downcast. Columns left to right mean steady, strained, afraid, dying/exhausted; adjust pose and facial tension without unmasking covered eyes, changing outfit, or bleeding. Shoulder-up view, head entirely inside the cell, neutral material lighting, restrained charcoal and olive with original muted accent, ink edge, clusters not smooth paint. Genuine transparent background, cropped bust separated by lots of empty gutters, no cast shadow, no label, no decoration.",
+    "references": [
+      "art/ref/phase65/source/hero-portraits.png"
+    ],
+    "sha256": "d6f49140ee3800dcca799664781ac619a2f9a7e20aea35122f89ecb6c603de1c"
+  },
+  {
+    "source": "portraits-town-2.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Original Luna Dust gothic comic pixel portrait asset sheet. Use attached existing costumes and identities as strict references. Exactly FOUR equal columns by FOUR equal rows, one character type per row: Row one Dust Merchant, male, older, olive broad hat, eyes completely in shade. Row two Keeper Marta, woman, simple dark scalloped hood, holding a clay cup edge. Row three Keeper Odo, stern man, lower beard only, grey coat. Row four Sister Ines, elderly woman in simple shrouded veil. Columns left to right mean steady, strained, afraid, dying/exhausted; adjust pose and facial tension without unmasking covered eyes, changing outfit, or bleeding. Shoulder-up view, head entirely inside the cell, neutral material lighting, restrained charcoal and olive with original muted accent, ink edge, clusters not smooth paint. Genuine transparent background, cropped bust separated by lots of empty gutters, no cast shadow, no label, no decoration.",
+    "references": [
+      "art/ref/phase65/source/town-npcs.png"
+    ],
+    "sha256": "6ef99016e468a293640de7f659ea80707a490a94ce6773e28a7328c891ea40d3"
+  },
+  {
+    "source": "poses-dust_drowned_miner.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Luna Dust original dark medieval gothic comic pixel art. Use reference strictly for the named identity dust_drowned_miner: stooped undead miner with pick in right hand and chipped lamp helmet. Separate same body at the same size in every combat pose. Facing LEFT throughout, grounded and side-on, no labels or backgrounds. True transparency, no cast shadow or lighting, 16 restrained colours, hard outlines, wide gutters and no cell crossings. Exactly 3 columns by 3 rows, one pose per grid cell. Row 1 idle and breathing shift, then attack anticipation. Row 2 contact attack, release, hit flinch. Row 3 death anticipation, death low, flattened final death. pick lifts high then arcs forward.",
+    "references": [
+      "art/ref/phase65/source/tide-enemies.png"
+    ],
+    "sha256": "91c53b069e4394184b855ba4dab7951f836476a72b25439241cf336b2803130e"
+  },
+  {
+    "source": "poses-tide_caller.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Luna Dust original dark medieval gothic comic pixel art. Use reference strictly for the named identity tide_caller: upright mollusc draped in ragged mantle, holding conch to its throat. Separate same body at the same size in every combat pose. Facing LEFT throughout, grounded and side-on, no labels or backgrounds. True transparency, no cast shadow or lighting, 16 restrained colours, hard outlines, wide gutters and no cell crossings. Exactly 3 columns by 3 rows, one pose per grid cell. Row 1 idle and breathing shift, then attack anticipation. Row 2 contact attack, release, hit flinch. Row 3 death anticipation, death low, flattened final death. raises and blows its conch as its fringe moves.",
+    "references": [
+      "art/ref/phase65/source/tide-enemies.png"
+    ],
+    "sha256": "3f1b9e06dfa20601866bbc571e3a3712c639e9b9f2368539d84484d075f9fe05"
+  },
+  {
+    "source": "poses-tide_eye_matriarch.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Luna Dust original dark medieval gothic comic pixel art. Use reference strictly for the named identity tide_eye_matriarch: huge hooked jaw sea crawler, dome of small teal eyes and wet flared outriggers. Separate same body at the same size in every combat pose. Facing LEFT throughout, grounded and side-on, no labels or backgrounds. True transparency, no cast shadow or lighting, 16 restrained colours, hard outlines, wide gutters and no cell crossings. Exactly FOUR columns by FIVE rows of small but clear silhouettes, one pose per cell, all cells filled, safe padding. Row 1 four idle and telegraph phases. Row 2 four strike and recovery poses. Row 3 four second attack and recoil poses. Row 4 four keyframes transitioning into second phase, then final second-phase idle. Row 5 four collapse/death poses ending collapsed. Controlled differences with no character redesign. gaze and claw attack, submerge down to eye line then rear with all eyes open.",
+    "references": [
+      "art/ref/phase65/source/tide_eye_matriarch.png"
+    ],
+    "sha256": "866b25cf02c0835055bcc12d63a8fa311bb10c947cce36422a17093e324f9e28"
+  },
+  {
+    "source": "poses-tidewarden.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Luna Dust original dark medieval gothic comic pixel art. Use reference strictly for the named identity tidewarden: huge shell-and-rusted-iron mound, crystal heart, debris arms, equipped with bent hooked staff as in reference. Separate same body at the same size in every combat pose. Facing LEFT throughout, grounded and side-on, no labels or backgrounds. True transparency, no cast shadow or lighting, 16 restrained colours, hard outlines, wide gutters and no cell crossings. Exactly FOUR columns by FIVE rows of small but clear silhouettes, one pose per cell, all cells filled, safe padding. Row 1 four idle and telegraph phases. Row 2 four strike and recovery poses. Row 3 four second attack and recoil poses. Row 4 four keyframes transitioning into second phase, then final second-phase idle. Row 5 four collapse/death poses ending collapsed. Controlled differences with no character redesign. debris arm and staff slam, expose the same single crystal heart during the phase turn.",
+    "references": [
+      "art/ref/phase65/source/tidewarden.png"
+    ],
+    "sha256": "79760244905b16415a2980680e767b4cecfe0971e71ced2dd6fb59854a767430"
+  },
+  {
+    "source": "props-sanctuary.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Luna Dust original gothic-medieval comic pixel art, orthographic three-quarter down-facing game environment kit. An exact 4-column by 3-row production sprite sheet, 12 clearly isolated sprites, one centered prop per cell, no label, caption, ground tile or environment. True transparent background around every sprite. Hard small pixel clusters, near-black edges, desaturated neutral materials using slate teal, olive, dark grey or worn oak. No cast shadows, no dynamic scene lighting or gradients. Same scale and camera as supplied reference. The three rows in strict left-to-right order: a narrow wooden bed with rolled quilt, tall bookshelf, double-front tall wardrobe window, red wool carpet with torn corners; narrow street cart, straight wooden chair, apothecary counter, thick wooden tavern table; canopy market stall, small gilded portrait in a wood frame, standing recruiting trestle, dangling wood sign.",
+    "references": [
+      "art/ref/phase65/source/environment-props.png"
+    ],
+    "sha256": "af5c1bf8b96e62bfbe095b9369d74a3f8b00dbdd90689acb5045a4ac92a72961"
+  },
+  {
+    "source": "props-utility.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Luna Dust original gothic-medieval comic pixel art, orthographic three-quarter down-facing game environment kit. An exact 4-column by 3-row production sprite sheet, 12 clearly isolated sprites, one centered prop per cell, no label, caption, ground tile or environment. True transparent background around every sprite. Hard small pixel clusters, near-black edges, desaturated neutral materials using slate teal, olive, dark grey or worn oak. No cast shadows, no dynamic scene lighting or gradients. Same scale and camera as supplied reference. The three rows in strict left-to-right order: simple dark oak chest, small wrought-iron locked strongbox, cracked roots mound, fallen roof pillar; broken shrine altar, dark ivory candle rack, two opposing simple dark wood panels, narrow gothic window; tiny iron latch plate, teal low crate strap, low slate boards, splintered interior door.",
+    "references": [
+      "art/ref/phase65/source/environment-props.png"
+    ],
+    "sha256": "812ee0e605a429782c9b48469f38a6e0a4afdfb22d8dfcd6f4bd6ca1cde25a1e"
+  },
+  {
+    "source": "poses-moonwatch_beast.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Luna Dust original dark medieval gothic comic pixel art. Use reference strictly for the named identity moonwatch_beast: long-limbed blind quadruped with rust chains on its neck, pallid blind eyes. Separate same body at the same size in every combat pose. Facing LEFT throughout, grounded and side-on, no labels or backgrounds. True transparency, no cast shadow or lighting, 16 restrained colours, hard outlines, wide gutters and no cell crossings. Exactly FOUR columns by FIVE rows of small but clear silhouettes, one pose per cell, all cells filled, safe padding. Row 1 four idle and telegraph phases. Row 2 four strike and recovery poses. Row 3 four second attack and recoil poses. Row 4 four keyframes transitioning into second phase, then final second-phase idle. Row 5 four collapse/death poses ending collapsed. Controlled differences with no character redesign. mauls then howls, chain breaks and it prepares a low pounce in phase two.",
+    "references": [
+      "art/ref/phase65/source/moonwatch_beast.png"
+    ],
+    "sha256": "365ccc9130e7d5bd07f9e15a0cf0c5d27c7086585270088f3957ebc9bc1e1725"
+  },
+  {
+    "source": "poses-root_mother.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Luna Dust original dark medieval gothic comic pixel art. Use reference strictly for the named identity root_mother: great trunk of fused corpses and twisted roots, crystal crown and violet heart. Separate same body at the same size in every combat pose. Facing LEFT throughout, grounded and side-on, no labels or backgrounds. True transparency, no cast shadow or lighting, 16 restrained colours, hard outlines, wide gutters and no cell crossings. Exactly FOUR columns by FIVE rows of small but clear silhouettes, one pose per cell, all cells filled, safe padding. Row 1 four idle and telegraph phases. Row 2 four strike and recovery poses. Row 3 four second attack and recoil poses. Row 4 four keyframes transitioning into second phase, then final second-phase idle. Row 5 four collapse/death poses ending collapsed. Controlled differences with no character redesign. roots reach and pull, violet heart becomes visible in phase two.",
+    "references": [
+      "art/ref/phase65/source/root_mother.png"
+    ],
+    "sha256": "36d047bd7194a4224f4885d8289b421bf1ee54a733755be9fc82b9bac8dc7a8e"
+  },
+  {
+    "source": "interactive-props.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Luna Dust original gothic pixel art environment props. Exact 2 columns x 2 rows, equal cells and plenty of separate transparent margin, no overlap. Top row first a compact medieval stone fireplace front, grey olive masonry, dark empty firebox and no embers, second the identical stone fireplace with a small teal Luna Dust flame inside the firebox only. No cast shadow or nearby glow. Bottom row first a low crooked oak trap door seen from the game orthographic 35-degrees top-down view, flush closed, second identical viewed geometry but open with lid hinged back revealing stone black opening. Neutral light, black ink edges, no labels, theatrical dark fantasy restrained palette. Same footing and proportions within each pair, actual transparent background.",
+    "references": [
+      "art/ref/phase65/source/props-ruins.png"
+    ],
+    "sha256": "b8cb063d5cc20dcfa1b538c7988584ba91df318e495f05794dcf812a120423f4"
   }
 ]

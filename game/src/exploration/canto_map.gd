@@ -149,7 +149,11 @@ func apply_flags(flags: Dictionary) -> void:
 		for flag: String in pair[1].get("on_flag", {}):
 			if flags.has(flag):
 				state = pair[1]["on_flag"][flag]
-		(pair[0] as Sprite2D).texture = PlaceholderArt.prop_texture(pair[1]["prop"], state)
+		var prop: Sprite2D = pair[0]
+		prop.texture = PlaceholderArt.prop_texture(pair[1]["prop"], state)
+		var flame := prop.get_node_or_null("DustFire") as PointLight2D
+		if flame != null:
+			flame.enabled = flags.has("FLAG_FIRE_LIT")
 
 
 func _paint(legend: Dictionary) -> void:
@@ -187,7 +191,19 @@ func _place_props() -> void:
 		sprite.position = Vector2(cell * tile) + Vector2(cells * tile) / 2.0
 		props.add_child(sprite)
 		_prop_sprites.append([sprite, entry])
+		if entry["prop"] == "fireplace":
+			var flame := SceneLighting.point_light(Color("#8FC7C4"), 0.48)
+			flame.name = "DustFire"
+			flame.position = Vector2(0, 8)
+			flame.texture_scale = 2.0
+			flame.enabled = false
+			flame.shadow_enabled = true
+			flame.shadow_color = SceneLighting.SHADOW_COLOUR
+			sprite.add_child(flame)
 		if not entry.get("walk", false):
+			if entry["prop"] != "fireplace":
+				var footprint := Vector2(cells * tile) * Vector2(0.72, 0.44)
+				sprite.add_child(SceneLighting.occluder(Rect2(-footprint * 0.5, footprint)))
 			for dy in range(cells.y):
 				for dx in range(cells.x):
 					_blocked[cell + Vector2i(dx, dy)] = true

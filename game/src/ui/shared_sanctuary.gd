@@ -256,9 +256,16 @@ func _build_area(size: Vector2) -> void:
 
 func _avatar(account: String, labelled: bool) -> AnimatedSprite2D:
 	var avatar := AnimatedSprite2D.new()
-	avatar.sprite_frames = PlaceholderArt.character_map_frames(AVATARS[int(account) % AVATARS.size()])
+	var role: String = AVATARS[int(account) % AVATARS.size()]
+	var sheet := CharacterArt.frames(role, false)
+	var generated := sheet != null and sheet.has_animation(&"walk_S")
+	avatar.sprite_frames = sheet if generated else PlaceholderArt.character_map_frames(role)
 	avatar.centered = true
-	avatar.offset = Vector2(0, -avatar.sprite_frames.get_frame_texture(&"idle", 0).get_size().y / 2.0) if avatar.sprite_frames else Vector2.ZERO
+	if generated:
+		avatar.offset = Vector2(0, -26 if sheet == CharacterArt.KNIGHT_MAP else -22)
+		avatar.scale = Vector2.ONE * CharacterArt.MAP_SCALE
+	else:
+		avatar.offset = Vector2(0, -24)
 	avatar.z_index = 1
 	avatar.set_meta("account", account)
 	if labelled:
@@ -266,13 +273,21 @@ func _avatar(account: String, labelled: bool) -> AnimatedSprite2D:
 		tag.position = avatar.offset * 2.0 - Vector2(24, 14)
 		tag.add_theme_font_size_override("font_size", 8)
 		avatar.add_child(tag)
-	if avatar.sprite_frames:
-		avatar.play(&"idle")
+	_animate(avatar, Vector2.ZERO)
 	return avatar
 
 
 func _animate(avatar: AnimatedSprite2D, motion: Vector2) -> void:
 	if avatar.sprite_frames == null:
+		return
+	if avatar.sprite_frames.has_animation(&"walk_S"):
+		if motion.length() >= 0.5:
+			avatar.play(CharacterArt.walk_clip(motion, avatar.sprite_frames))
+		else:
+			if not avatar.animation.begins_with("walk_"):
+				avatar.animation = &"walk_S"
+			avatar.pause()
+			avatar.set_frame_and_progress(0, 0.0)
 		return
 	if motion.length() < 0.5:
 		avatar.play(&"idle")

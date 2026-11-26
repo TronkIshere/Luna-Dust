@@ -114,11 +114,14 @@ func _check_sanctuary() -> void:
 		"two lantern posts frame the gate")
 	check(not town.exit_open("south", {}) and town.exit_open("south", {"FLAG_GUILD_NAMED": true}), "the hunt opens once the guild is named")
 	var hall: CantoMap = maps["canto1:z5_guild_hall"]
-	var fire: Sprite2D = hall.props.get_children().filter(func(n: Node) -> bool: return n is Sprite2D and n.texture is AtlasTexture \
-		and (n.texture as AtlasTexture).atlas.resource_path.ends_with("fireplace.png"))[0]
-	var cold := (fire.texture as AtlasTexture).region
+	var fireplaces := hall._prop_sprites.filter(func(pair: Array) -> bool: return pair[1].get("prop") == "fireplace")
+	check(fireplaces.size() == 1, "the hall contains a single fireplace")
+	if fireplaces.is_empty():
+		return
+	var fire: Sprite2D = fireplaces[0][0]
+	var cold := fire.texture.get_image().get_data()
 	hall.apply_flags({"FLAG_FIRE_LIT": true})
-	check((fire.texture as AtlasTexture).region != cold, "the hall fireplace changes state when FLAG_FIRE_LIT is set")
+	check(fire.texture.get_image().get_data() != cold, "the hall fireplace changes state when FLAG_FIRE_LIT is set")
 
 
 func _check_story(story: Dictionary) -> void:

@@ -21,6 +21,10 @@ static func emission(id: String) -> PointLight2D:
 	var color_hex: String = PhaseArt.table("emissions").get(PhaseArt.unit_id(id), "")
 	if color_hex.is_empty():
 		return null
+	return point_light(Color(color_hex), 0.32)
+
+
+static func point_light(color: Color, energy: float) -> PointLight2D:
 	if _falloff == null:
 		var ramp := Gradient.new()
 		ramp.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0)])
@@ -33,6 +37,6 @@ static func emission(id: String) -> PointLight2D:
 		_falloff.height = 64
 	var light := PointLight2D.new()
 	light.texture = _falloff
-	light.color = Color(color_hex)
-	light.energy = 0.32
+	light.color = color
+	light.energy = energy
 	return light

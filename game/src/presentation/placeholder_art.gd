@@ -4,11 +4,8 @@ extends RefCounted
 ## Replaced in Phase 6.5 (#331, #329); the per-ID art direction lives in docs/art/specs/.
 
 const SKILL_MAP := "res://assets/art/skills/skill_art.json"
-const SKILL_ICONS := "res://assets/art/skills/skill_icons.png"
 const ENEMY_MAP := "res://assets/art/enemies/enemy_art.json"
-const ENEMY_ART := "res://assets/art/enemies/"
 const ITEM_MAP := "res://assets/art/items/item_art.json"
-const ITEM_ICONS := "res://assets/art/items/item_icons.png"
 const KIT_SHEETS := "res://assets/art/environment/tiles/"
 const PROPS := "res://assets/art/environment/props/"
 const OVERLAYS := "res://assets/art/environment/overlays/"
@@ -19,10 +16,6 @@ const PHASE_PROPS := {
 }
 const CHARACTER_ART := "res://assets/art/characters/"
 const SANCTUARY_TILES := "res://assets/art/environment/tiles/sanctuary_tiles"
-const RIG_READY_FRAME := 2  # #293 rig frame order: idle_0, idle_1, ready, ...
-# sheet frame order: combat idle_0, idle_1, attack, hit, death; map idle_0, idle_1, step, lunge
-const COMBAT_ANIMS := {"idle": [0, 1], "attack": [2], "hit": [3], "death": [4], "stress": [3]}
-const MAP_ANIMS := {"idle": [0, 1], "attack": [3]}
 
 static var _maps := {}
 static var _frames := {}
@@ -33,25 +26,27 @@ static func skill_ids() -> Array:
 	return _map(SKILL_MAP).get("skills", {}).keys()
 
 
-## The skill's type icon (32x32), or null for an unmapped ID.
+## The skill's individual icon (32x32), or null for an unmapped ID.
 static func skill_icon(id: String) -> Texture2D:
-	var generated := PhaseArt.icon("skills", id.trim_prefix("canto1:"))
-	if generated != null:
-		return generated
-	var entry := _entry(SKILL_MAP, "skills", id)
-	return null if entry.is_empty() else _cell(load(SKILL_ICONS), _map(SKILL_MAP)["types"].find(entry["type"]), Vector2i(32, 32))
+	return PhaseArt.icon("skills", id.trim_prefix("canto1:"))
 
 
-## The caster pose: the owner's own rig "ready" frame (80x160).
+## The decisive keyframe of a skill, from the caster's active SpriteFrames.
 static func skill_pose(id: String) -> Texture2D:
 	var entry := _entry(SKILL_MAP, "skills", id)
-	return null if entry.is_empty() else _cell(load("res://assets/art/characters/%s_rig.png" % entry["owner"]), RIG_READY_FRAME, Vector2i(80, 160))
+	if entry.is_empty():
+		return null
+	var sheet := CharacterArt.frames(entry["owner"], true)
+	var clip := CharacterArt.skill_clip_for(sheet, id)
+	if sheet == null or not sheet.has_animation(clip):
+		return null
+	return sheet.get_frame_texture(clip, mini(1, sheet.get_frame_count(clip) - 1))
 
 
-## The shared VFX strip of the skill's effect category (4 frames of 32x32).
+## First effect strip for a skill. Combat plays all effects in the corresponding index entry.
 static func skill_vfx(id: String) -> Texture2D:
-	var entry := _entry(SKILL_MAP, "skills", id)
-	return null if entry.is_empty() else load("res://assets/art/skills/skill_vfx_%s.png" % entry["vfx"])
+	var effects: Array = PhaseArt.table("skill_vfx").get(id.trim_prefix("canto1:"), [])
+	return null if effects.is_empty() else PhaseArt.texture("vfx", effects[0])
 
 
 static func enemy_ids() -> Array:
@@ -62,24 +57,9 @@ static func is_boss(id: String) -> bool:
 	return _entry(ENEMY_MAP, "enemies", id).get("kind") == "boss"
 
 
-## The shared enemy or boss frames (combat) or the shared visible foe (map), or null for an unmapped ID.
-## Bosses have no map sprite: the encounter is fixed, so the map falls back to the enemy foe.
+## An individual enemy's combat clips or exploration sprite, including boss markers.
 static func enemy_frames(id: String, combat: bool) -> SpriteFrames:
-	var generated := PhaseArt.frames(id, "enemies", combat)
-	if generated != null:
-		return generated
-	if _entry(ENEMY_MAP, "enemies", id).is_empty():
-		return null
-	var key := ("boss_combat" if is_boss(id) else "enemy_combat") if combat else "enemy_map"
-	if not _frames.has(key):
-		var size := Vector2i(160, 208) if key == "boss_combat" else Vector2i(80, 160) if combat else Vector2i(32, 48)
-		var anims := COMBAT_ANIMS.duplicate() if combat else MAP_ANIMS.duplicate()
-		if not combat:
-			for verb in ["walk", "run"]:
-				for direction in ["up", "right", "down", "left"]:
-					anims["%s_%s" % [verb, direction]] = [0, 2]
-		_frames[key] = _sprite_frames(load(ENEMY_ART + key + ".png"), size, anims)
-	return _frames[key]
+	return PhaseArt.frames(id, "enemies", combat)
 
 
 ## The boss phase-2 tint (D-50 placeholder phase change); white for phase 1 or non-bosses.
@@ -91,13 +71,9 @@ static func item_ids() -> Array:
 	return _map(ITEM_MAP).get("items", {}).keys()
 
 
-## The item's slot icon (32x32), or null for an unmapped ID.
+## The item's individual icon (32x32), or null for an unmapped ID.
 static func item_icon(id: String) -> Texture2D:
-	var generated := PhaseArt.icon("items", id.trim_prefix("canto1:"))
-	if generated != null:
-		return generated
-	var entry := _entry(ITEM_MAP, "items", id)
-	return null if entry.is_empty() else _cell(load(ITEM_ICONS), _map(ITEM_MAP)["slots"].find(entry["slot"]), Vector2i(32, 32))
+	return PhaseArt.icon("items", id.trim_prefix("canto1:"))
 
 
 ## The world size of one map tile of an environment kit, read from its sheet JSON (#106). Every map position is
@@ -140,18 +116,17 @@ static func kit_tiles(kit: String) -> TileSet:
 
 ## One state ("intact", "damaged" or "broken") of an environment prop sheet, or null.
 static func prop_texture(prop: String, state: String) -> Texture2D:
-	var path := PROPS + prop + ".png"
-	if not ResourceLoader.exists(path) or state not in PROP_STATES:
+	if state not in PROP_STATES:
 		return null
-	var sheet: Texture2D = load(path)
-	var size := Vector2i(sheet.get_width() / PROP_STATES.size(), sheet.get_height())
 	var key := prop + "/" + state
 	if _replacement_props.has(key):
 		return _replacement_props[key]
 	var replacement := PhaseArt.texture("prop_states", key)
 	if replacement == null and state == "intact" and PHASE_PROPS.has(prop):
 		replacement = PhaseArt.texture("props", PHASE_PROPS[prop])
-	if replacement != null:
+	var cells: Array = PhaseArt.table("prop_cells").get(prop, [])
+	if replacement != null and cells.size() == 2:
+		var size := Vector2i(int(cells[0]), int(cells[1]))
 		var image := replacement.get_image()
 		var factor := minf(float(size.x) / image.get_width(), float(size.y) / image.get_height())
 		var render_size := Vector2i((Vector2(image.get_size()) * factor).round())
@@ -160,28 +135,24 @@ static func prop_texture(prop: String, state: String) -> Texture2D:
 		box.blit_rect(image, Rect2i(Vector2i.ZERO, render_size), (size - render_size) / 2)
 		_replacement_props[key] = ImageTexture.create_from_image(box)
 		return _replacement_props[key]
+	var path := PROPS + prop + ".png"
+	if not ResourceLoader.exists(path):
+		return null
+	var sheet := load(path) as Texture2D
+	var size := Vector2i(sheet.get_width() / PROP_STATES.size(), sheet.get_height())
 	return _cell(sheet, PROP_STATES.find(state), size)
 
 
 ## One square cell of a damage overlay set (cracks, rubble, roots, tide, soot), or null.
 static func overlay_texture(overlay: String, variant: int) -> Texture2D:
+	var replacement := PhaseArt.texture("overlays", overlay)
+	if replacement != null:
+		return null if variant < 0 or variant * 32 >= replacement.get_width() else _cell(replacement, variant, Vector2i(32, 32))
 	var path := OVERLAYS + overlay + ".png"
 	if not ResourceLoader.exists(path):
 		return null
 	var sheet: Texture2D = load(path)
 	return _cell(sheet, variant, Vector2i(sheet.get_height(), sheet.get_height()))
-
-
-static func _sprite_frames(sheet: Texture2D, size: Vector2i, anims: Dictionary) -> SpriteFrames:
-	var frames := SpriteFrames.new()
-	frames.remove_animation(&"default")
-	for anim: String in anims:
-		frames.add_animation(anim)
-		frames.set_animation_speed(anim, 9.0 if anim.begins_with("run") else 6.0)
-		frames.set_animation_loop(anim, anim == "idle" or anim.begins_with("walk") or anim.begins_with("run"))
-		for index: int in anims[anim]:
-			frames.add_frame(anim, _cell(sheet, index, size))
-	return frames
 
 
 static func _cell(sheet: Texture2D, index: int, size: Vector2i) -> Texture2D:

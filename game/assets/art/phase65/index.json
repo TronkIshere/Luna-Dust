@@ -9,20 +9,24 @@
         ],
         "animations": {
           "idle": [
-            0
-          ],
-          "attack": [
-            1,
-            2
-          ],
-          "hit": [
-            3
-          ],
-          "death": [
-            3
+            0,
+            1
           ],
           "ready": [
-            0
+            2
+          ],
+          "attack": [
+            2,
+            3,
+            4
+          ],
+          "hit": [
+            5
+          ],
+          "death": [
+            6,
+            7,
+            8
           ]
         },
         "normal": "enemies/repeater_combat_normal.png"
@@ -49,20 +53,24 @@
         ],
         "animations": {
           "idle": [
-            0
-          ],
-          "attack": [
-            1,
-            2
-          ],
-          "hit": [
-            3
-          ],
-          "death": [
-            3
+            0,
+            1
           ],
           "ready": [
-            0
+            2
+          ],
+          "attack": [
+            2,
+            3,
+            4
+          ],
+          "hit": [
+            5
+          ],
+          "death": [
+            6,
+            7,
+            8
           ]
         },
         "normal": "enemies/dust_root_combat_normal.png"
@@ -89,20 +97,24 @@
         ],
         "animations": {
           "idle": [
-            0
-          ],
-          "attack": [
-            1,
-            2
-          ],
-          "hit": [
-            3
-          ],
-          "death": [
-            3
+            0,
+            1
           ],
           "ready": [
-            0
+            2
+          ],
+          "attack": [
+            2,
+            3,
+            4
+          ],
+          "hit": [
+            5
+          ],
+          "death": [
+            6,
+            7,
+            8
           ]
         },
         "normal": "enemies/lamp_keeper_combat_normal.png"
@@ -129,20 +141,24 @@
         ],
         "animations": {
           "idle": [
-            0
-          ],
-          "attack": [
-            1,
-            2
-          ],
-          "hit": [
-            3
-          ],
-          "death": [
-            3
+            0,
+            1
           ],
           "ready": [
-            0
+            2
+          ],
+          "attack": [
+            2,
+            3,
+            4
+          ],
+          "hit": [
+            5
+          ],
+          "death": [
+            6,
+            7,
+            8
           ]
         },
         "normal": "enemies/crystal_sentinel_combat_normal.png"
@@ -169,20 +185,24 @@
         ],
         "animations": {
           "idle": [
-            0
-          ],
-          "attack": [
-            1,
-            2
-          ],
-          "hit": [
-            3
-          ],
-          "death": [
-            3
+            0,
+            1
           ],
           "ready": [
-            0
+            2
+          ],
+          "attack": [
+            2,
+            3,
+            4
+          ],
+          "hit": [
+            5
+          ],
+          "death": [
+            6,
+            7,
+            8
           ]
         },
         "normal": "enemies/ossuary_hound_combat_normal.png"
@@ -209,20 +229,24 @@
         ],
         "animations": {
           "idle": [
-            0
-          ],
-          "attack": [
-            1,
-            2
-          ],
-          "hit": [
-            3
-          ],
-          "death": [
-            3
+            0,
+            1
           ],
           "ready": [
-            0
+            2
+          ],
+          "attack": [
+            2,
+            3,
+            4
+          ],
+          "hit": [
+            5
+          ],
+          "death": [
+            6,
+            7,
+            8
           ]
         },
         "normal": "enemies/tide_eye_combat_normal.png"
@@ -249,20 +273,24 @@
         ],
         "animations": {
           "idle": [
-            0
-          ],
-          "attack": [
-            1,
-            2
-          ],
-          "hit": [
-            3
-          ],
-          "death": [
-            3
+            0,
+            1
           ],
           "ready": [
-            0
+            2
+          ],
+          "attack": [
+            2,
+            3,
+            4
+          ],
+          "hit": [
+            5
+          ],
+          "death": [
+            6,
+            7,
+            8
           ]
         },
         "normal": "enemies/maddened_merfolk_combat_normal.png"
@@ -289,20 +317,24 @@
         ],
         "animations": {
           "idle": [
-            0
-          ],
-          "attack": [
-            1,
-            2
-          ],
-          "hit": [
-            3
-          ],
-          "death": [
-            3
+            0,
+            1
           ],
           "ready": [
-            0
+            2
+          ],
+          "attack": [
+            2,
+            3,
+            4
+          ],
+          "hit": [
+            5
+          ],
+          "death": [
+            6,
+            7,
+            8
           ]
         },
         "normal": "enemies/shellback_combat_normal.png"
@@ -329,20 +361,24 @@
         ],
         "animations": {
           "idle": [
-            0
-          ],
-          "attack": [
-            1,
-            2
-          ],
-          "hit": [
-            3
-          ],
-          "death": [
-            3
+            0,
+            1
           ],
           "ready": [
-            0
+            2
+          ],
+          "attack": [
+            2,
+            3,
+            4
+          ],
+          "hit": [
+            5
+          ],
+          "death": [
+            6,
+            7,
+            8
           ]
         },
         "normal": "enemies/dust_drowned_miner_combat_normal.png"
@@ -369,20 +405,24 @@
         ],
         "animations": {
           "idle": [
-            0
-          ],
-          "attack": [
-            1,
-            2
-          ],
-          "hit": [
-            3
-          ],
-          "death": [
-            3
+            0,
+            1
           ],
           "ready": [
-            0
+            2
+          ],
+          "attack": [
+            2,
+            3,
+            4
+          ],
+          "hit": [
+            5
+          ],
+          "death": [
+            6,
+            7,
+            8
           ]
         },
         "normal": "enemies/tide_caller_combat_normal.png"
@@ -409,23 +449,37 @@
         ],
         "animations": {
           "idle": [
-            0
+            0,
+            1
           ],
-          "attack": [
-            1,
-            2
-          ],
-          "hit": [
+          "ready": [
+            2,
             3
           ],
+          "attack": [
+            4,
+            5,
+            6,
+            7
+          ],
+          "hit": [
+            10,
+            11
+          ],
           "idle_phase_2": [
-            4
+            15
           ],
           "phase_change": [
-            4
+            12,
+            13,
+            14,
+            15
           ],
           "death": [
-            5
+            16,
+            17,
+            18,
+            19
           ]
         },
         "normal": "enemies/root_mother_combat_normal.png"
@@ -452,23 +506,37 @@
         ],
         "animations": {
           "idle": [
-            0
+            0,
+            1
           ],
-          "attack": [
-            1,
-            2
-          ],
-          "hit": [
+          "ready": [
+            2,
             3
           ],
+          "attack": [
+            4,
+            5,
+            6,
+            7
+          ],
+          "hit": [
+            10,
+            11
+          ],
           "idle_phase_2": [
-            4
+            15
           ],
           "phase_change": [
-            4
+            12,
+            13,
+            14,
+            15
           ],
           "death": [
-            5
+            16,
+            17,
+            18,
+            19
           ]
         },
         "normal": "enemies/moonwatch_beast_combat_normal.png"
@@ -495,23 +563,37 @@
         ],
         "animations": {
           "idle": [
-            0
+            0,
+            1
           ],
-          "attack": [
-            1,
-            2
-          ],
-          "hit": [
+          "ready": [
+            2,
             3
           ],
+          "attack": [
+            4,
+            5,
+            6,
+            7
+          ],
+          "hit": [
+            10,
+            11
+          ],
           "idle_phase_2": [
-            4
+            15
           ],
           "phase_change": [
-            4
+            12,
+            13,
+            14,
+            15
           ],
           "death": [
-            5
+            16,
+            17,
+            18,
+            19
           ]
         },
         "normal": "enemies/tide_eye_matriarch_combat_normal.png"
@@ -538,23 +620,37 @@
         ],
         "animations": {
           "idle": [
-            0
+            0,
+            1
           ],
-          "attack": [
-            1,
-            2
-          ],
-          "hit": [
+          "ready": [
+            2,
             3
           ],
+          "attack": [
+            4,
+            5,
+            6,
+            7
+          ],
+          "hit": [
+            10,
+            11
+          ],
           "idle_phase_2": [
-            4
+            15
           ],
           "phase_change": [
-            4
+            12,
+            13,
+            14,
+            15
           ],
           "death": [
-            5
+            16,
+            17,
+            18,
+            19
           ]
         },
         "normal": "enemies/tidewarden_combat_normal.png"
@@ -597,6 +693,37 @@
           ],
           "ready": [
             0
+          ],
+          "rogue_shiv": [
+            0,
+            4,
+            0
+          ],
+          "rogue_backstab": [
+            0,
+            5,
+            6,
+            0
+          ],
+          "rogue_throw": [
+            0,
+            7,
+            0
+          ],
+          "rogue_fan": [
+            0,
+            8,
+            0
+          ],
+          "rogue_smoke_step": [
+            0,
+            9,
+            0
+          ],
+          "rogue_mark": [
+            0,
+            10,
+            0
           ]
         },
         "normal": "party/rogue_combat_normal.png"
@@ -610,6 +737,22 @@
         "animations": {
           "idle": [
             0
+          ],
+          "walk_S": [
+            0,
+            1
+          ],
+          "walk_E": [
+            2,
+            3
+          ],
+          "walk_N": [
+            4,
+            5
+          ],
+          "walk_W": [
+            6,
+            7
           ]
         }
       }
@@ -637,6 +780,41 @@
           ],
           "ready": [
             0
+          ],
+          "barber_bonesaw": [
+            0,
+            4,
+            0
+          ],
+          "barber_field_surgery": [
+            0,
+            5,
+            0
+          ],
+          "barber_tourniquet": [
+            0,
+            6,
+            0
+          ],
+          "barber_leech_jar": [
+            0,
+            7,
+            0
+          ],
+          "barber_bloodletting": [
+            0,
+            8,
+            0
+          ],
+          "barber_laudanum": [
+            0,
+            9,
+            0
+          ],
+          "barber_amputate": [
+            0,
+            10,
+            0
           ]
         },
         "normal": "party/barber_combat_normal.png"
@@ -650,6 +828,22 @@
         "animations": {
           "idle": [
             0
+          ],
+          "walk_S": [
+            0,
+            1
+          ],
+          "walk_E": [
+            2,
+            3
+          ],
+          "walk_N": [
+            4,
+            5
+          ],
+          "walk_W": [
+            6,
+            7
           ]
         }
       }
@@ -677,6 +871,36 @@
           ],
           "ready": [
             0
+          ],
+          "dust_pale_bolt": [
+            0,
+            4,
+            0
+          ],
+          "dust_moonsight": [
+            0,
+            5,
+            0
+          ],
+          "dust_silver_seams": [
+            0,
+            6,
+            0
+          ],
+          "dust_weave_wounds": [
+            0,
+            7,
+            0
+          ],
+          "dust_hush": [
+            0,
+            8,
+            0
+          ],
+          "dust_unmaking": [
+            0,
+            9,
+            0
           ]
         },
         "normal": "party/dustreader_combat_normal.png"
@@ -690,6 +914,22 @@
         "animations": {
           "idle": [
             0
+          ],
+          "walk_S": [
+            0,
+            1
+          ],
+          "walk_E": [
+            2,
+            3
+          ],
+          "walk_N": [
+            4,
+            5
+          ],
+          "walk_W": [
+            6,
+            7
           ]
         }
       }
@@ -717,6 +957,36 @@
           ],
           "ready": [
             0
+          ],
+          "priestess_rod_strike": [
+            0,
+            4,
+            0
+          ],
+          "priestess_mending": [
+            0,
+            5,
+            0
+          ],
+          "priestess_prayer": [
+            0,
+            6,
+            0
+          ],
+          "priestess_cleanse_dust": [
+            0,
+            7,
+            0
+          ],
+          "priestess_vigil": [
+            0,
+            8,
+            0
+          ],
+          "priestess_benediction": [
+            0,
+            9,
+            0
           ]
         },
         "normal": "party/priestess_combat_normal.png"
@@ -730,6 +1000,22 @@
         "animations": {
           "idle": [
             0
+          ],
+          "walk_S": [
+            0,
+            1
+          ],
+          "walk_E": [
+            2,
+            3
+          ],
+          "walk_N": [
+            4,
+            5
+          ],
+          "walk_W": [
+            6,
+            7
           ]
         }
       }
@@ -757,6 +1043,26 @@
           ],
           "ready": [
             0
+          ],
+          "julian_piercing_thrust": [
+            0,
+            4,
+            0
+          ],
+          "julian_shield_bash": [
+            0,
+            5,
+            0
+          ],
+          "julian_cover": [
+            0,
+            6,
+            0
+          ],
+          "julian_rallying_call": [
+            0,
+            7,
+            0
           ]
         },
         "normal": "party/julian_combat_normal.png"
@@ -770,6 +1076,22 @@
         "animations": {
           "idle": [
             0
+          ],
+          "walk_S": [
+            0,
+            1
+          ],
+          "walk_E": [
+            2,
+            3
+          ],
+          "walk_N": [
+            4,
+            5
+          ],
+          "walk_W": [
+            6,
+            7
           ]
         }
       }
@@ -797,6 +1119,26 @@
           ],
           "ready": [
             0
+          ],
+          "alice_healing": [
+            0,
+            4,
+            0
+          ],
+          "alice_prayer": [
+            0,
+            5,
+            7,
+            0
+          ],
+          "alice_holy_rod_strike": [
+            11,
+            12,
+            13
+          ],
+          "alice_cleanse_dust": [
+            15,
+            16
           ]
         },
         "normal": "party/alice_combat_normal.png"
@@ -810,6 +1152,22 @@
         "animations": {
           "idle": [
             0
+          ],
+          "walk_S": [
+            0,
+            1
+          ],
+          "walk_E": [
+            2,
+            3
+          ],
+          "walk_N": [
+            4,
+            5
+          ],
+          "walk_W": [
+            6,
+            7
           ]
         }
       }
@@ -1215,7 +1573,200 @@
   "controls": {
     "button": "controls/button.png",
     "panel": "controls/panel.png",
-    "tab": "controls/tab.png"
+    "tab": "controls/tab.png",
+    "tooltip": "controls/tooltip.png",
+    "slider_track": "controls/slider_track.png",
+    "slider_fill": "controls/slider_fill.png",
+    "slider_grabber": "controls/slider_grabber.png",
+    "selector_left": "controls/selector_left.png",
+    "selector_right": "controls/selector_right.png",
+    "focus_frame": "controls/focus_frame.png"
+  },
+  "prop_cells": {
+    "barnacle_rock": [
+      34,
+      34
+    ],
+    "barrel": [
+      34,
+      34
+    ],
+    "bed": [
+      66,
+      98
+    ],
+    "bench": [
+      66,
+      34
+    ],
+    "bone_pile": [
+      34,
+      34
+    ],
+    "bookshelf": [
+      66,
+      98
+    ],
+    "candelabra": [
+      34,
+      66
+    ],
+    "candle_rack": [
+      66,
+      34
+    ],
+    "carpet": [
+      98,
+      130
+    ],
+    "cart": [
+      66,
+      34
+    ],
+    "carved_rock": [
+      34,
+      34
+    ],
+    "chair": [
+      34,
+      34
+    ],
+    "chest": [
+      34,
+      34
+    ],
+    "coral_shard": [
+      34,
+      34
+    ],
+    "counter": [
+      98,
+      34
+    ],
+    "crate": [
+      34,
+      34
+    ],
+    "crystal_cluster": [
+      34,
+      34
+    ],
+    "door_wood": [
+      34,
+      66
+    ],
+    "driftwood": [
+      66,
+      34
+    ],
+    "ember_pile": [
+      34,
+      34
+    ],
+    "fallen_altar": [
+      66,
+      34
+    ],
+    "fallen_column": [
+      66,
+      66
+    ],
+    "fireplace": [
+      98,
+      66
+    ],
+    "hanging_lamp": [
+      34,
+      66
+    ],
+    "lantern_post": [
+      34,
+      66
+    ],
+    "long_table": [
+      130,
+      66
+    ],
+    "market_stall": [
+      98,
+      66
+    ],
+    "memorial_stone": [
+      34,
+      66
+    ],
+    "net": [
+      66,
+      34
+    ],
+    "notice_board": [
+      66,
+      66
+    ],
+    "portrait": [
+      34,
+      66
+    ],
+    "recruit_table": [
+      66,
+      34
+    ],
+    "root_bed": [
+      66,
+      66
+    ],
+    "rotten_boat": [
+      98,
+      66
+    ],
+    "sack": [
+      34,
+      34
+    ],
+    "shell_heap": [
+      34,
+      34
+    ],
+    "sign": [
+      34,
+      34
+    ],
+    "stairs": [
+      98,
+      98
+    ],
+    "stele": [
+      34,
+      66
+    ],
+    "strongbox": [
+      66,
+      34
+    ],
+    "table_broken": [
+      66,
+      34
+    ],
+    "tide_pool": [
+      66,
+      66
+    ],
+    "trapdoor": [
+      34,
+      34
+    ],
+    "urn": [
+      34,
+      34
+    ],
+    "well": [
+      66,
+      66
+    ],
+    "window": [
+      66,
+      66
+    ]
   },
   "prop_states": {
     "fallen_column/intact": "prop_states/fallen_column/intact.png",
@@ -1229,7 +1780,361 @@
     "barrel/broken": "prop_states/barrel/broken.png",
     "bench/intact": "prop_states/bench/intact.png",
     "bench/damaged": "prop_states/bench/damaged.png",
-    "bench/broken": "prop_states/bench/broken.png"
+    "bench/broken": "prop_states/bench/broken.png",
+    "fireplace/intact": "prop_states/fireplace/intact.png",
+    "fireplace/damaged": "prop_states/fireplace/damaged.png",
+    "trapdoor/intact": "prop_states/trapdoor/intact.png",
+    "trapdoor/damaged": "prop_states/trapdoor/damaged.png",
+    "crate/intact": "prop_states/crate/intact.png",
+    "crate/damaged": "prop_states/crate/damaged.png",
+    "crate/broken": "prop_states/crate/broken.png",
+    "crate/opened": "prop_states/crate/opened.png",
+    "urn/intact": "prop_states/urn/intact.png",
+    "urn/damaged": "prop_states/urn/damaged.png",
+    "urn/broken": "prop_states/urn/broken.png",
+    "urn/opened": "prop_states/urn/opened.png",
+    "sarcophagus/intact": "prop_states/sarcophagus/intact.png",
+    "sarcophagus/damaged": "prop_states/sarcophagus/damaged.png",
+    "sarcophagus/broken": "prop_states/sarcophagus/broken.png",
+    "sarcophagus/opened": "prop_states/sarcophagus/opened.png",
+    "bed/intact": "prop_states/bed/intact.png",
+    "bed/damaged": "prop_states/bed/damaged.png",
+    "bed/broken": "prop_states/bed/broken.png",
+    "bookshelf/intact": "prop_states/bookshelf/intact.png",
+    "bookshelf/damaged": "prop_states/bookshelf/damaged.png",
+    "bookshelf/broken": "prop_states/bookshelf/broken.png",
+    "window/intact": "prop_states/window/intact.png",
+    "window/damaged": "prop_states/window/damaged.png",
+    "window/broken": "prop_states/window/broken.png",
+    "carpet/intact": "prop_states/carpet/intact.png",
+    "carpet/damaged": "prop_states/carpet/damaged.png",
+    "carpet/broken": "prop_states/carpet/broken.png",
+    "cart/intact": "prop_states/cart/intact.png",
+    "cart/damaged": "prop_states/cart/damaged.png",
+    "cart/broken": "prop_states/cart/broken.png",
+    "chair/intact": "prop_states/chair/intact.png",
+    "chair/damaged": "prop_states/chair/damaged.png",
+    "chair/broken": "prop_states/chair/broken.png",
+    "counter/intact": "prop_states/counter/intact.png",
+    "counter/damaged": "prop_states/counter/damaged.png",
+    "counter/broken": "prop_states/counter/broken.png",
+    "long_table/intact": "prop_states/long_table/intact.png",
+    "long_table/damaged": "prop_states/long_table/damaged.png",
+    "long_table/broken": "prop_states/long_table/broken.png",
+    "market_stall/intact": "prop_states/market_stall/intact.png",
+    "market_stall/damaged": "prop_states/market_stall/damaged.png",
+    "market_stall/broken": "prop_states/market_stall/broken.png",
+    "portrait/intact": "prop_states/portrait/intact.png",
+    "portrait/damaged": "prop_states/portrait/damaged.png",
+    "portrait/broken": "prop_states/portrait/broken.png",
+    "recruit_table/intact": "prop_states/recruit_table/intact.png",
+    "recruit_table/damaged": "prop_states/recruit_table/damaged.png",
+    "recruit_table/broken": "prop_states/recruit_table/broken.png",
+    "sign/intact": "prop_states/sign/intact.png",
+    "sign/damaged": "prop_states/sign/damaged.png",
+    "sign/broken": "prop_states/sign/broken.png",
+    "bone_pile/intact": "prop_states/bone_pile/intact.png",
+    "bone_pile/damaged": "prop_states/bone_pile/damaged.png",
+    "bone_pile/broken": "prop_states/bone_pile/broken.png",
+    "candelabra/intact": "prop_states/candelabra/intact.png",
+    "candelabra/damaged": "prop_states/candelabra/damaged.png",
+    "candelabra/broken": "prop_states/candelabra/broken.png",
+    "candle_rack/intact": "prop_states/candle_rack/intact.png",
+    "candle_rack/damaged": "prop_states/candle_rack/damaged.png",
+    "candle_rack/broken": "prop_states/candle_rack/broken.png",
+    "carved_rock/intact": "prop_states/carved_rock/intact.png",
+    "carved_rock/damaged": "prop_states/carved_rock/damaged.png",
+    "carved_rock/broken": "prop_states/carved_rock/broken.png",
+    "crystal_cluster/intact": "prop_states/crystal_cluster/intact.png",
+    "crystal_cluster/damaged": "prop_states/crystal_cluster/damaged.png",
+    "crystal_cluster/broken": "prop_states/crystal_cluster/broken.png",
+    "door_wood/intact": "prop_states/door_wood/intact.png",
+    "door_wood/damaged": "prop_states/door_wood/damaged.png",
+    "door_wood/broken": "prop_states/door_wood/broken.png",
+    "ember_pile/intact": "prop_states/ember_pile/intact.png",
+    "ember_pile/damaged": "prop_states/ember_pile/damaged.png",
+    "ember_pile/broken": "prop_states/ember_pile/broken.png",
+    "fireplace/broken": "prop_states/fireplace/broken.png",
+    "hanging_lamp/intact": "prop_states/hanging_lamp/intact.png",
+    "hanging_lamp/damaged": "prop_states/hanging_lamp/damaged.png",
+    "hanging_lamp/broken": "prop_states/hanging_lamp/broken.png",
+    "lantern_post/intact": "prop_states/lantern_post/intact.png",
+    "lantern_post/damaged": "prop_states/lantern_post/damaged.png",
+    "lantern_post/broken": "prop_states/lantern_post/broken.png",
+    "memorial_stone/intact": "prop_states/memorial_stone/intact.png",
+    "memorial_stone/damaged": "prop_states/memorial_stone/damaged.png",
+    "memorial_stone/broken": "prop_states/memorial_stone/broken.png",
+    "stele/intact": "prop_states/stele/intact.png",
+    "stele/damaged": "prop_states/stele/damaged.png",
+    "stele/broken": "prop_states/stele/broken.png",
+    "barnacle_rock/intact": "prop_states/barnacle_rock/intact.png",
+    "barnacle_rock/damaged": "prop_states/barnacle_rock/damaged.png",
+    "barnacle_rock/broken": "prop_states/barnacle_rock/broken.png",
+    "coral_shard/intact": "prop_states/coral_shard/intact.png",
+    "coral_shard/damaged": "prop_states/coral_shard/damaged.png",
+    "coral_shard/broken": "prop_states/coral_shard/broken.png",
+    "driftwood/intact": "prop_states/driftwood/intact.png",
+    "driftwood/damaged": "prop_states/driftwood/damaged.png",
+    "driftwood/broken": "prop_states/driftwood/broken.png",
+    "net/intact": "prop_states/net/intact.png",
+    "net/damaged": "prop_states/net/damaged.png",
+    "net/broken": "prop_states/net/broken.png",
+    "rotten_boat/intact": "prop_states/rotten_boat/intact.png",
+    "rotten_boat/damaged": "prop_states/rotten_boat/damaged.png",
+    "rotten_boat/broken": "prop_states/rotten_boat/broken.png",
+    "sack/intact": "prop_states/sack/intact.png",
+    "sack/damaged": "prop_states/sack/damaged.png",
+    "sack/broken": "prop_states/sack/broken.png",
+    "shell_heap/intact": "prop_states/shell_heap/intact.png",
+    "shell_heap/damaged": "prop_states/shell_heap/damaged.png",
+    "shell_heap/broken": "prop_states/shell_heap/broken.png",
+    "tide_pool/intact": "prop_states/tide_pool/intact.png",
+    "tide_pool/damaged": "prop_states/tide_pool/damaged.png",
+    "tide_pool/broken": "prop_states/tide_pool/broken.png",
+    "trapdoor/broken": "prop_states/trapdoor/broken.png",
+    "stairs/intact": "prop_states/stairs/intact.png",
+    "stairs/damaged": "prop_states/stairs/damaged.png",
+    "stairs/broken": "prop_states/stairs/broken.png",
+    "well/intact": "prop_states/well/intact.png",
+    "well/damaged": "prop_states/well/damaged.png",
+    "well/broken": "prop_states/well/broken.png",
+    "table_broken/intact": "prop_states/table_broken/intact.png",
+    "table_broken/damaged": "prop_states/table_broken/damaged.png",
+    "table_broken/broken": "prop_states/table_broken/broken.png",
+    "chest/intact": "prop_states/chest/intact.png",
+    "chest/damaged": "prop_states/chest/damaged.png",
+    "chest/broken": "prop_states/chest/broken.png",
+    "strongbox/intact": "prop_states/strongbox/intact.png",
+    "strongbox/damaged": "prop_states/strongbox/damaged.png",
+    "strongbox/broken": "prop_states/strongbox/broken.png",
+    "root_bed/intact": "prop_states/root_bed/intact.png",
+    "root_bed/damaged": "prop_states/root_bed/damaged.png",
+    "root_bed/broken": "prop_states/root_bed/broken.png",
+    "fallen_altar/intact": "prop_states/fallen_altar/intact.png",
+    "fallen_altar/damaged": "prop_states/fallen_altar/damaged.png",
+    "fallen_altar/broken": "prop_states/fallen_altar/broken.png"
+  },
+  "overlays": {
+    "cracks": "overlays/cracks.png",
+    "rubble": "overlays/rubble.png",
+    "roots": "overlays/roots.png",
+    "tide": "overlays/tide.png",
+    "soot": "overlays/soot.png"
+  },
+  "vfx": {
+    "slash_arc": "vfx/slash_arc.png",
+    "thrust_streak": "vfx/thrust_streak.png",
+    "impact_sparks": "vfx/impact_sparks.png",
+    "bleed": "vfx/bleed.png",
+    "stun_stars": "vfx/stun_stars.png",
+    "stone_dust": "vfx/stone_dust.png",
+    "heal_glow": "vfx/heal_glow.png",
+    "threads": "vfx/threads.png",
+    "guard_ring": "vfx/guard_ring.png",
+    "prayer_halo": "vfx/prayer_halo.png",
+    "dust_bolt": "vfx/dust_bolt.png",
+    "blight_crystals": "vfx/blight_crystals.png",
+    "mark_sigil": "vfx/mark_sigil.png",
+    "smoke_step": "vfx/smoke_step.png",
+    "knife_throw": "vfx/knife_throw.png",
+    "rally_arcs": "vfx/rally_arcs.png",
+    "dust_dissolve": "vfx/dust_dissolve.png",
+    "amber_haze": "vfx/amber_haze.png",
+    "powder_scatter": "vfx/powder_scatter.png",
+    "silver_seams": "vfx/silver_seams.png",
+    "reveal_rings": "vfx/reveal_rings.png",
+    "prayer_failure": "vfx/prayer_failure.png",
+    "dust_grains": "vfx/dust_grains.png",
+    "stone_shards": "vfx/stone_shards.png"
+  },
+  "skill_vfx": {
+    "knight_strike": [
+      "slash_arc",
+      "impact_sparks"
+    ],
+    "knight_interpose": [
+      "guard_ring"
+    ],
+    "knight_bash": [
+      "stone_dust",
+      "stun_stars"
+    ],
+    "knight_rally": [
+      "rally_arcs"
+    ],
+    "knight_brace": [
+      "guard_ring"
+    ],
+    "knight_oathblade": [
+      "slash_arc"
+    ],
+    "rogue_shiv": [
+      "thrust_streak"
+    ],
+    "rogue_backstab": [
+      "thrust_streak",
+      "smoke_step"
+    ],
+    "rogue_throw": [
+      "knife_throw",
+      "impact_sparks"
+    ],
+    "rogue_fan": [
+      "knife_throw",
+      "bleed"
+    ],
+    "rogue_smoke_step": [
+      "smoke_step"
+    ],
+    "rogue_mark": [
+      "mark_sigil"
+    ],
+    "barber_bonesaw": [
+      "bleed"
+    ],
+    "barber_field_surgery": [
+      "threads"
+    ],
+    "barber_tourniquet": [
+      "threads"
+    ],
+    "barber_leech_jar": [
+      "blight_crystals"
+    ],
+    "barber_bloodletting": [
+      "bleed"
+    ],
+    "barber_laudanum": [
+      "amber_haze"
+    ],
+    "barber_amputate": [
+      "heal_glow"
+    ],
+    "dust_pale_bolt": [
+      "dust_bolt"
+    ],
+    "dust_moonsight": [
+      "reveal_rings"
+    ],
+    "dust_silver_seams": [
+      "silver_seams"
+    ],
+    "dust_weave_wounds": [
+      "threads"
+    ],
+    "dust_hush": [
+      "stun_stars"
+    ],
+    "dust_unmaking": [
+      "dust_dissolve"
+    ],
+    "priestess_rod_strike": [
+      "slash_arc"
+    ],
+    "priestess_mending": [
+      "heal_glow"
+    ],
+    "priestess_prayer": [
+      "prayer_halo"
+    ],
+    "priestess_cleanse_dust": [
+      "powder_scatter"
+    ],
+    "priestess_vigil": [
+      "prayer_halo"
+    ],
+    "priestess_benediction": [
+      "guard_ring"
+    ],
+    "awakened_standing_cut": [
+      "slash_arc"
+    ],
+    "awakened_forward_charge": [
+      "thrust_streak",
+      "impact_sparks",
+      "smoke_step"
+    ],
+    "awakened_defensive_stance": [
+      "guard_ring"
+    ],
+    "awakened_command": [
+      "rally_arcs"
+    ],
+    "julian_piercing_thrust": [
+      "thrust_streak"
+    ],
+    "julian_shield_bash": [
+      "stone_dust",
+      "stun_stars"
+    ],
+    "julian_cover": [
+      "guard_ring"
+    ],
+    "julian_rallying_call": [
+      "rally_arcs"
+    ],
+    "alice_healing": [
+      "heal_glow"
+    ],
+    "alice_prayer": [
+      "prayer_halo"
+    ],
+    "alice_holy_rod_strike": [
+      "slash_arc"
+    ],
+    "alice_cleanse_dust": [
+      "powder_scatter"
+    ]
+  },
+  "expressions": {
+    "knight/steady": "portraits/expressions/knight/steady.png",
+    "knight/strained": "portraits/expressions/knight/strained.png",
+    "knight/afraid": "portraits/expressions/knight/afraid.png",
+    "knight/dying": "portraits/expressions/knight/dying.png",
+    "rogue/steady": "portraits/expressions/rogue/steady.png",
+    "rogue/strained": "portraits/expressions/rogue/strained.png",
+    "rogue/afraid": "portraits/expressions/rogue/afraid.png",
+    "rogue/dying": "portraits/expressions/rogue/dying.png",
+    "barber/steady": "portraits/expressions/barber/steady.png",
+    "barber/strained": "portraits/expressions/barber/strained.png",
+    "barber/afraid": "portraits/expressions/barber/afraid.png",
+    "barber/dying": "portraits/expressions/barber/dying.png",
+    "dustreader/steady": "portraits/expressions/dustreader/steady.png",
+    "dustreader/strained": "portraits/expressions/dustreader/strained.png",
+    "dustreader/afraid": "portraits/expressions/dustreader/afraid.png",
+    "dustreader/dying": "portraits/expressions/dustreader/dying.png",
+    "priestess/steady": "portraits/expressions/priestess/steady.png",
+    "priestess/strained": "portraits/expressions/priestess/strained.png",
+    "priestess/afraid": "portraits/expressions/priestess/afraid.png",
+    "priestess/dying": "portraits/expressions/priestess/dying.png",
+    "awakened/steady": "portraits/expressions/awakened/steady.png",
+    "awakened/strained": "portraits/expressions/awakened/strained.png",
+    "awakened/afraid": "portraits/expressions/awakened/afraid.png",
+    "awakened/dying": "portraits/expressions/awakened/dying.png",
+    "julian/steady": "portraits/expressions/julian/steady.png",
+    "julian/strained": "portraits/expressions/julian/strained.png",
+    "julian/afraid": "portraits/expressions/julian/afraid.png",
+    "julian/dying": "portraits/expressions/julian/dying.png",
+    "alice/steady": "portraits/expressions/alice/steady.png",
+    "alice/strained": "portraits/expressions/alice/strained.png",
+    "alice/afraid": "portraits/expressions/alice/afraid.png",
+    "alice/dying": "portraits/expressions/alice/dying.png",
+    "merchant/steady": "portraits/expressions/merchant/steady.png",
+    "merchant/strained": "portraits/expressions/merchant/strained.png",
+    "merchant/afraid": "portraits/expressions/merchant/afraid.png",
+    "merchant/dying": "portraits/expressions/merchant/dying.png",
+    "marta/steady": "portraits/expressions/marta/steady.png",
+    "marta/strained": "portraits/expressions/marta/strained.png",
+    "marta/afraid": "portraits/expressions/marta/afraid.png",
+    "marta/dying": "portraits/expressions/marta/dying.png",
+    "odo/steady": "portraits/expressions/odo/steady.png",
+    "odo/strained": "portraits/expressions/odo/strained.png",
+    "odo/afraid": "portraits/expressions/odo/afraid.png",
+    "odo/dying": "portraits/expressions/odo/dying.png",
+    "ines/steady": "portraits/expressions/ines/steady.png",
+    "ines/strained": "portraits/expressions/ines/strained.png",
+    "ines/afraid": "portraits/expressions/ines/afraid.png",
+    "ines/dying": "portraits/expressions/ines/dying.png"
   },
   "vial": {
     "glass": "loading/vial_glass.png",

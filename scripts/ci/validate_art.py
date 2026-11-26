@@ -25,7 +25,8 @@ FORBIDDEN = {(0, 0, 0), (255, 255, 255)}
 
 def read_png(path):
     """Decode an 8-bit RGB, RGBA or indexed PNG into (w, h, [(r, g, b, a), ...]) row-major."""
-    data = open(path, 'rb').read()
+    with open(path, 'rb') as image:
+        data = image.read()
     if data[:8] != b'\x89PNG\r\n\x1a\n':
         raise ValueError('not a PNG')
     pos, idat, plte, trns = 8, b'', None, None
@@ -93,7 +94,8 @@ def hex_rgb(h):
 
 
 def load_palette(root):
-    pal = json.load(io.open(os.path.join(root, 'art', 'palette.json'), encoding='utf-8'))
+    with io.open(os.path.join(root, 'art', 'palette.json'), encoding='utf-8') as handle:
+        pal = json.load(handle)
     return {hex_rgb(c['hex']) for c in pal['colours']}, hex_rgb(pal['outline'])
 
 
@@ -172,8 +174,9 @@ def check_asset(asset, w, h, px, palette, outline):
 def validate(root):
     """Return (checked, [(path, code, message)]) for every asset in art/assets.json."""
     palette, outline = load_palette(root)
-    manifest = json.load(io.open(os.path.join(root, 'art', 'assets.json'), encoding='utf-8'))
-    out = []
+    with io.open(os.path.join(root, 'art', 'assets.json'), encoding='utf-8') as handle:
+        manifest = json.load(handle)
+    out = validate_materials(root, palette)
     for asset in manifest['assets']:
         path = os.path.join(root, asset['path'])
         try:
@@ -185,16 +188,66 @@ def validate(root):
     return len(manifest['assets']), out
 
 
+def validate_materials(root, palette):
+    path = 'art/palette.json'
+    with io.open(os.path.join(root, path), encoding='utf-8') as handle:
+        ramps = json.load(handle).get('material_ramps', {})
+    materials = {'stone', 'wood', 'cloth', 'skin', 'steel', 'water', 'crystal', 'emission'}
+    if ramps.keys() != materials:
+        return [(path, 'ramps', 'material ramp names must match the Art Bible')]
+    errors = []
+    for name, ramp in ramps.items():
+        shades = ramp.get('shades', [])
+        if not 3 <= len(shades) <= 6 or len(set(shades)) != len(shades):
+            errors.append((path, 'ramps', name + ' needs three to six distinct shades'))
+        for token in shades + [ramp.get(role) for role in ('shadow', 'highlight', 'rim', 'glow')]:
+            try:
+                valid = isinstance(token, str) and len(token) == 7 and token[0] == '#' and hex_rgb(token) in palette
+            except ValueError:
+                valid = False
+            if not valid:
+                errors.append((path, 'ramps', '%s has a missing or off-palette value: %s' % (name, token)))
+    for label, foreground, background, minimum in UI_CONTRAST:
+        ratio = contrast(foreground, background)
+        if ratio < minimum:
+            errors.append((path, 'contrast', '%s: %.2f:1 below %.1f:1' % (label, ratio, minimum)))
+    return errors
+
+
+UI_CONTRAST = (
+    ('Body text on background', '#D2D2C6', '#121212', 4.5),
+    ('Dim text on pressed panel', '#96968A', '#1E1E1E', 4.5),
+    ('Dust/info on fog', '#8FC7C4', '#1A1F1E', 4.5),
+    ('Focus edge on panel', '#B8862B', '#34352F', 3.0),
+    ('Rare glyph on background', '#6F7FB8', '#121212', 3.0),
+)
+
+
+def contrast(foreground, background):
+    def luminance(token):
+        rgb = [channel / 255 for channel in hex_rgb(token)]
+        linear = [channel / 12.92 if channel <= 0.04045 else ((channel + 0.055) / 1.055) ** 2.4
+                  for channel in rgb]
+        return sum(channel * weight for channel, weight in zip(linear, (0.2126, 0.7152, 0.0722)))
+
+    low, high = sorted((luminance(foreground), luminance(background)))
+    return (high + 0.05) / (low + 0.05)
+
+
 def main(argv):
-    root = argv[1] if len(argv) > 1 else os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    positional = [arg for arg in argv[1:] if arg != '--require-no-placeholders']
+    root = positional[0] if positional else os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     checked, errors = validate(root)
     for path, code, msg in errors:
         print('ERROR %s [%s] %s' % (path, code, msg))
     print('art assets: %d checked, %d errors' % (checked, len(errors)))
     with io.open(os.path.join(root, 'art', 'assets.json'), encoding='utf-8') as handle:
         assets = json.load(handle)['assets']
-    print('art placeholders: %d flagged' % sum(asset.get('placeholder') is True for asset in assets))
-    return 1 if errors else 0
+    placeholders = sum(asset.get('placeholder') is True for asset in assets)
+    print('art placeholders: %d flagged' % placeholders)
+    for label, foreground, background, _ in UI_CONTRAST:
+        print('UI contrast %s: %.2f:1' % (label, contrast(foreground, background)))
+    return 1 if errors or (placeholders and '--require-no-placeholders' in argv) else 0
 
 
 if __name__ == '__main__':
