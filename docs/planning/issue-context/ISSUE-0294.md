@@ -57,15 +57,7 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
-| #105 `P6-RL-01` Canto I classes and skills in the authoritative rules — five classes, 6–7 rank-restricted skills each, prologue and guest kits | Hard dependency | All Canto I classes, skills and prologue kits run in the Java rules with balance evidence. | [ISSUE-0105.md](ISSUE-0105.md) | OPEN |
 | #293 `P6-ART-02` Canto I character art — exploration sets and combat rigs for the Awakened, five classes, Julian, Alice and town NPCs | Hard dependency | Every Canto I character is drawn in both views. | [ISSUE-0293.md](ISSUE-0293.md) | CLOSED |
-
-#### #105 `P6-RL-01`
-
-- **Why required:** Produces an output this issue builds on.
-- **Outputs needed:** Class and skill content in the Canto I pack, rules and tests
-- **Decisions/contracts it establishes:** Final interfaces and contracts recorded in its context §M, plus its merged code.
-- **Check before starting:** #105 is CLOSED with accepted evidence; [ISSUE-0105.md](ISSUE-0105.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
 
 #### #293 `P6-ART-02`
 
@@ -90,6 +82,7 @@ Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the p
   - `docs/CANTO_I_PRODUCTION_SPEC.md` — EXISTS
   - `docs/art/specs/skills.md` — PLANNED (not yet created)
   - `docs/canon/CANTO_I_PLAN.md` — EXISTS
+  - `game/assets/art/skills/skill_art.json` — PLANNED (not yet created)
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
 - **Known defects / limitations:** none recorded. Add them in §M.
 
@@ -151,12 +144,12 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#105](ISSUE-0105.md) `P6-RL-01` (OPEN), [#293](ISSUE-0293.md) `P6-ART-02` (CLOSED)
+- **Hard blockers:** [#293](ISSUE-0293.md) `P6-ART-02` (CLOSED)
 - **Soft dependencies:** none
 - **Can run in parallel with:** —
 - **Integration point:** [#113](ISSUE-0113.md) `P6-INT-01`
 - **Downstream consumers (wait for this issue):** [#113](ISSUE-0113.md) `P6-INT-01`, [#326](ISSUE-0326.md) `P65-ART-01`
-- **Readiness at generation:** NOT READY — 1 hard prerequisite(s) open: #105.
+- **Readiness at generation:** all hard prerequisites closed — confirm acceptance, then Ready.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done
@@ -178,9 +171,9 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/294-p6-art-03`)
+- **Status:** IN PROGRESS
+- **Started:** 2026-11-26
+- **Branch:** `feature/294-p6-art-03`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
@@ -190,10 +183,10 @@ Synchronised from the GitHub issue:
 - **AC status:** 0/3 verified
 - **Final interfaces and contracts:** —
 - **Known limitations / remaining work:** —
-- **Blockers:** #105 open, #293 open
+- **Blockers:** none (#293 closed; #105 is a soft dependency under the spec-first ruling, owner 2026-11-26)
 - **Decisions made during execution:** —
 - **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #105, #293 are open. Do not create a branch.
+- **Next exact action:** Draw the shared placeholders, write the mapping and `docs/art/specs/skills.md`.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0105.md, ISSUE-0293.md; the documents in §C
 
 ### Upstream change notices
