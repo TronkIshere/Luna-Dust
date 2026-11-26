@@ -395,3 +395,58 @@ Source: `portrait()` and `face()` in `art/src/characters/characters.px.js`. They
 Checklist (AC 1): all 19 strips are delivered and imported, with 81 expressions in total.
 
 Captures (AC 3): [P6_ART05_portraits_main.png](planning/phases/evidence/P6_ART05_portraits_main.png), [P6_ART05_portraits_recruits.png](planning/phases/evidence/P6_ART05_portraits_recruits.png).
+
+## 13. Environment (#107, spec §5.4)
+
+Sources:
+- `art/src/environment/kits.px.js`: tile kits, overlays, props, light masks, fog and generated rooms.
+- `art/src/environment/backdrops.px.js`: combat backdrops.
+
+Game paths are `game/assets/art/environment/` and `game/assets/art/backdrops/`. Everything is drawn at neutral light, with light from the upper left.
+
+### 13.1 Tile kits
+
+There are four kits: `cliff` (coast cliff), `ruins`, `tidecaves`, and `sanctuary` (street and guild-hall interior). Each is 20 tiles of 32×32 in `tiles/<kit>_tiles.png`:
+- floor ×4, floor detail ×2;
+- wall top, wall face ×3, wall decor, door;
+- outer corner left and right, inner corner left and right, rounded corner;
+- pillar top and base, wall-foot edge.
+
+| Kit | Floor | Wall | Wall decor |
+|---|---|---|---|
+| cliff | packed dirt with rock slabs and grass | rough rock | a crack with a dust glint |
+| ruins | flagstones in courses | stone courses | pre-event inscription (Q12) |
+| tidecaves | wet rock with teal-lit puddles | cave rock with barnacles | merfolk claw marks |
+| sanctuary | cobbles, plank floor | timber and plaster | the contract board |
+
+**Damage overlays** (`overlays/<set>.png`): 5 sets of 7 transparent tiles: cracks, rubble, roots (Dust-Root), tide, soot.
+
+**Props** (`props/<name>.png`): 46 props, each in 3 states (intact, damaged, broken). They cover the Lore XVIII §11 prologue list and the Lore XIII-I §3 furniture, plus the ruins, tidecaves and Sanctuary set pieces. The guild-hall sign states are blank, named and broken. The fireplace (3×2) states are ash, teal fire, and teal fire with cracks.
+
+**Light masks** (`light/`): lantern, torch, window shaft and dust glow. These are stepped bands for `PointLight2D`, with no smooth alpha.
+
+**Fog** (`fog/`): two tileable 320×180 layers, low and high.
+
+### 13.2 Combat backdrops (D-46)
+
+There are 11 stages of 640×272:
+- prologue ruin;
+- three Ruins stages: hall, collapsed corridor, shrine;
+- three Tidecaves stages: tunnel, tide pool, grotto;
+- four boss arenas: the Root-Mother's ossuary well, the Moonwatch temple, the Matriarch's tide pool, the Tidewarden's grotto.
+
+Each stage has four layers: `far_wall`, `mid_props` and `floor_strip` behind the units, and `foreground_frame` in front.
+
+`BackdropStage` (`game/src/presentation/backdrop_stage.gd`) composes the layers. It applies the four light tones as an overlay using the arena's bands (bright, dim, dark, pitch); `set_light(value)` picks the band from the authoritative light.
+
+### 13.3 Spec §5.4 checklist (AC 1)
+
+| Item | Delivered | Evidence |
+|---|---|---|
+| 4 tile kits of about 20 tiles (floors, walls, wall tops, inner, outer and rounded corners, door frames, pillars) | 4 × 20 | `environment_test.gd` |
+| 5 damage overlay sets of 6–8 tiles | 5 × 7 | `environment_test.gd` |
+| 40–60 props with 2–4 damage variants, including the guild sign and the fireplace states | 46 × 3 | [P6_ART01_props.png](planning/phases/evidence/P6_ART01_props.png) |
+| 4 light masks and 2 fog layers | yes | `environment_test.gd` |
+| 11 combat backdrops in 4 light tones by overlay | yes | [P6_ART01_backdrop_tones.png](planning/phases/evidence/P6_ART01_backdrop_tones.png) |
+
+**Generated rooms (AC 3):** three seeded rooms per kit, from a layout generator of chambers joined by corridors, with wall faces, doors, pillar pairs and the kit's props: `P6_ART01_room_<kit>_<a|b|c>.png`.

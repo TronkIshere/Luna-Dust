@@ -165,22 +165,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/107-p6-art-01`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/4 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #100 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #100 are open. Do not create a branch.
+- **Status:** DONE
+- **Started:** 2026-11-26
+- **Branch:** `feature/107-p6-art-01`
+- **PR:** see the closing comment (opened from `feature/107-p6-art-01`)
+- **Last verified commit:** origin/master 386a4be at branch time
+- **Merged commit:** squash merge of that PR into master (SHA in the closing comment)
+- **Work completed:** Two pxl generators. kits.px.js: four 32x32 tile kits (cliff, ruins, tidecaves, sanctuary street + guild interior), 20 tiles each from shared floor/wall/corner/pillar functions with per-kit styles and Lore XIII-I §2 material ramps; 5 damage overlay sets x 7 (cracks, rubble, roots, tide, soot); 46 props x 3 states (intact, damaged, broken) covering Lore XVIII §11 (incl. guild sign blank/named and the 3x2 fireplace ash/teal fire) and XIII-I §3 furniture plus region set pieces; 4 light masks (stepped bands) and 2 tileable fog layers; a seeded room generator (chambers + corridors, wall faces, doors, pillar pairs, kit props) giving 3 rooms per kit. backdrops.px.js: 11 layered combat stages (prologue ruin; Ruins hall, corridor, shrine; Tidecaves tunnel, pool, grotto; boss arenas ossuary well, Moonwatch, Matriarch pool, Tidewarden grotto), 4 layers each. Godot: BackdropStage composes the layers (foreground over units) and applies the 4 light tones as an overlay from RankedArena.LIGHT_BANDS. Art Bible §13.
+- **Files changed:** art/src/environment/kits.px.js, backdrops.px.js (new); art/assets.json (+128 entries); game/assets/art/environment/** (tiles, overlays, props, light, fog), game/assets/art/backdrops/** (11 composites + 44 layers), all with .import; game/src/presentation/backdrop_stage.gd (new); game/tests/environment_test.gd, capture_environment.gd (new); scripts/ci/validate_local.py; docs/ART_BIBLE.md §13; evidence P6_ART01_backdrop_tones.png, P6_ART01_props.png, P6_ART01_room_<kit>_<a|b|c>.png (12)
+- **Tests run and results:** `python tools/art/build.py`: 11 sources, 248 assets, 0 errors (palette, colour limits per kind, alpha, cells, prop outlines). `validate_local.py --godot-only`: PASS (environment_test: kit/overlay/prop/mask/fog layouts, 11 backdrops x 4 layers x 4 distinct tones, light value picks the tone). CI unit tests 36 OK. check_links 0 broken. Backend not run (Docker down, #104); no server change.
+- **AC status:** 3/3 verified: (1) ART_BIBLE §13.3 checklist, every spec §5.4 item delivered and imported (4x20 tiles, 5x7 overlays, 46x3 props, 4 masks, 2 fog, 11 backdrops x 4 tones); (2) validate_art over all 248 assets in validate_local step 3b and the CI unit tests; (3) captures P6_ART01_room_<kit>_<a|b|c>.png: 3 generated rooms per kit, each reading as its kit (dirt-and-rock cliff, flagstone ruins with inscriptions, wet teal-lit tidecaves with claw marks, timber-and-cobble Sanctuary with the contract board) and differing in layout.
+- **Final interfaces and contracts:** game/assets/art/environment/tiles/<kit>_tiles.png (+json): 32x32, 10 columns, order floor_0-3, floor_detail_1-2, wall_top, wall_face_0-2, wall_decor, door, corner_outer_l/r, corner_inner_l/r, corner_round, pillar_top, pillar_base, edge. overlays/<set>.png: 7 tiles of 32x32. props/<name>.png: 3 frames (intact, damaged, broken) of (tiles*32+2) px including the outline. light/<mask>.png 128x128; fog/<layer>.png 320x180 tileable. game/assets/art/backdrops/<id>.png and <id>/{far_wall,mid_props,floor_strip,foreground_frame}.png (640x272). BackdropStage.show_backdrop(id) / set_tone(band) / set_light(value); IDS lists the 11 stages.
+- **Known limitations / remaining work:** No Godot TileSet resources yet: #106/#291 build them from the kit sheets with the room chunks. Rooms place props intact (damage states are picked by level design). The ruins slice kit (#292) stays as the art-bible sample next to the production ruins kit. BackdropStage is not yet the arena's stage (#300 wires it into combat). Art is readable and on-palette but plain (same tier as the slice); owner creative review batched at #116.
+- **Blockers:** —
+- **Decisions made during execution:** Light tones reuse the arena's four bands (bright, dim, dark, pitch) as the overlay, so backdrops and units share one tone system. Props use 3 states each (within 2-4). Sanctuary is one kit with street cobbles and an interior plank floor.
+- **Downstream implications:** #106 and #291: build TileSets and room chunks from tiles/<kit>_tiles.png in the order above; place props by name and state. #300: use BackdropStage in the combat stage (set_light from the view's light). #113: environment art present. #301: no new sound needs (fireplace and tide ambience already listed).
+- **Next exact action:** —
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0100.md; the documents in §C
 
 ### Upstream change notices
@@ -191,4 +191,5 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-26 | Started: environment generators. |
+| 2026-11-26 | Kits, overlays, props, masks, fog, backdrops, rooms, stage, tests, captures, Art Bible §13. DONE. |
