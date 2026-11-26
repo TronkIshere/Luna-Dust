@@ -50,7 +50,7 @@ const C = {
     build: "broad", robeLong: true, apron2: true, lamp: "#D9A441" },
   ines: { ...SKIN_LIGHT, top: "#4E4E42", topS: "#363636", topL: "#5A5A4E", arm: "#4E4E42", leg: "#363636", legS: "#2E2219", boot: "#2E2219",
     robe: "#4E4E42", robeS: "#363636", stole: "#121212", trim: "#D2D2C6", veil: "#363636", veilS: "#232624", head: "veil", near: "none",
-    far: "book", ledger: "#6B3A22", build: "straight", robeLong: true, patch: "#685848" },
+    far: "book", ledger: "#6B3A22", build: "straight", robeLong: true },
   odo: { ...SKIN, hair: "#232624", top: "#6B5238", topS: "#4A3626", topL: "#8C7A4A", arm: "#6B5238", leg: "#3A2A20", legS: "#2E2219", boot: "#2E2219",
     candle: "#F0D58A", lamp: "#D9A441", wax: "#C9C4B0", head: "hair", hairStyle: "bald", near: "candle", far: "candle", build: "broad" },
   pell: { ...SKIN, top: "#3A2E18", topS: "#2E2219", topL: "#6B5A30", arm: "#3A2E18", leg: "#2E2219", legS: "#1A1512", boot: "#1A1512",
@@ -148,7 +148,7 @@ function mapFigure(c0, P, dir, f) {
   if (P.stole) { c.rect(16 + lean, ty, 2, torsoH + 6, P.stole); c.px(16 + lean, ty + torsoH + 5, P.trim) }
   if (P.vials) { c.px(18 + lean, ty + 4, P.glow); c.px(19 + lean, ty + 6, P.glow) }
   if (P.cloak) c.rect(8 + lean, ty, 3, torsoH + 9, P.cloak)
-  if (P.plate && (!P.brokenPauldron || !left)) c.rect(10 + lean, ty, 4, 5, P.heavyLeft && left ? P.topL : P.topL)
+  if (P.plate && (!P.brokenPauldron || !left)) c.rect(10 + lean, ty, 4, 5, P.topL)
   if (P.scarf) c.rect(12 + lean, ty, 8, 3, P.scarf)
   headMap(c, P, 10 + lean + (stoop ? 1 : 0), hy, headH, "side")
   const reachX = reach * 3, reachY = -reach * 3
@@ -409,7 +409,7 @@ function head(c, P, h, pose) {
     if (P.hairStyle === "tied" || P.hairStyle === "bun") { c.poly([x - 11, y - 1, x - 8, y - 11, x + 2, y - 14, x + 10, y - 8, x, y - 7, x - 6, y - 2], hc); c.ellipse(x - 12, y - 3, 3, 4, hc) }
     if (P.stubble) c.poly([x + 2, y + 5, x + 10, y + 4, x + 8, y + 11, x + 1, y + 10], P.stubble)
   }
-  if (P.head !== "hood" || true) {
+  {
     const down = pose === "hit" || pose === "last_breath" || pose === "death_0" || P.hairStyle === "grey"
     c.px(ex, ey + (down ? 1 : 0), P.eye || "#060707"); c.px(ex + 1, ey + (down ? 1 : 0), P.eye || "#060707")
     if (P.eye) c.px(ex + 1, ey - 1, "#060707")
