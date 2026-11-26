@@ -169,22 +169,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN PROGRESS
+- **Status:** DONE
 - **Started:** 2026-11-26
 - **Branch:** `feature/297-p6-art-06`
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/2 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** none (#292 closed; #289 is a soft dependency under D-51)
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Draw the shared item-slot icons, write the mapping and `docs/art/specs/items.md`.
+- **PR:** see the closing comment (opened from `feature/297-p6-art-06`)
+- **Last verified commit:** branch head at PR time (validation below)
+- **Merged commit:** squash merge of that PR into master (SHA in the closing comment)
+- **Work completed:** Shared item-slot icons (D-50) in `item_icons.png`: weapon, armour, trinket, consumable, story, material. Mapping of 26 item IDs in `game/assets/art/items/item_art.json`. Spec `docs/art/specs/items.md`: one entry per ID, 13 fields each (subject, silhouette, materials, colours, rarity treatment, 3x inspect view, generation group, Lore ITM number). Spec check extended. `PlaceholderArt.item_icon`; combat HUD item list and exploration pack slots show the slot icon. D-51 extended.
+- **Files changed:** `art/src/items/placeholders.px.js`, `art/assets.json` (1 entry, `"placeholder": true`), `game/assets/art/items/*`, `game/src/presentation/placeholder_art.gd`, `game/src/ui/combat_hud.gd`, `game/src/ui/exploration_hud.gd`, `game/tests/placeholder_art_test.gd`, `scripts/ci/check_art_specs.py`, `docs/art/specs/items.md`, `docs/OPEN_QUESTIONS_AND_DECISIONS.md`
+- **Tests run and results:** `validate_local.py` steps without Docker: issue-context, unit tests, links, art (257 checked, 0 errors), art specs (skills 43, enemies 14, items 26, 0 errors), strings, Java rules, Godot tests and exports: all PASS. Backend/staging and online loop NOT RUN (Docker down; D-51). `placeholder_art_test.gd`: 26/26 item checklist lines PASS (combat item list).
+- **AC status:** 4/4 verified against the provisional roster (D-51): AC1 placeholder_art_test 26/26; AC2 check_art_specs 26 entries complete; AC3 validator passes; AC4 the new entry carries `"placeholder": true`. Re-check against the pack when #289 merges.
+- **Final interfaces and contracts:** `item_art.json`: `{slots:[weapon,armour,trinket,consumable,story,material], items:{"canto1:<id>":{slot}}}`. `PlaceholderArt.item_ids()`, `item_icon(id)` (32x32 AtlasTexture or null). The inspect panel (P6-GD-03) shows the same icon at 3x.
+- **Known limitations / remaining work:** The exploration pack-slot icon is wired but only exercised once the pack carries `canto1:` item IDs (the test covers the combat item list). IDs provisional until #289. Lore text string IDs come with #289.
+- **Blockers:** —
+- **Decisions made during execution:** D-51 (item roster: 24 + ITM_001/002; sixth placeholder slot `material`; rarity treatment per group).
+- **Downstream implications:** #289: reconcile pack item IDs with `item_art.json` and the spec (its AC); use the slot names above. #326: fold `docs/art/specs/items.md` into the inventory (groups `icons_items_<slot>`). #331: generate from the spec, drop `"placeholder"`. Inspect UI (GD-03): show `item_icon` at 3x. #301: no new sound needs.
+- **Next exact action:** None: closed.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0289.md, ISSUE-0292.md; the documents in §C
 
 ### Upstream change notices
@@ -195,4 +195,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-26 | Spec-first run (D-51): slot icons, mapping, items spec, HUD wiring; validated without Docker. |
