@@ -1,0 +1,232 @@
+{
+ "frames": {
+  "priestess_rig_0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 160
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 160
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 160
+   },
+   "duration": 500
+  },
+  "priestess_rig_1": {
+   "frame": {
+    "x": 80,
+    "y": 0,
+    "w": 80,
+    "h": 160
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 160
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 160
+   },
+   "duration": 500
+  },
+  "priestess_rig_2": {
+   "frame": {
+    "x": 160,
+    "y": 0,
+    "w": 80,
+    "h": 160
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 160
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 160
+   },
+   "duration": 500
+  },
+  "priestess_rig_3": {
+   "frame": {
+    "x": 240,
+    "y": 0,
+    "w": 80,
+    "h": 160
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 160
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 160
+   },
+   "duration": 500
+  },
+  "priestess_rig_4": {
+   "frame": {
+    "x": 320,
+    "y": 0,
+    "w": 80,
+    "h": 160
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 160
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 160
+   },
+   "duration": 500
+  },
+  "priestess_rig_5": {
+   "frame": {
+    "x": 400,
+    "y": 0,
+    "w": 80,
+    "h": 160
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 160
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 160
+   },
+   "duration": 500
+  },
+  "priestess_rig_6": {
+   "frame": {
+    "x": 480,
+    "y": 0,
+    "w": 80,
+    "h": 160
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 160
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 160
+   },
+   "duration": 500
+  },
+  "priestess_rig_7": {
+   "frame": {
+    "x": 560,
+    "y": 0,
+    "w": 80,
+    "h": 160
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 160
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 160
+   },
+   "duration": 500
+  },
+  "priestess_rig_8": {
+   "frame": {
+    "x": 640,
+    "y": 0,
+    "w": 80,
+    "h": 160
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 160
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 160
+   },
+   "duration": 500
+  },
+  "priestess_rig_9": {
+   "frame": {
+    "x": 720,
+    "y": 0,
+    "w": 80,
+    "h": 160
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 160
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 160
+   },
+   "duration": 500
+  }
+ },
+ "meta": {
+  "app": "pxl",
+  "image": "priestess_rig.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 800,
+   "h": 160
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "priestess_rig",
+    "from": 0,
+    "to": 9,
+    "direction": "forward"
+   }
+  ]
+ }
+}

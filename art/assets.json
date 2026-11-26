@@ -695,6 +695,1484 @@
    ],
    "frames": 4,
    "note": "common, uncommon, rare, story"
+  },
+  {
+   "path": "game/assets/art/characters/awakened_map.png",
+   "json": "game/assets/art/characters/awakened_map.json",
+   "source": "art/build/characters/awakened_map.png",
+   "source_json": "art/build/characters/awakened_map.json",
+   "kind": "world_sprite",
+   "cell": [
+    32,
+    48
+   ],
+   "frames": 28,
+   "sequences": [
+    [
+     0,
+     5
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     12,
+     2
+    ],
+    [
+     14,
+     5
+    ],
+    [
+     19,
+     2
+    ],
+    [
+     21,
+     5
+    ],
+    [
+     26,
+     2
+    ]
+   ],
+   "baseline": true,
+   "outline": true,
+   "max_bbox_jump": 3,
+   "note": "exploration: rows down, left, right, up; idle, walk x4, interact x2"
+  },
+  {
+   "path": "game/assets/art/characters/julian_map.png",
+   "json": "game/assets/art/characters/julian_map.json",
+   "source": "art/build/characters/julian_map.png",
+   "source_json": "art/build/characters/julian_map.json",
+   "kind": "world_sprite",
+   "cell": [
+    32,
+    48
+   ],
+   "frames": 28,
+   "sequences": [
+    [
+     0,
+     5
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     12,
+     2
+    ],
+    [
+     14,
+     5
+    ],
+    [
+     19,
+     2
+    ],
+    [
+     21,
+     5
+    ],
+    [
+     26,
+     2
+    ]
+   ],
+   "baseline": true,
+   "outline": true,
+   "max_bbox_jump": 3,
+   "note": "exploration: rows down, left, right, up; idle, walk x4, interact x2"
+  },
+  {
+   "path": "game/assets/art/characters/alice_map.png",
+   "json": "game/assets/art/characters/alice_map.json",
+   "source": "art/build/characters/alice_map.png",
+   "source_json": "art/build/characters/alice_map.json",
+   "kind": "world_sprite",
+   "cell": [
+    32,
+    48
+   ],
+   "frames": 28,
+   "sequences": [
+    [
+     0,
+     5
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     12,
+     2
+    ],
+    [
+     14,
+     5
+    ],
+    [
+     19,
+     2
+    ],
+    [
+     21,
+     5
+    ],
+    [
+     26,
+     2
+    ]
+   ],
+   "baseline": true,
+   "outline": true,
+   "max_bbox_jump": 3,
+   "note": "exploration: rows down, left, right, up; idle, walk x4, interact x2"
+  },
+  {
+   "path": "game/assets/art/characters/knight_map.png",
+   "json": "game/assets/art/characters/knight_map.json",
+   "source": "art/build/characters/knight_map.png",
+   "source_json": "art/build/characters/knight_map.json",
+   "kind": "world_sprite",
+   "cell": [
+    32,
+    48
+   ],
+   "frames": 28,
+   "sequences": [
+    [
+     0,
+     5
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     12,
+     2
+    ],
+    [
+     14,
+     5
+    ],
+    [
+     19,
+     2
+    ],
+    [
+     21,
+     5
+    ],
+    [
+     26,
+     2
+    ]
+   ],
+   "baseline": true,
+   "outline": true,
+   "max_bbox_jump": 3,
+   "note": "exploration: rows down, left, right, up; idle, walk x4, interact x2"
+  },
+  {
+   "path": "game/assets/art/characters/knight_r1_map.png",
+   "json": "game/assets/art/characters/knight_r1_map.json",
+   "source": "art/build/characters/knight_r1_map.png",
+   "source_json": "art/build/characters/knight_r1_map.json",
+   "kind": "world_sprite",
+   "cell": [
+    32,
+    48
+   ],
+   "frames": 28,
+   "sequences": [
+    [
+     0,
+     5
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     12,
+     2
+    ],
+    [
+     14,
+     5
+    ],
+    [
+     19,
+     2
+    ],
+    [
+     21,
+     5
+    ],
+    [
+     26,
+     2
+    ]
+   ],
+   "baseline": true,
+   "outline": true,
+   "max_bbox_jump": 3,
+   "note": "exploration: rows down, left, right, up; idle, walk x4, interact x2"
+  },
+  {
+   "path": "game/assets/art/characters/knight_r2_map.png",
+   "json": "game/assets/art/characters/knight_r2_map.json",
+   "source": "art/build/characters/knight_r2_map.png",
+   "source_json": "art/build/characters/knight_r2_map.json",
+   "kind": "world_sprite",
+   "cell": [
+    32,
+    48
+   ],
+   "frames": 28,
+   "sequences": [
+    [
+     0,
+     5
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     12,
+     2
+    ],
+    [
+     14,
+     5
+    ],
+    [
+     19,
+     2
+    ],
+    [
+     21,
+     5
+    ],
+    [
+     26,
+     2
+    ]
+   ],
+   "baseline": true,
+   "outline": true,
+   "max_bbox_jump": 3,
+   "note": "exploration: rows down, left, right, up; idle, walk x4, interact x2"
+  },
+  {
+   "path": "game/assets/art/characters/rogue_map.png",
+   "json": "game/assets/art/characters/rogue_map.json",
+   "source": "art/build/characters/rogue_map.png",
+   "source_json": "art/build/characters/rogue_map.json",
+   "kind": "world_sprite",
+   "cell": [
+    32,
+    48
+   ],
+   "frames": 28,
+   "sequences": [
+    [
+     0,
+     5
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     12,
+     2
+    ],
+    [
+     14,
+     5
+    ],
+    [
+     19,
+     2
+    ],
+    [
+     21,
+     5
+    ],
+    [
+     26,
+     2
+    ]
+   ],
+   "baseline": true,
+   "outline": true,
+   "max_bbox_jump": 3,
+   "note": "exploration: rows down, left, right, up; idle, walk x4, interact x2"
+  },
+  {
+   "path": "game/assets/art/characters/rogue_r1_map.png",
+   "json": "game/assets/art/characters/rogue_r1_map.json",
+   "source": "art/build/characters/rogue_r1_map.png",
+   "source_json": "art/build/characters/rogue_r1_map.json",
+   "kind": "world_sprite",
+   "cell": [
+    32,
+    48
+   ],
+   "frames": 28,
+   "sequences": [
+    [
+     0,
+     5
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     12,
+     2
+    ],
+    [
+     14,
+     5
+    ],
+    [
+     19,
+     2
+    ],
+    [
+     21,
+     5
+    ],
+    [
+     26,
+     2
+    ]
+   ],
+   "baseline": true,
+   "outline": true,
+   "max_bbox_jump": 3,
+   "note": "exploration: rows down, left, right, up; idle, walk x4, interact x2"
+  },
+  {
+   "path": "game/assets/art/characters/rogue_r2_map.png",
+   "json": "game/assets/art/characters/rogue_r2_map.json",
+   "source": "art/build/characters/rogue_r2_map.png",
+   "source_json": "art/build/characters/rogue_r2_map.json",
+   "kind": "world_sprite",
+   "cell": [
+    32,
+    48
+   ],
+   "frames": 28,
+   "sequences": [
+    [
+     0,
+     5
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     12,
+     2
+    ],
+    [
+     14,
+     5
+    ],
+    [
+     19,
+     2
+    ],
+    [
+     21,
+     5
+    ],
+    [
+     26,
+     2
+    ]
+   ],
+   "baseline": true,
+   "outline": true,
+   "max_bbox_jump": 3,
+   "note": "exploration: rows down, left, right, up; idle, walk x4, interact x2"
+  },
+  {
+   "path": "game/assets/art/characters/barber_map.png",
+   "json": "game/assets/art/characters/barber_map.json",
+   "source": "art/build/characters/barber_map.png",
+   "source_json": "art/build/characters/barber_map.json",
+   "kind": "world_sprite",
+   "cell": [
+    32,
+    48
+   ],
+   "frames": 28,
+   "sequences": [
+    [
+     0,
+     5
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     12,
+     2
+    ],
+    [
+     14,
+     5
+    ],
+    [
+     19,
+     2
+    ],
+    [
+     21,
+     5
+    ],
+    [
+     26,
+     2
+    ]
+   ],
+   "baseline": true,
+   "outline": true,
+   "max_bbox_jump": 3,
+   "note": "exploration: rows down, left, right, up; idle, walk x4, interact x2"
+  },
+  {
+   "path": "game/assets/art/characters/barber_r1_map.png",
+   "json": "game/assets/art/characters/barber_r1_map.json",
+   "source": "art/build/characters/barber_r1_map.png",
+   "source_json": "art/build/characters/barber_r1_map.json",
+   "kind": "world_sprite",
+   "cell": [
+    32,
+    48
+   ],
+   "frames": 28,
+   "sequences": [
+    [
+     0,
+     5
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     12,
+     2
+    ],
+    [
+     14,
+     5
+    ],
+    [
+     19,
+     2
+    ],
+    [
+     21,
+     5
+    ],
+    [
+     26,
+     2
+    ]
+   ],
+   "baseline": true,
+   "outline": true,
+   "max_bbox_jump": 3,
+   "note": "exploration: rows down, left, right, up; idle, walk x4, interact x2"
+  },
+  {
+   "path": "game/assets/art/characters/barber_r2_map.png",
+   "json": "game/assets/art/characters/barber_r2_map.json",
+   "source": "art/build/characters/barber_r2_map.png",
+   "source_json": "art/build/characters/barber_r2_map.json",
+   "kind": "world_sprite",
+   "cell": [
+    32,
+    48
+   ],
+   "frames": 28,
+   "sequences": [
+    [
+     0,
+     5
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     12,
+     2
+    ],
+    [
+     14,
+     5
+    ],
+    [
+     19,
+     2
+    ],
+    [
+     21,
+     5
+    ],
+    [
+     26,
+     2
+    ]
+   ],
+   "baseline": true,
+   "outline": true,
+   "max_bbox_jump": 3,
+   "note": "exploration: rows down, left, right, up; idle, walk x4, interact x2"
+  },
+  {
+   "path": "game/assets/art/characters/dustreader_map.png",
+   "json": "game/assets/art/characters/dustreader_map.json",
+   "source": "art/build/characters/dustreader_map.png",
+   "source_json": "art/build/characters/dustreader_map.json",
+   "kind": "world_sprite",
+   "cell": [
+    32,
+    48
+   ],
+   "frames": 28,
+   "sequences": [
+    [
+     0,
+     5
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     12,
+     2
+    ],
+    [
+     14,
+     5
+    ],
+    [
+     19,
+     2
+    ],
+    [
+     21,
+     5
+    ],
+    [
+     26,
+     2
+    ]
+   ],
+   "baseline": true,
+   "outline": true,
+   "max_bbox_jump": 3,
+   "note": "exploration: rows down, left, right, up; idle, walk x4, interact x2"
+  },
+  {
+   "path": "game/assets/art/characters/dustreader_r1_map.png",
+   "json": "game/assets/art/characters/dustreader_r1_map.json",
+   "source": "art/build/characters/dustreader_r1_map.png",
+   "source_json": "art/build/characters/dustreader_r1_map.json",
+   "kind": "world_sprite",
+   "cell": [
+    32,
+    48
+   ],
+   "frames": 28,
+   "sequences": [
+    [
+     0,
+     5
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     12,
+     2
+    ],
+    [
+     14,
+     5
+    ],
+    [
+     19,
+     2
+    ],
+    [
+     21,
+     5
+    ],
+    [
+     26,
+     2
+    ]
+   ],
+   "baseline": true,
+   "outline": true,
+   "max_bbox_jump": 3,
+   "note": "exploration: rows down, left, right, up; idle, walk x4, interact x2"
+  },
+  {
+   "path": "game/assets/art/characters/dustreader_r2_map.png",
+   "json": "game/assets/art/characters/dustreader_r2_map.json",
+   "source": "art/build/characters/dustreader_r2_map.png",
+   "source_json": "art/build/characters/dustreader_r2_map.json",
+   "kind": "world_sprite",
+   "cell": [
+    32,
+    48
+   ],
+   "frames": 28,
+   "sequences": [
+    [
+     0,
+     5
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     12,
+     2
+    ],
+    [
+     14,
+     5
+    ],
+    [
+     19,
+     2
+    ],
+    [
+     21,
+     5
+    ],
+    [
+     26,
+     2
+    ]
+   ],
+   "baseline": true,
+   "outline": true,
+   "max_bbox_jump": 3,
+   "note": "exploration: rows down, left, right, up; idle, walk x4, interact x2"
+  },
+  {
+   "path": "game/assets/art/characters/priestess_map.png",
+   "json": "game/assets/art/characters/priestess_map.json",
+   "source": "art/build/characters/priestess_map.png",
+   "source_json": "art/build/characters/priestess_map.json",
+   "kind": "world_sprite",
+   "cell": [
+    32,
+    48
+   ],
+   "frames": 28,
+   "sequences": [
+    [
+     0,
+     5
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     12,
+     2
+    ],
+    [
+     14,
+     5
+    ],
+    [
+     19,
+     2
+    ],
+    [
+     21,
+     5
+    ],
+    [
+     26,
+     2
+    ]
+   ],
+   "baseline": true,
+   "outline": true,
+   "max_bbox_jump": 3,
+   "note": "exploration: rows down, left, right, up; idle, walk x4, interact x2"
+  },
+  {
+   "path": "game/assets/art/characters/priestess_r1_map.png",
+   "json": "game/assets/art/characters/priestess_r1_map.json",
+   "source": "art/build/characters/priestess_r1_map.png",
+   "source_json": "art/build/characters/priestess_r1_map.json",
+   "kind": "world_sprite",
+   "cell": [
+    32,
+    48
+   ],
+   "frames": 28,
+   "sequences": [
+    [
+     0,
+     5
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     12,
+     2
+    ],
+    [
+     14,
+     5
+    ],
+    [
+     19,
+     2
+    ],
+    [
+     21,
+     5
+    ],
+    [
+     26,
+     2
+    ]
+   ],
+   "baseline": true,
+   "outline": true,
+   "max_bbox_jump": 3,
+   "note": "exploration: rows down, left, right, up; idle, walk x4, interact x2"
+  },
+  {
+   "path": "game/assets/art/characters/priestess_r2_map.png",
+   "json": "game/assets/art/characters/priestess_r2_map.json",
+   "source": "art/build/characters/priestess_r2_map.png",
+   "source_json": "art/build/characters/priestess_r2_map.json",
+   "kind": "world_sprite",
+   "cell": [
+    32,
+    48
+   ],
+   "frames": 28,
+   "sequences": [
+    [
+     0,
+     5
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     12,
+     2
+    ],
+    [
+     14,
+     5
+    ],
+    [
+     19,
+     2
+    ],
+    [
+     21,
+     5
+    ],
+    [
+     26,
+     2
+    ]
+   ],
+   "baseline": true,
+   "outline": true,
+   "max_bbox_jump": 3,
+   "note": "exploration: rows down, left, right, up; idle, walk x4, interact x2"
+  },
+  {
+   "path": "game/assets/art/characters/merchant_map.png",
+   "json": "game/assets/art/characters/merchant_map.json",
+   "source": "art/build/characters/merchant_map.png",
+   "source_json": "art/build/characters/merchant_map.json",
+   "kind": "world_sprite",
+   "cell": [
+    32,
+    48
+   ],
+   "frames": 20,
+   "sequences": [
+    [
+     0,
+     5
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     10,
+     5
+    ],
+    [
+     15,
+     5
+    ]
+   ],
+   "baseline": true,
+   "outline": true,
+   "max_bbox_jump": 3,
+   "note": "exploration: rows down, left, right, up; idle, walk x4"
+  },
+  {
+   "path": "game/assets/art/characters/old_woman_map.png",
+   "json": "game/assets/art/characters/old_woman_map.json",
+   "source": "art/build/characters/old_woman_map.png",
+   "source_json": "art/build/characters/old_woman_map.json",
+   "kind": "world_sprite",
+   "cell": [
+    32,
+    48
+   ],
+   "frames": 20,
+   "sequences": [
+    [
+     0,
+     5
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     10,
+     5
+    ],
+    [
+     15,
+     5
+    ]
+   ],
+   "baseline": true,
+   "outline": true,
+   "max_bbox_jump": 3,
+   "note": "exploration: rows down, left, right, up; idle, walk x4"
+  },
+  {
+   "path": "game/assets/art/characters/child_map.png",
+   "json": "game/assets/art/characters/child_map.json",
+   "source": "art/build/characters/child_map.png",
+   "source_json": "art/build/characters/child_map.json",
+   "kind": "world_sprite",
+   "cell": [
+    32,
+    48
+   ],
+   "frames": 20,
+   "sequences": [
+    [
+     0,
+     5
+    ],
+    [
+     5,
+     5
+    ],
+    [
+     10,
+     5
+    ],
+    [
+     15,
+     5
+    ]
+   ],
+   "baseline": true,
+   "outline": true,
+   "max_bbox_jump": 3,
+   "note": "exploration: rows down, left, right, up; idle, walk x4"
+  },
+  {
+   "path": "game/assets/art/characters/corwin_map.png",
+   "source": "art/build/characters/anims/corwin_map.png",
+   "kind": "world_sprite",
+   "cell": [
+    32,
+    48
+   ],
+   "frames": 1,
+   "baseline": true,
+   "outline": true,
+   "note": "Sanctuary keeper, idle at the post"
+  },
+  {
+   "path": "game/assets/art/characters/marta_map.png",
+   "source": "art/build/characters/anims/marta_map.png",
+   "kind": "world_sprite",
+   "cell": [
+    32,
+    48
+   ],
+   "frames": 1,
+   "baseline": true,
+   "outline": true,
+   "note": "Sanctuary keeper, idle at the post"
+  },
+  {
+   "path": "game/assets/art/characters/ines_map.png",
+   "source": "art/build/characters/anims/ines_map.png",
+   "kind": "world_sprite",
+   "cell": [
+    32,
+    48
+   ],
+   "frames": 1,
+   "baseline": true,
+   "outline": true,
+   "note": "Sanctuary keeper, idle at the post"
+  },
+  {
+   "path": "game/assets/art/characters/odo_map.png",
+   "source": "art/build/characters/anims/odo_map.png",
+   "kind": "world_sprite",
+   "cell": [
+    32,
+    48
+   ],
+   "frames": 1,
+   "baseline": true,
+   "outline": true,
+   "note": "Sanctuary keeper, idle at the post"
+  },
+  {
+   "path": "game/assets/art/characters/pell_map.png",
+   "source": "art/build/characters/anims/pell_map.png",
+   "kind": "world_sprite",
+   "cell": [
+    32,
+    48
+   ],
+   "frames": 1,
+   "baseline": true,
+   "outline": true,
+   "note": "Sanctuary keeper, idle at the post"
+  },
+  {
+   "path": "game/assets/art/characters/awakened_wake.png",
+   "json": "game/assets/art/characters/awakened_wake.json",
+   "source": "art/build/characters/anims/awakened_wake.png",
+   "source_json": "art/build/characters/anims/awakened_wake.json",
+   "kind": "world_sprite",
+   "cell": [
+    32,
+    48
+   ],
+   "frames": 6,
+   "baseline": true,
+   "outline": true,
+   "note": "wake-up: lying, stirring, sitting, kneeling, rising, standing"
+  },
+  {
+   "path": "game/assets/art/characters/awakened_rig.png",
+   "json": "game/assets/art/characters/awakened_rig.json",
+   "source": "art/build/characters/anims/awakened_rig.png",
+   "source_json": "art/build/characters/anims/awakened_rig.json",
+   "kind": "world_sprite",
+   "cell": [
+    80,
+    160
+   ],
+   "frames": 10,
+   "sequences": [
+    [
+     0,
+     2
+    ]
+   ],
+   "baseline": true,
+   "outline": true,
+   "max_bbox_jump": 2,
+   "note": "combat key frames: idle 0, idle 1, ready, hit, dodge, guard, last breath, death 0, death 1, victory"
+  },
+  {
+   "path": "game/assets/art/characters/julian_rig.png",
+   "json": "game/assets/art/characters/julian_rig.json",
+   "source": "art/build/characters/anims/julian_rig.png",
+   "source_json": "art/build/characters/anims/julian_rig.json",
+   "kind": "world_sprite",
+   "cell": [
+    80,
+    160
+   ],
+   "frames": 10,
+   "sequences": [
+    [
+     0,
+     2
+    ]
+   ],
+   "baseline": true,
+   "outline": true,
+   "max_bbox_jump": 2,
+   "note": "combat key frames: idle 0, idle 1, ready, hit, dodge, guard, last breath, death 0, death 1, victory"
+  },
+  {
+   "path": "game/assets/art/characters/alice_rig.png",
+   "json": "game/assets/art/characters/alice_rig.json",
+   "source": "art/build/characters/anims/alice_rig.png",
+   "source_json": "art/build/characters/anims/alice_rig.json",
+   "kind": "world_sprite",
+   "cell": [
+    80,
+    160
+   ],
+   "frames": 10,
+   "sequences": [
+    [
+     0,
+     2
+    ]
+   ],
+   "baseline": true,
+   "outline": true,
+   "max_bbox_jump": 2,
+   "note": "combat key frames: idle 0, idle 1, ready, hit, dodge, guard, last breath, death 0, death 1, victory"
+  },
+  {
+   "path": "game/assets/art/characters/knight_rig.png",
+   "json": "game/assets/art/characters/knight_rig.json",
+   "source": "art/build/characters/anims/knight_rig.png",
+   "source_json": "art/build/characters/anims/knight_rig.json",
+   "kind": "world_sprite",
+   "cell": [
+    80,
+    160
+   ],
+   "frames": 10,
+   "sequences": [
+    [
+     0,
+     2
+    ]
+   ],
+   "baseline": true,
+   "outline": true,
+   "max_bbox_jump": 2,
+   "note": "combat key frames: idle 0, idle 1, ready, hit, dodge, guard, last breath, death 0, death 1, victory"
+  },
+  {
+   "path": "game/assets/art/characters/knight_r1_rig.png",
+   "json": "game/assets/art/characters/knight_r1_rig.json",
+   "source": "art/build/characters/anims/knight_r1_rig.png",
+   "source_json": "art/build/characters/anims/knight_r1_rig.json",
+   "kind": "world_sprite",
+   "cell": [
+    80,
+    160
+   ],
+   "frames": 10,
+   "sequences": [
+    [
+     0,
+     2
+    ]
+   ],
+   "baseline": true,
+   "outline": true,
+   "max_bbox_jump": 2,
+   "note": "combat key frames: idle 0, idle 1, ready, hit, dodge, guard, last breath, death 0, death 1, victory"
+  },
+  {
+   "path": "game/assets/art/characters/knight_r2_rig.png",
+   "json": "game/assets/art/characters/knight_r2_rig.json",
+   "source": "art/build/characters/anims/knight_r2_rig.png",
+   "source_json": "art/build/characters/anims/knight_r2_rig.json",
+   "kind": "world_sprite",
+   "cell": [
+    80,
+    160
+   ],
+   "frames": 10,
+   "sequences": [
+    [
+     0,
+     2
+    ]
+   ],
+   "baseline": true,
+   "outline": true,
+   "max_bbox_jump": 2,
+   "note": "combat key frames: idle 0, idle 1, ready, hit, dodge, guard, last breath, death 0, death 1, victory"
+  },
+  {
+   "path": "game/assets/art/characters/rogue_rig.png",
+   "json": "game/assets/art/characters/rogue_rig.json",
+   "source": "art/build/characters/anims/rogue_rig.png",
+   "source_json": "art/build/characters/anims/rogue_rig.json",
+   "kind": "world_sprite",
+   "cell": [
+    80,
+    160
+   ],
+   "frames": 10,
+   "sequences": [
+    [
+     0,
+     2
+    ]
+   ],
+   "baseline": true,
+   "outline": true,
+   "max_bbox_jump": 2,
+   "note": "combat key frames: idle 0, idle 1, ready, hit, dodge, guard, last breath, death 0, death 1, victory"
+  },
+  {
+   "path": "game/assets/art/characters/rogue_r1_rig.png",
+   "json": "game/assets/art/characters/rogue_r1_rig.json",
+   "source": "art/build/characters/anims/rogue_r1_rig.png",
+   "source_json": "art/build/characters/anims/rogue_r1_rig.json",
+   "kind": "world_sprite",
+   "cell": [
+    80,
+    160
+   ],
+   "frames": 10,
+   "sequences": [
+    [
+     0,
+     2
+    ]
+   ],
+   "baseline": true,
+   "outline": true,
+   "max_bbox_jump": 2,
+   "note": "combat key frames: idle 0, idle 1, ready, hit, dodge, guard, last breath, death 0, death 1, victory"
+  },
+  {
+   "path": "game/assets/art/characters/rogue_r2_rig.png",
+   "json": "game/assets/art/characters/rogue_r2_rig.json",
+   "source": "art/build/characters/anims/rogue_r2_rig.png",
+   "source_json": "art/build/characters/anims/rogue_r2_rig.json",
+   "kind": "world_sprite",
+   "cell": [
+    80,
+    160
+   ],
+   "frames": 10,
+   "sequences": [
+    [
+     0,
+     2
+    ]
+   ],
+   "baseline": true,
+   "outline": true,
+   "max_bbox_jump": 2,
+   "note": "combat key frames: idle 0, idle 1, ready, hit, dodge, guard, last breath, death 0, death 1, victory"
+  },
+  {
+   "path": "game/assets/art/characters/barber_rig.png",
+   "json": "game/assets/art/characters/barber_rig.json",
+   "source": "art/build/characters/anims/barber_rig.png",
+   "source_json": "art/build/characters/anims/barber_rig.json",
+   "kind": "world_sprite",
+   "cell": [
+    80,
+    160
+   ],
+   "frames": 10,
+   "sequences": [
+    [
+     0,
+     2
+    ]
+   ],
+   "baseline": true,
+   "outline": true,
+   "max_bbox_jump": 2,
+   "note": "combat key frames: idle 0, idle 1, ready, hit, dodge, guard, last breath, death 0, death 1, victory"
+  },
+  {
+   "path": "game/assets/art/characters/barber_r1_rig.png",
+   "json": "game/assets/art/characters/barber_r1_rig.json",
+   "source": "art/build/characters/anims/barber_r1_rig.png",
+   "source_json": "art/build/characters/anims/barber_r1_rig.json",
+   "kind": "world_sprite",
+   "cell": [
+    80,
+    160
+   ],
+   "frames": 10,
+   "sequences": [
+    [
+     0,
+     2
+    ]
+   ],
+   "baseline": true,
+   "outline": true,
+   "max_bbox_jump": 2,
+   "note": "combat key frames: idle 0, idle 1, ready, hit, dodge, guard, last breath, death 0, death 1, victory"
+  },
+  {
+   "path": "game/assets/art/characters/barber_r2_rig.png",
+   "json": "game/assets/art/characters/barber_r2_rig.json",
+   "source": "art/build/characters/anims/barber_r2_rig.png",
+   "source_json": "art/build/characters/anims/barber_r2_rig.json",
+   "kind": "world_sprite",
+   "cell": [
+    80,
+    160
+   ],
+   "frames": 10,
+   "sequences": [
+    [
+     0,
+     2
+    ]
+   ],
+   "baseline": true,
+   "outline": true,
+   "max_bbox_jump": 2,
+   "note": "combat key frames: idle 0, idle 1, ready, hit, dodge, guard, last breath, death 0, death 1, victory"
+  },
+  {
+   "path": "game/assets/art/characters/dustreader_rig.png",
+   "json": "game/assets/art/characters/dustreader_rig.json",
+   "source": "art/build/characters/anims/dustreader_rig.png",
+   "source_json": "art/build/characters/anims/dustreader_rig.json",
+   "kind": "world_sprite",
+   "cell": [
+    80,
+    160
+   ],
+   "frames": 10,
+   "sequences": [
+    [
+     0,
+     2
+    ]
+   ],
+   "baseline": true,
+   "outline": true,
+   "max_bbox_jump": 2,
+   "note": "combat key frames: idle 0, idle 1, ready, hit, dodge, guard, last breath, death 0, death 1, victory"
+  },
+  {
+   "path": "game/assets/art/characters/dustreader_r1_rig.png",
+   "json": "game/assets/art/characters/dustreader_r1_rig.json",
+   "source": "art/build/characters/anims/dustreader_r1_rig.png",
+   "source_json": "art/build/characters/anims/dustreader_r1_rig.json",
+   "kind": "world_sprite",
+   "cell": [
+    80,
+    160
+   ],
+   "frames": 10,
+   "sequences": [
+    [
+     0,
+     2
+    ]
+   ],
+   "baseline": true,
+   "outline": true,
+   "max_bbox_jump": 2,
+   "note": "combat key frames: idle 0, idle 1, ready, hit, dodge, guard, last breath, death 0, death 1, victory"
+  },
+  {
+   "path": "game/assets/art/characters/dustreader_r2_rig.png",
+   "json": "game/assets/art/characters/dustreader_r2_rig.json",
+   "source": "art/build/characters/anims/dustreader_r2_rig.png",
+   "source_json": "art/build/characters/anims/dustreader_r2_rig.json",
+   "kind": "world_sprite",
+   "cell": [
+    80,
+    160
+   ],
+   "frames": 10,
+   "sequences": [
+    [
+     0,
+     2
+    ]
+   ],
+   "baseline": true,
+   "outline": true,
+   "max_bbox_jump": 2,
+   "note": "combat key frames: idle 0, idle 1, ready, hit, dodge, guard, last breath, death 0, death 1, victory"
+  },
+  {
+   "path": "game/assets/art/characters/priestess_rig.png",
+   "json": "game/assets/art/characters/priestess_rig.json",
+   "source": "art/build/characters/anims/priestess_rig.png",
+   "source_json": "art/build/characters/anims/priestess_rig.json",
+   "kind": "world_sprite",
+   "cell": [
+    80,
+    160
+   ],
+   "frames": 10,
+   "sequences": [
+    [
+     0,
+     2
+    ]
+   ],
+   "baseline": true,
+   "outline": true,
+   "max_bbox_jump": 2,
+   "note": "combat key frames: idle 0, idle 1, ready, hit, dodge, guard, last breath, death 0, death 1, victory"
+  },
+  {
+   "path": "game/assets/art/characters/priestess_r1_rig.png",
+   "json": "game/assets/art/characters/priestess_r1_rig.json",
+   "source": "art/build/characters/anims/priestess_r1_rig.png",
+   "source_json": "art/build/characters/anims/priestess_r1_rig.json",
+   "kind": "world_sprite",
+   "cell": [
+    80,
+    160
+   ],
+   "frames": 10,
+   "sequences": [
+    [
+     0,
+     2
+    ]
+   ],
+   "baseline": true,
+   "outline": true,
+   "max_bbox_jump": 2,
+   "note": "combat key frames: idle 0, idle 1, ready, hit, dodge, guard, last breath, death 0, death 1, victory"
+  },
+  {
+   "path": "game/assets/art/characters/priestess_r2_rig.png",
+   "json": "game/assets/art/characters/priestess_r2_rig.json",
+   "source": "art/build/characters/anims/priestess_r2_rig.png",
+   "source_json": "art/build/characters/anims/priestess_r2_rig.json",
+   "kind": "world_sprite",
+   "cell": [
+    80,
+    160
+   ],
+   "frames": 10,
+   "sequences": [
+    [
+     0,
+     2
+    ]
+   ],
+   "baseline": true,
+   "outline": true,
+   "max_bbox_jump": 2,
+   "note": "combat key frames: idle 0, idle 1, ready, hit, dodge, guard, last breath, death 0, death 1, victory"
   }
  ]
 }
