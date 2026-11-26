@@ -60,11 +60,16 @@ def check(package, output):
             GROUP BY a.id HAVING a.balance <> coalesce(sum(e.amount), 0)
             UNION ALL SELECT transaction_id FROM ledger_entries GROUP BY transaction_id HAVING sum(amount) <> 0) d""")),
     }
+    # #112 AC 1: every telemetry metric (LIVE_OPERATIONS §6) computed on this staging data.
+    queries = (ROOT / 'server/service/src/main/resources/telemetry/metrics.sql').read_text(encoding='utf-8').split('-- name: ')[1:]
+    metrics = {name.strip(): sql(body.replace(':since', "'-infinity'").replace(':until', "'infinity'"))
+               for name, body in (q.split('\n', 1) for q in queries)}
+    database['telemetry'] = metrics
     print('CLIENT  ', json.dumps(client))
     print('DATABASE', json.dumps(database))
     ok = (len(expeditions) == 3 and database['endings'] == client['endings'] and database['deaths'] == client['deaths']
           and database['dust'] == client['dust'] and database['discrepancies'] == 0 and client['deaths'] > 0
-          and database['burns'] > 0 and any(ending.endswith('_extraction') for ending in client['endings']))
+          and database['burns'] > 0 and metrics.get('expeditions') == '3' and any(ending.endswith('_extraction') for ending in client['endings']))
     (output / 'summary.json').write_text(json.dumps({'client': client, 'database': database, 'expeditions': expeditions},
                                                     indent=2) + '\n', encoding='utf-8')
     print('PASS online loop: 3 expeditions, database matches the client' if ok else 'FAIL online loop: mismatch')

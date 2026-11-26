@@ -52,6 +52,11 @@ class SettlementTest {
                 jdbc.sql("SELECT count(*)::text FROM audit_log WHERE actor_account_id = ? AND action = 'expedition.settled'").param(account).query(String.class).single());
     }
 
+    private long outcomes(long account) {
+        return jdbc.sql("SELECT count(*) FROM telemetry_events WHERE account_id = ? AND event = 'expedition_outcome'")
+                .param(account).query(Long.class).single();
+    }
+
     /** A reply whose view carries a GDD §9 receipt, in the authority's receipt shape. */
     private static Map<String, Object> reply(String expedition, String ending, int dust, int deaths, int burns) {
         List<Object> dead = new java.util.ArrayList<>();
@@ -148,6 +153,7 @@ class SettlementTest {
         assertEquals(500, crashed.statusCode());
         assertEquals("internal_error", (String) read(crashed, "$.code"));
         assertEquals("| 0 | 0 | 0 | 0", state(account).trim());
+        assertEquals(0, outcomes(account), "telemetry rolls back with the command (#112)");
         settlements.faults = s -> { };
 
         HttpResponse<String> settled = api.post("/expeditions/run/commands", "{\"seq\":2,\"command\":" + retreat + "}", "Authorization", auth);
@@ -158,6 +164,7 @@ class SettlementTest {
         assertEquals(settled.body(), api.post("/expeditions/run/commands", "{\"seq\":2,\"command\":" + retreat + "}",
                 "Authorization", auth).body(), "a duplicate delivery returns the stored reply");
         assertEquals(after, state(account), "and settles nothing more");
+        assertEquals(1, outcomes(account), "the outcome event is recorded once");
         assertEquals(1, jdbc.sql("SELECT count(*) FROM settlements WHERE account_id = ?").param(account).query(Long.class).single());
     }
 
