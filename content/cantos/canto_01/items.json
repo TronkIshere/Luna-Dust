@@ -1,0 +1,340 @@
+{
+ "format": "canto1-items-v1",
+ "items": [
+  {
+   "id": "canto1:knight_longsword",
+   "slot": "weapon",
+   "rarity": "common",
+   "tradeable": true,
+   "name": "canto1:item.knight_longsword.name",
+   "lore": "canto1:item.knight_longsword.lore",
+   "classes": [
+    "canto1:knight"
+   ],
+   "damage": [
+    6,
+    11
+   ],
+   "crit": 3,
+   "replaces": [
+    "knight_sword"
+   ]
+  },
+  {
+   "id": "canto1:rogue_paired_knives",
+   "slot": "weapon",
+   "rarity": "common",
+   "tradeable": true,
+   "name": "canto1:item.rogue_paired_knives.name",
+   "lore": "canto1:item.rogue_paired_knives.lore",
+   "classes": [
+    "canto1:rogue"
+   ],
+   "damage": [
+    4,
+    8
+   ],
+   "accuracy": 5,
+   "crit": 6,
+   "speed": 1,
+   "replaces": [
+    "rogue_daggers"
+   ]
+  },
+  {
+   "id": "canto1:barber_bone_saw",
+   "slot": "weapon",
+   "rarity": "common",
+   "tradeable": true,
+   "name": "canto1:item.barber_bone_saw.name",
+   "lore": "canto1:item.barber_bone_saw.lore",
+   "classes": [
+    "canto1:barber_surgeon"
+   ],
+   "damage": [
+    4,
+    7
+   ],
+   "crit": 3,
+   "replaces": [
+    "barber_saw"
+   ]
+  },
+  {
+   "id": "canto1:dustreader_dust_lens",
+   "slot": "weapon",
+   "rarity": "common",
+   "tradeable": true,
+   "name": "canto1:item.dustreader_dust_lens.name",
+   "lore": "canto1:item.dustreader_dust_lens.lore",
+   "classes": [
+    "canto1:dustreader"
+   ],
+   "damage": [
+    3,
+    6
+   ],
+   "crit": 2,
+   "replaces": [
+    "dust_censer"
+   ]
+  },
+  {
+   "id": "canto1:priestess_holy_rod",
+   "slot": "weapon",
+   "rarity": "common",
+   "tradeable": true,
+   "name": "canto1:item.priestess_holy_rod.name",
+   "lore": "canto1:item.priestess_holy_rod.lore",
+   "classes": [
+    "canto1:priestess"
+   ],
+   "damage": [
+    3,
+    5
+   ],
+   "accuracy": 3
+  },
+  {
+   "id": "canto1:rusted_sword",
+   "slot": "weapon",
+   "rarity": "common",
+   "tradeable": false,
+   "name": "canto1:item.rusted_sword.name",
+   "lore": "canto1:item.rusted_sword.lore",
+   "classes": [
+    "canto1:awakened"
+   ],
+   "damage": [
+    4,
+    6
+   ]
+  },
+  {
+   "id": "canto1:temple_plate",
+   "slot": "armour",
+   "rarity": "common",
+   "tradeable": true,
+   "name": "canto1:item.temple_plate.name",
+   "lore": "canto1:item.temple_plate.lore",
+   "classes": [
+    "canto1:knight"
+   ],
+   "protection": 20,
+   "replaces": [
+    "knight_mail"
+   ]
+  },
+  {
+   "id": "canto1:patched_leathers",
+   "slot": "armour",
+   "rarity": "common",
+   "tradeable": true,
+   "name": "canto1:item.patched_leathers.name",
+   "lore": "canto1:item.patched_leathers.lore",
+   "classes": [
+    "canto1:rogue",
+    "canto1:barber_surgeon"
+   ],
+   "protection": 5,
+   "dodge": 10,
+   "replaces": [
+    "rogue_leathers",
+    "barber_apron"
+   ]
+  },
+  {
+   "id": "canto1:pilgrim_robe",
+   "slot": "armour",
+   "rarity": "common",
+   "tradeable": true,
+   "name": "canto1:item.pilgrim_robe.name",
+   "lore": "canto1:item.pilgrim_robe.lore",
+   "classes": [
+    "canto1:dustreader",
+    "canto1:priestess"
+   ],
+   "dodge": 10,
+   "replaces": [
+    "dust_robes"
+   ]
+  },
+  {
+   "id": "canto1:holed_plate",
+   "slot": "armour",
+   "rarity": "common",
+   "tradeable": false,
+   "name": "canto1:item.holed_plate.name",
+   "lore": "canto1:item.holed_plate.lore",
+   "classes": [
+    "canto1:awakened"
+   ],
+   "protection": 2
+  },
+  {
+   "id": "canto1:broken_rosary",
+   "slot": "trinket",
+   "rarity": "story",
+   "tradeable": false,
+   "name": "canto1:item.broken_rosary.name",
+   "lore": "canto1:item.broken_rosary.lore",
+   "classes": []
+  },
+  {
+   "id": "canto1:tide_eye_tooth_charm",
+   "slot": "trinket",
+   "rarity": "uncommon",
+   "tradeable": true,
+   "name": "canto1:item.tide_eye_tooth_charm.name",
+   "lore": "canto1:item.tide_eye_tooth_charm.lore",
+   "classes": [],
+   "crit": 4,
+   "accuracy": 2
+  },
+  {
+   "id": "canto1:lamp_keepers_wick",
+   "slot": "trinket",
+   "rarity": "uncommon",
+   "tradeable": true,
+   "name": "canto1:item.lamp_keepers_wick.name",
+   "lore": "canto1:item.lamp_keepers_wick.lore",
+   "classes": [],
+   "accuracy": 4,
+   "stress_percent": 3
+  },
+  {
+   "id": "canto1:shell_scale_ward",
+   "slot": "trinket",
+   "rarity": "uncommon",
+   "tradeable": true,
+   "name": "canto1:item.shell_scale_ward.name",
+   "lore": "canto1:item.shell_scale_ward.lore",
+   "classes": [],
+   "protection": 5,
+   "speed": -1
+  },
+  {
+   "id": "canto1:clean_bandage",
+   "slot": "consumable",
+   "rarity": "common",
+   "tradeable": false,
+   "name": "canto1:item.clean_bandage.name",
+   "lore": "canto1:item.clean_bandage.lore",
+   "use": {
+    "heal": 6,
+    "clears": [
+     "bleed"
+    ],
+    "in_combat": true
+   }
+  },
+  {
+   "id": "canto1:hard_bread",
+   "slot": "consumable",
+   "rarity": "common",
+   "tradeable": false,
+   "name": "canto1:item.hard_bread.name",
+   "lore": "canto1:item.hard_bread.lore",
+   "use": {
+    "heal": 4,
+    "in_combat": false
+   }
+  },
+  {
+   "id": "canto1:murky_water",
+   "slot": "consumable",
+   "rarity": "common",
+   "tradeable": false,
+   "name": "canto1:item.murky_water.name",
+   "lore": "canto1:item.murky_water.lore",
+   "use": {
+    "heal": 3,
+    "in_combat": true
+   }
+  },
+  {
+   "id": "canto1:lantern_oil",
+   "slot": "consumable",
+   "rarity": "common",
+   "tradeable": false,
+   "name": "canto1:item.lantern_oil.name",
+   "lore": "canto1:item.lantern_oil.lore",
+   "use": {
+    "light": 25,
+    "in_combat": true
+   }
+  },
+  {
+   "id": "canto1:bitter_herbs",
+   "slot": "consumable",
+   "rarity": "common",
+   "tradeable": false,
+   "name": "canto1:item.bitter_herbs.name",
+   "lore": "canto1:item.bitter_herbs.lore",
+   "use": {
+    "stress": -5,
+    "in_combat": false
+   }
+  },
+  {
+   "id": "canto1:empty_vial",
+   "slot": "story",
+   "rarity": "story",
+   "tradeable": false,
+   "name": "canto1:item.empty_vial.name",
+   "lore": "canto1:item.empty_vial.lore"
+  },
+  {
+   "id": "canto1:full_dust_vial",
+   "slot": "story",
+   "rarity": "story",
+   "tradeable": false,
+   "name": "canto1:item.full_dust_vial.name",
+   "lore": "canto1:item.full_dust_vial.lore"
+  },
+  {
+   "id": "canto1:remembering_armour_shard",
+   "slot": "story",
+   "rarity": "story",
+   "tradeable": false,
+   "name": "canto1:item.remembering_armour_shard.name",
+   "lore": "canto1:item.remembering_armour_shard.lore",
+   "lore_variant": {
+    "flag": "canto1:moonwatch_beast_defeated",
+    "lore": "canto1:item.remembering_armour_shard.lore_dimmed"
+   }
+  },
+  {
+   "id": "canto1:temple_badge",
+   "slot": "story",
+   "rarity": "story",
+   "tradeable": false,
+   "name": "canto1:item.temple_badge.name",
+   "lore": "canto1:item.temple_badge.lore"
+  },
+  {
+   "id": "canto1:debt_note",
+   "slot": "story",
+   "rarity": "story",
+   "tradeable": false,
+   "name": "canto1:item.debt_note.name",
+   "lore": "canto1:item.debt_note.lore"
+  },
+  {
+   "id": "canto1:dust_shard",
+   "slot": "material",
+   "rarity": "common",
+   "tradeable": false,
+   "name": "canto1:item.dust_shard.name",
+   "lore": "canto1:item.dust_shard.lore"
+  },
+  {
+   "id": "canto1:dust_root_seed",
+   "slot": "material",
+   "rarity": "common",
+   "tradeable": false,
+   "name": "canto1:item.dust_root_seed.name",
+   "lore": "canto1:item.dust_root_seed.lore"
+  }
+ ]
+}

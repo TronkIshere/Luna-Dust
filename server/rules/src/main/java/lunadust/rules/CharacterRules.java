@@ -401,14 +401,14 @@ public final class CharacterRules {
             statuses, displacement);
     }
 
-    private static Modifiers modifiers(Map<?, ?> value) {
+    static Modifiers modifiers(Map<?, ?> value) {
         return new Modifiers(optionalInt(value, "accuracy", -100, 100), optionalInt(value, "crit", -100, 100),
             optionalInt(value, "protection", -100, 100), optionalInt(value, "dodge", -100, 100),
             optionalInt(value, "speed", -100, 100), optionalInt(value, "deathblow", -100, 100),
             optionalInt(value, "stress_percent", -100, 100));
     }
 
-    private static Set<String> withModifiers(Set<String> more) {
+    static Set<String> withModifiers(Set<String> more) {
         var combined = new HashSet<>(Set.of("accuracy", "crit", "protection", "dodge", "speed", "deathblow", "stress_percent"));
         combined.addAll(more);
         return combined;

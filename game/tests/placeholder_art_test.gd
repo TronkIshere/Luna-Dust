@@ -94,6 +94,35 @@ func _items() -> void:
 	check(PlaceholderArt.item_icon("canto1:missing") == null, "an unmapped item has no icon (text only)")
 	hud.queue_free()
 	queue.queue_free()
+	await _pack_grid()
+
+
+## #289: every item of the canto1 pack resolves through PlaceholderArt and shows in the exploration pack grid.
+func _pack_grid() -> void:
+	var pack_file := ProjectSettings.globalize_path("res://").path_join("../content/cantos/canto_01/items.json")
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(pack_file))
+	var ids: Array = [] if not parsed is Dictionary else parsed["items"].map(func(item: Dictionary) -> String: return item["id"])
+	check(ids.size() >= 20 and ids.all(func(id: String) -> bool: return id.begins_with("canto1:")), "the canto1 pack lists its items")
+	var hud := preload("res://scenes/ui/exploration_hud.tscn").instantiate() as ExplorationHud
+	root.add_child(hud)
+	await process_frame
+	var slots := hud.get_node("%PackSlots") as GridContainer
+	for start in range(0, ids.size(), 16):  # the pack holds 16 slots, so show the items in pages
+		var page := ids.slice(start, start + 16)
+		var view := {"type": "exploration", "room_id": "room_1", "light": 86, "exits": [], "expedition": {
+			"room_template": "hall", "feature": "none", "light_band": "bright", "actions": [],
+			"hunger": {"rooms_until_meal": 3, "rations_required": 1}, "party": [{"id": "hero", "max_hp": 9, "hp": 9, "stress": 0}],
+			"pack": page.map(func(id: String) -> Dictionary: return {"id": id, "kind": "found_loot"}),
+			"map": [{"room_id": "room_1", "visited": true, "x": 0, "y": 0}]}}
+		check(hud.present(view) == OK, "the exploration HUD accepts a pack of canto1 items from %d" % start)
+		for i in page.size():
+			var icon := PlaceholderArt.item_icon(page[i]) as AtlasTexture
+			var shown := (slots.get_child(i) as Button).icon as AtlasTexture
+			var ok: bool = icon != null and icon.get_size() == Vector2(32, 32) and shown != null and shown.region == icon.region
+			check(ok, "%s: pack item resolves to its slot icon in the exploration pack grid" % page[i])
+			if ok:
+				print("PASS %s pack_grid frame=%d" % [page[i], int(icon.region.position.x) / 32])
+	hud.queue_free()
 
 
 func check(passed: bool, description: String) -> void:

@@ -4,10 +4,10 @@
 
 ## How to read this spec
 
-- **IDs.** One section per item, headed by its content ID. The roster is **spec-first** (D-51): the 24 first-stage items of `docs/CANTO_I_PRODUCTION_SPEC.md` §6 plus the prologue gear ITM_001 and ITM_002 (`docs/canon/CANTO_I_PLAN.md` §1 scope), named `canto1:<snake_case>`. The Lore Bible ITM number is kept in its own field. #289 `P6-RL-03` reconciles these IDs with the pack; `scripts/ci/check_art_specs.py` keeps this file and `game/assets/art/items/item_art.json` in step.
+- **IDs.** One section per item, headed by its content ID. The roster is **spec-first** (D-51): the 24 first-stage items of `docs/CANTO_I_PRODUCTION_SPEC.md` §6 plus the prologue gear ITM_001 and ITM_002 (`docs/canon/CANTO_I_PLAN.md` §1 scope), named `canto1:<snake_case>`. The Lore Bible ITM number is kept in its own field. #289 `P6-RL-03` reconciled these IDs with the pack (`content/cantos/canto_01/items.json`, no ID changes); `scripts/ci/check_art_specs.py` keeps this file and `game/assets/art/items/item_art.json` in step.
 - **Sizes (density D-52).** Icons are 32×32 world px in the pack grid and 96×96 world px in the inspect panel (spec §4.5). They are **authored at 2× (64×64 art px)**: the grid shows the 2× source scaled to 32×32 on the detail layer, the inspect panel scales the same source to 96×96, so the inspect view shows real detail, not enlarged pixels. The "Inspect view" field names the detail that must read there. Light from the upper left; outline 1 px `#060707`; palette hexes only.
 - **Rarity** follows spec §4.4: the glyph sits on the slot frame, so the icon itself only gets the treatment named.
-- **Lore text** is the team's (C-12): the EN/VI string IDs come with #289. Quoted Lore Bible flavour lines guide the inspect detail.
+- **Lore text** is the team's (C-12): each "Lore ID" field names the EN/VI string ID (`game/i18n/canto1.{en,vi}.json`, #289). Quoted Lore Bible flavour lines guide the inspect detail.
 - **Generation group** (P6.5 plan §6a): every item icon is one cell of `icons_items`.
 
 ## Batch (Phase 6.5, D-52)
@@ -38,8 +38,8 @@
 |---|---|
 | Name (EN / VI) | Knight longsword / Trường kiếm hiệp sĩ |
 | Slot | weapon |
-| Lore ID | none (new, spec §6) |
-| Effect | Knight starter weapon (stats set by #289) |
+| Lore ID | none (new, spec §6); text `canto1:item.knight_longsword.lore` |
+| Effect | Knight starter weapon — damage 6–11, crit +3 (knight) |
 | Subject | a straight temple longsword |
 | Silhouette | long diagonal blade, cross guard, leather grip, round pommel |
 | Materials | iron blade, oak and leather grip, iron guard |
@@ -57,8 +57,8 @@
 |---|---|
 | Name (EN / VI) | Rogue paired knives / Cặp dao đôi |
 | Slot | weapon |
-| Lore ID | none (new, spec §6) |
-| Effect | Rogue starter weapon (stats set by #289) |
+| Lore ID | none (new, spec §6); text `canto1:item.rogue_paired_knives.lore` |
+| Effect | Rogue starter weapon — damage 4–8, accuracy +5, crit +6, speed +1 (rogue) |
 | Subject | two short knives crossed |
 | Silhouette | two small blades in an X, reverse-grip handles down |
 | Materials | steel blades, wrapped leather handles |
@@ -76,8 +76,8 @@
 |---|---|
 | Name (EN / VI) | Barber-Surgeon bone saw / Cưa xương |
 | Slot | weapon |
-| Lore ID | none (new, spec §6) |
-| Effect | Barber-Surgeon starter weapon (stats set by #289) |
+| Lore ID | none (new, spec §6); text `canto1:item.barber_bone_saw.lore` |
+| Effect | Barber-Surgeon starter weapon — damage 4–7, crit +3 (barber_surgeon) |
 | Subject | a short toothed surgeon saw |
 | Silhouette | squat saw blade with a visible tooth line, handle lower left |
 | Materials | steel blade, brass-fitted wooden handle |
@@ -95,8 +95,8 @@
 |---|---|
 | Name (EN / VI) | Dustreader dust lens / Thấu kính bụi |
 | Slot | weapon |
-| Lore ID | none (new, spec §6) |
-| Effect | Dustreader starter weapon, a focus (stats set by #289) |
+| Lore ID | none (new, spec §6); text `canto1:item.dustreader_dust_lens.lore` |
+| Effect | Dustreader starter weapon, a focus — damage 3–6, crit +2 (dustreader) |
 | Subject | a round lens in a worn rim |
 | Silhouette | circle lens with a short handle, faint glow inside |
 | Materials | ground crystal, leather-bound brass rim |
@@ -114,8 +114,8 @@
 |---|---|
 | Name (EN / VI) | Priestess holy rod / Cần thánh |
 | Slot | weapon |
-| Lore ID | none (new, spec §6) |
-| Effect | Priestess starter weapon (stats set by #289) |
+| Lore ID | none (new, spec §6); text `canto1:item.priestess_holy_rod.lore` |
+| Effect | Priestess starter weapon — damage 3–5, accuracy +3 (priestess) |
 | Subject | an upright rod with a cross-shaped head |
 | Silhouette | vertical rod, small cross head, wrapped grip |
 | Materials | pale wood, iron head, cloth wrap |
@@ -133,7 +133,7 @@
 |---|---|
 | Name (EN / VI) | Rusted sword / Thanh kiếm gỉ |
 | Slot | weapon |
-| Lore ID | ITM_001 |
+| Lore ID | ITM_001; text `canto1:item.rusted_sword.lore` |
 | Effect | Damage 4–6; the Awakened's prologue weapon |
 | Subject | a rusted longsword in a rotten scabbard |
 | Silhouette | diagonal blade half out of a scabbard |
@@ -154,8 +154,8 @@
 |---|---|
 | Name (EN / VI) | Temple plate / Giáp đền |
 | Slot | armour |
-| Lore ID | none (new, spec §6) |
-| Effect | Heavy armour (stats set by #289) |
+| Lore ID | none (new, spec §6); text `canto1:item.temple_plate.lore` |
+| Effect | Heavy armour — protection +20 (knight) |
 | Subject | a temple breastplate with a surcoat edge |
 | Silhouette | broad breastplate, pauldrons, cloth hem below |
 | Materials | plate iron, wool surcoat |
@@ -173,8 +173,8 @@
 |---|---|
 | Name (EN / VI) | Patched leathers / Giáp da vá |
 | Slot | armour |
-| Lore ID | none (new, spec §6) |
-| Effect | Light armour (stats set by #289) |
+| Lore ID | none (new, spec §6); text `canto1:item.patched_leathers.lore` |
+| Effect | Light armour — protection +5, dodge +10 (rogue, barber_surgeon) |
 | Subject | a patched leather jerkin |
 | Silhouette | fitted jerkin with mismatched patches and a scarf |
 | Materials | boiled leather, stitched patches |
@@ -192,8 +192,8 @@
 |---|---|
 | Name (EN / VI) | Pilgrim robe / Áo choàng hành hương |
 | Slot | armour |
-| Lore ID | none (new, spec §6) |
-| Effect | Cloth armour (stats set by #289) |
+| Lore ID | none (new, spec §6); text `canto1:item.pilgrim_robe.lore` |
+| Effect | Cloth armour — dodge +10 (dustreader, priestess) |
 | Subject | a hooded pilgrim robe |
 | Silhouette | long robe with a hood and a rope belt |
 | Materials | wool robe, hemp rope |
@@ -211,7 +211,7 @@
 |---|---|
 | Name (EN / VI) | Holed plate / Giáp thủng |
 | Slot | armour |
-| Lore ID | ITM_002 |
+| Lore ID | ITM_002; text `canto1:item.holed_plate.lore` |
 | Effect | Armour 2; the Awakened's prologue armour (worn) |
 | Subject | a breastplate with a hole, one pauldron missing |
 | Silhouette | breastplate with one pauldron and a hole in the plate |
@@ -232,7 +232,7 @@
 |---|---|
 | Name (EN / VI) | Broken rosary / Chuỗi hạt gãy |
 | Slot | trinket |
-| Lore ID | ITM_008 |
+| Lore ID | ITM_008; text `canto1:item.broken_rosary.lore` |
 | Effect | Lore item, no effect |
 | Subject | a snapped string of green stone beads |
 | Silhouette | loose loop of beads, broken at one end |
@@ -251,8 +251,8 @@
 |---|---|
 | Name (EN / VI) | Tide-Eye tooth charm / Bùa răng Mắt Triều |
 | Slot | trinket |
-| Lore ID | absorbs ITM_011 (D-48) |
-| Effect | Trinket (effect set by #289) |
+| Lore ID | absorbs ITM_011 (D-48); text `canto1:item.tide_eye_tooth_charm.lore` |
+| Effect | Trinket — accuracy +2, crit +4 (any class) |
 | Subject | a small hooked tooth on a cord |
 | Silhouette | curved tooth hanging from a loop |
 | Materials | tooth, sinew cord |
@@ -270,8 +270,8 @@
 |---|---|
 | Name (EN / VI) | Lamp-Keeper's wick / Bấc Người Giữ Đèn |
 | Slot | trinket |
-| Lore ID | none (new, spec §6) |
-| Effect | Trinket, light-themed (effect set by #289) |
+| Lore ID | none (new, spec §6); text `canto1:item.lamp_keepers_wick.lore` |
+| Effect | Trinket, light-themed — accuracy +4, stress taken % +3 (any class) |
 | Subject | a burnt wick in a tiny iron cage |
 | Silhouette | small cage with a curled wick inside |
 | Materials | iron cage, charred wick |
@@ -289,8 +289,8 @@
 |---|---|
 | Name (EN / VI) | Shell-scale ward / Bùa vảy ốc |
 | Slot | trinket |
-| Lore ID | none (new, spec §6) |
-| Effect | Trinket, defensive (effect set by #289) |
+| Lore ID | none (new, spec §6); text `canto1:item.shell_scale_ward.lore` |
+| Effect | Trinket, defensive — protection +5, speed -1 (any class) |
 | Subject | a spiral shell plate on a thong |
 | Silhouette | round spiral plate with a hole for the cord |
 | Materials | shell, leather thong |
@@ -310,7 +310,7 @@
 |---|---|
 | Name (EN / VI) | Clean bandage / Băng vải sạch |
 | Slot | consumable |
-| Lore ID | ITM_006 |
+| Lore ID | ITM_006; text `canto1:item.clean_bandage.lore` |
 | Effect | Heal 6, clears Bleed |
 | Subject | a rolled white bandage |
 | Silhouette | tight roll with a loose tail |
@@ -329,7 +329,7 @@
 |---|---|
 | Name (EN / VI) | Hard bread / Bánh cứng |
 | Slot | consumable |
-| Lore ID | ITM_004 |
+| Lore ID | ITM_004; text `canto1:item.hard_bread.lore` |
 | Effect | Heal 4 out of combat |
 | Subject | a stone-hard loaf |
 | Silhouette | round loaf with cracked crust |
@@ -348,7 +348,7 @@
 |---|---|
 | Name (EN / VI) | Murky water / Nước đục |
 | Slot | consumable |
-| Lore ID | ITM_005 |
+| Lore ID | ITM_005; text `canto1:item.murky_water.lore` |
 | Effect | Heal 3 |
 | Subject | a stoppered flask of cloudy water |
 | Silhouette | small round flask with a cork |
@@ -367,7 +367,7 @@
 |---|---|
 | Name (EN / VI) | Lantern oil / Dầu đèn |
 | Slot | consumable |
-| Lore ID | none (new, spec §6) |
+| Lore ID | none (new, spec §6); text `canto1:item.lantern_oil.lore` |
 | Effect | Refuels the lantern; denies the Root-Mother's root bed (CANTO_I_PLAN §6.1) |
 | Subject | a small oil can with a spout |
 | Silhouette | squat can, long spout, drip |
@@ -386,8 +386,8 @@
 |---|---|
 | Name (EN / VI) | Bitter herbs / Thảo dược đắng |
 | Slot | consumable |
-| Lore ID | none (new, spec §6) |
-| Effect | Consumable (effect set by #289) |
+| Lore ID | none (new, spec §6); text `canto1:item.bitter_herbs.lore` |
+| Effect | Consumable — stress -5, out of combat |
 | Subject | a tied bundle of dried herbs |
 | Silhouette | small bundle bound with string |
 | Materials | dried leaves, string |
@@ -407,7 +407,7 @@
 |---|---|
 | Name (EN / VI) | Empty vial / Lọ nhỏ rỗng |
 | Slot | story |
-| Lore ID | ITM_003 |
+| Lore ID | ITM_003; text `canto1:item.empty_vial.lore` |
 | Effect | Holds 1 dust mote to light the fire |
 | Subject | a small empty glass vial |
 | Silhouette | slim vial with a stopper |
@@ -426,7 +426,7 @@
 |---|---|
 | Name (EN / VI) | Full dust vial / Lọ bụi đầy |
 | Slot | story |
-| Lore ID | ITM_014 |
+| Lore ID | ITM_014; text `canto1:item.full_dust_vial.lore` |
 | Effect | Lights the guild-hall hearth |
 | Subject | the vial full of glowing dust |
 | Silhouette | same slim vial, glowing contents |
@@ -445,7 +445,7 @@
 |---|---|
 | Name (EN / VI) | Remembering armour shard / Mảnh giáp nhớ |
 | Slot | story |
-| Lore ID | ITM_007 |
+| Lore ID | ITM_007; text `canto1:item.remembering_armour_shard.lore` (variant `canto1:item.remembering_armour_shard.lore_dimmed` once `canto1:moonwatch_beast_defeated` is set) |
 | Effect | Opens the Z1b hatch; its text changes with nearby Luna Dust |
 | Subject | a jagged armour fragment glowing faintly |
 | Silhouette | irregular plate shard with an engraved edge |
@@ -464,7 +464,7 @@
 |---|---|
 | Name (EN / VI) | Temple badge / Huy hiệu dòng đền |
 | Slot | story |
-| Lore ID | ITM_009 |
+| Lore ID | ITM_009; text `canto1:item.temple_badge.lore` |
 | Effect | Opens the oath journal entry |
 | Subject | a temple-order badge on a strap |
 | Silhouette | round badge with a mark, short strap |
@@ -483,7 +483,7 @@
 |---|---|
 | Name (EN / VI) | Debt note / Giấy ghi nợ |
 | Slot | story |
-| Lore ID | ITM_015 |
+| Lore ID | ITM_015; text `canto1:item.debt_note.lore` |
 | Effect | Owes the merchant one vial of dust (the first economic motive) |
 | Subject | a folded note with a ledger seal |
 | Silhouette | folded paper with neat lines and a wax dot |
@@ -504,7 +504,7 @@
 |---|---|
 | Name (EN / VI) | Dust shard / Mảnh bụi mặt trăng |
 | Slot | material |
-| Lore ID | ITM_013 |
+| Lore ID | ITM_013; text `canto1:item.dust_shard.lore` |
 | Effect | Currency and material, value by purity |
 | Subject | a glowing moon-dust crystal shard |
 | Silhouette | narrow diamond shard |
@@ -523,7 +523,7 @@
 |---|---|
 | Name (EN / VI) | Dust-Root seed / Hạt Rễ Bụi |
 | Slot | material |
-| Lore ID | ITM_012 |
+| Lore ID | ITM_012; text `canto1:item.dust_root_seed.lore` |
 | Effect | Crafting material (later) |
 | Subject | a knotted seed with tiny crystal buds |
 | Silhouette | small rounded seed with root threads |
