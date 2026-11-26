@@ -5,9 +5,15 @@ extends RefCounted
 
 const SKILL_MAP := "res://assets/art/skills/skill_art.json"
 const SKILL_ICONS := "res://assets/art/skills/skill_icons.png"
+const ENEMY_MAP := "res://assets/art/enemies/enemy_art.json"
+const ENEMY_ART := "res://assets/art/enemies/"
 const RIG_READY_FRAME := 2  # #293 rig frame order: idle_0, idle_1, ready, ...
+# sheet frame order: combat idle_0, idle_1, attack, hit, death; map idle_0, idle_1, step, lunge
+const COMBAT_ANIMS := {"idle": [0, 1], "attack": [2], "hit": [3], "death": [4], "stress": [3]}
+const MAP_ANIMS := {"idle": [0, 1], "attack": [3]}
 
 static var _maps := {}
+static var _frames := {}
 
 
 static func skill_ids() -> Array:
@@ -16,24 +22,62 @@ static func skill_ids() -> Array:
 
 ## The skill's type icon (32x32), or null for an unmapped ID.
 static func skill_icon(id: String) -> Texture2D:
-	var entry: Dictionary = _map(SKILL_MAP).get("skills", {}).get(id, {})
-	if entry.is_empty():
-		return null
-	return _cell(load(SKILL_ICONS), _map(SKILL_MAP)["types"].find(entry["type"]), Vector2i(32, 32))
+	var entry := _entry(SKILL_MAP, "skills", id)
+	return null if entry.is_empty() else _cell(load(SKILL_ICONS), _map(SKILL_MAP)["types"].find(entry["type"]), Vector2i(32, 32))
 
 
 ## The caster pose: the owner's own rig "ready" frame (80x160).
 static func skill_pose(id: String) -> Texture2D:
-	var entry: Dictionary = _map(SKILL_MAP).get("skills", {}).get(id, {})
-	if entry.is_empty():
-		return null
-	return _cell(load("res://assets/art/characters/%s_rig.png" % entry["owner"]), RIG_READY_FRAME, Vector2i(80, 160))
+	var entry := _entry(SKILL_MAP, "skills", id)
+	return null if entry.is_empty() else _cell(load("res://assets/art/characters/%s_rig.png" % entry["owner"]), RIG_READY_FRAME, Vector2i(80, 160))
 
 
 ## The shared VFX strip of the skill's effect category (4 frames of 32x32).
 static func skill_vfx(id: String) -> Texture2D:
-	var entry: Dictionary = _map(SKILL_MAP).get("skills", {}).get(id, {})
+	var entry := _entry(SKILL_MAP, "skills", id)
 	return null if entry.is_empty() else load("res://assets/art/skills/skill_vfx_%s.png" % entry["vfx"])
+
+
+static func enemy_ids() -> Array:
+	return _map(ENEMY_MAP).get("enemies", {}).keys()
+
+
+static func is_boss(id: String) -> bool:
+	return _entry(ENEMY_MAP, "enemies", id).get("kind") == "boss"
+
+
+## The shared enemy or boss frames (combat) or the shared visible foe (map), or null for an unmapped ID.
+## Bosses have no map sprite: the encounter is fixed, so the map falls back to the enemy foe.
+static func enemy_frames(id: String, combat: bool) -> SpriteFrames:
+	if _entry(ENEMY_MAP, "enemies", id).is_empty():
+		return null
+	var key := ("boss_combat" if is_boss(id) else "enemy_combat") if combat else "enemy_map"
+	if not _frames.has(key):
+		var size := Vector2i(160, 208) if key == "boss_combat" else Vector2i(80, 160) if combat else Vector2i(32, 48)
+		var anims := COMBAT_ANIMS.duplicate() if combat else MAP_ANIMS.duplicate()
+		if not combat:
+			for verb in ["walk", "run"]:
+				for direction in ["up", "right", "down", "left"]:
+					anims["%s_%s" % [verb, direction]] = [0, 2]
+		_frames[key] = _sprite_frames(load(ENEMY_ART + key + ".png"), size, anims)
+	return _frames[key]
+
+
+## The boss phase-2 tint (D-50 placeholder phase change); white for phase 1 or non-bosses.
+static func enemy_tint(id: String, hp: int, max_hp: int) -> Color:
+	return Color(_map(ENEMY_MAP)["phase_tint"]) if is_boss(id) and max_hp > 0 and hp * 2 <= max_hp else Color.WHITE
+
+
+static func _sprite_frames(sheet: Texture2D, size: Vector2i, anims: Dictionary) -> SpriteFrames:
+	var frames := SpriteFrames.new()
+	frames.remove_animation(&"default")
+	for anim: String in anims:
+		frames.add_animation(anim)
+		frames.set_animation_speed(anim, 9.0 if anim.begins_with("run") else 6.0)
+		frames.set_animation_loop(anim, anim == "idle" or anim.begins_with("walk") or anim.begins_with("run"))
+		for index: int in anims[anim]:
+			frames.add_frame(anim, _cell(sheet, index, size))
+	return frames
 
 
 static func _cell(sheet: Texture2D, index: int, size: Vector2i) -> Texture2D:
@@ -43,6 +87,10 @@ static func _cell(sheet: Texture2D, index: int, size: Vector2i) -> Texture2D:
 	atlas.atlas = sheet
 	atlas.region = Rect2(index * size.x, 0, size.x, size.y)
 	return atlas
+
+
+static func _entry(path: String, table: String, id: String) -> Dictionary:
+	return _map(path).get(table, {}).get(id, {})
 
 
 static func _map(path: String) -> Dictionary:

@@ -1,0 +1,127 @@
+{
+ "frames": {
+  "boss_combat_0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 208
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 208
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 208
+   },
+   "duration": 167
+  },
+  "boss_combat_1": {
+   "frame": {
+    "x": 160,
+    "y": 0,
+    "w": 160,
+    "h": 208
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 208
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 208
+   },
+   "duration": 167
+  },
+  "boss_combat_2": {
+   "frame": {
+    "x": 320,
+    "y": 0,
+    "w": 160,
+    "h": 208
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 208
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 208
+   },
+   "duration": 167
+  },
+  "boss_combat_3": {
+   "frame": {
+    "x": 480,
+    "y": 0,
+    "w": 160,
+    "h": 208
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 208
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 208
+   },
+   "duration": 167
+  },
+  "boss_combat_4": {
+   "frame": {
+    "x": 640,
+    "y": 0,
+    "w": 160,
+    "h": 208
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 208
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 208
+   },
+   "duration": 167
+  }
+ },
+ "meta": {
+  "app": "pxl",
+  "image": "boss_combat.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 800,
+   "h": 208
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "boss_combat",
+    "from": 0,
+    "to": 4,
+    "direction": "forward"
+   }
+  ]
+ }
+}

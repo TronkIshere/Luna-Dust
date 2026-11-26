@@ -209,8 +209,10 @@ func _make_entry(fighter: Dictionary) -> Dictionary:
 	var anchor := Node2D.new()
 	add_child(anchor)
 	var sprite := AnimatedSprite2D.new()
-	sprite.sprite_frames = PARTY_FRAMES if fighter["side"] == "party" else ENEMY_FRAMES
-	sprite.flip_h = fighter["side"] == "enemy"
+	# D-50: a mapped Canto I enemy or boss uses the shared placeholder, which already faces left
+	var art := PlaceholderArt.enemy_frames(str(fighter["id"]), true) if fighter["side"] == "enemy" else null
+	sprite.sprite_frames = PARTY_FRAMES if fighter["side"] == "party" else (art if art else ENEMY_FRAMES)
+	sprite.flip_h = fighter["side"] == "enemy" and art == null
 	if fighter["side"] == "party":
 		for role: String in PARTY_COLORS:
 			if str(fighter["id"]).begins_with(role):
@@ -244,6 +246,8 @@ func _update_entry(entry: Dictionary) -> void:
 	var width := float(SLOT_WIDTH) + (int(fighter["rank_size"]) - 1) * 68.0
 	entry["root"].position = footprint_center(fighter["side"], int(fighter["rank"]), int(fighter["rank_size"]))
 	entry["sprite"].scale = Vector2(0.68, 0.68) if int(fighter["rank_size"]) == 1 else Vector2(1.02, 1.02)
+	if fighter["side"] == "enemy":
+		entry["sprite"].modulate = PlaceholderArt.enemy_tint(str(fighter["id"]), int(fighter["hp"]), int(fighter["max_hp"]))
 	var name_tag: Label = entry["name"]
 	name_tag.text = short_name(fighter["id"])
 	name_tag.add_theme_color_override("font_color", Color(1.0, 0.84, 0.48) if fighter["id"] == _active else Color(0.87, 0.86, 0.91))

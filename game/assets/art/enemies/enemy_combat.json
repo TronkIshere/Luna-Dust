@@ -1,0 +1,127 @@
+{
+ "frames": {
+  "enemy_combat_0": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 160
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 160
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 160
+   },
+   "duration": 167
+  },
+  "enemy_combat_1": {
+   "frame": {
+    "x": 80,
+    "y": 0,
+    "w": 80,
+    "h": 160
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 160
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 160
+   },
+   "duration": 167
+  },
+  "enemy_combat_2": {
+   "frame": {
+    "x": 160,
+    "y": 0,
+    "w": 80,
+    "h": 160
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 160
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 160
+   },
+   "duration": 167
+  },
+  "enemy_combat_3": {
+   "frame": {
+    "x": 240,
+    "y": 0,
+    "w": 80,
+    "h": 160
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 160
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 160
+   },
+   "duration": 167
+  },
+  "enemy_combat_4": {
+   "frame": {
+    "x": 320,
+    "y": 0,
+    "w": 80,
+    "h": 160
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 160
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 160
+   },
+   "duration": 167
+  }
+ },
+ "meta": {
+  "app": "pxl",
+  "image": "enemy_combat.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 400,
+   "h": 160
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "enemy_combat",
+    "from": 0,
+    "to": 4,
+    "direction": "forward"
+   }
+  ]
+ }
+}

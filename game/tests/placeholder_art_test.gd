@@ -1,5 +1,5 @@
 extends SceneTree
-## D-50 shared placeholders (#294): every mapped content ID resolves to its shared asset and shows in combat.
+## D-50 shared placeholders (#294, #295): every mapped content ID resolves to its shared asset and shows in combat.
 ## Prints one checklist line per ID (the AC checklist generated from the mapping). Headless.
 
 var failures := 0
@@ -31,8 +31,40 @@ func _run() -> void:
 			print("PASS %s icon=%s pose=%s vfx=%s" % [id, PlaceholderArt._map(PlaceholderArt.SKILL_MAP)["types"][int((icon as AtlasTexture).region.position.x) / 32], pose.atlas.resource_path.get_file(), vfx.resource_path.get_file()])
 	check(PlaceholderArt.skill_icon("canto1:missing") == null, "an unmapped skill has no icon (text only)")
 	hud.queue_free()
+	_enemies()
 	print("placeholder_art_test: ", "PASS" if failures == 0 else "FAIL")
 	quit(0 if failures == 0 else 1)
+
+
+func _enemies() -> void:
+	var ids := PlaceholderArt.enemy_ids()
+	check(ids.size() > 0, "the enemy mapping lists enemies")
+	# the pack path (ContentPresentation) resolves every mapped ID to the shared placeholder in combat and on the map
+	var pack := {"format": "luna-content-v1", "characters": {}, "skills": {}, "statuses": {}, "rooms": {}, "enemies": {}}
+	for id: String in ids:
+		pack["enemies"][id] = {}
+	var file := FileAccess.open("user://placeholder_pack.json", FileAccess.WRITE)
+	file.store_string(JSON.stringify(pack))
+	file.close()
+	var content := ContentPresentation.load_from("user://placeholder_pack.json")
+	var arena := RankedArena.new()
+	root.add_child(arena)
+	for id: String in ids:
+		var boss := PlaceholderArt.is_boss(id)
+		var combat := PlaceholderArt.enemy_frames(id, true)
+		var map := PlaceholderArt.enemy_frames(id, false)
+		var cell := Vector2(160, 208) if boss else Vector2(80, 160)
+		var fighter := {"id": id, "side": "enemy", "rank": 1, "rank_size": 2 if boss else 1, "hp": 10, "max_hp": 20}
+		var view := {"combatants": [{"id": "hero", "side": "party", "rank": 1, "rank_size": 1, "hp": 9, "max_hp": 9}, fighter], "intents": []}
+		var shown := arena.present(view) == OK and arena.sprites()[id].sprite_frames == combat and not arena.sprites()[id].flip_h
+		var tint := arena.sprites()[id].modulate if shown else Color.BLACK
+		var ok: bool = shown and combat != null and map != null 			and content.sprite_frames(id, "enemy", true) == combat and content.sprite_frames(id, "enemy", false) == map 			and ["idle", "attack", "hit", "death", "stress"].all(func(a: String) -> bool: return combat.has_animation(a)) 			and combat.get_frame_texture(&"idle", 0).get_size() == cell 			and ["idle", "walk_left", "walk_right", "attack"].all(func(a: String) -> bool: return map.has_animation(a)) 			and map.get_frame_texture(&"idle", 0).get_size() == Vector2(32, 48) 			and (tint != Color.WHITE) == boss and PlaceholderArt.enemy_tint(id, 11, 20) == Color.WHITE
+		check(ok, "%s: shared %s placeholder in combat (facing left, phase tint at half HP for bosses) and on the map" % [id, "boss" if boss else "enemy"])
+		if ok:
+			print("PASS %s combat=%s map=enemy_map phase2_tint=%s" % [id, "boss_combat" if boss else "enemy_combat", tint.to_html(false) if boss else "-"])
+		arena.reset()
+	check(PlaceholderArt.enemy_frames("canto1:missing", true) == null, "an unmapped enemy keeps the slice frames")
+	arena.queue_free()
 
 
 func check(passed: bool, description: String) -> void:
