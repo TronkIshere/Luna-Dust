@@ -9,9 +9,9 @@
 |------|---------|
 | Purpose | Replace every Phase 6 placeholder asset with detailed art that shares one art bible, one material palette and one dynamic lighting system |
 | Why it exists | The owner judged the Phase 6 art to be placeholder quality (D-50). Backgrounds are nearly flat with few layers. Characters are flat colour masses without material shading, cast shadow or rim light, so they float off the background. Every pose comes from one body template with stiff joints. |
-| Target direction | Close three-quarter top-down exploration (spec §4) and the side-view layered combat stage (D-46), with real depth: foreground, midground and background. Props have volume and cast floor shadows. Each material (stone, wood, cloth, metal, water, crystal) is shaded its own way. Combat characters are detailed large sprites with layered costumes, lit and outlined like the scene around them. **Spirit only:** atmosphere and depth. No asset, character or look of another game is copied or named (D-44). |
-| Tool | Pixel Lab through its MCP server. The owner installs it in Claude Code with the owner's API key; generation spends the owner's Pixel Lab credits. The pxl toolchain stays for edits, slicing, sheets and validation. |
-| Entry criteria | [#294](https://github.com/TronkIshere/Luna-Dust/issues/294) `P6-ART-03`, [#295](https://github.com/TronkIshere/Luna-Dust/issues/295) `P6-ART-04` and [#297](https://github.com/TronkIshere/Luna-Dust/issues/297) `P6-ART-06` closed (the other Phase 6 asset issues already are), and the Pixel Lab MCP server installed |
+| Target direction | Close three-quarter top-down exploration (spec §4) and the side-view layered combat stage (D-46), with real depth: foreground, midground and background. Props have volume; their floor shadows come from runtime occluders (D-53). Each material (stone, wood, cloth, metal, water, crystal) is shaded its own way. Combat characters are detailed large sprites with layered costumes, outlined like the scene around them and lit by the same runtime light (D-53: assets are drawn neutral-lit; the game adds light and shadow). **Spirit only:** atmosphere and depth. No asset, character or look of another game is copied or named (D-44). |
+| Tool | Pixel Lab through its MCP server, installed and run by a team member (D-53). The pxl toolchain and `tools/art/ingest.py` stay for slicing, palette snapping, edits, sheets and validation (§6c). |
+| Entry criteria | [#294](https://github.com/TronkIshere/Luna-Dust/issues/294) `P6-ART-03`, [#295](https://github.com/TronkIshere/Luna-Dust/issues/295) `P6-ART-04` and [#297](https://github.com/TronkIshere/Luna-Dust/issues/297) `P6-ART-06` closed (the other Phase 6 asset issues already are), and the Pixel Lab MCP server installed by the team member who runs the generation |
 | Exit criteria | [#332](https://github.com/TronkIshere/Luna-Dust/issues/332) `P65-GATE-01` accepted: no placeholder asset left, characters and backgrounds share one light, palette and view, and every character has its own poses |
 | Feeds | [#126](https://github.com/TronkIshere/Luna-Dust/issues/126) `P7-GATE-G2`: no placeholder art ships |
 
@@ -106,7 +106,18 @@ About 46 generations for the whole phase, before re-rolls. Re-roll a batch only 
 | Map sprites, tiles, props, VFX | 1× (grid seams and motion read better than detail) | world size |
 | Backdrop far layers | 1×, or 2× on the detail layer when it helps depth | 640×272 |
 
+Density and light are independent: every density is drawn neutral-lit (D-53).
+
 A 2× asset declares its density in `art/assets.json` (`"density": 2`, with `cell` in art pixels) so the validator and the presenter scale it; #326 adds the field. The detail layer and its 1080p sharp-bilinear scaling (D-49) present every 2× asset, so one screen may mix densities, like a layer laid over the background.
+
+### 6c. From generation to the game (D-53)
+
+1. **Prompt** from the spec fields and the art bible v2 card, with "neutral flat ambient lighting, no cast shadow, no rim light, no glow, transparent background" for everything the game lights. Record prompt, seed and parameters in `art/pixellab/<batch>.json`.
+2. **Ingest:** `python tools/art/ingest.py <sheet>.png --cell W H --out art/build/pixellab/<batch> --names <ids>` cuts the sheet by the spec's sheet cells, snaps every pixel to `art/palette.json` and alpha to 0/255, and prints how many pixels moved. Many moved pixels on one cell means a re-prompt, not hand repair.
+3. **Fix in pxl** only what the validator rejects (outline gaps, feet off the baseline, frame jumps). No repainting of light.
+4. **Register and validate:** add the entry to `art/assets.json` (with `"density"` for 2× art, without `"placeholder"`), run `python tools/art/build.py`.
+5. **Derived maps, never generated:** normal maps (pxl `normals`/`bump`) and light occluders (from the sprite's alpha) are built by tools for #328; emission comes from palette keys.
+6. **Group review** by a team member under the runtime lighting captures (§7).
 
 ## 7. Testing
 

@@ -24,7 +24,9 @@ generated: 2026-11-26
 
 ## B. Purpose and expected outcome
 
-- **Why it exists:** > **Owner ruling D-52 (2026-11-26):** art-pixel density may rise (draw at 2× or more, show at the D-43 world size on the detail layer; icons at 2×). Generate with the fewest runs: the batch plan and density table are `docs/planning/phases/P6_5_REFACTOR_ASSETS.md` §6a–§6b, and the team may change them when that lowers cost. Phase 6.5 is done by team members; a team member reviews each asset group and the owner's approval is not needed.
+- **Why it exists:** > **Owner ruling D-53 (2026-11-26):** lighting is the game's job. Everything the game lights is drawn **neutral-lit** (form shading only; no baked scene light, cast shadow, rim, glow halo or tint). #328 adds them at runtime; normal maps and occluders are derived by tools, never generated. UI and icons keep the fixed upper-left light.
+
+> **Owner ruling D-52 (2026-11-26):** art-pixel density may rise (draw at 2× or more, show at the D-43 world size on the detail layer; icons at 2×). Generate with the fewest runs: the batch plan and density table are `docs/planning/phases/P6_5_REFACTOR_ASSETS.md` §6a–§6b, and the team may change them when that lowers cost. Phase 6.5 is done by team members; a team member reviews each asset group and the owner's approval is not needed.
 
 D-50. Phase 6 characters share one body template and differ only in colour. Every character is redrawn with Pixel Lab from the art bible v2 and the shared palette.
 - **Expected result:** Every character has its own body language and sits in the lit scene.
@@ -38,7 +40,7 @@ D-50. Phase 6 characters share one body template and differ only in colour. Ever
 - Per character one sheet with all poses: idle (with variants), move, attack, hit, collapse, recover, and every frame the game already reads (exploration 4 directions; combat idle_0, idle_1, ready, hit, dodge, guard, last_breath, death_0, death_1, victory)
 - Distinct poses per character: stance, weight shift, shoulder tilt, arm motion, breathing rhythm, temperament
 - Expression portraits from the art bible (replaces the #296 placeholders)
-- Material shading, cast shadow and rim light per the bible and palette; lighting masks if 6.5.3 needs them
+- Neutral-lit material and form shading per the bible and palette; no baked cast shadow, rim light or scene light (the game adds them, #328; D-53)
 
 **Excluded**
 
@@ -106,6 +108,7 @@ Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the p
   - `docs/planning/phases/P6_5_REFACTOR_ASSETS.md` — EXISTS
   - `game/assets/art/characters` — EXISTS
   - `game/assets/art/portraits` — EXISTS
+  - `tools/art/ingest.py` — EXISTS
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
 - **Known defects / limitations:** none recorded. Add them in §M.
 
@@ -128,7 +131,7 @@ Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the p
 5. Create the branch only when Ready: `git switch -c feature/329-p65-art-03 origin/master`. Record status `IN PROGRESS`, date and branch in §M.
 6. **Team-authored content.** Claude must not create canonical story, characters, dialogue, music or final art. Claude may help with integration, validation tooling or checklists only when the content owner asks.
 7. Track delivery against the confirmed budget/plan; run the content validation named in §J.
-8. Issue guidance: Art bible v2 (from 6.5.1) and the shared palette (from 6.5.2) are binding for every asset. Tool: Pixel Lab through its MCP server, installed by the owner with the owner's API key (D-50); generation uses the owner's Pixel Lab credits.
+8. Issue guidance: Art bible v2 (from 6.5.1) and the shared palette (from 6.5.2) are binding for every asset. Tool: Pixel Lab through its MCP server, installed and run by a team member (D-53). Generated sheets go through `tools/art/ingest.py` before pxl fixes and validation (P6.5 plan §6c).
 9. Issue guidance: One generation batch per character sheet; record prompt, seed and parameters in `art/pixellab/characters/<id>.json`.
 10. Issue guidance: A team member reviews by group (heroes, story and town, each region's enemies and bosses); no owner approval needed (D-52).
 11. Issue guidance: Phase rules: `docs/planning/phases/P6_5_REFACTOR_ASSETS.md` §11–§12.

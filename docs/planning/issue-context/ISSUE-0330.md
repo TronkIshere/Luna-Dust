@@ -24,7 +24,9 @@ generated: 2026-11-26
 
 ## B. Purpose and expected outcome
 
-- **Why it exists:** > **Owner ruling D-52 (2026-11-26):** art-pixel density may rise (draw at 2× or more, show at the D-43 world size on the detail layer; icons at 2×). Generate with the fewest runs: the batch plan and density table are `docs/planning/phases/P6_5_REFACTOR_ASSETS.md` §6a–§6b, and the team may change them when that lowers cost. Phase 6.5 is done by team members; a team member reviews each asset group and the owner's approval is not needed.
+- **Why it exists:** > **Owner ruling D-53 (2026-11-26):** lighting is the game's job. Everything the game lights is drawn **neutral-lit** (form shading only; no baked scene light, cast shadow, rim, glow halo or tint). #328 adds them at runtime; normal maps and occluders are derived by tools, never generated. UI and icons keep the fixed upper-left light.
+
+> **Owner ruling D-52 (2026-11-26):** art-pixel density may rise (draw at 2× or more, show at the D-43 world size on the detail layer; icons at 2×). Generate with the fewest runs: the batch plan and density table are `docs/planning/phases/P6_5_REFACTOR_ASSETS.md` §6a–§6b, and the team may change them when that lowers cost. Phase 6.5 is done by team members; a team member reviews each asset group and the owner's approval is not needed.
 
 D-50. Phase 6 backgrounds are nearly flat with few layers. Every environment is redrawn with Pixel Lab from the art bible v2.
 - **Expected result:** Environments with real depth and material, lit by the dynamic lighting.
@@ -35,8 +37,8 @@ D-50. Phase 6 backgrounds are nearly flat with few layers. Every environment is 
 
 - Ruins, Sanctuary, Tidecaves, cliff tile kits and room dressing in close three-quarter top-down with foreground, midground and background
 - The 11 combat stages, title layers (sky, sea, cliff, aeloria, shards) and the loading illustrations as layered scenes with parallax where it suits
-- Props with volume and a cast shadow on the floor, damage states kept; each material shaded its own way (stone, wood, cloth, metal, water, crystal)
-- Occluders and light positions for 6.5.3
+- Props with volume (their floor shadow comes from #328 occluders, never drawn; D-53), damage states kept; each material shaded its own way (stone, wood, cloth, metal, water, crystal)
+- Light positions for 6.5.3; occluders derived from the sprites by tool (D-53)
 
 **Excluded**
 
@@ -102,6 +104,7 @@ Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the p
 - **Paths named by the issue:**
   - `docs/planning/phases/P6_5_REFACTOR_ASSETS.md` — EXISTS
   - `game/assets/art/**` — PLANNED (not yet created)
+  - `tools/art/ingest.py` — EXISTS
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
 - **Known defects / limitations:** none recorded. Add them in §M.
 
@@ -124,7 +127,7 @@ Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the p
 5. Create the branch only when Ready: `git switch -c feature/330-p65-art-04 origin/master`. Record status `IN PROGRESS`, date and branch in §M.
 6. **Team-authored content.** Claude must not create canonical story, characters, dialogue, music or final art. Claude may help with integration, validation tooling or checklists only when the content owner asks.
 7. Track delivery against the confirmed budget/plan; run the content validation named in §J.
-8. Issue guidance: Art bible v2 (from 6.5.1) and the shared palette (from 6.5.2) are binding for every asset. Tool: Pixel Lab through its MCP server, installed by the owner with the owner's API key (D-50); generation uses the owner's Pixel Lab credits.
+8. Issue guidance: Art bible v2 (from 6.5.1) and the shared palette (from 6.5.2) are binding for every asset. Tool: Pixel Lab through its MCP server, installed and run by a team member (D-53). Generated sheets go through `tools/art/ingest.py` before pxl fixes and validation (P6.5 plan §6c).
 9. Issue guidance: One batch per kit, per stage set and per prop set; records in `art/pixellab/environment/`.
 10. Issue guidance: Keep the tile order and file names #106 and #291 read, or update their loaders in the same PR.
 11. Issue guidance: Phase rules: `docs/planning/phases/P6_5_REFACTOR_ASSETS.md` §11–§12.
@@ -148,7 +151,7 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 | # | Acceptance criterion (verbatim) | Verification method | Expected evidence | Pass condition |
 |---|---|---|---|---|
 | 1 | Every environment asset in the art bible inventory is replaced and has no placeholder flag | Reviewer verification | Evidence link in the issue (PR, run, document or comment) | The reviewer confirms the criterion holds exactly as worded |
-| 2 | Each kit and stage has at least three depth layers and props cast floor shadows (captures) | Visual capture | Screenshots/captures attached to the PR | Captures cover every case named in the criterion |
+| 2 | Each kit and stage has at least three depth layers and props cast floor shadows under the 6.5.3 lighting (captures) | Visual capture | Screenshots/captures attached to the PR | Captures cover every case named in the criterion |
 | 3 | Generated rooms and the 11 stages render under the 6.5.3 lighting (captures per kit and stage) | Visual capture | Screenshots/captures attached to the PR | Captures cover every case named in the criterion |
 | 4 | Existing environment, room and title tests pass | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
 | 5 | A generation record exists for every batch | Document inspection by the reviewer | Link to the merged document section (path + heading) | The merged document contains exactly what the criterion states |

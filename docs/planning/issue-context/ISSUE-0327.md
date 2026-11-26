@@ -24,7 +24,9 @@ generated: 2026-11-26
 
 ## B. Purpose and expected outcome
 
-- **Why it exists:** > **Owner ruling D-52 (2026-11-26):** art-pixel density may rise (draw at 2× or more, show at the D-43 world size on the detail layer; icons at 2×). Generate with the fewest runs: the batch plan and density table are `docs/planning/phases/P6_5_REFACTOR_ASSETS.md` §6a–§6b, and the team may change them when that lowers cost. Phase 6.5 is done by team members; a team member reviews each asset group and the owner's approval is not needed.
+- **Why it exists:** > **Owner ruling D-53 (2026-11-26):** lighting is the game's job. Everything the game lights is drawn **neutral-lit** (form shading only; no baked scene light, cast shadow, rim, glow halo or tint). #328 adds them at runtime; normal maps and occluders are derived by tools, never generated. UI and icons keep the fixed upper-left light.
+
+> **Owner ruling D-52 (2026-11-26):** art-pixel density may rise (draw at 2× or more, show at the D-43 world size on the detail layer; icons at 2×). Generate with the fewest runs: the batch plan and density table are `docs/planning/phases/P6_5_REFACTOR_ASSETS.md` §6a–§6b, and the team may change them when that lowers cost. Phase 6.5 is done by team members; a team member reviews each asset group and the owner's approval is not needed.
 
 D-50. The Phase 6 palette gives few shades per material, so surfaces read flat. Every 6.5 asset and the lighting system need the same ramps.
 - **Expected result:** One palette file the whole project uses, with a dark-to-light ramp per material plus shadow, highlight, rim-light and glow colours.
@@ -34,7 +36,7 @@ D-50. The Phase 6 palette gives few shades per material, so surfaces read flat. 
 **Included**
 
 - Ramps built from the existing Luna Dust colours (`art/palette.json`, Art Bible §1) for stone, wood, cloth, leather/skin, metal, water, crystal and emitted light; regional variants where the bible needs them (Ruins, Tidecaves, Sanctuary, cliff)
-- Shadow, highlight, rim-light and glow colours per material, and the ambient tint per scene
+- Shadow and highlight colours per material for neutral form shading; rim-light and glow colours and the ambient tint per scene as **runtime light colours** for #328, never painted into assets (D-53)
 - Export as the shared palette (`art/palette.json` v2) plus a Pixel Lab palette image and a Godot resource
 - Validator: the new palette and the per-kind colour limits from the art bible v2
 
@@ -87,6 +89,7 @@ Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the p
   - `docs/planning/phases/P6_5_REFACTOR_ASSETS.md` — EXISTS
   - `docs/planning/phases/evidence/P65_ART02_ramps.png` — PLANNED (not yet created)
   - `game/assets/art/palette.tres` — PLANNED (not yet created)
+  - `tools/art/ingest.py` — EXISTS
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
 - **Known defects / limitations:** none recorded. Add them in §M.
 
@@ -109,7 +112,7 @@ Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the p
 5. Create the branch only when Ready: `git switch -c feature/327-p65-art-02 origin/master`. Record status `IN PROGRESS`, date and branch in §M.
 6. **Team-authored content.** Claude must not create canonical story, characters, dialogue, music or final art. Claude may help with integration, validation tooling or checklists only when the content owner asks.
 7. Track delivery against the confirmed budget/plan; run the content validation named in §J.
-8. Issue guidance: Art bible v2 (from 6.5.1) and the shared palette (from 6.5.2) are binding for every asset. Tool: Pixel Lab through its MCP server, installed by the owner with the owner's API key (D-50); generation uses the owner's Pixel Lab credits.
+8. Issue guidance: Art bible v2 (from 6.5.1) and the shared palette (from 6.5.2) are binding for every asset. Tool: Pixel Lab through its MCP server, installed and run by a team member (D-53). Generated sheets go through `tools/art/ingest.py` before pxl fixes and validation (P6.5 plan §6c).
 9. Issue guidance: Keep the dark teal identity; status and rarity colours keep their colour-blind alternatives (Art Bible §8.3).
 10. Issue guidance: Phase rules: `docs/planning/phases/P6_5_REFACTOR_ASSETS.md` §11–§12.
 11. Run the checks in §J and `python scripts/planning/issue_context.py check --issue 327 --offline`. Build/test commands for code are defined by #5 and the phase foundations; record the exact commands you used in §M (do not invent them).

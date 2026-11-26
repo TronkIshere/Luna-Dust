@@ -24,7 +24,9 @@ generated: 2026-11-26
 
 ## B. Purpose and expected outcome
 
-- **Why it exists:** > **Owner ruling D-52 (2026-11-26):** art-pixel density may rise (draw at 2× or more, show at the D-43 world size on the detail layer; icons at 2×). Generate with the fewest runs: the batch plan and density table are `docs/planning/phases/P6_5_REFACTOR_ASSETS.md` §6a–§6b, and the team may change them when that lowers cost. Phase 6.5 is done by team members; a team member reviews each asset group and the owner's approval is not needed.
+- **Why it exists:** > **Owner ruling D-53 (2026-11-26):** lighting is the game's job. Everything the game lights is drawn **neutral-lit** (form shading only; no baked scene light, cast shadow, rim, glow halo or tint). #328 adds them at runtime; normal maps and occluders are derived by tools, never generated. UI and icons keep the fixed upper-left light.
+
+> **Owner ruling D-52 (2026-11-26):** art-pixel density may rise (draw at 2× or more, show at the D-43 world size on the detail layer; icons at 2×). Generate with the fewest runs: the batch plan and density table are `docs/planning/phases/P6_5_REFACTOR_ASSETS.md` §6a–§6b, and the team may change them when that lowers cost. Phase 6.5 is done by team members; a team member reviews each asset group and the owner's approval is not needed.
 
 Owner ruling D-50 (2026-11-26): every Phase 6 asset is a placeholder. Backgrounds are flat with few layers, characters are flat colour masses with no material shading, cast shadow or rim light, and every pose comes from one body template. Phase 6.5 replaces them with detailed art made with Pixel Lab (MCP). This issue writes the single specification every later 6.5 issue follows. It must be finished before any other 6.5 issue starts.
 - **Expected result:** One art bible that a generation run can follow without asking: who each character is and how they look, how the camera and light work, and which assets are generated together.
@@ -35,8 +37,9 @@ Owner ruling D-50 (2026-11-26): every Phase 6 asset is a placeholder. Background
 
 - Rewrite `docs/ART_BIBLE.md` as v2 (the v1 placeholder sections §9–§13 move to an appendix marked superseded)
 - Per character (the Awakened, the 5 classes and their 2 recruit variants each, Julian, Alice, the dust merchant, the old woman, the child, the 5 Sanctuary keepers, every Canto I enemy and boss): short lore biography (Lore Bible + `docs/canon/CANTO_I_PLAN.md`), build and silhouette, costume layer by layer with materials, small details (dirt, scars, accessories), stance and temperament, and the required expressions (at least steady, pain, exhausted, determined, afraid, dying; more where the plan needs them)
-- Three-quarter view rules: facing convention, character-to-environment scale, horizon line, standard cast-shadow direction; exploration stays close three-quarter top-down and combat stays the side-view layered stage (D-46)
-- Lighting rules per scene: light sources (moonlight/teal, warm lamps, glowing crystal), direction, colour, falloff, dither use, cast shadow, rim light, glow, and how dynamic light falls on sprites
+- Three-quarter view rules: facing convention, character-to-environment scale, horizon line, and the neutral-lit drawing rule (D-53: cast shadows are runtime, never drawn); exploration stays close three-quarter top-down and combat stays the side-view layered stage (D-46)
+- Runtime lighting rules per scene for #328: light sources (moonlight/teal, warm lamps, glowing crystal), direction, colour, falloff, cast shadow, rim light, glow, and how dynamic light falls on neutral-lit sprites (D-53); which palette keys are emissive
+- Phase 6 weakness audit: for each inventory group, the concrete weaknesses of the current placeholder (from captures and the §M notes of #107, #292, #293, #294, #295, #296, #297, #298) and how its batch fixes them
 - Inventory of every current asset in `art/assets.json`, sorted into groups: characters, backgrounds/scenes, props, FX/light, UI, title/emblem; for each group the generation batches (one generate/sheet/atlas per batch) and the record format for prompt, seed and parameters
 - Pixel Lab MCP: the installed server's tools and limits (canvas sizes, directions, animation, palette input) recorded from the server itself, and how each D-43 size (32×32 tiles, 32×48 map sprites, 144–160 px combat sprites, 640×272 stages, 12 px UI grid) is produced within them
 - Add `"placeholder": true` to every Phase 6 entry in `art/assets.json` and make `scripts/ci/validate_art.py` report the placeholder count
@@ -112,6 +115,7 @@ Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the p
   - `docs/canon/LORE_BIBLE_CANTO_I.md` — EXISTS
   - `docs/planning/phases/P6_5_REFACTOR_ASSETS.md` — EXISTS
   - `scripts/ci/validate_art.py` — EXISTS
+  - `tools/art/ingest.py` — EXISTS
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
 - **Known defects / limitations:** none recorded. Add them in §M.
 
@@ -134,7 +138,7 @@ Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the p
 5. Create the branch only when Ready: `git switch -c feature/326-p65-art-01 origin/master`. Record status `IN PROGRESS`, date and branch in §M.
 6. **Team-authored content.** Claude must not create canonical story, characters, dialogue, music or final art. Claude may help with integration, validation tooling or checklists only when the content owner asks.
 7. Track delivery against the confirmed budget/plan; run the content validation named in §J.
-8. Issue guidance: Art bible v2 (from 6.5.1) and the shared palette (from 6.5.2) are binding for every asset. Tool: Pixel Lab through its MCP server, installed by the owner with the owner's API key (D-50); generation uses the owner's Pixel Lab credits.
+8. Issue guidance: Art bible v2 (from 6.5.1) and the shared palette (from 6.5.2) are binding for every asset. Tool: Pixel Lab through its MCP server, installed and run by a team member (D-53). Generated sheets go through `tools/art/ingest.py` before pxl fixes and validation (P6.5 plan §6c).
 9. Issue guidance: Sources: `docs/canon/LORE_BIBLE_CANTO_I.md`, `docs/canon/CANTO_I_PLAN.md`, `docs/CANTO_I_PRODUCTION_SPEC.md` §4–§5, decisions D-43, D-44, D-46, D-50.
 10. Issue guidance: Spirit only: atmosphere and depth. Prompts and the bible never name or copy another game, its characters or its assets (D-44).
 11. Issue guidance: Cost rules for the whole phase: generate by group, never sprite by sprite; record prompt, seed and parameters for every group; review by group.
@@ -159,10 +163,11 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 | # | Acceptance criterion (verbatim) | Verification method | Expected evidence | Pass condition |
 |---|---|---|---|---|
 | 1 | Every character in the inventory has a complete card (biography, build, silhouette, costume layers and materials, details, expressions) | Reviewer verification | Evidence link in the issue (PR, run, document or comment) | The reviewer confirms the criterion holds exactly as worded |
-| 2 | The view, scale, horizon and shadow-direction rules and the per-scene lighting rules are written with a reference sketch or capture for each | Visual capture | Screenshots/captures attached to the PR | Captures cover every case named in the criterion |
-| 3 | Every asset in `art/assets.json` is assigned to exactly one generation batch (checked by a script against the manifest) | Reviewer verification | Evidence link in the issue (PR, run, document or comment) | The reviewer confirms the criterion holds exactly as worded |
-| 4 | The Pixel Lab tool limits are recorded from the installed MCP server and every D-43 size has a production route within them | Document inspection by the reviewer | Link to the merged document section (path + heading) | The merged document contains exactly what the criterion states |
-| 5 | The validator reports the placeholder count in CI and the current count equals the number of Phase 6 assets | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 2 | The view, scale and horizon rules, the neutral-lit drawing rule and the per-scene runtime lighting rules are written with a reference sketch or capture for each | Visual capture | Screenshots/captures attached to the PR | Captures cover every case named in the criterion |
+| 3 | Every inventory group lists the Phase 6 weaknesses it fixes, with evidence (capture or §M quote) | Visual capture | Screenshots/captures attached to the PR | Captures cover every case named in the criterion |
+| 4 | Every asset in `art/assets.json` is assigned to exactly one generation batch (checked by a script against the manifest) | Reviewer verification | Evidence link in the issue (PR, run, document or comment) | The reviewer confirms the criterion holds exactly as worded |
+| 5 | The Pixel Lab tool limits are recorded from the installed MCP server and every D-43 size has a production route within them | Document inspection by the reviewer | Link to the merged document section (path + heading) | The merged document contains exactly what the criterion states |
+| 6 | The validator reports the placeholder count in CI and the current count equals the number of Phase 6 assets | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
 
 ## J. Test and validation strategy
 

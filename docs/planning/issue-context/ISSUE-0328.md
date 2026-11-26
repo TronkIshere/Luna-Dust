@@ -24,7 +24,9 @@ generated: 2026-11-26
 
 ## B. Purpose and expected outcome
 
-- **Why it exists:** > **Owner ruling D-52 (2026-11-26):** art-pixel density may rise (draw at 2× or more, show at the D-43 world size on the detail layer; icons at 2×). Generate with the fewest runs: the batch plan and density table are `docs/planning/phases/P6_5_REFACTOR_ASSETS.md` §6a–§6b, and the team may change them when that lowers cost. Phase 6.5 is done by team members; a team member reviews each asset group and the owner's approval is not needed.
+- **Why it exists:** > **Owner ruling D-53 (2026-11-26):** lighting is the game's job. Everything the game lights is drawn **neutral-lit** (form shading only; no baked scene light, cast shadow, rim, glow halo or tint). #328 adds them at runtime; normal maps and occluders are derived by tools, never generated. UI and icons keep the fixed upper-left light.
+
+> **Owner ruling D-52 (2026-11-26):** art-pixel density may rise (draw at 2× or more, show at the D-43 world size on the detail layer; icons at 2×). Generate with the fewest runs: the batch plan and density table are `docs/planning/phases/P6_5_REFACTOR_ASSETS.md` §6a–§6b, and the team may change them when that lowers cost. Phase 6.5 is done by team members; a team member reviews each asset group and the owner's approval is not needed.
 
 D-50. Phase 6 light is a flat overlay per light band, so characters do not sit in their scene. Spec §4 already names Godot 2D lights and occluders; this issue builds them.
 - **Expected result:** Scenes lit by real light sources that fall the same way on characters, props and backgrounds.
@@ -35,7 +37,7 @@ D-50. Phase 6 light is a flat overlay per light band, so characters do not sit i
 
 - Light sources (moon/teal, warm lamp, glowing crystal, fire, skill flashes) as reusable scenes with colour, energy and falloff from the art bible v2
 - Glow, cast shadows and occluders for walls and props; ambient per scene (CanvasModulate or equivalent)
-- Sprite response: normal maps or rim-light masks if the bible chooses them, so the same light reaches sprites and backgrounds
+- Sprite response: normal maps and light occluders **derived from the sprites by tools** (pxl normals/bump, alpha to occluder), emission from palette keys; nothing drawn or generated for lighting (D-53). Rim light and cast shadows of sprites are produced here at runtime
 - The four light bands of the rules (bright, dim, dark, pitch; `RankedArena.LIGHT_BANDS`) drive the lighting instead of the flat overlay
 - Settings: flicker reduction and distortion off keep working (GameSettings)
 
@@ -104,6 +106,7 @@ Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the p
   - `docs/TECHNICAL_ARCHITECTURE.md` — EXISTS
   - `docs/planning/phases/P6_5_REFACTOR_ASSETS.md` — EXISTS
   - `game/src/presentation/lighting/**` — PLANNED (not yet created)
+  - `tools/art/ingest.py` — EXISTS
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
 - **Known defects / limitations:** none recorded. Add them in §M.
 
@@ -138,7 +141,7 @@ Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the p
 6. Confirm the contracts in §F exist on `master` and match what this issue needs (`contracts/`, content schemas, APIs). If one is missing or contradicts §D, stop and record it (change note or new issue) instead of inventing it.
 7. Implement only the **Included** scope (§B). Out-of-scope discoveries become new issues.
 8. Write the tests named in §I/§J with the code; run them locally, then in CI.
-9. Issue guidance: Art bible v2 (from 6.5.1) and the shared palette (from 6.5.2) are binding for every asset. Tool: Pixel Lab through its MCP server, installed by the owner with the owner's API key (D-50); generation uses the owner's Pixel Lab credits.
+9. Issue guidance: Art bible v2 (from 6.5.1) and the shared palette (from 6.5.2) are binding for every asset. Tool: Pixel Lab through its MCP server, installed and run by a team member (D-53). Generated sheets go through `tools/art/ingest.py` before pxl fixes and validation (P6.5 plan §6c).
 10. Issue guidance: Look up the Godot 4.7 2D lighting API with context7 before using it.
 11. Issue guidance: Performance budget: the stress presentation test still meets its frame target.
 12. Issue guidance: Phase rules: `docs/planning/phases/P6_5_REFACTOR_ASSETS.md` §11–§12.

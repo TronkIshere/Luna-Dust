@@ -6,7 +6,8 @@
 
 - **IDs.** One section per skill, headed by its content ID. The roster is **spec-first** (D-51): the 25 prototype skills (`content/p3/characters.json`) carried into the `canto1:` namespace, the Priestess kit and the prologue kits of the Awakened, Julian and Alice from Lore XIII-F. #105 `P6-RL-01` reconciles these IDs with the pack; `scripts/ci/check_art_specs.py` keeps this file, `game/assets/art/skills/skill_art.json` and (once it exists) the pack in step.
 - **Ranks and effects** quote the prototype rules; entries marked *provisional* are set by #105.
-- **Sizes (spec §5.2, D-43; density D-52).** Icon 32×32 world px, **authored at 2× (64×64 art px)**. Key frames on the caster rig: 80×160 cells, feet on the bottom row, light from the upper left (melee and spell 3 frames, support and defence 2). VFX: 32×32 world-px cells at 1×, from the shared library below.
+- **Sizes (spec §5.2, D-43; density D-52).** Icon 32×32 world px, **authored at 2× (64×64 art px)**. Key frames on the caster rig: 80×160 cells, feet on the bottom row, **drawn neutral-lit (D-53)**: form shading only, no scene light, cast shadow, rim or glow baked in (melee and spell 3 frames, support and defence 2). VFX: 32×32 world-px cells at 1×, from the shared library below.
+- **Runtime light (D-53).** The light a VFX throws on the scene is added by the game (#328) from the "Runtime light" field; the VFX sprite itself is drawn unlit, its glow only in its own pixels.
 - **Colours** are palette hexes from `art/palette.json` (Lore XIII-A). Outline 1 px `#060707`. No pure black or white, no semi-transparent pixels.
 - **Placeholder** names the shared Phase 6 asset the skill uses now. **Generation group** names the Phase 6.5 batch (P6.5 plan §6a): the icon is one cell of `icons_skills`, the key frames go on `sheet_<owner>` (#329), and the VFX is one or more rows of `fx_library`.
 
@@ -15,14 +16,14 @@
 ### `icons_skills`: one sheet, one generation
 
 - Sheet: 8 columns × 6 rows of 64×64 art-px cells (512×384 art px), row-major in the order of this file; the "Icon sheet cell" field gives (row, column), 0-based. If the Pixel Lab canvas limit recorded by #326 is smaller, split by whole rows and keep the cell numbering.
-- **Icon style (every cell):** a dark rounded plate `#121212` with a 2 art-px `#34352F` frame; one subject per icon, centred, filling about 70 % of the plate; light from the upper left with one highlight on the focal edge; the silhouette reads at 32×32 world px at a glance; at most 16 colours per icon; the skill type reads from the subject (blade = melee, sigil or glow = spell, open hand or cross = support, shield or ring = defence). Prompt keywords: "dark gothic pixel art game icon, muted palette, single subject, top-left light, 1 px dark outline".
+- **Icon style (every cell):** a dark rounded plate `#121212` with a 2 art-px `#34352F` frame; one subject per icon, centred, filling about 70 % of the plate; a fixed upper-left highlight on the focal edge (icons are UI: no runtime light reaches them, D-53); the silhouette reads at 32×32 world px at a glance; at most 16 colours per icon; the skill type reads from the subject (blade = melee, sigil or glow = spell, open hand or cross = support, shield or ring = defence). Prompt keywords: "dark gothic pixel art game icon, muted palette, single subject, top-left light, 1 px dark outline".
 - `icons_items` and `ui_kit` take this sheet as their style reference.
 
 ### `fx_library`: one sheet, one generation
 
 Every skill VFX is built from these 21 effects, generated together with the FX set (dust, dust_1, glow, shards) of #331. One row per effect, frames left to right, 32×32 world-px cells at 1×. Colour variants are pxl recolours, never new generations.
 
-| Row | Effect | Shape | Frames | Motion | Colour | Light | Used by |
+| Row | Effect | Shape | Frames | Motion | Colour | Runtime light (#328) | Used by |
 |---|---|---|---|---|---|---|---|
 | 0 | `fx_slash_arc` | a crescent slash arc, 24 px long, thick at the middle, tapering | 4 | sweeps across in 2 frames, breaks into 3 sparks, fades | #C6C6BA arc, #D2D2C6 core | none | 5 skills |
 | 1 | `fx_thrust_streak` | a thin straight streak with a bright tip | 3 | shoots through in 1 frame, 2 sparks, gone | #C6C6BA | none | 4 skills |
@@ -83,7 +84,7 @@ Card: CANTO_I_PLAN §5.2. Pose base: longsword right hand, square shield left ra
 | VFX shape | a short crescent slash arc |
 | VFX motion | arc sweeps across the target in 2 frames, then breaks into 3 sparks |
 | VFX colour | #C6C6BA arc, #880808 blood fleck on hit |
-| VFX light | none |
+| Runtime light | none |
 | VFX library | `fx_slash_arc`, `fx_impact_sparks` |
 | Generation group | icon `icons_skills` cell (0, 0) (#331); key frames `sheet_knight` (#329); VFX `fx_library` (#331) |
 | Sources | content/p3/characters.json (prototype kit carried into canto1) |
@@ -107,7 +108,7 @@ Card: CANTO_I_PLAN §5.2. Pose base: longsword right hand, square shield left ra
 | VFX shape | a bronze half-ring in front of the guarded ally |
 | VFX motion | ring rises from the floor in 2 frames and holds faintly while Guard lasts |
 | VFX colour | #B8862B ring |
-| VFX light | faint warm rim, radius 16 px, 2 frames |
+| Runtime light | faint warm rim, radius 16 px, 2 frames |
 | VFX library | `fx_guard_ring` |
 | Generation group | icon `icons_skills` cell (0, 1) (#331); key frames `sheet_knight` (#329); VFX `fx_library` (#331) |
 | Sources | content/p3/characters.json (prototype kit carried into canto1) |
@@ -131,7 +132,7 @@ Card: CANTO_I_PLAN §5.2. Pose base: longsword right hand, square shield left ra
 | VFX shape | stone dust puff and circling stun stars |
 | VFX motion | puff bursts at impact, then 3 stars circle the target head for the Stun duration |
 | VFX colour | #363636 dust, #C9B26A stars |
-| VFX light | none |
+| Runtime light | none |
 | VFX library | `fx_stone_dust`, `fx_stun_stars` |
 | Generation group | icon `icons_skills` cell (0, 2) (#331); key frames `sheet_knight` (#329); VFX `fx_library` (#331) |
 | Sources | Lore XIII-F (Julian: Đập khiên); content/p3/characters.json (prototype kit carried into canto1) |
@@ -155,7 +156,7 @@ Card: CANTO_I_PLAN §5.2. Pose base: longsword right hand, square shield left ra
 | VFX shape | a soft teal ring on the ally |
 | VFX motion | ring expands once and fades upward as motes |
 | VFX colour | #8FC7C4 |
-| VFX light | small teal point light on the ally, radius 24 px, fades over 3 frames |
+| Runtime light | small teal point light on the ally, radius 24 px, fades over 3 frames |
 | VFX library | `fx_rally_arcs` |
 | Generation group | icon `icons_skills` cell (0, 3) (#331); key frames `sheet_knight` (#329); VFX `fx_library` (#331) |
 | Sources | Lore XIII-F (Tiếng gọi); content/p3/characters.json (prototype kit carried into canto1) |
@@ -179,7 +180,7 @@ Card: CANTO_I_PLAN §5.2. Pose base: longsword right hand, square shield left ra
 | VFX shape | a bronze shield ring around the knight |
 | VFX motion | ring snaps on and pulses once per round while Taunt lasts |
 | VFX colour | #B8862B |
-| VFX light | faint warm rim on the knight, radius 20 px |
+| Runtime light | faint warm rim on the knight, radius 20 px |
 | VFX library | `fx_guard_ring` |
 | Generation group | icon `icons_skills` cell (0, 4) (#331); key frames `sheet_knight` (#329); VFX `fx_library` (#331) |
 | Sources | Lore XIII-F (Thế phòng thủ); content/p3/characters.json (prototype kit carried into canto1) |
@@ -203,7 +204,7 @@ Card: CANTO_I_PLAN §5.2. Pose base: longsword right hand, square shield left ra
 | VFX shape | a long pale slash with a ribbon trail |
 | VFX motion | slash crosses the target in 2 frames; a ribbon of light follows and fades |
 | VFX colour | #C6C6BA slash, #AEAEA2 ribbon |
-| VFX light | none |
+| Runtime light | none |
 | VFX library | `fx_slash_arc` |
 | Generation group | icon `icons_skills` cell (0, 5) (#331); key frames `sheet_knight` (#329); VFX `fx_library` (#331) |
 | Sources | GDD §7.4 (Oath); content/p3/characters.json (prototype kit carried into canto1) |
@@ -231,7 +232,7 @@ Card: CANTO_I_PLAN §5.3. Pose base: paired knives in reverse grip, knees bent, 
 | VFX shape | a quick thrust streak |
 | VFX motion | a thin streak through the target in 1 frame, 2 sparks after |
 | VFX colour | #C6C6BA streak, #880808 fleck |
-| VFX light | none |
+| Runtime light | none |
 | VFX library | `fx_thrust_streak` |
 | Generation group | icon `icons_skills` cell (0, 6) (#331); key frames `sheet_rogue` (#329); VFX `fx_library` (#331) |
 | Sources | content/p3/characters.json (prototype kit carried into canto1) |
@@ -255,7 +256,7 @@ Card: CANTO_I_PLAN §5.3. Pose base: paired knives in reverse grip, knees bent, 
 | VFX shape | a dark afterimage plus a crit flash |
 | VFX motion | two-frame checker-dither afterimage at the start, red flash on impact |
 | VFX colour | #4E4E42 afterimage, #881818 crit |
-| VFX light | none |
+| Runtime light | none |
 | VFX library | `fx_thrust_streak`, `fx_smoke_step` |
 | Generation group | icon `icons_skills` cell (0, 7) (#331); key frames `sheet_rogue` (#329); VFX `fx_library` (#331) |
 | Sources | GDD §7.4 (Opportunist); content/p3/characters.json (prototype kit carried into canto1) |
@@ -279,7 +280,7 @@ Card: CANTO_I_PLAN §5.3. Pose base: paired knives in reverse grip, knees bent, 
 | VFX shape | a spinning knife projectile |
 | VFX motion | knife crosses the stage in 3 frames, spinning, and sticks with a spark |
 | VFX colour | #C6C6BA knife, #B8862B spark |
-| VFX light | none |
+| Runtime light | none |
 | VFX library | `fx_knife_throw`, `fx_impact_sparks` |
 | Generation group | icon `icons_skills` cell (1, 0) (#331); key frames `sheet_rogue` (#329); VFX `fx_library` (#331) |
 | Sources | content/p3/characters.json (prototype kit carried into canto1) |
@@ -303,7 +304,7 @@ Card: CANTO_I_PLAN §5.3. Pose base: paired knives in reverse grip, knees bent, 
 | VFX shape | three short streaks and bleed drips |
 | VFX motion | streaks fan out to the targets, then drops fall each round while Bleed lasts |
 | VFX colour | #C6C6BA streaks, #580808 drips |
-| VFX light | none |
+| Runtime light | none |
 | VFX library | `fx_knife_throw`, `fx_bleed` |
 | Generation group | icon `icons_skills` cell (1, 1) (#331); key frames `sheet_rogue` (#329); VFX `fx_library` (#331) |
 | Sources | content/p3/characters.json (prototype kit carried into canto1) |
@@ -327,7 +328,7 @@ Card: CANTO_I_PLAN §5.3. Pose base: paired knives in reverse grip, knees bent, 
 | VFX shape | a smoke puff and a floor dust trail |
 | VFX motion | puff blooms over 2 frames while a dust trail slides back under the rogue |
 | VFX colour | #5A5A4E puff, #363636 trail |
-| VFX light | none |
+| Runtime light | none |
 | VFX library | `fx_smoke_step` |
 | Generation group | icon `icons_skills` cell (1, 2) (#331); key frames `sheet_rogue` (#329); VFX `fx_library` (#331) |
 | Sources | Lore XIII-E (displacement trail); content/p3/characters.json (prototype kit carried into canto1) |
@@ -351,7 +352,7 @@ Card: CANTO_I_PLAN §5.3. Pose base: paired knives in reverse grip, knees bent, 
 | VFX shape | a small bronze target sigil over the enemy head |
 | VFX motion | sigil fades in and stays for the Mark duration |
 | VFX colour | #B8862B |
-| VFX light | none |
+| Runtime light | none |
 | VFX library | `fx_mark_sigil` |
 | Generation group | icon `icons_skills` cell (1, 3) (#331); key frames `sheet_rogue` (#329); VFX `fx_library` (#331) |
 | Sources | content/p3/characters.json (prototype kit carried into canto1) |
@@ -379,7 +380,7 @@ Card: CANTO_I_PLAN §5.4. Pose base: bone saw low in the right hand, left hand o
 | VFX shape | a ragged cut and heavy bleed drips |
 | VFX motion | a jagged cut line flashes, then drips fall each round while Bleed lasts |
 | VFX colour | #880808 cut, #580808 drips |
-| VFX light | none |
+| Runtime light | none |
 | VFX library | `fx_bleed` |
 | Generation group | icon `icons_skills` cell (1, 4) (#331); key frames `sheet_barber` (#329); VFX `fx_library` (#331) |
 | Sources | content/p3/characters.json (prototype kit carried into canto1) |
@@ -403,7 +404,7 @@ Card: CANTO_I_PLAN §5.4. Pose base: bone saw low in the right hand, left hand o
 | VFX shape | a pale stitch glow with a pain flash |
 | VFX motion | stitch line glows over 2 frames, then a short red pain flash on the patient |
 | VFX colour | #8FC7C4 glow, #880808 flash |
-| VFX light | small cold point light on the patient, radius 16 px, 2 frames |
+| Runtime light | small cold point light on the patient, radius 16 px, 2 frames |
 | VFX library | `fx_threads` |
 | Generation group | icon `icons_skills` cell (1, 5) (#331); key frames `sheet_barber` (#329); VFX `fx_library` (#331) |
 | Sources | GDD §7.4 (heals add stress); content/p3/characters.json (prototype kit carried into canto1) |
@@ -427,7 +428,7 @@ Card: CANTO_I_PLAN §5.4. Pose base: bone saw low in the right hand, left hand o
 | VFX shape | a tightening ring, drips stop |
 | VFX motion | ring tightens over 2 frames; any bleed drips stop |
 | VFX colour | #685848 ring, #8FC7C4 glint |
-| VFX light | none |
+| Runtime light | none |
 | VFX library | `fx_threads` |
 | Generation group | icon `icons_skills` cell (1, 6) (#331); key frames `sheet_barber` (#329); VFX `fx_library` (#331) |
 | Sources | content/p3/characters.json (prototype kit carried into canto1) |
@@ -451,7 +452,7 @@ Card: CANTO_I_PLAN §5.4. Pose base: bone saw low in the right hand, left hand o
 | VFX shape | a shattering jar and a blight crystal cloud |
 | VFX motion | jar breaks on the target; small crystals float around it for the Blight duration |
 | VFX colour | #AEAEA2 shards, #9A6FB5 crystals |
-| VFX light | faint violet glow on the target, radius 12 px |
+| Runtime light | faint violet glow on the target, radius 12 px |
 | VFX library | `fx_blight_crystals` |
 | Generation group | icon `icons_skills` cell (1, 7) (#331); key frames `sheet_barber` (#329); VFX `fx_library` (#331) |
 | Sources | Lore XIII-E (Nhiễm bụi); content/p3/characters.json (prototype kit carried into canto1) |
@@ -475,7 +476,7 @@ Card: CANTO_I_PLAN §5.4. Pose base: bone saw low in the right hand, left hand o
 | VFX shape | a thin dark cut and a drained tint |
 | VFX motion | a thin cut line, then the target desaturates one step for the Weaken duration |
 | VFX colour | #580808 |
-| VFX light | none |
+| Runtime light | none |
 | VFX library | `fx_bleed` |
 | Generation group | icon `icons_skills` cell (2, 0) (#331); key frames `sheet_barber` (#329); VFX `fx_library` (#331) |
 | Sources | content/p3/characters.json (prototype kit carried into canto1) |
@@ -499,7 +500,7 @@ Card: CANTO_I_PLAN §5.4. Pose base: bone saw low in the right hand, left hand o
 | VFX shape | a slow amber haze over the eyes |
 | VFX motion | haze drifts across the ally eyes and lingers while Blind lasts |
 | VFX colour | #C9B26A haze, #4E4E42 veil |
-| VFX light | none |
+| Runtime light | none |
 | VFX library | `fx_amber_haze` |
 | Generation group | icon `icons_skills` cell (2, 1) (#331); key frames `sheet_barber` (#329); VFX `fx_library` (#331) |
 | Sources | content/p3/characters.json (prototype kit carried into canto1) |
@@ -523,7 +524,7 @@ Card: CANTO_I_PLAN §5.4. Pose base: bone saw low in the right hand, left hand o
 | VFX shape | a hard red flash then a pale glow |
 | VFX motion | one full-screen red frame, then a heal glow rises from the ally |
 | VFX colour | #880808 flash, #8FC7C4 glow |
-| VFX light | cold point light on the ally, radius 24 px, 3 frames |
+| Runtime light | cold point light on the ally, radius 24 px, 3 frames |
 | VFX library | `fx_heal_glow` |
 | Generation group | icon `icons_skills` cell (2, 2) (#331); key frames `sheet_barber` (#329); VFX `fx_library` (#331) |
 | Sources | GDD §7.4 (Amputate); content/p3/characters.json (prototype kit carried into canto1) |
@@ -551,7 +552,7 @@ Card: CANTO_I_PLAN §5.5. Pose base: dust lens in the left hand at the eye, righ
 | VFX shape | a thin teal bolt with dust motes |
 | VFX motion | bolt crosses the stage in 2 frames, bursts into motes on the target |
 | VFX colour | #8FC7C4 bolt, #C6E6E2 core |
-| VFX light | teal point light travelling with the bolt, radius 20 px |
+| Runtime light | teal point light travelling with the bolt, radius 20 px |
 | VFX library | `fx_dust_bolt` |
 | Generation group | icon `icons_skills` cell (2, 3) (#331); key frames `sheet_dustreader` (#329); VFX `fx_library` (#331) |
 | Sources | Lore XIII-E (Phép Luna Dust); content/p3/characters.json (prototype kit carried into canto1) |
@@ -575,7 +576,7 @@ Card: CANTO_I_PLAN §5.5. Pose base: dust lens in the left hand at the eye, righ
 | VFX shape | a ring of light over the enemy intent markers |
 | VFX motion | small rings pulse over each revealed intent icon |
 | VFX colour | #8FC7C4 rings, #6F7FB8 stress tick on the caster |
-| VFX light | teal point light at the lens, radius 16 px |
+| Runtime light | teal point light at the lens, radius 16 px |
 | VFX library | `fx_reveal_rings` |
 | Generation group | icon `icons_skills` cell (2, 4) (#331); key frames `sheet_dustreader` (#329); VFX `fx_library` (#331) |
 | Sources | GDD §7.4 (reveals true intents); content/p3/characters.json (prototype kit carried into canto1) |
@@ -599,7 +600,7 @@ Card: CANTO_I_PLAN §5.5. Pose base: dust lens in the left hand at the eye, righ
 | VFX shape | glowing crack lines across the target |
 | VFX motion | seams draw across the target in 2 frames and stay faint while Mark lasts |
 | VFX colour | #C6C6BA seams, #8FC7C4 glow |
-| VFX light | faint teal glow on the target, radius 12 px |
+| Runtime light | faint teal glow on the target, radius 12 px |
 | VFX library | `fx_silver_seams` |
 | Generation group | icon `icons_skills` cell (2, 5) (#331); key frames `sheet_dustreader` (#329); VFX `fx_library` (#331) |
 | Sources | content/p3/characters.json (prototype kit carried into canto1) |
@@ -623,7 +624,7 @@ Card: CANTO_I_PLAN §5.5. Pose base: dust lens in the left hand at the eye, righ
 | VFX shape | teal threads stitching the ally |
 | VFX motion | threads draw in from the caster over 2 frames and fade |
 | VFX colour | #8FC7C4 |
-| VFX light | teal point light on the ally, radius 20 px |
+| Runtime light | teal point light on the ally, radius 20 px |
 | VFX library | `fx_threads` |
 | Generation group | icon `icons_skills` cell (2, 6) (#331); key frames `sheet_dustreader` (#329); VFX `fx_library` (#331) |
 | Sources | content/p3/characters.json (prototype kit carried into canto1) |
@@ -647,7 +648,7 @@ Card: CANTO_I_PLAN §5.5. Pose base: dust lens in the left hand at the eye, righ
 | VFX shape | a closing ring of dust and still stars |
 | VFX motion | ring contracts onto the target head, then 3 dim stars hang for the Stun |
 | VFX colour | #8FC7C4 ring, #C9B26A stars |
-| VFX light | none |
+| Runtime light | none |
 | VFX library | `fx_stun_stars` |
 | Generation group | icon `icons_skills` cell (2, 7) (#331); key frames `sheet_dustreader` (#329); VFX `fx_library` (#331) |
 | Sources | content/p3/characters.json (prototype kit carried into canto1) |
@@ -671,7 +672,7 @@ Card: CANTO_I_PLAN §5.5. Pose base: dust lens in the left hand at the eye, righ
 | VFX shape | the target edge breaking into rising dust |
 | VFX motion | target outline flickers and sheds motes upward over 3 frames |
 | VFX colour | #8FC7C4 motes, #C6E6E2 flash |
-| VFX light | bright teal flash on the target, radius 32 px, 1 frame, then 2 dim frames |
+| Runtime light | bright teal flash on the target, radius 32 px, 1 frame, then 2 dim frames |
 | VFX library | `fx_dust_dissolve` |
 | Generation group | icon `icons_skills` cell (3, 0) (#331); key frames `sheet_dustreader` (#329); VFX `fx_library` (#331) |
 | Sources | content/p3/characters.json (prototype kit carried into canto1) |
@@ -699,7 +700,7 @@ Card: CANTO_I_PLAN §5.6. Pose base: holy rod upright in the right hand, veiled,
 | VFX shape | a pale arc and a small knock |
 | VFX motion | arc in 1 frame, small star at the hit |
 | VFX colour | #D2D2C6 arc |
-| VFX light | none |
+| Runtime light | none |
 | VFX library | `fx_slash_arc` |
 | Generation group | icon `icons_skills` cell (3, 1) (#331); key frames `sheet_priestess` (#329); VFX `fx_library` (#331) |
 | Sources | Lore XIII-F (Nữ tư tế), GDD §7.4, D-40; ranks provisional until #105 |
@@ -723,7 +724,7 @@ Card: CANTO_I_PLAN §5.6. Pose base: holy rod upright in the right hand, veiled,
 | VFX shape | a soft teal glow rising |
 | VFX motion | glow rises from the ally over 2 frames and fades |
 | VFX colour | #8FC7C4 |
-| VFX light | teal point light on the ally, radius 20 px |
+| Runtime light | teal point light on the ally, radius 20 px |
 | VFX library | `fx_heal_glow` |
 | Generation group | icon `icons_skills` cell (3, 2) (#331); key frames `sheet_priestess` (#329); VFX `fx_library` (#331) |
 | Sources | Lore XIII-F (Nữ tư tế), GDD §7.4, D-40; ranks provisional until #105 |
@@ -747,7 +748,7 @@ Card: CANTO_I_PLAN §5.6. Pose base: holy rod upright in the right hand, veiled,
 | VFX shape | a faint gold halo that holds or breaks |
 | VFX motion | success: halo spreads to the party; failure: the halo cracks and falls as motes |
 | VFX colour | #C9B26A halo, #4E4E42 broken motes |
-| VFX light | warm point light on the caster, radius 24 px (success only) |
+| Runtime light | warm point light on the caster, radius 24 px (success only) |
 | VFX library | `fx_prayer_halo` |
 | Generation group | icon `icons_skills` cell (3, 3) (#331); key frames `sheet_priestess` (#329); VFX `fx_library` (#331) |
 | Sources | Lore XIII-F (Lời nguyện, "không đảm bảo kết quả", câu 14); Lore XIII-F (Nữ tư tế), GDD §7.4, D-40; ranks provisional until #105 |
@@ -771,7 +772,7 @@ Card: CANTO_I_PLAN §5.6. Pose base: holy rod upright in the right hand, veiled,
 | VFX shape | teal powder that dissolves blight crystals |
 | VFX motion | powder falls over 2 frames; violet crystals crack and vanish |
 | VFX colour | #8FC7C4 powder, #9A6FB5 crystals |
-| VFX light | teal point light on the ally, radius 16 px |
+| Runtime light | teal point light on the ally, radius 16 px |
 | VFX library | `fx_powder_scatter` |
 | Generation group | icon `icons_skills` cell (3, 4) (#331); key frames `sheet_priestess` (#329); VFX `fx_library` (#331) |
 | Sources | CANTO_I_PLAN §5.6 (Cleanse Dust VFX #8FC7C4 particles only); Lore XIII-F (Nữ tư tế), GDD §7.4, D-40; ranks provisional until #105 |
@@ -795,7 +796,7 @@ Card: CANTO_I_PLAN §5.6. Pose base: holy rod upright in the right hand, veiled,
 | VFX shape | slow gold motes over the party |
 | VFX motion | motes drift up over every hero for 3 frames |
 | VFX colour | #C9B26A |
-| VFX light | warm low light across the party, radius 32 px, faint |
+| Runtime light | warm low light across the party, radius 32 px, faint |
 | VFX library | `fx_prayer_halo` |
 | Generation group | icon `icons_skills` cell (3, 5) (#331); key frames `sheet_priestess` (#329); VFX `fx_library` (#331) |
 | Sources | CANTO_I_PLAN §6.2 (Priestess prayers calm the heart); Lore XIII-F (Nữ tư tế), GDD §7.4, D-40; ranks provisional until #105 |
@@ -819,7 +820,7 @@ Card: CANTO_I_PLAN §5.6. Pose base: holy rod upright in the right hand, veiled,
 | VFX shape | a gold half-dome over the ally |
 | VFX motion | dome rises in 2 frames and holds faintly |
 | VFX colour | #C9B26A |
-| VFX light | faint warm rim on the ally, radius 16 px |
+| Runtime light | faint warm rim on the ally, radius 16 px |
 | VFX library | `fx_guard_ring (recolour #C9B26A)` |
 | Generation group | icon `icons_skills` cell (3, 6) (#331); key frames `sheet_priestess` (#329); VFX `fx_library` (#331) |
 | Sources | Lore XIII-F (Nữ tư tế), GDD §7.4, D-40; ranks provisional until #105 |
@@ -847,7 +848,7 @@ Card: CANTO_I_PLAN §5.1. Pose base: longsword hugged to the chest point-down, r
 | VFX shape | a vertical pale slash |
 | VFX motion | slash drops through the target in 2 frames |
 | VFX colour | #C6C6BA |
-| VFX light | none |
+| Runtime light | none |
 | VFX library | `fx_slash_arc` |
 | Generation group | icon `icons_skills` cell (3, 7) (#331); key frames `sheet_awakened` (#329); VFX `fx_library` (#331) |
 | Sources | Lore XIII-F (Cựu hiệp sĩ, nhân vật chính); Lore XVIII §6; CANTO_I_PLAN §5.1; ranks provisional until #105 |
@@ -871,7 +872,7 @@ Card: CANTO_I_PLAN §5.1. Pose base: longsword hugged to the chest point-down, r
 | VFX shape | sparks at the tip and a dust trail |
 | VFX motion | dust trail slides under the feet, sparks at impact |
 | VFX colour | #B8862B sparks, #363636 trail |
-| VFX light | none |
+| Runtime light | none |
 | VFX library | `fx_thrust_streak`, `fx_impact_sparks`, `fx_smoke_step` |
 | Generation group | icon `icons_skills` cell (4, 0) (#331); key frames `sheet_awakened` (#329); VFX `fx_library` (#331) |
 | Sources | Lore XIII-F (Cựu hiệp sĩ, nhân vật chính); Lore XVIII §6; CANTO_I_PLAN §5.1; ranks provisional until #105 |
@@ -895,7 +896,7 @@ Card: CANTO_I_PLAN §5.1. Pose base: longsword hugged to the chest point-down, r
 | VFX shape | a bronze ring around the Awakened |
 | VFX motion | ring snaps on and holds for the round |
 | VFX colour | #B8862B |
-| VFX light | none (the Awakened casts no shadow; keep the ring unlit) |
+| Runtime light | none (the Awakened casts no shadow; keep the ring unlit) |
 | VFX library | `fx_guard_ring` |
 | Generation group | icon `icons_skills` cell (4, 1) (#331); key frames `sheet_awakened` (#329); VFX `fx_library` (#331) |
 | Sources | Lore XIII-F (Cựu hiệp sĩ, nhân vật chính); Lore XVIII §6; CANTO_I_PLAN §5.1; ranks provisional until #105 |
@@ -919,7 +920,7 @@ Card: CANTO_I_PLAN §5.1. Pose base: longsword hugged to the chest point-down, r
 | VFX shape | a faint teal shimmer on the ally |
 | VFX motion | shimmer flows from the hand to the ally in 2 frames |
 | VFX colour | #8FC7C4 |
-| VFX light | faint teal light on the ally, radius 12 px |
+| Runtime light | faint teal light on the ally, radius 12 px |
 | VFX library | `fx_rally_arcs` |
 | Generation group | icon `icons_skills` cell (4, 2) (#331); key frames `sheet_awakened` (#329); VFX `fx_library` (#331) |
 | Sources | Lore XIII-F (Cựu hiệp sĩ, nhân vật chính); Lore XVIII §6; CANTO_I_PLAN §5.1; ranks provisional until #105 |
@@ -947,7 +948,7 @@ Card: CANTO_I_PLAN §5.7. Pose base: broken sword close in the right hand, heavy
 | VFX shape | a short straight streak |
 | VFX motion | streak in 1 frame, 2 sparks |
 | VFX colour | #C6C6BA |
-| VFX light | none |
+| Runtime light | none |
 | VFX library | `fx_thrust_streak` |
 | Generation group | icon `icons_skills` cell (4, 3) (#331); key frames `sheet_julian` (#329); VFX `fx_library` (#331) |
 | Sources | Lore XIII-F (Hiệp sĩ, NPC đầu tiên); Lore XVIII §6; CANTO_I_PLAN §5.7; ranks provisional until #105 |
@@ -971,7 +972,7 @@ Card: CANTO_I_PLAN §5.7. Pose base: broken sword close in the right hand, heavy
 | VFX shape | stone dust and stun stars |
 | VFX motion | dust bursts at impact, stars circle the target head |
 | VFX colour | #363636 dust, #C9B26A stars |
-| VFX light | none |
+| Runtime light | none |
 | VFX library | `fx_stone_dust`, `fx_stun_stars` |
 | Generation group | icon `icons_skills` cell (4, 4) (#331); key frames `sheet_julian` (#329); VFX `fx_library` (#331) |
 | Sources | Lore XIII-F (Hiệp sĩ, NPC đầu tiên); Lore XVIII §6; CANTO_I_PLAN §5.7; ranks provisional until #105 |
@@ -995,7 +996,7 @@ Card: CANTO_I_PLAN §5.7. Pose base: broken sword close in the right hand, heavy
 | VFX shape | a bronze half-ring before the ally |
 | VFX motion | ring rises and holds while Guard lasts |
 | VFX colour | #B8862B |
-| VFX light | none |
+| Runtime light | none |
 | VFX library | `fx_guard_ring` |
 | Generation group | icon `icons_skills` cell (4, 5) (#331); key frames `sheet_julian` (#329); VFX `fx_library` (#331) |
 | Sources | Lore XIII-F (Hiệp sĩ, NPC đầu tiên); Lore XVIII §6; CANTO_I_PLAN §5.7; ranks provisional until #105 |
@@ -1019,7 +1020,7 @@ Card: CANTO_I_PLAN §5.7. Pose base: broken sword close in the right hand, heavy
 | VFX shape | teal arcs rippling across the party |
 | VFX motion | arcs ripple outward over 2 frames |
 | VFX colour | #8FC7C4 |
-| VFX light | faint teal light across the party, radius 32 px |
+| Runtime light | faint teal light across the party, radius 32 px |
 | VFX library | `fx_rally_arcs` |
 | Generation group | icon `icons_skills` cell (4, 6) (#331); key frames `sheet_julian` (#329); VFX `fx_library` (#331) |
 | Sources | Lore XIII-F (Hiệp sĩ, NPC đầu tiên); Lore XVIII §6; CANTO_I_PLAN §5.7; ranks provisional until #105 |
@@ -1047,7 +1048,7 @@ Card: CANTO_I_PLAN §5.8. Pose base: short holy rod down at her right side, bead
 | VFX shape | a soft teal glow rising |
 | VFX motion | glow rises over 2 frames and fades |
 | VFX colour | #8FC7C4 |
-| VFX light | teal point light on the ally, radius 20 px |
+| Runtime light | teal point light on the ally, radius 20 px |
 | VFX library | `fx_heal_glow` |
 | Generation group | icon `icons_skills` cell (4, 7) (#331); key frames `sheet_alice` (#329); VFX `fx_library` (#331) |
 | Sources | Lore XIII-F (Nữ tư tế, NPC đầu tiên); Lore XVIII §6; CANTO_I_PLAN §5.8; ranks provisional until #105 |
@@ -1071,7 +1072,7 @@ Card: CANTO_I_PLAN §5.8. Pose base: short holy rod down at her right side, bead
 | VFX shape | a faint gold halo that holds or breaks |
 | VFX motion | success spreads to the party; failure cracks into falling motes |
 | VFX colour | #C9B26A, #4E4E42 |
-| VFX light | warm light on Alice, radius 20 px (success only) |
+| Runtime light | warm light on Alice, radius 20 px (success only) |
 | VFX library | `fx_prayer_halo` |
 | Generation group | icon `icons_skills` cell (5, 0) (#331); key frames `sheet_alice` (#329); VFX `fx_library` (#331) |
 | Sources | Lore XIII-F (Nữ tư tế, NPC đầu tiên); Lore XVIII §6; CANTO_I_PLAN §5.8; ranks provisional until #105 |
@@ -1095,7 +1096,7 @@ Card: CANTO_I_PLAN §5.8. Pose base: short holy rod down at her right side, bead
 | VFX shape | a pale arc |
 | VFX motion | arc in 1 frame, small star at the hit |
 | VFX colour | #D2D2C6 |
-| VFX light | none |
+| Runtime light | none |
 | VFX library | `fx_slash_arc` |
 | Generation group | icon `icons_skills` cell (5, 1) (#331); key frames `sheet_alice` (#329); VFX `fx_library` (#331) |
 | Sources | Lore XIII-F (Nữ tư tế, NPC đầu tiên); Lore XVIII §6; CANTO_I_PLAN §5.8; ranks provisional until #105 |
@@ -1119,7 +1120,7 @@ Card: CANTO_I_PLAN §5.8. Pose base: short holy rod down at her right side, bead
 | VFX shape | teal powder that dissolves blight crystals |
 | VFX motion | powder falls over 2 frames; violet crystals crack and vanish |
 | VFX colour | #8FC7C4, #9A6FB5 |
-| VFX light | teal point light on the ally, radius 16 px |
+| Runtime light | teal point light on the ally, radius 16 px |
 | VFX library | `fx_powder_scatter` |
 | Generation group | icon `icons_skills` cell (5, 2) (#331); key frames `sheet_alice` (#329); VFX `fx_library` (#331) |
 | Sources | Lore XIII-F (Nữ tư tế, NPC đầu tiên); Lore XVIII §6; CANTO_I_PLAN §5.8; ranks provisional until #105 |
