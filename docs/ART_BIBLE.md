@@ -330,3 +330,37 @@ Buffs carry a raised top edge and debuffs a notched bottom edge. The `_cb` sheet
 | The font | #287 | — |
 
 Captures: `godot --path game --script res://tests/capture_frontend.gd -- <dir>` (needs the renderer).
+
+## 11. Characters (#293, spec §5.1)
+
+Source: `art/src/characters/characters.px.js`. One spec per character (colours, headgear, kit, build) drives both views, so the exploration sprite and the combat rig share the identity card (CANTO_I_PLAN §5; Lore XIII-H §4). Built and checked by `python tools/art/build.py`. Game path: `game/assets/art/characters/`.
+
+### 11.1 Layout
+
+| Sheet | Cell | Frames | Order |
+|---|---|---|---|
+| `<id>_map.png` (full set) | 32×48 | 28 | rows down, left, right, up. Columns: idle, walk ×4, interact ×2 |
+| `<id>_map.png` (merchant, old woman, child) | 32×48 | 20 | rows down, left, right, up. Columns: idle, walk ×4 |
+| `<keeper>_map.png` | 32×48 | 1 | idle facing down, at the post |
+| `awakened_wake.png` | 32×48 | 6 | lying, stirring, sitting up, kneeling, rising, standing |
+| `<id>_rig.png` | 80×160 (feet on the bottom row) | 10 | idle 0, idle 1, ready, hit, dodge, guard, last breath, death 0, death 1, victory |
+
+**Combat rigs.** Each rig is drawn from a joint skeleton for each key frame (Lore XIII-J §2): limbs, torso, garments, head and kit are separate draw layers that move or swap between poses. Per-character builds come from the cards: the Rogue crouches, the Barber hunches, the Dustreader stands tall, the Priestess stands straight, and Alice stands half a step back.
+
+**Left views.** The left view is drawn as its own view: the hands swap, so one-sided kit (the Knight's shield, the Dustreader's lens) stays in the correct hand.
+
+**Recruits** (`<class>_r1`, `<class>_r2`) vary skin tone, cloth tone within the card's ramps, hair and one accessory (arm band, belt pouch or charm). The silhouette never changes.
+
+### 11.2 Spec §5.1 checklist (AC 1)
+
+| Who | Exploration | Combat | Delivered |
+|---|---|---|---|
+| Awakened | full set + wake-up | prologue rig | yes |
+| Knight, Rogue, Barber-Surgeon, Dustreader, Priestess | full set per class, with 2 recruit variants each | 1 rig per class (variants included) | yes |
+| Julian, Alice | full set | guest rig | yes |
+| Dust merchant, old woman, child | idle + walk | — | yes |
+| Corwin, Marta, Sister Ines, Odo, Pell (keepers) | idle only | — | yes |
+| Expression portraits | — | — | #296 (P6-ART-05), excluded here |
+| Skill key frames | — | — | #294 (P6-ART-03), excluded here |
+
+Captures (AC 3): [P6_ART02_characters_main.png](planning/phases/evidence/P6_ART02_characters_main.png), [P6_ART02_characters_recruits.png](planning/phases/evidence/P6_ART02_characters_recruits.png), [P6_ART02_characters_npcs.png](planning/phases/evidence/P6_ART02_characters_npcs.png). Command: `godot --path game --script res://tests/capture_characters.gd -- <dir>`.

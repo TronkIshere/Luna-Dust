@@ -114,7 +114,9 @@ def build():
 
 
 def main():
-    with open(OUT, 'w', encoding='utf-8', newline='\n') as f:
+    # keep the line endings the checkout already has, so a rebuild on Windows leaves no diff
+    old = open(OUT, 'rb').read() if os.path.exists(OUT) else b''
+    with open(OUT, 'w', encoding='utf-8', newline='\r\n' if b'\r\n' in old else '\n') as f:
         f.write(build())
     print('wrote ' + os.path.relpath(OUT, ROOT))
 

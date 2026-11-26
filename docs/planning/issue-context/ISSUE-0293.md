@@ -173,22 +173,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/293-p6-art-02`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/3 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #103 open, #292 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #103, #292 are open. Do not create a branch.
+- **Status:** DONE
+- **Started:** 2026-11-26
+- **Branch:** `feature/293-p6-art-02`
+- **PR:** see the closing comment (opened from `feature/293-p6-art-02`)
+- **Last verified commit:** origin/master c429c67 at branch time
+- **Merged commit:** squash merge of that PR into master (SHA in the closing comment)
+- **Work completed:** One pxl generator (art/src/characters/characters.px.js) with one spec per character from the CANTO_I_PLAN §5 cards drives both views. Exploration 32x48 sheets (4 directions x idle, walk 4, interact 2) for the Awakened, Julian, Alice and the 5 classes with 2 recruit variants each (skin, cloth tone within the card ramps, hair, one accessory); idle + walk for the dust merchant, old woman and child; idle for the 5 Sanctuary keepers (Corwin, Marta, Sister Ines, Odo, Pell); the Awakened's 6-frame wake-up. Combat rigs 80x160 drawn from a joint skeleton per key frame (idle x2, ready, hit, dodge, guard, Last Breath, death x2, victory) for the Awakened (prologue), the 5 classes (+ variants), Julian and Alice; per-card builds (crouch, hunch, tall, straight, half step back) and kit in the correct hand, left views drawn with the hands swapped. 45 sheets imported. Art Bible §11 (layout, rigs, variants, §5.1 checklist).
+- **Files changed:** art/src/characters/characters.px.js (new); art/assets.json (+45 entries); game/assets/art/characters/** (45 PNGs + .import, sheet JSON); game/tests/characters_test.gd, capture_characters.gd (new); scripts/ci/validate_local.py (characters_test); tools/art/ui_theme.py (keeps the checkout's line endings); docs/ART_BIBLE.md §11; evidence P6_ART02_characters_{main,recruits,npcs}.png
+- **Tests run and results:** `python tools/art/build.py`: 9 sources, 101 assets, 0 errors (palette, colours <= 16, alpha, cell, feet on the baseline, outline, bbox jump within idle/walk/interact sequences); a rebuild leaves no diff. `validate_local.py --godot-only`: PASS (includes characters_test: every sheet's size and layout). check_links 0 broken. Asset audit (inline): 45 PNGs, all with .import and manifest entries, names lowercase; size NOT ASSESSED (no budget). Backend step not run (Docker down, #104); no server change.
+- **AC status:** 3/3 verified: (1) ART_BIBLE §11.2 checklist, every spec §5.1 row delivered and imported (portraits #296 and skill key frames #294 excluded by the issue); (2) validate_art over all 45 sheets in validate_local step 3b and the CI unit tests (test_repository_art_is_valid); (3) captures P6_ART02_characters_main.png (combat idle above exploration down/right/up for the 8 rigged characters), _recruits.png (10 variants), _npcs.png (merchant, old woman, child, keepers, wake-up). Hosted CI is manual-dispatch only (owner decision #5).
+- **Final interfaces and contracts:** game/assets/art/characters/<id>_map.png (+ .json): 32x48 cells, rows down/left/right/up, columns idle, walk1-4, interact1-2 (28 frames; merchant/old_woman/child 20 frames without interact); <keeper>_map.png 1 frame; awakened_wake.png 6 frames. <id>_rig.png (+ .json): 80x160 cells, feet on the bottom row, frames in order idle_0, idle_1, ready, hit, dodge, guard, last_breath, death_0, death_1, victory. ids: awakened, julian, alice, knight|rogue|barber|dustreader|priestess with _r1/_r2 recruit variants, merchant, old_woman, child, corwin, marta, ines, odo, pell. Recruit variant = which sheet pair to load (no runtime palette shader).
+- **Known limitations / remaining work:** Rig parts are separate draw layers in the source, but only the composite key frames are exported; in-betweens by code would tween between key frames (or the parts can be exported per pose if the combat presenter needs them). Art is readable and on-card but plain (same tier as the #292 slice); the Awakened's missing left pauldron and the holed shin are too small to read at map scale. Owner creative review batched at #116.
+- **Blockers:** —
+- **Decisions made during execution:** A single generator rather than hand-drawn sheets, so identity is shared by construction and recruit variants are data. Two recruit variants per class. Keepers face down at their posts (1 idle frame, spec allows 1-2). Interact is a 2-frame reach in every direction.
+- **Downstream implications:** #294 skills: skill key frames reuse the rig skeleton (posed() in characters.px.js). #296 portraits: identity colours as in the specs above. #105/#109/#113 and combat/exploration presenters: load sheets by the ids and frame order above; recruit sheets are picked per recruit. #301: no new sound needs.
+- **Next exact action:** —
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0103.md, ISSUE-0292.md; the documents in §C
 
 ### Upstream change notices
@@ -199,4 +199,5 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-26 | Started: character generator (exploration + combat rigs). |
+| 2026-11-26 | Generator, 45 sheets, test, captures, Art Bible §11, self-review cleanups. DONE. |
