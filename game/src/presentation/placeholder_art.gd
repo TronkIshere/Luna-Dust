@@ -7,6 +7,8 @@ const SKILL_MAP := "res://assets/art/skills/skill_art.json"
 const SKILL_ICONS := "res://assets/art/skills/skill_icons.png"
 const ENEMY_MAP := "res://assets/art/enemies/enemy_art.json"
 const ENEMY_ART := "res://assets/art/enemies/"
+const ITEM_MAP := "res://assets/art/items/item_art.json"
+const ITEM_ICONS := "res://assets/art/items/item_icons.png"
 const RIG_READY_FRAME := 2  # #293 rig frame order: idle_0, idle_1, ready, ...
 # sheet frame order: combat idle_0, idle_1, attack, hit, death; map idle_0, idle_1, step, lunge
 const COMBAT_ANIMS := {"idle": [0, 1], "attack": [2], "hit": [3], "death": [4], "stress": [3]}
@@ -66,6 +68,16 @@ static func enemy_frames(id: String, combat: bool) -> SpriteFrames:
 ## The boss phase-2 tint (D-50 placeholder phase change); white for phase 1 or non-bosses.
 static func enemy_tint(id: String, hp: int, max_hp: int) -> Color:
 	return Color(_map(ENEMY_MAP)["phase_tint"]) if is_boss(id) and max_hp > 0 and hp * 2 <= max_hp else Color.WHITE
+
+
+static func item_ids() -> Array:
+	return _map(ITEM_MAP).get("items", {}).keys()
+
+
+## The item's slot icon (32x32), or null for an unmapped ID.
+static func item_icon(id: String) -> Texture2D:
+	var entry := _entry(ITEM_MAP, "items", id)
+	return null if entry.is_empty() else _cell(load(ITEM_ICONS), _map(ITEM_MAP)["slots"].find(entry["slot"]), Vector2i(32, 32))
 
 
 static func _sprite_frames(sheet: Texture2D, size: Vector2i, anims: Dictionary) -> SpriteFrames:

@@ -1,0 +1,92 @@
+{
+ "format": "luna-dust-item-art-v1",
+ "note": "PLACEHOLDER (D-50, #297): every item shows the item_icons.png frame of its slot; replaced by #331. IDs are the provisional spec-first roster until #289 reconciles them with the pack.",
+ "slots": [
+  "weapon",
+  "armour",
+  "trinket",
+  "consumable",
+  "story",
+  "material"
+ ],
+ "items": {
+  "canto1:knight_longsword": {
+   "slot": "weapon"
+  },
+  "canto1:rogue_paired_knives": {
+   "slot": "weapon"
+  },
+  "canto1:barber_bone_saw": {
+   "slot": "weapon"
+  },
+  "canto1:dustreader_dust_lens": {
+   "slot": "weapon"
+  },
+  "canto1:priestess_holy_rod": {
+   "slot": "weapon"
+  },
+  "canto1:rusted_sword": {
+   "slot": "weapon"
+  },
+  "canto1:temple_plate": {
+   "slot": "armour"
+  },
+  "canto1:patched_leathers": {
+   "slot": "armour"
+  },
+  "canto1:pilgrim_robe": {
+   "slot": "armour"
+  },
+  "canto1:holed_plate": {
+   "slot": "armour"
+  },
+  "canto1:broken_rosary": {
+   "slot": "trinket"
+  },
+  "canto1:tide_eye_tooth_charm": {
+   "slot": "trinket"
+  },
+  "canto1:lamp_keepers_wick": {
+   "slot": "trinket"
+  },
+  "canto1:shell_scale_ward": {
+   "slot": "trinket"
+  },
+  "canto1:clean_bandage": {
+   "slot": "consumable"
+  },
+  "canto1:hard_bread": {
+   "slot": "consumable"
+  },
+  "canto1:murky_water": {
+   "slot": "consumable"
+  },
+  "canto1:lantern_oil": {
+   "slot": "consumable"
+  },
+  "canto1:bitter_herbs": {
+   "slot": "consumable"
+  },
+  "canto1:empty_vial": {
+   "slot": "story"
+  },
+  "canto1:remembering_armour_shard": {
+   "slot": "story"
+  },
+  "canto1:temple_badge": {
+   "slot": "story"
+  },
+  "canto1:full_dust_vial": {
+   "slot": "story"
+  },
+  "canto1:debt_note": {
+   "slot": "story"
+  },
+  "canto1:dust_shard": {
+   "slot": "material"
+  },
+  "canto1:dust_root_seed": {
+   "slot": "material"
+  }
+ }
+}
