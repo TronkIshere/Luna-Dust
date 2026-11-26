@@ -24,7 +24,9 @@ generated: 2026-11-26
 
 ## B. Purpose and expected outcome
 
-- **Why it exists:** D-50. Phase 6 characters share one body template and differ only in colour. Every character is redrawn with Pixel Lab from the art bible v2 and the shared palette.
+- **Why it exists:** > **Owner ruling D-52 (2026-11-26):** art-pixel density may rise (draw at 2× or more, show at the D-43 world size on the detail layer; icons at 2×). Generate with the fewest runs: the batch plan and density table are `docs/planning/phases/P6_5_REFACTOR_ASSETS.md` §6a–§6b, and the team may change them when that lowers cost. Phase 6.5 is done by team members; a team member reviews each asset group and the owner's approval is not needed.
+
+D-50. Phase 6 characters share one body template and differ only in colour. Every character is redrawn with Pixel Lab from the art bible v2 and the shared palette.
 - **Expected result:** Every character has its own body language and sits in the lit scene.
 - **Contribution to the phase:** Replace every Phase 6 placeholder asset (D-50) with Pixel Lab art (MCP) on one art bible v2, material palette and dynamic lighting. Opens after the P6 asset issues close; runs alongside P6; gate #332 before G2.
 - **Feeds:** [#332](ISSUE-0332.md) `P65-GATE-01` (integration/acceptance checkpoint).
@@ -100,7 +102,7 @@ Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the p
 - **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Expected locations (PLANNED, illustrative until the architecture baseline #37):** `game/assets/cantos/canto_NN/`, `content/cantos/canto_NN/`.
 - **Paths named by the issue:**
-  - `docs/art/specs/enemies.md` — PLANNED (not yet created)
+  - `docs/art/specs/enemies.md` — EXISTS
   - `docs/planning/phases/P6_5_REFACTOR_ASSETS.md` — EXISTS
   - `game/assets/art/characters` — EXISTS
   - `game/assets/art/portraits` — EXISTS
@@ -128,7 +130,7 @@ Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the p
 7. Track delivery against the confirmed budget/plan; run the content validation named in §J.
 8. Issue guidance: Art bible v2 (from 6.5.1) and the shared palette (from 6.5.2) are binding for every asset. Tool: Pixel Lab through its MCP server, installed by the owner with the owner's API key (D-50); generation uses the owner's Pixel Lab credits.
 9. Issue guidance: One generation batch per character sheet; record prompt, seed and parameters in `art/pixellab/characters/<id>.json`.
-10. Issue guidance: Owner reviews by group (heroes, story and town, each region's enemies and bosses).
+10. Issue guidance: A team member reviews by group (heroes, story and town, each region's enemies and bosses); no owner approval needed (D-52).
 11. Issue guidance: Phase rules: `docs/planning/phases/P6_5_REFACTOR_ASSETS.md` §11–§12.
 12. Run the checks in §J and `python scripts/planning/issue_context.py check --issue 329 --offline`. Build/test commands for code are defined by #5 and the phase foundations; record the exact commands you used in §M (do not invent them).
 13. Update §M (work completed, files, tests, AC status, final interfaces, downstream implications), then open the PR: `gh pr create --base master --title "[P65-ART-03] …" --body "Closes #329 …"` with AC evidence; request ≥ 1 review. Do not merge your own unreviewed PR.
@@ -180,7 +182,7 @@ Synchronised from the GitHub issue:
 - [ ] All Acceptance Criteria above are checked, each with linked evidence (PR, test output, report or comment)
 - [ ] Required tests and checks ran and passed (CI link), where applicable
 - [ ] Deliverables exist at the stated locations
-- [ ] Reviewed and approved by at least one person other than the author; asset groups reviewed by the owner group by group, not sprite by sprite
+- [ ] Reviewed and approved by at least one person other than the author; asset groups reviewed group by group by a team member other than the generator, not sprite by sprite; no owner approval needed (D-52)
 - [ ] Documentation updated: Art Bible v2 character section (checklist)
 - [ ] Integration requirements satisfied (see Dependencies → Integration checkpoint)
 - [ ] Issues listed under **Blocks** are notified with a comment when this issue is accepted

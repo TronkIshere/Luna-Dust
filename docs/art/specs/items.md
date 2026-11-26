@@ -1,14 +1,23 @@
 # Canto I item art spec (Phase 6.5 input)
 
-> Written by #297 `P6-ART-06` under D-50. Phase 6 ships **one shared icon per item slot**; this spec is what #331 `P65-ART-05` generates from. #326 folds it into the asset inventory.
+> Written by #297 `P6-ART-06` under D-50, batched for Phase 6.5 under D-52. Phase 6 ships **one shared icon per item slot**; this spec is what #331 `P65-ART-05` generates from. #326 folds it into the asset inventory.
 
 ## How to read this spec
 
 - **IDs.** One section per item, headed by its content ID. The roster is **spec-first** (D-51): the 24 first-stage items of `docs/CANTO_I_PRODUCTION_SPEC.md` §6 plus the prologue gear ITM_001 and ITM_002 (`docs/canon/CANTO_I_PLAN.md` §1 scope), named `canto1:<snake_case>`. The Lore Bible ITM number is kept in its own field. #289 `P6-RL-03` reconciles these IDs with the pack; `scripts/ci/check_art_specs.py` keeps this file and `game/assets/art/items/item_art.json` in step.
-- **Sizes.** Icons 32×32 world tier, read in the pack grid and shown at **3×** (96×96) in the inspect panel (spec §4.5). The inspect field names what must still read at 3×. Light from the upper left; outline 1 px `#060707`; palette hexes only.
+- **Sizes (density D-52).** Icons are 32×32 world px in the pack grid and 96×96 world px in the inspect panel (spec §4.5). They are **authored at 2× (64×64 art px)**: the grid shows the 2× source scaled to 32×32 on the detail layer, the inspect panel scales the same source to 96×96, so the inspect view shows real detail, not enlarged pixels. The "Inspect view" field names the detail that must read there. Light from the upper left; outline 1 px `#060707`; palette hexes only.
 - **Rarity** follows spec §4.4: the glyph sits on the slot frame, so the icon itself only gets the treatment named.
 - **Lore text** is the team's (C-12): the EN/VI string IDs come with #289. Quoted Lore Bible flavour lines guide the inspect detail.
-- **Generation group** (P6.5 plan §6, shared style in one run): `icons_items_<slot>`.
+- **Generation group** (P6.5 plan §6a): every item icon is one cell of `icons_items`.
+
+## Batch (Phase 6.5, D-52)
+
+### `icons_items`: one sheet, one generation
+
+- Sheet: 6 columns × 5 rows of 64×64 art-px cells (384×320 art px), row-major in the order of this file; the "Sheet cell" field gives (row, column), 0-based. If the Pixel Lab canvas limit recorded by #326 is smaller, split by whole rows and keep the cell numbering.
+- **Style reference:** the `icons_skills` sheet (same plate, frame, light and outline; see `docs/art/specs/skills.md`), so items and skills read as one set. Items differ from skill icons by subject only: an object, not an action.
+- **Icon style (every cell):** the object at a slight three-quarter angle, centred, filling about 70 % of the plate; one highlight on the focal edge; at most 16 colours; rarity is shown by the slot frame glyph, so the icon itself adds only the treatment in its "Rarity treatment" field.
+- **Shared silhouettes:** the empty vial and the full dust vial use the same vial outline (only the contents differ), so they are drawn side by side in adjacent cells.
 
 ## Shared placeholders (Phase 6)
 
@@ -37,8 +46,9 @@
 | Colours | `#AEAEA2`/`#D2D2C6` blade edge, `#424242` guard, `#584838` grip, `#8A5A2B` Guild cord on the grip |
 | Rarity treatment | Common ● `#AEAEA2`: no glow; the slot frame carries the glyph, the icon stays plain |
 | Inspect view (3×) | At 3× the fuller line down the blade, the cord wrap and a nick near the tip read |
+| Sheet cell | (0, 0) |
 | Placeholder | `item_icons.png` frame 0 |
-| Generation group | `icons_items_weapon` (#331) |
+| Generation group | `icons_items` cell (0, 0) (#331) |
 | Sources | CANTO_I_PRODUCTION_SPEC §6; CANTO_I_PLAN §5.2 |
 
 ### `canto1:rogue_paired_knives`
@@ -55,8 +65,9 @@
 | Colours | `#96968A` blades, `#C6C6BA` edges, `#2E2219` handles |
 | Rarity treatment | Common ● `#AEAEA2`: no glow; the slot frame carries the glyph, the icon stays plain |
 | Inspect view (3×) | At 3× the wrap pattern and the edge glints on both blades read |
+| Sheet cell | (0, 1) |
 | Placeholder | `item_icons.png` frame 0 |
-| Generation group | `icons_items_weapon` (#331) |
+| Generation group | `icons_items` cell (0, 1) (#331) |
 | Sources | CANTO_I_PRODUCTION_SPEC §6; CANTO_I_PLAN §5.3 |
 
 ### `canto1:barber_bone_saw`
@@ -73,8 +84,9 @@
 | Colours | `#C6C6BA` blade, `#8C7A4A` handle, `#580808` old stains |
 | Rarity treatment | Common ● `#AEAEA2`: no glow; the slot frame carries the glyph, the icon stays plain |
 | Inspect view (3×) | At 3× each tooth and the dried stain along the blade read |
+| Sheet cell | (0, 2) |
 | Placeholder | `item_icons.png` frame 0 |
-| Generation group | `icons_items_weapon` (#331) |
+| Generation group | `icons_items` cell (0, 2) (#331) |
 | Sources | CANTO_I_PRODUCTION_SPEC §6; CANTO_I_PLAN §5.4 |
 
 ### `canto1:dustreader_dust_lens`
@@ -91,8 +103,9 @@
 | Colours | `#8FC7C4` lens glow, `#C6E6E2` core, `#685848` rim |
 | Rarity treatment | Common ● `#AEAEA2`: no glow; the slot frame carries the glyph, the icon stays plain |
 | Inspect view (3×) | At 3× the scratches on the glass and a dust mote caught inside read |
+| Sheet cell | (0, 3) |
 | Placeholder | `item_icons.png` frame 0 |
-| Generation group | `icons_items_weapon` (#331) |
+| Generation group | `icons_items` cell (0, 3) (#331) |
 | Sources | CANTO_I_PRODUCTION_SPEC §6; CANTO_I_PLAN §5.5 |
 
 ### `canto1:priestess_holy_rod`
@@ -109,8 +122,9 @@
 | Colours | `#D2D2C6` rod, `#C9B26A` head, `#121212` stole band |
 | Rarity treatment | Common ● `#AEAEA2`: no glow; the slot frame carries the glyph, the icon stays plain |
 | Inspect view (3×) | At 3× the worn grip cloth and the engraved head read |
+| Sheet cell | (0, 4) |
 | Placeholder | `item_icons.png` frame 0 |
-| Generation group | `icons_items_weapon` (#331) |
+| Generation group | `icons_items` cell (0, 4) (#331) |
 | Sources | CANTO_I_PRODUCTION_SPEC §6; CANTO_I_PLAN §5.6 |
 
 ### `canto1:rusted_sword`
@@ -127,8 +141,9 @@
 | Colours | `#727266` rust, `#D2D2C6` focal edge, `#584838` scabbard |
 | Rarity treatment | Common ● `#AEAEA2`: no glow; the slot frame carries the glyph, the icon stays plain |
 | Inspect view (3×) | At 3× the rot of the scabbard and the still-bright edge ("lưỡi vẫn sáng") read |
+| Sheet cell | (0, 5) |
 | Placeholder | `item_icons.png` frame 0 |
-| Generation group | `icons_items_weapon` (#331) |
+| Generation group | `icons_items` cell (0, 5) (#331) |
 | Sources | Lore Bible XVIII item table (ITM_001); CANTO_I_PLAN §5.1 |
 
 ## Armour
@@ -147,8 +162,9 @@
 | Colours | `#424242` plate, `#C6C6BA` edge, `#727266` surcoat |
 | Rarity treatment | Common ● `#AEAEA2`: no glow; the slot frame carries the glyph, the icon stays plain |
 | Inspect view (3×) | At 3× the rivets and the temple mark on the chest read |
+| Sheet cell | (1, 0) |
 | Placeholder | `item_icons.png` frame 1 |
-| Generation group | `icons_items_armour` (#331) |
+| Generation group | `icons_items` cell (1, 0) (#331) |
 | Sources | CANTO_I_PRODUCTION_SPEC §6; CANTO_I_PLAN §5.2 |
 
 ### `canto1:patched_leathers`
@@ -165,8 +181,9 @@
 | Colours | `#584838` leather, `#3A2A20` patches, `#4E4E42` scarf |
 | Rarity treatment | Common ● `#AEAEA2`: no glow; the slot frame carries the glyph, the icon stays plain |
 | Inspect view (3×) | At 3× the stitch lines around each patch read |
+| Sheet cell | (1, 1) |
 | Placeholder | `item_icons.png` frame 1 |
-| Generation group | `icons_items_armour` (#331) |
+| Generation group | `icons_items` cell (1, 1) (#331) |
 | Sources | CANTO_I_PRODUCTION_SPEC §6; CANTO_I_PLAN §5.3 |
 
 ### `canto1:pilgrim_robe`
@@ -183,8 +200,9 @@
 | Colours | `#5A5A4E` robe, `#4E4E42` shadow, `#8C7A4A` rope |
 | Rarity treatment | Common ● `#AEAEA2`: no glow; the slot frame carries the glyph, the icon stays plain |
 | Inspect view (3×) | At 3× the frayed hem and the rope knot read |
+| Sheet cell | (1, 2) |
 | Placeholder | `item_icons.png` frame 1 |
-| Generation group | `icons_items_armour` (#331) |
+| Generation group | `icons_items` cell (1, 2) (#331) |
 | Sources | CANTO_I_PRODUCTION_SPEC §6; CANTO_I_PLAN §5.5 |
 
 ### `canto1:holed_plate`
@@ -201,8 +219,9 @@
 | Colours | `#424242` plate, `#363636` shadow, `#5A5A4E` padding |
 | Rarity treatment | Common ● `#AEAEA2`: no glow; the slot frame carries the glyph, the icon stays plain |
 | Inspect view (3×) | At 3× the hole and the missing left pauldron read ("Còn đủ. Gần đủ.") |
+| Sheet cell | (1, 3) |
 | Placeholder | `item_icons.png` frame 1 |
-| Generation group | `icons_items_armour` (#331) |
+| Generation group | `icons_items` cell (1, 3) (#331) |
 | Sources | Lore Bible XVIII item table (ITM_002); CANTO_I_PLAN §5.1 |
 
 ## Trinkets
@@ -221,8 +240,9 @@
 | Colours | `#385858` beads, `#AEAEA2` cord |
 | Rarity treatment | Story ✦ `#D9A441`: a 1-pixel `#D9A441` glint on the focal point; glyph in the slot frame |
 | Inspect view (3×) | At 3× one bead visibly gnawed down ("một hạt bị cắn mòn") reads |
+| Sheet cell | (1, 4) |
 | Placeholder | `item_icons.png` frame 2 |
-| Generation group | `icons_items_trinket` (#331) |
+| Generation group | `icons_items` cell (1, 4) (#331) |
 | Sources | Lore Bible XVIII item table (ITM_008); CANTO_I_PRODUCTION_SPEC §6 |
 
 ### `canto1:tide_eye_tooth_charm`
@@ -239,8 +259,9 @@
 | Colours | `#AEAEA2` tooth, `#8FC7C4` glowing rim, `#685848` cord |
 | Rarity treatment | Uncommon ◆ `#B9B07A`: one 1 px highlight line on the focal edge; glyph in the slot frame |
 | Inspect view (3×) | At 3× the glow along the tooth rim ("sáng ở rìa") reads |
+| Sheet cell | (1, 5) |
 | Placeholder | `item_icons.png` frame 2 |
-| Generation group | `icons_items_trinket` (#331) |
+| Generation group | `icons_items` cell (1, 5) (#331) |
 | Sources | Lore Bible XVIII item table (ITM_011); CANTO_I_PRODUCTION_SPEC §6; D-48 |
 
 ### `canto1:lamp_keepers_wick`
@@ -257,8 +278,9 @@
 | Colours | `#363636` cage, `#C6C6BA` pale ember, `#4E4E42` soot |
 | Rarity treatment | Uncommon ◆ `#B9B07A`: one 1 px highlight line on the focal edge; glyph in the slot frame |
 | Inspect view (3×) | At 3× the ember still glowing faintly in the wick reads |
+| Sheet cell | (2, 0) |
 | Placeholder | `item_icons.png` frame 2 |
-| Generation group | `icons_items_trinket` (#331) |
+| Generation group | `icons_items` cell (2, 0) (#331) |
 | Sources | CANTO_I_PRODUCTION_SPEC §6; CANTO_I_PLAN §6.1 (Lamp-Keeper) |
 
 ### `canto1:shell_scale_ward`
@@ -275,8 +297,9 @@
 | Colours | `#4E4E42` shell, `#AEAEA2` ridges, `#8FC7C4` dust seam |
 | Rarity treatment | Uncommon ◆ `#B9B07A`: one 1 px highlight line on the focal edge; glyph in the slot frame |
 | Inspect view (3×) | At 3× the spiral ridges and one teal seam read |
+| Sheet cell | (2, 1) |
 | Placeholder | `item_icons.png` frame 2 |
-| Generation group | `icons_items_trinket` (#331) |
+| Generation group | `icons_items` cell (2, 1) (#331) |
 | Sources | CANTO_I_PRODUCTION_SPEC §6; CANTO_I_PLAN §6.2 (Shellback) |
 
 ## Consumables
@@ -295,8 +318,9 @@
 | Colours | `#C6C6BA` linen, `#AEAEA2` shadow |
 | Rarity treatment | Common ● `#AEAEA2`: no glow; the slot frame carries the glyph, the icon stays plain |
 | Inspect view (3×) | At 3× the weave and the loose tail read ("Vải trắng cuối cùng") |
+| Sheet cell | (2, 2) |
 | Placeholder | `item_icons.png` frame 3 |
-| Generation group | `icons_items_consumable` (#331) |
+| Generation group | `icons_items` cell (2, 2) (#331) |
 | Sources | Lore Bible XVIII item table (ITM_006); CANTO_I_PRODUCTION_SPEC §6 |
 
 ### `canto1:hard_bread`
@@ -313,8 +337,9 @@
 | Colours | `#8C7A4A` crust, `#685848` cracks |
 | Rarity treatment | Common ● `#AEAEA2`: no glow; the slot frame carries the glyph, the icon stays plain |
 | Inspect view (3×) | At 3× the cracks in the crust read ("Cứng như đá") |
+| Sheet cell | (2, 3) |
 | Placeholder | `item_icons.png` frame 3 |
-| Generation group | `icons_items_consumable` (#331) |
+| Generation group | `icons_items` cell (2, 3) (#331) |
 | Sources | Lore Bible XVIII item table (ITM_004); CANTO_I_PRODUCTION_SPEC §6 |
 
 ### `canto1:murky_water`
@@ -331,8 +356,9 @@
 | Colours | `#5A5A4E` flask, `#385858` water, `#584838` cork |
 | Rarity treatment | Common ● `#AEAEA2`: no glow; the slot frame carries the glyph, the icon stays plain |
 | Inspect view (3×) | At 3× the silt line in the water reads |
+| Sheet cell | (2, 4) |
 | Placeholder | `item_icons.png` frame 3 |
-| Generation group | `icons_items_consumable` (#331) |
+| Generation group | `icons_items` cell (2, 4) (#331) |
 | Sources | Lore Bible XVIII item table (ITM_005); CANTO_I_PRODUCTION_SPEC §6 |
 
 ### `canto1:lantern_oil`
@@ -349,8 +375,9 @@
 | Colours | `#727266` tin, `#B8862B` oil drip |
 | Rarity treatment | Common ● `#AEAEA2`: no glow; the slot frame carries the glyph, the icon stays plain |
 | Inspect view (3×) | At 3× the dent in the can and the drip read |
+| Sheet cell | (2, 5) |
 | Placeholder | `item_icons.png` frame 3 |
-| Generation group | `icons_items_consumable` (#331) |
+| Generation group | `icons_items` cell (2, 5) (#331) |
 | Sources | CANTO_I_PRODUCTION_SPEC §6; CANTO_I_PLAN §6.1 |
 
 ### `canto1:bitter_herbs`
@@ -367,8 +394,9 @@
 | Colours | `#3E4A32` leaves, `#5A5A4E` stems, `#AEAEA2` string |
 | Rarity treatment | Common ● `#AEAEA2`: no glow; the slot frame carries the glyph, the icon stays plain |
 | Inspect view (3×) | At 3× the leaf shapes and the knot read |
+| Sheet cell | (3, 0) |
 | Placeholder | `item_icons.png` frame 3 |
-| Generation group | `icons_items_consumable` (#331) |
+| Generation group | `icons_items` cell (3, 0) (#331) |
 | Sources | CANTO_I_PRODUCTION_SPEC §6 |
 
 ## Story items
@@ -387,9 +415,29 @@
 | Colours | `#AEAEA2` glass, `#C6C6BA` highlight, `#584838` cork |
 | Rarity treatment | Story ✦ `#D9A441`: a 1-pixel `#D9A441` glint on the focal point; glyph in the slot frame |
 | Inspect view (3×) | At 3× the empty interior and a fingerprint smudge read ("Kích cỡ vừa tay") |
+| Sheet cell | (3, 1) |
 | Placeholder | `item_icons.png` frame 4 |
-| Generation group | `icons_items_story` (#331) |
+| Generation group | `icons_items` cell (3, 1) (#331) |
 | Sources | Lore Bible XVIII item table (ITM_003); CANTO_I_PLAN §5.1 |
+
+### `canto1:full_dust_vial`
+
+| Field | Value |
+|---|---|
+| Name (EN / VI) | Full dust vial / Lọ bụi đầy |
+| Slot | story |
+| Lore ID | ITM_014 |
+| Effect | Lights the guild-hall hearth |
+| Subject | the vial full of glowing dust |
+| Silhouette | same slim vial, glowing contents |
+| Materials | glass, cork, Luna Dust |
+| Colours | `#8FC7C4` dust, `#C6E6E2` core, `#AEAEA2` glass |
+| Rarity treatment | Story ✦ `#D9A441`: a 1-pixel `#D9A441` glint on the focal point; glyph in the slot frame |
+| Inspect view (3×) | At 3× the dust visibly pulsing ("Nhịp đập nhẹ") reads; same silhouette as the empty vial |
+| Sheet cell | (3, 2) |
+| Placeholder | `item_icons.png` frame 4 |
+| Generation group | `icons_items` cell (3, 2) (#331) |
+| Sources | Lore Bible XVIII item table (ITM_014); CANTO_I_PLAN §5.1 |
 
 ### `canto1:remembering_armour_shard`
 
@@ -405,8 +453,9 @@
 | Colours | `#424242` iron, `#8FC7C4` glow (weak near Luna Dust, strong near old battlefields) |
 | Rarity treatment | Story ✦ `#D9A441`: a 1-pixel `#D9A441` glint on the focal point; glyph in the slot frame |
 | Inspect view (3×) | At 3× the engraving and a glow that two states show (dim / strong) read |
+| Sheet cell | (3, 3) |
 | Placeholder | `item_icons.png` frame 4 |
-| Generation group | `icons_items_story` (#331) |
+| Generation group | `icons_items` cell (3, 3) (#331) |
 | Sources | Lore Bible XVIII item table (ITM_007); CANTO_I_PLAN §3 B09 |
 
 ### `canto1:temple_badge`
@@ -423,27 +472,10 @@
 | Colours | `#8C7A4A` brass, `#D9A441` mark, `#584838` strap |
 | Rarity treatment | Story ✦ `#D9A441`: a 1-pixel `#D9A441` glint on the focal point; glyph in the slot frame |
 | Inspect view (3×) | At 3× the order's mark reads ("Ngươi biết dấu này") |
+| Sheet cell | (3, 4) |
 | Placeholder | `item_icons.png` frame 4 |
-| Generation group | `icons_items_story` (#331) |
+| Generation group | `icons_items` cell (3, 4) (#331) |
 | Sources | Lore Bible XVIII item table (ITM_009); CANTO_I_PLAN §5.1 |
-
-### `canto1:full_dust_vial`
-
-| Field | Value |
-|---|---|
-| Name (EN / VI) | Full dust vial / Lọ bụi đầy |
-| Slot | story |
-| Lore ID | ITM_014 |
-| Effect | Lights the guild-hall hearth |
-| Subject | the vial full of glowing dust |
-| Silhouette | same slim vial, glowing contents |
-| Materials | glass, cork, Luna Dust |
-| Colours | `#8FC7C4` dust, `#C6E6E2` core, `#AEAEA2` glass |
-| Rarity treatment | Story ✦ `#D9A441`: a 1-pixel `#D9A441` glint on the focal point; glyph in the slot frame |
-| Inspect view (3×) | At 3× the dust visibly pulsing ("Nhịp đập nhẹ") reads; same silhouette as the empty vial |
-| Placeholder | `item_icons.png` frame 4 |
-| Generation group | `icons_items_story` (#331) |
-| Sources | Lore Bible XVIII item table (ITM_014); CANTO_I_PLAN §5.1 |
 
 ### `canto1:debt_note`
 
@@ -459,8 +491,9 @@
 | Colours | `#AEAEA2` paper, `#5A5A4E` ink, `#880808` wax |
 | Rarity treatment | Story ✦ `#D9A441`: a 1-pixel `#D9A441` glint on the focal point; glyph in the slot frame |
 | Inspect view (3×) | At 3× the careful handwriting lines read ("Chữ viết nắn nót") |
+| Sheet cell | (3, 5) |
 | Placeholder | `item_icons.png` frame 4 |
-| Generation group | `icons_items_story` (#331) |
+| Generation group | `icons_items` cell (3, 5) (#331) |
 | Sources | Lore Bible XVIII item table (ITM_015); CANTO_I_PLAN §2 |
 
 ## Materials
@@ -479,8 +512,9 @@
 | Colours | `#8FC7C4` crystal, `#C6E6E2` core, `#385858` shadow |
 | Rarity treatment | Common ● `#AEAEA2`: no glow; the slot frame carries the glyph, the icon stays plain |
 | Inspect view (3×) | At 3× the inner facets and the pale glow read ("Phát sáng xanh nhạt") |
+| Sheet cell | (4, 0) |
 | Placeholder | `item_icons.png` frame 5 |
-| Generation group | `icons_items_material` (#331) |
+| Generation group | `icons_items` cell (4, 0) (#331) |
 | Sources | Lore Bible XVIII item table (ITM_013); CANTO_I_PRODUCTION_SPEC §6 |
 
 ### `canto1:dust_root_seed`
@@ -497,6 +531,7 @@
 | Colours | `#584838` husk, `#8FC7C4` buds, `#AEAEA2` root threads |
 | Rarity treatment | Common ● `#AEAEA2`: no glow; the slot frame carries the glyph, the icon stays plain |
 | Inspect view (3×) | At 3× the root threads and a faint warmth (one `#B8862B` pixel) read ("Còn ấm") |
+| Sheet cell | (4, 1) |
 | Placeholder | `item_icons.png` frame 5 |
-| Generation group | `icons_items_material` (#331) |
+| Generation group | `icons_items` cell (4, 1) (#331) |
 | Sources | Lore Bible XVIII item table (ITM_012); CANTO_I_PLAN §6.1 (Dust-Root) |

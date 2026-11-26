@@ -1,13 +1,16 @@
 # Canto I enemy and boss art spec (Phase 6.5 input)
 
-> Written by #295 `P6-ART-04` under D-50. Phase 6 ships one **shared placeholder enemy** and one **shared placeholder boss**; this spec is what #329 `P65-ART-03` generates from. #326 folds it into the asset inventory.
+> Written by #295 `P6-ART-04` under D-50, batched for Phase 6.5 under D-52. Phase 6 ships one **shared placeholder enemy** and one **shared placeholder boss**; this spec is what #329 `P65-ART-03` generates from. #326 folds it into the asset inventory.
 
 ## How to read this spec
 
 - **IDs.** One section per enemy or boss, headed by its content ID. The roster is **spec-first** (D-51): the 10 enemy types and 4 bosses of `docs/canon/CANTO_I_PLAN.md` §2 and §6, named `canto1:<snake_case>` by the pack convention. #288 `P6-RL-02` reconciles these IDs with the pack; `scripts/ci/check_art_specs.py` keeps this file and `game/assets/art/enemies/enemy_art.json` in step.
 - **Sizes (spec §5.3, D-43).** Enemies 144–160 px tall on 80×160 cells, bosses 2 ranks up to 208 px on 160×208 cells; map sprites 32×48. Feet on the bottom row; enemies **face left**; light from the upper left. Enemies 8–12 frames, bosses 20–24. Hit flash `#880808`, crits `#881818`.
 - **Colours** are palette hexes (`art/palette.json`, Lore XIII-A). Outline 1 px `#060707`.
-- **Generation group** (P6.5 plan §6, "all poses of one character in one sheet"): `sheet_<id>` holds the combat poses and the map sprite of one enemy (#329).
+- **Generation group** (P6.5 plan §6a, "all poses of one character in one sheet"): `sheet_<id>` holds the combat poses and the map sprite of one enemy (#329): 14 generations.
+- **Density (D-52).** 1× by default (the sprites are already 144–208 px). A sheet may go 2× when the 1× result loses its signature (likely candidates: the Tidewarden's heart states, the Matriarch's eye dome); record why in the batch record.
+- **Reference** names the earlier sheet passed to Pixel Lab as a style or anatomy reference, so related enemies match without re-rolls. Generate in this order so every reference exists first: `dust_root`, `lamp_keeper`, `crystal_sentinel`, `ossuary_hound`, `repeater`, `root_mother`, `moonwatch_beast`, `tide_eye`, `maddened_merfolk`, `shellback`, `dust_drowned_miner`, `tide_caller`, `tide_eye_matriarch`, `tidewarden`.
+- **Recolours, not generations:** the boss phase-2 tint, the Dust-Root crystals turning `#9A6FB5` and the Tidewarden heart states are pxl palette swaps of one drawing.
 
 ## Shared placeholders (Phase 6)
 
@@ -37,7 +40,8 @@
 | Phases | Single phase |
 | Map sprite | Upright ghost soldier, blade raised, faint `#385858`; idle flicker, walk with a stutter. |
 | Placeholder | `enemy_combat.png`; map `enemy_map.png` |
-| Generation group | `sheet_repeater` (#329) |
+| Reference | `sheet_knight` (#329): soldier armour scale and proportions |
+| Generation group | `sheet_repeater` (#329), generation 5 of 14 |
 | Sources | CANTO_I_PLAN §2 (roster), §6.1; Lore Q88, Q85, XVIII §6 |
 
 ### `canto1:dust_root`
@@ -58,7 +62,8 @@
 | Phases | Single phase; the Root-Mother's saplings use this same sprite |
 | Map sprite | A low root mound with a bony crown, stationary; crystals pulse slowly. |
 | Placeholder | `enemy_combat.png`; map `enemy_map.png` |
-| Generation group | `sheet_dust_root` (#329) |
+| Reference | none: first of the root body plan |
+| Generation group | `sheet_dust_root` (#329), generation 1 of 14 |
 | Sources | CANTO_I_PLAN §2 (roster), §6.1; Lore Q88, XVIII §6; D-40 |
 
 ### `canto1:lamp_keeper`
@@ -79,7 +84,8 @@
 | Phases | Single phase |
 | Map sprite | Tall robe with a glowing cage head; the only enemy that lights its map tile. |
 | Placeholder | `enemy_combat.png`; map `enemy_map.png` |
-| Generation group | `sheet_lamp_keeper` (#329) |
+| Reference | none: first robed watcher |
+| Generation group | `sheet_lamp_keeper` (#329), generation 2 of 14 |
 | Sources | CANTO_I_PLAN §2 (roster), §6.1; Lore Q88, Q19; M-04 |
 
 ### `canto1:crystal_sentinel`
@@ -100,7 +106,8 @@
 | Phases | Single phase |
 | Map sprite | Broad square automaton with a glowing chest; slow walk. |
 | Placeholder | `enemy_combat.png`; map `enemy_map.png` |
-| Generation group | `sheet_crystal_sentinel` (#329) |
+| Reference | none: first automaton |
+| Generation group | `sheet_crystal_sentinel` (#329), generation 3 of 14 |
 | Sources | CANTO_I_PLAN §2 (roster), §6.1; Lore Q85, Q28 |
 
 ### `canto1:ossuary_hound`
@@ -121,7 +128,8 @@
 | Phases | Single phase |
 | Map sprite | Low hound with a bony back, nose down; fast trot when chasing. |
 | Placeholder | `enemy_combat.png`; map `enemy_map.png` |
-| Generation group | `sheet_ossuary_hound` (#329) |
+| Reference | none: first beast |
+| Generation group | `sheet_ossuary_hound` (#329), generation 4 of 14 |
 | Sources | CANTO_I_PLAN §2 (roster), §6.1; Lore Q85 |
 
 ### `canto1:root_mother`
@@ -142,7 +150,8 @@
 | Phases | Phase 1: Entangle, Feed, sapling every third round. Phase 2 (≤ 50 % HP): Corpse Pull rank 3–4 → 1, Feed continues, no saplings |
 | Map sprite | Boss marker only (the well is a fixed encounter). |
 | Placeholder | `boss_combat.png`, phase 2 tint `#9A6FB5`; map: boss marker |
-| Generation group | `sheet_root_mother` (#329) |
+| Reference | `sheet_dust_root`: same bark, bone and crystal materials, scaled to 2 ranks |
+| Generation group | `sheet_root_mother` (#329), generation 6 of 14 |
 | Sources | CANTO_I_PLAN §2 (roster), §6.1 (Root-Mother card); Lore Q88 |
 
 ### `canto1:moonwatch_beast`
@@ -163,7 +172,8 @@
 | Phases | Phase 1 (chained): reaches ranks 1–2, Maul, Moon Howl. Phase 2 (≤ 50 % HP): chain broken, all ranks, Pounce |
 | Map sprite | Boss marker only (fixed encounter). |
 | Placeholder | `boss_combat.png`, phase 2 tint `#9A6FB5`; map: boss marker |
-| Generation group | `sheet_moonwatch_beast` (#329) |
+| Reference | `sheet_ossuary_hound`: beast anatomy and hide rendering |
+| Generation group | `sheet_moonwatch_beast` (#329), generation 7 of 14 |
 | Sources | CANTO_I_PLAN §2 (roster), §6.1 (Moonwatch card); Lore Q88, Q24 |
 
 ## Tidecaves
@@ -186,7 +196,8 @@
 | Phases | Single phase |
 | Map sprite | Low crawler with a cluster of glowing eyes; crawls out of wall cracks (prologue B06). |
 | Placeholder | `enemy_combat.png`; map `enemy_map.png` |
-| Generation group | `sheet_tide_eye` (#329) |
+| Reference | none: first crawler |
+| Generation group | `sheet_tide_eye` (#329), generation 8 of 14 |
 | Sources | CANTO_I_PLAN §2 (roster), §6.2; Lore Q88, XVIII §6 |
 
 ### `canto1:maddened_merfolk`
@@ -207,7 +218,8 @@
 | Phases | Single phase; flees in the Tidewarden's phase 2 (M-06) |
 | Map sprite | Lean crouched figure with a teal charm glint; lurks near water tiles. |
 | Placeholder | `enemy_combat.png`; map `enemy_map.png` |
-| Generation group | `sheet_maddened_merfolk` (#329) |
+| Reference | none: first merfolk |
+| Generation group | `sheet_maddened_merfolk` (#329), generation 9 of 14 |
 | Sources | CANTO_I_PLAN §2 (roster), §6.2; Lore Q30, Q28, Q25; D-48 |
 
 ### `canto1:shellback`
@@ -228,7 +240,8 @@
 | Phases | Single phase |
 | Map sprite | A big spiral shell on low claws; slow. |
 | Placeholder | `enemy_combat.png`; map `enemy_map.png` |
-| Generation group | `sheet_shellback` (#329) |
+| Reference | none: first shell creature |
+| Generation group | `sheet_shellback` (#329), generation 10 of 14 |
 | Sources | CANTO_I_PLAN §2 (roster), §6.2; Lore Q12, Q13 |
 
 ### `canto1:tide_caller`
@@ -249,7 +262,8 @@
 | Phases | Single phase |
 | Map sprite | Upright mollusc with a pale conch; sways in place. |
 | Placeholder | `enemy_combat.png`; map `enemy_map.png` |
-| Generation group | `sheet_tide_caller` (#329) |
+| Reference | `sheet_shellback`: shell and wet-flesh materials |
+| Generation group | `sheet_tide_caller` (#329), generation 12 of 14 |
 | Sources | CANTO_I_PLAN §2 (roster), §6.2; Lore Q14, Q87 |
 
 ### `canto1:dust_drowned_miner`
@@ -270,7 +284,8 @@
 | Phases | Single phase |
 | Map sprite | Stooped miner with a lit helmet lamp; the lamp lights its map tile. |
 | Placeholder | `enemy_combat.png`; map `enemy_map.png` |
-| Generation group | `sheet_dust_drowned_miner` (#329) |
+| Reference | `sheet_awakened` (#329): human scale and cloth rendering |
+| Generation group | `sheet_dust_drowned_miner` (#329), generation 11 of 14 |
 | Sources | CANTO_I_PLAN §2 (roster), §6.2; Lore Q14, Q16, Q64 |
 
 ### `canto1:tide_eye_matriarch`
@@ -291,7 +306,8 @@
 | Phases | Phase 1: gauge +1/round, submerge at 3. Phase 2 (≤ 50 % HP): gauge +2/round, Gaze |
 | Map sprite | Boss marker only (fixed encounter). |
 | Placeholder | `boss_combat.png`, phase 2 tint `#9A6FB5`; map: boss marker |
-| Generation group | `sheet_tide_eye_matriarch` (#329) |
+| Reference | `sheet_tide_eye`: same body plan and eyes, scaled to 2 ranks |
+| Generation group | `sheet_tide_eye_matriarch` (#329), generation 13 of 14 |
 | Sources | CANTO_I_PLAN §2 (roster), §6.2 (Matriarch card); Lore Q88, Q14 |
 
 ### `canto1:tidewarden`
@@ -312,5 +328,6 @@
 | Phases | Phase 1 (shelled): behaviour follows the heart state. Phase 2 (≤ 50 % HP): heart exposed, state changes each round, merfolk flee. Stilling ends the fight |
 | Map sprite | Boss marker only (fixed encounter). |
 | Placeholder | `boss_combat.png`, phase 2 tint `#9A6FB5`; map: boss marker |
-| Generation group | `sheet_tidewarden` (#329) |
+| Reference | `sheet_shellback` and `sheet_dust_drowned_miner`: shell plus mining iron |
+| Generation group | `sheet_tidewarden` (#329), generation 14 of 14 |
 | Sources | CANTO_I_PLAN §2 (roster), §6.2 (Tidewarden card); Lore Q14, Q15, Q30, Q90; M-01, M-06 |

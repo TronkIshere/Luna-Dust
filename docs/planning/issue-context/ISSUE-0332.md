@@ -24,7 +24,9 @@ generated: 2026-11-26
 
 ## B. Purpose and expected outcome
 
-- **Why it exists:** Closing gate of Phase 6.5 (D-50).
+- **Why it exists:** > **Owner ruling D-52 (2026-11-26):** art-pixel density may rise (draw at 2× or more, show at the D-43 world size on the detail layer; icons at 2×). Generate with the fewest runs: the batch plan and density table are `docs/planning/phases/P6_5_REFACTOR_ASSETS.md` §6a–§6b, and the team may change them when that lowers cost. Phase 6.5 is done by team members; a team member reviews each asset group and the owner's approval is not needed.
+
+Closing gate of Phase 6.5 (D-50).
 - **Expected result:** The game ships no placeholder art and every asset belongs to one visual system.
 - **Contribution to the phase:** Replace every Phase 6 placeholder asset (D-50) with Pixel Lab art (MCP) on one art bible v2, material palette and dynamic lighting. Opens after the P6 asset issues close; runs alongside P6; gate #332 before G2.
 
@@ -32,7 +34,7 @@ generated: 2026-11-26
 
 - Integrate all 6.5 assets in the current build and run the full validation
 - Placeholder report, consistency review (light, palette, view), pose-distinctness review
-- Owner review of the whole set, by group
+- Team review of the whole set, by group (a team member other than the generator; D-52)
 
 **Excluded**
 
@@ -156,7 +158,7 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 | 2 | Every UI and environment asset that existed in Phase 6 has been replaced (inventory diff attached) | Linked artifact inspection | The linked artifact (diff, commit, output, report) referenced in the issue | The link exists and the artifact itself shows the claim |
 | 3 | Characters and backgrounds share one lighting setup, palette and view (captures of every region, the front end and combat) | Visual capture | Screenshots/captures attached to the PR | Captures cover every case named in the criterion |
 | 4 | Every character has its own pose set, with no shared body template (silhouette sheet attached) | Linked artifact inspection | The linked artifact (diff, commit, output, report) referenced in the issue | The link exists and the artifact itself shows the claim |
-| 5 | The owner approved each asset group | Review / sign-off by the named role | Linked review or comment from that role | An explicit approval from the named role (not the implementer) |
+| 5 | A team member other than the generator approved each asset group (D-52) | Review / sign-off by the named role | Linked review or comment from that role | An explicit approval from the named role (not the implementer) |
 
 ## J. Test and validation strategy
 
@@ -181,7 +183,7 @@ Synchronised from the GitHub issue:
 - [ ] All Acceptance Criteria above are checked, each with linked evidence (PR, test output, report or comment)
 - [ ] Required tests and checks ran and passed (CI link), where applicable
 - [ ] Deliverables exist at the stated locations
-- [ ] Reviewed and approved by at least one person other than the author; asset groups reviewed by the owner group by group, not sprite by sprite
+- [ ] Reviewed and approved by at least one person other than the author; asset groups reviewed group by group by a team member other than the generator, not sprite by sprite; no owner approval needed (D-52)
 - [ ] Documentation updated: Phase 6.5 plan closure record
 - [ ] Integration requirements satisfied (see Dependencies → Integration checkpoint)
 - [ ] Issues listed under **Blocks** are notified with a comment when this issue is accepted
