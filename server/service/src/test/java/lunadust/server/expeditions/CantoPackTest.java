@@ -58,6 +58,7 @@ class CantoPackTest {
         ApiClient api = new ApiClient(port);
         String admin = token(api, true);
         String auth = "Bearer " + admin;
+        long firstRow = jdbc.sql("SELECT coalesce(max(id), 0) FROM canto_pack_switches").query(Long.class).single();
         HttpResponse<String> before = api.call("GET", "/packs/active", null, "Authorization", auth);
         assertFalse(before.body().contains("canto1"), "deployed but not active: " + before.body());
 
@@ -90,7 +91,17 @@ class CantoPackTest {
         assertEquals(200, start(api, other, "d1", "core=1").statusCode());
 
         // History is append-only: on, off (the no-op re-activation wrote nothing).
-        assertEquals(java.util.Arrays.asList(1, null), jdbc.sql("SELECT version FROM canto_pack_switches WHERE pack = 'canto1' ORDER BY id")
+        assertEquals(java.util.Arrays.asList(1, null), jdbc.sql("SELECT version FROM canto_pack_switches WHERE pack = 'canto1' AND id > ? ORDER BY id").param(firstRow)
                 .query((rs, n) -> { int v = rs.getInt(1); return rs.wasNull() ? null : v; }).list());
+    }
+
+    @Test
+    void packNeedingANewerCoreIsRefused(@org.junit.jupiter.api.io.TempDir java.nio.file.Path root) throws Exception {
+        java.nio.file.Path dir = java.nio.file.Files.createDirectories(root.resolve("content/cantos/canto_09"));
+        java.nio.file.Files.writeString(dir.resolve("manifest.json"),
+                "{\"format\":\"pack-manifest-v1\",\"pack\":\"canto9\",\"version\":1,\"requires\":{\"core\":2},\"deprecated\":{}}");
+        CantoPacks packs = new CantoPacks(jdbc, root.toString());
+        var refused = org.junit.jupiter.api.Assertions.assertThrows(lunadust.server.web.ApiException.class, () -> packs.activate("canto9", 1, 0, 1));
+        assertEquals("pack_requires_newer", refused.code());
     }
 }

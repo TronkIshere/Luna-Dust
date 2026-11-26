@@ -61,9 +61,11 @@ class AuditTest {
         java.util.Map<String, String[]> calls = java.util.Map.of(
                 "/admin/audit", new String[] {"GET", "/admin/audit", null},
                 "/admin/ledger/reconciliation", new String[] {"GET", "/admin/ledger/reconciliation", null},
-                "/admin/packs/{pack}/activate", new String[] {"POST", "/admin/packs/core/activate", "{\"version\":1}"});
+                "/admin/packs/{pack}/activate", new String[] {"POST", "/admin/packs/core/activate", "{\"version\":1}"},
+                "/admin/packs/{pack}/deactivate", new String[] {"POST", "/admin/packs/canto1/deactivate", ""});
         assertEquals(calls.keySet().stream().sorted().toList(), adminPaths(), "update this test when adding admin endpoints");
         String token = adminToken();
+        api.call("POST", "/admin/packs/canto1/activate", "{\"version\":1}", "Authorization", "Bearer " + token);  // so deactivate succeeds
         for (String[] call : calls.values()) {
             String subject = call[0] + " " + call[1];
             long before = jdbc.sql("SELECT count(*) FROM audit_log WHERE action = 'admin.request' AND subject = ?")

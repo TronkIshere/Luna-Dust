@@ -7,7 +7,7 @@ Runs every step, never skips one, and exits 1 if any step fails:
   3b. art assets: scripts/ci/validate_art.py on art/assets.json (#292)
   3b2. art specs: scripts/ci/check_art_specs.py, one complete spec entry per mapped content ID (#294)
   3c. string tables: scripts/ci/validate_strings.py (#287)
-  3a2. content pack manifests and IDs (scripts/ci/validate_packs.py)
+  3d. content pack manifests and IDs (scripts/ci/validate_packs.py)
   4. Java rules build and golden replay
   5. Backend service build and tests (server/mvnw), local staging up, /actuator/health UP and the Godot
      remote session test against it (Docker, Godot)

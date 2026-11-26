@@ -26,6 +26,7 @@ public class CantoPacks {
     private static final Pattern NAME = Pattern.compile("[a-z][a-z0-9_]*");
     private final JdbcClient jdbc;
     private final Map<String, Integer> deployed = new TreeMap<>();
+    private final Map<String, Integer> requiredCore = new TreeMap<>();
 
     public CantoPacks(JdbcClient jdbc, @Value("${luna.content-root}") String contentRoot) throws IOException {
         this.jdbc = jdbc;
@@ -43,6 +44,7 @@ public class CantoPacks {
                     throw new IOException("invalid canto pack manifest: " + manifest);
                 }
                 deployed.put(pack, v.intValue());
+                requiredCore.put(pack, m.get("requires") instanceof Map<?, ?> r && r.get("core") instanceof Number c ? c.intValue() : 1);
             }
         }
     }
@@ -66,13 +68,16 @@ public class CantoPacks {
     }
 
     /** Switches a deployed pack on at its deployed version. Versions only move forward; re-activating is a no-op. */
-    public void activate(String pack, int version, long actor) {
+    public void activate(String pack, int version, long actor, int activeCore) {
         require(pack);
+        if (requiredCore.get(pack) > activeCore) {
+            throw new ApiException(HttpStatus.CONFLICT, "pack_requires_newer", "This pack needs a newer core pack version.");
+        }
         if (version != deployed.get(pack)) {
             throw new ApiException(HttpStatus.NOT_FOUND, "pack_version_not_found", "This pack version is not deployed.");
         }
-        Integer highest = jdbc.sql("SELECT max(version) FROM canto_pack_switches WHERE pack = ?").param(pack).query(Integer.class).single();
-        if (highest != null && version < highest) {
+        int highest = jdbc.sql("SELECT coalesce(max(version), 0) FROM canto_pack_switches WHERE pack = ?").param(pack).query(Integer.class).single();
+        if (version < highest) {
             throw new ApiException(HttpStatus.CONFLICT, "version_not_newer", "Pack versions only move forward.");
         }
         if (Integer.valueOf(version).equals(active().get(pack))) {

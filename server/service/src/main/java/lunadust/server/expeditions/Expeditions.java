@@ -159,8 +159,8 @@ public class Expeditions {
 
     /** Activates a deployed or archived version; versions only move forward. Audited by AdminAudit. */
     public void activate(String pack, int version, long actor) {
-        if (cantos.deployed(pack)) {
-            cantos.activate(pack, version, actor);
+        if (!PACK.equals(pack)) {
+            cantos.activate(pack, version, actor, activeVersion());  // unknown pack -> pack_not_found
             return;
         }
         if (!PACK.equals(pack) || !contents.containsKey(version)) {
