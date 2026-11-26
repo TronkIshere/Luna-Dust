@@ -73,6 +73,14 @@ final class ExpeditionSessions {
         return sessions.values().stream().anyMatch(run -> run.snapshot == null || run.snapshot.exploration().ending() == null);
     }
 
+    /** The classes that embarked on {@code session}, in party order; empty for an unknown session. */
+    synchronized List<String> roles(String session) {
+        Run run = sessions.get(session);
+        if (run == null) return List.of();
+        if (run.embarked != null) return run.embarked.stream().map(LocalSettlement.Character::role).toList();
+        return ((List<?>) run.commands.get(0).get("party_roles")).stream().map(String::valueOf).toList();
+    }
+
     /** Switches to another content version between expeditions (ADR-04 part 2); the company is kept. */
     synchronized void use(ExpeditionContent next, RankedSessions nextRanked) {
         if (hasActiveRun()) throw new IllegalStateException("Content is pinned while an expedition is active");

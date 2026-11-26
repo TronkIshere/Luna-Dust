@@ -2,6 +2,7 @@ package lunadust.runtime;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Map;
 import java.util.function.IntSupplier;
 import lunadust.wire.WireContract;
@@ -39,6 +40,11 @@ public final class HostedAuthority {
     /** Moves the company to another content version between expeditions. Fails while an expedition is active. */
     public void use(Content next) {
         sessions.use(next.expedition(), new RankedSessions(next.ranked(), next.wire(), seeds, trace -> { }));
+    }
+
+    /** The classes that embarked on {@code session} (telemetry, #112); empty for an unknown session. */
+    public List<String> roles(String session) {
+        return sessions.roles(session);
     }
 
     /** A v2 request envelope in, the authoritative v2 response envelope out (including rule rejections). */

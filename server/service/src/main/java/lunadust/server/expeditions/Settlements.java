@@ -46,11 +46,12 @@ public class Settlements {
      * Keeps the ledger equal to the authority's Sanctuary balance: when a command reply shows the company's dust, the
      * difference from the player's ledger balance is posted against the emission or sink account, keyed by seq.
      * Settlement awards are posted first (keyed by expedition), so a Sanctuary view after them shows no difference.
+     * Returns the change posted (0 when there was none).
      */
-    public void mirrorDust(long account, long seq, Map<?, ?> reply) {
+    public long mirrorDust(long account, long seq, Map<?, ?> reply) {
         if (!(reply.get("view") instanceof Map<?, ?> view) || !"sanctuary".equals(view.get("type"))
                 || !(view.get("dust") instanceof Number dust)) {
-            return;
+            return 0;
         }
         long player = ledger.open("player:" + account, "player", account);
         long delta = dust.longValue() - ledger.balance(player);
@@ -59,6 +60,7 @@ public class Settlements {
             ledger.post("dust:" + account + ":" + seq, "sanctuary balance change",
                     List.of(new Ledger.Leg(system, -delta), new Ledger.Leg(player, delta)));
         }
+        return delta;
     }
 
     /** Settles if {@code reply} ends an expedition (its view carries a settlement receipt); otherwise does nothing. */

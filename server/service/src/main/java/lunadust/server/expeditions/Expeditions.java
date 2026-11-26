@@ -15,6 +15,7 @@ import lunadust.content.ContentJson;
 import lunadust.runtime.HostedAuthority;
 import lunadust.server.persistence.SequencedCommands;
 import lunadust.server.persistence.StoredResponse;
+import lunadust.server.telemetry.Telemetry;
 import lunadust.server.web.ApiException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -37,6 +38,7 @@ public class Expeditions {
 
     private final SequencedCommands commands;
     private final Settlements settlements;
+    private final Telemetry telemetry;
     private final JdbcClient jdbc;
     private final CantoPacks cantos;
     private final Map<Integer, HostedAuthority.Content> contents = new java.util.TreeMap<>();
@@ -88,11 +90,12 @@ public class Expeditions {
      * Loads the deployed pack (content root) and every archived version under {@code <archive>/core/<any>}, so logs
      * written under an earlier version replay with that version's content (ADR-04 part 2).
      */
-    public Expeditions(SequencedCommands commands, Settlements settlements, JdbcClient jdbc, CantoPacks cantos,
+    public Expeditions(SequencedCommands commands, Settlements settlements, Telemetry telemetry, JdbcClient jdbc, CantoPacks cantos,
                        @Value("${luna.content-root}") String contentRoot,
                        @Value("${luna.content-archive:}") String archive) throws IOException {
         this.commands = commands;
         this.settlements = settlements;
+        this.telemetry = telemetry;
         this.jdbc = jdbc;
         this.cantos = cantos;
         Path root = Path.of(contentRoot);
@@ -207,7 +210,8 @@ public class Expeditions {
                     Map<String, Object> reply = host.authority.reply(request);
                     host.lastSeq = seq;
                     settlements.project(account, reply);  // same transaction: settles exactly once with the command
-                    settlements.mirrorDust(account, seq, reply);
+                    long dust = settlements.mirrorDust(account, seq, reply);
+                    telemetry.observe(account, host.version, request, reply, dust, host.authority::roles);
                     return new StoredResponse(200, ContentJson.write(reply));
                 }, () -> "{\"pack_version\":" + version[0] + ",\"request\":" + body + "}");
             }

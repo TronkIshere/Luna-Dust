@@ -156,22 +156,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN PROGRESS
+- **Status:** IN REVIEW
 - **Started:** 2026-11-26
 - **Branch:** `feature/112-online-telemetry`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/5 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
+- **Work completed:** Server-side basic telemetry. `Telemetry.observe` derives four allow-listed events (`expedition_started`, `expedition_outcome`, `stress_break`, `dust_changed`) from each accepted expedition command's authoritative request and reply, inside the command transaction (exactly once, rolled back with the command, nothing on a replayed seq). Stored in `telemetry_events` (V10). One SQL query per LIVE_OPERATIONS §6 gameplay and economy metric in `telemetry/metrics.sql`; documented in LIVE_OPERATIONS §6.1. No client telemetry, no ingestion endpoint, no external service.
+- **Files changed:** `server/service/src/main/java/lunadust/server/telemetry/Telemetry.java` (new); `server/service/src/main/resources/db/migration/V10__telemetry.sql` (new); `server/service/src/main/resources/telemetry/metrics.sql` (new); `server/service/src/main/java/lunadust/server/expeditions/Expeditions.java` (calls `observe`); `.../expeditions/Settlements.java` (`mirrorDust` returns the posted delta); `server/runtime/src/main/java/lunadust/runtime/HostedAuthority.java` + `ExpeditionSessions.java` (`roles(session)`); tests `server/service/src/test/java/lunadust/server/telemetry/TelemetryTest.java` (new), `.../expeditions/SettlementTest.java` (telemetry rollback/once assertions); `docs/LIVE_OPERATIONS.md` §6.1.
+- **Tests run and results:** (from `server/`, `JAVA_HOME=D:/Tools/jdk-25.0.5.1+2`) `./mvnw -B -ntp -q -Dtest='TelemetryTest,SettlementTest,MigrationTest' -Dsurefire.failIfNoSpecifiedTests=false test` → 13 tests, 0 failures. `./mvnw -B -ntp test` (all modules) → service 84 run, 2 failures, 3 skipped: `IdentityTest.invalidAndExpiredRefreshTokensAreRejected` and `WalletTest.alteredWrongKeyMalformedAndExpiredRequestsAreRejected` fail identically on unmodified `origin/master` (5653e5b) in this environment, so they are pre-existing and unrelated (expiry checks). `python scripts/ci/check_links.py` → 0 broken.
+- **AC status:** pending CI/review. AC1: every §6 gameplay and economy metric has a query in `metrics.sql` (LIVE_OPERATIONS §6.1); `TelemetryTest.everyCoreMetricIsComputedFromRecordedEvents` runs each on seeded events and checks the values; a run on staging data is still to do (orchestrator). AC2: `grep -niE "email|password|name\"|\"character\"|ip_|address|user_agent"` over Telemetry.java, V10 and metrics.sql matches only comments that state the exclusion; `TelemetryTest.anExpeditionThroughTheApiRecordsItsStartAndOutcomeOnce` asserts no row contains the account email or `@`; reviewer confirmation needed. AC3: `TelemetryTest` (4 tests), `SettlementTest.anExpeditionEndingThroughTheApiSettlesOnceAndSurvivesACrash`; CI link pending. AC4: `TelemetryTest.invalidEventsAreRejectedWithDocumentedErrors` (unknown event, oversized data, table CHECK), rejected replies record nothing (`breaksAndSpendingAreDerivedFromTheReply`), crash rolls telemetry back (`SettlementTest`); errors listed in LIVE_OPERATIONS §6.1. AC5: wire contract `contracts/v2` untouched; the only shared contract touched is a new additive migration (V10), `MigrationTest` green.
+- **Final interfaces and contracts:** Table `telemetry_events(id, event, account_id, session_id, data jsonb ≤ 2048 bytes, occurred_at)`, event CHECK allow-list; no FK, no append-only trigger. `Telemetry.record(long account, String event, String session, Map<String,?> data)` and `Telemetry.observe(long account, int packVersion, Map request, Map reply, long dustDelta, Function<String,List<String>> roles)`. `Settlements.mirrorDust` now returns `long` (the posted delta). `HostedAuthority.roles(String session)` → embarked classes. Event data fields as in LIVE_OPERATIONS §6.1. Metric queries: `telemetry/metrics.sql`, `-- name: <metric>` sections with `:since`/`:until`. Migration change note: V10 is additive (new table only), no existing table or message changes; renumber if V9–V11 land first.
+- **Known limitations / remaining work:** `active_players` counts accounts with any telemetry event (played, not just signed in). Expedition length is wall-clock from start to outcome. Events/retention/trade metrics of §6 are not in this issue's AC (gameplay and economy only). No dashboards or alerts (P8). No retention job yet. Staging query run not done here (fixed staging ports collide with parallel agents).
 - **Blockers:** none (#102 checked off in the issue body)
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Implement the server-side telemetry events and queries.
+- **Decisions made during execution:** Proposed for a D-row: (1) Canto I telemetry is server-derived only; no client event ingestion endpoint, because every §6 gameplay/economy metric is computable from authoritative server state and a client endpoint would add a trust boundary and a consent flow without serving a metric. (2) Telemetry rows hold only the pseudonymous account id and game ids and are deletable for retention (not append-only). (3) Whether server-side gameplay telemetry needs its own opt-out beyond the playtest consent is an owner/privacy decision; not built.
+- **Downstream implications:** #115 can compute the metrics with `metrics.sql` on playthrough data. P8 dashboards read `telemetry_events`. New events must be added to `Telemetry.EVENTS` and the V10 CHECK (new migration).
+- **Next exact action:** Orchestrator: full validate_local, review, PR.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0102.md; the documents in §C
 
 ### Upstream change notices

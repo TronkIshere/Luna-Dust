@@ -78,6 +78,21 @@ Watched per region and globally, with alerts on out-of-band values:
 
 A detailed metric catalogue with trigger actions is in `archive/v1/BALANCING_AND_ANALYTICS.md` §5.
 
+### 6.1 Basic telemetry (Canto I, #112)
+
+The server records gameplay and economy events in `telemetry_events` (migration `V10__telemetry.sql`). `Telemetry.observe` derives them from the authoritative request and reply of each accepted command, inside that command's transaction: a rolled-back command records nothing, and a replayed command (stored reply) records nothing again. The client sends no telemetry, so there is no ingestion endpoint and no external analytics service.
+
+| Event | Recorded when | Data |
+|---|---|---|
+| `expedition_started` | `start_run` accepted | `pack_version`, `tier`, `roles` (classes, party order) |
+| `expedition_outcome` | the reply carries a settlement receipt | `ending`, `dust_awarded`, `deaths`, `survivors`, `burns` (counts), `causes` (death causes) |
+| `stress_break` | a `stress_break` event in the reply | `source`, `result` (affliction or clarity) |
+| `dust_changed` | a settlement award, or a Sanctuary balance change the ledger mirrors | `delta` (signed), `source` (`settlement` or the command, e.g. `recruit`, `rest`) |
+
+Each row also holds the pseudonymous `account_id`, the `session_id` and `occurred_at`. No email, name, character name, address, IP or free text is stored. The event list is an allow-list, checked in code and by a table CHECK; `data` is limited to 2048 bytes. A violation throws (`unknown telemetry event: <name>`, `telemetry data over 2048 bytes: <event>`) and the command fails with `500 internal_error` rather than dropping the event. Telemetry is not a source of truth: rows may be deleted for retention.
+
+The queries for the core metrics above are in `server/service/src/main/resources/telemetry/metrics.sql`, one per metric, each over a `:since`/`:until` window: `active_players`, `expeditions`, `extraction_rate`, `wipe_rate`, `character_death_rate`, `expedition_length_seconds` (median), `class_usage`, `break_frequency` (breaks per expedition), `return_after_death_rate`, `dust_emitted`, `dust_burned`, `net_supply_change`, `median_balance` and `sink_mix`. `TelemetryTest` runs every query against seeded events. Event and retention metrics and trade metrics are later work; dashboards and alerts are P8.
+
 ## 7. Phasing
 
 | Stage | Capability | Level |
