@@ -1,0 +1,14 @@
+{"at": [144.0, 112.0], "partner": "", "partner_at": [], "party": {}, "players": 2, "role": "host", "step": "entered", "t": 1795696104.406, "you": "1"}
+{"at": [144.0, 112.0], "partner": "2", "partner_at": [168.0, 112.0], "party": {}, "players": 2, "role": "host", "step": "sees_partner", "t": 1795696104.406, "you": "1"}
+{"at": [168.0, 112.0], "partner": "", "partner_at": [], "party": {}, "players": 1, "role": "guest", "step": "entered", "t": 1795696104.422, "you": "2"}
+{"at": [168.0, 112.0], "partner": "1", "partner_at": [144.0, 112.0], "party": {}, "players": 2, "role": "guest", "step": "sees_partner", "t": 1795696104.538, "you": "2"}
+{"at": [213.124847412109, 112.0], "partner": "2", "partner_at": [121.0, 112.0], "party": {}, "players": 2, "role": "host", "step": "walked", "t": 1795696105.921, "you": "1"}
+{"at": [213.124847412109, 112.0], "partner": "2", "partner_at": [121.0, 112.0], "party": {}, "players": 2, "role": "host", "step": "saw_partner_move", "t": 1795696105.921, "you": "1"}
+{"at": [213.124847412109, 112.0], "partner": "2", "partner_at": [121.0, 112.0], "party": {}, "players": 2, "role": "host", "step": "invited", "t": 1795696105.954, "you": "1"}
+{"at": [98.4726943969727, 112.0], "partner": "1", "partner_at": [213.0, 112.0], "party": {}, "players": 2, "role": "guest", "step": "walked", "t": 1795696106.053, "you": "2"}
+{"at": [98.4726943969727, 112.0], "partner": "1", "partner_at": [213.0, 112.0], "party": {}, "players": 2, "role": "guest", "step": "saw_partner_move", "t": 1795696106.053, "you": "2"}
+{"at": [98.4726943969727, 112.0], "partner": "1", "partner_at": [213.0, 112.0], "party": {}, "players": 2, "role": "guest", "step": "accepted", "t": 1795696106.27, "you": "2"}
+{"at": [213.124847412109, 112.0], "partner": "2", "partner_at": [98.0, 112.0], "party": {"id": "1", "leader": "1", "members": ["1", "2"], "status": "forming"}, "players": 2, "role": "host", "step": "party_formed", "t": 1795696106.486, "you": "1"}
+{"at": [98.4726943969727, 112.0], "partner": "1", "partner_at": [213.0, 112.0], "party": {"id": "1", "leader": "1", "members": ["1", "2"], "status": "forming"}, "players": 2, "role": "guest", "step": "party_formed", "t": 1795696106.502, "you": "2"}
+{"at": [213.124847412109, 112.0], "partner": "2", "partner_at": [], "party": {"id": "1", "leader": "1", "members": ["1", "2"], "status": "embarked"}, "players": 0, "role": "host", "step": "expedition_started", "t": 1795696106.934, "you": "1"}
+{"at": [98.4726943969727, 112.0], "partner": "1", "partner_at": [], "party": {"id": "1", "leader": "1", "members": ["1", "2"], "status": "embarked"}, "players": 0, "role": "guest", "step": "expedition_started", "t": 1795696106.969, "you": "2"}

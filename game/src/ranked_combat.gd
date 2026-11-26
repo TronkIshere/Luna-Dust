@@ -15,6 +15,7 @@ const EXPEDITION_ENDINGS := {
 }
 const EXPEDITION_DRIVER := "res://src/qa/expedition_package_driver.gd"
 const LOOP_DRIVER := "res://src/qa/core_loop_driver.gd"
+const PAIR_DRIVER := "res://src/qa/sanctuary_pair_driver.gd"
 
 var _status_message: Array = []
 var _notice_message: Array = []
@@ -60,6 +61,9 @@ var _extraction_prompt: Dictionary = {}
 ## Events of the last accepted command, for QA drivers that observe outcomes they cannot see on screen.
 var last_events: Array = []
 var _pause: PauseMenu
+## The shared town tab, online only (#307).
+var _shared: SharedSanctuary
+var _pair_fixture := ""
 
 
 func _ready() -> void:
@@ -100,6 +104,9 @@ func _ready() -> void:
 		if expedition_mode and flag.begins_with("--p3-loop-test="):
 			_expedition_test = true
 			_loop_fixture = flag.trim_prefix("--p3-loop-test=")
+		if expedition_mode and flag.begins_with("--sanctuary-pair-test="):
+			_expedition_test = true
+			_pair_fixture = flag.trim_prefix("--sanctuary-pair-test=")
 		if not expedition_mode and flag.begins_with("--p3-combat="):
 			_test_requested = true
 			_test_file = flag.trim_prefix("--p3-combat=")
@@ -141,8 +148,8 @@ func _start() -> void:
 			_startup_failure("ui.error.open_sanctuary")
 			return
 	if _expedition_test:
-		var path := LOOP_DRIVER if not _loop_fixture.is_empty() else EXPEDITION_DRIVER
-		var fixture := _expedition_fixture if _loop_fixture.is_empty() else _loop_fixture
+		var path := PAIR_DRIVER if not _pair_fixture.is_empty() else LOOP_DRIVER if not _loop_fixture.is_empty() else EXPEDITION_DRIVER
+		var fixture := _pair_fixture if not _pair_fixture.is_empty() else _expedition_fixture if _loop_fixture.is_empty() else _loop_fixture
 		var script := load(path) as Script if ResourceLoader.exists(path) else null
 		if script == null or fixture.is_empty():
 			_startup_failure("ui.error.test_driver")
@@ -577,6 +584,12 @@ func _sign_in(url: String, wire: WireContract) -> bool:
 			return false
 	_session = ExpeditionRemote.new(remote, wire)
 	add_child(_session)
+	_shared = SharedSanctuary.new()
+	_shared.remote = remote
+	var tabs := _sanctuary.get_node("Tabs") as TabContainer
+	tabs.add_child(_shared)
+	tabs.set_tab_title(tabs.get_tab_count() - 1, "ui.shared.tab")
+	_shared.party_embarked.connect(_sanctuary.embark.pressed.emit)  # each member embarks their own company
 	return true
 
 
@@ -754,7 +767,11 @@ func _open_sanctuary() -> bool:
 	var response: Dictionary = result.get("response", {})
 	if response.get("request_id") != request["request_id"] or response.get("type") != "view_result":
 		return false
-	return _present_sanctuary(response)
+	if not _present_sanctuary(response):
+		return false
+	if _shared != null:
+		_shared.open()  # co-op is optional: the hub works whether or not the town answers
+	return true
 
 
 ## Formats the authoritative company for the presentational Sanctuary screen.
@@ -860,12 +877,16 @@ func _embark(action: Dictionary) -> void:
 		ids.append(slot["character_id"])
 	_embarked = ids
 	_extraction_prompt = {}
+	if _shared != null:
+		_shared.close()  # not awaited: the driver and the player see Embark start at once
 	_session_id = "expedition-" + Crypto.new().generate_random_bytes(12).hex_encode()
 	_revision = 0
 	_view.clear()
 	await _command({"type": "start_run", "scenario_id": "expedition", "party_ids": ids,
 		"tier": action.get("tier", "easy")})
 	if _view.is_empty():
+		if _shared != null:
+			_shared.open()
 		_sanctuary.notice.text = _status.text
 		_status.text = ""
 		_sanctuary.set_embark_pending(false)
