@@ -32,7 +32,7 @@ generated: 2026-11-26
 **Included**
 
 - The Awakened (map, combat, wake), the 5 classes with recruit variants r1 and r2 (each a distinct person, not a recolour), Julian, Alice, the dust merchant, the old woman, the child, the 5 Sanctuary keepers
-- Every Canto I enemy and boss (replaces the #295 placeholders)
+- Every Canto I enemy and boss (replaces the #295 shared placeholders), generated from `docs/art/specs/enemies.md`
 - Per character one sheet with all poses: idle (with variants), move, attack, hit, collapse, recover, and every frame the game already reads (exploration 4 directions; combat idle_0, idle_1, ready, hit, dodge, guard, last_breath, death_0, death_1, victory)
 - Distinct poses per character: stance, weight shift, shoulder tilt, arm motion, breathing rhythm, temperament
 - Expression portraits from the art bible (replaces the #296 placeholders)
@@ -100,6 +100,7 @@ Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the p
 - **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Expected locations (PLANNED, illustrative until the architecture baseline #37):** `game/assets/cantos/canto_NN/`, `content/cantos/canto_NN/`.
 - **Paths named by the issue:**
+  - `docs/art/specs/enemies.md` — PLANNED (not yet created)
   - `docs/planning/phases/P6_5_REFACTOR_ASSETS.md` — EXISTS
   - `game/assets/art/characters` — EXISTS
   - `game/assets/art/portraits` — EXISTS

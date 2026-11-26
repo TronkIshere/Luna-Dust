@@ -18,25 +18,26 @@ generated: 2026-11-26
 | Phase | P6 — Canto I Production ([plan](../phases/P6_CANTO_I_PRODUCTION.md)) |
 | Workstream | Art |
 | Type | content |
-| Estimate | L (≤ 3 person-weeks) (provisional until OQ-32) |
+| Estimate | S (≤ 1 person-week) (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
 | Context document | schema 1 · generated 2026-11-26 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
 - **Why it exists:** `docs/CANTO_I_PRODUCTION_SPEC.md` §5.2: 5 classes × 7 skills plus the prologue kits of the Awakened, Julian and Alice. Each skill gets an icon, key frames on the caster rig and a VFX strip.
-- **Expected result:** Every skill shows something on screen, enough to play and test combat (placeholder quality).
+- **Expected result:** Combat can be played and tested with shared placeholders, and every skill has a detailed art spec that #331 (Phase 6.5) generates from.
 - **Contribution to the phase:** Produce the ≈1-hour Canto I on validated pack conventions plus the World Director foundation. The team owns all canonical content. Pre-production after G1 + D-34; pack-dependent work after #102.
 - **Feeds:** [#113](ISSUE-0113.md) `P6-INT-01` (integration/acceptance checkpoint).
 
 **Included**
 
-- 47 icons at 32×32
-- At least 1 key frame per skill (one shared pose per skill type is enough)
-- A minimal shared VFX set covering every effect type the rules use (Lore XIII-E)
+- One shared placeholder per function, reused by every skill of that function: one icon per skill type (melee, spell, support, defence), one caster pose reused for all key frames, one VFX strip per effect category (hit, heal, buff/debuff, status). Shared placeholders are told apart in the HUD by the skill name.
+- Each skill in the rules content maps to its shared placeholder (data mapping, no per-skill art)
+- Detailed spec per skill in `docs/art/specs/skills.md`: icon concept (subject, silhouette, colours from the palette), caster key frames (pose per frame, timing), VFX (shape, motion, colour, light it emits), the generation group it belongs to in Phase 6.5
 
 **Excluded**
 
+- Per-skill art (Phase 6.5, #331)
 - Enemy skills (P6-ART-04)
 
 ## C. Minimum project context
@@ -87,6 +88,8 @@ Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the p
 - **Expected locations (PLANNED, illustrative until the architecture baseline #37):** `game/assets/cantos/canto_NN/`, `content/cantos/canto_NN/`.
 - **Paths named by the issue:**
   - `docs/CANTO_I_PRODUCTION_SPEC.md` — EXISTS
+  - `docs/art/specs/skills.md` — PLANNED (not yet created)
+  - `docs/canon/CANTO_I_PLAN.md` — EXISTS
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
 - **Known defects / limitations:** none recorded. Add them in §M.
 
@@ -112,7 +115,7 @@ Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the p
 7. Track delivery against the confirmed budget/plan; run the content validation named in §J.
 8. Issue guidance: Product rulings and the asset plan: `docs/CANTO_I_PRODUCTION_SPEC.md`.
 9. Issue guidance: **Skills:** none (D-50: placeholder art is made without skills to save tokens). Use the pxl tool directly: draw each asset once, no polish, no revision loops.
-10. Issue guidance: Placeholder rules (D-50): simple shapes and the existing palette are enough. The asset only has to load, play and let gameplay and flow be tested. Every new manifest entry carries `"placeholder": true`.
+10. Issue guidance: Placeholder rules (D-50): one shared placeholder per function, simple shapes and the existing palette; no per-item art. The effort goes into the spec: every field filled from the Lore Bible, `docs/canon/CANTO_I_PLAN.md` and the rules content, so Phase 6.5 can generate without asking.
 11. Issue guidance: Skill rules for this phase: P6 plan §12.
 12. Run the checks in §J and `python scripts/planning/issue_context.py check --issue 294 --offline`. Build/test commands for code are defined by #5 and the phase foundations; record the exact commands you used in §M (do not invent them).
 13. Update §M (work completed, files, tests, AC status, final interfaces, downstream implications), then open the PR: `gh pr create --base master --title "[P6-ART-03] …" --body "Closes #294 …"` with AC evidence; request ≥ 1 review. Do not merge your own unreviewed PR.
@@ -122,8 +125,8 @@ Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the p
 Expectations, not permission: follow the actual repository structure if it has evolved, and record deviations in §M.
 
 - **Inspect:** this document; the prerequisite context documents in §D; the documents in §C.
-- **Create / deliver:** Skill assets in the Canto I pack
-- **Modify (documentation):** none required beyond §M of this document.
+- **Create / deliver:** The shared placeholders and the skill-to-placeholder mapping; `docs/art/specs/skills.md` (paths: `docs/art/specs/skills.md`)
+- **Modify (documentation):** `docs/art/specs/skills.md` (spec for Phase 6.5).
 - **Always update:** §M of this document (`docs/planning/issue-context/ISSUE-0294.md`).
 - **Must not modify:** `docs/archive/**` (non-authoritative history); other issues' context documents, except appending an "Upstream change notice" to a downstream §M (ISSUE_CONTEXT_WORKFLOW.md); decision status in ARCHITECTURE_DECISIONS_TO_RESOLVE.md / OPEN_QUESTIONS_AND_DECISIONS.md; shared contract areas (`contracts/`, `content/schemas/`, migrations, `BlockchainPort`, world-state/event schemas) without a change note approved by their owner.
 
@@ -133,10 +136,10 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 | # | Acceptance criterion (verbatim) | Verification method | Expected evidence | Pass condition |
 |---|---|---|---|---|
-| 1 | Every skill in the rules content has an icon, key frames and an effect (checklist generated from the pack) | Checklist run | Completed checklist attached (who, when, result per item) | Every checklist item passes or has an accepted, recorded exception |
-| 2 | The validator passes in CI | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
-| 3 | A capture of every skill playing on the combat stage | Visual capture | Screenshots/captures attached to the PR | Captures cover every case named in the criterion |
-| 4 | Every asset this issue adds carries `"placeholder": true` in `art/assets.json` | Reviewer verification | Evidence link in the issue (PR, run, document or comment) | The reviewer confirms the criterion holds exactly as worded |
+| 1 | Every skill in the rules content shows its type's shared icon, pose and effect in combat (checklist generated from the pack) | Checklist run | Completed checklist attached (who, when, result per item) | Every checklist item passes or has an accepted, recorded exception |
+| 2 | Every skill in the rules content has a complete spec entry in `docs/art/specs/skills.md` (script check: one entry per skill ID, every field filled) | Document inspection by the reviewer | Link to the merged document section (path + heading) | The merged document contains exactly what the criterion states |
+| 3 | The validator passes in CI | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 4 | Every placeholder asset carries `"placeholder": true` in `art/assets.json` | Reviewer verification | Evidence link in the issue (PR, run, document or comment) | The reviewer confirms the criterion holds exactly as worded |
 
 ## J. Test and validation strategy
 
@@ -164,7 +167,7 @@ Synchronised from the GitHub issue:
 - [ ] Required tests and checks ran and passed (CI link), where applicable
 - [ ] Deliverables exist at the stated locations
 - [ ] Reviewed and approved by at least one person other than the author
-- [ ] Documentation updated: none
+- [ ] Documentation updated: `docs/art/specs/skills.md` (spec for Phase 6.5)
 - [ ] Integration requirements satisfied (see Dependencies → Integration checkpoint)
 - [ ] Issues listed under **Blocks** are notified with a comment when this issue is accepted
 - [ ] Functional check only (assets load and play in the game); no creative review: these are placeholders replaced in Phase 6.5 (#331)

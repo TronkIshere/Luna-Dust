@@ -33,7 +33,7 @@ generated: 2026-11-26
 
 - Vial (under, fill, over) in one batch; emblem, logo and title text; FX set (dust, dust_1, glow, shards) in one batch
 - The UI kit (panels, buttons, tabs, sliders, toggles, cursor, status and rarity icons) in one style batch, and the Godot theme rebuilt from it
-- Skill icons, caster key frames and the shared VFX library (replaces the #294 placeholders); item icons (replaces the #297 placeholders)
+- Skill icons, caster key frames and the VFX library from `docs/art/specs/skills.md` (replaces the #294 shared placeholders); item icons from `docs/art/specs/items.md` (replaces the #297 shared placeholders)
 - Any other asset the inventory lists with a placeholder flag that 6.5.4 and 6.5.5 do not cover
 
 **Excluded**
@@ -89,6 +89,8 @@ Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the p
 - **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Expected locations (PLANNED, illustrative until the architecture baseline #37):** `game/assets/cantos/canto_NN/`, `content/cantos/canto_NN/`.
 - **Paths named by the issue:**
+  - `docs/art/specs/items.md` — PLANNED (not yet created)
+  - `docs/art/specs/skills.md` — PLANNED (not yet created)
   - `docs/planning/phases/P6_5_REFACTOR_ASSETS.md` — EXISTS
   - `game/assets/art/**` — PLANNED (not yet created)
   - `game/assets/ui/**` — PLANNED (not yet created)
