@@ -1,0 +1,272 @@
+{
+ "format": "luna-narrative-v1",
+ "note": "Sanctuary scenes: first morning, the merchant settlement, Julian and Alice between arcs, town talk and the epilogue.",
+ "dialogues": [
+  {
+   "id": "canto1:dlg_first_morning",
+   "beats": [
+    "B16"
+   ],
+   "where": "Z5",
+   "requires": [
+    "FLAG_GUILD_NAMED"
+   ],
+   "lines": [
+    {
+     "speaker": "canto1:spk_narrator",
+     "text": "canto1:dlg.first_morning.01"
+    },
+    {
+     "speaker": "canto1:spk_narrator",
+     "text": "canto1:dlg.first_morning.02"
+    },
+    {
+     "speaker": "canto1:spk_corwin",
+     "text": "canto1:dlg.first_morning.03"
+    },
+    {
+     "speaker": "canto1:spk_corwin",
+     "text": "canto1:dlg.first_morning.04"
+    },
+    {
+     "speaker": "canto1:spk_awakened",
+     "expression": "surprised",
+     "text": "canto1:dlg.first_morning.05"
+    },
+    {
+     "speaker": "canto1:spk_corwin",
+     "text": "canto1:dlg.first_morning.06"
+    },
+    {
+     "speaker": "canto1:spk_pell",
+     "text": "canto1:dlg.first_morning.07"
+    },
+    {
+     "speaker": "canto1:spk_odo",
+     "text": "canto1:dlg.first_morning.08"
+    },
+    {
+     "speaker": "canto1:spk_marta",
+     "text": "canto1:dlg.first_morning.09"
+    },
+    {
+     "speaker": "canto1:spk_ines",
+     "text": "canto1:dlg.first_morning.10"
+    },
+    {
+     "speaker": "canto1:spk_awakened",
+     "expression": "steady",
+     "text": "canto1:dlg.first_morning.11"
+    }
+   ]
+  },
+  {
+   "id": "canto1:dlg_merchant_settle",
+   "beats": [
+    "B18"
+   ],
+   "where": "Z3",
+   "requires": [
+    "FLAG_RUINS_EXTRACTED"
+   ],
+   "lines": [
+    {
+     "speaker": "canto1:spk_merchant",
+     "expression": "steady",
+     "text": "canto1:dlg.merchant_settle.01"
+    },
+    {
+     "choices": [
+      {
+       "text": "canto1:dlg.merchant_settle.02",
+       "then": [
+        {
+         "speaker": "canto1:spk_merchant",
+         "expression": "surprised",
+         "text": "canto1:dlg.merchant_settle.03"
+        }
+       ]
+      },
+      {
+       "text": "canto1:dlg.merchant_settle.04",
+       "then": [
+        {
+         "speaker": "canto1:spk_merchant",
+         "expression": "doubtful",
+         "text": "canto1:dlg.merchant_settle.05"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "canto1:dlg_julian_inn",
+   "beats": [
+    "B23"
+   ],
+   "where": "Z4",
+   "requires": [
+    "FLAG_MOONWATCH_DOWN"
+   ],
+   "lines": [
+    {
+     "speaker": "canto1:spk_julian",
+     "expression": "steady",
+     "text": "canto1:dlg.julian_inn.01"
+    },
+    {
+     "speaker": "canto1:spk_awakened",
+     "expression": "surprised",
+     "text": "canto1:dlg.julian_inn.02"
+    },
+    {
+     "speaker": "canto1:spk_julian",
+     "expression": "steady",
+     "text": "canto1:dlg.julian_inn.03"
+    },
+    {
+     "speaker": "canto1:spk_julian",
+     "expression": "doubtful",
+     "text": "canto1:dlg.julian_inn.04"
+    },
+    {
+     "speaker": "canto1:spk_awakened",
+     "expression": "steady",
+     "text": "canto1:dlg.julian_inn.05"
+    },
+    {
+     "speaker": "canto1:spk_julian",
+     "expression": "steady",
+     "text": "canto1:dlg.julian_inn.06"
+    },
+    {
+     "speaker": "canto1:spk_julian",
+     "expression": "doubtful",
+     "text": "canto1:dlg.julian_inn.07"
+    }
+   ]
+  },
+  {
+   "id": "canto1:dlg_alice_chapel",
+   "beats": [
+    "B23"
+   ],
+   "where": "Z4",
+   "requires": [
+    "FLAG_MOONWATCH_DOWN"
+   ],
+   "lines": [
+    {
+     "speaker": "canto1:spk_alice",
+     "expression": "steady",
+     "text": "canto1:dlg.alice_chapel.01"
+    },
+    {
+     "speaker": "canto1:spk_awakened",
+     "expression": "doubtful",
+     "text": "canto1:dlg.alice_chapel.02"
+    },
+    {
+     "speaker": "canto1:spk_alice",
+     "expression": "strained",
+     "text": "canto1:dlg.alice_chapel.03"
+    },
+    {
+     "speaker": "canto1:spk_alice",
+     "expression": "steady",
+     "text": "canto1:dlg.alice_chapel.04"
+    },
+    {
+     "speaker": "canto1:spk_alice",
+     "expression": "surprised",
+     "text": "canto1:dlg.alice_chapel.05"
+    },
+    {
+     "speaker": "canto1:spk_awakened",
+     "expression": "afraid",
+     "text": "canto1:dlg.alice_chapel.06"
+    },
+    {
+     "speaker": "canto1:spk_alice",
+     "expression": "steady",
+     "text": "canto1:dlg.alice_chapel.07"
+    }
+   ]
+  },
+  {
+   "id": "canto1:dlg_town_talk",
+   "beats": [
+    "B23"
+   ],
+   "where": "Z4",
+   "requires": [
+    "FLAG_MOONWATCH_DOWN"
+   ],
+   "lines": [
+    {
+     "speaker": "canto1:spk_villager",
+     "text": "canto1:dlg.town_talk.01"
+    },
+    {
+     "speaker": "canto1:spk_villager",
+     "text": "canto1:dlg.town_talk.02"
+    },
+    {
+     "speaker": "canto1:spk_villager",
+     "text": "canto1:dlg.town_talk.03"
+    }
+   ]
+  },
+  {
+   "id": "canto1:dlg_epilogue",
+   "beats": [
+    "B30"
+   ],
+   "where": "Z4",
+   "requires": [
+    "FLAG_CANTO_COMPLETE"
+   ],
+   "lines": [
+    {
+     "speaker": "canto1:spk_diver",
+     "text": "canto1:dlg.epilogue.01"
+    },
+    {
+     "speaker": "canto1:spk_diver",
+     "text": "canto1:dlg.epilogue.02"
+    },
+    {
+     "speaker": "canto1:spk_julian",
+     "expression": "steady",
+     "text": "canto1:dlg.epilogue.03"
+    },
+    {
+     "speaker": "canto1:spk_alice",
+     "expression": "steady",
+     "text": "canto1:dlg.epilogue.04"
+    },
+    {
+     "speaker": "canto1:spk_awakened",
+     "expression": "doubtful",
+     "text": "canto1:dlg.epilogue.05"
+    },
+    {
+     "speaker": "canto1:spk_alice",
+     "expression": "strained",
+     "text": "canto1:dlg.epilogue.06"
+    },
+    {
+     "speaker": "canto1:spk_julian",
+     "expression": "doubtful",
+     "text": "canto1:dlg.epilogue.07"
+    },
+    {
+     "speaker": "canto1:spk_narrator",
+     "text": "canto1:dlg.epilogue.08"
+    }
+   ]
+  }
+ ]
+}

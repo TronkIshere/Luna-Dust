@@ -1,0 +1,594 @@
+{
+ "format": "luna-narrative-v1",
+ "note": "Prologue Z0-Z5 (B01-B15). Dialogues A-D and the merchant follow Lore XVIII §4 and §8 (canon); choices change words, never events. emits: flags the dialogue requests when it ends.",
+ "dialogues": [
+  {
+   "id": "canto1:prologue_wake",
+   "beats": [
+    "B01"
+   ],
+   "trigger": "T01",
+   "where": "Z0",
+   "lines": [
+    {
+     "speaker": "canto1:spk_narrator",
+     "text": "canto1:dlg.prologue_wake.01"
+    },
+    {
+     "speaker": "canto1:spk_awakened",
+     "expression": "surprised",
+     "text": "canto1:dlg.prologue_wake.02"
+    },
+    {
+     "speaker": "canto1:spk_awakened",
+     "expression": "steady",
+     "text": "canto1:dlg.prologue_wake.03"
+    },
+    {
+     "speaker": "canto1:spk_narrator",
+     "text": "canto1:dlg.prologue_wake.04"
+    }
+   ]
+  },
+  {
+   "id": "canto1:prologue_gear",
+   "beats": [
+    "B02"
+   ],
+   "trigger": "T02",
+   "where": "Z0",
+   "lines": [
+    {
+     "speaker": "canto1:spk_awakened",
+     "expression": "steady",
+     "text": "canto1:dlg.prologue_gear.01"
+    },
+    {
+     "speaker": "canto1:spk_narrator",
+     "text": "canto1:dlg.prologue_gear.02"
+    }
+   ]
+  },
+  {
+   "id": "canto1:prologue_puddle",
+   "beats": [
+    "B03"
+   ],
+   "trigger": "T03",
+   "where": "Z0",
+   "lines": [
+    {
+     "speaker": "canto1:spk_narrator",
+     "text": "canto1:dlg.prologue_puddle.01"
+    },
+    {
+     "speaker": "canto1:spk_narrator",
+     "text": "canto1:dlg.prologue_puddle.02"
+    },
+    {
+     "speaker": "canto1:spk_awakened",
+     "expression": "surprised",
+     "text": "canto1:dlg.prologue_puddle.03"
+    },
+    {
+     "speaker": "canto1:spk_narrator",
+     "text": "canto1:dlg.prologue_puddle.04"
+    }
+   ]
+  },
+  {
+   "id": "canto1:prologue_sea",
+   "beats": [
+    "B04"
+   ],
+   "trigger": "T04",
+   "where": "Z0",
+   "lines": [
+    {
+     "speaker": "canto1:spk_narrator",
+     "text": "canto1:dlg.prologue_sea.01"
+    },
+    {
+     "speaker": "canto1:spk_awakened",
+     "expression": "steady",
+     "text": "canto1:dlg.prologue_sea.02"
+    },
+    {
+     "speaker": "canto1:spk_narrator",
+     "text": "canto1:dlg.prologue_sea.03"
+    },
+    {
+     "speaker": "canto1:spk_narrator",
+     "text": "canto1:dlg.prologue_sea.04"
+    },
+    {
+     "speaker": "canto1:spk_awakened",
+     "expression": "doubtful",
+     "text": "canto1:dlg.prologue_sea.05"
+    },
+    {
+     "speaker": "canto1:spk_awakened",
+     "expression": "doubtful",
+     "text": "canto1:dlg.prologue_sea.06"
+    }
+   ]
+  },
+  {
+   "id": "canto1:prologue_dialogue_a",
+   "beats": [
+    "B05",
+    "B06"
+   ],
+   "trigger": "T05",
+   "where": "Z1a",
+   "lines": [
+    {
+     "speaker": "canto1:spk_julian",
+     "expression": "doubtful",
+     "text": "canto1:dlg.prologue_dialogue_a.01"
+    },
+    {
+     "choices": [
+      {
+       "text": "canto1:dlg.prologue_dialogue_a.02"
+      },
+      {
+       "text": "canto1:dlg.prologue_dialogue_a.03"
+      },
+      {
+       "text": "canto1:dlg.prologue_dialogue_a.04"
+      }
+     ]
+    },
+    {
+     "speaker": "canto1:spk_alice",
+     "expression": "afraid",
+     "text": "canto1:dlg.prologue_dialogue_a.05"
+    },
+    {
+     "speaker": "canto1:spk_awakened",
+     "expression": "surprised",
+     "text": "canto1:dlg.prologue_dialogue_a.06"
+    },
+    {
+     "speaker": "canto1:spk_julian",
+     "expression": "doubtful",
+     "text": "canto1:dlg.prologue_dialogue_a.07"
+    },
+    {
+     "choices": [
+      {
+       "text": "canto1:dlg.prologue_dialogue_a.08"
+      },
+      {
+       "text": "canto1:dlg.prologue_dialogue_a.09"
+      },
+      {
+       "text": "canto1:dlg.prologue_dialogue_a.10"
+      }
+     ]
+    },
+    {
+     "speaker": "canto1:spk_alice",
+     "expression": "steady",
+     "text": "canto1:dlg.prologue_dialogue_a.11"
+    },
+    {
+     "speaker": "canto1:spk_julian",
+     "expression": "steady",
+     "text": "canto1:dlg.prologue_dialogue_a.12"
+    },
+    {
+     "speaker": "canto1:spk_alice",
+     "expression": "steady",
+     "text": "canto1:dlg.prologue_dialogue_a.13"
+    },
+    {
+     "speaker": "canto1:spk_alice",
+     "expression": "strained",
+     "text": "canto1:dlg.prologue_dialogue_a.14"
+    },
+    {
+     "speaker": "canto1:spk_narrator",
+     "text": "canto1:dlg.prologue_dialogue_a.15"
+    },
+    {
+     "speaker": "canto1:spk_julian",
+     "expression": "steady",
+     "text": "canto1:dlg.prologue_dialogue_a.16"
+    },
+    {
+     "speaker": "canto1:spk_julian",
+     "expression": "steady",
+     "text": "canto1:dlg.prologue_dialogue_a.17"
+    }
+   ]
+  },
+  {
+   "id": "canto1:prologue_dialogue_b",
+   "beats": [
+    "B07"
+   ],
+   "trigger": "T07",
+   "where": "Z1a",
+   "lines": [
+    {
+     "speaker": "canto1:spk_julian",
+     "expression": "steady",
+     "text": "canto1:dlg.prologue_dialogue_b.01"
+    },
+    {
+     "speaker": "canto1:spk_alice",
+     "expression": "steady",
+     "text": "canto1:dlg.prologue_dialogue_b.02"
+    },
+    {
+     "speaker": "canto1:spk_awakened",
+     "expression": "steady",
+     "text": "canto1:dlg.prologue_dialogue_b.03"
+    },
+    {
+     "speaker": "canto1:spk_alice",
+     "expression": "steady",
+     "text": "canto1:dlg.prologue_dialogue_b.04"
+    },
+    {
+     "speaker": "canto1:spk_julian",
+     "expression": "doubtful",
+     "text": "canto1:dlg.prologue_dialogue_b.05"
+    },
+    {
+     "speaker": "canto1:spk_alice",
+     "expression": "steady",
+     "text": "canto1:dlg.prologue_dialogue_b.06"
+    },
+    {
+     "speaker": "canto1:spk_awakened",
+     "expression": "surprised",
+     "text": "canto1:dlg.prologue_dialogue_b.07"
+    },
+    {
+     "speaker": "canto1:spk_awakened",
+     "expression": "steady",
+     "text": "canto1:dlg.prologue_dialogue_b.08"
+    },
+    {
+     "speaker": "canto1:spk_julian",
+     "expression": "steady",
+     "text": "canto1:dlg.prologue_dialogue_b.09"
+    }
+   ]
+  },
+  {
+   "id": "canto1:prologue_julian_downed",
+   "beats": [
+    "B08"
+   ],
+   "trigger": "T08",
+   "where": "Z1b",
+   "lines": [
+    {
+     "speaker": "canto1:spk_julian",
+     "expression": "dying",
+     "text": "canto1:dlg.prologue_julian_downed.01"
+    },
+    {
+     "speaker": "canto1:spk_julian",
+     "expression": "strained",
+     "text": "canto1:dlg.prologue_julian_downed.02"
+    }
+   ]
+  },
+  {
+   "id": "canto1:prologue_dialogue_c",
+   "beats": [
+    "B09"
+   ],
+   "trigger": "T09",
+   "where": "Z1b",
+   "lines": [
+    {
+     "speaker": "canto1:spk_narrator",
+     "text": "canto1:dlg.prologue_dialogue_c.01"
+    },
+    {
+     "speaker": "canto1:spk_alice",
+     "expression": "surprised",
+     "text": "canto1:dlg.prologue_dialogue_c.02"
+    },
+    {
+     "speaker": "canto1:spk_awakened",
+     "expression": "doubtful",
+     "text": "canto1:dlg.prologue_dialogue_c.03"
+    },
+    {
+     "speaker": "canto1:spk_julian",
+     "expression": "doubtful",
+     "text": "canto1:dlg.prologue_dialogue_c.04"
+    },
+    {
+     "choices": [
+      {
+       "text": "canto1:dlg.prologue_dialogue_c.05",
+       "then": [
+        {
+         "speaker": "canto1:spk_narrator",
+         "text": "canto1:dlg.prologue_dialogue_c.06"
+        }
+       ]
+      },
+      {
+       "text": "canto1:dlg.prologue_dialogue_c.07",
+       "then": [
+        {
+         "speaker": "canto1:spk_alice",
+         "expression": "steady",
+         "text": "canto1:dlg.prologue_dialogue_c.08"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "speaker": "canto1:spk_narrator",
+     "text": "canto1:dlg.prologue_dialogue_c.09"
+    },
+    {
+     "speaker": "canto1:spk_alice",
+     "expression": "steady",
+     "text": "canto1:dlg.prologue_dialogue_c.10"
+    }
+   ]
+  },
+  {
+   "id": "canto1:prologue_corridor",
+   "beats": [
+    "B10"
+   ],
+   "trigger": "T10",
+   "where": "Z1c",
+   "lines": [
+    {
+     "speaker": "canto1:spk_narrator",
+     "text": "canto1:dlg.prologue_corridor.01"
+    },
+    {
+     "speaker": "canto1:spk_alice",
+     "expression": "afraid",
+     "text": "canto1:dlg.prologue_corridor.02"
+    }
+   ]
+  },
+  {
+   "id": "canto1:prologue_dialogue_d",
+   "beats": [
+    "B11"
+   ],
+   "trigger": "T11",
+   "where": "Z1c",
+   "lines": [
+    {
+     "speaker": "canto1:spk_awakened",
+     "expression": "surprised",
+     "text": "canto1:dlg.prologue_dialogue_d.01"
+    },
+    {
+     "speaker": "canto1:spk_julian",
+     "expression": "steady",
+     "text": "canto1:dlg.prologue_dialogue_d.02"
+    },
+    {
+     "speaker": "canto1:spk_awakened",
+     "expression": "steady",
+     "text": "canto1:dlg.prologue_dialogue_d.03"
+    },
+    {
+     "speaker": "canto1:spk_alice",
+     "expression": "steady",
+     "text": "canto1:dlg.prologue_dialogue_d.04"
+    },
+    {
+     "speaker": "canto1:spk_awakened",
+     "expression": "surprised",
+     "text": "canto1:dlg.prologue_dialogue_d.05"
+    },
+    {
+     "speaker": "canto1:spk_julian",
+     "expression": "steady",
+     "text": "canto1:dlg.prologue_dialogue_d.06"
+    }
+   ]
+  },
+  {
+   "id": "canto1:prologue_road",
+   "beats": [
+    "B12"
+   ],
+   "trigger": "T12",
+   "where": "Z2",
+   "lines": [
+    {
+     "speaker": "canto1:spk_narrator",
+     "text": "canto1:dlg.prologue_road.01"
+    },
+    {
+     "speaker": "canto1:spk_narrator",
+     "text": "canto1:dlg.prologue_road.02"
+    },
+    {
+     "speaker": "canto1:spk_awakened",
+     "expression": "steady",
+     "text": "canto1:dlg.prologue_road.03"
+    }
+   ]
+  },
+  {
+   "id": "canto1:prologue_merchant",
+   "beats": [
+    "B13"
+   ],
+   "trigger": "T13",
+   "where": "Z3",
+   "lines": [
+    {
+     "speaker": "canto1:spk_merchant",
+     "expression": "steady",
+     "text": "canto1:dlg.prologue_merchant.01"
+    },
+    {
+     "speaker": "canto1:spk_awakened",
+     "expression": "doubtful",
+     "text": "canto1:dlg.prologue_merchant.02"
+    },
+    {
+     "choices": [
+      {
+       "text": "canto1:dlg.prologue_merchant.03"
+      },
+      {
+       "text": "canto1:dlg.prologue_merchant.04"
+      }
+     ]
+    },
+    {
+     "speaker": "canto1:spk_merchant",
+     "expression": "surprised",
+     "text": "canto1:dlg.prologue_merchant.05"
+    },
+    {
+     "speaker": "canto1:spk_merchant",
+     "expression": "steady",
+     "text": "canto1:dlg.prologue_merchant.06"
+    }
+   ]
+  },
+  {
+   "id": "canto1:prologue_whisper",
+   "beats": [
+    "B13"
+   ],
+   "trigger": "T13",
+   "where": "Z3",
+   "lines": [
+    {
+     "speaker": "canto1:spk_narrator",
+     "text": "canto1:dlg.prologue_whisper.01"
+    },
+    {
+     "speaker": "canto1:spk_voice",
+     "text": "canto1:dlg.voice.remember"
+    },
+    {
+     "speaker": "canto1:spk_narrator",
+     "text": "canto1:dlg.prologue_whisper.02"
+    },
+    {
+     "speaker": "canto1:spk_merchant",
+     "expression": "steady",
+     "text": "canto1:dlg.prologue_whisper.03"
+    }
+   ]
+  },
+  {
+   "id": "canto1:prologue_quarter",
+   "beats": [
+    "B14"
+   ],
+   "trigger": "T14",
+   "where": "Z4",
+   "lines": [
+    {
+     "speaker": "canto1:spk_villager",
+     "text": "canto1:dlg.prologue_quarter.01"
+    },
+    {
+     "speaker": "canto1:spk_child",
+     "text": "canto1:dlg.prologue_quarter.02"
+    },
+    {
+     "speaker": "canto1:spk_old_woman",
+     "text": "canto1:dlg.prologue_quarter.03"
+    },
+    {
+     "speaker": "canto1:spk_villager",
+     "text": "canto1:dlg.prologue_quarter.04"
+    },
+    {
+     "speaker": "canto1:spk_awakened",
+     "expression": "steady",
+     "text": "canto1:dlg.prologue_quarter.05"
+    },
+    {
+     "speaker": "canto1:spk_narrator",
+     "text": "canto1:dlg.prologue_quarter.06"
+    }
+   ]
+  },
+  {
+   "id": "canto1:prologue_hall",
+   "beats": [
+    "B15"
+   ],
+   "trigger": "T15",
+   "where": "Z5",
+   "lines": [
+    {
+     "speaker": "canto1:spk_narrator",
+     "text": "canto1:dlg.prologue_hall.01"
+    },
+    {
+     "speaker": "canto1:spk_awakened",
+     "expression": "surprised",
+     "text": "canto1:dlg.prologue_hall.02"
+    },
+    {
+     "speaker": "canto1:spk_awakened",
+     "expression": "steady",
+     "text": "canto1:dlg.prologue_hall.03"
+    },
+    {
+     "speaker": "canto1:spk_narrator",
+     "text": "canto1:dlg.prologue_hall.04"
+    }
+   ]
+  },
+  {
+   "id": "canto1:prologue_fire",
+   "beats": [
+    "B15"
+   ],
+   "trigger": "T15",
+   "where": "Z5",
+   "lines": [
+    {
+     "speaker": "canto1:spk_narrator",
+     "text": "canto1:dlg.prologue_fire.01"
+    },
+    {
+     "speaker": "canto1:spk_awakened",
+     "expression": "steady",
+     "text": "canto1:dlg.prologue_fire.02"
+    },
+    {
+     "speaker": "canto1:spk_awakened",
+     "expression": "doubtful",
+     "text": "canto1:dlg.prologue_fire.03"
+    }
+   ]
+  },
+  {
+   "id": "canto1:prologue_named",
+   "beats": [
+    "B15"
+   ],
+   "trigger": "T15",
+   "where": "Z5",
+   "lines": [
+    {
+     "speaker": "canto1:spk_narrator",
+     "text": "canto1:dlg.prologue_named.01"
+    }
+   ]
+  }
+ ]
+}

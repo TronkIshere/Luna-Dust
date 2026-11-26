@@ -1,0 +1,326 @@
+{
+ "format": "luna-narrative-v1",
+ "note": "Recruit barks keyed to the hidden Temperament and the stress tier (GDD §7.2, §8.2). breaking: the line at a Break.",
+ "bark_sets": [
+  {
+   "id": "canto1:barks_fight_calm",
+   "beats": [
+    "B17"
+   ],
+   "temperament": "fight",
+   "tier": "calm",
+   "lines": [
+    "canto1:bark.fight.calm_1",
+    "canto1:bark.fight.calm_2",
+    "canto1:bark.fight.calm_3",
+    "canto1:bark.fight.calm_4",
+    "canto1:bark.fight.calm_5",
+    "canto1:bark.fight.calm_6",
+    "canto1:bark.fight.calm_7"
+   ]
+  },
+  {
+   "id": "canto1:barks_fight_uneasy",
+   "beats": [
+    "B17"
+   ],
+   "temperament": "fight",
+   "tier": "uneasy",
+   "lines": [
+    "canto1:bark.fight.uneasy_1",
+    "canto1:bark.fight.uneasy_2",
+    "canto1:bark.fight.uneasy_3",
+    "canto1:bark.fight.uneasy_4",
+    "canto1:bark.fight.uneasy_5",
+    "canto1:bark.fight.uneasy_6",
+    "canto1:bark.fight.uneasy_7"
+   ]
+  },
+  {
+   "id": "canto1:barks_fight_distressed",
+   "beats": [
+    "B17"
+   ],
+   "temperament": "fight",
+   "tier": "distressed",
+   "lines": [
+    "canto1:bark.fight.distressed_1",
+    "canto1:bark.fight.distressed_2",
+    "canto1:bark.fight.distressed_3",
+    "canto1:bark.fight.distressed_4",
+    "canto1:bark.fight.distressed_5",
+    "canto1:bark.fight.distressed_6",
+    "canto1:bark.fight.distressed_7"
+   ]
+  },
+  {
+   "id": "canto1:barks_fight_fraying",
+   "beats": [
+    "B17"
+   ],
+   "temperament": "fight",
+   "tier": "fraying",
+   "lines": [
+    "canto1:bark.fight.fraying_1",
+    "canto1:bark.fight.fraying_2",
+    "canto1:bark.fight.fraying_3",
+    "canto1:bark.fight.fraying_4",
+    "canto1:bark.fight.fraying_5",
+    "canto1:bark.fight.fraying_6",
+    "canto1:bark.fight.fraying_7"
+   ]
+  },
+  {
+   "id": "canto1:barks_fight_breaking",
+   "beats": [
+    "B17"
+   ],
+   "temperament": "fight",
+   "tier": "breaking",
+   "lines": [
+    "canto1:bark.fight.breaking_1",
+    "canto1:bark.fight.breaking_2"
+   ]
+  },
+  {
+   "id": "canto1:barks_flight_calm",
+   "beats": [
+    "B17"
+   ],
+   "temperament": "flight",
+   "tier": "calm",
+   "lines": [
+    "canto1:bark.flight.calm_1",
+    "canto1:bark.flight.calm_2",
+    "canto1:bark.flight.calm_3",
+    "canto1:bark.flight.calm_4",
+    "canto1:bark.flight.calm_5",
+    "canto1:bark.flight.calm_6",
+    "canto1:bark.flight.calm_7"
+   ]
+  },
+  {
+   "id": "canto1:barks_flight_uneasy",
+   "beats": [
+    "B17"
+   ],
+   "temperament": "flight",
+   "tier": "uneasy",
+   "lines": [
+    "canto1:bark.flight.uneasy_1",
+    "canto1:bark.flight.uneasy_2",
+    "canto1:bark.flight.uneasy_3",
+    "canto1:bark.flight.uneasy_4",
+    "canto1:bark.flight.uneasy_5",
+    "canto1:bark.flight.uneasy_6",
+    "canto1:bark.flight.uneasy_7"
+   ]
+  },
+  {
+   "id": "canto1:barks_flight_distressed",
+   "beats": [
+    "B17"
+   ],
+   "temperament": "flight",
+   "tier": "distressed",
+   "lines": [
+    "canto1:bark.flight.distressed_1",
+    "canto1:bark.flight.distressed_2",
+    "canto1:bark.flight.distressed_3",
+    "canto1:bark.flight.distressed_4",
+    "canto1:bark.flight.distressed_5",
+    "canto1:bark.flight.distressed_6",
+    "canto1:bark.flight.distressed_7"
+   ]
+  },
+  {
+   "id": "canto1:barks_flight_fraying",
+   "beats": [
+    "B17"
+   ],
+   "temperament": "flight",
+   "tier": "fraying",
+   "lines": [
+    "canto1:bark.flight.fraying_1",
+    "canto1:bark.flight.fraying_2",
+    "canto1:bark.flight.fraying_3",
+    "canto1:bark.flight.fraying_4",
+    "canto1:bark.flight.fraying_5",
+    "canto1:bark.flight.fraying_6",
+    "canto1:bark.flight.fraying_7"
+   ]
+  },
+  {
+   "id": "canto1:barks_flight_breaking",
+   "beats": [
+    "B17"
+   ],
+   "temperament": "flight",
+   "tier": "breaking",
+   "lines": [
+    "canto1:bark.flight.breaking_1",
+    "canto1:bark.flight.breaking_2"
+   ]
+  },
+  {
+   "id": "canto1:barks_freeze_calm",
+   "beats": [
+    "B17"
+   ],
+   "temperament": "freeze",
+   "tier": "calm",
+   "lines": [
+    "canto1:bark.freeze.calm_1",
+    "canto1:bark.freeze.calm_2",
+    "canto1:bark.freeze.calm_3",
+    "canto1:bark.freeze.calm_4",
+    "canto1:bark.freeze.calm_5",
+    "canto1:bark.freeze.calm_6",
+    "canto1:bark.freeze.calm_7"
+   ]
+  },
+  {
+   "id": "canto1:barks_freeze_uneasy",
+   "beats": [
+    "B17"
+   ],
+   "temperament": "freeze",
+   "tier": "uneasy",
+   "lines": [
+    "canto1:bark.freeze.uneasy_1",
+    "canto1:bark.freeze.uneasy_2",
+    "canto1:bark.freeze.uneasy_3",
+    "canto1:bark.freeze.uneasy_4",
+    "canto1:bark.freeze.uneasy_5",
+    "canto1:bark.freeze.uneasy_6",
+    "canto1:bark.freeze.uneasy_7"
+   ]
+  },
+  {
+   "id": "canto1:barks_freeze_distressed",
+   "beats": [
+    "B17"
+   ],
+   "temperament": "freeze",
+   "tier": "distressed",
+   "lines": [
+    "canto1:bark.freeze.distressed_1",
+    "canto1:bark.freeze.distressed_2",
+    "canto1:bark.freeze.distressed_3",
+    "canto1:bark.freeze.distressed_4",
+    "canto1:bark.freeze.distressed_5",
+    "canto1:bark.freeze.distressed_6",
+    "canto1:bark.freeze.distressed_7"
+   ]
+  },
+  {
+   "id": "canto1:barks_freeze_fraying",
+   "beats": [
+    "B17"
+   ],
+   "temperament": "freeze",
+   "tier": "fraying",
+   "lines": [
+    "canto1:bark.freeze.fraying_1",
+    "canto1:bark.freeze.fraying_2",
+    "canto1:bark.freeze.fraying_3",
+    "canto1:bark.freeze.fraying_4",
+    "canto1:bark.freeze.fraying_5",
+    "canto1:bark.freeze.fraying_6",
+    "canto1:bark.freeze.fraying_7"
+   ]
+  },
+  {
+   "id": "canto1:barks_freeze_breaking",
+   "beats": [
+    "B17"
+   ],
+   "temperament": "freeze",
+   "tier": "breaking",
+   "lines": [
+    "canto1:bark.freeze.breaking_1",
+    "canto1:bark.freeze.breaking_2"
+   ]
+  },
+  {
+   "id": "canto1:barks_fawn_calm",
+   "beats": [
+    "B17"
+   ],
+   "temperament": "fawn",
+   "tier": "calm",
+   "lines": [
+    "canto1:bark.fawn.calm_1",
+    "canto1:bark.fawn.calm_2",
+    "canto1:bark.fawn.calm_3",
+    "canto1:bark.fawn.calm_4",
+    "canto1:bark.fawn.calm_5",
+    "canto1:bark.fawn.calm_6",
+    "canto1:bark.fawn.calm_7"
+   ]
+  },
+  {
+   "id": "canto1:barks_fawn_uneasy",
+   "beats": [
+    "B17"
+   ],
+   "temperament": "fawn",
+   "tier": "uneasy",
+   "lines": [
+    "canto1:bark.fawn.uneasy_1",
+    "canto1:bark.fawn.uneasy_2",
+    "canto1:bark.fawn.uneasy_3",
+    "canto1:bark.fawn.uneasy_4",
+    "canto1:bark.fawn.uneasy_5",
+    "canto1:bark.fawn.uneasy_6",
+    "canto1:bark.fawn.uneasy_7"
+   ]
+  },
+  {
+   "id": "canto1:barks_fawn_distressed",
+   "beats": [
+    "B17"
+   ],
+   "temperament": "fawn",
+   "tier": "distressed",
+   "lines": [
+    "canto1:bark.fawn.distressed_1",
+    "canto1:bark.fawn.distressed_2",
+    "canto1:bark.fawn.distressed_3",
+    "canto1:bark.fawn.distressed_4",
+    "canto1:bark.fawn.distressed_5",
+    "canto1:bark.fawn.distressed_6",
+    "canto1:bark.fawn.distressed_7"
+   ]
+  },
+  {
+   "id": "canto1:barks_fawn_fraying",
+   "beats": [
+    "B17"
+   ],
+   "temperament": "fawn",
+   "tier": "fraying",
+   "lines": [
+    "canto1:bark.fawn.fraying_1",
+    "canto1:bark.fawn.fraying_2",
+    "canto1:bark.fawn.fraying_3",
+    "canto1:bark.fawn.fraying_4",
+    "canto1:bark.fawn.fraying_5",
+    "canto1:bark.fawn.fraying_6",
+    "canto1:bark.fawn.fraying_7"
+   ]
+  },
+  {
+   "id": "canto1:barks_fawn_breaking",
+   "beats": [
+    "B17"
+   ],
+   "temperament": "fawn",
+   "tier": "breaking",
+   "lines": [
+    "canto1:bark.fawn.breaking_1",
+    "canto1:bark.fawn.breaking_2"
+   ]
+  }
+ ]
+}

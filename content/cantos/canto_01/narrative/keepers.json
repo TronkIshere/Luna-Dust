@@ -1,0 +1,330 @@
+{
+ "format": "luna-narrative-v1",
+ "note": "Sanctuary keeper lines: one line of the matching set is shown per visit. Keepers never remember the player (Q58) and cannot die (E-3).",
+ "keepers": [
+  {
+   "id": "canto1:dlg_keeper_corwin",
+   "beats": [
+    "B16",
+    "B18",
+    "B23",
+    "B30"
+   ],
+   "speaker": "canto1:spk_corwin",
+   "sets": [
+    {
+     "context": "greet",
+     "lines": [
+      "canto1:keeper.corwin.greet_1",
+      "canto1:keeper.corwin.greet_2",
+      "canto1:keeper.corwin.greet_3"
+     ]
+    },
+    {
+     "context": "service",
+     "lines": [
+      "canto1:keeper.corwin.service_1",
+      "canto1:keeper.corwin.service_2",
+      "canto1:keeper.corwin.service_3"
+     ]
+    },
+    {
+     "context": "fallen",
+     "requires": "FLAG_FIRST_DEATH",
+     "lines": [
+      "canto1:keeper.corwin.fallen_1",
+      "canto1:keeper.corwin.fallen_2"
+     ]
+    },
+    {
+     "context": "talk",
+     "lines": [
+      "canto1:keeper.corwin.talk_1",
+      "canto1:keeper.corwin.talk_2",
+      "canto1:keeper.corwin.talk_3"
+     ]
+    },
+    {
+     "context": "after_ruins",
+     "requires": "FLAG_MOONWATCH_DOWN",
+     "lines": [
+      "canto1:keeper.corwin.after_ruins_1"
+     ]
+    },
+    {
+     "context": "epilogue",
+     "requires": "FLAG_CANTO_COMPLETE",
+     "lines": [
+      "canto1:keeper.corwin.epilogue_1"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "canto1:dlg_keeper_marta",
+   "beats": [
+    "B16",
+    "B18",
+    "B23",
+    "B30"
+   ],
+   "speaker": "canto1:spk_marta",
+   "sets": [
+    {
+     "context": "greet",
+     "lines": [
+      "canto1:keeper.marta.greet_1",
+      "canto1:keeper.marta.greet_2",
+      "canto1:keeper.marta.greet_3"
+     ]
+    },
+    {
+     "context": "service",
+     "lines": [
+      "canto1:keeper.marta.service_1",
+      "canto1:keeper.marta.service_2",
+      "canto1:keeper.marta.service_3"
+     ]
+    },
+    {
+     "context": "side_effect",
+     "lines": [
+      "canto1:keeper.marta.side_effect_1",
+      "canto1:keeper.marta.side_effect_2"
+     ]
+    },
+    {
+     "context": "fallen",
+     "requires": "FLAG_FIRST_DEATH",
+     "lines": [
+      "canto1:keeper.marta.fallen_1"
+     ]
+    },
+    {
+     "context": "talk",
+     "lines": [
+      "canto1:keeper.marta.talk_1",
+      "canto1:keeper.marta.talk_2"
+     ]
+    },
+    {
+     "context": "after_ruins",
+     "requires": "FLAG_MOONWATCH_DOWN",
+     "lines": [
+      "canto1:keeper.marta.after_ruins_1"
+     ]
+    },
+    {
+     "context": "epilogue",
+     "requires": "FLAG_CANTO_COMPLETE",
+     "lines": [
+      "canto1:keeper.marta.epilogue_1"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "canto1:dlg_keeper_ines",
+   "beats": [
+    "B16",
+    "B18",
+    "B23",
+    "B30"
+   ],
+   "speaker": "canto1:spk_ines",
+   "sets": [
+    {
+     "context": "greet",
+     "lines": [
+      "canto1:keeper.ines.greet_1",
+      "canto1:keeper.ines.greet_2"
+     ]
+    },
+    {
+     "context": "service",
+     "lines": [
+      "canto1:keeper.ines.service_1",
+      "canto1:keeper.ines.service_2",
+      "canto1:keeper.ines.service_3"
+     ]
+    },
+    {
+     "context": "memorial",
+     "requires": "FLAG_FIRST_DEATH",
+     "lines": [
+      "canto1:keeper.ines.memorial_1",
+      "canto1:keeper.ines.memorial_2"
+     ]
+    },
+    {
+     "context": "talk",
+     "lines": [
+      "canto1:keeper.ines.talk_1",
+      "canto1:keeper.ines.talk_2"
+     ]
+    },
+    {
+     "context": "after_ruins",
+     "requires": "FLAG_MOONWATCH_DOWN",
+     "lines": [
+      "canto1:keeper.ines.after_ruins_1"
+     ]
+    },
+    {
+     "context": "epilogue",
+     "requires": "FLAG_CANTO_COMPLETE",
+     "lines": [
+      "canto1:keeper.ines.epilogue_1"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "canto1:dlg_keeper_odo",
+   "beats": [
+    "B16",
+    "B18",
+    "B23",
+    "B30"
+   ],
+   "speaker": "canto1:spk_odo",
+   "sets": [
+    {
+     "context": "greet",
+     "lines": [
+      "canto1:keeper.odo.greet_1",
+      "canto1:keeper.odo.greet_2"
+     ]
+    },
+    {
+     "context": "service",
+     "lines": [
+      "canto1:keeper.odo.service_1",
+      "canto1:keeper.odo.service_2",
+      "canto1:keeper.odo.service_3"
+     ]
+    },
+    {
+     "context": "price_up",
+     "lines": [
+      "canto1:keeper.odo.price_up_1",
+      "canto1:keeper.odo.price_up_2"
+     ]
+    },
+    {
+     "context": "price_down",
+     "lines": [
+      "canto1:keeper.odo.price_down_1"
+     ]
+    },
+    {
+     "context": "talk",
+     "lines": [
+      "canto1:keeper.odo.talk_1",
+      "canto1:keeper.odo.talk_2"
+     ]
+    },
+    {
+     "context": "epilogue",
+     "requires": "FLAG_CANTO_COMPLETE",
+     "lines": [
+      "canto1:keeper.odo.epilogue_1"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "canto1:dlg_keeper_pell",
+   "beats": [
+    "B16",
+    "B18",
+    "B23",
+    "B30"
+   ],
+   "speaker": "canto1:spk_pell",
+   "sets": [
+    {
+     "context": "greet",
+     "lines": [
+      "canto1:keeper.pell.greet_1",
+      "canto1:keeper.pell.greet_2"
+     ]
+    },
+    {
+     "context": "service",
+     "lines": [
+      "canto1:keeper.pell.service_1",
+      "canto1:keeper.pell.service_2"
+     ]
+    },
+    {
+     "context": "recovery",
+     "requires": "FLAG_FIRST_DEATH",
+     "lines": [
+      "canto1:keeper.pell.recovery_1",
+      "canto1:keeper.pell.recovery_2",
+      "canto1:keeper.pell.recovery_3"
+     ]
+    },
+    {
+     "context": "debt_paid",
+     "requires": "FLAG_DEBT_PAID",
+     "lines": [
+      "canto1:keeper.pell.debt_paid_1"
+     ]
+    },
+    {
+     "context": "debt_owed",
+     "lines": [
+      "canto1:keeper.pell.debt_owed_1"
+     ]
+    },
+    {
+     "context": "talk",
+     "lines": [
+      "canto1:keeper.pell.talk_1"
+     ]
+    },
+    {
+     "context": "after_ruins",
+     "requires": "FLAG_MOONWATCH_DOWN",
+     "lines": [
+      "canto1:keeper.pell.after_ruins_1"
+     ]
+    },
+    {
+     "context": "epilogue",
+     "requires": "FLAG_CANTO_COMPLETE",
+     "lines": [
+      "canto1:keeper.pell.epilogue_1"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "canto1:dlg_keeper_merchant",
+   "beats": [
+    "B18",
+    "B23"
+   ],
+   "speaker": "canto1:spk_merchant",
+   "sets": [
+    {
+     "context": "price_up",
+     "requires": "FLAG_MOONWATCH_DOWN",
+     "lines": [
+      "canto1:keeper.merchant.price_up_1",
+      "canto1:keeper.merchant.price_up_2"
+     ]
+    },
+    {
+     "context": "talk",
+     "lines": [
+      "canto1:keeper.merchant.talk_1",
+      "canto1:keeper.merchant.talk_2"
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,78 @@
+{
+ "format": "luna-narrative-v1",
+ "note": "Who speaks a line. runtime_name: the name comes from the recruit at runtime. enemy: the roster enemy that speaks.",
+ "speakers": [
+  {
+   "id": "canto1:spk_narrator"
+  },
+  {
+   "id": "canto1:spk_voice",
+   "style": "whisper"
+  },
+  {
+   "id": "canto1:spk_awakened",
+   "name": "canto1:speaker.awakened"
+  },
+  {
+   "id": "canto1:spk_julian",
+   "name": "canto1:speaker.julian"
+  },
+  {
+   "id": "canto1:spk_alice",
+   "name": "canto1:speaker.alice"
+  },
+  {
+   "id": "canto1:spk_merchant",
+   "name": "canto1:speaker.merchant"
+  },
+  {
+   "id": "canto1:spk_old_woman",
+   "name": "canto1:speaker.old_woman"
+  },
+  {
+   "id": "canto1:spk_child",
+   "name": "canto1:speaker.child"
+  },
+  {
+   "id": "canto1:spk_villager",
+   "name": "canto1:speaker.villager"
+  },
+  {
+   "id": "canto1:spk_diver",
+   "name": "canto1:speaker.diver"
+  },
+  {
+   "id": "canto1:spk_corwin",
+   "name": "canto1:speaker.corwin"
+  },
+  {
+   "id": "canto1:spk_marta",
+   "name": "canto1:speaker.marta"
+  },
+  {
+   "id": "canto1:spk_ines",
+   "name": "canto1:speaker.ines"
+  },
+  {
+   "id": "canto1:spk_odo",
+   "name": "canto1:speaker.odo"
+  },
+  {
+   "id": "canto1:spk_pell",
+   "name": "canto1:speaker.pell"
+  },
+  {
+   "id": "canto1:spk_party",
+   "runtime_name": true
+  },
+  {
+   "id": "canto1:spk_dustreader",
+   "runtime_name": true,
+   "class": "dustreader"
+  },
+  {
+   "id": "canto1:spk_miner",
+   "enemy": "canto1:dust_drowned_miner"
+  }
+ ]
+}

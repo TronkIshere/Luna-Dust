@@ -8,6 +8,7 @@ Runs every step, never skips one, and exits 1 if any step fails:
   3b2. art specs: scripts/ci/check_art_specs.py, one complete spec entry per mapped content ID (#294)
   3c. string tables: scripts/ci/validate_strings.py (#287)
   3d. content pack manifests and IDs (scripts/ci/validate_packs.py)
+  3e. narrative references, EN/VI strings and planned beats (scripts/ci/validate_narrative.py, #109)
   4. Java rules build and golden replay
   5. Backend service build and tests (server/mvnw), local staging up, /actuator/health UP and the Godot
      remote session test against it (Docker, Godot)
@@ -253,6 +254,7 @@ STEPS = [
     ('art specs: one complete entry per content ID (D-50)', lambda: sh([sys.executable, os.path.join('scripts', 'ci', 'check_art_specs.py')])),
     ('EN/VI string tables and hard-coded text scan', lambda: sh([sys.executable, os.path.join('scripts', 'ci', 'validate_strings.py')])),
     ('content pack manifests and IDs', lambda: sh([sys.executable, os.path.join('scripts', 'ci', 'validate_packs.py')])),
+    ('narrative references, EN/VI strings and beats', lambda: sh([sys.executable, os.path.join('scripts', 'ci', 'validate_narrative.py')])),
     ('Java rules build and golden replay', java_step),
     ('Backend service build, tests and staging health', backend_step),
     ('Godot foundation tests and exports', godot_step),

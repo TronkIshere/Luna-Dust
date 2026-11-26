@@ -1,0 +1,127 @@
+{
+ "format": "luna-narrative-v1",
+ "note": "Loading-screen lore tips. requires: shown only after that flag (no spoilers).",
+ "tips": [
+  {
+   "id": "canto1:tip_01",
+   "beats": [
+    "B04"
+   ],
+   "text": "canto1:tip.01"
+  },
+  {
+   "id": "canto1:tip_02",
+   "beats": [
+    "B04"
+   ],
+   "text": "canto1:tip.02"
+  },
+  {
+   "id": "canto1:tip_03",
+   "beats": [
+    "B03"
+   ],
+   "text": "canto1:tip.03"
+  },
+  {
+   "id": "canto1:tip_04",
+   "beats": [
+    "B13"
+   ],
+   "text": "canto1:tip.04"
+  },
+  {
+   "id": "canto1:tip_05",
+   "beats": [
+    "B10"
+   ],
+   "text": "canto1:tip.05"
+  },
+  {
+   "id": "canto1:tip_06",
+   "beats": [
+    "B08"
+   ],
+   "text": "canto1:tip.06"
+  },
+  {
+   "id": "canto1:tip_07",
+   "beats": [
+    "B19"
+   ],
+   "text": "canto1:tip.07",
+   "requires": "FLAG_GUILD_NAMED"
+  },
+  {
+   "id": "canto1:tip_08",
+   "beats": [
+    "B19"
+   ],
+   "text": "canto1:tip.08",
+   "requires": "FLAG_GUILD_NAMED"
+  },
+  {
+   "id": "canto1:tip_09",
+   "beats": [
+    "B21"
+   ],
+   "text": "canto1:tip.09",
+   "requires": "FLAG_MOONWATCH_FOUND"
+  },
+  {
+   "id": "canto1:tip_10",
+   "beats": [
+    "B24"
+   ],
+   "text": "canto1:tip.10",
+   "requires": "FLAG_TIDECAVES_OPEN"
+  },
+  {
+   "id": "canto1:tip_11",
+   "beats": [
+    "B23"
+   ],
+   "text": "canto1:tip.11",
+   "requires": "FLAG_TIDECAVES_OPEN"
+  },
+  {
+   "id": "canto1:tip_12",
+   "beats": [
+    "B25"
+   ],
+   "text": "canto1:tip.12",
+   "requires": "FLAG_TIDECAVES_OPEN"
+  },
+  {
+   "id": "canto1:tip_13",
+   "beats": [
+    "B18"
+   ],
+   "text": "canto1:tip.13",
+   "requires": "FLAG_GUILD_NAMED"
+  },
+  {
+   "id": "canto1:tip_14",
+   "beats": [
+    "B18"
+   ],
+   "text": "canto1:tip.14",
+   "requires": "FLAG_GUILD_NAMED"
+  },
+  {
+   "id": "canto1:tip_15",
+   "beats": [
+    "B15"
+   ],
+   "text": "canto1:tip.15",
+   "requires": "FLAG_GUILD_NAMED"
+  },
+  {
+   "id": "canto1:tip_16",
+   "beats": [
+    "B05"
+   ],
+   "text": "canto1:tip.16"
+  }
+ ]
+}
