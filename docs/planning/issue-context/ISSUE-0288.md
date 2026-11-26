@@ -201,23 +201,67 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN PROGRESS
+- **Status:** IN REVIEW
 - **Started:** 2026-11-26
 - **Branch:** `feature/288-canto1-enemies-bosses`
-- **PR:** —
-- **Last verified commit:** —
+- **PR:** — (orchestrator opens it)
+- **Last verified commit:** branch head (rebased on origin/master `6a87d64`, after #289)
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/4 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** none (#103, #104 merged)
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #103, #104 are open. Do not create a branch.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0103.md, ISSUE-0104.md; the documents in §C
+- **Work completed:**
+  - `content/cantos/canto_01/enemies.json` (`canto1-enemies-v1`): 40 enemy skills (characters.json skill format plus enemy fields), 10 enemy types and 4 two-rank bosses (p3 enemy format plus `name`, `kind`, `region`, boss `phases`, `light_hunter`), region × tier spawn tables (Ruins, Tidecaves; easy..hell) and the four boss fights. Every pack ID is a D-51 roster ID; enemy names are string IDs `canto1:enemy.<type>.name` in `game/i18n/canto1.{en,vi}.json`.
+  - Loader `RankedEncounterContent.withCanto1(root)`: the p3 loader extended, not forked. It accepts namespaced IDs, reuses `CharacterRules.readSkill` (now public) and validates kinds, boss phases and tells, summons, spawn tables, boss fights and D-37 (4–5 spawnable types and 2 two-rank bosses per region). The running game stays on p3 (`load`). Activation is #114.
+  - Rules: `EnemyCombat` (new) passed to `RankedBattle` like `CharacterCombat`. It is only hashed when present, so every p3 golden, hash and the simulator digest are unchanged. Mechanics:
+    - The Repeater repeats its last strike and is Stunned 1 turn when the struck target is Guarded (Lore XVIII §6).
+    - Dust-Root Blight and Siphon heal 3 per Blighted hero. Siphon is never planned with no Blighted hero or at full HP.
+    - Lowest-HP targeting: Tide-Eye and Matriarch bite.
+    - Scheduled skills (`every`): Root-Mother saplings, Matriarch high/spring tide, Moonwatch howl.
+    - Summons into a free rank, with fixed IDs `foe_<type>_s1/_s2`.
+    - Drag to rank 1 (`to_front`): Corpse Pull and Pounce.
+    - Boss phases: at the HP threshold the boss commits its tell as an intent. When the tell resolves, the boss takes the next phase's skills and optionally new protection, and the listed allies flee (`unit_died` `source: fled`).
+    - Moonwatch light hunter: ±10 accuracy and ±5 crit in Bright or Dark light.
+    - Tidewarden heart: in phase 1 it mirrors the party's highest stress tier (via the new `ExpeditionStress.stress`). In phase 2 it cycles each round, protection drops to 0 and the merfolk flee.
+    - Every added action goes through round planning, so it is telegraphed.
+  - Boss win-rate simulator `CantoBossSimulator` and report.
+  - Wire (Phase 6.5 need):
+    - Enemy combatants carry the optional `type_id`. The exploration view carries `expedition.foe_type_id`, the lead enemy type of the room's unresolved encounter pool.
+    - `ranked_arena.gd` looks art and phase tint up through `PlaceholderArt` by `type_id`, falling back to `id`. `exploration_room.gd` shows the foe's map art by `foe_type_id`, falling back to the slice foe.
+- **Files changed:** `content/cantos/canto_01/enemies.json` (new); `server/rules/.../EnemyCombat.java` (new), `RankedBattle.java`, `CharacterRules.java` (readSkill public), `ExpeditionStress.java` (default `stress`), `Exploration.java` (`encounterId`); `server/runtime/.../RankedEncounterContent.java`, `RankedSessions.java`, `ExpeditionSessions.java`, `ExpeditionMind.java`, `CantoBossSimulator.java` (new); `server/runtime/src/test/.../CantoEnemiesTest.java` (new); `contracts/v2/schema.json`, `contracts/v2/README.md`; `scripts/ci/contract_fixtures.py`, `scripts/ci/validate_local.py` (adds CantoEnemiesTest to java_step); `game/src/presentation/ranked_arena.gd`, `game/src/exploration/exploration_room.gd`, `game/tests/placeholder_art_test.gd`, `game/tests/expedition_presentation_test.gd`; `game/i18n/canto1.{en,vi}.json`; `docs/planning/phases/evidence/P6_288_BOSS_SIMULATION.{md,json}`.
+- **Tests run and results** (JDK 25.0.5, Godot 4.7.2, after the rebase):
+  - `validate_local.java_step()` via `python -c "import sys; sys.path.insert(0,'scripts/ci'); import validate_local as v; print(v.java_step())"`: True. All rules and runtime tests pass, including GoldenReplayTest, RankedBattleTest (23 goldens unchanged), WireContractTest (741 checks), TierTest and the new CantoEnemiesTest. That test covers the roster, 7 invalid-pack rejections, the Repeater, the Dust-Root, boss phases and mechanics, 3103 telegraphed enemy actions in 18 formations, win-rate floors and the wire `type_id`/`foe_type_id`.
+  - `server/mvnw -B -ntp -q test`: 88 tests, 0 failures, 0 errors.
+  - The p3 simulator output is byte-identical before and after: `ExpeditionSimulator . 8 1`.
+  - Godot: `placeholder_art_test`, `ranked_combat_test`, `exploration_room_test`, `combat_hud_test`, `foundation_test`, `characters_test` and `expedition_presentation_test` pass with 0 FAIL. `wire_contract_test` passes 750 checks.
+  - Python: `validate_packs.py` 0 errors; `check_art_specs.py` 0 errors; `validate_strings.py` 0 errors; `check_links.py` 0 broken; `test_validate_local`, `test_validate_packs`, `test_check_art_specs` and `test_validate_strings` OK.
+- **AC status:** 5/5 verified locally (CI link pending the PR):
+  1. 8–10 types and 4 two-rank bosses validate in the pack: `CantoEnemiesTest.roster` (10 types, 4 bosses of size 2, ≥ 2 phases with tells) and `invalid` (7 rejections).
+  2. Each boss is beatable with common gear: [P6_288_BOSS_SIMULATION.md](../phases/evidence/P6_288_BOSS_SIMULATION.md), command `java -cp build/rules-classes lunadust.runtime.CantoBossSimulator . 2000 1`. Competent 2000/2000 for every boss; novice 99–100 %. The CI floor in `CantoEnemiesTest.winRates` is at least 75/100.
+  3. Intents are telegraphed for every enemy action: `CantoEnemiesTest.telegraphed`. Every enemy `action_resolved` after a party command was in the pending intents shown before it, or announced by `intent_changed`: 3103 actions, 18 formations, 25 seeds each.
+  4. Automated tests in CI: `CantoEnemiesTest` is added to `validate_local.py` java_step (link once the PR runs).
+  5. Spec-first reconciliation: the pack IDs equal the `enemy_art.json` keys, kinds included (`CantoEnemiesTest.roster`). `check_art_specs.py` passes. ID changes: none.
+- **Final interfaces and contracts:**
+  - Pack file `canto1-enemies-v1`: `skills[]` (characters.json skill row + optional `repeat`, `guarded_stun`, `heal_per_blighted`, `summon`, `every`, `to_front`, `lowest_hp`, `heart` calm|uneasy|distressed|fraying, `ai_family`), `enemies[]` (`id`, `name`, `kind` enemy|boss, `region`, `archetype` = AI profile in `content/p3/enemy_ai.json`, `size`, `class_hp`, `speed`, `protection`, `damage`, `skills` or boss `phases[]` {`skills`, later phases `at_hp_percent` + `tell`, optional `protection`, `flee`, `heart` mirror|cycle}, optional `light_hunter`), `spawn_tables` {region: {easy,medium,hard,hell: [types]}}, `boss_encounters` {boss id: {light, sealed, enemies}}.
+  - Rules: `EnemyCombat(skillRules, unitRules, spawns)`, `RankedBattle(skills, items, retreatStress, EnemyAi, CharacterCombat, EnemyCombat)`, `ExpeditionStress.stress(id)`, `Exploration.encounterId(state)`, `RankedEncounterContent.withCanto1(root)` (+ `enemyRules`, `families`, `skillHooks`, `spawnTables`; `Enemy.region`, `Enemy.boss`), `RankedSessions.typeOf(unitId)`.
+  - Combat IDs: `foe_<type>`, repeats `foe_<type>_2`, summons `foe_<type>_s1`/`_s2`.
+  - Wire v2 (additive, README "Enemy type IDs and Canto I enemy mechanics, #288"): optional `combatant.type_id`, optional `expeditionView.foe_type_id`, `unit_died.source = fled`.
+- **Known limitations / remaining work:**
+  - Not built, as out-of-scope candidates: the bosses' non-damage arena interactions (lantern oil on the root bed, the oculus shutter, the sluice stone), the Matriarch's submerge (untargetable) and gauge-blocked retreat, and the Tidewarden "stilling" outcome. Each needs a new party command, outcome or arena object, so a contract change. Proposed for #291 (level design) or #113.
+  - The Lamp-Keeper's light drain is modelled as Blind, because battle light is fixed per fight. AoE does not exist: Howl, Murmur and High Tide hit one target.
+  - Bosses are probably on the easy side (competent 100 %). Re-tune with the #105 classes, the #289 items and the integrated expedition (#113) against GDD §11.
+  - The prologue fights (Tide-Eye, Dust-Root, Repeater at prologue stats) are #105/#106 scripted content and are not in the spawn tables.
+  - Enemy skill names have no string IDs yet. Only enemy names do.
+- **Decisions made during execution** (proposed, for D numbers):
+  - Boss phase changes are telegraphed by a dedicated tell skill committed as an intent at ≤ 50 % HP, and the phase changes when the tell resolves.
+  - The Tidewarden heart reads the party's highest stress tier (0–24 Calm, 25–49 Uneasy, 50–74 Distressed, 75+ Fraying). Calm = the boss Marks itself and skips its attack.
+  - The room's foe sprite shows the lead type of the encounter pool, not the drawn formation.
+  - Merfolk leaving the fight use `unit_died` with `source: fled` (D-48).
+- **Downstream implications:**
+  - #114/#113: switch the running game to `withCanto1`, and have `ExpeditionContent` use `spawnTables` and `boss_encounters`.
+  - #291/#106: place encounters by these region and tier tables and the four boss fight IDs (`canto1:root_mother`, `canto1:moonwatch_beast`, `canto1:tide_eye_matriarch`, `canto1:tidewarden`).
+  - #329 (Phase 6.5): art by `type_id`/`foe_type_id`, roster unchanged.
+  - #109: bark or text keys can use `canto1:enemy.<type>.name`.
+  - #105: Cleanse Dust (removing BLIGHT) counters the Root-Mother's Feed and the Dust-Root's Siphon.
+- **Next exact action:** orchestrator: full validate_local, review, PR.
+- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; contracts/v2/README.md (#288 section); docs/planning/phases/evidence/P6_288_BOSS_SIMULATION.md
 
 ### Upstream change notices
 
@@ -227,4 +271,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-26 | Started; pack file, loader, enemy rules, boss phases, tests, wire type_id, win-rate report; IN REVIEW. |
