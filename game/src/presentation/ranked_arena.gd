@@ -228,13 +228,18 @@ func apply_event(event: Dictionary) -> void:
 	_update_entry(entry)
 
 
+## The content ID art is looked up by: the enemy's type (#288), else its combat ID.
+static func art_id(fighter: Dictionary) -> String:
+	return str(fighter.get("type_id", fighter["id"]))
+
+
 func _make_entry(fighter: Dictionary) -> Dictionary:
 	var anchor := Node2D.new()
 	add_child(anchor)
 	var sprite := AnimatedSprite2D.new()
 	sprite.set_meta(&"combat_side", fighter["side"])
 	# D-50: a mapped Canto I enemy or boss uses the shared placeholder, which already faces left
-	var art := CharacterArt.frames(fighter["id"], true) if fighter["side"] == "party" else PlaceholderArt.enemy_frames(fighter["id"], true)
+	var art := CharacterArt.frames(fighter["id"], true) if fighter["side"] == "party" else PlaceholderArt.enemy_frames(art_id(fighter), true)
 	var fallback := PARTY_FRAMES if fighter["side"] == "party" else ENEMY_FRAMES
 	sprite.sprite_frames = art if art != null else fallback
 	sprite.flip_h = fighter["side"] == "enemy" and art == null
@@ -280,7 +285,7 @@ func _update_entry(entry: Dictionary) -> void:
 	else:
 		sprite.scale = Vector2.ONE * slot_scale
 	if fighter["side"] == "enemy":
-		entry["sprite"].modulate = PlaceholderArt.enemy_tint(str(fighter["id"]), int(fighter["hp"]), int(fighter["max_hp"]))
+		entry["sprite"].modulate = PlaceholderArt.enemy_tint(art_id(fighter), int(fighter["hp"]), int(fighter["max_hp"]))
 	var name_tag: Label = entry["name"]
 	name_tag.text = short_name(fighter["id"])
 	name_tag.add_theme_color_override("font_color", Color(1.0, 0.84, 0.48) if fighter["id"] == _active else Color(0.87, 0.86, 0.91))
