@@ -187,22 +187,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** BLOCKED
+- **Status:** DONE
 - **Started:** 2026-11-26
 - **Branch:** `feature/104-p6-data-01`
-- **PR:** —
-- **Last verified commit:** `b50aae9` (origin/master at branch time)
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** scripts/ci/test_validate_packs.py 4/4 OK; validate_packs.py: 2 packs (core=1, canto1=1), 0 errors; server `mvnw test-compile` OK; validate_local.py --java-only PASS. CantoPackTest and the full server `verify` NOT run: Docker engine down (Testcontainers).
-- **AC status:** 0/5 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** Docker Desktop engine not running (docker info hangs; /var/run/docker.sock missing in the docker-desktop VM). Restarting Docker Desktop needs the owner. Then run `server/mvnw -B -ntp verify` (or validate_local.py).
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Owner restarts Docker Desktop. Then: server/mvnw -B -ntp -Dtest=CantoPackTest,PackVersionTest test; fix; full validate_local.py; ponytail review; PR.
+- **PR:** see the closing comment on #104 (squash merge of the PR that carries this §M)
+- **Last verified commit:** branch head rebased on 060b2d8 (origin/master)
+- **Merged commit:** the squash merge of that PR into master (SHA in the closing comment on #104)
+- **Work completed:** Empty Canto I pack `canto1` (content/cantos/canto_01: manifest pack-manifest-v1 v1, requires core 1, README with ID and deprecation rules). `scripts/ci/validate_packs.py` validates every manifest and every canto pack ID (`canto1:<snake_case>`, unique, deprecations defined) and runs in validate_local. Server: `CantoPacks` loads deployed canto manifests at startup (invalid manifest = startup failure); append-only `canto_pack_switches` (V9) holds on/off and version; `POST /admin/packs/{pack}/activate {version}` and `POST /admin/packs/{pack}/deactivate` (admin, audited); `GET /packs/active` lists active canto packs; while a canto pack is on, a client must declare it in `X-Content-Packs` or gets 426 `update_required` naming every missing pack.
+- **Files changed:** content/cantos/canto_01/{manifest.json,README.md}; scripts/ci/{validate_packs.py,test_validate_packs.py,validate_local.py}; server/service: expeditions/{CantoPacks,Expeditions,ExpeditionController}.java, db/migration/V9__canto_pack_switches.sql, tests CantoPackTest (new), AuditTest; docs/DEVELOPMENT_ENVIRONMENT.md (endpoints, error codes).
+- **Tests run and results:** `python scripts/ci/test_validate_packs.py` 4/4; `validate_packs.py`: 2 packs (core=1, canto1=1), 0 errors; `server/mvnw -B -ntp -Dtest=CantoPackTest,AuditTest,PackVersionTest test` pass; full `python scripts/ci/validate_local.py` (Docker, Godot 4.7.2) — results in the PR.
+- **AC status:** 5/5: (1) validate_packs.py in validate_local + test_validate_packs.py (bad format, namespace, duplicate, deprecated, requires); (2) CantoPackTest: activate/deactivate on the integrated service on PostgreSQL, the same image staging runs; (3) CantoPackTest + test_validate_packs pass; (4) documented codes asserted: pack_not_found, pack_version_not_found, invalid_request, pack_not_active, core_pack_required, pack_requires_newer, 403 for players, 426 update_required; (5) no contracts/ change; X-Content-Packs keeps its format, core-only clients are unaffected while canto1 is off (PackVersionTest green).
+- **Final interfaces and contracts:** Pack dir `content/cantos/<dir>/manifest.json` (pack-manifest-v1). IDs `canto1:<snake_case>` in every data file of the pack (validate_packs.py). Server: `CantoPacks.active()/deployed()/activate()/deactivate()`; `Expeditions.activePacks()` (core + active cantos); endpoints `POST /admin/packs/{pack}/activate|deactivate`, `GET /packs/active` → `{pack: {version: "N"}}`; header `X-Content-Packs: core=N,canto1=M`; table `canto_pack_switches` (append-only, latest row per pack, version NULL = off). Error codes in DEVELOPMENT_ENVIRONMENT.md.
+- **Known limitations / remaining work:** The server does not yet load canto1 content into the rules (content issues #105/#288/#289 add data; #114 wires activation to client assets). Only the deployed canto version can be activated (no canto archive yet). The Godot client still sends only core=N (#114).
+- **Blockers:** none
+- **Decisions made during execution:** Canto packs are off until an admin switches them on (deploying changes nothing for players). A canto pack's `requires.core` is checked against the active core version at activation.
+- **Downstream implications:** #105, #106, #109, #288, #289, #291 put their data under content/cantos/canto_01/ with `canto1:` IDs (validate_packs.py checks them). #114 must make the client send canto1=<version> and activate canto1 in staging.
+- **Next exact action:** none (DONE)
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0096.md, ISSUE-0102.md; the documents in §C
 
 ### Upstream change notices
@@ -216,3 +216,4 @@ Synchronised from the GitHub issue:
 | 2026-11-26 | Started under the owner's 2026-11-26 delegation (P6 plan §11). |
 | 2026-11-26 | WIP: canto1 manifest, validate_packs.py (+tests 4/4 OK), server CantoPacks + V9 migration + CantoPackTest (untested). |
 | 2026-11-26 | BLOCKED on Docker: server code compiles, java-only PASS, pack validator OK; CantoPackTest not run. |
+| 2026-11-26 | Docker back: tests run, fixes (pack_not_found routing, requires-core check, audit list), full validate_local, PR, merge. |
