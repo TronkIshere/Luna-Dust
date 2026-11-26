@@ -1,0 +1,97 @@
+{
+  "format": "canto1-enemies-v1",
+  "skills": [
+    {"id": "canto1:repeater_cut", "kind": "strength", "target": "opponent", "actor_ranks": [1, 2, 3], "target_ranks": [1, 2, 3], "accuracy": 85, "crit": 3, "percent": 100, "roll": [0, 0], "repeat": true, "guarded_stun": 1},
+    {"id": "canto1:dust_root_entwine", "kind": "strength", "target": "opponent", "actor_ranks": [1, 2], "target_ranks": [1, 2], "accuracy": 85, "crit": 0, "percent": 60, "roll": [0, 0], "effects": [{"status_id": "blight", "chance": 85, "duration": 3, "power": 3}]},
+    {"id": "canto1:dust_root_siphon", "kind": "heal", "target": "self", "actor_ranks": [1, 2, 3, 4], "target_ranks": [1, 2, 3, 4], "accuracy": 100, "crit": 0, "percent": 0, "roll": [0, 0], "heal_per_blighted": 3},
+    {"id": "canto1:lamp_keeper_flare", "kind": "magic", "target": "opponent", "actor_ranks": [1, 2, 3, 4], "target_ranks": [1, 2, 3, 4], "accuracy": 80, "crit": 0, "percent": 0, "roll": [3, 6]},
+    {"id": "canto1:lamp_keeper_dim", "kind": "effect", "target": "opponent", "actor_ranks": [2, 3, 4], "target_ranks": [1, 2, 3, 4], "accuracy": 85, "crit": 0, "percent": 0, "roll": [0, 0], "effects": [{"status_id": "blind", "chance": 85, "duration": 2, "power": 10}]},
+    {"id": "canto1:lamp_keeper_tend", "kind": "heal", "target": "ally", "actor_ranks": [1, 2, 3, 4], "target_ranks": [1, 2, 3, 4], "accuracy": 100, "crit": 0, "percent": 0, "roll": [3, 6]},
+    {"id": "canto1:crystal_sentinel_hammer", "kind": "strength", "target": "opponent", "actor_ranks": [1, 2], "target_ranks": [1, 2], "accuracy": 80, "crit": 0, "percent": 100, "roll": [0, 0]},
+    {"id": "canto1:crystal_sentinel_ward", "kind": "effect", "target": "ally", "actor_ranks": [1, 2, 3], "target_ranks": [1, 2, 3, 4], "accuracy": 100, "crit": 0, "percent": 0, "roll": [0, 0], "effects": [{"status_id": "guard", "chance": 100, "duration": 2, "power": 0}]},
+    {"id": "canto1:ossuary_hound_leap", "kind": "dexterity", "target": "opponent", "actor_ranks": [1, 2, 3], "target_ranks": [3, 4], "accuracy": 85, "crit": 5, "percent": 90, "roll": [0, 0], "effects": [{"status_id": "bleed", "chance": 75, "duration": 2, "power": 2}]},
+    {"id": "canto1:ossuary_hound_bite", "kind": "strength", "target": "opponent", "actor_ranks": [1, 2], "target_ranks": [1, 2], "accuracy": 85, "crit": 3, "percent": 100, "roll": [0, 0]},
+    {"id": "canto1:root_mother_entangle", "kind": "strength", "target": "opponent", "actor_ranks": [1, 2, 3], "target_ranks": [1, 2], "accuracy": 85, "crit": 0, "percent": 70, "roll": [0, 0], "effects": [{"status_id": "blight", "chance": 90, "duration": 3, "power": 3}]},
+    {"id": "canto1:root_mother_feed", "kind": "heal", "target": "self", "actor_ranks": [1, 2, 3, 4], "target_ranks": [1, 2, 3, 4], "accuracy": 100, "crit": 0, "percent": 0, "roll": [0, 0], "heal_per_blighted": 4},
+    {"id": "canto1:root_mother_sprout", "kind": "effect", "target": "self", "actor_ranks": [1, 2, 3, 4], "target_ranks": [1, 2, 3, 4], "accuracy": 100, "crit": 0, "percent": 0, "roll": [0, 0], "summon": "canto1:dust_root", "every": 3},
+    {"id": "canto1:root_mother_uproot", "kind": "effect", "target": "self", "actor_ranks": [1, 2, 3, 4], "target_ranks": [1, 2, 3, 4], "accuracy": 100, "crit": 0, "percent": 0, "roll": [0, 0]},
+    {"id": "canto1:root_mother_corpse_pull", "kind": "strength", "target": "opponent", "actor_ranks": [1, 2, 3], "target_ranks": [3, 4], "accuracy": 85, "crit": 0, "percent": 60, "roll": [0, 0], "displacement": "pull", "to_front": true},
+    {"id": "canto1:moonwatch_beast_maul_chained", "kind": "strength", "target": "opponent", "actor_ranks": [1, 2, 3], "target_ranks": [1, 2], "accuracy": 85, "crit": 5, "percent": 100, "roll": [0, 0]},
+    {"id": "canto1:moonwatch_beast_howl", "kind": "effect", "target": "opponent", "actor_ranks": [1, 2, 3, 4], "target_ranks": [1, 2, 3, 4], "accuracy": 85, "crit": 0, "percent": 0, "roll": [0, 0], "hooks": [{"kind": "target_stress", "amount": 8}], "ai_family": "stress", "every": 3},
+    {"id": "canto1:moonwatch_beast_break_chain", "kind": "effect", "target": "self", "actor_ranks": [1, 2, 3, 4], "target_ranks": [1, 2, 3, 4], "accuracy": 100, "crit": 0, "percent": 0, "roll": [0, 0]},
+    {"id": "canto1:moonwatch_beast_maul", "kind": "strength", "target": "opponent", "actor_ranks": [1, 2, 3], "target_ranks": [1, 2, 3, 4], "accuracy": 85, "crit": 5, "percent": 100, "roll": [0, 0]},
+    {"id": "canto1:moonwatch_beast_pounce", "kind": "strength", "target": "opponent", "actor_ranks": [1, 2, 3], "target_ranks": [2, 3, 4], "accuracy": 85, "crit": 5, "percent": 80, "roll": [0, 0], "displacement": "pull", "to_front": true},
+    {"id": "canto1:tide_eye_bite", "kind": "strength", "target": "opponent", "actor_ranks": [1, 2, 3], "target_ranks": [1, 2], "accuracy": 85, "crit": 3, "percent": 100, "roll": [0, 0], "lowest_hp": true},
+    {"id": "canto1:maddened_merfolk_lunge", "kind": "dexterity", "target": "opponent", "actor_ranks": [1, 2, 3], "target_ranks": [2, 3, 4], "accuracy": 85, "crit": 5, "percent": 90, "roll": [0, 0]},
+    {"id": "canto1:maddened_merfolk_rake", "kind": "strength", "target": "opponent", "actor_ranks": [1, 2], "target_ranks": [1, 2], "accuracy": 85, "crit": 0, "percent": 70, "roll": [0, 0], "effects": [{"status_id": "blight", "chance": 50, "duration": 2, "power": 2}]},
+    {"id": "canto1:shellback_crush", "kind": "strength", "target": "opponent", "actor_ranks": [1, 2], "target_ranks": [1, 2], "accuracy": 80, "crit": 0, "percent": 100, "roll": [0, 0]},
+    {"id": "canto1:shellback_withdraw", "kind": "heal", "target": "self", "actor_ranks": [1, 2, 3, 4], "target_ranks": [1, 2, 3, 4], "accuracy": 100, "crit": 0, "percent": 0, "roll": [3, 5]},
+    {"id": "canto1:tide_caller_conch", "kind": "effect", "target": "opponent", "actor_ranks": [2, 3, 4], "target_ranks": [1, 2, 3, 4], "accuracy": 85, "crit": 0, "percent": 0, "roll": [0, 0], "displacement": "shuffle"},
+    {"id": "canto1:tide_caller_lash", "kind": "strength", "target": "opponent", "actor_ranks": [1, 2, 3], "target_ranks": [1, 2, 3], "accuracy": 80, "crit": 0, "percent": 80, "roll": [0, 0]},
+    {"id": "canto1:dust_drowned_miner_pick", "kind": "strength", "target": "opponent", "actor_ranks": [1, 2], "target_ranks": [1, 2], "accuracy": 85, "crit": 3, "percent": 100, "roll": [0, 0]},
+    {"id": "canto1:dust_drowned_miner_murmur", "kind": "effect", "target": "opponent", "actor_ranks": [1, 2, 3, 4], "target_ranks": [1, 2, 3, 4], "accuracy": 85, "crit": 0, "percent": 0, "roll": [0, 0], "hooks": [{"kind": "target_stress", "amount": 8}], "ai_family": "stress"},
+    {"id": "canto1:tide_eye_matriarch_bite", "kind": "strength", "target": "opponent", "actor_ranks": [1, 2, 3], "target_ranks": [1, 2, 3, 4], "accuracy": 85, "crit": 3, "percent": 100, "roll": [0, 0], "lowest_hp": true},
+    {"id": "canto1:tide_eye_matriarch_brood_call", "kind": "effect", "target": "self", "actor_ranks": [1, 2, 3, 4], "target_ranks": [1, 2, 3, 4], "accuracy": 100, "crit": 0, "percent": 0, "roll": [0, 0], "summon": "canto1:tide_eye"},
+    {"id": "canto1:tide_eye_matriarch_high_tide", "kind": "effect", "target": "opponent", "actor_ranks": [1, 2, 3, 4], "target_ranks": [4], "accuracy": 100, "crit": 0, "percent": 0, "roll": [0, 0], "displacement": "pull", "hooks": [{"kind": "target_stress", "amount": 4}], "every": 3},
+    {"id": "canto1:tide_eye_matriarch_wake_eyes", "kind": "effect", "target": "self", "actor_ranks": [1, 2, 3, 4], "target_ranks": [1, 2, 3, 4], "accuracy": 100, "crit": 0, "percent": 0, "roll": [0, 0]},
+    {"id": "canto1:tide_eye_matriarch_gaze", "kind": "effect", "target": "opponent", "actor_ranks": [1, 2, 3, 4], "target_ranks": [1, 2, 3, 4], "accuracy": 85, "crit": 0, "percent": 0, "roll": [0, 0], "effects": [{"status_id": "stun", "chance": 80, "duration": 1, "power": 0}]},
+    {"id": "canto1:tide_eye_matriarch_spring_tide", "kind": "effect", "target": "opponent", "actor_ranks": [1, 2, 3, 4], "target_ranks": [4], "accuracy": 100, "crit": 0, "percent": 0, "roll": [0, 0], "displacement": "pull", "hooks": [{"kind": "target_stress", "amount": 4}], "every": 2},
+    {"id": "canto1:tidewarden_still", "kind": "effect", "target": "self", "actor_ranks": [1, 2, 3, 4], "target_ranks": [1, 2, 3, 4], "accuracy": 100, "crit": 0, "percent": 0, "roll": [0, 0], "effects": [{"status_id": "mark", "chance": 100, "duration": 1, "power": 0}], "heart": "calm"},
+    {"id": "canto1:tidewarden_undertow", "kind": "strength", "target": "opponent", "actor_ranks": [1, 2, 3], "target_ranks": [1, 2, 3, 4], "accuracy": 85, "crit": 0, "percent": 60, "roll": [0, 0], "displacement": "push", "heart": "uneasy"},
+    {"id": "canto1:tidewarden_crush", "kind": "strength", "target": "opponent", "actor_ranks": [1, 2, 3], "target_ranks": [1, 2], "accuracy": 85, "crit": 5, "percent": 140, "roll": [0, 0], "heart": "distressed"},
+    {"id": "canto1:tidewarden_murmur", "kind": "effect", "target": "opponent", "actor_ranks": [1, 2, 3, 4], "target_ranks": [1, 2, 3, 4], "accuracy": 85, "crit": 0, "percent": 0, "roll": [0, 0], "hooks": [{"kind": "target_stress", "amount": 10}], "ai_family": "stress", "heart": "fraying"},
+    {"id": "canto1:tidewarden_shudder", "kind": "effect", "target": "self", "actor_ranks": [1, 2, 3, 4], "target_ranks": [1, 2, 3, 4], "accuracy": 100, "crit": 0, "percent": 0, "roll": [0, 0]}
+  ],
+  "enemies": [
+    {"id": "canto1:repeater", "kind": "enemy", "region": "ruins", "archetype": "aggressive", "size": 1, "class_hp": 14, "speed": 3, "protection": 0, "damage": [7, 11], "skills": ["canto1:repeater_cut"]},
+    {"id": "canto1:dust_root", "kind": "enemy", "region": "ruins", "archetype": "defensive", "size": 1, "class_hp": 18, "speed": 1, "protection": 10, "damage": [4, 6], "skills": ["canto1:dust_root_entwine", "canto1:dust_root_siphon"]},
+    {"id": "canto1:lamp_keeper", "kind": "enemy", "region": "ruins", "archetype": "support", "size": 1, "class_hp": 10, "speed": 4, "protection": 0, "damage": [3, 6], "skills": ["canto1:lamp_keeper_flare", "canto1:lamp_keeper_dim", "canto1:lamp_keeper_tend"]},
+    {"id": "canto1:crystal_sentinel", "kind": "enemy", "region": "ruins", "archetype": "defensive", "size": 1, "class_hp": 22, "speed": 2, "protection": 20, "damage": [6, 10], "skills": ["canto1:crystal_sentinel_hammer", "canto1:crystal_sentinel_ward"]},
+    {"id": "canto1:ossuary_hound", "kind": "enemy", "region": "ruins", "archetype": "ambusher", "size": 1, "class_hp": 12, "speed": 6, "protection": 0, "damage": [5, 9], "skills": ["canto1:ossuary_hound_leap", "canto1:ossuary_hound_bite"]},
+    {"id": "canto1:root_mother", "kind": "boss", "region": "ruins", "archetype": "boss_controller", "size": 2, "class_hp": 150, "speed": 2, "protection": 10, "damage": [18, 25],
+     "phases": [
+       {"skills": ["canto1:root_mother_entangle", "canto1:root_mother_feed", "canto1:root_mother_sprout"]},
+       {"at_hp_percent": 50, "tell": "canto1:root_mother_uproot", "skills": ["canto1:root_mother_corpse_pull", "canto1:root_mother_entangle", "canto1:root_mother_feed"]}
+     ]},
+    {"id": "canto1:moonwatch_beast", "kind": "boss", "region": "ruins", "archetype": "boss_controller", "size": 2, "class_hp": 160, "speed": 5, "protection": 5, "damage": [23, 30], "light_hunter": true,
+     "phases": [
+       {"skills": ["canto1:moonwatch_beast_maul_chained", "canto1:moonwatch_beast_howl"]},
+       {"at_hp_percent": 50, "tell": "canto1:moonwatch_beast_break_chain", "skills": ["canto1:moonwatch_beast_maul", "canto1:moonwatch_beast_pounce", "canto1:moonwatch_beast_howl"]}
+     ]},
+    {"id": "canto1:tide_eye", "kind": "enemy", "region": "tidecaves", "archetype": "aggressive", "size": 1, "class_hp": 12, "speed": 4, "protection": 0, "damage": [5, 9], "skills": ["canto1:tide_eye_bite"]},
+    {"id": "canto1:maddened_merfolk", "kind": "enemy", "region": "tidecaves", "archetype": "ambusher", "size": 1, "class_hp": 12, "speed": 6, "protection": 0, "damage": [5, 8], "skills": ["canto1:maddened_merfolk_lunge", "canto1:maddened_merfolk_rake"]},
+    {"id": "canto1:shellback", "kind": "enemy", "region": "tidecaves", "archetype": "defensive", "size": 1, "class_hp": 20, "speed": 1, "protection": 25, "damage": [5, 8], "skills": ["canto1:shellback_crush", "canto1:shellback_withdraw"]},
+    {"id": "canto1:tide_caller", "kind": "enemy", "region": "tidecaves", "archetype": "manipulator", "size": 1, "class_hp": 10, "speed": 5, "protection": 0, "damage": [3, 6], "skills": ["canto1:tide_caller_conch", "canto1:tide_caller_lash"]},
+    {"id": "canto1:dust_drowned_miner", "kind": "enemy", "region": "tidecaves", "archetype": "stress_attacker", "size": 1, "class_hp": 14, "speed": 2, "protection": 0, "damage": [5, 9], "skills": ["canto1:dust_drowned_miner_pick", "canto1:dust_drowned_miner_murmur"]},
+    {"id": "canto1:tide_eye_matriarch", "kind": "boss", "region": "tidecaves", "archetype": "boss_controller", "size": 2, "class_hp": 140, "speed": 4, "protection": 5, "damage": [18, 24],
+     "phases": [
+       {"skills": ["canto1:tide_eye_matriarch_bite", "canto1:tide_eye_matriarch_brood_call", "canto1:tide_eye_matriarch_high_tide"]},
+       {"at_hp_percent": 50, "tell": "canto1:tide_eye_matriarch_wake_eyes", "skills": ["canto1:tide_eye_matriarch_bite", "canto1:tide_eye_matriarch_gaze", "canto1:tide_eye_matriarch_spring_tide"]}
+     ]},
+    {"id": "canto1:tidewarden", "kind": "boss", "region": "tidecaves", "archetype": "boss_controller", "size": 2, "class_hp": 150, "speed": 3, "protection": 30, "damage": [19, 26],
+     "phases": [
+       {"heart": "mirror", "skills": ["canto1:tidewarden_still", "canto1:tidewarden_undertow", "canto1:tidewarden_crush", "canto1:tidewarden_murmur"]},
+       {"at_hp_percent": 50, "tell": "canto1:tidewarden_shudder", "heart": "cycle", "protection": 0, "flee": ["canto1:maddened_merfolk"], "skills": ["canto1:tidewarden_still", "canto1:tidewarden_undertow", "canto1:tidewarden_crush", "canto1:tidewarden_murmur"]}
+     ]}
+  ],
+  "spawn_tables": {
+    "ruins": {
+      "easy": ["canto1:repeater", "canto1:dust_root", "canto1:ossuary_hound"],
+      "medium": ["canto1:repeater", "canto1:dust_root", "canto1:ossuary_hound", "canto1:lamp_keeper"],
+      "hard": ["canto1:repeater", "canto1:dust_root", "canto1:ossuary_hound", "canto1:lamp_keeper", "canto1:crystal_sentinel"],
+      "hell": ["canto1:repeater", "canto1:dust_root", "canto1:ossuary_hound", "canto1:lamp_keeper", "canto1:crystal_sentinel"]
+    },
+    "tidecaves": {
+      "easy": ["canto1:tide_eye", "canto1:shellback", "canto1:dust_drowned_miner"],
+      "medium": ["canto1:tide_eye", "canto1:shellback", "canto1:dust_drowned_miner", "canto1:maddened_merfolk"],
+      "hard": ["canto1:tide_eye", "canto1:shellback", "canto1:dust_drowned_miner", "canto1:maddened_merfolk", "canto1:tide_caller"],
+      "hell": ["canto1:tide_eye", "canto1:shellback", "canto1:dust_drowned_miner", "canto1:maddened_merfolk", "canto1:tide_caller"]
+    }
+  },
+  "boss_encounters": {
+    "canto1:root_mother": {"light": 55, "sealed": false, "enemies": ["canto1:root_mother"]},
+    "canto1:moonwatch_beast": {"light": 60, "sealed": false, "enemies": ["canto1:moonwatch_beast"]},
+    "canto1:tide_eye_matriarch": {"light": 55, "sealed": false, "enemies": ["canto1:tide_eye_matriarch"]},
+    "canto1:tidewarden": {"light": 50, "sealed": false, "enemies": ["canto1:tidewarden", "canto1:maddened_merfolk", "canto1:maddened_merfolk"]}
+  }
+}
