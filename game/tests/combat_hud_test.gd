@@ -54,7 +54,7 @@ func _run() -> void:
 	check(commands == [{"type": "use_skill", "skill_id": "strike", "target_id": "foe"}],
 		"Target click sends the selected skill and target exactly once")
 	await _test_combat_readout(hud, fixture["view"])
-	check(stack.pop() == OK and room.visible and not hud.shake.is_visible_in_tree(),
+	check(stack.pop() == OK and room.visible and not hud.retreat.is_visible_in_tree(),
 		"Returning to exploration hides the combat overlay")
 	print("Godot combat HUD: ", "PASS" if failures == 0 else "FAIL")
 	quit(0 if failures == 0 else 1)

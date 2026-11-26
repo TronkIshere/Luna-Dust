@@ -1,20 +1,96 @@
 extends Control
+## The title screen (#299): key art on the detail layer, the main menu, the one-time playtest consent, Settings and
+## Credits. It also starts the bundled rules runtime and keeps the QA command-line flags working.
 
-@onready var _navigate: Button = $Center/Choices/Navigate
-@onready var _ranked: Button = $Center/Choices/Ranked
-@onready var _expedition: Button = $Center/Choices/Expedition
+signal menu_chosen(id: String)   # every menu path reports here first (tests listen)
+
+@onready var _continue: Button = $Menu/Choices/Continue
+@onready var _new_game: Button = $Menu/Choices/NewGame
+@onready var _online: Button = $Menu/Choices/Online
+@onready var _settings: Button = $Menu/Choices/Settings
+@onready var _credits: Button = $Menu/Choices/Credits
+@onready var _quit: Button = $Menu/Choices/Quit
+@onready var _navigate: Button = $Dev/Navigate
+@onready var _ranked: Button = $Dev/Ranked
 @onready var _status: Label = $Status
-@onready var _playtest_opt_in: CheckButton = $PlaytestOptIn
+
+## Tests set this to choose menu paths without leaving the scene.
+var navigation_enabled := true
+var _overlay: Control
 
 
 func _ready() -> void:
+	GameSettings.apply_all()
+	DetailLayer.enter(get_tree())
+	$Detail.texture_filter = DetailLayer.filter_for(get_tree())
+	_continue.pressed.connect(_choose.bind("continue"))
+	_new_game.pressed.connect(_choose.bind("new_game"))
+	_online.pressed.connect(_choose.bind("online"))
+	_settings.pressed.connect(_choose.bind("settings"))
+	_credits.pressed.connect(_choose.bind("credits"))
+	_quit.pressed.connect(_choose.bind("quit"))
 	_navigate.pressed.connect(_try_local_log)
 	_ranked.pressed.connect(_open_ranked)
-	_expedition.pressed.connect(_open_expedition)
+	_quit.focus_neighbor_bottom = _quit.get_path_to(_continue)      # the menu wraps for keyboard and controller
+	_continue.focus_neighbor_top = _continue.get_path_to(_quit)
+	UiFocus.later(_online)
 	if not OS.has_feature("editor"):
 		_navigate.disabled = true
 		_status.text = "ui.boot.starting_rules"
 		_start.call_deferred()
+	if not GameSettings.value("consent_asked") and not _automated():
+		_ask_consent.call_deferred()
+
+
+func _exit_tree() -> void:
+	DetailLayer.exit(get_tree())
+
+
+func _choose(id: String) -> void:
+	menu_chosen.emit(id)
+	match id:
+		"settings":
+			_open_overlay(SettingsScreen.new(), _settings)
+		"credits":
+			_open_overlay(CreditsScreen.new(), _credits)
+	if not navigation_enabled:
+		return
+	match id:
+		"continue", "new_game":   # New Game moves to the prologue with #110; both open the playable flow today
+			LaunchOptions.extra = PackedStringArray()   # a local game after an online one
+			_try_local_log()
+			LoadingScreen.change_scene(get_tree(), "res://scenes/expedition.tscn", "sanctuary")
+		"online":
+			_try_local_log()
+			LaunchOptions.extra = PackedStringArray(["--online=" + LaunchOptions.online_url()])
+			LoadingScreen.change_scene(get_tree(), "res://scenes/expedition.tscn", "sanctuary")
+		"quit":
+			get_tree().quit()
+
+
+func _open_overlay(screen: Control, return_focus: Button) -> void:
+	_overlay = screen
+	screen.closed.connect(func() -> void: UiFocus.later(return_focus))
+	add_child(screen)
+
+
+func _ask_consent() -> void:
+	var dialog := ConfirmPanel.make(self, "ui.consent.title", "ui.consent.body", "ui.consent.allow", "ui.consent.decline")
+	dialog.confirmed.connect(_set_consent.bind(true))
+	dialog.cancelled.connect(_set_consent.bind(false))
+
+
+func _set_consent(allowed: bool) -> void:
+	GameSettings.set_value("playtest_consent", allowed)
+	GameSettings.set_value("consent_asked", true)
+	UiFocus.later(_online)
+
+
+func _automated() -> bool:
+	for flag: String in OS.get_cmdline_user_args():
+		if flag.begins_with("--p3-") or flag.begins_with("--ip1") or flag == "--runtime-smoke" or flag.begins_with("--online"):
+			return true
+	return DisplayServer.get_name() == "headless"
 
 
 func _start() -> void:
@@ -50,12 +126,15 @@ func _start() -> void:
 	_status.text = ""
 	_navigate.disabled = false
 	_ranked.disabled = not FileAccess.file_exists(OS.get_executable_path().get_base_dir().path_join("contracts/v2/schema.json"))
-	_expedition.disabled = _ranked.disabled
+	_continue.disabled = _ranked.disabled
+	_new_game.disabled = _ranked.disabled
+	if not _continue.disabled:
+		_continue.grab_focus()
 	for option: String in OS.get_cmdline_user_args():
 		if option.begins_with("--p3-playtest-log="):
 			_start_local_log(option.trim_prefix("--p3-playtest-log="))
 	if _expedition_auto_requested():
-		if _expedition.disabled:
+		if _continue.disabled:
 			print("P3 EXPEDITION FAIL missing v2 schema")
 			get_tree().quit(2)
 		else:
@@ -86,7 +165,8 @@ func _start_online() -> void:
 	_status.text = ""
 	_navigate.disabled = false
 	_ranked.disabled = true
-	_expedition.disabled = false
+	_continue.disabled = false
+	_new_game.disabled = false
 	for option: String in OS.get_cmdline_user_args():
 		if option.begins_with("--p3-playtest-log="):
 			_start_local_log(option.trim_prefix("--p3-playtest-log="))
@@ -101,6 +181,7 @@ func _expedition_auto_requested() -> bool:
 	return false
 
 
+## The automated (QA) path opens the play scene directly, without the loading screen.
 func _open_expedition() -> void:
 	_try_local_log()
 	if SceneRouter.go_to("res://scenes/expedition.tscn") != OK:
@@ -125,8 +206,9 @@ func _open_ranked() -> void:
 			get_tree().quit(2)
 
 
+## The local playtest log runs only with the player's consent (Settings › Privacy) or a QA flag.
 func _try_local_log() -> void:
-	if _playtest_opt_in.button_pressed:
+	if GameSettings.value("playtest_consent"):
 		_start_local_log("user://playtest")
 
 

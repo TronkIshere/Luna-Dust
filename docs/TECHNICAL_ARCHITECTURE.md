@@ -52,6 +52,44 @@ The authoritative rules live in Java (ADR-01). Folder names are illustrative.
 - **Fonts:** Ark Pixel 12 px (body; 24 px titles at ×2) and GNU Unifont 16 px (headings, fallback), both SIL OFL 1.1, subset by `tools/fonts/subset_fonts.py`. They are imported without antialiasing, hinting or subpixel positioning, so they are crisp at integer scales. Licences: `game/assets/fonts/LICENSES.md`.
 - **Checks:** `scripts/ci/validate_strings.py` (format, EN/VI parity, IDs, placeholders, untranslated title, boxes, and a scan for hard-coded UI text) and `game/tests/i18n_test.gd` (glyph coverage, overflow in both languages, runtime switch). `game/tests/capture_glyphs.gd` renders every Vietnamese letter at 12 and 16 px.
 
+### 2.2 Settings, front end and the detail layer (#299)
+
+**Settings**
+- `GameSettings` (`game/src/settings/game_settings.gd`) is the only owner of player options (spec §4.4 item 1).
+- `GameSettings.value(key)` reads an option. `set_value(key, v, persist := true)` validates, saves to `user://settings.cfg` and applies at once. With `persist` false the change lasts one session; command-line QA flags use this.
+- Global options apply in the class: window mode and scale, the Master, Music, SFX and Ambience buses (`default_bus_layout.tres`), language (via `Localization`), text size (12 px Ark or 16 px Unifont on the project theme), and controls.
+- Local consumers listen to `GameSettings.bus.changed(key, value)` through a method, so the link ends when the node is freed:
+  - `CombatFeedback`: shake, flicker reduction, close-ups;
+  - `StressPresentation`: plain warnings, distortion off;
+  - `CombatHud`: colour-blind status colours;
+  - `OnboardingPanel`: tutorial hints;
+  - the play scene: brightness.
+- Shared state is kept in `Engine` metadata, because Godot can unload a static-only script and re-run its static initializers. Tests call `GameSettings.use_file(scratch)` so they never touch the player's file.
+- **Controls:** `GameSettings.ACTIONS` can be rebound to one keyboard key and one controller button each, saved in `[controls]`.
+  - `ui_accept` and `ui_cancel` carry controller A and B.
+  - Walking has D-pad defaults, run is X and strike is Y.
+
+**Screens** (UI kit theme #298)
+- **Title:** `scenes/boot.tscn` with `runtime_boot.gd`. It reports each choice on `menu_chosen`. The QA flags still open play scenes directly.
+- **Settings:** `SettingsScreen`.
+- **Pause:** `PauseMenu`, opened by Esc, B or the Menu button in `ranked_combat.gd`. In an expedition, quitting sends a Desperate Retreat after a warning. In combat, quitting is not offered.
+- **Loading:** `LoadingScreen.change_scene(tree, path, region)` uses a threaded load. `report(fraction)` takes download progress. It shows no fake delay.
+- **Other:** `ConfirmPanel` (confirm left, cancel right), `CreditsScreen`, the one-time playtest consent, and `KitSelector`. `UiFocus.later` moves focus safely after a scene change.
+- **Online** on the title adds `--online=<luna_dust/online/url>` through `LaunchOptions` (default `http://localhost:8080`, local staging).
+
+**Detail layer** (D-43, D-49)
+- Gameplay keeps content scale mode `viewport`: the 640×360 world grid, scaled by whole numbers.
+- While a screen made of 2×-density art shows (the title or loading screen), `DetailLayer.enter()` switches the window to `canvas_items`. The same layout is then drawn at screen resolution, so a 2× art pixel (scale 0.5) covers one screen pixel at 720p.
+- At odd factors (1080p) detail art uses linear filtering, standing in for sharp-bilinear.
+
+**Tests:** `game/tests/frontend_test.gd` covers:
+- every title and pause path by keyboard, mouse and controller;
+- real loading progress with no delay;
+- every option persisting and applying;
+- a scan that finds no switch, checkbox or toggle outside Settings.
+
+`game/tests/capture_screens.gd` renders the captures and checks that window scale applies live.
+
 ## 3. Authoritative rules layer [A principles and ADR-01]
 
 Illustrative interface (language-neutral):

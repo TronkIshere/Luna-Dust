@@ -50,18 +50,6 @@
    "w": 600,
    "lines": 2
   },
-  "ui.boot.play": {
-   "w": 260,
-   "lines": 1
-  },
-  "ui.boot.playtest_log": {
-   "w": 260,
-   "lines": 1
-  },
-  "ui.boot.playtest_log_tip": {
-   "w": 300,
-   "lines": 3
-  },
   "ui.boot.rules_failed": {
    "w": 600,
    "lines": 2
@@ -143,8 +131,8 @@
    "w": 200,
    "lines": 1
   },
-  "ui.common.close": {
-   "w": 200,
+  "ui.common.back": {
+   "w": 120,
    "lines": 1
   },
   "ui.common.open_scene_failed": {
@@ -153,6 +141,63 @@
   },
   "ui.common.return_title": {
    "w": 200,
+   "lines": 1
+  },
+  "ui.consent.allow": {
+   "w": 140,
+   "lines": 1
+  },
+  "ui.consent.body": {
+   "w": 320,
+   "lines": 7
+  },
+  "ui.consent.decline": {
+   "w": 140,
+   "lines": 1
+  },
+  "ui.consent.title": {
+   "w": 320,
+   "lines": 1,
+   "font": "heading"
+  },
+  "ui.credits.audio": {
+   "w": 490,
+   "lines": 1
+  },
+  "ui.credits.audio_body": {
+   "w": 490,
+   "lines": 3
+  },
+  "ui.credits.font_ark": {
+   "w": 490,
+   "lines": 2
+  },
+  "ui.credits.font_unifont": {
+   "w": 490,
+   "lines": 2
+  },
+  "ui.credits.fonts": {
+   "w": 490,
+   "lines": 1
+  },
+  "ui.credits.team": {
+   "w": 490,
+   "lines": 1
+  },
+  "ui.credits.team_body": {
+   "w": 490,
+   "lines": 2
+  },
+  "ui.credits.tool_godot": {
+   "w": 490,
+   "lines": 2
+  },
+  "ui.credits.tool_pxl": {
+   "w": 490,
+   "lines": 2
+  },
+  "ui.credits.tools": {
+   "w": 490,
    "lines": 1
   },
   "ui.cue.encounter": {
@@ -723,6 +768,34 @@
    "lines": 1,
    "font": "title"
   },
+  "ui.journal.empty": {
+   "w": 340,
+   "lines": 3
+  },
+  "ui.loading.tip_1": {
+   "w": 608,
+   "lines": 2
+  },
+  "ui.loading.tip_2": {
+   "w": 608,
+   "lines": 2
+  },
+  "ui.loading.tip_3": {
+   "w": 608,
+   "lines": 2
+  },
+  "ui.loading.tip_4": {
+   "w": 608,
+   "lines": 2
+  },
+  "ui.loading.tip_5": {
+   "w": 608,
+   "lines": 2
+  },
+  "ui.loading.tip_6": {
+   "w": 608,
+   "lines": 2
+  },
   "ui.login.account_disabled": {
    "w": 300,
    "lines": 3
@@ -892,6 +965,52 @@
   "ui.outcome.victory": {
    "w": 300,
    "lines": 1
+  },
+  "ui.pause.journal": {
+   "w": 150,
+   "lines": 1
+  },
+  "ui.pause.leave": {
+   "w": 140,
+   "lines": 1
+  },
+  "ui.pause.leave_body": {
+   "w": 320,
+   "lines": 7
+  },
+  "ui.pause.leave_expedition": {
+   "w": 150,
+   "lines": 2
+  },
+  "ui.pause.leave_title": {
+   "w": 320,
+   "lines": 1,
+   "font": "heading"
+  },
+  "ui.pause.menu": {
+   "w": 62,
+   "lines": 1
+  },
+  "ui.pause.no_quit_combat": {
+   "w": 300,
+   "lines": 3
+  },
+  "ui.pause.quit_title": {
+   "w": 150,
+   "lines": 1
+  },
+  "ui.pause.resume": {
+   "w": 150,
+   "lines": 1
+  },
+  "ui.pause.stay": {
+   "w": 140,
+   "lines": 1
+  },
+  "ui.pause.title": {
+   "w": 150,
+   "lines": 1,
+   "font": "heading"
   },
   "ui.ranked.choose_recruit": {
    "w": 200,
@@ -1121,54 +1240,198 @@
    "w": 160,
    "lines": 1
   },
-  "ui.settings.brightness": {
-   "w": 90,
+  "ui.settings.action": {
+   "w": 180,
    "lines": 1
+  },
+  "ui.settings.action_strike": {
+   "w": 180,
+   "lines": 1
+  },
+  "ui.settings.action_ui_accept": {
+   "w": 180,
+   "lines": 1
+  },
+  "ui.settings.action_ui_cancel": {
+   "w": 180,
+   "lines": 1
+  },
+  "ui.settings.action_walk_down": {
+   "w": 180,
+   "lines": 1
+  },
+  "ui.settings.action_walk_left": {
+   "w": 180,
+   "lines": 1
+  },
+  "ui.settings.action_walk_right": {
+   "w": 180,
+   "lines": 1
+  },
+  "ui.settings.action_walk_run": {
+   "w": 180,
+   "lines": 1
+  },
+  "ui.settings.action_walk_up": {
+   "w": 180,
+   "lines": 1
+  },
+  "ui.settings.ambience": {
+   "w": 250,
+   "lines": 2
+  },
+  "ui.settings.brightness": {
+   "w": 250,
+   "lines": 2
   },
   "ui.settings.closeups": {
-   "w": 150,
-   "lines": 1
-  },
-  "ui.settings.closeups_tip": {
-   "w": 300,
+   "w": 250,
    "lines": 2
   },
-  "ui.settings.flicker": {
-   "w": 150,
+  "ui.settings.colorblind_icons": {
+   "w": 250,
+   "lines": 2
+  },
+  "ui.settings.controller": {
+   "w": 170,
    "lines": 1
   },
-  "ui.settings.flicker_tip": {
-   "w": 300,
+  "ui.settings.distortion_off": {
+   "w": 250,
    "lines": 2
+  },
+  "ui.settings.flicker_reduction": {
+   "w": 250,
+   "lines": 2
+  },
+  "ui.settings.fullscreen": {
+   "w": 110,
+   "lines": 1
+  },
+  "ui.settings.hints": {
+   "w": 250,
+   "lines": 2
+  },
+  "ui.settings.keyboard": {
+   "w": 170,
+   "lines": 1
   },
   "ui.settings.language": {
-   "w": 90,
-   "lines": 1
+   "w": 250,
+   "lines": 2
   },
-  "ui.settings.open": {
-   "w": 62,
-   "lines": 1
+  "ui.settings.master": {
+   "w": 250,
+   "lines": 2
+  },
+  "ui.settings.music": {
+   "w": 250,
+   "lines": 2
+  },
+  "ui.settings.pad_button": {
+   "w": 170,
+   "lines": 1,
+   "font": "body",
+   "args": [
+    12
+   ]
   },
   "ui.settings.plain_warning": {
-   "w": 150,
+   "w": 250,
+   "lines": 2
+  },
+  "ui.settings.playtest_consent": {
+   "w": 250,
+   "lines": 2
+  },
+  "ui.settings.press_key": {
+   "w": 170,
    "lines": 1
   },
-  "ui.settings.plain_warning_tip": {
-   "w": 300,
+  "ui.settings.scale": {
+   "w": 250,
+   "lines": 2
+  },
+  "ui.settings.scale_1": {
+   "w": 110,
+   "lines": 1
+  },
+  "ui.settings.scale_2": {
+   "w": 110,
+   "lines": 1
+  },
+  "ui.settings.scale_3": {
+   "w": 110,
+   "lines": 1
+  },
+  "ui.settings.scale_4": {
+   "w": 110,
+   "lines": 1
+  },
+  "ui.settings.sfx": {
+   "w": 250,
    "lines": 2
   },
   "ui.settings.shake": {
-   "w": 150,
+   "w": 250,
+   "lines": 2
+  },
+  "ui.settings.tab_accessibility": {
+   "w": 100,
    "lines": 1
   },
-  "ui.settings.shake_tip": {
-   "w": 300,
+  "ui.settings.tab_audio": {
+   "w": 100,
+   "lines": 1
+  },
+  "ui.settings.tab_controls": {
+   "w": 100,
+   "lines": 1
+  },
+  "ui.settings.tab_display": {
+   "w": 100,
+   "lines": 1
+  },
+  "ui.settings.tab_gameplay": {
+   "w": 100,
+   "lines": 1
+  },
+  "ui.settings.tab_language": {
+   "w": 100,
+   "lines": 1
+  },
+  "ui.settings.tab_privacy": {
+   "w": 100,
+   "lines": 1
+  },
+  "ui.settings.text_large": {
+   "w": 110,
+   "lines": 1
+  },
+  "ui.settings.text_normal": {
+   "w": 110,
+   "lines": 1
+  },
+  "ui.settings.text_size": {
+   "w": 250,
    "lines": 2
   },
   "ui.settings.title": {
    "w": 200,
    "lines": 1,
    "font": "heading"
+  },
+  "ui.settings.unbound": {
+   "w": 170,
+   "lines": 1
+  },
+  "ui.settings.window_mode": {
+   "w": 250,
+   "lines": 2
+  },
+  "ui.settings.windowed": {
+   "w": 110,
+   "lines": 1
   },
   "ui.slice.combat_view": {
    "w": 600,
@@ -1296,6 +1559,30 @@
   },
   "ui.tier.medium": {
    "w": 80,
+   "lines": 1
+  },
+  "ui.title.continue": {
+   "w": 128,
+   "lines": 1
+  },
+  "ui.title.credits": {
+   "w": 128,
+   "lines": 1
+  },
+  "ui.title.new_game": {
+   "w": 128,
+   "lines": 1
+  },
+  "ui.title.online": {
+   "w": 128,
+   "lines": 2
+  },
+  "ui.title.quit": {
+   "w": 128,
+   "lines": 1
+  },
+  "ui.title.settings": {
+   "w": 128,
    "lines": 1
   },
   "ui.title.start_expedition": {

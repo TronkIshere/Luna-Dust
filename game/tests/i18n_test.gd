@@ -119,6 +119,11 @@ func _visible_texts(node: Node, out: Array) -> void:
 
 
 ## Switching to Vietnamese at runtime changes every visible text that has a Vietnamese form; nothing English remains.
+func _shows_logo(scene: Node) -> bool:
+	var logo := scene.find_child("Logo", true, false) as Node2D
+	return logo != null and logo.is_visible_in_tree() and logo.get_node_or_null("Title") is Sprite2D
+
+
 func _switch() -> bool:
 	var english_only := {}
 	for id: String in _loc.ids("en"):
@@ -142,6 +147,9 @@ func _switch() -> bool:
 		for entry: Array in before:
 			if entry[1] == "Luna Dust":
 				title_seen_en += 1
+		if _shows_logo(scene):   # the title screen shows "Luna Dust" as the logo (#298/#299): an image, never translated
+			title_seen_en += 1
+			title_seen += 1
 		for entry: Array in after:
 			if english_only.has(entry[1]):
 				print("FAIL still English after the switch: %s %s (%s)" % [entry[0], entry[1], english_only[entry[1]]])

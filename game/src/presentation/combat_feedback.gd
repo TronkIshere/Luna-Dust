@@ -54,7 +54,20 @@ func attach(queue: PresentationQueue, units: Dictionary[String, AnimatedSprite2D
 	_effects_enabled = effects_enabled
 	_units = units
 	_camera = camera
+	# Screen shake, flicker reduction and close-ups come from Settings (#299) and follow changes at once.
+	set_shake_enabled(bool(GameSettings.value("shake")))
+	set_flicker_enabled(not GameSettings.value("flicker_reduction"))
+	set_closeups_enabled(bool(GameSettings.value("closeups")))
+	if not GameSettings.bus.changed.is_connected(_on_setting):
+		GameSettings.bus.changed.connect(_on_setting)
 	return OK
+
+
+func _on_setting(key: String, value: Variant) -> void:
+	match key:
+		"shake": set_shake_enabled(bool(value))
+		"flicker_reduction": set_flicker_enabled(not value)
+		"closeups": set_closeups_enabled(bool(value))
 
 
 func set_shake_enabled(enabled: bool) -> void:

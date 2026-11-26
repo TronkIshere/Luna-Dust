@@ -106,27 +106,6 @@ layout_mode = 2
 text = "ui.combat.retreat"
 disabled = true
 
-[node name="Effects" type="HBoxContainer" parent="Overlay"]
-offset_left = 327.0
-offset_top = 4.0
-offset_right = 483.0
-theme = ExtResource("2")
-theme_override_constants/separation = 6
-
-[node name="Shake" type="CheckButton" parent="Overlay/Effects"]
-unique_name_in_owner = true
-layout_mode = 2
-button_pressed = true
-text = "ui.settings.shake"
-tooltip_text = "ui.settings.shake_tip"
-
-[node name="Flicker" type="CheckButton" parent="Overlay/Effects"]
-unique_name_in_owner = true
-layout_mode = 2
-button_pressed = true
-text = "ui.settings.flicker"
-tooltip_text = "ui.settings.flicker_tip"
-
 [node name="LastBreathAudio" type="AudioStreamPlayer" parent="."]
 unique_name_in_owner = true
 volume_db = -8.0

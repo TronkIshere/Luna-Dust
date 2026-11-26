@@ -65,7 +65,10 @@ static func overlay(seen_path: String = SEEN_FILE) -> CenterContainer:
 
 
 ## True until the player finishes or skips onboarding once.
+## Tutorial hints can be turned off in Settings › Gameplay (#299).
 static func should_show(seen_path: String = SEEN_FILE) -> bool:
+	if not GameSettings.value("hints"):
+		return false
 	var config := ConfigFile.new()
 	return config.load(seen_path) != OK or not config.get_value("onboarding", "seen", false)
 

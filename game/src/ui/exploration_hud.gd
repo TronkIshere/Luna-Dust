@@ -77,7 +77,6 @@ func _ready() -> void:
 		button.custom_minimum_size = Vector2(36, 24)
 		button.add_theme_font_size_override("font_size", 12)
 		button.alignment = HORIZONTAL_ALIGNMENT_CENTER
-		button.toggle_mode = true
 		button.pressed.connect(_select_slot.bind(index))
 		_slots.add_child(button)
 	for action: String in ACTION_LABELS:
@@ -226,7 +225,10 @@ func _show_pack() -> void:
 		var button := _slots.get_child(index) as Button
 		var empty := index >= _pack.size()
 		button.disabled = _input_locked or empty
-		button.set_pressed_no_signal(index == _selected_slot)
+		if index == _selected_slot:   # selection is a gold frame (spec §4.4 token), not a toggle (#299)
+			button.add_theme_stylebox_override("normal", _selected_style())
+		else:
+			button.remove_theme_stylebox_override("normal")
 		if empty:
 			button.text = "–"
 			button.tooltip_text = "ui.explore.empty_slot"
@@ -240,6 +242,14 @@ func _show_pack() -> void:
 	selected.text = tr("ui.explore.select_item") if _selected_slot < 0 else _display(_pack[_selected_slot]["id"])
 	selected.tooltip_text = selected.text
 	_buttons["discard"].disabled = _input_locked or _selected_slot < 0
+
+
+func _selected_style() -> StyleBox:
+	var box := (get_theme_stylebox("normal", "Button") as StyleBox).duplicate()
+	if box is StyleBoxFlat:
+		(box as StyleBoxFlat).border_color = Color("#B8862B")
+		(box as StyleBoxFlat).set_border_width_all(2)
+	return box
 
 
 func _select_slot(index: int) -> void:

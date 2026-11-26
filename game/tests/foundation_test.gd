@@ -19,7 +19,7 @@ func _run() -> void:
 	check(router.go_to("res://scenes/missing.tscn") == ERR_FILE_NOT_FOUND, "Missing scene returns an error")
 	check(current_scene.scene_file_path == BOOT, "Rejected route preserves the current scene")
 
-	var button := current_scene.get_node_or_null("Center/Choices/Navigate") as Button
+	var button := current_scene.get_node_or_null("Dev/Navigate") as Button  # the legacy slice entry, moved under Dev by #299
 	if button == null:
 		push_error("Boot is missing its original navigation button.")
 		quit(1)

@@ -206,22 +206,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/299-p6-gd-02`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/4 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #102 open, #287 open, #298 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #102, #287, #298 are open. Do not create a branch.
+- **Status:** DONE
+- **Started:** 2026-11-26
+- **Branch:** `feature/299-p6-gd-02`
+- **PR:** see the closing comment (opened from `feature/299-p6-gd-02`)
+- **Last verified commit:** origin/master 48a1372 at branch time
+- **Merged commit:** squash merge of that PR into master (SHA in the closing comment)
+- **Work completed:** Wireframes posted before building (issuecomment-7183997239). GameSettings (one owner of every option: persist to user://settings.cfg, apply at once, change bus) and the Settings screen with tabs Display (window mode, scale, brightness), Audio (master, music, SFX, ambience on new buses), Language, Gameplay (hints, close-ups, screen shake), Accessibility (distortion off, flicker reduction, colour-blind status colours, text size, plain warnings), Controls (rebind keyboard key and controller button per action), Privacy (playtest consent). Title screen (boot.tscn): key art + logo on the detail layer, menu Continue, New Game, Online, Settings, Credits, Quit; one-time playtest consent dialog. Pause menu (Esc/B/Menu button): Resume, Settings, Journal (empty state), Quit to title or Leave expedition with the GDD §9 Desperate Retreat warning; Quit not offered in combat. Loading screen with real progress (threaded load or reported download progress), rotating EN/VI tips, dust vial, no fake delay. Credits with font/tool licences. Removed the in-HUD Shake/Flicker (combat_hud, ranked_combat_hud), the stress Plain switch, the boot PlaytestOptIn switch and the old in-scene settings panel and brightness slider; consumers follow GameSettings. Controller parity: ui_accept/ui_cancel gain A/B, walking gets D-pad, run X, strike Y. Detail layer: front-end screens switch the window to canvas-items scaling while shown (D-43/D-49).
+- **Files changed:** game/src/settings/game_settings.gd, settings_bus.gd; game/src/ui/settings_screen.gd, kit_selector.gd, pause_menu.gd, loading_screen.gd, confirm_panel.gd, credits_screen.gd, detail_layer.gd, ui_focus.gd; game/src/launch_options.gd (new); game/src/runtime_boot.gd, ranked_combat.gd, slice_app.gd, presentation/combat_feedback.gd, ui/combat_hud.gd, ui/stress_presentation.gd, ui/exploration_hud.gd, ui/onboarding_panel.gd, i18n/loc.gd, qa/expedition_package_driver.gd; game/scenes/boot.tscn, ranked_combat.tscn, ui/combat_hud.tscn, ui/ranked_combat_hud.tscn, ui/stress_presentation.tscn; game/project.godot (input map); game/default_bus_layout.tres (new); game/i18n/ui.{en,vi}.json, ui.boxes.json (+80 IDs, 10 unused removed); game/tests/frontend_test.gd, capture_screens.gd (new), foundation_test.gd, i18n_test.gd, combat_hud_test.gd, stress_presentation_test.gd; scripts/ci/validate_local.py; docs/TECHNICAL_ARCHITECTURE.md §2.2; evidence P6_GD02_*.png (9)
+- **Tests run and results:** `validate_local.py --godot-only`: PASS (frontend_test 60+ checks, plus every existing Godot test and the exports). Packaged game (`package_local.py`): validate_expedition 6 expeditions PASS, validate_ranked_combat 10 combats PASS, validate_core_loop 3 expeditions + replays PASS, so the QA flags still start through the title scene. capture_screens.gd with the renderer: PASS (window scale applies live: 640x360 then 1280x720). validate_strings 617 IDs, 0 errors; check_links 0 broken. Backend step not run (Docker down, #104); no server change.
+- **AC status:** 6/6 verified: (1) frontend_test: every title path (Continue, New Game, Online, Settings, Credits, Quit) and pause path (Resume, Settings, Journal, Quit/Leave with warning, combat lock) by keyboard, mouse and controller; (2) frontend_test: reported progress shown monotonic, a finished download closes at once, a threaded scene load finishes at 100 % with the loaded scene, no timers; (3) frontend_test: all 17 options change through their own controls, persist across a fresh read, and apply at once (buses, locale, theme font, combat effects, onboarding, colour-blind badge, brightness in the play scene, rebinds restored on next start); window scale checked live in capture_screens.gd; (4) frontend_test scene and code scan: no CheckButton/CheckBox/toggle_mode outside SettingsScreen; (5) captures P6_GD02_* (focus frame visible, Esc/B back covered by test 1, Vietnamese fits: i18n_test overflow over the new boxes); (6) the above run in validate_local (hosted CI is manual-dispatch only, owner decision #5).
+- **Final interfaces and contracts:** GameSettings.value(key) / set_value(key, v, persist=true) / apply_all() / use_file(path) / rebind(action, event) / binding(action) / bus.changed(key, value); keys: window_mode, scale, brightness, master, music, sfx, ambience, language, hints, closeups, shake, distortion_off, flicker_reduction, colorblind_icons, text_size, plain_warning, playtest_consent, consent_asked. Audio buses Master, Music, SFX, Ambience. LoadingScreen.change_scene(tree, scene_path, region) and report(fraction). PauseMenu.new(state) with signals resumed, quit_confirmed; ranked_combat.open_pause()/pause_state(). DetailLayer.enter/exit/filter_for. LaunchOptions.option(prefix)/extra/online_url() (project setting luna_dust/online/url, default http://localhost:8080). Title choices emit runtime_boot.menu_chosen(id).
+- **Known limitations / remaining work:** New Game opens the current playable flow until the prologue exists (#110 retargets it). Continue is enabled whenever the rules runtime is ready (no separate save-slot check: the authoritative runtime resumes). The Journal shows an empty state until quest steps exist (#109). Pack-download progress has no producer yet (#114 calls report()). Combat/HUD scenes still use the slice theme; #300 moves them to the kit. 1080p detail art uses linear filtering as the stand-in for sharp-bilinear (D-49). Music/ambience buses have no streams until #108. Wireframe and UX review done inline (no separate /ux-review run); owner UX review batched at #116.
+- **Blockers:** —
+- **Decisions made during execution:** The boot scene became the title screen (QA flags unchanged). The detail layer is a per-screen content-scale switch rather than a global canvas-items mode, so the gameplay world grid (exploration_room_test) is untouched. The logo carries the visible title text; i18n_test accepts the logo as the untranslated title. Settings state lives in Engine metadata (Godot unloads static-only scripts). Pack slots show selection with the gold token instead of toggle_mode. Large text uses Unifont 16 px (pixel fonts only at native sizes). Controller defaults: A accept, B back, D-pad walk, X run, Y strike.
+- **Downstream implications:** #110: retarget New Game to the prologue and gate tutorial hints with GameSettings 'hints'. #300: use ui_kit_theme and GameSettings (colorblind_icons, distortion_off, plain_warning) in combat/inventory screens; open PauseMenu via ranked_combat.open_pause(). #108: play music/ambience/SFX on the new buses; hit sound on CombatFeedback.impact_shown. #114: drive LoadingScreen.report() from pack download. #109: Journal lists quest steps; loading tips may become canon tips. #301: no new sound needs (menu sounds already listed).
+- **Next exact action:** —
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0102.md, ISSUE-0287.md, ISSUE-0298.md; the documents in §C
 
 ### Upstream change notices
@@ -232,4 +232,5 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-26 | Wireframes posted (issuecomment-7183997239); building screens. |
+| 2026-11-26 | Wireframes, GameSettings, Settings, title, pause, loading, credits, consent, HUD switches removed, controller parity, tests, captures. DONE. |

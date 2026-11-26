@@ -37,26 +37,6 @@ text = "ui.ranked.header_ranked"
 [node name="CombatHud" parent="UI" instance=ExtResource("3")]
 visible = false
 
-[node name="Brightness" type="HBoxContainer" parent="UI"]
-visible = false
-offset_left = 498.0
-offset_top = 6.0
-offset_right = 627.0
-theme = ExtResource("6")
-
-[node name="Label" type="Label" parent="UI/Brightness"]
-layout_mode = 2
-text = "ui.settings.brightness"
-
-[node name="Slider" type="HSlider" parent="UI/Brightness"]
-layout_mode = 2
-size_flags_horizontal = 3
-custom_minimum_size = Vector2(62, 12)
-min_value = 0.5
-max_value = 1.5
-step = 0.05
-value = 1.0
-
 [node name="Pass" type="Button" parent="UI"]
 visible = false
 offset_left = 510.0
