@@ -9,6 +9,7 @@ const FOE_MAP = preload("res://assets/slice/foe_map.tres")
 const FOE_COMBAT = preload("res://assets/slice/foe_combat.tres")
 
 var content_hash := ""
+var party_member := ""
 var _ids: Dictionary = {}
 
 
@@ -28,6 +29,8 @@ static func load_from(path: String) -> ContentPresentation:
 		return null
 
 	var view := ContentPresentation.new()
+	if parsed.get("party_member") is String:
+		view.party_member = parsed["party_member"]
 	for table: String in TABLES:
 		if not parsed.get(table) is Dictionary:
 			return null
@@ -51,6 +54,9 @@ func sprite_frames(unit_id: String, side: String, combat: bool) -> SpriteFrames:
 	match side:
 		"party":
 			if has_id("characters", unit_id):
+				var art := CharacterArt.frames(unit_id, combat)
+				if art != null:
+					return art
 				return SCOUT_COMBAT if combat else SCOUT_MAP
 		"enemy":
 			if has_id("enemies", unit_id):

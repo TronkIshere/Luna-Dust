@@ -209,11 +209,13 @@ func _make_entry(fighter: Dictionary) -> Dictionary:
 	var anchor := Node2D.new()
 	add_child(anchor)
 	var sprite := AnimatedSprite2D.new()
+	sprite.set_meta(&"combat_side", fighter["side"])
 	# D-50: a mapped Canto I enemy or boss uses the shared placeholder, which already faces left
-	var art := PlaceholderArt.enemy_frames(str(fighter["id"]), true) if fighter["side"] == "enemy" else null
-	sprite.sprite_frames = PARTY_FRAMES if fighter["side"] == "party" else (art if art else ENEMY_FRAMES)
+	var art := CharacterArt.frames(fighter["id"], true) if fighter["side"] == "party" else PlaceholderArt.enemy_frames(fighter["id"], true)
+	var fallback := PARTY_FRAMES if fighter["side"] == "party" else ENEMY_FRAMES
+	sprite.sprite_frames = art if art != null else fallback
 	sprite.flip_h = fighter["side"] == "enemy" and art == null
-	if fighter["side"] == "party":
+	if fighter["side"] == "party" and art == null:
 		for role: String in PARTY_COLORS:
 			if str(fighter["id"]).begins_with(role):
 				sprite.modulate = PARTY_COLORS[role]
@@ -245,7 +247,12 @@ func _update_entry(entry: Dictionary) -> void:
 	var fighter: Dictionary = entry["data"]
 	var width := float(SLOT_WIDTH) + (int(fighter["rank_size"]) - 1) * 68.0
 	entry["root"].position = footprint_center(fighter["side"], int(fighter["rank"]), int(fighter["rank_size"]))
-	entry["sprite"].scale = Vector2(0.68, 0.68) if int(fighter["rank_size"]) == 1 else Vector2(1.02, 1.02)
+	var sprite: AnimatedSprite2D = entry["sprite"]
+	var slot_scale := 0.68 if int(fighter["rank_size"]) == 1 else 1.02
+	if CharacterArt.is_combat_art(sprite):
+		CharacterArt.place_combat(sprite, 90.0 * slot_scale, 34.0)
+	else:
+		sprite.scale = Vector2.ONE * slot_scale
 	if fighter["side"] == "enemy":
 		entry["sprite"].modulate = PlaceholderArt.enemy_tint(str(fighter["id"]), int(fighter["hp"]), int(fighter["max_hp"]))
 	var name_tag: Label = entry["name"]

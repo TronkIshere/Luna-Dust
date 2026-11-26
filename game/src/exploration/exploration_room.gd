@@ -51,9 +51,13 @@ var _brightness := 1.0
 var _light_band := ""
 var _template := ""
 var _fog_material := ShaderMaterial.new()
+var _legacy_frames: SpriteFrames
+var _approved_map := false
+var _walk_clip := &"walk_S"
 
 
 func _ready() -> void:
+	_legacy_frames = sprite.sprite_frames
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(LAYOUT_PATH))
 	if parsed is Dictionary:
 		_layouts = parsed
@@ -110,6 +114,7 @@ func _present_expedition(room_id: String, exits: Array, data: Dictionary) -> Err
 	var room := _projected_layout(data["room_template"], exits)
 	if room.is_empty():
 		return ERR_DOES_NOT_EXIST
+	set_map_character(data["party"][0]["id"])
 	var entered: bool = _room_id != room_id or _light_band.is_empty() or _template != data["room_template"]
 	if entered or _doors != room["doors"]:
 		_rows = room["rows"]
@@ -183,6 +188,30 @@ func reset_room() -> void:
 	_foe.hide()
 	_available.clear()
 	_pending = false
+	set_map_character("")
+
+
+func set_map_character(unit_id: String) -> void:
+	var frames := CharacterArt.frames(unit_id, false)
+	var selected := frames if frames != null else _legacy_frames
+	if sprite.sprite_frames == selected:
+		return
+	sprite.sprite_frames = selected
+	_approved_map = frames != null
+	_walk_clip = &"walk_S"
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if _approved_map else CanvasItem.TEXTURE_FILTER_PARENT_NODE
+	sprite.scale = Vector2.ONE * CharacterArt.MAP_SCALE if _approved_map else Vector2.ONE
+	sprite.offset = Vector2(0, -26) if _approved_map else Vector2(0, -18)
+	_idle_player()
+
+
+func _idle_player() -> void:
+	if _approved_map:
+		sprite.animation = _walk_clip
+		sprite.pause()
+		sprite.set_frame_and_progress(0, 0.0)
+	else:
+		sprite.play(&"idle")
 
 
 func reject_move() -> void:
@@ -210,7 +239,10 @@ func _physics_process(delta: float) -> void:
 		player.position.y = next.y
 
 	if direction.is_zero_approx():
-		sprite.play(&"idle")
+		_idle_player()
+	elif _approved_map:
+		_walk_clip = CharacterArt.walk_clip(direction)
+		sprite.play(_walk_clip, RUN_SPEED / WALK_SPEED if running else 1.0)
 	else:
 		var facing: String
 		if absf(direction.x) > absf(direction.y):
@@ -249,7 +281,7 @@ func _update_foe(delta: float) -> void:
 func _engage(initiative: String) -> void:
 	_pending = true
 	_foe.play(&"attack")
-	sprite.play(&"idle")
+	_idle_player()
 	encounter_requested.emit(initiative)
 
 
@@ -284,7 +316,7 @@ func _check_door() -> void:
 		_pending = true
 		_last_door = door
 		_exited = door
-		sprite.play(&"idle")
+		_idle_player()
 		move_requested.emit({"type": "move", "exit_id": door})
 	else:
 		_last_door = door

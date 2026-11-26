@@ -46,6 +46,12 @@ func run() -> void:
 	await process_frame
 
 	check(not view.is_empty() and room.present(view) == OK and hud.present(view) == OK, "Bright expedition projection")
+	var with_knight := view.duplicate(true)
+	with_knight["expedition"]["party"][0]["id"] = "knight_1"
+	check(room.present(with_knight) == OK and room.sprite.sprite_frames == CharacterArt.KNIGHT_MAP,
+		"The expedition projection draws the Knight when he leads the party")
+	check(room.present(view) == OK and room.sprite.sprite_frames != CharacterArt.KNIGHT_MAP,
+		"A different expedition leader restores the legacy sprite")
 	var pack_slots := hud.get_node_or_null("%PackSlots") as Control
 	var meal := hud.get_node_or_null("%Meal") as Label
 	var meal_before := meal.text if meal != null else ""

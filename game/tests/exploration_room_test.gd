@@ -55,6 +55,7 @@ func _run() -> void:
 	check(has_key("walk_left", KEY_LEFT) and has_key("walk_up", KEY_W)
 			and has_key("walk_run", KEY_SHIFT), "Arrow keys, WASD and Shift are mapped")
 
+	await check_approved_walks(room)
 	check(ProjectSettings.get_setting("display/window/stretch/mode") == "viewport"
 			and ProjectSettings.get_setting("display/window/stretch/scale_mode") == "integer",
 		"Project uses integer viewport scaling")
@@ -63,6 +64,32 @@ func _run() -> void:
 			await capture(room, flag.trim_prefix("--capture="))
 	print("Godot exploration rooms: ", "PASS" if failures == 0 else "FAIL")
 	quit(0 if failures == 0 else 1)
+
+
+func check_approved_walks(room: ExplorationRoom) -> void:
+	var inputs := {
+		"walk_E": ["walk_right"], "walk_SE": ["walk_right", "walk_down"],
+		"walk_S": ["walk_down"], "walk_SW": ["walk_left", "walk_down"],
+		"walk_W": ["walk_left"], "walk_NW": ["walk_left", "walk_up"],
+		"walk_N": ["walk_up"], "walk_NE": ["walk_right", "walk_up"],
+	}
+	for unit_id: String in ["knight_1", "canto1:awakened"]:
+		room.set_map_character(unit_id)
+		var valid := true
+		for clip: String in inputs:
+			for input: String in inputs[clip]:
+				Input.action_press(input)
+			await physics_frame
+			await process_frame
+			valid = valid and room.sprite.animation == clip and room.sprite.is_playing()
+			valid = valid and room.sprite.sprite_frames.get_frame_count(clip) == 4
+			for input: String in inputs[clip]:
+				Input.action_release(input)
+		await physics_frame
+		await process_frame
+		check(valid and room.sprite.animation == &"walk_NE" and not room.sprite.is_playing(),
+			"%s uses all eight walks and keeps its last facing at idle" % unit_id)
+	room.set_map_character("")
 
 
 func run_direction(action: String, duration: float = 1.35) -> void:

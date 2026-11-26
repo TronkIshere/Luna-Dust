@@ -67,6 +67,7 @@ func _start() -> void:
 	if wire == null or _content == null or _content.content_hash != runtime.content_hash:
 		_fail(tr("ui.slice.content_mismatch"))
 		return
+	_room.set_map_character(_content.party_member)
 	_session = LocalSession.new(runtime.port, runtime.command_path(), wire)
 	add_child(_session)
 	_playtest_log = get_tree().root.get_node_or_null("LocalPlaytestLog") as PlaytestLog
@@ -167,6 +168,12 @@ func _enter_combat(view: Dictionary) -> bool:
 		if frames == null:
 			return false
 		sprite.sprite_frames = frames
+		if CharacterArt.is_combat_art(sprite):
+			CharacterArt.place_combat(sprite, 90.0, 40.0)
+		else:
+			sprite.texture_filter = CanvasItem.TEXTURE_FILTER_PARENT_NODE
+			sprite.scale = Vector2.ONE
+			sprite.offset = Vector2.ZERO
 		sprite.play(&"idle")
 		units[fighter["id"]] = sprite
 	if units.size() != 2 or _feedback.attach(_queue, units, _camera, _effects != "off") != OK:

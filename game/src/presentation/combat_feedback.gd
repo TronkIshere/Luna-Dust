@@ -91,27 +91,30 @@ func _show_action(event: Dictionary) -> Tween:
 		return null
 	var actor: AnimatedSprite2D = _units.get(event.get("actor_id", ""))
 	var target: AnimatedSprite2D = _units.get(event.get("target_id", ""))
+	var clip := CharacterArt.skill_clip(actor, event.get("skill_id", ""))
+	var clip_length := _clip_seconds(actor, clip)
+	var impact_at := _clip_seconds(actor, clip, 1) if clip != &"attack" else 0.045
 	if _closeups_enabled and _opposed(actor, target):
-		return _show_closeup(event, actor, target)
-	_play(actor, &"attack")
+		return _show_closeup(event, actor, target, clip, clip_length, impact_at)
+	_play(actor, clip)
 	var timeline := create_tween()
 	if target == null or int(event.get("hp_delta", 0)) >= 0:
-		timeline.tween_interval(0.24)
+		timeline.tween_interval(maxf(0.24, clip_length if clip != &"attack" else 0.0))
 		return timeline
-	_play(target, &"hit")
-	if actor != null:
+	if clip == &"attack" and actor != null:
 		actor.pause()
-	timeline.tween_interval(0.045)
-	timeline.tween_callback(_impact.bind(actor, target, int(event["hp_delta"])))
+	timeline.tween_interval(impact_at)
+	timeline.tween_callback(_impact.bind(actor, target, int(event["hp_delta"]), clip))
 	timeline.tween_method(_float_number, 0.0, 3.0, 0.06)
 	timeline.tween_callback(_reset_flash)
-	timeline.tween_method(_float_number, 3.0, 12.0, 0.21)
+	timeline.tween_method(_float_number, 3.0, 12.0, maxf(0.21, clip_length - impact_at - 0.06) if clip != &"attack" else 0.21)
 	return timeline
 
 
 ## An attack between the two sides: both fighters appear large at once over a blurred arena.
 ## A party attacker slides right and an enemy attacker slides left, then the target reacts.
-func _show_closeup(event: Dictionary, actor: AnimatedSprite2D, target: AnimatedSprite2D) -> Tween:
+func _show_closeup(event: Dictionary, actor: AnimatedSprite2D, target: AnimatedSprite2D,
+		clip: StringName, clip_length: float, impact_at: float) -> Tween:
 	_ensure_closeup()
 	var party_attacks := actor.global_position.x < target.global_position.x
 	var delta := int(event.get("hp_delta", 0))
@@ -129,11 +132,13 @@ func _show_closeup(event: Dictionary, actor: AnimatedSprite2D, target: AnimatedS
 	_closeup_root.position = Vector2.ZERO
 	_closeup_root.rotation_degrees = 0.0
 	_closeup.show()
-	_play(_closeup_actor, &"attack")
+	_play(_closeup_actor, clip)
 	_play(_closeup_target, &"idle")
-	_play(actor, &"attack")
+	_play(actor, clip)
 	var timeline := create_tween()
 	timeline.tween_property(_closeup_actor, "position", actor_to, 0.2).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
+	if impact_at > 0.2:
+		timeline.tween_interval(impact_at - 0.2)
 	timeline.tween_callback(_closeup_impact.bind(target_at, missed or delta >= 0))
 	if _shake_enabled and not missed and delta < 0:
 		# The frame tips a few degrees away from the attacker to give the blow weight, then settles while it shakes.
@@ -142,7 +147,7 @@ func _show_closeup(event: Dictionary, actor: AnimatedSprite2D, target: AnimatedS
 		for offset: Vector2 in [Vector2(9, -6), Vector2(-8, 5), Vector2(6, 4), Vector2(-4, -3), Vector2.ZERO]:
 			timeline.tween_property(_closeup_root, "position", offset, 0.035)
 		timeline.tween_property(_closeup_root, "rotation_degrees", 0.0, 0.18).set_trans(Tween.TRANS_SINE)
-	timeline.tween_interval(0.42)
+	timeline.tween_interval(maxf(0.42, clip_length - maxf(0.2, impact_at)) if clip != &"attack" else 0.42)
 	timeline.tween_callback(_closeup.hide)
 	return timeline
 
@@ -162,6 +167,10 @@ func _dress(big: AnimatedSprite2D, unit: AnimatedSprite2D) -> void:
 	big.modulate = unit.modulate
 	big.self_modulate = Color.WHITE
 	big.offset = Vector2(0, -48)
+	big.texture_filter = unit.texture_filter
+	if CharacterArt.is_combat_art(unit):
+		CharacterArt.place_combat(big, CLOSEUP_HEIGHT, 0.0)
+		return
 	var frame_height := 96.0
 	if unit.sprite_frames != null and unit.sprite_frames.has_animation(&"idle"):
 		frame_height = unit.sprite_frames.get_frame_texture(&"idle", 0).get_size().y
@@ -171,10 +180,7 @@ func _dress(big: AnimatedSprite2D, unit: AnimatedSprite2D) -> void:
 func _opposed(actor: AnimatedSprite2D, target: AnimatedSprite2D) -> bool:
 	if actor == null or target == null or actor == target:
 		return false
-	var sides := {}
-	for unit: AnimatedSprite2D in _units.values():
-		sides[unit] = unit.flip_h
-	return sides.get(actor) != sides.get(target)
+	return actor.get_meta(&"combat_side", actor.flip_h) != target.get_meta(&"combat_side", target.flip_h)
 
 
 func _ensure_closeup() -> void:
@@ -210,8 +216,10 @@ func _ensure_closeup() -> void:
 	_closeup.hide()
 
 
-func _impact(actor: AnimatedSprite2D, target: AnimatedSprite2D, delta: int) -> void:
-	_play(actor, &"attack")
+func _impact(actor: AnimatedSprite2D, target: AnimatedSprite2D, delta: int, clip: StringName) -> void:
+	if clip == &"attack":
+		_play(actor, clip)
+	_play(target, &"hit")
 	_number = Label.new()
 	_number.text = str(delta)
 	_number.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -297,3 +305,13 @@ func _apply_pose(event: Dictionary) -> void:
 func _play(unit: AnimatedSprite2D, clip: StringName) -> void:
 	if unit != null and unit.sprite_frames != null and unit.sprite_frames.has_animation(clip):
 		unit.play(clip)
+
+
+func _clip_seconds(unit: AnimatedSprite2D, clip: StringName, limit: int = -1) -> float:
+	if unit == null or unit.sprite_frames == null or not unit.sprite_frames.has_animation(clip):
+		return 0.0
+	var count := unit.sprite_frames.get_frame_count(clip)
+	var duration := 0.0
+	for i in range(count if limit < 0 else mini(count, limit)):
+		duration += unit.sprite_frames.get_frame_duration(clip, i)
+	return duration / unit.sprite_frames.get_animation_speed(clip)

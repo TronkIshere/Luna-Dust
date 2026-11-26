@@ -30,6 +30,7 @@ func _run() -> void:
 	await test_feedback(false, true)
 	await test_feedback(true, false)
 	await test_feedback(false, false)
+	await test_approved_skill_clips()
 	print("Godot presentation queue: ", "PASS" if failures == 0 else "FAIL")
 	quit(0 if failures == 0 else 1)
 
@@ -106,6 +107,55 @@ func test_feedback(shake: bool, flicker: bool) -> void:
 	check(foe.position == Vector2(90, 40) and scout.position == Vector2(30, 40), "Damage feedback leaves both units in place")
 	check(camera.offset == Vector2(1, 2) and is_zero_approx(camera.rotation), "Impact camera restores its baseline")
 	for node: Node in [queue, feedback, camera, foe, scout]:
+		node.queue_free()
+
+
+func test_approved_skill_clips() -> void:
+	var arena := RankedArena.new()
+	var queue := PresentationQueue.new()
+	var feedback := CombatFeedback.new()
+	for node: Node in [arena, queue, feedback]:
+		root.add_child(node)
+	var fighters := [
+		{"id": "knight_1", "side": "party", "rank": 1, "rank_size": 1, "hp": 10, "max_hp": 10},
+		{"id": "canto1:awakened", "side": "party", "rank": 2, "rank_size": 1, "hp": 10, "max_hp": 10},
+		{"id": "foe", "side": "enemy", "rank": 1, "rank_size": 1, "hp": 10, "max_hp": 10},
+	]
+	check(arena.present({"combatants": fighters, "intents": []}) == OK, "Approved heroes load through the ranked arena")
+	var units := arena.sprites()
+	if units.size() != 3:
+		return
+	check(feedback.attach(queue, units, null) == OK, "Approved skills play through the combat queue")
+	feedback.set_shake_enabled(false)
+	var cases := {
+		"knight_strike": ["strike", true], "knight_interpose": ["interpose", false],
+		"knight_bash": ["bash", true], "knight_rally": ["rally", false],
+		"knight_brace": ["brace", false], "knight_oathblade": ["oathblade", true],
+		"awakened_standing_cut": ["standing_cut", true], "awakened_forward_charge": ["forward_charge", true],
+		"awakened_defensive_stance": ["defensive_stance", false], "awakened_command": ["command", false],
+	}
+	for skill: String in cases:
+		var actor_id := "knight_1" if skill.begins_with("knight_") else "canto1:awakened"
+		var actor := units[actor_id]
+		var damages: bool = cases[skill][1]
+		var closeup := skill == "knight_strike"
+		feedback.set_closeups_enabled(closeup)
+		var seen := {}
+		var track := func() -> void: seen[actor.frame] = true
+		actor.frame_changed.connect(track)
+		var skill_id := skill if actor_id == "knight_1" else "canto1:" + skill
+		queue.enqueue([{"type": "action_resolved", "actor_id": actor_id, "skill_id": skill_id,
+			"target_id": "foe" if damages else actor_id, "result": "hit", "hp_delta": -4 if damages else 0}])
+		await process_frame
+		check(actor.animation == cases[skill][0] and actor.is_playing(), "Combat plays " + skill)
+		if closeup:
+			check(feedback._closeup_actor != null and feedback._closeup_actor.animation == &"strike",
+				"Close-up plays the same Knight skill")
+		await queue.drained
+		check(seen.has(actor.sprite_frames.get_frame_count(cases[skill][0]) - 1) and actor.animation == &"idle",
+			"Final keyframe plays before idle for " + skill)
+		actor.frame_changed.disconnect(track)
+	for node: Node in [arena, queue, feedback]:
 		node.queue_free()
 
 
