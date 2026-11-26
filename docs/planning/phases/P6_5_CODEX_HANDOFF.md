@@ -2,7 +2,7 @@
 
 Sao chép khối bên dưới vào chat Codex mới. Prompt dùng đường dẫn tương đối trong Git nên có thể chạy từ thư mục checkout trên máy khác.
 
-Prompt và các asset đã duyệt nằm trên `master`. Sau khi clone repo hoặc cập nhật remote, có thể mở một worktree riêng bằng `git fetch origin` và `git worktree add --detach ../Luna-Dust-P65 origin/master`.
+Mẫu đã duyệt nằm trên `master`. Nhánh `codex/p65-remaining-art` tiếp tục từ mốc `600f53e` và có bộ asset đang chờ duyệt. Xem [trạng thái từng issue và cách mở bản review](../../../art/ref/phase65/README.md) trên nhánh đó. Để tiếp tục ở máy khác, chạy `git fetch origin` rồi `git worktree add --detach ../Luna-Dust-P65 origin/codex/p65-remaining-art`.
 
 ```text
 Tiếp tục Phase 6.5 của repo TronkIshere/Luna-Dust. Đây là một chat mới. Hãy dùng Git, tài liệu và asset trong repo để xác định tiến độ, không giả định có lịch sử chat, thư mục máy cũ hay dữ liệu trong art/build.
@@ -16,7 +16,7 @@ Tiếp tục Phase 6.5 của repo TronkIshere/Luna-Dust. Đây là một chat m�
 
 3. Hướng vẽ đã chốt: gothic comic pixel dark fantasy trung cổ, mảng đổ tối cứng, viền mực gần đen, cạnh vát góc, nét khắc pixel thưa, đá xám ô liu lạnh, slate teal trầm, ít bão hòa. Tách tiền cảnh/trung cảnh/hậu cảnh bằng vật liệu và độ tương phản. Không đổi chủng tộc, bộ trang bị, tay cầm vũ khí hay màu nhận diện đã duyệt. Knight có mũ kín, mắt và hàm nằm trong bóng; Người Tỉnh Dậy giữ mắt chìm dưới tóc, chỉ một giáp vai phải và lọ Luna Dust rỗng ở hông trái. Đèn/rim, đổ bóng và tint cảnh ở runtime theo D-53; ánh sáng môi trường trung tính trong atlas. Điểm sáng chuyển động dành cho nơi hợp lý, tránh rải sao/đom đóm trong hầm kín. UI lọ Luna Dust nghiêng đã được owner chốt về hướng thiết kế: bụi vẫn rơi thẳng đứng, tích ở đầu thấp theo tiến độ thật; giữ trạng thái đứng và chế độ giảm chuyển động.
 
-4. Bước tiếp theo cho môi trường: chọn nhóm map chưa làm, ưu tiên Tidecaves nếu người dùng không chỉ định nhóm khác. Còn năm sân thì đều thuộc Tidecaves: Tunnel, Tide Pool, Grotto, sân Matriarch và sân Tidewarden. Map còn Cliff/Z0, đường đồi Z2, chân đồi Z3, khu dân nghèo Z4, Hội quán Z5/Sanctuary, các hang và set piece Tidecaves. Các phòng thủ tục Ruins dùng bộ tile chung; một số phòng như vault, cistern, cellar, lối thoát, phòng kín và ngách ẩn vẫn có thể cần prop/set dressing riêng. Nếu cần xem nguồn Ruins đã duyệt, mở art/ref/environment/ruins-review/project.godot.
+4. Trên nhánh review đã có năm sân Tidecaves, bản tranh cho mười map, bộ tile cho các map Cliff/Z0, Z2–Z5 theo dữ liệu map mới, và art cho 14 quái/boss cùng sáu nhân vật bổ sung. Tiếp tục từ các khoảng trống ghi trong art/ref/phase65/README.md: walk và keyframe skill riêng cho dàn còn lại, prop/trạng thái phòng thủ tục, VFX, và thử các tuyến Canto I/Tidecaves khi có dữ liệu server. So hình với art/ref/characters/ và Ruins Hall v3 trước khi duyệt.
 
 5. Lấy danh mục từ Art Bible §13 và #330 để đối chiếu các prop/trạng thái hư hỏng, light masks/fog, title/loading art ngoài các map ở trên. Theo dõi #326 Art Bible v2 + inventory, #327 material ramps, #328 ánh sáng, #329 dàn nhân vật/portrait/NPC/quái còn lại, #331 UI/icon/VFX và #332 nghiệm thu. Phase 6.5 chỉ đóng khi placeholder về 0 và có capture theo kích thước gameplay, test và review.
 
