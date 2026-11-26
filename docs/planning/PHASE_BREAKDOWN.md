@@ -28,6 +28,7 @@
 | **P4** | Prototype Integration and Fun Validation | Playtest, measure, decide | **G1** | 3–5 |
 | **P5** | Online Backend Foundation | Java platform. After G1, game authority, shared Sanctuary, direct trade and paired expeditions. | — | Re-estimate at P5 entry |
 | **P6** | Canto I Production | ≈ 1 hour of Canto I on validated pack conventions. World Director foundation. | — | 16–24 |
+| **P6.5** | Refactor Assets | Replace the Phase 6 placeholder art (D-50): art bible v2, material palette, dynamic lighting, Pixel Lab art. Opens after the P6 asset issues and runs alongside P6. | — | Set at #326 |
 | **P7** | Canto I Hardening and Release | Test, harden, closed beta, launch | **G2** | 4–8 |
 | **P8** | Live Operations and Next Canto | Operate, balance, grow the World Director, next Canto | — | ongoing |
 | **P9** | Solana Simulated Integration Module | The complete simulated integration built on the P1 spikes. No real money. | (feeds future G3/G4) | 6–10, part-time, parallel |
@@ -47,6 +48,8 @@ flowchart LR
     P4 -.->|after G1: game-specific authority| P5
     P5 -->|online loop + pack conventions validated| P6
     P6 --> P7[P7 Hardening<br/>and release]
+    P6 -.->|after the P6 asset issues| P65[P6.5 Refactor<br/>assets]
+    P65 -->|no placeholder art| P7
     P7 -->|G2 → Canto I| P8[P8 Live ops<br/>+ next Canto]
     P1 -.->|Solana spikes| P9[P9 Solana simulated<br/>integration module]
     P5 -.->|after P5 exit| P9
@@ -196,6 +199,10 @@ flowchart LR
 | **Risks** | Scope creep (mitigation: envelope and cut order). Art throughput (§9). |
 | **Unresolved decisions** | OQ-21, OQ-41, OQ-39, OQ-05, D-34 (confirm at entry) |
 | **Effort** | 16–24 weeks |
+
+### P6.5 — Refactor Assets
+
+Created by owner ruling D-50 (2026-11-26). The Phase 6 art is placeholder quality: it only has to run and let gameplay and flow be tested. P6.5 replaces all of it with detailed art made with Pixel Lab through MCP, following one art bible v2, a material palette and a dynamic lighting system. It opens after the Phase 6 asset issues close and runs alongside the rest of P6. Its gate, #332, must pass before G2 (#126). Detailed plan: [P6_5_REFACTOR_ASSETS.md](phases/P6_5_REFACTOR_ASSETS.md).
 
 ### P7 — Canto I Hardening and Release
 

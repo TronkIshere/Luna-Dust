@@ -81,6 +81,8 @@ flowchart LR
 
 **Online play in Canto I:** shared walkable Sanctuary, direct barter and LD sales, and two-player campaign expeditions with shared and separate turn-based encounters. P5 proves the flow with two Godot clients. P6 integrates Canto I content and P7 verifies release readiness. See the [P5 checkpoint](planning/phases/P5_ONLINE_BACKEND_FOUNDATION.md#61-two-client-online-play).
 
+**Art (D-50, 2026-11-26):** the Phase 6 art is placeholder. [P6.5 Refactor Assets](planning/phases/P6_5_REFACTOR_ASSETS.md) replaces it before G2 with Pixel Lab art on one art bible, palette and lighting system.
+
 **Not in Canto I:** additional regions, factions with standing, crafting, Bonds, Moonmark, Bound Dust, marketplace listings, NFTs, wallets, event scheduler, dashboard, leaderboards, guilds, multiplayer beyond paired expeditions.
 
 ## 5. Phase 3 — Live foundation and the next Canto (post-launch)

@@ -25,15 +25,15 @@ generated: 2026-11-26
 ## B. Purpose and expected outcome
 
 - **Why it exists:** `docs/CANTO_I_PRODUCTION_SPEC.md` §5.2: 5 classes × 7 skills plus the prologue kits of the Awakened, Julian and Alice. Each skill gets an icon, key frames on the caster rig and a VFX strip.
-- **Expected result:** Every skill reads clearly on screen.
+- **Expected result:** Every skill shows something on screen, enough to play and test combat (placeholder quality).
 - **Contribution to the phase:** Produce the ≈1-hour Canto I on validated pack conventions plus the World Director foundation. The team owns all canonical content. Pre-production after G1 + D-34; pack-dependent work after #102.
 - **Feeds:** [#113](ISSUE-0113.md) `P6-INT-01` (integration/acceptance checkpoint).
 
 **Included**
 
 - 47 icons at 32×32
-- Key frames per skill (melee or spell 3, support or defence 2)
-- About 20 shared VFX strips (Lore XIII-E)
+- At least 1 key frame per skill (one shared pose per skill type is enough)
+- A minimal shared VFX set covering every effect type the rules use (Lore XIII-E)
 
 **Excluded**
 
@@ -57,7 +57,7 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
 | #105 `P6-RL-01` Canto I classes and skills in the authoritative rules — five classes, 6–7 rank-restricted skills each, prologue and guest kits | Hard dependency | All Canto I classes, skills and prologue kits run in the Java rules with balance evidence. | [ISSUE-0105.md](ISSUE-0105.md) | OPEN |
-| #293 `P6-ART-02` Canto I character art — exploration sets and combat rigs for the Awakened, five classes, Julian, Alice and town NPCs | Hard dependency | Every Canto I character is drawn in both views. | [ISSUE-0293.md](ISSUE-0293.md) | OPEN |
+| #293 `P6-ART-02` Canto I character art — exploration sets and combat rigs for the Awakened, five classes, Julian, Alice and town NPCs | Hard dependency | Every Canto I character is drawn in both views. | [ISSUE-0293.md](ISSUE-0293.md) | CLOSED |
 
 #### #105 `P6-RL-01`
 
@@ -111,10 +111,11 @@ Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the p
 6. **Team-authored content.** Claude must not create canonical story, characters, dialogue, music or final art. Claude may help with integration, validation tooling or checklists only when the content owner asks.
 7. Track delivery against the confirmed budget/plan; run the content validation named in §J.
 8. Issue guidance: Product rulings and the asset plan: `docs/CANTO_I_PRODUCTION_SPEC.md`.
-9. Issue guidance: **Skills:** `/asset-spec` per skill, `pxl-pixel-art` (animation patches and VFX strips), `/asset-audit` before merge
-10. Issue guidance: Skill rules for this phase: P6 plan §12.
-11. Run the checks in §J and `python scripts/planning/issue_context.py check --issue 294 --offline`. Build/test commands for code are defined by #5 and the phase foundations; record the exact commands you used in §M (do not invent them).
-12. Update §M (work completed, files, tests, AC status, final interfaces, downstream implications), then open the PR: `gh pr create --base master --title "[P6-ART-03] …" --body "Closes #294 …"` with AC evidence; request ≥ 1 review. Do not merge your own unreviewed PR.
+9. Issue guidance: **Skills:** none (D-50: placeholder art is made without skills to save tokens). Use the pxl tool directly: draw each asset once, no polish, no revision loops.
+10. Issue guidance: Placeholder rules (D-50): simple shapes and the existing palette are enough. The asset only has to load, play and let gameplay and flow be tested. Every new manifest entry carries `"placeholder": true`.
+11. Issue guidance: Skill rules for this phase: P6 plan §12.
+12. Run the checks in §J and `python scripts/planning/issue_context.py check --issue 294 --offline`. Build/test commands for code are defined by #5 and the phase foundations; record the exact commands you used in §M (do not invent them).
+13. Update §M (work completed, files, tests, AC status, final interfaces, downstream implications), then open the PR: `gh pr create --base master --title "[P6-ART-03] …" --body "Closes #294 …"` with AC evidence; request ≥ 1 review. Do not merge your own unreviewed PR.
 
 ## H. Files and expected changes
 
@@ -135,6 +136,7 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 | 1 | Every skill in the rules content has an icon, key frames and an effect (checklist generated from the pack) | Checklist run | Completed checklist attached (who, when, result per item) | Every checklist item passes or has an accepted, recorded exception |
 | 2 | The validator passes in CI | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
 | 3 | A capture of every skill playing on the combat stage | Visual capture | Screenshots/captures attached to the PR | Captures cover every case named in the criterion |
+| 4 | Every asset this issue adds carries `"placeholder": true` in `art/assets.json` | Reviewer verification | Evidence link in the issue (PR, run, document or comment) | The reviewer confirms the criterion holds exactly as worded |
 
 ## J. Test and validation strategy
 
@@ -146,12 +148,12 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#105](ISSUE-0105.md) `P6-RL-01` (OPEN), [#293](ISSUE-0293.md) `P6-ART-02` (OPEN)
+- **Hard blockers:** [#105](ISSUE-0105.md) `P6-RL-01` (OPEN), [#293](ISSUE-0293.md) `P6-ART-02` (CLOSED)
 - **Soft dependencies:** none
 - **Can run in parallel with:** —
 - **Integration point:** [#113](ISSUE-0113.md) `P6-INT-01`
-- **Downstream consumers (wait for this issue):** [#113](ISSUE-0113.md) `P6-INT-01`
-- **Readiness at generation:** NOT READY — 2 hard prerequisite(s) open: #105, #293.
+- **Downstream consumers (wait for this issue):** [#113](ISSUE-0113.md) `P6-INT-01`, [#326](ISSUE-0326.md) `P65-ART-01`
+- **Readiness at generation:** NOT READY — 1 hard prerequisite(s) open: #105.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done
@@ -165,7 +167,7 @@ Synchronised from the GitHub issue:
 - [ ] Documentation updated: none
 - [ ] Integration requirements satisfied (see Dependencies → Integration checkpoint)
 - [ ] Issues listed under **Blocks** are notified with a comment when this issue is accepted
-- [ ] Self-check against the spec recorded with captures; owner creative review batched at #116 (D-45, P6 plan §11)
+- [ ] Functional check only (assets load and play in the game); no creative review: these are placeholders replaced in Phase 6.5 (#331)
 - [ ] New audio needs found during this work are appended to `P6-AUD-00`
 - [ ] Context document §M updated with the final state (PR, merged commit, tests, final interfaces, downstream implications): `docs/planning/issue-context/ISSUE-0294.md`
 
