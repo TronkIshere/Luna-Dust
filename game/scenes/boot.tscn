@@ -1,7 +1,9 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://src/placeholder_navigation.gd" id="1"]
 [ext_resource type="Script" path="res://src/runtime_boot.gd" id="2"]
+[ext_resource type="Theme" path="res://assets/ui/ui_kit_theme.tres" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/ui/title_backdrop.tscn" id="4"]
 
 [node name="Boot" type="Control"]
 layout_mode = 3
@@ -10,39 +12,66 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("3")
 script = ExtResource("2")
 
-[node name="Center" type="CenterContainer" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+[node name="Detail" type="Node2D" parent="."]
+scale = Vector2(0.5, 0.5)
 
-[node name="Choices" type="VBoxContainer" parent="Center"]
+[node name="TitleBackdrop" parent="Detail" instance=ExtResource("4")]
+
+[node name="Menu" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 176.0
+offset_right = 170.0
+offset_bottom = 340.0
+
+[node name="Choices" type="VBoxContainer" parent="Menu"]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 4
 
-[node name="Title" type="Label" parent="Center/Choices"]
-auto_translate_mode = 2
-layout_mode = 2
-theme_type_variation = &"TitleLabel"
-text = "Luna Dust"
-horizontal_alignment = 1
-
-[node name="Expedition" type="Button" parent="Center/Choices"]
+[node name="Continue" type="Button" parent="Menu/Choices"]
 layout_mode = 2
 disabled = true
-text = "ui.boot.play"
+text = "ui.title.continue"
 
-[node name="Navigate" type="Button" parent="Center/Choices"]
+[node name="NewGame" type="Button" parent="Menu/Choices"]
+layout_mode = 2
+disabled = true
+text = "ui.title.new_game"
+
+[node name="Online" type="Button" parent="Menu/Choices"]
+layout_mode = 2
+text = "ui.title.online"
+
+[node name="Settings" type="Button" parent="Menu/Choices"]
+layout_mode = 2
+text = "ui.title.settings"
+
+[node name="Credits" type="Button" parent="Menu/Choices"]
+layout_mode = 2
+text = "ui.title.credits"
+
+[node name="Quit" type="Button" parent="Menu/Choices"]
+layout_mode = 2
+text = "ui.title.quit"
+
+[node name="Dev" type="VBoxContainer" parent="."]
+visible = false
+layout_mode = 0
+offset_left = 480.0
+offset_top = 300.0
+offset_right = 630.0
+offset_bottom = 350.0
+
+[node name="Navigate" type="Button" parent="Dev"]
 layout_mode = 2
 text = "ui.boot.legacy_slice"
 script = ExtResource("1")
 destination = "res://scenes/title.tscn"
 
-[node name="Ranked" type="Button" parent="Center/Choices"]
+[node name="Ranked" type="Button" parent="Dev"]
 layout_mode = 2
 disabled = true
 text = "ui.boot.combat_test"
@@ -53,20 +82,8 @@ anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -70.0
-offset_bottom = -20.0
-horizontal_alignment = 1
-
-[node name="PlaytestOptIn" type="CheckButton" parent="."]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -115.0
-offset_top = 70.0
-offset_right = 115.0
-offset_bottom = 102.0
-text = "ui.boot.playtest_log"
-tooltip_text = "ui.boot.playtest_log_tip"
+offset_left = 190.0
+offset_top = -28.0
+offset_right = -10.0
+offset_bottom = -8.0
+autowrap_mode = 3

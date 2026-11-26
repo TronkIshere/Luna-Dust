@@ -16,6 +16,11 @@ const STATUS_TEXT := {
 	"bleed": "ui.status.bleed", "blight": "ui.status.blight", "stun": "ui.status.stun", "mark": "ui.status.mark",
 	"weaken": "ui.status.weaken", "blind": "ui.status.blind", "guard": "ui.status.guard", "taunt": "ui.status.taunt",
 }
+## Colour-blind hues (Settings › Accessibility): the status names still carry the meaning (spec §4.4 item 9).
+const STATUS_COLOR_CB := {
+	"bleed": Color("#D9A441"), "blight": Color("#6F7FB8"), "stun": Color("#F0D58A"), "mark": Color("#B5651D"),
+	"weaken": Color("#AEAEA2"), "blind": Color("#9A6FB5"), "guard": Color("#8FC7C4"), "taunt": Color("#C9B26A"),
+}
 const STATUS_COLOR := {
 	"bleed": Color(1.0, 0.66, 0.66), "blight": Color(0.70, 0.87, 0.57),
 	"stun": Color(1.0, 0.88, 0.53), "mark": Color(1.0, 0.76, 0.56),
@@ -28,8 +33,6 @@ const STATUS_COLOR := {
 @onready var skills: HBoxContainer = %Skills
 @onready var targets: HBoxContainer = %Targets
 @onready var preview: Label = %Preview
-@onready var shake: CheckButton = %Shake
-@onready var flicker: CheckButton = %Flicker
 @onready var retreat: Button = %Retreat
 @onready var cue: Label = %Cue
 @onready var party_status: HFlowContainer = %PartyStatus
@@ -53,6 +56,7 @@ var _last_view: Dictionary = {}
 
 
 func _ready() -> void:
+	GameSettings.bus.changed.connect(_on_setting)
 	retreat.pressed.connect(_request_retreat)
 	if move != null and items != null:
 		_ranked = true
@@ -102,6 +106,12 @@ func set_input_locked(locked: bool) -> void:
 
 
 ## Formatted text follows a language switch (#287): the last view is presented again.
+## A settings change re-presents the last view (a method, so the link ends when the HUD is freed).
+func _on_setting(key: String, _value: Variant) -> void:
+	if key == "colorblind_icons" and not _last_view.is_empty() and not _input_locked:
+		present(_last_view)
+
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready() and not _last_view.is_empty() and not _input_locked:
 		present(_last_view)
@@ -269,7 +279,7 @@ func _sync_status(combatants: Array) -> void:
 			var detail := tr("ui.combat.turns_left") % int(status["remaining"])
 			if status.has("stacks"):
 				detail += " · " + tr("ui.combat.stacks") % int(status["stacks"])
-			_badge(row, unit_id, _status_name(id), STATUS_COLOR.get(id, Color.WHITE), detail)
+			_badge(row, unit_id, _status_name(id), (STATUS_COLOR_CB if GameSettings.value("colorblind_icons") else STATUS_COLOR).get(id, Color.WHITE), detail)
 
 
 func _badge(row: HFlowContainer, unit_id: String, title: String, tint: Color, detail: String) -> void:

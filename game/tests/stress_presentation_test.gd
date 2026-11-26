@@ -43,10 +43,9 @@ func run() -> void:
 	app.call("_present_stress", affected)
 	hud.present(affected)
 	await process_frame
-	check(app.get_node("UI/Settings").is_ancestor_of(stress.plain) and app.get_node("UI/Settings").is_ancestor_of(hud.shake)
-		and not app.get_node("UI/Settings").visible,
-		"Accessibility and motion controls live in the Settings panel")
-	stress.plain.button_pressed = true
+	check(app.find_children("*", "CheckButton", true, false).is_empty() and app.find_children("*", "CheckBox", true, false).is_empty(),
+		"No accessibility or motion switch sits in the play screen (they live in Settings, #299)")
+	GameSettings.set_value("plain_warning", true, false)
 	check(stress.warning.visible and stress.warning.atr(stress.warning.text) == "UNRELIABLE" and not stress.shows_fracture(),
 		"Accessible label replaces the fractured border")
 	check(arena.sprites()["knight_1"].material == null and affected == before, "Accessibility changes presentation only")
@@ -54,7 +53,11 @@ func run() -> void:
 		await record(tiers, 5)
 	app.call("_present_stress", snapshot(80, "normal"))
 	check(not stress.warning.visible and not stress.shows_fracture(), "Fraying alone cannot activate an unreliable warning")
-	stress.plain.button_pressed = false
+	GameSettings.set_value("plain_warning", false, false)
+	GameSettings.set_value("distortion_off", true, false)
+	app.call("_present_stress", snapshot(80, "normal"))
+	check(arena.sprites()["knight_1"].material == null, "Distortion off removes the stress shading at once")
+	GameSettings.set_value("distortion_off", false, false)
 	app.call("_present_stress", snapshot(35, "fractured"))
 	check(stress.shows_fracture(), "Distortion stays flagged below Fraying")
 	check(stress.present(snapshot(40, "unknown")) == ERR_INVALID_DATA and stress.shows_fracture(),

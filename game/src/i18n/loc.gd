@@ -11,7 +11,7 @@ const DEFAULT := "en"
 const TITLE := "Luna Dust"
 const FORMAT := "luna-strings-v1"
 const TABLES_DIR := "res://i18n"
-const SETTINGS_PATH := "user://settings.cfg"
+const SETTINGS_PATH := "user://settings.cfg"   # the default of GameSettings.file_path(), which tests redirect
 
 var _translations: Dictionary = {}  # locale -> Translation
 var _strings: Dictionary = {}        # locale -> {id: text}
@@ -60,10 +60,10 @@ static func set_language(code: String, persist := true) -> void:
 	TranslationServer.set_locale(code)
 	if persist:
 		var saved := ConfigFile.new()
-		saved.load(SETTINGS_PATH)  # keep the other settings
+		saved.load(GameSettings.file_path())  # keep the other settings
 		saved.set_value("general", "language", code)
-		if saved.save(SETTINGS_PATH) != OK:
-			push_warning("Could not save the language to " + SETTINGS_PATH)
+		if saved.save(GameSettings.file_path()) != OK:
+			push_warning("Could not save the language to " + GameSettings.file_path())
 
 
 static func language() -> String:
@@ -72,7 +72,7 @@ static func language() -> String:
 
 static func saved_language() -> String:
 	var saved := ConfigFile.new()
-	if saved.load(SETTINGS_PATH) != OK:
+	if saved.load(GameSettings.file_path()) != OK:
 		return DEFAULT
 	return str(saved.get_value("general", "language", DEFAULT))
 

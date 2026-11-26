@@ -16,7 +16,6 @@ const BARKS := {
 @onready var tier: Label = %Tier
 var _tier_line: Array = []
 @onready var warning: Label = %Warning
-@onready var plain: CheckButton = %Plain
 @onready var banner: Label = %Banner
 @onready var bark: Label = %Bark
 @onready var _message_timer: Timer = %MessageTimer
@@ -30,7 +29,7 @@ var _banners: Array[Dictionary] = []
 
 
 func _ready() -> void:
-	plain.toggled.connect(_refresh_frame.unbind(1))
+	GameSettings.bus.changed.connect(_on_setting)
 	_message_timer.timeout.connect(bark.hide)
 	_banner_timer.timeout.connect(_show_next_banner)
 	_material.shader = DESATURATION
@@ -167,10 +166,20 @@ func _show_next_banner() -> void:
 	_banner_timer.start()
 
 
+## Plain warnings and Distortion off live in Settings › Accessibility (spec §4.4 item 1).
+func _plain() -> bool:
+	return bool(GameSettings.value("plain_warning"))
+
+
+func _on_setting(key: String, _value: Variant) -> void:
+	if key in ["plain_warning", "distortion_off"]:
+		_refresh_frame()
+
+
 func _refresh_frame() -> void:
-	warning.visible = _fractured and plain.button_pressed
+	warning.visible = _fractured and _plain()
 	if is_instance_valid(_sprite):
-		if _tier_index == 0 or plain.button_pressed:
+		if _tier_index == 0 or _plain() or GameSettings.value("distortion_off"):
 			if _sprite.material == _material:
 				_sprite.material = null
 		else:
@@ -180,7 +189,7 @@ func _refresh_frame() -> void:
 
 
 func shows_fracture() -> bool:
-	return _fractured and not plain.button_pressed
+	return _fractured and not _plain()
 
 
 func _draw() -> void:

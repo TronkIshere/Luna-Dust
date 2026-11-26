@@ -56,7 +56,7 @@ func run(controller: Node, fixture_path: String) -> void:
 				if not _recorded_combat:
 					if test.get("plain_warning", false):
 						var stress := controller.get_node("UI/StressPresentation") as StressPresentation
-						stress.plain.button_pressed = true
+						GameSettings.set_value("plain_warning", true, false)
 						print("P3 EXPEDITION PLAIN WARNING")
 					await _capture("combat")
 					_recorded_combat = true
