@@ -16,7 +16,7 @@ import sys
 SPECS = [
     ('docs/art/specs/skills.md', 'game/assets/art/skills/skill_art.json', 'skills',
      ['Name (EN / VI)', 'Owner', 'Ranks', 'Effect', 'Type', 'Placeholder', 'Icon subject', 'Icon silhouette', 'Icon colours', 'Icon sheet cell',
-      'Key frames', 'Timing', 'VFX shape', 'VFX motion', 'VFX colour', 'VFX light', 'VFX library', 'Generation group', 'Sources']),
+      'Key frames', 'Timing', 'VFX shape', 'VFX motion', 'VFX colour', 'Runtime light', 'VFX library', 'Generation group', 'Sources']),
     ('docs/art/specs/enemies.md', 'game/assets/art/enemies/enemy_art.json', 'enemies',
      ['Name (EN / VI)', 'Kind', 'Region', 'Archetype', 'Ranks and size', 'Silhouette', 'Identity colours', 'Signature', 'Materials',
       'Poses', 'Motion', 'Phases', 'Map sprite', 'Placeholder', 'Reference', 'Generation group', 'Sources']),

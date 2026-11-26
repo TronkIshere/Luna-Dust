@@ -24,7 +24,9 @@ generated: 2026-11-26
 
 ## B. Purpose and expected outcome
 
-- **Why it exists:** > **Owner ruling D-52 (2026-11-26):** art-pixel density may rise (draw at 2× or more, show at the D-43 world size on the detail layer; icons at 2×). Generate with the fewest runs: the batch plan and density table are `docs/planning/phases/P6_5_REFACTOR_ASSETS.md` §6a–§6b, and the team may change them when that lowers cost. Phase 6.5 is done by team members; a team member reviews each asset group and the owner's approval is not needed.
+- **Why it exists:** > **Owner ruling D-53 (2026-11-26):** lighting is the game's job. Everything the game lights is drawn **neutral-lit** (form shading only; no baked scene light, cast shadow, rim, glow halo or tint). #328 adds them at runtime; normal maps and occluders are derived by tools, never generated. UI and icons keep the fixed upper-left light.
+
+> **Owner ruling D-52 (2026-11-26):** art-pixel density may rise (draw at 2× or more, show at the D-43 world size on the detail layer; icons at 2×). Generate with the fewest runs: the batch plan and density table are `docs/planning/phases/P6_5_REFACTOR_ASSETS.md` §6a–§6b, and the team may change them when that lowers cost. Phase 6.5 is done by team members; a team member reviews each asset group and the owner's approval is not needed.
 
 D-50. Everything that is not a character or an environment: the front-end art, UI kit, FX, skill art and item icons.
 - **Expected result:** No Phase 6 placeholder is left outside characters and environments.
@@ -33,6 +35,7 @@ D-50. Everything that is not a character or an environment: the front-end art, U
 
 **Included**
 
+- VFX and FX are drawn unlit; the light they throw is a runtime light from the spec's "Runtime light" field (#328, D-53)
 - Vial (under, fill, over) in one batch; emblem, logo and title text; FX set (dust, dust_1, glow, shards) in one batch
 - The UI kit (panels, buttons, tabs, sliders, toggles, cursor, status and rarity icons) in one style batch, and the Godot theme rebuilt from it
 - Skill icons, caster key frames and the VFX library from `docs/art/specs/skills.md` (replaces the #294 shared placeholders); item icons from `docs/art/specs/items.md` (replaces the #297 shared placeholders)
@@ -96,6 +99,7 @@ Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the p
   - `docs/planning/phases/P6_5_REFACTOR_ASSETS.md` — EXISTS
   - `game/assets/art/**` — PLANNED (not yet created)
   - `game/assets/ui/**` — PLANNED (not yet created)
+  - `tools/art/ingest.py` — EXISTS
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
 - **Known defects / limitations:** none recorded. Add them in §M.
 
@@ -118,7 +122,7 @@ Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the p
 5. Create the branch only when Ready: `git switch -c feature/331-p65-art-05 origin/master`. Record status `IN PROGRESS`, date and branch in §M.
 6. **Team-authored content.** Claude must not create canonical story, characters, dialogue, music or final art. Claude may help with integration, validation tooling or checklists only when the content owner asks.
 7. Track delivery against the confirmed budget/plan; run the content validation named in §J.
-8. Issue guidance: Art bible v2 (from 6.5.1) and the shared palette (from 6.5.2) are binding for every asset. Tool: Pixel Lab through its MCP server, installed by the owner with the owner's API key (D-50); generation uses the owner's Pixel Lab credits.
+8. Issue guidance: Art bible v2 (from 6.5.1) and the shared palette (from 6.5.2) are binding for every asset. Tool: Pixel Lab through its MCP server, installed and run by a team member (D-53). Generated sheets go through `tools/art/ingest.py` before pxl fixes and validation (P6.5 plan §6c).
 9. Issue guidance: Batches as in the art bible v2; records in `art/pixellab/ui/`.
 10. Issue guidance: The 12 px UI grid, focus frame and colour-blind status icons keep their rules (Art Bible §8).
 11. Issue guidance: Phase rules: `docs/planning/phases/P6_5_REFACTOR_ASSETS.md` §11–§12.

@@ -66,6 +66,7 @@ The **Luna Dust palette** is Lore XIII-A plus the XIII-I environment ramps, plus
   Enemy and boss silhouettes are in [CANTO_I_PLAN.md](canon/CANTO_I_PLAN.md) §6.
 - **Head heights:** combat 6–7 heads, exploration 3 heads (Lore XIII-J §3).
 - **Light direction for the whole game: upper left.** Lit edges face up-left, shadows fall down-right, cast shadows are drawn down-right. The light tones of a room (four per area) are Godot overlays, never redrawn art. The Awakened never casts a shadow.
+- **Phase 6.5 (D-53): lighting is the game's job.** Everything the game lights (characters, enemies, props, tiles, backdrops, VFX) is drawn **neutral-lit**: form and material shading from soft ambient only, no light from a scene source, no baked cast shadow, rim light, glow halo or scene tint. The dynamic lighting (#328) adds light, glow, cast shadows, rim and ambient at runtime; normal maps and occluders are derived from the sprites by tools, never drawn or generated; emissive parts (eyes, crystals, flames, Luna Dust) are drawn in their palette colours and become light sources from palette keys. The upper-left rule above stays only for UI and icons, which no runtime light reaches. The Awakened's missing shadow is a runtime rule (no occluder).
 - **Wear:** cloth is torn and stained, plate is dented, nothing is new (Lore XIII-J §1). Marks need a cause you could name: a seam, a drip under a ledge, a crack from a corner. No filler speckle.
 
 ## 4. Character card format

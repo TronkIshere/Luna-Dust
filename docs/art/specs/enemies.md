@@ -5,7 +5,7 @@
 ## How to read this spec
 
 - **IDs.** One section per enemy or boss, headed by its content ID. The roster is **spec-first** (D-51): the 10 enemy types and 4 bosses of `docs/canon/CANTO_I_PLAN.md` §2 and §6, named `canto1:<snake_case>` by the pack convention. #288 `P6-RL-02` reconciles these IDs with the pack; `scripts/ci/check_art_specs.py` keeps this file and `game/assets/art/enemies/enemy_art.json` in step.
-- **Sizes (spec §5.3, D-43).** Enemies 144–160 px tall on 80×160 cells, bosses 2 ranks up to 208 px on 160×208 cells; map sprites 32×48. Feet on the bottom row; enemies **face left**; light from the upper left. Enemies 8–12 frames, bosses 20–24. Hit flash `#880808`, crits `#881818`.
+- **Sizes (spec §5.3, D-43).** Enemies 144–160 px tall on 80×160 cells, bosses 2 ranks up to 208 px on 160×208 cells; map sprites 32×48. Feet on the bottom row; enemies **face left**; **drawn neutral-lit (D-53)**: form shading per material only, no baked scene light, cast shadow or rim; the game lights them (#328) and derives normal maps and occluders by tool. Emissive parts (eyes, crystals, flames, the heart) are drawn in their palette colours and become light sources at runtime. Enemies 8–12 frames, bosses 20–24. Hit flash `#880808`, crits `#881818`.
 - **Colours** are palette hexes (`art/palette.json`, Lore XIII-A). Outline 1 px `#060707`.
 - **Generation group** (P6.5 plan §6a, "all poses of one character in one sheet"): `sheet_<id>` holds the combat poses and the map sprite of one enemy (#329): 14 generations.
 - **Density (D-52).** 1× by default (the sprites are already 144–208 px). A sheet may go 2× when the 1× result loses its signature (likely candidates: the Tidewarden's heart states, the Matriarch's eye dome); record why in the batch record.
