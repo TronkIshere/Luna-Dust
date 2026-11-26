@@ -170,22 +170,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN PROGRESS
+- **Status:** DONE
 - **Started:** 2026-11-26
 - **Branch:** `feature/295-p6-art-04`
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/3 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** none (#292 closed; #288 is a soft dependency under D-51)
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Draw the shared enemy and boss placeholders, write the mapping and `docs/art/specs/enemies.md`.
+- **PR:** see the closing comment (opened from `feature/295-p6-art-04`)
+- **Last verified commit:** branch head at PR time (validation below)
+- **Merged commit:** squash merge of that PR into master (SHA in the closing comment)
+- **Work completed:** Shared placeholders (D-50): `enemy_combat.png` (80x160 x 5), `boss_combat.png` (160x208 x 5) with a phase-2 tint `#9A6FB5` at HP <= 50 %, `enemy_map.png` (32x48 x 4). Mapping of 14 IDs (10 enemies, 4 bosses) in `game/assets/art/enemies/enemy_art.json`. Spec `docs/art/specs/enemies.md`: one entry per ID, 16 fields each, from CANTO_I_PLAN §6 cards. Spec check extended. `PlaceholderArt.enemy_frames/enemy_tint/is_boss`; ranked arena and `ContentPresentation.sprite_frames` use them for mapped IDs. Review #335 follow-ups: shared `_entry` lookup; ranked HUD icons capped at 16 px. D-51 extended. Corrected the #294 asset count (253, not 258) in ISSUE-0294 §M.
+- **Files changed:** `art/src/enemies/placeholders.px.js`, `art/assets.json` (3 entries, `"placeholder": true`), `game/assets/art/enemies/*`, `game/src/presentation/placeholder_art.gd`, `game/src/presentation/ranked_arena.gd`, `game/src/content/content_presentation.gd`, `game/src/ui/combat_hud.gd`, `game/tests/placeholder_art_test.gd`, `scripts/ci/check_art_specs.py`, `docs/art/specs/enemies.md`, `docs/OPEN_QUESTIONS_AND_DECISIONS.md`, `docs/planning/issue-context/ISSUE-0294.md`
+- **Tests run and results:** `validate_local.py` steps without Docker: issue-context, unit tests, links, art (256 checked, 0 errors), art specs (skills 43, enemies 14, 0 errors), strings, Java rules, Godot tests and exports: all PASS. Backend/staging and online loop NOT RUN (Docker down; D-51). `placeholder_art_test.gd`: 14/14 enemy checklist lines PASS (arena, pack path combat and map, boss tint).
+- **AC status:** 4/4 verified against the provisional roster (D-51): AC1 placeholder_art_test 14/14 (combat via RankedArena, map via ContentPresentation); AC2 check_art_specs 14 entries complete; AC3 validator passes; AC4 3 new entries carry `"placeholder": true`. Re-check against the pack when #288 merges.
+- **Final interfaces and contracts:** `enemy_art.json`: `{phase_tint, enemies:{"canto1:<id>":{kind: enemy|boss}}}`. `PlaceholderArt.enemy_ids()`, `is_boss(id)`, `enemy_frames(id, combat)` (SpriteFrames: combat idle/attack/hit/death/stress; map idle/walk_*/run_*/attack; bosses use the enemy map foe), `enemy_tint(id, hp, max_hp)`. RankedArena matches the combatant `id` against the mapping; ContentPresentation matches the pack enemy ID.
+- **Known limitations / remaining work:** The exploration room view carries no enemy ID, so the room foe still uses the slice sprite until the wire view names it (#113). Phase tint is inferred from HP <= 50 % (no phase field on the wire). IDs provisional until #288.
+- **Blockers:** —
+- **Decisions made during execution:** D-51 (enemy roster IDs; HP-based phase tint). Bosses have no map sprite (fixed encounters).
+- **Downstream implications:** #288: reconcile pack enemy IDs with `enemy_art.json` and the spec (its AC). #326: fold `docs/art/specs/enemies.md` into the inventory (groups `sheet_<id>`). #329: generate from the spec, drop `"placeholder"` on replaced entries. #113: name the enemy in the room view and the combatant view. #301: no new sound needs.
+- **Next exact action:** None: closed.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0288.md, ISSUE-0292.md; the documents in §C
 
 ### Upstream change notices
@@ -196,4 +196,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-26 | Spec-first run (D-51): placeholders, mapping, enemies spec, arena and pack wiring; validated without Docker. |
