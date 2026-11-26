@@ -191,23 +191,23 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/109-p6-nar-02`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/3 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #103 open, #104 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #103, #104 are open. Do not create a branch.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0103.md, ISSUE-0104.md; the documents in §C
+- **Status:** DONE
+- **Started:** 2026-11-26
+- **Branch:** `feature/109-canto1-narrative`
+- **PR:** see the closing comment on #109 (squash merge of the PR that carries this §M)
+- **Last verified commit:** branch head (see the final report), rebased on origin/master 600f53e
+- **Merged commit:** the squash merge of that PR into master (SHA in the closing comment on #109)
+- **Work completed:** All Canto I narrative text as ID-keyed data in `content/cantos/canto_01/narrative/` (format `luna-narrative-v1`): prologue dialogues A–D, merchant, whisper, villagers and the other prologue scenes (17), Sanctuary scenes (6), Ruins and Tidecaves set pieces, ending and Canto II hook (12), keeper line sets (6 keepers, 64 lines), boss stage text (4 bosses, 18), recruit barks (4 Temperaments × calm/uneasy/distressed/fraying/breaking, 120), readables (13, incl. `torn_page`), journal (XVII scenes 1–6 canon + 6 Canto entries), loading lore tips (16), region events (4), curios (10), quests (6, 24 steps), Canto flags (14), speakers (18). 543 strings in EN and VI, added to `game/i18n/canto1.{en,vi}.json`. New validator `scripts/ci/validate_narrative.py` (+ unit tests), run by validate_local step 3e. Beat checklist and spec self-review: `docs/canon/CANTO_I_NARRATIVE_CHECKLIST.md`.
+- **Files changed:** content/cantos/canto_01/narrative/*.json (14 new); content/cantos/canto_01/README.md (strings rule); game/i18n/canto1.en.json, canto1.vi.json (new; #289 adds item strings to the same tables); scripts/ci/validate_narrative.py, test_validate_narrative.py (new); scripts/ci/validate_local.py (step 3e); docs/canon/CANTO_I_NARRATIVE_CHECKLIST.md (new); this §M.
+- **Tests run and results:** `python scripts/ci/validate_narrative.py`: 251 IDs, 543 strings, 0 errors. `python -m unittest discover -s scripts/ci -p test_*.py`: 48 OK. `python scripts/ci/validate_strings.py`: 1160 IDs in 3 packs, 0 errors. `python scripts/ci/validate_packs.py`: 0 errors. `python scripts/ci/check_links.py`: 0 broken. `python scripts/ci/check_art_specs.py`: 0 errors. Godot `--script res://tests/i18n_test.gd`: PASS (686 strings in boxes; canto1 strings load). Trial merge with origin/feature/106-prologue-sanctuary-layout and origin/feature/289-canto1-items-lore (tables regenerated over #289's): validate_narrative 0 errors (triggers.json dialogue/scene/readable refs and FLAG_* resolve), validate_strings 0 errors, validate_packs 0 errors. Full validate_local not run (brief).
+- **AC status:** 4/4 verified locally: (1) every dialogue/quest/readable/flag ID referenced in content resolves: validate_narrative `ref`/`flag` + test_validate_narrative seeded cases; (2) every string exists in EN and VI: validate_narrative `string` + validate_strings parity; (3) every planned beat present: validate_narrative `beat` (B01–B31 read from CANTO_I_PLAN.md) + checklist §2; (4) self-review recorded against the spec checklist: checklist §3, owner review batched at #116 (§4 lists additions and canon changes).
+- **Final interfaces and contracts:** Narrative files `{"format": "luna-narrative-v1", "note", <records>}`. Record IDs: dialogues `canto1:prologue_*` (prologue, the IDs triggers.json uses) and `canto1:dlg_*` (others), keepers `canto1:dlg_keeper_<name>` with `sets[{context, requires?, lines[]}]`, bark sets `canto1:barks_<temperament>_<tier>`, `canto1:boss_<enemy>` (`enemy`, `lines{intro, tell, phase2, defeat, calm?, stilled?}`), readables `canto1:torn_page` and `canto1:read_*`, `canto1:journal_*`, `canto1:tip_NN`, `canto1:event_*` (`modifiers`, name/board/town), `canto1:curio_*` (`region`, name/look/good/bad), `canto1:quest_*` with steps `canto1:quest_<q>_<step>` (`done_when` FLAG), speakers `canto1:spk_*` (`runtime_name`, `enemy`). Dialogue line: `{speaker, expression?, text}` or `{choices[{text, then?}]}`; `requires`/`emits` hold FLAG_* names; dialogue only requests flags (R-6). Flags: `FLAG_*` names, prologue ones in triggers.json (#106; narrative/flags.json lists them only while triggers.json is absent), Canto ones in narrative/flags.json. Strings: `canto1:<area>.<name>` with areas dlg, keeper, bark, read, journal, boss, tip, quest, event, curio, speaker in game/i18n/canto1.<locale>.json. Validator codes: format, ref, flag, string, table, orphan, enum, beat.
+- **Known limitations / remaining work:** No runtime player for the data yet (dialogue UI and wiring are #113/#300; OQ-41 default Dialogue Manager not adopted here: the data is engine-neutral JSON the runtime can import). Box fitting of dialogue lines is not checked (11 of 543 VI strings exceed 1.35 × EN). Trigger IDs in `trigger` fields are labels (T01–T15), not references. Lines for party members use runtime names. When #106 merges, regenerate or drop the 10 prologue FLAG_* entries from narrative/flags.json (harmless duplicates otherwise). When #289 merges, `game/i18n/canto1.*.json` conflicts add/add: resolve by the union of both `strings` objects (no shared keys).
+- **Blockers:** —
+- **Decisions made during execution:** (proposed for a D-row) Narrative data format `luna-narrative-v1` as above; Canto strings live in game/i18n/canto1.<locale>.json rather than a pack `strings/` folder (one table per pack, shared with #289; coordinator ruling); flags use the `FLAG_*` names of triggers.json; non-canon additions to Dialogues B, C, D and the merchant, and three typo fixes in XVII VI (checklist §4), all for owner review at #116.
+- **Downstream implications:** #113/#300: play dialogues by ID (lines, choices, expressions D-47), show keeper sets by context and flag, barks by Temperament and stress tier, boss text in the combat log, readables, journal, tips (after `requires`). #106: triggers already reference prologue_* and torn_page; prologue_gear, prologue_julian_downed, prologue_corridor, prologue_hall and prologue_named have no trigger yet. #288: boss_lines reference canto1:root_mother, moonwatch_beast, tide_eye_matriarch, tidewarden; speaker miner references canto1:dust_drowned_miner. #111: events name modifier types only. #291/#110: the later FLAG_* (ruins_open … canto_complete) must be set by rules/levels. #301: one sound need, a whisper cue for the shard voice (B13, B29).
+- **Next exact action:** none (DONE)
+- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; docs/canon/CANTO_I_NARRATIVE_CHECKLIST.md; ISSUE-0103.md, ISSUE-0287.md
 
 ### Upstream change notices
 
@@ -217,4 +217,5 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-26 | Narrative data, EN/VI tables, validator, checklist; aligned IDs, flags and tables with #106 and #289. IN REVIEW. |
+| 2026-11-27 | Orchestrator: rebased on 6158c42 (canto1 tables merged as a union with #289; 10 prologue flags now defined only in #106's triggers.json), D-58, full validate_local, PR, merge. |

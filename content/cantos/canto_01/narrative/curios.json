@@ -1,0 +1,116 @@
+{
+ "format": "luna-narrative-v1",
+ "note": "Room curios: name, what the player sees, and the good and bad outcome text. Outcome rules belong to the rules and level issues.",
+ "curios": [
+  {
+   "id": "canto1:curio_bone_altar",
+   "region": "ruins",
+   "beats": [
+    "B17"
+   ],
+   "name": "canto1:curio.bone_altar.name",
+   "look": "canto1:curio.bone_altar.look",
+   "good": "canto1:curio.bone_altar.good",
+   "bad": "canto1:curio.bone_altar.bad"
+  },
+  {
+   "id": "canto1:curio_soldier_pack",
+   "region": "ruins",
+   "beats": [
+    "B17"
+   ],
+   "name": "canto1:curio.soldier_pack.name",
+   "look": "canto1:curio.soldier_pack.look",
+   "good": "canto1:curio.soldier_pack.good",
+   "bad": "canto1:curio.soldier_pack.bad"
+  },
+  {
+   "id": "canto1:curio_cold_lantern",
+   "region": "ruins",
+   "beats": [
+    "B19"
+   ],
+   "name": "canto1:curio.cold_lantern.name",
+   "look": "canto1:curio.cold_lantern.look",
+   "good": "canto1:curio.cold_lantern.good",
+   "bad": "canto1:curio.cold_lantern.bad"
+  },
+  {
+   "id": "canto1:curio_rubble_crack",
+   "region": "ruins",
+   "beats": [
+    "B17"
+   ],
+   "name": "canto1:curio.rubble_crack.name",
+   "look": "canto1:curio.rubble_crack.look",
+   "good": "canto1:curio.rubble_crack.good",
+   "bad": "canto1:curio.rubble_crack.bad"
+  },
+  {
+   "id": "canto1:curio_faded_mural",
+   "region": "ruins",
+   "beats": [
+    "B21"
+   ],
+   "name": "canto1:curio.faded_mural.name",
+   "look": "canto1:curio.faded_mural.look",
+   "good": "canto1:curio.faded_mural.good",
+   "bad": "canto1:curio.faded_mural.bad"
+  },
+  {
+   "id": "canto1:curio_glowing_pool",
+   "region": "tidecaves",
+   "beats": [
+    "B24"
+   ],
+   "name": "canto1:curio.glowing_pool.name",
+   "look": "canto1:curio.glowing_pool.look",
+   "good": "canto1:curio.glowing_pool.good",
+   "bad": "canto1:curio.glowing_pool.bad"
+  },
+  {
+   "id": "canto1:curio_diver_line",
+   "region": "tidecaves",
+   "beats": [
+    "B24"
+   ],
+   "name": "canto1:curio.diver_line.name",
+   "look": "canto1:curio.diver_line.look",
+   "good": "canto1:curio.diver_line.good",
+   "bad": "canto1:curio.diver_line.bad"
+  },
+  {
+   "id": "canto1:curio_tide_charm",
+   "region": "tidecaves",
+   "beats": [
+    "B25"
+   ],
+   "name": "canto1:curio.tide_charm.name",
+   "look": "canto1:curio.tide_charm.look",
+   "good": "canto1:curio.tide_charm.good",
+   "bad": "canto1:curio.tide_charm.bad"
+  },
+  {
+   "id": "canto1:curio_shell_heap",
+   "region": "tidecaves",
+   "beats": [
+    "B24"
+   ],
+   "name": "canto1:curio.shell_heap.name",
+   "look": "canto1:curio.shell_heap.look",
+   "good": "canto1:curio.shell_heap.good",
+   "bad": "canto1:curio.shell_heap.bad"
+  },
+  {
+   "id": "canto1:curio_miner_lamp",
+   "region": "tidecaves",
+   "beats": [
+    "B25"
+   ],
+   "name": "canto1:curio.miner_lamp.name",
+   "look": "canto1:curio.miner_lamp.look",
+   "good": "canto1:curio.miner_lamp.good",
+   "bad": "canto1:curio.miner_lamp.bad"
+  }
+ ]
+}

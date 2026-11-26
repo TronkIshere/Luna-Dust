@@ -1,0 +1,58 @@
+{
+ "format": "luna-narrative-v1",
+ "note": "Region and live events (planning page, Live hooks). modifiers name the vocabulary types; numbers are #111's.",
+ "events": [
+  {
+   "id": "canto1:event_spring_tide",
+   "beats": [
+    "B24"
+   ],
+   "modifiers": [
+    "hazard_on",
+    "enemy_family_weight"
+   ],
+   "name": "canto1:event.spring_tide.name",
+   "board": "canto1:event.spring_tide.board",
+   "town": "canto1:event.spring_tide.town"
+  },
+  {
+   "id": "canto1:event_waning_night",
+   "beats": [
+    "B05",
+    "B17"
+   ],
+   "modifiers": [
+    "light_decay_mult",
+    "enemy_family_weight"
+   ],
+   "name": "canto1:event.waning_night.name",
+   "board": "canto1:event.waning_night.board",
+   "town": "canto1:event.waning_night.town"
+  },
+  {
+   "id": "canto1:event_ruins_surge",
+   "beats": [
+    "B17",
+    "B19"
+   ],
+   "modifiers": [
+    "stress_per_room_add",
+    "reward_mult"
+   ],
+   "name": "canto1:event.ruins_surge.name",
+   "board": "canto1:event.ruins_surge.board",
+   "town": "canto1:event.ruins_surge.town"
+  },
+  {
+   "id": "canto1:event_visitor",
+   "beats": [
+    "B16",
+    "B30"
+   ],
+   "modifiers": [],
+   "name": "canto1:event.visitor.name",
+   "board": "canto1:event.visitor.board",
+   "town": "canto1:event.visitor.town"
+  }
+ ]
+}

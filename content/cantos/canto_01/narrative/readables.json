@@ -1,0 +1,113 @@
+{
+ "format": "luna-narrative-v1",
+ "note": "Readable texts found in the world. ITM_010 (the torn page) is a readable, not an item (D-48).",
+ "readables": [
+  {
+   "id": "canto1:torn_page",
+   "beats": [
+    "B09"
+   ],
+   "title": "canto1:read.torn_page.title",
+   "body": "canto1:read.torn_page.body"
+  },
+  {
+   "id": "canto1:read_hill_stone",
+   "beats": [
+    "B12"
+   ],
+   "title": "canto1:read.hill_stone.title",
+   "body": "canto1:read.hill_stone.body"
+  },
+  {
+   "id": "canto1:read_contract_board",
+   "beats": [
+    "B16"
+   ],
+   "title": "canto1:read.contract_board.title",
+   "body": "canto1:read.contract_board.body"
+  },
+  {
+   "id": "canto1:read_ruins_inscription",
+   "beats": [
+    "B17"
+   ],
+   "title": "canto1:read.ruins_inscription.title",
+   "body": "canto1:read.ruins_inscription.body"
+  },
+  {
+   "id": "canto1:read_memorial_wall",
+   "beats": [
+    "B18"
+   ],
+   "title": "canto1:read.memorial_wall.title",
+   "body": "canto1:read.memorial_wall.body"
+  },
+  {
+   "id": "canto1:read_lamp_plaque",
+   "beats": [
+    "B19"
+   ],
+   "title": "canto1:read.lamp_plaque.title",
+   "body": "canto1:read.lamp_plaque.body"
+  },
+  {
+   "id": "canto1:read_moon_dial",
+   "beats": [
+    "B21"
+   ],
+   "title": "canto1:read.moon_dial.title",
+   "body": "canto1:read.moon_dial.body"
+  },
+  {
+   "id": "canto1:read_moonwatch_carving",
+   "beats": [
+    "B22"
+   ],
+   "title": "canto1:read.moonwatch_carving.title",
+   "body": "canto1:read.moonwatch_carving.body"
+  },
+  {
+   "id": "canto1:read_chapel_notice",
+   "beats": [
+    "B23",
+    "B31"
+   ],
+   "title": "canto1:read.chapel_notice.title",
+   "body": "canto1:read.chapel_notice.body"
+  },
+  {
+   "id": "canto1:read_tide_carving",
+   "beats": [
+    "B24"
+   ],
+   "title": "canto1:read.tide_carving.title",
+   "body": "canto1:read.tide_carving.body"
+  },
+  {
+   "id": "canto1:read_shift_tally",
+   "beats": [
+    "B25"
+   ],
+   "title": "canto1:read.shift_tally.title",
+   "body": "canto1:read.shift_tally.body"
+  },
+  {
+   "id": "canto1:read_niche_mark",
+   "beats": [
+    "B29"
+   ],
+   "title": "canto1:read.niche_mark.title",
+   "body": "canto1:read.niche_mark.body",
+   "requires": "FLAG_NICHE_FOUND"
+  },
+  {
+   "id": "canto1:read_defaced_carving",
+   "beats": [
+    "B31"
+   ],
+   "title": "canto1:read.defaced_carving.title",
+   "body": "canto1:read.defaced_carving.body",
+   "requires": "FLAG_NICHE_FOUND"
+  }
+ ]
+}

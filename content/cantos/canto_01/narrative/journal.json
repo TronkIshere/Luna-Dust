@@ -1,0 +1,118 @@
+{
+ "format": "luna-narrative-v1",
+ "note": "The Awakened's journal. Scenes 1-6 are Lore Bible XVII (canon); the rest are Canto I entries.",
+ "journal": [
+  {
+   "id": "canto1:journal_scene_1",
+   "beats": [
+    "B01"
+   ],
+   "title": "canto1:journal.scene_1.title",
+   "body": "canto1:journal.scene_1.body",
+   "requires": "FLAG_WOKE"
+  },
+  {
+   "id": "canto1:journal_scene_2",
+   "beats": [
+    "B01",
+    "B03"
+   ],
+   "title": "canto1:journal.scene_2.title",
+   "body": "canto1:journal.scene_2.body",
+   "requires": "FLAG_WOKE"
+  },
+  {
+   "id": "canto1:journal_scene_3",
+   "beats": [
+    "B04"
+   ],
+   "title": "canto1:journal.scene_3.title",
+   "body": "canto1:journal.scene_3.body",
+   "requires": "FLAG_GEAR"
+  },
+  {
+   "id": "canto1:journal_scene_4",
+   "beats": [
+    "B05",
+    "B11"
+   ],
+   "title": "canto1:journal.scene_4.title",
+   "body": "canto1:journal.scene_4.body",
+   "requires": "FLAG_MET_PAIR"
+  },
+  {
+   "id": "canto1:journal_scene_5",
+   "beats": [
+    "B12",
+    "B13"
+   ],
+   "title": "canto1:journal.scene_5.title",
+   "body": "canto1:journal.scene_5.body",
+   "requires": "FLAG_MERCHANT"
+  },
+  {
+   "id": "canto1:journal_scene_6",
+   "beats": [
+    "B14",
+    "B15"
+   ],
+   "title": "canto1:journal.scene_6.title",
+   "body": "canto1:journal.scene_6.body",
+   "requires": "FLAG_FIRE_LIT"
+  },
+  {
+   "id": "canto1:journal_oath",
+   "beats": [
+    "B11"
+   ],
+   "title": "canto1:journal.oath.title",
+   "body": "canto1:journal.oath.body",
+   "requires": "FLAG_B3_DONE"
+  },
+  {
+   "id": "canto1:journal_root_mother",
+   "beats": [
+    "B20"
+   ],
+   "title": "canto1:journal.root_mother.title",
+   "body": "canto1:journal.root_mother.body",
+   "requires": "FLAG_ROOT_MOTHER_DOWN"
+  },
+  {
+   "id": "canto1:journal_moonwatch",
+   "beats": [
+    "B22"
+   ],
+   "title": "canto1:journal.moonwatch.title",
+   "body": "canto1:journal.moonwatch.body",
+   "requires": "FLAG_MOONWATCH_DOWN"
+  },
+  {
+   "id": "canto1:journal_matriarch",
+   "beats": [
+    "B26"
+   ],
+   "title": "canto1:journal.matriarch.title",
+   "body": "canto1:journal.matriarch.body",
+   "requires": "FLAG_MATRIARCH_DOWN"
+  },
+  {
+   "id": "canto1:journal_tidewarden",
+   "beats": [
+    "B28"
+   ],
+   "title": "canto1:journal.tidewarden.title",
+   "body": "canto1:journal.tidewarden.body",
+   "requires": "FLAG_TIDEWARDEN_DOWN"
+  },
+  {
+   "id": "canto1:journal_niche",
+   "beats": [
+    "B29"
+   ],
+   "title": "canto1:journal.niche.title",
+   "body": "canto1:journal.niche.body",
+   "requires": "FLAG_NICHE_FOUND"
+  }
+ ]
+}

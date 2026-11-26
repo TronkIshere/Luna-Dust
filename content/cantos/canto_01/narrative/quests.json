@@ -1,0 +1,185 @@
+{
+ "format": "luna-narrative-v1",
+ "note": "Quest steps in order. done_when: the flag that completes the step. template: filled per corpse at runtime (%s = the dead recruit).",
+ "quests": [
+  {
+   "id": "canto1:quest_prologue",
+   "beats": [
+    "B01",
+    "B15"
+   ],
+   "title": "canto1:quest.prologue.title",
+   "steps": [
+    {
+     "id": "canto1:quest_prologue_wake",
+     "text": "canto1:quest.prologue.wake",
+     "done_when": "FLAG_WOKE"
+    },
+    {
+     "id": "canto1:quest_prologue_gear",
+     "text": "canto1:quest.prologue.gear",
+     "done_when": "FLAG_GEAR"
+    },
+    {
+     "id": "canto1:quest_prologue_smoke",
+     "text": "canto1:quest.prologue.smoke",
+     "done_when": "FLAG_MET_PAIR"
+    },
+    {
+     "id": "canto1:quest_prologue_wall",
+     "text": "canto1:quest.prologue.wall",
+     "done_when": "FLAG_B1_DONE"
+    },
+    {
+     "id": "canto1:quest_prologue_shrine",
+     "text": "canto1:quest.prologue.shrine",
+     "done_when": "FLAG_B2_DONE"
+    },
+    {
+     "id": "canto1:quest_prologue_hatch",
+     "text": "canto1:quest.prologue.hatch",
+     "done_when": "FLAG_SHARD"
+    },
+    {
+     "id": "canto1:quest_prologue_corridor",
+     "text": "canto1:quest.prologue.corridor",
+     "done_when": "FLAG_B3_DONE"
+    },
+    {
+     "id": "canto1:quest_prologue_hill",
+     "text": "canto1:quest.prologue.hill",
+     "done_when": "FLAG_MERCHANT"
+    },
+    {
+     "id": "canto1:quest_prologue_fire",
+     "text": "canto1:quest.prologue.fire",
+     "done_when": "FLAG_FIRE_LIT"
+    },
+    {
+     "id": "canto1:quest_prologue_name",
+     "text": "canto1:quest.prologue.name",
+     "done_when": "FLAG_GUILD_NAMED"
+    }
+   ]
+  },
+  {
+   "id": "canto1:quest_debt",
+   "beats": [
+    "B16",
+    "B18"
+   ],
+   "title": "canto1:quest.debt.title",
+   "steps": [
+    {
+     "id": "canto1:quest_debt_contract",
+     "text": "canto1:quest.debt.contract",
+     "done_when": "FLAG_RUINS_OPEN"
+    },
+    {
+     "id": "canto1:quest_debt_shards",
+     "text": "canto1:quest.debt.shards",
+     "done_when": "FLAG_RUINS_EXTRACTED"
+    },
+    {
+     "id": "canto1:quest_debt_settle",
+     "text": "canto1:quest.debt.settle",
+     "done_when": "FLAG_DEBT_PAID",
+     "optional": true
+    }
+   ]
+  },
+  {
+   "id": "canto1:quest_ruins",
+   "beats": [
+    "B17",
+    "B22"
+   ],
+   "title": "canto1:quest.ruins.title",
+   "steps": [
+    {
+     "id": "canto1:quest_ruins_well",
+     "text": "canto1:quest.ruins.well",
+     "done_when": "FLAG_ROOT_MOTHER_DOWN"
+    },
+    {
+     "id": "canto1:quest_ruins_temple",
+     "text": "canto1:quest.ruins.temple",
+     "done_when": "FLAG_MOONWATCH_FOUND"
+    },
+    {
+     "id": "canto1:quest_ruins_beast",
+     "text": "canto1:quest.ruins.beast",
+     "done_when": "FLAG_MOONWATCH_DOWN"
+    }
+   ]
+  },
+  {
+   "id": "canto1:quest_tidecaves",
+   "beats": [
+    "B23",
+    "B28"
+   ],
+   "title": "canto1:quest.tidecaves.title",
+   "steps": [
+    {
+     "id": "canto1:quest_tidecaves_contract",
+     "text": "canto1:quest.tidecaves.contract",
+     "done_when": "FLAG_TIDECAVES_OPEN"
+    },
+    {
+     "id": "canto1:quest_tidecaves_pool",
+     "text": "canto1:quest.tidecaves.pool",
+     "done_when": "FLAG_MATRIARCH_DOWN"
+    },
+    {
+     "id": "canto1:quest_tidecaves_grotto",
+     "text": "canto1:quest.tidecaves.grotto",
+     "done_when": "FLAG_GROTTO_REACHED"
+    },
+    {
+     "id": "canto1:quest_tidecaves_warden",
+     "text": "canto1:quest.tidecaves.warden",
+     "done_when": "FLAG_TIDEWARDEN_DOWN"
+    }
+   ]
+  },
+  {
+   "id": "canto1:quest_ending",
+   "beats": [
+    "B29",
+    "B31"
+   ],
+   "title": "canto1:quest.ending.title",
+   "steps": [
+    {
+     "id": "canto1:quest_ending_niche",
+     "text": "canto1:quest.ending.niche",
+     "done_when": "FLAG_NICHE_FOUND"
+    },
+    {
+     "id": "canto1:quest_ending_home",
+     "text": "canto1:quest.ending.home",
+     "done_when": "FLAG_CANTO_COMPLETE"
+    }
+   ]
+  },
+  {
+   "id": "canto1:quest_recovery",
+   "beats": [
+    "B18"
+   ],
+   "title": "canto1:quest.recovery.title",
+   "template": true,
+   "steps": [
+    {
+     "id": "canto1:quest_recovery_reach",
+     "text": "canto1:quest.recovery.reach"
+    },
+    {
+     "id": "canto1:quest_recovery_return",
+     "text": "canto1:quest.recovery.return"
+    }
+   ]
+  }
+ ]
+}

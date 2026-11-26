@@ -1,0 +1,60 @@
+{
+ "format": "luna-narrative-v1",
+ "note": "Boss stage text: intro, the phase-change tell, phase 2, and the end. Bosses do not speak; this is narration shown in the combat log.",
+ "boss_lines": [
+  {
+   "id": "canto1:boss_root_mother",
+   "enemy": "canto1:root_mother",
+   "beats": [
+    "B20"
+   ],
+   "lines": {
+    "intro": "canto1:boss.root_mother.intro",
+    "tell": "canto1:boss.root_mother.tell",
+    "phase2": "canto1:boss.root_mother.phase2",
+    "defeat": "canto1:boss.root_mother.defeat"
+   }
+  },
+  {
+   "id": "canto1:boss_moonwatch_beast",
+   "enemy": "canto1:moonwatch_beast",
+   "beats": [
+    "B22"
+   ],
+   "lines": {
+    "intro": "canto1:boss.moonwatch_beast.intro",
+    "tell": "canto1:boss.moonwatch_beast.tell",
+    "phase2": "canto1:boss.moonwatch_beast.phase2",
+    "defeat": "canto1:boss.moonwatch_beast.defeat"
+   }
+  },
+  {
+   "id": "canto1:boss_tide_eye_matriarch",
+   "enemy": "canto1:tide_eye_matriarch",
+   "beats": [
+    "B26"
+   ],
+   "lines": {
+    "intro": "canto1:boss.tide_eye_matriarch.intro",
+    "tell": "canto1:boss.tide_eye_matriarch.tell",
+    "phase2": "canto1:boss.tide_eye_matriarch.phase2",
+    "defeat": "canto1:boss.tide_eye_matriarch.defeat"
+   }
+  },
+  {
+   "id": "canto1:boss_tidewarden",
+   "enemy": "canto1:tidewarden",
+   "beats": [
+    "B28"
+   ],
+   "lines": {
+    "intro": "canto1:boss.tidewarden.intro",
+    "tell": "canto1:boss.tidewarden.tell",
+    "phase2": "canto1:boss.tidewarden.phase2",
+    "calm": "canto1:boss.tidewarden.calm",
+    "stilled": "canto1:boss.tidewarden.stilled",
+    "defeat": "canto1:boss.tidewarden.defeat"
+   }
+  }
+ ]
+}

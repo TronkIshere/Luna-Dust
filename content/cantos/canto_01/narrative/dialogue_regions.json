@@ -1,0 +1,360 @@
+{
+ "format": "luna-narrative-v1",
+ "note": "Ancient Ruins and Tidecaves set pieces, the ending (B29) and the Canto II hook (B31).",
+ "dialogues": [
+  {
+   "id": "canto1:dlg_ruins_entry",
+   "beats": [
+    "B17"
+   ],
+   "where": "ruins",
+   "lines": [
+    {
+     "speaker": "canto1:spk_narrator",
+     "text": "canto1:dlg.ruins_entry.01"
+    },
+    {
+     "speaker": "canto1:spk_awakened",
+     "expression": "doubtful",
+     "text": "canto1:dlg.ruins_entry.02"
+    },
+    {
+     "speaker": "canto1:spk_narrator",
+     "text": "canto1:dlg.ruins_entry.03"
+    },
+    {
+     "speaker": "canto1:spk_awakened",
+     "expression": "afraid",
+     "text": "canto1:dlg.ruins_entry.04"
+    }
+   ]
+  },
+  {
+   "id": "canto1:dlg_first_camp",
+   "beats": [
+    "B17"
+   ],
+   "where": "ruins",
+   "lines": [
+    {
+     "speaker": "canto1:spk_awakened",
+     "expression": "steady",
+     "text": "canto1:dlg.first_camp.01"
+    }
+   ]
+  },
+  {
+   "id": "canto1:dlg_lamp_keepers",
+   "beats": [
+    "B19"
+   ],
+   "where": "ruins",
+   "lines": [
+    {
+     "speaker": "canto1:spk_narrator",
+     "text": "canto1:dlg.lamp_keepers.01"
+    },
+    {
+     "speaker": "canto1:spk_awakened",
+     "expression": "strained",
+     "text": "canto1:dlg.lamp_keepers.02"
+    },
+    {
+     "speaker": "canto1:spk_awakened",
+     "expression": "doubtful",
+     "text": "canto1:dlg.lamp_keepers.03"
+    }
+   ]
+  },
+  {
+   "id": "canto1:dlg_ossuary_well",
+   "beats": [
+    "B20"
+   ],
+   "where": "ruins",
+   "lines": [
+    {
+     "speaker": "canto1:spk_narrator",
+     "text": "canto1:dlg.ossuary_well.01"
+    },
+    {
+     "speaker": "canto1:spk_awakened",
+     "expression": "afraid",
+     "text": "canto1:dlg.ossuary_well.02"
+    }
+   ]
+  },
+  {
+   "id": "canto1:dlg_moonwatch_temple",
+   "beats": [
+    "B21"
+   ],
+   "where": "ruins",
+   "lines": [
+    {
+     "speaker": "canto1:spk_narrator",
+     "text": "canto1:dlg.moonwatch_temple.01"
+    },
+    {
+     "speaker": "canto1:spk_awakened",
+     "expression": "surprised",
+     "text": "canto1:dlg.moonwatch_temple.02"
+    },
+    {
+     "speaker": "canto1:spk_dustreader",
+     "text": "canto1:dlg.moonwatch_temple.03"
+    },
+    {
+     "speaker": "canto1:spk_awakened",
+     "expression": "steady",
+     "text": "canto1:dlg.moonwatch_temple.04"
+    }
+   ],
+   "emits": [
+    "FLAG_MOONWATCH_FOUND"
+   ]
+  },
+  {
+   "id": "canto1:dlg_moonwatch_after",
+   "beats": [
+    "B22"
+   ],
+   "where": "ruins",
+   "requires": [
+    "FLAG_MOONWATCH_DOWN"
+   ],
+   "lines": [
+    {
+     "speaker": "canto1:spk_narrator",
+     "text": "canto1:dlg.moonwatch_after.01"
+    },
+    {
+     "speaker": "canto1:spk_narrator",
+     "text": "canto1:dlg.moonwatch_after.02"
+    },
+    {
+     "speaker": "canto1:spk_awakened",
+     "expression": "doubtful",
+     "text": "canto1:dlg.moonwatch_after.03"
+    }
+   ]
+  },
+  {
+   "id": "canto1:dlg_tidecaves_entry",
+   "beats": [
+    "B24"
+   ],
+   "where": "tidecaves",
+   "lines": [
+    {
+     "speaker": "canto1:spk_narrator",
+     "text": "canto1:dlg.tidecaves_entry.01"
+    },
+    {
+     "speaker": "canto1:spk_narrator",
+     "text": "canto1:dlg.tidecaves_entry.02"
+    },
+    {
+     "speaker": "canto1:spk_awakened",
+     "expression": "doubtful",
+     "text": "canto1:dlg.tidecaves_entry.03"
+    }
+   ]
+  },
+  {
+   "id": "canto1:dlg_tidecaves_deep",
+   "beats": [
+    "B25"
+   ],
+   "where": "tidecaves",
+   "lines": [
+    {
+     "speaker": "canto1:spk_narrator",
+     "text": "canto1:dlg.tidecaves_deep.01"
+    },
+    {
+     "speaker": "canto1:spk_awakened",
+     "expression": "afraid",
+     "text": "canto1:dlg.tidecaves_deep.02"
+    },
+    {
+     "speaker": "canto1:spk_narrator",
+     "text": "canto1:dlg.tidecaves_deep.03"
+    },
+    {
+     "speaker": "canto1:spk_miner",
+     "text": "canto1:dlg.tidecaves_deep.04"
+    },
+    {
+     "speaker": "canto1:spk_miner",
+     "text": "canto1:dlg.tidecaves_deep.05"
+    }
+   ]
+  },
+  {
+   "id": "canto1:dlg_tide_pool",
+   "beats": [
+    "B26"
+   ],
+   "where": "tidecaves",
+   "lines": [
+    {
+     "speaker": "canto1:spk_narrator",
+     "text": "canto1:dlg.tide_pool.01"
+    },
+    {
+     "speaker": "canto1:spk_awakened",
+     "expression": "strained",
+     "text": "canto1:dlg.tide_pool.02"
+    }
+   ]
+  },
+  {
+   "id": "canto1:dlg_grotto_approach",
+   "beats": [
+    "B27"
+   ],
+   "where": "tidecaves",
+   "lines": [
+    {
+     "speaker": "canto1:spk_narrator",
+     "text": "canto1:dlg.grotto_approach.01"
+    },
+    {
+     "speaker": "canto1:spk_awakened",
+     "expression": "surprised",
+     "text": "canto1:dlg.grotto_approach.02"
+    },
+    {
+     "speaker": "canto1:spk_awakened",
+     "expression": "strained",
+     "text": "canto1:dlg.grotto_approach.03"
+    }
+   ],
+   "emits": [
+    "FLAG_GROTTO_REACHED"
+   ]
+  },
+  {
+   "id": "canto1:dlg_ending",
+   "beats": [
+    "B29"
+   ],
+   "where": "tidecaves",
+   "requires": [
+    "FLAG_TIDEWARDEN_DOWN"
+   ],
+   "lines": [
+    {
+     "speaker": "canto1:spk_narrator",
+     "text": "canto1:dlg.ending.01"
+    },
+    {
+     "speaker": "canto1:spk_narrator",
+     "text": "canto1:dlg.ending.02"
+    },
+    {
+     "speaker": "canto1:spk_narrator",
+     "text": "canto1:dlg.ending.03"
+    },
+    {
+     "speaker": "canto1:spk_awakened",
+     "expression": "surprised",
+     "text": "canto1:dlg.ending.04"
+    },
+    {
+     "speaker": "canto1:spk_narrator",
+     "text": "canto1:dlg.ending.05"
+    },
+    {
+     "speaker": "canto1:spk_awakened",
+     "expression": "doubtful",
+     "text": "canto1:dlg.ending.06"
+    },
+    {
+     "speaker": "canto1:spk_awakened",
+     "expression": "afraid",
+     "text": "canto1:dlg.ending.07"
+    },
+    {
+     "speaker": "canto1:spk_awakened",
+     "expression": "steady",
+     "text": "canto1:dlg.ending.08"
+    },
+    {
+     "speaker": "canto1:spk_party",
+     "text": "canto1:dlg.ending.09"
+    },
+    {
+     "speaker": "canto1:spk_awakened",
+     "expression": "steady",
+     "text": "canto1:dlg.ending.10"
+    },
+    {
+     "speaker": "canto1:spk_narrator",
+     "text": "canto1:dlg.ending.11"
+    },
+    {
+     "speaker": "canto1:spk_voice",
+     "text": "canto1:dlg.voice.remember"
+    },
+    {
+     "speaker": "canto1:spk_awakened",
+     "expression": "afraid",
+     "text": "canto1:dlg.ending.12"
+    },
+    {
+     "speaker": "canto1:spk_narrator",
+     "text": "canto1:dlg.ending.13"
+    },
+    {
+     "speaker": "canto1:spk_awakened",
+     "expression": "steady",
+     "text": "canto1:dlg.ending.14"
+    }
+   ],
+   "emits": [
+    "FLAG_NICHE_FOUND"
+   ]
+  },
+  {
+   "id": "canto1:dlg_hook",
+   "beats": [
+    "B31"
+   ],
+   "where": "tidecaves",
+   "requires": [
+    "FLAG_NICHE_FOUND"
+   ],
+   "lines": [
+    {
+     "speaker": "canto1:spk_narrator",
+     "text": "canto1:dlg.hook.01"
+    },
+    {
+     "speaker": "canto1:spk_dustreader",
+     "text": "canto1:dlg.hook.02"
+    },
+    {
+     "speaker": "canto1:spk_awakened",
+     "expression": "doubtful",
+     "text": "canto1:dlg.hook.03"
+    },
+    {
+     "speaker": "canto1:spk_julian",
+     "expression": "doubtful",
+     "text": "canto1:dlg.hook.04"
+    },
+    {
+     "speaker": "canto1:spk_julian",
+     "expression": "steady",
+     "text": "canto1:dlg.hook.05"
+    },
+    {
+     "speaker": "canto1:spk_narrator",
+     "text": "canto1:dlg.hook.06"
+    }
+   ]
+  }
+ ]
+}
