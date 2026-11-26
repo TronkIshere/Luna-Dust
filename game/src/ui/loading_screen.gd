@@ -6,7 +6,6 @@ extends Control
 
 signal finished(resource: Resource)
 
-const ART := "res://assets/art/frontend/"
 const TIPS := ["ui.loading.tip_1", "ui.loading.tip_2", "ui.loading.tip_3", "ui.loading.tip_4", "ui.loading.tip_5", "ui.loading.tip_6"]
 const TIP_SECONDS := 6.0
 const LOADING_DUST := preload("res://src/ui/loading_dust.gdshader")
@@ -15,7 +14,7 @@ var region := "ruins"
 var path := ""                    # the resource being loaded with ResourceLoader's threads, if any
 var progress := 0.0               # 0..1, what the vial shows
 var history: Array[float] = []    # every progress value shown (tests check it never runs backwards)
-var bar := TextureProgressBar.new()
+var bar := ProgressBar.new()
 var tip := Label.new()
 var _tip_index := 0
 var _tip_time := 0.0
@@ -58,7 +57,7 @@ func _ready() -> void:
 	art.centered = false
 	art.scale = Vector2(0.5, 0.5)
 	var replacement := PhaseArt.texture("loading", region)
-	art.texture = replacement if replacement != null else load(ART + "loading/%s.png" % region)
+	art.texture = replacement if replacement != null else PhaseArt.texture("loading", "ruins")
 	art.texture_filter = DetailLayer.filter_for(get_tree())
 	add_child(art)
 	tip.position = Vector2(16, 294)
@@ -66,11 +65,10 @@ func _ready() -> void:
 	tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	tip.text = TIPS[0]
 	add_child(tip)
-	bar.texture_under = load(ART + "loading/vial_under.png")
-	bar.texture_progress = load(ART + "loading/vial_fill.png")
-	bar.texture_over = load(ART + "loading/vial_over.png")
 	bar.max_value = 1.0
 	bar.step = 0.0
+	bar.show_percentage = false
+	bar.size = Vector2(160, 8)
 	bar.position = Vector2(240, 330)
 	add_child(bar)
 	_mount_slanted_vial()

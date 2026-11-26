@@ -921,5 +921,102 @@
       "art/ref/phase65/source/props-ruins.png"
     ],
     "sha256": "b8cb063d5cc20dcfa1b538c7988584ba91df318e495f05794dcf812a120423f4"
+  },
+  {
+    "source": "awake-prologue.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Luna Dust original medieval gothic comic pixel game asset, transparent RGBA, no labels or scenery. Match provided reference. A young tired medieval traveler, loose dark shirt, weathered simple brown boots, messy dark brown hair covers eyes. Thin shoulders, old right shoulder guard. On empty transparent background no bed or shadows. Side facing right. EXACT THREE columns and TWO rows of 6 consecutive poses: lying on left side, stirring with shoulder raised, sitting, kneeling on one leg, rising, standing up exhausted. Same anatomy and gear; first pose low and last pose full height.",
+    "references": [
+      "art/ref/phase65/source/story-guests.png"
+    ],
+    "sha256": "53427eaa0252f5f84ee1479e42799b02cefe77a9300a2f0dcb24aa19107b1b80"
+  },
+  {
+    "source": "story-expressions.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Luna Dust original gothic pixel art pixel-comic expressions, true transparent alpha, 2 columns exactly by 4 equal rows. One isolated even shoulder-up bust per cell, generous spacing no text. Same costume and identity in each pair, neutral palette, clean ink edge, no glow. Left column startled, right column doubtful, using only shoulders brows and tilt while keeping covered eyes hidden. Rows top to bottom: 1 The Awakened with shaggy brown hair across brow and only a damaged right pauldron. 2 Julian youthful soldier in heavy aged plate, no helmet, round shield strap. 3 Alice young traveler, hair tied back, plain blouse, no armor or veil. 4 Dust Merchant older stooped male with shadowed olive wide hat and stained scarf. Use supplied references as strict design anchors.",
+    "references": [
+      "art/ref/phase65/source/portraits-crew-2.png",
+      "art/ref/phase65/source/npc-correction.png"
+    ],
+    "sha256": "16679249e9975886049683933c1b5598d5007b761866c3adaa7d9110892a443a"
+  },
+  {
+    "source": "title-brand-new.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Luna Dust original gothic medieval pixel comic game UI asset sheet, isolated elements on actual transparent background, no added labels or text unless explicitly in the wordmark cell, neutral charcoal-teal ink outline and physically restrained antique bronze. Match the supplied references. Exactly 2 equal columns by 2 equal rows. Upper-left cell contains a new elegant compact raster wordmark set as exactly two words LUNA DUST on one line, original hand-carved Gothic lettering crisp and wide, slightly narrow letter widths with distinguishable word gap, no other words or elements. Upper-right contains sparse set of five isolated small floating blue-green dust crystal shards at different scales, for a distant sky parallax, spread but stay within cell. Lower-left contains thin halo/dust motes in drift around empty center, muted cyan, no lettering. Lower-right contains narrow low cluster of loose tiny moon dust particles dispersed. Solely transparent alpha behind silhouettes, no borders, label grid or marks beyond the wordmark itself.",
+    "references": [
+      "art/ref/phase65/source/phase-emblem.png"
+    ],
+    "sha256": "a897994b492849f0f13492f567fc6571f906ed03f9e9e0530ae8377c86a6819b"
+  },
+  {
+    "source": "ui-final-controls.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Luna Dust original gothic medieval pixel comic game UI asset sheet, isolated elements on actual transparent background, no added labels or text unless explicitly in the wordmark cell, neutral charcoal-teal ink outline and physically restrained antique bronze. Match the supplied references. Exactly 4 columns and 2 rows of isolated independently centered UI parts. First row: large empty rectangular dialog panel with header band but no text, low wide interactive list row base empty, empty unchecked square bronze checkbox frame, same checkbox filled with a bright teal angled check mark. Second row: small southwest-angled medieval mouse arrow points to upper left, small dark metal inventory container with lid closed, empty fog-dark square for a status icon backing, pale raised border sliver.",
+    "references": [
+      "art/ref/phase65/source/ui-components-2.png"
+    ],
+    "sha256": "d9d5f02827b7aca344918e89ba4f65944fb193ee661ce75037f4e9ea95946959"
+  },
+  {
+    "source": "ui-status-rarity.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Luna Dust original gothic medieval pixel comic game UI asset sheet, isolated elements on actual transparent background, no added labels or text unless explicitly in the wordmark cell, neutral charcoal-teal ink outline and physically restrained antique bronze. Match the supplied references. Exactly 4 columns and 3 rows of isolated independent glyphs. Row 1: red angular blood drop, purple crystal, pale gold spiral, bronze reticle. Row 2: light grey split sword silhouette, old gold closed eyelid, teal shield, open grimacing mouth. Row 3: common round silver dot, muted gold diamond, rare grey-blue 4point star, golden story sparkle. Every glyph outlined in near black with high contrast light tips. Shapes must read at 12px.",
+    "references": [
+      "art/ref/phase65/source/fx-ritual.png"
+    ],
+    "sha256": "ab4eb886996928de8af378147a83ce5b404e330a8d614678d4d25819ef1852a8"
+  },
+  {
+    "source": "walk-child.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Luna Dust original medieval gothic comic pixel game asset, transparent RGBA, no labels or scenery. Match provided reference. Small shy child in faded brown shawl and old boots, small cloth satchel, no visible eyes. Same age and posture across all poses. Exactly FOUR columns by TWO rows, each cell contains one full independent sprite with wide gutters. Three-quarter top-down world camera, 35 degrees down. Top row: two opposing steps facing south toward camera, then two opposing steps facing east right. Bottom row: two opposing steps facing north with back visible, then two opposing steps facing west left. Do not mirror anatomical equipment. Same height and build.",
+    "references": [
+      "art/ref/phase65/source/town-npcs.png"
+    ],
+    "sha256": "a1c2d359bafe275e0e80df96944317f345881be659ca2da6443753ccc2a98f8a"
+  },
+  {
+    "source": "walk-merchant.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Luna Dust original medieval gothic comic pixel game asset, transparent RGBA, no labels or scenery. Match provided reference. Older merchant male with saffron-olive broad hat shading eyes, ledger slung at left and lantern on walking pole in right, stately stooped pace. Exactly FOUR columns by TWO rows, each cell contains one full independent sprite with wide gutters. Three-quarter top-down world camera, 35 degrees down. Top row: two opposing steps facing south toward camera, then two opposing steps facing east right. Bottom row: two opposing steps facing north with back visible, then two opposing steps facing west left. Do not mirror anatomical equipment. Same height and build.",
+    "references": [
+      "art/ref/phase65/source/npc-correction.png"
+    ],
+    "sha256": "89af874e2ca25c0f18e52f2bcc45114e3d3907aa66876dba6ad2b01395d2662e"
+  },
+  {
+    "source": "walk-old_woman.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Luna Dust original medieval gothic comic pixel game asset, transparent RGBA, no labels or scenery. Match provided reference. Old village woman in thin grey cloak with trailing dark hood, worn cloth, aged bowed build, string of beads in book-grip at waist. Exactly FOUR columns by TWO rows, each cell contains one full independent sprite with wide gutters. Three-quarter top-down world camera, 35 degrees down. Top row: two opposing steps facing south toward camera, then two opposing steps facing east right. Bottom row: two opposing steps facing north with back visible, then two opposing steps facing west left. Do not mirror anatomical equipment. Same height and build.",
+    "references": [
+      "art/ref/phase65/source/town-npcs.png"
+    ],
+    "sha256": "9addc95ea2f022c9f31f89ef7afa05a350d4e6f0ee18fbb01dc2bb14bb657763"
   }
 ]

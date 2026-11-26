@@ -257,11 +257,10 @@ func _build_area(size: Vector2) -> void:
 func _avatar(account: String, labelled: bool) -> AnimatedSprite2D:
 	var avatar := AnimatedSprite2D.new()
 	var role: String = AVATARS[int(account) % AVATARS.size()]
-	var sheet := CharacterArt.frames(role, false)
-	var generated := sheet != null and sheet.has_animation(&"walk_S")
-	avatar.sprite_frames = sheet if generated else PlaceholderArt.character_map_frames(role)
+	var sheet := PlaceholderArt.character_map_frames(role)
+	avatar.sprite_frames = sheet
 	avatar.centered = true
-	if generated:
+	if sheet != null and sheet.has_animation(&"walk_S"):
 		avatar.offset = Vector2(0, -26 if sheet == CharacterArt.KNIGHT_MAP else -22)
 		avatar.scale = Vector2.ONE * CharacterArt.MAP_SCALE
 	else:

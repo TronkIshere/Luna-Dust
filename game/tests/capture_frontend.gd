@@ -74,16 +74,21 @@ func _title() -> void:
 func _logo() -> void:
 	var viewport := _viewport(Vector2i(640, 360))
 	_rect(viewport, Vector2(640, 360), Color("#121212"))
-	var icon: Texture2D = load(ART + "logo_icon.png")
-	var full: Image = (load(ART + "logo.png") as Texture2D).get_image()
-	full.resize(64, 44, Image.INTERPOLATE_LANCZOS)
+	var icon := PhaseArt.texture("title", "icon")
+	var full := Image.create_empty(64, 64, false, Image.FORMAT_RGBA8)
+	var emblem := icon.get_image()
+	emblem.resize(40, 40, Image.INTERPOLATE_NEAREST)
+	var wordmark := PhaseArt.texture("title", "wordmark").get_image()
+	wordmark.resize(64, 20, Image.INTERPOLATE_NEAREST)
+	full.blit_rect(emblem, Rect2i(0, 0, 40, 40), Vector2i(12, 2))
+	full.blit_rect(wordmark, Rect2i(0, 0, 64, 20), Vector2i(0, 44))
 	var reduced := ImageTexture.create_from_image(full)
 	_tex(viewport, icon, Vector2(16, 16), 1)
 	_tex(viewport, icon, Vector2(96, 16), 4)
 	_tex(viewport, reduced, Vector2(16, 300), 1)
 	_tex(viewport, reduced, Vector2(368, 16), 4)
-	_text(viewport, "logo_icon.png 64x64 (1x, x4)", Vector2(96, 276))
-	_text(viewport, "logo.png reduced to 64 px wide (1x, x4)", Vector2(368, 200))
+	_text(viewport, "Launcher emblem (1x, x4)", Vector2(96, 276))
+	_text(viewport, "Emblem and wordmark (1x, x4)", Vector2(368, 276))
 	await _save(viewport, "logo_64.png", 2)
 
 
@@ -115,11 +120,18 @@ func _kit() -> void:
 		for i in STATES.size():
 			_tex(viewport, _frame(strip, i, row[1]), Vector2(92 + i * 64 + 22, y), 1)
 		y += row[1].y + 3
-	for path in ["ui/status_icons.png", "ui/status_icons_cb.png", "ui/rarity.png"]:
-		var sheet: Texture2D = load(ART + path)
-		_text(viewport, path.get_file().get_basename(), Vector2(4, y - 1))
-		_tex(viewport, sheet, Vector2(92, y), 1)
-		y += sheet.get_height() + 3
+	var glyphs := ["bleed", "blight", "stun", "mark", "weaken", "blind", "guard", "taunt"]
+	for row in [["Statuses", "status", glyphs], ["Accessible", "status_cb", glyphs],
+			["Rarity", "status", ["common", "uncommon", "rare", "story"]]]:
+		_text(viewport, row[0], Vector2(4, y - 1))
+		for i in row[2].size():
+			var marker := Sprite2D.new()
+			marker.centered = false
+			marker.texture = PhaseArt.texture(row[1], row[2][i])
+			marker.position = Vector2(92 + i * 15, y)
+			marker.scale = Vector2(0.5, 0.5)
+			viewport.add_child(marker)
+		y += 15
 	# live controls with the theme: a focused button, a disabled one, a selector, a toggle, a slider, tabs and a list
 	var live := HBoxContainer.new()
 	live.theme = theme
@@ -156,18 +168,12 @@ func _kit() -> void:
 ## One loading screen at the detail layer: the illustration above a 72 world px strip holding the dust vial (shown
 ## here at 2x, as world-tier art sits on the detail layer) at a sample fill.
 func _loading(region: String) -> void:
-	var viewport := _viewport(Vector2i(1280, 720))
-	_rect(viewport, Vector2(1280, 720), Color("#121212"))
-	_tex(viewport, load(ART + "loading/%s.png" % region), Vector2.ZERO, 1)
-	var bar := TextureProgressBar.new()
-	bar.texture_under = load(ART + "loading/vial_under.png")
-	bar.texture_progress = load(ART + "loading/vial_fill.png")
-	bar.texture_over = load(ART + "loading/vial_over.png")
-	bar.value = {"ruins": 35.0, "tidecaves": 70.0, "sanctuary": 100.0}[region]
-	bar.scale = Vector2(2, 2)
-	bar.position = Vector2(480, 640)
-	viewport.add_child(bar)
-	await _save(viewport, "loading_%s.png" % region)
+	var viewport := _viewport(Vector2i(640, 360))
+	var screen := LoadingScreen.new()
+	screen.region = region
+	viewport.add_child(screen)
+	screen._show({"ruins": 0.35, "tidecaves": 0.7, "sanctuary": 1.0}[region])
+	await _save(viewport, "loading_%s.png" % region, 2)
 
 
 func _frame(strip: Texture2D, index: int, size: Vector2i) -> AtlasTexture:

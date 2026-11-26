@@ -21,7 +21,7 @@ def batch(path: PurePosixPath) -> str:
     if parts[:4] != ("game", "assets", "art", "phase65"):
         return "/".join(parts[:-1])
     kind, name = parts[4], parts[5]
-    if kind in {"party", "enemies"}:
+    if kind in {"party", "enemies", "recruits"}:
         actor = re.sub(r"_(map|marker|combat)$", "", path.stem)
         return "sheet_" + actor
     if kind == "portraits":
@@ -32,7 +32,7 @@ def batch(path: PurePosixPath) -> str:
     if kind == "tiles":
         return "kit_" + path.stem
     return {
-        "npcs": "lineup_town", "skills": "icons_skills", "items": "icons_items", "fx": "fx_library",
+        "npcs": "lineup_town", "story": "sheet_awakened", "skills": "icons_skills", "items": "icons_items", "fx": "fx_library",
         "vfx": "fx_library", "status": "ui_kit", "controls": "ui_kit", "props": "kit_props",
         "prop_states": "kit_prop_states", "overlays": "kit_damage", "title": "title",
         "loading": "vial" if path.stem.startswith("vial_") else "loading_plates",

@@ -4,7 +4,6 @@ extends SceneTree
 ## Writes characters_main.png, characters_recruits.png and characters_npcs.png (each rendered x2), and
 ## portraits_main.png and portraits_recruits.png (#296: every expression strip at its 2x-density art size).
 
-const ART := "res://assets/art/characters/"
 const MAIN := ["awakened", "knight", "rogue", "barber", "dustreader", "priestess", "julian", "alice"]
 const RECRUITS := ["knight_r1", "knight_r2", "rogue_r1", "rogue_r2", "barber_r1", "barber_r2", "dustreader_r1", "dustreader_r2",
 	"priestess_r1", "priestess_r2"]
@@ -36,11 +35,12 @@ func _pairs(ids: Array, file: String) -> void:
 	var viewport := _viewport(Vector2i(maxi(640, ids.size() * 84 + 8), 360))
 	for i in ids.size():
 		var x := 8 + i * 84
-		_frame(viewport, ART + ids[i] + "_rig.png", 0, Vector2i(80, 160), Vector2(x, 20), 1)
-		# exploration idle frames of the 7-column sheet: down (x2), right and up (x1)
-		_frame(viewport, ART + ids[i] + "_map.png", 0, Vector2i(32, 48), Vector2(x, 190), 2)
-		_frame(viewport, ART + ids[i] + "_map.png", 14, Vector2i(32, 48), Vector2(x + 16, 290), 1)
-		_frame(viewport, ART + ids[i] + "_map.png", 21, Vector2i(32, 48), Vector2(x + 48, 290), 1)
+		var combat := CharacterArt.frames(ids[i], true)
+		var walk := CharacterArt.frames(ids[i], false)
+		_sprite(viewport, combat.get_frame_texture(&"idle", 0), Vector2(x, 20), Vector2(80, 160))
+		_sprite(viewport, walk.get_frame_texture(&"walk_S", 0), Vector2(x, 190), Vector2(64, 96))
+		_sprite(viewport, walk.get_frame_texture(&"walk_E", 0), Vector2(x + 8, 290), Vector2(32, 48))
+		_sprite(viewport, walk.get_frame_texture(&"walk_N", 0), Vector2(x + 40, 290), Vector2(32, 48))
 		_text(viewport, ids[i], Vector2(x, 2))
 	await _save(viewport, file)
 
@@ -50,16 +50,21 @@ func _npcs() -> void:
 	var x := 8
 	for id in ["merchant", "old_woman", "child"]:
 		_text(viewport, id, Vector2(x, 2))
-		for col in 4:
-			_frame(viewport, ART + id + "_map.png", col * 5, Vector2i(32, 48), Vector2(x + (col % 2) * 66, 20 + (col / 2) * 98), 2)
+		var sheet := PhaseArt.frames(id, "town", false)
+		if sheet != null:
+			var moves := [&"walk_S", &"walk_E", &"walk_N", &"walk_W"]
+			for col in 4:
+				_sprite(viewport, sheet.get_frame_texture(moves[col], 0), Vector2(x + (col % 2) * 66, 20 + (col / 2) * 98), Vector2(64, 96))
 		x += 140
 	for i in 5:
 		var id: String = ["corwin", "marta", "ines", "odo", "pell"][i]
 		_text(viewport, id, Vector2(8 + i * 70, 216))
-		_frame(viewport, ART + id + "_map.png", 0, Vector2i(32, 48), Vector2(8 + i * 70, 232), 2)
+		_sprite(viewport, PhaseArt.texture("npcs", id), Vector2(8 + i * 70, 232), Vector2(64, 96))
 	_text(viewport, "awakened wake-up", Vector2(430, 2))
-	for f in 6:
-		_frame(viewport, ART + "awakened_wake.png", f, Vector2i(32, 48), Vector2(430 + (f % 3) * 68, 20 + (f / 3) * 100), 2)
+	var wake := PhaseArt.frames("awakened_wake", "story", false)
+	if wake != null:
+		for f in wake.get_frame_count(&"wake"):
+			_sprite(viewport, wake.get_frame_texture(&"wake", f), Vector2(430 + (f % 3) * 68, 20 + (f / 3) * 100), Vector2(64, 96))
 	await _save(viewport, "characters_npcs.png")
 
 
@@ -70,11 +75,10 @@ func _portraits(ids: Array, file: String) -> void:
 	for i in names.size():
 		_text(viewport, names[i], Vector2(128 + i * 100, 4))
 	for row in ids.size():
-		var sheet: Texture2D = load("res://assets/art/portraits/%s.png" % ids[row])
 		_text(viewport, ids[row], Vector2(8, 60 + row * 100))
-		for f in sheet.get_width() / 96:
-			var column: int = f if ids[row] != "merchant" else [0, 4, 5][f]
-			_frame(viewport, "res://assets/art/portraits/%s.png" % ids[row], f, Vector2i(96, 96), Vector2(128 + column * 100, 24 + row * 100), 1)
+		for i in names.size():
+			var face := PhaseArt.texture("expressions", "%s/%s" % [ids[row], names[i]])
+			_sprite(viewport, face, Vector2(128 + i * 100, 24 + row * 100), Vector2(96, 96))
 	await _save(viewport, file, 1)
 
 
@@ -91,17 +95,14 @@ func _viewport(size: Vector2i) -> SubViewport:
 	return viewport
 
 
-func _frame(parent: Node, path: String, index: int, cell: Vector2i, at: Vector2, scale: int) -> void:
-	var sheet: Texture2D = load(path)
-	var cols := sheet.get_width() / cell.x
-	var atlas := AtlasTexture.new()
-	atlas.atlas = sheet
-	atlas.region = Rect2((index % cols) * cell.x, (index / cols) * cell.y, cell.x, cell.y)
+func _sprite(parent: Node, texture: Texture2D, at: Vector2, box: Vector2) -> void:
+	if texture == null:
+		return
 	var sprite := Sprite2D.new()
 	sprite.centered = false
-	sprite.texture = atlas
+	sprite.texture = texture
 	sprite.position = at
-	sprite.scale = Vector2(scale, scale)
+	sprite.scale = Vector2.ONE * minf(box.x / texture.get_width(), box.y / texture.get_height())
 	parent.add_child(sprite)
 
 

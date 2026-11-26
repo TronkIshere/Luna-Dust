@@ -42,16 +42,20 @@ func _run() -> void:
 		_check(texture != null, "strip %s loads" % strip)
 		if texture:
 			_check(texture.get_size() == Vector2(STRIPS[strip].x * 5, STRIPS[strip].y), "strip %s has 5 state frames" % strip)
-	for path in ["ui/status_icons.png", "ui/status_icons_cb.png"]:
-		var icons: Texture2D = load(ART + path)
-		_check(icons != null and icons.get_size() == Vector2(96, 12), "%s holds 8 icons of 12x12" % path)
-	var rarity: Texture2D = load(ART + "ui/rarity.png")
-	_check(rarity != null and rarity.get_size() == Vector2(32, 8), "rarity glyphs: 4 of 8x8")
-	for path in ["logo.png", "logo_icon.png", "logo/emblem.png", "logo/title.png", "loading/ruins.png", "loading/tidecaves.png",
-			"loading/sanctuary.png", "loading/vial_over.png", "loading/vial_under.png", "loading/vial_fill.png", "title/sky.png",
-			"title/shards.png", "title/aeloria.png", "title/cliff.png", "title/sea.png", "title/dust.png"]:
-		_check(load(ART + path) is Texture2D, "%s is imported" % path)
-	var icon: Texture2D = load(ART + "logo_icon.png")
+	for id: String in ["bleed", "blight", "stun", "mark", "weaken", "blind", "guard", "taunt"]:
+		for set_name: String in ["status", "status_cb"]:
+			var glyph := PhaseArt.texture(set_name, id)
+			_check(glyph != null and glyph.get_size() == Vector2(24, 24), "%s %s is authored at 2×" % [set_name, id])
+	for id: String in ["common", "uncommon", "rare", "story"]:
+		var rarity := PhaseArt.texture("status", id)
+		_check(rarity != null and rarity.get_size() == Vector2(16, 16), "Rarity glyph " + id)
+	for key: String in ["icon", "emblem", "wordmark", "plate", "shards", "sea", "particles"]:
+		_check(PhaseArt.texture("title", key) != null, "Title art " + key)
+	for region in ["ruins", "tidecaves", "sanctuary"]:
+		var plate := PhaseArt.texture("loading", region)
+		_check(plate != null and plate.get_size() == Vector2(1280, 576), "loading plate for %s" % region)
+	_check(PhaseArt.texture("vial", "glass") != null and PhaseArt.texture("vial", "mask") != null, "slanted vial resources")
+	var icon := PhaseArt.texture("title", "icon")
 	_check(icon != null and icon.get_size() == Vector2(64, 64), "the logo icon is 64x64")
 
 	var theme: Theme = load("res://assets/ui/ui_kit_theme.tres")

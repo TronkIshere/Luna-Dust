@@ -1,7 +1,6 @@
 extends SceneTree
 ## #107: every environment asset in spec §5.4 is imported with its layout, and each backdrop composes in 4 tones.
 
-const ENV := "res://assets/art/environment/"
 var failures := 0
 
 
@@ -11,8 +10,10 @@ func _initialize() -> void:
 
 func _run() -> void:
 	for kit in ["cliff", "ruins", "tidecaves", "sanctuary"]:
-		var tiles: Texture2D = load(ENV + "tiles/%s_tiles.png" % kit)
-		check(tiles != null and tiles.get_size() == Vector2(320, 64), "%s kit: 20 tiles of 32x32" % kit)
+		var tiles := PlaceholderArt.kit_tiles(kit)
+		var atlas := tiles.get_source(0) as TileSetAtlasSource if tiles != null else null
+		check(atlas != null and atlas.get_tiles_count() == 20 and atlas.texture_region_size == Vector2i(32, 32),
+			"%s kit: 20 tiles of 32x32" % kit)
 	for set_id in ["cracks", "rubble", "roots", "tide", "soot"]:
 		var overlay := PhaseArt.texture("overlays", set_id)
 		check(overlay != null and overlay.get_size() == Vector2(224, 32)
@@ -26,10 +27,14 @@ func _run() -> void:
 			var texture := PlaceholderArt.prop_texture(name, state)
 			check(texture != null and texture.get_size() == size and (texture.get_width() - 2) % 32 == 0,
 				"prop %s/%s keeps its whole-tile footprint" % [name, state])
-	for mask in ["lantern", "torch", "shaft", "dust_glow"]:
-		check(load(ENV + "light/%s.png" % mask) is Texture2D, "light mask %s" % mask)
-	for fog in ["fog_low", "fog_high"]:
-		check(load(ENV + "fog/%s.png" % fog) is Texture2D, "fog layer %s" % fog)
+	var lamp := SceneLighting.point_light(Color("#8FC7C4"), 0.4)
+	check(lamp.texture is GradientTexture2D and (lamp.texture as GradientTexture2D).fill == GradientTexture2D.FILL_RADIAL,
+		"runtime light has a radial mask")
+	lamp.free()
+	var room := (load("res://scenes/exploration_room.tscn") as PackedScene).instantiate() as ExplorationRoom
+	root.add_child(room)
+	check(room.fog.material is ShaderMaterial, "Exploration draws fog from its layer shader")
+	room.queue_free()
 	var stage := BackdropStage.new()
 	root.add_child(stage)
 	for id: String in BackdropStage.IDS:

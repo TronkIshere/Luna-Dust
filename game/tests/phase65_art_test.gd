@@ -10,6 +10,14 @@ func _initialize() -> void:
 func _run() -> void:
 	check(PhaseArt.table("enemies").size() == 14, "Each Canto I enemy and boss has its own generated combat atlas")
 	check(PhaseArt.table("party").size() == 6, "Six additional party members resolve generated poses")
+	check(PhaseArt.table("recruits").size() == 10, "Each recruit class has two derived variants")
+	for id: String in PhaseArt.table("recruits"):
+		var class_id := id.rsplit("_", true, 1)[0]
+		var walk := CharacterArt.frames(id, false)
+		var combat := CharacterArt.frames(id, true)
+		var original := CharacterArt.frames(class_id, true)
+		check(walk != null and combat != null and original != combat and walk.get_frame_count(&"walk_S") >= 2
+			and PhaseArt.portrait(id, "strained") != null, "Variant resolves its independent sprite and portrait " + id)
 	var items := PhaseArt.table("items")
 	check(PhaseArt.table("skills").size() == 43 and PlaceholderArt.item_ids().size() == 26
 		and PlaceholderArt.item_ids().all(func(id: String) -> bool: return items.has(id.trim_prefix("canto1:"))),

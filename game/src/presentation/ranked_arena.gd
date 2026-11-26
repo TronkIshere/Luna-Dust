@@ -319,7 +319,7 @@ func _update_entry(entry: Dictionary) -> void:
 	if CharacterArt.is_combat_art(sprite):
 		var height := 90.0 * slot_scale * (RUINS_COMBAT_SCALE if not _ruins_stage.is_empty() else 1.0)
 		CharacterArt.place_combat(sprite, height, 34.0)
-	elif PhaseArt.frames(fighter["id"], "enemies" if fighter["side"] == "enemy" else "party", true) == sprite.sprite_frames:
+	elif (PlaceholderArt.enemy_frames(fighter["id"], true) if fighter["side"] == "enemy" else CharacterArt.frames(fighter["id"], true)) == sprite.sprite_frames:
 		var frame_texture := sprite.sprite_frames.get_frame_texture(&"idle", 0)
 		var size := frame_texture.get_size()
 		var height := (110.0 if int(fighter["rank_size"]) == 2 else 67.0)

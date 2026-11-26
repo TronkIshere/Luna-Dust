@@ -253,7 +253,7 @@ func set_map_character(unit_id: String) -> void:
 	_walk_clip = &"walk_S" if full_walk else &"idle"
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if _approved_map else CanvasItem.TEXTURE_FILTER_PARENT_NODE
 	sprite.scale = Vector2.ONE * CharacterArt.MAP_SCALE if _approved_map else Vector2.ONE
-	var d54 := frames in [CharacterArt.KNIGHT_MAP, CharacterArt.AWAKENED_MAP]
+	var d54 := full_walk and frames.get_frame_texture(&"walk_S", 0).get_width() == 64
 	sprite.offset = Vector2(0, -26 if d54 else (-22 if _approved_map else -18))
 	_idle_player()
 

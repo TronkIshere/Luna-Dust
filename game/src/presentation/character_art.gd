@@ -24,6 +24,9 @@ const SKILL_CLIPS := {
 
 
 static func frames(unit_id: String, combat: bool) -> SpriteFrames:
+	var recruit := PhaseArt.frames(unit_id, "recruits", combat)
+	if recruit != null:
+		return recruit
 	var id := unit_id.trim_prefix("canto1:")
 	var role := id.get_slice("_", 0) if id.get_slice("_", 1).is_valid_int() and id.get_slice_count("_") == 2 else id
 	match role:
@@ -43,7 +46,9 @@ static func walk_clip(direction: Vector2, sheet: SpriteFrames = null) -> StringN
 
 
 static func is_combat_art(sprite: AnimatedSprite2D) -> bool:
-	return sprite.sprite_frames in [KNIGHT_COMBAT, AWAKENED_COMBAT]
+	var sheet := sprite.sprite_frames
+	return sheet != null and sheet.has_animation(&"idle") \
+		and sheet.get_frame_count(&"idle") > 0 and sheet.get_frame_texture(&"idle", 0).get_size() == Vector2(256, 256)
 
 
 static func place_combat(sprite: AnimatedSprite2D, height: float, feet_y: float) -> void:

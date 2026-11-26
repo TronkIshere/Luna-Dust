@@ -16,8 +16,8 @@ func _snapshot(players: Array, invitations: Array = [], party: Variant = null) -
 
 func _run() -> void:
 	var frames := PlaceholderArt.character_map_frames("knight")
-	check(frames != null and frames.has_animation(&"idle") and frames.get_frame_count(&"walk_left") > 1
-		and frames.get_frame_texture(&"walk_up", 0).get_size() == Vector2(32, 48), "map walk frames come from the sheet JSON")
+	check(frames == CharacterArt.KNIGHT_MAP and frames.get_frame_count(&"walk_W") == 4
+		and frames.get_frame_texture(&"walk_N", 0).get_size() == Vector2(64, 64), "Shared Sanctuary uses the approved Knight map sheet")
 	check(PlaceholderArt.character_map_frames("canto1:nobody") == null, "a character without a map sheet has no frames")
 	check(PlaceholderArt.sanctuary_tile("sanctuary_floor_0") != null and PlaceholderArt.sanctuary_tile("missing") == null,
 		"Sanctuary floor tiles come from the tile sheet")

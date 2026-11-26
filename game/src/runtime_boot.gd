@@ -21,6 +21,12 @@ var _overlay: Control
 
 func _ready() -> void:
 	GameSettings.apply_all()
+	var cursor := PhaseArt.texture("controls", "cursor")
+	if cursor != null and DisplayServer.get_name() != "headless":
+		var icon := AtlasTexture.new()
+		icon.atlas = cursor
+		icon.region = Rect2(0, 0, 12, 12)
+		Input.set_custom_mouse_cursor(icon, Input.CURSOR_ARROW, Vector2.ONE)
 	DetailLayer.enter(get_tree())
 	$Detail.texture_filter = DetailLayer.filter_for(get_tree())
 	_continue.pressed.connect(_choose.bind("continue"))

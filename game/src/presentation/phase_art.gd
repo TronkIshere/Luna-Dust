@@ -25,7 +25,9 @@ static func unit_id(id: String) -> String:
 	var last := clean.get_slice("_", clean.get_slice_count("_") - 1)
 	if last.is_valid_int():
 		clean = clean.trim_suffix("_" + last)
-	return "barber" if clean == "barber_surgeon" else clean
+	if clean == "barber_surgeon" or clean.begins_with("barber_surgeon_r"):
+		return "barber" + clean.trim_prefix("barber_surgeon")
+	return clean
 
 
 static func frames(id: String, section: String, combat: bool) -> SpriteFrames:
@@ -51,12 +53,15 @@ static func frames(id: String, section: String, combat: bool) -> SpriteFrames:
 	for anim: String in row["animations"]:
 		result.add_animation(anim)
 		result.set_animation_loop(anim, anim.begins_with("idle") or anim.begins_with("walk"))
-		result.set_animation_speed(anim, 6.0)
+		result.set_animation_speed(anim, float(row.get("speeds", {}).get(anim, 6.0)))
+		var durations: Array = row.get("timing", {}).get(anim, [])
+		var position := 0
 		for index: int in row["animations"][anim]:
 			var frame := AtlasTexture.new()
 			frame.atlas = texture
 			frame.region = Rect2(Vector2(index * size.x, 0), Vector2(size))
-			result.add_frame(anim, frame)
+			result.add_frame(anim, frame, float(durations[position]) if position < durations.size() else 1.0)
+			position += 1
 	_sheets[path] = result
 	return result
 

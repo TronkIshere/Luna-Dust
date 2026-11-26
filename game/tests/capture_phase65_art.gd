@@ -8,8 +8,8 @@ func _initialize() -> void:
 
 func _capture() -> void:
 	var args := OS.get_cmdline_user_args()
-	if args.size() != 1 or DisplayServer.get_name() == "headless":
-		push_error("Provide an output directory and use a rendering driver.")
+	if args.is_empty() or args.size() > 2 or DisplayServer.get_name() == "headless":
+		push_error("Provide an output directory and optionally the wire fixtures. Use a rendering driver.")
 		quit(1)
 		return
 	var output := args[0]
@@ -77,6 +77,9 @@ func _capture() -> void:
 			return
 		viewport.remove_child(map)
 		map.queue_free()
+	if args.size() == 2 and not await _rooms(viewport, output, args[1]):
+		quit(4)
+		return
 
 	var loader := LoadingScreen.new()
 	loader.region = "tidecaves"
@@ -90,6 +93,45 @@ func _capture() -> void:
 			return
 	print("Captured 11 arenas, four arena light bands, five authored zones and four loader levels.")
 	quit()
+
+
+func _rooms(viewport: SubViewport, output: String, fixture_path: String) -> bool:
+	var records: Variant = JSON.parse_string(FileAccess.get_file_as_string(fixture_path))
+	if not records is Array:
+		return false
+	var projection := {}
+	for record: Dictionary in records:
+		if record["name"] == "public expedition projection with sixteen pack slots":
+			projection = record["value"]["view"].duplicate(true)
+			break
+	if projection.is_empty():
+		return false
+	var room := (load("res://scenes/exploration_room.tscn") as PackedScene).instantiate() as ExplorationRoom
+	viewport.add_child(room)
+	room.set_physics_process(false)
+	var rooms := {
+		"ruins_a": ["hall", ["west", "east"]],
+		"ruins_b": ["cloister", ["west", "east"]],
+		"ruins_c": ["marker_shrine", ["west", "east"]],
+		"tidecaves_a": ["tidecaves_tunnel", ["west", "east"]],
+		"tidecaves_b": ["tidecaves_pool", ["west", "east"]],
+		"tidecaves_c": ["tidecaves_grotto", ["west", "east"]],
+		"sanctuary_c": ["sanctuary_hall", ["west", "north", "east"]],
+	}
+	for name: String in rooms:
+		room.reset_room()
+		projection["expedition"]["party"][0]["id"] = "knight_1"
+		projection["expedition"]["room_template"] = rooms[name][0]
+		projection["expedition"]["actions"] = ["move"]
+		projection["exits"] = rooms[name][1]
+		if room.present(projection) != OK:
+			return false
+		await RenderingServer.frame_post_draw
+		if _save(viewport, output.path_join("room-" + name + ".png")) != OK:
+			return false
+	viewport.remove_child(room)
+	room.queue_free()
+	return true
 
 
 func _save(viewport: Viewport, filename: String) -> Error:

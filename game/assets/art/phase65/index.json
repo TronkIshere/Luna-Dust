@@ -1550,15 +1550,19 @@
   },
   "status": {
     "stress": "status/stress.png",
-    "blight": "status/blight.png",
-    "bleed": "status/bleed.png",
-    "stun": "status/stun.png",
-    "guard": "status/guard.png",
-    "common": "status/common.png",
-    "uncommon": "status/uncommon.png",
-    "rare": "status/rare.png",
-    "story": "status/story.png",
-    "last_breath": "status/last_breath.png"
+    "blight": "status/glyphs/blight.png",
+    "bleed": "status/glyphs/bleed.png",
+    "stun": "status/glyphs/stun.png",
+    "guard": "status/glyphs/guard.png",
+    "common": "status/glyphs/common.png",
+    "uncommon": "status/glyphs/uncommon.png",
+    "rare": "status/glyphs/rare.png",
+    "story": "status/glyphs/story.png",
+    "last_breath": "status/last_breath.png",
+    "mark": "status/glyphs/mark.png",
+    "weaken": "status/glyphs/weaken.png",
+    "blind": "status/glyphs/blind.png",
+    "taunt": "status/glyphs/taunt.png"
   },
   "loading": {
     "ruins": "loading/ruins.png",
@@ -1568,7 +1572,13 @@
   "title": {
     "plate": "title/plate.png",
     "sea": "title/sea.png",
-    "emblem": "title/emblem.png"
+    "emblem": "title/emblem.png",
+    "wordmark": "title/wordmark.png",
+    "shards": "title/shards.png",
+    "glow": "title/glow.png",
+    "logo_dust": "title/logo_dust.png",
+    "particles": "title/particles.png",
+    "icon": "title/icon.png"
   },
   "controls": {
     "button": "controls/button.png",
@@ -1580,7 +1590,22 @@
     "slider_grabber": "controls/slider_grabber.png",
     "selector_left": "controls/selector_left.png",
     "selector_right": "controls/selector_right.png",
-    "focus_frame": "controls/focus_frame.png"
+    "focus_frame": "controls/focus_frame.png",
+    "dialog": "controls/dialog.png",
+    "list_row": "controls/list_row.png",
+    "toggle_off": "controls/toggle_off.png",
+    "toggle_on": "controls/toggle_on.png",
+    "cursor": "controls/cursor.png"
+  },
+  "status_cb": {
+    "bleed": "status/accessible/bleed.png",
+    "blight": "status/accessible/blight.png",
+    "stun": "status/accessible/stun.png",
+    "mark": "status/accessible/mark.png",
+    "weaken": "status/accessible/weaken.png",
+    "blind": "status/accessible/blind.png",
+    "guard": "status/accessible/guard.png",
+    "taunt": "status/accessible/taunt.png"
   },
   "prop_cells": {
     "barnacle_rock": [
@@ -2134,7 +2159,1372 @@
     "ines/steady": "portraits/expressions/ines/steady.png",
     "ines/strained": "portraits/expressions/ines/strained.png",
     "ines/afraid": "portraits/expressions/ines/afraid.png",
-    "ines/dying": "portraits/expressions/ines/dying.png"
+    "ines/dying": "portraits/expressions/ines/dying.png",
+    "awakened/surprised": "portraits/expressions/awakened/surprised.png",
+    "awakened/doubtful": "portraits/expressions/awakened/doubtful.png",
+    "julian/surprised": "portraits/expressions/julian/surprised.png",
+    "julian/doubtful": "portraits/expressions/julian/doubtful.png",
+    "alice/surprised": "portraits/expressions/alice/surprised.png",
+    "alice/doubtful": "portraits/expressions/alice/doubtful.png",
+    "merchant/surprised": "portraits/expressions/merchant/surprised.png",
+    "merchant/doubtful": "portraits/expressions/merchant/doubtful.png",
+    "knight_r1/steady": "portraits/expressions/knight_r1/steady.png",
+    "knight_r1/strained": "portraits/expressions/knight_r1/strained.png",
+    "knight_r1/afraid": "portraits/expressions/knight_r1/afraid.png",
+    "knight_r1/dying": "portraits/expressions/knight_r1/dying.png",
+    "knight_r2/steady": "portraits/expressions/knight_r2/steady.png",
+    "knight_r2/strained": "portraits/expressions/knight_r2/strained.png",
+    "knight_r2/afraid": "portraits/expressions/knight_r2/afraid.png",
+    "knight_r2/dying": "portraits/expressions/knight_r2/dying.png",
+    "rogue_r1/steady": "portraits/expressions/rogue_r1/steady.png",
+    "rogue_r1/strained": "portraits/expressions/rogue_r1/strained.png",
+    "rogue_r1/afraid": "portraits/expressions/rogue_r1/afraid.png",
+    "rogue_r1/dying": "portraits/expressions/rogue_r1/dying.png",
+    "rogue_r2/steady": "portraits/expressions/rogue_r2/steady.png",
+    "rogue_r2/strained": "portraits/expressions/rogue_r2/strained.png",
+    "rogue_r2/afraid": "portraits/expressions/rogue_r2/afraid.png",
+    "rogue_r2/dying": "portraits/expressions/rogue_r2/dying.png",
+    "barber_r1/steady": "portraits/expressions/barber_r1/steady.png",
+    "barber_r1/strained": "portraits/expressions/barber_r1/strained.png",
+    "barber_r1/afraid": "portraits/expressions/barber_r1/afraid.png",
+    "barber_r1/dying": "portraits/expressions/barber_r1/dying.png",
+    "barber_r2/steady": "portraits/expressions/barber_r2/steady.png",
+    "barber_r2/strained": "portraits/expressions/barber_r2/strained.png",
+    "barber_r2/afraid": "portraits/expressions/barber_r2/afraid.png",
+    "barber_r2/dying": "portraits/expressions/barber_r2/dying.png",
+    "dustreader_r1/steady": "portraits/expressions/dustreader_r1/steady.png",
+    "dustreader_r1/strained": "portraits/expressions/dustreader_r1/strained.png",
+    "dustreader_r1/afraid": "portraits/expressions/dustreader_r1/afraid.png",
+    "dustreader_r1/dying": "portraits/expressions/dustreader_r1/dying.png",
+    "dustreader_r2/steady": "portraits/expressions/dustreader_r2/steady.png",
+    "dustreader_r2/strained": "portraits/expressions/dustreader_r2/strained.png",
+    "dustreader_r2/afraid": "portraits/expressions/dustreader_r2/afraid.png",
+    "dustreader_r2/dying": "portraits/expressions/dustreader_r2/dying.png",
+    "priestess_r1/steady": "portraits/expressions/priestess_r1/steady.png",
+    "priestess_r1/strained": "portraits/expressions/priestess_r1/strained.png",
+    "priestess_r1/afraid": "portraits/expressions/priestess_r1/afraid.png",
+    "priestess_r1/dying": "portraits/expressions/priestess_r1/dying.png",
+    "priestess_r2/steady": "portraits/expressions/priestess_r2/steady.png",
+    "priestess_r2/strained": "portraits/expressions/priestess_r2/strained.png",
+    "priestess_r2/afraid": "portraits/expressions/priestess_r2/afraid.png",
+    "priestess_r2/dying": "portraits/expressions/priestess_r2/dying.png"
+  },
+  "recruits": {
+    "knight_r1": {
+      "map": {
+        "atlas": "recruits/knight_r1_map.png",
+        "cell": [
+          64,
+          64
+        ],
+        "animations": {
+          "walk_S": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "walk_SW": [
+            4,
+            5,
+            6,
+            7
+          ],
+          "walk_W": [
+            8,
+            9,
+            10,
+            11
+          ],
+          "walk_NW": [
+            12,
+            13,
+            14,
+            15
+          ],
+          "walk_N": [
+            16,
+            17,
+            18,
+            19
+          ],
+          "walk_NE": [
+            20,
+            21,
+            22,
+            23
+          ],
+          "walk_E": [
+            24,
+            25,
+            26,
+            27
+          ],
+          "walk_SE": [
+            28,
+            29,
+            30,
+            31
+          ],
+          "idle": [
+            0
+          ]
+        },
+        "timing": {
+          "walk_S": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "walk_SW": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "walk_W": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "walk_NW": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "walk_N": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "walk_NE": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "walk_E": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "walk_SE": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "speeds": {
+          "walk_S": 10.0,
+          "walk_SW": 10.0,
+          "walk_W": 10.0,
+          "walk_NW": 10.0,
+          "walk_N": 10.0,
+          "walk_NE": 10.0,
+          "walk_E": 10.0,
+          "walk_SE": 10.0
+        }
+      },
+      "combat": {
+        "atlas": "recruits/knight_r1_combat.png",
+        "cell": [
+          256,
+          256
+        ],
+        "animations": {
+          "idle": [
+            0,
+            1
+          ],
+          "ready": [
+            2
+          ],
+          "hit": [
+            3
+          ],
+          "dodge": [
+            4
+          ],
+          "guard": [
+            5
+          ],
+          "last_breath": [
+            6
+          ],
+          "victory": [
+            7
+          ],
+          "death": [
+            8,
+            9
+          ],
+          "strike": [
+            10,
+            11,
+            12
+          ],
+          "interpose": [
+            13,
+            14
+          ],
+          "bash": [
+            15,
+            16,
+            17
+          ],
+          "rally": [
+            18,
+            19
+          ],
+          "brace": [
+            20,
+            21
+          ],
+          "oathblade": [
+            22,
+            23,
+            24
+          ]
+        },
+        "timing": {
+          "idle": [
+            1.0,
+            1.0
+          ],
+          "ready": [
+            1.0
+          ],
+          "hit": [
+            1.0
+          ],
+          "dodge": [
+            1.0
+          ],
+          "guard": [
+            1.0
+          ],
+          "last_breath": [
+            1.0
+          ],
+          "victory": [
+            1.0
+          ],
+          "death": [
+            1.0,
+            2.0
+          ],
+          "strike": [
+            20.0,
+            10.0,
+            20.0
+          ],
+          "interpose": [
+            20.0,
+            30.0
+          ],
+          "bash": [
+            20.0,
+            10.0,
+            20.0
+          ],
+          "rally": [
+            20.0,
+            30.0
+          ],
+          "brace": [
+            20.0,
+            30.0
+          ],
+          "oathblade": [
+            20.0,
+            10.0,
+            20.0
+          ]
+        },
+        "speeds": {
+          "idle": 1.6666666666666667,
+          "ready": 2.5,
+          "hit": 2.5,
+          "dodge": 2.5,
+          "guard": 2.5,
+          "last_breath": 2.5,
+          "victory": 2.5,
+          "death": 4.0,
+          "strike": 60.0,
+          "interpose": 60.0,
+          "bash": 60.0,
+          "rally": 60.0,
+          "brace": 60.0,
+          "oathblade": 60.0
+        }
+      }
+    },
+    "knight_r2": {
+      "map": {
+        "atlas": "recruits/knight_r2_map.png",
+        "cell": [
+          64,
+          64
+        ],
+        "animations": {
+          "walk_S": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "walk_SW": [
+            4,
+            5,
+            6,
+            7
+          ],
+          "walk_W": [
+            8,
+            9,
+            10,
+            11
+          ],
+          "walk_NW": [
+            12,
+            13,
+            14,
+            15
+          ],
+          "walk_N": [
+            16,
+            17,
+            18,
+            19
+          ],
+          "walk_NE": [
+            20,
+            21,
+            22,
+            23
+          ],
+          "walk_E": [
+            24,
+            25,
+            26,
+            27
+          ],
+          "walk_SE": [
+            28,
+            29,
+            30,
+            31
+          ],
+          "idle": [
+            0
+          ]
+        },
+        "timing": {
+          "walk_S": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "walk_SW": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "walk_W": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "walk_NW": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "walk_N": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "walk_NE": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "walk_E": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "walk_SE": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "speeds": {
+          "walk_S": 10.0,
+          "walk_SW": 10.0,
+          "walk_W": 10.0,
+          "walk_NW": 10.0,
+          "walk_N": 10.0,
+          "walk_NE": 10.0,
+          "walk_E": 10.0,
+          "walk_SE": 10.0
+        }
+      },
+      "combat": {
+        "atlas": "recruits/knight_r2_combat.png",
+        "cell": [
+          256,
+          256
+        ],
+        "animations": {
+          "idle": [
+            0,
+            1
+          ],
+          "ready": [
+            2
+          ],
+          "hit": [
+            3
+          ],
+          "dodge": [
+            4
+          ],
+          "guard": [
+            5
+          ],
+          "last_breath": [
+            6
+          ],
+          "victory": [
+            7
+          ],
+          "death": [
+            8,
+            9
+          ],
+          "strike": [
+            10,
+            11,
+            12
+          ],
+          "interpose": [
+            13,
+            14
+          ],
+          "bash": [
+            15,
+            16,
+            17
+          ],
+          "rally": [
+            18,
+            19
+          ],
+          "brace": [
+            20,
+            21
+          ],
+          "oathblade": [
+            22,
+            23,
+            24
+          ]
+        },
+        "timing": {
+          "idle": [
+            1.0,
+            1.0
+          ],
+          "ready": [
+            1.0
+          ],
+          "hit": [
+            1.0
+          ],
+          "dodge": [
+            1.0
+          ],
+          "guard": [
+            1.0
+          ],
+          "last_breath": [
+            1.0
+          ],
+          "victory": [
+            1.0
+          ],
+          "death": [
+            1.0,
+            2.0
+          ],
+          "strike": [
+            20.0,
+            10.0,
+            20.0
+          ],
+          "interpose": [
+            20.0,
+            30.0
+          ],
+          "bash": [
+            20.0,
+            10.0,
+            20.0
+          ],
+          "rally": [
+            20.0,
+            30.0
+          ],
+          "brace": [
+            20.0,
+            30.0
+          ],
+          "oathblade": [
+            20.0,
+            10.0,
+            20.0
+          ]
+        },
+        "speeds": {
+          "idle": 1.6666666666666667,
+          "ready": 2.5,
+          "hit": 2.5,
+          "dodge": 2.5,
+          "guard": 2.5,
+          "last_breath": 2.5,
+          "victory": 2.5,
+          "death": 4.0,
+          "strike": 60.0,
+          "interpose": 60.0,
+          "bash": 60.0,
+          "rally": 60.0,
+          "brace": 60.0,
+          "oathblade": 60.0
+        }
+      }
+    },
+    "rogue_r1": {
+      "combat": {
+        "atlas": "recruits/rogue_r1_combat.png",
+        "cell": [
+          128,
+          160
+        ],
+        "animations": {
+          "idle": [
+            0
+          ],
+          "attack": [
+            1,
+            2
+          ],
+          "hit": [
+            3
+          ],
+          "death": [
+            3
+          ],
+          "ready": [
+            0
+          ],
+          "rogue_shiv": [
+            0,
+            4,
+            0
+          ],
+          "rogue_backstab": [
+            0,
+            5,
+            6,
+            0
+          ],
+          "rogue_throw": [
+            0,
+            7,
+            0
+          ],
+          "rogue_fan": [
+            0,
+            8,
+            0
+          ],
+          "rogue_smoke_step": [
+            0,
+            9,
+            0
+          ],
+          "rogue_mark": [
+            0,
+            10,
+            0
+          ]
+        }
+      },
+      "map": {
+        "atlas": "recruits/rogue_r1_map.png",
+        "cell": [
+          32,
+          48
+        ],
+        "animations": {
+          "idle": [
+            0
+          ],
+          "walk_S": [
+            0,
+            1
+          ],
+          "walk_E": [
+            2,
+            3
+          ],
+          "walk_N": [
+            4,
+            5
+          ],
+          "walk_W": [
+            6,
+            7
+          ]
+        }
+      }
+    },
+    "rogue_r2": {
+      "combat": {
+        "atlas": "recruits/rogue_r2_combat.png",
+        "cell": [
+          128,
+          160
+        ],
+        "animations": {
+          "idle": [
+            0
+          ],
+          "attack": [
+            1,
+            2
+          ],
+          "hit": [
+            3
+          ],
+          "death": [
+            3
+          ],
+          "ready": [
+            0
+          ],
+          "rogue_shiv": [
+            0,
+            4,
+            0
+          ],
+          "rogue_backstab": [
+            0,
+            5,
+            6,
+            0
+          ],
+          "rogue_throw": [
+            0,
+            7,
+            0
+          ],
+          "rogue_fan": [
+            0,
+            8,
+            0
+          ],
+          "rogue_smoke_step": [
+            0,
+            9,
+            0
+          ],
+          "rogue_mark": [
+            0,
+            10,
+            0
+          ]
+        }
+      },
+      "map": {
+        "atlas": "recruits/rogue_r2_map.png",
+        "cell": [
+          32,
+          48
+        ],
+        "animations": {
+          "idle": [
+            0
+          ],
+          "walk_S": [
+            0,
+            1
+          ],
+          "walk_E": [
+            2,
+            3
+          ],
+          "walk_N": [
+            4,
+            5
+          ],
+          "walk_W": [
+            6,
+            7
+          ]
+        }
+      }
+    },
+    "barber_r1": {
+      "combat": {
+        "atlas": "recruits/barber_r1_combat.png",
+        "cell": [
+          128,
+          160
+        ],
+        "animations": {
+          "idle": [
+            0
+          ],
+          "attack": [
+            1,
+            2
+          ],
+          "hit": [
+            3
+          ],
+          "death": [
+            3
+          ],
+          "ready": [
+            0
+          ],
+          "barber_bonesaw": [
+            0,
+            4,
+            0
+          ],
+          "barber_field_surgery": [
+            0,
+            5,
+            0
+          ],
+          "barber_tourniquet": [
+            0,
+            6,
+            0
+          ],
+          "barber_leech_jar": [
+            0,
+            7,
+            0
+          ],
+          "barber_bloodletting": [
+            0,
+            8,
+            0
+          ],
+          "barber_laudanum": [
+            0,
+            9,
+            0
+          ],
+          "barber_amputate": [
+            0,
+            10,
+            0
+          ]
+        }
+      },
+      "map": {
+        "atlas": "recruits/barber_r1_map.png",
+        "cell": [
+          32,
+          48
+        ],
+        "animations": {
+          "idle": [
+            0
+          ],
+          "walk_S": [
+            0,
+            1
+          ],
+          "walk_E": [
+            2,
+            3
+          ],
+          "walk_N": [
+            4,
+            5
+          ],
+          "walk_W": [
+            6,
+            7
+          ]
+        }
+      }
+    },
+    "barber_r2": {
+      "combat": {
+        "atlas": "recruits/barber_r2_combat.png",
+        "cell": [
+          128,
+          160
+        ],
+        "animations": {
+          "idle": [
+            0
+          ],
+          "attack": [
+            1,
+            2
+          ],
+          "hit": [
+            3
+          ],
+          "death": [
+            3
+          ],
+          "ready": [
+            0
+          ],
+          "barber_bonesaw": [
+            0,
+            4,
+            0
+          ],
+          "barber_field_surgery": [
+            0,
+            5,
+            0
+          ],
+          "barber_tourniquet": [
+            0,
+            6,
+            0
+          ],
+          "barber_leech_jar": [
+            0,
+            7,
+            0
+          ],
+          "barber_bloodletting": [
+            0,
+            8,
+            0
+          ],
+          "barber_laudanum": [
+            0,
+            9,
+            0
+          ],
+          "barber_amputate": [
+            0,
+            10,
+            0
+          ]
+        }
+      },
+      "map": {
+        "atlas": "recruits/barber_r2_map.png",
+        "cell": [
+          32,
+          48
+        ],
+        "animations": {
+          "idle": [
+            0
+          ],
+          "walk_S": [
+            0,
+            1
+          ],
+          "walk_E": [
+            2,
+            3
+          ],
+          "walk_N": [
+            4,
+            5
+          ],
+          "walk_W": [
+            6,
+            7
+          ]
+        }
+      }
+    },
+    "dustreader_r1": {
+      "combat": {
+        "atlas": "recruits/dustreader_r1_combat.png",
+        "cell": [
+          128,
+          160
+        ],
+        "animations": {
+          "idle": [
+            0
+          ],
+          "attack": [
+            1,
+            2
+          ],
+          "hit": [
+            3
+          ],
+          "death": [
+            3
+          ],
+          "ready": [
+            0
+          ],
+          "dust_pale_bolt": [
+            0,
+            4,
+            0
+          ],
+          "dust_moonsight": [
+            0,
+            5,
+            0
+          ],
+          "dust_silver_seams": [
+            0,
+            6,
+            0
+          ],
+          "dust_weave_wounds": [
+            0,
+            7,
+            0
+          ],
+          "dust_hush": [
+            0,
+            8,
+            0
+          ],
+          "dust_unmaking": [
+            0,
+            9,
+            0
+          ]
+        }
+      },
+      "map": {
+        "atlas": "recruits/dustreader_r1_map.png",
+        "cell": [
+          32,
+          48
+        ],
+        "animations": {
+          "idle": [
+            0
+          ],
+          "walk_S": [
+            0,
+            1
+          ],
+          "walk_E": [
+            2,
+            3
+          ],
+          "walk_N": [
+            4,
+            5
+          ],
+          "walk_W": [
+            6,
+            7
+          ]
+        }
+      }
+    },
+    "dustreader_r2": {
+      "combat": {
+        "atlas": "recruits/dustreader_r2_combat.png",
+        "cell": [
+          128,
+          160
+        ],
+        "animations": {
+          "idle": [
+            0
+          ],
+          "attack": [
+            1,
+            2
+          ],
+          "hit": [
+            3
+          ],
+          "death": [
+            3
+          ],
+          "ready": [
+            0
+          ],
+          "dust_pale_bolt": [
+            0,
+            4,
+            0
+          ],
+          "dust_moonsight": [
+            0,
+            5,
+            0
+          ],
+          "dust_silver_seams": [
+            0,
+            6,
+            0
+          ],
+          "dust_weave_wounds": [
+            0,
+            7,
+            0
+          ],
+          "dust_hush": [
+            0,
+            8,
+            0
+          ],
+          "dust_unmaking": [
+            0,
+            9,
+            0
+          ]
+        }
+      },
+      "map": {
+        "atlas": "recruits/dustreader_r2_map.png",
+        "cell": [
+          32,
+          48
+        ],
+        "animations": {
+          "idle": [
+            0
+          ],
+          "walk_S": [
+            0,
+            1
+          ],
+          "walk_E": [
+            2,
+            3
+          ],
+          "walk_N": [
+            4,
+            5
+          ],
+          "walk_W": [
+            6,
+            7
+          ]
+        }
+      }
+    },
+    "priestess_r1": {
+      "combat": {
+        "atlas": "recruits/priestess_r1_combat.png",
+        "cell": [
+          128,
+          160
+        ],
+        "animations": {
+          "idle": [
+            0
+          ],
+          "attack": [
+            1,
+            2
+          ],
+          "hit": [
+            3
+          ],
+          "death": [
+            3
+          ],
+          "ready": [
+            0
+          ],
+          "priestess_rod_strike": [
+            0,
+            4,
+            0
+          ],
+          "priestess_mending": [
+            0,
+            5,
+            0
+          ],
+          "priestess_prayer": [
+            0,
+            6,
+            0
+          ],
+          "priestess_cleanse_dust": [
+            0,
+            7,
+            0
+          ],
+          "priestess_vigil": [
+            0,
+            8,
+            0
+          ],
+          "priestess_benediction": [
+            0,
+            9,
+            0
+          ]
+        }
+      },
+      "map": {
+        "atlas": "recruits/priestess_r1_map.png",
+        "cell": [
+          32,
+          48
+        ],
+        "animations": {
+          "idle": [
+            0
+          ],
+          "walk_S": [
+            0,
+            1
+          ],
+          "walk_E": [
+            2,
+            3
+          ],
+          "walk_N": [
+            4,
+            5
+          ],
+          "walk_W": [
+            6,
+            7
+          ]
+        }
+      }
+    },
+    "priestess_r2": {
+      "combat": {
+        "atlas": "recruits/priestess_r2_combat.png",
+        "cell": [
+          128,
+          160
+        ],
+        "animations": {
+          "idle": [
+            0
+          ],
+          "attack": [
+            1,
+            2
+          ],
+          "hit": [
+            3
+          ],
+          "death": [
+            3
+          ],
+          "ready": [
+            0
+          ],
+          "priestess_rod_strike": [
+            0,
+            4,
+            0
+          ],
+          "priestess_mending": [
+            0,
+            5,
+            0
+          ],
+          "priestess_prayer": [
+            0,
+            6,
+            0
+          ],
+          "priestess_cleanse_dust": [
+            0,
+            7,
+            0
+          ],
+          "priestess_vigil": [
+            0,
+            8,
+            0
+          ],
+          "priestess_benediction": [
+            0,
+            9,
+            0
+          ]
+        }
+      },
+      "map": {
+        "atlas": "recruits/priestess_r2_map.png",
+        "cell": [
+          32,
+          48
+        ],
+        "animations": {
+          "idle": [
+            0
+          ],
+          "walk_S": [
+            0,
+            1
+          ],
+          "walk_E": [
+            2,
+            3
+          ],
+          "walk_N": [
+            4,
+            5
+          ],
+          "walk_W": [
+            6,
+            7
+          ]
+        }
+      }
+    }
+  },
+  "town": {
+    "merchant": {
+      "map": {
+        "atlas": "npcs/merchant_walk.png",
+        "cell": [
+          32,
+          48
+        ],
+        "animations": {
+          "walk_S": [
+            0,
+            1
+          ],
+          "walk_E": [
+            2,
+            3
+          ],
+          "walk_N": [
+            4,
+            5
+          ],
+          "walk_W": [
+            6,
+            7
+          ],
+          "idle": [
+            0
+          ]
+        }
+      }
+    },
+    "old_woman": {
+      "map": {
+        "atlas": "npcs/old_woman_walk.png",
+        "cell": [
+          32,
+          48
+        ],
+        "animations": {
+          "walk_S": [
+            0,
+            1
+          ],
+          "walk_E": [
+            2,
+            3
+          ],
+          "walk_N": [
+            4,
+            5
+          ],
+          "walk_W": [
+            6,
+            7
+          ],
+          "idle": [
+            0
+          ]
+        }
+      }
+    },
+    "child": {
+      "map": {
+        "atlas": "npcs/child_walk.png",
+        "cell": [
+          32,
+          48
+        ],
+        "animations": {
+          "walk_S": [
+            0,
+            1
+          ],
+          "walk_E": [
+            2,
+            3
+          ],
+          "walk_N": [
+            4,
+            5
+          ],
+          "walk_W": [
+            6,
+            7
+          ],
+          "idle": [
+            0
+          ]
+        }
+      }
+    }
+  },
+  "story": {
+    "awakened_wake": {
+      "map": {
+        "atlas": "story/awakened_wake.png",
+        "cell": [
+          32,
+          48
+        ],
+        "animations": {
+          "wake": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        }
+      }
+    }
   },
   "vial": {
     "glass": "loading/vial_glass.png",

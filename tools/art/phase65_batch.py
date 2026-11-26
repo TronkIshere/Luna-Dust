@@ -417,6 +417,60 @@ def ui() -> None:
                 strip.alpha_composite(quantize(part, pallet), (i * size[0], 0))
             INDEX.setdefault("controls", {})[key] = write(strip, f"controls/{key}", "world_sprite", size)
 
+    finishing_controls = input_image("ui-final-controls")
+    if finishing_controls is not None and (pieces := grid(finishing_controls, 4, 2)) is not None:
+        extra = {"dialog": (0, (32, 32)), "list_row": (1, (32, 14)), "toggle_off": (2, (12, 12)),
+                 "toggle_on": (3, (12, 12)), "cursor": (4, (12, 12))}
+        for name, (position, size) in extra.items():
+            part = pieces[position].resize(size, Image.Resampling.BOX)
+            channels = np.asarray(part).copy()
+            frames = []
+            for light in (1.0, 1.24, 0.8, 1.40, 0.60):
+                pixel = channels.copy()
+                pixel[..., :3] = np.clip(channels[..., :3] * light, 0, 255).astype(np.uint8)
+                frames.append(quantize(Image.fromarray(pixel), PALETTE))
+            palette = colors_used(frames, 16)
+            strip = Image.new("RGBA", (size[0] * 5, size[1]))
+            for i, frame in enumerate(frames):
+                strip.alpha_composite(quantize(frame, palette), (size[0] * i, 0))
+            INDEX["controls"][name] = write(strip, f"controls/{name}", "world_sprite", size)
+
+    glyphs = input_image("ui-status-rarity")
+    if glyphs is not None and (parts := grid(glyphs, 4, 3, min_fraction=0.01)) is not None:
+        names = ["bleed", "blight", "stun", "mark", "weaken", "blind", "guard", "taunt",
+                 "common", "uncommon", "rare", "story"]
+        alternative = ["6F7FB8", "D9A441", "C9B26A", "8FC7C4", "C6C6BA", "AEAEA2", "9A6FB5", "B8862B"]
+        for i, (part, name) in enumerate(zip(parts, names, strict=True)):
+            size = (24, 24) if i < 8 else (16, 16)
+            art = fitted(part, size)
+            palette = colors_used([quantize(art, PALETTE)], 16)
+            art = quantize(art, palette)
+            INDEX["status"][name] = write(art, "status/glyphs/" + name, "detail")
+            if i < 8:
+                glow = tuple(bytes.fromhex(alternative[i]))
+                alts = [tuple(bytes.fromhex(h)) for h in ("060707", "1E1E1E", "727266", "D2D2C6")]
+                colours = np.asarray(art).copy()
+                lightness = np.asarray(art.convert("L"))
+                colours[lightness >= 50, :3] = glow
+                colours[lightness >= 188, :3] = alts[-1]
+                alt = quantize(Image.fromarray(colours), alts + [glow])
+                INDEX.setdefault("status_cb", {})[name] = write(alt, "status/accessible/" + name, "detail")
+
+    wordmark = input_image("title-brand-new")
+    if wordmark is not None and (parts := grid(wordmark, 2, 2)) is not None:
+        for i, (name, size) in enumerate((("wordmark", (360, 112)), ("shards", (1000, 245)),
+                                         ("glow", (200, 180)), ("logo_dust", (240, 120)))):
+            part = fitted(parts[i], size)
+            art = quantize(part, colors_used([quantize(part, PALETTE)], 32))
+            INDEX["title"][name] = write(art, f"title/{name}", "detail")
+        dust = Image.new("RGBA", (24, 6))
+        for k in range(4):
+            grain = fitted(parts[3], (6, 6)).rotate(k * 90)
+            dust.alpha_composite(quantize(grain, PALETTE), (k * 6, 0))
+        INDEX["title"]["particles"] = write(dust, "title/particles", "detail", (6, 6))
+        emblem = Image.open(OUTPUT / INDEX["title"]["emblem"]).convert("RGBA")
+        INDEX["title"]["icon"] = write(emblem.resize((64, 64), Image.Resampling.NEAREST), "title/icon", "detail")
+
 
 def prop_states() -> None:
     geometry = json.loads((SOURCE.parent / "environment_cells.json").read_text(encoding="utf-8"))
@@ -548,6 +602,102 @@ def portrait_expressions() -> None:
                 ink = quantize(art, colors_used([quantize(art, PALETTE)], 32))
                 key = f"{role}/{mood}"
                 INDEX.setdefault("expressions", {})[key] = write(ink, "portraits/expressions/" + key, "detail")
+    story = input_image("story-expressions")
+    if story is not None and (parts := grid(story, 2, 4)) is not None:
+        for row, role in enumerate(("awakened", "julian", "alice", "merchant")):
+            for column, mood in enumerate(("surprised", "doubtful")):
+                art = fitted(parts[row * 2 + column], (132, 132))
+                ink = quantize(art, colors_used([quantize(art, PALETTE)], 32))
+                key = f"{role}/{mood}"
+                INDEX["expressions"][key] = write(ink, "portraits/expressions/" + key, "detail")
+
+
+def knight_atlas(mode: str) -> dict:
+    base = ROOT / "game/assets/art/characters/d54/knight"
+    resource = (base / f"knight_{mode}.tres").read_text(encoding="utf-8")
+    atlas = Image.open(base / f"knight_{mode}-atlas-00.png").convert("RGBA")
+    rects = re.findall(r'\[sub_resource type="AtlasTexture" id="([^"]+)"\]\s+atlas = [^\n]+\s+region = Rect2\((\d+), (\d+), (\d+), (\d+)\)',
+                       resource)
+    frames = []
+    ids = {}
+    for name, x, y, width, height in rects:
+        x, y, width, height = map(int, (x, y, width, height))
+        ids[name] = len(frames)
+        frames.append(atlas.crop((x, y, x + width, y + height)))
+    animations = {}
+    speeds = {}
+    timing = {}
+    for sequence, clip, speed in re.findall(r'"frames": \[(.*?)\],\s*"loop": \w+,\s*"name": &"([^"]+)",\s*"speed": (\d+(?:\.\d+)?)', resource, re.S):
+        records = re.findall(r'"duration": (\d+(?:\.\d+)?),\s*"texture": SubResource\("([^"]+)"\)', sequence)
+        animations[clip] = [ids[name] for _, name in records]
+        timing[clip] = [float(duration) for duration, _ in records]
+        speeds[clip] = float(speed)
+    if mode == "map":
+        animations["idle"] = animations["walk_S"][:1]
+    return {"images": frames, "cell": list(frames[0].size), "animations": animations, "speeds": speeds, "timing": timing}
+
+
+def recruit_variants() -> None:
+    profiles = json.loads((SOURCE.parent / "recruit-variants.json").read_text(encoding="utf-8"))
+    base = {"knight": {mode: knight_atlas(mode) for mode in ("map", "combat")}}
+    base.update(INDEX["party"])
+    for role in ("knight", "rogue", "barber", "dustreader", "priestess"):
+        for suffix, profile in profiles.items():
+            unit = f"{role}_{suffix}"
+            toned = {tuple(bytes.fromhex(before[1:])): tuple(bytes.fromhex(after[1:]))
+                     for before, after in profile["material_switch"].items()}
+            assert set(toned.values()) <= set(PALETTE)
+
+            def vary(frame: Image.Image, footing: int) -> Image.Image:
+                width, height = frame.size
+                pixels = np.asarray(frame).copy()
+                for before, after in toned.items():
+                    mask = (pixels[..., :3] == before).all(axis=-1) & (pixels[..., 3] > 0)
+                    pixels[mask, :3] = after
+                width_scale, lean = profile["width_scale"], profile["lean"]
+                mid = width / 2
+                transform = (1 / width_scale, -lean, mid - mid / width_scale + lean * footing, 0, 1, 0)
+                return Image.fromarray(pixels).transform(frame.size, Image.Transform.AFFINE, transform, Image.Resampling.NEAREST)
+
+            result = {}
+            for mode, master in base[role].items():
+                width, height = master["cell"]
+                originals = master.get("images")
+                if originals is None:
+                    atlas = Image.open(OUTPUT / master["atlas"]).convert("RGBA")
+                    originals = [atlas.crop((x, 0, x + width, height)) for x in range(0, atlas.width, width)]
+                anchor = (58 if mode == "map" else 244) if role == "knight" else round(height * 0.97)
+                variants = [vary(frame, anchor) for frame in originals]
+                palette = colors_used(variants, 16)
+                art = Image.new("RGBA", (width * len(variants), height))
+                for i, frame in enumerate(variants):
+                    art.alpha_composite(quantize(frame, palette), (i * width, 0))
+                output = write(art, f"recruits/{unit}_{mode}", "world_sprite", (width, height))
+                result[mode] = {"atlas": output, "cell": [width, height], "animations": master["animations"]}
+                for key in ("timing", "speeds"):
+                    if key in master:
+                        result[mode][key] = master[key]
+            INDEX.setdefault("recruits", {})[unit] = result
+            for mood in ("steady", "strained", "afraid", "dying"):
+                source = INDEX["expressions"].get(f"{role}/{mood}")
+                if source:
+                    art = vary(Image.open(OUTPUT / source).convert("RGBA"), 112)
+                    art = quantize(art, colors_used([art], 32))
+                    INDEX["expressions"][f"{unit}/{mood}"] = write(art, f"portraits/expressions/{unit}/{mood}", "detail")
+
+
+def story_characters() -> None:
+    for role in ("merchant", "old_woman", "child"):
+        image = input_image(f"walk-{role}")
+        if image is None or (steps := grid(image, 4, 2)) is None:
+            continue
+        directions = {f"walk_{name}": [pos * 2, pos * 2 + 1] for pos, name in enumerate("SENW")}
+        directions["idle"] = [0]
+        INDEX.setdefault("town", {})[role] = {"map": sprite_record(steps, f"npcs/{role}_walk", (32, 48), directions)}
+    image = input_image("awake-prologue")
+    if image is not None and (poses := grid(image, 3, 2)) is not None:
+        INDEX.setdefault("story", {})["awakened_wake"] = {"map": sprite_record(
+            poses, "story/awakened_wake", (32, 48), {"wake": list(range(6))})}
 
 
 def vial() -> None:
@@ -594,6 +744,8 @@ def main() -> None:
     prop_states()
     skill_effects()
     portrait_expressions()
+    recruit_variants()
+    story_characters()
     vial()
     for selected, shade in {"lamp_keeper":"#D9A441", "crystal_sentinel":"#8FC7C4",
          "tide_eye":"#8FC7C4", "tide_eye_matriarch":"#8FC7C4", "tidewarden":"#5E8F8C",

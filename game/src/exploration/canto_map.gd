@@ -78,7 +78,9 @@ func _place_people() -> void:
 		var token := str(anchor.name)
 		var portrait: Texture2D
 		if NPC_ANCHORS.has(token):
-			portrait = PhaseArt.texture("npcs", NPC_ANCHORS[token])
+			var role: String = NPC_ANCHORS[token]
+			var movement := PhaseArt.frames(role, "town", false)
+			portrait = movement.get_frame_texture(&"idle", 0) if movement != null else PhaseArt.texture("npcs", role)
 		elif token in ["julian", "alice"]:
 			var frames := PhaseArt.frames(token, "party", false)
 			if frames != null:

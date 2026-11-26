@@ -293,7 +293,10 @@ func _badge(row: HFlowContainer, unit_id: String, title: String, tint: Color, de
 	label.mouse_filter = Control.MOUSE_FILTER_STOP
 	label.add_theme_color_override("font_color", tint)
 	row.add_child(label)
-	var art := PhaseArt.texture("status", icon_id.trim_prefix("canto1:"))
+	var key := icon_id.trim_prefix("canto1:")
+	var art := PhaseArt.texture("status_cb", key) if GameSettings.value("colorblind_icons") else null
+	if art == null:
+		art = PhaseArt.texture("status", key)
 	if art != null:
 		label.text = "    " + label.text
 		var icon := TextureRect.new()
