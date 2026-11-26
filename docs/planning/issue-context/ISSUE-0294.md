@@ -171,22 +171,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN PROGRESS
+- **Status:** DONE
 - **Started:** 2026-11-26
 - **Branch:** `feature/294-p6-art-03`
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/3 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** none (#293 closed; #105 is a soft dependency under the spec-first ruling, owner 2026-11-26)
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Draw the shared placeholders, write the mapping and `docs/art/specs/skills.md`.
+- **PR:** see the closing comment (opened from `feature/294-p6-art-03`)
+- **Last verified commit:** branch head at PR time (validation below)
+- **Merged commit:** squash merge of that PR into master (SHA in the closing comment)
+- **Work completed:** Shared skill placeholders (D-50): 4 type icons (melee, spell, support, defence) in `skill_icons.png`, 4 VFX strips (`skill_vfx_hit|heal|buff_debuff|status.png`), caster pose = the caster rig "ready" frame (#293, no new art). Mapping of 43 skill IDs to placeholders in `game/assets/art/skills/skill_art.json`. Spec `docs/art/specs/skills.md`: one entry per ID, 17 fields each. `scripts/ci/check_art_specs.py` (+ unit test) in validate_local and CI unittest. `PlaceholderArt` loader; combat HUD skill buttons show the type icon. D-51 recorded.
+- **Files changed:** `art/src/skills/placeholders.px.js`, `art/assets.json` (5 entries, all `"placeholder": true`), `game/assets/art/skills/*`, `game/src/presentation/placeholder_art.gd`, `game/src/ui/combat_hud.gd`, `game/tests/placeholder_art_test.gd`, `scripts/ci/check_art_specs.py`, `scripts/ci/test_check_art_specs.py`, `scripts/ci/validate_local.py`, `docs/art/specs/skills.md`, `docs/OPEN_QUESTIONS_AND_DECISIONS.md` (D-51)
+- **Tests run and results:** `python scripts/ci/validate_local.py` steps without Docker: issue-context, link-checker unit tests, docs links, art assets (258 checked, 0 errors), art specs (43 entries, 0 errors), strings, Java rules, Godot tests and exports: all PASS. Backend/staging and online loop NOT RUN (Docker down; owner accepted, D-51). `placeholder_art_test.gd`: 43/43 PASS checklist lines.
+- **AC status:** 4/4 verified against the provisional roster (spec-first, D-51): AC1 placeholder_art_test checklist 43/43; AC2 check_art_specs 43 entries complete; AC3 validator + spec check pass (CI unittest runs both); AC4 all 5 new entries carry `"placeholder": true`. Re-check AC1/AC2 against the pack when #105 merges.
+- **Final interfaces and contracts:** `skill_art.json`: `{types:[melee,spell,support,defence], skills:{"canto1:<id>":{owner:<rig id>, type, vfx:hit|heal|buff_debuff|status}}}`. `PlaceholderArt.skill_ids()`, `skill_icon(id)` (32x32 AtlasTexture or null), `skill_pose(id)` (80x160, rig frame 2), `skill_vfx(id)` (4x32x32 strip). `check_art_specs.SPECS` rows: (spec, mapping, key, fields); #295 and #297 add their rows.
+- **Known limitations / remaining work:** IDs are provisional until #105 reconciles them. Pose and VFX are resolvable but not yet played by the arena presenter (only the HUD icon is wired); the combat presenter picks them up in #113. Backend tests not run in this PR.
+- **Blockers:** —
+- **Decisions made during execution:** D-51 (owner: spec-first; delegated: 43-skill roster, Priestess Vigil Hymn and Benediction, provisional ranks). Caster pose reuses each rig's ready frame instead of a new drawing. Rogue Mark Prey typed melee (physical, non-magic).
+- **Downstream implications:** #105: reconcile pack skill IDs with `skill_art.json` and the spec (its AC). #326: fold `docs/art/specs/skills.md` into the inventory (groups `icons_skills_<owner>`, `sheet_<owner>`, `fx_*`). #331/#329: generate from the spec, then drop `"placeholder"` on the replaced entries. #113: play pose and VFX in the arena. #301: no new sound needs.
+- **Next exact action:** None: closed.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0105.md, ISSUE-0293.md; the documents in §C
 
 ### Upstream change notices
@@ -197,4 +197,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-26 | Spec-first run (D-51): placeholders, mapping, skills spec, spec check; validated without Docker. |
