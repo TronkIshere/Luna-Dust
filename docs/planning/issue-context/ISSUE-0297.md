@@ -25,7 +25,7 @@ generated: 2026-11-26
 ## B. Purpose and expected outcome
 
 - **Why it exists:** `docs/CANTO_I_PRODUCTION_SPEC.md` §6 lists the first-stage items.
-- **Expected result:** Every first-stage item has a readable icon.
+- **Expected result:** Every first-stage item has an icon that tells items apart, enough to play and test the inventory (placeholder quality).
 - **Contribution to the phase:** Produce the ≈1-hour Canto I on validated pack conventions plus the World Director foundation. The team owns all canonical content. Pre-production after G1 + D-34; pack-dependent work after #102.
 - **Feeds:** [#113](ISSUE-0113.md) `P6-INT-01` (integration/acceptance checkpoint).
 
@@ -55,7 +55,7 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
 | #289 `P6-RL-03` Canto I items and equipment with lore text — 20–25 items, schema lore field, pack validation | Hard dependency | The first item set is playable, tradeable where eligible, and shows its lore. | [ISSUE-0289.md](ISSUE-0289.md) | OPEN |
-| #292 `P6-ART-00` Canto I art bible, pxl toolchain, asset validator and style slice | Hard dependency | A proven pipeline and an approved look before any mass production. | [ISSUE-0292.md](ISSUE-0292.md) | OPEN |
+| #292 `P6-ART-00` Canto I art bible, pxl toolchain, asset validator and style slice | Hard dependency | A proven pipeline and an approved look before any mass production. | [ISSUE-0292.md](ISSUE-0292.md) | CLOSED |
 
 #### #289 `P6-RL-03`
 
@@ -108,10 +108,11 @@ Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the p
 6. **Team-authored content.** Claude must not create canonical story, characters, dialogue, music or final art. Claude may help with integration, validation tooling or checklists only when the content owner asks.
 7. Track delivery against the confirmed budget/plan; run the content validation named in §J.
 8. Issue guidance: Product rulings and the asset plan: `docs/CANTO_I_PRODUCTION_SPEC.md`.
-9. Issue guidance: **Skills:** `/asset-spec`, `pxl-pixel-art`, `/asset-audit` before merge
-10. Issue guidance: Skill rules for this phase: P6 plan §12.
-11. Run the checks in §J and `python scripts/planning/issue_context.py check --issue 297 --offline`. Build/test commands for code are defined by #5 and the phase foundations; record the exact commands you used in §M (do not invent them).
-12. Update §M (work completed, files, tests, AC status, final interfaces, downstream implications), then open the PR: `gh pr create --base master --title "[P6-ART-06] …" --body "Closes #297 …"` with AC evidence; request ≥ 1 review. Do not merge your own unreviewed PR.
+9. Issue guidance: **Skills:** none (D-50: placeholder art is made without skills to save tokens). Use the pxl tool directly: draw each asset once, no polish, no revision loops.
+10. Issue guidance: Placeholder rules (D-50): simple shapes and the existing palette are enough. The asset only has to load, play and let gameplay and flow be tested. Every new manifest entry carries `"placeholder": true`.
+11. Issue guidance: Skill rules for this phase: P6 plan §12.
+12. Run the checks in §J and `python scripts/planning/issue_context.py check --issue 297 --offline`. Build/test commands for code are defined by #5 and the phase foundations; record the exact commands you used in §M (do not invent them).
+13. Update §M (work completed, files, tests, AC status, final interfaces, downstream implications), then open the PR: `gh pr create --base master --title "[P6-ART-06] …" --body "Closes #297 …"` with AC evidence; request ≥ 1 review. Do not merge your own unreviewed PR.
 
 ## H. Files and expected changes
 
@@ -131,6 +132,7 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 |---|---|---|---|---|
 | 1 | Every item in the rules content has an icon (checklist generated from the pack) | Checklist run | Completed checklist attached (who, when, result per item) | Every checklist item passes or has an accepted, recorded exception |
 | 2 | The validator passes in CI | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 3 | Every asset this issue adds carries `"placeholder": true` in `art/assets.json` | Reviewer verification | Evidence link in the issue (PR, run, document or comment) | The reviewer confirms the criterion holds exactly as worded |
 
 ## J. Test and validation strategy
 
@@ -142,12 +144,12 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#289](ISSUE-0289.md) `P6-RL-03` (OPEN), [#292](ISSUE-0292.md) `P6-ART-00` (OPEN)
+- **Hard blockers:** [#289](ISSUE-0289.md) `P6-RL-03` (OPEN), [#292](ISSUE-0292.md) `P6-ART-00` (CLOSED)
 - **Soft dependencies:** none
 - **Can run in parallel with:** —
 - **Integration point:** [#113](ISSUE-0113.md) `P6-INT-01`
-- **Downstream consumers (wait for this issue):** [#113](ISSUE-0113.md) `P6-INT-01`
-- **Readiness at generation:** NOT READY — 2 hard prerequisite(s) open: #289, #292.
+- **Downstream consumers (wait for this issue):** [#113](ISSUE-0113.md) `P6-INT-01`, [#326](ISSUE-0326.md) `P65-ART-01`
+- **Readiness at generation:** NOT READY — 1 hard prerequisite(s) open: #289.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done
@@ -161,7 +163,7 @@ Synchronised from the GitHub issue:
 - [ ] Documentation updated: none
 - [ ] Integration requirements satisfied (see Dependencies → Integration checkpoint)
 - [ ] Issues listed under **Blocks** are notified with a comment when this issue is accepted
-- [ ] Self-check against the spec recorded with captures; owner creative review batched at #116 (D-45, P6 plan §11)
+- [ ] Functional check only (assets load and play in the game); no creative review: these are placeholders replaced in Phase 6.5 (#331)
 - [ ] Context document §M updated with the final state (PR, merged commit, tests, final interfaces, downstream implications): `docs/planning/issue-context/ISSUE-0297.md`
 
 ## M. Execution and handoff state

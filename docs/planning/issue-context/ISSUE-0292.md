@@ -19,7 +19,7 @@ generated: 2026-11-26
 | Workstream | Art |
 | Type | implementation |
 | Estimate | M (≤ 1.5 person-weeks) (provisional until OQ-32) |
-| GitHub state at generation | OPEN |
+| GitHub state at generation | CLOSED |
 | Context document | schema 1 · generated 2026-11-26 (sections A–L) |
 
 ## B. Purpose and expected outcome
@@ -94,7 +94,7 @@ Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the p
 - **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Expected locations (PLANNED, illustrative until the architecture baseline #37):** `game/assets/cantos/canto_NN/`, `content/cantos/canto_NN/`.
 - **Paths named by the issue:**
-  - `docs/ART_BIBLE.md` — PLANNED (not yet created)
+  - `docs/ART_BIBLE.md` — EXISTS
   - `docs/ART_PIPELINE.md` — EXISTS
   - `docs/CANTO_I_PRODUCTION_SPEC.md` — EXISTS
 - **Related tests:** none exist yet unless a prerequisite §M lists them.

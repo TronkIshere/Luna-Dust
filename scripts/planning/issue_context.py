@@ -50,6 +50,8 @@ PHASES = {
            'Java backend as final authority. Platform track (generic) may start after P1; authority track (game-specific) only after G1. IP-3 online loop and IP-4a pack activation/migration.'),
     'P6': ('Canto I Production', 'P6_CANTO_I_PRODUCTION.md',
            'Produce the ≈1-hour Canto I on validated pack conventions plus the World Director foundation. The team owns all canonical content. Pre-production after G1 + D-34; pack-dependent work after #102.'),
+    'P65': ('Refactor Assets', 'P6_5_REFACTOR_ASSETS.md',
+            'Replace every Phase 6 placeholder asset (D-50) with Pixel Lab art (MCP) on one art bible v2, material palette and dynamic lighting. Opens after the P6 asset issues close; runs alongside P6; gate #332 before G2.'),
     'P7': ('Canto I Hardening and Release', 'P7_HARDENING_AND_RELEASE.md',
            'Regression, security, load, ledger sanity, operations, closed beta, release candidate (IP-5) and the G2 launch decision. No new features or content.'),
     'P8': ('Live Operations and Next Canto', 'P8_LIVE_OPERATIONS_AND_NEXT_CANTO.md',
@@ -435,7 +437,7 @@ def invariants_for(v):
         inv.append('Outcomes are reproducible: same seed + commands → identical state hash; visuals never change outcomes.')
     if g == 'BACKEND' or v['phase'] in ('P5', 'P7'):
         inv.append('Effectively-once: retries, duplicates and crash recovery never duplicate effects; no hard deletes of characters, items, Chronicles or ledger rows.')
-    if g in ('CREATIVE',) or v['phase'] in ('P6', 'P8'):
+    if g in ('CREATIVE',) or v['phase'] in ('P6', 'P65', 'P8'):
         inv.append('Canonical content is authored and approved by the team (C-12, D-32).')
     if g == 'DATA' or v['phase'] in ('P5', 'P6', 'P8'):
         inv.append('Released content IDs are never deleted or reused; saves are never invalidated.')
