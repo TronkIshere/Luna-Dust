@@ -1,0 +1,47 @@
+[
+  {
+    "id": "collapsed-corridor",
+    "label": "Hành lang sập",
+    "stage": "ruins_corridor",
+    "combat_end": 0.497,
+    "map_start": 0.506,
+    "floor_start": 0.357,
+    "map_wall": 0.35
+  },
+  {
+    "id": "ruins-shrine",
+    "label": "Điện thờ đổ",
+    "stage": "ruins_shrine",
+    "combat_end": 0.498,
+    "map_start": 0.509,
+    "floor_start": 0.357,
+    "map_wall": 0.31
+  },
+  {
+    "id": "ossuary-well",
+    "label": "Giếng Hài cốt",
+    "stage": "boss_ossuary_well",
+    "combat_end": 0.494,
+    "map_start": 0.503,
+    "floor_start": 0.350,
+    "map_wall": 0.31
+  },
+  {
+    "id": "moonwatch-temple",
+    "label": "Đền Quan Nguyệt",
+    "stage": "boss_moonwatch",
+    "combat_end": 0.496,
+    "map_start": 0.504,
+    "floor_start": 0.411,
+    "map_wall": 0.45
+  },
+  {
+    "id": "prologue-ruin",
+    "label": "Phế tích ven biển",
+    "stage": "prologue_ruin",
+    "combat_end": 0.498,
+    "map_start": 0.506,
+    "floor_start": 0.362,
+    "map_wall": 0.33
+  }
+]
