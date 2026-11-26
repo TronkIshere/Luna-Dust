@@ -364,3 +364,34 @@ Source: `art/src/characters/characters.px.js`. One spec per character (colours, 
 | Skill key frames | — | — | #294 (P6-ART-03), excluded here |
 
 Captures (AC 3): [P6_ART02_characters_main.png](planning/phases/evidence/P6_ART02_characters_main.png), [P6_ART02_characters_recruits.png](planning/phases/evidence/P6_ART02_characters_recruits.png), [P6_ART02_characters_npcs.png](planning/phases/evidence/P6_ART02_characters_npcs.png). Command: `godot --path game --script res://tests/capture_characters.gd -- <dir>`.
+
+## 12. Expression portraits (#296, D-47)
+
+Source: `portrait()` and `face()` in `art/src/characters/characters.px.js`. They use the same character specs as §11, so each portrait matches its sprites. Detail tier, 2× density: 96×96 art px fill the 48×48 world-px slot at the left of the decision bar. Game path: `game/assets/art/portraits/<id>.png`, one strip per character with frame JSON.
+
+| Who | Frames (in order) |
+|---|---|
+| Awakened, Julian, Alice | steady, strained, afraid, dying, surprised, doubtful |
+| Knight, Rogue, Barber-Surgeon, Dustreader, Priestess, and their `_r1` and `_r2` recruits | steady, strained, afraid, dying |
+| Dust merchant | steady, surprised, doubtful |
+
+**Driving states** (D-47): steady (Calm), strained (Uneasy–Distressed), afraid (Fraying or afflicted), dying (Last Breath). Dialogue also uses surprised and doubtful.
+
+**Expression cues:**
+- **steady:** level brows, set mouth.
+- **strained:** furrowed brows, narrowed eyes, grimace, a bead of sweat.
+- **afraid:** brows raised at the centre, wide eyes, open mouth.
+- **dying:** heavy lids, a trickle of blood.
+- **surprised:** high brows, round mouth.
+- **doubtful:** one brow raised, a crooked mouth, eyes to the side.
+
+**Card details kept:**
+- The Awakened's teal eyes never close, and steady shows his lopsided grin.
+- The Rogue shows only eyes and brows above the scarf.
+- The Dustreader squints behind the glowing lens.
+- Julian's eyes stay down except when surprised.
+- The merchant grins, with eyes on the purse.
+
+Checklist (AC 1): all 19 strips are delivered and imported, with 81 expressions in total.
+
+Captures (AC 3): [P6_ART05_portraits_main.png](planning/phases/evidence/P6_ART05_portraits_main.png), [P6_ART05_portraits_recruits.png](planning/phases/evidence/P6_ART05_portraits_recruits.png).

@@ -164,22 +164,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/296-p6-art-05`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/3 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #293 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #293 are open. Do not create a branch.
+- **Status:** DONE
+- **Started:** 2026-11-26
+- **Branch:** `feature/296-p6-art-05`
+- **PR:** see the closing comment (opened from `feature/296-p6-art-05`)
+- **Last verified commit:** origin/master 3e7f9d3 at branch time
+- **Merged commit:** squash merge of that PR into master (SHA in the closing comment)
+- **Work completed:** Portrait generator (portrait()/face() in art/src/characters/characters.px.js) on the same per-character specs as the sprites, detail tier 2x (96x96 art px = 48x48 world slot). 19 strips, 81 expressions: the Awakened, Julian and Alice with steady, strained, afraid, dying, surprised, doubtful; the 5 classes and their 2 recruit variants each with steady, strained, afraid, dying; the merchant with steady, surprised, doubtful. Card details kept (Awakened's teal unblinking eyes and lopsided grin, Rogue's scarf, Dustreader's lens squint, Julian's lowered eyes and stubble, Alice's tired eyes and tied hair, the Knight's broken nose under the helm rim, the merchant's grin). Art Bible §12.
+- **Files changed:** art/src/characters/characters.px.js (portraits); art/assets.json (+19); game/assets/art/portraits/** (19 PNG + .import + JSON); game/tests/characters_test.gd (portrait sizes), capture_characters.gd (portrait pages); docs/ART_BIBLE.md §12; evidence P6_ART05_portraits_{main,recruits}.png
+- **Tests run and results:** `python tools/art/build.py`: 120 assets, 0 errors (palette, <= 32 colours per detail strip, alpha, cell). `validate_local.py --godot-only`: PASS (characters_test now checks every portrait strip's size). check_links 0 broken. Asset audit (inline): 19 PNGs with .import and manifest entries; size NOT ASSESSED (no budget). Backend not run (Docker down, #104); no server change.
+- **AC status:** 3/3 verified: (1) ART_BIBLE §12 checklist, every D-47 portrait delivered and imported (19 strips, 81 expressions); (2) validate_art over the strips in validate_local step 3b and the CI unit tests; (3) captures P6_ART05_portraits_main.png and _recruits.png, every expression side by side per character.
+- **Final interfaces and contracts:** game/assets/art/portraits/<id>.png (+ .json): 96x96 cells (2x density, shown in a 48x48 world slot on the detail layer). Frame order: awakened/julian/alice 0 steady, 1 strained, 2 afraid, 3 dying, 4 surprised, 5 doubtful; classes and recruits (<class>, <class>_r1, <class>_r2) 0-3 as above; merchant 0 steady, 1 surprised, 2 doubtful. Stress tier -> frame: Calm 0, Uneasy-Distressed 1, Fraying/afflicted 2, Last Breath 3.
+- **Known limitations / remaining work:** The native detail layer that shows 2x-density art (D-43/D-49) is built by #299/#300; until then the portraits would be scaled to the world grid. The slice's portrait_knight_steady.png stays as the art-bible sample. Owner creative review batched at #116.
+- **Blockers:** —
+- **Decisions made during execution:** Portraits share the sprite specs, so recruit portraits follow the recruit sheets (_r1/_r2). Expressions are read from brows, eyes and mouth; characters whose mouth is hidden (Rogue) rely on brows and eyes, and the dying frame adds blood on the scarf.
+- **Downstream implications:** #300 (decision bar): pick frame by stress tier as above; dialogue (#109) picks surprised/doubtful for the four speaking characters. #113: portraits present. #301: no new sound needs.
+- **Next exact action:** —
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0293.md; the documents in §C
 
 ### Upstream change notices
@@ -190,4 +190,5 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-26 | Started: portrait generator on the character specs. |
+| 2026-11-26 | Portraits for all characters, test, captures, Art Bible §12. DONE. |

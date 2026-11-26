@@ -500,3 +500,123 @@ function rigSheet(id, P) {
 }
 for (const id of FULL) rigSheet(id, C[id])
 for (const [cls, vs] of Object.entries(VARIANTS)) vs.forEach((v, i) => rigSheet(cls + (i ? "_r" + i : ""), { ...C[cls], ...v }))
+
+// ======================================= expression portraits (#296, D-47): detail tier, 96x96 art px ===========
+// A 48x48 world-px slot at the left of the decision bar, authored at 2x density. State-driven expressions:
+// steady (Calm), strained (Uneasy-Distressed), afraid (Fraying or afflicted), dying (Last Breath); dialogue adds
+// surprised and doubtful for the Awakened, Julian, Alice and the merchant. Light from the upper left.
+const PS = 96
+const EXPR_STATE = ["steady", "strained", "afraid", "dying"]
+const EXPR_DIALOGUE = ["steady", "strained", "afraid", "dying", "surprised", "doubtful"]
+const EXPR_MERCHANT = ["steady", "surprised", "doubtful"]
+function portrait(c, P, expr) {
+  const dying = expr === "dying", cx = 48, cy = 44 + (dying ? 3 : 0)
+  // back light and slot
+  c.rect(0, 0, PS, PS, "#182828"); c.ellipse(30, 28, 40, 38, "#284848"); c.dither(0, 62, PS, 34, "#182828", "#121212", 0.5)
+  // shoulders and garments
+  c.poly([2, 96, 8, 76, 28, 66, 68, 66, 88, 76, 94, 96], P.top)
+  c.poly([2, 96, 8, 76, 28, 66, 40, 66, 22, 96], P.topL); c.poly([70, 66, 88, 76, 94, 96, 74, 96], P.topS)
+  if (P.plate) { c.ellipse(16, 78, 15, 9, P.topL); if (!P.brokenPauldron) c.ellipse(80, 78, P.heavyLeft ? 18 : 15, P.heavyLeft ? 11 : 9, P.heavyLeft ? P.topL : P.topS) }
+  if (P.surcoat) c.poly([32, 96, 34, 76, 62, 76, 64, 96], P.surcoat)
+  if (P.apron) { c.poly([30, 96, 32, 72, 64, 72, 66, 96], P.robe); c.ellipse(40, 86, 3, 2, P.stain); c.ellipse(56, 90, 2, 2, P.stain); c.line(30, 70, 22, 96, P.strap, 3) }
+  if (P.stole) { c.poly([30, 68, 37, 68, 40, 96, 33, 96], P.stole); c.poly([59, 68, 66, 68, 63, 96, 56, 96], P.stole); c.hline(33, 94, 7, P.trim); c.hline(56, 94, 7, P.trim) }
+  if (P.stain && P.robeLong && !P.apron) { c.ellipse(22, 88, 4, 2, P.stain); c.ellipse(74, 84, 3, 2, P.stain) }
+  if (P.soot) { c.ellipse(26, 84, 5, 3, P.soot); c.ellipse(64, 90, 6, 3, P.soot) }
+  if (P.strap && P.plate) c.line(20, 70, 50, 96, P.strap, 4)
+  if (P.vials) for (const x of [30, 40, 56, 66]) { c.rect(x, 80, 4, 8, "#060707"); c.rect(x + 1, 82, 2, 5, P.glow) }
+  if (P.scarf) c.poly([28, 62, 68, 62, 64, 74, 32, 74], P.scarf)
+  if (P.acc === "charm") { c.line(40, 66, 48, 76, P.strap || P.topS); c.ellipse(48, 78, 2, 2, P.edge || P.topL) }
+  if (P.acc === "band") c.rect(6, 84, 12, 3, P.strap || P.topL)
+  if (P.acc === "pouch") c.rect(76, 86, 10, 9, P.strap || P.topS)
+  // neck
+  c.rect(cx - 9, cy + 18, 18, 10, P.skinS)
+  // hair, hood or veil behind the head
+  if (P.head === "hood") c.ellipse(cx, cy - 2, 28, 31, P.hood)
+  if (P.head === "veil") c.poly([cx - 26, cy - 18, cx + 26, cy - 18, cx + 30, cy + 30, cx - 30, cy + 30], P.veilS)
+  if (P.head === "hair" && (P.hairStyle === "tied" || P.hairStyle === "bun")) c.ellipse(cx + 20, cy - 16, 8, 8, P.hair)
+  // the face: lit on the left, the far cheek in shade
+  const hollow = P.far === "lens"
+  c.ellipse(cx, cy, 21, 25, P.skin)
+  c.poly([cx + 10, cy - 22, cx + 21, cy - 6, cx + 20, cy + 14, cx + 9, cy + 24, cx + 13, cy + 2], P.skinS)
+  if (hollow) { c.line(cx - 15, cy + 4, cx - 12, cy + 12, P.skinS); c.line(cx + 15, cy + 4, cx + 12, cy + 12, P.skinS) }
+  if (P.stubble) c.dither(cx - 16, cy + 8, 32, 16, P.skin, P.stubble, 0.25)          // under the mouth line, not over it
+  face(c, P, expr, cx, cy)
+  // headgear over the face's top
+  if (P.head === "helm") {
+    c.ellipse(cx, cy - 20, 25, 16, P.top); c.rect(cx - 25, cy - 20, 50, 10, P.top)                // the dome ends above the brow
+    c.poly([cx - 18, cy - 32, cx - 6, cy - 35, cx - 8, cy - 24, cx - 18, cy - 18], P.topL); c.hline(cx - 22, cy - 10, 44, P.topS)
+    c.rect(cx - 25, cy - 10, 6, 38, P.top); c.rect(cx + 19, cy - 10, 6, 38, P.topS)               // cheek guards
+    for (const x of [cx - 16, cx - 6, cx + 6, cx + 16]) c.px(x, cy - 13, P.topL)
+  }
+  if (P.head === "hood") {
+    c.poly([cx - 28, cy + 8, cx - 26, cy - 22, cx - 10, cy - 32, cx + 12, cy - 32, cx + 26, cy - 22, cx + 28, cy + 8, cx + 20, cy - 12, cx, cy - 18, cx - 20, cy - 12], P.hood)
+    c.poly([cx + 12, cy - 32, cx + 28, cy - 18, cx + 28, cy + 8, cx + 20, cy - 12], P.hoodS)
+    if (P.near === "knife") {                                                                      // the scarf over the mouth: only the eyes show
+      c.poly([cx - 22, cy + 4, cx + 22, cy + 4, cx + 20, cy + 26, cx - 20, cy + 26], P.hoodS)
+      c.hline(cx - 20, cy + 5, 40, P.hood); if (dying) c.ellipse(cx + 4, cy + 14, 4, 3, "#580808")
+    }
+  }
+  if (P.head === "cap") { c.poly([cx - 23, cy - 8, cx - 18, cy - 26, cx + 2, cy - 32, cx + 20, cy - 26, cx + 24, cy - 8], P.cap); c.hline(cx - 22, cy - 8, 46, P.hair || P.skinS) }
+  if (P.head === "veil") { c.poly([cx - 24, cy - 12, cx - 14, cy - 28, cx + 14, cy - 28, cx + 24, cy - 12], P.veil); c.hline(cx - 22, cy - 12, 44, P.veilS)
+    c.rect(cx - 26, cy - 12, 5, 34, P.veil); c.rect(cx + 21, cy - 12, 5, 34, P.veilS) }
+  if (P.head === "hat") { c.poly([cx - 40, cy - 14, cx + 40, cy - 14, cx + 34, cy - 8, cx - 34, cy - 8], P.hat); c.poly([cx - 18, cy - 14, cx - 14, cy - 36, cx + 14, cy - 36, cx + 18, cy - 14], P.hat)
+    c.hline(cx - 14, cy - 36, 28, P.hatL); c.hline(cx - 18, cy - 16, 36, P.hatL) }
+  if (P.head === "hair") {
+    const h = P.hair
+    if (P.hairStyle === "messy") { c.poly([cx - 22, cy - 2, cx - 22, cy - 20, cx - 12, cy - 30, cx + 4, cy - 31, cx + 18, cy - 26, cx + 23, cy - 10, cx + 14, cy - 18, cx + 4, cy - 14, cx - 6, cy - 20, cx - 14, cy - 10], h)
+      for (const [x, y] of [[cx - 16, cy - 32], [cx - 4, cy - 34], [cx + 10, cy - 33], [cx + 22, cy - 22]]) c.line(x, y, x + 2, y + 6, h, 2) }
+    if (P.hairStyle === "grey" || P.hairStyle === "short") c.poly([cx - 22, cy - 6, cx - 18, cy - 24, cx - 4, cy - 30, cx + 12, cy - 28, cx + 22, cy - 14, cx + 20, cy - 8, cx + 8, cy - 18, cx - 14, cy - 14], h)
+    if (P.hairStyle === "tied" || P.hairStyle === "bun") c.poly([cx - 22, cy - 4, cx - 18, cy - 24, cx - 2, cy - 30, cx + 14, cy - 27, cx + 22, cy - 12, cx + 8, cy - 20, cx - 12, cy - 16], h)
+  }
+  if (P.far === "lens") {                                                                          // the lens over the right eye: squinted behind the glow
+    c.ellipse(cx - 9, cy - 2, 9, 9, P.rim); c.ellipse(cx - 9, cy - 2, 7, 7, P.glow); c.ellipse(cx - 11, cy - 4, 2, 2, P.core)
+    c.rect(cx - 30, cy + 2, 14, 30, P.wrap); c.ellipse(cx - 24, cy + 2, 7, 5, P.wrap)              // the wrapped hand holding it
+  }
+  c.box(0, 0, PS, PS, "#060707")
+}
+
+// eyes, brows, nose and mouth for one expression; eyes sit at cy - 2, the mouth at cy + 14
+function face(c, P, expr, cx, cy) {
+  const ey = cy - 2, L = cx - 9, R = cx + 9, K = "#060707", dark = P.skinS, white = "#C6C6BA"
+  const look = P.hairStyle === "grey" && expr !== "surprised" ? 2 : P.vials && expr !== "surprised" ? 2 : 0   // eyes that never lift first / on the purse
+  const wide = expr === "afraid" || expr === "surprised", shut = expr === "dying" && !P.eye
+  for (const [x, side] of [[L, -1], [R, 1]]) {
+    if (P.far === "lens" && side < 0) continue                                                     // behind the lens
+    const w = 7, h = wide ? 5 : expr === "strained" ? 2 : 3
+    if (shut) { c.hline(x - 3, ey + 1, 7, K); c.hline(x - 3, ey, 7, dark); continue }
+    c.rect(x - 3, ey - Math.floor(h / 2), w, h, white)
+    const pupil = P.eye || K, px = x - 1 + (expr === "doubtful" ? 2 : 0), py = ey - (h > 3 ? 1 : 0) + look - (look ? 1 : 0)
+    c.rect(px, py, 2, Math.min(h, 2), pupil)
+    if (P.eye) c.px(px, py, P.eye)
+    if (expr === "dying" && P.eye) c.hline(x - 3, ey - 2, 7, dark)                                // heavy lids, but the eyes never close
+    if (P.hairStyle === "tied" || P.vials === undefined && P.head === "cap") c.hline(x - 3, ey + 2, 7, dark)   // tired eyes, eye-bags
+    // brows
+    const by = ey - 6 - (wide ? 3 : 0)
+    if (expr === "steady" || expr === "dying") c.hline(x - 4, by, 9, P.hair || "#363636")
+    else if (expr === "strained") c.line(x - 4, by - (side < 0 ? 1 : -2), x + 4, by - (side < 0 ? -2 : 1), P.hair || "#363636", 2)
+    else if (expr === "afraid") c.line(x - 4, by + (side < 0 ? 2 : -1), x + 4, by + (side < 0 ? -1 : 2), P.hair || "#363636", 2)
+    else if (expr === "surprised") c.hline(x - 4, by - 1, 9, P.hair || "#363636")
+    else if (expr === "doubtful") c.line(x - 4, by + (side < 0 ? 2 : -2), x + 4, by + (side < 0 ? 1 : -3), P.hair || "#363636", 2)
+  }
+  if (P.head === "hood" && P.near === "knife") return                                               // the scarf hides the rest
+  // nose (lit side), with the Knight's broken bend
+  c.poly([cx - 1, ey + 2, cx + 2, ey + 2, cx + 4, ey + 10, cx + 2, ey + 12, cx - 2, ey + 12], P.skin)
+  c.line(cx + 2, ey + 3, cx + 4, ey + 10, dark); if (P.head === "helm") c.px(cx + 4, ey + 6, dark)
+  // mouth
+  const my = cy + 14
+  if (P.eye && (expr === "steady" || expr === "surprised")) { c.line(cx - 6, my + 1, cx + 7, my - 2, K); c.px(cx + 8, my - 3, K) }    // lopsided, too-cheerful half-grin
+  else if (P.vials && expr === "steady") { c.line(cx - 9, my - 2, cx, my + 2, K); c.line(cx, my + 2, cx + 9, my - 2, K); c.hline(cx - 6, my, 12, white) }   // wide welcoming grin
+  else if (expr === "steady") c.hline(cx - 5, my, 10, K)
+  else if (expr === "strained") { c.hline(cx - 5, my, 10, K); c.px(cx - 6, my + 1, K); c.px(cx + 5, my + 1, K); c.px(R + 5, ey - 6, "#8FA3A8") }   // grimace, a bead of sweat
+  else if (expr === "afraid") { c.ellipse(cx, my + 1, 4, 3, K); c.hline(cx - 2, my - 1, 5, white) }
+  else if (expr === "surprised") c.ellipse(cx, my + 1, 3, 4, K)
+  else if (expr === "doubtful") { c.line(cx - 5, my + 1, cx + 5, my - 1, K); c.px(cx - 6, my + 2, K) }
+  else if (expr === "dying") { c.ellipse(cx, my + 1, 3, 2, K); c.line(cx + 3, my + 2, cx + 5, my + 10, "#580808", 2) }   // a trickle of blood
+}
+
+function portraitSheet(id, P, exprs) {
+  anim(id + "_portraits", { w: PS, h: PS, frames: exprs.length, fps: 1 }, (c) => portrait(c, P, exprs[c.frame]))
+}
+for (const id of FULL) portraitSheet(id, C[id], EXPR_DIALOGUE)
+for (const [cls, vs] of Object.entries(VARIANTS)) vs.forEach((v, i) => portraitSheet(cls + (i ? "_r" + i : ""), { ...C[cls], ...v }, EXPR_STATE))
+portraitSheet("merchant", C.merchant, EXPR_MERCHANT)
