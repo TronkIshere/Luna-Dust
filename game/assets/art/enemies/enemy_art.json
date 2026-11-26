@@ -1,0 +1,49 @@
+{
+ "format": "luna-dust-enemy-art-v1",
+ "note": "PLACEHOLDER (D-50, #295): every enemy uses enemy_combat.png and enemy_map.png, every boss boss_combat.png with phase_tint in phase 2 (HP <= 50 %); replaced by #329. IDs are the provisional spec-first roster until #288 reconciles them with the pack.",
+ "phase_tint": "#9A6FB5",
+ "enemies": {
+  "canto1:repeater": {
+   "kind": "enemy"
+  },
+  "canto1:dust_root": {
+   "kind": "enemy"
+  },
+  "canto1:lamp_keeper": {
+   "kind": "enemy"
+  },
+  "canto1:crystal_sentinel": {
+   "kind": "enemy"
+  },
+  "canto1:ossuary_hound": {
+   "kind": "enemy"
+  },
+  "canto1:root_mother": {
+   "kind": "boss"
+  },
+  "canto1:moonwatch_beast": {
+   "kind": "boss"
+  },
+  "canto1:tide_eye": {
+   "kind": "enemy"
+  },
+  "canto1:maddened_merfolk": {
+   "kind": "enemy"
+  },
+  "canto1:shellback": {
+   "kind": "enemy"
+  },
+  "canto1:tide_caller": {
+   "kind": "enemy"
+  },
+  "canto1:dust_drowned_miner": {
+   "kind": "enemy"
+  },
+  "canto1:tide_eye_matriarch": {
+   "kind": "boss"
+  },
+  "canto1:tidewarden": {
+   "kind": "boss"
+  }
+ }
+}

@@ -3897,6 +3897,54 @@
    "outline": true,
    "placeholder": true,
    "note": "PLACEHOLDER (D-50, replaced by #331): shared VFX strip for the status category"
+  },
+  {
+   "path": "game/assets/art/enemies/enemy_combat.png",
+   "json": "game/assets/art/enemies/enemy_combat.json",
+   "source": "art/build/enemies/anims/enemy_combat.png",
+   "source_json": "art/build/enemies/anims/enemy_combat.json",
+   "kind": "world_sprite",
+   "cell": [
+    80,
+    160
+   ],
+   "frames": 5,
+   "baseline": true,
+   "outline": true,
+   "placeholder": true,
+   "note": "PLACEHOLDER (D-50, replaced by #329): shared enemy, frames idle_0, idle_1, attack, hit, death"
+  },
+  {
+   "path": "game/assets/art/enemies/boss_combat.png",
+   "json": "game/assets/art/enemies/boss_combat.json",
+   "source": "art/build/enemies/anims/boss_combat.png",
+   "source_json": "art/build/enemies/anims/boss_combat.json",
+   "kind": "world_sprite",
+   "cell": [
+    160,
+    208
+   ],
+   "frames": 5,
+   "baseline": true,
+   "outline": true,
+   "placeholder": true,
+   "note": "PLACEHOLDER (D-50, replaced by #329): shared 2-rank boss, frames idle_0, idle_1, attack, hit, death; phase 2 = runtime tint"
+  },
+  {
+   "path": "game/assets/art/enemies/enemy_map.png",
+   "json": "game/assets/art/enemies/enemy_map.json",
+   "source": "art/build/enemies/anims/enemy_map.png",
+   "source_json": "art/build/enemies/anims/enemy_map.json",
+   "kind": "world_sprite",
+   "cell": [
+    32,
+    48
+   ],
+   "frames": 4,
+   "baseline": true,
+   "outline": true,
+   "placeholder": true,
+   "note": "PLACEHOLDER (D-50, replaced by #329): shared visible foe on the map, frames idle_0, idle_1, step, lunge"
   }
  ]
 }

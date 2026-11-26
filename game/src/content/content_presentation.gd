@@ -54,5 +54,6 @@ func sprite_frames(unit_id: String, side: String, combat: bool) -> SpriteFrames:
 				return SCOUT_COMBAT if combat else SCOUT_MAP
 		"enemy":
 			if has_id("enemies", unit_id):
-				return FOE_COMBAT if combat else FOE_MAP
+				var art := PlaceholderArt.enemy_frames(unit_id, combat)  # D-50 shared placeholder for Canto I IDs
+				return art if art else (FOE_COMBAT if combat else FOE_MAP)
 	return null
