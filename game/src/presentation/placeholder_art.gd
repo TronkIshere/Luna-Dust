@@ -17,6 +17,8 @@ const PHASE_PROPS := {
 	"fallen_column": "column", "barnacle_rock": "wet_rock", "root_bed": "root_mound",
 	"notice_board": "contracts", "barrel": "barrel", "bench": "bench",
 }
+const CHARACTER_ART := "res://assets/art/characters/"
+const SANCTUARY_TILES := "res://assets/art/environment/tiles/sanctuary_tiles"
 const RIG_READY_FRAME := 2  # #293 rig frame order: idle_0, idle_1, ready, ...
 # sheet frame order: combat idle_0, idle_1, attack, hit, death; map idle_0, idle_1, step, lunge
 const COMBAT_ANIMS := {"idle": [0, 1], "attack": [2], "hit": [3], "death": [4], "stress": [3]}
@@ -200,3 +202,39 @@ static func _map(path: String) -> Dictionary:
 		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 		_maps[path] = parsed if parsed is Dictionary else {}
 	return _maps[path]
+
+
+## A character's map walk frames from its sheet JSON (#307 shared Sanctuary avatars): "idle" and "walk_<direction>"
+## from the sheet's "<id>_map_<direction>" tags, cell sizes from the sheet. Null for a character without a map sheet.
+static func character_map_frames(id: String) -> SpriteFrames:
+	var key := "map:" + id
+	if not _frames.has(key):
+		var sheet := _map(CHARACTER_ART + id + "_map.json") if FileAccess.file_exists(CHARACTER_ART + id + "_map.json") else {}
+		if sheet.is_empty():
+			return null
+		var texture := load(CHARACTER_ART + str(sheet["meta"]["image"])) as Texture2D
+		var frames := SpriteFrames.new()
+		frames.remove_animation(&"default")
+		for tag: Dictionary in sheet["meta"]["frameTags"]:
+			var anim := "walk_" + str(tag["name"]).get_slice("_map_", 1)
+			frames.add_animation(anim)
+			frames.set_animation_speed(anim, 9.0)
+			for index in range(int(tag["to"]) - int(tag["from"]) + 1):
+				frames.add_frame(anim, _region(texture, sheet["frames"]["%s_%d" % [tag["name"], index]]["frame"]))
+		frames.add_animation(&"idle")
+		frames.add_frame(&"idle", frames.get_frame_texture(&"walk_down", 0))
+		_frames[key] = frames
+	return _frames[key]
+
+
+## A named cell of the Sanctuary tile sheet (for example "sanctuary_floor_0"), or null.
+static func sanctuary_tile(name: String) -> Texture2D:
+	var frame: Dictionary = _map(SANCTUARY_TILES + ".json").get("frames", {}).get(name, {})
+	return null if frame.is_empty() else _region(load(SANCTUARY_TILES + ".png"), frame["frame"])
+
+
+static func _region(sheet: Texture2D, rect: Dictionary) -> Texture2D:
+	var atlas := AtlasTexture.new()
+	atlas.atlas = sheet
+	atlas.region = Rect2(rect["x"], rect["y"], rect["w"], rect["h"])
+	return atlas

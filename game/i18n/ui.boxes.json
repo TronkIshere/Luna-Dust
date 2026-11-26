@@ -1441,6 +1441,85 @@
    "w": 110,
    "lines": 1
   },
+  "ui.shared.accept": {
+   "w": 80,
+   "lines": 1
+  },
+  "ui.shared.cancel": {
+   "w": 80,
+   "lines": 1
+  },
+  "ui.shared.decline": {
+   "w": 80,
+   "lines": 1
+  },
+  "ui.shared.embark_together": {
+   "w": 200,
+   "lines": 1
+  },
+  "ui.shared.invite": {
+   "w": 80,
+   "lines": 1
+  },
+  "ui.shared.invited_by": {
+   "w": 220,
+   "lines": 2,
+   "args": [
+    "Wayfarer 1234"
+   ]
+  },
+  "ui.shared.leave_party": {
+   "w": 200,
+   "lines": 1
+  },
+  "ui.shared.party": {
+   "w": 220,
+   "lines": 2,
+   "args": [
+    "You, Wayfarer 1234"
+   ]
+  },
+  "ui.shared.party_embarked": {
+   "w": 220,
+   "lines": 3
+  },
+  "ui.shared.player": {
+   "w": 200,
+   "lines": 1,
+   "args": [
+    "Wayfarer 1234"
+   ]
+  },
+  "ui.shared.players": {
+   "w": 200,
+   "lines": 1
+  },
+  "ui.shared.refused": {
+   "w": 220,
+   "lines": 3,
+   "args": [
+    "player_not_present"
+   ]
+  },
+  "ui.shared.solo": {
+   "w": 220,
+   "lines": 3
+  },
+  "ui.shared.tab": {
+   "w": 90,
+   "lines": 1
+  },
+  "ui.shared.waiting": {
+   "w": 220,
+   "lines": 2,
+   "args": [
+    "Wayfarer 1234"
+   ]
+  },
+  "ui.shared.you": {
+   "w": 120,
+   "lines": 1
+  },
   "ui.slice.combat_view": {
    "w": 600,
    "lines": 2
