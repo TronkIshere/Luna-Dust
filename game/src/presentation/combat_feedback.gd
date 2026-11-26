@@ -1,5 +1,8 @@
 class_name CombatFeedback
 extends Node2D
+
+## Emitted at the moment a hit lands, after its flash and camera kick are applied (hit sounds, tests).
+signal impact_shown(target: AnimatedSprite2D)
 ## Local combat effects. Unit positions and authoritative time remain untouched.
 
 var _units: Dictionary[String, AnimatedSprite2D] = {}
@@ -225,6 +228,7 @@ func _impact(actor: AnimatedSprite2D, target: AnimatedSprite2D, delta: int) -> v
 		_camera_rotation = _camera.rotation
 		_camera.offset += Vector2(3, -2)
 		_camera.rotation += 0.015
+	impact_shown.emit(target)
 
 
 func _float_number(rise: float) -> void:
