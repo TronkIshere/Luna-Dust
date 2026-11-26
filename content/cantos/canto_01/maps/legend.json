@@ -1,0 +1,19 @@
+{
+ "format": "canto-map-legend-v1",
+ "note": "One character per tile. \"floor\" picks floor_0..3 by cell; \"wall\" draws wall_top, or wall_face_0..2 above a walkable cell. Each name is a <kit>_<name> frame of game/assets/art/environment/tiles/<kit>_tiles.json.",
+ "tiles": {
+  "#": "wall",
+  ".": "floor",
+  ",": "floor_detail_1",
+  ";": "floor_detail_2",
+  "~": "edge",
+  "+": "door",
+  "o": "pillar_base"
+ },
+ "walkable": [
+  ".",
+  ",",
+  ";",
+  "+"
+ ]
+}

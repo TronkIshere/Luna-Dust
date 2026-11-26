@@ -1,0 +1,278 @@
+{
+ "id": "canto1:z4_poor_quarter",
+ "zone": "Z4",
+ "kit": "sanctuary",
+ "size": [
+  30,
+  20
+ ],
+ "instance": "shared",
+ "safe": true,
+ "light": "dim",
+ "spawn": [
+  1,
+  10
+ ],
+ "rows": [
+  "##############################",
+  "##############################",
+  "##############################",
+  "##############################",
+  "##############################",
+  "#............................#",
+  "#............................#",
+  "#............................#",
+  "#............................#",
+  "#............................#",
+  "+............................+",
+  "#.............,,.............#",
+  "#.............,,.............#",
+  "#............................#",
+  "#.......................;....#",
+  "#....;.......................#",
+  "#............................#",
+  "#............................#",
+  "###############.##############",
+  "###############+##############"
+ ],
+ "exits": {
+  "west": {
+   "cell": [
+    0,
+    10
+   ],
+   "to": "canto1:z3_hill_foot",
+   "entry": "east",
+   "requires": []
+  },
+  "east": {
+   "cell": [
+    29,
+    10
+   ],
+   "to": "canto1:z5_guild_hall",
+   "entry": "west",
+   "requires": []
+  },
+  "south": {
+   "cell": [
+    15,
+    19
+   ],
+   "to": "expedition",
+   "entry": "",
+   "requires": [
+    "FLAG_GUILD_NAMED"
+   ]
+  }
+ },
+ "props": [
+  {
+   "prop": "door_wood",
+   "cell": [
+    5,
+    3
+   ]
+  },
+  {
+   "prop": "sign",
+   "cell": [
+    4,
+    5
+   ]
+  },
+  {
+   "prop": "bench",
+   "cell": [
+    6,
+    6
+   ]
+  },
+  {
+   "prop": "hanging_lamp",
+   "cell": [
+    3,
+    3
+   ]
+  },
+  {
+   "prop": "door_wood",
+   "cell": [
+    14,
+    3
+   ]
+  },
+  {
+   "prop": "candle_rack",
+   "cell": [
+    11,
+    5
+   ]
+  },
+  {
+   "prop": "memorial_stone",
+   "cell": [
+    16,
+    5
+   ]
+  },
+  {
+   "prop": "memorial_stone",
+   "cell": [
+    17,
+    5
+   ]
+  },
+  {
+   "prop": "memorial_stone",
+   "cell": [
+    18,
+    5
+   ]
+  },
+  {
+   "prop": "market_stall",
+   "cell": [
+    22,
+    5
+   ]
+  },
+  {
+   "prop": "barrel",
+   "cell": [
+    21,
+    6
+   ]
+  },
+  {
+   "prop": "crate",
+   "cell": [
+    25,
+    6
+   ]
+  },
+  {
+   "prop": "well",
+   "cell": [
+    14,
+    9
+   ]
+  },
+  {
+   "prop": "counter",
+   "cell": [
+    9,
+    12
+   ]
+  },
+  {
+   "prop": "recruit_table",
+   "cell": [
+    25,
+    11
+   ]
+  },
+  {
+   "prop": "sign",
+   "cell": [
+    28,
+    8
+   ]
+  },
+  {
+   "prop": "notice_board",
+   "cell": [
+    18,
+    15
+   ]
+  },
+  {
+   "prop": "lantern_post",
+   "cell": [
+    13,
+    16
+   ]
+  },
+  {
+   "prop": "lantern_post",
+   "cell": [
+    17,
+    16
+   ]
+  }
+ ],
+ "overlays": [],
+ "anchors": {
+  "marta": [
+   5,
+   6
+  ],
+  "sister_ines": [
+   14,
+   6
+  ],
+  "memorial": [
+   17,
+   7
+  ],
+  "odo": [
+   23,
+   7
+  ],
+  "trade_spot": [
+   10,
+   13
+  ],
+  "corwin": [
+   26,
+   12
+  ],
+  "guild_hall_door": [
+   28,
+   10
+  ],
+  "guild_sign": [
+   28,
+   9
+  ],
+  "pell": [
+   20,
+   16
+  ],
+  "bounty_board": [
+   18,
+   17
+  ],
+  "hunt_gate": [
+   15,
+   17
+  ],
+  "old_woman": [
+   8,
+   15
+  ],
+  "child": [
+   11,
+   16
+  ],
+  "square": [
+   12,
+   10
+  ]
+ },
+ "areas": {
+  "street": [
+   1,
+   5,
+   28,
+   13
+  ],
+  "hunt_boundary": [
+   13,
+   17,
+   5,
+   2
+  ]
+ },
+ "note": "Warm grey. Safe: no encounter, no trigger here starts a fight. The only way out to the hunt is the south gate."
+}

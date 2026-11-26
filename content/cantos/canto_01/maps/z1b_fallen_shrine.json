@@ -1,0 +1,160 @@
+{
+ "id": "canto1:z1b_fallen_shrine",
+ "zone": "Z1b",
+ "kit": "ruins",
+ "size": [
+  16,
+  14
+ ],
+ "instance": "player",
+ "safe": false,
+ "light": "dark",
+ "spawn": [
+  8,
+  12
+ ],
+ "rows": [
+  "################",
+  "#..............#",
+  "#...o......o...#",
+  "#..............#",
+  "#..............#",
+  "#..............#",
+  "#..............#",
+  "#..............+",
+  "#..............#",
+  "#.....;........#",
+  "#..............#",
+  "#..............#",
+  "#..............#",
+  "########+#######"
+ ],
+ "exits": {
+  "south": {
+   "cell": [
+    8,
+    13
+   ],
+   "to": "canto1:z1a_ruin_court",
+   "entry": "north",
+   "requires": []
+  },
+  "east": {
+   "cell": [
+    15,
+    7
+   ],
+   "to": "canto1:z1c_collapsed_corridor",
+   "entry": "west",
+   "requires": [
+    "FLAG_SHARD"
+   ]
+  }
+ },
+ "props": [
+  {
+   "prop": "fallen_altar",
+   "cell": [
+    7,
+    3
+   ]
+  },
+  {
+   "prop": "chest",
+   "cell": [
+    2,
+    5
+   ],
+   "state": "broken"
+  },
+  {
+   "prop": "root_bed",
+   "cell": [
+    10,
+    9
+   ]
+  },
+  {
+   "prop": "bone_pile",
+   "cell": [
+    12,
+    9
+   ]
+  },
+  {
+   "prop": "trapdoor",
+   "cell": [
+    14,
+    7
+   ],
+   "walk": true,
+   "on_flag": {
+    "FLAG_SHARD": "damaged"
+   }
+  },
+  {
+   "prop": "candle_rack",
+   "cell": [
+    1,
+    11
+   ]
+  }
+ ],
+ "overlays": [
+  {
+   "overlay": "roots",
+   "variant": 0,
+   "cell": [
+    10,
+    8
+   ]
+  },
+  {
+   "overlay": "roots",
+   "variant": 1,
+   "cell": [
+    12,
+    11
+   ]
+  },
+  {
+   "overlay": "cracks",
+   "variant": 2,
+   "cell": [
+    13,
+    3
+   ]
+  }
+ ],
+ "anchors": {
+  "armour_shard": [
+   8,
+   4
+  ],
+  "chest": [
+   3,
+   5
+  ],
+  "torn_page": [
+   4,
+   10
+  ],
+  "battle_2": [
+   10,
+   7
+  ],
+  "hatch": [
+   13,
+   7
+  ]
+ },
+ "areas": {
+  "shrine": [
+   1,
+   1,
+   14,
+   11
+  ]
+ },
+ "note": "Pale jade from the armour shard; the hatch glows when the shard is carried near it."
+}

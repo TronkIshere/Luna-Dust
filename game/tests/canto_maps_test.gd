@@ -1,0 +1,190 @@
+extends SceneTree
+## #106: the prologue Z0-Z5 and Sanctuary maps build from the pack data on the kit sheets, every place the walkthrough
+## needs is reachable, the Sanctuary is safe with every service and a readable hunt gate, and T01-T15 fire once in order.
+## Headless.
+
+const ZONES := {  # Lore XVIII §2 sizes in tiles; Z0-Z2 per player, shared from Z3 (D-37)
+	"z0_cliff_outcrop": [Vector2i(20, 14), "player"], "z1a_ruin_court": [Vector2i(24, 18), "player"],
+	"z1b_fallen_shrine": [Vector2i(16, 14), "player"], "z1c_collapsed_corridor": [Vector2i(30, 10), "player"],
+	"z2_hill_road": [Vector2i(40, 16), "player"], "z3_hill_foot": [Vector2i(20, 14), "shared"],
+	"z4_poor_quarter": [Vector2i(30, 20), "shared"], "z5_guild_hall": [Vector2i(12, 8), "shared"],
+}
+const SANCTUARY := {  # issue scope: guild hall anchor, merchant, recruiter, recovery, memorial, trade spot, bounty board
+	"z4_poor_quarter": ["guild_hall_door", "odo", "corwin", "marta", "sister_ines", "memorial", "trade_spot", "pell",
+		"bounty_board", "hunt_gate"],
+	"z5_guild_hall": ["guild_anchor", "fireplace"],
+}
+var failures := 0
+var maps := {}  # map id -> CantoMap
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	var legend: Variant = CantoMap.pack_file("maps/legend.json")
+	var story: Dictionary = CantoMap.pack_file("triggers.json")
+	for file: String in ZONES:
+		var map := CantoMap.new()
+		root.add_child(map)
+		check(map.build(CantoMap.pack_file("maps/%s.json" % file), legend) == OK, "%s builds" % file)
+		maps[map.data["id"]] = map
+		_check_zone(file, map)
+	check(PlaceholderArt.tile_size("unknown") == Vector2i.ZERO, "an unknown kit has no tile size")
+	_check_links()
+	_check_sanctuary()
+	_check_story(story)
+	var scene := (load("res://scenes/sanctuary.tscn") as PackedScene).instantiate() as CantoMap
+	root.add_child(scene)
+	check(scene.has_node("Anchors/pell") and scene.get_node("Anchors/pell").position == scene.anchor_position("pell"),
+		"the Sanctuary scene loads the Z4 map with its named anchors (#307 walks here)")
+	print("Godot canto maps: ", "PASS" if failures == 0 else "FAIL")
+	quit(0 if failures == 0 else 1)
+
+
+func _check_zone(file: String, map: CantoMap) -> void:
+	var kit: String = map.data["kit"]
+	check(Vector2i(map.data["size"][0], map.data["size"][1]) == ZONES[file][0], "%s is %s tiles (Lore XVIII §2)" % [file, ZONES[file][0]])
+	check(map.data["instance"] == ZONES[file][1], "%s instance is %s" % [file, ZONES[file][1]])
+	check(map.tile == PlaceholderArt.tile_size(kit) and map.tiles.tile_set.tile_size == map.tile and map.tile != Vector2i.ZERO,
+		"%s takes its tile size from the %s sheet JSON" % [file, kit])
+	check(map.world_size() == Vector2(ZONES[file][0] * map.tile), "%s world size is cells x tile size" % file)
+	var cells := map.tiles.get_used_cells()
+	check(cells.size() == ZONES[file][0].x * ZONES[file][0].y and cells.all(func(c: Vector2i) -> bool:
+		return map.tiles.get_cell_atlas_coords(c) != Vector2i(-1, -1)), "%s paints every cell from a named kit frame" % file)
+	check(map.tiles.material == null and map.props.get_children().all(func(n: Node) -> bool:
+		return (n as Sprite2D).material == null and (n as Sprite2D).texture != null), "%s uses default materials and real art (D-53)" % file)
+	var reach := _reachable(map, map.data["spawn"])
+	for name: String in map.data["anchors"]:
+		check(Vector2i(map.data["anchors"][name][0], map.data["anchors"][name][1]) in reach, "%s anchor %s is reachable" % [file, name])
+	for name: String in map.data["exits"]:
+		var door: Array = map.data["exits"][name]["cell"]
+		check(Vector2i(door[0], door[1]) in reach, "%s exit %s is reachable" % [file, name])
+	for name: String in map.data.get("areas", {}):
+		var r: Array = map.data["areas"][name]
+		check(reach.any(func(c: Vector2i) -> bool: return Rect2i(r[0], r[1], r[2], r[3]).has_point(c)), "%s area %s is reachable" % [file, name])
+
+
+## Walkable cells reachable from a cell, 4-way (Lore XIII-J §7).
+func _reachable(map: CantoMap, from: Array) -> Array:
+	var start := Vector2i(from[0], from[1])
+	var seen := [start] if map.walkable_cell(start) else []
+	var i := 0
+	while i < seen.size():
+		for step: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var next: Vector2i = seen[i] + step
+			if map.walkable_cell(next) and next not in seen:
+				seen.append(next)
+		i += 1
+	return seen
+
+
+## Every exit leads to a map whose entry exit leads back (the expedition gate leaves the maps).
+func _check_links() -> void:
+	for id: String in maps:
+		var map: CantoMap = maps[id]
+		for name: String in map.data["exits"]:
+			var exit: Dictionary = map.data["exits"][name]
+			if exit["to"] == "expedition":
+				continue
+			var other: CantoMap = maps.get(exit["to"])
+			check(other != null and other.data["exits"].get(exit["entry"], {}).get("to") == id, "%s %s links back from %s" % [id, name, exit["to"]])
+
+
+func _check_sanctuary() -> void:
+	for file: String in SANCTUARY:
+		var map: CantoMap = maps["canto1:" + file]
+		check(map.data["safe"] and map.data["instance"] == "shared", "%s is the safe shared Sanctuary" % file)
+		for anchor: String in SANCTUARY[file]:
+			check(map.anchor_position(anchor) != Vector2.INF, "%s has the %s anchor" % [file, anchor])
+	var town: CantoMap = maps["canto1:z4_poor_quarter"]
+	var leaving := maps.values().filter(func(m: CantoMap) -> bool:
+		return m.data["exits"].values().any(func(e: Dictionary) -> bool: return e["to"] == "expedition"))
+	check(leaving == [town], "the hunt is entered only from the Sanctuary street")
+	var gate: Dictionary = town.data["exits"]["south"]
+	var cell := Vector2i(gate["cell"][0], gate["cell"][1])
+	var r: Array = town.data["areas"]["hunt_boundary"]
+	check(gate["to"] == "expedition" and Rect2i(r[0], r[1], r[2], r[3]).has_point(cell + Vector2i.UP), "the hunt boundary is just inside the gate")
+	var row: String = town.data["rows"][cell.y]
+	check(row.count("+") == 1 and row.replace("+", "").replace("#", "").is_empty(), "the gate is the one opening in the town wall")
+	check(town.anchor_position("bounty_board").distance_to(town.center(cell)) <= 4.0 * town.tile.x, "the bounty board stands at the gate")
+	var posts: Array = town.data["props"].filter(func(p: Dictionary) -> bool: return p["prop"] == "lantern_post")
+	check(posts.size() == 2 and posts.all(func(p: Dictionary) -> bool: return absi(int(p["cell"][0]) - cell.x) == 2),
+		"two lantern posts frame the gate")
+	check(not town.exit_open("south", {}) and town.exit_open("south", {"FLAG_GUILD_NAMED": true}), "the hunt opens once the guild is named")
+	var hall: CantoMap = maps["canto1:z5_guild_hall"]
+	var fire: Sprite2D = hall.props.get_children().filter(func(n: Node) -> bool: return n is Sprite2D and n.texture is AtlasTexture \
+		and (n.texture as AtlasTexture).atlas.resource_path.ends_with("fireplace.png"))[0]
+	var cold := (fire.texture as AtlasTexture).region
+	hall.apply_flags({"FLAG_FIRE_LIT": true})
+	check((fire.texture as AtlasTexture).region != cold, "the hall fireplace changes state when FLAG_FIRE_LIT is set")
+
+
+func _check_story(story: Dictionary) -> void:
+	var triggers: Array = story["triggers"]
+	var ids := triggers.map(func(t: Dictionary) -> String: return t["id"])
+	check(triggers.size() == 15 and range(15).all(func(i: int) -> bool: return (ids[i] as String).begins_with("canto1:t%02d_" % (i + 1))),
+		"triggers.json lists T01-T15 in order")
+	var encounters := {}
+	for e: Dictionary in story["encounters"]:
+		encounters[e["id"]] = e
+		var map: CantoMap = maps.get(e["zone"])
+		check(map != null and not map.data["safe"] and map.anchor_position(e["anchor"]) != Vector2.INF, "%s is placed in an unsafe zone" % e["id"])
+		check(e["enemies"].all(func(x: Dictionary) -> bool: return x["enemy"] in PlaceholderArt.enemy_ids()), "%s enemies are roster IDs" % e["id"])
+		check(e["no_loss"] and maps[e["fall_respawn"]["zone"]].anchor_position(e["fall_respawn"]["anchor"]) != Vector2.INF,
+			"%s: a fall wakes you at the embers (Lore XVIII §10)" % e["id"])
+	var items := PlaceholderArt.item_ids()
+	for p: Dictionary in story["pickups"]:
+		check(maps[p["zone"]].anchor_position(p["anchor"]) != Vector2.INF and (not p.has("item") or p["item"] in items), "pickup at %s" % p["anchor"])
+	for t: Dictionary in triggers:
+		var map: CantoMap = maps.get(t["zone"])
+		check(map != null, "%s zone exists" % t["id"])
+		match t["on"]:
+			"interact": check(map.anchor_position(t["target"]) != Vector2.INF, "%s targets an anchor" % t["id"])
+			"enter": check(map.data.get("areas", {}).has(t["target"]), "%s targets an area" % t["id"])
+		for a: Dictionary in t["actions"]:
+			if a["do"] == "battle":
+				check(encounters.has(a["encounter"]) and not map.data["safe"], "%s starts a placed fight outside the Sanctuary" % t["id"])
+			if a["do"] == "grant":
+				check(a["items"].all(func(i: String) -> bool: return i in items), "%s grants roster items" % t["id"])
+
+	# The walkthrough: each event in story order fires its trigger once; repeats and early events fire nothing.
+	var runner := PrologueTriggers.new(story)
+	var events := triggers.map(func(t: Dictionary) -> Dictionary: return {"on": t["on"], "zone": t["zone"], "target": t["target"]})
+	check(runner.handle(events[14]).is_empty() and runner.handle(events[6]).is_empty(), "a later trigger does not fire early")
+	var order: Array[String] = []
+	for i in events.size():
+		var exits_before := _open_exits(runner.flags)
+		var trigger := runner.handle(events[i])
+		order.append(trigger.get("id", ""))
+		check(runner.handle(events[i]).is_empty(), "%s fires only once" % ids[i])
+		var opened := _open_exits(runner.flags).filter(func(e: String) -> bool: return e not in exits_before)
+		if not trigger.is_empty() and not trigger["sets"].is_empty():
+			print("  %s sets %s, opens %s" % [trigger["id"], trigger["sets"], opened])
+	check(order == ids, "T01-T15 fire once each, in order")
+	check(runner.fired.size() == 15 and not runner.flags.has("FLAG_GUILD_NAMED"), "the guild name, not a trigger, ends the prologue")
+	for i in events.size():
+		check(runner.handle(events[i]).is_empty(), "replaying %s fires nothing" % ids[i])
+	# every gated exit of the prologue is open by the end, so the path Z0 -> Z5 is walkable
+	var gated := []
+	for id: String in maps:
+		for name: String in maps[id].data["exits"]:
+			if maps[id].data["exits"][name]["to"] != "expedition" and not maps[id].exit_open(name, runner.flags):
+				gated.append("%s %s" % [id, name])
+	check(gated.is_empty(), "every prologue exit is open after T15 (%s)" % [gated])
+
+
+func _open_exits(flags: Dictionary) -> Array:
+	var open := []
+	for id: String in maps:
+		for name: String in maps[id].data["exits"]:
+			if maps[id].exit_open(name, flags):
+				open.append("%s %s" % [(id as String).trim_prefix("canto1:"), name])
+	return open
+
+
+func check(passed: bool, description: String) -> void:
+	if not passed:
+		print("FAIL ", description)
+		failures += 1

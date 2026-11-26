@@ -1,0 +1,129 @@
+{
+ "id": "canto1:z1c_collapsed_corridor",
+ "zone": "Z1c",
+ "kit": "ruins",
+ "size": [
+  30,
+  10
+ ],
+ "instance": "player",
+ "safe": false,
+ "light": "dark",
+ "spawn": [
+  1,
+  5
+ ],
+ "rows": [
+  "##############################",
+  "#........###.................#",
+  "#........###...........,.....#",
+  "#............................#",
+  "#.............;..............#",
+  "+............................+",
+  "#............................#",
+  "#................####........#",
+  "#................####........#",
+  "##############################"
+ ],
+ "exits": {
+  "west": {
+   "cell": [
+    0,
+    5
+   ],
+   "to": "canto1:z1b_fallen_shrine",
+   "entry": "east",
+   "requires": []
+  },
+  "east": {
+   "cell": [
+    29,
+    5
+   ],
+   "to": "canto1:z2_hill_road",
+   "entry": "west",
+   "requires": [
+    "FLAG_B3_DONE"
+   ]
+  }
+ },
+ "props": [
+  {
+   "prop": "bone_pile",
+   "cell": [
+    20,
+    3
+   ]
+  },
+  {
+   "prop": "bone_pile",
+   "cell": [
+    6,
+    7
+   ]
+  },
+  {
+   "prop": "fallen_column",
+   "cell": [
+    13,
+    1
+   ]
+  },
+  {
+   "prop": "urn",
+   "cell": [
+    26,
+    1
+   ]
+  }
+ ],
+ "overlays": [
+  {
+   "overlay": "rubble",
+   "variant": 0,
+   "cell": [
+    8,
+    3
+   ]
+  },
+  {
+   "overlay": "cracks",
+   "variant": 3,
+   "cell": [
+    16,
+    6
+   ]
+  },
+  {
+   "overlay": "rubble",
+   "variant": 5,
+   "cell": [
+    25,
+    7
+   ]
+  }
+ ],
+ "anchors": {
+  "soldier_corpse": [
+   20,
+   4
+  ],
+  "battle_3": [
+   24,
+   5
+  ],
+  "gate": [
+   27,
+   5
+  ]
+ },
+ "areas": {
+  "corridor": [
+   3,
+   1,
+   24,
+   8
+  ]
+ },
+ "note": "Dark, with thin shafts of light from the rock cracks."
+}

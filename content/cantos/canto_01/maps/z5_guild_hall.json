@@ -1,0 +1,96 @@
+{
+ "id": "canto1:z5_guild_hall",
+ "zone": "Z5",
+ "kit": "sanctuary",
+ "size": [
+  12,
+  8
+ ],
+ "instance": "shared",
+ "safe": true,
+ "light": "dark",
+ "spawn": [
+  1,
+  4
+ ],
+ "rows": [
+  "############",
+  "#,,,,,,,,,,#",
+  "#,,,,,,,,,,#",
+  "#,,,,,,,,,,#",
+  "+,,,,,,,,,,#",
+  "#,,,,,,,,,,#",
+  "#,,,,,,,,,,#",
+  "############"
+ ],
+ "exits": {
+  "west": {
+   "cell": [
+    0,
+    4
+   ],
+   "to": "canto1:z4_poor_quarter",
+   "entry": "east",
+   "requires": []
+  }
+ },
+ "props": [
+  {
+   "prop": "fireplace",
+   "cell": [
+    5,
+    1
+   ],
+   "on_flag": {
+    "FLAG_FIRE_LIT": "damaged"
+   }
+  },
+  {
+   "prop": "table_broken",
+   "cell": [
+    3,
+    4
+   ]
+  },
+  {
+   "prop": "chair",
+   "cell": [
+    8,
+    5
+   ],
+   "state": "broken"
+  },
+  {
+   "prop": "bench",
+   "cell": [
+    8,
+    3
+   ],
+   "state": "damaged"
+  },
+  {
+   "prop": "barrel",
+   "cell": [
+    10,
+    6
+   ]
+  }
+ ],
+ "overlays": [],
+ "anchors": {
+  "fireplace": [
+   6,
+   3
+  ],
+  "guild_anchor": [
+   6,
+   4
+  ],
+  "hall_entry": [
+   1,
+   4
+  ]
+ },
+ "areas": {},
+ "note": "Cold, then teal (#8FC7C4) once the fire is lit. The fireplace is the guild anchor: you wake here."
+}
