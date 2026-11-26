@@ -113,8 +113,12 @@ final class RankedSessions {
         return response;
     }
 
-    static boolean fits(List<?> roles) {
-        return !roles.isEmpty() && roles.stream().mapToInt(role -> "knight_heavy".equals(role) ? 2 : 1).sum() <= 4;
+    /** One to four ranks of roles this catalog has: the Priestess needs the Canto I classes (#105). */
+    boolean fits(List<?> roles) {
+        var classes = content.recruits().classIds();
+        return !roles.isEmpty() && roles.stream().mapToInt(role -> "knight_heavy".equals(role) ? 2 : 1).sum() <= 4
+                && roles.stream().allMatch(role -> "knight_heavy".equals(role) || classes.stream()
+                .anyMatch(id -> id.name().toLowerCase(Locale.ROOT).equals(role)));
     }
 
     private Initial start(String name, RankedEncounterContent.Encounter encounter, List<?> roles, int seed) {

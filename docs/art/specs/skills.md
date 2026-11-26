@@ -5,7 +5,7 @@
 ## How to read this spec
 
 - **IDs.** One section per skill, headed by its content ID. The roster is **spec-first** (D-51): the 25 prototype skills (`content/p3/characters.json`) carried into the `canto1:` namespace, the Priestess kit and the prologue kits of the Awakened, Julian and Alice from Lore XIII-F. #105 `P6-RL-01` reconciles these IDs with the pack; `scripts/ci/check_art_specs.py` keeps this file, `game/assets/art/skills/skill_art.json` and (once it exists) the pack in step.
-- **Ranks and effects** quote the prototype rules; entries marked *provisional* are set by #105.
+- **Ranks and effects** quote the prototype rules; the Priestess and prologue entries are set by #105 from `content/cantos/canto_01/classes.json`.
 - **Sizes (spec §5.2, D-43; density D-52).** Icon 32×32 world px, **authored at 2× (64×64 art px)**. Key frames on the caster rig: 80×160 cells, feet on the bottom row, **drawn neutral-lit (D-53)**: form shading only, no scene light, cast shadow, rim or glow baked in (melee and spell 3 frames, support and defence 2). VFX: 32×32 world-px cells at 1×, from the shared library below.
 - **Runtime light (D-53).** The light a VFX throws on the scene is added by the game (#328) from the "Runtime light" field; the VFX sprite itself is drawn unlit, its glow only in its own pixels.
 - **Colours** are palette hexes from `art/palette.json` (Lore XIII-A). Outline 1 px `#060707`. No pure black or white, no semi-transparent pixels.
@@ -687,8 +687,8 @@ Card: CANTO_I_PLAN §5.6. Pose base: holy rod upright in the right hand, veiled,
 |---|---|
 | Name (EN / VI) | Holy Rod Strike / Đánh Cần Thánh |
 | Owner | Priestess |
-| Ranks | uses 1–3 · enemy 1–2 (provisional) |
-| Effect | Light physical hit. |
+| Ranks | uses 1–4 · enemy 1–3 |
+| Effect | Physical hit with the long rod; Stun (40 %). |
 | Type | melee |
 | Placeholder | icon `skill_icons.png` frame 0; pose `priestess_rig.png` frame 2; VFX `skill_vfx_hit.png` |
 | Icon subject | a short rod with a crowned head |
@@ -703,7 +703,7 @@ Card: CANTO_I_PLAN §5.6. Pose base: holy rod upright in the right hand, veiled,
 | Runtime light | none |
 | VFX library | `fx_slash_arc` |
 | Generation group | icon `icons_skills` cell (3, 1) (#331); key frames `sheet_priestess` (#329); VFX `fx_library` (#331) |
-| Sources | Lore XIII-F (Nữ tư tế), GDD §7.4, D-40; ranks provisional until #105 |
+| Sources | Lore XIII-F (Nữ tư tế), GDD §7.4, D-40; ranks and effect set by #105 (content/cantos/canto_01/classes.json) |
 
 ### `canto1:priestess_mending`
 
@@ -711,8 +711,8 @@ Card: CANTO_I_PLAN §5.6. Pose base: holy rod upright in the right hand, veiled,
 |---|---|
 | Name (EN / VI) | Mending Touch / Chữa Lành |
 | Owner | Priestess |
-| Ranks | uses 2–4 · ally 1–4 (provisional) |
-| Effect | Heal without a stress cost; weaker than Field Surgery. |
+| Ranks | uses 2–4 · ally 1–4 |
+| Effect | Heals an ally 5–8 (WIS) at 90 % success; no stress cost, weaker than Field Surgery. |
 | Type | support |
 | Placeholder | icon `skill_icons.png` frame 2; pose `priestess_rig.png` frame 2; VFX `skill_vfx_heal.png` |
 | Icon subject | an open hand over a cut |
@@ -727,7 +727,7 @@ Card: CANTO_I_PLAN §5.6. Pose base: holy rod upright in the right hand, veiled,
 | Runtime light | teal point light on the ally, radius 20 px |
 | VFX library | `fx_heal_glow` |
 | Generation group | icon `icons_skills` cell (3, 2) (#331); key frames `sheet_priestess` (#329); VFX `fx_library` (#331) |
-| Sources | Lore XIII-F (Nữ tư tế), GDD §7.4, D-40; ranks provisional until #105 |
+| Sources | Lore XIII-F (Nữ tư tế), GDD §7.4, D-40; ranks and effect set by #105 (content/cantos/canto_01/classes.json) |
 
 ### `canto1:priestess_prayer`
 
@@ -735,8 +735,8 @@ Card: CANTO_I_PLAN §5.6. Pose base: holy rod upright in the right hand, veiled,
 |---|---|
 | Name (EN / VI) | Uncertain Prayer / Lời Nguyện |
 | Owner | Priestess |
-| Ranks | uses 2–4 · party (provisional) |
-| Effect | A prayer that may fail: on success, stress relief or a small heal on the party. |
+| Ranks | uses 2–4 · party |
+| Effect | A prayer that may fail: one 50 % roll; on success heals each party member 3–5 and relieves 3 stress. |
 | Type | support |
 | Placeholder | icon `skill_icons.png` frame 2; pose `priestess_rig.png` frame 2; VFX `skill_vfx_buff_debuff.png` |
 | Icon subject | clasped hands with a faint halo |
@@ -751,7 +751,7 @@ Card: CANTO_I_PLAN §5.6. Pose base: holy rod upright in the right hand, veiled,
 | Runtime light | warm point light on the caster, radius 24 px (success only) |
 | VFX library | `fx_prayer_halo` |
 | Generation group | icon `icons_skills` cell (3, 3) (#331); key frames `sheet_priestess` (#329); VFX `fx_library` (#331) |
-| Sources | Lore XIII-F (Lời nguyện, "không đảm bảo kết quả", câu 14); Lore XIII-F (Nữ tư tế), GDD §7.4, D-40; ranks provisional until #105 |
+| Sources | Lore XIII-F (Lời nguyện, "không đảm bảo kết quả", câu 14); Lore XIII-F (Nữ tư tế), GDD §7.4, D-40; ranks and effect set by #105 (content/cantos/canto_01/classes.json) |
 
 ### `canto1:priestess_cleanse_dust`
 
@@ -759,8 +759,8 @@ Card: CANTO_I_PLAN §5.6. Pose base: holy rod upright in the right hand, veiled,
 |---|---|
 | Name (EN / VI) | Cleanse Dust / Tẩy Bụi |
 | Owner | Priestess |
-| Ranks | uses 2–4 · ally 1–4 (provisional) |
-| Effect | Removes Blight; denies the Root-Mother Feed (D-40). |
+| Ranks | uses 2–4 · ally 1–4 |
+| Effect | Removes Blight from an ally (D-40); denies the Root-Mother Feed. |
 | Type | support |
 | Placeholder | icon `skill_icons.png` frame 2; pose `priestess_rig.png` frame 2; VFX `skill_vfx_buff_debuff.png` |
 | Icon subject | powder scattered from a palm |
@@ -775,7 +775,7 @@ Card: CANTO_I_PLAN §5.6. Pose base: holy rod upright in the right hand, veiled,
 | Runtime light | teal point light on the ally, radius 16 px |
 | VFX library | `fx_powder_scatter` |
 | Generation group | icon `icons_skills` cell (3, 4) (#331); key frames `sheet_priestess` (#329); VFX `fx_library` (#331) |
-| Sources | CANTO_I_PLAN §5.6 (Cleanse Dust VFX #8FC7C4 particles only); Lore XIII-F (Nữ tư tế), GDD §7.4, D-40; ranks provisional until #105 |
+| Sources | CANTO_I_PLAN §5.6 (Cleanse Dust VFX #8FC7C4 particles only); Lore XIII-F (Nữ tư tế), GDD §7.4, D-40; ranks and effect set by #105 (content/cantos/canto_01/classes.json) |
 
 ### `canto1:priestess_vigil`
 
@@ -783,8 +783,8 @@ Card: CANTO_I_PLAN §5.6. Pose base: holy rod upright in the right hand, veiled,
 |---|---|
 | Name (EN / VI) | Vigil Hymn / Thánh Ca Canh Thức |
 | Owner | Priestess |
-| Ranks | uses 3–4 · party (provisional) |
-| Effect | Lowers stress on the party; calms the Tidewarden heart (CANTO_I_PLAN §6.2). |
+| Ranks | uses 3–4 · party |
+| Effect | Relieves 4 stress on each party member; calms the Tidewarden heart (CANTO_I_PLAN §6.2). |
 | Type | support |
 | Placeholder | icon `skill_icons.png` frame 2; pose `priestess_rig.png` frame 2; VFX `skill_vfx_buff_debuff.png` |
 | Icon subject | a candle flame with notes |
@@ -799,7 +799,7 @@ Card: CANTO_I_PLAN §5.6. Pose base: holy rod upright in the right hand, veiled,
 | Runtime light | warm low light across the party, radius 32 px, faint |
 | VFX library | `fx_prayer_halo` |
 | Generation group | icon `icons_skills` cell (3, 5) (#331); key frames `sheet_priestess` (#329); VFX `fx_library` (#331) |
-| Sources | CANTO_I_PLAN §6.2 (Priestess prayers calm the heart); Lore XIII-F (Nữ tư tế), GDD §7.4, D-40; ranks provisional until #105 |
+| Sources | CANTO_I_PLAN §6.2 (Priestess prayers calm the heart); Lore XIII-F (Nữ tư tế), GDD §7.4, D-40; ranks and effect set by #105 (content/cantos/canto_01/classes.json) |
 
 ### `canto1:priestess_benediction`
 
@@ -807,8 +807,8 @@ Card: CANTO_I_PLAN §5.6. Pose base: holy rod upright in the right hand, veiled,
 |---|---|
 | Name (EN / VI) | Benediction / Ban Phước |
 | Owner | Priestess |
-| Ranks | uses 1–3 · ally 1–4 (provisional) |
-| Effect | A blessing that shields an ally (Guard-like); can fail like a prayer. |
+| Ranks | uses 1–3 · ally 1–4 |
+| Effect | A blessing that may fail (70 %): Ward 30 on an ally for 2 turns (takes 30 % less damage). |
 | Type | defence |
 | Placeholder | icon `skill_icons.png` frame 3; pose `priestess_rig.png` frame 2; VFX `skill_vfx_buff_debuff.png` |
 | Icon subject | a rod over a small shield |
@@ -823,7 +823,7 @@ Card: CANTO_I_PLAN §5.6. Pose base: holy rod upright in the right hand, veiled,
 | Runtime light | faint warm rim on the ally, radius 16 px |
 | VFX library | `fx_guard_ring (recolour #C9B26A)` |
 | Generation group | icon `icons_skills` cell (3, 6) (#331); key frames `sheet_priestess` (#329); VFX `fx_library` (#331) |
-| Sources | Lore XIII-F (Nữ tư tế), GDD §7.4, D-40; ranks provisional until #105 |
+| Sources | Lore XIII-F (Nữ tư tế), GDD §7.4, D-40; ranks and effect set by #105 (content/cantos/canto_01/classes.json) |
 
 ## The Awakened (prologue)
 
@@ -835,8 +835,8 @@ Card: CANTO_I_PLAN §5.1. Pose base: longsword hugged to the chest point-down, r
 |---|---|
 | Name (EN / VI) | Standing Cut / Chém Đứng |
 | Owner | The Awakened (prologue) |
-| Ranks | uses 1–2 · enemy 1–2 (provisional) |
-| Effect | Basic physical hit (prologue). |
+| Ranks | uses 1–2 · enemy 1–2 |
+| Effect | Basic physical hit, 4–6 with the rusted sword (prologue). |
 | Type | melee |
 | Placeholder | icon `skill_icons.png` frame 0; pose `awakened_rig.png` frame 2; VFX `skill_vfx_hit.png` |
 | Icon subject | a downward sword cut |
@@ -851,7 +851,7 @@ Card: CANTO_I_PLAN §5.1. Pose base: longsword hugged to the chest point-down, r
 | Runtime light | none |
 | VFX library | `fx_slash_arc` |
 | Generation group | icon `icons_skills` cell (3, 7) (#331); key frames `sheet_awakened` (#329); VFX `fx_library` (#331) |
-| Sources | Lore XIII-F (Cựu hiệp sĩ, nhân vật chính); Lore XVIII §6; CANTO_I_PLAN §5.1; ranks provisional until #105 |
+| Sources | Lore XIII-F (Cựu hiệp sĩ, nhân vật chính); Lore XVIII §6; CANTO_I_PLAN §5.1; ranks and effect set by #105 (content/cantos/canto_01/classes.json) |
 
 ### `canto1:awakened_forward_charge`
 
@@ -859,8 +859,8 @@ Card: CANTO_I_PLAN §5.1. Pose base: longsword hugged to the chest point-down, r
 |---|---|
 | Name (EN / VI) | Forward Charge / Xung Kích Tiến |
 | Owner | The Awakened (prologue) |
-| Ranks | uses 2–3 · enemy 1 (provisional) |
-| Effect | Lunge and thrust; moves forward one rank. |
+| Ranks | uses 2–4 · enemy 1–2 |
+| Effect | Lunge and thrust, 3–4; on a hit the Awakened moves forward one rank. |
 | Type | melee |
 | Placeholder | icon `skill_icons.png` frame 0; pose `awakened_rig.png` frame 2; VFX `skill_vfx_hit.png` |
 | Icon subject | a sword thrust with a forward arrow |
@@ -875,7 +875,7 @@ Card: CANTO_I_PLAN §5.1. Pose base: longsword hugged to the chest point-down, r
 | Runtime light | none |
 | VFX library | `fx_thrust_streak`, `fx_impact_sparks`, `fx_smoke_step` |
 | Generation group | icon `icons_skills` cell (4, 0) (#331); key frames `sheet_awakened` (#329); VFX `fx_library` (#331) |
-| Sources | Lore XIII-F (Cựu hiệp sĩ, nhân vật chính); Lore XVIII §6; CANTO_I_PLAN §5.1; ranks provisional until #105 |
+| Sources | Lore XIII-F (Cựu hiệp sĩ, nhân vật chính); Lore XVIII §6; CANTO_I_PLAN §5.1; ranks and effect set by #105 (content/cantos/canto_01/classes.json) |
 
 ### `canto1:awakened_defensive_stance`
 
@@ -883,8 +883,8 @@ Card: CANTO_I_PLAN §5.1. Pose base: longsword hugged to the chest point-down, r
 |---|---|
 | Name (EN / VI) | Defensive Stance / Thế Phòng Thủ |
 | Owner | The Awakened (prologue) |
-| Ranks | uses 1–2 · self (provisional) |
-| Effect | Raises defence for a round (sword guard; no shield, CANTO_I_PLAN §7 note). |
+| Ranks | uses 1–2 · self |
+| Effect | Ward 50 on self for 1 turn: takes half damage (sword guard; no shield). |
 | Type | defence |
 | Placeholder | icon `skill_icons.png` frame 3; pose `awakened_rig.png` frame 2; VFX `skill_vfx_buff_debuff.png` |
 | Icon subject | a sword held crosswise in guard |
@@ -899,7 +899,7 @@ Card: CANTO_I_PLAN §5.1. Pose base: longsword hugged to the chest point-down, r
 | Runtime light | none (the Awakened casts no shadow; keep the ring unlit) |
 | VFX library | `fx_guard_ring` |
 | Generation group | icon `icons_skills` cell (4, 1) (#331); key frames `sheet_awakened` (#329); VFX `fx_library` (#331) |
-| Sources | Lore XIII-F (Cựu hiệp sĩ, nhân vật chính); Lore XVIII §6; CANTO_I_PLAN §5.1; ranks provisional until #105 |
+| Sources | Lore XIII-F (Cựu hiệp sĩ, nhân vật chính); Lore XVIII §6; CANTO_I_PLAN §5.1; ranks and effect set by #105 (content/cantos/canto_01/classes.json) |
 
 ### `canto1:awakened_command`
 
@@ -907,8 +907,8 @@ Card: CANTO_I_PLAN §5.1. Pose base: longsword hugged to the chest point-down, r
 |---|---|
 | Name (EN / VI) | Command / Ra Lệnh |
 | Owner | The Awakened (prologue) |
-| Ranks | uses 1–3 · ally 1–4 (provisional) |
-| Effect | Orders an ally: a small accuracy or speed boost. |
+| Ranks | uses 1–3 · ally 1–4 |
+| Effect | Orders an ally: Empower +2 damage for 1 turn. |
 | Type | support |
 | Placeholder | icon `skill_icons.png` frame 2; pose `awakened_rig.png` frame 2; VFX `skill_vfx_buff_debuff.png` |
 | Icon subject | a raised open hand |
@@ -923,7 +923,7 @@ Card: CANTO_I_PLAN §5.1. Pose base: longsword hugged to the chest point-down, r
 | Runtime light | faint teal light on the ally, radius 12 px |
 | VFX library | `fx_rally_arcs` |
 | Generation group | icon `icons_skills` cell (4, 2) (#331); key frames `sheet_awakened` (#329); VFX `fx_library` (#331) |
-| Sources | Lore XIII-F (Cựu hiệp sĩ, nhân vật chính); Lore XVIII §6; CANTO_I_PLAN §5.1; ranks provisional until #105 |
+| Sources | Lore XIII-F (Cựu hiệp sĩ, nhân vật chính); Lore XVIII §6; CANTO_I_PLAN §5.1; ranks and effect set by #105 (content/cantos/canto_01/classes.json) |
 
 ## Julian (guest)
 
@@ -935,8 +935,8 @@ Card: CANTO_I_PLAN §5.7. Pose base: broken sword close in the right hand, heavy
 |---|---|
 | Name (EN / VI) | Piercing Thrust / Đâm Xuyên |
 | Owner | Julian (guest) |
-| Ranks | uses 1–2 · enemy 1–2 (provisional) |
-| Effect | Physical thrust. |
+| Ranks | uses 1–2 · enemy 1–3 |
+| Effect | Physical thrust, 5–7. |
 | Type | melee |
 | Placeholder | icon `skill_icons.png` frame 0; pose `julian_rig.png` frame 2; VFX `skill_vfx_hit.png` |
 | Icon subject | a broken sword thrusting |
@@ -951,7 +951,7 @@ Card: CANTO_I_PLAN §5.7. Pose base: broken sword close in the right hand, heavy
 | Runtime light | none |
 | VFX library | `fx_thrust_streak` |
 | Generation group | icon `icons_skills` cell (4, 3) (#331); key frames `sheet_julian` (#329); VFX `fx_library` (#331) |
-| Sources | Lore XIII-F (Hiệp sĩ, NPC đầu tiên); Lore XVIII §6; CANTO_I_PLAN §5.7; ranks provisional until #105 |
+| Sources | Lore XIII-F (Hiệp sĩ, NPC đầu tiên); Lore XVIII §6; CANTO_I_PLAN §5.7; ranks and effect set by #105 (content/cantos/canto_01/classes.json) |
 
 ### `canto1:julian_shield_bash`
 
@@ -959,8 +959,8 @@ Card: CANTO_I_PLAN §5.7. Pose base: broken sword close in the right hand, heavy
 |---|---|
 | Name (EN / VI) | Shield Bash / Đập Khiên |
 | Owner | Julian (guest) |
-| Ranks | uses 1–2 · enemy 1 (provisional) |
-| Effect | Physical hit with a Stun chance. |
+| Ranks | uses 1–2 · enemy 1–2 |
+| Effect | Shield hit, 3–4, pushes the target back one rank. |
 | Type | melee |
 | Placeholder | icon `skill_icons.png` frame 0; pose `julian_rig.png` frame 2; VFX `skill_vfx_status.png` |
 | Icon subject | a heavy shield hitting with dust |
@@ -975,7 +975,7 @@ Card: CANTO_I_PLAN §5.7. Pose base: broken sword close in the right hand, heavy
 | Runtime light | none |
 | VFX library | `fx_stone_dust`, `fx_stun_stars` |
 | Generation group | icon `icons_skills` cell (4, 4) (#331); key frames `sheet_julian` (#329); VFX `fx_library` (#331) |
-| Sources | Lore XIII-F (Hiệp sĩ, NPC đầu tiên); Lore XVIII §6; CANTO_I_PLAN §5.7; ranks provisional until #105 |
+| Sources | Lore XIII-F (Hiệp sĩ, NPC đầu tiên); Lore XVIII §6; CANTO_I_PLAN §5.7; ranks and effect set by #105 (content/cantos/canto_01/classes.json) |
 
 ### `canto1:julian_cover`
 
@@ -983,8 +983,8 @@ Card: CANTO_I_PLAN §5.7. Pose base: broken sword close in the right hand, heavy
 |---|---|
 | Name (EN / VI) | Cover / Che Chắn |
 | Owner | Julian (guest) |
-| Ranks | uses 1–2 · ally 1–4 (provisional) |
-| Effect | Guards Alice or the Awakened (contract: Alice first). |
+| Ranks | uses 1–2 · ally 1–4 |
+| Effect | Guards an ally for 1 turn: Julian takes the hits meant for them (contract: Alice first). |
 | Type | defence |
 | Placeholder | icon `skill_icons.png` frame 3; pose `julian_rig.png` frame 2; VFX `skill_vfx_buff_debuff.png` |
 | Icon subject | a shield over a smaller figure |
@@ -999,7 +999,7 @@ Card: CANTO_I_PLAN §5.7. Pose base: broken sword close in the right hand, heavy
 | Runtime light | none |
 | VFX library | `fx_guard_ring` |
 | Generation group | icon `icons_skills` cell (4, 5) (#331); key frames `sheet_julian` (#329); VFX `fx_library` (#331) |
-| Sources | Lore XIII-F (Hiệp sĩ, NPC đầu tiên); Lore XVIII §6; CANTO_I_PLAN §5.7; ranks provisional until #105 |
+| Sources | Lore XIII-F (Hiệp sĩ, NPC đầu tiên); Lore XVIII §6; CANTO_I_PLAN §5.7; ranks and effect set by #105 (content/cantos/canto_01/classes.json) |
 
 ### `canto1:julian_rallying_call`
 
@@ -1007,8 +1007,8 @@ Card: CANTO_I_PLAN §5.7. Pose base: broken sword close in the right hand, heavy
 |---|---|
 | Name (EN / VI) | Rallying Call / Tiếng Gọi |
 | Owner | Julian (guest) |
-| Ranks | uses 1–3 · party (provisional) |
-| Effect | Shout that lifts the whole party (small stress relief). |
+| Ranks | uses 1–3 · party |
+| Effect | Shout that lifts the whole party: Empower +2 damage for 1 turn. |
 | Type | support |
 | Placeholder | icon `skill_icons.png` frame 2; pose `julian_rig.png` frame 2; VFX `skill_vfx_buff_debuff.png` |
 | Icon subject | an open mouth with sound arcs |
@@ -1023,7 +1023,7 @@ Card: CANTO_I_PLAN §5.7. Pose base: broken sword close in the right hand, heavy
 | Runtime light | faint teal light across the party, radius 32 px |
 | VFX library | `fx_rally_arcs` |
 | Generation group | icon `icons_skills` cell (4, 6) (#331); key frames `sheet_julian` (#329); VFX `fx_library` (#331) |
-| Sources | Lore XIII-F (Hiệp sĩ, NPC đầu tiên); Lore XVIII §6; CANTO_I_PLAN §5.7; ranks provisional until #105 |
+| Sources | Lore XIII-F (Hiệp sĩ, NPC đầu tiên); Lore XVIII §6; CANTO_I_PLAN §5.7; ranks and effect set by #105 (content/cantos/canto_01/classes.json) |
 
 ## Alice (guest)
 
@@ -1035,8 +1035,8 @@ Card: CANTO_I_PLAN §5.8. Pose base: short holy rod down at her right side, bead
 |---|---|
 | Name (EN / VI) | Healing / Chữa Lành |
 | Owner | Alice (guest) |
-| Ranks | uses 2–4 · ally 1–4 (provisional) |
-| Effect | Heal (prologue guest). |
+| Ranks | uses 2–4 · ally 1–4 |
+| Effect | Heals an ally 6 (prologue guest). |
 | Type | support |
 | Placeholder | icon `skill_icons.png` frame 2; pose `alice_rig.png` frame 2; VFX `skill_vfx_heal.png` |
 | Icon subject | a hand laid on a wound |
@@ -1051,7 +1051,7 @@ Card: CANTO_I_PLAN §5.8. Pose base: short holy rod down at her right side, bead
 | Runtime light | teal point light on the ally, radius 20 px |
 | VFX library | `fx_heal_glow` |
 | Generation group | icon `icons_skills` cell (4, 7) (#331); key frames `sheet_alice` (#329); VFX `fx_library` (#331) |
-| Sources | Lore XIII-F (Nữ tư tế, NPC đầu tiên); Lore XVIII §6; CANTO_I_PLAN §5.8; ranks provisional until #105 |
+| Sources | Lore XIII-F (Nữ tư tế, NPC đầu tiên); Lore XVIII §6; CANTO_I_PLAN §5.8; ranks and effect set by #105 (content/cantos/canto_01/classes.json) |
 
 ### `canto1:alice_prayer`
 
@@ -1059,8 +1059,8 @@ Card: CANTO_I_PLAN §5.8. Pose base: short holy rod down at her right side, bead
 |---|---|
 | Name (EN / VI) | Prayer / Lời Nguyện |
 | Owner | Alice (guest) |
-| Ranks | uses 2–4 · party (provisional) |
-| Effect | A prayer with no guaranteed result (câu 14). |
+| Ranks | uses 2–4 · party |
+| Effect | A prayer with no guaranteed result (câu 14): one 50 % roll; on success heals each party member 4. |
 | Type | support |
 | Placeholder | icon `skill_icons.png` frame 2; pose `alice_rig.png` frame 2; VFX `skill_vfx_buff_debuff.png` |
 | Icon subject | a bead fist with a faint halo |
@@ -1075,7 +1075,7 @@ Card: CANTO_I_PLAN §5.8. Pose base: short holy rod down at her right side, bead
 | Runtime light | warm light on Alice, radius 20 px (success only) |
 | VFX library | `fx_prayer_halo` |
 | Generation group | icon `icons_skills` cell (5, 0) (#331); key frames `sheet_alice` (#329); VFX `fx_library` (#331) |
-| Sources | Lore XIII-F (Nữ tư tế, NPC đầu tiên); Lore XVIII §6; CANTO_I_PLAN §5.8; ranks provisional until #105 |
+| Sources | Lore XIII-F (Nữ tư tế, NPC đầu tiên); Lore XVIII §6; CANTO_I_PLAN §5.8; ranks and effect set by #105 (content/cantos/canto_01/classes.json) |
 
 ### `canto1:alice_holy_rod_strike`
 
@@ -1083,8 +1083,8 @@ Card: CANTO_I_PLAN §5.8. Pose base: short holy rod down at her right side, bead
 |---|---|
 | Name (EN / VI) | Holy Rod Strike / Xâu Cần Thánh |
 | Owner | Alice (guest) |
-| Ranks | uses 1–3 · enemy 1–2 (provisional) |
-| Effect | Light physical hit with the short rod. |
+| Ranks | uses 1–3 · enemy 1–2 |
+| Effect | Light physical hit with the short rod, 2–3. |
 | Type | melee |
 | Placeholder | icon `skill_icons.png` frame 0; pose `alice_rig.png` frame 2; VFX `skill_vfx_hit.png` |
 | Icon subject | a short rod knocking |
@@ -1099,7 +1099,7 @@ Card: CANTO_I_PLAN §5.8. Pose base: short holy rod down at her right side, bead
 | Runtime light | none |
 | VFX library | `fx_slash_arc` |
 | Generation group | icon `icons_skills` cell (5, 1) (#331); key frames `sheet_alice` (#329); VFX `fx_library` (#331) |
-| Sources | Lore XIII-F (Nữ tư tế, NPC đầu tiên); Lore XVIII §6; CANTO_I_PLAN §5.8; ranks provisional until #105 |
+| Sources | Lore XIII-F (Nữ tư tế, NPC đầu tiên); Lore XVIII §6; CANTO_I_PLAN §5.8; ranks and effect set by #105 (content/cantos/canto_01/classes.json) |
 
 ### `canto1:alice_cleanse_dust`
 
@@ -1107,8 +1107,8 @@ Card: CANTO_I_PLAN §5.8. Pose base: short holy rod down at her right side, bead
 |---|---|
 | Name (EN / VI) | Cleanse Dust / Tẩy Bụi |
 | Owner | Alice (guest) |
-| Ranks | uses 2–4 · ally 1–4 (provisional) |
-| Effect | Scatters powder to reduce infection; removes Blight. |
+| Ranks | uses 2–4 · ally 1–4 |
+| Effect | Scatters powder on an ally: removes Blight (D-40). |
 | Type | support |
 | Placeholder | icon `skill_icons.png` frame 2; pose `alice_rig.png` frame 2; VFX `skill_vfx_buff_debuff.png` |
 | Icon subject | powder scattered from a palm |
@@ -1123,4 +1123,4 @@ Card: CANTO_I_PLAN §5.8. Pose base: short holy rod down at her right side, bead
 | Runtime light | teal point light on the ally, radius 16 px |
 | VFX library | `fx_powder_scatter` |
 | Generation group | icon `icons_skills` cell (5, 2) (#331); key frames `sheet_alice` (#329); VFX `fx_library` (#331) |
-| Sources | Lore XIII-F (Nữ tư tế, NPC đầu tiên); Lore XVIII §6; CANTO_I_PLAN §5.8; ranks provisional until #105 |
+| Sources | Lore XIII-F (Nữ tư tế, NPC đầu tiên); Lore XVIII §6; CANTO_I_PLAN §5.8; ranks and effect set by #105 (content/cantos/canto_01/classes.json) |

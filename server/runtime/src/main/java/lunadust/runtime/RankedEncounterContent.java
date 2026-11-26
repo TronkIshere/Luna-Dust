@@ -24,9 +24,13 @@ record RankedEncounterContent(CharacterRules recruits, List<RankedBattle.Skill> 
     record Enemy(RankedBattle.Unit unit, EnemyAi.Profile profile) {}
     record Encounter(int light, boolean sealed, List<String> enemies) {}
 
-    static RankedEncounterContent load(Path root) throws IOException {
+    static RankedEncounterContent load(Path root) throws IOException { return load(root, null); }
+
+    /** {@code classes}, relative to {@code root}, swaps in the Canto I classes for the simulator (#105). */
+    static RankedEncounterContent load(Path root, String classes) throws IOException {
         Path content = root.resolve("content/p3");
-        var recruits = CharacterRules.load(content.resolve("characters.json"));
+        var recruits = classes == null ? CharacterRules.load(content.resolve("characters.json"))
+                : CharacterRules.load(content.resolve("characters.json"), root.resolve(classes));
         var profiles = EnemyAiProfiles.load(content.resolve("enemy_ai.json"));
         var data = object(ContentJson.read(Files.readString(content.resolve("ranked_encounters.json"))));
         if (!"p3-ranked-demo-v1".equals(data.get("format"))) {

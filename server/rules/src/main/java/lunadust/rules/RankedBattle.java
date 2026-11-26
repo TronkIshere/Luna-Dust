@@ -24,9 +24,11 @@ public final class RankedBattle {
     public enum Opening { NORMAL, ADVANTAGE, SURPRISED }
     public enum Outcome { ACTIVE, VICTORY, DEFEAT, RETREAT }
     public enum Kind { STRENGTH, DEXTERITY, MAGIC, HEAL, EFFECT }
-    public enum Target { OPPONENT, ALLY, SELF }
-    public enum Status { BLEED, BLIGHT, STUN, MARK, WEAKEN, BLIND, GUARD, TAUNT }
-    public enum Displacement { NONE, PUSH, PULL, SHUFFLE }
+    public enum Target { OPPONENT, ALLY, SELF, PARTY }
+    /** EMPOWER adds its power to outgoing damage; WARD cuts incoming damage by its power in percent (#105). */
+    public enum Status { BLEED, BLIGHT, STUN, MARK, WEAKEN, BLIND, GUARD, TAUNT, EMPOWER, WARD }
+    /** ADVANCE moves the actor one rank forward after a landed hit (#105). */
+    public enum Displacement { NONE, PUSH, PULL, SHUFFLE, ADVANCE }
 
     public record Stats(int classHp, int level, int vitality, int strength, int dexterity, int intelligence,
                         int wisdom, int luck, int speed, int weaponAccuracy, int weaponCrit, int dodge,
@@ -61,6 +63,9 @@ public final class RankedBattle {
             range("status power", power, 0, 100);
             if ((status == Status.BLEED || status == Status.BLIGHT) && power == 0) {
                 throw new IllegalArgumentException("Damage over time needs positive power");
+            }
+            if ((status == Status.EMPOWER || status == Status.WARD) && power == 0) {
+                throw new IllegalArgumentException("Empower and ward need positive power");
             }
         }
     }
@@ -238,6 +243,9 @@ public final class RankedBattle {
     private final String rulesHash;
     private final int retreatStress;
     private final CharacterCombat characters;
+    /** Prologue rules (D-38, Lore XVIII §6 and §10): no party member dies; scripted falls by unit ID and round. */
+    private final boolean prologue;
+    private final Map<String, Integer> scriptedFalls;
 
     public RankedBattle(List<Skill> skills, List<Item> items, int retreatStress) {
         this(skills, items, retreatStress, "first_legal",
@@ -286,7 +294,32 @@ public final class RankedBattle {
         String characterRevision = characters.isEmpty() ? "" : "\n" + characters;
         this.rulesHash = digest("ranked_battle_v1\n" + skillIndex + "\n" + itemIndex + "\n" + retreatStress
                 + "\n" + plannerRevision + characterRevision);
+        this.prologue = false;
+        this.scriptedFalls = Map.of();
     }
+
+    private RankedBattle(RankedBattle base, Map<String, Integer> falls) {
+        var ordered = new TreeMap<String, Integer>();
+        falls.forEach((id, round) -> {
+            identifier(id);
+            range("scripted fall round", round, 1, 100);
+            ordered.put(id, round);
+        });
+        skills = base.skills;
+        items = base.items;
+        retreatStress = base.retreatStress;
+        planner = base.planner;
+        characters = base.characters;
+        prologue = true;
+        scriptedFalls = Collections.unmodifiableMap(ordered);
+        rulesHash = digest(base.rulesHash + "\nprologue " + ordered);
+    }
+
+    /**
+     * The same battle under prologue rules: a party member at 0 HP never takes the deathblow (it has fallen), the party
+     * loses when every member has fallen, and each scripted unit falls at the start of its round if it still stands.
+     */
+    public RankedBattle prologue(Map<String, Integer> falls) { return new RankedBattle(this, falls); }
 
     public Accepted begin(int seed, long priorSequence, String encounterId, List<Unit> party, List<Unit> enemies,
                           int light, int retreatLightAdjustment, boolean sealed, Opening opening,
@@ -397,7 +430,7 @@ public final class RankedBattle {
     private static List<Fighter> rankedTargets(State state, Fighter actor, Target target) {
         return switch (target) {
             case SELF -> List.of(actor);
-            case ALLY -> state.living(actor.side());
+            case ALLY, PARTY -> state.living(actor.side());
             case OPPONENT -> state.living(actor.side() == Side.PARTY ? Side.ENEMY : Side.PARTY);
         };
     }
@@ -407,6 +440,9 @@ public final class RankedBattle {
         var requirement = characters.rules(skill.id()).requirement();
         var available = rankedTargets(state, actor, skill.target()).stream()
                 .filter(value -> occupiesAny(value, skill.targetRanks()))
+                // Prologue: a fallen party member is down; enemies attack those still standing.
+                .filter(value -> !(prologue && skill.target() == Target.OPPONENT && value.side() == Side.PARTY
+                        && value.lastBreath()))
                 .filter(value -> requirement == CharacterCombat.Requirement.ANY
                         || value.lastBreath() && (value.rank() == actor.rank() + actor.size()
                         || actor.rank() == value.rank() + value.size())).toList();
@@ -449,7 +485,10 @@ public final class RankedBattle {
     }
 
     static int hit(State state, Fighter actor, Fighter target, Skill skill) {
-        if (skill.target() != Target.OPPONENT && (skill.kind() == Kind.HEAL || skill.kind() == Kind.EFFECT)) return 100;
+        // Support skills succeed at their accuracy: 100 is certain, a prayer may fail (GDD §7.4 Priestess).
+        if (skill.target() != Target.OPPONENT && (skill.kind() == Kind.HEAL || skill.kind() == Kind.EFFECT)) {
+            return clamp(skill.accuracy(), 0, 100);
+        }
         int lastBreath = actor.lastBreath() ? 10 : 0;
         return clamp(skill.accuracy() + actor.stats().weaponAccuracy() + actor.stats().dexterity() - 10
                 + lightAccuracy(state.light(), actor.side()) - target.stats().dodge()
@@ -589,7 +628,10 @@ public final class RankedBattle {
         void advance() {
             if (round > 0) turn++;
             while (outcome == Outcome.ACTIVE && !resolved()) {
-                if (turn >= order.size()) startRound();
+                if (turn >= order.size()) {
+                    startRound();
+                    continue;
+                }
                 Fighter actor = fighters.get(order.get(turn));
                 if (actor.dead()) {
                     turn++;
@@ -632,7 +674,7 @@ public final class RankedBattle {
             boolean enemy = false;
             for (Fighter fighter : fighters.values()) {
                 if (!fighter.dead()) {
-                    if (fighter.side() == Side.PARTY) party = true;
+                    if (fighter.side() == Side.PARTY) party |= !(prologue && fighter.lastBreath());
                     else enemy = true;
                 }
             }
@@ -652,6 +694,16 @@ public final class RankedBattle {
             nextOrder = List.of();
             nextIntents = List.of();
             emit("round_started", "round", round);
+            scriptedFalls.forEach((id, at) -> {
+                Fighter unit = fighters.get(id);
+                if (at == round && unit != null && !unit.dead() && unit.hp() > 0) {
+                    applyHealth(unit, -unit.hp());
+                    emit("last_breath", "unit_id", id);
+                    if (unit.side() == Side.PARTY) {
+                        stress(ExpeditionStress.Source.event(ExpeditionStress.Cause.LAST_BREATH, id, id));
+                    }
+                }
+            });
         }
 
         /** #240: at the last party decision of a round, plan the next one so its opening enemy actions are telegraphed. */
@@ -808,6 +860,16 @@ public final class RankedBattle {
                 applyCharacterSkill(actor, target, skill, false);
                 return;
             }
+            if (skill.target() != Target.PARTY) {
+                land(before, actor, skill, chosen, target);
+                return;
+            }
+            for (Fighter ally : targets(before, actor, skill)) {  // one roll for the whole party, like a prayer
+                land(before, fighters.get(actor.id()), skill, ally, fighters.get(ally.id()));
+            }
+        }
+
+        private void land(State before, Fighter actor, Skill skill, Fighter chosen, Fighter target) {
             boolean critical = skill.kind() != Kind.EFFECT && characters.rules(skill.id()).healPercent() == 0
                     && die(100) <= critChance(before, actor, target, skill);
             int delta = damageOrHealing(actor, target, skill, critical);
@@ -834,7 +896,10 @@ public final class RankedBattle {
             }
             applyCharacterSkill(actor, target, skill, true);
             Fighter moved = fighters.get(target.id());
-            if (!moved.dead()) displace(moved, skill.displacement());
+            if (skill.displacement() == Displacement.ADVANCE) {
+                Fighter self = fighters.get(actor.id());
+                if (!self.dead()) rearrange(self, -1);
+            } else if (!moved.dead()) displace(moved, skill.displacement());
         }
 
         private int critChance(State state, Fighter actor, Fighter target, Skill skill) {
@@ -887,8 +952,10 @@ public final class RankedBattle {
                 case MAGIC -> CombatMath.magic(roll(skill.rollMin(), skill.rollMax()), actor.stats().intelligence());
                 default -> throw new IllegalStateException("Expected damage skill");
             };
+            base += power(actor, Status.EMPOWER);
             if (target.condition(Status.MARK) != null) base = base * (100 + skill.markedBonus()) / 100;
-            long reduced = CombatMath.critical(base, critical) * (100 - clamp(power(actor, Status.WEAKEN), 0, 100)) / 100;
+            long reduced = CombatMath.critical(base, critical) * (100 - clamp(power(actor, Status.WEAKEN), 0, 100)) / 100
+                    * (100 - power(target, Status.WARD)) / 100;
             return -CombatMath.protect(Math.max(1, reduced), target.stats().protection());
         }
 
@@ -909,6 +976,7 @@ public final class RankedBattle {
         private void deathCheck(String id, boolean wasLastBreath) {
             Fighter fighter = fighters.get(id);
             if (fighter.hp() != 0) return;
+            if (wasLastBreath && prologue && fighter.side() == Side.PARTY) return;  // fallen, beaten again, never dies
             if (!wasLastBreath) {
                 emit("last_breath", "unit_id", id);
                 if (fighter.side() == Side.PARTY) {
@@ -971,6 +1039,7 @@ public final class RankedBattle {
                 case NONE -> {}
                 case PUSH -> rearrange(target, 1);
                 case PULL -> rearrange(target, -1);
+                case ADVANCE -> { }
                 case SHUFFLE -> {
                     var ordered = new ArrayList<>(team);
                     for (int i = ordered.size() - 1; i > 0; i--) Collections.swap(ordered, i, random.below(i + 1));

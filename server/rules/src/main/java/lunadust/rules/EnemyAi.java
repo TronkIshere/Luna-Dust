@@ -211,7 +211,7 @@ public final class EnemyAi {
     private static boolean isHarmful(Status status) {
         return switch (status) {
             case BLEED, BLIGHT, STUN, MARK, WEAKEN, BLIND -> true;
-            case GUARD, TAUNT -> false;
+            case GUARD, TAUNT, EMPOWER, WARD -> false;
         };
     }
 

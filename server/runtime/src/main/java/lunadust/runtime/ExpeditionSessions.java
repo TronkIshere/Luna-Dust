@@ -127,7 +127,7 @@ final class ExpeditionSessions {
             Object roles = command.get("party_roles");
             Object ids = command.get("party_ids");
             if (run != null || !"expedition".equals(command.get("scenario_id")) || (roles == null) == (ids == null)
-                    || roles instanceof List<?> listed && !RankedSessions.fits(listed)) {
+                    || roles instanceof List<?> listed && !ranked.fits(listed)) {
                 return error(id, "invalid_command", false);
             }
             WorldModifier pinned;

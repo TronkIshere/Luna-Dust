@@ -1,6 +1,6 @@
 {
  "format": "luna-dust-skill-art-v1",
- "note": "PLACEHOLDER (D-50, #294): every skill maps to the shared asset of its function; replaced by #331. IDs are the provisional spec-first roster until #105 reconciles them with the pack. icon = frame of skill_icons.png by type; pose = the caster rig \"ready\" frame; vfx = skill_vfx_<vfx>.png.",
+ "note": "PLACEHOLDER (D-50, #294): every skill maps to the shared asset of its function; replaced by #331. IDs are the spec-first roster, reconciled with content/cantos/canto_01/classes.json by #105 (no ID changed). icon = frame of skill_icons.png by type; pose = the caster rig \"ready\" frame; vfx = skill_vfx_<vfx>.png.",
  "types": [
   "melee",
   "spell",

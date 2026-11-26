@@ -1,0 +1,1361 @@
+{
+  "format": "canto1-classes-v1",
+  "classes": [
+    {
+      "id": "canto1:knight",
+      "name": "Knight",
+      "attributes": [
+        13,
+        13,
+        9,
+        8,
+        10,
+        9
+      ],
+      "temperament_weights": [
+        40,
+        10,
+        20,
+        30
+      ],
+      "class_hp": 26,
+      "speed": 3,
+      "dodge": 5,
+      "starter_weapon": "core:knight_sword",
+      "starter_armor": "core:knight_mail",
+      "skills": [
+        {
+          "id": "canto1:knight_strike",
+          "kind": "strength",
+          "target": "opponent",
+          "actor_ranks": [
+            1,
+            2
+          ],
+          "target_ranks": [
+            1,
+            2,
+            3
+          ],
+          "accuracy": 90,
+          "crit": 5,
+          "percent": 100,
+          "roll": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "canto1:knight_interpose",
+          "kind": "effect",
+          "target": "ally",
+          "actor_ranks": [
+            1,
+            2,
+            3
+          ],
+          "target_ranks": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "accuracy": 100,
+          "crit": 0,
+          "percent": 0,
+          "roll": [
+            0,
+            0
+          ],
+          "effects": [
+            {
+              "status_id": "guard",
+              "chance": 100,
+              "duration": 2,
+              "power": 0
+            }
+          ]
+        },
+        {
+          "id": "canto1:knight_bash",
+          "kind": "strength",
+          "target": "opponent",
+          "actor_ranks": [
+            1,
+            2
+          ],
+          "target_ranks": [
+            1,
+            2
+          ],
+          "accuracy": 90,
+          "crit": 0,
+          "percent": 55,
+          "roll": [
+            0,
+            0
+          ],
+          "effects": [
+            {
+              "status_id": "stun",
+              "chance": 90,
+              "duration": 1,
+              "power": 0
+            }
+          ]
+        },
+        {
+          "id": "canto1:knight_rally",
+          "kind": "effect",
+          "target": "ally",
+          "actor_ranks": [
+            1,
+            2,
+            3
+          ],
+          "target_ranks": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "accuracy": 100,
+          "crit": 0,
+          "percent": 0,
+          "roll": [
+            0,
+            0
+          ],
+          "clears": [
+            "blind",
+            "weaken"
+          ],
+          "hooks": [
+            {
+              "kind": "target_stress",
+              "amount": -6
+            }
+          ]
+        },
+        {
+          "id": "canto1:knight_brace",
+          "kind": "effect",
+          "target": "self",
+          "actor_ranks": [
+            1,
+            2
+          ],
+          "target_ranks": [
+            1,
+            2
+          ],
+          "accuracy": 100,
+          "crit": 0,
+          "percent": 0,
+          "roll": [
+            0,
+            0
+          ],
+          "effects": [
+            {
+              "status_id": "taunt",
+              "chance": 100,
+              "duration": 1,
+              "power": 0
+            }
+          ]
+        },
+        {
+          "id": "canto1:knight_oathblade",
+          "kind": "strength",
+          "target": "opponent",
+          "actor_ranks": [
+            1,
+            2
+          ],
+          "target_ranks": [
+            1,
+            2,
+            3
+          ],
+          "accuracy": 85,
+          "crit": 5,
+          "percent": 120,
+          "roll": [
+            0,
+            0
+          ],
+          "hooks": [
+            {
+              "kind": "actor_stress",
+              "amount": -3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "canto1:rogue",
+      "name": "Rogue",
+      "attributes": [
+        9,
+        9,
+        14,
+        10,
+        8,
+        12
+      ],
+      "temperament_weights": [
+        25,
+        40,
+        25,
+        10
+      ],
+      "class_hp": 18,
+      "speed": 7,
+      "dodge": 15,
+      "starter_weapon": "core:rogue_daggers",
+      "starter_armor": "core:rogue_leathers",
+      "skills": [
+        {
+          "id": "canto1:rogue_shiv",
+          "kind": "dexterity",
+          "target": "opponent",
+          "actor_ranks": [
+            1,
+            2,
+            3
+          ],
+          "target_ranks": [
+            1,
+            2,
+            3
+          ],
+          "accuracy": 95,
+          "crit": 8,
+          "percent": 85,
+          "roll": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "canto1:rogue_backstab",
+          "kind": "dexterity",
+          "target": "opponent",
+          "actor_ranks": [
+            1,
+            2
+          ],
+          "target_ranks": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "accuracy": 90,
+          "crit": 10,
+          "percent": 125,
+          "roll": [
+            0,
+            0
+          ],
+          "marked_bonus": 25
+        },
+        {
+          "id": "canto1:rogue_throw",
+          "kind": "dexterity",
+          "target": "opponent",
+          "actor_ranks": [
+            2,
+            3,
+            4
+          ],
+          "target_ranks": [
+            2,
+            3,
+            4
+          ],
+          "accuracy": 90,
+          "crit": 3,
+          "percent": 85,
+          "roll": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "canto1:rogue_fan",
+          "kind": "dexterity",
+          "target": "opponent",
+          "actor_ranks": [
+            2,
+            3
+          ],
+          "target_ranks": [
+            2,
+            3
+          ],
+          "accuracy": 85,
+          "crit": 0,
+          "percent": 55,
+          "roll": [
+            0,
+            0
+          ],
+          "effects": [
+            {
+              "status_id": "bleed",
+              "chance": 85,
+              "duration": 3,
+              "power": 2
+            }
+          ]
+        },
+        {
+          "id": "canto1:rogue_smoke_step",
+          "kind": "effect",
+          "target": "self",
+          "actor_ranks": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "target_ranks": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "accuracy": 100,
+          "crit": 0,
+          "percent": 0,
+          "roll": [
+            0,
+            0
+          ],
+          "displacement": "push"
+        },
+        {
+          "id": "canto1:rogue_mark",
+          "kind": "effect",
+          "target": "opponent",
+          "actor_ranks": [
+            2,
+            3,
+            4
+          ],
+          "target_ranks": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "accuracy": 95,
+          "crit": 0,
+          "percent": 0,
+          "roll": [
+            0,
+            0
+          ],
+          "effects": [
+            {
+              "status_id": "mark",
+              "chance": 95,
+              "duration": 3,
+              "power": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "canto1:barber_surgeon",
+      "name": "Barber-Surgeon",
+      "attributes": [
+        8,
+        10,
+        11,
+        13,
+        11,
+        9
+      ],
+      "temperament_weights": [
+        15,
+        25,
+        35,
+        25
+      ],
+      "class_hp": 18,
+      "speed": 5,
+      "dodge": 10,
+      "starter_weapon": "core:barber_saw",
+      "starter_armor": "core:barber_apron",
+      "skills": [
+        {
+          "id": "canto1:barber_bonesaw",
+          "kind": "strength",
+          "target": "opponent",
+          "actor_ranks": [
+            1,
+            2
+          ],
+          "target_ranks": [
+            1,
+            2
+          ],
+          "accuracy": 90,
+          "crit": 0,
+          "percent": 70,
+          "roll": [
+            0,
+            0
+          ],
+          "effects": [
+            {
+              "status_id": "bleed",
+              "chance": 85,
+              "duration": 3,
+              "power": 4
+            }
+          ]
+        },
+        {
+          "id": "canto1:barber_field_surgery",
+          "kind": "heal",
+          "target": "ally",
+          "actor_ranks": [
+            2,
+            3,
+            4
+          ],
+          "target_ranks": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "accuracy": 100,
+          "crit": 0,
+          "percent": 0,
+          "roll": [
+            10,
+            14
+          ],
+          "hooks": [
+            {
+              "kind": "target_stress",
+              "amount": 6
+            }
+          ]
+        },
+        {
+          "id": "canto1:barber_tourniquet",
+          "kind": "heal",
+          "target": "ally",
+          "actor_ranks": [
+            2,
+            3,
+            4
+          ],
+          "target_ranks": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "accuracy": 100,
+          "crit": 0,
+          "percent": 0,
+          "roll": [
+            4,
+            6
+          ],
+          "clears": [
+            "bleed"
+          ]
+        },
+        {
+          "id": "canto1:barber_leech_jar",
+          "kind": "dexterity",
+          "target": "opponent",
+          "actor_ranks": [
+            2,
+            3,
+            4
+          ],
+          "target_ranks": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "accuracy": 90,
+          "crit": 0,
+          "percent": 50,
+          "roll": [
+            0,
+            0
+          ],
+          "effects": [
+            {
+              "status_id": "blight",
+              "chance": 85,
+              "duration": 3,
+              "power": 3
+            }
+          ]
+        },
+        {
+          "id": "canto1:barber_bloodletting",
+          "kind": "dexterity",
+          "target": "opponent",
+          "actor_ranks": [
+            3,
+            4
+          ],
+          "target_ranks": [
+            2,
+            3,
+            4
+          ],
+          "accuracy": 85,
+          "crit": 0,
+          "percent": 35,
+          "roll": [
+            0,
+            0
+          ],
+          "effects": [
+            {
+              "status_id": "weaken",
+              "chance": 90,
+              "duration": 2,
+              "power": 20
+            }
+          ]
+        },
+        {
+          "id": "canto1:barber_laudanum",
+          "kind": "effect",
+          "target": "ally",
+          "actor_ranks": [
+            2,
+            3,
+            4
+          ],
+          "target_ranks": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "accuracy": 100,
+          "crit": 0,
+          "percent": 0,
+          "roll": [
+            0,
+            0
+          ],
+          "hooks": [
+            {
+              "kind": "target_stress",
+              "amount": -15
+            }
+          ],
+          "effects": [
+            {
+              "status_id": "blind",
+              "chance": 90,
+              "duration": 2,
+              "power": 10
+            }
+          ]
+        },
+        {
+          "id": "canto1:barber_amputate",
+          "kind": "heal",
+          "target": "ally",
+          "actor_ranks": [
+            1,
+            2,
+            3
+          ],
+          "target_ranks": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "accuracy": 100,
+          "crit": 0,
+          "percent": 0,
+          "roll": [
+            0,
+            0
+          ],
+          "requirement": "last_breath_adjacent",
+          "heal_percent": 50,
+          "hooks": [
+            {
+              "kind": "amputate_scar",
+              "amount": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "canto1:dustreader",
+      "name": "Dustreader",
+      "attributes": [
+        7,
+        9,
+        10,
+        14,
+        12,
+        10
+      ],
+      "temperament_weights": [
+        10,
+        20,
+        30,
+        40
+      ],
+      "class_hp": 15,
+      "speed": 6,
+      "dodge": 10,
+      "starter_weapon": "core:dust_censer",
+      "starter_armor": "core:dust_robes",
+      "skills": [
+        {
+          "id": "canto1:dust_pale_bolt",
+          "kind": "magic",
+          "target": "opponent",
+          "actor_ranks": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "target_ranks": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "accuracy": 93,
+          "crit": 3,
+          "percent": 0,
+          "roll": [
+            6,
+            10
+          ]
+        },
+        {
+          "id": "canto1:dust_moonsight",
+          "kind": "effect",
+          "target": "self",
+          "actor_ranks": [
+            2,
+            3,
+            4
+          ],
+          "target_ranks": [
+            2,
+            3,
+            4
+          ],
+          "accuracy": 100,
+          "crit": 0,
+          "percent": 0,
+          "roll": [
+            0,
+            0
+          ],
+          "hooks": [
+            {
+              "kind": "reveal_intent",
+              "amount": 2
+            },
+            {
+              "kind": "actor_stress",
+              "amount": 3
+            }
+          ]
+        },
+        {
+          "id": "canto1:dust_silver_seams",
+          "kind": "magic",
+          "target": "opponent",
+          "actor_ranks": [
+            3,
+            4
+          ],
+          "target_ranks": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "accuracy": 90,
+          "crit": 0,
+          "percent": 0,
+          "roll": [
+            3,
+            5
+          ],
+          "effects": [
+            {
+              "status_id": "mark",
+              "chance": 90,
+              "duration": 3,
+              "power": 0
+            }
+          ]
+        },
+        {
+          "id": "canto1:dust_weave_wounds",
+          "kind": "heal",
+          "target": "ally",
+          "actor_ranks": [
+            2,
+            3,
+            4
+          ],
+          "target_ranks": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "accuracy": 100,
+          "crit": 0,
+          "percent": 0,
+          "roll": [
+            3,
+            12
+          ],
+          "hooks": [
+            {
+              "kind": "actor_stress",
+              "amount": 2
+            }
+          ]
+        },
+        {
+          "id": "canto1:dust_hush",
+          "kind": "effect",
+          "target": "opponent",
+          "actor_ranks": [
+            3,
+            4
+          ],
+          "target_ranks": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "accuracy": 90,
+          "crit": 0,
+          "percent": 0,
+          "roll": [
+            0,
+            0
+          ],
+          "effects": [
+            {
+              "status_id": "stun",
+              "chance": 85,
+              "duration": 1,
+              "power": 0
+            }
+          ]
+        },
+        {
+          "id": "canto1:dust_unmaking",
+          "kind": "magic",
+          "target": "opponent",
+          "actor_ranks": [
+            4
+          ],
+          "target_ranks": [
+            2,
+            3,
+            4
+          ],
+          "accuracy": 85,
+          "crit": 5,
+          "percent": 0,
+          "roll": [
+            12,
+            18
+          ],
+          "hooks": [
+            {
+              "kind": "actor_hp",
+              "amount": -4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "canto1:priestess",
+      "name": "Priestess",
+      "attributes": [
+        8,
+        10,
+        9,
+        10,
+        14,
+        9
+      ],
+      "temperament_weights": [
+        15,
+        20,
+        25,
+        40
+      ],
+      "class_hp": 17,
+      "speed": 4,
+      "dodge": 8,
+      "starter_weapon": "core:measured_edge",
+      "starter_armor": "core:dust_robes",
+      "skills": [
+        {
+          "id": "canto1:priestess_rod_strike",
+          "kind": "strength",
+          "target": "opponent",
+          "actor_ranks": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "target_ranks": [
+            1,
+            2,
+            3
+          ],
+          "accuracy": 90,
+          "crit": 2,
+          "percent": 100,
+          "roll": [
+            0,
+            0
+          ],
+          "effects": [
+            {
+              "status_id": "stun",
+              "chance": 40,
+              "duration": 1,
+              "power": 0
+            }
+          ]
+        },
+        {
+          "id": "canto1:priestess_mending",
+          "kind": "heal",
+          "target": "ally",
+          "actor_ranks": [
+            2,
+            3,
+            4
+          ],
+          "target_ranks": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "accuracy": 90,
+          "crit": 0,
+          "percent": 0,
+          "roll": [
+            5,
+            8
+          ]
+        },
+        {
+          "id": "canto1:priestess_cleanse_dust",
+          "kind": "effect",
+          "target": "ally",
+          "actor_ranks": [
+            2,
+            3,
+            4
+          ],
+          "target_ranks": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "accuracy": 100,
+          "crit": 0,
+          "percent": 0,
+          "roll": [
+            0,
+            0
+          ],
+          "clears": [
+            "blight"
+          ]
+        },
+        {
+          "id": "canto1:priestess_prayer",
+          "kind": "heal",
+          "target": "party",
+          "actor_ranks": [
+            2,
+            3,
+            4
+          ],
+          "target_ranks": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "accuracy": 50,
+          "crit": 0,
+          "percent": 0,
+          "roll": [
+            3,
+            5
+          ],
+          "hooks": [
+            {
+              "kind": "target_stress",
+              "amount": -3
+            }
+          ]
+        },
+        {
+          "id": "canto1:priestess_vigil",
+          "kind": "effect",
+          "target": "party",
+          "actor_ranks": [
+            3,
+            4
+          ],
+          "target_ranks": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "accuracy": 100,
+          "crit": 0,
+          "percent": 0,
+          "roll": [
+            0,
+            0
+          ],
+          "hooks": [
+            {
+              "kind": "target_stress",
+              "amount": -4
+            }
+          ]
+        },
+        {
+          "id": "canto1:priestess_benediction",
+          "kind": "effect",
+          "target": "ally",
+          "actor_ranks": [
+            1,
+            2,
+            3
+          ],
+          "target_ranks": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "accuracy": 70,
+          "crit": 0,
+          "percent": 0,
+          "roll": [
+            0,
+            0
+          ],
+          "effects": [
+            {
+              "status_id": "ward",
+              "chance": 100,
+              "duration": 2,
+              "power": 30
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "prologue": {
+    "kits": [
+      {
+        "id": "canto1:awakened",
+        "name": "The Awakened",
+        "hp": 30,
+        "speed": 5,
+        "dodge": 5,
+        "protection": 5,
+        "rank": 2,
+        "damage": [
+          4,
+          6
+        ],
+        "fights": [
+          1,
+          2,
+          3
+        ],
+        "skills": [
+          {
+            "id": "canto1:awakened_standing_cut",
+            "kind": "strength",
+            "target": "opponent",
+            "actor_ranks": [
+              1,
+              2
+            ],
+            "target_ranks": [
+              1,
+              2
+            ],
+            "accuracy": 90,
+            "crit": 5,
+            "percent": 100,
+            "roll": [
+              0,
+              0
+            ]
+          },
+          {
+            "id": "canto1:awakened_forward_charge",
+            "kind": "strength",
+            "target": "opponent",
+            "actor_ranks": [
+              2,
+              3,
+              4
+            ],
+            "target_ranks": [
+              1,
+              2
+            ],
+            "accuracy": 85,
+            "crit": 0,
+            "percent": 75,
+            "roll": [
+              0,
+              0
+            ],
+            "displacement": "advance"
+          },
+          {
+            "id": "canto1:awakened_defensive_stance",
+            "kind": "effect",
+            "target": "self",
+            "actor_ranks": [
+              1,
+              2
+            ],
+            "target_ranks": [
+              1,
+              2
+            ],
+            "accuracy": 100,
+            "crit": 0,
+            "percent": 0,
+            "roll": [
+              0,
+              0
+            ],
+            "effects": [
+              {
+                "status_id": "ward",
+                "chance": 100,
+                "duration": 1,
+                "power": 50
+              }
+            ]
+          },
+          {
+            "id": "canto1:awakened_command",
+            "kind": "effect",
+            "target": "ally",
+            "actor_ranks": [
+              1,
+              2,
+              3
+            ],
+            "target_ranks": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "accuracy": 100,
+            "crit": 0,
+            "percent": 0,
+            "roll": [
+              0,
+              0
+            ],
+            "effects": [
+              {
+                "status_id": "empower",
+                "chance": 100,
+                "duration": 1,
+                "power": 2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "canto1:julian",
+        "name": "Julian",
+        "hp": 36,
+        "speed": 4,
+        "dodge": 5,
+        "protection": 15,
+        "rank": 1,
+        "damage": [
+          5,
+          7
+        ],
+        "fights": [
+          2,
+          3
+        ],
+        "scripted_fall": {
+          "fight": 2,
+          "round": 4
+        },
+        "skills": [
+          {
+            "id": "canto1:julian_piercing_thrust",
+            "kind": "strength",
+            "target": "opponent",
+            "actor_ranks": [
+              1,
+              2
+            ],
+            "target_ranks": [
+              1,
+              2,
+              3
+            ],
+            "accuracy": 90,
+            "crit": 5,
+            "percent": 100,
+            "roll": [
+              0,
+              0
+            ]
+          },
+          {
+            "id": "canto1:julian_shield_bash",
+            "kind": "strength",
+            "target": "opponent",
+            "actor_ranks": [
+              1,
+              2
+            ],
+            "target_ranks": [
+              1,
+              2
+            ],
+            "accuracy": 90,
+            "crit": 0,
+            "percent": 60,
+            "roll": [
+              0,
+              0
+            ],
+            "displacement": "push"
+          },
+          {
+            "id": "canto1:julian_cover",
+            "kind": "effect",
+            "target": "ally",
+            "actor_ranks": [
+              1,
+              2
+            ],
+            "target_ranks": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "accuracy": 100,
+            "crit": 0,
+            "percent": 0,
+            "roll": [
+              0,
+              0
+            ],
+            "effects": [
+              {
+                "status_id": "guard",
+                "chance": 100,
+                "duration": 1,
+                "power": 0
+              }
+            ]
+          },
+          {
+            "id": "canto1:julian_rallying_call",
+            "kind": "effect",
+            "target": "party",
+            "actor_ranks": [
+              1,
+              2,
+              3
+            ],
+            "target_ranks": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "accuracy": 100,
+            "crit": 0,
+            "percent": 0,
+            "roll": [
+              0,
+              0
+            ],
+            "effects": [
+              {
+                "status_id": "empower",
+                "chance": 100,
+                "duration": 1,
+                "power": 2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "canto1:alice",
+        "name": "Alice",
+        "hp": 24,
+        "speed": 3,
+        "dodge": 5,
+        "protection": 0,
+        "rank": 3,
+        "damage": [
+          2,
+          3
+        ],
+        "fights": [
+          3
+        ],
+        "skills": [
+          {
+            "id": "canto1:alice_healing",
+            "kind": "heal",
+            "target": "ally",
+            "actor_ranks": [
+              2,
+              3,
+              4
+            ],
+            "target_ranks": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "accuracy": 100,
+            "crit": 0,
+            "percent": 0,
+            "roll": [
+              6,
+              6
+            ]
+          },
+          {
+            "id": "canto1:alice_prayer",
+            "kind": "heal",
+            "target": "party",
+            "actor_ranks": [
+              2,
+              3,
+              4
+            ],
+            "target_ranks": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "accuracy": 50,
+            "crit": 0,
+            "percent": 0,
+            "roll": [
+              4,
+              4
+            ]
+          },
+          {
+            "id": "canto1:alice_holy_rod_strike",
+            "kind": "strength",
+            "target": "opponent",
+            "actor_ranks": [
+              1,
+              2,
+              3
+            ],
+            "target_ranks": [
+              1,
+              2
+            ],
+            "accuracy": 85,
+            "crit": 0,
+            "percent": 100,
+            "roll": [
+              0,
+              0
+            ]
+          },
+          {
+            "id": "canto1:alice_cleanse_dust",
+            "kind": "effect",
+            "target": "ally",
+            "actor_ranks": [
+              2,
+              3,
+              4
+            ],
+            "target_ranks": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "accuracy": 100,
+            "crit": 0,
+            "percent": 0,
+            "roll": [
+              0,
+              0
+            ],
+            "clears": [
+              "blight"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

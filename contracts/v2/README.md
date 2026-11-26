@@ -92,3 +92,7 @@ Additive change, under the [owner direction](https://github.com/TronkIshere/Luna
 ## World Director risk preview, #111
 
 Additive change. The `sanctuary` view may carry `modifier`: the ADR-12 `world-modifier-v1` snapshot (`format`, `id`, `revision`, `light_decay_per_move` from 1 to 100) that the next Embark pins. Online, it is the World Director modifier activated for the region, or the pack's `content/v1/modifier.json` when none is active. The client shows it in the risk preview. A running expedition keeps the modifier it pinned at Embark. Older producers omit the field and older consumers are unaffected.
+
+## Canto I Priestess role, #105
+
+Additive change. `start_run.party_roles` and the roster and recruit `role` enums accept `priestess`, the fifth Canto I class (D-41). Only a server running the Canto I classes (`content/cantos/canto_01/classes.json`, today the simulator with `-Dlunadust.classes`) builds a Priestess; the prototype service still offers and seats only the four prototype roles, so no current client receives the value. Its skills use the namespaced IDs `canto1:<skill>` (the `id` pattern already allows them) and may apply two new status IDs, `empower` and `ward`. Pack activation for the client is #114.

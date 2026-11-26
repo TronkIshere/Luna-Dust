@@ -20,7 +20,9 @@ import static lunadust.rules.RankedBattle.*;
 
 /** Prototype recruit generation, a private service model, and immutable pre-Embark combat loadouts. */
 public final class CharacterRules {
-    public enum ClassId { KNIGHT, ROGUE, BARBER_SURGEON, DUSTREADER }
+    public enum ClassId { KNIGHT, ROGUE, BARBER_SURGEON, DUSTREADER, PRIESTESS }
+    private static final Set<ClassId> PROTOTYPE = Set.of(ClassId.KNIGHT, ClassId.ROGUE, ClassId.BARBER_SURGEON,
+        ClassId.DUSTREADER);
     public enum Attribute { STR, VIT, DEX, INT, WIS, LCK }
     public enum Temperament { FIGHT, FLIGHT, FREEZE, FAWN }
     public enum Visibility { POSITIVE, NEGATIVE, HIDDEN }
@@ -103,6 +105,11 @@ public final class CharacterRules {
 
     public record Prepared(Unit unit, CharacterCombat.Perks perks, int stressPercent, Loadout loadout) {}
 
+    /** A fixed prologue kit (D-38, D-41; Lore XIII-F, XVIII §6): the Awakened and the guests Julian and Alice. */
+    public record Kit(String id, String name, int rank, List<Integer> fights, int fallFight, int fallRound, Unit unit) {
+        public Kit { fights = List.copyOf(fights); }
+    }
+
     private final String revision;
     private final Map<ClassId, ClassDefinition> classes;
     private final Map<String, Skill> skills;
@@ -110,20 +117,33 @@ public final class CharacterRules {
     private final Map<String, Gear> gear;
     private final Map<String, Trait> traits;
     private final Map<String, Background> backgrounds;
+    private final List<Kit> kits;
 
-    CharacterRules(String document) {
+    CharacterRules(String document) { this(document, null); }
+
+    /**
+     * {@code canto} (format canto1-classes-v1, #105) replaces the prototype classes with the Canto I classes and adds
+     * the prologue kits; gear, traits and backgrounds still come from {@code document}. Starter gear is named
+     * {@code core:<id>}, and a class may always wear the starter gear it names.
+     */
+    CharacterRules(String document, String canto) {
         var root = object(ContentJson.read(document), "character content");
         fields(root, Set.of("format", "classes", "gear", "traits", "backgrounds"), Set.of());
         if (!"p3-characters-v1".equals(root.get("format"))) throw new IllegalArgumentException("Unknown character format");
-        revision = digest(document);
+        Map<?, ?> cantoRoot = canto == null ? null : object(ContentJson.read(canto), "canto class content");
+        if (cantoRoot != null) {
+            fields(cantoRoot, Set.of("format", "classes", "prologue"), Set.of());
+            if (!"canto1-classes-v1".equals(cantoRoot.get("format"))) throw new IllegalArgumentException("Unknown canto class format");
+        }
+        revision = canto == null ? digest(document) : digest(document + "\n" + canto);
         var classSet = new EnumMap<ClassId, ClassDefinition>(ClassId.class);
         var battleSkills = new TreeMap<String, Skill>();
         var extras = new TreeMap<String, CharacterCombat.SkillRules>();
-        for (var classData : array(root.get("classes"), "classes")) {
+        for (var classData : array((cantoRoot == null ? root : cantoRoot).get("classes"), "classes")) {
             var value = object(classData, "class");
             fields(value, Set.of("id", "name", "attributes", "temperament_weights", "class_hp", "speed", "dodge",
                 "starter_weapon", "starter_armor", "skills"), Set.of());
-            ClassId id = token(ClassId.class, value.get("id"));
+            ClassId id = token(ClassId.class, local(value.get("id")));
             var articles = new ArrayList<String>();
             for (var skill : array(value.get("skills"), "skills")) {
                 Skill parsed = readSkill(object(skill, "skill"), extras);
@@ -140,11 +160,15 @@ public final class CharacterRules {
             var data = new ClassDefinition(id, string(value.get("name"), "class name"),
                 new Attributes(vector(value.get("attributes"), 6, 3, 18)), temper,
                 integer(value.get("class_hp"), 1, 1000), integer(value.get("speed"), 1, 100),
-                integer(value.get("dodge"), 0, 100), identifier(value.get("starter_weapon")),
-                identifier(value.get("starter_armor")), articles);
+                integer(value.get("dodge"), 0, 100), local(value.get("starter_weapon")),
+                local(value.get("starter_armor")), articles);
             putUnique(classSet, id, data);
         }
-        if (classSet.size() != ClassId.values().length) throw new IllegalArgumentException("The four prototype classes are required");
+        if (!classSet.keySet().equals(cantoRoot == null ? PROTOTYPE : Set.of(ClassId.values()))) {
+            throw new IllegalArgumentException(cantoRoot == null ? "The four prototype classes are required"
+                : "The five Canto I classes are required");
+        }
+        kits = cantoRoot == null ? List.of() : readKits(object(cantoRoot.get("prologue"), "prologue"), battleSkills, extras);
         classes = Collections.unmodifiableMap(classSet);
         skills = Collections.unmodifiableMap(battleSkills);
         skillRules = Collections.unmodifiableMap(extras);
@@ -203,13 +227,41 @@ public final class CharacterRules {
 
     public static CharacterRules load(Path path) throws IOException { return new CharacterRules(Files.readString(path)); }
 
+    /** The Canto I classes and prologue kits ({@code cantoClasses}) on the gear, traits and backgrounds of {@code path}. */
+    public static CharacterRules load(Path path, Path cantoClasses) throws IOException {
+        return new CharacterRules(Files.readString(path), Files.readString(cantoClasses));
+    }
+
     public String revision() { return revision; }
+    public Set<ClassId> classIds() { return classes.keySet(); }
     public ClassDefinition definition(ClassId id) { return classes.get(id); }
+    public List<Kit> kits() { return kits; }
+
+    /** Number of prologue fights; zero without canto classes. */
+    public int prologueFights() {
+        return kits.stream().flatMap(kit -> kit.fights().stream()).mapToInt(Integer::intValue).max().orElse(0);
+    }
+
+    /** The prologue party of one fight in rank order, each at full HP: guests join and leave by their kit's fights. */
+    public List<Unit> prologueParty(int fight) {
+        bounded(fight, 1, prologueFights(), "prologue fight");
+        return kits.stream().filter(kit -> kit.fights().contains(fight))
+            .sorted(java.util.Comparator.comparingInt(Kit::rank)).map(Kit::unit).toList();
+    }
+
+    /** The battle under prologue rules for one fight: nobody dies, and the kits' scripted falls (Lore XVIII §6). */
+    public RankedBattle prologueBattle(RankedBattle battle, int fight) {
+        bounded(fight, 1, prologueFights(), "prologue fight");
+        var falls = new TreeMap<String, Integer>();
+        for (Kit kit : kits) if (kit.fallFight() == fight) falls.put(kit.id(), kit.fallRound());
+        return battle.prologue(falls);
+    }
     public List<Skill> combatSkills() { return List.copyOf(skills.values()); }
 
     public Recruit recruit(ClassId role, String id, int seed) {
         identifier(id);
         ClassDefinition definition = classes.get(Objects.requireNonNull(role));
+        if (definition == null) throw new IllegalArgumentException("Class not in this catalog: " + role);
         var random = new CommandRandom(seed, 1);
         Attributes attributes = birthAttributes(definition.birthStats(), random);
         var selected = new ArrayList<Trait>();
@@ -314,8 +366,10 @@ public final class CharacterRules {
 
     private Gear gear(String id, Slot slot, ClassId role) {
         Gear result = gear.get(id);
-        if (result == null || result.slot() != slot || !result.allowedClasses().isEmpty()
-                && !result.allowedClasses().contains(role)) {
+        var starter = classes.get(role);
+        boolean allowed = result != null && (result.allowedClasses().isEmpty() || result.allowedClasses().contains(role)
+            || id.equals(starter.weapon()) || id.equals(starter.armor()));
+        if (result == null || result.slot() != slot || !allowed) {
             throw new IllegalArgumentException("Invalid " + slot + " for " + role + ": " + id);
         }
         return result;
@@ -365,6 +419,65 @@ public final class CharacterRules {
             roll -= weights[i];
         }
         throw new IllegalStateException("Temperament roll exceeded weights");
+    }
+
+    private static List<Kit> readKits(Map<?, ?> prologue, Map<String, Skill> battleSkills,
+                                      Map<String, CharacterCombat.SkillRules> extras) {
+        fields(prologue, Set.of("kits"), Set.of());
+        var result = new ArrayList<Kit>();
+        var ids = new HashSet<String>();
+        for (var raw : array(prologue.get("kits"), "prologue kits")) {
+            var value = object(raw, "prologue kit");
+            fields(value, Set.of("id", "name", "hp", "speed", "dodge", "protection", "rank", "damage", "fights", "skills"),
+                Set.of("scripted_fall"));
+            String id = identifier(value.get("id"));
+            if (!ids.add(id)) throw new IllegalArgumentException("Duplicate character data ID " + id);
+            var skillIds = new ArrayList<String>();
+            for (var skill : array(value.get("skills"), "kit skills")) {
+                Skill parsed = readSkill(object(skill, "skill"), extras);
+                putUnique(battleSkills, parsed.id(), parsed);
+                skillIds.add(parsed.id());
+            }
+            if (skillIds.size() != 4) throw new IllegalArgumentException("A prologue kit has four skills: " + id);
+            var fights = array(value.get("fights"), "kit fights").stream().map(item -> integer(item, 1, 10)).toList();
+            if (fights.isEmpty() || !fights.equals(fights.stream().sorted().distinct().toList())) {
+                throw new IllegalArgumentException("Kit fights must be ascending and distinct: " + id);
+            }
+            int fallFight = 0;
+            int fallRound = 0;
+            if (value.containsKey("scripted_fall")) {
+                var fall = object(value.get("scripted_fall"), "scripted fall");
+                fields(fall, Set.of("fight", "round"), Set.of());
+                fallFight = integer(fall.get("fight"), 1, 10);
+                fallRound = integer(fall.get("round"), 1, 100);
+                if (!fights.contains(fallFight)) throw new IllegalArgumentException("Scripted fall outside the kit's fights: " + id);
+            }
+            int hp = integer(value.get("hp"), 11, 1000);
+            var damage = vector(value.get("damage"), 2, 1, 1000);
+            if (damage.getFirst() > damage.getLast()) throw new IllegalArgumentException("Kit damage range reversed");
+            // Neutral attributes (10) at level 1: max HP is class HP + 10, so the kit's HP is exact.
+            var stats = new Stats(hp - 10, 1, 10, 10, 10, 10, 10, 10, integer(value.get("speed"), 1, 100), 0, 0,
+                integer(value.get("dodge"), 0, 100), integer(value.get("protection"), 0, 60), 0, Map.of());
+            var unit = new Unit(id, 1, stats, damage.getFirst(), damage.getLast(), skillIds, stats.maxHp(), List.of());
+            result.add(new Kit(id, string(value.get("name"), "kit name"), integer(value.get("rank"), 1, 4), fights,
+                fallFight, fallRound, unit));
+        }
+        int last = result.stream().flatMap(kit -> kit.fights().stream()).mapToInt(Integer::intValue).max().orElse(0);
+        for (int fight = 1; fight <= last; fight++) {
+            int at = fight;
+            var party = result.stream().filter(kit -> kit.fights().contains(at)).toList();
+            if (party.isEmpty() || party.size() > 4 || party.stream().map(Kit::rank).distinct().count() != party.size()) {
+                throw new IllegalArgumentException("Prologue fight " + fight + " needs one to four kits on distinct ranks");
+            }
+        }
+        return List.copyOf(result);
+    }
+
+    /** A namespaced class or core gear reference (canto1:knight, core:knight_sword) as its prototype ID. */
+    private static String local(Object raw) {
+        String value = identifier(raw);
+        for (String prefix : List.of("canto1:", "core:")) if (value.startsWith(prefix)) return value.substring(prefix.length());
+        return value;
     }
 
     private static Skill readSkill(Map<?, ?> data, Map<String, CharacterCombat.SkillRules> extras) {
