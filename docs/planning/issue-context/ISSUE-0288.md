@@ -201,9 +201,9 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/288-p6-rl-02`)
+- **Status:** IN PROGRESS
+- **Started:** 2026-11-26
+- **Branch:** `feature/288-canto1-enemies-bosses`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
@@ -213,7 +213,7 @@ Synchronised from the GitHub issue:
 - **AC status:** 0/4 verified
 - **Final interfaces and contracts:** —
 - **Known limitations / remaining work:** —
-- **Blockers:** #103 open, #104 open
+- **Blockers:** none (#103, #104 merged)
 - **Decisions made during execution:** —
 - **Downstream implications:** —
 - **Next exact action:** Wait: hard prerequisites #103, #104 are open. Do not create a branch.
