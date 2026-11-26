@@ -26,7 +26,8 @@ func show_backdrop(backdrop_id: String) -> Error:
 		var sprite := Sprite2D.new()
 		sprite.name = layer
 		sprite.centered = false
-		sprite.texture = load(DIR + "%s/%s.png" % [id, layer])
+		var phase_path := PhaseArt.PATH + "environment/%s/combat/%s.png" % [id, layer]
+		sprite.texture = load(phase_path) if PhaseArt.table("stages").has(id) else load(DIR + "%s/%s.png" % [id, layer])
 		if layer == "foreground_frame":
 			sprite.z_index = FRONT_Z
 		add_child(sprite)

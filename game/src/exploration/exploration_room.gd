@@ -67,14 +67,19 @@ var _approved_map := false
 var _walk_clip := &"walk_S"
 var _hall_art: Node2D
 var _ruins_tiles: TileSet
+var _regional_tiles: Dictionary[String, TileSet] = {}
 var _legacy_tiles: TileSet
 var _authored_maps: Dictionary[String, Node2D] = {}
 var _painted_id := ""
 var _geometry: Dictionary = {}
+var _occluders := Node2D.new()
 
 
 func _ready() -> void:
 	_legacy_frames = sprite.sprite_frames
+	_occluders.name = "RoomOccluders"
+	add_child(_occluders)
+	lantern.shadow_color = SceneLighting.SHADOW_COLOUR
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(LAYOUT_PATH))
 	if parsed is Dictionary:
 		_layouts = parsed
@@ -244,10 +249,11 @@ func set_map_character(unit_id: String) -> void:
 		return
 	sprite.sprite_frames = selected
 	_approved_map = frames != null
-	_walk_clip = &"walk_S"
+	var full_walk := _approved_map and frames.has_animation(&"walk_S")
+	_walk_clip = &"walk_S" if full_walk else &"idle"
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if _approved_map else CanvasItem.TEXTURE_FILTER_PARENT_NODE
 	sprite.scale = Vector2.ONE * CharacterArt.MAP_SCALE if _approved_map else Vector2.ONE
-	sprite.offset = Vector2(0, -26) if _approved_map else Vector2(0, -18)
+	sprite.offset = Vector2(0, -26) if full_walk else Vector2(0, -22 if _approved_map else -18)
 	_idle_player()
 
 
@@ -287,7 +293,8 @@ func _physics_process(delta: float) -> void:
 	if direction.is_zero_approx():
 		_idle_player()
 	elif _approved_map:
-		_walk_clip = CharacterArt.walk_clip(direction)
+		if sprite.sprite_frames.has_animation(&"walk_S"):
+			_walk_clip = CharacterArt.walk_clip(direction)
 		sprite.play(_walk_clip, RUN_SPEED / WALK_SPEED if running else 1.0)
 	else:
 		var facing: String
@@ -346,7 +353,7 @@ func _repaint() -> void:
 				var index: int = {".": floor_tile, "#": 7, "O": 18, "+": floor_tile}[key]
 				coords = RuinsArt.tile_coords(index)
 			tiles.set_cell(Vector2i(column, row), 0, coords)
-	if _ruins_tiles != null and tiles.tile_set == _ruins_tiles:
+	if tiles.tile_set != _legacy_tiles:
 		# The trigger stays one cell inside the room. Draw the doorway in the outer wall.
 		for exit: String in _doors:
 			var cell: Array = _doors[exit]
@@ -396,7 +403,7 @@ func _show_room_art(template: String, exits: Array, expedition: bool = true) -> 
 		_authored_maps[old_id].hide()
 	_show_hall_art(template, exits)
 	_painted_id = RuinsArt.map_id(template, exits)
-	_geometry = RuinsArt.MAP_GEOMETRY.get(_painted_id, {})
+	_geometry = RuinsArt.geometry(_painted_id)
 	if not _painted_id.is_empty():
 		if not _authored_maps.has(_painted_id):
 			var layer := RuinsArt.make_layers(_painted_id, false)
@@ -405,14 +412,29 @@ func _show_room_art(template: String, exits: Array, expedition: bool = true) -> 
 			_authored_maps[_painted_id] = layer
 		_authored_maps[_painted_id].show()
 		tiles.hide()
-	if expedition and (template in RUINS_TEMPLATES or RuinsArt.ARENA_BY_TEMPLATE.has(template.trim_prefix("canto1:"))):
+	var record: Dictionary = PhaseArt.table("maps").get(template.trim_prefix("canto1:"), {})
+	var region: String = record.get("region", "")
+	if expedition and not region.is_empty() and PhaseArt.table("tiles").has(region):
+		if not _regional_tiles.has(region):
+			_regional_tiles[region] = RuinsArt.tile_set(TILE, PhaseArt.texture("tiles", region))
+		tiles.tile_set = _regional_tiles[region]
+	elif expedition and (template in RUINS_TEMPLATES or RuinsArt.ARENA_BY_TEMPLATE.has(template.trim_prefix("canto1:"))):
 		if _ruins_tiles == null:
 			_ruins_tiles = RuinsArt.tile_set(TILE)
 		tiles.tile_set = _ruins_tiles
 	else:
 		tiles.tile_set = _legacy_tiles
 	tiles.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	return old_id != _painted_id or old_tiles != tiles.tile_set or was_hall != _hall_art.visible
+	var changed := old_id != _painted_id or old_tiles != tiles.tile_set or was_hall != _hall_art.visible
+	if changed:
+		for child in _occluders.get_children():
+			_occluders.remove_child(child)
+			child.queue_free()
+		var blocks: Array = HALL_BLOCKS if _hall_art.visible else _geometry.get("blocks", [])
+		for block: Rect2 in blocks:
+			_occluders.add_child(SceneLighting.occluder(block))
+		lantern.shadow_enabled = not blocks.is_empty()
+	return changed
 
 
 func _check_door() -> void:
@@ -432,7 +454,7 @@ func _check_door() -> void:
 
 
 func _update_camera() -> void:
-	if _hall_art.visible or not _painted_id.is_empty() or (_ruins_tiles != null and tiles.tile_set == _ruins_tiles):
+	if _hall_art.visible or not _painted_id.is_empty() or tiles.tile_set != _legacy_tiles:
 		# Keep both exits on screen, to the left of the Expedition inventory panel.
 		camera.position = Vector2(232 if not _light_band.is_empty() else 144, 88)
 	else:

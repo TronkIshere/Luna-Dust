@@ -65,9 +65,33 @@ The **Luna Dust palette** is Lore XIII-A plus the XIII-I environment ramps, plus
 
   Enemy and boss silhouettes are in [CANTO_I_PLAN.md](canon/CANTO_I_PLAN.md) §6.
 - **Head heights:** combat 6–7 heads, exploration 3 heads (Lore XIII-J §3).
-- **Light direction for the whole game: upper left.** Lit edges face up-left, shadows fall down-right, cast shadows are drawn down-right. The light tones of a room (four per area) are Godot overlays, never redrawn art. The Awakened never casts a shadow.
+- **Fixed presentation light for UI and icons:** upper-left highlights and down-right shading. The four world light bands come from Godot. The Awakened never casts a shadow.
 - **Phase 6.5 (D-53): lighting is the game's job.** Everything the game lights (characters, enemies, props, tiles, backdrops, VFX) is drawn **neutral-lit**: form and material shading from soft ambient only, no light from a scene source, no baked cast shadow, rim light, glow halo or scene tint. The dynamic lighting (#328) adds light, glow, cast shadows, rim and ambient at runtime; normal maps and occluders are derived from the sprites by tools, never drawn or generated; emissive parts (eyes, crystals, flames, Luna Dust) are drawn in their palette colours and become light sources from palette keys. The upper-left rule above stays only for UI and icons, which no runtime light reaches. The Awakened's missing shadow is a runtime rule (no occluder).
 - **Wear:** cloth is torn and stained, plate is dented, nothing is new (Lore XIII-J §1). Marks need a cause you could name: a seam, a drip under a ledge, a crack from a corner. No filler speckle.
+
+### 3.1 Gothic comic direction for Phase 6.5
+
+Offset weight toward the planted foot and exaggerate angular forms where they strengthen the silhouette. Use near-black ink, dense pixel clusters and sparse chisel marks. Use hard transitions between material values. The approved [character references](../art/ref/characters/README.md) and [Ruins environments](../art/ref/environment/ruins-review/README.md) establish the scale and amount of detail.
+
+- Knight wears a closed, plumeless helm. The faceplate conceals the eyes and jaw. The Awakened's hair shadows the eyes during routine gameplay. Retain the damaged armour, right-handed sword and vial at the left hip. Preserve each card's species, equipment and pose.
+- The approved pair uses 64×64 authored map cells with eight directions, a (32, 58) foot anchor, and 256×256 combat cells with a (128, 244) anchor. The studies use their shared [16-colour swatch](../art/ref/characters/d54-characters-16.hex). Other sprites use the project palette and the limits of their own art tier.
+- Keep foreground, midground and background distinct through overlap and contrast. Ruins Hall uses 1.2× character display scale relative to the original combat preview. Reserve moving particles for plausible sources and openings.
+
+### 3.2 Phase 6.5 material ramps
+
+These groups use colours already in [art/palette.json](../art/palette.json). Shape rises through ordered hard values. A material may use a subset. Reserve the final value for the smallest high plane when required.
+
+| Surface | Dark to light |
+|---|---|
+| Ash limestone | `#232624`, `#363636`, `#4E4E42`, `#727266`, `#96968A` |
+| Timber and leather | `#1E1712`, `#3A2A20`, `#584838`, `#685848` |
+| Worn cloth | `#121212`, `#182828`, `#34352F`, `#5A5A4E` |
+| Skin under neutral ambient | `#3A2A20`, `#584838`, `#8C5A38`, `#96968A` |
+| Steel | `#1E1E1E`, `#424242`, `#727266`, `#AEAEA2` |
+| Tidewater | `#182828`, `#284848`, `#385858`, `#5E8F8C` |
+| Luna Dust and crystal | `#2E4A48`, `#5E8F8C`, `#8FC7C4`, `#C6E6E2` |
+
+Emitted light comes from the runtime source. Use `#D9A441` for amber lamp light, `#8FC7C4` for pale teal dust and `#9A6FB5` for the violet reveal identified on an enemy card. The per-asset colour caps and binary alpha still apply to raster art.
 
 ## 4. Character card format
 

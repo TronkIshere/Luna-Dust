@@ -93,6 +93,9 @@ func _process(delta: float) -> void:
 	if _area == null:
 		return
 	_clock += delta
+	if GameSettings.value("flicker_reduction"):
+		_area.energy = _area_energy
+		return
 	# Light never holds steady: two out-of-phase waves keep the flicker from looking mechanical.
 	_area.energy = _area_energy * (1.0 + _flicker * sin(_clock * 9.0) + _flicker * 0.6 * sin(_clock * 23.7))
 
@@ -245,6 +248,11 @@ func _make_entry(fighter: Dictionary) -> Dictionary:
 				break
 	anchor.add_child(sprite)
 	sprite.play(&"idle")
+	if fighter["side"] == "enemy":
+		var emission := SceneLighting.emission(fighter["id"])
+		if emission != null:
+			emission.position = Vector2(0, -9)
+			anchor.add_child(emission)
 	var name_tag := _label(anchor, 10)
 	var health := _label(anchor, 9)
 	var intent := _label(anchor, 9)
@@ -277,10 +285,23 @@ func _update_entry(entry: Dictionary) -> void:
 	if CharacterArt.is_combat_art(sprite):
 		var height := 90.0 * slot_scale * (RUINS_COMBAT_SCALE if not _ruins_stage.is_empty() else 1.0)
 		CharacterArt.place_combat(sprite, height, 34.0)
+	elif PhaseArt.frames(fighter["id"], "enemies" if fighter["side"] == "enemy" else "party", true) == sprite.sprite_frames:
+		var frame_texture := sprite.sprite_frames.get_frame_texture(&"idle", 0)
+		var size := frame_texture.get_size()
+		var height := (110.0 if int(fighter["rank_size"]) == 2 else 67.0)
+		sprite.scale = Vector2.ONE * (height / (size.y * 0.84))
+		sprite.offset.y = 34.0 / sprite.scale.y - size.y * 0.47
 	else:
 		sprite.scale = Vector2.ONE * slot_scale
 	if fighter["side"] == "enemy":
-		entry["sprite"].modulate = PlaceholderArt.enemy_tint(str(fighter["id"]), int(fighter["hp"]), int(fighter["max_hp"]))
+		var phased := sprite.sprite_frames.has_animation(&"idle_phase_2")
+		if phased:
+			var lower_phase := int(fighter["hp"]) * 2 <= int(fighter["max_hp"])
+			sprite.set_meta(&"phase_idle", &"idle_phase_2" if lower_phase else &"idle")
+			if sprite.animation == &"idle" or sprite.animation == &"idle_phase_2":
+				sprite.play(sprite.get_meta(&"phase_idle"))
+		else:
+			sprite.modulate = PlaceholderArt.enemy_tint(str(fighter["id"]), int(fighter["hp"]), int(fighter["max_hp"]))
 	var name_tag: Label = entry["name"]
 	name_tag.text = short_name(fighter["id"])
 	name_tag.add_theme_color_override("font_color", Color(1.0, 0.84, 0.48) if fighter["id"] == _active else Color(0.87, 0.86, 0.91))

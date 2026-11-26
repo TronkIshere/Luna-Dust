@@ -29,7 +29,7 @@ static func frames(unit_id: String, combat: bool) -> SpriteFrames:
 	match role:
 		"knight": return KNIGHT_COMBAT if combat else KNIGHT_MAP
 		"awakened": return AWAKENED_COMBAT if combat else AWAKENED_MAP
-	return null
+	return PhaseArt.frames(unit_id, "party", combat)
 
 
 static func walk_clip(direction: Vector2) -> StringName:

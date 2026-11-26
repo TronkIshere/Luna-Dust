@@ -236,6 +236,11 @@ func _impact(actor: AnimatedSprite2D, target: AnimatedSprite2D, delta: int, clip
 	_sparks.initial_velocity_min = 22.0
 	_sparks.initial_velocity_max = 48.0
 	_sparks.gravity = Vector2(0, 60)
+	var impact := PhaseArt.texture("fx", "impact")
+	if impact != null:
+		_sparks.texture = impact
+		_sparks.scale_amount_min = 0.14
+		_sparks.scale_amount_max = 0.25
 	add_child(_sparks)
 	_sparks.global_position = target.global_position + Vector2(0, -8)
 	_sparks.emitting = true
@@ -303,6 +308,8 @@ func _apply_pose(event: Dictionary) -> void:
 
 
 func _play(unit: AnimatedSprite2D, clip: StringName) -> void:
+	if clip == &"idle" and unit != null and unit.has_meta(&"phase_idle"):
+		clip = unit.get_meta(&"phase_idle")
 	if unit != null and unit.sprite_frames != null and unit.sprite_frames.has_animation(clip):
 		unit.play(clip)
 

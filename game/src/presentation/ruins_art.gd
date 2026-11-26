@@ -41,12 +41,13 @@ const MAP_GEOMETRY := {
 
 
 static func map_id(template: String, exits: Array) -> String:
-	var id: String = "prologue_ruin" if template == "gate" else ARENA_BY_TEMPLATE.get(template.trim_prefix("canto1:"), "")
-	var geometry: Dictionary = MAP_GEOMETRY.get(id, {})
-	if geometry.is_empty() or exits.size() != geometry["doors"].size():
+	var token := template.trim_prefix("canto1:")
+	var id: String = "prologue_ruin" if token == "gate" else ARENA_BY_TEMPLATE.get(token, token)
+	var layout := geometry(id)
+	if layout.is_empty() or exits.size() != layout["doors"].size():
 		return ""
 	for exit: String in exits:
-		if not geometry["doors"].has(exit):
+		if not layout["doors"].has(exit):
 			return ""
 	return id
 
@@ -59,7 +60,31 @@ static func combat_id(template: String, fighters: Array) -> String:
 		match id.trim_prefix("foe_").trim_prefix("canto1:"):
 			"root_mother": return "boss_ossuary_well"
 			"moonwatch_beast": return "boss_moonwatch"
-	return ARENA_BY_TEMPLATE.get(template.trim_prefix("canto1:"), "")
+			"tide_eye_matriarch":
+				if PhaseArt.table("stages").has("boss_tide_matriarch"):
+					return "boss_tide_matriarch"
+			"tidewarden":
+				if PhaseArt.table("stages").has("boss_tidewarden_grotto"):
+					return "boss_tidewarden_grotto"
+	var token := template.trim_prefix("canto1:")
+	return ARENA_BY_TEMPLATE.get(token, token if PhaseArt.table("stages").has(token) else "")
+
+
+static func geometry(id: String) -> Dictionary:
+	if MAP_GEOMETRY.has(id):
+		return MAP_GEOMETRY[id]
+	var row: Dictionary = PhaseArt.table("maps").get(id, {})
+	if row.is_empty():
+		return {}
+	var floor_rect: Array = row["floor"]
+	var layout := {"floor": Rect2(floor_rect[0], floor_rect[1], floor_rect[2], floor_rect[3]),
+		"spawn": Vector2(row["spawn"][0], row["spawn"][1]), "doors": {}, "blocks": []}
+	for exit: String in row["doors"]:
+		var at: Array = row["doors"][exit]
+		layout["doors"][exit] = Vector2(at[0], at[1])
+	for block: Array in row["blocks"]:
+		layout["blocks"].append(Rect2(block[0], block[1], block[2], block[3]))
+	return layout
 
 
 static func make_layers(id: String, combat: bool) -> Node2D:
@@ -68,11 +93,13 @@ static func make_layers(id: String, combat: bool) -> Node2D:
 	room.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	room.z_index = -1 if combat else 0
 	var mode := "combat" if combat else "map"
+	var registry := PhaseArt.table("stages" if combat else "maps")
+	var directory := PhaseArt.PATH + "environment/" if registry.has(id) else PATH
 	for layer: String in (COMBAT_LAYERS if combat else MAP_LAYERS):
 		var image := Sprite2D.new()
 		image.name = layer
 		image.centered = false
-		image.texture = load(PATH + "%s/%s/%s.png" % [id, mode, layer])
+		image.texture = load(directory + "%s/%s/%s.png" % [id, mode, layer])
 		if layer.begins_with("foreground"):
 			image.z_index = 3 if combat else 1
 		room.add_child(image)
@@ -82,9 +109,9 @@ static func make_layers(id: String, combat: bool) -> Node2D:
 	return room
 
 
-static func tile_set(tile_size: int) -> TileSet:
+static func tile_set(tile_size: int, texture: Texture2D = TILES) -> TileSet:
 	var source := TileSetAtlasSource.new()
-	var pixels := TILES.get_image()
+	var pixels := texture.get_image()
 	pixels.resize(10 * tile_size, 2 * tile_size, Image.INTERPOLATE_NEAREST)
 	source.texture = ImageTexture.create_from_image(pixels)
 	source.texture_region_size = Vector2i(tile_size, tile_size)

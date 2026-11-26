@@ -9,6 +9,7 @@ signal finished(resource: Resource)
 const ART := "res://assets/art/frontend/"
 const TIPS := ["ui.loading.tip_1", "ui.loading.tip_2", "ui.loading.tip_3", "ui.loading.tip_4", "ui.loading.tip_5", "ui.loading.tip_6"]
 const TIP_SECONDS := 6.0
+const LOADING_DUST := preload("res://src/ui/loading_dust.gdshader")
 
 var region := "ruins"
 var path := ""                    # the resource being loaded with ResourceLoader's threads, if any
@@ -19,6 +20,10 @@ var tip := Label.new()
 var _tip_index := 0
 var _tip_time := 0.0
 var _done := false
+var _dust_material: ShaderMaterial
+var _dust_levels: Array = []
+var _stream_time := 0.0
+var _grain_time := 0.0
 
 
 ## Loads `scene_path` in the background behind the region's illustration, then switches to it.
@@ -50,7 +55,8 @@ func _ready() -> void:
 	var art := Sprite2D.new()
 	art.centered = false
 	art.scale = Vector2(0.5, 0.5)
-	art.texture = load(ART + "loading/%s.png" % region)
+	var replacement := PhaseArt.texture("loading", region)
+	art.texture = replacement if replacement != null else load(ART + "loading/%s.png" % region)
 	art.texture_filter = DetailLayer.filter_for(get_tree())
 	add_child(art)
 	tip.position = Vector2(16, 294)
@@ -65,6 +71,7 @@ func _ready() -> void:
 	bar.step = 0.0
 	bar.position = Vector2(240, 330)
 	add_child(bar)
+	_mount_slanted_vial()
 	if not path.is_empty() and ResourceLoader.load_threaded_request(path) != OK:
 		push_error("Could not start loading " + path)
 		_finish(null)
@@ -82,6 +89,13 @@ func report(fraction: float) -> void:
 
 
 func _process(delta: float) -> void:
+	if _dust_material != null:
+		_stream_time = maxf(0.0, _stream_time - delta)
+		var animate: bool = _stream_time > 0.0 and not GameSettings.value("flicker_reduction")
+		if animate:
+			_grain_time += delta
+		_dust_material.set_shader_parameter("grain_time", _grain_time)
+		_dust_material.set_shader_parameter("stream_on", 1.0 if animate else 0.0)
 	_tip_time += delta
 	if _tip_time >= TIP_SECONDS:
 		_tip_time = 0.0
@@ -102,9 +116,46 @@ func _process(delta: float) -> void:
 
 
 func _show(fraction: float) -> void:
+	var previous := progress
 	progress = maxf(progress, clampf(fraction, 0.0, 1.0))   # real progress never runs backwards
 	bar.value = progress
 	history.append(progress)
+	if _dust_material != null:
+		_dust_material.set_shader_parameter("fill_y", _dust_levels[roundi(progress * 100.0)])
+		if progress > previous and progress < 1.0:
+			_stream_time = 0.45
+		elif progress >= 1.0:
+			_stream_time = 0.0
+
+
+func _mount_slanted_vial() -> void:
+	var data := PhaseArt.table("vial")
+	if data.is_empty():
+		return
+	var glass := PhaseArt.texture("vial", "glass")
+	var mask := PhaseArt.texture("vial", "mask")
+	if glass == null or mask == null:
+		return
+	_dust_levels = data["levels"]
+	var at := Vector2((640.0 - glass.get_width()) / 2.0, 357.0 - glass.get_height())
+	var dust := Sprite2D.new()
+	dust.name = "VialDust"
+	dust.centered = false
+	dust.position = at
+	dust.texture = mask
+	dust.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_dust_material = ShaderMaterial.new()
+	_dust_material.shader = LOADING_DUST
+	dust.material = _dust_material
+	add_child(dust)
+	var rim := Sprite2D.new()
+	rim.name = "VialGlass"
+	rim.centered = false
+	rim.position = at
+	rim.texture = glass
+	rim.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	add_child(rim)
+	bar.hide()
 
 
 func _finish(resource: Resource) -> void:

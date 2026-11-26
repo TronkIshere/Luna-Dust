@@ -17,7 +17,14 @@ var shards: Parallax2D
 
 
 func _ready() -> void:
-	_sprite("title/sky.png", self)
+	var plate := PhaseArt.texture("title", "plate")
+	if plate == null:
+		_sprite("title/sky.png", self)
+	else:
+		var background := Sprite2D.new()
+		background.centered = false
+		background.texture = plate
+		add_child(background)
 	shards = Parallax2D.new()
 	shards.name = "Shards"
 	shards.repeat_size = Vector2(SIZE.x, 0)
@@ -25,7 +32,8 @@ func _ready() -> void:
 	shards.ignore_camera_scroll = true
 	add_child(shards)
 	_sprite("title/shards.png", shards)
-	_sprite("title/aeloria.png", self)
+	if plate == null:
+		_sprite("title/aeloria.png", self)
 	sea = AnimatedSprite2D.new()
 	sea.name = "Sea"
 	sea.centered = false
@@ -33,7 +41,8 @@ func _ready() -> void:
 	sea.sprite_frames = _sea_frames()
 	add_child(sea)
 	sea.play(&"default")
-	_sprite("title/cliff.png", self)
+	if plate == null:
+		_sprite("title/cliff.png", self)
 	dust = _dust()
 	add_child(dust)
 	var logo := Node2D.new()
@@ -54,7 +63,9 @@ func _sprite(path: String, parent: Node) -> Sprite2D:
 
 
 func _sea_frames() -> SpriteFrames:
-	var sheet: Texture2D = load(ART + "title/sea.png")
+	var sheet := PhaseArt.texture("title", "sea")
+	if sheet == null:
+		sheet = load(ART + "title/sea.png")
 	var frames := SpriteFrames.new()
 	frames.set_animation_speed(&"default", SEA_FPS)
 	frames.set_animation_loop(&"default", true)

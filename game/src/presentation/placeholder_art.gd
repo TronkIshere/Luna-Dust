@@ -28,6 +28,9 @@ static func skill_ids() -> Array:
 
 ## The skill's type icon (32x32), or null for an unmapped ID.
 static func skill_icon(id: String) -> Texture2D:
+	var generated := PhaseArt.icon("skills", id.trim_prefix("canto1:"))
+	if generated != null:
+		return generated
 	var entry := _entry(SKILL_MAP, "skills", id)
 	return null if entry.is_empty() else _cell(load(SKILL_ICONS), _map(SKILL_MAP)["types"].find(entry["type"]), Vector2i(32, 32))
 
@@ -55,6 +58,9 @@ static func is_boss(id: String) -> bool:
 ## The shared enemy or boss frames (combat) or the shared visible foe (map), or null for an unmapped ID.
 ## Bosses have no map sprite: the encounter is fixed, so the map falls back to the enemy foe.
 static func enemy_frames(id: String, combat: bool) -> SpriteFrames:
+	var generated := PhaseArt.frames(id, "enemies", combat)
+	if generated != null:
+		return generated
 	if _entry(ENEMY_MAP, "enemies", id).is_empty():
 		return null
 	var key := ("boss_combat" if is_boss(id) else "enemy_combat") if combat else "enemy_map"
@@ -80,6 +86,9 @@ static func item_ids() -> Array:
 
 ## The item's slot icon (32x32), or null for an unmapped ID.
 static func item_icon(id: String) -> Texture2D:
+	var generated := PhaseArt.icon("items", id.trim_prefix("canto1:"))
+	if generated != null:
+		return generated
 	var entry := _entry(ITEM_MAP, "items", id)
 	return null if entry.is_empty() else _cell(load(ITEM_ICONS), _map(ITEM_MAP)["slots"].find(entry["slot"]), Vector2i(32, 32))
 
