@@ -65,7 +65,8 @@
                   "knight_heavy",
                   "rogue",
                   "barber_surgeon",
-                  "dustreader"
+                  "dustreader",
+                  "priestess"
                 ]
               }
             },
@@ -2627,7 +2628,8 @@
             "knight",
             "rogue",
             "barber_surgeon",
-            "dustreader"
+            "dustreader",
+            "priestess"
           ]
         },
         "stress": {
@@ -2731,7 +2733,8 @@
             "knight",
             "rogue",
             "barber_surgeon",
-            "dustreader"
+            "dustreader",
+            "priestess"
           ]
         }
       },

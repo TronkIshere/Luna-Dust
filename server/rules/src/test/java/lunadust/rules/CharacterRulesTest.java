@@ -38,7 +38,7 @@ public final class CharacterRulesTest {
         Recruit knight = rules.recruit(ClassId.KNIGHT, "knight", 128);
         require(knight.equals(rules.recruit(ClassId.KNIGHT, "knight", 128)), "Identical recruit seed repeats all details");
         require(!knight.equals(rules.recruit(ClassId.KNIGHT, "knight", 129)), "A different seed changes recruit");
-        for (ClassId type : ClassId.values()) {
+        for (ClassId type : rules.classIds()) {
             var histories = new java.util.HashSet<String>();
             var temperaments = new java.util.HashSet<Temperament>();
             for (int seed = 0; seed < 100; seed++) {
@@ -108,7 +108,7 @@ public final class CharacterRulesTest {
     }
 
     private void skillsAndPrivateHooks() {
-        for (ClassId role : ClassId.values()) {
+        for (ClassId role : rules.classIds()) {
             var classSkills = rules.definition(role).skills();
             for (String id : classSkills) {
                 Skill skill = skills.get(id);

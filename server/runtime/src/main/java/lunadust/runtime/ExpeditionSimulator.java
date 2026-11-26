@@ -16,7 +16,10 @@ import java.util.TreeMap;
 
 /** Headless client of the same expedition service that handles the game's loopback requests. */
 public final class ExpeditionSimulator {
-    private static final List<String> ROLES = List.of("knight", "rogue", "barber_surgeon", "dustreader");
+    /** Optional Canto I classes (#105) from {@code -Dlunadust.classes} and party from {@code -Dlunadust.party}. */
+    private static final String CLASSES = System.getProperty("lunadust.classes");
+    private static final List<String> ROLES = List.of(System.getProperty("lunadust.party",
+            "knight,rogue,barber_surgeon,dustreader").split(","));
     private static final int COMMAND_LIMIT = 800;  // Hell fights with 4 enemies and high HP run long.
     private final ExpeditionContent content;
     private final RankedSessions ranked;
@@ -29,7 +32,7 @@ public final class ExpeditionSimulator {
     private ExpeditionSimulator(Path root) throws IOException {
         if (TIER != null && !ExpeditionContent.TIERS.contains(TIER)) throw new IllegalArgumentException("Unknown tier: " + TIER);
         wire = new WireContract(root.resolve("contracts/v2/schema.json"));
-        var catalogue = RankedEncounterContent.load(root);
+        var catalogue = RankedEncounterContent.load(root, CLASSES);
         ranked = new RankedSessions(catalogue, wire, () -> 0, ignored -> {});
         content = ExpeditionContent.load(root, catalogue);
         var packaged = root.resolve("content/modifier.json");
@@ -64,7 +67,8 @@ public final class ExpeditionSimulator {
             reports.add(total.report(RankedSessions.token(agent), runs, HexFormat.of().formatHex(digest.digest())));
         }
         System.out.println(ContentJson.write(Map.of("first_seed", first, "last_seed", last, "tier", TIER == null ? "easy" : TIER,
-                "party", ROLES, "modifier", sim.modifier.snapshot(), "agents", reports)));
+                "party", ROLES, "classes", CLASSES == null ? "content/p3/characters.json" : CLASSES,
+                "modifier", sim.modifier.snapshot(), "agents", reports)));
     }
 
     private static MessageDigest traceDigest() {
@@ -91,8 +95,9 @@ public final class ExpeditionSimulator {
         for (int command = 0; command < COMMAND_LIMIT; command++) {
             var view = acceptedView(response);
             if ("complete".equals(view.get("type"))) {
-                return new Result((String) view.get("ending"), rows(map(view.get("settlement")).get("deaths")).size(),
-                        traces.getLast());
+                var deaths = rows(map(view.get("settlement")).get("deaths")).stream()
+                        .map(death -> (String) death.get("member_id")).toList();
+                return new Result((String) view.get("ending"), deaths, traces.getLast());
             }
             var intent = "combat".equals(view.get("type")) ? fight(agent, view, sessions, session, revision) : explore(agent, view);
             response = sessions.reply(request(session, revision, intent));
@@ -143,7 +148,7 @@ public final class ExpeditionSimulator {
                     deployed += party.size();
                     breaks += (int) rows(result.trace().get("events")).stream()
                             .filter(event -> "stress_break".equals(event.get("type"))).count();
-                    if (result.deaths() > 0 && died.equals("none")) died = Integer.toString(index + 1);
+                    if (!result.deaths().isEmpty() && died.equals("none")) died = Integer.toString(index + 1);
                     digest.update((ContentJson.write(result.trace()) + "\n").getBytes(StandardCharsets.UTF_8));
                 }
                 firstDeath.merge(died, 1, Integer::sum);
@@ -312,13 +317,14 @@ public final class ExpeditionSimulator {
     private static int number(Map<?, ?> value, String field) { return ((Number) value.get(field)).intValue(); }
 
     enum Agent { NOVICE, COMPETENT }
-    private record Result(String ending, int deaths, Map<String, Object> trace) {}
+    private record Result(String ending, List<String> deaths, Map<String, Object> trace) {}
 
     private static final class Totals {
         final Map<String, Integer> endings = new TreeMap<>(Map.of("full_extraction", 0,
                 "partial_extraction", 0, "desperate_retreat", 0, "party_wipe", 0));
         final Map<String, Integer> rounds = new TreeMap<>();
         int deaths;
+        final Map<String, Integer> roleDeaths = new TreeMap<>();
         int expeditionsWithDeaths;
         int fights;
 
@@ -326,8 +332,10 @@ public final class ExpeditionSimulator {
             if (endings.computeIfPresent(result.ending(), (unused, total) -> total + 1) == null) {
                 throw new IllegalStateException("Unknown ending " + result.ending());
             }
-            deaths += result.deaths();
-            if (result.deaths() > 0) expeditionsWithDeaths++;
+            deaths += result.deaths().size();
+            // Member IDs are <role>_<n>, so deaths count per class (#105).
+            result.deaths().forEach(id -> roleDeaths.merge(id.substring(0, id.lastIndexOf('_')), 1, Integer::sum));
+            if (!result.deaths().isEmpty()) expeditionsWithDeaths++;
             int round = 0;
             for (var event : rows(result.trace().get("events"))) {
                 switch ((String) event.get("type")) {
@@ -344,8 +352,8 @@ public final class ExpeditionSimulator {
 
         Map<String, Object> report(String role, int runs, String digest) {
             return Map.of("agent", role, "runs", runs, "deployed", runs * ROLES.size(), "character_deaths", deaths,
-                    "expeditions_with_deaths", expeditionsWithDeaths, "endings", endings, "fights", fights,
-                    "round_histogram", rounds, "trace_digest", digest);
+                    "deaths_by_role", roleDeaths, "expeditions_with_deaths", expeditionsWithDeaths, "endings", endings,
+                    "fights", fights, "round_histogram", rounds, "trace_digest", digest);
         }
     }
 }
