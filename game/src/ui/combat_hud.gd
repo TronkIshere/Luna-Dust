@@ -165,6 +165,7 @@ func present(view: Dictionary) -> Error:
 	for action: Dictionary in view["actions"]:
 		var id: String = action["skill_id"]
 		var button := _button(_short_skill(id) if _ranked else id, skills)
+		button.icon = PlaceholderArt.skill_icon(id)  # null for skills without art: text only
 		button.set_meta("skill_id", id)
 		button.set_meta("target_ids", action["target_ids"])
 		button.set_meta("unavailable", action["target_ids"].is_empty())

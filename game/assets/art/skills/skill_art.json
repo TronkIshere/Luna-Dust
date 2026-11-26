@@ -1,0 +1,227 @@
+{
+ "format": "luna-dust-skill-art-v1",
+ "note": "PLACEHOLDER (D-50, #294): every skill maps to the shared asset of its function; replaced by #331. IDs are the provisional spec-first roster until #105 reconciles them with the pack. icon = frame of skill_icons.png by type; pose = the caster rig \"ready\" frame; vfx = skill_vfx_<vfx>.png.",
+ "types": [
+  "melee",
+  "spell",
+  "support",
+  "defence"
+ ],
+ "skills": {
+  "canto1:knight_strike": {
+   "owner": "knight",
+   "type": "melee",
+   "vfx": "hit"
+  },
+  "canto1:knight_interpose": {
+   "owner": "knight",
+   "type": "defence",
+   "vfx": "buff_debuff"
+  },
+  "canto1:knight_bash": {
+   "owner": "knight",
+   "type": "melee",
+   "vfx": "status"
+  },
+  "canto1:knight_rally": {
+   "owner": "knight",
+   "type": "support",
+   "vfx": "buff_debuff"
+  },
+  "canto1:knight_brace": {
+   "owner": "knight",
+   "type": "defence",
+   "vfx": "buff_debuff"
+  },
+  "canto1:knight_oathblade": {
+   "owner": "knight",
+   "type": "melee",
+   "vfx": "hit"
+  },
+  "canto1:rogue_shiv": {
+   "owner": "rogue",
+   "type": "melee",
+   "vfx": "hit"
+  },
+  "canto1:rogue_backstab": {
+   "owner": "rogue",
+   "type": "melee",
+   "vfx": "hit"
+  },
+  "canto1:rogue_throw": {
+   "owner": "rogue",
+   "type": "melee",
+   "vfx": "hit"
+  },
+  "canto1:rogue_fan": {
+   "owner": "rogue",
+   "type": "melee",
+   "vfx": "status"
+  },
+  "canto1:rogue_smoke_step": {
+   "owner": "rogue",
+   "type": "defence",
+   "vfx": "buff_debuff"
+  },
+  "canto1:rogue_mark": {
+   "owner": "rogue",
+   "type": "melee",
+   "vfx": "buff_debuff"
+  },
+  "canto1:barber_bonesaw": {
+   "owner": "barber",
+   "type": "melee",
+   "vfx": "status"
+  },
+  "canto1:barber_field_surgery": {
+   "owner": "barber",
+   "type": "support",
+   "vfx": "heal"
+  },
+  "canto1:barber_tourniquet": {
+   "owner": "barber",
+   "type": "support",
+   "vfx": "heal"
+  },
+  "canto1:barber_leech_jar": {
+   "owner": "barber",
+   "type": "spell",
+   "vfx": "status"
+  },
+  "canto1:barber_bloodletting": {
+   "owner": "barber",
+   "type": "spell",
+   "vfx": "status"
+  },
+  "canto1:barber_laudanum": {
+   "owner": "barber",
+   "type": "support",
+   "vfx": "buff_debuff"
+  },
+  "canto1:barber_amputate": {
+   "owner": "barber",
+   "type": "support",
+   "vfx": "heal"
+  },
+  "canto1:dust_pale_bolt": {
+   "owner": "dustreader",
+   "type": "spell",
+   "vfx": "hit"
+  },
+  "canto1:dust_moonsight": {
+   "owner": "dustreader",
+   "type": "support",
+   "vfx": "buff_debuff"
+  },
+  "canto1:dust_silver_seams": {
+   "owner": "dustreader",
+   "type": "spell",
+   "vfx": "status"
+  },
+  "canto1:dust_weave_wounds": {
+   "owner": "dustreader",
+   "type": "support",
+   "vfx": "heal"
+  },
+  "canto1:dust_hush": {
+   "owner": "dustreader",
+   "type": "spell",
+   "vfx": "status"
+  },
+  "canto1:dust_unmaking": {
+   "owner": "dustreader",
+   "type": "spell",
+   "vfx": "hit"
+  },
+  "canto1:priestess_rod_strike": {
+   "owner": "priestess",
+   "type": "melee",
+   "vfx": "hit"
+  },
+  "canto1:priestess_mending": {
+   "owner": "priestess",
+   "type": "support",
+   "vfx": "heal"
+  },
+  "canto1:priestess_prayer": {
+   "owner": "priestess",
+   "type": "support",
+   "vfx": "buff_debuff"
+  },
+  "canto1:priestess_cleanse_dust": {
+   "owner": "priestess",
+   "type": "support",
+   "vfx": "buff_debuff"
+  },
+  "canto1:priestess_vigil": {
+   "owner": "priestess",
+   "type": "support",
+   "vfx": "buff_debuff"
+  },
+  "canto1:priestess_benediction": {
+   "owner": "priestess",
+   "type": "defence",
+   "vfx": "buff_debuff"
+  },
+  "canto1:awakened_standing_cut": {
+   "owner": "awakened",
+   "type": "melee",
+   "vfx": "hit"
+  },
+  "canto1:awakened_forward_charge": {
+   "owner": "awakened",
+   "type": "melee",
+   "vfx": "hit"
+  },
+  "canto1:awakened_defensive_stance": {
+   "owner": "awakened",
+   "type": "defence",
+   "vfx": "buff_debuff"
+  },
+  "canto1:awakened_command": {
+   "owner": "awakened",
+   "type": "support",
+   "vfx": "buff_debuff"
+  },
+  "canto1:julian_piercing_thrust": {
+   "owner": "julian",
+   "type": "melee",
+   "vfx": "hit"
+  },
+  "canto1:julian_shield_bash": {
+   "owner": "julian",
+   "type": "melee",
+   "vfx": "status"
+  },
+  "canto1:julian_cover": {
+   "owner": "julian",
+   "type": "defence",
+   "vfx": "buff_debuff"
+  },
+  "canto1:julian_rallying_call": {
+   "owner": "julian",
+   "type": "support",
+   "vfx": "buff_debuff"
+  },
+  "canto1:alice_healing": {
+   "owner": "alice",
+   "type": "support",
+   "vfx": "heal"
+  },
+  "canto1:alice_prayer": {
+   "owner": "alice",
+   "type": "support",
+   "vfx": "buff_debuff"
+  },
+  "canto1:alice_holy_rod_strike": {
+   "owner": "alice",
+   "type": "melee",
+   "vfx": "hit"
+  },
+  "canto1:alice_cleanse_dust": {
+   "owner": "alice",
+   "type": "support",
+   "vfx": "buff_debuff"
+  }
+ }
+}

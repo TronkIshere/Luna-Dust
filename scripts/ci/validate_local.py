@@ -5,6 +5,7 @@ Runs every step, never skips one, and exits 1 if any step fails:
   2. link-checker unit tests
   3. docs link check
   3b. art assets: scripts/ci/validate_art.py on art/assets.json (#292)
+  3b2. art specs: scripts/ci/check_art_specs.py, one complete spec entry per mapped content ID (#294)
   3c. string tables: scripts/ci/validate_strings.py (#287)
   4. Java rules build and golden replay
   5. Backend service build and tests (server/mvnw), local staging up, /actuator/health UP and the Godot
@@ -139,7 +140,7 @@ def godot_step():
     if not godot_command(command + ['--import']):
         return False
     for test in ('foundation_test.gd', 'sprite_frames_test.gd', 'presentation_queue_test.gd',
-                 'combat_hud_test.gd', 'exploration_room_test.gd', 'sanctuary_screen_test.gd', 'onboarding_panel_test.gd', 'i18n_test.gd', 'ui_kit_test.gd', 'environment_test.gd', 'frontend_test.gd', 'characters_test.gd',
+                 'combat_hud_test.gd', 'exploration_room_test.gd', 'sanctuary_screen_test.gd', 'onboarding_panel_test.gd', 'i18n_test.gd', 'ui_kit_test.gd', 'environment_test.gd', 'frontend_test.gd', 'characters_test.gd', 'placeholder_art_test.gd',
                  'ranked_combat_test.gd'):
         if not godot_command(command + ['--script', f'res://tests/{test}']):
             return False
@@ -247,6 +248,7 @@ STEPS = [
     ('link-checker unit tests', lambda: sh([sys.executable, '-m', 'unittest', 'discover', '-s', os.path.join('scripts', 'ci'), '-p', 'test_*.py'])),
     ('docs link check', lambda: sh([sys.executable, os.path.join('scripts', 'ci', 'check_links.py')])),
     ('art assets (palette, cells, outline, baseline)', lambda: sh([sys.executable, os.path.join('scripts', 'ci', 'validate_art.py')])),
+    ('art specs: one complete entry per content ID (D-50)', lambda: sh([sys.executable, os.path.join('scripts', 'ci', 'check_art_specs.py')])),
     ('EN/VI string tables and hard-coded text scan', lambda: sh([sys.executable, os.path.join('scripts', 'ci', 'validate_strings.py')])),
     ('Java rules build and golden replay', java_step),
     ('Backend service build, tests and staging health', backend_step),
