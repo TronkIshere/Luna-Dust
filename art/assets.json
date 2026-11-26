@@ -3822,6 +3822,81 @@
    "source": "art/build/environment/scenes/sanctuary_room_c.png",
    "kind": "scene",
    "note": "generated room (seeded layout from the kit)"
+  },
+  {
+   "path": "game/assets/art/skills/skill_icons.png",
+   "json": "game/assets/art/skills/skill_icons.json",
+   "source": "art/build/skills/anims/skill_icons.png",
+   "source_json": "art/build/skills/anims/skill_icons.json",
+   "kind": "world_sprite",
+   "cell": [
+    32,
+    32
+   ],
+   "frames": 4,
+   "outline": true,
+   "placeholder": true,
+   "note": "PLACEHOLDER (D-50, replaced by #331): skill type icons melee, spell, support, defence"
+  },
+  {
+   "path": "game/assets/art/skills/skill_vfx_hit.png",
+   "json": "game/assets/art/skills/skill_vfx_hit.json",
+   "source": "art/build/skills/anims/skill_vfx_hit.png",
+   "source_json": "art/build/skills/anims/skill_vfx_hit.json",
+   "kind": "world_sprite",
+   "cell": [
+    32,
+    32
+   ],
+   "frames": 4,
+   "outline": true,
+   "placeholder": true,
+   "note": "PLACEHOLDER (D-50, replaced by #331): shared VFX strip for the hit category"
+  },
+  {
+   "path": "game/assets/art/skills/skill_vfx_heal.png",
+   "json": "game/assets/art/skills/skill_vfx_heal.json",
+   "source": "art/build/skills/anims/skill_vfx_heal.png",
+   "source_json": "art/build/skills/anims/skill_vfx_heal.json",
+   "kind": "world_sprite",
+   "cell": [
+    32,
+    32
+   ],
+   "frames": 4,
+   "outline": true,
+   "placeholder": true,
+   "note": "PLACEHOLDER (D-50, replaced by #331): shared VFX strip for the heal category"
+  },
+  {
+   "path": "game/assets/art/skills/skill_vfx_buff_debuff.png",
+   "json": "game/assets/art/skills/skill_vfx_buff_debuff.json",
+   "source": "art/build/skills/anims/skill_vfx_buff_debuff.png",
+   "source_json": "art/build/skills/anims/skill_vfx_buff_debuff.json",
+   "kind": "world_sprite",
+   "cell": [
+    32,
+    32
+   ],
+   "frames": 4,
+   "outline": true,
+   "placeholder": true,
+   "note": "PLACEHOLDER (D-50, replaced by #331): shared VFX strip for the buff_debuff category"
+  },
+  {
+   "path": "game/assets/art/skills/skill_vfx_status.png",
+   "json": "game/assets/art/skills/skill_vfx_status.json",
+   "source": "art/build/skills/anims/skill_vfx_status.png",
+   "source_json": "art/build/skills/anims/skill_vfx_status.json",
+   "kind": "world_sprite",
+   "cell": [
+    32,
+    32
+   ],
+   "frames": 4,
+   "outline": true,
+   "placeholder": true,
+   "note": "PLACEHOLDER (D-50, replaced by #331): shared VFX strip for the status category"
   }
  ]
 }
