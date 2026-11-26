@@ -58,6 +58,12 @@ public final class CantoEnemiesTest {
         require(art.keySet().equals(canto.keySet()), "every pack enemy is in enemy_art.json and every roster ID has a pack record");
         canto.forEach((id, enemy) -> require(((Map<?, ?>) art.get(id)).get("kind").equals(enemy.boss() ? "boss" : "enemy"),
                 id + " has the same kind in the art mapping"));
+        for (String locale : List.of("en", "vi")) {
+            var strings = (Map<?, ?>) ((Map<?, ?>) ContentJson.read(Files.readString(
+                    root.resolve("game/i18n/canto1." + locale + ".json")))).get("strings");
+            canto.keySet().forEach(id -> require(strings.containsKey("canto1:enemy." + id.substring(7) + ".name"),
+                    id + " has its " + locale + " name"));
+        }
         System.out.println("PASS roster: " + types + " types, bosses " + bosses);
     }
 

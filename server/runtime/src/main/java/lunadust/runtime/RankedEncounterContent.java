@@ -119,6 +119,9 @@ record RankedEncounterContent(CharacterRules recruits, List<RankedBattle.Skill> 
             var row = object(raw);
             String type = canto(row.get("id"));
             boolean boss = "boss".equals(row.get("kind"));
+            if (!("canto1:enemy." + type.substring("canto1:".length()) + ".name").equals(row.get("name"))) {
+                throw new IllegalArgumentException("An enemy names its string ID canto1:enemy.<type>.name: " + type);
+            }
             if (!boss && !"enemy".equals(row.get("kind")) || enemies.containsKey(type)) {
                 throw new IllegalArgumentException("Invalid or duplicate enemy: " + type);
             }
