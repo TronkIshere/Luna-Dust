@@ -339,7 +339,8 @@ func _update_entry(entry: Dictionary) -> void:
 		var phased := sprite.sprite_frames.has_animation(&"idle_phase_2")
 		if phased:
 			var lower_phase := int(fighter["hp"]) * 2 <= int(fighter["max_hp"])
-			var transition: bool = lower_phase and sprite.has_meta(&"phase_idle") and sprite.get_meta(&"phase_idle") == &"idle"
+			var transition: bool = not fighter.has("type_id") and lower_phase and sprite.has_meta(&"phase_idle") \
+				and sprite.get_meta(&"phase_idle") == &"idle"
 			sprite.set_meta(&"phase_idle", &"idle_phase_2" if lower_phase else &"idle")
 			if transition and sprite.sprite_frames.get_frame_count(&"phase_change") > 1:
 				sprite.play(&"phase_change")

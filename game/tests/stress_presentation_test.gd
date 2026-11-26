@@ -1,6 +1,5 @@
 extends SceneTree
 
-const EXPEDITION := preload("res://scenes/expedition.tscn")
 const VALUES := [0, 25, 50, 75, 100]
 var failures := 0
 
@@ -12,7 +11,7 @@ func _initialize() -> void:
 func run() -> void:
 	root.content_scale_size = Vector2i(640, 360)
 	root.size = Vector2i(640, 360)
-	var app := EXPEDITION.instantiate()
+	var app := (load("res://scenes/expedition.tscn") as PackedScene).instantiate()
 	root.add_child(app)
 	await process_frame
 	app.get_node("UI/Status").hide()
@@ -37,6 +36,8 @@ func run() -> void:
 		check(arena.sprites()["foe_watchman"].material == null, "Enemy art stays legible")
 		if capture:
 			await record(tiers, index)
+	if capture:
+		await _measure_stage(app, arena, hud)
 
 	var affected := snapshot(80, "fractured")
 	var before := affected.duplicate(true)
@@ -127,6 +128,39 @@ func snapshot(value: int, frame: String) -> Dictionary:
 			fighter("knight_1", "party", value), fighter("foe_watchman", "enemy", 0),
 		], "intents": [{"enemy_id": "foe_watchman", "intent_type": "other" if frame == "fractured" else "attack"}],
 		"actions": [], "items": [], "move_target_ids": [], "retreat": {"available": false}}
+
+
+func _measure_stage(app: Node, arena: RankedArena, hud: CombatHud) -> void:
+	var frame := snapshot(86, "fractured")
+	var party := ["knight_1", "rogue_2", "dustreader_3", "priestess_4"]
+	var opponents := ["lamp_keeper", "tide_eye", "crystal_sentinel", "tide_caller"]
+	var members: Array[Dictionary] = []
+	for rank in 4:
+		var ally := fighter(party[rank], "party", 86 if rank == 0 else 0)
+		ally["rank"] = rank + 1
+		members.append(ally)
+		var enemy := fighter("foe_" + str(rank), "enemy", 0)
+		enemy["rank"] = rank + 1
+		enemy["type_id"] = "canto1:" + opponents[rank]
+		members.append(enemy)
+	frame["combatants"] = members
+	frame["turn_order"] = members.map(func(unit: Dictionary) -> String: return unit["id"])
+	frame["intents"] = []
+	check(app.call("_prepare_arena", frame) and hud.present(frame) == OK, "Prepare full formation stress fixture")
+	arena.set_ruins_stage("tidecaves_pool")
+	var vsync := DisplayServer.window_get_vsync_mode()
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	var samples: Array[float] = []
+	for index in 153:
+		var began := Time.get_ticks_usec()
+		await process_frame
+		await RenderingServer.frame_post_draw
+		if index >= 33:
+			samples.append((Time.get_ticks_usec() - began) / 1000.0)
+	samples.sort()
+	print("STRESS FRAME MS frame_count=%d p50=%.2f p95=%.2f max=%.2f" % [samples.size(), samples[59], samples[113], samples.back()])
+	DisplayServer.window_set_vsync_mode(vsync)
+	arena.set_ruins_stage("")
 
 
 func fighter(id: String, side: String, value: int) -> Dictionary:

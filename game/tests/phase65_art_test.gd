@@ -24,6 +24,11 @@ func _run() -> void:
 		"All Canto I skill and item icons are addressed by ID")
 	check(PhaseArt.table("stages").size() == 5, "Five new Tidecaves arenas")
 	check(PhaseArt.table("maps").size() == 10, "Five Tidecaves and five overland or town maps")
+	for transition: String in ["root_mother_uproot", "moonwatch_beast_break_chain", "tide_eye_matriarch_wake_eyes", "tidewarden_shudder"]:
+		var boss_id := transition.trim_suffix("_uproot").trim_suffix("_break_chain").trim_suffix("_wake_eyes").trim_suffix("_shudder")
+		var boss := PhaseArt.frames(boss_id, "enemies", true)
+		var clip := CharacterArt.skill_clip_for(boss, "canto1:" + transition)
+		check(clip == &"phase_change" and boss.get_frame_count(clip) == 4, "Boss wire intent selects phase poses " + boss_id)
 	var skill_vfx := PhaseArt.table("skill_vfx")
 	for skill: String in PhaseArt.table("skills"):
 		var effects: Array = skill_vfx.get(skill, [])

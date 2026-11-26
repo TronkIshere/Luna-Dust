@@ -233,7 +233,7 @@ def entities() -> None:
         redraw = input_image(f"poses-{unit}")
         if redraw is not None and (take := grid(redraw, 4, 5, (0., 0.2, 0.4, 0.6, 0.8, 1.))) is not None:
             sprites = take
-            clips = {"idle": [0, 1], "ready": [2, 3], "attack": [4, 5, 6, 7], "hit": [10, 11],
+            clips = {"idle": [0, 1], "ready": [2, 3], "attack": [4, 5, 6, 7], "attack_alt": [8, 9, 10, 11], "hit": [10, 11],
                      "idle_phase_2": [15], "phase_change": [12, 13, 14, 15], "death": [16, 17, 18, 19]}
         INDEX.setdefault("enemies", {})[unit] = {"combat": sprite_record(
             sprites, f"enemies/{unit}_combat", (160, 208), clips),

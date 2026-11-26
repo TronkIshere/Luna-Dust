@@ -13,7 +13,7 @@ func _capture() -> void:
 		quit(1)
 		return
 
-	var app := preload("res://scenes/slice_app.tscn").instantiate()
+	var app := (load("res://scenes/slice_app.tscn") as PackedScene).instantiate()
 	app.set_script(null)
 	root.add_child(app)
 	root.size = Vector2i(640, 360)
@@ -29,10 +29,12 @@ func _capture() -> void:
 	stage.show()
 	(stage.get_node("Camera") as Camera2D).enabled = true
 	var party := stage.get_node("Party") as AnimatedSprite2D
-	party.sprite_frames = preload("res://assets/slice/scout_combat.tres")
+	party.sprite_frames = CharacterArt.KNIGHT_COMBAT
+	CharacterArt.place_combat(party, 78.0, 34.0)
 	party.play(&"idle")
 	var enemy := stage.get_node("Foe") as AnimatedSprite2D
-	enemy.sprite_frames = preload("res://assets/slice/foe_combat.tres")
+	enemy.sprite_frames = PhaseArt.frames("repeater", "enemies", true)
+	enemy.scale = Vector2.ONE * 0.66
 	enemy.play(&"idle")
 
 	var fixture: Dictionary = JSON.parse_string(

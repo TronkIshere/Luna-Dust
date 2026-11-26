@@ -2,6 +2,7 @@
 
 import argparse
 from collections import Counter
+import hashlib
 import json
 from pathlib import Path, PurePosixPath
 import re
@@ -9,6 +10,7 @@ import re
 
 ROOT = Path(__file__).resolve().parents[2]
 REPORT = ROOT / "art/ref/phase65/inventory.json"
+EVIDENCE = REPORT.with_name("baseline-evidence.json")
 REGIONS = {
     "z0_cliff_outcrop": "cliff", "cliff_outcrop": "cliff", "hill_road": "cliff", "hill_foot": "cliff",
     "sanctuary_street": "sanctuary", "sanctuary_hall": "sanctuary",
@@ -59,7 +61,19 @@ def inventory() -> dict:
             state = "existing"
         rows.append({"path": path, "state": state, "batch": batch(PurePosixPath(path)),
                      "cell": asset.get("cell"), "frames": asset.get("frames"), "source": asset.get("source")})
-    return {"counts": dict(Counter(row["state"] for row in rows)), "assets": rows}
+    counts = Counter(row["state"] for row in rows)
+    result = {"counts": {state: counts[state] for state in ("review", "approved_baseline", "legacy_placeholder", "existing")},
+              "assets": rows}
+    if EVIDENCE.exists():
+        evidence = json.loads(EVIDENCE.read_text(encoding="utf-8"))
+        for record in evidence:
+            historical = record["historical_capture"]
+            if historical in paths or hashlib.sha256((ROOT / historical).read_bytes()).hexdigest() != record["sha256"]:
+                raise ValueError("historical capture changed or was returned to the shipping manifest: " + historical)
+            if not (ROOT / record["phase65_capture"]).is_file():
+                raise ValueError("missing Phase 6.5 evidence for " + historical)
+        result["historical_evidence"] = len(evidence)
+    return result
 
 
 def main() -> None:

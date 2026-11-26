@@ -403,7 +403,7 @@
  },
  "meta": {
   "app": "pxl",
-  "image": "tidecaves_tiles.png",
+  "image": "../../phase65/tiles/tidecaves.png",
   "format": "RGBA8888",
   "size": {
    "w": 320,

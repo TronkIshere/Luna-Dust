@@ -403,7 +403,7 @@
  },
  "meta": {
   "app": "pxl",
-  "image": "ruins_tiles.png",
+  "image": "../ruins/ruins-tiles.png",
   "format": "RGBA8888",
   "size": {
    "w": 320,

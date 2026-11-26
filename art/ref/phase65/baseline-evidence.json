@@ -1,0 +1,98 @@
+[
+  {
+    "historical_capture": "docs/planning/phases/evidence/P6_ART00_room_a.png",
+    "sha256": "9f945d96c0d67072a203a0e25bc35d3bb0c693e12163d32480b3ed7565336199",
+    "phase6_capture_source": "art/build/slice/scenes/ruins_room_a.png",
+    "phase65_capture": "art/ref/phase65/review/exploration-regions.png"
+  },
+  {
+    "historical_capture": "docs/planning/phases/evidence/P6_ART00_room_b.png",
+    "sha256": "3cbaef7e6296f350f94a415796efabcc84bba51061f5f31966931c325b48cada",
+    "phase6_capture_source": "art/build/slice/scenes/ruins_room_b.png",
+    "phase65_capture": "art/ref/phase65/review/exploration-regions.png"
+  },
+  {
+    "historical_capture": "docs/planning/phases/evidence/P6_ART00_room_c.png",
+    "sha256": "e5c6c6dbddf5e5cddf2429610328cc63f5256daa49fad77f7c61d731e87718e6",
+    "phase6_capture_source": "art/build/slice/scenes/ruins_room_c.png",
+    "phase65_capture": "art/ref/phase65/review/exploration-regions.png"
+  },
+  {
+    "historical_capture": "docs/planning/phases/evidence/P6_ART07_title_key_art.png",
+    "sha256": "474f989fdaf7b78753a123bc3c5eb68adaa6cc749d276e43e746f7c8d7d93122",
+    "phase6_capture_source": "art/build/frontend/scenes/title_key_art.png",
+    "phase65_capture": "art/ref/phase65/review/title.png"
+  },
+  {
+    "historical_capture": "docs/planning/phases/evidence/P6_ART01_room_cliff_a.png",
+    "sha256": "d6a83ea2f5e51852a1e41641945354b69c21b2848a8d924b94078669d8a9645a",
+    "phase6_capture_source": "art/build/environment/scenes/cliff_room_a.png",
+    "phase65_capture": "art/ref/phase65/review/exploration-regions.png"
+  },
+  {
+    "historical_capture": "docs/planning/phases/evidence/P6_ART01_room_cliff_b.png",
+    "sha256": "2d8cbec509b0178b628f7abf4fa345f89dc377dd31ca3ab2a51d6cd69dc4534a",
+    "phase6_capture_source": "art/build/environment/scenes/cliff_room_b.png",
+    "phase65_capture": "art/ref/phase65/review/exploration-regions.png"
+  },
+  {
+    "historical_capture": "docs/planning/phases/evidence/P6_ART01_room_cliff_c.png",
+    "sha256": "0b1fc14b4b3c696f36e5a272d34dbf8f1cb85bba453bc904ba1b6df11831412e",
+    "phase6_capture_source": "art/build/environment/scenes/cliff_room_c.png",
+    "phase65_capture": "art/ref/phase65/review/exploration-regions.png"
+  },
+  {
+    "historical_capture": "docs/planning/phases/evidence/P6_ART01_room_ruins_a.png",
+    "sha256": "6049942c5e7a323ed9f3e4afb852a7f7f7ffe1b59fb5789a7aaa013849b0cf95",
+    "phase6_capture_source": "art/build/environment/scenes/ruins_room_a.png",
+    "phase65_capture": "art/ref/phase65/review/exploration-regions.png"
+  },
+  {
+    "historical_capture": "docs/planning/phases/evidence/P6_ART01_room_ruins_b.png",
+    "sha256": "ec3d65c8424c98b6303de86090ec99b54477fd6c1cf23dc265c3c970f06a6119",
+    "phase6_capture_source": "art/build/environment/scenes/ruins_room_b.png",
+    "phase65_capture": "art/ref/phase65/review/exploration-regions.png"
+  },
+  {
+    "historical_capture": "docs/planning/phases/evidence/P6_ART01_room_ruins_c.png",
+    "sha256": "81f27e78cb6c1a324c0cae7cb377f22c24aa926db17037a2c4eee9e44f4a15cf",
+    "phase6_capture_source": "art/build/environment/scenes/ruins_room_c.png",
+    "phase65_capture": "art/ref/phase65/review/exploration-regions.png"
+  },
+  {
+    "historical_capture": "docs/planning/phases/evidence/P6_ART01_room_tidecaves_a.png",
+    "sha256": "d9435f6803b65c77bbc7454c4bd48229a23a272021b56702c06b2be5977a0a87",
+    "phase6_capture_source": "art/build/environment/scenes/tidecaves_room_a.png",
+    "phase65_capture": "art/ref/phase65/review/exploration-regions.png"
+  },
+  {
+    "historical_capture": "docs/planning/phases/evidence/P6_ART01_room_tidecaves_b.png",
+    "sha256": "cf12e9467488d27efd3ae3738424e1d66df534db9ceba863abf60519f5719490",
+    "phase6_capture_source": "art/build/environment/scenes/tidecaves_room_b.png",
+    "phase65_capture": "art/ref/phase65/review/exploration-regions.png"
+  },
+  {
+    "historical_capture": "docs/planning/phases/evidence/P6_ART01_room_tidecaves_c.png",
+    "sha256": "65e779268314ca3f4ed20f7b99e6ebe62c79c6a56511251006c4840405b82b6d",
+    "phase6_capture_source": "art/build/environment/scenes/tidecaves_room_c.png",
+    "phase65_capture": "art/ref/phase65/review/exploration-regions.png"
+  },
+  {
+    "historical_capture": "docs/planning/phases/evidence/P6_ART01_room_sanctuary_a.png",
+    "sha256": "750399f82daa7c8ac376fb6742ea05b211eeba4f48a22dff3296d47b09c71b7e",
+    "phase6_capture_source": "art/build/environment/scenes/sanctuary_room_a.png",
+    "phase65_capture": "art/ref/phase65/review/exploration-regions.png"
+  },
+  {
+    "historical_capture": "docs/planning/phases/evidence/P6_ART01_room_sanctuary_b.png",
+    "sha256": "9f888622cdbecf12ec1774c4ad158d5136a9055b31d041075601a1894141385b",
+    "phase6_capture_source": "art/build/environment/scenes/sanctuary_room_b.png",
+    "phase65_capture": "art/ref/phase65/review/exploration-regions.png"
+  },
+  {
+    "historical_capture": "docs/planning/phases/evidence/P6_ART01_room_sanctuary_c.png",
+    "sha256": "bbb2e047efaa3e35a746dff4a219d826efb6944e73d42ee7eabb5380c5a97511",
+    "phase6_capture_source": "art/build/environment/scenes/sanctuary_room_c.png",
+    "phase65_capture": "art/ref/phase65/review/exploration-regions.png"
+  }
+]

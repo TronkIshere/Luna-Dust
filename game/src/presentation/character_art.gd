@@ -20,6 +20,17 @@ const SKILL_CLIPS := {
 	"awakened_forward_charge": &"forward_charge",
 	"awakened_defensive_stance": &"defensive_stance",
 	"awakened_command": &"command",
+	"root_mother_uproot": &"phase_change",
+	"moonwatch_beast_break_chain": &"phase_change",
+	"tide_eye_matriarch_wake_eyes": &"phase_change",
+	"tidewarden_shudder": &"phase_change",
+	"root_mother_corpse_pull": &"attack_alt",
+	"moonwatch_beast_howl": &"attack_alt",
+	"moonwatch_beast_pounce": &"attack_alt",
+	"tide_eye_matriarch_high_tide": &"attack_alt",
+	"tide_eye_matriarch_spring_tide": &"attack_alt",
+	"tide_eye_matriarch_gaze": &"attack_alt",
+	"tidewarden_undertow": &"attack_alt",
 }
 
 

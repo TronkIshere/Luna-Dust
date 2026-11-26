@@ -31,6 +31,12 @@ func _ready() -> void:
 	sea.sprite_frames = _sea_frames()
 	add_child(sea)
 	sea.play(&"default")
+	var traveler := Sprite2D.new()
+	traveler.name = "Awakened"
+	traveler.centered = false
+	traveler.texture = CharacterArt.AWAKENED_MAP.get_frame_texture(&"walk_NW", 0)
+	traveler.position = Vector2(1120, 478)
+	add_child(traveler)
 	dust = _dust()
 	add_child(dust)
 	var logo := Node2D.new()

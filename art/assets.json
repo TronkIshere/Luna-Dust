@@ -1,6 +1,6 @@
 {
  "format": "art-manifest-v1",
- "note": "Built by python tools/art/build.py; validated by scripts/ci/validate_art.py",
+ "note": "Runtime art validated by scripts/ci/validate_art.py. Phase 6 historical screenshots are preserved in art/ref/phase65/baseline-evidence.json.",
  "assets": [
   {"path": "game/assets/art/phase65/enemies/repeater_combat.png", "kind": "world_sprite", "cell": [128, 160], "frames": 9},
   {"path": "game/assets/art/phase65/enemies/repeater_map.png", "kind": "world_sprite", "cell": [32, 48], "frames": 1},
@@ -633,118 +633,6 @@
    "kind": "scene",
    "cell": [640, 272],
    "frames": 1
-  },
-  {
-   "path": "docs/planning/phases/evidence/P6_ART00_room_a.png",
-   "placeholder": true,
-   "source": "art/build/slice/scenes/ruins_room_a.png",
-   "kind": "scene",
-   "note": "room layout A (tilemap of the kit)"
-  },
-  {
-   "path": "docs/planning/phases/evidence/P6_ART00_room_b.png",
-   "placeholder": true,
-   "source": "art/build/slice/scenes/ruins_room_b.png",
-   "kind": "scene",
-   "note": "room layout B (tilemap of the kit)"
-  },
-  {
-   "path": "docs/planning/phases/evidence/P6_ART00_room_c.png",
-   "placeholder": true,
-   "source": "art/build/slice/scenes/ruins_room_c.png",
-   "kind": "scene",
-   "note": "room layout C (tilemap of the kit)"
-  },
-  {
-   "path": "docs/planning/phases/evidence/P6_ART07_title_key_art.png",
-   "placeholder": true,
-   "source": "art/build/frontend/scenes/title_key_art.png",
-   "kind": "detail",
-   "note": "title key art composite (sea frame 0)"
-  },
-  {
-   "path": "docs/planning/phases/evidence/P6_ART01_room_cliff_a.png",
-   "placeholder": true,
-   "source": "art/build/environment/scenes/cliff_room_a.png",
-   "kind": "scene",
-   "note": "generated room (seeded layout from the kit)"
-  },
-  {
-   "path": "docs/planning/phases/evidence/P6_ART01_room_cliff_b.png",
-   "placeholder": true,
-   "source": "art/build/environment/scenes/cliff_room_b.png",
-   "kind": "scene",
-   "note": "generated room (seeded layout from the kit)"
-  },
-  {
-   "path": "docs/planning/phases/evidence/P6_ART01_room_cliff_c.png",
-   "placeholder": true,
-   "source": "art/build/environment/scenes/cliff_room_c.png",
-   "kind": "scene",
-   "note": "generated room (seeded layout from the kit)"
-  },
-  {
-   "path": "docs/planning/phases/evidence/P6_ART01_room_ruins_a.png",
-   "placeholder": true,
-   "source": "art/build/environment/scenes/ruins_room_a.png",
-   "kind": "scene",
-   "note": "generated room (seeded layout from the kit)"
-  },
-  {
-   "path": "docs/planning/phases/evidence/P6_ART01_room_ruins_b.png",
-   "placeholder": true,
-   "source": "art/build/environment/scenes/ruins_room_b.png",
-   "kind": "scene",
-   "note": "generated room (seeded layout from the kit)"
-  },
-  {
-   "path": "docs/planning/phases/evidence/P6_ART01_room_ruins_c.png",
-   "placeholder": true,
-   "source": "art/build/environment/scenes/ruins_room_c.png",
-   "kind": "scene",
-   "note": "generated room (seeded layout from the kit)"
-  },
-  {
-   "path": "docs/planning/phases/evidence/P6_ART01_room_tidecaves_a.png",
-   "placeholder": true,
-   "source": "art/build/environment/scenes/tidecaves_room_a.png",
-   "kind": "scene",
-   "note": "generated room (seeded layout from the kit)"
-  },
-  {
-   "path": "docs/planning/phases/evidence/P6_ART01_room_tidecaves_b.png",
-   "placeholder": true,
-   "source": "art/build/environment/scenes/tidecaves_room_b.png",
-   "kind": "scene",
-   "note": "generated room (seeded layout from the kit)"
-  },
-  {
-   "path": "docs/planning/phases/evidence/P6_ART01_room_tidecaves_c.png",
-   "placeholder": true,
-   "source": "art/build/environment/scenes/tidecaves_room_c.png",
-   "kind": "scene",
-   "note": "generated room (seeded layout from the kit)"
-  },
-  {
-   "path": "docs/planning/phases/evidence/P6_ART01_room_sanctuary_a.png",
-   "placeholder": true,
-   "source": "art/build/environment/scenes/sanctuary_room_a.png",
-   "kind": "scene",
-   "note": "generated room (seeded layout from the kit)"
-  },
-  {
-   "path": "docs/planning/phases/evidence/P6_ART01_room_sanctuary_b.png",
-   "placeholder": true,
-   "source": "art/build/environment/scenes/sanctuary_room_b.png",
-   "kind": "scene",
-   "note": "generated room (seeded layout from the kit)"
-  },
-  {
-   "path": "docs/planning/phases/evidence/P6_ART01_room_sanctuary_c.png",
-   "placeholder": true,
-   "source": "art/build/environment/scenes/sanctuary_room_c.png",
-   "kind": "scene",
-   "note": "generated room (seeded layout from the kit)"
   }
  ]
 }

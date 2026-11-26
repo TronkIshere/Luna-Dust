@@ -403,7 +403,7 @@
  },
  "meta": {
   "app": "pxl",
-  "image": "sanctuary_tiles.png",
+  "image": "../../phase65/tiles/sanctuary.png",
   "format": "RGBA8888",
   "size": {
    "w": 320,

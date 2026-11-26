@@ -2,7 +2,8 @@
   "counts": {
     "review": 554,
     "approved_baseline": 43,
-    "legacy_placeholder": 16
+    "legacy_placeholder": 0,
+    "existing": 0
   },
   "assets": [
     {
@@ -6571,134 +6572,7 @@
       ],
       "frames": 1,
       "source": null
-    },
-    {
-      "path": "docs/planning/phases/evidence/P6_ART00_room_a.png",
-      "state": "legacy_placeholder",
-      "batch": "docs/planning/phases/evidence",
-      "cell": null,
-      "frames": null,
-      "source": "art/build/slice/scenes/ruins_room_a.png"
-    },
-    {
-      "path": "docs/planning/phases/evidence/P6_ART00_room_b.png",
-      "state": "legacy_placeholder",
-      "batch": "docs/planning/phases/evidence",
-      "cell": null,
-      "frames": null,
-      "source": "art/build/slice/scenes/ruins_room_b.png"
-    },
-    {
-      "path": "docs/planning/phases/evidence/P6_ART00_room_c.png",
-      "state": "legacy_placeholder",
-      "batch": "docs/planning/phases/evidence",
-      "cell": null,
-      "frames": null,
-      "source": "art/build/slice/scenes/ruins_room_c.png"
-    },
-    {
-      "path": "docs/planning/phases/evidence/P6_ART07_title_key_art.png",
-      "state": "legacy_placeholder",
-      "batch": "docs/planning/phases/evidence",
-      "cell": null,
-      "frames": null,
-      "source": "art/build/frontend/scenes/title_key_art.png"
-    },
-    {
-      "path": "docs/planning/phases/evidence/P6_ART01_room_cliff_a.png",
-      "state": "legacy_placeholder",
-      "batch": "docs/planning/phases/evidence",
-      "cell": null,
-      "frames": null,
-      "source": "art/build/environment/scenes/cliff_room_a.png"
-    },
-    {
-      "path": "docs/planning/phases/evidence/P6_ART01_room_cliff_b.png",
-      "state": "legacy_placeholder",
-      "batch": "docs/planning/phases/evidence",
-      "cell": null,
-      "frames": null,
-      "source": "art/build/environment/scenes/cliff_room_b.png"
-    },
-    {
-      "path": "docs/planning/phases/evidence/P6_ART01_room_cliff_c.png",
-      "state": "legacy_placeholder",
-      "batch": "docs/planning/phases/evidence",
-      "cell": null,
-      "frames": null,
-      "source": "art/build/environment/scenes/cliff_room_c.png"
-    },
-    {
-      "path": "docs/planning/phases/evidence/P6_ART01_room_ruins_a.png",
-      "state": "legacy_placeholder",
-      "batch": "docs/planning/phases/evidence",
-      "cell": null,
-      "frames": null,
-      "source": "art/build/environment/scenes/ruins_room_a.png"
-    },
-    {
-      "path": "docs/planning/phases/evidence/P6_ART01_room_ruins_b.png",
-      "state": "legacy_placeholder",
-      "batch": "docs/planning/phases/evidence",
-      "cell": null,
-      "frames": null,
-      "source": "art/build/environment/scenes/ruins_room_b.png"
-    },
-    {
-      "path": "docs/planning/phases/evidence/P6_ART01_room_ruins_c.png",
-      "state": "legacy_placeholder",
-      "batch": "docs/planning/phases/evidence",
-      "cell": null,
-      "frames": null,
-      "source": "art/build/environment/scenes/ruins_room_c.png"
-    },
-    {
-      "path": "docs/planning/phases/evidence/P6_ART01_room_tidecaves_a.png",
-      "state": "legacy_placeholder",
-      "batch": "docs/planning/phases/evidence",
-      "cell": null,
-      "frames": null,
-      "source": "art/build/environment/scenes/tidecaves_room_a.png"
-    },
-    {
-      "path": "docs/planning/phases/evidence/P6_ART01_room_tidecaves_b.png",
-      "state": "legacy_placeholder",
-      "batch": "docs/planning/phases/evidence",
-      "cell": null,
-      "frames": null,
-      "source": "art/build/environment/scenes/tidecaves_room_b.png"
-    },
-    {
-      "path": "docs/planning/phases/evidence/P6_ART01_room_tidecaves_c.png",
-      "state": "legacy_placeholder",
-      "batch": "docs/planning/phases/evidence",
-      "cell": null,
-      "frames": null,
-      "source": "art/build/environment/scenes/tidecaves_room_c.png"
-    },
-    {
-      "path": "docs/planning/phases/evidence/P6_ART01_room_sanctuary_a.png",
-      "state": "legacy_placeholder",
-      "batch": "docs/planning/phases/evidence",
-      "cell": null,
-      "frames": null,
-      "source": "art/build/environment/scenes/sanctuary_room_a.png"
-    },
-    {
-      "path": "docs/planning/phases/evidence/P6_ART01_room_sanctuary_b.png",
-      "state": "legacy_placeholder",
-      "batch": "docs/planning/phases/evidence",
-      "cell": null,
-      "frames": null,
-      "source": "art/build/environment/scenes/sanctuary_room_b.png"
-    },
-    {
-      "path": "docs/planning/phases/evidence/P6_ART01_room_sanctuary_c.png",
-      "state": "legacy_placeholder",
-      "batch": "docs/planning/phases/evidence",
-      "cell": null,
-      "frames": null,
-      "source": "art/build/environment/scenes/sanctuary_room_c.png"
     }
-  ]
+  ],
+  "historical_evidence": 16
 }

@@ -262,6 +262,7 @@ STEPS = [
     ('link-checker unit tests', lambda: sh([sys.executable, '-m', 'unittest', 'discover', '-s', os.path.join('scripts', 'ci'), '-p', 'test_*.py'])),
     ('docs link check', lambda: sh([sys.executable, os.path.join('scripts', 'ci', 'check_links.py')])),
     ('art assets (palette, cells, outline, baseline)', lambda: sh([sys.executable, os.path.join('scripts', 'ci', 'validate_art.py')])),
+    ('Phase 6.5 art inventory', lambda: sh([sys.executable, os.path.join('tools', 'art', 'phase65_inventory.py'), '--check'])),
     ('art specs: one complete entry per content ID (D-50)', lambda: sh([sys.executable, os.path.join('scripts', 'ci', 'check_art_specs.py')])),
     ('EN/VI string tables and hard-coded text scan', lambda: sh([sys.executable, os.path.join('scripts', 'ci', 'validate_strings.py')])),
     ('content pack manifests and IDs', lambda: sh([sys.executable, os.path.join('scripts', 'ci', 'validate_packs.py')])),

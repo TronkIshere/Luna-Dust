@@ -14,7 +14,7 @@ CASES = tuple((f'seed-{seed}', seed, 'full_extraction') for seed in (11, 29, 47,
 )
 
 
-def play(package, output, case, render, plain_warning):
+def play(package, output, case, render, plain_warning, reduced_flicker=False):
     name, seed, ending = case
     directory = output / name
     directory.mkdir(parents=True, exist_ok=True)
@@ -36,7 +36,8 @@ def play(package, output, case, render, plain_warning):
     binary = [str(package / BINARY)]
     if not capture:
         binary.append('--headless')
-    game = run([*binary, '--log-file', str(log), '--', f'--p3-expedition-test={fixture}'], package, env, 120)
+    options = ['--no-combat-flicker'] if reduced_flicker else []
+    game = run([*binary, '--log-file', str(log), '--', f'--p3-expedition-test={fixture}', *options], package, env, 120)
     recording = log.read_text(encoding='utf-8') if log.exists() else game.stdout
     if (game.returncode or 'ERROR:' in recording or 'P3 EXPEDITION FAIL' in recording
             or f'P3 EXPEDITION PASS {ending}' not in recording or not trace_path.is_file()):
@@ -84,6 +85,7 @@ def main():
     parser.add_argument('--output', required=True, type=Path)
     parser.add_argument('--render', action='store_true')
     parser.add_argument('--plain-warning', action='store_true')
+    parser.add_argument('--reduced-flicker', action='store_true')
     parser.add_argument('--case', choices=[case[0] for case in CASES])
     args = parser.parse_args()
     root = (WORKSPACE / 'build').resolve()
@@ -91,7 +93,7 @@ def main():
     if not package.is_relative_to(root) or not output.is_relative_to(root):
         parser.error('Package and evidence must stay under the workspace build directory.')
     cases = [case for case in CASES if args.case is None or case[0] == args.case]
-    report = [play(package, output, case, args.render, args.plain_warning) for case in cases]
+    report = [play(package, output, case, args.render, args.plain_warning, args.reduced_flicker) for case in cases]
     routes = [tuple(row['route']) for row in report if row['ending'] == 'full_extraction']
     if len(set(routes)) != len(routes):
         raise RuntimeError('Expected different generated main routes')

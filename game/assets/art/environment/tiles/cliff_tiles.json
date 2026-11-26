@@ -403,7 +403,7 @@
  },
  "meta": {
   "app": "pxl",
-  "image": "cliff_tiles.png",
+  "image": "../../phase65/tiles/cliff.png",
   "format": "RGBA8888",
   "size": {
    "w": 320,
