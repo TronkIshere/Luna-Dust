@@ -186,9 +186,9 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/111-p6-lo-01`)
+- **Status:** IN PROGRESS
+- **Started:** 2026-11-26
+- **Branch:** `feature/111-world-director-foundation`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
@@ -198,10 +198,10 @@ Synchronised from the GitHub issue:
 - **AC status:** 0/6 verified
 - **Final interfaces and contracts:** —
 - **Known limitations / remaining work:** —
-- **Blockers:** #50 open, #102 open
+- **Blockers:** —
 - **Decisions made during execution:** —
 - **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #50, #102 are open. Do not create a branch.
+- **Next exact action:** Implement world state, activation, pinning, risk preview and audit.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0050.md, ISSUE-0102.md; the documents in §C
 
 ### Upstream change notices
