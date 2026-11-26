@@ -1,0 +1,526 @@
+{
+ "format": "canto-triggers-v1",
+ "note": "Lore XVIII §3 and §12 (T01-T15, flags), beats B01-B15 (CANTO_I_PLAN §3). A trigger fires once, only after every trigger in \"after\", when an event {on, zone, target} matches. Exits open on the map \"requires\" flags.",
+ "flags": {
+  "FLAG_WOKE": "T01 scene ends; movement on (Lore XVIII §12)",
+  "FLAG_GEAR": "sword equipped; with FLAG_SEA_SEEN opens Z0 east (Lore XVIII §12)",
+  "FLAG_JOURNAL": "puddle scene seen; character journal on (proposal, #106)",
+  "FLAG_SEA_SEEN": "sea edge reached, empty vial received; with FLAG_GEAR opens Z0 east (proposal, #106; Lore T04 unlocks the path to Z1)",
+  "FLAG_MET_PAIR": "dialogue A ends; starts battle 1 (Lore XVIII §12)",
+  "FLAG_B1_DONE": "battle 1 won; opens Z1a north (Lore XVIII §12)",
+  "FLAG_B2_DONE": "battle 2 won; dialogue C (Lore XVIII §12)",
+  "FLAG_SHARD": "armour shard received; opens the Z1b hatch (Lore XVIII §12)",
+  "FLAG_B3_DONE": "battle 3 won; opens the Z1c gate (Lore XVIII §12)",
+  "FLAG_MERCHANT": "credit taken at Z3; full vial and debt note granted (Lore XVIII §12)",
+  "FLAG_FIRE_LIT": "fireplace lit; guild anchor on, the fireplace shows its teal-fire state (Lore XVIII §12)",
+  "FLAG_GUILD_NAMED": "guild name confirmed (set by the naming result, not a trigger); prologue complete, the hunt gate opens (Lore XVIII §12)"
+ },
+ "encounters": [
+  {
+   "id": "canto1:prologue_battle_1",
+   "zone": "canto1:z1a_ruin_court",
+   "anchor": "battle_1",
+   "party": [
+    "canto1:awakened"
+   ],
+   "enemies": [
+    {
+     "enemy": "canto1:tide_eye",
+     "rank": 1
+    }
+   ],
+   "rewards": [
+    "canto1:dust_shard"
+   ],
+   "no_loss": true,
+   "fall_respawn": {
+    "zone": "canto1:z1a_ruin_court",
+    "anchor": "embers"
+   },
+   "retreat": false
+  },
+  {
+   "id": "canto1:prologue_battle_2",
+   "zone": "canto1:z1b_fallen_shrine",
+   "anchor": "battle_2",
+   "party": [
+    "canto1:awakened",
+    "canto1:julian"
+   ],
+   "enemies": [
+    {
+     "enemy": "canto1:dust_root",
+     "rank": 1
+    }
+   ],
+   "rewards": [
+    "canto1:dust_root_seed",
+    "canto1:dust_shard"
+   ],
+   "no_loss": true,
+   "fall_respawn": {
+    "zone": "canto1:z1a_ruin_court",
+    "anchor": "embers"
+   },
+   "retreat": false,
+   "scripted": [
+    {
+     "turn": 4,
+     "guest": "canto1:julian",
+     "state": "downed"
+    }
+   ]
+  },
+  {
+   "id": "canto1:prologue_battle_3",
+   "zone": "canto1:z1c_collapsed_corridor",
+   "anchor": "battle_3",
+   "party": [
+    "canto1:awakened",
+    "canto1:julian",
+    "canto1:alice"
+   ],
+   "enemies": [
+    {
+     "enemy": "canto1:repeater",
+     "rank": 1
+    },
+    {
+     "enemy": "canto1:tide_eye",
+     "rank": 2
+    }
+   ],
+   "rewards": [
+    "canto1:dust_shard"
+   ],
+   "no_loss": true,
+   "fall_respawn": {
+    "zone": "canto1:z1a_ruin_court",
+    "anchor": "embers"
+   },
+   "retreat": false
+  }
+ ],
+ "pickups": [
+  {
+   "zone": "canto1:z1a_ruin_court",
+   "anchor": "broken_rosary",
+   "item": "canto1:broken_rosary"
+  },
+  {
+   "zone": "canto1:z1b_fallen_shrine",
+   "anchor": "chest",
+   "item": "canto1:clean_bandage"
+  },
+  {
+   "zone": "canto1:z1b_fallen_shrine",
+   "anchor": "torn_page",
+   "readable": "canto1:torn_page"
+  },
+  {
+   "zone": "canto1:z2_hill_road",
+   "anchor": "shard_1",
+   "item": "canto1:dust_shard"
+  },
+  {
+   "zone": "canto1:z2_hill_road",
+   "anchor": "shard_2",
+   "item": "canto1:dust_shard"
+  },
+  {
+   "zone": "canto1:z2_hill_road",
+   "anchor": "shard_3",
+   "item": "canto1:dust_shard"
+  }
+ ],
+ "triggers": [
+  {
+   "id": "canto1:t01_wake",
+   "beat": "B01",
+   "zone": "canto1:z0_cliff_outcrop",
+   "on": "start",
+   "target": "",
+   "after": [],
+   "sets": [
+    "FLAG_WOKE"
+   ],
+   "actions": [
+    {
+     "do": "scene",
+     "scene": "canto1:prologue_wake"
+    }
+   ],
+   "guidance": [
+    "G1"
+   ]
+  },
+  {
+   "id": "canto1:t02_sword",
+   "beat": "B02",
+   "zone": "canto1:z0_cliff_outcrop",
+   "on": "interact",
+   "target": "sword",
+   "after": [
+    "canto1:t01_wake"
+   ],
+   "sets": [
+    "FLAG_GEAR"
+   ],
+   "actions": [
+    {
+     "do": "grant",
+     "items": [
+      "canto1:rusted_sword",
+      "canto1:holed_plate"
+     ]
+    },
+    {
+     "do": "open",
+     "ui": "pack"
+    }
+   ],
+   "guidance": [
+    "G2",
+    "G3"
+   ]
+  },
+  {
+   "id": "canto1:t03_puddle",
+   "beat": "B03",
+   "zone": "canto1:z0_cliff_outcrop",
+   "on": "interact",
+   "target": "puddle",
+   "after": [
+    "canto1:t02_sword"
+   ],
+   "sets": [
+    "FLAG_JOURNAL"
+   ],
+   "actions": [
+    {
+     "do": "scene",
+     "scene": "canto1:prologue_puddle"
+    },
+    {
+     "do": "open",
+     "ui": "journal"
+    }
+   ],
+   "guidance": [
+    "G4"
+   ]
+  },
+  {
+   "id": "canto1:t04_sea_edge",
+   "beat": "B04",
+   "zone": "canto1:z0_cliff_outcrop",
+   "on": "enter",
+   "target": "sea_edge",
+   "after": [
+    "canto1:t03_puddle"
+   ],
+   "sets": [
+    "FLAG_SEA_SEEN"
+   ],
+   "actions": [
+    {
+     "do": "scene",
+     "scene": "canto1:prologue_sea"
+    },
+    {
+     "do": "grant",
+     "items": [
+      "canto1:empty_vial"
+     ]
+    }
+   ],
+   "guidance": [
+    "G5"
+   ]
+  },
+  {
+   "id": "canto1:t05_court",
+   "beat": "B05",
+   "zone": "canto1:z1a_ruin_court",
+   "on": "enter",
+   "target": "court",
+   "after": [
+    "canto1:t04_sea_edge"
+   ],
+   "sets": [],
+   "actions": [
+    {
+     "do": "dialogue",
+     "dialogue": "canto1:prologue_dialogue_a"
+    }
+   ],
+   "guidance": [
+    "G6"
+   ]
+  },
+  {
+   "id": "canto1:t06_crack",
+   "beat": "B06",
+   "zone": "canto1:z1a_ruin_court",
+   "on": "dialogue_end",
+   "target": "canto1:prologue_dialogue_a",
+   "after": [
+    "canto1:t05_court"
+   ],
+   "sets": [
+    "FLAG_MET_PAIR"
+   ],
+   "actions": [
+    {
+     "do": "battle",
+     "encounter": "canto1:prologue_battle_1"
+    }
+   ],
+   "guidance": [
+    "G7",
+    "G8",
+    "G9"
+   ]
+  },
+  {
+   "id": "canto1:t07_first_win",
+   "beat": "B07",
+   "zone": "canto1:z1a_ruin_court",
+   "on": "battle_won",
+   "target": "canto1:prologue_battle_1",
+   "after": [
+    "canto1:t06_crack"
+   ],
+   "sets": [
+    "FLAG_B1_DONE"
+   ],
+   "actions": [
+    {
+     "do": "dialogue",
+     "dialogue": "canto1:prologue_dialogue_b"
+    },
+    {
+     "do": "grant",
+     "items": [
+      "canto1:hard_bread",
+      "canto1:murky_water",
+      "canto1:clean_bandage",
+      "canto1:clean_bandage"
+     ]
+    },
+    {
+     "do": "guest_join",
+     "guest": "canto1:julian"
+    }
+   ],
+   "guidance": [
+    "G10"
+   ]
+  },
+  {
+   "id": "canto1:t08_shrine",
+   "beat": "B08",
+   "zone": "canto1:z1b_fallen_shrine",
+   "on": "enter",
+   "target": "shrine",
+   "after": [
+    "canto1:t07_first_win"
+   ],
+   "sets": [],
+   "actions": [
+    {
+     "do": "battle",
+     "encounter": "canto1:prologue_battle_2"
+    }
+   ],
+   "guidance": [
+    "G11",
+    "G12"
+   ]
+  },
+  {
+   "id": "canto1:t09_shard",
+   "beat": "B09",
+   "zone": "canto1:z1b_fallen_shrine",
+   "on": "battle_won",
+   "target": "canto1:prologue_battle_2",
+   "after": [
+    "canto1:t08_shrine"
+   ],
+   "sets": [
+    "FLAG_B2_DONE",
+    "FLAG_SHARD"
+   ],
+   "actions": [
+    {
+     "do": "dialogue",
+     "dialogue": "canto1:prologue_dialogue_c"
+    },
+    {
+     "do": "grant",
+     "items": [
+      "canto1:remembering_armour_shard"
+     ]
+    },
+    {
+     "do": "guest_join",
+     "guest": "canto1:alice"
+    }
+   ],
+   "guidance": []
+  },
+  {
+   "id": "canto1:t10_corridor",
+   "beat": "B10",
+   "zone": "canto1:z1c_collapsed_corridor",
+   "on": "enter",
+   "target": "corridor",
+   "after": [
+    "canto1:t09_shard"
+   ],
+   "sets": [],
+   "actions": [
+    {
+     "do": "battle",
+     "encounter": "canto1:prologue_battle_3"
+    }
+   ],
+   "guidance": [
+    "G13",
+    "G14"
+   ]
+  },
+  {
+   "id": "canto1:t11_parting",
+   "beat": "B11",
+   "zone": "canto1:z1c_collapsed_corridor",
+   "on": "battle_won",
+   "target": "canto1:prologue_battle_3",
+   "after": [
+    "canto1:t10_corridor"
+   ],
+   "sets": [
+    "FLAG_B3_DONE"
+   ],
+   "actions": [
+    {
+     "do": "dialogue",
+     "dialogue": "canto1:prologue_dialogue_d"
+    },
+    {
+     "do": "grant",
+     "items": [
+      "canto1:temple_badge"
+     ]
+    },
+    {
+     "do": "guest_leave",
+     "guest": "canto1:julian"
+    },
+    {
+     "do": "guest_leave",
+     "guest": "canto1:alice"
+    }
+   ],
+   "guidance": []
+  },
+  {
+   "id": "canto1:t12_road",
+   "beat": "B12",
+   "zone": "canto1:z2_hill_road",
+   "on": "enter",
+   "target": "road",
+   "after": [
+    "canto1:t11_parting"
+   ],
+   "sets": [],
+   "actions": [
+    {
+     "do": "scene",
+     "scene": "canto1:prologue_road"
+    }
+   ],
+   "guidance": [
+    "G15"
+   ]
+  },
+  {
+   "id": "canto1:t13_merchant",
+   "beat": "B13",
+   "zone": "canto1:z3_hill_foot",
+   "on": "interact",
+   "target": "dust_merchant",
+   "after": [
+    "canto1:t12_road"
+   ],
+   "sets": [
+    "FLAG_MERCHANT"
+   ],
+   "actions": [
+    {
+     "do": "dialogue",
+     "dialogue": "canto1:prologue_merchant"
+    },
+    {
+     "do": "grant",
+     "items": [
+      "canto1:full_dust_vial",
+      "canto1:debt_note"
+     ]
+    },
+    {
+     "do": "scene",
+     "scene": "canto1:prologue_whisper"
+    }
+   ],
+   "guidance": [
+    "G16"
+   ]
+  },
+  {
+   "id": "canto1:t14_quarter",
+   "beat": "B14",
+   "zone": "canto1:z4_poor_quarter",
+   "on": "enter",
+   "target": "street",
+   "after": [
+    "canto1:t13_merchant"
+   ],
+   "sets": [],
+   "actions": [
+    {
+     "do": "scene",
+     "scene": "canto1:prologue_quarter"
+    }
+   ],
+   "guidance": []
+  },
+  {
+   "id": "canto1:t15_fire",
+   "beat": "B15",
+   "zone": "canto1:z5_guild_hall",
+   "on": "interact",
+   "target": "fireplace",
+   "after": [
+    "canto1:t14_quarter"
+   ],
+   "sets": [
+    "FLAG_FIRE_LIT"
+   ],
+   "actions": [
+    {
+     "do": "scene",
+     "scene": "canto1:prologue_fire"
+    },
+    {
+     "do": "open",
+     "ui": "guild_naming"
+    }
+   ],
+   "guidance": [
+    "G17",
+    "G18"
+   ]
+  }
+ ]
+}

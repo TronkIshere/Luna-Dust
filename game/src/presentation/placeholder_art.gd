@@ -9,6 +9,10 @@ const ENEMY_MAP := "res://assets/art/enemies/enemy_art.json"
 const ENEMY_ART := "res://assets/art/enemies/"
 const ITEM_MAP := "res://assets/art/items/item_art.json"
 const ITEM_ICONS := "res://assets/art/items/item_icons.png"
+const KIT_SHEETS := "res://assets/art/environment/tiles/"
+const PROPS := "res://assets/art/environment/props/"
+const OVERLAYS := "res://assets/art/environment/overlays/"
+const PROP_STATES := ["intact", "damaged", "broken"]  # #107 prop sheet frame order
 const RIG_READY_FRAME := 2  # #293 rig frame order: idle_0, idle_1, ready, ...
 # sheet frame order: combat idle_0, idle_1, attack, hit, death; map idle_0, idle_1, step, lunge
 const COMBAT_ANIMS := {"idle": [0, 1], "attack": [2], "hit": [3], "death": [4], "stress": [3]}
@@ -78,6 +82,57 @@ static func item_ids() -> Array:
 static func item_icon(id: String) -> Texture2D:
 	var entry := _entry(ITEM_MAP, "items", id)
 	return null if entry.is_empty() else _cell(load(ITEM_ICONS), _map(ITEM_MAP)["slots"].find(entry["slot"]), Vector2i(32, 32))
+
+
+## The world size of one map tile of an environment kit, read from its sheet JSON (#106). Every map position is
+## cells x this size, so a denser kit (#326, D-52) changes it here and nowhere else. Zero for an unknown kit.
+static func tile_size(kit: String) -> Vector2i:
+	if not FileAccess.file_exists(KIT_SHEETS + kit + "_tiles.json"):
+		return Vector2i.ZERO
+	var frames: Dictionary = _map(KIT_SHEETS + kit + "_tiles.json").get("frames", {})
+	if frames.is_empty():
+		return Vector2i.ZERO
+	var size: Dictionary = frames.values()[0]["sourceSize"]
+	return Vector2i(int(size["w"]), int(size["h"]))
+
+
+## The atlas cell of a named kit frame (for example "sanctuary_floor_0"), or (-1, -1).
+static func kit_cell(kit: String, frame_name: String) -> Vector2i:
+	var frame: Dictionary = _map(KIT_SHEETS + kit + "_tiles.json").get("frames", {}).get(frame_name, {}).get("frame", {})
+	var size := tile_size(kit)
+	return Vector2i(-1, -1) if frame.is_empty() else Vector2i(int(frame["x"]) / size.x, int(frame["y"]) / size.y)
+
+
+## A TileSet with one atlas tile per frame of the kit sheet (source 0). Default material: Light2D reaches it (D-53).
+static func kit_tiles(kit: String) -> TileSet:
+	var size := tile_size(kit)
+	var atlas := TileSetAtlasSource.new()
+	atlas.texture = load(KIT_SHEETS + kit + "_tiles.png")
+	atlas.texture_region_size = size
+	for frame_name: String in _map(KIT_SHEETS + kit + "_tiles.json")["frames"]:
+		atlas.create_tile(kit_cell(kit, frame_name))
+	var tiles := TileSet.new()
+	tiles.tile_size = size
+	tiles.add_source(atlas, 0)
+	return tiles
+
+
+## One state ("intact", "damaged" or "broken") of an environment prop sheet, or null.
+static func prop_texture(prop: String, state: String) -> Texture2D:
+	var path := PROPS + prop + ".png"
+	if not ResourceLoader.exists(path) or state not in PROP_STATES:
+		return null
+	var sheet: Texture2D = load(path)
+	return _cell(sheet, PROP_STATES.find(state), Vector2i(sheet.get_width() / PROP_STATES.size(), sheet.get_height()))
+
+
+## One square cell of a damage overlay set (cracks, rubble, roots, tide, soot), or null.
+static func overlay_texture(overlay: String, variant: int) -> Texture2D:
+	var path := OVERLAYS + overlay + ".png"
+	if not ResourceLoader.exists(path):
+		return null
+	var sheet: Texture2D = load(path)
+	return _cell(sheet, variant, Vector2i(sheet.get_height(), sheet.get_height()))
 
 
 static func _sprite_frames(sheet: Texture2D, size: Vector2i, anims: Dictionary) -> SpriteFrames:

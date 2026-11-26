@@ -1,0 +1,109 @@
+{
+ "id": "canto1:z3_hill_foot",
+ "zone": "Z3",
+ "kit": "cliff",
+ "size": [
+  20,
+  14
+ ],
+ "instance": "shared",
+ "safe": false,
+ "light": "dim",
+ "spawn": [
+  1,
+  4
+ ],
+ "rows": [
+  "####################",
+  "#..................#",
+  "#..................#",
+  "#..................#",
+  "+..................#",
+  "#..................#",
+  "#..................#",
+  "#..................#",
+  "#...;..............#",
+  "#..................+",
+  "#.........,........#",
+  "#..................#",
+  "#..................#",
+  "####################"
+ ],
+ "exits": {
+  "west": {
+   "cell": [
+    0,
+    4
+   ],
+   "to": "canto1:z2_hill_road",
+   "entry": "east",
+   "requires": []
+  },
+  "east": {
+   "cell": [
+    19,
+    9
+   ],
+   "to": "canto1:z4_poor_quarter",
+   "entry": "west",
+   "requires": []
+  }
+ },
+ "props": [
+  {
+   "prop": "market_stall",
+   "cell": [
+    9,
+    4
+   ]
+  },
+  {
+   "prop": "lantern_post",
+   "cell": [
+    8,
+    4
+   ]
+  },
+  {
+   "prop": "lantern_post",
+   "cell": [
+    12,
+    4
+   ]
+  },
+  {
+   "prop": "crate",
+   "cell": [
+    13,
+    5
+   ]
+  },
+  {
+   "prop": "sack",
+   "cell": [
+    7,
+    5
+   ]
+  },
+  {
+   "prop": "cart",
+   "cell": [
+    3,
+    11
+   ]
+  }
+ ],
+ "overlays": [],
+ "anchors": {
+  "dust_merchant": [
+   10,
+   6
+  ],
+  "merchant_customer": [
+   10,
+   7
+  ]
+ },
+ "areas": {},
+ "note": "Grey with yellow lanterns. The merchant is shared-world: other players can stand here."
+}
