@@ -124,22 +124,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN PROGRESS
+- **Status:** DONE
 - **Started:** 2026-11-26
 - **Branch:** `fix/318-flaky-flicker`
-- **PR:** —
+- **PR:** see the closing comment (opened from `fix/318-flaky-flicker`)
 - **Last verified commit:** origin/master 59d453d at branch time
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/2 verified
-- **Final interfaces and contracts:** —
+- **Merged commit:** squash merge of that PR into master (SHA in the closing comment)
+- **Work completed:** Root cause: the test polled each frame until the impact's damage number existed, then read the target's flash colour and the camera. The flash lasts 60 ms (tween_method 0.06 then _reset_flash), so a long headless frame applied and cleared it before the next poll; the shake check had the same race. Fix: CombatFeedback emits `impact_shown(target)` at the moment the hit lands (after the flash and the camera kick are applied); the test reads the flash and shake in that callback. The assertions are unchanged in meaning (flash present iff flicker on; shake present iff shake on; colour and camera restored afterwards).
+- **Files changed:** game/src/presentation/combat_feedback.gd (signal impact_shown); game/tests/presentation_queue_test.gd (test_feedback reads at impact)
+- **Tests run and results:** presentation_queue_test.gd 10 consecutive headless runs: 0 failures (before: 1 of 2 failed on master). validate_local.py --godot-only: PASS.
+- **AC status:** All verified: root cause found and fixed in the test's sampling; the check stays strict (same conditions, read at the exact moment); 10/10 runs pass.
+- **Final interfaces and contracts:** CombatFeedback.impact_shown(target: AnimatedSprite2D): emitted once per landed hit after flash/shake are applied.
 - **Known limitations / remaining work:** —
 - **Blockers:** —
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Run CLAUDE_SESSION_STARTUP.md for #318, confirm Ready, then create `feature/318-p6-qa-flaky-01`.
+- **Decisions made during execution:** Fixed the test's timing rather than lengthening the 60 ms flash (the feel is tuned; the bug was in the check).
+- **Downstream implications:** #108 audio integration can play the hit sound on impact_shown.
+- **Next exact action:** —
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; no prerequisite contexts; the documents in §C
 
 ### Upstream change notices
@@ -151,3 +151,4 @@ Synchronised from the GitHub issue:
 | Date | Session summary |
 |---|---|
 | 2026-11-26 | Started: root cause of the flaky flicker check. |
+| 2026-11-26 | Root cause, signal, test fix, 10/10 runs. DONE. |
