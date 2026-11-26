@@ -1,0 +1,445 @@
+[
+  {
+    "source": "tidecaves_tunnel.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Original Luna Dust environment matching the approved Ruins Hall's pixel cluster size, hard edges and palette discipline, differentiated by location. Restrained grayscale and dark teal undertones. Neutral material lighting, no glow halos, cast shadows, non-diegetic vignette, soft gradients, text, labels, UI or characters. narrow tidal lava-tube with fractured wet slate, claw marks on left wall, wet sand and a distant ledge, sparse shallow pools at the margins. Make a landscape sheet with exactly TWO full-bleed separate images, equal rectangular horizontal halves, seam at y=50 percent. TOP: side-view game battle background, stone-water horizon at about two thirds of this panel, lower third quiet uninterrupted exposed solid horizontal footing, central actor space empty, visible distinct near and far structures. BOTTOM: fixed orthographic close-three-quarter top-down playable map art, room aligned with screen axes, west and east apertures at mid-height and safe continuous main path, water/obstacles legible at the margins. Keep both panels full width, independent views of same theme. Dark palette with readable character contrast, no gutters or borders.",
+    "references": [
+      "art/ref/environment/ruins-review/assets/ruins-shrine/combat/composite.png",
+      "art/ref/environment/ruins-review/assets/ruins-shrine/map/composite.png"
+    ],
+    "sha256": "d52c2d8c2dcdec7e5972896b20c229245847365da5299cedba7f94a07e5f7bd1"
+  },
+  {
+    "source": "tidecaves_pool.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Original Luna Dust environment matching the approved Ruins Hall's pixel cluster size, hard edges and palette discipline, differentiated by location. Restrained grayscale and dark teal undertones. Neutral material lighting, no glow halos, cast shadows, non-diegetic vignette, soft gradients, text, labels, UI or characters. broad shallow tide pool with layered calm water, rounded wet side boulders, fern-sized barnacle clusters and exposed dry stone paths, pockets of scattered shells. Make a landscape sheet with exactly TWO full-bleed separate images, equal rectangular horizontal halves, seam at y=50 percent. TOP: side-view game battle background, stone-water horizon at about two thirds of this panel, lower third quiet uninterrupted exposed solid horizontal footing, central actor space empty, visible distinct near and far structures. BOTTOM: fixed orthographic close-three-quarter top-down playable map art, room aligned with screen axes, west and east apertures at mid-height and safe continuous main path, water/obstacles legible at the margins. Keep both panels full width, independent views of same theme. Dark palette with readable character contrast, no gutters or borders.",
+    "references": [
+      "art/ref/environment/ruins-review/assets/ruins-shrine/combat/composite.png",
+      "art/ref/environment/ruins-review/assets/ruins-shrine/map/composite.png"
+    ],
+    "sha256": "8cc964ad13095a580015332e9bd9073e2e5a0b0b892d2abaa91af612f399411d"
+  },
+  {
+    "source": "tidecaves_grotto.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Original Luna Dust environment matching the approved Ruins Hall's pixel cluster size, hard edges and palette discipline, differentiated by location. Restrained grayscale and dark teal undertones. Neutral material lighting, no glow halos, cast shadows, non-diegetic vignette, soft gradients, text, labels, UI or characters. deep grotto with angled mineral pillars, visible stacked limestone vaults and disconnected teal mineral veins without glow; wide slate terrace with a safe dry band. Make a landscape sheet with exactly TWO full-bleed separate images, equal rectangular horizontal halves, seam at y=50 percent. TOP: side-view game battle background, stone-water horizon at about two thirds of this panel, lower third quiet uninterrupted exposed solid horizontal footing, central actor space empty, visible distinct near and far structures. BOTTOM: fixed orthographic close-three-quarter top-down playable map art, room aligned with screen axes, west and east apertures at mid-height and safe continuous main path, water/obstacles legible at the margins. Keep both panels full width, independent views of same theme. Dark palette with readable character contrast, no gutters or borders.",
+    "references": [
+      "art/ref/environment/ruins-review/assets/ruins-shrine/combat/composite.png",
+      "art/ref/environment/ruins-review/assets/ruins-shrine/map/composite.png"
+    ],
+    "sha256": "aa7c5e26ac5d9a23a29736cffb4d4e0db79b4677421ce26642e68b4843892bd9"
+  },
+  {
+    "source": "boss_tide_matriarch.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Original Luna Dust environment matching the approved Ruins Hall's pixel cluster size, hard edges and palette discipline, differentiated by location. Restrained grayscale and dark teal undertones. Neutral material lighting, no glow halos, cast shadows, non-diegetic vignette, soft gradients, text, labels, UI or characters. immense oval sea pool, serried shell formations as a landmark against the rear, modest bands of cool blue tidal ripples, level stone ledges for fighters and exploration. Make a landscape sheet with exactly TWO full-bleed separate images, equal rectangular horizontal halves, seam at y=50 percent. TOP: side-view game battle background, stone-water horizon at about two thirds of this panel, lower third quiet uninterrupted exposed solid horizontal footing, central actor space empty, visible distinct near and far structures. BOTTOM: fixed orthographic close-three-quarter top-down playable map art, room aligned with screen axes, west and east apertures at mid-height and safe continuous main path, water/obstacles legible at the margins. Keep both panels full width, independent views of same theme. Dark palette with readable character contrast, no gutters or borders.",
+    "references": [
+      "art/ref/environment/ruins-review/assets/ruins-shrine/combat/composite.png",
+      "art/ref/environment/ruins-review/assets/ruins-shrine/map/composite.png"
+    ],
+    "sha256": "fef7cf9e1458f7cb47d35f8732bb7ecf1ac6c7db937610bbbc01bcd3eadabc9e"
+  },
+  {
+    "source": "boss_tidewarden.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Original Luna Dust environment matching the approved Ruins Hall's pixel cluster size, hard edges and palette discipline, differentiated by location. Restrained grayscale and dark teal undertones. Neutral material lighting, no glow halos, cast shadows, non-diegetic vignette, soft gradients, text, labels, UI or characters. very old rocky sea cavern with a column-ribbed aperture, partly submerged ruins, a subdued chipped mineral heart on a far low pedestal, long drowned architecture away from the paths. Make a landscape sheet with exactly TWO full-bleed separate images, equal rectangular horizontal halves, seam at y=50 percent. TOP: side-view game battle background, stone-water horizon at about two thirds of this panel, lower third quiet uninterrupted exposed solid horizontal footing, central actor space empty, visible distinct near and far structures. BOTTOM: fixed orthographic close-three-quarter top-down playable map art, room aligned with screen axes, west and east apertures at mid-height and safe continuous main path, water/obstacles legible at the margins. Keep both panels full width, independent views of same theme. Dark palette with readable character contrast, no gutters or borders.",
+    "references": [
+      "art/ref/environment/ruins-review/assets/ruins-shrine/combat/composite.png",
+      "art/ref/environment/ruins-review/assets/ruins-shrine/map/composite.png"
+    ],
+    "sha256": "412ef20999e013e6d680256309f26fb360327560939d8d195032eacb39ca0140"
+  },
+  {
+    "source": "cliff-map.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Original Luna Dust environment matching the approved Ruins Hall's pixel cluster size, hard edges and palette discipline, differentiated by location. Restrained grayscale and dark teal undertones. Neutral material lighting, no glow halos, cast shadows, non-diegetic vignette, soft gradients, text, labels, UI or characters. One landscape exploration map, straight-on room axes, fixed close-three-quarter top-down orthographic game camera. Wind-worn coastal cliff overlook, low gray grass, rock shelves and shale, simple compact dirt path along the center with a safe wide clearance and border cliffs. One western and one eastern route end, sea at the north edge beyond a retaining rock face. Render an entire rectangular area without cropping; distinct clean outer boundaries, no room furniture blocking the center. This is a stylized in-engine game floor and room art, not an illustration.",
+    "references": [
+      "art/ref/environment/ruins-review/assets/ruins-shrine/map/composite.png"
+    ],
+    "sha256": "e7989c999cd410371cf2852d5bbeeafccd438f7e6cf53fa0a2acebe26ca1cf76"
+  },
+  {
+    "source": "hill-road-map.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Original Luna Dust environment matching the approved Ruins Hall's pixel cluster size, hard edges and palette discipline, differentiated by location. Restrained grayscale and dark teal undertones. Neutral material lighting, no glow halos, cast shadows, non-diegetic vignette, soft gradients, text, labels, UI or characters. One landscape exploration map, straight-on room axes, fixed close-three-quarter top-down orthographic game camera. Medieval hillside road, broken dry stone retaining walls, mild windy grass and crooked original wood fence, stone track running west through east, open traversable center. Cold coastal palette. Render an entire rectangular area without cropping; distinct clean outer boundaries, no room furniture blocking the center. This is a stylized in-engine game floor and room art, not an illustration.",
+    "references": [
+      "art/ref/environment/ruins-review/assets/ruins-shrine/map/composite.png"
+    ],
+    "sha256": "869b4ecd596dc8d22ded9e52eff7c17034510342025d9c5aafc233c1cf0851c7"
+  },
+  {
+    "source": "hill-foot-map.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Original Luna Dust environment matching the approved Ruins Hall's pixel cluster size, hard edges and palette discipline, differentiated by location. Restrained grayscale and dark teal undertones. Neutral material lighting, no glow halos, cast shadows, non-diegetic vignette, soft gradients, text, labels, UI or characters. One landscape exploration map, straight-on room axes, fixed close-three-quarter top-down orthographic game camera. Base of gray hill, original tiny weathered wooden market shelter in top recess, one empty stone trench and rocky borders, clean continuous central track running west through east. No people or personal belongings. Render an entire rectangular area without cropping; distinct clean outer boundaries, no room furniture blocking the center. This is a stylized in-engine game floor and room art, not an illustration.",
+    "references": [
+      "art/ref/environment/ruins-review/assets/ruins-shrine/map/composite.png"
+    ],
+    "sha256": "e0061968408807b812585ad7a414f5c55f6e67e36df83bbc44269a17bedbf5f7"
+  },
+  {
+    "source": "sanctuary-street-map.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Original Luna Dust environment matching the approved Ruins Hall's pixel cluster size, hard edges and palette discipline, differentiated by location. Restrained grayscale and dark teal undertones. Neutral material lighting, no glow halos, cast shadows, non-diegetic vignette, soft gradients, text, labels, UI or characters. One landscape exploration map, straight-on room axes, fixed close-three-quarter top-down orthographic game camera. Poor quarter of an original medieval sanctuary, low slate roofs framing the outside of a walkable rectangular lane, empty market trestles backed against the rear wall, old well off the main path, east and west centered entrances. Render an entire rectangular area without cropping; distinct clean outer boundaries, no room furniture blocking the center. This is a stylized in-engine game floor and room art, not an illustration.",
+    "references": [
+      "art/ref/environment/ruins-review/assets/ruins-shrine/map/composite.png"
+    ],
+    "sha256": "ea56656307f59b345da5457a5f07cbaea43279133ea9f31a7657381713e4a751"
+  },
+  {
+    "source": "sanctuary-hall-map.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Original Luna Dust environment matching the approved Ruins Hall's pixel cluster size, hard edges and palette discipline, differentiated by location. Restrained grayscale and dark teal undertones. Neutral material lighting, no glow halos, cast shadows, non-diegetic vignette, soft gradients, text, labels, UI or characters. One landscape exploration map, straight-on room axes, fixed close-three-quarter top-down orthographic game camera. Warm neutral dark medieval guild hall, timber pillars and flagstone foundation, vacant contract board at the rear, plain chipped hearth and flanking simple benches, quiet open rectangle for traversal, west and east centered exits; hearth unlit. Render an entire rectangular area without cropping; distinct clean outer boundaries, no room furniture blocking the center. This is a stylized in-engine game floor and room art, not an illustration.",
+    "references": [
+      "art/ref/environment/ruins-review/assets/ruins-shrine/map/composite.png"
+    ],
+    "sha256": "6990ddd25aefe58d09a37924c6819f8766a3ca44e63f964a0dad0729cb34c2fc"
+  },
+  {
+    "source": "ruins-enemies.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Original Luna Dust gothic comic pixel art. Medieval dark fantasy, angular silhouettes, selective hard ink, dry cut edges, clustered square pixels, neutral material shading, muted charcoal, grey olive stone, blue-grey slate, accents only when specified. No modern equipment, baked spotlights, brushy blur or bright oversaturation. Distinct readable shapes. Use the supplied Knight design only as indication of art style or scale, never copy it. Exactly 5 rows by 5 columns in equally spaced grid, each little sprite fully INSIDE its cell with ample padding, transparent RGBA backgrounds, no grid lines or letters. row 1 Repeater, exhausted ghost soldier with a tattered iron cuirass, sword and caved-in helmet; row 2 Dust-Root, low broad dead root mound with bony crown and small amethyst crystal; row 3 Lamp-Keeper, narrow tattered hooded robe with an iron cage lamp completely replacing its head; row 4 Crystal Sentinel, heavy square stone construct with dim pale slate chest shard; row 5 Ossuary Hound, low gaunt dog with bony armored back and long black snout. Each row is ONE coherent character with the same identity and equipment. Column 1: small top-down 3/4 map standing pose facing down. Column 2: turn-based combat standing full body, side 3/4 facing left. Column 3: combat attack preparation. Column 4: combat strike/contact fully extended. Column 5: combat visible recoil or low collapse. Coherent silhouettes, all feet registered at equal margin above each cell bottom. Maintain control of cell boundaries.",
+    "references": [
+      "art/ref/characters/scale-comparison.png"
+    ],
+    "sha256": "57fa618e9bb69d0e15603ff8e8ef378ccdb10c5ca20274529b698fa16a490c3e"
+  },
+  {
+    "source": "tide-enemies.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Original Luna Dust gothic comic pixel art. Medieval dark fantasy, angular silhouettes, selective hard ink, dry cut edges, clustered square pixels, neutral material shading, muted charcoal, grey olive stone, blue-grey slate, accents only when specified. No modern equipment, baked spotlights, brushy blur or bright oversaturation. Distinct readable shapes. Use the supplied Knight design only as indication of art style or scale, never copy it. Exactly 5 rows by 5 columns in equally spaced grid, each little sprite fully INSIDE its cell with ample padding, transparent RGBA backgrounds, no grid lines or letters. row 1 Tide-Eye, low wide rocky crawler with several eyes; row 2 Maddened Merfolk, lean humanoid piscine figure with teal bone charm and low long arms; row 3 Shellback, snail-like spiral shell on low crustacean claws; row 4 Dust-Drowned Miner, drowned gray worker with pickaxe, cracked helmet and mineralized sleeve; row 5 Tide-Caller, tall upright mollusc in ragged fisher cloth holding pale conch. Each row is ONE coherent character with the same identity and equipment. Column 1: small top-down 3/4 map standing pose facing down. Column 2: turn-based combat standing full body, side 3/4 facing left. Column 3: combat attack preparation. Column 4: combat strike/contact fully extended. Column 5: combat visible recoil or low collapse. Coherent silhouettes, all feet registered at equal margin above each cell bottom. Maintain control of cell boundaries.",
+    "references": [
+      "art/ref/characters/scale-comparison.png"
+    ],
+    "sha256": "b748f25e5d7a1b30674352b6b96b985dcb1bec171751017ebf1831e561fc29fb"
+  },
+  {
+    "source": "remaining-heroes.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Original Luna Dust gothic comic pixel art. Medieval dark fantasy, angular silhouettes, selective hard ink, dry cut edges, clustered square pixels, neutral material shading, muted charcoal, grey olive stone, blue-grey slate, accents only when specified. No modern equipment, baked spotlights, brushy blur or bright oversaturation. Distinct readable shapes. Use the supplied Knight design only as indication of art style or scale, never copy it. Exactly 6 rows by 5 columns in equally spaced grid, each little sprite fully INSIDE its cell with ample padding, transparent RGBA backgrounds, no grid lines or letters. row 1 Rogue, dark green hood and cloak, short dagger, closed shadow over eyes. Row 2 Barber-Surgeon, worn narrow dark brown apron, saw and satchel, eyes hidden by brow and shadow. Row 3 Dustreader, lean robed relic scholar, asymmetrical lens ornament and slim staff, face in shadow. Row 4 Priestess, dark weathered medieval nun's shroud and iron ritual rod, pale veil, no eye detail. Row 5 Julian, broad but compact sworn mercenary with angular shield and blade, face in shadow. Row 6 Alice, short weary dark fantasy traveling priestess, simple cloth veil and compact ritual focus, eyes in shadow. Each row is ONE coherent character with the same identity and equipment. Column 1: small top-down 3/4 map standing pose facing down. Column 2: turn-based combat standing full body, side 3/4 facing right. Column 3: combat attack preparation. Column 4: combat strike/contact fully extended. Column 5: combat visible recoil or low collapse. Coherent silhouettes, all feet registered at equal margin above each cell bottom. Maintain control of cell boundaries.",
+    "references": [
+      "art/ref/characters/scale-comparison.png"
+    ],
+    "sha256": "e03d8b43135246b285c64ce0bb6a30661787080ffd2069682e982f7a9db4ff66"
+  },
+  {
+    "source": "root_mother.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Original Luna Dust gothic comic pixel art. Medieval dark fantasy, angular silhouettes, selective hard ink, dry cut edges, clustered square pixels, neutral material shading, muted charcoal, grey olive stone, blue-grey slate, accents only when specified. No modern equipment, baked spotlights, brushy blur or bright oversaturation. Distinct readable shapes. Use the supplied Knight design only as indication of art style or scale, never copy it. Precisely 3 columns by 2 rows of equal cells, authentic alpha background. One huge TWO-RANK original Luna Dust boss: huge rooted grimdark decayed trunk guardian with intertwined root limbs and fused pale figure-like masks and a small purple mineral heart, no red blood. Consistent size and proportions, full body with ample margins in each cell, face left. Row-major poses are 1. idle 2. tense attack anticipation 3. fully extended distinctive attack impact 4. recoil with clear silhouette 5. second-phase transformation or weapon break visible in shape 6. defeated body collapsed. No text; no visible panel lines; consistent baseline.",
+    "references": [
+      "art/ref/characters/scale-comparison.png"
+    ],
+    "sha256": "9dffa22cb835b6d3e2aeaa32da8a69f35e8ca47c50849017299b2bea272dcaf4"
+  },
+  {
+    "source": "moonwatch_beast.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Original Luna Dust gothic comic pixel art. Medieval dark fantasy, angular silhouettes, selective hard ink, dry cut edges, clustered square pixels, neutral material shading, muted charcoal, grey olive stone, blue-grey slate, accents only when specified. No modern equipment, baked spotlights, brushy blur or bright oversaturation. Distinct readable shapes. Use the supplied Knight design only as indication of art style or scale, never copy it. Precisely 3 columns by 2 rows of equal cells, authentic alpha background. One huge TWO-RANK original Luna Dust boss: long low blind hulking eyeless rock-and-fur beast with a massive chain across its neck and forequarters, cold dark slate with broad hind paws. Consistent size and proportions, full body with ample margins in each cell, face left. Row-major poses are 1. idle 2. tense attack anticipation 3. fully extended distinctive attack impact 4. recoil with clear silhouette 5. second-phase transformation or weapon break visible in shape 6. defeated body collapsed. No text; no visible panel lines; consistent baseline.",
+    "references": [
+      "art/ref/characters/scale-comparison.png"
+    ],
+    "sha256": "f7ad6dbbe02b76aca3515e71e8eac8e18df5266b211bba7ee4b31b9c86ebc862"
+  },
+  {
+    "source": "tide_eye_matriarch.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Original Luna Dust gothic comic pixel art. Medieval dark fantasy, angular silhouettes, selective hard ink, dry cut edges, clustered square pixels, neutral material shading, muted charcoal, grey olive stone, blue-grey slate, accents only when specified. No modern equipment, baked spotlights, brushy blur or bright oversaturation. Distinct readable shapes. Use the supplied Knight design only as indication of art style or scale, never copy it. Precisely 3 columns by 2 rows of equal cells, authentic alpha background. One huge TWO-RANK original Luna Dust boss: large low sea crawler with slate shell plates, fins on limbs and pale teal eye clusters, broad original body shape, aquatic anatomy. Consistent size and proportions, full body with ample margins in each cell, face left. Row-major poses are 1. idle 2. tense attack anticipation 3. fully extended distinctive attack impact 4. recoil with clear silhouette 5. second-phase transformation or weapon break visible in shape 6. defeated body collapsed. No text; no visible panel lines; consistent baseline.",
+    "references": [
+      "art/ref/characters/scale-comparison.png"
+    ],
+    "sha256": "c2418ccecc373107e5a688689713d59242fb735626ea6c2e7099a99c663ffbe8"
+  },
+  {
+    "source": "tidewarden.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Original Luna Dust gothic comic pixel art. Medieval dark fantasy, angular silhouettes, selective hard ink, dry cut edges, clustered square pixels, neutral material shading, muted charcoal, grey olive stone, blue-grey slate, accents only when specified. No modern equipment, baked spotlights, brushy blur or bright oversaturation. Distinct readable shapes. Use the supplied Knight design only as indication of art style or scale, never copy it. Precisely 3 columns by 2 rows of equal cells, authentic alpha background. One huge TWO-RANK original Luna Dust boss: tall armored primordial drowned sentry, bent shoulders, salt-encrusted green gray shell armour and a tiny muted teal chest mineral heart, substantial hooked staff. Consistent size and proportions, full body with ample margins in each cell, face left. Row-major poses are 1. idle 2. tense attack anticipation 3. fully extended distinctive attack impact 4. recoil with clear silhouette 5. second-phase transformation or weapon break visible in shape 6. defeated body collapsed. No text; no visible panel lines; consistent baseline.",
+    "references": [
+      "art/ref/characters/scale-comparison.png"
+    ],
+    "sha256": "b0114db21b5ccff2319dc7aa0750f3be7f536f429531d6ec9cb1449729435291"
+  },
+  {
+    "source": "vial.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Original Luna Dust gothic comic pixel art. Medieval dark fantasy, angular silhouettes, selective hard ink, dry cut edges, clustered square pixels, neutral material shading, muted charcoal, grey olive stone, blue-grey slate, accents only when specified. No modern equipment, baked spotlights, brushy blur or bright oversaturation. Distinct readable shapes. Use the supplied Knight design only as indication of art style or scale, never copy it. Produce one empty dark medieval long slanted glass vial for a loading screen game UI, horizontally composed original pixel art, diagonally descends from its upper left cork to its broader rounded lower right end. Clear hollow empty middle for teal sand pixels to be composited later. Narrow realistic glass rim in subdued blue-green and olive-dark metal collar, high value accents in a few crisp pixels. True transparent background. Lock dimensions wide 3:1, one object only, no glow, no particles inside, no text.",
+    "references": [
+      "art/ref/characters/scale-comparison.png"
+    ],
+    "sha256": "89bc777e8c844d2fb52be7311474c94047c975d0804181db01bf5c5a4d7851fa"
+  },
+  {
+    "source": "skill-icons.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Original Luna Dust dark fantasy gothic comic pixel-art assets with crisp hard pixel clusters and charcoal ink shaping, slate teal, olive ash, old iron and a few restrained contrast accents, no smooth gradients or text. Stay legible at small size. Produce EXACTLY 5 columns and 2 equal rows of independently centered transparent square icons; ample gap and no frames. Row one: sword slash, shield guard, hooked pull, falling blade, rapid dagger. Row two: pale healing hand, arcane lens, ancient book, dusty teal vial, shard burst. Each is a distinct 2D medieval spell or action pictogram. No letters.",
+    "references": [],
+    "sha256": "1c801611aa424603676209769faecf289a3a5b8c5ee382232d3cab7957a0286f"
+  },
+  {
+    "source": "item-icons.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Original Luna Dust dark fantasy gothic comic pixel-art assets with crisp hard pixel clusters and charcoal ink shaping, slate teal, olive ash, old iron and a few restrained contrast accents, no smooth gradients or text. Stay legible at small size. Produce EXACTLY 5 columns and 2 equal rows of independently centered transparent square icons; ample gap and no frames. First row: ration bread, rolled linen bandage, narrow glass lantern oil, medieval key, iron pry tool. Second row: broken blade shard, rugged charm with a sea tooth, dusty scroll, shell, rusted insignia. Each is a distinct grounded RPG inventory pictogram. No letters.",
+    "references": [],
+    "sha256": "1064500e22eaf9c540cf37042b44d2372ded524621ed0b9f3b4af3e97075812f"
+  },
+  {
+    "source": "fx-forms.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Original Luna Dust dark fantasy gothic comic pixel-art assets with crisp hard pixel clusters and charcoal ink shaping, slate teal, olive ash, old iron and a few restrained contrast accents, no smooth gradients or text. Stay legible at small size. Exactly 5 columns x 2 rows transparent game FX forms each independent with ample empty gutter: sword arc, shrapnel impact, teal healing mist cluster, purple blight burst, golden guard halo; then expanding dust ring, blue smoke curl, sharp teal crystal shards, gray ash motes, muted amber sparks. Original hand-placed pixel clusters, no glow gradients. No labels or UI.",
+    "references": [],
+    "sha256": "d364033a5ef078e11cf9aedd2310e60b5fe1abcdcd6fd462d650698229a79575"
+  },
+  {
+    "source": "town-npcs.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Original Luna Dust dark fantasy gothic comic pixel-art assets with crisp hard pixel clusters and charcoal ink shaping, slate teal, olive ash, old iron and a few restrained contrast accents, no smooth gradients or text. Stay legible at small size. Exactly 4 columns by 2 rows. Single original medieval standing adult NPC, full body, facing front, in each equal cell, with real transparent background and generous blank padding, no text. Row one: Dust Merchant in old uneven hat beside small belt lockbox; bowed old woman in gray shawl; small child in oversized threadbare coat and hood (ordinary fully clothed benign game character); tired guild doorkeeper in chipped leather armor. Row two: hooded old innkeeper with cloth apron, sister in somber chapel veil, stone-dust chandler wearing an old apron, and scribe clutching a worn ledger. Human eyes mostly hidden. Distinct silhouettes.",
+    "references": [],
+    "sha256": "70365967ece795744548bd8075ef00411642d1696a1018ca218fe286b3a1c42f"
+  },
+  {
+    "source": "hero-portraits.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Original Luna Dust dark fantasy gothic comic pixel-art assets with crisp hard pixel clusters and charcoal ink shaping, slate teal, olive ash, old iron and a few restrained contrast accents, no smooth gradients or text. Stay legible at small size. Exactly four columns and two rows of independently centered GOTHIC GAME HEAD AND SHOULDER portraits in equal transparent cells, with margin. Row 1: Knight closed plumeless iron helm no visible eyes; Awakened weary black hair obscuring eyes and worn right pauldron; Rogue charcoal green hood face in shadow; Barber-Surgeon severe dark apron collar and weary features under crown shadow. Row 2: Dustreader slender slate robe and asymmetrical lens over one obscured eye; Priestess with veiled cloth and concealed eyes; Julian with soot stained plate; Alice with worn white gray veil. Never reveal the Knight's face. No portraits touching, no borders or labels.",
+    "references": [
+      "art/ref/characters/scale-comparison.png"
+    ],
+    "sha256": "1f9e01b23472997445587f3e6a4f509524fc6e717a1e7c2a775f06dcaf743059"
+  },
+  {
+    "source": "title-plate.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Original Luna Dust dark fantasy gothic comic pixel-art assets with crisp hard pixel clusters and charcoal ink shaping, slate teal, olive ash, old iron and a few restrained contrast accents, no smooth gradients or text. Stay legible at small size. Artwork only with no UI. 16:9 full-bleed game title background. Ash sky and broken moon shards, a far citadel Aeloria at left, dark calm sea at middle distances, low foreground cliff silhouettes right. Give appropriate breathing room for logo and lower-left menu. Pixel clusters consistent with a crisp game panel, no character.",
+    "references": [],
+    "sha256": "69925c1ac6b274d04874ed716e04721217ec0598144be1d2af5ba31f96aee160"
+  },
+  {
+    "source": "loading-plates.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Original Luna Dust dark fantasy gothic comic pixel-art assets with crisp hard pixel clusters and charcoal ink shaping, slate teal, olive ash, old iron and a few restrained contrast accents, no smooth gradients or text. Stay legible at small size. Three wide landscape illustrations in exactly three equal horizontal strips, from top to bottom: ruined cloister looking through moonlit arch openings; submerged cavern with tidal slate shelves; original solemn sanctuary with timber roof and stone market steps. No UI, borders, lettering, people or symbols. Neutral dusk atmosphere, preserve distinct environments.",
+    "references": [],
+    "sha256": "709ddabddaa92d0d0cc0d84cdc4fcb73819d963151718d374abdaa624eb06287"
+  },
+  {
+    "source": "environment-props.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Original Luna Dust dark fantasy gothic comic pixel-art assets with crisp hard pixel clusters and charcoal ink shaping, slate teal, olive ash, old iron and a few restrained contrast accents, no smooth gradients or text. Stay legible at small size. Exactly four columns by three rows of props top-down 3/4 on genuine transparent alpha, crisp pixel clusters, all separate. First row: collapsed stone column, cracked pillar base, low root mound, chipped masonry block. Second row: wet barnacled rock, shell cluster, tide cave mineral spike, salt-worn buoy. Third row: wood contract board, worn barrel, bench, soot-stained fireplace. No shadow baked below, no panels or labels.",
+    "references": [],
+    "sha256": "044b7097757ca861eba7ccf7a35546abf5fc1331de49f3089fb160ea1a9bdd67"
+  },
+  {
+    "source": "skills-a.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Luna Dust original gothic comic pixel video game art, hard pixel clusters, weathered dark medieval materials, desaturated slate, teal, charcoal, near-black ink edge. Draw exactly 5 columns by 3 rows with evenly spaced square cells, in this precise ROW MAJOR order: 1. slashing long sword crescent; 2. plate shield intercept; 3. striking shield edge; 4. raised battle banner; 5. crossed bracers together; 6. pale sword with oath sigil; 7. dagger point; 8. knife behind a dark silhouette; 9. thrown knife rotating; 10. fan of three small daggers; 11. empty footprint and dark smoke; 12. small dagger with target scratch; 13. jagged bone saw; 14. surgical pale glove wrapping cloth; 15. arm wrapped in tourniquet. Each object fully in its cell, no text numbers or decoration between cells. One strong silhouette per cell, generous gutters of real transparency, no boxes and no repeated embellishments.",
+    "references": [],
+    "sha256": "d855e888486043da65805562c18435cb5d022a8b13057b47c98954b1a7a2b4cc"
+  },
+  {
+    "source": "skills-b.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Luna Dust original gothic comic pixel video game art, hard pixel clusters, weathered dark medieval materials, desaturated slate, teal, charcoal, near-black ink edge. Draw exactly 5 columns by 3 rows with evenly spaced square cells, in this precise ROW MAJOR order: 1. glass jar with one leech; 2. dripping scalpel; 3. dark medicine bottle; 4. long surgical saw; 5. pale bolt of teal dust; 6. crescent seen through lens; 7. silver threads stitched across a seam; 8. teal thread drawn into a wound; 9. closed lips with seal; 10. brittle shale dissolving; 11. sanctified rod striking down; 12. mending hand and small thread; 13. praying hands around bead; 14. teal dust swept from a hand; 15. single vigil lamp on stone. Each object fully in its cell, no text numbers or decoration between cells. One strong silhouette per cell, generous gutters of real transparency, no boxes and no repeated embellishments.",
+    "references": [],
+    "sha256": "ddd625bc9cf4baf48bedd875be59ea03acc407c102e64b5388c01f24c44cb644"
+  },
+  {
+    "source": "skills-c.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Luna Dust original gothic comic pixel video game art, hard pixel clusters, weathered dark medieval materials, desaturated slate, teal, charcoal, near-black ink edge. Draw exactly 5 columns by 3 rows with evenly spaced square cells, in this precise ROW MAJOR order: 1. hand with three rays of blessing; 2. raised long sword chopping downward; 3. boot and forward-pointing sword; 4. braced longsword held horizontally; 5. commanding palm gesture; 6. stabbing long sword and small shaft; 7. battered shield bashing; 8. sword and shield crossed as cover; 9. armored fist raised for rally; 10. open healing hand with cloth; 11. fingers clasping dark rosary; 12. holy blunt rod in diagonal impact; 13. swirl of dust lifted around a hand; 14. broken stone shard; 15. blank slate disk. Each object fully in its cell, no text numbers or decoration between cells. One strong silhouette per cell, generous gutters of real transparency, no boxes and no repeated embellishments.",
+    "references": [],
+    "sha256": "27525b4fa643e2400cd6b3136d7d000209f4eb619e41ece7b8fda614acdea031"
+  },
+  {
+    "source": "items-a.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Luna Dust original gothic comic pixel video game art, hard pixel clusters, weathered dark medieval materials, desaturated slate, teal, charcoal, near-black ink edge. Draw exactly 7 columns by 2 rows with evenly spaced square cells, in this precise ROW MAJOR order: 1. knightly longsword with straight guard; 2. paired short daggers; 3. medieval bone saw; 4. brass optical dust lens; 5. religious iron rod; 6. rusted sword; 7. temple plate chest piece; 8. patched leather vest; 9. wool pilgrim robe; 10. plate armor with hole; 11. broken rosary; 12. tooth charm tied with cord; 13. oily tarnished wick; 14. shell-scale ward on strap. Each object fully in its cell, no text numbers or decoration between cells. One strong silhouette per cell, generous gutters of real transparency, no boxes and no repeated embellishments.",
+    "references": [],
+    "sha256": "26b253061c35cd86e93e96dc137b83e5a36c17d02bbd8014ea2a8c8c75093929"
+  },
+  {
+    "source": "items-b.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Luna Dust original gothic comic pixel video game art, hard pixel clusters, weathered dark medieval materials, desaturated slate, teal, charcoal, near-black ink edge. Draw exactly 7 columns by 2 rows with evenly spaced square cells, in this precise ROW MAJOR order: 1. clean rolled linen bandage; 2. hard brown bread; 3. murky water bottle; 4. lantern oil flask; 5. bitter herbs; 6. empty long glass vial; 7. full vial of pale teal dust; 8. remembering silver armor shard; 9. temple badge; 10. folded debt note with no legible text; 11. a stylized teal dust shard; 12. shriveled brown dust-root seed; 13. spare old key; 14. spare iron tool. Each object fully in its cell, no text numbers or decoration between cells. One strong silhouette per cell, generous gutters of real transparency, no boxes and no repeated embellishments.",
+    "references": [],
+    "sha256": "79aca194f3f2beecfc9d1e9488a92bc4258c43952208a1446695ef8057877806"
+  },
+  {
+    "source": "cliff-tiles.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Luna Dust original gothic comic pixel video game art, hard pixel clusters, weathered dark medieval materials, desaturated slate, teal, charcoal, near-black ink edge. Draw exactly 5 columns by 4 rows with evenly spaced square cells, in this precise ROW MAJOR order: 1. floor meadow; 2. floor shale; 3. floor dirt; 4. floor gravel; 5. damaged shale; 6. grasses; 7. cliff rim top; 8. sheer dark rock wall; 9. cracked rock wall; 10. plants on rock wall; 11. fading carving; 12. rock gap threshold; 13. left outer corner; 14. right outer corner; 15. left inner corner; 16. right inner corner; 17. round worn corner; 18. pillar top; 19. pillar base; 20. rock edge at footing. Each object fully in its cell, no text numbers or decoration between cells. Opaque repeating world tiles at consistent top-down 3/4 angle, all surfaces fill each equal cell edge to edge, no margin between cells.",
+    "references": [],
+    "sha256": "8e024376d82e6ea852e9b684353afb8074d01de235c24a2277b60ea611553143"
+  },
+  {
+    "source": "tide-tiles.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Luna Dust original gothic comic pixel video game art, hard pixel clusters, weathered dark medieval materials, desaturated slate, teal, charcoal, near-black ink edge. Draw exactly 5 columns by 4 rows with evenly spaced square cells, in this precise ROW MAJOR order: 1. dry wet-stone floor; 2. wet slab floor; 3. sand flagstone floor; 4. wet pebble paving; 5. cracked wet slab; 6. barnacles on wet paving; 7. ledge top; 8. dark wet cave wall; 9. chipped cave wall; 10. shell-encrusted wall; 11. claw marks on wall; 12. threshold in cave wall; 13. left outer corner; 14. right outer corner; 15. left inner corner; 16. right inner corner; 17. worn rounded corner; 18. rock spire top; 19. rock spire base; 20. slate edge at footing. Each object fully in its cell, no text numbers or decoration between cells. Opaque repeating world tiles at consistent top-down 3/4 angle, all surfaces fill each equal cell edge to edge, no margin between cells.",
+    "references": [],
+    "sha256": "78646c5370df3a50157882966e664c5c1fd98142f709d2feff5c0df46536e387"
+  },
+  {
+    "source": "sanctuary-tiles.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Luna Dust original gothic comic pixel video game art, hard pixel clusters, weathered dark medieval materials, desaturated slate, teal, charcoal, near-black ink edge. Draw exactly 5 columns by 4 rows with evenly spaced square cells, in this precise ROW MAJOR order: 1. cobble floor; 2. stone slab floor; 3. dull wood plank floor; 4. patched stone floor; 5. cracked stone floor; 6. sooty floor; 7. wall cap; 8. timber plaster wall; 9. chipped plaster wall; 10. wood framed stone wall; 11. contract board on wall; 12. door threshold; 13. left outer corner; 14. right outer corner; 15. left inner corner; 16. right inner corner; 17. rounded corner; 18. timber pier top; 19. timber pier base; 20. low foundation edge. Each object fully in its cell, no text numbers or decoration between cells. Opaque repeating world tiles at consistent top-down 3/4 angle, all surfaces fill each equal cell edge to edge, no margin between cells.",
+    "references": [],
+    "sha256": "965ca5ede742bf0529186d9e7ab5b13cc148e50d4c83a8b927255e126a056d30"
+  },
+  {
+    "source": "story-guests.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Original Luna Dust gothic comic pixel art, true transparent isolated artwork, no text and no floor shadow. Muted olive ash, cold dark charcoal, teal accents, chunky hard-pixel forms. Two rows precisely 5 columns. Row one Julian soot stained mismatched plate, heavy LEFT pauldron, DENTED ROUND SHIELD on left arm, distinctly BROKEN jagged SHORT SWORD in RIGHT hand, protective toward right, coin pouch right hip, unshaven grey stubble eyes down. Never draw a whole sword or pointed shield. Row two Alice with stained off-white pilgrim robe and dark stole, bare tied-back hair with NO VEIL or hood, clenched stone rosary in LEFT hand, short holy rod in RIGHT hand held low, satchel on right hip. In each row 1 front top-down map pose 2 combat idle facing right 3 anticipation 4 contact 5 stagger. All cells substantial padding.",
+    "references": [],
+    "sha256": "619deb0938a4a4303f22ec948db5709bc80060490d94557e794f360e22a63f11"
+  },
+  {
+    "source": "phase-emblem.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Original Luna Dust gothic comic pixel art, true transparent isolated artwork, no text and no floor shadow. Muted olive ash, cold dark charcoal, teal accents, chunky hard-pixel forms. A single original worn medieval emblem for Luna Dust, dark fantasy pixel art gray slate bronze and teal, depict a waning half-broken moon fragment held by a simple open dark ring, three small offset falling dust shards. Distinct emblem only, no inscription, typography or crest design from another game. Balanced but slightly asymmetrical, readable at 48 pixels.",
+    "references": [],
+    "sha256": "dc1c6ba73070e0faba009ae94085c34cdb3ddfd6567be73f78160b9a2f4593de"
+  },
+  {
+    "source": "status-icons.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Original Luna Dust gothic comic pixel art, true transparent isolated artwork, no text and no floor shadow. Muted olive ash, cold dark charcoal, teal accents, chunky hard-pixel forms. Precisely five columns by two rows, original distinct status emblems. In row major order: stylized stress crescent fissure, black-violet blight seed, carved red bleed droplet, stone stun star, old shield guard, worn common iron ring, uncommon teal enamel ring, rare dusty violet ring, story moonlit ancient sigil, held breath pale broken hourglass. Dark gothic pixel shapes, small crisp type-free ui status glyphs.",
+    "references": [],
+    "sha256": "6e42598dfdfef2af1feeba5089f5a7f397fd3f00a25952ff9239d23dc9890fff"
+  },
+  {
+    "source": "ui-surfaces.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Original Luna Dust dark fantasy video game artwork with hard clustered pixels and cool graphite ink. Exactly five columns by three rows, even grid. Neutral flat black-gray exterior, muted teal and gray carved stone frame. Each panel must be isolated by thin transparent gutter and occupy cell fully with empty uniform dark center at least 70%, so game can stretch it with 9-slice. Row one is medium rectangular stone menu button in five UI states, normal graphite, a subtle brighter hover, pressed receded, keyboard focus with fine teal edge, disabled dim. Row two is a square inset cloth-and-stone content panel in same five colors. Row three is a low horizontal beveled tab in five same states. Original oil-free gothic comic 2D pixel artwork, no symbols, title, flourishes in center, text, outlines of text or artwork inside surface. Small decoration only in corners.",
+    "references": [],
+    "sha256": "3250c92aa1ecc2bba223c67a13b1a441abeafd68f27a4613f567b1d43dea0d3d"
+  },
+  {
+    "source": "ruins-prop-states.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Original Luna Dust dark fantasy video game artwork with hard clustered pixels and cool graphite ink. Exactly three columns, four rows, equal cells with isolated true alpha, top-down three-quarter game props. The columns are the same object intact, visibly damaged, broken low rubble. Rows in exact order: fallen ancient stone column, wooden Sanctuary notice board, fat wood barrel, simple long wooden bench. Keep shared foot center, same angle and dimensions across three damage states, empty gutters good. Gothic comic pixel art, muted slate and weathered brown, no text, blood, fire, baked cast shadow or spot lighting.",
+    "references": [],
+    "sha256": "f81ba384ec68320ee14ea0ce13f4be66c8caf60ad6e64dda9a5cc649a3884f5c"
+  },
+  {
+    "source": "npc-correction.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Original Luna Dust gothic comic pixel art, exact two equal columns in one row, one full standing person per cell with genuine transparent RGBA, padding, no shadow or labels. LEFT Dust Merchant male stooped late middle age, wide worn hat and dark olive brown long coat, gray scarf, bandolier of small teal vials across chest FROM LEFT SHOULDER, a closed rough ledger tucked prominently under RIGHT ARM against ribs, tall thin lantern pole held in LEFT HAND, eyes obscured by brim, all three objects visible and distinct. RIGHT Marta female adult innkeeper, middle-aged woman with stern tired expression face mostly in hood shadow, simple threadbare ash-brown floor length skirt and lower tan apron over a soot-stained linen top, serving a dull small clay mug; no beard or facial hair, warm skin tones restrained. Game map top down 3/4 tall perspective. Original ink-like contour, clean square hard pixel clusters, muted charcoal, neutral material shading, no spotlights or modern objects.",
+    "references": [],
+    "sha256": "4492cdbb40769a962028cfcec0947481730006b3fb380d25f1dfdd32f80b8aeb"
+  }
+]

@@ -44,8 +44,10 @@ static func change_scene(tree: SceneTree, scene_path: String, region_id: String)
 
 func _ready() -> void:
 	theme = load("res://assets/ui/ui_kit_theme.tres")
-	set_anchors_preset(Control.PRESET_FULL_RECT)
-	size = Vector2(640, 360)   # the world screen; anchors cannot resolve under a CanvasLayer
+	if get_parent() is CanvasLayer:
+		size = Vector2(640, 360)
+	else:
+		set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	DetailLayer.enter(get_tree())
 	var back := ColorRect.new()

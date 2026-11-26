@@ -277,22 +277,32 @@ func _sync_status(combatants: Array) -> void:
 		var row := party_status if fighter["side"] == "party" else enemy_status
 		var unit_id: String = fighter["id"]
 		if fighter["last_breath"] and not fighter["dead"]:
-			_badge(row, unit_id, tr("ui.combat.last_breath"), Color(1.0, 0.61, 0.61), tr("ui.combat.last_breath_tip"))
+			_badge(row, unit_id, tr("ui.combat.last_breath"), Color(1.0, 0.61, 0.61), tr("ui.combat.last_breath_tip"), "last_breath")
 		for status: Dictionary in fighter["statuses"]:
 			var id: String = status["status_id"]
 			var detail := tr("ui.combat.turns_left") % int(status["remaining"])
 			if status.has("stacks"):
 				detail += " · " + tr("ui.combat.stacks") % int(status["stacks"])
-			_badge(row, unit_id, _status_name(id), (STATUS_COLOR_CB if GameSettings.value("colorblind_icons") else STATUS_COLOR).get(id, Color.WHITE), detail)
+			_badge(row, unit_id, _status_name(id), (STATUS_COLOR_CB if GameSettings.value("colorblind_icons") else STATUS_COLOR).get(id, Color.WHITE), detail, id)
 
 
-func _badge(row: HFlowContainer, unit_id: String, title: String, tint: Color, detail: String) -> void:
+func _badge(row: HFlowContainer, unit_id: String, title: String, tint: Color, detail: String, icon_id: String) -> void:
 	var label := Label.new()
 	label.text = "%s · %s" % [_name(unit_id), title]
 	label.tooltip_text = detail
 	label.mouse_filter = Control.MOUSE_FILTER_STOP
 	label.add_theme_color_override("font_color", tint)
 	row.add_child(label)
+	var art := PhaseArt.texture("status", icon_id.trim_prefix("canto1:"))
+	if art != null:
+		label.text = "    " + label.text
+		var icon := TextureRect.new()
+		icon.texture = art
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.size = Vector2(12, 12)
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		label.add_child(icon)
 
 
 func _status_name(id: String) -> String:

@@ -34,7 +34,9 @@ def build():
     tex_id = {}
     for name in list(KIT) + list(ICONS):
         tex_id[name] = '%d_%s' % (len(ext) + 1, name)
-        ext.append('[ext_resource type="Texture2D" path="res://assets/art/frontend/ui/%s.png" id="%s"]' % (name, tex_id[name]))
+        replacement = 'assets/art/phase65/controls/%s.png' % name
+        path = replacement if os.path.isfile(os.path.join(ROOT, 'game', replacement)) else 'assets/art/frontend/ui/%s.png' % name
+        ext.append('[ext_resource type="Texture2D" path="res://%s" id="%s"]' % (path, tex_id[name]))
     ext.append('[ext_resource type="FontVariation" path="res://assets/fonts/body_12.tres" id="f_body"]')
     ext.append('[ext_resource type="FontVariation" path="res://assets/fonts/heading_16.tres" id="f_heading"]')
 

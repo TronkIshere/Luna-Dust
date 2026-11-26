@@ -5,6 +5,10 @@ extends Node2D
 ## Everything keeps the default material so the runtime Light2D reaches it; no light is drawn here (D-53).
 
 const PACK := "cantos/canto_01/"
+const NPC_ANCHORS := {
+	"dust_merchant": "merchant", "sister_ines": "ines", "old_woman": "old_woman", "child": "child",
+	"marta": "marta", "odo": "odo", "corwin": "corwin", "pell": "pell",
+}
 
 ## The map file to build on ready (for example "z4_poor_quarter"); empty = call build() yourself.
 @export var zone := ""
@@ -14,6 +18,7 @@ var tile := Vector2i.ZERO
 var tiles := TileMapLayer.new()
 var props := Node2D.new()
 var anchors := Node2D.new()
+var people := Node2D.new()
 var _walkable: Array = []
 var _blocked := {}
 var _prop_sprites: Array = []  # [Sprite2D, prop entry]
@@ -44,12 +49,14 @@ func build(map: Variant, legend: Variant) -> Error:
 		return ERR_INVALID_DATA
 	data = map
 	_walkable = legend["walkable"]
-	for child: Node in [tiles, props, anchors]:
+	for child: Node in [tiles, props, anchors, people]:
 		if child.get_parent() == null:
 			add_child(child)
 	tiles.name = "Tiles"
 	props.name = "Props"
 	anchors.name = "Anchors"
+	people.name = "PeopleArt"
+	people.z_index = 1
 	tiles.tile_set = PlaceholderArt.kit_tiles(map["kit"])
 	_paint(legend["tiles"])
 	_place_props()
@@ -60,7 +67,30 @@ func build(map: Variant, legend: Variant) -> Error:
 		marker.name = name
 		marker.position = center(_cell(map["anchors"][name]))
 		anchors.add_child(marker)
+	_place_people()
 	return OK
+
+
+func _place_people() -> void:
+	for child in people.get_children():
+		child.free()
+	for anchor: Marker2D in anchors.get_children():
+		var token := str(anchor.name)
+		var portrait: Texture2D
+		if NPC_ANCHORS.has(token):
+			portrait = PhaseArt.texture("npcs", NPC_ANCHORS[token])
+		elif token in ["julian", "alice"]:
+			var frames := PhaseArt.frames(token, "party", false)
+			if frames != null:
+				portrait = frames.get_frame_texture(&"idle", 0)
+		if portrait == null:
+			continue
+		var sprite := Sprite2D.new()
+		sprite.name = token
+		sprite.texture = portrait
+		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		sprite.position = anchor.position - Vector2(0, 20)
+		people.add_child(sprite)
 
 
 ## The map's size in world pixels (the walkable town area for #307).

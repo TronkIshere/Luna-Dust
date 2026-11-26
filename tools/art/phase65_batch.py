@@ -49,7 +49,8 @@ def quantize(image: Image.Image, colors: list[tuple[int, int, int]]) -> Image.Im
     return Image.fromarray(array)
 
 
-def grid(image: Image.Image, columns: int, rows: int) -> list[Image.Image] | None:
+def grid(image: Image.Image, columns: int, rows: int,
+         row_edges: tuple[float, ...] = ()) -> list[Image.Image] | None:
     if image.getchannel("A").getextrema()[0] > 32:
         image_array = np.asarray(image).copy()
         rgb = image_array[:, :, :3].astype(np.int16)
@@ -59,11 +60,24 @@ def grid(image: Image.Image, columns: int, rows: int) -> list[Image.Image] | Non
         white_matte = (rgb.min(axis=-1) >= 173) & (rgb.max(axis=-1) - rgb.min(axis=-1) < 28)
         image_array[:, :, 3] = np.where(white_matte, 0, 255)
         image = Image.fromarray(image_array)
+    edges = row_edges or tuple(y / rows for y in range(rows + 1))
     cells = []
     for y in range(rows):
         for x in range(columns):
-            crop = image.crop((round(x * image.width / columns), round(y * image.height / rows),
-                               round((x + 1) * image.width / columns), round((y + 1) * image.height / rows)))
+            crop = image.crop((round(x * image.width / columns), round(edges[y] * image.height),
+                               round((x + 1) * image.width / columns), round(edges[y + 1] * image.height)))
+            if row_edges:
+                alpha = np.asarray(crop.getchannel("A"))
+                clipped = np.asarray(crop).copy()
+                labels, count = ndimage.label(alpha >= 136)
+                if count:
+                    areas = np.bincount(labels.ravel(), minlength=count + 1)
+                    largest = int(np.argmax(areas[1:])) + 1
+                    radius = max(3, round(min(crop.size) * 0.045))
+                    subject = ndimage.binary_dilation(labels == largest, iterations=radius)
+                    stray = np.unique(labels[subject])
+                    clipped[~np.isin(labels, stray[stray > 0]), 3] = 0
+                    crop = Image.fromarray(clipped)
             box = crop.getchannel("A").point(lambda value: 255 if value >= 136 else 0).getbbox()
             if box is None or (box[2] - box[0]) * (box[3] - box[1]) < crop.width * crop.height * 0.06:
                 return None
@@ -81,7 +95,7 @@ def fitted(image: Image.Image, size: tuple[int, int], baseline: bool = False) ->
 
 
 def colors_used(images: list[Image.Image], count: int) -> list[tuple[int, int, int]]:
-    counts = Counter(p[:3] for im in images for p in im.getdata() if p[3] == 255)
+    counts = Counter(p[:3] for im in images for p in im.get_flattened_data() if p[3] == 255)
     return [color for color, _ in counts.most_common(count)] or PALETTE[:1]
 
 
@@ -136,7 +150,8 @@ def entities() -> None:
     }
     for key, (group, ids) in groups.items():
         image = input_image(key)
-        if image is None or (cells := grid(image, 5, len(ids))) is None:
+        rows = (0.0, 0.185, 0.386, 0.565, 0.759, 1.0) if key == "tide-enemies" else ()
+        if image is None or (cells := grid(image, 5, len(ids), rows)) is None:
             continue
         for i, unit in enumerate(ids):
             if unit is None:
@@ -151,14 +166,24 @@ def entities() -> None:
             map_pose = sprite_record(row[:1], path + "_map", (32, 48), {"idle": [0]})
             entry = {"combat": combat, "map": map_pose}
             INDEX.setdefault(group, {})[unit] = entry
+            if key == "story-guests":
+                standing = row[1]
+                center = standing.width / 2.0
+                portrait = standing.crop((round(center - standing.width * 0.36), 0,
+                                          round(center + standing.width * 0.36), round(standing.height * 0.42)))
+                art = fitted(portrait, (132, 132))
+                palette = colors_used([quantize(art, PALETTE)], 32)
+                INDEX.setdefault("portraits", {})[unit] = write(quantize(art, palette), f"portraits/{unit}", "detail")
 
     for unit in ("root_mother", "moonwatch_beast", "tide_eye_matriarch", "tidewarden"):
         image = input_image(unit)
-        if image is None or (poses := grid(image, 3, 2)) is None:
+        rows = (0.0, 0.5, 1.0) if unit == "tidewarden" else ()
+        if image is None or (poses := grid(image, 3, 2, rows)) is None:
             continue
         INDEX.setdefault("enemies", {})[unit] = {"combat": sprite_record(
             poses, f"enemies/{unit}_combat", (160, 208), {"idle": [0], "attack": [1, 2], "hit": [3],
-            "idle_phase_2": [4], "phase_change": [4], "death": [5]})}
+            "idle_phase_2": [4], "phase_change": [4], "death": [5]}),
+            "map": sprite_record(poses[:1], f"enemies/{unit}_marker", (32, 48), {"idle": [0]})}
 
 
 def palette_cut(image: Image.Image, size: tuple[int, int], limit: int = 24) -> Image.Image:
@@ -263,8 +288,9 @@ def ui() -> None:
                         "rogue_shiv", None, None, None, None, None]),
         "item-icons": ("items", 5, 2, ["hard_bread", "clean_bandage", "lantern_oil", "key", "tool",
                         "rusted_sword", "tide_eye_tooth_charm", None, "shell_scale_ward", None]),
-        "hero-portraits": ("portraits", 4, 2, [None, None, "rogue", "barber", "dustreader", "priestess", None, None]),
-        "town-npcs": ("npcs", 4, 2, ["merchant", "old_woman", "child", "corwin", "marta", "ines", "odo", "pell"]),
+        "hero-portraits": ("portraits", 4, 2, ["knight", "awakened", "rogue", "barber", "dustreader", "priestess", None, None]),
+        "town-npcs": ("npcs", 4, 2, [None, "old_woman", "child", "corwin", None, "ines", "odo", "pell"]),
+        "npc-correction": ("npcs", 2, 1, ["merchant", "marta"]),
         "environment-props": ("props", 4, 3, ["column", "pillar", "root_mound", "masonry", "wet_rock", "shells",
                               "mineral_spike", "buoy", "contracts", "barrel", "bench", "hearth"]),
         "fx-forms": ("fx", 5, 2, ["slash", "impact", "healing", "blight", "guard", "dust", "smoke", "shards", "ash", "sparks"]),
@@ -277,7 +303,7 @@ def ui() -> None:
             continue
         cell = (132, 132) if kind == "portraits" else (32, 48) if kind == "npcs" else (64, 64)
         for raw, name in zip(icons, names, strict=True):
-            if not name:
+            if not name or name in INDEX.get(kind, {}):
                 continue
             art = fitted(raw, cell)
             detail = kind in ("portraits", "skills", "items")
@@ -307,6 +333,27 @@ def ui() -> None:
         art = fitted(pieces[0], (160, 160))
         result = quantize(art, colors_used([quantize(art, PALETTE)], 32))
         INDEX.setdefault("title", {})["emblem"] = write(result, "title/emblem", "detail")
+    ui_surfaces = input_image("ui-surfaces")
+    if ui_surfaces is not None and (pieces := grid(ui_surfaces, 5, 3)) is not None:
+        for row, key, size in [(0, "button", (32, 16)), (1, "panel", (24, 24)), (2, "tab", (32, 14))]:
+            textures = [part.resize(size, Image.Resampling.BOX) for part in pieces[row * 5:row * 5 + 5]]
+            palette = colors_used([quantize(part, PALETTE) for part in textures], 16)
+            strip = Image.new("RGBA", (size[0] * 5, size[1]))
+            for i, part in enumerate(textures):
+                strip.alpha_composite(quantize(part, palette), (i * size[0], 0))
+            INDEX.setdefault("controls", {})[key] = write(strip, f"controls/{key}", "world_sprite", size)
+
+
+def prop_states() -> None:
+    image = input_image("ruins-prop-states")
+    if image is None or (pieces := grid(image, 3, 4)) is None:
+        return
+    for row, name in enumerate(("fallen_column", "notice_board", "barrel", "bench")):
+        for col, state in enumerate(("intact", "damaged", "broken")):
+            art = fitted(pieces[row * 3 + col], (64, 64), baseline=True)
+            path = f"{name}/{state}"
+            palette = colors_used([quantize(art, PALETTE)], 16)
+            INDEX.setdefault("prop_states", {})[path] = write(quantize(art, palette), "prop_states/" + path, "world_sprite")
 
 
 def vial() -> None:
@@ -348,8 +395,9 @@ def main() -> None:
     entities()
     environments()
     tilesets()
-    ui()
     full_icons()
+    ui()
+    prop_states()
     vial()
     for selected, shade in {"lamp_keeper":"#D9A441", "crystal_sentinel":"#8FC7C4",
          "tide_eye":"#8FC7C4", "tide_eye_matriarch":"#8FC7C4", "tidewarden":"#5E8F8C",

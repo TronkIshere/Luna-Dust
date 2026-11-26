@@ -1,0 +1,3219 @@
+{
+  "counts": {
+    "review": 235,
+    "approved_baseline": 43,
+    "legacy_placeholder": 257
+  },
+  "assets": [
+    {
+      "path": "game/assets/art/phase65/enemies/repeater_combat.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/enemies/repeater_map.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/enemies/dust_root_combat.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/enemies/dust_root_map.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/enemies/lamp_keeper_combat.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/enemies/lamp_keeper_map.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/enemies/crystal_sentinel_combat.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/enemies/crystal_sentinel_map.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/enemies/ossuary_hound_combat.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/enemies/ossuary_hound_map.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/enemies/tide_eye_combat.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/enemies/tide_eye_map.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/enemies/maddened_merfolk_combat.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/enemies/maddened_merfolk_map.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/enemies/shellback_combat.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/enemies/shellback_map.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/enemies/dust_drowned_miner_combat.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/enemies/dust_drowned_miner_map.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/enemies/tide_caller_combat.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/enemies/tide_caller_map.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/party/rogue_combat.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/party/rogue_map.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/party/barber_combat.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/party/barber_map.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/party/dustreader_combat.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/party/dustreader_map.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/party/priestess_combat.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/party/priestess_map.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/party/julian_combat.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/party/julian_map.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/portraits/julian.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/party/alice_combat.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/party/alice_map.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/portraits/alice.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/enemies/root_mother_combat.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/enemies/root_mother_marker.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/enemies/moonwatch_beast_combat.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/enemies/moonwatch_beast_marker.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/enemies/tide_eye_matriarch_combat.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/enemies/tide_eye_matriarch_marker.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/enemies/tidewarden_combat.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/enemies/tidewarden_marker.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/environment/tidecaves_tunnel/combat/far_wall.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/environment/tidecaves_tunnel/combat/mid_props.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/environment/tidecaves_tunnel/combat/floor_strip.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/environment/tidecaves_tunnel/combat/foreground_frame.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/environment/tidecaves_tunnel/map/background.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/environment/tidecaves_tunnel/map/flagstones.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/environment/tidecaves_tunnel/map/foreground.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/environment/tidecaves_pool/combat/far_wall.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/environment/tidecaves_pool/combat/mid_props.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/environment/tidecaves_pool/combat/floor_strip.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/environment/tidecaves_pool/combat/foreground_frame.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/environment/tidecaves_pool/map/background.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/environment/tidecaves_pool/map/flagstones.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/environment/tidecaves_pool/map/foreground.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/environment/tidecaves_grotto/combat/far_wall.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/environment/tidecaves_grotto/combat/mid_props.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/environment/tidecaves_grotto/combat/floor_strip.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/environment/tidecaves_grotto/combat/foreground_frame.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/environment/tidecaves_grotto/map/background.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/environment/tidecaves_grotto/map/flagstones.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/environment/tidecaves_grotto/map/foreground.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/environment/boss_tide_matriarch/combat/far_wall.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/environment/boss_tide_matriarch/combat/mid_props.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/environment/boss_tide_matriarch/combat/floor_strip.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/environment/boss_tide_matriarch/combat/foreground_frame.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/environment/boss_tide_matriarch/map/background.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/environment/boss_tide_matriarch/map/flagstones.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/environment/boss_tide_matriarch/map/foreground.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/environment/boss_tidewarden_grotto/combat/far_wall.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/environment/boss_tidewarden_grotto/combat/mid_props.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/environment/boss_tidewarden_grotto/combat/floor_strip.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/environment/boss_tidewarden_grotto/combat/foreground_frame.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/environment/boss_tidewarden_grotto/map/background.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/environment/boss_tidewarden_grotto/map/flagstones.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/environment/boss_tidewarden_grotto/map/foreground.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/environment/cliff_outcrop/map/background.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/environment/cliff_outcrop/map/flagstones.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/environment/cliff_outcrop/map/foreground.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/environment/hill_road/map/background.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/environment/hill_road/map/flagstones.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/environment/hill_road/map/foreground.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/environment/hill_foot/map/background.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/environment/hill_foot/map/flagstones.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/environment/hill_foot/map/foreground.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/environment/sanctuary_street/map/background.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/environment/sanctuary_street/map/flagstones.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/environment/sanctuary_street/map/foreground.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/environment/sanctuary_hall/map/background.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/environment/sanctuary_hall/map/flagstones.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/environment/sanctuary_hall/map/foreground.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/tiles/tidecaves.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/tiles/cliff.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/tiles/sanctuary.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/skills/individual/knight_strike.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/skills/individual/knight_interpose.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/skills/individual/knight_bash.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/skills/individual/knight_rally.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/skills/individual/knight_brace.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/skills/individual/knight_oathblade.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/skills/individual/rogue_shiv.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/skills/individual/rogue_backstab.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/skills/individual/rogue_throw.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/skills/individual/rogue_fan.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/skills/individual/rogue_smoke_step.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/skills/individual/rogue_mark.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/skills/individual/barber_bonesaw.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/skills/individual/barber_field_surgery.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/skills/individual/barber_tourniquet.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/skills/individual/barber_leech_jar.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/skills/individual/barber_bloodletting.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/skills/individual/barber_laudanum.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/skills/individual/barber_amputate.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/skills/individual/dust_pale_bolt.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/skills/individual/dust_moonsight.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/skills/individual/dust_silver_seams.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/skills/individual/dust_weave_wounds.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/skills/individual/dust_hush.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/skills/individual/dust_unmaking.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/skills/individual/priestess_rod_strike.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/skills/individual/priestess_mending.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/skills/individual/priestess_prayer.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/skills/individual/priestess_cleanse_dust.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/skills/individual/priestess_vigil.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/skills/individual/priestess_benediction.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/skills/individual/awakened_standing_cut.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/skills/individual/awakened_forward_charge.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/skills/individual/awakened_defensive_stance.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/skills/individual/awakened_command.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/skills/individual/julian_piercing_thrust.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/skills/individual/julian_shield_bash.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/skills/individual/julian_cover.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/skills/individual/julian_rallying_call.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/skills/individual/alice_healing.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/skills/individual/alice_prayer.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/skills/individual/alice_holy_rod_strike.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/skills/individual/alice_cleanse_dust.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/items/individual/knight_longsword.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/items/individual/rogue_paired_knives.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/items/individual/barber_bone_saw.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/items/individual/dustreader_dust_lens.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/items/individual/priestess_holy_rod.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/items/individual/rusted_sword.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/items/individual/temple_plate.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/items/individual/patched_leathers.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/items/individual/pilgrim_robe.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/items/individual/holed_plate.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/items/individual/broken_rosary.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/items/individual/tide_eye_tooth_charm.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/items/individual/lamp_keepers_wick.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/items/individual/shell_scale_ward.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/items/individual/clean_bandage.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/items/individual/hard_bread.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/items/individual/murky_water.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/items/individual/lantern_oil.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/items/individual/bitter_herbs.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/items/individual/empty_vial.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/items/individual/full_dust_vial.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/items/individual/remembering_armour_shard.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/items/individual/temple_badge.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/items/individual/debt_note.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/items/individual/dust_shard.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/items/individual/dust_root_seed.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/items/key.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/items/tool.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/portraits/knight.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/portraits/awakened.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/portraits/rogue.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/portraits/barber.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/portraits/dustreader.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/portraits/priestess.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/npcs/old_woman.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/npcs/child.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/npcs/corwin.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/npcs/ines.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/npcs/odo.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/npcs/pell.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/npcs/merchant.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/npcs/marta.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/props/column.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/props/pillar.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/props/root_mound.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/props/masonry.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/props/wet_rock.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/props/shells.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/props/mineral_spike.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/props/buoy.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/props/contracts.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/props/barrel.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/props/bench.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/props/hearth.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/fx/slash.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/fx/impact.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/fx/healing.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/fx/blight.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/fx/guard.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/fx/dust.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/fx/smoke.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/fx/shards.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/fx/ash.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/fx/sparks.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/status/stress.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/status/blight.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/status/bleed.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/status/stun.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/status/guard.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/status/common.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/status/uncommon.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/status/rare.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/status/story.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/status/last_breath.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/loading/ruins.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/loading/tidecaves.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/loading/sanctuary.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/title/plate.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/title/sea.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/title/emblem.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/controls/button.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/controls/panel.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/controls/tab.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/prop_states/fallen_column/intact.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/prop_states/fallen_column/damaged.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/prop_states/fallen_column/broken.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/prop_states/notice_board/intact.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/prop_states/notice_board/damaged.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/prop_states/notice_board/broken.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/prop_states/barrel/intact.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/prop_states/barrel/damaged.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/prop_states/barrel/broken.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/prop_states/bench/intact.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/prop_states/bench/damaged.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/prop_states/bench/broken.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/loading/vial_glass.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/phase65/loading/vial_mask.png",
+      "state": "review",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/ruins/boss_moonwatch/combat/far_wall.png",
+      "state": "approved_baseline",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/ruins/boss_moonwatch/combat/floor_strip.png",
+      "state": "approved_baseline",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/ruins/boss_moonwatch/combat/foreground_frame.png",
+      "state": "approved_baseline",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/ruins/boss_moonwatch/combat/mid_props.png",
+      "state": "approved_baseline",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/ruins/boss_moonwatch/map/background.png",
+      "state": "approved_baseline",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/ruins/boss_moonwatch/map/flagstones.png",
+      "state": "approved_baseline",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/ruins/boss_moonwatch/map/foreground.png",
+      "state": "approved_baseline",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/ruins/boss_ossuary_well/combat/far_wall.png",
+      "state": "approved_baseline",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/ruins/boss_ossuary_well/combat/floor_strip.png",
+      "state": "approved_baseline",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/ruins/boss_ossuary_well/combat/foreground_frame.png",
+      "state": "approved_baseline",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/ruins/boss_ossuary_well/combat/mid_props.png",
+      "state": "approved_baseline",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/ruins/boss_ossuary_well/map/background.png",
+      "state": "approved_baseline",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/ruins/boss_ossuary_well/map/flagstones.png",
+      "state": "approved_baseline",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/ruins/boss_ossuary_well/map/foreground.png",
+      "state": "approved_baseline",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/ruins/prologue_ruin/combat/far_wall.png",
+      "state": "approved_baseline",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/ruins/prologue_ruin/combat/floor_strip.png",
+      "state": "approved_baseline",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/ruins/prologue_ruin/combat/foreground_frame.png",
+      "state": "approved_baseline",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/ruins/prologue_ruin/combat/mid_props.png",
+      "state": "approved_baseline",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/ruins/prologue_ruin/map/background.png",
+      "state": "approved_baseline",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/ruins/prologue_ruin/map/flagstones.png",
+      "state": "approved_baseline",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/ruins/prologue_ruin/map/foreground.png",
+      "state": "approved_baseline",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/ruins/ruins-tiles.png",
+      "state": "approved_baseline",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/ruins/ruins_corridor/combat/far_wall.png",
+      "state": "approved_baseline",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/ruins/ruins_corridor/combat/floor_strip.png",
+      "state": "approved_baseline",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/ruins/ruins_corridor/combat/foreground_frame.png",
+      "state": "approved_baseline",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/ruins/ruins_corridor/combat/mid_props.png",
+      "state": "approved_baseline",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/ruins/ruins_corridor/map/background.png",
+      "state": "approved_baseline",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/ruins/ruins_corridor/map/flagstones.png",
+      "state": "approved_baseline",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/ruins/ruins_corridor/map/foreground.png",
+      "state": "approved_baseline",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/ruins/ruins_shrine/combat/far_wall.png",
+      "state": "approved_baseline",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/ruins/ruins_shrine/combat/floor_strip.png",
+      "state": "approved_baseline",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/ruins/ruins_shrine/combat/foreground_frame.png",
+      "state": "approved_baseline",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/ruins/ruins_shrine/combat/mid_props.png",
+      "state": "approved_baseline",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/ruins/ruins_shrine/map/background.png",
+      "state": "approved_baseline",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/ruins/ruins_shrine/map/flagstones.png",
+      "state": "approved_baseline",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/ruins/ruins_shrine/map/foreground.png",
+      "state": "approved_baseline",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/ruins_hall/map/background.png",
+      "state": "approved_baseline",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/ruins_hall/map/flagstones.png",
+      "state": "approved_baseline",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/ruins_hall/map/foreground.png",
+      "state": "approved_baseline",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/ruins_hall/combat/far_wall.png",
+      "state": "approved_baseline",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/ruins_hall/combat/mid_props.png",
+      "state": "approved_baseline",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/ruins_hall/combat/floor_strip.png",
+      "state": "approved_baseline",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/ruins_hall/combat/foreground_frame.png",
+      "state": "approved_baseline",
+      "source": null,
+      "status": null
+    },
+    {
+      "path": "game/assets/art/slice/knight_map.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/slice/knight_map.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/slice/knight_combat_idle.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/slice/anims/knight_combat_idle.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/slice/knight_doll/legs.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/slice/sprites/knight_doll_legs.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/slice/knight_doll/torso.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/slice/sprites/knight_doll_torso.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/slice/knight_doll/arm.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/slice/sprites/knight_doll_arm.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/slice/knight_doll/head.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/slice/sprites/knight_doll_head.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/slice/knight_doll/shield.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/slice/sprites/knight_doll_shield.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/slice/knight_doll/sword.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/slice/sprites/knight_doll_sword.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/slice/ruins_tiles.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/slice/ruins_tiles.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/slice/ruins_fallen_column.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/slice/sprites/ruins_fallen_column.png",
+      "status": null
+    },
+    {
+      "path": "docs/planning/phases/evidence/P6_ART00_room_a.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/slice/scenes/ruins_room_a.png",
+      "status": null
+    },
+    {
+      "path": "docs/planning/phases/evidence/P6_ART00_room_b.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/slice/scenes/ruins_room_b.png",
+      "status": null
+    },
+    {
+      "path": "docs/planning/phases/evidence/P6_ART00_room_c.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/slice/scenes/ruins_room_c.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/slice/backdrop_ruins_hall.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/slice/scenes/ruins_backdrop_hall.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/slice/backdrop_ruins_hall/far_wall.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/slice/scenes/ruins_backdrop_hall/far_wall.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/slice/backdrop_ruins_hall/mid_props.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/slice/scenes/ruins_backdrop_hall/mid_props.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/slice/backdrop_ruins_hall/floor_strip.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/slice/scenes/ruins_backdrop_hall/floor_strip.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/slice/backdrop_ruins_hall/foreground_frame.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/slice/scenes/ruins_backdrop_hall/foreground_frame.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/slice/portrait_knight_steady.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/slice/sprites/knight_portrait_steady.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/frontend/logo.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/frontend/scenes/logo.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/frontend/logo/glow.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/frontend/scenes/logo/glow.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/frontend/logo/emblem.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/frontend/scenes/logo/emblem.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/frontend/logo/title.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/frontend/scenes/logo/title.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/frontend/logo/dust.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/frontend/scenes/logo/dust.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/frontend/logo_icon.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/frontend/sprites/logo_icon.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/frontend/title/sky.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/frontend/scenes/title_key_art/sky.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/frontend/title/shards.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/frontend/scenes/title_key_art/shards.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/frontend/title/aeloria.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/frontend/scenes/title_key_art/aeloria.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/frontend/title/cliff.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/frontend/scenes/title_key_art/cliff.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/frontend/title/sea.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/frontend/anims/title_sea.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/frontend/title/dust.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/frontend/anims/title_dust.png",
+      "status": null
+    },
+    {
+      "path": "docs/planning/phases/evidence/P6_ART07_title_key_art.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/frontend/scenes/title_key_art.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/frontend/loading/ruins.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/frontend/scenes/loading_ruins.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/frontend/loading/tidecaves.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/frontend/scenes/loading_tidecaves.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/frontend/loading/sanctuary.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/frontend/scenes/loading_sanctuary.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/frontend/loading/vial_over.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/frontend/sprites/loading_vial_over.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/frontend/loading/vial_under.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/frontend/sprites/loading_vial_under.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/frontend/loading/vial_fill.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/frontend/sprites/loading_vial_fill.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/frontend/ui/panel.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/frontend/anims/ui_panel.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/frontend/ui/button.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/frontend/anims/ui_button.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/frontend/ui/tab.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/frontend/anims/ui_tab.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/frontend/ui/tooltip.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/frontend/anims/ui_tooltip.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/frontend/ui/dialog.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/frontend/anims/ui_dialog.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/frontend/ui/list_row.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/frontend/anims/ui_list_row.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/frontend/ui/focus_frame.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/frontend/anims/ui_focus_frame.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/frontend/ui/slider_track.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/frontend/anims/ui_slider_track.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/frontend/ui/slider_fill.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/frontend/anims/ui_slider_fill.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/frontend/ui/slider_grabber.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/frontend/anims/ui_slider_grabber.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/frontend/ui/selector_left.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/frontend/anims/ui_selector_left.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/frontend/ui/selector_right.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/frontend/anims/ui_selector_right.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/frontend/ui/toggle_off.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/frontend/anims/ui_toggle_off.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/frontend/ui/toggle_on.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/frontend/anims/ui_toggle_on.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/frontend/ui/cursor.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/frontend/anims/ui_cursor.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/frontend/ui/status_icons.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/frontend/anims/ui_status_icons.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/frontend/ui/status_icons_cb.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/frontend/anims/ui_status_icons_cb.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/frontend/ui/rarity.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/frontend/anims/ui_rarity.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/characters/awakened_map.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/awakened_map.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/characters/julian_map.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/julian_map.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/characters/alice_map.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/alice_map.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/characters/knight_map.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/knight_map.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/characters/knight_r1_map.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/knight_r1_map.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/characters/knight_r2_map.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/knight_r2_map.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/characters/rogue_map.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/rogue_map.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/characters/rogue_r1_map.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/rogue_r1_map.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/characters/rogue_r2_map.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/rogue_r2_map.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/characters/barber_map.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/barber_map.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/characters/barber_r1_map.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/barber_r1_map.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/characters/barber_r2_map.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/barber_r2_map.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/characters/dustreader_map.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/dustreader_map.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/characters/dustreader_r1_map.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/dustreader_r1_map.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/characters/dustreader_r2_map.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/dustreader_r2_map.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/characters/priestess_map.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/priestess_map.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/characters/priestess_r1_map.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/priestess_r1_map.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/characters/priestess_r2_map.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/priestess_r2_map.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/characters/merchant_map.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/merchant_map.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/characters/old_woman_map.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/old_woman_map.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/characters/child_map.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/child_map.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/characters/corwin_map.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/anims/corwin_map.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/characters/marta_map.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/anims/marta_map.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/characters/ines_map.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/anims/ines_map.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/characters/odo_map.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/anims/odo_map.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/characters/pell_map.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/anims/pell_map.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/characters/awakened_wake.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/anims/awakened_wake.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/characters/awakened_rig.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/anims/awakened_rig.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/characters/julian_rig.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/anims/julian_rig.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/characters/alice_rig.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/anims/alice_rig.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/characters/knight_rig.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/anims/knight_rig.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/characters/knight_r1_rig.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/anims/knight_r1_rig.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/characters/knight_r2_rig.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/anims/knight_r2_rig.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/characters/rogue_rig.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/anims/rogue_rig.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/characters/rogue_r1_rig.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/anims/rogue_r1_rig.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/characters/rogue_r2_rig.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/anims/rogue_r2_rig.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/characters/barber_rig.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/anims/barber_rig.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/characters/barber_r1_rig.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/anims/barber_r1_rig.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/characters/barber_r2_rig.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/anims/barber_r2_rig.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/characters/dustreader_rig.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/anims/dustreader_rig.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/characters/dustreader_r1_rig.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/anims/dustreader_r1_rig.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/characters/dustreader_r2_rig.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/anims/dustreader_r2_rig.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/characters/priestess_rig.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/anims/priestess_rig.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/characters/priestess_r1_rig.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/anims/priestess_r1_rig.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/characters/priestess_r2_rig.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/anims/priestess_r2_rig.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/portraits/awakened.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/anims/awakened_portraits.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/portraits/julian.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/anims/julian_portraits.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/portraits/alice.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/anims/alice_portraits.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/portraits/knight.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/anims/knight_portraits.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/portraits/knight_r1.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/anims/knight_r1_portraits.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/portraits/knight_r2.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/anims/knight_r2_portraits.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/portraits/rogue.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/anims/rogue_portraits.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/portraits/rogue_r1.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/anims/rogue_r1_portraits.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/portraits/rogue_r2.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/anims/rogue_r2_portraits.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/portraits/barber.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/anims/barber_portraits.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/portraits/barber_r1.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/anims/barber_r1_portraits.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/portraits/barber_r2.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/anims/barber_r2_portraits.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/portraits/dustreader.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/anims/dustreader_portraits.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/portraits/dustreader_r1.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/anims/dustreader_r1_portraits.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/portraits/dustreader_r2.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/anims/dustreader_r2_portraits.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/portraits/priestess.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/anims/priestess_portraits.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/portraits/priestess_r1.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/anims/priestess_r1_portraits.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/portraits/priestess_r2.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/anims/priestess_r2_portraits.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/portraits/merchant.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/characters/anims/merchant_portraits.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/tiles/cliff_tiles.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/cliff_tiles.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/tiles/ruins_tiles.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/ruins_tiles.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/tiles/tidecaves_tiles.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/tidecaves_tiles.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/tiles/sanctuary_tiles.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/sanctuary_tiles.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/overlays/cracks.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/anims/overlay_cracks.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/overlays/rubble.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/anims/overlay_rubble.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/overlays/roots.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/anims/overlay_roots.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/overlays/tide.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/anims/overlay_tide.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/overlays/soot.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/anims/overlay_soot.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/props/ember_pile.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/anims/prop_ember_pile.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/props/fallen_altar.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/anims/prop_fallen_altar.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/props/chest.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/anims/prop_chest.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/props/trapdoor.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/anims/prop_trapdoor.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/props/cart.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/anims/prop_cart.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/props/carved_rock.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/anims/prop_carved_rock.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/props/sign.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/anims/prop_sign.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/props/fireplace.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/anims/prop_fireplace.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/props/table_broken.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/anims/prop_table_broken.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/props/chair.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/anims/prop_chair.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/props/long_table.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/anims/prop_long_table.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/props/bed.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/anims/prop_bed.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/props/bookshelf.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/anims/prop_bookshelf.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/props/portrait.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/anims/prop_portrait.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/props/carpet.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/anims/prop_carpet.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/props/candelabra.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/anims/prop_candelabra.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/props/hanging_lamp.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/anims/prop_hanging_lamp.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/props/strongbox.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/anims/prop_strongbox.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/props/door_wood.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/anims/prop_door_wood.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/props/stairs.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/anims/prop_stairs.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/props/window.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/anims/prop_window.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/props/fallen_column.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/anims/prop_fallen_column.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/props/crystal_cluster.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/anims/prop_crystal_cluster.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/props/bone_pile.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/anims/prop_bone_pile.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/props/stele.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/anims/prop_stele.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/props/root_bed.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/anims/prop_root_bed.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/props/urn.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/anims/prop_urn.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/props/well.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/anims/prop_well.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/props/barnacle_rock.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/anims/prop_barnacle_rock.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/props/tide_pool.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/anims/prop_tide_pool.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/props/rotten_boat.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/anims/prop_rotten_boat.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/props/net.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/anims/prop_net.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/props/shell_heap.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/anims/prop_shell_heap.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/props/driftwood.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/anims/prop_driftwood.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/props/coral_shard.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/anims/prop_coral_shard.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/props/market_stall.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/anims/prop_market_stall.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/props/barrel.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/anims/prop_barrel.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/props/crate.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/anims/prop_crate.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/props/bench.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/anims/prop_bench.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/props/counter.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/anims/prop_counter.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/props/notice_board.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/anims/prop_notice_board.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/props/candle_rack.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/anims/prop_candle_rack.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/props/lantern_post.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/anims/prop_lantern_post.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/props/memorial_stone.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/anims/prop_memorial_stone.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/props/sack.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/anims/prop_sack.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/props/recruit_table.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/anims/prop_recruit_table.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/light/lantern.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/sprites/light_lantern.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/light/torch.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/sprites/light_torch.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/light/shaft.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/sprites/light_shaft.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/light/dust_glow.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/sprites/light_dust_glow.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/fog/fog_low.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/sprites/fog_low.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/environment/fog/fog_high.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/sprites/fog_high.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/backdrops/prologue_ruin.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/backdrop_prologue_ruin.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/backdrops/prologue_ruin/far_wall.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/backdrop_prologue_ruin/far_wall.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/backdrops/prologue_ruin/mid_props.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/backdrop_prologue_ruin/mid_props.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/backdrops/prologue_ruin/floor_strip.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/backdrop_prologue_ruin/floor_strip.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/backdrops/prologue_ruin/foreground_frame.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/backdrop_prologue_ruin/foreground_frame.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/backdrops/ruins_hall.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/backdrop_ruins_hall.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/backdrops/ruins_hall/far_wall.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/backdrop_ruins_hall/far_wall.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/backdrops/ruins_hall/mid_props.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/backdrop_ruins_hall/mid_props.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/backdrops/ruins_hall/floor_strip.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/backdrop_ruins_hall/floor_strip.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/backdrops/ruins_hall/foreground_frame.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/backdrop_ruins_hall/foreground_frame.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/backdrops/ruins_corridor.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/backdrop_ruins_corridor.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/backdrops/ruins_corridor/far_wall.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/backdrop_ruins_corridor/far_wall.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/backdrops/ruins_corridor/mid_props.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/backdrop_ruins_corridor/mid_props.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/backdrops/ruins_corridor/floor_strip.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/backdrop_ruins_corridor/floor_strip.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/backdrops/ruins_corridor/foreground_frame.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/backdrop_ruins_corridor/foreground_frame.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/backdrops/ruins_shrine.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/backdrop_ruins_shrine.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/backdrops/ruins_shrine/far_wall.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/backdrop_ruins_shrine/far_wall.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/backdrops/ruins_shrine/mid_props.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/backdrop_ruins_shrine/mid_props.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/backdrops/ruins_shrine/floor_strip.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/backdrop_ruins_shrine/floor_strip.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/backdrops/ruins_shrine/foreground_frame.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/backdrop_ruins_shrine/foreground_frame.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/backdrops/tidecaves_tunnel.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/backdrop_tidecaves_tunnel.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/backdrops/tidecaves_tunnel/far_wall.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/backdrop_tidecaves_tunnel/far_wall.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/backdrops/tidecaves_tunnel/mid_props.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/backdrop_tidecaves_tunnel/mid_props.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/backdrops/tidecaves_tunnel/floor_strip.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/backdrop_tidecaves_tunnel/floor_strip.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/backdrops/tidecaves_tunnel/foreground_frame.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/backdrop_tidecaves_tunnel/foreground_frame.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/backdrops/tidecaves_pool.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/backdrop_tidecaves_pool.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/backdrops/tidecaves_pool/far_wall.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/backdrop_tidecaves_pool/far_wall.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/backdrops/tidecaves_pool/mid_props.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/backdrop_tidecaves_pool/mid_props.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/backdrops/tidecaves_pool/floor_strip.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/backdrop_tidecaves_pool/floor_strip.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/backdrops/tidecaves_pool/foreground_frame.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/backdrop_tidecaves_pool/foreground_frame.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/backdrops/tidecaves_grotto.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/backdrop_tidecaves_grotto.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/backdrops/tidecaves_grotto/far_wall.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/backdrop_tidecaves_grotto/far_wall.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/backdrops/tidecaves_grotto/mid_props.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/backdrop_tidecaves_grotto/mid_props.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/backdrops/tidecaves_grotto/floor_strip.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/backdrop_tidecaves_grotto/floor_strip.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/backdrops/tidecaves_grotto/foreground_frame.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/backdrop_tidecaves_grotto/foreground_frame.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/backdrops/boss_ossuary_well.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/backdrop_boss_ossuary_well.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/backdrops/boss_ossuary_well/far_wall.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/backdrop_boss_ossuary_well/far_wall.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/backdrops/boss_ossuary_well/mid_props.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/backdrop_boss_ossuary_well/mid_props.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/backdrops/boss_ossuary_well/floor_strip.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/backdrop_boss_ossuary_well/floor_strip.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/backdrops/boss_ossuary_well/foreground_frame.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/backdrop_boss_ossuary_well/foreground_frame.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/backdrops/boss_moonwatch.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/backdrop_boss_moonwatch.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/backdrops/boss_moonwatch/far_wall.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/backdrop_boss_moonwatch/far_wall.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/backdrops/boss_moonwatch/mid_props.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/backdrop_boss_moonwatch/mid_props.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/backdrops/boss_moonwatch/floor_strip.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/backdrop_boss_moonwatch/floor_strip.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/backdrops/boss_moonwatch/foreground_frame.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/backdrop_boss_moonwatch/foreground_frame.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/backdrops/boss_tide_matriarch.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/backdrop_boss_tide_matriarch.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/backdrops/boss_tide_matriarch/far_wall.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/backdrop_boss_tide_matriarch/far_wall.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/backdrops/boss_tide_matriarch/mid_props.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/backdrop_boss_tide_matriarch/mid_props.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/backdrops/boss_tide_matriarch/floor_strip.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/backdrop_boss_tide_matriarch/floor_strip.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/backdrops/boss_tide_matriarch/foreground_frame.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/backdrop_boss_tide_matriarch/foreground_frame.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/backdrops/boss_tidewarden_grotto.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/backdrop_boss_tidewarden_grotto.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/backdrops/boss_tidewarden_grotto/far_wall.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/backdrop_boss_tidewarden_grotto/far_wall.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/backdrops/boss_tidewarden_grotto/mid_props.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/backdrop_boss_tidewarden_grotto/mid_props.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/backdrops/boss_tidewarden_grotto/floor_strip.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/backdrop_boss_tidewarden_grotto/floor_strip.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/backdrops/boss_tidewarden_grotto/foreground_frame.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/backdrop_boss_tidewarden_grotto/foreground_frame.png",
+      "status": null
+    },
+    {
+      "path": "docs/planning/phases/evidence/P6_ART01_room_cliff_a.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/cliff_room_a.png",
+      "status": null
+    },
+    {
+      "path": "docs/planning/phases/evidence/P6_ART01_room_cliff_b.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/cliff_room_b.png",
+      "status": null
+    },
+    {
+      "path": "docs/planning/phases/evidence/P6_ART01_room_cliff_c.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/cliff_room_c.png",
+      "status": null
+    },
+    {
+      "path": "docs/planning/phases/evidence/P6_ART01_room_ruins_a.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/ruins_room_a.png",
+      "status": null
+    },
+    {
+      "path": "docs/planning/phases/evidence/P6_ART01_room_ruins_b.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/ruins_room_b.png",
+      "status": null
+    },
+    {
+      "path": "docs/planning/phases/evidence/P6_ART01_room_ruins_c.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/ruins_room_c.png",
+      "status": null
+    },
+    {
+      "path": "docs/planning/phases/evidence/P6_ART01_room_tidecaves_a.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/tidecaves_room_a.png",
+      "status": null
+    },
+    {
+      "path": "docs/planning/phases/evidence/P6_ART01_room_tidecaves_b.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/tidecaves_room_b.png",
+      "status": null
+    },
+    {
+      "path": "docs/planning/phases/evidence/P6_ART01_room_tidecaves_c.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/tidecaves_room_c.png",
+      "status": null
+    },
+    {
+      "path": "docs/planning/phases/evidence/P6_ART01_room_sanctuary_a.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/sanctuary_room_a.png",
+      "status": null
+    },
+    {
+      "path": "docs/planning/phases/evidence/P6_ART01_room_sanctuary_b.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/sanctuary_room_b.png",
+      "status": null
+    },
+    {
+      "path": "docs/planning/phases/evidence/P6_ART01_room_sanctuary_c.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/environment/scenes/sanctuary_room_c.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/skills/skill_icons.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/skills/anims/skill_icons.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/skills/skill_vfx_hit.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/skills/anims/skill_vfx_hit.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/skills/skill_vfx_heal.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/skills/anims/skill_vfx_heal.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/skills/skill_vfx_buff_debuff.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/skills/anims/skill_vfx_buff_debuff.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/skills/skill_vfx_status.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/skills/anims/skill_vfx_status.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/enemies/enemy_combat.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/enemies/anims/enemy_combat.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/enemies/boss_combat.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/enemies/anims/boss_combat.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/enemies/enemy_map.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/enemies/anims/enemy_map.png",
+      "status": null
+    },
+    {
+      "path": "game/assets/art/items/item_icons.png",
+      "state": "legacy_placeholder",
+      "source": "art/build/items/anims/item_icons.png",
+      "status": null
+    }
+  ]
+}

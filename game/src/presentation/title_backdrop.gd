@@ -58,6 +58,14 @@ func _sprite(path: String, parent: Node) -> Sprite2D:
 	sprite.name = path.get_file().get_basename().capitalize().replace(" ", "")
 	sprite.centered = false
 	sprite.texture = load(ART + path)
+	if path == "logo/emblem.png":
+		var replacement := PhaseArt.texture("title", "emblem")
+		if replacement != null:
+			var slot := sprite.texture.get_size()
+			sprite.texture = replacement
+			var factor := minf(slot.x, slot.y) / replacement.get_width()
+			sprite.scale = Vector2.ONE * factor
+			sprite.position.x += (slot.x - replacement.get_width() * factor) / 2.0
 	parent.add_child(sprite)
 	return sprite
 

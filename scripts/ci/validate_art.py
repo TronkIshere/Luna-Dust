@@ -191,6 +191,9 @@ def main(argv):
     for path, code, msg in errors:
         print('ERROR %s [%s] %s' % (path, code, msg))
     print('art assets: %d checked, %d errors' % (checked, len(errors)))
+    with io.open(os.path.join(root, 'art', 'assets.json'), encoding='utf-8') as handle:
+        assets = json.load(handle)['assets']
+    print('art placeholders: %d flagged' % sum(asset.get('placeholder') is True for asset in assets))
     return 1 if errors else 0
 
 

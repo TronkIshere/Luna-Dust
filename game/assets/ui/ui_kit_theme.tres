@@ -1,8 +1,8 @@
 [gd_resource type="Theme" load_steps=45 format=3]
 
-[ext_resource type="Texture2D" path="res://assets/art/frontend/ui/panel.png" id="1_panel"]
-[ext_resource type="Texture2D" path="res://assets/art/frontend/ui/button.png" id="2_button"]
-[ext_resource type="Texture2D" path="res://assets/art/frontend/ui/tab.png" id="3_tab"]
+[ext_resource type="Texture2D" path="res://assets/art/phase65/controls/panel.png" id="1_panel"]
+[ext_resource type="Texture2D" path="res://assets/art/phase65/controls/button.png" id="2_button"]
+[ext_resource type="Texture2D" path="res://assets/art/phase65/controls/tab.png" id="3_tab"]
 [ext_resource type="Texture2D" path="res://assets/art/frontend/ui/tooltip.png" id="4_tooltip"]
 [ext_resource type="Texture2D" path="res://assets/art/frontend/ui/dialog.png" id="5_dialog"]
 [ext_resource type="Texture2D" path="res://assets/art/frontend/ui/list_row.png" id="6_list_row"]

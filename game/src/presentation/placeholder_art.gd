@@ -13,6 +13,10 @@ const KIT_SHEETS := "res://assets/art/environment/tiles/"
 const PROPS := "res://assets/art/environment/props/"
 const OVERLAYS := "res://assets/art/environment/overlays/"
 const PROP_STATES := ["intact", "damaged", "broken"]  # #107 prop sheet frame order
+const PHASE_PROPS := {
+	"fallen_column": "column", "barnacle_rock": "wet_rock", "root_bed": "root_mound",
+	"notice_board": "contracts", "barrel": "barrel", "bench": "bench",
+}
 const RIG_READY_FRAME := 2  # #293 rig frame order: idle_0, idle_1, ready, ...
 # sheet frame order: combat idle_0, idle_1, attack, hit, death; map idle_0, idle_1, step, lunge
 const COMBAT_ANIMS := {"idle": [0, 1], "attack": [2], "hit": [3], "death": [4], "stress": [3]}
@@ -20,6 +24,7 @@ const MAP_ANIMS := {"idle": [0, 1], "attack": [3]}
 
 static var _maps := {}
 static var _frames := {}
+static var _replacement_props: Dictionary[String, Texture2D] = {}
 
 
 static func skill_ids() -> Array:
@@ -115,6 +120,11 @@ static func kit_cell(kit: String, frame_name: String) -> Vector2i:
 ## A TileSet with one atlas tile per frame of the kit sheet (source 0). Default material: Light2D reaches it (D-53).
 static func kit_tiles(kit: String) -> TileSet:
 	var size := tile_size(kit)
+	var replacement := PhaseArt.texture("tiles", kit)
+	if replacement != null:
+		return RuinsArt.tile_set(size.x, replacement)
+	if kit == "ruins":
+		return RuinsArt.tile_set(size.x)
 	var atlas := TileSetAtlasSource.new()
 	atlas.texture = load(KIT_SHEETS + kit + "_tiles.png")
 	atlas.texture_region_size = size
@@ -132,7 +142,23 @@ static func prop_texture(prop: String, state: String) -> Texture2D:
 	if not ResourceLoader.exists(path) or state not in PROP_STATES:
 		return null
 	var sheet: Texture2D = load(path)
-	return _cell(sheet, PROP_STATES.find(state), Vector2i(sheet.get_width() / PROP_STATES.size(), sheet.get_height()))
+	var size := Vector2i(sheet.get_width() / PROP_STATES.size(), sheet.get_height())
+	var key := prop + "/" + state
+	if _replacement_props.has(key):
+		return _replacement_props[key]
+	var replacement := PhaseArt.texture("prop_states", key)
+	if replacement == null and state == "intact" and PHASE_PROPS.has(prop):
+		replacement = PhaseArt.texture("props", PHASE_PROPS[prop])
+	if replacement != null:
+		var image := replacement.get_image()
+		var factor := minf(float(size.x) / image.get_width(), float(size.y) / image.get_height())
+		var render_size := Vector2i((Vector2(image.get_size()) * factor).round())
+		image.resize(render_size.x, render_size.y, Image.INTERPOLATE_NEAREST)
+		var box := Image.create_empty(size.x, size.y, false, Image.FORMAT_RGBA8)
+		box.blit_rect(image, Rect2i(Vector2i.ZERO, render_size), (size - render_size) / 2)
+		_replacement_props[key] = ImageTexture.create_from_image(box)
+		return _replacement_props[key]
+	return _cell(sheet, PROP_STATES.find(state), size)
 
 
 ## One square cell of a damage overlay set (cracks, rubble, roots, tide, soot), or null.

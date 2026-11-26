@@ -1,0 +1,1349 @@
+{
+  "enemies": {
+    "repeater": {
+      "combat": {
+        "atlas": "enemies/repeater_combat.png",
+        "cell": [
+          128,
+          160
+        ],
+        "animations": {
+          "idle": [
+            0
+          ],
+          "attack": [
+            1,
+            2
+          ],
+          "hit": [
+            3
+          ],
+          "death": [
+            3
+          ],
+          "ready": [
+            0
+          ]
+        },
+        "normal": "enemies/repeater_combat_normal.png"
+      },
+      "map": {
+        "atlas": "enemies/repeater_map.png",
+        "cell": [
+          32,
+          48
+        ],
+        "animations": {
+          "idle": [
+            0
+          ]
+        }
+      }
+    },
+    "dust_root": {
+      "combat": {
+        "atlas": "enemies/dust_root_combat.png",
+        "cell": [
+          128,
+          160
+        ],
+        "animations": {
+          "idle": [
+            0
+          ],
+          "attack": [
+            1,
+            2
+          ],
+          "hit": [
+            3
+          ],
+          "death": [
+            3
+          ],
+          "ready": [
+            0
+          ]
+        },
+        "normal": "enemies/dust_root_combat_normal.png"
+      },
+      "map": {
+        "atlas": "enemies/dust_root_map.png",
+        "cell": [
+          32,
+          48
+        ],
+        "animations": {
+          "idle": [
+            0
+          ]
+        }
+      }
+    },
+    "lamp_keeper": {
+      "combat": {
+        "atlas": "enemies/lamp_keeper_combat.png",
+        "cell": [
+          128,
+          160
+        ],
+        "animations": {
+          "idle": [
+            0
+          ],
+          "attack": [
+            1,
+            2
+          ],
+          "hit": [
+            3
+          ],
+          "death": [
+            3
+          ],
+          "ready": [
+            0
+          ]
+        },
+        "normal": "enemies/lamp_keeper_combat_normal.png"
+      },
+      "map": {
+        "atlas": "enemies/lamp_keeper_map.png",
+        "cell": [
+          32,
+          48
+        ],
+        "animations": {
+          "idle": [
+            0
+          ]
+        }
+      }
+    },
+    "crystal_sentinel": {
+      "combat": {
+        "atlas": "enemies/crystal_sentinel_combat.png",
+        "cell": [
+          128,
+          160
+        ],
+        "animations": {
+          "idle": [
+            0
+          ],
+          "attack": [
+            1,
+            2
+          ],
+          "hit": [
+            3
+          ],
+          "death": [
+            3
+          ],
+          "ready": [
+            0
+          ]
+        },
+        "normal": "enemies/crystal_sentinel_combat_normal.png"
+      },
+      "map": {
+        "atlas": "enemies/crystal_sentinel_map.png",
+        "cell": [
+          32,
+          48
+        ],
+        "animations": {
+          "idle": [
+            0
+          ]
+        }
+      }
+    },
+    "ossuary_hound": {
+      "combat": {
+        "atlas": "enemies/ossuary_hound_combat.png",
+        "cell": [
+          128,
+          160
+        ],
+        "animations": {
+          "idle": [
+            0
+          ],
+          "attack": [
+            1,
+            2
+          ],
+          "hit": [
+            3
+          ],
+          "death": [
+            3
+          ],
+          "ready": [
+            0
+          ]
+        },
+        "normal": "enemies/ossuary_hound_combat_normal.png"
+      },
+      "map": {
+        "atlas": "enemies/ossuary_hound_map.png",
+        "cell": [
+          32,
+          48
+        ],
+        "animations": {
+          "idle": [
+            0
+          ]
+        }
+      }
+    },
+    "tide_eye": {
+      "combat": {
+        "atlas": "enemies/tide_eye_combat.png",
+        "cell": [
+          128,
+          160
+        ],
+        "animations": {
+          "idle": [
+            0
+          ],
+          "attack": [
+            1,
+            2
+          ],
+          "hit": [
+            3
+          ],
+          "death": [
+            3
+          ],
+          "ready": [
+            0
+          ]
+        },
+        "normal": "enemies/tide_eye_combat_normal.png"
+      },
+      "map": {
+        "atlas": "enemies/tide_eye_map.png",
+        "cell": [
+          32,
+          48
+        ],
+        "animations": {
+          "idle": [
+            0
+          ]
+        }
+      }
+    },
+    "maddened_merfolk": {
+      "combat": {
+        "atlas": "enemies/maddened_merfolk_combat.png",
+        "cell": [
+          128,
+          160
+        ],
+        "animations": {
+          "idle": [
+            0
+          ],
+          "attack": [
+            1,
+            2
+          ],
+          "hit": [
+            3
+          ],
+          "death": [
+            3
+          ],
+          "ready": [
+            0
+          ]
+        },
+        "normal": "enemies/maddened_merfolk_combat_normal.png"
+      },
+      "map": {
+        "atlas": "enemies/maddened_merfolk_map.png",
+        "cell": [
+          32,
+          48
+        ],
+        "animations": {
+          "idle": [
+            0
+          ]
+        }
+      }
+    },
+    "shellback": {
+      "combat": {
+        "atlas": "enemies/shellback_combat.png",
+        "cell": [
+          128,
+          160
+        ],
+        "animations": {
+          "idle": [
+            0
+          ],
+          "attack": [
+            1,
+            2
+          ],
+          "hit": [
+            3
+          ],
+          "death": [
+            3
+          ],
+          "ready": [
+            0
+          ]
+        },
+        "normal": "enemies/shellback_combat_normal.png"
+      },
+      "map": {
+        "atlas": "enemies/shellback_map.png",
+        "cell": [
+          32,
+          48
+        ],
+        "animations": {
+          "idle": [
+            0
+          ]
+        }
+      }
+    },
+    "dust_drowned_miner": {
+      "combat": {
+        "atlas": "enemies/dust_drowned_miner_combat.png",
+        "cell": [
+          128,
+          160
+        ],
+        "animations": {
+          "idle": [
+            0
+          ],
+          "attack": [
+            1,
+            2
+          ],
+          "hit": [
+            3
+          ],
+          "death": [
+            3
+          ],
+          "ready": [
+            0
+          ]
+        },
+        "normal": "enemies/dust_drowned_miner_combat_normal.png"
+      },
+      "map": {
+        "atlas": "enemies/dust_drowned_miner_map.png",
+        "cell": [
+          32,
+          48
+        ],
+        "animations": {
+          "idle": [
+            0
+          ]
+        }
+      }
+    },
+    "tide_caller": {
+      "combat": {
+        "atlas": "enemies/tide_caller_combat.png",
+        "cell": [
+          128,
+          160
+        ],
+        "animations": {
+          "idle": [
+            0
+          ],
+          "attack": [
+            1,
+            2
+          ],
+          "hit": [
+            3
+          ],
+          "death": [
+            3
+          ],
+          "ready": [
+            0
+          ]
+        },
+        "normal": "enemies/tide_caller_combat_normal.png"
+      },
+      "map": {
+        "atlas": "enemies/tide_caller_map.png",
+        "cell": [
+          32,
+          48
+        ],
+        "animations": {
+          "idle": [
+            0
+          ]
+        }
+      }
+    },
+    "root_mother": {
+      "combat": {
+        "atlas": "enemies/root_mother_combat.png",
+        "cell": [
+          160,
+          208
+        ],
+        "animations": {
+          "idle": [
+            0
+          ],
+          "attack": [
+            1,
+            2
+          ],
+          "hit": [
+            3
+          ],
+          "idle_phase_2": [
+            4
+          ],
+          "phase_change": [
+            4
+          ],
+          "death": [
+            5
+          ]
+        },
+        "normal": "enemies/root_mother_combat_normal.png"
+      },
+      "map": {
+        "atlas": "enemies/root_mother_marker.png",
+        "cell": [
+          32,
+          48
+        ],
+        "animations": {
+          "idle": [
+            0
+          ]
+        }
+      }
+    },
+    "moonwatch_beast": {
+      "combat": {
+        "atlas": "enemies/moonwatch_beast_combat.png",
+        "cell": [
+          160,
+          208
+        ],
+        "animations": {
+          "idle": [
+            0
+          ],
+          "attack": [
+            1,
+            2
+          ],
+          "hit": [
+            3
+          ],
+          "idle_phase_2": [
+            4
+          ],
+          "phase_change": [
+            4
+          ],
+          "death": [
+            5
+          ]
+        },
+        "normal": "enemies/moonwatch_beast_combat_normal.png"
+      },
+      "map": {
+        "atlas": "enemies/moonwatch_beast_marker.png",
+        "cell": [
+          32,
+          48
+        ],
+        "animations": {
+          "idle": [
+            0
+          ]
+        }
+      }
+    },
+    "tide_eye_matriarch": {
+      "combat": {
+        "atlas": "enemies/tide_eye_matriarch_combat.png",
+        "cell": [
+          160,
+          208
+        ],
+        "animations": {
+          "idle": [
+            0
+          ],
+          "attack": [
+            1,
+            2
+          ],
+          "hit": [
+            3
+          ],
+          "idle_phase_2": [
+            4
+          ],
+          "phase_change": [
+            4
+          ],
+          "death": [
+            5
+          ]
+        },
+        "normal": "enemies/tide_eye_matriarch_combat_normal.png"
+      },
+      "map": {
+        "atlas": "enemies/tide_eye_matriarch_marker.png",
+        "cell": [
+          32,
+          48
+        ],
+        "animations": {
+          "idle": [
+            0
+          ]
+        }
+      }
+    },
+    "tidewarden": {
+      "combat": {
+        "atlas": "enemies/tidewarden_combat.png",
+        "cell": [
+          160,
+          208
+        ],
+        "animations": {
+          "idle": [
+            0
+          ],
+          "attack": [
+            1,
+            2
+          ],
+          "hit": [
+            3
+          ],
+          "idle_phase_2": [
+            4
+          ],
+          "phase_change": [
+            4
+          ],
+          "death": [
+            5
+          ]
+        },
+        "normal": "enemies/tidewarden_combat_normal.png"
+      },
+      "map": {
+        "atlas": "enemies/tidewarden_marker.png",
+        "cell": [
+          32,
+          48
+        ],
+        "animations": {
+          "idle": [
+            0
+          ]
+        }
+      }
+    }
+  },
+  "party": {
+    "rogue": {
+      "combat": {
+        "atlas": "party/rogue_combat.png",
+        "cell": [
+          128,
+          160
+        ],
+        "animations": {
+          "idle": [
+            0
+          ],
+          "attack": [
+            1,
+            2
+          ],
+          "hit": [
+            3
+          ],
+          "death": [
+            3
+          ],
+          "ready": [
+            0
+          ]
+        },
+        "normal": "party/rogue_combat_normal.png"
+      },
+      "map": {
+        "atlas": "party/rogue_map.png",
+        "cell": [
+          32,
+          48
+        ],
+        "animations": {
+          "idle": [
+            0
+          ]
+        }
+      }
+    },
+    "barber": {
+      "combat": {
+        "atlas": "party/barber_combat.png",
+        "cell": [
+          128,
+          160
+        ],
+        "animations": {
+          "idle": [
+            0
+          ],
+          "attack": [
+            1,
+            2
+          ],
+          "hit": [
+            3
+          ],
+          "death": [
+            3
+          ],
+          "ready": [
+            0
+          ]
+        },
+        "normal": "party/barber_combat_normal.png"
+      },
+      "map": {
+        "atlas": "party/barber_map.png",
+        "cell": [
+          32,
+          48
+        ],
+        "animations": {
+          "idle": [
+            0
+          ]
+        }
+      }
+    },
+    "dustreader": {
+      "combat": {
+        "atlas": "party/dustreader_combat.png",
+        "cell": [
+          128,
+          160
+        ],
+        "animations": {
+          "idle": [
+            0
+          ],
+          "attack": [
+            1,
+            2
+          ],
+          "hit": [
+            3
+          ],
+          "death": [
+            3
+          ],
+          "ready": [
+            0
+          ]
+        },
+        "normal": "party/dustreader_combat_normal.png"
+      },
+      "map": {
+        "atlas": "party/dustreader_map.png",
+        "cell": [
+          32,
+          48
+        ],
+        "animations": {
+          "idle": [
+            0
+          ]
+        }
+      }
+    },
+    "priestess": {
+      "combat": {
+        "atlas": "party/priestess_combat.png",
+        "cell": [
+          128,
+          160
+        ],
+        "animations": {
+          "idle": [
+            0
+          ],
+          "attack": [
+            1,
+            2
+          ],
+          "hit": [
+            3
+          ],
+          "death": [
+            3
+          ],
+          "ready": [
+            0
+          ]
+        },
+        "normal": "party/priestess_combat_normal.png"
+      },
+      "map": {
+        "atlas": "party/priestess_map.png",
+        "cell": [
+          32,
+          48
+        ],
+        "animations": {
+          "idle": [
+            0
+          ]
+        }
+      }
+    },
+    "julian": {
+      "combat": {
+        "atlas": "party/julian_combat.png",
+        "cell": [
+          128,
+          160
+        ],
+        "animations": {
+          "idle": [
+            0
+          ],
+          "attack": [
+            1,
+            2
+          ],
+          "hit": [
+            3
+          ],
+          "death": [
+            3
+          ],
+          "ready": [
+            0
+          ]
+        },
+        "normal": "party/julian_combat_normal.png"
+      },
+      "map": {
+        "atlas": "party/julian_map.png",
+        "cell": [
+          32,
+          48
+        ],
+        "animations": {
+          "idle": [
+            0
+          ]
+        }
+      }
+    },
+    "alice": {
+      "combat": {
+        "atlas": "party/alice_combat.png",
+        "cell": [
+          128,
+          160
+        ],
+        "animations": {
+          "idle": [
+            0
+          ],
+          "attack": [
+            1,
+            2
+          ],
+          "hit": [
+            3
+          ],
+          "death": [
+            3
+          ],
+          "ready": [
+            0
+          ]
+        },
+        "normal": "party/alice_combat_normal.png"
+      },
+      "map": {
+        "atlas": "party/alice_map.png",
+        "cell": [
+          32,
+          48
+        ],
+        "animations": {
+          "idle": [
+            0
+          ]
+        }
+      }
+    }
+  },
+  "portraits": {
+    "julian": "portraits/julian.png",
+    "alice": "portraits/alice.png",
+    "knight": "portraits/knight.png",
+    "awakened": "portraits/awakened.png",
+    "rogue": "portraits/rogue.png",
+    "barber": "portraits/barber.png",
+    "dustreader": "portraits/dustreader.png",
+    "priestess": "portraits/priestess.png"
+  },
+  "stages": {
+    "tidecaves_tunnel": true,
+    "tidecaves_pool": true,
+    "tidecaves_grotto": true,
+    "boss_tide_matriarch": true,
+    "boss_tidewarden_grotto": true
+  },
+  "maps": {
+    "tidecaves_tunnel": {
+      "region": "tidecaves",
+      "floor": [
+        12,
+        86,
+        264,
+        30
+      ],
+      "blocks": [],
+      "doors": {
+        "west": [
+          22,
+          99
+        ],
+        "east": [
+          266,
+          99
+        ]
+      },
+      "spawn": [
+        144,
+        101
+      ]
+    },
+    "tidecaves_pool": {
+      "region": "tidecaves",
+      "floor": [
+        12,
+        86,
+        264,
+        30
+      ],
+      "blocks": [],
+      "doors": {
+        "west": [
+          22,
+          99
+        ],
+        "east": [
+          266,
+          99
+        ]
+      },
+      "spawn": [
+        144,
+        101
+      ]
+    },
+    "tidecaves_grotto": {
+      "region": "tidecaves",
+      "floor": [
+        12,
+        86,
+        264,
+        30
+      ],
+      "blocks": [],
+      "doors": {
+        "west": [
+          22,
+          99
+        ],
+        "east": [
+          266,
+          99
+        ]
+      },
+      "spawn": [
+        144,
+        101
+      ]
+    },
+    "boss_tide_matriarch": {
+      "region": "tidecaves",
+      "floor": [
+        12,
+        86,
+        264,
+        30
+      ],
+      "blocks": [],
+      "doors": {
+        "west": [
+          22,
+          99
+        ],
+        "east": [
+          266,
+          99
+        ]
+      },
+      "spawn": [
+        144,
+        101
+      ]
+    },
+    "boss_tidewarden_grotto": {
+      "region": "tidecaves",
+      "floor": [
+        12,
+        86,
+        264,
+        30
+      ],
+      "blocks": [],
+      "doors": {
+        "west": [
+          22,
+          99
+        ],
+        "east": [
+          266,
+          99
+        ]
+      },
+      "spawn": [
+        144,
+        101
+      ]
+    },
+    "cliff_outcrop": {
+      "region": "cliff",
+      "floor": [
+        12,
+        86,
+        264,
+        30
+      ],
+      "blocks": [],
+      "doors": {
+        "west": [
+          22,
+          99
+        ],
+        "east": [
+          266,
+          99
+        ]
+      },
+      "spawn": [
+        144,
+        101
+      ]
+    },
+    "hill_road": {
+      "region": "cliff",
+      "floor": [
+        12,
+        86,
+        264,
+        30
+      ],
+      "blocks": [],
+      "doors": {
+        "west": [
+          22,
+          99
+        ],
+        "east": [
+          266,
+          99
+        ]
+      },
+      "spawn": [
+        144,
+        101
+      ]
+    },
+    "hill_foot": {
+      "region": "cliff",
+      "floor": [
+        12,
+        86,
+        264,
+        30
+      ],
+      "blocks": [],
+      "doors": {
+        "west": [
+          22,
+          99
+        ],
+        "east": [
+          266,
+          99
+        ]
+      },
+      "spawn": [
+        144,
+        101
+      ]
+    },
+    "sanctuary_street": {
+      "region": "sanctuary",
+      "floor": [
+        12,
+        86,
+        264,
+        30
+      ],
+      "blocks": [],
+      "doors": {
+        "west": [
+          22,
+          99
+        ],
+        "east": [
+          266,
+          99
+        ]
+      },
+      "spawn": [
+        144,
+        101
+      ]
+    },
+    "sanctuary_hall": {
+      "region": "sanctuary",
+      "floor": [
+        12,
+        86,
+        264,
+        30
+      ],
+      "blocks": [],
+      "doors": {
+        "west": [
+          22,
+          99
+        ],
+        "east": [
+          266,
+          99
+        ]
+      },
+      "spawn": [
+        144,
+        101
+      ]
+    }
+  },
+  "tiles": {
+    "tidecaves": "tiles/tidecaves.png",
+    "cliff": "tiles/cliff.png",
+    "sanctuary": "tiles/sanctuary.png"
+  },
+  "skills": {
+    "knight_strike": "skills/individual/knight_strike.png",
+    "knight_interpose": "skills/individual/knight_interpose.png",
+    "knight_bash": "skills/individual/knight_bash.png",
+    "knight_rally": "skills/individual/knight_rally.png",
+    "knight_brace": "skills/individual/knight_brace.png",
+    "knight_oathblade": "skills/individual/knight_oathblade.png",
+    "rogue_shiv": "skills/individual/rogue_shiv.png",
+    "rogue_backstab": "skills/individual/rogue_backstab.png",
+    "rogue_throw": "skills/individual/rogue_throw.png",
+    "rogue_fan": "skills/individual/rogue_fan.png",
+    "rogue_smoke_step": "skills/individual/rogue_smoke_step.png",
+    "rogue_mark": "skills/individual/rogue_mark.png",
+    "barber_bonesaw": "skills/individual/barber_bonesaw.png",
+    "barber_field_surgery": "skills/individual/barber_field_surgery.png",
+    "barber_tourniquet": "skills/individual/barber_tourniquet.png",
+    "barber_leech_jar": "skills/individual/barber_leech_jar.png",
+    "barber_bloodletting": "skills/individual/barber_bloodletting.png",
+    "barber_laudanum": "skills/individual/barber_laudanum.png",
+    "barber_amputate": "skills/individual/barber_amputate.png",
+    "dust_pale_bolt": "skills/individual/dust_pale_bolt.png",
+    "dust_moonsight": "skills/individual/dust_moonsight.png",
+    "dust_silver_seams": "skills/individual/dust_silver_seams.png",
+    "dust_weave_wounds": "skills/individual/dust_weave_wounds.png",
+    "dust_hush": "skills/individual/dust_hush.png",
+    "dust_unmaking": "skills/individual/dust_unmaking.png",
+    "priestess_rod_strike": "skills/individual/priestess_rod_strike.png",
+    "priestess_mending": "skills/individual/priestess_mending.png",
+    "priestess_prayer": "skills/individual/priestess_prayer.png",
+    "priestess_cleanse_dust": "skills/individual/priestess_cleanse_dust.png",
+    "priestess_vigil": "skills/individual/priestess_vigil.png",
+    "priestess_benediction": "skills/individual/priestess_benediction.png",
+    "awakened_standing_cut": "skills/individual/awakened_standing_cut.png",
+    "awakened_forward_charge": "skills/individual/awakened_forward_charge.png",
+    "awakened_defensive_stance": "skills/individual/awakened_defensive_stance.png",
+    "awakened_command": "skills/individual/awakened_command.png",
+    "julian_piercing_thrust": "skills/individual/julian_piercing_thrust.png",
+    "julian_shield_bash": "skills/individual/julian_shield_bash.png",
+    "julian_cover": "skills/individual/julian_cover.png",
+    "julian_rallying_call": "skills/individual/julian_rallying_call.png",
+    "alice_healing": "skills/individual/alice_healing.png",
+    "alice_prayer": "skills/individual/alice_prayer.png",
+    "alice_holy_rod_strike": "skills/individual/alice_holy_rod_strike.png",
+    "alice_cleanse_dust": "skills/individual/alice_cleanse_dust.png"
+  },
+  "items": {
+    "knight_longsword": "items/individual/knight_longsword.png",
+    "rogue_paired_knives": "items/individual/rogue_paired_knives.png",
+    "barber_bone_saw": "items/individual/barber_bone_saw.png",
+    "dustreader_dust_lens": "items/individual/dustreader_dust_lens.png",
+    "priestess_holy_rod": "items/individual/priestess_holy_rod.png",
+    "rusted_sword": "items/individual/rusted_sword.png",
+    "temple_plate": "items/individual/temple_plate.png",
+    "patched_leathers": "items/individual/patched_leathers.png",
+    "pilgrim_robe": "items/individual/pilgrim_robe.png",
+    "holed_plate": "items/individual/holed_plate.png",
+    "broken_rosary": "items/individual/broken_rosary.png",
+    "tide_eye_tooth_charm": "items/individual/tide_eye_tooth_charm.png",
+    "lamp_keepers_wick": "items/individual/lamp_keepers_wick.png",
+    "shell_scale_ward": "items/individual/shell_scale_ward.png",
+    "clean_bandage": "items/individual/clean_bandage.png",
+    "hard_bread": "items/individual/hard_bread.png",
+    "murky_water": "items/individual/murky_water.png",
+    "lantern_oil": "items/individual/lantern_oil.png",
+    "bitter_herbs": "items/individual/bitter_herbs.png",
+    "empty_vial": "items/individual/empty_vial.png",
+    "full_dust_vial": "items/individual/full_dust_vial.png",
+    "remembering_armour_shard": "items/individual/remembering_armour_shard.png",
+    "temple_badge": "items/individual/temple_badge.png",
+    "debt_note": "items/individual/debt_note.png",
+    "dust_shard": "items/individual/dust_shard.png",
+    "dust_root_seed": "items/individual/dust_root_seed.png",
+    "key": "items/key.png",
+    "tool": "items/tool.png"
+  },
+  "npcs": {
+    "old_woman": "npcs/old_woman.png",
+    "child": "npcs/child.png",
+    "corwin": "npcs/corwin.png",
+    "ines": "npcs/ines.png",
+    "odo": "npcs/odo.png",
+    "pell": "npcs/pell.png",
+    "merchant": "npcs/merchant.png",
+    "marta": "npcs/marta.png"
+  },
+  "props": {
+    "column": "props/column.png",
+    "pillar": "props/pillar.png",
+    "root_mound": "props/root_mound.png",
+    "masonry": "props/masonry.png",
+    "wet_rock": "props/wet_rock.png",
+    "shells": "props/shells.png",
+    "mineral_spike": "props/mineral_spike.png",
+    "buoy": "props/buoy.png",
+    "contracts": "props/contracts.png",
+    "barrel": "props/barrel.png",
+    "bench": "props/bench.png",
+    "hearth": "props/hearth.png"
+  },
+  "fx": {
+    "slash": "fx/slash.png",
+    "impact": "fx/impact.png",
+    "healing": "fx/healing.png",
+    "blight": "fx/blight.png",
+    "guard": "fx/guard.png",
+    "dust": "fx/dust.png",
+    "smoke": "fx/smoke.png",
+    "shards": "fx/shards.png",
+    "ash": "fx/ash.png",
+    "sparks": "fx/sparks.png"
+  },
+  "status": {
+    "stress": "status/stress.png",
+    "blight": "status/blight.png",
+    "bleed": "status/bleed.png",
+    "stun": "status/stun.png",
+    "guard": "status/guard.png",
+    "common": "status/common.png",
+    "uncommon": "status/uncommon.png",
+    "rare": "status/rare.png",
+    "story": "status/story.png",
+    "last_breath": "status/last_breath.png"
+  },
+  "loading": {
+    "ruins": "loading/ruins.png",
+    "tidecaves": "loading/tidecaves.png",
+    "sanctuary": "loading/sanctuary.png"
+  },
+  "title": {
+    "plate": "title/plate.png",
+    "sea": "title/sea.png",
+    "emblem": "title/emblem.png"
+  },
+  "controls": {
+    "button": "controls/button.png",
+    "panel": "controls/panel.png",
+    "tab": "controls/tab.png"
+  },
+  "prop_states": {
+    "fallen_column/intact": "prop_states/fallen_column/intact.png",
+    "fallen_column/damaged": "prop_states/fallen_column/damaged.png",
+    "fallen_column/broken": "prop_states/fallen_column/broken.png",
+    "notice_board/intact": "prop_states/notice_board/intact.png",
+    "notice_board/damaged": "prop_states/notice_board/damaged.png",
+    "notice_board/broken": "prop_states/notice_board/broken.png",
+    "barrel/intact": "prop_states/barrel/intact.png",
+    "barrel/damaged": "prop_states/barrel/damaged.png",
+    "barrel/broken": "prop_states/barrel/broken.png",
+    "bench/intact": "prop_states/bench/intact.png",
+    "bench/damaged": "prop_states/bench/damaged.png",
+    "bench/broken": "prop_states/bench/broken.png"
+  },
+  "vial": {
+    "glass": "loading/vial_glass.png",
+    "mask": "loading/vial_mask.png",
+    "levels": [
+      1.0,
+      0.8529411764705882,
+      0.8235294117647058,
+      0.8235294117647058,
+      0.7941176470588235,
+      0.7941176470588235,
+      0.7647058823529411,
+      0.7647058823529411,
+      0.7647058823529411,
+      0.7647058823529411,
+      0.7352941176470589,
+      0.7352941176470589,
+      0.7352941176470589,
+      0.7352941176470589,
+      0.7058823529411765,
+      0.7058823529411765,
+      0.7058823529411765,
+      0.7058823529411765,
+      0.6764705882352942,
+      0.6764705882352942,
+      0.6764705882352942,
+      0.6764705882352942,
+      0.6764705882352942,
+      0.6470588235294118,
+      0.6470588235294118,
+      0.6470588235294118,
+      0.6470588235294118,
+      0.6470588235294118,
+      0.6470588235294118,
+      0.6176470588235294,
+      0.6176470588235294,
+      0.6176470588235294,
+      0.6176470588235294,
+      0.6176470588235294,
+      0.6176470588235294,
+      0.5882352941176471,
+      0.5882352941176471,
+      0.5882352941176471,
+      0.5882352941176471,
+      0.5882352941176471,
+      0.5882352941176471,
+      0.5588235294117647,
+      0.5588235294117647,
+      0.5588235294117647,
+      0.5588235294117647,
+      0.5588235294117647,
+      0.5294117647058824,
+      0.5294117647058824,
+      0.5294117647058824,
+      0.5294117647058824,
+      0.5294117647058824,
+      0.5294117647058824,
+      0.5294117647058824,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.47058823529411764,
+      0.47058823529411764,
+      0.47058823529411764,
+      0.47058823529411764,
+      0.47058823529411764,
+      0.47058823529411764,
+      0.47058823529411764,
+      0.4411764705882353,
+      0.4411764705882353,
+      0.4411764705882353,
+      0.4411764705882353,
+      0.4411764705882353,
+      0.4411764705882353,
+      0.4117647058823529,
+      0.4117647058823529,
+      0.4117647058823529,
+      0.4117647058823529,
+      0.4117647058823529,
+      0.38235294117647056,
+      0.38235294117647056,
+      0.38235294117647056,
+      0.38235294117647056,
+      0.38235294117647056,
+      0.38235294117647056,
+      0.35294117647058826,
+      0.35294117647058826,
+      0.35294117647058826,
+      0.35294117647058826,
+      0.35294117647058826,
+      0.3235294117647059,
+      0.3235294117647059,
+      0.3235294117647059,
+      0.3235294117647059,
+      0.29411764705882354,
+      0.29411764705882354,
+      0.29411764705882354,
+      0.29411764705882354,
+      0.2647058823529412,
+      0.2647058823529412,
+      0.2647058823529412,
+      0.23529411764705882,
+      0.20588235294117646
+    ]
+  },
+  "emissions": {
+    "lamp_keeper": "#D9A441",
+    "crystal_sentinel": "#8FC7C4",
+    "tide_eye": "#8FC7C4",
+    "tide_eye_matriarch": "#8FC7C4",
+    "tidewarden": "#5E8F8C",
+    "root_mother": "#9A6FB5"
+  }
+}

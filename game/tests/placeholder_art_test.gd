@@ -25,10 +25,8 @@ func _run() -> void:
 		var button := hud.skills.get_child(i) as Button
 		var ok: bool = icon != null and icon.get_size() == Vector2(32, 32) and pose != null and pose.get_size() == Vector2(80, 160) \
 			and vfx != null and vfx.get_size() == Vector2(128, 32) and button.get_meta("skill_id") == id \
-			and button.icon is AtlasTexture and (button.icon as AtlasTexture).region == (icon as AtlasTexture).region
-		check(ok, "%s: type icon, caster pose and VFX load and the combat skill button shows the icon" % id)
-		if ok:
-			print("PASS %s icon=%s pose=%s vfx=%s" % [id, PlaceholderArt._map(PlaceholderArt.SKILL_MAP)["types"][int((icon as AtlasTexture).region.position.x) / 32], pose.atlas.resource_path.get_file(), vfx.resource_path.get_file()])
+			and _same_icon(button.icon, icon)
+		check(ok, "%s: icon, caster pose and VFX load and the combat skill button shows the icon" % id)
 	check(PlaceholderArt.skill_icon("canto1:missing") == null, "an unmapped skill has no icon (text only)")
 	hud.queue_free()
 	_enemies()
@@ -59,10 +57,22 @@ func _enemies() -> void:
 		var view := {"combatants": [{"id": "hero", "side": "party", "rank": 1, "rank_size": 1, "hp": 9, "max_hp": 9}, fighter], "intents": []}
 		var shown := arena.present(view) == OK and arena.sprites()[id].sprite_frames == combat and not arena.sprites()[id].flip_h
 		var tint := arena.sprites()[id].modulate if shown else Color.BLACK
-		var ok: bool = shown and combat != null and map != null 			and content.sprite_frames(id, "enemy", true) == combat and content.sprite_frames(id, "enemy", false) == map 			and ["idle", "attack", "hit", "death", "stress"].all(func(a: String) -> bool: return combat.has_animation(a)) 			and combat.get_frame_texture(&"idle", 0).get_size() == cell 			and ["idle", "walk_left", "walk_right", "attack"].all(func(a: String) -> bool: return map.has_animation(a)) 			and map.get_frame_texture(&"idle", 0).get_size() == Vector2(32, 48) 			and (tint != Color.WHITE) == boss and PlaceholderArt.enemy_tint(id, 11, 20) == Color.WHITE
-		check(ok, "%s: shared %s placeholder in combat (facing left, phase tint at half HP for bosses) and on the map" % [id, "boss" if boss else "enemy"])
-		if ok:
-			print("PASS %s combat=%s map=enemy_map phase2_tint=%s" % [id, "boss_combat" if boss else "enemy_combat", tint.to_html(false) if boss else "-"])
+		var generated := PhaseArt.frames(id, "enemies", true)
+		var ok: bool = shown and combat != null and map != null
+		ok = ok and content.sprite_frames(id, "enemy", true) == combat and content.sprite_frames(id, "enemy", false) == map
+		ok = ok and ["idle", "attack", "hit", "death"].all(func(a: String) -> bool: return combat.has_animation(a))
+		ok = ok and map.get_frame_texture(&"idle", 0).get_size() == Vector2(32, 48)
+		if generated != null:
+			var idle := combat.get_frame_texture(&"idle", 0) as AtlasTexture
+			ok = ok and idle.atlas is CanvasTexture and (idle.atlas as CanvasTexture).normal_texture != null
+			ok = ok and combat.get_frame_count(&"attack") >= 2 and tint == Color.WHITE
+			if boss:
+				ok = ok and arena.sprites()[id].animation == &"idle_phase_2"
+		else:
+			ok = ok and combat.get_frame_texture(&"idle", 0).get_size() == cell
+			ok = ok and map.has_animation(&"walk_left") and map.has_animation(&"walk_right")
+			ok = ok and (tint != Color.WHITE) == boss and PlaceholderArt.enemy_tint(id, 11, 20) == Color.WHITE
+		check(ok, "%s: correct resource, facing, map and combat presentation" % id)
 		arena.reset()
 	check(PlaceholderArt.enemy_frames("canto1:missing", true) == null, "an unmapped enemy keeps the slice frames")
 	arena.queue_free()
@@ -71,7 +81,6 @@ func _enemies() -> void:
 func _items() -> void:
 	var ids := PlaceholderArt.item_ids()
 	check(ids.size() > 0, "the item mapping lists items")
-	var slots: Array = ["weapon", "armour", "trinket", "consumable", "story", "material"]
 	var queue := PresentationQueue.new()
 	var hud := preload("res://scenes/ui/ranked_combat_hud.tscn").instantiate() as CombatHud
 	root.add_child(queue)
@@ -85,12 +94,10 @@ func _items() -> void:
 	check(hud.attach(queue, false) == OK and hud.present(view) == OK, "the combat HUD accepts every mapped item")
 	for i in ids.size():
 		var id: String = ids[i]
-		var icon := PlaceholderArt.item_icon(id) as AtlasTexture
-		var shown := hud.items.get_item_icon(i + 1) as AtlasTexture  # index 0 is the "Items" header
-		var ok: bool = icon != null and icon.get_size() == Vector2(32, 32) and shown != null and shown.region == icon.region
-		check(ok, "%s: slot icon loads and shows in the combat item list" % id)
-		if ok:
-			print("PASS %s slot=%s" % [id, slots[int(icon.region.position.x) / 32]])
+		var icon := PlaceholderArt.item_icon(id)
+		var shown := hud.items.get_item_icon(i + 1)  # index 0 is the "Items" header
+		var ok: bool = icon != null and icon.get_size() == Vector2(32, 32) and _same_icon(shown, icon)
+		check(ok, "%s: item icon loads and shows in the combat item list" % id)
 	check(PlaceholderArt.item_icon("canto1:missing") == null, "an unmapped item has no icon (text only)")
 	hud.queue_free()
 	queue.queue_free()
@@ -116,13 +123,17 @@ func _pack_grid() -> void:
 			"map": [{"room_id": "room_1", "visited": true, "x": 0, "y": 0}]}}
 		check(hud.present(view) == OK, "the exploration HUD accepts a pack of canto1 items from %d" % start)
 		for i in page.size():
-			var icon := PlaceholderArt.item_icon(page[i]) as AtlasTexture
-			var shown := (slots.get_child(i) as Button).icon as AtlasTexture
-			var ok: bool = icon != null and icon.get_size() == Vector2(32, 32) and shown != null and shown.region == icon.region
-			check(ok, "%s: pack item resolves to its slot icon in the exploration pack grid" % page[i])
-			if ok:
-				print("PASS %s pack_grid frame=%d" % [page[i], int(icon.region.position.x) / 32])
+			var icon := PlaceholderArt.item_icon(page[i])
+			var shown := (slots.get_child(i) as Button).icon
+			var ok: bool = icon != null and icon.get_size() == Vector2(32, 32) and _same_icon(shown, icon)
+			check(ok, "%s: item icon shows in the exploration pack grid" % page[i])
 	hud.queue_free()
+
+
+func _same_icon(shown: Texture2D, expected: Texture2D) -> bool:
+	if shown == expected:
+		return true
+	return shown is AtlasTexture and expected is AtlasTexture and shown.atlas == expected.atlas and shown.region == expected.region
 
 
 func check(passed: bool, description: String) -> void:

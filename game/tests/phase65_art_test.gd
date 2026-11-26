@@ -1,0 +1,88 @@
+extends SceneTree
+
+var failures := 0
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	check(PhaseArt.table("enemies").size() == 14, "Each Canto I enemy and boss has its own generated combat atlas")
+	check(PhaseArt.table("party").size() == 6, "Six additional party members resolve generated poses")
+	var items := PhaseArt.table("items")
+	check(PhaseArt.table("skills").size() == 43 and PlaceholderArt.item_ids().size() == 26
+		and PlaceholderArt.item_ids().all(func(id: String) -> bool: return items.has(id.trim_prefix("canto1:"))),
+		"All Canto I skill and item icons are addressed by ID")
+	check(PhaseArt.table("stages").size() == 5, "Five new Tidecaves arenas")
+	check(PhaseArt.table("maps").size() == 10, "Five Tidecaves and five overland or town maps")
+	for id: String in PhaseArt.table("enemies"):
+		var resolved := PhaseArt.frames("foe_canto1:" + id, "enemies", true)
+		var marker := PhaseArt.frames("canto1:" + id, "enemies", false)
+		check(resolved != null and marker != null and resolved.has_animation(&"attack")
+			and marker.get_frame_texture(&"idle", 0).get_size() == Vector2(32, 48), "Unit poses and map art " + id)
+	for id: String in PhaseArt.table("stages"):
+		var arena := RankedArena.new()
+		root.add_child(arena)
+		arena.set_ruins_stage(id)
+		var stage := arena.get_node_or_null(NodePath(id))
+		var ok := stage != null and stage.get_child_count() == 4
+		if ok:
+			for layer: Sprite2D in stage.get_children():
+				ok = ok and layer.texture != null and layer.texture.get_size() == Vector2(640, 272)
+		check(ok, "RankedArena loads all four layers for " + id)
+		arena.queue_free()
+	for id: String in PhaseArt.table("maps"):
+		var stage := RuinsArt.make_layers(id, false)
+		var layout := RuinsArt.geometry(id)
+		var floor_area: Rect2 = layout["floor"]
+		check(stage.get_child_count() == 3 and floor_area.has_point(layout["spawn"])
+			and floor_area.has_point(layout["doors"]["east"]) and floor_area.has_point(layout["doors"]["west"]),
+			"Map resources, compatible doors and spawn " + id)
+		stage.free()
+	for region: String in ["cliff", "sanctuary", "tidecaves"]:
+		var texture := PhaseArt.texture("tiles", region)
+		check(texture != null, "Revised regional tile kit " + region)
+		if texture == null:
+			continue
+		var set := PlaceholderArt.kit_tiles(region)
+		var atlas := set.get_source(0) as TileSetAtlasSource
+		var art := atlas.texture.get_image()
+		var seamless := atlas.get_tiles_count() == 20
+		for a in range(6):
+			for b in range(6):
+				for offset in range(32):
+					seamless = seamless and art.get_pixel(a * 32 + 31, offset) == art.get_pixel(b * 32, offset)
+					seamless = seamless and art.get_pixel(a * 32 + offset, 31) == art.get_pixel(b * 32 + offset, 0)
+		check(seamless, "Both axes and all 36 floor variants meet for " + region)
+
+	var reduced: bool = GameSettings.value("flicker_reduction")
+	var screen := LoadingScreen.new()
+	root.add_child(screen)
+	var material := screen.get_node_or_null("VialDust") as Sprite2D
+	check(material != null, "The regional loader mounts the slanted vial")
+	if material != null:
+		var shader := material.material as ShaderMaterial
+		var before := 1.01
+		for progress: float in [0., 0.25, 0.5, 1.0]:
+			# Verify the final waterline before the loader releases the scene.
+			screen._show(progress)
+			var line: float = shader.get_shader_parameter("fill_y")
+			check(line < before and screen.bar.value == progress, "Real progress %d%% raises the level" % roundi(progress * 100))
+			before = line
+		screen._process(0.6)
+		check(shader.get_shader_parameter("fill_y") == before and shader.get_shader_parameter("stream_on") == 0.0,
+			"Stalled progress keeps the level and stops the stream")
+		GameSettings.set_value("flicker_reduction", true, false)
+		screen._stream_time = 0.5
+		screen._process(0.01)
+		check(shader.get_shader_parameter("stream_on") == 0.0, "Reduced flicker hides the grains")
+		GameSettings.set_value("flicker_reduction", reduced, false)
+	print("Phase 6.5 art review: ", "PASS" if failures == 0 else "FAIL")
+	quit(0 if failures == 0 else 1)
+
+
+func check(condition: bool, description: String) -> void:
+	print("PASS " if condition else "FAIL ", description)
+	if not condition:
+		failures += 1
