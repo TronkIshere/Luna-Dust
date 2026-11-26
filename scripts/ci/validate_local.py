@@ -130,6 +130,7 @@ def java_step():
             and sh(['java', '-cp', str(output), 'lunadust.runtime.SettlementRuntimeTest', ROOT])
             and sh(['java', '-cp', str(output), 'lunadust.runtime.CoreLoopTest', ROOT])
             and sh(['java', '-cp', str(output), 'lunadust.runtime.TierTest', ROOT])
+            and sh(['java', '-cp', str(output), 'lunadust.runtime.CantoEnemiesTest', ROOT])
             and sh(['java', '-XX:-UsePerfData', '-Xmx640m', '-cp', str(output),
                     'lunadust.runtime.ExpeditionSimulator', ROOT, simulations, '1']))
 

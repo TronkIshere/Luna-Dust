@@ -55,10 +55,12 @@ func _enemies() -> void:
 		var combat := PlaceholderArt.enemy_frames(id, true)
 		var map := PlaceholderArt.enemy_frames(id, false)
 		var cell := Vector2(160, 208) if boss else Vector2(80, 160)
-		var fighter := {"id": id, "side": "enemy", "rank": 1, "rank_size": 2 if boss else 1, "hp": 10, "max_hp": 20}
+		# #288: the arena looks art up by the wire type_id, not the combat ID
+		var combat_id := "foe_%s_2" % id
+		var fighter := {"id": combat_id, "type_id": id, "side": "enemy", "rank": 1, "rank_size": 2 if boss else 1, "hp": 10, "max_hp": 20}
 		var view := {"combatants": [{"id": "hero", "side": "party", "rank": 1, "rank_size": 1, "hp": 9, "max_hp": 9}, fighter], "intents": []}
-		var shown := arena.present(view) == OK and arena.sprites()[id].sprite_frames == combat and not arena.sprites()[id].flip_h
-		var tint := arena.sprites()[id].modulate if shown else Color.BLACK
+		var shown := arena.present(view) == OK and arena.sprites()[combat_id].sprite_frames == combat and not arena.sprites()[combat_id].flip_h
+		var tint := arena.sprites()[combat_id].modulate if shown else Color.BLACK
 		var ok: bool = shown and combat != null and map != null 			and content.sprite_frames(id, "enemy", true) == combat and content.sprite_frames(id, "enemy", false) == map 			and ["idle", "attack", "hit", "death", "stress"].all(func(a: String) -> bool: return combat.has_animation(a)) 			and combat.get_frame_texture(&"idle", 0).get_size() == cell 			and ["idle", "walk_left", "walk_right", "attack"].all(func(a: String) -> bool: return map.has_animation(a)) 			and map.get_frame_texture(&"idle", 0).get_size() == Vector2(32, 48) 			and (tint != Color.WHITE) == boss and PlaceholderArt.enemy_tint(id, 11, 20) == Color.WHITE
 		check(ok, "%s: shared %s placeholder in combat (facing left, phase tint at half HP for bosses) and on the map" % [id, "boss" if boss else "enemy"])
 		if ok:

@@ -480,7 +480,8 @@ public final class CharacterRules {
         return value;
     }
 
-    private static Skill readSkill(Map<?, ?> data, Map<String, CharacterCombat.SkillRules> extras) {
+    /** One combat skill row in the characters.json format; Canto I enemy skills reuse it (#288). */
+    public static Skill readSkill(Map<?, ?> data, Map<String, CharacterCombat.SkillRules> extras) {
         fields(data, Set.of("id", "kind", "target", "actor_ranks", "target_ranks", "accuracy", "crit", "percent", "roll"),
             Set.of("marked_bonus", "effects", "displacement", "clears", "requirement", "heal_percent", "hooks"));
         String id = identifier(data.get("id"));

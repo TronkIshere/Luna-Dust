@@ -526,12 +526,15 @@ final class ExpeditionSessions {
                 ? ExpeditionConsequences.recoverable(snapshot.consequences(), state.roomId()) : List.<ExpeditionConsequences.Fallen>of();
         var actions = new ArrayList<>(run.engine.availableActions(state));
         if (!fallen.isEmpty()) actions.add("recover_gear");
-        var expedition = Map.of("light_band", token(state.lightBand()), "room_template", room.template(),
+        var expedition = new HashMap<String, Object>(Map.of("light_band", token(state.lightBand()), "room_template", room.template(),
                 "feature", run.engine.visibleFeature(state), "actions", List.copyOf(actions),
                 "party", state.party().stream().filter(member -> !member.dead()).map(member -> Map.of("id", member.id(), "hp", member.hp(),
                         "max_hp", member.maxHp(), "stress", member.stress())).toList(), "pack", packView(state.pack()),
                 "hunger", Map.of("rooms_until_meal", 6 - state.transitions() % 6, "rations_required", (living + 1) / 2),
-                "map", knownMap(run.layout, state), "fallen_gear", fallen.stream().map(item -> gearView(item.gear(), item.memberId())).toList());
+                "map", knownMap(run.layout, state), "fallen_gear", fallen.stream().map(item -> gearView(item.gear(), item.memberId())).toList()));
+        String encounter = run.engine.encounterId(state);
+        // #288: the room's visible foe is the lead type of the encounter pool, so the client can show its art.
+        if (encounter != null) expedition.put("foe_type_id", content.enemies(encounter, run.tier).getFirst());
         return Map.of("type", "exploration", "room_id", state.roomId(), "light", state.light(), "encounters", List.of(),
                 "exits", List.copyOf(run.engine.visibleExits(state).keySet()), "expedition", expedition);
     }

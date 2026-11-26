@@ -90,6 +90,10 @@ def contract_cases():
         'retreat': {'available': True, 'chance_percent': 63},
     }
     p3('ranked combat view', {**view_result, 'view': ranked})
+    # #288: an enemy combatant may carry its type (content ID) so the client looks its art up by type.
+    foe = {**player, 'id': 'foe_canto1:tide_eye_2', 'side': 'enemy', 'rank': 1, 'rank_size': 1, 'type_id': 'canto1:tide_eye'}
+    p3('ranked combat view with an enemy type_id', {**view_result, 'view': {**ranked, 'combatants': [party, foe]}})
+    p3('combatant type_id must be an ID', {**view_result, 'view': {**ranked, 'combatants': [party, {**foe, 'type_id': ''}]}}, False)
     for label, overrides in (
         ('sealed room', {'retreat': {'available': False}}),
         ('hidden retreat preview', {'retreat': {'available': True}}),
@@ -156,6 +160,10 @@ def contract_cases():
     }
     expedition_view = {**view_result, 'view': {**exploration, 'expedition': expedition}}
     p3('public expedition projection with sixteen pack slots', expedition_view)
+    p3('expedition room shows its foe by type', {**view_result, 'view': {**exploration, 'expedition': {
+        **expedition, 'feature': 'encounter', 'foe_type_id': 'canto1:repeater'}}})
+    p3('expedition foe_type_id must be an ID', {**view_result, 'view': {**exploration, 'expedition': {
+        **expedition, 'feature': 'encounter', 'foe_type_id': 'not an id'}}}, False)
     check('new expedition projection with old version tag', new_version(expedition_view), False, False)
     for field, invalid in {
         'pack': [*expedition['pack'], {'id': 'oil', 'kind': 'supply'}],

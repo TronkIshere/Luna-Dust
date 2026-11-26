@@ -163,6 +163,12 @@ func _present_expedition(room_id: String, exits: Array, data: Dictionary) -> Err
 		_foe.position = toward_wall if not _geometry.is_empty() and _can_walk(toward_wall) else spawn
 		_foe_alert = false
 	_foe.visible = engaged
+	# #288: the room's foe shows its type's map art (D-50 placeholder), else the slice foe.
+	var art := PlaceholderArt.enemy_frames(str(data.get("foe_type_id", "")), false)
+	var frames: SpriteFrames = art if art else FOE_MAP
+	if _foe.sprite_frames != frames:
+		_foe.sprite_frames = frames
+		_foe.flip_h = art == null  # the placeholder already faces left
 	if engaged and not _foe_alert:
 		_foe.play(&"idle")
 	_room_id = room_id

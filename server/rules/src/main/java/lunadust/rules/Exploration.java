@@ -222,6 +222,11 @@ public final class Exploration {
         return Collections.unmodifiableMap(visible);
     }
 
+    /** The unresolved encounter of the current room, or null (#288: the room shows its foe by type). */
+    public String encounterId(State state) {
+        return currentFeature(state) instanceof Encounter encounter ? encounter.id() : null;
+    }
+
     public String visibleFeature(State state) {
         Feature feature = currentFeature(state);
         if (feature instanceof Curio) return "curio";
