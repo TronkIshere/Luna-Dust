@@ -1,0 +1,49 @@
+extends SceneTree
+## #107: every environment asset in spec §5.4 is imported with its layout, and each backdrop composes in 4 tones.
+
+const ENV := "res://assets/art/environment/"
+var failures := 0
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	for kit in ["cliff", "ruins", "tidecaves", "sanctuary"]:
+		var tiles: Texture2D = load(ENV + "tiles/%s_tiles.png" % kit)
+		check(tiles != null and tiles.get_size() == Vector2(320, 64), "%s kit: 20 tiles of 32x32" % kit)
+	for set_id in ["cracks", "rubble", "roots", "tide", "soot"]:
+		var overlay: Texture2D = load(ENV + "overlays/%s.png" % set_id)
+		check(overlay != null and overlay.get_size() == Vector2(224, 32), "overlay set %s: 7 tiles" % set_id)
+	var props := Array(DirAccess.get_files_at(ENV + "props")).filter(func(f: String) -> bool: return f.ends_with(".png"))
+	check(props.size() >= 40 and props.size() <= 60, "40-60 props (%d)" % props.size())
+	for file: String in props:
+		var sheet: Texture2D = load(ENV + "props/" + file)
+		check(sheet != null and int(sheet.get_width()) % 3 == 0 and (sheet.get_width() / 3 - 2) % 32 == 0, "prop %s has 3 states on whole tiles" % file)
+	for mask in ["lantern", "torch", "shaft", "dust_glow"]:
+		check(load(ENV + "light/%s.png" % mask) is Texture2D, "light mask %s" % mask)
+	for fog in ["fog_low", "fog_high"]:
+		check(load(ENV + "fog/%s.png" % fog) is Texture2D, "fog layer %s" % fog)
+	var stage := BackdropStage.new()
+	root.add_child(stage)
+	for id: String in BackdropStage.IDS:
+		check(stage.show_backdrop(id) == OK and stage.layers.size() == 4 and stage.layers["far_wall"].texture != null, "backdrop %s has its 4 layers" % id)
+		var tints := {}
+		for band in ["bright", "dim", "dark", "pitch"]:
+			stage.set_tone(band)
+			tints[stage.modulate] = true
+		check(tints.size() == 4, "backdrop %s shows 4 distinct light tones" % id)
+	check(stage.show_backdrop("missing") == ERR_INVALID_PARAMETER, "an unknown backdrop is rejected")
+	check(stage.layers["foreground_frame"].z_index > 0, "the foreground frame draws over the units")
+	stage.set_light(30)
+	check(stage.tone == "dark", "the authoritative light value picks the tone")
+	stage.queue_free()
+	print("Godot environment: ", "PASS" if failures == 0 else "FAIL")
+	quit(0 if failures == 0 else 1)
+
+
+func check(passed: bool, description: String) -> void:
+	if not passed:
+		print("FAIL ", description)
+		failures += 1
