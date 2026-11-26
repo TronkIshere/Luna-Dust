@@ -83,14 +83,20 @@ func test_feedback(shake: bool, flicker: bool) -> void:
 	feedback.set_flicker_enabled(flicker)
 	var applied: Array[Dictionary] = []
 	queue.event_applied.connect(func(event: Dictionary) -> void: applied.append(event))
+	# Read the flash and the camera at the moment the hit lands: the flash lasts 60 ms, so a long frame can apply
+	# and clear it between two polls (#318).
+	var seen := {}
+	feedback.impact_shown.connect(func(target: AnimatedSprite2D) -> void:
+		seen["target"] = target
+		seen["flash"] = target.self_modulate != Color.WHITE
+		seen["shake"] = camera.offset != Vector2(1, 2) and not is_zero_approx(camera.rotation))
 	queue.enqueue([ACTION, HEALTH, DEATH, NEXT_TURN])
 	var deadline := Time.get_ticks_msec() + 1000
-	while feedback.get_child_count() == 0 and Time.get_ticks_msec() < deadline:
+	while seen.is_empty() and Time.get_ticks_msec() < deadline:
 		await process_frame
-	check(feedback.get_child_count() > 0, "Impact played")
-	check((camera.offset != Vector2(1, 2) and not is_zero_approx(camera.rotation)) == shake,
-		"Shake and tilt obey their own setting")
-	check((scout.self_modulate != Color.WHITE) == flicker, "Impact flicker obeys its own setting")
+	check(seen.get("target") == scout and feedback.get_child_count() > 0, "Impact played")
+	check(seen.get("shake") == shake, "Shake and tilt obey their own setting")
+	check(seen.get("flash") == flicker, "Impact flicker obeys its own setting")
 	queue.set_fast_forward(true)
 	await queue.drained
 	check(applied == [ACTION, HEALTH, DEATH, NEXT_TURN],
