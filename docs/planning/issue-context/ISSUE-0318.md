@@ -124,11 +124,11 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/318-p6-qa-flaky-01`)
+- **Status:** IN PROGRESS
+- **Started:** 2026-11-26
+- **Branch:** `fix/318-flaky-flicker`
 - **PR:** —
-- **Last verified commit:** —
+- **Last verified commit:** origin/master 59d453d at branch time
 - **Merged commit:** —
 - **Work completed:** —
 - **Files changed:** —
@@ -136,7 +136,7 @@ Synchronised from the GitHub issue:
 - **AC status:** 0/2 verified
 - **Final interfaces and contracts:** —
 - **Known limitations / remaining work:** —
-- **Blockers:** none
+- **Blockers:** —
 - **Decisions made during execution:** —
 - **Downstream implications:** —
 - **Next exact action:** Run CLAUDE_SESSION_STARTUP.md for #318, confirm Ready, then create `feature/318-p6-qa-flaky-01`.
@@ -150,4 +150,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-26 | Started: root cause of the flaky flicker check. |
