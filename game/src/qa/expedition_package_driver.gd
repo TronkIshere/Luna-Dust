@@ -75,8 +75,8 @@ func run(controller: Node, fixture_path: String) -> void:
 	_fail("Expedition did not end in 180 commands")
 
 
-## Places the given company members in rank order on the Sanctuary screen and presses Embark.
-func _embark_ids(ids: Array) -> bool:
+## Places the given company members in rank order on the Sanctuary screen and presses Embark (unless press is false).
+func _embark_ids(ids: Array, press := true) -> bool:
 	var screen := _controller.get_node("UI/SanctuaryScreen") as SanctuaryScreen
 	if not screen.visible:
 		_fail("The Sanctuary is not open for Embark")
@@ -105,7 +105,8 @@ func _embark_ids(ids: Array) -> bool:
 		if not found:
 			_fail("The Sanctuary cannot place " + wanted)
 			return false
-	screen.embark.pressed.emit()
+	if press:
+		screen.embark.pressed.emit()
 	return true
 
 

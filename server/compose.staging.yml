@@ -33,4 +33,4 @@ services:
       REDGATE_DISABLE_TELEMETRY: "true"
       LUNA_TEST_ENDPOINTS: "true"  # client transport tests (#92); never set in production
     ports:
-      - "127.0.0.1:18080:8080"
+      - "127.0.0.1:${LUNA_STAGING_PORT:-18080}:8080"

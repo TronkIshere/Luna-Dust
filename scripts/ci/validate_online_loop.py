@@ -15,8 +15,10 @@ import time
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[2]
-COMPOSE = ['docker', 'compose', '-f', str(ROOT / 'server' / 'compose.staging.yml')]
-URL = 'http://127.0.0.1:18080'
+PORT = os.environ.get('LUNA_STAGING_PORT', '18080')  # another port runs a separate staging project beside the default
+COMPOSE = ['docker', 'compose'] + (['-p', f'luna-dust-staging-{PORT}'] if PORT != '18080' else []) + [
+    '-f', str(ROOT / 'server' / 'compose.staging.yml')]
+URL = f'http://127.0.0.1:{PORT}'
 BINARY = 'luna-dust.exe' if os.name == 'nt' else 'luna-dust.x86_64'
 
 
@@ -55,6 +57,9 @@ def check(package, output):
         'deaths': int(sql(f'SELECT count(*) FROM chronicle_entries WHERE account_id = {int(account)}')),
         'burns': int(sql(f'SELECT count(*) FROM item_burns WHERE account_id = {int(account)}')),
         'dust': int(sql(f"SELECT coalesce((SELECT balance FROM ledger_accounts WHERE code = 'player:{int(account)}'), 0)")),
+        # #307 solo path: the client entered the shared Sanctuary alone (one presence row) and never needed a party.
+        'presence': int(sql(f'SELECT count(*) FROM sanctuary_presence WHERE account_id = {int(account)}')),
+        'parties': int(sql(f'SELECT count(*) FROM party_members WHERE account_id = {int(account)}')),
         'discrepancies': int(sql("""SELECT count(*) FROM (
             SELECT a.id FROM ledger_accounts a LEFT JOIN ledger_entries e ON e.account_id = a.id
             GROUP BY a.id HAVING a.balance <> coalesce(sum(e.amount), 0)
@@ -69,7 +74,7 @@ def check(package, output):
     print('DATABASE', json.dumps(database))
     ok = (len(expeditions) == 3 and database['endings'] == client['endings'] and database['deaths'] == client['deaths']
           and database['dust'] == client['dust'] and database['discrepancies'] == 0 and client['deaths'] > 0
-          and database['burns'] > 0 and metrics.get('expeditions') == '3' and any(ending.endswith('_extraction') for ending in client['endings']))
+          and database['presence'] == 1 and database['parties'] == 0 and database['burns'] > 0 and metrics.get('expeditions') == '3' and any(ending.endswith('_extraction') for ending in client['endings']))
     (output / 'summary.json').write_text(json.dumps({'client': client, 'database': database, 'expeditions': expeditions},
                                                     indent=2) + '\n', encoding='utf-8')
     print('PASS online loop: 3 expeditions, database matches the client' if ok else 'FAIL online loop: mismatch')

@@ -176,7 +176,8 @@ func _start_online() -> void:
 
 func _expedition_auto_requested() -> bool:
 	for flag: String in OS.get_cmdline_user_args():
-		if flag == "--p3-expedition" or flag.begins_with("--p3-expedition-test=") or flag.begins_with("--p3-loop-test="):
+		if flag == "--p3-expedition" or flag.begins_with("--p3-expedition-test=") or flag.begins_with("--p3-loop-test=") \
+				or flag.begins_with("--sanctuary-pair-test="):
 			return true
 	return false
 
