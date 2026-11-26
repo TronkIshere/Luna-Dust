@@ -44,15 +44,6 @@ function fillPoly(g, pts, k) {
   for (let y = Math.floor(y0); y <= y1; y++) for (let x = Math.floor(x0); x <= x1; x++) if (inPoly(pts, x + 0.5, y + 0.5)) put(g, x, y, typeof k === "function" ? k(x, y) : k)
 }
 function fillRect(g, x0, y0, w, h, k) { for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) put(g, x, y, typeof k === "function" ? k(x, y) : k) }
-function edges(g, k, test) {                                      // outline every shape whose key passes the test
-  const add = []
-  for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) {
-    const v = at(g, x, y)
-    if (v === k || (v && test(v))) continue
-    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const u = at(g, x + dx, y + dy); if (u && test(u) && !(v && test(v))) { add.push([x, y]); break } }
-  }
-  for (const [x, y] of add) put(g, x, y, k)
-}
 const chk = (x, y) => (x + y) % 2 === 0
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
 const bayer = (x, y) => (BAYER[(y & 3) * 4 + (x & 3)] + 0.5) / 16

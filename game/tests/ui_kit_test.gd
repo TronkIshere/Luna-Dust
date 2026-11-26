@@ -84,6 +84,9 @@ func _run() -> void:
 	_check(backdrop.sea.is_playing(), "the sea animates")
 	_check((backdrop.dust.material as CanvasItemMaterial).particles_animation, "dust picks frames from the dust sheet")
 	_check(backdrop.shards.autoscroll != Vector2.ZERO and backdrop.shards.repeat_size.x == TitleBackdrop.SIZE.x, "shards drift and wrap")
+	var start: float = (backdrop.shards.get_child(0) as Node2D).global_position.x
+	await create_timer(0.5).timeout
+	_check((backdrop.shards.get_child(0) as Node2D).global_position.x < start, "the shard layer moves on screen")
 	_check(backdrop.get_node_or_null("Logo/Emblem") != null and backdrop.get_node_or_null("Logo/Title") != null, "the logo sits on the key art")
 
 	if failures.is_empty():

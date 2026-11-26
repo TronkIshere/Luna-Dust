@@ -13,12 +13,12 @@ ramps("kndfcgsoS", "qwz", "atTL")
 function grid(w, h) { return { w, h, p: new Array(w * h).fill(null) } }
 function put(g, x, y, k) { if (x >= 0 && y >= 0 && x < g.w && y < g.h) g.p[y * g.w + x] = k }
 function at(g, x, y) { return x < 0 || y < 0 || x >= g.w || y >= g.h ? null : g.p[y * g.w + x] }
-function outline(g, k, keep) {
+function outline(g, k) {
   const add = []
   for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) {
     if (at(g, x, y)) continue
     const n = [at(g, x - 1, y), at(g, x + 1, y), at(g, x, y - 1), at(g, x, y + 1)]
-    if (n.some((v) => v && (!keep || keep.includes(v)))) add.push([x, y])
+    if (n.some((v) => v)) add.push([x, y])
   }
   for (const [x, y] of add) put(g, x, y, k)
 }
