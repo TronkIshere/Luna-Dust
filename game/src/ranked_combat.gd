@@ -428,7 +428,9 @@ func _hide_exploration() -> void:
 
 func _prepare_arena(next: Dictionary) -> bool:
 	if _view.get("type") != "combat":
-		_arena.set_ruins_hall(_view.get("type") == "exploration" and _room != null and _room.is_ruins_hall())
+		var fighters: Array = next.get("combatants", [])
+		var stage := _room.combat_stage_id(fighters) if _view.get("type") == "exploration" and _room != null else RuinsArt.combat_id("", fighters)
+		_arena.set_ruins_stage(stage)
 	if _arena.present(next) != OK or _feedback.attach(_queue, _arena.sprites(), _camera) != OK:
 		return false
 	_hide_exploration()

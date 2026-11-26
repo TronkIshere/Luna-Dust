@@ -17,6 +17,10 @@ const PROJECTION := preload("res://src/exploration/exploration_projection.gd")
 const FOG_SHADER := preload("res://src/exploration/room_fog.gdshader")
 const FOE_MAP := preload("res://assets/slice/foe_map.tres")
 const RUINS_HALL_MAP := preload("res://scenes/ruins_hall_map.tscn")
+const RUINS_TEMPLATES := [
+	"gate", "hall", "vault", "cistern", "ossuary", "cloister", "cellar", "reliquary", "marker_shrine",
+	"rope_lift", "escape_stairs", "sealed_crypt", "locked_warden", "behind_the_wall", "forgotten_niche",
+]
 # Bounds and ground-level footprints in the existing 288×176 room coordinates.
 const HALL_FLOOR := Rect2(12, 40, 264, 129)
 const HALL_BLOCKS := [
@@ -62,6 +66,11 @@ var _legacy_frames: SpriteFrames
 var _approved_map := false
 var _walk_clip := &"walk_S"
 var _hall_art: Node2D
+var _ruins_tiles: TileSet
+var _legacy_tiles: TileSet
+var _authored_maps: Dictionary[String, Node2D] = {}
+var _painted_id := ""
+var _geometry: Dictionary = {}
 
 
 func _ready() -> void:
@@ -69,7 +78,8 @@ func _ready() -> void:
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(LAYOUT_PATH))
 	if parsed is Dictionary:
 		_layouts = parsed
-	tiles.tile_set = _build_tiles()
+	_legacy_tiles = _build_tiles()
+	tiles.tile_set = _legacy_tiles
 	_hall_art = RUINS_HALL_MAP.instantiate()
 	_hall_art.hide()
 	add_child(_hall_art)
@@ -101,7 +111,7 @@ func present(view: Dictionary) -> Error:
 			return ERR_INVALID_DATA
 	_available = view["exits"].duplicate()
 	_pending = false
-	_show_hall_art(room_id, view["exits"])
+	_show_room_art(room_id, view["exits"], false)
 	if _room_id == room_id and _light_band.is_empty():
 		return OK
 	_light_band = ""
@@ -132,9 +142,9 @@ func _present_expedition(room_id: String, exits: Array, data: Dictionary) -> Err
 	if room.is_empty():
 		return ERR_DOES_NOT_EXIST
 	set_map_character(data["party"][0]["id"])
-	_show_hall_art(data["room_template"], exits)
+	var art_changed := _show_room_art(data["room_template"], exits)
 	var entered: bool = _room_id != room_id or _light_band.is_empty() or _template != data["room_template"]
-	if entered or _doors != room["doors"]:
+	if entered or _doors != room["doors"] or art_changed:
 		_rows = room["rows"]
 		_doors = room["doors"]
 		_repaint()
@@ -144,9 +154,13 @@ func _present_expedition(room_id: String, exits: Array, data: Dictionary) -> Err
 	if entered:
 		_last_door = ""
 		player.position = _entry_position(room)
+	elif art_changed and not _can_walk(player.position):
+		player.position = _spawn_position(room)
 	var engaged: bool = data["feature"] == "encounter" and "approach" in data["actions"]
-	if entered or not _foe.visible:
-		_foe.position = _tile_center(room["spawn"])
+	if entered or not _foe.visible or art_changed:
+		var spawn := _spawn_position(room)
+		var toward_wall := spawn + Vector2(64, 0)
+		_foe.position = toward_wall if not _geometry.is_empty() and _can_walk(toward_wall) else spawn
 		_foe_alert = false
 	_foe.visible = engaged
 	if engaged and not _foe_alert:
@@ -166,11 +180,24 @@ func _entry_position(room: Dictionary) -> Vector2:
 	var entry: String = OPPOSITE.get(_exited, "")
 	_exited = ""
 	if not room["doors"].has(entry):
-		return _tile_center(room["spawn"])
-	var door: Array = room["doors"][entry]
-	var step: Vector2i = INWARD[entry]
-	var inside := _tile_center([door[0] + step.x, door[1] + step.y])
-	return inside if _can_walk(inside) else _tile_center(room["spawn"])
+		return _spawn_position(room)
+	var inside := _door_position(entry) + Vector2(INWARD[entry]) * TILE
+	return inside if _can_walk(inside) else _spawn_position(room)
+
+
+func _spawn_position(room: Dictionary) -> Vector2:
+	return _tile_center(room["spawn"]) if _geometry.is_empty() else _geometry["spawn"]
+
+
+func _door_position(exit: String) -> Vector2:
+	return _tile_center(_doors[exit]) if _geometry.is_empty() else _geometry["doors"][exit]
+
+
+func combat_stage_id(fighters: Array) -> String:
+	var template := _template if not _template.is_empty() else _room_id
+	if _painted_id == "prologue_ruin":
+		template = _painted_id
+	return RuinsArt.combat_id(template, fighters)
 
 
 func _projected_layout(template: String, exits: Array) -> Dictionary:
@@ -204,7 +231,7 @@ func reset_room() -> void:
 	_last_door = ""
 	_exited = ""
 	_foe.hide()
-	_show_hall_art("", [])
+	_show_room_art("", [])
 	_available.clear()
 	_pending = false
 	set_map_character("")
@@ -309,8 +336,23 @@ func _repaint() -> void:
 	for row in range(_rows.size()):
 		var line: String = _rows[row]
 		for column in range(line.length()):
-			var atlas_x: int = {".": 0, "#": 1, "O": 2, "+": 3}[line[column]]
-			tiles.set_cell(Vector2i(column, row), 0, Vector2i(atlas_x, 0))
+			var key := line[column]
+			var coords: Vector2i
+			if tiles.tile_set == _legacy_tiles:
+				coords = Vector2i({".": 0, "#": 1, "O": 2, "+": 3}[key], 0)
+			else:
+				var floor_variant := (row * 13 + column * 7 + row * column) % 17
+				var floor_tile := floor_variant if floor_variant < 6 else floor_variant % 4
+				var index: int = {".": floor_tile, "#": 7, "O": 18, "+": floor_tile}[key]
+				coords = RuinsArt.tile_coords(index)
+			tiles.set_cell(Vector2i(column, row), 0, coords)
+	if _ruins_tiles != null and tiles.tile_set == _ruins_tiles:
+		# The trigger stays one cell inside the room. Draw the doorway in the outer wall.
+		for exit: String in _doors:
+			var cell: Array = _doors[exit]
+			var step: Vector2i = INWARD[exit]
+			var wall := Vector2i(cell[0], cell[1]) - step
+			tiles.set_cell(wall, 0, RuinsArt.tile_coords(11), RuinsArt.door_transform(exit))
 
 
 func _can_walk(at: Vector2) -> bool:
@@ -320,6 +362,13 @@ func _can_walk(at: Vector2) -> bool:
 			if not HALL_FLOOR.has_point(position_px):
 				return false
 			for block: Rect2 in HALL_BLOCKS:
+				if block.has_point(position_px):
+					return false
+			continue
+		if not _geometry.is_empty():
+			if not (_geometry["floor"] as Rect2).has_point(position_px):
+				return false
+			for block: Rect2 in _geometry["blocks"]:
 				if block.has_point(position_px):
 					return false
 			continue
@@ -339,10 +388,37 @@ func _show_hall_art(template: String, exits: Array) -> void:
 	tiles.visible = not use_art
 
 
+func _show_room_art(template: String, exits: Array, expedition: bool = true) -> bool:
+	var old_id := _painted_id
+	var old_tiles := tiles.tile_set
+	var was_hall := _hall_art.visible
+	if not old_id.is_empty():
+		_authored_maps[old_id].hide()
+	_show_hall_art(template, exits)
+	_painted_id = RuinsArt.map_id(template, exits)
+	_geometry = RuinsArt.MAP_GEOMETRY.get(_painted_id, {})
+	if not _painted_id.is_empty():
+		if not _authored_maps.has(_painted_id):
+			var layer := RuinsArt.make_layers(_painted_id, false)
+			add_child(layer)
+			move_child(layer, player.get_index())
+			_authored_maps[_painted_id] = layer
+		_authored_maps[_painted_id].show()
+		tiles.hide()
+	if expedition and (template in RUINS_TEMPLATES or RuinsArt.ARENA_BY_TEMPLATE.has(template.trim_prefix("canto1:"))):
+		if _ruins_tiles == null:
+			_ruins_tiles = RuinsArt.tile_set(TILE)
+		tiles.tile_set = _ruins_tiles
+	else:
+		tiles.tile_set = _legacy_tiles
+	tiles.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	return old_id != _painted_id or old_tiles != tiles.tile_set or was_hall != _hall_art.visible
+
+
 func _check_door() -> void:
 	var door := ""
 	for exit_id: String in _available:
-		if player.position.distance_squared_to(_tile_center(_doors[exit_id])) < 36.0:
+		if player.position.distance_squared_to(_door_position(exit_id)) < 36.0:
 			door = exit_id
 			break
 	if door != _last_door and not door.is_empty():
@@ -356,7 +432,7 @@ func _check_door() -> void:
 
 
 func _update_camera() -> void:
-	if _hall_art.visible:
+	if _hall_art.visible or not _painted_id.is_empty() or (_ruins_tiles != null and tiles.tile_set == _ruins_tiles):
 		# Keep both exits on screen, to the left of the Expedition inventory panel.
 		camera.position = Vector2(232 if not _light_band.is_empty() else 144, 88)
 	else:

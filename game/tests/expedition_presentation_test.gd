@@ -157,7 +157,99 @@ func run() -> void:
 		index += 1
 	if args.size() == 3:
 		check(should_capture and strip.save_png(args[2]) == OK, "Saved four rendered light states")
+	check_ruins_routes(room, view)
 	quit(1 if failures else 0)
+
+
+func check_ruins_routes(room: ExplorationRoom, baseline: Dictionary) -> void:
+	var cases := [
+		["cloister", "ruins_corridor", ["west", "east"]],
+		["marker_shrine", "ruins_shrine", ["west", "east"]],
+		["ossuary", "boss_ossuary_well", ["west", "east"]],
+		["canto1:moonwatch_temple", "boss_moonwatch", ["west", "east"]],
+		["prologue_ruin", "prologue_ruin", ["south"]],
+		["gate", "prologue_ruin", ["south"]],
+	]
+	var commands: Array[Dictionary] = []
+	room.move_requested.connect(func(command: Dictionary) -> void: commands.append(command))
+	var arena := RankedArena.new()
+	root.add_child(arena)
+	for entry: Array in cases:
+		room.reset_room()
+		var data := baseline.duplicate(true)
+		data["expedition"]["room_template"] = entry[0]
+		data["expedition"]["actions"] = ["move"]
+		data["exits"] = entry[2]
+		var id: String = entry[1]
+		var art_path := NodePath(id)
+		check(room.present(data) == OK and room.has_node(art_path) and not room.tiles.visible,
+			"Approved room plate is selected for " + str(entry[0]))
+		if not room.has_node(art_path):
+			continue
+		var open := true
+		var geometry: Dictionary = RuinsArt.MAP_GEOMETRY[id]
+		for block: Rect2 in geometry["blocks"]:
+			open = open and not room._can_walk(block.get_center())
+		open = open and not room._can_walk(Vector2(144, 12))
+		check(open, "Room collision blocks props and back wall for " + id)
+		var visited := walkable_points(room)
+		for direction: String in entry[2]:
+			var door: Vector2 = geometry["doors"][direction]
+			var interior := door + Vector2(ExplorationRoom.INWARD[direction]) * ExplorationRoom.TILE
+			var reachable := false
+			for point: Vector2i in visited:
+				if Vector2(point).distance_squared_to(door) < 36.0:
+					reachable = true
+					break
+			check(reachable and room._can_walk(interior), "%s reaches %s door and its inward arrival" % [id, direction])
+			room.player.position = door
+			room._last_door = ""
+			room._check_door()
+			check(not commands.is_empty() and commands.pop_back() == {"type": "move", "exit_id": direction},
+				"%s emits the projected %s exit ID" % [id, direction])
+		var stage := room.combat_stage_id([])
+		arena.set_ruins_stage(stage)
+		var backdrop := arena.get_node_or_null(art_path)
+		check(stage == id and backdrop != null and backdrop.get_child_count() == 4,
+			"Room encounter selects its four-layer arena " + id)
+	check(RuinsArt.combat_id("hall", [{"side": "enemy", "id": "foe_canto1:root_mother"}]) == "boss_ossuary_well"
+		and RuinsArt.combat_id("hall", [{"side": "enemy", "id": "canto1:moonwatch_beast"}]) == "boss_moonwatch",
+		"Canonical boss IDs take precedence over the room template")
+	var modular := baseline.duplicate(true)
+	modular["expedition"]["room_template"] = "cloister"
+	modular["exits"] = ["north", "east"]
+	check(room.present(modular) == OK and room.tiles.visible, "Unpainted exit arrangement uses the approved Ruins TileMap")
+	check(room.tiles.get_cell_atlas_coords(Vector2i(9, 0)) == RuinsArt.tile_coords(11)
+		and room.tiles.get_cell_atlas_coords(Vector2i(17, 5)) == RuinsArt.tile_coords(11)
+		and room.tiles.get_cell_atlas_coords(Vector2i(16, 5)) != RuinsArt.tile_coords(11)
+		and room.tiles.get_cell_alternative_tile(Vector2i(17, 5)) == RuinsArt.door_transform("east"),
+		"Modular doors are aligned to the outer walls and leave walkable thresholds inside")
+	var atlas := room.tiles.tile_set.get_source(0) as TileSetAtlasSource
+	var tile_image := atlas.texture.get_image()
+	var seamless := atlas.get_tiles_count() == 20 and atlas.texture_region_size == Vector2i(16, 16)
+	for first in range(6):
+		for second in range(6):
+			for edge_pixel in range(16):
+				seamless = seamless and tile_image.get_pixel(first * 16 + 15, edge_pixel) == tile_image.get_pixel(second * 16, edge_pixel)
+				seamless = seamless and tile_image.get_pixel(first * 16 + edge_pixel, 15) == tile_image.get_pixel(second * 16 + edge_pixel, 0)
+	check(seamless, "All 36 floor tile pairings meet exactly on both axes in the rendered atlas")
+	arena.queue_free()
+
+
+func walkable_points(room: ExplorationRoom) -> Dictionary:
+	var start := Vector2i(room.player.position)
+	var cells: Array[Vector2i] = [start]
+	var seen := {start: true}
+	var cursor := 0
+	while cursor < cells.size():
+		var position := cells[cursor]
+		cursor += 1
+		for direction: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var next := position + direction * 4
+			if not seen.has(next) and room._can_walk(Vector2(next)):
+				seen[next] = true
+				cells.append(next)
+	return seen
 
 
 func check(passed: bool, description: String) -> void:

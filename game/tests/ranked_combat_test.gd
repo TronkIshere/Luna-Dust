@@ -38,7 +38,7 @@ func _run() -> void:
 	check(arena.sprites().size() == 6, "Each two-slot combatant is one sprite with one identity")
 	var knight := arena.sprites()["knight_1"]
 	var base_scale := knight.scale.x
-	arena.set_ruins_hall(true)
+	arena.set_ruins_stage("ruins_hall")
 	var hall := arena.get_node("RuinsHallCombat") as Node2D
 	var sky := hall.get_node("SkyWeather")
 	var foot := arena.unit_position("knight_1").y + (knight.offset.y + 116.0) * knight.scale.y
@@ -55,8 +55,8 @@ func _run() -> void:
 	await create_timer(0.05).timeout
 	check(sky.elapsed > elapsed, "Ruins Hall weather advances during combat")
 	GameSettings.set_value("flicker_reduction", reduced, false)
-	arena.set_ruins_hall(false)
-	check(not hall.visible and is_equal_approx(knight.scale.x, base_scale), "Leaving the Hall restores standard arena art and scale")
+	arena.set_ruins_stage("")
+	check(not hall.is_inside_tree() and is_equal_approx(knight.scale.x, base_scale), "Leaving the Hall restores standard arena art and scale")
 	var knight_before := arena.unit_position("knight_1")
 	var enemy_before := arena.unit_position("foe_warden")
 	check(knight_before.x == (RankedArena.rank_x("party", 1) + RankedArena.rank_x("party", 2)) * 0.5

@@ -100,6 +100,17 @@ def slice_tiles() -> None:
         tile = image.crop((left + 2, top + 2, right - 2, bottom - 2))
         tile = snap(tile.resize((32, 32), Image.Resampling.BOX), TILE_PALETTE)
         tile_output.paste(tile, ((index % 10) * 32, (index // 10) * 32))
+    pixels = np.asarray(tile_output).copy()
+    horizontal_edge = pixels[0, :32].copy()
+    vertical_edge = pixels[:32, 0].copy()
+    for edge in (horizontal_edge, vertical_edge):
+        edge[:2] = edge[0]
+        edge[-2:] = edge[0]
+    for index in range(6):
+        tile = pixels[:32, index * 32:(index + 1) * 32]
+        tile[:2] = tile[-2:] = horizontal_edge
+        tile[:, :2] = tile[:, -2:] = vertical_edge[:, None, :]
+    tile_output = Image.fromarray(pixels)
     (ROOT / "assets").mkdir(exist_ok=True)
     tile_output.save(ROOT / "assets/ruins-tiles.png")
 

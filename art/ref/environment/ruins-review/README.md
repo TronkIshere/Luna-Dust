@@ -1,6 +1,6 @@
-# Ancient Ruins · bản duyệt mỹ thuật
+# Ancient Ruins · bộ mẫu đã duyệt
 
-Ruins Hall v3 đã được duyệt và có gameplay trên `master` từ commit `e67325c`. Các cảnh trong thư mục này là bản review kế tiếp, theo vật liệu và phối cảnh Hall v3.
+Ruins Hall v3 đã được duyệt và có gameplay trên `master` từ commit `e67325c`. Năm cặp dưới đây cũng đã được duyệt. Runtime dùng asset trong `game/assets/art/environment/ruins/` qua `RuinsArt`.
 
 | Cảnh | Map | Sân combat |
 |---|---|---|
@@ -12,6 +12,6 @@ Ruins Hall v3 đã được duyệt và có gameplay trên `master` từ commit 
 
 Mở `project.godot` trong thư mục này và nhấn **F5**. Chọn cảnh, rồi chọn sân combat, map khám phá hoặc bộ tile 32×32. Bỏ chọn **Tiền cảnh** để xem riêng các lớp phía sau. Hai sprite đã duyệt được hiển thị 1,2× quanh điểm đặt chân trong sân combat.
 
-Các bản combat dùng canvas 640×272 với lớp tường xa, kiến trúc giữa, sàn và khung đá dùng chung từ Hall. Map có ba lớp xem duyệt. Bộ tile có 20 ô theo thứ tự Art Bible, đóng gói 10×2 theo bộ nạp hiện tại. Cần kiểm tra đường ráp ô và tách prop/collision theo từng bố cục trước khi dùng cho map sinh theo seed. Bố cục cửa, đường đi, ID encounter và hiệu ứng từng địa điểm cần được xác minh trong bước tích hợp. Sân kín có thể dùng bụi hoặc sương thấp phù hợp với kiến trúc.
+Các bản combat dùng canvas 640×272 với lớp tường xa, kiến trúc giữa, sàn và khung đá dùng chung từ Hall. Map có ba lớp với collider và vị trí cửa do gameplay điều khiển. Bản tranh dùng cho bố cục cửa tương ứng. Bố cục khác giữ cửa của server và dùng atlas 20 ô theo thứ tự Art Bible. Sáu tile nền dùng chung biên ở cả hai hướng để trộn biến thể mặt sàn. Các tuyến live dành riêng cho boss Đền Quan Nguyệt, Root-Mother và prologue vẫn phụ thuộc vào nội dung Canto I ở server.
 
 Ảnh nguồn ImageGen và prompt nằm ở `source/`. Bản xem chủ yếu dùng để chốt hình, nhịp bố cục và độ nổi của nhân vật. Xem [prompt bàn giao Phase 6.5](../../../../docs/planning/phases/P6_5_CODEX_HANDOFF.md) để tiếp tục trên máy khác.
