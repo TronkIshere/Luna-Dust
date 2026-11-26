@@ -1,0 +1,239 @@
+package lunadust.server.sanctuary;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import lunadust.server.audit.AuditLog;
+import lunadust.server.web.ApiException;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionTemplate;
+
+/**
+ * Shared Sanctuary (#307, ADR-01 A, ADR-09): the server owns every position. A client only proposes its own next
+ * position with a rising {@code seq}; the server ignores stale or duplicate seqs, keeps the result inside the area and
+ * limits it to {@link #MAX_SPEED}. Presence is one row per account, so a reconnect replaces it and never duplicates it;
+ * it expires {@link #TIMEOUT_SECONDS} after the last contact. The Sanctuary has no combat: nothing here starts one.
+ * Invitations form a party of two (leader = inviter) that embarks on a campaign expedition together.
+ */
+@Service
+public class Sanctuary {
+
+    public static final int WIDTH = 384;
+    public static final int HEIGHT = 224;
+    /** Pixels per second: above the client's run speed (123) so honest clients are never clamped. */
+    static final int MAX_SPEED = 140;
+    /** Extra pixels allowed per move for request jitter; elapsed time counts at most one second. */
+    static final int SLACK = 24;
+    static final int TIMEOUT_SECONDS = 15;
+    private static final String PRESENT = "seen_at > now() - make_interval(secs => " + TIMEOUT_SECONDS + ")";
+
+    private final JdbcClient jdbc;
+    private final TransactionTemplate tx;
+    private final AuditLog audit;
+
+    public Sanctuary(JdbcClient jdbc, TransactionTemplate tx, AuditLog audit) {
+        this.jdbc = jdbc;
+        this.tx = tx;
+        this.audit = audit;
+    }
+
+    /** Enters or re-enters: a present account keeps its position, an absent one starts at its spawn point. */
+    public Map<String, Object> enter(long account) {
+        int x = WIDTH / 2 + (int) (account % 7 - 3) * 24;
+        jdbc.sql("INSERT INTO sanctuary_presence (account_id, x, y) VALUES (?, ?, ?) ON CONFLICT (account_id) DO UPDATE SET "
+                        + "x = CASE WHEN sanctuary_presence." + PRESENT + " THEN sanctuary_presence.x ELSE EXCLUDED.x END, "
+                        + "y = CASE WHEN sanctuary_presence." + PRESENT + " THEN sanctuary_presence.y ELSE EXCLUDED.y END, "
+                        + "moved_at = now(), seen_at = now()")
+                .params(account, x, HEIGHT / 2).update();
+        return snapshot(account);
+    }
+
+    public Map<String, Object> leave(long account) {
+        jdbc.sql("UPDATE sanctuary_presence SET seen_at = '-infinity' WHERE account_id = ?").param(account).update();
+        return snapshot(account);
+    }
+
+    /** Applies the caller's own proposed position at {@code seq}; a seq at or below the last one changes nothing. */
+    public Map<String, Object> move(long account, long seq, int toX, int toY) {
+        return tx.execute(s -> {
+            record Row(int x, int y, long seq, double elapsed) {}
+            Row row = jdbc.sql("SELECT x, y, seq, extract(epoch FROM now() - moved_at) FROM sanctuary_presence "
+                            + "WHERE account_id = ? AND " + PRESENT + " FOR UPDATE").param(account)
+                    .query((rs, n) -> new Row(rs.getInt(1), rs.getInt(2), rs.getLong(3), rs.getDouble(4))).optional()
+                    .orElseThrow(() -> new ApiException(HttpStatus.CONFLICT, "not_in_sanctuary", "Enter the Sanctuary first."));
+            if (seq > row.seq()) {
+                int[] next = clamp(row.x(), row.y(), toX, toY, row.elapsed());
+                jdbc.sql("UPDATE sanctuary_presence SET x = ?, y = ?, seq = ?, moved_at = now(), seen_at = now() WHERE account_id = ?")
+                        .params(next[0], next[1], seq, account).update();
+            }
+            return snapshot(account);
+        });
+    }
+
+    /** Inside the area, and no farther than the speed limit allows since the last accepted move. */
+    static int[] clamp(int x, int y, int toX, int toY, double elapsed) {
+        double tx = Math.clamp(toX, 0, WIDTH);
+        double ty = Math.clamp(toY, 0, HEIGHT);
+        double distance = Math.hypot(tx - x, ty - y);
+        double allowed = MAX_SPEED * Math.clamp(elapsed, 0.0, 1.0) + SLACK;
+        if (distance > allowed) {
+            tx = x + (tx - x) * allowed / distance;
+            ty = y + (ty - y) * allowed / distance;
+        }
+        return new int[] {(int) Math.round(tx), (int) Math.round(ty)};
+    }
+
+    /**
+     * What the caller may see: every present player's position and seq, the caller's pending invitations and party.
+     * Reading counts as contact for a present caller (an idle player stays present while polling).
+     */
+    // shortcut: one shared instance lists every present player; shard into instances when the population needs it (P7).
+    public Map<String, Object> snapshot(long account) {
+        jdbc.sql("UPDATE sanctuary_presence SET seen_at = now() WHERE account_id = ? AND " + PRESENT).param(account).update();
+        List<Map<String, Object>> players = jdbc.sql("SELECT account_id, x, y, seq FROM sanctuary_presence WHERE " + PRESENT
+                        + " ORDER BY account_id")
+                .query((rs, n) -> Map.<String, Object>of("account", Long.toString(rs.getLong(1)), "x", rs.getInt(2),
+                        "y", rs.getInt(3), "seq", Long.toString(rs.getLong(4)))).list();
+        List<Map<String, Object>> invitations = jdbc.sql("SELECT id, from_account_id, to_account_id FROM party_invitations "
+                        + "WHERE status = 'pending' AND (from_account_id = ? OR to_account_id = ?) ORDER BY id").params(account, account)
+                .query((rs, n) -> Map.<String, Object>of("id", Long.toString(rs.getLong(1)), "from", Long.toString(rs.getLong(2)),
+                        "to", Long.toString(rs.getLong(3)))).list();
+        Map<String, Object> view = new LinkedHashMap<>();
+        view.put("you", Long.toString(account));
+        view.put("area", Map.of("width", WIDTH, "height", HEIGHT, "max_speed", MAX_SPEED));
+        view.put("players", players);
+        view.put("invitations", invitations);
+        view.put("party", party(account));
+        return view;
+    }
+
+    public Map<String, Object> invite(long account, long to) {
+        if (to == account) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "invalid_request", "You cannot invite yourself.");
+        }
+        return tx.execute(s -> {
+            requirePresent(account, "not_in_sanctuary");
+            requirePresent(to, "player_not_present");
+            requireNoParty(account);
+            requireNoParty(to);
+            jdbc.sql("INSERT INTO party_invitations (from_account_id, to_account_id) VALUES (?, ?) "
+                    + "ON CONFLICT (from_account_id, to_account_id) WHERE status = 'pending' DO NOTHING").params(account, to).update();
+            long id = jdbc.sql("SELECT id FROM party_invitations WHERE from_account_id = ? AND to_account_id = ? AND status = 'pending'")
+                    .params(account, to).query(Long.class).single();
+            return Map.of("id", Long.toString(id), "from", Long.toString(account), "to", Long.toString(to), "status", "pending");
+        });
+    }
+
+    /** {@code accept} and {@code decline} are the invitee's, {@code cancel} the inviter's; anyone else gets 404. */
+    public Map<String, Object> respond(long account, long invitation, String action) {
+        return tx.execute(s -> {
+            record Row(long from, long to, String status) {}
+            Row row = jdbc.sql("SELECT from_account_id, to_account_id, status FROM party_invitations WHERE id = ? FOR UPDATE")
+                    .param(invitation).query((rs, n) -> new Row(rs.getLong(1), rs.getLong(2), rs.getString(3))).optional()
+                    .filter(r -> account == (action.equals("cancel") ? r.from() : r.to()))
+                    .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "invitation_not_found", "No such invitation for this account."));
+            if (!row.status().equals("pending")) {
+                throw new ApiException(HttpStatus.CONFLICT, "invitation_closed", "This invitation was already " + row.status() + ".");
+            }
+            if (!action.equals("accept")) {
+                jdbc.sql("UPDATE party_invitations SET status = ?, resolved_at = now() WHERE id = ?")
+                        .params(action.equals("cancel") ? "cancelled" : "declined", invitation).update();
+                return Map.of("id", Long.toString(invitation), "status", action.equals("cancel") ? "cancelled" : "declined");
+            }
+            requirePresent(row.to(), "not_in_sanctuary");
+            requirePresent(row.from(), "player_not_present");
+            requireNoParty(row.from());
+            requireNoParty(row.to());
+            long party = jdbc.sql("INSERT INTO parties (leader_account_id) VALUES (?) RETURNING id").param(row.from()).query(Long.class).single();
+            try {
+                for (long member : List.of(row.from(), row.to())) {
+                    jdbc.sql("INSERT INTO party_members (party_id, account_id) VALUES (?, ?)").params(party, member).update();
+                }
+            } catch (DuplicateKeyException e) {  // a concurrent accept put one of them in another party first
+                throw new ApiException(HttpStatus.CONFLICT, "already_in_party", "One of you is already in a party.");
+            }
+            jdbc.sql("UPDATE party_invitations SET status = 'accepted', party_id = ?, resolved_at = now() WHERE id = ?")
+                    .params(party, invitation).update();
+            jdbc.sql("UPDATE party_invitations SET status = 'cancelled', resolved_at = now() WHERE status = 'pending' "
+                    + "AND (from_account_id IN (?, ?) OR to_account_id IN (?, ?))").params(row.from(), row.to(), row.from(), row.to()).update();
+            audit.record(account, "party.formed", "party:" + party, "{\"invitation\":" + invitation + "}");
+            return party(account);
+        });
+    }
+
+    /** The leader embarks the whole party; its members leave the Sanctuary for the campaign expedition. */
+    public Map<String, Object> embark(long account) {
+        return tx.execute(s -> {
+            Map<String, Object> party = requireParty(account);
+            if (!party.get("leader").equals(Long.toString(account))) {
+                throw new ApiException(HttpStatus.FORBIDDEN, "not_party_leader", "Only the party leader can embark the party.");
+            }
+            if (party.get("status").equals("forming")) {
+                for (Object member : (List<?>) party.get("members")) {
+                    requirePresent(Long.parseLong((String) member), "player_not_present");
+                }
+                long id = Long.parseLong((String) party.get("id"));
+                jdbc.sql("UPDATE parties SET status = 'embarked', embarked_at = now() WHERE id = ?").param(id).update();
+                jdbc.sql("UPDATE sanctuary_presence SET seen_at = '-infinity' WHERE account_id IN "
+                        + "(SELECT account_id FROM party_members WHERE party_id = ? AND left_at IS NULL)").param(id).update();
+                audit.record(account, "party.embarked", "party:" + id);
+            }
+            return party(account);
+        });
+    }
+
+    /** Leaving a party of two disbands it, whether it is still forming or back from its expedition. */
+    public Map<String, Object> leaveParty(long account) {
+        return tx.execute(s -> {
+            long id = Long.parseLong((String) requireParty(account).get("id"));
+            jdbc.sql("UPDATE party_members SET left_at = now() WHERE party_id = ? AND left_at IS NULL").param(id).update();
+            jdbc.sql("UPDATE parties SET status = 'disbanded', disbanded_at = now() WHERE id = ?").param(id).update();
+            audit.record(account, "party.disbanded", "party:" + id);
+            return Map.of("id", Long.toString(id), "status", "disbanded");
+        });
+    }
+
+    /** The caller's active party as {id, leader, status, members}, or null. */
+    private Map<String, Object> party(long account) {
+        record Row(long id, long leader, String status) {}
+        return jdbc.sql("SELECT p.id, p.leader_account_id, p.status FROM parties p JOIN party_members m ON m.party_id = p.id "
+                        + "WHERE m.account_id = ? AND m.left_at IS NULL").param(account)
+                .query((rs, n) -> new Row(rs.getLong(1), rs.getLong(2), rs.getString(3))).optional()
+                .<Map<String, Object>>map(row -> {
+                    List<String> members = new ArrayList<>(jdbc.sql("SELECT account_id::text FROM party_members WHERE party_id = ? "
+                            + "AND left_at IS NULL ORDER BY joined_at, account_id").param(row.id()).query(String.class).list());
+                    return Map.of("id", Long.toString(row.id()), "leader", Long.toString(row.leader()), "status", row.status(),
+                            "members", members);
+                }).orElse(null);
+    }
+
+    private Map<String, Object> requireParty(long account) {
+        // Lock the party row so a leader's embark and a member's leave are serialised.
+        jdbc.sql("SELECT p.id FROM parties p JOIN party_members m ON m.party_id = p.id WHERE m.account_id = ? "
+                + "AND m.left_at IS NULL FOR UPDATE OF p").param(account).query(Long.class).optional()
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "no_party", "You are not in a party."));
+        Map<String, Object> party = party(account);  // re-read after the lock
+        if (party == null) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "no_party", "You are not in a party.");
+        }
+        return party;
+    }
+
+    private void requireNoParty(long account) {
+        if (party(account) != null) {
+            throw new ApiException(HttpStatus.CONFLICT, "already_in_party", "One of you is already in a party.");
+        }
+    }
+
+    private void requirePresent(long account, String code) {
+        if (jdbc.sql("SELECT count(*) FROM sanctuary_presence WHERE account_id = ? AND " + PRESENT).param(account)
+                .query(Long.class).single() == 0) {
+            throw new ApiException(HttpStatus.CONFLICT, code, code.equals("not_in_sanctuary")
+                    ? "Enter the Sanctuary first." : "That player is not in the Sanctuary.");
+        }
+    }
+}
