@@ -305,6 +305,12 @@ def contract_cases():
         **company, 'roster': [{**company['roster'][0], 'willingness': {**novice, 'hard': 'maybe'}}]}}, False)
     p3('Sanctuary tiers name a known tier', {**view_result, 'view': {
         **company, 'tiers': [{'id': 'nightmare', 'xp': 9}]}}, False)
+    modifier = {'format': 'world-modifier-v1', 'id': 'ruins_dim', 'revision': 2, 'light_decay_per_move': 6}
+    p3('Sanctuary risk preview shows the modifier Embark pins', {**view_result, 'view': {**company, 'modifier': modifier}})
+    p3('Sanctuary modifier stays in the approved range', {**view_result, 'view': {
+        **company, 'modifier': {**modifier, 'light_decay_per_move': 101}}}, False)
+    p3('Sanctuary modifier has no unknown fields', {**view_result, 'view': {
+        **company, 'modifier': {**modifier, 'enemy_weight': 2}}}, False)
     for tier in ('easy', 'medium', 'hard', 'hell'):
         p3(f'embark a roster party on {tier}', {**command_frame, 'command': {
             'type': 'start_run', 'scenario_id': 'expedition', 'party_ids': ['scout'], 'tier': tier}})

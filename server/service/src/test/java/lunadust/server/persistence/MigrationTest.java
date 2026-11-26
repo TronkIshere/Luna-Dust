@@ -50,12 +50,14 @@ class MigrationTest {
                 .params(tx, ledgerAccount).update();
         jdbc.sql("INSERT INTO sequenced_resources (resource_type, resource_id) VALUES ('t', 'ao')").update();
         jdbc.sql("INSERT INTO command_log (resource_type, resource_id, seq, command, response) VALUES ('t', 'ao', 1, '{}', '{}')").update();
+        jdbc.sql("INSERT INTO world_modifier_activations (region) VALUES ('ao')").update();
 
         Map<String, String> updates = Map.of(
                 "audit_log", "UPDATE audit_log SET action = 'changed'",
                 "ledger_transactions", "UPDATE ledger_transactions SET memo = 'changed'",
                 "ledger_entries", "UPDATE ledger_entries SET amount = 6",
-                "command_log", "UPDATE command_log SET response = '{\"changed\":true}'");
+                "command_log", "UPDATE command_log SET response = '{\"changed\":true}'",
+                "world_modifier_activations", "UPDATE world_modifier_activations SET region = 'changed'");
         updates.forEach((table, update) -> {
             assertProtected(update);
             assertProtected("DELETE FROM " + table);

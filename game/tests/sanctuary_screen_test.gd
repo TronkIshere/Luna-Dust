@@ -69,6 +69,11 @@ func _run() -> void:
 	screen.embark.pressed.emit()
 	good = commands.size() == 1 and commands[0]["tier"] == "hard" and good
 	good = screen.present_hub(hub.merged({"tiers": tiers})) == OK and screen.selected_tier() == "hard" and good
+	# #111: the risk preview shows the modifier the next Embark pins, below the ranks; no line without one.
+	good = screen.present_hub(hub.merged({"tiers": tiers, "risk": "Risk: the light fades by 9 with each move"})) == OK and good
+	var risk := screen.ranks.get_node_or_null("Risk") as Label
+	good = risk != null and risk.text.contains("9") and screen.ranks.get_child(-1) == risk and screen.rank_menus().size() == 4 and good
+	good = screen.present_hub(hub.merged({"tiers": tiers})) == OK and screen.ranks.get_node_or_null("Risk") == null and good
 
 	var record := {"character": "Scout", "cause": "Claw", "place": "Crypt"}
 	var settlement := {"deaths": [record], "burns": [{"id": "lantern", "quantity": 1}],

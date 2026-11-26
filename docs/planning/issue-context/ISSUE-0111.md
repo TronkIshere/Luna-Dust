@@ -186,22 +186,38 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/111-p6-lo-01`)
-- **PR:** —
-- **Last verified commit:** —
+- **Status:** IN REVIEW
+- **Started:** 2026-11-26
+- **Branch:** `feature/111-world-director-foundation`
+- **PR:** — (orchestrator opens it)
+- **Last verified commit:** branch head (see the push)
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/6 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #50 open, #102 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #50, #102 are open. Do not create a branch.
+- **Work completed:** Regional world state (the World Director modifier in force per region), admin activation within the ADR-12 range, pinning at Embark through the command log, the risk-preview field in the Sanctuary view and its client display, and audit records for every activation. Only the ADR-12 vocabulary (`light_decay_per_move`) is used; the region set is `ruins`, the only playable region.
+- **Files changed:** `server/service/src/main/resources/db/migration/V11__world_state.sql` (new table `world_modifier_activations`, append-only); `server/service/src/main/java/lunadust/server/worldstate/WorldState.java`, `WorldStateController.java` (new); `server/service/src/main/java/lunadust/server/expeditions/Expeditions.java` (reads the region's modifier per command, logs it, replays the logged one); `server/runtime/src/main/java/lunadust/runtime/HostedAuthority.java` (`reply(request, worldModifier)`, `worldModifier(definition)` validator); `server/runtime/src/main/java/lunadust/runtime/ExpeditionSessions.java` (Sanctuary view adds `modifier`); `contracts/v2/schema.json`, `contracts/v2/README.md` (additive change note), `scripts/ci/contract_fixtures.py` (3 cases); `game/src/ranked_combat.gd`, `game/src/ui/sanctuary_screen.gd` (risk line), `game/i18n/ui.en.json`, `ui.vi.json`, `ui.boxes.json` (`ui.sanctuary.world_modifier`); tests `server/service/src/test/java/lunadust/server/worldstate/WorldStateTest.java` (new), `AuditTest.java`, `MigrationTest.java`, `game/tests/sanctuary_screen_test.gd`; docs `docs/LIVE_OPERATIONS.md` §7, `docs/DEVELOPMENT_ENVIRONMENT.md` §4.
+- **Tests run and results:**
+  - `cd server && ./mvnw -B -ntp -q -Dtest='WorldStateTest,PackVersionTest,ExpeditionApiTest,MigrationTest,AuditTest' -Dsurefire.failIfNoSpecifiedTests=false test`: 15/15 pass (WorldStateTest 2/2).
+  - `cd server && ./mvnw -B -ntp verify`: 82 run, 80 pass, 3 skipped, 2 fail: `IdentityTest.invalidAndExpiredRefreshTokensAreRejected` and `WalletTest.alteredWrongKeyMalformedAndExpiredRequestsAreRejected`. Both fail identically on unmodified `origin/master` (`5653e5b`) on this machine, so they are pre-existing and unrelated (expiry checks).
+  - `validate_local.java_step()` (javac build, golden replays, `WireContractTest` with the new fixtures, runtime tests, simulator): pass.
+  - Godot 4.7.2 `--headless --import`, then `sanctuary_screen_test.gd`, `ranked_combat_test.gd`, `i18n_test.gd`, `ui_kit_test.gd`, `wire_contract_test.gd` (738 fixture checks), `expedition_presentation_test.gd`: pass.
+  - `python scripts/ci/validate_strings.py`: 618 IDs, 0 errors.
+- **AC status:** 0/6 verified by a reviewer; local evidence per AC:
+  1. Activation affects only expeditions embarked afterwards: `WorldStateTest.activationAffectsOnlyExpeditionsEmbarkedAfterwardsAndIsShownAndAudited` (running expedition still spends 4 light per move, one embarked afterwards spends 9, both unchanged after a cache rebuild and a clear). Pending CI link.
+  2. Out-of-range values rejected: `WorldStateTest.invalidActivationsAreRejectedWithDocumentedErrorsAndChangeNothing` (0, 101, -3, revision 0, other format, unknown field, bad ID, non-object, all `invalid_modifier` 400, nothing stored). The issue asks for a named-role sign-off: pending review.
+  3. Every activation audited: `world.modifier_activated` row with the value in the same transaction (asserted), plus `admin.request` for every admin call, accepted or rejected (asserted; `AuditTest` covers the new endpoints). Pending reviewer confirmation.
+  4. CI: pending (orchestrator).
+  5. Documented errors: `invalid_request` 400, `invalid_modifier` 400, `region_not_found` 404, `modifier_revision_conflict` 409, `forbidden` 403, `unauthenticated` 401, each asserted in the test and listed in DEVELOPMENT_ENVIRONMENT §4.
+  6. Contract: additive v2 Sanctuary `modifier`; Java `WireContractTest` and Godot `wire_contract_test.gd` green with 3 new fixtures. Pending CI.
+- **Final interfaces and contracts:**
+  - Admin API (ROLE_ADMIN, audited): `POST /admin/world/regions/{region}/modifier` body `{"modifier": {"format":"world-modifier-v1","id":…,"revision":≥1,"light_decay_per_move":1–100} | null}` returns `{"regions": {"ruins": {"modifier": …|null}}}`; `GET /admin/world` returns the same shape. Null returns the region to the pack's `content/v1/modifier.json`.
+  - Java: `WorldState.activeModifier(region)`, `WorldState.activate(region, definition, actor)`, `WorldState.REGIONS`; `HostedAuthority.reply(request, worldModifier)`, `HostedAuthority.worldModifier(definition)`.
+  - Data: `world_modifier_activations(id, region, definition jsonb null, activated_by, activated_at)`, append-only, latest row per region in force. A command log entry is `{"pack_version", "modifier"? , "request"}`; `modifier` is present when a World Director modifier was in force.
+  - Audit: action `world.modifier_activated`, subject `region:<id>`, details `{"modifier": <snapshot>|null}`.
+  - Wire v2: the `sanctuary` view may carry `modifier` (the world-modifier-v1 snapshot the next Embark pins). Client string `ui.sanctuary.world_modifier` (EN/VI).
+- **Known limitations / remaining work:** Only `ruins` is a region, and Embark does not choose a region yet (`Expeditions.REGION`, marked as a shortcut): Canto I regions add their IDs to `WorldState.REGIONS` and pass the region at Embark (#114). The vocabulary is the single ADR-12 hook; the Canto I plan's other modifier types need a new format version and change note. The risk line shows the light decay always (pack default or World Director); it does not say which. The revision-conflict check is a read before the insert, so two simultaneous conflicting activations could both land (admin-only, low risk). `pack_activations` and these activations are global in the shared test database, so `WorldStateTest` clears its activation after each test.
+- **Blockers:** —
+- **Decisions made during execution:** Proposed for a D-row: (a) the Canto I world-state variable is the per-region modifier in force, with no separate threat variable until a modifier reads one; (b) clearing (`null`) returns a region to the pack's modifier file; (c) reusing an ID and revision with a different value is rejected (ADR-12 "changing the value needs a new revision"). OQ-38 and OQ-39 are untouched.
+- **Downstream implications:** #114 activates a modifier on a Canto I region: add the region to `WorldState.REGIONS` and make Embark name its region. Clients older than this change ignore `modifier`. New modifier vocabulary needs `world-modifier-v2`, its range in `WorldModifier.parse`, and a contract change note.
+- **Next exact action:** Orchestrator: full `validate_local.py`, review, PR.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0050.md, ISSUE-0102.md; the documents in §C
 
 ### Upstream change notices

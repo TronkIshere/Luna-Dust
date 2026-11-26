@@ -259,6 +259,7 @@
   "ui.sanctuary.shop": "Cửa hàng",
   "ui.sanctuary.supplies": "Vật phẩm",
   "ui.sanctuary.tier_xp": "%s  ·  +%d KN",
+  "ui.sanctuary.world_modifier": "Rủi ro: ánh sáng giảm %d mỗi lần di chuyển",
   "ui.sanctuary.xp_progress": "(%d/%d KN)",
   "ui.scenario.sealed_watch": "Trạm canh bị niêm phong",
   "ui.scenario.watch_post": "Trạm canh",

@@ -88,3 +88,7 @@ Additive change, under the [owner direction](https://github.com/TronkIshere/Luna
   - `recruits` offers up to four level 1 Wayfarers per Week, each of a random prototype class.
 - **Recruit commands.** `dismiss(recruit_id)` sends an offered recruit away. `recruit` is refused with `roster_full` at the roster limit (8).
 - **Compatibility.** Saved companies from before #235 open at level 1 with 0 experience.
+
+## World Director risk preview, #111
+
+Additive change. The `sanctuary` view may carry `modifier`: the ADR-12 `world-modifier-v1` snapshot (`format`, `id`, `revision`, `light_decay_per_move` from 1 to 100) that the next Embark pins. Online, it is the World Director modifier activated for the region, or the pack's `content/v1/modifier.json` when none is active. The client shows it in the risk preview. A running expedition keeps the modifier it pinned at Embark. Older producers omit the field and older consumers are unaffected.

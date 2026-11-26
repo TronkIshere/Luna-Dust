@@ -1050,6 +1050,33 @@
               "type": "integer",
               "minimum": 1
             },
+            "modifier": {
+              "type": "object",
+              "properties": {
+                "format": {
+                  "const": "world-modifier-v1"
+                },
+                "id": {
+                  "$ref": "#/$defs/id"
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "light_decay_per_move": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100
+                }
+              },
+              "required": [
+                "format",
+                "id",
+                "revision",
+                "light_decay_per_move"
+              ],
+              "additionalProperties": false
+            },
             "tiers": {
               "type": "array",
               "items": {

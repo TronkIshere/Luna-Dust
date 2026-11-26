@@ -62,7 +62,9 @@ class AuditTest {
                 "/admin/audit", new String[] {"GET", "/admin/audit", null},
                 "/admin/ledger/reconciliation", new String[] {"GET", "/admin/ledger/reconciliation", null},
                 "/admin/packs/{pack}/activate", new String[] {"POST", "/admin/packs/core/activate", "{\"version\":1}"},
-                "/admin/packs/{pack}/deactivate", new String[] {"POST", "/admin/packs/canto1/deactivate", ""});
+                "/admin/packs/{pack}/deactivate", new String[] {"POST", "/admin/packs/canto1/deactivate", ""},
+                "/admin/world", new String[] {"GET", "/admin/world", null},
+                "/admin/world/regions/{region}/modifier", new String[] {"POST", "/admin/world/regions/ruins/modifier", "{\"modifier\":null}"});
         assertEquals(calls.keySet().stream().sorted().toList(), adminPaths(), "update this test when adding admin endpoints");
         String token = adminToken();
         api.call("POST", "/admin/packs/canto1/activate", "{\"version\":1}", "Authorization", "Bearer " + token);  // so deactivate succeeds

@@ -1228,6 +1228,14 @@
     120
    ]
   },
+  "ui.sanctuary.world_modifier": {
+   "w": 580,
+   "lines": 2,
+   "font": "body",
+   "args": [
+    100
+   ]
+  },
   "ui.sanctuary.xp_progress": {
    "w": 80,
    "lines": 1
