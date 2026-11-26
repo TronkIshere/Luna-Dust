@@ -3,6 +3,7 @@
 Checks every asset listed in art/assets.json against the Luna Dust palette (art/palette.json):
   palette      an opaque pixel outside the palette, or #000000 / #FFFFFF
   colours      more colours than the asset kind allows (world 16, scene 24, detail 32)
+  allowed      a colour outside the asset's own "allowed" list (e.g. the logo brief's palette, spec §7)
   alpha        a semi-transparent pixel (alpha other than 0 or 255)
   cell         image size that is not a whole number of cells of the declared size
   baseline     a frame whose lowest opaque row is not the bottom row of its cell (feet off the baseline)
@@ -109,6 +110,10 @@ def check_asset(asset, w, h, px, palette, outline):
     off = sorted(c for c in opaque if c not in palette or c in FORBIDDEN)
     if off:
         errs.append(('palette', 'colours outside the Luna Dust palette: ' + ', '.join('#%02X%02X%02X' % c for c in off[:6])))
+    allowed = {hex_rgb(h) for h in asset.get('allowed', [])}
+    extra = sorted(c for c in opaque if allowed and c not in allowed)
+    if extra:
+        errs.append(('allowed', 'colours outside the asset allowed list: ' + ', '.join('#%02X%02X%02X' % c for c in extra[:6])))
     cap = asset.get('max_colours', KINDS[kind])
     if len(opaque) > min(cap, KINDS[kind]):
         errs.append(('colours', '%d colours, limit %d for %s' % (len(opaque), min(cap, KINDS[kind]), kind)))

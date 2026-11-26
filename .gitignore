@@ -12,3 +12,6 @@ target/
 # Art build output (#292); committed copies live under game/assets/art/
 /art/build/
 /art/src/**/out/
+
+# Python bytecode (tools/art/build.py imports ui_theme)
+__pycache__/

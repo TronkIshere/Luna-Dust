@@ -238,3 +238,95 @@ Capture: [P6_ART00_detail_tier.png](planning/phases/evidence/P6_ART00_detail_tie
 | 1440p | 2 | even |
 
 **Decision (D-49, Claude under delegation 2026-11-26, owner review at #116): keep 2× density; present the detail layer at 1080p with sharp-bilinear scaling.** Moving to 3× would fix 1080p but break 720p (0.67, art pixels dropped) and 1440p (1.33, uneven), and cost 2.25× the pixels of every detail piece. The alternative stays open: if the owner prefers crisp pixels at 1080p over 720p and 1440p, the tier moves to 3× before #296 and #298 draw.
+
+## 10. Front end (#298, spec §5.5 and §7)
+
+Sources: `art/src/frontend/` (`logo.px.js`, `title.px.js`, `loading.px.js`, `ui_kit.px.js`). Built and checked by `python tools/art/build.py`, which also writes the UI kit theme.
+
+### 10.1 Assets
+
+| Asset | Tier | Size (art px) | Game path (`game/assets/art/frontend/`) |
+|---|---|---|---|
+| Logo, the owner's brief (§7) | detail 2× | 400×272 (= 200×136 world) | `logo.png`, layers `logo/{glow,emblem,title,dust}.png` |
+| Logo icon (emblem only) | detail | 64×64 | `logo_icon.png` |
+| Title key art: ash sky, drifting moon shards, Aeloria, cliff with the Awakened | detail 2× | 1280×720 each layer | `title/{sky,shards,aeloria,cliff}.png` |
+| Sea, 4 frames at 4 fps | detail 2× | 1280×280 per frame | `title/sea.png` (+ `sea.json`) |
+| Falling dust particle frames (bright, dim, 2×2 cluster, streak) | detail 2× | 4×4 per frame | `title/dust.png` |
+| Loading illustrations: Ruins, Tidecaves, Sanctuary | detail 2× | 1280×576 (= 640×288 world, above a 72 px tip-and-vial strip) | `loading/{ruins,tidecaves,sanctuary}.png` |
+| Dust-vial progress bar (TextureProgressBar under, progress, over) | world | 160×16 | `loading/vial_{under,fill,over}.png` |
+| UI kit strips, 5 states each | world | see 10.3 | `ui/*.png` |
+| Status icons (colour and colour-blind hues), rarity glyphs | world | 12×12 ×8, 8×8 ×4 | `ui/status_icons.png`, `ui/status_icons_cb.png`, `ui/rarity.png` |
+
+The logo and its layers carry the brief's palette as an `allowed` list in `art/assets.json`, so the validator rejects any other colour, even one from the Luna Dust palette (code `allowed`).
+
+### 10.2 The title backdrop
+
+`game/scenes/ui/title_backdrop.tscn` (`TitleBackdrop`, `game/src/presentation/title_backdrop.gd`) puts the layers together in art pixels (1280×720):
+- the shards drift on a `Parallax2D` (3 art px/s, wrapping every 1280 px);
+- the sea plays its 4 frames;
+- a `CPUParticles2D` drops dust over the whole sky, each particle keeping one random frame of the dust sheet (no colour ramp, so every pixel stays in the palette);
+- the logo's glow, emblem, title and dust layers sit at (40, 24).
+
+It holds no menu. The title screen (#299) adds the menu and shows the backdrop on the native-resolution detail layer (D-43), with sharp-bilinear scaling at 1080p (D-49).
+
+### 10.3 UI kit
+
+Every strip holds 5 frames in the order normal, hover, pressed, focus, disabled. Each state uses the §8.2 tokens:
+
+| State | Frame | Fill | Other |
+|---|---|---|---|
+| normal | `#34352F` | `#121212` | `#232624` bevel, dim dust rivets `#5E8F8C` |
+| hover | `#727266` | `#121212` | bright dust rivets `#8FC7C4` |
+| pressed | `#34352F` | `#1E1E1E` | face sunk 1 px, no bevel |
+| focus | `#B8862B` | `#121212` | gold frame |
+| disabled | `#5A5A4E` | `#121212` | no bevel, no dust |
+
+| Component | Frame (px) | 9-slice margins (l t r b) | Theme items (`game/assets/ui/ui_kit_theme.tres`) |
+|---|---|---|---|
+| panel | 24×24 | 6 6 6 6 | `Panel`, `PanelContainer`, `TabContainer` panel, `ItemList` panel |
+| button | 32×16 | 5 5 5 5 | `Button` and `OptionButton` normal, hover, pressed, disabled. Focus is the button's focus frame with the centre not drawn |
+| tab | 32×14 (open bottom) | 5 5 5 2 | `TabBar` and `TabContainer`: unselected, hovered, selected (gold), disabled |
+| tooltip | 16×16 | 4 4 4 4 | `TooltipPanel` |
+| dialog (title band) | 32×32 | 6 14 6 6 | `PopupPanel`, `AcceptDialog` |
+| list row | 32×14 | 4 4 4 4 | `ItemList` hovered, selected |
+| focus frame (crescent-shard brackets) | 16×16 | 5 5 5 5 | every `focus` overlay (centre not drawn) |
+| slider track, slider fill | 16×6 | 3 2 3 2 | `HSlider` slider, grabber_area, grabber_area_highlight |
+| slider grabber | 8×12 | icon | `HSlider` grabber, highlight, disabled |
+| selector arrows (left, right) | 8×12 | icon | `OptionButton` arrow. The left and right selector (#299) uses both |
+| toggle off and on (a dust crescent fills the box) | 12×12 | icon | `CheckBox` checked and unchecked, normal and disabled |
+| cursor (a pointed shard; disabled carries a red bar) | 12×12 | icon | set in code by #299 (`Input.set_custom_mouse_cursor`) |
+
+The theme keeps the 12 px body font and the HeadingLabel and TitleLabel variations from `slice_theme.tres`. It is not the project theme yet. #299 switches screens to it.
+
+**Status icons** are told apart by shape (§8.3):
+
+| Status | Shape | Polarity |
+|---|---|---|
+| Bleed | drop | debuff |
+| Blight | crystal | debuff |
+| Stun | spiral | debuff |
+| Mark | crosshair | debuff |
+| Weaken | broken blade | debuff |
+| Blind | closed eye | debuff |
+| Guard | shield | buff |
+| Taunt | open mouth | buff |
+
+Buffs carry a raised top edge and debuffs a notched bottom edge. The `_cb` sheet swaps the hues for the colour-blind option; the shapes are unchanged. The rarity glyphs ●, ◆, ★ and ✦ are drawn icons, because the body font has no ✦ (#287).
+
+### 10.4 Spec §5.5 checklist (AC 1)
+
+| Item (spec §5.5) | Delivered | Evidence |
+|---|---|---|
+| Logo per the brief, chiselled-stone "Luna Dust", reads at 64×64 | yes | `logo.png`, `logo_icon.png`; [P6_ART07_logo_64.png](planning/phases/evidence/P6_ART07_logo_64.png) |
+| Key art in parallax layers: moon shards in an ash sky, Aeloria far and cold, dark sea with a teal dust line, the Awakened on the cliff with no shadow | yes | [P6_ART07_title_key_art.png](planning/phases/evidence/P6_ART07_title_key_art.png) |
+| Animation: dust falls slowly, the shards drift, the sea moves in 4 frames | yes | `TitleBackdrop`; [P6_ART07_title_screen.png](planning/phases/evidence/P6_ART07_title_screen.png); `ui_kit_test.gd` |
+| Title menu (Continue, New Game, Online, Settings, Credits, Quit) | screen logic, #299 | — |
+| 3 loading illustrations (Ruins, Tidecaves, Sanctuary) | yes | P6_ART07_loading_{ruins,tidecaves,sanctuary}.png |
+| Rotating lore tip in EN or VI | screen logic and canon text, #299 and #109; the strip is reserved | — |
+| Dust-vial progress bar | yes (art; real progress wiring is #299) | the vial in the loading captures |
+| Settings screen | screen logic, #299 | — |
+| UI kit: 9-slice panels, buttons, sliders, toggles, tabs, tooltips, cursor, plus the selectors, dialogs, list rows and focus frame from §8.1 | yes, 5 states each | [P6_ART07_ui_kit_states.png](planning/phases/evidence/P6_ART07_ui_kit_states.png) |
+| 12×12 status icons told apart by shape as well as colour | yes, with colour-blind hues | same capture |
+| The font | #287 | — |
+
+Captures: `godot --path game --script res://tests/capture_frontend.gd -- <dir>` (needs the renderer).

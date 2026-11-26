@@ -219,6 +219,482 @@
    ],
    "frames": 1,
    "note": "2x density expression portrait"
+  },
+  {
+   "path": "game/assets/art/frontend/logo.png",
+   "source": "art/build/frontend/scenes/logo.png",
+   "kind": "detail",
+   "cell": [
+    400,
+    272
+   ],
+   "frames": 1,
+   "note": "logo per the owner brief (spec §7), detail tier 2x, on #121212",
+   "allowed": [
+    "#060707",
+    "#121212",
+    "#2E4A48",
+    "#5E8F8C",
+    "#8FC7C4",
+    "#C6E6E2",
+    "#363636",
+    "#5A5A4E",
+    "#580808",
+    "#1A1F1E"
+   ]
+  },
+  {
+   "path": "game/assets/art/frontend/logo/glow.png",
+   "source": "art/build/frontend/scenes/logo/glow.png",
+   "kind": "detail",
+   "cell": [
+    400,
+    272
+   ],
+   "frames": 1,
+   "note": "logo layer for the title screen (glow, emblem, title, dust over its own sky)",
+   "allowed": [
+    "#060707",
+    "#121212",
+    "#2E4A48",
+    "#5E8F8C",
+    "#8FC7C4",
+    "#C6E6E2",
+    "#363636",
+    "#5A5A4E",
+    "#580808",
+    "#1A1F1E"
+   ]
+  },
+  {
+   "path": "game/assets/art/frontend/logo/emblem.png",
+   "source": "art/build/frontend/scenes/logo/emblem.png",
+   "kind": "detail",
+   "cell": [
+    400,
+    272
+   ],
+   "frames": 1,
+   "note": "logo layer for the title screen (glow, emblem, title, dust over its own sky)",
+   "allowed": [
+    "#060707",
+    "#121212",
+    "#2E4A48",
+    "#5E8F8C",
+    "#8FC7C4",
+    "#C6E6E2",
+    "#363636",
+    "#5A5A4E",
+    "#580808",
+    "#1A1F1E"
+   ]
+  },
+  {
+   "path": "game/assets/art/frontend/logo/title.png",
+   "source": "art/build/frontend/scenes/logo/title.png",
+   "kind": "detail",
+   "cell": [
+    400,
+    272
+   ],
+   "frames": 1,
+   "note": "logo layer for the title screen (glow, emblem, title, dust over its own sky)",
+   "allowed": [
+    "#060707",
+    "#121212",
+    "#2E4A48",
+    "#5E8F8C",
+    "#8FC7C4",
+    "#C6E6E2",
+    "#363636",
+    "#5A5A4E",
+    "#580808",
+    "#1A1F1E"
+   ]
+  },
+  {
+   "path": "game/assets/art/frontend/logo/dust.png",
+   "source": "art/build/frontend/scenes/logo/dust.png",
+   "kind": "detail",
+   "cell": [
+    400,
+    272
+   ],
+   "frames": 1,
+   "note": "logo layer for the title screen (glow, emblem, title, dust over its own sky)",
+   "allowed": [
+    "#060707",
+    "#121212",
+    "#2E4A48",
+    "#5E8F8C",
+    "#8FC7C4",
+    "#C6E6E2",
+    "#363636",
+    "#5A5A4E",
+    "#580808",
+    "#1A1F1E"
+   ]
+  },
+  {
+   "path": "game/assets/art/frontend/logo_icon.png",
+   "source": "art/build/frontend/sprites/logo_icon.png",
+   "kind": "detail",
+   "cell": [
+    64,
+    64
+   ],
+   "frames": 1,
+   "note": "64x64 emblem icon",
+   "allowed": [
+    "#060707",
+    "#121212",
+    "#2E4A48",
+    "#5E8F8C",
+    "#8FC7C4",
+    "#C6E6E2",
+    "#363636",
+    "#5A5A4E",
+    "#580808",
+    "#1A1F1E"
+   ]
+  },
+  {
+   "path": "game/assets/art/frontend/title/sky.png",
+   "source": "art/build/frontend/scenes/title_key_art/sky.png",
+   "kind": "detail",
+   "cell": [
+    1280,
+    720
+   ],
+   "frames": 1,
+   "note": "title key-art parallax layer"
+  },
+  {
+   "path": "game/assets/art/frontend/title/shards.png",
+   "source": "art/build/frontend/scenes/title_key_art/shards.png",
+   "kind": "detail",
+   "cell": [
+    1280,
+    720
+   ],
+   "frames": 1,
+   "note": "title key-art parallax layer"
+  },
+  {
+   "path": "game/assets/art/frontend/title/aeloria.png",
+   "source": "art/build/frontend/scenes/title_key_art/aeloria.png",
+   "kind": "detail",
+   "cell": [
+    1280,
+    720
+   ],
+   "frames": 1,
+   "note": "title key-art parallax layer"
+  },
+  {
+   "path": "game/assets/art/frontend/title/cliff.png",
+   "source": "art/build/frontend/scenes/title_key_art/cliff.png",
+   "kind": "detail",
+   "cell": [
+    1280,
+    720
+   ],
+   "frames": 1,
+   "note": "title key-art parallax layer"
+  },
+  {
+   "path": "game/assets/art/frontend/title/sea.png",
+   "source": "art/build/frontend/anims/title_sea.png",
+   "json": "game/assets/art/frontend/title/sea.json",
+   "source_json": "art/build/frontend/anims/title_sea.json",
+   "kind": "detail",
+   "cell": [
+    1280,
+    280
+   ],
+   "frames": 4,
+   "note": "sea, 4 frames at 4 fps"
+  },
+  {
+   "path": "game/assets/art/frontend/title/dust.png",
+   "source": "art/build/frontend/anims/title_dust.png",
+   "kind": "detail",
+   "cell": [
+    4,
+    4
+   ],
+   "frames": 4,
+   "note": "falling dust particle frames (bright, dim, cluster, streak)"
+  },
+  {
+   "path": "docs/planning/phases/evidence/P6_ART07_title_key_art.png",
+   "source": "art/build/frontend/scenes/title_key_art.png",
+   "kind": "detail",
+   "note": "title key art composite (sea frame 0)"
+  },
+  {
+   "path": "game/assets/art/frontend/loading/ruins.png",
+   "source": "art/build/frontend/scenes/loading_ruins.png",
+   "kind": "detail",
+   "cell": [
+    1280,
+    576
+   ],
+   "frames": 1,
+   "note": "loading illustration, detail tier 2x (640x288 world px)"
+  },
+  {
+   "path": "game/assets/art/frontend/loading/tidecaves.png",
+   "source": "art/build/frontend/scenes/loading_tidecaves.png",
+   "kind": "detail",
+   "cell": [
+    1280,
+    576
+   ],
+   "frames": 1,
+   "note": "loading illustration, detail tier 2x (640x288 world px)"
+  },
+  {
+   "path": "game/assets/art/frontend/loading/sanctuary.png",
+   "source": "art/build/frontend/scenes/loading_sanctuary.png",
+   "kind": "detail",
+   "cell": [
+    1280,
+    576
+   ],
+   "frames": 1,
+   "note": "loading illustration, detail tier 2x (640x288 world px)"
+  },
+  {
+   "path": "game/assets/art/frontend/loading/vial_over.png",
+   "source": "art/build/frontend/sprites/loading_vial_over.png",
+   "kind": "world_sprite",
+   "cell": [
+    160,
+    16
+   ],
+   "frames": 1,
+   "note": "dust-vial progress bar (TextureProgressBar over)"
+  },
+  {
+   "path": "game/assets/art/frontend/loading/vial_under.png",
+   "source": "art/build/frontend/sprites/loading_vial_under.png",
+   "kind": "world_sprite",
+   "cell": [
+    160,
+    16
+   ],
+   "frames": 1,
+   "note": "dust-vial progress bar (TextureProgressBar under)"
+  },
+  {
+   "path": "game/assets/art/frontend/loading/vial_fill.png",
+   "source": "art/build/frontend/sprites/loading_vial_fill.png",
+   "kind": "world_sprite",
+   "cell": [
+    160,
+    16
+   ],
+   "frames": 1,
+   "note": "dust-vial progress bar (TextureProgressBar fill)"
+  },
+  {
+   "path": "game/assets/art/frontend/ui/panel.png",
+   "source": "art/build/frontend/anims/ui_panel.png",
+   "kind": "world_sprite",
+   "cell": [
+    24,
+    24
+   ],
+   "frames": 5,
+   "note": "states: normal, hover, pressed, focus, disabled"
+  },
+  {
+   "path": "game/assets/art/frontend/ui/button.png",
+   "source": "art/build/frontend/anims/ui_button.png",
+   "kind": "world_sprite",
+   "cell": [
+    32,
+    16
+   ],
+   "frames": 5,
+   "note": "states: normal, hover, pressed, focus, disabled"
+  },
+  {
+   "path": "game/assets/art/frontend/ui/tab.png",
+   "source": "art/build/frontend/anims/ui_tab.png",
+   "kind": "world_sprite",
+   "cell": [
+    32,
+    14
+   ],
+   "frames": 5,
+   "note": "states: normal, hover, pressed, focus, disabled"
+  },
+  {
+   "path": "game/assets/art/frontend/ui/tooltip.png",
+   "source": "art/build/frontend/anims/ui_tooltip.png",
+   "kind": "world_sprite",
+   "cell": [
+    16,
+    16
+   ],
+   "frames": 5,
+   "note": "states: normal, hover, pressed, focus, disabled"
+  },
+  {
+   "path": "game/assets/art/frontend/ui/dialog.png",
+   "source": "art/build/frontend/anims/ui_dialog.png",
+   "kind": "world_sprite",
+   "cell": [
+    32,
+    32
+   ],
+   "frames": 5,
+   "note": "states: normal, hover, pressed, focus, disabled"
+  },
+  {
+   "path": "game/assets/art/frontend/ui/list_row.png",
+   "source": "art/build/frontend/anims/ui_list_row.png",
+   "kind": "world_sprite",
+   "cell": [
+    32,
+    14
+   ],
+   "frames": 5,
+   "note": "states: normal, hover, pressed, focus, disabled"
+  },
+  {
+   "path": "game/assets/art/frontend/ui/focus_frame.png",
+   "source": "art/build/frontend/anims/ui_focus_frame.png",
+   "kind": "world_sprite",
+   "cell": [
+    16,
+    16
+   ],
+   "frames": 5,
+   "note": "states: normal, hover, pressed, focus, disabled"
+  },
+  {
+   "path": "game/assets/art/frontend/ui/slider_track.png",
+   "source": "art/build/frontend/anims/ui_slider_track.png",
+   "kind": "world_sprite",
+   "cell": [
+    16,
+    6
+   ],
+   "frames": 5,
+   "note": "states: normal, hover, pressed, focus, disabled"
+  },
+  {
+   "path": "game/assets/art/frontend/ui/slider_fill.png",
+   "source": "art/build/frontend/anims/ui_slider_fill.png",
+   "kind": "world_sprite",
+   "cell": [
+    16,
+    6
+   ],
+   "frames": 5,
+   "note": "states: normal, hover, pressed, focus, disabled"
+  },
+  {
+   "path": "game/assets/art/frontend/ui/slider_grabber.png",
+   "source": "art/build/frontend/anims/ui_slider_grabber.png",
+   "kind": "world_sprite",
+   "cell": [
+    8,
+    12
+   ],
+   "frames": 5,
+   "note": "states: normal, hover, pressed, focus, disabled"
+  },
+  {
+   "path": "game/assets/art/frontend/ui/selector_left.png",
+   "source": "art/build/frontend/anims/ui_selector_left.png",
+   "kind": "world_sprite",
+   "cell": [
+    8,
+    12
+   ],
+   "frames": 5,
+   "note": "states: normal, hover, pressed, focus, disabled"
+  },
+  {
+   "path": "game/assets/art/frontend/ui/selector_right.png",
+   "source": "art/build/frontend/anims/ui_selector_right.png",
+   "kind": "world_sprite",
+   "cell": [
+    8,
+    12
+   ],
+   "frames": 5,
+   "note": "states: normal, hover, pressed, focus, disabled"
+  },
+  {
+   "path": "game/assets/art/frontend/ui/toggle_off.png",
+   "source": "art/build/frontend/anims/ui_toggle_off.png",
+   "kind": "world_sprite",
+   "cell": [
+    12,
+    12
+   ],
+   "frames": 5,
+   "note": "states: normal, hover, pressed, focus, disabled"
+  },
+  {
+   "path": "game/assets/art/frontend/ui/toggle_on.png",
+   "source": "art/build/frontend/anims/ui_toggle_on.png",
+   "kind": "world_sprite",
+   "cell": [
+    12,
+    12
+   ],
+   "frames": 5,
+   "note": "states: normal, hover, pressed, focus, disabled"
+  },
+  {
+   "path": "game/assets/art/frontend/ui/cursor.png",
+   "source": "art/build/frontend/anims/ui_cursor.png",
+   "kind": "world_sprite",
+   "cell": [
+    12,
+    12
+   ],
+   "frames": 5,
+   "note": "states: normal, hover, pressed, focus, disabled"
+  },
+  {
+   "path": "game/assets/art/frontend/ui/status_icons.png",
+   "source": "art/build/frontend/anims/ui_status_icons.png",
+   "kind": "world_sprite",
+   "cell": [
+    12,
+    12
+   ],
+   "frames": 8,
+   "note": "bleed, blight, stun, mark, weaken, blind, guard, taunt"
+  },
+  {
+   "path": "game/assets/art/frontend/ui/status_icons_cb.png",
+   "source": "art/build/frontend/anims/ui_status_icons_cb.png",
+   "kind": "world_sprite",
+   "cell": [
+    12,
+    12
+   ],
+   "frames": 8,
+   "note": "bleed, blight, stun, mark, weaken, blind, guard, taunt (colour-blind hues)"
+  },
+  {
+   "path": "game/assets/art/frontend/ui/rarity.png",
+   "source": "art/build/frontend/anims/ui_rarity.png",
+   "kind": "world_sprite",
+   "cell": [
+    8,
+    8
+   ],
+   "frames": 4,
+   "note": "common, uncommon, rare, story"
   }
  ]
 }

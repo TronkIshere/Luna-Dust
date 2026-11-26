@@ -5,6 +5,7 @@
 1. Renders every art/src/**/*.px.js with the vendored pxl (tools/art/pxl, Node >= 22.18) into art/build/ (not committed).
 2. Copies each output that art/assets.json lists (its "source") to its committed game or evidence path.
 3. Runs the art validator (scripts/ci/validate_art.py) on the result. Exit 1 if any step fails.
+4. Writes the UI kit's Godot theme (tools/art/ui_theme.py -> game/assets/ui/ui_kit_theme.tres).
 """
 import glob
 import json
@@ -16,7 +17,9 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 PXL = os.path.join(ROOT, 'tools', 'art', 'pxl', 'bin', 'pxl.js')
 sys.path.insert(0, os.path.join(ROOT, 'scripts', 'ci'))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import validate_art  # noqa: E402
+import ui_theme  # noqa: E402
 
 
 def main():
@@ -40,7 +43,10 @@ def main():
     for path, code, msg in errors:
         print('ERROR %s [%s] %s' % (path, code, msg))
     print('art: %d sources built, %d assets checked, %d errors' % (len(sources), checked, len(errors)))
-    return 1 if errors else 0
+    if errors:
+        return 1
+    ui_theme.main()
+    return 0
 
 
 if __name__ == '__main__':
