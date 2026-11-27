@@ -181,12 +181,16 @@ public final class ExpeditionConsequences {
     }
 
     public static List<Fallen> recoverable(Run run, String roomId) {
+        return fallenInRoom(run, roomId).stream().filter(item -> item.battleId() != null
+                && run.victories().contains(item.battleId())).toList();
+    }
+
+    public static List<Fallen> fallenInRoom(Run run, String roomId) {
         identifier(roomId);
         var available = new ArrayList<Fallen>();
         for (Member member : run.party()) {
             var death = run.deaths().get(member.id());
-            if (death == null || death.battleId() == null || !run.victories().contains(death.battleId())
-                    || !roomId.equals(death.memorial().roomId())) continue;
+            if (death == null || !roomId.equals(death.memorial().roomId())) continue;
             for (Gear gear : member.loadout()) {
                 if (!run.recovered().containsKey(gear.id())) available.add(new Fallen(member.id(), gear, roomId, death.battleId()));
             }
