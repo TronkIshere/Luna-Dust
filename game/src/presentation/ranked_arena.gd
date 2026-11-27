@@ -12,6 +12,9 @@ const HALL_BACKDROP := preload("res://scenes/ruins_hall_combat.tscn")
 const PARTY_FRAMES := preload("res://assets/slice/scout_combat.tres")
 const ENEMY_FRAMES := preload("res://assets/slice/foe_combat.tres")
 const THEME := preload("res://assets/ui/slice_theme.tres")
+const GROUND_SHADOW := preload("res://src/presentation/combat_ground_shadow.gdshader")
+const KEY_LIGHT_X := 278.0
+const SHADOW_DEPTH := 0.30
 const PARTY_COLORS := {
 	"knight": Color(0.87, 0.91, 1.0), "rogue": Color(0.69, 0.95, 0.72),
 	"barber_surgeon": Color(1.0, 0.79, 0.62), "dustreader": Color(0.81, 0.74, 1.0),
@@ -55,7 +58,7 @@ func set_lighting(light: int, brightness: float) -> void:
 	if _ambient == null:
 		_ambient = CanvasModulate.new()
 		add_child(_ambient)
-		_area = _make_light(Vector2(278, ROW_Y - 71.0), 380.0, self, true)
+		_area = _make_light(Vector2(KEY_LIGHT_X, ROW_Y - 71.0), 380.0, self, true)
 		_crystal = _make_light(Vector2(482, ROW_Y - 28.0), 240.0, self, true)
 		_crystal.color = SceneLighting.source_colour("crystal")
 	var band: Array = LIGHT_BANDS[light_band(light)]
@@ -70,6 +73,10 @@ func set_lighting(light: int, brightness: float) -> void:
 	_crystal.visible = region == "tidecaves"
 	_crystal.enabled = SceneLighting.enabled
 	_crystal.energy = 0.55 * brightness
+	for entry: Dictionary in _entries.values():
+		var shadow: Sprite2D = entry["shadow"]
+		if shadow != null:
+			shadow.visible = SceneLighting.enabled
 
 
 func set_ruins_stage(id: String) -> void:
@@ -246,6 +253,7 @@ func _make_entry(fighter: Dictionary) -> Dictionary:
 				break
 	anchor.add_child(sprite)
 	sprite.play(&"idle")
+	var shadow := _make_ground_shadow(sprite)
 	if fighter["side"] == "enemy" and art != null:
 		var emission := PlaceholderArt.enemy_emission(art_id(fighter))
 		if not emission.is_empty():
@@ -270,7 +278,44 @@ func _make_entry(fighter: Dictionary) -> Dictionary:
 	target.add_theme_stylebox_override("pressed", outline)
 	target.pressed.connect(fighter_selected.emit.bind(fighter["id"]))
 	anchor.add_child(target)
-	return {"root": anchor, "sprite": sprite, "name": name_tag, "health": health, "intent": intent, "target": target}
+	return {"root": anchor, "sprite": sprite, "shadow": shadow, "name": name_tag, "health": health,
+		"intent": intent, "target": target}
+
+
+func _make_ground_shadow(sprite: AnimatedSprite2D) -> Sprite2D:
+	if sprite.sprite_frames == CharacterArt.AWAKENED_COMBAT:
+		return null
+	var shadow := Sprite2D.new()
+	shadow.name = "GroundShadow"
+	shadow.show_behind_parent = true
+	shadow.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	shadow.visible = SceneLighting.enabled
+	var material := ShaderMaterial.new()
+	material.shader = GROUND_SHADOW
+	shadow.material = material
+	sprite.add_child(shadow)
+	var sync_frame := func() -> void:
+		shadow.texture = sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame)
+	sprite.frame_changed.connect(sync_frame)
+	sprite.animation_changed.connect(sync_frame)
+	sync_frame.call()
+	return shadow
+
+
+func _place_ground_shadow(shadow: Sprite2D, sprite: AnimatedSprite2D, actor_x: float) -> void:
+	if shadow == null:
+		return
+	var rest := sprite.sprite_frames.get_frame_texture(&"idle", 0)
+	var silhouette := CharacterArt.silhouette(rest)
+	var feet := Vector2(0.0, sprite.offset.y + silhouette.end.y - rest.get_height() * 0.5)
+	var slant := clampf((actor_x - KEY_LIGHT_X) / 500.0, -0.26, 0.26)
+	var vertical := Vector2(-slant, -SHADOW_DEPTH)
+	# Pin the projection to the resting foot line while the animation frame changes.
+	shadow.transform = Transform2D(Vector2.RIGHT, vertical, feet - vertical * feet.y)
+	shadow.offset = sprite.offset
+	shadow.flip_h = sprite.flip_h
+	(shadow.material as ShaderMaterial).set_shader_parameter("silhouette_height",
+		Vector2(feet.y, maxf(silhouette.size.y, 1.0)))
 
 
 func _update_entry(entry: Dictionary) -> void:
@@ -294,8 +339,7 @@ func _update_entry(entry: Dictionary) -> void:
 		sprite.set_meta(&"arena_silhouette", true)
 	else:
 		sprite.scale = Vector2.ONE * slot_scale
-	var idle_texture := sprite.sprite_frames.get_frame_texture(&"idle", 0)
-	SceneLighting.actor_shadow(sprite, null if sprite.sprite_frames == CharacterArt.AWAKENED_COMBAT else idle_texture)
+	_place_ground_shadow(entry["shadow"], sprite, entry["root"].position.x)
 	if fighter["side"] == "enemy":
 		if sprite.sprite_frames.has_animation(&"idle_phase_2"):
 			var lower_phase := int(fighter["hp"]) * 2 <= int(fighter["max_hp"])

@@ -82,8 +82,30 @@ func _run() -> void:
 		"Tidecaves key and crystal light cast shadows on the stage")
 	var knight: AnimatedSprite2D = arena.sprites()["knight_1"]
 	var awakened: AnimatedSprite2D = arena.sprites()["awakened_2"]
+	var shellback: AnimatedSprite2D = arena.sprites()["canto1:shellback"]
 	var atlas := knight.sprite_frames.get_frame_texture(&"idle", 0) as AtlasTexture
-	_check(knight.has_node("GroundCaster") and not awakened.has_node("GroundCaster"), "Knight casts a ground shadow and Awakened stays shadowless")
+	var knight_shadow := knight.get_node_or_null("GroundShadow") as Sprite2D
+	var foe_shadow := shellback.get_node_or_null("GroundShadow") as Sprite2D
+	_check(knight_shadow != null and foe_shadow != null and not knight.has_node("GroundCaster")
+		and not awakened.has_node("GroundShadow"), "Combat actors project a sprite shadow and the Awakened stays shadowless")
+	if knight_shadow == null or foe_shadow == null:
+		quit(1)
+		return
+	knight.play(&"strike")
+	knight.set_frame_and_progress(1, 0.0)
+	_check(knight_shadow.texture == knight.sprite_frames.get_frame_texture(&"strike", 1)
+		and foe_shadow.texture == shellback.sprite_frames.get_frame_texture(shellback.animation, shellback.frame),
+		"Knight strike and Shellback shadows use their own animation frames")
+	var feet_y: float = (knight_shadow.material as ShaderMaterial).get_shader_parameter("silhouette_height").x
+	var feet := Vector2(0.0, feet_y)
+	_check((knight_shadow.transform * feet).is_equal_approx(feet)
+		and (knight_shadow.transform * (feet - Vector2(0.0, 20.0))).y > feet_y,
+		"Combat projection keeps the foot line fixed and casts the silhouette down")
+	if not output.is_empty():
+		knight.pause()
+		arena.set_lighting(90, 1.0)
+		await _save(output.path_join("combat-strike-shadow.png"))
+	knight.play(&"idle")
 	_check(atlas.atlas is CanvasTexture and (atlas.atlas as CanvasTexture).normal_texture != null,
 		"Approved Knight frames retain the derived normal atlas")
 	var fixed := arena._area.energy
@@ -97,7 +119,8 @@ func _run() -> void:
 	SceneLighting.enabled = false
 	arena.set_lighting(40, 1.0)
 	_check(not arena._area.enabled and not arena._crystal.enabled and arena.ambient_color() == Color.WHITE
-		and view == authority_view, "Disabling the scene lights preserves the combat projection")
+		and not knight_shadow.visible and view == authority_view,
+		"Disabling lighting also hides actor projections without changing the combat view")
 	if not output.is_empty():
 		await _save(output.path_join("combat-unlit.png"))
 	SceneLighting.enabled = true

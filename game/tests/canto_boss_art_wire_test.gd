@@ -78,6 +78,11 @@ func _run() -> void:
 		if capture:
 			actor.pause()
 			actor.set_frame_and_progress(2, 0.0)
+		var shadow := actor.get_node_or_null("GroundShadow") as Sprite2D
+		if shadow == null or shadow.texture != art.get_frame_texture(actor.animation, actor.frame):
+			_fail("Boss shadow must project its current phase frame for " + boss)
+			return
+		if capture:
 			await RenderingServer.frame_post_draw
 			if root.get_texture().get_image().save_png(args[2].path_join(stage + ".png")) != OK:
 				_fail("Could not save the transition for " + boss)
