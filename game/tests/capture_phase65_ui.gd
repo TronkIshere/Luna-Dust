@@ -1,5 +1,6 @@
 extends SceneTree
 ## Capture the live combat and pack presenters and a gallery of the imported kit.
+## Use --fixed-fps 30 to record the melee sequences at their in-game speed.
 
 const ARENA_HUD := preload("res://scenes/ui/ranked_combat_hud.tscn")
 const PACK_HUD := preload("res://scenes/ui/exploration_hud.tscn")
@@ -76,6 +77,7 @@ func _run() -> void:
 	await _shot("prayer_failure_vfx")
 	await create_timer(0.45).timeout
 	feedback.set_closeups_enabled(true)
+	await _capture_attack(queue, feedback, actor, foe, "knight_strike", &"strike", 2)
 	var rogue := _fighter("rogue_1", "party", "guard")
 	view["combatants"] = [rogue, _fighter(foe, "enemy", "bleed")]
 	view["active_actor_id"] = "rogue_1"
@@ -86,13 +88,7 @@ func _run() -> void:
 	arena.present(view)
 	hud.present(view)
 	feedback.attach(queue, arena.sprites(), camera)
-	queue.enqueue([{"type": "action_resolved", "actor_id": "rogue_1", "target_id": foe,
-		"skill_id": "canto1:rogue_backstab", "result": "hit", "hp_delta": -4}])
-	await _frames()
-	_check(feedback._closeup_actor.sprite_frames == UiArt.caster_poses("rogue_backstab")
-		and feedback._closeup_actor.animation == &"cast", "Close-up plays the weapon-specific caster keyframes")
-	await create_timer(0.24).timeout
-	await _shot("backstab_vfx")
+	await _capture_attack(queue, feedback, "rogue_1", foe, "rogue_backstab", &"cast", 2)
 	for node: Node in [arena, canvas, queue, feedback, camera]:
 		node.queue_free()
 	await _frames()
@@ -103,6 +99,39 @@ func _run() -> void:
 	await _gallery("poses", "caster_keyframes")
 	await _vial()
 	quit(1 if failures else 0)
+
+
+func _capture_attack(queue: PresentationQueue, feedback: CombatFeedback, actor: String, foe: String,
+		skill: String, clip: StringName, effect_count: int) -> void:
+	var impact := {}
+	feedback.impact_shown.connect(func(target: AnimatedSprite2D) -> void:
+		var attacker := feedback._closeup_actor
+		var effects := get_nodes_in_group(&"combat_skill_fx")
+		impact["pose"] = attacker.animation == clip and attacker.frame == 1
+		impact["gap"] = absf(attacker.position.x - target.position.x)
+		impact["effects"] = effects.size() == effect_count and is_equal_approx(effects[0].scale.x, 2.30),
+		CONNECT_ONE_SHOT)
+	queue.enqueue([{"type": "action_resolved", "actor_id": actor, "target_id": foe,
+		"skill_id": "canto1:" + skill, "result": "hit", "hp_delta": -4}])
+	await process_frame
+	var attacker := feedback._closeup_actor
+	var initial_gap := absf(attacker.position.x - feedback._closeup_target.position.x)
+	_check(attacker.frame == 0 and get_nodes_in_group(&"combat_skill_fx").is_empty(), skill + " starts with a clean wind-up")
+	if clip == &"cast":
+		_check(attacker.sprite_frames == UiArt.caster_poses(skill), skill + " uses its dedicated keyframes")
+	for frame in range(35):
+		await RenderingServer.frame_post_draw
+		var picture := root.get_texture().get_image()
+		if picture.save_png(output.path_join("%s-%02d.png" % [skill, frame])) != OK:
+			_check(false, "Could not save frame for " + skill)
+		if frame == 0:
+			picture.save_png(output.path_join(skill + "_windup.png"))
+		if not impact.is_empty() and not impact.has("captured"):
+			impact["captured"] = true
+			picture.save_png(output.path_join("backstab_vfx.png" if clip == &"cast" else skill + "_impact.png"))
+	_check(impact.get("pose", false) and impact.get("effects", false) and float(impact.get("gap", INF)) < initial_gap * 0.55,
+		skill + " reaches the target and starts both enlarged effects on its contact keyframe")
+	await create_timer(0.3).timeout
 
 
 func _fighter(id: String, side: String, status: String) -> Dictionary:

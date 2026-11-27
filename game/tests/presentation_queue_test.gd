@@ -75,6 +75,8 @@ func test_feedback(shake: bool, flicker: bool) -> void:
 	scout.sprite_frames = load("res://assets/slice/scout_combat.tres") as SpriteFrames
 	foe.position = Vector2(90, 40)
 	scout.position = Vector2(30, 40)
+	foe.set_meta(&"combat_side", "enemy")
+	scout.set_meta(&"combat_side", "party")
 	camera.offset = Vector2(1, 2)
 	for node: Node in [queue, feedback, camera, foe, scout]:
 		root.add_child(node)
@@ -82,6 +84,7 @@ func test_feedback(shake: bool, flicker: bool) -> void:
 	check(feedback.attach(queue, units, camera) == OK, "Combat feedback registers")
 	feedback.set_shake_enabled(shake)
 	feedback.set_flicker_enabled(flicker)
+	feedback.set_closeups_enabled(false)
 	var applied: Array[Dictionary] = []
 	queue.event_applied.connect(func(event: Dictionary) -> void: applied.append(event))
 	# Read the flash and the camera at the moment the hit lands: the flash lasts 60 ms, so a long frame can apply
@@ -90,16 +93,19 @@ func test_feedback(shake: bool, flicker: bool) -> void:
 	feedback.impact_shown.connect(func(target: AnimatedSprite2D) -> void:
 		seen["target"] = target
 		seen["flash"] = target.self_modulate != Color.WHITE
-		seen["shake"] = camera.offset != Vector2(1, 2) and not is_zero_approx(camera.rotation))
+		seen["shake"] = camera.offset != Vector2(1, 2) and not is_zero_approx(camera.rotation)
+		seen["contact"] = foe.animation == &"attack" and foe.frame == 1 and absf(foe.position.x - scout.position.x) < 60.0)
 	queue.enqueue([ACTION, HEALTH, DEATH, NEXT_TURN])
 	var deadline := Time.get_ticks_msec() + 1000
 	while seen.is_empty() and Time.get_ticks_msec() < deadline:
 		await process_frame
 	check(seen.get("target") == scout and feedback.get_child_count() > 0, "Impact played")
+	check(seen.get("contact") == true, "The arena attacker reaches its contact pose near the defender on impact")
 	check(seen.get("shake") == shake, "Shake and tilt obey their own setting")
 	check(seen.get("flash") == flicker, "Impact flicker obeys its own setting")
 	queue.set_fast_forward(true)
-	await queue.drained
+	if applied.size() < 4:
+		await queue.drained
 	check(applied == [ACTION, HEALTH, DEATH, NEXT_TURN],
 		"Accessibility settings preserve the ordered authoritative events")
 	check(scout.self_modulate == Color.WHITE, "Impact clears its temporary color")
@@ -147,7 +153,8 @@ func test_approved_skill_clips() -> void:
 		queue.enqueue([{"type": "action_resolved", "actor_id": actor_id, "skill_id": skill_id,
 			"target_id": "foe" if damages else actor_id, "result": "hit", "hp_delta": -4 if damages else 0}])
 		await process_frame
-		check(actor.animation == cases[skill][0] and actor.is_playing(), "Combat plays " + skill)
+		check(actor.animation == cases[skill][0] and (actor.is_playing() or damages and actor.frame == 0),
+			"Combat starts " + skill)
 		if closeup:
 			check(feedback._closeup_actor != null and feedback._closeup_actor.animation == &"strike",
 				"Close-up plays the same Knight skill")

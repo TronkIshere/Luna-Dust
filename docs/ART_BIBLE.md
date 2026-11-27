@@ -229,7 +229,7 @@ Guard's world cue is a bronze half-ring on the protected unit. It rises in two f
 
 | Phase 6.5 group | Runtime check |
 |---|---|
-| Front end and UI kit | The title uses its own emblem, wordmark and falling Dust. A shared Godot theme uses the five authored control states. Normal and accessible status glyphs retain distinct shapes at 12 px. Item rarity uses an 8 px glyph. |
+| Front end and UI kit | The title uses its own emblem, wordmark and falling Dust. The broken crescent and fragments from the title sky form the D in LUNA DUST. A shared Godot theme uses the five authored control states. Normal and accessible status glyphs retain distinct shapes at 12 px. Item rarity uses an 8 px glyph. |
 | Loading | Three registered layers draw the inside of the tilted vial, its fill and its outer rim. Grains fall vertically as real progress increases. The settled surface stays horizontal. Reduced flicker holds the visible fill. |
 | Icons and caster poses | 43 skill icons and 26 Canto I item icons resolve by content ID. Their 64×64 sources fit the existing button and pack slots. Authored caster key frames play in close-ups where the actor lacks a full combat animation. |
 | Skill effects | 24 strips use 32×32 cells. Skill events select the strips. The skill cards specify runtime lights. Status events own the sustained Guard and Bleed effects. |

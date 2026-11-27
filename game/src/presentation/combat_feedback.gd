@@ -25,12 +25,24 @@ var _closeup_root: Control
 var _closeup_actor: AnimatedSprite2D
 var _closeup_target: AnimatedSprite2D
 var _closeup_number: Label
+var _lunging_actor: AnimatedSprite2D
+var _lunge_origin := Vector2.ZERO
 
 const CLOSEUP_SIZE := Vector2(640, 360)
 const CLOSEUP_HEIGHT := 168.0
 ## The close-up stays above the command bar, which the game UI draws crisp on a higher canvas layer.
 const CLOSEUP_FLOOR := 210.0
-const PROJECTILES := ["knife_throw", "dust_bolt", "thrust_streak"]
+const PROJECTILES := ["knife_throw", "dust_bolt"]
+const PROJECTILE_TRAVEL := 0.16
+const CONTACT_SKILLS := [
+	"attack", "strike", "watch_cut", "watch_push",
+	"knight_strike", "knight_bash", "knight_oathblade", "rogue_shiv", "rogue_backstab", "barber_bonesaw",
+	"priestess_rod_strike", "awakened_standing_cut", "awakened_forward_charge", "julian_piercing_thrust",
+	"julian_shield_bash", "alice_holy_rod_strike", "repeater_cut", "crystal_sentinel_hammer",
+	"ossuary_hound_leap", "ossuary_hound_bite", "moonwatch_beast_maul_chained", "moonwatch_beast_maul",
+	"moonwatch_beast_pounce", "tide_eye_bite", "maddened_merfolk_lunge", "maddened_merfolk_rake",
+	"shellback_crush", "tide_caller_lash", "dust_drowned_miner_pick", "tide_eye_matriarch_bite", "tidewarden_crush",
+]
 # Light colour, radius, lifetime in frames and attachment from the skill cards.
 const SKILL_LIGHTS := {
 	"knight_rally": ["#8FC7C4", 24, 3, "target"],
@@ -113,38 +125,51 @@ func _show_action(event: Dictionary) -> Tween:
 		return null
 	var actor: AnimatedSprite2D = _units.get(event.get("actor_id", ""))
 	var target: AnimatedSprite2D = _units.get(event.get("target_id", ""))
-	var clip := CharacterArt.skill_clip(actor, event.get("skill_id", ""))
-	var clip_length := _clip_seconds(actor, clip)
-	var impact_at := _clip_seconds(actor, clip, 1) if clip != &"attack" else 0.045
-	if _closeups_enabled and _opposed(actor, target):
-		return _show_closeup(event, actor, target, clip, clip_length, impact_at)
+	var skill: String = event.get("skill_id", "")
+	var clip := CharacterArt.skill_clip(actor, skill)
+	var opposed := _opposed(actor, target)
+	var melee := opposed and skill.trim_prefix("canto1:") in CONTACT_SKILLS
+	if _closeups_enabled and opposed:
+		return _show_closeup(event, actor, target, clip, melee)
 	_play(actor, clip)
 	var timeline := create_tween()
-	var skill: String = event.get("skill_id", "")
 	var receiver := target if target != null else actor
-	var landed: bool = receiver != null and event.get("result", "") != "miss"
-	if target == null or int(event.get("hp_delta", 0)) >= 0:
-		_play_skill_fx(skill, actor, receiver, self, not landed)
-		timeline.tween_interval(maxf(0.24, clip_length if clip != &"attack" else 0.0))
+	var missed: bool = event.get("result", "") == "miss"
+	var damage := int(event.get("hp_delta", 0))
+	if not opposed and (actor == null or target == null or damage >= 0):
+		_play_skill_fx(skill, actor, receiver, self, missed)
+		timeline.tween_interval(maxf(0.24, _clip_seconds(actor, clip) if clip != &"attack" else 0.0))
 		return timeline
-	if clip == &"attack" and actor != null:
-		actor.pause()
-	timeline.tween_interval(impact_at)
-	if landed:
-		timeline.tween_callback(_play_skill_fx.bind(skill, actor, receiver, self))
-	timeline.tween_callback(_impact.bind(actor, target, int(event["hp_delta"]), clip))
-	timeline.tween_method(_float_number, 0.0, 3.0, 0.06)
-	timeline.tween_callback(_reset_flash)
-	timeline.tween_method(_float_number, 3.0, 12.0, maxf(0.21, clip_length - impact_at - 0.06) if clip != &"attack" else 0.21)
+	var windup := _windup_seconds(actor, clip, melee)
+	actor.pause()
+	if melee:
+		_lunging_actor = actor
+		_lunge_origin = actor.position
+		_slide(timeline, actor, _contact_position(actor, target, clip), windup)
+	else:
+		timeline.tween_interval(windup)
+	_cue_contact(timeline, skill, actor, target, self, clip, missed)
+	var recovery := maxf(0.27, _clip_seconds(actor, clip) - _clip_seconds(actor, clip, _contact_frame(actor.sprite_frames, clip)))
+	if not missed and damage < 0:
+		timeline.tween_callback(_impact.bind(target, damage, actor, melee))
+		timeline.tween_method(_float_number, 0.0, 3.0, 0.06)
+		timeline.tween_callback(_reset_flash)
+		timeline.tween_method(_float_number, 3.0, 12.0, recovery - 0.06)
+	else:
+		if missed:
+			timeline.tween_callback(_play.bind(target, &"dodge"))
+		timeline.tween_interval(recovery)
+	if melee:
+		timeline.tween_property(actor, "position", _lunge_origin, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
 	return timeline
 
 
 ## An attack between the two sides: both fighters appear large at once over a blurred arena.
-## A party attacker slides right and an enemy attacker slides left, then the target reacts.
+## A melee attacker crosses the arena during the wind-up, then the target reacts on the contact frame.
 func _show_closeup(event: Dictionary, actor: AnimatedSprite2D, target: AnimatedSprite2D,
-		clip: StringName, clip_length: float, impact_at: float) -> Tween:
+		clip: StringName, melee: bool) -> Tween:
 	_ensure_closeup()
-	var party_attacks := actor.global_position.x < target.global_position.x
+	var from_left := actor.global_position.x < target.global_position.x
 	var delta := int(event.get("hp_delta", 0))
 	var missed: bool = event.get("result", "") == "miss"
 	_dress(_closeup_actor, actor)
@@ -164,9 +189,8 @@ func _show_closeup(event: Dictionary, actor: AnimatedSprite2D, target: AnimatedS
 			_closeup_actor.modulate = Color.WHITE
 			CharacterArt.place_sprite(_closeup_actor, poses.get_frame_texture(closeup_clip, 0), CLOSEUP_HEIGHT, 0.0)
 	var floor_y := CLOSEUP_FLOOR
-	var actor_from := Vector2(110.0 if party_attacks else 530.0, floor_y)
-	var actor_to := Vector2(250.0 if party_attacks else 390.0, floor_y)
-	var target_at := Vector2(440.0 if party_attacks else 200.0, floor_y)
+	var actor_from := Vector2(130.0 if from_left else 510.0, floor_y)
+	var target_at := Vector2(440.0 if from_left else 200.0, floor_y)
 	_closeup_actor.position = actor_from
 	_closeup_target.position = target_at
 	_closeup_number.text = tr("ui.feedback.miss") if missed else (str(delta) if delta != 0 else "")
@@ -174,29 +198,91 @@ func _show_closeup(event: Dictionary, actor: AnimatedSprite2D, target: AnimatedS
 	_closeup_root.position = Vector2.ZERO
 	_closeup_root.rotation_degrees = 0.0
 	_closeup.show()
-	_play(_closeup_actor, closeup_clip)
 	_play(_closeup_target, &"idle")
 	_play(actor, clip)
 	var timeline := create_tween()
-	timeline.tween_property(_closeup_actor, "position", actor_to, 0.2).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
-	if impact_at > 0.2:
-		timeline.tween_interval(impact_at - 0.2)
+	var windup := _windup_seconds(_closeup_actor, closeup_clip, melee)
+	# A single-frame close-up is the contact pose. Use the resting sprite during the approach.
+	var contact_pose: SpriteFrames
+	if closeup_clip == &"cast" and _contact_frame(_closeup_actor.sprite_frames, closeup_clip) == 0:
+		contact_pose = _closeup_actor.sprite_frames
+	var destination := _contact_position(_closeup_actor, _closeup_target, closeup_clip) if melee else actor_from
+	if contact_pose != null:
+		_dress(_closeup_actor, actor)
+		_play(_closeup_actor, &"idle")
+	else:
+		_play(_closeup_actor, closeup_clip)
+		_closeup_actor.pause()
+	if melee:
+		_slide(timeline, _closeup_actor, destination, windup)
+	else:
+		timeline.tween_interval(windup)
+	if contact_pose != null:
+		timeline.tween_callback(func() -> void:
+			_closeup_actor.sprite_frames = contact_pose
+			_closeup_actor.modulate = Color.WHITE
+			CharacterArt.place_sprite(_closeup_actor, contact_pose.get_frame_texture(closeup_clip, 0), CLOSEUP_HEIGHT, 0.0))
+	_cue_contact(timeline, event.get("skill_id", ""), _closeup_actor, _closeup_target, _closeup_root, closeup_clip, missed)
 	timeline.tween_callback(_closeup_impact.bind(target_at, missed or delta >= 0))
-	timeline.tween_callback(_play_skill_fx.bind(event.get("skill_id", ""), _closeup_actor, _closeup_target, _closeup_root, missed))
+	if missed:
+		timeline.tween_callback(_play.bind(_closeup_target, &"dodge"))
 	if _shake_enabled and not missed and delta < 0:
 		# The frame tips a few degrees away from the attacker to give the blow weight, then settles while it shakes.
-		var tilt := 3.5 if party_attacks else -3.5
+		var tilt := 3.5 if from_left else -3.5
 		timeline.tween_property(_closeup_root, "rotation_degrees", tilt, 0.05).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		for offset: Vector2 in [Vector2(9, -6), Vector2(-8, 5), Vector2(6, 4), Vector2(-4, -3), Vector2.ZERO]:
 			timeline.tween_property(_closeup_root, "position", offset, 0.035)
 		timeline.tween_property(_closeup_root, "rotation_degrees", 0.0, 0.18).set_trans(Tween.TRANS_SINE)
-	timeline.tween_interval(maxf(0.42, clip_length - maxf(0.2, impact_at)) if clip != &"attack" else 0.42)
+	timeline.tween_interval(maxf(0.42, _clip_seconds(actor, clip) - windup))
 	timeline.tween_callback(_closeup.hide)
 	return timeline
 
 
+func _windup_seconds(unit: AnimatedSprite2D, clip: StringName, melee: bool) -> float:
+	return maxf(0.18 if melee else 0.08, _clip_seconds(unit, clip, _contact_frame(unit.sprite_frames, clip)))
+
+
+func _contact_frame(frames: SpriteFrames, clip: StringName) -> int:
+	return 1 if frames != null and frames.has_animation(clip) and frames.get_frame_count(clip) > 1 else 0
+
+
+func _slide(timeline: Tween, actor: AnimatedSprite2D, destination: Vector2, duration: float) -> void:
+	timeline.tween_property(actor, "global_position", destination, duration).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+
+func _contact_position(actor: AnimatedSprite2D, target: AnimatedSprite2D, clip: StringName) -> Vector2:
+	var origin := actor.global_position
+	var destination := target.global_position
+	var from_left := origin.x < destination.x
+	var sign_x := 1.0 if from_left else -1.0
+	var attack := actor.sprite_frames.get_frame_texture(clip, _contact_frame(actor.sprite_frames, clip)) \
+		if actor.sprite_frames.has_animation(clip) else actor.sprite_frames.get_frame_texture(&"idle", 0)
+	var idle := target.sprite_frames.get_frame_texture(&"idle", 0)
+	var gap := (_edge(actor, attack, from_left) - _edge(target, idle, not from_left)) * sign_x
+	var travel := maxf(0.0, absf(destination.x - origin.x) - maxf(12.0, gap + 2.0))
+	return Vector2(origin.x + sign_x * travel, destination.y)
+
+
+func _edge(unit: AnimatedSprite2D, texture: Texture2D, right: bool) -> float:
+	var bounds := CharacterArt.silhouette(texture)
+	var x := bounds.end.x if right != unit.flip_h else bounds.position.x
+	return (x - texture.get_width() * 0.5) * unit.global_scale.x * (-1.0 if unit.flip_h else 1.0)
+
+
+func _cue_contact(timeline: Tween, skill: String, actor: AnimatedSprite2D, receiver: AnimatedSprite2D,
+		parent: CanvasItem, clip: StringName, missed: bool) -> void:
+	timeline.tween_callback(func() -> void:
+		_play(actor, clip)
+		if actor.sprite_frames != null and actor.sprite_frames.has_animation(clip):
+			actor.set_frame_and_progress(_contact_frame(actor.sprite_frames, clip), 0.0))
+	if not missed and _flicker_enabled and UiArt.effects(skill).any(func(id: String) -> bool: return id in PROJECTILES):
+		timeline.tween_callback(_play_skill_fx.bind(skill, actor, receiver, parent, false, true))
+		timeline.tween_interval(PROJECTILE_TRAVEL)
+	timeline.tween_callback(_play_skill_fx.bind(skill, actor, receiver, parent, missed))
+
+
 func _play_skill_fx(skill: String, actor: AnimatedSprite2D, receiver: AnimatedSprite2D,
-		parent: CanvasItem, missed := false) -> void:
+		parent: CanvasItem, missed := false, projectile := false) -> void:
 	if not is_instance_valid(receiver):
 		return
 	var effects := UiArt.effects(skill)
@@ -206,7 +292,8 @@ func _play_skill_fx(skill: String, actor: AnimatedSprite2D, receiver: AnimatedSp
 	var light_profile: Array = SKILL_LIGHTS.get(key, [])
 	for id: String in effects:
 		# These two effects are tied to status events, including failed applications and later ticks.
-		if id in ["guard_ring", "bleed"]:
+		var flies := _flicker_enabled and id in PROJECTILES and actor != receiver
+		if id in ["guard_ring", "bleed"] or flies != projectile:
 			continue
 		var art := Sprite2D.new()
 		art.texture = UiArt.texture("vfx", id)
@@ -219,13 +306,12 @@ func _play_skill_fx(skill: String, actor: AnimatedSprite2D, receiver: AnimatedSp
 		art.add_to_group(&"combat_skill_fx")
 		parent.add_child(art)
 		var closeup := parent == _closeup_root
-		art.scale = Vector2.ONE * (2.0 if closeup else 1.0)
-		var offset := Vector2(0, -58.0 if closeup else 0.0)
-		var destination := receiver.global_position + offset
-		var travels := _flicker_enabled and id in PROJECTILES and is_instance_valid(actor) and actor != receiver
-		art.global_position = actor.global_position + offset if travels else destination
-		art.flip_h = travels and art.global_position.x > destination.x
-		var lifetime := maxf(0.28, art.hframes / 14.0)
+		art.scale = Vector2.ONE * (2.30 if closeup else 1.15)
+		var melee := _opposed(actor, receiver) and key in CONTACT_SKILLS
+		var destination := _effect_point(receiver, actor if melee else null)
+		art.global_position = _effect_point(actor) if projectile else destination
+		art.flip_h = is_instance_valid(actor) and actor.global_position.x > receiver.global_position.x
+		var lifetime := PROJECTILE_TRAVEL if projectile else maxf(0.28, art.hframes / 14.0)
 		var playback := art.create_tween().set_parallel()
 		if _flicker_enabled:
 			playback.tween_method(func(frame: float) -> void: art.frame = floori(frame), 0.0, art.hframes - 0.01, lifetime)
@@ -235,16 +321,31 @@ func _play_skill_fx(skill: String, actor: AnimatedSprite2D, receiver: AnimatedSp
 				light.color = Color(light_profile[0])
 				light.energy = 0.65 if key == "dust_unmaking" else 0.30
 				if light_profile[3] == "caster" and is_instance_valid(actor):
-					light.position = actor.global_position + offset - art.global_position
+					light.position = _effect_point(actor) - art.global_position
 				art.add_child(light)
 				playback.tween_property(light, "energy", 0.0, float(light_profile[2]) / 14.0)
 				light_profile = []
 		else:
 			art.frame = art.hframes / 2
-		if travels:
-			playback.tween_property(art, "global_position", destination, lifetime * 0.8)
+		if projectile:
+			playback.tween_property(art, "global_position", destination, lifetime)
 		playback.tween_property(art, "self_modulate:a", 0.0, lifetime)
 		playback.chain().tween_callback(art.queue_free)
+
+
+func _effect_point(unit: AnimatedSprite2D, attacker: AnimatedSprite2D = null) -> Vector2:
+	if unit.sprite_frames == null:
+		return unit.global_position
+	var texture := unit.sprite_frames.get_frame_texture(unit.animation, unit.frame)
+	if texture == null:
+		return unit.global_position
+	var bounds := CharacterArt.silhouette(texture)
+	var face := 0.5
+	if attacker != null:
+		face = 0.16 if attacker.global_position.x < unit.global_position.x else 0.84
+	var x := bounds.position.x + bounds.size.x * (1.0 - face if unit.flip_h else face) - texture.get_width() * 0.5
+	var y := bounds.position.y + bounds.size.y * (0.8 if attacker != null else 0.44) - texture.get_height() * 0.5
+	return unit.to_global(unit.offset + Vector2(-x if unit.flip_h else x, y))
 
 
 func _closeup_impact(target_at: Vector2, harmless: bool) -> void:
@@ -254,10 +355,13 @@ func _closeup_impact(target_at: Vector2, harmless: bool) -> void:
 			_closeup_target.self_modulate = Color(1.0, 0.55, 0.47)
 	_closeup_number.position = target_at + Vector2(-40, -CLOSEUP_HEIGHT - 10)
 	_closeup_number.visible = not _closeup_number.text.is_empty()
+	if not harmless:
+		impact_shown.emit(_closeup_target)
 
 
 func _dress(big: AnimatedSprite2D, unit: AnimatedSprite2D) -> void:
 	big.sprite_frames = unit.sprite_frames
+	big.set_meta(&"combat_side", unit.get_meta(&"combat_side", unit.flip_h))
 	if unit.has_meta(&"phase_idle"):
 		big.set_meta(&"phase_idle", unit.get_meta(&"phase_idle"))
 	else:
@@ -315,9 +419,8 @@ func _ensure_closeup() -> void:
 	_closeup.hide()
 
 
-func _impact(actor: AnimatedSprite2D, target: AnimatedSprite2D, delta: int, clip: StringName) -> void:
-	if clip == &"attack":
-		_play(actor, clip)
+func _impact(target: AnimatedSprite2D, delta: int, actor: AnimatedSprite2D, melee: bool) -> void:
+	var point := _effect_point(target, actor if melee else null)
 	_play(target, &"hit")
 	_number = Label.new()
 	_number.text = str(delta)
@@ -339,7 +442,7 @@ func _impact(actor: AnimatedSprite2D, target: AnimatedSprite2D, delta: int, clip
 	_sparks.scale_amount_min = 0.09
 	_sparks.scale_amount_max = 0.17
 	add_child(_sparks)
-	_sparks.global_position = target.global_position + Vector2(0, -8)
+	_sparks.global_position = point
 	_sparks.emitting = true
 	if _flicker_enabled:
 		_flashed_target = target
@@ -388,6 +491,9 @@ func _apply_pose(event: Dictionary) -> void:
 				if is_ancestor_of(effect):
 					effect.queue_free()
 		"action_resolved":
+			if is_instance_valid(_lunging_actor):
+				_lunging_actor.position = _lunge_origin
+				_lunging_actor = null
 			var actor: AnimatedSprite2D = _units.get(event.get("actor_id", ""))
 			if CharacterArt.skill_clip(actor, event.get("skill_id", "")) == &"phase_change":
 				actor.set_meta(&"phase_idle", &"idle_phase_2")

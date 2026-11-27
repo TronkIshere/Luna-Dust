@@ -191,19 +191,20 @@ Synchronised from the GitHub issue:
 - **Started:** 2026-11-27
 - **Branch:** `codex/331-ui-icons-vfx`, based on `aa6788f` (two-player expeditions).
 - **PR:** [#365](https://github.com/TronkIshere/Luna-Dust/pull/365) merged Guard and Bleed. [#367](https://github.com/TronkIshere/Luna-Dust/pull/367) contains the remaining UI, icons, caster poses and VFX.
-- **Last verified code commit:** `9c41e68`.
+- **Last verified code:** The title and melee follow-up in #367 passed the Godot suite and the rendered contact checks below.
 - **Merged commit:** [`019e553`](https://github.com/TronkIshere/Luna-Dust/commit/019e553) for Guard and Bleed.
 - **Work completed:** Replaced the remaining UI kit, loading vial, title, skill and item art and transient VFX. Retired 48 placeholder inventory rows in this issue's groups. Guard/Bleed continue to use their approved status playback.
 - **Files changed:** Theme and screen presenters, indexed skill, pose, item and effect art, scoped inventory entries, generation records, Art Bible §8, Godot tests and captures.
 - **Tests run and results:** `python scripts/ci/validate_local.py` passed all 12 groups on the Guard/Bleed base. After rebasing, the art, localization, rules, backend and Godot groups passed, including 462 palette-checked assets and Windows and Linux exports. `python scripts/ci/validate_coop_pair.py build/godot/windows --output build/art-review/coop-pair` passed with two packaged clients, including two reconciled settlements. Godot 4.7.2 captured [the four screens in both locales](../phases/evidence/P65_ART05_UI.png), [icons and caster poses](../phases/evidence/P65_ART05_ICON_AND_CAST.png) and [the loading vial and VFX](../phases/evidence/P65_ART05_LOADING_AND_VFX.gif). The capture runner checked keyboard focus, inventory rarity, attack VFX, failed prayer and a dedicated close-up pose. The [per-ID icon checklist](../phases/evidence/P65_ART05_ICON_CHECKLIST.md) covers all 43 skills and 26 Canto I items.
 - **Packaged solo smoke:** The initial post-rebase run stalled in its second expedition. Its lone Dustreader could not outdamage an encounter of healing drummers. A fresh staging instance passed the same `python scripts/ci/validate_online_loop.py build/godot/windows --output build/art-review/fresh-solo` check with the same Windows export, all three settlements and zero ledger discrepancies.
+- **Title and melee review follow-up:** The title D now uses the broken moon from the existing background plate. Melee actors slide to the defender during their wind-up in both camera views. Impact VFX are 15% larger and start on the contact keyframe, alongside the defender's reaction. Godot 4.7.2 passed `python scripts/ci/validate_local.py --godot-only`, including Windows and Linux exports. The rendered checks confirmed exact contact timing for Knight Strike and Rogue Backstab and captured the [broken moon title](../phases/evidence/P65_ART05_BROKEN_MOON_TITLE.png) and [melee sequence](../phases/evidence/P65_ART05_MELEE_CONTACT.gif).
 - **AC status:** Scoped assets, EN/VI screens, the icon checklist and generation records are ready for art-group review.
 - **Final interfaces and contracts:** `ui_art.json` maps pack IDs to icons, caster key frames, effect strips and screen assets. Real loading progress drives the fill and falling grains. Combat visuals follow the authoritative action and status events.
 - **Known limitations / remaining work:** Review and accept the remaining art groups before closing #331.
 - **Blockers:** None. #326 and #327 are closed and accepted.
 - **Decisions made during execution:** Reused existing Phase 6.5 ImageGen outputs, tracked under `art/pixellab/ui/`. Guard and Bleed stay tied to status events. Added EN/VI labels for 18 Canto I skills without previous labels. No new audio assets or rules changes.
 - **Downstream implications:** #332 still waits for #331 acceptance.
-- **Next exact action:** Review the four screens, icon catalogue and loading and combat VFX captures.
+- **Next exact action:** Review the title wordmark, melee contact sequence, icon catalogue and loading captures in #367.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0326.md, ISSUE-0327.md; the documents in §C
 
 ### Upstream change notices

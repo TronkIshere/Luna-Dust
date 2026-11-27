@@ -25,5 +25,12 @@
       "sha256": "a897994b492849f0f13492f567fc6571f906ed03f9e9e0530ae8377c86a6819b"
     }
   ],
-  "reuse": "Existing outputs restored from the review branch. No new model call. Null seed/cost was not reported by the original route."
+  "reuse": "Existing outputs restored from the review branch. No new model call. Null seed/cost was not reported by the original route.",
+  "wordmark_revision": {
+    "source": "game/assets/art/phase65/title/plate.png",
+    "source_sha256": "54b10e1d152c13d40b02b701ccbfe957036dddfaeb082e3e4fcc3a0c3c701974",
+    "output": "game/assets/art/phase65/title/wordmark.png",
+    "output_sha256": "984d8066ffa97a6e7f69ef3d5c4001cd9f96ab6e545c65265e4693b2c94fae8f",
+    "method": "Isolate the broken moon and fragments from the title plate using the stone colours and a silhouette mask. Resize with nearest-neighbor, outline in ink, and place in the D slot."
+  }
 }
