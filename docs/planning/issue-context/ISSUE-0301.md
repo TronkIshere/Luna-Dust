@@ -2,7 +2,7 @@
 issue: 301
 key: P6-AUD-00
 schema: 1
-generated: 2026-11-26
+generated: 2026-11-27
 -->
 # Issue #301 — P6-AUD-00: execution context
 
@@ -20,7 +20,7 @@ generated: 2026-11-26
 | Type | content |
 | Estimate | M (≤ 1.5 person-weeks) (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-11-26 (sections A–L) |
+| Context document | schema 1 · generated 2026-11-27 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
@@ -70,7 +70,7 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 ## E. Current technical state
 
-Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-11-27); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
 - **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Expected locations (PLANNED, illustrative until the architecture baseline #37):** `game/assets/cantos/canto_NN/`, `content/cantos/canto_NN/`.
@@ -159,32 +159,24 @@ Synchronised from the GitHub issue:
 
 ## M. Execution and handoff state
 
-> Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
-
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/301-p6-aud-00`)
-- **PR:** —
-- **Last verified commit:** —
+- **Status:** IN PROGRESS
+- **Started:** 2026-11-27
+- **Branch:** `feature/301-p6-aud-00`
+- **PR:** Draft from the branch above.
+- **Last verified commit:** `1e99f6c5450e42d662ce805ec3f2f7ad28dcd93d` (master at branch time).
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/3 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #100 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #100 are open. Do not create a branch.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0100.md; the documents in §C
-
-### Upstream change notices
-
-—
+- **Work completed:** Synced 114 audio inventory IDs and statuses. Rendered 11 candidate combat-intent WAVs, with per-file structural QA and reusable production source. Recorded the difference between broad public cues and skill-specific cues.
+- **Files changed:** [Audio inventory](../../AUDIO_LIST.md), source generator under `tools/audio/`, raw candidates and QA under `audio/canto1/`, this context and the index.
+- **Tests run and results:** Regenerated WAVs and verified hashes, uniqueness, format, peak and RMS. `issue_context.py check --offline` and `check_links.py` run for the draft.
+- **AC status:** Partially implemented. Producer roles and delivery status are recorded. Track-specific library licences, cue listening review, and remaining delivery or approved cuts are outstanding.
+- **Final interfaces and contracts:** Raw mono 24 kHz/16-bit PCM candidates. Wire intent categories `attack`, `debuff` and `other` each have a cue. Skill-specific cues apply only when the skill is visible in the view.
+- **Known limitations:** The existing Last Breath sound is a prototype entry cue rather than a heartbeat layer. No runtime integration has been accepted.
+- **Blockers:** Delivery and review remain before this issue can close.
+- **Downstream implications:** #108 owns runtime audio integration after this issue is accepted.
+- **Next exact action:** Audition C01, finish the remaining procedural SFX and curate compatible soundtrack/ambience sources with attribution. Record cuts, if any, for #116.
 
 ### Session log
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-27 | Reconciled live inventory and generated a first candidate C01 package for review. |
