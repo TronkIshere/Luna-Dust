@@ -208,22 +208,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN REVIEW
+- **Status:** DONE
 - **Started:** 2026-11-27 ICT
 - **Branch:** `feature/308-p6-be-02`, started at `eb609d87722ceaa68ff4dde1972a0ccbef32d055` and rebased onto `f153219334d4eac8865bf5cfeb44945ab1879b7d`
-- **PR:** —
-- **Last verified commit:** GitHub showed #289 and #307 CLOSED before branch start. Full validation passed on `a998182de3132cfb94e1be81e76cfa9e18d578b9` (12/12, 543.6 s). The subsequent rebase preserves both trade and palette validation entries. Exact-head verification on the new base will be linked in the PR.
-- **Merged commit:** —
+- **PR:** [#361](https://github.com/TronkIshere/Luna-Dust/pull/361)
+- **Last verified commit:** `7581b738c3ce2724d82eb2182717031519787320` on master, 12/12 PASS in 299.9 s. PR head `808b05dc4a037c1eec343ccb650e07f1a9d0f2ee` passed all 12 checks in 310.2 s. GitHub showed #289 and #307 CLOSED before branch start. The [checklist](https://github.com/TronkIshere/Luna-Dust/pull/361#issuecomment-7222736363) and the [independent review](https://github.com/TronkIshere/Luna-Dust/pull/361#issuecomment-7222693477) record the exact head.
+- **Merged commit:** [`7581b738c3ce2724d82eb2182717031519787320`](https://github.com/TronkIshere/Luna-Dust/commit/7581b738c3ce2724d82eb2182717031519787320), squash-merged 2026-11-27 23:00 ICT.
 - **Work completed:** Sanctuary UI for two-sided barter and LD sales. A single JDBC transaction records final offer, both inventory effects, the idempotency response, and any LD posting. Both clients can review the exact revision and see a committed receipt.
 - **Files changed:** `game/src/ui/sanctuary_trade.gd`, `game/src/ui/shared_sanctuary.gd`, EN/VI strings, paired export driver and test, `server/service/src/main/java/lunadust/server/trade/`, migration `V13__sanctuary_trades.sql`, and hosted company replay, ledger and sequencing integration.
-- **Tests run and results:** `TradeApiTest` passed all six real PostgreSQL tests. The Godot trade test passed nine assertions. Both exported clients saw the same barter and sale receipts and PostgreSQL reconciled with zero discrepancies. See the [recording and test detail](../phases/evidence/P6_BE02_TRADE.md).
-- **AC status:** AC1 recorded and reconciled, AC2 and AC3 supported by the real PostgreSQL suite. AC4 awaits full exact-head validation and its PR evidence.
+- **Tests run and results:** `TradeApiTest` passed all six real PostgreSQL tests. The Godot trade test passed nine assertions. Both exported clients saw the same barter and sale receipts and PostgreSQL reconciled with zero discrepancies. Both mandatory suites produced Windows and Linux release exports. Master staging matched the exported client across three expeditions, one death, six burns, 48 LD and zero ledger discrepancies. The first master attempt stopped during Godot import in its backend step. The full retry on the same squash passed after the normal Godot import completed. See [test detail and recording](../phases/evidence/P6_BE02_TRADE.md).
+- **AC status:** 4/4 verified. AC1 has the paired Windows recording, AC2 and AC3 passed the focused real PostgreSQL suite, and AC4 passed the mandatory exact-head and master checks.
 - **Final interfaces and contracts:** Additive `/sanctuary/trades/v1` authenticated collection lists participant active offers and up to ten recent outcomes. `GET /inventory`, participant `GET /{id}` and `POST /{id}/{accept,edit,confirm,cancel}` are scoped to the caller. Mutations use `Idempotency-Key` and exact revision, except inviting via `POST` with `to`. Contributions use `gear`, `supplies` (`item_id`, `quantity`), and integer `ld`. Terminal phases are `committed`, `cancelled`, and `invalidated`. Final confirmation revalidates both uninterrupted Sanctuary visits. A commit records `trade:<id>` and two account journal effects. Existing v2 request and response envelopes and client sequence numbers stay compatible.
-- **Known limitations / remaining work:** Independent review, full candidate validation, PR checklist and post-merge master verification.
-- **Blockers:** None at implementation start. DoD review and validation are due before merge.
+- **Known limitations / remaining work:** #113 exercises trade as part of the authored integrated route. Equipment presentation is tracked in #300.
+- **Blockers:** None for #308.
 - **Decisions made during execution:** Nguyễn Hữu Trọng approved the versioned trade proposal on 2026-11-27, 18:33–18:45 ICT. [§8 approval record](https://github.com/TronkIshere/Luna-Dust/issues/308#issuecomment-7217697375). V13 adds the trade resource and durable event journal. Events are placed after the last locked account sequence and before the next client command, so legacy clients keep ownership of their sequence numbers. V13 follows V12 from #307 and precedes any later co-op migration from #309.
 - **Downstream implications:** #113 can exercise the versioned trade protocol, verify both clients' inventory and LD outcomes and reuse the recording. #309 can reuse numeric paired account locking without adding trade semantics to shared encounter commands.
-- **Next exact action:** Run online issue-context and full local validation on the final candidate, record independent review, then apply the pre-merge checklist.
+- **Next exact action:** Reuse the paired runner, receipt contract and reconciliation example in #113.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0289.md, ISSUE-0307.md; the documents in §C
 
 ### Upstream change notices
@@ -235,3 +235,4 @@ Synchronised from the GitHub issue:
 | Date | Session summary |
 |---|---|
 | 2026-11-27 | Implemented the approved Sanctuary trade contract. Exercised both packaged clients and PostgreSQL with the recorded barter and sale. |
+| 2026-11-27 | Reviewed and merged #361, verified 12/12 on master, and finalized the downstream integration handoff. |
