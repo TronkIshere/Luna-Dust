@@ -55,6 +55,8 @@ custom_minimum_size = Vector2(26, 22)
 layout_mode = 2
 mouse_filter = 1
 
+[node name="Cracks" type="Node2D" parent="Rows/Decision/DecisionReadout/Stress/DecisionCrescent"]
+
 [node name="DecisionStressValue" type="Label" parent="Rows/Decision/DecisionReadout/Stress"]
 unique_name_in_owner = true
 layout_mode = 2

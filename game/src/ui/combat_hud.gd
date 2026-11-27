@@ -42,6 +42,9 @@ const CRESCENT_CRACKS := [
 	[Vector2(9, 3), Vector2(10, 5), Vector2(8, 7)],
 	[Vector2(18, 21), Vector2(19, 19), Vector2(17, 17), Vector2(17, 15)],
 ]
+const CRESCENT_TINTS := [
+	Color("#5E8F8C"), Color("#C9B26A"), Color("#B5651D"), Color("#B5483A"), Color("#9A6FB5"),
+]
 
 @onready var initiative: Label = %Initiative
 @onready var intents: Container = %Intents
@@ -58,6 +61,7 @@ const CRESCENT_CRACKS := [
 @onready var _decision_readout: HBoxContainer = get_node_or_null("%DecisionReadout")
 @onready var _decision_portrait: TextureRect = get_node_or_null("%DecisionPortrait")
 @onready var _decision_crescent: Control = get_node_or_null("%DecisionCrescent")
+@onready var _decision_cracks: Node2D = get_node_or_null("%DecisionCrescent/Cracks")
 @onready var _decision_stress_value: Label = get_node_or_null("%DecisionStressValue")
 
 var _selected_skill := ""
@@ -84,6 +88,13 @@ func _ready() -> void:
 		move.pressed.connect(_select_move)
 		items.item_selected.connect(_select_item)
 		_decision_crescent.draw.connect(_draw_decision_crescent)
+		for points: Array in CRESCENT_CRACKS:
+			var crack := Line2D.new()
+			crack.points = PackedVector2Array(points)
+			crack.default_color = Color("#1a1822")
+			crack.width = 1.5
+			crack.hide()
+			_decision_cracks.add_child(crack)
 
 
 func attach(queue: PresentationQueue, cue_audio_enabled: bool = true) -> Error:
@@ -335,15 +346,15 @@ func _present_decision_readout(view: Dictionary) -> void:
 		_decision_stress_value.tooltip_text = readout
 		_decision_stress_value.text = str(stress)
 		_decision_stress_value.accessibility_name = readout
+		for index in _decision_cracks.get_child_count():
+			(_decision_cracks.get_child(index) as Line2D).visible = index < _decision_stress_tier
 		_decision_readout.show()
 		_decision_crescent.queue_redraw()
 		return
 
 
 func _draw_decision_crescent() -> void:
-	_decision_crescent.draw_colored_polygon(PackedVector2Array(CRESCENT), StressPresentation.TINTS[_decision_stress_tier])
-	for index: int in _decision_stress_tier:
-		_decision_crescent.draw_polyline(PackedVector2Array(CRESCENT_CRACKS[index]), Color("#1a1822"), 1.5)
+	_decision_crescent.draw_colored_polygon(PackedVector2Array(CRESCENT), CRESCENT_TINTS[_decision_stress_tier])
 
 
 func _short_skill(id: String) -> String:

@@ -181,7 +181,41 @@ func _pack_grid() -> void:
 			check(not inspect.visible and actions.is_empty() and view == initial,
 				"Inspect, language change, close and reset emit no gameplay commands and preserve the projection")
 			Localization.set_language(language, false)
+			check(hud.present(view) == OK, "The inventory can reopen after reset")
+			_check_rarity_glyphs(hud, slots, title, page)
 	hud.queue_free()
+
+
+func _check_rarity_glyphs(hud: ExplorationHud, slots: GridContainer, title: Label, ids: Array) -> void:
+	var examples := {
+		"canto1:knight_longsword": "●",
+		"canto1:tide_eye_tooth_charm": "◆",
+		"canto1:broken_rosary": "✦",
+	}
+	for id: String in examples:
+		var index := ids.find(id)
+		check(index >= 0, "Pack contains the rarity example " + id)
+		if index >= 0:
+			(slots.get_child(index) as Button).pressed.emit()
+			_check_rarity_glyph(title, examples[id], id)
+			hud.close_item_inspect()
+	# The first Canto pack has no rare item. Use existing metadata with a test-only rarity.
+	var first: Dictionary = hud._item_catalog[ids[0]]
+	var rare := first.duplicate()
+	rare["rarity"] = "rare"
+	hud._item_catalog[ids[0]] = rare
+	(slots.get_child(0) as Button).pressed.emit()
+	_check_rarity_glyph(title, "★", "rare fixture")
+	hud.close_item_inspect()
+	hud._item_catalog[ids[0]] = first
+
+
+func _check_rarity_glyph(title: Label, glyph: String, item: String) -> void:
+	var visible_glyph := title.is_visible_in_tree() and title.text.begins_with(glyph + " ") \
+		and title.get_theme_font("font").has_char(glyph.unicode_at(0))
+	check(visible_glyph, "Inspect shows a supported rarity glyph for " + item)
+	if visible_glyph:
+		print("PASS %s inspect_rarity=%s" % [item, glyph])
 
 
 func check(passed: bool, description: String) -> void:
