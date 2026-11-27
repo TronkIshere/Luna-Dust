@@ -150,7 +150,7 @@ func _run() -> void:
 		and RankedArena.light_band(26) == "dark" and RankedArena.light_band(25) == "pitch", "Light bands follow the GDD thresholds")
 	check(pitch.v < bright.v and pitch.b > pitch.r, "Pitch combat is darker than bright and keeps a cold blue cast")
 	print("Godot ranked combat: ", "PASS" if _failures == 0 else "FAIL")
-	quit(0 if _failures == 0 else 1)
+	CantoAudio.for_tree(self).request_quit(0 if _failures == 0 else 1)
 
 
 func _fighter(id: String, side: String, rank: int, size: int) -> Dictionary:

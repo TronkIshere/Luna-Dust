@@ -10,6 +10,7 @@ run/main_scene="res://scenes/boot.tscn"
 
 Loc="*res://src/i18n/loc.gd"
 SceneRouter="*res://src/scene_router.gd"
+AudioMix="*res://src/presentation/audio_mix.gd"
 
 [display]
 

@@ -19,6 +19,7 @@ var tip := Label.new()
 var _tip_index := 0
 var _tip_time := 0.0
 var _done := false
+@onready var _audio := CantoAudio.for_tree(get_tree())
 
 
 ## Loads `scene_path` in the background behind the region's illustration, then switches to it.
@@ -111,5 +112,7 @@ func _finish(resource: Resource) -> void:
 	if _done:
 		return
 	_done = true
+	if resource != null or path.is_empty():
+		_audio.play("ui/u15-loading-complete.wav", -19.0)
 	finished.emit(resource)
 	queue_free()
