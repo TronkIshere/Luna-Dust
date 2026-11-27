@@ -13,6 +13,7 @@ signal menu_chosen(id: String)   # every menu path reports here first (tests lis
 @onready var _navigate: Button = $Dev/Navigate
 @onready var _ranked: Button = $Dev/Ranked
 @onready var _status: Label = $Status
+@onready var _audio := CantoAudio.for_tree(get_tree())
 
 ## Tests set this to choose menu paths without leaving the scene.
 var navigation_enabled := true
@@ -21,6 +22,7 @@ var _overlay: Control
 
 func _ready() -> void:
 	GameSettings.apply_all()
+	_audio.place("title")
 	DetailLayer.enter(get_tree())
 	$Detail.texture_filter = DetailLayer.filter_for(get_tree())
 	_continue.pressed.connect(_choose.bind("continue"))
@@ -47,6 +49,7 @@ func _exit_tree() -> void:
 
 
 func _choose(id: String) -> void:
+	_audio.play("ui/u02-confirm.wav")
 	menu_chosen.emit(id)
 	match id:
 		"settings":
@@ -65,13 +68,16 @@ func _choose(id: String) -> void:
 			LaunchOptions.extra = PackedStringArray(["--online=" + LaunchOptions.online_url()])
 			LoadingScreen.change_scene(get_tree(), "res://scenes/expedition.tscn", "sanctuary")
 		"quit":
-			get_tree().quit()
+			_audio.request_quit()
 
 
 func _open_overlay(screen: Control, return_focus: Button) -> void:
 	_overlay = screen
 	screen.closed.connect(func() -> void: UiFocus.later(return_focus))
 	add_child(screen)
+	if screen is CreditsScreen:
+		_audio.place("credits")
+		screen.closed.connect(_audio.place.bind("title"))
 
 
 func _ask_consent() -> void:
@@ -114,13 +120,13 @@ func _start() -> void:
 		_status.text = tr("ui.boot.rules_failed") % error
 		if _expedition_auto_requested():
 			print("P3 EXPEDITION FAIL runtime ", error)
-			get_tree().quit(2)
+			_audio.request_quit(2)
 		if _ranked_auto_requested():
 			print("P3 COMBAT FAIL runtime ", error)
-			get_tree().quit(2)
+			_audio.request_quit(2)
 		if OS.get_cmdline_user_args().has("--runtime-smoke"):
 			print("RUNTIME ERROR ", error)
-			get_tree().quit(2)
+			_audio.request_quit(2)
 		return
 
 	_status.text = ""
@@ -136,14 +142,14 @@ func _start() -> void:
 	if _expedition_auto_requested():
 		if _continue.disabled:
 			print("P3 EXPEDITION FAIL missing v2 schema")
-			get_tree().quit(2)
+			_audio.request_quit(2)
 		else:
 			_open_expedition()
 		return
 	if _ranked_auto_requested():
 		if _ranked.disabled:
 			print("P3 COMBAT FAIL missing v2 schema")
-			get_tree().quit(2)
+			_audio.request_quit(2)
 		else:
 			_open_ranked()
 		return
@@ -157,7 +163,7 @@ func _start() -> void:
 	if OS.get_cmdline_user_args().has("--runtime-smoke"):
 		print("RUNTIME READY ", runtime.content_hash)
 		print("RUNTIME STARTUP MS ", Time.get_ticks_msec() - started_at)
-		get_tree().quit()
+		_audio.request_quit()
 
 
 ## Online (OQ-40): the backend is the authority, so no local rules process is started.
@@ -189,7 +195,7 @@ func _open_expedition() -> void:
 		_status.text = "ui.boot.open_expedition_failed"
 		if _expedition_auto_requested():
 			print("P3 EXPEDITION FAIL could not open Expedition")
-			get_tree().quit(2)
+			_audio.request_quit(2)
 
 
 func _ranked_auto_requested() -> bool:
@@ -204,7 +210,7 @@ func _open_ranked() -> void:
 		_status.text = "ui.boot.open_combat_failed"
 		if _ranked_auto_requested():
 			print("P3 COMBAT FAIL could not open Ranked Combat")
-			get_tree().quit(2)
+			_audio.request_quit(2)
 
 
 ## The local playtest log runs only with the player's consent (Settings › Privacy) or a QA flag.

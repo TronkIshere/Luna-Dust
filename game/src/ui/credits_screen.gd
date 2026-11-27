@@ -1,7 +1,7 @@
 class_name CreditsScreen
 extends Control
 ## Credits (#299): who made the game and the licences of what it bundles (fonts OFL 1.1, pxl and Godot MIT).
-## Audio credits join when the Canto I music and sounds are integrated (#108, list in #301). Esc or B goes back.
+## Canto I audio sources and the full credit record ship with the game. Esc or B goes back.
 
 signal closed
 
@@ -10,6 +10,10 @@ const LINES := [
 	["heading", "ui.credits.fonts"], ["body", "ui.credits.font_ark"], ["body", "ui.credits.font_unifont"],
 	["heading", "ui.credits.tools"], ["body", "ui.credits.tool_godot"], ["body", "ui.credits.tool_pxl"],
 	["heading", "ui.credits.audio"], ["body", "ui.credits.audio_body"],
+	["link", "ui.credits.audio_wind", "https://opengameart.org/node/101110"],
+	["link", "ui.credits.audio_town", "https://commons.wikimedia.org/wiki/File:Restaurant_in_Leeuwarden_at_grachten_leeuwarden_-_SoundCloud_-_lottebelice.ogg"],
+	["link", "ui.credits.audio_combat", "https://opengameart.org/content/orchestral-battle-music-0"],
+	["link", "ui.credits.audio_license", "https://creativecommons.org/licenses/by/3.0/"],
 ]
 
 
@@ -40,6 +44,12 @@ func _ready() -> void:
 	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(rows)
 	for line: Array in LINES:
+		if line[0] == "link":
+			var credit := LinkButton.new()
+			credit.text = line[1]
+			credit.uri = line[2]
+			rows.add_child(credit)
+			continue
 		var label := Label.new()
 		label.text = line[1]
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

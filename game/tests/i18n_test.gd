@@ -33,7 +33,7 @@ func _run() -> void:
 	good = await _sanctuary_tabs() and good
 	_loc.set_language("en", false)
 	print("Godot i18n: ", "PASS" if good else "FAIL")
-	quit(0 if good else 1)
+	CantoAudio.for_tree(self).request_quit(0 if good else 1)
 
 
 func _letters() -> String:

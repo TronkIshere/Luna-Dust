@@ -118,7 +118,7 @@ func run() -> void:
 		var destination: String = OS.get_cmdline_user_args()[0]
 		check(tiers.save_png(destination.path_join("P3_65_STRESS_TIERS.png")) == OK, "Save visual tier evidence")
 		check(breaks.save_png(destination.path_join("P3_65_STRESS_BREAKS.png")) == OK, "Save visual break evidence")
-	quit(1 if failures else 0)
+	CantoAudio.for_tree(self).request_quit(1 if failures else 0)
 
 
 func snapshot(value: int, frame: String) -> Dictionary:

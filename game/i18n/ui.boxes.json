@@ -168,6 +168,22 @@
    "w": 490,
    "lines": 3
   },
+  "ui.credits.audio_wind": {
+   "w": 490,
+   "lines": 1
+  },
+  "ui.credits.audio_town": {
+   "w": 490,
+   "lines": 1
+  },
+  "ui.credits.audio_combat": {
+   "w": 490,
+   "lines": 1
+  },
+  "ui.credits.audio_license": {
+   "w": 490,
+   "lines": 1
+  },
   "ui.credits.font_ark": {
    "w": 490,
    "lines": 2

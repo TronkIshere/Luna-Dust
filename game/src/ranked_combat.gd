@@ -26,6 +26,7 @@ var _result_view: Dictionary = {}
 @onready var _arena: RankedArena = $Arena
 @onready var _camera: Camera2D = $Arena/Camera
 @onready var _queue: PresentationQueue = $Arena/Queue
+@onready var _audio := CantoAudio.for_tree(get_tree())
 @onready var _feedback: CombatFeedback = $Arena/Feedback
 @onready var _hud: CombatHud = $UI/CombatHud
 @onready var _status: Label = $UI/Status
@@ -81,6 +82,7 @@ func _ready() -> void:
 	%Leave.pressed.connect(_go_to_title)
 	_queue.event_applied.connect(_arena.apply_event)
 	_queue.event_applied.connect(_test_event)
+	_queue.event_applied.connect(_audio.observe_event)
 	if expedition_mode and _room != null and _explore != null:
 		_room.move_requested.connect(_command)
 		_room.encounter_requested.connect(func(initiative: String) -> void:
@@ -97,6 +99,7 @@ func _ready() -> void:
 		$UI/Result/Again.text = "ui.ranked.return_sanctuary"
 		_sanctuary.hub_action_requested.connect(_hub_action)
 		_sanctuary.embark_requested.connect(_embark)
+		_sanctuary.tabs.tab_changed.connect(_sanctuary_tab_audio)
 	for flag in OS.get_cmdline_user_args():
 		if expedition_mode and flag.begins_with("--p3-expedition-test="):
 			_expedition_test = true
@@ -327,6 +330,7 @@ func _command(command: Dictionary) -> void:
 			return
 		if _test_requested:
 			_print_roster(next)
+		_audio.combat(next, events)
 	_status.text = ""
 	var combat_events := events
 	if expedition_mode:
@@ -347,11 +351,13 @@ func _command(command: Dictionary) -> void:
 		"combat":
 			if not _prepare_arena(next) or _hud.present(next) != OK:
 				_fail("ui.error.refresh_formation")
+			_audio.combat(next)
 			_update_light()
 		"exploration":
 			if not expedition_mode or not _present_exploration(next):
 				_fail("ui.error.display_room")
 		"complete":
+			_audio.result(next)
 			_show_result(next)
 		_:
 			_fail("ui.error.unexpected_screen")
@@ -378,6 +384,8 @@ func _expedition_events(events: Array, enters_combat: bool) -> Array:
 			in_combat = false
 	if not exploration.is_empty() and _explore.present_events(exploration) != OK:
 		_fail("ui.error.expedition_events")
+	for event: Dictionary in exploration:
+		_audio.observe_event(event)
 	return combat
 
 
@@ -403,6 +411,7 @@ func _present_stress(view: Dictionary) -> void:
 func _present_exploration(next: Dictionary) -> bool:
 	if not next.has("expedition") or _room.present(next) != OK or _explore.present(next) != OK:
 		return false
+	_audio.observe_exploration(next)
 	_sanctuary.hide()
 	$UI/Setup.hide()
 	$UI/Header.hide()
@@ -774,11 +783,22 @@ func _open_sanctuary() -> bool:
 	return true
 
 
+func _sanctuary_tab_audio(index: int) -> void:
+	if not _sanctuary.visible or index < 0 or index >= _sanctuary.tabs.get_tab_count():
+		return
+	var tab := _sanctuary.tabs.get_tab_control(index)
+	if tab != null:
+		_audio.place("memorial" if tab.name == &"Memorial" else "sanctuary")
+		_audio.play("ui/u04-tab-switch.wav", -18.0)
+
+
 ## Formats the authoritative company for the presentational Sanctuary screen.
 func _present_sanctuary(response: Dictionary) -> bool:
 	var view: Dictionary = response["view"]
 	if view.get("type") != "sanctuary" or not view.has("roster"):
 		return false
+	var selected := _sanctuary.tabs.get_tab_control(_sanctuary.tabs.current_tab)
+	_audio.place("memorial" if selected != null and selected.name == &"Memorial" else "sanctuary")
 	_hub_revision = int(response["revision"])
 	_hub_view = view
 	var ready: Array[Dictionary] = []
