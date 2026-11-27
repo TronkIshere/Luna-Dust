@@ -56,6 +56,7 @@ func _run() -> void:
 	await _test_combat_readout(hud, fixture["view"])
 	check(stack.pop() == OK and room.visible and not hud.retreat.is_visible_in_tree(),
 		"Returning to exploration hides the combat overlay")
+	await _test_ranked_decision_readout(fixture["view"])
 	print("Godot combat HUD: ", "PASS" if failures == 0 else "FAIL")
 	quit(0 if failures == 0 else 1)
 
@@ -109,6 +110,64 @@ func _test_combat_readout(hud: CombatHud, view: Dictionary) -> void:
 	check(hud.cue.text == "Scout suffers Bleed", "Skip still applies the status cue")
 	queue.queue_free()
 	feedback.queue_free()
+
+
+func _test_ranked_decision_readout(fixture: Dictionary) -> void:
+	var hud := preload("res://scenes/ui/ranked_combat_hud.tscn").instantiate() as CombatHud
+	root.add_child(hud)
+	var portrait := hud.get_node_or_null("%DecisionPortrait") as TextureRect
+	var value := hud.get_node_or_null("%DecisionStressValue") as Label
+	check(portrait != null and value != null, "Ranked decision bar has an expression portrait and stress readout")
+	if portrait == null or value == null:
+		hud.queue_free()
+		return
+	var view := fixture.duplicate(true)
+	var actor: Dictionary = view["combatants"][0]
+	actor["id"] = "knight_heavy_1"
+	actor["hp"] = actor["max_hp"]
+	actor["last_breath"] = false
+	actor["statuses"] = []
+	view["turn_order"][0] = actor["id"]
+	view["active_actor_id"] = actor["id"]
+	view["actions"] = [
+		{"skill_id": "knight_strike", "target_ids": ["foe"]},
+		{"skill_id": "knight_interpose", "target_ids": [actor["id"]]},
+		{"skill_id": "knight_bash", "target_ids": ["foe"]},
+		{"skill_id": "knight_oathblade", "target_ids": ["foe"]},
+	]
+	for entry: Array in [[0, 0], [24, 0], [25, 1], [50, 1], [74, 1], [75, 2], [100, 2]]:
+		actor["stress"] = entry[0]
+		hud.present(view)
+		var frame := portrait.texture as AtlasTexture
+		check(portrait.is_visible_in_tree() and value.text == str(entry[0]) and frame != null and
+			frame.atlas.resource_path.ends_with("/knight.png") and frame.region == Rect2(96 * entry[1], 0, 96, 96),
+			"The real ranked HUD uses the Knight expression and exact stress for %d" % entry[0])
+	actor["hp"] = 0
+	actor["last_breath"] = true
+	actor["stress"] = 25
+	hud.present(view)
+	var dying := portrait.texture as AtlasTexture
+	check(dying != null and dying.region.position.x == 288 and value.text == "25",
+		"Last Breath takes precedence over stress for the portrait")
+	for locale: String in ["en", "vi"]:
+		TranslationServer.set_locale(locale)
+		await process_frame
+		var bounds := hud.get_global_rect()
+		check(value.tooltip_text.contains(TranslationServer.translate("ui.stress.uneasy"))
+			and portrait.get_global_rect().position.x < hud.skills.get_global_rect().position.x
+			and bounds.end.x <= 510.0 and bounds.end.y <= 360.0,
+			"Portrait, translated stress and skills fit the decision bar in " + locale)
+	TranslationServer.set_locale("en")
+	actor["id"] = "unknown_party_1"
+	view["active_actor_id"] = actor["id"]
+	hud.present(view)
+	check(not portrait.is_visible_in_tree() and portrait.texture == null and value.is_visible_in_tree(),
+		"An unknown party identity keeps the numeric stress without reusing another face")
+	view["active_actor_id"] = "foe"
+	hud.present(view)
+	check(not portrait.is_visible_in_tree() and not value.is_visible_in_tree(),
+		"The party decision readout clears on the enemy turn")
+	hud.queue_free()
 
 
 func check(passed: bool, description: String) -> void:
