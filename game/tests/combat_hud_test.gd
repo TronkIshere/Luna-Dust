@@ -76,11 +76,16 @@ func _test_combat_readout(hud: CombatHud, view: Dictionary) -> void:
 	combatant["last_breath"] = true
 	combatant["statuses"] = [{"status_id": "bleed", "remaining": 2, "stacks": 3}]
 	hud.present(view)
+	var last_breath_badge := hud.party_status.get_child(0)
+	var bleed_badge := hud.party_status.get_child(1)
+	var last_breath_text := last_breath_badge.get_node_or_null("Text") as Label
+	var bleed_text := bleed_badge.get_node_or_null("Text") as Label
 	check(hud.party_status.get_child_count() == 2
-		and (hud.party_status.get_child(0) as Label).text.contains("Last Breath")
-		and (hud.party_status.get_child(1) as Label).text.contains("Bleed")
-		and (hud.party_status.get_child(1) as Label).tooltip_text.contains("3 stacks"),
+		and last_breath_text != null and last_breath_text.text.contains("Last Breath")
+		and bleed_text != null and bleed_text.text.contains("Bleed")
+		and bleed_badge.tooltip_text.contains("3 stacks"),
 		"Status and Last Breath badges use visible combatant fields")
+	_test_status_icons(hud, view)
 
 	var queue := PresentationQueue.new()
 	var feedback := CombatFeedback.new()
@@ -110,6 +115,38 @@ func _test_combat_readout(hud: CombatHud, view: Dictionary) -> void:
 	check(hud.cue.text == "Scout suffers Bleed", "Skip still applies the status cue")
 	queue.queue_free()
 	feedback.queue_free()
+
+
+func _test_status_icons(hud: CombatHud, fixture: Dictionary) -> void:
+	var view := fixture.duplicate(true)
+	var fighter: Dictionary = view["combatants"][0]
+	fighter["last_breath"] = false
+	fighter["hp"] = fighter["max_hp"]
+	fighter["statuses"] = []
+	for status: String in ["bleed", "blight", "stun", "mark", "weaken", "blind", "guard", "taunt"]:
+		fighter["statuses"].append({"status_id": status, "remaining": 1})
+	var previous: bool = GameSettings.value("colorblind_icons")
+	GameSettings.set_value("colorblind_icons", false, false)
+	check(hud.present(view) == OK, "Combat view accepts the standard status roster")
+	var target_changes: Array = []
+	var record := func(ids: Array) -> void: target_changes.append(ids)
+	hud.targets_changed.connect(record)
+	hud.set_input_locked(true)
+	for colorblind: bool in [false, true]:
+		GameSettings.set_value("colorblind_icons", colorblind, false)
+		var sheet := "status_icons_cb.png" if colorblind else "status_icons.png"
+		for i in range(8):
+			var badge := hud.party_status.get_child(i)
+			var icon := badge.get_node_or_null("Icon") as TextureRect
+			var shape := icon.texture as AtlasTexture if icon != null else null
+			check(shape != null and shape.atlas.resource_path.ends_with(sheet)
+				and shape.region == Rect2(i * 12, 0, 12, 12),
+				"Status has its approved silhouette in %s at slot %d" % [sheet, i])
+	check(target_changes.is_empty(), "Switching the status palette during input lock leaves target selection alone")
+	hud.targets_changed.disconnect(record)
+	hud.set_input_locked(false)
+	GameSettings.set_value("colorblind_icons", previous, false)
+	hud.present(fixture)
 
 
 func _test_ranked_decision_readout(fixture: Dictionary) -> void:

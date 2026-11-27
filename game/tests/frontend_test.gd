@@ -191,7 +191,7 @@ func test_settings() -> void:
 	await frames(1)
 	hud.call("_sync_status", [{"side": "party", "id": "knight_1", "last_breath": false, "dead": false,
 		"statuses": [{"status_id": "bleed", "remaining": 2}]}])
-	var badge: Label = hud.get("party_status").get_child(0)
+	var badge: Label = hud.get("party_status").get_child(0).get_node("Text")
 	check(badge.get_theme_color("font_color") == CombatHud.STATUS_COLOR_CB["bleed"], "Colour-blind status colours apply at once")
 	var room: Node = load("res://scenes/expedition.tscn").instantiate()
 	root.add_child(room)
