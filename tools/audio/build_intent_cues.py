@@ -1,4 +1,4 @@
-"""Render Luna Dust Canto I combat telegraphs as mono PCM WAV files."""
+"""Render Luna Dust Canto I combat telegraphs and UI cues as mono PCM WAV files."""
 
 import argparse
 from array import array
@@ -37,7 +37,32 @@ CUES = {
 }
 
 
-def render(pulses: tuple[Pulse, ...]) -> list[float]:
+# Short signals for feedback and navigation. Errors fall; commits resolve upward.
+UI_CUES = {
+    'u01-hover': (Pulse(0, .055, 640, 730, .10),),
+    'u02-confirm': (Pulse(0, .095, 440, 440), Pulse(.065, .14, 660, 660)),
+    'u03-cancel': (Pulse(0, .12, 430, 325, .13),),
+    'u04-tab-switch': (Pulse(0, .055, 450, 540), Pulse(.052, .07, 570, 570, .10)),
+    'u05-slider-tick': (Pulse(0, .042, 500, 530, .09),),
+    'u06-toggle': (Pulse(0, .095, 355, 560, .10),),
+    'u07-error': (Pulse(0, .14, 260, 205, .32), Pulse(.145, .16, 205, 145, .32)),
+    'u08-inventory-open': (Pulse(0, .13, 240, 410, .20),),
+    'u08-inventory-close': (Pulse(0, .11, 410, 240, .20),),
+    'u09-equip': (Pulse(0, .09, 500, 285, .43), Pulse(.10, .11, 370, 310, .33)),
+    'u10-drag': (Pulse(0, .085, 245, 330, .23),),
+    'u10-drop': (Pulse(0, .115, 315, 175, .22),),
+    'u11-item-inspect': (Pulse(0, .14, 470, 585, .06),),
+    'u12-journal-page': (Pulse(0, .13, 210, 390, .48), Pulse(.04, .075, 380, 163, .36)),
+    'u13-guild-name': (Pulse(0, .13, 262, 262), Pulse(.09, .16, 392, 392), Pulse(.18, .175, 523, 523)),
+    'u14-emblem': (Pulse(0, .13, 350, 350), Pulse(.08, .14, 470, 480)),
+    'u15-loading-complete': (Pulse(0, .13, 294, 294), Pulse(.09, .15, 440, 440), Pulse(.19, .21, 587, 587)),
+    'u16-countdown': (Pulse(0, .082, 425, 410, .22),),
+    'u17-turn-start': (Pulse(0, .15, 280, 420, .16), Pulse(.13, .17, 535, 535, .12)),
+    'u18-language-switch': (Pulse(0, .11, 330, 405), Pulse(.10, .11, 405, 490)),
+}
+
+
+def render(pulses: tuple[Pulse, ...], level: float) -> list[float]:
     """Use smooth edges and fixed gain to avoid clicks or sudden level jumps."""
     duration = max(pulse.offset + pulse.length for pulse in pulses) + .04
     mix = [0.0] * math.ceil(duration * RATE)
@@ -52,22 +77,24 @@ def render(pulses: tuple[Pulse, ...]) -> list[float]:
             envelope = math.sin(fade * math.pi / 2) ** 2
             mix[onset + index] += envelope * (math.sin(phase) + pulse.overtone * math.sin(phase * 2))
     peak = max(map(abs, mix))
-    return [sample * .28 / peak for sample in mix]
+    return [sample * level / peak for sample in mix]
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('output', type=Path)
+    parser.add_argument('--group', choices=('intent', 'ui'), default='intent')
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
-    for name, pulses in CUES.items():
-        pcm = array('h', (round(value * 32767) for value in render(pulses)))
+    cues, level = (UI_CUES, .18) if args.group == 'ui' else (CUES, .28)
+    for name, pulses in cues.items():
+        pcm = array('h', (round(value * 32767) for value in render(pulses, level)))
         if sys.byteorder != 'little':
             pcm.byteswap()
         with wave.open(str(args.output / f'{name}.wav'), 'wb') as stream:
             stream.setparams((1, 2, RATE, 0, 'NONE', 'not compressed'))
             stream.writeframes(pcm.tobytes())
-    print(f'Rendered {len(CUES)} intent cues at {RATE} Hz')
+    print(f'Rendered {len(cues)} {args.group} cues at {RATE} Hz')
 
 
 if __name__ == '__main__':

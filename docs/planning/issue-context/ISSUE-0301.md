@@ -162,21 +162,22 @@ Synchronised from the GitHub issue:
 - **Status:** IN PROGRESS
 - **Started:** 2026-11-27
 - **Branch:** `feature/301-p6-aud-00`
-- **PR:** Draft from the branch above.
+- **PR:** [#353](https://github.com/TronkIshere/Luna-Dust/pull/353), draft.
 - **Last verified commit:** `1e99f6c5450e42d662ce805ec3f2f7ad28dcd93d` (master at branch time).
 - **Merged commit:** —
-- **Work completed:** Synced 114 audio inventory IDs and statuses. Rendered 11 candidate combat-intent WAVs, with per-file structural QA and reusable production source. Recorded the difference between broad public cues and skill-specific cues.
+- **Work completed:** Synced 114 audio inventory IDs and statuses. Rendered 11 candidate combat-intent WAVs and 20 UI WAVs covering U01–U18, with per-file structural QA and reusable production source. Recorded the difference between broad public cues and skill-specific cues.
 - **Files changed:** [Audio inventory](../../AUDIO_LIST.md), source generator under `tools/audio/`, raw candidates and QA under `audio/canto1/`, this context and the index.
-- **Tests run and results:** Regenerated WAVs and verified hashes, uniqueness, format, peak and RMS. `issue_context.py check --offline` and `check_links.py` run for the draft.
+- **Tests run and results:** All 31 candidate WAVs reproduced their recorded hashes, including the original 11 intent WAVs. Recorded format, peak, RMS and timing. The listening review is pending. `issue_context.py check --offline` and `check_links.py` run for the draft.
 - **AC status:** Partially implemented. Producer roles and delivery status are recorded. Track-specific library licences, cue listening review, and remaining delivery or approved cuts are outstanding.
 - **Final interfaces and contracts:** Raw mono 24 kHz/16-bit PCM candidates. Wire intent categories `attack`, `debuff` and `other` each have a cue. Skill-specific cues apply only when the skill is visible in the view.
 - **Known limitations:** The existing Last Breath sound is a prototype entry cue rather than a heartbeat layer. No runtime integration has been accepted.
 - **Blockers:** Delivery and review remain before this issue can close.
 - **Downstream implications:** #108 owns runtime audio integration after this issue is accepted.
-- **Next exact action:** Audition C01, finish the remaining procedural SFX and curate compatible soundtrack/ambience sources with attribution. Record cuts, if any, for #116.
+- **Next exact action:** Audition C01 and U01–U18, finish the remaining procedural SFX and curate compatible soundtrack/ambience sources with attribution. Record cuts, if any, for #116.
 
 ### Session log
 
 | Date | Session summary |
 |---|---|
 | 2026-11-27 | Reconciled live inventory and generated a first candidate C01 package for review. |
+| 2026-11-27 | Applied the saved UI bundle, verified published candidates against regenerated hashes and prepared listening montages. |

@@ -102,24 +102,24 @@ P1 covers combat readability, prologue, accessibility and essential UI. P2 cover
 | S18 | Canto II hook: half-read carving in the old script crumbling (B31) | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
 | S19 | Guild-hall sign naming and teal fire lighting (B15; with U13) | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
 | S20 | Shard voice whisper cue: "Do you still remember me?" (B13, B29) | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| U01 | Hover | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| U02 | Confirm | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| U03 | Cancel | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| U04 | Tab switch | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| U05 | Slider tick | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| U06 | Toggle | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| U07 | Error | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| U08 | Inventory open and close | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| U09 | Equip | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| U10 | Drag and drop | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| U11 | Item inspect | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| U12 | Journal page turn | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| U13 | Guild name confirm | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| U14 | Emblem select | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| U15 | Loading complete | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| U16 | Co-op countdown tick (last 5 s) | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| U17 | Turn start chime | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| U18 | Language switch | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
+| U01 | Hover | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered and structurally verified; listening review pending |
+| U02 | Confirm | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered and structurally verified; listening review pending |
+| U03 | Cancel | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered and structurally verified; listening review pending |
+| U04 | Tab switch | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered and structurally verified; listening review pending |
+| U05 | Slider tick | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered and structurally verified; listening review pending |
+| U06 | Toggle | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered and structurally verified; listening review pending |
+| U07 | Error | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered and structurally verified; listening review pending |
+| U08 | Inventory open and close | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered and structurally verified; listening review pending |
+| U09 | Equip | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered and structurally verified; listening review pending |
+| U10 | Drag and drop | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered and structurally verified; listening review pending |
+| U11 | Item inspect | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered and structurally verified; listening review pending |
+| U12 | Journal page turn | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered and structurally verified; listening review pending |
+| U13 | Guild name confirm | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered and structurally verified; listening review pending |
+| U14 | Emblem select | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered and structurally verified; listening review pending |
+| U15 | Loading complete | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered and structurally verified; listening review pending |
+| U16 | Co-op countdown tick (last 5 s) | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered and structurally verified; listening review pending |
+| U17 | Turn start chime | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered and structurally verified; listening review pending |
+| U18 | Language switch | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered and structurally verified; listening review pending |
 
 ## Combat intent cue package
 
@@ -140,6 +140,12 @@ The public wire intent categories are `attack`, `debuff` and `other`. Play the c
 | `displacement` | A fall followed by a rebound |
 | `guard_taunt` | Two spaced notes of the same pitch |
 | `summon` | Two overlapping rising tones |
+
+## UI cue package
+
+The [UI WAVs](../audio/canto1/ui/) cover U01–U18. Inventory open/close and drag/drop each get two separate files. [QA measurements](../audio/canto1/ui-qa.json) record the 20 files' hashes, duration, peak and RMS. All are mono, 24 kHz, 16-bit PCM. Listening review and Godot wiring remain to be done under the issue process.
+
+Regenerate with `python tools/audio/build_intent_cues.py audio/canto1/ui --group ui`.
 
 ## Remaining delivery
 
