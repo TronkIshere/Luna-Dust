@@ -1,10 +1,11 @@
-"""Render Luna Dust Canto I combat telegraphs and UI cues as mono PCM WAV files."""
+"""Render Luna Dust Canto I combat and UI cues as mono PCM WAV files."""
 
 import argparse
 from array import array
 from dataclasses import dataclass
 import math
 from pathlib import Path
+import random
 import sys
 import wave
 
@@ -19,6 +20,7 @@ class Pulse:
     start_hz: int
     end_hz: int
     overtone: float = 0.0
+    noise: float = 0.0
 
 
 # Keep public intent signals broad. Readable skill details can select the finer cues.
@@ -62,6 +64,44 @@ UI_CUES = {
 }
 
 
+# Outcomes use soft rolls, metallic transients or cloth-like noise as well as pitched cues.
+COMBAT_CUES = {
+    'c02-light-hit': (Pulse(0, .085, 285, 115, .24, .45),),
+    'c03-heavy-hit': (Pulse(0, .17, 147, 53, .30, .82), Pulse(.045, .16, 84, 52, .12)),
+    'c04-critical': (Pulse(0, .080, 330, 155, .48, .77), Pulse(.024, .18, 990, 837, .22)),
+    'c05-miss': (Pulse(0, .20, 280, 85, 0, 2.4),),
+    'c06-dodge': (Pulse(0, .075, 455, 180, .12, 1.6), Pulse(.105, .085, 186, 101, .15, .60)),
+    'c07-guard-spark': (Pulse(0, .065, 1270, 990, .32, .55), Pulse(.025, .15, 672, 644, .37)),
+    'c08-armour-clang': (Pulse(0, .12, 390, 224, .78, .40), Pulse(.028, .22, 518, 512, .58)),
+    'c09-bleed-apply': (Pulse(0, .16, 176, 105, .12, 1.1), Pulse(.083, .09, 87, 66, .10)),
+    'c09-bleed-tick': (Pulse(0, .12, 146, 79, .10, .62),),
+    'c09-blight-apply': (Pulse(0, .19, 252, 103, .47, 1.4), Pulse(.14, .21, 415, 345, .43)),
+    'c09-blight-tick': (Pulse(0, .17, 238, 207, .63, 1.1),),
+    'c09-stun-apply': (Pulse(0, .06, 888, 524, .51), Pulse(.06, .23, 685, 650, .19)),
+    'c09-stun-tick': (Pulse(0, .15, 755, 690, .14),),
+    'c09-mark-apply': (Pulse(0, .09, 570, 430, .18), Pulse(.10, .15, 570, 430, .18)),
+    'c09-mark-tick': (Pulse(0, .078, 570, 430, .18),),
+    'c09-weaken-apply': (Pulse(0, .27, 234, 69, .24, .34),),
+    'c09-weaken-tick': (Pulse(0, .14, 197, 106, .21, .26),),
+    'c09-blind-apply': (Pulse(0, .20, 425, 130, .10, 2.6), Pulse(.18, .13, 192, 101, .11)),
+    'c09-blind-tick': (Pulse(0, .11, 305, 113, .05, 2.5),),
+    'c09-guard-apply': (Pulse(0, .16, 355, 301, .31), Pulse(.09, .17, 451, 438, .22)),
+    'c09-guard-tick': (Pulse(0, .11, 449, 428, .17),),
+    'c09-taunt-apply': (Pulse(0, .36, 111, 212, .59, .31),),
+    'c09-taunt-tick': (Pulse(0, .12, 153, 172, .51, .22),),
+    'c10-move-swap': (Pulse(0, .10, 142, 73, .12, .71), Pulse(.125, .12, 169, 79, .12, .76)),
+    'c11-pass': (Pulse(0, .095, 298, 254, .03),),
+    'c12-drink': (Pulse(0, .11, 330, 200, .09, .18), Pulse(.118, .115, 190, 91, .09, .47)),
+    'c13-bandage': (Pulse(0, .15, 216, 157, .05, 2.95), Pulse(.14, .11, 183, 110, .07, 2.4)),
+    'c14-eat': (Pulse(0, .087, 99, 65, .20, 2.16), Pulse(.105, .106, 114, 74, .12, 2.32)),
+    'c15-death-fall': (Pulse(0, .27, 185, 61, .24, 1.05), Pulse(.24, .21, 103, 45, .12, .66)),
+    'c16-deathblow-check': (Pulse(0, .12, 75, 48, .32), Pulse(.18, .28, 156, 85, .51, .18)),
+    'c17-closeup-whoosh': (Pulse(0, .36, 435, 71, .17, 2.5),),
+    'c17-closeup-impact': (Pulse(0, .094, 286, 110, .45, .68), Pulse(.03, .24, 107, 46, .15, .34)),
+    's01-last-breath-heartbeat': (Pulse(.44, .15, 107, 56, .26), Pulse(.70, .16, 81, 49, .30)),
+}
+
+
 def render(pulses: tuple[Pulse, ...], level: float) -> list[float]:
     """Use smooth edges and fixed gain to avoid clicks or sudden level jumps."""
     duration = max(pulse.offset + pulse.length for pulse in pulses) + .04
@@ -69,13 +109,19 @@ def render(pulses: tuple[Pulse, ...], level: float) -> list[float]:
     for pulse in pulses:
         onset = round(pulse.offset * RATE)
         count = round(pulse.length * RATE)
+        noise_source = random.Random(onset + 2937) if pulse.noise else None
+        noise_sample = 0.0
         for index in range(count):
             time = index / RATE
             frequency_slope = (pulse.end_hz - pulse.start_hz) / pulse.length
             phase = math.tau * (pulse.start_hz * time + frequency_slope * time * time / 2)
             fade = min(1.0, time / .012, (pulse.length - time) / .032)
             envelope = math.sin(fade * math.pi / 2) ** 2
-            mix[onset + index] += envelope * (math.sin(phase) + pulse.overtone * math.sin(phase * 2))
+            tone = math.sin(phase) + pulse.overtone * math.sin(phase * 2)
+            if noise_source is not None:
+                noise_sample += .16 * (noise_source.uniform(-1, 1) - noise_sample)
+                tone += pulse.noise * noise_sample
+            mix[onset + index] += envelope * tone
     peak = max(map(abs, mix))
     return [sample * level / peak for sample in mix]
 
@@ -83,10 +129,11 @@ def render(pulses: tuple[Pulse, ...], level: float) -> list[float]:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('output', type=Path)
-    parser.add_argument('--group', choices=('intent', 'ui'), default='intent')
+    groups = {'intent': (CUES, .28), 'ui': (UI_CUES, .18), 'combat': (COMBAT_CUES, .25)}
+    parser.add_argument('--group', choices=groups, default='intent')
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
-    cues, level = (UI_CUES, .18) if args.group == 'ui' else (CUES, .28)
+    cues, level = groups[args.group]
     for name, pulses in cues.items():
         pcm = array('h', (round(value * 32767) for value in render(pulses, level)))
         if sys.byteorder != 'little':

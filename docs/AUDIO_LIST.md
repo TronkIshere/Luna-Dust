@@ -17,22 +17,22 @@ P1 covers combat readability, prologue, accessibility and essential UI. P2 cover
 | A09 | Luna Dust shard hum near crystals | P3 | Audio team, library curation | CC0 or CC BY; source pending | Pending |
 | A10 | Pitch-darkness bed (near silence, distant movement) | P3 | Audio team, library curation | CC0 or CC BY; source pending | Pending |
 | C01 | Intent cues, one per intent type (melee, heavy, ranged, debuff, stress, heal or buff, displacement, guard or taunt, summon) | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered and structurally verified; listening review pending |
-| C02 | Light hit | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| C03 | Heavy hit | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| C04 | Critical | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| C05 | Miss | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| C06 | Dodge | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| C07 | Guard spark | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| C08 | Armour clang | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| C09 | Status apply and tick: bleed, Blight (dust), stun, mark, weaken, blind, guard, taunt | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| C10 | Move or swap | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| C11 | Pass | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| C12 | Drink | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| C13 | Bandage | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| C14 | Eat | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| C15 | Death fall | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| C16 | Deathblow check | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| C17 | Close-up whoosh and impact | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
+| C02 | Light hit | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered and structurally verified; listening review pending |
+| C03 | Heavy hit | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered and structurally verified; listening review pending |
+| C04 | Critical | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered and structurally verified; listening review pending |
+| C05 | Miss | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered and structurally verified; listening review pending |
+| C06 | Dodge | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered and structurally verified; listening review pending |
+| C07 | Guard spark | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered and structurally verified; listening review pending |
+| C08 | Armour clang | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered and structurally verified; listening review pending |
+| C09 | Status apply and tick: bleed, Blight (dust), stun, mark, weaken, blind, guard, taunt | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered and structurally verified; listening review pending |
+| C10 | Move or swap | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered and structurally verified; listening review pending |
+| C11 | Pass | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered and structurally verified; listening review pending |
+| C12 | Drink | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered and structurally verified; listening review pending |
+| C13 | Bandage | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered and structurally verified; listening review pending |
+| C14 | Eat | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered and structurally verified; listening review pending |
+| C15 | Death fall | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered and structurally verified; listening review pending |
+| C16 | Deathblow check | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered and structurally verified; listening review pending |
+| C17 | Close-up whoosh and impact | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered and structurally verified; listening review pending |
 | E01 | Footsteps on stone, wet stone, wood and dirt, walk and run (8) | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
 | E02 | Armour clank while running (the Awakened's loose plate, Lore XVII scene 4) | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
 | E03 | Item pickup | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
@@ -82,7 +82,7 @@ P1 covers combat readability, prologue, accessibility and essential UI. P2 cover
 | N02 | Per boss: roar, signature attack, phase change and death (4 bosses; reuse phase change cue for tell skills) | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
 | N03 | Maddened Merfolk retreat into the water at 0 HP (not a death cue) | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
 | N04 | Dust-Drowned Miner *Murmur* (a voice that is not his) | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| S01 | Last Breath heartbeat layer | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Prototype entry cue; heartbeat layer pending |
+| S01 | Last Breath heartbeat layer | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered and structurally verified; listening review pending |
 | S02 | Break (affliction) sting | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
 | S03 | Clarity sting | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
 | S04 | Unreliable Interface glitch cue (GDD §8.4) | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
@@ -146,6 +146,12 @@ The public wire intent categories are `attack`, `debuff` and `other`. Play the c
 The [UI WAVs](../audio/canto1/ui/) cover U01–U18. Inventory open/close and drag/drop each get two separate files. [QA measurements](../audio/canto1/ui-qa.json) record the 20 files' hashes, duration, peak and RMS. All are mono, 24 kHz, 16-bit PCM. Listening review and Godot wiring remain to be done under the issue process.
 
 Regenerate with `python tools/audio/build_intent_cues.py audio/canto1/ui --group ui`.
+
+## Combat outcomes and Last Breath candidates
+
+The [combat WAVs](../audio/canto1/combat/) cover C02–C17 plus the S01 heartbeat. C09 has separate application and tick cues for each of the eight statuses. C17 has separate whoosh and impact files. The S01 candidate is a 900 ms repeating two-beat bed following the existing entry cue. Playback, loop point and mix still need listening review. The [measurements](../audio/canto1/combat-qa.json) record the hashes, duration, peak and RMS of all 33 files.
+
+Regenerate with `python tools/audio/build_intent_cues.py audio/canto1/combat --group combat`.
 
 ## Remaining delivery
 
