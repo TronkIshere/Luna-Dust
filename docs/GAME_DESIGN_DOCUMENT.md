@@ -236,6 +236,8 @@ When the selected character is Fraying, Paranoid, or Haunted, some information s
 
 **Death is permanent** (CONFIRMED). No resurrection, paid revival, or admin restoration. The only exception (PROPOSED) is reversing a verified server bug, which is publicly logged. The dead get a memorial entry: name, portrait, history, cause and place of death, and an epitaph. A dead character has no gameplay use and is never an economic resource. Item rules are in ECONOMY_AND_ITEMS §3. **Fallen gear (D-39):** in co-op the partner may loot a dead adventurer's gear. Otherwise the corpse keeps it for 60 real-time minutes after the expedition, recoverable through a same-map recovery contract, and then it is burned. The window applies to every ending, including a wipe, and the server owns the timer and every transfer.
 
+The Sanctuary recovery board returns the survivor to the original layout and seed. A co-op partner can loot only in the corpse's room and outside combat. The recovery window starts after the final party member settles. [Hosted recovery contract](../contracts/recovery/v1.md).
+
 ## 10. Presentation [A technical / team: final art and audio]
 
 | Element | Proposal |

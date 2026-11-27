@@ -24,7 +24,9 @@ public final class HostedCoopExpedition {
 
     public record Window(long decision, long battleSequence, String actor, long owner, Instant deadline) {}
     public record Encounter(long id, String room, long initiator, List<String> frozenActors, Window window) {}
-    public record Movement(List<Map<String, Object>> events, Encounter opened) {}
+    public record Movement(List<Map<String, Object>> events, Encounter opened, FallenGear.Transfer transfer) {
+        Movement(List<Map<String, Object>> events, Encounter opened) { this(events, opened, null); }
+    }
     public record Decision(String outcome, String source, Map<String, Object> action, Instant decidedAt, Encounter encounter,
                            List<Map<String, Object>> events) {}
     public record Completion(Map<String, Object> receipt, Map<String, Object> effect) {}
@@ -76,14 +78,24 @@ public final class HostedCoopExpedition {
 
     private final Map<Long, Player> players;
     private final String session;
+    private final String scenario;
+    private final boolean recovery;
+    private final Map<String, FallenGear.Transfer> transfers = new TreeMap<>();
     private final Map<Long, Fight> fights = new TreeMap<>();
     private Long sharedRewardInitiator;
     private long nextFight = 1;
 
     public HostedCoopExpedition(String id, Company first, Company second, String scenario, String difficulty, int seed, Object modifier)
             throws IOException {
+        this(id, first, second, scenario, difficulty, seed, modifier, false);
+    }
+
+    public HostedCoopExpedition(String id, Company first, Company second, String scenario, String difficulty, int seed,
+                                Object modifier, boolean recovery) throws IOException {
         try {
             session = id;
+            this.scenario = scenario;
+            this.recovery = recovery;
             WorldModifier pinned = modifier == null ? first.authority().cooperativeSessions().cooperativeModifier() : WorldModifier.parse(modifier);
             Player a = prepare(id, first, scenario, difficulty, seed, pinned);
             Player b = prepare(id, second, scenario, difficulty, seed, pinned);
@@ -108,6 +120,8 @@ public final class HostedCoopExpedition {
         return players.values().iterator().next().run().modifier.snapshot();
     }
 
+    public String sessionId() { return session; }
+
     public Completion completion(long account) {
         Player player = player(account);
         if (!player.ended()) return null;
@@ -116,8 +130,41 @@ public final class HostedCoopExpedition {
             long whole = ((Number) receipt.get("dust_awarded")).longValue();
             receipt.put("dust_awarded", whole / 2 + (account == sharedRewardInitiator ? whole % 2 : 0));
         }
+        var cargo = claimedGear(account);
+        FallenGear.removeCargoFromOrdinaryLoot(receipt, cargo.stream().map(FallenGear.Transfer::packId)
+                .collect(java.util.stream.Collectors.toSet()));
         var recorded = Map.copyOf(receipt);
-        return new Completion(recorded, ExpeditionSessions.cooperativeEffect(session, player.run(), recorded));
+        var deferred = recovery ? FallenGear.deferredIds(player.run().snapshot) : java.util.Set.<String>of();
+        var visibleReceipt = FallenGear.deferredReceipt(recorded, deferred);
+        if (!cargo.isEmpty()) {
+            var additions = cargo.stream().filter(transfer -> keepsClaim(account, transfer))
+                    .map(transfer -> Map.of("id", transfer.packId(), "template_id", transfer.item().template())).toList();
+            var published = new HashMap<>(visibleReceipt);
+            var recovered = new ArrayList<Object>((List<?>) visibleReceipt.get("recovered_gear"));
+            recovered.addAll(additions);
+            published.put("recovered_gear", List.copyOf(recovered));
+            visibleReceipt = Map.copyOf(published);
+        }
+        return new Completion(visibleReceipt, ExpeditionSessions.cooperativeEffect(session, player.run(), recorded, deferred));
+    }
+
+    public FallenGear.Origin recoveryOrigin(long account) {
+        Player owner = player(account);
+        if (!recovery || !owner.ended()) return null;
+        var items = FallenGear.unclaimed(owner.run().snapshot);
+        return items.isEmpty() ? null : FallenGear.origin(owner.run(), scenario, items);
+    }
+
+    public List<FallenGear.Transfer> claimedGear(long account) {
+        return transfers.values().stream().filter(row -> row.recipient() == account).toList();
+    }
+
+    public boolean keepsClaim(long account, FallenGear.Transfer transfer) {
+        Player owner = player(account);
+        if (!owner.ended() || owner.state().ending() == Exploration.Ending.PARTY_WIPE) return false;
+        var receipt = owner.run().snapshot.settlement();
+        return ((List<?>) receipt.get("secured_loot")).contains(transfer.packId())
+                || ((List<?>) receipt.get("forfeited_loot")).contains(transfer.packId());
     }
 
     public Movement explore(long account, Map<?, ?> command, Instant at) {
@@ -126,6 +173,9 @@ public final class HostedCoopExpedition {
         if (!(command.get("type") instanceof String kind)) throw new Refused("invalid_command");
         Player other = peer(account);
         var before = acting.state();
+        if (kind.equals("loot_corpse")) return lootCorpse(acting, other, command);
+        if (kind.equals("recover_gear") && command.get("item_id") instanceof String item
+                && transfers.containsKey(FallenGear.inventoryId(account, item))) throw new Refused("fallen_gear_unavailable");
         String feature = acting.run().engine.visibleFeature(before);
         boolean sharedLoot = kind.equals("interact") && (feature.equals("curio") || feature.equals("treasure"));
         boolean canReceive = sharedLoot && !other.ended() && other.state().pendingEncounter() == null
@@ -158,6 +208,31 @@ public final class HostedCoopExpedition {
         var events = new ArrayList<>(accepted.events());
         Fight fight = openFight(acting, frozen, at, events);
         return new Movement(List.copyOf(events), fight.describe());
+    }
+
+    private Movement lootCorpse(Player acting, Player owner, Map<?, ?> command) {
+        if (!recovery || !(command.get("item_id") instanceof String id) || !roomOpen(acting.state().roomId())) {
+            throw new Refused("fallen_gear_unavailable");
+        }
+        var item = peerCorpse(acting, owner).stream().filter(candidate -> candidate.id().equals(id)).findFirst()
+                .orElseThrow(() -> new Refused("fallen_gear_unavailable"));
+        var transfer = new FallenGear.Transfer(owner.account(), acting.account(), item,
+                FallenGear.origin(owner.run(), scenario, List.of(item)));
+        replaceExploration(acting, CoopExplorationBridge.carry(acting.state(), transfer.packId()));
+        transfers.put(transfer.packId(), transfer);
+        return new Movement(List.of(Map.of("type", "pack_changed", "used_slots", acting.state().pack().size(),
+                "capacity", Exploration.MAX_PACK_SLOTS)), null, transfer);
+    }
+
+    private boolean roomOpen(String room) {
+        return fights.values().stream().noneMatch(fight -> fight.room.equals(room) && fight.window != null);
+    }
+
+    private List<FallenGear.Item> peerCorpse(Player acting, Player owner) {
+        if (!recovery || !roomOpen(acting.state().roomId()) || acting.ended()) return List.of();
+        return ExpeditionConsequences.fallenInRoom(owner.run().snapshot.consequences(), acting.state().roomId()).stream()
+                .filter(row -> !transfers.containsKey(FallenGear.inventoryId(owner.account(), row.gear().id())))
+                .map(row -> new FallenGear.Item(row.gear().id(), row.gear().templateId(), row.gear().kind(), row.memberId(), row.roomId())).toList();
     }
 
     public Decision decide(long account, long encounter, long decision, Object action, Supplier<Instant> clock) {
@@ -310,6 +385,23 @@ public final class HostedCoopExpedition {
         if (fight == null) {
             var shown = new HashMap<>(player.sessions().view(player.run(), player.run().snapshot));
             if (player.ended()) shown.put("settlement", completion(account).receipt());
+            if (recovery && shown.get("expedition") instanceof Map<?, ?> original) {
+                @SuppressWarnings("unchecked")
+                var data = new HashMap<>((Map<String, Object>) original);
+                var gear = ((List<?>) data.get("fallen_gear")).stream().map(Map.class::cast)
+                        .filter(row -> !transfers.containsKey(FallenGear.inventoryId(account, (String) row.get("id")))).toList();
+                data.put("fallen_gear", gear);
+                if (gear.isEmpty()) data.put("actions", ((List<?>) data.get("actions")).stream()
+                        .filter(action -> !action.equals("recover_gear")).toList());
+                data.put("peer_corpse_gear", peerCorpse(player, peer(account)).stream().map(item -> Map.of(
+                        "id", item.id(), "template_id", item.template(), "member_id", item.member(), "room_id", item.room())).toList());
+                data.put("pack", ((List<?>) data.get("pack")).stream().map(Map.class::cast).map(row -> {
+                    var transfer = transfers.get(row.get("id"));
+                    if (transfer == null) return row;
+                    return Map.of("id", transfer.packId(), "kind", "recovered_gear", "template_id", transfer.item().template());
+                }).toList());
+                shown.put("expedition", Map.copyOf(data));
+            }
             view.put("view", Map.copyOf(shown));
             return Map.copyOf(view);
         }

@@ -87,6 +87,10 @@ public class SequencedCommands {
         });
     }
 
+    public <T> T withLockedAccount(String type, long account, java.util.function.LongFunction<T> effect) {
+        return tx.execute(status -> effect.apply(lock(type, Long.toString(account))));
+    }
+
     private long lock(String type, String id) {
         jdbc.sql("INSERT INTO sequenced_resources (resource_type, resource_id) VALUES (?, ?) ON CONFLICT DO NOTHING")
                 .params(type, id).update();

@@ -39,6 +39,7 @@ public class Expeditions {
 
     private static final Logger LOG = LoggerFactory.getLogger(Expeditions.class);
     private static final String LOG_TYPE = "expedition";
+    public static final String COOP_SESSION_PREFIX = "coop-run-";
 
     private final SequencedCommands commands;
     private final Settlements settlements;
@@ -47,6 +48,7 @@ public class Expeditions {
     private final CantoPacks cantos;
     private final WorldState world;
     private final TradeJournal trades;
+    private final FallenRecoveryStore recovery;
     private final Map<Integer, HostedAuthority.Content> contents = new java.util.TreeMap<>();
     private final int deployedVersion;
     static final String PACK = "core";
@@ -100,12 +102,13 @@ public class Expeditions {
      * written under an earlier version replay with that version's content (ADR-04 part 2).
      */
     public Expeditions(SequencedCommands commands, Settlements settlements, Telemetry telemetry, JdbcClient jdbc, CantoPacks cantos, WorldState world,
-                       TradeJournal trades,
+                       TradeJournal trades, FallenRecoveryStore recovery,
                        @Value("${luna.content-root}") String contentRoot,
                        @Value("${luna.content-archive:}") String archive) throws IOException {
         this.commands = commands;
         this.settlements = settlements;
         this.telemetry = telemetry;
+        this.recovery = recovery;
         this.jdbc = jdbc;
         this.cantos = cantos;
         this.world = world;
@@ -216,6 +219,10 @@ public class Expeditions {
                     if (cooperativeActive(account)) {
                         throw new ApiException(HttpStatus.CONFLICT, "coop_expedition_active", "Continue the active co-op expedition first.");
                     }
+                    if (sessionId.startsWith(COOP_SESSION_PREFIX) && request.get("command") instanceof Map<?, ?> command
+                            && "start_run".equals(command.get("type"))) {
+                        throw new ApiException(HttpStatus.BAD_REQUEST, "invalid_request", "The session name is reserved for paired expeditions.");
+                    }
                     Host host = host(account, seq - 1);
                     int active = activeVersion();
                     if (host.version != active && !host.authority.hasActiveRun()) {
@@ -223,13 +230,17 @@ public class Expeditions {
                     }
                     version[0] = host.version;
                     host.seeds.at(seq);
-                    Map<String, Object> reply = host.authority.reply(request, modifier);
+                    Map<String, Object> reply = host.authority.reply(request, modifier, true);
                     host.lastSeq = seq;
                     settlements.project(account, reply);  // same transaction: settles exactly once with the command
+                    if (reply.get("view") instanceof Map<?, ?> view && view.containsKey("settlement")) {
+                        var fallen = host.authority.recoveryOrigin(sessionId);
+                        if (fallen != null) recovery.open(account, sessionId, null, host.version, fallen);
+                    }
                     long dust = settlements.mirrorDust(account, seq, reply);
                     telemetry.observe(account, host.version, request, reply, dust, host.authority::roles);
                     return new StoredResponse(200, ContentJson.write(reply));
-                }, () -> "{\"pack_version\":" + version[0]
+                }, () -> "{\"pack_version\":" + version[0] + ",\"recovery_v1\":true"
                         + (modifier == null ? "" : ",\"modifier\":" + ContentJson.write(modifier)) + ",\"request\":" + body + "}");
             }
         } catch (RuntimeException e) {
@@ -290,6 +301,18 @@ public class Expeditions {
 
     public Object cooperativeModifier() { return world.activeModifier(REGION); }
 
+    /** Called under both account sequence locks so a new paired ID cannot alias legacy solo history. */
+    public String newCooperativeSession(long first, long second) {
+        String session = COOP_SESSION_PREFIX + java.util.UUID.randomUUID();
+        boolean used = jdbc.sql("""
+                SELECT EXISTS (SELECT 1 FROM command_log WHERE resource_type = ? AND resource_id IN (?, ?)
+                        AND coalesce(command->'request', command)->>'session_id' = ?)
+                   OR EXISTS (SELECT 1 FROM coop_expeditions WHERE pinned_inputs->>'session_id' = ?)""")
+                .params(LOG_TYPE, Long.toString(first), Long.toString(second), session, session).query(Boolean.class).single();
+        if (used) throw new IllegalStateException("A new paired expedition ID is already in use");
+        return session;
+    }
+
     public HostedAuthority cooperativeCompany(long account, long sequence, long effect, int version) {
         Host host = replay(account, sequence, effect);
         if (host.version != version && !host.authority.hasActiveRun()) use(host, version);
@@ -316,10 +339,10 @@ public class Expeditions {
                 use(rebuilt, version);
             }
             while (!events.isEmpty() && events.peekFirst().afterSequence() < entry.seq()) {
-                restoreTrade(rebuilt, events.removeFirst());
+                restoreEffect(account, rebuilt, events.removeFirst());
             }
             rebuilt.seeds.at(entry.seq());
-            Map<String, Object> reply = rebuilt.authority.reply(request, logged.get("modifier"));  // as logged: replay pins the same
+            Map<String, Object> reply = rebuilt.authority.reply(request, logged.get("modifier"), Boolean.TRUE.equals(logged.get("recovery_v1")));
             if (!ContentJson.read(ContentJson.write(reply)).equals(ContentJson.read(entry.response()))) {
                 LOG.error("Expedition replay diverged for account {} at seq {}", account, entry.seq());
                 throw new IllegalStateException("expedition replay diverged at seq " + entry.seq());
@@ -330,15 +353,20 @@ public class Expeditions {
             int active = activeVersion();
             rebuilt = new Host(contentFor(active), active, secret(account));
         }
-        while (!events.isEmpty()) restoreTrade(rebuilt, events.removeFirst());
+        while (!events.isEmpty()) restoreEffect(account, rebuilt, events.removeFirst());
         rebuilt.tradeTail = tradeTail;
         return rebuilt;
     }
 
-    private static void restoreTrade(Host host, TradeJournal.Event event) {
+    private static void restoreEffect(long account, Host host, TradeJournal.Event event) {
         Map<?, ?> effect = (Map<?, ?>) ContentJson.read(event.effect());
-        if (event.cooperative()) host.authority.restoreCoop(effect);
-        else host.authority.restoreTrade(TradeInventory.read(effect.get("inventory")), ((Number) effect.get("dust_delta")).longValue());
+        switch (event.type()) {
+            case "coop" -> host.authority.restoreCoop(effect);
+            case "recovery" -> host.authority.restoreRecoveredGear(account, effect);
+            case "trade" -> host.authority.restoreTrade(TradeInventory.read(effect.get("inventory")),
+                    ((Number) effect.get("dust_delta")).longValue());
+            default -> throw new IllegalStateException("Unknown company effect " + event.type());
+        }
     }
 
     private HostedAuthority.Content contentFor(int version) {

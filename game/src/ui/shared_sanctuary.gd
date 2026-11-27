@@ -36,6 +36,7 @@ var _players := VBoxContainer.new()
 var _social := VBoxContainer.new()
 var notice := Label.new()
 var _trade: SanctuaryTrade
+var _recovery: SanctuaryRecovery
 
 
 func _init() -> void:
@@ -51,6 +52,7 @@ func _init() -> void:
 	_side.add_child(heading)
 	_side.add_child(_players)
 	_side.add_child(_social)
+	_side.add_child(_button("ui.recovery.title", _show_recovery))
 	notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	notice.text = "ui.shared.solo"
 	_side.add_child(notice)
@@ -88,6 +90,8 @@ func close() -> void:
 	opened = false
 	if is_instance_valid(_trade):
 		_trade.hide()
+	if is_instance_valid(_recovery):
+		_recovery.hide()
 	await remote.call_api(HTTPClient.METHOD_POST, "/sanctuary/leave")
 
 
@@ -130,6 +134,8 @@ func present(view: Dictionary) -> Error:
 		opened = false  # the server already moved both members out of the town
 		if is_instance_valid(_trade):
 			_trade.hide()
+		if is_instance_valid(_recovery):
+			_recovery.hide()
 		notice.text = "ui.shared.party_embarked"
 		party_embarked.emit()
 	return OK
@@ -152,7 +158,7 @@ func _process(delta: float) -> void:
 		_animate(avatar, step)
 	if not opened or remote == null:
 		return
-	if is_visible_in_tree() and (not is_instance_valid(_trade) or not _trade.visible):
+	if is_visible_in_tree() and (not is_instance_valid(_trade) or not _trade.visible) and (not is_instance_valid(_recovery) or not _recovery.visible):
 		var direction := Input.get_vector("walk_left", "walk_right", "walk_up", "walk_down")
 		var speed := ExplorationRoom.RUN_SPEED if Input.is_action_pressed("walk_run") else ExplorationRoom.WALK_SPEED
 		_me.position = (_me.position + direction * speed * delta).clamp(Vector2.ZERO, _area)
@@ -260,6 +266,18 @@ func _show_trade(peer: String) -> void:
 		_trade = SanctuaryTrade.new()
 		overlay.add_child(_trade)
 	_trade.show_trade(remote, snapshot["you"], peer)
+
+
+func _show_recovery() -> void:
+	if not opened or remote == null:
+		return
+	if not is_instance_valid(_recovery):
+		var overlay := CanvasLayer.new()
+		overlay.layer = 40
+		add_child(overlay)
+		_recovery = SanctuaryRecovery.new()
+		overlay.add_child(_recovery)
+	_recovery.open_recovery(remote)
 
 
 func _build_area(size: Vector2) -> void:

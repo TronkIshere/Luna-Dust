@@ -62,6 +62,8 @@ var _actions: Array = []
 var _party: Array = []
 var _pack: Array = []
 var _fallen_gear: Array = []
+var _peer_corpse: Array = []
+var _loot_menu := MenuButton.new()
 var _feature := ""
 var _selected_slot := -1
 var _input_locked := false
@@ -88,6 +90,11 @@ func _ready() -> void:
 		_buttons[action] = button
 	_buttons["desperate_retreat"].tooltip_text = "ui.explore.retreat_tip"
 	_buttons["discard"].tooltip_text = "ui.explore.discard_tip"
+	_loot_menu.text = "ui.recovery.loot_partner"
+	_loot_menu.name = "LootCorpse"
+	_loot_menu.hide()
+	_loot_menu.get_popup().id_pressed.connect(_loot_partner_item)
+	(%Actions as GridContainer).add_child(_loot_menu)
 
 
 ## Formatted text follows a language switch (#287): the last view is presented again.
@@ -119,6 +126,7 @@ func present(view: Dictionary) -> Error:
 	_party = data["party"].duplicate(true)
 	_pack = data["pack"].duplicate(true)
 	_fallen_gear = data.get("fallen_gear", []).duplicate(true)
+	_peer_corpse = data.get("peer_corpse_gear", []).duplicate(true)
 	_feature = data["feature"]
 	if not same_pack:
 		_selected_slot = -1
@@ -138,6 +146,7 @@ func present(view: Dictionary) -> Error:
 	_show_recent()
 	_show_pack()
 	_show_choices(previous_member, previous_option if same_feature else "")
+	_show_peer_corpse()
 	return OK
 
 
@@ -167,6 +176,8 @@ func reset_expedition() -> void:
 	_party.clear()
 	_pack.clear()
 	_fallen_gear.clear()
+	_peer_corpse.clear()
+	_loot_menu.hide()
 	_feature = ""
 	_selected_slot = -1
 	_history.clear()
@@ -175,6 +186,7 @@ func reset_expedition() -> void:
 
 func set_input_locked(locked: bool) -> void:
 	_input_locked = locked
+	_loot_menu.disabled = locked
 	_members.disabled = locked
 	_options.disabled = locked
 	for action: String in _buttons:
@@ -229,21 +241,37 @@ func _show_pack() -> void:
 			button.add_theme_stylebox_override("normal", _selected_style())
 		else:
 			button.remove_theme_stylebox_override("normal")
-		button.icon = null if empty else PlaceholderArt.item_icon(_pack[index]["id"])  # D-50 slot icon; the name still tells items apart
+		button.icon = null if empty else PlaceholderArt.item_icon(_pack[index].get("template_id", _pack[index]["id"]))
 		button.add_theme_constant_override("icon_max_width", 16)  # keep pack slots their current size
 		if empty:
 			button.text = "–"
 			button.tooltip_text = "ui.explore.empty_slot"
 			continue
 		var item: Dictionary = _pack[index]
-		var item_name := _display(item["id"])
+		var item_name := _display(item.get("template_id", item["id"]))
 		button.text = item_name.left(3)
 		button.tooltip_text = "%s  ·  %s" % [item_name, _display(item["kind"])]
 		button.add_theme_color_override("font_color", ITEM_COLORS[item["kind"]])
 	var selected := %Selected as Label
-	selected.text = tr("ui.explore.select_item") if _selected_slot < 0 else _display(_pack[_selected_slot]["id"])
+	selected.text = tr("ui.explore.select_item") if _selected_slot < 0 else _display(_pack[_selected_slot].get("template_id", _pack[_selected_slot]["id"]))
 	selected.tooltip_text = selected.text
 	_buttons["discard"].disabled = _input_locked or _selected_slot < 0
+
+
+func _show_peer_corpse() -> void:
+	var popup := _loot_menu.get_popup()
+	popup.clear()
+	for item: Dictionary in _peer_corpse:
+		popup.add_item(_display(item["template_id"]))
+		popup.set_item_metadata(popup.item_count - 1, item["id"])
+	_loot_menu.visible = popup.item_count > 0
+
+
+func _loot_partner_item(id: int) -> void:
+	var popup := _loot_menu.get_popup()
+	var index := popup.get_item_index(id)
+	if not _input_locked and index >= 0:
+		action_requested.emit({"type": "loot_corpse", "item_id": popup.get_item_metadata(index)})
 
 
 func _selected_style() -> StyleBox:
