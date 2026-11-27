@@ -5,12 +5,16 @@ extends HBoxContainer
 ## proposes its own position with a rising seq and snaps to the server's answer. #106 replaces the area with the map.
 
 signal party_embarked
+signal coop_choose_roster
 
 const TICK_SECONDS := 0.2
 const AVATARS := ["knight", "rogue", "barber", "dustreader"]  # shared map sprites until #106 assigns avatars
 const SNAP_PIXELS := 2.0
 
 var remote: RemoteSession
+var cooperative := false
+var coop_scenario := "expedition"
+var coop_tier := "easy"
 var snapshot: Dictionary = {}
 var opened := false
 var _seq := 0
@@ -234,9 +238,16 @@ func _rebuild_social(view: Dictionary, present_ids: Array[String]) -> void:
 		for member: String in party["members"]:
 			names.append(tr("ui.shared.you") if member == you else _name(member))
 		_social.add_child(_text(tr("ui.shared.party") % ", ".join(names)))
+		if cooperative and party["status"] == "forming":
+			_social.add_child(_button("ui.coop.choose", coop_choose_roster.emit))
 		if party["leader"] == you and party["status"] == "forming":
-			_social.add_child(_button("ui.shared.embark_together", _act.bind("/parties/current/embark")))
+			var invite := _start_cooperative.bind(party["id"]) if cooperative else _act.bind("/parties/current/embark")
+			_social.add_child(_button("ui.shared.embark_together", invite))
 		_social.add_child(_button("ui.shared.leave_party", _act.bind("/parties/current/leave")))
+
+
+func _start_cooperative(party: String) -> void:
+	await _act("/coop/v1/parties/%s/embark" % party, {"scenario_id": coop_scenario, "tier": coop_tier})
 
 
 func _show_trade(peer: String) -> void:

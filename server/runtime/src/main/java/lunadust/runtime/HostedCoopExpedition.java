@@ -1,0 +1,375 @@
+package lunadust.runtime;
+
+import java.io.IOException;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.TreeMap;
+import java.util.function.Supplier;
+import lunadust.rules.ExpeditionConsequences;
+import lunadust.rules.Exploration;
+import lunadust.rules.RankedBattle;
+import lunadust.rules.StressMind;
+
+/** A detached two-company expedition. The host reconstructs it from pinned inputs and recorded actions before mutation. */
+public final class HostedCoopExpedition {
+    public record Company(long account, HostedAuthority authority, List<String> roster) {
+        public Company { roster = List.copyOf(roster); }
+    }
+
+    public record Window(long decision, long battleSequence, String actor, long owner, Instant deadline) {}
+    public record Encounter(long id, String room, long initiator, List<String> frozenActors, Window window) {}
+    public record Movement(List<Map<String, Object>> events, Encounter opened) {}
+    public record Decision(String outcome, String source, Map<String, Object> action, Instant decidedAt, Encounter encounter,
+                           List<Map<String, Object>> events) {}
+    public record Completion(Map<String, Object> receipt, Map<String, Object> effect) {}
+
+    public static final class Refused extends RuntimeException {
+        public Refused(String reason) { super(reason); }
+    }
+
+    private record Player(CoopPartyRules.Company roster, ExpeditionSessions sessions, ExpeditionSessions.Run run) {
+        long account() { return roster.account(); }
+        Exploration.State state() { return run.snapshot.exploration(); }
+        boolean ended() { return state().ending() != null; }
+    }
+
+    private static final class Fight {
+        final long id;
+        final Player initiator;
+        final String room;
+        final List<CoopPartyRules.Actor> actors;
+        final List<Long> participants;
+        final RankedBattle battle;
+        final CoopCombatDecision engine;
+        final Map<Long, Integer> startingStock;
+        final List<RankedBattle.Skill> skills;
+        final Map<Long, CoopDecisionPolicy.Receipt> receipts = new HashMap<>();
+        CoopCombatDecision.Snapshot snapshot;
+        CoopDecisionPolicy.Window window;
+
+        Fight(long id, Player initiator, List<CoopPartyRules.Actor> actors, RankedBattle battle, CoopCombatDecision engine,
+              CoopCombatDecision.Snapshot snapshot, Instant openedAt) {
+            this.id = id;
+            this.initiator = initiator;
+            room = initiator.state().roomId();
+            this.actors = List.copyOf(actors);
+            participants = this.actors.stream().map(CoopPartyRules.Actor::account).distinct().toList();
+            this.battle = battle;
+            this.engine = engine;
+            startingStock = snapshot.bandages();
+            skills = initiator.run().rules.skills();
+            this.snapshot = snapshot;
+            if (snapshot.battle().actorId() != null) window = CoopDecisionPolicy.open(1, snapshot.battle(), engine.ownership(), openedAt);
+        }
+
+        Encounter describe() {
+            Window live = window == null ? null : new Window(window.id(), window.battleSequence(), window.actorId(), window.ownerAccount(), window.deadline());
+            return new Encounter(id, room, initiator.account(), actors.stream().map(CoopPartyRules.Actor::id).toList(), live);
+        }
+    }
+
+    private final Map<Long, Player> players;
+    private final String session;
+    private final Map<Long, Fight> fights = new TreeMap<>();
+    private Long sharedRewardInitiator;
+    private long nextFight = 1;
+
+    public HostedCoopExpedition(String id, Company first, Company second, String scenario, String difficulty, int seed, Object modifier)
+            throws IOException {
+        try {
+            session = id;
+            WorldModifier pinned = modifier == null ? first.authority().cooperativeSessions().cooperativeModifier() : WorldModifier.parse(modifier);
+            Player a = prepare(id, first, scenario, difficulty, seed, pinned);
+            Player b = prepare(id, second, scenario, difficulty, seed, pinned);
+            CoopPartyRules.validateBoth(a.roster(), b.roster());
+            if (!a.state().rulesHash().equals(b.state().rulesHash())) throw new Refused("mismatched_content");
+            players = Map.of(a.account(), a, b.account(), b);
+        } catch (LocalSettlement.Refused invalid) {
+            throw new Refused(invalid.reason);
+        }
+    }
+
+    private static Player prepare(String id, Company company, String scenario, String difficulty, int seed, WorldModifier modifier)
+            throws IOException, LocalSettlement.Refused {
+        var sessions = company.authority().cooperativeSessions();
+        var run = sessions.prepareCoop(id, company.roster(), scenario, difficulty, seed, modifier);
+        var roster = new CoopPartyRules.Company(company.account(), run.party.units().stream()
+                .map(unit -> new CoopPartyRules.Member(unit.id(), unit.size())).toList());
+        return new Player(roster, sessions, run);
+    }
+
+    public Map<String, Object> pinnedModifier() {
+        return players.values().iterator().next().run().modifier.snapshot();
+    }
+
+    public Completion completion(long account) {
+        Player player = player(account);
+        if (!player.ended()) return null;
+        var receipt = new HashMap<>(player.run().snapshot.settlement());
+        if (sharedRewardInitiator != null) {
+            long whole = ((Number) receipt.get("dust_awarded")).longValue();
+            receipt.put("dust_awarded", whole / 2 + (account == sharedRewardInitiator ? whole % 2 : 0));
+        }
+        var recorded = Map.copyOf(receipt);
+        return new Completion(recorded, ExpeditionSessions.cooperativeEffect(session, player.run(), recorded));
+    }
+
+    public Movement explore(long account, Map<?, ?> command, Instant at) {
+        Player acting = player(account);
+        if (acting.ended() || activeFight(account) != null) throw new Refused("exploration_unavailable");
+        if (!(command.get("type") instanceof String kind)) throw new Refused("invalid_command");
+        Player other = peer(account);
+        var before = acting.state();
+        String feature = acting.run().engine.visibleFeature(before);
+        boolean sharedLoot = kind.equals("interact") && (feature.equals("curio") || feature.equals("treasure"));
+        boolean canReceive = sharedLoot && !other.ended() && other.state().pendingEncounter() == null
+                && other.state().roomId().equals(before.roomId()) && other.state().pack().size() < Exploration.MAX_PACK_SLOTS;
+        var overflow = new ArrayList<Exploration.PackItem>(1);
+        var step = acting.sessions().advanceCoopExploration(acting.run(), kind, command, canReceive ? overflow::add : null);
+        if (step instanceof ExpeditionSessions.Rejected rejected) {
+            throw new Refused(Objects.requireNonNullElse(rejected.reason(), "invalid_command"));
+        }
+        var accepted = (ExpeditionSessions.Transition) step;
+        var destination = accepted.snapshot().exploration();
+        if (destination.pendingEncounter() != null && fights.values().stream().anyMatch(fight ->
+                fight.window != null && fight.room.equals(destination.roomId()))) {
+            throw new Refused("encounter_already_started");
+        }
+        acting.run().snapshot = accepted.snapshot();
+        if (sharedLoot && !other.ended() && destination.resolved().contains(destination.roomId())) {
+            replaceExploration(other, CoopExplorationBridge.observeResolution(other.state(), destination, overflow));
+        }
+        if (acting.state().pendingEncounter() == null) return new Movement(accepted.events(), null);
+
+        var frozen = CoopPartyRules.engage(acting.roster(), position(before), other.roster(), position(other.state()));
+        frozen = currentActors(frozen);
+        boolean joint = frozen.stream().anyMatch(actor -> actor.account() == other.account());
+        if (joint) {
+            var entry = CoopExplorationBridge.joinAtTrigger(acting.state(), other.state());
+            replaceExploration(acting, entry.initiator());
+            replaceExploration(other, entry.peer());
+        }
+        var events = new ArrayList<>(accepted.events());
+        Fight fight = openFight(acting, frozen, at, events);
+        return new Movement(List.copyOf(events), fight.describe());
+    }
+
+    public Decision decide(long account, long encounter, long decision, Object action, Supplier<Instant> clock) {
+        player(account);
+        Fight fight = findFight(encounter);
+        if (!fight.participants.contains(account)) throw new Refused("encounter_unavailable");
+        return resolve(fight, new CoopDecisionPolicy.Manual(decision, account, CoopDecisionAction.read(action)), clock);
+    }
+
+    public Decision expire(long encounter, long decision, Supplier<Instant> clock) {
+        return resolve(findFight(encounter), new CoopDecisionPolicy.Expiry(decision), clock);
+    }
+
+    public Encounter encounter(long id) { return findFight(id).describe(); }
+
+    /** Replay applies the recorded action and deadline without consulting the server clock or selecting fallback again. */
+    public Decision replay(long encounter, long decision, String source, Object action, Instant decidedAt, Instant nextDeadline) {
+        Fight fight = findFight(encounter);
+        var previous = fight.window;
+        if (previous == null || previous.id() != decision) throw new IllegalStateException("Co-op action does not match replay window");
+        var chosen = CoopDecisionAction.read(action);
+        var accepted = fight.engine.apply(fight.snapshot, chosen).orElseThrow(() -> new IllegalStateException("Recorded co-op action rejected"));
+        var state = accepted.snapshot().battle();
+        if ((state.actorId() == null) != (nextDeadline == null)) throw new IllegalStateException("Recorded deadline does not match next battle state");
+        var next = nextDeadline == null ? null : CoopDecisionPolicy.restore(Math.incrementExact(decision), state, fight.engine.ownership(), nextDeadline);
+        var receipt = new CoopDecisionPolicy.Receipt(decision, previous.actorId(), previous.ownerAccount(),
+                CoopDecisionPolicy.Source.valueOf(source.toUpperCase(Locale.ROOT)), chosen, decidedAt);
+        accept(fight, receipt, accepted, next);
+        return new Decision("applied", source, CoopDecisionAction.write(chosen), decidedAt, fight.describe(), accepted.events());
+    }
+
+    private Decision resolve(Fight fight, CoopDecisionPolicy.Trigger trigger, Supplier<Instant> clock) {
+        var events = new ArrayList<Map<String, Object>>();
+        CoopDecisionPolicy.Store<CoopCombatDecision.Accepted> store = (ignored, transact) -> transact.apply(new CoopDecisionPolicy.Locked<>() {
+            public CoopDecisionPolicy.Live live() {
+                return fight.window == null ? null : fight.engine.live(fight.window, fight.snapshot, null);
+            }
+            public CoopDecisionPolicy.Receipt receipt(long decision) { return fight.receipts.get(decision); }
+            public Instant now() { return clock.get(); }
+            public Optional<CoopDecisionPolicy.Applied<CoopCombatDecision.Accepted>> apply(RankedBattle.Action action) {
+                return fight.engine.apply(fight.snapshot, action)
+                        .map(accepted -> new CoopDecisionPolicy.Applied<>(accepted, accepted.snapshot().battle()));
+            }
+            public void save(CoopDecisionPolicy.Receipt receipt, CoopDecisionPolicy.Applied<CoopCombatDecision.Accepted> applied,
+                             CoopDecisionPolicy.Window next) {
+                var accepted = applied.snapshot();
+                events.addAll(accepted.events());
+                accept(fight, receipt, accepted, next);
+            }
+        });
+        var outcome = new CoopDecisionPolicy<>(store, fight.skills).resolve(Long.toString(fight.id), trigger);
+        var receipt = outcome.receipt();
+        return new Decision(RankedSessions.token(outcome.outcome()), receipt == null ? null : RankedSessions.token(receipt.source()),
+                receipt == null ? Map.of() : CoopDecisionAction.write(receipt.action()), receipt == null ? null : receipt.decidedAt(),
+                fight.describe(), List.copyOf(events));
+    }
+
+    private void accept(Fight fight, CoopDecisionPolicy.Receipt receipt, CoopCombatDecision.Accepted accepted,
+                        CoopDecisionPolicy.Window next) {
+        fight.snapshot = accepted.snapshot();
+        fight.window = next;
+        fight.receipts.put(receipt.decisionId(), receipt);
+        recordDeaths(fight, accepted.events());
+        if (next == null) finish(fight);
+    }
+
+    private Fight openFight(Player initiator, List<CoopPartyRules.Actor> actors, Instant at, List<Map<String, Object>> events) {
+        var prepared = new TreeMap<Long, RankedSessions.PreparedParty>();
+        var bandages = new TreeMap<Long, Integer>();
+        var minds = new TreeMap<String, StressMind.State>();
+        for (var actor : actors) {
+            Player owner = player(actor.account());
+            prepared.putIfAbsent(owner.account(), owner.run().party);
+            bandages.putIfAbsent(owner.account(), (int) owner.state().pack().stream()
+                    .filter(item -> item.kind() == Exploration.ItemKind.SUPPLY && item.id().equals("bandage")).count());
+            minds.put(actor.id(), owner.run().snapshot.minds().get(actor.localId()));
+        }
+        var combined = CoopCombatFormation.combine(actors, prepared);
+        var expedition = initiator.state();
+        var pending = expedition.pendingEncounter();
+        var setup = initiator.sessions().prepareBattle(initiator.run(), expedition, combined.features());
+        var deployed = new ArrayList<RankedBattle.Unit>();
+        for (int i = 0; i < actors.size(); i++) {
+            var actor = actors.get(i);
+            var unit = combined.units().get(i);
+            var local = member(player(actor.account()), actor.localId());
+            deployed.add(new RankedBattle.Unit(unit.id(), unit.size(), unit.stats(), unit.weaponMin(), unit.weaponMax(), unit.skills(), local.hp(), unit.conditions()));
+        }
+        long priorSequence = bandages.keySet().stream().mapToLong(owner -> player(owner).state().sequence()).max().orElseThrow();
+        int light = bandages.keySet().stream().mapToInt(owner -> player(owner).state().light()).min().orElseThrow();
+        int retreat = switch (Exploration.LightBand.at(light)) { case BRIGHT -> 5; case DIM -> 0; case DARK -> -5; case PITCH -> -10; };
+        var mind = new ExpeditionMind(combined.minds(), minds, 0);
+        var battle = setup.battle();
+        var begun = battle.begin(expedition.seed(), priorSequence, pending.id(), deployed, setup.enemies(), light, retreat, pending.sealed(),
+                pending.opening(), Map.of("bandage", bandages.values().stream().mapToInt(Integer::intValue).sum()), mind);
+        var engine = new CoopCombatDecision(battle, combined.minds(), actors);
+        var snapshot = new CoopCombatDecision.Snapshot(begun.state(), mind.snapshot(), mind.revealedThrough(), bandages);
+        long id = nextFight++;
+        var fight = new Fight(id, initiator, actors, battle, engine, snapshot, at);
+        fights.put(id, fight);
+        events.addAll(begun.events());
+        recordDeaths(fight, begun.events());
+        if (fight.window == null) finish(fight);
+        return fight;
+    }
+
+    private void recordDeaths(Fight fight, List<Map<String, Object>> events) {
+        for (var event : events) {
+            if (!"unit_died".equals(event.get("type"))) continue;
+            for (var actor : fight.actors) {
+                if (!actor.id().equals(event.get("unit_id"))) continue;
+                Player owner = player(actor.account());
+                var start = owner.run().snapshot;
+                var consequences = ExpeditionConsequences.recordDeath(start.consequences(), actor.localId(), "combat", fight.room, "battle-" + fight.id);
+                owner.run().snapshot = new ExpeditionSessions.Snapshot(start.exploration(), null, start.minds(), start.revealedThrough(), consequences, start.settlement());
+            }
+        }
+    }
+
+    private void finish(Fight fight) {
+        var result = fight.snapshot;
+        if (sharedRewardInitiator == null && fight.participants.size() == 2 && result.battle().outcome() == RankedBattle.Outcome.VICTORY) {
+            sharedRewardInitiator = fight.initiator.account();
+        }
+        for (long account : fight.participants) {
+            Player player = player(account);
+            var previous = player.run().snapshot;
+            int spent = fight.startingStock.get(account) - result.bandages().get(account);
+            var resolved = CoopExplorationBridge.resolve(player.run().engine, player.state(), account, result.battle(), fight.actors, result.minds(), spent);
+            var minds = new TreeMap<>(previous.minds());
+            fight.actors.stream().filter(actor -> actor.account() == account).forEach(actor -> minds.put(actor.localId(), result.minds().get(actor.id())));
+            var consequences = previous.consequences();
+            if (result.battle().outcome() == RankedBattle.Outcome.VICTORY && resolved.state().ending() == null) {
+                consequences = ExpeditionConsequences.recordVictory(consequences, "battle-" + fight.id);
+            }
+            var mind = new ExpeditionMind(player.run().party.minds(), minds, result.revealedThrough());
+            player.run().snapshot = ExpeditionSessions.snapshot(resolved.state(), null, mind, consequences, resolved.packBeforeEnding());
+        }
+        if (result.battle().outcome() == RankedBattle.Outcome.VICTORY && fight.participants.size() == 1) {
+            Player other = peer(fight.initiator.account());
+            if (!other.ended()) replaceExploration(other, CoopExplorationBridge.observeResolution(other.state(), fight.initiator.state(), List.of()));
+        }
+    }
+
+    public Map<String, Object> view(long account) {
+        Player player = player(account);
+        Fight fight = activeFight(account);
+        var view = new HashMap<String, Object>();
+        view.put("peer_room_id", peer(account).state().roomId());
+        if (fight == null) {
+            var shown = new HashMap<>(player.sessions().view(player.run(), player.run().snapshot));
+            if (player.ended()) shown.put("settlement", completion(account).receipt());
+            view.put("view", Map.copyOf(shown));
+            return Map.copyOf(view);
+        }
+        var state = fight.snapshot.battle();
+        var rules = fight.initiator.run().rules;
+        var panel = new HashMap<>(rules.combatView(fight.battle, state,
+                id -> fight.snapshot.minds().getOrDefault(id, StressMind.initial(0)).stress(), false));
+        var projection = fight.engine.projection(rules, fight.snapshot);
+        panel.put("frame", RankedSessions.token(projection.frame()));
+        panel.put("intents", projection.intents().stream().map(StressMind.VisibleIntent::payload).toList());
+        if (fight.window.ownerAccount() != account) {
+            panel.put("actions", List.of());
+            panel.put("items", List.of());
+            panel.put("move_target_ids", List.of());
+            panel.put("retreat", Map.of("available", false));
+        } else {
+            int stock = fight.snapshot.bandages().getOrDefault(account, 0);
+            var legal = fight.battle.options(state).itemTargets().getOrDefault("bandage", List.of());
+            panel.put("items", stock == 0 || legal.isEmpty() ? List.of()
+                    : List.of(Map.of("item_id", "bandage", "target_ids", legal, "remaining", stock)));
+        }
+        view.put("view", Map.copyOf(panel));
+        view.put("encounter_id", fight.id);
+        view.put("decision_id", fight.window.id());
+        view.put("deadline_at", fight.window.deadline().toString());
+        view.put("turn_owner", Long.toString(fight.window.ownerAccount()));
+        view.put("controlled_ids", fight.actors.stream().filter(actor -> actor.account() == account && !state.fighter(actor.id()).dead())
+                .map(CoopPartyRules.Actor::id).toList());
+        return Map.copyOf(view);
+    }
+
+    private List<CoopPartyRules.Actor> currentActors(List<CoopPartyRules.Actor> starting) {
+        var actors = new ArrayList<CoopPartyRules.Actor>();
+        int rank = 1;
+        for (var actor : starting) {
+            Player player = player(actor.account());
+            if (player.ended() || member(player, actor.localId()).dead()) continue;
+            actors.add(new CoopPartyRules.Actor(actor.id(), actor.account(), actor.localId(), rank, actor.size()));
+            rank += actor.size();
+        }
+        return List.copyOf(actors);
+    }
+
+    private static Exploration.Member member(Player player, String id) {
+        return player.state().party().stream().filter(member -> member.id().equals(id)).findFirst().orElseThrow();
+    }
+
+    private static CoopPartyRules.Position position(Exploration.State state) {
+        return new CoopPartyRules.Position(state.roomId(), state.pendingEncounter() != null || state.ending() != null);
+    }
+
+    private static void replaceExploration(Player player, Exploration.State state) {
+        var previous = player.run().snapshot;
+        player.run().snapshot = new ExpeditionSessions.Snapshot(state, null, previous.minds(), previous.revealedThrough(), previous.consequences(), previous.settlement());
+    }
+
+    private Player player(long account) { return Optional.ofNullable(players.get(account)).orElseThrow(() -> new Refused("expedition_unavailable")); }
+    private Player peer(long account) { return players.values().stream().filter(player -> player.account() != account).findFirst().orElseThrow(); }
+    private Fight findFight(long id) { return Optional.ofNullable(fights.get(id)).orElseThrow(() -> new Refused("encounter_unavailable")); }
+    private Fight activeFight(long account) {
+        return fights.values().stream().filter(fight -> fight.window != null && fight.participants.contains(account)).findFirst().orElse(null);
+    }
+}

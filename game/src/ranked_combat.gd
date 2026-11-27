@@ -47,6 +47,12 @@ var _request_sequence := 0
 var _party: Array[String] = ["knight", "rogue", "barber_surgeon", "dustreader"]
 var _view: Dictionary = {}
 var _busy := false
+var _coop_id := ""
+var _coop: Dictionary = {}
+var _coop_timer: Label
+var _coop_until := 0
+var _coop_next_poll := 0
+var _coop_polling := false
 var _test_requested := false
 var _test_failed := false
 var _test_file := ""
@@ -147,7 +153,7 @@ func _start() -> void:
 	_playtest_log = get_tree().root.get_node_or_null("LocalPlaytestLog") as PlaytestLog
 	if expedition_mode:
 		$UI/Setup.hide()
-		if not await _open_sanctuary():
+		if not await _resume_coop() and not await _open_sanctuary():
 			_startup_failure("ui.error.open_sanctuary")
 			return
 	if _expedition_test:
@@ -293,6 +299,9 @@ func _request(kind: String) -> Dictionary:
 func _command(command: Dictionary) -> void:
 	if _busy or _session == null:
 		return
+	if not _coop_id.is_empty():
+		await _coop_command(command)
+		return
 	_set_busy(true)
 	var request := _request("command_request")
 	request.merge({"expected_revision": _revision, "idempotency_key": "cmd-%d" % _revision, "command": command})
@@ -316,12 +325,16 @@ func _command(command: Dictionary) -> void:
 		_fail("ui.error.rules_revision")
 		return
 	_revision += 1
+	await _present_accepted(response, command)
+
+
+func _present_accepted(response: Dictionary, command: Dictionary) -> void:
 	var next: Dictionary = response["view"]
 	var events: Array = response["events"]
 	last_events = events
-	if expedition_mode:
+	if expedition_mode and not command.is_empty():
 		_log_accepted(command, events, next)
-	if _test_requested:
+	if _test_requested and not command.is_empty():
 		print("P3 COMBAT ACCEPT ", command["type"], " revision=", _revision)
 	if next["type"] == "combat" and _view.get("type") != "combat":
 		if not _prepare_arena(next):
@@ -357,6 +370,10 @@ func _command(command: Dictionary) -> void:
 			if not expedition_mode or not _present_exploration(next):
 				_fail("ui.error.display_room")
 		"complete":
+			if not _coop_id.is_empty():
+				_coop_id = ""
+				_coop = {}
+				_coop_timer.hide()
 			_audio.result(next)
 			_show_result(next)
 		_:
@@ -553,9 +570,10 @@ func _update_light() -> void:
 
 func _set_busy(busy: bool) -> void:
 	_busy = busy
-	_pass.disabled = busy
+	var awaiting_peer: bool = _coop.has("decision_id") and _coop.get("turn_owner") != _coop.get("account")
+	_pass.disabled = busy or awaiting_peer
 	_start_button.disabled = busy or _party.is_empty()
-	_hud.set_input_locked(busy)
+	_hud.set_input_locked(busy or awaiting_peer)
 	if _room != null:
 		_room.set_physics_process(not busy and _view.get("type") == "exploration" and _room.visible)
 		_explore.set_input_locked(busy)
@@ -564,7 +582,7 @@ func _set_busy(busy: bool) -> void:
 
 
 func _preview(query: Dictionary) -> void:
-	if _session == null or _busy:
+	if _session == null or _busy or not _coop_id.is_empty():
 		return
 	var request := _request("query_request")
 	request["query"] = query
@@ -595,15 +613,97 @@ func _sign_in(url: String, wire: WireContract) -> bool:
 	add_child(_session)
 	_shared = SharedSanctuary.new()
 	_shared.remote = remote
+	var pair_mode: Variant = JSON.parse_string(FileAccess.get_file_as_string(_pair_fixture)) if not _pair_fixture.is_empty() else {}
+	_shared.cooperative = _pair_fixture.is_empty() or pair_mode is Dictionary and pair_mode.get("mode") == "coop"
 	var tabs := _sanctuary.get_node("Tabs") as TabContainer
 	tabs.add_child(_shared)
 	tabs.set_tab_title(tabs.get_tab_count() - 1, "ui.shared.tab")
-	_shared.party_embarked.connect(_sanctuary.embark.pressed.emit)  # each member embarks their own company
+	_shared.party_embarked.connect(_resume_coop if _shared.cooperative else _sanctuary.embark.pressed.emit)
+	_shared.coop_choose_roster.connect(func() -> void: tabs.current_tab = 1)
+	_coop_timer = Label.new()
+	_coop_timer.position = Vector2(12, 8)
+	_coop_timer.hide()
+	_coop_timer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	$UI.add_child(_coop_timer)
 	return true
 
 
 func _option(prefix: String) -> String:
 	return LaunchOptions.option(prefix)
+
+
+func _resume_coop() -> bool:
+	if _shared == null or not _shared.cooperative or not _coop_id.is_empty():
+		return false
+	var result := await _shared.remote.call_api(HTTPClient.METHOD_GET, "/coop/v1/current")
+	var data: Dictionary = result.get("response", {})
+	if result.get("status") != 200 or data.get("status") != "expedition":
+		return false
+	_coop_id = str(data["expedition_id"])
+	_session_id = "coop-" + _coop_id
+	_revision = -1
+	_view.clear()
+	_shared.close()
+	await _accept_coop(data, {})
+	return true
+
+
+func _coop_command(command: Dictionary) -> void:
+	if _coop.has("decision_id") and _coop.get("turn_owner") != _coop.get("account"):
+		return
+	_set_busy(true)
+	var endpoint := "/coop/v1/expeditions/" + _coop_id
+	var body := {"revision": _revision, "action": command}
+	if _coop.has("decision_id"):
+		endpoint += "/decide"
+		body = {"encounter_id": int(_coop["encounter_id"]), "decision_id": int(_coop["decision_id"]), "action": command}
+	else:
+		endpoint += "/explore"
+	var result := await _shared.remote.call_api(HTTPClient.METHOD_POST, endpoint, body)
+	if result.get("status") == 200:
+		await _accept_coop(result["response"], command)
+	else:
+		_set_busy(false)
+		if _room != null:
+			_room.reject_move()
+		_fail("ui.error.rules_request", [result.get("response", {}).get("code", result.get("transport_error", "invalid_response"))])
+
+
+func _accept_coop(data: Dictionary, command: Dictionary) -> void:
+	var revision := int(data["revision"])
+	if revision < _revision:
+		_set_busy(false)
+		return
+	_coop = data
+	_coop_until = Time.get_ticks_msec() + int(data.get("remaining_ms", 0))
+	if revision == _revision:
+		_set_busy(false)
+		return
+	_set_busy(true)
+	_revision = revision
+	await _present_accepted(data, command)
+
+
+func _process(_delta: float) -> void:
+	if _coop_id.is_empty():
+		return
+	var at := Time.get_ticks_msec()
+	_coop_timer.visible = _coop.has("decision_id")
+	if _coop_timer.visible:
+		var turn := tr("ui.coop.your_turn" if _coop.get("turn_owner") == _coop.get("account") else "ui.coop.peer_turn")
+		_coop_timer.text = tr("ui.coop.timer") % [turn, ceili(maxi(0, _coop_until - at) / 1000.0)]
+	if not _coop_polling and not _busy and at >= _coop_next_poll:
+		_coop_next_poll = at + 600
+		_poll_coop()
+
+
+func _poll_coop() -> void:
+	_coop_polling = true
+	var id := _coop_id
+	var result := await _shared.remote.call_api(HTTPClient.METHOD_GET, "/coop/v1/expeditions/" + id)
+	_coop_polling = false
+	if not _busy and _coop_id == id and result.get("status") == 200:
+		await _accept_coop(result["response"], {})
 
 
 func _startup_failure(id: String, args: Array = []) -> void:
@@ -897,6 +997,11 @@ func _embark(action: Dictionary) -> void:
 	if _busy or _session == null:
 		_sanctuary.set_embark_pending(false)
 		return
+	if _shared != null and _shared.cooperative:
+		var party_info: Variant = _shared.snapshot.get("party")
+		if party_info is Dictionary and party_info.get("status") == "forming":
+			await _ready_coop(party_info, action)
+			return
 	var ids: Array = []
 	for slot: Dictionary in action["party"]:
 		ids.append(slot["character_id"])
@@ -915,6 +1020,23 @@ func _embark(action: Dictionary) -> void:
 		_sanctuary.notice.text = _status.text
 		_status.text = ""
 		_sanctuary.set_embark_pending(false)
+
+
+func _ready_coop(party_info: Dictionary, action: Dictionary) -> void:
+	_sanctuary.set_embark_pending(false)
+	if action["party"].size() != 2:
+		_sanctuary.notice.text = "ui.coop.two_members"
+		return
+	var roster: Array = action["party"].map(func(slot: Dictionary) -> String: return slot["character_id"])
+	var result := await _shared.remote.call_api(HTTPClient.METHOD_POST,
+			"/coop/v1/parties/%s/ready" % party_info["id"], {"roster": roster})
+	if result.get("status") != 200:
+		_sanctuary.notice.text = tr("ui.shared.refused") % result.get("response", {}).get("code", "invalid_response")
+		return
+	_shared.coop_scenario = action.get("scenario_id", "expedition")
+	_shared.coop_tier = action.get("tier", "easy")
+	_sanctuary.tabs.current_tab = _shared.get_index()
+	_shared.notice.text = "ui.coop.ready"
 
 
 ## Local G1 observations (docs/planning/phases/evidence/P3_PLAYTEST_LOG.md). Logging never affects play.

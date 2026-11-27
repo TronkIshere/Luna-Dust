@@ -232,7 +232,7 @@ Synchronised from the GitHub issue:
 
 ### Upstream change notices
 
-—
+- 2026-11-27, [#309](ISSUE-0309.md) exposes a frozen participant roster and authoritatively owned decision window. A rules-forced action must pass the same canonical action and replay boundary as the timeout and manual paths.
 
 ### Session log
 

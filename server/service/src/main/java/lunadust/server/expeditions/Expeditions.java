@@ -213,6 +213,9 @@ public class Expeditions {
                 int[] version = {0};
                 Map<?, ?> modifier = world.activeModifier(REGION);  // what an Embark in this command pins (#111)
                 return commands.apply(LOG_TYPE, Long.toString(account), seq, () -> {
+                    if (cooperativeActive(account)) {
+                        throw new ApiException(HttpStatus.CONFLICT, "coop_expedition_active", "Continue the active co-op expedition first.");
+                    }
                     Host host = host(account, seq - 1);
                     int active = activeVersion();
                     if (host.version != active && !host.authority.hasActiveRun()) {
@@ -276,6 +279,23 @@ public class Expeditions {
         return replay(account, expectedSeq, trades.tail(account, expectedSeq)).authority;
     }
 
+    public long cooperativeEffect(long account, long sequence) { return trades.tail(account, sequence); }
+
+    public boolean cooperativeActive(long account) {
+        return jdbc.sql("SELECT EXISTS (SELECT 1 FROM coop_expedition_members WHERE account_id = ? AND released_at IS NULL)")
+                .param(account).query(Boolean.class).single();
+    }
+
+    public int cooperativeVersion() { return activeVersion(); }
+
+    public Object cooperativeModifier() { return world.activeModifier(REGION); }
+
+    public HostedAuthority cooperativeCompany(long account, long sequence, long effect, int version) {
+        Host host = replay(account, sequence, effect);
+        if (host.version != version && !host.authority.hasActiveRun()) use(host, version);
+        return host.authority;
+    }
+
     private Host replay(long account, long expectedSeq, long tradeTail) {
         record Entry(long seq, String request, String response) {}
         List<Entry> log = jdbc.sql("""
@@ -317,7 +337,8 @@ public class Expeditions {
 
     private static void restoreTrade(Host host, TradeJournal.Event event) {
         Map<?, ?> effect = (Map<?, ?>) ContentJson.read(event.effect());
-        host.authority.restoreTrade(TradeInventory.read(effect.get("inventory")), ((Number) effect.get("dust_delta")).longValue());
+        if (event.cooperative()) host.authority.restoreCoop(effect);
+        else host.authority.restoreTrade(TradeInventory.read(effect.get("inventory")), ((Number) effect.get("dust_delta")).longValue());
     }
 
     private HostedAuthority.Content contentFor(int version) {

@@ -11,6 +11,8 @@ var _town: SharedSanctuary
 var _role := ""
 var _partner := ""
 var _trading := false
+var _cooperating := false
+var _sync_dir := ""
 var _elapsed := 0.0
 var _frame := 0
 
@@ -25,6 +27,8 @@ func run(controller: Node, fixture_path: String) -> void:
 	_role = test["role"]
 	_record = str(test.get("record", ""))
 	_trading = test.get("mode") == "trade"
+	_cooperating = test.get("mode") == "coop"
+	_sync_dir = str(test.get("sync", ""))
 	var tabs := _town.get_parent() as TabContainer
 	tabs.current_tab = _town.get_index()  # the town must be on screen to walk
 	if not await _wait(func() -> bool: return _town.opened and not _town.snapshot.is_empty(), "enter the town"):
@@ -35,6 +39,9 @@ func run(controller: Node, fixture_path: String) -> void:
 	_partner = _town.avatars().keys()[0]
 	if _trading:
 		await _trade_flow()
+		return
+	if _cooperating:
+		await _coop_flow()
 		return
 	var first: Vector2 = _town.avatars()[_partner].get_meta("target")
 	_trace("sees_partner")
@@ -75,7 +82,7 @@ func run(controller: Node, fixture_path: String) -> void:
 
 
 func _process(delta: float) -> void:
-	if not _trading or _record.is_empty() or DisplayServer.get_name() == "headless":
+	if not (_trading or _cooperating) or _record.is_empty() or DisplayServer.get_name() == "headless":
 		return
 	_elapsed += delta
 	if _elapsed < 0.2:
@@ -166,6 +173,153 @@ func _trade_inventory() -> Dictionary:
 	return result.get("response", {})
 
 
+func _coop_flow() -> void:
+	var host := _role == "host"
+	if not await _wait(func() -> bool: return _press("ui.shared.invite" if host else "ui.shared.accept"), "form the co-op party"):
+		return
+	if not await _wait(func() -> bool: return _party().get("members", []).size() == 2, "see both party members"):
+		return
+	var tabs := _town.get_parent() as TabContainer
+	tabs.current_tab = 1
+	if not _embark_ids(["knight_1", "rogue_2"]):
+		return
+	if not await _wait(func() -> bool: return _town.notice.text == "ui.coop.ready", "confirm our co-op roster"):
+		return
+	if not await _barrier("ready"):
+		return
+	if host and not _press("ui.shared.embark_together"):
+		_pair_fail("Co-op embark button was unavailable")
+		return
+	if not await _wait(func() -> bool: return _view().get("room_id") == "room-0", "enter the shared expedition"):
+		return
+	_coop_trace("embarked")
+	if not await _coop_move("south", "room-1"):
+		return
+	if host and not await _action_coop({"type": "interact", "member_id": "rogue_2", "supply_id": "key"}, _has_watch_relic):
+		return
+	if not await _coop_move("west", "room-2") or not await _barrier("joint-entry"):
+		return
+	if host and not await _approach_coop():
+		return
+	if not await _fight_coop("first_joint", 4, false):
+		return
+	if not await _coop_move("west", "room-3") or not await _coop_move("south", "room-4"):
+		return
+	if not await _action_coop({"type": "interact", "member_id": "rogue_2"},
+			func() -> bool: return "move" in _view().get("expedition", {}).get("actions", [])):
+		return
+	if not await _coop_move("east" if host else "west", "room-9" if host else "room-5") or not await _approach_coop():
+		return
+	if not await _fight_coop("separate", 2, not host):
+		return
+	if host and not await _coop_move("west", "room-4"):
+		return
+	if _view().get("room_id") != "room-4":
+		_pair_fail("Guest did not retreat back to the regroup point")
+		return
+	if not await _coop_move("west", "room-5") or not await _barrier("regrouped"):
+		return
+	if host and not await _approach_coop():
+		return
+	if not await _fight_coop("later_joint", 4, false):
+		return
+	if not await _coop_move("south", "room-6") or not await _coop_move("west", "room-7"):
+		return
+	if not await _action_coop({"type": "interact", "member_id": "knight_1"},
+			func() -> bool: return _view().get("expedition", {}).get("feature") != "objective"):
+		return
+	if not await _coop_move("south", "room-8") or not await _action_coop({"type": "extract"},
+			func() -> bool: return _view().get("ending") == "full_extraction"):
+		return
+	_coop_trace("extracted")
+	await get_tree().create_timer(1.0).timeout
+	print("SANCTUARY COOP PASS ", _role)
+	CantoAudio.for_tree(get_tree()).request_quit()
+
+
+func _coop_move(direction: String, room: String) -> bool:
+	return await _action_coop({"type": "move", "exit_id": direction}, func() -> bool: return _view().get("room_id") == room)
+
+func _has_watch_relic() -> bool:
+	var pack: Array = _view().get("expedition", {}).get("pack", [])
+	return pack.any(func(item: Dictionary) -> bool: return item.get("id") == "watch_relic")
+
+
+
+func _approach_coop() -> bool:
+	return await _action_coop({"type": "approach", "member_id": "knight_1", "initiative": "party"},
+			func() -> bool: return _view().get("type") == "combat")
+
+
+func _action_coop(command: Dictionary, done: Callable) -> bool:
+	for _attempt in range(5):
+		if done.call():
+			return true
+		if not await _idle():
+			break
+		await _controller.call("_command", command)
+		if done.call():
+			return true
+		await get_tree().create_timer(0.65).timeout
+	_pair_fail("Could not finish " + JSON.stringify(command) + " at " + str(_view().get("room_id", _view().get("outcome", ""))))
+	return false
+
+
+func _fight_coop(label: String, size: int, retreat: bool) -> bool:
+	if not await _wait(func() -> bool: return _view().get("type") == "combat", "open " + label):
+		return false
+	var units: Array = _view().get("combatants", []).filter(func(unit: Dictionary) -> bool: return unit["side"] == "party")
+	if units.size() != size:
+		_pair_fail("Incorrect initial combat roster for " + label)
+		return false
+	_coop_trace(label)
+	if not await _barrier(label):
+		return false
+	for _turn in range(70):
+		if not await _wait(func() -> bool: return _view().get("type") != "combat" or _owns_coop_turn(), "wait for our turn in " + label):
+			return false
+		if _view().get("type") == "exploration":
+			return true
+		if _view().get("type") != "combat":
+			break
+		var command := {"type": "pass_turn"}
+		if retreat and _view().get("retreat", {}).get("available", false):
+			command = {"type": "retreat"}
+		else:
+			var enemies: Array = _view()["combatants"].filter(func(unit: Dictionary) -> bool: return unit["side"] == "enemy")
+			for action: Dictionary in _view().get("actions", []):
+				var targets: Array = enemies.filter(func(unit: Dictionary) -> bool: return unit["id"] in action["target_ids"])
+				if not targets.is_empty():
+					command = {"type": "use_skill", "skill_id": action["skill_id"], "target_id": targets[0]["id"]}
+					break
+		await _controller.call("_command", command)
+	_pair_fail("Combat did not return to the expedition in " + label)
+	return false
+
+
+func _owns_coop_turn() -> bool:
+	var state: Dictionary = _controller.get("_coop")
+	return not _controller.get("_busy") and state.get("turn_owner") == state.get("account")
+
+
+func _barrier(name: String) -> bool:
+	var own := FileAccess.open(_sync_dir.path_join(_role + "-" + name), FileAccess.WRITE)
+	if own == null:
+		_pair_fail("Could not synchronize " + name)
+		return false
+	own.close()
+	var other := "guest" if _role == "host" else "host"
+	return await _wait(func() -> bool: return FileAccess.file_exists(_sync_dir.path_join(other + "-" + name)), "synchronize " + name)
+
+
+func _coop_trace(step: String) -> void:
+	var state: Dictionary = _controller.get("_coop")
+	var view := _view()
+	print("COOP TRACE ", JSON.stringify({"step": step, "role": _role, "expedition": state.get("expedition_id"),
+		"account": _town.snapshot.get("you"), "room": view.get("room_id"), "encounter": state.get("encounter_id"), "decision": state.get("decision_id"),
+		"settlement": view.get("settlement")}))
+
+
 func _partner_at() -> Vector2:
 	for row: Dictionary in _town.snapshot.get("players", []):
 		if row["account"] == _partner:
@@ -206,7 +360,7 @@ func _wait(condition: Callable, what: String) -> bool:
 
 func _pair_fail(message: String) -> void:
 	print("SANCTUARY PAIR FAIL ", _role, " ", message)
-	if _trading:
+	if _trading or _cooperating:
 		CantoAudio.for_tree(get_tree()).request_quit(1)
 	else:
 		get_tree().quit(1)

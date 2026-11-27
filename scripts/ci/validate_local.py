@@ -127,6 +127,7 @@ def java_step():
                     str(CONTENT), str(SCHEMAS[1])])
             and sh(['java', '-cp', str(output), 'lunadust.runtime.RankedSessionsTest', ROOT])
             and sh(['java', '-cp', str(output), 'lunadust.runtime.ExpeditionSessionsTest', ROOT])
+            and sh(['java', '-cp', str(output), 'lunadust.runtime.HostedCoopExpeditionTest', ROOT])
             and sh(['java', '-cp', str(output), 'lunadust.runtime.SettlementRuntimeTest', ROOT])
             and sh(['java', '-cp', str(output), 'lunadust.runtime.CoreLoopTest', ROOT])
             and sh(['java', '-cp', str(output), 'lunadust.runtime.TierTest', ROOT])

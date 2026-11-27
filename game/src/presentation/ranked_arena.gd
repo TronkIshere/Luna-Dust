@@ -261,13 +261,14 @@ func _make_entry(fighter: Dictionary) -> Dictionary:
 	var sprite := AnimatedSprite2D.new()
 	sprite.set_meta(&"combat_side", fighter["side"])
 	# Approved Canto I enemies already face left.
-	var art := CharacterArt.frames(fighter["id"], true) if fighter["side"] == "party" else PlaceholderArt.enemy_frames(art_id(fighter), true)
+	var local_id := character_id(fighter["id"])
+	var art := CharacterArt.frames(local_id, true) if fighter["side"] == "party" else PlaceholderArt.enemy_frames(art_id(fighter), true)
 	var fallback := PARTY_FRAMES if fighter["side"] == "party" else ENEMY_FRAMES
 	sprite.sprite_frames = art if art != null else fallback
 	sprite.flip_h = fighter["side"] == "enemy" and art == null
 	if fighter["side"] == "party" and art == null:
 		for role: String in PARTY_COLORS:
-			if str(fighter["id"]).begins_with(role):
+			if local_id.begins_with(role):
 				sprite.modulate = PARTY_COLORS[role]
 				break
 	anchor.add_child(sprite)
@@ -401,8 +402,13 @@ func _update_intent(intent: Dictionary) -> void:
 		label.tooltip_text = "%s · %s" % [Localization.display(str(intent.get("skill_id", intent.get("intent_type", "other")))), short_name(target_id)]
 
 
+static func character_id(id: String) -> String:
+	var colon := id.find(":")
+	return id.substr(colon + 1) if colon > 0 and id.left(colon).is_valid_int() else id
+
+
 static func short_name(id: String) -> String:
-	return Localization.display(id.trim_prefix("foe_").replace("barber_surgeon", "barber"))
+	return Localization.display(character_id(id).trim_prefix("foe_").replace("barber_surgeon", "barber"))
 
 
 func _label(parent: Node2D, size: int) -> Label:

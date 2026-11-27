@@ -1553,6 +1553,31 @@
    "w": 90,
    "lines": 1
   },
+  "ui.coop.choose": {
+   "w": 220,
+   "lines": 1
+  },
+  "ui.coop.two_members": {
+   "w": 450,
+   "lines": 1
+  },
+  "ui.coop.ready": {
+   "w": 220,
+   "lines": 2
+  },
+  "ui.coop.your_turn": {
+   "w": 165,
+   "lines": 1
+  },
+  "ui.coop.peer_turn": {
+   "w": 165,
+   "lines": 1
+  },
+  "ui.coop.timer": {
+   "w": 220,
+   "lines": 1,
+   "args": ["Partner's decision", 30]
+  },
   "ui.shared.waiting": {
    "w": 220,
    "lines": 2,

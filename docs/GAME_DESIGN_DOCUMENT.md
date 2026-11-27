@@ -266,9 +266,9 @@ When the selected character is Fraying, Paranoid, or Haunted, some information s
 
 ### 12.1 Sanctuary and two-player expeditions [A]
 
-Sanctuary is a walkable shared town where players can meet, barter or sell eligible gear and form a pair for a campaign expedition. Each player moves one map avatar and commands their own two characters. A nearby pair enters a joint turn-based encounter with four characters total, within the four allied slots. Separated players fight independently with two characters each and can explore, regroup and share a later fight. The encounter roster is fixed at its start.
+Sanctuary is a walkable shared town where players meet, trade and form a pair. Each player selects two ready characters. The leader embarks after both selections fit the four allied ranks. A companion in the same room who is free to fight joins at the first accepted trigger. Separated players fight independently, then regroup for a later joint fight. The roster and command ownership stay fixed throughout each encounter.
 
-Each co-op decision has 30 seconds. On expiry, the authority chooses one legal automatic action and the next decision gets a fresh timer. See the [P5 checkpoint](planning/phases/P5_ONLINE_BACKEND_FOUNDATION.md#61-two-client-online-play) for participation, reconnect and timeout rules.
+Each co-op decision has 30 seconds on the server clock. Reconnect keeps the same decision and deadline. On expiry, the rules select legal protection in rank order or Pass. The next decision gets a fresh timer. Personal gear, supplies and permanent losses follow their owning company. Each shared collectible can be claimed once. It goes to the acting company or, if its pack is full, to a companion in the same room with space. Joint LD is divided in whole units, with any remainder going to the account that triggered the joint fight. See the [P5 checkpoint](planning/phases/P5_ONLINE_BACKEND_FOUNDATION.md#61-two-client-online-play) for participation and timeout rules.
 
 ### 12.2 Bounty hunts [A]
 
