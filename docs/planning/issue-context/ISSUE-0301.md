@@ -2,7 +2,7 @@
 issue: 301
 key: P6-AUD-00
 schema: 1
-generated: 2026-11-26
+generated: 2026-11-27
 -->
 # Issue #301 — P6-AUD-00: execution context
 
@@ -20,7 +20,7 @@ generated: 2026-11-26
 | Type | content |
 | Estimate | M (≤ 1.5 person-weeks) (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-11-26 (sections A–L) |
+| Context document | schema 1 · generated 2026-11-27 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
@@ -70,7 +70,7 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 ## E. Current technical state
 
-Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-11-27); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
 - **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Expected locations (PLANNED, illustrative until the architecture baseline #37):** `game/assets/cantos/canto_NN/`, `content/cantos/canto_NN/`.
@@ -159,32 +159,28 @@ Synchronised from the GitHub issue:
 
 ## M. Execution and handoff state
 
-> Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
-
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/301-p6-aud-00`)
-- **PR:** —
-- **Last verified commit:** —
+- **Status:** IN REVIEW
+- **Started:** 2026-11-27
+- **Branch:** `feature/301-p6-aud-00`
+- **PR:** [#353](https://github.com/TronkIshere/Luna-Dust/pull/353).
+- **Last verified commit:** `eabe2a1c5175bcecf0eed88bfc5a315074e1227b` (unchanged source audio verified against the delivery evidence). The PR records full-suite evidence for the reconciled head.
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/3 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #100 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #100 are open. Do not create a branch.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0100.md; the documents in §C
-
-### Upstream change notices
-
-—
+- **Work completed:** Synced 114 audio inventory IDs and statuses. Preserved the original 64 candidate WAVs and added 151 one-shots for 46 exploration, skill, enemy and special rows. The 82 procedural rows have exact mappings for 43 skills and 14 enemies/bosses. Staged 34 original recordings and credits covering all 29 ambience and music source rows.
+- **Files changed:** [Audio inventory](../../AUDIO_LIST.md), source generator under `tools/audio/`, raw candidates and QA under `audio/canto1/`, this context and the index.
+- **Tests run and results:** The [technical delivery review](../../../audio/canto1/DELIVERY_QA.md) records all 249 exact asset hashes, 215 procedural PCM and format checks, full decode of 34 library files, 11 distinct intent captures, preserved bytes for the original 64 WAVs, and the preserved EN/VI caption key and Miner stress action.
+- **AC status:** The [inventory](../../AUDIO_LIST.md) lists producer, license and disposition for 114/114 IDs. The public `attack`, `debuff` and `other` cues and all authored intent types have distinct assets. The [delivery disposition](../../AUDIO_LIST.md#delivery-disposition-for-p6) records 111 source deliveries and three spoken cuts with reasons for Owner review at #116. It also records dedicated arrangements to omit and the applicable substitutes.
+- **Final interfaces and contracts:** Mono 24 kHz/16-bit procedural WAVs and credited library sources. The remaining SFX manifest maps authored subject IDs and events to sources. Skill-specific cues apply only when the skill is visible in the view.
+- **Known limitations:** #108 owns runtime routing, loops, layer transitions, listening and integrated mix captures. The Owner owns creative review at #116. Technical source evidence records no human listening sign-off.
+- **Blockers:** Complete exact-head PR review, scoped online check and full suite before merging.
+- **Downstream implications:** Notify #108 after the merge and verified closure. The delivery disposition preserves the observable intent categories and narrative caption keys.
+- **Next exact action:** Review the exact reconciled PR head. Run mandatory validation, then apply delegated review and merge, verify master, finalize §M and notify #108.
 
 ### Session log
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-27 | Reconciled live inventory and generated a first candidate C01 package for review. |
+| 2026-11-27 | Applied the saved UI bundle, verified published candidates against regenerated hashes and prepared listening montages. |
+| 2026-11-27 | Rendered the combat outcomes, status application/tick pairs and Last Breath heartbeat, and verified reproducibility and compatibility with the existing 31 files. |
+| 2026-11-27 | Rendered the remaining non-spoken procedural one-shots and checked the inventory against the authored Canto I roster. |
+| 2026-11-27 | Rechecked all source assets, decoded the library and recorded the delivery and cut decisions for #116. |

@@ -1,0 +1,142 @@
+[
+  {
+    "cue": "u01-hover",
+    "sha256": "149c770d6693fca4d7f72c9b63ec895a1b2968299e6bc1c705c91ccc33a6dc14",
+    "ms": 95,
+    "peak": 5898,
+    "rms": 2213
+  },
+  {
+    "cue": "u02-confirm",
+    "sha256": "11bacc74c6b03e2db3edace3f551ea86d40ee0b53182724894f3d7858332d290",
+    "ms": 245,
+    "peak": 5898,
+    "rms": 2230
+  },
+  {
+    "cue": "u03-cancel",
+    "sha256": "020c0c20391fb38d38b8cdc5792ec7896bd60991c25bbd2b42ac6443aeb07a68",
+    "ms": 160,
+    "peak": 5898,
+    "rms": 3100
+  },
+  {
+    "cue": "u04-tab-switch",
+    "sha256": "c1c25238d13ea8e6029669313c629747b08eedb0f1756305aed941625155cec7",
+    "ms": 162,
+    "peak": 5898,
+    "rms": 2698
+  },
+  {
+    "cue": "u05-slider-tick",
+    "sha256": "e6bccce64646a8e3898d5f9e77311e1ceb6dfeefc49204d5a0938a3af136519d",
+    "ms": 82,
+    "peak": 5898,
+    "rms": 1743
+  },
+  {
+    "cue": "u06-toggle",
+    "sha256": "625da56177fc0241a981187204aa56244c636f7938d0d6a77023484448d71a7f",
+    "ms": 135,
+    "peak": 5898,
+    "rms": 2908
+  },
+  {
+    "cue": "u07-error",
+    "sha256": "e6fc3dbbc426be6129a8003a90fc60bd0ff12cd5aa1a89b89bd62ca5e556f141",
+    "ms": 345,
+    "peak": 5898,
+    "rms": 3205
+  },
+  {
+    "cue": "u08-inventory-close",
+    "sha256": "e94de1c4de59bc2a29fa73d3ec3d5a32a2a63786f44456407cf09dcbb76fdaa5",
+    "ms": 150,
+    "peak": 5898,
+    "rms": 2951
+  },
+  {
+    "cue": "u08-inventory-open",
+    "sha256": "415b18c6c8d44976f720fafa425d8fe740a8606d4fc721daf66db71205ba7004",
+    "ms": 170,
+    "peak": 5898,
+    "rms": 3090
+  },
+  {
+    "cue": "u09-equip",
+    "sha256": "68e2039ebd85dcd98b690a86db9cd2d8176bf7dd091a59241af3eb994c223c45",
+    "ms": 250,
+    "peak": 5898,
+    "rms": 2738
+  },
+  {
+    "cue": "u10-drag",
+    "sha256": "ffb57f0558de2f3ebe089ae0216f10adcc7ef92b2dc1000a917fd14a2f7574bd",
+    "ms": 125,
+    "peak": 5898,
+    "rms": 2669
+  },
+  {
+    "cue": "u10-drop",
+    "sha256": "a1f8e2a175ff25efed837d18b1e9e521f17df7d97011fc5fc7607b504118b7e9",
+    "ms": 155,
+    "peak": 5898,
+    "rms": 2968
+  },
+  {
+    "cue": "u11-item-inspect",
+    "sha256": "fdcde6e30df8bfab0d096bbd7d1f78059e8e852e1fa5cde932eada4f95a3f613",
+    "ms": 180,
+    "peak": 5898,
+    "rms": 3279
+  },
+  {
+    "cue": "u12-journal-page",
+    "sha256": "aca3b006ccb9bbc58dad4702e96854ded9d8812bf785c7b4efd9be723c5f1ff0",
+    "ms": 170,
+    "peak": 5898,
+    "rms": 1868
+  },
+  {
+    "cue": "u13-guild-name",
+    "sha256": "09c692c54673ab751f4c5b4661fe524bc4f444961c427fd5c1b1cb4d83e76ae5",
+    "ms": 395,
+    "peak": 5898,
+    "rms": 2071
+  },
+  {
+    "cue": "u14-emblem",
+    "sha256": "d6a406ba62ef02b1adcdf991b0818452de74b19fd9bc998ca83e5618cc434e9a",
+    "ms": 260,
+    "peak": 5898,
+    "rms": 1899
+  },
+  {
+    "cue": "u15-loading-complete",
+    "sha256": "66a3ca2609d677a57d9e9d18041dd21b8248f0fb2ce101b58919c6b70f70d7d9",
+    "ms": 440,
+    "peak": 5898,
+    "rms": 2054
+  },
+  {
+    "cue": "u16-countdown",
+    "sha256": "c005d6674ef2466d75cc44c896f636050df443586225792473f13df8f1c3b2a6",
+    "ms": 122,
+    "peak": 5898,
+    "rms": 2640
+  },
+  {
+    "cue": "u17-turn-start",
+    "sha256": "b5f488fa02784c5f38d6deccba38132017a74c273e6c9ebea4029746cd03fd01",
+    "ms": 340,
+    "peak": 5898,
+    "rms": 3162
+  },
+  {
+    "cue": "u18-language-switch",
+    "sha256": "17c426220b8ce59fea55043420fd3f3bdd69460afac0c60a00bff100eca15897",
+    "ms": 250,
+    "peak": 5898,
+    "rms": 3387
+  }
+]

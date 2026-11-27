@@ -1,0 +1,79 @@
+[
+  {
+    "cue": "attack",
+    "sha256": "9ae0fbfffb46118808f3f2f72fad9f37602443858bf3f0c8edd5032671197dfd",
+    "ms": 180,
+    "peak": 9175,
+    "rms": 4802
+  },
+  {
+    "cue": "debuff",
+    "sha256": "0b1a9bc0498a8b3c40ea6257c42693af4fde00c032c8943e335329299749ee32",
+    "ms": 380,
+    "peak": 9175,
+    "rms": 5043
+  },
+  {
+    "cue": "displacement",
+    "sha256": "00229ad5b978c97f49b5204697add710263b4ffe574620a4a4c3be1069ede747",
+    "ms": 350,
+    "peak": 9175,
+    "rms": 4940
+  },
+  {
+    "cue": "guard_taunt",
+    "sha256": "13c4eedd52b51aa5a62017d5e2470b093c50d869ced91ad11fe32772c34d60ef",
+    "ms": 520,
+    "peak": 9175,
+    "rms": 4600
+  },
+  {
+    "cue": "heal_buff",
+    "sha256": "2bd5f80e0efb1b6933e52d69a379a3601598781b87b30b035539f75ffb02c799",
+    "ms": 430,
+    "peak": 9175,
+    "rms": 4210
+  },
+  {
+    "cue": "heavy",
+    "sha256": "7179e9c1143a9bc943831d2465a3595c98c3b77e70646dcfc232c3c2eadcc969",
+    "ms": 330,
+    "peak": 9175,
+    "rms": 5315
+  },
+  {
+    "cue": "melee",
+    "sha256": "8aa790a5aadfd3c60b734aa82141d7a66274ecd263c4d2d804dfa1841ad3bb27",
+    "ms": 240,
+    "peak": 9175,
+    "rms": 4119
+  },
+  {
+    "cue": "other",
+    "sha256": "1f50469396d909f1932ba08cf0460051eaac908ab50f9b22948207ca193ebb4d",
+    "ms": 250,
+    "peak": 9175,
+    "rms": 5543
+  },
+  {
+    "cue": "ranged",
+    "sha256": "fa4e1d0783372fc06db50804914229a925f503913394b675cfd178dd62c5e8fc",
+    "ms": 280,
+    "peak": 9175,
+    "rms": 5542
+  },
+  {
+    "cue": "stress",
+    "sha256": "9823331f7ebbe7a7f1a8c0ddb63f34d978212cb2b1027a8bce47c701628d3bf6",
+    "ms": 450,
+    "peak": 9175,
+    "rms": 4355
+  },
+  {
+    "cue": "summon",
+    "sha256": "6d7d25a7274c642471cd6e695f4bc795bc63f1638bf0a18e2c31ecc5f3368db3",
+    "ms": 480,
+    "peak": 9175,
+    "rms": 3511
+  }
+]
