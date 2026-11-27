@@ -90,6 +90,26 @@ The authoritative rules live in Java (ADR-01). Folder names are illustrative.
 
 `game/tests/capture_screens.gd` renders the captures and checks that window scale applies live.
 
+**Scene lighting** ([#328](planning/issue-context/ISSUE-0328.md))
+
+`SceneLighting` builds the warm lamps, cold moonlight and crystal glow using the
+material roles and regional tints in `assets/art/palette.tres`. Exploration
+and combat combine those sources with a `CanvasModulate` driven by the same
+four light bands used by combat. Existing skill flashes and distortion remain
+in the presentation layer. Reduced flicker holds animated light energy steady.
+
+Exploration casts shadows from authored prop footprints or blocked tiles.
+Actor occluders use the bottom of the sprite's alpha bounds and follow its
+footprint. The Awakened stays shadowless. The approved Knight and Awakened
+atlases supply deterministic normal maps via `tools/art/derive_hero_normals.py`.
+The sprite colour atlases and rule data are unchanged. The expedition
+validator's `--compare-lighting` mode replays the same route with light enabled
+and bypassed and checks the authoritative hashes.
+
+[Light-band captures](planning/phases/evidence/P65_GD01_LIGHTING.png) ·
+[Lighting comparison](planning/phases/evidence/P65_GD01_LIGHT_COMPARE.png) ·
+[Stress frame timings](planning/phases/evidence/P65_GD01_FRAME_TIMINGS.json)
+
 ## 3. Authoritative rules layer [A principles and ADR-01]
 
 Illustrative interface (language-neutral):

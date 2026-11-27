@@ -1,129 +1,134 @@
-[gd_resource type="SpriteFrames" load_steps=27 format=3]
+[gd_resource type="SpriteFrames" load_steps=29 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/art/characters/d54/knight/knight_combat-atlas-00.png" id="1_atlas00"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/d54/knight/knight_combat-atlas-00-normal.png" id="2_normal"]
+
+[sub_resource type="CanvasTexture" id="LitAtlas"]
+diffuse_texture = ExtResource("1_atlas00")
+normal_texture = ExtResource("2_normal")
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_p0c0"]
-atlas = ExtResource("1_atlas00")
+atlas = SubResource("LitAtlas")
 region = Rect2(3, 3, 256, 256)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_p0c1"]
-atlas = ExtResource("1_atlas00")
+atlas = SubResource("LitAtlas")
 region = Rect2(263, 3, 256, 256)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_p0c2"]
-atlas = ExtResource("1_atlas00")
+atlas = SubResource("LitAtlas")
 region = Rect2(523, 3, 256, 256)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_p0c3"]
-atlas = ExtResource("1_atlas00")
+atlas = SubResource("LitAtlas")
 region = Rect2(783, 3, 256, 256)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_p0c4"]
-atlas = ExtResource("1_atlas00")
+atlas = SubResource("LitAtlas")
 region = Rect2(1043, 3, 256, 256)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_p0c5"]
-atlas = ExtResource("1_atlas00")
+atlas = SubResource("LitAtlas")
 region = Rect2(3, 263, 256, 256)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_p0c6"]
-atlas = ExtResource("1_atlas00")
+atlas = SubResource("LitAtlas")
 region = Rect2(263, 263, 256, 256)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_p0c7"]
-atlas = ExtResource("1_atlas00")
+atlas = SubResource("LitAtlas")
 region = Rect2(523, 263, 256, 256)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_p0c8"]
-atlas = ExtResource("1_atlas00")
+atlas = SubResource("LitAtlas")
 region = Rect2(783, 263, 256, 256)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_p0c9"]
-atlas = ExtResource("1_atlas00")
+atlas = SubResource("LitAtlas")
 region = Rect2(1043, 263, 256, 256)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_p0c10"]
-atlas = ExtResource("1_atlas00")
+atlas = SubResource("LitAtlas")
 region = Rect2(3, 523, 256, 256)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_p0c11"]
-atlas = ExtResource("1_atlas00")
+atlas = SubResource("LitAtlas")
 region = Rect2(263, 523, 256, 256)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_p0c12"]
-atlas = ExtResource("1_atlas00")
+atlas = SubResource("LitAtlas")
 region = Rect2(523, 523, 256, 256)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_p0c13"]
-atlas = ExtResource("1_atlas00")
+atlas = SubResource("LitAtlas")
 region = Rect2(783, 523, 256, 256)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_p0c14"]
-atlas = ExtResource("1_atlas00")
+atlas = SubResource("LitAtlas")
 region = Rect2(1043, 523, 256, 256)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_p0c15"]
-atlas = ExtResource("1_atlas00")
+atlas = SubResource("LitAtlas")
 region = Rect2(3, 783, 256, 256)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_p0c16"]
-atlas = ExtResource("1_atlas00")
+atlas = SubResource("LitAtlas")
 region = Rect2(263, 783, 256, 256)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_p0c17"]
-atlas = ExtResource("1_atlas00")
+atlas = SubResource("LitAtlas")
 region = Rect2(523, 783, 256, 256)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_p0c18"]
-atlas = ExtResource("1_atlas00")
+atlas = SubResource("LitAtlas")
 region = Rect2(783, 783, 256, 256)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_p0c19"]
-atlas = ExtResource("1_atlas00")
+atlas = SubResource("LitAtlas")
 region = Rect2(1043, 783, 256, 256)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_p0c20"]
-atlas = ExtResource("1_atlas00")
+atlas = SubResource("LitAtlas")
 region = Rect2(3, 1043, 256, 256)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_p0c21"]
-atlas = ExtResource("1_atlas00")
+atlas = SubResource("LitAtlas")
 region = Rect2(263, 1043, 256, 256)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_p0c22"]
-atlas = ExtResource("1_atlas00")
+atlas = SubResource("LitAtlas")
 region = Rect2(523, 1043, 256, 256)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_p0c23"]
-atlas = ExtResource("1_atlas00")
+atlas = SubResource("LitAtlas")
 region = Rect2(783, 1043, 256, 256)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_p0c24"]
-atlas = ExtResource("1_atlas00")
+atlas = SubResource("LitAtlas")
 region = Rect2(1043, 1043, 256, 256)
 filter_clip = true
 

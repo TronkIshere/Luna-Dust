@@ -20,10 +20,10 @@ const PARTY_COLORS := {
 ## GDD light bands: one light for the whole area sets its mood. Ambient tint, area light color, energy, flicker.
 ## Bright and dim burn warm like torchlight in a cold dungeon; dark and pitch turn ghost blue.
 const LIGHT_BANDS := {
-	"bright": [Color(0.8, 0.84, 0.96), Color(1.0, 0.74, 0.42), 0.85, 0.07],
-	"dim": [Color(0.56, 0.62, 0.8), Color(1.0, 0.64, 0.32), 1.15, 0.08],
-	"dark": [Color(0.34, 0.41, 0.63), Color(0.45, 0.66, 1.0), 1.3, 0.04],
-	"pitch": [Color(0.2, 0.25, 0.45), Color(0.38, 0.55, 1.0), 1.5, 0.03],
+	"bright": [Color(0.8, 0.84, 0.96), "lamp", 0.85, 0.07],
+	"dim": [Color(0.56, 0.62, 0.8), "lamp", 1.15, 0.08],
+	"dark": [Color(0.34, 0.41, 0.63), "moon", 1.30, 0.04],
+	"pitch": [Color(0.2, 0.25, 0.45), "moon", 1.50, 0.03],
 }
 
 var _entries: Dictionary = {}
@@ -36,6 +36,7 @@ var _ruins_stage := ""
 
 var _ambient: CanvasModulate
 var _area: PointLight2D
+var _crystal: PointLight2D
 var _area_energy := 0.0
 var _flicker := 0.0
 var _clock := 0.0
@@ -54,14 +55,21 @@ func set_lighting(light: int, brightness: float) -> void:
 	if _ambient == null:
 		_ambient = CanvasModulate.new()
 		add_child(_ambient)
-		_area = _make_light(Vector2(320, ROW_Y - 20.0), 5.2)
+		_area = _make_light(Vector2(278, ROW_Y - 71.0), 380.0, self, true)
+		_crystal = _make_light(Vector2(482, ROW_Y - 28.0), 240.0, self, true)
+		_crystal.color = SceneLighting.source_colour("crystal")
 	var band: Array = LIGHT_BANDS[light_band(light)]
-	var tint: Color = band[0]
-	_ambient.color = Color(tint.r * brightness, tint.g * brightness, tint.b * brightness)
-	_area.color = band[1]
+	var region := SceneLighting.region(_ruins_stage)
+	_ambient.color = SceneLighting.ambient(band[0], region, brightness)
+	_area.color = SceneLighting.source_colour(band[1])
+	_area.enabled = SceneLighting.enabled
 	_area_energy = float(band[2]) * brightness
 	_flicker = band[3]
-	_area.position.y = ROW_Y - 20.0 + (RUINS_ROW_OFFSET if not _ruins_stage.is_empty() else 0.0)
+	_area.energy = _area_energy
+	_area.position.y = ROW_Y - 71.0 + (RUINS_ROW_OFFSET if not _ruins_stage.is_empty() else 0.0)
+	_crystal.visible = region == "tidecaves"
+	_crystal.enabled = SceneLighting.enabled
+	_crystal.energy = 0.55 * brightness
 
 
 func set_ruins_stage(id: String) -> void:
@@ -93,25 +101,13 @@ func _process(delta: float) -> void:
 	if _area == null:
 		return
 	_clock += delta
-	# Light never holds steady: two out-of-phase waves keep the flicker from looking mechanical.
-	_area.energy = _area_energy * (1.0 + _flicker * sin(_clock * 9.0) + _flicker * 0.6 * sin(_clock * 23.7))
+	_area.energy = SceneLighting.energy(_area_energy, _flicker, _clock)
 
 
-func _make_light(at: Vector2, scale: float, parent: Node2D = null) -> PointLight2D:
-	var gradient := Gradient.new()
-	gradient.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 0)])
-	var texture := GradientTexture2D.new()
-	texture.gradient = gradient
-	texture.fill = GradientTexture2D.FILL_RADIAL
-	texture.fill_from = Vector2(0.5, 0.5)
-	texture.fill_to = Vector2(1.0, 0.5)
-	texture.width = 128
-	texture.height = 128
+func _make_light(at: Vector2, diameter: float, parent: Node2D, casts_shadows := false) -> PointLight2D:
 	var light := PointLight2D.new()
-	light.texture = texture
-	light.texture_scale = scale
-	light.position = at
-	(parent if parent != null else self).add_child(light)
+	SceneLighting.configure_point(light, at, diameter, casts_shadows)
+	parent.add_child(light)
 	return light
 
 
@@ -253,7 +249,7 @@ func _make_entry(fighter: Dictionary) -> Dictionary:
 	if fighter["side"] == "enemy" and art != null:
 		var emission := PlaceholderArt.enemy_emission(art_id(fighter))
 		if not emission.is_empty():
-			var light := _make_light(Vector2(0, -9), 0.5, anchor)
+			var light := _make_light(Vector2(0, -9), 64.0, anchor)
 			light.color = Color(emission)
 			light.energy = 0.32
 	var name_tag := _label(anchor, 10)
@@ -298,6 +294,8 @@ func _update_entry(entry: Dictionary) -> void:
 		sprite.set_meta(&"arena_silhouette", true)
 	else:
 		sprite.scale = Vector2.ONE * slot_scale
+	var idle_texture := sprite.sprite_frames.get_frame_texture(&"idle", 0)
+	SceneLighting.actor_shadow(sprite, null if sprite.sprite_frames == CharacterArt.AWAKENED_COMBAT else idle_texture)
 	if fighter["side"] == "enemy":
 		if sprite.sprite_frames.has_animation(&"idle_phase_2"):
 			var lower_phase := int(fighter["hp"]) * 2 <= int(fighter["max_hp"])

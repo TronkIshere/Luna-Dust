@@ -12,6 +12,7 @@ const FOE_SPEED := 64.0
 const STRIKE_REACH := 28.0
 const CAUGHT_REACH := 13.0
 const RUN_SPEED := 123.0
+const LANTERN_DIAMETER := 192.0
 const LAYOUT_PATH := "res://assets/maps/slice_rooms.json"
 const PROJECTION := preload("res://src/exploration/exploration_projection.gd")
 const FOG_SHADER := preload("res://src/exploration/room_fog.gdshader")
@@ -71,10 +72,21 @@ var _legacy_tiles: TileSet
 var _authored_maps: Dictionary[String, Node2D] = {}
 var _painted_id := ""
 var _geometry: Dictionary = {}
+var _occluders := Node2D.new()
+var _crystal := PointLight2D.new()
 
 
 func _ready() -> void:
 	_legacy_frames = sprite.sprite_frames
+	_occluders.name = "RoomOccluders"
+	add_child(_occluders)
+	SceneLighting.configure_point(lantern, Vector2(0, -14), LANTERN_DIAMETER, true)
+	lantern.color = SceneLighting.source_colour("lamp")
+	SceneLighting.configure_point(_crystal, Vector2.ZERO, 176.0, true)
+	_crystal.color = SceneLighting.source_colour("crystal")
+	_crystal.hide()
+	add_child(_crystal)
+	SceneLighting.actor_shadow(sprite, _legacy_frames.get_frame_texture(&"idle", 0))
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(LAYOUT_PATH))
 	if parsed is Dictionary:
 		_layouts = parsed
@@ -178,6 +190,8 @@ func _present_expedition(room_id: String, exits: Array, data: Dictionary) -> Err
 			CharacterArt.map_extent() * scale_multiplier, 0.0)
 	if engaged and not _foe_alert:
 		_foe.play(&"idle")
+	if engaged:
+		SceneLighting.actor_shadow(_foe, frames.get_frame_texture(&"idle", 0))
 	_room_id = room_id
 	_template = data["room_template"]
 	_light_band = data["light_band"]
@@ -244,6 +258,8 @@ func reset_room() -> void:
 	_last_door = ""
 	_exited = ""
 	_foe.hide()
+	_crystal.hide()
+	_clear_occluders()
 	_show_room_art("", [])
 	_available.clear()
 	_pending = false
@@ -262,6 +278,8 @@ func set_map_character(unit_id: String) -> void:
 	sprite.scale = Vector2.ONE * CharacterArt.MAP_SCALE if _approved_map else Vector2.ONE
 	sprite.offset = Vector2(0, -26) if _approved_map else Vector2(0, -18)
 	_idle_player()
+	var rest := selected.get_frame_texture(&"walk_S" if _approved_map else &"idle", 0)
+	SceneLighting.actor_shadow(sprite, null if selected == CharacterArt.AWAKENED_MAP else rest)
 
 
 func _idle_player() -> void:
@@ -378,6 +396,37 @@ func _repaint() -> void:
 			var step: Vector2i = INWARD[exit]
 			var wall := Vector2i(cell[0], cell[1]) - step
 			tiles.set_cell(wall, 0, RuinsArt.tile_coords(11), RuinsArt.door_transform(exit))
+	_update_occluders()
+
+
+func _clear_occluders() -> void:
+	for child in _occluders.get_children():
+		_occluders.remove_child(child)
+		child.queue_free()
+
+
+func _update_occluders() -> void:
+	_clear_occluders()
+	if _hall_art.visible or not _geometry.is_empty():
+		var blocks: Array = HALL_BLOCKS if _hall_art.visible else _geometry["blocks"]
+		for block: Rect2 in blocks:
+			_occluders.add_child(SceneLighting.occluder(block))
+		return
+	var openings: Array[Vector2i] = []
+	for exit: String in _doors:
+		var cell: Array = _doors[exit]
+		openings.append(Vector2i(cell[0], cell[1]) - Vector2i(INWARD[exit]))
+	for row in range(_rows.size()):
+		var line: String = _rows[row]
+		var start := -1
+		for column in range(line.length() + 1):
+			var tile := line[column] if column < line.length() else "."
+			if tile in ["#", "O"] and not Vector2i(column, row) in openings:
+				if start < 0:
+					start = column
+			elif start >= 0:
+				_occluders.add_child(SceneLighting.occluder(Rect2(start * TILE, row * TILE, (column - start) * TILE, TILE)))
+				start = -1
 
 
 func _can_walk(at: Vector2) -> bool:
@@ -467,20 +516,26 @@ func _update_camera() -> void:
 
 
 func _update_light() -> void:
+	var region := SceneLighting.region(_template if not _template.is_empty() else _room_id)
+	lantern.enabled = SceneLighting.enabled
+	_crystal.enabled = SceneLighting.enabled
+	_crystal.visible = region == "tidecaves" and not _rows.is_empty()
+	if _crystal.visible:
+		_crystal.position = Vector2((_rows[0] as String).length() * TILE - 48, 66)
+		_crystal.energy = 0.48 * _brightness
 	if not _light_band.is_empty():
 		var profile: Vector4 = LIGHT_PROFILES[_light_band]
-		var lit := profile.x * _brightness
-		ambient.color = Color(lit, lit, lit + 0.07 * _brightness)
+		ambient.color = SceneLighting.ambient(Color(profile.x, profile.x, profile.x + 0.07), region, _brightness)
 		lantern.energy = profile.y * _brightness
-		lantern.texture_scale = clampf(profile.z / 96.0, 0.55, 1.45)
+		lantern.texture_scale = LANTERN_DIAMETER / lantern.texture.get_width() * clampf(profile.z / 96.0, 0.55, 1.45)
 		_fog_material.set_shader_parameter("radius", profile.z)
 		_fog_material.set_shader_parameter("opacity", profile.w / _brightness)
-		fog.show()
+		fog.visible = SceneLighting.enabled
 		return
 	var floor_light := 0.36 if _dark else 0.52
-	ambient.color = Color(floor_light, floor_light, minf(1.0, floor_light + 0.06)) * Color(_brightness, _brightness, _brightness, 1.0)
+	ambient.color = SceneLighting.ambient(Color(floor_light, floor_light, floor_light + 0.06), region, _brightness)
 	lantern.energy = (0.72 if _dark else 0.52) * _brightness
-	lantern.texture_scale = 1.0
+	lantern.texture_scale = LANTERN_DIAMETER / lantern.texture.get_width()
 
 
 func _tile_center(cell: Array) -> Vector2:
