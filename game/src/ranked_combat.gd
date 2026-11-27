@@ -817,8 +817,13 @@ func _present_sanctuary(response: Dictionary) -> bool:
 	var heading := tr("ui.sanctuary.heading") % [int(view["week"]), int(view["dust"]),
 		memorials.size(), view["roster"].size(), int(view.get("roster_limit", view["roster"].size()))]
 	_sanctuary.present_company(heading, lines)
+	var routes: Array[Dictionary] = []
+	for id: String in view.get("routes", []):
+		var name_key := "canto1:enemy." + id.trim_prefix("canto1:") + ".name"
+		var title := tr("ui.sanctuary.route_prototype") if id == "expedition" else tr("ui.sanctuary.route_canto") % tr(name_key)
+		routes.append({"id": id, "label": title})
 	var hub := {"recruits": recruits, "dismiss": dismiss, "recovery": recovery, "shop": [], "roster": ready,
-		"supplies": [], "tiers": tiers}
+		"supplies": [], "tiers": tiers, "routes": routes}
 	if view.get("modifier") is Dictionary:  # the modifier the next Embark pins (#111)
 		hub["risk"] = tr("ui.sanctuary.world_modifier") % int(view["modifier"]["light_decay_per_move"])
 	if _sanctuary.present_hub(hub) != OK or _sanctuary.present_memorial(memorials) != OK:
@@ -882,7 +887,7 @@ func _embark(action: Dictionary) -> void:
 	_session_id = "expedition-" + Crypto.new().generate_random_bytes(12).hex_encode()
 	_revision = 0
 	_view.clear()
-	await _command({"type": "start_run", "scenario_id": "expedition", "party_ids": ids,
+	await _command({"type": "start_run", "scenario_id": action.get("scenario_id", "expedition"), "party_ids": ids,
 		"tier": action.get("tier", "easy")})
 	if _view.is_empty():
 		if _shared != null:

@@ -1106,6 +1106,18 @@
    "w": 150,
    "lines": 1
   },
+  "ui.sanctuary.route": {
+   "w": 54,
+   "lines": 1
+  },
+  "ui.sanctuary.route_prototype": {
+   "w": 215,
+   "lines": 1
+  },
+  "ui.sanctuary.route_canto": {
+   "w": 215,
+   "lines": 1
+  },
   "ui.sanctuary.difficulty": {
    "w": 90,
    "lines": 1

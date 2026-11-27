@@ -1,49 +1,565 @@
 {
  "format": "luna-dust-enemy-art-v1",
- "note": "PLACEHOLDER (D-50, #295): every enemy uses enemy_combat.png and enemy_map.png, every boss boss_combat.png with phase_tint in phase 2 (HP <= 50 %); replaced by #329. IDs are the provisional spec-first roster until #288 reconciles them with the pack.",
+ "note": "Owner-approved Phase 6.5 overworld and combat enemy atlases.",
  "phase_tint": "#9A6FB5",
  "enemies": {
   "canto1:repeater": {
-   "kind": "enemy"
+   "kind": "enemy",
+   "map_atlas": "repeater_overworld.png",
+   "combat": {
+    "atlas": "enemies/repeater_combat.png",
+    "cell": [
+     128,
+     160
+    ],
+    "animations": {
+     "idle": [
+      0,
+      1
+     ],
+     "ready": [
+      2
+     ],
+     "attack": [
+      2,
+      3,
+      4
+     ],
+     "hit": [
+      5
+     ],
+     "death": [
+      6,
+      7,
+      8
+     ]
+    },
+    "normal": "enemies/repeater_combat_normal.png"
+   }
   },
   "canto1:dust_root": {
-   "kind": "enemy"
+   "kind": "enemy",
+   "map_atlas": "dust_root_overworld.png",
+   "combat": {
+    "atlas": "enemies/dust_root_combat.png",
+    "cell": [
+     128,
+     160
+    ],
+    "animations": {
+     "idle": [
+      0,
+      1
+     ],
+     "ready": [
+      2
+     ],
+     "attack": [
+      2,
+      3,
+      4
+     ],
+     "hit": [
+      5
+     ],
+     "death": [
+      6,
+      7,
+      8
+     ]
+    },
+    "normal": "enemies/dust_root_combat_normal.png"
+   }
   },
   "canto1:lamp_keeper": {
-   "kind": "enemy"
+   "kind": "enemy",
+   "map_atlas": "lamp_keeper_overworld.png",
+   "combat": {
+    "atlas": "enemies/lamp_keeper_combat.png",
+    "cell": [
+     128,
+     160
+    ],
+    "animations": {
+     "idle": [
+      0,
+      1
+     ],
+     "ready": [
+      2
+     ],
+     "attack": [
+      2,
+      3,
+      4
+     ],
+     "hit": [
+      5
+     ],
+     "death": [
+      6,
+      7,
+      8
+     ]
+    },
+    "normal": "enemies/lamp_keeper_combat_normal.png"
+   },
+   "emission": "#D9A441"
   },
   "canto1:crystal_sentinel": {
-   "kind": "enemy"
+   "kind": "enemy",
+   "map_atlas": "crystal_sentinel_overworld.png",
+   "combat": {
+    "atlas": "enemies/crystal_sentinel_combat.png",
+    "cell": [
+     128,
+     160
+    ],
+    "animations": {
+     "idle": [
+      0,
+      1
+     ],
+     "ready": [
+      2
+     ],
+     "attack": [
+      2,
+      3,
+      4
+     ],
+     "hit": [
+      5
+     ],
+     "death": [
+      6,
+      7,
+      8
+     ]
+    },
+    "normal": "enemies/crystal_sentinel_combat_normal.png"
+   },
+   "emission": "#8FC7C4"
   },
   "canto1:ossuary_hound": {
-   "kind": "enemy"
+   "kind": "enemy",
+   "map_atlas": "ossuary_hound_overworld.png",
+   "combat": {
+    "atlas": "enemies/ossuary_hound_combat.png",
+    "cell": [
+     128,
+     160
+    ],
+    "animations": {
+     "idle": [
+      0,
+      1
+     ],
+     "ready": [
+      2
+     ],
+     "attack": [
+      2,
+      3,
+      4
+     ],
+     "hit": [
+      5
+     ],
+     "death": [
+      6,
+      7,
+      8
+     ]
+    },
+    "normal": "enemies/ossuary_hound_combat_normal.png"
+   }
   },
   "canto1:root_mother": {
-   "kind": "boss"
+   "kind": "boss",
+   "map_atlas": "root_mother_overworld.png",
+   "combat": {
+    "atlas": "enemies/root_mother_combat.png",
+    "cell": [
+     160,
+     208
+    ],
+    "animations": {
+     "idle": [
+      0,
+      1
+     ],
+     "ready": [
+      2,
+      3
+     ],
+     "attack": [
+      4,
+      5,
+      6,
+      7
+     ],
+     "attack_alt": [
+      8,
+      9,
+      10,
+      11
+     ],
+     "hit": [
+      10,
+      11
+     ],
+     "idle_phase_2": [
+      15
+     ],
+     "phase_change": [
+      12,
+      13,
+      14,
+      15
+     ],
+     "death": [
+      16,
+      17,
+      18,
+      19
+     ]
+    },
+    "normal": "enemies/root_mother_combat_normal.png"
+   },
+   "emission": "#9A6FB5"
   },
   "canto1:moonwatch_beast": {
-   "kind": "boss"
+   "kind": "boss",
+   "map_atlas": "moonwatch_beast_overworld.png",
+   "combat": {
+    "atlas": "enemies/moonwatch_beast_combat.png",
+    "cell": [
+     160,
+     208
+    ],
+    "animations": {
+     "idle": [
+      0,
+      1
+     ],
+     "ready": [
+      2,
+      3
+     ],
+     "attack": [
+      4,
+      5,
+      6,
+      7
+     ],
+     "attack_alt": [
+      8,
+      9,
+      10,
+      11
+     ],
+     "hit": [
+      10,
+      11
+     ],
+     "idle_phase_2": [
+      15
+     ],
+     "phase_change": [
+      12,
+      13,
+      14,
+      15
+     ],
+     "death": [
+      16,
+      17,
+      18,
+      19
+     ]
+    },
+    "normal": "enemies/moonwatch_beast_combat_normal.png"
+   }
   },
   "canto1:tide_eye": {
-   "kind": "enemy"
+   "kind": "enemy",
+   "map_atlas": "tide_eye_overworld.png",
+   "combat": {
+    "atlas": "enemies/tide_eye_combat.png",
+    "cell": [
+     128,
+     160
+    ],
+    "animations": {
+     "idle": [
+      0,
+      1
+     ],
+     "ready": [
+      2
+     ],
+     "attack": [
+      2,
+      3,
+      4
+     ],
+     "hit": [
+      5
+     ],
+     "death": [
+      6,
+      7,
+      8
+     ]
+    },
+    "normal": "enemies/tide_eye_combat_normal.png"
+   },
+   "emission": "#8FC7C4"
   },
   "canto1:maddened_merfolk": {
-   "kind": "enemy"
+   "kind": "enemy",
+   "map_atlas": "maddened_merfolk_overworld.png",
+   "combat": {
+    "atlas": "enemies/maddened_merfolk_combat.png",
+    "cell": [
+     128,
+     160
+    ],
+    "animations": {
+     "idle": [
+      0,
+      1
+     ],
+     "ready": [
+      2
+     ],
+     "attack": [
+      2,
+      3,
+      4
+     ],
+     "hit": [
+      5
+     ],
+     "death": [
+      6,
+      7,
+      8
+     ]
+    },
+    "normal": "enemies/maddened_merfolk_combat_normal.png"
+   }
   },
   "canto1:shellback": {
-   "kind": "enemy"
+   "kind": "enemy",
+   "map_atlas": "shellback_overworld.png",
+   "combat": {
+    "atlas": "enemies/shellback_combat.png",
+    "cell": [
+     128,
+     160
+    ],
+    "animations": {
+     "idle": [
+      0,
+      1
+     ],
+     "ready": [
+      2
+     ],
+     "attack": [
+      2,
+      3,
+      4
+     ],
+     "hit": [
+      5
+     ],
+     "death": [
+      6,
+      7,
+      8
+     ]
+    },
+    "normal": "enemies/shellback_combat_normal.png"
+   }
   },
   "canto1:tide_caller": {
-   "kind": "enemy"
+   "kind": "enemy",
+   "map_atlas": "tide_caller_overworld.png",
+   "combat": {
+    "atlas": "enemies/tide_caller_combat.png",
+    "cell": [
+     128,
+     160
+    ],
+    "animations": {
+     "idle": [
+      0,
+      1
+     ],
+     "ready": [
+      2
+     ],
+     "attack": [
+      2,
+      3,
+      4
+     ],
+     "hit": [
+      5
+     ],
+     "death": [
+      6,
+      7,
+      8
+     ]
+    },
+    "normal": "enemies/tide_caller_combat_normal.png"
+   }
   },
   "canto1:dust_drowned_miner": {
-   "kind": "enemy"
+   "kind": "enemy",
+   "map_atlas": "dust_drowned_miner_overworld.png",
+   "combat": {
+    "atlas": "enemies/dust_drowned_miner_combat.png",
+    "cell": [
+     128,
+     160
+    ],
+    "animations": {
+     "idle": [
+      0,
+      1
+     ],
+     "ready": [
+      2
+     ],
+     "attack": [
+      2,
+      3,
+      4
+     ],
+     "hit": [
+      5
+     ],
+     "death": [
+      6,
+      7,
+      8
+     ]
+    },
+    "normal": "enemies/dust_drowned_miner_combat_normal.png"
+   }
   },
   "canto1:tide_eye_matriarch": {
-   "kind": "boss"
+   "kind": "boss",
+   "map_atlas": "tide_eye_matriarch_overworld.png",
+   "combat": {
+    "atlas": "enemies/tide_eye_matriarch_combat.png",
+    "cell": [
+     160,
+     208
+    ],
+    "animations": {
+     "idle": [
+      0,
+      1
+     ],
+     "ready": [
+      2,
+      3
+     ],
+     "attack": [
+      4,
+      5,
+      6,
+      7
+     ],
+     "attack_alt": [
+      8,
+      9,
+      10,
+      11
+     ],
+     "hit": [
+      10,
+      11
+     ],
+     "idle_phase_2": [
+      15
+     ],
+     "phase_change": [
+      12,
+      13,
+      14,
+      15
+     ],
+     "death": [
+      16,
+      17,
+      18,
+      19
+     ]
+    },
+    "normal": "enemies/tide_eye_matriarch_combat_normal.png"
+   },
+   "emission": "#8FC7C4"
   },
   "canto1:tidewarden": {
-   "kind": "boss"
+   "kind": "boss",
+   "map_atlas": "tidewarden_overworld.png",
+   "combat": {
+    "atlas": "enemies/tidewarden_combat.png",
+    "cell": [
+     160,
+     208
+    ],
+    "animations": {
+     "idle": [
+      0,
+      1
+     ],
+     "ready": [
+      2,
+      3
+     ],
+     "attack": [
+      4,
+      5,
+      6,
+      7
+     ],
+     "attack_alt": [
+      8,
+      9,
+      10,
+      11
+     ],
+     "hit": [
+      10,
+      11
+     ],
+     "idle_phase_2": [
+      15
+     ],
+     "phase_change": [
+      12,
+      13,
+      14,
+      15
+     ],
+     "death": [
+      16,
+      17,
+      18,
+      19
+     ]
+    },
+    "normal": "enemies/tidewarden_combat_normal.png"
+   },
+   "emission": "#5E8F8C"
   }
  }
 }

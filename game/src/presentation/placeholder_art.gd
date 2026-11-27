@@ -7,6 +7,8 @@ const SKILL_MAP := "res://assets/art/skills/skill_art.json"
 const SKILL_ICONS := "res://assets/art/skills/skill_icons.png"
 const ENEMY_MAP := "res://assets/art/enemies/enemy_art.json"
 const ENEMY_ART := "res://assets/art/enemies/"
+const PHASE65_ART := "res://assets/art/phase65/"
+const ENEMY_OVERWORLD := PHASE65_ART + "enemies/"
 const ITEM_MAP := "res://assets/art/items/item_art.json"
 const ITEM_ICONS := "res://assets/art/items/item_icons.png"
 const KIT_SHEETS := "res://assets/art/environment/tiles/"
@@ -50,15 +52,32 @@ static func enemy_ids() -> Array:
 	return _map(ENEMY_MAP).get("enemies", {}).keys()
 
 
+static func enemy_id(id: String) -> String:
+	var unit := id.trim_prefix("foe_").trim_prefix("canto1:")
+	var suffix := unit.get_slice("_", unit.get_slice_count("_") - 1)
+	if suffix.is_valid_int():
+		unit = unit.trim_suffix("_" + suffix)
+	return "canto1:" + unit
+
+
 static func is_boss(id: String) -> bool:
-	return _entry(ENEMY_MAP, "enemies", id).get("kind") == "boss"
+	return _entry(ENEMY_MAP, "enemies", enemy_id(id)).get("kind") == "boss"
 
 
-## The shared enemy or boss frames (combat) or the shared visible foe (map), or null for an unmapped ID.
-## Bosses have no map sprite: the encounter is fixed, so the map falls back to the enemy foe.
+static func enemy_emission(id: String) -> String:
+	return _entry(ENEMY_MAP, "enemies", enemy_id(id)).get("emission", "")
+
+
+## The authority's foe type resolves the same creature in both views.
 static func enemy_frames(id: String, combat: bool) -> SpriteFrames:
-	if _entry(ENEMY_MAP, "enemies", id).is_empty():
+	id = enemy_id(id)
+	var entry := _entry(ENEMY_MAP, "enemies", id)
+	if entry.is_empty():
 		return null
+	if combat and entry.has("combat"):
+		return _enemy_combat(id, entry["combat"])
+	if not combat and entry.has("map_atlas"):
+		return _enemy_overworld(id, entry["map_atlas"], entry["kind"] == "boss")
 	var key := ("boss_combat" if is_boss(id) else "enemy_combat") if combat else "enemy_map"
 	if not _frames.has(key):
 		var size := Vector2i(160, 208) if key == "boss_combat" else Vector2i(80, 160) if combat else Vector2i(32, 48)
@@ -68,6 +87,41 @@ static func enemy_frames(id: String, combat: bool) -> SpriteFrames:
 				for direction in ["up", "right", "down", "left"]:
 					anims["%s_%s" % [verb, direction]] = [0, 2]
 		_frames[key] = _sprite_frames(load(ENEMY_ART + key + ".png"), size, anims)
+	return _frames[key]
+
+
+static func _enemy_combat(id: String, row: Dictionary) -> SpriteFrames:
+	var key := "combat:" + id
+	if not _frames.has(key):
+		var diffuse := load(PHASE65_ART + row["atlas"]) as Texture2D
+		if diffuse == null:
+			return null
+		var material := CanvasTexture.new()
+		material.diffuse_texture = diffuse
+		material.normal_texture = load(PHASE65_ART + row["normal"]) as Texture2D
+		var size := Vector2i(int(row["cell"][0]), int(row["cell"][1]))
+		var frames := _sprite_frames(material, size, row["animations"])
+		if frames.has_animation(&"idle_phase_2"):
+			frames.set_animation_loop(&"idle_phase_2", true)
+		_frames[key] = frames
+	return _frames[key]
+
+
+static func _enemy_overworld(id: String, filename: String, boss: bool) -> SpriteFrames:
+	var key := "overworld:" + id
+	if not _frames.has(key):
+		var texture := load(ENEMY_OVERWORLD + filename) as Texture2D
+		if texture == null:
+			return null
+		var clips := {"idle": [0]}
+		if boss:
+			clips.merge({"walk_S": [0, 1, 2, 3], "walk_E": [4, 5, 6, 7],
+				"walk_N": [8, 9, 10, 11], "walk_W": [12, 13, 14, 15]})
+		var frames := _sprite_frames(texture, Vector2i(32, 48), clips)
+		if boss:
+			for clip: StringName in [&"walk_S", &"walk_E", &"walk_N", &"walk_W"]:
+				frames.set_animation_speed(clip, 5.0)
+		_frames[key] = frames
 	return _frames[key]
 
 
@@ -155,6 +209,7 @@ static func _cell(sheet: Texture2D, index: int, size: Vector2i) -> Texture2D:
 	var atlas := AtlasTexture.new()
 	atlas.atlas = sheet
 	atlas.region = Rect2(index * size.x, 0, size.x, size.y)
+	atlas.filter_clip = true
 	return atlas
 
 

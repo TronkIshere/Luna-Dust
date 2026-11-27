@@ -77,7 +77,7 @@ public final class RuntimeServer {
                 var expeditions = new ExpeditionSessions(ExpeditionContent.load(root, rankedContent), ranked, rankedWire,
                         () -> WorldModifier.load(modifier), seeds, RuntimeServer::writeTrace,
                         new LocalSettlement(System.getenv("LUNADUST_TEST_TRACE") == null
-                                ? ready.resolveSibling("settlements-v1.json") : null));
+                                ? ready.resolveSibling("settlements-v1.json") : null), CantoExpeditions.load(root));
                 String expeditionPath = "/" + token + "/expedition";
                 server.createContext(expeditionPath,
                         exchange -> command(exchange, expeditionPath, rankedWire, expeditions::reply));
