@@ -6,16 +6,16 @@ P1 covers combat readability, prologue, accessibility and essential UI. P2 cover
 
 | ID | Sound | Priority | Producer | Licence or source requirement | Status |
 |---|---|---|---|---|---|
-| A01 | Sea waves under the cliff (Z0, Lore XVII scene 1) | P1 | Audio team, library curation | CC0 or CC BY; source pending | Pending |
-| A02 | Coastal wind | P3 | Audio team, library curation | CC0 or CC BY; source pending | Pending |
-| A03 | Ruins: dripping, stone echo | P3 | Audio team, library curation | CC0 or CC BY; source pending | Pending |
-| A04 | Dying campfire (Z1a) | P3 | Audio team, library curation | CC0 or CC BY; source pending | Pending |
-| A05 | Tidecaves water and tide surge (low and high) | P3 | Audio team, library curation | CC0 or CC BY; source pending | Pending |
-| A06 | Poor-quarter murmur | P3 | Audio team, library curation | CC0 or CC BY; source pending | Pending |
-| A07 | Guild hall: creaks, wind through the broken window | P3 | Audio team, library curation | CC0 or CC BY; source pending | Pending |
-| A08 | Teal dust-fire hum (guild fireplace) | P3 | Audio team, library curation | CC0 or CC BY; source pending | Pending |
-| A09 | Luna Dust shard hum near crystals | P3 | Audio team, library curation | CC0 or CC BY; source pending | Pending |
-| A10 | Pitch-darkness bed (near silence, distant movement) | P3 | Audio team, library curation | CC0 or CC BY; source pending | Pending |
+| A01 | Sea waves under the cliff (Z0, Lore XVII scene 1) | P1 | jasinski, submitted by qubodup | CC0 1.0 | Single wave source staged. Arrangement and listening review pending |
+| A02 | Coastal wind | P3 | Jonathan Shaw (InspectorJ), loop edit by AntumDeluge | CC BY 3.0 | Original Ogg loop staged. Listening review pending |
+| A03 | Ruins: dripping, stone echo | P3 | JaggedStone | CC0 1.0 | Original Ogg loop staged. Listening review pending |
+| A04 | Dying campfire (Z1a) | P3 | PagDev | CC0 1.0 | Library sources staged. Arrangement and listening review pending |
+| A05 | Tidecaves water and tide surge (low and high) | P3 | RandomMind / transitking, excerpts submitted by qubodup | CC0 1.0 | Library sources staged. Arrangement and listening review pending |
+| A06 | Poor-quarter murmur | P3 | lottebelice | CC BY 3.0 | Library sources staged. Arrangement and listening review pending |
+| A07 | Guild hall: creaks, wind through the broken window | P3 | Department64, cleanup and normalization by AntumDeluge | CC0 1.0 | Library sources staged. Arrangement and listening review pending |
+| A08 | Teal dust-fire hum (guild fireplace) | P3 | Tozan | CC0 1.0 | Library sources staged. Arrangement and listening review pending |
+| A09 | Luna Dust shard hum near crystals | P3 | zeroisnotnull | CC0 1.0 | Library sources staged. Arrangement and listening review pending |
+| A10 | Pitch-darkness bed (near silence, distant movement) | P3 | epb9000 | CC0 1.0 | Library sources staged. Arrangement and listening review pending |
 | C01 | Intent cues, one per intent type (melee, heavy, ranged, debuff, stress, heal or buff, displacement, guard or taunt, summon) | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered and structurally verified; listening review pending |
 | C02 | Light hit | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered and structurally verified; listening review pending |
 | C03 | Heavy hit | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered and structurally verified; listening review pending |
@@ -33,75 +33,75 @@ P1 covers combat readability, prologue, accessibility and essential UI. P2 cover
 | C15 | Death fall | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered and structurally verified; listening review pending |
 | C16 | Deathblow check | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered and structurally verified; listening review pending |
 | C17 | Close-up whoosh and impact | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered and structurally verified; listening review pending |
-| E01 | Footsteps on stone, wet stone, wood and dirt, walk and run (8) | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| E02 | Armour clank while running (the Awakened's loose plate, Lore XVII scene 4) | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| E03 | Item pickup | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| E04 | Dust pickup chime | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| E05 | Chest open | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| E06 | Chest forced | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| E07 | Door open, locked and broken | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| E08 | Trapdoor glowing open (Z1b) | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| E09 | Curio search | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| E10 | Trap trigger | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| E11 | Lantern refuel | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| E12 | Light state drop | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| E13 | Eating a ration | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| E14 | Camping | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| E15 | Foe spots the party | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| E16 | Foe chase | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| E17 | Striking first | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| E18 | Corpse looting (co-op, D-39) | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| K01 | Awakened ×4 (Standing Cut, Forward Charge, Defensive Stance, Command) | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| K02 | Julian ×4 (Piercing Thrust, Shield Bash, Cover, Rallying Cry) | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| K03 | Alice ×4 (Heal, Prayer, Holy Rod, Cleanse Dust) | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| K04 | Knight ×7 | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| K05 | Rogue ×7 | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| K06 | Barber-Surgeon ×7 | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| K07 | Dustreader ×7 | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| K08 | Priestess ×7 | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| M01 | Title theme (broken moon, slow and hypnotic; loops under the menu) | P3 | Audio team, library curation | CC0 or CC BY; source pending | Pending |
-| M02 | Prologue: cliff and ruins (sparse, wind-led; Lore XVII scenes 1–4) | P1 | Audio team, library curation | CC0 or CC BY; source pending | Pending |
-| M03 | Sanctuary, poor quarter (tired, communal) | P3 | Audio team, library curation | CC0 or CC BY; source pending | Pending |
-| M04 | Guild hall (quiet; teal dust-fire warmth after FLAG_FIRE_LIT) | P3 | Audio team, library curation | CC0 or CC BY; source pending | Pending |
-| M05 | Ancient Ruins exploration, with Bright, Dark and Pitch layers (music may drop out in Pitch) | P3 | Audio team, library curation | CC0 or CC BY; source pending | Pending |
-| M06 | Tidecaves exploration, with a tide layer that swells at high tide | P3 | Audio team, library curation | CC0 or CC BY; source pending | Pending |
-| M07 | Standard combat, with stress-tier layers | P3 | Audio team, library curation | CC0 or CC BY; source pending | Pending |
-| M08 | Ruins boss 1 (Root-Mother), 2 phases | P3 | Audio team, library curation | CC0 or CC BY; source pending | Pending |
-| M09 | Ruins boss 2 (Moonwatch Beast), 2 phases | P3 | Audio team, library curation | CC0 or CC BY; source pending | Pending |
-| M10 | Tidecaves boss 1 (Tide-Eye Matriarch), 2 phases | P3 | Audio team, library curation | CC0 or CC BY; source pending | Pending |
-| M11 | Tidecaves boss 2 (Tidewarden), 2 phases | P3 | Audio team, library curation | CC0 or CC BY; source pending | Pending |
-| M12 | Victory sting | P3 | Audio team, library curation | CC0 or CC BY; source pending | Pending |
-| M13 | Party wipe | P3 | Audio team, library curation | CC0 or CC BY; source pending | Pending |
-| M14 | Adventurer death sting (permanent death) | P3 | Audio team, library curation | CC0 or CC BY; source pending | Pending |
-| M15 | Extraction and settlement | P3 | Audio team, library curation | CC0 or CC BY; source pending | Pending |
-| M16 | Memorial | P3 | Audio team, library curation | CC0 or CC BY; source pending | Pending |
-| M17 | Bounty hunt | P3 | Audio team, library curation | CC0 or CC BY; source pending | Pending |
-| M18 | Credits | P3 | Audio team, library curation | CC0 or CC BY; source pending | Pending |
-| M19 | Ending: the niche under the cliff (quiet; B29) and Sanctuary epilogue (B30) | P3 | Audio team, library curation | CC0 or CC BY; source pending | Pending |
-| N01 | Per ordinary enemy: vocal, attack, hurt and death (10 types in the Canto I enemy pack) | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| N02 | Per boss: roar, signature attack, phase change and death (4 bosses; reuse phase change cue for tell skills) | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| N03 | Maddened Merfolk retreat into the water at 0 HP (not a death cue) | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| N04 | Dust-Drowned Miner *Murmur* (a voice that is not his) | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
+| E01 | Footsteps on stone, wet stone, wood and dirt, walk and run (8) | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered or referenced and structurally verified; listening review pending |
+| E02 | Armour clank while running (the Awakened's loose plate, Lore XVII scene 4) | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered or referenced and structurally verified; listening review pending |
+| E03 | Item pickup | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered or referenced and structurally verified; listening review pending |
+| E04 | Dust pickup chime | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered or referenced and structurally verified; listening review pending |
+| E05 | Chest open | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered or referenced and structurally verified; listening review pending |
+| E06 | Chest forced | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered or referenced and structurally verified; listening review pending |
+| E07 | Door open, locked and broken | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered or referenced and structurally verified; listening review pending |
+| E08 | Trapdoor glowing open (Z1b) | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered or referenced and structurally verified; listening review pending |
+| E09 | Curio search | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered or referenced and structurally verified; listening review pending |
+| E10 | Trap trigger | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered or referenced and structurally verified; listening review pending |
+| E11 | Lantern refuel | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered or referenced and structurally verified; listening review pending |
+| E12 | Light state drop | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered or referenced and structurally verified; listening review pending |
+| E13 | Eating a ration | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered or referenced and structurally verified; listening review pending |
+| E14 | Camping | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered or referenced and structurally verified; listening review pending |
+| E15 | Foe spots the party | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered or referenced and structurally verified; listening review pending |
+| E16 | Foe chase | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered or referenced and structurally verified; listening review pending |
+| E17 | Striking first | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered or referenced and structurally verified; listening review pending |
+| E18 | Corpse looting (co-op, D-39) | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered or referenced and structurally verified; listening review pending |
+| K01 | Awakened ×4 (Standing Cut, Forward Charge, Defensive Stance, Command) | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered or referenced and structurally verified; listening review pending |
+| K02 | Julian ×4 (Piercing Thrust, Shield Bash, Cover, Rallying Cry) | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered or referenced and structurally verified; listening review pending |
+| K03 | Alice ×4 (Heal, Prayer, Holy Rod, Cleanse Dust) | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered or referenced and structurally verified; listening review pending |
+| K04 | Knight ×6 | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered or referenced and structurally verified; listening review pending |
+| K05 | Rogue ×6 | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered or referenced and structurally verified; listening review pending |
+| K06 | Barber-Surgeon ×7 | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered or referenced and structurally verified; listening review pending |
+| K07 | Dustreader ×6 | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered or referenced and structurally verified; listening review pending |
+| K08 | Priestess ×6 | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered or referenced and structurally verified; listening review pending |
+| M01 | Title theme (broken moon, slow and hypnotic; loops under the menu) | P3 | Bubble5297 | CC0 1.0 | Library sources staged. Arrangement and listening review pending |
+| M02 | Prologue: cliff and ruins (sparse, wind-led; Lore XVII scenes 1–4) | P1 | Ruhinre | CC0 1.0 | Original Ogg loop staged. Listening review pending |
+| M03 | Sanctuary, poor quarter (tired, communal) | P3 | cynicmusic | CC0 1.0 | Library sources staged. Arrangement and listening review pending |
+| M04 | Guild hall (quiet; teal dust-fire warmth after FLAG_FIRE_LIT) | P3 | RandomMind | CC0 1.0 | Library sources staged. Arrangement and listening review pending |
+| M05 | Ancient Ruins exploration, with Bright, Dark and Pitch layers (music may drop out in Pitch) | P3 | yd / MintoDog | CC0 1.0 | Library sources staged. Arrangement and listening review pending |
+| M06 | Tidecaves exploration, with a tide layer that swells at high tide | P3 | cynicmusic / isaiah658 | CC0 1.0 | Library sources staged. Arrangement and listening review pending |
+| M07 | Standard combat, with stress-tier layers | P3 | Lisboa | CC BY 3.0 | Library sources staged. Arrangement and listening review pending |
+| M08 | Ruins boss 1 (Root-Mother), 2 phases | P3 | Cleyton Kauffman | CC0 1.0 | Library sources staged. Arrangement and listening review pending |
+| M09 | Ruins boss 2 (Moonwatch Beast), 2 phases | P3 | cynicmusic | CC0 1.0 | Library sources staged. Arrangement and listening review pending |
+| M10 | Tidecaves boss 1 (Tide-Eye Matriarch), 2 phases | P3 | Indieteur | CC0 1.0 | Library sources staged. Arrangement and listening review pending |
+| M11 | Tidecaves boss 2 (Tidewarden), 2 phases | P3 | skrjablin | CC0 1.0 | Library sources staged. Arrangement and listening review pending |
+| M12 | Victory sting | P3 | cynicmusic | CC0 1.0 | Library sources staged. Arrangement and listening review pending |
+| M13 | Party wipe | P3 | Robin Lamb | CC0 1.0 | Library sources staged. Arrangement and listening review pending |
+| M14 | Adventurer death sting (permanent death) | P3 | Robin Lamb | CC0 1.0 | Library sources staged. Arrangement and listening review pending |
+| M15 | Extraction and settlement | P3 | Augmentality (Brandon Morris), submitted by HaelDB | CC0 1.0 | Library sources staged. Arrangement and listening review pending |
+| M16 | Memorial | P3 | beardalaxy | CC0 1.0 | Library sources staged. Arrangement and listening review pending |
+| M17 | Bounty hunt | P3 | Sudocolon | CC0 1.0 | Library sources staged. Arrangement and listening review pending |
+| M18 | Credits | P3 | Cleyton Kauffman | CC0 1.0 | Library sources staged. Arrangement and listening review pending |
+| M19 | Ending: the niche under the cliff (quiet; B29) and Sanctuary epilogue (B30) | P3 | SeKa / KiluaBoy | CC0 1.0 | Library sources staged. Arrangement and listening review pending |
+| N01 | Per ordinary enemy: vocal, attack, hurt and death (10 types in the Canto I enemy pack) | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered or referenced and structurally verified; listening review pending |
+| N02 | Per boss: roar, signature attack, phase change and death (4 bosses; reuse phase change cue for tell skills) | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered or referenced and structurally verified; listening review pending |
+| N03 | Maddened Merfolk retreat into the water at 0 HP (not a death cue) | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered or referenced and structurally verified; listening review pending |
+| N04 | Dust-Drowned Miner *Murmur* (a voice that is not his) | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending spoken performance and listening review |
 | S01 | Last Breath heartbeat layer | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered and structurally verified; listening review pending |
-| S02 | Break (affliction) sting | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| S03 | Clarity sting | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| S04 | Unreliable Interface glitch cue (GDD §8.4) | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| S05 | Dust whisper "Do you remember me?" (prologue T13, Lore q119; whisper texture, subtitled EN/VI) | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| S06 | Remembering armour shard resonance (ITM_007) | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| S07 | Boss phase change | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| S08 | Sealed boss room warning | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| S09 | Extraction warning (co-op) | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| S10 | Bounty posted | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| S11 | Retreat | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| S12 | Fallen-gear window expiring and gear burned (D-39) | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| S13 | Tide gauge rise tick and high-tide surge (Matriarch, B26) | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| S14 | Tidewarden heart state change (Calm, Uneasy, Distressed, Fraying) and the "stilled" ending sting (B28) | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| S15 | Arena objects: lantern oil on the root bed, oculus shutter Bright/Dark toggle, sluice stone drain (B20, B22, B26) | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| S16 | Moonwatch chain cracking link by link (phase-change tell, B22) | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| S17 | Lamp-Keeper light dim when it acts (stage light step down) | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| S18 | Canto II hook: half-read carving in the old script crumbling (B31) | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| S19 | Guild-hall sign naming and teal fire lighting (B15; with U13) | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
-| S20 | Shard voice whisper cue: "Do you still remember me?" (B13, B29) | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending |
+| S02 | Break (affliction) sting | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered or referenced and structurally verified; listening review pending |
+| S03 | Clarity sting | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered or referenced and structurally verified; listening review pending |
+| S04 | Unreliable Interface glitch cue (GDD §8.4) | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered or referenced and structurally verified; listening review pending |
+| S05 | Dust whisper "Do you remember me?" (prologue T13, Lore q119; whisper texture, subtitled EN/VI) | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending spoken performance and listening review |
+| S06 | Remembering armour shard resonance (ITM_007) | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered or referenced and structurally verified; listening review pending |
+| S07 | Boss phase change | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered or referenced and structurally verified; listening review pending |
+| S08 | Sealed boss room warning | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered or referenced and structurally verified; listening review pending |
+| S09 | Extraction warning (co-op) | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered or referenced and structurally verified; listening review pending |
+| S10 | Bounty posted | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered or referenced and structurally verified; listening review pending |
+| S11 | Retreat | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered or referenced and structurally verified; listening review pending |
+| S12 | Fallen-gear window expiring and gear burned (D-39) | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered or referenced and structurally verified; listening review pending |
+| S13 | Tide gauge rise tick and high-tide surge (Matriarch, B26) | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered or referenced and structurally verified; listening review pending |
+| S14 | Tidewarden heart state change (Calm, Uneasy, Distressed, Fraying) and the "stilled" ending sting (B28) | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered or referenced and structurally verified; listening review pending |
+| S15 | Arena objects: lantern oil on the root bed, oculus shutter Bright/Dark toggle, sluice stone drain (B20, B22, B26) | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered or referenced and structurally verified; listening review pending |
+| S16 | Moonwatch chain cracking link by link (phase-change tell, B22) | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered or referenced and structurally verified; listening review pending |
+| S17 | Lamp-Keeper light dim when it acts (stage light step down) | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered or referenced and structurally verified; listening review pending |
+| S18 | Canto II hook: half-read carving in the old script crumbling (B31) | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered or referenced and structurally verified; listening review pending |
+| S19 | Guild-hall sign naming and teal fire lighting (B15; with U13) | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered or referenced and structurally verified; listening review pending |
+| S20 | Shard voice whisper cue: "Do you still remember me?" (B13, B29) | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Pending spoken performance and listening review |
 | U01 | Hover | P2 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered and structurally verified; listening review pending |
 | U02 | Confirm | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered and structurally verified; listening review pending |
 | U03 | Cancel | P1 | Luna Dust, procedural SFX | Original project SFX; no third-party inputs | Candidate WAVs rendered and structurally verified; listening review pending |
@@ -153,6 +153,12 @@ The [combat WAVs](../audio/canto1/combat/) cover C02–C17 plus the S01 heartbea
 
 Regenerate with `python tools/audio/build_intent_cues.py audio/canto1/combat --group combat`.
 
+## Exploration, skills, enemy and special candidates
+
+[Exploration](../audio/canto1/exploration/), [skills](../audio/canto1/skills/), [enemies](../audio/canto1/enemies/) and [special cues](../audio/canto1/special/) add 151 one-shots. [Coverage and QA measurements](../audio/canto1/remaining-sfx-qa.json) map 46 inventory rows to original mono 24 kHz, 16-bit PCM candidates and record hashes, duration, peak and RMS. The 43 skill cues use the exact IDs and primary textures from the [authored skill spec](art/specs/skills.md). The 14 enemy and boss sets use the content roster and the [enemy art spec](art/specs/enemies.md). The Maddened Merfolk retreat cue replaces the death cue for that type. S19 uses the existing guild-name cue and a distinct teal-fire ignition. Eating between rooms reuses the combat eating cue.
+
+Regenerate with `python tools/audio/build_world_cues.py audio/canto1`. The original 64 WAVs stay in their existing groups. The audio play and mix review remains open for all candidates. Runtime event routing belongs to #108. The confirmed public intent channel stays on its coarse category until the skill is visible.
+
 ## Remaining delivery
 
-Resolve the individual skill sound mapping against the 43 IDs in [the skill spec](art/specs/skills.md) and the enemy roster against the 14 IDs in [the enemy spec](art/specs/enemies.md). Verify the source and attribution before adding each library asset. Keep pending items visible until delivered or until a cut is recorded for #116.
+There are 82 procedural rows with candidate audio and source candidates across all 29 A-series ambience and M-series music rows. The [library attribution record](../audio/canto1/library/ATTRIBUTION.md) lists the authors, licenses, sources, hashes, and remaining arrangements for each file. N04, S05 and S20 need spoken performance. Listening review, loop editing, the layered music and ambience mixes, and any approved cuts remain. Record the final disposition of each cue at #116.

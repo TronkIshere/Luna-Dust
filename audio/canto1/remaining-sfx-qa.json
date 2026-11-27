@@ -1,0 +1,1508 @@
+{
+  "format": "luna-dust-canto1-sfx-qa-v1",
+  "inventory": {
+    "E01": [
+      "exploration/e01-dirt-run.wav",
+      "exploration/e01-dirt-walk.wav",
+      "exploration/e01-stone-run.wav",
+      "exploration/e01-stone-walk.wav",
+      "exploration/e01-wet-stone-run.wav",
+      "exploration/e01-wet-stone-walk.wav",
+      "exploration/e01-wood-run.wav",
+      "exploration/e01-wood-walk.wav"
+    ],
+    "E02": [
+      "exploration/e02-running-armour.wav"
+    ],
+    "E03": [
+      "exploration/e03-item-pickup.wav"
+    ],
+    "E04": [
+      "exploration/e04-dust-pickup.wav"
+    ],
+    "E05": [
+      "exploration/e05-chest-open.wav"
+    ],
+    "E06": [
+      "exploration/e06-chest-forced.wav"
+    ],
+    "E07": [
+      "exploration/e07-door-broken.wav",
+      "exploration/e07-door-locked.wav",
+      "exploration/e07-door-open.wav"
+    ],
+    "E08": [
+      "exploration/e08-glowing-trapdoor.wav"
+    ],
+    "E09": [
+      "exploration/e09-curio-search.wav"
+    ],
+    "E10": [
+      "exploration/e10-trap-trigger.wav"
+    ],
+    "E11": [
+      "exploration/e11-lantern-refuel.wav"
+    ],
+    "E12": [
+      "exploration/e12-light-drop.wav"
+    ],
+    "E13": [
+      "combat/c14-eat.wav"
+    ],
+    "E14": [
+      "exploration/e14-camp-setup.wav"
+    ],
+    "E15": [
+      "exploration/e15-party-spotted.wav"
+    ],
+    "E16": [
+      "exploration/e16-foe-chase.wav"
+    ],
+    "E17": [
+      "exploration/e17-first-strike.wav"
+    ],
+    "E18": [
+      "exploration/e18-corpse-looting.wav"
+    ],
+    "K01": [
+      "skills/awakened-command.wav",
+      "skills/awakened-defensive-stance.wav",
+      "skills/awakened-forward-charge.wav",
+      "skills/awakened-standing-cut.wav"
+    ],
+    "K02": [
+      "skills/julian-cover.wav",
+      "skills/julian-piercing-thrust.wav",
+      "skills/julian-rallying-call.wav",
+      "skills/julian-shield-bash.wav"
+    ],
+    "K03": [
+      "skills/alice-cleanse-dust.wav",
+      "skills/alice-healing.wav",
+      "skills/alice-holy-rod-strike.wav",
+      "skills/alice-prayer.wav"
+    ],
+    "K04": [
+      "skills/knight-bash.wav",
+      "skills/knight-brace.wav",
+      "skills/knight-interpose.wav",
+      "skills/knight-oathblade.wav",
+      "skills/knight-rally.wav",
+      "skills/knight-strike.wav"
+    ],
+    "K05": [
+      "skills/rogue-backstab.wav",
+      "skills/rogue-fan.wav",
+      "skills/rogue-mark.wav",
+      "skills/rogue-shiv.wav",
+      "skills/rogue-smoke-step.wav",
+      "skills/rogue-throw.wav"
+    ],
+    "K06": [
+      "skills/barber-amputate.wav",
+      "skills/barber-bloodletting.wav",
+      "skills/barber-bonesaw.wav",
+      "skills/barber-field-surgery.wav",
+      "skills/barber-laudanum.wav",
+      "skills/barber-leech-jar.wav",
+      "skills/barber-tourniquet.wav"
+    ],
+    "K07": [
+      "skills/dust-hush.wav",
+      "skills/dust-moonsight.wav",
+      "skills/dust-pale-bolt.wav",
+      "skills/dust-silver-seams.wav",
+      "skills/dust-unmaking.wav",
+      "skills/dust-weave-wounds.wav"
+    ],
+    "K08": [
+      "skills/priestess-benediction.wav",
+      "skills/priestess-cleanse-dust.wav",
+      "skills/priestess-mending.wav",
+      "skills/priestess-prayer.wav",
+      "skills/priestess-rod-strike.wav",
+      "skills/priestess-vigil.wav"
+    ],
+    "N01": [
+      "enemies/crystal-sentinel-attack.wav",
+      "enemies/crystal-sentinel-death.wav",
+      "enemies/crystal-sentinel-hurt.wav",
+      "enemies/crystal-sentinel-vocal.wav",
+      "enemies/dust-drowned-miner-attack.wav",
+      "enemies/dust-drowned-miner-death.wav",
+      "enemies/dust-drowned-miner-hurt.wav",
+      "enemies/dust-drowned-miner-vocal.wav",
+      "enemies/dust-root-attack.wav",
+      "enemies/dust-root-death.wav",
+      "enemies/dust-root-hurt.wav",
+      "enemies/dust-root-vocal.wav",
+      "enemies/lamp-keeper-attack.wav",
+      "enemies/lamp-keeper-death.wav",
+      "enemies/lamp-keeper-hurt.wav",
+      "enemies/lamp-keeper-vocal.wav",
+      "enemies/maddened-merfolk-attack.wav",
+      "enemies/maddened-merfolk-hurt.wav",
+      "enemies/maddened-merfolk-retreat.wav",
+      "enemies/maddened-merfolk-vocal.wav",
+      "enemies/ossuary-hound-attack.wav",
+      "enemies/ossuary-hound-death.wav",
+      "enemies/ossuary-hound-hurt.wav",
+      "enemies/ossuary-hound-vocal.wav",
+      "enemies/repeater-attack.wav",
+      "enemies/repeater-death.wav",
+      "enemies/repeater-hurt.wav",
+      "enemies/repeater-vocal.wav",
+      "enemies/shellback-attack.wav",
+      "enemies/shellback-death.wav",
+      "enemies/shellback-hurt.wav",
+      "enemies/shellback-vocal.wav",
+      "enemies/tide-caller-attack.wav",
+      "enemies/tide-caller-death.wav",
+      "enemies/tide-caller-hurt.wav",
+      "enemies/tide-caller-vocal.wav",
+      "enemies/tide-eye-attack.wav",
+      "enemies/tide-eye-death.wav",
+      "enemies/tide-eye-hurt.wav",
+      "enemies/tide-eye-vocal.wav"
+    ],
+    "N02": [
+      "enemies/moonwatch-beast-death.wav",
+      "enemies/moonwatch-beast-phase.wav",
+      "enemies/moonwatch-beast-roar.wav",
+      "enemies/moonwatch-beast-signature.wav",
+      "enemies/root-mother-death.wav",
+      "enemies/root-mother-phase.wav",
+      "enemies/root-mother-roar.wav",
+      "enemies/root-mother-signature.wav",
+      "enemies/tide-eye-matriarch-death.wav",
+      "enemies/tide-eye-matriarch-phase.wav",
+      "enemies/tide-eye-matriarch-roar.wav",
+      "enemies/tide-eye-matriarch-signature.wav",
+      "enemies/tidewarden-death.wav",
+      "enemies/tidewarden-phase.wav",
+      "enemies/tidewarden-roar.wav",
+      "enemies/tidewarden-signature.wav"
+    ],
+    "N03": [
+      "enemies/maddened-merfolk-retreat.wav"
+    ],
+    "S02": [
+      "special/s02-break-sting.wav"
+    ],
+    "S03": [
+      "special/s03-clarity-sting.wav"
+    ],
+    "S04": [
+      "special/s04-interface-glitch.wav"
+    ],
+    "S06": [
+      "special/s06-armour-resonance.wav"
+    ],
+    "S07": [
+      "special/s07-boss-phase-change.wav"
+    ],
+    "S08": [
+      "special/s08-sealed-boss-room.wav"
+    ],
+    "S09": [
+      "special/s09-extraction-warning.wav"
+    ],
+    "S10": [
+      "special/s10-bounty-posted.wav"
+    ],
+    "S11": [
+      "special/s11-retreat.wav"
+    ],
+    "S12": [
+      "special/s12-gear-burned.wav",
+      "special/s12-gear-expiring.wav"
+    ],
+    "S13": [
+      "special/s13-high-tide-surge.wav",
+      "special/s13-tide-rise-tick.wav"
+    ],
+    "S14": [
+      "special/s14-heart-calm.wav",
+      "special/s14-heart-distressed.wav",
+      "special/s14-heart-fraying.wav",
+      "special/s14-heart-stilled.wav",
+      "special/s14-heart-uneasy.wav"
+    ],
+    "S15": [
+      "special/s15-oculus-bright.wav",
+      "special/s15-oculus-dark.wav",
+      "special/s15-root-bed-oil.wav",
+      "special/s15-sluice-drain.wav"
+    ],
+    "S16": [
+      "special/s16-moonwatch-links.wav"
+    ],
+    "S17": [
+      "special/s17-lamp-keeper-dim.wav"
+    ],
+    "S18": [
+      "special/s18-carving-crumbles.wav"
+    ],
+    "S19": [
+      "ui/u13-guild-name.wav",
+      "special/s19-teal-fire-ignites.wav"
+    ]
+  },
+  "assets": [
+    {
+      "path": "enemies/crystal-sentinel-attack.wav",
+      "sha256": "794366e24f2041c310c356d603742b4703cce5342221933dd2b12678a3daeb75",
+      "ms": 280,
+      "peak": 7864,
+      "rms": 2338,
+      "subject": "canto1:crystal_sentinel",
+      "event": "attack"
+    },
+    {
+      "path": "enemies/crystal-sentinel-death.wav",
+      "sha256": "db4b0963492a27a16e9083161b86082617ea8209db4933eac6c9c4760358da1f",
+      "ms": 520,
+      "peak": 7864,
+      "rms": 2979,
+      "subject": "canto1:crystal_sentinel",
+      "event": "death"
+    },
+    {
+      "path": "enemies/crystal-sentinel-hurt.wav",
+      "sha256": "9182196d8c86184ad86b743fec80d6f79ea763772e9925154ef35a3b9410d7eb",
+      "ms": 190,
+      "peak": 7864,
+      "rms": 3226,
+      "subject": "canto1:crystal_sentinel",
+      "event": "hurt"
+    },
+    {
+      "path": "enemies/crystal-sentinel-vocal.wav",
+      "sha256": "220632023528c37da8603c0c258f608290ef1e23c5277098fd6823afeaf8a9c6",
+      "ms": 370,
+      "peak": 7864,
+      "rms": 2458,
+      "subject": "canto1:crystal_sentinel",
+      "event": "vocal"
+    },
+    {
+      "path": "enemies/dust-drowned-miner-attack.wav",
+      "sha256": "15f0825546b919cd7b57a3c0b96ef21cca22f717ba99f6b50a0bb595f283d07d",
+      "ms": 470,
+      "peak": 7864,
+      "rms": 1851,
+      "subject": "canto1:dust_drowned_miner",
+      "event": "attack"
+    },
+    {
+      "path": "enemies/dust-drowned-miner-death.wav",
+      "sha256": "14a2d397419a8991aaef57abe77cda4fa24522e84a11dae937b05057daa8f6c0",
+      "ms": 520,
+      "peak": 7864,
+      "rms": 2503,
+      "subject": "canto1:dust_drowned_miner",
+      "event": "death"
+    },
+    {
+      "path": "enemies/dust-drowned-miner-hurt.wav",
+      "sha256": "eb41ac7c2c2d27b4dcae3526d5ccd4ca783c949ff9f95da605c9a17395e87a56",
+      "ms": 190,
+      "peak": 7864,
+      "rms": 2485,
+      "subject": "canto1:dust_drowned_miner",
+      "event": "hurt"
+    },
+    {
+      "path": "enemies/dust-drowned-miner-vocal.wav",
+      "sha256": "680a9ecd385ed130ecc10c1204b19476ba4d23ec914fa0f224f15e8c43511d36",
+      "ms": 370,
+      "peak": 7864,
+      "rms": 2141,
+      "subject": "canto1:dust_drowned_miner",
+      "event": "vocal"
+    },
+    {
+      "path": "enemies/dust-root-attack.wav",
+      "sha256": "dbdac46cc21309dd5f15aa6a9a140973b8f06cd8dbd51e29181c0291ca7a6049",
+      "ms": 460,
+      "peak": 7864,
+      "rms": 2050,
+      "subject": "canto1:dust_root",
+      "event": "attack"
+    },
+    {
+      "path": "enemies/dust-root-death.wav",
+      "sha256": "d949662622c433d46c59bcf02cbafccd0bab7fdf4fdc9a1c4b27accb51a0452c",
+      "ms": 520,
+      "peak": 7864,
+      "rms": 2366,
+      "subject": "canto1:dust_root",
+      "event": "death"
+    },
+    {
+      "path": "enemies/dust-root-hurt.wav",
+      "sha256": "0b5e8d2b13ad807daca6026e786507e94b3149f1b3056d865e3b488edf858fa5",
+      "ms": 190,
+      "peak": 7864,
+      "rms": 2392,
+      "subject": "canto1:dust_root",
+      "event": "hurt"
+    },
+    {
+      "path": "enemies/dust-root-vocal.wav",
+      "sha256": "f5f5bf6d3b96e371818f626947e28dda5c9bb4473df8f8f3aab47ceb06bd6130",
+      "ms": 370,
+      "peak": 7864,
+      "rms": 1816,
+      "subject": "canto1:dust_root",
+      "event": "vocal"
+    },
+    {
+      "path": "enemies/lamp-keeper-attack.wav",
+      "sha256": "20b26ebcb38d488bb1d3c51da4a502925f1d910f95d2ae4ff1e23c821015793d",
+      "ms": 315,
+      "peak": 7864,
+      "rms": 2401,
+      "subject": "canto1:lamp_keeper",
+      "event": "attack"
+    },
+    {
+      "path": "enemies/lamp-keeper-death.wav",
+      "sha256": "0b136ea37e120f77c0b04ea85b8e702e8760dd1c4992425b2453ee906883102f",
+      "ms": 520,
+      "peak": 7864,
+      "rms": 2681,
+      "subject": "canto1:lamp_keeper",
+      "event": "death"
+    },
+    {
+      "path": "enemies/lamp-keeper-hurt.wav",
+      "sha256": "9e6582c54df303a4b0ead17b2ba6bfa9f361298e51e47117118659cb8195937b",
+      "ms": 190,
+      "peak": 7864,
+      "rms": 3227,
+      "subject": "canto1:lamp_keeper",
+      "event": "hurt"
+    },
+    {
+      "path": "enemies/lamp-keeper-vocal.wav",
+      "sha256": "e0605c26619579bc93206764e5404db351a3afa6a4c0d1e70d617bdc94d74798",
+      "ms": 370,
+      "peak": 7864,
+      "rms": 2610,
+      "subject": "canto1:lamp_keeper",
+      "event": "vocal"
+    },
+    {
+      "path": "enemies/maddened-merfolk-attack.wav",
+      "sha256": "ccfa7d06e6bc878370a9459e36936d951fce6025e92d9edc0e676d59b14ee2ba",
+      "ms": 253,
+      "peak": 7864,
+      "rms": 2289,
+      "subject": "canto1:maddened_merfolk",
+      "event": "attack"
+    },
+    {
+      "path": "enemies/maddened-merfolk-hurt.wav",
+      "sha256": "74da9d726f801bc8a4ab4b09fb918986e3c508f400753702497fa129ace0075d",
+      "ms": 190,
+      "peak": 7864,
+      "rms": 3043,
+      "subject": "canto1:maddened_merfolk",
+      "event": "hurt"
+    },
+    {
+      "path": "enemies/maddened-merfolk-retreat.wav",
+      "sha256": "d49cda4e49c7a75b22288d3fae429d5401b78bfceefe7b9ef299621f25921da9",
+      "ms": 735,
+      "peak": 7864,
+      "rms": 2036,
+      "subject": "canto1:maddened_merfolk",
+      "event": "retreat"
+    },
+    {
+      "path": "enemies/maddened-merfolk-vocal.wav",
+      "sha256": "a7a4655b1534bbb6b542a393606274f76dbf94608f47523a77117457e1510183",
+      "ms": 370,
+      "peak": 7864,
+      "rms": 2404,
+      "subject": "canto1:maddened_merfolk",
+      "event": "vocal"
+    },
+    {
+      "path": "enemies/moonwatch-beast-death.wav",
+      "sha256": "f9db44df1f3237d723a62b22cb8d7373aff20e2b9c5dbaaf136a83d8dcd1c835",
+      "ms": 520,
+      "peak": 7864,
+      "rms": 2103,
+      "subject": "canto1:moonwatch_beast",
+      "event": "death"
+    },
+    {
+      "path": "enemies/moonwatch-beast-phase.wav",
+      "sha256": "a0d3ad3443dbf1a96e3cdaa8e04d680c8212d146e082344b18ac295736a941dc",
+      "ms": 760,
+      "peak": 7864,
+      "rms": 2599,
+      "subject": "canto1:moonwatch_beast",
+      "event": "phase"
+    },
+    {
+      "path": "enemies/moonwatch-beast-roar.wav",
+      "sha256": "3b53407aff5a4d6bdf45692c116bcea1fc67b1e5d3a67c69a17c3aa17f27495f",
+      "ms": 760,
+      "peak": 7864,
+      "rms": 1849,
+      "subject": "canto1:moonwatch_beast",
+      "event": "roar"
+    },
+    {
+      "path": "enemies/moonwatch-beast-signature.wav",
+      "sha256": "38a5950273516abb905c8bcdd04869f3a5e0b3c1bcaa40747003673883cc6a59",
+      "ms": 253,
+      "peak": 7864,
+      "rms": 1726,
+      "subject": "canto1:moonwatch_beast",
+      "event": "signature"
+    },
+    {
+      "path": "enemies/ossuary-hound-attack.wav",
+      "sha256": "8a6247b581ebf09c8c908f1c79b98df8fd5fd7f6972e1cc8233c7c2f7d6dcf3c",
+      "ms": 253,
+      "peak": 7864,
+      "rms": 2109,
+      "subject": "canto1:ossuary_hound",
+      "event": "attack"
+    },
+    {
+      "path": "enemies/ossuary-hound-death.wav",
+      "sha256": "c7dc205a8a61842a2a930df9843aafde83825a4e80726bfeaeed6d53c4e2d134",
+      "ms": 520,
+      "peak": 7864,
+      "rms": 2257,
+      "subject": "canto1:ossuary_hound",
+      "event": "death"
+    },
+    {
+      "path": "enemies/ossuary-hound-hurt.wav",
+      "sha256": "b969d7b87bfa38c0bf56a1a1a9dc9b6492f841481f6331ae0cd10a4987cf1056",
+      "ms": 190,
+      "peak": 7864,
+      "rms": 2648,
+      "subject": "canto1:ossuary_hound",
+      "event": "hurt"
+    },
+    {
+      "path": "enemies/ossuary-hound-vocal.wav",
+      "sha256": "8b2a64b39b0d9d44c0e2109f8dbff82090764fea2751b052bdd201e7da7e1143",
+      "ms": 370,
+      "peak": 7864,
+      "rms": 2083,
+      "subject": "canto1:ossuary_hound",
+      "event": "vocal"
+    },
+    {
+      "path": "enemies/repeater-attack.wav",
+      "sha256": "91064b4f79cb36206d3b392e6d1c314076ce3872a43b9f59d56acb8ce97629c5",
+      "ms": 253,
+      "peak": 7864,
+      "rms": 2522,
+      "subject": "canto1:repeater",
+      "event": "attack"
+    },
+    {
+      "path": "enemies/repeater-death.wav",
+      "sha256": "a8f43716eeeda93ed111fe64a5b9e78ce085ebfe43f6bd47b3a6fb02b8a5efaa",
+      "ms": 520,
+      "peak": 7864,
+      "rms": 2801,
+      "subject": "canto1:repeater",
+      "event": "death"
+    },
+    {
+      "path": "enemies/repeater-hurt.wav",
+      "sha256": "0c3277813eddf4267b9cbf2d3117d10e05c61750f9885f260f351ef1bb0d2a0a",
+      "ms": 190,
+      "peak": 7864,
+      "rms": 3406,
+      "subject": "canto1:repeater",
+      "event": "hurt"
+    },
+    {
+      "path": "enemies/repeater-vocal.wav",
+      "sha256": "5c13d3ed73b8cf529b2cd70d0ee247beaff2c001b1616e04b632660b58b9b7fe",
+      "ms": 370,
+      "peak": 7864,
+      "rms": 2451,
+      "subject": "canto1:repeater",
+      "event": "vocal"
+    },
+    {
+      "path": "enemies/root-mother-death.wav",
+      "sha256": "6083a6646b11862cac306494c52ed8fa31189f45b9947f751bb707df93c48c0c",
+      "ms": 520,
+      "peak": 7864,
+      "rms": 1893,
+      "subject": "canto1:root_mother",
+      "event": "death"
+    },
+    {
+      "path": "enemies/root-mother-phase.wav",
+      "sha256": "eca029f1aef54136aba7109fd0bf677dcc8bab38f9b166b3a79cf6eaa9d23a22",
+      "ms": 760,
+      "peak": 7864,
+      "rms": 2787,
+      "subject": "canto1:root_mother",
+      "event": "phase"
+    },
+    {
+      "path": "enemies/root-mother-roar.wav",
+      "sha256": "c9ba0f69c532ba8736933f985c2618e97f23f012f24fffb0fd1e399353fa4d97",
+      "ms": 760,
+      "peak": 7864,
+      "rms": 2295,
+      "subject": "canto1:root_mother",
+      "event": "roar"
+    },
+    {
+      "path": "enemies/root-mother-signature.wav",
+      "sha256": "b5720faca298c3a9d0e2b2b7b4855b94b4a6e313e740b454d7321507da2e734e",
+      "ms": 460,
+      "peak": 7864,
+      "rms": 2284,
+      "subject": "canto1:root_mother",
+      "event": "signature"
+    },
+    {
+      "path": "enemies/shellback-attack.wav",
+      "sha256": "de148670a424546f8af36f176455cdadda1eedd9fe3cb289116c0cf6210e7fee",
+      "ms": 280,
+      "peak": 7864,
+      "rms": 1876,
+      "subject": "canto1:shellback",
+      "event": "attack"
+    },
+    {
+      "path": "enemies/shellback-death.wav",
+      "sha256": "b3a77ce89af90c43801ca1887e7eeafc0dfa4e6a2599cfdb09b42b301d17c9ac",
+      "ms": 520,
+      "peak": 7864,
+      "rms": 2030,
+      "subject": "canto1:shellback",
+      "event": "death"
+    },
+    {
+      "path": "enemies/shellback-hurt.wav",
+      "sha256": "f744a401c4d6d7960dc37dd34324d94f4e647b46972513b7fd7c342092d90cb4",
+      "ms": 190,
+      "peak": 7864,
+      "rms": 2179,
+      "subject": "canto1:shellback",
+      "event": "hurt"
+    },
+    {
+      "path": "enemies/shellback-vocal.wav",
+      "sha256": "79389fcaccc5d162486b67fe53d03d02340c8f27b7212a85490ddbaeb5bceb8c",
+      "ms": 370,
+      "peak": 7864,
+      "rms": 2022,
+      "subject": "canto1:shellback",
+      "event": "vocal"
+    },
+    {
+      "path": "enemies/tide-caller-attack.wav",
+      "sha256": "ddd6c90e5f7d52fe924c10447fce5d3e2697a5937964a5544c34cda9b9bce8a6",
+      "ms": 500,
+      "peak": 7864,
+      "rms": 2420,
+      "subject": "canto1:tide_caller",
+      "event": "attack"
+    },
+    {
+      "path": "enemies/tide-caller-death.wav",
+      "sha256": "16fbf40b6fd9da237239f83aa0fde5f0af6c0109b4e7738db5ae1c121af2203e",
+      "ms": 520,
+      "peak": 7864,
+      "rms": 3223,
+      "subject": "canto1:tide_caller",
+      "event": "death"
+    },
+    {
+      "path": "enemies/tide-caller-hurt.wav",
+      "sha256": "035fc5d6854a37546e8aecf243d65cc08a084b59e381c299cc9a80c5f6ee54c9",
+      "ms": 190,
+      "peak": 7864,
+      "rms": 3327,
+      "subject": "canto1:tide_caller",
+      "event": "hurt"
+    },
+    {
+      "path": "enemies/tide-caller-vocal.wav",
+      "sha256": "fe2940567a419679a823edf6ca338ab8ecb3194351249b5d4ea0317893735ecb",
+      "ms": 370,
+      "peak": 7864,
+      "rms": 2523,
+      "subject": "canto1:tide_caller",
+      "event": "vocal"
+    },
+    {
+      "path": "enemies/tide-eye-attack.wav",
+      "sha256": "9745b2822bfc39dfc76960876a53eb4c8941e6e3923c47d8e3c7f9d3c90725ad",
+      "ms": 340,
+      "peak": 7864,
+      "rms": 2212,
+      "subject": "canto1:tide_eye",
+      "event": "attack"
+    },
+    {
+      "path": "enemies/tide-eye-death.wav",
+      "sha256": "9cb298068646854888175376f30dc8b3d45bab820d681eec28cc49da32d19cf6",
+      "ms": 520,
+      "peak": 7864,
+      "rms": 2890,
+      "subject": "canto1:tide_eye",
+      "event": "death"
+    },
+    {
+      "path": "enemies/tide-eye-hurt.wav",
+      "sha256": "c4483ebd766c015ca7e45665425a9ed08044593d8cb28180d64fbb39ada07c83",
+      "ms": 190,
+      "peak": 7864,
+      "rms": 2884,
+      "subject": "canto1:tide_eye",
+      "event": "hurt"
+    },
+    {
+      "path": "enemies/tide-eye-matriarch-death.wav",
+      "sha256": "296154ccf2cbad4694f9fec59b2093d08f2558efd454f5110ebcbee14de8564b",
+      "ms": 520,
+      "peak": 7864,
+      "rms": 2863,
+      "subject": "canto1:tide_eye_matriarch",
+      "event": "death"
+    },
+    {
+      "path": "enemies/tide-eye-matriarch-phase.wav",
+      "sha256": "d0009b9a1d348e56fb956a9dd6d6c5b582e590e5313dd7168007c934152d2344",
+      "ms": 760,
+      "peak": 7864,
+      "rms": 3041,
+      "subject": "canto1:tide_eye_matriarch",
+      "event": "phase"
+    },
+    {
+      "path": "enemies/tide-eye-matriarch-roar.wav",
+      "sha256": "2f97bb2c3a8aa25e7e4df6bc3974a4515c39c1cc87fdd55c6fd817fc399c4875",
+      "ms": 760,
+      "peak": 7864,
+      "rms": 2186,
+      "subject": "canto1:tide_eye_matriarch",
+      "event": "roar"
+    },
+    {
+      "path": "enemies/tide-eye-matriarch-signature.wav",
+      "sha256": "c7e42ff33801624bdaec7193ed7c2c4c8a2f8204ec53e26477cb96db36a5be8e",
+      "ms": 500,
+      "peak": 7864,
+      "rms": 2193,
+      "subject": "canto1:tide_eye_matriarch",
+      "event": "signature"
+    },
+    {
+      "path": "enemies/tide-eye-vocal.wav",
+      "sha256": "4cdddd9b828c28a77c2663b8e8beb6f6c1b6999fe7c359c87016ecf5347f4022",
+      "ms": 370,
+      "peak": 7864,
+      "rms": 2398,
+      "subject": "canto1:tide_eye",
+      "event": "vocal"
+    },
+    {
+      "path": "enemies/tidewarden-death.wav",
+      "sha256": "c92a0ae6100accd0471a440b548023d7b977a9d0fe9e74873718f8490dba4d5d",
+      "ms": 520,
+      "peak": 7864,
+      "rms": 2029,
+      "subject": "canto1:tidewarden",
+      "event": "death"
+    },
+    {
+      "path": "enemies/tidewarden-phase.wav",
+      "sha256": "f8410f0a6285292cd7f5ab16d14289651ef25f9694e4c2623430b1f818f4ddf1",
+      "ms": 760,
+      "peak": 7864,
+      "rms": 2859,
+      "subject": "canto1:tidewarden",
+      "event": "phase"
+    },
+    {
+      "path": "enemies/tidewarden-roar.wav",
+      "sha256": "685c431c4666649ca4dd626612d350df0eda27350ad555bc9a3ae084fda1f077",
+      "ms": 760,
+      "peak": 7864,
+      "rms": 2278,
+      "subject": "canto1:tidewarden",
+      "event": "roar"
+    },
+    {
+      "path": "enemies/tidewarden-signature.wav",
+      "sha256": "795503ab7386d25b4894690c406f190e174168604a89000e54a0bc70b7f4ab80",
+      "ms": 380,
+      "peak": 7864,
+      "rms": 2317,
+      "subject": "canto1:tidewarden",
+      "event": "signature"
+    },
+    {
+      "path": "exploration/e01-dirt-run.wav",
+      "sha256": "1669d5b9263184ab1d4e0e6f78e67376945ce88adac6bb39efcd265e14b8a691",
+      "ms": 235,
+      "peak": 7864,
+      "rms": 2109
+    },
+    {
+      "path": "exploration/e01-dirt-walk.wav",
+      "sha256": "9e569eb0b6a4852590dc80b39f4723d25b105b12d28a41656d4ae06df0ca3d5a",
+      "ms": 180,
+      "peak": 7864,
+      "rms": 2041
+    },
+    {
+      "path": "exploration/e01-stone-run.wav",
+      "sha256": "8572bbd207c5739b4ce9bbc961a7dfffe473979f09363a042d23da13ba0a5d69",
+      "ms": 235,
+      "peak": 7864,
+      "rms": 2330
+    },
+    {
+      "path": "exploration/e01-stone-walk.wav",
+      "sha256": "df840904a704b925b53c35bb8221dae4fbbd09f0483d1362d2081652658b2ce6",
+      "ms": 180,
+      "peak": 7864,
+      "rms": 1990
+    },
+    {
+      "path": "exploration/e01-wet-stone-run.wav",
+      "sha256": "d9c8a935d6671db5445891bc6ef54a0732805d6296bb162d15d2a50177c0eebb",
+      "ms": 235,
+      "peak": 7864,
+      "rms": 2208
+    },
+    {
+      "path": "exploration/e01-wet-stone-walk.wav",
+      "sha256": "53ab4dc432730255fbdb0ede2851f6bbfeb9c5ce5382e24566f4a5e795cd16f3",
+      "ms": 180,
+      "peak": 7864,
+      "rms": 1548
+    },
+    {
+      "path": "exploration/e01-wood-run.wav",
+      "sha256": "090e54354e5f76b03b55af2900e78871c613822d5dcd80e90794a571a0fa48f7",
+      "ms": 235,
+      "peak": 7864,
+      "rms": 2760
+    },
+    {
+      "path": "exploration/e01-wood-walk.wav",
+      "sha256": "0b9379b09229dc8a5e605dad9c576bd0b3e8b4aca80c66ae50a857065466dc4e",
+      "ms": 180,
+      "peak": 7864,
+      "rms": 2592
+    },
+    {
+      "path": "exploration/e02-running-armour.wav",
+      "sha256": "6c915782a243d86677702e31dc0af2a8203b1063da0b9b73393649f9a273aac7",
+      "ms": 222,
+      "peak": 7864,
+      "rms": 3328
+    },
+    {
+      "path": "exploration/e03-item-pickup.wav",
+      "sha256": "c7ae5aaba87a649332a0fc5abe64923fefc95b07e14fff21a9533d48db0dc728",
+      "ms": 150,
+      "peak": 7864,
+      "rms": 3778
+    },
+    {
+      "path": "exploration/e04-dust-pickup.wav",
+      "sha256": "8d6af405f894397c21991a80dcfe8b7744399ccdc2f33a89d2fc0e8366300620",
+      "ms": 330,
+      "peak": 7864,
+      "rms": 2555
+    },
+    {
+      "path": "exploration/e05-chest-open.wav",
+      "sha256": "529b6af98c1d2042c820f0b7d093e78a9df9ba4ead1d007374127134bcc32cf4",
+      "ms": 460,
+      "peak": 7864,
+      "rms": 2794
+    },
+    {
+      "path": "exploration/e06-chest-forced.wav",
+      "sha256": "a5a93057e892469ebbb634703bc9c8a8f925b899d98ce4c32f8f1a897a171cb7",
+      "ms": 330,
+      "peak": 7864,
+      "rms": 2124
+    },
+    {
+      "path": "exploration/e07-door-broken.wav",
+      "sha256": "cc489b1c44f0f013888a66d6f8ed9701d4e01b9d212c9799b7bf43dffb3b220c",
+      "ms": 411,
+      "peak": 7864,
+      "rms": 2193
+    },
+    {
+      "path": "exploration/e07-door-locked.wav",
+      "sha256": "25a8d55e0fe771e98bbbfe38645b8eceac4a6b4495f042da326d8ccaa50013b4",
+      "ms": 230,
+      "peak": 7864,
+      "rms": 2476
+    },
+    {
+      "path": "exploration/e07-door-open.wav",
+      "sha256": "212419a5a289bf9206106061c9c024538097389dab59f810b5fab10798366fb1",
+      "ms": 555,
+      "peak": 7864,
+      "rms": 2951
+    },
+    {
+      "path": "exploration/e08-glowing-trapdoor.wav",
+      "sha256": "22aa9cc512d45b09d0dfd50aea45d06437f3d6204a5ed61ce54bb13033673486",
+      "ms": 620,
+      "peak": 7864,
+      "rms": 2285
+    },
+    {
+      "path": "exploration/e09-curio-search.wav",
+      "sha256": "775040de156f587c24afe4b36f73fb194fb38d01ecb727b3497407816b7f3654",
+      "ms": 300,
+      "peak": 7864,
+      "rms": 2782
+    },
+    {
+      "path": "exploration/e10-trap-trigger.wav",
+      "sha256": "506262b1ee75c7d4f7374b0123290bc1c884c105821e840277196e8bffe2104e",
+      "ms": 268,
+      "peak": 7864,
+      "rms": 2311
+    },
+    {
+      "path": "exploration/e11-lantern-refuel.wav",
+      "sha256": "39ebeaf80ddacb945b3efc3aa074643100d892856d7577d6c5ef813f42a6898f",
+      "ms": 510,
+      "peak": 7864,
+      "rms": 2749
+    },
+    {
+      "path": "exploration/e12-light-drop.wav",
+      "sha256": "3a117e58e456fd88bbfb394673582fb39a3caf9c2eb6b0aa3a89bd0271e36b4f",
+      "ms": 450,
+      "peak": 7864,
+      "rms": 2539
+    },
+    {
+      "path": "exploration/e14-camp-setup.wav",
+      "sha256": "44d4ad13edef71603a1e709c8080ddd3786fdcd7c9934add6a93dbec4bce926d",
+      "ms": 530,
+      "peak": 7864,
+      "rms": 2451
+    },
+    {
+      "path": "exploration/e15-party-spotted.wav",
+      "sha256": "d4a6e51e15a8d6a1c343ffd727ec490c72b257ed7add7c4ecdacd47f74103c09",
+      "ms": 390,
+      "peak": 7864,
+      "rms": 4468
+    },
+    {
+      "path": "exploration/e16-foe-chase.wav",
+      "sha256": "9acc5815007956b9075444cd57e631f20b8318d0c3f1e6484ab4d0517494df9a",
+      "ms": 436,
+      "peak": 7864,
+      "rms": 2592
+    },
+    {
+      "path": "exploration/e17-first-strike.wav",
+      "sha256": "733b211a02b57c43268f6f71982873840a15761def45f018944f8832db35df4a",
+      "ms": 315,
+      "peak": 7864,
+      "rms": 2187
+    },
+    {
+      "path": "exploration/e18-corpse-looting.wav",
+      "sha256": "c24c346d49aa9db42ac47a0e3f46d79b74b9e43ecacbc5b81918315f5f570269",
+      "ms": 395,
+      "peak": 7864,
+      "rms": 2544
+    },
+    {
+      "path": "skills/alice-cleanse-dust.wav",
+      "sha256": "66c00da6834990d9e950c4393f6c560c21844c066527ff5c30d34c4cbb8fbd3d",
+      "ms": 410,
+      "peak": 7864,
+      "rms": 1990,
+      "subject": "canto1:alice_cleanse_dust",
+      "event": "use"
+    },
+    {
+      "path": "skills/alice-healing.wav",
+      "sha256": "8fcf7408e59d23cdaeb29ebca8fbaadd0c3ff67edf22760d13b6602609e98957",
+      "ms": 387,
+      "peak": 7864,
+      "rms": 2746,
+      "subject": "canto1:alice_healing",
+      "event": "use"
+    },
+    {
+      "path": "skills/alice-holy-rod-strike.wav",
+      "sha256": "1c4e1b292611af3b2e9d1f07ee3a6de585fd824e43d6108db64aefdf157575e4",
+      "ms": 200,
+      "peak": 7864,
+      "rms": 3002,
+      "subject": "canto1:alice_holy_rod_strike",
+      "event": "use"
+    },
+    {
+      "path": "skills/alice-prayer.wav",
+      "sha256": "45861c17723e9a85084c1c7cee4858da3ec184e140a891ba5b13ab015053a418",
+      "ms": 647,
+      "peak": 7864,
+      "rms": 3121,
+      "subject": "canto1:alice_prayer",
+      "event": "use"
+    },
+    {
+      "path": "skills/awakened-command.wav",
+      "sha256": "92638db3d657cd19bdc0ab914d9f9814592f7d36d3915f38a63dee5480f3d1e6",
+      "ms": 461,
+      "peak": 7864,
+      "rms": 4450,
+      "subject": "canto1:awakened_command",
+      "event": "use"
+    },
+    {
+      "path": "skills/awakened-defensive-stance.wav",
+      "sha256": "937e222ea85a69a0abdea8dd326746479f9c8e6e02b854e8b763c8c7d45df014",
+      "ms": 379,
+      "peak": 7864,
+      "rms": 3748,
+      "subject": "canto1:awakened_defensive_stance",
+      "event": "use"
+    },
+    {
+      "path": "skills/awakened-forward-charge.wav",
+      "sha256": "f2402b597a9588b7aab3ead0a82836e38b79c53b529fb9ff6959adb385079f23",
+      "ms": 213,
+      "peak": 7864,
+      "rms": 2854,
+      "subject": "canto1:awakened_forward_charge",
+      "event": "use"
+    },
+    {
+      "path": "skills/awakened-standing-cut.wav",
+      "sha256": "a3a7e319a0e1d17750af617847ce8c88b93c47f8978f9e07091e7b512f4c2e6c",
+      "ms": 190,
+      "peak": 7864,
+      "rms": 3126,
+      "subject": "canto1:awakened_standing_cut",
+      "event": "use"
+    },
+    {
+      "path": "skills/barber-amputate.wav",
+      "sha256": "2d5ba083b59d098af8acbdcffa783c2effcd76cad559366266e43574ad809f15",
+      "ms": 352,
+      "peak": 7864,
+      "rms": 2644,
+      "subject": "canto1:barber_amputate",
+      "event": "use"
+    },
+    {
+      "path": "skills/barber-bloodletting.wav",
+      "sha256": "0767a9a4ce7a4bb47ca6138efc5c9088a717a13adf147a6cf3d76eb59557c715",
+      "ms": 274,
+      "peak": 7864,
+      "rms": 2367,
+      "subject": "canto1:barber_bloodletting",
+      "event": "use"
+    },
+    {
+      "path": "skills/barber-bonesaw.wav",
+      "sha256": "6112e3db6e4c01ca60ed7c25a18c831192fa9724bbda8e9b080f71ca8d107ce2",
+      "ms": 274,
+      "peak": 7864,
+      "rms": 2527,
+      "subject": "canto1:barber_bonesaw",
+      "event": "use"
+    },
+    {
+      "path": "skills/barber-field-surgery.wav",
+      "sha256": "0a49aaf4ce3ed2348c63d97c1d8a32b29b8d8d7352019149ee7acbaab5f47219",
+      "ms": 392,
+      "peak": 7864,
+      "rms": 2998,
+      "subject": "canto1:barber_field_surgery",
+      "event": "use"
+    },
+    {
+      "path": "skills/barber-laudanum.wav",
+      "sha256": "2aea608b9f564bee04cdf1fcdad618fc190c8ab51826ff4326626a71085997e7",
+      "ms": 372,
+      "peak": 7864,
+      "rms": 2889,
+      "subject": "canto1:barber_laudanum",
+      "event": "use"
+    },
+    {
+      "path": "skills/barber-leech-jar.wav",
+      "sha256": "e5539c89355b6bb71d51b13f303c5a3118884be8208ebfc9897e143c37cae99e",
+      "ms": 481,
+      "peak": 7864,
+      "rms": 3129,
+      "subject": "canto1:barber_leech_jar",
+      "event": "use"
+    },
+    {
+      "path": "skills/barber-tourniquet.wav",
+      "sha256": "8c7002fc14421a4a988f5fdd52cc5afe07cda7c49dc402d56f13c81d6829c174",
+      "ms": 410,
+      "peak": 7864,
+      "rms": 2558,
+      "subject": "canto1:barber_tourniquet",
+      "event": "use"
+    },
+    {
+      "path": "skills/dust-hush.wav",
+      "sha256": "04bad85320a1dd5af2674a4bb1d2e5b53fdb0aff2a0b2898ef0af5f69e5b20b1",
+      "ms": 356,
+      "peak": 7864,
+      "rms": 3473,
+      "subject": "canto1:dust_hush",
+      "event": "use"
+    },
+    {
+      "path": "skills/dust-moonsight.wav",
+      "sha256": "99c3e59a57b6abbca066fd99797064ea9470fb1ae9d6089d5af24661792a0308",
+      "ms": 499,
+      "peak": 7864,
+      "rms": 4167,
+      "subject": "canto1:dust_moonsight",
+      "event": "use"
+    },
+    {
+      "path": "skills/dust-pale-bolt.wav",
+      "sha256": "9b3092c14f89b9f49a93f700ae5880e1bbb5cf70554dc8df4224b7fb6095a5d9",
+      "ms": 312,
+      "peak": 7864,
+      "rms": 3064,
+      "subject": "canto1:dust_pale_bolt",
+      "event": "use"
+    },
+    {
+      "path": "skills/dust-silver-seams.wav",
+      "sha256": "8cfc85a75766eb0e9067193524beb0d5b0b75ee74fa3afdacde451220cd26f5c",
+      "ms": 469,
+      "peak": 7864,
+      "rms": 2633,
+      "subject": "canto1:dust_silver_seams",
+      "event": "use"
+    },
+    {
+      "path": "skills/dust-unmaking.wav",
+      "sha256": "3ab14267f71cc650a372e037c255932f2c17f20618beabe5f78e7aac7017804c",
+      "ms": 659,
+      "peak": 7864,
+      "rms": 2038,
+      "subject": "canto1:dust_unmaking",
+      "event": "use"
+    },
+    {
+      "path": "skills/dust-weave-wounds.wav",
+      "sha256": "fc08e6549fc4d1514aa61a2b4ef97ff9e24281c32dd0e84d5e7767180d99f386",
+      "ms": 425,
+      "peak": 7864,
+      "rms": 2607,
+      "subject": "canto1:dust_weave_wounds",
+      "event": "use"
+    },
+    {
+      "path": "skills/julian-cover.wav",
+      "sha256": "8de12a37618b27e82bb9a9abb4307954e193f5840483edb7e84d0d349bf0a318",
+      "ms": 386,
+      "peak": 7864,
+      "rms": 3711,
+      "subject": "canto1:julian_cover",
+      "event": "use"
+    },
+    {
+      "path": "skills/julian-piercing-thrust.wav",
+      "sha256": "bbac54c7e5ed5fcbbf18d0ce2f7558a3cc0ac28501344ad999b455e0acc012ae",
+      "ms": 224,
+      "peak": 7864,
+      "rms": 3014,
+      "subject": "canto1:julian_piercing_thrust",
+      "event": "use"
+    },
+    {
+      "path": "skills/julian-rallying-call.wav",
+      "sha256": "5fffb687300ade90709c4693370c10290a735ae5fdee069d55caca021e9cad8d",
+      "ms": 451,
+      "peak": 7864,
+      "rms": 4403,
+      "subject": "canto1:julian_rallying_call",
+      "event": "use"
+    },
+    {
+      "path": "skills/julian-shield-bash.wav",
+      "sha256": "68cdfae0f104fe9393d558be8301cf401e75f2f39101ee2bce9396481b98eb81",
+      "ms": 284,
+      "peak": 7864,
+      "rms": 2413,
+      "subject": "canto1:julian_shield_bash",
+      "event": "use"
+    },
+    {
+      "path": "skills/knight-bash.wav",
+      "sha256": "969226e0478fad69b0aa49dbf57a3a66a16c844c05eb0cd79b139e611165ab64",
+      "ms": 291,
+      "peak": 7864,
+      "rms": 2299,
+      "subject": "canto1:knight_bash",
+      "event": "use"
+    },
+    {
+      "path": "skills/knight-brace.wav",
+      "sha256": "4bbb81b6e2badfba9e0ec92f93448197d472fb5e7b444b6b061dd249ce91c41a",
+      "ms": 398,
+      "peak": 7864,
+      "rms": 2847,
+      "subject": "canto1:knight_brace",
+      "event": "use"
+    },
+    {
+      "path": "skills/knight-interpose.wav",
+      "sha256": "89cc88605697817d2e7958202808107f4b31d445075c2d45668dedf7e3350931",
+      "ms": 376,
+      "peak": 7864,
+      "rms": 3709,
+      "subject": "canto1:knight_interpose",
+      "event": "use"
+    },
+    {
+      "path": "skills/knight-oathblade.wav",
+      "sha256": "58ae561f74bce5976b16b1db76a194cf7c0d906965d3a4d8006c12c159a54324",
+      "ms": 189,
+      "peak": 7864,
+      "rms": 3132,
+      "subject": "canto1:knight_oathblade",
+      "event": "use"
+    },
+    {
+      "path": "skills/knight-rally.wav",
+      "sha256": "cc69f5cb8f1b8f8eafa34536d4d430b2f8a51ec5c621adbb071840cfe354e411",
+      "ms": 476,
+      "peak": 7864,
+      "rms": 4496,
+      "subject": "canto1:knight_rally",
+      "event": "use"
+    },
+    {
+      "path": "skills/knight-strike.wav",
+      "sha256": "a6e19208054c71a6cf5d977bede8b1aa1084c574a3a1c0588063a8542f0d873d",
+      "ms": 198,
+      "peak": 7864,
+      "rms": 3118,
+      "subject": "canto1:knight_strike",
+      "event": "use"
+    },
+    {
+      "path": "skills/priestess-benediction.wav",
+      "sha256": "1468f0b3d40c513d2db6b0186e8eb040e89f1502625f52f6a6c684e2c8ab1baf",
+      "ms": 382,
+      "peak": 7864,
+      "rms": 3728,
+      "subject": "canto1:priestess_benediction",
+      "event": "use"
+    },
+    {
+      "path": "skills/priestess-cleanse-dust.wav",
+      "sha256": "478380295a84ae244809b7f59540bff02a6c122c3189eb9a2c0003182f317793",
+      "ms": 390,
+      "peak": 7864,
+      "rms": 2070,
+      "subject": "canto1:priestess_cleanse_dust",
+      "event": "use"
+    },
+    {
+      "path": "skills/priestess-mending.wav",
+      "sha256": "f1f2753aa0e42c7f9a9a22a8036c8a4dfb0d5bfeb696176eb07e756591427e62",
+      "ms": 373,
+      "peak": 7864,
+      "rms": 2707,
+      "subject": "canto1:priestess_mending",
+      "event": "use"
+    },
+    {
+      "path": "skills/priestess-prayer.wav",
+      "sha256": "75ccd1853c17eac9b6ae95dce4e9700e2657c839348476bfa662f3e091ee1935",
+      "ms": 620,
+      "peak": 7864,
+      "rms": 3035,
+      "subject": "canto1:priestess_prayer",
+      "event": "use"
+    },
+    {
+      "path": "skills/priestess-rod-strike.wav",
+      "sha256": "46bb81e8bc91ba6e875f3238df508b754d5d19f4e95aba38d342c1b1b9252e8e",
+      "ms": 205,
+      "peak": 7864,
+      "rms": 3130,
+      "subject": "canto1:priestess_rod_strike",
+      "event": "use"
+    },
+    {
+      "path": "skills/priestess-vigil.wav",
+      "sha256": "fdb168d49db356733a8ee945112cc7cd4fe2e9fe6cd4015162a4a914a0c15d75",
+      "ms": 626,
+      "peak": 7864,
+      "rms": 3058,
+      "subject": "canto1:priestess_vigil",
+      "event": "use"
+    },
+    {
+      "path": "skills/rogue-backstab.wav",
+      "sha256": "e7e5210b429565b31552b637642a8665265a5598b9b2a134efa00e15e17e8a35",
+      "ms": 225,
+      "peak": 7864,
+      "rms": 3033,
+      "subject": "canto1:rogue_backstab",
+      "event": "use"
+    },
+    {
+      "path": "skills/rogue-fan.wav",
+      "sha256": "c8a76bdafc929340917e68cc610be00ce14f84a158b395fd2ccd61b1de389ab3",
+      "ms": 290,
+      "peak": 7864,
+      "rms": 3522,
+      "subject": "canto1:rogue_fan",
+      "event": "use"
+    },
+    {
+      "path": "skills/rogue-mark.wav",
+      "sha256": "ce15a656c3aba4aad37c3867f97884d46b8968be458be631f96f69f263067eb3",
+      "ms": 342,
+      "peak": 7864,
+      "rms": 4290,
+      "subject": "canto1:rogue_mark",
+      "event": "use"
+    },
+    {
+      "path": "skills/rogue-shiv.wav",
+      "sha256": "327ccb630b4549c3ead155fdc7bf0e822792c13c5987b949e543344467e7c2bc",
+      "ms": 223,
+      "peak": 7864,
+      "rms": 2973,
+      "subject": "canto1:rogue_shiv",
+      "event": "use"
+    },
+    {
+      "path": "skills/rogue-smoke-step.wav",
+      "sha256": "6a30851cb022a7e3047ce075951a0413e52bedf0648ff9fe01b44835bfe59c8d",
+      "ms": 374,
+      "peak": 7864,
+      "rms": 1930,
+      "subject": "canto1:rogue_smoke_step",
+      "event": "use"
+    },
+    {
+      "path": "skills/rogue-throw.wav",
+      "sha256": "d000fe6f3b1384af49508381e264afa9ba5da5fdc1539d1395f1c11d5722491d",
+      "ms": 304,
+      "peak": 7864,
+      "rms": 3564,
+      "subject": "canto1:rogue_throw",
+      "event": "use"
+    },
+    {
+      "path": "special/s02-break-sting.wav",
+      "sha256": "1aec9a8ae5f3387068e8d5eb6eab93e1b9722ea7f65f75b09bd8aacd269ea46a",
+      "ms": 660,
+      "peak": 7864,
+      "rms": 1973
+    },
+    {
+      "path": "special/s03-clarity-sting.wav",
+      "sha256": "b1476da219c1356891c082e93e8d0935f3b0fa4eeade61a8bf96db820538966e",
+      "ms": 580,
+      "peak": 7864,
+      "rms": 3065
+    },
+    {
+      "path": "special/s04-interface-glitch.wav",
+      "sha256": "4ddf7f4d86be8d7128183aa64028932c202c6a37817f8e2082f5629e2ab904c4",
+      "ms": 360,
+      "peak": 7864,
+      "rms": 2084
+    },
+    {
+      "path": "special/s06-armour-resonance.wav",
+      "sha256": "cccc406d37c6ce03ee0922b9562aa65bb5bb16b324957902c34dbb1fbe3fc65e",
+      "ms": 725,
+      "peak": 7864,
+      "rms": 3096
+    },
+    {
+      "path": "special/s07-boss-phase-change.wav",
+      "sha256": "fb7abce9f1c1317a00065cbc6ad60069b55cca864beaec2a5a26aa28fe6f6648",
+      "ms": 630,
+      "peak": 7864,
+      "rms": 2209
+    },
+    {
+      "path": "special/s08-sealed-boss-room.wav",
+      "sha256": "2aaf1ec17bfadc214a81d7ff601674ed629e8689618c031109e2c74949dc22db",
+      "ms": 650,
+      "peak": 7864,
+      "rms": 2690
+    },
+    {
+      "path": "special/s09-extraction-warning.wav",
+      "sha256": "9052adce17b3f945afae41df06bd4922a86e3af1191694072040fdb167a674dd",
+      "ms": 720,
+      "peak": 7864,
+      "rms": 4024
+    },
+    {
+      "path": "special/s10-bounty-posted.wav",
+      "sha256": "68b6397e8123d09150cba26959d343c07a0ff35c9b679d242f612034c19a38ca",
+      "ms": 338,
+      "peak": 7864,
+      "rms": 2628
+    },
+    {
+      "path": "special/s11-retreat.wav",
+      "sha256": "d080c70a770fd106278fd5730982a977e96f0c95e58b82fd85ab37c7675fa1e2",
+      "ms": 450,
+      "peak": 7864,
+      "rms": 3002
+    },
+    {
+      "path": "special/s12-gear-burned.wav",
+      "sha256": "02379ff55265bf7a730e5df334dec4c99a685e42e86f44c34243aa0d7bdbb4ff",
+      "ms": 670,
+      "peak": 7864,
+      "rms": 1993
+    },
+    {
+      "path": "special/s12-gear-expiring.wav",
+      "sha256": "0366a42d7b8900fc5eed854600e5ca974775e14519fefc1c8b2cefc6ac336602",
+      "ms": 440,
+      "peak": 7864,
+      "rms": 3573
+    },
+    {
+      "path": "special/s13-high-tide-surge.wav",
+      "sha256": "c183a65a4d430296bb051ad17e42b87aadccb04e8c80478dc70d3cb3ca37b50c",
+      "ms": 900,
+      "peak": 7864,
+      "rms": 2204
+    },
+    {
+      "path": "special/s13-tide-rise-tick.wav",
+      "sha256": "71dac515edd7e5ac9cc7d04b295ea7d77d47b9256661f8ca24cc70be8e4138e4",
+      "ms": 200,
+      "peak": 7864,
+      "rms": 3228
+    },
+    {
+      "path": "special/s14-heart-calm.wav",
+      "sha256": "d7d23afddc5730f4ce23dc0bbb8b8d4a06690af2638491feaf19e0d31c4327f8",
+      "ms": 540,
+      "peak": 7864,
+      "rms": 2827
+    },
+    {
+      "path": "special/s14-heart-distressed.wav",
+      "sha256": "3a6092cb8702124e29ecca3f428295de629f2054a241697b0bb93f904b6f80b3",
+      "ms": 540,
+      "peak": 7864,
+      "rms": 2986
+    },
+    {
+      "path": "special/s14-heart-fraying.wav",
+      "sha256": "dab1c9b50b8db61d3d0d946e6393e838c9304d1c4e378c05afe1b89cb7c31082",
+      "ms": 554,
+      "peak": 7864,
+      "rms": 2955
+    },
+    {
+      "path": "special/s14-heart-stilled.wav",
+      "sha256": "7109ebd95f28a4280c4c7fcc5d869898ec65118a7d98a0de9074d389d2ed3946",
+      "ms": 1120,
+      "peak": 7864,
+      "rms": 2897
+    },
+    {
+      "path": "special/s14-heart-uneasy.wav",
+      "sha256": "1e302d77e9fb82e37210202fe33089c4964026f679c4a1e7678c77d1c8321a58",
+      "ms": 500,
+      "peak": 7864,
+      "rms": 4502
+    },
+    {
+      "path": "special/s15-oculus-bright.wav",
+      "sha256": "6ec29197be0a2172de45fecb5428dfdd8cd20ab430fcabcc40baedc7a8f53028",
+      "ms": 470,
+      "peak": 7864,
+      "rms": 2445
+    },
+    {
+      "path": "special/s15-oculus-dark.wav",
+      "sha256": "7b1216196e47a2d352cfd20329fe6843e31c839d2862ba94fc0500c95b46c179",
+      "ms": 470,
+      "peak": 7864,
+      "rms": 2361
+    },
+    {
+      "path": "special/s15-root-bed-oil.wav",
+      "sha256": "64e477d26f575ed91ca4c64bf14b1e00fe91228f721bc139d723ffe8e4f83052",
+      "ms": 600,
+      "peak": 7864,
+      "rms": 2108
+    },
+    {
+      "path": "special/s15-sluice-drain.wav",
+      "sha256": "6646924279d035147919ff293fd33c4d86a8ead410642352e3b3b55394fe26d7",
+      "ms": 830,
+      "peak": 7864,
+      "rms": 2505
+    },
+    {
+      "path": "special/s16-moonwatch-links.wav",
+      "sha256": "2470922a8da852ac3b0a12ceb8ece2d9f1d762bc693843877db115eda81db671",
+      "ms": 630,
+      "peak": 7864,
+      "rms": 1900
+    },
+    {
+      "path": "special/s17-lamp-keeper-dim.wav",
+      "sha256": "0937bbe96b6ce9bdd7d963c5304a7bab31be8f071fbd7f35b032e8b63155c5d5",
+      "ms": 445,
+      "peak": 7864,
+      "rms": 2123
+    },
+    {
+      "path": "special/s18-carving-crumbles.wav",
+      "sha256": "4d39e123c98d26fbb1bdefa7ba800f96eba3c5a703195e28bfb6f87659aeb4cf",
+      "ms": 800,
+      "peak": 7864,
+      "rms": 2228
+    },
+    {
+      "path": "special/s19-teal-fire-ignites.wav",
+      "sha256": "50568984a0d5ef347a475def34245a0890294e6053a0a17bcc90a42bdf7b8edc",
+      "ms": 640,
+      "peak": 7864,
+      "rms": 1851
+    }
+  ]
+}
