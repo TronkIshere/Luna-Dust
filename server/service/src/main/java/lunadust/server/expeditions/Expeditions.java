@@ -5,6 +5,7 @@ import java.nio.ByteBuffer;
 import java.nio.file.Path;
 import java.security.GeneralSecurityException;
 import java.security.SecureRandom;
+import java.util.ArrayDeque;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -13,9 +14,11 @@ import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import lunadust.content.ContentJson;
 import lunadust.runtime.HostedAuthority;
+import lunadust.runtime.TradeInventory;
 import lunadust.server.persistence.SequencedCommands;
 import lunadust.server.persistence.StoredResponse;
 import lunadust.server.telemetry.Telemetry;
+import lunadust.server.trade.TradeJournal;
 import lunadust.server.web.ApiException;
 import lunadust.server.worldstate.WorldState;
 import org.slf4j.Logger;
@@ -43,6 +46,7 @@ public class Expeditions {
     private final JdbcClient jdbc;
     private final CantoPacks cantos;
     private final WorldState world;
+    private final TradeJournal trades;
     private final Map<Integer, HostedAuthority.Content> contents = new java.util.TreeMap<>();
     private final int deployedVersion;
     static final String PACK = "core";
@@ -56,6 +60,7 @@ public class Expeditions {
         final HostedAuthority authority;
         final Seeds seeds;
         long lastSeq;
+        long tradeTail;
         int version;
 
         Host(HostedAuthority.Content content, int version, byte[] secret) {
@@ -95,6 +100,7 @@ public class Expeditions {
      * written under an earlier version replay with that version's content (ADR-04 part 2).
      */
     public Expeditions(SequencedCommands commands, Settlements settlements, Telemetry telemetry, JdbcClient jdbc, CantoPacks cantos, WorldState world,
+                       TradeJournal trades,
                        @Value("${luna.content-root}") String contentRoot,
                        @Value("${luna.content-archive:}") String archive) throws IOException {
         this.commands = commands;
@@ -103,6 +109,7 @@ public class Expeditions {
         this.jdbc = jdbc;
         this.cantos = cantos;
         this.world = world;
+        this.trades = trades;
         Path root = Path.of(contentRoot);
         deployedVersion = manifestVersion(root);
         contents.put(deployedVersion, HostedAuthority.Content.load(root));
@@ -254,16 +261,29 @@ public class Expeditions {
     }
 
     private Host host(long account, long expectedSeq) {
+        long tradeTail = trades.tail(account, expectedSeq);
         Host cached = hosts.get(account);
-        if (cached != null && cached.lastSeq == expectedSeq) {
+        if (cached != null && cached.lastSeq == expectedSeq && cached.tradeTail == tradeTail) {
             return cached;
         }
+        Host rebuilt = replay(account, expectedSeq, tradeTail);
+        hosts.put(account, rebuilt);
+        return rebuilt;
+    }
+
+    /** Transaction-local company state. The caller holds the account row lock and publishes no cached mutations. */
+    public HostedAuthority detachedCompany(long account, long expectedSeq) {
+        return replay(account, expectedSeq, trades.tail(account, expectedSeq)).authority;
+    }
+
+    private Host replay(long account, long expectedSeq, long tradeTail) {
         record Entry(long seq, String request, String response) {}
         List<Entry> log = jdbc.sql("""
                 SELECT seq, command::text, (response->'body')::text FROM command_log
                 WHERE resource_type = ? AND resource_id = ? AND seq <= ? ORDER BY seq""")
                 .params(LOG_TYPE, Long.toString(account), expectedSeq)
                 .query((rs, n) -> new Entry(rs.getLong(1), rs.getString(2), rs.getString(3))).list();
+        var events = new ArrayDeque<>(trades.through(account, expectedSeq, tradeTail));
         Host rebuilt = null;
         for (Entry entry : log) {
             Map<?, ?> logged = (Map<?, ?>) ContentJson.read(entry.request());
@@ -274,6 +294,9 @@ public class Expeditions {
                 rebuilt = new Host(contentFor(version), version, secret(account));
             } else if (rebuilt.version != version) {
                 use(rebuilt, version);
+            }
+            while (!events.isEmpty() && events.peekFirst().afterSequence() < entry.seq()) {
+                restoreTrade(rebuilt, events.removeFirst());
             }
             rebuilt.seeds.at(entry.seq());
             Map<String, Object> reply = rebuilt.authority.reply(request, logged.get("modifier"));  // as logged: replay pins the same
@@ -287,8 +310,14 @@ public class Expeditions {
             int active = activeVersion();
             rebuilt = new Host(contentFor(active), active, secret(account));
         }
-        hosts.put(account, rebuilt);
+        while (!events.isEmpty()) restoreTrade(rebuilt, events.removeFirst());
+        rebuilt.tradeTail = tradeTail;
         return rebuilt;
+    }
+
+    private static void restoreTrade(Host host, TradeJournal.Event event) {
+        Map<?, ?> effect = (Map<?, ?>) ContentJson.read(event.effect());
+        host.authority.restoreTrade(TradeInventory.read(effect.get("inventory")), ((Number) effect.get("dust_delta")).longValue());
     }
 
     private HostedAuthority.Content contentFor(int version) {

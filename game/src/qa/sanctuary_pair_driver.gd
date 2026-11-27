@@ -2,7 +2,7 @@ extends "res://src/qa/expedition_package_driver.gd"
 ## Opt-in #307 machine run for one of two packaged clients in the shared Sanctuary town. Both walk and wait until they
 ## have seen the other avatar move; the host invites, the guest accepts, the host embarks the party and both clients
 ## start their campaign expedition. Prints an ordered trace ("SANCTUARY TRACE <json>") and "SANCTUARY PAIR PASS".
-## Fixture: {"role": "host" | "guest", "record": "<capture directory or empty>"}.
+## Fixture: {"role": "host" | "guest", "record": "<capture directory or empty>", "mode": "trade" (optional)}.
 
 const TIMEOUT_MS := 60000
 const WALK_SECONDS := 1.5
@@ -10,6 +10,9 @@ const WALK_SECONDS := 1.5
 var _town: SharedSanctuary
 var _role := ""
 var _partner := ""
+var _trading := false
+var _elapsed := 0.0
+var _frame := 0
 
 
 func run(controller: Node, fixture_path: String) -> void:
@@ -21,6 +24,7 @@ func run(controller: Node, fixture_path: String) -> void:
 		return
 	_role = test["role"]
 	_record = str(test.get("record", ""))
+	_trading = test.get("mode") == "trade"
 	var tabs := _town.get_parent() as TabContainer
 	tabs.current_tab = _town.get_index()  # the town must be on screen to walk
 	if not await _wait(func() -> bool: return _town.opened and not _town.snapshot.is_empty(), "enter the town"):
@@ -29,6 +33,9 @@ func run(controller: Node, fixture_path: String) -> void:
 	if not await _wait(func() -> bool: return not _town.avatars().is_empty(), "see the partner"):
 		return
 	_partner = _town.avatars().keys()[0]
+	if _trading:
+		await _trade_flow()
+		return
 	var first: Vector2 = _town.avatars()[_partner].get_meta("target")
 	_trace("sees_partner")
 	await _capture(_role + "-1-sees-partner")
@@ -65,6 +72,98 @@ func run(controller: Node, fixture_path: String) -> void:
 	await _capture(_role + "-4-expedition")
 	print("SANCTUARY PAIR PASS ", _role)
 	get_tree().quit()
+
+
+func _process(delta: float) -> void:
+	if not _trading or _record.is_empty() or DisplayServer.get_name() == "headless":
+		return
+	_elapsed += delta
+	if _elapsed < 0.2:
+		return
+	_elapsed = fmod(_elapsed, 0.2)
+	var frame := get_viewport().get_texture().get_image()
+	if frame.save_png(_record.path_join("frame-%05d.png" % _frame)) != OK:
+		_pair_fail("Could not record a trade frame")
+	_frame += 1
+
+
+func _trade_flow() -> void:
+	var host := _role == "host"
+	var initial := await _trade_inventory()
+	if initial.get("gear", []).is_empty():
+		_pair_fail("Trade inventory has no eligible gear")
+		return
+	var own: String = initial["gear"][0 if host else initial["gear"].size() - 1]["id"]
+	var incoming := ""
+	for sale: bool in [false, true]:
+		if not await _open_trade(host):
+			return
+		var trade := _town._trade
+		if not await _wait(func() -> bool:
+				return trade._form_loaded and not trade._busy and int(trade._offer.get("revision", -1)) == (0 if host else 1),
+				"load the latest trade form"):
+			return
+		if not host and sale:
+			trade._dust.value = 4
+		else:
+			var item := incoming if sale else own
+			for index in range(trade._gear.item_count):
+				if trade._gear.get_item_metadata(index) == item:
+					trade._gear.select(index)
+			if trade._draft()["gear"] != [item]:
+				_pair_fail("Trade form does not contain the expected item")
+				return
+		trade._save.pressed.emit()
+		if not await _wait(func() -> bool: return not trade._busy and not trade._confirm.disabled \
+				and int(trade._offer.get("revision", -1)) == 2, "review revision 2"):
+			return
+		await get_tree().create_timer(1.0).timeout
+		if not await _wait(func() -> bool: return not trade._busy and not trade._confirm.disabled, "submit confirmation"):
+			return
+		trade._confirm.pressed.emit()
+		if not await _wait(func() -> bool: return not trade._busy and trade._offer.get("status") == "committed", "see committed trade"):
+			return
+		if not sale:
+			incoming = trade._contribution(false)["gear"][0]
+		var inventory := await _trade_inventory()
+		var ids: Array = inventory.get("gear", []).map(func(row: Dictionary) -> String: return row["id"])
+		var expected_ld := int(initial["ld"]) + ((4 if host else -4) if sale else 0)
+		var expected_item := not sale or not host
+		if ids.has(incoming) != expected_item or (not sale and ids.has(own)) or int(inventory.get("ld", -1)) != expected_ld:
+			_pair_fail("Wrong authoritative inventory or LD after trade")
+			return
+		print("TRADE TRACE ", JSON.stringify({"role": _role, "sale": sale, "offer": trade._offer, "inventory": inventory}))
+		await get_tree().create_timer(2.0).timeout
+	print("SANCTUARY TRADE PASS ", _role)
+	CantoAudio.for_tree(get_tree()).request_quit()
+
+
+func _open_trade(host: bool) -> bool:
+	if not await _wait(func() -> bool: return _press("ui.trade.title" if host else "ui.trade.pending"), "open the trade panel"):
+		return false
+	var trade := _town._trade
+	if not host:
+		if not await _wait(func() -> bool: return not trade._busy and _invitation_index(trade) > 0, "find the invitation"):
+			return false
+		var index := _invitation_index(trade)
+		trade._offers.select(index)
+		trade._offers.item_selected.emit(index)
+		if not await _wait(func() -> bool: return not trade._busy and not trade._accept.disabled, "read the invitation"):
+			return false
+		trade._accept.pressed.emit()
+	return true
+
+
+func _invitation_index(trade: SanctuaryTrade) -> int:
+	for index in range(1, trade._offers.item_count):
+		if trade._offers.get_item_metadata(index).get("status") == "invited":
+			return index
+	return 0
+
+
+func _trade_inventory() -> Dictionary:
+	var result := await _town.remote.call_api(HTTPClient.METHOD_GET, SanctuaryTrade.PATH + "/inventory")
+	return result.get("response", {})
 
 
 func _partner_at() -> Vector2:
@@ -107,4 +206,7 @@ func _wait(condition: Callable, what: String) -> bool:
 
 func _pair_fail(message: String) -> void:
 	print("SANCTUARY PAIR FAIL ", _role, " ", message)
-	get_tree().quit(1)
+	if _trading:
+		CantoAudio.for_tree(get_tree()).request_quit(1)
+	else:
+		get_tree().quit(1)

@@ -1692,6 +1692,153 @@
    "w": 80,
    "lines": 1
   },
+  "ui.trade.accept": {
+   "w": 145,
+   "lines": 1
+  },
+  "ui.trade.accepted_offer": {
+   "w": 585,
+   "lines": 2
+  },
+  "ui.trade.awaiting_offer": {
+   "w": 585,
+   "lines": 2
+  },
+  "ui.trade.cancelled": {
+   "w": 585,
+   "lines": 2
+  },
+  "ui.trade.committed": {
+   "w": 585,
+   "lines": 2
+  },
+  "ui.trade.confirm": {
+   "w": 135,
+   "lines": 1
+  },
+  "ui.trade.draft": {
+   "w": 585,
+   "lines": 2
+  },
+  "ui.trade.empty": {
+   "w": 585,
+   "lines": 2
+  },
+  "ui.trade.empty_trade": {
+   "w": 585,
+   "lines": 2
+  },
+  "ui.trade.ineligible_item": {
+   "w": 585,
+   "lines": 2
+  },
+  "ui.trade.insufficient_balance": {
+   "w": 585,
+   "lines": 2
+  },
+  "ui.trade.insufficient_capacity": {
+   "w": 585,
+   "lines": 2
+  },
+  "ui.trade.invalidated": {
+   "w": 585,
+   "lines": 2
+  },
+  "ui.trade.inventory": {
+   "w": 585,
+   "lines": 2
+  },
+  "ui.trade.invited": {
+   "w": 585,
+   "lines": 2
+  },
+  "ui.trade.ld": {
+   "w": 165,
+   "lines": 1
+  },
+  "ui.trade.mine": {
+   "w": 585,
+   "lines": 2,
+   "args": [
+    "Aeloria blade, Clean bandage ×2, 4 LD"
+   ]
+  },
+  "ui.trade.open": {
+   "w": 585,
+   "lines": 2
+  },
+  "ui.trade.peer": {
+   "w": 585,
+   "lines": 2,
+   "args": [
+    "Restored sword, Hard bread ×2"
+   ]
+  },
+  "ui.trade.pending": {
+   "w": 188,
+   "lines": 1
+  },
+  "ui.trade.presence_lost": {
+   "w": 585,
+   "lines": 2
+  },
+  "ui.trade.refused": {
+   "w": 585,
+   "lines": 2,
+   "args": [
+    "trade_stale_revision"
+   ]
+  },
+  "ui.trade.reset": {
+   "w": 585,
+   "lines": 2
+  },
+  "ui.trade.revision": {
+   "w": 120,
+   "lines": 1,
+   "args": [
+    32
+   ]
+  },
+  "ui.trade.received": {
+   "w": 585,
+   "lines": 2,
+   "args": [
+    "Apron, Dagger, 4 LD"
+   ]
+  },
+  "ui.trade.balance": {
+   "w": 585,
+   "lines": 1,
+   "args": [
+    99999,
+    16,
+    16
+   ]
+  },
+  "ui.trade.save": {
+   "w": 105,
+   "lines": 1
+  },
+  "ui.trade.select": {
+   "w": 585,
+   "lines": 2
+  },
+  "ui.trade.stale_ownership": {
+   "w": 585,
+   "lines": 2
+  },
+  "ui.trade.title": {
+   "w": 70,
+   "lines": 1
+  },
+  "ui.trade.with_player": {
+   "w": 585,
+   "lines": 2,
+   "args": [
+    "9007199254740993"
+   ]
+  },
   "ui.title.continue": {
    "w": 128,
    "lines": 1

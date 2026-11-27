@@ -2,6 +2,7 @@ package lunadust.server.persistence;
 
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.BiFunction;
 import java.util.function.Supplier;
 import lunadust.server.web.ApiException;
 import org.springframework.http.HttpStatus;
@@ -43,10 +44,7 @@ public class SequencedCommands {
             throw new ApiException(HttpStatus.BAD_REQUEST, "invalid_request", "seq must be a positive integer.");
         }
         return tx.execute(s -> {
-            jdbc.sql("INSERT INTO sequenced_resources (resource_type, resource_id) VALUES (?, ?) ON CONFLICT DO NOTHING")
-                    .params(type, id).update();
-            long last = jdbc.sql("SELECT last_seq FROM sequenced_resources WHERE resource_type = ? AND resource_id = ? FOR UPDATE")
-                    .params(type, id).query(Long.class).single();
+            long last = lock(type, id);
             if (seq <= last) {
                 Optional<StoredResponse> stored = jdbc.sql("""
                         SELECT (response->>'status')::int, (response->'body')::text FROM command_log
@@ -69,5 +67,30 @@ public class SequencedCommands {
                     .params(seq, type, id).update();
             return new StoredResponse(response.status(), stored);
         });
+    }
+
+    /**
+     * Locks two numeric account streams in ascending order and supplies their current sequences in caller order.
+     * The effect joins this transaction. Apply both stream entries and all corresponding storage changes here.
+     * The effect must never acquire a JVM account lock while either database row is held.
+     */
+    public <T> T withLockedAccounts(String type, long first, long second, BiFunction<Long, Long, T> effect) {
+        if (first <= 0 || second <= 0 || first == second) {
+            throw new IllegalArgumentException("Two distinct positive account IDs are required.");
+        }
+        long lowerId = Math.min(first, second);
+        long higherId = Math.max(first, second);
+        return tx.execute(s -> {
+            long lowerSeq = lock(type, Long.toString(lowerId));
+            long higherSeq = lock(type, Long.toString(higherId));
+            return first == lowerId ? effect.apply(lowerSeq, higherSeq) : effect.apply(higherSeq, lowerSeq);
+        });
+    }
+
+    private long lock(String type, String id) {
+        jdbc.sql("INSERT INTO sequenced_resources (resource_type, resource_id) VALUES (?, ?) ON CONFLICT DO NOTHING")
+                .params(type, id).update();
+        return jdbc.sql("SELECT last_seq FROM sequenced_resources WHERE resource_type = ? AND resource_id = ? FOR UPDATE")
+                .params(type, id).query(Long.class).single();
     }
 }

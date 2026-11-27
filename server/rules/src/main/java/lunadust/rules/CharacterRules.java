@@ -329,16 +329,30 @@ public final class CharacterRules {
         return new Loadout(value.skills().subList(0, 4), value.weapon(), value.armor(), List.of());
     }
 
+    public Slot equipmentSlot(String template) {
+        Gear item = gear.get(template);
+        return item == null ? null : item.slot();
+    }
+
     public Prepared prepare(Recruit recruit, Loadout loadout, String wardId) {
+        return prepare(recruit, loadout, wardId, false);
+    }
+
+    /** A traded weapon or armour leaves an empty slot. Its equipment modifiers do not follow the old owner. */
+    public Prepared prepareWithEmptySlots(Recruit recruit, Loadout loadout, String wardId) {
+        return prepare(recruit, loadout, wardId, true);
+    }
+
+    private Prepared prepare(Recruit recruit, Loadout loadout, String wardId, boolean emptySlots) {
         requireOwn(recruit);
         var definition = definition(recruit.role());
         if (!definition.skills().containsAll(loadout.skills())) throw new IllegalArgumentException("Skill belongs to another class");
         if (!wardId.isEmpty() && (recruit.role() != ClassId.KNIGHT || recruit.id().equals(wardId))) {
             throw new IllegalArgumentException("Only a Knight can bind another recruit as a ward");
         }
-        Gear weapon = gear(loadout.weapon(), Slot.WEAPON, recruit.role());
-        Gear armor = gear(loadout.armor(), Slot.ARMOR, recruit.role());
-        Modifiers mods = weapon.modifiers().plus(armor.modifiers());
+        Gear weapon = emptySlots && loadout.weapon() == null ? null : gear(loadout.weapon(), Slot.WEAPON, recruit.role());
+        Gear armor = emptySlots && loadout.armor() == null ? null : gear(loadout.armor(), Slot.ARMOR, recruit.role());
+        Modifiers mods = (weapon == null ? Modifiers.ZERO : weapon.modifiers()).plus(armor == null ? Modifiers.ZERO : armor.modifiers());
         for (String trinket : loadout.trinkets()) mods = mods.plus(gear(trinket, Slot.TRINKET, recruit.role()).modifiers());
         for (TraitState state : recruit.traits()) mods = mods.plus(traits.get(state.id()).modifiers());
 
@@ -352,7 +366,8 @@ public final class CharacterRules {
             Math.max(0, definition.speed() + dex - 10 + mods.speed()), mods.accuracy(), mods.crit(),
             Math.max(0, definition.dodge() + dex - 10 + mods.dodge()), Math.clamp(mods.protection(), 0, 60),
             mods.deathblow(), resist);
-        var unit = new Unit(recruit.id(), 1, stats, weapon.minDamage(), weapon.maxDamage(), loadout.skills(), stats.maxHp(), List.of());
+        var unit = new Unit(recruit.id(), 1, stats, weapon == null ? 1 : weapon.minDamage(), weapon == null ? 1 : weapon.maxDamage(),
+                loadout.skills(), stats.maxHp(), List.of());
         var perks = new CharacterCombat.Perks(recruit.role() == ClassId.ROGUE, recruit.role() == ClassId.BARBER_SURGEON,
             wardId);
         return new Prepared(unit, perks, stats.stressPercent(mods.stressPercent()), loadout);

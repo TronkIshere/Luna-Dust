@@ -81,6 +81,51 @@ final class ExpeditionSessions {
         return sessions.values().stream().anyMatch(run -> run.snapshot == null || run.snapshot.exploration().ending() == null);
     }
 
+    synchronized HostedAuthority.TradeCompany tradeCompany(long account) {
+        var basis = settlement.tradeBasis();
+        TradeInventory previous = basis.inventory();
+        var gear = previous == null ? new TreeMap<String, TradeInventory.Item>() : new TreeMap<>(previous.gear());
+        var stock = previous == null ? new TreeMap<String, Integer>() : new TreeMap<>(previous.supplies());
+        var issued = previous == null ? new TreeSet<String>() : new TreeSet<>(previous.issuedRoster());
+        int observed = previous == null ? 0 : previous.observedSettlements();
+        var current = new TreeSet<String>();
+        for (var member : basis.roster()) {
+            current.add(member.id());
+            if (!issued.add(member.id())) continue;
+            for (var item : ranked.starterGear(member)) {
+                gear.put(instanceId(account, item.id()), new TradeInventory.Item(item.templateId(), item.kind(), member.id(), false));
+            }
+        }
+        for (var recent : basis.receipts().subList(observed, basis.receipts().size())) {
+            applyReceiptToTradeInventory(account, recent, gear, stock);
+        }
+        gear.replaceAll((id, item) -> item.equippedMember() == null || current.contains(item.equippedMember()) ? item
+                : new TradeInventory.Item(item.template(), item.kind(), null, item.bound()));
+        var inventory = new TradeInventory(gear, stock, issued, basis.receipts().size());
+        return new HostedAuthority.TradeCompany(inventory, basis.dust(), Exploration.MAX_PACK_SLOTS, hasActiveRun());
+    }
+
+    private void applyReceiptToTradeInventory(long account, Map<String, Object> receipt, Map<String, TradeInventory.Item> gear,
+                                              Map<String, Integer> stock) {
+        for (Object entry : (List<?>) receipt.getOrDefault("burns", List.of())) {
+            var burn = (Map<?, ?>) entry;
+            if (!"pack_wipe".equals(burn.get("source"))) gear.remove(instanceId(account, (String) burn.get("item_id")));
+        }
+        for (Object entry : (List<?>) receipt.getOrDefault("recovered_gear", List.of())) {
+            var recovered = (Map<?, ?>) entry;
+            String template = (String) recovered.get("template_id");
+            var kind = ranked.equipmentKind(template);
+            if (kind != null) gear.putIfAbsent(instanceId(account, (String) recovered.get("id")), new TradeInventory.Item(template, kind, null, false));
+        }
+        for (Object entry : (List<?>) receipt.getOrDefault("secured_loot", List.of())) {
+            if (entry instanceof String id && ranked.equipmentKind(id) == null) stock.merge(id, 1, Math::addExact);
+        }
+    }
+
+    private static String instanceId(long account, String legacyId) {
+        return legacyId.startsWith("account:") ? legacyId : "account:" + account + ":" + legacyId;
+    }
+
     /** The classes that embarked on {@code session}, in party order; empty for an unknown session. */
     synchronized List<String> roles(String session) {
         Run run = sessions.get(session);
@@ -221,7 +266,7 @@ final class ExpeditionSessions {
         var party = embarked == null ? rules.prepare(roles, seed) : rules.prepare(roles,
                 embarked.stream().map(LocalSettlement.Character::id).toList(),
                 embarked.stream().map(LocalSettlement.Character::seed).toList(),
-                embarked.stream().map(LocalSettlement.Character::level).toList());
+                embarked.stream().map(LocalSettlement.Character::level).toList(), settlement.tradedInventory());
         var carried = new TreeMap<String, StressMind.State>();
         if (embarked != null) embarked.forEach(member -> carried.put(member.id(), member.mind()));
         var members = party.units().stream().map(unit -> new Exploration.Member(unit.id(), unit.stats().maxHp(),

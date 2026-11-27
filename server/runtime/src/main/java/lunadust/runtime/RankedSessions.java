@@ -150,6 +150,10 @@ final class RankedSessions {
      * Odd levels raise the recruit's highest attribute below the cap, so a level is reproducible from its seed.
      */
     PreparedParty prepare(List<?> roles, List<String> ids, List<Integer> seeds, List<Integer> levels) {
+        return prepare(roles, ids, seeds, levels, null);
+    }
+
+    PreparedParty prepare(List<?> roles, List<String> ids, List<Integer> seeds, List<Integer> levels, TradeInventory inventory) {
         var units = new ArrayList<RankedBattle.Unit>();
         var prepared = new ArrayList<CharacterRules.Prepared>();
         var minds = new TreeMap<String, StressMind.Profile>();
@@ -166,17 +170,16 @@ final class RankedSessions {
             }
             String ward = role == CharacterRules.ClassId.KNIGHT && roles.size() > 1
                     ? ids.get((i + 1) % roles.size()) : "";
-            var member = catalog.prepare(recruit, catalog.starterLoadout(role), ward);
+            var starter = catalog.starterLoadout(role);
+            var owned = inventory == null || !inventory.issuedRoster().contains(recruit.id()) ? null : equippedGear(inventory, recruit.id());
+            var member = owned == null ? catalog.prepare(recruit, starter, ward) : catalog.prepareWithEmptySlots(recruit,
+                    new CharacterRules.Loadout(starter.skills(), equippedTemplate(owned, ExpeditionConsequences.GearKind.WEAPON),
+                            equippedTemplate(owned, ExpeditionConsequences.GearKind.ARMOR),
+                            owned.stream().filter(item -> item.kind() == ExpeditionConsequences.GearKind.TRINKET)
+                                    .map(ExpeditionConsequences.Gear::templateId).toList()), ward);
             prepared.add(member);
             var unit = member.unit();
-            var loadout = member.loadout();
-            var gear = new ArrayList<ExpeditionConsequences.Gear>();
-            gear.add(new ExpeditionConsequences.Gear(unit.id() + ".weapon", loadout.weapon(), ExpeditionConsequences.GearKind.WEAPON));
-            gear.add(new ExpeditionConsequences.Gear(unit.id() + ".armor", loadout.armor(), ExpeditionConsequences.GearKind.ARMOR));
-            for (int index = 0; index < loadout.trinkets().size(); index++) {
-                gear.add(new ExpeditionConsequences.Gear(unit.id() + ".trinket" + (index + 1),
-                        loadout.trinkets().get(index), ExpeditionConsequences.GearKind.TRINKET));
-            }
+            var gear = owned == null ? starterGear(unit.id(), starter) : owned;
             roster.add(new ExpeditionConsequences.Member(unit.id(), unit.id().replace('_', ' '),
                     role.name().toLowerCase(Locale.ROOT), recruit.history(), gear));
             minds.put(unit.id(), new StressMind.Profile(unit.id(), recruit.temperament(), unit.stats().wisdom(),
@@ -185,6 +188,36 @@ final class RankedSessions {
                     unit.weaponMax(), unit.skills(), unit.hp(), unit.conditions()) : unit);
         }
         return new PreparedParty(List.copyOf(units), catalog.combatFeatures(prepared), Map.copyOf(minds), List.copyOf(roster));
+    }
+
+    List<ExpeditionConsequences.Gear> starterGear(LocalSettlement.Character recruit) {
+        var role = CharacterRules.ClassId.valueOf(recruit.role().toUpperCase(Locale.ROOT));
+        return starterGear(recruit.id(), content.recruits().starterLoadout(role));
+    }
+
+    ExpeditionConsequences.GearKind equipmentKind(String template) {
+        var slot = content.recruits().equipmentSlot(template);
+        return slot == null ? null : ExpeditionConsequences.GearKind.valueOf(slot.name());
+    }
+
+    private static List<ExpeditionConsequences.Gear> starterGear(String member, CharacterRules.Loadout loadout) {
+        var gear = new ArrayList<ExpeditionConsequences.Gear>();
+        gear.add(new ExpeditionConsequences.Gear(member + ".weapon", loadout.weapon(), ExpeditionConsequences.GearKind.WEAPON));
+        gear.add(new ExpeditionConsequences.Gear(member + ".armor", loadout.armor(), ExpeditionConsequences.GearKind.ARMOR));
+        for (int index = 0; index < loadout.trinkets().size(); index++) {
+            gear.add(new ExpeditionConsequences.Gear(member + ".trinket" + (index + 1), loadout.trinkets().get(index), ExpeditionConsequences.GearKind.TRINKET));
+        }
+        return List.copyOf(gear);
+    }
+
+    private static List<ExpeditionConsequences.Gear> equippedGear(TradeInventory inventory, String member) {
+        return inventory.gear().entrySet().stream().filter(entry -> member.equals(entry.getValue().equippedMember()))
+                .sorted(Map.Entry.comparingByKey()).map(entry -> new ExpeditionConsequences.Gear(entry.getKey(),
+                        entry.getValue().template(), entry.getValue().kind())).toList();
+    }
+
+    private static String equippedTemplate(List<ExpeditionConsequences.Gear> gear, ExpeditionConsequences.GearKind kind) {
+        return gear.stream().filter(item -> item.kind() == kind).map(ExpeditionConsequences.Gear::templateId).findFirst().orElse(null);
     }
 
     BattleSetup prepareBattle(List<String> enemyIds, PreparedParty party) {

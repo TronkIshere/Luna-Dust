@@ -2,7 +2,7 @@
 issue: 308
 key: P6-BE-02
 schema: 1
-generated: 2026-11-26
+generated: 2026-11-27
 -->
 # Issue #308 — P6-BE-02: execution context
 
@@ -20,7 +20,7 @@ generated: 2026-11-26
 | Type | implementation |
 | Estimate | M (≤ 1.5 person-weeks) (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-11-26 (sections A–L) |
+| Context document | schema 1 · generated 2026-11-27 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
@@ -64,8 +64,8 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
-| #289 `P6-RL-03` Canto I items and equipment with lore text — 20–25 items, schema lore field, pack validation | Hard dependency | The first item set is playable, tradeable where eligible, and shows its lore. | [ISSUE-0289.md](ISSUE-0289.md) | OPEN |
-| #307 `P6-BE-01` Shared Sanctuary — authoritative presence, avatars, invitations and the solo path (deferred from P5 §6.1) | Hard dependency | Two Godot clients share the Sanctuary through the Java backend, and a solo player still completes the campaign alone. | [ISSUE-0307.md](ISSUE-0307.md) | OPEN |
+| #289 `P6-RL-03` Canto I items and equipment with lore text — 20–25 items, schema lore field, pack validation | Hard dependency | The first item set is playable, tradeable where eligible, and shows its lore. | [ISSUE-0289.md](ISSUE-0289.md) | CLOSED |
+| #307 `P6-BE-01` Shared Sanctuary — authoritative presence, avatars, invitations and the solo path (deferred from P5 §6.1) | Hard dependency | Two Godot clients share the Sanctuary through the Java backend, and a solo player still completes the campaign alone. | [ISSUE-0307.md](ISSUE-0307.md) | CLOSED |
 
 #### #289 `P6-RL-03`
 
@@ -98,7 +98,7 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 ## E. Current technical state
 
-Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-11-27); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
 - **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Expected locations (PLANNED, illustrative until the architecture baseline #37):** `server/` (Java backend; layout per ADR-08).
@@ -183,12 +183,12 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#289](ISSUE-0289.md) `P6-RL-03` (OPEN), [#307](ISSUE-0307.md) `P6-BE-01` (OPEN)
+- **Hard blockers:** [#289](ISSUE-0289.md) `P6-RL-03` (CLOSED), [#307](ISSUE-0307.md) `P6-BE-01` (CLOSED)
 - **Soft dependencies:** none
 - **Can run in parallel with:** —
 - **Integration point:** [#113](ISSUE-0113.md) `P6-INT-01`
 - **Downstream consumers (wait for this issue):** [#113](ISSUE-0113.md) `P6-INT-01`
-- **Readiness at generation:** NOT READY — 2 hard prerequisite(s) open: #289, #307.
+- **Readiness at generation:** all hard prerequisites closed — confirm acceptance, then Ready.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done
@@ -208,22 +208,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/308-p6-be-02`)
+- **Status:** IN REVIEW
+- **Started:** 2026-11-27 ICT
+- **Branch:** `feature/308-p6-be-02`, started at `eb609d87722ceaa68ff4dde1972a0ccbef32d055` and rebased onto `f153219334d4eac8865bf5cfeb44945ab1879b7d`
 - **PR:** —
-- **Last verified commit:** —
+- **Last verified commit:** GitHub showed #289 and #307 CLOSED before branch start. Full validation passed on `a998182de3132cfb94e1be81e76cfa9e18d578b9` (12/12, 543.6 s). The subsequent rebase preserves both trade and palette validation entries. Exact-head verification on the new base will be linked in the PR.
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/4 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #289 open, #307 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #289, #307 are open. Do not create a branch.
+- **Work completed:** Sanctuary UI for two-sided barter and LD sales. A single JDBC transaction records final offer, both inventory effects, the idempotency response, and any LD posting. Both clients can review the exact revision and see a committed receipt.
+- **Files changed:** `game/src/ui/sanctuary_trade.gd`, `game/src/ui/shared_sanctuary.gd`, EN/VI strings, paired export driver and test, `server/service/src/main/java/lunadust/server/trade/`, migration `V13__sanctuary_trades.sql`, and hosted company replay, ledger and sequencing integration.
+- **Tests run and results:** `TradeApiTest` passed all six real PostgreSQL tests. The Godot trade test passed nine assertions. Both exported clients saw the same barter and sale receipts and PostgreSQL reconciled with zero discrepancies. See the [recording and test detail](../phases/evidence/P6_BE02_TRADE.md).
+- **AC status:** AC1 recorded and reconciled, AC2 and AC3 supported by the real PostgreSQL suite. AC4 awaits full exact-head validation and its PR evidence.
+- **Final interfaces and contracts:** Additive `/sanctuary/trades/v1` authenticated collection lists participant active offers and up to ten recent outcomes. `GET /inventory`, participant `GET /{id}` and `POST /{id}/{accept,edit,confirm,cancel}` are scoped to the caller. Mutations use `Idempotency-Key` and exact revision, except inviting via `POST` with `to`. Contributions use `gear`, `supplies` (`item_id`, `quantity`), and integer `ld`. Terminal phases are `committed`, `cancelled`, and `invalidated`. Final confirmation revalidates both uninterrupted Sanctuary visits. A commit records `trade:<id>` and two account journal effects. Existing v2 request and response envelopes and client sequence numbers stay compatible.
+- **Known limitations / remaining work:** Independent review, full candidate validation, PR checklist and post-merge master verification.
+- **Blockers:** None at implementation start. DoD review and validation are due before merge.
+- **Decisions made during execution:** Nguyễn Hữu Trọng approved the versioned trade proposal on 2026-11-27, 18:33–18:45 ICT. [§8 approval record](https://github.com/TronkIshere/Luna-Dust/issues/308#issuecomment-7217697375). V13 adds the trade resource and durable event journal. Events are placed after the last locked account sequence and before the next client command, so legacy clients keep ownership of their sequence numbers. V13 follows V12 from #307 and precedes any later co-op migration from #309.
+- **Downstream implications:** #113 can exercise the versioned trade protocol, verify both clients' inventory and LD outcomes and reuse the recording. #309 can reuse numeric paired account locking without adding trade semantics to shared encounter commands.
+- **Next exact action:** Run online issue-context and full local validation on the final candidate, record independent review, then apply the pre-merge checklist.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0289.md, ISSUE-0307.md; the documents in §C
 
 ### Upstream change notices
@@ -234,4 +234,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-27 | Implemented the approved Sanctuary trade contract. Exercised both packaged clients and PostgreSQL with the recorded barter and sale. |
