@@ -208,22 +208,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN PROGRESS
+- **Status:** IN REVIEW
 - **Started:** 2026-11-27
 - **Branch:** `codex/328-scene-lighting`, based on `f153219`
-- **PR:** —
-- **Last verified commit:** —
+- **PR:** [#362](https://github.com/TronkIshere/Luna-Dust/pull/362)
+- **Last verified commit:** `fdf936c` contains the tested implementation and captures. The full local run started from `f153219` with that implementation already present in the worktree.
 - **Merged commit:** —
 - **Work completed:** Wired palette v2 into exploration and combat. Added shared light sources, ambient bands, soft shadows and actor normals.
 - **Files changed:** Godot exploration room, ranked arena, shared scene lighting, the four approved hero SpriteFrames and their normal maps, scene lighting and expedition tests, architecture notes and visual evidence.
-- **Tests run and results:** Godot 4.7.2 passed the targeted scene checks. The 120-frame stress capture measured median 1.403 ms and p95 2.776 ms at 640×360 with eight fighters and fractured stress. Full validation and the paired authoritative expedition replay are pending.
-- **AC status:** [Light bands and shadows](../phases/evidence/P65_GD01_LIGHTING.png), [unlit comparison](../phases/evidence/P65_GD01_LIGHT_COMPARE.png) and [stress timings](../phases/evidence/P65_GD01_FRAME_TIMINGS.json) captured. Final review follows integration validation.
+- **Tests run and results:** `python scripts/ci/validate_local.py` passed 12 groups including Godot 4.7.2, Windows and Linux exports, and three online expeditions whose results matched staging. `python scripts/ci/package_local.py --output build/review-328/windows` passed the packaged runtime smoke checks. `python scripts/ci/validate_expedition.py build/review-328/windows --output build/review-328/replay --case seed-11 --compare-lighting` passed both full extractions and Java replays. Both runs used 9 moves and 2 fights and returned hash `c554c2c6e5e2d3d8746c8ac0271be5f418526115ed0e7bee9a56cafad330a99d`. Regenerating the four hero normal atlases reproduced the tracked files byte for byte.
+- **AC status:** All five criteria verified in the requester-authorized self-review. [Map and combat bands](../phases/evidence/P65_GD01_LIGHTING.png) and [lighting comparison](../phases/evidence/P65_GD01_LIGHT_COMPARE.png) show the warm key, cold moonlight, crystal glow and cast shadows. `scene_lighting_test.gd` measures four distinct ambient values per scene and checks that reduced flicker steadies every active light. The paired packaged replay proves state hash parity. [120 stress frame samples](../phases/evidence/P65_GD01_FRAME_TIMINGS.json) show median 1.403 ms and p95 2.776 ms at 640×360 against a 16.667 ms budget.
 - **Final interfaces and contracts:** Runtime lighting draws from `game/assets/art/palette.tres`. The four authoritative light bands select presentation energy. `--no-scene-lighting` is a validation-only argument used by the paired replay.
-- **Known limitations / remaining work:** Complete full validation and the paired expedition replay.
+- **Known limitations / remaining work:** The measured timing applies to the local Intel Graphics Compatibility renderer at 640×360.
 - **Blockers:** None. #326 and #327 are closed and accepted.
 - **Decisions made during execution:** Generated technical normals deterministically from the approved source atlases. No new art generation or audio needs.
 - **Downstream implications:** #329 and #330 can layer new sprites and effects onto the shared lighting once this issue is accepted.
-- **Next exact action:** Verify the paired authoritative replay and review the lighting PR.
+- **Next exact action:** Merge the reviewed PR and verify the remote issue and downstream readiness.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0326.md, ISSUE-0327.md; the documents in §C
 
 ### Upstream change notices
@@ -235,3 +235,4 @@ Synchronised from the GitHub issue:
 | Date | Session summary |
 |---|---|
 | 2026-11-27 | Integrated the shared lighting into both gameplay scenes and rendered Godot evidence for the four bands, shadows and frame budget. |
+| 2026-11-27 | Verified all 12 local check groups and the packaged lighting-on/off replay. Recorded the requester-authorized self-review in PR #362. |
