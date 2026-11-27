@@ -124,21 +124,21 @@ Synchronised from the GitHub issue:
 
 ## M. Execution and handoff state
 
-- **Status:** IN REVIEW
+- **Status:** DONE
 - **Started:** 2026-11-27
 - **Branch:** `fix/356-issue-context-check-scope`
-- **PR:** Maintenance PR from the branch above.
-- **Last verified commit:** `1e99f6c5450e42d662ce805ec3f2f7ad28dcd93d` (master at branch time).
-- **Merged commit:** —
+- **PR:** [#357](https://github.com/TronkIshere/Luna-Dust/pull/357)
+- **Last verified commit:** `2159c65e6203fa27918ac328bff06fc113c73a09` (master after squash merge).
+- **Merged commit:** `2159c65e6203fa27918ac328bff06fc113c73a09`
 - **Work completed:** Applied the checkpoint patch and retained native traversal from a selected issue so upstream missing dependencies and reachable cycles remain errors. Full checks still visit all contexts and graph components.
 - **Files changed:** Context checker, regression tests, this context and its index row.
-- **Tests run and results:** Eight focused tests passed. Reachable cycles and missing transitive prerequisites failed as expected with the earlier checkpoint patch. Live targeted and full local validation evidence is recorded on the PR.
+- **Tests run and results:** Eight focused tests passed. Reachable cycles and missing transitive prerequisites failed as expected with the earlier checkpoint patch. The live check for #356 reported zero errors on the reviewed head. The mandatory local suite passed 12/12 on the PR head and again on merged master, including Windows and Linux export and three online staging expeditions. Master took 268.4 s. [Review and evidence](https://github.com/TronkIshere/Luna-Dust/pull/357#issuecomment-7217659942)
 - **AC status:** Focused regression covers targeted scope, missing context, invalid dependencies, reachable and unrelated cycles, GitHub lookup failures and full audit behavior.
 - **Final interfaces and contracts:** `check --issue N` validates the selected issue and traverses its native dependency graph. `check` keeps the full repository audit. Both commands retain nonzero exits on errors.
 - **Known limitations:** Context files for #197, #209, #231 and #340 are absent at the verified starting master. Full online audit should continue reporting them until the repository records their contexts and any real evidence. This issue records the debt and does not infer those issues accepted.
-- **Blockers:** Required review and authorized merge.
+- **Decisions made during execution:** Nguyễn Hữu Trọng's 2026-11-27 18:33–18:45 ICT directive, relayed in the campaign session, authorized the delegated review and squash merge for #357. [Authorization, AI-assisted review and checklist](https://github.com/TronkIshere/Luna-Dust/pull/357#issuecomment-7217659942)
 - **Downstream implications:** After this maintenance PR is merged and verified on master, reconcile #352 and run `check --issue 343` against GitHub and the mandatory full validation at the resulting head.
-- **Next exact action:** Review and squash merge the tested maintenance head. Record the resulting SHA and verify it on master.
+- **Next exact action:** Reconcile #352 against the verified master and apply the scoped #343 check and full validation to its exact head.
 
 ### Session log
 
