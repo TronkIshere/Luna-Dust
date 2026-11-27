@@ -14,6 +14,7 @@ const CAUGHT_REACH := 13.0
 const RUN_SPEED := 123.0
 const LAYOUT_PATH := "res://assets/maps/slice_rooms.json"
 const PROJECTION := preload("res://src/exploration/exploration_projection.gd")
+const RISING_DUST := preload("res://src/exploration/rising_dust.gd")
 const FOG_SHADER := preload("res://src/exploration/room_fog.gdshader")
 const FOE_MAP := preload("res://assets/slice/foe_map.tres")
 const RUINS_HALL_MAP := preload("res://scenes/ruins_hall_map.tscn")
@@ -68,6 +69,7 @@ var _walk_clip := &"walk_S"
 var _hall_art: Node2D
 var _ruins_tiles: TileSet
 var _tide_tiles: TileSet
+var _fissure := RISING_DUST.new()
 var _tide_cells := {}
 var _legacy_tiles: TileSet
 var _authored_maps: Dictionary[String, Node2D] = {}
@@ -86,6 +88,10 @@ func _ready() -> void:
 	_hall_art.hide()
 	add_child(_hall_art)
 	move_child(_hall_art, player.get_index())
+	_fissure.hide()
+	_fissure.position = Vector2(150, 102)
+	add_child(_fissure)
+	move_child(_fissure, player.get_index())
 	_fog_material.shader = FOG_SHADER
 	fog.material = _fog_material
 	# The room's unresolved encounter, drawn above the fog so "Engage" always has a visible foe.
@@ -424,6 +430,8 @@ func _show_room_art(template: String, exits: Array, expedition: bool = true) -> 
 	if not old_id.is_empty():
 		_authored_maps[old_id].hide()
 	_show_hall_art(template, exits)
+	_fissure.visible = template in ["tidecaves_grotto", "boss_tidewarden_grotto"]
+	_fissure.set_process(_fissure.visible)
 	_painted_id = RuinsArt.map_id(template, exits)
 	_geometry = RuinsArt.room_geometry(_painted_id)
 	if not _painted_id.is_empty():

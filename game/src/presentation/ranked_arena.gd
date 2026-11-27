@@ -26,6 +26,14 @@ const LIGHT_BANDS := {
 	"pitch": [Color(0.2, 0.25, 0.45), Color(0.38, 0.55, 1.0), 1.5, 0.03],
 }
 
+const BOSS_PHASE_LIGHT := {
+	"canto1:root_mother_uproot": ["boss_ossuary_well", "mid_props", Color(0.69, 0.86, 0.73)],
+	"canto1:moonwatch_beast_break_chain": ["boss_moonwatch", "far_wall", Color(0.73, 0.78, 0.92)],
+	"canto1:tide_eye_matriarch_wake_eyes": ["boss_tide_matriarch", "floor_strip", Color(0.63, 0.88, 0.9)],
+	"canto1:tidewarden_shudder": ["boss_tidewarden_grotto", "mid_props", Color(0.66, 0.85, 0.92)],
+}
+
+
 var _entries: Dictionary = {}
 var _target_ids: Array = []
 var _active := ""
@@ -79,6 +87,20 @@ func set_ruins_stage(id: String) -> void:
 	for entry: Dictionary in _entries.values():
 		_update_entry(entry)
 	queue_redraw()
+
+
+## A boss tell changes its environment layer after its authoritative presentation.
+func apply_stage_events(events: Array) -> void:
+	if _ruins_backdrop == null:
+		return
+	for event: Dictionary in events:
+		if event.get("type") != "action_resolved":
+			continue
+		var phase: Array = BOSS_PHASE_LIGHT.get(event.get("skill_id"), [])
+		if not phase.is_empty() and phase[0] == _ruins_stage:
+			var layer := _ruins_backdrop.get_node_or_null(phase[1]) as Sprite2D
+			if layer != null:
+				layer.self_modulate = phase[2]
 
 
 func ambient_color() -> Color:

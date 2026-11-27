@@ -1,5 +1,7 @@
 # Canto I · Thiết kế lại thế giới và bản đồ
 
+> Tài liệu vòng review đầu. Xem [bản mở rộng hiện tại](CANTO_I_WORLD_REVIEW.md) để biết kích thước, tiến trình và ngữ pháp mới.
+
 ## Địa lý và tiến trình
 
 Tám Zone giữ theo D-37. Đường từ bờ biển lên Sanctuary đi qua ba dấu tích của cùng một công trình phòng thủ ven mỏm. Sân và điện thờ từng phục vụ người đi qua, hành lang sập từng là đường phục vụ. Đường đồi bám theo sườn đá. Thương nhân đặt điểm đổi bụi ngay nơi hàng hóa từ đường đồi vào khu dân cư. Sanctuary có hai lớp không gian, đường chung quanh giếng và hội quán làm điểm về.

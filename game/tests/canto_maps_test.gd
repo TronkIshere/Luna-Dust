@@ -3,11 +3,15 @@ extends SceneTree
 ## needs is reachable, the Sanctuary is safe with every service and a readable hunt gate, and T01-T15 fire once in order.
 ## Headless.
 
-const ZONES := {  # Lore XVIII §2 sizes in tiles; Z0-Z2 per player, shared from Z3 (D-37)
-	"z0_cliff_outcrop": [Vector2i(20, 14), "player"], "z1a_ruin_court": [Vector2i(24, 18), "player"],
-	"z1b_fallen_shrine": [Vector2i(16, 14), "player"], "z1c_collapsed_corridor": [Vector2i(30, 10), "player"],
-	"z2_hill_road": [Vector2i(40, 16), "player"], "z3_hill_foot": [Vector2i(20, 14), "shared"],
-	"z4_poor_quarter": [Vector2i(30, 20), "shared"], "z5_guild_hall": [Vector2i(12, 8), "shared"],
+const ZONES := {  # Expanded review sizes. The instance boundary still follows D-37.
+	"z0_cliff_outcrop": [Vector2i(28, 20), "player"],
+	"z1a_ruin_court": [Vector2i(32, 24), "player"],
+	"z1b_fallen_shrine": [Vector2i(24, 20), "player"],
+	"z1c_collapsed_corridor": [Vector2i(42, 16), "player"],
+	"z2_hill_road": [Vector2i(56, 24), "player"],
+	"z3_hill_foot": [Vector2i(28, 20), "shared"],
+	"z4_poor_quarter": [Vector2i(42, 28), "shared"],
+	"z5_guild_hall": [Vector2i(18, 12), "shared"],
 }
 const SANCTUARY := {  # issue scope: guild hall anchor, merchant, recruiter, recovery, memorial, trade spot, bounty board
 	"z4_poor_quarter": ["guild_hall_door", "odo", "corwin", "marta", "sister_ines", "memorial", "trade_spot", "pell",
@@ -32,6 +36,7 @@ func _run() -> void:
 		maps[map.data["id"]] = map
 		_check_zone(file, map)
 	check(PlaceholderArt.tile_size("unknown") == Vector2i.ZERO, "an unknown kit has no tile size")
+	_check_alternatives(legend)
 	_check_links()
 	_check_sanctuary()
 	_check_story(story)
@@ -46,7 +51,7 @@ func _run() -> void:
 
 func _check_zone(file: String, map: CantoMap) -> void:
 	var kit: String = map.data["kit"]
-	check(Vector2i(map.data["size"][0], map.data["size"][1]) == ZONES[file][0], "%s is %s tiles (Lore XVIII §2)" % [file, ZONES[file][0]])
+	check(Vector2i(map.data["size"][0], map.data["size"][1]) == ZONES[file][0], "%s is %s tiles in the expanded layout" % [file, ZONES[file][0]])
 	check(map.data["instance"] == ZONES[file][1], "%s instance is %s" % [file, ZONES[file][1]])
 	check(map.tile == PlaceholderArt.tile_size(kit) and map.tiles.tile_set.tile_size == map.tile and map.tile != Vector2i.ZERO,
 		"%s takes its tile size from the %s sheet JSON" % [file, kit])
@@ -68,6 +73,8 @@ func _check_zone(file: String, map: CantoMap) -> void:
 		var id: String = subzone["id"]
 		var r: Array = subzone["rect"]
 		var rect := Rect2i(r[0], r[1], r[2], r[3])
+		check(id.count(":") == 1 and id.begins_with("canto1:" + map.data["zone"].to_lower() + "_"),
+			"%s preserves the pack subzone ID %s" % [file, id])
 		check(not ids.has(id) and bounds.encloses(rect) and rect.has_area(), "%s subzone %s has unique id and valid bounds" % [file, id])
 		ids[id] = true
 		check(reach.any(func(cell: Vector2i) -> bool: return rect.has_point(cell)), "%s subzone %s reachable" % [file, id])
@@ -83,6 +90,28 @@ func _check_zone(file: String, map: CantoMap) -> void:
 	for name: String in map.data.get("areas", {}):
 		var r: Array = map.data["areas"][name]
 		check(reach.any(func(c: Vector2i) -> bool: return Rect2i(r[0], r[1], r[2], r[3]).has_point(c)), "%s area %s is reachable" % [file, name])
+
+
+func _check_alternatives(legend: Dictionary) -> void:
+	var studies: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/previews/canto_layout_studies.json"))
+	for file: String in ZONES:
+		var source: CantoMap = maps["canto1:" + file]
+		var silhouettes: Array = [source.data["rows"]]
+		for name: String in studies[file]:
+			var data := source.data.duplicate()
+			data.erase("art")
+			data["rows"] = studies[file][name]
+			var trial := CantoMap.new()
+			root.add_child(trial)
+			check(trial.build(data, legend) == OK and data["rows"] not in silhouettes, "%s %s is a distinct blockout" % [file, name])
+			silhouettes.append(data["rows"])
+			var reach := _reachable(trial, data["spawn"])
+			for exit: Dictionary in data["exits"].values():
+				var target: Array = exit["cell"]
+				check(Vector2i(target[0], target[1]) in reach, "%s %s route reaches its exit" % [file, name])
+			for anchor: Array in data["anchors"].values():
+				check(Vector2i(anchor[0], anchor[1]) in reach, "%s %s can reach %s" % [file, name, anchor])
+			trial.queue_free()
 
 
 ## Walkable cells reachable from a cell, 4-way (Lore XIII-J §7).
@@ -220,7 +249,8 @@ func _check_review_slice() -> void:
 	avatar.position = map.anchor_position("sea_edge")
 	review._physics_process(0.0)
 	check(opening.flags.has("FLAG_SEA_SEEN") and map.exit_open("east", opening.flags), "the overlook records T04 and opens east")
-	avatar.position = map.center(Vector2i(19, 4))
+	var door: Array = map.data["exits"]["east"]["cell"]
+	avatar.position = map.center(Vector2i(door[0], door[1]))
 	Input.action_press("walk_right")
 	review._physics_process(0.0)
 	Input.action_release("walk_right")

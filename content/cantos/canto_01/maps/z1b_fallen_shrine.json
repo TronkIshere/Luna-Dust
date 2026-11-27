@@ -3,37 +3,43 @@
  "zone": "Z1b",
  "kit": "ruins",
  "size": [
-  16,
-  14
+  24,
+  20
  ],
  "instance": "player",
  "safe": false,
  "light": "dark",
  "spawn": [
-  8,
-  12
+  12,
+  17
  ],
  "rows": [
-  "################",
-  "######.....#####",
-  "#####.......####",
-  "####.........###",
-  "####.o..;..o.###",
-  "##......;....###",
-  "##....o.;.....##",
-  "##......;......+",
-  "###.....;..o..##",
-  "###.....;.....##",
-  "###...#.;....###",
-  "###.....;..#####",
-  "#######.;.######",
-  "########+#######"
+  "########################",
+  "#########.......########",
+  "#########.......########",
+  "#######...........######",
+  "######.............#####",
+  "######.............#####",
+  "######.oo...;...oo.#####",
+  "###.........;......#####",
+  "###.........;......#####",
+  "###......o..;........###",
+  "###.........;..........+",
+  "####........;...oo...###",
+  "####........;...oo...###",
+  "####........;........###",
+  "####.....#..;......#####",
+  "####.....#..;......#####",
+  "####........;...########",
+  "##########.....#########",
+  "##########.....#########",
+  "############+###########"
  ],
  "exits": {
   "south": {
    "cell": [
-    8,
-    13
+    12,
+    19
    ],
    "to": "canto1:z1a_ruin_court",
    "entry": "north",
@@ -41,8 +47,8 @@
   },
   "east": {
    "cell": [
-    15,
-    7
+    23,
+    10
    ],
    "to": "canto1:z1c_collapsed_corridor",
    "entry": "west",
@@ -55,37 +61,37 @@
   {
    "prop": "fallen_altar",
    "cell": [
-    7,
-    3
+    11,
+    5
    ]
   },
   {
    "prop": "chest",
    "cell": [
-    2,
-    5
+    3,
+    7
    ],
    "state": "broken"
   },
   {
    "prop": "root_bed",
    "cell": [
-    10,
-    9
+    15,
+    13
    ]
   },
   {
    "prop": "bone_pile",
    "cell": [
-    12,
-    9
+    18,
+    13
    ]
   },
   {
    "prop": "trapdoor",
    "cell": [
-    14,
-    7
+    21,
+    10
    ],
    "walk": true,
    "on_flag": {
@@ -95,8 +101,8 @@
   {
    "prop": "candle_rack",
    "cell": [
-    1,
-    11
+    2,
+    16
    ]
   }
  ],
@@ -105,102 +111,103 @@
    "overlay": "roots",
    "variant": 0,
    "cell": [
-    10,
-    8
+    15,
+    12
    ]
   },
   {
    "overlay": "roots",
    "variant": 1,
    "cell": [
-    12,
-    11
+    18,
+    16
    ]
   },
   {
    "overlay": "cracks",
    "variant": 2,
    "cell": [
-    13,
-    3
+    20,
+    5
    ]
   }
  ],
  "anchors": {
   "armour_shard": [
-   8,
-   4
+   12,
+   6
   ],
   "chest": [
-   3,
-   5
+   5,
+   7
   ],
   "torn_page": [
-   4,
-   10
+   6,
+   15
   ],
   "battle_2": [
-   10,
-   7
+   15,
+   10
   ],
   "hatch": [
-   13,
-   7
+   20,
+   10
   ]
  },
  "areas": {
   "shrine": [
    1,
    1,
-   14,
-   11
+   21,
+   16
   ]
  },
  "note": "Pale jade from the armour shard; the hatch glows when the shard is carried near it.",
  "subzones": [
   {
-   "id": "canto1:z1b_canto1:z1b_shrine_nave",
+   "id": "canto1:z1b_shrine_nave",
    "kind": "main",
    "rect": [
-    6,
-    4,
+    9,
     5,
-    9
+    7,
+    14
    ],
    "landmark": "battle_2"
   },
   {
-   "id": "canto1:z1b_canto1:z1b_votive_return",
+   "id": "canto1:z1b_votive_return",
    "kind": "side",
    "rect": [
-    2,
-    5,
-    4,
-    7
+    3,
+    7,
+    6,
+    10
    ],
    "landmark": "torn_page"
   },
   {
-   "id": "canto1:z1b_canto1:z1b_broken_apse",
+   "id": "canto1:z1b_broken_apse",
    "kind": "set_piece",
    "rect": [
-    4,
+    6,
     1,
-    9,
-    5
+    14,
+    8
    ],
    "landmark": "armour_shard"
   },
   {
-   "id": "canto1:z1b_canto1:z1b_hatch_aisle",
+   "id": "canto1:z1b_hatch_aisle",
    "kind": "transition",
    "rect": [
-    11,
-    6,
-    5,
-    4
+    16,
+    8,
+    8,
+    6
    ],
    "landmark": "hatch"
   }
- ]
+ ],
+ "art": "z1b_fallen_shrine.png"
 }

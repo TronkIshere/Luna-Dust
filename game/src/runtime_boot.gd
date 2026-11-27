@@ -88,7 +88,7 @@ func _set_consent(allowed: bool) -> void:
 
 func _automated() -> bool:
 	for flag: String in OS.get_cmdline_user_args():
-		if flag.begins_with("--p3-") or flag.begins_with("--ip1") or flag == "--runtime-smoke" or flag.begins_with("--online"):
+		if flag.begins_with("--p3-") or flag.begins_with("--ip1") or flag == "--runtime-smoke" or flag == "--canto-campaign" or flag.begins_with("--online"):
 			return true
 	return DisplayServer.get_name() == "headless"
 
@@ -146,6 +146,10 @@ func _start() -> void:
 			get_tree().quit(2)
 		else:
 			_open_ranked()
+		return
+	if "--canto-campaign" in OS.get_cmdline_user_args():
+		if SceneRouter.go_to("res://scenes/canto_campaign.tscn") != OK:
+			get_tree().quit(2)
 		return
 	for flag in OS.get_cmdline_user_args():
 		if flag.begins_with("--ip1="):

@@ -194,6 +194,25 @@ record RankedEncounterContent(CharacterRules recruits, List<RankedBattle.Skill> 
                 throw new IllegalArgumentException("Invalid boss fight " + boss);
             }
         });
+        Path triggers = root.resolve("content/cantos/canto_01/triggers.json");
+        if (base.recruits().prologueFights() > 0 && Files.isRegularFile(triggers)) {
+            var tutorial = object(ContentJson.read(Files.readString(triggers)));
+            int number = 1;
+            for (Object raw : (List<?>) tutorial.get("encounters")) {
+                var row = object(raw);
+                String id = canto(row.get("id"));
+                var party = base.recruits().prologueParty(number).stream().map(RankedBattle.Unit::id).toList();
+                var formation = ((List<?>) row.get("enemies")).stream().map(foe -> canto(object(foe).get("enemy"))).toList();
+                if (!id.equals("canto1:prologue_battle_" + number) || !Set.copyOf(party).equals(Set.copyOf(ids(row.get("party"))))
+                        || formation.isEmpty() || formation.stream().anyMatch(type -> !enemies.containsKey(type) || enemies.get(type).boss())
+                        || !Boolean.TRUE.equals(row.get("no_loss")) || !Boolean.FALSE.equals(row.get("retreat"))
+                        || encounters.put(id, new Encounter(65, true, formation)) != null) {
+                    throw new IllegalArgumentException("Invalid tutorial encounter " + id);
+                }
+                number++;
+            }
+            if (number != base.recruits().prologueFights() + 1) throw new IllegalArgumentException("Incomplete tutorial encounters");
+        }
         // D-37: 4-5 enemy types and 2 two-rank bosses per region; every type spawns, every boss has its fight.
         for (var region : tables.keySet()) {
             var types = enemies.entrySet().stream().filter(entry -> region.equals(entry.getValue().region())).toList();

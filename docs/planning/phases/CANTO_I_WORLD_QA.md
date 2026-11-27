@@ -1,5 +1,7 @@
 # Canto I · Báo cáo refactor và kiểm thử
 
+> Tài liệu vòng review đầu. Xem [bản mở rộng hiện tại](CANTO_I_WORLD_REVIEW.md) để biết kích thước, tiến trình và ngữ pháp mới.
+
 Nhánh review local `codex/canto-i-world-design`, tách từ `master` ở `1e99f6c`. Godot 4.7.2, Windows, renderer Compatibility, Java 25. Ảnh thiết kế được kiểm tra ở pixel gốc 640×360 và ghép một contact sheet để đọc silhouette. Xem [đặc tả](CANTO_I_WORLD_DESIGN.md) và [dàn dựng B01–B31](CANTO_I_ENVIRONMENT_BEATS.md).
 
 | Kiểm tra | Kết quả |

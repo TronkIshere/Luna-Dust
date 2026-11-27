@@ -8,6 +8,12 @@ const ROLES := {
 }
 ## Expedition difficulty tiers in authority order (#235).
 const TIER_NAMES := {"easy": "ui.tier.easy", "medium": "ui.tier.medium", "hard": "ui.tier.hard", "hell": "ui.tier.hell"}
+## Used by the local Canto review to present authoritative battles without a second combat UI.
+signal campaign_returned(result: Dictionary)
+
+var campaign_scenario := ""
+var campaign_contract := ""
+
 const SCENARIOS := ["watch_post", "sealed_watch"]
 const EXPEDITION_ENDINGS := {
 	"full_extraction": "ui.ending.full_extraction", "partial_extraction": "ui.ending.partial_extraction",
@@ -126,7 +132,7 @@ func _start() -> void:
 	var runtime := get_tree().root.get_node_or_null("LocalRulesRuntime") as LocalRuntime
 	var schema := OS.get_executable_path().get_base_dir().path_join("contracts/v2/schema.json")
 	var wire := WireContract.load_from(schema)
-	var online := _option("--online=")
+	var online := "" if not campaign_scenario.is_empty() or not campaign_contract.is_empty() else _option("--online=")
 	if (runtime == null and online.is_empty()) or wire == null or expedition_mode and (_room == null or _explore == null):
 		_startup_failure("ui.error.no_bundled_rules")
 		return
@@ -135,12 +141,19 @@ func _start() -> void:
 			return
 	else:
 		var endpoint := runtime.expedition_path() if expedition_mode else runtime.command_path("v2")
+		if not campaign_scenario.is_empty():
+			endpoint = runtime.prologue_path()
 		_session = LocalSession.new(runtime.port, endpoint, wire)
 		add_child(_session)
 	if _hud.attach(_queue) != OK:
 		_startup_failure("ui.error.battle_controls")
 		return
 	_setup_roster()
+	if not campaign_scenario.is_empty():
+		$UI/Setup.hide()
+		_session_id = "prologue-" + Crypto.new().generate_random_bytes(12).hex_encode()
+		await _command({"type": "start_run", "scenario_id": campaign_scenario, "party_roles": []})
+		return
 	_playtest_log = get_tree().root.get_node_or_null("LocalPlaytestLog") as PlaytestLog
 	if expedition_mode:
 		$UI/Setup.hide()
@@ -202,6 +215,9 @@ func _go_to_title() -> void:
 
 
 func _show_setup() -> void:
+	if not _result_view.is_empty() and (not campaign_scenario.is_empty() or not campaign_contract.is_empty()):
+		campaign_returned.emit(_result_view.duplicate(true))
+		return
 	_hide_exploration()
 	if expedition_mode:
 		_room.reset_room()
@@ -342,6 +358,7 @@ func _command(command: Dictionary) -> void:
 			_fail("ui.error.presentation_events")
 			return
 		await _queue.drained
+		_arena.apply_stage_events(combat_events)
 	_view = next
 	match next["type"]:
 		"combat":
@@ -437,7 +454,7 @@ func _prepare_arena(next: Dictionary) -> bool:
 	if _view.get("type") != "combat":
 		var fighters: Array = next.get("combatants", [])
 		var stage := _room.combat_stage_id(fighters) if _view.get("type") == "exploration" and _room != null else RuinsArt.combat_id("", fighters)
-		_arena.set_ruins_stage(stage)
+		_arena.set_ruins_stage("prologue_ruin" if not campaign_scenario.is_empty() else stage)
 	if _arena.present(next) != OK or _feedback.attach(_queue, _arena.sprites(), _camera) != OK:
 		return false
 	_hide_exploration()
@@ -819,6 +836,8 @@ func _present_sanctuary(response: Dictionary) -> bool:
 	_sanctuary.present_company(heading, lines)
 	var routes: Array[Dictionary] = []
 	for id: String in view.get("routes", []):
+		if not campaign_contract.is_empty() and id != campaign_contract:
+			continue
 		var name_key := "canto1:enemy." + id.trim_prefix("canto1:") + ".name"
 		var title := tr("ui.sanctuary.route_prototype") if id == "expedition" else tr("ui.sanctuary.route_canto") % tr(name_key)
 		routes.append({"id": id, "label": title})
@@ -841,6 +860,8 @@ func _present_sanctuary(response: Dictionary) -> bool:
 			secured.append({"id": item, "quantity": counts[item]})
 		if _sanctuary.present_settlement({"deaths": last["deaths"], "burns": burns, "secured_loot": secured}) != OK:
 			return false
+	if not campaign_contract.is_empty() and not _sanctuary.select_route(campaign_contract):
+		return false
 	_sanctuary.set_embark_pending(false)
 	$UI/Header.hide()
 	$UI/Result.hide()

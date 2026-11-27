@@ -3,31 +3,35 @@
  "zone": "Z5",
  "kit": "sanctuary",
  "size": [
-  12,
-  8
+  18,
+  12
  ],
  "instance": "shared",
  "safe": true,
  "light": "dark",
  "spawn": [
-  1,
-  4
+  2,
+  6
  ],
  "rows": [
-  "############",
-  "##........##",
-  "##.........#",
-  "#.....;....#",
-  "+;;...;....#",
-  "#.....;....#",
-  "##...#.....#",
-  "############"
+  "##################",
+  "###............###",
+  "###............###",
+  "###.............##",
+  "#........;......##",
+  "#........;......##",
+  "+..;.....;......##",
+  "#........;......##",
+  "#........;......##",
+  "###....##.......##",
+  "##################",
+  "##################"
  ],
  "exits": {
   "west": {
    "cell": [
     0,
-    4
+    6
    ],
    "to": "canto1:z4_poor_quarter",
    "entry": "east",
@@ -38,94 +42,96 @@
   {
    "prop": "fireplace",
    "cell": [
-    5,
-    1
+    8,
+    2
    ],
    "on_flag": {
     "FLAG_FIRE_LIT": "damaged"
-   }
+   },
+   "state": "intact"
   },
   {
    "prop": "table_broken",
    "cell": [
-    3,
-    4
+    5,
+    6
    ]
   },
   {
    "prop": "chair",
    "cell": [
-    8,
-    5
+    12,
+    8
    ],
    "state": "broken"
   },
   {
    "prop": "bench",
    "cell": [
-    8,
-    3
+    12,
+    5
    ],
    "state": "damaged"
   },
   {
    "prop": "barrel",
    "cell": [
-    10,
-    6
+    15,
+    9
    ]
   }
  ],
  "overlays": [],
  "anchors": {
   "fireplace": [
-   6,
-   3
+   9,
+   5
   ],
   "guild_anchor": [
-   6,
-   4
+   9,
+   6
   ],
   "hall_entry": [
-   1,
-   4
+   2,
+   6
   ]
  },
  "areas": {},
  "note": "Cold, then teal (#8FC7C4) once the fire is lit. The fireplace is the guild anchor: you wake here.",
  "subzones": [
   {
-   "id": "canto1:z5_canto1:z5_vestibule",
+   "id": "canto1:z5_vestibule",
    "kind": "transition",
    "rect": [
     0,
-    3,
-    3,
-    3
+    4,
+    4,
+    5
    ],
    "landmark": "hall_entry"
   },
   {
-   "id": "canto1:z5_canto1:z5_hearth_bay",
+   "id": "canto1:z5_hearth_bay",
    "kind": "main",
    "rect": [
-    4,
+    6,
     1,
-    5,
-    4
+    8,
+    7
    ],
    "landmark": "fireplace"
   },
   {
-   "id": "canto1:z5_canto1:z5_assembly_floor",
+   "id": "canto1:z5_assembly_floor",
    "kind": "main",
    "rect": [
-    2,
-    4,
-    9,
-    3
+    3,
+    6,
+    13,
+    4
    ],
    "landmark": "guild_anchor"
   }
- ]
+ ],
+ "art": "z5_guild_hall.png"
 }

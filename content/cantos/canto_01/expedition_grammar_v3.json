@@ -1,0 +1,183 @@
+{
+  "format": "canto1-expedition-v3",
+  "regions": {
+    "ruins": {
+      "features": {
+        "room-5": "landmark",
+        "room-6": "camp",
+        "room-7": "hazard",
+        "room-8": "resource"
+      },
+      "options": {
+        "room-5": ["cloister", "hall"],
+        "room-6": ["collapsed_corridor", "cloister"],
+        "room-8": ["crypt", "marker_shrine"]
+      },
+      "layouts": [
+        {
+          "rooms": [
+            ["room-0", 0, 0, "entry", "hall"],
+            ["room-1", 3, 0, "passage", "@boss"],
+            ["room-2", 4, 0, "objective", "marker_shrine"],
+            ["room-3", 5, 0, "extraction", "hall"],
+            ["room-4", 1, -1, "passage", "crypt"],
+            ["room-5", 1, 0, "passage", "cloister"],
+            ["room-6", 2, 0, "passage", "collapsed_corridor"],
+            ["room-7", 2, 1, "passage", "crypt"],
+            ["room-8", 3, 1, "passage", "marker_shrine"]
+          ],
+          "links": [
+            ["room-0", "room-5"],
+            ["room-5", "room-6"],
+            ["room-6", "room-1"],
+            ["room-1", "room-2"],
+            ["room-2", "room-3"],
+            ["room-5", "room-4"],
+            ["room-6", "room-7"],
+            ["room-7", "room-8"]
+          ]
+        },
+        {
+          "rooms": [
+            ["room-0", 0, 0, "entry", "hall"],
+            ["room-1", 3, 0, "passage", "@boss"],
+            ["room-2", 4, 0, "objective", "marker_shrine"],
+            ["room-3", 5, 0, "extraction", "hall"],
+            ["room-4", 1, 1, "passage", "crypt"],
+            ["room-5", 1, 0, "passage", "cloister"],
+            ["room-6", 2, 0, "passage", "collapsed_corridor"],
+            ["room-7", 2, -1, "passage", "crypt"],
+            ["room-8", 2, -2, "passage", "marker_shrine"]
+          ],
+          "links": [
+            ["room-0", "room-5"],
+            ["room-5", "room-6"],
+            ["room-6", "room-1"],
+            ["room-1", "room-2"],
+            ["room-2", "room-3"],
+            ["room-5", "room-4"],
+            ["room-6", "room-7"],
+            ["room-7", "room-8"]
+          ]
+        },
+        {
+          "rooms": [
+            ["room-0", 0, 0, "entry", "hall"],
+            ["room-1", 3, 0, "passage", "@boss"],
+            ["room-2", 4, 0, "objective", "marker_shrine"],
+            ["room-3", 5, 0, "extraction", "hall"],
+            ["room-4", 1, -1, "passage", "crypt"],
+            ["room-5", 1, 0, "passage", "cloister"],
+            ["room-6", 2, 0, "passage", "collapsed_corridor"],
+            ["room-7", 2, 1, "passage", "crypt"],
+            ["room-8", 1, 1, "passage", "marker_shrine"]
+          ],
+          "links": [
+            ["room-0", "room-5"],
+            ["room-5", "room-6"],
+            ["room-6", "room-1"],
+            ["room-1", "room-2"],
+            ["room-2", "room-3"],
+            ["room-5", "room-4"],
+            ["room-6", "room-7"],
+            ["room-7", "room-8"]
+          ]
+        }
+      ]
+    },
+    "tidecaves": {
+      "features": {
+        "room-5": "landmark",
+        "room-6": "camp",
+        "room-7": "hazard",
+        "room-8": "resource",
+        "room-9": "resource"
+      },
+      "options": {
+        "room-5": ["tidecaves_tunnel", "tidecaves_grotto"],
+        "room-6": ["tidecaves_pool", "tidecaves_grotto"],
+        "room-8": ["tidecaves_pool", "tidecaves_grotto"]
+      },
+      "layouts": [
+        {
+          "rooms": [
+            ["room-0", 0, 0, "entry", "tidecaves_tunnel"],
+            ["room-1", 2, 1, "passage", "@boss"],
+            ["room-2", 3, 1, "objective", "tidecaves_grotto"],
+            ["room-3", 4, 1, "extraction", "tidecaves_tunnel"],
+            ["room-4", 1, 0, "passage", "tidecaves_pool"],
+            ["room-5", 0, 1, "passage", "tidecaves_tunnel"],
+            ["room-6", 1, 1, "passage", "tidecaves_pool"],
+            ["room-7", 3, 0, "passage", "tidecaves_grotto"],
+            ["room-8", 4, 0, "passage", "tidecaves_pool"],
+            ["room-9", 0, 2, "passage", "tidecaves_grotto"]
+          ],
+          "links": [
+            ["room-0", "room-5"],
+            ["room-5", "room-6"],
+            ["room-6", "room-1"],
+            ["room-1", "room-2"],
+            ["room-2", "room-3"],
+            ["room-0", "room-4"],
+            ["room-4", "room-6"],
+            ["room-2", "room-7"],
+            ["room-7", "room-8"],
+            ["room-5", "room-9"]
+          ]
+        },
+        {
+          "rooms": [
+            ["room-0", 0, 2, "entry", "tidecaves_tunnel"],
+            ["room-1", 2, 1, "passage", "@boss"],
+            ["room-2", 3, 1, "objective", "tidecaves_grotto"],
+            ["room-3", 4, 1, "extraction", "tidecaves_tunnel"],
+            ["room-4", 1, 2, "passage", "tidecaves_pool"],
+            ["room-5", 0, 1, "passage", "tidecaves_tunnel"],
+            ["room-6", 1, 1, "passage", "tidecaves_pool"],
+            ["room-7", 3, 2, "passage", "tidecaves_grotto"],
+            ["room-8", 3, 3, "passage", "tidecaves_pool"],
+            ["room-9", 0, 0, "passage", "tidecaves_grotto"]
+          ],
+          "links": [
+            ["room-0", "room-5"],
+            ["room-5", "room-6"],
+            ["room-6", "room-1"],
+            ["room-1", "room-2"],
+            ["room-2", "room-3"],
+            ["room-0", "room-4"],
+            ["room-4", "room-6"],
+            ["room-2", "room-7"],
+            ["room-7", "room-8"],
+            ["room-5", "room-9"]
+          ]
+        },
+        {
+          "rooms": [
+            ["room-0", 0, 0, "entry", "tidecaves_tunnel"],
+            ["room-1", 2, 1, "passage", "@boss"],
+            ["room-2", 3, 1, "objective", "tidecaves_grotto"],
+            ["room-3", 4, 1, "extraction", "tidecaves_tunnel"],
+            ["room-4", 1, 0, "passage", "tidecaves_pool"],
+            ["room-5", 0, 1, "passage", "tidecaves_tunnel"],
+            ["room-6", 1, 1, "passage", "tidecaves_pool"],
+            ["room-7", 3, 2, "passage", "tidecaves_grotto"],
+            ["room-8", 4, 2, "passage", "tidecaves_pool"],
+            ["room-9", -1, 1, "passage", "tidecaves_grotto"]
+          ],
+          "links": [
+            ["room-0", "room-5"],
+            ["room-5", "room-6"],
+            ["room-6", "room-1"],
+            ["room-1", "room-2"],
+            ["room-2", "room-3"],
+            ["room-0", "room-4"],
+            ["room-4", "room-6"],
+            ["room-2", "room-7"],
+            ["room-7", "room-8"],
+            ["room-5", "room-9"]
+          ]
+        }
+      ]
+    }
+  }
+}

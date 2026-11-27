@@ -95,17 +95,13 @@ func _canto_boss(boss: String, world_review: bool) -> void:
 		return
 	if not _embark_ids(FOUNDERS) or not await _advanced(1):
 		return
-	var directions := ["east"]
+	var approach := ["room-5", "room-6", "room-1"] if world_review else ["room-1"]
 	if world_review:
-		var coastal := boss in ["canto1:tide_eye_matriarch", "canto1:tidewarden"]
-		var first := "east"
-		if coastal:
-			first = "north" if "north" in _view().get("exits", []) else "south"
-		directions = [first, "east", "east"]
 		await _capture("approach")
-	for direction: String in directions:
-		if _view().get("type") != "exploration" or direction not in _view().get("exits", []):
-			_fail("Missing %s on the live approach to %s" % [direction, boss])
+	for room_id: String in approach:
+		var direction := _direction_to(_view(), room_id)
+		if _view().get("type") != "exploration" or direction.is_empty():
+			_fail("Missing room %s on the live approach to %s" % [room_id, boss])
 			return
 		var at := _room._door_position(direction)
 		if not _room._can_walk(at):
@@ -139,7 +135,7 @@ func _canto_boss(boss: String, world_review: bool) -> void:
 		return
 	_room.player.position = _room._foe.position - Vector2(10, 0)
 	_room._update_foe(0.016)
-	if not await _advanced(directions.size() + 2):
+	if not await _advanced(approach.size() + 2):
 		return
 	var arena := _controller.get_node("Arena") as RankedArena
 	var backdrop := arena.get_node_or_null(stage)
@@ -308,7 +304,13 @@ func _fight_turn() -> bool:
 
 func _main_route_direction(view: Dictionary) -> String:
 	var room_id: String = view["room_id"]
-	var next_id := "room-%d" % (int(room_id.trim_prefix("room-")) + 1)
+	return _direction_to(view, "room-%d" % (int(room_id.trim_prefix("room-")) + 1))
+
+
+func _direction_to(view: Dictionary, next_id: String) -> String:
+	var room_id: String = view.get("room_id", "")
+	if not view.has("expedition"):
+		return ""
 	var current := Vector2i.ZERO
 	var next := Vector2i.ZERO
 	var found := false

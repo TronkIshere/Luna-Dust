@@ -1,0 +1,108 @@
+{
+  "assets": [
+    {
+      "zone": "z0",
+      "art_source": "existing",
+      "material_prompt": "Approved direction from review pass 1, expanded to new traversal bounds.",
+      "conditioning": "Exact traversal mask reference, near-overhead medieval gothic pixel ink, no UI or lettering, low-detail floor and tall forms off the main route.",
+      "source": "shoreline.png",
+      "source_sha256": "2620e182ac4d9932dc29c658e4caa724642b9619a7a5b906ef3619aa1ca002ef",
+      "png": "game/assets/art/environment/canto_world/z0_cliff_outcrop.png",
+      "width": 896,
+      "height": 640,
+      "colors": 10,
+      "sha256": "f23de27389e7fcf5a256c40fa79055484e27b4f6b8d0cbd9a34d6c958821d930"
+    },
+    {
+      "zone": "z1a",
+      "art_source": "host_image",
+      "material_prompt": "Broken courtyard, sheltered fire and split buttress.",
+      "conditioning": "Exact traversal mask reference, near-overhead medieval gothic pixel ink, no UI or lettering, low-detail floor and tall forms off the main route.",
+      "source": "exec-e7df023f-962b-4369-8c3c-99dd1422e09e.png",
+      "source_sha256": "a1ccb0935f003012b1ea49384e359023802759ea0ca32252512b391c3a10c06c",
+      "png": "game/assets/art/environment/canto_world/z1a_ruin_court.png",
+      "width": 1024,
+      "height": 768,
+      "colors": 21,
+      "sha256": "4e883a79faf9a6cd42b88253fa5aa93798d2ade640a0a9177c13043bf0d146a0"
+    },
+    {
+      "zone": "z1b",
+      "art_source": "host_image",
+      "material_prompt": "Votive shrine, ash-stone apse and roots on the eastern aisle.",
+      "conditioning": "Two-color geometry guide, no playable-route markers or guide grid. Second Host Image pass.",
+      "source": "exec-e7b343e9-aeaa-45bb-aff6-fdfc93242081.png",
+      "source_sha256": "5a253fe4f5886760c3c588c3dbe1c768e5491cd47ae33ced15fa49100a1d9020",
+      "png": "game/assets/art/environment/canto_world/z1b_fallen_shrine.png",
+      "width": 768,
+      "height": 640,
+      "colors": 16,
+      "sha256": "c9fb8d01e3983067b26bf5d14433b50415d846110a56e91ba996ffa11df4ed53"
+    },
+    {
+      "zone": "z1c",
+      "art_source": "host_image",
+      "material_prompt": "Bent collapsed passage and daylight at the eastern end.",
+      "conditioning": "Two-color geometry guide, no playable-route markers or guide grid. Second Host Image pass.",
+      "source": "exec-bc42a19d-8073-41a3-b5d4-c3b02f22f6fd.png",
+      "source_sha256": "7ec4664b8d7ed5382de24380b0471f13de4856fd61dd92b07988f5c60152ba26",
+      "png": "game/assets/art/environment/canto_world/z1c_collapsed_corridor.png",
+      "width": 1344,
+      "height": 512,
+      "colors": 19,
+      "sha256": "3120d229bfa0fd840670474eee3bc78c0a7814e67a4fd322bda1d64c58b77a36"
+    },
+    {
+      "zone": "z2",
+      "art_source": "host_image",
+      "material_prompt": "Four contours of a coastal slope, runoff and the west-to-east hill trail.",
+      "conditioning": "Two-color geometry guide, no playable-route markers or guide grid. Second Host Image pass.",
+      "source": "exec-c9319ca3-2a39-4057-a3e8-d0406cb72089.png",
+      "source_sha256": "7cc035089e7c324ef8d59d47917d3f7353576e24d223420a5e255048e63095de",
+      "png": "game/assets/art/environment/canto_world/z2_hill_road.png",
+      "width": 1792,
+      "height": 768,
+      "colors": 21,
+      "sha256": "2a67ddaa0f23fa078714f7c38e32e5c786d131effc9850ef3d73a411903abc9b"
+    },
+    {
+      "zone": "z3",
+      "art_source": "host_image",
+      "material_prompt": "Hill-foot trading terrace and a canvas merchant booth.",
+      "conditioning": "Exact traversal mask reference, near-overhead medieval gothic pixel ink, no UI or lettering, low-detail floor and tall forms off the main route.",
+      "source": "exec-70bff8fa-a0bc-4208-931e-8bc1dc113af3.png",
+      "source_sha256": "714cf41868912549ff23bd88f052091896145a2a5c3d2c4951a2375b134d1d49",
+      "png": "game/assets/art/environment/canto_world/z3_hill_foot.png",
+      "width": 896,
+      "height": 640,
+      "colors": 22,
+      "sha256": "6a44bccb5279ce9d681bc971476e5acc81d37d2cc8952f22241a830a24813361"
+    },
+    {
+      "zone": "z4",
+      "art_source": "host_image",
+      "material_prompt": "Poor district, well, chapel, market lane and hunt gateway.",
+      "conditioning": "Exact traversal mask reference, near-overhead medieval gothic pixel ink, no UI or lettering, low-detail floor and tall forms off the main route.",
+      "source": "exec-0ab35621-0442-4c3b-929b-433bb37c933b.png",
+      "source_sha256": "1cc04d9598b9fd1b430a29d25163b283fd72305e02c265a410504f8b9bf5f8c3",
+      "png": "game/assets/art/environment/canto_world/z4_poor_quarter.png",
+      "width": 1344,
+      "height": 896,
+      "colors": 22,
+      "sha256": "dba0e7210ed2967ca55c71ac3403c5c8271142eadab6ace559191d5d2c9dbaf4"
+    },
+    {
+      "zone": "z5",
+      "art_source": "host_image",
+      "material_prompt": "Small guild hall, broken table and hearth bay.",
+      "conditioning": "Two-color geometry guide, no playable-route markers or guide grid. Second Host Image pass.",
+      "source": "exec-20b27c92-d749-4eb3-b00b-7c2dfc142a96.png",
+      "source_sha256": "8d3b6048c690505fd082db89c81f483080b2b7d7ca392f35719615624a352625",
+      "png": "game/assets/art/environment/canto_world/z5_guild_hall.png",
+      "width": 576,
+      "height": 384,
+      "colors": 20,
+      "sha256": "24466afda7e1f05f6e676dd80ff20b7cfc05f5544d828f69d8f875a8d22172d5"
+    }
+  ]
+}

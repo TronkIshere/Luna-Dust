@@ -75,6 +75,11 @@ func _run() -> void:
 			_fail("Authority action did not play four transition frames for " + boss)
 			return
 		timeline.kill()
+		arena.apply_stage_events([event])
+		var phase: Array = RankedArena.BOSS_PHASE_LIGHT[event["skill_id"]]
+		if (background.get_node(phase[1]) as Sprite2D).self_modulate != phase[2]:
+			_fail("The boss tell did not change the environment layer for " + boss)
+			return
 		if capture:
 			actor.pause()
 			actor.set_frame_and_progress(2, 0.0)

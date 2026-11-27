@@ -5,8 +5,8 @@ extends Node2D
 ## Everything keeps the default material so the runtime Light2D reaches it; no light is drawn here (D-53).
 
 const PACK := "cantos/canto_01/"
-const OUTCROP_ID := "canto1:z0_cliff_outcrop"
-const OUTCROP_SHORELINE := preload("res://assets/art/environment/coastal_outcrop/shoreline.png")
+const RISING_DUST := preload("res://src/exploration/rising_dust.gd")
+const ART := "res://assets/art/environment/canto_world/"
 
 ## The map file to build on ready (for example "z4_poor_quarter"); empty = call build() yourself.
 @export var zone := ""
@@ -19,6 +19,8 @@ var props := Node2D.new()
 var anchors := Node2D.new()
 var _walkable: Array = []
 var _blocked := {}
+var _fissure: Node2D
+var _hearth: Sprite2D
 var _prop_sprites: Array = []  # [Sprite2D, prop entry]
 
 
@@ -53,7 +55,10 @@ func build(map: Variant, legend: Variant) -> Error:
 	backdrop.name = "Backdrop"
 	backdrop.centered = false
 	backdrop.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	backdrop.texture = OUTCROP_SHORELINE if data["id"] == OUTCROP_ID else null
+	backdrop.texture = null
+	var art: String = data.get("art", "")
+	if not art.is_empty() and ResourceLoader.exists(ART + art, "Texture2D"):
+		backdrop.texture = load(ART + art)
 	tiles.name = "Tiles"
 	props.name = "Props"
 	anchors.name = "Anchors"
@@ -67,6 +72,19 @@ func build(map: Variant, legend: Variant) -> Error:
 		marker.name = name
 		marker.position = center(_cell(map["anchors"][name]))
 		anchors.add_child(marker)
+	_fissure = null
+	_hearth = null
+	if data["zone"] == "Z0" and backdrop.texture != null:
+		_fissure = RISING_DUST.new()
+		_fissure.position = anchor_position("sea_edge") + Vector2(-15, 55)
+		anchors.add_child(_fissure)
+	if data["zone"] == "Z5" and backdrop.texture != null:
+		_hearth = Sprite2D.new()
+		_hearth.texture = preload("res://assets/art/environment/light/dust_glow.png")
+		_hearth.scale = Vector2.ONE * 0.25
+		_hearth.position = anchor_position("fireplace") + Vector2(0, -77)
+		_hearth.hide()
+		anchors.add_child(_hearth)
 	return OK
 
 
@@ -146,6 +164,10 @@ func exit_open(name: String, flags: Dictionary) -> bool:
 
 ## Props with an "on_flag" state (the fireplace's teal fire, the opened hatch) follow the current flags.
 func apply_flags(flags: Dictionary) -> void:
+	if is_instance_valid(_fissure):
+		_fissure.set("settled", flags.has("FLAG_TIDEWARDEN_DOWN"))
+	if is_instance_valid(_hearth):
+		_hearth.visible = flags.has("FLAG_FIRE_LIT")
 	for pair: Array in _prop_sprites:
 		var state: String = pair[1].get("state", "intact")
 		for flag: String in pair[1].get("on_flag", {}):
@@ -189,6 +211,8 @@ func _place_props() -> void:
 		# footprint in whole tiles; the sheet's outline pixels round away
 		var cells := Vector2i(roundi(sprite.texture.get_width() / float(tile.x)), roundi(sprite.texture.get_height() / float(tile.y)))
 		sprite.position = Vector2(cell * tile) + Vector2(cells * tile) / 2.0
+		# Keep the furniture footprint even where the painted plate supplies its art.
+		sprite.visible = backdrop.texture == null or entry.get("show_over_art", false)
 		props.add_child(sprite)
 		_prop_sprites.append([sprite, entry])
 		if not entry.get("walk", false):

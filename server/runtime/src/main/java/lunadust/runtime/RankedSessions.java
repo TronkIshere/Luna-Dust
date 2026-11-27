@@ -83,11 +83,14 @@ final class RankedSessions {
         RankedBattle.Accepted accepted;
         if (kind.equals("start_run")) {
             if (fight != null) return error(id, "invalid_command", false);
-            var encounter = content.encounters().get(command.get("scenario_id"));
-            if (encounter == null || !(command.get("party_roles") instanceof List<?> party) || !fits(party)) {
+            String scenario = (String) command.get("scenario_id");
+            var encounter = content.encounters().get(scenario);
+            if (encounter == null || !(command.get("party_roles") instanceof List<?> party)) {
                 return error(id, "invalid_command", false);
             }
-            var initial = start((String) command.get("scenario_id"), encounter, party, seeds.getAsInt());
+            int round = prologueNumber(scenario);
+            if (round == 0 ? !fits(party) : !party.isEmpty()) return error(id, "invalid_command", false);
+            var initial = start(scenario, encounter, party, seeds.getAsInt(), round);
             fight = initial.fight();
             accepted = initial.accepted();
         } else {
@@ -124,12 +127,23 @@ final class RankedSessions {
                 .anyMatch(id -> id.name().toLowerCase(Locale.ROOT).equals(role)));
     }
 
-    private Initial start(String name, RankedEncounterContent.Encounter encounter, List<?> roles, int seed) {
-        var party = prepare(roles, seed);
-        var setup = prepareBattle(encounter.enemies(), party);
-        var opened = setup.battle().begin(seed, 0, name, party.units(), setup.enemies(), encounter.light(), 0,
+    private int prologueNumber(String scenario) {
+        for (int number = 1; number <= content.recruits().prologueFights(); number++) {
+            if (scenario.equals("canto1:prologue_battle_" + number)) return number;
+        }
+        return 0;
+    }
+
+    private Initial start(String name, RankedEncounterContent.Encounter encounter, List<?> roles, int seed, int prologue) {
+        var catalog = content.recruits();
+        var party = prologue == 0 ? prepare(roles, seed) : null;
+        var features = prologue == 0 ? party.features() : new CharacterCombat(Map.of(), content.skillHooks());
+        var setup = prepareBattle(encounter.enemies(), features);
+        var engine = prologue == 0 ? setup.battle() : catalog.prologueBattle(setup.battle(), prologue);
+        var units = prologue == 0 ? party.units() : catalog.prologueParty(prologue);
+        var opened = engine.begin(seed, 0, name, units, setup.enemies(), encounter.light(), 0,
                 encounter.sealed(), RankedBattle.Opening.NORMAL, Map.of(content.bandage().id(), content.bandages()));
-        return new Initial(new Fight(setup.battle(), opened.state()), opened);
+        return new Initial(new Fight(engine, opened.state()), opened);
     }
 
     PreparedParty prepare(List<?> roles, int seed) {
