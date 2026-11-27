@@ -803,6 +803,8 @@ def section_text(t, letter):
 def cmd_check(a):
     errors, warnings = [], []
     files = sorted(f for f in os.listdir(CTX_DIR) if re.match(r'ISSUE-\d{4}\.md$', f)) if os.path.isdir(CTX_DIR) else []
+    if a.issue is not None:
+        files = [f for f in files if f == ctx_name(a.issue)]
     docs = {}
     for f in files:
         t = open(os.path.join(CTX_DIR, f), encoding='utf-8').read()
@@ -815,7 +817,7 @@ def cmd_check(a):
         if n in docs:
             errors.append(f'issue {n}: more than one context document')
         docs[n] = t
-    scope = [a.issue] if a.issue else sorted(docs)
+    scope = [a.issue] if a.issue is not None else sorted(docs)
     # offline structure checks
     for n in scope:
         t = docs.get(n)
@@ -837,7 +839,7 @@ def cmd_check(a):
             if re.match(r'^\| (ADR-\d\d|[A-Z]{1,2}-?\d+|G\d) \|', line) and re.search(r'\b(DECIDED|APPROVED|ACCEPTED)\b', line):
                 errors.append(f'{ctx_name(n)}: §F presents a decision as approved; only OPEN/CLOSED-on-GitHub are allowed: {line[:80]}')
     idx = os.path.join(CTX_DIR, 'INDEX.md')
-    if not a.issue:
+    if a.issue is None:
         if not os.path.exists(idx):
             errors.append('INDEX.md missing')
         else:
@@ -855,10 +857,11 @@ def cmd_check(a):
             I = None
         if I is not None:
             online = f'{len(I)} issues fetched'
-            for n in sorted(I):
-                if n not in docs:
-                    errors.append(f'#{n}: GitHub issue has no context document')
-            for n in sorted(docs):
+            if a.issue is None:
+                for n in sorted(I):
+                    if n not in docs:
+                        errors.append(f'#{n}: GitHub issue has no context document')
+            for n in scope:
                 if n not in I:
                     errors.append(f'{ctx_name(n)}: references issue #{n}, which does not exist')
             for n in scope:
@@ -901,18 +904,22 @@ def cmd_check(a):
                 plan = PHASES.get(v['phase'], (None, ''))[1]
                 if plan and plan not in v['plan']:
                     errors.append(f'#{n}: phase plan in body ({v["plan"]}) does not match phase {v["phase"]}')
-            # cycles
+            # A targeted check still follows the selected issue's native prerequisites.
             color = {}
             def dfs(u, stack):
                 color[u] = 1
                 for b in I[u]['native']:
-                    if b in I and color.get(b) == 1:
+                    if b not in I:
+                        errors.append(f'#{u}: native prerequisite #{b} does not exist')
+                    elif color.get(b) == 1:
                         errors.append(f'dependency cycle: {" -> ".join(map(str, stack + [b]))}')
-                    elif b in I and not color.get(b):
+                    elif not color.get(b):
                         dfs(b, stack + [b])
                 color[u] = 2
-            for u in sorted(I):
-                if not color.get(u):
+
+            roots = sorted(I) if a.issue is None else scope
+            for u in roots:
+                if u in I and not color.get(u):
                     dfs(u, [u])
     for w_ in warnings:
         print('WARNING', w_)
