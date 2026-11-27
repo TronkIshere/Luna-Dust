@@ -160,22 +160,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN REVIEW
+- **Status:** DONE
 - **Started:** 2026-11-27
 - **Branch:** `feature/108-p6-aud-01`
 - **PR:** [#358](https://github.com/TronkIshere/Luna-Dust/pull/358).
-- **Last verified commit:** —
-- **Merged commit:** —
+- **Last verified commit:** `b065030702b73af85510f25edf1e31083f458845` (master).
+- **Merged commit:** `b065030702b73af85510f25edf1e31083f458845` (squash of #358 on 2026-11-27 at 21:55:28 ICT).
 - **Work completed:** Placed the audio source package under Godot's resource root and connected the presentation-only audio mixer to title, loading, Sanctuary, memorial, expedition, combat and results. Implemented crossfades, state mix, heartbeat, Break/clarity and sequential public intent cues on the existing settings buses.
 - **Files changed:** Godot audio resources, `AudioMix`, existing scene audio hooks, EN/VI credits, Windows/Linux export settings and the [audio evidence](../phases/evidence/P6_AUD01_MIX.md).
 - **Tests run and results:** The [exported mix test and capture](../phases/evidence/P6_AUD01_MIX.md) passed 58 assertions, including access to all 151 mapped assets and the settings bus checks. All 249 original audio blobs were verified unchanged. The foundation, localization, ranked, stress and frontend fixtures passed with orderly audio shutdown, including four consecutive stress runs. Online `check --issue 108` passed with zero errors or warnings. Exact-head full validation is recorded on the PR.
 - **AC status:** 3/3 covered by the exported scene assertions, intent resource checks, and recorded mix with the spec checklist. Owner creative review remains assigned to #116.
 - **Final interfaces and contracts:** `AudioMix` consumes the public intent category and accepted view/event data. Public cues are sequential on the SFX bus. No wire, content schema or art assets changed.
 - **Known limitations / remaining work:** Complete the actual Canto I scene sequence at #113. The high-tide input and authored scene transition fixtures are tested in the exported build. Full progression uses the producer work from #110 and #291. Owner review remains at #116.
-- **Blockers:** Exact-head review and mandatory suite before merging.
+- **Blockers:** None for #108. #113 owns the integration walkthrough.
 - **Decisions made during execution:** Moved the audio source files into Godot's resource tree. Included two PCM playback copies for the original FLAC sources and preserved both originals.
 - **Downstream implications:** #113 can integrate through `AudioMix.place`, `AudioMix.exploration` and the accepted-state routes. Record the real story, tide, boss and Sanctuary transitions in the full walkthrough.
-- **Next exact action:** Review the exact PR head, verify acceptance on master and notify #113 when #108 closes.
+- **Next exact action:** Close #108 and notify #113 of the verified audio integration and exported mix.
 - **Recommended next-session reading list:** This document, ISSUE-0301.md and the exported mix checklist.
 
 ### Upstream change notices
@@ -187,3 +187,4 @@ Synchronised from the GitHub issue:
 | Date | Session summary |
 |---|---|
 | 2026-11-27 | Started after #301 closure, integrated the audio resources and captured a verified Windows pack mix. |
+| 2026-11-27 | [Independent technical review and checklist](https://github.com/TronkIshere/Luna-Dust/pull/358#issuecomment-7221400083) confirmed 12/12 in 290.2 s on `67692307cde410ca8eb7103550e2a8db2b169550`. After squash, master passed 12/12 in 324.9 s, including both exports and three staged online expeditions. |
