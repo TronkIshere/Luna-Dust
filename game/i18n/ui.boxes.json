@@ -1292,6 +1292,50 @@
    "w": 160,
    "lines": 1
   },
+  "ui.recovery.claim": {
+   "w": 420,
+   "lines": 1
+  },
+  "ui.recovery.contract": {
+   "w": 420,
+   "lines": 1
+  },
+  "ui.recovery.corpse_map": {
+   "w": 420,
+   "lines": 2
+  },
+  "ui.recovery.empty": {
+   "w": 420,
+   "lines": 1
+  },
+  "ui.recovery.expired": {
+   "w": 420,
+   "lines": 1
+  },
+  "ui.recovery.loot_partner": {
+   "w": 140,
+   "lines": 1
+  },
+  "ui.recovery.move": {
+   "w": 420,
+   "lines": 1
+  },
+  "ui.recovery.received": {
+   "w": 420,
+   "lines": 1
+  },
+  "ui.recovery.time": {
+   "w": 420,
+   "lines": 1
+  },
+  "ui.recovery.title": {
+   "w": 140,
+   "lines": 1
+  },
+  "ui.recovery.unavailable": {
+   "w": 420,
+   "lines": 2
+  },
   "ui.settings.action": {
    "w": 180,
    "lines": 1

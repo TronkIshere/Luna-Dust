@@ -123,7 +123,7 @@ final class ExpeditionSessions {
     }
 
     private static String instanceId(long account, String legacyId) {
-        return legacyId.startsWith("account:") ? legacyId : "account:" + account + ":" + legacyId;
+        return FallenGear.inventoryId(account, legacyId);
     }
 
     /** The classes that embarked on {@code session}, in party order; empty for an unknown session. */
@@ -142,6 +142,18 @@ final class ExpeditionSessions {
     }
 
     synchronized Map<String, Object> reply(Object payload) {
+        return reply(payload, false);
+    }
+
+    synchronized FallenGear.Origin recoveryOrigin(String session) {
+        Run run = sessions.get(session);
+        if (run == null || !run.recoveryEnabled) return null;
+        var items = FallenGear.unclaimed(run);
+        if (items.isEmpty()) return null;
+        return FallenGear.origin(run, (String) run.commands.getFirst().get("scenario_id"), items);
+    }
+
+    synchronized Map<String, Object> reply(Object payload, boolean enableRecoveryForNewRuns) {
         String id = requestId(payload);
         if (!wire.validRequest(payload)) return error(id, "invalid_message", false);
         var request = (Map<?, ?>) payload;
@@ -220,6 +232,7 @@ final class ExpeditionSessions {
             int seed = seeds.getAsInt();
             var route = isCanto ? canto.route(scenario, tier.id(), seed) : null;
             run = start(session, (List<?>) roles, embarked, seed, pinned, tier, rules, route);
+            run.recoveryEnabled = enableRecoveryForNewRuns;
             var opening = new ArrayList<Map<String, Object>>();
             opening.add(Map.of("type", "run_started", "room_id", run.layout.entry()));
             // A frightened member still embarks on a tier they fear, and says so (#235).
@@ -626,7 +639,7 @@ final class ExpeditionSessions {
         }
         if (state.ending() != null) return Map.of("type", "complete", "outcome", outcome(state.ending()),
                 "ending", token(state.ending()), "reward", token(state.ending().reward()), "pack", packView(state.pack()),
-                "settlement", snapshot.settlement());
+                "settlement", run.recoveryEnabled ? FallenGear.deferredReceipt(snapshot.settlement()) : snapshot.settlement());
         var room = run.layout.rooms().get(state.roomId());
         long living = state.party().stream().filter(member -> !member.dead()).count();
         var fallen = run.engine.availableActions(state).contains("desperate_retreat")
@@ -748,6 +761,7 @@ final class ExpeditionSessions {
         final List<Map<String, Object>> events = new ArrayList<>();
         Snapshot snapshot;
         long revision;
+        boolean recoveryEnabled;
 
         Run(Exploration engine, DungeonGenerator.Layout layout, WorldModifier modifier,
             RankedSessions.PreparedParty party, List<LocalSettlement.Character> embarked, ExpeditionContent.Tier tier,

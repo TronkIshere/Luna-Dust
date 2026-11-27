@@ -134,7 +134,22 @@ func run() -> void:
 		"Recovery control emits the selected member and gear IDs")
 	check(hud.present_events([{"type": "gear_recovered", "member_id": "scout", "item_id": "knight_1.weapon"}]) == OK,
 		"Recovered gear event is presented")
+	var shared := recovery.duplicate(true)
+	shared["expedition"]["peer_corpse_gear"] = [{"id": "rogue_2.weapon", "template_id": "canto1:rogue_paired_knives",
+		"member_id": "rogue_2", "room_id": shared["room_id"]}]
+	var loot := actions.get_node("LootCorpse") as MenuButton
+	check(hud.present(shared) == OK and loot.visible and loot.get_popup().item_count == 1,
+		"The co-op loot menu displays the current room corpse independently of own gear")
+	loot.get_popup().id_pressed.emit(0)
+	check(requested.back() == {"type": "loot_corpse", "item_id": "rogue_2.weapon"},
+		"The selected corpse item emits its exact server instance ID")
+	var count_before := requested.size()
+	hud.set_input_locked(true)
+	loot.get_popup().id_pressed.emit(0)
+	check(requested.size() == count_before, "Pending commands prevent a second corpse action")
+	hud.set_input_locked(false)
 	hud.present(view)
+	check(not loot.visible, "Legacy v2 views keep the corpse action hidden")
 
 	var expected: Array[String] = SHARED_EVENTS.duplicate()
 	for entry: Dictionary in schemas["$defs"]["event"]["oneOf"]:

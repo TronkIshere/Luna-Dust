@@ -355,6 +355,8 @@ Synchronised from the GitHub issue:
 - 2026-11-27, [#308](ISSUE-0308.md) adds participant-only Sanctuary trades at `/sanctuary/trades/v1`. At integration, verify that both clients confirm the same revision, each receives the correct inventory and balance, and a sale reconciles to a single balanced ledger transaction. [Two-client evidence](../phases/evidence/P6_BE02_TRADE.md).
 - 2026-11-27, [#309](ISSUE-0309.md) adds `/coop/v1` for a shared expedition with a pinned layout and participant-specific deadlines, actions and settlement. Reuse the [two-client joint/split/regroup evidence](../phases/evidence/P6_BE03_COOP.md) in the integrated walkthrough.
 
+- 2026-11-28, [#290](ISSUE-0290.md) adds the [D-39 recovery interface](../../../contracts/recovery/v1.md). Exercise the co-op corpse loot from the correct room and recover a different item on the pinned seed from the Sanctuary board.
+
 ### Session log
 
 | Date | Session summary |

@@ -13,6 +13,7 @@ import lunadust.content.ContentJson;
 import lunadust.server.ApiClient;
 import lunadust.server.TestDatabase;
 import lunadust.server.economy.Ledger;
+import lunadust.server.expeditions.Expeditions;
 import lunadust.runtime.HostedCoopExpedition;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,6 +31,7 @@ class CoopApiTest {
     @Autowired JdbcClient jdbc;
     @Autowired Ledger ledger;
     @Autowired TransactionTemplate tx;
+    @Autowired Expeditions expeditions;
 
     record Player(String id, String token) {}
     private static final Map<String, Object> ROSTER = Map.of("roster", List.of("knight_1", "rogue_2"));
@@ -115,6 +117,28 @@ class CoopApiTest {
         assertEquals(0L, count("chronicle_entries", guest));
         assertEquals(1L, count("coop_company_settlements", host));
         assertEquals(0L, count("coop_company_settlements", guest));
+        assertEquals(0, ((List<?>) read(ok(call(api, host, "GET", "/recovery/v1/contracts", null, key())), "$.contracts")).size());
+        var guestRoom = ok(call(api, guest, "GET", path, null, key()));
+        long revision = ((Number) read(guestRoom, "$.revision")).longValue();
+        List<String> corpse = read(guestRoom, "$.view.expedition.peer_corpse_gear[*].id");
+        assertFalse(corpse.isEmpty());
+        String gear = corpse.getFirst();
+        ok(call(api, guest, "POST", path + "/explore", Map.of("revision", revision++, "action", Map.of("type", "discard", "slot", 0)), key()));
+        var loot = Map.of("type", "loot_corpse", "item_id", gear);
+        String lootKey = key();
+        var claim = Map.of("revision", revision++, "action", loot);
+        var claimed = ok(call(api, guest, "POST", path + "/explore", claim, lootKey));
+        assertEquals(claimed.body(), ok(call(api, guest, "POST", path + "/explore", claim, lootKey)).body());
+        String inventoryId = "account:" + host.id() + ":" + gear;
+        List<String> carried = read(ok(call(api, guest, "GET", path, null, key())), "$.view.expedition.pack[*].id");
+        assertEquals(1L, carried.stream().filter(inventoryId::equals).count());
+        assertEquals(409, call(api, guest, "POST", path + "/explore", Map.of("revision", revision, "action", loot), key()).statusCode());
+        ok(call(api, guest, "POST", path + "/explore", Map.of("revision", revision, "action", Map.of("type", "desperate_retreat")), key()));
+        assertEquals(1L, count("fallen_recovery_effects", guest));
+        assertEquals(0L, count("fallen_recovery_effects", host));
+        tx.executeWithoutResult(status -> assertTrue(expeditions.detachedCompany(Long.parseLong(guest.id()), 0)
+                .tradeCompany(Long.parseLong(guest.id())).inventory().gear().containsKey(inventoryId)));
+        assertEquals(1, ((List<?>) read(ok(call(api, host, "GET", "/recovery/v1/contracts", null, key())), "$.contracts")).size());
         assertTrue(ledger.reconcile().isEmpty());
     }
 

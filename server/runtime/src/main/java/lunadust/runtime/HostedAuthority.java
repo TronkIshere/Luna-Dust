@@ -53,6 +53,17 @@ public final class HostedAuthority {
         settlement.restoreTrade(inventory, dustDelta);
     }
 
+    public void restoreRecoveredGear(long account, Map<?, ?> effect) {
+        var inventory = tradeCompany(account).inventory();
+        var gear = new java.util.TreeMap<>(inventory.gear());
+        var recovered = new TradeInventory.Item((String) effect.get("template"),
+                lunadust.rules.ExpeditionConsequences.GearKind.valueOf((String) effect.get("kind")), null, false);
+        if (gear.putIfAbsent((String) effect.get("id"), recovered) != null) {
+            throw new IllegalStateException("A recovery effect cannot duplicate a gear instance");
+        }
+        restoreTrade(new TradeInventory(gear, inventory.supplies(), inventory.issuedRoster(), inventory.observedSettlements()), 0);
+    }
+
     @SuppressWarnings("unchecked")
     public void restoreCoop(Map<?, ?> effect) {
         if (sessions.hasActiveRun()) throw new IllegalStateException("Co-op settlement cannot change a running solo expedition");
@@ -89,9 +100,15 @@ public final class HostedAuthority {
      * file) as the modifier an Embark in this request pins (#111). A running expedition keeps the one it pinned.
      */
     public Map<String, Object> reply(Object request, Object worldModifier) {
-        this.worldModifier = worldModifier == null ? null : WorldModifier.parse(worldModifier);
-        return sessions.reply(request);
+        return reply(request, worldModifier, false);
     }
+
+    public Map<String, Object> reply(Object request, Object worldModifier, boolean enableRecoveryForNewRuns) {
+        this.worldModifier = worldModifier == null ? null : WorldModifier.parse(worldModifier);
+        return sessions.reply(request, enableRecoveryForNewRuns);
+    }
+
+    public FallenGear.Origin recoveryOrigin(String session) { return sessions.recoveryOrigin(session); }
 
     /** Validates a world-modifier-v1 definition (ADR-12 shape and 1-100 range); returns its canonical snapshot. */
     public static Map<String, Object> worldModifier(Object definition) {
