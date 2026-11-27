@@ -169,8 +169,6 @@ func present(view: Dictionary) -> Error:
 		button.icon = PlaceholderArt.skill_icon(id)  # null for skills without art: text only
 		button.add_theme_constant_override("icon_max_width", 16)
 		if _ranked:
-			button.clip_text = true
-			button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 			button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			button.tooltip_text = button.text
 		button.set_meta("skill_id", id)
@@ -178,9 +176,22 @@ func present(view: Dictionary) -> Error:
 		button.set_meta("unavailable", action["target_ids"].is_empty())
 		button.pressed.connect(_select_skill.bind(id, action["target_ids"]))
 	if _ranked:
+		_fit_skill_row()
 		_present_ranked(view)
 	set_input_locked(_input_locked)
 	return OK
+
+
+func _fit_skill_row() -> void:
+	var row_width := get_theme_stylebox("panel").get_minimum_size().x
+	row_width += maxi(skills.get_child_count() - 1, 0) * skills.get_theme_constant("separation")
+	for button: Button in skills.get_children():
+		row_width += button.get_combined_minimum_size().x
+	if row_width <= size.x:
+		return
+	for button: Button in skills.get_children():
+		button.clip_text = true
+		button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 
 
 func show_preview(data: Dictionary) -> Error:
