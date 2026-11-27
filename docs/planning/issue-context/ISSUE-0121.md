@@ -162,12 +162,12 @@ Synchronised from the GitHub issue:
 - **Status:** IN PROGRESS
 - **Started:** 2026-11-28
 - **Branch:** `feature/121-p7-ops-01`
-- **PR:** —
-- **Last verified commit:** —
+- **PR:** [#368](https://github.com/TronkIshere/Luna-Dust/pull/368) (draft)
+- **Last verified commit:** `ee27208` (implementation)
 - **Merged commit:** —
 - **Work completed:** Added a release image build and digest-based promotion workflow, release Compose configuration, Prometheus metrics and rules, and an incident, rollback and recovery runbook.
 - **Files changed:** `.github/workflows/release-ops.yml`, `server/compose.release.yml`, `server/ops/`, the service's settlement instrumentation, and `docs/OPERATIONS_RUNBOOK.md`.
-- **Tests run and results:** Promtool alert fixtures passed. Targeted `SettlementTest` passed (5 tests), including Prometheus metric naming and cleanup on commit and rollback. The first full Maven verify failed and a clean run was started to isolate the failures.
+- **Tests run and results:** `mvnw.cmd -B clean verify` passed, with 104 service tests reported (3 skipped). Targeted `SettlementTest` passed (5 tests), including Prometheus metric naming and cleanup on commit and rollback. Promtool alert fixtures, Compose config validation, workflow lint and offline issue-context validation passed.
 - **AC status:** Hosted recovery, alert delivery, CI evidence and independent review pending. See the PR for local verification.
 - **Final interfaces and contracts:** No gameplay wire or schema changes. Release metrics use the private management port; settlement backlog measures in-flight transaction duration through commit or rollback.
 - **Known limitations / remaining work:** Configure the staging and production runner, TLS, managed PostgreSQL recovery policy and alert receiver, then exercise staging and record evidence. A rolled-back transaction is retried by the client and does not form a durable backlog.
