@@ -159,21 +159,21 @@ Synchronised from the GitHub issue:
 
 ## M. Execution and handoff state
 
-- **Status:** IN PROGRESS
+- **Status:** IN REVIEW
 - **Started:** 2026-11-27
 - **Branch:** `feature/301-p6-aud-00`
-- **PR:** [#353](https://github.com/TronkIshere/Luna-Dust/pull/353), draft.
-- **Last verified commit:** `1e99f6c5450e42d662ce805ec3f2f7ad28dcd93d` (master at branch time).
+- **PR:** [#353](https://github.com/TronkIshere/Luna-Dust/pull/353).
+- **Last verified commit:** `eabe2a1c5175bcecf0eed88bfc5a315074e1227b` (unchanged source audio verified against the delivery evidence). The PR records full-suite evidence for the reconciled head.
 - **Merged commit:** —
 - **Work completed:** Synced 114 audio inventory IDs and statuses. Preserved the original 64 candidate WAVs and added 151 one-shots for 46 exploration, skill, enemy and special rows. The 82 procedural rows have exact mappings for 43 skills and 14 enemies/bosses. Staged 34 original recordings and credits covering all 29 ambience and music source rows.
 - **Files changed:** [Audio inventory](../../AUDIO_LIST.md), source generator under `tools/audio/`, raw candidates and QA under `audio/canto1/`, this context and the index.
-- **Tests run and results:** Two combat outcome renders were byte-identical. Format, zero-valued boundaries, nonzero RMS, peak and unique PCM data passed for all 33 new files. Two further renders of the 151 remaining one-shots matched each other. Checked sample format, lengths, peak, RMS and PCM hashes against the manifest. Verified all original 64 WAV bytes from the previous PR head and every declared reuse target. Listening review remains pending. `issue_context.py check --offline` and `check_links.py` run for the draft.
-- **AC status:** Producer, source license and status are recorded across all 114 rows. The 82 procedural rows and 29 library source rows have candidate material. N04, S05 and S20 need spoken performance. Listening, the state-dependent layer and loop arrangements, and any approved cut or final delivery still need review.
-- **Final interfaces and contracts:** Raw mono 24 kHz/16-bit PCM candidates. Wire intent categories `attack`, `debuff` and `other` each have a cue. The remaining SFX manifest maps authored subject IDs and events to candidates. Skill-specific cues apply only when the skill is visible in the view.
-- **Known limitations:** The new S01 heartbeat is a candidate loop bed. Listening and integration with the existing Last Breath entry cue are still pending.
-- **Blockers:** N04, S05 and S20 need spoken performances. A01–A10 and M01–M19 need licensed selections. All rendered cues need listening review.
-- **Downstream implications:** #108 owns runtime audio integration after this issue is accepted.
-- **Next exact action:** Audition the candidate WAVs and schedule the three spoken rows. Curate compatible soundtrack and ambience sources with attribution. Record any cut for #116.
+- **Tests run and results:** The [technical delivery review](../../../audio/canto1/DELIVERY_QA.md) records all 249 exact asset hashes, 215 procedural PCM and format checks, full decode of 34 library files, 11 distinct intent captures, preserved bytes for the original 64 WAVs, and the preserved EN/VI caption key and Miner stress action.
+- **AC status:** The [inventory](../../AUDIO_LIST.md) lists producer, license and disposition for 114/114 IDs. The public `attack`, `debuff` and `other` cues and all authored intent types have distinct assets. The [delivery disposition](../../AUDIO_LIST.md#delivery-disposition-for-p6) records 111 source deliveries and three spoken cuts with reasons for Owner review at #116. It also records dedicated arrangements to omit and the applicable substitutes.
+- **Final interfaces and contracts:** Mono 24 kHz/16-bit procedural WAVs and credited library sources. The remaining SFX manifest maps authored subject IDs and events to sources. Skill-specific cues apply only when the skill is visible in the view.
+- **Known limitations:** #108 owns runtime routing, loops, layer transitions, listening and integrated mix captures. The Owner owns creative review at #116. Technical source evidence records no human listening sign-off.
+- **Blockers:** Complete exact-head PR review, scoped online check and full suite before merging.
+- **Downstream implications:** Notify #108 after the merge and verified closure. The delivery disposition preserves the observable intent categories and narrative caption keys.
+- **Next exact action:** Review the exact reconciled PR head. Run mandatory validation, then apply delegated review and merge, verify master, finalize §M and notify #108.
 
 ### Session log
 
@@ -183,3 +183,4 @@ Synchronised from the GitHub issue:
 | 2026-11-27 | Applied the saved UI bundle, verified published candidates against regenerated hashes and prepared listening montages. |
 | 2026-11-27 | Rendered the combat outcomes, status application/tick pairs and Last Breath heartbeat, and verified reproducibility and compatibility with the existing 31 files. |
 | 2026-11-27 | Rendered the remaining non-spoken procedural one-shots and checked the inventory against the authored Canto I roster. |
+| 2026-11-27 | Rechecked all source assets, decoded the library and recorded the delivery and cut decisions for #116. |

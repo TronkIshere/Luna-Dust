@@ -1231,6 +1231,22 @@
    "w": 150,
    "lines": 1
   },
+  "ui.sanctuary.tab.memorial": {
+   "w": 100,
+   "lines": 1
+  },
+  "ui.sanctuary.tab.prep": {
+   "w": 100,
+   "lines": 1
+  },
+  "ui.sanctuary.tab.sanctuary": {
+   "w": 100,
+   "lines": 1
+  },
+  "ui.sanctuary.tab.settlement": {
+   "w": 100,
+   "lines": 1
+  },
   "ui.sanctuary.tier_xp": {
    "w": 200,
    "lines": 1,

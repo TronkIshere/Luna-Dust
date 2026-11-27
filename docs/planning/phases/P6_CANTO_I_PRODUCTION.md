@@ -170,6 +170,16 @@ The owner asked Claude to run all of P6 end to end without supervision, and rule
   - real money, a public release or an external publication is involved;
   - two upstream decisions contradict each other.
 
+### 11.1 Owner update on 2026-11-27 (18:33–18:45 ICT)
+
+The campaign operator relayed the decisions of Project Owner Nguyễn Hữu Trọng for this time window. Hunny-17 is authorized to exercise delegated technical judgment and determine the scope of routine implementation, testing and audio decisions. The Owner explicitly authorized PRs #357 and #352 to use the existing P6 AI-assisted review and squash-merge procedure once their own checks pass. This record carries forward the actual review, validation, acceptance and closure requirements. [Authorization and review record](https://github.com/TronkIshere/Luna-Dust/pull/357#issuecomment-7217659942)
+
+- #110 adopts the contributor's story-aligned prologue without the old three tutorial fights. The approved T01–T15 route and its progression outcome replace that part of the previous acceptance check. Guild naming, accessibility and new-player evidence retain their criteria. [Revised issue and decision](https://github.com/TronkIshere/Luna-Dust/issues/110)
+- The Owner approved the submitted #308 and #309 proposals. Hunny-17 owns their implementation and testing. Follow §8 for sequencing, interface consumers, compatibility and downstream notices. [Trade approval](https://github.com/TronkIshere/Luna-Dust/issues/308#issuecomment-7217697375) · [Co-op approval](https://github.com/TronkIshere/Luna-Dust/issues/309#issuecomment-7217697789)
+- #301 uses the existing audio candidates and records the legitimate cut decisions for batched creative review at #116. A technical result records exactly what was tested. Human creative review, playtesting and G2 release remain accountable to their recorded gates.
+- Trần Tuấn Minh owns Phase 6.5. The Hunny-17 campaign excludes its assets and issues #326–#332. Defer work whose entry or acceptance depends on incomplete Phase 6.5 and continue other eligible Phase 7 work. The release gate still requires the Owner's decision.
+
+
 ## 12. Tools and skills
 
 Each P6 issue lists its skills under **Implementation guidance → Skills**. These rules apply to all of them.
