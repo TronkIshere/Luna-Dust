@@ -44,7 +44,7 @@ MAP_ENEMY_ACCENTS = {
     "tide_caller": "182828 284848 385858 5E8F8C 8FC7C4 C6E6E2",
     "root_mother": "1E1712 3A2A20 584838 685848 9A6FB5 C9C4B0",
     "moonwatch_beast": "182828 284848 385858 6F7FB8 8FA3A8 D2D2C6",
-    "tide_eye_matriarch": "182828 2E4A48 385858 5E8F8C 8FC7C4 C6E6E2",
+    "tide_eye_matriarch": "182828 2E4A48 385858 5E8F8C 8FC7C4 8FA3A8",
     "tidewarden": "1E1712 3A2A20 685848 8C7A4A 5E8F8C 8FC7C4",
 }
 
@@ -256,6 +256,46 @@ def entities() -> None:
             "map": sprite_record(poses[:1], f"enemies/{unit}_marker", (32, 48), {"idle": [0]})}
 
 
+def recover_map_accents(source: Image.Image, pixels: np.ndarray,
+                        palette: list[tuple[int, int, int]], matriarch: bool) -> None:
+    # At map size, an accent may cover only part of a texel. Reduce its coverage
+    # separately so the original rim and pinpoint eye color survive area sampling.
+    raw = np.asarray(source, dtype=np.int16)
+    red, green, blue, alpha = np.moveaxis(raw, -1, 0)
+    rgb = raw[..., :3]
+    lightness = rgb.mean(axis=2)
+    size = (pixels.shape[1], pixels.shape[0])
+    opaque = pixels[..., 3] >= 136
+
+    metal_value = 76 if matriarch else 93
+    metal = (alpha >= 224) & (lightness >= metal_value) & (rgb.max(axis=2) - rgb.min(axis=2) <= 34)
+    coverage = np.asarray(Image.fromarray(metal.astype(np.uint8) * 255).resize(size, Image.Resampling.BOX))
+    # Limit highlights to the strongest existing marks and keep the dark base planes.
+    near_ink = ndimage.maximum_filter(pixels[..., :3].mean(axis=2) < 30, size=3)
+    shell = np.arange(size[1])[:, None] < size[1] * 0.59
+    if matriarch:
+        secondary_rim = opaque & near_ink & shell & (coverage >= 37)
+        pixels[secondary_rim, :3] = np.maximum(pixels[secondary_rim, :3], (94, 143, 140))
+    red8, green8, blue8 = np.moveaxis(pixels[..., :3].astype(np.int16), -1, 0)
+    violet = np.minimum(red8, blue8) > green8 + 14
+    eligible = opaque & near_ink & ~violet & (coverage >= 72)
+    if matriarch:
+        eligible &= shell
+    candidates = np.flatnonzero(eligible)
+    limit = max(2, round(np.count_nonzero(opaque) * (0.065 if matriarch else 0.035)))
+    strongest = candidates[np.argsort(-coverage.flat[candidates].astype(np.int16), kind="stable")[:limit]]
+    rim = np.zeros_like(opaque)
+    rim.flat[strongest] = True
+    steel = (143, 163, 168) if matriarch else (150, 150, 138)
+    pixels[rim, :3] = np.maximum(pixels[rim, :3], steel)
+
+    teal = (143, 199, 196)
+    if teal in palette:
+        eyes = (alpha >= 224) & (green >= 102) & (green - red >= 25) & (blue - red >= 12)
+        coverage = np.asarray(Image.fromarray(eyes.astype(np.uint8) * 255).resize(size, Image.Resampling.BOX))
+        pixels[opaque & (coverage >= 33), :3] = teal
+
+
 def enemy_map_record(unit: str, frames: list[Image.Image], clips: dict) -> dict:
     width, height = 32, 48
     # The approved Knight uses broad charcoal and steel midtones, with highlights
@@ -285,6 +325,7 @@ def enemy_map_record(unit: str, frames: list[Image.Image], clips: dict) -> dict:
         pixels[..., 3] = np.where(alpha, 255, 0)
         edge = alpha & ~ndimage.binary_erosion(alpha)
         pixels[edge & (lightness[..., 0] < 86), :3] = ink[0]
+        recover_map_accents(source, pixels, ink, unit == "tide_eye_matriarch")
         ready = quantize(Image.fromarray(pixels), ink)
         bottom = ready.getchannel("A").getbbox()[3]
         sheet.alpha_composite(ready, (width * index + (width - size[0]) // 2, 46 - bottom))
