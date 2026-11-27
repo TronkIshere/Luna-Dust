@@ -57,6 +57,7 @@ var _last_view: Dictionary = {}
 
 func _ready() -> void:
 	GameSettings.bus.changed.connect(_on_setting)
+	GameSettings.bus.changed.connect(_on_ranked_text_size)
 	retreat.pressed.connect(_request_retreat)
 	if move != null and items != null:
 		_ranked = true
@@ -111,11 +112,6 @@ func set_input_locked(locked: bool) -> void:
 func _on_setting(key: String, _value: Variant) -> void:
 	if key == "colorblind_icons" and not _last_view.is_empty() and not _input_locked:
 		present(_last_view)
-	if key == "text_size" and _ranked:
-		var font_size := _ranked_button_font_size()
-		for row: Container in [skills, targets]:
-			for button: Button in row.get_children():
-				button.add_theme_font_size_override("font_size", font_size)
 
 
 func _notification(what: int) -> void:
@@ -401,6 +397,15 @@ func _button(text_value: String, parent: Control) -> Button:
 
 func _ranked_button_font_size() -> int:
 	return 15 if GameSettings.value("text_size") == "large" else 11
+
+
+func _on_ranked_text_size(key: String, _value: Variant) -> void:
+	if key != "text_size" or not _ranked:
+		return
+	var font_size := _ranked_button_font_size()
+	for row: Container in [skills, targets]:
+		for button: Button in row.get_children():
+			button.add_theme_font_size_override("font_size", font_size)
 
 
 func _clear(parent: Control) -> void:
