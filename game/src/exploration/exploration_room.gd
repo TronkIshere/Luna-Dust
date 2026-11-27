@@ -13,6 +13,7 @@ const STRIKE_REACH := 28.0
 const CAUGHT_REACH := 13.0
 const RUN_SPEED := 123.0
 const LAYOUT_PATH := "res://assets/maps/slice_rooms.json"
+const TERRAIN := preload("res://src/exploration/canto_terrain.gd")
 const PROJECTION := preload("res://src/exploration/exploration_projection.gd")
 const RISING_DUST := preload("res://src/exploration/rising_dust.gd")
 const FOG_SHADER := preload("res://src/exploration/room_fog.gdshader")
@@ -69,6 +70,7 @@ var _walk_clip := &"walk_S"
 var _hall_art: Node2D
 var _ruins_tiles: TileSet
 var _tide_tiles: TileSet
+var _tidal_pool: CantoTerrain
 var _fissure := RISING_DUST.new()
 var _tide_cells := {}
 var _legacy_tiles: TileSet
@@ -119,6 +121,7 @@ func present(view: Dictionary) -> Error:
 			return ERR_INVALID_DATA
 	_available = view["exits"].duplicate()
 	_pending = false
+	_clear_tidal_pool()
 	_show_room_art(room_id, view["exits"], false)
 	if _room_id == room_id and _light_band.is_empty():
 		return OK
@@ -153,9 +156,20 @@ func _present_expedition(room_id: String, exits: Array, data: Dictionary) -> Err
 	var art_changed := _show_room_art(data["room_template"], exits)
 	var entered: bool = _room_id != room_id or _light_band.is_empty() or _template != data["room_template"]
 	if entered or _doors != room["doors"] or art_changed:
+		_clear_tidal_pool()
 		_rows = room["rows"]
 		_doors = room["doors"]
 		_repaint()
+		if data["room_template"] == "tidecaves_pool":
+			_tidal_pool = TERRAIN.new()
+			if _tidal_pool.build_tidal_pool(_rows, _doors, TILE):
+				_tidal_pool.name = "TidalPoolTerrain"
+				_tidal_pool.z_index = -1
+				add_child(_tidal_pool)
+				tiles.hide()
+			else:
+				_clear_tidal_pool()
+				tiles.show()
 		var width: String = _rows[0]
 		fog.size = Vector2(width.length(), _rows.size()) * TILE
 		_fog_material.set_shader_parameter("chamber_size", fog.size)
@@ -252,6 +266,7 @@ func reset_room() -> void:
 	_last_door = ""
 	_exited = ""
 	_foe.hide()
+	_clear_tidal_pool()
 	_show_room_art("", [])
 	_available.clear()
 	_pending = false
@@ -364,6 +379,12 @@ func _engage(initiative: String) -> void:
 	encounter_requested.emit(initiative)
 
 
+func _clear_tidal_pool() -> void:
+	if is_instance_valid(_tidal_pool):
+		_tidal_pool.free()
+		_tidal_pool = null
+
+
 func _repaint() -> void:
 	tiles.clear()
 	for row in range(_rows.size()):
@@ -430,6 +451,8 @@ func _show_room_art(template: String, exits: Array, expedition: bool = true) -> 
 	if not old_id.is_empty():
 		_authored_maps[old_id].hide()
 	_show_hall_art(template, exits)
+	if template == "tidecaves_pool" and is_instance_valid(_tidal_pool):
+		tiles.hide()
 	_fissure.visible = template in ["tidecaves_grotto", "boss_tidewarden_grotto"]
 	_fissure.set_process(_fissure.visible)
 	_painted_id = RuinsArt.map_id(template, exits)
@@ -478,8 +501,9 @@ func _check_door() -> void:
 
 
 func _update_camera() -> void:
-	if _hall_art.visible or not _painted_id.is_empty() or (_ruins_tiles != null and tiles.tile_set == _ruins_tiles):
-		# Keep both exits on screen, to the left of the Expedition inventory panel.
+	var modular_ruins := _ruins_tiles != null and tiles.tile_set == _ruins_tiles
+	if _hall_art.visible or not _painted_id.is_empty() or is_instance_valid(_tidal_pool) or modular_ruins:
+		# Keep the room and its exits to the left of the Expedition inventory panel.
 		camera.position = Vector2(232 if not _light_band.is_empty() else 144, 88)
 	else:
 		camera.position = player.position.round()

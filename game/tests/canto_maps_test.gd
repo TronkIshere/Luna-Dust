@@ -35,6 +35,7 @@ func _run() -> void:
 		check(map.build(CantoMap.pack_file("maps/%s.json" % file), legend) == OK, "%s builds" % file)
 		maps[map.data["id"]] = map
 		_check_zone(file, map)
+		_check_terrain(map)
 	check(PlaceholderArt.tile_size("unknown") == Vector2i.ZERO, "an unknown kit has no tile size")
 	_check_alternatives(legend)
 	_check_links()
@@ -88,6 +89,36 @@ func _check_zone(file: String, map: CantoMap) -> void:
 		check(reach.any(func(c: Vector2i) -> bool: return Rect2i(r[0], r[1], r[2], r[3]).has_point(c)), "%s area %s is reachable" % [file, name])
 
 
+func _check_terrain(map: CantoMap) -> void:
+	var profile: Dictionary = map.data.get("terrain_profile", {})
+	if profile.is_empty():
+		return
+	var id: String = map.data["id"]
+	check(map.terrain != null and not map.tiles.visible, "%s uses its authored terrain in gameplay" % id)
+	if map.terrain == null:
+		return
+	var floor := map.terrain.get_node_or_null(profile["walk_surface"]) as Polygon2D
+	check(floor != null, "%s has an explicit walk surface" % id)
+	if floor == null:
+		return
+	var missed: Array[Vector2i] = []
+	var walk_through_barrier: Array[Vector2i] = []
+	var barriers: Array = profile["surfaces"].filter(func(row: Dictionary) -> bool: return row.get("barrier", false))
+	for cell: Vector2i in map.tiles.get_used_cells():
+		if not map.walkable_cell(cell):
+			continue
+		for delta: Vector2 in [Vector2(-4, -4), Vector2(4, -4), Vector2(4, 4), Vector2(-4, 4)]:
+			var at := map.center(cell) + delta
+			if not Geometry2D.is_point_in_polygon(at, floor.polygon) and cell not in missed:
+				missed.append(cell)
+			for row: Dictionary in barriers:
+				var wall := map.terrain.get_node(row["name"]) as Polygon2D
+				if Geometry2D.is_point_in_polygon(at, wall.polygon) and cell not in walk_through_barrier:
+					walk_through_barrier.append(cell)
+	check(missed.is_empty(), "%s walk centers have solid footing: %s" % [id, missed])
+	check(walk_through_barrier.is_empty(), "%s wall faces stay clear of walk centers: %s" % [id, walk_through_barrier])
+
+
 func _check_alternatives(legend: Dictionary) -> void:
 	var studies: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/previews/canto_layout_studies.json"))
 	for file: String in ZONES:
@@ -96,6 +127,7 @@ func _check_alternatives(legend: Dictionary) -> void:
 		for name: String in studies[file]:
 			var data := source.data.duplicate()
 			data.erase("art")
+			data.erase("terrain_profile")
 			data["rows"] = studies[file][name]
 			var trial := CantoMap.new()
 			root.add_child(trial)

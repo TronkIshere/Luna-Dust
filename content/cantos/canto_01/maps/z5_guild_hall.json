@@ -15,7 +15,7 @@
  ],
  "rows": [
   "##################",
-  "###............###",
+  "##################",
   "###............###",
   "###.............##",
   "#........;......##",
@@ -43,19 +43,21 @@
    "prop": "fireplace",
    "cell": [
     8,
-    2
+    1
    ],
    "on_flag": {
     "FLAG_FIRE_LIT": "damaged"
    },
-   "state": "intact"
+   "state": "intact",
+   "art_v3": "hearth"
   },
   {
    "prop": "table_broken",
    "cell": [
     5,
     6
-   ]
+   ],
+   "art_v3": "trestle"
   },
   {
    "prop": "chair",
@@ -63,7 +65,8 @@
     12,
     8
    ],
-   "state": "broken"
+   "state": "broken",
+   "art_v3": "bench_broken"
   },
   {
    "prop": "bench",
@@ -71,7 +74,8 @@
     12,
     5
    ],
-   "state": "damaged"
+   "state": "damaged",
+   "art_v3": "bench"
   },
   {
    "prop": "barrel",
@@ -132,5 +136,146 @@
    ],
    "landmark": "guild_anchor"
   }
- ]
+ ],
+ "terrain_profile": {
+  "base": "interior_void",
+  "walk_surface": "HallFloor",
+  "surfaces": [
+   {
+    "name": "HallFloor",
+    "material": "oak",
+    "contour": [
+     [96, 55],
+     [480, 55],
+     [480, 89],
+     [512, 89],
+     [512, 321],
+     [252, 321],
+     [252, 285],
+     [223, 285],
+     [223, 321],
+     [96, 321],
+     [96, 294],
+     [27, 294],
+     [27, 226],
+     [0, 226],
+     [0, 191],
+     [27, 191],
+     [27, 124],
+     [96, 124]
+    ]
+   },
+   {
+    "name": "HearthBase",
+    "material": "street",
+    "contour": [
+     [235, 60],
+     [346, 60],
+     [350, 104],
+     [326, 109],
+     [237, 102],
+     [224, 85]
+    ],
+    "feather": 4
+   },
+   {
+    "name": "NorthWall",
+    "material": "masonry",
+    "contour": [
+     [96, 17],
+     [480, 17],
+     [480, 64],
+     [96, 64]
+    ],
+    "barrier": true
+   },
+   {
+    "name": "NorthCap",
+    "material": "basalt",
+    "contour": [
+     [96, 0],
+     [480, 0],
+     [480, 19],
+     [96, 19]
+    ]
+   },
+   {
+    "name": "SideWallWest",
+    "material": "masonry",
+    "contour": [
+     [10, 121],
+     [31, 121],
+     [31, 191],
+     [10, 191]
+    ],
+    "barrier": true
+   },
+   {
+    "name": "SideWallWestReturn",
+    "material": "masonry",
+    "contour": [
+     [10, 226],
+     [31, 226],
+     [31, 294],
+     [10, 294]
+    ],
+    "barrier": true
+   },
+   {
+    "name": "SideWallEastUpper",
+    "material": "masonry",
+    "contour": [
+     [481, 23],
+     [506, 23],
+     [506, 89],
+     [481, 89]
+    ],
+    "barrier": true
+   },
+   {
+    "name": "SideWallEast",
+    "material": "masonry",
+    "contour": [
+     [513, 89],
+     [537, 89],
+     [537, 326],
+     [513, 326]
+    ],
+    "barrier": true
+   },
+   {
+    "name": "SouthRimLeft",
+    "material": "masonry",
+    "contour": [
+     [96, 321],
+     [223, 321],
+     [223, 338],
+     [96, 338]
+    ],
+    "barrier": true
+   },
+   {
+    "name": "SouthRimRight",
+    "material": "masonry",
+    "contour": [
+     [252, 321],
+     [537, 321],
+     [537, 338],
+     [252, 338]
+    ],
+    "barrier": true
+   },
+   {
+    "name": "EntryStone",
+    "material": "street",
+    "contour": [
+     [0, 192],
+     [92, 192],
+     [92, 223],
+     [0, 223]
+    ],
+    "feather": 5
+   }
+  ]
+ }
 }

@@ -62,6 +62,7 @@ func run() -> void:
 	hall["exits"] = ["north", "east"]
 	check(room.present(hall) == OK and not room.get_node("RuinsHallMap").visible and room.tiles.visible,
 		"Expedition Hall with a north exit keeps its matching modular layout")
+	await _check_tidal_pool(room, with_knight, args)
 	check(room.present(view) == OK, "Restore the expedition fixture after the Hall checks")
 	var pack_slots := hud.get_node_or_null("%PackSlots") as Control
 	var meal := hud.get_node_or_null("%Meal") as Label
@@ -177,6 +178,42 @@ func run() -> void:
 		check(should_capture and strip.save_png(args[2]) == OK, "Saved four rendered light states")
 	check_ruins_routes(room, view)
 	quit(1 if failures else 0)
+
+
+func _check_tidal_pool(room: ExplorationRoom, with_knight: Dictionary, args: PackedStringArray) -> void:
+	var pool := with_knight.duplicate(true)
+	pool["expedition"]["room_template"] = "tidecaves_pool"
+	pool["exits"] = ["west", "east", "south", "north"]
+	check(room.present(pool) == OK and is_instance_valid(room._tidal_pool) and not room.tiles.visible,
+		"Tidecaves pool builds separate terrain and hides its fallback tiles")
+	if not is_instance_valid(room._tidal_pool):
+		return
+	check(room.camera.position == Vector2(232, 88), "Tidecaves stays framed left of the Expedition inventory")
+	var terrain := room._tidal_pool
+	for direction: String in pool["exits"]:
+		var cell: Array = room._doors[direction]
+		var wall: Vector2i = Vector2i(cell[0], cell[1]) - room.INWARD[direction]
+		var at := room._door_position(direction)
+		check(terrain.has_node("Socket_%d_%d" % [wall.x, wall.y]) and room._can_walk(at)
+			and room._can_walk(at + Vector2(room.INWARD[direction]) * room.TILE),
+			"Tidecaves %s follows the projected doorway and leaves a clear path inside" % direction)
+	check(not room._can_walk(Vector2(144, 88)), "The central tidal pool stays impassable")
+	check(room.present(pool) == OK and room._tidal_pool == terrain and not room.tiles.visible,
+		"Tidecaves terrain stays active across updates to the same room")
+	pool["exits"] = ["east", "west"]
+	check(room.present(pool) == OK and is_instance_valid(room._tidal_pool) and not is_instance_valid(terrain)
+		and not room._tidal_pool.has_node("Socket_9_0") and not room._tidal_pool.has_node("Socket_9_10"),
+		"Tidecaves rebuilds only the supplied door configuration")
+	if args.size() < 4 or DisplayServer.get_name() == "headless":
+		return
+	room.player.position = Vector2(72, 88)
+	var out: String = args[3]
+	for legacy in [true, false]:
+		room._tidal_pool.visible = not legacy
+		room.tiles.visible = legacy
+		await process_frame
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png(out.path_join("tidecaves_pool_%s.png" % ("before" if legacy else "after")))
 
 
 func check_ruins_routes(room: ExplorationRoom, baseline: Dictionary) -> void:

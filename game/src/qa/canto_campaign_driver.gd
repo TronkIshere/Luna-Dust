@@ -17,11 +17,15 @@ func run(scene: Node2D, captures: String) -> void:
 	campaign = scene
 	captured = captures
 	await _after_story()
+	await _capture("golden-a-z0-wake")
 	await _interact("sword")
 	await _interact("puddle")
 	await _go_to_anchor("sea_edge")
 	for index in range(TRAIL.size()):
 		await _exit(TRAIL[index])
+		if campaign.map.data["zone"] == "Z4" and not seen.has("golden-b"):
+			seen["golden-b"] = true
+			await _capture("golden-b-z4-approach")
 		match campaign.map.data["zone"]:
 			"Z1a", "Z1b", "Z1c", "Z2", "Z4":
 				var area: String = campaign.map.data["areas"].keys()[0]
@@ -32,7 +36,9 @@ func run(scene: Node2D, captures: String) -> void:
 			"Z3":
 				await _interact("dust_merchant")
 			"Z5":
+				await _capture("golden-c-z5-cold")
 				await _interact("fireplace")
+				await _capture("golden-c-z5-hearth-lit")
 		if failed:
 			return
 	if campaign.opening.fired.size() != 15 or campaign.guild_name != "World Review" or fights != 3:
@@ -162,6 +168,9 @@ func _embark(play: Node2D, contract: String) -> void:
 
 func _explore(play: Node2D, view: Dictionary) -> void:
 	var data: Dictionary = view["expedition"]
+	if data["room_template"] == "tidecaves_pool" and not seen.has("golden-d"):
+		seen["golden-d"] = true
+		await _capture("golden-d-tidecaves-pool")
 	var actions: Array = data["actions"]
 	var hud: ExplorationHud = play.get("_explore")
 	for action in ["approach", "extract", "interact"]:

@@ -394,6 +394,8 @@ func _show_zone(zone: String, entry := "") -> void:
 		remove_child(map)
 		map.queue_free()
 	map = next
+	y_sort_enabled = map.y_sort_enabled
+	avatar.z_index = 0 if y_sort_enabled else 2
 	add_child(map)
 	move_child(map, 0)
 	avatar.position = at

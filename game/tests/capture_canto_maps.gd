@@ -27,6 +27,7 @@ func _run() -> void:
 		var data: Dictionary = CantoMap.pack_file("maps/%s.json" % zone)
 		if studies.has(zone):
 			data.erase("art")
+			data.erase("terrain_profile")
 			await _capture(data, legend, gameplay, out, zone + "_selected")
 			for variant: String in studies[zone]:
 				var candidate := data.duplicate()
@@ -56,7 +57,7 @@ func _capture(data: Dictionary, legend: Dictionary, gameplay: bool, out: String,
 		avatar.texture = frames.get_frame_texture(&"walk_S", 0)
 		var at := map.arrival_position()
 		avatar.position = at
-		avatar.z_index = 2
+		avatar.z_index = 0 if map.y_sort_enabled else 2
 		CharacterArt.place_sprite(avatar, avatar.texture, CharacterArt.map_extent(), 0.0)
 		map.add_child(avatar)
 		var extent := map.world_size()

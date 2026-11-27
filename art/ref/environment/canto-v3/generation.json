@@ -1,0 +1,208 @@
+{
+  "sources": [
+    {
+      "file": "material-source.png",
+      "sha256": "99e53df928f7c9a43e64411e57220dc600fb77ebd120d39c14e0046def0f1cdb",
+      "generator": "host_image"
+    },
+    {
+      "file": "architecture-source.png",
+      "sha256": "ae051d00fb1c9a629f71d83b7d1aacfa27e9a03b11b0f22ad288d51d48dd1fdf",
+      "generator": "host_image"
+    }
+  ],
+  "reused_fire": "game/assets/art/environment/canto_modules/props/fireplace_lit.png",
+  "palette": "art/palette.json",
+  "assets": [
+    {
+      "file": "game/assets/art/environment/canto_v3/basalt.png",
+      "size": [
+        128,
+        128
+      ],
+      "opaque_colors": 5,
+      "repeat_xy": true,
+      "sha256": "f4d2debab9ed5156a6e36e2978575ab576df2a765b00dc1f44f5cee4a7427aaf"
+    },
+    {
+      "file": "game/assets/art/environment/canto_v3/bedrock.png",
+      "size": [
+        128,
+        128
+      ],
+      "opaque_colors": 5,
+      "repeat_xy": true,
+      "sha256": "c7b817840431a829eaf3ec50fe883b188c4f7dc1061454d78cf397929daa46ca"
+    },
+    {
+      "file": "game/assets/art/environment/canto_v3/bench.png",
+      "size": [
+        50,
+        14
+      ],
+      "opaque_colors": 10,
+      "repeat_xy": false,
+      "sha256": "a4be83a7482723af83c76a36e58732c9b97f8e6562eb765f9f912b612d13f0c2"
+    },
+    {
+      "file": "game/assets/art/environment/canto_v3/bench_broken.png",
+      "size": [
+        29,
+        15
+      ],
+      "opaque_colors": 10,
+      "repeat_xy": false,
+      "sha256": "b14b8a4d41c7a91714297385f8ed473bf5d34a82f1accbc1766a334f31cb4d3b"
+    },
+    {
+      "file": "game/assets/art/environment/canto_v3/chapel.png",
+      "size": [
+        127,
+        111
+      ],
+      "opaque_colors": 14,
+      "repeat_xy": false,
+      "sha256": "92e54f6b3fa628413674298a10bb35f470a3c700fe747c232917369d8226b5fd"
+    },
+    {
+      "file": "game/assets/art/environment/canto_v3/cliff_face.png",
+      "size": [
+        128,
+        128
+      ],
+      "opaque_colors": 8,
+      "repeat_xy": true,
+      "sha256": "64dee2db76f842abeab306e5e269075330769835ef5bcfaf711afcd4652f7160"
+    },
+    {
+      "file": "game/assets/art/environment/canto_v3/damp_rock.png",
+      "size": [
+        128,
+        128
+      ],
+      "opaque_colors": 4,
+      "repeat_xy": true,
+      "sha256": "1f893e1a79f1d2e0c1e3ea1c98bb174a8b9121aeb0926a1fc49c7da9eacf5c3d"
+    },
+    {
+      "file": "game/assets/art/environment/canto_v3/deep_water.png",
+      "size": [
+        192,
+        192
+      ],
+      "opaque_colors": 3,
+      "repeat_xy": true,
+      "sha256": "7158dfe4c7d61f98b833fd8bef7e420435f37dc4e1441b81ed61e7ae2e994f19"
+    },
+    {
+      "file": "game/assets/art/environment/canto_v3/footpath.png",
+      "size": [
+        128,
+        128
+      ],
+      "opaque_colors": 4,
+      "repeat_xy": true,
+      "sha256": "cb5a652f8d5cadfaefb438613437d090cebcbf865f419b30a38f7efbc0056c08"
+    },
+    {
+      "file": "game/assets/art/environment/canto_v3/hearth.png",
+      "size": [
+        112,
+        78
+      ],
+      "opaque_colors": 12,
+      "repeat_xy": false,
+      "sha256": "433cf99f0693c42c9160a7a32559b025d44301c2da2ef150d070ec7fd2780c73"
+    },
+    {
+      "file": "game/assets/art/environment/canto_v3/hearth_lit.png",
+      "size": [
+        112,
+        78
+      ],
+      "opaque_colors": 13,
+      "repeat_xy": false,
+      "sha256": "018fe83c004b1122b20ea59c7f7af6dc6d50c8574c0da16b41e995ad043fc554"
+    },
+    {
+      "file": "game/assets/art/environment/canto_v3/interior_void.png",
+      "size": [
+        128,
+        128
+      ],
+      "opaque_colors": 4,
+      "repeat_xy": true,
+      "sha256": "05f14b8b85a8e734c5b78e1c8c43df352fb0ae547a0a827431c3167955318130"
+    },
+    {
+      "file": "game/assets/art/environment/canto_v3/market_stall.png",
+      "size": [
+        76,
+        69
+      ],
+      "opaque_colors": 15,
+      "repeat_xy": false,
+      "sha256": "c8826bce59753d1d31700fa70524bfaec055b3c86ce5dbaa63723395f38e1256"
+    },
+    {
+      "file": "game/assets/art/environment/canto_v3/masonry.png",
+      "size": [
+        96,
+        80
+      ],
+      "opaque_colors": 6,
+      "repeat_xy": true,
+      "sha256": "784008657e5d860354c694d64fd05c548139194c15e8e5842349f9d5285a5bf0"
+    },
+    {
+      "file": "game/assets/art/environment/canto_v3/oak.png",
+      "size": [
+        112,
+        112
+      ],
+      "opaque_colors": 7,
+      "repeat_xy": true,
+      "sha256": "9cf51ebe2ca27ff216d5cb67763230a3f7b016008f06c96aa6888cd2ece07e9f"
+    },
+    {
+      "file": "game/assets/art/environment/canto_v3/patched_house.png",
+      "size": [
+        111,
+        115
+      ],
+      "opaque_colors": 15,
+      "repeat_xy": false,
+      "sha256": "5d98b21625b207961af16b5769c8c6528f5f6478805488088854963fe7ed4a33"
+    },
+    {
+      "file": "game/assets/art/environment/canto_v3/street.png",
+      "size": [
+        96,
+        96
+      ],
+      "opaque_colors": 7,
+      "repeat_xy": true,
+      "sha256": "accf7d0b1dfa54bb8b87aed2fcfa976584aed6fbef2519d497111a9f302504cc"
+    },
+    {
+      "file": "game/assets/art/environment/canto_v3/trestle.png",
+      "size": [
+        52,
+        21
+      ],
+      "opaque_colors": 10,
+      "repeat_xy": false,
+      "sha256": "68a616839dc32113d274d229ffe7e1f47cb94d92a538815ee56606a6ac8c2329"
+    },
+    {
+      "file": "game/assets/art/environment/canto_v3/wash.png",
+      "size": [
+        128,
+        128
+      ],
+      "opaque_colors": 8,
+      "repeat_xy": true,
+      "sha256": "204ac6da22925b3f69c5098661c671008f00674c17d7c65d950c92c7a66e92d3"
+    }
+  ]
+}

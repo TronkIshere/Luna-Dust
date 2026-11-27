@@ -4,6 +4,7 @@ extends Node2D
 ## $Anchors), plus walk, area and exit queries in world positions. One tile is PlaceholderArt.tile_size(kit) (D-52).
 ## Everything keeps the default material so the runtime Light2D reaches it; no light is drawn here (D-53).
 
+const TERRAIN := preload("res://src/exploration/canto_terrain.gd")
 const PACK := "cantos/canto_01/"
 const RISING_DUST := preload("res://src/exploration/rising_dust.gd")
 const MODULES := "res://assets/art/environment/canto_modules/"
@@ -16,6 +17,7 @@ const MATERIALS := {"Z0": "slate", "Z1a": "flagstone", "Z1b": "flagstone",
 var data := {}
 var tile := Vector2i.ZERO
 var tiles := TileMapLayer.new()
+var terrain: CantoTerrain
 var props := Node2D.new()
 var anchors := Node2D.new()
 var _walkable: Array = []
@@ -66,6 +68,22 @@ func build(map: Variant, legend: Variant) -> Error:
 	_trail_source = _add_material(material + "_trail")
 	_water_source = _add_material("water")
 	_paint(legend["tiles"])
+	if is_instance_valid(terrain):
+		terrain.free()
+	terrain = null
+	var profile: Dictionary = data.get("terrain_profile", {})
+	if not profile.is_empty():
+		var construction := TERRAIN.new()
+		if construction.build(Vector2(size * tile), profile):
+			terrain = construction
+			terrain.name = "Terrain"
+			terrain.z_index = -1
+			add_child(terrain)
+		else:
+			construction.free()
+	tiles.visible = terrain == null
+	y_sort_enabled = terrain != null
+	props.y_sort_enabled = y_sort_enabled
 	_place_props()
 	for child: Node in anchors.get_children():
 		child.free()
@@ -165,7 +183,7 @@ func apply_flags(flags: Dictionary) -> void:
 		for flag: String in pair[1].get("on_flag", {}):
 			if flags.has(flag):
 				state = pair[1]["on_flag"][flag]
-		(pair[0] as Sprite2D).texture = _prop_texture(pair[1]["prop"], state)
+		(pair[0] as Sprite2D).texture = _prop_texture(pair[1], state)
 
 
 func _paint(legend: Dictionary) -> void:
@@ -217,7 +235,17 @@ static func module_texture(category: String, key: String) -> Texture2D:
 	return load(path) if ResourceLoader.exists(path, "Texture2D") else null
 
 
-func _prop_texture(prop: String, state: String) -> Texture2D:
+func _prop_texture(entry: Dictionary, state: String) -> Texture2D:
+	var prop: String = entry["prop"]
+	if terrain != null and entry.has("art_v3"):
+		var variant: String = entry["art_v3"]
+		if prop == "fireplace" and state != "intact":
+			variant += "_lit"
+		var custom := TERRAIN.texture_for(variant)
+		if custom == null:
+			custom = module_texture("props", variant)
+		if custom != null:
+			return custom
 	var key := prop if state == "intact" else prop + "_" + state
 	if prop == "fireplace" and state != "intact":
 		key = "fireplace_lit"
@@ -240,7 +268,7 @@ func _place_props() -> void:
 		var sprite := Sprite2D.new()
 		var state: String = entry.get("state", "intact")
 		var original := PlaceholderArt.prop_texture(entry["prop"], state)
-		sprite.texture = _prop_texture(entry["prop"], state)
+		sprite.texture = _prop_texture(entry, state)
 		var cell := _cell(entry["cell"])
 		var cells := Vector2i((Vector2(original.get_size()) / Vector2(tile)).round())
 		sprite.position = center(_cell(data["anchors"][entry["anchor"]])) if entry.has("anchor") \
@@ -256,7 +284,9 @@ func _place_props() -> void:
 					_blocked[cell + Vector2i(dx, dy)] = true
 
 	for entry: Dictionary in data.get("decor", []):
-		var texture := module_texture("structures", entry["asset"])
+		var texture := TERRAIN.texture_for(entry.get("art_v3", "")) if terrain != null and entry.has("art_v3") else null
+		if texture == null:
+			texture = module_texture("structures", entry["asset"])
 		if texture == null:
 			continue
 		var piece := Sprite2D.new()
