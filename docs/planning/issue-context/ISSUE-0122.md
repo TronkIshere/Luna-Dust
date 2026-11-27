@@ -156,22 +156,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `docs/122-p7-dec-05`)
+- **Status:** IN PROGRESS
+- **Started:** 2026-11-28
+- **Branch:** `docs/122-p7-dec-05`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
+- **Work completed:** Checked published storefront policies and prepared the decision brief for the free, wallet-free Canto I release.
+- **Files changed:** Decision index, storefront policy brief and this handoff.
+- **Tests run and results:** Offline issue-context validation, documentation links and whitespace checks passed.
 - **AC status:** 0/4 verified
 - **Final interfaces and contracts:** —
 - **Known limitations / remaining work:** —
-- **Blockers:** #7 open
+- **Blockers:** #7 accepted. Dated distribution choice pending from the Project Owner.
 - **Decisions made during execution:** —
 - **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #7 are open. Do not create a branch.
+- **Next exact action:** Review the [distribution decision brief](../phases/evidence/P7_122_DISTRIBUTION.md), confirm the first public release channel and fallback, then record OQ-05.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0007.md; the documents in §C
 
 ### Upstream change notices
@@ -182,4 +182,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-28 | Verified #7 acceptance and compared itch.io, direct download, Steam and Epic. Owner choice pending. |
