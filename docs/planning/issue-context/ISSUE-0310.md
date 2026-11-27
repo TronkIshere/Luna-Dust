@@ -201,22 +201,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN PROGRESS
+- **Status:** DONE
 - **Started:** 2026-11-28 ICT
 - **Branch:** `feature/310-p6-be-04`
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
+- **PR:** [#374](https://github.com/TronkIshere/Luna-Dust/pull/374)
+- **Last verified commit:** `f2566569df4a8af38512faea78d574debed1423c` on master.
+- **Merged commit:** `f2566569df4a8af38512faea78d574debed1423c`.
 - **Work completed:** Hosted co-op assistance, issued warning and the accepted extraction event create a verified abandonment contract. The Sanctuary board and a temporary turn-based hunt expose owned turns, eligibility and the one-time payout.
 - **Files changed:** V16, the co-op service and hosted rules, Sanctuary bounty overlay and translations, PostgreSQL/runtime tests, packaged pairing harness, GDD §12.2.
-- **Tests run and results:** Focused hosted and PostgreSQL checks cover expedition danger, scoped warning/consent, a normal split, the reconnect clock, visit changes, ineligible actors, overlapping duplicate claims and decisions, repeated pairs and ledger reconciliation. The repository gate is required before merge and on the squash commit.
-- **AC status:** Acceptance evidence is collected in the [two-client report](../phases/evidence/P6_BE04_BOUNTY.md).
+- **Tests run and results:** Focused hosted and PostgreSQL checks cover expedition danger, scoped warning/consent, a normal split, the reconnect clock, visit changes, ineligible actors, overlapping duplicate claims and decisions, repeated pairs and ledger reconciliation. Exact PR head d45e0dfb905b1e39b9f29826f6d37af21b4afab7 passed 12/12 in 290.1 s, and the master squash passed 12/12 in 283.7 s. Both exports and the three-expedition online loop passed. [Review](https://github.com/TronkIshere/Luna-Dust/pull/374#issuecomment-7229336911) and [pre-merge evidence](https://github.com/TronkIshere/Luna-Dust/pull/374#issuecomment-7229388287).
+- **AC status:** 4/4 verified. Acceptance evidence is collected in the [two-client report](../phases/evidence/P6_BE04_BOUNTY.md).
 - **Final interfaces and contracts:** `/bounties/v1/board`, `/area`, `/contracts/{id}/claim`, `/hunts/{id}` and `/hunts/{id}/decide`. Expedition assistance uses `/bounties/v1/expeditions/{id}/assistance`. Both partners observe the same issued warning at the current revision. The extraction carries `bounty_confirmation`, and eligible partner consent carries `confirmation`.
-- **Known limitations / remaining work:** Verify the recorded and reviewed package on the exact PR and master commits before closing.
+- **Known limitations / remaining work:** The repeatable capture starts with a seeded historical incident. The separate PostgreSQL tests exercise its real creation through the hosted flow.
 - **Blockers:** None. #309 was accepted and closed.
 - **Decisions made during execution:** Campaign operator [approved the technical change note under delegated Owner authority](https://github.com/TronkIshere/Luna-Dust/issues/310#issuecomment-7228432097). The migration follows #290's V15 and precedes the guild profile migration. The first 24 LD budget awards 4 LD per verified contract with one payout per unordered account pair per UTC day.
 - **Downstream implications:** #113 can walk through the persistent Sanctuary board and isolated hunt after #310 is accepted. Ordinary expeditions and active hunts are mutually exclusive. Hunt actions never modify a saved combatant or move any items.
-- **Next exact action:** Complete the exact package review, validation, squash and post-merge verification.
+- **Next exact action:** Exercise the accepted Sanctuary board and hunt during the #113 integration walkthrough.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0309.md; the documents in §C
 
 ### Upstream change notices
