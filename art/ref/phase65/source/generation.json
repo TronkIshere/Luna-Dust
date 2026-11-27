@@ -1113,5 +1113,96 @@
       "game/assets/art/phase65/enemies/tidewarden_combat.png"
     ],
     "sha256": "7cad84c64dd0564fb13ff212e18d6284c5f44d7d2802f215324074456c7aa6bb"
+  },
+  {
+    "source": "map-walk-root_mother-ink.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Edit image #1, the existing four by four walk sprite board from the original Luna Dust game. Image #2 is the approved in-game Knight reference for actual pixel art, tonality, and rendering. Keep every subject (species, costume, silhouette details, equipment), each pose, membership and each slot center of image #1, and keep the exact 4 columns × 4 rows, South East North West; four different steps in each row. Redraw the surfaces wholly to fit the Knight: dark gothic-comic ink. Big conjoined dark ink shapes, with broad flat connected clusters a few game pixels wide that describe only the largest 3 or 4 surfaces plus 1 or 2 sharp light marks. The crucial rendering change: a one-logical-pixel weight near-black hole and outer contour with selective cold rim edges; drawn solid local shadows, no ambient light gradients or highlight at every border. Chisel the design into the simplest readable shape like the Knight's big divided black helmet, shield and sword. Eliminate cross-hatching, dots, tiny fur lines, scale gradients, high-frequency material texture, grain, dithering, shine on every part, painting, outlines in light gray and alpha fringing. Maintain enough lit area for silhouette legibility but keep predominantly dark ink. Think true 16-bit game sprite, this will be downsampled to 32×48 per pose and viewed at native size. Make pixels logically coarse and flat and the colored accents obvious but compact. Warm woody ochre on two wide roots, muted amethyst crown as defined cluster, dark root knots. Exactly same canvas proportions, gutters between sprites with 12% whitespace all around every sprite. Plain transparent background. No captions, no visible grid, no decoration, no Knight in result.",
+    "references": [
+      "art/ref/phase65/source/map-walk-root_mother.png",
+      "art/ref/characters/knight/walk.png"
+    ],
+    "sha256": "e9f499bdbab9c798267f517a2a4ad9e99c8d6c4dff7e1d072881be3b8ae1305b"
+  },
+  {
+    "source": "map-walk-moonwatch_beast-ink.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Edit image #1, the existing four by four walk sprite board from the original Luna Dust game. Image #2 is the approved in-game Knight reference for actual pixel art, tonality, and rendering. Keep every subject (species, costume, silhouette details, equipment), each pose, membership and each slot center of image #1, and keep the exact 4 columns × 4 rows, South East North West; four different steps in each row. Redraw the surfaces wholly to fit the Knight: dark gothic-comic ink. Big conjoined dark ink shapes, with broad flat connected clusters a few game pixels wide that describe only the largest 3 or 4 surfaces plus 1 or 2 sharp light marks. The crucial rendering change: a one-logical-pixel weight near-black hole and outer contour with selective cold rim edges; drawn solid local shadows, no ambient light gradients or highlight at every border. Chisel the design into the simplest readable shape like the Knight's big divided black helmet, shield and sword. Eliminate cross-hatching, dots, tiny fur lines, scale gradients, high-frequency material texture, grain, dithering, shine on every part, painting, outlines in light gray and alpha fringing. Maintain enough lit area for silhouette legibility but keep predominantly dark ink. Think true 16-bit game sprite, this will be downsampled to 32×48 per pose and viewed at native size. Make pixels logically coarse and flat and the colored accents obvious but compact. Use cool black charcoal fur in three big ink-only breaks, one jagged desaturated indigo lit shoulder cluster, thick chain composed of a few large hard steps. Exactly same canvas proportions, gutters between sprites with 12% whitespace all around every sprite. Plain transparent background. No captions, no visible grid, no decoration, no Knight in result.",
+    "references": [
+      "art/ref/phase65/source/map-walk-moonwatch_beast.png",
+      "art/ref/characters/knight/walk.png"
+    ],
+    "sha256": "e76d599e262c607b9858a28ee117ef2056d0458602809ce28c6a0298a642d66b"
+  },
+  {
+    "source": "map-walk-tide_eye_matriarch-ink.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Edit image #1, the existing four by four walk sprite board from the original Luna Dust game. Image #2 is the approved in-game Knight reference for actual pixel art, tonality, and rendering. Keep every subject (species, costume, silhouette details, equipment), each pose, membership and each slot center of image #1, and keep the exact 4 columns × 4 rows, South East North West; four different steps in each row. Redraw the surfaces wholly to fit the Knight: dark gothic-comic ink. Big conjoined dark ink shapes, with broad flat connected clusters a few game pixels wide that describe only the largest 3 or 4 surfaces plus 1 or 2 sharp light marks. The crucial rendering change: a one-logical-pixel weight near-black hole and outer contour with selective cold rim edges; drawn solid local shadows, no ambient light gradients or highlight at every border. Chisel the design into the simplest readable shape like the Knight's big divided black helmet, shield and sword. Eliminate cross-hatching, dots, tiny fur lines, scale gradients, high-frequency material texture, grain, dithering, shine on every part, painting, outlines in light gray and alpha fringing. Maintain enough lit area for silhouette legibility but keep predominantly dark ink. Think true 16-bit game sprite, this will be downsampled to 32×48 per pose and viewed at native size. Make pixels logically coarse and flat and the colored accents obvious but compact. Make dark cold green-black armor shell with two overlapping jagged masses, only tiny turquoise eye grouping, light claws on just two points. Exactly same canvas proportions, gutters between sprites with 12% whitespace all around every sprite. Plain transparent background. No captions, no visible grid, no decoration, no Knight in result.",
+    "references": [
+      "art/ref/phase65/source/map-walk-tide_eye_matriarch.png",
+      "art/ref/characters/knight/walk.png"
+    ],
+    "sha256": "17bee46d5b025ebfc09158ff7e9516f9da65aeb8463c6162f04673904f211c52"
+  },
+  {
+    "source": "map-walk-tidewarden-ink.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Edit image #1, the existing four by four walk sprite board from the original Luna Dust game. Image #2 is the approved in-game Knight reference for actual pixel art, tonality, and rendering. Keep every subject (species, costume, silhouette details, equipment), each pose, membership and each slot center of image #1, and keep the exact 4 columns × 4 rows, South East North West; four different steps in each row. Redraw the surfaces wholly to fit the Knight: dark gothic-comic ink. Big conjoined dark ink shapes, with broad flat connected clusters a few game pixels wide that describe only the largest 3 or 4 surfaces plus 1 or 2 sharp light marks. The crucial rendering change: a one-logical-pixel weight near-black hole and outer contour with selective cold rim edges; drawn solid local shadows, no ambient light gradients or highlight at every border. Chisel the design into the simplest readable shape like the Knight's big divided black helmet, shield and sword. Eliminate cross-hatching, dots, tiny fur lines, scale gradients, high-frequency material texture, grain, dithering, shine on every part, painting, outlines in light gray and alpha fringing. Maintain enough lit area for silhouette legibility but keep predominantly dark ink. Think true 16-bit game sprite, this will be downsampled to 32×48 per pose and viewed at native size. Make pixels logically coarse and flat and the colored accents obvious but compact. Blackened olive-bronze armor layers, dark hood, sparse cold turquoise chest light and a recognizable distinct crooked crozier. Exactly same canvas proportions, gutters between sprites with 12% whitespace all around every sprite. Plain transparent background. No captions, no visible grid, no decoration, no Knight in result.",
+    "references": [
+      "art/ref/phase65/source/map-walk-tidewarden.png",
+      "art/ref/characters/knight/walk.png"
+    ],
+    "sha256": "14fedac28676cbe31933e7c9c53d2eadf1a660c2b1a0fa35f4819746710fcf0d"
+  },
+  {
+    "source": "map-enemies-1-ink.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Edit image #1, the existing resting enemy sprite board from the original Luna Dust game. Image #2 is the approved in-game Knight reference for actual pixel art, tonality, and rendering. Keep every subject (species, costume, silhouette details, equipment), each pose, membership and each slot center of image #1, and keep the exact 2×2 grid order. Redraw the surfaces wholly to fit the Knight: dark gothic-comic ink. Big conjoined dark ink shapes, with broad flat connected clusters a few game pixels wide that describe only the largest 3 or 4 surfaces plus 1 or 2 sharp light marks. The crucial rendering change: a one-logical-pixel weight near-black hole and outer contour with selective cold rim edges; drawn solid local shadows, no ambient light gradients or highlight at every border. Chisel the design into the simplest readable shape like the Knight's big divided black helmet, shield and sword. Eliminate cross-hatching, dots, tiny fur lines, scale gradients, high-frequency material texture, grain, dithering, shine on every part, painting, outlines in light gray and alpha fringing. Maintain enough lit area for silhouette legibility but keep predominantly dark ink. Think true 16-bit game sprite, this will be downsampled to 32×48 per pose and viewed at native size. Make pixels logically coarse and flat and the colored accents obvious but compact. Maintain different monster palettes, most body tones very dark, small red wounds, amber lantern and sea-green crystal; reserve brightest tones for these elements. Exactly same canvas proportions, gutters between sprites with 12% whitespace all around every sprite. Plain transparent background. No captions, no visible grid, no decoration, no Knight in result.",
+    "references": [
+      "art/ref/phase65/source/map-enemies-1.png",
+      "art/ref/characters/knight/walk.png"
+    ],
+    "sha256": "986f471216c4235b87359b71212d61747489d7d1bf6127b65bd6ea85598edffa"
+  },
+  {
+    "source": "map-enemies-2-ink.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Edit image #1, the existing resting enemy sprite board from the original Luna Dust game. Image #2 is the approved in-game Knight reference for actual pixel art, tonality, and rendering. Keep every subject (species, costume, silhouette details, equipment), each pose, membership and each slot center of image #1, and keep the exact 2×2 grid order. Redraw the surfaces wholly to fit the Knight: dark gothic-comic ink. Big conjoined dark ink shapes, with broad flat connected clusters a few game pixels wide that describe only the largest 3 or 4 surfaces plus 1 or 2 sharp light marks. The crucial rendering change: a one-logical-pixel weight near-black hole and outer contour with selective cold rim edges; drawn solid local shadows, no ambient light gradients or highlight at every border. Chisel the design into the simplest readable shape like the Knight's big divided black helmet, shield and sword. Eliminate cross-hatching, dots, tiny fur lines, scale gradients, high-frequency material texture, grain, dithering, shine on every part, painting, outlines in light gray and alpha fringing. Maintain enough lit area for silhouette legibility but keep predominantly dark ink. Think true 16-bit game sprite, this will be downsampled to 32×48 per pose and viewed at native size. Make pixels logically coarse and flat and the colored accents obvious but compact. Distinct dark creatures: bone tips of hound, cold teal eyes and red-free armor, dark greens for merfolk, dark desaturated tan spiral on shellback. Exactly same canvas proportions, gutters between sprites with 12% whitespace all around every sprite. Plain transparent background. No captions, no visible grid, no decoration, no Knight in result.",
+    "references": [
+      "art/ref/phase65/source/map-enemies-2.png",
+      "art/ref/characters/knight/walk.png"
+    ],
+    "sha256": "c9a289b0597f586db6574fe515902f0a0688c42a3bfc631fbab2c4243741000f"
+  },
+  {
+    "source": "map-enemies-3-ink.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Edit image #1, the existing resting enemy sprite board from the original Luna Dust game. Image #2 is the approved in-game Knight reference for actual pixel art, tonality, and rendering. Keep every subject (species, costume, silhouette details, equipment), each pose, membership and each slot center of image #1, and keep the exact two horizontally centered slots in one row. Redraw the surfaces wholly to fit the Knight: dark gothic-comic ink. Big conjoined dark ink shapes, with broad flat connected clusters a few game pixels wide that describe only the largest 3 or 4 surfaces plus 1 or 2 sharp light marks. The crucial rendering change: a one-logical-pixel weight near-black hole and outer contour with selective cold rim edges; drawn solid local shadows, no ambient light gradients or highlight at every border. Chisel the design into the simplest readable shape like the Knight's big divided black helmet, shield and sword. Eliminate cross-hatching, dots, tiny fur lines, scale gradients, high-frequency material texture, grain, dithering, shine on every part, painting, outlines in light gray and alpha fringing. Maintain enough lit area for silhouette legibility but keep predominantly dark ink. Think true 16-bit game sprite, this will be downsampled to 32×48 per pose and viewed at native size. Make pixels logically coarse and flat and the colored accents obvious but compact. Rust olive diving suit and turquoise lamp, dark teal robes of tide caller with isolated cold trim. Exactly same canvas proportions, gutters between sprites with 12% whitespace all around every sprite. Plain transparent background. No captions, no visible grid, no decoration, no Knight in result.",
+    "references": [
+      "art/ref/phase65/source/map-enemies-3.png",
+      "art/ref/characters/knight/walk.png"
+    ],
+    "sha256": "0c78a35be1626229f52ea6a68b3b18bd0ee76734dc0872f7cd16826f42cb1e79"
   }
 ]

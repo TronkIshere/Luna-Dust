@@ -6,7 +6,7 @@ import json
 import re
 
 import numpy as np
-from PIL import Image, ImageFilter, ImageOps
+from PIL import Image, ImageOps
 from scipy import ndimage
 
 
@@ -44,7 +44,7 @@ MAP_ENEMY_ACCENTS = {
     "tide_caller": "182828 284848 385858 5E8F8C 8FC7C4 C6E6E2",
     "root_mother": "1E1712 3A2A20 584838 685848 9A6FB5 C9C4B0",
     "moonwatch_beast": "182828 284848 385858 6F7FB8 8FA3A8 D2D2C6",
-    "tide_eye_matriarch": "182828 284848 385858 5E8F8C 8FC7C4 C6E6E2",
+    "tide_eye_matriarch": "182828 2E4A48 385858 5E8F8C 8FC7C4 C6E6E2",
     "tidewarden": "1E1712 3A2A20 685848 8C7A4A 5E8F8C 8FC7C4",
 }
 
@@ -258,25 +258,33 @@ def entities() -> None:
 
 def enemy_map_record(unit: str, frames: list[Image.Image], clips: dict) -> dict:
     width, height = 32, 48
-    scale = min(29 / max(frame.width for frame in frames), 41 / max(frame.height for frame in frames))
-    neutral = "060707 121212 232624 34352F 4E4E42 5A5A4E 727266 96968A AEAEA2 C6C6BA"
+    # The approved Knight uses broad charcoal and steel midtones, with highlights
+    # at the few edges that describe its silhouette at game size.
+    neutral = "060707 121212 1E1E1E 232624 363636 424242 5A5A4E 727266 96968A C6C6BA"
     ink = [tuple(bytes.fromhex(value)) for value in (neutral + " " + MAP_ENEMY_ACCENTS[unit]).split()]
-    assert set(ink) <= set(PALETTE) and len(ink) == 16
+    assert set(ink) <= set(PALETTE) and len(set(ink)) == 16
     sheet = Image.new("RGBA", (width * len(frames), height))
+    # A narrower front view can use more of the canvas than the profile.
+    # Every pose in a gait shares a scale and baseline.
+    scales = []
+    for start in range(0, len(frames), 4):
+        stride = frames[start:start + 4]
+        scales.append(min(30 / max(frame.width for frame in stride), 42 / max(frame.height for frame in stride)))
     for index, source in enumerate(frames):
+        scale = scales[index // 4]
         size = (max(1, round(source.width * scale)), max(1, round(source.height * scale)))
-        art = source.resize(size, Image.Resampling.LANCZOS)
-        rgb = np.asarray(art.convert("RGB").filter(ImageFilter.UnsharpMask(0.65, 100, 2)), dtype=np.float32)
+        art = source.resize(size, Image.Resampling.BOX)
         pixels = np.asarray(art).copy()
-        midtones = 255 * (rgb / 255) ** 0.84
-        lightness = midtones.mean(axis=2, keepdims=True)
-        chroma = (midtones - lightness) * 1.5
-        if unit == "moonwatch_beast":
-            chroma += np.array([-7.0, 0.0, 16.0]) * (lightness / 160)
-        pixels[..., :3] = np.rint(np.clip(lightness + chroma, 0, 255)).astype(np.uint8)
-        alpha = pixels[..., 3] >= 128
-        dark_edge = alpha & ~ndimage.binary_erosion(alpha) & (rgb.mean(axis=2) < 72)
-        pixels[dark_edge, :3] = ink[0]
+        rgb = pixels[..., :3].astype(np.float32)
+        lightness = rgb.mean(axis=2, keepdims=True)
+        # Keep shadows dark and reserve the steel highlights for the source's strongest lights.
+        chroma = (rgb - lightness) * 1.42
+        tone = np.interp(lightness, [0, 34, 65, 100, 145, 192, 255], [0, 33, 71, 106, 151, 198, 248])
+        pixels[..., :3] = np.rint(np.clip(tone + chroma, 0, 255)).astype(np.uint8)
+        alpha = pixels[..., 3] >= 136
+        pixels[..., 3] = np.where(alpha, 255, 0)
+        edge = alpha & ~ndimage.binary_erosion(alpha)
+        pixels[edge & (lightness[..., 0] < 86), :3] = ink[0]
         ready = quantize(Image.fromarray(pixels), ink)
         bottom = ready.getchannel("A").getbbox()[3]
         sheet.alpha_composite(ready, (width * index + (width - size[0]) // 2, 46 - bottom))
@@ -292,12 +300,16 @@ def enemy_overworld() -> None:
     }
     enemies = INDEX["enemies"]
     for batch, units in lineups.items():
-        image = input_image(batch)
+        image = input_image(batch + "-ink")
+        if image is None:
+            image = input_image(batch)
         if image is not None and (parts := grid(image, 2, len(units) // 2)) is not None:
             for id, pose in zip(units, parts, strict=True):
                 enemies[id]["map"] = enemy_map_record(id, [pose], {"idle": [0]})
     for id in ("root_mother", "moonwatch_beast", "tide_eye_matriarch", "tidewarden"):
-        source = input_image("map-walk-" + id)
+        source = input_image("map-walk-" + id + "-ink")
+        if source is None:
+            source = input_image("map-walk-" + id)
         if source is None or (parts := grid(source, 4, 4)) is None:
             continue
         if id in {"moonwatch_beast", "tidewarden"}:
