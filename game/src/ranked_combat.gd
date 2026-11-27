@@ -529,7 +529,8 @@ func _build_menu_button() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel") and not is_instance_valid(_pause):
 		get_viewport().set_input_as_handled()
-		open_pause()
+		if _explore == null or not _explore.close_item_inspect():
+			open_pause()
 
 
 ## combat: Quit is not offered; expedition: Quit is a Desperate Retreat after a warning (GDD §9); free: to title.

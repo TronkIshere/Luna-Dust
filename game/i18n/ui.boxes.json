@@ -788,6 +788,54 @@
    "w": 340,
    "lines": 3
   },
+  "ui.inspect.accuracy": {
+   "w": 190,
+   "lines": 2
+  },
+  "ui.inspect.clears": {
+   "w": 190,
+   "lines": 2
+  },
+  "ui.inspect.crit": {
+   "w": 190,
+   "lines": 2
+  },
+  "ui.inspect.damage": {
+   "w": 190,
+   "lines": 2
+  },
+  "ui.inspect.deathblow": {
+   "w": 190,
+   "lines": 2
+  },
+  "ui.inspect.dodge": {
+   "w": 190,
+   "lines": 2
+  },
+  "ui.inspect.heal": {
+   "w": 190,
+   "lines": 2
+  },
+  "ui.inspect.light": {
+   "w": 190,
+   "lines": 2
+  },
+  "ui.inspect.protection": {
+   "w": 190,
+   "lines": 2
+  },
+  "ui.inspect.speed": {
+   "w": 190,
+   "lines": 2
+  },
+  "ui.inspect.stress": {
+   "w": 190,
+   "lines": 2
+  },
+  "ui.inspect.stress_change": {
+   "w": 190,
+   "lines": 2
+  },
   "ui.loading.tip_1": {
    "w": 608,
    "lines": 2

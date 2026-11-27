@@ -21,6 +21,18 @@ const PROMPTS := {
 const ITEM_COLORS := {
 	"supply": Color("#a3c2be"), "found_loot": Color("#edc482"), "recovered_gear": Color("#c7addd"),
 }
+const RARITY_STYLE := {
+	"common": ["●", Color("#AEAEA2")],
+	"uncommon": ["◆", Color("#B9B07A")],
+	"rare": ["★", Color("#6F7FB8")],
+	"story": ["✦", Color("#D9A441")],
+}
+const ITEM_STATS := {
+	"accuracy": "ui.inspect.accuracy", "crit": "ui.inspect.crit", "speed": "ui.inspect.speed",
+	"protection": "ui.inspect.protection", "dodge": "ui.inspect.dodge", "stress_percent": "ui.inspect.stress",
+	"deathblow": "ui.inspect.deathblow",
+}
+const ITEM_USE_STATS := {"heal": "ui.inspect.heal", "light": "ui.inspect.light", "stress": "ui.inspect.stress_change"}
 # Placeholder fear barks for a member sent on a tier they fear (#235). The writing team owns the final voice.
 const FEAR_LINES := {
 	"fear_1": "ui.fear.fear_1", "fear_2": "ui.fear.fear_2", "fear_3": "ui.fear.fear_3",
@@ -57,6 +69,7 @@ const EVENT_TYPES := {
 @onready var _members: OptionButton = %Member
 @onready var _options: OptionButton = %Option
 @onready var _recent: Label = %Recent
+@onready var _inspect: PanelContainer = %ItemInspect
 
 var _actions: Array = []
 var _party: Array = []
@@ -68,10 +81,16 @@ var _input_locked := false
 var _history: Array = []  # recent events, formatted when shown so they follow the language
 var _last_view: Dictionary = {}
 var _buttons: Dictionary[String, Button] = {}
+var _item_catalog: Dictionary = {}
 
 
 func _ready() -> void:
 	_members.item_selected.connect(stress_subject_changed.emit.unbind(1))
+	var items: Variant = CantoMap.pack_file("items.json")
+	if items is Dictionary and items.get("format") == "canto1-items-v1" and items.get("items") is Array:
+		for item: Dictionary in items["items"]:
+			_item_catalog[item["id"]] = item
+	(%CloseInspect as Button).pressed.connect(close_item_inspect)
 	for index in range(PROJECTION.PACK_CAPACITY):
 		var button := Button.new()
 		button.custom_minimum_size = Vector2(36, 24)
@@ -104,6 +123,8 @@ func present(view: Dictionary) -> Error:
 		(%Room as Label).text = _display(view["room_id"])
 		(%Legacy as PanelContainer).show()
 		(%Expedition as Control).hide()
+		_selected_slot = -1
+		_inspect.hide()
 		_actions.clear()
 		_history.clear()
 		_show_recent()
@@ -169,6 +190,7 @@ func reset_expedition() -> void:
 	_fallen_gear.clear()
 	_feature = ""
 	_selected_slot = -1
+	_inspect.hide()
 	_history.clear()
 	_show_recent()
 
@@ -236,14 +258,64 @@ func _show_pack() -> void:
 			button.tooltip_text = "ui.explore.empty_slot"
 			continue
 		var item: Dictionary = _pack[index]
-		var item_name := _display(item["id"])
+		var item_name := _item_name(item["id"])
 		button.text = item_name.left(3)
 		button.tooltip_text = "%s  ·  %s" % [item_name, _display(item["kind"])]
 		button.add_theme_color_override("font_color", ITEM_COLORS[item["kind"]])
 	var selected := %Selected as Label
-	selected.text = tr("ui.explore.select_item") if _selected_slot < 0 else _display(_pack[_selected_slot]["id"])
+	var selected_id: String = "" if _selected_slot < 0 else _pack[_selected_slot]["id"]
+	selected.text = tr("ui.explore.select_item") if selected_id.is_empty() else _item_name(selected_id)
 	selected.tooltip_text = selected.text
+	_show_item_inspect(selected_id)
+	selected.visible = not _inspect.visible
 	_buttons["discard"].disabled = _input_locked or _selected_slot < 0
+
+
+func _item_name(id: String) -> String:
+	var item: Dictionary = _item_catalog.get(id, {})
+	return _display(id) if item.is_empty() else tr(item["name"])
+
+
+func _show_item_inspect(id: String) -> void:
+	var item: Dictionary = _item_catalog.get(id, {})
+	if item.is_empty():
+		_inspect.hide()
+		return
+	var rarity: Array = RARITY_STYLE[item["rarity"]]
+	var title := %ItemName as Label
+	title.text = "%s %s" % [rarity[0], tr(item["name"])]
+	title.add_theme_color_override("font_color", rarity[1])
+	(%ItemIcon as TextureRect).texture = PlaceholderArt.item_icon(id)
+	(%ItemLore as Label).text = tr(item["lore"])
+	var stats := PackedStringArray()
+	if item.has("damage"):
+		stats.append(tr("ui.inspect.damage") % [int(item["damage"][0]), int(item["damage"][1])])
+	for stat: String in ITEM_STATS:
+		if item.has(stat):
+			stats.append(tr(ITEM_STATS[stat]) % int(item[stat]))
+	var usage: Dictionary = item.get("use", {})
+	for stat: String in ITEM_USE_STATS:
+		if usage.has(stat):
+			stats.append(tr(ITEM_USE_STATS[stat]) % int(usage[stat]))
+	if usage.has("clears"):
+		var statuses := PackedStringArray(usage["clears"].map(Localization.display))
+		if not statuses.is_empty():
+			stats.append(tr("ui.inspect.clears") % ", ".join(statuses))
+	var stat_label := %ItemStats as Label
+	stat_label.text = "\n".join(stats)
+	stat_label.visible = not stats.is_empty()
+	_inspect.show()
+
+
+func close_item_inspect() -> bool:
+	if not _inspect.is_visible_in_tree():
+		return false
+	var slot := _selected_slot
+	_selected_slot = -1
+	_show_pack()
+	if not _input_locked:
+		(_slots.get_child(slot) as Button).grab_focus()
+	return true
 
 
 func _selected_style() -> StyleBox:
@@ -258,6 +330,7 @@ func _select_slot(index: int) -> void:
 	if index < 0 or index >= _pack.size():
 		return
 	_selected_slot = index if _selected_slot != index else -1
+	(%InspectScroll as ScrollContainer).scroll_vertical = 0
 	_show_pack()
 
 
