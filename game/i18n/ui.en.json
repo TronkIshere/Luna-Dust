@@ -31,6 +31,7 @@
   "ui.combat.retreat_unavailable": "Retreat is unavailable in this encounter.",
   "ui.combat.retreat_unavailable_expedition": "Retreat is unavailable in this expedition.",
   "ui.combat.round_order": "Round %d   ·   %s",
+  "ui.combat.skill_rank_tooltip": "From ranks %s. Targets at ranks %s.",
   "ui.combat.stacks": "%d stacks",
   "ui.combat.turns_left": "%d turns left",
   "ui.common.back": "Back",

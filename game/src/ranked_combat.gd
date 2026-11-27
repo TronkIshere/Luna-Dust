@@ -137,6 +137,7 @@ func _start() -> void:
 		var endpoint := runtime.expedition_path() if expedition_mode else runtime.command_path("v2")
 		_session = LocalSession.new(runtime.port, endpoint, wire)
 		add_child(_session)
+		_hud.load_local_skill_ranks(OS.get_executable_path().get_base_dir().path_join("content"))
 	if _hud.attach(_queue) != OK:
 		_startup_failure("ui.error.battle_controls")
 		return

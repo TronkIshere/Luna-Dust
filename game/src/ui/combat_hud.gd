@@ -73,6 +73,7 @@ var _item_choices: Array = []
 var _ranked := false
 var _last_view: Dictionary = {}
 var _decision_stress_tier := 0
+var _skill_ranks: Dictionary = {}
 
 
 func _ready() -> void:
@@ -142,6 +143,29 @@ func _name(id: String) -> String:
 	return RankedArena.short_name(id) if _ranked else Localization.display(id)
 
 
+## The bundled runtime and HUD read the same packaged skill definitions.
+func load_local_skill_ranks(content_root: String) -> void:
+	_skill_ranks.clear()
+	for path: String in ["p3/characters.json", "cantos/canto_01/classes.json"]:
+		var file := content_root.path_join(path)
+		if not FileAccess.file_exists(file):
+			continue
+		var catalog: Variant = JSON.parse_string(FileAccess.get_file_as_string(file))
+		if not catalog is Dictionary or not catalog.get("classes") is Array:
+			continue
+		for class_data: Dictionary in catalog["classes"]:
+			for skill: Dictionary in class_data.get("skills", []):
+				if skill.get("id") is String and skill.get("actor_ranks") is Array and skill.get("target_ranks") is Array:
+					_skill_ranks[skill["id"]] = [skill["actor_ranks"], skill["target_ranks"]]
+
+
+func _rank_strip(ranks: Array) -> String:
+	var cells := ""
+	for rank in range(1, 5):
+		cells += str(rank) if float(rank) in ranks else "·"
+	return cells
+
+
 func present(view: Dictionary) -> Error:
 	if view.get("type") != "combat":
 		return ERR_INVALID_DATA
@@ -187,7 +211,16 @@ func present(view: Dictionary) -> Error:
 		var button := _button(_short_skill(id) if _ranked else id, skills)
 		button.icon = PlaceholderArt.skill_icon(id)  # null for skills without art: text only
 		if _ranked:
-			button.add_theme_constant_override("icon_max_width", 16)  # keep the ranked skill row one text line tall
+			button.add_theme_constant_override("icon_max_width", 16)
+			if _skill_ranks.has(id):
+				var ranks: Array = _skill_ranks[id]
+				var actor := _rank_strip(ranks[0])
+				var target := _rank_strip(ranks[1])
+				button.text += "\n%s→%s" % [actor, target]
+				button.tooltip_text = tr("ui.combat.skill_rank_tooltip") % [
+					", ".join(actor.replace("·", "").split("")), ", ".join(target.replace("·", "").split("")),
+				]
+				button.accessibility_name = "%s. %s" % [_short_skill(id), button.tooltip_text]
 		button.set_meta("skill_id", id)
 		button.set_meta("target_ids", action["target_ids"])
 		button.set_meta("unavailable", action["target_ids"].is_empty())

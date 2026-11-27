@@ -219,6 +219,8 @@ Synchronised from the GitHub issue:
 - **Downstream implications:** #113 continues to wait for full #300 acceptance.
 - **Next exact action:** Review the remaining combat and equipment wireframes against the current authority projection, then agree changes with the consuming sides for any required missing fields.
 
+The bundled combat HUD now reads authored actor and target ranks from the same packaged class data as the local runtime. Every rendered slot with known metadata shows the two rank rows and a localized accessible explanation. The server still decides which actions and targets to offer. Hosted sessions need their matching rank metadata before the online portion of AC2 can be accepted.
+
 ### Session log
 
 | Date | Session summary |

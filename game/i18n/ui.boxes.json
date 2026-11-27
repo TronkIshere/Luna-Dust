@@ -123,6 +123,11 @@
     "▶ Knight 1  →  Rogue 2  →  Shade  →  Watchman"
    ]
   },
+  "ui.combat.skill_rank_tooltip": {
+   "w": 300,
+   "lines": 2,
+   "args": ["1, 2, 3, 4", "1, 2, 3, 4"]
+  },
   "ui.combat.stacks": {
    "w": 100,
    "lines": 1

@@ -152,6 +152,7 @@ func _test_status_icons(hud: CombatHud, fixture: Dictionary) -> void:
 func _test_ranked_decision_readout(fixture: Dictionary) -> void:
 	var hud := preload("res://scenes/ui/ranked_combat_hud.tscn").instantiate() as CombatHud
 	root.add_child(hud)
+	hud.load_local_skill_ranks(ProjectSettings.globalize_path("res://../content"))
 	var portrait := hud.get_node_or_null("%DecisionPortrait") as TextureRect
 	var value := hud.get_node_or_null("%DecisionStressValue") as Label
 	check(portrait != null and value != null, "Ranked decision bar has an expression portrait and stress readout")
@@ -186,6 +187,12 @@ func _test_ranked_decision_readout(fixture: Dictionary) -> void:
 	var dying := portrait.texture as AtlasTexture
 	check(dying != null and dying.region.position.x == 288 and value.text == "25",
 		"Last Breath takes precedence over stress for the portrait")
+	for index in range(4):
+		var skill: Button = hud.skills.get_child(index)
+		check(skill.text.get_slice("\n", 1) == ["12··→123·", "123·→1234", "12··→12··", "12··→123·"][index],
+			"Slot %d shows the authored actor and target ranks" % index)
+		check(not skill.tooltip_text.is_empty() and skill.accessibility_name.contains(skill.tooltip_text),
+			"Slot %d exposes the meaning of its ranks to assistive technology" % index)
 	for locale: String in ["en", "vi"]:
 		TranslationServer.set_locale(locale)
 		await process_frame
@@ -195,6 +202,12 @@ func _test_ranked_decision_readout(fixture: Dictionary) -> void:
 			and bounds.end.x <= 510.0 and bounds.end.y <= 360.0,
 			"Portrait, translated stress and skills fit the decision bar in " + locale)
 	TranslationServer.set_locale("en")
+	view["actions"].append({"skill_id": "unknown_skill", "target_ids": []})
+	hud.present(view)
+	var unknown: Button = hud.skills.get_child(4)
+	check(unknown.disabled and not unknown.text.contains("\n") and unknown.tooltip_text.is_empty(),
+		"Unknown metadata keeps the authoritative availability and adds no guessed ranks")
+	view["actions"].pop_back()
 	actor["id"] = "unknown_party_1"
 	view["active_actor_id"] = actor["id"]
 	hud.present(view)
