@@ -31,6 +31,7 @@ func _run() -> void:
 	await test_feedback(true, false)
 	await test_feedback(false, false)
 	await test_approved_skill_clips()
+	await test_backstab_restores_arena_pose()
 	print("Godot presentation queue: ", "PASS" if failures == 0 else "FAIL")
 	quit(0 if failures == 0 else 1)
 
@@ -162,6 +163,40 @@ func test_approved_skill_clips() -> void:
 		check(seen.has(actor.sprite_frames.get_frame_count(cases[skill][0]) - 1) and actor.animation == &"idle",
 			"Final keyframe plays before idle for " + skill)
 		actor.frame_changed.disconnect(track)
+	for node: Node in [arena, queue, feedback]:
+		node.queue_free()
+
+
+func test_backstab_restores_arena_pose() -> void:
+	var arena := RankedArena.new()
+	var queue := PresentationQueue.new()
+	var feedback := CombatFeedback.new()
+	for node: Node in [arena, queue, feedback]:
+		root.add_child(node)
+	var fighters := [
+		{"id": "rogue_1", "side": "party", "rank": 1, "rank_size": 1, "hp": 10, "max_hp": 10},
+		{"id": "foe", "side": "enemy", "rank": 1, "rank_size": 1, "hp": 10, "max_hp": 10},
+	]
+	arena.present({"combatants": fighters, "intents": []})
+	var units := arena.sprites()
+	feedback.attach(queue, units, null)
+	feedback.set_closeups_enabled(false)
+	var rogue := units["rogue_1"]
+	var start := rogue.position
+	var seen := [false]
+	feedback.impact_shown.connect(func(target: AnimatedSprite2D) -> void:
+		seen[0] = rogue.flip_h and rogue.global_position.x > target.global_position.x and rogue.frame == 3)
+	var event := {"type": "action_resolved", "actor_id": "rogue_1", "target_id": "foe",
+		"skill_id": "canto1:rogue_backstab", "result": "hit", "hp_delta": -4}
+	queue.enqueue([event])
+	await queue.drained
+	check(seen[0], "Wide view Backstab turns behind the target on its authored contact frame")
+	check(rogue.position == start and not rogue.flip_h, "Backstab restores the formation and facing after recovery")
+	queue.enqueue([event])
+	await create_timer(0.23).timeout
+	queue.skip()
+	await queue.drained
+	check(rogue.position == start and not rogue.flip_h, "Skipping Backstab restores the formation and facing")
 	for node: Node in [arena, queue, feedback]:
 		node.queue_free()
 

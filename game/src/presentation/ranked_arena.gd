@@ -265,6 +265,8 @@ func _make_entry(fighter: Dictionary) -> Dictionary:
 	var art := CharacterArt.frames(local_id, true) if fighter["side"] == "party" else PlaceholderArt.enemy_frames(art_id(fighter), true)
 	var fallback := PARTY_FRAMES if fighter["side"] == "party" else ENEMY_FRAMES
 	sprite.sprite_frames = art if art != null else fallback
+	if fighter["side"] == "party" and art != null:
+		sprite.set_meta(&"class_combat", true)
 	sprite.flip_h = fighter["side"] == "enemy" and art == null
 	if fighter["side"] == "party" and art == null:
 		for role: String in PARTY_COLORS:
@@ -319,6 +321,7 @@ func _make_ground_shadow(sprite: AnimatedSprite2D) -> Sprite2D:
 	sprite.add_child(shadow)
 	var sync_frame := func() -> void:
 		shadow.texture = sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame)
+		shadow.flip_h = sprite.flip_h
 	sprite.frame_changed.connect(sync_frame)
 	sprite.animation_changed.connect(sync_frame)
 	sync_frame.call()

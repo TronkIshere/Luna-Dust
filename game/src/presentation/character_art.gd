@@ -34,11 +34,12 @@ static var _silhouettes: Dictionary = {}
 
 static func frames(unit_id: String, combat: bool) -> SpriteFrames:
 	var id := unit_id.trim_prefix("canto1:")
-	var role := id.get_slice("_", 0) if id.get_slice("_", 1).is_valid_int() and id.get_slice_count("_") == 2 else id
+	var suffix := id.get_slice("_", id.get_slice_count("_") - 1)
+	var role := id.trim_suffix("_" + suffix) if suffix.is_valid_int() else id
 	match role:
 		"knight": return KNIGHT_COMBAT if combat else KNIGHT_MAP
 		"awakened": return AWAKENED_COMBAT if combat else AWAKENED_MAP
-	return null
+	return UiArt.fighter_frames(role) if combat else null
 
 
 static func walk_clip(direction: Vector2, sheet: SpriteFrames = null) -> StringName:
@@ -52,7 +53,7 @@ static func walk_clip(direction: Vector2, sheet: SpriteFrames = null) -> StringN
 
 
 static func is_combat_art(sprite: AnimatedSprite2D) -> bool:
-	return sprite.sprite_frames in [KNIGHT_COMBAT, AWAKENED_COMBAT]
+	return sprite.has_meta(&"class_combat") or sprite.sprite_frames in [KNIGHT_COMBAT, AWAKENED_COMBAT]
 
 
 static func place_combat(sprite: AnimatedSprite2D, height: float, feet_y: float) -> void:
@@ -97,7 +98,12 @@ static func rendered_extent(sprite: AnimatedSprite2D) -> float:
 
 static func skill_clip(sprite: AnimatedSprite2D, skill_id: String) -> StringName:
 	if sprite != null and sprite.sprite_frames != null:
-		var clip: StringName = SKILL_CLIPS.get(skill_id.trim_prefix("canto1:"), &"")
+		var key := skill_id.trim_prefix("canto1:")
+		var clip: StringName = SKILL_CLIPS.get(key, key)
 		if sprite.sprite_frames.has_animation(clip):
 			return clip
+		if sprite.sprite_frames.has_animation(&"attack"):
+			return &"attack"
+		if key in ["julian_cover", "priestess_benediction"] and sprite.sprite_frames.has_animation(&"guard"):
+			return &"guard"
 	return &"attack"

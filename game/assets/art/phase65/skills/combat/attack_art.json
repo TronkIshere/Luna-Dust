@@ -1,0 +1,604 @@
+{
+ "attacks": {
+  "knight_strike": {
+   "motion": "step",
+   "contact": 1
+  },
+  "knight_bash": {
+   "motion": "bash",
+   "contact": 1
+  },
+  "knight_oathblade": {
+   "motion": "charge",
+   "contact": 1
+  },
+  "awakened_standing_cut": {
+   "motion": "tap",
+   "contact": 1
+  },
+  "awakened_forward_charge": {
+   "motion": "charge",
+   "contact": 1
+  },
+  "rogue_shiv": {
+   "motion": "jab",
+   "contact": 1
+  },
+  "rogue_throw": {
+   "motion": "throw",
+   "contact": 1
+  },
+  "rogue_fan": {
+   "motion": "throw",
+   "contact": 1
+  },
+  "rogue_mark": {
+   "motion": "hold",
+   "contact": 1
+  },
+  "rogue_backstab": {
+   "motion": "backstab",
+   "contact": 3
+  },
+  "barber_bonesaw": {
+   "motion": "saw",
+   "contact": 1
+  },
+  "barber_leech_jar": {
+   "motion": "throw",
+   "contact": 1
+  },
+  "barber_bloodletting": {
+   "motion": "hold",
+   "contact": 1
+  },
+  "dust_pale_bolt": {
+   "motion": "hold",
+   "contact": 1
+  },
+  "dust_silver_seams": {
+   "motion": "hold",
+   "contact": 1
+  },
+  "dust_hush": {
+   "motion": "hold",
+   "contact": 1
+  },
+  "dust_unmaking": {
+   "motion": "hold",
+   "contact": 1
+  },
+  "priestess_rod_strike": {
+   "motion": "tap",
+   "contact": 1
+  },
+  "julian_piercing_thrust": {
+   "motion": "jab",
+   "contact": 1
+  },
+  "julian_shield_bash": {
+   "motion": "bash",
+   "contact": 1
+  },
+  "alice_holy_rod_strike": {
+   "motion": "tap",
+   "contact": 1
+  }
+ },
+ "cast": {
+  "rogue": {
+   "atlas": "skills/combat/rogue.png",
+   "clips": {
+    "idle": [
+     [
+      0
+     ],
+     [
+      12
+     ]
+    ],
+    "guard": [
+     [
+      1,
+      0
+     ],
+     [
+      2,
+      3
+     ]
+    ],
+    "hit": [
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      2
+     ]
+    ],
+    "dodge": [
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      2
+     ]
+    ],
+    "death": [
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      5
+     ]
+    ],
+    "rogue_shiv": [
+     [
+      4,
+      5,
+      6
+     ],
+     [
+      2,
+      1,
+      2
+     ]
+    ],
+    "rogue_throw": [
+     [
+      7,
+      8,
+      4
+     ],
+     [
+      3,
+      3,
+      2
+     ]
+    ],
+    "rogue_fan": [
+     [
+      6,
+      7,
+      8
+     ],
+     [
+      2,
+      3,
+      3
+     ]
+    ],
+    "rogue_mark": [
+     [
+      6,
+      4,
+      5
+     ],
+     [
+      3,
+      1,
+      3
+     ]
+    ],
+    "rogue_backstab": [
+     [
+      9,
+      10,
+      11,
+      12,
+      13
+     ],
+     [
+      1,
+      1,
+      2,
+      2,
+      4
+     ]
+    ]
+   }
+  },
+  "barber_surgeon": {
+   "atlas": "skills/combat/barber_surgeon.png",
+   "clips": {
+    "idle": [
+     [
+      0
+     ],
+     [
+      12
+     ]
+    ],
+    "guard": [
+     [
+      1,
+      0
+     ],
+     [
+      2,
+      3
+     ]
+    ],
+    "hit": [
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      2
+     ]
+    ],
+    "dodge": [
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      2
+     ]
+    ],
+    "death": [
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      5
+     ]
+    ],
+    "barber_bonesaw": [
+     [
+      4,
+      5,
+      6
+     ],
+     [
+      4,
+      2,
+      3
+     ]
+    ],
+    "barber_leech_jar": [
+     [
+      7,
+      8,
+      9
+     ],
+     [
+      4,
+      1,
+      3
+     ]
+    ],
+    "barber_bloodletting": [
+     [
+      6,
+      10,
+      4
+     ],
+     [
+      3,
+      2,
+      3
+     ]
+    ]
+   }
+  },
+  "dustreader": {
+   "atlas": "skills/combat/dustreader.png",
+   "clips": {
+    "idle": [
+     [
+      0
+     ],
+     [
+      12
+     ]
+    ],
+    "guard": [
+     [
+      1,
+      0
+     ],
+     [
+      2,
+      3
+     ]
+    ],
+    "hit": [
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      2
+     ]
+    ],
+    "dodge": [
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      2
+     ]
+    ],
+    "death": [
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      5
+     ]
+    ],
+    "dust_pale_bolt": [
+     [
+      4,
+      5,
+      6
+     ],
+     [
+      4,
+      3,
+      3
+     ]
+    ],
+    "dust_silver_seams": [
+     [
+      6,
+      7,
+      4
+     ],
+     [
+      3,
+      2,
+      4
+     ]
+    ],
+    "dust_hush": [
+     [
+      8,
+      6,
+      7
+     ],
+     [
+      5,
+      1,
+      3
+     ]
+    ],
+    "dust_unmaking": [
+     [
+      4,
+      9,
+      8
+     ],
+     [
+      6,
+      2,
+      4
+     ]
+    ]
+   }
+  },
+  "priestess": {
+   "atlas": "skills/combat/priestess.png",
+   "clips": {
+    "idle": [
+     [
+      0
+     ],
+     [
+      12
+     ]
+    ],
+    "guard": [
+     [
+      1,
+      0
+     ],
+     [
+      2,
+      3
+     ]
+    ],
+    "hit": [
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      2
+     ]
+    ],
+    "dodge": [
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      2
+     ]
+    ],
+    "death": [
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      5
+     ]
+    ],
+    "priestess_rod_strike": [
+     [
+      4,
+      5,
+      6
+     ],
+     [
+      3,
+      1,
+      3
+     ]
+    ]
+   }
+  },
+  "julian": {
+   "atlas": "skills/combat/julian.png",
+   "clips": {
+    "idle": [
+     [
+      0
+     ],
+     [
+      12
+     ]
+    ],
+    "guard": [
+     [
+      1,
+      0
+     ],
+     [
+      2,
+      3
+     ]
+    ],
+    "hit": [
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      2
+     ]
+    ],
+    "dodge": [
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      2
+     ]
+    ],
+    "death": [
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      5
+     ]
+    ],
+    "julian_piercing_thrust": [
+     [
+      4,
+      5,
+      6
+     ],
+     [
+      3,
+      1,
+      3
+     ]
+    ],
+    "julian_shield_bash": [
+     [
+      6,
+      7,
+      4
+     ],
+     [
+      3,
+      2,
+      3
+     ]
+    ]
+   }
+  },
+  "alice": {
+   "atlas": "skills/combat/alice.png",
+   "clips": {
+    "idle": [
+     [
+      0
+     ],
+     [
+      12
+     ]
+    ],
+    "guard": [
+     [
+      1,
+      0
+     ],
+     [
+      2,
+      3
+     ]
+    ],
+    "hit": [
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      2
+     ]
+    ],
+    "dodge": [
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      2
+     ]
+    ],
+    "death": [
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      5
+     ]
+    ],
+    "alice_holy_rod_strike": [
+     [
+      4,
+      5,
+      6
+     ],
+     [
+      3,
+      1,
+      3
+     ]
+    ]
+   }
+  }
+ }
+}

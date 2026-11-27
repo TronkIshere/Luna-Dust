@@ -152,7 +152,7 @@ Use the [Canto I cards and roster](canon/CANTO_I_PLAN.md#5-character-cards) for 
 |---|---|
 | Exploration | 32×48 cells in one sheet: rows down, left, right, up; idle then walk 1–4 per row. Left may be the mirror of right only for symmetric kits (a one-sided shield or sword must be redrawn). |
 | Combat poses | Give each class and recruit a distinct planted idle, pose keyframes and silhouette. Use the [skill art spec](art/specs/skills.md) for action keys and `CharacterArt` for ID routing. Register poses to the same foot anchor. |
-| Combat frame plan | Idle 2 (two breathing points, 1 px), turn idle 2, melee or spell skill 3, support or defence 2 per kind, hit light 1 and heavy 2, dodge and block 1, each status 1 (overlay), dying 1, death 3 |
+| Combat frame plan | Idle and turn idle have two breathing points (1 px). Give each attack 3–5 distinct 256×256 keyframes. Record contact or release and the approach in the attack index. Guard, hit and death share timing by reaction and show the fighter's own silhouette. Support uses two poses per kind. Keep status overlays separate from the body clip. |
 | Enemies | 8–12 frames each; bosses 20–24 with two telegraphed phases (spec §5.3) |
 | Approved lead SpriteFrames | Knight and Awakened use 64×64 map cells with four walk frames per direction across eight directions, and 256×256 combat cells. Foot anchors are (32,58) on map and (128,244) in combat. Keep six Knight and four Awakened skill clips from the approved [reference pack](../art/ref/characters/README.md). |
 | Frame steadiness | Feet stay on the bottom row of the cell; the opaque box moves at most 2–3 px between adjacent frames (validator, §7) |

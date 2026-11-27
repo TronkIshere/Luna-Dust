@@ -77,18 +77,22 @@ func _run() -> void:
 	await _shot("prayer_failure_vfx")
 	await create_timer(0.45).timeout
 	feedback.set_closeups_enabled(true)
-	await _capture_attack(queue, feedback, actor, foe, "knight_strike", &"strike", 2)
-	var rogue := _fighter("rogue_1", "party", "guard")
-	view["combatants"] = [rogue, _fighter(foe, "enemy", "bleed")]
-	view["active_actor_id"] = "rogue_1"
-	view["turn_order"] = ["rogue_1", foe]
-	view["intents"][0]["target_id"] = "rogue_1"
-	view["actions"] = ["rogue_shiv", "rogue_backstab", "rogue_throw", "rogue_mark"].map(
-		func(id: String) -> Dictionary: return {"skill_id": "canto1:" + id, "target_ids": [foe]})
-	arena.present(view)
-	hud.present(view)
-	feedback.attach(queue, arena.sprites(), camera)
-	await _capture_attack(queue, feedback, "rogue_1", foe, "rogue_backstab", &"cast", 2)
+	var pack_path := ProjectSettings.globalize_path("res://").path_join("../content/cantos/canto_01/classes.json").simplify_path()
+	var pack: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(pack_path))
+	for member: Dictionary in pack["classes"] + pack["prologue"]["kits"]:
+		actor = str(member["id"]).trim_prefix("canto1:") + "_1"
+		view["combatants"] = [_fighter(actor, "party", "guard"), _fighter(foe, "enemy", "bleed")]
+		view["active_actor_id"] = actor
+		view["turn_order"] = [actor, foe]
+		view["intents"][0]["target_id"] = actor
+		var attacks: Array = member["skills"].filter(func(skill: Dictionary) -> bool: return skill["target"] == "opponent")
+		view["actions"] = attacks.slice(0, 4).map(
+			func(skill: Dictionary) -> Dictionary: return {"skill_id": skill["id"], "target_ids": [foe]})
+		arena.present(view)
+		hud.present(view)
+		feedback.attach(queue, arena.sprites(), camera)
+		for skill: Dictionary in attacks:
+			await _capture_attack(queue, feedback, actor, foe, skill["id"])
 	for node: Node in [arena, canvas, queue, feedback, camera]:
 		node.queue_free()
 	await _frames()
@@ -101,37 +105,53 @@ func _run() -> void:
 	quit(1 if failures else 0)
 
 
-func _capture_attack(queue: PresentationQueue, feedback: CombatFeedback, actor: String, foe: String,
-		skill: String, clip: StringName, effect_count: int) -> void:
+func _capture_attack(queue: PresentationQueue, feedback: CombatFeedback, actor: String, foe: String, id: String) -> void:
+	var skill := id.trim_prefix("canto1:")
+	var profile := UiArt.attack(id)
+	var clip := CharacterArt.skill_clip(feedback._units[actor], id)
+	var motion: String = profile.get("motion", "")
+	var backstab := motion == "backstab"
+	var stationary := motion in ["hold", "throw"]
 	var impact := {}
-	feedback.impact_shown.connect(func(target: AnimatedSprite2D) -> void:
+	var note_impact := func(target: AnimatedSprite2D) -> void:
 		var attacker := feedback._closeup_actor
-		var effects := get_nodes_in_group(&"combat_skill_fx")
-		impact["pose"] = attacker.animation == clip and attacker.frame == 1
-		impact["gap"] = absf(attacker.position.x - target.position.x)
-		impact["effects"] = effects.size() == effect_count and is_equal_approx(effects[0].scale.x, 2.30),
-		CONNECT_ONE_SHOT)
+		impact["contact"] = attacker.animation == clip and attacker.frame == int(profile.get("contact", -1))
+		impact["x"] = attacker.position.x
+		impact["target_x"] = target.position.x
+		impact["turned"] = attacker.flip_h
+		if backstab or skill == "knight_strike":
+			var effects := get_nodes_in_group(&"combat_skill_fx")
+			impact["fx"] = not effects.is_empty() and is_equal_approx(effects.back().scale.x, 2.30)
+	feedback.impact_shown.connect(note_impact, CONNECT_ONE_SHOT)
 	queue.enqueue([{"type": "action_resolved", "actor_id": actor, "target_id": foe,
-		"skill_id": "canto1:" + skill, "result": "hit", "hp_delta": -4}])
+		"skill_id": id, "result": "hit", "hp_delta": -4}])
 	await process_frame
-	var attacker := feedback._closeup_actor
-	var initial_gap := absf(attacker.position.x - feedback._closeup_target.position.x)
-	_check(attacker.frame == 0 and get_nodes_in_group(&"combat_skill_fx").is_empty(), skill + " starts with a clean wind-up")
-	if clip == &"cast":
-		_check(attacker.sprite_frames == UiArt.caster_poses(skill), skill + " uses its dedicated keyframes")
-	for frame in range(35):
+	var origin := feedback._closeup_actor.position.x
+	var frames := feedback._closeup_actor.sprite_frames
+	_check(not profile.is_empty() and frames.has_animation(clip) and frames.get_frame_count(clip) >= 3
+		and frames.get_frame_texture(clip, profile.get("contact", 0)).get_size() == Vector2(256, 256), skill + " uses a dedicated 256×256 attack clip")
+	for frame in range(42 if backstab else 27):
 		await RenderingServer.frame_post_draw
-		var picture := root.get_texture().get_image()
-		if picture.save_png(output.path_join("%s-%02d.png" % [skill, frame])) != OK:
-			_check(false, "Could not save frame for " + skill)
-		if frame == 0:
-			picture.save_png(output.path_join(skill + "_windup.png"))
-		if not impact.is_empty() and not impact.has("captured"):
+		var contact_picture := not impact.is_empty() and not impact.has("captured")
+		if backstab or contact_picture:
+			var picture := root.get_texture().get_image()
+			if backstab and picture.save_png(output.path_join("rogue_backstab-%02d.png" % frame)) != OK:
+				_check(false, "Could not save Backstab frame")
+			if contact_picture:
+				_check(picture.save_png(output.path_join(skill + "_impact.png")) == OK, "Rendered " + skill)
+		if contact_picture:
 			impact["captured"] = true
-			picture.save_png(output.path_join("backstab_vfx.png" if clip == &"cast" else skill + "_impact.png"))
-	_check(impact.get("pose", false) and impact.get("effects", false) and float(impact.get("gap", INF)) < initial_gap * 0.55,
-		skill + " reaches the target and starts both enlarged effects on its contact keyframe")
-	await create_timer(0.3).timeout
+	var reached := float(impact.get("x", INF))
+	_check(impact.get("contact", false) and impact.get("fx", true) and impact.get("captured", false), skill + " syncs its impact")
+	if backstab:
+		_check(reached > float(impact.get("target_x", INF)) and impact.get("turned", false), "Backstab reaches the rear, turns and strikes")
+	elif stationary:
+		_check(is_equal_approx(reached, origin), skill + " attacks from its own position")
+	await create_timer(0.50).timeout
+	if feedback._closeup.visible:
+		await queue.drained
+	if feedback.impact_shown.is_connected(note_impact):
+		feedback.impact_shown.disconnect(note_impact)
 
 
 func _fighter(id: String, side: String, status: String) -> Dictionary:
