@@ -203,32 +203,24 @@ Synchronised from the GitHub issue:
 
 ## M. Execution and handoff state
 
-> Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
-
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/300-p6-gd-03`)
-- **PR:** —
-- **Last verified commit:** —
+- **Status:** IN PROGRESS
+- **Started:** 2026-11-27
+- **Branch:** `feature/300-p6-gd-03`
+- **PR:** Draft from the branch above.
+- **Last verified commit:** `1e99f6c5450e42d662ce805ec3f2f7ad28dcd93d` (master at branch time).
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/5 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #102 open, #286 open, #289 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #102, #286, #289 are open. Do not create a branch.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0102.md, ISSUE-0286.md, ISSUE-0289.md; the documents in §C
-
-### Upstream change notices
-
-—
+- **Work completed:** Posted [three wireframes](https://github.com/TronkIshere/Luna-Dust/issues/300#issuecomment-7213173353). Implemented the exploration pack inspect panel with a 96×96 icon, rarity glyph, localized item name and lore, and read-only item stats. Back restores pack-slot focus.
+- **Files changed:** Exploration HUD scene and script, ranked combat entry point, EN/VI tables and fit boxes, placeholder art test, and this context.
+- **Tests run and results:** `validate_strings.py` (1,259 IDs) and Godot 4.7.2 `placeholder_art_test.gd`, `i18n_test.gd`, `ranked_combat_test.gd` and `exploration_room_test.gd` all exited 0.
+- **AC status:** Default lore switches language in place (AC4 subset). Rarity uses shape plus colour, and inspecting is read-only (AC3/5 subsets). None of the overall issue criteria are closed.
+- **Final interfaces and contracts:** The panel reads the existing authoritative pack projection and Canto I item metadata. Inspect does not emit a gameplay command.
+- **Known limitations:** Conditional lore requires the server's lore-unlock state. The equipment view, rank indicators, decision portraits, status and stress markers and full validation are pending.
+- **Blockers:** Any new authoritative lore-unlock field needs a contract change note.
+- **Downstream implications:** #113 continues to wait for full #300 acceptance.
+- **Next exact action:** Continue the combat decision bar and equipment presentation on this branch using the posted wireframes and existing authoritative views.
 
 ### Session log
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-27 | Verified prerequisites #102, #286 and #289. Posted wireframes, added localized inspect, and ran focused regressions. |

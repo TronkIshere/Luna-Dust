@@ -137,6 +137,9 @@ func _pack_grid() -> void:
 	root.add_child(hud)
 	await process_frame
 	var slots := hud.get_node("%PackSlots") as GridContainer
+	var actions: Array[Dictionary] = []
+	hud.action_requested.connect(func(action: Dictionary) -> void: actions.append(action))
+	var language := Localization.language()
 	for start in range(0, ids.size(), 16):  # the pack holds 16 slots, so show the items in pages
 		var page := ids.slice(start, start + 16)
 		var view := {"type": "exploration", "room_id": "room_1", "light": 86, "exits": [], "expedition": {
@@ -152,6 +155,32 @@ func _pack_grid() -> void:
 			check(ok, "%s: pack item resolves to its slot icon in the exploration pack grid" % page[i])
 			if ok:
 				print("PASS %s pack_grid frame=%d" % [page[i], int(icon.region.position.x) / 32])
+		if start == 0 and not page.is_empty():
+			var initial := view.duplicate(true)
+			var slot := slots.get_child(0) as Button
+			var title := hud.get_node("%ItemName") as Label
+			var lore := hud.get_node("%ItemLore") as Label
+			var stats := hud.get_node("%ItemStats") as Label
+			var inspect := hud.get_node("%ItemInspect") as PanelContainer
+			Localization.set_language("en", false)
+			await process_frame
+			slot.pressed.emit()
+			await process_frame
+			check(inspect.visible and title.text == "● Knight longsword" and stats.text.contains("6–11")
+				and lore.text.begins_with("A temple longsword"), "Inspect opens the Canto item with its rarity glyph, stats and English lore")
+			Localization.set_language("vi", false)
+			await process_frame
+			check(inspect.visible and title.text == "● Trường kiếm hiệp sĩ" and slot.tooltip_text.begins_with("Trường kiếm hiệp sĩ")
+				and lore.text.begins_with("Trường kiếm của dòng đền"), "Open item details and its pack tooltip follow the locale")
+			check(inspect.get_rect().end.x <= 616 and inspect.get_rect().end.y <= 257,
+				"The Vietnamese inspect layout stays inside the available HUD area")
+			check(hud.close_item_inspect() and not inspect.visible and slot.has_focus(),
+				"Close restores focus to the selected pack slot")
+			slot.pressed.emit()
+			hud.reset_expedition()
+			check(not inspect.visible and actions.is_empty() and view == initial,
+				"Inspect, language change, close and reset emit no gameplay commands and preserve the projection")
+			Localization.set_language(language, false)
 	hud.queue_free()
 
 
