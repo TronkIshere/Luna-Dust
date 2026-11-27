@@ -1,0 +1,63 @@
+{
+  "batch": "ui_kit",
+  "source_commit": "797f5f6dead66824b1aa107def73c99ead03f32f",
+  "generation_records": [
+    {
+      "source": "art/ref/phase65/source/status-icons.png",
+      "route": "host_image",
+      "model": "Codex built-in ImageGen",
+      "seed": null,
+      "estimateUsd": null,
+      "prompt": "Original Luna Dust gothic comic pixel art, true transparent isolated artwork, no text and no floor shadow. Muted olive ash, cold dark charcoal, teal accents, chunky hard-pixel forms. Precisely five columns by two rows, original distinct status emblems. In row major order: stylized stress crescent fissure, black-violet blight seed, carved red bleed droplet, stone stun star, old shield guard, worn common iron ring, uncommon teal enamel ring, rare dusty violet ring, story moonlit ancient sigil, held breath pale broken hourglass. Dark gothic pixel shapes, small crisp type-free ui status glyphs.",
+      "references": [],
+      "sha256": "6e42598dfdfef2af1feeba5089f5a7f397fd3f00a25952ff9239d23dc9890fff"
+    },
+    {
+      "source": "art/ref/phase65/source/ui-surfaces.png",
+      "route": "host_image",
+      "model": "Codex built-in ImageGen",
+      "seed": null,
+      "estimateUsd": null,
+      "prompt": "Original Luna Dust dark fantasy video game artwork with hard clustered pixels and cool graphite ink. Exactly five columns by three rows, even grid. Neutral flat black-gray exterior, muted teal and gray carved stone frame. Each panel must be isolated by thin transparent gutter and occupy cell fully with empty uniform dark center at least 70%, so game can stretch it with 9-slice. Row one is medium rectangular stone menu button in five UI states, normal graphite, a subtle brighter hover, pressed receded, keyboard focus with fine teal edge, disabled dim. Row two is a square inset cloth-and-stone content panel in same five colors. Row three is a low horizontal beveled tab in five same states. Original oil-free gothic comic 2D pixel artwork, no symbols, title, flourishes in center, text, outlines of text or artwork inside surface. Small decoration only in corners.",
+      "references": [],
+      "sha256": "3250c92aa1ecc2bba223c67a13b1a441abeafd68f27a4613f567b1d43dea0d3d"
+    },
+    {
+      "source": "art/ref/phase65/source/ui-components-2.png",
+      "route": "host_image",
+      "model": "Codex built-in ImageGen",
+      "seed": null,
+      "estimateUsd": null,
+      "prompt": "Original Luna Dust gothic comic pixel art GUI components on genuine transparent background, strictly four equal columns by three equal rows. Each component centered independently and filling about 85 percent of its cell, no text, no icons or labels inside frames, no dividers. Pixel handmade finish, medieval forged pewter and olive charcoal with occasional worn brass. Row one: empty wide tooltip frame, wide blank selected tab, dark blank disabled tab, empty wide horizontal slider track. Row two: small bronze diamond slider thumb, left-facing brass arrow on square steel button, right-facing brass arrow on square steel button, dark empty rectangular focus border. Row three: empty square dark inventory slot, square inventory slot with rare teal outline, decorative tiny open gothic chest, tiny chalk-coloured critical exclamation mark.",
+      "references": [
+        "art/ref/phase65/source/ui-surfaces.png"
+      ],
+      "sha256": "1ae417bd448cbe3e5309e817c5d24468fcc47ee5b2604023b90b1198d6cd780e"
+    },
+    {
+      "source": "art/ref/phase65/source/ui-final-controls.png",
+      "route": "host_image",
+      "model": "Codex built-in ImageGen",
+      "seed": null,
+      "estimateUsd": null,
+      "prompt": "Luna Dust original gothic medieval pixel comic game UI asset sheet, isolated elements on actual transparent background, no added labels or text unless explicitly in the wordmark cell, neutral charcoal-teal ink outline and physically restrained antique bronze. Match the supplied references. Exactly 4 columns and 2 rows of isolated independently centered UI parts. First row: large empty rectangular dialog panel with header band but no text, low wide interactive list row base empty, empty unchecked square bronze checkbox frame, same checkbox filled with a bright teal angled check mark. Second row: small southwest-angled medieval mouse arrow points to upper left, small dark metal inventory container with lid closed, empty fog-dark square for a status icon backing, pale raised border sliver.",
+      "references": [
+        "art/ref/phase65/source/ui-components-2.png"
+      ],
+      "sha256": "d9d5f02827b7aca344918e89ba4f65944fb193ee661ce75037f4e9ea95946959"
+    },
+    {
+      "source": "art/ref/phase65/source/ui-status-rarity.png",
+      "route": "host_image",
+      "model": "Codex built-in ImageGen",
+      "seed": null,
+      "estimateUsd": null,
+      "prompt": "Luna Dust original gothic medieval pixel comic game UI asset sheet, isolated elements on actual transparent background, no added labels or text unless explicitly in the wordmark cell, neutral charcoal-teal ink outline and physically restrained antique bronze. Match the supplied references. Exactly 4 columns and 3 rows of isolated independent glyphs. Row 1: red angular blood drop, purple crystal, pale gold spiral, bronze reticle. Row 2: light grey split sword silhouette, old gold closed eyelid, teal shield, open grimacing mouth. Row 3: common round silver dot, muted gold diamond, rare grey-blue 4point star, golden story sparkle. Every glyph outlined in near black with high contrast light tips. Shapes must read at 12px.",
+      "references": [
+        "art/ref/phase65/source/fx-ritual.png"
+      ],
+      "sha256": "ab4eb886996928de8af378147a83ce5b404e330a8d614678d4d25819ef1852a8"
+    }
+  ],
+  "reuse": "Existing outputs restored from the review branch. No new model call. Null seed/cost was not reported by the original route."
+}

@@ -130,6 +130,15 @@ func test_loading() -> void:
 	for fraction: float in [0.25, 0.1, 0.6]:
 		screen.report(fraction)
 	check(screen.bar.value == 0.6 and screen.history == [0.25, 0.25, 0.6], "Reported progress is shown as reported, never backwards")
+	var level: float = screen._dust_material.get_shader_parameter("fill_y")
+	check(level == UiArt.table("vial")["levels"][60] and level < UiArt.table("vial")["levels"][25],
+		"The settled surface rises in the angled vial when real progress advances")
+	var reduced: bool = GameSettings.value("flicker_reduction")
+	GameSettings.set_value("flicker_reduction", true, false)
+	screen._process(0.01)
+	check(screen._dust_material.get_shader_parameter("stream_on") == 0.0
+		and screen._dust_material.get_shader_parameter("fill_y") == level, "Reduced flicker stops grains and keeps the visible fill")
+	GameSettings.set_value("flicker_reduction", reduced, false)
 	screen.report(1.0)
 	check(done[0], "A finished download closes the loading screen at once, with no added delay")
 	await frames(1)

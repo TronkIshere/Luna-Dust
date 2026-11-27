@@ -54,6 +54,7 @@ const EVENT_TYPES := {
 
 @onready var _minimap: MAP_VIEW = %Minimap
 @onready var _slots: GridContainer = %PackSlots
+var _rarity := TextureRect.new()
 @onready var _members: OptionButton = %Member
 @onready var _options: OptionButton = %Option
 @onready var _recent: Label = %Recent
@@ -72,6 +73,13 @@ var _buttons: Dictionary[String, Button] = {}
 
 func _ready() -> void:
 	_members.item_selected.connect(stress_subject_changed.emit.unbind(1))
+	_rarity.name = "Rarity"
+	_rarity.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_rarity.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_rarity.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_rarity.position = Vector2(0, 2)
+	_rarity.size = Vector2(8, 8)
+	%Selected.add_child(_rarity)
 	for index in range(PROJECTION.PACK_CAPACITY):
 		var button := Button.new()
 		button.custom_minimum_size = Vector2(36, 24)
@@ -229,7 +237,7 @@ func _show_pack() -> void:
 			button.add_theme_stylebox_override("normal", _selected_style())
 		else:
 			button.remove_theme_stylebox_override("normal")
-		button.icon = null if empty else PlaceholderArt.item_icon(_pack[index]["id"])  # D-50 slot icon; the name still tells items apart
+		button.icon = null if empty else PlaceholderArt.item_icon(_pack[index]["id"])
 		button.add_theme_constant_override("icon_max_width", 16)  # keep pack slots their current size
 		if empty:
 			button.text = "–"
@@ -237,12 +245,15 @@ func _show_pack() -> void:
 			continue
 		var item: Dictionary = _pack[index]
 		var item_name := _display(item["id"])
-		button.text = item_name.left(3)
+		button.text = "" if button.icon != null else item_name.left(3)
 		button.tooltip_text = "%s  ·  %s" % [item_name, _display(item["kind"])]
 		button.add_theme_color_override("font_color", ITEM_COLORS[item["kind"]])
 	var selected := %Selected as Label
 	selected.text = tr("ui.explore.select_item") if _selected_slot < 0 else _display(_pack[_selected_slot]["id"])
 	selected.tooltip_text = selected.text
+	_rarity.texture = null if _selected_slot < 0 else UiArt.rarity(_pack[_selected_slot]["id"])
+	if _rarity.texture != null:
+		selected.text = "   " + selected.text
 	_buttons["discard"].disabled = _input_locked or _selected_slot < 0
 
 

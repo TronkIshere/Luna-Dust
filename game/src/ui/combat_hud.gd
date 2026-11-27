@@ -167,8 +167,12 @@ func present(view: Dictionary) -> Error:
 		var id: String = action["skill_id"]
 		var button := _button(_short_skill(id) if _ranked else id, skills)
 		button.icon = PlaceholderArt.skill_icon(id)  # null for skills without art: text only
+		button.add_theme_constant_override("icon_max_width", 16)
 		if _ranked:
-			button.add_theme_constant_override("icon_max_width", 16)  # keep the ranked skill row one text line tall
+			button.clip_text = true
+			button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+			button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			button.tooltip_text = button.text
 		button.set_meta("skill_id", id)
 		button.set_meta("target_ids", action["target_ids"])
 		button.set_meta("unavailable", action["target_ids"].is_empty())
@@ -249,7 +253,9 @@ func _present_ranked(view: Dictionary) -> void:
 	items.add_item(tr("ui.combat.items"))
 	for item: Dictionary in _item_choices:
 		items.add_item("%s  ×%d" % [Localization.display(item["item_id"]), int(item["remaining"])])
-		items.set_item_icon(items.item_count - 1, PlaceholderArt.item_icon(item["item_id"]))  # null: text only
+		var index := items.item_count - 1
+		items.set_item_icon(index, PlaceholderArt.item_icon(item["item_id"]))
+		items.get_popup().set_item_icon_max_width(index, 16)
 	items.select(0)
 	var retreat_data: Dictionary = view.get("retreat", {})
 	var available: bool = retreat_data.get("available", false)
@@ -278,22 +284,36 @@ func _sync_status(combatants: Array) -> void:
 		var row := party_status if fighter["side"] == "party" else enemy_status
 		var unit_id: String = fighter["id"]
 		if fighter["last_breath"] and not fighter["dead"]:
-			_badge(row, unit_id, tr("ui.combat.last_breath"), Color(1.0, 0.61, 0.61), tr("ui.combat.last_breath_tip"))
+			_badge(row, unit_id, tr("ui.combat.last_breath"), Color(1.0, 0.61, 0.61), tr("ui.combat.last_breath_tip"), "last_breath")
 		for status: Dictionary in fighter["statuses"]:
 			var id: String = status["status_id"]
 			var detail := tr("ui.combat.turns_left") % int(status["remaining"])
 			if status.has("stacks"):
 				detail += " · " + tr("ui.combat.stacks") % int(status["stacks"])
-			_badge(row, unit_id, _status_name(id), (STATUS_COLOR_CB if GameSettings.value("colorblind_icons") else STATUS_COLOR).get(id, Color.WHITE), detail)
+			_badge(row, unit_id, _status_name(id), (STATUS_COLOR_CB if GameSettings.value("colorblind_icons") else STATUS_COLOR).get(id, Color.WHITE), detail, id)
 
 
-func _badge(row: HFlowContainer, unit_id: String, title: String, tint: Color, detail: String) -> void:
+func _badge(row: HFlowContainer, unit_id: String, title: String, tint: Color, detail: String, id: String) -> void:
 	var label := Label.new()
 	label.text = "%s · %s" % [_name(unit_id), title]
 	label.tooltip_text = detail
 	label.mouse_filter = Control.MOUSE_FILTER_STOP
 	label.add_theme_color_override("font_color", tint)
 	row.add_child(label)
+	var art := UiArt.texture("status_cb", id) if GameSettings.value("colorblind_icons") else null
+	if art == null:
+		art = UiArt.texture("status", id)
+	if art != null:
+		var icon := TextureRect.new()
+		icon.texture = art
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.size = Vector2(12, 12)
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		label.add_child(icon)
+		var inset := StyleBoxEmpty.new()
+		inset.content_margin_left = 14.0
+		label.add_theme_stylebox_override("normal", inset)
 
 
 func _status_name(id: String) -> String:

@@ -1,0 +1,17 @@
+{
+  "batch": "loading_plates",
+  "source_commit": "797f5f6dead66824b1aa107def73c99ead03f32f",
+  "generation_records": [
+    {
+      "source": "art/ref/phase65/source/loading-plates.png",
+      "route": "host_image",
+      "model": "Codex built-in ImageGen",
+      "seed": null,
+      "estimateUsd": null,
+      "prompt": "Original Luna Dust dark fantasy gothic comic pixel-art assets with crisp hard pixel clusters and charcoal ink shaping, slate teal, olive ash, old iron and a few restrained contrast accents, no smooth gradients or text. Stay legible at small size. Three wide landscape illustrations in exactly three equal horizontal strips, from top to bottom: ruined cloister looking through moonlit arch openings; submerged cavern with tidal slate shelves; original solemn sanctuary with timber roof and stone market steps. No UI, borders, lettering, people or symbols. Neutral dusk atmosphere, preserve distinct environments.",
+      "references": [],
+      "sha256": "709ddabddaa92d0d0cc0d84cdc4fcb73819d963151718d374abdaa624eb06287"
+    }
+  ],
+  "reuse": "Existing outputs restored from the review branch. No new model call. Null seed/cost was not reported by the original route."
+}

@@ -6,8 +6,8 @@ extends Control
 
 signal finished(resource: Resource)
 
-const ART := "res://assets/art/frontend/"
 const SCENE_ART_DENSITY := 2
+const DUST_SHADER := preload("res://src/ui/loading_dust.gdshader")
 const TIPS := ["ui.loading.tip_1", "ui.loading.tip_2", "ui.loading.tip_3", "ui.loading.tip_4", "ui.loading.tip_5", "ui.loading.tip_6"]
 const TIP_SECONDS := 6.0
 
@@ -15,11 +15,14 @@ var region := "ruins"
 var path := ""                    # the resource being loaded with ResourceLoader's threads, if any
 var progress := 0.0               # 0..1, what the vial shows
 var history: Array[float] = []    # every progress value shown (tests check it never runs backwards)
-var bar := TextureProgressBar.new()
+var bar := ProgressBar.new()
 var tip := Label.new()
 var _tip_index := 0
 var _tip_time := 0.0
 var _done := false
+var _dust_material := ShaderMaterial.new()
+var _stream_time := 0.0
+var _grain_time := 0.0
 @onready var _audio := CantoAudio.for_tree(get_tree())
 
 
@@ -41,8 +44,10 @@ static func change_scene(tree: SceneTree, scene_path: String, region_id: String)
 
 func _ready() -> void:
 	theme = load("res://assets/ui/ui_kit_theme.tres")
-	set_anchors_preset(Control.PRESET_FULL_RECT)
-	size = Vector2(640, 360)   # the world screen; anchors cannot resolve under a CanvasLayer
+	if get_parent() is Control:
+		set_anchors_preset(Control.PRESET_FULL_RECT)
+	else:
+		size = Vector2(640, 360)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	DetailLayer.enter(get_tree())
 	var back := ColorRect.new()
@@ -52,7 +57,9 @@ func _ready() -> void:
 	var art := Sprite2D.new()
 	art.centered = false
 	art.scale = DetailLayer.world_scale(SCENE_ART_DENSITY)
-	art.texture = load(ART + "loading/%s.png" % region)
+	art.texture = UiArt.texture("loading", region)
+	if art.texture == null:
+		art.texture = UiArt.texture("loading", "ruins")
 	art.texture_filter = DetailLayer.filter_for(get_tree())
 	add_child(art)
 	tip.position = Vector2(16, 294)
@@ -60,13 +67,15 @@ func _ready() -> void:
 	tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	tip.text = TIPS[0]
 	add_child(tip)
-	bar.texture_under = load(ART + "loading/vial_under.png")
-	bar.texture_progress = load(ART + "loading/vial_fill.png")
-	bar.texture_over = load(ART + "loading/vial_over.png")
 	bar.max_value = 1.0
 	bar.step = 0.0
-	bar.position = Vector2(240, 330)
+	bar.hide()
 	add_child(bar)
+	_vial_layer("VialUnder", "under")
+	var fill := _vial_layer("VialFill", "mask")
+	_dust_material.shader = DUST_SHADER
+	fill.material = _dust_material
+	_vial_layer("VialOver", "glass")
 	if not path.is_empty() and ResourceLoader.load_threaded_request(path) != OK:
 		push_error("Could not start loading " + path)
 		_finish(null)
@@ -84,6 +93,12 @@ func report(fraction: float) -> void:
 
 
 func _process(delta: float) -> void:
+	_stream_time = maxf(0.0, _stream_time - delta)
+	var running: bool = _stream_time > 0.0 and not GameSettings.value("flicker_reduction")
+	if running:
+		_grain_time += delta
+	_dust_material.set_shader_parameter("grain_time", _grain_time)
+	_dust_material.set_shader_parameter("stream_on", 1.0 if running else 0.0)
 	_tip_time += delta
 	if _tip_time >= TIP_SECONDS:
 		_tip_time = 0.0
@@ -104,9 +119,26 @@ func _process(delta: float) -> void:
 
 
 func _show(fraction: float) -> void:
+	var previous := progress
 	progress = maxf(progress, clampf(fraction, 0.0, 1.0))   # real progress never runs backwards
 	bar.value = progress
 	history.append(progress)
+	var levels: Array = UiArt.table("vial")["levels"]
+	_dust_material.set_shader_parameter("fill_y", levels[roundi(progress * 100.0)])
+	if progress > previous:
+		_stream_time = 0.52 if progress < 1.0 else 0.0
+
+
+func _vial_layer(node_name: String, key: String) -> Sprite2D:
+	var layer := Sprite2D.new()
+	layer.name = node_name
+	layer.texture = UiArt.texture("vial", key)
+	layer.centered = false
+	layer.scale = Vector2(1.65, 1.0)
+	layer.position = Vector2(floorf((640.0 - layer.texture.get_width() * layer.scale.x) * 0.5), 322.0)
+	layer.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	add_child(layer)
+	return layer
 
 
 func _finish(resource: Resource) -> void:

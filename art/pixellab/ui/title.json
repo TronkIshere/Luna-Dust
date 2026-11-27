@@ -1,0 +1,29 @@
+{
+  "batch": "title",
+  "source_commit": "797f5f6dead66824b1aa107def73c99ead03f32f",
+  "generation_records": [
+    {
+      "source": "art/ref/phase65/source/title-plate.png",
+      "route": "host_image",
+      "model": "Codex built-in ImageGen",
+      "seed": null,
+      "estimateUsd": null,
+      "prompt": "Original Luna Dust dark fantasy gothic comic pixel-art assets with crisp hard pixel clusters and charcoal ink shaping, slate teal, olive ash, old iron and a few restrained contrast accents, no smooth gradients or text. Stay legible at small size. Artwork only with no UI. 16:9 full-bleed game title background. Ash sky and broken moon shards, a far citadel Aeloria at left, dark calm sea at middle distances, low foreground cliff silhouettes right. Give appropriate breathing room for logo and lower-left menu. Pixel clusters consistent with a crisp game panel, no character.",
+      "references": [],
+      "sha256": "69925c1ac6b274d04874ed716e04721217ec0598144be1d2af5ba31f96aee160"
+    },
+    {
+      "source": "art/ref/phase65/source/title-brand-new.png",
+      "route": "host_image",
+      "model": "Codex built-in ImageGen",
+      "seed": null,
+      "estimateUsd": null,
+      "prompt": "Luna Dust original gothic medieval pixel comic game UI asset sheet, isolated elements on actual transparent background, no added labels or text unless explicitly in the wordmark cell, neutral charcoal-teal ink outline and physically restrained antique bronze. Match the supplied references. Exactly 2 equal columns by 2 equal rows. Upper-left cell contains a new elegant compact raster wordmark set as exactly two words LUNA DUST on one line, original hand-carved Gothic lettering crisp and wide, slightly narrow letter widths with distinguishable word gap, no other words or elements. Upper-right contains sparse set of five isolated small floating blue-green dust crystal shards at different scales, for a distant sky parallax, spread but stay within cell. Lower-left contains thin halo/dust motes in drift around empty center, muted cyan, no lettering. Lower-right contains narrow low cluster of loose tiny moon dust particles dispersed. Solely transparent alpha behind silhouettes, no borders, label grid or marks beyond the wordmark itself.",
+      "references": [
+        "art/ref/phase65/source/phase-emblem.png"
+      ],
+      "sha256": "a897994b492849f0f13492f567fc6571f906ed03f9e9e0530ae8377c86a6819b"
+    }
+  ],
+  "reuse": "Existing outputs restored from the review branch. No new model call. Null seed/cost was not reported by the original route."
+}

@@ -5,7 +5,7 @@ extends PanelContainer
 
 signal changed(value: Variant)
 
-const ART := "res://assets/art/frontend/ui/"
+const ART := "res://assets/art/phase65/controls/"
 
 var options: Array = []          # [[value, label id or literal], ...]
 var index := 0

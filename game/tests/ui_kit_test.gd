@@ -2,7 +2,6 @@ extends SceneTree
 ## #298: the front-end art is imported and the UI kit theme maps every component state onto its strip.
 ## Headless: python scripts/ci/validate_local.py runs it after --import.
 
-const ART := "res://assets/art/frontend/"
 const STRIPS := {   # strip: frame size; 5 frames each, state order normal, hover, pressed, focus, disabled
 	"panel": Vector2i(24, 24), "button": Vector2i(32, 16), "tab": Vector2i(32, 14), "tooltip": Vector2i(16, 16),
 	"dialog": Vector2i(32, 32), "list_row": Vector2i(32, 14), "focus_frame": Vector2i(16, 16),
@@ -36,20 +35,23 @@ func _initialize() -> void:
 
 func _run() -> void:
 	for strip in STRIPS:
-		var texture: Texture2D = load(ART + "ui/%s.png" % strip)
+		var texture := UiArt.texture("controls", strip)
 		_check(texture != null, "strip %s loads" % strip)
 		if texture:
 			_check(texture.get_size() == Vector2(STRIPS[strip].x * 5, STRIPS[strip].y), "strip %s has 5 state frames" % strip)
-	for path in ["ui/status_icons.png", "ui/status_icons_cb.png"]:
-		var icons: Texture2D = load(ART + path)
-		_check(icons != null and icons.get_size() == Vector2(96, 12), "%s holds 8 icons of 12x12" % path)
-	var rarity: Texture2D = load(ART + "ui/rarity.png")
-	_check(rarity != null and rarity.get_size() == Vector2(32, 8), "rarity glyphs: 4 of 8x8")
-	for path in ["logo.png", "logo_icon.png", "logo/emblem.png", "logo/title.png", "loading/ruins.png", "loading/tidecaves.png",
-			"loading/sanctuary.png", "loading/vial_over.png", "loading/vial_under.png", "loading/vial_fill.png", "title/sky.png",
-			"title/shards.png", "title/aeloria.png", "title/cliff.png", "title/sea.png", "title/dust.png"]:
-		_check(load(ART + path) is Texture2D, "%s is imported" % path)
-	var icon: Texture2D = load(ART + "logo_icon.png")
+	for id: String in ["bleed", "blight", "stun", "mark", "weaken", "blind", "guard", "taunt"]:
+		for table: String in ["status", "status_cb"]:
+			var glyph := UiArt.texture(table, id)
+			_check(glyph != null and glyph.get_size() == Vector2(24, 24), "%s/%s is a 12x12 detail glyph" % [table, id])
+		_check(UiArt.texture("status", id) != UiArt.texture("status_cb", id), "%s has a distinct accessible glyph" % id)
+	for id: String in ["common", "uncommon", "rare", "story"]:
+		_check(UiArt.texture("status", id).get_size() == Vector2(16, 16), "%s uses an 8x8 detail glyph" % id)
+	for table: String in ["title", "loading"]:
+		for key: String in UiArt.table(table):
+			_check(UiArt.texture(table, key) != null, "%s/%s is imported" % [table, key])
+	for key: String in ["under", "mask", "glass"]:
+		_check(UiArt.texture("vial", key).get_size() == Vector2(84, 34), "The vial has a registered " + key + " layer")
+	var icon := UiArt.texture("title", "icon")
 	_check(icon != null and icon.get_size() == Vector2(64, 64), "the logo icon is 64x64")
 
 	var theme: Theme = load("res://assets/ui/ui_kit_theme.tres")
@@ -64,6 +66,7 @@ func _run() -> void:
 					var r := tex.region_rect
 					_check(r.size.x > 0 and r.end.x <= tex.texture.get_width() and r.end.y <= tex.texture.get_height(),
 						"%s/%s region lies inside its strip" % [type, item])
+					_check(tex.texture.resource_path.begins_with(UiArt.ROOT + "controls/"), "%s/%s uses the Phase 6.5 kit" % [type, item])
 					if item in ["focus", "tab_focus", "cursor"]:
 						_check(not tex.draw_center, "%s/%s is an overlay (centre not drawn)" % [type, item])
 		for type in ICONS:

@@ -37,7 +37,7 @@ var _close: Button
 
 
 func _ready() -> void:
-	theme = preload("res://assets/ui/slice_theme.tres")
+	theme = preload("res://assets/ui/ui_kit_theme.tres")
 	position = Vector2(12, 10)
 	size = Vector2(616, 340)
 	var scroll := ScrollContainer.new()
@@ -222,8 +222,9 @@ func _refresh_inventory() -> void:
 	var inventory: Dictionary = result["response"]
 	var own := _contribution(true)
 	_gear.clear()
+	_gear.fixed_icon_size = Vector2i(16, 16)
 	for item: Dictionary in inventory.get("gear", []):
-		var index := _gear.add_item(_item_name(item["template_id"]))
+		var index := _gear.add_item(_item_name(item["template_id"]), UiArt.item_icon(item["template_id"]))
 		_gear.set_item_metadata(index, item["id"])
 		if item["id"] in own.get("gear", []):
 			_gear.select(index, false)

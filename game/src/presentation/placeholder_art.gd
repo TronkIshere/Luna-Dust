@@ -4,20 +4,17 @@ extends RefCounted
 ## Replaced in Phase 6.5 (#331, #329); the per-ID art direction lives in docs/art/specs/.
 
 const SKILL_MAP := "res://assets/art/skills/skill_art.json"
-const SKILL_ICONS := "res://assets/art/skills/skill_icons.png"
 const ENEMY_MAP := "res://assets/art/enemies/enemy_art.json"
 const ENEMY_ART := "res://assets/art/enemies/"
 const PHASE65_ART := "res://assets/art/phase65/"
 const ENEMY_OVERWORLD := PHASE65_ART + "enemies/"
 const ITEM_MAP := "res://assets/art/items/item_art.json"
-const ITEM_ICONS := "res://assets/art/items/item_icons.png"
 const KIT_SHEETS := "res://assets/art/environment/tiles/"
 const PROPS := "res://assets/art/environment/props/"
 const OVERLAYS := "res://assets/art/environment/overlays/"
 const PROP_STATES := ["intact", "damaged", "broken"]  # #107 prop sheet frame order
 const CHARACTER_ART := "res://assets/art/characters/"
 const SANCTUARY_TILES := "res://assets/art/environment/tiles/sanctuary_tiles"
-const RIG_READY_FRAME := 2  # #293 rig frame order: idle_0, idle_1, ready, ...
 # sheet frame order: combat idle_0, idle_1, attack, hit, death; map idle_0, idle_1, step, lunge
 const COMBAT_ANIMS := {"idle": [0, 1], "attack": [2], "hit": [3], "death": [4], "stress": [3]}
 const MAP_ANIMS := {"idle": [0, 1], "attack": [3]}
@@ -30,22 +27,21 @@ static func skill_ids() -> Array:
 	return _map(SKILL_MAP).get("skills", {}).keys()
 
 
-## The skill's type icon (32x32), or null for an unmapped ID.
+## The authored icon (64x64 at 2×), or null for an unmapped ID.
 static func skill_icon(id: String) -> Texture2D:
-	var entry := _entry(SKILL_MAP, "skills", id)
-	return null if entry.is_empty() else _cell(load(SKILL_ICONS), _map(SKILL_MAP)["types"].find(entry["type"]), Vector2i(32, 32))
+	return UiArt.texture("skills", id.trim_prefix("canto1:"))
 
 
-## The caster pose: the owner's own rig "ready" frame (80x160).
+## The first authored key frame of this specific skill.
 static func skill_pose(id: String) -> Texture2D:
-	var entry := _entry(SKILL_MAP, "skills", id)
-	return null if entry.is_empty() else _cell(load("res://assets/art/characters/%s_rig.png" % entry["owner"]), RIG_READY_FRAME, Vector2i(80, 160))
+	var poses := UiArt.caster_poses(id)
+	return poses.get_frame_texture(&"cast", 0) if poses != null else null
 
 
-## The shared VFX strip of the skill's effect category (4 frames of 32x32).
+## The primary effect of the skill, as a horizontal strip of 32×32 frames.
 static func skill_vfx(id: String) -> Texture2D:
-	var entry := _entry(SKILL_MAP, "skills", id)
-	return null if entry.is_empty() else load("res://assets/art/skills/skill_vfx_%s.png" % entry["vfx"])
+	var effects := UiArt.effects(id)
+	return null if effects.is_empty() else UiArt.texture("vfx", effects[0])
 
 
 static func enemy_ids() -> Array:
@@ -136,10 +132,9 @@ static func item_ids() -> Array:
 	return _map(ITEM_MAP).get("items", {}).keys()
 
 
-## The item's slot icon (32x32), or null for an unmapped ID.
+## The item's authored icon (64x64 at 2×), or null for an unmapped ID.
 static func item_icon(id: String) -> Texture2D:
-	var entry := _entry(ITEM_MAP, "items", id)
-	return null if entry.is_empty() else _cell(load(ITEM_ICONS), _map(ITEM_MAP)["slots"].find(entry["slot"]), Vector2i(32, 32))
+	return UiArt.item_icon(id)
 
 
 ## The world size of one map tile of an environment kit, read from its sheet JSON (#106). Every map position is

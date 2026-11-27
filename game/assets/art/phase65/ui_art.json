@@ -1,0 +1,676 @@
+{
+ "controls": {
+  "button": "controls/button.png",
+  "panel": "controls/panel.png",
+  "tab": "controls/tab.png",
+  "tooltip": "controls/tooltip.png",
+  "slider_track": "controls/slider_track.png",
+  "slider_fill": "controls/slider_fill.png",
+  "slider_grabber": "controls/slider_grabber.png",
+  "selector_left": "controls/selector_left.png",
+  "selector_right": "controls/selector_right.png",
+  "focus_frame": "controls/focus_frame.png",
+  "dialog": "controls/dialog.png",
+  "list_row": "controls/list_row.png",
+  "toggle_off": "controls/toggle_off.png",
+  "toggle_on": "controls/toggle_on.png",
+  "cursor": "controls/cursor.png"
+ },
+ "title": {
+  "plate": "title/plate.png",
+  "sea": "title/sea.png",
+  "emblem": "title/emblem.png",
+  "wordmark": "title/wordmark.png",
+  "shards": "title/shards.png",
+  "glow": "title/glow.png",
+  "logo_dust": "title/logo_dust.png",
+  "particles": "title/particles.png",
+  "icon": "title/icon.png"
+ },
+ "loading": {
+  "ruins": "loading/ruins.png",
+  "tidecaves": "loading/tidecaves.png",
+  "sanctuary": "loading/sanctuary.png"
+ },
+ "vial": {
+  "glass": "loading/vial_glass.png",
+  "mask": "loading/vial_mask.png",
+  "levels": [
+   1.0,
+   0.8529411764705882,
+   0.8235294117647058,
+   0.8235294117647058,
+   0.7941176470588235,
+   0.7941176470588235,
+   0.7647058823529411,
+   0.7647058823529411,
+   0.7647058823529411,
+   0.7647058823529411,
+   0.7352941176470589,
+   0.7352941176470589,
+   0.7352941176470589,
+   0.7352941176470589,
+   0.7058823529411765,
+   0.7058823529411765,
+   0.7058823529411765,
+   0.7058823529411765,
+   0.6764705882352942,
+   0.6764705882352942,
+   0.6764705882352942,
+   0.6764705882352942,
+   0.6764705882352942,
+   0.6470588235294118,
+   0.6470588235294118,
+   0.6470588235294118,
+   0.6470588235294118,
+   0.6470588235294118,
+   0.6470588235294118,
+   0.6176470588235294,
+   0.6176470588235294,
+   0.6176470588235294,
+   0.6176470588235294,
+   0.6176470588235294,
+   0.6176470588235294,
+   0.5882352941176471,
+   0.5882352941176471,
+   0.5882352941176471,
+   0.5882352941176471,
+   0.5882352941176471,
+   0.5882352941176471,
+   0.5588235294117647,
+   0.5588235294117647,
+   0.5588235294117647,
+   0.5588235294117647,
+   0.5588235294117647,
+   0.5294117647058824,
+   0.5294117647058824,
+   0.5294117647058824,
+   0.5294117647058824,
+   0.5294117647058824,
+   0.5294117647058824,
+   0.5294117647058824,
+   0.5,
+   0.5,
+   0.5,
+   0.5,
+   0.5,
+   0.5,
+   0.47058823529411764,
+   0.47058823529411764,
+   0.47058823529411764,
+   0.47058823529411764,
+   0.47058823529411764,
+   0.47058823529411764,
+   0.47058823529411764,
+   0.4411764705882353,
+   0.4411764705882353,
+   0.4411764705882353,
+   0.4411764705882353,
+   0.4411764705882353,
+   0.4411764705882353,
+   0.4117647058823529,
+   0.4117647058823529,
+   0.4117647058823529,
+   0.4117647058823529,
+   0.4117647058823529,
+   0.38235294117647056,
+   0.38235294117647056,
+   0.38235294117647056,
+   0.38235294117647056,
+   0.38235294117647056,
+   0.38235294117647056,
+   0.35294117647058826,
+   0.35294117647058826,
+   0.35294117647058826,
+   0.35294117647058826,
+   0.35294117647058826,
+   0.3235294117647059,
+   0.3235294117647059,
+   0.3235294117647059,
+   0.3235294117647059,
+   0.29411764705882354,
+   0.29411764705882354,
+   0.29411764705882354,
+   0.29411764705882354,
+   0.2647058823529412,
+   0.2647058823529412,
+   0.2647058823529412,
+   0.23529411764705882,
+   0.20588235294117646
+  ],
+  "under": "loading/vial_under.png"
+ },
+ "skills": {
+  "knight_strike": "skills/individual/knight_strike.png",
+  "knight_interpose": "skills/individual/knight_interpose.png",
+  "knight_bash": "skills/individual/knight_bash.png",
+  "knight_rally": "skills/individual/knight_rally.png",
+  "knight_brace": "skills/individual/knight_brace.png",
+  "knight_oathblade": "skills/individual/knight_oathblade.png",
+  "rogue_shiv": "skills/individual/rogue_shiv.png",
+  "rogue_backstab": "skills/individual/rogue_backstab.png",
+  "rogue_throw": "skills/individual/rogue_throw.png",
+  "rogue_fan": "skills/individual/rogue_fan.png",
+  "rogue_smoke_step": "skills/individual/rogue_smoke_step.png",
+  "rogue_mark": "skills/individual/rogue_mark.png",
+  "barber_bonesaw": "skills/individual/barber_bonesaw.png",
+  "barber_field_surgery": "skills/individual/barber_field_surgery.png",
+  "barber_tourniquet": "skills/individual/barber_tourniquet.png",
+  "barber_leech_jar": "skills/individual/barber_leech_jar.png",
+  "barber_bloodletting": "skills/individual/barber_bloodletting.png",
+  "barber_laudanum": "skills/individual/barber_laudanum.png",
+  "barber_amputate": "skills/individual/barber_amputate.png",
+  "dust_pale_bolt": "skills/individual/dust_pale_bolt.png",
+  "dust_moonsight": "skills/individual/dust_moonsight.png",
+  "dust_silver_seams": "skills/individual/dust_silver_seams.png",
+  "dust_weave_wounds": "skills/individual/dust_weave_wounds.png",
+  "dust_hush": "skills/individual/dust_hush.png",
+  "dust_unmaking": "skills/individual/dust_unmaking.png",
+  "priestess_rod_strike": "skills/individual/priestess_rod_strike.png",
+  "priestess_mending": "skills/individual/priestess_mending.png",
+  "priestess_prayer": "skills/individual/priestess_prayer.png",
+  "priestess_cleanse_dust": "skills/individual/priestess_cleanse_dust.png",
+  "priestess_vigil": "skills/individual/priestess_vigil.png",
+  "priestess_benediction": "skills/individual/priestess_benediction.png",
+  "awakened_standing_cut": "skills/individual/awakened_standing_cut.png",
+  "awakened_forward_charge": "skills/individual/awakened_forward_charge.png",
+  "awakened_defensive_stance": "skills/individual/awakened_defensive_stance.png",
+  "awakened_command": "skills/individual/awakened_command.png",
+  "julian_piercing_thrust": "skills/individual/julian_piercing_thrust.png",
+  "julian_shield_bash": "skills/individual/julian_shield_bash.png",
+  "julian_cover": "skills/individual/julian_cover.png",
+  "julian_rallying_call": "skills/individual/julian_rallying_call.png",
+  "alice_healing": "skills/individual/alice_healing.png",
+  "alice_prayer": "skills/individual/alice_prayer.png",
+  "alice_holy_rod_strike": "skills/individual/alice_holy_rod_strike.png",
+  "alice_cleanse_dust": "skills/individual/alice_cleanse_dust.png"
+ },
+ "items": {
+  "knight_longsword": "items/individual/knight_longsword.png",
+  "rogue_paired_knives": "items/individual/rogue_paired_knives.png",
+  "barber_bone_saw": "items/individual/barber_bone_saw.png",
+  "dustreader_dust_lens": "items/individual/dustreader_dust_lens.png",
+  "priestess_holy_rod": "items/individual/priestess_holy_rod.png",
+  "rusted_sword": "items/individual/rusted_sword.png",
+  "temple_plate": "items/individual/temple_plate.png",
+  "patched_leathers": "items/individual/patched_leathers.png",
+  "pilgrim_robe": "items/individual/pilgrim_robe.png",
+  "holed_plate": "items/individual/holed_plate.png",
+  "broken_rosary": "items/individual/broken_rosary.png",
+  "tide_eye_tooth_charm": "items/individual/tide_eye_tooth_charm.png",
+  "lamp_keepers_wick": "items/individual/lamp_keepers_wick.png",
+  "shell_scale_ward": "items/individual/shell_scale_ward.png",
+  "clean_bandage": "items/individual/clean_bandage.png",
+  "hard_bread": "items/individual/hard_bread.png",
+  "murky_water": "items/individual/murky_water.png",
+  "lantern_oil": "items/individual/lantern_oil.png",
+  "bitter_herbs": "items/individual/bitter_herbs.png",
+  "empty_vial": "items/individual/empty_vial.png",
+  "full_dust_vial": "items/individual/full_dust_vial.png",
+  "remembering_armour_shard": "items/individual/remembering_armour_shard.png",
+  "temple_badge": "items/individual/temple_badge.png",
+  "debt_note": "items/individual/debt_note.png",
+  "dust_shard": "items/individual/dust_shard.png",
+  "dust_root_seed": "items/individual/dust_root_seed.png",
+  "key": "items/key.png",
+  "tool": "items/tool.png"
+ },
+ "vfx": {
+  "slash_arc": "vfx/slash_arc.png",
+  "thrust_streak": "vfx/thrust_streak.png",
+  "impact_sparks": "vfx/impact_sparks.png",
+  "bleed": "vfx/bleed.png",
+  "stun_stars": "vfx/stun_stars.png",
+  "stone_dust": "vfx/stone_dust.png",
+  "heal_glow": "vfx/heal_glow.png",
+  "threads": "vfx/threads.png",
+  "guard_ring": "vfx/guard_ring.png",
+  "prayer_halo": "vfx/prayer_halo.png",
+  "dust_bolt": "vfx/dust_bolt.png",
+  "blight_crystals": "vfx/blight_crystals.png",
+  "mark_sigil": "vfx/mark_sigil.png",
+  "smoke_step": "vfx/smoke_step.png",
+  "knife_throw": "vfx/knife_throw.png",
+  "rally_arcs": "vfx/rally_arcs.png",
+  "dust_dissolve": "vfx/dust_dissolve.png",
+  "amber_haze": "vfx/amber_haze.png",
+  "powder_scatter": "vfx/powder_scatter.png",
+  "silver_seams": "vfx/silver_seams.png",
+  "reveal_rings": "vfx/reveal_rings.png",
+  "prayer_failure": "vfx/prayer_failure.png",
+  "dust_grains": "vfx/dust_grains.png",
+  "stone_shards": "vfx/stone_shards.png"
+ },
+ "skill_vfx": {
+  "knight_strike": [
+   "slash_arc",
+   "impact_sparks"
+  ],
+  "knight_interpose": [
+   "guard_ring"
+  ],
+  "knight_bash": [
+   "stone_dust",
+   "stun_stars",
+   "stone_shards"
+  ],
+  "knight_rally": [
+   "rally_arcs"
+  ],
+  "knight_brace": [
+   "guard_ring"
+  ],
+  "knight_oathblade": [
+   "slash_arc"
+  ],
+  "rogue_shiv": [
+   "thrust_streak"
+  ],
+  "rogue_backstab": [
+   "thrust_streak",
+   "smoke_step"
+  ],
+  "rogue_throw": [
+   "knife_throw",
+   "impact_sparks"
+  ],
+  "rogue_fan": [
+   "knife_throw",
+   "bleed"
+  ],
+  "rogue_smoke_step": [
+   "smoke_step"
+  ],
+  "rogue_mark": [
+   "mark_sigil"
+  ],
+  "barber_bonesaw": [
+   "bleed"
+  ],
+  "barber_field_surgery": [
+   "threads"
+  ],
+  "barber_tourniquet": [
+   "threads"
+  ],
+  "barber_leech_jar": [
+   "blight_crystals"
+  ],
+  "barber_bloodletting": [
+   "bleed"
+  ],
+  "barber_laudanum": [
+   "amber_haze"
+  ],
+  "barber_amputate": [
+   "heal_glow"
+  ],
+  "dust_pale_bolt": [
+   "dust_bolt",
+   "dust_grains"
+  ],
+  "dust_moonsight": [
+   "reveal_rings"
+  ],
+  "dust_silver_seams": [
+   "silver_seams"
+  ],
+  "dust_weave_wounds": [
+   "threads"
+  ],
+  "dust_hush": [
+   "stun_stars"
+  ],
+  "dust_unmaking": [
+   "dust_dissolve"
+  ],
+  "priestess_rod_strike": [
+   "slash_arc"
+  ],
+  "priestess_mending": [
+   "heal_glow"
+  ],
+  "priestess_prayer": [
+   "prayer_halo"
+  ],
+  "priestess_cleanse_dust": [
+   "powder_scatter"
+  ],
+  "priestess_vigil": [
+   "prayer_halo"
+  ],
+  "priestess_benediction": [
+   "guard_ring"
+  ],
+  "awakened_standing_cut": [
+   "slash_arc"
+  ],
+  "awakened_forward_charge": [
+   "thrust_streak",
+   "impact_sparks",
+   "smoke_step"
+  ],
+  "awakened_defensive_stance": [
+   "guard_ring"
+  ],
+  "awakened_command": [
+   "rally_arcs"
+  ],
+  "julian_piercing_thrust": [
+   "thrust_streak"
+  ],
+  "julian_shield_bash": [
+   "stone_dust",
+   "stun_stars"
+  ],
+  "julian_cover": [
+   "guard_ring"
+  ],
+  "julian_rallying_call": [
+   "rally_arcs"
+  ],
+  "alice_healing": [
+   "heal_glow"
+  ],
+  "alice_prayer": [
+   "prayer_halo"
+  ],
+  "alice_holy_rod_strike": [
+   "slash_arc"
+  ],
+  "alice_cleanse_dust": [
+   "powder_scatter"
+  ]
+ },
+ "status": {
+  "blight": "status/glyphs/blight.png",
+  "bleed": "status/glyphs/bleed.png",
+  "stun": "status/glyphs/stun.png",
+  "guard": "status/glyphs/guard.png",
+  "common": "status/glyphs/common.png",
+  "uncommon": "status/glyphs/uncommon.png",
+  "rare": "status/glyphs/rare.png",
+  "story": "status/glyphs/story.png",
+  "last_breath": "status/last_breath.png",
+  "mark": "status/glyphs/mark.png",
+  "weaken": "status/glyphs/weaken.png",
+  "blind": "status/glyphs/blind.png",
+  "taunt": "status/glyphs/taunt.png"
+ },
+ "status_cb": {
+  "bleed": "status/accessible/bleed.png",
+  "blight": "status/accessible/blight.png",
+  "stun": "status/accessible/stun.png",
+  "mark": "status/accessible/mark.png",
+  "weaken": "status/accessible/weaken.png",
+  "blind": "status/accessible/blind.png",
+  "guard": "status/accessible/guard.png",
+  "taunt": "status/accessible/taunt.png"
+ },
+ "fx": {
+  "impact": "fx/impact.png",
+  "dust": "fx/dust.png",
+  "shards": "fx/shards.png",
+  "sparks": "fx/sparks.png"
+ },
+ "item_aliases": {
+  "ration": "hard_bread",
+  "bandage": "clean_bandage",
+  "water": "murky_water",
+  "knight_sword": "knight_longsword",
+  "rogue_daggers": "rogue_paired_knives",
+  "barber_saw": "barber_bone_saw",
+  "dust_censer": "dustreader_dust_lens",
+  "knight_mail": "temple_plate",
+  "rogue_leathers": "patched_leathers",
+  "barber_apron": "patched_leathers",
+  "dust_robes": "pilgrim_robe"
+ },
+ "poses": {
+  "alice_healing": [
+   "skills/poses/alice.png",
+   0,
+   1
+  ],
+  "alice_prayer": [
+   "skills/poses/alice.png",
+   1,
+   2
+  ],
+  "alice_holy_rod_strike": [
+   "skills/poses/alice.png",
+   3,
+   3
+  ],
+  "alice_cleanse_dust": [
+   "skills/poses/alice.png",
+   6,
+   2
+  ],
+  "awakened_standing_cut": [
+   "skills/poses/awakened.png",
+   0,
+   3
+  ],
+  "awakened_forward_charge": [
+   "skills/poses/awakened.png",
+   3,
+   3
+  ],
+  "awakened_defensive_stance": [
+   "skills/poses/awakened.png",
+   6,
+   2
+  ],
+  "awakened_command": [
+   "skills/poses/awakened.png",
+   8,
+   2
+  ],
+  "barber_bonesaw": [
+   "skills/poses/barber.png",
+   0,
+   1
+  ],
+  "barber_field_surgery": [
+   "skills/poses/barber.png",
+   1,
+   1
+  ],
+  "barber_tourniquet": [
+   "skills/poses/barber.png",
+   2,
+   1
+  ],
+  "barber_leech_jar": [
+   "skills/poses/barber.png",
+   3,
+   1
+  ],
+  "barber_bloodletting": [
+   "skills/poses/barber.png",
+   4,
+   1
+  ],
+  "barber_laudanum": [
+   "skills/poses/barber.png",
+   5,
+   1
+  ],
+  "barber_amputate": [
+   "skills/poses/barber.png",
+   6,
+   1
+  ],
+  "dust_pale_bolt": [
+   "skills/poses/dustreader.png",
+   0,
+   1
+  ],
+  "dust_moonsight": [
+   "skills/poses/dustreader.png",
+   1,
+   1
+  ],
+  "dust_silver_seams": [
+   "skills/poses/dustreader.png",
+   2,
+   1
+  ],
+  "dust_weave_wounds": [
+   "skills/poses/dustreader.png",
+   3,
+   1
+  ],
+  "dust_hush": [
+   "skills/poses/dustreader.png",
+   4,
+   1
+  ],
+  "dust_unmaking": [
+   "skills/poses/dustreader.png",
+   5,
+   1
+  ],
+  "julian_piercing_thrust": [
+   "skills/poses/julian.png",
+   0,
+   1
+  ],
+  "julian_shield_bash": [
+   "skills/poses/julian.png",
+   1,
+   1
+  ],
+  "julian_cover": [
+   "skills/poses/julian.png",
+   2,
+   1
+  ],
+  "julian_rallying_call": [
+   "skills/poses/julian.png",
+   3,
+   1
+  ],
+  "knight_strike": [
+   "skills/poses/knight.png",
+   0,
+   3
+  ],
+  "knight_interpose": [
+   "skills/poses/knight.png",
+   3,
+   2
+  ],
+  "knight_bash": [
+   "skills/poses/knight.png",
+   5,
+   3
+  ],
+  "knight_rally": [
+   "skills/poses/knight.png",
+   8,
+   2
+  ],
+  "knight_brace": [
+   "skills/poses/knight.png",
+   10,
+   2
+  ],
+  "knight_oathblade": [
+   "skills/poses/knight.png",
+   12,
+   3
+  ],
+  "priestess_rod_strike": [
+   "skills/poses/priestess.png",
+   0,
+   1
+  ],
+  "priestess_mending": [
+   "skills/poses/priestess.png",
+   1,
+   1
+  ],
+  "priestess_prayer": [
+   "skills/poses/priestess.png",
+   2,
+   1
+  ],
+  "priestess_cleanse_dust": [
+   "skills/poses/priestess.png",
+   3,
+   1
+  ],
+  "priestess_vigil": [
+   "skills/poses/priestess.png",
+   4,
+   1
+  ],
+  "priestess_benediction": [
+   "skills/poses/priestess.png",
+   5,
+   1
+  ],
+  "rogue_shiv": [
+   "skills/poses/rogue.png",
+   0,
+   1
+  ],
+  "rogue_backstab": [
+   "skills/poses/rogue.png",
+   1,
+   2
+  ],
+  "rogue_throw": [
+   "skills/poses/rogue.png",
+   3,
+   1
+  ],
+  "rogue_fan": [
+   "skills/poses/rogue.png",
+   4,
+   1
+  ],
+  "rogue_smoke_step": [
+   "skills/poses/rogue.png",
+   5,
+   1
+  ],
+  "rogue_mark": [
+   "skills/poses/rogue.png",
+   6,
+   1
+  ]
+ },
+ "rarities": {
+  "knight_longsword": "common",
+  "rogue_paired_knives": "common",
+  "barber_bone_saw": "common",
+  "dustreader_dust_lens": "common",
+  "priestess_holy_rod": "common",
+  "rusted_sword": "common",
+  "temple_plate": "common",
+  "patched_leathers": "common",
+  "pilgrim_robe": "common",
+  "holed_plate": "common",
+  "broken_rosary": "story",
+  "tide_eye_tooth_charm": "uncommon",
+  "lamp_keepers_wick": "uncommon",
+  "shell_scale_ward": "uncommon",
+  "clean_bandage": "common",
+  "hard_bread": "common",
+  "murky_water": "common",
+  "lantern_oil": "common",
+  "bitter_herbs": "common",
+  "empty_vial": "story",
+  "full_dust_vial": "story",
+  "remembering_armour_shard": "story",
+  "temple_badge": "story",
+  "debt_note": "story",
+  "dust_shard": "common",
+  "dust_root_seed": "common",
+  "key": "story",
+  "tool": "common"
+ }
+}
