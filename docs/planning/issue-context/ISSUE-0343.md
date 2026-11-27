@@ -125,7 +125,7 @@ Synchronised from the GitHub issue:
 - **Started:** 2026-11-27
 - **Branch:** `fix/343-sanctuary-tab-localization`
 - **PR:** [#352](https://github.com/TronkIshere/Luna-Dust/pull/352)
-- **Last verified commit:** `1e99f6c5450e42d662ce805ec3f2f7ad28dcd93d` (master integrated into the draft branch before focused validation).
+- **Last verified commit:** `2e5b85afc437cab062ecce95e02ab1afd8c6f7fe` (master includes the accepted checker and the Owner authorization record).
 - **Merged commit:** —
 - **Work completed:** Reconciled the existing PR with master, refreshed A–L from GitHub and reviewed the four built-in tabs and the separate online Town localization path.
 - **Files changed:** Sanctuary tab presentation, EN/VI tables and text fit boxes, Godot i18n regression, issue context and index.
@@ -133,10 +133,10 @@ Synchronised from the GitHub issue:
 - **AC status:** 2/2 verified locally (Vietnamese tab titles, string validator). The i18n regression covers initial Vietnamese, a live EN–VI–EN switch, selection stability and text fit.
 - **Final interfaces and contracts:** Four `ui.sanctuary.tab.*` UI IDs. Existing scene node names and Town localization retained.
 - **Known limitations:** Hosted CI is deferred by repository policy. See the validation and review evidence in the PR.
-- **Blockers:** Scoped online context check also scans the entire repository for context documents. The baseline is missing documents for #197, #209, #231 and #340. See PR evidence.
-- **Decisions made:** Preserve the existing implementation and wording, which passed the focused checks.
+- **Blockers:** No unresolved validator dependency. Run the mandatory tests on the reconciled branch before merging.
+- **Decisions made:** Preserve the existing implementation and wording. Nguyễn Hữu Trọng's directive of 2026-11-27 18:33–18:45 ICT authorized the P6 delegated review and squash merge when this issue's checks pass. [Authority record](../phases/P6_CANTO_I_PRODUCTION.md#111-owner-update-on-2026-11-27-18331845-ict)
 - **Downstream implications:** No native downstream issues. The change is limited to tab presentation.
-- **Next exact action:** Resolve the online context gate and confirm merge eligibility. After merging, validate master, record the merge SHA in §M, then close #343.
+- **Next exact action:** Verify the live scoped context and exact-head full suite. After squash merge, validate master, record the merge SHA in §M, then close #343.
 
 ### Session log
 
