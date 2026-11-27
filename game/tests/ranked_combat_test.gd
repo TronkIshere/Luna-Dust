@@ -142,6 +142,22 @@ func _run() -> void:
 	arena.apply_event({"type": "rank_changed", "unit_id": "knight_1", "from_rank": 1, "to_rank": 2})
 	check(arena.unit_position("knight_1") == RankedArena.footprint_center("party", 2, 2),
 		"An authoritative rank event moves the entire two-slot footprint")
+	# The accessibility setting must stabilize the area light itself, including when the band changes.
+	GameSettings.set_value("flicker_reduction", false, false)
+	arena.set_lighting(90, 1.0)
+	var area_light: PointLight2D = arena._area
+	var bright_energy := area_light.energy
+	arena._process(0.1)
+	check(not is_equal_approx(area_light.energy, bright_energy), "Area light flickers by default")
+	GameSettings.set_value("flicker_reduction", true, false)
+	check(not arena.is_processing() and is_equal_approx(area_light.energy, bright_energy),
+		"Reduced flicker restores steady area light immediately")
+	arena.set_lighting(10, 1.0)
+	check(is_equal_approx(area_light.energy, float(RankedArena.LIGHT_BANDS["pitch"][2])),
+		"Reduced flicker keeps the base energy of the new light band")
+	GameSettings.set_value("flicker_reduction", false, false)
+	check(arena.is_processing(), "Turning reduced flicker off resumes lighting motion")
+	GameSettings.set_value("flicker_reduction", reduced, false)
 	arena.set_lighting(90, 1.0)
 	var bright := arena.ambient_color()
 	arena.set_lighting(10, 1.0)
