@@ -469,10 +469,9 @@ func _prepare_arena(next: Dictionary) -> bool:
 		return false
 	_hide_exploration()
 	$UI/Setup.hide()
-	$UI/Header.show()
+	$UI/Header.hide()
 	if expedition_mode:
 		_sanctuary.hide()
-		$UI/Header.text = "ui.ranked.header_combat"
 	_arena.show()
 	_camera.enabled = true
 	_camera.make_current()

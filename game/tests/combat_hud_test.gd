@@ -47,6 +47,11 @@ func _run() -> void:
 	check(hud.show_preview(fixture["preview"]) == OK and hud.preview.text == "Hit 73%"
 		and (hud.targets.get_child(0) as Button).tooltip_text == "Hit 73%",
 		"Hit preview is the exact server value")
+	var critical: Dictionary = fixture["preview"].duplicate()
+	critical["crit_percent"] = 17
+	check(hud.show_preview(critical) == OK and hud.preview.text == "Hit 73% · Crit 17%",
+		"Hit and critical preview show both server percentages when supplied")
+	hud.show_preview(fixture["preview"])
 	check(hud.show_preview({"skill_id": "guard", "target_id": "foe", "hit_percent": 0}) == ERR_SKIP
 		and hud.preview.text == "Hit 73%", "An unrelated preview does not overwrite the selected skill")
 	check(hud.select_target("scout") == ERR_INVALID_PARAMETER and commands.is_empty(), "Invalid target emits no command")
@@ -209,7 +214,7 @@ func _test_ranked_decision_readout(fixture: Dictionary) -> void:
 		check(value.tooltip_text.contains(TranslationServer.translate("ui.stress.uneasy"))
 			and portrait.get_global_rect().position.x < hud.skills.get_global_rect().position.x
 			and bounds.end.x <= 510.0 and bounds.end.y <= 360.0,
-			"Portrait, translated stress and skills fit the decision bar in " + locale)
+			"Portrait, translated stress and skills fit the decision bar in %s (%s)" % [locale, str(bounds)])
 	TranslationServer.set_locale("en")
 	view["actions"].append({"skill_id": "unknown_skill", "target_ids": []})
 	hud.present(view)
@@ -217,6 +222,33 @@ func _test_ranked_decision_readout(fixture: Dictionary) -> void:
 	check(unknown.disabled and not unknown.text.contains("\n") and unknown.tooltip_text.is_empty(),
 		"Unknown metadata keeps the authoritative availability and adds no guessed ranks")
 	view["actions"].pop_back()
+	actor["id"] = "12:rogue_2"
+	view["active_actor_id"] = actor["id"]
+	view["turn_order"][0] = actor["id"]
+	hud.present(view)
+	var peer_portrait := portrait.texture as AtlasTexture
+	check(peer_portrait != null and peer_portrait.atlas.resource_path.ends_with("/rogue.png")
+		and peer_portrait.region.position.x == 288,
+		"The hosted co-op actor uses their own class and Last Breath expression")
+	actor["last_breath"] = false
+	actor["affliction"] = "haunted"
+	actor["portrait_id"] = "rogue_r2"
+	actor["display_name"] = "Linh"
+	view["actions"][0].merge({"actor_ranks": [2, 3], "target_ranks": [4]})
+	hud.present(view)
+	var afflicted := portrait.texture as AtlasTexture
+	check(afflicted != null and afflicted.atlas.resource_path.ends_with("/rogue_r2.png")
+		and afflicted.region.position.x == 192 and (hud.get_node("%DecisionActor") as Label).text == "Linh",
+		"An approved portrait variant and affliction override the calm fallback for the named fighter")
+	check((hud.skills.get_child(0) as Button).text.get_slice("\n", 1) == "·23·→···4",
+		"Projected ranks take precedence over local catalog ranks")
+	check(hud.initiative.get_global_rect().position.y < 40.0 and hud.position.y == 272.0,
+		"The initiative ribbon stays at the stage top and the decision bar starts at y=272")
+	check(hud.items.get_global_rect().end.y <= 324.0 and hud.retreat.get_global_rect().end.y <= 272.0,
+		"Move and Item leave room for Pass while Retreat stays above the decision bar")
+	actor.erase("affliction")
+	actor.erase("portrait_id")
+	actor.erase("display_name")
 	actor["id"] = "unknown_party_1"
 	view["active_actor_id"] = actor["id"]
 	hud.present(view)

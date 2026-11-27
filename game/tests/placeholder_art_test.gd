@@ -145,7 +145,8 @@ func _pack_grid() -> void:
 		var page := ids.slice(start, start + 16)
 		var view := {"type": "exploration", "room_id": "room_1", "light": 86, "exits": [], "expedition": {
 			"room_template": "hall", "feature": "none", "light_band": "bright", "actions": [],
-			"hunger": {"rooms_until_meal": 3, "rations_required": 1}, "party": [{"id": "hero", "max_hp": 9, "hp": 9, "stress": 0}],
+			"hunger": {"rooms_until_meal": 3, "rations_required": 1},
+			"party": [{"id": "knight_1", "max_hp": 9, "hp": 6, "stress": 31}],
 			"pack": page.map(func(id: String) -> Dictionary: return {"id": id, "kind": "found_loot"}),
 			"map": [{"room_id": "room_1", "visited": true, "x": 0, "y": 0}]}}
 		check(hud.present(view) == OK, "the exploration HUD accepts a pack of canto1 items from %d" % start)
@@ -158,6 +159,18 @@ func _pack_grid() -> void:
 				print("PASS %s pack_grid frame=%d" % [page[i], int(icon.region.position.x) / 32])
 		if start == 0 and not page.is_empty():
 			var initial := view.duplicate(true)
+			var party := hud.get_node("%PartyStatus") as HBoxContainer
+			var card := party.get_child(0) as VBoxContainer
+			var portrait := (card.get_child(0) as TextureRect).texture as AtlasTexture
+			check(portrait != null and portrait.atlas.resource_path.ends_with("/knight.png")
+				and (card.get_child(1) as Label).text == "6/9\n◆ 31", "Exploration shows the current portrait, HP and stress")
+			var hints: bool = GameSettings.value("hints")
+			var prompt := hud.get_node("%Prompt") as Label
+			GameSettings.set_value("hints", false, false)
+			check(not prompt.visible, "Turning off hints hides the exploration prompt")
+			GameSettings.set_value("hints", true, false)
+			check(prompt.visible, "Turning on hints restores the exploration prompt")
+			GameSettings.set_value("hints", hints, false)
 			var slot := slots.get_child(0) as Button
 			var title := hud.get_node("%ItemName") as Label
 			var lore := hud.get_node("%ItemLore") as Label
@@ -184,7 +197,46 @@ func _pack_grid() -> void:
 			Localization.set_language(language, false)
 			check(hud.present(view) == OK, "The inventory can reopen after reset")
 			_check_rarity_glyphs(hud, slots, title, page)
+		if "canto1:remembering_armour_shard" in page:
+			_check_equipment_and_lore(hud, slots, view, page, actions)
 	hud.queue_free()
+
+
+func _check_equipment_and_lore(hud: ExplorationHud, slots: GridContainer, view: Dictionary, page: Array, actions: Array) -> void:
+	var before := failures
+	var equipped := view.duplicate(true)
+	var equipment: Dictionary = {
+		"weapon": {"id": "12:blade", "template_id": "canto1:knight_longsword"},
+		"trinket_2": {"id": "12:charm", "template_id": "canto1:tide_eye_tooth_charm"},
+	}
+	equipped["expedition"]["party"][0]["equipment"] = equipment
+	var panel := hud.get_node("%Equipment") as PanelContainer
+	var equipment_slots := hud.get_node("%EquipmentSlots") as GridContainer
+	check(not panel.visible, "An older projection does not show guessed equipment")
+	check(hud.present(equipped) == OK and panel.visible and equipment_slots.get_child_count() == 4,
+		"Authoritative equipment renders all four slots separately from the pack")
+	var weapon := equipment_slots.get_child(0) as Button
+	var empty_armour := equipment_slots.get_child(1) as Button
+	var first_trinket := equipment_slots.get_child(2) as Button
+	var second_trinket := equipment_slots.get_child(3) as Button
+	check(weapon.icon != null and empty_armour.disabled and first_trinket.disabled and second_trinket.icon != null,
+		"Weapon, armour and the two trinkets preserve the provided slot positions")
+	weapon.pressed.emit()
+	var title := hud.get_node("%ItemName") as Label
+	check(title.text.begins_with("● ") and hud.close_item_inspect() and weapon.has_focus(),
+		"An equipment slot opens the same item inspect, and Back restores equipment focus")
+	var shard_index := page.find("canto1:remembering_armour_shard")
+	(slots.get_child(shard_index) as Button).pressed.emit()
+	var lore := hud.get_node("%ItemLore") as Label
+	check(lore.text == TranslationServer.translate("canto1:item.remembering_armour_shard.lore"),
+		"The shard uses its original lore without the world flag")
+	equipped["expedition"]["world_flags"] = ["canto1:moonwatch_beast_defeated"]
+	var expected_projection := equipped.duplicate(true)
+	check(hud.present(equipped) == OK and lore.text == TranslationServer.translate("canto1:item.remembering_armour_shard.lore_dimmed"),
+		"The verified Moonwatch flag changes the selected shard lore")
+	check(equipped == expected_projection and actions.is_empty(), "Equipment and conditional lore leave the authority untouched")
+	if failures == before:
+		print("PASS four equipment slots, inspect focus, Moonwatch lore variant and unchanged projection")
 
 
 func _check_rarity_glyphs(hud: ExplorationHud, slots: GridContainer, title: Label, ids: Array) -> void:

@@ -60,6 +60,7 @@ const CRESCENT_TINTS := [
 @onready var items: OptionButton = get_node_or_null("%Items")
 @onready var _decision_readout: HBoxContainer = get_node_or_null("%DecisionReadout")
 @onready var _decision_portrait: TextureRect = get_node_or_null("%DecisionPortrait")
+@onready var _decision_actor: Label = get_node_or_null("%DecisionActor")
 @onready var _decision_crescent: Control = get_node_or_null("%DecisionCrescent")
 @onready var _decision_cracks: Node2D = get_node_or_null("%DecisionCrescent/Cracks")
 @onready var _decision_stress_value: Label = get_node_or_null("%DecisionStressValue")
@@ -174,7 +175,7 @@ func load_local_skill_ranks(content_root: String) -> void:
 func _rank_strip(ranks: Array) -> String:
 	var cells := ""
 	for rank in range(1, 5):
-		cells += str(rank) if float(rank) in ranks else "·"
+		cells += str(rank) if rank in ranks or float(rank) in ranks else "·"
 	return cells
 
 
@@ -224,8 +225,10 @@ func present(view: Dictionary) -> Error:
 		button.icon = PlaceholderArt.skill_icon(id)  # null for skills without art: text only
 		if _ranked:
 			button.add_theme_constant_override("icon_max_width", 16)
-			if _skill_ranks.has(id):
-				var ranks: Array = _skill_ranks[id]
+			var ranks: Array = _skill_ranks.get(id, [])
+			if action.get("actor_ranks") is Array and action.get("target_ranks") is Array:
+				ranks = [action["actor_ranks"], action["target_ranks"]]
+			if not ranks.is_empty():
 				var actor := _rank_strip(ranks[0])
 				var target := _rank_strip(ranks[1])
 				button.text += "\n%s→%s" % [actor, target]
@@ -250,6 +253,8 @@ func show_preview(data: Dictionary) -> Error:
 		if not (data["hit_percent"] is float or data["hit_percent"] is int):
 			return ERR_INVALID_DATA
 		preview.text = tr("ui.combat.hit_percent") % int(data["hit_percent"])
+		if data.get("crit_percent") is float or data.get("crit_percent") is int:
+			preview.text += " · " + tr("ui.combat.crit_percent") % int(data["crit_percent"])
 	else:
 		preview.text = tr("ui.combat.hit_hidden")
 	for target: Button in targets.get_children():
@@ -335,13 +340,17 @@ func _present_decision_readout(view: Dictionary) -> void:
 		var expression := 0
 		if fighter["last_breath"]:
 			expression = 3
-		elif _decision_stress_tier >= 3:
+		elif _decision_stress_tier >= 3 or fighter.get("affliction") in StressPresentation.AFFLICTIONS:
 			expression = 2
 		elif _decision_stress_tier > 0:
 			expression = 1
-		_decision_portrait.texture = CharacterArt.decision_portrait(fighter["id"], expression)
+		var portrait_id := str(fighter.get("portrait_id", RankedArena.character_id(fighter["id"])))
+		_decision_portrait.texture = CharacterArt.decision_portrait(portrait_id, expression)
 		_decision_portrait.visible = _decision_portrait.texture != null
-		var readout := "%s · %s %d" % [_name(fighter["id"]), tr(StressPresentation.TIERS[_decision_stress_tier]), stress]
+		var name_text := str(fighter.get("display_name", _name(fighter["id"])))
+		_decision_actor.text = name_text
+		_decision_actor.tooltip_text = name_text
+		var readout := "%s · %s %d" % [name_text, tr(StressPresentation.TIERS[_decision_stress_tier]), stress]
 		_decision_portrait.tooltip_text = readout
 		_decision_crescent.tooltip_text = readout
 		_decision_stress_value.tooltip_text = readout

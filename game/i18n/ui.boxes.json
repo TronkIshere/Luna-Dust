@@ -66,6 +66,10 @@
    "w": 200,
    "lines": 1
   },
+  "ui.combat.crit_percent": {
+   "w": 120,
+   "lines": 1
+  },
   "ui.combat.hit_hidden": {
    "w": 120,
    "lines": 1
@@ -816,6 +820,22 @@
   "ui.inspect.dodge": {
    "w": 190,
    "lines": 2
+  },
+  "ui.inspect.equipment_armour": {
+   "w": 72,
+   "lines": 1
+  },
+  "ui.inspect.equipment_trinket_1": {
+   "w": 72,
+   "lines": 1
+  },
+  "ui.inspect.equipment_trinket_2": {
+   "w": 72,
+   "lines": 1
+  },
+  "ui.inspect.equipment_weapon": {
+   "w": 72,
+   "lines": 1
   },
   "ui.inspect.heal": {
    "w": 190,
