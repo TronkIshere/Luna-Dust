@@ -1,6 +1,6 @@
 # OQ-05 — Canto I distribution
 
-Decision brief for [#122](https://github.com/TronkIshere/Luna-Dust/issues/122). Sources checked 2026-11-28. Channel approval belongs to the Project Owner.
+Decision record for [#122](https://github.com/TronkIshere/Luna-Dust/issues/122). Sources checked and channel choices recorded from the Project Owner on 2026-11-28.
 
 ## Release assumptions
 
@@ -15,12 +15,38 @@ Canto I and future mainline Cantos are free under [OQ-21](../../../OPEN_QUESTION
 | **Steam — possible later channel for the wallet-free version** | Steamworks excludes blockchain applications that issue or allow exchange of cryptocurrencies or NFTs. At the time of review its onboarding page listed a $100 app fee, a 21-day wait after paying for the first few titles, and a public Coming Soon page for at least two weeks. Consider Steam later for the genuinely chain-free distribution after confirming the submitted client and connected service comply. A client flag alone is insufficient if players can access prohibited functionality through the product. [Steamworks onboarding](https://partner.steamgames.com/doc/gettingstarted/onboarding) |
 | **Epic Games Store — possible later storefront** | Epic requires standard publisher onboarding. Its distribution agreement allows blockchain elements only after disclosure, review, and a signed Blockchain Rider. Epic also requires ratings for blockchain products. This is a candidate after G3/G4 and separate approval, subject to the rider, regional restrictions and current submission requirements. [Publisher onboarding](https://store.epicgames.com/distribution/) · [Distribution Agreement](https://cdn2.unrealengine.com/egs-distribution-agreement-831c3b1b8ec4.pdf) · [Ratings guidance](https://dev.epicgames.com/docs/epic-games-store/requirements-guidelines/content-ratings/ratings-overview) |
 
-## Recommendation for owner decision
+## Owner decision
 
-Select **itch.io for first public release** and **a project download page with a public binary host as a fallback**. This keeps Windows and Linux in scope and gives the team a release channel that requires no Steam or Epic onboarding for the first launch. Defer Steam and Epic listings until there is a separate reason and enough capacity to support them.
+Publish the free Windows and Linux release on **itch.io**. Also plan a **GitHub Releases mirror** from a separate public release-only repository. Publish only reviewed player packages, release notes and SHA-256 checksums. Verify that the packages contain no secrets, server-only configuration, private assets or development history. Skip the mirror if secure separation or package review cannot be verified. Keep the development repository private.
 
-After the owner selects a channel, [#123](https://github.com/TronkIshere/Luna-Dust/issues/123) prepares the listing, supported OS packages, download and update instructions, service health check, and chain-disabled smoke test. It also records the exact release digest and platform policy recheck before submission. The release decision stays with G2.
+Consider **Epic Games Store** when publisher paperwork, ratings, submission requirements and ongoing support are practical. Assess the Blockchain Rider separately before submitting any blockchain-enabled product. Steam remains an evaluated option outside the launch plan.
+
+[#123](https://github.com/TronkIshere/Luna-Dust/issues/123) prepares the listing, supported OS packages, download and update instructions, service health check, and chain-disabled smoke test. It also records the exact release digest and platform policy recheck before submission. The release decision stays with G2.
 
 ## Future blockchain distribution
 
 Keep Phase 9's sequence of an off-chain in-game marketplace before the Solana item bridge. Preserve wallet-free story and gameplay across supported channels. Any later product that exposes real-value token or NFT functions needs G3/G4, a fresh decision about its channel and regions, and review of client, shared-account, backend and external-link behavior as a whole. Store acceptance for Canto I does not establish acceptance of those later features.
+
+## Solana ecosystem outreach
+
+Solana publishes `games@solana.org` for game developers. A commercial project can ask the gaming team about technical guidance, ecosystem introductions, co-marketing criteria and suitable funding programs. The Foundation directs commercial applicants to consider convertible grants and assesses public benefit and development milestones. Funding applications go through its published form. A reply or application does not confer endorsement, funding or permission to use partnership branding. [Solana gaming contact](https://solana.com/vi/solutions/gaming-and-entertainment) · [Foundation grants and funding](https://solana.org/grants-funding)
+
+### Draft outreach email
+
+**To** `games@solana.org`
+
+**Subject** Luna-Dust — ecosystem support for a commercial tactical RPG
+
+Hello Solana Gaming team,
+
+I'm building Luna-Dust, an independent commercial dark-fantasy tactical RPG. The main story chapters are free. Players will be able to play the first chapter with a normal game account, without a wallet. Our goal is to build a long-lived community around tactical expeditions, an ongoing story and shared world events.
+
+We've completed a Solana devnet proof of concept for wallet linking and settlement reconciliation. Our plan is to start with in-game trading and evaluate an optional Solana item bridge once the gameplay and ownership model are ready. Real-value features would follow separate economic, legal and security reviews. We can share a playable build and a short technical overview when ready.
+
+Could you point us to the right person or program for technical guidance, ecosystem introductions and potential co-marketing or funding? We'd also appreciate any requirements for using Solana ecosystem or partnership branding if a relationship is formally established.
+
+Thank you,
+
+[Name], Luna-Dust
+
+[Public project or demo link]
