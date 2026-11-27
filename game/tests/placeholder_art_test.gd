@@ -50,6 +50,7 @@ func _enemies() -> void:
 	var content := ContentPresentation.load_from("user://placeholder_pack.json")
 	var arena := RankedArena.new()
 	root.add_child(arena)
+	var atlases := {}
 	for id: String in ids:
 		var boss := PlaceholderArt.is_boss(id)
 		var combat := PlaceholderArt.enemy_frames(id, true)
@@ -61,11 +62,24 @@ func _enemies() -> void:
 		var view := {"combatants": [{"id": "hero", "side": "party", "rank": 1, "rank_size": 1, "hp": 9, "max_hp": 9}, fighter], "intents": []}
 		var shown := arena.present(view) == OK and arena.sprites()[combat_id].sprite_frames == combat and not arena.sprites()[combat_id].flip_h
 		var tint := arena.sprites()[combat_id].modulate if shown else Color.BLACK
-		var ok: bool = shown and combat != null and map != null 			and content.sprite_frames(id, "enemy", true) == combat and content.sprite_frames(id, "enemy", false) == map 			and ["idle", "attack", "hit", "death", "stress"].all(func(a: String) -> bool: return combat.has_animation(a)) 			and combat.get_frame_texture(&"idle", 0).get_size() == cell 			and ["idle", "walk_left", "walk_right", "attack"].all(func(a: String) -> bool: return map.has_animation(a)) 			and map.get_frame_texture(&"idle", 0).get_size() == Vector2(32, 48) 			and (tint != Color.WHITE) == boss and PlaceholderArt.enemy_tint(id, 11, 20) == Color.WHITE
-		check(ok, "%s: shared %s placeholder in combat (facing left, phase tint at half HP for bosses) and on the map" % [id, "boss" if boss else "enemy"])
-		if ok:
-			print("PASS %s combat=%s map=enemy_map phase2_tint=%s" % [id, "boss_combat" if boss else "enemy_combat", tint.to_html(false) if boss else "-"])
+		var ok: bool = shown and combat != null and map != null 			and content.sprite_frames(id, "enemy", true) == combat and content.sprite_frames(id, "enemy", false) == map 			and ["idle", "attack", "hit", "death", "stress"].all(func(a: String) -> bool: return combat.has_animation(a)) 			and combat.get_frame_texture(&"idle", 0).get_size() == cell 			and map.has_animation(&"idle") 			and map.get_frame_texture(&"idle", 0).get_size() == Vector2(32, 48) 			and (tint != Color.WHITE) == boss and PlaceholderArt.enemy_tint(id, 11, 20) == Color.WHITE
+		var walk_ok := map.get_animation_names().size() == (5 if boss else 1)
+		if boss:
+			for clip: StringName in [&"walk_S", &"walk_E", &"walk_N", &"walk_W"]:
+				walk_ok = walk_ok and map.has_animation(clip) and map.get_frame_count(clip) == 4
+				if walk_ok:
+					walk_ok = map.get_animation_loop(clip) and is_equal_approx(map.get_animation_speed(clip), 5.0)
+					var distinct := {}
+					for frame in range(4):
+						var texture := map.get_frame_texture(clip, frame)
+						walk_ok = walk_ok and texture.get_size() == Vector2(32, 48)
+						distinct[texture.get_image().get_data().hex_encode()] = true
+					walk_ok = walk_ok and distinct.size() == 4
+		if map != null and map.has_animation(&"idle"):
+			atlases[(map.get_frame_texture(&"idle", 0) as AtlasTexture).atlas] = true
+		check(ok and walk_ok, "%s: approved 32x48 map frames and existing combat frames" % id)
 		arena.reset()
+	check(atlases.size() == 14, "Each Canto I foe uses its own map atlas")
 	check(PlaceholderArt.enemy_frames("canto1:missing", true) == null, "an unmapped enemy keeps the slice frames")
 	arena.queue_free()
 

@@ -163,12 +163,19 @@ func _present_expedition(room_id: String, exits: Array, data: Dictionary) -> Err
 		_foe.position = toward_wall if not _geometry.is_empty() and _can_walk(toward_wall) else spawn
 		_foe_alert = false
 	_foe.visible = engaged
-	# #288: the room's foe shows its type's map art (D-50 placeholder), else the slice foe.
-	var art := PlaceholderArt.enemy_frames(str(data.get("foe_type_id", "")), false)
+	var foe_type := str(data.get("foe_type_id", ""))
+	var art := PlaceholderArt.enemy_frames(foe_type, false)
 	var frames: SpriteFrames = art if art else FOE_MAP
 	if _foe.sprite_frames != frames:
 		_foe.sprite_frames = frames
-		_foe.flip_h = art == null  # the placeholder already faces left
+		_foe.flip_h = art == null
+		if art == null:
+			_foe.scale = Vector2.ONE
+			_foe.offset = Vector2(0, -18)
+	if engaged and art != null:
+		var scale_multiplier := CharacterArt.MAP_BOSS_SCALE if PlaceholderArt.is_boss(foe_type) else 1.0
+		CharacterArt.place_sprite(_foe, frames.get_frame_texture(&"idle", 0),
+			CharacterArt.map_extent() * scale_multiplier, 0.0)
 	if engaged and not _foe_alert:
 		_foe.play(&"idle")
 	_room_id = room_id
@@ -323,16 +330,28 @@ func _update_foe(delta: float) -> void:
 		_engage("enemy")
 		return
 	var step := (player.position - _foe.position).normalized() * FOE_SPEED * delta
+	var previous := _foe.position
 	for axis: Vector2 in [Vector2(step.x, 0), Vector2(0, step.y)]:
 		if _can_walk(_foe.position + axis):
 			_foe.position += axis
 	_foe.flip_h = false
-	_foe.play(&"walk_left" if step.x < 0.0 else &"walk_right")
+	if _foe.sprite_frames.has_animation(&"walk_S"):
+		var motion := _foe.position - previous
+		if motion.is_zero_approx():
+			_foe.pause()
+		else:
+			_foe.play(CharacterArt.walk_clip(motion, _foe.sprite_frames))
+		return
+	var walk := &"walk_left" if step.x < 0.0 else &"walk_right"
+	_foe.play(walk if _foe.sprite_frames.has_animation(walk) else &"idle")
 
 
 func _engage(initiative: String) -> void:
 	_pending = true
-	_foe.play(&"attack")
+	if _foe.sprite_frames.has_animation(&"attack"):
+		_foe.play(&"attack")
+	else:
+		_foe.pause()
 	_idle_player()
 	encounter_requested.emit(initiative)
 

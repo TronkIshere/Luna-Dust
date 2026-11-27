@@ -7,6 +7,7 @@ const SKILL_MAP := "res://assets/art/skills/skill_art.json"
 const SKILL_ICONS := "res://assets/art/skills/skill_icons.png"
 const ENEMY_MAP := "res://assets/art/enemies/enemy_art.json"
 const ENEMY_ART := "res://assets/art/enemies/"
+const ENEMY_OVERWORLD := "res://assets/art/phase65/enemies/"
 const ITEM_MAP := "res://assets/art/items/item_art.json"
 const ITEM_ICONS := "res://assets/art/items/item_icons.png"
 const KIT_SHEETS := "res://assets/art/environment/tiles/"
@@ -54,11 +55,13 @@ static func is_boss(id: String) -> bool:
 	return _entry(ENEMY_MAP, "enemies", id).get("kind") == "boss"
 
 
-## The shared enemy or boss frames (combat) or the shared visible foe (map), or null for an unmapped ID.
-## Bosses have no map sprite: the encounter is fixed, so the map falls back to the enemy foe.
+## Each mapped overworld foe has its own atlas. Arena sprites use the shared combat sheets.
 static func enemy_frames(id: String, combat: bool) -> SpriteFrames:
-	if _entry(ENEMY_MAP, "enemies", id).is_empty():
+	var entry := _entry(ENEMY_MAP, "enemies", id)
+	if entry.is_empty():
 		return null
+	if not combat and entry.has("map_atlas"):
+		return _enemy_overworld(id, entry["map_atlas"], entry["kind"] == "boss")
 	var key := ("boss_combat" if is_boss(id) else "enemy_combat") if combat else "enemy_map"
 	if not _frames.has(key):
 		var size := Vector2i(160, 208) if key == "boss_combat" else Vector2i(80, 160) if combat else Vector2i(32, 48)
@@ -68,6 +71,24 @@ static func enemy_frames(id: String, combat: bool) -> SpriteFrames:
 				for direction in ["up", "right", "down", "left"]:
 					anims["%s_%s" % [verb, direction]] = [0, 2]
 		_frames[key] = _sprite_frames(load(ENEMY_ART + key + ".png"), size, anims)
+	return _frames[key]
+
+
+static func _enemy_overworld(id: String, filename: String, boss: bool) -> SpriteFrames:
+	var key := "overworld:" + id
+	if not _frames.has(key):
+		var texture := load(ENEMY_OVERWORLD + filename) as Texture2D
+		if texture == null:
+			return null
+		var clips := {"idle": [0]}
+		if boss:
+			clips.merge({"walk_S": [0, 1, 2, 3], "walk_E": [4, 5, 6, 7],
+				"walk_N": [8, 9, 10, 11], "walk_W": [12, 13, 14, 15]})
+		var frames := _sprite_frames(texture, Vector2i(32, 48), clips)
+		if boss:
+			for clip: StringName in [&"walk_S", &"walk_E", &"walk_N", &"walk_W"]:
+				frames.set_animation_speed(clip, 5.0)
+		_frames[key] = frames
 	return _frames[key]
 
 

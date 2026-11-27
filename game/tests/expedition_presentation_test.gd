@@ -95,6 +95,17 @@ func run() -> void:
 	typed["expedition"]["foe_type_id"] = "canto1:repeater"
 	check(room.present(typed) == OK and room._foe.sprite_frames == PlaceholderArt.enemy_frames("canto1:repeater", false)
 		and not room._foe.flip_h, "#288: the room shows its foe's map art by foe_type_id")
+	var normal_extent := CharacterArt.silhouette_extent(room._foe.sprite_frames.get_frame_texture(&"idle", 0)) * room._foe.scale.x
+	check(is_equal_approx(normal_extent, CharacterArt.map_extent()), "A regular enemy matches the class map extent")
+	for boss_id: String in ["root_mother", "moonwatch_beast", "tide_eye_matriarch", "tidewarden"]:
+		typed["expedition"]["foe_type_id"] = "canto1:" + boss_id
+		check(room.present(typed) == OK, "Presents the map encounter for " + boss_id)
+		var extent := CharacterArt.silhouette_extent(room._foe.sprite_frames.get_frame_texture(&"idle", 0)) * room._foe.scale.x
+		check(is_equal_approx(extent, normal_extent * 1.25), "Boss renders at 1.25x the class extent " + boss_id)
+		room._foe.position = room.player.position + Vector2(42, 0)
+		room._foe_alert = true
+		room._update_foe(0.016)
+		check(room._foe.animation == &"walk_W" and room._foe.is_playing(), "Boss plays a walk clip when chasing " + boss_id)
 	check(room.present(fight) == OK and room._foe.sprite_frames == room.FOE_MAP and room._foe.flip_h,
 		"A room without foe_type_id goes back to the slice foe")
 	var entered := fight.duplicate(true)
