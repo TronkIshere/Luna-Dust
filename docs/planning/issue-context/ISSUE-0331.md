@@ -189,13 +189,14 @@ Synchronised from the GitHub issue:
 
 - **Status:** IN REVIEW
 - **Started:** 2026-11-27
-- **Branch:** `codex/331-ui-icons-vfx`, based on `019e553`
-- **PR:** [#365](https://github.com/TronkIshere/Luna-Dust/pull/365) merged Guard and Bleed. The remaining art is on the review branch.
-- **Last verified commit:** The full local run started on `019e553` with the UI and effects implementation in the worktree. The final renderer runs verified the capture-only additions.
+- **Branch:** `codex/331-ui-icons-vfx`, based on `aa6788f` (two-player expeditions).
+- **PR:** [#365](https://github.com/TronkIshere/Luna-Dust/pull/365) merged Guard and Bleed. [#367](https://github.com/TronkIshere/Luna-Dust/pull/367) contains the remaining UI, icons, caster poses and VFX.
+- **Last verified code commit:** `9c41e68`.
 - **Merged commit:** [`019e553`](https://github.com/TronkIshere/Luna-Dust/commit/019e553) for Guard and Bleed.
 - **Work completed:** Replaced the remaining UI kit, loading vial, title, skill and item art and transient VFX. Retired 48 placeholder inventory rows in this issue's groups. Guard/Bleed continue to use their approved status playback.
 - **Files changed:** Theme and screen presenters, indexed skill, pose, item and effect art, scoped inventory entries, generation records, Art Bible §8, Godot tests and captures.
-- **Tests run and results:** `python scripts/ci/validate_local.py` passed all 12 groups, including 462 palette-checked assets, EN/VI font and text-fit checks, both desktop exports and three online expeditions. Godot 4.7.2 captured [the four screens in both locales](../phases/evidence/P65_ART05_UI.png), [icons and caster poses](../phases/evidence/P65_ART05_ICON_AND_CAST.png) and [the loading vial and VFX](../phases/evidence/P65_ART05_LOADING_AND_VFX.gif). The capture runner checked keyboard focus, inventory rarity, attack VFX, failed prayer and a dedicated close-up pose.
+- **Tests run and results:** `python scripts/ci/validate_local.py` passed all 12 groups on the Guard/Bleed base. After rebasing, the art, localization, rules, backend and Godot groups passed, including 462 palette-checked assets and Windows and Linux exports. `python scripts/ci/validate_coop_pair.py build/godot/windows --output build/art-review/coop-pair` passed with two packaged clients, including two reconciled settlements. Godot 4.7.2 captured [the four screens in both locales](../phases/evidence/P65_ART05_UI.png), [icons and caster poses](../phases/evidence/P65_ART05_ICON_AND_CAST.png) and [the loading vial and VFX](../phases/evidence/P65_ART05_LOADING_AND_VFX.gif). The capture runner checked keyboard focus, inventory rarity, attack VFX, failed prayer and a dedicated close-up pose. The [per-ID icon checklist](../phases/evidence/P65_ART05_ICON_CHECKLIST.md) covers all 43 skills and 26 Canto I items.
+- **Packaged solo smoke:** The initial post-rebase run stalled in its second expedition. Its lone Dustreader could not outdamage an encounter of healing drummers. A fresh staging instance passed the same `python scripts/ci/validate_online_loop.py build/godot/windows --output build/art-review/fresh-solo` check with the same Windows export, all three settlements and zero ledger discrepancies.
 - **AC status:** Scoped assets, EN/VI screens, the icon checklist and generation records are ready for art-group review.
 - **Final interfaces and contracts:** `ui_art.json` maps pack IDs to icons, caster key frames, effect strips and screen assets. Real loading progress drives the fill and falling grains. Combat visuals follow the authoritative action and status events.
 - **Known limitations / remaining work:** Review and accept the remaining art groups before closing #331.
