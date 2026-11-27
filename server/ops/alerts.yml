@@ -1,0 +1,26 @@
+groups:
+  - name: luna-release
+    rules:
+      - alert: LunaSettlementBacklog
+        expr: luna_settlement_pending_seconds_max > 30
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: A settlement transaction has remained in flight for over 30 seconds.
+      - alert: LunaApiErrorRate
+        expr: |
+          sum by (job) (rate(http_server_requests_seconds_count{job="luna",status=~"5..",uri!~"/actuator.*"}[5m]))
+          / sum by (job) (rate(http_server_requests_seconds_count{job="luna",uri!~"/actuator.*"}[5m])) > 0.05
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: More than 5% of API responses are server errors.
+      - alert: LunaMetricsUnavailable
+        expr: up{job="luna"} == 0 or absent(up{job="luna"})
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: The release service metrics endpoint is unreachable.

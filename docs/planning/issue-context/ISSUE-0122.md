@@ -156,22 +156,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `docs/122-p7-dec-05`)
-- **PR:** —
+- **Status:** IN REVIEW
+- **Started:** 2026-11-28
+- **Branch:** `docs/122-p7-dec-05`
+- **PR:** [#370](https://github.com/TronkIshere/Luna-Dust/pull/370)
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/4 verified
+- **Work completed:** Verified storefront policies, recorded the owner's channel decision for the free, wallet-free release and drafted Solana ecosystem outreach.
+- **Files changed:** Decision index, storefront policy brief and this handoff.
+- **Tests run and results:** Offline issue-context validation, documentation links and whitespace checks passed.
+- **AC status:** Four criteria covered by the dated owner decision and cited policy comparison.
 - **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #7 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #7 are open. Do not create a branch.
+- **Known limitations / remaining work:** No stores or mirror configured in this issue. Epic paperwork and any Solana support remain unconfirmed. Outreach is drafted and unsent.
+- **Blockers:** #7 accepted. Owner decision recorded.
+- **Decisions made during execution:** itch.io first, safe GitHub Releases mirror if feasible, Epic conditional.
+- **Downstream implications:** #123 prepares distribution. Future blockchain availability remains subject to G3/G4 and channel review.
+- **Next exact action:** Merge #370 and notify #123 of the recorded channel choices.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0007.md; the documents in §C
 
 ### Upstream change notices
@@ -182,4 +182,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-28 | Verified #7 acceptance and compared itch.io, direct download, Steam and Epic. Owner choice pending. |

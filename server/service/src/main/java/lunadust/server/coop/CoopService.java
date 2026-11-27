@@ -3,6 +3,7 @@ package lunadust.server.coop;
 import java.io.IOException;
 import java.security.SecureRandom;
 import java.time.Instant;
+import java.time.OffsetDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -11,6 +12,7 @@ import java.util.function.Function;
 import lunadust.content.ContentJson;
 import lunadust.runtime.HostedCoopExpedition;
 import lunadust.server.expeditions.Expeditions;
+import lunadust.server.expeditions.FallenRecoveryStore;
 import lunadust.server.expeditions.Settlements;
 import lunadust.server.persistence.SequencedCommands;
 import lunadust.server.sanctuary.Sanctuary;
@@ -27,7 +29,7 @@ final class CoopService {
     private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(CoopService.class);
     private record Member(long account, List<String> roster, long sequence, long effect) {}
     private record Header(long party, int version, int seed, long revision, Map<?, ?> pinned) {}
-    private record Run(long id, long revision, List<Member> members, HostedCoopExpedition authority) {}
+    private record Run(long id, int version, long revision, List<Member> members, HostedCoopExpedition authority) {}
 
     private final JdbcClient jdbc;
     private final TransactionTemplate tx;
@@ -35,13 +37,16 @@ final class CoopService {
     private final Expeditions expeditions;
     private final Sanctuary sanctuary;
     private final Settlements settlements;
+    private final FallenRecoveryStore recovery;
+    private final BountyOpportunities bounties;
     private final CoopEmbarkStore embark;
     private final CoopDecisionStore decisions;
     private final SecureRandom seeds = new SecureRandom();
     private final Integer fixtureSeed;
 
     CoopService(JdbcClient jdbc, TransactionTemplate tx, SequencedCommands commands, Expeditions expeditions, Sanctuary sanctuary,
-                Settlements settlements, @Value("${luna.test-endpoints:false}") boolean fixtureMode,
+                Settlements settlements, FallenRecoveryStore recovery, BountyOpportunities bounties,
+                @Value("${luna.test-endpoints:false}") boolean fixtureMode,
                 @Value("${luna.coop.fixture-seed:}") String fixedSeed) {
         this.jdbc = jdbc;
         this.tx = tx;
@@ -49,6 +54,8 @@ final class CoopService {
         this.expeditions = expeditions;
         this.sanctuary = sanctuary;
         this.settlements = settlements;
+        this.recovery = recovery;
+        this.bounties = bounties;
         if (!fixedSeed.isEmpty() && !fixtureMode) throw new IllegalStateException("Co-op fixture seed requires test endpoints");
         fixtureSeed = fixedSeed.isEmpty() ? null : Integer.valueOf(fixedSeed);
         embark = new CoopEmbarkStore(jdbc);
@@ -86,6 +93,7 @@ final class CoopService {
             var party = embark.lockParty(id).filter(identity::equals).orElseThrow(CoopService::missing);
             var choices = embark.choices(party);
             if (choices.size() != 2 || embark.active(first).isPresent() || embark.active(second).isPresent()
+                    || expeditions.huntActive(first) || expeditions.huntActive(second)
                     || sanctuary.lockTradePresence(first, second).isEmpty()) throw conflict("party_not_ready");
             var a = new CoopEmbarkStore.Boundary(firstSeq, expeditions.cooperativeEffect(first, firstSeq));
             var b = new CoopEmbarkStore.Boundary(secondSeq, expeditions.cooperativeEffect(second, secondSeq));
@@ -93,34 +101,64 @@ final class CoopService {
             int seed = fixtureSeed == null ? seeds.nextInt() : fixtureSeed;
             var members = List.of(new Member(first, choices.getFirst().roster(), a.sequence(), a.effect()),
                     new Member(second, choices.getLast().roster(), b.sequence(), b.effect()));
-            var prepared = authority("coop-party-" + id, version, seed, members, scenario, difficulty, expeditions.cooperativeModifier());
-            var pinned = Map.<String, Object>of("scenario", scenario, "difficulty", difficulty, "modifier", prepared.pinnedModifier());
+            String session = expeditions.newCooperativeSession(first, second);
+            var prepared = authority(session, version, seed, members, scenario, difficulty, expeditions.cooperativeModifier(), true);
+            var pinned = Map.<String, Object>of("scenario", scenario, "difficulty", difficulty, "modifier", prepared.pinnedModifier(),
+                    "recovery_v1", true, "session_id", session);
             long run = embark.embark(party, actor, version, seed, pinned, choices, Map.of(first, a, second, b));
-            return response(new Run(run, 0, members, prepared), actor, List.of());
+            bounties.touch(run, first);
+            bounties.touch(run, second);
+            return response(new Run(run, version, 0, members, prepared), actor, List.of());
         });
     }
 
     Map<String, Object> view(long id, long actor) {
         var members = participants(id, actor);
+        bounties.touch(id, actor);
         return response(load(id, members), actor, List.of());
+    }
+
+    Map<String, Object> assistance(long id, long actor, String kind, String confirmation) {
+        return locked(id, actor, run -> {
+            bounties.touch(id, actor);
+            Long encounter = run.authority().dangerEncounter(actor);
+            if (encounter == null) throw conflict("assistance_unavailable");
+            if (!bounties.signal(id, run.revision(), actor, encounter, kind, confirmation)) throw conflict("stale_bounty_warning");
+            return response(run, actor, List.of());
+        });
     }
 
     Map<String, Object> explore(long id, long actor, long revision, Map<?, ?> action) {
         return locked(id, actor, run -> {
             if (revision != run.revision()) throw conflict("stale_revision");
+            bounties.touch(id, actor);
             Instant at = decisions.now();
+            BountyOpportunities.Warning warning = null;
+            if ("extract".equals(action.get("type")) && run.authority().earlyExtractionAvailable(actor)) {
+                long peer = run.authority().partner(actor);
+                Long danger = run.authority().dangerEncounter(peer);
+                if (danger != null) warning = bounties.warning(id, revision, actor, peer, danger, at).orElse(null);
+            }
+            if (warning != null && (warning.confirmation().isEmpty() || !warning.confirmation().equals(action.get("bounty_confirmation")))) {
+                var hint = new HashMap<>(response(run, actor, List.of()));
+                hint.put("bounty_warning", bounties.issue(id, warning).view());
+                return Map.copyOf(hint);
+            }
             var applied = run.authority().explore(actor, action, at);
             decisions.explore(id, revision, Map.of("account", actor, "at", at.toString(), "action", action), applied.opened());
+            if (warning != null) bounties.open(id, revision + 1, warning);
+            if (applied.transfer() != null) recovery.loot(id, run.authority().sessionId(), run.version(), applied.transfer());
             settleCompleted(run, applied.opened() == null ? null : applied.opened().id());
-            return response(new Run(id, revision + 1, run.members(), run.authority()), actor, applied.events());
+            return response(new Run(id, run.version(), revision + 1, run.members(), run.authority()), actor, applied.events());
         });
     }
 
     Map<String, Object> decide(long id, long actor, long encounter, long decision, Object action) {
         return locked(id, actor, run -> {
+            bounties.touch(id, actor);
             var result = applyDecision(run, encounter, decision, actor, action);
             if (!List.of("applied", "already_resolved").contains(result.outcome())) throw conflict(result.outcome());
-            return response(new Run(id, run.revision() + (result.outcome().equals("applied") ? 1 : 0), run.members(), run.authority()),
+            return response(new Run(id, run.version(), run.revision() + (result.outcome().equals("applied") ? 1 : 0), run.members(), run.authority()),
                     actor, result.events());
         });
     }
@@ -154,6 +192,11 @@ final class CoopService {
                     "at", result.decidedAt().toString(), "action", result.action()));
             if (next != null) event.put("next_deadline", next.deadline().toString());
             decisions.resolve(stored, result.source(), event, next);
+            for (var member : run.members()) {
+                if (!Objects.equals(run.authority().dangerEncounter(member.account()), encounter)) {
+                    bounties.signal(run.id(), run.revision() + 1, member.account(), encounter, "withdraw", null);
+                }
+            }
             settleCompleted(run, encounter);
         }
         return result;
@@ -172,13 +215,20 @@ final class CoopService {
                     .param(ContentJson.write(completion.effect())).update();
             settlements.project(member.account(), Map.of("session_id", completion.effect().get("session"),
                     "view", Map.of("settlement", completion.receipt())));
+            String session = (String) completion.effect().get("session");
+            var origin = run.authority().recoveryOrigin(member.account());
+            if (origin != null) recovery.open(member.account(), session, run.id(), run.version(), origin);
+            for (var transfer : run.authority().claimedGear(member.account())) {
+                recovery.settleLoot(run.id(), session, member.sequence(), transfer, run.authority().keepsClaim(member.account(), transfer));
+            }
             jdbc.sql("UPDATE coop_expedition_members SET released_at = clock_timestamp() WHERE expedition_id = ? AND account_id = ?")
                     .params(run.id(), member.account()).update();
         }
-        jdbc.sql("""
+        int settled = jdbc.sql("""
                 UPDATE coop_expeditions SET phase = 'settled' WHERE id = ? AND phase = 'exploring' AND NOT EXISTS
                 (SELECT 1 FROM coop_expedition_members WHERE expedition_id = ? AND released_at IS NULL)""")
                 .params(run.id(), run.id()).update();
+        if (settled == 1) recovery.startCoopWindows(run.id());
     }
 
     private static CoopDecisionStore.Window window(HostedCoopExpedition.Window window) {
@@ -209,8 +259,10 @@ final class CoopService {
                 .param(id).query((row, index) -> new Header(row.getLong(1), row.getInt(2), row.getInt(3), row.getLong(4),
                         (Map<?, ?>) ContentJson.read(row.getString(5)))).optional().orElseThrow(CoopService::missing);
         var pinned = header.pinned();
-        var authority = authority("coop-party-" + header.party(), header.version(), header.seed(), members,
-                (String) pinned.get("scenario"), (String) pinned.get("difficulty"), pinned.get("modifier"));
+        boolean recoveryEnabled = Boolean.TRUE.equals(pinned.get("recovery_v1"));
+        String session = recoveryEnabled ? (String) pinned.get("session_id") : "coop-party-" + header.party();
+        var authority = authority(session, header.version(), header.seed(), members,
+                (String) pinned.get("scenario"), (String) pinned.get("difficulty"), pinned.get("modifier"), recoveryEnabled);
         for (var row : decisions.replay(id, header.revision())) {
             var body = (Map<?, ?>) ContentJson.read(row.event());
             Instant at = Instant.parse((String) body.get("at"));
@@ -221,15 +273,15 @@ final class CoopService {
                 authority.replay((long) body.get("encounter"), (long) body.get("decision"), row.source(), body.get("action"), at, deadline);
             }
         }
-        return new Run(id, header.revision(), members, authority);
+        return new Run(id, header.version(), header.revision(), members, authority);
     }
 
     private HostedCoopExpedition authority(String session, int version, int seed, List<Member> members,
-                                           String scenario, String difficulty, Object modifier) {
+                                           String scenario, String difficulty, Object modifier, boolean recoveryEnabled) {
         var companies = members.stream().map(member -> new HostedCoopExpedition.Company(member.account(),
                 expeditions.cooperativeCompany(member.account(), member.sequence(), member.effect(), version), member.roster())).toList();
         try {
-            return new HostedCoopExpedition(session, companies.getFirst(), companies.getLast(), scenario, difficulty, seed, modifier);
+            return new HostedCoopExpedition(session, companies.getFirst(), companies.getLast(), scenario, difficulty, seed, modifier, recoveryEnabled);
         } catch (IOException unavailable) {
             throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "coop_unavailable", "Pinned expedition content is unavailable.");
         }
@@ -242,9 +294,19 @@ final class CoopService {
         response.put("expedition_id", Long.toString(run.id()));
         response.put("revision", run.revision());
         response.put("events", events);
+        Long danger = run.authority().dangerEncounter(actor);
+        Instant now = danger != null || response.containsKey("deadline_at")
+                ? jdbc.sql("SELECT clock_timestamp()").query(OffsetDateTime.class).single().toInstant() : null;
+        if (danger != null) {
+            response.put("assistance_available", true);
+            long partner = run.authority().partner(actor);
+            if (run.authority().earlyExtractionAvailable(partner)) {
+                bounties.offer(run.id(), run.revision(), partner, actor, danger, now)
+                        .ifPresent(token -> response.put("extraction_offer", token));
+            }
+        }
         if (response.get("deadline_at") instanceof String at) {
-            long now = jdbc.sql("SELECT (extract(epoch FROM clock_timestamp()) * 1000)::bigint").query(Long.class).single();
-            response.put("remaining_ms", Math.max(0, Instant.parse(at).toEpochMilli() - now));
+            response.put("remaining_ms", Math.max(0, Instant.parse(at).toEpochMilli() - now.toEpochMilli()));
         }
         return Map.copyOf(response);
     }

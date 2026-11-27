@@ -33,6 +33,13 @@ static func valid(view: Dictionary) -> bool:
 	for gear: Variant in fallen:
 		if not gear is Dictionary or not is_id(gear.get("id")) or not is_id(gear.get("template_id")) or not is_id(gear.get("member_id")):
 			return false
+	var peer_corpse: Variant = data.get("peer_corpse_gear", [])
+	if not peer_corpse is Array:
+		return false
+	for gear: Variant in peer_corpse:
+		if not gear is Dictionary or not is_id(gear.get("id")) or not is_id(gear.get("template_id")) \
+				or not is_id(gear.get("member_id")) or gear.get("room_id") != view["room_id"]:
+			return false
 	return _valid_party(data.get("party")) and _valid_pack(data.get("pack")) and _valid_map(data.get("map"), view["room_id"])
 
 
@@ -83,6 +90,8 @@ static func _valid_pack(pack: Variant) -> bool:
 		return false
 	for item: Variant in pack:
 		if not item is Dictionary or not is_id(item.get("id")) or item.get("kind") not in ITEM_KINDS:
+			return false
+		if item.has("template_id") and not is_id(item["template_id"]):
 			return false
 	return true
 

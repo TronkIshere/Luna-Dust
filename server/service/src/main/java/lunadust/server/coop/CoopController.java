@@ -34,7 +34,8 @@ final class CoopController {
     private static final Map<String, Set<String>> EXPLORATION = Map.ofEntries(
             Map.entry("move", Set.of("exit_id")), Map.entry("approach", Set.of("member_id")),
             Map.entry("avoid", Set.of("member_id")), Map.entry("interact", Set.of("member_id")),
-            Map.entry("recover_gear", Set.of("member_id", "item_id")), Map.entry("camp", Set.of("member_id", "skill")),
+            Map.entry("recover_gear", Set.of("member_id", "item_id")), Map.entry("loot_corpse", Set.of("item_id")),
+            Map.entry("camp", Set.of("member_id", "skill")),
             Map.entry("discard", Set.of("slot")), Map.entry("use_oil", Set.of()), Map.entry("extract", Set.of()),
             Map.entry("desperate_retreat", Set.of()));
 
@@ -116,7 +117,8 @@ final class CoopController {
             }
             else if (!field.getKey().equals("type") && (required.contains(field.getKey())
                     || field.getKey().equals("initiative") && type.equals("approach")
-                    || field.getKey().equals("supply_id") && type.equals("interact"))) text(field.getValue());
+                    || field.getKey().equals("supply_id") && type.equals("interact")
+                    || field.getKey().equals("bounty_confirmation") && type.equals("extract"))) text(field.getValue());
             else if (!field.getKey().equals("type")) throw bad();
         }
         return action;

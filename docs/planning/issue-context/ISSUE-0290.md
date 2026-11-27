@@ -210,25 +210,22 @@ Synchronised from the GitHub issue:
 
 ## M. Execution and handoff state
 
-> Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
-
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/290-p6-rl-04`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/5 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #102 open, #285 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #102, #285 are open. Do not create a branch.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0102.md, ISSUE-0285.md; the documents in §C
+- **Status:** DONE
+- **Started:** 2026-11-28 ICT
+- **Branch:** `feature/290-p6-rl-04`
+- **PR:** [#373](https://github.com/TronkIshere/Luna-Dust/pull/373)
+- **Last verified commit:** `3a4798ed9680c5441671596b9710db20795e4d09` on master. #102, #285 and #309 were closed and accepted at branch creation.
+- **Merged commit:** `3a4798ed9680c5441671596b9710db20795e4d09`.
+- **Work completed:** D-39 v1 retains each unclaimed fallen item on its original map and seed. The peer claims it from the room outside active combat and carries it in their pack. When the expedition settles, the Sanctuary recovery window opens for 60 minutes on PostgreSQL time. A validated route and the current corpse room permit the owner to recover the item once. Unclaimed items that expire receive immutable burn and custody records.
+- **Files changed:** V15 custody, history and company effects. Hosted solo and co-op settlement, recovery API, EN/VI Town and exploration controls, and acceptance tests. [Contract v1](../../../contracts/recovery/v1.md).
+- **Tests run and results:** `mvnw.cmd -B -f server/pom.xml test -Dtest=CoopApiTest,FallenRecoveryApiTest -Dsurefire.failIfNoSpecifiedTests=false` passed 6 PostgreSQL cases. The co-op wipe path covers late combat arrival, peer loot, retries, cold replay and item ownership. Solo storage/API covers same map, ownership, wrong room, concurrent claim, ledger, expiry and memorial. An exact deadline test covers T−1 ms, T, and rollback. Godot expedition projection and Shared Sanctuary tests passed. EN/VI strings and documentation links passed. Exact head `a20afb2befb5d11824f8042b857fef4e34b8e8dc` passed all 12 mandatory steps in 287.7 s. The master squash passed the same 12 steps in 275.9 s, including Windows/Linux exports and the hosted solo wipes with 10 recoverable gear instances and zero ledger discrepancies. [Review](https://github.com/TronkIshere/Luna-Dust/pull/373#issuecomment-7228830678). [Evidence](https://github.com/TronkIshere/Luna-Dust/pull/373#issuecomment-7228893590).
+- **AC status:** 5/5 verified with real PostgreSQL plus exported-hosted evidence, reviewed exact head and master gate.
+- **Final interfaces and contracts:** `/recovery/v1/contracts` and the `loot_corpse` co-op action. V15 interleaves recovery effects with V13 and V14 at the existing account sequence. Solo v2 retains its envelope and earlier records keep their pinned policy.
+- **Known limitations / remaining work:** IP-4a connects the accepted recovery flow to the active story pack.
+- **Blockers:** None after the recorded §8 approval.
+- **Decisions made during execution:** [Delegated §8 approval](https://github.com/TronkIshere/Luna-Dust/issues/290#issuecomment-7228431734) on 2026-11-28 ICT for the original change note. V15 is coordinated before #310 V16 and #110 V17. New co-op runs use reserved, distinct session IDs with typed custody origins. The independent review exposed duplicate cargo classification, scripted roster collisions, ambiguous origins, false public burns, and a disputed claim retry. The package received targeted corrections and regression checks for those findings.
+- **Downstream implications:** #113 can traverse the same layout, verify peer loot and check a fully settled party opens its timer. #310 shares the co-op and account journals after V15.
+- **Next exact action:** #113 can exercise the approved `/recovery/v1` and co-op corpse loot from the active pack.
 
 ### Upstream change notices
 

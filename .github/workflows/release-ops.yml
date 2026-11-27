@@ -1,0 +1,98 @@
+name: Release operations
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: GitHub deployment environment
+        type: choice
+        options: [staging, production]
+        default: staging
+      staging_digest:
+        description: Full GHCR image digest from the verified staging run (required for production)
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-ops-${{ inputs.target }}
+  cancel-in-progress: false
+
+jobs:
+  image:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image: ${{ steps.publish.outputs.image || steps.promote.outputs.image }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        if: inputs.target == 'staging'
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        if: inputs.target == 'staging'
+        with:
+          distribution: temurin
+          java-version: "25"
+      - name: Verify server and alert rules
+        if: inputs.target == 'staging'
+        run: |
+          (cd server && ./mvnw -B verify)
+          docker run --rm -v "$PWD/server/ops:/rules:ro" -w /rules --entrypoint promtool \
+            prom/prometheus@sha256:63805ebb8d2b3920190daf1cb14a60871b16fd38bed42b857a3182bc621f4996 test rules alerts.test.yml
+      - name: Build and publish the release image
+        if: inputs.target == 'staging'
+        id: publish
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          image="ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_SHA}"
+          docker build -f server/service/Dockerfile -t "$image" .
+          docker push "$image"
+          digest=$(docker inspect --format '{{index .RepoDigests 0}}' "$image")
+          echo "image=$digest" >> "$GITHUB_OUTPUT"
+          printf 'Staging image: %s\n' "$digest" >> "$GITHUB_STEP_SUMMARY"
+      - name: Select the reviewed staging image
+        if: inputs.target == 'production'
+        id: promote
+        env:
+          STAGING_DIGEST: ${{ inputs.staging_digest }}
+        run: |
+          prefix="ghcr.io/${GITHUB_REPOSITORY,,}@sha256:"
+          if [[ "$STAGING_DIGEST" != "$prefix"* || ! "${STAGING_DIGEST#"$prefix"}" =~ ^[0-9a-f]{64}$ ]]; then
+            echo "::error::Supply the full GHCR image digest from the verified staging run."
+            exit 1
+          fi
+          echo "image=$STAGING_DIGEST" >> "$GITHUB_OUTPUT"
+          printf 'Image awaiting production approval: %s\n' "$STAGING_DIGEST" >> "$GITHUB_STEP_SUMMARY"
+
+  deploy:
+    needs: image
+    environment: ${{ inputs.target }}
+    runs-on: [self-hosted, linux, "${{ inputs.target }}"]
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Deploy and check database-backed readiness
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          LUNA_RELEASE_IMAGE: ${{ needs.image.outputs.image }}
+          LUNA_DB_URL: ${{ secrets.LUNA_DB_URL }}
+          LUNA_DB_USER: ${{ secrets.LUNA_DB_USER }}
+          LUNA_DB_PASSWORD: ${{ secrets.LUNA_DB_PASSWORD }}
+          LUNA_JWT_SECRET: ${{ secrets.LUNA_JWT_SECRET }}
+        run: |
+          export DOCKER_CONFIG
+          DOCKER_CONFIG=$(mktemp -d)
+          trap 'docker logout ghcr.io >/dev/null 2>&1 || true; rmdir "$DOCKER_CONFIG" 2>/dev/null || true' EXIT
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker compose -p luna-release -f server/compose.release.yml up -d --pull always
+          curl --fail --silent --show-error --retry 30 --retry-all-errors --retry-delay 2 --max-time 5 \
+            http://127.0.0.1:8081/actuator/health/readiness

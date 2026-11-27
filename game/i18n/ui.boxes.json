@@ -58,6 +58,82 @@
    "w": 600,
    "lines": 2
   },
+  "ui.bounty.area_closed": {
+   "w": 420,
+   "lines": 1
+  },
+  "ui.bounty.area_ready": {
+   "w": 420,
+   "lines": 1
+  },
+  "ui.bounty.assist_agree": {
+   "w": 154,
+   "lines": 1
+  },
+  "ui.bounty.assist_request": {
+   "w": 154,
+   "lines": 1
+  },
+  "ui.bounty.assist_withdraw": {
+   "w": 154,
+   "lines": 1
+  },
+  "ui.bounty.confirm_exit": {
+   "w": 420,
+   "lines": 1
+  },
+  "ui.bounty.contract": {
+   "w": 420,
+   "lines": 1
+  },
+  "ui.bounty.deadline": {
+   "w": 420,
+   "lines": 1
+  },
+  "ui.bounty.ended": {
+   "w": 420,
+   "lines": 1
+  },
+  "ui.bounty.health": {
+   "w": 420,
+   "lines": 1
+  },
+  "ui.bounty.join_area": {
+   "w": 420,
+   "lines": 1
+  },
+  "ui.bounty.leave_area": {
+   "w": 420,
+   "lines": 1
+  },
+  "ui.bounty.reward": {
+   "w": 420,
+   "lines": 1
+  },
+  "ui.bounty.roster": {
+   "w": 420,
+   "lines": 1
+  },
+  "ui.bounty.swap": {
+   "w": 420,
+   "lines": 1
+  },
+  "ui.bounty.title": {
+   "w": 154,
+   "lines": 1
+  },
+  "ui.bounty.unavailable": {
+   "w": 420,
+   "lines": 1
+  },
+  "ui.bounty.warning": {
+   "w": 420,
+   "lines": 3
+  },
+  "ui.bounty.warning_title": {
+   "w": 420,
+   "lines": 1
+  },
   "ui.combat.choose_ally": {
    "w": 200,
    "lines": 1
@@ -1364,6 +1440,50 @@
   "ui.scenario.watch_post": {
    "w": 160,
    "lines": 1
+  },
+  "ui.recovery.claim": {
+   "w": 420,
+   "lines": 1
+  },
+  "ui.recovery.contract": {
+   "w": 420,
+   "lines": 1
+  },
+  "ui.recovery.corpse_map": {
+   "w": 420,
+   "lines": 2
+  },
+  "ui.recovery.empty": {
+   "w": 420,
+   "lines": 1
+  },
+  "ui.recovery.expired": {
+   "w": 420,
+   "lines": 1
+  },
+  "ui.recovery.loot_partner": {
+   "w": 140,
+   "lines": 1
+  },
+  "ui.recovery.move": {
+   "w": 420,
+   "lines": 1
+  },
+  "ui.recovery.received": {
+   "w": 420,
+   "lines": 1
+  },
+  "ui.recovery.time": {
+   "w": 420,
+   "lines": 1
+  },
+  "ui.recovery.title": {
+   "w": 140,
+   "lines": 1
+  },
+  "ui.recovery.unavailable": {
+   "w": 420,
+   "lines": 2
   },
   "ui.settings.action": {
    "w": 180,

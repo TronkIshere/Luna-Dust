@@ -39,14 +39,16 @@ def fixture_funds(sql, player, issuer):
         COMMIT;""")
 
 
-def play(loop, package, output, recording, mode='trade'):
+def play(loop, package, output, recording, mode='trade', prepare=None):
     players = {}
-    roles = ('host', 'guest', 'issuer') if mode == 'trade' else ('host', 'guest')
+    roles = ('host', 'guest', 'issuer') if mode == 'trade' or prepare else ('host', 'guest')
     for role in roles:
         email, password = f'{mode}-{secrets.token_hex(6)}@example.test', secrets.token_urlsafe(20)
         players[role] = email, password, int(loop.post('/auth/register', {'email': email, 'password': password})['accountId'])
     if mode == 'trade':
         fixture_funds(loop.sql, players['guest'][2], players['issuer'][2])
+    if prepare:
+        prepare(loop.sql, players['guest'][2], players['issuer'][2])
     processes = {}
     try:
         for role in ('host', 'guest'):

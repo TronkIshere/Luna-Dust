@@ -8,6 +8,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import lunadust.rules.DungeonGenerator;
+import lunadust.rules.ExpeditionConsequences;
 import lunadust.rules.Exploration;
 
 public final class HostedCoopExpeditionTest {
@@ -53,6 +54,52 @@ public final class HostedCoopExpeditionTest {
                 "cold replay rebuilds both views and the exact live deadline from recorded actions");
         var late = rejoined.decide(next.owner(), battle.id(), next.decision(), Map.of("type", "pass_turn"), next::deadline);
         check(late.outcome().equals("applied") && late.source().equals("timeout"), "a manual request arriving at the deadline applies the fallback");
+        var keptGear = "account:11:knight_1.weapon";
+        var full = new java.util.HashMap<String, Object>(Map.of("secured_loot", List.of("watch_relic", keptGear),
+                "forfeited_loot", List.of(), "returned_pack", List.of(Map.of("id", keptGear, "kind", "found_loot"),
+                        Map.of("id", "ration", "kind", "supply"))));
+        FallenGear.removeCargoFromOrdinaryLoot(full, java.util.Set.of(keptGear));
+        check(full.get("secured_loot").equals(List.of("watch_relic"))
+                        && full.get("returned_pack").equals(List.of(Map.of("id", "ration", "kind", "supply"))),
+                "a full extraction retains ordinary loot and supplies without duplicating recovered gear into either");
+        full.put("survivors", List.of());
+        full.put("dust_awarded", 24);
+        var company = new HostedAuthority(content, () -> SEED);
+        company.restoreCoop(Map.of("session", "full-extraction-fixture", "receipt", full, "roster", List.of(), "experience", 0));
+        company.restoreRecoveredGear(SECOND, Map.of("id", keptGear, "template", "knight_sword", "kind", "WEAPON"));
+        var inventory = company.tradeCompany(SECOND).inventory();
+        check(inventory.gear().containsKey(keptGear) && !inventory.supplies().containsKey(keptGear)
+                        && inventory.supplies().get("watch_relic") == 1,
+                "company replay after full extraction grants the transferred instance to gear exactly once");
+        verifyDeferredReceipt();
+    }
+
+    private static void verifyDeferredReceipt() {
+        var blade = new ExpeditionConsequences.Gear("blade", "knight_sword", ExpeditionConsequences.GearKind.WEAPON);
+        var coat = new ExpeditionConsequences.Gear("coat", "knight_mail", ExpeditionConsequences.GearKind.ARMOR);
+        var dead = new ExpeditionConsequences.Member("knight_1", "Knight", "knight", "Knight's record", List.of(blade, coat));
+        var alive = new ExpeditionConsequences.Member("rogue_2", "Rogue", "rogue", "Rogue's record", List.of());
+        var run = ExpeditionConsequences.embark("deferred-fixture", List.of(dead, alive));
+        run = ExpeditionConsequences.recordDeath(run, dead.id(), "combat", "room-2", "battle-1");
+        run = ExpeditionConsequences.recordVictory(run, "battle-1");
+        run = ExpeditionConsequences.recover(run, "room-2", alive.id(), blade.id(), List.of()).run();
+        var receipt = Map.<String, Object>of("burns", List.of(
+                Map.of("source", "fallen", "member_id", dead.id(), "item_id", blade.id()),
+                Map.of("source", "fallen", "member_id", dead.id(), "item_id", coat.id())));
+        var snapshot = new ExpeditionSessions.Snapshot(null, null, Map.of(), 0, run, receipt);
+        var deferred = FallenGear.deferredIds(snapshot);
+        check(deferred.equals(java.util.Set.of(coat.id())), "an already recovered but discarded item has no second recovery window");
+        var settlement = new LocalSettlement(null);
+        try {
+            var completeReceipt = new java.util.HashMap<>(receipt);
+            completeReceipt.put("dust_awarded", 0);
+            settlement.settle("deferred-fixture", completeReceipt, null, 0, deferred);
+            var history = (Map<?, ?>) ((List<?>) settlement.sanctuary(java.util.Set.of()).get("settlements")).getFirst();
+            check(((List<?>) history.get("burns")).equals(List.of(Map.of("source", "fallen", "member_id", dead.id(), "item_id", blade.id()))),
+                    "Sanctuary history reports the discarded burn and leaves the untouched corpse gear pending");
+        } catch (java.io.IOException unexpected) {
+            throw new AssertionError(unexpected);
+        }
     }
 
     private static HostedCoopExpedition hosted(HostedAuthority.Content content) throws Exception {
