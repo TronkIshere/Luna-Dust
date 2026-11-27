@@ -2,6 +2,7 @@ package lunadust.runtime;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Map;
 import lunadust.content.ContentJson;
@@ -63,15 +64,88 @@ public final class CantoExpeditionGrammarTest {
             }
             require(locations.size() > 2 && materials.size() == 2, "v3 has independent spatial and material variants");
         }
+        checkGenerated(root);
+        checkSeedReservations();
         checkReplays(root);
-        System.out.println("PASS Canto I grammar: v2 stable, v3 layout/material/roles across 256 cases, v1/v2/v3 replays");
+        System.out.println("PASS Canto I grammar: v2 stable, v3 layout/material/roles across 256 cases, v4 4096 distinct layouts and tile seeds, v1–v4 replays");
+    }
+
+    private static void checkSeedReservations() throws Exception {
+        var directory = Files.createTempDirectory("luna-dungeon-seeds");
+        var cursor = directory.resolve("cursor");
+        try {
+            var first = CantoDungeon.localSeeds(cursor);
+            var second = CantoDungeon.localSeeds(cursor);
+            var reserved = new HashSet<Integer>();
+            for (int i = 0; i < 64; i++) {
+                require(reserved.add((i % 2 == 0 ? first : second).getAsInt()), "local cursor never reissues a seed");
+            }
+            require(Files.readString(cursor).equals("64"), "cursor survives opening a new allocator");
+            var restarted = CantoDungeon.localSeeds(cursor);
+            require(reserved.add(restarted.getAsInt()), "the next session keeps the same cursor");
+        } finally {
+            Files.deleteIfExists(directory.resolve("cursor.lock"));
+            Files.deleteIfExists(cursor);
+            Files.delete(directory);
+        }
+    }
+
+    private static void checkGenerated(Path root) throws Exception {
+        var generated = CantoExpeditions.load(root, 4);
+        for (String boss : CantoExpeditions.ROUTES.subList(1, 5)) {
+            var topologies = new HashSet<Object>();
+            var tileSeeds = new HashSet<Integer>();
+            for (int index = 0; index < 1024; index++) {
+                int seed = index == 0 ? Integer.MIN_VALUE : index == 1 ? Integer.MAX_VALUE : index - 512;
+                var route = generated.route(boss, "easy", seed);
+                require(route.equals(generated.route(boss, "easy", seed)), "v4 preserves the expedition across replay");
+                var rooms = route.layout().rooms();
+                require(rooms.size() >= 16 && rooms.size() <= 21, "v4 room count");
+                require(rooms.values().stream().map(room -> room.cell()).distinct().count() == rooms.size(), "distinct cells");
+                var graph = new HashMap<String, Object>();
+                rooms.forEach((id, room) -> graph.put(id, List.of(room.cell(), room.exits())));
+                require(topologies.add(graph), "duplicate seeded layout in sample: " + boss + " " + seed);
+                require(tileSeeds.add(CantoDungeon.roomSeed(seed, "room-0")), "two seeds reach the same local room seed");
+                require(rooms.get("room-1").exits().keySet().equals(Set.of(Direction.WEST, Direction.EAST)), "painted arena sockets");
+                require(rooms.values().stream().mapToInt(room -> room.exits().size()).sum() / 2 >= rooms.size(), "approach loop");
+                rooms.values().forEach(room -> room.exits().forEach((direction, next) -> {
+                    var other = rooms.get(next);
+                    require(other.cell().equals(room.cell().step(direction))
+                            && room.id().equals(other.exits().get(direction.opposite())), "adjacent reciprocal doors");
+                }));
+                require(reachable(route, "").size() == rooms.size(), "each room is reachable");
+                require(!reachable(route, "room-1").contains("room-2"), "boss gates the objective");
+                require(!reachable(route, "room-2").contains("room-3"), "objective gates extraction");
+                require(route.features().get("room-5") instanceof Exploration.AuthoredEvent
+                        && route.features().get("room-6") instanceof Exploration.Camp
+                        && route.features().get("room-4") instanceof Exploration.Encounter,
+                        "dedicated roles survive topology changes");
+                require(route.features().values().stream().filter(feature -> feature instanceof Exploration.Camp).count() == 2
+                        && route.features().values().stream().filter(feature -> feature instanceof Exploration.AuthoredEvent).count() == 2
+                        && route.features().values().stream().anyMatch(feature -> feature instanceof Exploration.Curio),
+                        "branches contain a discovery, cache and shelter");
+            }
+        }
+    }
+
+    private static Set<String> reachable(CantoExpeditions.Route route, String blocked) {
+        var pending = new ArrayDeque<String>();
+        var seen = new HashSet<String>();
+        pending.add("room-0");
+        seen.add("room-0");
+        while (!pending.isEmpty()) {
+            for (String next : route.layout().rooms().get(pending.removeFirst()).exits().values()) {
+                if (!next.equals(blocked) && seen.add(next)) pending.addLast(next);
+            }
+        }
+        return seen;
     }
 
     private static void checkReplays(Path root) throws Exception {
         var wire = new WireContract(root.resolve("contracts/v2/schema.json"));
         var roster = RankedEncounterContent.load(root);
         var modifier = new WorldModifier("review_test", 1, 4);
-        for (int version : List.of(1, 2, 3)) {
+        for (int version : List.of(1, 2, 3, 4)) {
             var content = CantoExpeditions.load(root, version);
             var traces = new ArrayList<Map<String, Object>>();
             var authority = new ExpeditionSessions(ExpeditionContent.load(root, roster),

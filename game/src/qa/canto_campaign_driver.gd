@@ -3,8 +3,8 @@ extends Node
 
 const TRAIL := ["east", "north", "east", "east", "east", "east", "east", "west"]
 const PARTY := ["knight_1", "rogue_2", "barber_surgeon_3", "dustreader_4"]
-const NEXT_ROOM := {"room-0": "room-5", "room-5": "room-6", "room-6": "room-1",
-	"room-1": "room-2", "room-2": "room-3"}
+const NEXT_ROOM := {"room-0": "room-5", "room-5": "room-10", "room-10": "room-6", "room-6": "room-11",
+	"room-11": "room-1", "room-1": "room-2", "room-2": "room-3"}
 
 var campaign: Node2D
 var failed := false
@@ -145,13 +145,35 @@ func _drive_play(play: Node2D) -> void:
 			if not seen.has(key):
 				seen[key] = true
 				await _capture(key.trim_prefix("canto1:") + "-combat")
-			if play._select_attack():
-				(play.get("_hud").targets.get_child(0) as Button).pressed.emit()
-			else:
-				(play.get("_pass") as Button).pressed.emit()
+			if not _heal_if_needed(play.get("_hud"), view):
+				if play._select_attack():
+					(play.get("_hud").targets.get_child(0) as Button).pressed.emit()
+				else:
+					(play.get("_pass") as Button).pressed.emit()
 			await _accepted(play)
 		"exploration":
 			await _explore(play, view)
+
+
+func _heal_if_needed(hud: CombatHud, view: Dictionary) -> bool:
+	var injured := ""
+	var lowest := 0.45
+	for unit: Dictionary in view["combatants"]:
+		if unit["side"] == "enemy" or unit["dead"]:
+			continue
+		var fraction := float(unit["hp"]) / float(unit["max_hp"])
+		if fraction < lowest:
+			lowest = fraction
+			injured = unit["id"]
+	if injured.is_empty():
+		return false
+	for button: Button in hud.skills.get_children():
+		var skill: String = button.get_meta("skill_id", "")
+		if not button.disabled and skill in ["barber_field_surgery", "dust_weave_wounds"] \
+				and injured in button.get_meta("target_ids", []):
+			button.pressed.emit()
+			return hud.select_target(injured) == OK
+	return false
 
 
 func _embark(play: Node2D, contract: String) -> void:
@@ -168,11 +190,54 @@ func _embark(play: Node2D, contract: String) -> void:
 
 func _explore(play: Node2D, view: Dictionary) -> void:
 	var data: Dictionary = view["expedition"]
-	if data["room_template"] == "tidecaves_pool" and not seen.has("golden-d"):
-		seen["golden-d"] = true
-		await _capture("golden-d-tidecaves-pool")
+	var name: String = data["room_template"]
+	if name.begins_with("canto1:") and data.has("room_seed"):
+		var capture_key: String = str(play.get("campaign_contract")).trim_prefix("canto1:") + "-" + name.trim_prefix("canto1:")
+		if not seen.has(capture_key):
+			seen[capture_key] = true
+			await _capture(capture_key)
+			var room: ExplorationRoom = play.get("_room")
+			if name in ["canto1:ossuary_vault", "canto1:moonwatch_dial", "canto1:tide_gauge", "canto1:tidewarden_seep"] \
+					and not room._seeded_spec["props"].is_empty() and not captured.is_empty():
+				var p: Vector2i = room._seeded_spec["props"][0]["cell"]
+				var arrival: Vector2 = room.player.position
+				for step: Vector2i in CantoDungeonRoom.STEPS:
+					var side := Vector2(p + step) * room.TILE + Vector2.ONE * (room.TILE / 2.0)
+					if room._can_walk(side):
+						room.player.position = side
+						room._update_camera()
+						await _capture(capture_key + "-chi-tiet")
+						break
+				room.player.position = arrival
+				room._update_camera()
 	var actions: Array = data["actions"]
 	var hud: ExplorationHud = play.get("_explore")
+	if "use_oil" in actions and int(view["light"]) < 48:
+		if hud.request_action("use_oil") != OK:
+			_fail("Could not add oil before exploring " + view["room_id"])
+			return
+		await _accepted(play)
+		return
+	if "camp" in actions:
+		var most_stressed: Dictionary = data["party"][0]
+		for member: Dictionary in data["party"]:
+			if int(member["stress"]) > int(most_stressed["stress"]):
+				most_stressed = member
+		var members := hud._members
+		for option in members.item_count:
+			if members.get_item_metadata(option) == most_stressed["id"]:
+				members.select(option)
+				break
+		if int(most_stressed["stress"]) >= 45:
+			for option in hud._options.item_count:
+				if hud._options.get_item_metadata(option) == "comfort":
+					hud._options.select(option)
+					break
+		if hud.request_action("camp") != OK:
+			_fail("Could not use the camp on the main route")
+			return
+		await _accepted(play)
+		return
 	for action in ["approach", "extract", "interact"]:
 		if action in actions:
 			if hud.request_action(action) != OK:

@@ -647,6 +647,11 @@
         "room_template": {
           "$ref": "#/$defs/id"
         },
+        "room_seed": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
         "feature": {
           "enum": [
             "none",

@@ -553,6 +553,9 @@ final class ExpeditionSessions {
                         "max_hp", member.maxHp(), "stress", member.stress())).toList(), "pack", packView(state.pack()),
                 "hunger", Map.of("rooms_until_meal", 6 - state.transitions() % 6, "rations_required", (living + 1) / 2),
                 "map", knownMap(run.layout, state), "fallen_gear", fallen.stream().map(item -> gearView(item.gear(), item.memberId())).toList()));
+        if (run.route != null && run.route.version() == 4 && room.template().startsWith("canto1:")) {
+            expedition.put("room_seed", CantoDungeon.roomSeed(state.seed(), room.id()));
+        }
         String encounter = run.engine.encounterId(state);
         // #288: the room's visible foe is the lead type of the encounter pool, so the client can show its art.
         if (encounter != null) expedition.put("foe_type_id", (run.route == null
@@ -690,6 +693,7 @@ final class ExpeditionSessions {
                 var exits = route.layout().exitsByRoom();
                 route.layout().rooms().forEach((id, room) -> chunks.put(id, List.of(room.cell().x(), room.cell().y(),
                         room.kind().name(), room.template(), exits.get(id))));
+                if (route.version() == 4) chunks.put("tile_seed", state.seed());
                 trace.put("layout_hash", digest(ContentJson.write(chunks)));
             }
             // Rest timing is a Sanctuary concern. The replay needs each member's identity and carried mind.

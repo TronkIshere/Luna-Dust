@@ -122,15 +122,17 @@ func _build_road(rows: Array, tile_px: int, paving: Array, stone: Texture2D, pat
 
 ## Assembles the Golden Tidecaves chamber from the actual projected walk grid.
 ## Runs share UVs across rows; a socket only opens when the authority supplies it.
-func build_tidal_pool(rows: Array, doors: Dictionary, tile_px: int) -> bool:
+func build_tidal_pool(rows: Array, doors: Dictionary, tile_px: int, style := "", phase := Vector2i.ZERO) -> bool:
 	var width: int = rows[0].length()
 	var extent := Vector2(width, rows.size()) * tile_px
 	var materials := {
-		"stone": texture_for("cliff_face"), "cap": texture_for("basalt"),
+		"stone": texture_for("masonry" if style == "ruin" else "cliff_face"), "cap": texture_for("basalt"),
 		"pool": texture_for("wash"), "water": texture_for("deep_water"),
-		"threshold": texture_for("footpath"),
+		"threshold": texture_for("footpath"), "floor": texture_for("bedrock" if style == "ruin" else "damp_rock"),
+		"trim": texture_for("street" if style == "ruin" else "footpath"),
 	}
-	if materials.values().has(null) or not build(extent, {"base": "damp_rock"}):
+	var seeded := not style.is_empty()
+	if materials.values().has(null) or not build(extent, {"base": "interior_void" if seeded else "damp_rock"}):
 		return false
 	var sockets := {}
 	var shores: Array[PackedVector2Array] = []
@@ -141,6 +143,10 @@ func build_tidal_pool(rows: Array, doors: Dictionary, tile_px: int) -> bool:
 		sockets[Vector2i(cell[0], cell[1]) + axis] = true
 	for y in rows.size():
 		var line: String = rows[y]
+		if seeded:
+			for x in width:
+				if line[x] == "#" and _chamber_wall(rows, x, y):
+					line[x] = "W"
 		var start := 0
 		for x in range(width + 1):
 			if x < width and not sockets.has(Vector2i(x, y)) and (x == start or line[x] == line[start]):
@@ -150,9 +156,15 @@ func build_tidal_pool(rows: Array, doors: Dictionary, tile_px: int) -> bool:
 				var position := Vector2(start, y) * tile_px
 				var size := Vector2(x - start, 1) * tile_px
 				match line[start]:
-					"#":
-						_rect_surface("Face_" + label, materials["stone"], position, size)
-						_rect_surface("Cap_" + label, materials["cap"], position, Vector2(size.x, 5))
+					"#", "W":
+						if not seeded or line[start] == "W":
+							_rect_surface("Face_" + label, materials["stone"], position, size)
+							_rect_surface("Cap_" + label, materials["cap"], position, Vector2(size.x, 5))
+					".", "O", "p":
+						if seeded:
+							var art: Texture2D = materials["trim"] if line[start] == "p" else materials["floor"]
+							var floor := _surface("Floor_" + label, art, _rectangle(position, size), {})
+							floor.texture_offset = Vector2(phase)
 					"~":
 						_join_shore(shores, _rectangle(position, size))
 					"+":
@@ -173,6 +185,15 @@ func build_tidal_pool(rows: Array, doors: Dictionary, tile_px: int) -> bool:
 		pool.material = _water
 	get_node("Base").z_index = -2
 	return true
+
+
+func _chamber_wall(rows: Array, x: int, y: int) -> bool:
+	var width: int = rows[0].length()
+	for point: Vector2i in [Vector2i(x - 1, y), Vector2i(x + 1, y), Vector2i(x, y - 1), Vector2i(x, y + 1)]:
+		if point.x >= 0 and point.x < width and point.y >= 0 and point.y < rows.size():
+			if rows[point.y][point.x] in [".", "p", "O", "+", "~"]:
+				return true
+	return false
 
 
 func _join_shore(shores: Array[PackedVector2Array], piece: PackedVector2Array) -> void:

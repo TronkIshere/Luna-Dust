@@ -38,9 +38,9 @@ def main():
     if game.returncode or 'SCRIPT ERROR:' in recording or expected not in recording:
         raise RuntimeError(recording)
     traces = [json.loads(line) for line in trace.read_text(encoding='utf-8').splitlines()]
-    if len(traces) != 4 or any(row.get('layout_version') != 3 or len(row.get('layout_hash', '')) != 64
+    if len(traces) != 4 or any(row.get('layout_version') != 4 or len(row.get('layout_hash', '')) != 64
                                or row.get('ending') != 'full_extraction' for row in traces):
-        raise RuntimeError('Expected four extracted contracts pinned to the v3 layout grammar.')
+        raise RuntimeError('Expected four extracted contracts pinned to the v4 layout grammar.')
     print(expected)
 
 

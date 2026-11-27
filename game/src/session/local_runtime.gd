@@ -24,7 +24,7 @@ func start(package_dir: String) -> String:
 	_ready_file = ProjectSettings.globalize_path("user://ready-%s.json" % _token)
 	var arguments := PackedStringArray(["-XX:-UsePerfData"])
 	if "--canto-campaign" in LaunchOptions.args():
-		arguments.append("-Dlunadust.review.cantoWorld=true")
+		arguments.append("-Dlunadust.review.cantoLayout=4")
 	arguments.append_array(["-jar", jar, package_dir, _ready_file, _token])
 	_pid = OS.create_process(executable, arguments)
 	if _pid < 0:

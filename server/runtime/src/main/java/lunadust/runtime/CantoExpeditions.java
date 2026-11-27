@@ -15,7 +15,10 @@ import lunadust.rules.DungeonGenerator.Room;
 import lunadust.rules.Exploration;
 
 /** Local Sanctuary routes built from the Canto I authored boss fights and regional spawn tables. */
-record CantoExpeditions(RankedEncounterContent ranked, CantoExpeditionGrammar grammar) {
+record CantoExpeditions(RankedEncounterContent ranked, CantoExpeditionGrammar grammar, int version) {
+    CantoExpeditions(RankedEncounterContent ranked, CantoExpeditionGrammar grammar) {
+        this(ranked, grammar, grammar == null ? 1 : grammar.version());
+    }
     private static final String PACK = "content/cantos/canto_01";
     private static final String PATROL = "canto1:patrol";
     private static final Map<String, String> TEMPLATES = Map.of(
@@ -27,7 +30,8 @@ record CantoExpeditions(RankedEncounterContent ranked, CantoExpeditionGrammar gr
             "canto1:tide_eye_matriarch", "canto1:tidewarden");
 
     static CantoExpeditions load(Path root) throws IOException {
-        return load(root, Boolean.getBoolean("lunadust.review.cantoWorld") ? 3 : 1);
+        return load(root, Integer.getInteger("lunadust.review.cantoLayout",
+                Boolean.getBoolean("lunadust.review.cantoWorld") ? 3 : 1));
     }
 
     static CantoExpeditions load(Path root, int version) throws IOException {
@@ -41,7 +45,7 @@ record CantoExpeditions(RankedEncounterContent ranked, CantoExpeditionGrammar gr
         }
         // The review grammar is opt-in until its content and recovery migration are accepted.
         var grammar = switch (version) {
-            case 1 -> null;
+            case 1, 4 -> null;
             case 2 -> CantoExpeditionGrammar.load(root.resolve(PACK + "/expedition_grammar.json"));
             case 3 -> CantoExpeditionGrammar.load(root.resolve(PACK + "/expedition_grammar_v3.json"));
             default -> throw new IllegalArgumentException("Unknown Canto I layout version " + version);
@@ -49,7 +53,7 @@ record CantoExpeditions(RankedEncounterContent ranked, CantoExpeditionGrammar gr
         if (grammar != null && grammar.version() != version) {
             throw new IllegalArgumentException("Canto I layout file has an unexpected version");
         }
-        return new CantoExpeditions(ranked, grammar);
+        return new CantoExpeditions(ranked, grammar, version);
     }
 
     Route route(String id, String tier, int seed) {
@@ -57,13 +61,16 @@ record CantoExpeditions(RankedEncounterContent ranked, CantoExpeditionGrammar gr
         String region = ranked.enemies().get(id).region();
         var pool = ranked.spawnTables().get(region).get(tier);
         String patrol = pool.get(new CommandRandom(seed ^ 0x5AD2C01, 1).below(pool.size()));
-        var layout = grammar == null ? legacyLayout(id) : grammar.generate(region, TEMPLATES.get(id), seed);
+        var generated = version == 4 ? new CantoDungeon(region, id, seed) : null;
+        var layout = generated != null ? generated.build(TEMPLATES.get(id))
+                : grammar == null ? legacyLayout(id) : grammar.generate(region, TEMPLATES.get(id), seed);
         var features = new HashMap<String, Exploration.Feature>();
         if (grammar != null) features.putAll(grammar.features(region));
+        if (generated != null) features.putAll(generated.features());
         features.put("room-1", new Exploration.Encounter(id, false, 0));
         features.put("room-4", new Exploration.Encounter(PATROL, true, 0));
-        return new Route(id, layout, encounter.light(), Map.copyOf(features),
-                Map.of(id, encounter.enemies(), PATROL, List.of(patrol)), grammar == null ? 1 : grammar.version());
+        return new Route(id, layout, version == 4 ? Math.min(100, encounter.light() + 9) : encounter.light(), Map.copyOf(features),
+                Map.of(id, encounter.enemies(), PATROL, List.of(patrol)), version);
     }
 
     private static Layout legacyLayout(String id) {

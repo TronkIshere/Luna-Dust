@@ -1,5 +1,7 @@
 # Canto I · Bản review mở rộng theo mặt cắt địa lý
 
+> Xem [dungeon sinh theo seed V4](CANTO_I_DUNGEON_V4.md) để thử nhánh dungeon mới.
+
 ## Mặt cắt và đường chơi
 
 Z0 nằm trên mỏm hứng sóng. Các đường Z1 đi qua công trình đá ven vách và dấu tích Ancient Ruins ở cao độ lớn hơn. Sau đó đường đồi xuống chân đồi và Sanctuary phía trong đất liền. Tidecaves nằm dưới dải đá ven biển. Khoang cuối Tidewarden và vệt Dust dâng là liên hệ thị giác với Z0 trong bản review theo hình chủ dự án cung cấp. Cửa hợp đồng ở Sanctuary vẫn điều phối chuyến đi. Tọa độ trên bản đồ gameplay không được dùng để suy ra tỷ lệ địa lý hoặc một lối xuyên vách có thể đi bộ.

@@ -63,6 +63,7 @@ func run() -> void:
 	check(room.present(hall) == OK and not room.get_node("RuinsHallMap").visible and room.tiles.visible,
 		"Expedition Hall with a north exit keeps its matching modular layout")
 	await _check_tidal_pool(room, with_knight, args)
+	_check_seeded_rooms(room, with_knight)
 	check(room.present(view) == OK, "Restore the expedition fixture after the Hall checks")
 	var pack_slots := hud.get_node_or_null("%PackSlots") as Control
 	var meal := hud.get_node_or_null("%Meal") as Label
@@ -178,6 +179,63 @@ func run() -> void:
 		check(should_capture and strip.save_png(args[2]) == OK, "Saved four rendered light states")
 	check_ruins_routes(room, view)
 	quit(1 if failures else 0)
+
+
+func _check_seeded_rooms(room: ExplorationRoom, fixture: Dictionary) -> void:
+	var data := fixture.duplicate(true)
+	var generated := CantoDungeonRoom.new()
+	var unique := {}
+	var connected := true
+	var directions := ["north", "east", "south", "west"]
+	for style: String in CantoDungeonRoom.SHAPES:
+		for sample in 16:
+			var exits := []
+			for bit in directions.size():
+				if sample & (1 << bit):
+					exits.append(directions[bit])
+			var layout := generated.build("canto1:" + style, sample * 1313 - 3, exits)
+			var rows: Array = layout["rows"]
+			var spawn := Vector2i(layout["spawn"][0], layout["spawn"][1])
+			var reachable := {spawn: true}
+			var pending: Array[Vector2i] = [spawn]
+			var index := 0
+			while index < pending.size():
+				var at := pending[index]
+				index += 1
+				for step: Vector2i in CantoDungeonRoom.STEPS:
+					var next := at + step
+					if not reachable.has(next) and rows[next.y][next.x] in [".", "+"]:
+						reachable[next] = true
+						pending.append(next)
+			for id: String in exits:
+				var door: Array = layout["doors"][id]
+				var at := Vector2i(door[0], door[1])
+				connected = connected and reachable.has(at) and reachable.has(at + CantoDungeonRoom.INWARD[id])
+			for y in rows.size():
+				for x in rows[y].length():
+					if rows[y][x] in [".", "+"]:
+						connected = connected and reachable.has(Vector2i(x, y))
+			unique[str(layout["rows"]) + str(layout["pavement"]) + str(layout["phase"])] = true
+	check(connected, "Seeded chambers keep every entry, door and floor cell connected")
+	check(unique.size() == 16 * CantoDungeonRoom.SHAPES.size(), "288 chamber and tile samples have distinct signatures")
+	data["expedition"]["room_template"] = "canto1:tide_gauge"
+	data["expedition"]["room_seed"] = 11
+	data["exits"] = directions
+	check(room.present(data) == OK and is_instance_valid(room._tidal_pool) and not room.tiles.visible,
+		"A projected seed builds its chamber in Godot")
+	var geometry := room._seeded_spec.duplicate(true)
+	var art := room._tidal_pool
+	check(room.present(data) == OK and room._seeded_spec == geometry and room._tidal_pool == art,
+		"Replaying a projection keeps both geometry and the existing art nodes")
+	for id: String in directions:
+		var at := room._door_position(id)
+		check(room._can_walk(at) and room._can_walk(at + Vector2(CantoDungeonRoom.INWARD[id]) * room.TILE),
+			"Seeded " + id + " has a safe inner arrival at real foot size")
+	data["expedition"]["room_seed"] = 23
+	check(room.present(data) == OK and room._seeded_spec != geometry and not is_instance_valid(art),
+		"A different seed changes room geometry and tiles even with the same room ID")
+	data["expedition"]["room_seed"] = 1.5
+	check(room.present(data) == ERR_INVALID_DATA, "The renderer rejects a non-integer seed")
 
 
 func _check_tidal_pool(room: ExplorationRoom, with_knight: Dictionary, args: PackedStringArray) -> void:
