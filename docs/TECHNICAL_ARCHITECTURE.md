@@ -99,8 +99,9 @@ four light bands used by combat. Existing skill flashes and distortion remain
 in the presentation layer. Reduced flicker holds animated light energy steady.
 
 Exploration casts shadows from authored prop footprints or blocked tiles.
-Actor occluders use the bottom of the sprite's alpha bounds and follow its
-footprint. The Awakened stays shadowless. The approved Knight and Awakened
+On the map, actor occluders follow the sprite's footprint. In combat, each
+ground shadow projects the active animation frame from its resting foot line
+and fades with distance. The Awakened stays shadowless. The approved Knight and Awakened
 atlases supply deterministic normal maps via `tools/art/derive_hero_normals.py`.
 The sprite colour atlases and rule data are unchanged. The expedition
 validator's `--compare-lighting` mode replays the same route with light enabled
