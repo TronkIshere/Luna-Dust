@@ -22,7 +22,7 @@ func _run() -> void:
 	var button := current_scene.get_node_or_null("Dev/Navigate") as Button  # the legacy slice entry, moved under Dev by #299
 	if button == null:
 		push_error("Boot is missing its original navigation button.")
-		quit(1)
+		CantoAudio.for_tree(self).request_quit(1)
 		return
 	button.pressed.emit()
 	await scene_changed
@@ -39,7 +39,7 @@ func _run() -> void:
 	unattached.free()
 
 	print("Godot foundation: ", "PASS" if failures == 0 else "FAIL")
-	quit(0 if failures == 0 else 1)
+	CantoAudio.for_tree(self).request_quit(0 if failures == 0 else 1)
 
 
 func check(passed: bool, description: String) -> void:
