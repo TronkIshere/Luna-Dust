@@ -102,6 +102,16 @@ class ValidateArtTest(unittest.TestCase):
         self.assertEqual([(path, code) for path, code, _ in errors],
                          [('no_batch.png', 'batch'), ('bad_density.png', 'density'), ('ok.png', 'batch')])
 
+    def test_v2_palette_checks_shade_order_roles_tints_and_ui_swatches(self):
+        definition = validate_art.read_palette(self.dir)
+        self.assertEqual(validate_art.palette_v2_errors(definition), [])
+        definition['material_ramps']['stone']['shades'].reverse()
+        definition['material_ramps']['water']['glow'] = '#000001'
+        definition['scene_tints'].pop('cliff')
+        definition['colours'] = [colour for colour in definition['colours'] if colour['hex'] != '#D2D2C6']
+        _, errors = validate_art.validate(self.dir, {'assets': []}, definition)
+        self.assertEqual([code for _, code, _ in errors], ['ramps', 'ramps', 'tints', 'contrast'])
+
     def test_repository_art_is_valid(self):
         checked, errors = validate_art.validate(ROOT)
         self.assertGreater(checked, 0)

@@ -33,6 +33,22 @@ The **Luna Dust palette** is Lore XIII-A plus the XIII-I environment ramps, plus
 | Outline | 1 px `#060707` around every world sprite (characters, enemies, props that stand on the floor). Tiles, scenes and backdrops have none. |
 | Forbidden | `#000000`, `#FFFFFF`, any semi-transparent pixel, any colour outside the palette |
 
+
+### 1.1 Material ramps and runtime colours (#327)
+
+Use [palette v2](../art/palette.json) for all eight ramps. Each material has 3–6 ordered form shades plus shadow, highlight, rim and glow. All roles select from the existing 64 named colours. The timber ramp also covers leather. Use the form shades and local shadow or highlight for diffuse art. The runtime applies rim, glow and the regional ambient tint under D-53.
+
+| Region | Ambient tint |
+|---|---|
+| Ancient Ruins | `#182828` |
+| Tidecaves | `#284848` |
+| Sanctuary | `#4E4E42` |
+| Cliff | `#1A1F1E` |
+
+The [labelled swatches](planning/phases/evidence/P65_ART02_ramps.png) show the shades and light roles side by side. [PixelLab's PNG](../art/pixellab/palette.png) contains all 64 colours in source order. [Godot's resource](../game/assets/art/palette.tres) exposes `swatches`, `outline`, `material_ramps` and `scene_tints` as metadata. A ramp's `shades` are a `PackedColorArray` and its light roles are `Color` values. Region tints provide colour keys for #328 to apply at the scene's own brightness.
+
+Run `python tools/art/export_palette.py` after changing the source palette. Add `--evidence` to refresh the labelled image with Pillow. Local validation checks the palette, the existing per-kind colour limits, both exports and the selected §8 UI pairs at 4.5:1 for text and 3:1 for focus, status and rarity graphics.
+
 ## 2. Grid, scale and density tiers
 
 | Item | Rule (spec §4.1, D-43) |
