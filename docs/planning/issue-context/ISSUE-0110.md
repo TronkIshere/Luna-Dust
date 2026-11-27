@@ -2,7 +2,7 @@
 issue: 110
 key: P6-GD-01
 schema: 1
-generated: 2026-11-26
+generated: 2026-11-28
 -->
 # Issue #110 — P6-GD-01: execution context
 
@@ -20,11 +20,11 @@ generated: 2026-11-26
 | Type | implementation |
 | Estimate | L (≤ 3 person-weeks) (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-11-26 (sections A–L) |
+| Context document | schema 1 · generated 2026-11-28 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
-- **Why it exists:** Lore XVIII specifies the 12–15 minute prologue: events T01–T15, hints G1–G18, flags FLAG_WOKE…FLAG_GUILD_NAMED, three teaching fights and the guild naming at the fireplace.
+- **Why it exists:** Lore XVIII provides the prologue structure: events T01–T15, hints G1–G18, flags FLAG_WOKE…FLAG_GUILD_NAMED and guild naming at the fireplace. The Owner-approved story route uses safe surface exploration through Z5, with gameplay battles beginning in Expedition.
 - **Expected result:** A new player finishes the prologue without help and names a guild.
 - **Contribution to the phase:** Produce the ≈1-hour Canto I on validated pack conventions plus the World Director foundation. The team owns all canonical content. Pre-production after G1 + D-34; pack-dependent work after #102.
 - **Feeds:** [#113](ISSUE-0113.md) `P6-INT-01` (integration/acceptance checkpoint).
@@ -57,13 +57,13 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
-| #102 `P6-GATE-ENTRY` P6 entry check — G1 passed, online loop and pack conventions validated, decisions recorded | Phase gate | Verify the P6 entry criteria before any production work starts. | [ISSUE-0102.md](ISSUE-0102.md) | OPEN |
-| #105 `P6-RL-01` Canto I classes and skills in the authoritative rules — five classes, 6–7 rank-restricted skills each, prologue and guest kits | Hard dependency | All Canto I classes, skills and prologue kits run in the Java rules with balance evidence. | [ISSUE-0105.md](ISSUE-0105.md) | OPEN |
-| #106 `P6-LD-01` Prologue Z0–Z5 and Sanctuary layout — maps, triggers, guild hall, trade and bounty board placement | Hard dependency | Playable prologue maps and the shared Sanctuary town. | [ISSUE-0106.md](ISSUE-0106.md) | OPEN |
+| #102 `P6-GATE-ENTRY` P6 entry check — G1 passed, online loop and pack conventions validated, decisions recorded | Hard dependency | Verify the P6 entry criteria before any production work starts. | [ISSUE-0102.md](ISSUE-0102.md) | CLOSED |
+| #105 `P6-RL-01` Canto I classes and skills in the authoritative rules — five classes, 6–7 rank-restricted skills each, prologue and guest kits | Hard dependency | All Canto I classes, skills and prologue kits run in the Java rules with balance evidence. | [ISSUE-0105.md](ISSUE-0105.md) | CLOSED |
+| #106 `P6-LD-01` Prologue Z0–Z5 and Sanctuary layout — maps, triggers, guild hall, trade and bounty board placement | Hard dependency | Playable prologue maps and the shared Sanctuary town. | [ISSUE-0106.md](ISSUE-0106.md) | CLOSED |
 
 #### #102 `P6-GATE-ENTRY`
 
-- **Why required:** Phase entry: the previous phase's exit evidence (decisions, contracts, artifacts) must be accepted.
+- **Why required:** Produces an output this issue builds on.
 - **Outputs needed:** Entry record in the P6 plan
 - **Decisions/contracts it establishes:** Phase exit evidence and every decision/contract recorded during that phase.
 - **Check before starting:** #102 is CLOSED with accepted evidence; [ISSUE-0102.md](ISSUE-0102.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
@@ -97,7 +97,7 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 ## E. Current technical state
 
-Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-11-28); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
 - **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Expected locations (PLANNED, illustrative until the architecture baseline #37):** `game/` (Godot project: `assets/`, `scenes/`, `src/`).
@@ -163,7 +163,7 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 | # | Acceptance criterion (verbatim) | Verification method | Expected evidence | Pass condition |
 |---|---|---|---|---|
 | 1 | 5 new players complete the prologue without help in 12–15 minutes (notes; machine runs labelled as such) | Manual verification on each machine | Verification checklist entry per machine/OS with tool versions and command output | Every listed machine passes every step, or the failure has a documented workaround |
-| 2 | Every dialogue choice leads to the same outcome, and a fall in any prologue fight wakes the player at Z1a with all items (test) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 2 | Every prologue dialogue choice leads to the same progression outcome, and the story-aligned T01–T15 route reaches guild naming without tutorial battles (test) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
 | 3 | Guild names are filtered, unique and never empty (test) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
 | 4 | Each accessibility option changes presentation only (state hash unchanged; test) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
 | 5 | Automated tests for the new behaviour pass in CI (link) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
@@ -173,18 +173,18 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 - Unit tests for every new rule, formula or branch named in the AC.
 - Regression: existing suites stay green (a PR that turns a green suite red is reverted or fixed first).
 - Presentation tests: event order, skip/speed/interruption; state hash unchanged with effects/accessibility toggles.
-- **Tests/measurements named by the AC:** Every dialogue choice leads to the same outcome, and a fall in any prologue fight wakes the player at Z1a with all items (test) · Guild names are filtered, unique and never empty (test) · Each accessibility option changes presentation only (state hash unchanged; test)
+- **Tests/measurements named by the AC:** Every prologue dialogue choice leads to the same progression outcome, and the story-aligned T01–T15 route reaches guild naming without tutorial battles (test) · Guild names are filtered, unique and never empty (test) · Each accessibility option changes presentation only (state hash unchanged; test)
 - **Commands:** not yet defined in the repository. CI is created by #5 `P0-ENV-03`; build/test commands arrive with #40 (Godot), #45 (rules), #82 (backend). Record the exact commands and outputs in §M.
 - **Expected artifacts:** CI run links, reports/recordings named in §I, attached to the issue or PR.
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#102](ISSUE-0102.md) `P6-GATE-ENTRY` (OPEN), [#105](ISSUE-0105.md) `P6-RL-01` (OPEN), [#106](ISSUE-0106.md) `P6-LD-01` (OPEN)
+- **Hard blockers:** [#102](ISSUE-0102.md) `P6-GATE-ENTRY` (CLOSED), [#105](ISSUE-0105.md) `P6-RL-01` (CLOSED), [#106](ISSUE-0106.md) `P6-LD-01` (CLOSED)
 - **Soft dependencies:** none
 - **Can run in parallel with:** —
 - **Integration point:** [#113](ISSUE-0113.md) `P6-INT-01`
 - **Downstream consumers (wait for this issue):** [#113](ISSUE-0113.md) `P6-INT-01`
-- **Readiness at generation:** NOT READY — 3 hard prerequisite(s) open: #102, #105, #106.
+- **Readiness at generation:** all hard prerequisites closed — confirm acceptance, then Ready.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done
@@ -214,10 +214,10 @@ Synchronised from the GitHub issue:
 - **Tests run and results:** Godot 4.7.2 headless ranked combat test reproduced the failing arena-light assertions before the fix and passed afterwards. The stress presentation regression passed. `python scripts/ci/validate_ranked_combat.py <package> --accessibility --output <evidence>` passed all six Windows runs and Java replays. Each produced the identical rules state hash `5d7c694c369691878767aca6d0e73e63ebd0e1aee2f225947f48b6978234bc46`. The old client failed the runner's check that the requested option was applied.
 - **AC status:** AC4 has packaged ranked combat evidence for distortion off, flicker reduction, color-blind icons, large text and rebinding. Prologue integration, the manual visual pass and AC1–3/5 remain open.
 - **Final interfaces and contracts:** The existing `GameSettings.flicker_reduction` applies to ranked area light. No shared contract change.
-- **Known limitations:** Existing prologue maps, triggers and Java fight kits need orchestration and end-to-end proof. Authoritative guild naming is still pending.
-- **Blockers:** Guild-name persistence and any new client command need approved contract and migration change notes.
+- **Known limitations:** The Owner-approved T01–T15 safe route replaces the tutorial fights. Use the contributor gameplay package and the verified choice adapter. Post-reconcile focused Ranked Godot test passed with the current master lighting. The prologue remains pending packaged 12–15 minute acceptance runs and server guild naming.
+- **Blockers:** Guild-name persistence awaits the [§8 change-note approval](https://github.com/TronkIshere/Luna-Dust/issues/110#issuecomment-7224700149). The story scene stays in the [single contributor integration package](https://github.com/TronkIshere/Luna-Dust/issues/110#issuecomment-7221046923).
 - **Downstream implications:** #113 continues to wait for #110 to be accepted.
-- **Next exact action:** Specify the authoritative prologue progression and guild-name change note and continue the presentation work against the existing maps, triggers and narrative.
+- **Next exact action:** Integrate the existing route and 36-case choice adapter after the contributor handoff. Apply the approved guild interface, then run five explicitly labelled packaged machine sessions per P6 §11.4.
 
 ### Session log
 
