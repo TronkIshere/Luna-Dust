@@ -29,8 +29,33 @@ public final class CantoEnemiesTest {
         telegraphed(content, sessions);
         winRates(content, sessions);
         wire(root, content);
+        if (args.length == 2) exportArtCases(root, content, sessions, Path.of(args[1]));
         System.out.println("PASS Canto I enemies: 10 types, 4 two-rank bosses with telegraphed phases, mechanics, "
                 + "intents for every enemy action, boss win rates and type_id on the wire");
+    }
+
+    private static void exportArtCases(Path root, RankedEncounterContent content, RankedSessions simulation, Path output)
+            throws IOException {
+        var wire = new WireContract(root.resolve("contracts/v2/schema.json"));
+        var module = new RankedSessions(content, wire, () -> 7, ignored -> {});
+        var cases = new ArrayList<Map<String, Object>>();
+        for (String boss : CantoBossSimulator.bosses(content)) {
+            var reply = module.reply(Map.of("type", "command_request", "request_id", "art", "session_id", boss,
+                    "versions", RankedSessions.VERSIONS, "idempotency_key", "art", "expected_revision", 0,
+                    "command", Map.of("type", "start_run", "scenario_id", boss, "party_roles", CantoBossSimulator.ROLES)));
+            require(wire.validResponse(reply) && reply.containsKey("view"), "boss art fixture uses the real ranked reply");
+            var rules = content.enemyRules().unitRules().get(boss);
+            String tell = rules.phases().get(1).tell();
+            Map<String, Object> transition = null;
+            for (int seed = 1; seed <= 25 && transition == null; seed++) {
+                var fight = CantoBossSimulator.fight(simulation, content, boss, CantoBossSimulator.Agent.COMPETENT, seed, 30);
+                transition = fight.events().stream().filter(event -> "action_resolved".equals(event.get("type"))
+                        && tell.equals(event.get("skill_id"))).findFirst().orElse(null);
+            }
+            require(transition != null, "capture phase tell for " + boss);
+            cases.add(Map.of("boss", boss, "response", reply, "transition", transition));
+        }
+        Files.writeString(output, ContentJson.write(cases));
     }
 
     private static void roster(Path root, RankedEncounterContent content) throws IOException {

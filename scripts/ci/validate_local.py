@@ -130,7 +130,8 @@ def java_step():
             and sh(['java', '-cp', str(output), 'lunadust.runtime.SettlementRuntimeTest', ROOT])
             and sh(['java', '-cp', str(output), 'lunadust.runtime.CoreLoopTest', ROOT])
             and sh(['java', '-cp', str(output), 'lunadust.runtime.TierTest', ROOT])
-            and sh(['java', '-cp', str(output), 'lunadust.runtime.CantoEnemiesTest', ROOT])
+            and sh(['java', '-cp', str(output), 'lunadust.runtime.CantoEnemiesTest', ROOT,
+                    str(Path(ROOT) / 'build' / 'canto-boss-art-wire.json')])
             and sh(['java', '-XX:-UsePerfData', '-Xmx640m', '-cp', str(output),
                     'lunadust.runtime.ExpeditionSimulator', ROOT, simulations, '1']))
 
@@ -169,6 +170,10 @@ def godot_step():
     if not godot_command(command + ['--script', 'res://tests/expedition_presentation_test.gd', '--',
                                     wire_tests[0], wire_tests[-1]]):
         return False
+    if '--godot-only' not in sys.argv[1:]:
+        cases = str(Path(ROOT) / 'build' / 'canto-boss-art-wire.json')
+        if not godot_command(command + ['--script', 'res://tests/canto_boss_art_wire_test.gd', '--', cases, str(SCHEMAS[2])]):
+            return False
     if not godot_command(command + ['--script', 'res://tests/stress_presentation_test.gd']):
         return False
     with tempfile.TemporaryDirectory(dir=Path(ROOT) / 'build', prefix='playtest-log-') as temporary:
