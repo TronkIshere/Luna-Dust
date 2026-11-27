@@ -86,8 +86,8 @@ func _run() -> void:
 	for id: String in ["knight_1", "regular", "boss"]:
 		var unit: AnimatedSprite2D = lighting.sprites()[id]
 		rendered[id] = CharacterArt.silhouette_extent(unit.sprite_frames.get_frame_texture(&"idle", 0)) * unit.scale.x
-	check(is_equal_approx(rendered["regular"], rendered["knight_1"]) and is_equal_approx(rendered["boss"], rendered["knight_1"] * 2.5),
-		"Combat silhouettes use the class scale for normal enemies and 2.5x for a boss")
+	check(is_equal_approx(rendered["regular"], rendered["knight_1"]) and is_equal_approx(rendered["boss"], rendered["knight_1"] * 2.0),
+		"Combat silhouettes use the class scale for normal enemies and 2x for a boss")
 	lighting.queue_free()
 	for id: String in PhaseArt.table("maps"):
 		var stage := RuinsArt.make_layers(id, false)

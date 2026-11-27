@@ -177,7 +177,7 @@ func _present_expedition(room_id: String, exits: Array, data: Dictionary) -> Err
 	if engaged:
 		var boss := PlaceholderArt.is_boss("canto1:" + PhaseArt.unit_id(str(data.get("foe_type_id", ""))))
 		CharacterArt.place_sprite(_foe, frames.get_frame_texture(&"idle", 0),
-			CharacterArt.map_extent() * (CharacterArt.BOSS_SCALE if boss else 1.0), 0.0)
+			CharacterArt.map_extent() * (CharacterArt.MAP_BOSS_SCALE if boss else 1.0), 0.0)
 	if engaged and not _foe_alert:
 		_foe.play(&"idle")
 	_room_id = room_id

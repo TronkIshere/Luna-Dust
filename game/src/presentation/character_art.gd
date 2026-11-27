@@ -9,7 +9,8 @@ const AWAKENED_COMBAT := preload("res://assets/art/characters/d54/awakened/awake
 const MAP_DIRECTIONS := ["E", "SE", "S", "SW", "W", "NW", "N", "NE"]
 const MAP_SCALE := 0.75
 const COMBAT_BODY_HEIGHT := 181.0
-const BOSS_SCALE := 2.5
+const COMBAT_BOSS_SCALE := 2.0
+const MAP_BOSS_SCALE := 1.25
 static var _silhouettes: Dictionary[Texture2D, Rect2i] = {}
 const SKILL_CLIPS := {
 	"knight_strike": &"strike",

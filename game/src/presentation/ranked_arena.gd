@@ -329,7 +329,7 @@ func _update_entry(entry: Dictionary) -> void:
 		var frame_texture := sprite.sprite_frames.get_frame_texture(&"idle", 0)
 		var reference := CharacterArt.KNIGHT_COMBAT.get_frame_texture(&"idle", 0)
 		var extent := CharacterArt.silhouette_extent(reference) * height / CharacterArt.COMBAT_BODY_HEIGHT
-		CharacterArt.place_sprite(sprite, frame_texture, extent * (CharacterArt.BOSS_SCALE if boss else 1.0), 34.0)
+		CharacterArt.place_sprite(sprite, frame_texture, extent * (CharacterArt.COMBAT_BOSS_SCALE if boss else 1.0), 34.0)
 	var shadow: Sprite2D = entry.get("shadow")
 	if shadow != null:
 		_sync_floor_shadow(sprite, shadow)
