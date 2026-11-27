@@ -41,6 +41,20 @@ var _flicker := 0.0
 var _clock := 0.0
 
 
+func _ready() -> void:
+	GameSettings.bus.changed.connect(_on_setting)
+	_on_setting("flicker_reduction", GameSettings.value("flicker_reduction"))
+
+
+func _on_setting(key: String, value: Variant) -> void:
+	if key != "flicker_reduction":
+		return
+	var reduced := bool(value)
+	set_process(not reduced)
+	if reduced and _area != null:
+		_area.energy = _area_energy
+
+
 static func light_band(light: int) -> String:
 	if light >= 76:
 		return "bright"
@@ -61,6 +75,7 @@ func set_lighting(light: int, brightness: float) -> void:
 	_area.color = band[1]
 	_area_energy = float(band[2]) * brightness
 	_flicker = band[3]
+	_area.energy = _area_energy
 	_area.position.y = ROW_Y - 20.0 + (RUINS_ROW_OFFSET if not _ruins_stage.is_empty() else 0.0)
 
 

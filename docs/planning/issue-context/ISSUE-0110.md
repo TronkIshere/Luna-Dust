@@ -203,32 +203,24 @@ Synchronised from the GitHub issue:
 
 ## M. Execution and handoff state
 
-> Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
-
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/110-p6-gd-01`)
-- **PR:** —
-- **Last verified commit:** —
+- **Status:** IN PROGRESS
+- **Started:** 2026-11-27
+- **Branch:** `feature/110-p6-gd-01`
+- **PR:** Draft from the branch above.
+- **Last verified commit:** `1e99f6c5450e42d662ce805ec3f2f7ad28dcd93d` (master at branch time).
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/5 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #102 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #102 are open. Do not create a branch.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0102.md; the documents in §C
-
-### Upstream change notices
-
-—
+- **Work completed:** Reused the existing reduced-flicker setting to keep ranked combat area lighting stable. Switching it off resumes the existing animation.
+- **Files changed:** `game/src/presentation/ranked_arena.gd`, `game/tests/ranked_combat_test.gd` and this context.
+- **Tests run and results:** Godot 4.7.2 headless ranked combat test reproduced the failing arena-light assertions (exit 1) before the change and passed after it (exit 0). The stress presentation regression also passed (exit 0).
+- **AC status:** Partial AC4. Area light stability and toggling are verified. The complete accessibility-to-state-hash matrix and AC1–3/5 remain open.
+- **Final interfaces and contracts:** The existing `GameSettings.flicker_reduction` applies to ranked area light. No shared contract change.
+- **Known limitations:** Existing prologue maps, triggers and Java fight kits need orchestration and end-to-end proof. Authoritative guild naming is still pending.
+- **Blockers:** Guild-name persistence and any new client command need approved contract and migration change notes.
+- **Downstream implications:** #113 continues to wait for #110 to be accepted.
+- **Next exact action:** Specify the authoritative prologue progression and guild-name change note and continue the presentation work against the existing maps, triggers and narrative.
 
 ### Session log
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-27 | Verified #102, #105 and #106 closed with DONE handoffs. Reproduced and fixed one accessible lighting path. |
