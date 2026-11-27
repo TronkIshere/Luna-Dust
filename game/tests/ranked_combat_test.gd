@@ -109,6 +109,20 @@ func _run() -> void:
 	check(previews == [{"type": "preview", "skill_id": "knight_strike", "target_id": "foe_warden"}],
 		"Only a skill selection requests authoritative preview")
 	check(choices.back() == ["foe_warden", "foe_witch"], "The arena receives exactly the selected skill's legal targets")
+	var previous_text_size: String = GameSettings.value("text_size")
+	var skill_button := hud.skills.get_child(0) as Button
+	var target_button := hud.targets.get_child(1) as Button
+	GameSettings.set_value("text_size", "normal", false)
+	var normal_skill_size := skill_button.get_theme_font_size("font_size")
+	var normal_target_size := target_button.get_theme_font_size("font_size")
+	var preview_count := previews.size()
+	GameSettings.set_value("text_size", "large", false)
+	check(skill_button.get_theme_font_size("font_size") > normal_skill_size
+		and target_button.get_theme_font_size("font_size") > normal_target_size,
+		"Large text increases existing ranked skill and target button fonts")
+	check(hud.targets.get_child(1) == target_button and previews.size() == preview_count and commands.size() == 2,
+		"Resizing ranked buttons preserves the chosen action without new authority requests")
+	GameSettings.set_value("text_size", previous_text_size, false)
 	(hud.targets.get_child(1) as Button).pressed.emit()
 	check(commands == [
 		{"type": "move_rank", "target_id": "barber_surgeon_2"},

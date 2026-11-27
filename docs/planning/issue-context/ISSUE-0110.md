@@ -225,3 +225,4 @@ Synchronised from the GitHub issue:
 |---|---|
 | 2026-11-27 | Verified #102, #105 and #106 closed with DONE handoffs. Reproduced and fixed one accessible lighting path. |
 | 2026-11-27 | Verified the baseline and five accessibility permutations against the same Java rules state in the Windows package. |
+| 2026-11-27 | Reproduced the fixed font size on ranked action buttons and made large text update the existing skill and target controls without changing the active selection. |
