@@ -2,6 +2,8 @@
  "format": "art-manifest-v2",
  "note": "Built by python tools/art/build.py; validated by scripts/ci/validate_art.py",
  "assets": [
+  {"path": "game/assets/art/phase65/vfx/guard_ring.png", "batch": "fx_library", "kind": "world_sprite", "cell": [32, 32], "frames": 4},
+  {"path": "game/assets/art/phase65/vfx/bleed.png", "batch": "fx_library", "kind": "world_sprite", "cell": [32, 32], "frames": 7},
   {"path": "game/assets/art/phase65/environment/boss_tide_matriarch/map/background.png", "batch": "kit_tidecaves", "kind": "scene", "cell": [576, 352], "frames": 1},
   {"path": "game/assets/art/phase65/environment/boss_tide_matriarch/map/flagstones.png", "batch": "kit_tidecaves", "kind": "scene", "cell": [576, 352], "frames": 1},
   {"path": "game/assets/art/phase65/environment/boss_tide_matriarch/map/foreground.png", "batch": "kit_tidecaves", "kind": "scene", "cell": [576, 352], "frames": 1},

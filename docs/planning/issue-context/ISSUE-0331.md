@@ -187,22 +187,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/331-p65-art-05`)
+- **Status:** IN PROGRESS
+- **Started:** 2026-11-27
+- **Branch:** `codex/331-guard-bleed-vfx`, based on `69eff71`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/4 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #326 open, #327 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #326, #327 are open. Do not create a branch.
+- **Work completed:** Added sustained Guard and Bleed world cues in the ranked combat presenter used by expeditions. Guard rises in two frames and remains attached to the guarded ally. Bleed retains a small wound between ticks and plays downward drips before HP and expiry events. Both respect reduced flicker and clear on removal, death or battle end.
+- **Files changed:** Guard and Bleed textures and SpriteFrames, `CombatStatusFx`, ranked arena and HUD queue wiring, local validation, Art Bible §8 and the Godot render.
+- **Tests run and results:** Godot 4.7.2 exercised application, expiry, final tick in the same response as expiry, rehydrated snapshots, rank changes, reduced flicker, bandage removal, skip and cleanup. The [Godot render](../phases/evidence/P65_ART05_GUARD_BLEED.gif) shows Guard across two turns and three Bleed ticks. Local full validation is pending.
+- **AC status:** Guard and Bleed slice verified in Godot. Wider UI, icon and VFX deliverables remain open.
+- **Final interfaces and contracts:** The ranked arena holds one effect pair per live actor. `status_applied`, `status_tick` and `status_expired` drive the visual timeline. The current combat projection restores in-progress statuses. The adapter leaves the rules and status turn counts authoritative on the server.
+- **Known limitations / remaining work:** #331 also covers the remaining UI, icon and effects library assets.
+- **Blockers:** None. #326 and #327 are closed and accepted.
+- **Decisions made during execution:** Reused the Guard strip and adapted the Bleed cut from `ce53725458a82439397d45f1daa52c53870a6e55`. Authored the holding wound and falling drop frames within palette v2. No new image generation batch or audio assets.
+- **Downstream implications:** The slice uses the existing lighting and combat event contracts. #332 waits for the remaining #331 deliverables.
+- **Next exact action:** Review the Guard and Bleed playback and finish the full validation run.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0326.md, ISSUE-0327.md; the documents in §C
 
 ### Upstream change notices
@@ -213,4 +213,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-27 | Integrated persistent Guard and Bleed cues, verified their playback lifecycle and rendered the two effects in Godot. |
