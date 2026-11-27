@@ -111,6 +111,11 @@ func set_input_locked(locked: bool) -> void:
 func _on_setting(key: String, _value: Variant) -> void:
 	if key == "colorblind_icons" and not _last_view.is_empty() and not _input_locked:
 		present(_last_view)
+	if key == "text_size" and _ranked:
+		var font_size := _ranked_button_font_size()
+		for row: Container in [skills, targets]:
+			for button: Button in row.get_children():
+				button.add_theme_font_size_override("font_size", font_size)
 
 
 func _notification(what: int) -> void:
@@ -388,10 +393,14 @@ func _button(text_value: String, parent: Control) -> Button:
 	var button := Button.new()
 	button.text = text_value
 	if _ranked:
-		button.add_theme_font_size_override("font_size", 11)
+		button.add_theme_font_size_override("font_size", _ranked_button_font_size())
 	button.focus_mode = Control.FOCUS_ALL
 	parent.add_child(button)
 	return button
+
+
+func _ranked_button_font_size() -> int:
+	return 15 if GameSettings.value("text_size") == "large" else 11
 
 
 func _clear(parent: Control) -> void:
