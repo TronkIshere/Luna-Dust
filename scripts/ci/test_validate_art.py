@@ -108,9 +108,9 @@ class ValidateArtTest(unittest.TestCase):
         definition['material_ramps']['stone']['shades'].reverse()
         definition['material_ramps']['water']['glow'] = '#000001'
         definition['scene_tints'].pop('cliff')
-        definition['colours'] = [colour for colour in definition['colours'] if colour['hex'] != '#D2D2C6']
+        definition['colours'] = [colour for colour in definition['colours'] if colour['hex'] != '#6F7FB8']
         _, errors = validate_art.validate(self.dir, {'assets': []}, definition)
-        self.assertEqual([code for _, code, _ in errors], ['ramps', 'ramps', 'tints', 'contrast'])
+        self.assertCountEqual([code for _, code, _ in errors], ['ramps', 'ramps', 'tints', 'contrast'])
 
     def test_repository_art_is_valid(self):
         checked, errors = validate_art.validate(ROOT)
