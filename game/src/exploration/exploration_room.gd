@@ -337,10 +337,18 @@ func _update_foe(delta: float) -> void:
 		_engage("enemy")
 		return
 	var step := (player.position - _foe.position).normalized() * FOE_SPEED * delta
+	var previous := _foe.position
 	for axis: Vector2 in [Vector2(step.x, 0), Vector2(0, step.y)]:
 		if _can_walk(_foe.position + axis):
 			_foe.position += axis
 	_foe.flip_h = false
+	if _foe.sprite_frames.has_animation(&"walk_S"):
+		var motion := _foe.position - previous
+		if motion.is_zero_approx():
+			_foe.pause()
+		else:
+			_foe.play(CharacterArt.walk_clip(motion, _foe.sprite_frames))
+		return
 	var walk := &"walk_left" if step.x < 0.0 else &"walk_right"
 	_foe.play(walk if _foe.sprite_frames.has_animation(walk) else &"idle")
 
@@ -349,6 +357,8 @@ func _engage(initiative: String) -> void:
 	_pending = true
 	if _foe.sprite_frames.has_animation(&"attack"):
 		_foe.play(&"attack")
+	else:
+		_foe.pause()
 	_idle_player()
 	encounter_requested.emit(initiative)
 

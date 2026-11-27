@@ -1018,5 +1018,100 @@
       "art/ref/phase65/source/town-npcs.png"
     ],
     "sha256": "9addc95ea2f022c9f31f89ef7afa05a350d4e6f0ee18fbb01dc2bb14bb657763"
+  },
+  {
+    "source": "map-enemies-1.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Art brief: Repeater, Dust Root, Lamp Keeper, and Crystal Sentinel. Transparent overworld pose board. Gothic-comic pixels with hard ink edges, distinct material clusters and a reserved accent. Match the approved Knight top-down camera and prior enemy design.",
+    "references": [
+      "art/ref/characters/knight/walk.png",
+      "art/ref/phase65/review/enemy-poses.png"
+    ],
+    "sha256": "4b61753001189c46de58a86db8a00417d8a169035eef1eebed64f7c22bc9187c"
+  },
+  {
+    "source": "map-enemies-2.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Art brief: Ossuary Hound, Tide Eye, Maddened Merfolk, and Shellback. Transparent overworld pose board. Gothic-comic pixels with hard ink edges, distinct material clusters and a reserved accent. Match the approved Knight top-down camera and prior enemy design.",
+    "references": [
+      "art/ref/characters/knight/walk.png",
+      "art/ref/phase65/review/enemy-poses.png"
+    ],
+    "sha256": "29373d0ee9ff60b62b0fdf7a72808a10f6f1c5e49a4a2ee8d5547ff5fca943fd"
+  },
+  {
+    "source": "map-enemies-3.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Art brief: Dust-Drowned Miner and Tide Caller. Transparent overworld pose board. Gothic-comic pixels with hard ink edges, distinct material clusters and a reserved accent. Match the approved Knight top-down camera and prior enemy design.",
+    "references": [
+      "art/ref/characters/knight/walk.png",
+      "art/ref/phase65/review/enemy-poses.png"
+    ],
+    "sha256": "d302f32d96047bea3294d95ea87c3c9ab76aa78a185a7652c6ec91c6fd71e89a"
+  },
+  {
+    "source": "map-walk-root_mother.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Art brief: root_mother. Derive a transparent 4 by 4 sprite board from the original pose. South, east, north, and west, with contact A, pass A, contact B and pass B. Fixed top-down camera and volume. Use the approved Knight's gothic-comic material clusters with accents specific to this boss.",
+    "references": [
+      "art/ref/characters/knight/walk.png",
+      "game/assets/art/phase65/enemies/root_mother_marker.png",
+      "game/assets/art/phase65/enemies/root_mother_combat.png"
+    ],
+    "sha256": "e185df06dd86379ee62b60fafc76d5a9fb8981baaf67c14e670f7abf3c07b649"
+  },
+  {
+    "source": "map-walk-moonwatch_beast.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Art brief: moonwatch_beast. Derive a transparent 4 by 4 sprite board from the original pose. South, east, north, and west, with contact A, pass A, contact B and pass B. Fixed top-down camera and volume. Use the approved Knight's gothic-comic material clusters with accents specific to this boss.",
+    "references": [
+      "art/ref/characters/knight/walk.png",
+      "game/assets/art/phase65/enemies/moonwatch_beast_marker.png",
+      "game/assets/art/phase65/enemies/moonwatch_beast_combat.png"
+    ],
+    "sha256": "87426937aa9b820cf4cd78bdb7e2aae3901a70a3cba00327b6e532b5327459aa"
+  },
+  {
+    "source": "map-walk-tide_eye_matriarch.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Art brief: tide_eye_matriarch. Derive a transparent 4 by 4 sprite board from the original pose. South, east, north, and west, with contact A, pass A, contact B and pass B. Fixed top-down camera and volume. Use the approved Knight's gothic-comic material clusters with accents specific to this boss.",
+    "references": [
+      "art/ref/characters/knight/walk.png",
+      "game/assets/art/phase65/enemies/tide_eye_matriarch_marker.png",
+      "game/assets/art/phase65/enemies/tide_eye_matriarch_combat.png"
+    ],
+    "sha256": "94aa8996a6d5cceb1389b274b525db4733777d967b53faa6f7e9c68919c4f3d8"
+  },
+  {
+    "source": "map-walk-tidewarden.png",
+    "route": "host_image",
+    "model": "Codex built-in ImageGen",
+    "seed": null,
+    "estimateUsd": null,
+    "prompt": "Art brief: tidewarden. Derive a transparent 4 by 4 sprite board from the original pose. South, east, north, and west, with contact A, pass A, contact B and pass B. Fixed top-down camera and volume. Use the approved Knight's gothic-comic material clusters with accents specific to this boss.",
+    "references": [
+      "art/ref/characters/knight/walk.png",
+      "game/assets/art/phase65/enemies/tidewarden_marker.png",
+      "game/assets/art/phase65/enemies/tidewarden_combat.png"
+    ],
+    "sha256": "7cad84c64dd0564fb13ff212e18d6284c5f44d7d2802f215324074456c7aa6bb"
   }
 ]

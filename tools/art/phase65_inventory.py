@@ -24,7 +24,7 @@ def batch(path: PurePosixPath) -> str:
         return "/".join(parts[:-1])
     kind, name = parts[4], parts[5]
     if kind in {"party", "enemies", "recruits"}:
-        actor = re.sub(r"_(map|marker|combat)$", "", path.stem)
+        actor = re.sub(r"_(map|marker|overworld|combat)$", "", path.stem)
         return "sheet_" + actor
     if kind == "portraits":
         return "portraits_" + (parts[6] if name == "expressions" else path.stem)

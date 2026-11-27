@@ -6,7 +6,7 @@ import json
 import re
 
 import numpy as np
-from PIL import Image, ImageOps
+from PIL import Image, ImageFilter, ImageOps
 from scipy import ndimage
 
 
@@ -30,6 +30,22 @@ HERO_POSES = {
                   "vigil": [5], "benediction": [6]},
     "julian": {"piercing_thrust": [1], "shield_bash": [2], "cover": [3], "rallying_call": [4]},
     "alice": {"healing": [1], "prayer": [2, 4]},
+}
+MAP_ENEMY_ACCENTS = {
+    "repeater": "182828 284848 385858 8FA3A8 580808 B5483A",
+    "dust_root": "1E1712 3A2A20 584838 685848 5E8F8C 8FC7C4",
+    "lamp_keeper": "1C2420 2E3A30 3E4A32 8C7A4A D9A441 F0D58A",
+    "crystal_sentinel": "182828 284848 385858 8FA3A8 8FC7C4 B9B07A",
+    "ossuary_hound": "1C2420 2E3A30 3E4A32 6E7A50 5E8F8C 8FC7C4",
+    "tide_eye": "182828 284848 385858 5E8F8C 8FC7C4 C6E6E2",
+    "maddened_merfolk": "182828 284848 385858 3FA9A0 8FC7C4 9A6FB5",
+    "shellback": "1C2420 2E3A30 3E4A32 6E7A50 5E8F8C 8FC7C4",
+    "dust_drowned_miner": "1C2420 2E3A30 3E4A32 6E7A50 5E8F8C 8FC7C4",
+    "tide_caller": "182828 284848 385858 5E8F8C 8FC7C4 C6E6E2",
+    "root_mother": "1E1712 3A2A20 584838 685848 9A6FB5 C9C4B0",
+    "moonwatch_beast": "182828 284848 385858 6F7FB8 8FA3A8 D2D2C6",
+    "tide_eye_matriarch": "182828 284848 385858 5E8F8C 8FC7C4 C6E6E2",
+    "tidewarden": "1E1712 3A2A20 685848 8C7A4A 5E8F8C 8FC7C4",
 }
 
 
@@ -238,6 +254,60 @@ def entities() -> None:
         INDEX.setdefault("enemies", {})[unit] = {"combat": sprite_record(
             sprites, f"enemies/{unit}_combat", (160, 208), clips),
             "map": sprite_record(poses[:1], f"enemies/{unit}_marker", (32, 48), {"idle": [0]})}
+
+
+def enemy_map_record(unit: str, frames: list[Image.Image], clips: dict) -> dict:
+    width, height = 32, 48
+    scale = min(29 / max(frame.width for frame in frames), 41 / max(frame.height for frame in frames))
+    neutral = "060707 121212 232624 34352F 4E4E42 5A5A4E 727266 96968A AEAEA2 C6C6BA"
+    ink = [tuple(bytes.fromhex(value)) for value in (neutral + " " + MAP_ENEMY_ACCENTS[unit]).split()]
+    assert set(ink) <= set(PALETTE) and len(ink) == 16
+    sheet = Image.new("RGBA", (width * len(frames), height))
+    for index, source in enumerate(frames):
+        size = (max(1, round(source.width * scale)), max(1, round(source.height * scale)))
+        art = source.resize(size, Image.Resampling.LANCZOS)
+        rgb = np.asarray(art.convert("RGB").filter(ImageFilter.UnsharpMask(0.65, 100, 2)), dtype=np.float32)
+        pixels = np.asarray(art).copy()
+        midtones = 255 * (rgb / 255) ** 0.84
+        lightness = midtones.mean(axis=2, keepdims=True)
+        chroma = (midtones - lightness) * 1.5
+        if unit == "moonwatch_beast":
+            chroma += np.array([-7.0, 0.0, 16.0]) * (lightness / 160)
+        pixels[..., :3] = np.rint(np.clip(lightness + chroma, 0, 255)).astype(np.uint8)
+        alpha = pixels[..., 3] >= 128
+        dark_edge = alpha & ~ndimage.binary_erosion(alpha) & (rgb.mean(axis=2) < 72)
+        pixels[dark_edge, :3] = ink[0]
+        ready = quantize(Image.fromarray(pixels), ink)
+        bottom = ready.getchannel("A").getbbox()[3]
+        sheet.alpha_composite(ready, (width * index + (width - size[0]) // 2, 46 - bottom))
+    return {"atlas": write(sheet, f"enemies/{unit}_overworld", "world_sprite", (width, height)),
+            "cell": [width, height], "animations": clips}
+
+
+def enemy_overworld() -> None:
+    lineups = {
+        "map-enemies-1": ["repeater", "dust_root", "lamp_keeper", "crystal_sentinel"],
+        "map-enemies-2": ["ossuary_hound", "tide_eye", "maddened_merfolk", "shellback"],
+        "map-enemies-3": ["dust_drowned_miner", "tide_caller"],
+    }
+    enemies = INDEX["enemies"]
+    for batch, units in lineups.items():
+        image = input_image(batch)
+        if image is not None and (parts := grid(image, 2, len(units) // 2)) is not None:
+            for id, pose in zip(units, parts, strict=True):
+                enemies[id]["map"] = enemy_map_record(id, [pose], {"idle": [0]})
+    for id in ("root_mother", "moonwatch_beast", "tide_eye_matriarch", "tidewarden"):
+        source = input_image("map-walk-" + id)
+        if source is None or (parts := grid(source, 4, 4)) is None:
+            continue
+        if id in {"moonwatch_beast", "tidewarden"}:
+            # These source sheets drew both profile rows facing west.
+            parts[4:8] = [ImageOps.mirror(frame) for frame in parts[4:8]]
+        clips = {f"walk_{direction}": list(range(4 * row, 4 * row + 4))
+                 for row, direction in enumerate("SENW")}
+        clips["idle"] = [0]
+        enemies[id]["map"] = enemy_map_record(id, parts, clips)
+        enemies[id]["map"]["speeds"] = {clip: 5.0 for clip in clips if clip.startswith("walk_")}
 
 
 def palette_cut(image: Image.Image, size: tuple[int, int], limit: int = 24) -> Image.Image:
@@ -737,6 +807,7 @@ def vial() -> None:
 def main() -> None:
     assert {tuple(bytes.fromhex(h)) for h in STONE} <= set(PALETTE)
     entities()
+    enemy_overworld()
     environments()
     tilesets()
     full_icons()

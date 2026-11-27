@@ -154,6 +154,9 @@ func _rooms(viewport: SubViewport, output: String, fixture_path: String) -> bool
 		"boss-map-tide_eye_matriarch": ["boss_tide_matriarch", "tide_eye_matriarch"],
 		"boss-map-tidewarden": ["boss_tidewarden_grotto", "tidewarden"],
 	}
+	for id: String in PhaseArt.table("enemies"):
+		if not encounters.has("boss-map-" + id):
+			encounters["enemy-map-" + id] = ["tidecaves_pool", id]
 	for filename: String in encounters:
 		room.reset_room()
 		projection["expedition"]["room_template"] = encounters[filename][0]
@@ -166,6 +169,21 @@ func _rooms(viewport: SubViewport, output: String, fixture_path: String) -> bool
 		await RenderingServer.frame_post_draw
 		if _save(viewport, output.path_join(filename + ".png")) != OK:
 			return false
+		if not filename.begins_with("boss-map-"):
+			continue
+		var foe := room._foe
+		for direction in ["S", "E", "N", "W"]:
+			var clip := StringName("walk_" + direction)
+			if not foe.sprite_frames.has_animation(clip):
+				return false
+			foe.play(clip)
+			foe.pause()
+			for frame in range(foe.sprite_frames.get_frame_count(clip)):
+				foe.set_frame_and_progress(frame, 0.0)
+				await RenderingServer.frame_post_draw
+				var path := "%s-%s-%d.png" % [filename, direction, frame]
+				if _save(viewport, output.path_join(path)) != OK:
+					return false
 	viewport.remove_child(room)
 	room.queue_free()
 	return true

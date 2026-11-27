@@ -29,6 +29,19 @@ func _run() -> void:
 		var boss := PhaseArt.frames(boss_id, "enemies", true)
 		var clip := CharacterArt.skill_clip_for(boss, "canto1:" + transition)
 		check(clip == &"phase_change" and boss.get_frame_count(clip) == 4, "Boss wire intent selects phase poses " + boss_id)
+		var walk := PhaseArt.frames(boss_id, "enemies", false)
+		for direction in ["S", "E", "N", "W"]:
+			var name := StringName("walk_" + direction)
+			var valid := walk != null and walk.has_animation(name) and walk.get_frame_count(name) == 4
+			if valid:
+				valid = walk.get_animation_loop(name)
+				var unique := {}
+				for frame in range(4):
+					var texture := walk.get_frame_texture(name, frame)
+					valid = valid and texture.get_size() == Vector2(32, 48)
+					unique[texture.get_image().get_data().hex_encode()] = true
+				valid = valid and unique.size() == 4
+			check(valid, "Boss has four distinct 32x48 looping poses for %s %s" % [boss_id, name])
 	var skill_vfx := PhaseArt.table("skill_vfx")
 	for skill: String in PhaseArt.table("skills"):
 		var effects: Array = skill_vfx.get(skill, [])

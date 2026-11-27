@@ -1,6 +1,6 @@
 {
   "counts": {
-    "review": 554,
+    "review": 568,
     "approved_baseline": 43,
     "legacy_placeholder": 0,
     "existing": 0
@@ -466,6 +466,160 @@
         48
       ],
       "frames": 1,
+      "source": null
+    },
+    {
+      "path": "game/assets/art/phase65/enemies/repeater_overworld.png",
+      "state": "review",
+      "batch": "sheet_repeater",
+      "cell": [
+        32,
+        48
+      ],
+      "frames": 1,
+      "source": null
+    },
+    {
+      "path": "game/assets/art/phase65/enemies/dust_root_overworld.png",
+      "state": "review",
+      "batch": "sheet_dust_root",
+      "cell": [
+        32,
+        48
+      ],
+      "frames": 1,
+      "source": null
+    },
+    {
+      "path": "game/assets/art/phase65/enemies/lamp_keeper_overworld.png",
+      "state": "review",
+      "batch": "sheet_lamp_keeper",
+      "cell": [
+        32,
+        48
+      ],
+      "frames": 1,
+      "source": null
+    },
+    {
+      "path": "game/assets/art/phase65/enemies/crystal_sentinel_overworld.png",
+      "state": "review",
+      "batch": "sheet_crystal_sentinel",
+      "cell": [
+        32,
+        48
+      ],
+      "frames": 1,
+      "source": null
+    },
+    {
+      "path": "game/assets/art/phase65/enemies/ossuary_hound_overworld.png",
+      "state": "review",
+      "batch": "sheet_ossuary_hound",
+      "cell": [
+        32,
+        48
+      ],
+      "frames": 1,
+      "source": null
+    },
+    {
+      "path": "game/assets/art/phase65/enemies/tide_eye_overworld.png",
+      "state": "review",
+      "batch": "sheet_tide_eye",
+      "cell": [
+        32,
+        48
+      ],
+      "frames": 1,
+      "source": null
+    },
+    {
+      "path": "game/assets/art/phase65/enemies/maddened_merfolk_overworld.png",
+      "state": "review",
+      "batch": "sheet_maddened_merfolk",
+      "cell": [
+        32,
+        48
+      ],
+      "frames": 1,
+      "source": null
+    },
+    {
+      "path": "game/assets/art/phase65/enemies/shellback_overworld.png",
+      "state": "review",
+      "batch": "sheet_shellback",
+      "cell": [
+        32,
+        48
+      ],
+      "frames": 1,
+      "source": null
+    },
+    {
+      "path": "game/assets/art/phase65/enemies/dust_drowned_miner_overworld.png",
+      "state": "review",
+      "batch": "sheet_dust_drowned_miner",
+      "cell": [
+        32,
+        48
+      ],
+      "frames": 1,
+      "source": null
+    },
+    {
+      "path": "game/assets/art/phase65/enemies/tide_caller_overworld.png",
+      "state": "review",
+      "batch": "sheet_tide_caller",
+      "cell": [
+        32,
+        48
+      ],
+      "frames": 1,
+      "source": null
+    },
+    {
+      "path": "game/assets/art/phase65/enemies/root_mother_overworld.png",
+      "state": "review",
+      "batch": "sheet_root_mother",
+      "cell": [
+        32,
+        48
+      ],
+      "frames": 16,
+      "source": null
+    },
+    {
+      "path": "game/assets/art/phase65/enemies/moonwatch_beast_overworld.png",
+      "state": "review",
+      "batch": "sheet_moonwatch_beast",
+      "cell": [
+        32,
+        48
+      ],
+      "frames": 16,
+      "source": null
+    },
+    {
+      "path": "game/assets/art/phase65/enemies/tide_eye_matriarch_overworld.png",
+      "state": "review",
+      "batch": "sheet_tide_eye_matriarch",
+      "cell": [
+        32,
+        48
+      ],
+      "frames": 16,
+      "source": null
+    },
+    {
+      "path": "game/assets/art/phase65/enemies/tidewarden_overworld.png",
+      "state": "review",
+      "batch": "sheet_tidewarden",
+      "cell": [
+        32,
+        48
+      ],
+      "frames": 16,
       "source": null
     },
     {

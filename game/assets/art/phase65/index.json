@@ -32,7 +32,7 @@
         "normal": "enemies/repeater_combat_normal.png"
       },
       "map": {
-        "atlas": "enemies/repeater_map.png",
+        "atlas": "enemies/repeater_overworld.png",
         "cell": [
           32,
           48
@@ -76,7 +76,7 @@
         "normal": "enemies/dust_root_combat_normal.png"
       },
       "map": {
-        "atlas": "enemies/dust_root_map.png",
+        "atlas": "enemies/dust_root_overworld.png",
         "cell": [
           32,
           48
@@ -120,7 +120,7 @@
         "normal": "enemies/lamp_keeper_combat_normal.png"
       },
       "map": {
-        "atlas": "enemies/lamp_keeper_map.png",
+        "atlas": "enemies/lamp_keeper_overworld.png",
         "cell": [
           32,
           48
@@ -164,7 +164,7 @@
         "normal": "enemies/crystal_sentinel_combat_normal.png"
       },
       "map": {
-        "atlas": "enemies/crystal_sentinel_map.png",
+        "atlas": "enemies/crystal_sentinel_overworld.png",
         "cell": [
           32,
           48
@@ -208,7 +208,7 @@
         "normal": "enemies/ossuary_hound_combat_normal.png"
       },
       "map": {
-        "atlas": "enemies/ossuary_hound_map.png",
+        "atlas": "enemies/ossuary_hound_overworld.png",
         "cell": [
           32,
           48
@@ -252,7 +252,7 @@
         "normal": "enemies/tide_eye_combat_normal.png"
       },
       "map": {
-        "atlas": "enemies/tide_eye_map.png",
+        "atlas": "enemies/tide_eye_overworld.png",
         "cell": [
           32,
           48
@@ -296,7 +296,7 @@
         "normal": "enemies/maddened_merfolk_combat_normal.png"
       },
       "map": {
-        "atlas": "enemies/maddened_merfolk_map.png",
+        "atlas": "enemies/maddened_merfolk_overworld.png",
         "cell": [
           32,
           48
@@ -340,7 +340,7 @@
         "normal": "enemies/shellback_combat_normal.png"
       },
       "map": {
-        "atlas": "enemies/shellback_map.png",
+        "atlas": "enemies/shellback_overworld.png",
         "cell": [
           32,
           48
@@ -384,7 +384,7 @@
         "normal": "enemies/dust_drowned_miner_combat_normal.png"
       },
       "map": {
-        "atlas": "enemies/dust_drowned_miner_map.png",
+        "atlas": "enemies/dust_drowned_miner_overworld.png",
         "cell": [
           32,
           48
@@ -428,7 +428,7 @@
         "normal": "enemies/tide_caller_combat_normal.png"
       },
       "map": {
-        "atlas": "enemies/tide_caller_map.png",
+        "atlas": "enemies/tide_caller_overworld.png",
         "cell": [
           32,
           48
@@ -491,15 +491,45 @@
         "normal": "enemies/root_mother_combat_normal.png"
       },
       "map": {
-        "atlas": "enemies/root_mother_marker.png",
+        "atlas": "enemies/root_mother_overworld.png",
         "cell": [
           32,
           48
         ],
         "animations": {
+          "walk_S": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "walk_E": [
+            4,
+            5,
+            6,
+            7
+          ],
+          "walk_N": [
+            8,
+            9,
+            10,
+            11
+          ],
+          "walk_W": [
+            12,
+            13,
+            14,
+            15
+          ],
           "idle": [
             0
           ]
+        },
+        "speeds": {
+          "walk_S": 5.0,
+          "walk_E": 5.0,
+          "walk_N": 5.0,
+          "walk_W": 5.0
         }
       }
     },
@@ -554,15 +584,45 @@
         "normal": "enemies/moonwatch_beast_combat_normal.png"
       },
       "map": {
-        "atlas": "enemies/moonwatch_beast_marker.png",
+        "atlas": "enemies/moonwatch_beast_overworld.png",
         "cell": [
           32,
           48
         ],
         "animations": {
+          "walk_S": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "walk_E": [
+            4,
+            5,
+            6,
+            7
+          ],
+          "walk_N": [
+            8,
+            9,
+            10,
+            11
+          ],
+          "walk_W": [
+            12,
+            13,
+            14,
+            15
+          ],
           "idle": [
             0
           ]
+        },
+        "speeds": {
+          "walk_S": 5.0,
+          "walk_E": 5.0,
+          "walk_N": 5.0,
+          "walk_W": 5.0
         }
       }
     },
@@ -617,15 +677,45 @@
         "normal": "enemies/tide_eye_matriarch_combat_normal.png"
       },
       "map": {
-        "atlas": "enemies/tide_eye_matriarch_marker.png",
+        "atlas": "enemies/tide_eye_matriarch_overworld.png",
         "cell": [
           32,
           48
         ],
         "animations": {
+          "walk_S": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "walk_E": [
+            4,
+            5,
+            6,
+            7
+          ],
+          "walk_N": [
+            8,
+            9,
+            10,
+            11
+          ],
+          "walk_W": [
+            12,
+            13,
+            14,
+            15
+          ],
           "idle": [
             0
           ]
+        },
+        "speeds": {
+          "walk_S": 5.0,
+          "walk_E": 5.0,
+          "walk_N": 5.0,
+          "walk_W": 5.0
         }
       }
     },
@@ -680,15 +770,45 @@
         "normal": "enemies/tidewarden_combat_normal.png"
       },
       "map": {
-        "atlas": "enemies/tidewarden_marker.png",
+        "atlas": "enemies/tidewarden_overworld.png",
         "cell": [
           32,
           48
         ],
         "animations": {
+          "walk_S": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "walk_E": [
+            4,
+            5,
+            6,
+            7
+          ],
+          "walk_N": [
+            8,
+            9,
+            10,
+            11
+          ],
+          "walk_W": [
+            12,
+            13,
+            14,
+            15
+          ],
           "idle": [
             0
           ]
+        },
+        "speeds": {
+          "walk_S": 5.0,
+          "walk_E": 5.0,
+          "walk_N": 5.0,
+          "walk_W": 5.0
         }
       }
     }

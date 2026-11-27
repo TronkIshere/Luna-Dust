@@ -101,6 +101,11 @@ func run() -> void:
 	var boss_map := CharacterArt.silhouette_extent(room._foe.sprite_frames.get_frame_texture(&"idle", 0)) * room._foe.scale.x
 	check(is_equal_approx(normal_map, CharacterArt.map_extent()) and is_equal_approx(boss_map, normal_map * 1.25),
 		"Map silhouettes use the class scale for normal enemies and 1.25x for a boss")
+	room._foe.position = room.player.position + Vector2(42, 0)
+	room._foe_alert = true
+	room._update_foe(0.016)
+	check(room._foe.animation == &"walk_W" and room._foe.is_playing(),
+		"A chasing boss uses the walk clip for its actual map movement")
 	check(room.present(fight) == OK and room._foe.sprite_frames == room.FOE_MAP and room._foe.flip_h,
 		"A room without foe_type_id goes back to the slice foe")
 	var entered := fight.duplicate(true)
