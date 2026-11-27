@@ -142,6 +142,10 @@
    "w": 200,
    "lines": 1
   },
+  "ui.combat.crit_percent": {
+   "w": 120,
+   "lines": 1
+  },
   "ui.combat.hit_hidden": {
    "w": 120,
    "lines": 1
@@ -198,6 +202,11 @@
     12,
     "▶ Knight 1  →  Rogue 2  →  Shade  →  Watchman"
    ]
+  },
+  "ui.combat.skill_rank_tooltip": {
+   "w": 300,
+   "lines": 2,
+   "args": ["1, 2, 3, 4", "1, 2, 3, 4"]
   },
   "ui.combat.stacks": {
    "w": 100,
@@ -863,6 +872,70 @@
   "ui.journal.empty": {
    "w": 340,
    "lines": 3
+  },
+  "ui.inspect.accuracy": {
+   "w": 190,
+   "lines": 2
+  },
+  "ui.inspect.clears": {
+   "w": 190,
+   "lines": 2
+  },
+  "ui.inspect.crit": {
+   "w": 190,
+   "lines": 2
+  },
+  "ui.inspect.damage": {
+   "w": 190,
+   "lines": 2
+  },
+  "ui.inspect.deathblow": {
+   "w": 190,
+   "lines": 2
+  },
+  "ui.inspect.dodge": {
+   "w": 190,
+   "lines": 2
+  },
+  "ui.inspect.equipment_armour": {
+   "w": 72,
+   "lines": 1
+  },
+  "ui.inspect.equipment_trinket_1": {
+   "w": 72,
+   "lines": 1
+  },
+  "ui.inspect.equipment_trinket_2": {
+   "w": 72,
+   "lines": 1
+  },
+  "ui.inspect.equipment_weapon": {
+   "w": 72,
+   "lines": 1
+  },
+  "ui.inspect.heal": {
+   "w": 190,
+   "lines": 2
+  },
+  "ui.inspect.light": {
+   "w": 190,
+   "lines": 2
+  },
+  "ui.inspect.protection": {
+   "w": 190,
+   "lines": 2
+  },
+  "ui.inspect.speed": {
+   "w": 190,
+   "lines": 2
+  },
+  "ui.inspect.stress": {
+   "w": 190,
+   "lines": 2
+  },
+  "ui.inspect.stress_change": {
+   "w": 190,
+   "lines": 2
   },
   "ui.loading.tip_1": {
    "w": 608,
@@ -1761,6 +1834,10 @@
    "w": 100,
    "lines": 1
   },
+  "ui.status.empower": {
+   "w": 100,
+   "lines": 1
+  },
   "ui.status.guard": {
    "w": 100,
    "lines": 1
@@ -1774,6 +1851,10 @@
    "lines": 1
   },
   "ui.status.taunt": {
+   "w": 100,
+   "lines": 1
+  },
+  "ui.status.ward": {
    "w": 100,
    "lines": 1
   },

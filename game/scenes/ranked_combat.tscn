@@ -40,9 +40,9 @@ visible = false
 [node name="Pass" type="Button" parent="UI"]
 visible = false
 offset_left = 510.0
-offset_top = 310.0
+offset_top = 324.0
 offset_right = 627.0
-offset_bottom = 345.0
+offset_bottom = 358.0
 theme = ExtResource("6")
 text = "ui.combat.pass"
 

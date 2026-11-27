@@ -1,11 +1,18 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://src/ui/combat_hud.gd" id="1"]
 [ext_resource type="Theme" path="res://assets/ui/slice_theme.tres" id="2"]
 
+[sub_resource type="StyleBoxFlat" id="compact_action"]
+content_margin_left = 8.0
+content_margin_top = 2.0
+content_margin_right = 8.0
+content_margin_bottom = 2.0
+bg_color = Color(0.18, 0.2, 0.235, 1)
+
 [node name="RankedCombatHud" type="PanelContainer"]
 offset_left = 12.0
-offset_top = 220.0
+offset_top = 272.0
 offset_right = 498.0
 offset_bottom = 355.0
 theme = ExtResource("2")
@@ -13,35 +20,95 @@ script = ExtResource("1")
 
 [node name="Rows" type="VBoxContainer" parent="."]
 layout_mode = 2
-theme_override_constants/separation = 3
+theme_override_constants/separation = 2
 
-[node name="Initiative" type="Label" parent="Rows"]
+[node name="Decision" type="HBoxContainer" parent="Rows"]
+layout_mode = 2
+theme_override_constants/separation = 7
+
+[node name="DecisionReadout" type="HBoxContainer" parent="Rows/Decision"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="DecisionPortrait" type="TextureRect" parent="Rows/Decision/DecisionReadout"]
+unique_name_in_owner = true
+texture_filter = 1
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+mouse_filter = 1
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Stress" type="VBoxContainer" parent="Rows/Decision/DecisionReadout"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 0
+
+[node name="DecisionActor" type="Label" parent="Rows/Decision/DecisionReadout/Stress"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(50, 0)
+layout_mode = 2
+text_overrun_behavior = 3
+horizontal_alignment = 1
+
+[node name="DecisionCrescent" type="Control" parent="Rows/Decision/DecisionReadout/Stress"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(26, 22)
+layout_mode = 2
+mouse_filter = 1
+
+[node name="Cracks" type="Node2D" parent="Rows/Decision/DecisionReadout/Stress/DecisionCrescent"]
+
+[node name="DecisionStressValue" type="Label" parent="Rows/Decision/DecisionReadout/Stress"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 1
-text_overrun_behavior = 3
+horizontal_alignment = 1
 
-[node name="Intents" type="HBoxContainer" parent="Rows"]
-unique_name_in_owner = true
+[node name="Choices" type="VBoxContainer" parent="Rows/Decision"]
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_constants/separation = 3
 
-[node name="Skills" type="HBoxContainer" parent="Rows"]
+[node name="Skills" type="HBoxContainer" parent="Rows/Decision/Choices"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="Targets" type="HBoxContainer" parent="Rows"]
+[node name="Targets" type="HBoxContainer" parent="Rows/Decision/Choices"]
 unique_name_in_owner = true
 layout_mode = 2
 
 [node name="Preview" type="Label" parent="Rows"]
 unique_name_in_owner = true
 layout_mode = 2
+horizontal_alignment = 2
 
 [node name="Overlay" type="Control" parent="."]
 top_level = true
 layout_mode = 0
 mouse_filter = 2
+
+[node name="Ribbon" type="VBoxContainer" parent="Overlay"]
+offset_left = 14.0
+offset_top = 4.0
+offset_right = 626.0
+theme = ExtResource("2")
+mouse_filter = 2
+theme_override_constants/separation = 1
+
+[node name="Initiative" type="Label" parent="Overlay/Ribbon"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 1
+theme_override_constants/outline_size = 4
+text_overrun_behavior = 3
+
+[node name="Intents" type="HBoxContainer" parent="Overlay/Ribbon"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
 
 [node name="Cue" type="Label" parent="Overlay"]
 unique_name_in_owner = true
@@ -84,7 +151,7 @@ alignment = 2
 
 [node name="Actions" type="VBoxContainer" parent="Overlay"]
 offset_left = 510.0
-offset_top = 219.0
+offset_top = 272.0
 offset_right = 627.0
 theme = ExtResource("2")
 theme_override_constants/separation = 2
@@ -92,17 +159,24 @@ theme_override_constants/separation = 2
 [node name="Move" type="Button" parent="Overlay/Actions"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_styles/normal = SubResource("compact_action")
 text = "ui.combat.move_rank"
 disabled = true
 
 [node name="Items" type="OptionButton" parent="Overlay/Actions"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_styles/normal = SubResource("compact_action")
 disabled = true
 
-[node name="Retreat" type="Button" parent="Overlay/Actions"]
+[node name="Retreat" type="Button" parent="Overlay"]
 unique_name_in_owner = true
-layout_mode = 2
+offset_left = 510.0
+offset_top = 240.0
+offset_right = 627.0
+offset_bottom = 265.0
+theme = ExtResource("2")
+theme_override_styles/normal = SubResource("compact_action")
 text = "ui.combat.retreat"
 disabled = true
 

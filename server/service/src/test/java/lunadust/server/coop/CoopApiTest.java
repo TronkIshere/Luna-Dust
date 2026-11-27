@@ -62,6 +62,17 @@ class CoopApiTest {
         String base = "/coop/v1/expeditions/" + run;
         assertEquals(run, read(ok(call(api, guest, "GET", "/coop/v1/current", null, key())), "$.expedition_id"));
         assertEquals(404, call(api, outsider, "GET", base, null, key()).statusCode());
+        String projection = base + "/presentation/v1?revision=0";
+        var hostData = ok(call(api, host, "GET", projection, null, key()));
+        var guestData = ok(call(api, guest, "GET", projection, null, key()));
+        assertEquals(host.id(), read(hostData, "$.account"));
+        assertEquals(guest.id(), read(guestData, "$.account"));
+        assertEquals(run, read(hostData, "$.expedition"));
+        assertTrue(read(hostData, "$.metadata.equipment.knight_1.weapon.id") instanceof String);
+        assertTrue(read(guestData, "$.metadata.equipment.rogue_2.armour.template_id") instanceof String);
+        assertEquals(404, call(api, outsider, "GET", projection, null, key()).statusCode());
+        assertEquals(409, call(api, host, "GET", base + "/presentation/v1?revision=1", null, key()).statusCode());
+        assertEquals(0, ((Number) read(ok(call(api, host, "GET", base, null, key())), "$.revision")).intValue());
         assertEquals(1L, active(host));
         assertEquals(1L, active(guest));
 
