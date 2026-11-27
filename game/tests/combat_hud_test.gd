@@ -155,7 +155,10 @@ func _test_ranked_decision_readout(fixture: Dictionary) -> void:
 	hud.load_local_skill_ranks(ProjectSettings.globalize_path("res://../content"))
 	var portrait := hud.get_node_or_null("%DecisionPortrait") as TextureRect
 	var value := hud.get_node_or_null("%DecisionStressValue") as Label
+	var crescent := hud.get_node_or_null("%DecisionCrescent") as Control
+	var cracks := crescent.get_node_or_null("Cracks") as Node2D if crescent != null else null
 	check(portrait != null and value != null, "Ranked decision bar has an expression portrait and stress readout")
+	check(cracks != null, "Ranked stress crescent has separate crack geometry")
 	if portrait == null or value == null:
 		hud.queue_free()
 		return
@@ -173,13 +176,19 @@ func _test_ranked_decision_readout(fixture: Dictionary) -> void:
 		{"skill_id": "knight_bash", "target_ids": ["foe"]},
 		{"skill_id": "knight_oathblade", "target_ids": ["foe"]},
 	]
-	for entry: Array in [[0, 0], [24, 0], [25, 1], [50, 1], [74, 1], [75, 2], [100, 2]]:
+	for entry: Array in [[0, 0, 0], [24, 0, 0], [25, 1, 1], [50, 1, 2], [74, 1, 2], [75, 2, 3], [100, 2, 4]]:
 		actor["stress"] = entry[0]
 		hud.present(view)
 		var frame := portrait.texture as AtlasTexture
 		check(portrait.is_visible_in_tree() and value.text == str(entry[0]) and frame != null and
 			frame.atlas.resource_path.ends_with("/knight.png") and frame.region == Rect2(96 * entry[1], 0, 96, 96),
 			"The real ranked HUD uses the Knight expression and exact stress for %d" % entry[0])
+		if cracks != null:
+			var visible_cracks := 0
+			for crack: Line2D in cracks.get_children():
+				if crack.is_visible_in_tree() and crack.points.size() >= 3:
+					visible_cracks += 1
+			check(visible_cracks == entry[2], "Stress %d shows exactly %d crescent cracks" % [entry[0], entry[2]])
 	actor["hp"] = 0
 	actor["last_breath"] = true
 	actor["stress"] = 25
