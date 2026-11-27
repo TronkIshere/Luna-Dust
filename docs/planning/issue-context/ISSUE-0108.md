@@ -163,7 +163,7 @@ Synchronised from the GitHub issue:
 - **Status:** IN REVIEW
 - **Started:** 2026-11-27
 - **Branch:** `feature/108-p6-aud-01`
-- **PR:** —
+- **PR:** [#358](https://github.com/TronkIshere/Luna-Dust/pull/358).
 - **Last verified commit:** —
 - **Merged commit:** —
 - **Work completed:** Placed the audio source package under Godot's resource root and connected the presentation-only audio mixer to title, loading, Sanctuary, memorial, expedition, combat and results. Implemented crossfades, state mix, heartbeat, Break/clarity and sequential public intent cues on the existing settings buses.
