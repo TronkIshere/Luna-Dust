@@ -31,6 +31,7 @@
   "ui.combat.retreat_unavailable": "Không thể rút lui trong trận này.",
   "ui.combat.retreat_unavailable_expedition": "Không thể rút lui trong chuyến thám hiểm này.",
   "ui.combat.round_order": "Vòng %d   ·   %s",
+  "ui.combat.skill_rank_tooltip": "Dùng từ hàng %s. Nhắm tới hàng %s.",
   "ui.combat.stacks": "%d tầng",
   "ui.combat.turns_left": "còn %d lượt",
   "ui.common.back": "Quay lại",
