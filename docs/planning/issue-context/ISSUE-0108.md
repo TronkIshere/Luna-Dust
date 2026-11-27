@@ -2,7 +2,7 @@
 issue: 108
 key: P6-AUD-01
 schema: 1
-generated: 2026-11-26
+generated: 2026-11-27
 -->
 # Issue #108 — P6-AUD-01: execution context
 
@@ -20,7 +20,7 @@ generated: 2026-11-26
 | Type | content |
 | Estimate | L (≤ 3 person-weeks) (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-11-26 (sections A–L) |
+| Context document | schema 1 · generated 2026-11-27 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
@@ -59,7 +59,7 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
-| #301 `P6-AUD-00` Canto I audio list — every music, ambience and sound effect needed, kept current as production proceeds | Hard dependency | A complete, prioritised audio list with a producer and status for every entry. | [ISSUE-0301.md](ISSUE-0301.md) | OPEN |
+| #301 `P6-AUD-00` Canto I audio list — every music, ambience and sound effect needed, kept current as production proceeds | Hard dependency | A complete, prioritised audio list with a producer and status for every entry. | [ISSUE-0301.md](ISSUE-0301.md) | CLOSED |
 
 #### #301 `P6-AUD-00`
 
@@ -70,7 +70,7 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 ## E. Current technical state
 
-Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-11-27); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
 - **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Expected locations (PLANNED, illustrative until the architecture baseline #37):** `game/assets/cantos/canto_NN/`, `content/cantos/canto_NN/`.
@@ -135,12 +135,12 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#301](ISSUE-0301.md) `P6-AUD-00` (OPEN)
+- **Hard blockers:** [#301](ISSUE-0301.md) `P6-AUD-00` (CLOSED)
 - **Soft dependencies:** none
 - **Can run in parallel with:** —
 - **Integration point:** [#113](ISSUE-0113.md) `P6-INT-01`
 - **Downstream consumers (wait for this issue):** [#113](ISSUE-0113.md) `P6-INT-01`
-- **Readiness at generation:** NOT READY — 1 hard prerequisite(s) open: #301.
+- **Readiness at generation:** all hard prerequisites closed — confirm acceptance, then Ready.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done
@@ -160,23 +160,23 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/108-p6-aud-01`)
+- **Status:** IN REVIEW
+- **Started:** 2026-11-27
+- **Branch:** `feature/108-p6-aud-01`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/4 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #100 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #100 are open. Do not create a branch.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0100.md; the documents in §C
+- **Work completed:** Placed the audio source package under Godot's resource root and connected the presentation-only audio mixer to title, loading, Sanctuary, memorial, expedition, combat and results. Implemented crossfades, state mix, heartbeat, Break/clarity and sequential public intent cues on the existing settings buses.
+- **Files changed:** Godot audio resources, `AudioMix`, existing scene audio hooks, EN/VI credits, Windows/Linux export settings and the [audio evidence](../phases/evidence/P6_AUD01_MIX.md).
+- **Tests run and results:** The [exported mix test and capture](../phases/evidence/P6_AUD01_MIX.md) passed 58 assertions, including access to all 151 mapped assets and the settings bus checks. All 249 original audio blobs were verified unchanged. Six consecutive strict front-end tests passed audio shutdown. Online `check --issue 108` passed with zero errors or warnings. Exact-head full validation is recorded on the PR.
+- **AC status:** 3/3 covered by the exported scene assertions, intent resource checks, and recorded mix with the spec checklist. Owner creative review remains assigned to #116.
+- **Final interfaces and contracts:** `AudioMix` consumes the public intent category and accepted view/event data. Public cues are sequential on the SFX bus. No wire, content schema or art assets changed.
+- **Known limitations / remaining work:** Complete the actual Canto I scene sequence at #113. The high-tide input and authored scene transition fixtures are tested in the exported build. Full progression uses the producer work from #110 and #291. Owner review remains at #116.
+- **Blockers:** Exact-head review and mandatory suite before merging.
+- **Decisions made during execution:** Moved the audio source files into Godot's resource tree. Included two PCM playback copies for the original FLAC sources and preserved both originals.
+- **Downstream implications:** #113 can integrate through `AudioMix.place`, `AudioMix.exploration` and the accepted-state routes. Record the real story, tide, boss and Sanctuary transitions in the full walkthrough.
+- **Next exact action:** Review the exact PR head, verify acceptance on master and notify #113 when #108 closes.
+- **Recommended next-session reading list:** This document, ISSUE-0301.md and the exported mix checklist.
 
 ### Upstream change notices
 
@@ -186,4 +186,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-27 | Started after #301 closure, integrated the audio resources and captured a verified Windows pack mix. |

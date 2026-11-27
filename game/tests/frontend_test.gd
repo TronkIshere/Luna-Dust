@@ -30,7 +30,7 @@ func _run() -> void:
 	Localization.set_language("en", false)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SCRATCH))
 	print("Godot front end: ", "PASS" if failures == 0 else "FAIL")
-	quit(0 if failures == 0 else 1)
+	CantoAudio.for_tree(self).request_quit(0 if failures == 0 else 1)
 
 
 # ---- AC 1 ----------------------------------------------------------------------------------------------------------

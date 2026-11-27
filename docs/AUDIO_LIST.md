@@ -123,7 +123,7 @@ P1 covers combat readability, prologue, accessibility and essential UI. P2 cover
 
 ## Combat intent cue package
 
-The [source generator](../tools/audio/build_intent_cues.py) renders the [C01 WAVs](../audio/canto1/intent/) at 24 kHz, mono, 16-bit PCM. [QA measurements](../audio/canto1/intent-qa.json) record hashes, length, peak and RMS. The 11 files have distinct PCM data and clean start and end samples. Battle mix and recognition still need a listening pass.
+The [source generator](../tools/audio/build_intent_cues.py) renders the [C01 WAVs](../game/assets/audio/canto1/intent/) at 24 kHz, mono, 16-bit PCM. [QA measurements](../game/assets/audio/canto1/intent-qa.json) record hashes, length, peak and RMS. The 11 files have distinct PCM data and clean start and end samples. Battle mix and recognition still need a listening pass.
 
 The public wire intent categories are `attack`, `debuff` and `other`. Play the corresponding coarse cue when the payload only exposes `intent_type`. When `skill_id` is visible, the integration may select a finer cue from the table. Keep the scope of audible information aligned with what the server exposes in the view.
 
@@ -143,25 +143,25 @@ The public wire intent categories are `attack`, `debuff` and `other`. Play the c
 
 ## UI cue package
 
-The [UI WAVs](../audio/canto1/ui/) cover U01–U18. Inventory open/close and drag/drop each get two separate files. [QA measurements](../audio/canto1/ui-qa.json) record the 20 files' hashes, duration, peak and RMS. All are mono, 24 kHz, 16-bit PCM. Listening review and Godot wiring remain to be done under the issue process.
+The [UI WAVs](../game/assets/audio/canto1/ui/) cover U01–U18. Inventory open/close and drag/drop each get two separate files. [QA measurements](../game/assets/audio/canto1/ui-qa.json) record the 20 files' hashes, duration, peak and RMS. All are mono, 24 kHz, 16-bit PCM. Listening review and Godot wiring remain to be done under the issue process.
 
-Regenerate with `python tools/audio/build_intent_cues.py audio/canto1/ui --group ui`.
+Regenerate with `python tools/audio/build_intent_cues.py game/assets/audio/canto1/ui --group ui`.
 
 ## Combat outcomes and Last Breath candidates
 
-The [combat WAVs](../audio/canto1/combat/) cover C02–C17 plus the S01 heartbeat. C09 has separate application and tick cues for each of the eight statuses. C17 has separate whoosh and impact files. The S01 candidate is a 900 ms repeating two-beat bed following the existing entry cue. Playback, loop point and mix still need listening review. The [measurements](../audio/canto1/combat-qa.json) record the hashes, duration, peak and RMS of all 33 files.
+The [combat WAVs](../game/assets/audio/canto1/combat/) cover C02–C17 plus the S01 heartbeat. C09 has separate application and tick cues for each of the eight statuses. C17 has separate whoosh and impact files. The S01 candidate is a 900 ms repeating two-beat bed following the existing entry cue. Playback, loop point and mix still need listening review. The [measurements](../game/assets/audio/canto1/combat-qa.json) record the hashes, duration, peak and RMS of all 33 files.
 
-Regenerate with `python tools/audio/build_intent_cues.py audio/canto1/combat --group combat`.
+Regenerate with `python tools/audio/build_intent_cues.py game/assets/audio/canto1/combat --group combat`.
 
 ## Exploration, skills, enemy and special candidates
 
-[Exploration](../audio/canto1/exploration/), [skills](../audio/canto1/skills/), [enemies](../audio/canto1/enemies/) and [special cues](../audio/canto1/special/) add 151 one-shots. [Coverage and QA measurements](../audio/canto1/remaining-sfx-qa.json) map 46 inventory rows to original mono 24 kHz, 16-bit PCM candidates and record hashes, duration, peak and RMS. The 43 skill cues use the exact IDs and primary textures from the [authored skill spec](art/specs/skills.md). The 14 enemy and boss sets use the content roster and the [enemy art spec](art/specs/enemies.md). The Maddened Merfolk retreat cue replaces the death cue for that type. S19 uses the existing guild-name cue and a distinct teal-fire ignition. Eating between rooms reuses the combat eating cue.
+[Exploration](../game/assets/audio/canto1/exploration/), [skills](../game/assets/audio/canto1/skills/), [enemies](../game/assets/audio/canto1/enemies/) and [special cues](../game/assets/audio/canto1/special/) add 151 one-shots. [Coverage and QA measurements](../game/assets/audio/canto1/remaining-sfx-qa.json) map 46 inventory rows to original mono 24 kHz, 16-bit PCM candidates and record hashes, duration, peak and RMS. The 43 skill cues use the exact IDs and primary textures from the [authored skill spec](art/specs/skills.md). The 14 enemy and boss sets use the content roster and the [enemy art spec](art/specs/enemies.md). The Maddened Merfolk retreat cue replaces the death cue for that type. S19 uses the existing guild-name cue and a distinct teal-fire ignition. Eating between rooms reuses the combat eating cue.
 
-Regenerate with `python tools/audio/build_world_cues.py audio/canto1`. The original 64 WAVs stay in their existing groups. The audio play and mix review remains open for all candidates. Runtime event routing belongs to #108. The confirmed public intent channel stays on its coarse category until the skill is visible.
+Regenerate with `python tools/audio/build_world_cues.py game/assets/audio/canto1`. The original 64 WAVs stay in their existing groups. The audio play and mix review remains open for all candidates. Runtime event routing belongs to #108. The confirmed public intent channel stays on its coarse category until the skill is visible.
 
 ## Delivery disposition for P6
 
-The delivery includes 82 procedural SFX rows and 29 licensed music or ambience rows. The [technical review](../audio/canto1/DELIVERY_QA.md) verifies the files and the [library credit record](../audio/canto1/library/ATTRIBUTION.md) maps all 34 licensed files to their inventory IDs. The source assets are for [#108](https://github.com/TronkIshere/Luna-Dust/issues/108), which owns playback, loops, state transitions, layering and mix captures.
+The delivery includes 82 procedural SFX rows and 29 licensed music or ambience rows. The [technical review](../game/assets/audio/canto1/DELIVERY_QA.md) verifies the files and the [library credit record](../game/assets/audio/canto1/library/ATTRIBUTION.md) maps all 34 licensed files to their inventory IDs. The source assets are for [#108](https://github.com/TronkIshere/Luna-Dust/issues/108), which owns playback, loops, state transitions, layering and mix captures.
 
 The Owner delegated routine audio decisions on 2026-11-27 at 18:33–18:45 ICT and retained creative review at [#116](https://github.com/TronkIshere/Luna-Dust/issues/116). Review these production cuts there. The recorded speech layer had no approved recording or performance in the delivery.
 
