@@ -174,6 +174,10 @@ func _present_expedition(room_id: String, exits: Array, data: Dictionary) -> Err
 	if _foe.sprite_frames != frames:
 		_foe.sprite_frames = frames
 		_foe.flip_h = art == null
+	if engaged:
+		var boss := PlaceholderArt.is_boss("canto1:" + PhaseArt.unit_id(str(data.get("foe_type_id", ""))))
+		CharacterArt.place_sprite(_foe, frames.get_frame_texture(&"idle", 0),
+			CharacterArt.map_extent() * (CharacterArt.BOSS_SCALE if boss else 1.0), 0.0)
 	if engaged and not _foe_alert:
 		_foe.play(&"idle")
 	_room_id = room_id
@@ -261,6 +265,8 @@ func set_map_character(unit_id: String) -> void:
 	sprite.scale = Vector2.ONE * CharacterArt.MAP_SCALE if _approved_map else Vector2.ONE
 	var d54 := full_walk and frames.get_frame_texture(&"walk_S", 0).get_width() == 64
 	sprite.offset = Vector2(0, -26 if d54 else (-22 if _approved_map else -18))
+	if not d54:
+		CharacterArt.place_sprite(sprite, selected.get_frame_texture(_walk_clip, 0), CharacterArt.map_extent(), 0.0)
 	_idle_player()
 
 

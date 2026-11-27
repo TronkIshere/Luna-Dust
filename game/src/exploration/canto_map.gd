@@ -91,7 +91,8 @@ func _place_people() -> void:
 		sprite.name = token
 		sprite.texture = portrait
 		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		sprite.position = anchor.position - Vector2(0, 20)
+		sprite.position = anchor.position
+		CharacterArt.place_sprite(sprite, portrait, CharacterArt.map_extent(), 0.0)
 		people.add_child(sprite)
 
 

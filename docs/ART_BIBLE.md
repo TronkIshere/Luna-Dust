@@ -76,6 +76,7 @@ Offset weight toward the planted foot and exaggerate angular forms where they st
 - Knight wears a closed, plumeless helm. The faceplate conceals the eyes and jaw. The Awakened's hair shadows the eyes during routine gameplay. Retain the damaged armour, right-handed sword and vial at the left hip. Preserve each card's species, equipment and pose.
 - The approved pair uses 64×64 authored map cells with eight directions, a (32, 58) foot anchor, and 256×256 combat cells with a (128, 244) anchor. The studies use their shared [16-colour swatch](../art/ref/characters/d54-characters-16.hex). Other sprites use the project palette and the limits of their own art tier.
 - Keep foreground, midground and background distinct through overlap and contrast. Ruins Hall uses 1.2× character display scale relative to the original combat preview. Reserve moving particles for plausible sources and openings.
+- On the map and in combat, use the same displayed silhouette extent for ordinary enemies, classes and NPCs. Bosses use 2.5× that extent. Measure the longer dimension of the resting pose so broad or low creatures retain their proportions. Scale around the ground contact. Rank occupancy and map collision keep their gameplay dimensions.
 
 ### 3.2 Phase 6.5 material ramps
 

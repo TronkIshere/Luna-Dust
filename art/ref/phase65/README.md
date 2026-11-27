@@ -12,6 +12,8 @@ This branch continues from `600f53e` and includes the Canto I class and boss cha
 
 ## Galleries
 
+[Encounter scale in Godot](review/encounter-scale.png) compares the same Knight against Tide-Eye at class scale and Tidewarden at 2.5? on both the map and the combat stage. Measurements use the longer dimension of the resting silhouette.
+
 - [Eleven combat arenas](review/arenas.png), [exploration by region](review/exploration-regions.png), [painted map plates](review/map-plates.png) and [environment prop states](review/prop-states.png).
 - [Hero walks](review/hero-walk.png), [hero skill poses](review/hero-keyframes.png), [recruit variants](review/recruits.png) and [NPC walk and wake-up poses](review/npc-walk-and-wake.png).
 - [Standard enemies](review/enemy-poses.png), [boss poses](review/boss-poses.png), [story and class expressions](review/portrait-expressions.png) and [recruit expressions](review/recruit-expressions.png).

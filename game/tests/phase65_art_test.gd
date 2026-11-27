@@ -78,6 +78,16 @@ func _run() -> void:
 	check(knight.get_parent().has_node("FloorShadow") and not awakened.get_parent().has_node("FloorShadow"),
 		"Knight casts a ground shadow and the Awakened does not")
 	check(JSON.stringify(state).sha256_text() == original, "Lighting leaves the input projection byte-identical")
+	lighting.set_ruins_stage("tidecaves_pool")
+	state["combatants"].append({"id": "regular", "type_id": "canto1:tide_eye", "side": "enemy", "rank": 3, "rank_size": 1, "hp": 15, "max_hp": 15})
+	state["combatants"].append({"id": "boss", "type_id": "canto1:tidewarden", "side": "enemy", "rank": 1, "rank_size": 2, "hp": 18, "max_hp": 18})
+	check(lighting.present(state) == OK, "Combat scale fixture uses real enemy type IDs")
+	var rendered := {}
+	for id: String in ["knight_1", "regular", "boss"]:
+		var unit: AnimatedSprite2D = lighting.sprites()[id]
+		rendered[id] = CharacterArt.silhouette_extent(unit.sprite_frames.get_frame_texture(&"idle", 0)) * unit.scale.x
+	check(is_equal_approx(rendered["regular"], rendered["knight_1"]) and is_equal_approx(rendered["boss"], rendered["knight_1"] * 2.5),
+		"Combat silhouettes use the class scale for normal enemies and 2.5x for a boss")
 	lighting.queue_free()
 	for id: String in PhaseArt.table("maps"):
 		var stage := RuinsArt.make_layers(id, false)

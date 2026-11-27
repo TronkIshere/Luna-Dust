@@ -261,8 +261,11 @@ func _avatar(account: String, labelled: bool) -> AnimatedSprite2D:
 	avatar.sprite_frames = sheet
 	avatar.centered = true
 	if sheet != null and sheet.has_animation(&"walk_S"):
-		avatar.offset = Vector2(0, -26 if sheet == CharacterArt.KNIGHT_MAP else -22)
-		avatar.scale = Vector2.ONE * CharacterArt.MAP_SCALE
+		if sheet == CharacterArt.KNIGHT_MAP:
+			avatar.offset = Vector2(0, -26)
+			avatar.scale = Vector2.ONE * CharacterArt.MAP_SCALE
+		else:
+			CharacterArt.place_sprite(avatar, sheet.get_frame_texture(&"walk_S", 0), CharacterArt.map_extent(), 0.0)
 	else:
 		avatar.offset = Vector2(0, -24)
 	avatar.z_index = 1

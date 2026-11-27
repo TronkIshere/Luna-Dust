@@ -134,6 +134,14 @@ func _show_closeup(event: Dictionary, actor: AnimatedSprite2D, target: AnimatedS
 	var missed: bool = event.get("result", "") == "miss"
 	_dress(_closeup_actor, actor)
 	_dress(_closeup_target, target)
+	if actor.has_meta(&"arena_silhouette") and target.has_meta(&"arena_silhouette"):
+		var actor_pose := actor.sprite_frames.get_frame_texture(&"idle", 0)
+		var target_pose := target.sprite_frames.get_frame_texture(&"idle", 0)
+		var actor_extent := CharacterArt.silhouette_extent(actor_pose) * actor.scale.x
+		var target_extent := CharacterArt.silhouette_extent(target_pose) * target.scale.x
+		var zoom := CLOSEUP_HEIGHT / maxf(actor_extent, target_extent)
+		CharacterArt.place_sprite(_closeup_actor, actor_pose, actor_extent * zoom, 0.0)
+		CharacterArt.place_sprite(_closeup_target, target_pose, target_extent * zoom, 0.0)
 	var floor_y := CLOSEUP_FLOOR
 	var actor_from := Vector2(110.0 if party_attacks else 530.0, floor_y)
 	var actor_to := Vector2(250.0 if party_attacks else 390.0, floor_y)

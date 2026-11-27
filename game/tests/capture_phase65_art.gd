@@ -62,6 +62,23 @@ func _capture() -> void:
 			return
 	viewport.remove_child(lighting_arena)
 	lighting_arena.queue_free()
+	var scale_arena := RankedArena.new()
+	viewport.add_child(scale_arena)
+	scale_arena.set_ruins_stage("tidecaves_pool")
+	scale_arena.set_lighting(86, 1.0)
+	for id: String in ["tide_eye", "tidewarden"]:
+		var party := {"id": "knight_1", "side": "party", "rank": 1, "rank_size": 1, "hp": 15, "max_hp": 18}
+		var foe := {"id": id, "type_id": "canto1:" + id, "side": "enemy", "rank": 1,
+			"rank_size": 2 if id == "tidewarden" else 1, "hp": 17, "max_hp": 20}
+		if scale_arena.present({"combatants": [party, foe], "intents": []}) != OK:
+			quit(2)
+			return
+		await RenderingServer.frame_post_draw
+		if _save(viewport, output.path_join("scale-combat-" + id + ".png")) != OK:
+			quit(3)
+			return
+	viewport.remove_child(scale_arena)
+	scale_arena.queue_free()
 
 	for zone: String in ["z0_cliff_outcrop", "z2_hill_road", "z3_hill_foot", "z4_poor_quarter", "z5_guild_hall"]:
 		var map := CantoMap.new()
@@ -128,6 +145,18 @@ func _rooms(viewport: SubViewport, output: String, fixture_path: String) -> bool
 			return false
 		await RenderingServer.frame_post_draw
 		if _save(viewport, output.path_join("room-" + name + ".png")) != OK:
+			return false
+	for id: String in ["tide_eye", "tidewarden"]:
+		room.reset_room()
+		projection["expedition"]["room_template"] = "tidecaves_pool"
+		projection["expedition"]["feature"] = "encounter"
+		projection["expedition"]["foe_type_id"] = "canto1:" + id
+		projection["expedition"]["actions"] = ["approach"]
+		projection["exits"] = ["west", "east"]
+		if room.present(projection) != OK:
+			return false
+		await RenderingServer.frame_post_draw
+		if _save(viewport, output.path_join("scale-map-" + id + ".png")) != OK:
 			return false
 	viewport.remove_child(room)
 	room.queue_free()

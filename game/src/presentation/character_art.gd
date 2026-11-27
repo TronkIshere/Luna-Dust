@@ -9,6 +9,8 @@ const AWAKENED_COMBAT := preload("res://assets/art/characters/d54/awakened/awake
 const MAP_DIRECTIONS := ["E", "SE", "S", "SW", "W", "NW", "N", "NE"]
 const MAP_SCALE := 0.75
 const COMBAT_BODY_HEIGHT := 181.0
+const BOSS_SCALE := 2.5
+static var _silhouettes: Dictionary[Texture2D, Rect2i] = {}
 const SKILL_CLIPS := {
 	"knight_strike": &"strike",
 	"knight_interpose": &"interpose",
@@ -67,6 +69,35 @@ static func place_combat(sprite: AnimatedSprite2D, height: float, feet_y: float)
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	sprite.scale = Vector2.ONE * draw_scale
 	sprite.offset = Vector2(0, feet_y / draw_scale - (244.0 - 128.0))
+
+
+static func silhouette(texture: Texture2D) -> Rect2i:
+	if not _silhouettes.has(texture):
+		var atlas := texture as AtlasTexture
+		var diffuse := atlas.atlas if atlas != null else texture
+		if diffuse is CanvasTexture:
+			diffuse = (diffuse as CanvasTexture).diffuse_texture
+		var pixels := diffuse.get_image()
+		if atlas != null:
+			pixels = pixels.get_region(Rect2i(atlas.region))
+		_silhouettes[texture] = pixels.get_used_rect()
+	return _silhouettes[texture]
+
+
+static func silhouette_extent(texture: Texture2D) -> float:
+	var size := silhouette(texture).size
+	return maxf(size.x, size.y)
+
+
+static func map_extent() -> float:
+	return silhouette_extent(KNIGHT_MAP.get_frame_texture(&"walk_S", 0)) * MAP_SCALE
+
+
+static func place_sprite(sprite: Node2D, texture: Texture2D, extent: float, feet_y: float) -> void:
+	var draw_scale := extent / maxf(1.0, silhouette_extent(texture))
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	sprite.scale = Vector2.ONE * draw_scale
+	sprite.set("offset", Vector2(0, feet_y / draw_scale - (silhouette(texture).end.y - texture.get_height() * 0.5)))
 
 
 static func skill_clip(sprite: AnimatedSprite2D, skill_id: String) -> StringName:

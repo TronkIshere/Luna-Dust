@@ -320,18 +320,16 @@ func _update_entry(entry: Dictionary) -> void:
 	if not _ruins_stage.is_empty():
 		entry["root"].position.y += RUINS_ROW_OFFSET
 	var sprite: AnimatedSprite2D = entry["sprite"]
-	var slot_scale := 0.68 if int(fighter["rank_size"]) == 1 else 1.02
+	var height := 90.0 * 0.68 * (RUINS_COMBAT_SCALE if not _ruins_stage.is_empty() else 1.0)
+	var boss: bool = fighter["side"] == "enemy" and PlaceholderArt.is_boss("canto1:" + PhaseArt.unit_id(art_id(fighter)))
+	sprite.set_meta(&"arena_silhouette", true)
 	if CharacterArt.is_combat_art(sprite):
-		var height := 90.0 * slot_scale * (RUINS_COMBAT_SCALE if not _ruins_stage.is_empty() else 1.0)
 		CharacterArt.place_combat(sprite, height, 34.0)
-	elif (PlaceholderArt.enemy_frames(art_id(fighter), true) if fighter["side"] == "enemy" else CharacterArt.frames(fighter["id"], true)) == sprite.sprite_frames:
+	elif sprite.sprite_frames.has_animation(&"idle"):
 		var frame_texture := sprite.sprite_frames.get_frame_texture(&"idle", 0)
-		var size := frame_texture.get_size()
-		var height := (110.0 if int(fighter["rank_size"]) == 2 else 67.0)
-		sprite.scale = Vector2.ONE * (height / (size.y * 0.84))
-		sprite.offset.y = 34.0 / sprite.scale.y - size.y * 0.47
-	else:
-		sprite.scale = Vector2.ONE * slot_scale
+		var reference := CharacterArt.KNIGHT_COMBAT.get_frame_texture(&"idle", 0)
+		var extent := CharacterArt.silhouette_extent(reference) * height / CharacterArt.COMBAT_BODY_HEIGHT
+		CharacterArt.place_sprite(sprite, frame_texture, extent * (CharacterArt.BOSS_SCALE if boss else 1.0), 34.0)
 	var shadow: Sprite2D = entry.get("shadow")
 	if shadow != null:
 		_sync_floor_shadow(sprite, shadow)
