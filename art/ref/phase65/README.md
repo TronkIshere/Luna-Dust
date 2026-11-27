@@ -14,6 +14,8 @@ This branch continues from `600f53e` and includes the Canto I class and boss cha
 
 [Encounter scale in Godot](review/encounter-scale.png) compares the same Knight against Tide-Eye at class scale and Tidewarden at 1.25× on the map and 2× on the combat stage. Measurements use the longer dimension of the resting silhouette.
 
+[All four bosses beside Knight](review/four-bosses-with-knight.png) shows each boss in its own top-down room and combat arena at the approved scales. For map animation work, start with the original transparent 32×48 idle markers for [Root-Mother](../../../game/assets/art/phase65/enemies/root_mother_marker.png), [Moonwatch Beast](../../../game/assets/art/phase65/enemies/moonwatch_beast_marker.png), [Tide-Eye Matriarch](../../../game/assets/art/phase65/enemies/tide_eye_matriarch_marker.png) and [Tidewarden](../../../game/assets/art/phase65/enemies/tidewarden_marker.png).
+
 - [Eleven combat arenas](review/arenas.png), [exploration by region](review/exploration-regions.png), [painted map plates](review/map-plates.png) and [environment prop states](review/prop-states.png).
 - [Hero walks](review/hero-walk.png), [hero skill poses](review/hero-keyframes.png), [recruit variants](review/recruits.png) and [NPC walk and wake-up poses](review/npc-walk-and-wake.png).
 - [Standard enemies](review/enemy-poses.png), [boss poses](review/boss-poses.png), [story and class expressions](review/portrait-expressions.png) and [recruit expressions](review/recruit-expressions.png).

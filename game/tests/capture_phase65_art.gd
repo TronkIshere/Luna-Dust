@@ -146,17 +146,25 @@ func _rooms(viewport: SubViewport, output: String, fixture_path: String) -> bool
 		await RenderingServer.frame_post_draw
 		if _save(viewport, output.path_join("room-" + name + ".png")) != OK:
 			return false
-	for id: String in ["tide_eye", "tidewarden"]:
+	var encounters := {
+		"scale-map-tide_eye": ["tidecaves_pool", "tide_eye"],
+		"scale-map-tidewarden": ["tidecaves_pool", "tidewarden"],
+		"boss-map-root_mother": ["boss_ossuary_well", "root_mother"],
+		"boss-map-moonwatch_beast": ["boss_moonwatch", "moonwatch_beast"],
+		"boss-map-tide_eye_matriarch": ["boss_tide_matriarch", "tide_eye_matriarch"],
+		"boss-map-tidewarden": ["boss_tidewarden_grotto", "tidewarden"],
+	}
+	for filename: String in encounters:
 		room.reset_room()
-		projection["expedition"]["room_template"] = "tidecaves_pool"
+		projection["expedition"]["room_template"] = encounters[filename][0]
 		projection["expedition"]["feature"] = "encounter"
-		projection["expedition"]["foe_type_id"] = "canto1:" + id
+		projection["expedition"]["foe_type_id"] = "canto1:" + encounters[filename][1]
 		projection["expedition"]["actions"] = ["approach"]
 		projection["exits"] = ["west", "east"]
 		if room.present(projection) != OK:
 			return false
 		await RenderingServer.frame_post_draw
-		if _save(viewport, output.path_join("scale-map-" + id + ".png")) != OK:
+		if _save(viewport, output.path_join(filename + ".png")) != OK:
 			return false
 	viewport.remove_child(room)
 	room.queue_free()
