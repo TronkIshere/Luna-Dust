@@ -22,6 +22,9 @@ const SHOWCASE := {
 	"canto1:maddened_merfolk": "maddened_merfolk_lunge",
 	"canto1:shellback": "shellback_withdraw",
 	"canto1:dust_drowned_miner": "dust_drowned_miner_pick",
+	"canto1:knight": "knight_strike",
+	"canto1:rogue": "rogue_backstab",
+	"canto1:dustreader": "dust_pale_bolt",
 }
 const KNIGHT := "knight_1"
 const BACK_RANK := "knight_2"
@@ -34,6 +37,8 @@ const BOSS_CLOSEUPS := {
 var output := ""
 var failures := 0
 var tested := 0
+var variants := 0
+var heroes := 0
 
 
 func _initialize() -> void:
@@ -58,7 +63,13 @@ func _run() -> void:
 	for enemy: Dictionary in pack["enemies"]:
 		await _check_enemy(enemy, definitions)
 	_check(tested == definitions.size(), "Every authoritative skill was presented")
-	print("Enemy choreography: ", tested, " skills, ", failures, " failures")
+	_check(variants == 8, "All shared boss skills retain separate phase-two art")
+	print("Enemy choreography: ", tested, " skills, ", variants, " phase variants, ", failures, " failures")
+	var roster: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path.get_base_dir().path_join("classes.json")))
+	for hero: Dictionary in roster["classes"] + roster["prologue"]["kits"]:
+		await _check_hero(hero)
+	_check(heroes == 43, "All forty-three hero skills use six keys")
+	print("Hero choreography: ", heroes, " skills, ", failures, " failures")
 	quit(1 if failures else 0)
 
 
@@ -75,8 +86,10 @@ func _check_enemy(enemy: Dictionary, definitions: Dictionary) -> void:
 	arena.set_ruins_stage(STAGES.get(id, "ruins_hall"))
 	arena.set_lighting(79, 1.0)
 	var ally_id := "foe_canto1:tide_eye_2"
+	var knight := _fighter(KNIGHT, "knight", "party", 1, 1)
+	knight["statuses"] = [{"status_id": "blight", "remaining": 2, "stacks": 1}]
 	arena.present({"combatants": [
-		_fighter(KNIGHT, "knight", "party", 1, 1),
+		knight,
 		_fighter(BACK_RANK, "knight", "party", 4, 1),
 		_fighter(actor_id, id, "enemy", 1, int(enemy["size"])),
 		_fighter(ally_id, "canto1:tide_eye", "enemy", int(enemy["size"]) + 1, 1),
@@ -102,8 +115,20 @@ func _check_enemy(enemy: Dictionary, definitions: Dictionary) -> void:
 			target = actor_id
 		elif definition["target"] == "ally":
 			target = ally_id
-		await _check_action(queue, feedback, actor, actor_id, skill, target, definition["kind"], boss)
+		await _check_action(queue, feedback, actor, actor_id, skill, target, definition["kind"], PlaceholderArt.enemy_action(skill))
+		tested += 1
 	if boss:
+		for skill: String in skills:
+			var profile := PlaceholderArt.enemy_action(skill)
+			if not profile.has("phase_two_row"):
+				continue
+			var variant := CharacterArt.skill_clip(actor, skill)
+			_check(str(variant).ends_with("_phase_2") and actor.sprite_frames.get_frame_count(variant) == 6,
+				skill + " uses separate phase-two keys")
+			var definition: Dictionary = definitions[skill]
+			var target := actor_id if definition["target"] == "self" else KNIGHT
+			await _check_action(queue, feedback, actor, actor_id, skill, target, definition["kind"], profile)
+			variants += 1
 		await _check_closeup(queue, feedback, actor_id, BOSS_CLOSEUPS[id])
 	for node: Node in [feedback, queue, arena]:
 		node.queue_free()
@@ -111,11 +136,14 @@ func _check_enemy(enemy: Dictionary, definitions: Dictionary) -> void:
 
 
 func _check_action(queue: PresentationQueue, feedback: CombatFeedback, actor: AnimatedSprite2D, actor_id: String,
-		skill: String, target: String, kind: String, boss: bool) -> void:
-	var profile := PlaceholderArt.enemy_action(skill)
+		skill: String, target: String, kind: String, profile: Dictionary) -> void:
 	var clip := CharacterArt.skill_clip(actor, skill)
 	var count := actor.sprite_frames.get_frame_count(clip)
-	_check(str(clip) == str(profile.get("clip", "")) and count == (16 if boss else 7), skill + " uses its own clip")
+	_check(str(clip).trim_suffix("_phase_2") == str(profile.get("clip", "")) and count == 6
+		and int(profile["contact"]) == 3, skill + " uses six keys and F04")
+	for i in count:
+		var duration := actor.sprite_frames.get_frame_duration(clip, i) / actor.sprite_frames.get_animation_speed(clip)
+		_check(is_equal_approx(duration, float(profile["timing_ms"][i]) / 1000.0), "%s uses timing for F0%d" % [skill, i + 1])
 	var seen := {}
 	var state := {"done": false, "cue": -1, "rendered": false, "frame": 0}
 	var began := actor.global_position
@@ -129,7 +157,7 @@ func _check_action(queue: PresentationQueue, feedback: CombatFeedback, actor: An
 				_check(sprite.global_position.is_equal_approx(began), skill + " stays planted")
 	var end := func() -> void: state["done"] = true
 	actor.frame_changed.connect(track)
-	feedback.enemy_cue_shown.connect(cue)
+	feedback.skill_cue_shown.connect(cue)
 	queue.drained.connect(end, CONNECT_ONE_SHOT)
 	var delta := -4 if kind in ["strength", "dexterity", "magic"] else (3 if kind == "heal" else 0)
 	queue.enqueue([{"type": "action_resolved", "actor_id": actor_id, "target_id": target,
@@ -137,7 +165,10 @@ func _check_action(queue: PresentationQueue, feedback: CombatFeedback, actor: An
 	await process_frame
 	track.call()
 	var name := skill.trim_prefix("canto1:")
-	var record := name in SHOWCASE.values()
+	var record := name in SHOWCASE.values() or clip == &"phase_change"
+	if str(clip).ends_with("_phase_2"):
+		name += "_phase_2"
+		record = false
 	for unused in range(150):
 		if state["done"]:
 			break
@@ -154,7 +185,7 @@ func _check_action(queue: PresentationQueue, feedback: CombatFeedback, actor: An
 				image.save_png(output.path_join("%s-%02d.png" % [name, int(state["frame"]) / 2]))
 		state["frame"] = int(state["frame"]) + 1
 	actor.frame_changed.disconnect(track)
-	feedback.enemy_cue_shown.disconnect(cue)
+	feedback.skill_cue_shown.disconnect(cue)
 	_check(state["done"] and int(state["cue"]) == int(profile.get("contact", -1)) and seen.size() == count,
 		"%s plays %d/%d frames and cues at frame %d" % [skill, seen.size(), count, int(state["cue"]) + 1])
 	_check(actor.global_position.is_equal_approx(began), skill + " restores its formation position")
@@ -162,7 +193,36 @@ func _check_action(queue: PresentationQueue, feedback: CombatFeedback, actor: An
 		_check(actor.animation == &"idle_phase_2", skill + " settles into phase two")
 	if not output.is_empty():
 		_check(state["rendered"], skill + " rendered at its cue")
-	tested += 1
+
+
+func _check_hero(hero: Dictionary) -> void:
+	var arena := RankedArena.new()
+	var queue := PresentationQueue.new()
+	var feedback := CombatFeedback.new()
+	for node: Node in [arena, queue, feedback]:
+		root.add_child(node)
+	arena.set_ruins_stage("ruins_hall")
+	arena.set_lighting(79, 1.0)
+	var actor_id := str(hero["id"]).trim_prefix("canto1:") + "_1"
+	var enemy := "foe_canto1:repeater"
+	arena.present({"combatants": [
+		_fighter(actor_id, hero["id"], "party", 1, 1),
+		_fighter(BACK_RANK, "knight", "party", 4, 1),
+		_fighter(enemy, "canto1:repeater", "enemy", 1, 1),
+	], "intents": []})
+	var units := arena.sprites()
+	feedback.attach(queue, units, null)
+	feedback.set_closeups_enabled(false)
+	feedback.set_shake_enabled(false)
+	feedback.set_flicker_enabled(true)
+	for ability: Dictionary in hero["skills"]:
+		var skill: String = ability["id"]
+		var target := actor_id if ability["target"] == "self" else (enemy if ability["target"] == "opponent" else BACK_RANK)
+		await _check_action(queue, feedback, units[actor_id], actor_id, skill, target, ability["kind"], UiArt.attack(skill))
+		heroes += 1
+	for node: Node in [feedback, queue, arena]:
+		node.queue_free()
+	await process_frame
 
 
 func _check_closeup(queue: PresentationQueue, feedback: CombatFeedback, actor_id: String, skill: String) -> void:
@@ -172,7 +232,7 @@ func _check_closeup(queue: PresentationQueue, feedback: CombatFeedback, actor_id
 	var cue := func(id: String, sprite: AnimatedSprite2D) -> void:
 		if id == skill and sprite == feedback._closeup_actor:
 			cues.append(sprite.frame)
-	feedback.enemy_cue_shown.connect(cue)
+	feedback.skill_cue_shown.connect(cue)
 	var target := BACK_RANK if skill == "moonwatch_beast_pounce" else KNIGHT
 	queue.enqueue([{"type": "action_resolved", "actor_id": actor_id, "target_id": target,
 		"skill_id": skill, "result": "hit", "hp_delta": -4}])
@@ -183,9 +243,9 @@ func _check_closeup(queue: PresentationQueue, feedback: CombatFeedback, actor_id
 	actor.frame_changed.connect(track)
 	await queue.drained
 	actor.frame_changed.disconnect(track)
-	feedback.enemy_cue_shown.disconnect(cue)
-	_check(cues == [int(PlaceholderArt.enemy_action(skill)["contact"])] and seen.size() == 16,
-		skill + " plays all sixteen frames and cues in close-up")
+	feedback.skill_cue_shown.disconnect(cue)
+	_check(cues == [int(PlaceholderArt.enemy_action(skill)["contact"])] and seen.size() == 6,
+		skill + " plays all six keys and cues in close-up")
 
 
 func _fighter(id: String, type: String, side: String, rank: int, size: int) -> Dictionary:

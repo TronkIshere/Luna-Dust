@@ -8,6 +8,7 @@ const BLEED := preload("res://assets/art/phase65/vfx/bleed.tres")
 var guard := AnimatedSprite2D.new()
 var bleed := AnimatedSprite2D.new()
 var _guard_rim := PointLight2D.new()
+var _active := {}
 
 
 func _ready() -> void:
@@ -47,23 +48,29 @@ func place(sprite: AnimatedSprite2D, side: String) -> void:
 
 
 func sync(statuses: Array) -> void:
-	var active := {}
+	_active.clear()
 	for status: Dictionary in statuses:
 		if int(status.get("remaining", 0)) > 0:
-			active[status.get("status_id")] = true
-	_set_status("guard", active.has("guard"))
-	_set_status("bleed", active.has("bleed"))
+			_active[status.get("status_id")] = true
+	_set_status("guard", _active.has("guard"))
+	_set_status("bleed", _active.has("bleed"))
+
+
+func has_status(id: String) -> bool:
+	return _active.has(id)
 
 
 func apply_event(event: Dictionary) -> void:
 	match event["type"]:
 		"status_applied":
 			var status: Dictionary = event["status"]
+			_active[status["status_id"]] = true
 			_set_status(status["status_id"], true, true)
 		"status_tick":
 			if event["status_id"] == "bleed" and bleed.visible and bleed.animation == &"tick":
 				_hold(bleed)
 		"status_expired":
+			_active.erase(event["status_id"])
 			_set_status(event["status_id"], false)
 
 

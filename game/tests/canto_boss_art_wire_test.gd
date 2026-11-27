@@ -71,8 +71,8 @@ func _run() -> void:
 			(scene.get_node("UI") as CanvasLayer).hide()
 		feedback.set_closeups_enabled(false)
 		var timeline := feedback._show_action(event)
-		if timeline == null or actor.animation != &"phase_change" or art.get_frame_count(&"phase_change") != 16:
-			_fail("Authority action did not play sixteen transition frames for " + boss)
+		if timeline == null or actor.animation != &"phase_change" or art.get_frame_count(&"phase_change") != 6:
+			_fail("Authority action did not play six transition keys for " + boss)
 			return
 		timeline.kill()
 		if capture:

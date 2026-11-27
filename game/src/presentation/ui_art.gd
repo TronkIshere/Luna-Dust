@@ -45,16 +45,17 @@ static func attack(id: String) -> Dictionary:
 	return _combat["attacks"].get(id.trim_prefix("canto1:"), {})
 
 
-static func fighter_frames(role: String) -> SpriteFrames:
+static func fighter_frames(role: String, base: SpriteFrames = null) -> SpriteFrames:
 	if _combat.is_empty():
 		_combat = JSON.parse_string(FileAccess.get_file_as_string(COMBAT_INDEX))
 	var fighter: Dictionary = _combat["cast"].get(role, {})
 	if fighter.is_empty():
-		return null
+		return base
 	if not _fighter_sheets.has(role):
-		var sheet := load(ROOT + fighter["atlas"]) as Texture2D
-		var frames := SpriteFrames.new()
-		frames.remove_animation(&"default")
+		var sheet := load(ROOT + fighter["atlas"]) as Texture2D if fighter.has("atlas") else null
+		var frames := base.duplicate() as SpriteFrames if base != null else SpriteFrames.new()
+		if frames.has_animation(&"default"):
+			frames.remove_animation(&"default")
 		for clip: String in fighter["clips"]:
 			var sequence: Array = fighter["clips"][clip]
 			frames.add_animation(clip)
@@ -66,8 +67,31 @@ static func fighter_frames(role: String) -> SpriteFrames:
 				frame.region = Rect2(int(sequence[0][i]) * 256, 0, 256, 256)
 				frame.filter_clip = true
 				frames.add_frame(clip, frame, sequence[1][i])
+		if fighter.has("key_atlas"):
+			var material := CanvasTexture.new()
+			material.diffuse_texture = load(ROOT + fighter["key_atlas"]) as Texture2D
+			material.normal_texture = load(ROOT + fighter["key_normal"]) as Texture2D
+			for action: Dictionary in _combat["attacks"].values():
+				if action["role"] == role:
+					add_key_clip(frames, material, Vector2i(256, 256),
+						action["clip"], action["row"], action["timing_ms"])
 		_fighter_sheets[role] = frames
 	return _fighter_sheets[role]
+
+
+static func add_key_clip(frames: SpriteFrames, material: CanvasTexture, cell: Vector2i,
+		clip: StringName, row: int, timing: Array) -> void:
+	if frames.has_animation(clip):
+		frames.remove_animation(clip)
+	frames.add_animation(clip)
+	frames.set_animation_loop(clip, false)
+	frames.set_animation_speed(clip, 1000.0)
+	for index in timing.size():
+		var texture := AtlasTexture.new()
+		texture.atlas = material
+		texture.region = Rect2(index % 3 * cell.x, (row * 2 + index / 3) * cell.y, cell.x, cell.y)
+		texture.filter_clip = true
+		frames.add_frame(clip, texture, timing[index])
 
 
 static func caster_poses(id: String) -> SpriteFrames:

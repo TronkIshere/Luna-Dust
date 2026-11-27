@@ -1,88 +1,778 @@
 {
  "attacks": {
   "knight_strike": {
+   "clip": "strike",
+   "contact": 3,
    "motion": "step",
-   "contact": 1
+   "timing_ms": [
+    100,
+    120,
+    100,
+    130,
+    100,
+    150
+   ],
+   "row": 0,
+   "weight": "light",
+   "role": "knight",
+   "target": "opponent",
+   "kind": "strength"
+  },
+  "knight_interpose": {
+   "clip": "interpose",
+   "contact": 3,
+   "motion": "hold",
+   "timing_ms": [
+    100,
+    120,
+    100,
+    130,
+    100,
+    150
+   ],
+   "row": 1,
+   "weight": "light",
+   "role": "knight",
+   "target": "ally",
+   "kind": "effect"
   },
   "knight_bash": {
+   "clip": "bash",
+   "contact": 3,
    "motion": "bash",
-   "contact": 1
+   "timing_ms": [
+    100,
+    150,
+    140,
+    150,
+    130,
+    150
+   ],
+   "row": 2,
+   "weight": "heavy",
+   "role": "knight",
+   "target": "opponent",
+   "kind": "strength"
+  },
+  "knight_rally": {
+   "clip": "rally",
+   "contact": 3,
+   "motion": "hold",
+   "timing_ms": [
+    100,
+    120,
+    100,
+    130,
+    100,
+    150
+   ],
+   "row": 3,
+   "weight": "light",
+   "role": "knight",
+   "target": "ally",
+   "kind": "effect"
+  },
+  "knight_brace": {
+   "clip": "brace",
+   "contact": 3,
+   "motion": "hold",
+   "timing_ms": [
+    100,
+    120,
+    100,
+    130,
+    100,
+    150
+   ],
+   "row": 4,
+   "weight": "light",
+   "role": "knight",
+   "target": "self",
+   "kind": "effect"
   },
   "knight_oathblade": {
+   "clip": "oathblade",
+   "contact": 3,
    "motion": "charge",
-   "contact": 1
-  },
-  "awakened_standing_cut": {
-   "motion": "tap",
-   "contact": 1
-  },
-  "awakened_forward_charge": {
-   "motion": "charge",
-   "contact": 1
+   "timing_ms": [
+    100,
+    150,
+    140,
+    150,
+    130,
+    150
+   ],
+   "row": 5,
+   "weight": "heavy",
+   "role": "knight",
+   "target": "opponent",
+   "kind": "strength"
   },
   "rogue_shiv": {
+   "clip": "rogue_shiv",
+   "contact": 3,
    "motion": "jab",
-   "contact": 1
-  },
-  "rogue_throw": {
-   "motion": "throw",
-   "contact": 1
-  },
-  "rogue_fan": {
-   "motion": "throw",
-   "contact": 1
-  },
-  "rogue_mark": {
-   "motion": "hold",
-   "contact": 1
+   "timing_ms": [
+    80,
+    85,
+    80,
+    105,
+    100,
+    120
+   ],
+   "row": 0,
+   "weight": "light",
+   "role": "rogue",
+   "target": "opponent",
+   "kind": "dexterity"
   },
   "rogue_backstab": {
+   "clip": "rogue_backstab",
+   "contact": 3,
    "motion": "backstab",
-   "contact": 3
+   "timing_ms": [
+    100,
+    120,
+    100,
+    130,
+    100,
+    150
+   ],
+   "row": 1,
+   "weight": "light",
+   "role": "rogue",
+   "target": "opponent",
+   "kind": "dexterity"
+  },
+  "rogue_throw": {
+   "clip": "rogue_throw",
+   "contact": 3,
+   "motion": "throw",
+   "timing_ms": [
+    100,
+    120,
+    100,
+    130,
+    100,
+    150
+   ],
+   "row": 2,
+   "weight": "light",
+   "role": "rogue",
+   "target": "opponent",
+   "kind": "dexterity"
+  },
+  "rogue_fan": {
+   "clip": "rogue_fan",
+   "contact": 3,
+   "motion": "throw",
+   "timing_ms": [
+    100,
+    120,
+    100,
+    130,
+    100,
+    150
+   ],
+   "row": 3,
+   "weight": "light",
+   "role": "rogue",
+   "target": "opponent",
+   "kind": "dexterity"
+  },
+  "rogue_smoke_step": {
+   "clip": "rogue_smoke_step",
+   "contact": 3,
+   "motion": "hold",
+   "timing_ms": [
+    100,
+    120,
+    100,
+    130,
+    100,
+    150
+   ],
+   "row": 4,
+   "weight": "light",
+   "role": "rogue",
+   "target": "self",
+   "kind": "effect"
+  },
+  "rogue_mark": {
+   "clip": "rogue_mark",
+   "contact": 3,
+   "motion": "hold",
+   "timing_ms": [
+    100,
+    120,
+    100,
+    130,
+    100,
+    150
+   ],
+   "row": 5,
+   "weight": "light",
+   "role": "rogue",
+   "target": "opponent",
+   "kind": "effect"
   },
   "barber_bonesaw": {
+   "clip": "barber_bonesaw",
+   "contact": 3,
    "motion": "saw",
-   "contact": 1
+   "timing_ms": [
+    100,
+    150,
+    140,
+    150,
+    130,
+    150
+   ],
+   "row": 0,
+   "weight": "heavy",
+   "role": "barber_surgeon",
+   "target": "opponent",
+   "kind": "strength"
+  },
+  "barber_field_surgery": {
+   "clip": "barber_field_surgery",
+   "contact": 3,
+   "motion": "hold",
+   "timing_ms": [
+    100,
+    120,
+    100,
+    130,
+    100,
+    150
+   ],
+   "row": 1,
+   "weight": "light",
+   "role": "barber_surgeon",
+   "target": "ally",
+   "kind": "heal"
+  },
+  "barber_tourniquet": {
+   "clip": "barber_tourniquet",
+   "contact": 3,
+   "motion": "hold",
+   "timing_ms": [
+    100,
+    120,
+    100,
+    130,
+    100,
+    150
+   ],
+   "row": 2,
+   "weight": "light",
+   "role": "barber_surgeon",
+   "target": "ally",
+   "kind": "heal"
   },
   "barber_leech_jar": {
+   "clip": "barber_leech_jar",
+   "contact": 3,
    "motion": "throw",
-   "contact": 1
+   "timing_ms": [
+    100,
+    120,
+    100,
+    130,
+    100,
+    150
+   ],
+   "row": 3,
+   "weight": "light",
+   "role": "barber_surgeon",
+   "target": "opponent",
+   "kind": "dexterity"
   },
   "barber_bloodletting": {
+   "clip": "barber_bloodletting",
+   "contact": 3,
    "motion": "hold",
-   "contact": 1
+   "timing_ms": [
+    100,
+    120,
+    100,
+    130,
+    100,
+    150
+   ],
+   "row": 4,
+   "weight": "light",
+   "role": "barber_surgeon",
+   "target": "opponent",
+   "kind": "dexterity"
+  },
+  "barber_laudanum": {
+   "clip": "barber_laudanum",
+   "contact": 3,
+   "motion": "hold",
+   "timing_ms": [
+    100,
+    120,
+    100,
+    130,
+    100,
+    150
+   ],
+   "row": 5,
+   "weight": "light",
+   "role": "barber_surgeon",
+   "target": "ally",
+   "kind": "effect"
+  },
+  "barber_amputate": {
+   "clip": "barber_amputate",
+   "contact": 3,
+   "motion": "hold",
+   "timing_ms": [
+    100,
+    120,
+    100,
+    130,
+    100,
+    150
+   ],
+   "row": 6,
+   "weight": "light",
+   "role": "barber_surgeon",
+   "target": "ally",
+   "kind": "heal"
   },
   "dust_pale_bolt": {
+   "clip": "dust_pale_bolt",
+   "contact": 3,
    "motion": "hold",
-   "contact": 1
+   "timing_ms": [
+    100,
+    120,
+    100,
+    130,
+    100,
+    150
+   ],
+   "row": 0,
+   "weight": "light",
+   "role": "dustreader",
+   "target": "opponent",
+   "kind": "magic"
+  },
+  "dust_moonsight": {
+   "clip": "dust_moonsight",
+   "contact": 3,
+   "motion": "hold",
+   "timing_ms": [
+    100,
+    120,
+    100,
+    130,
+    100,
+    150
+   ],
+   "row": 1,
+   "weight": "light",
+   "role": "dustreader",
+   "target": "self",
+   "kind": "effect"
   },
   "dust_silver_seams": {
+   "clip": "dust_silver_seams",
+   "contact": 3,
    "motion": "hold",
-   "contact": 1
+   "timing_ms": [
+    100,
+    120,
+    100,
+    130,
+    100,
+    150
+   ],
+   "row": 2,
+   "weight": "light",
+   "role": "dustreader",
+   "target": "opponent",
+   "kind": "magic"
+  },
+  "dust_weave_wounds": {
+   "clip": "dust_weave_wounds",
+   "contact": 3,
+   "motion": "hold",
+   "timing_ms": [
+    100,
+    120,
+    100,
+    130,
+    100,
+    150
+   ],
+   "row": 3,
+   "weight": "light",
+   "role": "dustreader",
+   "target": "ally",
+   "kind": "heal"
   },
   "dust_hush": {
+   "clip": "dust_hush",
+   "contact": 3,
    "motion": "hold",
-   "contact": 1
+   "timing_ms": [
+    100,
+    120,
+    100,
+    130,
+    100,
+    150
+   ],
+   "row": 4,
+   "weight": "light",
+   "role": "dustreader",
+   "target": "opponent",
+   "kind": "effect"
   },
   "dust_unmaking": {
+   "clip": "dust_unmaking",
+   "contact": 3,
    "motion": "hold",
-   "contact": 1
+   "timing_ms": [
+    100,
+    120,
+    100,
+    130,
+    100,
+    150
+   ],
+   "row": 5,
+   "weight": "light",
+   "role": "dustreader",
+   "target": "opponent",
+   "kind": "magic"
   },
   "priestess_rod_strike": {
+   "clip": "priestess_rod_strike",
+   "contact": 3,
    "motion": "tap",
-   "contact": 1
+   "timing_ms": [
+    80,
+    85,
+    80,
+    105,
+    100,
+    120
+   ],
+   "row": 0,
+   "weight": "light",
+   "role": "priestess",
+   "target": "opponent",
+   "kind": "strength"
+  },
+  "priestess_mending": {
+   "clip": "priestess_mending",
+   "contact": 3,
+   "motion": "hold",
+   "timing_ms": [
+    100,
+    120,
+    100,
+    130,
+    100,
+    150
+   ],
+   "row": 1,
+   "weight": "light",
+   "role": "priestess",
+   "target": "ally",
+   "kind": "heal"
+  },
+  "priestess_cleanse_dust": {
+   "clip": "priestess_cleanse_dust",
+   "contact": 3,
+   "motion": "hold",
+   "timing_ms": [
+    100,
+    120,
+    100,
+    130,
+    100,
+    150
+   ],
+   "row": 2,
+   "weight": "light",
+   "role": "priestess",
+   "target": "ally",
+   "kind": "effect"
+  },
+  "priestess_prayer": {
+   "clip": "priestess_prayer",
+   "contact": 3,
+   "motion": "hold",
+   "timing_ms": [
+    100,
+    120,
+    100,
+    130,
+    100,
+    150
+   ],
+   "row": 3,
+   "weight": "light",
+   "role": "priestess",
+   "target": "party",
+   "kind": "heal"
+  },
+  "priestess_vigil": {
+   "clip": "priestess_vigil",
+   "contact": 3,
+   "motion": "hold",
+   "timing_ms": [
+    100,
+    120,
+    100,
+    130,
+    100,
+    150
+   ],
+   "row": 4,
+   "weight": "light",
+   "role": "priestess",
+   "target": "party",
+   "kind": "effect"
+  },
+  "priestess_benediction": {
+   "clip": "priestess_benediction",
+   "contact": 3,
+   "motion": "hold",
+   "timing_ms": [
+    100,
+    120,
+    100,
+    130,
+    100,
+    150
+   ],
+   "row": 5,
+   "weight": "light",
+   "role": "priestess",
+   "target": "ally",
+   "kind": "effect"
+  },
+  "awakened_standing_cut": {
+   "clip": "standing_cut",
+   "contact": 3,
+   "motion": "tap",
+   "timing_ms": [
+    80,
+    85,
+    80,
+    105,
+    100,
+    120
+   ],
+   "row": 0,
+   "weight": "light",
+   "role": "awakened",
+   "target": "opponent",
+   "kind": "strength"
+  },
+  "awakened_forward_charge": {
+   "clip": "forward_charge",
+   "contact": 3,
+   "motion": "charge",
+   "timing_ms": [
+    100,
+    150,
+    140,
+    150,
+    130,
+    150
+   ],
+   "row": 1,
+   "weight": "heavy",
+   "role": "awakened",
+   "target": "opponent",
+   "kind": "strength"
+  },
+  "awakened_defensive_stance": {
+   "clip": "defensive_stance",
+   "contact": 3,
+   "motion": "hold",
+   "timing_ms": [
+    100,
+    120,
+    100,
+    130,
+    100,
+    150
+   ],
+   "row": 2,
+   "weight": "light",
+   "role": "awakened",
+   "target": "self",
+   "kind": "effect"
+  },
+  "awakened_command": {
+   "clip": "command",
+   "contact": 3,
+   "motion": "hold",
+   "timing_ms": [
+    100,
+    120,
+    100,
+    130,
+    100,
+    150
+   ],
+   "row": 3,
+   "weight": "light",
+   "role": "awakened",
+   "target": "ally",
+   "kind": "effect"
   },
   "julian_piercing_thrust": {
+   "clip": "julian_piercing_thrust",
+   "contact": 3,
    "motion": "jab",
-   "contact": 1
+   "timing_ms": [
+    80,
+    85,
+    80,
+    105,
+    100,
+    120
+   ],
+   "row": 0,
+   "weight": "light",
+   "role": "julian",
+   "target": "opponent",
+   "kind": "strength"
   },
   "julian_shield_bash": {
+   "clip": "julian_shield_bash",
+   "contact": 3,
    "motion": "bash",
-   "contact": 1
+   "timing_ms": [
+    100,
+    150,
+    140,
+    150,
+    130,
+    150
+   ],
+   "row": 1,
+   "weight": "heavy",
+   "role": "julian",
+   "target": "opponent",
+   "kind": "strength"
+  },
+  "julian_cover": {
+   "clip": "julian_cover",
+   "contact": 3,
+   "motion": "hold",
+   "timing_ms": [
+    100,
+    120,
+    100,
+    130,
+    100,
+    150
+   ],
+   "row": 2,
+   "weight": "light",
+   "role": "julian",
+   "target": "ally",
+   "kind": "effect"
+  },
+  "julian_rallying_call": {
+   "clip": "julian_rallying_call",
+   "contact": 3,
+   "motion": "hold",
+   "timing_ms": [
+    100,
+    120,
+    100,
+    130,
+    100,
+    150
+   ],
+   "row": 3,
+   "weight": "light",
+   "role": "julian",
+   "target": "party",
+   "kind": "effect"
+  },
+  "alice_healing": {
+   "clip": "alice_healing",
+   "contact": 3,
+   "motion": "hold",
+   "timing_ms": [
+    100,
+    120,
+    100,
+    130,
+    100,
+    150
+   ],
+   "row": 0,
+   "weight": "light",
+   "role": "alice",
+   "target": "ally",
+   "kind": "heal"
+  },
+  "alice_prayer": {
+   "clip": "alice_prayer",
+   "contact": 3,
+   "motion": "hold",
+   "timing_ms": [
+    100,
+    120,
+    100,
+    130,
+    100,
+    150
+   ],
+   "row": 1,
+   "weight": "light",
+   "role": "alice",
+   "target": "party",
+   "kind": "heal"
   },
   "alice_holy_rod_strike": {
+   "clip": "alice_holy_rod_strike",
+   "contact": 3,
    "motion": "tap",
-   "contact": 1
+   "timing_ms": [
+    80,
+    85,
+    80,
+    105,
+    100,
+    120
+   ],
+   "row": 2,
+   "weight": "light",
+   "role": "alice",
+   "target": "opponent",
+   "kind": "strength"
+  },
+  "alice_cleanse_dust": {
+   "clip": "alice_cleanse_dust",
+   "contact": 3,
+   "motion": "hold",
+   "timing_ms": [
+    100,
+    120,
+    100,
+    130,
+    100,
+    150
+   ],
+   "row": 3,
+   "weight": "light",
+   "role": "alice",
+   "target": "ally",
+   "kind": "effect"
   }
  },
  "cast": {
@@ -201,7 +891,9 @@
       4
      ]
     ]
-   }
+   },
+   "key_atlas": "skills/combat/keys/rogue.png",
+   "key_normal": "skills/combat/keys/rogue_normal.png"
   },
   "barber_surgeon": {
    "atlas": "skills/combat/barber_surgeon.png",
@@ -290,7 +982,9 @@
       3
      ]
     ]
-   }
+   },
+   "key_atlas": "skills/combat/keys/barber_surgeon.png",
+   "key_normal": "skills/combat/keys/barber_surgeon_normal.png"
   },
   "dustreader": {
    "atlas": "skills/combat/dustreader.png",
@@ -391,7 +1085,9 @@
       4
      ]
     ]
-   }
+   },
+   "key_atlas": "skills/combat/keys/dustreader.png",
+   "key_normal": "skills/combat/keys/dustreader_normal.png"
   },
   "priestess": {
    "atlas": "skills/combat/priestess.png",
@@ -456,7 +1152,9 @@
       3
      ]
     ]
-   }
+   },
+   "key_atlas": "skills/combat/keys/priestess.png",
+   "key_normal": "skills/combat/keys/priestess_normal.png"
   },
   "julian": {
    "atlas": "skills/combat/julian.png",
@@ -533,7 +1231,9 @@
       3
      ]
     ]
-   }
+   },
+   "key_atlas": "skills/combat/keys/julian.png",
+   "key_normal": "skills/combat/keys/julian_normal.png"
   },
   "alice": {
    "atlas": "skills/combat/alice.png",
@@ -598,7 +1298,19 @@
       3
      ]
     ]
-   }
+   },
+   "key_atlas": "skills/combat/keys/alice.png",
+   "key_normal": "skills/combat/keys/alice_normal.png"
+  },
+  "knight": {
+   "clips": {},
+   "key_atlas": "skills/combat/keys/knight.png",
+   "key_normal": "skills/combat/keys/knight_normal.png"
+  },
+  "awakened": {
+   "clips": {},
+   "key_atlas": "skills/combat/keys/awakened.png",
+   "key_normal": "skills/combat/keys/awakened_normal.png"
   }
  }
 }

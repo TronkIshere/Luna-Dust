@@ -154,7 +154,7 @@ func test_approved_skill_clips() -> void:
 		queue.enqueue([{"type": "action_resolved", "actor_id": actor_id, "skill_id": skill_id,
 			"target_id": "foe" if damages else actor_id, "result": "hit", "hp_delta": -4 if damages else 0}])
 		await process_frame
-		check(actor.animation == cases[skill][0] and (actor.is_playing() or damages and actor.frame == 0),
+		check(actor.animation == cases[skill][0] and actor.sprite_frames.get_frame_count(actor.animation) == 6,
 			"Combat starts " + skill)
 		if closeup:
 			check(feedback._closeup_actor != null and feedback._closeup_actor.animation == &"strike",

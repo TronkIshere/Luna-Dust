@@ -113,9 +113,11 @@ func _capture_attack(queue: PresentationQueue, feedback: CombatFeedback, actor: 
 	var backstab := motion == "backstab"
 	var stationary := motion in ["hold", "throw"]
 	var impact := {}
+	var note_cue := func(event_id: String, presenter: AnimatedSprite2D) -> void:
+		if event_id == id and presenter == feedback._closeup_actor:
+			impact["contact"] = presenter.animation == clip and presenter.frame == 3
 	var note_impact := func(target: AnimatedSprite2D) -> void:
 		var attacker := feedback._closeup_actor
-		impact["contact"] = attacker.animation == clip and attacker.frame == int(profile.get("contact", -1))
 		impact["x"] = attacker.position.x
 		impact["target_x"] = target.position.x
 		impact["turned"] = attacker.flip_h
@@ -123,12 +125,13 @@ func _capture_attack(queue: PresentationQueue, feedback: CombatFeedback, actor: 
 			var effects := get_nodes_in_group(&"combat_skill_fx")
 			impact["fx"] = not effects.is_empty() and is_equal_approx(effects.back().scale.x, 2.30)
 	feedback.impact_shown.connect(note_impact, CONNECT_ONE_SHOT)
+	feedback.skill_cue_shown.connect(note_cue)
 	queue.enqueue([{"type": "action_resolved", "actor_id": actor, "target_id": foe,
 		"skill_id": id, "result": "hit", "hp_delta": -4}])
 	await process_frame
 	var origin := feedback._closeup_actor.position.x
 	var frames := feedback._closeup_actor.sprite_frames
-	_check(not profile.is_empty() and frames.has_animation(clip) and frames.get_frame_count(clip) >= 3
+	_check(not profile.is_empty() and frames.has_animation(clip) and frames.get_frame_count(clip) == 6
 		and frames.get_frame_texture(clip, profile.get("contact", 0)).get_size() == Vector2(256, 256), skill + " uses a dedicated 256×256 attack clip")
 	for frame in range(42 if backstab else 27):
 		await RenderingServer.frame_post_draw
@@ -152,6 +155,7 @@ func _capture_attack(queue: PresentationQueue, feedback: CombatFeedback, actor: 
 		await queue.drained
 	if feedback.impact_shown.is_connected(note_impact):
 		feedback.impact_shown.disconnect(note_impact)
+	feedback.skill_cue_shown.disconnect(note_cue)
 
 
 func _fighter(id: String, side: String, status: String) -> Dictionary:

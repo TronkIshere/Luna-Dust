@@ -275,7 +275,7 @@ func _make_entry(fighter: Dictionary) -> Dictionary:
 				break
 	anchor.add_child(sprite)
 	sprite.play(&"idle")
-	var shadow := _make_ground_shadow(sprite)
+	var shadow := null if local_id.trim_prefix("canto1:").begins_with("awakened") else _make_ground_shadow(sprite)
 	var status_fx := CombatStatusFx.new()
 	status_fx.name = "StatusFx"
 	anchor.add_child(status_fx)

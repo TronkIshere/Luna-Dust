@@ -162,8 +162,8 @@ func _canto_boss(boss: String) -> void:
 		if not _controller.get("last_events").any(func(event: Dictionary) -> bool:
 			return event.get("type") == "action_resolved" and event.get("skill_id") == tell and event.get("actor_id") == actor_id):
 			continue
-		if _phase_frames.size() != 16 or actor.animation != &"idle_phase_2":
-			_fail("Phase tell arrived, but its sixteen frames and phase-two idle did not play: " + str(_phase_frames))
+		if _phase_frames.size() != 6 or actor.animation != &"idle_phase_2":
+			_fail("Phase tell arrived, but its six keys and phase-two idle did not play: " + str(_phase_frames))
 			return
 		print("CANTO BOSS PASS ", boss, " map=1.25x arena=", stage, " combat=2x phase_frames=", _phase_frames.size())
 		get_tree().quit()

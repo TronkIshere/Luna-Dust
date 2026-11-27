@@ -1,4 +1,4 @@
-"""Bake indexed-color combat in-betweens from the approved Canto I sheets.
+"""Bake six registered combat keys from the approved Canto I sheets.
 
 Requires the art pipeline's Pillow and NumPy, plus opencv-python-headless.
 The entries name source poses in order and the pose that owns the cue.
@@ -92,8 +92,55 @@ MOVES = {
 }
 
 PHASE_TELLS = {'root_mother_uproot', 'moonwatch_beast_break_chain', 'tide_eye_matriarch_wake_eyes', 'tidewarden_shudder'}
-EARLY_CUES = {'ossuary_hound_bite', 'tide_eye_bite', 'tide_eye_matriarch_bite', 'moonwatch_beast_pounce'}
-LATE_CUES = {'root_mother_feed', 'root_mother_corpse_pull', 'tide_eye_matriarch_high_tide', 'tidewarden_crush'}
+TIMINGS = {
+    'root_mother_entangle': [100, 150, 120, 130, 130, 170],
+    'root_mother_feed': [100, 180, 200, 220, 180, 220],
+    'root_mother_sprout': [100, 180, 180, 160, 220, 160],
+    'root_mother_uproot': [150, 250, 300, 300, 250, 250],
+    'root_mother_corpse_pull': [80, 120, 160, 140, 180, 120],
+    'moonwatch_beast_maul_chained': [80, 120, 90, 110, 100, 100],
+    'moonwatch_beast_howl': [100, 180, 200, 250, 180, 190],
+    'moonwatch_beast_break_chain': [150, 250, 300, 300, 250, 250],
+    'moonwatch_beast_maul': [60, 100, 60, 120, 90, 70],
+    'moonwatch_beast_pounce': [80, 140, 100, 120, 160, 100],
+    'tide_eye_matriarch_bite': [60, 100, 80, 100, 80, 80],
+    'tide_eye_matriarch_brood_call': [100, 180, 220, 200, 200, 200],
+    'tide_eye_matriarch_high_tide': [100, 160, 180, 180, 160, 120],
+    'tide_eye_matriarch_wake_eyes': [200, 300, 350, 300, 300, 350],
+    'tide_eye_matriarch_gaze': [150, 180, 200, 170, 180, 120],
+    'tide_eye_matriarch_spring_tide': [80, 100, 120, 160, 140, 100],
+    'tidewarden_still': [100, 150, 200, 150, 200, 100],
+    'tidewarden_undertow': [100, 140, 160, 150, 150, 100],
+    'tidewarden_crush': [100, 200, 250, 160, 160, 230],
+    'tidewarden_murmur': [150, 200, 200, 250, 200, 200],
+    'tidewarden_shudder': [200, 250, 350, 300, 350, 350],
+}
+MOTIFS = {
+    'root_mother_entangle': ('threads', 'bridge', '#C4C44D', 0.95),
+    'root_mother_feed': ('dust_grains', 'drain', '#B6C843', 0.65),
+    'root_mother_sprout': ('stone_shards', 'ground', '#A4B548', 0.80),
+    'root_mother_uproot': ('stone_shards', 'ground', '#C3B653', 1.25),
+    'root_mother_corpse_pull': ('threads', 'pull', '#C6AD79', 1.00),
+    'moonwatch_beast_maul_chained': ('slash_arc', 'target', '#E09089', 0.95),
+    'moonwatch_beast_howl': ('rally_arcs', 'travel', '#A0C5FF', 1.00),
+    'moonwatch_beast_break_chain': ('stone_shards', 'caster', '#BCCCE8', 1.20),
+    'moonwatch_beast_maul': ('slash_arc', 'target', '#EB8788', 1.15),
+    'moonwatch_beast_pounce': ('thrust_streak', 'bridge', '#D2D2C6', 0.95),
+    'tide_eye_matriarch_bite': ('slash_arc', 'target', '#E89A87', 0.65),
+    'tide_eye_matriarch_brood_call': ('dust_dissolve', 'ground', '#7CCECF', 0.85),
+    'tide_eye_matriarch_high_tide': ('rally_arcs', 'pull', '#8FCCD2', 1.20),
+    'tide_eye_matriarch_wake_eyes': ('dust_grains', 'caster', '#B2FFF0', 1.15),
+    'tide_eye_matriarch_gaze': ('thrust_streak', 'bridge', '#BBEFE7', 0.95),
+    'tide_eye_matriarch_spring_tide': ('rally_arcs', 'pull', '#C6E6E2', 1.45),
+    'tidewarden_still': ('dust_grains', 'caster', '#913C3D', 0.55),
+    'tidewarden_undertow': ('rally_arcs', 'bridge', '#DCA08A', 1.30),
+    'tidewarden_crush': ('stone_shards', 'target', '#F16C61', 1.20),
+    'tidewarden_murmur': ('smoke_step', 'travel', '#AF505A', 1.10),
+    'tidewarden_shudder': ('stone_shards', 'caster', '#ED8074', 1.35),
+}
+CONTACT = 3
+COUNT = 6
+DEFAULT_TIMING = [100, 120, 100, 130, 100, 150]
 
 
 class TweenPoses:
@@ -145,6 +192,71 @@ def add_echo(pixels):
 def recolor(pixels, original, replacement):
     mask = np.all(pixels[:, :, :3] == original, axis=-1) & (pixels[:, :, 3] > 0)
     pixels[mask, :3] = replacement
+
+
+def phase_two_sequence(pose, skill):
+    height, width = pose.shape[:2]
+    direction = 1 if any(part in skill for part in ('feed', 'still', 'gaze', 'howl', 'murmur')) else -1
+    peak = 14 if direction < 0 else 9
+    # The phase-two anatomy comes entirely from its own approved reference.
+    y, x = np.where(pose[:, :, 3] > 0)
+    corners = np.float32([[x.min(), y.min(), 1], [x.max(), y.min(), 1],
+                         [x.min(), y.max(), 1], [x.max(), y.max(), 1]])
+    frames = []
+    for index, (angle, offset) in enumerate([(0, 0), (5, 2), (10, 4), (-peak, -8), (-6, -4), (2, 0)]):
+        matrix = cv2.getRotationMatrix2D((width * 0.53, height * 0.88), angle * -direction, 1.0)
+        box = corners @ matrix.T
+        while np.any(np.ptp(box, axis=0) >= [width, height]):
+            angle *= 0.8
+            matrix = cv2.getRotationMatrix2D((width * 0.53, height * 0.88), angle * -direction, 1.0)
+            box = corners @ matrix.T
+        matrix[0, 2] += offset if direction < 0 else -offset * 0.5
+        if skill == 'moonwatch_beast_pounce':
+            matrix[1, 2] -= [0, 0, 12, 24, 0, 0][index]
+        box = corners @ matrix.T
+        limits = np.array([width - 1, height - 1])
+        matrix[:, 2] += np.maximum(0, -box.min(0)) - np.maximum(0, box.max(0) - limits)
+        frames.append(cv2.warpAffine(pose, matrix, (width, height), flags=cv2.INTER_NEAREST))
+    return frames
+
+
+def generated_transition(creature, poses, palette):
+    path = ROOT / 'art/ref/phase65/source/phase-tells' / f'{creature}.png'
+    with Image.open(path) as image:
+        width, height = image.width // 3, image.height // 2
+        assert image.size == (width * 3, height * 2), path
+        cutouts = []
+        for index in range(COUNT):
+            x, y = index % 3 * width, index // 3 * height
+            rgb = np.asarray(image.crop((x, y, x + width, y + height)).convert('RGB'), dtype=np.int16)
+            r, g, b = rgb.transpose(2, 0, 1)
+            mask = ~((r - g > 47) & (b - g > 42) & (r > 115) & (b > 100))
+            alpha = mask.astype(np.uint8) * 255
+            cutout = Image.fromarray(np.dstack((rgb, alpha)).astype(np.uint8))
+            crop = cutout.getbbox()
+            assert crop is not None and crop[0] > 3 and crop[2] < width - 3, (path, index, crop)
+            cutouts.append(cutout.crop(crop))
+    ready = Image.fromarray(poses[0])
+    box = ready.getbbox()
+    feet = box[3]
+    pivot = (box[0] + box[2]) / 2
+    fit = min((feet - box[1]) / cutouts[0].height,
+              min(pivot, ready.width - pivot) * 1.97 / max(frame.width for frame in cutouts))
+    palette = np.array(palette, dtype=np.int32)
+    result = [poses[0].copy()]
+    for cutout in cutouts[1:5]:
+        scaled = cutout.resize((round(cutout.width * fit), round(cutout.height * fit)), Image.Resampling.NEAREST)
+        source = np.array(scaled)
+        colors = source[:, :, :3].astype(np.int32)
+        nearest = ((colors[:, :, None, :] - palette[None, None, :, :]) ** 2).sum(3).argmin(2)
+        source[:, :, :3] = palette[nearest]
+        source[source[:, :, 3] == 0] = 0
+        cell = Image.new('RGBA', ready.size)
+        assert feet >= scaled.height, (path, feet, scaled.height)
+        cell.paste(Image.fromarray(source), (round(pivot - scaled.width * 0.5), feet - scaled.height))
+        result.append(np.array(cell))
+    result.append(poses[15].copy())
+    return result
 
 
 def bake_sequence(interpolator, skill, poses, pivot, count, contact):
@@ -199,6 +311,7 @@ def bake_sequence(interpolator, skill, poses, pivot, count, contact):
 def main():
     manifest = json.loads(MAP.read_text(encoding='utf-8'))
     pack = json.loads(PACK.read_text(encoding='utf-8'))
+    rule_kinds = {skill['id'].removeprefix('canto1:'): skill['kind'] for skill in pack['skills']}
     covered = set()
     registry = ROOT / 'art/assets.json'
     registry_rows = []
@@ -214,22 +327,47 @@ def main():
                  for x in range(0, image.width, width)]
         interpolator = TweenPoses(poses)
         boss = entry['kind'] == 'boss'
-        count = 16 if boss else 7
+        count = COUNT
         recipes = MOVES[key]
-        atlas = Image.new('RGBA', (width * count, height * len(recipes)))
+        unit_rules = next(unit_rules for unit_rules in pack['enemies'] if unit_rules['id'] == unit)
+        phases = unit_rules.get('phases', [])
+        shared = set(phases[0]['skills']) & set(phases[1]['skills']) if len(phases) == 2 else set()
+        phase_two = set(phases[1]['skills']) - shared if len(phases) == 2 else set()
+        sheets = len(recipes) + len(shared)
+        atlas = Image.new('RGBA', (width * 3, height * sheets * 2))
         actions = {}
+        variant_row = len(recipes)
+
+        def paste(sequence, sheet):
+            for index, pixels in enumerate(sequence):
+                atlas.paste(Image.fromarray(pixels), (index % 3 * width, (sheet * 2 + index // 3) * height))
+
         for row, (skill, (keys, pivot, motion, effect, cue, tint)) in enumerate(recipes.items()):
             assert skill not in covered, skill
             covered.add(skill)
-            contact = (7 if skill in EARLY_CUES else 9 if skill in LATE_CUES else 8) if boss else 3
-            frames = bake_sequence(interpolator, skill, keys, pivot, count, contact)
+            frames = bake_sequence(interpolator, skill, keys, pivot, count, CONTACT)
+            if skill in PHASE_TELLS:
+                rgba = np.asarray(image)
+                palette = np.unique(rgba[rgba[:, :, 3] > 0, :3], axis=0)
+                frames = generated_transition(key, poses, palette)
+            elif f'canto1:{skill}' in phase_two:
+                frames = phase_two_sequence(poses[15], skill)
             distinct = len({hashlib.sha256(pixels.tobytes()).digest() for pixels in frames})
             if distinct < count:
                 raise ValueError(f'{skill}: only {distinct} distinct poses in {count} frames')
-            for index, pixels in enumerate(frames):
-                atlas.paste(Image.fromarray(pixels), (index * width, row * height))
+            paste(frames, row)
+            if boss:
+                effect, cue, tint, size = MOTIFS[skill]
+            else:
+                size = 0.68
             actions[skill] = dict(clip='phase_change' if skill in PHASE_TELLS else skill, row=row,
-                                  contact=contact, fps=20 if boss else 14, motion=motion, effect=effect, cue=cue)
+                                  kind=rule_kinds[skill], contact=CONTACT, timing_ms=TIMINGS.get(skill, DEFAULT_TIMING),
+                                  motion='hold' if boss else motion, effect=effect, cue=cue, size=size,
+                                  weight='phase' if skill in PHASE_TELLS else 'heavy' if size >= 0.9 else 'light')
+            if f'canto1:{skill}' in shared:
+                paste(phase_two_sequence(poses[15], skill), variant_row)
+                actions[skill]['phase_two_row'] = variant_row
+                variant_row += 1
             if tint is not None:
                 actions[skill]['tint'] = tint
         path = out / f'{key}.png'
@@ -240,7 +378,7 @@ def main():
         combat['action_frames'] = count
         combat['skills'] = actions
         registry_rows.append(dict(path=path.relative_to(ROOT).as_posix(), batch=f'sheet_{key}',
-                                  kind='world_sprite', cell=[width, height], frames=count * len(recipes)))
+                                  kind='world_sprite', cell=[width, height], frames=count * sheets))
         print(f'{key}: {len(recipes)} actions × {count} frames')
 
     assert covered == {row['id'].removeprefix('canto1:') for row in pack['skills']}

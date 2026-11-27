@@ -119,20 +119,11 @@ static func _add_enemy_actions(frames: SpriteFrames, row: Dictionary, size: Vect
 	var material := CanvasTexture.new()
 	material.diffuse_texture = load(PHASE65_ART + row["action_atlas"]) as Texture2D
 	material.normal_texture = load(PHASE65_ART + row["action_normal"]) as Texture2D
-	var count := int(row["action_frames"])
 	for action: Dictionary in row["skills"].values():
-		var clip: StringName = action["clip"]
-		if frames.has_animation(clip):
-			frames.remove_animation(clip)
-		frames.add_animation(clip)
-		frames.set_animation_loop(clip, false)
-		frames.set_animation_speed(clip, action["fps"])
-		for index in count:
-			var texture := AtlasTexture.new()
-			texture.atlas = material
-			texture.region = Rect2(index * size.x, int(action["row"]) * size.y, size.x, size.y)
-			texture.filter_clip = true
-			frames.add_frame(clip, texture)
+		UiArt.add_key_clip(frames, material, size, action["clip"], action["row"], action["timing_ms"])
+		if action.has("phase_two_row"):
+			var phase_clip := StringName(str(action["clip"]) + "_phase_2")
+			UiArt.add_key_clip(frames, material, size, phase_clip, action["phase_two_row"], action["timing_ms"])
 
 
 static func _enemy_overworld(id: String, filename: String, boss: bool) -> SpriteFrames:

@@ -37,8 +37,8 @@ static func frames(unit_id: String, combat: bool) -> SpriteFrames:
 	var suffix := id.get_slice("_", id.get_slice_count("_") - 1)
 	var role := id.trim_suffix("_" + suffix) if suffix.is_valid_int() else id
 	match role:
-		"knight": return KNIGHT_COMBAT if combat else KNIGHT_MAP
-		"awakened": return AWAKENED_COMBAT if combat else AWAKENED_MAP
+		"knight": return UiArt.fighter_frames(role, KNIGHT_COMBAT) if combat else KNIGHT_MAP
+		"awakened": return UiArt.fighter_frames(role, AWAKENED_COMBAT) if combat else AWAKENED_MAP
 	return UiArt.fighter_frames(role) if combat else null
 
 
@@ -100,6 +100,10 @@ static func skill_clip(sprite: AnimatedSprite2D, skill_id: String) -> StringName
 	if sprite != null and sprite.sprite_frames != null:
 		var key := skill_id.trim_prefix("canto1:")
 		var clip: StringName = SKILL_CLIPS.get(key, key)
+		if sprite.get_meta(&"phase_idle", &"") == &"idle_phase_2":
+			var variant := StringName(str(clip) + "_phase_2")
+			if sprite.sprite_frames.has_animation(variant):
+				return variant
 		if sprite.sprite_frames.has_animation(clip):
 			return clip
 		if sprite.sprite_frames.has_animation(&"attack"):
