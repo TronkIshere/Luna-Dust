@@ -30,6 +30,7 @@ func _run() -> void:
 	var good := _coverage()
 	good = _overflow() and good
 	good = await _switch() and good
+	good = await _sanctuary_tabs() and good
 	_loc.set_language("en", false)
 	print("Godot i18n: ", "PASS" if good else "FAIL")
 	quit(0 if good else 1)
@@ -165,4 +166,47 @@ func _switch() -> bool:
 	if title_seen == 0 or title_seen_en == 0:
 		print("FAIL the title Luna Dust is not shown in both languages (en %d, vi %d)" % [title_seen_en, title_seen])
 		good = false
+	return good
+
+
+## #343: real tab titles, not only Label/Button text, must follow the locale in both directions.
+func _sanctuary_tabs() -> bool:
+	var good := true
+	var cases := [
+		["en", ["Sanctuary", "Prep", "Settlement", "Memorial"]],
+		["vi", ["Thánh Địa", "Chuẩn bị", "Quyết toán", "Tưởng niệm"]],
+		["en", ["Sanctuary", "Prep", "Settlement", "Memorial"]],
+	]
+	_loc.set_language("en", false)
+	var scene: Node = load("res://scenes/ui/sanctuary_screen.tscn").instantiate()
+	root.add_child(scene)
+	var tabs: TabContainer = scene.get_node("Tabs")
+	await process_frame
+	tabs.current_tab = 2
+	for entry: Array in cases:
+		_loc.set_language(entry[0], false)
+		await process_frame
+		if tabs.get_tab_count() != 4 or tabs.current_tab != 2:
+			print("FAIL Sanctuary tab count or selection changed during localization")
+			good = false
+		for index in mini(tabs.get_tab_count(), 4):
+			if tabs.get_tab_title(index) != entry[1][index]:
+				print("FAIL Sanctuary tab %d [%s]: %s" % [index, entry[0], tabs.get_tab_title(index)])
+				good = false
+	scene.queue_free()
+	await process_frame
+	_loc.set_language("vi", false)
+	var initial: Node = load("res://scenes/ui/sanctuary_screen.tscn").instantiate()
+	root.add_child(initial)
+	await process_frame
+	var initial_tabs: TabContainer = initial.get_node("Tabs")
+	if initial_tabs.get_tab_count() != 4:
+		good = false
+	for index in mini(initial_tabs.get_tab_count(), 4):
+		if initial_tabs.get_tab_title(index) != cases[1][1][index]:
+			print("FAIL Sanctuary initial Vietnamese tab ", index)
+			good = false
+	initial.queue_free()
+	await process_frame
+	_loc.set_language("en", false)
 	return good

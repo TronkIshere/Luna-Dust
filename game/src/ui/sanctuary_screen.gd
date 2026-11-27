@@ -6,6 +6,12 @@ signal hub_action_requested(action: Dictionary)
 signal embark_requested(action: Dictionary)
 
 const PARTY_RANKS := 4
+const TAB_TITLES := {
+	"Sanctuary": "ui.sanctuary.tab.sanctuary",
+	"Prep": "ui.sanctuary.tab.prep",
+	"Settlement": "ui.sanctuary.tab.settlement",
+	"Memorial": "ui.sanctuary.tab.memorial",
+}
 const STATUS := {
 	"recruits": {"id": TYPE_STRING, "label": TYPE_STRING},
 	"recovery": {"id": TYPE_STRING, "label": TYPE_STRING},
@@ -17,6 +23,7 @@ const TIER := {"id": TYPE_STRING, "label": TYPE_STRING}
 const MEMORIAL := {"character": TYPE_STRING, "cause": TYPE_STRING, "place": TYPE_STRING}
 const LOOT := {"id": TYPE_STRING, "quantity": TYPE_INT}
 
+@onready var tabs: TabContainer = $Tabs
 @onready var recruits: VBoxContainer = %Recruits
 @onready var recovery: VBoxContainer = %Recovery
 @onready var shop: VBoxContainer = %Shop
@@ -41,6 +48,20 @@ var _embarking := false
 func _ready() -> void:
 	embark.pressed.connect(_submit_embark)
 	embark.disabled = true
+	_refresh_tab_titles()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		_refresh_tab_titles()
+
+
+## Only the four built-in tabs belong here; online Town manages its own localized title.
+func _refresh_tab_titles() -> void:
+	for index in tabs.get_tab_count():
+		var id: String = TAB_TITLES.get(String(tabs.get_tab_control(index).name), "")
+		if not id.is_empty():
+			tabs.set_tab_title(index, tr(id))
 
 
 func present_hub(view: Dictionary) -> Error:
