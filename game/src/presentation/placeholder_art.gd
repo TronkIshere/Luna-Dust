@@ -21,6 +21,7 @@ const MAP_ANIMS := {"idle": [0, 1], "attack": [3]}
 
 static var _maps := {}
 static var _frames := {}
+static var _enemy_actions := {}
 
 
 static func skill_ids() -> Array:
@@ -64,6 +65,13 @@ static func enemy_emission(id: String) -> String:
 	return _entry(ENEMY_MAP, "enemies", enemy_id(id)).get("emission", "")
 
 
+static func enemy_action(skill: String) -> Dictionary:
+	if _enemy_actions.is_empty():
+		for entry: Dictionary in _map(ENEMY_MAP)["enemies"].values():
+			_enemy_actions.merge(entry.get("combat", {}).get("skills", {}))
+	return _enemy_actions.get(skill.trim_prefix("canto1:"), {})
+
+
 ## The authority's foe type resolves the same creature in both views.
 static func enemy_frames(id: String, combat: bool) -> SpriteFrames:
 	id = enemy_id(id)
@@ -99,10 +107,32 @@ static func _enemy_combat(id: String, row: Dictionary) -> SpriteFrames:
 		material.normal_texture = load(PHASE65_ART + row["normal"]) as Texture2D
 		var size := Vector2i(int(row["cell"][0]), int(row["cell"][1]))
 		var frames := _sprite_frames(material, size, row["animations"])
+		if row.has("action_atlas"):
+			_add_enemy_actions(frames, row, size)
 		if frames.has_animation(&"idle_phase_2"):
 			frames.set_animation_loop(&"idle_phase_2", true)
 		_frames[key] = frames
 	return _frames[key]
+
+
+static func _add_enemy_actions(frames: SpriteFrames, row: Dictionary, size: Vector2i) -> void:
+	var material := CanvasTexture.new()
+	material.diffuse_texture = load(PHASE65_ART + row["action_atlas"]) as Texture2D
+	material.normal_texture = load(PHASE65_ART + row["action_normal"]) as Texture2D
+	var count := int(row["action_frames"])
+	for action: Dictionary in row["skills"].values():
+		var clip: StringName = action["clip"]
+		if frames.has_animation(clip):
+			frames.remove_animation(clip)
+		frames.add_animation(clip)
+		frames.set_animation_loop(clip, false)
+		frames.set_animation_speed(clip, action["fps"])
+		for index in count:
+			var texture := AtlasTexture.new()
+			texture.atlas = material
+			texture.region = Rect2(index * size.x, int(action["row"]) * size.y, size.x, size.y)
+			texture.filter_clip = true
+			frames.add_frame(clip, texture)
 
 
 static func _enemy_overworld(id: String, filename: String, boss: bool) -> SpriteFrames:

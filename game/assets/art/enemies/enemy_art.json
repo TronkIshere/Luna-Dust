@@ -35,7 +35,21 @@
       8
      ]
     },
-    "normal": "enemies/repeater_combat_normal.png"
+    "normal": "enemies/repeater_combat_normal.png",
+    "action_atlas": "enemies/actions/repeater.png",
+    "action_normal": "enemies/actions/repeater_normal.png",
+    "action_frames": 7,
+    "skills": {
+     "repeater_cut": {
+      "clip": "repeater_cut",
+      "row": 0,
+      "contact": 3,
+      "fps": 14,
+      "motion": "step",
+      "effect": "slash_arc",
+      "cue": "target"
+     }
+    }
    }
   },
   "canto1:dust_root": {
@@ -70,7 +84,32 @@
       8
      ]
     },
-    "normal": "enemies/dust_root_combat_normal.png"
+    "normal": "enemies/dust_root_combat_normal.png",
+    "action_atlas": "enemies/actions/dust_root.png",
+    "action_normal": "enemies/actions/dust_root_normal.png",
+    "action_frames": 7,
+    "skills": {
+     "dust_root_entwine": {
+      "clip": "dust_root_entwine",
+      "row": 0,
+      "contact": 3,
+      "fps": 14,
+      "motion": "hold",
+      "effect": "threads",
+      "cue": "bridge",
+      "tint": "#9A6FB5"
+     },
+     "dust_root_siphon": {
+      "clip": "dust_root_siphon",
+      "row": 1,
+      "contact": 3,
+      "fps": 14,
+      "motion": "hold",
+      "effect": "heal_glow",
+      "cue": "caster",
+      "tint": "#8FC7C4"
+     }
+    }
    }
   },
   "canto1:lamp_keeper": {
@@ -105,7 +144,42 @@
       8
      ]
     },
-    "normal": "enemies/lamp_keeper_combat_normal.png"
+    "normal": "enemies/lamp_keeper_combat_normal.png",
+    "action_atlas": "enemies/actions/lamp_keeper.png",
+    "action_normal": "enemies/actions/lamp_keeper_normal.png",
+    "action_frames": 7,
+    "skills": {
+     "lamp_keeper_flare": {
+      "clip": "lamp_keeper_flare",
+      "row": 0,
+      "contact": 3,
+      "fps": 14,
+      "motion": "hold",
+      "effect": "dust_bolt",
+      "cue": "travel",
+      "tint": "#E5C684"
+     },
+     "lamp_keeper_dim": {
+      "clip": "lamp_keeper_dim",
+      "row": 1,
+      "contact": 3,
+      "fps": 14,
+      "motion": "hold",
+      "effect": "amber_haze",
+      "cue": "target",
+      "tint": "#6F7FB8"
+     },
+     "lamp_keeper_tend": {
+      "clip": "lamp_keeper_tend",
+      "row": 2,
+      "contact": 3,
+      "fps": 14,
+      "motion": "hold",
+      "effect": "heal_glow",
+      "cue": "target",
+      "tint": "#C9B26A"
+     }
+    }
    },
    "emission": "#D9A441"
   },
@@ -141,7 +215,32 @@
       8
      ]
     },
-    "normal": "enemies/crystal_sentinel_combat_normal.png"
+    "normal": "enemies/crystal_sentinel_combat_normal.png",
+    "action_atlas": "enemies/actions/crystal_sentinel.png",
+    "action_normal": "enemies/actions/crystal_sentinel_normal.png",
+    "action_frames": 7,
+    "skills": {
+     "crystal_sentinel_hammer": {
+      "clip": "crystal_sentinel_hammer",
+      "row": 0,
+      "contact": 3,
+      "fps": 14,
+      "motion": "bash",
+      "effect": "impact_sparks",
+      "cue": "target",
+      "tint": "#B8862B"
+     },
+     "crystal_sentinel_ward": {
+      "clip": "crystal_sentinel_ward",
+      "row": 1,
+      "contact": 3,
+      "fps": 14,
+      "motion": "hold",
+      "effect": "silver_seams",
+      "cue": "target",
+      "tint": "#8FC7C4"
+     }
+    }
    },
    "emission": "#8FC7C4"
   },
@@ -177,7 +276,30 @@
       8
      ]
     },
-    "normal": "enemies/ossuary_hound_combat_normal.png"
+    "normal": "enemies/ossuary_hound_combat_normal.png",
+    "action_atlas": "enemies/actions/ossuary_hound.png",
+    "action_normal": "enemies/actions/ossuary_hound_normal.png",
+    "action_frames": 7,
+    "skills": {
+     "ossuary_hound_leap": {
+      "clip": "ossuary_hound_leap",
+      "row": 0,
+      "contact": 3,
+      "fps": 14,
+      "motion": "leap",
+      "effect": "impact_sparks",
+      "cue": "target"
+     },
+     "ossuary_hound_bite": {
+      "clip": "ossuary_hound_bite",
+      "row": 1,
+      "contact": 3,
+      "fps": 14,
+      "motion": "jab",
+      "effect": "slash_arc",
+      "cue": "target"
+     }
+    }
    }
   },
   "canto1:root_mother": {
@@ -230,7 +352,62 @@
       19
      ]
     },
-    "normal": "enemies/root_mother_combat_normal.png"
+    "normal": "enemies/root_mother_combat_normal.png",
+    "action_atlas": "enemies/actions/root_mother.png",
+    "action_normal": "enemies/actions/root_mother_normal.png",
+    "action_frames": 16,
+    "skills": {
+     "root_mother_entangle": {
+      "clip": "root_mother_entangle",
+      "row": 0,
+      "contact": 8,
+      "fps": 20,
+      "motion": "hold",
+      "effect": "threads",
+      "cue": "bridge",
+      "tint": "#9A6FB5"
+     },
+     "root_mother_feed": {
+      "clip": "root_mother_feed",
+      "row": 1,
+      "contact": 9,
+      "fps": 20,
+      "motion": "hold",
+      "effect": "heal_glow",
+      "cue": "caster",
+      "tint": "#9A6FB5"
+     },
+     "root_mother_sprout": {
+      "clip": "root_mother_sprout",
+      "row": 2,
+      "contact": 8,
+      "fps": 20,
+      "motion": "hold",
+      "effect": "dust_grains",
+      "cue": "ground",
+      "tint": "#8FC7C4"
+     },
+     "root_mother_uproot": {
+      "clip": "phase_change",
+      "row": 3,
+      "contact": 8,
+      "fps": 20,
+      "motion": "hold",
+      "effect": "silver_seams",
+      "cue": "ground",
+      "tint": "#9A6FB5"
+     },
+     "root_mother_corpse_pull": {
+      "clip": "root_mother_corpse_pull",
+      "row": 4,
+      "contact": 9,
+      "fps": 20,
+      "motion": "hold",
+      "effect": "threads",
+      "cue": "bridge",
+      "tint": "#C6C6BA"
+     }
+    }
    },
    "emission": "#9A6FB5"
   },
@@ -284,7 +461,61 @@
       19
      ]
     },
-    "normal": "enemies/moonwatch_beast_combat_normal.png"
+    "normal": "enemies/moonwatch_beast_combat_normal.png",
+    "action_atlas": "enemies/actions/moonwatch_beast.png",
+    "action_normal": "enemies/actions/moonwatch_beast_normal.png",
+    "action_frames": 16,
+    "skills": {
+     "moonwatch_beast_maul_chained": {
+      "clip": "moonwatch_beast_maul_chained",
+      "row": 0,
+      "contact": 8,
+      "fps": 20,
+      "motion": "tether",
+      "effect": "slash_arc",
+      "cue": "target"
+     },
+     "moonwatch_beast_howl": {
+      "clip": "moonwatch_beast_howl",
+      "row": 1,
+      "contact": 8,
+      "fps": 20,
+      "motion": "hold",
+      "effect": "reveal_rings",
+      "cue": "travel",
+      "tint": "#6F7FB8"
+     },
+     "moonwatch_beast_break_chain": {
+      "clip": "phase_change",
+      "row": 2,
+      "contact": 8,
+      "fps": 20,
+      "motion": "hold",
+      "effect": "stone_shards",
+      "cue": "caster",
+      "tint": "#6F7FB8"
+     },
+     "moonwatch_beast_maul": {
+      "clip": "moonwatch_beast_maul",
+      "row": 3,
+      "contact": 8,
+      "fps": 20,
+      "motion": "step",
+      "effect": "slash_arc",
+      "cue": "target",
+      "tint": "#D2D2C6"
+     },
+     "moonwatch_beast_pounce": {
+      "clip": "moonwatch_beast_pounce",
+      "row": 4,
+      "contact": 7,
+      "fps": 20,
+      "motion": "leap",
+      "effect": "impact_sparks",
+      "cue": "target",
+      "tint": "#D2D2C6"
+     }
+    }
    }
   },
   "canto1:tide_eye": {
@@ -319,7 +550,22 @@
       8
      ]
     },
-    "normal": "enemies/tide_eye_combat_normal.png"
+    "normal": "enemies/tide_eye_combat_normal.png",
+    "action_atlas": "enemies/actions/tide_eye.png",
+    "action_normal": "enemies/actions/tide_eye_normal.png",
+    "action_frames": 7,
+    "skills": {
+     "tide_eye_bite": {
+      "clip": "tide_eye_bite",
+      "row": 0,
+      "contact": 3,
+      "fps": 14,
+      "motion": "jab",
+      "effect": "slash_arc",
+      "cue": "target",
+      "tint": "#8FC7C4"
+     }
+    }
    },
    "emission": "#8FC7C4"
   },
@@ -355,7 +601,32 @@
       8
      ]
     },
-    "normal": "enemies/maddened_merfolk_combat_normal.png"
+    "normal": "enemies/maddened_merfolk_combat_normal.png",
+    "action_atlas": "enemies/actions/maddened_merfolk.png",
+    "action_normal": "enemies/actions/maddened_merfolk_normal.png",
+    "action_frames": 7,
+    "skills": {
+     "maddened_merfolk_lunge": {
+      "clip": "maddened_merfolk_lunge",
+      "row": 0,
+      "contact": 3,
+      "fps": 14,
+      "motion": "leap",
+      "effect": "thrust_streak",
+      "cue": "target",
+      "tint": "#8FC7C4"
+     },
+     "maddened_merfolk_rake": {
+      "clip": "maddened_merfolk_rake",
+      "row": 1,
+      "contact": 3,
+      "fps": 14,
+      "motion": "step",
+      "effect": "slash_arc",
+      "cue": "target",
+      "tint": "#9A6FB5"
+     }
+    }
    }
   },
   "canto1:shellback": {
@@ -390,7 +661,31 @@
       8
      ]
     },
-    "normal": "enemies/shellback_combat_normal.png"
+    "normal": "enemies/shellback_combat_normal.png",
+    "action_atlas": "enemies/actions/shellback.png",
+    "action_normal": "enemies/actions/shellback_normal.png",
+    "action_frames": 7,
+    "skills": {
+     "shellback_crush": {
+      "clip": "shellback_crush",
+      "row": 0,
+      "contact": 3,
+      "fps": 14,
+      "motion": "bash",
+      "effect": "impact_sparks",
+      "cue": "target"
+     },
+     "shellback_withdraw": {
+      "clip": "shellback_withdraw",
+      "row": 1,
+      "contact": 3,
+      "fps": 14,
+      "motion": "hold",
+      "effect": "silver_seams",
+      "cue": "caster",
+      "tint": "#8FC7C4"
+     }
+    }
    }
   },
   "canto1:tide_caller": {
@@ -425,7 +720,31 @@
       8
      ]
     },
-    "normal": "enemies/tide_caller_combat_normal.png"
+    "normal": "enemies/tide_caller_combat_normal.png",
+    "action_atlas": "enemies/actions/tide_caller.png",
+    "action_normal": "enemies/actions/tide_caller_normal.png",
+    "action_frames": 7,
+    "skills": {
+     "tide_caller_conch": {
+      "clip": "tide_caller_conch",
+      "row": 0,
+      "contact": 3,
+      "fps": 14,
+      "motion": "hold",
+      "effect": "reveal_rings",
+      "cue": "travel",
+      "tint": "#8FC7C4"
+     },
+     "tide_caller_lash": {
+      "clip": "tide_caller_lash",
+      "row": 1,
+      "contact": 3,
+      "fps": 14,
+      "motion": "jab",
+      "effect": "slash_arc",
+      "cue": "target"
+     }
+    }
    }
   },
   "canto1:dust_drowned_miner": {
@@ -460,7 +779,31 @@
       8
      ]
     },
-    "normal": "enemies/dust_drowned_miner_combat_normal.png"
+    "normal": "enemies/dust_drowned_miner_combat_normal.png",
+    "action_atlas": "enemies/actions/dust_drowned_miner.png",
+    "action_normal": "enemies/actions/dust_drowned_miner_normal.png",
+    "action_frames": 7,
+    "skills": {
+     "dust_drowned_miner_pick": {
+      "clip": "dust_drowned_miner_pick",
+      "row": 0,
+      "contact": 3,
+      "fps": 14,
+      "motion": "step",
+      "effect": "stone_shards",
+      "cue": "target"
+     },
+     "dust_drowned_miner_murmur": {
+      "clip": "dust_drowned_miner_murmur",
+      "row": 1,
+      "contact": 3,
+      "fps": 14,
+      "motion": "hold",
+      "effect": "dust_grains",
+      "cue": "travel",
+      "tint": "#6F7FB8"
+     }
+    }
    }
   },
   "canto1:tide_eye_matriarch": {
@@ -513,7 +856,72 @@
       19
      ]
     },
-    "normal": "enemies/tide_eye_matriarch_combat_normal.png"
+    "normal": "enemies/tide_eye_matriarch_combat_normal.png",
+    "action_atlas": "enemies/actions/tide_eye_matriarch.png",
+    "action_normal": "enemies/actions/tide_eye_matriarch_normal.png",
+    "action_frames": 16,
+    "skills": {
+     "tide_eye_matriarch_bite": {
+      "clip": "tide_eye_matriarch_bite",
+      "row": 0,
+      "contact": 7,
+      "fps": 20,
+      "motion": "hold",
+      "effect": "slash_arc",
+      "cue": "target",
+      "tint": "#8FC7C4"
+     },
+     "tide_eye_matriarch_brood_call": {
+      "clip": "tide_eye_matriarch_brood_call",
+      "row": 1,
+      "contact": 8,
+      "fps": 20,
+      "motion": "hold",
+      "effect": "dust_grains",
+      "cue": "ground",
+      "tint": "#8FC7C4"
+     },
+     "tide_eye_matriarch_high_tide": {
+      "clip": "tide_eye_matriarch_high_tide",
+      "row": 2,
+      "contact": 9,
+      "fps": 20,
+      "motion": "hold",
+      "effect": "reveal_rings",
+      "cue": "bridge",
+      "tint": "#8FC7C4"
+     },
+     "tide_eye_matriarch_wake_eyes": {
+      "clip": "phase_change",
+      "row": 3,
+      "contact": 8,
+      "fps": 20,
+      "motion": "hold",
+      "effect": "reveal_rings",
+      "cue": "caster",
+      "tint": "#8FC7C4"
+     },
+     "tide_eye_matriarch_gaze": {
+      "clip": "tide_eye_matriarch_gaze",
+      "row": 4,
+      "contact": 8,
+      "fps": 20,
+      "motion": "hold",
+      "effect": "stun_stars",
+      "cue": "target",
+      "tint": "#8FC7C4"
+     },
+     "tide_eye_matriarch_spring_tide": {
+      "clip": "tide_eye_matriarch_spring_tide",
+      "row": 5,
+      "contact": 8,
+      "fps": 20,
+      "motion": "hold",
+      "effect": "rally_arcs",
+      "cue": "bridge",
+      "tint": "#C6E6E2"
+     }
+    }
    },
    "emission": "#8FC7C4"
   },
@@ -567,7 +975,62 @@
       19
      ]
     },
-    "normal": "enemies/tidewarden_combat_normal.png"
+    "normal": "enemies/tidewarden_combat_normal.png",
+    "action_atlas": "enemies/actions/tidewarden.png",
+    "action_normal": "enemies/actions/tidewarden_normal.png",
+    "action_frames": 16,
+    "skills": {
+     "tidewarden_still": {
+      "clip": "tidewarden_still",
+      "row": 0,
+      "contact": 8,
+      "fps": 20,
+      "motion": "hold",
+      "effect": "silver_seams",
+      "cue": "caster",
+      "tint": "#8FC7C4"
+     },
+     "tidewarden_undertow": {
+      "clip": "tidewarden_undertow",
+      "row": 1,
+      "contact": 8,
+      "fps": 20,
+      "motion": "hold",
+      "effect": "rally_arcs",
+      "cue": "bridge",
+      "tint": "#C9B26A"
+     },
+     "tidewarden_crush": {
+      "clip": "tidewarden_crush",
+      "row": 2,
+      "contact": 9,
+      "fps": 20,
+      "motion": "hold",
+      "effect": "impact_sparks",
+      "cue": "target",
+      "tint": "#B5483A"
+     },
+     "tidewarden_murmur": {
+      "clip": "tidewarden_murmur",
+      "row": 3,
+      "contact": 8,
+      "fps": 20,
+      "motion": "hold",
+      "effect": "reveal_rings",
+      "cue": "travel",
+      "tint": "#6F7FB8"
+     },
+     "tidewarden_shudder": {
+      "clip": "phase_change",
+      "row": 4,
+      "contact": 8,
+      "fps": 20,
+      "motion": "hold",
+      "effect": "stone_shards",
+      "cue": "ground",
+      "tint": "#8FC7C4"
+     }
+    }
    },
    "emission": "#5E8F8C"
   }

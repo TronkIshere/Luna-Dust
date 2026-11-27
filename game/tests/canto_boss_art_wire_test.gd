@@ -71,13 +71,14 @@ func _run() -> void:
 			(scene.get_node("UI") as CanvasLayer).hide()
 		feedback.set_closeups_enabled(false)
 		var timeline := feedback._show_action(event)
-		if timeline == null or actor.animation != &"phase_change" or art.get_frame_count(&"phase_change") != 4:
-			_fail("Authority action did not play four transition frames for " + boss)
+		if timeline == null or actor.animation != &"phase_change" or art.get_frame_count(&"phase_change") != 16:
+			_fail("Authority action did not play sixteen transition frames for " + boss)
 			return
 		timeline.kill()
 		if capture:
 			actor.pause()
-			actor.set_frame_and_progress(2, 0.0)
+			var phase := PlaceholderArt.enemy_action(event["skill_id"])
+			actor.set_frame_and_progress(phase["contact"], 0.0)
 		var shadow := actor.get_node_or_null("GroundShadow") as Sprite2D
 		if shadow == null or shadow.texture != art.get_frame_texture(actor.animation, actor.frame):
 			_fail("Boss shadow must project its current phase frame for " + boss)
