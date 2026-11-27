@@ -64,7 +64,7 @@ func _ready() -> void:
 		items.item_selected.connect(_select_item)
 
 
-func attach(queue: PresentationQueue, cue_audio_enabled: bool = true) -> Error:
+func attach(queue: PresentationQueue, cue_audio_enabled: bool = true, status_tick: Callable = Callable()) -> Error:
 	if _queue != queue:
 		if is_instance_valid(_queue):
 			return ERR_ALREADY_IN_USE
@@ -73,7 +73,8 @@ func attach(queue: PresentationQueue, cue_audio_enabled: bool = true) -> Error:
 			if queue.has_presenter(event_type):
 				return ERR_ALREADY_EXISTS
 		for event_type: String in cue_types:
-			queue.register(event_type, _present_cue)
+			var presenter := status_tick if event_type == "status_tick" and status_tick.is_valid() else _present_cue
+			queue.register(event_type, presenter)
 		queue.event_applied.connect(_apply_cue)
 		queue.drained.connect(func() -> void: _cue_priority = 0)
 		_queue = queue

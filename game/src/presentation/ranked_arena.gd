@@ -165,6 +165,7 @@ func present(view: Dictionary) -> Error:
 		entry["data"] = fighter.duplicate(true)
 		entry["intent"].text = ""
 		_update_entry(entry)
+		entry["status_fx"].sync(fighter.get("statuses", []))
 	var listed: Dictionary = {}
 	for intent: Dictionary in view["intents"]:
 		# #240: an enemy acting last this round and first next round has two intents; show both in order.
@@ -185,6 +186,7 @@ func reset() -> void:
 	_entries.clear()
 	_target_ids.clear()
 	_active = ""
+	_last_view = {}
 
 
 func sprites() -> Dictionary[String, AnimatedSprite2D]:
@@ -204,9 +206,21 @@ func set_targets(ids: Array) -> void:
 		_entries[id]["target"].visible = id in _target_ids
 
 
+func show_status_tick(event: Dictionary) -> Tween:
+	var entry: Dictionary = _entries.get(event["unit_id"], {})
+	if event["status_id"] != "bleed" or entry.is_empty() or entry["data"].get("dead", false):
+		return null
+	return entry["status_fx"].show_bleed_tick()
+
+
 func apply_event(event: Dictionary) -> void:
 	if event["type"] == "intent_changed":
 		_update_intent(event)
+		return
+	if event["type"] == "battle_ended":
+		for actor: Dictionary in _entries.values():
+			actor["status_fx"].sync([])
+		_last_view = {}
 		return
 	var id: String = event.get("unit_id", "")
 	if not _entries.has(id):
@@ -214,6 +228,10 @@ func apply_event(event: Dictionary) -> void:
 	var entry: Dictionary = _entries[id]
 	var fighter: Dictionary = entry["data"]
 	match event["type"]:
+		"status_applied", "status_tick", "status_expired":
+			if not fighter.get("dead", false):
+				entry["status_fx"].apply_event(event)
+			return
 		"hp_changed":
 			fighter["hp"] = event["hp"]
 		"last_breath":
@@ -223,6 +241,7 @@ func apply_event(event: Dictionary) -> void:
 		"unit_died":
 			fighter["last_breath"] = false
 			fighter["dead"] = true
+			entry["status_fx"].sync([])
 			entry["intent"].text = ""
 		"rank_changed":
 			fighter["rank"] = event["to_rank"]
@@ -254,6 +273,9 @@ func _make_entry(fighter: Dictionary) -> Dictionary:
 	anchor.add_child(sprite)
 	sprite.play(&"idle")
 	var shadow := _make_ground_shadow(sprite)
+	var status_fx := CombatStatusFx.new()
+	status_fx.name = "StatusFx"
+	anchor.add_child(status_fx)
 	if fighter["side"] == "enemy" and art != null:
 		var emission := PlaceholderArt.enemy_emission(art_id(fighter))
 		if not emission.is_empty():
@@ -278,7 +300,7 @@ func _make_entry(fighter: Dictionary) -> Dictionary:
 	target.add_theme_stylebox_override("pressed", outline)
 	target.pressed.connect(fighter_selected.emit.bind(fighter["id"]))
 	anchor.add_child(target)
-	return {"root": anchor, "sprite": sprite, "shadow": shadow, "name": name_tag, "health": health,
+	return {"root": anchor, "sprite": sprite, "shadow": shadow, "status_fx": status_fx, "name": name_tag, "health": health,
 		"intent": intent, "target": target}
 
 
@@ -340,6 +362,7 @@ func _update_entry(entry: Dictionary) -> void:
 	else:
 		sprite.scale = Vector2.ONE * slot_scale
 	_place_ground_shadow(entry["shadow"], sprite, entry["root"].position.x)
+	entry["status_fx"].place(sprite, fighter["side"])
 	if fighter["side"] == "enemy":
 		if sprite.sprite_frames.has_animation(&"idle_phase_2"):
 			var lower_phase := int(fighter["hp"]) * 2 <= int(fighter["max_hp"])

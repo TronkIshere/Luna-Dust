@@ -225,6 +225,8 @@ The [batch inventory and source route](../art/pixellab/README.md) assigns the cu
 
 Status icons are 12×12 and differ by shape: Bleed a drop, Blight a crystal, Stun a spiral, Mark a crosshair, Weaken a broken blade, Blind a closed eye, Guard a shield, Taunt an open mouth. Buffs have a raised top edge and debuffs a notched bottom edge.
 
+Guard's world cue is a bronze half-ring on the protected unit. It rises in two frames, gives off a brief warm rim and settles into a faint hold. Bleed shows a red cut with falling drops on each damage tick. A small wound persists between ticks. Both cues follow the server's status lifetime. Reduced flicker uses their steady frames.
+
 ### 8.4 Signifiers (D-44)
 
 | Signifier | Look |

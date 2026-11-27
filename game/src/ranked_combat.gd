@@ -140,7 +140,7 @@ func _start() -> void:
 		var endpoint := runtime.expedition_path() if expedition_mode else runtime.command_path("v2")
 		_session = LocalSession.new(runtime.port, endpoint, wire)
 		add_child(_session)
-	if _hud.attach(_queue) != OK:
+	if _hud.attach(_queue, true, _arena.show_status_tick) != OK:
 		_startup_failure("ui.error.battle_controls")
 		return
 	_setup_roster()
