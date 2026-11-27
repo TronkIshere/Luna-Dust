@@ -121,25 +121,26 @@ Synchronised from the GitHub issue:
 
 ## M. Execution and handoff state
 
-- **Status:** IN REVIEW
+- **Status:** DONE
 - **Started:** 2026-11-27
 - **Branch:** `fix/343-sanctuary-tab-localization`
 - **PR:** [#352](https://github.com/TronkIshere/Luna-Dust/pull/352)
-- **Last verified commit:** `2e5b85afc437cab062ecce95e02ab1afd8c6f7fe` (master includes the accepted checker and the Owner authorization record).
-- **Merged commit:** —
+- **Last verified commit:** `c9fe6aea6d93b07ee119f029917aa30647dd6993` (master).
+- **Merged commit:** `c9fe6aea6d93b07ee119f029917aa30647dd6993`, squash of #352 on 2026-11-27 at 19:12:51 ICT.
 - **Work completed:** Reconciled the existing PR with master, refreshed A–L from GitHub and reviewed the four built-in tabs and the separate online Town localization path.
 - **Files changed:** Sanctuary tab presentation, EN/VI tables and text fit boxes, Godot i18n regression, issue context and index.
-- **Tests run and results:** `python scripts/ci/validate_strings.py` and Godot 4.7.2 headless import, `i18n_test.gd`, `sanctuary_screen_test.gd`, and `shared_sanctuary_test.gd` all exited 0. Full validation and its tested SHA are recorded separately on the PR.
-- **AC status:** 2/2 verified locally (Vietnamese tab titles, string validator). The i18n regression covers initial Vietnamese, a live EN–VI–EN switch, selection stability and text fit.
+- **Tests run and results:** The online `check --issue 343` passed on the reconciled head and master with zero errors or warnings. `python -u scripts/ci/validate_local.py` passed 12/12 on PR head `6e741bcd355238d77211357323468864cc444f7f` in 264.4 s and 12/12 on the squash commit in 263.2 s, including three staged online expeditions and both exports. The [PR review and pre-merge checklist](https://github.com/TronkIshere/Luna-Dust/pull/352#issuecomment-7217971805) records the focused string and Godot checks.
+- **AC status:** 2/2 verified. The i18n regression covers all four built-in tabs in Vietnamese, a live EN–VI–EN switch, selection stability and text fit. String validation passed.
 - **Final interfaces and contracts:** Four `ui.sanctuary.tab.*` UI IDs. Existing scene node names and Town localization retained.
 - **Known limitations:** Hosted CI is deferred by repository policy. See the validation and review evidence in the PR.
-- **Blockers:** No unresolved validator dependency. Run the mandatory tests on the reconciled branch before merging.
+- **Blockers:** None.
 - **Decisions made:** Preserve the existing implementation and wording. Nguyễn Hữu Trọng's directive of 2026-11-27 18:33–18:45 ICT authorized the P6 delegated review and squash merge when this issue's checks pass. [Authority record](../phases/P6_CANTO_I_PRODUCTION.md#111-owner-update-on-2026-11-27-18331845-ict)
 - **Downstream implications:** No native downstream issues. The change is limited to tab presentation.
-- **Next exact action:** Verify the live scoped context and exact-head full suite. After squash merge, validate master, record the merge SHA in §M, then close #343.
+- **Next exact action:** Close #343 with the squash commit and master validation receipt.
 
 ### Session log
 
 | Date | Session summary |
 |---|---|
 | 2026-11-27 | Reconciled the draft with master, refreshed the execution context and ran the targeted checks. |
+| 2026-11-27 | Completed exact-head review and validation, squash-merged #352 and verified the resulting master. |
