@@ -351,5 +351,34 @@
    "landmark": "hunt_gate"
   }
  ],
- "art": "z4_poor_quarter.png"
+ "decor": [
+  {
+   "asset": "patched_house",
+   "cell": [
+    6,
+    8
+   ]
+  },
+  {
+   "asset": "chapel",
+   "cell": [
+    19,
+    6
+   ]
+  },
+  {
+   "asset": "patched_house",
+   "cell": [
+    31,
+    7
+   ]
+  },
+  {
+   "asset": "guild_front",
+   "cell": [
+    39,
+    11
+   ]
+  }
+ ]
 }

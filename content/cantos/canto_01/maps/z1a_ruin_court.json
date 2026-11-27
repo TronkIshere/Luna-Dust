@@ -226,5 +226,20 @@
    ]
   }
  ],
- "art": "z1a_ruin_court.png"
+ "decor": [
+  {
+   "asset": "broken_wall",
+   "cell": [
+    7,
+    7
+   ]
+  },
+  {
+   "asset": "broken_wall",
+   "cell": [
+    21,
+    7
+   ]
+  }
+ ]
 }

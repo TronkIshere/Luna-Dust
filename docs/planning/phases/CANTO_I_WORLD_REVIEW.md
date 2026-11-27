@@ -25,7 +25,7 @@ Tám zone giữ grid 32 px và camera gameplay 640×360. Kích thước sau revi
 
 Ba bố cục mỗi zone có thể render bằng `capture_canto_maps.gd -- <output> --alternatives`. Thêm `--gameplay` để so cùng camera và actor. Phương án trục dẫn dùng đường chính vai thấp và lối cụt tới landmark. Phương án vòng quanh thêm lối bọc quanh một khối lớn. Bố cục chọn giữ cả thay đổi độ rộng và nhiều dạng không gian cho từng chức năng.
 
-Art được tạo bằng ChatGPT Image theo sơ đồ vùng đi được. Bảy khu có plate riêng, Z0 dùng lại vật liệu mẫu và nới theo bố cục mới. Các PNG được lượng tử về bảng màu Luna Dust, lọc nearest và dùng grid đã kiểm để xử lý va chạm. [Nguồn và kích thước từng ảnh](../../../art/ref/environment/canto-world-generation.json). Vệt Dust đi lên ở Z0 và trong grotto, tắt chuyển động mạnh theo cài đặt giảm nhấp nháy. Lò và biển thay đổi theo tiến trình đặt tên. Sân boss đang có hiệu ứng theo tell gốc trên layer môi trường, tương ứng với rễ, liên kết sáng, triều và khoang cuối.
+Tám map mở đầu dùng atlas vật liệu và sprite riêng cho đạo cụ, đồ nhặt và kiến trúc. Các node đạo cụ được đặt từ dữ liệu map; vị trí vũng nước đồng nhất với điểm tương tác. Bộ này có 41 PNG, gồm nền, mặt vách, biển, cổng, nhà, đạo cụ và đồ nhặt. Một số đạo cụ nhỏ dùng lại sprite sẵn có. Vệt Dust đi lên ở Z0 và trong grotto. Lò giữ hai trạng thái và biển đổi theo tiến trình đặt tên. Sân boss giữ art hiện hành cùng hiệu ứng lớp môi trường theo tell. [Ảnh Godot sau khi tách asset](../../../art/ref/environment/canto-i-review/modular-opening.jpg) · [Nguồn 41 PNG](../../../art/ref/environment/canto-modules-generation.json).
 
 ## Dungeon dịch chuyển
 
@@ -43,7 +43,7 @@ Art được tạo bằng ChatGPT Image theo sơ đồ vùng đi được. Bảy
 
 ## Chơi và kiểm tra
 
-Bản Windows export chính với Java đóng gói hỗ trợ `luna-dust.exe -- --canto-campaign`. Cờ này bật v3 cho runtime local. Dùng WASD hoặc mũi tên, phím E tại kiếm, vũng nước, thương nhân và lò. Cổng săn sau khi đặt tên guild sẽ lần lượt mở bốn hợp đồng. F6 trên `game/tests/previews/canto_world_review.tscn` dùng để xem map khi không chạy Java.
+Bản Windows export chính với Java đóng gói hỗ trợ `luna-dust.exe -- --canto-campaign`. Cờ này bật v3 cho runtime local. Dùng WASD hoặc mũi tên. Ở Z0, đi tới dấu E trên kiếm và giáp, sau đó tới dấu E ở vũng nước. Đi ra mỏm nhìn biển để mở cổng vòm phía đông. E cũng dùng để qua lời thoại khi nút tiếp tục hiện nhãn E. Kiểm thử lối ra Z0 phát input di chuyển theo đường thực với footprint đang dùng. Cổng săn sau khi đặt tên guild sẽ lần lượt mở bốn hợp đồng. F6 trên `game/tests/previews/canto_world_review.tscn` dùng để xem map khi không chạy Java.
 
 Kiểm thử chạy `scripts/ci/validate_canto_campaign.py <package> --output <build-output> --render` để xác nhận T01–T15, ba tutorial, bốn hợp đồng kết thúc bằng full extraction và epilogue. Trace kiểm đủ version và fingerprint. Để xem chuyển pha, chạy thêm `validate_canto_bosses.py` với `--world-review --render`.
 

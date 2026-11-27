@@ -4,10 +4,10 @@ extends Node2D
 
 const FIRST_ZONE := "z0_cliff_outcrop"
 const OPENING_BEATS := [
-	"Đi tới kiếm gỉ và nhấn E.",
-	"Đến vũng nước và nhấn E để nhìn xuống.",
-	"Ra mỏm nhìn biển phía nam.",
-	"Theo yên đá về phía cửa đông để vào sân phế tích.",
+	"Tới kiếm và giáp dưới dấu chỉ đường, rồi nhấn E.",
+	"Tới vũng nước dưới dấu chỉ đường, rồi nhấn E.",
+	"Đi tới mỏm nhìn biển phía nam.",
+	"Cổng đã mở. Theo lối đá phía đông sang sân phế tích.",
 ]
 const CONTRACTS := [
 	["canto1:root_mother", ["canto1:dlg_first_morning", "canto1:dlg_ruins_entry", "canto1:dlg_lamp_keepers"]],
@@ -18,6 +18,7 @@ const CONTRACTS := [
 ]
 const STORY_FONT := preload("res://assets/fonts/body_12.tres")
 const SPEED := 100.0
+const INTERACT_RANGE := 34.0
 const VIEW := Vector2(640, 360)
 const FOOTPRINT := [Vector2(-6, 0), Vector2(6, 0), Vector2(0, -4), Vector2(0, 4)]
 
@@ -29,6 +30,7 @@ var map: CantoMap
 var facing := Vector2.DOWN
 var opening: PrologueTriggers
 var gear: Node2D
+var objective: Label
 var guild_sign: Label
 var encounter_rows := {}
 
@@ -100,6 +102,9 @@ func _physics_process(delta: float) -> void:
 	if exit_name.is_empty():
 		return
 	if (campaign or map.data["zone"] == "Z0") and not map.exit_open(exit_name, opening.flags):
+		if map.data["zone"] == "Z0":
+			_caption()
+			caption.text += "\nCổng đang khóa. Hãy làm bước được đánh dấu."
 		return
 	var door: Dictionary = map.data["exits"][exit_name]
 	var destination: String = door["to"]
@@ -111,14 +116,18 @@ func _physics_process(delta: float) -> void:
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if not is_instance_valid(map) or story_busy or not event is InputEventKey:
+	if not is_instance_valid(map) or not event is InputEventKey:
 		return
 	if event.physical_keycode != KEY_E or not event.pressed or event.echo:
+		return
+	if story_busy:
+		if is_instance_valid(message_panel) and message_panel.visible and not name_input.visible:
+			story_next.emit()
 		return
 	if not campaign and map.data["zone"] != "Z0":
 		return
 	for target: String in map.data["anchors"]:
-		if avatar.position.distance_to(map.anchor_position(target)) <= 25.0:
+		if avatar.position.distance_to(map.anchor_position(target)) <= INTERACT_RANGE:
 			if campaign:
 				_collect(target)
 			if _handle_opening("interact", target):
@@ -148,6 +157,11 @@ func _update_story_map() -> void:
 		gear.visible = not opening.flags.has("FLAG_GEAR")
 	if is_instance_valid(guild_sign):
 		guild_sign.text = guild_name
+	if is_instance_valid(objective):
+		var target := _opening_target()
+		var at := map.anchor_position(target) if target != "east" else map.arrival_position("east")
+		objective.position = at + Vector2(-7, -34)
+		objective.text = "E" if target in ["sword", "puddle"] else "▼"
 	_caption()
 
 
@@ -324,6 +338,7 @@ func _build_story_panel() -> void:
 
 func _message(line: String) -> void:
 	message_text.text = line
+	story_button.text = tr("ui.title.continue") + ("" if name_input.visible else " · E")
 	message_panel.show()
 	story_button.grab_focus()
 	await story_next
@@ -386,6 +401,7 @@ func _show_zone(zone: String, entry := "") -> void:
 	camera.reset_smoothing()
 	_pose_avatar(true)
 	gear = null
+	objective = null
 	guild_sign = null
 	if zone == "z4_poor_quarter" and campaign:
 		guild_sign = Label.new()
@@ -397,15 +413,33 @@ func _show_zone(zone: String, entry := "") -> void:
 	if zone == FIRST_ZONE:
 		gear = Node2D.new()
 		gear.position = map.anchor_position("sword")
-		for item: String in ["canto1:rusted_sword", "canto1:holed_plate"]:
+		for item: String in ["rusted_sword", "holed_plate"]:
 			var icon := Sprite2D.new()
-			icon.texture = PlaceholderArt.item_icon(item)
-			icon.position.x = -10 if gear.get_child_count() == 0 else 10
-			icon.scale = Vector2.ONE * 0.55
+			icon.texture = CantoMap.module_texture("items", item)
+			if icon.texture == null:
+				icon.texture = PlaceholderArt.item_icon("canto1:" + item)
+			icon.position.x = -13 if gear.get_child_count() == 0 else 13
 			gear.add_child(icon)
+		objective = Label.new()
+		objective.add_theme_font_override("font", STORY_FONT)
+		objective.add_theme_color_override("font_color", Color("#c6e6e2"))
+		objective.add_theme_color_override("font_outline_color", Color("#060707"))
+		objective.add_theme_constant_override("outline_size", 4)
+		objective.add_theme_font_size_override("font_size", 16)
+		objective.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		objective.z_index = 3
+		map.add_child(objective)
 		gear.visible = not opening.flags.has("FLAG_GEAR")
 		map.add_child(gear)
 	_update_story_map()
+
+
+func _opening_target() -> String:
+	if not opening.flags.has("FLAG_GEAR"):
+		return "sword"
+	if not opening.flags.has("FLAG_JOURNAL"):
+		return "puddle"
+	return "east" if opening.flags.has("FLAG_SEA_SEEN") else "sea_edge"
 
 
 func _caption() -> void:

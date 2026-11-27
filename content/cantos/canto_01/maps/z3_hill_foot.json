@@ -155,5 +155,13 @@
    ]
   }
  ],
- "art": "z3_hill_foot.png"
+ "decor": [
+  {
+   "asset": "hill_enclosure",
+   "cell": [
+    11,
+    5
+   ]
+  }
+ ]
 }

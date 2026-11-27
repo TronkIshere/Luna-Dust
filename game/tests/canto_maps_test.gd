@@ -56,16 +56,12 @@ func _check_zone(file: String, map: CantoMap) -> void:
 	check(map.tile == PlaceholderArt.tile_size(kit) and map.tiles.tile_set.tile_size == map.tile and map.tile != Vector2i.ZERO,
 		"%s takes its tile size from the %s sheet JSON" % [file, kit])
 	check(map.world_size() == Vector2(ZONES[file][0] * map.tile), "%s world size is cells x tile size" % file)
+	check(map.tiles.tile_set.has_source(1), "%s loads the modular terrain atlas" % file)
 	var cells := map.tiles.get_used_cells()
-	var layered_cells := 0
-	if map.backdrop.texture != null:
-		for row: String in map.data["rows"]:
-			layered_cells += row.length() - row.count("+")
-		check(map.backdrop.texture.get_size() == map.world_size(), "%s backdrop is aligned at world pixel scale" % file)
-	check(cells.size() + layered_cells == ZONES[file][0].x * ZONES[file][0].y and cells.all(func(c: Vector2i) -> bool:
-		return map.tiles.get_cell_atlas_coords(c) != Vector2i(-1, -1)), "%s paints the authored tile and art layers" % file)
+	check(cells.size() == ZONES[file][0].x * ZONES[file][0].y and cells.all(func(c: Vector2i) -> bool:
+		return map.tiles.get_cell_atlas_coords(c) != Vector2i(-1, -1)), "%s paints every tile from modular atlases" % file)
 	check(map.tiles.material == null and map.props.get_children().all(func(n: Node) -> bool:
-		return (n as Sprite2D).material == null and (n as Sprite2D).texture != null), "%s uses default materials and real art (D-53)" % file)
+		return (n as Sprite2D).visible and (n as Sprite2D).material == null and (n as Sprite2D).texture != null), "%s uses default materials and real art (D-53)" % file)
 	var reach := _reachable(map, map.data["spawn"])
 	var bounds := Rect2i(Vector2i.ZERO, ZONES[file][0])
 	var ids := {}
@@ -166,11 +162,10 @@ func _check_sanctuary() -> void:
 		"two lantern posts frame the gate")
 	check(not town.exit_open("south", {}) and town.exit_open("south", {"FLAG_GUILD_NAMED": true}), "the hunt opens once the guild is named")
 	var hall: CantoMap = maps["canto1:z5_guild_hall"]
-	var fire: Sprite2D = hall.props.get_children().filter(func(n: Node) -> bool: return n is Sprite2D and n.texture is AtlasTexture \
-		and (n.texture as AtlasTexture).atlas.resource_path.ends_with("fireplace.png"))[0]
-	var cold := (fire.texture as AtlasTexture).region
+	var fire := hall.props.get_node("fireplace") as Sprite2D
+	var cold := fire.texture
 	hall.apply_flags({"FLAG_FIRE_LIT": true})
-	check((fire.texture as AtlasTexture).region != cold, "the hall fireplace changes state when FLAG_FIRE_LIT is set")
+	check(fire.texture != cold, "the hall fireplace changes state when FLAG_FIRE_LIT is set")
 
 
 func _check_story(story: Dictionary) -> void:
@@ -237,26 +232,58 @@ func _check_review_slice() -> void:
 	key.physical_keycode = KEY_E
 	key.pressed = true
 	check(opening.fired.size() == 1 and opening.flags.has("FLAG_WOKE"), "review wakes at T01")
-	avatar.position = map.anchor_position("puddle")
+	_walk_review(review, map.anchor_position("puddle"))
 	review._unhandled_key_input(key)
 	check(opening.fired.size() == 1, "review cannot inspect water before collecting gear")
-	avatar.position = map.anchor_position("sword")
+	_walk_review(review, map.anchor_position("sword"))
 	review._unhandled_key_input(key)
 	check(opening.flags.has("FLAG_GEAR") and not review.gear.visible, "E at the sword records T02")
-	avatar.position = map.anchor_position("puddle")
+	_walk_review(review, map.anchor_position("puddle"))
 	review._unhandled_key_input(key)
 	check(opening.flags.has("FLAG_JOURNAL") and not map.exit_open("east", opening.flags), "T03 keeps the east exit closed")
-	avatar.position = map.anchor_position("sea_edge")
+	_walk_review(review, map.anchor_position("sea_edge"))
 	review._physics_process(0.0)
 	check(opening.flags.has("FLAG_SEA_SEEN") and map.exit_open("east", opening.flags), "the overlook records T04 and opens east")
 	var door: Array = map.data["exits"]["east"]["cell"]
-	avatar.position = map.center(Vector2i(door[0], door[1]))
-	Input.action_press("walk_right")
-	review._physics_process(0.0)
-	Input.action_release("walk_right")
+	_walk_review(review, map.center(Vector2i(door[0], door[1])))
 	check(review.map.data["zone"] == "Z1a" and avatar.position == review.map.arrival_position("west"),
 		"opening slice crosses into the Ruin Court at the inbound socket")
 	review.queue_free()
+
+
+func _walk_review(review: Node2D, target: Vector2) -> void:
+	var map: CantoMap = review.map
+	var start := map.cell_at(review.avatar.position)
+	var end := map.cell_at(target)
+	var seen := {start: start}
+	var pending: Array[Vector2i] = [start]
+	var actions := {Vector2i.RIGHT: "walk_right", Vector2i.LEFT: "walk_left",
+		Vector2i.UP: "walk_up", Vector2i.DOWN: "walk_down"}
+	while not pending.is_empty() and not seen.has(end):
+		var at: Vector2i = pending.pop_front()
+		for direction: Vector2i in actions:
+			var cell := at + direction
+			if map.walkable_cell(cell) and not seen.has(cell):
+				seen[cell] = at
+				pending.append(cell)
+	check(seen.has(end), "opening route reaches %s" % target)
+	if not seen.has(end):
+		return
+	var trail: Array[Vector2i] = []
+	var cell := end
+	while cell != start:
+		trail.push_front(cell - seen[cell])
+		cell = seen[cell]
+	for direction: Vector2i in trail:
+		Input.action_press(actions[direction])
+		for step in 8:
+			review._physics_process(0.04)
+			if review.map != map:
+				break
+		Input.action_release(actions[direction])
+		if review.map != map:
+			return
+	check(review.avatar.position.is_equal_approx(target), "player can walk to %s with foot collision" % target)
 
 
 func _open_exits(flags: Dictionary) -> Array:

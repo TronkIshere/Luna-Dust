@@ -6,7 +6,9 @@ extends Node2D
 
 const PACK := "cantos/canto_01/"
 const RISING_DUST := preload("res://src/exploration/rising_dust.gd")
-const ART := "res://assets/art/environment/canto_world/"
+const MODULES := "res://assets/art/environment/canto_modules/"
+const MATERIALS := {"Z0": "slate", "Z1a": "flagstone", "Z1b": "flagstone",
+	"Z1c": "flagstone", "Z2": "earth", "Z3": "earth", "Z4": "cobbles", "Z5": "timber"}
 
 ## The map file to build on ready (for example "z4_poor_quarter"); empty = call build() yourself.
 @export var zone := ""
@@ -14,13 +16,15 @@ const ART := "res://assets/art/environment/canto_world/"
 var data := {}
 var tile := Vector2i.ZERO
 var tiles := TileMapLayer.new()
-var backdrop := Sprite2D.new()
 var props := Node2D.new()
 var anchors := Node2D.new()
 var _walkable: Array = []
+var _ground_source := -1
+var _water_source := -1
+var _wall_source := -1
+var _trail_source := -1
 var _blocked := {}
 var _fissure: Node2D
-var _hearth: Sprite2D
 var _prop_sprites: Array = []  # [Sprite2D, prop entry]
 
 
@@ -49,20 +53,18 @@ func build(map: Variant, legend: Variant) -> Error:
 		return ERR_INVALID_DATA
 	data = map
 	_walkable = legend["walkable"]
-	for child: Node in [backdrop, tiles, props, anchors]:
+	for child: Node in [tiles, props, anchors]:
 		if child.get_parent() == null:
 			add_child(child)
-	backdrop.name = "Backdrop"
-	backdrop.centered = false
-	backdrop.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	backdrop.texture = null
-	var art: String = data.get("art", "")
-	if not art.is_empty() and ResourceLoader.exists(ART + art, "Texture2D"):
-		backdrop.texture = load(ART + art)
 	tiles.name = "Tiles"
 	props.name = "Props"
 	anchors.name = "Anchors"
 	tiles.tile_set = PlaceholderArt.kit_tiles(map["kit"])
+	var material: String = MATERIALS.get(data["zone"], "slate")
+	_ground_source = _add_material(material)
+	_wall_source = _add_material("stone_wall" if material in ["flagstone", "cobbles"] else "slate_dark")
+	_trail_source = _add_material(material + "_trail")
+	_water_source = _add_material("water")
 	_paint(legend["tiles"])
 	_place_props()
 	for child: Node in anchors.get_children():
@@ -73,18 +75,10 @@ func build(map: Variant, legend: Variant) -> Error:
 		marker.position = center(_cell(map["anchors"][name]))
 		anchors.add_child(marker)
 	_fissure = null
-	_hearth = null
-	if data["zone"] == "Z0" and backdrop.texture != null:
+	if data["zone"] == "Z0":
 		_fissure = RISING_DUST.new()
 		_fissure.position = anchor_position("sea_edge") + Vector2(-15, 55)
 		anchors.add_child(_fissure)
-	if data["zone"] == "Z5" and backdrop.texture != null:
-		_hearth = Sprite2D.new()
-		_hearth.texture = preload("res://assets/art/environment/light/dust_glow.png")
-		_hearth.scale = Vector2.ONE * 0.25
-		_hearth.position = anchor_position("fireplace") + Vector2(0, -77)
-		_hearth.hide()
-		anchors.add_child(_hearth)
 	return OK
 
 
@@ -166,14 +160,12 @@ func exit_open(name: String, flags: Dictionary) -> bool:
 func apply_flags(flags: Dictionary) -> void:
 	if is_instance_valid(_fissure):
 		_fissure.set("settled", flags.has("FLAG_TIDEWARDEN_DOWN"))
-	if is_instance_valid(_hearth):
-		_hearth.visible = flags.has("FLAG_FIRE_LIT")
 	for pair: Array in _prop_sprites:
 		var state: String = pair[1].get("state", "intact")
 		for flag: String in pair[1].get("on_flag", {}):
 			if flags.has(flag):
 				state = pair[1]["on_flag"][flag]
-		(pair[0] as Sprite2D).texture = PlaceholderArt.prop_texture(pair[1]["prop"], state)
+		(pair[0] as Sprite2D).texture = _prop_texture(pair[1]["prop"], state)
 
 
 func _paint(legend: Dictionary) -> void:
@@ -183,7 +175,20 @@ func _paint(legend: Dictionary) -> void:
 	for y in range(rows.size()):
 		for x in range(rows[y].length()):
 			var name: String = legend[(rows[y] as String)[x]]
-			if backdrop.texture != null and name != "door":
+			var source := -1
+			match name:
+				"edge": source = _water_source
+				"wall", "pillar_base": source = _wall_source
+				"door":
+					if data["zone"] == "Z0":
+						source = _ground_source
+				_:
+					if name.begins_with("floor"):
+						source = _trail_source if name == "floor_detail_2" and _trail_source >= 0 else _ground_source
+			if source >= 0:
+				var atlas := tiles.tile_set.get_source(source) as TileSetAtlasSource
+				var period := atlas.get_atlas_grid_size()
+				tiles.set_cell(Vector2i(x, y), source, Vector2i(x % period.x, y % period.y))
 				continue
 			if name == "floor":
 				name = "floor_%d" % ((x * 7 + y * 3) % 4)
@@ -191,6 +196,33 @@ func _paint(legend: Dictionary) -> void:
 				var below := (rows[y + 1] as String)[x] if y + 1 < rows.size() else "#"
 				name = "wall_face_%d" % (x % 3) if below in _walkable else "wall_top"
 			tiles.set_cell(Vector2i(x, y), 0, PlaceholderArt.kit_cell(kit, "%s_%s" % [kit, name]))
+
+
+func _add_material(material: String) -> int:
+	var texture := module_texture("terrain", material)
+	if texture == null:
+		return -1
+	var atlas := TileSetAtlasSource.new()
+	atlas.texture = texture
+	atlas.texture_region_size = tile
+	var count := atlas.get_atlas_grid_size()
+	for y in range(count.y):
+		for x in range(count.x):
+			atlas.create_tile(Vector2i(x, y))
+	return tiles.tile_set.add_source(atlas)
+
+
+static func module_texture(category: String, key: String) -> Texture2D:
+	var path := MODULES.path_join(category).path_join(key + ".png")
+	return load(path) if ResourceLoader.exists(path, "Texture2D") else null
+
+
+func _prop_texture(prop: String, state: String) -> Texture2D:
+	var key := prop if state == "intact" else prop + "_" + state
+	if prop == "fireplace" and state != "intact":
+		key = "fireplace_lit"
+	var replacement := module_texture("props", key)
+	return replacement if replacement != null else PlaceholderArt.prop_texture(prop, state)
 
 
 func _place_props() -> void:
@@ -206,19 +238,32 @@ func _place_props() -> void:
 		props.add_child(overlay)
 	for entry: Dictionary in data.get("props", []):
 		var sprite := Sprite2D.new()
-		sprite.texture = PlaceholderArt.prop_texture(entry["prop"], entry.get("state", "intact"))
+		var state: String = entry.get("state", "intact")
+		var original := PlaceholderArt.prop_texture(entry["prop"], state)
+		sprite.texture = _prop_texture(entry["prop"], state)
 		var cell := _cell(entry["cell"])
-		# footprint in whole tiles; the sheet's outline pixels round away
-		var cells := Vector2i(roundi(sprite.texture.get_width() / float(tile.x)), roundi(sprite.texture.get_height() / float(tile.y)))
-		sprite.position = Vector2(cell * tile) + Vector2(cells * tile) / 2.0
-		# Keep the furniture footprint even where the painted plate supplies its art.
-		sprite.visible = backdrop.texture == null or entry.get("show_over_art", false)
-		props.add_child(sprite)
+		var cells := Vector2i((Vector2(original.get_size()) / Vector2(tile)).round())
+		sprite.position = center(_cell(data["anchors"][entry["anchor"]])) if entry.has("anchor") \
+			else Vector2(cell * tile) + Vector2(cells * tile) / 2.0
+		sprite.name = entry["prop"]
+		if not entry.get("walk", false):
+			sprite.offset.y = minf(0.0, (original.get_height() - sprite.texture.get_height()) / 2.0)
+		props.add_child(sprite, true)
 		_prop_sprites.append([sprite, entry])
 		if not entry.get("walk", false):
 			for dy in range(cells.y):
 				for dx in range(cells.x):
 					_blocked[cell + Vector2i(dx, dy)] = true
+
+	for entry: Dictionary in data.get("decor", []):
+		var texture := module_texture("structures", entry["asset"])
+		if texture == null:
+			continue
+		var piece := Sprite2D.new()
+		piece.texture = texture
+		piece.position = center(_cell(entry["cell"]))
+		piece.offset.y = -texture.get_height() / 2.0 if entry.get("floor_contact", true) else 0.0
+		props.add_child(piece)
 
 
 static func _cell(value: Array) -> Vector2i:
