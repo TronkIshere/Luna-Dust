@@ -168,6 +168,8 @@ def godot_step():
     if not godot_command(command + ['--script', 'res://tests/expedition_presentation_test.gd', '--',
                                     wire_tests[0], wire_tests[-1]]):
         return False
+    if not godot_command(command + ['--script', 'res://tests/scene_lighting_test.gd', '--', wire_tests[0]]):
+        return False
     if '--godot-only' not in sys.argv[1:]:
         cases = str(Path(ROOT) / 'build' / 'canto-boss-art-wire.json')
         if not godot_command(command + ['--script', 'res://tests/canto_boss_art_wire_test.gd', '--', cases, str(SCHEMAS[2])]):
