@@ -1,9 +1,7 @@
-# Luna Dust Art Bible (Canto I)
+# Luna Dust Art Bible v2 (Canto I)
 
-> - **Issue:** #292 `P6-ART-00`. Every Canto I asset follows this page. Mass production (#107, #293–#298) starts from it.
-> - **Status:** written by Claude under the owner's delegation (2026-11-26, D-45). Owner creative review batched at #116.
-> - **Sources, in order:** [CANTO_I_PRODUCTION_SPEC.md](CANTO_I_PRODUCTION_SPEC.md) §4–§5 (D-43, D-44, D-46, D-47) → the Lore Bible annexes XIII-A, XIII-I and XIII-J ([LORE_BIBLE_CANTO_I.md](canon/LORE_BIBLE_CANTO_I.md)) → [ART_PIPELINE.md](ART_PIPELINE.md). Character and enemy cards live in [CANTO_I_PLAN.md](canon/CANTO_I_PLAN.md) §5–§6.
-> - **Distinctiveness (D-44):** this page, every card and every prompt describe qualities only and never name another game.
+The working production spec for Phase 6.5 [#326](https://github.com/TronkIshere/Luna-Dust/issues/326). Use the [Canto I production spec](CANTO_I_PRODUCTION_SPEC.md), [Canto I canon](canon/CANTO_I_PLAN.md), [Lore Bible](canon/LORE_BIBLE_CANTO_I.md) and the approved references linked below. Sections 9–13 document the Phase 6 comparison baseline. The Phase 6.5 rules in sections 1–8 supersede its art treatments and shared poses.
+
 
 ## 1. Palette
 
@@ -44,56 +42,103 @@ The **Luna Dust palette** is Lore XIII-A plus the XIII-I environment ramps, plus
 | Exploration sprites | 32×48 cell, feet on the bottom row, 4 directions; idle 1–2, walk 4 per direction, interact 2 |
 | Combat sprites | 144–160 px tall, 64–96 px wide, pivot at the feet; bosses 2 ranks, up to 208 px |
 | Combat stage | Side view, 640×272 above the 88 px decision bar; ranks 72 px apart |
-| **World tier** | 1 art pixel = 1 world pixel. Every exploration and combat sprite, tile, prop and backdrop. |
+| **World tier** | 1 art pixel = 1 world pixel by default. Higher-resolution art uses the same world grid, foot anchors and collider footprints. |
 | **Detail tier** | 2× density (1 art pixel = ½ world pixel) for the logo, key art, title and loading illustrations and expression portraits, on a native-resolution layer. One piece never mixes tiers. **Phase 6.5 (D-52):** icons are authored at 2×, and any other asset may be when 1× loses detail; it is shown at its world size on the detail layer. The density table is [P6.5 plan §6b](planning/phases/P6_5_REFACTOR_ASSETS.md#6b-density-d-52). |
+| **Manifest density** | An optional positive integer in an asset row. The raster cell is in art pixels. Divide its width and height by density to get the logical cell for its density tier. Legacy rows without a density use 1. Creature silhouette scale and bespoke SpriteFrames placement are applied by the presenter separately. |
 | **1080p presentation** (D-49) | At 1080p a 2× art pixel is 1.5 screen pixels. Nearest scaling makes it 1 or 2 px wide (measured, §9.4). The detail layer therefore scales up ×3 with nearest and down ÷2 with a box filter (sharp-bilinear). 720p, 1440p and 4K stay pure nearest. |
 
 ## 3. Silhouette, proportion and light
 
-- **Silhouette first.** Each character and enemy has a three-word silhouette that still reads when the figure is filled black. Classes never share one:
+### 3.1 Gothic comic pixel art
 
-| Who | Silhouette |
+Use the [approved Knight and Awakened comparisons](../art/ref/characters/README.md) for proportion, weight, pixel clustering and equipment continuity.
+
+- Aim for 5–6 heads in standing combat designs, with pose-dependent foreshortening. Work from the approved silhouettes when matching the two lead characters. Shorten the neck and use hands, boots and weapons about 1.3–1.6× real proportions where that improves recognition. Weight sits over a planted foot or knee.
+- Block figures into angular masses with hard shadows and 3–4 values per material. Place sparse diagonal pixel hatching in shadow as clustered marks within those values. Give metal one or two crisp edge glints. Keep the established colour limits and binary alpha.
+- Keep outlines near-black, usually one world pixel and locally two on the weight-bearing edge or overlap. Use interior lines to split important planes. Let cloth folds, scuffs and stitching serve the silhouette at the actual camera size.
+- Use muted charcoal, slate, cold olive and wool or worn leather neutrals. Reserve brighter chroma for the character accent from its card and for intentional light sources. Match map and combat equipment, handedness, colours and species.
+- The Knight has a fully closed visor in shadow. For other humans, use hair, cloth or the brow plane to obscure eyes when the design permits. Show tension in shoulders, grip and stance. Creature eyes may serve as a small focal light when the reference supports it.
+
+### 3.2 Camera and ground plane
+
+| View | Framing and placement | Reference |
+|---|---|---|
+| Exploration | Close three-quarter top-down and orthographic. Keep the horizon out of the walkable view. Show the tops of walls and front faces in a common direction. Sort feet and prop footprints on the same floor plane. Front walls and objects occlude the figure by depth. | [Approved Ruins composition and collider rules](../art/ref/environment/ruins-review/README.md) |
+| Combat | Turn-based side view with the fighter turned three-quarter toward the opponent. Keep one level floor line through the foot anchors and put any vanishing point in the far plane. Near-floor seams and foreshortening reinforce depth. Keep foreground props outside the rank silhouettes. | [Approved Ruins stage](../art/ref/environment/ruins-review/assets/moonwatch-temple/combat/composite.png) |
+| Scale | Ordinary foes read at class silhouette scale. The boss's dominant silhouette extent is 1.25× the class on the map and 2× in combat. These are display ratios at the same foot anchor. Ruins Hall's approved class presentation uses 1.2×. | [Character scale chart](../art/ref/characters/scale-comparison.png) · [Boss scale in the presenter](../game/src/presentation/character_art.gd) |
+
+### 3.3 Lighting by scene
+
+Draw each diffuse asset in neutral form lighting, with separate material shapes, form shadows and emissive pixels. Per D-53, Godot supplies the source direction, cast shadows, rim highlights, glow and scene tint. Derive normals and occluders from the source. The Awakened has no cast shadow. UI and icons use a fixed upper-left graphic light. Judge exposure under the same scene conditions used for both fighters.
+
+| Scene family | Runtime source, shadow and depth | Reference |
+|---|---|---|
+| Cliff and coastal prologue | A cold source above the open sea-facing sky separates the ridge. Recessed stone falls into shadow and the water stays behind the traversable ledge. | [Cliff baseline](planning/phases/evidence/P6_ART01_room_cliff_a.png) |
+| Ancient Ruins and its stages | Cold rim from openings above, warm local lamp where present. Pillars interrupt the light on the floor. Hall clouds and stars are behind the ruined roof. Keep their motion outside enclosed rooms. | [Ruins map layers](../art/ref/environment/ruins-review/assets/collapsed-corridor/map/composite.png) · [Ossuary combat](../art/ref/environment/ruins-review/assets/ossuary-well/combat/composite.png) |
+| Tidecaves and its stages | Teal crystal and Dust sources near the water and seams, plus an isolated warm lamp if placed. Rock shelves occlude the light and keep cast shadows on the floor. Keep pale armour edges and approved creature eyes readable across the ambient bands. | [Tidecaves baseline](planning/phases/evidence/P6_ART01_room_tidecaves_a.png) · [Tide-Eye stage geometry](../game/assets/art/backdrops/boss_tide_matriarch.png) |
+| Sanctuary and guild hall | Diffuse sky outdoors, warm hearth or lamps indoors. Tables, posts and counters cast from their feet. Avoid high contrast at player interaction labels or exits. | [Sanctuary baseline](planning/phases/evidence/P6_ART01_room_sanctuary_a.png) |
+| Title and loading | Title layers separate sky, Aeloria, cliffs and sea. Vial art uses the UI key light. The tilted glass has an upright gravitational drop inside and a level pile that grows at the low end with real progress. Reduced motion shows the fill without moving grains. | [Title baseline](planning/phases/evidence/P6_ART07_title_screen.png) · [Loading baseline](planning/phases/evidence/P6_ART07_loading_ruins.png) |
+
+Propagation sketches for the three main lights. Use the same light for the character and whatever is behind it.
+
+~~~mermaid
+flowchart LR
+    Sky[Cold opening] --> Edge[Upper edges]
+    Sky --> Wall[Wall occluder]
+    Wall --> Floor[Floor shadow]
+    Lamp[Warm lamp] --> Near[Short pool on actor and floor]
+    Crystal[Teal crystal] --> Stone[Nearby stone and creature edges]
+~~~
+
+## 4. Character cards
+
+Use the [Canto I cards and roster](canon/CANTO_I_PLAN.md#5-character-cards) for lore, costume details, materials, gear and action identity. The Phase 6.5 visual notes here apply to face, shape and stance. Required expression poses for named characters and recruits are steady, pain, exhausted, determined, afraid and dying. Use head angle, grip and body weight for covered faces. For safe townsfolk, extra expressions may be authored as reference poses and stay outside the gameplay state machine. Monsters use that role's tells, hit, stagger, dying and collapse, with both phase silhouettes for bosses. Do not add new biographies or change species.
+
+| Character card | Canto I role and Phase 6.5 shape or pose |
 |---|---|
-| Knight | square shield, longsword, plumeless helm |
-| Rogue | hooded, crouched, twin knives |
-| Barber-Surgeon | long apron, hunched, bone saw |
-| Dustreader | tall robe, raised lens, thin arm |
-| Priestess | veiled, straight-backed, rod upright |
-| The Awakened | broken pauldron, sword-hugging, shadowless |
-| Julian | soot-stained plate, broken sword, heavy shield |
-| Alice | stained white robe, clenched bead fist |
+| [The Awakened](canon/CANTO_I_PLAN.md#51-the-awakened-người-tỉnh-dậy) | Observer and guild master. Slouched sword-hugging posture, broken right pauldron catching a small highlight over mail and padded cloth. Eyes in the hair shadow. Sword right, empty vial left. |
+| [Knight](canon/CANTO_I_PLAN.md#52-knight-class) | A recruit who holds the line. Planted boots, compact iron plates, dark cloth under the closed helm, tall left shield and low right-hand sword. The visor stays dark in every pose. |
+| [Rogue](canon/CANTO_I_PLAN.md#53-rogue-class) | A flanking recruit. Tapered low hood, forward knee and split twin-knife silhouette. Separate patched leather, scarf and the right thigh lockpick roll. Hide the eyes under the hood edge as the body lunges. |
+| [Barber-Surgeon](canon/CANTO_I_PLAN.md#54-barber-surgeon-class) | The party's battlefield surgeon. Bent shoulders and long stained apron over rolled sleeves, a saw held low to the right and an open left hand. Keep the bandolier clear of the silhouette of the saw. |
+| [Dustreader](canon/CANTO_I_PLAN.md#55-dustreader-class) | A recruit who reads Dust. Narrow pilgrim robe and wrapped hands, left lens raised well clear of the face, right palm drawn inward. Keep the strongest teal on the active lens. |
+| [Priestess](canon/CANTO_I_PLAN.md#56-priestess-class) | The robed support recruit. Use the approved Priestess proportions as the comparison for the other classes. Veil shade, bone-linen planes, dark stole, left beads and vertical right rod. Keep the stance distinct from Alice. |
+| [Julian](canon/CANTO_I_PLAN.md#57-julian-story-npc-guest) | Alice's hired mercenary. Uneven soot-stained plate with heavy left pauldron and round shield carried low. Broken right blade is held close. Keep his lowered gaze and absence of faction colours. |
+| [Alice](canon/CANTO_I_PLAN.md#58-alice-story-npc-guest) | A priestess and story guest. Travel-worn linen and stole, hair tied back, ruined hems, left fist clenched over beads, right rod lowered. Her planted rear foot and uncovered head distinguish her from the class. |
+| [Dust merchant](canon/CANTO_I_PLAN.md#59-the-dust-merchant-story-npc) | Coastal supplier. Stooped long coat of leather, wool scarf and hat, left lantern pole, right ledger tucked against the arm. Keep the brightest accents on the vials. |
 
-  Enemy and boss silhouettes are in [CANTO_I_PLAN.md](canon/CANTO_I_PLAN.md) §6.
-- **Head heights:** combat 6–7 heads, exploration 3 heads (Lore XIII-J §3).
-- **Light direction for the whole game: upper left.** Lit edges face up-left, shadows fall down-right, cast shadows are drawn down-right. The light tones of a room (four per area) are Godot overlays, never redrawn art. The Awakened never casts a shadow.
-- **Phase 6.5 (D-53): lighting is the game's job.** Everything the game lights (characters, enemies, props, tiles, backdrops, VFX) is drawn **neutral-lit**: form and material shading from soft ambient only, no light from a scene source, no baked cast shadow, rim light, glow halo or scene tint. The dynamic lighting (#328) adds light, glow, cast shadows, rim and ambient at runtime; normal maps and occluders are derived from the sprites by tools, never drawn or generated; emissive parts (eyes, crystals, flames, Luna Dust) are drawn in their palette colours and become light sources from palette keys. The upper-left rule above stays only for UI and icons, which no runtime light reaches. The Awakened's missing shadow is a runtime rule (no occluder).
-- **Wear:** cloth is torn and stained, plate is dented, nothing is new (Lore XIII-J §1). Marks need a cause you could name: a seam, a drip under a ledge, a crack from a corner. No filler speckle.
+**Recruits.** Inherit bio/role, costume layers, materials, equipment, identity accent and expressions from the parent class. Rig, shoulder/hip placement and pose are specified per variant and checked as a black silhouette. These are visual briefs for review, with no additional lore.
 
-## 4. Character card format
+| Class | Recruit 1 | Recruit 2 |
+|---|---|---|
+| Knight | Narrow torso with shield arm tucked in and weight forward behind the tall shield | Stouter stance, wider boots and lower shield arm angled outward |
+| Rogue | Thin shoulders over a deep lead knee, rear knife close to the elbow | Compact torso over wide-set feet, open wrist line and deeper shoulder hunch |
+| Barber-Surgeon | Slim apron column leaning forward, saw held level beside a bent elbow | Broad apron plane, wider legs and dropped saw hand under a raised shoulder |
+| Dustreader | Long narrow robe and high lens supported close to the cheek | Shorter, slanted robe silhouette with the lens held outward on the left |
+| Priestess | Tall narrow veil and robe with the rod close to the right shoulder | Wider stance with a low left bead hand and rod slightly forward |
 
-Nothing is drawn before its card is complete (Lore XIII-J §3). The cards are in [CANTO_I_PLAN.md](canon/CANTO_I_PLAN.md) §5.
+**Town cards.** Roles are from the [Canto I roster and beats](canon/CANTO_I_PLAN.md#2-roster-decisions). Use the [Phase 6 lineup](planning/phases/evidence/P6_ART02_characters_npcs.png) for identity. Below are visual briefs for review, with everyday costume details proposed for art.
 
-| Field | How to fill it |
-|---|---|
-| Silhouette | Three words, readable as a black fill |
-| Head heights | Combat 6–7; map 3 |
-| Identity colours | Three palette hexes, each with where it is used |
-| Materials and tones | One material per part, up to four tones from one ramp |
-| Layers (in → out) | Under-layer to outer layer |
-| Accessories (≤ 2) | Each with its side (left or right) |
-| Weapon and pose | Which hand, how it is held, where the blade points at idle |
-| Face | Two features, no more |
-| Dust / Blight marks | Position and colour per tier; Blight is a status overlay, not a sprite tier (D-40) |
-| Forbidden changes | A short list the artist may never change |
+| Character | Role | Build, layers and gesture |
+|---|---|---|
+| Old woman | Poor Quarter resident, beads in hand at B14 | Bent shoulders, wool shawl over a linen dress, heavy hem. Clasped beads give the silhouette a raised elbow and keep the gaze under cloth. |
+| Child | Poor Quarter resident who runs at B14 | Small quick profile, wool tunic over linen and simple boots. One foot already leaving the ground in the turn pose. |
+| Corwin | Guild Hall door-warden and recruiter | Planted broad stance, wool over shirt and a leather waist belt. Hands forward at counter height, brow shaded. |
+| Marta | Low Lantern innkeeper | Wide stance, linen under wool with a cloth apron. One elbow out when resting against the counter. |
+| Sister Ines | Patched Chapel keeper | Long upright layered linen and wool habit with subdued stole. Folded hands low and eyes in veil shade. |
+| Odo | Chandler and supplier | Compact stooped frame, linen with leather work apron. Hold the candle or supply bundle close to the chest. |
+| Pell | Board clerk and contract keeper | Narrow column from cap to wool coat with high shoulders. Use the ledger held at the side and the head-down pose. |
+
+**Enemies and bosses.** Use the 14 individual cards in the [enemy spec](art/specs/enemies.md) joined by `type_id` to the [Canto I bestiary](canon/CANTO_I_PLAN.md#6-enemy-and-boss-visual-cards). They supply per-actor lore, species, materials, map silhouettes, pose lists and phase tells. Approved map and combat colours travel together. Keep the eyes or rim light visible on the darkest backgrounds only as the card calls for. Standard foes and bosses use separate fit rules from section 3.2. Keep each enemy in its own batch.
 
 ## 5. Sprites and animation
 
 | Asset | Rule |
 |---|---|
 | Exploration | 32×48 cells in one sheet: rows down, left, right, up; idle then walk 1–4 per row. Left may be the mirror of right only for symmetric kits (a one-sided shield or sword must be redrawn). |
-| Combat rig | Paper-doll layers (legs and body, torso, near arm, head, shield or off-hand, weapon, effects) that only translate, flip or swap. Never rotate a character layer. About 30–40 drawn frames per rig; in-betweens by code (Lore XIII-J §2). |
+| Combat poses | Give each class and recruit a distinct planted idle, pose keyframes and silhouette. Use the [skill art spec](art/specs/skills.md) for action keys and `CharacterArt` for ID routing. Register poses to the same foot anchor. |
 | Combat frame plan | Idle 2 (two breathing points, 1 px), turn idle 2, melee or spell skill 3, support or defence 2 per kind, hit light 1 and heavy 2, dodge and block 1, each status 1 (overlay), dying 1, death 3 |
 | Enemies | 8–12 frames each; bosses 20–24 with two telegraphed phases (spec §5.3) |
+| Approved lead SpriteFrames | Knight and Awakened use 64×64 map cells with four walk frames per direction across eight directions, and 256×256 combat cells. Foot anchors are (32,58) on map and (128,244) in combat. Keep six Knight and four Awakened skill clips from the approved [reference pack](../art/ref/characters/README.md). |
 | Frame steadiness | Feet stay on the bottom row of the cell; the opaque box moves at most 2–3 px between adjacent frames (validator, §7) |
 | Hit feedback | One frame of `#880808` palette flash; crits `#881818` (XIII-A §4) |
 
@@ -101,12 +146,14 @@ Nothing is drawn before its card is complete (Lore XIII-J §3). The cards are in
 
 - **Tile kits** (32×32): per material 4 floor variants, 2 damaged floors, 1 transition edge; wall face ×3, wall top, inner corner, outer corner, **rounded corner**, door frame, pillar (Lore XIII-J §7). Some rooms run a diagonal passage to break the grid.
 - **Damage overlays:** crack, moss, burn, blood, crystal; 6–8 transparent 32×32 pieces each.
-- **Props:** small (1×1), medium (2×2), large (3×3+). **Each room has exactly one large landmark.**
+- **Props:** small (1×1), medium (2×2), large (3×3+). Export each prop separately with a ground anchor and footprint. Build gates and arches from mounted bases, a wall transition and a distinct foreground lintel. Keep the doorway aperture walkable across both ends. Review overlap and collider footprints against an actor at the gameplay camera scale.
 - **Light masks:** three soft circles (candle, lamp, hearth) and one window shaft; **fog:** two slow half-transparent layers (Godot effects, not painted pixels).
 - **Rooms:** story rooms are fixed maps; ordinary rooms come from chunks. Each room sheet lists size, doors, landmark, medium and small slots, overlay slots, light slots, story traces, light tone and **3 layout variants**.
 - **Combat backdrops** (D-46): side view, 640×272, four layers: far wall, mid props, floor strip, foreground frame. Built from the region kit's materials. The foreground frame never covers a rank slot. 11 drawings, each in 4 light tones by overlay.
 
 ## 7. Toolchain
+
+The [batch inventory and source route](../art/pixellab/README.md) assigns the current manifest to phase work and records the Phase 6 visual gaps. Record tool settings and generation provenance there alongside source files or in the linked source record.
 
 | Step | What |
 |---|---|
@@ -188,6 +235,8 @@ Each GD issue posts a wireframe on its issue before building, and builds to it.
 | Inventory | 4 equipment slots on the left over a character figure; pack grid in the centre; inspect panel on the right: icon at 3×, name with rarity glyph, stats, lore |
 
 ## 9. Style slice (Lore XIII-J §9)
+
+**Phase 6 baseline appendix.** Sections 9–13 preserve the earlier captures, file contracts and comparisons for the refactor.
 
 Built from [art/src/slice/](../art/src/slice) with `python tools/art/build.py`. Captures are in `docs/planning/phases/evidence/` and on #292.
 
