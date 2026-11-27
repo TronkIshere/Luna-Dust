@@ -1834,6 +1834,10 @@
    "w": 100,
    "lines": 1
   },
+  "ui.status.empower": {
+   "w": 100,
+   "lines": 1
+  },
   "ui.status.guard": {
    "w": 100,
    "lines": 1
@@ -1847,6 +1851,10 @@
    "lines": 1
   },
   "ui.status.taunt": {
+   "w": 100,
+   "lines": 1
+  },
+  "ui.status.ward": {
    "w": 100,
    "lines": 1
   },

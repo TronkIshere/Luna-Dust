@@ -10,7 +10,7 @@ import lunadust.rules.StressMind;
 
 /** Optional view metadata, assembled without changing canonical v2 events, state, or action eligibility. */
 final class ExpeditionPresentation {
-    private static final String MOONWATCH = "canto1:moonwatch_beast";
+    static final String MOONWATCH = "canto1:moonwatch_beast";
 
     private ExpeditionPresentation() {}
 
@@ -85,9 +85,8 @@ final class ExpeditionPresentation {
         return moonwatch ? List.of(MOONWATCH + "_defeated") : List.of();
     }
 
-    static boolean defeatedMoonwatch(ExpeditionSessions.Run run) {
-        if (run.route == null || !MOONWATCH.equals(run.route.boss()) || run.snapshot.consequences().victories().isEmpty()) return false;
-        return run.route.features().entrySet().stream().anyMatch(feature -> feature.getValue() instanceof Exploration.Encounter encounter
-                && MOONWATCH.equals(encounter.id()) && run.snapshot.exploration().resolved().contains(feature.getKey()));
+    static boolean defeatedMoonwatch(List<Map<String, Object>> events) {
+        return events.stream().anyMatch(event -> "encounter_resolved".equals(event.get("type"))
+                && MOONWATCH.equals(event.get("encounter_id")) && "victory".equals(event.get("outcome")));
     }
 }

@@ -451,7 +451,10 @@ public final class HostedCoopExpedition {
         Player player = player(account);
         Fight fight = activeFight(account);
         if (fight == null) {
-            var moonwatch = player.sessions().defeatedMoonwatch() || ExpeditionPresentation.defeatedMoonwatch(player.run());
+            var moonwatch = player.sessions().defeatedMoonwatch() || fights.values().stream().anyMatch(previous ->
+                    previous.participants.contains(account)
+                            && ExpeditionPresentation.MOONWATCH.equals(previous.snapshot.battle().encounterId())
+                            && previous.snapshot.battle().outcome() == RankedBattle.Outcome.VICTORY);
             return ExpeditionPresentation.exploration(player.run().snapshot, moonwatch);
         }
         var rules = fight.initiator.run().rules;

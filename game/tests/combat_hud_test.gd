@@ -128,7 +128,7 @@ func _test_status_icons(hud: CombatHud, fixture: Dictionary) -> void:
 	fighter["last_breath"] = false
 	fighter["hp"] = fighter["max_hp"]
 	fighter["statuses"] = []
-	for status: String in ["bleed", "blight", "stun", "mark", "weaken", "blind", "guard", "taunt"]:
+	for status: String in ["bleed", "blight", "stun", "mark", "weaken", "blind", "guard", "taunt", "empower", "ward"]:
 		fighter["statuses"].append({"status_id": status, "remaining": 1})
 	var previous: bool = GameSettings.value("colorblind_icons")
 	GameSettings.set_value("colorblind_icons", false, false)
@@ -147,6 +147,11 @@ func _test_status_icons(hud: CombatHud, fixture: Dictionary) -> void:
 			check(shape != null and shape.atlas.resource_path.ends_with(sheet)
 				and shape.region == Rect2(i * 12, 0, 12, 12),
 				"Status has its approved silhouette in %s at slot %d" % [sheet, i])
+		for i in range(2):
+			var text := hud.party_status.get_child(8 + i).get_node("Text") as Label
+			var glyph: String = ["↑", "□"][i]
+			check(text.text.contains(glyph) and text.get_theme_font("font").has_char(glyph.unicode_at(0)),
+				"Empower and Ward retain distinct supported glyphs with either palette selected")
 	check(target_changes.is_empty(), "Switching the status palette during input lock leaves target selection alone")
 	hud.targets_changed.disconnect(record)
 	hud.set_input_locked(false)

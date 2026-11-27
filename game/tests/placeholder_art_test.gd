@@ -198,7 +198,7 @@ func _pack_grid() -> void:
 			check(hud.present(view) == OK, "The inventory can reopen after reset")
 			_check_rarity_glyphs(hud, slots, title, page)
 		if "canto1:remembering_armour_shard" in page:
-			_check_equipment_and_lore(hud, slots, view, page, actions)
+			await _check_equipment_and_lore(hud, slots, view, page, actions)
 	hud.queue_free()
 
 
@@ -228,13 +228,33 @@ func _check_equipment_and_lore(hud: ExplorationHud, slots: GridContainer, view: 
 	var shard_index := page.find("canto1:remembering_armour_shard")
 	(slots.get_child(shard_index) as Button).pressed.emit()
 	var lore := hud.get_node("%ItemLore") as Label
-	check(lore.text == TranslationServer.translate("canto1:item.remembering_armour_shard.lore"),
-		"The shard uses its original lore without the world flag")
-	equipped["expedition"]["world_flags"] = ["canto1:moonwatch_beast_defeated"]
+	var language := Localization.language()
+	for locale: String in ["en", "vi"]:
+		Localization.set_language(locale, false)
+		await process_frame
+		equipped["expedition"]["world_flags"] = []
+		check(hud.present(equipped) == OK and lore.text == TranslationServer.translate("canto1:item.remembering_armour_shard.lore"),
+			"The shard uses its original lore without the world flag in " + locale)
+		equipped["expedition"]["world_flags"] = ["canto1:moonwatch_beast_defeated"]
+		check(hud.present(equipped) == OK and lore.text == TranslationServer.translate("canto1:item.remembering_armour_shard.lore_dimmed"),
+			"The canonical Moonwatch flag changes the selected shard lore in " + locale)
+	Localization.set_language(language, false)
+	await process_frame
 	var expected_projection := equipped.duplicate(true)
-	check(hud.present(equipped) == OK and lore.text == TranslationServer.translate("canto1:item.remembering_armour_shard.lore_dimmed"),
-		"The verified Moonwatch flag changes the selected shard lore")
 	check(equipped == expected_projection and actions.is_empty(), "Equipment and conditional lore leave the authority untouched")
+	hud.close_item_inspect()
+	equipment["weapon"] = {"id": "12:knight_1:weapon", "template_id": "knight_sword"}
+	equipment["armour"] = {"id": "12:knight_1:armour", "template_id": "core:knight_mail"}
+	check(hud.present(equipped) == OK and not weapon.disabled and not empty_armour.disabled,
+		"Hosted legacy and core-prefixed starter templates can both be inspected")
+	weapon.pressed.emit()
+	check(title.text.ends_with(TranslationServer.translate("canto1:item.knight_longsword.name"))
+		and (hud.get_node("%ItemIcon") as TextureRect).texture != null and hud.close_item_inspect(),
+		"The emitted sword template resolves to authored name and art")
+	empty_armour.pressed.emit()
+	check(title.text.ends_with(TranslationServer.translate("canto1:item.temple_plate.name")) and hud.close_item_inspect()
+		and equipment["armour"]["template_id"] == "core:knight_mail" and actions.is_empty(),
+		"The emitted armour template resolves without rewriting the equipped instance")
 	if failures == before:
 		print("PASS four equipment slots, inspect focus, Moonwatch lore variant and unchanged projection")
 

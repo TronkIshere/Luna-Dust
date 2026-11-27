@@ -632,7 +632,7 @@ final class ExpeditionSessions {
         if (run == null || run.revision != revision) return Map.of();
         var snapshot = run.snapshot;
         var fight = snapshot.fight();
-        var moonwatch = sessions.values().stream().anyMatch(ExpeditionPresentation::defeatedMoonwatch);
+        var moonwatch = defeatedMoonwatch();
         var data = fight == null ? ExpeditionPresentation.exploration(snapshot, moonwatch)
                 : ExpeditionPresentation.combat(run.rules, fight.engine(), fight.state(), ExpeditionPresentation.company(snapshot),
                         snapshot.minds(), true, projection(run, snapshot).frame() == StressMind.Frame.NORMAL, skill, target);
@@ -640,7 +640,7 @@ final class ExpeditionSessions {
     }
 
     synchronized boolean defeatedMoonwatch() {
-        return sessions.values().stream().anyMatch(ExpeditionPresentation::defeatedMoonwatch);
+        return sessions.values().stream().anyMatch(run -> ExpeditionPresentation.defeatedMoonwatch(run.events));
     }
 
     Map<String, Object> view(Run run, Snapshot snapshot) {

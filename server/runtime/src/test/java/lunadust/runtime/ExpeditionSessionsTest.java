@@ -70,6 +70,13 @@ public final class ExpeditionSessionsTest {
         verifyFracturedCombat(sessions, wire);
         verifyLiveCollapse(sessions, wire);
         verifyOutOfCombatDeathCause(sessions, wire);
+        var patrol = Map.<String, Object>of("type", "encounter_resolved", "encounter_id", "canto1:patrol", "outcome", "victory");
+        var avoided = Map.<String, Object>of("type", "encounter_avoided", "encounter_id", "canto1:moonwatch_beast");
+        var retreat = Map.<String, Object>of("type", "encounter_resolved", "encounter_id", "canto1:moonwatch_beast", "outcome", "retreat");
+        var victory = Map.<String, Object>of("type", "encounter_resolved", "encounter_id", "canto1:moonwatch_beast", "outcome", "victory");
+        require(!ExpeditionPresentation.defeatedMoonwatch(List.of(patrol, avoided, retreat))
+                && ExpeditionPresentation.defeatedMoonwatch(List.of(patrol, victory)),
+                "The lore flag requires a canonical Moonwatch victory rather than another fight or room resolution");
         System.out.println("PASS expedition authority projection, pinned light, pack boundary and deterministic retry");
     }
 

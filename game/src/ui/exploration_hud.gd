@@ -105,6 +105,9 @@ func _ready() -> void:
 	if items is Dictionary and items.get("format") == "canto1-items-v1" and items.get("items") is Array:
 		for item: Dictionary in items["items"]:
 			_item_catalog[item["id"]] = item
+			for legacy: String in item.get("replaces", []):
+				_item_catalog[legacy] = item
+				_item_catalog["core:" + legacy] = item
 	(%CloseInspect as Button).pressed.connect(close_item_inspect)
 	_equipment_member.item_selected.connect(_select_equipment_member)
 	for key: String in EQUIPMENT_SLOTS:
@@ -275,7 +278,7 @@ func _refresh_equipment_slots() -> void:
 		var id := _equipment_item(key)
 		var label := tr(EQUIPMENT_SLOTS[key])
 		slot.text = label
-		slot.icon = PlaceholderArt.item_icon(id)
+		slot.icon = _item_icon(id)
 		slot.disabled = _input_locked or not _item_catalog.has(id)
 		slot.tooltip_text = "%s · %s" % [label, _item_name(id) if not id.is_empty() else tr("ui.explore.empty_slot")]
 		slot.accessibility_name = slot.tooltip_text
@@ -396,7 +399,7 @@ func _show_pack() -> void:
 			button.add_theme_stylebox_override("normal", _selected_style())
 		else:
 			button.remove_theme_stylebox_override("normal")
-		button.icon = null if empty else PlaceholderArt.item_icon(_pack[index].get("template_id", _pack[index]["id"]))
+		button.icon = null if empty else _item_icon(_pack[index].get("template_id", _pack[index]["id"]))
 		button.add_theme_constant_override("icon_max_width", 16)  # keep pack slots their current size
 		if empty:
 			button.text = "–"
@@ -426,6 +429,11 @@ func _item_name(id: String) -> String:
 	return _display(id) if item.is_empty() else tr(item["name"])
 
 
+func _item_icon(id: String) -> Texture2D:
+	var item: Dictionary = _item_catalog.get(id, {})
+	return PlaceholderArt.item_icon(item.get("id", id))
+
+
 func _show_item_inspect(id: String) -> void:
 	var item: Dictionary = _item_catalog.get(id, {})
 	if item.is_empty():
@@ -435,7 +443,7 @@ func _show_item_inspect(id: String) -> void:
 	var title := %ItemName as Label
 	title.text = "%s %s" % [rarity[0], tr(item["name"])]
 	title.add_theme_color_override("font_color", rarity[1])
-	(%ItemIcon as TextureRect).texture = PlaceholderArt.item_icon(id)
+	(%ItemIcon as TextureRect).texture = _item_icon(id)
 	var lore_variant: Dictionary = item.get("lore_variant", {})
 	var lore: String = lore_variant["lore"] if lore_variant.get("flag") in _world_flags else item["lore"]
 	(%ItemLore as Label).text = tr(lore)

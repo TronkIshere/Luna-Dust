@@ -15,11 +15,13 @@ const RANKED_CUES := ["rank_changed", "last_breath_ended", "retreat_resolved", "
 const STATUS_TEXT := {
 	"bleed": "ui.status.bleed", "blight": "ui.status.blight", "stun": "ui.status.stun", "mark": "ui.status.mark",
 	"weaken": "ui.status.weaken", "blind": "ui.status.blind", "guard": "ui.status.guard", "taunt": "ui.status.taunt",
+	"empower": "ui.status.empower", "ward": "ui.status.ward",
 }
 ## The #298 status sheets use this frame order in both palettes.
 const STATUS_ICONS := preload("res://assets/art/frontend/ui/status_icons.png")
 const STATUS_ICONS_CB := preload("res://assets/art/frontend/ui/status_icons_cb.png")
 const STATUS_ICON_ORDER := ["bleed", "blight", "stun", "mark", "weaken", "blind", "guard", "taunt"]
+const STATUS_GLYPHS := {"empower": "↑", "ward": "□"}
 const STATUS_ICON_SIZE := 12
 const STATUS_COLOR_CB := {
 	"bleed": Color("#D9A441"), "blight": Color("#6F7FB8"), "stun": Color("#F0D58A"), "mark": Color("#B5651D"),
@@ -402,7 +404,10 @@ func _sync_status(combatants: Array) -> void:
 				icon.atlas = icons
 				icon.region = Rect2(frame * STATUS_ICON_SIZE, 0, STATUS_ICON_SIZE, STATUS_ICON_SIZE)
 				icon.filter_clip = true
-			_badge(row, unit_id, _status_name(id), colors.get(id, Color.WHITE), detail, icon)
+			var title := _status_name(id)
+			if STATUS_GLYPHS.has(id):
+				title = str(STATUS_GLYPHS[id]) + " " + title
+			_badge(row, unit_id, title, colors.get(id, Color.WHITE), detail, icon)
 
 
 func _badge(row: HFlowContainer, unit_id: String, title: String, tint: Color, detail: String, icon: Texture2D = null) -> void:
