@@ -77,18 +77,19 @@ func _enemies() -> void:
 				and map.has_animation(&"idle") and map.get_frame_texture(&"idle", 0).get_size() == Vector2(32, 48))
 			if material != null:
 				combat_atlases[material.diffuse_texture] = true
-		var walk_ok := map != null and map.get_animation_names().size() == (5 if boss else 1)
-		if boss:
-			for clip: StringName in [&"walk_S", &"walk_E", &"walk_N", &"walk_W"]:
-				walk_ok = walk_ok and map.has_animation(clip) and map.get_frame_count(clip) == 4
-				if walk_ok:
-					walk_ok = map.get_animation_loop(clip) and is_equal_approx(map.get_animation_speed(clip), 5.0)
-					var distinct := {}
-					for frame in range(4):
-						var texture := map.get_frame_texture(clip, frame)
-						walk_ok = walk_ok and texture.get_size() == Vector2(32, 48)
-						distinct[texture.get_image().get_data().hex_encode()] = true
-					walk_ok = walk_ok and distinct.size() == 4
+		var clips := [&"shudder"] if id == "canto1:dust_root" else [&"walk_S", &"walk_E", &"walk_N", &"walk_W"]
+		var walk_ok := map != null and map.get_animation_names().size() == clips.size() + 1
+		for clip: StringName in clips:
+			walk_ok = walk_ok and map.has_animation(clip) and map.get_frame_count(clip) == 4
+			if walk_ok:
+				var speed := map.get_animation_speed(clip)
+				walk_ok = map.get_animation_loop(clip) and (is_equal_approx(speed, 5.0) if boss else speed > 0.0)
+				var distinct := {}
+				for frame in range(4):
+					var texture := map.get_frame_texture(clip, frame)
+					walk_ok = walk_ok and texture.get_size() == Vector2(32, 48)
+					distinct[texture.get_image().get_data().hex_encode()] = true
+				walk_ok = walk_ok and distinct.size() == 4
 		if map != null and map.has_animation(&"idle"):
 			atlases[(map.get_frame_texture(&"idle", 0) as AtlasTexture).atlas] = true
 		check(ok and walk_ok, "%s: approved 32x48 map frames and individual combat atlas at its expected scale" % id)

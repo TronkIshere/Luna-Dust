@@ -203,16 +203,18 @@ def frames_for(unit: str, master: Image.Image):
 
 def sprite_frames(unit, clips, fps, durations):
     total = sum(map(len, clips.values()))
-    lines = [f'[gd_resource type="SpriteFrames" load_steps={total + 3} format=3]', '',
+    lines = [f'[gd_resource type="SpriteFrames" load_steps={total + 4} format=3]', '',
              f'[ext_resource type="Texture2D" path="{RESOURCE}/{unit}_overworld.png" id="1_idle"]',
-             f'[ext_resource type="Texture2D" path="{RESOURCE}/walk/{unit}.png" id="2_walk"]', '']
+             f'[ext_resource type="Texture2D" path="{RESOURCE}/walk/{unit}.png" id="2_walk"]', '',
+             '[sub_resource type="AtlasTexture" id="Idle"]', 'atlas = ExtResource("1_idle")',
+             'region = Rect2(0, 0, 32, 48)', 'filter_clip = true', '']
     for index in range(total):
         x, y = index % 4 * CELL[0], index // 4 * CELL[1]
         lines.extend([f'[sub_resource type="AtlasTexture" id="Frame_{index}"]',
                       'atlas = ExtResource("2_walk")', f'region = Rect2({x}, {y}, 32, 48)',
                       'filter_clip = true', ''])
     lines.extend(['[resource]', 'animations = [{',
-                  '"frames": [{"duration": 1.0, "texture": ExtResource("1_idle")}],',
+                  '"frames": [{"duration": 1.0, "texture": SubResource("Idle")}],',
                   '"loop": true, "name": &"idle", "speed": 1.0'])
     start = 0
     for name, frames in clips.items():
