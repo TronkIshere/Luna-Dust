@@ -24,6 +24,7 @@ func _ready() -> void:
 	GameSettings.apply_all()
 	_audio.place("title")
 	DetailLayer.enter(get_tree())
+	$Detail.scale = DetailLayer.world_scale(TitleBackdrop.ART_DENSITY)
 	$Detail.texture_filter = DetailLayer.filter_for(get_tree())
 	_continue.pressed.connect(_choose.bind("continue"))
 	_new_game.pressed.connect(_choose.bind("new_game"))

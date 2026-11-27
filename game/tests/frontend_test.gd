@@ -22,6 +22,7 @@ func _run() -> void:
 		root.add_child(loc)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SCRATCH))
 	GameSettings.use_file(SCRATCH)
+	Localization.set_language("en", false)
 	await test_title_menu()
 	await test_pause_menu()
 	await test_loading()
@@ -40,6 +41,8 @@ func test_title_menu() -> void:
 	boot.navigation_enabled = false
 	root.add_child(boot)
 	await frames(3)
+	var detail := boot.get_node("Detail") as Node2D
+	check(Vector2(TitleBackdrop.SIZE) * detail.scale == Vector2(640, 360), "Detail title art fits the 640×360 world canvas")
 	for name in ["Continue", "NewGame"]:
 		(boot.get_node("Menu/Choices/" + name) as Button).disabled = false   # enabled by the rules runtime in a real start
 	var chosen: Array[String] = []
@@ -121,6 +124,9 @@ func test_loading() -> void:
 	var done := [false]
 	screen.finished.connect(func(_r: Resource) -> void: done[0] = true)
 	await frames(1)
+	var illustration := screen.find_children("*", "Sprite2D", false, false).front() as Sprite2D
+	check(illustration.texture.get_size() * illustration.scale == Vector2(640, 288),
+		"Detail loading art fits the 640×288 world illustration area")
 	for fraction: float in [0.25, 0.1, 0.6]:
 		screen.report(fraction)
 	check(screen.bar.value == 0.6 and screen.history == [0.25, 0.25, 0.6], "Reported progress is shown as reported, never backwards")

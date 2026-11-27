@@ -208,20 +208,20 @@ Synchronised from the GitHub issue:
 
 - **Status:** IN PROGRESS
 - **Started:** 2026-11-27
-- **Branch:** `codex/326-art-bible-v2`, based on `07d4e23`
-- **PR:** — (review branch)
+- **Branch:** `codex/326-art-bible-v2`, updated to `master` at `b065030`
+- **PR:** Draft review linked to #326.
 - **Last verified commit:** See tip of the review branch.
 - **Merged commit:** —
-- **Work completed:** Verified GitHub's native dependencies #294, #295 and #297 are closed. Consolidated gothic comic pixel direction, the approved lead proportions, camera and depth, D-53 scene lighting, species and equipment continuity, character cards, and the tilted-vial design into Art Bible v2. Recorded the known Phase 6 gaps against baseline captures and assigned one batch to every manifest entry.
-- **Files changed:** `docs/ART_BIBLE.md`, `art/pixellab/README.md`, `art/assets.json`, `scripts/ci/validate_art.py`, `scripts/ci/test_validate_art.py` and this handoff.
+- **Work completed:** Verified GitHub's native dependencies #294, #295 and #297 are closed. Consolidated gothic comic pixel direction, the approved lead proportions, camera and depth, D-53 scene lighting, species and equipment continuity, character cards, and the horizontal loading vial direction into Art Bible v2. Recorded the known Phase 6 gaps against baseline captures and assigned one batch to every manifest entry. Verified the tool limits through the live PixelLab MCP schema and connected the source density rule to title and loading presentation.
+- **Files changed:** `docs/ART_BIBLE.md`, `art/pixellab/README.md`, `art/assets.json`, `scripts/ci/validate_art.py`, `scripts/ci/test_validate_art.py`, the frontend detail presentation and its tests, and this handoff.
 - **Tests run and results:** See the validation section below.
-- **AC status:** AC 4 and AC 6 have local tool evidence, pending acceptance review. AC 1–3 are documented for visual and content review. AC 5 uses published PixelLab MCP documentation. An authenticated inventory from the installed connection was unavailable.
+- **AC status:** AC 4 and AC 6 have local tool evidence, pending acceptance review. AC 1–3 are documented for visual and content review. AC 5 has a live schema audit and D-43 production routes. Its tool evidence did not require an account or a generation request.
 - **Final interfaces and contracts:** `art-manifest-v2` requires one nonempty `batch` per unique path. Optional positive integer `density` defaults to 1. The validator checks that both cell dimensions divide evenly and prints the placeholder count.
-- **Known limitations / remaining work:** Independent art review is pending. Recruit stances and secondary NPC attire are review briefs. PixelLab limits were checked against the published MCP schema, with no authenticated tool run or quota use. The approved lead SpriteFrames use their existing runtime paths and source register.
+- **Known limitations / remaining work:** Independent art review is pending. Recruit stances and secondary NPC attire are review briefs. PixelLab mode and canvas limits came from the configured endpoint's live tool schemas. Account-specific entitlement was outside the schema check. The approved lead SpriteFrames use their existing runtime paths and source register.
 - **Blockers:** No open issue in GitHub's native prerequisite list for #326. #327–#332 remain waiting on this issue and their other prerequisites.
-- **Decisions made during execution:** Flag the 241 runtime paths from the Phase 6 art baseline at `3ba02b1`. The 16 baseline evidence images use their own batch. Density records the existing pixel tier where authored and leaves display scale to the presenter.
-- **Downstream implications:** Use the batch IDs and D-53 lighting rules once each consuming issue is ready. Each replacement can clear its flag once the asset or fallback is replaced or the former path retires.
-- **Next exact action:** Review #326 on its own branch, record independent acceptance and reconcile the remaining tool evidence before merge.
+- **Decisions made during execution:** Flag the 241 runtime paths from the Phase 6 art baseline at `3ba02b1`. The 16 baseline evidence images use their own batch. Density records the source pixel tier. The title and loading art convert source pixels to world pixels through DetailLayer.
+- **Downstream implications:** Use the batch IDs and D-53 lighting rules once each consuming issue is ready. Each replacement can clear its flag once the asset or fallback is replaced or the former path retires. After #329 is ready, add map walks for all ten regular enemies and render them in Godot. After #331 is ready, add Guard and Bleed effects on the affected unit for their authoritative remaining turns, capture application through expiry in Godot, and implement the horizontal vial fill.
+- **Next exact action:** Review #326 on its own branch, record independent acceptance and complete the repository merge checks before merge.
 - **Recommended next-session reading list:** The [Art Bible](../../ART_BIBLE.md), [production inventory](../../../art/pixellab/README.md), and the accepted prerequisite handoffs above.
 
 #### Validation
@@ -240,3 +240,4 @@ Synchronised from the GitHub issue:
 | Date | Session summary |
 |---|---|
 | 2026-11-27 | Confirmed all hard prerequisites are closed and prepared Art Bible v2 and the Phase 6 baseline audit on the #326 review branch. |
+| 2026-11-27 | Aligned the branch with current master, audited the live PixelLab schema and verified the detail-layer sizing in the frontend. |
