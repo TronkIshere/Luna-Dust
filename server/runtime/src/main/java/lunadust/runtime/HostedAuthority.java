@@ -23,19 +23,32 @@ public final class HostedAuthority {
     }
 
     private final ExpeditionSessions sessions;
+    private final LocalSettlement settlement;
     private final IntSupplier seeds;
     private WorldModifier worldModifier;  // the World Director activation for this reply; null = the pack's modifier file
 
     public HostedAuthority(Content content, IntSupplier seeds) {
         this.seeds = seeds;
         RankedSessions ranked = new RankedSessions(content.ranked(), content.wire(), seeds, trace -> { });
+        settlement = new LocalSettlement(null);
         sessions = new ExpeditionSessions(content.expedition(), ranked, content.wire(),
-                () -> worldModifier != null ? worldModifier : WorldModifier.load(content.modifier()), seeds, trace -> { }, new LocalSettlement(null));
+                () -> worldModifier != null ? worldModifier : WorldModifier.load(content.modifier()), seeds, trace -> { }, settlement);
     }
 
     /** True while an expedition is running; its content version is pinned until it ends. */
     public boolean hasActiveRun() {
         return sessions.hasActiveRun();
+    }
+
+    public record TradeCompany(TradeInventory inventory, long dust, int packSlots, boolean inExpedition) {}
+
+    public TradeCompany tradeCompany(long account) {
+        return sessions.tradeCompany(account);
+    }
+
+    public void restoreTrade(TradeInventory inventory, long dustDelta) {
+        if (sessions.hasActiveRun()) throw new IllegalStateException("A trade journal entry cannot change a running expedition");
+        settlement.restoreTrade(inventory, dustDelta);
     }
 
     /** Moves the company to another content version between expeditions. Fails while an expedition is active. */

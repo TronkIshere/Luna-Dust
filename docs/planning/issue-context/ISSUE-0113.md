@@ -352,7 +352,7 @@ Synchronised from the GitHub issue:
 
 ### Upstream change notices
 
-—
+- 2026-11-27, [#308](ISSUE-0308.md) adds participant-only Sanctuary trades at `/sanctuary/trades/v1`. At integration, verify that both clients confirm the same revision, each receives the correct inventory and balance, and a sale reconciles to a single balanced ledger transaction. [Two-client evidence](../phases/evidence/P6_BE02_TRADE.md).
 
 ### Session log
 

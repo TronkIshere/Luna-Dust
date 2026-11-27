@@ -113,6 +113,8 @@ final class LocalSettlement {
     private static final class Document {
         final Map<String, Map<String, Object>> receipts = new LinkedHashMap<>();
         Company company = Company.founded();
+        TradeInventory tradedInventory;
+        long tradeDust;
     }
 
     private final Path file;
@@ -134,6 +136,28 @@ final class LocalSettlement {
 
     synchronized long revision() throws IOException {
         return query(document -> document.company.revision);
+    }
+
+    synchronized TradeInventory tradedInventory() {
+        return memory.tradedInventory;
+    }
+
+    record TradeBasis(List<Character> roster, List<Map<String, Object>> receipts, long dust, TradeInventory inventory) {}
+
+    synchronized TradeBasis tradeBasis() {
+        return new TradeBasis(memory.company.roster, List.copyOf(memory.receipts.values()), dust(memory), memory.tradedInventory);
+    }
+
+    synchronized void restoreTrade(TradeInventory inventory, long dustDelta) {
+        if (file != null) throw new IllegalStateException("Trade effects belong to hosted company replay");
+        long nextDust = Math.addExact(dust(memory), dustDelta);
+        if (nextDust < 0) throw new IllegalArgumentException("Trade journal would overdraw the company");
+        long tradeDust = Math.addExact(memory.tradeDust, dustDelta);
+        var company = memory.company;
+        long revision = Math.incrementExact(company.revision);
+        memory.tradedInventory = inventory;
+        memory.tradeDust = tradeDust;
+        memory.company = new Company(company.next, company.spent, revision, company.roster, company.recruited);
     }
 
     synchronized boolean contains(String expedition) throws IOException {
@@ -252,7 +276,7 @@ final class LocalSettlement {
     private static long dust(Document document) {
         long awarded = 0;
         for (var receipt : document.receipts.values()) awarded = Math.addExact(awarded, ((Number) receipt.get("dust_awarded")).longValue());
-        return awarded - document.company.spent;
+        return Math.addExact(awarded - document.company.spent, document.tradeDust);
     }
 
     /** Four free level 1 Wayfarers per Week (#235), each of a random prototype class fixed for that Week and slot. */

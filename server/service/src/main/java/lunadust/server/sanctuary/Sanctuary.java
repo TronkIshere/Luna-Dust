@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import lunadust.server.audit.AuditLog;
 import lunadust.server.web.ApiException;
 import org.springframework.dao.DuplicateKeyException;
@@ -31,6 +32,7 @@ public class Sanctuary {
     static final double POLL_SECONDS = 0.2;
     static final int TIMEOUT_SECONDS = 15;
     private static final String PRESENT = "seen_at > now() - make_interval(secs => " + TIMEOUT_SECONDS + ")";
+    private static final String LIVE = "seen_at > clock_timestamp() - make_interval(secs => " + TIMEOUT_SECONDS + ")";
 
     private final JdbcClient jdbc;
     private final TransactionTemplate tx;
@@ -46,9 +48,10 @@ public class Sanctuary {
     public Map<String, Object> enter(long account) {
         int x = WIDTH / 2 + (int) (account % 7 - 3) * 24;
         jdbc.sql("INSERT INTO sanctuary_presence (account_id, x, y) VALUES (?, ?, ?) ON CONFLICT (account_id) DO UPDATE SET "
-                        + "x = CASE WHEN sanctuary_presence." + PRESENT + " THEN sanctuary_presence.x ELSE EXCLUDED.x END, "
-                        + "y = CASE WHEN sanctuary_presence." + PRESENT + " THEN sanctuary_presence.y ELSE EXCLUDED.y END, "
-                        + "moved_at = now(), seen_at = now()")
+                        + "x = CASE WHEN sanctuary_presence." + LIVE + " THEN sanctuary_presence.x ELSE EXCLUDED.x END, "
+                        + "y = CASE WHEN sanctuary_presence." + LIVE + " THEN sanctuary_presence.y ELSE EXCLUDED.y END, "
+                        + "trade_visit = sanctuary_presence.trade_visit + CASE WHEN sanctuary_presence." + LIVE + " THEN 0 ELSE 1 END, "
+                        + "moved_at = clock_timestamp(), seen_at = clock_timestamp()")
                 .params(account, x, HEIGHT / 2).update();
         return snapshot(account);
     }
@@ -56,6 +59,18 @@ public class Sanctuary {
     public Map<String, Object> leave(long account) {
         jdbc.sql("UPDATE sanctuary_presence SET seen_at = '-infinity' WHERE account_id = ?").param(account).update();
         return snapshot(account);
+    }
+
+    public record TradePresence(long senderVisit, long recipientVisit) {}
+
+    /** Trade callers hold a transaction. A visit stays valid only while its presence is continuous. */
+    public Optional<TradePresence> lockTradePresence(long sender, long recipient) {
+        jdbc.sql("SELECT account_id FROM sanctuary_presence WHERE account_id IN (?, ?) ORDER BY account_id FOR UPDATE")
+                .params(sender, recipient).query(Long.class).list();
+        return jdbc.sql("SELECT sender.trade_visit, recipient.trade_visit FROM sanctuary_presence sender"
+                        + " CROSS JOIN sanctuary_presence recipient WHERE sender.account_id = ? AND recipient.account_id = ?"
+                        + " AND sender." + LIVE + " AND recipient." + LIVE)
+                .params(sender, recipient).query((row, index) -> new TradePresence(row.getLong(1), row.getLong(2))).optional();
     }
 
     /** Applies the caller's own proposed position at {@code seq}; a seq at or below the last one changes nothing. */
@@ -94,7 +109,7 @@ public class Sanctuary {
      */
     // shortcut: one shared instance lists every present player; shard into instances when the population needs it (P7).
     public Map<String, Object> snapshot(long account) {
-        jdbc.sql("UPDATE sanctuary_presence SET seen_at = now() WHERE account_id = ? AND " + PRESENT).param(account).update();
+        jdbc.sql("UPDATE sanctuary_presence SET seen_at = clock_timestamp() WHERE account_id = ? AND " + LIVE).param(account).update();
         List<Map<String, Object>> players = jdbc.sql("SELECT account_id, x, y, seq FROM sanctuary_presence WHERE " + PRESENT
                         + " ORDER BY account_id")
                 .query((rs, n) -> Map.<String, Object>of("account", Long.toString(rs.getLong(1)), "x", rs.getInt(2),

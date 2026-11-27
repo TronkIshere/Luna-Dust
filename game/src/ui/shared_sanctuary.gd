@@ -31,6 +31,7 @@ var _side := VBoxContainer.new()
 var _players := VBoxContainer.new()
 var _social := VBoxContainer.new()
 var notice := Label.new()
+var _trade: SanctuaryTrade
 
 
 func _init() -> void:
@@ -81,6 +82,8 @@ func close() -> void:
 	if not opened:
 		return
 	opened = false
+	if is_instance_valid(_trade):
+		_trade.hide()
 	await remote.call_api(HTTPClient.METHOD_POST, "/sanctuary/leave")
 
 
@@ -121,6 +124,8 @@ func present(view: Dictionary) -> Error:
 	var party: Variant = view.get("party")
 	if opened and not _entering and party is Dictionary and party["status"] == "embarked":
 		opened = false  # the server already moved both members out of the town
+		if is_instance_valid(_trade):
+			_trade.hide()
 		notice.text = "ui.shared.party_embarked"
 		party_embarked.emit()
 	return OK
@@ -143,7 +148,7 @@ func _process(delta: float) -> void:
 		_animate(avatar, step)
 	if not opened or remote == null:
 		return
-	if is_visible_in_tree():
+	if is_visible_in_tree() and (not is_instance_valid(_trade) or not _trade.visible):
 		var direction := Input.get_vector("walk_left", "walk_right", "walk_up", "walk_down")
 		var speed := ExplorationRoom.RUN_SPEED if Input.is_action_pressed("walk_run") else ExplorationRoom.WALK_SPEED
 		_me.position = (_me.position + direction * speed * delta).clamp(Vector2.ZERO, _area)
@@ -208,7 +213,11 @@ func _rebuild_social(view: Dictionary, present_ids: Array[String]) -> void:
 		row.add_child(_text(tr("ui.shared.you") if account == you else _name(account)))
 		if account != you and party == null:
 			row.add_child(_button("ui.shared.invite", _act.bind("/sanctuary/invitations", {"to": account})))
+		if account != you and remote != null:
+			row.add_child(_button("ui.trade.title", _show_trade.bind(account)))
 		_players.add_child(row)
+	if remote != null:
+		_social.add_child(_button("ui.trade.pending", _show_trade.bind("")))
 	for invitation: Dictionary in view["invitations"]:
 		var row := HBoxContainer.new()
 		var path := "/sanctuary/invitations/%s/" % invitation["id"]
@@ -228,6 +237,18 @@ func _rebuild_social(view: Dictionary, present_ids: Array[String]) -> void:
 		if party["leader"] == you and party["status"] == "forming":
 			_social.add_child(_button("ui.shared.embark_together", _act.bind("/parties/current/embark")))
 		_social.add_child(_button("ui.shared.leave_party", _act.bind("/parties/current/leave")))
+
+
+func _show_trade(peer: String) -> void:
+	if not opened or remote == null or not snapshot.has("you"):
+		return
+	if not is_instance_valid(_trade):
+		var overlay := CanvasLayer.new()
+		overlay.layer = 40
+		add_child(overlay)
+		_trade = SanctuaryTrade.new()
+		overlay.add_child(_trade)
+	_trade.show_trade(remote, snapshot["you"], peer)
 
 
 func _build_area(size: Vector2) -> void:
