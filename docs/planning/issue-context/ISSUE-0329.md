@@ -197,15 +197,15 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN PROGRESS
+- **Status:** IN REVIEW
 - **Started:** 2026-11-27
 - **Branch:** `codex/329-enemy-walk`, based on `ccb8e1e`
-- **PR:** —
-- **Last verified commit:** —
+- **PR:** [#364](https://github.com/TronkIshere/Luna-Dust/pull/364) for the regular-enemy movement slice.
+- **Last verified commit:** `b779b2c` contains the verified runtime assets and test adjustment.
 - **Merged commit:** —
 - **Work completed:** Added top-down movement to the ten regular Canto I encounters. Nine enemies have distinct four-frame loops in four cardinal directions, including crawling, shuffling, gliding and loping. Dust Root has a four-frame stationary shudder per its canon entry. Each sheet retains the approved idle master as a separate frame.
 - **Files changed:** `game/assets/art/phase65/enemies/walk/`, enemy art mapping, art inventory, exploration playback, expedition tests, preview renderer and `tools/art/build_enemy_walk.py`.
-- **Tests run and results:** The deterministic export check reproduced all ten atlases and SpriteFrames. Art validation checked 352 assets with zero errors. Godot 4.7.2 exercised all ten encounters, verified registered 32×48 loops and confirmed Dust Root still triggers combat when approached. [96-frame Godot preview](../phases/evidence/P65_ART03_ENEMY_WALK.gif) shows four headings at 2× gameplay scale.
+- **Tests run and results:** The deterministic export check reproduced all ten atlases and SpriteFrames. Art validation checked 352 assets with zero errors. The 148 animation frames use each approved master palette, at most 16 colours per atlas. Godot 4.7.2 exercised all ten encounters, verified registered 32×48 loops and confirmed Dust Root still triggers combat when approached. `validate_local.py` passed the first ten check groups. The old art test expected static regular-enemy art, so the follow-up verified the new clips and retained the idle atlas interface. The Godot and online groups then passed on rerun, including both desktop exports and three online expeditions with matching server results. [96-frame Godot preview](../phases/evidence/P65_ART03_ENEMY_WALK.gif) shows four headings at 2× gameplay scale.
 - **AC status:** Movement slice verified. The full character-art issue remains open for its other deliverables.
 - **Final interfaces and contracts:** The enemy art manifest can supply `map_frames` as a SpriteFrames resource relative to the enemy folder. Movement reads `walk_S`, `walk_E`, `walk_N` and `walk_W`. A `shudder` clip marks the rooted response. Motion frames use binary alpha, the source sprite's own palette and the idle foot line at row 45. Render scale remains matched to the class extent.
 - **Known limitations / remaining work:** The broader issue also covers playable and story characters, recruit variants, combat poses and expression portraits.
