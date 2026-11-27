@@ -93,6 +93,15 @@ class ValidateArtTest(unittest.TestCase):
         self.add('seq.png', sprite(), sequences=[[1, 5]])
         self.assertEqual(self.codes(), [('seq.png', 'manifest')])
 
+    def test_v2_inventory_rejects_missing_batch_duplicate_path_and_fractional_world_cell(self):
+        self.add('ok.png', sprite(), batch='sheet_knight', density=2)
+        self.add('no_batch.png', sprite(), batch=['sheet_knight', 'slice_reference'])
+        self.add('bad_density.png', sprite(), batch='sheet_rogue', density=3)
+        manifest = {'format': 'art-manifest-v2', 'assets': self.assets + [self.assets[0]]}
+        _, errors = validate_art.validate(self.dir, manifest)
+        self.assertEqual([(path, code) for path, code, _ in errors],
+                         [('no_batch.png', 'batch'), ('bad_density.png', 'density'), ('ok.png', 'batch')])
+
     def test_repository_art_is_valid(self):
         checked, errors = validate_art.validate(ROOT)
         self.assertGreater(checked, 0)

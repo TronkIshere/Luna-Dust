@@ -206,23 +206,33 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/326-p65-art-01`)
-- **PR:** —
-- **Last verified commit:** —
+- **Status:** IN REVIEW
+- **Started:** 2026-11-27
+- **Branch:** `codex/326-art-bible-v2`, updated to `master` at `b065030`
+- **PR:** [#359](https://github.com/TronkIshere/Luna-Dust/pull/359)
+- **Last verified commit:** `e5b4af3` for runtime validation. The follow-up changes only this verification record.
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/5 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #294 open, #295 open, #297 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #294, #295, #297 are open. Do not create a branch.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0294.md, ISSUE-0295.md, ISSUE-0297.md; the documents in §C
+- **Work completed:** Verified GitHub's native dependencies #294, #295 and #297 are closed. Consolidated gothic comic pixel direction, the approved lead proportions, camera and depth, D-53 scene lighting, species and equipment continuity, character cards, and the horizontal loading vial direction into Art Bible v2. Recorded the known Phase 6 gaps against baseline captures and assigned one batch to every manifest entry. Verified the tool limits through the live PixelLab MCP schema and connected the source density rule to title and loading presentation.
+- **Files changed:** `docs/ART_BIBLE.md`, `art/pixellab/README.md`, `art/assets.json`, `scripts/ci/validate_art.py`, `scripts/ci/test_validate_art.py`, the frontend detail presentation and its tests, and this handoff.
+- **Tests run and results:** See the validation section below.
+- **AC status:** AC 4 and AC 6 have local tool evidence, pending acceptance review. AC 1–3 are documented for visual and content review. AC 5 has a live schema audit and D-43 production routes. Its tool evidence did not require an account or a generation request.
+- **Final interfaces and contracts:** `art-manifest-v2` requires one nonempty `batch` per unique path. Optional positive integer `density` defaults to 1. The validator checks that both cell dimensions divide evenly and prints the placeholder count.
+- **Known limitations / remaining work:** Independent art review is pending. Recruit stances and secondary NPC attire are review briefs. PixelLab mode and canvas limits came from the configured endpoint's live tool schemas. Account-specific entitlement was outside the schema check. The approved lead SpriteFrames use their existing runtime paths and source register.
+- **Blockers:** No open issue in GitHub's native prerequisite list for #326. #327–#332 remain waiting on this issue and their other prerequisites.
+- **Decisions made during execution:** Flag the 241 runtime paths from the Phase 6 art baseline at `3ba02b1`. The 16 baseline evidence images use their own batch. Density records the source pixel tier. The title and loading art convert source pixels to world pixels through DetailLayer.
+- **Downstream implications:** Use the batch IDs and D-53 lighting rules once each consuming issue is ready. Each replacement can clear its flag once the asset or fallback is replaced or the former path retires. After #329 is ready, add map walks for all ten regular enemies and render them in Godot. After #331 is ready, add Guard and Bleed effects on the affected unit for their authoritative remaining turns, capture application through expiry in Godot, and implement the horizontal vial fill.
+- **Next exact action:** Review PR #359, record independent acceptance and merge when the repository's merge conditions are met.
+- **Recommended next-session reading list:** The [Art Bible](../../ART_BIBLE.md), [production inventory](../../../art/pixellab/README.md), and the accepted prerequisite handoffs above.
+
+#### Validation
+
+- `python scripts/ci/validate_art.py` passed for 342 assets with 0 errors. It reports 241 placeholder flags, matching all runtime paths from the Phase 6 baseline.
+- `python -m unittest discover -s scripts/ci -p test_validate_art.py -v` passed all seven tests, including the v2 inventory and density checks.
+- `python scripts/ci/check_art_specs.py` passed for 43 skills, 14 enemies and bosses, and 26 items.
+- `python scripts/ci/check_links.py` and `python scripts/planning/issue_context.py check --issue 326 --offline` passed.
+- On `e5b4af3`, `python scripts/ci/validate_local.py` passed the first ten steps including Java, backend and staging health. The initial Godot run used an existing local playtest preference, which caused the foundation test to enter a consent branch during scene teardown. Re-running the same final two steps with an isolated Windows AppData profile passed Godot 4.7.2 tests, Windows and Linux exports, and three online expeditions with matching client and database results.
+- The frontend regression test verified the 2× title and loading illustrations occupy 640×360 and 640×288 world pixels.
+- See [PR #359](https://github.com/TronkIshere/Luna-Dust/pull/359) for the check summaries and scope.
 
 ### Upstream change notices
 
@@ -232,4 +242,5 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-27 | Confirmed all hard prerequisites are closed and prepared Art Bible v2 and the Phase 6 baseline audit on the #326 review branch. |
+| 2026-11-27 | Aligned the branch with current master, audited the live PixelLab schema and verified the detail-layer sizing in the frontend. |

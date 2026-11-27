@@ -6,6 +6,8 @@ Checks every asset listed in art/assets.json against the Luna Dust palette (art/
   allowed      a colour outside the asset's own "allowed" list (e.g. the logo brief's palette, spec §7)
   alpha        a semi-transparent pixel (alpha other than 0 or 255)
   cell         image size that is not a whole number of cells of the declared size
+  batch        a duplicate path or missing single batch ID in the v2 manifest
+  density      a cell that cannot be mapped to integer world pixels at its density
   baseline     a frame whose lowest opaque row is not the bottom row of its cell (feet off the baseline)
   outline      a silhouette edge pixel that is not the 1 px #060707 outline (an outline gap)
   bbox_jump    the opaque bounding box moving more than max_bbox_jump px between adjacent frames
@@ -25,7 +27,8 @@ FORBIDDEN = {(0, 0, 0), (255, 255, 255)}
 
 def read_png(path):
     """Decode an 8-bit RGB, RGBA or indexed PNG into (w, h, [(r, g, b, a), ...]) row-major."""
-    data = open(path, 'rb').read()
+    with open(path, 'rb') as f:
+        data = f.read()
     if data[:8] != b'\x89PNG\r\n\x1a\n':
         raise ValueError('not a PNG')
     pos, idat, plte, trns = 8, b'', None, None
@@ -93,7 +96,8 @@ def hex_rgb(h):
 
 
 def load_palette(root):
-    pal = json.load(io.open(os.path.join(root, 'art', 'palette.json'), encoding='utf-8'))
+    with io.open(os.path.join(root, 'art', 'palette.json'), encoding='utf-8') as f:
+        pal = json.load(f)
     return {hex_rgb(c['hex']) for c in pal['colours']}, hex_rgb(pal['outline'])
 
 
@@ -118,6 +122,9 @@ def check_asset(asset, w, h, px, palette, outline):
     if len(opaque) > min(cap, KINDS[kind]):
         errs.append(('colours', '%d colours, limit %d for %s' % (len(opaque), min(cap, KINDS[kind]), kind)))
     cw, ch = asset.get('cell', [w, h])
+    density = asset.get('density', 1)
+    if type(density) is not int or density < 1 or cw % density or ch % density:
+        errs.append(('density', 'cell dimensions must divide evenly by a positive integer density'))
     if w % cw or h % ch:
         errs.append(('cell', 'image %dx%d is not a grid of %dx%d cells' % (w, h, cw, ch)))
         return errs
@@ -169,12 +176,27 @@ def check_asset(asset, w, h, px, palette, outline):
     return errs
 
 
-def validate(root):
+def load_manifest(root):
+    with io.open(os.path.join(root, 'art', 'assets.json'), encoding='utf-8') as f:
+        return json.load(f)
+
+
+def validate(root, manifest=None):
     """Return (checked, [(path, code, message)]) for every asset in art/assets.json."""
     palette, outline = load_palette(root)
-    manifest = json.load(io.open(os.path.join(root, 'art', 'assets.json'), encoding='utf-8'))
+    if manifest is None:
+        manifest = load_manifest(root)
     out = []
+    paths = set()
     for asset in manifest['assets']:
+        name = asset['path']
+        if name in paths:
+            out.append((name, 'batch', 'duplicate manifest path'))
+        paths.add(name)
+        if manifest.get('format') == 'art-manifest-v2':
+            batch = asset.get('batch')
+            if not isinstance(batch, str) or not batch.strip():
+                out.append((name, 'batch', 'expected one generation batch ID'))
         path = os.path.join(root, asset['path'])
         try:
             w, h, px = read_png(path)
@@ -187,10 +209,12 @@ def validate(root):
 
 def main(argv):
     root = argv[1] if len(argv) > 1 else os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    checked, errors = validate(root)
+    manifest = load_manifest(root)
+    checked, errors = validate(root, manifest)
     for path, code, msg in errors:
         print('ERROR %s [%s] %s' % (path, code, msg))
     print('art assets: %d checked, %d errors' % (checked, len(errors)))
+    print('art placeholders: %d flagged' % sum(a.get('placeholder') is True for a in manifest['assets']))
     return 1 if errors else 0
 
 

@@ -21,6 +21,11 @@ static func exit(tree: SceneTree) -> void:
 		tree.root.content_scale_mode = Window.CONTENT_SCALE_MODE_VIEWPORT
 
 
+## Art density is the number of source pixels per world pixel (Art Bible v2, §2).
+static func world_scale(density: int) -> Vector2:
+	return Vector2.ONE / density
+
+
 ## Linear filtering for detail art when one art pixel would cover an uneven number of screen pixels.
 static func filter_for(tree: SceneTree) -> CanvasItem.TextureFilter:
 	var factor := tree.root.get_final_transform().get_scale().x

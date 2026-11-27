@@ -5,6 +5,7 @@ extends Node2D
 ## shows it on the native-resolution detail layer (D-43; sharp-bilinear at 1080p, D-49). No menu logic here.
 
 const ART := "res://assets/art/frontend/"
+const ART_DENSITY := 2
 const SIZE := Vector2i(1280, 720)
 const HORIZON := 440
 const SHARD_DRIFT := Vector2(-3, 0)            # art px per second; the shard layer wraps every 1280 px

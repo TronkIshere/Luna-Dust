@@ -7,6 +7,7 @@ extends Control
 signal finished(resource: Resource)
 
 const ART := "res://assets/art/frontend/"
+const SCENE_ART_DENSITY := 2
 const TIPS := ["ui.loading.tip_1", "ui.loading.tip_2", "ui.loading.tip_3", "ui.loading.tip_4", "ui.loading.tip_5", "ui.loading.tip_6"]
 const TIP_SECONDS := 6.0
 
@@ -50,7 +51,7 @@ func _ready() -> void:
 	add_child(back)
 	var art := Sprite2D.new()
 	art.centered = false
-	art.scale = Vector2(0.5, 0.5)
+	art.scale = DetailLayer.world_scale(SCENE_ART_DENSITY)
 	art.texture = load(ART + "loading/%s.png" % region)
 	art.texture_filter = DetailLayer.filter_for(get_tree())
 	add_child(art)
