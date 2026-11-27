@@ -206,21 +206,22 @@ Synchronised from the GitHub issue:
 - **Status:** IN PROGRESS
 - **Started:** 2026-11-27
 - **Branch:** `feature/300-p6-gd-03`
-- **PR:** Draft from the branch above.
-- **Last verified commit:** `1e99f6c5450e42d662ce805ec3f2f7ad28dcd93d` (master at branch time).
+- **PR:** [#355](https://github.com/TronkIshere/Luna-Dust/pull/355), draft.
+- **Reviewed diff base for the decision portrait:** `f494490402a0e2f150e60a9ef647fe0e6a11d659`. The PR records the exact validation head.
 - **Merged commit:** —
-- **Work completed:** Posted [three wireframes](https://github.com/TronkIshere/Luna-Dust/issues/300#issuecomment-7213173353). Implemented the exploration pack inspect panel with a 96×96 icon, rarity glyph, localized item name and lore, and read-only item stats. Back restores pack-slot focus.
-- **Files changed:** Exploration HUD scene and script, ranked combat entry point, EN/VI tables and fit boxes, placeholder art test, and this context.
-- **Tests run and results:** `validate_strings.py` (1,259 IDs) and Godot 4.7.2 `placeholder_art_test.gd`, `i18n_test.gd`, `ranked_combat_test.gd` and `exploration_room_test.gd` all exited 0.
-- **AC status:** Default lore switches language in place (AC4 subset). Rarity uses shape plus colour, and inspecting is read-only (AC3/5 subsets). None of the overall issue criteria are closed.
-- **Final interfaces and contracts:** The panel reads the existing authoritative pack projection and Canto I item metadata. Inspect does not emit a gameplay command.
-- **Known limitations:** Conditional lore requires the server's lore-unlock state. The equipment view, rank indicators, decision portraits, status and stress markers and full validation are pending.
-- **Blockers:** Any new authoritative lore-unlock field needs a contract change note.
+- **Work completed:** Posted [three wireframes](https://github.com/TronkIshere/Luna-Dust/issues/300#issuecomment-7213173353). Implemented the exploration pack inspect panel with a 96×96 icon, rarity glyph, localized item name and lore, and read-only item stats. Back restores pack-slot focus. The ranked decision bar displays the active party member's approved 48×48 portrait, exact stress, and a crescent whose cracks indicate the stress tier. Last Breath takes priority when choosing the expression.
+- **Files changed:** Exploration and ranked combat HUD scenes and scripts, character art lookup, ranked combat entry point, EN/VI tables and fit boxes, placeholder art and combat HUD tests, and this context.
+- **Tests run and results:** The item-inspect slice passed `validate_strings.py` (1,259 IDs) and the Godot 4.7.2 placeholder art, i18n, ranked combat and exploration room tests. The decision portrait regression covers numeric stress, tier boundaries, Last Breath, unknown identities, opposing turns and EN/VI fit. The ranked combat regression covers existing action selection, previews, movement, items and input lock.
+- **AC status:** Default lore switches language in place (AC4 subset). Rarity uses shape plus colour, and inspecting is read-only (AC3/5 subsets). The decision portrait and stress crescent verify the supported Stress and Last Breath inputs. The PR remains open for overall acceptance.
+- **Final interfaces and contracts:** Inspect reads the existing authoritative pack projection and Canto I item metadata without emitting a gameplay command. The decision bar consumes the existing fighter ID, Stress and Last Breath fields and uses the #296 portrait sheets and existing tier strings.
+- **Known limitations:** Unsupported party IDs display numeric Stress without a portrait. The active fighter projection omits affliction, display name and portrait variant. The remaining combat bar, equipment view, conditional lore, visual review and full validation are pending.
+- **Blockers:** New authoritative portrait identity, affliction or lore-unlock fields need an approved contract change note. Preview supplies hit chance, and skill availability supplies legal targets. Crit chance and authored rank metadata need agreed authority fields.
 - **Downstream implications:** #113 continues to wait for full #300 acceptance.
-- **Next exact action:** Continue the combat decision bar and equipment presentation on this branch using the posted wireframes and existing authoritative views.
+- **Next exact action:** Review the remaining combat and equipment wireframes against the current authority projection, then agree changes with the consuming sides for any required missing fields.
 
 ### Session log
 
 | Date | Session summary |
 |---|---|
 | 2026-11-27 | Verified prerequisites #102, #286 and #289. Posted wireframes, added localized inspect, and ran focused regressions. |
+| 2026-11-27 | Added the ranked combat decision portrait and stress readout using the existing art and fighter projection. |

@@ -27,6 +27,17 @@ const STATUS_COLOR := {
 	"weaken": Color(0.88, 0.70, 0.96), "blind": Color(0.81, 0.76, 0.93),
 	"guard": Color(0.64, 0.85, 0.99), "taunt": Color(0.97, 0.76, 0.81),
 }
+const CRESCENT := [
+	Vector2(16, 1), Vector2(11, 2), Vector2(7, 5), Vector2(5, 9), Vector2(5, 14), Vector2(8, 18),
+	Vector2(12, 21), Vector2(17, 21), Vector2(21, 18), Vector2(23, 15), Vector2(18, 16),
+	Vector2(14, 14), Vector2(12, 11), Vector2(11, 7), Vector2(13, 3),
+]
+const CRESCENT_CRACKS := [
+	[Vector2(11, 21), Vector2(10, 17), Vector2(12, 15), Vector2(12, 12)],
+	[Vector2(4, 10), Vector2(8, 11), Vector2(9, 9), Vector2(12, 8)],
+	[Vector2(9, 3), Vector2(10, 5), Vector2(8, 7)],
+	[Vector2(18, 21), Vector2(19, 19), Vector2(17, 17), Vector2(17, 15)],
+]
 
 @onready var initiative: Label = %Initiative
 @onready var intents: Container = %Intents
@@ -40,6 +51,10 @@ const STATUS_COLOR := {
 @onready var _last_breath_audio: AudioStreamPlayer = %LastBreathAudio
 @onready var move: Button = get_node_or_null("%Move")
 @onready var items: OptionButton = get_node_or_null("%Items")
+@onready var _decision_readout: HBoxContainer = get_node_or_null("%DecisionReadout")
+@onready var _decision_portrait: TextureRect = get_node_or_null("%DecisionPortrait")
+@onready var _decision_crescent: Control = get_node_or_null("%DecisionCrescent")
+@onready var _decision_stress_value: Label = get_node_or_null("%DecisionStressValue")
 
 var _selected_skill := ""
 var _preview_target := ""
@@ -53,6 +68,7 @@ var _move_targets: Array = []
 var _item_choices: Array = []
 var _ranked := false
 var _last_view: Dictionary = {}
+var _decision_stress_tier := 0
 
 
 func _ready() -> void:
@@ -62,6 +78,7 @@ func _ready() -> void:
 		_ranked = true
 		move.pressed.connect(_select_move)
 		items.item_selected.connect(_select_item)
+		_decision_crescent.draw.connect(_draw_decision_crescent)
 
 
 func attach(queue: PresentationQueue, cue_audio_enabled: bool = true, status_tick: Callable = Callable()) -> Error:
@@ -243,6 +260,7 @@ func _set_targets(command: Dictionary, target_ids: Array) -> void:
 
 
 func _present_ranked(view: Dictionary) -> void:
+	_present_decision_readout(view)
 	_move_targets = view.get("move_target_ids", [])
 	_item_choices = view.get("items", [])
 	items.clear()
@@ -257,6 +275,40 @@ func _present_ranked(view: Dictionary) -> void:
 	if available:
 		hint = tr("ui.combat.retreat_chance") % int(retreat_data["chance_percent"]) if retreat_data.has("chance_percent") else tr("ui.combat.retreat_leave")
 	set_retreat_available(available, hint)
+
+
+func _present_decision_readout(view: Dictionary) -> void:
+	_decision_readout.hide()
+	_decision_portrait.texture = null
+	for fighter: Dictionary in view["combatants"]:
+		if fighter["id"] != view.get("active_actor_id") or fighter["side"] != "party" or fighter["dead"]:
+			continue
+		var stress := int(fighter["stress"])
+		_decision_stress_tier = StressPresentation.tier_index(stress)
+		var expression := 0
+		if fighter["last_breath"]:
+			expression = 3
+		elif _decision_stress_tier >= 3:
+			expression = 2
+		elif _decision_stress_tier > 0:
+			expression = 1
+		_decision_portrait.texture = CharacterArt.decision_portrait(fighter["id"], expression)
+		_decision_portrait.visible = _decision_portrait.texture != null
+		var readout := "%s · %s %d" % [_name(fighter["id"]), tr(StressPresentation.TIERS[_decision_stress_tier]), stress]
+		_decision_portrait.tooltip_text = readout
+		_decision_crescent.tooltip_text = readout
+		_decision_stress_value.tooltip_text = readout
+		_decision_stress_value.text = str(stress)
+		_decision_stress_value.accessibility_name = readout
+		_decision_readout.show()
+		_decision_crescent.queue_redraw()
+		return
+
+
+func _draw_decision_crescent() -> void:
+	_decision_crescent.draw_colored_polygon(PackedVector2Array(CRESCENT), StressPresentation.TINTS[_decision_stress_tier])
+	for index: int in _decision_stress_tier:
+		_decision_crescent.draw_polyline(PackedVector2Array(CRESCENT_CRACKS[index]), Color("#1a1822"), 1.5)
 
 
 func _short_skill(id: String) -> String:
