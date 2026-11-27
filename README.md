@@ -4,7 +4,9 @@ A dark fantasy, turn-based tactical RPG in top-down pixel art. You lead a compan
 
 The game releases in narrative chapters called **Cantos**. **Canto I** is the first public release, at about one hour of authored play. A **World Director** lets the team evolve the live world between Cantos.
 
-> **Status (2026-11-20): pre-production.** No game code, Godot project, or backend exists yet. Everything in `docs/` is a plan, not an implementation.
+> **Status:** The Godot client and authoritative Java backend are implemented and Canto I is in development. The Solana integration has a tested simulation with chain features disabled by default. See [phase status](docs/planning/PHASE_STATUS.md) for release and validation evidence.
+
+**Financial sustainability:** [Read the Luna-Dust financial and economy plan](docs/planning/phases/evidence/P7_371_FINANCIAL_PLAN.md) for the zero-crypto budget, a 12-month operating example, player incentives and the checks required before any real-value economy launch.
 
 ## Documentation
 
