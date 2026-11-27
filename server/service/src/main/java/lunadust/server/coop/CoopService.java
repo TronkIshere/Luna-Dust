@@ -96,10 +96,12 @@ final class CoopService {
             int seed = fixtureSeed == null ? seeds.nextInt() : fixtureSeed;
             var members = List.of(new Member(first, choices.getFirst().roster(), a.sequence(), a.effect()),
                     new Member(second, choices.getLast().roster(), b.sequence(), b.effect()));
-            var prepared = authority("coop-party-" + id, version, seed, members, scenario, difficulty, expeditions.cooperativeModifier(), true);
-            var pinned = Map.<String, Object>of("scenario", scenario, "difficulty", difficulty, "modifier", prepared.pinnedModifier(), "recovery_v1", true);
+            String session = expeditions.newCooperativeSession(first, second);
+            var prepared = authority(session, version, seed, members, scenario, difficulty, expeditions.cooperativeModifier(), true);
+            var pinned = Map.<String, Object>of("scenario", scenario, "difficulty", difficulty, "modifier", prepared.pinnedModifier(),
+                    "recovery_v1", true, "session_id", session);
             long run = embark.embark(party, actor, version, seed, pinned, choices, Map.of(first, a, second, b));
-            return response(load(run, members), actor, List.of());
+            return response(new Run(run, version, 0, members, prepared), actor, List.of());
         });
     }
 
@@ -114,7 +116,7 @@ final class CoopService {
             Instant at = decisions.now();
             var applied = run.authority().explore(actor, action, at);
             decisions.explore(id, revision, Map.of("account", actor, "at", at.toString(), "action", action), applied.opened());
-            if (applied.transfer() != null) recovery.loot(id, "coop-run-" + id, run.version(), applied.transfer());
+            if (applied.transfer() != null) recovery.loot(id, run.authority().sessionId(), run.version(), applied.transfer());
             settleCompleted(run, applied.opened() == null ? null : applied.opened().id());
             return response(new Run(id, run.version(), revision + 1, run.members(), run.authority()), actor, applied.events());
         });
@@ -180,7 +182,7 @@ final class CoopService {
             var origin = run.authority().recoveryOrigin(member.account());
             if (origin != null) recovery.open(member.account(), session, run.id(), run.version(), origin);
             for (var transfer : run.authority().claimedGear(member.account())) {
-                recovery.settleLoot(session, member.sequence(), transfer, run.authority().keepsClaim(member.account(), transfer));
+                recovery.settleLoot(run.id(), session, member.sequence(), transfer, run.authority().keepsClaim(member.account(), transfer));
             }
             jdbc.sql("UPDATE coop_expedition_members SET released_at = clock_timestamp() WHERE expedition_id = ? AND account_id = ?")
                     .params(run.id(), member.account()).update();
@@ -221,7 +223,7 @@ final class CoopService {
                         (Map<?, ?>) ContentJson.read(row.getString(5)))).optional().orElseThrow(CoopService::missing);
         var pinned = header.pinned();
         boolean recoveryEnabled = Boolean.TRUE.equals(pinned.get("recovery_v1"));
-        String session = recoveryEnabled ? "coop-run-" + id : "coop-party-" + header.party();
+        String session = recoveryEnabled ? (String) pinned.get("session_id") : "coop-party-" + header.party();
         var authority = authority(session, header.version(), header.seed(), members,
                 (String) pinned.get("scenario"), (String) pinned.get("difficulty"), pinned.get("modifier"), recoveryEnabled);
         for (var row : decisions.replay(id, header.revision())) {

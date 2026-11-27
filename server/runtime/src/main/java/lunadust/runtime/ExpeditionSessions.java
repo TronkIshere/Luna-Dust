@@ -148,7 +148,7 @@ final class ExpeditionSessions {
     synchronized FallenGear.Origin recoveryOrigin(String session) {
         Run run = sessions.get(session);
         if (run == null || !run.recoveryEnabled) return null;
-        var items = FallenGear.unclaimed(run);
+        var items = FallenGear.unclaimed(run.snapshot);
         if (items.isEmpty()) return null;
         return FallenGear.origin(run, (String) run.commands.getFirst().get("scenario_id"), items);
     }
@@ -232,7 +232,7 @@ final class ExpeditionSessions {
             int seed = seeds.getAsInt();
             var route = isCanto ? canto.route(scenario, tier.id(), seed) : null;
             run = start(session, (List<?>) roles, embarked, seed, pinned, tier, rules, route);
-            run.recoveryEnabled = enableRecoveryForNewRuns;
+            run.recoveryEnabled = enableRecoveryForNewRuns && embarked != null;
             var opening = new ArrayList<Map<String, Object>>();
             opening.add(Map.of("type", "run_started", "room_id", run.layout.entry()));
             // A frightened member still embarks on a tier they fear, and says so (#235).
@@ -257,7 +257,8 @@ final class ExpeditionSessions {
         if (accepted.snapshot().settlement() != null) {
             try {
                 settlement.settle(session, accepted.snapshot().settlement(),
-                        run.embarked == null ? null : accepted.snapshot().minds(), run.tier.xp());
+                        run.embarked == null ? null : accepted.snapshot().minds(), run.tier.xp(),
+                        run.recoveryEnabled ? FallenGear.deferredIds(accepted.snapshot()) : Set.of());
             } catch (IOException unavailable) {
                 return error(id, "temporarily_unavailable", true);
             }
@@ -294,8 +295,10 @@ final class ExpeditionSessions {
         return start(session, roster.stream().map(LocalSettlement.Character::role).toList(), roster, seed, pinned, tier, rules, route);
     }
 
-    static Map<String, Object> cooperativeEffect(String session, Run run, Map<String, Object> receipt) {
+    static Map<String, Object> cooperativeEffect(String session, Run run, Map<String, Object> receipt, Set<String> deferred) {
         var roster = run.embarked.stream().map(member -> member.with(run.snapshot.minds().get(member.id()), member.restingUntil()).stored()).toList();
+        if (!deferred.isEmpty()) return Map.of("session", session, "receipt", receipt, "roster", roster, "experience", run.tier.xp(),
+                "deferred_gear_ids", deferred.stream().sorted().toList());
         return Map.of("session", session, "receipt", receipt, "roster", roster, "experience", run.tier.xp());
     }
 
@@ -639,7 +642,7 @@ final class ExpeditionSessions {
         }
         if (state.ending() != null) return Map.of("type", "complete", "outcome", outcome(state.ending()),
                 "ending", token(state.ending()), "reward", token(state.ending().reward()), "pack", packView(state.pack()),
-                "settlement", run.recoveryEnabled ? FallenGear.deferredReceipt(snapshot.settlement()) : snapshot.settlement());
+                "settlement", run.recoveryEnabled ? FallenGear.deferredReceipt(snapshot.settlement(), FallenGear.deferredIds(snapshot)) : snapshot.settlement());
         var room = run.layout.rooms().get(state.roomId());
         long living = state.party().stream().filter(member -> !member.dead()).count();
         var fallen = run.engine.availableActions(state).contains("desperate_retreat")

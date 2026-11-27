@@ -39,6 +39,7 @@ public class Expeditions {
 
     private static final Logger LOG = LoggerFactory.getLogger(Expeditions.class);
     private static final String LOG_TYPE = "expedition";
+    public static final String COOP_SESSION_PREFIX = "coop-run-";
 
     private final SequencedCommands commands;
     private final Settlements settlements;
@@ -218,6 +219,10 @@ public class Expeditions {
                     if (cooperativeActive(account)) {
                         throw new ApiException(HttpStatus.CONFLICT, "coop_expedition_active", "Continue the active co-op expedition first.");
                     }
+                    if (sessionId.startsWith(COOP_SESSION_PREFIX) && request.get("command") instanceof Map<?, ?> command
+                            && "start_run".equals(command.get("type"))) {
+                        throw new ApiException(HttpStatus.BAD_REQUEST, "invalid_request", "The session name is reserved for paired expeditions.");
+                    }
                     Host host = host(account, seq - 1);
                     int active = activeVersion();
                     if (host.version != active && !host.authority.hasActiveRun()) {
@@ -295,6 +300,18 @@ public class Expeditions {
     public int cooperativeVersion() { return activeVersion(); }
 
     public Object cooperativeModifier() { return world.activeModifier(REGION); }
+
+    /** Called under both account sequence locks so a new paired ID cannot alias legacy solo history. */
+    public String newCooperativeSession(long first, long second) {
+        String session = COOP_SESSION_PREFIX + java.util.UUID.randomUUID();
+        boolean used = jdbc.sql("""
+                SELECT EXISTS (SELECT 1 FROM command_log WHERE resource_type = ? AND resource_id IN (?, ?)
+                        AND coalesce(command->'request', command)->>'session_id' = ?)
+                   OR EXISTS (SELECT 1 FROM coop_expeditions WHERE pinned_inputs->>'session_id' = ?)""")
+                .params(LOG_TYPE, Long.toString(first), Long.toString(second), session, session).query(Boolean.class).single();
+        if (used) throw new IllegalStateException("A new paired expedition ID is already in use");
+        return session;
+    }
 
     public HostedAuthority cooperativeCompany(long account, long sequence, long effect, int version) {
         Host host = replay(account, sequence, effect);

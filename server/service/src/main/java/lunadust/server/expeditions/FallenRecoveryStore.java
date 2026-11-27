@@ -31,7 +31,7 @@ public class FallenRecoveryStore {
                     (account_id, expedition_id, coop_expedition_id, pack_version, seed, scenario, difficulty, modifier, layout, expires_at)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?::jsonb, ?::jsonb,
                     CASE WHEN ?::bigint IS NULL THEN clock_timestamp() + interval '60 minutes' ELSE NULL END)
-                ON CONFLICT (account_id, expedition_id) DO UPDATE SET layout = excluded.layout RETURNING id""")
+                ON CONFLICT (account_id, expedition_id, coop_expedition_id) DO UPDATE SET layout = excluded.layout RETURNING id""")
                 .param(account).param(expedition).param(coop).param(version).param(origin.seed()).param(origin.scenario())
                 .param(origin.difficulty()).param(ContentJson.write(origin.modifier())).param(ContentJson.write(origin.layout()))
                 .param(coop).query(Long.class).single();
@@ -60,9 +60,10 @@ public class FallenRecoveryStore {
         event(contract, item, "looted", transfer.recipient());
     }
 
-    public void settleLoot(String expedition, long sequence, FallenGear.Transfer transfer, boolean arrived) {
-        long contract = jdbc.sql("SELECT id FROM fallen_recovery_contracts WHERE account_id = ? AND expedition_id = ?")
-                .params(transfer.owner(), expedition).query(Long.class).single();
+    public void settleLoot(long coop, String expedition, long sequence, FallenGear.Transfer transfer, boolean arrived) {
+        long contract = jdbc.sql("""
+                SELECT id FROM fallen_recovery_contracts WHERE account_id = ? AND expedition_id = ? AND coop_expedition_id = ?""")
+                .params(transfer.owner(), expedition, coop).query(Long.class).single();
         var cargo = transfer.item();
         String outcome = arrived ? "recovered" : "burned";
         if (jdbc.sql("UPDATE fallen_recovery_items SET state = ? WHERE contract_id = ? AND item_id = ? AND state = 'looted'")
@@ -135,7 +136,13 @@ public class FallenRecoveryStore {
     }
 
     private Item recover(Contract contract, long account, long sequence, Item item, OffsetDateTime now) {
-        if (item.state().equals("recovered")) return item;
+        if (item.state().equals("recovered")) {
+            boolean mine = jdbc.sql("""
+                    SELECT EXISTS (SELECT 1 FROM fallen_recovery_effects WHERE contract_id = ? AND item_id = ? AND account_id = ?)""")
+                    .params(contract.id(), item.id(), account).query(Boolean.class).single();
+            if (mine) return item;
+            throw conflict("fallen_gear_unavailable");
+        }
         if (!item.room().equals(contract.room())) throw conflict("recovery_wrong_room");
         int updated = jdbc.sql("""
                 UPDATE fallen_recovery_items i SET state = 'recovered'

@@ -120,6 +120,8 @@ public final class HostedCoopExpedition {
         return players.values().iterator().next().run().modifier.snapshot();
     }
 
+    public String sessionId() { return session; }
+
     public Completion completion(long account) {
         Player player = player(account);
         if (!player.ended()) return null;
@@ -128,15 +130,28 @@ public final class HostedCoopExpedition {
             long whole = ((Number) receipt.get("dust_awarded")).longValue();
             receipt.put("dust_awarded", whole / 2 + (account == sharedRewardInitiator ? whole % 2 : 0));
         }
+        var cargo = claimedGear(account);
+        FallenGear.removeCargoFromOrdinaryLoot(receipt, cargo.stream().map(FallenGear.Transfer::packId)
+                .collect(java.util.stream.Collectors.toSet()));
         var recorded = Map.copyOf(receipt);
-        return new Completion(recovery ? FallenGear.deferredReceipt(recorded) : recorded,
-                ExpeditionSessions.cooperativeEffect(session, player.run(), recorded));
+        var deferred = recovery ? FallenGear.deferredIds(player.run().snapshot) : java.util.Set.<String>of();
+        var visibleReceipt = FallenGear.deferredReceipt(recorded, deferred);
+        if (!cargo.isEmpty()) {
+            var additions = cargo.stream().filter(transfer -> keepsClaim(account, transfer))
+                    .map(transfer -> Map.of("id", transfer.packId(), "template_id", transfer.item().template())).toList();
+            var published = new HashMap<>(visibleReceipt);
+            var recovered = new ArrayList<Object>((List<?>) visibleReceipt.get("recovered_gear"));
+            recovered.addAll(additions);
+            published.put("recovered_gear", List.copyOf(recovered));
+            visibleReceipt = Map.copyOf(published);
+        }
+        return new Completion(visibleReceipt, ExpeditionSessions.cooperativeEffect(session, player.run(), recorded, deferred));
     }
 
     public FallenGear.Origin recoveryOrigin(long account) {
         Player owner = player(account);
         if (!recovery || !owner.ended()) return null;
-        var items = FallenGear.unclaimed(owner.run());
+        var items = FallenGear.unclaimed(owner.run().snapshot);
         return items.isEmpty() ? null : FallenGear.origin(owner.run(), scenario, items);
     }
 

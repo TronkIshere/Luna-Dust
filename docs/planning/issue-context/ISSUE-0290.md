@@ -213,7 +213,7 @@ Synchronised from the GitHub issue:
 - **Status:** IN REVIEW
 - **Started:** 2026-11-28 ICT
 - **Branch:** `feature/290-p6-rl-04`
-- **PR:** —
+- **PR:** [#373](https://github.com/TronkIshere/Luna-Dust/pull/373)
 - **Last verified commit:** `aeadd03846700bc46f13078cef8ed9c3542656eb` at reconciliation. Native prerequisites #102, #285 and #309 were CLOSED with accepted §M records at branch creation.
 - **Merged commit:** —
 - **Work completed:** D-39 v1 retains each unclaimed fallen item on its original map and seed. The peer claims it from the room outside active combat and carries it in their pack. When the expedition settles, the Sanctuary recovery window opens for 60 minutes on PostgreSQL time. A validated route and the current corpse room permit the owner to recover the item once. Unclaimed items that expire receive immutable burn and custody records.
@@ -223,7 +223,7 @@ Synchronised from the GitHub issue:
 - **Final interfaces and contracts:** `/recovery/v1/contracts` and the `loot_corpse` co-op action. V15 interleaves recovery effects with V13 and V14 at the existing account sequence. Solo v2 retains its envelope and earlier records keep their pinned policy.
 - **Known limitations / remaining work:** Exact review, pre-merge and master validation. IP-4a connects this flow to the active story pack.
 - **Blockers:** None after the recorded §8 approval.
-- **Decisions made during execution:** [Delegated §8 approval](https://github.com/TronkIshere/Luna-Dust/issues/290#issuecomment-7228431734) on 2026-11-28 ICT for the original change note. V15 is coordinated before #310 V16 and #110 V17. New co-op runs use a distinct session ID per expedition so repeat parties get independent custody and receipts.
+- **Decisions made during execution:** [Delegated §8 approval](https://github.com/TronkIshere/Luna-Dust/issues/290#issuecomment-7228431734) on 2026-11-28 ICT for the original change note. V15 is coordinated before #310 V16 and #110 V17. New co-op runs use reserved, distinct session IDs with typed custody origins. The independent review exposed duplicate cargo classification, scripted roster collisions, ambiguous origins, false public burns, and a disputed claim retry. The package received targeted corrections and regression checks for those findings.
 - **Downstream implications:** #113 can traverse the same layout, verify peer loot and check a fully settled party opens its timer. #310 shares the co-op and account journals after V15.
 - **Next exact action:** Independent review, exact online context and mandatory full gates, then squash, verify master and close.
 

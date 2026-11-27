@@ -11,7 +11,7 @@ CREATE TABLE fallen_recovery_contracts (
     layout jsonb NOT NULL CHECK (jsonb_typeof(layout) = 'object'),
     expires_at timestamptz,
     room_id text,
-    UNIQUE (account_id, expedition_id)
+    UNIQUE NULLS NOT DISTINCT (account_id, expedition_id, coop_expedition_id)
 );
 
 CREATE INDEX fallen_contract_expiry ON fallen_recovery_contracts (expires_at) WHERE expires_at IS NOT NULL;

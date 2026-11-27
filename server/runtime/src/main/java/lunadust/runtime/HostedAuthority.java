@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.IntSupplier;
 import lunadust.wire.WireContract;
 
@@ -73,8 +74,10 @@ public final class HostedAuthority {
             minds.put(member.id(), member.mind());
         }
         try {
+            var deferred = effect.get("deferred_gear_ids") instanceof List<?> ids
+                    ? ids.stream().map(String.class::cast).collect(java.util.stream.Collectors.toUnmodifiableSet()) : Set.<String>of();
             settlement.settle((String) effect.get("session"), (Map<String, Object>) effect.get("receipt"), minds,
-                    Math.toIntExact(((Number) effect.get("experience")).longValue()));
+                    Math.toIntExact(((Number) effect.get("experience")).longValue()), deferred);
         } catch (IOException failed) {
             throw new IllegalStateException("Co-op settlement replay failed", failed);
         }

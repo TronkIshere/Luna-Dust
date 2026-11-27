@@ -3,6 +3,7 @@ package lunadust.runtime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import lunadust.rules.DungeonGenerator;
 import lunadust.rules.ExpeditionConsequences;
@@ -41,11 +42,11 @@ public final class FallenGear {
                 Map.of("entry", run.layout.entry(), "rooms", rooms), List.copyOf(items));
     }
 
-    static List<Item> unclaimed(ExpeditionSessions.Run run) {
-        if (run.snapshot.settlement() == null) return List.of();
-        var consequences = run.snapshot.consequences();
-        return ((List<?>) run.snapshot.settlement().get("burns")).stream().map(Map.class::cast)
-                .filter(row -> "fallen".equals(row.get("source")))
+    static List<Item> unclaimed(ExpeditionSessions.Snapshot snapshot) {
+        if (snapshot.settlement() == null) return List.of();
+        var consequences = snapshot.consequences();
+        return ((List<?>) snapshot.settlement().get("burns")).stream().map(Map.class::cast)
+                .filter(row -> "fallen".equals(row.get("source")) && !consequences.recovered().containsKey(row.get("item_id")))
                 .map(row -> {
                     String member = (String) row.get("member_id");
                     String id = (String) row.get("item_id");
@@ -56,12 +57,26 @@ public final class FallenGear {
                 }).toList();
     }
 
-    static Map<String, Object> deferredReceipt(Map<String, Object> receipt) {
+    static Set<String> deferredIds(ExpeditionSessions.Snapshot snapshot) {
+        return unclaimed(snapshot).stream().map(Item::id).collect(java.util.stream.Collectors.toUnmodifiableSet());
+    }
+
+    static Map<String, Object> deferredReceipt(Map<String, Object> receipt, Set<String> deferred) {
+        if (deferred.isEmpty()) return receipt;
         var burns = (List<?>) receipt.get("burns");
-        var retained = burns.stream().filter(row -> !"fallen".equals(((Map<?, ?>) row).get("source"))).toList();
-        if (burns.size() == retained.size()) return receipt;
+        var retained = burns.stream().map(Map.class::cast).filter(row -> !"fallen".equals(row.get("source"))
+                || !deferred.contains(row.get("item_id"))).toList();
         var publicReceipt = new HashMap<>(receipt);
         publicReceipt.put("burns", retained);
         return Map.copyOf(publicReceipt);
+    }
+
+    static void removeCargoFromOrdinaryLoot(Map<String, Object> receipt, Set<String> cargo) {
+        if (cargo.isEmpty()) return;
+        for (String key : List.of("secured_loot", "forfeited_loot")) {
+            receipt.put(key, ((List<?>) receipt.get(key)).stream().filter(id -> !cargo.contains(id)).toList());
+        }
+        receipt.put("returned_pack", ((List<?>) receipt.get("returned_pack")).stream().map(Map.class::cast)
+                .filter(row -> !cargo.contains(row.get("id"))).toList());
     }
 }

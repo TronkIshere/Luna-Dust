@@ -136,9 +136,21 @@ class CoopApiTest {
         ok(call(api, guest, "POST", path + "/explore", Map.of("revision", revision, "action", Map.of("type", "desperate_retreat")), key()));
         assertEquals(1L, count("fallen_recovery_effects", guest));
         assertEquals(0L, count("fallen_recovery_effects", host));
-        tx.executeWithoutResult(status -> assertTrue(expeditions.detachedCompany(Long.parseLong(guest.id()), 0)
-                .tradeCompany(Long.parseLong(guest.id())).inventory().gear().containsKey(inventoryId)));
-        assertEquals(1, ((List<?>) read(ok(call(api, host, "GET", "/recovery/v1/contracts", null, key())), "$.contracts")).size());
+        tx.executeWithoutResult(status -> {
+            var account = Long.parseLong(guest.id());
+            var inventory = expeditions.detachedCompany(account, 0).tradeCompany(account).inventory();
+            assertTrue(inventory.gear().containsKey(inventoryId));
+            assertFalse(inventory.supplies().containsKey(inventoryId));
+        });
+        var recoveryPath = "/recovery/v1/contracts";
+        var listing = ok(call(api, host, "GET", recoveryPath, null, key()));
+        assertEquals(1, ((List<?>) read(listing, "$.contracts")).size());
+        String contract = read(listing, "$.contracts[0].id");
+        assertEquals(409, call(api, host, "POST", recoveryPath + "/" + contract + "/claim", Map.of("item_id", gear), key()).statusCode());
+        var home = Map.of("type", "query_request", "request_id", "home", "session_id", "home",
+                "versions", Map.of("contract", "v2", "rules", "p3", "content", "p3"), "query", Map.of("type", "get_sanctuary"));
+        List<String> burns = read(ok(call(api, host, "POST", "/expeditions/queries", home, key())), "$.view.settlements[*].burns[*].source");
+        assertFalse(burns.contains("fallen"));
         assertTrue(ledger.reconcile().isEmpty());
     }
 

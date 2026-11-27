@@ -112,6 +112,7 @@ final class LocalSettlement {
 
     private static final class Document {
         final Map<String, Map<String, Object>> receipts = new LinkedHashMap<>();
+        final Map<String, Set<String>> deferredFallen = new LinkedHashMap<>();
         Company company = Company.founded();
         TradeInventory tradedInventory;
         long tradeDust;
@@ -234,15 +235,23 @@ final class LocalSettlement {
      */
     synchronized void settle(String expedition, Map<String, Object> result, Map<String, StressMind.State> party,
                              int experience) throws IOException {
+        settle(expedition, result, party, experience, Set.of());
+    }
+
+    synchronized void settle(String expedition, Map<String, Object> result, Map<String, StressMind.State> party,
+                             int experience, Set<String> deferred) throws IOException {
+        if (!deferred.isEmpty() && file != null) throw new IllegalStateException("Deferred recovery requires the hosted journal");
         query(document -> {
             var existing = document.receipts.get(expedition);
             if (existing != null) {
-                if (!ContentJson.write(existing).equals(ContentJson.write(result))) {
+                if (!ContentJson.write(existing).equals(ContentJson.write(result))
+                        || !document.deferredFallen.getOrDefault(expedition, Set.of()).equals(deferred)) {
                     throw new IOException("Conflicting settlement receipt for expedition");
                 }
                 return null;
             }
             document.receipts.put(expedition, Map.copyOf(result));
+            if (!deferred.isEmpty()) document.deferredFallen.put(expedition, Set.copyOf(deferred));
             if (party != null) {
                 var survivors = new HashSet<Object>((List<?>) result.get("survivors"));
                 var company = document.company;
@@ -375,7 +384,8 @@ final class LocalSettlement {
     private static Map<String, Object> projection(Document document, Set<String> away) {
         var history = new ArrayList<Map<String, Object>>();
         for (var entry : document.receipts.entrySet()) {
-            var row = new TreeMap<>(entry.getValue());
+            var receipt = FallenGear.deferredReceipt(entry.getValue(), document.deferredFallen.getOrDefault(entry.getKey(), Set.of()));
+            var row = new TreeMap<>(receipt);
             row.put("expedition_id", entry.getKey());
             row.put("week", 2 + history.size());
             history.add(Map.copyOf(row));
