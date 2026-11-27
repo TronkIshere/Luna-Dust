@@ -9,6 +9,7 @@ const AWAKENED_COMBAT := preload("res://assets/art/characters/d54/awakened/awake
 const MAP_DIRECTIONS := ["E", "SE", "S", "SW", "W", "NW", "N", "NE"]
 const MAP_SCALE := 0.75
 const MAP_BOSS_SCALE := 1.25
+const COMBAT_BOSS_SCALE := 2.0
 const COMBAT_BODY_HEIGHT := 181.0
 const SKILL_CLIPS := {
 	"knight_strike": &"strike",
@@ -21,6 +22,10 @@ const SKILL_CLIPS := {
 	"awakened_forward_charge": &"forward_charge",
 	"awakened_defensive_stance": &"defensive_stance",
 	"awakened_command": &"command",
+	"root_mother_uproot": &"phase_change",
+	"moonwatch_beast_break_chain": &"phase_change",
+	"tide_eye_matriarch_wake_eyes": &"phase_change",
+	"tidewarden_shudder": &"phase_change",
 }
 
 
@@ -86,8 +91,12 @@ static func place_sprite(sprite: Node2D, texture: Texture2D, extent: float, feet
 	sprite.set("offset", Vector2(0, feet_y / draw_scale - (silhouette(texture).end.y - texture.get_height() * 0.5)))
 
 
+static func rendered_extent(sprite: AnimatedSprite2D) -> float:
+	return silhouette_extent(sprite.sprite_frames.get_frame_texture(&"idle", 0)) * sprite.scale.x
+
+
 static func skill_clip(sprite: AnimatedSprite2D, skill_id: String) -> StringName:
-	if sprite != null and is_combat_art(sprite):
+	if sprite != null and sprite.sprite_frames != null:
 		var clip: StringName = SKILL_CLIPS.get(skill_id.trim_prefix("canto1:"), &"")
 		if sprite.sprite_frames.has_animation(clip):
 			return clip

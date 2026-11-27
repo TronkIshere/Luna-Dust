@@ -121,6 +121,12 @@ func _show_closeup(event: Dictionary, actor: AnimatedSprite2D, target: AnimatedS
 	var missed: bool = event.get("result", "") == "miss"
 	_dress(_closeup_actor, actor)
 	_dress(_closeup_target, target)
+	if actor.has_meta(&"arena_silhouette") and target.has_meta(&"arena_silhouette"):
+		var actor_extent := CharacterArt.rendered_extent(actor)
+		var target_extent := CharacterArt.rendered_extent(target)
+		var zoom := CLOSEUP_HEIGHT / maxf(actor_extent, target_extent)
+		CharacterArt.place_sprite(_closeup_actor, actor.sprite_frames.get_frame_texture(&"idle", 0), actor_extent * zoom, 0.0)
+		CharacterArt.place_sprite(_closeup_target, target.sprite_frames.get_frame_texture(&"idle", 0), target_extent * zoom, 0.0)
 	var floor_y := CLOSEUP_FLOOR
 	var actor_from := Vector2(110.0 if party_attacks else 530.0, floor_y)
 	var actor_to := Vector2(250.0 if party_attacks else 390.0, floor_y)
@@ -163,6 +169,10 @@ func _closeup_impact(target_at: Vector2, harmless: bool) -> void:
 
 func _dress(big: AnimatedSprite2D, unit: AnimatedSprite2D) -> void:
 	big.sprite_frames = unit.sprite_frames
+	if unit.has_meta(&"phase_idle"):
+		big.set_meta(&"phase_idle", unit.get_meta(&"phase_idle"))
+	else:
+		big.remove_meta(&"phase_idle")
 	big.flip_h = unit.flip_h
 	big.modulate = unit.modulate
 	big.self_modulate = Color.WHITE
@@ -282,7 +292,10 @@ func _show_death(event: Dictionary) -> Tween:
 func _apply_pose(event: Dictionary) -> void:
 	match event["type"]:
 		"action_resolved":
-			_play(_units.get(event.get("actor_id", "")), &"idle")
+			var actor: AnimatedSprite2D = _units.get(event.get("actor_id", ""))
+			if CharacterArt.skill_clip(actor, event.get("skill_id", "")) == &"phase_change":
+				actor.set_meta(&"phase_idle", &"idle_phase_2")
+			_play(actor, &"idle")
 			_play(_units.get(event.get("target_id", "")), &"idle")
 			if _number != null:
 				_number.queue_free()
@@ -303,6 +316,8 @@ func _apply_pose(event: Dictionary) -> void:
 
 
 func _play(unit: AnimatedSprite2D, clip: StringName) -> void:
+	if clip == &"idle" and unit != null and unit.has_meta(&"phase_idle"):
+		clip = unit.get_meta(&"phase_idle")
 	if unit != null and unit.sprite_frames != null and unit.sprite_frames.has_animation(clip):
 		unit.play(clip)
 

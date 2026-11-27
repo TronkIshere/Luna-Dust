@@ -7,6 +7,7 @@ const TILES := preload("res://assets/art/environment/ruins/ruins-tiles.png")
 const ROOM_SIZE := Vector2(288, 176)
 const MAP_LAYERS := ["background", "flagstones", "foreground"]
 const COMBAT_LAYERS := ["far_wall", "mid_props", "floor_strip", "foreground_frame"]
+const TIDECAVE_BOSS_STAGES := ["boss_tide_matriarch", "boss_tidewarden_grotto"]
 const ARENA_BY_TEMPLATE := {
 	"hall": "ruins_hall",
 	"cloister": "ruins_corridor", "collapsed_corridor": "ruins_corridor", "ruins_corridor": "ruins_corridor",
@@ -55,10 +56,12 @@ static func combat_id(template: String, fighters: Array) -> String:
 	for fighter: Dictionary in fighters:
 		if fighter.get("side") != "enemy":
 			continue
-		var id: String = fighter.get("id", "")
-		match id.trim_prefix("foe_").trim_prefix("canto1:"):
-			"root_mother": return "boss_ossuary_well"
-			"moonwatch_beast": return "boss_moonwatch"
+		var id := PlaceholderArt.enemy_id(str(fighter.get("type_id", fighter.get("id", ""))))
+		match id:
+			"canto1:root_mother": return "boss_ossuary_well"
+			"canto1:moonwatch_beast": return "boss_moonwatch"
+			"canto1:tide_eye_matriarch": return "boss_tide_matriarch"
+			"canto1:tidewarden": return "boss_tidewarden_grotto"
 	return ARENA_BY_TEMPLATE.get(template.trim_prefix("canto1:"), "")
 
 
@@ -68,11 +71,12 @@ static func make_layers(id: String, combat: bool) -> Node2D:
 	room.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	room.z_index = -1 if combat else 0
 	var mode := "combat" if combat else "map"
+	var directory := "res://assets/art/phase65/environment/" if combat and id in TIDECAVE_BOSS_STAGES else PATH
 	for layer: String in (COMBAT_LAYERS if combat else MAP_LAYERS):
 		var image := Sprite2D.new()
 		image.name = layer
 		image.centered = false
-		image.texture = load(PATH + "%s/%s/%s.png" % [id, mode, layer])
+		image.texture = load(directory + "%s/%s/%s.png" % [id, mode, layer])
 		if layer.begins_with("foreground"):
 			image.z_index = 3 if combat else 1
 		room.add_child(image)

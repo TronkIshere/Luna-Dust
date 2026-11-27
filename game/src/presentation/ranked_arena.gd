@@ -97,7 +97,7 @@ func _process(delta: float) -> void:
 	_area.energy = _area_energy * (1.0 + _flicker * sin(_clock * 9.0) + _flicker * 0.6 * sin(_clock * 23.7))
 
 
-func _make_light(at: Vector2, scale: float) -> PointLight2D:
+func _make_light(at: Vector2, scale: float, parent: Node2D = null) -> PointLight2D:
 	var gradient := Gradient.new()
 	gradient.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 0)])
 	var texture := GradientTexture2D.new()
@@ -111,7 +111,7 @@ func _make_light(at: Vector2, scale: float) -> PointLight2D:
 	light.texture = texture
 	light.texture_scale = scale
 	light.position = at
-	add_child(light)
+	(parent if parent != null else self).add_child(light)
 	return light
 
 
@@ -238,7 +238,7 @@ func _make_entry(fighter: Dictionary) -> Dictionary:
 	add_child(anchor)
 	var sprite := AnimatedSprite2D.new()
 	sprite.set_meta(&"combat_side", fighter["side"])
-	# D-50: a mapped Canto I enemy or boss uses the shared placeholder, which already faces left
+	# Approved Canto I enemies already face left.
 	var art := CharacterArt.frames(fighter["id"], true) if fighter["side"] == "party" else PlaceholderArt.enemy_frames(art_id(fighter), true)
 	var fallback := PARTY_FRAMES if fighter["side"] == "party" else ENEMY_FRAMES
 	sprite.sprite_frames = art if art != null else fallback
@@ -250,6 +250,12 @@ func _make_entry(fighter: Dictionary) -> Dictionary:
 				break
 	anchor.add_child(sprite)
 	sprite.play(&"idle")
+	if fighter["side"] == "enemy" and art != null:
+		var emission := PlaceholderArt.enemy_emission(art_id(fighter))
+		if not emission.is_empty():
+			var light := _make_light(Vector2(0, -9), 0.5, anchor)
+			light.color = Color(emission)
+			light.energy = 0.32
 	var name_tag := _label(anchor, 10)
 	var health := _label(anchor, 9)
 	var intent := _label(anchor, 9)
@@ -279,13 +285,28 @@ func _update_entry(entry: Dictionary) -> void:
 		entry["root"].position.y += RUINS_ROW_OFFSET
 	var sprite: AnimatedSprite2D = entry["sprite"]
 	var slot_scale := 0.68 if int(fighter["rank_size"]) == 1 else 1.02
+	var stage_scale := RUINS_COMBAT_SCALE if not _ruins_stage.is_empty() else 1.0
 	if CharacterArt.is_combat_art(sprite):
-		var height := 90.0 * slot_scale * (RUINS_COMBAT_SCALE if not _ruins_stage.is_empty() else 1.0)
-		CharacterArt.place_combat(sprite, height, 34.0)
+		CharacterArt.place_combat(sprite, 90.0 * slot_scale * stage_scale, 34.0)
+		sprite.set_meta(&"arena_silhouette", true)
+	elif fighter["side"] == "enemy" and sprite.sprite_frames != ENEMY_FRAMES:
+		var reference := CharacterArt.KNIGHT_COMBAT.get_frame_texture(&"idle", 0)
+		var class_extent := CharacterArt.silhouette_extent(reference) * 90.0 * 0.68 * stage_scale / CharacterArt.COMBAT_BODY_HEIGHT
+		var multiplier := CharacterArt.COMBAT_BOSS_SCALE if PlaceholderArt.is_boss(art_id(fighter)) else 1.0
+		CharacterArt.place_sprite(sprite, sprite.sprite_frames.get_frame_texture(&"idle", 0),
+			class_extent * multiplier, 34.0)
+		sprite.set_meta(&"arena_silhouette", true)
 	else:
 		sprite.scale = Vector2.ONE * slot_scale
 	if fighter["side"] == "enemy":
-		entry["sprite"].modulate = PlaceholderArt.enemy_tint(art_id(fighter), int(fighter["hp"]), int(fighter["max_hp"]))
+		if sprite.sprite_frames.has_animation(&"idle_phase_2"):
+			var lower_phase := int(fighter["hp"]) * 2 <= int(fighter["max_hp"])
+			var idle := &"idle_phase_2" if lower_phase else &"idle"
+			sprite.set_meta(&"phase_idle", idle)
+			if not fighter.get("dead", false) and sprite.animation in [&"idle", &"idle_phase_2"]:
+				sprite.play(idle)
+		else:
+			sprite.modulate = PlaceholderArt.enemy_tint(art_id(fighter), int(fighter["hp"]), int(fighter["max_hp"]))
 	var name_tag: Label = entry["name"]
 	name_tag.text = short_name(fighter["id"])
 	name_tag.add_theme_color_override("font_color", Color(1.0, 0.84, 0.48) if fighter["id"] == _active else Color(0.87, 0.86, 0.91))
