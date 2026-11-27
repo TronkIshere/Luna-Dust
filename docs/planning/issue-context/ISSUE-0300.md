@@ -203,23 +203,21 @@ Synchronised from the GitHub issue:
 
 ## M. Execution and handoff state
 
-- **Status:** IN PROGRESS
+- **Status:** IN REVIEW
 - **Started:** 2026-11-27
 - **Branch:** `feature/300-p6-gd-03`
-- **PR:** [#355](https://github.com/TronkIshere/Luna-Dust/pull/355), draft.
-- **Reviewed diff base for the decision portrait:** `f494490402a0e2f150e60a9ef647fe0e6a11d659`. The PR records the exact validation head.
+- **PR:** [#355](https://github.com/TronkIshere/Luna-Dust/pull/355).
+- **Last verified commit:** Exact review and validation are recorded in the PR.
 - **Merged commit:** —
 - **Work completed:** Posted [three wireframes](https://github.com/TronkIshere/Luna-Dust/issues/300#issuecomment-7213173353). Implemented the exploration pack inspect panel with a 96×96 icon, rarity glyph, localized item name and lore, and read-only item stats. Back restores pack-slot focus. The ranked decision bar displays the active party member's approved 48×48 portrait, exact stress, and a crescent whose cracks indicate the stress tier. Last Breath takes priority when choosing the expression. Combat status badges pair localized text with the eight approved #298 silhouettes, using the selected standard or colour-blind palette.
-- **Files changed:** Exploration and ranked combat HUD scenes and scripts, character art lookup, ranked combat entry point, EN/VI tables and fit boxes, placeholder art, combat HUD and frontend tests, and this context.
-- **Tests run and results:** The item-inspect slice passed `validate_strings.py` (1,259 IDs) and the Godot 4.7.2 placeholder art, i18n, ranked combat and exploration room tests. The combat HUD test covers numeric stress, tier boundaries, Last Breath, unknown identities, opposing turns, EN/VI fit, all eight atlas frames in both palettes, and palette switching during input lock. Ranked combat and frontend settings regressions also pass.
-- **AC status:** AC3 is covered by tests for four rarity glyphs, five stress crack counts and eight status shapes in both palettes. AC4 is covered by switching the open item inspect between English and Vietnamese. The local Godot checks cover the co-op ID fallback, explicit portrait variant, affliction and deciding name, authored/hosted rank projection, hit/crit visibility, four equipment slots and the conditional Moonwatch lore fixture. The accepted Java authority still needs to provide some of these fields. The earlier packaged replay evidence covers the previous PR head. Repeat the state comparison on the complete final head.
-- **Final interfaces and contracts:** Inspect reads the existing authoritative pack projection and Canto I item metadata without emitting a gameplay command. The decision bar consumes the existing fighter ID, Stress and Last Breath fields and uses the #296 portrait sheets and existing tier strings.
-- **Known limitations:** The decision bar starts at y=272 with initiative at stage top. Exploration shows portrait, HP and Stress at the left, light and pack in the centre and the minimap at the right. Hints follow the setting. A known equipment projection renders fixed slots and reuses inspect and Back focus. An older view hides equipment rather than inferring empty slots. Full hosted wiring, paired state proof and acceptance remain pending.
-- **Blockers:** The live scene remains compatible with the current payload. The required hosted metadata awaits [§8 change-note approval](https://github.com/TronkIshere/Luna-Dust/issues/300#issuecomment-7226888292).
-- **Downstream implications:** #113 continues to wait for full #300 acceptance.
-- **Next exact action:** Apply the approved hosted metadata adapter without changing v2 journal replay, then perform packaged layout, paired replay, authorized review and exact gates on the existing #355.
-
-The bundled combat HUD now reads authored actor and target ranks from the same packaged class data as the local runtime. Every rendered slot with known metadata shows the two rank rows and a localized accessible explanation. The server still decides which actions and targets to offer. Hosted sessions need their matching rank metadata before the online portion of AC2 can be accepted.
+- **Files changed:** Exploration and combat HUD, EN/VI UI strings, the local and hosted presentation adapters, Java projection and validation, and Godot/PostgreSQL tests.
+- **Tests run and results:** Godot combat HUD, ranked combat, placeholder art and EN/VI string checks passed. The Java runtime verifies exact revision matching, authored ranks, equipment instance IDs, unchanged canonical replies and no numerical preview in a fractured frame. PostgreSQL verifies that both accounts can fetch their own current co-op projection, with stale and third-party requests rejected. Packaged replay and exact repository gate results are linked in the PR.
+- **AC status:** Portrait identity and expression, all four skill ranks, rarity glyphs, stress cracks, status shapes, EN/VI item lore and four equipment positions are covered by the Godot and authority tests. Replay equality and full validation are recorded for the exact package in the PR.
+- **Final interfaces and contracts:** The local runtime's private loopback endpoint and the authenticated solo and co-op `presentation/v1` endpoints provide read-only metadata keyed to the current scenario and revision. Metadata supplies deciding-character identity and affliction, canonical skill rank restrictions, four equipment slots, authorized normal-frame preview percentages and the public Moonwatch lore flag. Existing v2 replies and authoritative event journals retain their current schema.
+- **Known limitations:** A runtime without the optional projection retains the existing presentation, with equipment hidden when unsupported. The active Canto story integration and end-to-end hosted route remain #113.
+- **Blockers:** None. The campaign operator [approved the change note under the delegated Owner authority](https://github.com/TronkIshere/Luna-Dust/issues/300#issuecomment-7228432834).
+- **Downstream implications:** #113 uses the combat and equipped-item inspection handoff, exercising actual authored Canto events on the integrated route.
+- **Next exact action:** Finish the existing PR's review and validation, verify the squash on master, update §M and close.
 
 ### Session log
 

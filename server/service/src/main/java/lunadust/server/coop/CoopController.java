@@ -25,6 +25,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -49,6 +50,13 @@ final class CoopController {
 
     @GetMapping("/current")
     Map<String, Object> current(@AuthenticationPrincipal Jwt user) { return service.current(account(user)); }
+
+    @GetMapping("/expeditions/{id}/presentation/v1")
+    Map<String, Object> presentation(@AuthenticationPrincipal Jwt token, @PathVariable long id,
+                                     @RequestParam long revision, @RequestParam(required = false) String skill,
+                                     @RequestParam(required = false) String target) {
+        return service.presentation(id, account(token), revision, skill, target);
+    }
 
     @GetMapping("/expeditions/{id}")
     Map<String, Object> view(@PathVariable long id, @AuthenticationPrincipal Jwt user) { return service.view(id, account(user)); }

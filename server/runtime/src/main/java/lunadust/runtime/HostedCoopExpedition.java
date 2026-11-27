@@ -447,6 +447,24 @@ public final class HostedCoopExpedition {
         return Map.copyOf(view);
     }
 
+    public Map<String, Object> presentation(long account, String skill, String target) {
+        Player player = player(account);
+        Fight fight = activeFight(account);
+        if (fight == null) {
+            var moonwatch = player.sessions().defeatedMoonwatch() || ExpeditionPresentation.defeatedMoonwatch(player.run());
+            return ExpeditionPresentation.exploration(player.run().snapshot, moonwatch);
+        }
+        var rules = fight.initiator.run().rules;
+        var company = new TreeMap<String, ExpeditionConsequences.Member>();
+        for (var actor : fight.actors) {
+            var member = ExpeditionPresentation.company(player(actor.account()).run().snapshot).get(actor.localId());
+            if (member != null) company.put(actor.id(), member);
+        }
+        return ExpeditionPresentation.combat(rules, fight.battle, fight.snapshot.battle(), company, fight.snapshot.minds(),
+                fight.window.ownerAccount() == account, fight.engine.projection(rules, fight.snapshot).frame() == StressMind.Frame.NORMAL,
+                skill, target);
+    }
+
     private List<CoopPartyRules.Actor> currentActors(List<CoopPartyRules.Actor> starting) {
         var actors = new ArrayList<CoopPartyRules.Actor>();
         int rank = 1;

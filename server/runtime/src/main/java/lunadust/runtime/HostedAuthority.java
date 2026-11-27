@@ -43,6 +43,10 @@ public final class HostedAuthority {
 
     ExpeditionSessions cooperativeSessions() { return sessions; }
 
+    public Map<String, Object> presentation(String id, long revision, String skill, String target) {
+        return sessions.presentation(id, revision, skill, target);
+    }
+
     public record TradeCompany(TradeInventory inventory, long dust, int packSlots, boolean inExpedition) {}
 
     public TradeCompany tradeCompany(long account) {

@@ -116,6 +116,16 @@ final class RankedSessions {
         return response;
     }
 
+    synchronized Map<String, Object> presentation(String session, long revision, String skill, String target) {
+        var fight = fights.get(session);
+        if (fight == null || fight.state.sequence() != revision || fight.state.outcome() != RankedBattle.Outcome.ACTIVE) {
+            return Map.of();
+        }
+        var metadata = ExpeditionPresentation.combat(this, fight.battle, fight.state, Map.of(), Map.of(),
+                true, true, skill, target);
+        return Map.of("version", 1, "expedition", session, "revision", revision, "metadata", metadata);
+    }
+
     /** One to four ranks of roles this catalog has: the Priestess needs the Canto I classes (#105). */
     boolean fits(List<?> roles) {
         var classes = content.recruits().classIds();

@@ -399,6 +399,24 @@ public final class RankedBattle {
         return new Preview(skillId, targetId, hit(state, actor, target, skill));
     }
 
+    /** Read-only normal-frame estimate using the same target redirection and chance as the actual roll. */
+    public Integer publicCritPercent(State state, String skillId, String targetId) {
+        if (preview(state, skillId, targetId) == null) return null;
+        Skill skill = skills.get(skillId);
+        if (skill.kind() == Kind.EFFECT || characters.rules(skill.id()).healPercent() != 0) return null;
+        Fighter actor = state.fighter(state.actorId());
+        Fighter target = defended(state, actor, skill, state.fighter(targetId));
+        return critChance(state, actor, target, skill);
+    }
+
+    private int critChance(State state, Fighter actor, Fighter target, Skill skill) {
+        int chance = rawCrit(state, actor, skill);
+        if (characters.perks(actor.id()).opportunist() && actor.side() != target.side()
+                && (target.condition(Status.MARK) != null || target.condition(Status.STUN) != null
+                || state.round() == 1 && state.opening() == Opening.ADVANTAGE)) chance += 15;
+        return clamp(chance, 0, 40);
+    }
+
     public Options options(State state) {
         Fighter actor = state.fighter(state.actorId());
         if (actor == null || !duel && actor.side() != Side.PARTY || !rulesHash.equals(state.rulesHash())) {
@@ -1040,14 +1058,6 @@ public final class RankedBattle {
                 fled = true;
             }
             if (fled) arrange(snapshot().living(boss.side()));
-        }
-
-        private int critChance(State state, Fighter actor, Fighter target, Skill skill) {
-            int chance = rawCrit(state, actor, skill);
-            if (characters.perks(actor.id()).opportunist() && actor.side() != target.side()
-                    && (target.condition(Status.MARK) != null || target.condition(Status.STUN) != null
-                    || state.round() == 1 && state.opening() == Opening.ADVANTAGE)) chance += 15;
-            return clamp(chance, 0, 40);
         }
 
         private void applyCharacterSkill(Fighter actor, Fighter target, Skill skill, boolean landed) {

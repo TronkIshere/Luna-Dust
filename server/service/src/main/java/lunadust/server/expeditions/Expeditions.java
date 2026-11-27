@@ -263,6 +263,15 @@ public class Expeditions {
         }
     }
 
+    Map<String, Object> presentation(long account, String id, long revision, String skill, String target) {
+        synchronized (lock(account)) {
+            var data = host(account, lastSeq(account)).authority.presentation(id, revision, skill, target);
+            if (data.isEmpty()) throw new ApiException(HttpStatus.NOT_FOUND, "presentation_unavailable",
+                    "Presentation is unavailable for this expedition and revision.");
+            return data;
+        }
+    }
+
     public long lastSeq(long account) {
         return jdbc.sql("SELECT coalesce(max(last_seq), 0) FROM sequenced_resources WHERE resource_type = ? AND resource_id = ?")
                 .params(LOG_TYPE, Long.toString(account)).query(Long.class).single();

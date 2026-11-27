@@ -118,6 +118,13 @@ final class CoopService {
         return response(load(id, members), actor, List.of());
     }
 
+    Map<String, Object> presentation(long id, long actor, long revision, String skill, String target) {
+        var run = load(id, participants(id, actor));
+        if (revision != run.revision()) throw conflict("stale_revision");
+        return Map.of("version", 1, "expedition", Long.toString(id), "account", Long.toString(actor),
+                "revision", revision, "metadata", run.authority().presentation(actor, skill, target));
+    }
+
     Map<String, Object> assistance(long id, long actor, String kind, String confirmation) {
         return locked(id, actor, run -> {
             bounties.touch(id, actor);
