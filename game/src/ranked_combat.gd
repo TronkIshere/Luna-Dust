@@ -640,6 +640,9 @@ func _drive_test() -> void:
 	if not test is Dictionary or test.get("scenario") not in SCENARIOS or not test.get("party_roles") is Array 			or test.get("policy") not in ["attack", "pass", "retreat"] or not test.get("exercise", []) is Array:
 		_fail("ui.error.test_input")
 		return
+	if test.has("accessibility") and not _apply_test_accessibility(test["accessibility"]):
+		_fail("ui.error.test_input")
+		return
 	var occupied := 0
 	for role: Variant in test["party_roles"]:
 		if not role is String or not ROLES.has(role):
@@ -694,6 +697,22 @@ func _drive_test() -> void:
 	if not _test_failed:
 		print("P3 COMBAT PASS ", outcome)
 		get_tree().quit()
+
+
+## The packaged replay test compares one non-persistent option at a time against a controlled baseline.
+func _apply_test_accessibility(option: Variant) -> bool:
+	var toggles := ["distortion_off", "flicker_reduction", "colorblind_icons"]
+	if option not in toggles and option not in ["baseline", "text_size", "remap"]:
+		return false
+	for setting: String in toggles:
+		GameSettings.set_value(setting, option == setting, false)
+	GameSettings.set_value("text_size", "large" if option == "text_size" else "normal", false)
+	if option == "remap":
+		var event := InputEventKey.new()
+		event.physical_keycode = KEY_F8
+		GameSettings.rebind("ui_accept", event, false)
+	print("P3 COMBAT ACCESSIBILITY ", option)
+	return true
 
 
 func _try_exercise(pending: Array) -> bool:

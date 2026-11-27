@@ -206,13 +206,13 @@ Synchronised from the GitHub issue:
 - **Status:** IN PROGRESS
 - **Started:** 2026-11-27
 - **Branch:** `feature/110-p6-gd-01`
-- **PR:** Draft from the branch above.
-- **Last verified commit:** `1e99f6c5450e42d662ce805ec3f2f7ad28dcd93d` (master at branch time).
+- **PR:** [#354](https://github.com/TronkIshere/Luna-Dust/pull/354), draft. Its validation comment records the exact head.
+- **Reduced-flicker commit:** `57da58cd94f41b3aced2f452c9997d5e617d8f9a`.
 - **Merged commit:** —
-- **Work completed:** Reused the existing reduced-flicker setting to keep ranked combat area lighting stable. Switching it off resumes the existing animation.
-- **Files changed:** `game/src/presentation/ranked_arena.gd`, `game/tests/ranked_combat_test.gd` and this context.
-- **Tests run and results:** Godot 4.7.2 headless ranked combat test reproduced the failing arena-light assertions (exit 1) before the change and passed after it (exit 0). The stress presentation regression also passed (exit 0).
-- **AC status:** Partial AC4. Area light stability and toggling are verified. The complete accessibility-to-state-hash matrix and AC1–3/5 remain open.
+- **Work completed:** Reused the existing reduced-flicker setting to keep ranked combat area lighting stable. Switching it off resumes the existing animation. Added a packaged replay check that varies the five accessibility options independently against a fixed ranked combat.
+- **Files changed:** `game/src/presentation/ranked_arena.gd`, `game/tests/ranked_combat_test.gd`, `game/src/ranked_combat.gd`, `scripts/ci/validate_ranked_combat.py` and this context.
+- **Tests run and results:** Godot 4.7.2 headless ranked combat test reproduced the failing arena-light assertions before the fix and passed afterwards. The stress presentation regression passed. `python scripts/ci/validate_ranked_combat.py <package> --accessibility --output <evidence>` passed all six Windows runs and Java replays. Each produced the identical rules state hash `5d7c694c369691878767aca6d0e73e63ebd0e1aee2f225947f48b6978234bc46`. The old client failed the runner's check that the requested option was applied.
+- **AC status:** AC4 has packaged ranked combat evidence for distortion off, flicker reduction, color-blind icons, large text and rebinding. Prologue integration, the manual visual pass and AC1–3/5 remain open.
 - **Final interfaces and contracts:** The existing `GameSettings.flicker_reduction` applies to ranked area light. No shared contract change.
 - **Known limitations:** Existing prologue maps, triggers and Java fight kits need orchestration and end-to-end proof. Authoritative guild naming is still pending.
 - **Blockers:** Guild-name persistence and any new client command need approved contract and migration change notes.
@@ -224,3 +224,4 @@ Synchronised from the GitHub issue:
 | Date | Session summary |
 |---|---|
 | 2026-11-27 | Verified #102, #105 and #106 closed with DONE handoffs. Reproduced and fixed one accessible lighting path. |
+| 2026-11-27 | Verified the baseline and five accessibility permutations against the same Java rules state in the Windows package. |
