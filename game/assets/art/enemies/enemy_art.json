@@ -6,6 +6,7 @@
   "canto1:repeater": {
    "kind": "enemy",
    "map_atlas": "repeater_overworld.png",
+   "map_frames": "walk/repeater.tres",
    "combat": {
     "atlas": "enemies/repeater_combat.png",
     "cell": [
@@ -40,6 +41,7 @@
   "canto1:dust_root": {
    "kind": "enemy",
    "map_atlas": "dust_root_overworld.png",
+   "map_frames": "walk/dust_root.tres",
    "combat": {
     "atlas": "enemies/dust_root_combat.png",
     "cell": [
@@ -74,6 +76,7 @@
   "canto1:lamp_keeper": {
    "kind": "enemy",
    "map_atlas": "lamp_keeper_overworld.png",
+   "map_frames": "walk/lamp_keeper.tres",
    "combat": {
     "atlas": "enemies/lamp_keeper_combat.png",
     "cell": [
@@ -109,6 +112,7 @@
   "canto1:crystal_sentinel": {
    "kind": "enemy",
    "map_atlas": "crystal_sentinel_overworld.png",
+   "map_frames": "walk/crystal_sentinel.tres",
    "combat": {
     "atlas": "enemies/crystal_sentinel_combat.png",
     "cell": [
@@ -144,6 +148,7 @@
   "canto1:ossuary_hound": {
    "kind": "enemy",
    "map_atlas": "ossuary_hound_overworld.png",
+   "map_frames": "walk/ossuary_hound.tres",
    "combat": {
     "atlas": "enemies/ossuary_hound_combat.png",
     "cell": [
@@ -285,6 +290,7 @@
   "canto1:tide_eye": {
    "kind": "enemy",
    "map_atlas": "tide_eye_overworld.png",
+   "map_frames": "walk/tide_eye.tres",
    "combat": {
     "atlas": "enemies/tide_eye_combat.png",
     "cell": [
@@ -320,6 +326,7 @@
   "canto1:maddened_merfolk": {
    "kind": "enemy",
    "map_atlas": "maddened_merfolk_overworld.png",
+   "map_frames": "walk/maddened_merfolk.tres",
    "combat": {
     "atlas": "enemies/maddened_merfolk_combat.png",
     "cell": [
@@ -354,6 +361,7 @@
   "canto1:shellback": {
    "kind": "enemy",
    "map_atlas": "shellback_overworld.png",
+   "map_frames": "walk/shellback.tres",
    "combat": {
     "atlas": "enemies/shellback_combat.png",
     "cell": [
@@ -388,6 +396,7 @@
   "canto1:tide_caller": {
    "kind": "enemy",
    "map_atlas": "tide_caller_overworld.png",
+   "map_frames": "walk/tide_caller.tres",
    "combat": {
     "atlas": "enemies/tide_caller_combat.png",
     "cell": [
@@ -422,6 +431,7 @@
   "canto1:dust_drowned_miner": {
    "kind": "enemy",
    "map_atlas": "dust_drowned_miner_overworld.png",
+   "map_frames": "walk/dust_drowned_miner.tres",
    "combat": {
     "atlas": "enemies/dust_drowned_miner_combat.png",
     "cell": [

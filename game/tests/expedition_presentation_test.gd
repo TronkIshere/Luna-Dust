@@ -97,6 +97,7 @@ func run() -> void:
 		and not room._foe.flip_h, "#288: the room shows its foe's map art by foe_type_id")
 	var normal_extent := CharacterArt.silhouette_extent(room._foe.sprite_frames.get_frame_texture(&"idle", 0)) * room._foe.scale.x
 	check(is_equal_approx(normal_extent, CharacterArt.map_extent()), "A regular enemy matches the class map extent")
+	check_regular_enemy_movement(room, typed)
 	for boss_id: String in ["root_mother", "moonwatch_beast", "tide_eye_matriarch", "tidewarden"]:
 		typed["expedition"]["foe_type_id"] = "canto1:" + boss_id
 		check(room.present(typed) == OK, "Presents the map encounter for " + boss_id)
@@ -177,6 +178,44 @@ func run() -> void:
 		check(should_capture and strip.save_png(args[2]) == OK, "Saved four rendered light states")
 	check_ruins_routes(room, view)
 	quit(1 if failures else 0)
+
+
+func check_regular_enemy_movement(room: ExplorationRoom, view: Dictionary) -> void:
+	var count := 0
+	for id: String in PlaceholderArt.enemy_ids():
+		if PlaceholderArt.is_boss(id):
+			continue
+		count += 1
+		view["expedition"]["foe_type_id"] = id
+		check(room.present(view) == OK, "Presents regular enemy " + id)
+		var foe := room._foe
+		var frames := foe.sprite_frames
+		var rooted := id == "canto1:dust_root"
+		var clips := [&"shudder"] if rooted else [&"walk_S", &"walk_E", &"walk_N", &"walk_W"]
+		var registered := true
+		for clip: StringName in clips:
+			if not frames.has_animation(clip) or frames.get_frame_count(clip) != 4 or not frames.get_animation_loop(clip):
+				registered = false
+				continue
+			for index in range(4):
+				var texture := frames.get_frame_texture(clip, index)
+				registered = registered and texture.get_size() == Vector2(32, 48) and CharacterArt.silhouette(texture).end.y == 46
+		check(registered, id + " loops registered 32×48 frames on the idle foot line")
+		var spawn := room.player.position + Vector2(42, 0)
+		foe.position = spawn
+		room._foe_alert = true
+		room._update_foe(0.016)
+		if rooted:
+			check(foe.position == spawn and foe.animation == &"shudder", "Dust Root shudders in place")
+			var encounter: Array[String] = []
+			room.encounter_requested.connect(func(initiative: String) -> void: encounter.append(initiative), CONNECT_ONE_SHOT)
+			foe.position = room.player.position + Vector2(8, 0)
+			room._update_foe(0.016)
+			check(encounter == ["enemy"], "Approaching Dust Root still starts the encounter")
+		else:
+			check(foe.position.x < spawn.x and foe.animation == &"walk_W" and foe.is_playing(),
+				id + " uses its own walk during an expedition chase")
+	check(count == 10, "All ten regular Canto I enemies exercised")
 
 
 func check_ruins_routes(room: ExplorationRoom, baseline: Dictionary) -> void:
