@@ -159,21 +159,21 @@ Synchronised from the GitHub issue:
 
 ## M. Execution and handoff state
 
-- **Status:** IN REVIEW
+- **Status:** DONE
 - **Started:** 2026-11-27
 - **Branch:** `feature/301-p6-aud-00`
 - **PR:** [#353](https://github.com/TronkIshere/Luna-Dust/pull/353).
-- **Last verified commit:** `eabe2a1c5175bcecf0eed88bfc5a315074e1227b` (unchanged source audio verified against the delivery evidence). The PR records full-suite evidence for the reconciled head.
-- **Merged commit:** —
+- **Last verified commit:** `e44bda9a76e1c84ed220cdc5eaddca391826dc34` (master).
+- **Merged commit:** `e44bda9a76e1c84ed220cdc5eaddca391826dc34` (squash of #353 on 2026-11-27 at 19:29:27 ICT).
 - **Work completed:** Synced 114 audio inventory IDs and statuses. Preserved the original 64 candidate WAVs and added 151 one-shots for 46 exploration, skill, enemy and special rows. The 82 procedural rows have exact mappings for 43 skills and 14 enemies/bosses. Staged 34 original recordings and credits covering all 29 ambience and music source rows.
 - **Files changed:** [Audio inventory](../../AUDIO_LIST.md), source generator under `tools/audio/`, raw candidates and QA under `audio/canto1/`, this context and the index.
 - **Tests run and results:** The [technical delivery review](../../../audio/canto1/DELIVERY_QA.md) records all 249 exact asset hashes, 215 procedural PCM and format checks, full decode of 34 library files, 11 distinct intent captures, preserved bytes for the original 64 WAVs, and the preserved EN/VI caption key and Miner stress action.
 - **AC status:** The [inventory](../../AUDIO_LIST.md) lists producer, license and disposition for 114/114 IDs. The public `attack`, `debuff` and `other` cues and all authored intent types have distinct assets. The [delivery disposition](../../AUDIO_LIST.md#delivery-disposition-for-p6) records 111 source deliveries and three spoken cuts with reasons for Owner review at #116. It also records dedicated arrangements to omit and the applicable substitutes.
 - **Final interfaces and contracts:** Mono 24 kHz/16-bit procedural WAVs and credited library sources. The remaining SFX manifest maps authored subject IDs and events to sources. Skill-specific cues apply only when the skill is visible in the view.
 - **Known limitations:** #108 owns runtime routing, loops, layer transitions, listening and integrated mix captures. The Owner owns creative review at #116. Technical source evidence records no human listening sign-off.
-- **Blockers:** Complete exact-head PR review, scoped online check and full suite before merging.
+- **Blockers:** None for #301.
 - **Downstream implications:** Notify #108 after the merge and verified closure. The delivery disposition preserves the observable intent categories and narrative caption keys.
-- **Next exact action:** Review the exact reconciled PR head. Run mandatory validation, then apply delegated review and merge, verify master, finalize §M and notify #108.
+- **Next exact action:** Close #301 and notify #108 that the verified audio sources and delivery disposition are available.
 
 ### Session log
 
@@ -184,3 +184,4 @@ Synchronised from the GitHub issue:
 | 2026-11-27 | Rendered the combat outcomes, status application/tick pairs and Last Breath heartbeat, and verified reproducibility and compatibility with the existing 31 files. |
 | 2026-11-27 | Rendered the remaining non-spoken procedural one-shots and checked the inventory against the authored Canto I roster. |
 | 2026-11-27 | Rechecked all source assets, decoded the library and recorded the delivery and cut decisions for #116. |
+| 2026-11-27 | [Independent P6 review and pre-merge checklist](https://github.com/TronkIshere/Luna-Dust/pull/353#issuecomment-7218302628) recorded online validation with zero errors/warnings and full local validation 12/12 in 258.9 s on `cfba6f059b8014d3fbdb629d73c805053af913e6`. After squash, master passed 12/12 in 264.2 s including both exports and three staged online expeditions. |
