@@ -1517,6 +1517,22 @@
    "w": 220,
    "lines": 3
   },
+  "ui.shared.interact": {
+    "w": 186,
+    "h": 32
+  },
+  "ui.shared.npc.quartermaster": {
+    "w": 110,
+    "h": 14
+  },
+  "ui.shared.npc.recruiter": {
+    "w": 110,
+    "h": 14
+  },
+  "ui.shared.npc.registrar": {
+    "w": 110,
+    "h": 14
+  },
   "ui.shared.tab": {
    "w": 90,
    "lines": 1

@@ -7,7 +7,7 @@
   24
  ],
  "instance": "player",
- "safe": false,
+ "safe": true,
  "light": "dark",
  "spawn": [
   2,
@@ -57,7 +57,7 @@
    "to": "canto1:z1b_fallen_shrine",
    "entry": "south",
    "requires": [
-    "FLAG_B1_DONE"
+    "FLAG_COURT_CHECKED"
    ]
   }
  },
@@ -105,48 +105,7 @@
    ]
   }
  ],
- "overlays": [
-  {
-   "overlay": "cracks",
-   "variant": 0,
-   "cell": [
-    28,
-    4
-   ]
-  },
-  {
-   "overlay": "cracks",
-   "variant": 1,
-   "cell": [
-    28,
-    6
-   ]
-  },
-  {
-   "overlay": "rubble",
-   "variant": 2,
-   "cell": [
-    27,
-    6
-   ]
-  },
-  {
-   "overlay": "soot",
-   "variant": 3,
-   "cell": [
-    15,
-    11
-   ]
-  },
-  {
-   "overlay": "rubble",
-   "variant": 4,
-   "cell": [
-    6,
-    12
-   ]
-  }
- ],
+ "overlays": [],
  "anchors": {
   "embers": [
    15,
@@ -228,17 +187,118 @@
  ],
  "decor": [
   {
-   "asset": "broken_wall",
-   "cell": [
-    7,
-    7
+   "asset_mmo": "retaining_wall",
+   "at": [
+    166,
+    376
    ]
   },
   {
-   "asset": "broken_wall",
-   "cell": [
-    21,
-    7
+   "asset_mmo": "retaining_wall",
+   "at": [
+    268,
+    335
+   ]
+  },
+  {
+   "asset_mmo": "retaining_wall",
+   "at": [
+    509,
+    223
+   ]
+  },
+  {
+   "asset_mmo": "ruin_paving",
+   "at": [
+    510,
+    383
+   ],
+   "layer": "floor"
+  }
+ ],
+ "terrain_grid": "ruin",
+ "collision": [
+  [
+   127,
+   368,
+   78,
+   8
+  ],
+  [
+   229,
+   327,
+   78,
+   8
+  ],
+  [
+   470,
+   215,
+   78,
+   8
+  ],
+  [
+   461,
+   366,
+   14,
+   8
+  ],
+  [
+   555,
+   387,
+   14,
+   8
+  ]
+ ],
+ "flames": [
+  {
+   "at": [
+    509,
+    387
+   ],
+   "flag": ""
+  }
+ ],
+ "paved": [
+  [
+   4,
+   11,
+   7,
+   3
+  ],
+  [
+   10,
+   10,
+   10,
+   7
+  ],
+  [
+   14,
+   1,
+   5,
+   9
+  ],
+  [
+   23,
+   5,
+   4,
+   5
+  ]
+ ],
+ "npcs": [
+  {
+   "id": "canto1:court_julian",
+   "skin": "julian",
+   "at": [
+    468,
+    374
+   ]
+  },
+  {
+   "id": "canto1:court_alice",
+   "skin": "alice",
+   "at": [
+    562,
+    395
    ]
   }
  ]

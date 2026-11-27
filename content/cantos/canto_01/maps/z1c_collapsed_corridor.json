@@ -7,7 +7,7 @@
   16
  ],
  "instance": "player",
- "safe": false,
+ "safe": true,
  "light": "dark",
  "spawn": [
   2,
@@ -49,7 +49,7 @@
    "to": "canto1:z2_hill_road",
    "entry": "west",
    "requires": [
-    "FLAG_B3_DONE"
+    "FLAG_PASSAGE_CHECKED"
    ]
   }
  },
@@ -83,32 +83,7 @@
    ]
   }
  ],
- "overlays": [
-  {
-   "overlay": "rubble",
-   "variant": 0,
-   "cell": [
-    11,
-    5
-   ]
-  },
-  {
-   "overlay": "cracks",
-   "variant": 3,
-   "cell": [
-    23,
-    10
-   ]
-  },
-  {
-   "overlay": "rubble",
-   "variant": 5,
-   "cell": [
-    35,
-    12
-   ]
-  }
- ],
+ "overlays": [],
  "anchors": {
   "soldier_corpse": [
    28,
@@ -120,6 +95,10 @@
   ],
   "gate": [
    38,
+   8
+  ],
+  "passage_gate": [
+   39,
    8
   ]
  },
@@ -175,5 +154,83 @@
    ],
    "landmark": "gate"
   }
+ ],
+ "terrain_grid": "ruin",
+ "decor": [
+  {
+   "asset_mmo": "retaining_wall",
+   "at": [
+    111,
+    253
+   ]
+  },
+  {
+   "asset_mmo": "retaining_wall",
+   "at": [
+    331,
+    190
+   ]
+  },
+  {
+   "asset_mmo": "retaining_wall",
+   "at": [
+    573,
+    244
+   ]
+  },
+  {
+   "asset_mmo": "retaining_wall",
+   "at": [
+    1178,
+    220
+   ],
+   "flip": true
+  }
+ ],
+ "collision": [
+  [
+   72,
+   245,
+   78,
+   8
+  ],
+  [
+   292,
+   182,
+   78,
+   8
+  ],
+  [
+   534,
+   236,
+   78,
+   8
+  ]
+ ],
+ "paved": [
+  [
+   2,
+   8,
+   10,
+   2
+  ],
+  [
+   10,
+   10,
+   9,
+   2
+  ],
+  [
+   19,
+   7,
+   13,
+   3
+  ],
+  [
+   34,
+   8,
+   7,
+   2
+  ]
  ]
 }

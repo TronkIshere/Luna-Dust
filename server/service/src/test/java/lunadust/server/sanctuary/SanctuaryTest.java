@@ -79,16 +79,17 @@ class SanctuaryTest {
         assertEquals(Sanctuary.WIDTH, (int) read(entered, "$.area.width"));
         assertEquals(1, rows(entered, a.id()).size(), "b sees a");
         int startX = (int) rows(entered, a.id()).getFirst().get("x");
+        int startY = (int) rows(entered, a.id()).getFirst().get("y");
 
         age(a, 1);
-        ok(move(a, 1, startX + 40, Sanctuary.HEIGHT / 2));
+        ok(move(a, 1, startX + 40, startY));
         Map<String, Object> seen = rows(ok(call(b, "GET", "/sanctuary", null)), a.id()).getFirst();
         assertEquals(startX + 40, seen.get("x"), "b sees a's accepted move");
         assertEquals("1", seen.get("seq"));
 
         ok(move(a, 1, 0, 0));  // duplicate seq: no effect
         age(a, 1);
-        ok(move(a, 3, startX + 60, Sanctuary.HEIGHT / 2));
+        ok(move(a, 3, startX + 60, startY));
         ok(move(a, 2, 0, 0));  // arrives late, after seq 3: stale, no effect
         seen = rows(ok(call(b, "GET", "/sanctuary", null)), a.id()).getFirst();
         assertEquals(startX + 60, seen.get("x"));
@@ -113,6 +114,24 @@ class SanctuaryTest {
         assertTrue((int) self.get("x") - x <= Sanctuary.MAX_SPEED + Sanctuary.SLACK, "a teleport is clamped: " + self);
         assertError(call(a, "POST", "/sanctuary/moves", "{\"seq\":0,\"x\":1,\"y\":1}"), 400, "invalid_request");
         assertError(call(a, "POST", "/sanctuary/moves", "{\"x\":1,\"y\":1}"), 400, "invalid_request");
+    }
+
+    @Test
+    void guildHallRejectsCrossingATableEvenWithAWalkableEndpoint() {
+        Player a = player();
+        HttpResponse<String> view = ok(call(a, "POST", "/sanctuary/enter", null));
+        assertEquals("z5_guild_hall", read(view, "$.area.layout"));
+        jdbc.sql("UPDATE sanctuary_presence SET x = 213, y = 234 WHERE account_id = ?")
+                .param(Long.parseLong(a.id())).update();
+        age(a, 1);
+        var stopped = rows(ok(move(a, 1, 213, 296)), a.id()).getFirst();
+        assertEquals(250, stopped.get("y"), "the table stops the swept foot collider");
+        age(a, 1);
+        var beside = rows(ok(move(a, 2, 300, 250)), a.id()).getFirst();
+        assertEquals(300, beside.get("x"), "the player can go around the table");
+        age(a, 1);
+        var past = rows(ok(move(a, 3, 300, 296)), a.id()).getFirst();
+        assertEquals(296, past.get("y"), "the floor beyond the table is open");
     }
 
     @Test

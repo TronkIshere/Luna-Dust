@@ -1,5 +1,7 @@
 # Nghiệm thu bốn cảnh mẫu · Canto I V3.0
 
+> Vòng kiểm tiếp theo có hội quán online và tuyến mặt đất an toàn. Xem [Rà map và hội quán MMO](CANTO_I_MMO_MAP_REVIEW.md).
+
 **Trạng thái Milestone D · Chưa qua cổng hình ảnh.** Đã render, xem trực tiếp, so sánh với baseline `344ed1e`, sửa rồi render lại. Kết quả gameplay và kiểm ảnh ghi riêng để không nhầm tính hợp lệ của dữ liệu với chất lượng hình ảnh.
 
 [Bốn cặp trước và sau tại 640×360](../../../art/ref/environment/canto-v3/before-after.png) · [Bảng tỷ lệ 1×](../../../art/ref/environment/canto-v3/scale.png) · [Hồ Tidecaves trong chuyến săn, seed 1](../../../art/ref/environment/canto-v3/tidecaves-gameplay.png)

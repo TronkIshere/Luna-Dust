@@ -7,7 +7,7 @@
   24
  ],
  "instance": "player",
- "safe": false,
+ "safe": true,
  "light": "dim",
  "spawn": [
   2,
@@ -66,7 +66,12 @@
     17,
     9
    ],
-   "state": "broken"
+   "state": "broken",
+   "asset_mmo": "road_cart",
+   "at": [
+    582,
+    323
+   ]
   },
   {
    "prop": "crate",
@@ -95,6 +100,11 @@
    "cell": [
     38,
     8
+   ],
+   "asset_mmo": "waymarker",
+   "at": [
+    1235,
+    280
    ]
   },
   {
@@ -105,11 +115,43 @@
    ]
   },
   {
-   "prop": "barnacle_rock",
+   "prop": "coral_shard",
+   "cell": [
+    11,
+    6
+   ],
+   "at": [
+    368,
+    208
+   ],
+   "asset_mmo": "dust_pickup",
+   "pickup": "shard_1"
+  },
+  {
+   "prop": "coral_shard",
+   "cell": [
+    25,
+    18
+   ],
+   "at": [
+    816,
+    592
+   ],
+   "asset_mmo": "dust_pickup",
+   "pickup": "shard_2"
+  },
+  {
+   "prop": "coral_shard",
    "cell": [
     46,
-    5
-   ]
+    9
+   ],
+   "at": [
+    1488,
+    304
+   ],
+   "asset_mmo": "dust_pickup",
+   "pickup": "shard_3"
   }
  ],
  "overlays": [],
@@ -213,5 +255,59 @@
     6
    ]
   }
+ ],
+ "terrain_grid": "road",
+ "decor": [],
+ "collision": [
+  [
+   557,
+   311,
+   52,
+   12
+  ],
+  [
+   1223,
+   272,
+   25,
+   8
+  ]
+ ],
+ "paved": [
+  [
+   0,
+   9,
+   15,
+   2
+  ],
+  [
+   13,
+   10,
+   9,
+   3
+  ],
+  [
+   19,
+   12,
+   9,
+   3
+  ],
+  [
+   26,
+   13,
+   8,
+   4
+  ],
+  [
+   32,
+   15,
+   12,
+   3
+  ],
+  [
+   41,
+   14,
+   15,
+   2
+  ]
  ]
 }

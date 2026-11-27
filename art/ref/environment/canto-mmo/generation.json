@@ -1,0 +1,280 @@
+[
+  {
+    "generator": "host_image",
+    "source": "structures-source.png",
+    "sha256": "2d6c4b9771fbea0e69ee68a9dab126e0cf93619c35c6ac237eaf766cb73b9f27",
+    "assets": [
+      {
+        "file": "gate_jamb.png",
+        "size": [
+          51,
+          65
+        ],
+        "colours": 13,
+        "sha256": "a7e20525610b3caa0b524852f867ea56af3aa8bb14bf0c7bb5b912e7e54258e2"
+      },
+      {
+        "file": "gate_lintel.png",
+        "size": [
+          104,
+          53
+        ],
+        "colours": 13,
+        "sha256": "dfb807c5c794e2372e0960c4017bc72f4becf54f4d851bf74d40448843c67140"
+      },
+      {
+        "file": "retaining_wall.png",
+        "size": [
+          96,
+          33
+        ],
+        "colours": 13,
+        "sha256": "d711e7f587300e65049b63d87f7a2d297f25f4f1a081c4081c84bef75e6284cc"
+      },
+      {
+        "file": "ruin_paving.png",
+        "size": [
+          89,
+          48
+        ],
+        "colours": 13,
+        "sha256": "0b420cfaca4f7391687f1a85f15732581c38a8cf8a31d477998d4a6021be3bfa"
+      },
+      {
+        "file": "guild_column.png",
+        "size": [
+          39,
+          73
+        ],
+        "colours": 16,
+        "sha256": "b47bf1b10fc6383a4920488708a903d6918ea122e8e7ce3f336a05b4b7383f03"
+      },
+      {
+        "file": "guild_counter.png",
+        "size": [
+          86,
+          35
+        ],
+        "colours": 16,
+        "sha256": "e73c57fd1af1a5897cba3d696e5b51fa1649c1d6392edf211a411d8e384ae093"
+      }
+    ]
+  },
+  {
+    "generator": "host_image",
+    "source": "guild-source.png",
+    "sha256": "8ca2f1bd497ec1648f7c4fd0b690267d369f4f016c27d9b4223b049189c100ee",
+    "assets": [
+      {
+        "file": "registrar.png",
+        "size": [
+          19,
+          38
+        ],
+        "colours": 14,
+        "sha256": "9ae6075baba006003e7aa30ad0d7d233f2628676ed66bdf25f8c4dccb382517e"
+      },
+      {
+        "file": "quartermaster.png",
+        "size": [
+          17,
+          38
+        ],
+        "colours": 16,
+        "sha256": "07837a0bc5fe34ac44c2b05b59be071a22f5d8b18e375e5c8e597ca180421b0b"
+      },
+      {
+        "file": "recruiter.png",
+        "size": [
+          21,
+          38
+        ],
+        "colours": 14,
+        "sha256": "2721b79d0efc470dba50b7b5374f330e0da895b2e251af0cdeec718f0d5f6732"
+      },
+      {
+        "file": "flame_1.png",
+        "size": [
+          14,
+          12
+        ],
+        "colours": 5,
+        "sha256": "d6f605770984353364686bb66af6d42498baa3e2206c0cba459c14390c232649"
+      },
+      {
+        "file": "flame_2.png",
+        "size": [
+          14,
+          12
+        ],
+        "colours": 6,
+        "sha256": "8f8fe8ea8eaa9cc2d3c2624ea61c5c972f9edf9b60938007d2e81237bd4933e1"
+      },
+      {
+        "file": "flame_3.png",
+        "size": [
+          14,
+          12
+        ],
+        "colours": 4,
+        "sha256": "9bd74bcbb45fd0e58ee73394f01488bf0d8489bedd7a96264ea53edc671e36fe"
+      }
+    ]
+  },
+  {
+    "generator": "host_image",
+    "source": "overland-source.png",
+    "sha256": "baf833670a30945561571d453cf03f2810608052d3ab12371bc15ccf70cd8268",
+    "assets": [
+      {
+        "file": "waymarker.png",
+        "size": [
+          34,
+          38
+        ],
+        "colours": 13,
+        "sha256": "71d6198f772b2ac72d44e630b015db380f5e0d0f1fb053fc6a69efe5073fa93c"
+      },
+      {
+        "file": "road_cart.png",
+        "size": [
+          63,
+          34
+        ],
+        "colours": 16,
+        "sha256": "658869becc312dfa5b474b7ba6bb9e22c704f19d0ba1144acd57b0d4827ff029"
+      },
+      {
+        "file": "repair_cottage.png",
+        "size": [
+          119,
+          116
+        ],
+        "colours": 16,
+        "sha256": "7d157cdc1283073884620fd7b7745e8e2d723b7ce6133d97b13999c35cfe5aa8"
+      },
+      {
+        "file": "awning_house.png",
+        "size": [
+          105,
+          119
+        ],
+        "colours": 16,
+        "sha256": "76197903b0d1bb373f4356dccb002e1f86b927a36fdcb7688024cf8c6cbe556d"
+      },
+      {
+        "file": "dust_merchant.png",
+        "size": [
+          18,
+          38
+        ],
+        "colours": 15,
+        "sha256": "7570b30f7c9eeea10653ee9491c9b2fdc674ae6f18f405f2f663d6bee5331bca"
+      },
+      {
+        "file": "dust_pickup.png",
+        "size": [
+          13,
+          10
+        ],
+        "colours": 9,
+        "sha256": "7457bdaf408d807cc8023319b1847b88de8be2b47810ec45c81df1ac34fed45c"
+      }
+    ]
+  },
+  {
+    "generator": "host_image",
+    "source": "world-npcs-source.png",
+    "sha256": "ccde86f4c1c1164e75242a9e48e78fc95b311716e69e5b1232f8969a8e681e86",
+    "assets": [
+      {
+        "file": "julian.png",
+        "size": [
+          24,
+          38
+        ],
+        "colours": 15,
+        "sha256": "2b2dd734629ade114620397d1f13ccccd90bf9c6bfd2aaf7aa87a19409addab9"
+      },
+      {
+        "file": "alice.png",
+        "size": [
+          23,
+          38
+        ],
+        "colours": 14,
+        "sha256": "45a1abe29a7c285d571945f40b0f269a9fc796ce086b5eb08d719c6aca9854df"
+      },
+      {
+        "file": "marta.png",
+        "size": [
+          21,
+          38
+        ],
+        "colours": 15,
+        "sha256": "6bfbb3db5ba2ec248555b020de4b3d94c8c386dd365eb3f7d8493c3c2ac89ea8"
+      },
+      {
+        "file": "ines.png",
+        "size": [
+          19,
+          38
+        ],
+        "colours": 14,
+        "sha256": "652fd99973c5a6e7131309f38d64a9753e1c08aee995172fed21ff4dfe58b6d7"
+      },
+      {
+        "file": "odo.png",
+        "size": [
+          27,
+          38
+        ],
+        "colours": 16,
+        "sha256": "ad86168939fde703e11ebe1ee82b5b4e496f19d67d6dbf7c6738b1113a877adb"
+      },
+      {
+        "file": "pell.png",
+        "size": [
+          23,
+          38
+        ],
+        "colours": 14,
+        "sha256": "291a5edcd78aa6dbda86b850bd6f6a3a465074bb25b9d465cfa2a885e2de890f"
+      }
+    ]
+  },
+  {
+    "generator": "host_image",
+    "source": "guild-idle-source.png",
+    "sha256": "f9cdee73a001698c70ba6a7263e4773ecbe3a041e87066f219661c326763c5a2",
+    "assets": [
+      {
+        "file": "registrar_idle.png",
+        "size": [
+          19,
+          38
+        ],
+        "colours": 13,
+        "sha256": "76043479546620f4f63878c0b06d8b181cce8188391e17d506f12ee2f53f0a8e"
+      },
+      {
+        "file": "quartermaster_idle.png",
+        "size": [
+          17,
+          38
+        ],
+        "colours": 16,
+        "sha256": "09731d6cf4af32fb6f9a64571a0a54f2182f96b9cff02044b10ac28aac22f000"
+      },
+      {
+        "file": "recruiter_idle.png",
+        "size": [
+          21,
+          38
+        ],
+        "colours": 15,
+        "sha256": "21712268f71345a31c17ecfd4c3ac97491c4f01bf223d0aeeb81564e90133f17"
+      }
+    ]
+  }
+]

@@ -1,5 +1,7 @@
 # Tiến độ master prompt Canto I V3.0
 
+> Vòng kiểm tiếp theo có hội quán online và tuyến mặt đất an toàn. Xem [Rà map và hội quán MMO](CANTO_I_MMO_MAP_REVIEW.md).
+
 Baseline của vòng V3 là nhánh review `codex/canto-i-world-design` tại `344ed1e`. Giữ Production Spec và quyết định owner làm nguồn chuẩn. Sơ đồ địa lý D-48 dùng để lập giả thuyết địa hình, đang chờ chốt trong issue #116.
 
 | Mốc | Trạng thái | Bằng chứng hoặc điều kiện tiếp theo |

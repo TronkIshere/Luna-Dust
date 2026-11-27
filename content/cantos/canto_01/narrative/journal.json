@@ -67,7 +67,7 @@
    ],
    "title": "canto1:journal.oath.title",
    "body": "canto1:journal.oath.body",
-   "requires": "FLAG_B3_DONE"
+   "requires": "FLAG_PASSAGE_CHECKED"
   },
   {
    "id": "canto1:journal_root_mother",

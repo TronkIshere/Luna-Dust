@@ -25,6 +25,9 @@ func run(controller: Node, fixture_path: String) -> void:
 	tabs.current_tab = _town.get_index()  # the town must be on screen to walk
 	if not await _wait(func() -> bool: return _town.opened and not _town.snapshot.is_empty(), "enter the town"):
 		return
+	if _town._hall == null or _town._hall.data["zone"] != "Z5":
+		_pair_fail("The signed-in client did not build the authoritative Guild Hall")
+		return
 	_trace("entered")
 	if not await _wait(func() -> bool: return not _town.avatars().is_empty(), "see the partner"):
 		return

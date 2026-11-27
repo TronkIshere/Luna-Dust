@@ -20,7 +20,7 @@ const STORY_FONT := preload("res://assets/fonts/body_12.tres")
 const SPEED := 100.0
 const INTERACT_RANGE := 34.0
 const VIEW := Vector2(640, 360)
-const FOOTPRINT := [Vector2(-6, 0), Vector2(6, 0), Vector2(0, -4), Vector2(0, 4)]
+
 
 @onready var avatar: AnimatedSprite2D = $Avatar
 @onready var camera: Camera2D = $Camera2D
@@ -32,7 +32,6 @@ var opening: PrologueTriggers
 var gear: Node2D
 var objective: Label
 var guild_sign: Label
-var encounter_rows := {}
 
 signal story_next
 
@@ -43,7 +42,6 @@ var pickups := {}
 var collected := {}
 var inventory := {}
 var active_play: Node2D
-var retry_fight := ""
 var contract_index := 0
 var guild_name := ""
 var message_panel: PanelContainer
@@ -77,13 +75,6 @@ func _physics_process(delta: float) -> void:
 	if not is_instance_valid(map) or story_busy:
 		return
 	var direction := Input.get_vector("walk_left", "walk_right", "walk_up", "walk_down")
-	if campaign and not retry_fight.is_empty():
-		var encounter: Dictionary = encounter_rows[retry_fight]
-		if map.data["id"] == encounter["zone"] \
-				and avatar.position.distance_to(map.anchor_position(encounter["anchor"])) <= 25.0:
-			_retry_encounter.call_deferred()
-			story_busy = true
-			return
 	if campaign or map.data["zone"] == "Z0" and not opening.flags.has("FLAG_SEA_SEEN"):
 		for area: String in map.areas_at(avatar.position):
 			_handle_opening("enter", area)
@@ -171,8 +162,6 @@ func _load_story(data: Dictionary) -> void:
 		if document is Dictionary:
 			for row: Dictionary in document.get("dialogues", []):
 				dialogues[row["id"]] = row
-	for row: Dictionary in data["encounters"]:
-		encounter_rows[row["id"]] = row
 	for row: Dictionary in data["pickups"]:
 		pickups[row["zone"] + "/" + row["anchor"]] = row
 
@@ -193,8 +182,6 @@ func _present_trigger(trigger: Dictionary) -> void:
 				var next := _event("dialogue_end", action["dialogue"])
 				if not next.is_empty():
 					await _present_trigger(next)
-			"battle":
-				await _tutorial(action["encounter"])
 			"grant":
 				_grant(action["items"])
 			"open":
@@ -217,30 +204,10 @@ func _collect(target: String) -> void:
 		# Scripted grants are run by their trigger and must never be awarded twice.
 		if target in ["shard_1", "shard_2", "shard_3", "broken_rosary", "chest"] and item.has("item"):
 			collected[key] = true
+			map.hide_pickup(target)
 			_grant([item["item"]])
 			var label := "canto1:item." + (item["item"] as String).trim_prefix("canto1:") + ".name"
 			caption.text += "\n" + tr(label)
-
-
-func _retry_encounter() -> void:
-	await _tutorial(retry_fight)
-	_update_story_map()
-	story_busy = false
-
-
-func _tutorial(encounter: String) -> void:
-	var result := await _play("res://scenes/ranked_combat.tscn", encounter, "")
-	if result.get("outcome") == "victory":
-		retry_fight = ""
-		_grant(encounter_rows[encounter]["rewards"])
-		var next := _event("battle_won", encounter)
-		if not next.is_empty():
-			await _present_trigger(next)
-	else:
-		retry_fight = encounter
-		_show_zone("z1a_ruin_court")
-		avatar.position = map.anchor_position("embers")
-		_follow_avatar()
 
 
 func _start_contract() -> void:
@@ -251,7 +218,7 @@ func _start_contract() -> void:
 	var row: Array = CONTRACTS[contract_index]
 	for id: String in row[1]:
 		await _dialogue(id)
-	var result := await _play("res://scenes/expedition.tscn", "", row[0])
+	var result := await _play(row[0])
 	if result.get("ending") == "full_extraction":
 		contract_index += 1
 		match contract_index:
@@ -289,10 +256,9 @@ func _aftermath() -> void:
 	caption.show()
 
 
-func _play(path: String, scenario: String, contract: String) -> Dictionary:
-	var scene := load(path) as PackedScene
+func _play(contract: String) -> Dictionary:
+	var scene := load("res://scenes/expedition.tscn") as PackedScene
 	active_play = scene.instantiate()
-	active_play.set("campaign_scenario", scenario)
 	active_play.set("campaign_contract", contract)
 	camera.enabled = false
 	map.hide()
@@ -371,9 +337,7 @@ func _try_step(step: Vector2) -> void:
 	# still enter the actual authored arrival cell.
 	if not map.can_walk(at):
 		return
-	if map.exit_at(at).is_empty() and not FOOTPRINT.all(
-		func(offset: Vector2) -> bool: return map.can_walk(at + offset)
-	):
+	if map.exit_at(at).is_empty() and not map.can_stand(at):
 		return
 	avatar.position = at
 
@@ -402,6 +366,9 @@ func _show_zone(zone: String, entry := "") -> void:
 	_follow_avatar()
 	camera.reset_smoothing()
 	_pose_avatar(true)
+	for target: String in map.data["anchors"]:
+		if collected.has(map.data["id"] + "/" + target):
+			map.hide_pickup(target)
 	gear = null
 	objective = null
 	guild_sign = null
@@ -449,7 +416,13 @@ func _caption() -> void:
 	if map.data["zone"] == "Z0" and not opening.fired.is_empty():
 		instruction += " · " + OPENING_BEATS[mini(opening.fired.size(), OPENING_BEATS.size()) - 1]
 	if campaign:
-		if map.data["zone"] == "Z3" and not opening.flags.has("FLAG_MERCHANT"):
+		if map.data["zone"] == "Z1a" and not opening.flags.has("FLAG_COURT_CHECKED"):
+			instruction += " · Kiểm tra đống than ở giữa sân (E)"
+		elif map.data["zone"] == "Z1b" and not opening.flags.has("FLAG_SHARD"):
+			instruction += " · Kiểm tra mảnh giáp ở điện thờ (E)"
+		elif map.data["zone"] == "Z1c" and not opening.flags.has("FLAG_PASSAGE_CHECKED"):
+			instruction += " · Kiểm tra lối cuối hành lang (E)"
+		elif map.data["zone"] == "Z3" and not opening.flags.has("FLAG_MERCHANT"):
 			instruction += " · E"
 		elif map.data["zone"] == "Z5" and not opening.flags.has("FLAG_GUILD_NAMED"):
 			instruction += " · E"

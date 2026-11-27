@@ -40,6 +40,7 @@ func _run() -> void:
 	_check_alternatives(legend)
 	_check_links()
 	_check_sanctuary()
+	_check_mmo_footprints()
 	_check_story(story)
 	_check_review_slice()
 	var scene := (load("res://scenes/sanctuary.tscn") as PackedScene).instantiate() as CantoMap
@@ -145,15 +146,27 @@ func _check_alternatives(legend: Dictionary) -> void:
 ## Walkable cells reachable from a cell, 4-way (Lore XIII-J §7).
 func _reachable(map: CantoMap, from: Array) -> Array:
 	var start := Vector2i(from[0], from[1])
-	var seen := [start] if map.walkable_cell(start) else []
+	var seen := [start] if map.can_stand(map.center(start)) else []
 	var i := 0
 	while i < seen.size():
 		for step: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
 			var next: Vector2i = seen[i] + step
-			if map.walkable_cell(next) and next not in seen:
+			if next not in seen and _foot_route(map, seen[i], next):
 				seen.append(next)
 		i += 1
 	return seen
+
+
+func _foot_route(map: CantoMap, first: Vector2i, next: Vector2i) -> bool:
+	if not map.walkable_cell(next):
+		return false
+	var origin := map.center(first)
+	var target := map.center(next)
+	for step in range(1, int(origin.distance_to(target)) + 1):
+		var at := origin.move_toward(target, step)
+		if not map.can_stand(at) and (map.exit_at(at).is_empty() or not map.can_walk(at)):
+			return false
+	return true
 
 
 ## Every exit leads to a map whose entry exit leads back (the expedition gate leaves the maps).
@@ -200,16 +213,31 @@ func _check_sanctuary() -> void:
 	check(fire.texture != cold, "the hall fireplace changes state when FLAG_FIRE_LIT is set")
 
 
+func _check_mmo_footprints() -> void:
+	for map: CantoMap in maps.values():
+		check(map.data["safe"], "%s is a safe overland zone" % map.data["id"])
+		for raw: Array in map.data.get("collision", []):
+			var at := Vector2(raw[0] + raw[2] * 0.5, raw[1] + raw[3] * 0.5)
+			check(not map.can_stand(at), "%s blocks foot contact at %s" % [map.data["id"], at])
+	var gate: CantoMap = maps["canto1:z0_cliff_outcrop"]
+	check(gate.can_stand(Vector2(820, 208)) and gate.props.get_child_count() >= 8,
+		"the gate has separate architecture and a clear 32 px threshold")
+	var hall: CantoMap = maps["canto1:z5_guild_hall"]
+	check(not hall.can_stand(Vector2(213, 251)) and hall.can_stand(Vector2(300, 296)),
+		"the table blocks feet and its aisle is open")
+	for slot in 7:
+		check(hall.can_stand(Vector2(288 + (slot - 3) * 24, 208)), "safe Guild Hall spawn %d" % slot)
+	check(hall.nearby_service(Vector2(189, 151)) == "prep", "registrar is reachable from the public side of the counter")
+
+
 func _check_story(story: Dictionary) -> void:
 	var triggers: Array = story["triggers"]
 	var ids := triggers.map(func(t: Dictionary) -> String: return t["id"])
 	check(triggers.size() == 15 and range(15).all(func(i: int) -> bool: return (ids[i] as String).begins_with("canto1:t%02d_" % (i + 1))),
 		"triggers.json lists T01-T15 in order")
-	var encounters := {}
 	for e: Dictionary in story["encounters"]:
-		encounters[e["id"]] = e
 		var map: CantoMap = maps.get(e["zone"])
-		check(map != null and not map.data["safe"] and map.anchor_position(e["anchor"]) != Vector2.INF, "%s is placed in an unsafe zone" % e["id"])
+		check(map != null and map.anchor_position(e["anchor"]) != Vector2.INF, "%s keeps its legacy encounter anchor" % e["id"])
 		check(e["enemies"].all(func(x: Dictionary) -> bool: return x["enemy"] in PlaceholderArt.enemy_ids()), "%s enemies are roster IDs" % e["id"])
 		check(e["no_loss"] and maps[e["fall_respawn"]["zone"]].anchor_position(e["fall_respawn"]["anchor"]) != Vector2.INF,
 			"%s: a fall wakes you at the embers (Lore XVIII §10)" % e["id"])
@@ -223,8 +251,7 @@ func _check_story(story: Dictionary) -> void:
 			"interact": check(map.anchor_position(t["target"]) != Vector2.INF, "%s targets an anchor" % t["id"])
 			"enter": check(map.data.get("areas", {}).has(t["target"]), "%s targets an area" % t["id"])
 		for a: Dictionary in t["actions"]:
-			if a["do"] == "battle":
-				check(encounters.has(a["encounter"]) and not map.data["safe"], "%s starts a placed fight outside the Sanctuary" % t["id"])
+			check(a["do"] != "battle", "%s has no overworld combat" % t["id"])
 			if a["do"] == "grant":
 				check(a["items"].all(func(i: String) -> bool: return i in items), "%s grants roster items" % t["id"])
 

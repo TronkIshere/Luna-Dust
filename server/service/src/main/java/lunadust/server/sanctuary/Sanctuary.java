@@ -1,11 +1,14 @@
 package lunadust.server.sanctuary;
 
+import java.io.IOException;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import lunadust.server.audit.AuditLog;
 import lunadust.server.web.ApiException;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -22,8 +25,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 @Service
 public class Sanctuary {
 
-    public static final int WIDTH = 384;
-    public static final int HEIGHT = 224;
+    public static final int WIDTH = 576;
+    public static final int HEIGHT = 384;
     /** Pixels per second: above the client's run speed (123) so honest clients are never clamped. */
     static final int MAX_SPEED = 140;
     /** Extra pixels for request jitter, earned over one poll interval so a burst of moves cannot add it up. */
@@ -35,22 +38,31 @@ public class Sanctuary {
     private final JdbcClient jdbc;
     private final TransactionTemplate tx;
     private final AuditLog audit;
+    private final SanctuaryFloor floor;
 
-    public Sanctuary(JdbcClient jdbc, TransactionTemplate tx, AuditLog audit) {
+    public Sanctuary(JdbcClient jdbc, TransactionTemplate tx, AuditLog audit,
+                     @Value("${luna.content-root}") String contentRoot) throws IOException {
         this.jdbc = jdbc;
         this.tx = tx;
         this.audit = audit;
+        this.floor = new SanctuaryFloor(Path.of(contentRoot));
     }
 
     /** Enters or re-enters: a present account keeps its position, an absent one starts at its spawn point. */
     public Map<String, Object> enter(long account) {
-        int x = WIDTH / 2 + (int) (account % 7 - 3) * 24;
-        jdbc.sql("INSERT INTO sanctuary_presence (account_id, x, y) VALUES (?, ?, ?) ON CONFLICT (account_id) DO UPDATE SET "
-                        + "x = CASE WHEN sanctuary_presence." + PRESENT + " THEN sanctuary_presence.x ELSE EXCLUDED.x END, "
-                        + "y = CASE WHEN sanctuary_presence." + PRESENT + " THEN sanctuary_presence.y ELSE EXCLUDED.y END, "
-                        + "moved_at = now(), seen_at = now()")
-                .params(account, x, HEIGHT / 2).update();
-        return snapshot(account);
+        int[] spawn = floor.spawn(account);
+        return tx.execute(status -> {
+            int[] position = jdbc.sql("INSERT INTO sanctuary_presence (account_id, x, y) VALUES (?, ?, ?) ON CONFLICT (account_id) DO UPDATE SET "
+                            + "x = CASE WHEN sanctuary_presence." + PRESENT + " THEN sanctuary_presence.x ELSE EXCLUDED.x END, "
+                            + "y = CASE WHEN sanctuary_presence." + PRESENT + " THEN sanctuary_presence.y ELSE EXCLUDED.y END, "
+                            + "moved_at = now(), seen_at = now() RETURNING x, y")
+                    .params(account, spawn[0], spawn[1]).query((rs, n) -> new int[] {rs.getInt(1), rs.getInt(2)}).single();
+            if (!floor.canStand(position[0], position[1])) {
+                jdbc.sql("UPDATE sanctuary_presence SET x = ?, y = ? WHERE account_id = ?")
+                        .params(spawn[0], spawn[1], account).update();
+            }
+            return snapshot(account);
+        });
     }
 
     public Map<String, Object> leave(long account) {
@@ -67,7 +79,8 @@ public class Sanctuary {
                     .query((rs, n) -> new Row(rs.getInt(1), rs.getInt(2), rs.getLong(3), rs.getDouble(4))).optional()
                     .orElseThrow(() -> new ApiException(HttpStatus.CONFLICT, "not_in_sanctuary", "Enter the Sanctuary first."));
             if (seq > row.seq()) {
-                int[] next = clamp(row.x(), row.y(), toX, toY, row.elapsed());
+                int[] position = floor.canStand(row.x(), row.y()) ? new int[] {row.x(), row.y()} : floor.spawn(account);
+                int[] next = floor.traverse(position[0], position[1], clamp(position[0], position[1], toX, toY, row.elapsed()));
                 jdbc.sql("UPDATE sanctuary_presence SET x = ?, y = ?, seq = ?, moved_at = now(), seen_at = now() WHERE account_id = ?")
                         .params(next[0], next[1], seq, account).update();
             }
@@ -105,7 +118,7 @@ public class Sanctuary {
                         "to", Long.toString(rs.getLong(3)))).list();
         Map<String, Object> view = new LinkedHashMap<>();
         view.put("you", Long.toString(account));
-        view.put("area", Map.of("width", WIDTH, "height", HEIGHT, "max_speed", MAX_SPEED));
+        view.put("area", Map.of("width", WIDTH, "height", HEIGHT, "max_speed", MAX_SPEED, "layout", SanctuaryFloor.MAP));
         view.put("players", players);
         view.put("invitations", invitations);
         view.put("party", party(account));

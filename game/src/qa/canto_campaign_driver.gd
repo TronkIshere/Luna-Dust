@@ -9,7 +9,6 @@ const NEXT_ROOM := {"room-0": "room-5", "room-5": "room-6", "room-6": "room-1",
 var campaign: Node2D
 var failed := false
 var captured := ""
-var fights := 0
 var seen := {}
 
 
@@ -30,6 +29,12 @@ func run(scene: Node2D, captures: String) -> void:
 			"Z1a", "Z1b", "Z1c", "Z2", "Z4":
 				var area: String = campaign.map.data["areas"].keys()[0]
 				await _enter_trigger_area(area)
+				var landmark: String = {"Z1a": "embers", "Z1b": "armour_shard", "Z1c": "passage_gate"}.get(campaign.map.data["zone"], "")
+				if not landmark.is_empty():
+					await _interact(landmark)
+					if is_instance_valid(campaign.active_play):
+						_fail("A surface zone started combat")
+						return
 				if campaign.map.data["zone"] == "Z2":
 					for target in ["shard_1", "shard_2", "shard_3"]:
 						await _interact(target)
@@ -41,15 +46,15 @@ func run(scene: Node2D, captures: String) -> void:
 				await _capture("golden-c-z5-hearth-lit")
 		if failed:
 			return
-	if campaign.opening.fired.size() != 15 or campaign.guild_name != "World Review" or fights != 3:
-		_fail("The opening did not complete T01–T15 and three tutorial fights")
+	if campaign.opening.fired.size() != 15 or campaign.guild_name != "World Review":
+		_fail("The opening did not complete T01–T15 before the first expedition")
 		return
 	for index in range(4):
 		await _exit("south")
 		if failed or campaign.contract_index != index + 1:
 			_fail("Contract %d failed to settle in order" % (index + 1))
 			return
-	print("CANTO CAMPAIGN PASS 15 triggers, 3 tutorial fights, 4 extracted boss contracts, Sanctuary epilogue")
+	print("CANTO CAMPAIGN PASS 15 triggers, safe overworld, 4 extracted boss contracts, Sanctuary epilogue")
 	get_tree().quit()
 
 
@@ -133,12 +138,7 @@ func _drive_play(play: Node2D) -> void:
 			if not contract.is_empty() and view.get("ending") != "full_extraction":
 				_fail(contract + " ended " + str(view.get("ending")))
 				return
-			if contract.is_empty():
-				if view.get("outcome") != "victory":
-					_fail("Tutorial fight not won: " + str(play.get("campaign_scenario")))
-					return
-				fights += 1
-			print("CANTO CAMPAIGN SETTLED ", play.get("campaign_scenario") if contract.is_empty() else contract)
+			print("CANTO CAMPAIGN SETTLED ", contract)
 			play.get_node("UI/Result/Again").pressed.emit()
 		"combat":
 			var key: String = contract if not contract.is_empty() else play.get("campaign_scenario")

@@ -7,7 +7,7 @@
   20
  ],
  "instance": "player",
- "safe": false,
+ "safe": true,
  "light": "dark",
  "spawn": [
   12,
@@ -67,6 +67,7 @@
   },
   {
    "prop": "chest",
+   "art_v3": "crate",
    "cell": [
     3,
     7
@@ -106,32 +107,7 @@
    ]
   }
  ],
- "overlays": [
-  {
-   "overlay": "roots",
-   "variant": 0,
-   "cell": [
-    15,
-    12
-   ]
-  },
-  {
-   "overlay": "roots",
-   "variant": 1,
-   "cell": [
-    18,
-    16
-   ]
-  },
-  {
-   "overlay": "cracks",
-   "variant": 2,
-   "cell": [
-    20,
-    5
-   ]
-  }
- ],
+ "overlays": [],
  "anchors": {
   "armour_shard": [
    12,
@@ -208,5 +184,64 @@
    ],
    "landmark": "hatch"
   }
+ ],
+ "terrain_grid": "ruin",
+ "decor": [
+  {
+   "asset_mmo": "retaining_wall",
+   "at": [
+    319,
+    135
+   ]
+  },
+  {
+   "asset_mmo": "ruin_paving",
+   "at": [
+    385,
+    192
+   ],
+   "layer": "floor"
+  },
+  {
+   "asset_mmo": "retaining_wall",
+   "at": [
+    536,
+    166
+   ]
+  }
+ ],
+ "collision": [
+  [
+   280,
+   127,
+   78,
+   8
+  ],
+  [
+   497,
+   158,
+   78,
+   8
+  ]
+ ],
+ "paved": [
+  [
+   10,
+   6,
+   4,
+   13
+  ],
+  [
+   8,
+   3,
+   8,
+   4
+  ],
+  [
+   16,
+   9,
+   7,
+   3
+  ]
  ]
 }

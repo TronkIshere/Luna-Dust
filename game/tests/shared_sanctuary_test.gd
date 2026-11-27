@@ -50,6 +50,29 @@ func _run() -> void:
 	check(embarked[0] and not town.opened, "the party embark is announced once and the town closes")
 	await process_frame
 	check(town.avatars().is_empty(), "players who left are removed")
+	var guild := _snapshot([{"account": "7", "x": 288, "y": 208, "seq": "0"}])
+	guild["area"] = {"width": 576, "height": 384, "max_speed": 140, "layout": "z5_guild_hall"}
+	check(town.present(guild) == OK and town._hall != null, "a live Guild Hall payload loads authored geometry")
+	if town._hall != null:
+		var npc := town._hall.find_child("registrar", true, false) as AnimatedSprite2D
+		check(npc != null and npc.is_playing() and npc.sprite_frames.get_frame_count(&"default") == 2,
+			"the registrar uses the registered two-pose idle")
+		check(town._walk(Vector2(213, 250), Vector2(0, 5)) == Vector2(213, 250)
+			and town._walk(Vector2(300, 250), Vector2(0, 5)) == Vector2(300, 255),
+			"client prediction blocks the table and keeps the aisle open")
+		var services := []
+		town.service_requested.connect(func(service: String) -> void: services.append(service))
+		town.opened = true
+		town._me.position = Vector2(189, 151)
+		var event := InputEventKey.new()
+		event.physical_keycode = KEY_E
+		event.pressed = true
+		town._unhandled_key_input(event)
+		check(services == ["prep"], "the registrar opens real expedition preparation from the public side")
+		town.opened = false
+		check(town._me.sprite_frames == CharacterArt.KNIGHT_MAP
+			and is_equal_approx(CharacterArt.silhouette_extent(town._me.sprite_frames.get_frame_texture(&"walk_S", 0)) * town._me.scale.x,
+				CharacterArt.map_extent()), "the online actor keeps the approved scale")
 	town.queue_free()
 	print("shared_sanctuary_test: ", "PASS" if failures == 0 else "FAIL")
 	quit(0 if failures == 0 else 1)

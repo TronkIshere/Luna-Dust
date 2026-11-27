@@ -45,36 +45,90 @@
     8,
     1
    ],
+   "asset_mmo": "",
+   "at": [
+    290,
+    74
+   ],
+   "art_v3": "hearth",
    "on_flag": {
     "FLAG_FIRE_LIT": "damaged"
-   },
-   "state": "intact",
-   "art_v3": "hearth"
+   }
+  },
+  {
+   "prop": "counter",
+   "cell": [
+    5,
+    3
+   ],
+   "asset_mmo": "guild_counter",
+   "at": [
+    190,
+    127
+   ]
+  },
+  {
+   "prop": "counter",
+   "cell": [
+    12,
+    3
+   ],
+   "asset_mmo": "guild_counter",
+   "at": [
+    414,
+    127
+   ]
   },
   {
    "prop": "table_broken",
    "cell": [
     5,
-    6
+    7
+   ],
+   "asset_mmo": "",
+   "at": [
+    211,
+    265
    ],
    "art_v3": "trestle"
   },
   {
-   "prop": "chair",
+   "prop": "bench",
    "cell": [
-    12,
+    5,
     8
    ],
-   "state": "broken",
-   "art_v3": "bench_broken"
+   "asset_mmo": "",
+   "at": [
+    213,
+    282
+   ],
+   "art_v3": "bench"
+  },
+  {
+   "prop": "table_broken",
+   "cell": [
+    11,
+    7
+   ],
+   "asset_mmo": "",
+   "at": [
+    383,
+    265
+   ],
+   "art_v3": "trestle"
   },
   {
    "prop": "bench",
    "cell": [
-    12,
-    5
+    11,
+    8
    ],
-   "state": "damaged",
+   "asset_mmo": "",
+   "at": [
+    384,
+    282
+   ],
    "art_v3": "bench"
   },
   {
@@ -82,6 +136,11 @@
    "cell": [
     15,
     9
+   ],
+   "asset_mmo": "",
+   "at": [
+    492,
+    300
    ]
   }
  ],
@@ -277,5 +336,140 @@
     "feather": 5
    }
   ]
- }
+ },
+ "shared_spawn": [288, 208],
+ "decor": [
+  {
+   "asset_mmo": "guild_column",
+   "at": [132, 148]
+  },
+  {
+   "asset_mmo": "guild_column",
+   "at": [472, 148]
+  },
+  {
+   "asset_mmo": "guild_column",
+   "at": [132, 284]
+  },
+  {
+   "asset_mmo": "guild_column",
+   "at": [472, 284]
+  }
+ ],
+ "npcs": [
+  {
+   "id": "canto1:registrar",
+   "at": [189, 109],
+   "service": "prep"
+  },
+  {
+   "id": "canto1:quartermaster",
+   "at": [415, 109],
+   "service": "recovery"
+  },
+  {
+   "id": "canto1:recruiter",
+   "at": [451, 245],
+   "service": "recruit"
+  }
+ ],
+ "collision": [
+  [
+   241,
+   62,
+   98,
+   12
+  ],
+  [
+   154,
+   113,
+   72,
+   14
+  ],
+  [
+   378,
+   113,
+   72,
+   14
+  ],
+  [
+   187,
+   255,
+   49,
+   10
+  ],
+  [
+   189,
+   274,
+   48,
+   8
+  ],
+  [
+   359,
+   255,
+   48,
+   10
+  ],
+  [
+   360,
+   274,
+   48,
+   8
+  ],
+  [
+   482,
+   287,
+   18,
+   13
+  ],
+  [
+   120,
+   136,
+   24,
+   12
+  ],
+  [
+   460,
+   136,
+   24,
+   12
+  ],
+  [
+   120,
+   272,
+   24,
+   12
+  ],
+  [
+   460,
+   272,
+   24,
+   12
+  ],
+  [
+   181,
+   101,
+   16,
+   8
+  ],
+  [
+   407,
+   101,
+   16,
+   8
+  ],
+  [
+   443,
+   235,
+   16,
+   10
+  ]
+ ],
+ "flames": [
+  {
+   "at": [290, 66],
+   "size": [14, 10],
+   "flag": "FLAG_FIRE_LIT"
+  }
+ ]
 }

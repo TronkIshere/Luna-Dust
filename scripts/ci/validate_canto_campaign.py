@@ -34,7 +34,7 @@ def main():
     game = run([str(package / BINARY), *display, '--log-file', str(log), '--', '--canto-campaign',
                 '--canto-campaign-test', *captures], package, env, 240)
     recording = log.read_text(encoding='utf-8') if log.exists() else game.stdout
-    expected = 'CANTO CAMPAIGN PASS 15 triggers, 3 tutorial fights, 4 extracted boss contracts, Sanctuary epilogue'
+    expected = 'CANTO CAMPAIGN PASS 15 triggers, safe overworld, 4 extracted boss contracts, Sanctuary epilogue'
     if game.returncode or 'SCRIPT ERROR:' in recording or expected not in recording:
         raise RuntimeError(recording)
     traces = [json.loads(line) for line in trace.read_text(encoding='utf-8').splitlines()]

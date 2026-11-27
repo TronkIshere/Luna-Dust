@@ -3,6 +3,10 @@ extends SceneTree
 ## areas (blue) and exits (green open, red gated at the start) marked for review. Markers are review-only, not game UI.
 ##   godot --path game --script res://tests/capture_canto_maps.gd -- <existing output directory>
 
+const LANDMARKS := {"z0_cliff_outcrop": "east", "z1a_ruin_court": "embers",
+	"z1b_fallen_shrine": "armour_shard", "z1c_collapsed_corridor": "passage_gate", "z2_hill_road": "carved_stone",
+	"z3_hill_foot": "dust_merchant", "z4_poor_quarter": "square", "z5_guild_hall": "fireplace"}
+
 const ZONES := ["z0_cliff_outcrop", "z1a_ruin_court", "z1b_fallen_shrine", "z1c_collapsed_corridor", "z2_hill_road",
 	"z3_hill_foot", "z4_poor_quarter", "z5_guild_hall"]
 
@@ -35,10 +39,12 @@ func _run() -> void:
 				await _capture(candidate, legend, gameplay, out, zone + "_" + variant)
 		else:
 			await _capture(data, legend, gameplay, out, zone)
+			if gameplay and "--landmarks" in args:
+				await _capture(data, legend, gameplay, out, zone + "_landmark", LANDMARKS[zone])
 	quit(0)
 
 
-func _capture(data: Dictionary, legend: Dictionary, gameplay: bool, out: String, zone: String) -> void:
+func _capture(data: Dictionary, legend: Dictionary, gameplay: bool, out: String, zone: String, focus := "") -> void:
 	var map := CantoMap.new()
 	if map.build(data, legend) != OK:
 		push_error("Cannot build " + zone)
@@ -56,6 +62,12 @@ func _capture(data: Dictionary, legend: Dictionary, gameplay: bool, out: String,
 		var frames := CharacterArt.frames("awakened", false)
 		avatar.texture = frames.get_frame_texture(&"walk_S", 0)
 		var at := map.arrival_position()
+		if focus == "east":
+			at = Vector2(815, 207)
+		elif not focus.is_empty():
+			at = map.anchor_position(focus)
+		if map.data["zone"] == "Z5":
+			map.apply_flags({"FLAG_FIRE_LIT": true})
 		avatar.position = at
 		avatar.z_index = 0 if map.y_sort_enabled else 2
 		CharacterArt.place_sprite(avatar, avatar.texture, CharacterArt.map_extent(), 0.0)
@@ -69,6 +81,8 @@ func _capture(data: Dictionary, legend: Dictionary, gameplay: bool, out: String,
 		).round()
 		view.add_child(camera)
 	else:
+		for raw: Array in map.data.get("collision", []):
+			_box(map, Rect2(raw[0], raw[1], raw[2], raw[3]), Color(0.94, 0.48, 0.12, 0.48), "")
 		for name: String in map.data.get("areas", {}):
 			var r: Array = map.data["areas"][name]
 			_box(map, Rect2(Vector2(r[0], r[1]) * Vector2(map.tile), Vector2(r[2], r[3]) * Vector2(map.tile)), Color(0.3, 0.6, 1, 0.18), name)

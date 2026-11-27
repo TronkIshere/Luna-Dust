@@ -7,7 +7,7 @@
   20
  ],
  "instance": "shared",
- "safe": false,
+ "safe": true,
  "light": "dim",
  "spawn": [
   2,
@@ -163,5 +163,56 @@
     5
    ]
   }
+ ],
+ "terrain_grid": "road",
+ "npcs": [
+  {
+   "id": "canto1:road_dust_merchant",
+   "skin": "dust_merchant",
+   "at": [
+    458,
+    269
+   ]
+  }
+ ],
+ "collision": [
+  [
+   452,
+   261,
+   13,
+   8
+  ]
+ ],
+ "paved": [
+  [
+   0,
+   6,
+   8,
+   2
+  ],
+  [
+   5,
+   7,
+   10,
+   2
+  ],
+  [
+   12,
+   8,
+   8,
+   3
+  ],
+  [
+   17,
+   10,
+   9,
+   3
+  ],
+  [
+   24,
+   12,
+   4,
+   2
+  ]
  ]
 }

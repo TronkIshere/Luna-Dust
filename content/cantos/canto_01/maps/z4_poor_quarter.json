@@ -386,6 +386,20 @@
     39,
     11
    ]
+  },
+  {
+   "asset_mmo": "repair_cottage",
+   "at": [
+    469,
+    359
+   ]
+  },
+  {
+   "asset_mmo": "awning_house",
+   "at": [
+    821,
+    386
+   ]
   }
  ],
  "terrain_profile": {
@@ -607,5 +621,65 @@
     ]
    }
   ]
- }
+ },
+ "collision": [
+  [
+   420,
+   347,
+   98,
+   12
+  ],
+  [
+   776,
+   375,
+   89,
+   11
+  ],
+  [
+   240,
+   269,
+   16,
+   8
+  ],
+  [
+   644,
+   322,
+   16,
+   8
+  ],
+  [
+   1051,
+   299,
+   16,
+   8
+  ],
+  [
+   906,
+   711,
+   16,
+   8
+  ]
+ ],
+ "npcs": [
+  {
+   "id": "canto1:quarter_marta",
+   "skin": "marta",
+   "at": [248, 277]
+  },
+  {
+   "id": "canto1:quarter_ines",
+   "skin": "ines",
+   "at": [652, 330]
+  },
+  {
+   "id": "canto1:quarter_odo",
+   "skin": "odo",
+   "at": [1059, 307]
+  },
+  {
+   "id": "canto1:quarter_pell",
+   "skin": "pell",
+   "at": [914, 719]
+  }
+ ]
 }

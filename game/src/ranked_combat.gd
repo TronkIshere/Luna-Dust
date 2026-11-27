@@ -605,9 +605,21 @@ func _sign_in(url: String, wire: WireContract) -> bool:
 	_shared.remote = remote
 	var tabs := _sanctuary.get_node("Tabs") as TabContainer
 	tabs.add_child(_shared)
-	tabs.set_tab_title(tabs.get_tab_count() - 1, "ui.shared.tab")
+	tabs.set_tab_title(_shared.get_index(), "ui.shared.tab")
+	tabs.current_tab = _shared.get_index()
+	_shared.service_requested.connect(_open_guild_service.bind(tabs))
 	_shared.party_embarked.connect(_sanctuary.embark.pressed.emit)  # each member embarks their own company
 	return true
+
+
+func _open_guild_service(service: String, tabs: TabContainer) -> void:
+	if service == "prep":
+		tabs.current_tab = 1
+		return
+	tabs.current_tab = 0
+	var rows := _sanctuary.recovery if service == "recovery" else _sanctuary.recruits
+	var scroll := tabs.get_child(0) as ScrollContainer
+	scroll.ensure_control_visible.call_deferred(rows)
 
 
 func _option(prefix: String) -> String:
