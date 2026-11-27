@@ -219,6 +219,9 @@ public class Expeditions {
                     if (cooperativeActive(account)) {
                         throw new ApiException(HttpStatus.CONFLICT, "coop_expedition_active", "Continue the active co-op expedition first.");
                     }
+                    if (huntActive(account)) {
+                        throw new ApiException(HttpStatus.CONFLICT, "hunt_active", "Finish the active hunt first.");
+                    }
                     if (sessionId.startsWith(COOP_SESSION_PREFIX) && request.get("command") instanceof Map<?, ?> command
                             && "start_run".equals(command.get("type"))) {
                         throw new ApiException(HttpStatus.BAD_REQUEST, "invalid_request", "The session name is reserved for paired expeditions.");
@@ -297,6 +300,12 @@ public class Expeditions {
                 .param(account).query(Boolean.class).single();
     }
 
+    public boolean huntActive(long account) {
+        return jdbc.sql("""
+                SELECT EXISTS (SELECT 1 FROM bounty_hunts WHERE (hunter = ? OR wanted = ?) AND state = 'active'
+                AND deadline_at > clock_timestamp())""").params(account, account).query(Boolean.class).single();
+    }
+
     public int cooperativeVersion() { return activeVersion(); }
 
     public Object cooperativeModifier() { return world.activeModifier(REGION); }
@@ -363,6 +372,7 @@ public class Expeditions {
         switch (event.type()) {
             case "coop" -> host.authority.restoreCoop(effect);
             case "recovery" -> host.authority.restoreRecoveredGear(account, effect);
+            case "bounty" -> host.authority.restoreTrade(host.authority.tradeCompany(account).inventory(), ((Number) effect.get("dust_delta")).longValue());
             case "trade" -> host.authority.restoreTrade(TradeInventory.read(effect.get("inventory")),
                     ((Number) effect.get("dust_delta")).longValue());
             default -> throw new IllegalStateException("Unknown company effect " + event.type());

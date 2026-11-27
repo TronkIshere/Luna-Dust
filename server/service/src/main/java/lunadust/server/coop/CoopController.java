@@ -117,7 +117,8 @@ final class CoopController {
             }
             else if (!field.getKey().equals("type") && (required.contains(field.getKey())
                     || field.getKey().equals("initiative") && type.equals("approach")
-                    || field.getKey().equals("supply_id") && type.equals("interact"))) text(field.getValue());
+                    || field.getKey().equals("supply_id") && type.equals("interact")
+                    || field.getKey().equals("bounty_confirmation") && type.equals("extract"))) text(field.getValue());
             else if (!field.getKey().equals("type")) throw bad();
         }
         return action;

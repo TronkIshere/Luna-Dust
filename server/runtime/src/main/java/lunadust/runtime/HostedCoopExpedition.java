@@ -122,6 +122,20 @@ public final class HostedCoopExpedition {
 
     public String sessionId() { return session; }
 
+    public long partner(long account) { return peer(account).account(); }
+
+    public Long dangerEncounter(long account) {
+        Fight fight = activeFight(account);
+        return fight != null && fight.actors.stream().anyMatch(actor -> actor.account() == account
+                && fight.snapshot.battle().fighter(actor.id()).lastBreath()) ? fight.id : null;
+    }
+
+    public boolean earlyExtractionAvailable(long account) {
+        Player actor = player(account);
+        return !actor.ended() && activeFight(account) == null && !actor.state().objectiveDone()
+                && actor.run().engine.availableActions(actor.state()).contains("extract");
+    }
+
     public Completion completion(long account) {
         Player player = player(account);
         if (!player.ended()) return null;

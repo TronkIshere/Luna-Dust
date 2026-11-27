@@ -3,6 +3,7 @@ package lunadust.server.coop;
 import java.io.IOException;
 import java.security.SecureRandom;
 import java.time.Instant;
+import java.time.OffsetDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -37,13 +38,15 @@ final class CoopService {
     private final Sanctuary sanctuary;
     private final Settlements settlements;
     private final FallenRecoveryStore recovery;
+    private final BountyOpportunities bounties;
     private final CoopEmbarkStore embark;
     private final CoopDecisionStore decisions;
     private final SecureRandom seeds = new SecureRandom();
     private final Integer fixtureSeed;
 
     CoopService(JdbcClient jdbc, TransactionTemplate tx, SequencedCommands commands, Expeditions expeditions, Sanctuary sanctuary,
-                Settlements settlements, FallenRecoveryStore recovery, @Value("${luna.test-endpoints:false}") boolean fixtureMode,
+                Settlements settlements, FallenRecoveryStore recovery, BountyOpportunities bounties,
+                @Value("${luna.test-endpoints:false}") boolean fixtureMode,
                 @Value("${luna.coop.fixture-seed:}") String fixedSeed) {
         this.jdbc = jdbc;
         this.tx = tx;
@@ -52,6 +55,7 @@ final class CoopService {
         this.sanctuary = sanctuary;
         this.settlements = settlements;
         this.recovery = recovery;
+        this.bounties = bounties;
         if (!fixedSeed.isEmpty() && !fixtureMode) throw new IllegalStateException("Co-op fixture seed requires test endpoints");
         fixtureSeed = fixedSeed.isEmpty() ? null : Integer.valueOf(fixedSeed);
         embark = new CoopEmbarkStore(jdbc);
@@ -89,6 +93,7 @@ final class CoopService {
             var party = embark.lockParty(id).filter(identity::equals).orElseThrow(CoopService::missing);
             var choices = embark.choices(party);
             if (choices.size() != 2 || embark.active(first).isPresent() || embark.active(second).isPresent()
+                    || expeditions.huntActive(first) || expeditions.huntActive(second)
                     || sanctuary.lockTradePresence(first, second).isEmpty()) throw conflict("party_not_ready");
             var a = new CoopEmbarkStore.Boundary(firstSeq, expeditions.cooperativeEffect(first, firstSeq));
             var b = new CoopEmbarkStore.Boundary(secondSeq, expeditions.cooperativeEffect(second, secondSeq));
@@ -101,21 +106,47 @@ final class CoopService {
             var pinned = Map.<String, Object>of("scenario", scenario, "difficulty", difficulty, "modifier", prepared.pinnedModifier(),
                     "recovery_v1", true, "session_id", session);
             long run = embark.embark(party, actor, version, seed, pinned, choices, Map.of(first, a, second, b));
+            bounties.touch(run, first);
+            bounties.touch(run, second);
             return response(new Run(run, version, 0, members, prepared), actor, List.of());
         });
     }
 
     Map<String, Object> view(long id, long actor) {
         var members = participants(id, actor);
+        bounties.touch(id, actor);
         return response(load(id, members), actor, List.of());
+    }
+
+    Map<String, Object> assistance(long id, long actor, String kind, String confirmation) {
+        return locked(id, actor, run -> {
+            bounties.touch(id, actor);
+            Long encounter = run.authority().dangerEncounter(actor);
+            if (encounter == null) throw conflict("assistance_unavailable");
+            if (!bounties.signal(id, run.revision(), actor, encounter, kind, confirmation)) throw conflict("stale_bounty_warning");
+            return response(run, actor, List.of());
+        });
     }
 
     Map<String, Object> explore(long id, long actor, long revision, Map<?, ?> action) {
         return locked(id, actor, run -> {
             if (revision != run.revision()) throw conflict("stale_revision");
+            bounties.touch(id, actor);
             Instant at = decisions.now();
+            BountyOpportunities.Warning warning = null;
+            if ("extract".equals(action.get("type")) && run.authority().earlyExtractionAvailable(actor)) {
+                long peer = run.authority().partner(actor);
+                Long danger = run.authority().dangerEncounter(peer);
+                if (danger != null) warning = bounties.warning(id, revision, actor, peer, danger, at).orElse(null);
+            }
+            if (warning != null && (warning.confirmation().isEmpty() || !warning.confirmation().equals(action.get("bounty_confirmation")))) {
+                var hint = new HashMap<>(response(run, actor, List.of()));
+                hint.put("bounty_warning", bounties.issue(id, warning).view());
+                return Map.copyOf(hint);
+            }
             var applied = run.authority().explore(actor, action, at);
             decisions.explore(id, revision, Map.of("account", actor, "at", at.toString(), "action", action), applied.opened());
+            if (warning != null) bounties.open(id, revision + 1, warning);
             if (applied.transfer() != null) recovery.loot(id, run.authority().sessionId(), run.version(), applied.transfer());
             settleCompleted(run, applied.opened() == null ? null : applied.opened().id());
             return response(new Run(id, run.version(), revision + 1, run.members(), run.authority()), actor, applied.events());
@@ -124,6 +155,7 @@ final class CoopService {
 
     Map<String, Object> decide(long id, long actor, long encounter, long decision, Object action) {
         return locked(id, actor, run -> {
+            bounties.touch(id, actor);
             var result = applyDecision(run, encounter, decision, actor, action);
             if (!List.of("applied", "already_resolved").contains(result.outcome())) throw conflict(result.outcome());
             return response(new Run(id, run.version(), run.revision() + (result.outcome().equals("applied") ? 1 : 0), run.members(), run.authority()),
@@ -160,6 +192,11 @@ final class CoopService {
                     "at", result.decidedAt().toString(), "action", result.action()));
             if (next != null) event.put("next_deadline", next.deadline().toString());
             decisions.resolve(stored, result.source(), event, next);
+            for (var member : run.members()) {
+                if (!Objects.equals(run.authority().dangerEncounter(member.account()), encounter)) {
+                    bounties.signal(run.id(), run.revision() + 1, member.account(), encounter, "withdraw", null);
+                }
+            }
             settleCompleted(run, encounter);
         }
         return result;
@@ -257,9 +294,19 @@ final class CoopService {
         response.put("expedition_id", Long.toString(run.id()));
         response.put("revision", run.revision());
         response.put("events", events);
+        Long danger = run.authority().dangerEncounter(actor);
+        Instant now = danger != null || response.containsKey("deadline_at")
+                ? jdbc.sql("SELECT clock_timestamp()").query(OffsetDateTime.class).single().toInstant() : null;
+        if (danger != null) {
+            response.put("assistance_available", true);
+            long partner = run.authority().partner(actor);
+            if (run.authority().earlyExtractionAvailable(partner)) {
+                bounties.offer(run.id(), run.revision(), partner, actor, danger, now)
+                        .ifPresent(token -> response.put("extraction_offer", token));
+            }
+        }
         if (response.get("deadline_at") instanceof String at) {
-            long now = jdbc.sql("SELECT (extract(epoch FROM clock_timestamp()) * 1000)::bigint").query(Long.class).single();
-            response.put("remaining_ms", Math.max(0, Instant.parse(at).toEpochMilli() - now));
+            response.put("remaining_ms", Math.max(0, Instant.parse(at).toEpochMilli() - now.toEpochMilli()));
         }
         return Map.copyOf(response);
     }

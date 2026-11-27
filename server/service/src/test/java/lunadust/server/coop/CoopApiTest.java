@@ -6,9 +6,12 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.net.http.HttpResponse;
+import java.time.Instant;
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import lunadust.content.ContentJson;
 import lunadust.server.ApiClient;
 import lunadust.server.TestDatabase;
@@ -32,6 +35,7 @@ class CoopApiTest {
     @Autowired Ledger ledger;
     @Autowired TransactionTemplate tx;
     @Autowired Expeditions expeditions;
+    @Autowired BountyOpportunities bounties;
 
     record Player(String id, String token) {}
     private static final Map<String, Object> ROSTER = Map.of("roster", List.of("knight_1", "rogue_2"));
@@ -214,6 +218,235 @@ class CoopApiTest {
             assertEquals(1L, (overflow ? guestPack : hostPack).stream().filter("watch_relic"::equals).count());
             assertFalse((overflow ? hostPack : guestPack).contains("watch_relic"));
         }
+    }
+
+    @Test
+    void hostedAbandonmentRequiresAnIssuedWarningAndHonorsAgreedExtraction() {
+        verifyHostedExtraction(Extraction.CONFIRMED);
+        verifyHostedExtraction(Extraction.AGREED);
+        verifyHostedExtraction(Extraction.RECONNECTING);
+    }
+
+    private enum Extraction { CONFIRMED, AGREED, RECONNECTING }
+
+    private void verifyHostedExtraction(Extraction outcome) {
+        var api = new ApiClient(port);
+        var leaving = present(api);
+        var partner = present(api);
+        String lobby = lobby(api, leaving, partner);
+        for (var player : List.of(leaving, partner)) ok(call(api, player, "POST", lobby + "/ready", ROSTER, key()));
+        String id = read(ok(call(api, leaving, "POST", lobby + "/embark", EXPEDITION, key())), "$.expedition_id");
+        String path = "/coop/v1/expeditions/" + id;
+        for (var player : List.of(leaving, partner)) {
+            for (String direction : List.of("south", "west")) walk(api, player, path, direction);
+        }
+        var approach = Map.<String, Object>of("type", "approach", "member_id", "knight_1", "initiative", "party");
+        var combat = command(api, leaving, path, approach);
+        for (int turn = 0; turn < 70 && "combat".equals(read(combat, "$.view.type")); turn++) {
+            Player actor = leaving.id().equals(read(combat, "$.turn_owner")) ? leaving : partner;
+            combat = battle(api, actor, path, false);
+        }
+        assertEquals("exploration", read(combat, "$.view.type"));
+        for (var player : List.of(leaving, partner)) {
+            for (String direction : List.of("west", "south")) walk(api, player, path, direction);
+        }
+        command(api, leaving, path, Map.of("type", "interact", "member_id", "rogue_2"));
+        command(api, partner, path, Map.of("type", "interact", "member_id", "rogue_2"));
+        walk(api, partner, path, "east");
+        walk(api, leaving, path, "west");
+        combat = command(api, leaving, path, approach);
+        for (int turn = 0; turn < 70 && "combat".equals(read(combat, "$.view.type")); turn++) {
+            combat = battle(api, leaving, path, false);
+        }
+        assertEquals("exploration", read(combat, "$.view.type"));
+        for (String direction : List.of("south", "west", "south")) walk(api, leaving, path, direction);
+        assertEquals("room-8", read(ok(call(api, leaving, "GET", path, null, key())), "$.view.room_id"));
+        assertEquals(0L, bountyCount(id));
+
+        combat = command(api, partner, path, approach);
+        for (int turn = 0; turn < 65 && !combat.body().contains("\"assistance_available\":true")
+                && "combat".equals(read(combat, "$.view.type")); turn++) combat = battle(api, partner, path, true);
+        assertEquals(true, read(combat, "$.assistance_available"));
+        String assistance = "/bounties/v1/expeditions/" + id + "/assistance";
+        ok(call(api, partner, "POST", assistance, Map.of("kind", "request"), key()));
+        if (outcome == Extraction.RECONNECTING) {
+            jdbc.sql("""
+                    UPDATE bounty_coop_presence SET seen_at = clock_timestamp() - interval '5 seconds'
+                    WHERE expedition_id = ? AND account_id = ?""")
+                    .params(Long.parseLong(id), Long.parseLong(partner.id())).update();
+            assertEquals("complete", read(command(api, leaving, path, Map.of("type", "extract")), "$.view.type"));
+            assertEquals(0L, bountyCount(id));
+            return;
+        }
+        assertEquals(409, call(api, partner, "POST", assistance, Map.of("kind", "agree", "confirmation", "unissued"), key()).statusCode());
+        var warning = command(api, leaving, path, Map.of("type", "extract", "bounty_confirmation", "unissued"));
+        String token = read(warning, "$.bounty_warning.confirmation");
+        assertEquals("exploration", read(warning, "$.view.type"));
+        assertEquals(0L, bountyCount(id));
+        var offered = ok(call(api, partner, "GET", path, null, key()));
+        assertEquals(token, read(offered, "$.extraction_offer"));
+        if (outcome == Extraction.AGREED) ok(call(api, partner, "POST", assistance, Map.of("kind", "agree", "confirmation", token), key()));
+        var accepted = command(api, leaving, path, Map.of("type", "extract", "bounty_confirmation", token));
+        assertEquals("complete", read(accepted, "$.view.type"));
+        assertEquals(outcome == Extraction.CONFIRMED ? 1L : 0L, bountyCount(id));
+        if (outcome == Extraction.CONFIRMED) {
+            assertEquals(1L, jdbc.sql("""
+                    SELECT count(*) FROM bounty_contracts c JOIN coop_events e
+                        ON (c.expedition_id, c.extraction_revision) = (e.expedition_id, e.revision)
+                    WHERE c.expedition_id = ? AND e.event->'action'->>'bounty_confirmation' = ?""")
+                    .params(Long.parseLong(id), token).query(Long.class).single());
+        }
+    }
+
+    private long bountyCount(String id) {
+        return jdbc.sql("SELECT count(*) FROM bounty_contracts WHERE expedition_id = ?")
+                .param(Long.parseLong(id)).query(Long.class).single();
+    }
+
+    private HttpResponse<String> command(ApiClient api, Player player, String path, Map<String, Object> action) {
+        Number revision = read(ok(call(api, player, "GET", path, null, key())), "$.revision");
+        return ok(call(api, player, "POST", path + "/explore", Map.of("revision", revision, "action", action), key()));
+    }
+
+    private void walk(ApiClient api, Player player, String path, String direction) {
+        command(api, player, path, Map.of("type", "move", "exit_id", direction));
+    }
+
+    private HttpResponse<String> battle(ApiClient api, Player player, String path, boolean pass) {
+        var state = ok(call(api, player, "GET", path, null, key()));
+        Number encounter = read(state, "$.encounter_id");
+        Number decision = read(state, "$.decision_id");
+        List<Map<String, Object>> actions = read(state, "$.view.actions");
+        List<String> enemies = read(state, "$.view.combatants[?(@.side == 'enemy')].id");
+        var action = Map.<String, Object>of("type", "pass_turn");
+        if (!pass) for (var skill : actions) {
+            var target = ((List<?>) skill.get("target_ids")).stream().filter(enemies::contains).findFirst();
+            if (target.isPresent()) {
+                action = Map.of("type", "use_skill", "skill_id", skill.get("skill_id"), "target_id", target.get());
+                break;
+            }
+        }
+        return ok(call(api, player, "POST", path + "/decide", Map.of("encounter_id", encounter, "decision_id", decision,
+                "action", action), key()));
+    }
+
+    @Test
+    void bountyNeedsScopedAssistanceAndPaysAValidTwoAccountHuntOnlyOnce() {
+        var api = new ApiClient(port);
+        var wanted = present(api);
+        var partner = present(api);
+        var hunter = present(api);
+        String contract = qualifyFixture(api, wanted, partner, true);
+        String board = "/bounties/v1";
+        assertEquals(409, call(api, hunter, "POST", board + "/contracts/" + contract + "/claim", null, key()).statusCode());
+        assertEquals(409, call(api, wanted, "POST", board + "/contracts/" + contract + "/claim", null, key()).statusCode());
+        for (var player : List.of(hunter, wanted)) ok(call(api, player, "POST", board + "/area", ROSTER, key()));
+        String startKey = key();
+        String claimPath = board + "/contracts/" + contract + "/claim";
+        ok(call(api, wanted, "POST", "/sanctuary/leave", null, key()));
+        ok(call(api, wanted, "POST", "/sanctuary/enter", null, key()));
+        assertEquals(false, read(ok(call(api, hunter, "GET", board + "/board", null, key())), "$.contracts[0].wanted_ready"));
+        assertEquals(409, call(api, hunter, "POST", claimPath, null, key()).statusCode());
+        ok(call(api, wanted, "POST", board + "/area", ROSTER, key()));
+        var concurrent = CompletableFuture.supplyAsync(() -> call(api, hunter, "POST", claimPath, null, startKey));
+        var game = ok(call(api, hunter, "POST", claimPath, null, startKey));
+        assertEquals(game.body(), ok(concurrent.join()).body());
+        assertEquals(409, call(api, hunter, "POST", claimPath, null, key()).statusCode());
+        String id = read(game, "$.id");
+        String path = board + "/hunts/" + id;
+        assertEquals(404, call(api, partner, "GET", path, null, key()).statusCode());
+        long winner = Long.parseLong(hunter.id());
+        var initial = game;
+        String firstActor = read(initial, "$.turn_owner");
+        Player spectator = firstActor.equals(hunter.id()) ? wanted : hunter;
+        assertEquals(409, call(api, spectator, "POST", path + "/decide", Map.of("revision", 0, "action", Map.of("type", "pass_turn")), key()).statusCode());
+        assertEquals(0, ((Number) read(ok(call(api, wanted, "GET", path, null, key())), "$.revision")).intValue());
+        Map<String, Object> last = null;
+        String finalKey = "";
+        Player actor = hunter;
+        for (int turn = 0; turn < 80 && "active".equals(read(game, "$.state")); turn++) {
+            String owner = read(game, "$.turn_owner");
+            actor = hunter.id().equals(owner) ? hunter : wanted;
+            game = ok(call(api, actor, "GET", path, null, key()));
+            List<Map<String, Object>> options = read(game, "$.view.actions");
+            var action = actor == hunter ? attack(options, wanted.id()) : Map.<String, Object>of("type", "pass_turn");
+            last = Map.of("revision", ((Number) read(game, "$.revision")).longValue(), "action", action);
+            finalKey = key();
+            var decidedBy = actor;
+            var payload = last;
+            var decisionKey = finalKey;
+            var retry = CompletableFuture.supplyAsync(() -> call(api, decidedBy, "POST", path + "/decide", payload, decisionKey));
+            game = ok(call(api, actor, "POST", path + "/decide", last, finalKey));
+            assertEquals(game.body(), ok(retry.join()).body());
+        }
+        assertEquals("hunter_won", read(game, "$.state"));
+        assertEquals(game.body(), ok(call(api, actor, "POST", path + "/decide", last, finalKey)).body());
+        assertEquals(409, call(api, actor, "POST", path + "/decide", last, key()).statusCode());
+        assertEquals(4, ((Number) read(ok(call(api, hunter, "GET", path, null, key())), "$.payout_ld")).intValue());
+        assertEquals(1L, count("bounty_payouts", hunter));
+        assertEquals(20, jdbc.sql("SELECT remaining_ld FROM bounty_budget WHERE version=1").query(Integer.class).single());
+        assertEquals(0L, count("chronicle_entries", hunter));
+        assertEquals(0L, count("chronicle_entries", wanted));
+        tx.executeWithoutResult(status -> assertEquals(4, expeditions.detachedCompany(winner, 0).tradeCompany(winner).dust()));
+        String second = qualifyFixture(api, wanted, partner, false);
+        ok(call(api, wanted, "POST", board + "/area", ROSTER, key()));
+        assertEquals(409, call(api, hunter, "POST", board + "/contracts/" + second + "/claim", null, key()).statusCode());
+        assertTrue(ledger.reconcile().isEmpty());
+    }
+
+    private String qualifyFixture(ApiClient api, Player wanted, Player partner, boolean checkExclusions) {
+        ok(call(api, wanted, "POST", "/sanctuary/enter", null, key()));
+        ok(call(api, partner, "POST", "/sanctuary/enter", null, key()));
+        var state = ok(call(api, wanted, "GET", "/coop/v1/current", null, key()));
+        String lobby = "forming".equals(read(state, "$.status")) ? "/coop/v1/parties/" + read(state, "$.party_id") : lobby(api, wanted, partner);
+        for (var player : List.of(wanted, partner)) ok(call(api, player, "POST", lobby + "/ready", ROSTER, key()));
+        long expedition = Long.parseLong(read(ok(call(api, wanted, "POST", lobby + "/embark", EXPEDITION, key())), "$.expedition_id"));
+        long leaving = Long.parseLong(wanted.id());
+        long abandoned = Long.parseLong(partner.id());
+        Instant now = Instant.parse("2026-11-28T00:00:00Z");
+        String result = tx.execute(status -> {
+            var coops = new CoopDecisionStore(jdbc);
+            long revision = coops.lockExpedition(expedition).orElseThrow();
+            coops.explore(expedition, revision, Map.of("fixture", "active encounter"),
+                    new HostedCoopExpedition.Encounter(1, "room-2", abandoned, List.of(abandoned + ":knight_1", abandoned + ":rogue_2"), null));
+            if (checkExclusions) assertTrue(bounties.warning(expedition, 1, leaving, abandoned, 1, now).isEmpty());
+            bounties.signal(expedition, 1, abandoned, 1, "request", null);
+            if (checkExclusions) {
+                jdbc.sql("UPDATE bounty_coop_presence SET seen_at = ? WHERE expedition_id = ? AND account_id = ?")
+                        .params(OffsetDateTime.parse("2026-11-27T23:59:45Z"), expedition, abandoned).update();
+                assertTrue(bounties.warning(expedition, 1, leaving, abandoned, 1, now).isEmpty());
+                assertTrue(bounties.warning(expedition, 1, leaving, abandoned, 1, now.plusSeconds(15).minusNanos(1000)).isEmpty());
+                assertFalse(bounties.signal(expedition, 1, abandoned, 1, "agree", "unissued"));
+                var issued = bounties.issue(expedition, bounties.warning(expedition, 1, leaving, abandoned, 1, now.plusSeconds(15)).orElseThrow());
+                assertFalse(bounties.signal(expedition, 2, abandoned, 1, "agree", issued.confirmation()));
+                assertTrue(bounties.signal(expedition, 1, abandoned, 1, "agree", issued.confirmation()));
+                assertTrue(bounties.warning(expedition, 1, leaving, abandoned, 1, now.plusSeconds(15)).isEmpty());
+                assertTrue(bounties.warning(expedition, 2, leaving, abandoned, 1, now.plusSeconds(15)).isPresent());
+                bounties.signal(expedition, 1, abandoned, 1, "withdraw", null);
+                assertTrue(bounties.warning(expedition, 1, leaving, abandoned, 1, now.plusSeconds(15)).isEmpty());
+                bounties.signal(expedition, 1, abandoned, 1, "request", null);
+            }
+            var warning = bounties.issue(expedition, bounties.warning(expedition, 1, leaving, abandoned, 1, now.plusSeconds(45)).orElseThrow());
+            coops.explore(expedition, 1, Map.of("fixture", "confirmed early extraction", "confirmation", warning.confirmation()), null);
+            bounties.open(expedition, 2, warning);
+            jdbc.sql("UPDATE coop_expedition_members SET released_at=clock_timestamp() WHERE expedition_id = ?").param(expedition).update();
+            jdbc.sql("UPDATE coop_expeditions SET phase='settled' WHERE id = ?").param(expedition).update();
+            return jdbc.sql("SELECT id::text FROM bounty_contracts WHERE expedition_id = ?").param(expedition).query(String.class).single();
+        });
+        ok(call(api, wanted, "POST", "/sanctuary/enter", null, key()));
+        ok(call(api, wanted, "POST", "/parties/current/leave", null, key()));
+        return result;
+    }
+
+    private static Map<String, Object> attack(List<Map<String, Object>> options, String enemyPrefix) {
+        for (var skill : options) {
+            for (Object target : (List<?>) skill.get("target_ids")) {
+                if (target.toString().startsWith(enemyPrefix + ":")) {
+                    return Map.of("type", "use_skill", "skill_id", skill.get("skill_id"), "target_id", target);
+                }
+            }
+        }
+        return Map.of("type", "pass_turn");
     }
 
     private long count(String table, Player player) {

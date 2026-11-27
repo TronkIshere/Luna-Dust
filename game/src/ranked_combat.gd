@@ -50,6 +50,7 @@ var _busy := false
 var _coop_id := ""
 var _coop: Dictionary = {}
 var _coop_timer: Label
+var _bounty_assistance: HBoxContainer
 var _coop_until := 0
 var _coop_next_poll := 0
 var _coop_polling := false
@@ -374,6 +375,7 @@ func _present_accepted(response: Dictionary, command: Dictionary) -> void:
 				_coop_id = ""
 				_coop = {}
 				_coop_timer.hide()
+				_bounty_assistance.hide()
 			_audio.result(next)
 			_show_result(next)
 		_:
@@ -625,6 +627,15 @@ func _sign_in(url: String, wire: WireContract) -> bool:
 	_coop_timer.hide()
 	_coop_timer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	$UI.add_child(_coop_timer)
+	_bounty_assistance = HBoxContainer.new()
+	_bounty_assistance.position = Vector2(12, 29)
+	_bounty_assistance.hide()
+	for kind: String in ["request", "withdraw", "agree"]:
+		var button := Button.new()
+		button.text = "ui.bounty.assist_" + kind
+		button.pressed.connect(_signal_bounty_assistance.bind(kind))
+		_bounty_assistance.add_child(button)
+	$UI.add_child(_bounty_assistance)
 	return true
 
 
@@ -661,12 +672,34 @@ func _coop_command(command: Dictionary) -> void:
 		endpoint += "/explore"
 	var result := await _shared.remote.call_api(HTTPClient.METHOD_POST, endpoint, body)
 	if result.get("status") == 200:
-		await _accept_coop(result["response"], command)
+		var response: Dictionary = result["response"]
+		if response.has("bounty_warning"):
+			_set_busy(false)
+			var prompt := ConfirmPanel.make($UI, "ui.bounty.warning_title", "ui.bounty.warning", "ui.bounty.confirm_exit", "ui.common.back")
+			var confirmed := command.duplicate()
+			confirmed["bounty_confirmation"] = response["bounty_warning"]["confirmation"]
+			prompt.confirmed.connect(_command.bind(confirmed))
+			return
+		await _accept_coop(response, command)
 	else:
 		_set_busy(false)
 		if _room != null:
 			_room.reject_move()
 		_fail("ui.error.rules_request", [result.get("response", {}).get("code", result.get("transport_error", "invalid_response"))])
+
+
+func _signal_bounty_assistance(kind: String) -> void:
+	if _busy or _coop_id.is_empty() or not _coop.get("assistance_available", false):
+		return
+	var message := {"kind": kind}
+	if kind == "agree":
+		if not _coop.has("extraction_offer"):
+			return
+		message["confirmation"] = _coop["extraction_offer"]
+	var result := await _shared.remote.call_api(HTTPClient.METHOD_POST,
+		"/bounties/v1/expeditions/" + _coop_id + "/assistance", message)
+	if result.get("status") != 200:
+		_fail("ui.bounty.unavailable")
 
 
 func _accept_coop(data: Dictionary, command: Dictionary) -> void:
@@ -689,6 +722,8 @@ func _process(_delta: float) -> void:
 		return
 	var at := Time.get_ticks_msec()
 	_coop_timer.visible = _coop.has("decision_id")
+	_bounty_assistance.visible = _coop.get("assistance_available", false)
+	_bounty_assistance.get_child(2).visible = _coop.has("extraction_offer")
 	if _coop_timer.visible:
 		var turn := tr("ui.coop.your_turn" if _coop.get("turn_owner") == _coop.get("account") else "ui.coop.peer_turn")
 		_coop_timer.text = tr("ui.coop.timer") % [turn, ceili(maxi(0, _coop_until - at) / 1000.0)]
@@ -923,6 +958,8 @@ func _present_sanctuary(response: Dictionary) -> bool:
 			if int(member["stress"]) > 0 or mind != "steady":
 				recovery.append({"id": member["id"], "label": tr("ui.sanctuary.rest") % [name, int(view["rest_cost"])]})
 	var recruits: Array[Dictionary] = []
+	if is_instance_valid(_shared):
+		_shared.hunt_roster.assign(ready.map(func(member: Dictionary) -> String: return member["id"]))
 	var dismiss: Array[Dictionary] = []
 	for offer: Dictionary in view["recruits"]:
 		recruits.append({"id": offer["id"], "label": tr("ui.sanctuary.hire") % tr(ROLES[offer["role"]])})

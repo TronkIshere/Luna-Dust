@@ -80,7 +80,7 @@ final class FallenRecoveryController {
     }
 
     private void requireHome(long account, long sequence) {
-        if (expeditions.cooperativeActive(account) || expeditions.detachedCompany(account, sequence).hasActiveRun()) {
+        if (expeditions.cooperativeActive(account) || expeditions.huntActive(account) || expeditions.detachedCompany(account, sequence).hasActiveRun()) {
             throw FallenRecoveryStore.conflict("expedition_active");
         }
     }
