@@ -276,6 +276,10 @@ Each co-op decision has 30 seconds on the server clock. Reconnect keeps the same
 
 Sanctuary posts bounties for server-verified incidents such as extracting early after a partner requests assistance in a qualifying dungeon emergency. A hunter can earn in-game Luna Dust by defeating the wanted player in a designated hunt. Hunts are turn-based and carry no permanent character death or PvP item transfer. See [P5 bounty rules and acceptance](planning/phases/P5_ONLINE_BACKEND_FOUNDATION.md#62-abandonment-bounties).
 
+The server qualifies danger when a partner has a living member at Last Breath in an unresolved encounter. The request for assistance is specific to that encounter and can be withdrawn. Agreed extraction, splitting the party and extraction during reconnect grace do not qualify. The grace ends 30 seconds after the partner's last recorded contact. Regular polling remains live within a two-second heartbeat tolerance. Early extraction before the objective displays a consequence warning tied to the current expedition revision and request. The endangered partner can agree to that issued warning. A contract is posted only after the warned extraction is accepted while the danger remains.
+
+The Sanctuary board shows bounty targets and availability before players opt into the designated hunt area. Both players must opt in with two eligible members and take their own turns in a temporary match with a 30-second decision timer. A timeout expires the hunt without a reward. A hunter victory can pay 4 LD once per contract from the 24 LD budget. The same pair can generate at most one payout per UTC day, regardless of who hunts. The ledger links each reward to its hunt and the originating expedition event.
+
 ### 12.3 Future systems (not approved requirements)
 
 | System | Purpose | Level |

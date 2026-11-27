@@ -20,8 +20,9 @@ public final class TradeJournal {
                 SELECT greatest(
                     (SELECT coalesce(max(id), 0) FROM sanctuary_trade_events WHERE account_id = ? AND after_seq <= ?),
                     (SELECT coalesce(max(id), 0) FROM coop_company_settlements WHERE account_id = ? AND after_seq <= ?),
-                    (SELECT coalesce(max(id), 0) FROM fallen_recovery_effects WHERE account_id = ? AND after_seq <= ?))""")
-                .params(account, throughSequence, account, throughSequence, account, throughSequence).query(Long.class).single();
+                    (SELECT coalesce(max(id), 0) FROM fallen_recovery_effects WHERE account_id = ? AND after_seq <= ?),
+                    (SELECT coalesce(max(id), 0) FROM bounty_payouts WHERE account_id = ? AND after_seq <= ?))""")
+                .params(account, throughSequence, account, throughSequence, account, throughSequence, account, throughSequence).query(Long.class).single();
     }
 
     public List<Event> through(long account, long throughSequence, long tail) {
@@ -33,8 +34,11 @@ public final class TradeJournal {
                 WHERE account_id = ? AND after_seq <= ? AND id <= ?
                 UNION ALL
                 SELECT id, 0, after_seq, effect::text, 'recovery' FROM fallen_recovery_effects
+                WHERE account_id = ? AND after_seq <= ? AND id <= ?
+                UNION ALL
+                SELECT id, 0, after_seq, jsonb_build_object('dust_delta', amount)::text, 'bounty' FROM bounty_payouts
                 WHERE account_id = ? AND after_seq <= ? AND id <= ? ORDER BY after_seq, id""")
-                .params(account, throughSequence, tail, account, throughSequence, tail, account, throughSequence, tail)
+                .params(account, throughSequence, tail, account, throughSequence, tail, account, throughSequence, tail, account, throughSequence, tail)
                 .query((rs, n) -> new Event(rs.getLong(1), rs.getLong(2), rs.getLong(3), rs.getString(4), rs.getString(5))).list();
     }
 

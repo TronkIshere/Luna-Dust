@@ -12,6 +12,7 @@ var _role := ""
 var _partner := ""
 var _trading := false
 var _cooperating := false
+var _hunting := false
 var _sync_dir := ""
 var _elapsed := 0.0
 var _frame := 0
@@ -28,6 +29,7 @@ func run(controller: Node, fixture_path: String) -> void:
 	_record = str(test.get("record", ""))
 	_trading = test.get("mode") == "trade"
 	_cooperating = test.get("mode") == "coop"
+	_hunting = test.get("mode") == "bounty"
 	_sync_dir = str(test.get("sync", ""))
 	var tabs := _town.get_parent() as TabContainer
 	tabs.current_tab = _town.get_index()  # the town must be on screen to walk
@@ -42,6 +44,9 @@ func run(controller: Node, fixture_path: String) -> void:
 		return
 	if _cooperating:
 		await _coop_flow()
+		return
+	if _hunting:
+		await _bounty_flow()
 		return
 	var first: Vector2 = _town.avatars()[_partner].get_meta("target")
 	_trace("sees_partner")
@@ -82,7 +87,7 @@ func run(controller: Node, fixture_path: String) -> void:
 
 
 func _process(delta: float) -> void:
-	if not (_trading or _cooperating) or _record.is_empty() or DisplayServer.get_name() == "headless":
+	if not (_trading or _cooperating or _hunting) or _record.is_empty() or DisplayServer.get_name() == "headless":
 		return
 	_elapsed += delta
 	if _elapsed < 0.2:
@@ -90,8 +95,68 @@ func _process(delta: float) -> void:
 	_elapsed = fmod(_elapsed, 0.2)
 	var frame := get_viewport().get_texture().get_image()
 	if frame.save_png(_record.path_join("frame-%05d.png" % _frame)) != OK:
-		_pair_fail("Could not record a trade frame")
+		_pair_fail("Could not record a Sanctuary frame")
 	_frame += 1
+
+
+func _bounty_flow() -> void:
+	if not _press("ui.bounty.title"):
+		_pair_fail("The Sanctuary bounty board is missing")
+		return
+	var board: SanctuaryBounties = _town.get("_bounties")
+	if not await _wait(func() -> bool: return not board.board.get("contracts", []).is_empty(), "read the bounty contract"):
+		return
+	_bounty_trace("board", board)
+	if not await _wait(func() -> bool: return _bounty_button(board, "ui.bounty.join_area"), "enter the hunt area"):
+		return
+	if _role == "host":
+		var contract: Dictionary = board.board["contracts"][0]
+		var label := tr("ui.bounty.contract") % [contract["wanted"], int(board.board["reward_ld"])]
+		if not await _wait(func() -> bool: return _bounty_button(board, label), "claim the visible eligible contract"):
+			return
+	if not await _wait(func() -> bool: return not board.hunt.is_empty(), "see both companies in the hunt"):
+		return
+	_bounty_trace("hunt", board)
+	while board.hunt.get("state") == "active":
+		var revision: int = board.hunt["revision"]
+		if board.hunt.get("turn_owner") == _town.snapshot["you"]:
+			await get_tree().create_timer(0.3).timeout
+			var label := _bounty_action_label(board) if _role == "host" else "ui.combat.pass"
+			if not await _wait(func() -> bool: return _bounty_button(board, label), "submit the owned hunt turn"):
+				return
+		if not await _wait(func() -> bool: return board.hunt["revision"] != revision or board.hunt["state"] != "active",
+				"observe the next authoritative hunt decision"):
+			return
+	if board.hunt.get("state") != "hunter_won" or int(board.hunt["payout_ld"]) != (4 if _role == "host" else 0):
+		_pair_fail("Unexpected hunt result: " + str(board.hunt))
+		return
+	_bounty_trace("settled", board)
+	await get_tree().create_timer(1.5).timeout
+	print("SANCTUARY BOUNTY PASS ", _role)
+	get_tree().quit()
+
+
+func _bounty_action_label(board: SanctuaryBounties) -> String:
+	var view: Dictionary = board.hunt["view"]
+	for action: Dictionary in view["actions"]:
+		for target: String in action["target_ids"]:
+			if target.begins_with(_partner + ":"):
+				return "%s → %s" % [Localization.display(action["skill_id"]), RankedArena.short_name(target)]
+	return "ui.combat.pass"
+
+
+func _bounty_button(board: SanctuaryBounties, label: String) -> bool:
+	for button: Button in board.find_children("*", "Button", true, false):
+		if button.text == label and button.is_visible_in_tree() and not button.disabled and not board.get("_busy"):
+			button.pressed.emit()
+			return true
+	return false
+
+
+func _bounty_trace(step: String, board: SanctuaryBounties) -> void:
+	print("BOUNTY TRACE ", JSON.stringify({"step": step, "account": _town.snapshot["you"],
+		"hunt": board.hunt.get("id", ""), "revision": board.hunt.get("revision", 0),
+		"state": board.hunt.get("state", ""), "payout_ld": board.hunt.get("payout_ld", 0)}))
 
 
 func _trade_flow() -> void:
