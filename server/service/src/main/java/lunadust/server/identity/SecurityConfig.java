@@ -41,7 +41,7 @@ public class SecurityConfig {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(a -> a
                         .requestMatchers("/auth/register", "/auth/login", "/auth/refresh", "/actuator/health/**",
-                                "/actuator/health", "/error").permitAll()
+                                "/actuator/health", "/actuator/prometheus", "/error").permitAll()
                         // Wallet link page and its calls: authorized by the single-use challenge, not a token (#139).
                         .requestMatchers("/wallet/link.html", "/wallet/challenges/*", "/wallet/link").permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")

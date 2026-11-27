@@ -159,22 +159,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/121-p7-ops-01`)
+- **Status:** IN PROGRESS
+- **Started:** 2026-11-28
+- **Branch:** `feature/121-p7-ops-01`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/6 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #98 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #98 are open. Do not create a branch.
+- **Work completed:** Added a release image build and digest-based promotion workflow, release Compose configuration, Prometheus metrics and rules, and an incident, rollback and recovery runbook.
+- **Files changed:** `.github/workflows/release-ops.yml`, `server/compose.release.yml`, `server/ops/`, the service's settlement instrumentation, and `docs/OPERATIONS_RUNBOOK.md`.
+- **Tests run and results:** Promtool alert fixtures passed. Targeted `SettlementTest` passed (5 tests), including Prometheus metric naming and cleanup on commit and rollback. The first full Maven verify failed and a clean run was started to isolate the failures.
+- **AC status:** Hosted recovery, alert delivery, CI evidence and independent review pending. See the PR for local verification.
+- **Final interfaces and contracts:** No gameplay wire or schema changes. Release metrics use the private management port; settlement backlog measures in-flight transaction duration through commit or rollback.
+- **Known limitations / remaining work:** Configure the staging and production runner, TLS, managed PostgreSQL recovery policy and alert receiver, then exercise staging and record evidence. A rolled-back transaction is retried by the client and does not form a durable backlog.
+- **Blockers:** #98 is accepted. #116 remains open and must be accepted before #121 can be completed.
+- **Decisions made during execution:** Proposed initial thresholds of 30 seconds for pending settlement and 5% for HTTP server errors, with alert persistence covered by the rule tests. Promotion takes the staging image by digest.
+- **Downstream implications:** #124 still needs an accepted staging deployment and operational evidence.
+- **Next exact action:** Review the draft PR, configure the target environment and collect staging restore and notification evidence before requesting merge.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0098.md; the documents in §C
 
 ### Upstream change notices
@@ -185,4 +185,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-28 | Started from updated master after verifying #98 is accepted. Implemented release operations configuration and ran targeted settlement and alert checks. |
