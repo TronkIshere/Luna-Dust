@@ -2,7 +2,7 @@
 
 > One execution-context document per GitHub issue. GitHub is the source of truth for status and dependencies; the context document holds the technical handoff. Rebuild with `python scripts/planning/issue_context.py index`. Workflow: [ISSUE_CONTEXT_WORKFLOW.md](../execution/ISSUE_CONTEXT_WORKFLOW.md). Session start: [CLAUDE_SESSION_STARTUP.md](../execution/CLAUDE_SESSION_STARTUP.md). Project facts: [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md).
 
-**182 context documents.** "GitHub" is the issue state when the index was built; "Handoff" is §M Status in the context document.
+**183 context documents.** "GitHub" is the issue state when the index was built; "Handoff" is §M Status in the context document.
 
 | # | Key | Title | Phase | Type | Context | GitHub | Handoff |
 |---|---|---|---|---|---|---|---|
@@ -188,3 +188,4 @@
 | [#330](https://github.com/TronkIshere/Luna-Dust/issues/330) | `P65-ART-04` | 6.5.5 Redraw backgrounds and environments — ruins, sanctuary, tidecaves, cliff, aeloria, sky and sea in layered three-quarter depth | P65 | content | [ISSUE-0330.md](ISSUE-0330.md) | OPEN | NOT STARTED |
 | [#331](https://github.com/TronkIshere/Luna-Dust/issues/331) | `P65-ART-05` | 6.5.6 Replace the UI, FX, icons and every remaining placeholder — vial, emblem, title, dust, glow, shards, UI kit, skill and item icons, VFX | P65 | content | [ISSUE-0331.md](ISSUE-0331.md) | OPEN | NOT STARTED |
 | [#332](https://github.com/TronkIshere/Luna-Dust/issues/332) | `P65-GATE-01` | 6.5.7 Integration and acceptance — Phase 6.5 closure: no placeholder left, one light, palette and view | P65 | gate | [ISSUE-0332.md](ISSUE-0332.md) | OPEN | NOT STARTED |
+| [#356](https://github.com/TronkIshere/Luna-Dust/issues/356) | `P6-TOOLS-01` | Scope issue-context checks to the selected dependency graph | P6 | bug | [ISSUE-0356.md](ISSUE-0356.md) | OPEN | IN REVIEW |
