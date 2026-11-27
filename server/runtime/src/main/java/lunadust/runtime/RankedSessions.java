@@ -395,6 +395,8 @@ final class RankedSessions {
 
     record PreparedParty(List<RankedBattle.Unit> units, CharacterCombat features, Map<String, StressMind.Profile> minds,
                          List<ExpeditionConsequences.Member> roster) {}
+
+    List<RankedBattle.Skill> skills() { return content.skills(); }
     record BattleSetup(RankedBattle battle, List<RankedBattle.Unit> enemies) {}
     private record Initial(Fight fight, RankedBattle.Accepted accepted) {}
     private record Receipt(long revision, Map<?, ?> command, Map<String, Object> response) {}

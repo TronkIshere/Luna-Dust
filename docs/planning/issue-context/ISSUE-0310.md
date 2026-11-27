@@ -221,7 +221,7 @@ Synchronised from the GitHub issue:
 
 ### Upstream change notices
 
-—
+- 2026-11-27, [#309](ISSUE-0309.md) records the shared expedition, room and participant identities, separate encounters, authoritative retreat and per-account settlement. Build the bounty boundary on those recorded events.
 
 ### Session log
 

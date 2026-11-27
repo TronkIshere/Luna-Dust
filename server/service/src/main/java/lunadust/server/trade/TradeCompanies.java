@@ -24,6 +24,9 @@ final class TradeCompanies implements TradeFinalizer.CompanyAuthority {
     @Override
     public TradeConfirmation.Parties snapshot(long sender, long recipient, long senderSequence, long recipientSequence,
                                               Sanctuary.TradePresence presence) {
+        if (expeditions.cooperativeActive(sender) || expeditions.cooperativeActive(recipient)) {
+            return new TradeConfirmation.Parties(false, null, null);
+        }
         var first = expeditions.detachedCompany(sender, senderSequence).tradeCompany(sender);
         var second = expeditions.detachedCompany(recipient, recipientSequence).tradeCompany(recipient);
         if (first.inExpedition() || second.inExpedition() || sanctuary.lockTradePresence(sender, recipient).filter(presence::equals).isEmpty()) {
@@ -34,6 +37,9 @@ final class TradeCompanies implements TradeFinalizer.CompanyAuthority {
 
     public TradeExchange.Company inventory(long account) {
         var company = expeditions.detachedCompany(account, expeditions.lastSeq(account)).tradeCompany(account);
+        if (expeditions.cooperativeActive(account)) {
+            company = new HostedAuthority.TradeCompany(company.inventory(), company.dust(), company.packSlots(), true);
+        }
         return from(company);
     }
 

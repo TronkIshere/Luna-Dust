@@ -40,6 +40,8 @@ public final class HostedAuthority {
         return sessions.hasActiveRun();
     }
 
+    ExpeditionSessions cooperativeSessions() { return sessions; }
+
     public record TradeCompany(TradeInventory inventory, long dust, int packSlots, boolean inExpedition) {}
 
     public TradeCompany tradeCompany(long account) {
@@ -49,6 +51,22 @@ public final class HostedAuthority {
     public void restoreTrade(TradeInventory inventory, long dustDelta) {
         if (sessions.hasActiveRun()) throw new IllegalStateException("A trade journal entry cannot change a running expedition");
         settlement.restoreTrade(inventory, dustDelta);
+    }
+
+    @SuppressWarnings("unchecked")
+    public void restoreCoop(Map<?, ?> effect) {
+        if (sessions.hasActiveRun()) throw new IllegalStateException("Co-op settlement cannot change a running solo expedition");
+        var minds = new java.util.TreeMap<String, lunadust.rules.StressMind.State>();
+        for (Object row : (List<?>) effect.get("roster")) {
+            var member = LocalSettlement.Character.parse(row);
+            minds.put(member.id(), member.mind());
+        }
+        try {
+            settlement.settle((String) effect.get("session"), (Map<String, Object>) effect.get("receipt"), minds,
+                    Math.toIntExact(((Number) effect.get("experience")).longValue()));
+        } catch (IOException failed) {
+            throw new IllegalStateException("Co-op settlement replay failed", failed);
+        }
     }
 
     /** Moves the company to another content version between expeditions. Fails while an expedition is active. */

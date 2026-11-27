@@ -1,0 +1,92 @@
+package lunadust.runtime;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeSet;
+import lunadust.rules.Exploration;
+import lunadust.rules.RankedBattle;
+import lunadust.rules.StressMind;
+
+/** Accepts shared combat using the same exploration transition as a solo ranked encounter. */
+final class CoopExplorationBridge {
+    record Entry(Exploration.State initiator, Exploration.State peer) {}
+
+    private CoopExplorationBridge() {}
+
+    static Entry joinAtTrigger(Exploration.State initiator, Exploration.State peer) {
+        if (initiator.pendingEncounter() == null || initiator.ending() != null || peer.ending() != null
+                || peer.pendingEncounter() != null || !sameLayout(initiator, peer) || !initiator.roomId().equals(peer.roomId())) {
+            throw new IllegalStateException("Peer is outside this encounter's opening support range");
+        }
+        var encounter = initiator.pendingEncounter();
+        var shared = new Exploration.PendingEncounter(encounter.id(), encounter.opening(), encounter.sealed() || peer.previousRoom() == null);
+        return new Entry(copy(initiator, initiator.resolved(), shared), copy(peer, peer.resolved(), shared));
+    }
+
+    static Exploration.Accepted resolve(Exploration engine, Exploration.State before, long account, RankedBattle.State battle,
+                                        List<CoopPartyRules.Actor> owners, Map<String, StressMind.State> minds, int bandagesSpent) {
+        if (before.pendingEncounter() == null || battle.outcome() == RankedBattle.Outcome.ACTIVE || bandagesSpent < 0) {
+            throw new IllegalArgumentException("A terminal battle and its originating expedition are required");
+        }
+        var party = new ArrayList<Exploration.Member>();
+        for (var member : before.party()) {
+            if (member.dead()) {
+                party.add(member);
+                continue;
+            }
+            var actor = owners.stream().filter(candidate -> candidate.account() == account && candidate.localId().equals(member.id()))
+                    .findFirst().orElseThrow();
+            var fighter = battle.fighter(actor.id());
+            party.add(new Exploration.Member(member.id(), member.maxHp(), fighter.hp(), minds.get(actor.id()).stress(),
+                    member.checkAttribute(), member.stealthModifier(), member.deathblowResistance(), fighter.dead()));
+        }
+        var pack = new ArrayList<>(before.pack());
+        for (var iterator = pack.iterator(); iterator.hasNext() && bandagesSpent > 0;) {
+            var item = iterator.next();
+            if (item.kind() == Exploration.ItemKind.SUPPLY && item.id().equals("bandage")) {
+                iterator.remove();
+                bandagesSpent--;
+            }
+        }
+        if (bandagesSpent != 0) throw new IllegalStateException("Battle overdraws the account's own bandages");
+        var outcome = party.stream().allMatch(Exploration.Member::dead) ? Exploration.BattleOutcome.WIPE
+                : switch (battle.outcome()) {
+                    case VICTORY -> Exploration.BattleOutcome.VICTORY;
+                    case RETREAT -> Exploration.BattleOutcome.RETREAT;
+                    default -> throw new IllegalStateException("A defeated battle still has living allies");
+                };
+        long acceptedSequence = Math.max(before.sequence(), battle.sequence());
+        var command = new Exploration.ResolveBattle(outcome, party, battle.light(), pack, acceptedSequence);
+        if (engine.apply(before, command) instanceof Exploration.Accepted accepted) return accepted;
+        throw new IllegalStateException("The exploration authority rejected the completed shared battle");
+    }
+
+    static Exploration.State observeResolution(Exploration.State explorer, Exploration.State resolvedRoom, List<Exploration.PackItem> loot) {
+        if (!sameLayout(explorer, resolvedRoom) || !resolvedRoom.resolved().contains(resolvedRoom.roomId())
+                || explorer.pack().size() + loot.size() > Exploration.MAX_PACK_SLOTS) {
+            throw new IllegalArgumentException("A verified room resolution and sufficient pack space are required");
+        }
+        var resolved = new TreeSet<>(explorer.resolved());
+        if (!resolved.add(resolvedRoom.roomId()) && loot.isEmpty()) return explorer;
+        var pack = new ArrayList<>(explorer.pack());
+        pack.addAll(loot);
+        return copy(explorer, pack, resolved, explorer.pendingEncounter());
+    }
+
+    private static boolean sameLayout(Exploration.State first, Exploration.State second) {
+        return first.seed() == second.seed() && first.rulesHash().equals(second.rulesHash());
+    }
+
+    private static Exploration.State copy(Exploration.State state, java.util.Set<String> resolved,
+                                          Exploration.PendingEncounter encounter) {
+        return copy(state, state.pack(), resolved, encounter);
+    }
+
+    private static Exploration.State copy(Exploration.State state, List<Exploration.PackItem> pack,
+                                          java.util.Set<String> resolved, Exploration.PendingEncounter encounter) {
+        return new Exploration.State(state.rulesHash(), state.seed(), state.sequence(), state.roomId(), state.previousRoom(),
+                state.light(), state.lightDecay(), state.transitions(), state.party(), pack, state.visited(), resolved,
+                state.discoveredHidden(), state.objectiveDone(), encounter, state.ending());
+    }
+}

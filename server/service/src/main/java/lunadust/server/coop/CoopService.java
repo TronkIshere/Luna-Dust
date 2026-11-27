@@ -1,0 +1,254 @@
+package lunadust.server.coop;
+
+import java.io.IOException;
+import java.security.SecureRandom;
+import java.time.Instant;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.function.Function;
+import lunadust.content.ContentJson;
+import lunadust.runtime.HostedCoopExpedition;
+import lunadust.server.expeditions.Expeditions;
+import lunadust.server.expeditions.Settlements;
+import lunadust.server.persistence.SequencedCommands;
+import lunadust.server.sanctuary.Sanctuary;
+import lunadust.server.web.ApiException;
+import org.springframework.http.HttpStatus;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionTemplate;
+
+@Service
+final class CoopService {
+    private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(CoopService.class);
+    private record Member(long account, List<String> roster, long sequence, long effect) {}
+    private record Header(long party, int version, int seed, long revision, Map<?, ?> pinned) {}
+    private record Run(long id, long revision, List<Member> members, HostedCoopExpedition authority) {}
+
+    private final JdbcClient jdbc;
+    private final TransactionTemplate tx;
+    private final SequencedCommands commands;
+    private final Expeditions expeditions;
+    private final Sanctuary sanctuary;
+    private final Settlements settlements;
+    private final CoopEmbarkStore embark;
+    private final CoopDecisionStore decisions;
+    private final SecureRandom seeds = new SecureRandom();
+    private final Integer fixtureSeed;
+
+    CoopService(JdbcClient jdbc, TransactionTemplate tx, SequencedCommands commands, Expeditions expeditions, Sanctuary sanctuary,
+                Settlements settlements, @Value("${luna.test-endpoints:false}") boolean fixtureMode,
+                @Value("${luna.coop.fixture-seed:}") String fixedSeed) {
+        this.jdbc = jdbc;
+        this.tx = tx;
+        this.commands = commands;
+        this.expeditions = expeditions;
+        this.sanctuary = sanctuary;
+        this.settlements = settlements;
+        if (!fixedSeed.isEmpty() && !fixtureMode) throw new IllegalStateException("Co-op fixture seed requires test endpoints");
+        fixtureSeed = fixedSeed.isEmpty() ? null : Integer.valueOf(fixedSeed);
+        embark = new CoopEmbarkStore(jdbc);
+        decisions = new CoopDecisionStore(jdbc);
+    }
+
+    Map<String, Object> current(long actor) {
+        var active = embark.active(actor);
+        if (active.isPresent()) return view(active.orElseThrow(), actor);
+        return tx.execute(status -> embark.formingParty(actor).flatMap(embark::lockParty).filter(party -> party.members().contains(actor))
+                .map(party -> readiness(party, actor)).orElseGet(() -> Map.of("status", "unavailable")));
+    }
+
+    Map<String, Object> ready(long actor, long id, List<String> roster) {
+        return tx.execute(status -> {
+            var party = embark.lockParty(id).filter(candidate -> candidate.members().contains(actor)).orElseThrow(CoopService::missing);
+            embark.saveChoice(party, new CoopEmbarkStore.Choice(actor, roster));
+            return readiness(party, actor);
+        });
+    }
+
+    private Map<String, Object> readiness(CoopEmbarkStore.Party party, long actor) {
+        var choices = embark.choices(party);
+        return Map.of("status", "forming", "party_id", Long.toString(party.id()), "leader", party.leader() == actor,
+                "ready_accounts", choices.stream().map(choice -> Long.toString(choice.account())).toList(),
+                "roster", choices.stream().filter(choice -> choice.account() == actor).findFirst().map(CoopEmbarkStore.Choice::roster).orElse(List.of()));
+    }
+
+    Map<String, Object> embark(long actor, long id, String scenario, String difficulty) {
+        var identity = embark.party(id).filter(party -> party.leader() == actor && party.members().size() == 2)
+                .orElseThrow(CoopService::missing);
+        long first = identity.members().getFirst();
+        long second = identity.members().getLast();
+        return commands.withLockedAccounts("expedition", first, second, (firstSeq, secondSeq) -> {
+            var party = embark.lockParty(id).filter(identity::equals).orElseThrow(CoopService::missing);
+            var choices = embark.choices(party);
+            if (choices.size() != 2 || embark.active(first).isPresent() || embark.active(second).isPresent()
+                    || sanctuary.lockTradePresence(first, second).isEmpty()) throw conflict("party_not_ready");
+            var a = new CoopEmbarkStore.Boundary(firstSeq, expeditions.cooperativeEffect(first, firstSeq));
+            var b = new CoopEmbarkStore.Boundary(secondSeq, expeditions.cooperativeEffect(second, secondSeq));
+            int version = expeditions.cooperativeVersion();
+            int seed = fixtureSeed == null ? seeds.nextInt() : fixtureSeed;
+            var members = List.of(new Member(first, choices.getFirst().roster(), a.sequence(), a.effect()),
+                    new Member(second, choices.getLast().roster(), b.sequence(), b.effect()));
+            var prepared = authority("coop-party-" + id, version, seed, members, scenario, difficulty, expeditions.cooperativeModifier());
+            var pinned = Map.<String, Object>of("scenario", scenario, "difficulty", difficulty, "modifier", prepared.pinnedModifier());
+            long run = embark.embark(party, actor, version, seed, pinned, choices, Map.of(first, a, second, b));
+            return response(new Run(run, 0, members, prepared), actor, List.of());
+        });
+    }
+
+    Map<String, Object> view(long id, long actor) {
+        var members = participants(id, actor);
+        return response(load(id, members), actor, List.of());
+    }
+
+    Map<String, Object> explore(long id, long actor, long revision, Map<?, ?> action) {
+        return locked(id, actor, run -> {
+            if (revision != run.revision()) throw conflict("stale_revision");
+            Instant at = decisions.now();
+            var applied = run.authority().explore(actor, action, at);
+            decisions.explore(id, revision, Map.of("account", actor, "at", at.toString(), "action", action), applied.opened());
+            settleCompleted(run, applied.opened() == null ? null : applied.opened().id());
+            return response(new Run(id, revision + 1, run.members(), run.authority()), actor, applied.events());
+        });
+    }
+
+    Map<String, Object> decide(long id, long actor, long encounter, long decision, Object action) {
+        return locked(id, actor, run -> {
+            var result = applyDecision(run, encounter, decision, actor, action);
+            if (!List.of("applied", "already_resolved").contains(result.outcome())) throw conflict(result.outcome());
+            return response(new Run(id, run.revision() + (result.outcome().equals("applied") ? 1 : 0), run.members(), run.authority()),
+                    actor, result.events());
+        });
+    }
+
+    @Scheduled(fixedDelay = 500)
+    void expireDue() {
+        record Due(long expedition, long encounter, long decision) {}
+        var due = jdbc.sql("""
+                SELECT expedition_id, id, decision_id FROM coop_encounters
+                WHERE deadline_at <= clock_timestamp() ORDER BY deadline_at, expedition_id, id LIMIT 24""")
+                .query((row, index) -> new Due(row.getLong(1), row.getLong(2), row.getLong(3))).list();
+        for (var window : due) {
+            try {
+                locked(window.expedition(), null, run -> applyDecision(run, window.encounter(), window.decision(), null, null));
+            } catch (RuntimeException failure) {
+                LOG.warn("Co-op timeout could not advance expedition {} encounter {} decision {}", window.expedition(), window.encounter(), window.decision(), failure);
+            }
+        }
+    }
+
+    private HostedCoopExpedition.Decision applyDecision(Run run, long encounter, long decision, Long actor, Object action) {
+        var stored = decisions.lock(run.id(), encounter, run.revision()).orElseThrow(CoopService::missing);
+        if (!Objects.equals(stored.window(), window(run.authority().encounter(encounter).window()))) {
+            throw new IllegalStateException("Co-op replay and durable decision window differ");
+        }
+        var result = actor == null ? run.authority().expire(encounter, decision, decisions::now)
+                : run.authority().decide(actor, encounter, decision, action, decisions::now);
+        if (result.outcome().equals("applied")) {
+            var next = window(result.encounter().window());
+            var event = new HashMap<String, Object>(Map.of("encounter", encounter, "decision", decision,
+                    "at", result.decidedAt().toString(), "action", result.action()));
+            if (next != null) event.put("next_deadline", next.deadline().toString());
+            decisions.resolve(stored, result.source(), event, next);
+            settleCompleted(run, encounter);
+        }
+        return result;
+    }
+
+    private void settleCompleted(Run run, Long encounter) {
+        for (var member : run.members()) {
+            var completion = run.authority().completion(member.account());
+            if (completion == null || !jdbc.sql("""
+                    SELECT released_at IS NULL FROM coop_expedition_members WHERE expedition_id = ? AND account_id = ?""")
+                    .params(run.id(), member.account()).query(Boolean.class).single()) continue;
+            jdbc.sql("""
+                    INSERT INTO coop_company_settlements (expedition_id, encounter_id, account_id, after_seq, effect)
+                    VALUES (?, ?, ?, ?, ?::jsonb)""")
+                    .param(run.id()).param(encounter).param(member.account()).param(member.sequence())
+                    .param(ContentJson.write(completion.effect())).update();
+            settlements.project(member.account(), Map.of("session_id", completion.effect().get("session"),
+                    "view", Map.of("settlement", completion.receipt())));
+            jdbc.sql("UPDATE coop_expedition_members SET released_at = clock_timestamp() WHERE expedition_id = ? AND account_id = ?")
+                    .params(run.id(), member.account()).update();
+        }
+        jdbc.sql("""
+                UPDATE coop_expeditions SET phase = 'settled' WHERE id = ? AND phase = 'exploring' AND NOT EXISTS
+                (SELECT 1 FROM coop_expedition_members WHERE expedition_id = ? AND released_at IS NULL)""")
+                .params(run.id(), run.id()).update();
+    }
+
+    private static CoopDecisionStore.Window window(HostedCoopExpedition.Window window) {
+        return window == null ? null : new CoopDecisionStore.Window(window.decision(), window.battleSequence(),
+                window.actor(), window.owner(), window.deadline());
+    }
+
+    private <T> T locked(long id, Long actor, Function<Run, T> apply) {
+        var members = participants(id, actor);
+        return commands.withLockedAccounts("expedition", members.getFirst().account(), members.getLast().account(), (first, second) -> {
+            decisions.lockExpedition(id).orElseThrow(CoopService::missing);
+            return apply.apply(load(id, members));
+        });
+    }
+
+    private List<Member> participants(long id, Long actor) {
+        var members = jdbc.sql("""
+                SELECT account_id, roster::text, account_after_seq, account_effect_id FROM coop_expedition_members
+                WHERE expedition_id = ? ORDER BY account_id""")
+                .param(id).query((row, index) -> new Member(row.getLong(1), ((List<?>) ContentJson.read(row.getString(2)))
+                        .stream().map(String.class::cast).toList(), row.getLong(3), row.getLong(4))).list();
+        if (members.size() != 2 || actor != null && members.stream().noneMatch(member -> member.account() == actor)) throw missing();
+        return members;
+    }
+
+    private Run load(long id, List<Member> members) {
+        var header = jdbc.sql("SELECT sanctuary_party_id, content_version, layout_seed, revision, pinned_inputs::text FROM coop_expeditions WHERE id = ?")
+                .param(id).query((row, index) -> new Header(row.getLong(1), row.getInt(2), row.getInt(3), row.getLong(4),
+                        (Map<?, ?>) ContentJson.read(row.getString(5)))).optional().orElseThrow(CoopService::missing);
+        var pinned = header.pinned();
+        var authority = authority("coop-party-" + header.party(), header.version(), header.seed(), members,
+                (String) pinned.get("scenario"), (String) pinned.get("difficulty"), pinned.get("modifier"));
+        for (var row : decisions.replay(id, header.revision())) {
+            var body = (Map<?, ?>) ContentJson.read(row.event());
+            Instant at = Instant.parse((String) body.get("at"));
+            if (row.source().equals("exploration")) {
+                authority.explore((long) body.get("account"), (Map<?, ?>) body.get("action"), at);
+            } else {
+                Instant deadline = body.get("next_deadline") instanceof String next ? Instant.parse(next) : null;
+                authority.replay((long) body.get("encounter"), (long) body.get("decision"), row.source(), body.get("action"), at, deadline);
+            }
+        }
+        return new Run(id, header.revision(), members, authority);
+    }
+
+    private HostedCoopExpedition authority(String session, int version, int seed, List<Member> members,
+                                           String scenario, String difficulty, Object modifier) {
+        var companies = members.stream().map(member -> new HostedCoopExpedition.Company(member.account(),
+                expeditions.cooperativeCompany(member.account(), member.sequence(), member.effect(), version), member.roster())).toList();
+        try {
+            return new HostedCoopExpedition(session, companies.getFirst(), companies.getLast(), scenario, difficulty, seed, modifier);
+        } catch (IOException unavailable) {
+            throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "coop_unavailable", "Pinned expedition content is unavailable.");
+        }
+    }
+
+    private Map<String, Object> response(Run run, long actor, List<Map<String, Object>> events) {
+        var response = new HashMap<>(run.authority().view(actor));
+        response.put("status", "expedition");
+        response.put("account", Long.toString(actor));
+        response.put("expedition_id", Long.toString(run.id()));
+        response.put("revision", run.revision());
+        response.put("events", events);
+        if (response.get("deadline_at") instanceof String at) {
+            long now = jdbc.sql("SELECT (extract(epoch FROM clock_timestamp()) * 1000)::bigint").query(Long.class).single();
+            response.put("remaining_ms", Math.max(0, Instant.parse(at).toEpochMilli() - now));
+        }
+        return Map.copyOf(response);
+    }
+
+    private static ApiException missing() { return new ApiException(HttpStatus.NOT_FOUND, "coop_not_found", "No co-op resource is available."); }
+    private static ApiException conflict(String reason) { return new ApiException(HttpStatus.CONFLICT, "coop_" + reason, "The co-op request could not advance."); }
+}

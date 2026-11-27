@@ -39,12 +39,14 @@ def fixture_funds(sql, player, issuer):
         COMMIT;""")
 
 
-def play(loop, package, output, recording):
+def play(loop, package, output, recording, mode='trade'):
     players = {}
-    for role in ('host', 'guest', 'issuer'):
-        email, password = f'trade-{secrets.token_hex(6)}@example.test', secrets.token_urlsafe(20)
+    roles = ('host', 'guest', 'issuer') if mode == 'trade' else ('host', 'guest')
+    for role in roles:
+        email, password = f'{mode}-{secrets.token_hex(6)}@example.test', secrets.token_urlsafe(20)
         players[role] = email, password, int(loop.post('/auth/register', {'email': email, 'password': password})['accountId'])
-    fixture_funds(loop.sql, players['guest'][2], players['issuer'][2])
+    if mode == 'trade':
+        fixture_funds(loop.sql, players['guest'][2], players['issuer'][2])
     processes = {}
     try:
         for role in ('host', 'guest'):
@@ -54,8 +56,8 @@ def play(loop, package, output, recording):
             frames = folder / 'frames'
             if recording:
                 frames.mkdir()
-            fixture = folder / 'trade.json'
-            fixture.write_text(json.dumps({'role': role, 'mode': 'trade', 'record': str(frames) if recording else ''}),
+            fixture = folder / f'{mode}.json'
+            fixture.write_text(json.dumps({'role': role, 'mode': mode, 'record': str(frames) if recording else '', 'sync': str(output)}),
                                encoding='utf-8')
             env = dict(os.environ, TEMP=str(folder), TMP=str(folder), APPDATA=str(folder), XDG_DATA_HOME=str(folder))
             options = ['--resolution', '768x432'] if recording else ['--headless']
@@ -66,14 +68,14 @@ def play(loop, package, output, recording):
                                                    cwd=package, env=env, stdout=stdout, stderr=subprocess.STDOUT)
         traces = {}
         for role, process in processes.items():
-            exit_code = process.wait(timeout=135)
+            exit_code = process.wait(timeout=135 if mode == 'trade' else 240)
             log = output / role / 'game.log'
             text = log.read_text(encoding='utf-8', errors='replace') if log.exists() else ''
-            if exit_code or 'SANCTUARY TRADE PASS ' + role not in text or any(
+            if exit_code or f'SANCTUARY {mode.upper()} PASS {role}' not in text or any(
                     line.startswith(('ERROR:', 'SCRIPT ERROR:', 'SANCTUARY PAIR FAIL')) for line in text.splitlines()):
                 raise RuntimeError(f'{role} failed (exit {exit_code}); see {log}')
-            traces[role] = [json.loads(line.removeprefix('TRADE TRACE '))
-                            for line in text.splitlines() if line.startswith('TRADE TRACE ')]
+            prefix = f'{mode.upper()} TRACE '
+            traces[role] = [json.loads(line.removeprefix(prefix)) for line in text.splitlines() if line.startswith(prefix)]
             if recording and not any((output / role / 'frames').glob('frame-*.png')):
                 raise RuntimeError(f'{role} did not record any frames')
         return traces

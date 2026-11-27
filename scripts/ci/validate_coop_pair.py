@@ -1,0 +1,79 @@
+"""Run the #309 joint/split/regroup acceptance route with two packaged clients and isolated staging."""
+
+import argparse
+import base64
+import json
+import os
+from pathlib import Path
+import secrets
+import socket
+import subprocess
+import time
+import urllib.request
+
+from validate_trade_pair import play
+
+
+def reconcile(loop, traces):
+    host, guest = traces['host'], traces['guest']
+    expected = ['embarked', 'first_joint', 'separate', 'later_joint', 'extracted']
+    assert [row['step'] for row in host] == [row['step'] for row in guest] == expected
+    assert host[0]['expedition'] == guest[0]['expedition'] and host[0]['expedition']
+    assert host[1]['encounter'] == guest[1]['encounter'] and host[3]['encounter'] == guest[3]['encounter']
+    assert host[1]['encounter'] != host[3]['encounter'] and host[2]['encounter'] != guest[2]['encounter']
+    assert host[4]['settlement']['ending'] == guest[4]['settlement']['ending'] == 'full_extraction'
+    id = int(host[0]['expedition'])
+    for client, owned_loot in ((host, ['watch_relic']), (guest, [])):
+        account = int(client[0]['account'])
+        stored = loop.sql(f"SELECT (receipt->'secured_loot')::text FROM settlements WHERE account_id = {account}")
+        assert json.loads(stored) == client[4]['settlement']['secured_loot'] == owned_loot
+    membership = loop.sql(f'SELECT count(*) FROM coop_expedition_members WHERE expedition_id = {id} AND released_at IS NOT NULL')
+    effects = loop.sql(f'SELECT count(*) FROM coop_company_settlements WHERE expedition_id = {id}')
+    payouts = loop.sql("SELECT coalesce(sum(dust_awarded), 0) FROM settlements WHERE ending = 'full_extraction'")
+    discrepancies = loop.sql("""SELECT count(*) FROM (
+        SELECT a.id FROM ledger_accounts a LEFT JOIN ledger_entries e ON e.account_id = a.id
+        GROUP BY a.id HAVING a.balance <> coalesce(sum(e.amount), 0)
+        UNION ALL SELECT transaction_id FROM ledger_entries GROUP BY transaction_id HAVING sum(amount) <> 0) d""")
+    assert membership == effects == '2' and payouts == '24' and discrepancies == '0'
+    return {'clients': traces, 'released_rosters': int(membership), 'company_effects': int(effects), 'host_personal_loot': ['watch_relic'],
+            'dust_awarded': int(payouts), 'ledger_discrepancies': int(discrepancies)}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('package', type=Path)
+    parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--record', action='store_true')
+    args = parser.parse_args()
+    output = args.output.resolve()
+    output.mkdir(parents=True, exist_ok=False)
+    with socket.socket() as port:
+        port.bind(('127.0.0.1', 0))
+        os.environ['LUNA_STAGING_PORT'] = str(port.getsockname()[1])
+    os.environ['LUNA_DB_PASSWORD'] = secrets.token_urlsafe(24)
+    os.environ['LUNA_JWT_SECRET'] = base64.b64encode(secrets.token_bytes(32)).decode()
+    import validate_online_loop as loop
+
+    override = output / 'coop-compose.yml'
+    override.write_text('services:\n  service:\n    environment:\n      LUNA_COOP_FIXTURE_SEED: "417"\n', encoding='utf-8')
+    loop.COMPOSE[loop.COMPOSE.index('-p') + 1] = 'luna-dust-coop-' + secrets.token_hex(6)
+    loop.COMPOSE.extend(['-f', str(override)])
+    try:
+        subprocess.run(loop.COMPOSE + ['up', '-d', '--build'], check=True)
+        for _ in range(60):
+            try:
+                with urllib.request.urlopen(loop.URL + '/actuator/health', timeout=2):
+                    break
+            except OSError:
+                time.sleep(1)
+        else:
+            raise RuntimeError('Isolated co-op staging did not start')
+        report = reconcile(loop, play(loop, args.package.resolve(), output, args.record, mode='coop'))
+        (output / 'summary.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
+        print('PASS two packaged clients: joint, separate, later joint and two reconciled settlements')
+    finally:
+        subprocess.run(loop.COMPOSE + ['down', '-v'], check=True)
+
+
+if __name__ == '__main__':
+    main()

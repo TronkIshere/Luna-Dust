@@ -259,6 +259,33 @@ final class ExpeditionSessions {
         return response;
     }
 
+    WorldModifier cooperativeModifier() throws IOException { return modifier.load(); }
+
+    /** Prepares a detached company for a party that has checked both company locks. */
+    synchronized Run prepareCoop(String session, List<String> selected, String scenario, String difficulty, int seed, WorldModifier pinned)
+            throws IOException, LocalSettlement.Refused {
+        boolean isCanto = !"expedition".equals(scenario);
+        if (selected.size() != CoopPartyRules.MEMBERS_PER_ACCOUNT || hasActiveRun()
+                || isCanto && (canto == null || !CantoExpeditions.ROUTES.contains(scenario))) {
+            throw new LocalSettlement.Refused("invalid_party");
+        }
+        var tier = content.tier(difficulty);
+        var roster = settlement.embark(selected, away());
+        for (var member : roster) {
+            if (tier.willingness(member.level()) == ExpeditionContent.Willingness.REFUSES) {
+                throw new LocalSettlement.Refused(tier.refusal(member.level()));
+            }
+        }
+        var rules = isCanto ? new RankedSessions(canto.ranked(), wire, seeds, ignored -> {}) : ranked;
+        var route = isCanto ? canto.route(scenario, tier.id(), seed) : null;
+        return start(session, roster.stream().map(LocalSettlement.Character::role).toList(), roster, seed, pinned, tier, rules, route);
+    }
+
+    static Map<String, Object> cooperativeEffect(String session, Run run, Map<String, Object> receipt) {
+        var roster = run.embarked.stream().map(member -> member.with(run.snapshot.minds().get(member.id()), member.restingUntil()).stored()).toList();
+        return Map.of("session", session, "receipt", receipt, "roster", roster, "experience", run.tier.xp());
+    }
+
     private Run start(String session, List<?> roles, List<LocalSettlement.Character> embarked, int seed,
                       WorldModifier pinned, ExpeditionContent.Tier tier, RankedSessions rules, CantoExpeditions.Route route) {
         var layout = route == null ? content.generator().generate(seed, true, true) : route.layout();
@@ -342,6 +369,14 @@ final class ExpeditionSessions {
     }
 
     private Step advance(Run run, String kind, Map<?, ?> command) {
+        return advance(run, kind, command, true, null);
+    }
+
+    Step advanceCoopExploration(Run run, String kind, Map<?, ?> command, Consumer<Exploration.PackItem> overflow) {
+        return advance(run, kind, command, false, overflow);
+    }
+
+    private Step advance(Run run, String kind, Map<?, ?> command, boolean openRankedBattle, Consumer<Exploration.PackItem> overflow) {
         var state = run.snapshot.exploration();
         if (state.ending() != null) return new Rejected("expedition_ended", false);
         var fight = run.snapshot.fight();
@@ -370,7 +405,8 @@ final class ExpeditionSessions {
             }
         }
         if (action == null) return Rejected.INVALID;
-        var result = run.engine.apply(state, action, mind);
+        var result = overflow != null && action instanceof Exploration.Interact interaction
+                ? run.engine.interactWithOverflow(state, interaction, mind, overflow) : run.engine.apply(state, action, mind);
         if (result instanceof Exploration.Rejected failure) return new Rejected(failure.code(), failure.retryable());
         var accepted = (Exploration.Accepted) result;
         var events = project(accepted.events());
@@ -382,7 +418,7 @@ final class ExpeditionSessions {
                         (String) event.data().get("source"), (String) event.data().get("room_id"), null);
             }
         }
-        if (next.pendingEncounter() == null) {
+        if (next.pendingEncounter() == null || !openRankedBattle) {
             return new Transition(snapshot(next, null, mind, consequences, accepted.packBeforeEnding()), events);
         }
         return openBattle(run, next, mind, consequences, events);
@@ -401,12 +437,7 @@ final class ExpeditionSessions {
                     unit.skills(), member.hp(), unit.conditions()));
         }
         var features = liveOaths(run.party.features(), deployed);
-        var drawn = run.route == null
-                ? content.formation(encounter.id(), run.tier, new CommandRandom(next.seed() ^ 0x4F0E5EED, next.sequence()))
-                : run.route.formations().get(encounter.id());
-        boolean authoredBoss = run.route != null && run.route.boss().equals(encounter.id());
-        var setup = authoredBoss ? run.rules.prepareBattle(drawn, features)
-                : run.rules.prepareBattle(drawn, features, run.tier.enemyLevel(), run.tier.damageBonus(), run.tier.hpBonus());
+        var setup = prepareBattle(run, next, features);
         int bandages = (int) next.pack().stream().filter(ExpeditionSessions::bandage).count();
         int retreatAdjustment = switch (next.lightBand()) {
             case BRIGHT -> 5;
@@ -418,6 +449,16 @@ final class ExpeditionSessions {
         var opened = setup.battle().begin(next.seed(), next.sequence(), encounter.id(), deployed, setup.enemies(), next.light(),
                 retreatAdjustment, encounter.sealed(), encounter.opening(), Map.of("bandage", bandages), mind);
         return acceptBattle(run, next, setup.battle(), opened, mind, consequences, events);
+    }
+
+    RankedSessions.BattleSetup prepareBattle(Run run, Exploration.State next, CharacterCombat features) {
+        String encounter = next.pendingEncounter().id();
+        var drawn = run.route == null
+                ? content.formation(encounter, run.tier, new CommandRandom(next.seed() ^ 0x4F0E5EED, next.sequence()))
+                : run.route.formations().get(encounter);
+        boolean authoredBoss = run.route != null && run.route.boss().equals(encounter);
+        return authoredBoss ? run.rules.prepareBattle(drawn, features)
+                : run.rules.prepareBattle(drawn, features, run.tier.enemyLevel(), run.tier.damageBonus(), run.tier.hpBonus());
     }
 
     private Transition acceptBattle(Run run, Exploration.State state, RankedBattle engine, RankedBattle.Accepted accepted,
@@ -469,7 +510,7 @@ final class ExpeditionSessions {
         return new CharacterCombat(perks, original.skillRules());
     }
 
-    private static Snapshot snapshot(Exploration.State state, Fight fight, ExpeditionMind mind,
+    static Snapshot snapshot(Exploration.State state, Fight fight, ExpeditionMind mind,
                                      ExpeditionConsequences.Run consequences, List<Exploration.PackItem> endingPack) {
         Map<String, Object> receipt = null;
         if (state.ending() != null) {
@@ -570,7 +611,7 @@ final class ExpeditionSessions {
         return response;
     }
 
-    private Map<String, Object> view(Run run, Snapshot snapshot) {
+    Map<String, Object> view(Run run, Snapshot snapshot) {
         var state = snapshot.exploration();
         var fight = snapshot.fight();
         if (fight != null) {
@@ -683,17 +724,17 @@ final class ExpeditionSessions {
         return result;
     }
 
-    private sealed interface Step permits Transition, Rejected {}
-    private record Transition(Snapshot snapshot, List<Map<String, Object>> events) implements Step {}
-    private record Rejected(String reason, boolean retryable) implements Step {
+    sealed interface Step permits Transition, Rejected {}
+    record Transition(Snapshot snapshot, List<Map<String, Object>> events) implements Step {}
+    record Rejected(String reason, boolean retryable) implements Step {
         static final Rejected INVALID = new Rejected(null, false);
     }
-    private record Snapshot(Exploration.State exploration, Fight fight, Map<String, StressMind.State> minds,
+    record Snapshot(Exploration.State exploration, Fight fight, Map<String, StressMind.State> minds,
                             int revealedThrough, ExpeditionConsequences.Run consequences, Map<String, Object> settlement) {}
-    private record Fight(RankedBattle engine, RankedBattle.State state) {}
+    record Fight(RankedBattle engine, RankedBattle.State state) {}
     private record Receipt(long revision, Map<?, ?> command, Map<String, Object> response) {}
 
-    private static final class Run {
+    static final class Run {
         final Exploration engine;
         final DungeonGenerator.Layout layout;
         final WorldModifier modifier;

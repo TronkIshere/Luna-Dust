@@ -2,7 +2,7 @@
 issue: 309
 key: P6-BE-03
 schema: 1
-generated: 2026-11-26
+generated: 2026-11-27
 -->
 # Issue #309 — P6-BE-03: execution context
 
@@ -20,7 +20,7 @@ generated: 2026-11-26
 | Type | implementation |
 | Estimate | L (≤ 3 person-weeks) (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-11-26 (sections A–L) |
+| Context document | schema 1 · generated 2026-11-27 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
@@ -66,7 +66,7 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
-| #307 `P6-BE-01` Shared Sanctuary — authoritative presence, avatars, invitations and the solo path (deferred from P5 §6.1) | Hard dependency | Two Godot clients share the Sanctuary through the Java backend, and a solo player still completes the campaign alone. | [ISSUE-0307.md](ISSUE-0307.md) | OPEN |
+| #307 `P6-BE-01` Shared Sanctuary — authoritative presence, avatars, invitations and the solo path (deferred from P5 §6.1) | Hard dependency | Two Godot clients share the Sanctuary through the Java backend, and a solo player still completes the campaign alone. | [ISSUE-0307.md](ISSUE-0307.md) | CLOSED |
 
 #### #307 `P6-BE-01`
 
@@ -92,7 +92,7 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 ## E. Current technical state
 
-Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-11-27); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
 - **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Expected locations (PLANNED, illustrative until the architecture baseline #37):** `server/` (Java backend; layout per ADR-08).
@@ -181,12 +181,12 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#307](ISSUE-0307.md) `P6-BE-01` (OPEN)
+- **Hard blockers:** [#307](ISSUE-0307.md) `P6-BE-01` (CLOSED)
 - **Soft dependencies:** none
 - **Can run in parallel with:** —
 - **Integration point:** [#113](ISSUE-0113.md) `P6-INT-01`
 - **Downstream consumers (wait for this issue):** [#113](ISSUE-0113.md) `P6-INT-01`, [#290](ISSUE-0290.md) `P6-RL-04`, [#310](ISSUE-0310.md) `P6-BE-04`
-- **Readiness at generation:** NOT READY — 1 hard prerequisite(s) open: #307.
+- **Readiness at generation:** all hard prerequisites closed — confirm acceptance, then Ready.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done
@@ -206,22 +206,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/309-p6-be-03`)
+- **Status:** IN REVIEW
+- **Started:** 2026-11-27 ICT
+- **Branch:** `feature/309-p6-be-03`, rebased onto `019e5531ee3a79270ddf869d7472ffe321e84337`
 - **PR:** —
-- **Last verified commit:** —
+- **Last verified commit:** `bef5948dcee3a524e8d90d6ccaa50b3566513014`. Native prerequisite #307 was CLOSED before branch start. #308 closed after V13 passed master verification.
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/6 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #307 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #307 are open. Do not create a branch.
+- **Work completed:** Both players select two Wayfarers in Town. The leader embarks one hosted run. The server freezes each encounter by shared room and availability, protects command and supply ownership, and persists one action per decision. Reconnect restores the same deadline. Each account's receipt, journal effect, ledger and roster release commit together.
+- **Files changed:** `/coop/v1` controller, hosted co-op runtime, decision and embark stores, V14, common account replay, Godot Town and co-op decisions, EN/VI strings, focused tests and two-client evidence.
+- **Tests run and results:** [Recorded route](../phases/evidence/P6_BE03_COOP.md) passed joint, split, regroup and extraction on two real exported clients. The host kept the single Watch Relic and each account received 12 LD, with two effects and zero discrepancies. Four real PostgreSQL co-op tests, six trade compatibility tests, and nine focused hosted runtime checks passed. Full exact-head validation is the remaining check.
+- **AC status:** AC1–4 supported by the recorded run and focused tests. AC5 and AC6 require the final exact-head mandatory suite and its linked evidence.
+- **Final interfaces and contracts:** `/coop/v1` current, ready, embark, participant view, explore and decide. Exploration uses group `revision`. Combat uses `encounter_id`, `decision_id`, `controlled_ids` and UTC `deadline_at`. V14 records pinned input, immutable events, the active decision and per-account home effects. The shared journal restores V13 and V14 effects in order without advancing solo v2 sequences.
+- **Known limitations / remaining work:** Final exact-head validation and delegated review. Authored pack activation and integrated walkthrough remain in #114 and #113 respectively.
+- **Blockers:** None at implementation start. Mandatory validation and review precede merge.
+- **Decisions made during execution:** Nguyễn Hữu Trọng approved the co-op proposal at 18:33–18:45 ICT on 2026-11-27. [Recorded §8 approval](https://github.com/TronkIshere/Luna-Dust/issues/309#issuecomment-7217697789). Use V14 after Sanctuary trade V13. A shared company event order preserves the order of trade and co-op effects at the same client-owned sequence boundary.
+- **Downstream implications:** #290 can bind forced decisions to the owned encounter window. #310 can use the same participant, room and settlement identities. #113 can rerun the paired route and check integration against the active pack.
+- **Next exact action:** Verify final head, record one authorized review, squash merge, verify master and close.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0307.md; the documents in §C
 
 ### Upstream change notices
@@ -232,4 +232,5 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-27 | Integrated shared exploration, four-slot combat, durable deadlines and owned settlement. Two release clients completed the recorded route on the rebased candidate. |
+| 2026-11-28 | Review found reduced-survivor persistence and duplicate shared room loot defects. Focused regressions verify both fixes. The paired route passed again with a single Watch Relic and zero ledger discrepancies. |

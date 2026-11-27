@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.function.Consumer;
 import java.util.regex.Pattern;
 
 import static lunadust.rules.CombatMath.clamp;
@@ -263,6 +264,15 @@ public final class Exploration {
     }
 
     public Result apply(State state, Command command, ExpeditionStress mind) {
+        return apply(state, command, mind, null);
+    }
+
+    /** The co-op authority has already reserved space in a companion's pack for an overflow item. */
+    public Result interactWithOverflow(State state, Interact command, ExpeditionStress mind, Consumer<PackItem> overflow) {
+        return apply(state, command, mind, java.util.Objects.requireNonNull(overflow));
+    }
+
+    private Result apply(State state, Command command, ExpeditionStress mind, Consumer<PackItem> overflow) {
         if (!rulesHash.equals(state.rulesHash())) return reject(state, "rules_mismatch");
         if (state.ending() != null) return reject(state, "expedition_ended");
         if (state.pendingEncounter() != null && !(command instanceof ResolveBattle)) {
@@ -271,7 +281,7 @@ public final class Exploration {
         if (command instanceof ResolveBattle battle && (!validBattle(state, battle))) {
             return reject(state, "invalid_battle_result");
         }
-        var run = new Transition(state, mind);
+        var run = new Transition(state, mind, overflow);
         String error = run.execute(command);
         if (error != null) return new Rejected(state, error, error.equals("pack_full"));
         if (run.ending == null && run.party.stream().allMatch(Member::dead)) run.finish(Ending.PARTY_WIPE);
@@ -330,6 +340,7 @@ public final class Exploration {
         private final State start;
         private final List<Event> events = new ArrayList<>();
         private final ExpeditionStress mind;
+        private final Consumer<PackItem> overflow;
         private final List<Member> party;
         private final List<PackItem> pack;
         private final Set<String> visited, resolved, discoveredHidden;
@@ -342,9 +353,10 @@ public final class Exploration {
         private List<PackItem> packBeforeEnding = List.of();
         private long sequence;
 
-        Transition(State state, ExpeditionStress mind) {
+        Transition(State state, ExpeditionStress mind, Consumer<PackItem> overflow) {
             start = state;
             this.mind = mind;
+            this.overflow = overflow;
             sequence = Math.incrementExact(state.sequence());
             random = new CommandRandom(state.seed(), sequence);
             roomId = state.roomId();
@@ -456,10 +468,10 @@ public final class Exploration {
                 boolean guaranteed = curio.supply().equals(supply);
                 if (supply != null && !guaranteed) return "wrong_supply";
                 if (guaranteed && supplyCount(pack, supply) == 0) return "missing_supply";
-                if (!guaranteed && pack.size() == MAX_PACK_SLOTS) return "pack_full";
+                if (!guaranteed && pack.size() == MAX_PACK_SLOTS && overflow == null) return "pack_full";
                 boolean success = guaranteed || roll(memberCheck(member, curio.modifier()));
                 if (guaranteed) consume(supply, 1);
-                if (success) loot(curio.loot());
+                if (success) interactionLoot(curio.loot());
                 emit("curio_resolved", Map.of("room_id", roomId, "member_id", command.memberId(), "success", success,
                         "used_supply", guaranteed));
                 if (!success && mind != null) stress(member, 3, "failed_check");
@@ -472,8 +484,8 @@ public final class Exploration {
                     damage(member, trap.damage(), "trap");
                 }
             } else if (feature instanceof Treasure treasure) {
-                if (pack.size() == MAX_PACK_SLOTS) return "pack_full";
-                loot(treasure.loot());
+                if (pack.size() == MAX_PACK_SLOTS && overflow == null) return "pack_full";
+                interactionLoot(treasure.loot());
             } else if (feature instanceof AuthoredEvent authored) {
                 emit("authored_event", Map.of("event_id", authored.id(), "room_id", roomId));
                 stressParty(authored.stress(), authored.id());
@@ -678,6 +690,11 @@ public final class Exploration {
                 pack.add(new PackItem(id, ItemKind.FOUND_LOOT));
             }
             packChanged();
+        }
+
+        private void interactionLoot(String id) {
+            if (pack.size() == MAX_PACK_SLOTS) overflow.accept(new PackItem(id, ItemKind.FOUND_LOOT));
+            else loot(id);
         }
 
         private void packChanged() { emit("pack_changed", Map.of("used_slots", pack.size(), "capacity", MAX_PACK_SLOTS)); }
