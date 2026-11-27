@@ -160,22 +160,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `docs/99-p6-dec-21`)
+- **Status:** IN PROGRESS
+- **Started:** 2026-11-28
+- **Branch:** `docs/99-p7-dec-21`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
+- **Work completed:** Reviewed first-party Axie sources and drafted options, gameplay and community retention mechanisms, revenue boundaries, and account entitlements.
+- **Files changed:** Business model research note, the OQ-21 index entry, and this issue context.
+- **Tests run and results:** Offline issue-context validation, documentation link check and diff whitespace check passed.
 - **AC status:** 0/4 verified
 - **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #7 open
+- **Known limitations / remaining work:** No player or revenue evidence for Luna-Dust yet. Draft recommendations require owner ratification.
+- **Blockers:** #7 accepted. Dated owner decision pending.
 - **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #7 are open. Do not create a branch.
+- **Downstream implications:** #123 needs the recorded OQ-21 decision for storefront preparation. Existing G3/G4 token and mainnet gates remain in effect.
+- **Next exact action:** #7 is accepted. Review the [business model proposal](../phases/evidence/P7_99_BUSINESS_MODEL.md) and obtain dated owner ratification before recording OQ-21 as decided.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0007.md; the documents in §C
 
 ### Upstream change notices
@@ -186,4 +186,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-28 | Prepared the OQ-21 decision proposal and checked documentation links. |
