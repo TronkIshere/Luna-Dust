@@ -31,6 +31,7 @@ HERO_POSES = {
     "julian": {"piercing_thrust": [1], "shield_bash": [2], "cover": [3], "rallying_call": [4]},
     "alice": {"healing": [1], "prayer": [2, 4]},
 }
+ENEMY_NEUTRALS = "060707 121212 1E1E1E 232624 363636 424242 5A5A4E 727266 96968A C6C6BA"
 MAP_ENEMY_ACCENTS = {
     "repeater": "182828 284848 385858 8FA3A8 580808 B5483A",
     "dust_root": "1E1712 3A2A20 584838 685848 5E8F8C 8FC7C4",
@@ -127,7 +128,60 @@ def colors_used(images: list[Image.Image], count: int) -> list[tuple[int, int, i
     return [color for color, _ in counts.most_common(count)] or PALETTE[:1]
 
 
-def sprite_record(frames: list[Image.Image], path: str, cell: tuple[int, int], anims: dict) -> dict:
+def enemy_palette(unit: str) -> list[tuple[int, int, int]]:
+    colors = [tuple(bytes.fromhex(value)) for value in (ENEMY_NEUTRALS + " " + MAP_ENEMY_ACCENTS[unit]).split()]
+    assert set(colors) <= set(PALETTE) and len(set(colors)) == 16
+    return colors
+
+
+def enemy_combat_color(frame: Image.Image, unit: str, palette: list[tuple[int, int, int]]) -> Image.Image:
+    pixels = np.asarray(frame).copy()
+    rgb = pixels[..., :3].astype(np.float32)
+    lightness = rgb.mean(axis=2, keepdims=True)
+    # The combat sources use lifted brown-gray midtones. Bring their diffuse
+    # values into the map range before snapping to the creature's shared colors.
+    anchors = [0, 13, 32, 61, 106, 166, 235]
+    if unit == "ossuary_hound":
+        anchors = [0, 13, 35, 75, 132, 190, 245]
+    tone = np.interp(lightness, [0, 24, 52, 92, 142, 196, 255], anchors)
+    chroma = (rgb - lightness) * (0.5 if unit == "ossuary_hound" else 1.7)
+    red, green, blue = np.moveaxis(rgb, -1, 0)
+    subdued = np.ptp(rgb, axis=2) < 31
+    if unit in {"moonwatch_beast", "tide_eye_matriarch", "tide_eye", "maddened_merfolk",
+                "crystal_sentinel", "repeater"}:
+        chroma[subdued] += (-7, 2, 5)
+    elif unit == "tide_caller":
+        # The map robes read as cool teal. Preserve the pale horn and bone trims.
+        chroma[subdued & (lightness[..., 0] < 136)] += (-16, 6, 10)
+    pixels[..., :3] = np.rint(np.clip(tone + chroma, 0, 255)).astype(np.uint8)
+    cyan = (green - red >= 24) & (blue - red >= 12) & (green >= 106)
+    if unit in {"tide_eye_matriarch", "dust_drowned_miner", "ossuary_hound"}:
+        left, top, right, bottom = frame.getchannel("A").point(lambda v: 255 if v >= 128 else 0).getbbox()
+        x = np.arange(frame.width)[None, :]
+        y = np.arange(frame.height)[:, None]
+        if unit == "tide_eye_matriarch":
+            # The teal shell edges stay muted. Only the eyes at the front get the high accent.
+            cyan &= x < left + 0.41 * (right - left)
+        elif unit == "dust_drowned_miner":
+            # The lamp is mounted at the brow. Its old warm reflection is teal on the map.
+            cyan |= ((y < top + 0.35 * (bottom - top)) & (x < left + 0.64 * (right - left))
+                     & (red >= 164) & (green >= 143) & (green - blue >= 28))
+        else:
+            cyan |= ((y < top + 0.5 * (bottom - top)) & (x < left + 0.30 * (right - left))
+                     & (red >= 114) & (red - blue >= 44) & (green - blue >= 18))
+    accents = (
+        (cyan, (143, 199, 196)),
+        ((np.minimum(red, blue) - green >= 13) & (blue >= 89), (154, 111, 181)),
+        ((red - green >= 22) & (green - blue >= 13) & (red >= 120), (217, 164, 65)),
+    )
+    for region, color in accents:
+        if color in palette:
+            pixels[region, :3] = color
+    return quantize(Image.fromarray(pixels), palette)
+
+
+def sprite_record(frames: list[Image.Image], path: str, cell: tuple[int, int], anims: dict,
+                  enemy: str | None = None) -> dict:
     width, height = cell
     draw_scale = min(width * 0.94 / max(frame.width for frame in frames),
                      height * 0.84 / max(frame.height for frame in frames))
@@ -147,7 +201,13 @@ def sprite_record(frames: list[Image.Image], path: str, cell: tuple[int, int], a
     sheet = Image.new("RGBA", (cell[0] * len(frames), cell[1]))
     for i, frame in enumerate(registered):
         sheet.alpha_composite(quantize(frame, allowed), (i * cell[0], 0))
-    row = {"atlas": write(sheet, path, "world_sprite", cell), "cell": list(cell), "animations": anims}
+    diffuse = sheet
+    if enemy is not None:
+        palette = enemy_palette(enemy)
+        diffuse = Image.new("RGBA", sheet.size)
+        for index, frame in enumerate(registered):
+            diffuse.alpha_composite(enemy_combat_color(frame, enemy, palette), (index * width, 0))
+    row = {"atlas": write(diffuse, path, "world_sprite", cell), "cell": list(cell), "animations": anims}
     if path.endswith("_combat"):
         normal = np.zeros((sheet.height, sheet.width, 3), dtype=np.uint8)
         pixels = np.asarray(sheet, dtype=np.float32)
@@ -219,7 +279,8 @@ def entities() -> None:
             if key in ("ruins-enemies", "tide-enemies") and unit != "dust_root":
                 poses = [ImageOps.mirror(frame) for frame in poses]
             poses, combat_clips = dedicated_poses(unit, group, poses)
-            combat = sprite_record(poses, path + "_combat", (128, 160), combat_clips)
+            combat = sprite_record(poses, path + "_combat", (128, 160), combat_clips,
+                                   enemy=unit if group == "enemies" else None)
             walks = row[:1]
             map_clips = {"idle": [0]}
             walk = input_image(f"walk-{unit}") if group == "party" else None
@@ -252,7 +313,7 @@ def entities() -> None:
             clips = {"idle": [0, 1], "ready": [2, 3], "attack": [4, 5, 6, 7], "attack_alt": [8, 9, 10, 11], "hit": [10, 11],
                      "idle_phase_2": [15], "phase_change": [12, 13, 14, 15], "death": [16, 17, 18, 19]}
         INDEX.setdefault("enemies", {})[unit] = {"combat": sprite_record(
-            sprites, f"enemies/{unit}_combat", (160, 208), clips),
+            sprites, f"enemies/{unit}_combat", (160, 208), clips, enemy=unit),
             "map": sprite_record(poses[:1], f"enemies/{unit}_marker", (32, 48), {"idle": [0]})}
 
 
@@ -300,9 +361,7 @@ def enemy_map_record(unit: str, frames: list[Image.Image], clips: dict) -> dict:
     width, height = 32, 48
     # The approved Knight uses broad charcoal and steel midtones, with highlights
     # at the few edges that describe its silhouette at game size.
-    neutral = "060707 121212 1E1E1E 232624 363636 424242 5A5A4E 727266 96968A C6C6BA"
-    ink = [tuple(bytes.fromhex(value)) for value in (neutral + " " + MAP_ENEMY_ACCENTS[unit]).split()]
-    assert set(ink) <= set(PALETTE) and len(set(ink)) == 16
+    ink = enemy_palette(unit)
     sheet = Image.new("RGBA", (width * len(frames), height))
     # A narrower front view can use more of the canvas than the profile.
     # Every pose in a gait shares a scale and baseline.

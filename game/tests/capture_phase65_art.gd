@@ -77,6 +77,20 @@ func _capture() -> void:
 		if _save(viewport, output.path_join("scale-combat-" + id + ".png")) != OK:
 			quit(3)
 			return
+	for id: String in PhaseArt.table("enemies"):
+		if PlaceholderArt.is_boss("canto1:" + id):
+			continue
+		scale_arena.set_ruins_stage("ruins_hall" if id in ["repeater", "dust_root", "lamp_keeper", "crystal_sentinel", "ossuary_hound"]
+			else "tidecaves_pool")
+		var party := {"id": "knight_1", "side": "party", "rank": 1, "rank_size": 1, "hp": 15, "max_hp": 18}
+		var foe := {"id": id, "type_id": "canto1:" + id, "side": "enemy", "rank": 1, "rank_size": 1, "hp": 17, "max_hp": 20}
+		if scale_arena.present({"combatants": [party, foe], "intents": []}) != OK:
+			quit(2)
+			return
+		await RenderingServer.frame_post_draw
+		if _save(viewport, output.path_join("enemy-combat-" + id + ".png")) != OK:
+			quit(3)
+			return
 	viewport.remove_child(scale_arena)
 	scale_arena.queue_free()
 
