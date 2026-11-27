@@ -206,11 +206,11 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN PROGRESS
+- **Status:** IN REVIEW
 - **Started:** 2026-11-27
 - **Branch:** `codex/326-art-bible-v2`, updated to `master` at `b065030`
-- **PR:** Draft review linked to #326.
-- **Last verified commit:** See tip of the review branch.
+- **PR:** [#359](https://github.com/TronkIshere/Luna-Dust/pull/359)
+- **Last verified commit:** `e5b4af3` for runtime validation. The follow-up changes only this verification record.
 - **Merged commit:** —
 - **Work completed:** Verified GitHub's native dependencies #294, #295 and #297 are closed. Consolidated gothic comic pixel direction, the approved lead proportions, camera and depth, D-53 scene lighting, species and equipment continuity, character cards, and the horizontal loading vial direction into Art Bible v2. Recorded the known Phase 6 gaps against baseline captures and assigned one batch to every manifest entry. Verified the tool limits through the live PixelLab MCP schema and connected the source density rule to title and loading presentation.
 - **Files changed:** `docs/ART_BIBLE.md`, `art/pixellab/README.md`, `art/assets.json`, `scripts/ci/validate_art.py`, `scripts/ci/test_validate_art.py`, the frontend detail presentation and its tests, and this handoff.
@@ -221,7 +221,7 @@ Synchronised from the GitHub issue:
 - **Blockers:** No open issue in GitHub's native prerequisite list for #326. #327–#332 remain waiting on this issue and their other prerequisites.
 - **Decisions made during execution:** Flag the 241 runtime paths from the Phase 6 art baseline at `3ba02b1`. The 16 baseline evidence images use their own batch. Density records the source pixel tier. The title and loading art convert source pixels to world pixels through DetailLayer.
 - **Downstream implications:** Use the batch IDs and D-53 lighting rules once each consuming issue is ready. Each replacement can clear its flag once the asset or fallback is replaced or the former path retires. After #329 is ready, add map walks for all ten regular enemies and render them in Godot. After #331 is ready, add Guard and Bleed effects on the affected unit for their authoritative remaining turns, capture application through expiry in Godot, and implement the horizontal vial fill.
-- **Next exact action:** Review #326 on its own branch, record independent acceptance and complete the repository merge checks before merge.
+- **Next exact action:** Review PR #359, record independent acceptance and merge when the repository's merge conditions are met.
 - **Recommended next-session reading list:** The [Art Bible](../../ART_BIBLE.md), [production inventory](../../../art/pixellab/README.md), and the accepted prerequisite handoffs above.
 
 #### Validation
@@ -230,6 +230,9 @@ Synchronised from the GitHub issue:
 - `python -m unittest discover -s scripts/ci -p test_validate_art.py -v` passed all seven tests, including the v2 inventory and density checks.
 - `python scripts/ci/check_art_specs.py` passed for 43 skills, 14 enemies and bosses, and 26 items.
 - `python scripts/ci/check_links.py` and `python scripts/planning/issue_context.py check --issue 326 --offline` passed.
+- On `e5b4af3`, `python scripts/ci/validate_local.py` passed the first ten steps including Java, backend and staging health. The initial Godot run used an existing local playtest preference, which caused the foundation test to enter a consent branch during scene teardown. Re-running the same final two steps with an isolated Windows AppData profile passed Godot 4.7.2 tests, Windows and Linux exports, and three online expeditions with matching client and database results.
+- The frontend regression test verified the 2× title and loading illustrations occupy 640×360 and 640×288 world pixels.
+- See [PR #359](https://github.com/TronkIshere/Luna-Dust/pull/359) for the check summaries and scope.
 
 ### Upstream change notices
 
