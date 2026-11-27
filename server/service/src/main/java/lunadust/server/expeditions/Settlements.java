@@ -1,5 +1,7 @@
 package lunadust.server.expeditions;
 
+import io.micrometer.core.instrument.LongTaskTimer;
+import io.micrometer.core.instrument.MeterRegistry;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -10,6 +12,8 @@ import lunadust.server.chain.ChainOutbox;
 import lunadust.server.economy.Ledger;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /**
  * Projects an authoritative expedition receipt (GDD §9, computed by the rules) into persistent records (#91):
@@ -33,13 +37,15 @@ public class Settlements {
     private final Ledger ledger;
     private final AuditLog audit;
     private final ChainOutbox chain;
+    private final LongTaskTimer pending;
     Faults faults = step -> { };
 
-    public Settlements(JdbcClient jdbc, Ledger ledger, AuditLog audit, ChainOutbox chain) {
+    public Settlements(JdbcClient jdbc, Ledger ledger, AuditLog audit, ChainOutbox chain, MeterRegistry meters) {
         this.jdbc = jdbc;
         this.ledger = ledger;
         this.audit = audit;
         this.chain = chain;
+        this.pending = meters.more().longTaskTimer("luna.settlement.pending");
     }
 
     /**
@@ -68,6 +74,16 @@ public class Settlements {
         if (!(reply.get("view") instanceof Map<?, ?> view) || !(view.get("settlement") instanceof Map<?, ?> receipt)) {
             return;
         }
+        if (!TransactionSynchronizationManager.isActualTransactionActive()) {
+            throw new IllegalStateException("Settlement requires an active transaction");
+        }
+        LongTaskTimer.Sample sample = pending.start();
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCompletion(int status) {
+                sample.stop();
+            }
+        });
         String expedition = Objects.toString(reply.get("session_id"));
         long dust = ((Number) receipt.get("dust_awarded")).longValue();
         Long tx = null;
