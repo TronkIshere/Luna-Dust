@@ -16,7 +16,11 @@ const STATUS_TEXT := {
 	"bleed": "ui.status.bleed", "blight": "ui.status.blight", "stun": "ui.status.stun", "mark": "ui.status.mark",
 	"weaken": "ui.status.weaken", "blind": "ui.status.blind", "guard": "ui.status.guard", "taunt": "ui.status.taunt",
 }
-## Colour-blind hues (Settings › Accessibility): the status names still carry the meaning (spec §4.4 item 9).
+## The #298 status sheets use this frame order in both palettes.
+const STATUS_ICONS := preload("res://assets/art/frontend/ui/status_icons.png")
+const STATUS_ICONS_CB := preload("res://assets/art/frontend/ui/status_icons_cb.png")
+const STATUS_ICON_ORDER := ["bleed", "blight", "stun", "mark", "weaken", "blind", "guard", "taunt"]
+const STATUS_ICON_SIZE := 12
 const STATUS_COLOR_CB := {
 	"bleed": Color("#D9A441"), "blight": Color("#6F7FB8"), "stun": Color("#F0D58A"), "mark": Color("#B5651D"),
 	"weaken": Color("#AEAEA2"), "blind": Color("#9A6FB5"), "guard": Color("#8FC7C4"), "taunt": Color("#C9B26A"),
@@ -124,10 +128,9 @@ func set_input_locked(locked: bool) -> void:
 
 
 ## Formatted text follows a language switch (#287): the last view is presented again.
-## A settings change re-presents the last view (a method, so the link ends when the HUD is freed).
 func _on_setting(key: String, _value: Variant) -> void:
-	if key == "colorblind_icons" and not _last_view.is_empty() and not _input_locked:
-		present(_last_view)
+	if key == "colorblind_icons" and not _last_view.is_empty():
+		_sync_status(_last_view["combatants"])
 
 
 func _notification(what: int) -> void:
@@ -143,10 +146,10 @@ func _name(id: String) -> String:
 func present(view: Dictionary) -> Error:
 	if view.get("type") != "combat":
 		return ERR_INVALID_DATA
-	_last_view = view
 	for field: String in ["turn_order", "intents", "actions", "combatants"]:
 		if not view.get(field) is Array:
 			return ERR_INVALID_DATA
+	_last_view = view
 
 	_clear(intents)
 	_clear(skills)
@@ -326,6 +329,9 @@ func _request_preview(target_id: String) -> void:
 func _sync_status(combatants: Array) -> void:
 	_clear(party_status)
 	_clear(enemy_status)
+	var colorblind: bool = GameSettings.value("colorblind_icons")
+	var icons := STATUS_ICONS_CB if colorblind else STATUS_ICONS
+	var colors := STATUS_COLOR_CB if colorblind else STATUS_COLOR
 	for fighter: Dictionary in combatants:
 		var row := party_status if fighter["side"] == "party" else enemy_status
 		var unit_id: String = fighter["id"]
@@ -336,16 +342,34 @@ func _sync_status(combatants: Array) -> void:
 			var detail := tr("ui.combat.turns_left") % int(status["remaining"])
 			if status.has("stacks"):
 				detail += " · " + tr("ui.combat.stacks") % int(status["stacks"])
-			_badge(row, unit_id, _status_name(id), (STATUS_COLOR_CB if GameSettings.value("colorblind_icons") else STATUS_COLOR).get(id, Color.WHITE), detail)
+			var icon: AtlasTexture
+			var frame := STATUS_ICON_ORDER.find(id)
+			if frame >= 0:
+				icon = AtlasTexture.new()
+				icon.atlas = icons
+				icon.region = Rect2(frame * STATUS_ICON_SIZE, 0, STATUS_ICON_SIZE, STATUS_ICON_SIZE)
+				icon.filter_clip = true
+			_badge(row, unit_id, _status_name(id), colors.get(id, Color.WHITE), detail, icon)
 
 
-func _badge(row: HFlowContainer, unit_id: String, title: String, tint: Color, detail: String) -> void:
+func _badge(row: HFlowContainer, unit_id: String, title: String, tint: Color, detail: String, icon: Texture2D = null) -> void:
+	var badge := HBoxContainer.new()
+	badge.tooltip_text = detail
+	badge.mouse_filter = Control.MOUSE_FILTER_STOP
+	if icon != null:
+		var glyph := TextureRect.new()
+		glyph.name = "Icon"
+		glyph.texture = icon
+		glyph.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		glyph.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		glyph.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		badge.add_child(glyph)
 	var label := Label.new()
+	label.name = "Text"
 	label.text = "%s · %s" % [_name(unit_id), title]
-	label.tooltip_text = detail
-	label.mouse_filter = Control.MOUSE_FILTER_STOP
 	label.add_theme_color_override("font_color", tint)
-	row.add_child(label)
+	badge.add_child(label)
+	row.add_child(badge)
 
 
 func _status_name(id: String) -> String:
