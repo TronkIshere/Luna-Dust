@@ -76,6 +76,8 @@ static func enemy_frames(id: String, combat: bool) -> SpriteFrames:
 		return null
 	if combat and entry.has("combat"):
 		return _enemy_combat(id, entry["combat"])
+	if not combat and entry.has("map_frames"):
+		return load(ENEMY_OVERWORLD + entry["map_frames"]) as SpriteFrames
 	if not combat and entry.has("map_atlas"):
 		return _enemy_overworld(id, entry["map_atlas"], entry["kind"] == "boss")
 	var key := ("boss_combat" if is_boss(id) else "enemy_combat") if combat else "enemy_map"

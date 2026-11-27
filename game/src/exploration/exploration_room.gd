@@ -347,6 +347,9 @@ func _update_foe(delta: float) -> void:
 	if distance <= CAUGHT_REACH:
 		_engage("enemy")
 		return
+	if _foe.sprite_frames.has_animation(&"shudder"):
+		_foe.play(&"shudder")
+		return
 	var step := (player.position - _foe.position).normalized() * FOE_SPEED * delta
 	var previous := _foe.position
 	for axis: Vector2 in [Vector2(step.x, 0), Vector2(0, step.y)]:
