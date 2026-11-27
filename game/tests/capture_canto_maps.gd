@@ -12,30 +12,58 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	var out: String = OS.get_cmdline_user_args()[0]
+	var args := OS.get_cmdline_user_args()
+	if args.is_empty() or not DirAccess.dir_exists_absolute(args[0]) or DisplayServer.get_name() == "headless":
+		push_error("Provide an existing capture directory and a rendering driver.")
+		quit(1)
+		return
+	var out: String = args[0]
+	var gameplay := "--gameplay" in args
 	var legend: Variant = CantoMap.pack_file("maps/legend.json")
 	for zone: String in ZONES:
 		var map := CantoMap.new()
 		map.build(CantoMap.pack_file("maps/%s.json" % zone), legend)
 		var view := SubViewport.new()
-		view.size = Vector2i(map.world_size())
+		view.size = Vector2i(640, 360) if gameplay else Vector2i(map.world_size())
 		view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 		view.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
 		root.add_child(view)
 		view.add_child(map)
-		for name: String in map.data.get("areas", {}):
-			var r: Array = map.data["areas"][name]
-			_box(map, Rect2(Vector2(r[0], r[1]) * Vector2(map.tile), Vector2(r[2], r[3]) * Vector2(map.tile)), Color(0.3, 0.6, 1, 0.18), name)
-		for name: String in map.data["exits"]:
-			var at := map.center(Vector2i(map.data["exits"][name]["cell"][0], map.data["exits"][name]["cell"][1]))
-			var tint := Color(0.3, 1, 0.4, 0.6) if map.exit_open(name, {}) else Color(1, 0.3, 0.3, 0.6)
-			_box(map, Rect2(at - Vector2(map.tile) / 2.0, Vector2(map.tile)), tint, name)
-		for name: String in map.data["anchors"]:
-			_box(map, Rect2(map.anchor_position(name) - Vector2(5, 5), Vector2(10, 10)), Color(1, 0.85, 0.2, 0.9), name)
+		if gameplay:
+			var avatar := Sprite2D.new()
+			var frames := CharacterArt.frames("awakened", false)
+			avatar.texture = frames.get_frame_texture(&"walk_S", 0)
+			var at := map.arrival_position()
+			avatar.position = at
+			avatar.z_index = 2
+			CharacterArt.place_sprite(avatar, avatar.texture, CharacterArt.map_extent(), 0.0)
+			map.add_child(avatar)
+			var extent := map.world_size()
+			var half := Vector2(view.size) / 2.0
+			var camera := Camera2D.new()
+			camera.position = Vector2(
+				clampf(at.x, half.x, extent.x - half.x) if extent.x >= view.size.x else extent.x / 2.0,
+				clampf(at.y, half.y, extent.y - half.y) if extent.y >= view.size.y else extent.y / 2.0,
+			).round()
+			view.add_child(camera)
+		else:
+			for name: String in map.data.get("areas", {}):
+				var r: Array = map.data["areas"][name]
+				_box(map, Rect2(Vector2(r[0], r[1]) * Vector2(map.tile), Vector2(r[2], r[3]) * Vector2(map.tile)), Color(0.3, 0.6, 1, 0.18), name)
+			for name: String in map.data["exits"]:
+				var at := map.center(Vector2i(map.data["exits"][name]["cell"][0], map.data["exits"][name]["cell"][1]))
+				var tint := Color(0.3, 1, 0.4, 0.6) if map.exit_open(name, {}) else Color(1, 0.3, 0.3, 0.6)
+				_box(map, Rect2(at - Vector2(map.tile) / 2.0, Vector2(map.tile)), tint, name)
+			for name: String in map.data["anchors"]:
+				_box(map, Rect2(map.anchor_position(name) - Vector2(5, 5), Vector2(10, 10)), Color(1, 0.85, 0.2, 0.9), name)
 		for i in 3:
 			await process_frame
 		await RenderingServer.frame_post_draw
-		view.get_texture().get_image().save_png(out.path_join("P6_LD01_%s.png" % zone))
+		var name := "play_%s.png" % zone if gameplay else "P6_LD01_%s.png" % zone
+		if view.get_texture().get_image().save_png(out.path_join(name)) != OK:
+			push_error("Could not save " + name)
+			quit(1)
+			return
 		view.queue_free()
 	quit(0)
 

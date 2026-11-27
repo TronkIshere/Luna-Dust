@@ -1,0 +1,37 @@
+# Canto I · Dàn dựng B01–B31
+
+Nguồn beat theo [Canto I Plan §3](../../canon/CANTO_I_PLAN.md#3-beat-list), đối chiếu [Production Spec](../../CANTO_I_PRODUCTION_SPEC.md) và [errata](../../canon/LORE_BIBLE_CANTO_I.md). B01–15 tham chiếu T01–15 trong `content/cantos/canto_01/triggers.json`. `M-xx` là mystery ledger của Plan §4. Cột kiểm thử mô tả điều kiện nghiệm thu. Hiện phần trigger prologue kiểm ở lớp dữ liệu, và kiểm thử map/combat sau đó dựa trên các tuyến expedition local độc lập.
+
+| Beat / địa danh | Tiếp cận, thứ thấy đầu tiên và khung hình | Điểm tương tác / trigger, trạng thái trước → sau | Bí mật và kiểm thử |
+| --- | --- | --- | --- |
+| B01 · Z0 · XVII, E-2 | Khung mở trên hõm dưới mép đá, đường rạn hướng ra khoảng trời ngoài khung. | T01 start ở `wake`; thức tỉnh → mở điều khiển. | Gieo M-02. Avatar không có bóng; đầu tiên mới mở lối điều khiển. |
+| B02 · Z0 | Lưỡi kiếm bắt một cạnh sáng cạnh mảng đá ướt. | T02 tại `sword`; ITM_001/002 được cấp và gear bật. | Gear chỉ cấp một lần, cửa vẫn chờ nhìn biển. |
+| B03 · Z0 · XVII | Vũng lặng nhìn được sau khi lấy đồ, mép vũng giữ trục phản chiếu. | T03 tại `puddle`; vũng tĩnh → nhận thấy ánh mắt và mở journal. | Gieo M-02/M-08; không giải thích thân phận. Journal mở theo thứ tự. |
+| B04 · Z0 · XVIII | Đến mỏm nhìn ngang mặt nước tối để thấy một vệt Dust nhạt. | T04 vào `sea_edge`; biển kín → lộ vệt; ITM_003, mở lối đông khi có gear. | Gieo M-01/M-04, Aeloria chỉ thấy từ xa. Cửa đông mở sau T04 và T02. |
+| B05 · Z1a · E-1 | Qua vòm thấp, embers là mốc và hai NPC đứng ngoài trục khe nứt. | T05 vào `court`; chưa gặp → thoại và mốc broken rosary. | M-02/M-08, lời thoại không đổi kết quả. |
+| B06 · Z1a | Hướng mắt theo mặt tường gãy đến khe, còn lửa ở cạnh khung. | T06 qua `wall_crack`; yên → Tide-Eye vào trận đầu; solo Awakened. | Khe nứt báo trước, bắt đầu đúng formation và cho dùng Defensive Stance. |
+| B07 · Z1a | Trở lại ánh lửa, vật tư gom thành cụm ở sát nhóm. | T07 sau fight win; thắng → đồ hồi và Julian guest. | M-12, sau thắng mới mở cửa bắc. |
+| B08 · Z1b · D-40, E-3 | Trên trục điện nhìn tới rễ mọc từ xác, đất đổi vật liệu quanh gốc. | T08 vào `shrine`; Dust-Root fight, Julian downed theo kịch bản. | Blight có nguồn đọc được, Julian sống, không rớt gear. |
+| B09 · Z1b · D-48 | Bệ gãy phía trên, lối đọc trang giấy ở bên, hatch trên trục hông. | T09 tại `armour_shard`; hatch khóa → mở sau shard; Alice làm guest. | M-05/M-02; giữ bí mật shard. Cả hai lựa chọn đều cho đúng item và cửa. |
+| B10 · Z1c | Hành lang hẹp rồi mở trước dấu chân lính, nhìn thấy cue Repeater. | T10 vào `corridor`; khai cuộc fight 3. | Test move rank/support và cue intent trước action. |
+| B11 · Z1c · XVIII | Hõm xác lính ở bên đường sáng dần phía cửa. | T11 tương tác `soldier_corpse`; badge và lời chia tay → thoát với một người. | M-02/M-05; giữ bối cảnh memory. Badge chỉ một lần. |
+| B12 · Z2 | Đường cong đưa qua xe lật rồi sinh khối, rẽ mắt sang phù điêu giá. | T12 vào `road`; Dust vương → nhặt `shard_1` đến `shard_3`. | M-01 hiện qua hệ sinh thái, chưa giải thích. Đủ ba shard tồn tại đúng một lần. |
+| B13 · Z3 · D-37 | Bậc đường đất thành nền giậm bên đèn giao dịch, quầy ở thềm. | T13 tại `dust_merchant`; vial rỗng → vial đầy/debt note khi chấp nhận. | M-01/M-03; merchant không nghe tiếng. Authority đổi instance tại đây. |
+| B14 · Z4 | Ngõ nhìn ra giếng, sau đó mới lọt vào tầm nhìn của người lớn và đứa trẻ. | T14 vào `street`; NPC sinh hoạt → phản ứng rồi trở về vị trí. | Không gán động cơ mới; đúng thứ tự sau B13. |
+| B15 · Z5 · E-7 | Cửa thấp, biển bỏ trống, bàn lệch hướng và hốc lò tro. | T15 tại `fireplace`; ash → teal. Flow guild riêng đặt tên/crest, ghi Chronicle. | M-12. Fire đúng flag, tên và ghi chép còn sau reload. |
+| B16 · Sanctuary | Đi từ giếng qua quầy và bảng giao việc; cổng săn đóng khung bởi hai đèn. | Sau naming, từ khu recruit đến contract, điền party và supplies. | Kiểm đơn đầu Ruins theo D-48, UI risk preview khớp server, đúng shared presence. |
+| B17 · Ancient Ruins | Lối vào cho thấy nhịp trụ, qua hốc readable rồi một khoảng trống camp. | Embark Easy; room hazards/light/hunger theo rules → extraction với Dust. | M-01/M-11, script chưa đọc được. Test camp and extraction/retry. |
+| B18 · Sanctuary · D-39 | Bảng ở sân hợp đồng, memorial lùi sâu về nhà nguyện. | Settlement; có thể trả nợ; khi có mất mát, memorial và offer recovery nếu đủ điều kiện. | Recovery trong 60 phút cùng seed/version, co-op gear ưu tiên nếu nhặt trước. |
+| B19 · Ruins | Mảng khai quật ngắt hành lang để thấy tuyến đến giếng, đèn giảm theo authority. | Medium, đụng Lamp-Keeper/Sentinel; mở lượt giếng theo contract. | M-04, lời nửa nhớ giữ nhập nhằng. Kiểm đèn thực sự đổi sau action. |
+| B20 · Ossuary | Giếng gần gốc rễ và xác hợp nhất, root bed đọc được trước khi vào battle. | Encounter Root-Mother; root bed có interaction; thắng ghi Chronicle. | Kiểm Blight/feed, phase, root bed và tỉ lệ. |
+| B21 · Moonwatch | Dụng cụ quan trắc kéo trục từ sàn về oculus. | Tới temple; mốc moon-dial và readable, chuẩn bị encounter. | M-01/M-11, không đọc thấu chữ cũ. Kiểm intent khi có Dustreader. |
+| B22 · Moonwatch | Xích nối boss với shutter, kiến trúc vẫn đọc được khi tắt sáng. | Fight → shutter/đèn, phase đứt xích, mở góc nhìn khắc đá; shard đổi mô tả. | M-05/M-11. Kiểm bright/dark và biến thể item cùng flag. |
+| B23 · Sanctuary | Tuyến quay về bảng có khu họp, lối inn và chapel có thể thấy từ khu giếng. | Kết thúc Ruins → threat hạ, hợp đồng Tidecaves, lời đồn và giá đổi theo hệ thống. | M-02/M-06; tránh xác nhận lời đồn. Kiểm world state/price/reconnect. |
+| B24 · Tidecaves | Cửa hang hẹp, mở sang mặt cắt nước và các dấu móng có nhịp. | Embark khoang triều; gặp Tide-Eye, Shellback, Tide-Caller, tide gauge và phần thưởng. | M-06, dấu cảnh báo đọc được như ký hiệu. Gauge khớp nhịp flood. |
+| B25 · Tidecaves | Ngách dụng cụ bỏ lại, lối ẩm đủ rộng để nhận ra merfolk và người thợ. | Chạm encounter áp lực stress; thành tích hồi phục dùng class/service sẵn có. | M-03/M-06. Không mô tả Merfolk như giống loài dã man; kiểm chuyển stress/retreat. |
+| B26 · Tide pool | Mực nước và hòn chắn dòng tạo khung trước khi boss trồi lên. | High tide arena; gauge và sluice theo rules; vào phase tăng nhịp triều. | Kiểm 2 rank, phase, gauge và không che UI. |
+| B27 · Grotto approach | Nước dẫn vào khe mái nơi thấy bụi đi ngược, thể hiện cao độ mà không tiết lộ bản đồ nối Z0. | Trước trận cuối, risk preview và lựa chọn rút lui; chưa hiển thị niche. | Gieo M-02. Kiểm đường chính qua boss, chưa nhảy ending. |
+| B28 · Grotto | Sắt, vỏ và cấu trúc vòm hướng mắt vào tim shard. | Encounter cuối; tim đổi sắc theo stress, phase 2 Merfolk bỏ chạy. | M-01/M-06 lộ một phần. Kiểm phase, nỗi sợ, khả năng calm và rank. |
+| B29 · Grotto sau trận · D-48 | Mảng tim yên, góc hốc sau vách chỉ được dàn khi duyệt canon. | Aftermath Chronicle; hiển thị kết nối thị giác nếu được owner chốt. | M-02 lộ một phần, M-03/M-08 giữ lại. Chỉ hiện sau kết thúc B28. |
+| B30 · Sanctuary | Biển có tên, lửa cháy, dấu memorial thay đổi theo những người thực sự đã mất. | Quay về hub; phản ứng của thợ lặn và chapel, mở chơi lại hợp đồng. | M-06. Kiểm tên/lửa/memorial/replay qua save và reconnect. |
+| B31 · Dấu câu Canto II | Hướng nhìn cuối lên một nét khắc không đọc trọn. | Grotto staging/Chronicle ghim đúng thứ tự trình chiếu; chỉ nửa dòng và fade. | Gieo M-07, giữ M-03. Kiểm subtitle theo locale và không mở nội dung Canto II. |

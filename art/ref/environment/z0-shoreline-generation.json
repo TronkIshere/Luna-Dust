@@ -1,0 +1,25 @@
+{
+  "art_source": "host_image",
+  "tool": "ChatGPT Image",
+  "estimateUsd": null,
+  "sources": [
+    {
+      "material": "water",
+      "original": "exec-f1c32c4d-e057-43d6-bb52-96a50ecf6eba.png",
+      "sha256": "143205ddf2d553218a9647db6195c404cc53ba0fc010a96bed2fde947386036c",
+      "prompt_summary": "Create one landscape rectangle entirely filled with nearly overhead dark slate-teal coastal water. Thin wind-aligned wave traces, ink-comic pixel clusters, no land, horizon, objects, grid, borders, bright foam, gradient or dithering."
+    },
+    {
+      "material": "slate",
+      "original": "exec-df719508-a851-4edd-8eac-9c7fdb92c760.png",
+      "sha256": "2ba7524aaae4d1ec6b925c40289f5b7650a4d4e4290f2d9e626e654e70cb2600",
+      "prompt_summary": "Create a nearly overhead dark coastal slate surface for a three-quarter top-down tilemap. Large fractured beds and a few hairline fissures, charcoal and muted olive-grey, cool top-left light, 75% low-detail space, no shore, water, objects, or grid."
+    }
+  ],
+  "postprocess": "Fit 640x448 with box resampling, quantize to Luna Dust ramps without dithering, and composite over the Z0 authored tile masks with cliffs offset 6, 11 and 16 px.",
+  "output": "game/assets/art/environment/coastal_outcrop/shoreline.png",
+  "sha256": "2620e182ac4d9932dc29c658e4caa724642b9619a7a5b906ef3619aa1ca002ef",
+  "width": 640,
+  "height": 448,
+  "palette_colors": 10
+}

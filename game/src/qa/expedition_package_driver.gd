@@ -35,7 +35,7 @@ func run(controller: Node, fixture_path: String) -> void:
 		return
 	_record = str(test.get("record", ""))
 	if CANTO_STAGES.has(test.get("boss")):
-		await _canto_boss(test["boss"])
+		await _canto_boss(test["boss"], test.get("world_review", false))
 		return
 	if test.get("ending") not in ["full_extraction", "desperate_retreat"]:
 		_fail("Invalid packaged expedition ending")
@@ -88,20 +88,34 @@ func run(controller: Node, fixture_path: String) -> void:
 	_fail("Expedition did not end in 180 commands")
 
 
-func _canto_boss(boss: String) -> void:
+func _canto_boss(boss: String, world_review: bool) -> void:
 	var sanctuary := _controller.get_node("UI/SanctuaryScreen") as SanctuaryScreen
 	if not sanctuary.select_route(boss):
 		_fail("The live Sanctuary does not offer " + boss)
 		return
 	if not _embark_ids(FOUNDERS) or not await _advanced(1):
 		return
-	if _view().get("type") != "exploration" or "east" not in _view().get("exits", []):
-		_fail("The Canto route must begin on the top-down map with an east exit")
-		return
-	_room.player.position = _room._door_position("east")
-	_room._check_door()
-	if not await _advanced(2):
-		return
+	var directions := ["east"]
+	if world_review:
+		var coastal := boss in ["canto1:tide_eye_matriarch", "canto1:tidewarden"]
+		var first := "east"
+		if coastal:
+			first = "north" if "north" in _view().get("exits", []) else "south"
+		directions = [first, "east", "east"]
+		await _capture("approach")
+	for direction: String in directions:
+		if _view().get("type") != "exploration" or direction not in _view().get("exits", []):
+			_fail("Missing %s on the live approach to %s" % [direction, boss])
+			return
+		var at := _room._door_position(direction)
+		if not _room._can_walk(at):
+			_fail("Colliding %s door on the approach to %s" % [direction, boss])
+			return
+		var next := _revision() + 1
+		_room.player.position = at
+		_room._check_door()
+		if not await _advanced(next):
+			return
 	var stage: String = CANTO_STAGES[boss][0]
 	var tell: String = CANTO_STAGES[boss][1]
 	var data: Dictionary = _view().get("expedition", {})
@@ -125,7 +139,7 @@ func _canto_boss(boss: String) -> void:
 		return
 	_room.player.position = _room._foe.position - Vector2(10, 0)
 	_room._update_foe(0.016)
-	if not await _advanced(3):
+	if not await _advanced(directions.size() + 2):
 		return
 	var arena := _controller.get_node("Arena") as RankedArena
 	var backdrop := arena.get_node_or_null(stage)

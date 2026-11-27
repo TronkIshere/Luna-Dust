@@ -15,18 +15,18 @@
  ],
  "rows": [
   "################",
-  "#..............#",
-  "#...o......o...#",
-  "#..............#",
-  "#..............#",
-  "#..............#",
-  "#..............#",
-  "#..............+",
-  "#..............#",
-  "#.....;........#",
-  "#..............#",
-  "#..............#",
-  "#..............#",
+  "######.....#####",
+  "#####.......####",
+  "####.........###",
+  "####.o..;..o.###",
+  "##......;....###",
+  "##....o.;.....##",
+  "##......;......+",
+  "###.....;..o..##",
+  "###.....;.....##",
+  "###...#.;....###",
+  "###.....;..#####",
+  "#######.;.######",
   "########+#######"
  ],
  "exits": {
@@ -156,5 +156,51 @@
    11
   ]
  },
- "note": "Pale jade from the armour shard; the hatch glows when the shard is carried near it."
+ "note": "Pale jade from the armour shard; the hatch glows when the shard is carried near it.",
+ "subzones": [
+  {
+   "id": "canto1:z1b_canto1:z1b_shrine_nave",
+   "kind": "main",
+   "rect": [
+    6,
+    4,
+    5,
+    9
+   ],
+   "landmark": "battle_2"
+  },
+  {
+   "id": "canto1:z1b_canto1:z1b_votive_return",
+   "kind": "side",
+   "rect": [
+    2,
+    5,
+    4,
+    7
+   ],
+   "landmark": "torn_page"
+  },
+  {
+   "id": "canto1:z1b_canto1:z1b_broken_apse",
+   "kind": "set_piece",
+   "rect": [
+    4,
+    1,
+    9,
+    5
+   ],
+   "landmark": "armour_shard"
+  },
+  {
+   "id": "canto1:z1b_canto1:z1b_hatch_aisle",
+   "kind": "transition",
+   "rect": [
+    11,
+    6,
+    5,
+    4
+   ],
+   "landmark": "hatch"
+  }
+ ]
 }

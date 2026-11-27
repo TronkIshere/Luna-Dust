@@ -67,6 +67,8 @@ var _approved_map := false
 var _walk_clip := &"walk_S"
 var _hall_art: Node2D
 var _ruins_tiles: TileSet
+var _tide_tiles: TileSet
+var _tide_cells := {}
 var _legacy_tiles: TileSet
 var _authored_maps: Dictionary[String, Node2D] = {}
 var _painted_id := ""
@@ -365,6 +367,8 @@ func _repaint() -> void:
 			var coords: Vector2i
 			if tiles.tile_set == _legacy_tiles:
 				coords = Vector2i({".": 0, "#": 1, "O": 2, "+": 3}[key], 0)
+			elif tiles.tile_set == _tide_tiles:
+				coords = _tide_cells[key] if key != "." else _tide_cells[str((column * 7 + row * 13) % 4)]
 			else:
 				var floor_variant := (row * 13 + column * 7 + row * column) % 17
 				var floor_tile := floor_variant if floor_variant < 6 else floor_variant % 4
@@ -430,7 +434,16 @@ func _show_room_art(template: String, exits: Array, expedition: bool = true) -> 
 			_authored_maps[_painted_id] = layer
 		_authored_maps[_painted_id].show()
 		tiles.hide()
-	if expedition and (template in RUINS_TEMPLATES or RuinsArt.ARENA_BY_TEMPLATE.has(template.trim_prefix("canto1:"))):
+	if expedition and template in RuinsArt.TIDECAVE_TEMPLATES:
+		if _tide_tiles == null:
+			_tide_tiles = PlaceholderArt.kit_tiles("tidecaves", Vector2i(TILE, TILE))
+			var names := {"#": "wall_top", "~": "edge", "+": "door"}
+			for variant in range(4):
+				names[str(variant)] = "floor_%d" % variant
+			for key: String in names:
+				_tide_cells[key] = PlaceholderArt.kit_cell("tidecaves", "tidecaves_" + names[key])
+		tiles.tile_set = _tide_tiles
+	elif expedition and (template in RUINS_TEMPLATES or RuinsArt.ARENA_BY_TEMPLATE.has(template.trim_prefix("canto1:"))):
 		if _ruins_tiles == null:
 			_ruins_tiles = RuinsArt.tile_set(TILE)
 		tiles.tile_set = _ruins_tiles

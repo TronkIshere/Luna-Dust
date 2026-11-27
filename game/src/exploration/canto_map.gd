@@ -5,6 +5,8 @@ extends Node2D
 ## Everything keeps the default material so the runtime Light2D reaches it; no light is drawn here (D-53).
 
 const PACK := "cantos/canto_01/"
+const OUTCROP_ID := "canto1:z0_cliff_outcrop"
+const OUTCROP_SHORELINE := preload("res://assets/art/environment/coastal_outcrop/shoreline.png")
 
 ## The map file to build on ready (for example "z4_poor_quarter"); empty = call build() yourself.
 @export var zone := ""
@@ -12,6 +14,7 @@ const PACK := "cantos/canto_01/"
 var data := {}
 var tile := Vector2i.ZERO
 var tiles := TileMapLayer.new()
+var backdrop := Sprite2D.new()
 var props := Node2D.new()
 var anchors := Node2D.new()
 var _walkable: Array = []
@@ -44,9 +47,13 @@ func build(map: Variant, legend: Variant) -> Error:
 		return ERR_INVALID_DATA
 	data = map
 	_walkable = legend["walkable"]
-	for child: Node in [tiles, props, anchors]:
+	for child: Node in [backdrop, tiles, props, anchors]:
 		if child.get_parent() == null:
 			add_child(child)
+	backdrop.name = "Backdrop"
+	backdrop.centered = false
+	backdrop.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	backdrop.texture = OUTCROP_SHORELINE if data["id"] == OUTCROP_ID else null
 	tiles.name = "Tiles"
 	props.name = "Props"
 	anchors.name = "Anchors"
@@ -74,6 +81,31 @@ func cell_at(at: Vector2) -> Vector2i:
 
 func center(cell: Vector2i) -> Vector2:
 	return Vector2(cell * tile) + Vector2(tile) / 2.0
+
+
+## Arrive just inside a reciprocal door, so entering a scene cannot immediately
+## trigger its return exit. Existing maps without a previous zone use their spawn.
+func arrival_position(entry := "") -> Vector2:
+	if entry.is_empty():
+		var spawn := _cell(data["spawn"])
+		return center(spawn) if walkable_cell(spawn) else Vector2.INF
+	if not data["exits"].has(entry):
+		return Vector2.INF
+	var door := _cell(data["exits"][entry]["cell"])
+	var size := Vector2i(int(data["size"][0]), int(data["size"][1]))
+	var inward := Vector2i.ZERO
+	if door.x == 0:
+		inward = Vector2i.RIGHT
+	elif door.x == size.x - 1:
+		inward = Vector2i.LEFT
+	elif door.y == 0:
+		inward = Vector2i.DOWN
+	elif door.y == size.y - 1:
+		inward = Vector2i.UP
+	var inside := door + inward
+	if inward == Vector2i.ZERO or not walkable_cell(inside):
+		return Vector2.INF
+	return center(inside)
 
 
 func anchor_position(name: String) -> Vector2:
@@ -129,6 +161,8 @@ func _paint(legend: Dictionary) -> void:
 	for y in range(rows.size()):
 		for x in range(rows[y].length()):
 			var name: String = legend[(rows[y] as String)[x]]
+			if backdrop.texture != null and name != "door":
+				continue
 			if name == "floor":
 				name = "floor_%d" % ((x * 7 + y * 3) % 4)
 			elif name == "wall":

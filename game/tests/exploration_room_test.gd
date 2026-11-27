@@ -68,6 +68,7 @@ func _run() -> void:
 	for flag in OS.get_cmdline_user_args():
 		if flag.begins_with("--capture="):
 			await capture(room, flag.trim_prefix("--capture="))
+	check_tidecave_layouts(room)
 	print("Godot exploration rooms: ", "PASS" if failures == 0 else "FAIL")
 	quit(0 if failures == 0 else 1)
 
@@ -96,6 +97,32 @@ func check_approved_walks(room: ExplorationRoom) -> void:
 		check(valid and room.sprite.animation == &"walk_NE" and not room.sprite.is_playing(),
 			"%s uses all eight walks and keeps its last facing at idle" % unit_id)
 	room.set_map_character("")
+
+
+func check_tidecave_layouts(room: ExplorationRoom) -> void:
+	var exits := ["north", "east", "south", "west"]
+	for template: String in RuinsArt.TIDECAVE_TEMPLATES:
+		var layout := room._projected_layout(template, exits)
+		room._show_room_art(template, exits)
+		room._rows = layout["rows"]
+		room._doors = layout["doors"]
+		room._repaint()
+		var reached := {}
+		var start: Array = layout["spawn"]
+		var pending: Array[Vector2i] = [Vector2i(start[0], start[1])]
+		while not pending.is_empty():
+			var cell: Vector2i = pending.pop_back()
+			var at := Vector2(cell * ExplorationRoom.TILE) + Vector2.ONE * ExplorationRoom.TILE / 2.0
+			if reached.has(cell) or not room._can_walk(at):
+				continue
+			reached[cell] = true
+			for step: Vector2i in ExplorationRoom.INWARD.values():
+				pending.append(cell + step)
+		for exit: String in exits:
+			var cell: Array = layout["doors"][exit]
+			check(reached.has(Vector2i(cell[0], cell[1])), "%s reaches its %s socket" % [template, exit])
+		check(room.tiles.get_used_cells().size() == 198 and RuinsArt.combat_id(template, []) == template,
+			"%s paints all cells and has a matching combat stage" % template)
 
 
 func run_direction(action: String, duration: float = 1.35) -> void:

@@ -35,6 +35,7 @@ func _run() -> void:
 	_check_links()
 	_check_sanctuary()
 	_check_story(story)
+	_check_review_slice()
 	var scene := (load("res://scenes/sanctuary.tscn") as PackedScene).instantiate() as CantoMap
 	root.add_child(scene)
 	check(scene.has_node("Anchors/pell") and scene.get_node("Anchors/pell").position == scene.anchor_position("pell"),
@@ -51,11 +52,29 @@ func _check_zone(file: String, map: CantoMap) -> void:
 		"%s takes its tile size from the %s sheet JSON" % [file, kit])
 	check(map.world_size() == Vector2(ZONES[file][0] * map.tile), "%s world size is cells x tile size" % file)
 	var cells := map.tiles.get_used_cells()
-	check(cells.size() == ZONES[file][0].x * ZONES[file][0].y and cells.all(func(c: Vector2i) -> bool:
-		return map.tiles.get_cell_atlas_coords(c) != Vector2i(-1, -1)), "%s paints every cell from a named kit frame" % file)
+	var layered_cells := 0
+	if map.backdrop.texture != null:
+		for row: String in map.data["rows"]:
+			layered_cells += row.length() - row.count("+")
+		check(map.backdrop.texture.get_size() == map.world_size(), "%s backdrop is aligned at world pixel scale" % file)
+	check(cells.size() + layered_cells == ZONES[file][0].x * ZONES[file][0].y and cells.all(func(c: Vector2i) -> bool:
+		return map.tiles.get_cell_atlas_coords(c) != Vector2i(-1, -1)), "%s paints the authored tile and art layers" % file)
 	check(map.tiles.material == null and map.props.get_children().all(func(n: Node) -> bool:
 		return (n as Sprite2D).material == null and (n as Sprite2D).texture != null), "%s uses default materials and real art (D-53)" % file)
 	var reach := _reachable(map, map.data["spawn"])
+	var bounds := Rect2i(Vector2i.ZERO, ZONES[file][0])
+	var ids := {}
+	for subzone: Dictionary in map.data.get("subzones", []):
+		var id: String = subzone["id"]
+		var r: Array = subzone["rect"]
+		var rect := Rect2i(r[0], r[1], r[2], r[3])
+		check(not ids.has(id) and bounds.encloses(rect) and rect.has_area(), "%s subzone %s has unique id and valid bounds" % [file, id])
+		ids[id] = true
+		check(reach.any(func(cell: Vector2i) -> bool: return rect.has_point(cell)), "%s subzone %s reachable" % [file, id])
+		if subzone.has("landmark"):
+			var anchor := map.anchor_position(subzone["landmark"])
+			check(anchor != Vector2.INF and rect.has_point(map.cell_at(anchor)), "%s subzone %s contains its landmark" % [file, id])
+	check(ids.size() > 1, "%s has named spatial subzones" % file)
 	for name: String in map.data["anchors"]:
 		check(Vector2i(map.data["anchors"][name][0], map.data["anchors"][name][1]) in reach, "%s anchor %s is reachable" % [file, name])
 	for name: String in map.data["exits"]:
@@ -90,6 +109,10 @@ func _check_links() -> void:
 				continue
 			var other: CantoMap = maps.get(exit["to"])
 			check(other != null and other.data["exits"].get(exit["entry"], {}).get("to") == id, "%s %s links back from %s" % [id, name, exit["to"]])
+			if other != null:
+				var at := other.arrival_position(exit["entry"])
+				check(at != Vector2.INF and other.exit_at(at).is_empty() and other.can_walk(at),
+					"%s %s arrives on traversable interior ground" % [id, name])
 
 
 func _check_sanctuary() -> void:
@@ -173,6 +196,37 @@ func _check_story(story: Dictionary) -> void:
 			if maps[id].data["exits"][name]["to"] != "expedition" and not maps[id].exit_open(name, runner.flags):
 				gated.append("%s %s" % [id, name])
 	check(gated.is_empty(), "every prologue exit is open after T15 (%s)" % [gated])
+
+
+func _check_review_slice() -> void:
+	var review: Node2D = load("res://tests/previews/canto_world_review.tscn").instantiate()
+	root.add_child(review)
+	var opening: PrologueTriggers = review.opening
+	var avatar: AnimatedSprite2D = review.avatar
+	var map: CantoMap = review.map
+	var key := InputEventKey.new()
+	key.physical_keycode = KEY_E
+	key.pressed = true
+	check(opening.fired.size() == 1 and opening.flags.has("FLAG_WOKE"), "review wakes at T01")
+	avatar.position = map.anchor_position("puddle")
+	review._unhandled_key_input(key)
+	check(opening.fired.size() == 1, "review cannot inspect water before collecting gear")
+	avatar.position = map.anchor_position("sword")
+	review._unhandled_key_input(key)
+	check(opening.flags.has("FLAG_GEAR") and not review.gear.visible, "E at the sword records T02")
+	avatar.position = map.anchor_position("puddle")
+	review._unhandled_key_input(key)
+	check(opening.flags.has("FLAG_JOURNAL") and not map.exit_open("east", opening.flags), "T03 keeps the east exit closed")
+	avatar.position = map.anchor_position("sea_edge")
+	review._physics_process(0.0)
+	check(opening.flags.has("FLAG_SEA_SEEN") and map.exit_open("east", opening.flags), "the overlook records T04 and opens east")
+	avatar.position = map.center(Vector2i(19, 4))
+	Input.action_press("walk_right")
+	review._physics_process(0.0)
+	Input.action_release("walk_right")
+	check(review.map.data["zone"] == "Z1a" and avatar.position == review.map.arrival_position("west"),
+		"opening slice crosses into the Ruin Court at the inbound socket")
+	review.queue_free()
 
 
 func _open_exits(flags: Dictionary) -> Array:

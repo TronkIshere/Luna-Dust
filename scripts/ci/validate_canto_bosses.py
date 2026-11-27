@@ -16,16 +16,19 @@ BOSSES = {
 }
 
 
-def play(package, output, boss, render):
+def play(package, output, boss, render, world_review):
     directory = output / boss
     directory.mkdir(parents=True, exist_ok=True)
     fixture = directory / 'case.json'
-    fixture.write_text(json.dumps({'boss': f'canto1:{boss}', 'record': str(directory) if render else ''}),
+    fixture.write_text(json.dumps({'boss': f'canto1:{boss}', 'record': str(directory) if render else '',
+                                   'world_review': world_review}),
                        encoding='utf-8')
     log = directory / 'game.log'
     log.unlink(missing_ok=True)
     env = {key: value for key, value in os.environ.items() if key not in {'GODOT', 'JAVA_HOME', 'JDK_HOME'}}
     env.update(PATH=str(package), LUNADUST_TEST_SEED='11', LUNADUST_TEST_TRACE=str(directory / 'trace.json'))
+    if world_review:
+        env['JDK_JAVA_OPTIONS'] = '-Dlunadust.review.cantoWorld=true'
     env.update({key: str(directory) for key in ('TEMP', 'TMP', 'TMPDIR')})
     if not WINDOWS:
         env.update({f'XDG_{kind}_HOME': str(directory / kind.lower()) for kind in ('DATA', 'CACHE', 'CONFIG')})
@@ -48,13 +51,14 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--boss', choices=BOSSES)
     parser.add_argument('--render', action='store_true')
+    parser.add_argument('--world-review', action='store_true', help='Use the opt-in Canto I v2 layout grammar.')
     args = parser.parse_args()
     root = (WORKSPACE / 'build').resolve()
     package, output = args.package.resolve(), args.output.resolve()
     if not package.is_relative_to(root) or not output.is_relative_to(root):
         parser.error('Package and evidence must stay under the workspace build directory.')
     for boss in (args.boss,) if args.boss else BOSSES:
-        play(package, output, boss, args.render)
+        play(package, output, boss, args.render, args.world_review)
 
 
 if __name__ == '__main__':
