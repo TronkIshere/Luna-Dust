@@ -39,3 +39,5 @@ The commercial direction is to explore transaction revenue from a future NFT mar
 Use the closed beta to measure first-expedition completion, voluntary return after a loss, D7 and D30 return, and reasons for returning. Pair behavior with player interviews about tactical decisions, attachment to characters, and whether they'd play without financial rewards. Track actual content production cost and operating cost against settled net cosmetic and supporter receipts. Before proposing a live market, separately measure genuine repeat buyers, wash-trade and bot exposure, issuance and sinks in simulation, and whether non-wallet players progress and return at comparable rates. Establish thresholds from beta baselines with the owner. No forecasts or player data are claimed here.
 
 The dated decision is recorded in [OPEN_QUESTIONS_AND_DECISIONS.md](../../../OPEN_QUESTIONS_AND_DECISIONS.md).
+
+The [financial and economy plan](P7_371_FINANCIAL_PLAN.md) expands the cash assumptions, item and currency flows, player motivations and G3/G4 validation without changing OQ-21.
