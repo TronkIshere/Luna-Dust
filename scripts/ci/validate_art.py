@@ -23,6 +23,21 @@ import zlib
 
 KINDS = {'world_sprite': 16, 'tile': 16, 'scene': 24, 'detail': 32}
 FORBIDDEN = {(0, 0, 0), (255, 255, 255)}
+PALETTE_PATH = 'art/palette.json'
+MATERIALS = {'stone', 'wood', 'cloth', 'skin', 'steel', 'water', 'crystal', 'emission'}
+MATERIAL_ROLES = ('shadow', 'highlight', 'rim', 'glow')
+REGIONS = {'ruins', 'tidecaves', 'sanctuary', 'cliff'}
+UI_CONTRAST = (
+    ('Body text on panel', '#D2D2C6', '#121212', 4.5),
+    ('Dim text on pressed panel', '#96968A', '#1E1E1E', 4.5),
+    ('Dust and info on fog', '#8FC7C4', '#1A1F1E', 4.5),
+    ('Focus edge on frame', '#B8862B', '#34352F', 3.0),
+    ('Rare glyph on panel', '#6F7FB8', '#121212', 3.0),
+    ('Guard glyph on panel', '#8FC7C4', '#121212', 3.0),
+    ('Violet status glyph on panel', '#9A6FB5', '#121212', 3.0),
+    ('Orange status glyph on panel', '#B5651D', '#121212', 3.0),
+    ('Fraying crescent on panel', '#B5483A', '#121212', 3.0),
+)
 
 
 def read_png(path):
@@ -95,10 +110,55 @@ def hex_rgb(h):
     return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
 
 
-def load_palette(root):
-    with io.open(os.path.join(root, 'art', 'palette.json'), encoding='utf-8') as f:
-        pal = json.load(f)
-    return {hex_rgb(c['hex']) for c in pal['colours']}, hex_rgb(pal['outline'])
+def read_palette(root):
+    with io.open(os.path.join(root, PALETTE_PATH), encoding='utf-8') as f:
+        return json.load(f)
+
+
+def luminance(token):
+    rgb = [channel / 255 for channel in hex_rgb(token)]
+    linear = [channel / 12.92 if channel <= 0.04045 else ((channel + 0.055) / 1.055) ** 2.4
+              for channel in rgb]
+    return sum(channel * weight for channel, weight in zip(linear, (0.2126, 0.7152, 0.0722)))
+
+
+def contrast(foreground, background):
+    low, high = sorted((luminance(foreground), luminance(background)))
+    return (high + 0.05) / (low + 0.05)
+
+
+def palette_v2_errors(definition):
+    """Check material values, runtime tints and the existing UI contrast thresholds."""
+    ramps = definition.get('material_ramps', {})
+    if not isinstance(ramps, dict) or ramps.keys() != MATERIALS:
+        return [(PALETTE_PATH, 'ramps', 'material ramp names must match the Art Bible')]
+    swatches = {colour['hex'] for colour in definition['colours']}
+    errors = []
+    for name, ramp in ramps.items():
+        if not isinstance(ramp, dict):
+            errors.append((PALETTE_PATH, 'ramps', f'{name} needs a material ramp object'))
+            continue
+        shades = ramp.get('shades', [])
+        if not isinstance(shades, list) or not 3 <= len(shades) <= 6:
+            errors.append((PALETTE_PATH, 'ramps', f'{name} needs three to six shades'))
+        elif not all(isinstance(token, str) and token in swatches for token in shades):
+            errors.append((PALETTE_PATH, 'ramps', f'{name} shades must use palette swatches'))
+        elif any(luminance(a) >= luminance(b) for a, b in zip(shades, shades[1:])):
+            errors.append((PALETTE_PATH, 'ramps', f'{name} shades must increase in luminance'))
+        for role in MATERIAL_ROLES:
+            token = ramp.get(role)
+            if not isinstance(token, str) or token not in swatches:
+                errors.append((PALETTE_PATH, 'ramps', f'{name} {role} must use a palette swatch'))
+
+    tints = definition.get('scene_tints', {})
+    if (not isinstance(tints, dict) or tints.keys() != REGIONS
+            or not all(isinstance(token, str) and token in swatches for token in tints.values())):
+        errors.append((PALETTE_PATH, 'tints', 'every Canto I region needs one tint from the palette'))
+    for label, foreground, background, minimum in UI_CONTRAST:
+        ratio = contrast(foreground, background)
+        if foreground not in swatches or background not in swatches or ratio < minimum:
+            errors.append((PALETTE_PATH, 'contrast', f'{label} must use palette colours and meet {minimum:.1f}:1'))
+    return errors
 
 
 def check_asset(asset, w, h, px, palette, outline):
@@ -181,12 +241,15 @@ def load_manifest(root):
         return json.load(f)
 
 
-def validate(root, manifest=None):
+def validate(root, manifest=None, palette_data=None):
     """Return (checked, [(path, code, message)]) for every asset in art/assets.json."""
-    palette, outline = load_palette(root)
+    if palette_data is None:
+        palette_data = read_palette(root)
+    palette = {hex_rgb(colour['hex']) for colour in palette_data['colours']}
+    outline = hex_rgb(palette_data['outline'])
     if manifest is None:
         manifest = load_manifest(root)
-    out = []
+    out = palette_v2_errors(palette_data) if palette_data.get('format') == 'luna-dust-palette-v2' else []
     paths = set()
     for asset in manifest['assets']:
         name = asset['path']
@@ -210,11 +273,15 @@ def validate(root, manifest=None):
 def main(argv):
     root = argv[1] if len(argv) > 1 else os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     manifest = load_manifest(root)
-    checked, errors = validate(root, manifest)
+    palette_data = read_palette(root)
+    checked, errors = validate(root, manifest, palette_data)
     for path, code, msg in errors:
         print('ERROR %s [%s] %s' % (path, code, msg))
     print('art assets: %d checked, %d errors' % (checked, len(errors)))
     print('art placeholders: %d flagged' % sum(a.get('placeholder') is True for a in manifest['assets']))
+    if palette_data.get('format') == 'luna-dust-palette-v2':
+        for label, foreground, background, minimum in UI_CONTRAST:
+            print(f'UI contrast {label}: {contrast(foreground, background):.2f}:1 (min {minimum:.1f}:1)')
     return 1 if errors else 0
 
 

@@ -4,7 +4,7 @@ Runs every step, never skips one, and exits 1 if any step fails:
   1. issue-context check (offline)
   2. link-checker unit tests
   3. docs link check
-  3b. art assets: scripts/ci/validate_art.py on art/assets.json (#292)
+  3b. art assets: validate the inventory and shared palette exports (#292, #327)
   3b2. art specs: scripts/ci/check_art_specs.py, one complete spec entry per mapped content ID (#294)
   3c. string tables: scripts/ci/validate_strings.py (#287)
   3d. content pack manifests and IDs (scripts/ci/validate_packs.py)
@@ -154,7 +154,7 @@ def godot_step():
         return False
     for test in ('foundation_test.gd', 'sprite_frames_test.gd', 'presentation_queue_test.gd',
                  'combat_hud_test.gd', 'exploration_room_test.gd', 'sanctuary_screen_test.gd', 'onboarding_panel_test.gd', 'i18n_test.gd', 'ui_kit_test.gd', 'environment_test.gd', 'canto_maps_test.gd', 'frontend_test.gd', 'characters_test.gd', 'placeholder_art_test.gd',
-                 'ranked_combat_test.gd', 'shared_sanctuary_test.gd', 'audio_mix_test.gd'):
+                 'ranked_combat_test.gd', 'shared_sanctuary_test.gd', 'audio_mix_test.gd', 'art_palette_test.gd'):
         if not godot_command(command + ['--script', f'res://tests/{test}']):
             return False
     extended, _, _ = make_validation_cases(Path(ROOT) / 'build' / 'content-check')
@@ -252,6 +252,11 @@ def remote_session_test():
     return godot_command(command + ['--import']) and godot_command(command + ['--script', 'res://tests/remote_session_test.gd'])
 
 
+def art_step():
+    return (sh([sys.executable, os.path.join('scripts', 'ci', 'validate_art.py')])
+            and sh([sys.executable, os.path.join('tools', 'art', 'export_palette.py'), '--check']))
+
+
 def online_step():
     """IP-3 (#93): the Windows or Linux export plays three expeditions online; the database must match the client."""
     if not find_godot():
@@ -265,7 +270,7 @@ STEPS = [
     ('issue-context check (offline)', lambda: sh([sys.executable, os.path.join('scripts', 'planning', 'issue_context.py'), 'check', '--offline'])),
     ('link-checker unit tests', lambda: sh([sys.executable, '-m', 'unittest', 'discover', '-s', os.path.join('scripts', 'ci'), '-p', 'test_*.py'])),
     ('docs link check', lambda: sh([sys.executable, os.path.join('scripts', 'ci', 'check_links.py')])),
-    ('art assets (palette, cells, outline, baseline)', lambda: sh([sys.executable, os.path.join('scripts', 'ci', 'validate_art.py')])),
+    ('art assets and palette exports', art_step),
     ('art specs: one complete entry per content ID (D-50)', lambda: sh([sys.executable, os.path.join('scripts', 'ci', 'check_art_specs.py')])),
     ('EN/VI string tables and hard-coded text scan', lambda: sh([sys.executable, os.path.join('scripts', 'ci', 'validate_strings.py')])),
     ('content pack manifests and IDs', lambda: sh([sys.executable, os.path.join('scripts', 'ci', 'validate_packs.py')])),

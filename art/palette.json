@@ -1,5 +1,5 @@
 {
- "format": "luna-dust-palette-v1",
+ "format": "luna-dust-palette-v2",
  "source": "Lore XIII-A §1-§6 and XIII-I §2 ramps (docs/canon/LORE_BIBLE_CANTO_I.md), plus spec §4.4 fog",
  "outline": "#060707",
  "colours": [
@@ -543,5 +543,110 @@
     "spec §4.4"
    ]
   }
- ]
+ ],
+ "material_ramps": {
+  "stone": {
+   "shades": [
+    "#232624",
+    "#363636",
+    "#4E4E42",
+    "#727266",
+    "#96968A"
+   ],
+   "shadow": "#1A1F1E",
+   "highlight": "#AEAEA2",
+   "rim": "#8FC7C4",
+   "glow": "#5E8F8C"
+  },
+  "wood": {
+   "shades": [
+    "#1E1712",
+    "#3A2A20",
+    "#584838",
+    "#685848"
+   ],
+   "shadow": "#121212",
+   "highlight": "#8C7A4A",
+   "rim": "#C9B26A",
+   "glow": "#D9A441"
+  },
+  "cloth": {
+   "shades": [
+    "#121212",
+    "#182828",
+    "#34352F",
+    "#5A5A4E"
+   ],
+   "shadow": "#060707",
+   "highlight": "#7E7E72",
+   "rim": "#96968A",
+   "glow": "#8FC7C4"
+  },
+  "skin": {
+   "shades": [
+    "#3A2A20",
+    "#584838",
+    "#8C5A38",
+    "#96968A"
+   ],
+   "shadow": "#1E1712",
+   "highlight": "#AEAEA2",
+   "rim": "#C6C6BA",
+   "glow": "#C9B26A"
+  },
+  "steel": {
+   "shades": [
+    "#1E1E1E",
+    "#424242",
+    "#727266",
+    "#AEAEA2"
+   ],
+   "shadow": "#121212",
+   "highlight": "#D2D2C6",
+   "rim": "#C6E6E2",
+   "glow": "#8FC7C4"
+  },
+  "water": {
+   "shades": [
+    "#182828",
+    "#284848",
+    "#385858",
+    "#5E8F8C"
+   ],
+   "shadow": "#121212",
+   "highlight": "#8FC7C4",
+   "rim": "#C6E6E2",
+   "glow": "#5E8F8C"
+  },
+  "crystal": {
+   "shades": [
+    "#2E4A48",
+    "#5E8F8C",
+    "#8FC7C4",
+    "#C6E6E2"
+   ],
+   "shadow": "#182828",
+   "highlight": "#D2D2C6",
+   "rim": "#C6E6E2",
+   "glow": "#8FC7C4"
+  },
+  "emission": {
+   "shades": [
+    "#3A2A20",
+    "#8C7A4A",
+    "#B8862B",
+    "#D9A441"
+   ],
+   "shadow": "#121212",
+   "highlight": "#C9B26A",
+   "rim": "#C6E6E2",
+   "glow": "#9A6FB5"
+  }
+ },
+ "scene_tints": {
+  "ruins": "#182828",
+  "tidecaves": "#284848",
+  "sanctuary": "#4E4E42",
+  "cliff": "#1A1F1E"
+ }
 }

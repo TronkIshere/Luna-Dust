@@ -176,23 +176,23 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/327-p65-art-02`)
-- **PR:** —
-- **Last verified commit:** —
+- **Status:** IN REVIEW
+- **Started:** 2026-11-27
+- **Branch:** `codex/327-material-palette`, based on `3152eb2`
+- **PR:** [#360](https://github.com/TronkIshere/Luna-Dust/pull/360)
+- **Last verified commit:** `41cc2c6` for runtime checks and `88b0e3b` for the corrected unit fixture.
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/4 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #326 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #326 are open. Do not create a branch.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0326.md; the documents in §C
+- **Work completed:** Verified #326 is closed and accepted. Ported the eight material ramps from the Phase 6.5 review palette and recorded four runtime tint keys. Exported the PixelLab PNG, the native Godot resource and the labelled swatches from the canonical JSON.
+- **Files changed:** `art/palette.json`, `art/pixellab/palette.png`, `game/assets/art/palette.tres`, `docs/ART_BIBLE.md`, `docs/planning/phases/evidence/P65_ART02_ramps.png`, `tools/art/export_palette.py`, the local validator and its regression tests, and this handoff.
+- **Tests run and results:** `python scripts/ci/validate_local.py` passed 11 steps on `41cc2c6`. The first unit run removed a colour used by both material highlights and text in its negative fixture. The fixture-only follow-up `88b0e3b` isolates the contrast swatch and all 58 Python tests pass on rerun. Godot 4.7.2 parsed the resource and matched every swatch, ramp role and tint. Windows and Linux exports passed. Three online expeditions matched the staging database.
+- **AC status:** 4/4 verified in the requester-authorized self-review. [Swatch evidence](../phases/evidence/P65_ART02_ramps.png) and [Art Bible §1](../../ART_BIBLE.md#11-material-ramps-and-runtime-colours-327) cover the ramps and their original swatches. The [PR](https://github.com/TronkIshere/Luna-Dust/pull/360) records nine passing contrast pairs, export parity, and local validation.
+- **Final interfaces and contracts:** `art/palette.json` format `luna-dust-palette-v2` adds `material_ramps` and `scene_tints`. Existing `colours` and `outline` remain the raster source. Godot resource metadata exposes both groups as typed `Color` values with shades in `PackedColorArray`. Local validation enforces ordered shades, valid roles, four region keys, contrast and export parity.
+- **Known limitations / remaining work:** #328 will apply the runtime tints and emission roles at the scene's light level.
+- **Blockers:** None. GitHub and the upstream handoff confirm #326 is complete.
+- **Decisions made during execution:** Kept the 64 existing swatches, the same outline colour and the same per-kind limits. Added tint assignments using existing swatches. The palette outputs are deterministic, so they use no generation job or seed.
+- **Downstream implications:** #328 consumes the Godot palette resource. #331 can use the same raster palette and the existing §8 UI tokens. #329 and #330 also wait for #328.
+- **Next exact action:** Squash-merge #360 under the requester's authorization and verify the delivered exports on master.
+- **Recommended next-session reading list:** [Art Bible v2](../../ART_BIBLE.md#11-material-ramps-and-runtime-colours-327), [palette v2](../../../art/palette.json), and the #326 handoff.
 
 ### Upstream change notices
 
@@ -202,4 +202,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-27 | Completed palette v2, verified both exports and all local check groups, and recorded the requester-authorized self-review. |
