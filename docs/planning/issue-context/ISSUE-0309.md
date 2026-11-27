@@ -206,22 +206,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN REVIEW
+- **Status:** DONE
 - **Started:** 2026-11-27 ICT
 - **Branch:** `feature/309-p6-be-03`, rebased onto `019e5531ee3a79270ddf869d7472ffe321e84337`
-- **PR:** —
-- **Last verified commit:** `bef5948dcee3a524e8d90d6ccaa50b3566513014`. Native prerequisite #307 was CLOSED before branch start. #308 closed after V13 passed master verification.
-- **Merged commit:** —
+- **PR:** [#366](https://github.com/TronkIshere/Luna-Dust/pull/366)
+- **Last verified commit:** `aa6788f79ba3e354ae37a15afa753a15b3d531c6` on master. GitHub #307 was CLOSED before implementation.
+- **Merged commit:** `aa6788f79ba3e354ae37a15afa753a15b3d531c6`.
 - **Work completed:** Both players select two Wayfarers in Town. The leader embarks one hosted run. The server freezes each encounter by shared room and availability, protects command and supply ownership, and persists one action per decision. Reconnect restores the same deadline. Each account's receipt, journal effect, ledger and roster release commit together.
 - **Files changed:** `/coop/v1` controller, hosted co-op runtime, decision and embark stores, V14, common account replay, Godot Town and co-op decisions, EN/VI strings, focused tests and two-client evidence.
-- **Tests run and results:** [Recorded route](../phases/evidence/P6_BE03_COOP.md) passed joint, split, regroup and extraction on two real exported clients. The host kept the single Watch Relic and each account received 12 LD, with two effects and zero discrepancies. Four real PostgreSQL co-op tests, six trade compatibility tests, and nine focused hosted runtime checks passed. Full exact-head validation is the remaining check.
-- **AC status:** AC1–4 supported by the recorded run and focused tests. AC5 and AC6 require the final exact-head mandatory suite and its linked evidence.
+- **Tests run and results:** [Recorded route](../phases/evidence/P6_BE03_COOP.md) passed joint, split, regroup and extraction on two real exported clients. The host kept the single Watch Relic and each account received 12 LD, with two effects and zero discrepancies. Four real PostgreSQL co-op tests, six trade compatibility tests, and nine focused hosted runtime checks passed. Both packaged Windows clients passed again on exact PR head `b6e2aa2ca266caf106ccec4391e04d691ae7a689`. `python -u scripts/ci/validate_local.py` passed 12/12, exit 0, in 297.5 s at PR head and in 292.9 s at the squash. Windows and Linux exports passed. `python scripts/planning/issue_context.py check --issue 309` returned zero errors and zero warnings before merge. [Review](https://github.com/TronkIshere/Luna-Dust/pull/366#issuecomment-7224358632) and [pre-merge evidence](https://github.com/TronkIshere/Luna-Dust/pull/366#issuecomment-7224462534).
+- **AC status:** 6/6 verified. [Recorded route, PostgreSQL cases and runtime evidence](../phases/evidence/P6_BE03_COOP.md) cover AC1–4. The exact validated head, Windows and Linux exports, compatibility regressions and master validation above cover AC5–6.
 - **Final interfaces and contracts:** `/coop/v1` current, ready, embark, participant view, explore and decide. Exploration uses group `revision`. Combat uses `encounter_id`, `decision_id`, `controlled_ids` and UTC `deadline_at`. V14 records pinned input, immutable events, the active decision and per-account home effects. The shared journal restores V13 and V14 effects in order without advancing solo v2 sequences.
-- **Known limitations / remaining work:** Final exact-head validation and delegated review. Authored pack activation and integrated walkthrough remain in #114 and #113 respectively.
-- **Blockers:** None at implementation start. Mandatory validation and review precede merge.
+- **Known limitations / remaining work:** Authored pack activation and integrated walkthrough remain in #114 and #113 respectively.
+- **Blockers:** None.
 - **Decisions made during execution:** Nguyễn Hữu Trọng approved the co-op proposal at 18:33–18:45 ICT on 2026-11-27. [Recorded §8 approval](https://github.com/TronkIshere/Luna-Dust/issues/309#issuecomment-7217697789). Use V14 after Sanctuary trade V13. A shared company event order preserves the order of trade and co-op effects at the same client-owned sequence boundary.
 - **Downstream implications:** #290 can bind forced decisions to the owned encounter window. #310 can use the same participant, room and settlement identities. #113 can rerun the paired route and check integration against the active pack.
-- **Next exact action:** Verify final head, record one authorized review, squash merge, verify master and close.
+- **Next exact action:** Use the accepted co-op interface for #290 and #310. Reuse the paired route for #113.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0307.md; the documents in §C
 
 ### Upstream change notices
