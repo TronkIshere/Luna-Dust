@@ -421,7 +421,7 @@ func _show_room_art(template: String, exits: Array, expedition: bool = true) -> 
 		_authored_maps[old_id].hide()
 	_show_hall_art(template, exits)
 	_painted_id = RuinsArt.map_id(template, exits)
-	_geometry = RuinsArt.MAP_GEOMETRY.get(_painted_id, {})
+	_geometry = RuinsArt.room_geometry(_painted_id)
 	if not _painted_id.is_empty():
 		if not _authored_maps.has(_painted_id):
 			var layer := RuinsArt.make_layers(_painted_id, false)

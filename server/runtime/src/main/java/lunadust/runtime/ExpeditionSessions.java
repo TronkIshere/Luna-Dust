@@ -43,6 +43,7 @@ final class ExpeditionSessions {
     private final IntSupplier seeds;
     private final Consumer<Map<String, Object>> record;
     private final LocalSettlement settlement;
+    private final CantoExpeditions canto;
     private static final Set<String> HUB = Set.of("recruit", "dismiss", "rest");
     /** Placeholder fear barks (#235). The writing team owns the final voice (GDD §7.2). */
     private static final List<String> FEAR_LINES = List.of("fear_1", "fear_2", "fear_3");
@@ -59,6 +60,12 @@ final class ExpeditionSessions {
     ExpeditionSessions(ExpeditionContent content, RankedSessions ranked, WireContract wire,
                        SessionAuthority.ModifierSource modifier, IntSupplier seeds,
                        Consumer<Map<String, Object>> record, LocalSettlement settlement) {
+        this(content, ranked, wire, modifier, seeds, record, settlement, null);
+    }
+
+    ExpeditionSessions(ExpeditionContent content, RankedSessions ranked, WireContract wire,
+                       SessionAuthority.ModifierSource modifier, IntSupplier seeds,
+                       Consumer<Map<String, Object>> record, LocalSettlement settlement, CantoExpeditions canto) {
         this.content = content;
         this.ranked = ranked;
         this.wire = wire;
@@ -66,6 +73,7 @@ final class ExpeditionSessions {
         this.seeds = seeds;
         this.record = record;
         this.settlement = settlement;
+        this.canto = canto;
     }
 
     /** True while any expedition has not reached its ending (its content is pinned until then). */
@@ -126,8 +134,14 @@ final class ExpeditionSessions {
         if (kind.equals("start_run")) {
             Object roles = command.get("party_roles");
             Object ids = command.get("party_ids");
-            if (run != null || !"expedition".equals(command.get("scenario_id")) || (roles == null) == (ids == null)
-                    || roles instanceof List<?> listed && !ranked.fits(listed)) {
+            String scenario = (String) command.get("scenario_id");
+            boolean isCanto = !"expedition".equals(scenario);
+            if (run != null || isCanto && (canto == null || !CantoExpeditions.ROUTES.contains(scenario))
+                    || (roles == null) == (ids == null)) {
+                return error(id, "invalid_command", false);
+            }
+            var rules = isCanto ? new RankedSessions(canto.ranked(), wire, seeds, ignored -> {}) : ranked;
+            if (roles instanceof List<?> listed && !rules.fits(listed)) {
                 return error(id, "invalid_command", false);
             }
             WorldModifier pinned;
@@ -157,7 +171,10 @@ final class ExpeditionSessions {
             } catch (IOException | IllegalArgumentException invalidModifier) {
                 return error(id, "invalid_command", false);
             }
-            run = start(session, (List<?>) roles, embarked, seeds.getAsInt(), pinned, tier);
+            if (!rules.fits((List<?>) roles)) return error(id, "invalid_command", false);
+            int seed = seeds.getAsInt();
+            var route = isCanto ? canto.route(scenario, tier.id(), seed) : null;
+            run = start(session, (List<?>) roles, embarked, seed, pinned, tier, rules, route);
             var opening = new ArrayList<Map<String, Object>>();
             opening.add(Map.of("type", "run_started", "room_id", run.layout.entry()));
             // A frightened member still embarks on a tier they fear, and says so (#235).
@@ -198,10 +215,10 @@ final class ExpeditionSessions {
     }
 
     private Run start(String session, List<?> roles, List<LocalSettlement.Character> embarked, int seed,
-                      WorldModifier pinned, ExpeditionContent.Tier tier) {
-        var layout = content.generator().generate(seed, true, true);
-        var exploration = new Exploration(layout, content.features(layout, seed));
-        var party = embarked == null ? ranked.prepare(roles, seed) : ranked.prepare(roles,
+                      WorldModifier pinned, ExpeditionContent.Tier tier, RankedSessions rules, CantoExpeditions.Route route) {
+        var layout = route == null ? content.generator().generate(seed, true, true) : route.layout();
+        var exploration = new Exploration(layout, route == null ? content.features(layout, seed) : route.features());
+        var party = embarked == null ? rules.prepare(roles, seed) : rules.prepare(roles,
                 embarked.stream().map(LocalSettlement.Character::id).toList(),
                 embarked.stream().map(LocalSettlement.Character::seed).toList(),
                 embarked.stream().map(LocalSettlement.Character::level).toList());
@@ -210,11 +227,11 @@ final class ExpeditionSessions {
         var members = party.units().stream().map(unit -> new Exploration.Member(unit.id(), unit.stats().maxHp(),
                 unit.hp(), carried.getOrDefault(unit.id(), StressMind.initial(0)).stress(), unit.stats().dexterity(),
                 unit.id().startsWith("rogue_") ? 15 : 0, unit.stats().deathblowResistance(), false)).toList();
-        var started = exploration.start(seed, content.light(), pinned.decay(), members, content.supplies());
+        var started = exploration.start(seed, route == null ? content.light() : route.light(), pinned.decay(), members, content.supplies());
         var minds = new TreeMap<String, StressMind.State>();
         members.forEach(member -> minds.put(member.id(), carried.getOrDefault(member.id(), StressMind.initial(0))));
         var consequences = ExpeditionConsequences.embark(session, party.roster());
-        return new Run(exploration, layout, pinned, party, embarked, tier, new Snapshot(started, null, Map.copyOf(minds), 0,
+        return new Run(exploration, layout, pinned, party, embarked, tier, rules, route, new Snapshot(started, null, Map.copyOf(minds), 0,
                 consequences, null));
     }
 
@@ -234,6 +251,7 @@ final class ExpeditionSessions {
             roster.add(Map.copyOf(member));
         }
         view.put("roster", List.copyOf(roster));
+        if (canto != null) view.put("routes", CantoExpeditions.ROUTES);
         view.put("tiers", ExpeditionContent.TIERS.stream().map(tier ->
                 Map.<String, Object>of("id", tier, "xp", (long) content.tier(tier).xp())).toList());
         try {
@@ -338,9 +356,12 @@ final class ExpeditionSessions {
                     unit.skills(), member.hp(), unit.conditions()));
         }
         var features = liveOaths(run.party.features(), deployed);
-        var drawn = content.formation(encounter.id(), run.tier, new CommandRandom(next.seed() ^ 0x4F0E5EED, next.sequence()));
-        var setup = ranked.prepareBattle(drawn, features, run.tier.enemyLevel(),
-                run.tier.damageBonus(), run.tier.hpBonus());
+        var drawn = run.route == null
+                ? content.formation(encounter.id(), run.tier, new CommandRandom(next.seed() ^ 0x4F0E5EED, next.sequence()))
+                : run.route.formations().get(encounter.id());
+        boolean authoredBoss = run.route != null && run.route.boss().equals(encounter.id());
+        var setup = authoredBoss ? run.rules.prepareBattle(drawn, features)
+                : run.rules.prepareBattle(drawn, features, run.tier.enemyLevel(), run.tier.damageBonus(), run.tier.hpBonus());
         int bandages = (int) next.pack().stream().filter(ExpeditionSessions::bandage).count();
         int retreatAdjustment = switch (next.lightBand()) {
             case BRIGHT -> 5;
@@ -509,7 +530,7 @@ final class ExpeditionSessions {
         var fight = snapshot.fight();
         if (fight != null) {
             var projected = projection(run, snapshot);
-            var view = new HashMap<>(ranked.combatView(fight.engine(), fight.state(), id -> {
+            var view = new HashMap<>(run.rules.combatView(fight.engine(), fight.state(), id -> {
                 var mind = snapshot.minds().get(id);
                 return mind == null ? 0 : mind.stress();
             }, false));
@@ -534,7 +555,8 @@ final class ExpeditionSessions {
                 "map", knownMap(run.layout, state), "fallen_gear", fallen.stream().map(item -> gearView(item.gear(), item.memberId())).toList()));
         String encounter = run.engine.encounterId(state);
         // #288: the room's visible foe is the lead type of the encounter pool, so the client can show its art.
-        if (encounter != null) expedition.put("foe_type_id", content.enemies(encounter, run.tier).getFirst());
+        if (encounter != null) expedition.put("foe_type_id", (run.route == null
+                ? content.enemies(encounter, run.tier) : run.route.formations().get(encounter)).getFirst());
         return Map.of("type", "exploration", "room_id", state.roomId(), "light", state.light(), "encounters", List.of(),
                 "exits", List.copyOf(run.engine.visibleExits(state).keySet()), "expedition", expedition);
     }
@@ -574,7 +596,7 @@ final class ExpeditionSessions {
         state.living(RankedBattle.Side.PARTY).stream().filter(RankedBattle.Fighter::lastBreath)
                 .forEach(unit -> lastBreath.add(unit.id()));
         return StressMind.project(snapshot.minds().get(actor), run.party.minds().get(actor),
-                ranked.mindIntents(fight.engine(), state, lastBreath),
+                run.rules.mindIntents(fight.engine(), state, lastBreath),
                 lastBreath, state.round() <= snapshot.revealedThrough(), snapshot.exploration().lightBand().showsFullIntent(),
                 state.seed(), state.sequence());
     }
@@ -633,6 +655,8 @@ final class ExpeditionSessions {
         final RankedSessions.PreparedParty party;
         final List<LocalSettlement.Character> embarked;
         final ExpeditionContent.Tier tier;
+        final RankedSessions rules;
+        final CantoExpeditions.Route route;
         final Map<String, Receipt> receipts = new HashMap<>();
         final List<Map<?, ?>> commands = new ArrayList<>();
         final List<Map<String, Object>> events = new ArrayList<>();
@@ -641,13 +665,15 @@ final class ExpeditionSessions {
 
         Run(Exploration engine, DungeonGenerator.Layout layout, WorldModifier modifier,
             RankedSessions.PreparedParty party, List<LocalSettlement.Character> embarked, ExpeditionContent.Tier tier,
-            Snapshot snapshot) {
+            RankedSessions rules, CantoExpeditions.Route route, Snapshot snapshot) {
             this.engine = engine;
             this.layout = layout;
             this.modifier = modifier;
             this.party = party;
             this.embarked = embarked;
             this.tier = tier;
+            this.rules = rules;
+            this.route = route;
             this.snapshot = snapshot;
         }
 
@@ -678,7 +704,7 @@ final class ExpeditionSessions {
         var results = new ArrayList<Map<String, Object>>();
         var sessions = new ExpeditionSessions(ExpeditionContent.load(root, content), ranked, wire,
                 () -> modifier, seed::intValue, results::add, expected.get("embarked") instanceof List<?> embarked
-                        ? LocalSettlement.replaying(embarked) : new LocalSettlement(null));
+                        ? LocalSettlement.replaying(embarked) : new LocalSettlement(null), CantoExpeditions.load(root));
         int revision = 0;
         for (Object command : commands) {
             var response = sessions.reply(Map.of("type", "command_request", "session_id", "replay", "versions", VERSIONS,

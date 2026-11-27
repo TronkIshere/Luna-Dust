@@ -8,12 +8,18 @@ const ROOM_SIZE := Vector2(288, 176)
 const MAP_LAYERS := ["background", "flagstones", "foreground"]
 const COMBAT_LAYERS := ["far_wall", "mid_props", "floor_strip", "foreground_frame"]
 const TIDECAVE_BOSS_STAGES := ["boss_tide_matriarch", "boss_tidewarden_grotto"]
+const TIDECAVE_BOSS_GEOMETRY := {
+	"floor": Rect2(12, 86, 264, 30), "blocks": [],
+	"doors": {"west": Vector2(22, 99), "east": Vector2(266, 99)}, "spawn": Vector2(144, 101),
+}
 const ARENA_BY_TEMPLATE := {
 	"hall": "ruins_hall",
 	"cloister": "ruins_corridor", "collapsed_corridor": "ruins_corridor", "ruins_corridor": "ruins_corridor",
 	"marker_shrine": "ruins_shrine", "ruins_shrine": "ruins_shrine",
 	"ossuary": "boss_ossuary_well", "ossuary_well": "boss_ossuary_well",
 	"moonwatch_temple": "boss_moonwatch", "prologue_ruin": "prologue_ruin",
+	"boss_ossuary_well": "boss_ossuary_well", "boss_moonwatch": "boss_moonwatch",
+	"boss_tide_matriarch": "boss_tide_matriarch", "boss_tidewarden_grotto": "boss_tidewarden_grotto",
 }
 const MAP_GEOMETRY := {
 	"ruins_corridor": {
@@ -43,13 +49,17 @@ const MAP_GEOMETRY := {
 
 static func map_id(template: String, exits: Array) -> String:
 	var id: String = "prologue_ruin" if template == "gate" else ARENA_BY_TEMPLATE.get(template.trim_prefix("canto1:"), "")
-	var geometry: Dictionary = MAP_GEOMETRY.get(id, {})
+	var geometry := room_geometry(id)
 	if geometry.is_empty() or exits.size() != geometry["doors"].size():
 		return ""
 	for exit: String in exits:
 		if not geometry["doors"].has(exit):
 			return ""
 	return id
+
+
+static func room_geometry(id: String) -> Dictionary:
+	return TIDECAVE_BOSS_GEOMETRY if id in TIDECAVE_BOSS_STAGES else MAP_GEOMETRY.get(id, {})
 
 
 static func combat_id(template: String, fighters: Array) -> String:
@@ -71,7 +81,7 @@ static func make_layers(id: String, combat: bool) -> Node2D:
 	room.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	room.z_index = -1 if combat else 0
 	var mode := "combat" if combat else "map"
-	var directory := "res://assets/art/phase65/environment/" if combat and id in TIDECAVE_BOSS_STAGES else PATH
+	var directory := "res://assets/art/phase65/environment/" if id in TIDECAVE_BOSS_STAGES else PATH
 	for layer: String in (COMBAT_LAYERS if combat else MAP_LAYERS):
 		var image := Sprite2D.new()
 		image.name = layer

@@ -33,6 +33,7 @@ const LOOT := {"id": TYPE_STRING, "quantity": TYPE_INT}
 
 var _rank_options: Array[OptionButton] = []
 var _tier: OptionButton
+var _route: OptionButton
 var _supply_amounts: Array[SpinBox] = []
 var _embarking := false
 
@@ -47,13 +48,14 @@ func present_hub(view: Dictionary) -> Error:
 		if not _valid_rows(view.get(category), STATUS[category]):
 			return ERR_INVALID_DATA
 
-	if not _valid_rows(view.get("dismiss", []), STATUS["recruits"]) or not _valid_rows(view.get("tiers", []), TIER):
+	if not _valid_rows(view.get("dismiss", []), STATUS["recruits"]) or not _valid_rows(view.get("tiers", []), TIER) \
+		or not _valid_rows(view.get("routes", []), TIER):
 		return ERR_INVALID_DATA
 	_service_rows(recruits, view["recruits"], "recruit")
 	_service_rows(recruits, view.get("dismiss", []), "dismiss", false)
 	_service_rows(recovery, view["recovery"], "recover")
 	_service_rows(shop, view["shop"], "buy")
-	_setup_party(view["roster"], view.get("tiers", []))
+	_setup_party(view["roster"], view.get("tiers", []), view.get("routes", []))
 	_setup_risk(str(view.get("risk", "")))
 	_setup_supplies(view["supplies"])
 	set_embark_pending(_embarking)
@@ -123,10 +125,39 @@ func selected_tier() -> String:
 	return "easy" if _tier == null or _tier.item_count == 0 else String(_tier.get_item_metadata(_tier.selected))
 
 
-func _setup_party(roster: Array, tiers: Array) -> void:
+func select_route(id: String) -> bool:
+	if _route == null:
+		return id == "expedition"
+	for item in range(_route.item_count):
+		if _route.get_item_metadata(item) == id:
+			_route.select(item)
+			return true
+	return false
+
+
+func selected_route() -> String:
+	return "expedition" if _route == null else String(_route.get_item_metadata(_route.selected))
+
+
+func _setup_party(roster: Array, tiers: Array, routes: Array) -> void:
 	var previous := selected_tier()
+	var previous_route := selected_route()
 	_clear(ranks)
 	_rank_options.clear()
+	_route = null
+	if not routes.is_empty():
+		var route_row := HBoxContainer.new()
+		ranks.add_child(route_row)
+		_label(route_row, "ui.sanctuary.route")
+		_route = OptionButton.new()
+		_route.name = "ExpeditionRoute"
+		_route.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_route.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		for route: Dictionary in routes:
+			_route.add_item(route["label"])
+			_route.set_item_metadata(_route.item_count - 1, route["id"])
+		select_route(previous_route)
+		route_row.add_child(_route)
 	_tier = null
 	if not tiers.is_empty():
 		var row := HBoxContainer.new()
@@ -208,7 +239,10 @@ func _submit_embark() -> void:
 			loadout.append({"id": amount.get_meta("supply_id"), "quantity": int(amount.value)})
 	notice.text = ""
 	set_embark_pending(true)
-	embark_requested.emit({"type": "embark", "party": party, "supplies": loadout, "tier": selected_tier()})
+	var action := {"type": "embark", "party": party, "supplies": loadout, "tier": selected_tier()}
+	if _route != null:
+		action["scenario_id"] = selected_route()
+	embark_requested.emit(action)
 
 
 func _memorial_rows(parent: VBoxContainer, records: Array) -> void:

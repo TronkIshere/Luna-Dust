@@ -81,10 +81,12 @@ record RankedEncounterContent(CharacterRules recruits, List<RankedBattle.Skill> 
     /**
      * The p3 content plus the Canto I enemy pack file (#288): enemy skills in the characters.json skill format,
      * enemies in the p3 format with kind, region and boss phases, region and tier spawn tables and boss fights
-     * (added to {@link #encounters()} under the boss ID). The running game stays on p3 until #114 activates the pack.
+     * (added to {@link #encounters()} under the boss ID).
      */
-    static RankedEncounterContent withCanto1(Path root) throws IOException {
-        var base = load(root);
+    static RankedEncounterContent withCanto1(Path root) throws IOException { return withCanto1(root, null); }
+
+    static RankedEncounterContent withCanto1(Path root, String classes) throws IOException {
+        var base = load(root, classes);
         var profiles = EnemyAiProfiles.load(root.resolve("content/p3/enemy_ai.json"));
         var data = object(ContentJson.read(Files.readString(root.resolve("content/cantos/canto_01/enemies.json"))));
         if (!"canto1-enemies-v1".equals(data.get("format"))

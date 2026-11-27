@@ -13,7 +13,14 @@ var _combat: CombatHud
 var _failed := false
 var _record := ""
 var _recorded_combat := false
+var _phase_frames := {}
 
+const CANTO_STAGES := {
+	"canto1:root_mother": ["boss_ossuary_well", "canto1:root_mother_uproot"],
+	"canto1:moonwatch_beast": ["boss_moonwatch", "canto1:moonwatch_beast_break_chain"],
+	"canto1:tide_eye_matriarch": ["boss_tide_matriarch", "canto1:tide_eye_matriarch_wake_eyes"],
+	"canto1:tidewarden": ["boss_tidewarden_grotto", "canto1:tidewarden_shudder"],
+}
 const FOUNDERS := ["knight_1", "rogue_2", "barber_surgeon_3", "dustreader_4"]
 
 
@@ -23,10 +30,16 @@ func run(controller: Node, fixture_path: String) -> void:
 	_hud = controller.get_node("UI/ExplorationHud") as ExplorationHud
 	_combat = controller.get_node("UI/CombatHud") as CombatHud
 	var test: Variant = JSON.parse_string(FileAccess.get_file_as_string(fixture_path))
-	if not test is Dictionary or test.get("ending") not in ["full_extraction", "desperate_retreat"]:
+	if not test is Dictionary:
 		_fail("Invalid packaged expedition fixture")
 		return
 	_record = str(test.get("record", ""))
+	if CANTO_STAGES.has(test.get("boss")):
+		await _canto_boss(test["boss"])
+		return
+	if test.get("ending") not in ["full_extraction", "desperate_retreat"]:
+		_fail("Invalid packaged expedition ending")
+		return
 	if not _embark_ids(FOUNDERS):
 		return
 	if not await _advanced(1):
@@ -73,6 +86,102 @@ func run(controller: Node, fixture_path: String) -> void:
 				_fail("Unknown authoritative view")
 				return
 	_fail("Expedition did not end in 180 commands")
+
+
+func _canto_boss(boss: String) -> void:
+	var sanctuary := _controller.get_node("UI/SanctuaryScreen") as SanctuaryScreen
+	if not sanctuary.select_route(boss):
+		_fail("The live Sanctuary does not offer " + boss)
+		return
+	if not _embark_ids(FOUNDERS) or not await _advanced(1):
+		return
+	if _view().get("type") != "exploration" or "east" not in _view().get("exits", []):
+		_fail("The Canto route must begin on the top-down map with an east exit")
+		return
+	_room.player.position = _room._door_position("east")
+	_room._check_door()
+	if not await _advanced(2):
+		return
+	var stage: String = CANTO_STAGES[boss][0]
+	var tell: String = CANTO_STAGES[boss][1]
+	var data: Dictionary = _view().get("expedition", {})
+	if data.get("room_template") != stage or data.get("foe_type_id") != boss or not _room._foe.visible:
+		_fail("Wrong encounter on the actual top-down map: " + str(data))
+		return
+	if not is_equal_approx(CharacterArt.rendered_extent(_room._foe), CharacterArt.map_extent() * 1.25):
+		_fail("The boss must be 1.25x on the map")
+		return
+	await _capture("map")
+	# Exercise the live room's chase and encounter signal, through the normal HUD and Java endpoint.
+	_room.chase_enabled = true
+	_room.player.position = _room._foe.position - Vector2(24, 0)
+	if not _room._can_walk(_room.player.position):
+		_fail("No walkable approach beside " + boss)
+		return
+	_room._foe_alert = true
+	_room._update_foe(0.05)
+	if _room._foe.animation != &"walk_W":
+		_fail("The live boss did not walk toward the Knight")
+		return
+	_room.player.position = _room._foe.position - Vector2(10, 0)
+	_room._update_foe(0.016)
+	if not await _advanced(3):
+		return
+	var arena := _controller.get_node("Arena") as RankedArena
+	var backdrop := arena.get_node_or_null(stage)
+	var units := arena.sprites()
+	var actor_id := "foe_" + boss
+	var actor := units.get(actor_id) as AnimatedSprite2D
+	var knight := units.get("knight_1") as AnimatedSprite2D
+	if _view().get("type") != "combat" or not _combat.visible or backdrop == null or backdrop.get_child_count() != 4 \
+		or actor == null or knight == null or actor.sprite_frames != PlaceholderArt.enemy_frames(boss, true):
+		_fail("The actual combat view did not load the approved boss and arena")
+		return
+	if not is_equal_approx(CharacterArt.rendered_extent(actor), CharacterArt.rendered_extent(knight) * 2.0):
+		_fail("The boss must be 2x in combat")
+		return
+	await _capture("combat")
+	var queue := arena.get_node("Queue") as PresentationQueue
+	var feedback := arena.get_node("Feedback") as CombatFeedback
+	feedback.set_closeups_enabled(false)
+	actor.animation_changed.connect(func() -> void:
+		if actor.animation == &"phase_change":
+			_phase_frames[actor.frame] = true
+			queue.set_fast_forward(false))
+	actor.frame_changed.connect(func() -> void:
+		if actor.animation == &"phase_change":
+			_phase_frames[actor.frame] = true
+			if actor.frame == 2:
+				_capture.call_deferred("phase"))
+	for turn in range(90):
+		if _view().get("type") != "combat":
+			break
+		if not await _canto_turn(actor_id):
+			return
+		if not _controller.get("last_events").any(func(event: Dictionary) -> bool:
+			return event.get("type") == "action_resolved" and event.get("skill_id") == tell and event.get("actor_id") == actor_id):
+			continue
+		if _phase_frames.size() != 4 or actor.animation != &"idle_phase_2":
+			_fail("Phase tell arrived, but its four frames and phase-two idle did not play: " + str(_phase_frames))
+			return
+		print("CANTO BOSS PASS ", boss, " map=1.25x arena=", stage, " combat=2x phase_frames=", _phase_frames.size())
+		get_tree().quit()
+		return
+	_fail("The live " + boss + " fight ended or timed out before its phase tell")
+
+
+func _canto_turn(boss_id: String) -> bool:
+	# Prefer a legal action against the boss, then use the regular HUD fallback for other ranks.
+	for button: Button in _combat.skills.get_children():
+		if button.disabled or boss_id not in button.get_meta("target_ids", []):
+			continue
+		var wanted := _revision() + 1
+		button.pressed.emit()
+		if _combat.select_target(boss_id) != OK:
+			_fail("The HUD refused a projected boss target")
+			return false
+		return await _advanced(wanted)
+	return await _fight_turn()
 
 
 ## Places the given company members in rank order on the Sanctuary screen and presses Embark (unless press is false).

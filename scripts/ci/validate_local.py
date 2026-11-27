@@ -200,6 +200,7 @@ def godot_step():
         p3_content.mkdir(exist_ok=True)
         for asset in sorted((Path(ROOT) / 'content' / 'p3').glob('*.json')):
             shutil.copyfile(asset, p3_content / asset.name)
+        shutil.copytree(Path(ROOT) / 'content' / 'cantos', content_directory / 'cantos', dirs_exist_ok=True)
         for schema in SCHEMAS:
             schema_directory = Path(directory) / 'contracts' / schema.parent.name
             schema_directory.mkdir(parents=True, exist_ok=True)

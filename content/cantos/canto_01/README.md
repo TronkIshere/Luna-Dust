@@ -2,6 +2,17 @@
 
 This is the Canto I pack (ADR-04 part 2, D-31). It starts empty: the content issues (#105 classes and skills, #288 enemies, #289 items, #106/#291 levels, #109 narrative) add their data files here.
 
+## Local game
+
+The Windows and Linux builds ship this pack. From Sanctuary, choose a Canto I
+route in the Route selector, form a party, and embark. Each of the four routes
+uses the Canto I classes and authored boss formation, with an optional patrol
+drawn from its regional spawn table. The east path leads through the boss
+chamber to the objective and extraction.
+
+Run the four routes against an exported local build with
+`python scripts/ci/validate_canto_bosses.py build/packages/canto-main --output build/canto-live-bosses --render`.
+
 ## Rules
 
 - **Manifest:** `manifest.json` uses `pack-manifest-v1`, with `pack`, `version`, `requires` and `deprecated`. The version is an integer and only moves forward. A released version is archived (`LUNA_CONTENT_ARCHIVE/<pack>/<version>/`) and never edited.
