@@ -10,13 +10,14 @@ const TABS := [
 	["display", [["window_mode", "select"], ["scale", "select"], ["brightness", "slider"]]],
 	["audio", [["master", "slider"], ["music", "slider"], ["sfx", "slider"], ["ambience", "slider"]]],
 	["language", [["language", "select"]]],
-	["gameplay", [["hints", "toggle"], ["closeups", "toggle"], ["shake", "toggle"]]],
-	["accessibility", [["distortion_off", "toggle"], ["flicker_reduction", "toggle"], ["colorblind_icons", "toggle"],
+	["gameplay", [["hints", "toggle"], ["closeups", "toggle"], ["cinematic_intensity", "select"], ["shake", "toggle"], ["fast_combat", "toggle"]]],
+	["accessibility", [["distortion_off", "toggle"], ["flicker_reduction", "toggle"], ["reduced_combat_motion", "toggle"], ["colorblind_icons", "toggle"],
 		["text_size", "select"], ["plain_warning", "toggle"]]],
 	["controls", []],
 	["privacy", [["playtest_consent", "toggle"]]],
 ]
 const CHOICES := {
+	"cinematic_intensity": [["full", "ui.settings.cinematic_full"], ["reduced", "ui.settings.cinematic_reduced"]],
 	"window_mode": [["windowed", "ui.settings.windowed"], ["fullscreen", "ui.settings.fullscreen"]],
 	"scale": [[1, "ui.settings.scale_1"], [2, "ui.settings.scale_2"], [3, "ui.settings.scale_3"], [4, "ui.settings.scale_4"]],
 	"text_size": [["normal", "ui.settings.text_normal"], ["large", "ui.settings.text_large"]],

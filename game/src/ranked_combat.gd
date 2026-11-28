@@ -125,7 +125,7 @@ func _ready() -> void:
 			GameSettings.set_value("shake", false, false)
 		if flag == "--no-combat-flicker":
 			GameSettings.set_value("flicker_reduction", true, false)
-	_queue.set_fast_forward(_expedition_test or _test_requested and _capture_directory.is_empty())
+	_update_combat_speed()
 	if _room != null:
 		_room.chase_enabled = not _expedition_test
 	_start.call_deferred()
@@ -560,6 +560,13 @@ func _quit_from_pause() -> void:
 func _on_setting(key: String, _value: Variant) -> void:
 	if key == "brightness":
 		_update_light()
+	elif key == "fast_combat":
+		_update_combat_speed()
+
+
+func _update_combat_speed() -> void:
+	_queue.set_fast_forward(bool(GameSettings.value("fast_combat")) \
+		or _expedition_test or (_test_requested and _capture_directory.is_empty()))
 
 
 func _update_light() -> void:

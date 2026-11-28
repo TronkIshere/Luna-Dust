@@ -32,6 +32,7 @@ func _run() -> void:
 	await test_feedback(false, false)
 	await test_approved_skill_clips()
 	await test_backstab_restores_arena_pose()
+	await test_cinematic_party_action()
 	print("Godot presentation queue: ", "PASS" if failures == 0 else "FAIL")
 	quit(0 if failures == 0 else 1)
 
@@ -198,6 +199,83 @@ func test_backstab_restores_arena_pose() -> void:
 	await queue.drained
 	check(rogue.position == start and not rogue.flip_h, "Skipping Backstab restores the formation and facing")
 	for node: Node in [arena, queue, feedback]:
+		node.queue_free()
+
+
+func test_cinematic_party_action() -> void:
+	var arena := RankedArena.new()
+	var queue := PresentationQueue.new()
+	var feedback := CombatFeedback.new()
+	var camera := Camera2D.new()
+	for node: Node in [arena, queue, camera, feedback]:
+		root.add_child(node)
+	camera.position = Vector2(320, 180)
+	camera.offset = Vector2(3, -2)
+	camera.make_current()
+	arena.set_ruins_stage("ruins_hall")
+	var fighters := [
+		{"id": "priestess_1", "side": "party", "rank": 1, "rank_size": 1, "hp": 10, "max_hp": 15},
+		{"id": "knight_1", "side": "party", "rank": 2, "rank_size": 1, "hp": 9, "max_hp": 15},
+		{"id": "rogue_1", "side": "party", "rank": 3, "rank_size": 1, "hp": 8, "max_hp": 15},
+		{"id": "foe", "side": "enemy", "rank": 1, "rank_size": 1, "hp": 10, "max_hp": 10},
+	]
+	check(arena.present({"combatants": fighters, "intents": []}) == OK, "Party action has a valid arena")
+	var units := arena.sprites()
+	feedback.attach(queue, units, camera)
+	feedback.set_closeups_enabled(true)
+	feedback.set_shake_enabled(false)
+	var heal := {"type": "action_resolved", "actor_id": "priestess_1", "target_id": "knight_1",
+		"skill_id": "priestess_vigil", "result": "hit", "hp_delta": 3}
+	var second := heal.duplicate()
+	second["target_id"] = "rogue_1"
+	second["hp_delta"] = 2
+	var health := {"type": "hp_changed", "unit_id": "knight_1", "hp": 12}
+	var events := [heal, health, second, NEXT_TURN]
+	var applied: Array[Dictionary] = []
+	var cues: Array[int] = []
+	var subject_counts: Array[int] = []
+	var target_reactions: Array[AnimatedSprite2D] = []
+	queue.event_applied.connect(func(event: Dictionary) -> void: applied.append(event))
+	feedback.impact_shown.connect(func(unit: AnimatedSprite2D) -> void: target_reactions.append(unit))
+	feedback.skill_cue_shown.connect(func(_skill: String, actor: AnimatedSprite2D) -> void:
+		cues.append(actor.frame + 1)
+		subject_counts.append(feedback._cinematic_sources.size()))
+	var source_positions := {}
+	for id: String in units:
+		source_positions[id] = units[id].global_position
+	queue.enqueue(events)
+	await queue.drained
+	check(cues == [4] and subject_counts == [3], "Party skill plays once at F04 with its two real targets")
+	check(target_reactions.is_empty(), "Healing does not play a hit reaction")
+	check(applied == events, "A shared cinematic keeps every resolution in server order and applies it once")
+	check(camera.offset == Vector2(3, -2) and camera.zoom == Vector2.ONE, "Cinematic restores tactical camera")
+	for id: String in units:
+		check(units[id].global_position == source_positions[id] and units[id].self_modulate == Color.WHITE,
+			"Cinematic restores tactical sprite " + id)
+	queue.enqueue(events)
+	await process_frame
+	queue.skip()
+	await queue.drained
+	check(not feedback._director.layer.visible and camera.zoom == Vector2.ONE,
+		"Skipping a cinematic restores camera and removes the foreground")
+	var attack := {"type": "action_resolved", "skill_id": "attack", "actor_id": "foe",
+		"target_id": "knight_1", "result": "miss", "hp_delta": 0}
+	queue.enqueue([attack])
+	await queue.drained
+	check(target_reactions.is_empty(), "A cinematic miss does not emit a hit")
+	attack["result"] = "critical"
+	attack["hp_delta"] = -6
+	queue.set_fast_forward(true)
+	GameSettings.set_value("reduced_combat_motion", true, false)
+	queue.enqueue([attack])
+	await process_frame
+	check(camera.zoom == Vector2.ONE and camera.offset == Vector2(3, -2),
+		"Reduced motion holds the battlefield camera even in cinematic mode")
+	await queue.drained
+	check(target_reactions.size() == 1 and not feedback._director.layer.visible,
+		"Fast cinematic presents a confirmed critical hit once and restores the arena")
+	GameSettings.set_value("reduced_combat_motion", false, false)
+	for node: Node in [arena, queue, camera, feedback]:
 		node.queue_free()
 
 

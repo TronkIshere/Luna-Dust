@@ -1336,6 +1336,26 @@
    "w": 250,
    "lines": 2
   },
+  "ui.settings.fast_combat": {
+    "w": 250,
+    "lines": 2
+  },
+  "ui.settings.reduced_combat_motion": {
+    "w": 250,
+    "lines": 2
+  },
+  "ui.settings.cinematic_full": {
+    "w": 116,
+    "lines": 1
+  },
+  "ui.settings.cinematic_reduced": {
+    "w": 116,
+    "lines": 1
+  },
+  "ui.settings.cinematic_intensity": {
+    "w": 250,
+    "lines": 2
+  },
   "ui.settings.closeups": {
    "w": 250,
    "lines": 2

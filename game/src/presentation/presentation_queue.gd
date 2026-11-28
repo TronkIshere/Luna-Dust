@@ -12,6 +12,7 @@ var _tween: Tween
 var _fast_forward := false
 var _skipping := false
 var _scheduled := false
+var _covered_actions: Array[Dictionary] = []
 
 
 func register(event_type: String, presenter: Callable) -> Error:
@@ -43,6 +44,30 @@ func enqueue(events: Array) -> Error:
 		_schedule()
 	return OK
 
+## A party skill is delivered as one result per target, with its resulting events interleaved.
+func action_context(fallback: Dictionary) -> Array[Dictionary]:
+	if _active.is_empty():
+		return [fallback]
+	var context: Array[Dictionary] = [_active]
+	var targets := [_active.get("target_id")]
+	for event: Dictionary in _pending:
+		var type: String = event["type"]
+		if type in ["turn_started", "turn_skipped", "round_started", "battle_ended", "retreat_resolved"]:
+			break
+		if type == "action_resolved":
+			if event.get("actor_id") != _active.get("actor_id") \
+					or event.get("skill_id") != _active.get("skill_id") or event.get("target_id") in targets:
+				break
+			targets.append(event.get("target_id"))
+		context.append(event)
+	return context
+
+
+func cover_other_targets(context: Array[Dictionary]) -> void:
+	for index in range(1, context.size()):
+		if context[index]["type"] == "action_resolved":
+			_covered_actions.append(context[index])
+
 
 func set_fast_forward(enabled: bool) -> void:
 	_fast_forward = enabled
@@ -71,7 +96,10 @@ func _pump() -> void:
 	while not _pending.is_empty():
 		_active = _pending.pop_front()
 		var presenter: Callable = _presenters.get(_active["type"], Callable())
-		if not _skipping and presenter.is_valid():
+		var covered := _covered_actions.find_custom(func(event: Dictionary) -> bool: return is_same(event, _active))
+		if covered >= 0:
+			_covered_actions.remove_at(covered)
+		elif not _skipping and presenter.is_valid():
 			_tween = presenter.call(_active.duplicate(true)) as Tween
 			if _tween != null and _tween.is_valid():
 				_tween.set_speed_scale(4.0 if _fast_forward else 1.0)
