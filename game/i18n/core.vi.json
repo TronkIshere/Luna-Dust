@@ -3,6 +3,7 @@
  "pack": "core",
  "locale": "vi",
  "strings": {
+  "core:lantern_oil": "Dầu đèn",
   "core:bandage": "Băng vải",
   "core:ration": "Khẩu phần",
   "core:water": "Nước",

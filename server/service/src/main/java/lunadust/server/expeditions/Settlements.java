@@ -69,6 +69,17 @@ public class Settlements {
         return delta;
     }
 
+    public void chargeRest(long account, Map<?, ?> request, Map<?, ?> reply) {
+        if (!(request.get("command") instanceof Map<?, ?> command) || !"rest".equals(command.get("type"))
+                || !"command_result".equals(reply.get("type")) || !(reply.get("view") instanceof Map<?, ?> view)
+                || !"gold".equals(view.get("rest_currency"))) return;
+        long price = ((Number) view.get("rest_cost")).longValue();
+        long player = ledger.open("player:gold:" + account, "player", account, "gold");
+        long sink = ledger.open("system:gold-sink", "system", null, "gold");
+        ledger.post("gold:rest:" + account + ":" + reply.get("revision"), "Sanctuary rest",
+                List.of(new Ledger.Leg(player,-price),new Ledger.Leg(sink,price)));
+    }
+
     /** Settles if {@code reply} ends an expedition (its view carries a settlement receipt); otherwise does nothing. */
     public void project(long account, Map<?, ?> reply) {
         if (!(reply.get("view") instanceof Map<?, ?> view) || !(view.get("settlement") instanceof Map<?, ?> receipt)) {
@@ -125,7 +136,7 @@ public class Settlements {
                 VALUES (?, ?, ?, ?, ?, ?::jsonb) ON CONFLICT DO NOTHING""")
                 .params(account, expedition, receipt.get("ending"), dust, tx, ContentJson.write(receipt)).update();
         if (inserted == 1) {
-            long gold = switch (Objects.toString(receipt.get("ending"))) {
+            long gold = receipt.get("gold_awarded") instanceof Number award ? award.longValue() : switch (Objects.toString(receipt.get("ending"))) {
                 case "full_extraction" -> 100;
                 case "partial_extraction" -> 40;
                 default -> 0;

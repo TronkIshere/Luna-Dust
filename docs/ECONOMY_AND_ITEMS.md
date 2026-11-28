@@ -3,13 +3,22 @@
 > Labels: [/README.md](../README.md). Nothing here is financial, investment, legal, or tax advice, and no statement here implies value or price for Luna Dust or any asset. Numbers are provisional.
 > Detailed drafts (full price lists, reward tables, marketplace flows, supply/allocation analysis, simulation plan, NFT metadata) are archived in `archive/v1/ECONOMY_AND_TOKENOMICS.md` and `archive/v1/ITEMS_AND_EQUIPMENT.md`.
 
-## New economy direction — implementation in progress
+## Gold and Luna Dust in online Canto I
 
-The owner has chosen gold as a separate in-game currency alongside Luna Dust. Gold is intended to come from dungeon play, monsters and guild quests and to pay NPC merchants for ordinary provisions and services. Luna Dust is intended to be extremely rare and require extensive farming. Ordinary quests must not grant it. The existing 24/8 LD expedition payouts and the older single-currency values below remain current behavior until the new economy is integrated and save replay, pricing and recovery are verified.
+| Source or use | Rule |
+|---|---|
+| Dungeon encounters | 8 gold per victory, banked on full or partial extraction |
+| Extraction | 100 gold for full extraction. Partial extraction adds 40 gold if the party won a fight or secured loot. |
+| Guild quests | 50 extra gold on full extraction of a guild quest route |
+| Quartermaster in Z5 | Ration 10 gold, bandage 15 gold, lantern oil 20 gold |
+| Sanctuary rest | 10 gold |
+| Abandonment bounty | 40 gold per successful hunt, from a budget of 240 gold |
+| Luna Dust | 2 LD on a winning 1-in-1,000 server roll, conditional on defeating the boss and fully extracting from a dedicated Canto boss route. Guild quests award zero LD. |
+| Devnet conversion | 10,000 tLD burns for 1 devnet SOL, or 100,000 lamports per tLD. |
 
-For devnet simulation only, the initial test conversion is 10,000 Luna Dust to 1 devnet SOL. It is a provisional gameplay test parameter and does not establish a real-world exchange rate. Conversion is part of the deferred bridge and is not yet implemented. Rebalance after measuring farming time, supply, loss and recovery in representative play.
+Retreat and wipes award no gold or LD. Purchased supplies are stored by the server and selected before embarking. Inventory and the two balances survive a restart. The conversion rate and reward figures are tuning values for playtests. See the [weapon bridge and devnet flow](planning/phases/evidence/P9_WEAPON_MARKET.md).
 
-Gold accounts and Luna Dust accounts use separate ledger currency types. An initial backend experiment awards 100 gold on full extraction and 40 on partial extraction and provides a small provision catalog. These amounts are provisional. The NPC interface, purchased-provision embark flow, guild quest payouts, rare Luna Dust rewards and the devnet bridge still require integration and validation.
+Sections 0–2 retain the original economy proposals and historical values. Use the table above for current online prices and rewards. Existing recorded expeditions replay with their original rules.
 
 ## 0. Principles [A] (PROPOSED unless marked CONFIRMED)
 

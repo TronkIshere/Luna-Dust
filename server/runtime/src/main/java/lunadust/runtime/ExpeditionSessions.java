@@ -43,8 +43,9 @@ final class ExpeditionSessions {
     private final IntSupplier seeds;
     private final Consumer<Map<String, Object>> record;
     private final LocalSettlement settlement;
-    private final CantoExpeditions canto;
+    private CantoExpeditions canto;
     private long account;
+    private boolean goldServices;
     private static final Set<String> HUB = Set.of("recruit", "dismiss", "rest");
     /** Placeholder fear barks (#235). The writing team owns the final voice (GDD §7.2). */
     private static final List<String> FEAR_LINES = List.of("fear_1", "fear_2", "fear_3");
@@ -81,6 +82,8 @@ final class ExpeditionSessions {
     synchronized boolean hasActiveRun() {
         return sessions.values().stream().anyMatch(run -> run.snapshot == null || run.snapshot.exploration().ending() == null);
     }
+
+    synchronized void useSoloRoutes(CantoExpeditions routes) { canto = routes; }
 
     synchronized void bindAccount(long account) {
         if (account <= 0) throw new IllegalArgumentException("Invalid account");
@@ -148,7 +151,7 @@ final class ExpeditionSessions {
     }
 
     synchronized Map<String, Object> reply(Object payload) {
-        return reply(payload, false);
+        return reply(payload, false, null);
     }
 
     synchronized FallenGear.Origin recoveryOrigin(String session) {
@@ -159,7 +162,8 @@ final class ExpeditionSessions {
         return FallenGear.origin(run, (String) run.commands.getFirst().get("scenario_id"), items);
     }
 
-    synchronized Map<String, Object> reply(Object payload, boolean enableRecoveryForNewRuns) {
+    synchronized Map<String, Object> reply(Object payload, boolean enableRecoveryForNewRuns, Boolean dustDrop) {
+        goldServices = dustDrop != null;
         String id = requestId(payload);
         if (!wire.validRequest(payload)) return error(id, "invalid_message", false);
         var request = (Map<?, ?>) payload;
@@ -200,7 +204,7 @@ final class ExpeditionSessions {
             String scenario = (String) command.get("scenario_id");
             boolean isCanto = !"expedition".equals(scenario);
             if (run != null || isCanto && (canto == null || !canto.soloRoutes().contains(scenario))
-                    || (roles == null) == (ids == null)) {
+                    || (roles == null) == (ids == null) || isCanto && ids == null) {
                 return error(id, "invalid_command", false);
             }
             var rules = isCanto ? new RankedSessions(canto.ranked(), wire, seeds, ignored -> {}) : ranked;
@@ -241,6 +245,9 @@ final class ExpeditionSessions {
                 selected = selectSupplies(tradeCompany(account).inventory(), (List<?>) command.get("supplies"));
                 if (selected == null) return error(id, "invalid_command", false);
             }
+            if (dustDrop != null && embarked != null && selected == null) {
+                selected = new SupplySelection(tradeCompany(account).inventory(), List.of());
+            }
             int seed = seeds.getAsInt();
             var route = isCanto ? canto.route(scenario, tier.id(), seed) : null;
             run = start(session, (List<?>) roles, embarked, seed, pinned, tier, rules, route,
@@ -249,6 +256,8 @@ final class ExpeditionSessions {
                 settlement.restoreTrade(selected.inventory(), 0);
                 run.ownedSupplies = true;
             }
+            run.dustDrop = dustDrop;
+            run.rewardScenario = scenario;
             run.recoveryEnabled = enableRecoveryForNewRuns && embarked != null;
             var opening = new ArrayList<Map<String, Object>>();
             opening.add(Map.of("type", "run_started", "room_id", run.layout.entry()));
@@ -390,6 +399,7 @@ final class ExpeditionSessions {
         }
         view.put("roster", List.copyOf(roster));
         if (canto != null) view.put("routes", canto.soloRoutes());
+        if (goldServices) view.put("rest_currency", "gold");
         view.put("tiers", ExpeditionContent.TIERS.stream().map(tier ->
                 Map.<String, Object>of("id", tier, "xp", (long) content.tier(tier).xp())).toList());
         try {
@@ -420,7 +430,7 @@ final class ExpeditionSessions {
             if (expected != settlement.revision()) return error(id, "stale_revision", true);
             String kind = (String) command.get("type");
             settlement.act(kind, (String) command.get(kind.equals("rest") ? "member_id" : "recruit_id"),
-                    seeds.getAsInt(), away());
+                    seeds.getAsInt(), away(), goldServices);
             var response = envelope("command_result", id, session, settlement.revision());
             response.put("view", sanctuary());
             response.put("events", List.of());
@@ -485,7 +495,7 @@ final class ExpeditionSessions {
             }
         }
         if (next.pendingEncounter() == null || !openRankedBattle) {
-            return new Transition(snapshot(next, null, mind, consequences, accepted.packBeforeEnding()), events);
+            return new Transition(snapshot(run, next, null, mind, consequences, accepted.packBeforeEnding()), events);
         }
         return openBattle(run, next, mind, consequences, events);
     }
@@ -538,7 +548,7 @@ final class ExpeditionSessions {
                         "combat", state.roomId(), battleId);
             }
         }
-        var next = snapshot(state, new Fight(engine, battle), mind, consequences, List.of());
+        var next = snapshot(run, state, new Fight(engine, battle), mind, consequences, List.of());
         // Projections publish the current intents. An intermediate reroll has no separate visibility grant.
         boolean fullIntents = state.lightBand().showsFullIntent() && battle.outcome() == RankedBattle.Outcome.ACTIVE
                 && projection(run, next).frame() == StressMind.Frame.NORMAL
@@ -558,6 +568,7 @@ final class ExpeditionSessions {
             case ACTIVE -> throw new IllegalStateException("Cannot settle an active battle");
         };
         if (outcome == Exploration.BattleOutcome.VICTORY) {
+            run.recordBossVictory(battle.encounterId());
             consequences = ExpeditionConsequences.recordVictory(consequences, battleId);
         }
         var handoff = new Exploration.ResolveBattle(outcome, members, battle.light(), pack, battle.sequence());
@@ -565,7 +576,7 @@ final class ExpeditionSessions {
             throw new IllegalStateException("Invalid internal ranked expedition handoff");
         }
         events.addAll(project(resolved.events()));
-        return new Transition(snapshot(resolved.state(), null, mind, consequences, resolved.packBeforeEnding()), events);
+        return new Transition(snapshot(run, resolved.state(), null, mind, consequences, resolved.packBeforeEnding()), events);
     }
 
     private static CharacterCombat liveOaths(CharacterCombat original, List<RankedBattle.Unit> deployed) {
@@ -576,13 +587,29 @@ final class ExpeditionSessions {
         return new CharacterCombat(perks, original.skillRules());
     }
 
-    static Snapshot snapshot(Exploration.State state, Fight fight, ExpeditionMind mind,
+    static Snapshot snapshot(Run run, Exploration.State state, Fight fight, ExpeditionMind mind,
                                      ExpeditionConsequences.Run consequences, List<Exploration.PackItem> endingPack) {
         Map<String, Object> receipt = null;
         if (state.ending() != null) {
             var settled = ExpeditionConsequences.settle(ExpeditionConsequences.Home.empty(), consequences,
                     state.ending(), endingPack, List.of());
             receipt = receiptView(settled.receipt());
+            if (run.dustDrop != null) {
+                var rewarded = new HashMap<>(receipt);
+                // The anonymous prototype party has no owned inventory or roster at risk.
+                ExpeditionReward award;
+                if (run.embarked == null) {
+                    award = new ExpeditionReward(0, 0);
+                    for (String key : List.of("secured_loot", "recovered_gear", "burns")) rewarded.put(key, List.of());
+                } else {
+                    award = ExpeditionReward.earned(state.ending(), run.rewardScenario.startsWith("canto1:quest_"),
+                            run.bossDefeated, run.dustDrop, consequences.victories().size(),
+                            !settled.receipt().securedLoot().isEmpty());
+                }
+                rewarded.put("dust_awarded", award.dust());
+                rewarded.put("gold_awarded", award.gold());
+                receipt = Map.copyOf(rewarded);
+            }
         }
         return new Snapshot(state, fight, mind.snapshot(), mind.revealedThrough(), consequences, receipt);
     }
@@ -835,6 +862,13 @@ final class ExpeditionSessions {
         long revision;
         boolean recoveryEnabled;
         boolean ownedSupplies;
+        Boolean dustDrop; // null replays the original expedition rewards
+        String rewardScenario;
+        boolean bossDefeated;
+
+        void recordBossVictory(String encounter) {
+            if (route != null && encounter.equals(route.boss())) bossDefeated = true;
+        }
 
         Run(Exploration engine, DungeonGenerator.Layout layout, WorldModifier modifier,
             RankedSessions.PreparedParty party, List<LocalSettlement.Character> embarked, ExpeditionContent.Tier tier,

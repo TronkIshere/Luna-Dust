@@ -151,6 +151,11 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	if not campaign and map.data["zone"] != "Z0":
 		return
+	if campaign and map.data["zone"] == "Z5" and map.nearby_service(avatar.position) == "recovery":
+		story_busy = true
+		await _buy_provisions()
+		story_busy = false
+		return
 	for target: String in map.data["anchors"]:
 		if avatar.position.distance_to(map.anchor_position(target)) <= INTERACT_RANGE:
 			if campaign:
@@ -319,6 +324,9 @@ func _play(contract: String) -> Dictionary:
 	var scene := load("res://scenes/expedition.tscn") as PackedScene
 	active_play = scene.instantiate()
 	active_play.set("campaign_contract", contract)
+	if not LaunchOptions.option("--online=").is_empty():
+		await _guild_login()
+		active_play.set("campaign_session", guild_session)
 	active_play.set("campaign_room_cue", _route_dialogue.bind(contract))
 	camera.enabled = false
 	map.hide()
@@ -431,10 +439,11 @@ func _child_runs() -> void:
 		camera.reset_smoothing()
 
 
-func _choose_story_line(options: Array) -> int:
+func _choose_story_line(options: Array, show_heading := false) -> int:
 	if options.is_empty():
 		return -1
-	message_line.hide()
+	message_line.visible = show_heading
+	message_portrait.hide()
 	story_button.hide()
 	for index in options.size():
 		var button := Button.new()
@@ -457,9 +466,11 @@ func _choose_story_line(options: Array) -> int:
 
 
 
-func _name_guild() -> void:
+func _guild_login() -> void:
 	if not is_instance_valid(guild_session):
-		var url := LaunchOptions.option("--guild-online=")
+		var url := LaunchOptions.option("--online=")
+		if url.is_empty():
+			url = LaunchOptions.option("--guild-online=")
 		guild_session = RemoteSession.new(LaunchOptions.online_url() if url.is_empty() else url, "")
 		add_child(guild_session)
 	if not guild_session.is_logged_in():
@@ -477,6 +488,42 @@ func _name_guild() -> void:
 			login.email.grab_focus()
 		await login.logged_in
 		login.queue_free()
+
+func _buy_provisions() -> void:
+	await _guild_login()
+	var catalog := await guild_session.call_api(HTTPClient.METHOD_GET, "/sanctuary/provisions/v1")
+	if catalog.get("status") != 200:
+		await _message(tr("ui.shop.unavailable"))
+		return
+	var view: Dictionary = catalog.response
+	var items: Array = view.prices.keys()
+	items.sort()
+	var options := []
+	for item: String in items:
+		options.append({"text": tr("ui.shop.offer") % [tr("core:" + item), int(view.prices[item]), int(view.stock.get(item, 0))]})
+	options.append({"text": tr("ui.shop.leave")})
+	var previous_position := message_panel.position
+	message_panel.position.y = 132
+	message_text.text = tr("ui.shop.gold") % int(view.gold)
+	var selected := await _choose_story_line(options, true)
+	message_panel.position = previous_position
+	if selected < 0 or selected >= items.size():
+		return
+	var presence := await guild_session.call_api(HTTPClient.METHOD_POST, "/sanctuary/enter")
+	if presence.get("status") != 200:
+		await _message(tr("ui.shop.unavailable"))
+		return
+	var item: String = items[selected]
+	var purchase := await guild_session.call_api(HTTPClient.METHOD_POST, "/sanctuary/provisions/v1", {"item": item, "quantity": 1})
+	await guild_session.call_api(HTTPClient.METHOD_POST, "/sanctuary/leave")
+	if purchase.get("status") == 200:
+		await _message(tr("ui.shop.purchased") % tr("core:" + item))
+	else:
+		await _message(tr("ui.sanctuary.refused") % purchase.get("response", {}).get("code", tr("ui.shop.unavailable")))
+
+
+func _name_guild() -> void:
+	await _guild_login()
 	var form := GUILD_FORM.new()
 	guild_form = form
 	form.position = Vector2(94, 68)

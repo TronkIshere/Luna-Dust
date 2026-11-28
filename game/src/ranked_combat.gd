@@ -12,6 +12,7 @@ const TIER_NAMES := {"easy": "ui.tier.easy", "medium": "ui.tier.medium", "hard":
 signal campaign_returned(result: Dictionary)
 
 var campaign_contract := ""
+var campaign_session: RemoteSession
 var campaign_room_cue := Callable()
 
 const SCENARIOS := ["watch_post", "sealed_watch"]
@@ -78,6 +79,7 @@ var _extraction_prompt: Dictionary = {}
 var last_events: Array = []
 var _pause: PauseMenu
 ## The shared town tab, online only (#307).
+var _provisions := {}
 var _shared: SharedSanctuary
 var _pair_fixture := ""
 
@@ -149,7 +151,7 @@ func _start() -> void:
 	var runtime := get_tree().root.get_node_or_null("LocalRulesRuntime") as LocalRuntime
 	var schema := OS.get_executable_path().get_base_dir().path_join("contracts/v2/schema.json")
 	var wire := WireContract.load_from(schema)
-	var online := "" if not campaign_contract.is_empty() else _option("--online=")
+	var online := _option("--online=")
 	if (runtime == null and online.is_empty()) or wire == null or expedition_mode and (_room == null or _explore == null):
 		_startup_failure("ui.error.no_bundled_rules")
 		return
@@ -710,15 +712,17 @@ func _preview(query: Dictionary) -> void:
 ## Online play (#93, OQ-40): sign in, then send the same envelopes to the backend through ExpeditionRemote.
 ## --online-email/--online-password sign in directly (QA); otherwise the login screen is shown.
 func _sign_in(url: String, wire: WireContract) -> bool:
-	var remote := RemoteSession.new(url, "")
-	add_child(remote)
+	var remote := campaign_session
+	if remote == null:
+		remote = RemoteSession.new(url, "")
+		add_child(remote)
 	var email := _option("--online-email=")
-	if email.is_empty():
+	if not remote.is_logged_in() and email.is_empty():
 		var screen := LoginScreen.new(remote)
 		$UI.add_child(screen)
 		await screen.logged_in
 		screen.queue_free()
-	else:
+	elif not remote.is_logged_in():
 		var error := await remote.login(email, _option("--online-password="))
 		if not error.is_empty():
 			_startup_failure("ui.error.sign_in", [error])
@@ -1056,11 +1060,18 @@ func _open_sanctuary() -> bool:
 	var response: Dictionary = result.get("response", {})
 	if response.get("request_id") != request["request_id"] or response.get("type") != "view_result":
 		return false
+	await _refresh_provisions()
 	if not _present_sanctuary(response):
 		return false
 	if _shared != null:
 		_shared.open()  # co-op is optional: the hub works whether or not the town answers
 	return true
+
+
+func _refresh_provisions() -> void:
+	if _shared != null:
+		var catalog := await _shared.remote.call_api(HTTPClient.METHOD_GET, "/sanctuary/provisions/v1")
+		_provisions = catalog.get("response", {}) if catalog.get("status") == 200 else {}
 
 
 func _sanctuary_tab_audio(index: int) -> void:
@@ -1101,7 +1112,7 @@ func _present_sanctuary(response: Dictionary) -> bool:
 		if member["status"] == "ready":
 			ready.append({"id": member["id"], "label": tr("ui.sanctuary.ready_line") % [name, level, int(member["stress"]), shown]})
 			if int(member["stress"]) > 0 or mind != "steady":
-				recovery.append({"id": member["id"], "label": tr("ui.sanctuary.rest") % [name, int(view["rest_cost"])]})
+				recovery.append({"id": member["id"], "label": tr("ui.shop.rest" if view.get("rest_currency") == "gold" else "ui.sanctuary.rest") % [name, int(view["rest_cost"])]})
 	var recruits: Array[Dictionary] = []
 	if is_instance_valid(_shared):
 		_shared.hunt_roster.assign(ready.map(func(member: Dictionary) -> String: return member["id"]))
@@ -1118,6 +1129,8 @@ func _present_sanctuary(response: Dictionary) -> bool:
 			memorials.append(death)
 	var heading := tr("ui.sanctuary.heading") % [int(view["week"]), int(view["dust"]),
 		memorials.size(), view["roster"].size(), int(view.get("roster_limit", view["roster"].size()))]
+	if _provisions.has("gold"):
+		heading += "   " + tr("ui.shop.gold") % int(_provisions.gold)
 	_sanctuary.present_company(heading, lines)
 	var routes: Array[Dictionary] = []
 	var offered: Array = view.get("routes", [])
@@ -1136,6 +1149,10 @@ func _present_sanctuary(response: Dictionary) -> bool:
 		routes.append({"id": id, "label": title})
 	var hub := {"recruits": recruits, "dismiss": dismiss, "recovery": recovery, "shop": [], "roster": ready,
 		"supplies": [], "tiers": tiers, "routes": routes}
+	for item: String in ["ration", "bandage", "lantern_oil", "key", "tool"]:
+		var count := int(_provisions.get("stock", {}).get(item, 0))
+		if count > 0:
+			hub.supplies.append({"id": item, "label": tr("core:" + item), "available": mini(16, count)})
 	if view.get("modifier") is Dictionary:  # the modifier the next Embark pins (#111)
 		hub["risk"] = tr("ui.sanctuary.world_modifier") % int(view["modifier"]["light_decay_per_move"])
 	if _sanctuary.present_hub(hub) != OK or _sanctuary.present_memorial(memorials) != OK:
@@ -1177,11 +1194,13 @@ func _hub_action(action: Dictionary) -> void:
 	request.merge({"expected_revision": _hub_revision, "idempotency_key": "hub-%d" % _hub_revision, "command": command})
 	var result: Dictionary = await _session.exchange(request)
 	var response: Dictionary = result.get("response", {})
+	if action["type"] == "recover" and response.get("type") == "command_result":
+		await _refresh_provisions()
 	_set_busy(false)
 	var accepted: bool = response.get("request_id") == request["request_id"] and response.get("type") == "command_result"
 	if not accepted or not _present_sanctuary(response):
 		var error: Dictionary = response.get("error", {})
-		var reason: String = error.get("reason", error.get("code", "invalid_response"))
+		var reason: String = error.get("reason", error.get("code", result.get("transport_error", "invalid_response")))
 		await _open_sanctuary()
 		_notice_message = ["ui.sanctuary.refused", [reason]]
 		_sanctuary.notice.text = _message(_notice_message)
@@ -1194,6 +1213,10 @@ func _embark(action: Dictionary) -> void:
 	if _shared != null and _shared.cooperative:
 		var party_info: Variant = _shared.snapshot.get("party")
 		if party_info is Dictionary and party_info.get("status") == "forming":
+			if not action.get("supplies", []).is_empty():
+				_sanctuary.notice.text = "ui.shop.coop_pack"
+				_sanctuary.set_embark_pending(false)
+				return
 			await _ready_coop(party_info, action)
 			return
 	var ids: Array = []
@@ -1206,8 +1229,11 @@ func _embark(action: Dictionary) -> void:
 	_session_id = "expedition-" + Crypto.new().generate_random_bytes(12).hex_encode()
 	_revision = 0
 	_view.clear()
-	await _command({"type": "start_run", "scenario_id": action.get("scenario_id", "expedition"), "party_ids": ids,
-		"tier": action.get("tier", "easy")})
+	var command := {"type": "start_run", "scenario_id": action.get("scenario_id", "expedition"), "party_ids": ids,
+		"tier": action.get("tier", "easy")}
+	if _shared != null and _hub_view.get("rest_currency") == "gold":
+		command["supplies"] = action.get("supplies", [])
+	await _command(command)
 	if _view.is_empty():
 		if _shared != null:
 			_shared.open()

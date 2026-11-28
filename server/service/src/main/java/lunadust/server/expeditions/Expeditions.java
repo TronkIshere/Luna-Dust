@@ -41,6 +41,7 @@ public class Expeditions {
     private static final String LOG_TYPE = "expedition";
     public static final String COOP_SESSION_PREFIX = "coop-run-";
 
+    private final java.security.SecureRandom rewardRandom = new java.security.SecureRandom();
     private final SequencedCommands commands;
     private final Settlements settlements;
     private final Telemetry telemetry;
@@ -221,6 +222,8 @@ public class Expeditions {
         try {
             synchronized (lock(account)) {
                 int[] version = {0};
+                boolean start = request.get("command") instanceof Map<?, ?> action && "start_run".equals(action.get("type"));
+                boolean dustDrop = start && rewardRandom.nextInt(1000) == 0;
                 Map<?, ?> modifier = world.activeModifier(REGION);  // what an Embark in this command pins (#111)
                 return commands.apply(LOG_TYPE, Long.toString(account), seq, () -> {
                     if (cooperativeActive(account)) {
@@ -240,8 +243,9 @@ public class Expeditions {
                     }
                     version[0] = host.version;
                     host.seeds.at(seq);
-                    Map<String, Object> reply = host.authority.reply(request, modifier, true);
+                    Map<String, Object> reply = host.authority.reply(request, modifier, true, dustDrop);
                     host.lastSeq = seq;
+                    settlements.chargeRest(account, request, reply);
                     settlements.project(account, reply);  // same transaction: settles exactly once with the command
                     if (reply.get("view") instanceof Map<?, ?> view && view.containsKey("settlement")) {
                         var fallen = host.authority.recoveryOrigin(sessionId);
@@ -251,6 +255,7 @@ public class Expeditions {
                     telemetry.observe(account, host.version, request, reply, dust, host.authority::roles);
                     return new StoredResponse(200, ContentJson.write(reply));
                 }, () -> "{\"pack_version\":" + version[0] + ",\"recovery_v1\":true"
+                        + ",\"dust_drop_v1\":" + dustDrop
                         + (modifier == null ? "" : ",\"modifier\":" + ContentJson.write(modifier)) + ",\"request\":" + body + "}");
             }
         } catch (RuntimeException e) {
@@ -266,7 +271,7 @@ public class Expeditions {
             throw new ApiException(HttpStatus.BAD_REQUEST, "invalid_request", "The body must be a query_request.");
         }
         synchronized (lock(account)) {
-            return ContentJson.write(host(account, lastSeq(account)).authority.reply(request, world.activeModifier(REGION)));
+            return ContentJson.write(host(account, lastSeq(account)).authority.reply(request, world.activeModifier(REGION), false, false));
         }
     }
 
@@ -369,7 +374,8 @@ public class Expeditions {
                 restoreEffect(account, rebuilt, events.removeFirst());
             }
             rebuilt.seeds.at(entry.seq());
-            Map<String, Object> reply = rebuilt.authority.reply(request, logged.get("modifier"), Boolean.TRUE.equals(logged.get("recovery_v1")));
+            Map<String, Object> reply = rebuilt.authority.reply(request, logged.get("modifier"), Boolean.TRUE.equals(logged.get("recovery_v1")),
+                    (Boolean) logged.get("dust_drop_v1"));
             if (!ContentJson.read(ContentJson.write(reply)).equals(ContentJson.read(entry.response()))) {
                 LOG.error("Expedition replay diverged for account {} at seq {}", account, entry.seq());
                 throw new IllegalStateException("expedition replay diverged at seq " + entry.seq());

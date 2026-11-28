@@ -72,6 +72,17 @@ public final class HostedCoopExpeditionTest {
                         && inventory.supplies().get("watch_relic") == 1,
                 "company replay after full extraction grants the transferred instance to gear exactly once");
         verifyDeferredReceipt();
+        var fullExit = Exploration.Ending.FULL_EXTRACTION;
+        check(ExpeditionReward.earned(fullExit,false,true,true,2,false).equals(new ExpeditionReward(116,2)),
+                "only a winning boss extraction pays rare Dust");
+        check(ExpeditionReward.earned(fullExit,true,true,true,1,false).equals(new ExpeditionReward(158,0)),
+                "even a winning roll on a guild quest pays only gold");
+        check(ExpeditionReward.earned(fullExit,false,true,false,1,false).dust() == 0
+                && ExpeditionReward.earned(fullExit,false,false,true,1,false).dust() == 0,
+                "missing either the roll or the boss gives no Dust");
+        check(ExpeditionReward.earned(Exploration.Ending.PARTIAL_EXTRACTION,false,true,true,0,false).equals(new ExpeditionReward(0,0))
+                && ExpeditionReward.earned(Exploration.Ending.PARTY_WIPE,false,true,true,3,true).equals(new ExpeditionReward(0,0)),
+                "empty partial extraction and wipe pay nothing");
     }
 
     private static void verifyDeferredReceipt() {

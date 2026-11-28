@@ -119,7 +119,7 @@ func _bounty_flow() -> void:
 		return
 	if _role == "host":
 		var contract: Dictionary = board.board["contracts"][0]
-		var label := tr("ui.bounty.contract") % [contract["wanted"], int(board.board["reward_ld"])]
+		var label := tr("ui.bounty.contract") % [contract["wanted"], int(board.board["reward_gold"])]
 		if not await _wait(func() -> bool: return _bounty_button(board, label), "claim the visible eligible contract"):
 			return
 	if not await _wait(func() -> bool: return not board.hunt.is_empty(), "see both companies in the hunt"):
@@ -135,7 +135,7 @@ func _bounty_flow() -> void:
 		if not await _wait(func() -> bool: return board.hunt["revision"] != revision or board.hunt["state"] != "active",
 				"observe the next authoritative hunt decision"):
 			return
-	if board.hunt.get("state") != "hunter_won" or int(board.hunt["payout_ld"]) != (4 if _role == "host" else 0):
+	if board.hunt.get("state") != "hunter_won" or int(board.hunt["payout_gold"]) != (40 if _role == "host" else 0):
 		_pair_fail("Unexpected hunt result: " + str(board.hunt))
 		return
 	_bounty_trace("settled", board)
@@ -149,7 +149,7 @@ func _bounty_action_label(board: SanctuaryBounties) -> String:
 	for action: Dictionary in view["actions"]:
 		for target: String in action["target_ids"]:
 			if target.begins_with(_partner + ":"):
-				return "%s → %s" % [Localization.display(action["skill_id"]), RankedArena.short_name(target)]
+				return "%s â†’ %s" % [Localization.display(action["skill_id"]), RankedArena.short_name(target)]
 	return "ui.combat.pass"
 
 
@@ -164,7 +164,7 @@ func _bounty_button(board: SanctuaryBounties, label: String) -> bool:
 func _bounty_trace(step: String, board: SanctuaryBounties) -> void:
 	print("BOUNTY TRACE ", JSON.stringify({"step": step, "account": _town.snapshot["you"],
 		"hunt": board.hunt.get("id", ""), "revision": board.hunt.get("revision", 0),
-		"state": board.hunt.get("state", ""), "payout_ld": board.hunt.get("payout_ld", 0)}))
+		"state": board.hunt.get("state", ""), "payout_gold": board.hunt.get("payout_gold", 0)}))
 
 
 func _trade_flow() -> void:

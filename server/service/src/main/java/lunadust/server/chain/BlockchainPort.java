@@ -9,7 +9,7 @@ import java.util.Map;
  */
 public interface BlockchainPort {
 
-    enum Kind { MINT, FREEZE, THAW, BURN, TRANSFER }
+    enum Kind { MINT, FREEZE, THAW, BURN, TRANSFER, WEAPON_MINT, DEVNET_SOL }
 
     /** What the chain reported. UNKNOWN means the outcome cannot be told yet; it must not be resubmitted blindly. */
     enum Status { SUBMITTED, CONFIRMED, FINALIZED, FAILED, EXPIRED, UNKNOWN }

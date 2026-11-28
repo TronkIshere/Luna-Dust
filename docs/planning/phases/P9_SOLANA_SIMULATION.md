@@ -98,3 +98,7 @@ ADR-10 final · port + outbox · mock adapter · local-validator adapter · wall
 - The local validator run is manual; hosted CI is not used.
 - A sent transaction's expiry is held in memory (gap O3); `unknown` intents without an attempt ID need an operator.
 - Human G1 metrics stay owed before G2 ([#265](https://github.com/TronkIshere/Luna-Dust/issues/265)).
+
+### 10.2 Weapon bridge follow-up
+
+[#283](https://github.com/TronkIshere/Luna-Dust/issues/283) is in [PR #390](https://github.com/TronkIshere/Luna-Dust/pull/390). The [weapon bridge evidence](evidence/P9_WEAPON_MARKET.md) records the original acceptance criteria, the devnet transactions and the API flow.

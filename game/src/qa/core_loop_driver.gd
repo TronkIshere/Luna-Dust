@@ -45,6 +45,9 @@ func run(controller: Node, fixture_path: String) -> void:
 		_held = 0
 		_fallen = false
 		_breaks = 0
+		if _policy == "hold" and before.get("rest_currency") == "gold":
+			if not await _buy_test_ration():
+				return
 		if not _embark_ids(party) or not await _advanced(1):
 			return
 		if not await _play(party):
@@ -66,6 +69,7 @@ func run(controller: Node, fixture_path: String) -> void:
 		print("P3 LOOP EXPEDITION ", index + 1, " ", JSON.stringify({"policy": _policy, "party": party,
 			"ending": ending, "deaths": receipt["deaths"].map(func(row: Dictionary) -> String: return row["member_id"]),
 			"breaks": _breaks, "commands": _revision(), "week": after["week"], "dust": after["dust"],
+			"gold": _controller.get("_provisions").get("gold", 0),
 			"roster": after["roster"], "memorial": _screen.memorial.get_child_count(), "company": _screen.summary.text}))
 		await _capture("sanctuary-%d" % (index + 1))
 		if index == 0 and not await _hire():
@@ -204,15 +208,42 @@ func _hire() -> bool:
 	return true
 
 
+func _buy_test_ration() -> bool:
+	var remote: RemoteSession = _controller.get("_shared").remote
+	var funds := _rest_funds(_hub())
+	var stock := int(_controller.get("_provisions").get("stock", {}).get("ration", 0))
+	var result := await remote.call_api(HTTPClient.METHOD_POST, "/sanctuary/provisions/v1",
+		{"item": "ration", "quantity": 1}, "Idempotency-Key: online-loop-ration")
+	if result.get("status") != 200 or not await _controller._open_sanctuary():
+		_fail("The online Sanctuary could not purchase a ration: " + str(result))
+		return false
+	var catalog: Dictionary = _controller.get("_provisions")
+	if int(catalog.gold) != funds - int(catalog.prices.ration) or int(catalog.stock.ration) != stock + 1:
+		_fail("The provision purchase did not update the displayed gold and stock")
+		return false
+	for amount: SpinBox in _screen.get("_supply_amounts"):
+		if amount.get_meta("supply_id") == "ration":
+			amount.value = 1
+			return true
+	_fail("The purchased ration was absent from the embark screen")
+	return false
+
+
+func _rest_funds(hub: Dictionary) -> int:
+	if hub.get("rest_currency") == "gold":
+		return int(_controller.get("_provisions").get("gold", 0))
+	return int(hub["dust"])
+
+
 func _rest() -> bool:
 	var hub := _hub()
-	if int(hub["dust"]) < int(hub["rest_cost"]) or _screen.recovery.get_child_count() == 0:
-		print("P3 LOOP REST SKIPPED dust=", hub["dust"])
+	if _rest_funds(hub) < int(hub["rest_cost"]) or _screen.recovery.get_child_count() == 0:
+		print("P3 LOOP REST SKIPPED funds=", _rest_funds(hub))
 		return true
-	var dust := int(hub["dust"])
+	var funds := _rest_funds(hub)
 	(_screen.recovery.get_child(0) as Button).pressed.emit()
-	if not await _until(func() -> bool: return not _controller.get("_busy") and int(_hub()["dust"]) == dust - int(hub["rest_cost"])):
-		_fail("Recovery did not spend Dust")
+	if not await _until(func() -> bool: return not _controller.get("_busy") and _rest_funds(_hub()) == funds - int(hub["rest_cost"])):
+		_fail("Recovery did not deduct the displayed fee")
 		return false
 	var resting: Array = _hub()["roster"].filter(func(row: Dictionary) -> bool: return row["status"] == "resting")
 	if resting.size() != 1:
@@ -297,7 +328,7 @@ func _session(minutes: float, tester: int, pace_ms: int) -> void:
 func _muster(hub: Dictionary) -> bool:
 	var ready: Array = hub["roster"].filter(func(row: Dictionary) -> bool: return row["status"] == "ready")
 	var strained: Array = ready.filter(func(row: Dictionary) -> bool: return int(row["stress"]) >= 60)
-	if not strained.is_empty() and ready.size() > 1 and int(hub["dust"]) >= int(hub["rest_cost"]):
+	if not strained.is_empty() and ready.size() > 1 and _rest_funds(hub) >= int(hub["rest_cost"]):
 		if not await _rest():
 			return false
 	while _screen.recruits.get_child_count() > 0 and _hub()["roster"].filter(

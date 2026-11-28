@@ -1,6 +1,14 @@
 package lunadust.server.chain.solana;
 
 import java.io.ByteArrayOutputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.TreeMap;
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
+import org.p2p.solanaj.utils.Base58;
+import org.p2p.solanaj.utils.TweetNaclFast;
 import java.io.IOException;
 import java.net.URI;
 import java.nio.ByteBuffer;
@@ -33,7 +41,7 @@ import org.springframework.stereotype.Component;
  */
 @Component
 @ConditionalOnProperty(name = "luna.chain.adapter", havingValue = "solana")
-public class SolanaChainAdapter implements BlockchainPort {
+public class SolanaChainAdapter implements BlockchainPort, lunadust.server.chain.WeaponChain {
 
     static final PublicKey SYSTEM = new PublicKey("11111111111111111111111111111111");
     static final PublicKey ATA = new PublicKey("ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL");
@@ -75,35 +83,56 @@ public class SolanaChainAdapter implements BlockchainPort {
                 + (DEVNET.equals(url.replaceAll("/+$", "")) ? " (set luna.chain.solana.devnet-approved=true)" : " (local validator or approved devnet only)"));
     }
 
+    public record Signed(String signature, String wire, long expiry) {}
+
     @Override
     public Attempt submit(Intent intent) {
         TransactionInstruction[] instructions;
         try {
             instructions = instructions(intent);
         } catch (RuntimeException invalid) {
-            return new Attempt("invalid:" + intent.key(), Status.FAILED);  // never sent
+            return new Attempt("invalid:" + intent.key(), Status.FAILED);
         }
+        var signed = sign(intent, instructions);
+        return broadcast(signed);
+    }
+
+    public Signed prepare(Intent intent) { return sign(intent, instructions(intent)); }
+
+    private Signed sign(Intent intent, TransactionInstruction[] instructions) {
         Map<?, ?> latest = (Map<?, ?>) ((Map<?, ?>) rpc.call("getLatestBlockhash", List.of(Map.of("commitment", "confirmed")))).get("value");
         Transaction tx = new Transaction();
         for (TransactionInstruction instruction : instructions) {
             tx.addInstruction(instruction);
         }
         tx.setRecentBlockHash(String.valueOf(latest.get("blockhash")));
-        tx.sign(authority);
+        if (intent.kind() == Kind.WEAPON_MINT) tx.sign(List.of(authority, assetSigner(intent.key())));
+        else tx.sign(authority);
         byte[] serialized = tx.serialize();
         String encoded = Base64.getEncoder().encodeToString(serialized);
-        // One signer: the signature is bytes 1..64 (after the compact signature count); known before sending.
+        // The fee payer is the first signer, after the one-byte signature count.
         String signature = org.p2p.solanaj.utils.Base58.encode(java.util.Arrays.copyOfRange(serialized, 1, 65));
-        expiries.put(signature, ((Number) latest.get("lastValidBlockHeight")).longValue());
+        return new Signed(signature, encoded, ((Number) latest.get("lastValidBlockHeight")).longValue());
+    }
+
+    public Attempt broadcast(Signed signed) {
+        String signature = signed.signature();
+        String encoded = signed.wire();
+        expiries.put(signature, signed.expiry());
         try {
             rpc.call("sendTransaction", List.of(encoded, Map.of("encoding", "base64", "preflightCommitment", "confirmed")));
             return new Attempt(signature, Status.SUBMITTED);
         } catch (SolanaRpc.RpcError rejected) {
             expiries.remove(signature);
-            return new Attempt("rejected:" + intent.key(), Status.FAILED);  // preflight failed: nothing was broadcast
+            return new Attempt("rejected:" + signature, Status.FAILED);  // preflight failed: nothing was broadcast
         } catch (RuntimeException lost) {
             throw new AmbiguousSubmit(signature, "send reply lost: " + lost.getMessage(), lost);  // may have landed
         }
+    }
+
+    public Status status(Signed signed) {
+        expiries.put(signed.signature(), signed.expiry());
+        return status(signed.signature());
     }
 
     @Override
@@ -114,11 +143,8 @@ public class SolanaChainAdapter implements BlockchainPort {
         Map<?, ?> result = (Map<?, ?>) rpc.call("getSignatureStatuses", List.of(List.of(attemptId), Map.of("searchTransactionHistory", true)));
         Object entry = ((List<?>) result.get("value")).getFirst();
         if (entry instanceof Map<?, ?> status) {
-            if (status.get("err") != null) {
-                return Status.FAILED;  // executed and failed (E-17: solanaj would show this as finalized)
-            }
             return switch (String.valueOf(status.get("confirmationStatus"))) {
-                case "finalized" -> Status.FINALIZED;
+                case "finalized" -> status.get("err") == null ? Status.FINALIZED : Status.FAILED;
                 case "confirmed" -> Status.CONFIRMED;
                 default -> Status.SUBMITTED;
             };
@@ -127,7 +153,7 @@ public class SolanaChainAdapter implements BlockchainPort {
         if (expiry == null) {
             return Status.UNKNOWN;  // not seen and no expiry known (for example after a restart): reconcile
         }
-        long height = ((Number) rpc.call("getBlockHeight", List.of(Map.of("commitment", "confirmed")))).longValue();
+        long height = ((Number) rpc.call("getBlockHeight", List.of(Map.of("commitment", "finalized")))).longValue();
         return height > expiry ? Status.EXPIRED : Status.SUBMITTED;
     }
 
@@ -169,9 +195,152 @@ public class SolanaChainAdapter implements BlockchainPort {
             case BURN -> new TransactionInstruction[] {token(8, amount(p), null,
                     new AccountMeta(tokenAccount(authority.getPublicKey()), false, true), new AccountMeta(mint, false, true),
                     new AccountMeta(authority.getPublicKey(), true, false))};
+            case WEAPON_MINT -> new TransactionInstruction[] {createWeapon(intent)};
+            case DEVNET_SOL -> new TransactionInstruction[] {new TransactionInstruction(SYSTEM,
+                    List.of(new AccountMeta(authority.getPublicKey(), true, true), new AccountMeta(new PublicKey((String) p.get("to")), false, true)),
+                    ByteBuffer.allocate(12).order(ByteOrder.LITTLE_ENDIAN).putInt(2).putLong(amount(p)).array()), memo(intent.key())};
             case FREEZE, THAW -> new TransactionInstruction[] {coreFreeze(new PublicKey(String.valueOf(p.get("asset"))),
                     new PublicKey(String.valueOf(p.get("collection"))), intent.kind() == Kind.FREEZE)};
         };
+    }
+
+    private Account assetSigner(String withdrawal) {
+        try {
+            var mac = Mac.getInstance("HmacSHA256");
+            mac.init(new SecretKeySpec(authority.getSecretKey(), "HmacSHA256"));
+            var seed = mac.doFinal(("LunaDust/Core/v1/" + withdrawal).getBytes(StandardCharsets.UTF_8));
+            return new Account(TweetNaclFast.Signature.keyPair_fromSeed(seed).getSecretKey());
+        } catch (java.security.GeneralSecurityException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    @Override public String assetAddress(String withdrawal) { return assetSigner(withdrawal).getPublicKeyBase58(); }
+
+    @Override public String assetOwner(String asset) {
+        var response = (Map<?, ?>) rpc.call("getAccountInfo", List.of(asset, Map.of("encoding", "base64", "commitment", "finalized")));
+        if (response.get("value") == null) return null;
+        var info = (Map<?, ?>) response.get("value");
+        if (!CORE.toBase58().equals(info.get("owner"))) throw new IllegalStateException("Unexpected Core program");
+        byte[] bytes = Base64.getDecoder().decode((String) ((List<?>) info.get("data")).getFirst());
+        if (bytes.length < 34 || bytes[0] != 1) throw new IllegalStateException("Invalid Core asset");
+        return new PublicKey(Arrays.copyOfRange(bytes, 1, 33)).toBase58();
+    }
+
+    @Override public String depositAddress(String asset, String wallet) {
+        // An off-curve address under the memo program: no private key or instruction can move the deposited asset.
+        return PublicKey.findProgramAddress(List.of("LunaDust/deposit".getBytes(StandardCharsets.UTF_8),
+                new PublicKey(asset).toByteArray(), new PublicKey(wallet).toByteArray()), MEMO).getAddress().toBase58();
+    }
+
+    private static void word(ByteArrayOutputStream out, int value) {
+        out.writeBytes(ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN).putInt(value).array());
+    }
+
+    private static void string(ByteArrayOutputStream out, String value) {
+        byte[] bytes = value.getBytes(StandardCharsets.UTF_8);
+        word(out, bytes.length);
+        out.writeBytes(bytes);
+    }
+
+    private TransactionInstruction createWeapon(Intent intent) {
+        var p = intent.payload();
+        var asset = assetSigner(intent.key()).getPublicKey();
+        if (!asset.toBase58().equals(p.get("asset"))) throw new IllegalArgumentException("Asset signer mismatch");
+        var bytes = new ByteArrayOutputStream();
+        bytes.writeBytes(new byte[]{20, 0}); // CreateV2, AccountState
+        string(bytes, (String) p.get("template"));
+        String metadata = (String) p.get("metadata");
+        if (metadata == null || !metadata.matches("[a-z0-9_]+")) throw new IllegalArgumentException("Invalid weapon metadata");
+        string(bytes, "https://raw.githubusercontent.com/TronkIshere/Luna-Dust/master/docs/chain/weapons/" + metadata + ".json");
+        bytes.write(1);
+        word(bytes, 1);
+        bytes.write(6); // Attributes
+        var attributes = new TreeMap<String, String>();
+        ((Map<?, ?>) p.get("attributes")).forEach((k,v) -> attributes.put((String) k, (String) v));
+        word(bytes, attributes.size());
+        attributes.forEach((k,v) -> { string(bytes,k); string(bytes,v); });
+        bytes.writeBytes(new byte[]{0,0});
+        return new TransactionInstruction(CORE, List.of(new AccountMeta(asset,true,true), new AccountMeta(CORE,false,false),
+                new AccountMeta(CORE,false,false), new AccountMeta(authority.getPublicKey(),true,true),
+                new AccountMeta(new PublicKey((String) p.get("owner")),false,false), new AccountMeta(authority.getPublicKey(),false,false),
+                new AccountMeta(SYSTEM,false,false), new AccountMeta(CORE,false,false)), bytes.toByteArray());
+    }
+
+    private static final PublicKey MEMO = new PublicKey("MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr");
+
+    private static TransactionInstruction memo(String tag) {
+        return new TransactionInstruction(MEMO,List.of(),tag.getBytes(StandardCharsets.UTF_8));
+    }
+
+    private static TransactionInstruction coreTransfer(String asset, String from, String to, String payer) {
+        return new TransactionInstruction(CORE, List.of(new AccountMeta(new PublicKey(asset), false, true),
+                new AccountMeta(CORE,false,false), new AccountMeta(new PublicKey(payer),true,true),
+                new AccountMeta(new PublicKey(from),true,false), new AccountMeta(new PublicKey(to),false,false),
+                new AccountMeta(CORE,false,false),new AccountMeta(CORE,false,false)), new byte[]{14,0});
+    }
+
+    private static Instruction describe(TransactionInstruction ix) {
+        return new Instruction(ix.getProgramId().toBase58(), ix.getKeys().stream()
+                .map(k -> new Address(k.getPublicKey().toBase58(), k.isSigner(), k.isWritable())).toList(), Base58.encode(ix.getData()));
+    }
+
+    @Override public List<Instruction> depositInstructions(String asset, String wallet) {
+        return List.of(describe(coreTransfer(asset, wallet, depositAddress(asset, wallet), wallet)));
+    }
+
+    private TransactionInstruction burn(PublicKey buyer, long amount) {
+        return token(8, amount, null, new AccountMeta(tokenAccount(buyer),false,true),
+                new AccountMeta(mint,false,true),new AccountMeta(buyer,true,false));
+    }
+
+    @Override public List<Instruction> conversionInstructions(String wallet, long tld) {
+        if (tld <= 0) throw new IllegalArgumentException("Positive conversion amount required");
+        return List.of(describe(burn(new PublicKey(wallet),tld)),describe(memo("LunaDust/devnet-convert/v1/" + treasury())));
+    }
+
+    @Override public List<Instruction> saleInstructions(Sale sale) {
+        var buyer = new PublicKey(sale.buyer());
+        var instructions = new ArrayList<TransactionInstruction>();
+        var payments = new java.util.LinkedHashMap<String,Long>();
+        payments.merge(sale.seller(),sale.proceeds(),Long::sum);
+        payments.merge(sale.artist(),sale.royalty(),Long::sum);
+        payments.merge(treasury(),sale.fee(),Long::sum);
+        payments.forEach((wallet, payment) -> {
+            PublicKey owner = new PublicKey(wallet);
+            PublicKey destination = tokenAccount(owner);
+            instructions.add(createTokenAccount(buyer,owner,destination));
+            instructions.add(token(12,payment,(byte) decimals, new AccountMeta(tokenAccount(buyer),false,true),
+                    new AccountMeta(mint,false,false), new AccountMeta(destination,false,true),new AccountMeta(buyer,true,false)));
+        });
+        instructions.add(burn(buyer,sale.burned()));
+        instructions.add(coreTransfer(sale.asset(),sale.seller(),sale.buyer(),sale.buyer()));
+        instructions.add(memo("LunaDust/listing/" + sale.listing()));
+        return instructions.stream().map(SolanaChainAdapter::describe).toList();
+    }
+
+    @Override public boolean finalized(String signature, List<Instruction> expected) {
+        var result = (Map<?, ?>) rpc.call("getTransaction",List.of(signature,Map.of("encoding","json","commitment","finalized")));
+        if (result == null || !(result.get("meta") instanceof Map<?,?> meta) || meta.get("err") != null) return false;
+        var transaction = (Map<?,?>) result.get("transaction");
+        var message = (Map<?,?>) transaction.get("message");
+        var keys = (List<?>) message.get("accountKeys");
+        var instructions = (List<?>) message.get("instructions");
+        int signers = ((Number) ((Map<?,?>) message.get("header")).get("numRequiredSignatures")).intValue();
+        if (instructions.size() != expected.size()) return false;
+        for (int i = 0; i < expected.size(); i++) {
+            var actual = (Map<?,?>) instructions.get(i);
+            var want = expected.get(i);
+            var accounts = (List<?>) actual.get("accounts");
+            if (!want.program().equals(keys.get(((Number) actual.get("programIdIndex")).intValue()))
+                    || !want.data().equals(actual.get("data")) || accounts.size() != want.accounts().size()) return false;
+            for (int j = 0; j < accounts.size(); j++) {
+                int index = ((Number) accounts.get(j)).intValue();
+                var key = want.accounts().get(j);
+                if (!key.address().equals(keys.get(index)) || key.signer() && index >= signers) return false;
+            }
+        }
+        return true;
     }
 
     private static long amount(Map<String, Object> payload) {
@@ -188,7 +357,11 @@ public class SolanaChainAdapter implements BlockchainPort {
     }
 
     private TransactionInstruction createTokenAccount(PublicKey owner, PublicKey account) {
-        return new TransactionInstruction(ATA, List.of(new AccountMeta(authority.getPublicKey(), true, true),
+        return createTokenAccount(authority.getPublicKey(), owner, account);
+    }
+
+    private TransactionInstruction createTokenAccount(PublicKey payer, PublicKey owner, PublicKey account) {
+        return new TransactionInstruction(ATA, List.of(new AccountMeta(payer, true, true),
                 new AccountMeta(account, false, true), new AccountMeta(owner, false, false), new AccountMeta(mint, false, false),
                 new AccountMeta(SYSTEM, false, false), new AccountMeta(tokenProgram, false, false)), new byte[] {1});  // idempotent
     }

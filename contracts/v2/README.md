@@ -109,4 +109,6 @@ Additive change. Commands and existing fields are unchanged.
 
 ## Online expedition provisions
 
-Solo `start_run` commands with `party_ids` may select `supplies` as a list of unique item IDs and quantities. The authority checks ownership and the 16-slot pack before accepting the command. An empty list embarks without provisions. Unused supplies return on extraction or retreat and are lost on a wipe. Historical commands without a selection retain their original starter pack.
+Solo `start_run` commands with `party_ids` may select `supplies` as a list of unique item IDs and quantities. The authority checks ownership and the 16-slot pack before accepting the command. An empty list embarks without provisions. Unused supplies return on extraction or retreat and are lost on a wipe. New hosted roster expeditions treat an omitted selection as empty. Historical commands without a selection retain their original starter pack.
+
+New online receipts carry `gold_awarded` alongside `dust_awarded`. The Sanctuary view can carry `rest_currency: "gold"`. The authenticated provision catalog at `GET /sanctuary/provisions/v1` supplies the current gold balance and purchased stock. Older and offline views retain the existing fields. Hosted Canto routes require owned roster IDs.

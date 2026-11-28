@@ -51,7 +51,7 @@ def check(package, output):
         return False
     expeditions = [json.loads(line.split(' ', 4)[4]) for line in recording.splitlines() if line.startswith('P3 LOOP EXPEDITION ')]
     client = {'endings': [row['ending'] for row in expeditions], 'deaths': sum(len(row['deaths']) for row in expeditions),
-              'dust': int(expeditions[-1]['dust'])}
+              'dust': int(expeditions[-1]['dust']), 'gold': int(expeditions[-1]['gold'])}
     database = {
         'endings': sql(f"SELECT string_agg(ending, ',' ORDER BY settled_at) FROM settlements WHERE account_id = {int(account)}").split(','),
         'deaths': int(sql(f'SELECT count(*) FROM chronicle_entries WHERE account_id = {int(account)}')),
@@ -64,6 +64,7 @@ def check(package, output):
                     SELECT 1 FROM item_burns b WHERE b.account_id = c.account_id
                     AND b.expedition_id = c.expedition_id AND b.item_id = i.item_id)""")),
         'dust': int(sql(f"SELECT coalesce((SELECT balance FROM ledger_accounts WHERE code = 'player:{int(account)}'), 0)")),
+        'gold': int(sql(f"SELECT coalesce((SELECT balance FROM ledger_accounts WHERE code = 'player:gold:{int(account)}'), 0)")),
         # #307 solo path: the client entered the shared Sanctuary alone (one presence row) and never needed a party.
         'presence': int(sql(f'SELECT count(*) FROM sanctuary_presence WHERE account_id = {int(account)}')),
         'parties': int(sql(f'SELECT count(*) FROM party_members WHERE account_id = {int(account)}')),
@@ -80,7 +81,8 @@ def check(package, output):
     print('CLIENT  ', json.dumps(client))
     print('DATABASE', json.dumps(database))
     ok = (len(expeditions) == 3 and database['endings'] == client['endings'] and database['deaths'] == client['deaths']
-          and database['dust'] == client['dust'] and database['discrepancies'] == 0 and client['deaths'] > 0
+          and database['dust'] == client['dust'] and database['gold'] == client['gold']
+          and database['discrepancies'] == 0 and client['deaths'] > 0
           and database['presence'] == 1 and database['parties'] == 0 and database['burns'] > 0
           and database['recoverable_after_wipe'] > 0 and metrics.get('expeditions') == '3'
           and any(ending.endswith('_extraction') for ending in client['endings']))

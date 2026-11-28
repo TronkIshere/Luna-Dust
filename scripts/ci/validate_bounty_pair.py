@@ -47,17 +47,17 @@ def reconcile(loop, traces):
         assert [row['step'] for row in trace] == ['board', 'hunt', 'settled']
         assert trace[-1]['state'] == 'hunter_won'
     assert host[-1]['hunt'] == guest[-1]['hunt'] and host[-1]['hunt'].isdigit()
-    assert (host[-1]['payout_ld'], guest[-1]['payout_ld']) == (4, 0)
+    assert (host[-1]['payout_gold'], guest[-1]['payout_gold']) == (40, 0)
     outcome = json.loads(loop.sql("""SELECT json_build_object(
         'payouts', (SELECT count(*) FROM bounty_payouts),
         'reward', (SELECT coalesce(sum(amount), 0) FROM bounty_payouts),
-        'budget_remaining', (SELECT remaining_ld FROM bounty_budget),
+        'budget_remaining', (SELECT remaining_gold FROM bounty_budget),
         'ledger_discrepancies', (SELECT count(*) FROM (
             SELECT a.id FROM ledger_accounts a LEFT JOIN ledger_entries e ON a.id = e.account_id
             GROUP BY a.id HAVING a.balance <> coalesce(sum(e.amount), 0)
             UNION ALL SELECT transaction_id FROM ledger_entries GROUP BY transaction_id HAVING sum(amount) <> 0) d)
     )::text"""))
-    assert outcome == {'payouts': 1, 'reward': 4, 'budget_remaining': 20, 'ledger_discrepancies': 0}
+    assert outcome == {'payouts': 1, 'reward': 40, 'budget_remaining': 200, 'ledger_discrepancies': 0}
     return {'prior_incident': 'staging fixture', 'clients': traces, **outcome}
 
 
@@ -89,7 +89,7 @@ def main():
             raise RuntimeError('Isolated bounty staging did not start')
         traces = play(loop, args.package.resolve(), output, args.record, mode='bounty', prepare=prior_incident)
         (output / 'summary.json').write_text(json.dumps(reconcile(loop, traces), indent=2) + '\n', encoding='utf-8')
-        print('PASS two packaged clients: visible board, two-company hunt, one 4 LD payout, zero ledger discrepancies')
+        print('PASS two packaged clients: visible board, two-company hunt, one 40 gold payout, zero ledger discrepancies')
     finally:
         subprocess.run(loop.COMPOSE + ['down', '-v'], check=True)
 

@@ -27,6 +27,14 @@ public class ProvisionShop {
         this.commands = commands;
     }
 
+    public Map<String, Object> catalog(long account) {
+        return commands.withLockedAccount("expedition", account, seq -> {
+            var inventory = expeditions.detachedCompany(account, seq).tradeCompany(account).inventory();
+            long gold = ledger.open("player:gold:" + account, "player", account, "gold");
+            return Map.of("prices", PRICES, "stock", inventory.supplies(), "gold", ledger.balance(gold));
+        });
+    }
+
     public Map<String, Object> buy(long account, String key, String item, int quantity) {
         Integer price = item == null ? null : PRICES.get(item);
         if (account <= 0 || key == null || key.isBlank() || key.length() > 128 || price == null || quantity < 1 || quantity > 99) {

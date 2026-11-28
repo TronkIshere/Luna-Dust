@@ -23,8 +23,8 @@ import org.springframework.stereotype.Service;
 
 @Service
 final class BountyHunts {
-    private static final int AWARD = 4;
-    private static final int BUDGET = 24;
+    private static final int AWARD = 40;
+    private static final int BUDGET = 240;
     private static final int DECISION_SECONDS = 30;
 
     private final JdbcClient jdbc;
@@ -66,9 +66,9 @@ final class BountyHunts {
         var current = jdbc.sql("""
                 SELECT id FROM bounty_hunts WHERE (hunter = ? OR wanted = ?) AND state = 'active'
                 AND deadline_at > clock_timestamp() ORDER BY id DESC LIMIT 1""").params(account, account).query(Long.class).optional();
-        int available = jdbc.sql("SELECT remaining_ld FROM bounty_budget WHERE version = 1").query(Integer.class).single();
+        int available = jdbc.sql("SELECT remaining_gold FROM bounty_budget WHERE version = 1").query(Integer.class).single();
         return Map.of("contracts", statuses, "in_hunt_area", sanctuary.currentVisit(account).map(visit -> !roster(account, visit).isEmpty()).orElse(false),
-                "hunt_id", current.map(String::valueOf).orElse(""), "reward_ld", AWARD, "budget_available", available >= AWARD);
+                "hunt_id", current.map(String::valueOf).orElse(""), "reward_ld", 0, "reward_gold", AWARD, "budget_available", available >= AWARD);
     }
 
     Map<String, Object> optIn(long account, List<String> selected) {
@@ -108,7 +108,7 @@ final class BountyHunts {
             if (hunterRoster.isEmpty() || wantedRoster.isEmpty()) throw conflict("ineligible_hunt");
             if (jdbc.sql("SELECT EXISTS (SELECT 1 FROM bounty_payouts WHERE contract_id = ?)")
                     .param(id).query(Boolean.class).single()) throw conflict("contract_paid");
-            if (jdbc.sql("SELECT remaining_ld FROM bounty_budget WHERE version = 1").query(Integer.class).single() < AWARD) {
+            if (jdbc.sql("SELECT remaining_gold FROM bounty_budget WHERE version = 1").query(Integer.class).single() < AWARD) {
                 throw conflict("bounty_budget_exhausted");
             }
             jdbc.sql("UPDATE bounty_hunts SET state = 'expired', deadline_at = NULL WHERE contract_id = ? AND state = 'active' AND deadline_at <= clock_timestamp()")
@@ -169,17 +169,17 @@ final class BountyHunts {
 
     private void pay(Hunt hunt, long afterSequence, Instant now) {
         if (pairPaid(hunt.hunter(), hunt.wanted(), now)) return;
-        if (jdbc.sql("UPDATE bounty_budget SET remaining_ld = remaining_ld - ? WHERE version = 1 AND remaining_ld >= ?")
+        if (jdbc.sql("UPDATE bounty_budget SET remaining_gold = remaining_gold - ? WHERE version = 1 AND remaining_gold >= ?")
                 .params(AWARD, AWARD).update() == 0) return;
-        long emission = ledger.open("system:luna-dust-emission", "system", null);
-        long reserve = ledger.open("system:bounty-budget-v1", "system", null);
-        long player = ledger.open("player:" + hunt.hunter(), "player", hunt.hunter());
-        ledger.post("bounty:budget:1", "Reserve the bounded Luna Dust bounty budget", List.of(new Ledger.Leg(emission, -BUDGET), new Ledger.Leg(reserve, BUDGET)));
+        long emission = ledger.open("system:gold-emission", "system", null, "gold");
+        long reserve = ledger.open("system:gold-bounty-budget", "system", null, "gold");
+        long player = ledger.open("player:gold:" + hunt.hunter(), "player", hunt.hunter(), "gold");
+        ledger.post("gold:bounty:budget:1", "Reserve the gold bounty budget", List.of(new Ledger.Leg(emission, -BUDGET), new Ledger.Leg(reserve, BUDGET)));
         long tx = ledger.post("bounty:contract:" + hunt.contract(), "Verified bounty hunt " + hunt.id(),
                 List.of(new Ledger.Leg(reserve, -AWARD), new Ledger.Leg(player, AWARD)));
         jdbc.sql("""
-                INSERT INTO bounty_payouts (contract_id, hunt_id, account_id, after_seq, victim_account_id, utc_day, amount, ledger_tx)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)""").params(hunt.contract(), hunt.id(), hunt.hunter(), afterSequence,
+                INSERT INTO bounty_payouts (contract_id, hunt_id, account_id, after_seq, victim_account_id, utc_day, amount, ledger_tx,currency)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'gold')""").params(hunt.contract(), hunt.id(), hunt.hunter(), afterSequence,
                 hunt.wanted(), utcDay(now), AWARD, tx).update();
     }
 
@@ -229,11 +229,12 @@ final class BountyHunts {
         long remaining = hunt.deadline() == null ? 0 : Math.max(0, hunt.deadline().toEpochMilli() - now().toEpochMilli());
         String state = hunt.state().equals("active") && remaining == 0 ? "expired" : hunt.state();
         var panel = state.equals("active") ? duel.view(account) : Map.of("type", "complete", "outcome", state);
-        int payout = jdbc.sql("SELECT amount FROM bounty_payouts WHERE hunt_id = ? AND account_id = ?")
-                .params(hunt.id(), account).query(Integer.class).optional().orElse(0);
+        var payout = jdbc.sql("SELECT amount,currency FROM bounty_payouts WHERE hunt_id = ? AND account_id = ?")
+                .params(hunt.id(), account).query().listOfRows().stream().findFirst().orElse(Map.of());
         return Map.of("id", Long.toString(hunt.id()), "account", Long.toString(account), "revision", hunt.revision(), "state", state,
                 "turn_owner", state.equals("active") ? Long.toString(duel.owner()) : "", "remaining_ms", remaining,
-                "payout_ld", payout, "view", panel, "events", events);
+                "payout_ld", "luna_dust".equals(payout.get("currency")) ? payout.get("amount") : 0,
+                "payout_gold", "gold".equals(payout.get("currency")) ? payout.get("amount") : 0, "view", panel, "events", events);
     }
 
     private List<String> roster(long account, long visit) {

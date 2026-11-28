@@ -1520,6 +1520,13 @@
    "w": 150,
    "lines": 1
   },
+  "ui.shop.rest": {"w": 440,"lines": 2,"font": "body","args": ["Knight",12]},
+  "ui.shop.gold": {"w": 580, "lines": 1, "font": "body", "args": [100000]},
+  "ui.shop.offer": {"w": 580, "lines": 1, "font": "body", "args": ["Lantern oil", 20, 99]},
+  "ui.shop.leave": {"w": 580, "lines": 1, "font": "body", "args": []},
+  "ui.shop.unavailable": {"w": 544, "lines": 2, "font": "body", "args": []},
+  "ui.shop.purchased": {"w": 544, "lines": 2, "font": "body", "args": ["Lantern oil"]},
+  "ui.shop.coop_pack": {"w": 400, "lines": 2, "font": "body", "args": []},
   "ui.sanctuary.heading": {
    "w": 600,
    "lines": 1,

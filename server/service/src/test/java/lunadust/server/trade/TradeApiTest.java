@@ -59,11 +59,11 @@ class TradeApiTest {
         ledger.post("test-gold:" + owner.id(), "test gold", List.of(new Ledger.Leg(source, -100), new Ledger.Leg(gold, 100)));
         ok(call(owner, "POST", "/sanctuary/provisions/v1", Map.of("item", "bandage", "quantity", 2), key()));
         String session = "provision-run";
-        var command = Map.of("type", "start_run", "scenario_id", "expedition", "party_ids", List.of("knight_1", "rogue_2"),
+        var command = Map.of("type", "start_run", "scenario_id", "canto1:quest_ruins", "party_ids", List.of("knight_1", "rogue_2"),
                 "supplies", List.of(Map.of("id", "bandage", "quantity", 2)));
         var start = Map.of("type", "command_request", "request_id", "start", "session_id", session, "versions", VERSIONS,
                 "expected_revision", 0, "idempotency_key", "start", "command", command);
-        var invalidCommand = Map.of("type", "start_run", "scenario_id", "expedition", "party_ids", List.of("knight_1", "rogue_2"),
+        var invalidCommand = Map.of("type", "start_run", "scenario_id", "canto1:quest_ruins", "party_ids", List.of("knight_1", "rogue_2"),
                 "supplies", List.of(Map.of("id", "bandage", "quantity", 3)));
         var invalidStart = new HashMap<>(start);
         invalidStart.put("command", invalidCommand);
@@ -101,6 +101,10 @@ class TradeApiTest {
         expeditions.evict(owner.account());
         var inventory = expeditions.detachedCompany(owner.account(), 0).tradeCompany(owner.account()).inventory();
         assertEquals(2, inventory.supplies().get("bandage"));
+        var catalog = ok(call(owner, "GET", "/sanctuary/provisions/v1", null, key()));
+        assertEquals(70, (int) read(catalog, "$.gold"));
+        assertEquals(15, (int) read(catalog, "$.prices.bandage"));
+        assertEquals(2, (int) read(catalog, "$.stock.bandage"));
         assertEquals(409, call(owner, "POST", "/sanctuary/provisions/v1", Map.of("item", "ration", "quantity", 1), key).statusCode());
         assertEquals(409, call(owner, "POST", "/sanctuary/provisions/v1", Map.of("item", "lantern_oil", "quantity", 99), key()).statusCode());
         assertEquals(70, ledger.balance(gold));

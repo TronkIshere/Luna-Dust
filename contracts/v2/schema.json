@@ -1067,6 +1067,7 @@
                 "$ref": "#/$defs/recruitOffer"
               }
             },
+            "rest_currency": {"const": "gold"},
             "rest_cost": {
               "type": "integer",
               "minimum": 0
@@ -2473,6 +2474,10 @@
             "party_wipe"
           ]
         },
+        "gold_awarded": {
+          "type": "integer",
+          "minimum": 0
+        },
         "dust_awarded": {
           "type": "integer",
           "minimum": 0
@@ -2567,6 +2572,10 @@
             "desperate_retreat",
             "party_wipe"
           ]
+        },
+        "gold_awarded": {
+          "type": "integer",
+          "minimum": 0
         },
         "dust_awarded": {
           "type": "integer",

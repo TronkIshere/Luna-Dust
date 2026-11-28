@@ -16,10 +16,24 @@ import org.springframework.web.bind.annotation.RestController;
 class ProvisionController {
     private final ProvisionShop shop;
 
-    ProvisionController(ProvisionShop shop) { this.shop = shop; }
+    private final ItemLocks locks;
+
+    ProvisionController(ProvisionShop shop, ItemLocks locks) {
+        this.shop = shop;
+        this.locks = locks;
+    }
+
+    record Equip(String item,String member) {}
+
+    @PostMapping("/sanctuary/equipment/v1")
+    void equip(@AuthenticationPrincipal Jwt token, @RequestBody Equip body) {
+        locks.equip(Long.parseLong(token.getSubject()),body.item(),body.member());
+    }
 
     @GetMapping("/sanctuary/provisions/v1")
-    Map<String, Object> catalog() { return Map.of("prices", ProvisionShop.PRICES); }
+    Map<String, Object> catalog(@AuthenticationPrincipal Jwt token) {
+        return shop.catalog(Long.parseLong(token.getSubject()));
+    }
 
     @PostMapping("/sanctuary/provisions/v1")
     Map<String, Object> buy(@AuthenticationPrincipal Jwt token, @RequestHeader(value = "Idempotency-Key", required = false) String key,

@@ -15,7 +15,7 @@
 | Failure suite, including a real validator run | #142, [P9_SIMULATION_TESTS.md](phases/evidence/P9_SIMULATION_TESTS.md) |
 | Official devnet tLD mint `HVSSbCtMCoC5HGKp3V5ZoprjeSHVEMSAA1kjXVt2FB6i` | #141 |
 
-Not built: the weapon bridge and the devnet marketplace ([#283](https://github.com/TronkIshere/Luna-Dust/issues/283), waits for the item-ownership model).
+The follow-up for [#283](https://github.com/TronkIshere/Luna-Dust/issues/283) implements persistent weapon custody, a devnet marketplace and the test conversion. See [devnet evidence and API flow](phases/evidence/P9_WEAPON_MARKET.md).
 
 ## 2. Gaps
 
@@ -27,9 +27,9 @@ Gate: **G3** gaps decide whether a token is worth having. **G4** gaps must be cl
 |---|---|---|
 | E1 | No economic model: emission budget, earning bands, sinks, and what share of LD may leave the game. Today every settlement mint is simulated and unlimited | G3 |
 | E2 | Bound vs. tradable currency undecided (OQ-10, D-35). The game ledger and tLD are already separate, so either answer fits the code | G3 |
-| E3 | No item-ownership model, so no in-game marketplace and no bridge (OQ-42, #283). Affixes, boss drops and crafting are deferred until gameplay and the Solana module are stable | G3 |
+| E3 | The v1 bridge covers five weapon templates. Affixes, broader drop tables, crafting and an in-game marketplace interface remain product work (OQ-42) | G3 |
 | E4 | No anti-bot controls. Farming is hard by design, but a tradable reward still invites automation: rate limits per account, server-side anomaly detection, review before withdrawals | G3 |
-| E5 | Conversion of tLD to SOL or money is only planned as a simulation. Any real conversion brings exchange, price and liquidity questions | G3 |
+| E5 | The tLD conversion operates on devnet at a playtest rate. A real conversion would require pricing, liquidity and launch decisions | G3 |
 | E6 | The game still needs evidence that it retains players on its own (ROADMAP §6 entry condition); human G1 metrics are open debt (#265) | G3 |
 
 ### 2.2 Security and custody
@@ -48,7 +48,7 @@ Gate: **G3** gaps decide whether a token is worth having. **G4** gaps must be cl
 |---|---|---|
 | O1 | The public RPC rate-limits (seen on devnet). A real integration needs a paid RPC provider with failover | G4 |
 | O2 | No priority fees or fee budget; transactions may stall under congestion | G4 |
-| O3 | Expiry of a sent transaction is kept in memory; after a restart it reads `unknown` and becomes an operator case. Persist the last valid block height with the attempt | G4 |
+| O3 | Bridge mints and devnet SOL payouts persist their signed transaction and block height. Other outbox operations still use in-memory expiry and reconciliation | G4 |
 | O4 | `not_landed` and `unknown` intents wait for an operator, with no tooling or runbook to retry or close them | G4 |
 | O5 | Reconciliation alerts write an audit row and a log line only; no paging, dashboards or SLOs (hosted infrastructure arrives in P7) | G4 |
 | O6 | Claims use `FOR UPDATE SKIP LOCKED`, but a claim stuck for over a minute is parked as `unknown`, which assumes a submit never takes that long. Running several service instances is untested | G4 |

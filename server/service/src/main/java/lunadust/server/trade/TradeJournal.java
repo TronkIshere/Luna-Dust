@@ -39,7 +39,7 @@ public final class TradeJournal {
                 SELECT id, 0, after_seq, effect::text, 'recovery' FROM fallen_recovery_effects
                 WHERE account_id = ? AND after_seq <= ? AND id <= ?
                 UNION ALL
-                SELECT id, 0, after_seq, jsonb_build_object('dust_delta', amount)::text, 'bounty' FROM bounty_payouts
+                SELECT id, 0, after_seq, jsonb_build_object('dust_delta', CASE WHEN currency='luna_dust' THEN amount ELSE 0 END)::text, 'bounty' FROM bounty_payouts
                 WHERE account_id = ? AND after_seq <= ? AND id <= ?
                 UNION ALL
                 SELECT id, 0, after_seq, effect::text, 'item_lock' FROM item_lock_events
