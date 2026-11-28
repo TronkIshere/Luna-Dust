@@ -61,12 +61,12 @@ func run(scene: Node2D, captures: String) -> void:
 		print("MACHINE PROLOGUE PASS 15 triggers, persisted guild, %d ms" % (Time.get_ticks_msec() - started_at))
 		get_tree().quit()
 		return
-	for index in range(4):
+	for index in range(campaign.CONTRACTS.size()):
 		await _exit("south")
 		if failed or campaign.contract_index != index + 1:
 			_fail("Contract %d failed to settle in order" % (index + 1))
 			return
-	print("CANTO CAMPAIGN PASS 15 triggers, safe overworld, 4 extracted boss contracts, Sanctuary epilogue")
+	print("CANTO CAMPAIGN PASS 15 triggers, safe overworld, Ruins survey settled, 4 extracted boss contracts, Sanctuary epilogue")
 	get_tree().quit()
 
 
@@ -190,18 +190,7 @@ func _after_story() -> void:
 			if not captured.is_empty() and campaign.has_node("boss_tidewarden_grotto") and not seen.has("aftermath"):
 				seen["aftermath"] = true
 				await _capture("tidewarden-aftermath")
-			if timed:
-				var words := 0
-				var text: String = campaign.message_text.text
-				if campaign.choice_buttons.visible:
-					for button: Button in campaign.choice_buttons.get_children():
-						text += " " + tr(button.text)
-				words = text.split(" ", false).size()
-				await get_tree().create_timer(maxf(0.45, words / 3.0)).timeout
-			if campaign.choice_buttons.visible:
-				campaign.choice_buttons.get_child(0).pressed.emit()
-			elif campaign.story_button.visible:
-				campaign.story_button.pressed.emit()
+			await _advance_dialogue()
 		if is_instance_valid(campaign.guild_form) and not seen.has("sent-guild"):
 			var form = campaign.guild_form
 			if not form._save.disabled:
@@ -211,6 +200,21 @@ func _after_story() -> void:
 				await form._save_profile()
 		if is_instance_valid(campaign.active_play):
 			await _drive_play(campaign.active_play)
+
+
+func _advance_dialogue() -> void:
+	if timed:
+		var words := 0
+		var text: String = campaign.message_text.text
+		if campaign.choice_buttons.visible:
+			for button: Button in campaign.choice_buttons.get_children():
+				text += " " + tr(button.text)
+		words = text.split(" ", false).size()
+		await get_tree().create_timer(maxf(0.45, words / 3.0)).timeout
+	if campaign.choice_buttons.visible:
+		campaign.choice_buttons.get_child(0).pressed.emit()
+	elif campaign.story_button.visible:
+		campaign.story_button.pressed.emit()
 
 
 func _drive_play(play: Node2D) -> void:
@@ -359,6 +363,8 @@ func _accepted(play: Node2D) -> void:
 	var cutoff := Time.get_ticks_msec() + 10000
 	while play.get("_busy") and Time.get_ticks_msec() < cutoff:
 		await get_tree().process_frame
+		if campaign.message_panel.visible:
+			await _advance_dialogue()
 	if int(play.get("_revision")) != expected:
 		_fail("Authority command rejected: " + str(play.get("_status").text))
 

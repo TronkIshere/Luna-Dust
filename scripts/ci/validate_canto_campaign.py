@@ -51,13 +51,38 @@ def main():
                 '--canto-campaign-test', f'--guild-online={guild_server}', f'--online-email={email}',
                 f'--online-password={password}', f'--qa-guild-name=World Review {token}', *captures], package, env, 240)
     recording = log.read_text(encoding='utf-8') if log.exists() else game.stdout
-    expected = 'CANTO CAMPAIGN PASS 15 triggers, safe overworld, 4 extracted boss contracts, Sanctuary epilogue'
+    expected = 'CANTO CAMPAIGN PASS 15 triggers, safe overworld, Ruins survey settled, 4 extracted boss contracts, Sanctuary epilogue'
     if game.returncode or 'SCRIPT ERROR:' in recording or expected not in recording:
         raise RuntimeError(recording)
+    endings = [line.removeprefix('CANTO STORY ') for line in recording.splitlines()
+               if line.startswith('CANTO STORY canto1:dlg_')]
+    if endings[-3:] != ['canto1:dlg_ending', 'canto1:dlg_epilogue', 'canto1:dlg_hook']:
+        raise RuntimeError('Expected the grotto aftermath, Sanctuary epilogue and ending hook in that order.')
     traces = [json.loads(line) for line in trace.read_text(encoding='utf-8').splitlines()]
-    if len(traces) != 4 or any(row.get('layout_version') != 4 or len(row.get('layout_hash', '')) != 64
-                               or row.get('ending') != 'full_extraction' for row in traces):
-        raise RuntimeError('Expected four extracted contracts pinned to the v4 layout grammar.')
+    routes = ['canto1:quest_ruins', 'canto1:quest_ruins_well', 'canto1:moonwatch_beast',
+              'canto1:tide_eye_matriarch', 'canto1:tidewarden']
+    if [row['commands'][0]['scenario_id'] for row in traces] != routes or any(
+            row.get('layout_version') != 4 or len(row.get('layout_hash', '')) != 64
+            or row.get('ending') != 'full_extraction' for row in traces):
+        raise RuntimeError('Expected the surveyed Ruins and four boss contracts to settle on V4, in order.')
+    ruins_order = ['CANTO STORY canto1:dlg_ruins_entry',
+                   'CANTO STORY canto1:dlg_first_camp',
+                   'CANTO CAMPAIGN SETTLED canto1:quest_ruins',
+                 'CANTO STORY canto1:dlg_merchant_settle',
+                 'CANTO STORY canto1:dlg_lamp_keepers',
+                   'CANTO STORY canto1:dlg_ossuary_well',
+                   'CANTO CAMPAIGN SETTLED canto1:quest_ruins_well',
+                 'CANTO STORY canto1:dlg_moonwatch_temple',
+                 'CANTO STORY canto1:dlg_moonwatch_after']
+    lines = recording.splitlines()
+    positions = [lines.index(line) for line in ruins_order]
+    if positions != sorted(positions):
+        raise RuntimeError('Ruins survey settlement, Lamp-Keeper, Root-Mother and Moonwatch are out of order.')
+    if any(event['type'] == 'encounter_resolved' for event in traces[0]['events']):
+        raise RuntimeError('The pre-Ossuary survey opened combat.')
+    fights = [event['encounter_id'] for event in traces[1]['events'] if event['type'] == 'encounter_resolved']
+    if fights != ['canto1:patrol', 'canto1:root_mother']:
+        raise RuntimeError('The Ossuary contract must resolve the Lamp-Keeper before Root-Mother.')
     print(expected)
 
 

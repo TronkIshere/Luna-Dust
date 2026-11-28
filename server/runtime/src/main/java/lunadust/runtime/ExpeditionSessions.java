@@ -193,7 +193,7 @@ final class ExpeditionSessions {
             Object ids = command.get("party_ids");
             String scenario = (String) command.get("scenario_id");
             boolean isCanto = !"expedition".equals(scenario);
-            if (run != null || isCanto && (canto == null || !CantoExpeditions.ROUTES.contains(scenario))
+            if (run != null || isCanto && (canto == null || !canto.soloRoutes().contains(scenario))
                     || (roles == null) == (ids == null)) {
                 return error(id, "invalid_command", false);
             }
@@ -339,7 +339,7 @@ final class ExpeditionSessions {
             roster.add(Map.copyOf(member));
         }
         view.put("roster", List.copyOf(roster));
-        if (canto != null) view.put("routes", CantoExpeditions.ROUTES);
+        if (canto != null) view.put("routes", canto.soloRoutes());
         view.put("tiers", ExpeditionContent.TIERS.stream().map(tier ->
                 Map.<String, Object>of("id", tier, "xp", (long) content.tier(tier).xp())).toList());
         try {
