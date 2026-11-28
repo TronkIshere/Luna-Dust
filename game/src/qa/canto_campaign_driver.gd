@@ -180,9 +180,9 @@ func _walk_spot(map: CantoMap, at: Vector2, exit: String, goal_exit: String) -> 
 
 
 func _after_story() -> void:
-	var started := Time.get_ticks_msec()
+	var last_progress := Time.get_ticks_msec()
 	while not failed and campaign.story_busy:
-		if Time.get_ticks_msec() - started > 90000:
+		if Time.get_ticks_msec() - last_progress > 90000:
 			_fail("Story timeout in " + campaign.map.data["id"])
 			return
 		await get_tree().process_frame
@@ -191,6 +191,7 @@ func _after_story() -> void:
 				seen["aftermath"] = true
 				await _capture("tidewarden-aftermath")
 			await _advance_dialogue()
+			last_progress = Time.get_ticks_msec()
 		if is_instance_valid(campaign.guild_form) and not seen.has("sent-guild"):
 			var form = campaign.guild_form
 			if not form._save.disabled:
@@ -198,8 +199,13 @@ func _after_story() -> void:
 				form._name.text = guild
 				await _capture("guild-naming")
 				await form._save_profile()
+				last_progress = Time.get_ticks_msec()
 		if is_instance_valid(campaign.active_play):
-			await _drive_play(campaign.active_play)
+			var play: Node = campaign.active_play
+			var revision: int = play.get("_revision")
+			await _drive_play(play)
+			if not is_instance_valid(play) or play != campaign.active_play or play.get("_revision") != revision:
+				last_progress = Time.get_ticks_msec()
 
 
 func _advance_dialogue() -> void:

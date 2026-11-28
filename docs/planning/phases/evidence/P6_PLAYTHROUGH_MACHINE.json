@@ -1,0 +1,218 @@
+{
+  "accepted_cohort": {
+    "sessions": [
+      {
+        "session": 1,
+        "machine": true,
+        "seconds": 806.817,
+        "completed": true,
+        "outcome": "ending",
+        "account": 4,
+        "online_light_decay": 5,
+        "online_outcome": "desperate_retreat"
+      },
+      {
+        "session": 2,
+        "machine": true,
+        "seconds": 807.184,
+        "completed": true,
+        "outcome": "ending",
+        "account": 6,
+        "online_light_decay": 5,
+        "online_outcome": "desperate_retreat"
+      },
+      {
+        "session": 3,
+        "machine": true,
+        "seconds": 807.258,
+        "completed": true,
+        "outcome": "ending",
+        "account": 8,
+        "online_light_decay": 5,
+        "online_outcome": "desperate_retreat"
+      },
+      {
+        "session": 4,
+        "machine": true,
+        "seconds": 807.19,
+        "completed": true,
+        "outcome": "ending",
+        "account": 2,
+        "online_light_decay": 5,
+        "online_outcome": "desperate_retreat"
+      },
+      {
+        "session": 5,
+        "machine": true,
+        "seconds": 807.379,
+        "completed": true,
+        "outcome": "ending",
+        "account": 3,
+        "online_light_decay": 5,
+        "online_outcome": "desperate_retreat"
+      },
+      {
+        "session": 6,
+        "machine": true,
+        "seconds": 807.32,
+        "completed": true,
+        "outcome": "ending",
+        "account": 9,
+        "online_light_decay": 5,
+        "online_outcome": "desperate_retreat"
+      },
+      {
+        "session": 7,
+        "machine": true,
+        "seconds": 806.821,
+        "completed": true,
+        "outcome": "ending",
+        "account": 7,
+        "online_light_decay": 5,
+        "online_outcome": "desperate_retreat"
+      },
+      {
+        "session": 8,
+        "machine": true,
+        "seconds": 807.225,
+        "completed": true,
+        "outcome": "ending",
+        "account": 5,
+        "online_light_decay": 5,
+        "online_outcome": "desperate_retreat"
+      }
+    ],
+    "completed": 8,
+    "total": 8,
+    "median_seconds": 807.2075,
+    "telemetry_scope": "online extension of the same cohort",
+    "events": {
+      "expedition_outcome": 8,
+      "expedition_started": 8
+    },
+    "metrics": {
+      "active_players": "8",
+      "expeditions": "8",
+      "extraction_rate": "0.0000",
+      "wipe_rate": "0.0000",
+      "character_death_rate": "0.0000",
+      "expedition_length_seconds": "0.024",
+      "class_usage": "barber_surgeon=0.2500,dustreader=0.2500,knight=0.2500,rogue=0.2500",
+      "break_frequency": "0.0000",
+      "return_after_death_rate": "",
+      "dust_emitted": "0",
+      "dust_burned": "0",
+      "net_supply_change": "0",
+      "median_balance": "",
+      "sink_mix": ""
+    }
+  },
+  "initial_qa_watchdog_failure": {
+    "sessions": [
+      {
+        "session": 1,
+        "machine": true,
+        "seconds": 489.43,
+        "completed": false,
+        "outcome": "campaign or durable completion check failed",
+        "account": 3,
+        "online_light_decay": 5,
+        "online_outcome": "desperate_retreat"
+      },
+      {
+        "session": 2,
+        "machine": true,
+        "seconds": 489.499,
+        "completed": false,
+        "outcome": "campaign or durable completion check failed",
+        "account": 2,
+        "online_light_decay": 5,
+        "online_outcome": "desperate_retreat"
+      },
+      {
+        "session": 3,
+        "machine": true,
+        "seconds": 489.493,
+        "completed": false,
+        "outcome": "campaign or durable completion check failed",
+        "account": 4,
+        "online_light_decay": 5,
+        "online_outcome": "desperate_retreat"
+      },
+      {
+        "session": 4,
+        "machine": true,
+        "seconds": 489.075,
+        "completed": false,
+        "outcome": "campaign or durable completion check failed",
+        "account": 5,
+        "online_light_decay": 5,
+        "online_outcome": "desperate_retreat"
+      },
+      {
+        "session": 5,
+        "machine": true,
+        "seconds": 489.483,
+        "completed": false,
+        "outcome": "campaign or durable completion check failed",
+        "account": 8,
+        "online_light_decay": 5,
+        "online_outcome": "desperate_retreat"
+      },
+      {
+        "session": 6,
+        "machine": true,
+        "seconds": 489.547,
+        "completed": false,
+        "outcome": "campaign or durable completion check failed",
+        "account": 9,
+        "online_light_decay": 5,
+        "online_outcome": "desperate_retreat"
+      },
+      {
+        "session": 7,
+        "machine": true,
+        "seconds": 489.457,
+        "completed": false,
+        "outcome": "campaign or durable completion check failed",
+        "account": 6,
+        "online_light_decay": 5,
+        "online_outcome": "desperate_retreat"
+      },
+      {
+        "session": 8,
+        "machine": true,
+        "seconds": 489.059,
+        "completed": false,
+        "outcome": "campaign or durable completion check failed",
+        "account": 7,
+        "online_light_decay": 5,
+        "online_outcome": "desperate_retreat"
+      }
+    ],
+    "completed": 0,
+    "total": 8,
+    "median_seconds": null,
+    "telemetry_scope": "online extension of the same cohort",
+    "events": {
+      "expedition_outcome": 8,
+      "expedition_started": 8
+    },
+    "metrics": {
+      "active_players": "8",
+      "expeditions": "8",
+      "extraction_rate": "0.0000",
+      "wipe_rate": "0.0000",
+      "character_death_rate": "0.0000",
+      "expedition_length_seconds": "0.039",
+      "class_usage": "barber_surgeon=0.2500,dustreader=0.2500,knight=0.2500,rogue=0.2500",
+      "break_frequency": "0.0000",
+      "return_after_death_rate": "",
+      "dust_emitted": "0",
+      "dust_burned": "0",
+      "net_supply_change": "0",
+      "median_balance": "",
+      "sink_mix": ""
+    }
+  }
+}
