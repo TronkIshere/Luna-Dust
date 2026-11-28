@@ -91,7 +91,7 @@ Draw each diffuse asset in neutral form lighting, with separate material shapes,
 |---|---|---|
 | Cliff and coastal prologue | A cold source above the open sea-facing sky separates the ridge. Recessed stone falls into shadow and the water stays behind the traversable ledge. | [Cliff baseline](planning/phases/evidence/P6_ART01_room_cliff_a.png) |
 | Ancient Ruins and its stages | Cold rim from openings above, warm local lamp where present. Pillars interrupt the light on the floor. Hall clouds and stars are behind the ruined roof. Keep their motion outside enclosed rooms. | [Ruins map layers](../art/ref/environment/ruins-review/assets/collapsed-corridor/map/composite.png) · [Ossuary combat](../art/ref/environment/ruins-review/assets/ossuary-well/combat/composite.png) |
-| Tidecaves and its stages | Teal crystal and Dust sources near the water and seams, plus an isolated warm lamp if placed. Rock shelves occlude the light and keep cast shadows on the floor. Keep pale armour edges and approved creature eyes readable across the ambient bands. | [Tidecaves baseline](planning/phases/evidence/P6_ART01_room_tidecaves_a.png) · [Tide-Eye stage geometry](../game/assets/art/backdrops/boss_tide_matriarch.png) |
+| Tidecaves and its stages | Teal crystal and Dust sources near the water and seams, plus an isolated warm lamp if placed. Rock shelves occlude the light and keep cast shadows on the floor. Keep pale armour edges and approved creature eyes readable across the ambient bands. | [Tidecaves baseline](planning/phases/evidence/P6_ART01_room_tidecaves_a.png) · [Tide-Eye stage geometry](../game/assets/art/phase65/environment/boss_tide_matriarch/combat/far_wall.png) |
 | Sanctuary and guild hall | Diffuse sky outdoors, warm hearth or lamps indoors. Tables, posts and counters cast from their feet. Avoid high contrast at player interaction labels or exits. | [Sanctuary baseline](planning/phases/evidence/P6_ART01_room_sanctuary_a.png) |
 | Title and loading | Title layers separate sky, Aeloria, cliffs and sea. Vial art uses the UI key light. The Luna Dust loading vial lies horizontally. Give the falling grains a clear vertical motion inside the glass and let the settled fill rise with loading progress. Show the fill immediately when progress finishes. Reduced motion keeps the fill readable with static grains. | [Title baseline](planning/phases/evidence/P6_ART07_title_screen.png) · [Loading baseline](planning/phases/evidence/P6_ART07_loading_ruins.png) |
 
@@ -480,7 +480,7 @@ Sources:
 - `art/src/environment/kits.px.js`: tile kits, overlays, props, light masks, fog and generated rooms.
 - `art/src/environment/backdrops.px.js`: combat backdrops.
 
-Game paths are `game/assets/art/environment/` and `game/assets/art/backdrops/`. Everything is drawn at neutral light, with light from the upper left.
+Exploration art lives under `game/assets/art/environment/`. The active combat stage paths are listed in §13.2. Runtime-lit environment assets use neutral form shading under D-53.
 
 ### 13.1 Tile kits
 
@@ -515,7 +515,7 @@ There are 11 stages of 640×272:
 
 Each stage has four layers: `far_wall`, `mid_props` and `floor_strip` behind the units, and `foreground_frame` in front.
 
-`BackdropStage` (`game/src/presentation/backdrop_stage.gd`) composes the layers. It applies the four light tones as an overlay using the arena's bands (bright, dim, dark, pitch); `set_light(value)` picks the band from the authoritative light.
+Gameplay and the tone preview share the stage art through `RuinsArt.make_combat_stage()`. Approved Ruins stages load from `game/assets/art/environment/`. Tidecaves stages load from `game/assets/art/phase65/environment/`. The three common Tidecaves arenas have standalone props with floor occluders derived from the prop alpha. `RankedArena.set_lighting()` applies dynamic light. See [Canto I arena renders](planning/phases/evidence/P65_ART04_ARENAS.png).
 
 ### 13.3 Spec §5.4 checklist (AC 1)
 

@@ -3,10 +3,13 @@ extends RefCounted
 ## Authored environment views. The server still supplies topology and encounters.
 
 const PATH := "res://assets/art/environment/ruins/"
+const TIDECAVE_ART := "res://assets/art/phase65/environment/"
+const HALL_BACKDROP := preload("res://scenes/ruins_hall_combat.tscn")
 const TILES := preload("res://assets/art/environment/ruins/ruins-tiles.png")
 const ROOM_SIZE := Vector2(288, 176)
 const MAP_LAYERS := ["background", "flagstones", "foreground"]
 const COMBAT_LAYERS := ["far_wall", "mid_props", "floor_strip", "foreground_frame"]
+const TIDECAVE_STAGES := ["tidecaves_tunnel", "tidecaves_pool", "tidecaves_grotto"]
 const TIDECAVE_BOSS_STAGES := ["boss_tide_matriarch", "boss_tidewarden_grotto"]
 const TIDECAVE_BOSS_GEOMETRY := {
 	"floor": Rect2(12, 86, 264, 30), "blocks": [],
@@ -72,7 +75,19 @@ static func combat_id(template: String, fighters: Array) -> String:
 			"canto1:moonwatch_beast": return "boss_moonwatch"
 			"canto1:tide_eye_matriarch": return "boss_tide_matriarch"
 			"canto1:tidewarden": return "boss_tidewarden_grotto"
-	return ARENA_BY_TEMPLATE.get(template.trim_prefix("canto1:"), "")
+	var name := template.trim_prefix("canto1:")
+	if name in TIDECAVE_STAGES:
+		return name
+	return ARENA_BY_TEMPLATE.get(name, "")
+
+
+static func make_combat_stage(id: String) -> Node2D:
+	if id == "ruins_hall":
+		return HALL_BACKDROP.instantiate()
+	if id in TIDECAVE_STAGES:
+		var scene := load(TIDECAVE_ART + id + "/combat/stage.tscn") as PackedScene
+		return scene.instantiate()
+	return make_layers(id, true)
 
 
 static func make_layers(id: String, combat: bool) -> Node2D:
@@ -81,7 +96,7 @@ static func make_layers(id: String, combat: bool) -> Node2D:
 	room.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	room.z_index = -1 if combat else 0
 	var mode := "combat" if combat else "map"
-	var directory := "res://assets/art/phase65/environment/" if id in TIDECAVE_BOSS_STAGES else PATH
+	var directory := TIDECAVE_ART if id in TIDECAVE_BOSS_STAGES else PATH
 	for layer: String in (COMBAT_LAYERS if combat else MAP_LAYERS):
 		var image := Sprite2D.new()
 		image.name = layer

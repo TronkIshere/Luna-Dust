@@ -34,6 +34,17 @@ func _run() -> void:
 			stage.set_tone(band)
 			tints[stage.modulate] = true
 		check(tints.size() == 4, "backdrop %s shows 4 distinct light tones" % id)
+	for id: String in RuinsArt.TIDECAVE_STAGES:
+		check(RuinsArt.combat_id("canto1:" + id, []) == id, "Tidecaves encounter routes to %s" % id)
+		check(RuinsArt.map_id(id, ["west", "east"]).is_empty(), "%s does not change exploration geometry" % id)
+		var arena := RuinsArt.make_combat_stage(id)
+		var casters := arena.get_node("mid_props").find_children("*", "LightOccluder2D")
+		check(casters.size() == 2, "%s contains two prop floor casters" % id)
+		for caster: LightOccluder2D in casters:
+			check(caster.occluder.polygon.size() == 4 and caster.occluder_light_mask == 1, "%s prop caster reaches the stage light" % id)
+		arena.free()
+	check(RuinsArt.combat_id("tidecaves_pool", [{"side": "enemy", "type_id": "canto1:tide_eye_matriarch"}]) == "boss_tide_matriarch",
+		"boss arena takes precedence over Tidecaves encounter rooms")
 	check(stage.show_backdrop("missing") == ERR_INVALID_PARAMETER, "an unknown backdrop is rejected")
 	check(stage.layers["foreground_frame"].z_index > 0, "the foreground frame draws over the units")
 	stage.set_light(30)

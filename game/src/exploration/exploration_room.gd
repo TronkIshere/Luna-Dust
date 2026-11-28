@@ -326,7 +326,15 @@ func combat_stage_id(fighters: Array) -> String:
 	if _painted_id == "prologue_ruin":
 		template = _painted_id
 	if SEEDED.supports(template):
-		template = "tidecaves_pool" if template.begins_with("canto1:tide") else "hall"
+		match template.trim_prefix("canto1:"):
+			"tide_mouth", "tide_channel", "tide_escape":
+				template = "tidecaves_tunnel"
+			"tide_basin", "tide_gauge", "tide_shelf":
+				template = "tidecaves_pool"
+			"tide_workshop", "tide_chamber", "tidewarden_seep":
+				template = "tidecaves_grotto"
+			_:
+				template = "hall"
 	return RuinsArt.combat_id(template, fighters)
 
 

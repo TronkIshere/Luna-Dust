@@ -8,7 +8,6 @@ const SLOT_WIDTH := 62
 const ROW_Y := 135
 const RUINS_ROW_OFFSET := 22.0
 const RUINS_COMBAT_SCALE := 1.2
-const HALL_BACKDROP := preload("res://scenes/ruins_hall_combat.tscn")
 const PARTY_FRAMES := preload("res://assets/slice/scout_combat.tres")
 const ENEMY_FRAMES := preload("res://assets/slice/foe_combat.tres")
 const THEME := preload("res://assets/ui/slice_theme.tres")
@@ -102,7 +101,7 @@ func set_ruins_stage(id: String) -> void:
 		_ruins_backdrop = null
 	_ruins_stage = id
 	if not id.is_empty():
-		_ruins_backdrop = HALL_BACKDROP.instantiate() if id == "ruins_hall" else RuinsArt.make_layers(id, true)
+		_ruins_backdrop = RuinsArt.make_combat_stage(id)
 		_ruins_backdrop.position.y = -10.0
 		add_child(_ruins_backdrop)
 	for entry: Dictionary in _entries.values():
