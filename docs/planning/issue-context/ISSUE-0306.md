@@ -115,7 +115,7 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 | # | Acceptance criterion (verbatim) | Verification method | Expected evidence | Pass condition |
 |---|---|---|---|---|
 | 1 | At least 5 people who have never played finish the prologue without help in 12–15 minutes (notes record hesitations) | Measurement against the stated threshold | Measurement output or report table with raw numbers and the method | Measured value meets the threshold exactly as worded |
-| 2 | At least 8 new players play Canto I through to its ending, with playtime recorded against C-10 | Document inspection by the reviewer | Link to the merged document section (path + heading) | The merged document contains exactly what the criterion states |
+| 2 | At least 8 new players play Canto I through to its ending, with playtime recorded against C-10's approximately 90-minute normal human first-playthrough target | Document inspection by the reviewer | Link to the merged document section (path + heading) | The merged document contains exactly what the criterion states |
 | 3 | Findings that miss the targets are raised with the owner before G2 (#126) | Reviewer verification | Evidence link in the issue (PR, run, document or comment) | The reviewer confirms the criterion holds exactly as worded |
 
 ## J. Test and validation strategy

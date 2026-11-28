@@ -65,7 +65,7 @@ flowchart LR
 
 ## 4. Phase 2 — Canto I production (5–8 months)
 
-**Goal: a polished, coherent ≈ 1-hour first release on a stable online foundation.** The scope is the D-37 envelope (owner, 2026-11-26; [CANTO_I_PRODUCTION_SPEC.md](CANTO_I_PRODUCTION_SPEC.md) §1).
+**Goal: a polished, coherent first release on a stable online foundation, targeting approximately 90 minutes for a normal human first playthrough.** The scope is the D-37 envelope (owner, 2026-11-26; [CANTO_I_PRODUCTION_SPEC.md](CANTO_I_PRODUCTION_SPEC.md) §1).
 
 | Canto I content (team-authored within WORLD_AND_CANTOS §5.3) | Canto I systems and tech |
 |---------------------------------------------------------------|--------------------------|
@@ -77,7 +77,7 @@ flowchart LR
 | The opening mystery and an ending hook | World Director foundation (LIVE_OPERATIONS §7) |
 | Music and ambience on the audio-state framework (GDD §10) | Telemetry (basic), accessibility v1, rate limits, audit log |
 
-**G2 (launch readiness):** one hour of content is complete start to finish. No duplicate-settlement or item-duplication bugs in chaos tests. Saves migrate across content-version bumps in testing. Closed-beta retention and feedback are acceptable to the team. Crash rate and server stability are within agreed thresholds.
+**G2 (launch readiness):** Canto I is complete start to finish and #306 provides accepted human playtime evidence against C-10's approximately 90-minute target. No duplicate-settlement or item-duplication bugs in chaos tests. Saves migrate across content-version bumps in testing. Closed-beta retention and feedback are acceptable to the team. Crash rate and server stability are within agreed thresholds.
 
 **Online play in Canto I:** shared walkable Sanctuary, direct barter and LD sales, and two-player campaign expeditions with shared and separate turn-based encounters. P5 proves the flow with two Godot clients. P6 integrates Canto I content and P7 verifies release readiness. See the [P5 checkpoint](planning/phases/P5_ONLINE_BACKEND_FOUNDATION.md#61-two-client-online-play).
 
@@ -109,7 +109,7 @@ Only after G3 = yes and **G4**: a legal review for target markets, an external s
 
 **If behind schedule, cut (first → last):** the Unreliable Interface beyond 1 effect · camping events · the mini-boss · the 4th class · set pieces beyond 3. *(Prototype order. Canto I uses the order below.)*
 
-**Canto I cut order (D-37, revised 2026-11-26 in #100).** Applied when an asset budget overrun exceeds 15 %, the #292 slice pass rate is below one half, or QA-02 finds the playtime far from ≈ 1 hour. Steps 1–6 stay inside the D-37 ranges. Steps 7–9 change the owner's envelope and need the owner's decision.
+**Canto I cut order (D-37, revised 2026-11-26 in #100).** Applied when an asset budget overrun exceeds 15 %, the #292 slice pass rate is below one half, or the Owner directs changes in response to #306 human pacing findings against the approximately 90-minute target. Steps 1–6 stay inside the D-37 ranges. Steps 7–9 change the owner's envelope and need the owner's decision.
 1. The Unreliable Interface beyond 1 effect, and camping events.
 2. Animation density: fewer drawn combat frames (key frames plus code in-betweens), paper-doll reuse, fewer recruit palette variants.
 3. Set pieces beyond 3 per region.

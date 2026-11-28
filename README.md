@@ -2,7 +2,7 @@
 
 A dark fantasy, turn-based tactical RPG in top-down pixel art. You lead a company of adventurers into ruins left by a lunar catastrophe. You manage their bodies, their minds and their gear, and decide when to push deeper and when to get out. Death is permanent. Lost gear can be destroyed forever. **Luna Dust** is both the substance at the heart of the world and its currency.
 
-The game releases in narrative chapters called **Cantos**. **Canto I** is the first public release, at about one hour of authored play. A **World Director** lets the team evolve the live world between Cantos.
+The game releases in narrative chapters called **Cantos**. **Canto I** is the first public release, with a target of approximately 90 minutes for a normal human first playthrough. A **World Director** lets the team evolve the live world between Cantos.
 
 > **Status:** The Godot client and authoritative Java backend are implemented and Canto I is in development. The Solana integration has a tested simulation with chain features disabled by default. See [phase status](docs/planning/PHASE_STATUS.md) for release and validation evidence.
 

@@ -30,7 +30,7 @@ ADR-03 format and projection were approved on 2026-11-23. The [contract v0](../c
 | C-7 | Dark fantasy, turn-based tactical RPG, dungeon exploration, psychological stress and tension |
 | C-8 | A player-driven economy, aimed at the Solana ecosystem: players trade gear for LD and other in-game currencies on an in-game marketplace first, with a Solana bridge for items later. Blockchain work stays on devnet (approved for P9) with no real money, mainnet, token launch or valued NFT trading until G3/G4. Updated 2026-11-25 ([approval](https://github.com/TronkIshere/Luna-Dust/issues/135#issuecomment-7167381477)). |
 | C-9 | The game must be enjoyable without cryptocurrency speculation: fun first, earning optional. Clarified 2026-11-25 ([approval](https://github.com/TronkIshere/Luna-Dust/issues/135#issuecomment-7167381477)). |
-| C-10 | Episodic releases as **Cantos**. Canto I ≈ 1 hour (an initial estimate). Number of Cantos not fixed. |
+| C-10 | Episodic releases as **Cantos**. Canto I targets approximately 90 minutes for a normal human first playthrough, measured at #306 before G2. Number of Cantos remains open. [Delegated Owner revision, 2026-11-28 ICT](https://github.com/TronkIshere/Luna-Dust/issues/116#issuecomment-7233653777). |
 | C-11 | A **World Director** live-operations concept. The team controls canon. |
 | C-12 | The owner holds canon and creative sign-off. Claude produces final art and animation with dedicated tools and drafts story text from the owner's Canon Bible for owner approval. The music and sound producer is chosen in [#301](https://github.com/TronkIshere/Luna-Dust/issues/301). Revised 2026-11-26 by D-45 (Project Owner, [approval](https://github.com/TronkIshere/Luna-Dust/issues/285#issuecomment-7170868358)). |
 | C-13 | **The backend is Java.** Java also runs the authoritative rules and previews under ADR-01. ADR-08 selects Spring Boot, Maven and Java 25 LTS (2026-11-25). |
@@ -216,7 +216,7 @@ Art is the critical path. At an assumed ≈ 75 pieces a week after the style sli
 | PA-1 | Canto I is online-only with an account | Confirmed by OQ-40 on 2026-11-25 ([approval](https://github.com/TronkIshere/Luna-Dust/issues/89#issuecomment-7160422421)) |
 | ~~PA-2~~ | ~~Client, Rules Engine, and server share .NET/C#~~ | **Withdrawn** (C-13). ADR-01 selects Java rules and a thin Godot client. |
 | PA-3 | ~~A team of 4–6 FTE (at least 1 Godot dev, at least 1 Java dev, 1–2 artists, designer/writer, part-time audio and production)~~ **Replaced** (Project Owner, D7 and OQ-32, 2026-11-21): **3 people**. Anyone works on any area; there is no fixed role ownership. Availability is flexible and urgency-driven, with no fixed hours. Experience is not yet confirmed. The Project Owner holds every decision role, separately from task execution. Planning model: [PHASE_BREAKDOWN §8](planning/PHASE_BREAKDOWN.md#8-timeline-assumptions-unverified-not-a-commitment). | OQ-32 (resolved), §3.1 |
-| PA-4 | The Canto I envelope fits ≈ 1 hour and 16–24 weeks of production | D-37 (re-measured at #115 `P6-QA-02`) |
+| PA-4 | The Canto I envelope targets approximately 90 minutes of normal human first play and 16–24 weeks of production | D-37 envelope, revised C-10 playtime. #306 measures first play before G2. |
 | PA-5 | Godot desktop builds meet the PC-first target | E-06 / P1 |
 
 ## 5. Deferred [C] (documented possibilities, not requirements)

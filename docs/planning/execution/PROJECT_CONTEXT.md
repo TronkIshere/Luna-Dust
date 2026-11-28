@@ -8,7 +8,7 @@
 - **Luna Dust** is a dark-fantasy, turn-based tactical RPG in top-down pixel art.
 - The player leads a company of adventurers into ruins left by a lunar catastrophe.
 - **Death is permanent. Lost gear can be destroyed forever (burned).** Luna Dust is both the world's substance and its single currency.
-- Releases come as narrative chapters called **Cantos**. Canto I is about one hour of authored play.
+- Releases come as narrative chapters called **Cantos**. Canto I targets approximately 90 minutes for a normal human first playthrough.
 - A **World Director** lets the team evolve the live world between Cantos.
 
 Sources: [README.md](../../../README.md) (glossary), [GAME_VISION.md](../../GAME_VISION.md), [GAME_DESIGN_DOCUMENT.md](../../GAME_DESIGN_DOCUMENT.md).
@@ -26,7 +26,7 @@ Sources: [README.md](../../../README.md) (glossary), [GAME_VISION.md](../../GAME
 | C-7 | Dark fantasy, turn-based tactics, dungeon exploration, psychological stress. |
 | C-8 | A player-driven economy aimed at the Solana ecosystem: in-game gear marketplace first, Solana item bridge later. **Blockchain work stays on devnet (approved for P9) with no real value until G3/G4.** |
 | C-9 | The game must be enjoyable without cryptocurrency speculation: fun first, earning optional. |
-| C-10 | Episodic Cantos. Canto I ≈ 1 hour (estimate). |
+| C-10 | Episodic Cantos. Canto I targets approximately 90 minutes for a normal human first playthrough. #306 measures actual pacing. |
 | C-11 | World Director live operations. The team controls canon. |
 | C-12 | The team authors story, characters, dialogue, music, final art and detailed worldbuilding. |
 | C-13 | **The backend is Java.** The framework (ADR-08) and the rules execution boundary (ADR-01) are not decided. |
