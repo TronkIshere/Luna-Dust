@@ -196,8 +196,8 @@ Synchronised from the GitHub issue:
 - **Status:** IN PROGRESS
 - **Started:** 2026-11-28
 - **Branch:** `codex/330-environment-review`
-- **PR:** See GitHub's linked pull requests for the arena and frontend batch.
-- **Last verified commit:** See the review branch.
+- **PR:** [#386](https://github.com/TronkIshere/Luna-Dust/pull/386), draft for the arena and frontend batch.
+- **Last verified commit:** [8e70ad5](https://github.com/TronkIshere/Luna-Dust/commit/8e70ad569e95a8ee441b7cff23c349a742460f80).
 - **Merged commit:** Pending.
 - **Work completed:** Tunnel, pool and grotto have gameplay arenas with four layers and prop floor casters. Tidecaves templates including seeded chambers select the corresponding stage. The stage gallery now uses the same 11 stages as gameplay, including the eight previously approved stages. Retired 55 superseded Phase 6 combat images. Replaced the five title background layers and the Ruins, Tidecaves and Sanctuary loading illustrations.
 - **Files changed:** Runtime arenas and routing, environment and expedition contract tests, `art/assets.json`, `tools/art/build_environment_330.py`, [art bible §13](../../ART_BIBLE.md#13-environment-art), three generation records and three Godot capture sheets.
