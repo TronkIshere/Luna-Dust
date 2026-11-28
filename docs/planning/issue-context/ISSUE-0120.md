@@ -161,19 +161,19 @@ Synchronised from the GitHub issue:
 - **Status:** IN REVIEW
 - **Started:** 2026-11-28 ICT
 - **Branch:** `feature/120-p7-qa-04`
-- **PR:** —
+- **PR:** [#385](https://github.com/TronkIshere/Luna-Dust/pull/385)
 - **Last verified commit:** Measured backend 768d1dc. Branch base eb7b4f9 after character art handoff.
 - **Merged commit:** —
 - **Work completed:** Kept four isolated developer accounts across staging restarts. Ran the existing trade, co-op and bounty fixtures, Sanctuary rest, and four lanes of 250 hosted settle-and-retry sessions.
 - **Files changed:** [Ledger report](../phases/evidence/P7_LEDGER_SANITY.md) and [labelled session dataset](../phases/evidence/P7_120_ECONOMY_SESSIONS.csv).
 - **Tests run and results:** 1,000 client receipts matched PostgreSQL; 40 duplicate retries matched originals. Zero ledger discrepancies, duplicate ownership effects, bounty pairs or burn rows.
-- **AC status:** Evidence for AC1, AC2 and AC4 is present. AC3 per-session net supply is reported and awaits the economy owner.
+- **AC status:** All four criteria have linked evidence in the [ledger report](../phases/evidence/P7_LEDGER_SANITY.md). The [delegated AC3 decision](https://github.com/TronkIshere/Luna-Dust/pull/385#issuecomment-7236870306) accepts the net-supply assessment of the measured dataset.
 - **Final interfaces and contracts:** Existing backend, economy settings, wire contracts and scripts apply.
-- **Known limitations / remaining work:** Hosted solo simulation used its supported short route. The observed Canto I co-op fixture ended in a reconciled wipe. Reuse accepted P6 extraction evidence.
-- **Blockers:** Economy-owner sign-off on measured net supply for AC3.
-- **Decisions made during execution:** [A01–A08 approval](https://github.com/TronkIshere/Luna-Dust/issues/118#issuecomment-7235501323)
+- **Known limitations / remaining work:** The 1,000 hosted solo sessions ended in early retreat and the Canto I co-op observations ended in reconciled wipes. Long-term balance, affordability, anti-farming readiness and a successful full Canto I co-op extraction remain outside the AC3 disposition.
+- **Blockers:** Final-head validation and A02 merge checklist pending.
+- **Decisions made during execution:** [A01–A08 approval](https://github.com/TronkIshere/Luna-Dust/issues/118#issuecomment-7235501323) and [delegated AC3 acceptance](https://github.com/TronkIshere/Luna-Dust/pull/385#issuecomment-7236870306). Per-session results and economy settings are preserved.
 - **Downstream implications:** Private #125 requires accepted #120 and #332. Developer and synthetic data remain separate from #306 human evidence.
-- **Next exact action:** Obtain the economy-owner result review, record A02 review on the final head, merge and validate master. Then wait for #332.
+- **Next exact action:** Validate the final head, record the exact-head A02 review and checklist, squash-merge and verify master. Then close #120, notify #125 and check #332.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0116.md; the documents in §C
 
 ### Upstream change notices

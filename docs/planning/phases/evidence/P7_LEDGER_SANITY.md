@@ -33,9 +33,15 @@ PostgreSQL reported **zero reconciliation discrepancies**, **zero negative playe
 
 The [session dataset](P7_120_ECONOMY_SESSIONS.csv) contains 1,000 short simulation receipts and nine labelled developer or setup observations. The short batch took 5.841 seconds in the isolated stage. These records support ledger reconciliation and subsequent synthetic experiments. Independent human new-player evidence remains with #306.
 
+### Delegated AC3 acceptance
+
+Trọng's delegation, as relayed by the project operator, authorized the AI-assisted assessment of the measured net LD for this issue. The assessment accepted AC3 on 2026-11-28 ICT for the dataset at commit `8a8d970120d1df503d58b70aa99dd305ecbf380e`. The recorded decision covers 1,000 short sessions, 40 matching settlement retries, zero ledger reconciliation discrepancies and +18 spendable LD from developer gameplay and bounty outcomes. The +5 LD setup credit is reported separately. The bounty payout released 4 LD from the restricted reserve into spendable balances. [Delegated economy decision](https://github.com/TronkIshere/Luna-Dust/pull/385#issuecomment-7236870306).
+
+The assessment covers the tested P7 scope. Long-term balance, affordability, anti-farming readiness and successful full Canto I co-op extraction remain separate questions. All 1,000 short sessions ended in early retreat, and the two Canto I co-op observations ended in losses. The decision preserves the existing reward values, bounty limits, Sanctuary costs and economy contracts.
+
 | AC | Evidence status |
 |---|---|
 | Separate sales, bounty, rewards and sinks. Verify limits and duplicate prevention. | Measured in the paired fixtures, PostgreSQL and unchanged focused tests. |
 | Zero discrepancies after at least 1,000 simulated sessions. | Measured. |
-| Report net supply per session and obtain economy-owner review. | Per-session values and totals are available. **Economy-owner sign-off pending.** |
+| Report net supply per session and obtain economy-owner review. | Accepted for the measured P7 dataset under the [delegated AC3 decision](https://github.com/TronkIshere/Luna-Dust/pull/385#issuecomment-7236870306). |
 | Attach the plan, execution and evidence. | Plan, report and session dataset attached. |
