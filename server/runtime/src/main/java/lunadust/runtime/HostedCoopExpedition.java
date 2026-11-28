@@ -110,7 +110,7 @@ public final class HostedCoopExpedition {
     private static Player prepare(String id, Company company, String scenario, String difficulty, int seed, WorldModifier modifier)
             throws IOException, LocalSettlement.Refused {
         var sessions = company.authority().cooperativeSessions();
-        var run = sessions.prepareCoop(id, company.roster(), scenario, difficulty, seed, modifier);
+        var run = sessions.prepareCoop(id, company.roster(), scenario, difficulty, seed, modifier, company.authority().cooperativeCanto());
         var roster = new CoopPartyRules.Company(company.account(), run.party.units().stream()
                 .map(unit -> new CoopPartyRules.Member(unit.id(), unit.size())).toList());
         return new Player(roster, sessions, run);

@@ -15,21 +15,27 @@ import lunadust.wire.WireContract;
 public final class HostedAuthority {
 
     /** Content and contract loaded once and shared by every player's authority. */
-    public record Content(ExpeditionContent expedition, RankedEncounterContent ranked, WireContract wire, Path modifier) {
+    public record Content(ExpeditionContent expedition, RankedEncounterContent ranked, WireContract wire, Path modifier, CantoExpeditions cooperativeCanto) {
+        public List<String> cooperativeRoutes() {
+            return cooperativeCanto == null ? List.of("expedition") : CantoExpeditions.ROUTES;
+        }
+
         public static Content load(Path root) throws IOException {
             RankedEncounterContent ranked = RankedEncounterContent.load(root);
             return new Content(ExpeditionContent.load(root, ranked), ranked,
-                    new WireContract(root.resolve("contracts/v2/schema.json")), root.resolve("content/v1/modifier.json"));  // repository layout, as the service ships it
+                    new WireContract(root.resolve("contracts/v2/schema.json")), root.resolve("content/v1/modifier.json"), CantoExpeditions.load(root, 4));  // repository layout, as the service ships it
         }
     }
 
     private final ExpeditionSessions sessions;
     private final LocalSettlement settlement;
     private final IntSupplier seeds;
+    private CantoExpeditions cooperativeCanto;
     private WorldModifier worldModifier;  // the World Director activation for this reply; null = the pack's modifier file
 
     public HostedAuthority(Content content, IntSupplier seeds) {
         this.seeds = seeds;
+        cooperativeCanto = content.cooperativeCanto();
         RankedSessions ranked = new RankedSessions(content.ranked(), content.wire(), seeds, trace -> { });
         settlement = new LocalSettlement(null);
         sessions = new ExpeditionSessions(content.expedition(), ranked, content.wire(),
@@ -40,6 +46,8 @@ public final class HostedAuthority {
     public boolean hasActiveRun() {
         return sessions.hasActiveRun();
     }
+
+    CantoExpeditions cooperativeCanto() { return cooperativeCanto; }
 
     ExpeditionSessions cooperativeSessions() { return sessions; }
 
@@ -89,6 +97,7 @@ public final class HostedAuthority {
 
     /** Moves the company to another content version between expeditions. Fails while an expedition is active. */
     public void use(Content next) {
+        cooperativeCanto = next.cooperativeCanto();
         sessions.use(next.expedition(), new RankedSessions(next.ranked(), next.wire(), seeds, trace -> { }));
     }
 

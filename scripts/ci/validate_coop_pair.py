@@ -39,11 +39,32 @@ def reconcile(loop, traces):
             'dust_awarded': int(payouts), 'ledger_discrepancies': int(discrepancies)}
 
 
+def canto_v4(loop, package, output, record):
+    report = {}
+    for boss in ('root_mother', 'moonwatch_beast', 'tide_eye_matriarch', 'tidewarden'):
+        folder = output / boss
+        folder.mkdir()
+        traces = play(loop, package, folder, record, mode='coop', scenario=f'canto1:{boss}')
+        host, guest = traces['host'], traces['guest']
+        expected = ['embarked', 'v4-joint-boss', 'v4-objective', 'v4-extracted']
+        assert [row['step'] for row in host] == [row['step'] for row in guest] == expected
+        assert host[0]['expedition'] == guest[0]['expedition'] and host[0]['expedition']
+        assert host[1]['encounter'] == guest[1]['encounter'] and host[1]['encounter']
+        assert host[-1]['settlement']['ending'] == guest[-1]['settlement']['ending'] == 'full_extraction'
+        expedition = int(host[0]['expedition'])
+        settled = loop.sql(f'SELECT count(*) FROM coop_company_settlements WHERE expedition_id = {expedition}')
+        assert settled == '2'
+        report[boss] = traces
+        print(f'PASS hosted V4 {boss}: both clients reached the objective and extracted')
+    return report
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('package', type=Path)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--record', action='store_true')
+    parser.add_argument('--canto-v4', action='store_true', help='Verify the four Canto I routes instead of the generic co-op fixture')
     args = parser.parse_args()
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=False)
@@ -68,9 +89,13 @@ def main():
                 time.sleep(1)
         else:
             raise RuntimeError('Isolated co-op staging did not start')
-        report = reconcile(loop, play(loop, args.package.resolve(), output, args.record, mode='coop'))
+        package = args.package.resolve()
+        if args.canto_v4:
+            report = canto_v4(loop, package, output, args.record)
+        else:
+            report = reconcile(loop, play(loop, package, output, args.record, mode='coop'))
+            print('PASS two packaged clients: joint, separate, later joint and two reconciled settlements')
         (output / 'summary.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
-        print('PASS two packaged clients: joint, separate, later joint and two reconciled settlements')
     finally:
         subprocess.run(loop.COMPOSE + ['down', '-v'], check=True)
 

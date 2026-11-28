@@ -10,6 +10,13 @@ const OPENING_BEATS := [
 	"Đi tới mỏm nhìn biển phía nam.",
 	"Cổng đã mở. Theo lối đá phía đông sang sân phế tích.",
 ]
+const CONTRACTS := [
+	["canto1:root_mother", ["canto1:dlg_first_morning", "canto1:dlg_ruins_entry", "canto1:dlg_lamp_keepers"]],
+	["canto1:moonwatch_beast", ["canto1:dlg_moonwatch_temple"]],
+	["canto1:tide_eye_matriarch", ["canto1:dlg_julian_inn", "canto1:dlg_alice_chapel", "canto1:dlg_town_talk",
+		"canto1:dlg_tidecaves_entry", "canto1:dlg_tidecaves_deep"]],
+	["canto1:tidewarden", ["canto1:dlg_grotto_approach"]],
+]
 const STORY_FONT := preload("res://assets/fonts/body_12.tres")
 const SPEED := 100.0
 const INTERACT_RANGE := 34.0
@@ -36,6 +43,8 @@ var dialogues := {}
 var pickups := {}
 var collected := {}
 var inventory := {}
+var active_play: Node2D
+var contract_index := 0
 var guild_name := ""
 var message_panel: PanelContainer
 var message_text: Label
@@ -101,7 +110,7 @@ func _physics_process(delta: float) -> void:
 		_show_zone(destination.trim_prefix("canto1:"), door["entry"])
 	elif campaign and destination == "expedition":
 		story_busy = true
-		LoadingScreen.change_scene(get_tree(), "res://scenes/expedition.tscn", "sanctuary")
+		_start_contract.call_deferred()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -228,6 +237,73 @@ func _collect(target: String) -> void:
 			_grant([item["item"]])
 			var label := "canto1:item." + (item["item"] as String).trim_prefix("canto1:") + ".name"
 			caption.text += "\n" + tr(label)
+
+
+func _start_contract() -> void:
+	if contract_index >= CONTRACTS.size():
+		await _message("Canto I · " + guild_name)
+		story_busy = false
+		return
+	var row: Array = CONTRACTS[contract_index]
+	for id: String in row[1]:
+		await _dialogue(id)
+	var result := await _play(row[0])
+	if result.get("ending") == "full_extraction":
+		contract_index += 1
+		match contract_index:
+			1: await _dialogue("canto1:dlg_merchant_settle")
+			2:
+				opening.flags["FLAG_MOONWATCH_DOWN"] = true
+				await _dialogue("canto1:dlg_moonwatch_after")
+			4:
+				opening.flags["FLAG_TIDEWARDEN_DOWN"] = true
+				await _aftermath()
+				await _dialogue("canto1:dlg_epilogue")
+	avatar.position = map.anchor_position("hunt_gate")
+	_follow_avatar()
+	_update_story_map()
+	story_busy = false
+
+
+func _aftermath() -> void:
+	var grotto := RuinsArt.make_layers("boss_tidewarden_grotto", false)
+	grotto.scale *= 2.0
+	grotto.position = camera.position - Vector2(288, 176)
+	var dust := preload("res://src/exploration/rising_dust.gd").new()
+	dust.position = Vector2(140, 90) / grotto.scale * 2.0
+	dust.set("settled", true)
+	grotto.add_child(dust)
+	map.hide()
+	avatar.hide()
+	caption.hide()
+	add_child(grotto)
+	await _dialogue("canto1:dlg_ending")
+	await _dialogue("canto1:dlg_hook")
+	grotto.queue_free()
+	map.show()
+	avatar.show()
+	caption.show()
+
+
+func _play(contract: String) -> Dictionary:
+	var scene := load("res://scenes/expedition.tscn") as PackedScene
+	active_play = scene.instantiate()
+	active_play.set("campaign_contract", contract)
+	camera.enabled = false
+	map.hide()
+	avatar.hide()
+	$HUD.hide()
+	add_child(active_play)
+	var result: Dictionary = await Signal(active_play, "campaign_returned")
+	remove_child(active_play)
+	active_play.queue_free()
+	active_play = null
+	map.show()
+	avatar.show()
+	$HUD.show()
+	camera.enabled = true
+	camera.make_current()
+	return result
 
 
 func _build_story_panel() -> void:
@@ -432,7 +508,7 @@ func _caption() -> void:
 		elif map.data["zone"] == "Z5" and not opening.flags.has("FLAG_GUILD_NAMED"):
 			instruction += " · E"
 		elif map.data["zone"] == "Z4" and not guild_name.is_empty():
-			instruction += " · " + guild_name
+			instruction += " · " + guild_name + "  %d/4" % contract_index
 	if campaign and not GameSettings.value("hints"):
 		instruction = ""
 	caption.text = "%s · %s\n%s" % [

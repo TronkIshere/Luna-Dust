@@ -315,6 +315,8 @@ public class Expeditions {
                 AND deadline_at > clock_timestamp())""").params(account, account).query(Boolean.class).single();
     }
 
+    public List<String> cooperativeRoutes() { return contentFor(activeVersion()).cooperativeRoutes(); }
+
     public int cooperativeVersion() { return activeVersion(); }
 
     public Object cooperativeModifier() { return world.activeModifier(REGION); }

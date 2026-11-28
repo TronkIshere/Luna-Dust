@@ -352,6 +352,8 @@ Synchronised from the GitHub issue:
 
 ### Upstream change notices
 
+- 2026-11-28 · #291 / [PR #375](https://github.com/TronkIshere/Luna-Dust/pull/375) supplies the optional signed V4 room_seed in the V2 expedition projection and the authenticated Sanctuary route list. Client and Java consumers use the scoped §8 approval. #113 consumes these after #291 is accepted and verified on master. [Delegated Owner approval](https://github.com/TronkIshere/Luna-Dust/pull/375#issuecomment-7231820999).
+
 - 2026-11-27, [#308](ISSUE-0308.md) adds participant-only Sanctuary trades at `/sanctuary/trades/v1`. At integration, verify that both clients confirm the same revision, each receives the correct inventory and balance, and a sale reconciles to a single balanced ledger transaction. [Two-client evidence](../phases/evidence/P6_BE02_TRADE.md).
 - 2026-11-27, [#309](ISSUE-0309.md) adds `/coop/v1` for a shared expedition with a pinned layout and participant-specific deadlines, actions and settlement. Reuse the [two-client joint/split/regroup evidence](../phases/evidence/P6_BE03_COOP.md) in the integrated walkthrough.
 
