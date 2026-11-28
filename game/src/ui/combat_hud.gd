@@ -671,8 +671,8 @@ func _present_decision_readout(view: Dictionary) -> void:
 			expression = 2
 		elif _decision_stress_tier > 0:
 			expression = 1
-		var portrait_id := str(fighter.get("portrait_id", RankedArena.character_id(fighter["id"])))
-		_decision_portrait.texture = CharacterArt.decision_portrait(portrait_id, expression)
+		var unit_id := RankedArena.character_id(fighter["id"])
+		_decision_portrait.texture = CharacterArt.decision_portrait(unit_id, expression, str(fighter.get("portrait_id", "")))
 		_decision_portrait.visible = _decision_portrait.texture != null
 		var name_text := str(fighter.get("display_name", _name(fighter["id"])))
 		var readout := "%s\n%s %d" % [name_text, tr(StressPresentation.TIERS[_decision_stress_tier]), stress]

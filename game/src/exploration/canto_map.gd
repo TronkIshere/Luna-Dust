@@ -8,6 +8,7 @@ const TERRAIN := preload("res://src/exploration/canto_terrain.gd")
 const PACK := "cantos/canto_01/"
 const RISING_DUST := preload("res://src/exploration/rising_dust.gd")
 const MMO_ART := "res://assets/art/environment/canto_mmo/"
+const NPC_ART := "res://assets/art/characters/canto_npcs/"
 const FEET := [Vector2.ZERO, Vector2(-6, 0), Vector2(6, 0), Vector2(0, -4), Vector2(0, 4)]
 const MODULES := "res://assets/art/environment/canto_modules/"
 const MATERIALS := {"Z0": "slate", "Z1a": "flagstone", "Z1b": "flagstone",
@@ -190,11 +191,43 @@ func nearby_service(at: Vector2) -> String:
 	var distance := 55.0
 	var service := ""
 	for entry: Dictionary in data.get("npcs", []):
-		var near := at.distance_to(Vector2(_cell(entry["at"])))
-		if near < distance and entry.has("service"):
+		if not entry.has("service"):
+			continue
+		var near := at.distance_to(_npc_position(entry))
+		if near < distance:
 			service = entry["service"]
 			distance = near
 	return service
+
+
+func _npc_position(entry: Dictionary) -> Vector2:
+	if entry.has("anchor"):
+		return center(_cell(data["anchors"][entry["anchor"]]))
+	return Vector2(_cell(entry["at"]))
+
+
+## Plays a scripted NPC move only along ground the map already allows actors to stand on.
+func walk_npc(id: String, destination: Vector2, speed: float) -> Tween:
+	var actor := _landmarks.get_node_or_null(id) as AnimatedSprite2D
+	if actor == null or not destination.is_finite() or not is_finite(speed) or speed <= 0.0:
+		return null
+	var motion := destination - actor.position
+	if motion.is_zero_approx() or String(actor.animation).begins_with("walk_") and actor.is_playing():
+		return null
+	var clip := CharacterArt.walk_clip(motion, actor.sprite_frames)
+	if not actor.sprite_frames.has_animation(clip):
+		return null
+	var distance := motion.length()
+	var samples := ceili(distance / 4.0)
+	for step in range(1, samples + 1):
+		var at := actor.position.lerp(destination, float(step) / samples)
+		if not can_stand(at) or not exit_at(at).is_empty():
+			return null
+	actor.play(clip)
+	var travel := create_tween()
+	travel.tween_property(actor, "position", destination, distance / speed)
+	travel.tween_callback(actor.play.bind(&"idle"))
+	return travel
 
 
 ## The named areas (trigger regions such as "court" or "hunt_boundary") that contain this position.
@@ -369,10 +402,14 @@ func _place_landmarks() -> void:
 	_flames.clear()
 	for row: Dictionary in data.get("npcs", []):
 		var id: String = row.get("skin", row["id"].trim_prefix("canto1:"))
-		var frames := PlaceholderArt.character_map_frames(id)
+		var path := NPC_ART + id + ".tres"
+		var frames := load(path) as SpriteFrames if ResourceLoader.exists(path, "SpriteFrames") else null
+		var authored := frames != null
 		var idle := &"idle"
-		var still := _mmo_texture(id)
-		if still != null:
+		if not authored:
+			var still := _mmo_texture(id)
+			if still == null:
+				continue
 			idle = &"default"
 			frames = SpriteFrames.new()
 			frames.set_animation_speed(idle, 2.0)
@@ -380,15 +417,14 @@ func _place_landmarks() -> void:
 			var gesture := _mmo_texture(id + "_idle")
 			if gesture != null:
 				frames.add_frame(idle, gesture, 1.0)
-		elif frames != null:
-			still = frames.get_frame_texture(idle, 0)
-		else:
-			continue
 		var npc := AnimatedSprite2D.new()
 		npc.name = id
 		npc.sprite_frames = frames
-		npc.position = Vector2(_cell(row["at"]))
-		CharacterArt.place_sprite(npc, still, CharacterArt.map_extent(), 0)
+		npc.position = _npc_position(row)
+		var texture := frames.get_frame_texture(idle, 0)
+		# The registered canvas has two art pixels per world pixel, including shorter bodies.
+		var extent := CharacterArt.silhouette_extent(texture) * 0.5 if authored else CharacterArt.map_extent()
+		CharacterArt.place_sprite(npc, texture, extent, 0)
 		if row.has("service"):
 			var title := Label.new()
 			var key := "ui.shared.npc." + id

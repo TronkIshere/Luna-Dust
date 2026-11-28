@@ -2,176 +2,6 @@
  "format": "art-manifest-v2",
  "note": "Built by python tools/art/build.py; validated by scripts/ci/validate_art.py",
  "assets": [
-  {"path": "game/assets/art/phase65/loading/vial_under.png", "batch": "vial", "kind": "world_sprite", "cell": [84, 34], "frames": 1},
-  {"path": "game/assets/art/phase65/controls/button.png", "kind": "world_sprite", "cell": [32, 16], "frames": 5, "batch": "ui_kit"},
-  {"path": "game/assets/art/phase65/controls/panel.png", "kind": "world_sprite", "cell": [24, 24], "frames": 5, "batch": "ui_kit"},
-  {"path": "game/assets/art/phase65/controls/tab.png", "kind": "world_sprite", "cell": [32, 14], "frames": 5, "batch": "ui_kit"},
-  {"path": "game/assets/art/phase65/controls/tooltip.png", "kind": "world_sprite", "cell": [16, 16], "frames": 5, "batch": "ui_kit"},
-  {"path": "game/assets/art/phase65/controls/slider_track.png", "kind": "world_sprite", "cell": [16, 6], "frames": 5, "batch": "ui_kit"},
-  {"path": "game/assets/art/phase65/controls/slider_fill.png", "kind": "world_sprite", "cell": [16, 6], "frames": 5, "batch": "ui_kit"},
-  {"path": "game/assets/art/phase65/controls/slider_grabber.png", "kind": "world_sprite", "cell": [8, 12], "frames": 5, "batch": "ui_kit"},
-  {"path": "game/assets/art/phase65/controls/selector_left.png", "kind": "world_sprite", "cell": [8, 12], "frames": 5, "batch": "ui_kit"},
-  {"path": "game/assets/art/phase65/controls/selector_right.png", "kind": "world_sprite", "cell": [8, 12], "frames": 5, "batch": "ui_kit"},
-  {"path": "game/assets/art/phase65/controls/focus_frame.png", "kind": "world_sprite", "cell": [16, 16], "frames": 5, "batch": "ui_kit"},
-  {"path": "game/assets/art/phase65/controls/dialog.png", "kind": "world_sprite", "cell": [32, 32], "frames": 5, "batch": "ui_kit"},
-  {"path": "game/assets/art/phase65/controls/list_row.png", "kind": "world_sprite", "cell": [32, 14], "frames": 5, "batch": "ui_kit"},
-  {"path": "game/assets/art/phase65/controls/toggle_off.png", "kind": "world_sprite", "cell": [12, 12], "frames": 5, "batch": "ui_kit"},
-  {"path": "game/assets/art/phase65/controls/toggle_on.png", "kind": "world_sprite", "cell": [12, 12], "frames": 5, "batch": "ui_kit"},
-  {"path": "game/assets/art/phase65/controls/cursor.png", "kind": "world_sprite", "cell": [12, 12], "frames": 5, "batch": "ui_kit"},
-  {"path": "game/assets/art/phase65/title/plate.png", "kind": "detail", "cell": [1280, 720], "frames": 1, "batch": "title"},
-  {"path": "game/assets/art/phase65/title/sea.png", "kind": "detail", "cell": [1280, 280], "frames": 4, "batch": "title"},
-  {"path": "game/assets/art/phase65/title/emblem.png", "kind": "detail", "cell": [160, 160], "frames": 1, "batch": "title"},
-  {"path": "game/assets/art/phase65/title/wordmark.png", "kind": "detail", "cell": [360, 112], "frames": 1, "batch": "title"},
-  {"path": "game/assets/art/phase65/title/shards.png", "kind": "detail", "cell": [1000, 245], "frames": 1, "batch": "title"},
-  {"path": "game/assets/art/phase65/title/glow.png", "kind": "detail", "cell": [200, 180], "frames": 1, "batch": "title"},
-  {"path": "game/assets/art/phase65/title/logo_dust.png", "kind": "detail", "cell": [240, 120], "frames": 1, "batch": "title"},
-  {"path": "game/assets/art/phase65/title/particles.png", "kind": "detail", "cell": [6, 6], "frames": 4, "batch": "title"},
-  {"path": "game/assets/art/phase65/title/icon.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "title"},
-  {"path": "game/assets/art/phase65/loading/ruins.png", "kind": "detail", "cell": [1280, 576], "frames": 1, "batch": "loading_plates"},
-  {"path": "game/assets/art/phase65/loading/tidecaves.png", "kind": "detail", "cell": [1280, 576], "frames": 1, "batch": "loading_plates"},
-  {"path": "game/assets/art/phase65/loading/sanctuary.png", "kind": "detail", "cell": [1280, 576], "frames": 1, "batch": "loading_plates"},
-  {"path": "game/assets/art/phase65/loading/vial_glass.png", "kind": "detail", "cell": [84, 34], "frames": 1, "batch": "vial"},
-  {"path": "game/assets/art/phase65/loading/vial_mask.png", "kind": "detail", "cell": [84, 34], "frames": 1, "batch": "vial"},
-  {"path": "game/assets/art/phase65/skills/individual/knight_strike.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
-  {"path": "game/assets/art/phase65/skills/individual/knight_interpose.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
-  {"path": "game/assets/art/phase65/skills/individual/knight_bash.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
-  {"path": "game/assets/art/phase65/skills/individual/knight_rally.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
-  {"path": "game/assets/art/phase65/skills/individual/knight_brace.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
-  {"path": "game/assets/art/phase65/skills/individual/knight_oathblade.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
-  {"path": "game/assets/art/phase65/skills/individual/rogue_shiv.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
-  {"path": "game/assets/art/phase65/skills/individual/rogue_backstab.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
-  {"path": "game/assets/art/phase65/skills/individual/rogue_throw.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
-  {"path": "game/assets/art/phase65/skills/individual/rogue_fan.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
-  {"path": "game/assets/art/phase65/skills/individual/rogue_smoke_step.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
-  {"path": "game/assets/art/phase65/skills/individual/rogue_mark.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
-  {"path": "game/assets/art/phase65/skills/individual/barber_bonesaw.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
-  {"path": "game/assets/art/phase65/skills/individual/barber_field_surgery.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
-  {"path": "game/assets/art/phase65/skills/individual/barber_tourniquet.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
-  {"path": "game/assets/art/phase65/skills/individual/barber_leech_jar.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
-  {"path": "game/assets/art/phase65/skills/individual/barber_bloodletting.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
-  {"path": "game/assets/art/phase65/skills/individual/barber_laudanum.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
-  {"path": "game/assets/art/phase65/skills/individual/barber_amputate.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
-  {"path": "game/assets/art/phase65/skills/individual/dust_pale_bolt.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
-  {"path": "game/assets/art/phase65/skills/individual/dust_moonsight.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
-  {"path": "game/assets/art/phase65/skills/individual/dust_silver_seams.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
-  {"path": "game/assets/art/phase65/skills/individual/dust_weave_wounds.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
-  {"path": "game/assets/art/phase65/skills/individual/dust_hush.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
-  {"path": "game/assets/art/phase65/skills/individual/dust_unmaking.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
-  {"path": "game/assets/art/phase65/skills/individual/priestess_rod_strike.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
-  {"path": "game/assets/art/phase65/skills/individual/priestess_mending.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
-  {"path": "game/assets/art/phase65/skills/individual/priestess_prayer.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
-  {"path": "game/assets/art/phase65/skills/individual/priestess_cleanse_dust.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
-  {"path": "game/assets/art/phase65/skills/individual/priestess_vigil.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
-  {"path": "game/assets/art/phase65/skills/individual/priestess_benediction.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
-  {"path": "game/assets/art/phase65/skills/individual/awakened_standing_cut.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
-  {"path": "game/assets/art/phase65/skills/individual/awakened_forward_charge.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
-  {"path": "game/assets/art/phase65/skills/individual/awakened_defensive_stance.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
-  {"path": "game/assets/art/phase65/skills/individual/awakened_command.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
-  {"path": "game/assets/art/phase65/skills/individual/julian_piercing_thrust.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
-  {"path": "game/assets/art/phase65/skills/individual/julian_shield_bash.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
-  {"path": "game/assets/art/phase65/skills/individual/julian_cover.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
-  {"path": "game/assets/art/phase65/skills/individual/julian_rallying_call.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
-  {"path": "game/assets/art/phase65/skills/individual/alice_healing.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
-  {"path": "game/assets/art/phase65/skills/individual/alice_prayer.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
-  {"path": "game/assets/art/phase65/skills/individual/alice_holy_rod_strike.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
-  {"path": "game/assets/art/phase65/skills/individual/alice_cleanse_dust.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
-  {"path": "game/assets/art/phase65/items/individual/knight_longsword.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_items", "density": 2},
-  {"path": "game/assets/art/phase65/items/individual/rogue_paired_knives.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_items", "density": 2},
-  {"path": "game/assets/art/phase65/items/individual/barber_bone_saw.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_items", "density": 2},
-  {"path": "game/assets/art/phase65/items/individual/dustreader_dust_lens.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_items", "density": 2},
-  {"path": "game/assets/art/phase65/items/individual/priestess_holy_rod.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_items", "density": 2},
-  {"path": "game/assets/art/phase65/items/individual/rusted_sword.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_items", "density": 2},
-  {"path": "game/assets/art/phase65/items/individual/temple_plate.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_items", "density": 2},
-  {"path": "game/assets/art/phase65/items/individual/patched_leathers.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_items", "density": 2},
-  {"path": "game/assets/art/phase65/items/individual/pilgrim_robe.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_items", "density": 2},
-  {"path": "game/assets/art/phase65/items/individual/holed_plate.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_items", "density": 2},
-  {"path": "game/assets/art/phase65/items/individual/broken_rosary.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_items", "density": 2},
-  {"path": "game/assets/art/phase65/items/individual/tide_eye_tooth_charm.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_items", "density": 2},
-  {"path": "game/assets/art/phase65/items/individual/lamp_keepers_wick.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_items", "density": 2},
-  {"path": "game/assets/art/phase65/items/individual/shell_scale_ward.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_items", "density": 2},
-  {"path": "game/assets/art/phase65/items/individual/clean_bandage.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_items", "density": 2},
-  {"path": "game/assets/art/phase65/items/individual/hard_bread.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_items", "density": 2},
-  {"path": "game/assets/art/phase65/items/individual/murky_water.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_items", "density": 2},
-  {"path": "game/assets/art/phase65/items/individual/lantern_oil.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_items", "density": 2},
-  {"path": "game/assets/art/phase65/items/individual/bitter_herbs.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_items", "density": 2},
-  {"path": "game/assets/art/phase65/items/individual/empty_vial.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_items", "density": 2},
-  {"path": "game/assets/art/phase65/items/individual/full_dust_vial.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_items", "density": 2},
-  {"path": "game/assets/art/phase65/items/individual/remembering_armour_shard.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_items", "density": 2},
-  {"path": "game/assets/art/phase65/items/individual/temple_badge.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_items", "density": 2},
-  {"path": "game/assets/art/phase65/items/individual/debt_note.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_items", "density": 2},
-  {"path": "game/assets/art/phase65/items/individual/dust_shard.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_items", "density": 2},
-  {"path": "game/assets/art/phase65/items/individual/dust_root_seed.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_items", "density": 2},
-  {"path": "game/assets/art/phase65/items/key.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_items", "density": 2},
-  {"path": "game/assets/art/phase65/items/tool.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_items", "density": 2},
-  {"path": "game/assets/art/phase65/vfx/slash_arc.png", "kind": "world_sprite", "cell": [32, 32], "frames": 4, "batch": "fx_library"},
-  {"path": "game/assets/art/phase65/vfx/thrust_streak.png", "kind": "world_sprite", "cell": [32, 32], "frames": 3, "batch": "fx_library"},
-  {"path": "game/assets/art/phase65/vfx/impact_sparks.png", "kind": "world_sprite", "cell": [32, 32], "frames": 4, "batch": "fx_library"},
-  {"path": "game/assets/art/phase65/vfx/stun_stars.png", "kind": "world_sprite", "cell": [32, 32], "frames": 6, "batch": "fx_library"},
-  {"path": "game/assets/art/phase65/vfx/stone_dust.png", "kind": "world_sprite", "cell": [32, 32], "frames": 4, "batch": "fx_library"},
-  {"path": "game/assets/art/phase65/vfx/heal_glow.png", "kind": "world_sprite", "cell": [32, 32], "frames": 5, "batch": "fx_library"},
-  {"path": "game/assets/art/phase65/vfx/threads.png", "kind": "world_sprite", "cell": [32, 32], "frames": 4, "batch": "fx_library"},
-  {"path": "game/assets/art/phase65/vfx/prayer_halo.png", "kind": "world_sprite", "cell": [32, 32], "frames": 6, "batch": "fx_library"},
-  {"path": "game/assets/art/phase65/vfx/dust_bolt.png", "kind": "world_sprite", "cell": [32, 32], "frames": 4, "batch": "fx_library"},
-  {"path": "game/assets/art/phase65/vfx/blight_crystals.png", "kind": "world_sprite", "cell": [32, 32], "frames": 6, "batch": "fx_library"},
-  {"path": "game/assets/art/phase65/vfx/mark_sigil.png", "kind": "world_sprite", "cell": [32, 32], "frames": 4, "batch": "fx_library"},
-  {"path": "game/assets/art/phase65/vfx/smoke_step.png", "kind": "world_sprite", "cell": [32, 32], "frames": 4, "batch": "fx_library"},
-  {"path": "game/assets/art/phase65/vfx/knife_throw.png", "kind": "world_sprite", "cell": [32, 32], "frames": 4, "batch": "fx_library"},
-  {"path": "game/assets/art/phase65/vfx/rally_arcs.png", "kind": "world_sprite", "cell": [32, 32], "frames": 4, "batch": "fx_library"},
-  {"path": "game/assets/art/phase65/vfx/dust_dissolve.png", "kind": "world_sprite", "cell": [32, 32], "frames": 5, "batch": "fx_library"},
-  {"path": "game/assets/art/phase65/vfx/amber_haze.png", "kind": "world_sprite", "cell": [32, 32], "frames": 4, "batch": "fx_library"},
-  {"path": "game/assets/art/phase65/vfx/powder_scatter.png", "kind": "world_sprite", "cell": [32, 32], "frames": 5, "batch": "fx_library"},
-  {"path": "game/assets/art/phase65/vfx/silver_seams.png", "kind": "world_sprite", "cell": [32, 32], "frames": 4, "batch": "fx_library"},
-  {"path": "game/assets/art/phase65/vfx/reveal_rings.png", "kind": "world_sprite", "cell": [32, 32], "frames": 4, "batch": "fx_library"},
-  {"path": "game/assets/art/phase65/vfx/prayer_failure.png", "kind": "world_sprite", "cell": [32, 32], "frames": 4, "batch": "fx_library"},
-  {"path": "game/assets/art/phase65/vfx/dust_grains.png", "kind": "world_sprite", "cell": [32, 32], "frames": 4, "batch": "fx_library"},
-  {"path": "game/assets/art/phase65/vfx/stone_shards.png", "kind": "world_sprite", "cell": [32, 32], "frames": 4, "batch": "fx_library"},
-  {"path": "game/assets/art/phase65/status/glyphs/blight.png", "kind": "detail", "cell": [24, 24], "frames": 1, "batch": "ui_kit", "density": 2},
-  {"path": "game/assets/art/phase65/status/glyphs/bleed.png", "kind": "detail", "cell": [24, 24], "frames": 1, "batch": "ui_kit", "density": 2},
-  {"path": "game/assets/art/phase65/status/glyphs/stun.png", "kind": "detail", "cell": [24, 24], "frames": 1, "batch": "ui_kit", "density": 2},
-  {"path": "game/assets/art/phase65/status/glyphs/guard.png", "kind": "detail", "cell": [24, 24], "frames": 1, "batch": "ui_kit", "density": 2},
-  {"path": "game/assets/art/phase65/status/glyphs/common.png", "kind": "detail", "cell": [16, 16], "frames": 1, "batch": "ui_kit", "density": 2},
-  {"path": "game/assets/art/phase65/status/glyphs/uncommon.png", "kind": "detail", "cell": [16, 16], "frames": 1, "batch": "ui_kit", "density": 2},
-  {"path": "game/assets/art/phase65/status/glyphs/rare.png", "kind": "detail", "cell": [16, 16], "frames": 1, "batch": "ui_kit", "density": 2},
-  {"path": "game/assets/art/phase65/status/glyphs/story.png", "kind": "detail", "cell": [16, 16], "frames": 1, "batch": "ui_kit", "density": 2},
-  {"path": "game/assets/art/phase65/status/last_breath.png", "kind": "world_sprite", "cell": [64, 64], "frames": 1, "batch": "ui_kit"},
-  {"path": "game/assets/art/phase65/status/glyphs/mark.png", "kind": "detail", "cell": [24, 24], "frames": 1, "batch": "ui_kit", "density": 2},
-  {"path": "game/assets/art/phase65/status/glyphs/weaken.png", "kind": "detail", "cell": [24, 24], "frames": 1, "batch": "ui_kit", "density": 2},
-  {"path": "game/assets/art/phase65/status/glyphs/blind.png", "kind": "detail", "cell": [24, 24], "frames": 1, "batch": "ui_kit", "density": 2},
-  {"path": "game/assets/art/phase65/status/glyphs/taunt.png", "kind": "detail", "cell": [24, 24], "frames": 1, "batch": "ui_kit", "density": 2},
-  {"path": "game/assets/art/phase65/status/accessible/bleed.png", "kind": "detail", "cell": [24, 24], "frames": 1, "batch": "ui_kit", "density": 2},
-  {"path": "game/assets/art/phase65/status/accessible/blight.png", "kind": "detail", "cell": [24, 24], "frames": 1, "batch": "ui_kit", "density": 2},
-  {"path": "game/assets/art/phase65/status/accessible/stun.png", "kind": "detail", "cell": [24, 24], "frames": 1, "batch": "ui_kit", "density": 2},
-  {"path": "game/assets/art/phase65/status/accessible/mark.png", "kind": "detail", "cell": [24, 24], "frames": 1, "batch": "ui_kit", "density": 2},
-  {"path": "game/assets/art/phase65/status/accessible/weaken.png", "kind": "detail", "cell": [24, 24], "frames": 1, "batch": "ui_kit", "density": 2},
-  {"path": "game/assets/art/phase65/status/accessible/blind.png", "kind": "detail", "cell": [24, 24], "frames": 1, "batch": "ui_kit", "density": 2},
-  {"path": "game/assets/art/phase65/status/accessible/guard.png", "kind": "detail", "cell": [24, 24], "frames": 1, "batch": "ui_kit", "density": 2},
-  {"path": "game/assets/art/phase65/status/accessible/taunt.png", "kind": "detail", "cell": [24, 24], "frames": 1, "batch": "ui_kit", "density": 2},
-  {"path": "game/assets/art/phase65/fx/impact.png", "kind": "world_sprite", "cell": [64, 64], "frames": 1, "batch": "fx_library"},
-  {"path": "game/assets/art/phase65/fx/dust.png", "kind": "world_sprite", "cell": [64, 64], "frames": 1, "batch": "fx_library"},
-  {"path": "game/assets/art/phase65/fx/shards.png", "kind": "world_sprite", "cell": [64, 64], "frames": 1, "batch": "fx_library"},
-  {"path": "game/assets/art/phase65/fx/sparks.png", "kind": "world_sprite", "cell": [64, 64], "frames": 1, "batch": "fx_library"},
-  {"path": "game/assets/art/phase65/skills/combat/keys/knight.png", "kind": "world_sprite", "cell": [256, 256], "frames": 36, "batch": "sheet_knight"},
-  {"path": "game/assets/art/phase65/skills/combat/keys/rogue.png", "kind": "world_sprite", "cell": [256, 256], "frames": 36, "batch": "sheet_rogue"},
-  {"path": "game/assets/art/phase65/skills/combat/keys/barber_surgeon.png", "kind": "world_sprite", "cell": [256, 256], "frames": 42, "batch": "sheet_barber"},
-  {"path": "game/assets/art/phase65/skills/combat/keys/dustreader.png", "kind": "world_sprite", "cell": [256, 256], "frames": 36, "batch": "sheet_dustreader"},
-  {"path": "game/assets/art/phase65/skills/combat/keys/priestess.png", "kind": "world_sprite", "cell": [256, 256], "frames": 36, "batch": "sheet_priestess"},
-  {"path": "game/assets/art/phase65/skills/combat/keys/awakened.png", "kind": "world_sprite", "cell": [256, 256], "frames": 24, "batch": "sheet_awakened"},
-  {"path": "game/assets/art/phase65/skills/combat/keys/julian.png", "kind": "world_sprite", "cell": [256, 256], "frames": 24, "batch": "sheet_julian"},
-  {"path": "game/assets/art/phase65/skills/combat/keys/alice.png", "kind": "world_sprite", "cell": [256, 256], "frames": 24, "batch": "sheet_alice"},
-  {"path": "game/assets/art/phase65/skills/combat/rogue.png", "kind": "world_sprite", "cell": [256, 256], "frames": 14, "batch": "sheet_rogue"},
-  {"path": "game/assets/art/phase65/skills/combat/barber_surgeon.png", "kind": "world_sprite", "cell": [256, 256], "frames": 11, "batch": "sheet_barber"},
-  {"path": "game/assets/art/phase65/skills/combat/dustreader.png", "kind": "world_sprite", "cell": [256, 256], "frames": 10, "batch": "sheet_dustreader"},
-  {"path": "game/assets/art/phase65/skills/combat/priestess.png", "kind": "world_sprite", "cell": [256, 256], "frames": 7, "batch": "sheet_priestess"},
-  {"path": "game/assets/art/phase65/skills/combat/julian.png", "kind": "world_sprite", "cell": [256, 256], "frames": 8, "batch": "sheet_julian"},
-  {"path": "game/assets/art/phase65/skills/combat/alice.png", "kind": "world_sprite", "cell": [256, 256], "frames": 7, "batch": "sheet_alice"},
-  {"path": "game/assets/art/phase65/skills/poses/alice.png", "kind": "world_sprite", "cell": [128, 160], "frames": 8, "batch": "sheet_alice"},
-  {"path": "game/assets/art/phase65/skills/poses/awakened.png", "kind": "world_sprite", "cell": [128, 160], "frames": 10, "batch": "sheet_awakened"},
-  {"path": "game/assets/art/phase65/skills/poses/barber.png", "kind": "world_sprite", "cell": [128, 160], "frames": 7, "batch": "sheet_barber"},
-  {"path": "game/assets/art/phase65/skills/poses/dustreader.png", "kind": "world_sprite", "cell": [128, 160], "frames": 6, "batch": "sheet_dustreader"},
-  {"path": "game/assets/art/phase65/skills/poses/julian.png", "kind": "world_sprite", "cell": [128, 160], "frames": 4, "batch": "sheet_julian"},
-  {"path": "game/assets/art/phase65/skills/poses/knight.png", "kind": "world_sprite", "cell": [128, 160], "frames": 15, "batch": "sheet_knight"},
-  {"path": "game/assets/art/phase65/skills/poses/priestess.png", "kind": "world_sprite", "cell": [128, 160], "frames": 6, "batch": "sheet_priestess"},
-  {"path": "game/assets/art/phase65/skills/poses/rogue.png", "kind": "world_sprite", "cell": [128, 160], "frames": 7, "batch": "sheet_rogue"},
   {"path": "game/assets/art/phase65/vfx/guard_ring.png", "batch": "fx_library", "kind": "world_sprite", "cell": [32, 32], "frames": 4},
   {"path": "game/assets/art/phase65/vfx/bleed.png", "batch": "fx_library", "kind": "world_sprite", "cell": [32, 32], "frames": 7},
   {"path": "game/assets/art/phase65/environment/boss_tide_matriarch/map/background.png", "batch": "kit_tidecaves", "kind": "scene", "cell": [576, 352], "frames": 1},
@@ -180,20 +10,6 @@
   {"path": "game/assets/art/phase65/environment/boss_tidewarden_grotto/map/background.png", "batch": "kit_tidecaves", "kind": "scene", "cell": [576, 352], "frames": 1},
   {"path": "game/assets/art/phase65/environment/boss_tidewarden_grotto/map/flagstones.png", "batch": "kit_tidecaves", "kind": "scene", "cell": [576, 352], "frames": 1},
   {"path": "game/assets/art/phase65/environment/boss_tidewarden_grotto/map/foreground.png", "batch": "kit_tidecaves", "kind": "scene", "cell": [576, 352], "frames": 1},
-  {"path": "game/assets/art/phase65/enemies/actions/repeater.png", "batch": "sheet_repeater", "kind": "world_sprite", "cell": [128, 160], "frames": 6},
-  {"path": "game/assets/art/phase65/enemies/actions/dust_root.png", "batch": "sheet_dust_root", "kind": "world_sprite", "cell": [128, 160], "frames": 12},
-  {"path": "game/assets/art/phase65/enemies/actions/lamp_keeper.png", "batch": "sheet_lamp_keeper", "kind": "world_sprite", "cell": [128, 160], "frames": 18},
-  {"path": "game/assets/art/phase65/enemies/actions/crystal_sentinel.png", "batch": "sheet_crystal_sentinel", "kind": "world_sprite", "cell": [128, 160], "frames": 12},
-  {"path": "game/assets/art/phase65/enemies/actions/ossuary_hound.png", "batch": "sheet_ossuary_hound", "kind": "world_sprite", "cell": [128, 160], "frames": 12},
-  {"path": "game/assets/art/phase65/enemies/actions/root_mother.png", "batch": "sheet_root_mother", "kind": "world_sprite", "cell": [160, 208], "frames": 42},
-  {"path": "game/assets/art/phase65/enemies/actions/moonwatch_beast.png", "batch": "sheet_moonwatch_beast", "kind": "world_sprite", "cell": [160, 208], "frames": 36},
-  {"path": "game/assets/art/phase65/enemies/actions/tide_eye.png", "batch": "sheet_tide_eye", "kind": "world_sprite", "cell": [128, 160], "frames": 6},
-  {"path": "game/assets/art/phase65/enemies/actions/maddened_merfolk.png", "batch": "sheet_maddened_merfolk", "kind": "world_sprite", "cell": [128, 160], "frames": 12},
-  {"path": "game/assets/art/phase65/enemies/actions/shellback.png", "batch": "sheet_shellback", "kind": "world_sprite", "cell": [128, 160], "frames": 12},
-  {"path": "game/assets/art/phase65/enemies/actions/tide_caller.png", "batch": "sheet_tide_caller", "kind": "world_sprite", "cell": [128, 160], "frames": 12},
-  {"path": "game/assets/art/phase65/enemies/actions/dust_drowned_miner.png", "batch": "sheet_dust_drowned_miner", "kind": "world_sprite", "cell": [128, 160], "frames": 12},
-  {"path": "game/assets/art/phase65/enemies/actions/tide_eye_matriarch.png", "batch": "sheet_tide_eye_matriarch", "kind": "world_sprite", "cell": [160, 208], "frames": 42},
-  {"path": "game/assets/art/phase65/enemies/actions/tidewarden.png", "batch": "sheet_tidewarden", "kind": "world_sprite", "cell": [160, 208], "frames": 54},
   {"path": "game/assets/art/phase65/enemies/repeater_combat.png", "batch": "sheet_repeater", "kind": "world_sprite", "cell": [128, 160], "frames": 9},
   {"path": "game/assets/art/phase65/enemies/dust_root_combat.png", "batch": "sheet_dust_root", "kind": "world_sprite", "cell": [128, 160], "frames": 9},
   {"path": "game/assets/art/phase65/enemies/lamp_keeper_combat.png", "batch": "sheet_lamp_keeper", "kind": "world_sprite", "cell": [128, 160], "frames": 9},
@@ -542,1489 +358,55 @@
    "kind": "detail",
    "note": "title key art composite (sea frame 0)"
   },
+  {"path": "game/assets/art/characters/canto_npcs/corwin.png","batch": "npc_map_keepers","kind": "world_sprite","density": 2,"cell": [64,96],"frames": 2,"max_bbox_jump": 8},
+  {"path": "game/assets/art/characters/canto_npcs/marta.png","batch": "npc_map_keepers","kind": "world_sprite","density": 2,"cell": [64,96],"frames": 2,"max_bbox_jump": 6},
+  {"path": "game/assets/art/characters/canto_npcs/ines.png","batch": "npc_map_keepers","kind": "world_sprite","density": 2,"cell": [64,96],"frames": 2,"max_bbox_jump": 6},
+  {"path": "game/assets/art/characters/canto_npcs/odo.png","batch": "npc_map_keepers","kind": "world_sprite","density": 2,"cell": [64,96],"frames": 2,"max_bbox_jump": 6},
+  {"path": "game/assets/art/characters/canto_npcs/pell.png","batch": "npc_map_keepers","kind": "world_sprite","density": 2,"cell": [64,96],"frames": 2,"max_bbox_jump": 6},
+  {"path": "game/assets/art/characters/canto_npcs/dust_merchant.png","batch": "npc_map_civilians","kind": "world_sprite","density": 2,"cell": [64,96],"frames": 2,"max_bbox_jump": 6},
+  {"path": "game/assets/art/characters/canto_npcs/old_woman.png","batch": "npc_map_civilians","kind": "world_sprite","density": 2,"cell": [64,96],"frames": 2,"max_bbox_jump": 6},
+  {"path": "game/assets/art/characters/canto_npcs/child.png","batch": "npc_map_civilians","kind": "world_sprite","density": 2,"cell": [64,96],"frames": 2,"max_bbox_jump": 6},
+  {"path": "game/assets/art/characters/canto_npcs/julian.png","batch": "npc_map_guests","kind": "world_sprite","density": 2,"cell": [64,96],"frames": 2,"max_bbox_jump": 6},
+  {"path": "game/assets/art/characters/canto_npcs/alice.png","batch": "npc_map_guests","kind": "world_sprite","density": 2,"cell": [64,96],"frames": 2,"max_bbox_jump": 6},
+  {"path": "game/assets/art/characters/recruits/walk/barber_r1.png", "batch": "recruit_walk_barber_r1", "kind": "world_sprite", "cell": [64, 64], "frames": 32, "max_colours": 16},
+  {"path": "game/assets/art/characters/recruits/walk/barber_r2.png", "batch": "recruit_walk_barber_r2", "kind": "world_sprite", "cell": [64, 64], "frames": 32, "max_colours": 16},
+  {"path": "game/assets/art/characters/recruits/walk/dustreader_r1.png", "batch": "recruit_walk_dustreader_r1", "kind": "world_sprite", "cell": [64, 64], "frames": 32, "max_colours": 16},
+  {"path": "game/assets/art/characters/recruits/walk/dustreader_r2.png", "batch": "recruit_walk_dustreader_r2", "kind": "world_sprite", "cell": [64, 64], "frames": 32, "max_colours": 16},
+  {"path": "game/assets/art/characters/recruits/walk/knight_r1.png", "batch": "recruit_walk_knight_r1", "kind": "world_sprite", "cell": [64, 64], "frames": 32, "max_colours": 16},
+  {"path": "game/assets/art/characters/recruits/walk/knight_r2.png", "batch": "recruit_walk_knight_r2", "kind": "world_sprite", "cell": [64, 64], "frames": 32, "max_colours": 16},
+  {"path": "game/assets/art/characters/recruits/walk/priestess_r1.png", "batch": "recruit_walk_priestess_r1", "kind": "world_sprite", "cell": [64, 64], "frames": 32, "max_colours": 16},
+  {"path": "game/assets/art/characters/recruits/walk/priestess_r2.png", "batch": "recruit_walk_priestess_r2", "kind": "world_sprite", "cell": [64, 64], "frames": 32, "max_colours": 16},
+  {"path": "game/assets/art/characters/recruits/walk/rogue_r1.png", "batch": "recruit_walk_rogue_r1", "kind": "world_sprite", "cell": [64, 64], "frames": 32, "max_colours": 16},
+  {"path": "game/assets/art/characters/recruits/walk/rogue_r2.png", "batch": "recruit_walk_rogue_r2", "kind": "world_sprite", "cell": [64, 64], "frames": 32, "max_colours": 16},
+  {"path": "game/assets/art/characters/recruits/combat/knight_r1.png", "batch": "recruit_combat_knight_r1", "kind": "world_sprite", "cell": [256, 256], "frames": 42, "max_colours": 16},
+  {"path": "game/assets/art/characters/recruits/combat/knight_r2.png", "batch": "recruit_combat_knight_r2", "kind": "world_sprite", "cell": [256, 256], "frames": 42, "max_colours": 16},
+  {"path": "game/assets/art/characters/recruits/combat/rogue_r1.png", "batch": "recruit_combat_rogue_r1", "kind": "world_sprite", "cell": [256, 256], "frames": 42, "max_colours": 16},
+  {"path": "game/assets/art/characters/recruits/combat/rogue_r2.png", "batch": "recruit_combat_rogue_r2", "kind": "world_sprite", "cell": [256, 256], "frames": 42, "max_colours": 16},
+  {"path": "game/assets/art/characters/recruits/combat/barber_r1.png", "batch": "recruit_combat_barber_r1", "kind": "world_sprite", "cell": [256, 256], "frames": 48, "max_colours": 16},
+  {"path": "game/assets/art/characters/recruits/combat/barber_r2.png", "batch": "recruit_combat_barber_r2", "kind": "world_sprite", "cell": [256, 256], "frames": 48, "max_colours": 16},
+  {"path": "game/assets/art/characters/recruits/combat/dustreader_r1.png", "batch": "recruit_combat_dustreader_r1", "kind": "world_sprite", "cell": [256, 256], "frames": 42, "max_colours": 16},
+  {"path": "game/assets/art/characters/recruits/combat/dustreader_r2.png", "batch": "recruit_combat_dustreader_r2", "kind": "world_sprite", "cell": [256, 256], "frames": 42, "max_colours": 16},
+  {"path": "game/assets/art/characters/recruits/combat/priestess_r1.png", "batch": "recruit_combat_priestess_r1", "kind": "world_sprite", "cell": [256, 256], "frames": 42, "max_colours": 16},
+  {"path": "game/assets/art/characters/recruits/combat/priestess_r2.png", "batch": "recruit_combat_priestess_r2", "kind": "world_sprite", "cell": [256, 256], "frames": 42, "max_colours": 16},
+  {"path": "game/assets/art/characters/base/walk/rogue.png", "batch": "base_walk_rogue", "kind": "world_sprite", "cell": [64, 64], "frames": 32, "max_colours": 16},
+  {"path": "game/assets/art/characters/base/combat/rogue.png", "batch": "base_combat_rogue", "kind": "world_sprite", "cell": [256, 256], "frames": 42, "max_colours": 16},
+  {"path": "game/assets/art/characters/base/walk/barber.png", "batch": "base_walk_barber", "kind": "world_sprite", "cell": [64, 64], "frames": 32, "max_colours": 16},
+  {"path": "game/assets/art/characters/base/combat/barber.png", "batch": "base_combat_barber", "kind": "world_sprite", "cell": [256, 256], "frames": 48, "max_colours": 16},
+  {"path": "game/assets/art/characters/base/walk/dustreader.png", "batch": "base_walk_dustreader", "kind": "world_sprite", "cell": [64, 64], "frames": 32, "max_colours": 16},
+  {"path": "game/assets/art/characters/base/combat/dustreader.png", "batch": "base_combat_dustreader", "kind": "world_sprite", "cell": [256, 256], "frames": 42, "max_colours": 16},
+  {"path": "game/assets/art/characters/base/walk/priestess.png", "batch": "base_walk_priestess", "kind": "world_sprite", "cell": [64, 64], "frames": 32, "max_colours": 16},
+  {"path": "game/assets/art/characters/base/combat/priestess.png", "batch": "base_combat_priestess", "kind": "world_sprite", "cell": [256, 256], "frames": 42, "max_colours": 16},
+  {"path": "game/assets/art/characters/base/awakened_wake.png", "batch": "base_awakened_wake", "kind": "world_sprite", "cell": [32, 48], "frames": 6, "max_colours": 16},
+  {"path": "game/assets/art/phase65/canto_guests/julian.png", "batch": "cinematic_v4_canto_guests", "kind": "world_sprite", "cell": [256, 256], "frames": 28, "max_colours": 16},
+  {"path": "game/assets/art/phase65/canto_guests/alice.png", "batch": "cinematic_v4_canto_guests", "kind": "world_sprite", "cell": [256, 256], "frames": 28, "max_colours": 16},
+  {"path": "game/assets/art/characters/canto_npcs/walk/julian.png","batch": "npc_walk_julian","kind": "world_sprite","density": 2,"cell": [64,96],"frames": 16},
+  {"path": "game/assets/art/characters/canto_npcs/walk/alice.png","batch": "npc_walk_alice","kind": "world_sprite","density": 2,"cell": [64,96],"frames": 16},
+  {"path": "game/assets/art/characters/canto_npcs/walk/dust_merchant.png","batch": "npc_walk_dust_merchant","kind": "world_sprite","density": 2,"cell": [64,96],"frames": 16},
+  {"path": "game/assets/art/characters/canto_npcs/walk/old_woman.png","batch": "npc_walk_old_woman","kind": "world_sprite","density": 2,"cell": [64,96],"frames": 16},
+  {"path": "game/assets/art/characters/canto_npcs/walk/child.png","batch": "npc_walk_child","kind": "world_sprite","density": 2,"cell": [64,96],"frames": 16},
   {
-   "path": "game/assets/art/characters/awakened_map.png", "batch": "sheet_awakened", "placeholder": true,
-   "json": "game/assets/art/characters/awakened_map.json",
-   "source": "art/build/characters/awakened_map.png",
-   "source_json": "art/build/characters/awakened_map.json",
-   "kind": "world_sprite",
-   "cell": [
-    32,
-    48
-   ],
-   "frames": 28,
-   "sequences": [
-    [
-     0,
-     5
-    ],
-    [
-     5,
-     2
-    ],
-    [
-     7,
-     5
-    ],
-    [
-     12,
-     2
-    ],
-    [
-     14,
-     5
-    ],
-    [
-     19,
-     2
-    ],
-    [
-     21,
-     5
-    ],
-    [
-     26,
-     2
-    ]
-   ],
-   "baseline": true,
-   "outline": true,
-   "max_bbox_jump": 3,
-   "note": "exploration: rows down, left, right, up; idle, walk x4, interact x2"
-  },
-  {
-   "path": "game/assets/art/characters/julian_map.png", "batch": "sheet_julian", "placeholder": true,
-   "json": "game/assets/art/characters/julian_map.json",
-   "source": "art/build/characters/julian_map.png",
-   "source_json": "art/build/characters/julian_map.json",
-   "kind": "world_sprite",
-   "cell": [
-    32,
-    48
-   ],
-   "frames": 28,
-   "sequences": [
-    [
-     0,
-     5
-    ],
-    [
-     5,
-     2
-    ],
-    [
-     7,
-     5
-    ],
-    [
-     12,
-     2
-    ],
-    [
-     14,
-     5
-    ],
-    [
-     19,
-     2
-    ],
-    [
-     21,
-     5
-    ],
-    [
-     26,
-     2
-    ]
-   ],
-   "baseline": true,
-   "outline": true,
-   "max_bbox_jump": 3,
-   "note": "exploration: rows down, left, right, up; idle, walk x4, interact x2"
-  },
-  {
-   "path": "game/assets/art/characters/alice_map.png", "batch": "sheet_alice", "placeholder": true,
-   "json": "game/assets/art/characters/alice_map.json",
-   "source": "art/build/characters/alice_map.png",
-   "source_json": "art/build/characters/alice_map.json",
-   "kind": "world_sprite",
-   "cell": [
-    32,
-    48
-   ],
-   "frames": 28,
-   "sequences": [
-    [
-     0,
-     5
-    ],
-    [
-     5,
-     2
-    ],
-    [
-     7,
-     5
-    ],
-    [
-     12,
-     2
-    ],
-    [
-     14,
-     5
-    ],
-    [
-     19,
-     2
-    ],
-    [
-     21,
-     5
-    ],
-    [
-     26,
-     2
-    ]
-   ],
-   "baseline": true,
-   "outline": true,
-   "max_bbox_jump": 3,
-   "note": "exploration: rows down, left, right, up; idle, walk x4, interact x2"
-  },
-  {
-   "path": "game/assets/art/characters/knight_map.png", "batch": "sheet_knight", "placeholder": true,
-   "json": "game/assets/art/characters/knight_map.json",
-   "source": "art/build/characters/knight_map.png",
-   "source_json": "art/build/characters/knight_map.json",
-   "kind": "world_sprite",
-   "cell": [
-    32,
-    48
-   ],
-   "frames": 28,
-   "sequences": [
-    [
-     0,
-     5
-    ],
-    [
-     5,
-     2
-    ],
-    [
-     7,
-     5
-    ],
-    [
-     12,
-     2
-    ],
-    [
-     14,
-     5
-    ],
-    [
-     19,
-     2
-    ],
-    [
-     21,
-     5
-    ],
-    [
-     26,
-     2
-    ]
-   ],
-   "baseline": true,
-   "outline": true,
-   "max_bbox_jump": 3,
-   "note": "exploration: rows down, left, right, up; idle, walk x4, interact x2"
-  },
-  {
-   "path": "game/assets/art/characters/knight_r1_map.png", "batch": "sheet_knight_r1", "placeholder": true,
-   "json": "game/assets/art/characters/knight_r1_map.json",
-   "source": "art/build/characters/knight_r1_map.png",
-   "source_json": "art/build/characters/knight_r1_map.json",
-   "kind": "world_sprite",
-   "cell": [
-    32,
-    48
-   ],
-   "frames": 28,
-   "sequences": [
-    [
-     0,
-     5
-    ],
-    [
-     5,
-     2
-    ],
-    [
-     7,
-     5
-    ],
-    [
-     12,
-     2
-    ],
-    [
-     14,
-     5
-    ],
-    [
-     19,
-     2
-    ],
-    [
-     21,
-     5
-    ],
-    [
-     26,
-     2
-    ]
-   ],
-   "baseline": true,
-   "outline": true,
-   "max_bbox_jump": 3,
-   "note": "exploration: rows down, left, right, up; idle, walk x4, interact x2"
-  },
-  {
-   "path": "game/assets/art/characters/knight_r2_map.png", "batch": "sheet_knight_r2", "placeholder": true,
-   "json": "game/assets/art/characters/knight_r2_map.json",
-   "source": "art/build/characters/knight_r2_map.png",
-   "source_json": "art/build/characters/knight_r2_map.json",
-   "kind": "world_sprite",
-   "cell": [
-    32,
-    48
-   ],
-   "frames": 28,
-   "sequences": [
-    [
-     0,
-     5
-    ],
-    [
-     5,
-     2
-    ],
-    [
-     7,
-     5
-    ],
-    [
-     12,
-     2
-    ],
-    [
-     14,
-     5
-    ],
-    [
-     19,
-     2
-    ],
-    [
-     21,
-     5
-    ],
-    [
-     26,
-     2
-    ]
-   ],
-   "baseline": true,
-   "outline": true,
-   "max_bbox_jump": 3,
-   "note": "exploration: rows down, left, right, up; idle, walk x4, interact x2"
-  },
-  {
-   "path": "game/assets/art/characters/rogue_map.png", "batch": "sheet_rogue", "placeholder": true,
-   "json": "game/assets/art/characters/rogue_map.json",
-   "source": "art/build/characters/rogue_map.png",
-   "source_json": "art/build/characters/rogue_map.json",
-   "kind": "world_sprite",
-   "cell": [
-    32,
-    48
-   ],
-   "frames": 28,
-   "sequences": [
-    [
-     0,
-     5
-    ],
-    [
-     5,
-     2
-    ],
-    [
-     7,
-     5
-    ],
-    [
-     12,
-     2
-    ],
-    [
-     14,
-     5
-    ],
-    [
-     19,
-     2
-    ],
-    [
-     21,
-     5
-    ],
-    [
-     26,
-     2
-    ]
-   ],
-   "baseline": true,
-   "outline": true,
-   "max_bbox_jump": 3,
-   "note": "exploration: rows down, left, right, up; idle, walk x4, interact x2"
-  },
-  {
-   "path": "game/assets/art/characters/rogue_r1_map.png", "batch": "sheet_rogue_r1", "placeholder": true,
-   "json": "game/assets/art/characters/rogue_r1_map.json",
-   "source": "art/build/characters/rogue_r1_map.png",
-   "source_json": "art/build/characters/rogue_r1_map.json",
-   "kind": "world_sprite",
-   "cell": [
-    32,
-    48
-   ],
-   "frames": 28,
-   "sequences": [
-    [
-     0,
-     5
-    ],
-    [
-     5,
-     2
-    ],
-    [
-     7,
-     5
-    ],
-    [
-     12,
-     2
-    ],
-    [
-     14,
-     5
-    ],
-    [
-     19,
-     2
-    ],
-    [
-     21,
-     5
-    ],
-    [
-     26,
-     2
-    ]
-   ],
-   "baseline": true,
-   "outline": true,
-   "max_bbox_jump": 3,
-   "note": "exploration: rows down, left, right, up; idle, walk x4, interact x2"
-  },
-  {
-   "path": "game/assets/art/characters/rogue_r2_map.png", "batch": "sheet_rogue_r2", "placeholder": true,
-   "json": "game/assets/art/characters/rogue_r2_map.json",
-   "source": "art/build/characters/rogue_r2_map.png",
-   "source_json": "art/build/characters/rogue_r2_map.json",
-   "kind": "world_sprite",
-   "cell": [
-    32,
-    48
-   ],
-   "frames": 28,
-   "sequences": [
-    [
-     0,
-     5
-    ],
-    [
-     5,
-     2
-    ],
-    [
-     7,
-     5
-    ],
-    [
-     12,
-     2
-    ],
-    [
-     14,
-     5
-    ],
-    [
-     19,
-     2
-    ],
-    [
-     21,
-     5
-    ],
-    [
-     26,
-     2
-    ]
-   ],
-   "baseline": true,
-   "outline": true,
-   "max_bbox_jump": 3,
-   "note": "exploration: rows down, left, right, up; idle, walk x4, interact x2"
-  },
-  {
-   "path": "game/assets/art/characters/barber_map.png", "batch": "sheet_barber", "placeholder": true,
-   "json": "game/assets/art/characters/barber_map.json",
-   "source": "art/build/characters/barber_map.png",
-   "source_json": "art/build/characters/barber_map.json",
-   "kind": "world_sprite",
-   "cell": [
-    32,
-    48
-   ],
-   "frames": 28,
-   "sequences": [
-    [
-     0,
-     5
-    ],
-    [
-     5,
-     2
-    ],
-    [
-     7,
-     5
-    ],
-    [
-     12,
-     2
-    ],
-    [
-     14,
-     5
-    ],
-    [
-     19,
-     2
-    ],
-    [
-     21,
-     5
-    ],
-    [
-     26,
-     2
-    ]
-   ],
-   "baseline": true,
-   "outline": true,
-   "max_bbox_jump": 3,
-   "note": "exploration: rows down, left, right, up; idle, walk x4, interact x2"
-  },
-  {
-   "path": "game/assets/art/characters/barber_r1_map.png", "batch": "sheet_barber_r1", "placeholder": true,
-   "json": "game/assets/art/characters/barber_r1_map.json",
-   "source": "art/build/characters/barber_r1_map.png",
-   "source_json": "art/build/characters/barber_r1_map.json",
-   "kind": "world_sprite",
-   "cell": [
-    32,
-    48
-   ],
-   "frames": 28,
-   "sequences": [
-    [
-     0,
-     5
-    ],
-    [
-     5,
-     2
-    ],
-    [
-     7,
-     5
-    ],
-    [
-     12,
-     2
-    ],
-    [
-     14,
-     5
-    ],
-    [
-     19,
-     2
-    ],
-    [
-     21,
-     5
-    ],
-    [
-     26,
-     2
-    ]
-   ],
-   "baseline": true,
-   "outline": true,
-   "max_bbox_jump": 3,
-   "note": "exploration: rows down, left, right, up; idle, walk x4, interact x2"
-  },
-  {
-   "path": "game/assets/art/characters/barber_r2_map.png", "batch": "sheet_barber_r2", "placeholder": true,
-   "json": "game/assets/art/characters/barber_r2_map.json",
-   "source": "art/build/characters/barber_r2_map.png",
-   "source_json": "art/build/characters/barber_r2_map.json",
-   "kind": "world_sprite",
-   "cell": [
-    32,
-    48
-   ],
-   "frames": 28,
-   "sequences": [
-    [
-     0,
-     5
-    ],
-    [
-     5,
-     2
-    ],
-    [
-     7,
-     5
-    ],
-    [
-     12,
-     2
-    ],
-    [
-     14,
-     5
-    ],
-    [
-     19,
-     2
-    ],
-    [
-     21,
-     5
-    ],
-    [
-     26,
-     2
-    ]
-   ],
-   "baseline": true,
-   "outline": true,
-   "max_bbox_jump": 3,
-   "note": "exploration: rows down, left, right, up; idle, walk x4, interact x2"
-  },
-  {
-   "path": "game/assets/art/characters/dustreader_map.png", "batch": "sheet_dustreader", "placeholder": true,
-   "json": "game/assets/art/characters/dustreader_map.json",
-   "source": "art/build/characters/dustreader_map.png",
-   "source_json": "art/build/characters/dustreader_map.json",
-   "kind": "world_sprite",
-   "cell": [
-    32,
-    48
-   ],
-   "frames": 28,
-   "sequences": [
-    [
-     0,
-     5
-    ],
-    [
-     5,
-     2
-    ],
-    [
-     7,
-     5
-    ],
-    [
-     12,
-     2
-    ],
-    [
-     14,
-     5
-    ],
-    [
-     19,
-     2
-    ],
-    [
-     21,
-     5
-    ],
-    [
-     26,
-     2
-    ]
-   ],
-   "baseline": true,
-   "outline": true,
-   "max_bbox_jump": 3,
-   "note": "exploration: rows down, left, right, up; idle, walk x4, interact x2"
-  },
-  {
-   "path": "game/assets/art/characters/dustreader_r1_map.png", "batch": "sheet_dustreader_r1", "placeholder": true,
-   "json": "game/assets/art/characters/dustreader_r1_map.json",
-   "source": "art/build/characters/dustreader_r1_map.png",
-   "source_json": "art/build/characters/dustreader_r1_map.json",
-   "kind": "world_sprite",
-   "cell": [
-    32,
-    48
-   ],
-   "frames": 28,
-   "sequences": [
-    [
-     0,
-     5
-    ],
-    [
-     5,
-     2
-    ],
-    [
-     7,
-     5
-    ],
-    [
-     12,
-     2
-    ],
-    [
-     14,
-     5
-    ],
-    [
-     19,
-     2
-    ],
-    [
-     21,
-     5
-    ],
-    [
-     26,
-     2
-    ]
-   ],
-   "baseline": true,
-   "outline": true,
-   "max_bbox_jump": 3,
-   "note": "exploration: rows down, left, right, up; idle, walk x4, interact x2"
-  },
-  {
-   "path": "game/assets/art/characters/dustreader_r2_map.png", "batch": "sheet_dustreader_r2", "placeholder": true,
-   "json": "game/assets/art/characters/dustreader_r2_map.json",
-   "source": "art/build/characters/dustreader_r2_map.png",
-   "source_json": "art/build/characters/dustreader_r2_map.json",
-   "kind": "world_sprite",
-   "cell": [
-    32,
-    48
-   ],
-   "frames": 28,
-   "sequences": [
-    [
-     0,
-     5
-    ],
-    [
-     5,
-     2
-    ],
-    [
-     7,
-     5
-    ],
-    [
-     12,
-     2
-    ],
-    [
-     14,
-     5
-    ],
-    [
-     19,
-     2
-    ],
-    [
-     21,
-     5
-    ],
-    [
-     26,
-     2
-    ]
-   ],
-   "baseline": true,
-   "outline": true,
-   "max_bbox_jump": 3,
-   "note": "exploration: rows down, left, right, up; idle, walk x4, interact x2"
-  },
-  {
-   "path": "game/assets/art/characters/priestess_map.png", "batch": "sheet_priestess", "placeholder": true,
-   "json": "game/assets/art/characters/priestess_map.json",
-   "source": "art/build/characters/priestess_map.png",
-   "source_json": "art/build/characters/priestess_map.json",
-   "kind": "world_sprite",
-   "cell": [
-    32,
-    48
-   ],
-   "frames": 28,
-   "sequences": [
-    [
-     0,
-     5
-    ],
-    [
-     5,
-     2
-    ],
-    [
-     7,
-     5
-    ],
-    [
-     12,
-     2
-    ],
-    [
-     14,
-     5
-    ],
-    [
-     19,
-     2
-    ],
-    [
-     21,
-     5
-    ],
-    [
-     26,
-     2
-    ]
-   ],
-   "baseline": true,
-   "outline": true,
-   "max_bbox_jump": 3,
-   "note": "exploration: rows down, left, right, up; idle, walk x4, interact x2"
-  },
-  {
-   "path": "game/assets/art/characters/priestess_r1_map.png", "batch": "sheet_priestess_r1", "placeholder": true,
-   "json": "game/assets/art/characters/priestess_r1_map.json",
-   "source": "art/build/characters/priestess_r1_map.png",
-   "source_json": "art/build/characters/priestess_r1_map.json",
-   "kind": "world_sprite",
-   "cell": [
-    32,
-    48
-   ],
-   "frames": 28,
-   "sequences": [
-    [
-     0,
-     5
-    ],
-    [
-     5,
-     2
-    ],
-    [
-     7,
-     5
-    ],
-    [
-     12,
-     2
-    ],
-    [
-     14,
-     5
-    ],
-    [
-     19,
-     2
-    ],
-    [
-     21,
-     5
-    ],
-    [
-     26,
-     2
-    ]
-   ],
-   "baseline": true,
-   "outline": true,
-   "max_bbox_jump": 3,
-   "note": "exploration: rows down, left, right, up; idle, walk x4, interact x2"
-  },
-  {
-   "path": "game/assets/art/characters/priestess_r2_map.png", "batch": "sheet_priestess_r2", "placeholder": true,
-   "json": "game/assets/art/characters/priestess_r2_map.json",
-   "source": "art/build/characters/priestess_r2_map.png",
-   "source_json": "art/build/characters/priestess_r2_map.json",
-   "kind": "world_sprite",
-   "cell": [
-    32,
-    48
-   ],
-   "frames": 28,
-   "sequences": [
-    [
-     0,
-     5
-    ],
-    [
-     5,
-     2
-    ],
-    [
-     7,
-     5
-    ],
-    [
-     12,
-     2
-    ],
-    [
-     14,
-     5
-    ],
-    [
-     19,
-     2
-    ],
-    [
-     21,
-     5
-    ],
-    [
-     26,
-     2
-    ]
-   ],
-   "baseline": true,
-   "outline": true,
-   "max_bbox_jump": 3,
-   "note": "exploration: rows down, left, right, up; idle, walk x4, interact x2"
-  },
-  {
-   "path": "game/assets/art/characters/merchant_map.png", "batch": "lineup_town", "placeholder": true,
-   "json": "game/assets/art/characters/merchant_map.json",
-   "source": "art/build/characters/merchant_map.png",
-   "source_json": "art/build/characters/merchant_map.json",
-   "kind": "world_sprite",
-   "cell": [
-    32,
-    48
-   ],
-   "frames": 20,
-   "sequences": [
-    [
-     0,
-     5
-    ],
-    [
-     5,
-     5
-    ],
-    [
-     10,
-     5
-    ],
-    [
-     15,
-     5
-    ]
-   ],
-   "baseline": true,
-   "outline": true,
-   "max_bbox_jump": 3,
-   "note": "exploration: rows down, left, right, up; idle, walk x4"
-  },
-  {
-   "path": "game/assets/art/characters/old_woman_map.png", "batch": "lineup_town", "placeholder": true,
-   "json": "game/assets/art/characters/old_woman_map.json",
-   "source": "art/build/characters/old_woman_map.png",
-   "source_json": "art/build/characters/old_woman_map.json",
-   "kind": "world_sprite",
-   "cell": [
-    32,
-    48
-   ],
-   "frames": 20,
-   "sequences": [
-    [
-     0,
-     5
-    ],
-    [
-     5,
-     5
-    ],
-    [
-     10,
-     5
-    ],
-    [
-     15,
-     5
-    ]
-   ],
-   "baseline": true,
-   "outline": true,
-   "max_bbox_jump": 3,
-   "note": "exploration: rows down, left, right, up; idle, walk x4"
-  },
-  {
-   "path": "game/assets/art/characters/child_map.png", "batch": "lineup_town", "placeholder": true,
-   "json": "game/assets/art/characters/child_map.json",
-   "source": "art/build/characters/child_map.png",
-   "source_json": "art/build/characters/child_map.json",
-   "kind": "world_sprite",
-   "cell": [
-    32,
-    48
-   ],
-   "frames": 20,
-   "sequences": [
-    [
-     0,
-     5
-    ],
-    [
-     5,
-     5
-    ],
-    [
-     10,
-     5
-    ],
-    [
-     15,
-     5
-    ]
-   ],
-   "baseline": true,
-   "outline": true,
-   "max_bbox_jump": 3,
-   "note": "exploration: rows down, left, right, up; idle, walk x4"
-  },
-  {
-   "path": "game/assets/art/characters/corwin_map.png", "batch": "lineup_town", "placeholder": true,
-   "source": "art/build/characters/anims/corwin_map.png",
-   "kind": "world_sprite",
-   "cell": [
-    32,
-    48
-   ],
-   "frames": 1,
-   "baseline": true,
-   "outline": true,
-   "note": "Sanctuary keeper, idle at the post"
-  },
-  {
-   "path": "game/assets/art/characters/marta_map.png", "batch": "lineup_town", "placeholder": true,
-   "source": "art/build/characters/anims/marta_map.png",
-   "kind": "world_sprite",
-   "cell": [
-    32,
-    48
-   ],
-   "frames": 1,
-   "baseline": true,
-   "outline": true,
-   "note": "Sanctuary keeper, idle at the post"
-  },
-  {
-   "path": "game/assets/art/characters/ines_map.png", "batch": "lineup_town", "placeholder": true,
-   "source": "art/build/characters/anims/ines_map.png",
-   "kind": "world_sprite",
-   "cell": [
-    32,
-    48
-   ],
-   "frames": 1,
-   "baseline": true,
-   "outline": true,
-   "note": "Sanctuary keeper, idle at the post"
-  },
-  {
-   "path": "game/assets/art/characters/odo_map.png", "batch": "lineup_town", "placeholder": true,
-   "source": "art/build/characters/anims/odo_map.png",
-   "kind": "world_sprite",
-   "cell": [
-    32,
-    48
-   ],
-   "frames": 1,
-   "baseline": true,
-   "outline": true,
-   "note": "Sanctuary keeper, idle at the post"
-  },
-  {
-   "path": "game/assets/art/characters/pell_map.png", "batch": "lineup_town", "placeholder": true,
-   "source": "art/build/characters/anims/pell_map.png",
-   "kind": "world_sprite",
-   "cell": [
-    32,
-    48
-   ],
-   "frames": 1,
-   "baseline": true,
-   "outline": true,
-   "note": "Sanctuary keeper, idle at the post"
-  },
-  {
-   "path": "game/assets/art/characters/awakened_wake.png", "batch": "sheet_awakened", "placeholder": true,
-   "json": "game/assets/art/characters/awakened_wake.json",
-   "source": "art/build/characters/anims/awakened_wake.png",
-   "source_json": "art/build/characters/anims/awakened_wake.json",
-   "kind": "world_sprite",
-   "cell": [
-    32,
-    48
-   ],
-   "frames": 6,
-   "baseline": true,
-   "outline": true,
-   "note": "wake-up: lying, stirring, sitting, kneeling, rising, standing"
-  },
-  {
-   "path": "game/assets/art/characters/awakened_rig.png", "batch": "sheet_awakened", "placeholder": true,
-   "json": "game/assets/art/characters/awakened_rig.json",
-   "source": "art/build/characters/anims/awakened_rig.png",
-   "source_json": "art/build/characters/anims/awakened_rig.json",
-   "kind": "world_sprite",
-   "cell": [
-    80,
-    160
-   ],
-   "frames": 10,
-   "sequences": [
-    [
-     0,
-     2
-    ]
-   ],
-   "baseline": true,
-   "outline": true,
-   "max_bbox_jump": 2,
-   "note": "combat key frames: idle 0, idle 1, ready, hit, dodge, guard, last breath, death 0, death 1, victory"
-  },
-  {
-   "path": "game/assets/art/characters/julian_rig.png", "batch": "sheet_julian", "placeholder": true,
-   "json": "game/assets/art/characters/julian_rig.json",
-   "source": "art/build/characters/anims/julian_rig.png",
-   "source_json": "art/build/characters/anims/julian_rig.json",
-   "kind": "world_sprite",
-   "cell": [
-    80,
-    160
-   ],
-   "frames": 10,
-   "sequences": [
-    [
-     0,
-     2
-    ]
-   ],
-   "baseline": true,
-   "outline": true,
-   "max_bbox_jump": 2,
-   "note": "combat key frames: idle 0, idle 1, ready, hit, dodge, guard, last breath, death 0, death 1, victory"
-  },
-  {
-   "path": "game/assets/art/characters/alice_rig.png", "batch": "sheet_alice", "placeholder": true,
-   "json": "game/assets/art/characters/alice_rig.json",
-   "source": "art/build/characters/anims/alice_rig.png",
-   "source_json": "art/build/characters/anims/alice_rig.json",
-   "kind": "world_sprite",
-   "cell": [
-    80,
-    160
-   ],
-   "frames": 10,
-   "sequences": [
-    [
-     0,
-     2
-    ]
-   ],
-   "baseline": true,
-   "outline": true,
-   "max_bbox_jump": 2,
-   "note": "combat key frames: idle 0, idle 1, ready, hit, dodge, guard, last breath, death 0, death 1, victory"
-  },
-  {
-   "path": "game/assets/art/characters/knight_rig.png", "batch": "sheet_knight", "placeholder": true,
-   "json": "game/assets/art/characters/knight_rig.json",
-   "source": "art/build/characters/anims/knight_rig.png",
-   "source_json": "art/build/characters/anims/knight_rig.json",
-   "kind": "world_sprite",
-   "cell": [
-    80,
-    160
-   ],
-   "frames": 10,
-   "sequences": [
-    [
-     0,
-     2
-    ]
-   ],
-   "baseline": true,
-   "outline": true,
-   "max_bbox_jump": 2,
-   "note": "combat key frames: idle 0, idle 1, ready, hit, dodge, guard, last breath, death 0, death 1, victory"
-  },
-  {
-   "path": "game/assets/art/characters/knight_r1_rig.png", "batch": "sheet_knight_r1", "placeholder": true,
-   "json": "game/assets/art/characters/knight_r1_rig.json",
-   "source": "art/build/characters/anims/knight_r1_rig.png",
-   "source_json": "art/build/characters/anims/knight_r1_rig.json",
-   "kind": "world_sprite",
-   "cell": [
-    80,
-    160
-   ],
-   "frames": 10,
-   "sequences": [
-    [
-     0,
-     2
-    ]
-   ],
-   "baseline": true,
-   "outline": true,
-   "max_bbox_jump": 2,
-   "note": "combat key frames: idle 0, idle 1, ready, hit, dodge, guard, last breath, death 0, death 1, victory"
-  },
-  {
-   "path": "game/assets/art/characters/knight_r2_rig.png", "batch": "sheet_knight_r2", "placeholder": true,
-   "json": "game/assets/art/characters/knight_r2_rig.json",
-   "source": "art/build/characters/anims/knight_r2_rig.png",
-   "source_json": "art/build/characters/anims/knight_r2_rig.json",
-   "kind": "world_sprite",
-   "cell": [
-    80,
-    160
-   ],
-   "frames": 10,
-   "sequences": [
-    [
-     0,
-     2
-    ]
-   ],
-   "baseline": true,
-   "outline": true,
-   "max_bbox_jump": 2,
-   "note": "combat key frames: idle 0, idle 1, ready, hit, dodge, guard, last breath, death 0, death 1, victory"
-  },
-  {
-   "path": "game/assets/art/characters/rogue_rig.png", "batch": "sheet_rogue", "placeholder": true,
-   "json": "game/assets/art/characters/rogue_rig.json",
-   "source": "art/build/characters/anims/rogue_rig.png",
-   "source_json": "art/build/characters/anims/rogue_rig.json",
-   "kind": "world_sprite",
-   "cell": [
-    80,
-    160
-   ],
-   "frames": 10,
-   "sequences": [
-    [
-     0,
-     2
-    ]
-   ],
-   "baseline": true,
-   "outline": true,
-   "max_bbox_jump": 2,
-   "note": "combat key frames: idle 0, idle 1, ready, hit, dodge, guard, last breath, death 0, death 1, victory"
-  },
-  {
-   "path": "game/assets/art/characters/rogue_r1_rig.png", "batch": "sheet_rogue_r1", "placeholder": true,
-   "json": "game/assets/art/characters/rogue_r1_rig.json",
-   "source": "art/build/characters/anims/rogue_r1_rig.png",
-   "source_json": "art/build/characters/anims/rogue_r1_rig.json",
-   "kind": "world_sprite",
-   "cell": [
-    80,
-    160
-   ],
-   "frames": 10,
-   "sequences": [
-    [
-     0,
-     2
-    ]
-   ],
-   "baseline": true,
-   "outline": true,
-   "max_bbox_jump": 2,
-   "note": "combat key frames: idle 0, idle 1, ready, hit, dodge, guard, last breath, death 0, death 1, victory"
-  },
-  {
-   "path": "game/assets/art/characters/rogue_r2_rig.png", "batch": "sheet_rogue_r2", "placeholder": true,
-   "json": "game/assets/art/characters/rogue_r2_rig.json",
-   "source": "art/build/characters/anims/rogue_r2_rig.png",
-   "source_json": "art/build/characters/anims/rogue_r2_rig.json",
-   "kind": "world_sprite",
-   "cell": [
-    80,
-    160
-   ],
-   "frames": 10,
-   "sequences": [
-    [
-     0,
-     2
-    ]
-   ],
-   "baseline": true,
-   "outline": true,
-   "max_bbox_jump": 2,
-   "note": "combat key frames: idle 0, idle 1, ready, hit, dodge, guard, last breath, death 0, death 1, victory"
-  },
-  {
-   "path": "game/assets/art/characters/barber_rig.png", "batch": "sheet_barber", "placeholder": true,
-   "json": "game/assets/art/characters/barber_rig.json",
-   "source": "art/build/characters/anims/barber_rig.png",
-   "source_json": "art/build/characters/anims/barber_rig.json",
-   "kind": "world_sprite",
-   "cell": [
-    80,
-    160
-   ],
-   "frames": 10,
-   "sequences": [
-    [
-     0,
-     2
-    ]
-   ],
-   "baseline": true,
-   "outline": true,
-   "max_bbox_jump": 2,
-   "note": "combat key frames: idle 0, idle 1, ready, hit, dodge, guard, last breath, death 0, death 1, victory"
-  },
-  {
-   "path": "game/assets/art/characters/barber_r1_rig.png", "batch": "sheet_barber_r1", "placeholder": true,
-   "json": "game/assets/art/characters/barber_r1_rig.json",
-   "source": "art/build/characters/anims/barber_r1_rig.png",
-   "source_json": "art/build/characters/anims/barber_r1_rig.json",
-   "kind": "world_sprite",
-   "cell": [
-    80,
-    160
-   ],
-   "frames": 10,
-   "sequences": [
-    [
-     0,
-     2
-    ]
-   ],
-   "baseline": true,
-   "outline": true,
-   "max_bbox_jump": 2,
-   "note": "combat key frames: idle 0, idle 1, ready, hit, dodge, guard, last breath, death 0, death 1, victory"
-  },
-  {
-   "path": "game/assets/art/characters/barber_r2_rig.png", "batch": "sheet_barber_r2", "placeholder": true,
-   "json": "game/assets/art/characters/barber_r2_rig.json",
-   "source": "art/build/characters/anims/barber_r2_rig.png",
-   "source_json": "art/build/characters/anims/barber_r2_rig.json",
-   "kind": "world_sprite",
-   "cell": [
-    80,
-    160
-   ],
-   "frames": 10,
-   "sequences": [
-    [
-     0,
-     2
-    ]
-   ],
-   "baseline": true,
-   "outline": true,
-   "max_bbox_jump": 2,
-   "note": "combat key frames: idle 0, idle 1, ready, hit, dodge, guard, last breath, death 0, death 1, victory"
-  },
-  {
-   "path": "game/assets/art/characters/dustreader_rig.png", "batch": "sheet_dustreader", "placeholder": true,
-   "json": "game/assets/art/characters/dustreader_rig.json",
-   "source": "art/build/characters/anims/dustreader_rig.png",
-   "source_json": "art/build/characters/anims/dustreader_rig.json",
-   "kind": "world_sprite",
-   "cell": [
-    80,
-    160
-   ],
-   "frames": 10,
-   "sequences": [
-    [
-     0,
-     2
-    ]
-   ],
-   "baseline": true,
-   "outline": true,
-   "max_bbox_jump": 2,
-   "note": "combat key frames: idle 0, idle 1, ready, hit, dodge, guard, last breath, death 0, death 1, victory"
-  },
-  {
-   "path": "game/assets/art/characters/dustreader_r1_rig.png", "batch": "sheet_dustreader_r1", "placeholder": true,
-   "json": "game/assets/art/characters/dustreader_r1_rig.json",
-   "source": "art/build/characters/anims/dustreader_r1_rig.png",
-   "source_json": "art/build/characters/anims/dustreader_r1_rig.json",
-   "kind": "world_sprite",
-   "cell": [
-    80,
-    160
-   ],
-   "frames": 10,
-   "sequences": [
-    [
-     0,
-     2
-    ]
-   ],
-   "baseline": true,
-   "outline": true,
-   "max_bbox_jump": 2,
-   "note": "combat key frames: idle 0, idle 1, ready, hit, dodge, guard, last breath, death 0, death 1, victory"
-  },
-  {
-   "path": "game/assets/art/characters/dustreader_r2_rig.png", "batch": "sheet_dustreader_r2", "placeholder": true,
-   "json": "game/assets/art/characters/dustreader_r2_rig.json",
-   "source": "art/build/characters/anims/dustreader_r2_rig.png",
-   "source_json": "art/build/characters/anims/dustreader_r2_rig.json",
-   "kind": "world_sprite",
-   "cell": [
-    80,
-    160
-   ],
-   "frames": 10,
-   "sequences": [
-    [
-     0,
-     2
-    ]
-   ],
-   "baseline": true,
-   "outline": true,
-   "max_bbox_jump": 2,
-   "note": "combat key frames: idle 0, idle 1, ready, hit, dodge, guard, last breath, death 0, death 1, victory"
-  },
-  {
-   "path": "game/assets/art/characters/priestess_rig.png", "batch": "sheet_priestess", "placeholder": true,
-   "json": "game/assets/art/characters/priestess_rig.json",
-   "source": "art/build/characters/anims/priestess_rig.png",
-   "source_json": "art/build/characters/anims/priestess_rig.json",
-   "kind": "world_sprite",
-   "cell": [
-    80,
-    160
-   ],
-   "frames": 10,
-   "sequences": [
-    [
-     0,
-     2
-    ]
-   ],
-   "baseline": true,
-   "outline": true,
-   "max_bbox_jump": 2,
-   "note": "combat key frames: idle 0, idle 1, ready, hit, dodge, guard, last breath, death 0, death 1, victory"
-  },
-  {
-   "path": "game/assets/art/characters/priestess_r1_rig.png", "batch": "sheet_priestess_r1", "placeholder": true,
-   "json": "game/assets/art/characters/priestess_r1_rig.json",
-   "source": "art/build/characters/anims/priestess_r1_rig.png",
-   "source_json": "art/build/characters/anims/priestess_r1_rig.json",
-   "kind": "world_sprite",
-   "cell": [
-    80,
-    160
-   ],
-   "frames": 10,
-   "sequences": [
-    [
-     0,
-     2
-    ]
-   ],
-   "baseline": true,
-   "outline": true,
-   "max_bbox_jump": 2,
-   "note": "combat key frames: idle 0, idle 1, ready, hit, dodge, guard, last breath, death 0, death 1, victory"
-  },
-  {
-   "path": "game/assets/art/characters/priestess_r2_rig.png", "batch": "sheet_priestess_r2", "placeholder": true,
-   "json": "game/assets/art/characters/priestess_r2_rig.json",
-   "source": "art/build/characters/anims/priestess_r2_rig.png",
-   "source_json": "art/build/characters/anims/priestess_r2_rig.json",
-   "kind": "world_sprite",
-   "cell": [
-    80,
-    160
-   ],
-   "frames": 10,
-   "sequences": [
-    [
-     0,
-     2
-    ]
-   ],
-   "baseline": true,
-   "outline": true,
-   "max_bbox_jump": 2,
-   "note": "combat key frames: idle 0, idle 1, ready, hit, dodge, guard, last breath, death 0, death 1, victory"
-  },
-  {
-   "path": "game/assets/art/portraits/awakened.png", "batch": "portraits_awakened", "density": 2, "placeholder": true,
+   "path": "game/assets/art/portraits/awakened.png", "batch": "portraits_awakened", "density": 2,
    "json": "game/assets/art/portraits/awakened.json",
-   "source": "art/build/characters/anims/awakened_portraits.png",
-   "source_json": "art/build/characters/anims/awakened_portraits.json",
    "kind": "detail",
    "cell": [
     96,
@@ -2034,10 +416,8 @@
    "note": "expression portraits, detail tier 2x: steady, strained, afraid, dying, surprised, doubtful"
   },
   {
-   "path": "game/assets/art/portraits/julian.png", "batch": "portraits_julian", "density": 2, "placeholder": true,
+   "path": "game/assets/art/portraits/julian.png", "batch": "portraits_julian", "density": 2,
    "json": "game/assets/art/portraits/julian.json",
-   "source": "art/build/characters/anims/julian_portraits.png",
-   "source_json": "art/build/characters/anims/julian_portraits.json",
    "kind": "detail",
    "cell": [
     96,
@@ -2047,10 +427,8 @@
    "note": "expression portraits, detail tier 2x: steady, strained, afraid, dying, surprised, doubtful"
   },
   {
-   "path": "game/assets/art/portraits/alice.png", "batch": "portraits_alice", "density": 2, "placeholder": true,
+   "path": "game/assets/art/portraits/alice.png", "batch": "portraits_alice", "density": 2,
    "json": "game/assets/art/portraits/alice.json",
-   "source": "art/build/characters/anims/alice_portraits.png",
-   "source_json": "art/build/characters/anims/alice_portraits.json",
    "kind": "detail",
    "cell": [
     96,
@@ -2060,10 +438,8 @@
    "note": "expression portraits, detail tier 2x: steady, strained, afraid, dying, surprised, doubtful"
   },
   {
-   "path": "game/assets/art/portraits/knight.png", "batch": "portraits_knight", "density": 2, "placeholder": true,
+   "path": "game/assets/art/portraits/knight.png", "batch": "portraits_knight", "density": 2,
    "json": "game/assets/art/portraits/knight.json",
-   "source": "art/build/characters/anims/knight_portraits.png",
-   "source_json": "art/build/characters/anims/knight_portraits.json",
    "kind": "detail",
    "cell": [
     96,
@@ -2073,10 +449,8 @@
    "note": "expression portraits, detail tier 2x: steady, strained, afraid, dying"
   },
   {
-   "path": "game/assets/art/portraits/knight_r1.png", "batch": "portraits_knight_r1", "density": 2, "placeholder": true,
+   "path": "game/assets/art/portraits/knight_r1.png", "batch": "portraits_knight_r1", "density": 2,
    "json": "game/assets/art/portraits/knight_r1.json",
-   "source": "art/build/characters/anims/knight_r1_portraits.png",
-   "source_json": "art/build/characters/anims/knight_r1_portraits.json",
    "kind": "detail",
    "cell": [
     96,
@@ -2086,10 +460,8 @@
    "note": "expression portraits, detail tier 2x: steady, strained, afraid, dying"
   },
   {
-   "path": "game/assets/art/portraits/knight_r2.png", "batch": "portraits_knight_r2", "density": 2, "placeholder": true,
+   "path": "game/assets/art/portraits/knight_r2.png", "batch": "portraits_knight_r2", "density": 2,
    "json": "game/assets/art/portraits/knight_r2.json",
-   "source": "art/build/characters/anims/knight_r2_portraits.png",
-   "source_json": "art/build/characters/anims/knight_r2_portraits.json",
    "kind": "detail",
    "cell": [
     96,
@@ -2099,10 +471,8 @@
    "note": "expression portraits, detail tier 2x: steady, strained, afraid, dying"
   },
   {
-   "path": "game/assets/art/portraits/rogue.png", "batch": "portraits_rogue", "density": 2, "placeholder": true,
+   "path": "game/assets/art/portraits/rogue.png", "batch": "portraits_rogue", "density": 2,
    "json": "game/assets/art/portraits/rogue.json",
-   "source": "art/build/characters/anims/rogue_portraits.png",
-   "source_json": "art/build/characters/anims/rogue_portraits.json",
    "kind": "detail",
    "cell": [
     96,
@@ -2112,10 +482,8 @@
    "note": "expression portraits, detail tier 2x: steady, strained, afraid, dying"
   },
   {
-   "path": "game/assets/art/portraits/rogue_r1.png", "batch": "portraits_rogue_r1", "density": 2, "placeholder": true,
+   "path": "game/assets/art/portraits/rogue_r1.png", "batch": "portraits_rogue_r1", "density": 2,
    "json": "game/assets/art/portraits/rogue_r1.json",
-   "source": "art/build/characters/anims/rogue_r1_portraits.png",
-   "source_json": "art/build/characters/anims/rogue_r1_portraits.json",
    "kind": "detail",
    "cell": [
     96,
@@ -2125,10 +493,8 @@
    "note": "expression portraits, detail tier 2x: steady, strained, afraid, dying"
   },
   {
-   "path": "game/assets/art/portraits/rogue_r2.png", "batch": "portraits_rogue_r2", "density": 2, "placeholder": true,
+   "path": "game/assets/art/portraits/rogue_r2.png", "batch": "portraits_rogue_r2", "density": 2,
    "json": "game/assets/art/portraits/rogue_r2.json",
-   "source": "art/build/characters/anims/rogue_r2_portraits.png",
-   "source_json": "art/build/characters/anims/rogue_r2_portraits.json",
    "kind": "detail",
    "cell": [
     96,
@@ -2138,10 +504,8 @@
    "note": "expression portraits, detail tier 2x: steady, strained, afraid, dying"
   },
   {
-   "path": "game/assets/art/portraits/barber.png", "batch": "portraits_barber", "density": 2, "placeholder": true,
+   "path": "game/assets/art/portraits/barber.png", "batch": "portraits_barber", "density": 2,
    "json": "game/assets/art/portraits/barber.json",
-   "source": "art/build/characters/anims/barber_portraits.png",
-   "source_json": "art/build/characters/anims/barber_portraits.json",
    "kind": "detail",
    "cell": [
     96,
@@ -2151,10 +515,8 @@
    "note": "expression portraits, detail tier 2x: steady, strained, afraid, dying"
   },
   {
-   "path": "game/assets/art/portraits/barber_r1.png", "batch": "portraits_barber_r1", "density": 2, "placeholder": true,
+   "path": "game/assets/art/portraits/barber_r1.png", "batch": "portraits_barber_r1", "density": 2,
    "json": "game/assets/art/portraits/barber_r1.json",
-   "source": "art/build/characters/anims/barber_r1_portraits.png",
-   "source_json": "art/build/characters/anims/barber_r1_portraits.json",
    "kind": "detail",
    "cell": [
     96,
@@ -2164,10 +526,8 @@
    "note": "expression portraits, detail tier 2x: steady, strained, afraid, dying"
   },
   {
-   "path": "game/assets/art/portraits/barber_r2.png", "batch": "portraits_barber_r2", "density": 2, "placeholder": true,
+   "path": "game/assets/art/portraits/barber_r2.png", "batch": "portraits_barber_r2", "density": 2,
    "json": "game/assets/art/portraits/barber_r2.json",
-   "source": "art/build/characters/anims/barber_r2_portraits.png",
-   "source_json": "art/build/characters/anims/barber_r2_portraits.json",
    "kind": "detail",
    "cell": [
     96,
@@ -2177,10 +537,8 @@
    "note": "expression portraits, detail tier 2x: steady, strained, afraid, dying"
   },
   {
-   "path": "game/assets/art/portraits/dustreader.png", "batch": "portraits_dustreader", "density": 2, "placeholder": true,
+   "path": "game/assets/art/portraits/dustreader.png", "batch": "portraits_dustreader", "density": 2,
    "json": "game/assets/art/portraits/dustreader.json",
-   "source": "art/build/characters/anims/dustreader_portraits.png",
-   "source_json": "art/build/characters/anims/dustreader_portraits.json",
    "kind": "detail",
    "cell": [
     96,
@@ -2190,10 +548,8 @@
    "note": "expression portraits, detail tier 2x: steady, strained, afraid, dying"
   },
   {
-   "path": "game/assets/art/portraits/dustreader_r1.png", "batch": "portraits_dustreader_r1", "density": 2, "placeholder": true,
+   "path": "game/assets/art/portraits/dustreader_r1.png", "batch": "portraits_dustreader_r1", "density": 2,
    "json": "game/assets/art/portraits/dustreader_r1.json",
-   "source": "art/build/characters/anims/dustreader_r1_portraits.png",
-   "source_json": "art/build/characters/anims/dustreader_r1_portraits.json",
    "kind": "detail",
    "cell": [
     96,
@@ -2203,10 +559,8 @@
    "note": "expression portraits, detail tier 2x: steady, strained, afraid, dying"
   },
   {
-   "path": "game/assets/art/portraits/dustreader_r2.png", "batch": "portraits_dustreader_r2", "density": 2, "placeholder": true,
+   "path": "game/assets/art/portraits/dustreader_r2.png", "batch": "portraits_dustreader_r2", "density": 2,
    "json": "game/assets/art/portraits/dustreader_r2.json",
-   "source": "art/build/characters/anims/dustreader_r2_portraits.png",
-   "source_json": "art/build/characters/anims/dustreader_r2_portraits.json",
    "kind": "detail",
    "cell": [
     96,
@@ -2216,10 +570,8 @@
    "note": "expression portraits, detail tier 2x: steady, strained, afraid, dying"
   },
   {
-   "path": "game/assets/art/portraits/priestess.png", "batch": "portraits_priestess", "density": 2, "placeholder": true,
+   "path": "game/assets/art/portraits/priestess.png", "batch": "portraits_priestess", "density": 2,
    "json": "game/assets/art/portraits/priestess.json",
-   "source": "art/build/characters/anims/priestess_portraits.png",
-   "source_json": "art/build/characters/anims/priestess_portraits.json",
    "kind": "detail",
    "cell": [
     96,
@@ -2229,10 +581,8 @@
    "note": "expression portraits, detail tier 2x: steady, strained, afraid, dying"
   },
   {
-   "path": "game/assets/art/portraits/priestess_r1.png", "batch": "portraits_priestess_r1", "density": 2, "placeholder": true,
+   "path": "game/assets/art/portraits/priestess_r1.png", "batch": "portraits_priestess_r1", "density": 2,
    "json": "game/assets/art/portraits/priestess_r1.json",
-   "source": "art/build/characters/anims/priestess_r1_portraits.png",
-   "source_json": "art/build/characters/anims/priestess_r1_portraits.json",
    "kind": "detail",
    "cell": [
     96,
@@ -2242,10 +592,8 @@
    "note": "expression portraits, detail tier 2x: steady, strained, afraid, dying"
   },
   {
-   "path": "game/assets/art/portraits/priestess_r2.png", "batch": "portraits_priestess_r2", "density": 2, "placeholder": true,
+   "path": "game/assets/art/portraits/priestess_r2.png", "batch": "portraits_priestess_r2", "density": 2,
    "json": "game/assets/art/portraits/priestess_r2.json",
-   "source": "art/build/characters/anims/priestess_r2_portraits.png",
-   "source_json": "art/build/characters/anims/priestess_r2_portraits.json",
    "kind": "detail",
    "cell": [
     96,
@@ -2255,10 +603,8 @@
    "note": "expression portraits, detail tier 2x: steady, strained, afraid, dying"
   },
   {
-   "path": "game/assets/art/portraits/merchant.png", "batch": "portraits_merchant", "density": 2, "placeholder": true,
+   "path": "game/assets/art/portraits/merchant.png", "batch": "portraits_merchant", "density": 2,
    "json": "game/assets/art/portraits/merchant.json",
-   "source": "art/build/characters/anims/merchant_portraits.png",
-   "source_json": "art/build/characters/anims/merchant_portraits.json",
    "kind": "detail",
    "cell": [
     96,
@@ -3650,6 +1996,190 @@
    "outline": true,
    "placeholder": true,
    "note": "PLACEHOLDER (D-50, replaced by #329): shared visible foe on the map, frames idle_0, idle_1, step, lunge"
-  }
+  },
+  {"path": "game/assets/art/phase65/loading/vial_under.png", "batch": "vial", "kind": "world_sprite", "cell": [84, 34], "frames": 1},
+  {"path": "game/assets/art/phase65/controls/button.png", "kind": "world_sprite", "cell": [32, 16], "frames": 5, "batch": "ui_kit"},
+  {"path": "game/assets/art/phase65/controls/panel.png", "kind": "world_sprite", "cell": [24, 24], "frames": 5, "batch": "ui_kit"},
+  {"path": "game/assets/art/phase65/controls/tab.png", "kind": "world_sprite", "cell": [32, 14], "frames": 5, "batch": "ui_kit"},
+  {"path": "game/assets/art/phase65/controls/tooltip.png", "kind": "world_sprite", "cell": [16, 16], "frames": 5, "batch": "ui_kit"},
+  {"path": "game/assets/art/phase65/controls/slider_track.png", "kind": "world_sprite", "cell": [16, 6], "frames": 5, "batch": "ui_kit"},
+  {"path": "game/assets/art/phase65/controls/slider_fill.png", "kind": "world_sprite", "cell": [16, 6], "frames": 5, "batch": "ui_kit"},
+  {"path": "game/assets/art/phase65/controls/slider_grabber.png", "kind": "world_sprite", "cell": [8, 12], "frames": 5, "batch": "ui_kit"},
+  {"path": "game/assets/art/phase65/controls/selector_left.png", "kind": "world_sprite", "cell": [8, 12], "frames": 5, "batch": "ui_kit"},
+  {"path": "game/assets/art/phase65/controls/selector_right.png", "kind": "world_sprite", "cell": [8, 12], "frames": 5, "batch": "ui_kit"},
+  {"path": "game/assets/art/phase65/controls/focus_frame.png", "kind": "world_sprite", "cell": [16, 16], "frames": 5, "batch": "ui_kit"},
+  {"path": "game/assets/art/phase65/controls/dialog.png", "kind": "world_sprite", "cell": [32, 32], "frames": 5, "batch": "ui_kit"},
+  {"path": "game/assets/art/phase65/controls/list_row.png", "kind": "world_sprite", "cell": [32, 14], "frames": 5, "batch": "ui_kit"},
+  {"path": "game/assets/art/phase65/controls/toggle_off.png", "kind": "world_sprite", "cell": [12, 12], "frames": 5, "batch": "ui_kit"},
+  {"path": "game/assets/art/phase65/controls/toggle_on.png", "kind": "world_sprite", "cell": [12, 12], "frames": 5, "batch": "ui_kit"},
+  {"path": "game/assets/art/phase65/controls/cursor.png", "kind": "world_sprite", "cell": [12, 12], "frames": 5, "batch": "ui_kit"},
+  {"path": "game/assets/art/phase65/title/plate.png", "kind": "detail", "cell": [1280, 720], "frames": 1, "batch": "title"},
+  {"path": "game/assets/art/phase65/title/sea.png", "kind": "detail", "cell": [1280, 280], "frames": 4, "batch": "title"},
+  {"path": "game/assets/art/phase65/title/emblem.png", "kind": "detail", "cell": [160, 160], "frames": 1, "batch": "title"},
+  {"path": "game/assets/art/phase65/title/wordmark.png", "kind": "detail", "cell": [360, 112], "frames": 1, "batch": "title"},
+  {"path": "game/assets/art/phase65/title/shards.png", "kind": "detail", "cell": [1000, 245], "frames": 1, "batch": "title"},
+  {"path": "game/assets/art/phase65/title/glow.png", "kind": "detail", "cell": [200, 180], "frames": 1, "batch": "title"},
+  {"path": "game/assets/art/phase65/title/logo_dust.png", "kind": "detail", "cell": [240, 120], "frames": 1, "batch": "title"},
+  {"path": "game/assets/art/phase65/title/particles.png", "kind": "detail", "cell": [6, 6], "frames": 4, "batch": "title"},
+  {"path": "game/assets/art/phase65/title/icon.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "title"},
+  {"path": "game/assets/art/phase65/loading/ruins.png", "kind": "detail", "cell": [1280, 576], "frames": 1, "batch": "loading_plates"},
+  {"path": "game/assets/art/phase65/loading/tidecaves.png", "kind": "detail", "cell": [1280, 576], "frames": 1, "batch": "loading_plates"},
+  {"path": "game/assets/art/phase65/loading/sanctuary.png", "kind": "detail", "cell": [1280, 576], "frames": 1, "batch": "loading_plates"},
+  {"path": "game/assets/art/phase65/loading/vial_glass.png", "kind": "detail", "cell": [84, 34], "frames": 1, "batch": "vial"},
+  {"path": "game/assets/art/phase65/loading/vial_mask.png", "kind": "detail", "cell": [84, 34], "frames": 1, "batch": "vial"},
+  {"path": "game/assets/art/phase65/skills/individual/knight_strike.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
+  {"path": "game/assets/art/phase65/skills/individual/knight_interpose.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
+  {"path": "game/assets/art/phase65/skills/individual/knight_bash.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
+  {"path": "game/assets/art/phase65/skills/individual/knight_rally.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
+  {"path": "game/assets/art/phase65/skills/individual/knight_brace.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
+  {"path": "game/assets/art/phase65/skills/individual/knight_oathblade.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
+  {"path": "game/assets/art/phase65/skills/individual/rogue_shiv.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
+  {"path": "game/assets/art/phase65/skills/individual/rogue_backstab.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
+  {"path": "game/assets/art/phase65/skills/individual/rogue_throw.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
+  {"path": "game/assets/art/phase65/skills/individual/rogue_fan.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
+  {"path": "game/assets/art/phase65/skills/individual/rogue_smoke_step.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
+  {"path": "game/assets/art/phase65/skills/individual/rogue_mark.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
+  {"path": "game/assets/art/phase65/skills/individual/barber_bonesaw.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
+  {"path": "game/assets/art/phase65/skills/individual/barber_field_surgery.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
+  {"path": "game/assets/art/phase65/skills/individual/barber_tourniquet.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
+  {"path": "game/assets/art/phase65/skills/individual/barber_leech_jar.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
+  {"path": "game/assets/art/phase65/skills/individual/barber_bloodletting.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
+  {"path": "game/assets/art/phase65/skills/individual/barber_laudanum.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
+  {"path": "game/assets/art/phase65/skills/individual/barber_amputate.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
+  {"path": "game/assets/art/phase65/skills/individual/dust_pale_bolt.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
+  {"path": "game/assets/art/phase65/skills/individual/dust_moonsight.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
+  {"path": "game/assets/art/phase65/skills/individual/dust_silver_seams.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
+  {"path": "game/assets/art/phase65/skills/individual/dust_weave_wounds.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
+  {"path": "game/assets/art/phase65/skills/individual/dust_hush.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
+  {"path": "game/assets/art/phase65/skills/individual/dust_unmaking.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
+  {"path": "game/assets/art/phase65/skills/individual/priestess_rod_strike.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
+  {"path": "game/assets/art/phase65/skills/individual/priestess_mending.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
+  {"path": "game/assets/art/phase65/skills/individual/priestess_prayer.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
+  {"path": "game/assets/art/phase65/skills/individual/priestess_cleanse_dust.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
+  {"path": "game/assets/art/phase65/skills/individual/priestess_vigil.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
+  {"path": "game/assets/art/phase65/skills/individual/priestess_benediction.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
+  {"path": "game/assets/art/phase65/skills/individual/awakened_standing_cut.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
+  {"path": "game/assets/art/phase65/skills/individual/awakened_forward_charge.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
+  {"path": "game/assets/art/phase65/skills/individual/awakened_defensive_stance.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
+  {"path": "game/assets/art/phase65/skills/individual/awakened_command.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
+  {"path": "game/assets/art/phase65/skills/individual/julian_piercing_thrust.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
+  {"path": "game/assets/art/phase65/skills/individual/julian_shield_bash.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
+  {"path": "game/assets/art/phase65/skills/individual/julian_cover.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
+  {"path": "game/assets/art/phase65/skills/individual/julian_rallying_call.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
+  {"path": "game/assets/art/phase65/skills/individual/alice_healing.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
+  {"path": "game/assets/art/phase65/skills/individual/alice_prayer.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
+  {"path": "game/assets/art/phase65/skills/individual/alice_holy_rod_strike.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
+  {"path": "game/assets/art/phase65/skills/individual/alice_cleanse_dust.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_skills", "density": 2},
+  {"path": "game/assets/art/phase65/items/individual/knight_longsword.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_items", "density": 2},
+  {"path": "game/assets/art/phase65/items/individual/rogue_paired_knives.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_items", "density": 2},
+  {"path": "game/assets/art/phase65/items/individual/barber_bone_saw.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_items", "density": 2},
+  {"path": "game/assets/art/phase65/items/individual/dustreader_dust_lens.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_items", "density": 2},
+  {"path": "game/assets/art/phase65/items/individual/priestess_holy_rod.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_items", "density": 2},
+  {"path": "game/assets/art/phase65/items/individual/rusted_sword.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_items", "density": 2},
+  {"path": "game/assets/art/phase65/items/individual/temple_plate.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_items", "density": 2},
+  {"path": "game/assets/art/phase65/items/individual/patched_leathers.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_items", "density": 2},
+  {"path": "game/assets/art/phase65/items/individual/pilgrim_robe.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_items", "density": 2},
+  {"path": "game/assets/art/phase65/items/individual/holed_plate.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_items", "density": 2},
+  {"path": "game/assets/art/phase65/items/individual/broken_rosary.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_items", "density": 2},
+  {"path": "game/assets/art/phase65/items/individual/tide_eye_tooth_charm.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_items", "density": 2},
+  {"path": "game/assets/art/phase65/items/individual/lamp_keepers_wick.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_items", "density": 2},
+  {"path": "game/assets/art/phase65/items/individual/shell_scale_ward.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_items", "density": 2},
+  {"path": "game/assets/art/phase65/items/individual/clean_bandage.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_items", "density": 2},
+  {"path": "game/assets/art/phase65/items/individual/hard_bread.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_items", "density": 2},
+  {"path": "game/assets/art/phase65/items/individual/murky_water.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_items", "density": 2},
+  {"path": "game/assets/art/phase65/items/individual/lantern_oil.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_items", "density": 2},
+  {"path": "game/assets/art/phase65/items/individual/bitter_herbs.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_items", "density": 2},
+  {"path": "game/assets/art/phase65/items/individual/empty_vial.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_items", "density": 2},
+  {"path": "game/assets/art/phase65/items/individual/full_dust_vial.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_items", "density": 2},
+  {"path": "game/assets/art/phase65/items/individual/remembering_armour_shard.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_items", "density": 2},
+  {"path": "game/assets/art/phase65/items/individual/temple_badge.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_items", "density": 2},
+  {"path": "game/assets/art/phase65/items/individual/debt_note.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_items", "density": 2},
+  {"path": "game/assets/art/phase65/items/individual/dust_shard.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_items", "density": 2},
+  {"path": "game/assets/art/phase65/items/individual/dust_root_seed.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_items", "density": 2},
+  {"path": "game/assets/art/phase65/items/key.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_items", "density": 2},
+  {"path": "game/assets/art/phase65/items/tool.png", "kind": "detail", "cell": [64, 64], "frames": 1, "batch": "icons_items", "density": 2},
+  {"path": "game/assets/art/phase65/vfx/slash_arc.png", "kind": "world_sprite", "cell": [32, 32], "frames": 4, "batch": "fx_library"},
+  {"path": "game/assets/art/phase65/vfx/thrust_streak.png", "kind": "world_sprite", "cell": [32, 32], "frames": 3, "batch": "fx_library"},
+  {"path": "game/assets/art/phase65/vfx/impact_sparks.png", "kind": "world_sprite", "cell": [32, 32], "frames": 4, "batch": "fx_library"},
+  {"path": "game/assets/art/phase65/vfx/stun_stars.png", "kind": "world_sprite", "cell": [32, 32], "frames": 6, "batch": "fx_library"},
+  {"path": "game/assets/art/phase65/vfx/stone_dust.png", "kind": "world_sprite", "cell": [32, 32], "frames": 4, "batch": "fx_library"},
+  {"path": "game/assets/art/phase65/vfx/heal_glow.png", "kind": "world_sprite", "cell": [32, 32], "frames": 5, "batch": "fx_library"},
+  {"path": "game/assets/art/phase65/vfx/threads.png", "kind": "world_sprite", "cell": [32, 32], "frames": 4, "batch": "fx_library"},
+  {"path": "game/assets/art/phase65/vfx/prayer_halo.png", "kind": "world_sprite", "cell": [32, 32], "frames": 6, "batch": "fx_library"},
+  {"path": "game/assets/art/phase65/vfx/dust_bolt.png", "kind": "world_sprite", "cell": [32, 32], "frames": 4, "batch": "fx_library"},
+  {"path": "game/assets/art/phase65/vfx/blight_crystals.png", "kind": "world_sprite", "cell": [32, 32], "frames": 6, "batch": "fx_library"},
+  {"path": "game/assets/art/phase65/vfx/mark_sigil.png", "kind": "world_sprite", "cell": [32, 32], "frames": 4, "batch": "fx_library"},
+  {"path": "game/assets/art/phase65/vfx/smoke_step.png", "kind": "world_sprite", "cell": [32, 32], "frames": 4, "batch": "fx_library"},
+  {"path": "game/assets/art/phase65/vfx/knife_throw.png", "kind": "world_sprite", "cell": [32, 32], "frames": 4, "batch": "fx_library"},
+  {"path": "game/assets/art/phase65/vfx/rally_arcs.png", "kind": "world_sprite", "cell": [32, 32], "frames": 4, "batch": "fx_library"},
+  {"path": "game/assets/art/phase65/vfx/dust_dissolve.png", "kind": "world_sprite", "cell": [32, 32], "frames": 5, "batch": "fx_library"},
+  {"path": "game/assets/art/phase65/vfx/amber_haze.png", "kind": "world_sprite", "cell": [32, 32], "frames": 4, "batch": "fx_library"},
+  {"path": "game/assets/art/phase65/vfx/powder_scatter.png", "kind": "world_sprite", "cell": [32, 32], "frames": 5, "batch": "fx_library"},
+  {"path": "game/assets/art/phase65/vfx/silver_seams.png", "kind": "world_sprite", "cell": [32, 32], "frames": 4, "batch": "fx_library"},
+  {"path": "game/assets/art/phase65/vfx/reveal_rings.png", "kind": "world_sprite", "cell": [32, 32], "frames": 4, "batch": "fx_library"},
+  {"path": "game/assets/art/phase65/vfx/prayer_failure.png", "kind": "world_sprite", "cell": [32, 32], "frames": 4, "batch": "fx_library"},
+  {"path": "game/assets/art/phase65/vfx/dust_grains.png", "kind": "world_sprite", "cell": [32, 32], "frames": 4, "batch": "fx_library"},
+  {"path": "game/assets/art/phase65/vfx/stone_shards.png", "kind": "world_sprite", "cell": [32, 32], "frames": 4, "batch": "fx_library"},
+  {"path": "game/assets/art/phase65/status/glyphs/blight.png", "kind": "detail", "cell": [24, 24], "frames": 1, "batch": "ui_kit", "density": 2},
+  {"path": "game/assets/art/phase65/status/glyphs/bleed.png", "kind": "detail", "cell": [24, 24], "frames": 1, "batch": "ui_kit", "density": 2},
+  {"path": "game/assets/art/phase65/status/glyphs/stun.png", "kind": "detail", "cell": [24, 24], "frames": 1, "batch": "ui_kit", "density": 2},
+  {"path": "game/assets/art/phase65/status/glyphs/guard.png", "kind": "detail", "cell": [24, 24], "frames": 1, "batch": "ui_kit", "density": 2},
+  {"path": "game/assets/art/phase65/status/glyphs/common.png", "kind": "detail", "cell": [16, 16], "frames": 1, "batch": "ui_kit", "density": 2},
+  {"path": "game/assets/art/phase65/status/glyphs/uncommon.png", "kind": "detail", "cell": [16, 16], "frames": 1, "batch": "ui_kit", "density": 2},
+  {"path": "game/assets/art/phase65/status/glyphs/rare.png", "kind": "detail", "cell": [16, 16], "frames": 1, "batch": "ui_kit", "density": 2},
+  {"path": "game/assets/art/phase65/status/glyphs/story.png", "kind": "detail", "cell": [16, 16], "frames": 1, "batch": "ui_kit", "density": 2},
+  {"path": "game/assets/art/phase65/status/last_breath.png", "kind": "world_sprite", "cell": [64, 64], "frames": 1, "batch": "ui_kit"},
+  {"path": "game/assets/art/phase65/status/glyphs/mark.png", "kind": "detail", "cell": [24, 24], "frames": 1, "batch": "ui_kit", "density": 2},
+  {"path": "game/assets/art/phase65/status/glyphs/weaken.png", "kind": "detail", "cell": [24, 24], "frames": 1, "batch": "ui_kit", "density": 2},
+  {"path": "game/assets/art/phase65/status/glyphs/blind.png", "kind": "detail", "cell": [24, 24], "frames": 1, "batch": "ui_kit", "density": 2},
+  {"path": "game/assets/art/phase65/status/glyphs/taunt.png", "kind": "detail", "cell": [24, 24], "frames": 1, "batch": "ui_kit", "density": 2},
+  {"path": "game/assets/art/phase65/status/accessible/bleed.png", "kind": "detail", "cell": [24, 24], "frames": 1, "batch": "ui_kit", "density": 2},
+  {"path": "game/assets/art/phase65/status/accessible/blight.png", "kind": "detail", "cell": [24, 24], "frames": 1, "batch": "ui_kit", "density": 2},
+  {"path": "game/assets/art/phase65/status/accessible/stun.png", "kind": "detail", "cell": [24, 24], "frames": 1, "batch": "ui_kit", "density": 2},
+  {"path": "game/assets/art/phase65/status/accessible/mark.png", "kind": "detail", "cell": [24, 24], "frames": 1, "batch": "ui_kit", "density": 2},
+  {"path": "game/assets/art/phase65/status/accessible/weaken.png", "kind": "detail", "cell": [24, 24], "frames": 1, "batch": "ui_kit", "density": 2},
+  {"path": "game/assets/art/phase65/status/accessible/blind.png", "kind": "detail", "cell": [24, 24], "frames": 1, "batch": "ui_kit", "density": 2},
+  {"path": "game/assets/art/phase65/status/accessible/guard.png", "kind": "detail", "cell": [24, 24], "frames": 1, "batch": "ui_kit", "density": 2},
+  {"path": "game/assets/art/phase65/status/accessible/taunt.png", "kind": "detail", "cell": [24, 24], "frames": 1, "batch": "ui_kit", "density": 2},
+  {"path": "game/assets/art/phase65/fx/impact.png", "kind": "world_sprite", "cell": [64, 64], "frames": 1, "batch": "fx_library"},
+  {"path": "game/assets/art/phase65/fx/dust.png", "kind": "world_sprite", "cell": [64, 64], "frames": 1, "batch": "fx_library"},
+  {"path": "game/assets/art/phase65/fx/shards.png", "kind": "world_sprite", "cell": [64, 64], "frames": 1, "batch": "fx_library"},
+  {"path": "game/assets/art/phase65/fx/sparks.png", "kind": "world_sprite", "cell": [64, 64], "frames": 1, "batch": "fx_library"},
+  {"path": "game/assets/art/phase65/skills/combat/keys/knight.png", "kind": "world_sprite", "cell": [256, 256], "frames": 36, "batch": "sheet_knight"},
+  {"path": "game/assets/art/phase65/skills/combat/keys/rogue.png", "kind": "world_sprite", "cell": [256, 256], "frames": 36, "batch": "sheet_rogue"},
+  {"path": "game/assets/art/phase65/skills/combat/keys/barber_surgeon.png", "kind": "world_sprite", "cell": [256, 256], "frames": 42, "batch": "sheet_barber"},
+  {"path": "game/assets/art/phase65/skills/combat/keys/dustreader.png", "kind": "world_sprite", "cell": [256, 256], "frames": 36, "batch": "sheet_dustreader"},
+  {"path": "game/assets/art/phase65/skills/combat/keys/priestess.png", "kind": "world_sprite", "cell": [256, 256], "frames": 36, "batch": "sheet_priestess"},
+  {"path": "game/assets/art/phase65/skills/combat/keys/awakened.png", "kind": "world_sprite", "cell": [256, 256], "frames": 24, "batch": "sheet_awakened"},
+  {"path": "game/assets/art/phase65/skills/combat/keys/julian.png", "kind": "world_sprite", "cell": [256, 256], "frames": 24, "batch": "sheet_julian"},
+  {"path": "game/assets/art/phase65/skills/combat/keys/alice.png", "kind": "world_sprite", "cell": [256, 256], "frames": 24, "batch": "sheet_alice"},
+  {"path": "game/assets/art/phase65/skills/combat/rogue.png", "kind": "world_sprite", "cell": [256, 256], "frames": 14, "batch": "sheet_rogue"},
+  {"path": "game/assets/art/phase65/skills/combat/barber_surgeon.png", "kind": "world_sprite", "cell": [256, 256], "frames": 11, "batch": "sheet_barber"},
+  {"path": "game/assets/art/phase65/skills/combat/dustreader.png", "kind": "world_sprite", "cell": [256, 256], "frames": 10, "batch": "sheet_dustreader"},
+  {"path": "game/assets/art/phase65/skills/combat/priestess.png", "kind": "world_sprite", "cell": [256, 256], "frames": 7, "batch": "sheet_priestess"},
+  {"path": "game/assets/art/phase65/skills/combat/julian.png", "kind": "world_sprite", "cell": [256, 256], "frames": 8, "batch": "sheet_julian"},
+  {"path": "game/assets/art/phase65/skills/combat/alice.png", "kind": "world_sprite", "cell": [256, 256], "frames": 7, "batch": "sheet_alice"},
+  {"path": "game/assets/art/phase65/skills/poses/alice.png", "kind": "world_sprite", "cell": [128, 160], "frames": 8, "batch": "sheet_alice"},
+  {"path": "game/assets/art/phase65/skills/poses/awakened.png", "kind": "world_sprite", "cell": [128, 160], "frames": 10, "batch": "sheet_awakened"},
+  {"path": "game/assets/art/phase65/skills/poses/barber.png", "kind": "world_sprite", "cell": [128, 160], "frames": 7, "batch": "sheet_barber"},
+  {"path": "game/assets/art/phase65/skills/poses/dustreader.png", "kind": "world_sprite", "cell": [128, 160], "frames": 6, "batch": "sheet_dustreader"},
+  {"path": "game/assets/art/phase65/skills/poses/julian.png", "kind": "world_sprite", "cell": [128, 160], "frames": 4, "batch": "sheet_julian"},
+  {"path": "game/assets/art/phase65/skills/poses/knight.png", "kind": "world_sprite", "cell": [128, 160], "frames": 15, "batch": "sheet_knight"},
+  {"path": "game/assets/art/phase65/skills/poses/priestess.png", "kind": "world_sprite", "cell": [128, 160], "frames": 6, "batch": "sheet_priestess"},
+  {"path": "game/assets/art/phase65/skills/poses/rogue.png", "kind": "world_sprite", "cell": [128, 160], "frames": 7, "batch": "sheet_rogue"},
+  {"path": "game/assets/art/phase65/enemies/actions/repeater.png", "batch": "sheet_repeater", "kind": "world_sprite", "cell": [128, 160], "frames": 6},
+  {"path": "game/assets/art/phase65/enemies/actions/dust_root.png", "batch": "sheet_dust_root", "kind": "world_sprite", "cell": [128, 160], "frames": 12},
+  {"path": "game/assets/art/phase65/enemies/actions/lamp_keeper.png", "batch": "sheet_lamp_keeper", "kind": "world_sprite", "cell": [128, 160], "frames": 18},
+  {"path": "game/assets/art/phase65/enemies/actions/crystal_sentinel.png", "batch": "sheet_crystal_sentinel", "kind": "world_sprite", "cell": [128, 160], "frames": 12},
+  {"path": "game/assets/art/phase65/enemies/actions/ossuary_hound.png", "batch": "sheet_ossuary_hound", "kind": "world_sprite", "cell": [128, 160], "frames": 12},
+  {"path": "game/assets/art/phase65/enemies/actions/root_mother.png", "batch": "sheet_root_mother", "kind": "world_sprite", "cell": [160, 208], "frames": 42},
+  {"path": "game/assets/art/phase65/enemies/actions/moonwatch_beast.png", "batch": "sheet_moonwatch_beast", "kind": "world_sprite", "cell": [160, 208], "frames": 36},
+  {"path": "game/assets/art/phase65/enemies/actions/tide_eye.png", "batch": "sheet_tide_eye", "kind": "world_sprite", "cell": [128, 160], "frames": 6},
+  {"path": "game/assets/art/phase65/enemies/actions/maddened_merfolk.png", "batch": "sheet_maddened_merfolk", "kind": "world_sprite", "cell": [128, 160], "frames": 12},
+  {"path": "game/assets/art/phase65/enemies/actions/shellback.png", "batch": "sheet_shellback", "kind": "world_sprite", "cell": [128, 160], "frames": 12},
+  {"path": "game/assets/art/phase65/enemies/actions/tide_caller.png", "batch": "sheet_tide_caller", "kind": "world_sprite", "cell": [128, 160], "frames": 12},
+  {"path": "game/assets/art/phase65/enemies/actions/dust_drowned_miner.png", "batch": "sheet_dust_drowned_miner", "kind": "world_sprite", "cell": [128, 160], "frames": 12},
+  {"path": "game/assets/art/phase65/enemies/actions/tide_eye_matriarch.png", "batch": "sheet_tide_eye_matriarch", "kind": "world_sprite", "cell": [160, 208], "frames": 42},
+  {"path": "game/assets/art/phase65/enemies/actions/tidewarden.png", "batch": "sheet_tidewarden", "kind": "world_sprite", "cell": [160, 208], "frames": 54}
  ]
 }

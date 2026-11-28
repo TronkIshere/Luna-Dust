@@ -381,9 +381,12 @@ func set_map_character(unit_id: String) -> void:
 	sprite.sprite_frames = selected
 	_approved_map = frames != null
 	_walk_clip = &"walk_S"
-	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if _approved_map else CanvasItem.TEXTURE_FILTER_PARENT_NODE
-	sprite.scale = Vector2.ONE * CharacterArt.MAP_SCALE if _approved_map else Vector2.ONE
-	sprite.offset = Vector2(0, -26) if _approved_map else Vector2(0, -18)
+	if _approved_map:
+		CharacterArt.place_map(sprite)
+	else:
+		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_PARENT_NODE
+		sprite.scale = Vector2.ONE
+		sprite.offset = Vector2(0, -18)
 	_idle_player()
 	var rest := selected.get_frame_texture(&"walk_S" if _approved_map else &"idle", 0)
 	SceneLighting.actor_shadow(sprite, null if selected == CharacterArt.AWAKENED_MAP else rest)

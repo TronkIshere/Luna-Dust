@@ -53,6 +53,8 @@ var active_play: Node2D
 var contract_index := 0
 var guild_name := ""
 var message_panel: PanelContainer
+var message_line: HBoxContainer
+var message_portrait: TextureRect
 var message_text: Label
 var story_button: Button
 var choice_buttons: VBoxContainer
@@ -212,7 +214,13 @@ func _present_trigger(trigger: Dictionary) -> void:
 	for action: Dictionary in trigger["actions"]:
 		match action["do"]:
 			"scene":
+				var opening_wake: bool = action["scene"] == "canto1:prologue_wake"
+				if opening_wake:
+					await _play_wake()
 				await _dialogue(action["scene"])
+				if opening_wake:
+					avatar.sprite_frames = CharacterArt.AWAKENED_MAP
+					_pose_avatar(true)
 			"dialogue":
 				await _dialogue(action["dialogue"])
 				var next := _event("dialogue_end", action["dialogue"])
@@ -226,6 +234,14 @@ func _present_trigger(trigger: Dictionary) -> void:
 				elif action["ui"] == "pack":
 					await _dialogue("canto1:prologue_gear")
 	_update_story_map()
+
+
+func _play_wake() -> void:
+	avatar.sprite_frames = CharacterArt.AWAKENED_WAKE
+	var last := avatar.sprite_frames.get_frame_texture(&"wake", 5)
+	CharacterArt.place_sprite(avatar, last, CharacterArt.map_extent(), 0.0)
+	avatar.play(&"wake")
+	await avatar.animation_finished
 
 
 func _grant(items: Array) -> void:
@@ -343,11 +359,21 @@ func _build_story_panel() -> void:
 	message_panel.size = Vector2(616, 105)
 	var body := VBoxContainer.new()
 	message_panel.add_child(body)
+	message_line = HBoxContainer.new()
+	body.add_child(message_line)
+	message_portrait = TextureRect.new()
+	message_portrait.custom_minimum_size = Vector2(48, 48)
+	message_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	message_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	message_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	message_portrait.hide()
+	message_line.add_child(message_portrait)
 	message_text = Label.new()
 	message_text.add_theme_font_override("font", STORY_FONT)
 	message_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	message_text.custom_minimum_size = Vector2(595, 44)
-	body.add_child(message_text)
+	message_text.custom_minimum_size.y = 44
+	message_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	message_line.add_child(message_text)
 	story_button = Button.new()
 	story_button.text = tr("ui.title.continue")
 	story_button.pressed.connect(func() -> void: story_next.emit())
@@ -359,9 +385,11 @@ func _build_story_panel() -> void:
 	message_panel.hide()
 
 
-func _message(line: String) -> void:
+func _message(line: String, portrait: Texture2D = null) -> void:
+	message_portrait.texture = portrait
+	message_portrait.visible = portrait != null
 	message_text.text = line
-	story_button.text = tr("ui.title.continue") + " · E"
+	story_button.text = "%s [E]" % tr("ui.title.continue")
 	message_panel.show()
 	story_button.grab_focus()
 	await story_next
@@ -372,21 +400,41 @@ func _dialogue(id: String) -> void:
 	var lines: Array = dialogues.get(id, {}).get("lines", [])
 	for row: Dictionary in lines:
 		if row.has("text"):
-			await _message(tr(row["text"]))
+			await _message(tr(row["text"]), CharacterArt.dialogue_portrait(row.get("speaker", ""), row.get("expression", "")))
+			if id == "canto1:prologue_quarter" and row.get("speaker") == "canto1:spk_child":
+				await _child_runs()
 		elif row.has("choices"):
 			var choices: Array = row["choices"]
 			var chosen := await _choose_story_line(choices)
 			if chosen >= 0:
 				for reply: Dictionary in choices[chosen].get("then", []):
-					await _message(tr(reply["text"]))
+					await _message(tr(reply["text"]),
+						CharacterArt.dialogue_portrait(reply.get("speaker", ""), reply.get("expression", "")))
 	if not lines.is_empty() and "--canto-campaign-test" in LaunchOptions.args():
 		print("CANTO STORY ", id)
+
+
+func _child_runs() -> void:
+	if not is_instance_valid(map) or map.data["zone"] != "Z4":
+		return
+	var destination := map.anchor_position("child_run_to")
+	var travel := map.walk_npc("child", destination, 112.0)
+	if travel == null:
+		return
+	var focus: bool = GameSettings.value("closeups") and not GameSettings.value("flicker_reduction")
+	if focus:
+		_follow_position(map.anchor_position("child").lerp(destination, 0.5))
+		camera.reset_smoothing()
+	await travel.finished
+	if focus:
+		_follow_avatar()
+		camera.reset_smoothing()
 
 
 func _choose_story_line(options: Array) -> int:
 	if options.is_empty():
 		return -1
-	message_text.hide()
+	message_line.hide()
 	story_button.hide()
 	for index in options.size():
 		var button := Button.new()
@@ -403,7 +451,7 @@ func _choose_story_line(options: Array) -> int:
 	for button: Node in choice_buttons.get_children():
 		choice_buttons.remove_child(button)
 		button.queue_free()
-	message_text.show()
+	message_line.show()
 	story_button.show()
 	return selected
 
@@ -550,11 +598,15 @@ func _caption() -> void:
 
 
 func _follow_avatar() -> void:
+	_follow_position(avatar.position)
+
+
+func _follow_position(at: Vector2) -> void:
 	var extent := map.world_size()
 	var half := VIEW / 2.0
 	camera.position = Vector2(
-		clampf(avatar.position.x, half.x, extent.x - half.x) if extent.x >= VIEW.x else extent.x / 2.0,
-		clampf(avatar.position.y, half.y, extent.y - half.y) if extent.y >= VIEW.y else extent.y / 2.0,
+		clampf(at.x, half.x, extent.x - half.x) if extent.x >= VIEW.x else extent.x / 2.0,
+		clampf(at.y, half.y, extent.y - half.y) if extent.y >= VIEW.y else extent.y / 2.0,
 	).round()
 
 

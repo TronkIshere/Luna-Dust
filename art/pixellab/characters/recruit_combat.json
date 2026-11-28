@@ -1,0 +1,180 @@
+{
+  "art_source": "host_image",
+  "generator": "OpenAI ImageGen",
+  "cell": [
+    256,
+    256
+  ],
+  "foot": 244,
+  "contact_frame": 4,
+  "pose_reference": "0112ef8f6fe443f61655f7dbc530ff4f0f73de5b",
+  "cycle": [
+    "ready",
+    "anticipation",
+    "windup",
+    "contact",
+    "follow_through",
+    "recovery"
+  ],
+  "idle_silhouette_overlap": {
+    "knight": 0.501,
+    "rogue": 0.538,
+    "barber": 0.522,
+    "dustreader": 0.521,
+    "priestess": 0.576
+  },
+  "variants": {
+    "knight_r1": {
+      "sources": {
+        "art/ref/characters/recruits/source/combat/knight_r1-a.png": "34f994a7edc18e0e751c075c6111a43f6761c3035e5393663069122f4efc37fd",
+        "art/ref/characters/recruits/source/combat/knight_r1-b.png": "fb0b83206ec6cd3f2f8ebae7f41c746a4aaf987fab94512057553d206c9272a9"
+      },
+      "atlas": "59d3564094e70470f3f6e4c401c5448681d946aaabb09794302237cc4c0b47c2",
+      "skills": [
+        "knight_strike",
+        "knight_interpose",
+        "knight_bash",
+        "knight_rally",
+        "knight_brace",
+        "knight_oathblade"
+      ]
+    },
+    "knight_r2": {
+      "sources": {
+        "art/ref/characters/recruits/source/combat/knight_r2-a.png": "3cc3ccab27048dc7261dcd78abd2a286d71f78e1ba07fd14dcf7d481bada5c2b",
+        "art/ref/characters/recruits/source/combat/knight_r2-b.png": "2e7a1e2bcc252b5244e1966a115a71137016d96bd088f09083bf7e956230c6a1"
+      },
+      "atlas": "405270f0e1362f0a2f024bc0f6a68707359b0df3d341c8f0dbb6aaf595d7ca1c",
+      "skills": [
+        "knight_strike",
+        "knight_interpose",
+        "knight_bash",
+        "knight_rally",
+        "knight_brace",
+        "knight_oathblade"
+      ]
+    },
+    "rogue_r1": {
+      "sources": {
+        "art/ref/characters/recruits/source/combat/rogue_r1-a.png": "96693328728cc898a0373154829260d42985eb569ee1ace5b6396d634af245a6",
+        "art/ref/characters/recruits/source/combat/rogue_r1-b.png": "a65b2b66029bd765f193a83164567d334aa4ed6422183d3462150118824dea4d"
+      },
+      "atlas": "b159456f7e19da0e8954ccab9d11d02dcecd8f6d463547bfdf6cd46dd2335447",
+      "skills": [
+        "rogue_shiv",
+        "rogue_backstab",
+        "rogue_throw",
+        "rogue_fan",
+        "rogue_smoke_step",
+        "rogue_mark"
+      ]
+    },
+    "rogue_r2": {
+      "sources": {
+        "art/ref/characters/recruits/source/combat/rogue_r2-a.png": "4f28ebef35054aaa8008b05d993027ab2e59f5ee41934866b08963138af8ad20",
+        "art/ref/characters/recruits/source/combat/rogue_r2-b.png": "aeb90c41eed0066e60432d231816ebd97c13a92a242479e4bba21d3f2a53d428"
+      },
+      "atlas": "4049246b8e727356a7a22584c08c90c4e7f41f6bbd9550e92e7e28c5b9db94f5",
+      "skills": [
+        "rogue_shiv",
+        "rogue_backstab",
+        "rogue_throw",
+        "rogue_fan",
+        "rogue_smoke_step",
+        "rogue_mark"
+      ]
+    },
+    "barber_r1": {
+      "sources": {
+        "art/ref/characters/recruits/source/combat/barber_r1-a.png": "827258dcf04c48b1fcafb332e961f72639d2a349fc78adda5dfb2792304c3dfe",
+        "art/ref/characters/recruits/source/combat/barber_r1-b.png": "17f2e73bac44bdf41394e728b7de672437785abe1327cc9eda9049936670e190"
+      },
+      "atlas": "09d6f74fa36980f3c0fc55939c31918bc0af1469077c0e2d784a3daa64f62153",
+      "skills": [
+        "barber_bonesaw",
+        "barber_field_surgery",
+        "barber_tourniquet",
+        "barber_leech_jar",
+        "barber_bloodletting",
+        "barber_laudanum",
+        "barber_amputate"
+      ]
+    },
+    "barber_r2": {
+      "sources": {
+        "art/ref/characters/recruits/source/combat/barber_r2-a.png": "bc37e4ffe9101e23bfe81cf098dfbd26b0e4f5cce29b5287c90de9c17eb6d933",
+        "art/ref/characters/recruits/source/combat/barber_r2-b.png": "5700eeff1e58e9a9ed02063af2c863e17b0d732e2c495a479787b068116b88d8"
+      },
+      "atlas": "fcd7ac177ce66afe1d5e0d7583877abcc48bbdb7bacdd31ef136f5499c382ce9",
+      "skills": [
+        "barber_bonesaw",
+        "barber_field_surgery",
+        "barber_tourniquet",
+        "barber_leech_jar",
+        "barber_bloodletting",
+        "barber_laudanum",
+        "barber_amputate"
+      ]
+    },
+    "dustreader_r1": {
+      "sources": {
+        "art/ref/characters/recruits/source/combat/dustreader_r1-a.png": "d46927a3dafe856c1405ee41722ab024ee36312280ee07c36edef40130aa6056",
+        "art/ref/characters/recruits/source/combat/dustreader_r1-b.png": "b26d599c27da5689f39995e479a9f4b26750efb520665f034176988a36006bee"
+      },
+      "atlas": "71e2fde91ba956c3dccd401e3af8c74bac612f091d9edbe353834053cccccd91",
+      "skills": [
+        "dust_pale_bolt",
+        "dust_moonsight",
+        "dust_silver_seams",
+        "dust_weave_wounds",
+        "dust_hush",
+        "dust_unmaking"
+      ]
+    },
+    "dustreader_r2": {
+      "sources": {
+        "art/ref/characters/recruits/source/combat/dustreader_r2-a.png": "554c5c049882d5c11717a27fd0687cdd723ba646cb18170cebf2de01a80d9ffe",
+        "art/ref/characters/recruits/source/combat/dustreader_r2-b.png": "0054bed422d80f0c933e2c572b96ca6f96dc6785fc1a578a553b23ef1c686934"
+      },
+      "atlas": "4f7aa727a3b95ec18e938d64a6b3d2db0acb15baf0131b511db331ee7b455784",
+      "skills": [
+        "dust_pale_bolt",
+        "dust_moonsight",
+        "dust_silver_seams",
+        "dust_weave_wounds",
+        "dust_hush",
+        "dust_unmaking"
+      ]
+    },
+    "priestess_r1": {
+      "sources": {
+        "art/ref/characters/recruits/source/combat/priestess_r1-a.png": "b11a11570ef8198e80f856a1802df99d1b2dc7f0eab75de1e7b8a756bbc2351e",
+        "art/ref/characters/recruits/source/combat/priestess_r1-b.png": "237678d2714bfde83469d433863362849c8b3ae6521a9224f12a0f3fb498d89b"
+      },
+      "atlas": "5d6c3d06e3dce18bb6466b71e5e82345bfcbce7c701fcfbe2597cc528d6d76ec",
+      "skills": [
+        "priestess_rod_strike",
+        "priestess_mending",
+        "priestess_cleanse_dust",
+        "priestess_prayer",
+        "priestess_vigil",
+        "priestess_benediction"
+      ]
+    },
+    "priestess_r2": {
+      "sources": {
+        "art/ref/characters/recruits/source/combat/priestess_r2-a.png": "79fa5762e9040f016b119541a58b3562cbb362ac2cd5e188a3603a0a6c422148",
+        "art/ref/characters/recruits/source/combat/priestess_r2-b.png": "fad27f24e6bb46bc5815c4e8652a31ba35d004679e32ac35b232c5519b4198db"
+      },
+      "atlas": "ccd545835dc846636a6674d9c6e2ae0732ea685047c040b8e255ca556d5663ce",
+      "skills": [
+        "priestess_rod_strike",
+        "priestess_mending",
+        "priestess_cleanse_dust",
+        "priestess_prayer",
+        "priestess_vigil",
+        "priestess_benediction"
+      ]
+    }
+  }
+}

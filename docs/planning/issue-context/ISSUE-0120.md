@@ -2,7 +2,7 @@
 issue: 120
 key: P7-QA-04
 schema: 1
-generated: 2026-11-26
+generated: 2026-11-28
 -->
 # Issue #120 — P7-QA-04: execution context
 
@@ -20,14 +20,16 @@ generated: 2026-11-26
 | Type | testing |
 | Estimate | S (≤ 3 person-days) (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-11-26 (sections A–L) |
+| Context document | schema 1 · generated 2026-11-28 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
-- **Why it exists:** Luna Dust balances must stay consistent across all Canto I flows.
+- **Why it exists:** > **P7 disposition, 2026-11-28 ICT.** A07 adds continuous developer testing with persistent, isolated development/staging accounts. Reuse existing QA accounts or provision up to four dedicated accounts. Use the existing APIs, scripts and fixtures in bounded batches to cover expeditions, rewards, inventory, direct LD sales, barter, co-op, settlement, item ownership, retries and reconciliation. Accumulate labelled synthetic transaction and economy data. Keep credentials, wallets and datasets separate from production. Only already implemented and approved devnet capabilities are in scope where applicable. Preserve #99, #371, all acceptance criteria below and the economy-owner review. Developer and automated sessions never satisfy #306; #283 stays deferred. [Recorded A01–A08 authorization](https://github.com/TronkIshere/Luna-Dust/issues/118#issuecomment-7235501323).
+
+Luna Dust balances must stay consistent across all Canto I flows.
 - **Expected result:** Evidence that emission, sinks and balances reconcile.
 - **Contribution to the phase:** Regression, security, load, ledger sanity, operations, closed beta, release candidate (IP-5) and the G2 launch decision. No new features or content.
-- **Feeds:** [#124](ISSUE-0124.md) `P7-QA-05` (integration/acceptance checkpoint).
+- **Feeds:** [#125](ISSUE-0125.md) `P7-INT-01` (integration/acceptance checkpoint).
 
 **Included**
 
@@ -52,18 +54,18 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
-| #116 `P6-GATE-01` P6 phase closure — Canto I content-complete sign-off | Phase gate | Content-complete sign-off and P6 closure. | [ISSUE-0116.md](ISSUE-0116.md) | OPEN |
+| #116 `P6-GATE-01` P6 phase closure — Canto I content-complete sign-off | Hard dependency | Content-complete sign-off and P6 closure. | [ISSUE-0116.md](ISSUE-0116.md) | CLOSED |
 
 #### #116 `P6-GATE-01`
 
-- **Why required:** Phase entry: the previous phase's exit evidence (decisions, contracts, artifacts) must be accepted.
+- **Why required:** Produces an output this issue builds on.
 - **Outputs needed:** Closure note in the P6 plan
 - **Decisions/contracts it establishes:** Phase exit evidence and every decision/contract recorded during that phase.
 - **Check before starting:** #116 is CLOSED with accepted evidence; [ISSUE-0116.md](ISSUE-0116.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
 
 ## E. Current technical state
 
-Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-11-28); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
 - **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Paths named by the issue:**
@@ -118,13 +120,11 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 | 3 | Net supply change per session is reported and reviewed by the economy owner | Review / sign-off by the named role | Linked review or comment from that role | An explicit approval from the named role (not the implementer) |
 | 4 | Test plan, executed results and evidence attached or linked | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
 
-### Solo, co-op and Sanctuary scope
-
-Include direct LD sales and bounty payouts in Canto I ledger and economy simulations.
-
-- Separate LD transferred by sales from bounty disbursements, rewards and sinks in the reconciliation report. Verify the configured bounty cap and budget, repeat-pair limits and absence of duplicate inventory or LD movements.
-
 ## J. Test and validation strategy
+
+Run continuous developer testing under [A07](../phases/P7_HARDENING_AND_RELEASE.md#2-approved-scope-for-the-current-run). Reuse existing QA accounts or provision up to four dedicated developer accounts and retain their state across batches in isolated development/staging. Keep credentials, wallets and datasets separate from production. Record the build, batch ID, scenario, account aliases and measured transaction outcomes with synthetic/developer labels. Use existing APIs, scripts and fixtures for expeditions, rewards, inventory, direct LD sales, barter, co-op, settlement, ownership, retries and reconciliation. Retain de-identified synthetic economic data for future devnet work and use only already implemented approved devnet capabilities where applicable.
+
+Preserve all four acceptance criteria and [#99](ISSUE-0099.md) and [#371](../phases/evidence/P7_371_FINANCIAL_PLAN.md). Developer or automated sessions never satisfy independent human evidence for [#306](ISSUE-0306.md). [#283](ISSUE-0283.md) is deferred.
 
 - The suite or study defined by this issue is the deliverable; its plan, raw output and evidence are attached.
 - **Tests/measurements named by the AC:** 0 reconciliation discrepancies after ≥ 1,000 simulated sessions
@@ -133,12 +133,12 @@ Include direct LD sales and bounty payouts in Canto I ledger and economy simulat
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#116](ISSUE-0116.md) `P6-GATE-01` (OPEN)
+- **Hard blockers:** [#116](ISSUE-0116.md) `P6-GATE-01` (CLOSED)
 - **Soft dependencies:** none
-- **Can run in parallel with:** [#117](ISSUE-0117.md) `P7-QA-01`
-- **Integration point:** [#124](ISSUE-0124.md) `P7-QA-05`
-- **Downstream consumers (wait for this issue):** [#124](ISSUE-0124.md) `P7-QA-05`
-- **Readiness at generation:** NOT READY — 1 hard prerequisite(s) open: #116.
+- **Can run in parallel with:** —
+- **Integration point:** [#125](ISSUE-0125.md) `P7-INT-01`
+- **Downstream consumers (wait for this issue):** [#124](ISSUE-0124.md) `P7-QA-05`, [#125](ISSUE-0125.md) `P7-INT-01`
+- **Readiness at generation:** all hard prerequisites closed — confirm acceptance, then Ready.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done
@@ -158,22 +158,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/120-p7-qa-04`)
-- **PR:** —
-- **Last verified commit:** —
+- **Status:** IN REVIEW
+- **Started:** 2026-11-28 ICT
+- **Branch:** `feature/120-p7-qa-04`
+- **PR:** [#385](https://github.com/TronkIshere/Luna-Dust/pull/385)
+- **Last verified commit:** Measured backend 768d1dc. Branch base eb7b4f9 after character art handoff.
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/3 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #116 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #116 are open. Do not create a branch.
+- **Work completed:** Kept four isolated developer accounts across staging restarts. Ran the existing trade, co-op and bounty fixtures, Sanctuary rest, and four lanes of 250 hosted settle-and-retry sessions.
+- **Files changed:** [Ledger report](../phases/evidence/P7_LEDGER_SANITY.md) and [labelled session dataset](../phases/evidence/P7_120_ECONOMY_SESSIONS.csv).
+- **Tests run and results:** 1,000 client receipts matched PostgreSQL; 40 duplicate retries matched originals. Zero ledger discrepancies, duplicate ownership effects, bounty pairs or burn rows.
+- **AC status:** All four criteria have linked evidence in the [ledger report](../phases/evidence/P7_LEDGER_SANITY.md). The [delegated AC3 decision](https://github.com/TronkIshere/Luna-Dust/pull/385#issuecomment-7236870306) accepts the net-supply assessment of the measured dataset.
+- **Final interfaces and contracts:** Existing backend, economy settings, wire contracts and scripts apply.
+- **Known limitations / remaining work:** The 1,000 hosted solo sessions ended in early retreat and the Canto I co-op observations ended in reconciled wipes. Long-term balance, affordability, anti-farming readiness and a successful full Canto I co-op extraction remain outside the AC3 disposition.
+- **Blockers:** Final-head validation and A02 merge checklist pending.
+- **Decisions made during execution:** [A01–A08 approval](https://github.com/TronkIshere/Luna-Dust/issues/118#issuecomment-7235501323) and [delegated AC3 acceptance](https://github.com/TronkIshere/Luna-Dust/pull/385#issuecomment-7236870306). Per-session results and economy settings are preserved.
+- **Downstream implications:** Private #125 requires accepted #120 and #332. Developer and synthetic data remain separate from #306 human evidence.
+- **Next exact action:** Validate the final head, record the exact-head A02 review and checklist, squash-merge and verify master. Then close #120, notify #125 and check #332.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0116.md; the documents in §C
 
 ### Upstream change notices
@@ -184,4 +184,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-28 | A07 developer testing approved within full ledger acceptance. |

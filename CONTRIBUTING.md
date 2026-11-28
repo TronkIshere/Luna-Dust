@@ -22,6 +22,8 @@ Before starting work, read [PROJECT_CONTEXT.md](docs/planning/execution/PROJECT_
 - Required before merge: CI green (once [#5](https://github.com/TronkIshere/Luna-Dust/issues/5) adds it) review under [GITHUB_WORKFLOW §5.1](docs/planning/execution/GITHUB_WORKFLOW.md): by default **≥ 1 approving review by a qualified independent reviewer** (not the author). Only when no such reviewer is available may the Project Owner personally post a documented `Solo-review exception (GITHUB_WORKFLOW §5.1)` comment. That comment is not a GitHub approving review and must never be presented as one. Reviewers check the diff against the issue's scope and every AC against its evidence.
 - Changes to shared contracts (`contracts/`, `content/schemas/`, migrations, `BlockchainPort`, world-state/event schemas) need a change note approved by every consuming side ([§8](docs/planning/execution/GITHUB_WORKFLOW.md#8-shared-contracts-coordinating-conflicting-changes)).
 
+For PRs covered by an explicit temporary arrangement in [GITHUB_WORKFLOW §5.1](docs/planning/execution/GITHUB_WORKFLOW.md#51-review-policy-hybrid), follow its recorded review and merge terms.
+
 ## 4. Merging
 
 - **Who may merge:** only the repository owner, until [#1](https://github.com/TronkIshere/Luna-Dust/issues/1) `P0-DEC-01` records the team and its reviewer roles; the authorised roles will then be recorded here. Authors never merge their own PR without review under §5.1 **and** the owner's explicit authorization of that specific merge. Review and merge authorization are separate requirements. Claude sessions open PRs but merge only with the owner's explicit authorisation for that PR ([§6.1](docs/planning/execution/GITHUB_WORKFLOW.md#61-who-may-merge)).

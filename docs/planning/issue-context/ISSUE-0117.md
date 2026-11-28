@@ -2,7 +2,7 @@
 issue: 117
 key: P7-QA-01
 schema: 1
-generated: 2026-11-26
+generated: 2026-11-28
 -->
 # Issue #117 — P7-QA-01: execution context
 
@@ -20,11 +20,13 @@ generated: 2026-11-26
 | Type | testing |
 | Estimate | M (≤ 1.5 person-weeks) (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-11-26 (sections A–L) |
+| Context document | schema 1 · generated 2026-11-28 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
-- **Why it exists:** Release quality requires one reliable regression suite.
+- **Why it exists:** > **P7 disposition, 2026-11-28 ICT.** Cancelled by the revised P7 scope. Keep the existing validation and regression scripts. The historical criteria below record the cancelled consolidation work. [Recorded A01–A08 authorization](https://github.com/TronkIshere/Luna-Dust/issues/118#issuecomment-7235501323).
+
+Release quality requires one reliable regression suite.
 - **Expected result:** A consolidated regression suite gating release candidates.
 - **Contribution to the phase:** Regression, security, load, ledger sanity, operations, closed beta, release candidate (IP-5) and the G2 launch decision. No new features or content.
 - **Feeds:** [#124](ISSUE-0124.md) `P7-QA-05` (integration/acceptance checkpoint).
@@ -56,18 +58,18 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
-| #116 `P6-GATE-01` P6 phase closure — Canto I content-complete sign-off | Phase gate | Content-complete sign-off and P6 closure. | [ISSUE-0116.md](ISSUE-0116.md) | OPEN |
+| #116 `P6-GATE-01` P6 phase closure — Canto I content-complete sign-off | Hard dependency | Content-complete sign-off and P6 closure. | [ISSUE-0116.md](ISSUE-0116.md) | CLOSED |
 
 #### #116 `P6-GATE-01`
 
-- **Why required:** Phase entry: the previous phase's exit evidence (decisions, contracts, artifacts) must be accepted.
+- **Why required:** Produces an output this issue builds on.
 - **Outputs needed:** Closure note in the P6 plan
 - **Decisions/contracts it establishes:** Phase exit evidence and every decision/contract recorded during that phase.
 - **Check before starting:** #116 is CLOSED with accepted evidence; [ISSUE-0116.md](ISSUE-0116.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
 
 ## E. Current technical state
 
-Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-11-28); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
 - **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Paths named by the issue:**
@@ -122,12 +124,6 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 | 3 | Flaky tests are fixed or quarantined with an issue (list attached) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
 | 4 | Test plan, executed results and evidence attached or linked | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
 
-### Solo, co-op and Sanctuary scope
-
-Include solo, two-client co-op, direct trade and bounty regressions in the release-candidate pipeline.
-
-- The release-candidate report includes independent solo progression, co-op split and regroup with reconnect and timeout, atomic trade, bounty eligibility and rejection of duplicate payout.
-
 ## J. Test and validation strategy
 
 - The suite or study defined by this issue is the deliverable; its plan, raw output and evidence are attached.
@@ -137,12 +133,12 @@ Include solo, two-client co-op, direct trade and bounty regressions in the relea
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#116](ISSUE-0116.md) `P6-GATE-01` (OPEN)
+- **Hard blockers:** [#116](ISSUE-0116.md) `P6-GATE-01` (CLOSED)
 - **Soft dependencies:** none
 - **Can run in parallel with:** [#118](ISSUE-0118.md) `P7-QA-02`, [#119](ISSUE-0119.md) `P7-QA-03`, [#120](ISSUE-0120.md) `P7-QA-04`
 - **Integration point:** [#124](ISSUE-0124.md) `P7-QA-05`
 - **Downstream consumers (wait for this issue):** [#124](ISSUE-0124.md) `P7-QA-05`
-- **Readiness at generation:** NOT READY — 1 hard prerequisite(s) open: #116.
+- **Readiness at generation:** all hard prerequisites closed — confirm acceptance, then Ready.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done
@@ -162,22 +158,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
+- **Status:** DONE
 - **Started:** —
 - **Branch:** — (planned: `feature/117-p7-qa-01`)
-- **PR:** —
+- **PR:** [#382](https://github.com/TronkIshere/Luna-Dust/pull/382)
 - **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
+- **Merged commit:** [f41b080](https://github.com/TronkIshere/Luna-Dust/commit/f41b080c890a66212656f04f943aee4a2c5e3017) (scope record).
+- **Work completed:** Cancellation recorded under the revised scope. Existing tests and validation remain available.
 - **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/3 verified
-- **Final interfaces and contracts:** —
+- **Tests run and results:** Historical product criteria are unverified. The [#382](https://github.com/TronkIshere/Luna-Dust/pull/382) validation receipt covers the scope-record tree.
+- **AC status:** 4 historical criteria unverified. The consolidation was cancelled by decision.
+- **Final interfaces and contracts:** Existing interfaces and test tooling continue to apply.
 - **Known limitations / remaining work:** —
-- **Blockers:** #116 open
-- **Decisions made during execution:** —
+- **Blockers:** Scope cancellation.
+- **Decisions made during execution:** [A01–A08 approval](https://github.com/TronkIshere/Luna-Dust/issues/118#issuecomment-7235501323)
 - **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #116 are open. Do not create a branch.
+- **Next exact action:** Closed as not planned under the scoped decision.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0116.md; the documents in §C
 
 ### Upstream change notices
@@ -188,4 +184,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-28 | Cancellation recorded under the revised scope. Existing tests and validation remain available. |

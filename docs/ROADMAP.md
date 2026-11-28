@@ -87,6 +87,8 @@ flowchart LR
 
 ## 5. Phase 3 — Live foundation and the next Canto (post-launch)
 
+Execution phase P8 is temporarily stopped while the team invests in story development and studies how community activity can directly shape the shared narrative and build anticipation between Cantos. See the [P8 pause and research direction](planning/phases/P8_LIVE_OPERATIONS_AND_NEXT_CANTO.md#temporary-pause--2026-11-28).
+
 - World Director v1 → v2 (events, scheduler, announcements, community goals; LIVE_OPERATIONS §7).
 - Canto II planning on the template (WORLD_AND_CANTOS §5.2), then production.
 - Pull in **[B]** systems only when a Canto needs them (e.g., factions, Bonds, Moonmark, crafting, more classes).

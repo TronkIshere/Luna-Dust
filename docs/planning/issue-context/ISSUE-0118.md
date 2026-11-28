@@ -2,7 +2,7 @@
 issue: 118
 key: P7-QA-02
 schema: 1
-generated: 2026-11-26
+generated: 2026-11-28
 -->
 # Issue #118 — P7-QA-02: execution context
 
@@ -20,14 +20,16 @@ generated: 2026-11-26
 | Type | testing |
 | Estimate | M (≤ 1.5 person-weeks) (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-11-26 (sections A–L) |
+| Context document | schema 1 · generated 2026-11-28 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
-- **Why it exists:** Permadeath and burns require trust. Most risk is ordinary web and game security.
+- **Why it exists:** > **P7 disposition, 2026-11-28 ICT.** Security delta only. Reuse accepted P5/P6 evidence at applicable revisions and test uncovered backend, authentication, admin, World Director and deployment security gaps. The existing acceptance criteria apply. [Recorded A01–A08 authorization](https://github.com/TronkIshere/Luna-Dust/issues/118#issuecomment-7235501323).
+
+Permadeath and burns require trust. Most risk is ordinary web and game security.
 - **Expected result:** A security review with findings fixed or accepted.
 - **Contribution to the phase:** Regression, security, load, ledger sanity, operations, closed beta, release candidate (IP-5) and the G2 launch decision. No new features or content.
-- **Feeds:** [#124](ISSUE-0124.md) `P7-QA-05` (integration/acceptance checkpoint).
+- **Feeds:** [#125](ISSUE-0125.md) `P7-INT-01` (integration/acceptance checkpoint).
 
 **Included**
 
@@ -51,18 +53,18 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
-| #116 `P6-GATE-01` P6 phase closure — Canto I content-complete sign-off | Phase gate | Content-complete sign-off and P6 closure. | [ISSUE-0116.md](ISSUE-0116.md) | OPEN |
+| #116 `P6-GATE-01` P6 phase closure — Canto I content-complete sign-off | Hard dependency | Content-complete sign-off and P6 closure. | [ISSUE-0116.md](ISSUE-0116.md) | CLOSED |
 
 #### #116 `P6-GATE-01`
 
-- **Why required:** Phase entry: the previous phase's exit evidence (decisions, contracts, artifacts) must be accepted.
+- **Why required:** Produces an output this issue builds on.
 - **Outputs needed:** Closure note in the P6 plan
 - **Decisions/contracts it establishes:** Phase exit evidence and every decision/contract recorded during that phase.
 - **Check before starting:** #116 is CLOSED with accepted evidence; [ISSUE-0116.md](ISSUE-0116.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
 
 ## E. Current technical state
 
-Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-11-28); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
 - **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Paths named by the issue:**
@@ -124,12 +126,12 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#116](ISSUE-0116.md) `P6-GATE-01` (OPEN)
+- **Hard blockers:** [#116](ISSUE-0116.md) `P6-GATE-01` (CLOSED)
 - **Soft dependencies:** none
-- **Can run in parallel with:** [#117](ISSUE-0117.md) `P7-QA-01`, [#119](ISSUE-0119.md) `P7-QA-03`
-- **Integration point:** [#124](ISSUE-0124.md) `P7-QA-05`
-- **Downstream consumers (wait for this issue):** [#124](ISSUE-0124.md) `P7-QA-05`
-- **Readiness at generation:** NOT READY — 1 hard prerequisite(s) open: #116.
+- **Can run in parallel with:** —
+- **Integration point:** [#125](ISSUE-0125.md) `P7-INT-01`
+- **Downstream consumers (wait for this issue):** [#124](ISSUE-0124.md) `P7-QA-05`, [#125](ISSUE-0125.md) `P7-INT-01`
+- **Readiness at generation:** all hard prerequisites closed — confirm acceptance, then Ready.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done
@@ -149,22 +151,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/118-p7-qa-02`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
+- **Status:** DONE
+- **Started:** 2026-11-28 ICT
+- **Branch:** `feature/118-p7-qa-02`
+- **PR:** [#383](https://github.com/TronkIshere/Luna-Dust/pull/383)
+- **Last verified commit:** [f41b080](https://github.com/TronkIshere/Luna-Dust/commit/f41b080c890a66212656f04f943aee4a2c5e3017) (accepted P7 scope baseline).
+- **Merged commit:** [c32a08c](https://github.com/TronkIshere/Luna-Dust/commit/c32a08c131e85004dfdae6dc51e218a586d1fdbd)
+- **Work completed:** Reviewed the security delta, removed the vulnerable duplicate Maven provider, serialized World Director modifier writes, and configured explicit proxy peer trust.
 - **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/3 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #116 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #116 are open. Do not create a branch.
+- **Tests run and results:** 12/12 mandatory checks passed on the exact PR head and the squash on master. 25/25 focused tests and both local TLS fixture cases passed. The exact-head JAR returned 0 OSV matches from 80 shipped Maven dependencies. [Post-merge evidence](https://github.com/TronkIshere/Luna-Dust/pull/383#issuecomment-7236258656).
+- **AC status:** 3/3 accepted. [Security report](../phases/evidence/P7_SECURITY_REVIEW.md) and [A02 review](https://github.com/TronkIshere/Luna-Dust/pull/383#issuecomment-7236146223).
+- **Final interfaces and contracts:** Existing authentication, admin and World Director API contracts apply. Release proxy client attribution uses an explicit trusted-peer allowlist.
+- **Known limitations / remaining work:** Confirm the actual environment’s TLS proxy and trust list during deployment validation. No hosted release workflow ran.
+- **Blockers:** None within #118.
+- **Decisions made during execution:** [A01–A08 approval](https://github.com/TronkIshere/Luna-Dust/issues/118#issuecomment-7235501323)
+- **Downstream implications:** [#125](ISSUE-0125.md) can reuse the security baseline. It still waits for #119, #120 and #332.
+- **Next exact action:** Continue #119 under the approved P7 order.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0116.md; the documents in §C
 
 ### Upstream change notices
@@ -175,4 +177,5 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-28 | Scope and review mechanism recorded. #116 acceptance evidence confirmed on GitHub and in its final §M. |
+| 2026-11-28 | Squash c32a08c matched the exact reviewed head. Master passed all 12 checks. |

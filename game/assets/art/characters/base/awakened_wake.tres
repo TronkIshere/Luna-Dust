@@ -1,0 +1,36 @@
+[gd_resource type="SpriteFrames" load_steps=8 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/characters/base/awakened_wake.png" id="1"]
+
+[sub_resource type="AtlasTexture" id="Wake_0"]
+atlas = ExtResource("1")
+region = Rect2(0, 0, 32, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Wake_1"]
+atlas = ExtResource("1")
+region = Rect2(32, 0, 32, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Wake_2"]
+atlas = ExtResource("1")
+region = Rect2(64, 0, 32, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Wake_3"]
+atlas = ExtResource("1")
+region = Rect2(96, 0, 32, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Wake_4"]
+atlas = ExtResource("1")
+region = Rect2(128, 0, 32, 48)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Wake_5"]
+atlas = ExtResource("1")
+region = Rect2(160, 0, 32, 48)
+filter_clip = true
+
+[resource]
+animations = [{"frames": [{"duration": 3.2, "texture": SubResource("Wake_0")}, {"duration": 1.5, "texture": SubResource("Wake_1")}, {"duration": 1.5, "texture": SubResource("Wake_2")}, {"duration": 1.6, "texture": SubResource("Wake_3")}, {"duration": 1.7, "texture": SubResource("Wake_4")}, {"duration": 2.2, "texture": SubResource("Wake_5")}], "loop": false, "name": &"wake", "speed": 10.0}]

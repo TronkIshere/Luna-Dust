@@ -1,6 +1,14 @@
 # P8 — Live Operations and Next Canto (Detailed Phase Plan)
 
 > Source: [PHASE_BREAKDOWN.md](../PHASE_BREAKDOWN.md) §4 P8 · Live ops framework: [LIVE_OPERATIONS.md](../../LIVE_OPERATIONS.md) · Issues: [PHASE_ISSUE_INDEX.md](../execution/PHASE_ISSUE_INDEX.md#p8--live-operations-and-next-canto)
+
+## Temporary pause — 2026-11-28
+
+The project owner has temporarily stopped P8 to give the team more time to develop the story and study established games in which community activity directly influences the shared narrative. The research should examine how those games present collective choices, show their consequences and carry the results into later story beats. The aim is to build anticipation between Cantos by giving players a visible part in what happens next.
+
+For Luna-Dust, the design question is which outcomes players can influence through play and which parts of the story the narrative team authors. One example to explore is a faction effort whose outcome changes the state of a region and is reflected in a later Canto. The team would set the possible outcomes up front and review any change to canon. The authority and sign-off process remain open under OQ-39 ([#128](https://github.com/TronkIshere/Luna-Dust/issues/128)).
+
+P8 implementation is paused. The owner will review the research and narrative direction before deciding when to resume. The [phase status table](../PHASE_STATUS.md) records the current state.
 > **P8 is an ongoing phase.** The issues below cover the first cycle (8–12 weeks, provisional) plus World Director v2. Each later cycle is re-planned at its start (rolling wave). An autonomous AI director and a dashboard UI remain deferred.
 
 ## 1. Overview

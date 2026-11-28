@@ -189,9 +189,9 @@ Synchronised from the GitHub issue:
 
 - **Status:** IN REVIEW
 - **Started:** 2026-11-27
-- **Branch:** `codex/331-ui-icons-vfx`, based on `aa6788f` (two-player expeditions).
+- **Branch:** `codex/331-ui-icons-vfx`. Reconciled with `master` through `fe304f5` including the merged #329 character pack.
 - **PR:** [#365](https://github.com/TronkIshere/Luna-Dust/pull/365) merged Guard and Bleed. [#367](https://github.com/TronkIshere/Luna-Dust/pull/367) contains the remaining UI, icons, caster poses and VFX.
-- **Last verified code:** The six-key combat follow-up in #367. It covers all 83 Canto I skill IDs and eight additional phase-two body variants.
+- **Last verified code:** #367 after the merge from `master`. The existing 83 skill animation IDs and eight phase-two variants remain with the approved HUD, icons and VFX. Recruits keep their own six-key combat sheets from #329.
 - **Merged commit:** [`019e553`](https://github.com/TronkIshere/Luna-Dust/commit/019e553) for Guard and Bleed.
 - **Work completed:** Replaced the remaining UI kit, loading vial, title, skill and item art and transient VFX. Retired 48 placeholder inventory rows in this issue's groups. Guard/Bleed continue to use their approved status playback.
 - **Files changed:** Theme and screen presenters, indexed skill, pose, item and effect art, scoped inventory entries, generation records, Art Bible §8, Godot tests and captures.
@@ -199,13 +199,13 @@ Synchronised from the GitHub issue:
 - **Packaged solo smoke:** The initial post-rebase run stalled in its second expedition. Its lone Dustreader could not outdamage an encounter of healing drummers. A fresh staging instance passed the same `python scripts/ci/validate_online_loop.py build/godot/windows --output build/art-review/fresh-solo` check with the same Windows export, all three settlements and zero ledger discrepancies.
 - **Title and melee review follow-up:** The title D now uses the broken moon from the existing background plate. Melee actors slide to the defender during their wind-up in both camera views. Impact VFX are 15% larger and start on the contact keyframe, alongside the defender's reaction. Godot 4.7.2 passed `python scripts/ci/validate_local.py --godot-only`, including Windows and Linux exports. The rendered checks confirmed exact contact timing for Knight Strike and Rogue Backstab and captured the [broken moon title](../phases/evidence/P65_ART05_BROKEN_MOON_TITLE.png) and [melee sequence](../phases/evidence/P65_ART05_MELEE_CONTACT.gif).
 - **Six-key combat follow-up:** The new [Art Bible contract](../../ART_BIBLE.md) applies to all 43 hero skills, 19 regular enemy skills and 21 boss skills. Transparent 3×2 body sheets use F04 for contact, release or peak activation. Boss timings follow the supplied move table. Eight shared skills use separate phase-two anatomy. The four phase transitions incorporate [new registered art keys](../../../art/pixellab/ui/boss_phase_keys.json) and use the approved second-phase idle on F06. The other clips repurpose the approved combat poses. Projectiles, ground strikes, target reactions and the Feed streams from Blighted party members run in presentation layers. See the [four phase changes in Godot](../phases/evidence/P65_ART05_SIXKEY_PHASES.gif) and the [transparent Uproot master](../phases/evidence/P65_ART05_UPROOT_SIXKEY.png).
-- **AC status:** Scoped assets, EN/VI screens, the icon checklist and generation records are ready for art-group review.
+- **AC status:** The project user approved the shown HUD, combat FX and animation, and loading vial as the art baseline. The post-merge local recheck passed the asset validator on 491 entries, the Godot foundation and export suite, all eight guest skills, all 87 class/recruit clips, 91 Canto I cinematic body rows and nine legacy action paths. The review and merge requirements remain pending.
 - **Final interfaces and contracts:** `ui_art.json` maps pack IDs to icons, caster key frames, effect strips and screen assets. Real loading progress drives the fill and falling grains. Combat visuals follow the authoritative action and status events.
-- **Known limitations / remaining work:** Review and accept the remaining art groups before closing #331.
+- **Known limitations / remaining work:** Final GitHub review and merge remain pending. Historical packaged online evidence above covers its own recorded revision.
 - **Blockers:** None. #326 and #327 are closed and accepted.
 - **Decisions made during execution:** Reused existing Phase 6.5 ImageGen outputs, tracked under `art/pixellab/ui/`. Guard and Bleed stay tied to status events. Added EN/VI labels for 18 Canto I skills without previous labels. No new audio assets or rules changes.
 - **Downstream implications:** #332 still waits for #331 acceptance.
-- **Next exact action:** Review the title wordmark, melee contact sequence, icon catalogue and loading captures in #367.
+- **Next exact action:** Review the merged code and approved art evidence in #367. The final #332 check still depends on #330 and #331 landing.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0326.md, ISSUE-0327.md; the documents in §C
 
 ### Upstream change notices
@@ -219,3 +219,4 @@ Synchronised from the GitHub issue:
 | 2026-11-27 | Integrated persistent Guard and Bleed cues, verified their playback lifecycle and rendered the two effects in Godot. |
 | 2026-11-28 | Recorded all 12 passing validation groups and published the slice for review. |
 | 2026-11-28 | Merged the approved Guard and Bleed slice and rendered the remaining UI, icons, keyframes and VFX in Godot. |
+| 2026-11-28 | Recorded the approval of the existing art and reconciled #367 with the #329 character pack. Fixed six-key timing for hires and synchronized tactical and cinematic contact. |

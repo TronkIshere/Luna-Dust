@@ -30,6 +30,7 @@ var _cinematic_sources: Dictionary[AnimatedSprite2D, AnimatedSprite2D] = {}
 var _reduced_motion := false
 var _lighter_cinematics := false
 var _closeup_actor: AnimatedSprite2D
+var _tactical_actor: AnimatedSprite2D
 var _closeup_target: AnimatedSprite2D
 var _lunging_actor: AnimatedSprite2D
 var _lunge_origin := Vector2.ZERO
@@ -143,7 +144,7 @@ func _show_action(event: Dictionary) -> Tween:
 	var clip := CharacterArt.skill_clip(actor, skill)
 	var opposed := _opposed(actor, target)
 	var attack := _attack_profile(skill)
-	var authored := actor != null and _timed_clip(clip, attack)
+	var authored := _timed_clip(actor, clip, attack)
 	var motion := _motion(skill, attack) if opposed else "hold"
 	var melee := motion not in ["hold", "throw"]
 	if _closeups_enabled and actor != null and (opposed or authored or LEGACY_SKILLS.has(skill)):
@@ -157,7 +158,7 @@ func _show_action(event: Dictionary) -> Tween:
 		_play_skill_fx(skill, actor, receiver, self, missed)
 		timeline.tween_interval(maxf(0.24, _clip_seconds(actor, clip) if clip != &"attack" else 0.0))
 		return timeline
-	var contact := _contact_frame(actor.sprite_frames, clip, attack)
+	var contact := _contact_frame(actor, clip, attack)
 	actor.pause()
 	if melee:
 		_lunging_actor = actor
@@ -168,20 +169,22 @@ func _show_action(event: Dictionary) -> Tween:
 	var recovery := maxf(0.27, _clip_seconds(actor, clip) - _clip_seconds(actor, clip, contact))
 	var hit := not missed and damage < 0 and target != null
 	if authored:
+		if flight > 0.0:
+			timeline.tween_interval(flight)
+			if not UiArt.effects(skill).is_empty():
+				timeline.tween_callback(_play_skill_fx.bind(skill, actor, receiver, self))
 		var follow := _follow_through(timeline, actor, clip, contact)
-		if flight > 0.0 and not UiArt.effects(skill).is_empty():
-			timeline.parallel().tween_callback(_play_skill_fx.bind(skill, actor, receiver, self)).set_delay(flight)
 		if hit:
 			var heavy: bool = attack.get("weight") == "heavy"
 			var physical: bool = attack.get("kind") in ["strength", "dexterity"]
 			var flash := 0.08 if heavy else 0.04
-			timeline.parallel().tween_callback(_impact.bind(target, damage, actor, melee, heavy, physical)).set_delay(flight)
-			timeline.parallel().tween_method(_float_number, 0.0, 12.0, maxf(0.01, follow - flight)).set_delay(flight)
-			timeline.parallel().tween_callback(_reset_flash).set_delay(flight + flash)
+			timeline.parallel().tween_callback(_impact.bind(target, damage, actor, melee, heavy, physical))
+			timeline.parallel().tween_method(_float_number, 0.0, 12.0, follow)
+			timeline.parallel().tween_callback(_reset_flash).set_delay(flash)
 			if physical:
-				timeline.parallel().tween_callback(_release_hit.bind(target)).set_delay(flight + flash)
+				timeline.parallel().tween_callback(_release_hit.bind(target)).set_delay(flash)
 		elif missed and opposed:
-			timeline.parallel().tween_callback(_play.bind(target, &"dodge")).set_delay(flight)
+			timeline.parallel().tween_callback(_play.bind(target, &"dodge"))
 	elif hit:
 		timeline.tween_callback(_impact.bind(target, damage, actor, melee))
 		timeline.tween_method(_float_number, 0.0, 3.0, 0.06)
@@ -233,11 +236,13 @@ func _show_closeup(event: Dictionary, actor: AnimatedSprite2D, target: AnimatedS
 	_director.quiet_tactical_layer(_units.values())
 	_director.set_darkening(lerpf(float(profile["darkening"]), 0.33, 0.45 if _reduced_motion else 0.0))
 
-	var authored := _timed_clip(clip, attack)
+	var authored := _timed_clip(actor, clip, attack)
 	_play(actor, clip)
+	actor.pause()
+	_tactical_actor = actor
 	_play(_closeup_actor, clip)
 	_closeup_actor.pause()
-	var contact := _contact_frame(_closeup_actor.sprite_frames, clip, attack)
+	var contact := _contact_frame(_closeup_actor, clip, attack)
 	var timeline := create_tween()
 	var initial_duration: float = profile["entry"]
 	timeline.tween_method(_director.set_entry, 0.0, 1.0, initial_duration)
@@ -555,10 +560,11 @@ func _release_reactions(participants: Array[AnimatedSprite2D]) -> void:
 		_release_hit(unit)
 
 
-func _contact_frame(frames: SpriteFrames, clip: StringName, attack: Dictionary) -> int:
+func _contact_frame(actor: AnimatedSprite2D, clip: StringName, attack: Dictionary) -> int:
+	var frames := actor.sprite_frames
 	if frames == null or not frames.has_animation(clip):
 		return 0
-	return mini(attack.get("contact", 1), frames.get_frame_count(clip) - 1)
+	return mini(attack.get("contact", CharacterArt.contact_frame(actor, clip)), frames.get_frame_count(clip) - 1)
 
 
 func _attack_profile(skill: String) -> Dictionary:
@@ -568,8 +574,9 @@ func _attack_profile(skill: String) -> Dictionary:
 	return LEGACY_SKILLS.get(skill, {}) if profile.is_empty() else profile
 
 
-func _timed_clip(clip: StringName, profile: Dictionary) -> bool:
-	return profile.has("timing_ms") and str(clip).trim_suffix("_phase_2") == str(profile.get("clip", ""))
+func _timed_clip(actor: AnimatedSprite2D, clip: StringName, profile: Dictionary) -> bool:
+	return actor != null and (CharacterArt.contact_frame(actor, clip) == CharacterArt.SKILL_CONTACT_FRAME
+		or profile.has("timing_ms") and str(clip).trim_suffix("_phase_2") == str(profile.get("clip", "")))
 
 
 func _motion(skill: String, attack: Dictionary) -> String:
@@ -699,7 +706,7 @@ func _edge(unit: AnimatedSprite2D, texture: Texture2D, right: bool) -> float:
 func _cue_contact(timeline: Tween, skill: String, actor: AnimatedSprite2D, receiver: AnimatedSprite2D,
 		parent: CanvasItem, clip: StringName, contact: int, missed: bool, replace_effect := false) -> float:
 	var profile := _attack_profile(skill)
-	var authored := _timed_clip(clip, profile)
+	var authored := _timed_clip(actor, clip, profile)
 	var enemy_travel: bool = profile.get("cue") == "travel"
 	var destination := receiver if receiver != null else actor
 	timeline.tween_callback(func() -> void:
@@ -950,7 +957,13 @@ func _ensure_closeup() -> void:
 	_closeup_actor = AnimatedSprite2D.new()
 	_closeup_actor.z_index = 4
 	_closeup_root.add_child(_closeup_actor)
+	_closeup_actor.frame_changed.connect(_sync_tactical_pose)
 	_closeup_target = _copy_at(0)
+
+
+func _sync_tactical_pose() -> void:
+	if is_instance_valid(_tactical_actor) and _tactical_actor.animation == _closeup_actor.animation:
+		_tactical_actor.set_frame_and_progress(_closeup_actor.frame, _closeup_actor.frame_progress)
 
 
 func _copy_at(index: int) -> AnimatedSprite2D:
@@ -966,6 +979,7 @@ func _reset_closeup() -> void:
 	if _closeup_root == null:
 		return
 	_director.reset()
+	_tactical_actor = null
 	for reaction: Tween in _cinematic_reactions:
 		reaction.kill()
 	_cinematic_reactions.clear()

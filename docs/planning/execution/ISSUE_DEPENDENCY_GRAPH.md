@@ -573,6 +573,7 @@ flowchart TD
     P65_ART_04["#330 P65-ART-04"] --> P65_GATE_01["#332 P65-GATE-01"]
     P65_ART_05["#331 P65-ART-05"] --> P65_GATE_01["#332 P65-GATE-01"]
     P65_GATE_01["#332 P65-GATE-01"] --> X_P7_GATE_G2["↗ #126 P7-GATE-G2"]
+    P65_GATE_01 --> X_P7_INT_01["↗ #125 P7-INT-01"]
 ```
 
 ## P7 — Canto I Hardening and Release
@@ -608,8 +609,10 @@ flowchart TD
     P7_QA_03["#119 P7-QA-03"] --> P7_QA_05
     P7_QA_04["#120 P7-QA-04"] --> P7_QA_05
     P7_OPS_01["#121 P7-OPS-01"] --> P7_QA_05
-    P7_QA_05["#124 P7-QA-05"] --> P7_INT_01
-    P7_OPS_02["#123 P7-OPS-02"] --> P7_INT_01
+    P7_QA_02 --> P7_INT_01
+    P7_QA_03 --> P7_INT_01
+    P7_QA_04 --> P7_INT_01
+    P65_GATE_01["↗ #332 P65-GATE-01"] --> P7_INT_01
     P7_INT_01["#125 P7-INT-01"] --> P7_GATE_G2
     QA["↗ #265 QA"] --> P7_GATE_G2
     P7_QA_06["#306 P7-QA-06"] --> P7_GATE_G2

@@ -1,0 +1,223 @@
+{
+  "art_source": "host_image",
+  "model": "Codex built-in ImageGen",
+  "seed": null,
+  "seed_note": "The host does not expose a seed or model version.",
+  "processing": "tools/art/build_recruit_art.py",
+  "body_review_cell": [
+    192,
+    192
+  ],
+  "body_review_palette_limit": 16,
+  "portrait_cell": [
+    96,
+    96
+  ],
+  "portrait_palette_limit": 32,
+  "portrait_order": [
+    "steady",
+    "strained",
+    "afraid",
+    "dying"
+  ],
+  "roles": {
+    "knight": {
+      "stills": {
+        "source": "art/ref/characters/recruits/source/knight-stills.png",
+        "sha256": "e8d816efea3ea1e569a69ac6e2bc8a7319dbcfbba03131deb6b18c120833cbb5",
+        "prompt": "Create one original two-character concept sheet for Luna Dust Phase 6.5, Knight recruit variants for the combat game art. Use the supplied game sprite sheet strictly as costume/material and compact 5–6 heads style reference. Keep medieval sealed barrel helms with a completely black thin slit concealing all eyes, dark iron plates, dark teal cloth and one worn ochre shield stripe, practical straight swords in the right hand and tall shields on the left arms. Portraits are human silhouettes with no visible face. Use Gothic comic pixel-art clusters, hard large shadows, anisotropic ink silhouette, limited muted slate gray-brown tones, nearly black outlines, neutral form shading, no rim light, ground shadow or glow. Two completely separate full-body stills, one on the left (Knight recruit 1), one on the right (Knight recruit 2), both side-three-quarter facing screen right, a consistent ground line and camera. Left is a lean, longer-limbed forward-weighted knight, with raised tucked-in shield close to the torso, rear foot behind on one toe, slanted shoulder line and low sword kept close. Right is a visibly stockier, shorter, broader knight, both boots planted far apart, low left elbow pushing shield outward at a diagonal and his sword lying low across the wider stance. Their black silhouettes must unmistakably be two different bodies and gestures. Keep ample space between the two characters and around all extremities. Transparent background, no text/grid/scenery and no floor.",
+        "references": [
+          "art/ref/characters/knight/combat-poses.png"
+        ]
+      },
+      "portraits": {
+        "source": "art/ref/characters/recruits/source/knight-expressions.png",
+        "sha256": "8c623d50dfbf0a0e7c558edf7dfb685f7d0b3d500ffb443ce1326069ff8b2a7e",
+        "prompt": "Create an original Luna Dust Gothic comic PIXEL ART expression atlas with exactly eight separate bust sprites in a 4-column by 2-row grid. Transparent background (real alpha), clean margins in each equal cell, exact left-to-right order, no text or borders. The FIRST attached image depicts the two specific individuals: top row always the slim recruit from the left of the full-body reference, bottom row always the broader recruit from the right. Keep their respective silhouette, face coverage, props, costume and scale constant across their row. SECOND reference specifies the existing portrait medium and pose language only, not identity replacement. Four expressions per row from left to right: 1 steady, chin level and shoulders relaxed; 2 strained, chin compressed toward the chest and one shoulder high; 3 afraid, head pulled back sharply with shoulders tightened; 4 dying, head and torso drooping and angled down, no wounds or splatter. All same 3/4 right camera, upper torso and shoulders visible, no hands on face, no scenery, no effects, no haze, neutral shaded hard ink contours, muted slate, bone and brown material blocks. Keep the neck scarf and completely sealed iron helmet. Act through head tilt and shoulder posture only. Never open the visor or reveal the eyes.",
+        "references": [
+          "art/ref/characters/recruits/source/knight-stills.png",
+          "game/assets/art/portraits/knight.png"
+        ]
+      },
+      "outputs": [
+        {
+          "id": "knight_r1",
+          "still": "art/ref/characters/recruits/stills/knight_r1.png",
+          "still_sha256": "574c43f6b7a7c739ffbfa74e296bb853c6744b1c240a333b5bf05a5802deaf4b",
+          "portrait": "game/assets/art/portraits/knight_r1.png",
+          "portrait_sha256": "56af9adcfbb5ef1f0d3aa637c90e52e8b1496799ffe9a62016015bb2f4f73fcf"
+        },
+        {
+          "id": "knight_r2",
+          "still": "art/ref/characters/recruits/stills/knight_r2.png",
+          "still_sha256": "839d609fa019fda6f82e810eb26567dac3e1b8c989b272118e2ce0fbd090f68e",
+          "portrait": "game/assets/art/portraits/knight_r2.png",
+          "portrait_sha256": "6cde0fada4ae062a4122325cabc53071738fff7839970fa206a902aded3ddc47"
+        }
+      ]
+    },
+    "rogue": {
+      "stills": {
+        "source": "art/ref/characters/recruits/source/rogue-stills.png",
+        "sha256": "277604825b397d52e2b44759e47ef7b3bf43ba184c98faccfd11bcd3cff4aaa3",
+        "prompt": "Create a single original Luna Dust two-recruit master comparison sheet. The first reference establishes this class's original identity. The second establishes the game's world-sprite finish and compact 5–6 head illustration proportions. Two completely separate, full-body player-side art assets on clear transparent alpha, recruit 1 at left and recruit 2 at right, both facing screen right in the same side-three-quarter combat camera, feet on the same implied ground line. Leave clear margins around weapons, gear, robes and between subjects. Use clean shared Gothic comic pixel-art clusters with angular silhouette, near-black outline, desaturated medieval materials and strong hard neutral form shading. One restrained class accent. No realistic gradients, directional rim lighting, cast shadows, scenery, UI, text, floor or effects. Both humans, eyes concealed whenever the original kit allows, grim faces. Arsenal and class signature stay recognizable; they are distinct bodies and poses that read in black silhouette, with silhouette contrast primarily from limb placement, head position and equipment angle.\n\nRogue. Worn desaturated olive and gray patched leather, angular low hood over eyes, charcoal scarf covering lower face, visible right-thigh lockpick roll, two practical short leafbladed knives, one in each hand. Left recruit is a thin wiry scout, with narrow shoulders, front knee bent deeply and body traveling forward. Lead knife points down-forward and the rear knife hugs the rear bent elbow. Right recruit has a stockier compact torso, deeper shoulders hunch, much wider foot stance and the two knives separated by negative space; wrists held outward at asymmetric heights. No belt-mounted spare arsenal, no mask decorations.",
+        "references": [
+          "game/assets/art/portraits/rogue.png",
+          "797f5f6dead66824b1aa107def73c99ead03f32f:art/ref/phase65/review/characters.png"
+        ]
+      },
+      "portraits": {
+        "source": "art/ref/characters/recruits/source/rogue-expressions.png",
+        "sha256": "6eb9086b8b8962d25e4aa5f1b13efe412e21c3eaff59387b20c51aaf7d5ecfdf",
+        "prompt": "Create an original Luna Dust Gothic comic PIXEL ART expression atlas with exactly eight separate bust sprites in a 4-column by 2-row grid. Transparent background (real alpha), clean margins in each equal cell, exact left-to-right order, no text or borders. The FIRST attached image depicts the two specific individuals: top row always the slim recruit from the left of the full-body reference, bottom row always the broader recruit from the right. Keep their respective silhouette, face coverage, props, costume and scale constant across their row. SECOND reference specifies the existing portrait medium and pose language only, not identity replacement. Four expressions per row from left to right: 1 steady, chin level and shoulders relaxed; 2 strained, chin compressed toward the chest and one shoulder high; 3 afraid, head pulled back sharply with shoulders tightened; 4 dying, head and torso drooping and angled down, no wounds or splatter. All same 3/4 right camera, upper torso and shoulders visible, no hands on face, no scenery, no effects, no haze, neutral shaded hard ink contours, muted slate, bone and brown material blocks. Keep the low angular hood and dark scarf covering the lower face. Head and hood position show emotion. Do not reveal the eyes or bare mouth.",
+        "references": [
+          "art/ref/characters/recruits/source/rogue-stills.png",
+          "game/assets/art/portraits/rogue.png"
+        ]
+      },
+      "outputs": [
+        {
+          "id": "rogue_r1",
+          "still": "art/ref/characters/recruits/stills/rogue_r1.png",
+          "still_sha256": "4d0e8e77cde4da2c3220693b50a607f74e2bae2ddce5e2c1531a7973e35f7746",
+          "portrait": "game/assets/art/portraits/rogue_r1.png",
+          "portrait_sha256": "677c69f34d2c93e91ca537132ee7596a0f55fcde46bcf0dd6f210fde5516535d"
+        },
+        {
+          "id": "rogue_r2",
+          "still": "art/ref/characters/recruits/stills/rogue_r2.png",
+          "still_sha256": "751f47f6d2895bdea5f6494b3d5ab6525b1d579ea1bb6d2a57a9ae69b103dbcf",
+          "portrait": "game/assets/art/portraits/rogue_r2.png",
+          "portrait_sha256": "4843a70c103aacca55e848cad59ba3b3aeeeeb2111729c7be245460118e4ccab"
+        }
+      ]
+    },
+    "barber": {
+      "stills": {
+        "source": "art/ref/characters/recruits/source/barber-stills.png",
+        "sha256": "3ad8c26351ca88a49626a9dfe7e98ff4f4a7da5a4fb07dd4105217ea8bd6b0f1",
+        "prompt": "Create a single original Luna Dust two-recruit master comparison sheet. The first reference establishes this class's original identity. The second establishes the game's world-sprite finish and compact 5–6 head illustration proportions. Two completely separate, full-body player-side art assets on clear transparent alpha, recruit 1 at left and recruit 2 at right, both facing screen right in the same side-three-quarter combat camera, feet on the same implied ground line. Leave clear margins around weapons, gear, robes and between subjects. Use clean shared Gothic comic pixel-art clusters with angular silhouette, near-black outline, desaturated medieval materials and strong hard neutral form shading. One restrained class accent. No realistic gradients, directional rim lighting, cast shadows, scenery, UI, text, floor or effects. Both humans, eyes concealed whenever the original kit allows, grim faces. Arsenal and class signature stay recognizable; they are distinct bodies and poses that read in black silhouette, with silhouette contrast primarily from limb placement, head position and equipment angle.\n\nBarber-Surgeon. Layer off-white rolled coarse sleeves under a stained, dark brown long split apron, dark trousers and boots, sparse medicine bandolier. A wide medieval hand saw with teeth in the right hand, left hand empty and open at the ready. Eyes lowered under hair shadow. Left recruit's apron makes a slim column, one knee forward, forward lean with bent right elbow and saw level beside the body. Right recruit is broad-shouldered, front boot planted wide, apron makes a wide angular panel and right saw arm drops downward under one raised shoulder. Left hand hangs open to the side. Restrained stains, no blood spatter.",
+        "references": [
+          "game/assets/art/portraits/barber.png",
+          "797f5f6dead66824b1aa107def73c99ead03f32f:art/ref/phase65/review/characters.png"
+        ]
+      },
+      "portraits": {
+        "source": "art/ref/characters/recruits/source/barber-expressions.png",
+        "sha256": "f4cb65b9a92c3c3b81cdf4970e2426a11c2ddd21220c8fb209a2817c3ee82c64",
+        "prompt": "Create an original Luna Dust Gothic comic PIXEL ART expression atlas with exactly eight separate bust sprites in a 4-column by 2-row grid. Transparent background (real alpha), clean margins in each equal cell, exact left-to-right order, no text or borders. The FIRST attached image depicts the two specific individuals: top row always the slim recruit from the left of the full-body reference, bottom row always the broader recruit from the right. Keep their respective silhouette, face coverage, props, costume and scale constant across their row. SECOND reference specifies the existing portrait medium and pose language only, not identity replacement. Four expressions per row from left to right: 1 steady, chin level and shoulders relaxed; 2 strained, chin compressed toward the chest and one shoulder high; 3 afraid, head pulled back sharply with shoulders tightened; 4 dying, head and torso drooping and angled down, no wounds or splatter. All same 3/4 right camera, upper torso and shoulders visible, no hands on face, no scenery, no effects, no haze, neutral shaded hard ink contours, muted slate, bone and brown material blocks. Keep rolled pale sleeves, stained apron, high charcoal collar, medical supplies and hair casting an unbroken shadow over the eyes. Different jaw and shoulder mass per recruit.",
+        "references": [
+          "art/ref/characters/recruits/source/barber-stills.png",
+          "game/assets/art/portraits/barber.png"
+        ]
+      },
+      "outputs": [
+        {
+          "id": "barber_r1",
+          "still": "art/ref/characters/recruits/stills/barber_r1.png",
+          "still_sha256": "408d7472c5f1c846fdcb3f3dc12f38f3fbd2ca1c041ed6b1a6471753773e8bf7",
+          "portrait": "game/assets/art/portraits/barber_r1.png",
+          "portrait_sha256": "929d86506fa30372a0a09f78982bf3978a940ec14b671f810123faacea9a961a"
+        },
+        {
+          "id": "barber_r2",
+          "still": "art/ref/characters/recruits/stills/barber_r2.png",
+          "still_sha256": "9d278d4f71c43ee27bd40fa4de3ce9cadfa332e43043495d6776cd0d9d11f088",
+          "portrait": "game/assets/art/portraits/barber_r2.png",
+          "portrait_sha256": "86bd778a643fe65d27e18482a78677190a2dba6ddda4b21b8187680946f897d3"
+        }
+      ]
+    },
+    "dustreader": {
+      "stills": {
+        "source": "art/ref/characters/recruits/source/dustreader-stills.png",
+        "sha256": "e9473bae2d5ce8f31ec44fa6fe15df173490ac1053276f80205902877cb123dc",
+        "prompt": "Create a single original Luna Dust two-recruit master comparison sheet. The first reference establishes this class's original identity. The second establishes the game's world-sprite finish and compact 5–6 head illustration proportions. Two completely separate, full-body player-side art assets on clear transparent alpha, recruit 1 at left and recruit 2 at right, both facing screen right in the same side-three-quarter combat camera, feet on the same implied ground line. Leave clear margins around weapons, gear, robes and between subjects. Use clean shared Gothic comic pixel-art clusters with angular silhouette, near-black outline, desaturated medieval materials and strong hard neutral form shading. One restrained class accent. No realistic gradients, directional rim lighting, cast shadows, scenery, UI, text, floor or effects. Both humans, eyes concealed whenever the original kit allows, grim faces. Arsenal and class signature stay recognizable; they are distinct bodies and poses that read in black silhouette, with silhouette contrast primarily from limb placement, head position and equipment angle.\n\nDustreader. Layer a dark slate and olive tattered pilgrim robe over wraps, wrapped hands, raised small circular reading lens in left hand only, modest antique brass, one dim teal glass lens with no glow effect. Right palm drawn back. One eye area concealed in hood or shadow. Left is a tall narrow reed-like silhouette with straight long vertical robe; lifts the little lens near cheek, with deliberate elbow triangle and feet close. Right is lower, compact and leaning, asymmetric slanted robe hem, weight offset behind wide boots; left arm carries the lens well outward for a readable open elbow and robe break. Lens is a little held tool, no giant staff, no lantern, no magic circle.",
+        "references": [
+          "game/assets/art/portraits/dustreader.png",
+          "797f5f6dead66824b1aa107def73c99ead03f32f:art/ref/phase65/review/characters.png"
+        ]
+      },
+      "portraits": {
+        "source": "art/ref/characters/recruits/source/dustreader-expressions.png",
+        "sha256": "d515b95d0b644ae32ffe5b31130adcd51975ee32c6a8deb3ac3edb08df146371",
+        "prompt": "Create an original Luna Dust Gothic comic PIXEL ART expression atlas with exactly eight separate bust sprites in a 4-column by 2-row grid. Transparent background (real alpha), clean margins in each equal cell, exact left-to-right order, no text or borders. The FIRST attached image depicts the two specific individuals: top row always the slim recruit from the left of the full-body reference, bottom row always the broader recruit from the right. Keep their respective silhouette, face coverage, props, costume and scale constant across their row. SECOND reference specifies the existing portrait medium and pose language only, not identity replacement. Four expressions per row from left to right: 1 steady, chin level and shoulders relaxed; 2 strained, chin compressed toward the chest and one shoulder high; 3 afraid, head pulled back sharply with shoulders tightened; 4 dying, head and torso drooping and angled down, no wounds or splatter. All same 3/4 right camera, upper torso and shoulders visible, no hands on face, no scenery, no effects, no haze, neutral shaded hard ink contours, muted slate, bone and brown material blocks. Keep slate pilgrim wraps and hair over the eyes. Keep the same small circular antiqued hand lens as an optional visible detail. No luminous effects.",
+        "references": [
+          "art/ref/characters/recruits/source/dustreader-stills.png",
+          "game/assets/art/portraits/dustreader.png"
+        ]
+      },
+      "outputs": [
+        {
+          "id": "dustreader_r1",
+          "still": "art/ref/characters/recruits/stills/dustreader_r1.png",
+          "still_sha256": "35d9ed8e4dffd8b53a6764356c0765e4f22b8f8ae9bafcefc084d045934b3753",
+          "portrait": "game/assets/art/portraits/dustreader_r1.png",
+          "portrait_sha256": "2fd0047f7430c84ad264d4929a59cad4303adcfb64e17ca1d7e8c5cbabdcb180"
+        },
+        {
+          "id": "dustreader_r2",
+          "still": "art/ref/characters/recruits/stills/dustreader_r2.png",
+          "still_sha256": "1e2e7a1cf96a8c575862333b6bf2930599ab3ff359abc84a949798eeafef21ec",
+          "portrait": "game/assets/art/portraits/dustreader_r2.png",
+          "portrait_sha256": "7a26f8938cc859a0de773e4f5d87d0dafeb6abb6ec666c69c4a9f59d91c1a11b"
+        }
+      ]
+    },
+    "priestess": {
+      "stills": {
+        "source": "art/ref/characters/recruits/source/priestess-stills.png",
+        "sha256": "c38611dae808b3102acbcf8841b366ec0e82e76c49d578d1ad3eec9630d2292d",
+        "prompt": "Create a single original Luna Dust two-recruit master comparison sheet. The first reference establishes this class's original identity. The second establishes the game's world-sprite finish and compact 5–6 head illustration proportions. Two completely separate, full-body player-side art assets on clear transparent alpha, recruit 1 at left and recruit 2 at right, both facing screen right in the same side-three-quarter combat camera, feet on the same implied ground line. Leave clear margins around weapons, gear, robes and between subjects. Use clean shared Gothic comic pixel-art clusters with angular silhouette, near-black outline, desaturated medieval materials and strong hard neutral form shading. One restrained class accent. No realistic gradients, directional rim lighting, cast shadows, scenery, UI, text, floor or effects. Both humans, eyes concealed whenever the original kit allows, grim faces. Arsenal and class signature stay recognizable; they are distinct bodies and poses that read in black silhouette, with silhouette contrast primarily from limb placement, head position and equipment angle.\n\nPriestess. Preserve original priestess lore and pale bone-linen veil face in shadow, layered cream and ash gray wool linen, dark stole, dull bronze beads on left hand, right hand with slender simple vertical ritual rod. Thin piece of metal at top, no luminous gem. Left recruit stands tall with feet close and rigid long tapered veil. The high upright rod is tucked close to the right shoulder; beads held close beneath breast. Right recruit stands wider and lower, right rod placed slightly forward and diagonal, left forearm holds beads low and out to her side as a loop. Weight set back and folds flare. Both are practical medieval wanderers.",
+        "references": [
+          "game/assets/art/portraits/priestess.png",
+          "797f5f6dead66824b1aa107def73c99ead03f32f:art/ref/phase65/review/characters.png"
+        ]
+      },
+      "portraits": {
+        "source": "art/ref/characters/recruits/source/priestess-expressions.png",
+        "sha256": "aff9a6048f251e1671217c19b6a87e2f38b140a7bf9d2875574f5ea165c4d894",
+        "prompt": "Create an original Luna Dust Gothic comic PIXEL ART expression atlas with exactly eight separate bust sprites in a 4-column by 2-row grid. Transparent background (real alpha), clean margins in each equal cell, exact left-to-right order, no text or borders. The FIRST attached image depicts the two specific individuals: top row always the slim recruit from the left of the full-body reference, bottom row always the broader recruit from the right. Keep their respective silhouette, face coverage, props, costume and scale constant across their row. SECOND reference specifies the existing portrait medium and pose language only, not identity replacement. Four expressions per row from left to right: 1 steady, chin level and shoulders relaxed; 2 strained, chin compressed toward the chest and one shoulder high; 3 afraid, head pulled back sharply with shoulders tightened; 4 dying, head and torso drooping and angled down, no wounds or splatter. All same 3/4 right camera, upper torso and shoulders visible, no hands on face, no scenery, no effects, no haze, neutral shaded hard ink contours, muted slate, bone and brown material blocks. Keep the same long pale bone linen veil with both eyes concealed, charcoal stole and tarnished bronze ornament. Act via head and shoulder angle alone.",
+        "references": [
+          "art/ref/characters/recruits/source/priestess-stills.png",
+          "game/assets/art/portraits/priestess.png"
+        ]
+      },
+      "outputs": [
+        {
+          "id": "priestess_r1",
+          "still": "art/ref/characters/recruits/stills/priestess_r1.png",
+          "still_sha256": "b680059819c841f639f1293e47cf702751959bfc811b71dd550feafac302d80f",
+          "portrait": "game/assets/art/portraits/priestess_r1.png",
+          "portrait_sha256": "511620a5550bf0da83c225e900303ab2c6b341ac5139703a15c70f3089aefc21"
+        },
+        {
+          "id": "priestess_r2",
+          "still": "art/ref/characters/recruits/stills/priestess_r2.png",
+          "still_sha256": "a6cb31a79f532d7c61caff4eea63d4db3b1911a0cf0289ddcb975f85987c2949",
+          "portrait": "game/assets/art/portraits/priestess_r2.png",
+          "portrait_sha256": "6b14390759d919555423d78fd8fc2fbb34a752e60df61987b457d31fc6b180ae"
+        }
+      ]
+    }
+  },
+  "reserved_body_palette": {
+    "dustreader": [
+      "#2E4A48",
+      "#5E8F8C"
+    ]
+  },
+  "merchant": {
+    "source": "art/ref/characters/recruits/source/merchant-expressions.png",
+    "sha256": "536cf1c9c2664e693fbd28b20b9b9235f1743766e7c55e96892bc40cefcbc36a",
+    "prompt": "Create exactly three distinct original expression portraits for the SAME Luna Dust Dust Merchant, in a single horizontal 3-column one-row atlas. Use the attached reference as exact identity. Same unadorned battered floppy forked point hat with one very small brass lantern fastened to its left brim, same weathered charcoal scarf, overcoat, gray beard and mustache. Eyes completely hidden under the brim in all three. Handle animation only with head tilt, shape of the moustache/mouth, shoulders and scarf folds. From left to right: steady (same head level relaxed as reference), surprised (chin snaps back but tilted brim still casts a complete eye shadow and mouth opens slightly), doubtful (chin tilts and drops to the side, one shoulder lifted and pursed moustache). Keep precisely the same hat, lantern mount, beard volume, camera and bust crops in all three. Gothic medieval dark fantasy comic pixel game illustration, heavy ink blocks, controlled desaturated earth and slate, the lantern appears as a tiny flat tarnished bronze material highlight only, no glowing spill. All three facing screen right, side-three-quarter, stationary 2D bust, transparent background with genuine alpha, clean and wide gutters, one empty margin all around. No hands, no text, no frame labels, no shadow or scenery.",
+    "reference": "797f5f6dead66824b1aa107def73c99ead03f32f:game/assets/art/phase65/portraits/expressions/merchant/steady.png",
+    "portrait": "game/assets/art/portraits/merchant.png",
+    "portrait_sha256": "7a8ab83916700bc644a0066bf9f85b05d8aeda2ca1fb343ae3bd61a47497de8b",
+    "portrait_order": [
+      "steady",
+      "surprised",
+      "doubtful"
+    ]
+  }
+}
