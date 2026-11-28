@@ -13,7 +13,16 @@ ENV = ART / "environment"
 SOURCE = ROOT / "art/ref/environment/phase65-330/topdown"
 RECORD = ROOT / "art/pixellab/environment"
 REGIONS = ("cliff", "ruins", "sanctuary", "tidecaves")
-PROP_GROUPS = [["chest","strongbox","crate","barrel","sack","cart"],["bed","bench","chair","counter","long_table","recruit_table"],["candelabra","candle_rack","ember_pile","fireplace","hanging_lamp","lantern_post"],["carpet","bookshelf","portrait","door_wood","stairs","window"],["bone_pile","fallen_altar","fallen_column","carved_rock","memorial_stone","stele"],["barnacle_rock","coral_shard","driftwood","rotten_boat","net","shell_heap"],["crystal_cluster","root_bed","tide_pool","trapdoor","urn","well"],["market_stall","notice_board","sign","table_broken"]]
+PROP_GROUPS = (
+    ("chest", "strongbox", "crate", "barrel", "sack", "cart"),
+    ("bed", "bench", "chair", "counter", "long_table", "recruit_table"),
+    ("candelabra", "candle_rack", "ember_pile", "fireplace", "hanging_lamp", "lantern_post"),
+    ("carpet", "bookshelf", "portrait", "door_wood", "stairs", "window"),
+    ("bone_pile", "fallen_altar", "fallen_column", "carved_rock", "memorial_stone", "stele"),
+    ("barnacle_rock", "coral_shard", "driftwood", "rotten_boat", "net", "shell_heap"),
+    ("crystal_cluster", "root_bed", "tide_pool", "trapdoor", "urn", "well"),
+    ("market_stall", "notice_board", "sign", "table_broken"),
+)
 OVERLAYS = ("cracks", "rubble", "roots", "tide", "soot")
 OUTLINE = (6, 7, 7)
 # Windows around freestanding props or pillar bases in the approved combat mid layers.

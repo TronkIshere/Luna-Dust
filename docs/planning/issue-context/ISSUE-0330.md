@@ -197,7 +197,7 @@ Synchronised from the GitHub issue:
 - **Started:** 2026-11-28
 - **Branch:** `codex/330-environment-review`
 - **PR:** [#386](https://github.com/TronkIshere/Luna-Dust/pull/386).
-- **Last verified commit:** See the current review branch head.
+- **Last verified commit:** [f368dfd](https://github.com/TronkIshere/Luna-Dust/commit/f368dfd7a80782b783221ea32f9b26415d3486c1).
 - **Merged commit:** Pending independent review.
 - **Work completed:** Integrated the three common Tidecaves combat stages, the five new title backdrop layers and the three loading plates. Replaced all four 20-cell top-down kits, 46 three-state prop sheets and five seven-cell floor-decal sheets. Added periodic seeded-room materials, per-stage and per-prop floor casters, and archived the five unused early slice arena images.
 - **Files changed:** Environment atlases and runtime terrain, lighting and stage resources, environment and capture tests, the manifest, [art bible §13](../../ART_BIBLE.md#13-environment-art), and [environment provenance](../../../art/pixellab/environment/).
