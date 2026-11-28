@@ -38,7 +38,8 @@ static func skill(id: String, legal: Array) -> String:
 	var lines: PackedStringArray = [Localization.display(id)]
 	var action: Dictionary = _skills.get(id, {})
 	if not action.is_empty():
-		lines.append("%s · %s" % [_label("kind", action["kind"]), _label("target", action["target"])])
+		lines.append(_label("kind", action["kind"]))
+		lines.append(TranslationServer.translate("ui.combat.skill_target") % _label("target", action["target"]))
 		lines.append(TranslationServer.translate("ui.combat.skill_ranks") % [
 			_rank_list(action["actor_ranks"]), _rank_list(action["target_ranks"])])
 		for effect: Dictionary in action.get("effects", []):

@@ -47,6 +47,7 @@ const STATUS_COLOR := {
 @onready var turn_order: HBoxContainer = get_node_or_null("%Order")
 @onready var active_unit: Label = get_node_or_null("%ActiveUnit")
 @onready var inspect_turn: Label = get_node_or_null("%InspectTurn")
+@onready var inspect_health: Label = get_node_or_null("%InspectHealth")
 @onready var aim_name: Label = get_node_or_null("%AimName")
 @onready var turn_detail: PanelContainer = get_node_or_null("%TurnDetail")
 @onready var detail_text: Label = get_node_or_null("%DetailText")
@@ -216,7 +217,7 @@ func present(view: Dictionary) -> Error:
 	_choice.clear()
 	targets_changed.emit([])
 	target_focused.emit("")
-	preview.text = ""
+	_set_preview_text("")
 	if _ranked:
 		aim_name.text = ""
 		_action_details = ""
@@ -236,8 +237,8 @@ func present(view: Dictionary) -> Error:
 		var label := Label.new()
 		label.set_meta("enemy_id", intent["enemy_id"])
 		var kind: String = intent["intent_type"]
-		var marker: String = {"attack": "⚔", "debuff": "↓", "other": "·"}.get(kind, "·")
-		label.text = "%s %s: %s" % [marker, _name(intent["enemy_id"]), Localization.display(kind)]
+		var marker: String = {"attack": "⚔ ", "debuff": "↓ "}.get(kind, "")
+		label.text = "%s%s: %s" % [marker, _name(intent["enemy_id"]), Localization.display(kind)]
 		if intent.has("skill_id"):
 			label.tooltip_text = Localization.display(str(intent["skill_id"]))
 			label.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -246,7 +247,7 @@ func present(view: Dictionary) -> Error:
 		if _ranked:
 			label.custom_minimum_size.x = 111
 			label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-			label.tooltip_text = label.text + (" · " + label.tooltip_text if not label.tooltip_text.is_empty() else "")
+			label.tooltip_text = label.text + ("\n" + label.tooltip_text if not label.tooltip_text.is_empty() else "")
 		intents.add_child(label)
 
 	if not _ranked:
@@ -285,8 +286,7 @@ func _present_turn_order(view: Dictionary) -> void:
 	var active: Dictionary = fighters.get(active_id, {})
 	active_unit.text = _name(active_id) if not active.is_empty() else ""
 	active_unit.tooltip_text = COMBAT_STYLE.inspection(active, active_unit.text) if not active.is_empty() else ""
-	inspect_turn.text = active_unit.text
-	inspect_turn.tooltip_text = active_unit.tooltip_text
+	_inspect_turn(active_unit.tooltip_text)
 	for id: String in view["turn_order"]:
 		var fighter: Dictionary = fighters.get(id, {})
 		if fighter.is_empty():
@@ -343,8 +343,10 @@ func _clear_turn_glint() -> void:
 
 
 func _inspect_turn(details: String) -> void:
-	inspect_turn.text = " · ".join(details.split("\n", false, 2).slice(0, 2))
-	inspect_turn.tooltip_text = details
+	var lines := details.split("\n", false, 2)
+	inspect_turn.text = lines[0] if lines.size() > 0 else ""
+	inspect_health.text = lines[1] if lines.size() > 1 else ""
+	inspect_turn.get_parent().tooltip_text = details
 
 
 func _toggle_turn_detail(chip: Button) -> void:
@@ -450,19 +452,25 @@ func show_preview(data: Dictionary) -> Error:
 	if data.has("hit_percent"):
 		if not (data["hit_percent"] is float or data["hit_percent"] is int):
 			return ERR_INVALID_DATA
-		preview.text = tr("ui.combat.hit_percent") % int(data["hit_percent"])
+		_set_preview_text(tr("ui.combat.hit_percent") % int(data["hit_percent"]))
 	else:
-		preview.text = tr("ui.combat.hit_hidden")
+		_set_preview_text(tr("ui.combat.hit_hidden"))
 	for target: Button in targets.get_children():
 		if target.get_meta("target_id", "") == _preview_target:
-			target.tooltip_text = "%s · %s" % [target.accessibility_name, preview.text] if _ranked else preview.text
+			target.tooltip_text = "%s\n%s" % [target.accessibility_name, preview.text] if _ranked else preview.text
 			break
 	return OK
 
 
 func show_preview_unavailable(query: Dictionary) -> void:
 	if not _input_locked and query.get("skill_id") == _selected_skill and query.get("target_id") == _preview_target:
-		preview.text = tr("ui.combat.preview_unavailable")
+		_set_preview_text(tr("ui.combat.preview_unavailable"))
+
+
+func _set_preview_text(value: String) -> void:
+	preview.text = value
+	if _ranked:
+		preview.visible = not value.is_empty()
 
 
 func select_target(target_id: String) -> Error:
@@ -521,7 +529,8 @@ func _set_targets(command: Dictionary, target_ids: Array) -> void:
 	_selected_skill = command.get("skill_id", "")
 	_preview_target = ""
 	var mode: String = command.get("type", "")
-	preview.text = tr({"move_rank": "ui.combat.choose_ally", "use_item": "ui.combat.choose_recipient"}.get(mode, "")) if mode in ["move_rank", "use_item"] else ""
+	var prompt: String = {"move_rank": "ui.combat.choose_ally", "use_item": "ui.combat.choose_recipient"}.get(mode, "")
+	_set_preview_text(tr(prompt) if not prompt.is_empty() else "")
 	_clear(targets)
 	if _ranked:
 		turn_detail.hide()
@@ -583,7 +592,7 @@ func _request_preview(target_id: String) -> void:
 	if target_id == _preview_target:
 		return
 	_preview_target = target_id
-	preview.text = ""
+	_set_preview_text("")
 	preview_requested.emit({"type": "preview", "skill_id": _selected_skill, "target_id": target_id})
 
 
@@ -599,13 +608,13 @@ func _sync_status(combatants: Array) -> void:
 			var id: String = status["status_id"]
 			var detail := tr("ui.combat.turns_left") % int(status["remaining"])
 			if status.has("stacks"):
-				detail += " · " + tr("ui.combat.stacks") % int(status["stacks"])
+				detail += "\n" + tr("ui.combat.stacks") % int(status["stacks"])
 			_badge(row, unit_id, _status_name(id), (STATUS_COLOR_CB if GameSettings.value("colorblind_icons") else STATUS_COLOR).get(id, Color.WHITE), detail, id)
 
 
 func _badge(row: HFlowContainer, unit_id: String, title: String, tint: Color, detail: String, id: String) -> void:
 	var label := Label.new()
-	label.text = "%s · %s" % [_name(unit_id), title]
+	label.text = "%s: %s" % [_name(unit_id), title]
 	label.tooltip_text = detail
 	label.mouse_filter = Control.MOUSE_FILTER_STOP
 	label.add_theme_color_override("font_color", tint)
@@ -660,7 +669,7 @@ func _apply_cue(event: Dictionary) -> void:
 		"turn_skipped":
 			_cue(tr("ui.cue.passes") % _name(event["actor_id"]), 1)
 		"action_resolved":
-			_cue("%s · %s" % [Localization.display(event["skill_id"]), Localization.display(str(event["result"]))], 1)
+			_cue("%s\n%s" % [Localization.display(event["skill_id"]), Localization.display(str(event["result"]))], 1)
 		"hp_changed":
 			_cue(tr("ui.cue.hp") % [_name(event["unit_id"]), int(event["hp"])])
 		"last_breath":
@@ -685,7 +694,7 @@ func _apply_cue(event: Dictionary) -> void:
 			for label: Label in intents.get_children():
 				if label.get_meta("enemy_id", "") == event["enemy_id"]:
 					label.text = "%s → %s" % [_name(event["enemy_id"]), _name(event["target_id"])]
-					label.tooltip_text = "%s · %s" % [label.text, Localization.display(event["skill_id"])]
+					label.tooltip_text = "%s\n%s" % [label.text, Localization.display(event["skill_id"])]
 					break  # #240: the first label is this round's intent; a second one is next round's plan
 			if _cue_priority == 2:
 				_cue_priority = 0

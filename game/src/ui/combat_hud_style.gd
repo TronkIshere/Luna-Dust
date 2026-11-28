@@ -59,9 +59,8 @@ static func inspection(fighter: Dictionary, name_text: String) -> String:
 	elif fighter.get("last_breath", false):
 		lines.append(TranslationServer.translate("ui.combat.last_breath"))
 	for status: Dictionary in fighter.get("statuses", []):
-		var text := "%s · %s" % [status_name(status["status_id"]),
-			TranslationServer.translate("ui.combat.turns_left") % int(status["remaining"])]
+		var detail := TranslationServer.translate("ui.combat.turns_left") % int(status["remaining"])
 		if status.has("stacks"):
-			text += " · " + (TranslationServer.translate("ui.combat.stacks") % int(status["stacks"]))
-		lines.append(text)
+			detail += ", " + (TranslationServer.translate("ui.combat.stacks") % int(status["stacks"]))
+		lines.append("%s (%s)" % [status_name(status["status_id"]), detail])
 	return "\n".join(lines)

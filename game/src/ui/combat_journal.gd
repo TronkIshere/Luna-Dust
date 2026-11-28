@@ -38,9 +38,15 @@ func show_in(output: RichTextLabel, keep_position := false) -> void:
 			tone = STYLE.ENEMY
 		elif type == "action_resolved" and int(event.get("hp_delta", 0)) > 0:
 			tone = STYLE.HEALTH
-		output.push_color(tone)
-		output.add_text(_text(event))
+		var lines := _text(event).split("\n", true, 1)
+		output.push_color(STYLE.TEXT if type == "action_resolved" else tone)
+		output.add_text(lines[0])
 		output.pop()
+		if lines.size() == 2:
+			output.newline()
+			output.push_color(tone if tone != STYLE.TEXT else STYLE.TEXT.darkened(0.20))
+			output.add_text(lines[1])
+			output.pop()
 		output.newline()
 	if reading_history:
 		scroll.set_deferred("value", previous)
@@ -65,7 +71,7 @@ func _text(event: Dictionary) -> String:
 			args = [actor, Localization.display(event["skill_id"]), target, Localization.display(event["result"])]
 			var delta := int(event.get("hp_delta", 0))
 			if delta != 0:
-				args[3] += " · " + (TranslationServer.translate("ui.combat.journal_damage" if delta < 0 else
+				args[3] += ", " + (TranslationServer.translate("ui.combat.journal_damage" if delta < 0 else
 					"ui.combat.journal_heal") % absi(delta))
 		"turn_skipped":
 			key = "ui.cue.passes"

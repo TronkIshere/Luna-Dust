@@ -153,9 +153,9 @@
    "w": 280,
    "lines": 4,
    "args": [
-    "Mẹ Mắt Triều 1",
+    "Tide-Eye Matriarch 1",
     "Phẫu thuật dã chiến",
-    "Thợ Mỏ Chìm Bụi 1",
+    "Dust-Drowned Miner 1",
     "Chí mạng"
    ]
   },
@@ -180,6 +180,11 @@
     "Người Đọc Bụi 4",
     3
    ]
+  },
+  "ui.combat.skill_target": {
+   "w": 280,
+   "lines": 1,
+   "args": ["Đồng đội"]
   },
   "ui.combat.skill_ranks": {
    "w": 280,
@@ -208,7 +213,7 @@
    "w": 280,
    "lines": 4,
    "args": [
-    "Hiệp sĩ 1, Thợ Mỏ Chìm Bụi 1, Người Đọc Bụi 3"
+    "Hiệp sĩ 1, Dust-Drowned Miner 1, Người Đọc Bụi 3"
    ]
   },
   "ui.combat.no_legal_target": {

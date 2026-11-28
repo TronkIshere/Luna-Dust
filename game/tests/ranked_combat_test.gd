@@ -215,6 +215,12 @@ func _run() -> void:
 	check(readout.tooltip_text.contains("7 / 25 máu"),
 		"Switching language preserves the HP already applied by the event queue")
 	check(hud.journal_text.get_parsed_text().contains("5 sát thương"), "Journal history is translated on a live language change")
+	var journal_vi := hud.journal_text.get_parsed_text()
+	check(journal_vi.contains("Warden.\nChí mạng, 5 sát thương") and not "·" in journal_vi,
+		"Vietnamese combat journal shows the English enemy name with the result on its own line")
+	hud._inspect_turn("Tide-Eye Matriarch 2\n7 / 25 máu")
+	check(hud.inspect_turn.text == "Tide-Eye Matriarch 2" and hud.inspect_health.text == "7 / 25 máu",
+		"Turn portrait details place the English name and the localized HP on separate lines")
 	Localization.set_language("en", false)
 	await _check_readout_motion(arena, readout)
 	print("Godot ranked combat: ", "PASS" if _failures == 0 else "FAIL")

@@ -29,11 +29,30 @@ func _run() -> void:
 		root.add_child(_loc)
 	var good := _coverage()
 	good = _overflow() and good
+	good = _enemy_names() and good
 	good = await _switch() and good
 	good = await _sanctuary_tabs() and good
 	_loc.set_language("en", false)
 	print("Godot i18n: ", "PASS" if good else "FAIL")
 	CantoAudio.for_tree(self).request_quit(0 if good else 1)
+
+
+func _enemy_names() -> bool:
+	var good := true
+	var count := 0
+	_loc.set_language("vi", false)
+	for key: String in _loc.ids("en"):
+		if not key.begins_with("canto1:enemy.") or not key.ends_with(".name"):
+			continue
+		var id := key.substr("canto1:enemy.".length()).trim_suffix(".name")
+		var expected: String = _loc.text(key, "en")
+		var actual := RankedArena.short_name("foe_canto1:" + id + "_2")
+		if actual != expected + " 2":
+			print("FAIL enemy name in VI ", actual, " should match ", expected)
+			good = false
+		count += 1
+	print("Enemy names in Vietnamese UI: ", count, " checked against English")
+	return count > 0 and good
 
 
 func _letters() -> String:

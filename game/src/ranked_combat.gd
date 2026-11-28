@@ -192,7 +192,7 @@ func _label_roles() -> void:
 	for button: Button in _roles.get_children():
 		var role: String = button.get_meta("role_id")
 		button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-		button.text = "+  " + tr(ROLES[role]) + ("  ·  " + tr("ui.ranked.two_ranks") if _size_of(role) == 2 else "")
+		button.text = "+  " + tr(ROLES[role]) + (" (%s)" % tr("ui.ranked.two_ranks") if _size_of(role) == 2 else "")
 
 
 ## Text built from formats follows a language switch (#287); plain IDs are translated by Godot itself.
@@ -517,7 +517,7 @@ func _result_message(view: Dictionary) -> String:
 	var message := tr(id)
 	if expedition_mode and view.has("settlement"):
 		var receipt: Dictionary = view["settlement"]
-		message += " · " + tr("ui.ranked.dust_awarded") % int(receipt["dust_awarded"])
+		message += "\n" + tr("ui.ranked.dust_awarded") % int(receipt["dust_awarded"])
 		if not receipt["deaths"].is_empty() or not receipt["burns"].is_empty():
 			message += "\n" + tr("ui.ranked.memorials_burns") % [receipt["deaths"].size(), receipt["burns"].size()]
 	return message
@@ -934,7 +934,7 @@ func _present_sanctuary(response: Dictionary) -> bool:
 	for member: Dictionary in view["roster"]:
 		var name := RankedArena.short_name(member["id"])
 		var mind: String = member["mind"]
-		var shown := "" if mind == "steady" else "  ·  " + tr("ui.mind." + mind)
+		var shown := "" if mind == "steady" else " (%s)" % tr("ui.mind." + mind)
 		var level := tr("ui.sanctuary.level") % int(member["level"])
 		if int(member["xp_next"]) > 0:
 			level += " " + tr("ui.sanctuary.xp_progress") % [int(member["xp"]), int(member["xp_next"])]
