@@ -158,22 +158,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/120-p7-qa-04`)
+- **Status:** IN REVIEW
+- **Started:** 2026-11-28 ICT
+- **Branch:** `feature/120-p7-qa-04`
 - **PR:** —
-- **Last verified commit:** —
+- **Last verified commit:** Measured backend 768d1dc. Branch base eb7b4f9 after character art handoff.
 - **Merged commit:** —
-- **Work completed:** A07 developer testing approved within full ledger acceptance.
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/4 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** Execution order waits for #119. Economy-owner review is required on the actual report.
+- **Work completed:** Kept four isolated developer accounts across staging restarts. Ran the existing trade, co-op and bounty fixtures, Sanctuary rest, and four lanes of 250 hosted settle-and-retry sessions.
+- **Files changed:** [Ledger report](../phases/evidence/P7_LEDGER_SANITY.md) and [labelled session dataset](../phases/evidence/P7_120_ECONOMY_SESSIONS.csv).
+- **Tests run and results:** 1,000 client receipts matched PostgreSQL; 40 duplicate retries matched originals. Zero ledger discrepancies, duplicate ownership effects, bounty pairs or burn rows.
+- **AC status:** Evidence for AC1, AC2 and AC4 is present. AC3 per-session net supply is reported and awaits the economy owner.
+- **Final interfaces and contracts:** Existing backend, economy settings, wire contracts and scripts apply.
+- **Known limitations / remaining work:** Hosted solo simulation used its supported short route. The observed Canto I co-op fixture ended in a reconciled wipe. Reuse accepted P6 extraction evidence.
+- **Blockers:** Economy-owner sign-off on measured net supply for AC3.
 - **Decisions made during execution:** [A01–A08 approval](https://github.com/TronkIshere/Luna-Dust/issues/118#issuecomment-7235501323)
-- **Downstream implications:** —
-- **Next exact action:** After #119, use existing isolated accounts and fixtures for bounded batches. Reconcile at least 1,000 simulated sessions and report net supply to the economy owner.
+- **Downstream implications:** Private #125 requires accepted #120 and #332. Developer and synthetic data remain separate from #306 human evidence.
+- **Next exact action:** Obtain the economy-owner result review, record A02 review on the final head, merge and validate master. Then wait for #332.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0116.md; the documents in §C
 
 ### Upstream change notices
