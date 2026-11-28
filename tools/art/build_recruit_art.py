@@ -23,13 +23,13 @@ def palette():
     return np.array([tuple(bytes.fromhex(row['hex'][1:])) for row in definition['colours']], dtype=np.int32)
 
 
-def connected_subjects(path, count):
+def connected_subjects(path, count, minimum_fraction=0.011):
     rgba = np.array(Image.open(path).convert('RGBA'))
     components, _ = label(rgba[:, :, 3] >= 128, structure=CONNECTIVITY)
     areas = np.bincount(components.ravel())[1:]
     ids = np.argsort(areas)[-count:][::-1] + 1
     bounds = find_objects(components)
-    if len(ids) != count or areas[ids[-1] - 1] < rgba.shape[0] * rgba.shape[1] * 0.011:
+    if len(ids) != count or areas[ids[-1] - 1] < rgba.shape[0] * rgba.shape[1] * minimum_fraction:
         raise ValueError(f'{path.name}: expected {count} isolated subjects')
     if len(areas) > count and np.sort(areas)[-count - 1] > areas[ids[-1] - 1] * 0.12:
         raise ValueError(f'{path.name}: unexpected additional subject')

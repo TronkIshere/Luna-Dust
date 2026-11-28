@@ -387,6 +387,8 @@ func _dialogue(id: String) -> void:
 	for row: Dictionary in lines:
 		if row.has("text"):
 			await _message(tr(row["text"]), CharacterArt.dialogue_portrait(row.get("speaker", ""), row.get("expression", "")))
+			if id == "canto1:prologue_quarter" and row.get("speaker") == "canto1:spk_child":
+				await _child_runs()
 		elif row.has("choices"):
 			var choices: Array = row["choices"]
 			var chosen := await _choose_story_line(choices)
@@ -396,6 +398,23 @@ func _dialogue(id: String) -> void:
 						CharacterArt.dialogue_portrait(reply.get("speaker", ""), reply.get("expression", "")))
 	if not lines.is_empty() and "--canto-campaign-test" in LaunchOptions.args():
 		print("CANTO STORY ", id)
+
+
+func _child_runs() -> void:
+	if not is_instance_valid(map) or map.data["zone"] != "Z4":
+		return
+	var destination := map.anchor_position("child_run_to")
+	var travel := map.walk_npc("child", destination, 112.0)
+	if travel == null:
+		return
+	var focus: bool = GameSettings.value("closeups") and not GameSettings.value("flicker_reduction")
+	if focus:
+		_follow_position(map.anchor_position("child").lerp(destination, 0.5))
+		camera.reset_smoothing()
+	await travel.finished
+	if focus:
+		_follow_avatar()
+		camera.reset_smoothing()
 
 
 func _choose_story_line(options: Array) -> int:
@@ -565,11 +584,15 @@ func _caption() -> void:
 
 
 func _follow_avatar() -> void:
+	_follow_position(avatar.position)
+
+
+func _follow_position(at: Vector2) -> void:
 	var extent := map.world_size()
 	var half := VIEW / 2.0
 	camera.position = Vector2(
-		clampf(avatar.position.x, half.x, extent.x - half.x) if extent.x >= VIEW.x else extent.x / 2.0,
-		clampf(avatar.position.y, half.y, extent.y - half.y) if extent.y >= VIEW.y else extent.y / 2.0,
+		clampf(at.x, half.x, extent.x - half.x) if extent.x >= VIEW.x else extent.x / 2.0,
+		clampf(at.y, half.y, extent.y - half.y) if extent.y >= VIEW.y else extent.y / 2.0,
 	).round()
 
 

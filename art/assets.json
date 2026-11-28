@@ -1905,6 +1905,11 @@
   {"path": "game/assets/art/characters/canto_npcs/child.png","batch": "npc_map_civilians","kind": "world_sprite","density": 2,"cell": [64,96],"frames": 2,"max_bbox_jump": 6},
   {"path": "game/assets/art/characters/canto_npcs/julian.png","batch": "npc_map_guests","kind": "world_sprite","density": 2,"cell": [64,96],"frames": 2,"max_bbox_jump": 6},
   {"path": "game/assets/art/characters/canto_npcs/alice.png","batch": "npc_map_guests","kind": "world_sprite","density": 2,"cell": [64,96],"frames": 2,"max_bbox_jump": 6},
+  {"path": "game/assets/art/characters/canto_npcs/walk/julian.png","batch": "npc_walk_julian","kind": "world_sprite","density": 2,"cell": [64,96],"frames": 16},
+  {"path": "game/assets/art/characters/canto_npcs/walk/alice.png","batch": "npc_walk_alice","kind": "world_sprite","density": 2,"cell": [64,96],"frames": 16},
+  {"path": "game/assets/art/characters/canto_npcs/walk/dust_merchant.png","batch": "npc_walk_dust_merchant","kind": "world_sprite","density": 2,"cell": [64,96],"frames": 16},
+  {"path": "game/assets/art/characters/canto_npcs/walk/old_woman.png","batch": "npc_walk_old_woman","kind": "world_sprite","density": 2,"cell": [64,96],"frames": 16},
+  {"path": "game/assets/art/characters/canto_npcs/walk/child.png","batch": "npc_walk_child","kind": "world_sprite","density": 2,"cell": [64,96],"frames": 16},
   {
    "path": "game/assets/art/characters/awakened_wake.png", "batch": "sheet_awakened", "placeholder": true,
    "json": "game/assets/art/characters/awakened_wake.json",

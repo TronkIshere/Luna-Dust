@@ -131,7 +131,7 @@
           },
           "sprite_frames": {
             "path": "game/assets/art/characters/canto_npcs/dust_merchant.tres",
-            "sha256": "0ab1039b61057ce3b7068db18f51936d41b7c3aa79c02916a0d5815c2054fb81"
+            "sha256": "82a65c73d055fbc758ad755e8a44a20e1c6515ef8093d5e3c07d213465dcfcee"
           }
         },
         "old_woman": {
@@ -146,7 +146,7 @@
           },
           "sprite_frames": {
             "path": "game/assets/art/characters/canto_npcs/old_woman.tres",
-            "sha256": "076591201ebb4f253111bc0a65f6ff7fc29585170805ef4923dd72617faaf50c"
+            "sha256": "fb354cb403e0010b81fcb7a1b490b8011e891e28dee5c1ba2c2df1281a28b07f"
           }
         },
         "child": {
@@ -161,7 +161,7 @@
           },
           "sprite_frames": {
             "path": "game/assets/art/characters/canto_npcs/child.tres",
-            "sha256": "3f21a21cbbf01a5af2d1819dff74cbdd84b8464c59174b187ad76011ac7d94e4"
+            "sha256": "497e655ce05bedf6ea97d0f30679876153fab91201c5d80381389dc1ecb03c61"
           }
         }
       }
@@ -189,7 +189,7 @@
           },
           "sprite_frames": {
             "path": "game/assets/art/characters/canto_npcs/julian.tres",
-            "sha256": "84f9c76e441759bf9c71679fd1df6fd75919c2f06dca0f339fd940310f513aaf"
+            "sha256": "5bf6257ec601d614b905a50694551a3f5f78b5aa9dfc5bcd56d93a2c83ba777f"
           }
         },
         "alice": {
@@ -204,7 +204,7 @@
           },
           "sprite_frames": {
             "path": "game/assets/art/characters/canto_npcs/alice.tres",
-            "sha256": "ee4dd0847ea498cbeb6415b97a52c9017e1a1feaa60fa70de3b0f9e75ce8a215"
+            "sha256": "60011d18618d8d0d67cebfaa632b1034612b085877a8dcca33f2d6540b5c3c86"
           }
         }
       }

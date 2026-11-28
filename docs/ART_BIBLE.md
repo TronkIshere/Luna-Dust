@@ -148,6 +148,8 @@ The Phase 6.5 expression update covers the Awakened, Julian, Alice, the five bas
 
 The [map NPC set](planning/phases/evidence/P65_ART03_NPC_GAMEPLAY.gif) brings Julian and Alice to Z1a, the Dust Merchant to Z3, and the five keepers, old woman and child to Sanctuary Z4. Each map sprite has a 64×96 art cell at 2× density, a 16-colour cap, a registered foot line and a separate derived normal texture. The first pose holds for three seconds and the individual gesture for half a second. The child is shorter at the same density. [Source art and parameters](../art/pixellab/characters/npcs.json).
 
+Julian, Alice, the Dust Merchant, the old woman and the child also have [four map walk poses per heading](planning/phases/evidence/P65_ART03_NPC_WALK.gif). The walk sheets use the character's idle palette and the same foot anchor, with the left and right views drawn separately. The child uses the east-facing walk during [the B14 street scene](planning/phases/evidence/P65_ART03_CHILD_B14.gif) and returns to idle after reaching the destination. [Walk source records](../art/pixellab/characters/npcs-walk.json).
+
 **Enemies and bosses.** Use the 14 individual cards in the [enemy spec](art/specs/enemies.md) joined by `type_id` to the [Canto I bestiary](canon/CANTO_I_PLAN.md#6-enemy-and-boss-visual-cards). They supply per-actor lore, species, materials, map silhouettes, pose lists and phase tells. Approved map and combat colours travel together. Keep the eyes or rim light visible on the darkest backgrounds only as the card calls for. Standard foes and bosses use separate fit rules from section 3.2. Keep each enemy in its own batch.
 
 ## 5. Sprites and animation

@@ -206,6 +206,30 @@ func _npc_position(entry: Dictionary) -> Vector2:
 	return Vector2(_cell(entry["at"]))
 
 
+## Plays a scripted NPC move only along ground the map already allows actors to stand on.
+func walk_npc(id: String, destination: Vector2, speed: float) -> Tween:
+	var actor := _landmarks.get_node_or_null(id) as AnimatedSprite2D
+	if actor == null or not destination.is_finite() or not is_finite(speed) or speed <= 0.0:
+		return null
+	var motion := destination - actor.position
+	if motion.is_zero_approx() or String(actor.animation).begins_with("walk_") and actor.is_playing():
+		return null
+	var clip := CharacterArt.walk_clip(motion, actor.sprite_frames)
+	if not actor.sprite_frames.has_animation(clip):
+		return null
+	var distance := motion.length()
+	var samples := ceili(distance / 4.0)
+	for step in range(1, samples + 1):
+		var at := actor.position.lerp(destination, float(step) / samples)
+		if not can_stand(at) or not exit_at(at).is_empty():
+			return null
+	actor.play(clip)
+	var travel := create_tween()
+	travel.tween_property(actor, "position", destination, distance / speed)
+	travel.tween_callback(actor.play.bind(&"idle"))
+	return travel
+
+
 ## The named areas (trigger regions such as "court" or "hunt_boundary") that contain this position.
 func areas_at(at: Vector2) -> Array:
 	var cell := cell_at(at)

@@ -44,7 +44,7 @@ func _run() -> void:
 	_check_mmo_footprints()
 	_check_story(story)
 	_check_review_slice()
-	_check_dialogue_portraits(story)
+	await _check_dialogue_portraits(story)
 	var scene := (load("res://scenes/sanctuary.tscn") as PackedScene).instantiate() as CantoMap
 	root.add_child(scene)
 	check(scene.has_node("Anchors/pell") and scene.get_node("Anchors/pell").position == scene.anchor_position("pell"),
@@ -78,6 +78,23 @@ func _check_dialogue_portraits(story: Dictionary) -> void:
 	campaign._message("Narration")
 	check(not portrait.visible and portrait.texture == null, "Narration clears the previous speaker portrait")
 	campaign.story_next.emit()
+
+	campaign._show_zone("z4_poor_quarter")
+	var town: CantoMap = campaign.map
+	var child := town._landmarks.get_node("child") as AnimatedSprite2D
+	var player_camera: Vector2 = campaign.camera.position
+	check(town.walk_npc("child", Vector2(-48, -48), 112.0) == null and child.animation == &"idle",
+		"A scripted walk through the town boundary is rejected")
+	campaign._dialogue("canto1:prologue_quarter")
+	campaign.story_next.emit()
+	campaign.story_next.emit()
+	check(child.animation == &"walk_E", "The B14 child line starts a rightward walk")
+	await create_timer(0.8).timeout
+	check(child.position == town.anchor_position("child_run_to") and child.animation == &"idle",
+		"The child reaches the clear story destination and returns to idle")
+	check(campaign.camera.position == player_camera, "The B14 cut returns the camera to the player")
+	for line in range(4):
+		campaign.story_next.emit()
 	campaign.queue_free()
 
 
@@ -273,6 +290,18 @@ func _check_npc_art() -> void:
 				check(material != null and material.normal_texture != null and art.get_size() == Vector2(64, 96)
 					and CharacterArt.silhouette(art).end.y == 92,
 					"%s frame %d keeps its feet and normal map" % [id, index])
+			if id in ["julian", "alice", "dust_merchant", "old_woman", "child"]:
+				for direction: String in ["S", "W", "E", "N"]:
+					var clip := StringName("walk_" + direction)
+					check(frames.has_animation(clip) and frames.get_frame_count(clip) == 4
+						and frames.get_animation_loop(clip), "%s has a four-pose %s walk" % [id, direction])
+					if not frames.has_animation(clip):
+						continue
+					for step in frames.get_frame_count(clip):
+						var pose := frames.get_frame_texture(clip, step) as AtlasTexture
+						check(pose != null and pose.get_size() == Vector2(64, 96)
+							and pose.atlas is CanvasTexture and CharacterArt.silhouette(pose).end.y == 92,
+							"%s %s frame %d is registered at the original world density" % [id, direction, step])
 	var town: CantoMap = maps["canto1:z4_poor_quarter"]
 	for id: String in ["corwin", "old_woman", "child"]:
 		var npc := town._landmarks.get_node_or_null(id) as AnimatedSprite2D
