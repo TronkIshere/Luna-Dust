@@ -158,22 +158,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN REVIEW
+- **Status:** DONE
 - **Started:** 2026-11-28 ICT
 - **Branch:** `feature/120-p7-qa-04`
 - **PR:** [#385](https://github.com/TronkIshere/Luna-Dust/pull/385)
-- **Last verified commit:** Measured backend 768d1dc. Branch base eb7b4f9 after character art handoff.
-- **Merged commit:** —
+- **Last verified commit:** PR head b1a6a6530634b2ec186b3d99f58f1e0c1969fd25 and its identical squash tree on master. Measured backend 768d1dc.
+- **Merged commit:** [fe304f5](https://github.com/TronkIshere/Luna-Dust/commit/fe304f5b75efab3fbf3a5ea9890ebe4b91e8d0fe)
 - **Work completed:** Kept four isolated developer accounts across staging restarts. Ran the existing trade, co-op and bounty fixtures, Sanctuary rest, and four lanes of 250 hosted settle-and-retry sessions.
 - **Files changed:** [Ledger report](../phases/evidence/P7_LEDGER_SANITY.md) and [labelled session dataset](../phases/evidence/P7_120_ECONOMY_SESSIONS.csv).
-- **Tests run and results:** 1,000 client receipts matched PostgreSQL; 40 duplicate retries matched originals. Zero ledger discrepancies, duplicate ownership effects, bounty pairs or burn rows.
-- **AC status:** All four criteria have linked evidence in the [ledger report](../phases/evidence/P7_LEDGER_SANITY.md). The [delegated AC3 decision](https://github.com/TronkIshere/Luna-Dust/pull/385#issuecomment-7236870306) accepts the net-supply assessment of the measured dataset.
+- **Tests run and results:** 1,000 matched settlement receipts, 40 matching retries and zero reconciliation discrepancies. Net +18 spendable LD and separately labelled +5 LD staging credit. Mandatory validation 12/12 on the [final PR head](https://github.com/TronkIshere/Luna-Dust/pull/385#issuecomment-7237077942) and [master](https://github.com/TronkIshere/Luna-Dust/pull/385#issuecomment-7237210659).
+- **AC status:** 4/4 accepted. The [ledger report](../phases/evidence/P7_LEDGER_SANITY.md) links the measured evidence and the [delegated AC3 decision](https://github.com/TronkIshere/Luna-Dust/pull/385#issuecomment-7236870306).
 - **Final interfaces and contracts:** Existing backend, economy settings, wire contracts and scripts apply.
 - **Known limitations / remaining work:** The 1,000 hosted solo sessions ended in early retreat and the Canto I co-op observations ended in reconciled wipes. Long-term balance, affordability, anti-farming readiness and a successful full Canto I co-op extraction remain outside the AC3 disposition.
-- **Blockers:** Final-head validation and A02 merge checklist pending.
+- **Blockers:** None within #120.
 - **Decisions made during execution:** [A01–A08 approval](https://github.com/TronkIshere/Luna-Dust/issues/118#issuecomment-7235501323) and [delegated AC3 acceptance](https://github.com/TronkIshere/Luna-Dust/pull/385#issuecomment-7236870306). Per-session results and economy settings are preserved.
-- **Downstream implications:** Private #125 requires accepted #120 and #332. Developer and synthetic data remain separate from #306 human evidence.
-- **Next exact action:** Validate the final head, record the exact-head A02 review and checklist, squash-merge and verify master. Then close #120, notify #125 and check #332.
+- **Downstream implications:** The economy evidence is available to [private #125](ISSUE-0125.md). Developer and synthetic data remain separate from #306 human evidence.
+- **Next exact action:** Verify accepted #332 and its §M before starting the private integration in [#125](ISSUE-0125.md). Keep G2 and public release on hold.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0116.md; the documents in §C
 
 ### Upstream change notices
@@ -185,3 +185,4 @@ Synchronised from the GitHub issue:
 | Date | Session summary |
 |---|---|
 | 2026-11-28 | A07 developer testing approved within full ledger acceptance. |
+| 2026-11-28 | Recorded the delegated AC3 acceptance and verified the #385 squash on master. Reused the accepted 1,000-session dataset. |

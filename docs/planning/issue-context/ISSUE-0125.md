@@ -205,7 +205,7 @@ Synchronised from the GitHub issue:
 
 ### Upstream change notices
 
-—
+- 2026-11-28 ICT — [#120](ISSUE-0120.md#m-execution-and-handoff-state) accepted via [PR #385](https://github.com/TronkIshere/Luna-Dust/pull/385) at fe304f5. The ledger evidence and existing economy contracts are available for private integration. [#332](ISSUE-0332.md) is the remaining acceptance gate.
 
 ### Session log
 

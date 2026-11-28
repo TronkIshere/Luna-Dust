@@ -125,7 +125,7 @@
 | [#117](https://github.com/TronkIshere/Luna-Dust/issues/117) | `P7-QA-01` | Regression and test-automation consolidation (functional, integration, persistence/migration) | P7 | testing | [ISSUE-0117.md](ISSUE-0117.md) | CLOSED | DONE |
 | [#118](https://github.com/TronkIshere/Luna-Dust/issues/118) | `P7-QA-02` | Security review — backend, authentication, admin and World Director tooling | P7 | testing | [ISSUE-0118.md](ISSUE-0118.md) | CLOSED | DONE |
 | [#119](https://github.com/TronkIshere/Luna-Dust/issues/119) | `P7-QA-03` | Performance and load tests (2× target concurrency) | P7 | testing | [ISSUE-0119.md](ISSUE-0119.md) | CLOSED | DONE |
-| [#120](https://github.com/TronkIshere/Luna-Dust/issues/120) | `P7-QA-04` | Ledger and economy sanity — reconciliation across Canto I flows | P7 | testing | [ISSUE-0120.md](ISSUE-0120.md) | OPEN | NOT STARTED |
+| [#120](https://github.com/TronkIshere/Luna-Dust/issues/120) | `P7-QA-04` | Ledger and economy sanity — reconciliation across Canto I flows | P7 | testing | [ISSUE-0120.md](ISSUE-0120.md) | CLOSED | DONE |
 | [#121](https://github.com/TronkIshere/Luna-Dust/issues/121) | `P7-OPS-01` | Release operations — deployment pipeline, monitoring and alerts, backups and restore drill, incident runbook | P7 | implementation | [ISSUE-0121.md](ISSUE-0121.md) | OPEN | NOT STARTED |
 | [#122](https://github.com/TronkIshere/Luna-Dust/issues/122) | `P7-DEC-05` | Decide OQ-05 — Distribution and storefront strategy | P7 | decision | [ISSUE-0122.md](ISSUE-0122.md) | OPEN | NOT STARTED |
 | [#123](https://github.com/TronkIshere/Luna-Dust/issues/123) | `P7-OPS-02` | Storefront and distribution preparation per OQ-05 | P7 | implementation | [ISSUE-0123.md](ISSUE-0123.md) | OPEN | NOT STARTED |
