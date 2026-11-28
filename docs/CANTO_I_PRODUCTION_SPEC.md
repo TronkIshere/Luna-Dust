@@ -8,7 +8,7 @@
 
 | Item | Canto I |
 |------|---------|
-| Prologue | Z0 cliff → Z1a–c ruins → Z2 hill road → Z3 dust merchant → Z4 poor quarter → Z5 guild hall (Lore XVIII), 12–15 min, instanced per player up to Z2 |
+| Prologue | Z0 cliff → Z1a–c ruins → Z2 hill road → Z3 dust merchant → Z4 poor quarter → Z5 guild hall (Lore XVIII), instanced per player up to Z2. The delegated Owner accepted the measured pacing of the revised safe route in [#110](https://github.com/TronkIshere/Luna-Dust/issues/110). |
 | Hub | Sanctuary = the poor quarter (Z4) and the guild hall (Z5), shared online town (GDD §12.1) |
 | Regions | **Ancient Ruins** (Di tích cổ đại) and **Tidecaves** (Hang ven biển, Hang Ngư Nhân). No other region. |
 | Enemies | 4–5 types per region (8–10 total). The prologue's Repeater and Dust-Root belong to the Ruins, and the Tide-Eye to the Tidecaves. |

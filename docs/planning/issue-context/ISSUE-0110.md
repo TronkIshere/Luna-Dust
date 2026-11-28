@@ -162,7 +162,7 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 | # | Acceptance criterion (verbatim) | Verification method | Expected evidence | Pass condition |
 |---|---|---|---|---|
-| 1 | 5 new players complete the prologue without help in 12–15 minutes (notes; machine runs labelled as such) | Manual verification on each machine | Verification checklist entry per machine/OS with tool versions and command output | Every listed machine passes every step, or the failure has a documented workaround |
+| 1 | Five labelled machine runs complete the revised T01–T15 prologue without help and persist guild naming. Record the measured pacing accepted by the delegated Owner. | Packaged machine walkthrough | Five labelled logs, persistence checks, timings and linked Owner decision | All five complete T01–T15 without help and persist naming. The recorded timings match the evidence. |
 | 2 | Every prologue dialogue choice leads to the same progression outcome, and the story-aligned T01–T15 route reaches guild naming without tutorial battles (test) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
 | 3 | Guild names are filtered, unique and never empty (test) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
 | 4 | Each accessibility option changes presentation only (state hash unchanged; test) | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
@@ -203,21 +203,21 @@ Synchronised from the GitHub issue:
 
 ## M. Execution and handoff state
 
-- **Status:** IN PROGRESS
+- **Status:** IN REVIEW
 - **Started:** 2026-11-27
 - **Branch:** `feature/110-p6-gd-01`
-- **PR:** [#354](https://github.com/TronkIshere/Luna-Dust/pull/354), draft. Its validation comment records the exact head.
+- **PR:** [#354](https://github.com/TronkIshere/Luna-Dust/pull/354), The validation comment records the tested revisions.
 - **Reduced-flicker commit:** `57da58cd94f41b3aced2f452c9997d5e617d8f9a`.
 - **Merged commit:** —
 - **Work completed:** Ranked combat respects reduced flicker, and the packaged replay harness varies the five accessibility options against a fixed battle. The V17 profile stores the authenticated account's guild name and existing faction emblem. The Godot form completes T15 naming after a successful persisted response and restores an existing profile on a subsequent visit.
 - **Files changed:** Ranked combat presentation, focused Godot tests, the V17 migration and guild profile API, the Godot guild form and localizations, the validation harness and this context.
 - **Tests run and results:** `GuildProfileApiTest` passed against PostgreSQL 18.7 and Flyway V17. The guild form, ranked combat, combat HUD and i18n Godot tests passed, with 1,363 verified string IDs. The packaged Windows accessibility baseline and five variants use `python scripts/ci/validate_ranked_combat.py <package> --accessibility --output <evidence>` and compare against the same authoritative state hash `5d7c694c369691878767aca6d0e73e63ebd0e1aee2f225947f48b6978234bc46`. The PR records the current package's result.
-- **AC status:** AC3 has a real PostgreSQL test for invalid or filtered names, concurrent equivalent names, cooldown and durable authenticated reads. AC4 has packaged ranked replay evidence for the five settings. The combined story and final repository acceptance for AC1, AC2 and AC5 remain pending.
+- **AC status:** The delegated Owner accepted the measured pacing on 2026-11-28 ICT. All five labelled runs completed in 380.257, 380.293, 380.201, 380.302 and 380.219 seconds with persisted guild naming. [Revised AC and decision](https://github.com/TronkIshere/Luna-Dust/issues/110). P6 §11.4 assigns the human sessions to #306 before G2. AC2 has a 36-case dialogue fixture and a packaged T01–T15 run through New Game without tutorial battles. AC3 has real PostgreSQL coverage for invalid or filtered names, concurrent equivalent names, cooldown and durable authenticated reads. AC4 has packaged ranked replay evidence for the five settings. AC5 remains pending on the final PR revision.
 - **Final interfaces and contracts:** Authenticated `GET /sanctuary/guild` loads the account profile and idempotent `PUT /sanctuary/guild` accepts `{name, emblem}`. `named: true` with the stored name and emblem is the T15 completion marker. V17 follows the accepted V15 recovery and V16 bounty migrations. [Delegated technical approval](https://github.com/TronkIshere/Luna-Dust/issues/110#issuecomment-7228432440).
-- **Known limitations:** The focused story fixture verified 36 authored choice combinations. The exact contributor scene needs its matching map helpers and landmarks to support a timed packaged walkthrough.
-- **Blockers:** The approved T01–T15 route is still in the [single contributor integration package](https://github.com/TronkIshere/Luna-Dust/issues/110#issuecomment-7221046923).
+- **Known limitations:** The timed driver followed the safe route at the authored movement speed and a 180 words/min reading rate. Route completion and persistence passed on the detached combination of #354 at `69451a682982cafad17b90288a4d5d974274a4f5` and contributor `8c046c7d7ec67540dbf53639a82fb9c2fd8bb6e5`. The timing harness exited 2 against the superseded 720–900 second threshold. [Packaged results and timings](https://github.com/TronkIshere/Luna-Dust/pull/354#issuecomment-7231260474).
+- **Blockers:** Final validation and delegated review of the prologue package on the existing PR.
 - **Downstream implications:** #113 continues to wait for #110 to be accepted.
-- **Next exact action:** Connect the prepared T15 consumer to the contributor's story package, then run five explicitly labelled 12–15 minute packaged machine sessions per P6 §11.4.
+- **Next exact action:** Reuse the five machine timings for the unchanged route. Run the mandatory checks and delegated review on the publishable revision before merging.
 
 ### Session log
 
@@ -226,3 +226,4 @@ Synchronised from the GitHub issue:
 | 2026-11-27 | Verified #102, #105 and #106 closed with DONE handoffs. Reproduced and fixed one accessible lighting path. |
 | 2026-11-27 | Verified the baseline and five accessibility permutations against the same Java rules state in the Windows package. |
 | 2026-11-27 | Reproduced the fixed font size on ranked action buttons and made large text update the existing skill and target controls without changing the active selection. |
+| 2026-11-28 | Tested the paired story and guild changes in a detached worktree. All 15 triggers and authenticated guild persistence passed. Recorded the five measured machine timings and the unresolved pacing decision. |

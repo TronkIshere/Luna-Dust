@@ -4,7 +4,14 @@ extends Node2D
 ## $Anchors), plus walk, area and exit queries in world positions. One tile is PlaceholderArt.tile_size(kit) (D-52).
 ## Everything keeps the default material so the runtime Light2D reaches it; no light is drawn here (D-53).
 
+const TERRAIN := preload("res://src/exploration/canto_terrain.gd")
 const PACK := "cantos/canto_01/"
+const RISING_DUST := preload("res://src/exploration/rising_dust.gd")
+const MMO_ART := "res://assets/art/environment/canto_mmo/"
+const FEET := [Vector2.ZERO, Vector2(-6, 0), Vector2(6, 0), Vector2(0, -4), Vector2(0, 4)]
+const MODULES := "res://assets/art/environment/canto_modules/"
+const MATERIALS := {"Z0": "slate", "Z1a": "flagstone", "Z1b": "flagstone",
+	"Z1c": "flagstone", "Z2": "earth", "Z3": "earth", "Z4": "cobbles", "Z5": "timber"}
 
 ## The map file to build on ready (for example "z4_poor_quarter"); empty = call build() yourself.
 @export var zone := ""
@@ -12,10 +19,19 @@ const PACK := "cantos/canto_01/"
 var data := {}
 var tile := Vector2i.ZERO
 var tiles := TileMapLayer.new()
+var terrain: CantoTerrain
 var props := Node2D.new()
 var anchors := Node2D.new()
+var _landmarks := Node2D.new()
+var _collision: Array[Rect2] = []
+var _flames: Array[AnimatedSprite2D] = []
 var _walkable: Array = []
+var _ground_source := -1
+var _water_source := -1
+var _wall_source := -1
+var _trail_source := -1
 var _blocked := {}
+var _fissure: Node2D
 var _prop_sprites: Array = []  # [Sprite2D, prop entry]
 
 
@@ -44,15 +60,43 @@ func build(map: Variant, legend: Variant) -> Error:
 		return ERR_INVALID_DATA
 	data = map
 	_walkable = legend["walkable"]
-	for child: Node in [tiles, props, anchors]:
+	for child: Node in [tiles, props, anchors, _landmarks]:
 		if child.get_parent() == null:
 			add_child(child)
 	tiles.name = "Tiles"
 	props.name = "Props"
 	anchors.name = "Anchors"
 	tiles.tile_set = PlaceholderArt.kit_tiles(map["kit"])
+	var material: String = MATERIALS.get(data["zone"], "slate")
+	_ground_source = _add_material(material)
+	_wall_source = _add_material("stone_wall" if material in ["flagstone", "cobbles"] else "slate_dark")
+	_trail_source = _add_material(material + "_trail")
+	_water_source = _add_material("water")
 	_paint(legend["tiles"])
+	if is_instance_valid(terrain):
+		terrain.free()
+	terrain = null
+	var profile: Dictionary = data.get("terrain_profile", {})
+	if not profile.is_empty() or data.has("terrain_grid"):
+		var construction := TERRAIN.new()
+		var built := construction.build(Vector2(size * tile), profile) if not profile.is_empty() \
+			else construction.build_grid(data["rows"], tile.x, data["terrain_grid"], data.get("paved", []))
+		if built:
+			terrain = construction
+			terrain.name = "Terrain"
+			terrain.z_index = -2
+			add_child(terrain)
+		else:
+			construction.free()
+	tiles.visible = terrain == null
+	y_sort_enabled = terrain != null
+	props.y_sort_enabled = y_sort_enabled
+	_landmarks.y_sort_enabled = y_sort_enabled
+	_collision.clear()
+	for rect: Array in data.get("collision", []):
+		_collision.append(Rect2(rect[0], rect[1], rect[2], rect[3]))
 	_place_props()
+	_place_landmarks()
 	for child: Node in anchors.get_children():
 		child.free()
 	for name: String in map["anchors"]:
@@ -60,6 +104,11 @@ func build(map: Variant, legend: Variant) -> Error:
 		marker.name = name
 		marker.position = center(_cell(map["anchors"][name]))
 		anchors.add_child(marker)
+	_fissure = null
+	if data["zone"] == "Z0":
+		_fissure = RISING_DUST.new()
+		_fissure.position = anchor_position("sea_edge") + Vector2(-15, 55)
+		anchors.add_child(_fissure)
 	return OK
 
 
@@ -76,12 +125,51 @@ func center(cell: Vector2i) -> Vector2:
 	return Vector2(cell * tile) + Vector2(tile) / 2.0
 
 
+## Arrive just inside a reciprocal door, so entering a scene cannot immediately
+## trigger its return exit. Existing maps without a previous zone use their spawn.
+func arrival_position(entry := "") -> Vector2:
+	if entry.is_empty():
+		var spawn := _cell(data["spawn"])
+		return center(spawn) if walkable_cell(spawn) else Vector2.INF
+	if not data["exits"].has(entry):
+		return Vector2.INF
+	var connection: Dictionary = data["exits"][entry]
+	if connection.has("arrival_cell"):
+		var at := center(_cell(connection["arrival_cell"]))
+		return at if can_stand(at) and exit_at(at).is_empty() else Vector2.INF
+	var door := _cell(connection["cell"])
+	var size := Vector2i(int(data["size"][0]), int(data["size"][1]))
+	var inward := Vector2i.ZERO
+	if door.x == 0:
+		inward = Vector2i.RIGHT
+	elif door.x == size.x - 1:
+		inward = Vector2i.LEFT
+	elif door.y == 0:
+		inward = Vector2i.DOWN
+	elif door.y == size.y - 1:
+		inward = Vector2i.UP
+	var inside := door + inward
+	if inward == Vector2i.ZERO or not walkable_cell(inside):
+		return Vector2.INF
+	return center(inside)
+
+
 func anchor_position(name: String) -> Vector2:
 	var cell: Variant = data.get("anchors", {}).get(name)
 	return Vector2.INF if cell == null else center(_cell(cell))
 
 
+func hide_pickup(anchor: String) -> void:
+	for pair: Array in _prop_sprites:
+		if pair[1].get("pickup") == anchor:
+			(pair[0] as Sprite2D).hide()
+
+
 func walkable_cell(cell: Vector2i) -> bool:
+	return can_walk(center(cell))
+
+
+func _walkable_tile(cell: Vector2i) -> bool:
 	var rows: Array = data["rows"]
 	if cell.y < 0 or cell.y >= rows.size() or cell.x < 0 or cell.x >= (rows[cell.y] as String).length():
 		return false
@@ -89,7 +177,24 @@ func walkable_cell(cell: Vector2i) -> bool:
 
 
 func can_walk(at: Vector2) -> bool:
-	return walkable_cell(cell_at(at))
+	if not _walkable_tile(cell_at(at)):
+		return false
+	return not _collision.any(func(rect: Rect2) -> bool: return rect.has_point(at))
+
+
+func can_stand(at: Vector2) -> bool:
+	return FEET.all(func(offset: Vector2) -> bool: return can_walk(at + offset))
+
+
+func nearby_service(at: Vector2) -> String:
+	var distance := 55.0
+	var service := ""
+	for entry: Dictionary in data.get("npcs", []):
+		var near := at.distance_to(Vector2(_cell(entry["at"])))
+		if near < distance and entry.has("service"):
+			service = entry["service"]
+			distance = near
+	return service
 
 
 ## The named areas (trigger regions such as "court" or "hunt_boundary") that contain this position.
@@ -114,12 +219,21 @@ func exit_open(name: String, flags: Dictionary) -> bool:
 
 ## Props with an "on_flag" state (the fireplace's teal fire, the opened hatch) follow the current flags.
 func apply_flags(flags: Dictionary) -> void:
+	if is_instance_valid(_fissure):
+		_fissure.set("settled", flags.has("FLAG_TIDEWARDEN_DOWN"))
 	for pair: Array in _prop_sprites:
 		var state: String = pair[1].get("state", "intact")
 		for flag: String in pair[1].get("on_flag", {}):
 			if flags.has(flag):
 				state = pair[1]["on_flag"][flag]
-		(pair[0] as Sprite2D).texture = PlaceholderArt.prop_texture(pair[1]["prop"], state)
+		(pair[0] as Sprite2D).texture = _prop_texture(pair[1], state)
+	for flame: AnimatedSprite2D in _flames:
+		var flag: String = flame.get_meta("flag")
+		flame.visible = flag.is_empty() or flags.has(flag)
+		if flame.visible and not GameSettings.value("flicker_reduction"):
+			flame.play()
+		else:
+			flame.pause()
 
 
 func _paint(legend: Dictionary) -> void:
@@ -129,12 +243,72 @@ func _paint(legend: Dictionary) -> void:
 	for y in range(rows.size()):
 		for x in range(rows[y].length()):
 			var name: String = legend[(rows[y] as String)[x]]
+			var source := -1
+			match name:
+				"edge": source = _water_source
+				"wall", "pillar_base": source = _wall_source
+				"door":
+					if data["zone"] == "Z0":
+						source = _ground_source
+				_:
+					if name.begins_with("floor"):
+						source = _trail_source if name == "floor_detail_2" and _trail_source >= 0 else _ground_source
+			if source >= 0:
+				var atlas := tiles.tile_set.get_source(source) as TileSetAtlasSource
+				var period := atlas.get_atlas_grid_size()
+				tiles.set_cell(Vector2i(x, y), source, Vector2i(x % period.x, y % period.y))
+				continue
 			if name == "floor":
 				name = "floor_%d" % ((x * 7 + y * 3) % 4)
 			elif name == "wall":
 				var below := (rows[y + 1] as String)[x] if y + 1 < rows.size() else "#"
 				name = "wall_face_%d" % (x % 3) if below in _walkable else "wall_top"
 			tiles.set_cell(Vector2i(x, y), 0, PlaceholderArt.kit_cell(kit, "%s_%s" % [kit, name]))
+
+
+func _add_material(material: String) -> int:
+	var texture := module_texture("terrain", material)
+	if texture == null:
+		return -1
+	var atlas := TileSetAtlasSource.new()
+	atlas.texture = texture
+	atlas.texture_region_size = tile
+	var count := atlas.get_atlas_grid_size()
+	for y in range(count.y):
+		for x in range(count.x):
+			atlas.create_tile(Vector2i(x, y))
+	return tiles.tile_set.add_source(atlas)
+
+
+static func module_texture(category: String, key: String) -> Texture2D:
+	var path := MODULES.path_join(category).path_join(key + ".png")
+	return load(path) if ResourceLoader.exists(path, "Texture2D") else null
+
+
+func _mmo_texture(id: String) -> Texture2D:
+	var path := MMO_ART + id + ".png"
+	return load(path) if not id.is_empty() and ResourceLoader.exists(path, "Texture2D") else null
+
+
+func _prop_texture(entry: Dictionary, state: String) -> Texture2D:
+	var replacement_art := _mmo_texture(entry.get("asset_mmo", ""))
+	if replacement_art != null:
+		return replacement_art
+	var prop: String = entry["prop"]
+	if terrain != null and entry.has("art_v3"):
+		var variant: String = entry["art_v3"]
+		if prop == "fireplace" and state != "intact":
+			variant += "_lit"
+		var custom := TERRAIN.texture_for(variant)
+		if custom == null:
+			custom = module_texture("props", variant)
+		if custom != null:
+			return custom
+	var key := prop if state == "intact" else prop + "_" + state
+	if prop == "fireplace" and state != "intact":
+		key = "fireplace_lit"
+	var replacement := module_texture("props", key)
+	return replacement if replacement != null else PlaceholderArt.prop_texture(prop, state)
 
 
 func _place_props() -> void:
@@ -150,17 +324,105 @@ func _place_props() -> void:
 		props.add_child(overlay)
 	for entry: Dictionary in data.get("props", []):
 		var sprite := Sprite2D.new()
-		sprite.texture = PlaceholderArt.prop_texture(entry["prop"], entry.get("state", "intact"))
+		var state: String = entry.get("state", "intact")
+		var original := PlaceholderArt.prop_texture(entry["prop"], state)
+		sprite.texture = _prop_texture(entry, state)
 		var cell := _cell(entry["cell"])
-		# footprint in whole tiles; the sheet's outline pixels round away
-		var cells := Vector2i(roundi(sprite.texture.get_width() / float(tile.x)), roundi(sprite.texture.get_height() / float(tile.y)))
-		sprite.position = Vector2(cell * tile) + Vector2(cells * tile) / 2.0
-		props.add_child(sprite)
+		var cells := Vector2i((Vector2(original.get_size()) / Vector2(tile)).round())
+		sprite.position = center(_cell(data["anchors"][entry["anchor"]])) if entry.has("anchor") \
+			else Vector2(cell * tile) + Vector2(cells * tile) / 2.0
+		sprite.name = entry["prop"]
+		if entry.has("pickup"):
+			sprite.z_index = -1
+		if entry.has("at"):
+			sprite.position = Vector2(_cell(entry["at"]))
+			sprite.offset.y = -sprite.texture.get_height() / 2.0
+		elif not entry.get("walk", false):
+			sprite.offset.y = minf(0.0, (original.get_height() - sprite.texture.get_height()) / 2.0)
+		props.add_child(sprite, true)
 		_prop_sprites.append([sprite, entry])
-		if not entry.get("walk", false):
+		if not entry.get("walk", false) and not entry.has("at"):
 			for dy in range(cells.y):
 				for dx in range(cells.x):
 					_blocked[cell + Vector2i(dx, dy)] = true
+
+	for entry: Dictionary in data.get("decor", []):
+		var texture := _mmo_texture(entry.get("asset_mmo", ""))
+		if texture == null and terrain != null and entry.has("art_v3"):
+			texture = TERRAIN.texture_for(entry["art_v3"])
+		if texture == null and entry.has("asset"):
+			texture = module_texture("structures", entry["asset"])
+		if texture == null:
+			continue
+		var piece := Sprite2D.new()
+		piece.texture = texture
+		piece.position = Vector2(_cell(entry["at"])) if entry.has("at") else center(_cell(entry["cell"]))
+		piece.flip_h = entry.get("flip", false)
+		piece.z_index = -1 if entry.get("layer") == "floor" else 0
+		piece.offset.y = -texture.get_height() / 2.0 if entry.get("floor_contact", true) else 0.0
+		props.add_child(piece)
+
+
+func _place_landmarks() -> void:
+	for child: Node in _landmarks.get_children():
+		child.free()
+	_flames.clear()
+	for row: Dictionary in data.get("npcs", []):
+		var id: String = row.get("skin", row["id"].trim_prefix("canto1:"))
+		var frames := PlaceholderArt.character_map_frames(id)
+		var idle := &"idle"
+		var still := _mmo_texture(id)
+		if still != null:
+			idle = &"default"
+			frames = SpriteFrames.new()
+			frames.set_animation_speed(idle, 2.0)
+			frames.add_frame(idle, still, 6.0)
+			var gesture := _mmo_texture(id + "_idle")
+			if gesture != null:
+				frames.add_frame(idle, gesture, 1.0)
+		elif frames != null:
+			still = frames.get_frame_texture(idle, 0)
+		else:
+			continue
+		var npc := AnimatedSprite2D.new()
+		npc.name = id
+		npc.sprite_frames = frames
+		npc.position = Vector2(_cell(row["at"]))
+		CharacterArt.place_sprite(npc, still, CharacterArt.map_extent(), 0)
+		if row.has("service"):
+			var title := Label.new()
+			var key := "ui.shared.npc." + id
+			title.text = key
+			title.position = Vector2(-55, -50)
+			title.size.x = 110
+			title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			title.add_theme_font_override("font", preload("res://assets/fonts/body_12.tres"))
+			title.add_theme_font_size_override("font_size", 9)
+			title.add_theme_color_override("font_outline_color", Color("#121212"))
+			title.add_theme_constant_override("outline_size", 3)
+			title.scale = Vector2.ONE / npc.scale.x
+			npc.add_child(title)
+		_landmarks.add_child(npc)
+		npc.play(idle)
+	for row: Dictionary in data.get("flames", []):
+		var frames := SpriteFrames.new()
+		frames.set_animation_speed(&"default", 4.0)
+		for i in range(3):
+			var art := _mmo_texture("flame_%d" % (i + 1))
+			if art != null:
+				frames.add_frame(&"default", art)
+		if frames.get_frame_count(&"default") != 3:
+			continue
+		var flame := AnimatedSprite2D.new()
+		flame.sprite_frames = frames
+		flame.position = Vector2(_cell(row["at"]))
+		flame.z_index = 1
+		flame.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		flame.set_meta("flag", row["flag"])
+		_landmarks.add_child(flame)
+		_flames.append(flame)
+		flame.hide()
+	apply_flags({})
 
 
 static func _cell(value: Array) -> Vector2i:

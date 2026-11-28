@@ -3,37 +3,43 @@
  "zone": "Z1b",
  "kit": "ruins",
  "size": [
-  16,
-  14
+  24,
+  20
  ],
  "instance": "player",
- "safe": false,
+ "safe": true,
  "light": "dark",
  "spawn": [
-  8,
-  12
+  12,
+  17
  ],
  "rows": [
-  "################",
-  "#..............#",
-  "#...o......o...#",
-  "#..............#",
-  "#..............#",
-  "#..............#",
-  "#..............#",
-  "#..............+",
-  "#..............#",
-  "#.....;........#",
-  "#..............#",
-  "#..............#",
-  "#..............#",
-  "########+#######"
+  "########################",
+  "#########.......########",
+  "#########.......########",
+  "#######...........######",
+  "######.............#####",
+  "######.............#####",
+  "######.oo...;...oo.#####",
+  "###.........;......#####",
+  "###.........;......#####",
+  "###......o..;........###",
+  "###.........;..........+",
+  "####........;...oo...###",
+  "####........;...oo...###",
+  "####........;........###",
+  "####.....#..;......#####",
+  "####.....#..;......#####",
+  "####........;...########",
+  "##########.....#########",
+  "##########.....#########",
+  "############+###########"
  ],
  "exits": {
   "south": {
    "cell": [
-    8,
-    13
+    12,
+    19
    ],
    "to": "canto1:z1a_ruin_court",
    "entry": "north",
@@ -41,8 +47,8 @@
   },
   "east": {
    "cell": [
-    15,
-    7
+    23,
+    10
    ],
    "to": "canto1:z1c_collapsed_corridor",
    "entry": "west",
@@ -55,37 +61,38 @@
   {
    "prop": "fallen_altar",
    "cell": [
-    7,
-    3
+    11,
+    5
    ]
   },
   {
    "prop": "chest",
+   "art_v3": "crate",
    "cell": [
-    2,
-    5
+    3,
+    7
    ],
    "state": "broken"
   },
   {
    "prop": "root_bed",
    "cell": [
-    10,
-    9
+    15,
+    13
    ]
   },
   {
    "prop": "bone_pile",
    "cell": [
-    12,
-    9
+    18,
+    13
    ]
   },
   {
    "prop": "trapdoor",
    "cell": [
-    14,
-    7
+    21,
+    10
    ],
    "walk": true,
    "on_flag": {
@@ -95,66 +102,146 @@
   {
    "prop": "candle_rack",
    "cell": [
-    1,
-    11
+    2,
+    16
    ]
   }
  ],
- "overlays": [
-  {
-   "overlay": "roots",
-   "variant": 0,
-   "cell": [
-    10,
-    8
-   ]
-  },
-  {
-   "overlay": "roots",
-   "variant": 1,
-   "cell": [
-    12,
-    11
-   ]
-  },
-  {
-   "overlay": "cracks",
-   "variant": 2,
-   "cell": [
-    13,
-    3
-   ]
-  }
- ],
+ "overlays": [],
  "anchors": {
   "armour_shard": [
-   8,
-   4
+   12,
+   6
   ],
   "chest": [
-   3,
-   5
+   5,
+   7
   ],
   "torn_page": [
-   4,
-   10
+   6,
+   15
   ],
   "battle_2": [
-   10,
-   7
+   15,
+   10
   ],
   "hatch": [
-   13,
-   7
+   20,
+   10
   ]
  },
  "areas": {
   "shrine": [
    1,
    1,
-   14,
-   11
+   21,
+   16
   ]
  },
- "note": "Pale jade from the armour shard; the hatch glows when the shard is carried near it."
+ "note": "Pale jade from the armour shard; the hatch glows when the shard is carried near it.",
+ "subzones": [
+  {
+   "id": "canto1:z1b_shrine_nave",
+   "kind": "main",
+   "rect": [
+    9,
+    5,
+    7,
+    14
+   ],
+   "landmark": "battle_2"
+  },
+  {
+   "id": "canto1:z1b_votive_return",
+   "kind": "side",
+   "rect": [
+    3,
+    7,
+    6,
+    10
+   ],
+   "landmark": "torn_page"
+  },
+  {
+   "id": "canto1:z1b_broken_apse",
+   "kind": "set_piece",
+   "rect": [
+    6,
+    1,
+    14,
+    8
+   ],
+   "landmark": "armour_shard"
+  },
+  {
+   "id": "canto1:z1b_hatch_aisle",
+   "kind": "transition",
+   "rect": [
+    16,
+    8,
+    8,
+    6
+   ],
+   "landmark": "hatch"
+  }
+ ],
+ "terrain_grid": "ruin",
+ "decor": [
+  {
+   "asset_mmo": "retaining_wall",
+   "at": [
+    319,
+    135
+   ]
+  },
+  {
+   "asset_mmo": "ruin_paving",
+   "at": [
+    385,
+    192
+   ],
+   "layer": "floor"
+  },
+  {
+   "asset_mmo": "retaining_wall",
+   "at": [
+    536,
+    166
+   ]
+  }
+ ],
+ "collision": [
+  [
+   280,
+   127,
+   78,
+   8
+  ],
+  [
+   497,
+   158,
+   78,
+   8
+  ]
+ ],
+ "paved": [
+  [
+   10,
+   6,
+   4,
+   13
+  ],
+  [
+   8,
+   3,
+   8,
+   4
+  ],
+  [
+   16,
+   9,
+   7,
+   3
+  ]
+ ]
 }
