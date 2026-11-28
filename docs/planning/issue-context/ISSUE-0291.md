@@ -190,22 +190,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN REVIEW
+- **Status:** DONE
 - **Started:** 2026-11-27
 - **Branch:** `feature/291-p6-ld-02` from master 8a50a87bf6ee88adb71aaf9cb7a7889ed20411cd, carrying the contributor's `codex/canto-i-world-design` work
 - **PR:** [#375](https://github.com/TronkIshere/Luna-Dust/pull/375), draft. [Coordination and evidence](https://github.com/TronkIshere/Luna-Dust/issues/291#issuecomment-7231100901).
 - **Last verified commit:** `8c046c7d7ec67540dbf53639a82fb9c2fd8bb6e5` for V4 generation. Hosted testing used its detached combination with #354 at `69451a682982cafad17b90288a4d5d974274a4f5`.
-- **Merged commit:** —
+- **Merged commit:** eb8032ab15b8a36f7c4fcdec8e28e36180876fef
 - **Work completed:** Reused the contributor's V4 generator for hosted routes. Both clients use the existing Sanctuary roster. Four solo and four hosted two-client boss objectives reached full extraction on the combined package.
 - **Files changed:** The contributor owns the existing content package. The detached integration adapts hosted route selection, the Sanctuary roster and the packaged co-op validator to the existing generator.
 - **Tests run and results:** The contributor head passed 4,096 V4 generated layouts and V1–V4 replay. The earlier V2/V3 route audits remain archived. On the combined checkout, four solo V4 runs replayed with identical state hashes. For each of four hosted V4 routes two exported clients joined the same boss fight, reached the objective, extracted and persisted two settlement effects. PostgreSQL passed 14 co-op, guild and Sanctuary tests. [Recorded evidence](https://github.com/TronkIshere/Luna-Dust/issues/291#issuecomment-7231100901).
-- **AC status:** AC1 and AC3 have successful focused machine evidence. Mandatory repository validation remains pending on the publication revision. AC2 has the event and capture walkthrough below. The technical walkthrough is recorded as engineering evidence. AC4 was explicitly accepted under delegated Owner authority. [Delegated Owner approval](https://github.com/TronkIshere/Luna-Dust/pull/375#issuecomment-7231820999). P6 §11.3 batches general creative sign-off at #116.
+- **AC status:** AC1 and AC3 have successful focused machine evidence. The exact publication revision and master passed all 12 mandatory steps. All four solo replay hashes and four hosted route pairs passed on the exact Windows package. [Validation receipt](https://github.com/TronkIshere/Luna-Dust/pull/375#issuecomment-7231962561). AC2 has the event and capture walkthrough below. The technical walkthrough is recorded as engineering evidence. AC4 was explicitly accepted under delegated Owner authority. [Delegated Owner approval](https://github.com/TronkIshere/Luna-Dust/pull/375#issuecomment-7231820999). P6 §11.3 batches general creative sign-off at #116.
 - **Final interfaces and contracts:** Hosted Canto routes use the existing V4 versioned generator and settlement flow. The selected route is part of the authenticated forming-party projection and is consumed by the existing roster. The optional signed V4 room_seed and the route-list projection are approved under §8. [Delegated Owner approval](https://github.com/TronkIshere/Luna-Dust/pull/375#issuecomment-7231820999).
 - **Known limitations / remaining work:** The checklist verifies the four authored landmark cues and boss routes. Its captures document the contributor package. General art and text creative review is handled at the applicable phase gate under P6 §11.3.
-- **Blockers:** Exact-head repository and package validation are in progress.
+- **Blockers:** —
 - **Decisions made during execution:** On 2026-11-28 ICT the delegated Owner directed completion of the contributor's existing package and assigned the technical walkthrough. Reuse authored layouts, solo traces, hosted receipts and PostgreSQL logs. Keep P6.5 assets and lighting outside this change.
 - **Downstream implications:** #113 consumes the accepted V4 routes and does not start until #110 and #291 are accepted.
-- **Next exact action:** Finish exact-head validation and documented review of #375, then squash and verify master.
+- **Next exact action:** Continue #113 using the accepted V4 integration.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0103.md, ISSUE-0104.md, ISSUE-0288.md; the documents in §C
 
 ### Set-piece self-check
@@ -228,3 +228,4 @@ On 2026-11-28, the engineering walkthrough checked the observed sequence in each
 | Date | Session summary |
 |---|---|
 | 2026-11-28 | Verified the contributor's V4 routes, retained existing layout audits and coordinated the detached two-client integration and walkthrough evidence. |
+| 2026-11-28 | Squashed #375 and verified master with all 12 required checks. [Pre-merge validation and review](https://github.com/TronkIshere/Luna-Dust/pull/375#issuecomment-7231962561). |
