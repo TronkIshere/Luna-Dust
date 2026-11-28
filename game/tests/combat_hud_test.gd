@@ -8,6 +8,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	Localization.set_language("en", false)
 	var fixture: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/combat_hud_v0.json"))
 	var hud := preload("res://scenes/ui/combat_hud.tscn").instantiate() as CombatHud
 	var room := preload("res://scenes/ui/exploration_hud.tscn").instantiate() as ExplorationHud
@@ -128,7 +129,8 @@ func _test_status_icons(hud: CombatHud, fixture: Dictionary) -> void:
 	fighter["last_breath"] = false
 	fighter["hp"] = fighter["max_hp"]
 	fighter["statuses"] = []
-	for status: String in ["bleed", "blight", "stun", "mark", "weaken", "blind", "guard", "taunt", "empower", "ward"]:
+	var icons := ["bleed", "blight", "stun", "mark", "weaken", "blind", "guard", "taunt"]
+	for status: String in icons + ["empower", "ward"]:
 		fighter["statuses"].append({"status_id": status, "remaining": 1})
 	var previous: bool = GameSettings.value("colorblind_icons")
 	GameSettings.set_value("colorblind_icons", false, false)
@@ -144,7 +146,7 @@ func _test_status_icons(hud: CombatHud, fixture: Dictionary) -> void:
 			var badge := hud.party_status.get_child(i)
 			var icon := badge.get_node_or_null("Icon") as TextureRect
 			var shape := icon.texture if icon != null else null
-			check(shape != null and shape == UiArt.texture(sheet, CombatHud.STATUS_ICON_ORDER[i]),
+			check(shape != null and shape == UiArt.texture(sheet, icons[i]),
 				"Status has its approved silhouette in %s at slot %d" % [sheet, i])
 		for i in range(2):
 			var text := hud.party_status.get_child(8 + i).get_node("Text") as Label

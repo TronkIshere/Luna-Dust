@@ -152,6 +152,20 @@ A 2× asset declares its density in `art/assets.json` (`"density": 2`, with `cel
 
 [#332](https://github.com/TronkIshere/Luna-Dust/issues/332) `P65-GATE-01` accepted, with a team member's approval of every asset group (D-52: no owner approval needed).
 
+### 10.1 Closure record — 2026-11-28
+
+The integrated Canto I build includes environments from [#386](https://github.com/TronkIshere/Luna-Dust/pull/386), characters from [#381](https://github.com/TronkIshere/Luna-Dust/pull/381), and UI, icons and effects from [#367](https://github.com/TronkIshere/Luna-Dust/pull/367). The approval and merge authorization for the final environment groups were recorded from the Codex session. [Approval record](https://github.com/TronkIshere/Luna-Dust/pull/386#issuecomment-7240664828)
+
+| Check | Evidence |
+| --- | --- |
+| Phase 6 placeholder removal | The validator reports 487 assets, 0 errors and 0 placeholder flags. Of 241 baseline placeholders, 82 paths contain new art and 159 paths were retired from the game. The export tree contains none of the 241 baseline image blobs. The combat HUD loads the approved status icons in both standard and colorblind modes. [Inventory diff](evidence/P65_PHASE6_INVENTORY_DIFF.csv) |
+| Shared lighting, palette and view | [Palette](evidence/P65_ART02_ramps.png), [lighting](evidence/P65_GD01_LIGHT_COMPARE.png), [Z0–Z5](evidence/CANTO_I_WORLD_V4/zone-views.png), [final Z5](evidence/P65_GUILD_HALL_OAK.png), [seeded rooms](evidence/P65_ART04_SEEDED_ROOMS.png), [11 arenas](evidence/P65_ART04_ARENAS.png), and [title and loading](evidence/P65_ART04_FRONTEND.png). |
+| Distinct characters | [Silhouette sheet](evidence/P65_ART03_CHARACTERS_SILHOUETTES.png), [recruit walk](evidence/P65_ART03_RECRUIT_WALK.gif), [enemy walk](evidence/P65_ART03_ENEMY_WALK.gif), and [boss phase changes](evidence/P65_ART05_SIXKEY_PHASES.gif). |
+| UI and VFX | [Combat UI](evidence/P65_ART05_UI.png), [loading and VFX](evidence/P65_ART05_LOADING_AND_VFX.gif), and [Guard and Bleed](evidence/P65_ART05_GUARD_BLEED.gif). |
+| Runtime | [Godot 4.7.2 and export checks](https://github.com/TronkIshere/Luna-Dust/actions/runs/46152343561) passed on the environment integration. The integrated staging run matched the exported client and database across three expeditions. The closing PR records validation for the final HUD cleanup. |
+
+The closing PR and [#332](https://github.com/TronkIshere/Luna-Dust/issues/332) record the final acceptance and validation. [#126](https://github.com/TronkIshere/Luna-Dust/issues/126) tracks its own remaining G2 criteria.
+
 ## 11. Owner ruling D-50 (2026-11-26)
 
 1. **Phase 6 art is placeholder.** Phase 6 asset issues only have to run and let gameplay and flow be tested.

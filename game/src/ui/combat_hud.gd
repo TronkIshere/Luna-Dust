@@ -25,11 +25,7 @@ const STATUS_TEXT := {
 	"empower": "ui.status.empower", "ward": "ui.status.ward",
 }
 ## The #298 status sheets use this frame order in both palettes.
-const STATUS_ICONS := preload("res://assets/art/frontend/ui/status_icons.png")
-const STATUS_ICONS_CB := preload("res://assets/art/frontend/ui/status_icons_cb.png")
-const STATUS_ICON_ORDER := ["bleed", "blight", "stun", "mark", "weaken", "blind", "guard", "taunt"]
 const STATUS_GLYPHS := {"empower": "↑", "ward": "□"}
-const STATUS_ICON_SIZE := 12
 const STATUS_COLOR_CB := {
 	"bleed": Color("#D9A441"), "blight": Color("#6F7FB8"), "stun": Color("#F0D58A"), "mark": Color("#B5651D"),
 	"weaken": Color("#AEAEA2"), "blind": Color("#9A6FB5"), "guard": Color("#8FC7C4"), "taunt": Color("#C9B26A"),
@@ -705,40 +701,30 @@ func _sync_status(combatants: Array) -> void:
 	_clear(party_status)
 	_clear(enemy_status)
 	var colorblind: bool = GameSettings.value("colorblind_icons")
-	var icons := STATUS_ICONS_CB if colorblind else STATUS_ICONS
 	var colors := STATUS_COLOR_CB if colorblind else STATUS_COLOR
 	for fighter: Dictionary in combatants:
 		var row := party_status if fighter["side"] == "party" else enemy_status
 		var unit_id: String = fighter["id"]
 		if fighter["last_breath"] and not fighter["dead"]:
-			_badge(row, unit_id, tr("ui.combat.last_breath"), Color(1.0, 0.61, 0.61), tr("ui.combat.last_breath_tip"), null, "last_breath")
+			_badge(row, unit_id, tr("ui.combat.last_breath"), Color(1.0, 0.61, 0.61), tr("ui.combat.last_breath_tip"), "last_breath")
 		for status: Dictionary in fighter["statuses"]:
 			var id: String = status["status_id"]
 			var detail := tr("ui.combat.turns_left") % int(status["remaining"])
 			if status.has("stacks"):
 				detail += "\n" + tr("ui.combat.stacks") % int(status["stacks"])
-			var icon: AtlasTexture
-			var frame := STATUS_ICON_ORDER.find(id)
-			if frame >= 0:
-				icon = AtlasTexture.new()
-				icon.atlas = icons
-				icon.region = Rect2(frame * STATUS_ICON_SIZE, 0, STATUS_ICON_SIZE, STATUS_ICON_SIZE)
-				icon.filter_clip = true
 			var title := _status_name(id)
 			if STATUS_GLYPHS.has(id):
 				title = str(STATUS_GLYPHS[id]) + " " + title
-			_badge(row, unit_id, title, colors.get(id, Color.WHITE), detail, icon, id)
+			_badge(row, unit_id, title, colors.get(id, Color.WHITE), detail, id)
 
 
-func _badge(row: HFlowContainer, unit_id: String, title: String, tint: Color, detail: String, fallback: Texture2D = null, id: String = "") -> void:
+func _badge(row: HFlowContainer, unit_id: String, title: String, tint: Color, detail: String, id: String) -> void:
 	var badge := HBoxContainer.new()
 	badge.tooltip_text = detail
 	badge.mouse_filter = Control.MOUSE_FILTER_STOP
 	var icon := UiArt.texture("status_cb", id) if GameSettings.value("colorblind_icons") else null
 	if icon == null:
 		icon = UiArt.texture("status", id)
-	if icon == null:
-		icon = fallback
 	if icon != null:
 		var glyph := TextureRect.new()
 		glyph.name = "Icon"

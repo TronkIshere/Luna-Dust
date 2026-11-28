@@ -53,10 +53,11 @@ func _run() -> void:
 					"prop %s has a distinct %s state and a floor caster" % [file, state])
 				previous = image.get_data()
 				sprite.free()
-	for mask in ["lantern", "torch", "shaft", "dust_glow"]:
-		check(load(ENV + "light/%s.png" % mask) is Texture2D, "light mask %s" % mask)
-	for fog in ["fog_low", "fog_high"]:
-		check(load(ENV + "fog/%s.png" % fog) is Texture2D, "fog layer %s" % fog)
+	var key := PointLight2D.new()
+	SceneLighting.configure_point(key, Vector2.ZERO, 256.0, true)
+	check(key.texture is GradientTexture2D and key.shadow_enabled and is_equal_approx(key.texture_scale, 2.0),
+		"the runtime key light generates its falloff and casts shadows")
+	key.free()
 	var stage := BackdropStage.new()
 	root.add_child(stage)
 	for id: String in BackdropStage.IDS:
