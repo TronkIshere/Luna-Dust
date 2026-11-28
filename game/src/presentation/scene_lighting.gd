@@ -91,6 +91,24 @@ static func actor_shadow(sprite: AnimatedSprite2D, texture: Texture2D) -> void:
 	caster.show()
 
 
+static func prop_shadow(sprite: Sprite2D) -> void:
+	var caster := sprite.get_node_or_null("FloorCaster") as LightOccluder2D
+	var box := Rect2i() if sprite.texture == null else CharacterArt.frame_image(sprite.texture).get_used_rect()
+	if not box.has_area():
+		if caster != null:
+			caster.hide()
+		return
+	if caster == null:
+		caster = occluder(Rect2(-0.5, -1.0, 1.0, 2.0))
+		caster.name = "FloorCaster"
+		sprite.add_child(caster)
+	caster.position = Vector2(box.get_center().x, box.end.y) + sprite.offset
+	if sprite.centered:
+		caster.position -= sprite.texture.get_size() * 0.5
+	caster.scale.x = maxf(2.0, box.size.x * 0.65)
+	caster.show()
+
+
 static func energy(base: float, amplitude: float, time: float) -> float:
 	if GameSettings.value("flicker_reduction"):
 		return base

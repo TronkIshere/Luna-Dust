@@ -55,7 +55,7 @@ def paste(canvas, cw, img, x0, y0):
 
 
 def main(argv):
-    src = argv[1] if len(argv) > 1 else os.path.join(ROOT, 'game', 'assets', 'art', 'slice', 'portrait_knight_steady.png')
+    src = argv[1] if len(argv) > 1 else os.path.join(ROOT, 'art', 'ref', 'phase6-retired', 'slice', 'portrait_knight_steady.png')
     dst = argv[2] if len(argv) > 2 else os.path.join(ROOT, 'docs', 'planning', 'phases', 'evidence', 'P6_ART00_detail_tier.png')
     w, h, px = read_png(src)
     shots = [('720p', nearest(w, h, px, 1)), ('1080p nearest', nearest(w, h, px, 1.5)),

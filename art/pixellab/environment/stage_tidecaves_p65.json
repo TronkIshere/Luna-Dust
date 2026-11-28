@@ -4,7 +4,7 @@
   "generator": "OpenAI ImageGen",
   "seed": null,
   "seed_note": "ImageGen does not expose its generation seed. The source PNG is preserved for reproducible packing.",
-  "packing_tool": "https://github.com/TronkIshere/Luna-Dust/blob/89d8cf4befc96074ef28209fb45cac7cb7bf0c80/tools/art/build_environment_330.py",
+  "packing_tool": "tools/art/build_environment_330.py",
   "packing": {
     "size": [
       640,

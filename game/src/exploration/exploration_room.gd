@@ -272,7 +272,7 @@ func _build_seeded_room(room: Dictionary, template: String) -> void:
 	_tidal_pool.z_index = -1
 	add_child(_tidal_pool)
 	for entry: Dictionary in room["props"]:
-		var texture := CantoMap.module_texture("props", entry["asset"])
+		var texture := PlaceholderArt.prop_texture(entry["asset"], "intact")
 		if template in ["canto1:moonwatch_dial", "canto1:tide_gauge"] and entry == room["props"][0]:
 			texture = preload("res://assets/art/environment/canto_mmo/waymarker.png")
 		if texture == null:
@@ -285,8 +285,7 @@ func _build_seeded_room(room: Dictionary, template: String) -> void:
 		prop.scale = Vector2.ONE * minf(0.9, 25.0 / texture.get_width())
 		prop.offset.y = -texture.get_height() / 2.0
 		_tidal_pool.add_child(prop)
-		var contact := Rect2(prop.position - Vector2(6, 3), Vector2(12, 4))
-		_tidal_pool.add_child(SceneLighting.occluder(contact))
+		SceneLighting.prop_shadow(prop)
 	var landmarks := {
 		"canto1:ossuary_vault": "expedition_3", "canto1:moonwatch_dial": "expedition_2",
 		"canto1:tide_gauge": "expedition_1", "canto1:tidewarden_seep": "expedition_4",

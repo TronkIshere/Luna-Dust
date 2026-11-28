@@ -304,6 +304,15 @@ func _check_seeded_rooms(room: ExplorationRoom, fixture: Dictionary) -> void:
 		"A different seed changes room geometry and tiles even with the same room ID")
 	data["expedition"]["room_seed"] = 1.5
 	check(room.present(data) == ERR_INVALID_DATA, "The renderer rejects a non-integer seed")
+	data["expedition"]["room_seed"] = 11
+	for route: Array in [
+		["canto1:tide_channel", "tidecaves_tunnel"],
+		["canto1:tide_gauge", "tidecaves_pool"],
+		["canto1:tide_chamber", "tidecaves_grotto"],
+	]:
+		data["expedition"]["room_template"] = route[0]
+		check(room.present(data) == OK and room.combat_stage_id([]) == route[1],
+			"Seeded " + route[0] + " leads to its own battle scene")
 
 
 func _room_is_connected(layout: Dictionary) -> bool:

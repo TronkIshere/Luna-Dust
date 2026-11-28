@@ -14,9 +14,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.regex.Pattern;
 
 /** #288: the Canto I enemy pack, its mechanics, telegraphed intents, boss win rates and the type ID on the wire. */
 public final class CantoEnemiesTest {
+    private static final Pattern ART_TIMINGS = Pattern.compile(
+            "\"(?:\\\\.|[^\"\\\\])*\"|(-?(?:0|[1-9][0-9]*)\\.[0-9]+(?:[eE][+-]?[0-9]+)?)");
     public static void main(String[] args) throws Exception {
         Path root = Path.of(args[0]);
         var content = RankedEncounterContent.withCanto1(root);
@@ -78,8 +81,11 @@ public final class CantoEnemiesTest {
                     region + " has a spawn table per tier");
         }
         // D-51 spec-first reconciliation: the pack and the art mapping list the same IDs with the same kind.
-        var art = (Map<?, ?>) ((Map<?, ?>) ContentJson.read(Files.readString(
-                root.resolve("game/assets/art/enemies/enemy_art.json")))).get("enemies");
+        String artJson = Files.readString(root.resolve("game/assets/art/enemies/enemy_art.json"));
+        // This check reads IDs and kinds only. The rules JSON reader expects integer numbers.
+        String artMetadata = ART_TIMINGS.matcher(artJson).replaceAll(match -> match.group(1) == null
+                ? java.util.regex.Matcher.quoteReplacement(match.group()) : "0");
+        var art = (Map<?, ?>) ((Map<?, ?>) ContentJson.read(artMetadata)).get("enemies");
         require(art.keySet().equals(canto.keySet()), "every pack enemy is in enemy_art.json and every roster ID has a pack record");
         canto.forEach((id, enemy) -> require(((Map<?, ?>) art.get(id)).get("kind").equals(enemy.boss() ? "boss" : "enemy"),
                 id + " has the same kind in the art mapping"));

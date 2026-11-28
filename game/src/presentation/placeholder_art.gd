@@ -5,7 +5,6 @@ extends RefCounted
 
 const SKILL_MAP := "res://assets/art/skills/skill_art.json"
 const ENEMY_MAP := "res://assets/art/enemies/enemy_art.json"
-const ENEMY_ART := "res://assets/art/enemies/"
 const PHASE65_ART := "res://assets/art/phase65/"
 const ENEMY_OVERWORLD := PHASE65_ART + "enemies/"
 const ITEM_MAP := "res://assets/art/items/item_art.json"
@@ -14,9 +13,6 @@ const PROPS := "res://assets/art/environment/props/"
 const OVERLAYS := "res://assets/art/environment/overlays/"
 const PROP_STATES := ["intact", "damaged", "broken"]  # #107 prop sheet frame order
 const SANCTUARY_TILES := "res://assets/art/environment/tiles/sanctuary_tiles"
-# sheet frame order: combat idle_0, idle_1, attack, hit, death; map idle_0, idle_1, step, lunge
-const COMBAT_ANIMS := {"idle": [0, 1], "attack": [2], "hit": [3], "death": [4], "stress": [3]}
-const MAP_ANIMS := {"idle": [0, 1], "attack": [3]}
 
 static var _maps := {}
 static var _frames := {}
@@ -84,16 +80,7 @@ static func enemy_frames(id: String, combat: bool) -> SpriteFrames:
 		return load(ENEMY_OVERWORLD + entry["map_frames"]) as SpriteFrames
 	if not combat and entry.has("map_atlas"):
 		return _enemy_overworld(id, entry["map_atlas"], entry["kind"] == "boss")
-	var key := ("boss_combat" if is_boss(id) else "enemy_combat") if combat else "enemy_map"
-	if not _frames.has(key):
-		var size := Vector2i(160, 208) if key == "boss_combat" else Vector2i(80, 160) if combat else Vector2i(32, 48)
-		var anims := COMBAT_ANIMS.duplicate() if combat else MAP_ANIMS.duplicate()
-		if not combat:
-			for verb in ["walk", "run"]:
-				for direction in ["up", "right", "down", "left"]:
-					anims["%s_%s" % [verb, direction]] = [0, 2]
-		_frames[key] = _sprite_frames(load(ENEMY_ART + key + ".png"), size, anims)
-	return _frames[key]
+	return null
 
 
 static func _enemy_combat(id: String, row: Dictionary) -> SpriteFrames:

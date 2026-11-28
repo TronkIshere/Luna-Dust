@@ -193,22 +193,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/330-p65-art-04`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/5 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #326 open, #327 open, #328 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #326, #327, #328 are open. Do not create a branch.
+- **Status:** IN REVIEW
+- **Started:** 2026-11-28
+- **Branch:** `codex/330-environment-review`
+- **PR:** [#386](https://github.com/TronkIshere/Luna-Dust/pull/386).
+- **Last verified commit:** [f368dfd](https://github.com/TronkIshere/Luna-Dust/commit/f368dfd7a80782b783221ea32f9b26415d3486c1).
+- **Merged commit:** Pending independent review.
+- **Work completed:** Integrated the three common Tidecaves combat stages, the five new title backdrop layers and the three loading plates. Replaced all four 20-cell top-down kits, 46 three-state prop sheets and five seven-cell floor-decal sheets. Added periodic seeded-room materials, per-stage and per-prop floor casters, and archived the five unused early slice arena images.
+- **Files changed:** Environment atlases and runtime terrain, lighting and stage resources, environment and capture tests, the manifest, [art bible §13](../../ART_BIBLE.md#13-environment-art), and [environment provenance](../../../art/pixellab/environment/).
+- **Tests run and results:** [Four lit kit samples](../phases/evidence/P65_ART04_SEEDED_ROOMS.png) · [46 prop sets](../phases/evidence/P65_ART04_PROPS.png) · [11 lit stages](../phases/evidence/P65_ART04_ARENAS.png) · [Title and loading](../phases/evidence/P65_ART04_FRONTEND.png). Godot 4.7.2 verifies the 36 walking-tile pairs on both axes per kit, distinct prop states, casters, procedural room navigation, exits, camp transitions and release export for Windows and Linux.
+- **AC status:** The environment inventory, layer and shadow captures, per-kit and stage renders, regression checks and source records are available in the review. Independent art acceptance remains pending.
+- **Final interfaces and contracts:** The approved region maps, walk grids, item collision footprints, actor/boss scales and stage IDs are preserved. Seeded Ruins and Tidecaves use the new material wraps. Title/loading keep their production paths and dimensions.
+- **Known limitations / remaining work:** Cliff and Sanctuary seeded renders are kit samples. Live procedural expeditions use Ruins and Tidecaves. Legacy fog/light masks and the loading vial belong to #331's FX inventory.
+- **Blockers:** Prerequisites #326–328 are closed. Independent environment review is required before merge and issue closure.
+- **Decisions made during execution:** ImageGen follows the workflow used in #329. The host does not expose a seed. Archived pixel sources, exact prompts, packing parameters and source/output hashes pin the batches.
+- **Downstream implications:** #332 can use the updated environment inventory and evidence once #330 is accepted.
+- **Next exact action:** Review the five art groups in PR #386, then apply the integration checklist and notify #332 after acceptance.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0326.md, ISSUE-0327.md, ISSUE-0328.md; the documents in §C
 
 ### Upstream change notices
@@ -219,4 +219,5 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-28 | Integrated the three Tidecaves combat stages, replaced title and loading scenes, and rendered all 11 arenas under gameplay light. |
+| 2026-11-28 | Replaced all four top-down kits, 46 props and 35 decals. Verified seeded rooms, floor casting, and the legacy arena retirement. |

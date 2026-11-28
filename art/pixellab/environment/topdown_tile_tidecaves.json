@@ -1,0 +1,36 @@
+{
+  "master": "tile_tidecaves",
+  "art_source": "host_image",
+  "generator": "OpenAI ImageGen",
+  "seed": null,
+  "seed_note": "The host does not expose the generation seed. The archived input PNG and checksum pin the packing source.",
+  "input": "art/ref/environment/phase65-330/topdown/source/tile_tidecaves.png",
+  "sha256": "8a2ae54236c6f97cae5008dcdd4ecb043b8c21246be9958b971de05f2fd3240c",
+  "prompt": "Create ONE flat, seamless terrain MATERIAL source sheet for a grimdark pixel-art tactical RPG, tidecaves. Reference is the old 20-cell tile atlas only to show the material and side of the block; output a 2 by 2 atlas with precisely four equally sized square swatches, no margins or gaps. 1 upper left continuous tileable top-view walking-floor diffuse texture (dominant), 2 upper right front-facing wall material with occasional planar cracks or beam grain, 3 lower left smooth bevel/step stone or wood used as edging, 4 lower right alternate walking-floor diffuse with chipped slabs and a few subtle accents. Materials: dark teal-slate limestone, dull mineral crust, wet coarse hewn stone, sparse dark aquamarine wear only on the floor, no glow. Fill each quadrant flush to its edges, extend the same material densely over each quadrant. Image has no objects, no props, no empty areas, no outline frame, no text, no legend, no panorama, no angled view, no changing illumination. Pixel clusters and flat chiselled ink shading, useful at a final 32px tile, muted tabletop dark fantasy material, a tight palette with midtone detail. Only neutral-lit diffuse, no baked cast shadows, no glow, no directional spot-light or vignette. The first and fourth quadrants need similar brightness and be flat enough to blend as neighboring floor tiles.",
+  "size": [
+    1254,
+    1254
+  ],
+  "transparent_background": false,
+  "packing_tool": "tools/art/build_topdown_330.py",
+  "outputs": {
+    "game/assets/art/environment/tiles/tidecaves_tiles.png": "d204885f5f5a2314cc706dc6483d68f532ce565e012abe0744f96dea6bc0a4c5",
+    "game/assets/art/environment/generated/tidecaves_floor.png": "7a3589d2ae4d85a92c7e07a5638ecc6af05d4c91c04918c028f2f44ee917bb05",
+    "game/assets/art/environment/generated/tidecaves_wall.png": "6fb881aef4691aa7746c12f51c8eb1b96d671d19de87ab65d5a4e345aa0d954b",
+    "game/assets/art/environment/generated/tidecaves_path.png": "8d53e0f871670384957c1c17cfa731340897ecee2300c2832af6dc97e84eea0a"
+  },
+  "batch": "topdown_tile_tidecaves",
+  "legacy_atlas": "art/ref/environment/phase65-330/topdown/legacy_tiles/tidecaves_tiles.png",
+  "packing": {
+    "tile_size": [
+      32,
+      32
+    ],
+    "repeat_size": [
+      96,
+      96
+    ],
+    "floor_variants": 6,
+    "palette_limit": 16
+  }
+}

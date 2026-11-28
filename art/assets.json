@@ -193,145 +193,6 @@
    "frames": 1
   },
   {
-   "path": "game/assets/art/slice/knight_map.png", "batch": "slice_reference", "placeholder": true,
-   "json": "game/assets/art/slice/knight_map.json",
-   "source": "art/build/slice/knight_map.png",
-   "source_json": "art/build/slice/knight_map.json",
-   "kind": "world_sprite",
-   "cell": [
-    32,
-    48
-   ],
-   "frames": 20,
-   "sequences": [
-    [
-     0,
-     5
-    ],
-    [
-     5,
-     5
-    ],
-    [
-     10,
-     5
-    ],
-    [
-     15,
-     5
-    ]
-   ],
-   "baseline": true,
-   "outline": true,
-   "max_bbox_jump": 3,
-   "note": "exploration: rows down, left, right, up; idle + walk 4"
-  },
-  {
-   "path": "game/assets/art/slice/knight_combat_idle.png", "batch": "slice_reference", "placeholder": true,
-   "json": "game/assets/art/slice/knight_combat_idle.json",
-   "source": "art/build/slice/anims/knight_combat_idle.png",
-   "source_json": "art/build/slice/anims/knight_combat_idle.json",
-   "kind": "world_sprite",
-   "cell": [
-    80,
-    160
-   ],
-   "frames": 2,
-   "baseline": true,
-   "outline": true,
-   "max_bbox_jump": 2,
-   "note": "combat idle, two breathing frames"
-  },
-  {
-   "path": "game/assets/art/slice/knight_doll/legs.png", "batch": "slice_reference", "placeholder": true,
-   "source": "art/build/slice/sprites/knight_doll_legs.png",
-   "kind": "world_sprite",
-   "cell": [
-    78,
-    158
-   ],
-   "frames": 1,
-   "note": "paper-doll layer (outline is added on the composite)"
-  },
-  {
-   "path": "game/assets/art/slice/knight_doll/torso.png", "batch": "slice_reference", "placeholder": true,
-   "source": "art/build/slice/sprites/knight_doll_torso.png",
-   "kind": "world_sprite",
-   "cell": [
-    78,
-    158
-   ],
-   "frames": 1,
-   "note": "paper-doll layer (outline is added on the composite)"
-  },
-  {
-   "path": "game/assets/art/slice/knight_doll/arm.png", "batch": "slice_reference", "placeholder": true,
-   "source": "art/build/slice/sprites/knight_doll_arm.png",
-   "kind": "world_sprite",
-   "cell": [
-    78,
-    158
-   ],
-   "frames": 1,
-   "note": "paper-doll layer (outline is added on the composite)"
-  },
-  {
-   "path": "game/assets/art/slice/knight_doll/head.png", "batch": "slice_reference", "placeholder": true,
-   "source": "art/build/slice/sprites/knight_doll_head.png",
-   "kind": "world_sprite",
-   "cell": [
-    78,
-    158
-   ],
-   "frames": 1,
-   "note": "paper-doll layer (outline is added on the composite)"
-  },
-  {
-   "path": "game/assets/art/slice/knight_doll/shield.png", "batch": "slice_reference", "placeholder": true,
-   "source": "art/build/slice/sprites/knight_doll_shield.png",
-   "kind": "world_sprite",
-   "cell": [
-    78,
-    158
-   ],
-   "frames": 1,
-   "note": "paper-doll layer (outline is added on the composite)"
-  },
-  {
-   "path": "game/assets/art/slice/knight_doll/sword.png", "batch": "slice_reference", "placeholder": true,
-   "source": "art/build/slice/sprites/knight_doll_sword.png",
-   "kind": "world_sprite",
-   "cell": [
-    78,
-    158
-   ],
-   "frames": 1,
-   "note": "paper-doll layer (outline is added on the composite)"
-  },
-  {
-   "path": "game/assets/art/slice/ruins_tiles.png", "batch": "slice_reference", "placeholder": true,
-   "json": "game/assets/art/slice/ruins_tiles.json",
-   "source": "art/build/slice/ruins_tiles.png",
-   "source_json": "art/build/slice/ruins_tiles.json",
-   "kind": "tile",
-   "cell": [
-    32,
-    32
-   ],
-   "frames": 16
-  },
-  {
-   "path": "game/assets/art/slice/ruins_fallen_column.png", "batch": "slice_reference", "placeholder": true,
-   "source": "art/build/slice/sprites/ruins_fallen_column.png",
-   "kind": "world_sprite",
-   "cell": [
-    64,
-    64
-   ],
-   "frames": 1,
-   "note": "2x2 landmark prop"
-  },
-  {
    "path": "docs/planning/phases/evidence/P6_ART00_room_a.png", "batch": "phase6_evidence",
    "source": "art/build/slice/scenes/ruins_room_a.png",
    "kind": "scene",
@@ -348,67 +209,6 @@
    "source": "art/build/slice/scenes/ruins_room_c.png",
    "kind": "scene",
    "note": "room layout C (tilemap of the kit)"
-  },
-  {
-   "path": "game/assets/art/slice/backdrop_ruins_hall.png", "batch": "slice_reference", "placeholder": true,
-   "source": "art/build/slice/scenes/ruins_backdrop_hall.png",
-   "kind": "scene",
-   "cell": [
-    640,
-    272
-   ],
-   "frames": 1
-  },
-  {
-   "path": "game/assets/art/slice/backdrop_ruins_hall/far_wall.png", "batch": "slice_reference", "placeholder": true,
-   "source": "art/build/slice/scenes/ruins_backdrop_hall/far_wall.png",
-   "kind": "scene",
-   "cell": [
-    640,
-    272
-   ],
-   "frames": 1
-  },
-  {
-   "path": "game/assets/art/slice/backdrop_ruins_hall/mid_props.png", "batch": "slice_reference", "placeholder": true,
-   "source": "art/build/slice/scenes/ruins_backdrop_hall/mid_props.png",
-   "kind": "scene",
-   "cell": [
-    640,
-    272
-   ],
-   "frames": 1
-  },
-  {
-   "path": "game/assets/art/slice/backdrop_ruins_hall/floor_strip.png", "batch": "slice_reference", "placeholder": true,
-   "source": "art/build/slice/scenes/ruins_backdrop_hall/floor_strip.png",
-   "kind": "scene",
-   "cell": [
-    640,
-    272
-   ],
-   "frames": 1
-  },
-  {
-   "path": "game/assets/art/slice/backdrop_ruins_hall/foreground_frame.png", "batch": "slice_reference", "placeholder": true,
-   "source": "art/build/slice/scenes/ruins_backdrop_hall/foreground_frame.png",
-   "kind": "scene",
-   "cell": [
-    640,
-    272
-   ],
-   "frames": 1
-  },
-  {
-   "path": "game/assets/art/slice/portrait_knight_steady.png", "batch": "slice_reference", "placeholder": true,
-   "source": "art/build/slice/sprites/knight_portrait_steady.png",
-   "kind": "detail",
-   "cell": [
-    96,
-    96
-   ],
-   "frames": 1,
-   "note": "2x density expression portrait"
   },
   {
    "path": "docs/planning/phases/evidence/P6_ART07_title_key_art.png", "batch": "phase6_evidence",
@@ -672,10 +472,8 @@
    "note": "expression portraits, detail tier 2x: steady, surprised, doubtful"
   },
   {
-   "path": "game/assets/art/environment/tiles/cliff_tiles.png", "batch": "kit_cliff", "placeholder": true,
+   "path": "game/assets/art/environment/tiles/cliff_tiles.png", "batch": "topdown_tile_cliff",
    "json": "game/assets/art/environment/tiles/cliff_tiles.json",
-   "source": "art/build/environment/cliff_tiles.png",
-   "source_json": "art/build/environment/cliff_tiles.json",
    "kind": "tile",
    "cell": [
     32,
@@ -685,10 +483,8 @@
    "note": "tile kit: floor x4, floor detail x2, wall top, wall face x3, wall decor, door, outer/inner corners, rounded corner, pillar top/base, edge"
   },
   {
-   "path": "game/assets/art/environment/tiles/ruins_tiles.png", "batch": "kit_ruins", "placeholder": true,
+   "path": "game/assets/art/environment/tiles/ruins_tiles.png", "batch": "topdown_tile_ruins",
    "json": "game/assets/art/environment/tiles/ruins_tiles.json",
-   "source": "art/build/environment/ruins_tiles.png",
-   "source_json": "art/build/environment/ruins_tiles.json",
    "kind": "tile",
    "cell": [
     32,
@@ -698,10 +494,8 @@
    "note": "tile kit: floor x4, floor detail x2, wall top, wall face x3, wall decor, door, outer/inner corners, rounded corner, pillar top/base, edge"
   },
   {
-   "path": "game/assets/art/environment/tiles/tidecaves_tiles.png", "batch": "kit_tidecaves", "placeholder": true,
+   "path": "game/assets/art/environment/tiles/tidecaves_tiles.png", "batch": "topdown_tile_tidecaves",
    "json": "game/assets/art/environment/tiles/tidecaves_tiles.json",
-   "source": "art/build/environment/tidecaves_tiles.png",
-   "source_json": "art/build/environment/tidecaves_tiles.json",
    "kind": "tile",
    "cell": [
     32,
@@ -711,10 +505,8 @@
    "note": "tile kit: floor x4, floor detail x2, wall top, wall face x3, wall decor, door, outer/inner corners, rounded corner, pillar top/base, edge"
   },
   {
-   "path": "game/assets/art/environment/tiles/sanctuary_tiles.png", "batch": "kit_sanctuary", "placeholder": true,
+   "path": "game/assets/art/environment/tiles/sanctuary_tiles.png", "batch": "topdown_tile_sanctuary",
    "json": "game/assets/art/environment/tiles/sanctuary_tiles.json",
-   "source": "art/build/environment/sanctuary_tiles.png",
-   "source_json": "art/build/environment/sanctuary_tiles.json",
    "kind": "tile",
    "cell": [
     32,
@@ -724,8 +516,7 @@
    "note": "tile kit: floor x4, floor detail x2, wall top, wall face x3, wall decor, door, outer/inner corners, rounded corner, pillar top/base, edge"
   },
   {
-   "path": "game/assets/art/environment/overlays/cracks.png", "batch": "kit_damage", "placeholder": true,
-   "source": "art/build/environment/anims/overlay_cracks.png",
+   "path": "game/assets/art/environment/overlays/cracks.png", "batch": "topdown_overlays",
    "kind": "tile",
    "cell": [
     32,
@@ -735,8 +526,7 @@
    "note": "damage overlay set, transparent except the damage"
   },
   {
-   "path": "game/assets/art/environment/overlays/rubble.png", "batch": "kit_damage", "placeholder": true,
-   "source": "art/build/environment/anims/overlay_rubble.png",
+   "path": "game/assets/art/environment/overlays/rubble.png", "batch": "topdown_overlays",
    "kind": "tile",
    "cell": [
     32,
@@ -746,8 +536,7 @@
    "note": "damage overlay set, transparent except the damage"
   },
   {
-   "path": "game/assets/art/environment/overlays/roots.png", "batch": "kit_damage", "placeholder": true,
-   "source": "art/build/environment/anims/overlay_roots.png",
+   "path": "game/assets/art/environment/overlays/roots.png", "batch": "topdown_overlays",
    "kind": "tile",
    "cell": [
     32,
@@ -757,8 +546,7 @@
    "note": "damage overlay set, transparent except the damage"
   },
   {
-   "path": "game/assets/art/environment/overlays/tide.png", "batch": "kit_damage", "placeholder": true,
-   "source": "art/build/environment/anims/overlay_tide.png",
+   "path": "game/assets/art/environment/overlays/tide.png", "batch": "topdown_overlays",
    "kind": "tile",
    "cell": [
     32,
@@ -768,8 +556,7 @@
    "note": "damage overlay set, transparent except the damage"
   },
   {
-   "path": "game/assets/art/environment/overlays/soot.png", "batch": "kit_damage", "placeholder": true,
-   "source": "art/build/environment/anims/overlay_soot.png",
+   "path": "game/assets/art/environment/overlays/soot.png", "batch": "topdown_overlays",
    "kind": "tile",
    "cell": [
     32,
@@ -779,8 +566,7 @@
    "note": "damage overlay set, transparent except the damage"
   },
   {
-   "path": "game/assets/art/environment/props/ember_pile.png", "batch": "kit_props", "placeholder": true,
-   "source": "art/build/environment/anims/prop_ember_pile.png",
+   "path": "game/assets/art/environment/props/ember_pile.png", "batch": "topdown_props_3",
    "kind": "world_sprite",
    "cell": [
     34,
@@ -791,8 +577,7 @@
    "note": "prop 1x1 tiles: intact, damaged, broken"
   },
   {
-   "path": "game/assets/art/environment/props/fallen_altar.png", "batch": "kit_props", "placeholder": true,
-   "source": "art/build/environment/anims/prop_fallen_altar.png",
+   "path": "game/assets/art/environment/props/fallen_altar.png", "batch": "topdown_props_5",
    "kind": "world_sprite",
    "cell": [
     66,
@@ -803,8 +588,7 @@
    "note": "prop 2x1 tiles: intact, damaged, broken"
   },
   {
-   "path": "game/assets/art/environment/props/chest.png", "batch": "kit_props", "placeholder": true,
-   "source": "art/build/environment/anims/prop_chest.png",
+   "path": "game/assets/art/environment/props/chest.png", "batch": "topdown_props_1",
    "kind": "world_sprite",
    "cell": [
     34,
@@ -815,8 +599,7 @@
    "note": "prop 1x1 tiles: intact, damaged, broken"
   },
   {
-   "path": "game/assets/art/environment/props/trapdoor.png", "batch": "kit_props", "placeholder": true,
-   "source": "art/build/environment/anims/prop_trapdoor.png",
+   "path": "game/assets/art/environment/props/trapdoor.png", "batch": "topdown_props_7",
    "kind": "world_sprite",
    "cell": [
     34,
@@ -827,8 +610,7 @@
    "note": "prop 1x1 tiles: intact, damaged, broken"
   },
   {
-   "path": "game/assets/art/environment/props/cart.png", "batch": "kit_props", "placeholder": true,
-   "source": "art/build/environment/anims/prop_cart.png",
+   "path": "game/assets/art/environment/props/cart.png", "batch": "topdown_props_1",
    "kind": "world_sprite",
    "cell": [
     66,
@@ -839,8 +621,7 @@
    "note": "prop 2x1 tiles: intact, damaged, broken"
   },
   {
-   "path": "game/assets/art/environment/props/carved_rock.png", "batch": "kit_props", "placeholder": true,
-   "source": "art/build/environment/anims/prop_carved_rock.png",
+   "path": "game/assets/art/environment/props/carved_rock.png", "batch": "topdown_props_5",
    "kind": "world_sprite",
    "cell": [
     34,
@@ -851,8 +632,7 @@
    "note": "prop 1x1 tiles: intact, damaged, broken"
   },
   {
-   "path": "game/assets/art/environment/props/sign.png", "batch": "kit_props", "placeholder": true,
-   "source": "art/build/environment/anims/prop_sign.png",
+   "path": "game/assets/art/environment/props/sign.png", "batch": "topdown_props_8",
    "kind": "world_sprite",
    "cell": [
     34,
@@ -863,8 +643,7 @@
    "note": "prop 1x1 tiles: intact, damaged, broken"
   },
   {
-   "path": "game/assets/art/environment/props/fireplace.png", "batch": "kit_props", "placeholder": true,
-   "source": "art/build/environment/anims/prop_fireplace.png",
+   "path": "game/assets/art/environment/props/fireplace.png", "batch": "topdown_props_3",
    "kind": "world_sprite",
    "cell": [
     98,
@@ -875,8 +654,7 @@
    "note": "prop 3x2 tiles: intact, damaged, broken"
   },
   {
-   "path": "game/assets/art/environment/props/table_broken.png", "batch": "kit_props", "placeholder": true,
-   "source": "art/build/environment/anims/prop_table_broken.png",
+   "path": "game/assets/art/environment/props/table_broken.png", "batch": "topdown_props_8",
    "kind": "world_sprite",
    "cell": [
     66,
@@ -887,8 +665,7 @@
    "note": "prop 2x1 tiles: intact, damaged, broken"
   },
   {
-   "path": "game/assets/art/environment/props/chair.png", "batch": "kit_props", "placeholder": true,
-   "source": "art/build/environment/anims/prop_chair.png",
+   "path": "game/assets/art/environment/props/chair.png", "batch": "topdown_props_2",
    "kind": "world_sprite",
    "cell": [
     34,
@@ -899,8 +676,7 @@
    "note": "prop 1x1 tiles: intact, damaged, broken"
   },
   {
-   "path": "game/assets/art/environment/props/long_table.png", "batch": "kit_props", "placeholder": true,
-   "source": "art/build/environment/anims/prop_long_table.png",
+   "path": "game/assets/art/environment/props/long_table.png", "batch": "topdown_props_2",
    "kind": "world_sprite",
    "cell": [
     130,
@@ -911,8 +687,7 @@
    "note": "prop 4x2 tiles: intact, damaged, broken"
   },
   {
-   "path": "game/assets/art/environment/props/bed.png", "batch": "kit_props", "placeholder": true,
-   "source": "art/build/environment/anims/prop_bed.png",
+   "path": "game/assets/art/environment/props/bed.png", "batch": "topdown_props_2",
    "kind": "world_sprite",
    "cell": [
     66,
@@ -923,8 +698,7 @@
    "note": "prop 2x3 tiles: intact, damaged, broken"
   },
   {
-   "path": "game/assets/art/environment/props/bookshelf.png", "batch": "kit_props", "placeholder": true,
-   "source": "art/build/environment/anims/prop_bookshelf.png",
+   "path": "game/assets/art/environment/props/bookshelf.png", "batch": "topdown_props_4",
    "kind": "world_sprite",
    "cell": [
     66,
@@ -935,8 +709,7 @@
    "note": "prop 2x3 tiles: intact, damaged, broken"
   },
   {
-   "path": "game/assets/art/environment/props/portrait.png", "batch": "kit_props", "placeholder": true,
-   "source": "art/build/environment/anims/prop_portrait.png",
+   "path": "game/assets/art/environment/props/portrait.png", "batch": "topdown_props_4",
    "kind": "world_sprite",
    "cell": [
     34,
@@ -947,8 +720,7 @@
    "note": "prop 1x2 tiles: intact, damaged, broken"
   },
   {
-   "path": "game/assets/art/environment/props/carpet.png", "batch": "kit_props", "placeholder": true,
-   "source": "art/build/environment/anims/prop_carpet.png",
+   "path": "game/assets/art/environment/props/carpet.png", "batch": "topdown_props_4",
    "kind": "world_sprite",
    "cell": [
     98,
@@ -959,8 +731,7 @@
    "note": "prop 3x4 tiles: intact, damaged, broken"
   },
   {
-   "path": "game/assets/art/environment/props/candelabra.png", "batch": "kit_props", "placeholder": true,
-   "source": "art/build/environment/anims/prop_candelabra.png",
+   "path": "game/assets/art/environment/props/candelabra.png", "batch": "topdown_props_3",
    "kind": "world_sprite",
    "cell": [
     34,
@@ -971,8 +742,7 @@
    "note": "prop 1x2 tiles: intact, damaged, broken"
   },
   {
-   "path": "game/assets/art/environment/props/hanging_lamp.png", "batch": "kit_props", "placeholder": true,
-   "source": "art/build/environment/anims/prop_hanging_lamp.png",
+   "path": "game/assets/art/environment/props/hanging_lamp.png", "batch": "topdown_props_3",
    "kind": "world_sprite",
    "cell": [
     34,
@@ -983,8 +753,7 @@
    "note": "prop 1x2 tiles: intact, damaged, broken"
   },
   {
-   "path": "game/assets/art/environment/props/strongbox.png", "batch": "kit_props", "placeholder": true,
-   "source": "art/build/environment/anims/prop_strongbox.png",
+   "path": "game/assets/art/environment/props/strongbox.png", "batch": "topdown_props_1",
    "kind": "world_sprite",
    "cell": [
     66,
@@ -995,8 +764,7 @@
    "note": "prop 2x1 tiles: intact, damaged, broken"
   },
   {
-   "path": "game/assets/art/environment/props/door_wood.png", "batch": "kit_props", "placeholder": true,
-   "source": "art/build/environment/anims/prop_door_wood.png",
+   "path": "game/assets/art/environment/props/door_wood.png", "batch": "topdown_props_4",
    "kind": "world_sprite",
    "cell": [
     34,
@@ -1007,8 +775,7 @@
    "note": "prop 1x2 tiles: intact, damaged, broken"
   },
   {
-   "path": "game/assets/art/environment/props/stairs.png", "batch": "kit_props", "placeholder": true,
-   "source": "art/build/environment/anims/prop_stairs.png",
+   "path": "game/assets/art/environment/props/stairs.png", "batch": "topdown_props_4",
    "kind": "world_sprite",
    "cell": [
     98,
@@ -1019,8 +786,7 @@
    "note": "prop 3x3 tiles: intact, damaged, broken"
   },
   {
-   "path": "game/assets/art/environment/props/window.png", "batch": "kit_props", "placeholder": true,
-   "source": "art/build/environment/anims/prop_window.png",
+   "path": "game/assets/art/environment/props/window.png", "batch": "topdown_props_4",
    "kind": "world_sprite",
    "cell": [
     66,
@@ -1031,8 +797,7 @@
    "note": "prop 2x2 tiles: intact, damaged, broken"
   },
   {
-   "path": "game/assets/art/environment/props/fallen_column.png", "batch": "kit_props", "placeholder": true,
-   "source": "art/build/environment/anims/prop_fallen_column.png",
+   "path": "game/assets/art/environment/props/fallen_column.png", "batch": "topdown_props_5",
    "kind": "world_sprite",
    "cell": [
     66,
@@ -1043,8 +808,7 @@
    "note": "prop 2x2 tiles: intact, damaged, broken"
   },
   {
-   "path": "game/assets/art/environment/props/crystal_cluster.png", "batch": "kit_props", "placeholder": true,
-   "source": "art/build/environment/anims/prop_crystal_cluster.png",
+   "path": "game/assets/art/environment/props/crystal_cluster.png", "batch": "topdown_props_7",
    "kind": "world_sprite",
    "cell": [
     34,
@@ -1055,8 +819,7 @@
    "note": "prop 1x1 tiles: intact, damaged, broken"
   },
   {
-   "path": "game/assets/art/environment/props/bone_pile.png", "batch": "kit_props", "placeholder": true,
-   "source": "art/build/environment/anims/prop_bone_pile.png",
+   "path": "game/assets/art/environment/props/bone_pile.png", "batch": "topdown_props_5",
    "kind": "world_sprite",
    "cell": [
     34,
@@ -1067,8 +830,7 @@
    "note": "prop 1x1 tiles: intact, damaged, broken"
   },
   {
-   "path": "game/assets/art/environment/props/stele.png", "batch": "kit_props", "placeholder": true,
-   "source": "art/build/environment/anims/prop_stele.png",
+   "path": "game/assets/art/environment/props/stele.png", "batch": "topdown_props_5",
    "kind": "world_sprite",
    "cell": [
     34,
@@ -1079,8 +841,7 @@
    "note": "prop 1x2 tiles: intact, damaged, broken"
   },
   {
-   "path": "game/assets/art/environment/props/root_bed.png", "batch": "kit_props", "placeholder": true,
-   "source": "art/build/environment/anims/prop_root_bed.png",
+   "path": "game/assets/art/environment/props/root_bed.png", "batch": "topdown_props_7",
    "kind": "world_sprite",
    "cell": [
     66,
@@ -1091,8 +852,7 @@
    "note": "prop 2x2 tiles: intact, damaged, broken"
   },
   {
-   "path": "game/assets/art/environment/props/urn.png", "batch": "kit_props", "placeholder": true,
-   "source": "art/build/environment/anims/prop_urn.png",
+   "path": "game/assets/art/environment/props/urn.png", "batch": "topdown_props_7",
    "kind": "world_sprite",
    "cell": [
     34,
@@ -1103,8 +863,7 @@
    "note": "prop 1x1 tiles: intact, damaged, broken"
   },
   {
-   "path": "game/assets/art/environment/props/well.png", "batch": "kit_props", "placeholder": true,
-   "source": "art/build/environment/anims/prop_well.png",
+   "path": "game/assets/art/environment/props/well.png", "batch": "topdown_props_7",
    "kind": "world_sprite",
    "cell": [
     66,
@@ -1115,8 +874,7 @@
    "note": "prop 2x2 tiles: intact, damaged, broken"
   },
   {
-   "path": "game/assets/art/environment/props/barnacle_rock.png", "batch": "kit_props", "placeholder": true,
-   "source": "art/build/environment/anims/prop_barnacle_rock.png",
+   "path": "game/assets/art/environment/props/barnacle_rock.png", "batch": "topdown_props_6",
    "kind": "world_sprite",
    "cell": [
     34,
@@ -1127,8 +885,7 @@
    "note": "prop 1x1 tiles: intact, damaged, broken"
   },
   {
-   "path": "game/assets/art/environment/props/tide_pool.png", "batch": "kit_props", "placeholder": true,
-   "source": "art/build/environment/anims/prop_tide_pool.png",
+   "path": "game/assets/art/environment/props/tide_pool.png", "batch": "topdown_props_7",
    "kind": "world_sprite",
    "cell": [
     66,
@@ -1139,8 +896,7 @@
    "note": "prop 2x2 tiles: intact, damaged, broken"
   },
   {
-   "path": "game/assets/art/environment/props/rotten_boat.png", "batch": "kit_props", "placeholder": true,
-   "source": "art/build/environment/anims/prop_rotten_boat.png",
+   "path": "game/assets/art/environment/props/rotten_boat.png", "batch": "topdown_props_6",
    "kind": "world_sprite",
    "cell": [
     98,
@@ -1151,8 +907,7 @@
    "note": "prop 3x2 tiles: intact, damaged, broken"
   },
   {
-   "path": "game/assets/art/environment/props/net.png", "batch": "kit_props", "placeholder": true,
-   "source": "art/build/environment/anims/prop_net.png",
+   "path": "game/assets/art/environment/props/net.png", "batch": "topdown_props_6",
    "kind": "world_sprite",
    "cell": [
     66,
@@ -1163,8 +918,7 @@
    "note": "prop 2x1 tiles: intact, damaged, broken"
   },
   {
-   "path": "game/assets/art/environment/props/shell_heap.png", "batch": "kit_props", "placeholder": true,
-   "source": "art/build/environment/anims/prop_shell_heap.png",
+   "path": "game/assets/art/environment/props/shell_heap.png", "batch": "topdown_props_6",
    "kind": "world_sprite",
    "cell": [
     34,
@@ -1175,8 +929,7 @@
    "note": "prop 1x1 tiles: intact, damaged, broken"
   },
   {
-   "path": "game/assets/art/environment/props/driftwood.png", "batch": "kit_props", "placeholder": true,
-   "source": "art/build/environment/anims/prop_driftwood.png",
+   "path": "game/assets/art/environment/props/driftwood.png", "batch": "topdown_props_6",
    "kind": "world_sprite",
    "cell": [
     66,
@@ -1187,8 +940,7 @@
    "note": "prop 2x1 tiles: intact, damaged, broken"
   },
   {
-   "path": "game/assets/art/environment/props/coral_shard.png", "batch": "kit_props", "placeholder": true,
-   "source": "art/build/environment/anims/prop_coral_shard.png",
+   "path": "game/assets/art/environment/props/coral_shard.png", "batch": "topdown_props_6",
    "kind": "world_sprite",
    "cell": [
     34,
@@ -1199,8 +951,7 @@
    "note": "prop 1x1 tiles: intact, damaged, broken"
   },
   {
-   "path": "game/assets/art/environment/props/market_stall.png", "batch": "kit_props", "placeholder": true,
-   "source": "art/build/environment/anims/prop_market_stall.png",
+   "path": "game/assets/art/environment/props/market_stall.png", "batch": "topdown_props_8",
    "kind": "world_sprite",
    "cell": [
     98,
@@ -1211,8 +962,7 @@
    "note": "prop 3x2 tiles: intact, damaged, broken"
   },
   {
-   "path": "game/assets/art/environment/props/barrel.png", "batch": "kit_props", "placeholder": true,
-   "source": "art/build/environment/anims/prop_barrel.png",
+   "path": "game/assets/art/environment/props/barrel.png", "batch": "topdown_props_1",
    "kind": "world_sprite",
    "cell": [
     34,
@@ -1223,8 +973,7 @@
    "note": "prop 1x1 tiles: intact, damaged, broken"
   },
   {
-   "path": "game/assets/art/environment/props/crate.png", "batch": "kit_props", "placeholder": true,
-   "source": "art/build/environment/anims/prop_crate.png",
+   "path": "game/assets/art/environment/props/crate.png", "batch": "topdown_props_1",
    "kind": "world_sprite",
    "cell": [
     34,
@@ -1235,8 +984,7 @@
    "note": "prop 1x1 tiles: intact, damaged, broken"
   },
   {
-   "path": "game/assets/art/environment/props/bench.png", "batch": "kit_props", "placeholder": true,
-   "source": "art/build/environment/anims/prop_bench.png",
+   "path": "game/assets/art/environment/props/bench.png", "batch": "topdown_props_2",
    "kind": "world_sprite",
    "cell": [
     66,
@@ -1247,8 +995,7 @@
    "note": "prop 2x1 tiles: intact, damaged, broken"
   },
   {
-   "path": "game/assets/art/environment/props/counter.png", "batch": "kit_props", "placeholder": true,
-   "source": "art/build/environment/anims/prop_counter.png",
+   "path": "game/assets/art/environment/props/counter.png", "batch": "topdown_props_2",
    "kind": "world_sprite",
    "cell": [
     98,
@@ -1259,8 +1006,7 @@
    "note": "prop 3x1 tiles: intact, damaged, broken"
   },
   {
-   "path": "game/assets/art/environment/props/notice_board.png", "batch": "kit_props", "placeholder": true,
-   "source": "art/build/environment/anims/prop_notice_board.png",
+   "path": "game/assets/art/environment/props/notice_board.png", "batch": "topdown_props_8",
    "kind": "world_sprite",
    "cell": [
     66,
@@ -1271,8 +1017,7 @@
    "note": "prop 2x2 tiles: intact, damaged, broken"
   },
   {
-   "path": "game/assets/art/environment/props/candle_rack.png", "batch": "kit_props", "placeholder": true,
-   "source": "art/build/environment/anims/prop_candle_rack.png",
+   "path": "game/assets/art/environment/props/candle_rack.png", "batch": "topdown_props_3",
    "kind": "world_sprite",
    "cell": [
     66,
@@ -1283,8 +1028,7 @@
    "note": "prop 2x1 tiles: intact, damaged, broken"
   },
   {
-   "path": "game/assets/art/environment/props/lantern_post.png", "batch": "kit_props", "placeholder": true,
-   "source": "art/build/environment/anims/prop_lantern_post.png",
+   "path": "game/assets/art/environment/props/lantern_post.png", "batch": "topdown_props_3",
    "kind": "world_sprite",
    "cell": [
     34,
@@ -1295,8 +1039,7 @@
    "note": "prop 1x2 tiles: intact, damaged, broken"
   },
   {
-   "path": "game/assets/art/environment/props/memorial_stone.png", "batch": "kit_props", "placeholder": true,
-   "source": "art/build/environment/anims/prop_memorial_stone.png",
+   "path": "game/assets/art/environment/props/memorial_stone.png", "batch": "topdown_props_5",
    "kind": "world_sprite",
    "cell": [
     34,
@@ -1307,8 +1050,7 @@
    "note": "prop 1x2 tiles: intact, damaged, broken"
   },
   {
-   "path": "game/assets/art/environment/props/sack.png", "batch": "kit_props", "placeholder": true,
-   "source": "art/build/environment/anims/prop_sack.png",
+   "path": "game/assets/art/environment/props/sack.png", "batch": "topdown_props_1",
    "kind": "world_sprite",
    "cell": [
     34,
@@ -1319,8 +1061,7 @@
    "note": "prop 1x1 tiles: intact, damaged, broken"
   },
   {
-   "path": "game/assets/art/environment/props/recruit_table.png", "batch": "kit_props", "placeholder": true,
-   "source": "art/build/environment/anims/prop_recruit_table.png",
+   "path": "game/assets/art/environment/props/recruit_table.png", "batch": "topdown_props_2",
    "kind": "world_sprite",
    "cell": [
     66,
@@ -1329,611 +1070,6 @@
    "frames": 3,
    "outline": true,
    "note": "prop 2x1 tiles: intact, damaged, broken"
-  },
-  {
-   "path": "game/assets/art/backdrops/prologue_ruin.png", "batch": "backdrop_ruins", "placeholder": true,
-   "source": "art/build/environment/scenes/backdrop_prologue_ruin.png",
-   "kind": "scene",
-   "cell": [
-    640,
-    272
-   ],
-   "frames": 1,
-   "note": "combat backdrop composite (neutral light)"
-  },
-  {
-   "path": "game/assets/art/backdrops/prologue_ruin/far_wall.png", "batch": "backdrop_ruins", "placeholder": true,
-   "source": "art/build/environment/scenes/backdrop_prologue_ruin/far_wall.png",
-   "kind": "scene",
-   "cell": [
-    640,
-    272
-   ],
-   "frames": 1,
-   "note": "backdrop layer"
-  },
-  {
-   "path": "game/assets/art/backdrops/prologue_ruin/mid_props.png", "batch": "backdrop_ruins", "placeholder": true,
-   "source": "art/build/environment/scenes/backdrop_prologue_ruin/mid_props.png",
-   "kind": "scene",
-   "cell": [
-    640,
-    272
-   ],
-   "frames": 1,
-   "note": "backdrop layer"
-  },
-  {
-   "path": "game/assets/art/backdrops/prologue_ruin/floor_strip.png", "batch": "backdrop_ruins", "placeholder": true,
-   "source": "art/build/environment/scenes/backdrop_prologue_ruin/floor_strip.png",
-   "kind": "scene",
-   "cell": [
-    640,
-    272
-   ],
-   "frames": 1,
-   "note": "backdrop layer"
-  },
-  {
-   "path": "game/assets/art/backdrops/prologue_ruin/foreground_frame.png", "batch": "backdrop_ruins", "placeholder": true,
-   "source": "art/build/environment/scenes/backdrop_prologue_ruin/foreground_frame.png",
-   "kind": "scene",
-   "cell": [
-    640,
-    272
-   ],
-   "frames": 1,
-   "note": "backdrop layer"
-  },
-  {
-   "path": "game/assets/art/backdrops/ruins_hall.png", "batch": "backdrop_ruins", "placeholder": true,
-   "source": "art/build/environment/scenes/backdrop_ruins_hall.png",
-   "kind": "scene",
-   "cell": [
-    640,
-    272
-   ],
-   "frames": 1,
-   "note": "combat backdrop composite (neutral light)"
-  },
-  {
-   "path": "game/assets/art/backdrops/ruins_hall/far_wall.png", "batch": "backdrop_ruins", "placeholder": true,
-   "source": "art/build/environment/scenes/backdrop_ruins_hall/far_wall.png",
-   "kind": "scene",
-   "cell": [
-    640,
-    272
-   ],
-   "frames": 1,
-   "note": "backdrop layer"
-  },
-  {
-   "path": "game/assets/art/backdrops/ruins_hall/mid_props.png", "batch": "backdrop_ruins", "placeholder": true,
-   "source": "art/build/environment/scenes/backdrop_ruins_hall/mid_props.png",
-   "kind": "scene",
-   "cell": [
-    640,
-    272
-   ],
-   "frames": 1,
-   "note": "backdrop layer"
-  },
-  {
-   "path": "game/assets/art/backdrops/ruins_hall/floor_strip.png", "batch": "backdrop_ruins", "placeholder": true,
-   "source": "art/build/environment/scenes/backdrop_ruins_hall/floor_strip.png",
-   "kind": "scene",
-   "cell": [
-    640,
-    272
-   ],
-   "frames": 1,
-   "note": "backdrop layer"
-  },
-  {
-   "path": "game/assets/art/backdrops/ruins_hall/foreground_frame.png", "batch": "backdrop_ruins", "placeholder": true,
-   "source": "art/build/environment/scenes/backdrop_ruins_hall/foreground_frame.png",
-   "kind": "scene",
-   "cell": [
-    640,
-    272
-   ],
-   "frames": 1,
-   "note": "backdrop layer"
-  },
-  {
-   "path": "game/assets/art/backdrops/ruins_corridor.png", "batch": "backdrop_ruins", "placeholder": true,
-   "source": "art/build/environment/scenes/backdrop_ruins_corridor.png",
-   "kind": "scene",
-   "cell": [
-    640,
-    272
-   ],
-   "frames": 1,
-   "note": "combat backdrop composite (neutral light)"
-  },
-  {
-   "path": "game/assets/art/backdrops/ruins_corridor/far_wall.png", "batch": "backdrop_ruins", "placeholder": true,
-   "source": "art/build/environment/scenes/backdrop_ruins_corridor/far_wall.png",
-   "kind": "scene",
-   "cell": [
-    640,
-    272
-   ],
-   "frames": 1,
-   "note": "backdrop layer"
-  },
-  {
-   "path": "game/assets/art/backdrops/ruins_corridor/mid_props.png", "batch": "backdrop_ruins", "placeholder": true,
-   "source": "art/build/environment/scenes/backdrop_ruins_corridor/mid_props.png",
-   "kind": "scene",
-   "cell": [
-    640,
-    272
-   ],
-   "frames": 1,
-   "note": "backdrop layer"
-  },
-  {
-   "path": "game/assets/art/backdrops/ruins_corridor/floor_strip.png", "batch": "backdrop_ruins", "placeholder": true,
-   "source": "art/build/environment/scenes/backdrop_ruins_corridor/floor_strip.png",
-   "kind": "scene",
-   "cell": [
-    640,
-    272
-   ],
-   "frames": 1,
-   "note": "backdrop layer"
-  },
-  {
-   "path": "game/assets/art/backdrops/ruins_corridor/foreground_frame.png", "batch": "backdrop_ruins", "placeholder": true,
-   "source": "art/build/environment/scenes/backdrop_ruins_corridor/foreground_frame.png",
-   "kind": "scene",
-   "cell": [
-    640,
-    272
-   ],
-   "frames": 1,
-   "note": "backdrop layer"
-  },
-  {
-   "path": "game/assets/art/backdrops/ruins_shrine.png", "batch": "backdrop_ruins", "placeholder": true,
-   "source": "art/build/environment/scenes/backdrop_ruins_shrine.png",
-   "kind": "scene",
-   "cell": [
-    640,
-    272
-   ],
-   "frames": 1,
-   "note": "combat backdrop composite (neutral light)"
-  },
-  {
-   "path": "game/assets/art/backdrops/ruins_shrine/far_wall.png", "batch": "backdrop_ruins", "placeholder": true,
-   "source": "art/build/environment/scenes/backdrop_ruins_shrine/far_wall.png",
-   "kind": "scene",
-   "cell": [
-    640,
-    272
-   ],
-   "frames": 1,
-   "note": "backdrop layer"
-  },
-  {
-   "path": "game/assets/art/backdrops/ruins_shrine/mid_props.png", "batch": "backdrop_ruins", "placeholder": true,
-   "source": "art/build/environment/scenes/backdrop_ruins_shrine/mid_props.png",
-   "kind": "scene",
-   "cell": [
-    640,
-    272
-   ],
-   "frames": 1,
-   "note": "backdrop layer"
-  },
-  {
-   "path": "game/assets/art/backdrops/ruins_shrine/floor_strip.png", "batch": "backdrop_ruins", "placeholder": true,
-   "source": "art/build/environment/scenes/backdrop_ruins_shrine/floor_strip.png",
-   "kind": "scene",
-   "cell": [
-    640,
-    272
-   ],
-   "frames": 1,
-   "note": "backdrop layer"
-  },
-  {
-   "path": "game/assets/art/backdrops/ruins_shrine/foreground_frame.png", "batch": "backdrop_ruins", "placeholder": true,
-   "source": "art/build/environment/scenes/backdrop_ruins_shrine/foreground_frame.png",
-   "kind": "scene",
-   "cell": [
-    640,
-    272
-   ],
-   "frames": 1,
-   "note": "backdrop layer"
-  },
-  {
-   "path": "game/assets/art/backdrops/tidecaves_tunnel.png", "batch": "backdrop_tidecaves", "placeholder": true,
-   "source": "art/build/environment/scenes/backdrop_tidecaves_tunnel.png",
-   "kind": "scene",
-   "cell": [
-    640,
-    272
-   ],
-   "frames": 1,
-   "note": "combat backdrop composite (neutral light)"
-  },
-  {
-   "path": "game/assets/art/backdrops/tidecaves_tunnel/far_wall.png", "batch": "backdrop_tidecaves", "placeholder": true,
-   "source": "art/build/environment/scenes/backdrop_tidecaves_tunnel/far_wall.png",
-   "kind": "scene",
-   "cell": [
-    640,
-    272
-   ],
-   "frames": 1,
-   "note": "backdrop layer"
-  },
-  {
-   "path": "game/assets/art/backdrops/tidecaves_tunnel/mid_props.png", "batch": "backdrop_tidecaves", "placeholder": true,
-   "source": "art/build/environment/scenes/backdrop_tidecaves_tunnel/mid_props.png",
-   "kind": "scene",
-   "cell": [
-    640,
-    272
-   ],
-   "frames": 1,
-   "note": "backdrop layer"
-  },
-  {
-   "path": "game/assets/art/backdrops/tidecaves_tunnel/floor_strip.png", "batch": "backdrop_tidecaves", "placeholder": true,
-   "source": "art/build/environment/scenes/backdrop_tidecaves_tunnel/floor_strip.png",
-   "kind": "scene",
-   "cell": [
-    640,
-    272
-   ],
-   "frames": 1,
-   "note": "backdrop layer"
-  },
-  {
-   "path": "game/assets/art/backdrops/tidecaves_tunnel/foreground_frame.png", "batch": "backdrop_tidecaves", "placeholder": true,
-   "source": "art/build/environment/scenes/backdrop_tidecaves_tunnel/foreground_frame.png",
-   "kind": "scene",
-   "cell": [
-    640,
-    272
-   ],
-   "frames": 1,
-   "note": "backdrop layer"
-  },
-  {
-   "path": "game/assets/art/backdrops/tidecaves_pool.png", "batch": "backdrop_tidecaves", "placeholder": true,
-   "source": "art/build/environment/scenes/backdrop_tidecaves_pool.png",
-   "kind": "scene",
-   "cell": [
-    640,
-    272
-   ],
-   "frames": 1,
-   "note": "combat backdrop composite (neutral light)"
-  },
-  {
-   "path": "game/assets/art/backdrops/tidecaves_pool/far_wall.png", "batch": "backdrop_tidecaves", "placeholder": true,
-   "source": "art/build/environment/scenes/backdrop_tidecaves_pool/far_wall.png",
-   "kind": "scene",
-   "cell": [
-    640,
-    272
-   ],
-   "frames": 1,
-   "note": "backdrop layer"
-  },
-  {
-   "path": "game/assets/art/backdrops/tidecaves_pool/mid_props.png", "batch": "backdrop_tidecaves", "placeholder": true,
-   "source": "art/build/environment/scenes/backdrop_tidecaves_pool/mid_props.png",
-   "kind": "scene",
-   "cell": [
-    640,
-    272
-   ],
-   "frames": 1,
-   "note": "backdrop layer"
-  },
-  {
-   "path": "game/assets/art/backdrops/tidecaves_pool/floor_strip.png", "batch": "backdrop_tidecaves", "placeholder": true,
-   "source": "art/build/environment/scenes/backdrop_tidecaves_pool/floor_strip.png",
-   "kind": "scene",
-   "cell": [
-    640,
-    272
-   ],
-   "frames": 1,
-   "note": "backdrop layer"
-  },
-  {
-   "path": "game/assets/art/backdrops/tidecaves_pool/foreground_frame.png", "batch": "backdrop_tidecaves", "placeholder": true,
-   "source": "art/build/environment/scenes/backdrop_tidecaves_pool/foreground_frame.png",
-   "kind": "scene",
-   "cell": [
-    640,
-    272
-   ],
-   "frames": 1,
-   "note": "backdrop layer"
-  },
-  {
-   "path": "game/assets/art/backdrops/tidecaves_grotto.png", "batch": "backdrop_tidecaves", "placeholder": true,
-   "source": "art/build/environment/scenes/backdrop_tidecaves_grotto.png",
-   "kind": "scene",
-   "cell": [
-    640,
-    272
-   ],
-   "frames": 1,
-   "note": "combat backdrop composite (neutral light)"
-  },
-  {
-   "path": "game/assets/art/backdrops/tidecaves_grotto/far_wall.png", "batch": "backdrop_tidecaves", "placeholder": true,
-   "source": "art/build/environment/scenes/backdrop_tidecaves_grotto/far_wall.png",
-   "kind": "scene",
-   "cell": [
-    640,
-    272
-   ],
-   "frames": 1,
-   "note": "backdrop layer"
-  },
-  {
-   "path": "game/assets/art/backdrops/tidecaves_grotto/mid_props.png", "batch": "backdrop_tidecaves", "placeholder": true,
-   "source": "art/build/environment/scenes/backdrop_tidecaves_grotto/mid_props.png",
-   "kind": "scene",
-   "cell": [
-    640,
-    272
-   ],
-   "frames": 1,
-   "note": "backdrop layer"
-  },
-  {
-   "path": "game/assets/art/backdrops/tidecaves_grotto/floor_strip.png", "batch": "backdrop_tidecaves", "placeholder": true,
-   "source": "art/build/environment/scenes/backdrop_tidecaves_grotto/floor_strip.png",
-   "kind": "scene",
-   "cell": [
-    640,
-    272
-   ],
-   "frames": 1,
-   "note": "backdrop layer"
-  },
-  {
-   "path": "game/assets/art/backdrops/tidecaves_grotto/foreground_frame.png", "batch": "backdrop_tidecaves", "placeholder": true,
-   "source": "art/build/environment/scenes/backdrop_tidecaves_grotto/foreground_frame.png",
-   "kind": "scene",
-   "cell": [
-    640,
-    272
-   ],
-   "frames": 1,
-   "note": "backdrop layer"
-  },
-  {
-   "path": "game/assets/art/backdrops/boss_ossuary_well.png", "batch": "backdrop_ruins", "placeholder": true,
-   "source": "art/build/environment/scenes/backdrop_boss_ossuary_well.png",
-   "kind": "scene",
-   "cell": [
-    640,
-    272
-   ],
-   "frames": 1,
-   "note": "combat backdrop composite (neutral light)"
-  },
-  {
-   "path": "game/assets/art/backdrops/boss_ossuary_well/far_wall.png", "batch": "backdrop_ruins", "placeholder": true,
-   "source": "art/build/environment/scenes/backdrop_boss_ossuary_well/far_wall.png",
-   "kind": "scene",
-   "cell": [
-    640,
-    272
-   ],
-   "frames": 1,
-   "note": "backdrop layer"
-  },
-  {
-   "path": "game/assets/art/backdrops/boss_ossuary_well/mid_props.png", "batch": "backdrop_ruins", "placeholder": true,
-   "source": "art/build/environment/scenes/backdrop_boss_ossuary_well/mid_props.png",
-   "kind": "scene",
-   "cell": [
-    640,
-    272
-   ],
-   "frames": 1,
-   "note": "backdrop layer"
-  },
-  {
-   "path": "game/assets/art/backdrops/boss_ossuary_well/floor_strip.png", "batch": "backdrop_ruins", "placeholder": true,
-   "source": "art/build/environment/scenes/backdrop_boss_ossuary_well/floor_strip.png",
-   "kind": "scene",
-   "cell": [
-    640,
-    272
-   ],
-   "frames": 1,
-   "note": "backdrop layer"
-  },
-  {
-   "path": "game/assets/art/backdrops/boss_ossuary_well/foreground_frame.png", "batch": "backdrop_ruins", "placeholder": true,
-   "source": "art/build/environment/scenes/backdrop_boss_ossuary_well/foreground_frame.png",
-   "kind": "scene",
-   "cell": [
-    640,
-    272
-   ],
-   "frames": 1,
-   "note": "backdrop layer"
-  },
-  {
-   "path": "game/assets/art/backdrops/boss_moonwatch.png", "batch": "backdrop_ruins", "placeholder": true,
-   "source": "art/build/environment/scenes/backdrop_boss_moonwatch.png",
-   "kind": "scene",
-   "cell": [
-    640,
-    272
-   ],
-   "frames": 1,
-   "note": "combat backdrop composite (neutral light)"
-  },
-  {
-   "path": "game/assets/art/backdrops/boss_moonwatch/far_wall.png", "batch": "backdrop_ruins", "placeholder": true,
-   "source": "art/build/environment/scenes/backdrop_boss_moonwatch/far_wall.png",
-   "kind": "scene",
-   "cell": [
-    640,
-    272
-   ],
-   "frames": 1,
-   "note": "backdrop layer"
-  },
-  {
-   "path": "game/assets/art/backdrops/boss_moonwatch/mid_props.png", "batch": "backdrop_ruins", "placeholder": true,
-   "source": "art/build/environment/scenes/backdrop_boss_moonwatch/mid_props.png",
-   "kind": "scene",
-   "cell": [
-    640,
-    272
-   ],
-   "frames": 1,
-   "note": "backdrop layer"
-  },
-  {
-   "path": "game/assets/art/backdrops/boss_moonwatch/floor_strip.png", "batch": "backdrop_ruins", "placeholder": true,
-   "source": "art/build/environment/scenes/backdrop_boss_moonwatch/floor_strip.png",
-   "kind": "scene",
-   "cell": [
-    640,
-    272
-   ],
-   "frames": 1,
-   "note": "backdrop layer"
-  },
-  {
-   "path": "game/assets/art/backdrops/boss_moonwatch/foreground_frame.png", "batch": "backdrop_ruins", "placeholder": true,
-   "source": "art/build/environment/scenes/backdrop_boss_moonwatch/foreground_frame.png",
-   "kind": "scene",
-   "cell": [
-    640,
-    272
-   ],
-   "frames": 1,
-   "note": "backdrop layer"
-  },
-  {
-   "path": "game/assets/art/backdrops/boss_tide_matriarch.png", "batch": "backdrop_tidecaves", "placeholder": true,
-   "source": "art/build/environment/scenes/backdrop_boss_tide_matriarch.png",
-   "kind": "scene",
-   "cell": [
-    640,
-    272
-   ],
-   "frames": 1,
-   "note": "combat backdrop composite (neutral light)"
-  },
-  {
-   "path": "game/assets/art/backdrops/boss_tide_matriarch/far_wall.png", "batch": "backdrop_tidecaves", "placeholder": true,
-   "source": "art/build/environment/scenes/backdrop_boss_tide_matriarch/far_wall.png",
-   "kind": "scene",
-   "cell": [
-    640,
-    272
-   ],
-   "frames": 1,
-   "note": "backdrop layer"
-  },
-  {
-   "path": "game/assets/art/backdrops/boss_tide_matriarch/mid_props.png", "batch": "backdrop_tidecaves", "placeholder": true,
-   "source": "art/build/environment/scenes/backdrop_boss_tide_matriarch/mid_props.png",
-   "kind": "scene",
-   "cell": [
-    640,
-    272
-   ],
-   "frames": 1,
-   "note": "backdrop layer"
-  },
-  {
-   "path": "game/assets/art/backdrops/boss_tide_matriarch/floor_strip.png", "batch": "backdrop_tidecaves", "placeholder": true,
-   "source": "art/build/environment/scenes/backdrop_boss_tide_matriarch/floor_strip.png",
-   "kind": "scene",
-   "cell": [
-    640,
-    272
-   ],
-   "frames": 1,
-   "note": "backdrop layer"
-  },
-  {
-   "path": "game/assets/art/backdrops/boss_tide_matriarch/foreground_frame.png", "batch": "backdrop_tidecaves", "placeholder": true,
-   "source": "art/build/environment/scenes/backdrop_boss_tide_matriarch/foreground_frame.png",
-   "kind": "scene",
-   "cell": [
-    640,
-    272
-   ],
-   "frames": 1,
-   "note": "backdrop layer"
-  },
-  {
-   "path": "game/assets/art/backdrops/boss_tidewarden_grotto.png", "batch": "backdrop_tidecaves", "placeholder": true,
-   "source": "art/build/environment/scenes/backdrop_boss_tidewarden_grotto.png",
-   "kind": "scene",
-   "cell": [
-    640,
-    272
-   ],
-   "frames": 1,
-   "note": "combat backdrop composite (neutral light)"
-  },
-  {
-   "path": "game/assets/art/backdrops/boss_tidewarden_grotto/far_wall.png", "batch": "backdrop_tidecaves", "placeholder": true,
-   "source": "art/build/environment/scenes/backdrop_boss_tidewarden_grotto/far_wall.png",
-   "kind": "scene",
-   "cell": [
-    640,
-    272
-   ],
-   "frames": 1,
-   "note": "backdrop layer"
-  },
-  {
-   "path": "game/assets/art/backdrops/boss_tidewarden_grotto/mid_props.png", "batch": "backdrop_tidecaves", "placeholder": true,
-   "source": "art/build/environment/scenes/backdrop_boss_tidewarden_grotto/mid_props.png",
-   "kind": "scene",
-   "cell": [
-    640,
-    272
-   ],
-   "frames": 1,
-   "note": "backdrop layer"
-  },
-  {
-   "path": "game/assets/art/backdrops/boss_tidewarden_grotto/floor_strip.png", "batch": "backdrop_tidecaves", "placeholder": true,
-   "source": "art/build/environment/scenes/backdrop_boss_tidewarden_grotto/floor_strip.png",
-   "kind": "scene",
-   "cell": [
-    640,
-    272
-   ],
-   "frames": 1,
-   "note": "backdrop layer"
-  },
-  {
-   "path": "game/assets/art/backdrops/boss_tidewarden_grotto/foreground_frame.png", "batch": "backdrop_tidecaves", "placeholder": true,
-   "source": "art/build/environment/scenes/backdrop_boss_tidewarden_grotto/foreground_frame.png",
-   "kind": "scene",
-   "cell": [
-    640,
-    272
-   ],
-   "frames": 1,
-   "note": "backdrop layer"
   },
   {
    "path": "docs/planning/phases/evidence/P6_ART01_room_cliff_a.png", "batch": "phase6_evidence",
@@ -2006,54 +1142,6 @@
    "source": "art/build/environment/scenes/sanctuary_room_c.png",
    "kind": "scene",
    "note": "generated room (seeded layout from the kit)"
-  },
-  {
-   "path": "game/assets/art/enemies/enemy_combat.png", "batch": "enemy_shared_reference",
-   "json": "game/assets/art/enemies/enemy_combat.json",
-   "source": "art/build/enemies/anims/enemy_combat.png",
-   "source_json": "art/build/enemies/anims/enemy_combat.json",
-   "kind": "world_sprite",
-   "cell": [
-    80,
-    160
-   ],
-   "frames": 5,
-   "baseline": true,
-   "outline": true,
-   "placeholder": true,
-   "note": "PLACEHOLDER (D-50, replaced by #329): shared enemy, frames idle_0, idle_1, attack, hit, death"
-  },
-  {
-   "path": "game/assets/art/enemies/boss_combat.png", "batch": "enemy_shared_reference",
-   "json": "game/assets/art/enemies/boss_combat.json",
-   "source": "art/build/enemies/anims/boss_combat.png",
-   "source_json": "art/build/enemies/anims/boss_combat.json",
-   "kind": "world_sprite",
-   "cell": [
-    160,
-    208
-   ],
-   "frames": 5,
-   "baseline": true,
-   "outline": true,
-   "placeholder": true,
-   "note": "PLACEHOLDER (D-50, replaced by #329): shared 2-rank boss, frames idle_0, idle_1, attack, hit, death; phase 2 = runtime tint"
-  },
-  {
-   "path": "game/assets/art/enemies/enemy_map.png", "batch": "enemy_shared_reference",
-   "json": "game/assets/art/enemies/enemy_map.json",
-   "source": "art/build/enemies/anims/enemy_map.png",
-   "source_json": "art/build/enemies/anims/enemy_map.json",
-   "kind": "world_sprite",
-   "cell": [
-    32,
-    48
-   ],
-   "frames": 4,
-   "baseline": true,
-   "outline": true,
-   "placeholder": true,
-   "note": "PLACEHOLDER (D-50, replaced by #329): shared visible foe on the map, frames idle_0, idle_1, step, lunge"
   },
   {"path": "game/assets/art/phase65/loading/vial_under.png", "batch": "vial", "kind": "world_sprite", "cell": [84, 34], "frames": 1},
   {"path": "game/assets/art/phase65/controls/button.png", "kind": "world_sprite", "cell": [32, 16], "frames": 5, "batch": "ui_kit"},
@@ -2239,5 +1327,19 @@
   {"path": "game/assets/art/phase65/enemies/actions/dust_drowned_miner.png", "batch": "sheet_dust_drowned_miner", "kind": "world_sprite", "cell": [128, 160], "frames": 12},
   {"path": "game/assets/art/phase65/enemies/actions/tide_eye_matriarch.png", "batch": "sheet_tide_eye_matriarch", "kind": "world_sprite", "cell": [160, 208], "frames": 42},
   {"path": "game/assets/art/phase65/enemies/actions/tidewarden.png", "batch": "sheet_tidewarden", "kind": "world_sprite", "cell": [160, 208], "frames": 54}
+ ,
+  {"path": "game/assets/art/environment/generated/tidecaves_path.png", "batch": "topdown_tile_tidecaves", "kind": "tile", "cell": [96, 96], "frames": 1},
+  {"path": "game/assets/art/environment/generated/tidecaves_wall.png", "batch": "topdown_tile_tidecaves", "kind": "tile", "cell": [96, 96], "frames": 1},
+  {"path": "game/assets/art/environment/generated/tidecaves_floor.png", "batch": "topdown_tile_tidecaves", "kind": "tile", "cell": [96, 96], "frames": 1},
+  {"path": "game/assets/art/environment/generated/sanctuary_path.png", "batch": "topdown_tile_sanctuary", "kind": "tile", "cell": [96, 96], "frames": 1},
+  {"path": "game/assets/art/environment/generated/sanctuary_wall.png", "batch": "topdown_tile_sanctuary", "kind": "tile", "cell": [96, 96], "frames": 1},
+  {"path": "game/assets/art/environment/generated/sanctuary_floor.png", "batch": "topdown_tile_sanctuary", "kind": "tile", "cell": [96, 96], "frames": 1},
+  {"path": "game/assets/art/environment/generated/ruins_path.png", "batch": "topdown_tile_ruins", "kind": "tile", "cell": [96, 96], "frames": 1},
+  {"path": "game/assets/art/environment/generated/ruins_wall.png", "batch": "topdown_tile_ruins", "kind": "tile", "cell": [96, 96], "frames": 1},
+  {"path": "game/assets/art/environment/generated/ruins_floor.png", "batch": "topdown_tile_ruins", "kind": "tile", "cell": [96, 96], "frames": 1},
+  {"path": "game/assets/art/environment/generated/cliff_path.png", "batch": "topdown_tile_cliff", "kind": "tile", "cell": [96, 96], "frames": 1},
+  {"path": "game/assets/art/environment/generated/cliff_wall.png", "batch": "topdown_tile_cliff", "kind": "tile", "cell": [96, 96], "frames": 1},
+  {"path": "game/assets/art/environment/generated/cliff_floor.png", "batch": "topdown_tile_cliff", "kind": "tile", "cell": [96, 96], "frames": 1}
+
  ]
 }
