@@ -28,14 +28,14 @@ T01–T15 finished through New Game, the guild name persisted, and the chapter r
 
 ## Integrated narrative checklist
 
-This checklist records what the machine run showed. The narrative lead's signed review is pending. Optional interactions and conditional variants require their own evidence. [Team beat list](../../../canon/CANTO_I_PLAN.md#3-beat-list) · [Upstream narrative data checklist](../../../canon/CANTO_I_NARRATIVE_CHECKLIST.md) · [Delegated Ruins-order ruling](https://github.com/TronkIshere/Luna-Dust/issues/113#issuecomment-7232312695).
+This checklist records what the machine run showed. The campaign operator accepted B01–B31 on 2026-11-28 ICT under delegated technical Owner authority. [Recorded approval](https://github.com/TronkIshere/Luna-Dust/pull/376#issuecomment-7232438939) · [AI-assisted narrative and technical review](https://github.com/TronkIshere/Luna-Dust/pull/376#issuecomment-7232412835). Optional interactions and conditional variants require their own evidence. [Team beat list](../../../canon/CANTO_I_PLAN.md#3-beat-list) · [Upstream narrative data checklist](../../../canon/CANTO_I_NARRATIVE_CHECKLIST.md) · [Delegated Ruins-order ruling](https://github.com/TronkIshere/Luna-Dust/issues/113#issuecomment-7232312695).
 
 | Beats | Integrated technical observation |
 |---|---|
 | B01–B15 | The approved safe opening fires all 15 triggers in order through the fireplace and authoritative guild naming. The approved replacement uses courtyard embers, armour shard and passage interactions in place of the old tutorial battles. |
 | B16 | First-morning dialogue appears before the first Ruins contract and the roster preparation screen. |
-| B17 | The first Ancient Ruins survey presents the entry and first-camp dialogue. This run reaches the survey objective and extracts without boss combat. |
-| B18 | The authority accepts the survey's full extraction. The receipt is saved. The campaign returns to Sanctuary and presents the merchant settlement dialogue. |
+| B17 | The first Ancient Ruins survey presents the entry and first-camp dialogue. The authority records camp in room-6, the survey objective in room-2 and full extraction through room-3. |
+| B18 | The authority accepts the survey's full extraction. The durable receipt records 24 LD and zero deaths. The campaign returns to Sanctuary and presents the merchant settlement dialogue. |
 | B19 | Lamp-Keeper dialogue and the existing Lamp-Keeper patrol occur on the next expedition, after the B18 return. |
 | B20 | The existing Ossuary dialogue appears on entry. The authority resolves Root-Mother after the patrol, then settles the expedition. |
 | B21–B22 | The next contract shows Moonwatch temple dialogue, the moon-dial landmark, the Moonwatch Beast fight and the aftermath. |
