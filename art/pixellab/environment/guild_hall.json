@@ -1,0 +1,70 @@
+{
+  "packing_tool": "tools/art/pack_guild_hall.py",
+  "masters": [
+    {
+      "path": "art/ref/environment/guild_hall/facade.png",
+      "sha256": "cd8e6a86333de606cb83147912d2d7749c82d646b3a286738db1ef05f25ad180",
+      "prompt": "A SINGLE connected transparent game environment sprite, original Luna Dust, no text. A monumental medieval gothic guild hall exterior, a civic stone assembly hall larger and more important than a house. Flat orthographic 3/4 top-down RPG projection, player looks downward about 25 degrees, front elevation faces due south, front plane parallel to image. Extremely broad horizontal composition, width about 2.5 times the height. Main feature: a very obvious recessed OPEN pitch-dark stone portal centered at x=50% on the BOTTOM edge of the footprint, opening 8\u201310% of overall width, deep entrance black, no wooden door panel. A few broad pale stone threshold blocks flush with the absolute lowest edge, no ground outside the building. Two connected broad side wings of masonry and long worn slate gambrel roofs, two heavy angular stone buttresses surrounding the entrance and visibly connected to monumental height, large gothic meeting-hall traceried windows, blank weathered teal pennants on stone, pronounced continuous foundation course. Unified, coherent silhouette, steep roof ridge, not a cluster of little houses, no signs, Latin, crosses or lettering. Weathered stylized gothic comic PIXEL ART consistent with the attached Godot sprites for scale and palette, dark warm ash gray limestone, charcoal slate roof, muted desaturated faded blue-green accents, detailed readable pixel blocks, near-black ink outlines and low saturation high-contrast faces. Material ambient only, no light beams or baked cast shadow, no emitted light, no background, no platform or scenery, no border, no mockup. Center the sprite on the wide landscape canvas, padding around all edges, fully transparent alpha outside. Single building only.",
+      "art_source": "host_image",
+      "source": "OpenAI ImageGen"
+    },
+    {
+      "path": "art/ref/environment/guild_hall/fire.png",
+      "sha256": "bb974a31f9815da6f74c505eb99fefb139ebc2d4b5378230394a5649e0ea2065",
+      "prompt": "Create a game VFX sprite atlas, strictly 2 columns and 2 rows, four isolated variants of the exact same small teal hearth flame. Transparent background including inside and between four cells, no objects, no hearth, no fuel, no grate, no backdrop, no lettering, absolutely no halos or glows baked in. This is the turquoise fire of Luna Dust in a medieval dark fantasy gothic comic pixel game, see the reference for color, scale and context only. Replace the coarse blocky placeholder visual with carefully drawn narrow angular individual tongues of flame, delicate but readable shapes suitable for a finished width about 60 pixels and height 45 pixels at 1x. Hand-placed crisp stepped pixel clusters have about four grouped tones: charcoal turquoise base, desaturated slate teal, medium muted blue-green, and a few isolated near-white cool blue-green tips. No fuzzy gradients, no single flat solid large bright area, no neon, no yellow. Direct front view, low strong base, two or three writhing tongues, slightly asymmetric peak and a few separated embers. In all cells exactly consistent height, width, baseline and visual scale; only small changes in tongues and embers so frames loop, 1 rise, 2 left-curl, 3 right-curl, 4 relax. Four equal cells each with 15% padding, flame centered at same XY in each cell, a little space at top for two embers. Sprite atlas only.",
+      "art_source": "host_image",
+      "source": "OpenAI ImageGen"
+    },
+    {
+      "path": "art/ref/environment/guild_hall/interior.png",
+      "sha256": "89477ec37d8a78e09f6dff7e43760169a23d68aaea3a68aa94e635bb4c97f692",
+      "art_source": "host_image",
+      "source": "OpenAI ImageGen",
+      "prompt": "Four separate transparent Luna Dust guild architecture modules in a 2 by 2 grid: monumental cold stone hearth with empty grate, registrar shelves and ledger, quartermaster storage and counter, and recruitment bench, noticeboard and teal banners. Gothic comic pixel art, orthographic frontage, subdued stone and oak."
+    }
+  ],
+  "outputs": {
+    "game/assets/art/environment/canto_reconstruction/world_guild_hall_facade.png": {
+      "sha256": "65fb0c094c1e73a0eae971149d7837c0c35a57232ee5921416b1d11e3dedb434",
+      "pixels": [
+        500,
+        200
+      ]
+    },
+    "game/assets/art/environment/canto_reconstruction/world_guild_hall_fire.png": {
+      "sha256": "933dd76917dde228025fac7187bf5958081bc72c99c5c107a49c21021357f872",
+      "pixels": [
+        320,
+        60
+      ]
+    },
+    "game/assets/art/environment/canto_reconstruction/world_guild_hall_hearth.png": {
+      "sha256": "19e378f43dddf2f9b8a03cfb34a306e57641d36e957f6a4535ff16967d8c3583",
+      "pixels": [
+        296,
+        225
+      ]
+    },
+    "game/assets/art/environment/canto_reconstruction/world_guild_hall_registrar.png": {
+      "sha256": "63147643724ed68f841ee4bded77caf5574c99306ff3a821c0559ee182cee64b",
+      "pixels": [
+        232,
+        148
+      ]
+    },
+    "game/assets/art/environment/canto_reconstruction/world_guild_hall_quartermaster.png": {
+      "sha256": "18c500ef57b1409c61173b3df3abd10dc4cc357c666ad32786a272d037204531",
+      "pixels": [
+        232,
+        174
+      ]
+    },
+    "game/assets/art/environment/canto_reconstruction/world_guild_hall_recruitment.png": {
+      "sha256": "9f42a5711b88134b775d5a585b256cee259f828d8f8c67aeb7df9ad53f33e234",
+      "pixels": [
+        238,
+        153
+      ]
+    }
+  }
+}

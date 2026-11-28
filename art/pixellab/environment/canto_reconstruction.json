@@ -1,0 +1,172 @@
+{
+  "format": "canto-reconstruction-art-v1",
+  "masters": [
+    {
+      "path": "art/ref/environment/canto_reconstruction/source/coast.png",
+      "sha256": "5124cf73d5b0a6b8f020adf7de4e493d6aa371288046e863bf332aa3fa0a6f55",
+      "prompt": "Production sprite source for Luna Dust, original gothic dark fantasy pixel RPG. Draw exactly four independent environment construction modules in a perfectly even 2-column by 2-row grid, reading left to right then top to bottom. Cell 1: broad dark slate coastal rock buttress, horizontal exposed stratal wall, low angular height with layered sea-eroded slate. Cell 2: stacked sea stacks on a wide basalt shelf, cone-shaped fractured crown, teal salt deposits. Cell 3: split slate escarpment with low wind-bent dark grass on top, broad horizontal side face returning into northeast corner. Cell 4: ancient seaward retaining wall with collapsed end, iron gate with thick support buttresses and open walkable doorway. Each module is a single connected structure on transparent background with generous 8% padding inside its own cell. No floor ground plane outside the component, no scene, no text or labels, no exterior cast shadow, no glow, no white, no halo, no baked directional light. 3/4 top-down medieval game projection: frontal facades shown from south, with roof tops and foreshortening, simple angle, authored for a Godot 640x360 base world. Atmospheric angular comic shape language with near-black outlines, chunky deliberately spaced pixel clusters, 3-5 values per material, grouped dark desaturated olive-grey, slate and muted cinnamon oak. Medium-scale architecture masses that can align to an environment grid. Enough midtone detail to read on dark ground with 40px tall actors. No perspective vanishing point. Maintain consistency across the sheet. Use the attached Luna Dust source as a style cue; these are NEW original modular environment components. Transparent background.",
+      "source": "OpenAI ImageGen",
+      "seed": null
+    },
+    {
+      "path": "art/ref/environment/canto_reconstruction/source/ruins.png",
+      "sha256": "c38a883e4cc216d4b9175f5810a2749063bc7d79190460257b4b2b18cd88e9fa",
+      "prompt": "Production sprite source for Luna Dust, original gothic dark fantasy pixel RPG. Draw exactly four independent environment construction modules in a perfectly even 2-column by 2-row grid, reading left to right then top to bottom. Cell 1: long ruined cloister arcade of three stone arches, collapsed far right bay, visible substantial side return, old limestone. Cell 2: damaged religious apse from above showing stone altar platform, roof absent, two flanking columns and thick semicircular masonry. Cell 3: fallen thick vault and diagonal cracked stone arches forming a wide heap of angular masonry, enough volume to block a passage. Cell 4: single tall ancient limestone pier with grounded stepped plinth, broken upper shaft and carved narrow capitals. Each module is a single connected structure on transparent background with generous 8% padding inside its own cell. No floor ground plane outside the component, no scene, no text or labels, no exterior cast shadow, no glow, no white, no halo, no baked directional light. 3/4 top-down medieval game projection: frontal facades shown from south, with roof tops and foreshortening, simple angle, authored for a Godot 640x360 base world. Atmospheric angular comic shape language with near-black outlines, chunky deliberately spaced pixel clusters, 3-5 values per material, grouped dark desaturated olive-grey, slate and muted cinnamon oak. Medium-scale architecture masses that can align to an environment grid. Enough midtone detail to read on dark ground with 40px tall actors. No perspective vanishing point. Maintain consistency across the sheet. Use the attached Luna Dust source as a style cue; these are NEW original modular environment components. Transparent background.",
+      "source": "OpenAI ImageGen",
+      "seed": null
+    },
+    {
+      "path": "art/ref/environment/canto_reconstruction/source/hill.png",
+      "sha256": "cc81af9d4802220b82044e7e5e37531dc8de1cb238ef962baa2561cb96357c74",
+      "prompt": "Production sprite source for Luna Dust, original gothic dark fantasy pixel RPG. Draw exactly four independent environment construction modules in a perfectly even 2-column by 2-row grid, reading left to right then top to bottom. Cell 1: long steep slate-grey olive mountain shelf with overgrown soil cap and staggered exposed strata, cliff wall on front south side. Cell 2: distinct smaller round hill outcrop, stratified shale and cool olive dry brush, clean irregular silhouette. Cell 3: wide retaining wall and rough timber storage lean-to with awning, crate plinth and footprint, transitional medieval trade post. Cell 4: layered wind-bent scrub and rugged small dark rocks on a pointed lobe of dirt, low profile, large clumps. Each module is a single connected structure on transparent background with generous 8% padding inside its own cell. No floor ground plane outside the component, no scene, no text or labels, no exterior cast shadow, no glow, no white, no halo, no baked directional light. 3/4 top-down medieval game projection: frontal facades shown from south, with roof tops and foreshortening, simple angle, authored for a Godot 640x360 base world. Atmospheric angular comic shape language with near-black outlines, chunky deliberately spaced pixel clusters, 3-5 values per material, grouped dark desaturated olive-grey, slate and muted cinnamon oak. Medium-scale architecture masses that can align to an environment grid. Enough midtone detail to read on dark ground with 40px tall actors. No perspective vanishing point. Maintain consistency across the sheet. Use the attached Luna Dust source as a style cue; these are NEW original modular environment components. Transparent background.",
+      "source": "OpenAI ImageGen",
+      "seed": null
+    },
+    {
+      "path": "art/ref/environment/canto_reconstruction/source/town.png",
+      "sha256": "b2979f126dd076d8e066a36440dd21d52ff378fb754e235e6ab49fc1e3aed644",
+      "prompt": "Production sprite source for Luna Dust, original gothic dark fantasy pixel RPG. Draw exactly four independent environment construction modules in a perfectly even 2-column by 2-row grid, reading left to right then top to bottom. Cell 1: connected row of three medieval poor-quarter dwellings, patched split slate roofs, footprint and side wall visibly linked, stone foundations, doors at south. Cell 2: L-shaped poor-quarter storehouse and attached timber awning, patchwork roof above generously readable wood front. Cell 3: connected pair of medieval low sheds around an open small work yard, worn slate roofs and forecourt stone edges. Cell 4: tall modest chapel with narrow gable connected to attached short stone retaining wall, humble Sanctuary architecture. Each module is a single connected structure on transparent background with generous 8% padding inside its own cell. No floor ground plane outside the component, no scene, no text or labels, no exterior cast shadow, no glow, no white, no halo, no baked directional light. 3/4 top-down medieval game projection: frontal facades shown from south, with roof tops and foreshortening, simple angle, authored for a Godot 640x360 base world. Atmospheric angular comic shape language with near-black outlines, chunky deliberately spaced pixel clusters, 3-5 values per material, grouped dark desaturated olive-grey, slate and muted cinnamon oak. Medium-scale architecture masses that can align to an environment grid. Enough midtone detail to read on dark ground with 40px tall actors. No perspective vanishing point. Maintain consistency across the sheet. Use the attached Luna Dust source as a style cue; these are NEW original modular environment components. Transparent background.",
+      "source": "OpenAI ImageGen",
+      "seed": null
+    },
+    {
+      "path": "art/ref/environment/canto_reconstruction/source/guild.png",
+      "sha256": "06b7e0c354bfda94708a038c198317114d3cb28003615c4f5d261ee8cf3c86d6",
+      "prompt": "Production sprite source for Luna Dust, original gothic dark fantasy pixel RPG. Draw exactly four independent environment construction modules in a perfectly even 2-column by 2-row grid, reading left to right then top to bottom. Cell 1: long interior oak and masonry partition with side return, posts and exposed beam, open ends, holds no opaque roof. Cell 2: corner of a medieval guild supply bay, connected shelf, planked cupboard and integrated timber framework, visible floor plinth. Cell 3: stone hearth built into a thick wall with two battered carved supports, broad hood and narrow empty firebox, no flame. Cell 4: communal work bench made of aged oak connected to a low shelving partition, parchment, one stool and low cloth. Each module is a single connected structure on transparent background with generous 8% padding inside its own cell. No floor ground plane outside the component, no scene, no text or labels, no exterior cast shadow, no glow, no white, no halo, no baked directional light. 3/4 top-down medieval game projection: frontal facades shown from south, with roof tops and foreshortening, simple angle, authored for a Godot 640x360 base world. Atmospheric angular comic shape language with near-black outlines, chunky deliberately spaced pixel clusters, 3-5 values per material, grouped dark desaturated olive-grey, slate and muted cinnamon oak. Medium-scale architecture masses that can align to an environment grid. Enough midtone detail to read on dark ground with 40px tall actors. No perspective vanishing point. Maintain consistency across the sheet. Use the attached Luna Dust source as a style cue; these are NEW original modular environment components. Transparent background.",
+      "source": "OpenAI ImageGen",
+      "seed": null
+    },
+    {
+      "path": "art/ref/environment/canto_reconstruction/source/expedition.png",
+      "sha256": "39f6e7fc38a8d6a63545dd1bd8f2832c3f5409354b1cbdd60274adaafbc322aa",
+      "prompt": "Production sprite source for Luna Dust, original gothic dark fantasy pixel RPG. Draw exactly four independent environment construction modules in a perfectly even 2-column by 2-row grid, reading left to right then top to bottom. Cell 1: wide exposed wet slate cave escarpment with deeply eroded layers, dripping rocks only no falling droplets outside the form. Cell 2: massive broken ancient Ruins column pair over attached foundations, with weathered chiselled masonry and exposed arches. Cell 3: several heavy dark roots invading a mortared stone plinth with scattered bones and collapsed rock, no bodies. Cell 4: salvaged mining-iron winch on a low rugged rock plinth beside a pile of shells and weathered wreck timbers, no crystal glow. Each module is a single connected structure on transparent background with generous 8% padding inside its own cell. No floor ground plane outside the component, no scene, no text or labels, no exterior cast shadow, no glow, no white, no halo, no baked directional light. 3/4 top-down medieval game projection: frontal facades shown from south, with roof tops and foreshortening, simple angle, authored for a Godot 640x360 base world. Atmospheric angular comic shape language with near-black outlines, chunky deliberately spaced pixel clusters, 3-5 values per material, grouped dark desaturated olive-grey, slate and muted cinnamon oak. Medium-scale architecture masses that can align to an environment grid. Enough midtone detail to read on dark ground with 40px tall actors. No perspective vanishing point. Maintain consistency across the sheet. Use the attached Luna Dust source as a style cue; these are NEW original modular environment components. Transparent background.",
+      "source": "OpenAI ImageGen",
+      "seed": null
+    },
+    {
+      "path": "art/ref/environment/canto_reconstruction/source/arenas.png",
+      "sha256": "e65709374c6bab9c5f310360b7bbd08f6c5e29c1f3ee7f853ddc143d9280f5e5",
+      "prompt": "Create one transparent exact 2-column by 2-row source atlas for Luna Dust original dark fantasy pixel-art tactical combat environment, each of four unrelated stage decoration components in its own cell occupying 70% width/height of that cell and all pixels clear of cell borders. Follow the four supplied Godot screenshots only for art direction, do not include characters, interface, floor, rooms or any of the screenshot composition. Flat side-view 2D orthographic with small top faces on components that stand on the floor. Each component has thick near-black contour, 3-5 hard color values per material, deliberate crisp broad pixel clusters, angular etched gothic mass, charcoal/gray olive stone, weathered brown iron, restrained desaturated accents. Top left: low wide ossuary root bed, massive diagonal root trunks pinning pale fragments of old bones and two narrow vertical niches atop shattered masonry, arc of rooted fingers at outer tips, deep muted purple at core, almost twice as wide as tall, not a creature or tree. Top right: thick round compact oculus shutter mechanism sculpted with an offset crenellated iron grille and three heavy chain links visible set inside a weathered limestone housing from the front, tattered cold teal patina, broad compact circle, dark open center, no magical glow. Bottom left: rectangular tide gauge stone pylon with four chiseled horizontal recessed channels on front, two stone feet, and an embedded rounded sluice cap with weathered hinges, tide marks in old teal iron, chunky stone can read at seventy pixels tall, no letters or tick labels. Bottom right: low, wide group of wreck iron, a broken steel mooring spade, torn ribs of waterlogged wood, weathered mussel shells, and a small dull slate-blue rune-free shard in a bare split stone cavity, all one connected pile. No background, no separate rocks outside clusters, transparent alpha, no particles, rays, cast shadows, pseudo transparency, gradients, blurs, text or numbers. Do not illustrate a page, output only four objects with clear empty spacing.",
+      "source": "OpenAI ImageGen",
+      "packing_tool": "tools/art/pack_canto_arena.py"
+    }
+  ],
+  "materials": {
+    "game/assets/art/environment/canto_reconstruction/world_cliff_floor.png": {
+      "source_commit": "89d8cf4befc96074ef28209fb45cac7cb7bf0c80",
+      "source_path": "game/assets/art/environment/generated/cliff_floor.png",
+      "sha256": "5c1e8e1c8b86131a01e6d668cb3d85960fbd260aa80096598329f6a1bdf889c5"
+    },
+    "game/assets/art/environment/canto_reconstruction/world_cliff_path.png": {
+      "source_commit": "89d8cf4befc96074ef28209fb45cac7cb7bf0c80",
+      "source_path": "game/assets/art/environment/generated/cliff_path.png",
+      "sha256": "3d847a3e54885be4a66e725bde6de80f57f4cd2530e730a2f4b41b9830a8dd82"
+    },
+    "game/assets/art/environment/canto_reconstruction/world_cliff_wall.png": {
+      "source_commit": "89d8cf4befc96074ef28209fb45cac7cb7bf0c80",
+      "source_path": "game/assets/art/environment/generated/cliff_wall.png",
+      "sha256": "909412f3f29870c144bbe5db5c03aee09169965cf9974a669f3332cb388b328a"
+    },
+    "game/assets/art/environment/canto_reconstruction/world_ruins_floor.png": {
+      "source_commit": "89d8cf4befc96074ef28209fb45cac7cb7bf0c80",
+      "source_path": "game/assets/art/environment/generated/ruins_floor.png",
+      "sha256": "f6289363ba8fcee02bce19ad49a9d8a1dea70b21a4d2fc26d9b970c630c69f37"
+    },
+    "game/assets/art/environment/canto_reconstruction/world_ruins_path.png": {
+      "source_commit": "89d8cf4befc96074ef28209fb45cac7cb7bf0c80",
+      "source_path": "game/assets/art/environment/generated/ruins_path.png",
+      "sha256": "58951fa39cd4ad0e40229c2c07123b2e123620f8f2363d5b177085d606e2ff06"
+    },
+    "game/assets/art/environment/canto_reconstruction/world_ruins_wall.png": {
+      "source_commit": "89d8cf4befc96074ef28209fb45cac7cb7bf0c80",
+      "source_path": "game/assets/art/environment/generated/ruins_wall.png",
+      "sha256": "6ae4c3d77938e39de2a83eb0e9f05841bc2c52b1c631ccaeec355e6d03c98334"
+    },
+    "game/assets/art/environment/canto_reconstruction/world_sanctuary_floor.png": {
+      "source_commit": "89d8cf4befc96074ef28209fb45cac7cb7bf0c80",
+      "source_path": "game/assets/art/environment/generated/sanctuary_floor.png",
+      "sha256": "59427d8c78357d2199b90e84d11c042e5866e4c623c27fe2b8a29a0b479ef1f5"
+    },
+    "game/assets/art/environment/canto_reconstruction/world_sanctuary_path.png": {
+      "source_commit": "89d8cf4befc96074ef28209fb45cac7cb7bf0c80",
+      "source_path": "game/assets/art/environment/generated/sanctuary_path.png",
+      "sha256": "5148ac9dce2b83bdc2b64d9120fe3804847677a571058ecf9db06425fffc3fce"
+    },
+    "game/assets/art/environment/canto_reconstruction/world_sanctuary_wall.png": {
+      "source_commit": "89d8cf4befc96074ef28209fb45cac7cb7bf0c80",
+      "source_path": "game/assets/art/environment/generated/sanctuary_wall.png",
+      "sha256": "027416ecf5b239d3f4e02d939afbf764a04cf03e3aacbabda64bee0ccdfa287a"
+    },
+    "game/assets/art/environment/canto_reconstruction/world_tidecaves_floor.png": {
+      "source_commit": "89d8cf4befc96074ef28209fb45cac7cb7bf0c80",
+      "source_path": "game/assets/art/environment/generated/tidecaves_floor.png",
+      "sha256": "7a3589d2ae4d85a92c7e07a5638ecc6af05d4c91c04918c028f2f44ee917bb05"
+    },
+    "game/assets/art/environment/canto_reconstruction/world_tidecaves_path.png": {
+      "source_commit": "89d8cf4befc96074ef28209fb45cac7cb7bf0c80",
+      "source_path": "game/assets/art/environment/generated/tidecaves_path.png",
+      "sha256": "8d53e0f871670384957c1c17cfa731340897ecee2300c2832af6dc97e84eea0a"
+    },
+    "game/assets/art/environment/canto_reconstruction/world_tidecaves_wall.png": {
+      "source_commit": "89d8cf4befc96074ef28209fb45cac7cb7bf0c80",
+      "source_path": "game/assets/art/environment/generated/tidecaves_wall.png",
+      "sha256": "6fb881aef4691aa7746c12f51c8eb1b96d671d19de87ab65d5a4e345aa0d954b"
+    }
+  },
+  "parameters": {
+    "grid": [
+      2,
+      2
+    ],
+    "native_max": [
+      248,
+      224
+    ],
+    "palette_limit": 24,
+    "alpha_threshold": 128,
+    "guild_alpha_threshold": 224,
+    "resampling": "Lanczos before binary alpha and palette lookup"
+  },
+  "outputs": {
+    "game/assets/art/environment/canto_reconstruction/world_coast_1.png": "7dde1023724e237a24f274bc476c759131f7f75048d67a569d8ace3f83d03eed",
+    "game/assets/art/environment/canto_reconstruction/world_coast_2.png": "d5d256e781d1fe7840fa67920fb4fa5fb102a718405e97b89a67e80b4c2547ee",
+    "game/assets/art/environment/canto_reconstruction/world_coast_3.png": "842a19a29d687df499a5be9d89c48307b71c86d914652e4c91a985d7c7011fb9",
+    "game/assets/art/environment/canto_reconstruction/world_coast_4.png": "926ca29176d604e19240cd8ba557cb90b9f0e7cc885c0df34c0b29ae9f84711e",
+    "game/assets/art/environment/canto_reconstruction/world_ruins_1.png": "0016d501f736f0f623a98dbc2e9f042ad970d347ee2aa7fca3cccd89f6b7f44c",
+    "game/assets/art/environment/canto_reconstruction/world_ruins_2.png": "44613a83cf1cc76f5eda60e09b243519c96f3f4a5efc7f6539a0abc1fe954b05",
+    "game/assets/art/environment/canto_reconstruction/world_ruins_3.png": "4457c1e4e9016f1d6845b3d050f5ab347d318ad84129dcbac1d5b36003adbddf",
+    "game/assets/art/environment/canto_reconstruction/world_ruins_4.png": "10f05821e953b0f1d396d4b93f748b68880b4ae70bc881023c72e00817062764",
+    "game/assets/art/environment/canto_reconstruction/world_hill_1.png": "b9fec6724860db62b34b4c6b1283d4f81d78a775c9ed49c36093de11225cc83e",
+    "game/assets/art/environment/canto_reconstruction/world_hill_2.png": "1dff33e8893229de51d4de28eeaa86390316cc181623ab473b89cde2491c4709",
+    "game/assets/art/environment/canto_reconstruction/world_hill_3.png": "fa83fae7b75fd36f775bbba0c25b0754f6ac89d9e7e27a06164828aa87755a6c",
+    "game/assets/art/environment/canto_reconstruction/world_hill_4.png": "a08446d2ab7429f312a2ec96d593784a81800139a9937f07eaa847503d6e57f1",
+    "game/assets/art/environment/canto_reconstruction/world_town_1.png": "d8d78c67598583cea8dd5f32a26ff61d67e6d40b7fbed7b40b9326bc0aadca5d",
+    "game/assets/art/environment/canto_reconstruction/world_town_2.png": "7325c3bb95bf543d38527fdec29b25294280a410d777b35cb1e232f917ad8978",
+    "game/assets/art/environment/canto_reconstruction/world_town_3.png": "e855b56e7152d42d8f435546749b52ae8f74ac96b5c1d25edef6ce32f8ee91ef",
+    "game/assets/art/environment/canto_reconstruction/world_town_4.png": "8249723baadb46bcdbdb8aecd81c2d7e62da8ae4136daa532e0775358986089a",
+    "game/assets/art/environment/canto_reconstruction/world_guild_1.png": "080c2e7415bd0c723e33f4c7f21e2fa36f1e7df5ad12b032ccbfac744853381d",
+    "game/assets/art/environment/canto_reconstruction/world_guild_2.png": "ab728f5e676c927bb16edf715a4d17af93f63df17ae3c9342e66762d72f98016",
+    "game/assets/art/environment/canto_reconstruction/world_guild_3.png": "cf033c94ce86a0f8334bcd5fb3ada451279a982b86242d31691bed6c3d1d004a",
+    "game/assets/art/environment/canto_reconstruction/world_guild_4.png": "6db99214805bf29e51e09f28b47e65a55306be291884c0f25fab15b2ca487152",
+    "game/assets/art/environment/canto_reconstruction/world_expedition_1.png": "9b7afd62b89e5d3e6d5ce9658edabde371a726861e1da363c3fbaa6b649f665d",
+    "game/assets/art/environment/canto_reconstruction/world_expedition_2.png": "97115541050ab8882edaa56a64b43c113545d0714d3185069766d4e0241b1816",
+    "game/assets/art/environment/canto_reconstruction/world_expedition_3.png": "431ca0628f72e25ac7c88e6ea38cd54af9d8e581f5e638187a1a1ae77c38ef10",
+    "game/assets/art/environment/canto_reconstruction/world_expedition_4.png": "5a140fc0b2333f93085881d3efef27e0d688bc89c43e9dc35201ff5122be54bd",
+    "game/assets/art/environment/canto_reconstruction/world_cliff_floor.png": "5c1e8e1c8b86131a01e6d668cb3d85960fbd260aa80096598329f6a1bdf889c5",
+    "game/assets/art/environment/canto_reconstruction/world_cliff_path.png": "3d847a3e54885be4a66e725bde6de80f57f4cd2530e730a2f4b41b9830a8dd82",
+    "game/assets/art/environment/canto_reconstruction/world_cliff_wall.png": "909412f3f29870c144bbe5db5c03aee09169965cf9974a669f3332cb388b328a",
+    "game/assets/art/environment/canto_reconstruction/world_ruins_floor.png": "f6289363ba8fcee02bce19ad49a9d8a1dea70b21a4d2fc26d9b970c630c69f37",
+    "game/assets/art/environment/canto_reconstruction/world_ruins_path.png": "58951fa39cd4ad0e40229c2c07123b2e123620f8f2363d5b177085d606e2ff06",
+    "game/assets/art/environment/canto_reconstruction/world_ruins_wall.png": "6ae4c3d77938e39de2a83eb0e9f05841bc2c52b1c631ccaeec355e6d03c98334",
+    "game/assets/art/environment/canto_reconstruction/world_sanctuary_floor.png": "59427d8c78357d2199b90e84d11c042e5866e4c623c27fe2b8a29a0b479ef1f5",
+    "game/assets/art/environment/canto_reconstruction/world_sanctuary_path.png": "5148ac9dce2b83bdc2b64d9120fe3804847677a571058ecf9db06425fffc3fce",
+    "game/assets/art/environment/canto_reconstruction/world_sanctuary_wall.png": "027416ecf5b239d3f4e02d939afbf764a04cf03e3aacbabda64bee0ccdfa287a",
+    "game/assets/art/environment/canto_reconstruction/world_tidecaves_floor.png": "7a3589d2ae4d85a92c7e07a5638ecc6af05d4c91c04918c028f2f44ee917bb05",
+    "game/assets/art/environment/canto_reconstruction/world_tidecaves_path.png": "8d53e0f871670384957c1c17cfa731340897ecee2300c2832af6dc97e84eea0a",
+    "game/assets/art/environment/canto_reconstruction/world_tidecaves_wall.png": "6fb881aef4691aa7746c12f51c8eb1b96d671d19de87ab65d5a4e345aa0d954b",
+    "game/assets/art/environment/canto_reconstruction/arena_oculus.png": "3f78852d12614edfac77a5bf2cd17d606cf097e8c0ed51a85f7476f048532c57",
+    "game/assets/art/environment/canto_reconstruction/arena_root_bed.png": "2ec76b15371deb2d85ebc2460b52c01feaf298302bcb77d5fc1eff68917a2f5f",
+    "game/assets/art/environment/canto_reconstruction/arena_tide_gauge.png": "ae43051248710ee889fd07e24b8713a45d4258969721fb87b6cec1144b45b5e0",
+    "game/assets/art/environment/canto_reconstruction/arena_wreck_iron.png": "2fe087ac704c0787ee54e225de16ffba9fda6003051f7f11db8265139c3c13f2"
+  }
+}

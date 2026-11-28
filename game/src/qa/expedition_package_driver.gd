@@ -35,7 +35,7 @@ func run(controller: Node, fixture_path: String) -> void:
 		return
 	_record = str(test.get("record", ""))
 	if CANTO_STAGES.has(test.get("boss")):
-		await _canto_boss(test["boss"], test.get("world_review", false))
+		await _canto_boss(test["boss"], int(test.get("layout_version", 3 if test.get("world_review", false) else 1)))
 		return
 	if test.get("ending") not in ["full_extraction", "desperate_retreat"]:
 		_fail("Invalid packaged expedition ending")
@@ -88,16 +88,21 @@ func run(controller: Node, fixture_path: String) -> void:
 	_fail("Expedition did not end in 180 commands")
 
 
-func _canto_boss(boss: String, world_review: bool) -> void:
+func _canto_boss(boss: String, layout_version: int) -> void:
 	var sanctuary := _controller.get_node("UI/SanctuaryScreen") as SanctuaryScreen
 	if not sanctuary.select_route(boss):
 		_fail("The live Sanctuary does not offer " + boss)
 		return
 	if not _embark_ids(FOUNDERS) or not await _advanced(1):
 		return
-	var approach := ["room-5", "room-6", "room-1"] if world_review else ["room-1"]
-	if world_review:
+	var approach := ["room-1"]
+	if layout_version == 4:
+		approach = ["room-5", "room-10", "room-6", "room-11", "room-1"]
+	elif layout_version == 3:
+		approach = ["room-5", "room-6", "room-1"]
+	if layout_version > 1:
 		await _capture("approach")
+	var steps := 0
 	for room_id: String in approach:
 		var direction := _direction_to(_view(), room_id)
 		if _view().get("type") != "exploration" or direction.is_empty():
@@ -112,6 +117,16 @@ func _canto_boss(boss: String, world_review: bool) -> void:
 		_room._check_door()
 		if not await _advanced(next):
 			return
+		steps += 1
+		if room_id == "room-5" and layout_version == 4:
+			var landmark := _room._tidal_pool.get_node_or_null("RegionalLandmark")
+			if landmark == null or not _view()["expedition"]["actions"].has("interact"):
+				_fail("The live seed did not show the approach clue")
+				return
+			await _capture("landmark")
+			if not await _send("interact"):
+				return
+			steps += 1
 	var stage: String = CANTO_STAGES[boss][0]
 	var tell: String = CANTO_STAGES[boss][1]
 	var data: Dictionary = _view().get("expedition", {})
@@ -135,7 +150,7 @@ func _canto_boss(boss: String, world_review: bool) -> void:
 		return
 	_room.player.position = _room._foe.position - Vector2(10, 0)
 	_room._update_foe(0.016)
-	if not await _advanced(approach.size() + 2):
+	if not await _advanced(steps + 2):
 		return
 	var arena := _controller.get_node("Arena") as RankedArena
 	var backdrop := arena.get_node_or_null(stage)
@@ -143,7 +158,9 @@ func _canto_boss(boss: String, world_review: bool) -> void:
 	var actor_id := "foe_" + boss
 	var actor := units.get(actor_id) as AnimatedSprite2D
 	var knight := units.get("knight_1") as AnimatedSprite2D
-	if _view().get("type") != "combat" or not _combat.visible or backdrop == null or backdrop.get_child_count() != 4 \
+	var environment: Node2D = arena._boss_environment
+	if _view().get("type") != "combat" or not _combat.visible or backdrop == null or environment == null \
+		or not RuinsArt.COMBAT_LAYERS.all(func(layer: String) -> bool: return backdrop.has_node(layer)) \
 		or actor == null or knight == null or actor.sprite_frames != PlaceholderArt.enemy_frames(boss, true):
 		_fail("The actual combat view did not load the approved boss and arena")
 		return
@@ -172,13 +189,49 @@ func _canto_boss(boss: String, world_review: bool) -> void:
 		if not _controller.get("last_events").any(func(event: Dictionary) -> bool:
 			return event.get("type") == "action_resolved" and event.get("skill_id") == tell and event.get("actor_id") == actor_id):
 			continue
-		if _phase_frames.size() != 6 or actor.animation != &"idle_phase_2":
+		if _phase_frames.size() != 6 or actor.animation != &"idle_phase_2" or not environment.phase_two:
 			_fail("Phase tell arrived, but its six keys and phase-two idle did not play: " + str(_phase_frames))
+			return
+		await _capture("phase-stage")
+		if layout_version == 4 and not await _canto_finish(actor_id):
 			return
 		print("CANTO BOSS PASS ", boss, " map=1.25x arena=", stage, " combat=2x phase_frames=", _phase_frames.size())
 		get_tree().quit()
 		return
 	_fail("The live " + boss + " fight ended or timed out before its phase tell")
+
+
+func _canto_finish(boss_id: String) -> bool:
+	for turn in range(90):
+		if _view().get("type") != "combat":
+			break
+		if not await _canto_turn(boss_id):
+			return false
+	if _view().get("type") != "exploration" or _view()["room_id"] != "room-1" or _room._foe.visible:
+		_fail("The fight must return to the cleared boss room")
+		return false
+	var plate: Node2D = _room._authored_maps.get(_room._painted_id)
+	var cue := plate.get_node_or_null("BossRoomCue") as PointLight2D if plate != null else null
+	if cue == null or not is_equal_approx(cue.energy, 0.13):
+		_fail("The cleared room did not restore its aftermath lighting")
+		return false
+	await _capture("aftermath")
+	for action: String in ["interact", "extract"]:
+		var next_id := "room-2" if action == "interact" else "room-3"
+		var direction := _direction_to(_view(), next_id)
+		if direction.is_empty() or not _room._can_walk(_room._door_position(direction)):
+			_fail("No walkable path to " + next_id)
+			return false
+		var wanted := _revision() + 1
+		_room.player.position = _room._door_position(direction)
+		_room._check_door()
+		if not await _advanced(wanted) or not await _send(action):
+			return false
+	if _view().get("ending") != "full_extraction":
+		_fail("The boss route did not secure the objective and full extraction")
+		return false
+	await _capture("extraction")
+	return not _failed
 
 
 func _canto_turn(boss_id: String) -> bool:

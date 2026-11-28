@@ -30,9 +30,9 @@
   "#######.................;..+",
   "######...................###",
   "######...................###",
-  "####...........###......####",
-  "######.....#################",
-  "######.....#################",
+  "####............##......####",
+  "######..........############",
+  "######..........############",
   "############################"
  ],
  "exits": {
@@ -153,6 +153,19 @@
     9,
     6
    ]
+  },
+  {
+   "id": "canto1:z3_trade_yard",
+   "rect": [
+    12,
+    9,
+    6,
+    3
+   ]
+  },
+  {
+   "id": "canto1:z3_caravan_holding",
+   "rect": [10, 13, 6, 6]
   }
  ],
  "decor": [
@@ -214,5 +227,28 @@
    4,
    2
   ]
- ]
+ ],
+ "reconstruction": {
+  "optional_ends": [[14, 18]],
+  "ambient": "#c0b49b",
+  "floor": "world_cliff_floor",
+  "path": "world_sanctuary_floor",
+  "surfaces": [
+   {"name": "UsedTradeRoad", "material": "world_cliff_path", "contour": [[0, 189], [180, 180], [338, 221], [484, 276], [638, 314], [782, 377], [896, 402], [896, 433], [767, 410], [635, 352], [477, 321], [327, 262], [165, 225], [0, 221]], "feather": 10},
+   {"name": "MarketHardstand", "material": "world_sanctuary_floor", "contour": [[366, 217], [532, 215], [608, 306], [536, 368], [377, 346], [334, 291]], "feather": 12}
+  ],
+  "ridges": [
+   {"name": "MarketRetainingTerrace", "crest": [[230, 134], [364, 137], [469, 154], [527, 149], [652, 172]], "drop": 21, "material": "world_cliff_wall", "foot": "damp_rock"}
+  ],
+  "structures": [
+   {"name": "CaravanShelter", "art": "world_hill_3", "at": [479, 261], "width": 247, "footprint": [368, 238, 112, 12]},
+   {"name": "TiedGoodsWall", "art": "world_hill_1", "at": [638, 232], "width": 200},
+   {"name": "MerchantYardBoundary", "art": "world_hill_2", "at": [248, 387], "width": 125},
+   {"name": "RidgeBelowRoad", "art": "world_hill_4", "at": [527, 501], "width": 158}
+  ],
+  "lights": [
+   {"at": [456, 287], "kind": "lamp", "diameter": 199, "energy": 0.72},
+   {"at": [692, 369], "kind": "lamp", "diameter": 160, "energy": 0.44}
+  ]
+ }
 }

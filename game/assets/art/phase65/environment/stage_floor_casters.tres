@@ -1,0 +1,13 @@
+[gd_resource type="Resource" format=3]
+
+[resource]
+metadata/stages = {
+"ruins_hall": [Rect2(219, 178, 33, 4), Rect2(398, 178, 25, 4)],
+"ruins_corridor": [Rect2(323, 178, 27, 4), Rect2(416, 178, 83, 4)],
+"ruins_shrine": [Rect2(198, 178, 38, 4), Rect2(270, 178, 95, 4), Rect2(417, 178, 44, 4)],
+"prologue_ruin": [Rect2(24, 178, 47, 4), Rect2(266, 178, 45, 4)],
+"boss_ossuary_well": [Rect2(218, 178, 27, 4), Rect2(259, 178, 114, 4), Rect2(393, 178, 41, 4)],
+"boss_moonwatch": [Rect2(265, 178, 107, 4), Rect2(425, 178, 29, 4)],
+"boss_tide_matriarch": [Rect2(34, 178, 67, 4), Rect2(525, 178, 87, 4)],
+"boss_tidewarden_grotto": [Rect2(30, 178, 74, 4), Rect2(480, 178, 114, 4)]
+}

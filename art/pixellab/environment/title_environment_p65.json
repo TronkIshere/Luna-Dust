@@ -1,0 +1,51 @@
+{
+  "batch": "title_environment_p65",
+  "art_source": "host_image",
+  "generator": "OpenAI ImageGen",
+  "seed": null,
+  "seed_note": "ImageGen does not expose its generation seed. The source PNG is preserved for reproducible packing.",
+  "packing_tool": "tools/art/build_environment_330.py",
+  "packing": {
+    "size": [
+      1280,
+      720
+    ],
+    "palette_limit": 32,
+    "horizon": 440,
+    "sea_frames": 4,
+    "sea_fps": 4,
+    "aeloria_position": [
+      439,
+      167
+    ]
+  },
+  "inputs": [
+    {
+      "path": "art/ref/environment/phase65-330/source/title_atmosphere.png",
+      "sha256": "7d46f411b2c6f7a8e0aa9f492c6ef6025a95aabd77586e73f37bc41fcba41e72",
+      "size": [
+        1672,
+        941
+      ],
+      "transparent_background": false,
+      "prompt": "Original Luna Dust grimdark medieval gothic-comic pixel artwork. Dense but controlled pixel clusters, clean angular stone forms, thick shadow planes, desaturated cool charcoal and sea-olive material ramps. Neutral diffuse form shading. The game adds directional light, shadows, glow and tint at runtime. No borrowed characters or art, figures, monsters, lettering, logos, UI, borders. 16:9 side-view landscape plate of only the ancient black open sea and dark overcast ash sky at distant dusk. Match the reference arrangement: a straight maritime horizon at 61 percent of image height and quiet negative space in the left half behind a title menu. Sky piled low with layered sweeping gouache-style pixel clouds, muted blue slate and charcoal. Ocean rendered in horizontally aligned stone-teal waves, thin breaking wave tips and a restrained teal streak of dust at the waterline. No coast, no island, no city, no rocks, no moon or shards, no people. These objects will be separate layers. Clear dark sky, exact horizontal horizon, subtle low light. Premium ancient dark fantasy pixel art at native 1280x720."
+    },
+    {
+      "path": "art/ref/environment/phase65-330/source/title_cutouts.png",
+      "sha256": "e36767c49e321f90200f4cab64ebab62a6f6751a1c8b661ac67f4632c41a6ba8",
+      "size": [
+        1024,
+        1536
+      ],
+      "transparent_background": true,
+      "prompt": "Original Luna Dust grimdark medieval gothic-comic pixel artwork. Dense but controlled pixel clusters, clean angular stone forms, thick shadow planes, desaturated cool charcoal and sea-olive material ramps. Neutral diffuse form shading. The game adds directional light, shadows, glow and tint at runtime. No borrowed characters or art, figures, monsters, lettering, logos, UI, borders. Create THREE separate ornamental landscape cutouts each in its own evenly sized horizontal row, one column and three rows, transparent background with large empty separation. Top row: a partially shattered crescent moon, numerous dark cold celadon jagged broad fragments leaving the strong curve of a broken moon, fine hard sharp organic edges. Middle row: a distant vast floating city named Aeloria, medieval stone cathedral spires and layered dark slaty buildings carved high atop a wedge of suspended ancient rock, dim teal accents. Bottom row: an angular coastal rock headland wedge that cuts downward steeply from right to left with worked stone strata, one tiny original Awakened human from reference standing in longing on the top plane looking left over the sea with no drop shadow. Treat every row as its own unconnected transparent layer. No other sea or clouds. Keep whole silhouettes visible with clean empty margins, avoid any line between regions. Shapes face the same sides as the first reference."
+    }
+  ],
+  "outputs": {
+    "game/assets/art/frontend/title/sky.png": "c5a3e043045bb37fdd9135c9ba2f811862122373a01722b77d1e7c3b6fc28bb4",
+    "game/assets/art/frontend/title/shards.png": "c3388ed08b3c30f6389e50b8cb752f61a9ff634bcd6badcf64dff1d36c86fb9e",
+    "game/assets/art/frontend/title/aeloria.png": "9b7841c606d5b2f5385d0f78b2db7626e990ab717f776f75f9b23caa3f2dc4bb",
+    "game/assets/art/frontend/title/cliff.png": "bf173e95ec2bdca94b115b1f028a34031d13ae153a12452510e38a18f4d0e51f",
+    "game/assets/art/frontend/title/sea.png": "96a1e781b9fb3b086664b209719345ebcf70b850408071d17c49cefb743d2d08"
+  }
+}

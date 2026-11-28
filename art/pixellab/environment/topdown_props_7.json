@@ -1,0 +1,35 @@
+{
+  "master": "props_7",
+  "art_source": "host_image",
+  "generator": "OpenAI ImageGen",
+  "seed": null,
+  "seed_note": "The host does not expose the generation seed. The archived input PNG and checksum pin the packing source.",
+  "input": "art/ref/environment/phase65-330/topdown/source/props_7.png",
+  "sha256": "f86862f7ec3fba5c0ca30f05bbc2e0d2223f3b17c652278e5082058841a5c5f7",
+  "prompt": "Generate a premium dark fantasy pixel art environmental prop sheet over fully transparent alpha. Output exactly 6 rows and exactly 3 columns, one distinct object kind per row and one damage state per column. Follow the attached reference layout point for point. Row 1 crystal cluster; Row 2 tangled mound of long roots; Row 3 shallow round stone basin with dark teal water; Row 4 trapdoor; Row 5 urn; Row 6 well. In EVERY ROW, first cell shows the intact complete object, second cell the same design with visibly chipped, cracked, frayed or dented materials, third cell the remains collapsed and distinctly broken. Broken state stays in roughly the same place, with visible remnants. One independent sprite entirely inside each cell with generous blank gutters, no crossing between cells. Same material and camera in each state, aligned bottom-center in each cell. Art direction is top-down 3/4 medieval gothic comic pixel art, dark slate olive limestone, aged dark oak, tarnished iron, parchment and muddy desaturated cloth. Readable silhouettes at 32px based on strong dark near-black ink outlines, angular volumes, 3\u20134 stepped pixel-cluster values per material, enough mids to read in game with a dark floor. No lettering, no text, no grid lines, no backplate, no empty cells, no ground plane or support block, no cast shadow or glow. Base form shading only; the game supplies lighting. Make every item distinct and recognizable without relying on saturated highlights.",
+  "size": [
+    887,
+    1774
+  ],
+  "transparent_background": true,
+  "packing_tool": "tools/art/build_topdown_330.py",
+  "outputs": {
+    "game/assets/art/environment/props/crystal_cluster.png": "d5774762767fbd74e7a16700e6159d79b37a00a9b0dbcc048c6aed2bd1436bbe",
+    "game/assets/art/environment/props/root_bed.png": "b8a09cc288ed02cd7de2af42397fc48dfcfd7013948f5f5f53f827f3509432c6",
+    "game/assets/art/environment/props/tide_pool.png": "39dbe5e482369f3f17522d60ea303d8f09f40dc16e0a74ac0c808060926bc7c2",
+    "game/assets/art/environment/props/trapdoor.png": "63bb09b765ef03755c894ff4ab9b764f2714d39d365f979983370950fca6e19e",
+    "game/assets/art/environment/props/urn.png": "c82f610a4d3e64fb5634c01758125605cff177fce6ca70b068cd38ca80e17386",
+    "game/assets/art/environment/props/well.png": "cf151dbb8364afa0735c3b91d924e96140c7d65816391a3c62ecfa446ad22820"
+  },
+  "batch": "topdown_props_7",
+  "packing": {
+    "states": [
+      "intact",
+      "damaged",
+      "broken"
+    ],
+    "cell_source": "art/assets.json",
+    "outline": "#060707",
+    "palette_limit": 16
+  }
+}

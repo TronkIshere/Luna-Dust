@@ -1,0 +1,80 @@
+{
+  "batch": "stage_tidecaves_p65",
+  "art_source": "host_image",
+  "generator": "OpenAI ImageGen",
+  "seed": null,
+  "seed_note": "ImageGen does not expose its generation seed. The source PNG is preserved for reproducible packing.",
+  "packing_tool": "tools/art/build_environment_330.py",
+  "packing": {
+    "size": [
+      640,
+      272
+    ],
+    "palette_limit": 24,
+    "floor_seam": 146,
+    "source_seams": [
+      0.601,
+      0.65,
+      0.584
+    ]
+  },
+  "inputs": [
+    {
+      "path": "art/ref/environment/phase65-330/source/stage_tunnel.png",
+      "sha256": "23b008b6d056f99a40f1603a1b513fdf1c59ea6efaf50b25eaf0b3506ee7eb37",
+      "size": [
+        1921,
+        819
+      ],
+      "transparent_background": false,
+      "prompt": "Original Luna Dust grimdark medieval gothic-comic pixel artwork. Dense but controlled pixel clusters, clean angular stone forms, thick shadow planes, desaturated cool charcoal and sea-olive material ramps. Neutral diffuse form shading. The game adds directional light, shadows, glow and tint at runtime. No borrowed characters or art, figures, monsters, lettering, logos, UI, borders. Design a wide 2.35:1 panoramic side-view turn-based RPG arena. A low ancient passage cut through slate, twisted dark stalactites framing the ceiling, distant narrow sea opening offset to the left, three strata of receding rock and an abandoned cracked arch wedged in the tunnel. Basalt and brine gray. A clear uninterrupted stone fighting platform extends from the left edge to the right edge across the lower 34 percent of the entire image, floor drawn from a shallow 3/4 view with horizontal back edge at 65 percent image height. Keep the entire center of this platform usable and clear: dry stone, no steps, no piles, no low bridges, no water in the fighter lane. The architecture and deep features all recede behind this floor and gesture down from the ceiling. Put fine material detail along ledges and where rock layers split. No baked directional lighting, no visible god rays or glow, no vignette. Wide landscape. Use the arch and damp stone structure in the references only for palette and perspective."
+    },
+    {
+      "path": "art/ref/environment/phase65-330/source/stage_pool.png",
+      "sha256": "4cf62dbc6f7112629900107b0ec6a8a95dcf6db61e0a123bc3409f617667d9c1",
+      "size": [
+        1921,
+        819
+      ],
+      "transparent_background": false,
+      "prompt": "Original Luna Dust grimdark medieval gothic-comic pixel artwork. Dense but controlled pixel clusters, clean angular stone forms, thick shadow planes, desaturated cool charcoal and sea-olive material ramps. Neutral diffuse form shading. The game adds directional light, shadows, glow and tint at runtime. No borrowed characters or art, figures, monsters, lettering, logos, UI, borders. Design a wide 2.35:1 panoramic side-view turn-based RPG arena. A wide cenote with a dark deep still blue-green tidal pool behind the walkable foreground. Fractured retaining walls, salt crust on the edge of water, vertical wet rock cliffs receding in bands, pale shell gravel. Let the water sit behind the dry battle floor. A clear uninterrupted stone fighting platform extends from the left edge to the right edge across the lower 34 percent of the entire image, floor drawn from a shallow 3/4 view with horizontal back edge at 65 percent image height. Keep the entire center of this platform usable and clear: dry stone, no steps, no piles, no low bridges, no water in the fighter lane. The architecture and deep features all recede behind this floor and gesture down from the ceiling. Put fine material detail along ledges and where rock layers split. No baked directional lighting, no visible god rays or glow, no vignette. Wide landscape. Use the arch and damp stone structure in the references only for palette and perspective."
+    },
+    {
+      "path": "art/ref/environment/phase65-330/source/stage_grotto.png",
+      "sha256": "6f973ea3e829e0e2990030b9f5a1beeb44bf6cf3295092ddceaaf2fd9922590f",
+      "size": [
+        1923,
+        818
+      ],
+      "transparent_background": false,
+      "prompt": "Original Luna Dust grimdark medieval gothic-comic pixel artwork. Dense but controlled pixel clusters, clean angular stone forms, thick shadow planes, desaturated cool charcoal and sea-olive material ramps. Neutral diffuse form shading. The game adds directional light, shadows, glow and tint at runtime. No borrowed characters or art, figures, monsters, lettering, logos, UI, borders. Design a wide 2.35:1 panoramic side-view turn-based RPG arena. A spacious vaulted limestone grotto at the sea boundary, an off-center natural rock arch with drowned Gothic masonry under it, tidal shelves, ribbed columns and staggered rock faces. Use charcoal stone and restrained green tidal depth. A clear uninterrupted stone fighting platform extends from the left edge to the right edge across the lower 34 percent of the entire image, floor drawn from a shallow 3/4 view with horizontal back edge at 65 percent image height. Keep the entire center of this platform usable and clear: dry stone, no steps, no piles, no low bridges, no water in the fighter lane. The architecture and deep features all recede behind this floor and gesture down from the ceiling. Put fine material detail along ledges and where rock layers split. No baked directional lighting, no visible god rays or glow, no vignette. Wide landscape. Use the arch and damp stone structure in the references only for palette and perspective."
+    },
+    {
+      "path": "art/ref/environment/phase65-330/source/tide_props.png",
+      "sha256": "551bf24e6a267a5f9f327e2cb75bd586abb3b85e0f4b922aa8abc099087c2d91",
+      "size": [
+        1536,
+        1024
+      ],
+      "transparent_background": true,
+      "prompt": "Original Luna Dust grimdark medieval gothic-comic pixel artwork. Dense but controlled pixel clusters, clean angular stone forms, thick shadow planes, desaturated cool charcoal and sea-olive material ramps. Neutral diffuse form shading. The game adds directional light, shadows, glow and tint at runtime. No borrowed characters or art, figures, monsters, lettering, logos, UI, borders. Generate a transparent six-prop atlas in exactly 3 columns by 2 rows, each cell clean with clear empty padding, fixed viewing angle shallow side-on three-quarter RPG scenery. Row one from left: tall slate spire with chipped ridge and small salt patches; short cluster of gray tide-smoothed stones and clam shells; truncated ornamental stone post from a submerged medieval arch. Row two: jagged foreground stalactite pointing down from top; sloping broad foreground rock shelf ending in an angular tip; small group of sea-carved slate spikes with sparse seaweed. All six objects separate in grid with full silhouette visible, isolate all objects on true alpha, no scenery, no floor, no reflections or ground shadow. Cool dark gray-green and bone salt detail, pixel artwork. Each prop different silhouette."
+    }
+  ],
+  "outputs": {
+    "game/assets/art/phase65/environment/tidecaves_tunnel/combat/far_wall.png": "a30f54241849a921e501ed9348c0cc8afa34c47ef4af3db288d828cdf7ea78df",
+    "game/assets/art/phase65/environment/tidecaves_tunnel/combat/mid_props.png": "3deab916bf107aaefb3772bcfcb89248ce4488ecba6e28359949984a060aad9e",
+    "game/assets/art/phase65/environment/tidecaves_tunnel/combat/floor_strip.png": "e3f906a72f8d35e07b283265a2d3b5592d5143d6ca89f2375dd15af6c914762e",
+    "game/assets/art/phase65/environment/tidecaves_tunnel/combat/foreground_frame.png": "851ca3b208986216943d3b63be907e23e15074d43067c5797af80533f57bb81b",
+    "game/assets/art/phase65/environment/tidecaves_pool/combat/far_wall.png": "872a6b0b8815e8c9b496f52c671c6d971ffb8ea433e4141ec3c2f49176ea6298",
+    "game/assets/art/phase65/environment/tidecaves_pool/combat/mid_props.png": "d54927440af8de866a4381f60907362b25cdc61d553e9ceb13ecbaf6692ab560",
+    "game/assets/art/phase65/environment/tidecaves_pool/combat/floor_strip.png": "c1cbfc7c2b9bbef83c62a5aa4bc4a1c08908079202d92f63dacd6985c71cc21c",
+    "game/assets/art/phase65/environment/tidecaves_pool/combat/foreground_frame.png": "2f6916b34684c058bde76be9477009bed1e50f863f1ee078531c46df6a30c055",
+    "game/assets/art/phase65/environment/tidecaves_grotto/combat/far_wall.png": "a5fa09c73fe54fb1ded366749d5742cecd3e329808d5a5cbb063c921124eb92f",
+    "game/assets/art/phase65/environment/tidecaves_grotto/combat/mid_props.png": "7bbdc02ef6b1690457934b690ae3f984c9794842a9218c93bd30a9e4d4948e17",
+    "game/assets/art/phase65/environment/tidecaves_grotto/combat/floor_strip.png": "30a5e005c92e83c1fc737b7f6d799d9b9ecbb0927842a9d0895a62be48e59ea4",
+    "game/assets/art/phase65/environment/tidecaves_grotto/combat/foreground_frame.png": "45ef1c49f3bb14d217ab7b1401213233d748e8cc8d975a394d6e7ed8ad2a65e0",
+    "game/assets/art/phase65/environment/tidecaves_tunnel/combat/stage.tscn": "1298dbc4be490df48469c6a0d8717b2c9862e63c185c497faf13f93b13425682",
+    "game/assets/art/phase65/environment/tidecaves_pool/combat/stage.tscn": "b33610520024053d2408c2db53fc6175357b507a0da9efbb1782359f91861ec2",
+    "game/assets/art/phase65/environment/tidecaves_grotto/combat/stage.tscn": "1e96bbb38ef144d2f486884336486e11cd7869512e2deb0796ee0fd64690256c"
+  }
+}

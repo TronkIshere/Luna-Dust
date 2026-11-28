@@ -1,0 +1,115 @@
+{
+  "batch": "stage_floor_casters",
+  "art_source": "existing",
+  "inputs": {
+    "game/assets/art/environment/ruins_hall/combat/mid_props.png": "860f6f91cef168955a238590cb54a15317b438c2e855afc873b00ca142418c79",
+    "game/assets/art/environment/ruins/ruins_corridor/combat/mid_props.png": "bfcfac5834d7cb1142032eb5b89be0351b36144c426ffc23c13b9abeb8a9d223",
+    "game/assets/art/environment/ruins/ruins_shrine/combat/mid_props.png": "81ece559f91f7e9c22d7c83889be438d66dfb799810e57b569d1c76cb44b0547",
+    "game/assets/art/environment/ruins/prologue_ruin/combat/mid_props.png": "3876cb47e6c8ded4117bcecebaaaebb321b82afee72bf687c716b51f6e38b245",
+    "game/assets/art/environment/ruins/boss_ossuary_well/combat/mid_props.png": "252b2d4633ce3d3f242de23c67b26c89a9e4243a3fd6e483ca06754db939a0db",
+    "game/assets/art/environment/ruins/boss_moonwatch/combat/mid_props.png": "7b282cccc6c6d68661f41551667c9f30d66f3114d949819c6cd4a24c5ec731ef",
+    "game/assets/art/phase65/environment/boss_tide_matriarch/combat/mid_props.png": "8ffd19a81cee016b9710a2f1a711d080d9419000021ed6e5e64f7140f8340c26",
+    "game/assets/art/phase65/environment/boss_tidewarden_grotto/combat/mid_props.png": "bf62bcf36bf737c561aaaade7dce2ec41db9b6eab7d40e88f0ce8d0495aa45fd"
+  },
+  "packing_tool": "tools/art/build_topdown_330.py",
+  "parameters": {
+    "floor_alpha_rows": [
+      174,
+      182
+    ],
+    "candidate_x_ranges": {
+      "ruins_hall": [
+        [
+          219,
+          252
+        ],
+        [
+          398,
+          423
+        ]
+      ],
+      "ruins_corridor": [
+        [
+          323,
+          350
+        ],
+        [
+          416,
+          499
+        ]
+      ],
+      "ruins_shrine": [
+        [
+          198,
+          236
+        ],
+        [
+          270,
+          365
+        ],
+        [
+          417,
+          461
+        ]
+      ],
+      "prologue_ruin": [
+        [
+          24,
+          71
+        ],
+        [
+          266,
+          311
+        ]
+      ],
+      "boss_ossuary_well": [
+        [
+          218,
+          245
+        ],
+        [
+          259,
+          373
+        ],
+        [
+          393,
+          434
+        ]
+      ],
+      "boss_moonwatch": [
+        [
+          265,
+          372
+        ],
+        [
+          425,
+          454
+        ]
+      ],
+      "boss_tide_matriarch": [
+        [
+          34,
+          101
+        ],
+        [
+          525,
+          612
+        ]
+      ],
+      "boss_tidewarden_grotto": [
+        [
+          30,
+          104
+        ],
+        [
+          480,
+          594
+        ]
+      ]
+    },
+    "height": 4
+  },
+  "outputs": {
+    "game/assets/art/phase65/environment/stage_floor_casters.tres": "4228ef657e2439f070a9e07a46878bee0ff375b4485b9e075678510e42e473e5"
+  }
+}

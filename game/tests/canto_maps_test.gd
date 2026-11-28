@@ -10,8 +10,8 @@ const ZONES := {  # Expanded review sizes. The instance boundary still follows D
 	"z1c_collapsed_corridor": [Vector2i(42, 16), "player"],
 	"z2_hill_road": [Vector2i(56, 24), "player"],
 	"z3_hill_foot": [Vector2i(28, 20), "shared"],
-	"z4_poor_quarter": [Vector2i(42, 28), "shared"],
-	"z5_guild_hall": [Vector2i(18, 12), "shared"],
+	"z4_poor_quarter": [Vector2i(54, 28), "shared"],
+	"z5_guild_hall": [Vector2i(41, 30), "shared"],
 }
 const SANCTUARY := {  # issue scope: guild hall anchor, merchant, recruiter, recovery, memorial, trade spot, bounty board
 	"z4_poor_quarter": ["guild_hall_door", "odo", "corwin", "marta", "sister_ines", "memorial", "trade_spot", "pell",
@@ -161,6 +161,15 @@ func _check_zone(file: String, map: CantoMap) -> void:
 			var anchor := map.anchor_position(subzone["landmark"])
 			check(anchor != Vector2.INF and rect.has_point(map.cell_at(anchor)), "%s subzone %s contains its landmark" % [file, id])
 	check(ids.size() > 1, "%s has named spatial subzones" % file)
+	for endpoint: Array in map.data.get("reconstruction", {}).get("optional_ends", []):
+		check(Vector2i(endpoint[0], endpoint[1]) in reach, "%s optional wing is reachable at %s" % [file, endpoint])
+	for ridge: Dictionary in map.data.get("reconstruction", {}).get("ridges", []):
+		var face := map.terrain.get_node_or_null(ridge["name"]) as Polygon2D
+		check(face != null and not Geometry2D.triangulate_polygon(face.polygon).is_empty(),
+			"%s terrain %s is a valid face" % [file, ridge["name"]])
+		if face != null and ridge.get("blocks_walk", false):
+			check(face.polygon in map._solid_landforms,
+				"%s places its collider on the painted face %s" % [file, ridge["name"]])
 	for name: String in map.data["anchors"]:
 		check(Vector2i(map.data["anchors"][name][0], map.data["anchors"][name][1]) in reach, "%s anchor %s is reachable" % [file, name])
 	for name: String in map.data["exits"]:
@@ -210,7 +219,9 @@ func _check_alternatives(legend: Dictionary) -> void:
 			var data := source.data.duplicate()
 			data.erase("art")
 			data.erase("terrain_profile")
+			data.erase("reconstruction")
 			data["rows"] = studies[file][name]
+			data["npcs"] = data.get("npcs", []).filter(func(npc: Dictionary) -> bool: return not npc.has("patrol"))
 			var trial := CantoMap.new()
 			root.add_child(trial)
 			check(trial.build(data, legend) == OK and data["rows"] not in silhouettes, "%s %s is a distinct blockout" % [file, name])
@@ -288,10 +299,45 @@ func _check_sanctuary() -> void:
 		"two lantern posts frame the gate")
 	check(not town.exit_open("south", {}) and town.exit_open("south", {"FLAG_GUILD_NAMED": true}), "the hunt opens once the guild is named")
 	var hall: CantoMap = maps["canto1:z5_guild_hall"]
-	var fire := hall.props.get_node("fireplace") as Sprite2D
-	var cold := fire.texture
+	var facade: Dictionary = town.data["decor"].filter(func(entry: Dictionary) -> bool: return entry.get("asset") == "guild_front")[0]
+	var threshold := Vector2(facade["at"][0], facade["at"][1] - 4)
+	var doorway := town.anchor_position("guild_hall_door")
+	var outside := town.arrival_position("east")
+	var inside := hall.arrival_position("south")
+	check(town.exit_at(threshold) == "east" and town.exit_at(doorway) == "east" and town.exit_at(Vector2(1328, 464)).is_empty(),
+		"the guild exit is through the painted door and off the former street edge")
+	check(town.can_stand(threshold) and not town.can_walk(threshold + Vector2(-22, 0))
+		and not town.can_walk(threshold + Vector2(22, 0)), "the guild door is clear between the two solid facade sides")
+	check(town.can_stand(outside) and town.exit_at(outside).is_empty() and outside.x == threshold.x
+		and outside.y > threshold.y and _foot_route(town, town.cell_at(outside), town.cell_at(doorway)),
+		"leaving the Guild Hall lands on its approach with room to come back through the door")
+	var hall_door: Array = hall.data["exits"]["south"]["cell"]
+	var south_cell := Vector2i(hall_door[0], hall_door[1])
+	check(hall.can_stand(inside) and hall.exit_at(inside).is_empty() and inside == hall.anchor_position("hall_entry")
+		and hall.cell_at(inside) == south_cell + Vector2i.UP and _foot_route(hall, hall.cell_at(inside), south_cell),
+		"entering the Guild Hall lands north of its south door, clear of the return trigger")
+	var hearth := hall.anchor_position("fireplace")
+	check(hearth.x == inside.x and range(int(hearth.y), int(inside.y) + 1).all(
+		func(y: int) -> bool: return hall.can_stand(Vector2(inside.x, y))),
+		"the full northbound aisle from the south vestibule to the hearth is clear")
+	check(not hall.can_walk(hall.center(south_cell) + Vector2(-28, 0))
+		and not hall.can_walk(hall.center(south_cell) + Vector2(28, 0)),
+		"both sides of the inner Guild Hall threshold block movement")
+	var profile: Dictionary = hall.data["terrain_profile"]
+	var floors: Array = profile["surfaces"].filter(func(surface: Dictionary) -> bool:
+		return not surface.get("barrier", false) and surface["name"] != "NorthCoping")
+	check(floors.size() == 1 and floors[0]["name"] == profile["walk_surface"] and floors[0]["material"] == "oak",
+		"the Guild Hall uses one continuous oak floor from the door to every service bay")
+	check(hall.props.has_node("GreatHearth"), "the Guild Hall keeps the approved hearth")
+	check(hall._flames.size() == 1, "the fireplace was loaded with its own flame")
+	if hall._flames.is_empty():
+		return
+	var fire := hall._flames[0]
+	check(not fire.visible, "the firebox is cold before FLAG_FIRE_LIT")
 	hall.apply_flags({"FLAG_FIRE_LIT": true})
-	check(fire.texture != cold, "the hall fireplace changes state when FLAG_FIRE_LIT is set")
+	check(fire.visible and fire.sprite_frames.get_frame_count(&"default") == 4
+		and fire.is_playing() != bool(GameSettings.value("flicker_reduction")),
+		"the hall fireplace animates after FLAG_FIRE_LIT, respecting reduced flicker")
 
 
 func _check_npc_art() -> void:
@@ -356,11 +402,20 @@ func _check_mmo_footprints() -> void:
 	check(gate.can_stand(Vector2(820, 208)) and gate.props.get_child_count() >= 8,
 		"the gate has separate architecture and a clear 32 px threshold")
 	var hall: CantoMap = maps["canto1:z5_guild_hall"]
-	check(not hall.can_stand(Vector2(213, 251)) and hall.can_stand(Vector2(300, 296)),
+	var table := hall.props.get_node("table_broken") as Sprite2D
+	check(not hall.can_stand(table.position - Vector2(0, 6)) and hall.can_stand(table.position + Vector2(48, 10)),
 		"the table blocks feet and its aisle is open")
+	var raw_spawn: Array = hall.data["shared_spawn"]
+	var shared_spawn := Vector2(raw_spawn[0], raw_spawn[1])
 	for slot in 7:
-		check(hall.can_stand(Vector2(288 + (slot - 3) * 24, 208)), "safe Guild Hall spawn %d" % slot)
-	check(hall.nearby_service(Vector2(189, 151)) == "prep", "registrar is reachable from the public side of the counter")
+		check(hall.can_stand(shared_spawn + Vector2((slot - 3) * 24, 0)), "safe Guild Hall spawn %d" % slot)
+	for npc: Dictionary in hall.data["npcs"]:
+		if not npc.has("service"):
+			continue
+		var at := Vector2(npc["at"][0], npc["at"][1] + 46)
+		check(hall.can_stand(at) and hall.nearby_service(at) == npc["service"],
+			"%s is reachable from the public side of its counter" % npc["id"])
+	check(hall._patrols.size() == 3, "three local walkers have collision-validated loops")
 
 
 func _check_story(story: Dictionary) -> void:

@@ -1950,6 +1950,18 @@
    "w": 200,
    "lines": 1
   },
+  "ui.shared.npc.registrar": {
+   "w": 110,
+   "lines": 1
+  },
+  "ui.shared.npc.quartermaster": {
+   "w": 110,
+   "lines": 1
+  },
+  "ui.shared.npc.recruiter": {
+   "w": 110,
+   "lines": 1
+  },
   "ui.shared.party": {
    "w": 220,
    "lines": 2,

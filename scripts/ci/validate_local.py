@@ -54,11 +54,15 @@ def sh(cmd):
     return subprocess.run(cmd, cwd=ROOT).returncode == 0
 
 
-def godot_command(cmd):
+def godot_command(cmd, *, retry_import_theme=False):
     print('$ ' + ' '.join(cmd), flush=True)
     result = subprocess.run(cmd, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                             encoding='utf-8', errors='replace', timeout=120)
     print(result.stdout, end='')
+    # Godot loads the project theme before importing its textures and fonts on a clean checkout.
+    if (retry_import_theme and result.returncode == 0
+            and 'ERROR: Error loading custom project theme' in result.stdout):
+        return godot_command(cmd)
     return result.returncode == 0 and not any(
         line.startswith(('ERROR:', 'SCRIPT ERROR:')) for line in result.stdout.splitlines())
 
@@ -153,7 +157,7 @@ def godot_step():
         print(f'{PROJECT}/project.godot is missing.')
         return False
     command = [godot, '--headless', '--path', PROJECT]
-    if not godot_command(command + ['--import']):
+    if not godot_command(command + ['--import'], retry_import_theme=True):
         return False
     for test in ('foundation_test.gd', 'sprite_frames_test.gd', 'presentation_queue_test.gd',
                  'combat_hud_test.gd', 'exploration_room_test.gd', 'sanctuary_screen_test.gd', 'guild_profile_form_test.gd', 'onboarding_panel_test.gd', 'i18n_test.gd', 'ui_kit_test.gd', 'environment_test.gd', 'canto_maps_test.gd', 'frontend_test.gd', 'characters_test.gd', 'placeholder_art_test.gd',
@@ -257,7 +261,8 @@ def remote_session_test():
         return BLOCKED if '--defer-godot' in sys.argv[1:] else False
     os.environ['LUNA_BACKEND_URL'] = STAGING_HEALTH.rsplit('/actuator', 1)[0]
     command = [godot, '--headless', '--path', PROJECT]
-    return godot_command(command + ['--import']) and godot_command(command + ['--script', 'res://tests/remote_session_test.gd'])
+    return (godot_command(command + ['--import'], retry_import_theme=True)
+            and godot_command(command + ['--script', 'res://tests/remote_session_test.gd']))
 
 
 def art_step():

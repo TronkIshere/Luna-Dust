@@ -25,7 +25,9 @@ var props := Node2D.new()
 var anchors := Node2D.new()
 var _landmarks := Node2D.new()
 var _collision: Array[Rect2] = []
+var _solid_landforms: Array[PackedVector2Array] = []
 var _flames: Array[AnimatedSprite2D] = []
+var _patrols: Array[Tween] = []
 var _walkable: Array = []
 var _ground_source := -1
 var _water_source := -1
@@ -78,11 +80,14 @@ func build(map: Variant, legend: Variant) -> Error:
 		terrain.free()
 	terrain = null
 	var profile: Dictionary = data.get("terrain_profile", {})
+	var reconstruction: Dictionary = data.get("reconstruction", {})
 	if not profile.is_empty() or data.has("terrain_grid"):
 		var construction := TERRAIN.new()
 		var built := construction.build(Vector2(size * tile), profile) if not profile.is_empty() \
-			else construction.build_grid(data["rows"], tile.x, data["terrain_grid"], data.get("paved", []))
+			else construction.build_grid(data["rows"], tile.x, data["terrain_grid"], data.get("paved", []),
+				reconstruction.get("floor", "bedrock"), reconstruction.get("path", ""))
 		if built:
+			construction.build_landforms(reconstruction)
 			terrain = construction
 			terrain.name = "Terrain"
 			terrain.z_index = -2
@@ -94,9 +99,16 @@ func build(map: Variant, legend: Variant) -> Error:
 	props.y_sort_enabled = y_sort_enabled
 	_landmarks.y_sort_enabled = y_sort_enabled
 	_collision.clear()
+	_solid_landforms.clear()
+	if terrain != null:
+		for ridge: Dictionary in reconstruction.get("ridges", []):
+			if ridge.get("blocks_walk", false):
+				var face := terrain.get_node(ridge["name"]) as Polygon2D
+				_solid_landforms.append(face.polygon)
 	for rect: Array in data.get("collision", []):
 		_collision.append(Rect2(rect[0], rect[1], rect[2], rect[3]))
 	_place_props()
+	_place_environment(reconstruction)
 	_place_landmarks()
 	for child: Node in anchors.get_children():
 		child.free()
@@ -180,6 +192,9 @@ func _walkable_tile(cell: Vector2i) -> bool:
 func can_walk(at: Vector2) -> bool:
 	if not _walkable_tile(cell_at(at)):
 		return false
+	for barrier: PackedVector2Array in _solid_landforms:
+		if Geometry2D.is_point_in_polygon(at, barrier):
+			return false
 	return not _collision.any(func(rect: Rect2) -> bool: return rect.has_point(at))
 
 
@@ -218,16 +233,48 @@ func walk_npc(id: String, destination: Vector2, speed: float) -> Tween:
 	if not actor.sprite_frames.has_animation(clip):
 		return null
 	var distance := motion.length()
-	var samples := ceili(distance / 4.0)
-	for step in range(1, samples + 1):
-		var at := actor.position.lerp(destination, float(step) / samples)
-		if not can_stand(at) or not exit_at(at).is_empty():
-			return null
+	if not _clear_walk(actor.position, destination):
+		return null
 	actor.play(clip)
 	var travel := create_tween()
 	travel.tween_property(actor, "position", destination, distance / speed)
 	travel.tween_callback(actor.play.bind(&"idle"))
 	return travel
+
+
+func _clear_walk(origin: Vector2, destination: Vector2) -> bool:
+	var samples := maxi(1, ceili(origin.distance_to(destination) / 4.0))
+	for step in range(1, samples + 1):
+		var at := origin.lerp(destination, float(step) / samples)
+		if not can_stand(at) or not exit_at(at).is_empty():
+			return false
+	return true
+
+
+func _patrol(actor: AnimatedSprite2D, route: Array, delay: float) -> void:
+	var start := actor.position
+	var points: Array[Vector2] = []
+	for raw: Array in route:
+		points.append(Vector2(_cell(raw)))
+	points.append(start)
+	var from := start
+	for at: Vector2 in points:
+		if at == from or not _clear_walk(from, at) or not actor.sprite_frames.has_animation(
+				CharacterArt.walk_clip(at - from, actor.sprite_frames)):
+			push_warning("Hall patrol does not have a clear walk segment for " + str(actor.name))
+			return
+		from = at
+	var loop := create_tween().set_loops()
+	_patrols.append(loop)
+	from = start
+	if delay > 0.0:
+		loop.tween_interval(delay)
+	for at: Vector2 in points:
+		loop.tween_callback(actor.play.bind(CharacterArt.walk_clip(at - from, actor.sprite_frames)))
+		loop.tween_property(actor, "position", at, at.distance_to(from) / 44.0)
+		loop.tween_callback(actor.play.bind(&"idle"))
+		loop.tween_interval(0.8)
+		from = at
 
 
 ## The named areas (trigger regions such as "court" or "hunt_boundary") that contain this position.
@@ -259,7 +306,10 @@ func apply_flags(flags: Dictionary) -> void:
 		for flag: String in pair[1].get("on_flag", {}):
 			if flags.has(flag):
 				state = pair[1]["on_flag"][flag]
-		(pair[0] as Sprite2D).texture = _prop_texture(pair[1], state)
+		var sprite := pair[0] as Sprite2D
+		sprite.texture = _prop_texture(pair[1], state)
+		if sprite.has_node("FloorCaster"):
+			SceneLighting.prop_shadow(sprite)
 	for flame: AnimatedSprite2D in _flames:
 		var flag: String = flame.get_meta("flag")
 		flame.visible = flag.is_empty() or flags.has(flag)
@@ -373,6 +423,8 @@ func _place_props() -> void:
 		elif not entry.get("walk", false):
 			sprite.offset.y = minf(0.0, (original.get_height() - sprite.texture.get_height()) / 2.0)
 		props.add_child(sprite, true)
+		if not entry.get("walk", false) and not entry.has("pickup"):
+			SceneLighting.prop_shadow(sprite)
 		_prop_sprites.append([sprite, entry])
 		if not entry.get("walk", false) and not entry.has("at"):
 			for dy in range(cells.y):
@@ -396,7 +448,51 @@ func _place_props() -> void:
 		props.add_child(piece)
 
 
+func _place_environment(spec: Dictionary) -> void:
+	if terrain == null or spec.is_empty():
+		return
+	var lighting := Node2D.new()
+	lighting.name = "EnvironmentLight"
+	terrain.add_child(lighting)
+	var ambient := CanvasModulate.new()
+	ambient.color = SceneLighting.ambient(Color(String(spec["ambient"])), data["kit"], 1.0)
+	lighting.add_child(ambient)
+	for footprint: PackedVector2Array in _solid_landforms:
+		var caster := LightOccluder2D.new()
+		caster.sdf_collision = false
+		caster.occluder = OccluderPolygon2D.new()
+		caster.occluder.polygon = footprint
+		lighting.add_child(caster)
+	for structure: Dictionary in spec["structures"]:
+		var texture := TERRAIN.texture_for(structure["art"])
+		if texture == null:
+			continue
+		var sprite := Sprite2D.new()
+		sprite.name = structure["name"]
+		sprite.texture = texture
+		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		sprite.position = Vector2(_cell(structure["at"]))
+		sprite.z_index = -1 if structure.get("behind", false) else 0
+		sprite.scale = Vector2.ONE * float(structure["width"]) / texture.get_width()
+		sprite.offset.y = -texture.get_height() * 0.5
+		props.add_child(sprite)
+		if structure.has("footprint"):
+			var box: Array = structure["footprint"]
+			var footprint := Rect2(box[0], box[1], box[2], box[3])
+			_collision.append(footprint)
+			lighting.add_child(SceneLighting.occluder(footprint))
+	for point: Dictionary in spec["lights"]:
+		var light := PointLight2D.new()
+		SceneLighting.configure_point(light, Vector2(_cell(point["at"])), point["diameter"], true)
+		light.color = SceneLighting.source_colour(point["kind"])
+		light.energy = point["energy"]
+		lighting.add_child(light)
+
+
 func _place_landmarks() -> void:
+	for patrol: Tween in _patrols:
+		patrol.kill()
+	_patrols.clear()
 	for child: Node in _landmarks.get_children():
 		child.free()
 	_flames.clear()
@@ -440,14 +536,22 @@ func _place_landmarks() -> void:
 			npc.add_child(title)
 		_landmarks.add_child(npc)
 		npc.play(idle)
+		if authored and not row.get("patrol", []).is_empty():
+			_patrol(npc, row["patrol"], row.get("patrol_delay", 0.0))
 	for row: Dictionary in data.get("flames", []):
-		var frames := SpriteFrames.new()
-		frames.set_animation_speed(&"default", 4.0)
-		for i in range(3):
-			var art := _mmo_texture("flame_%d" % (i + 1))
-			if art != null:
-				frames.add_frame(&"default", art)
-		if frames.get_frame_count(&"default") != 3:
+		var frames: SpriteFrames
+		if row.has("animation"):
+			frames = load(row["animation"]) as SpriteFrames
+		else:
+			frames = SpriteFrames.new()
+			frames.set_animation_speed(&"default", 4.0)
+			for i in range(3):
+				var art := _mmo_texture("flame_%d" % (i + 1))
+				if art != null:
+					frames.add_frame(&"default", art)
+			if frames.get_frame_count(&"default") != 3:
+				continue
+		if frames == null or not frames.has_animation(&"default"):
 			continue
 		var flame := AnimatedSprite2D.new()
 		flame.sprite_frames = frames
@@ -455,6 +559,12 @@ func _place_landmarks() -> void:
 		flame.z_index = 1
 		flame.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		flame.set_meta("flag", row["flag"])
+		if row.has("glow"):
+			var glow := PointLight2D.new()
+			SceneLighting.configure_point(glow, Vector2.ZERO, row["glow"], false)
+			glow.color = SceneLighting.source_colour("crystal")
+			glow.energy = 0.75
+			flame.add_child(glow)
 		_landmarks.add_child(flame)
 		_flames.append(flame)
 		flame.hide()

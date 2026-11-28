@@ -3,6 +3,7 @@ extends Node2D
 ## Continuous terrain assembled at native scale from independent material patches.
 
 const MATERIALS := "res://assets/art/environment/canto_v3/"
+const WORLD_ART := "res://assets/art/environment/canto_reconstruction/"
 const WATER := preload("res://src/exploration/water_drift.gdshader")
 const BLEND := preload("res://src/exploration/terrain_blend.gdshader")
 
@@ -21,7 +22,8 @@ func _set_motion(key: String, value: Variant) -> void:
 
 
 static func texture_for(id: String) -> Texture2D:
-	var path := MATERIALS.path_join(id + ".png")
+	var directory := WORLD_ART if id.begins_with("world_") else MATERIALS
+	var path := directory.path_join(id + ".png")
 	return load(path) if ResourceLoader.exists(path, "Texture2D") else null
 
 
@@ -51,11 +53,32 @@ func build(size: Vector2, profile: Dictionary) -> bool:
 	return true
 
 
+## Raised sections share an exact edge across crest, face and foot.
+func build_landforms(spec: Dictionary) -> void:
+	for patch: Dictionary in spec.get("surfaces", []):
+		_surface(patch["name"], texture_for(patch["material"]), points(patch["contour"]), patch)
+	for entry: Dictionary in spec.get("ridges", []):
+		var crest := points(entry["crest"])
+		var face := PackedVector2Array()
+		for i in crest.size():
+			face.append(crest[i])
+		for i in range(crest.size() - 1, -1, -1):
+			face.append(crest[i] + Vector2(0, entry["drop"]))
+		_surface(entry["name"], texture_for(entry["material"]), face, {})
+		if entry.has("foot"):
+			var foot := face.duplicate()
+			for i in foot.size():
+				foot[i].y += float(entry["drop"]) * 0.38
+			# Only the band below the rock face should remain exposed.
+			var under := _surface(entry["name"] + "Foot", texture_for(entry["foot"]), foot, {})
+			move_child(under, under.get_index() - 1)
+
+
 ## Paint continuous world-UV materials over the existing passage grid.
-func build_grid(rows: Array, tile_px: int, style: String, paving: Array) -> bool:
+func build_grid(rows: Array, tile_px: int, style: String, paving: Array, floor_id := "bedrock", path_id := "") -> bool:
 	var cells := {"#": texture_for("basalt"), "o": texture_for("masonry"),
-		".": texture_for("bedrock"),
-		";": texture_for("footpath"), "p": texture_for("footpath" if style == "road" else "street"),
+		".": texture_for(floor_id),
+		";": texture_for("footpath"), "p": texture_for(path_id if not path_id.is_empty() else ("footpath" if style == "road" else "street")),
 		",": texture_for("damp_rock"), "+": texture_for("footpath"), "~": texture_for("wash")}
 	var face := texture_for("masonry" if style == "ruin" else "cliff_face")
 	if cells.values().has(null) or face == null:
@@ -122,16 +145,20 @@ func _build_road(rows: Array, tile_px: int, paving: Array, stone: Texture2D, pat
 
 ## Assembles the Golden Tidecaves chamber from the actual projected walk grid.
 ## Runs share UVs across rows; a socket only opens when the authority supplies it.
-func build_tidal_pool(rows: Array, doors: Dictionary, tile_px: int, style := "", phase := Vector2i.ZERO) -> bool:
+func build_tidal_pool(rows: Array, doors: Dictionary, tile_px: int, kit := "", phase := Vector2i.ZERO) -> bool:
 	var width: int = rows[0].length()
 	var extent := Vector2(width, rows.size()) * tile_px
 	var materials := {
-		"stone": texture_for("masonry" if style == "ruin" else "cliff_face"), "cap": texture_for("basalt"),
+		"stone": texture_for("cliff_face"),
+		"cap": texture_for("masonry" if kit == "ruins" else "basalt"),
 		"pool": texture_for("wash"), "water": texture_for("deep_water"),
-		"threshold": texture_for("footpath"), "floor": texture_for("bedrock" if style == "ruin" else "damp_rock"),
-		"trim": texture_for("street" if style == "ruin" else "footpath"),
+		"threshold": texture_for("footpath"),
 	}
-	var seeded := not style.is_empty()
+	var seeded := not kit.is_empty()
+	if seeded:
+		materials["stone"] = texture_for("world_" + kit + "_wall")
+		materials["floor"] = texture_for("world_" + kit + "_floor")
+		materials["trim"] = texture_for("world_" + kit + "_path")
 	if materials.values().has(null) or not build(extent, {"base": "interior_void" if seeded else "damp_rock"}):
 		return false
 	var sockets := {}
@@ -160,6 +187,12 @@ func build_tidal_pool(rows: Array, doors: Dictionary, tile_px: int, style := "",
 						if not seeded or line[start] == "W":
 							_rect_surface("Face_" + label, materials["stone"], position, size)
 							_rect_surface("Cap_" + label, materials["cap"], position, Vector2(size.x, 5))
+							if seeded and y + 1 < rows.size():
+								for wall_x in range(start, x):
+									if String(rows[y + 1])[wall_x] in ".pO+~":
+										var lip := Vector2(wall_x * tile_px, (y + 1) * tile_px - 3)
+										var edge := _surface("WallFoot", materials["stone"], _rectangle(lip, Vector2(tile_px, 3)), {})
+										edge.color = Color("#9d9da5")
 					".", "O", "p":
 						if seeded:
 							var art: Texture2D = materials["trim"] if line[start] == "p" else materials["floor"]
