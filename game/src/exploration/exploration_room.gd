@@ -21,6 +21,7 @@ const RISING_DUST := preload("res://src/exploration/rising_dust.gd")
 const FOG_SHADER := preload("res://src/exploration/room_fog.gdshader")
 const FOE_MAP := preload("res://assets/slice/foe_map.tres")
 const RUINS_HALL_MAP := preload("res://scenes/ruins_hall_map.tscn")
+const TIDECAVE_TEMPLATES := ["tidecaves_tunnel", "tidecaves_pool", "tidecaves_grotto"]
 const RUINS_TEMPLATES := [
 	"gate", "hall", "vault", "cistern", "ossuary", "cloister", "cellar", "reliquary", "marker_shrine",
 	"rope_lift", "escape_stairs", "sealed_crypt", "locked_warden", "behind_the_wall", "forgotten_niche",
@@ -602,7 +603,7 @@ func _show_room_art(template: String, exits: Array, expedition: bool = true) -> 
 			_authored_maps[_painted_id] = layer
 		_authored_maps[_painted_id].show()
 		tiles.hide()
-	if expedition and template in RuinsArt.TIDECAVE_TEMPLATES:
+	if expedition and template in TIDECAVE_TEMPLATES:
 		if _tide_tiles == null:
 			_tide_tiles = PlaceholderArt.kit_tiles("tidecaves", Vector2i(TILE, TILE))
 			var names := {"#": "wall_top", "~": "edge", "+": "door"}

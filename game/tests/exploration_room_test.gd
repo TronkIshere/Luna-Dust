@@ -101,7 +101,7 @@ func check_approved_walks(room: ExplorationRoom) -> void:
 
 func check_tidecave_layouts(room: ExplorationRoom) -> void:
 	var exits := ["north", "east", "south", "west"]
-	for template: String in RuinsArt.TIDECAVE_TEMPLATES:
+	for template: String in ExplorationRoom.TIDECAVE_TEMPLATES:
 		var layout := room._projected_layout(template, exits)
 		room._show_room_art(template, exits)
 		room._rows = layout["rows"]
@@ -121,8 +121,8 @@ func check_tidecave_layouts(room: ExplorationRoom) -> void:
 		for exit: String in exits:
 			var cell: Array = layout["doors"][exit]
 			check(reached.has(Vector2i(cell[0], cell[1])), "%s reaches its %s socket" % [template, exit])
-		check(room.tiles.get_used_cells().size() == 198 and RuinsArt.combat_id(template, []) == template,
-			"%s paints all cells and has a matching combat stage" % template)
+		check(room.tiles.get_used_cells().size() == 198 and room.tiles.tile_set == room._tide_tiles,
+			"%s paints all cells using the existing Tidecaves tile kit" % template)
 
 
 func run_direction(action: String, duration: float = 1.35) -> void:
