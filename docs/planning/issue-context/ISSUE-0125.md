@@ -185,22 +185,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** BLOCKED
-- **Started:** —
-- **Branch:** — (planned: `integration/125-p7-int-01`)
+- **Status:** IN REVIEW
+- **Started:** 2026-11-28 ICT
+- **Branch:** `integration/125-p7-int-01`
 - **PR:** —
-- **Last verified commit:** —
+- **Last verified commit:** `b7030632752119e5ee20b2ef9cf41d0d488705b9`, the accepted #332 squash from [PR #387](https://github.com/TronkIshere/Luna-Dust/pull/387).
 - **Merged commit:** —
-- **Work completed:** Private integration dependencies and the pre-RC development/staging save requirement synchronized with the scoped decision.
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/5 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** Await accepted #118, #119, #120 and #332.
+- **Work completed:** Built the private RC with the accepted final P6.5 assets, migrated the labelled #120 staging save, recorded the full machine playthrough and exercised the combined system.
+- **Files changed:** [RC evidence report](../phases/evidence/P7_PRIVATE_RC.md) and the focused local validator import retry and test.
+- **Tests run and results:** 49 tables and 6,628 restored rows, four accounts verified, seven expected fallen-gear expiries reconciled. Full Canto I and combined online fixture passed. Local release readiness and rules passed. The exact-head mandatory receipt is recorded separately on the PR.
+- **AC status:** AC2–AC5 evidence is in the [RC report](../phases/evidence/P7_PRIVATE_RC.md). AC1 awaits the exact-head mandatory validation after correcting the cold-import blocker.
+- **Final interfaces and contracts:** The accepted API, database, economy, content and wire contracts apply. Staging uses the packaged client, release service image and PostgreSQL.
+- **Known limitations / remaining work:** The recording is synthetic developer evidence. The private RC and video are retained locally. #123 and #306 are deferred.
+- **Blockers:** Exact-head local validation and A02 review remain pending.
 - **Decisions made during execution:** [A01–A08 approval](https://github.com/TronkIshere/Luna-Dust/issues/118#issuecomment-7235501323)
-- **Downstream implications:** —
-- **Next exact action:** After all four issue acceptances, integrate the final P6.5 art and verify the five criteria on the private RC.
+- **Downstream implications:** The private evidence is for #125. G2 and public release remain on hold.
+- **Next exact action:** Run final-head local validation, record the A02 review and checklist, conditionally squash-merge and verify master before closing #125.
 - **Recommended next-session reading list:** This context and §M of #118, #119, #120 and #332.
 
 ### Upstream change notices
