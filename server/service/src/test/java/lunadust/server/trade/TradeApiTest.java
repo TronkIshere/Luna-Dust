@@ -52,6 +52,28 @@ class TradeApiTest {
     void client() { api = new ApiClient(port); }
 
     @Test
+    void provisionPurchaseChargesGoldOnceAndReplaysInventory() {
+        Player owner = present();
+        long gold = ledger.open("player:gold:" + owner.id(), "player", owner.account(), "gold");
+        long source = ledger.open("system:test-gold:" + owner.id(), "system", null, "gold");
+        ledger.post("test-gold:" + owner.id(), "test gold", List.of(new Ledger.Leg(source, -100), new Ledger.Leg(gold, 100)));
+        String key = key();
+        var body = Map.of("item", "bandage", "quantity", 2);
+        var first = ok(call(owner, "POST", "/sanctuary/provisions/v1", body, key));
+        var repeated = ok(call(owner, "POST", "/sanctuary/provisions/v1", body, key));
+        assertEquals((Object) read(first, "$.purchase_id"), read(repeated, "$.purchase_id"));
+        assertEquals(70, ledger.balance(gold));
+        expeditions.evict(owner.account());
+        var inventory = expeditions.detachedCompany(owner.account(), 0).tradeCompany(owner.account()).inventory();
+        assertEquals(2, inventory.supplies().get("bandage"));
+        assertEquals(409, call(owner, "POST", "/sanctuary/provisions/v1", Map.of("item", "ration", "quantity", 1), key).statusCode());
+        assertEquals(409, call(owner, "POST", "/sanctuary/provisions/v1", Map.of("item", "lantern_oil", "quantity", 99), key()).statusCode());
+        assertEquals(70, ledger.balance(gold));
+        assertEquals(1L, jdbc.sql("SELECT count(*) FROM provision_purchases WHERE account_id = ?").param(owner.account()).query(Long.class).single());
+        assertTrue(ledger.reconcile().isEmpty());
+    }
+
+    @Test
     void itemLockRollsBackWithItsEnclosingTransaction() {
         Player owner = present();
         String item = gear(owner).getFirst();
