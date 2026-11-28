@@ -130,7 +130,7 @@
 | [#122](https://github.com/TronkIshere/Luna-Dust/issues/122) | `P7-DEC-05` | Decide OQ-05 — Distribution and storefront strategy | P7 | decision | [ISSUE-0122.md](ISSUE-0122.md) | OPEN | NOT STARTED |
 | [#123](https://github.com/TronkIshere/Luna-Dust/issues/123) | `P7-OPS-02` | Storefront and distribution preparation per OQ-05 | P7 | implementation | [ISSUE-0123.md](ISSUE-0123.md) | OPEN | NOT STARTED |
 | [#124](https://github.com/TronkIshere/Luna-Dust/issues/124) | `P7-QA-05` | Closed beta — run, triage and fix cycle | P7 | testing | [ISSUE-0124.md](ISSUE-0124.md) | CLOSED | DONE |
-| [#125](https://github.com/TronkIshere/Luna-Dust/issues/125) | `P7-INT-01` | Integration IP-5 — Release candidate end-to-end in a production-like environment | P7 | integration | [ISSUE-0125.md](ISSUE-0125.md) | OPEN | BLOCKED |
+| [#125](https://github.com/TronkIshere/Luna-Dust/issues/125) | `P7-INT-01` | Integration IP-5 — Release candidate end-to-end in a production-like environment | P7 | integration | [ISSUE-0125.md](ISSUE-0125.md) | CLOSED | DONE |
 | [#126](https://github.com/TronkIshere/Luna-Dust/issues/126) | `P7-GATE-G2` | Gate G2 — Canto I launch decision and release (P7 closure) | P7 | release | [ISSUE-0126.md](ISSUE-0126.md) | OPEN | NOT STARTED |
 | [#127](https://github.com/TronkIshere/Luna-Dust/issues/127) | `P8-OPS-01` | Live monitoring and balancing cadence (dashboards and review routine) | P8 | implementation | [ISSUE-0127.md](ISSUE-0127.md) | OPEN | NOT STARTED |
 | [#128](https://github.com/TronkIshere/Luna-Dust/issues/128) | `P8-DEC-39` | Decide OQ-39 — Who can canonise live-event outcomes | P8 | decision | [ISSUE-0128.md](ISSUE-0128.md) | OPEN | NOT STARTED |
