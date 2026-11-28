@@ -151,22 +151,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN REVIEW
+- **Status:** DONE
 - **Started:** 2026-11-28 ICT
 - **Branch:** `feature/119-p7-qa-03`
-- **PR:** —
+- **PR:** [#384](https://github.com/TronkIshere/Luna-Dust/pull/384)
 - **Last verified commit:** 025e7f4ef5f31d673a2297029aafb28e131dbb56 (measured security-accepted baseline).
-- **Merged commit:** —
+- **Merged commit:** [fb9f08d](https://github.com/TronkIshere/Luna-Dust/commit/fb9f08d5b2a635873e563106d1526b7c5866b844)
 - **Work completed:** Ran one measured load batch at 2× expected concurrency on isolated local staging.
 - **Files changed:** [Load report](../phases/evidence/P7_LOAD_TESTS.md) and [raw samples](../phases/evidence/P7_119_LOAD_SAMPLES.csv).
-- **Tests run and results:** 288 measured requests, 36.055 ms hosted command p95, 0 errors, 96 settlements, 0 ledger discrepancies.
-- **AC status:** Candidate evidence for both criteria is in the [report](../phases/evidence/P7_LOAD_TESTS.md).
+- **Tests run and results:** 288 measured requests, 36.055 ms hosted command p95, 0 errors, 96 settlements, 0 reconciliation discrepancies. Exact PR head and squash on master passed 12/12 mandatory checks. [Master receipt](https://github.com/TronkIshere/Luna-Dust/pull/384#issuecomment-7236468169).
+- **AC status:** 2/2 accepted. [Load report](../phases/evidence/P7_LOAD_TESTS.md) and [A02 review](https://github.com/TronkIshere/Luna-Dust/pull/384#issuecomment-7236393061).
 - **Final interfaces and contracts:** Existing service and database contracts apply.
 - **Known limitations / remaining work:** Four-client loopback staging capacity was measured. Public capacity is outside this run.
-- **Blockers:** Final head review and master verification pending.
+- **Blockers:** None within #119.
 - **Decisions made during execution:** [A01–A08 approval](https://github.com/TronkIshere/Luna-Dust/issues/118#issuecomment-7235501323)
-- **Downstream implications:** —
-- **Next exact action:** Validate, record the A02 review, merge and verify master before proceeding to #120.
+- **Downstream implications:** The private staging load evidence is available to [#125](ISSUE-0125.md).
+- **Next exact action:** Continue #120 and retain the approved developer-testing boundaries.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0116.md; the documents in §C
 
 ### Upstream change notices
@@ -178,3 +178,4 @@ Synchronised from the GitHub issue:
 | Date | Session summary |
 |---|---|
 | 2026-11-28 | Bounded representative load run approved. |
+| 2026-11-28 | Verified both acceptance criteria. The exact head and master squash each passed 12/12. |
