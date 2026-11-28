@@ -145,6 +145,12 @@ func set_camera(amount: float, recoil := Vector2.ZERO) -> void:
 		_camera.offset = _camera_offset + _pan * amount * _motion + recoil * 0.45 * _motion
 
 
+func reduce_current_motion() -> void:
+	_motion = 0.0
+	if layer.visible:
+		set_camera(0.0)
+
+
 func set_darkening(value: float) -> void:
 	_shade.material.set_shader_parameter("darkening", value)
 

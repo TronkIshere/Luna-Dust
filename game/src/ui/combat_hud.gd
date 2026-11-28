@@ -10,6 +10,8 @@ signal target_focused(id: String)
 const COMBAT_STYLE := preload("res://src/ui/combat_hud_style.gd")
 const ACTION_DETAILS := preload("res://src/ui/combat_action_details.gd")
 const JOURNAL := preload("res://src/ui/combat_journal.gd")
+const HOVER_GAP_MS := 140
+static var _turn_portraits: Dictionary[Texture2D, Texture2D] = {}
 
 # The queue handles action_resolved and unit_died through CombatFeedback.
 const CUE_TYPES := [
@@ -70,6 +72,10 @@ var _last_view: Dictionary = {}
 var _journal := JOURNAL.new()
 var _retreat_dialog: ConfirmPanel
 var _action_details := ""
+var _journal_pending := false
+var _turn_glint: Tween
+var _turn_chip: Button
+var _last_hover_ms := -HOVER_GAP_MS
 
 
 func _ready() -> void:
@@ -129,9 +135,11 @@ func _request_retreat() -> void:
 	_retreat_dialog.confirmed.connect(func() -> void:
 		_retreat_dialog = null
 		if not retreat.disabled and is_visible_in_tree():
+			_ui_cue("u02-confirm.wav")
 			retreat_requested.emit())
 	_retreat_dialog.cancelled.connect(func() -> void:
 		_retreat_dialog = null
+		_ui_cue("u03-cancel.wav")
 		retreat.grab_focus())
 
 
@@ -177,6 +185,9 @@ func set_input_locked(locked: bool) -> void:
 func _on_setting(key: String, _value: Variant) -> void:
 	if key == "colorblind_icons" and not _last_view.is_empty() and not _input_locked:
 		present(_last_view)
+	elif key in ["reduced_combat_motion", "fast_combat", "flicker_reduction"]:
+		if not COMBAT_STYLE.motion_enabled() or GameSettings.value("flicker_reduction"):
+			_clear_turn_glint()
 
 
 func _notification(what: int) -> void:
@@ -252,7 +263,7 @@ func present(view: Dictionary) -> Error:
 		button.set_meta("unavailable", action["target_ids"].is_empty())
 		if _ranked:
 			button.tooltip_text = ACTION_DETAILS.skill(id, action["target_ids"])
-			button.mouse_entered.connect(_inspect_action.bind(button.tooltip_text))
+			button.mouse_entered.connect(_hover_action.bind(button.tooltip_text))
 			button.focus_entered.connect(_inspect_action.bind(button.tooltip_text))
 			button.mouse_exited.connect(_restore_action_details)
 			button.focus_exited.connect(_restore_action_details)
@@ -264,6 +275,7 @@ func present(view: Dictionary) -> Error:
 
 
 func _present_turn_order(view: Dictionary) -> void:
+	_clear_turn_glint()
 	_clear(turn_order)
 	initiative.text = tr("ui.combat.round") % int(view.get("round", 0))
 	var fighters := {}
@@ -304,12 +316,30 @@ func _mark_turn_actor(id: String) -> void:
 	var marked := false
 	for chip: Button in turn_order.get_children():
 		var active: bool = not marked and chip.get_meta("actor_id") == id
-		COMBAT_STYLE.style_button(chip, COMBAT_STYLE.GOLD if active else chip.get_meta("side_accent"), active)
+		var had_mark := chip.has_meta("turn_active")
+		if not had_mark or active != chip.get_meta("turn_active"):
+			chip.set_meta("turn_active", active)
+			COMBAT_STYLE.style_button(chip, COMBAT_STYLE.GOLD if active else chip.get_meta("side_accent"), active)
+			if had_mark and active and COMBAT_STYLE.motion_enabled() and not GameSettings.value("flicker_reduction"):
+				_clear_turn_glint()
+				_turn_chip = chip
+				chip.self_modulate = Color(1.14, 1.10, 1.04)
+				_turn_glint = create_tween()
+				_turn_glint.tween_property(chip, "self_modulate", Color.WHITE, COMBAT_STYLE.TURN_SECONDS)
 		if active:
 			marked = true
 			active_unit.text = chip.accessibility_name
 			active_unit.tooltip_text = chip.tooltip_text
 			_inspect_turn(chip.tooltip_text)
+
+
+func _clear_turn_glint() -> void:
+	if _turn_glint != null:
+		_turn_glint.kill()
+	if is_instance_valid(_turn_chip):
+		_turn_chip.self_modulate = Color.WHITE
+	_turn_chip = null
+	_turn_glint = null
 
 
 func _inspect_turn(details: String) -> void:
@@ -335,6 +365,21 @@ func _inspect_action(details: String) -> void:
 	turn_detail.visible = not details.is_empty()
 
 
+func _hover_action(details: String) -> void:
+	_inspect_action(details)
+	if _input_locked or journal_panel.visible or is_instance_valid(_retreat_dialog):
+		return
+	var at := Time.get_ticks_msec()
+	if at - _last_hover_ms >= HOVER_GAP_MS:
+		_last_hover_ms = at
+		_ui_cue("u01-hover.wav", -27.0)
+
+
+func _ui_cue(file: String, level := -20.0) -> void:
+	if _ranked and _cue_audio_enabled and is_visible_in_tree():
+		CantoAudio.for_tree(get_tree()).play("ui/" + file, level)
+
+
 func _restore_action_details() -> void:
 	_inspect_action(_action_details)
 
@@ -343,6 +388,7 @@ func _toggle_journal(opened: bool) -> void:
 	COMBAT_STYLE.style_button(journal_button, COMBAT_STYLE.GOLD if opened else COMBAT_STYLE.EDGE, opened)
 	journal_panel.visible = opened
 	if opened:
+		_ui_cue("u12-journal-page.wav")
 		turn_detail.hide()
 		_journal.show_in(journal_text)
 		journal_text.grab_focus()
@@ -372,6 +418,7 @@ func _shortcut_input(event: InputEvent) -> void:
 		turn_detail.hide()
 	else:
 		return
+	_ui_cue("u03-cancel.wav")
 	get_viewport().set_input_as_handled()
 
 
@@ -384,6 +431,8 @@ func _turn_icon(fighter: Dictionary) -> Texture2D:
 	var atlas := frames.get_frame_texture(&"idle", 0) as AtlasTexture
 	if atlas == null:
 		return frames.get_frame_texture(&"idle", 0)
+	if _turn_portraits.has(atlas):
+		return _turn_portraits[atlas]
 	var silhouette := CharacterArt.silhouette(atlas)
 	var face_size := maxi(10, int(silhouette.size.y * 0.55))
 	var portrait := AtlasTexture.new()
@@ -391,6 +440,7 @@ func _turn_icon(fighter: Dictionary) -> Texture2D:
 	portrait.region = Rect2(atlas.region.position + Vector2(silhouette.get_center().x - face_size * 0.5, silhouette.position.y),
 		Vector2(face_size, face_size)).intersection(atlas.region)
 	portrait.filter_clip = true
+	_turn_portraits[atlas] = portrait
 	return portrait
 
 
@@ -422,6 +472,7 @@ func select_target(target_id: String) -> Error:
 		if node.get_meta("target_id", "") == target_id:
 			var command := _choice.duplicate()
 			command["target_id"] = target_id
+			_ui_cue("u02-confirm.wav")
 			command_requested.emit(command)
 			return OK
 	return ERR_INVALID_PARAMETER
@@ -433,13 +484,16 @@ func _select_skill(skill_id: String, target_ids: Array) -> void:
 	if _ranked and target_ids.is_empty():
 		_set_targets({}, [])
 		_inspect_action(ACTION_DETAILS.skill(skill_id, target_ids))
+		_ui_cue("u07-error.wav", -24.0)
 		return
+	_ui_cue("u04-tab-switch.wav")
 	_set_targets({"type": "use_skill", "skill_id": skill_id}, target_ids)
 
 
 func _select_move() -> void:
 	if _input_locked or _move_targets.is_empty():
 		return
+	_ui_cue("u04-tab-switch.wav")
 	_set_targets({"type": "move_rank"}, _move_targets)
 
 
@@ -452,7 +506,9 @@ func _select_item(index: int) -> void:
 		_set_targets({}, [])
 		_inspect_action(details)
 		items.select(0)
+		_ui_cue("u07-error.wav", -24.0)
 		return
+	_ui_cue("u11-item-inspect.wav")
 	_set_targets({"type": "use_item", "item_id": item["item_id"]}, item["target_ids"])
 	_action_details = details
 	_inspect_action(_action_details)
@@ -589,8 +645,9 @@ func _present_cue(event: Dictionary) -> Tween:
 
 
 func _apply_cue(event: Dictionary) -> void:
-	if _ranked and _journal.record(event) and journal_panel.visible:
-		_journal.show_in(journal_text, true)
+	if _ranked and _journal.record(event) and journal_panel.visible and not _journal_pending:
+		_journal_pending = true
+		_flush_journal.call_deferred()
 	match event["type"]:
 		"battle_started":
 			_cue(tr("ui.cue.encounter") % Localization.display(event["encounter_id"]))
@@ -636,6 +693,12 @@ func _apply_cue(event: Dictionary) -> void:
 			_cue(tr("ui.cue.round_ends") % int(event["round"]))
 		"battle_ended":
 			_cue(Localization.display(str(event["outcome"])), 5)
+
+
+func _flush_journal() -> void:
+	_journal_pending = false
+	if journal_panel.visible:
+		_journal.show_in(journal_text, true)
 
 
 func _cue(message: String, priority: int = 0) -> void:

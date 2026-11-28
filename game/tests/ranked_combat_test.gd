@@ -216,8 +216,39 @@ func _run() -> void:
 		"Switching language preserves the HP already applied by the event queue")
 	check(hud.journal_text.get_parsed_text().contains("5 sát thương"), "Journal history is translated on a live language change")
 	Localization.set_language("en", false)
+	await _check_readout_motion(arena, readout)
 	print("Godot ranked combat: ", "PASS" if _failures == 0 else "FAIL")
 	CantoAudio.for_tree(self).request_quit(0 if _failures == 0 else 1)
+
+
+func _check_readout_motion(arena: RankedArena, readout: Control) -> void:
+	GameSettings.set_value("reduced_combat_motion", false, false)
+	GameSettings.set_value("fast_combat", false, false)
+	GameSettings.set_value("flicker_reduction", false, false)
+	await create_timer(0.32).timeout
+	var id := "foe_warden"
+	arena.apply_event({"type": "hp_changed", "unit_id": id, "hp": 17})
+	check(readout.tooltip_text.contains("17 / 25 HP")
+		and is_equal_approx(readout._trail, 0.68) and readout._fill < readout._trail,
+		"Confirmed healing updates HP text before the green fill catches up")
+	arena.apply_event({"type": "hp_changed", "unit_id": id, "hp": 6})
+	check(readout.tooltip_text.contains("6 / 25 HP")
+		and is_equal_approx(readout._fill, 0.24) and readout._trail > readout._fill,
+		"Confirmed damage updates HP immediately and preserves the departing segment")
+	arena.apply_event({"type": "turn_started", "actor_id": id})
+	arena.apply_event({"type": "status_applied", "unit_id": id,
+		"status": {"status_id": "guard", "remaining": 2, "stacks": 1}})
+	check(readout._active and readout._turn_emphasis > 0.0
+		and "guard" in readout._status_ids and readout._status_emphasis > 0.0,
+		"A confirmed turn and an applied status each produce their own short emphasis")
+	GameSettings.set_value("reduced_combat_motion", true, false)
+	check(is_equal_approx(readout._trail, readout._fill)
+		and readout._turn_emphasis == 0.0 and readout._status_emphasis == 0.0,
+		"Switching to reduced motion settles any feedback already in progress")
+	arena.apply_event({"type": "hp_changed", "unit_id": id, "hp": 11})
+	check(readout._active and "guard" in readout._status_ids and is_equal_approx(readout._fill, 0.44)
+		and is_equal_approx(readout._trail, readout._fill), "Reduced motion preserves the static turn, status and exact HP")
+	GameSettings.set_value("reduced_combat_motion", false, false)
 
 
 func _fighter(id: String, side: String, rank: int, size: int) -> Dictionary:

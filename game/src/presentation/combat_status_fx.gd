@@ -75,7 +75,7 @@ func apply_event(event: Dictionary) -> void:
 
 
 func show_bleed_tick() -> Tween:
-	if not bleed.visible or GameSettings.value("flicker_reduction"):
+	if not bleed.visible or _steady_cues():
 		return null
 	bleed.stop()
 	bleed.animation = &"tick"
@@ -97,7 +97,7 @@ func _set_status(id: String, active: bool, animate := false) -> void:
 		effect.stop()
 		if effect == guard:
 			_guard_rim.enabled = false
-	elif animate and not GameSettings.value("flicker_reduction"):
+	elif animate and not _steady_cues():
 		effect.show()
 		effect.stop()
 		effect.modulate.a = 0.9
@@ -118,7 +118,11 @@ func _hold(effect: AnimatedSprite2D) -> void:
 
 
 func _setting_changed(key: String, value: Variant) -> void:
-	if key == "flicker_reduction" and value:
+	if key in ["flicker_reduction", "reduced_combat_motion"] and value:
 		for effect: AnimatedSprite2D in [guard, bleed]:
 			if effect.visible:
 				_hold(effect)
+
+
+func _steady_cues() -> bool:
+	return GameSettings.value("flicker_reduction") or GameSettings.value("reduced_combat_motion")

@@ -121,6 +121,13 @@ func _run() -> void:
 	_expect(cues.has("exploration/e12-light-drop.wav") and cues.has("combat/c13-bandage.wav"), "Accepted light and item events")
 	_expect(layers.get("Ambience") == "", "Combat clears Pitch ambience after the accepted light change")
 	cues.clear()
+	mix.observe_event({"type": "action_resolved", "skill_id": "canto1:tide_eye_matriarch_high_tide",
+		"result": "hit", "hp_delta": 0})
+	_expect(not cues.has("combat/c02-light-hit.wav"), "Zero-HP tidal displacement has no generic physical hit sound")
+	mix.observe_event({"type": "action_resolved", "skill_id": "watch_mend", "result": "hit", "hp_delta": 4})
+	_expect(cues.has("skills/alice-healing.wav") and not cues.has("combat/c02-light-hit.wav"),
+		"A confirmed heal without a dedicated cue uses the healing sound")
+	cues.clear()
 	mix.observe_event({"type": "unit_died", "source": "fled", "unit_id": "merfolk"})
 	_expect(cues == ["enemies/maddened-merfolk-retreat.wav"], "Fleeing Merfolk use the retreat cue")
 	await _settle(capture)

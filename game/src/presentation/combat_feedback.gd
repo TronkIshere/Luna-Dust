@@ -108,7 +108,13 @@ func _on_setting(key: String, value: Variant) -> void:
 		"shake": set_shake_enabled(bool(value))
 		"flicker_reduction": set_flicker_enabled(not value)
 		"closeups": set_closeups_enabled(bool(value))
-		"reduced_combat_motion": _reduced_motion = bool(value)
+		"reduced_combat_motion":
+			_reduced_motion = bool(value)
+			if _reduced_motion:
+				_reset_camera()
+				_reset_flash()
+				if is_instance_valid(_director):
+					_director.reduce_current_motion()
 		"cinematic_intensity": _lighter_cinematics = value == "reduced"
 
 
@@ -260,7 +266,8 @@ func _show_closeup(event: Dictionary, actor: AnimatedSprite2D, target: AnimatedS
 	if authored:
 		stop = minf(stop, _clip_seconds(_closeup_actor, clip, contact + 1) - _clip_seconds(_closeup_actor, clip, contact))
 	if stop > 0.0:
-		timeline.tween_callback(func() -> void: _director.set_camera(float(profile["zoom"]), recoil))
+		timeline.tween_callback(func() -> void:
+			_director.set_camera(float(profile["zoom"]), recoil if _shake_enabled else Vector2.ZERO))
 		timeline.tween_interval(stop)
 		timeline.tween_callback(_release_reactions.bind(participants))
 	if authored:
@@ -270,7 +277,8 @@ func _show_closeup(event: Dictionary, actor: AnimatedSprite2D, target: AnimatedS
 
 	if not recoil.is_zero_approx():
 		timeline.parallel().tween_method(func(amount: float) -> void:
-			_director.set_camera(float(profile["zoom"]) * (0.75 + amount * 0.25), recoil * amount),
+			_director.set_camera(float(profile["zoom"]) * (0.75 + amount * 0.25),
+				recoil * amount if _shake_enabled else Vector2.ZERO),
 			1.0, 0.0, 0.12).set_trans(Tween.TRANS_QUAD)
 	var restore: float = profile["return"]
 	timeline.tween_callback(func() -> void:
@@ -536,8 +544,8 @@ func _cinematic_number(text: String, target: AnimatedSprite2D, ink: Color, font_
 		clampf(_closeup_root.to_local(_effect_point(target)).y - 43.0 + drop, 27.0, 164.0))
 	var float_up := label.create_tween()
 	if not _reduced_motion:
-		float_up.tween_property(label, "position:y", label.position.y - 9.0, 0.15)
-	float_up.tween_property(label, "modulate:a", 0.0, 0.13).set_delay(0.11)
+		float_up.tween_property(label, "position:y", label.position.y - 11.0, 0.20)
+	float_up.tween_property(label, "modulate:a", 0.0, 0.21).set_delay(0.15)
 	float_up.tween_callback(label.queue_free)
 
 
@@ -983,26 +991,26 @@ func _impact(target: AnimatedSprite2D, delta: int, actor: AnimatedSprite2D, mele
 	_number_origin = target.global_position + Vector2(-10, -44)
 	_number.global_position = _number_origin
 
-	_sparks = CPUParticles2D.new()
-	_sparks.amount = 6
-	_sparks.one_shot = true
-	_sparks.emitting = false
-	_sparks.explosiveness = 1.0
-	_sparks.lifetime = 0.22
-	_sparks.initial_velocity_min = 22.0
-	_sparks.initial_velocity_max = 48.0
-	_sparks.gravity = Vector2(0, 60)
-	_sparks.texture = UiArt.texture("fx", "impact")
-	_sparks.scale_amount_min = 0.09
-	_sparks.scale_amount_max = 0.17
-	add_child(_sparks)
-	_sparks.global_position = point
-	_sparks.emitting = true
-	if _flicker_enabled:
+	if _flicker_enabled and not _reduced_motion:
+		_sparks = CPUParticles2D.new()
+		_sparks.amount = 6
+		_sparks.one_shot = true
+		_sparks.emitting = false
+		_sparks.explosiveness = 1.0
+		_sparks.lifetime = 0.22
+		_sparks.initial_velocity_min = 22.0
+		_sparks.initial_velocity_max = 48.0
+		_sparks.gravity = Vector2(0, 60)
+		_sparks.texture = UiArt.texture("fx", "impact")
+		_sparks.scale_amount_min = 0.09
+		_sparks.scale_amount_max = 0.17
+		add_child(_sparks)
+		_sparks.global_position = point
+		_sparks.emitting = true
 		_flashed_target = target
 		_target_color = target.self_modulate
 		target.self_modulate = _target_color.lerp(Color(1.0, 0.55, 0.47), 0.55)
-	if _shake_enabled and _camera != null:
+	if _shake_enabled and not _reduced_motion and _camera != null:
 		_camera_moved = true
 		_camera_offset = _camera.offset
 		_camera_rotation = _camera.rotation
@@ -1014,7 +1022,7 @@ func _impact(target: AnimatedSprite2D, delta: int, actor: AnimatedSprite2D, mele
 
 
 func _float_number(rise: float) -> void:
-	if _number != null:
+	if _number != null and not _reduced_motion:
 		_number.global_position = _number_origin - Vector2(0, rise)
 
 

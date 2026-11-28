@@ -748,6 +748,8 @@ func _fail(id: String, args: Array = []) -> void:
 	_status_message = [id, args]
 	_status.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_status.text = message
+	if _expedition_test:
+		print("P3 EXPEDITION NOTICE ", message)
 	if _test_requested:
 		_test_failed = true
 		print("P3 COMBAT FAIL ", message)

@@ -8,14 +8,30 @@ const INK := Color("#101612")
 const TEXT := Color("#e5dfd0")
 const HEALTH := Color("#8aaf77")
 const EDGE := Color("#575445")
+const DAMAGE_TRAIL := Color("#6d3d32")
+const HEAL_TRAIL := Color("#467b58")
+const HP_SECONDS := 0.28
+const TURN_SECONDS := 0.20
+const STATUS_SECONDS := 0.18
+const TARGET_SECONDS := 0.12
+
+static var _plates: Dictionary = {}
+
+
+static func motion_enabled() -> bool:
+	return not GameSettings.value("reduced_combat_motion") and not GameSettings.value("fast_combat")
 
 
 static func plate(fill: Color, edge: Color, emphasis := 1) -> StyleBoxFlat:
+	var key := "%s:%s:%d" % [fill.to_html(), edge.to_html(), emphasis]
+	if _plates.has(key):
+		return _plates[key]
 	var box := StyleBoxFlat.new()
 	box.bg_color = fill
 	box.border_color = edge
 	box.set_border_width_all(1)
 	box.border_width_bottom = emphasis
+	_plates[key] = box
 	return box
 
 
