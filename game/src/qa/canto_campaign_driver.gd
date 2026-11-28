@@ -1,7 +1,7 @@
 extends Node
 ## Drives the review campaign through its real map gates and local authority.
 
-const TRAIL := ["east", "north", "east", "east", "east", "east", "east", "west"]
+const TRAIL := ["east", "north", "east", "east", "east", "east", "east", "south"]
 const PARTY := ["knight_1", "rogue_2", "barber_surgeon_3", "dustreader_4"]
 const NEXT_ROOM := {"room-0": "room-5", "room-5": "room-10", "room-10": "room-6", "room-6": "room-11",
 	"room-11": "room-1", "room-1": "room-2", "room-2": "room-3"}

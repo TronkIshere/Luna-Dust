@@ -2,6 +2,12 @@
  "format": "art-manifest-v2",
  "note": "Built by python tools/art/build.py; validated by scripts/ci/validate_art.py",
  "assets": [
+  {"path": "game/assets/art/environment/canto_reconstruction/world_guild_hall_hearth.png", "batch": "sanctuary_guild_hall", "kind": "scene"},
+  {"path": "game/assets/art/environment/canto_reconstruction/world_guild_hall_registrar.png", "batch": "sanctuary_guild_hall", "kind": "scene"},
+  {"path": "game/assets/art/environment/canto_reconstruction/world_guild_hall_quartermaster.png", "batch": "sanctuary_guild_hall", "kind": "scene"},
+  {"path": "game/assets/art/environment/canto_reconstruction/world_guild_hall_recruitment.png", "batch": "sanctuary_guild_hall", "kind": "scene"},
+  {"path": "game/assets/art/environment/canto_reconstruction/world_guild_hall_fire.png", "batch": "sanctuary_guild_hall", "kind": "world_sprite", "cell": [80, 60], "frames": 4},
+  {"path": "game/assets/art/environment/canto_reconstruction/world_guild_hall_facade.png", "batch": "sanctuary_guild_hall", "kind": "scene"},
   {"path": "game/assets/art/environment/canto_reconstruction/arena_oculus.png", "batch": "world_boss_dressing", "kind": "scene"},
   {"path": "game/assets/art/environment/canto_reconstruction/arena_root_bed.png", "batch": "world_boss_dressing", "kind": "scene"},
   {"path": "game/assets/art/environment/canto_reconstruction/arena_tide_gauge.png", "batch": "world_boss_dressing", "kind": "scene"},

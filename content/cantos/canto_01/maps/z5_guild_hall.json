@@ -3,35 +3,53 @@
  "zone": "Z5",
  "kit": "sanctuary",
  "size": [
-  18,
-  12
+  41,
+  30
  ],
  "instance": "shared",
  "safe": true,
  "light": "dark",
  "spawn": [
-  2,
-  6
+  20,
+  28
  ],
  "rows": [
-  "##################",
-  "##################",
-  "###............###",
-  "###.............##",
-  "#........;......##",
-  "#........;......##",
-  "+..;.....;......##",
-  "#........;......##",
-  "#........;......##",
-  "###....##.......##",
-  "##################",
-  "##################"
+  "#########################################",
+  "#########################################",
+  "#########################################",
+  "#########################################",
+  "#########...........;...........#########",
+  "#########...........;...........#########",
+  "#########...........;...........#########",
+  "#########...........;...........#########",
+  "####................;................####",
+  "####................;................####",
+  "####................;................####",
+  "####................;................####",
+  "####................;................####",
+  "####................;................####",
+  "###.................;.................###",
+  "###.................;.................###",
+  "###.................;.................###",
+  "###.................;.................###",
+  "###.................;.................###",
+  "###.................;.................###",
+  "###.................;.................###",
+  "###.................;.................###",
+  "###.................;.................###",
+  "#########...........;...........#########",
+  "#########...........;...........#########",
+  "##############......;......##############",
+  "##############......;......##############",
+  "##############......;......##############",
+  "#################...;...#################",
+  "####################+####################"
  ],
  "exits": {
-  "west": {
+  "south": {
    "cell": [
-    0,
-    6
+    20,
+    29
    ],
    "to": "canto1:z4_poor_quarter",
    "entry": "east",
@@ -40,135 +58,148 @@
  },
  "props": [
   {
-   "prop": "fireplace",
-   "cell": [
-    8,
-    1
-   ],
-   "asset_mmo": "",
-   "at": [
-    290,
-    74
-   ],
-   "art_v3": "hearth",
-   "on_flag": {
-    "FLAG_FIRE_LIT": "damaged"
-   }
-  },
-  {
-   "prop": "counter",
-   "cell": [
-    5,
-    3
-   ],
-   "asset_mmo": "guild_counter",
-   "at": [
-    190,
-    127
-   ]
-  },
-  {
-   "prop": "counter",
-   "cell": [
-    12,
-    3
-   ],
-   "asset_mmo": "guild_counter",
-   "at": [
-    414,
-    127
-   ]
-  },
-  {
    "prop": "table_broken",
    "cell": [
-    5,
-    7
+    8,
+    18
    ],
-   "asset_mmo": "",
    "at": [
-    211,
-    265
+    266,
+    607
    ],
    "art_v3": "trestle"
   },
   {
    "prop": "bench",
    "cell": [
-    5,
-    8
+    8,
+    19
    ],
-   "asset_mmo": "",
    "at": [
-    213,
-    282
+    263,
+    638
    ],
    "art_v3": "bench"
   },
   {
    "prop": "table_broken",
    "cell": [
-    11,
-    7
+    12,
+    18
    ],
-   "asset_mmo": "",
    "at": [
-    383,
-    265
+    393,
+    607
    ],
    "art_v3": "trestle"
   },
   {
    "prop": "bench",
    "cell": [
-    11,
-    8
+    12,
+    19
    ],
-   "asset_mmo": "",
    "at": [
-    384,
-    282
+    389,
+    638
    ],
    "art_v3": "bench"
   },
   {
    "prop": "barrel",
    "cell": [
-    15,
-    9
+    5,
+    12
    ],
-   "asset_mmo": "",
    "at": [
-    492,
-    300
+    169,
+    410
    ]
+  },
+  {
+   "prop": "barrel",
+   "cell": [
+    35,
+    12
+   ],
+   "at": [
+    1149,
+    403
+   ]
+  },
+  {
+   "prop": "crate",
+   "cell": [
+    34,
+    13
+   ],
+   "at": [
+    1109,
+    447
+   ]
+  },
+  {
+   "prop": "sign",
+   "cell": [
+    27,
+    18
+   ],
+   "at": [
+    891,
+    590
+   ],
+   "art_v3": "notice_board"
+  },
+  {
+   "prop": "bench",
+   "cell": [
+    14,
+    26
+   ],
+   "at": [
+    477,
+    861
+   ],
+   "art_v3": "bench"
+  },
+  {
+   "prop": "bench",
+   "cell": [
+    26,
+    26
+   ],
+   "at": [
+    837,
+    861
+   ],
+   "art_v3": "bench"
   }
  ],
  "overlays": [],
  "anchors": {
   "fireplace": [
-   9,
-   5
+   20,
+   8
   ],
   "guild_anchor": [
-   9,
-   6
+   20,
+   12
   ],
   "hall_entry": [
-   2,
-   6
+   20,
+   28
   ]
  },
  "areas": {},
- "note": "Cold, then teal (#8FC7C4) once the fire is lit. The fireplace is the guild anchor: you wake here.",
+ "note": "The south entrance opens into the northbound aisle. The hearth turns teal once the hall is lit.",
  "subzones": [
   {
    "id": "canto1:z5_vestibule",
    "kind": "transition",
    "rect": [
-    0,
-    4,
-    4,
+    14,
+    25,
+    13,
     5
    ],
    "landmark": "hall_entry"
@@ -177,9 +208,9 @@
    "id": "canto1:z5_hearth_bay",
    "kind": "main",
    "rect": [
-    6,
-    1,
-    8,
+    13,
+    5,
+    15,
     7
    ],
    "landmark": "fireplace"
@@ -188,29 +219,51 @@
    "id": "canto1:z5_assembly_floor",
    "kind": "main",
    "rect": [
-    3,
-    6,
-    13,
-    4
+    15,
+    12,
+    11,
+    12
    ],
    "landmark": "guild_anchor"
   },
   {
-   "id": "canto1:z5_chronicle_bay",
+   "id": "canto1:z5_registrar_bay",
+   "kind": "side",
    "rect": [
-    4,
-    7,
-    3,
-    2
+    5,
+    8,
+    11,
+    7
    ]
   },
   {
    "id": "canto1:z5_supply_bay",
+   "kind": "side",
    "rect": [
+    26,
+    8,
     11,
-    3,
-    4,
-    3
+    7
+   ]
+  },
+  {
+   "id": "canto1:z5_mess_tables",
+   "kind": "side",
+   "rect": [
+    5,
+    15,
+    11,
+    8
+   ]
+  },
+  {
+   "id": "canto1:z5_recruitment_bay",
+   "kind": "side",
+   "rect": [
+    26,
+    16,
+    11,
+    7
    ]
   }
  ],
@@ -222,293 +275,1211 @@
     "name": "HallFloor",
     "material": "oak",
     "contour": [
-     [96, 55],
-     [480, 55],
-     [480, 89],
-     [512, 89],
-     [512, 321],
-     [252, 321],
-     [252, 285],
-     [223, 285],
-     [223, 321],
-     [96, 321],
-     [96, 294],
-     [27, 294],
-     [27, 226],
-     [0, 226],
-     [0, 191],
-     [27, 191],
-     [27, 124],
-     [96, 124]
+     [
+      288,
+      128
+     ],
+     [
+      1024,
+      128
+     ],
+     [
+      1024,
+      256
+     ],
+     [
+      1184,
+      256
+     ],
+     [
+      1184,
+      448
+     ],
+     [
+      1216,
+      448
+     ],
+     [
+      1216,
+      736
+     ],
+     [
+      1024,
+      736
+     ],
+     [
+      1024,
+      800
+     ],
+     [
+      864,
+      800
+     ],
+     [
+      864,
+      896
+     ],
+     [
+      768,
+      896
+     ],
+     [
+      768,
+      928
+     ],
+     [
+      672,
+      928
+     ],
+     [
+      672,
+      960
+     ],
+     [
+      640,
+      960
+     ],
+     [
+      640,
+      928
+     ],
+     [
+      544,
+      928
+     ],
+     [
+      544,
+      896
+     ],
+     [
+      448,
+      896
+     ],
+     [
+      448,
+      800
+     ],
+     [
+      288,
+      800
+     ],
+     [
+      288,
+      736
+     ],
+     [
+      96,
+      736
+     ],
+     [
+      96,
+      448
+     ],
+     [
+      128,
+      448
+     ],
+     [
+      128,
+      256
+     ],
+     [
+      288,
+      256
+     ]
     ]
    },
    {
-    "name": "HearthBase",
-    "material": "street",
-    "contour": [
-     [235, 60],
-     [346, 60],
-     [350, 104],
-     [326, 109],
-     [237, 102],
-     [224, 85]
-    ],
-    "feather": 4
-   },
-   {
-    "name": "NorthWall",
+    "name": "HighNorthWall",
     "material": "masonry",
     "contour": [
-     [96, 17],
-     [480, 17],
-     [480, 64],
-     [96, 64]
+     [
+      288,
+      82
+     ],
+     [
+      1024,
+      82
+     ],
+     [
+      1024,
+      133
+     ],
+     [
+      288,
+      133
+     ]
     ],
     "barrier": true
    },
    {
-    "name": "NorthCap",
+    "name": "WestHearthReturn",
+    "material": "masonry",
+    "contour": [
+     [
+      266,
+      128
+     ],
+     [
+      287,
+      128
+     ],
+     [
+      287,
+      256
+     ],
+     [
+      266,
+      256
+     ]
+    ],
+    "barrier": true
+   },
+   {
+    "name": "EastHearthReturn",
+    "material": "masonry",
+    "contour": [
+     [
+      1024,
+      128
+     ],
+     [
+      1046,
+      128
+     ],
+     [
+      1046,
+      256
+     ],
+     [
+      1024,
+      256
+     ]
+    ],
+    "barrier": true
+   },
+   {
+    "name": "NorthWestServiceWall",
+    "material": "masonry",
+    "contour": [
+     [
+      128,
+      214
+     ],
+     [
+      288,
+      214
+     ],
+     [
+      288,
+      259
+     ],
+     [
+      128,
+      259
+     ]
+    ],
+    "barrier": true
+   },
+   {
+    "name": "NorthEastServiceWall",
+    "material": "masonry",
+    "contour": [
+     [
+      1024,
+      214
+     ],
+     [
+      1184,
+      214
+     ],
+     [
+      1184,
+      259
+     ],
+     [
+      1024,
+      259
+     ]
+    ],
+    "barrier": true
+   },
+   {
+    "name": "WestServiceWall",
+    "material": "masonry",
+    "contour": [
+     [
+      104,
+      256
+     ],
+     [
+      127,
+      256
+     ],
+     [
+      127,
+      448
+     ],
+     [
+      104,
+      448
+     ]
+    ],
+    "barrier": true
+   },
+   {
+    "name": "EastServiceWall",
+    "material": "masonry",
+    "contour": [
+     [
+      1184,
+      256
+     ],
+     [
+      1208,
+      256
+     ],
+     [
+      1208,
+      448
+     ],
+     [
+      1184,
+      448
+     ]
+    ],
+    "barrier": true
+   },
+   {
+    "name": "WestAssemblyWall",
+    "material": "masonry",
+    "contour": [
+     [
+      72,
+      448
+     ],
+     [
+      95,
+      448
+     ],
+     [
+      95,
+      736
+     ],
+     [
+      72,
+      736
+     ]
+    ],
+    "barrier": true
+   },
+   {
+    "name": "EastRecruitmentWall",
+    "material": "masonry",
+    "contour": [
+     [
+      1216,
+      448
+     ],
+     [
+      1240,
+      448
+     ],
+     [
+      1240,
+      736
+     ],
+     [
+      1216,
+      736
+     ]
+    ],
+    "barrier": true
+   },
+   {
+    "name": "WestWingReturn",
+    "material": "masonry",
+    "contour": [
+     [
+      96,
+      736
+     ],
+     [
+      288,
+      736
+     ],
+     [
+      288,
+      764
+     ],
+     [
+      96,
+      764
+     ]
+    ],
+    "barrier": true
+   },
+   {
+    "name": "EastWingReturn",
+    "material": "masonry",
+    "contour": [
+     [
+      1024,
+      736
+     ],
+     [
+      1216,
+      736
+     ],
+     [
+      1216,
+      764
+     ],
+     [
+      1024,
+      764
+     ]
+    ],
+    "barrier": true
+   },
+   {
+    "name": "WestWingBuffer",
+    "material": "masonry",
+    "contour": [
+     [
+      288,
+      800
+     ],
+     [
+      448,
+      800
+     ],
+     [
+      448,
+      826
+     ],
+     [
+      288,
+      826
+     ]
+    ],
+    "barrier": true
+   },
+   {
+    "name": "EastWingBuffer",
+    "material": "masonry",
+    "contour": [
+     [
+      864,
+      800
+     ],
+     [
+      1024,
+      800
+     ],
+     [
+      1024,
+      826
+     ],
+     [
+      864,
+      826
+     ]
+    ],
+    "barrier": true
+   },
+   {
+    "name": "WestVestibuleWall",
+    "material": "masonry",
+    "contour": [
+     [
+      419,
+      801
+     ],
+     [
+      447,
+      801
+     ],
+     [
+      447,
+      895
+     ],
+     [
+      419,
+      895
+     ]
+    ],
+    "barrier": true
+   },
+   {
+    "name": "EastVestibuleWall",
+    "material": "masonry",
+    "contour": [
+     [
+      865,
+      801
+     ],
+     [
+      893,
+      801
+     ],
+     [
+      893,
+      895
+     ],
+     [
+      865,
+      895
+     ]
+    ],
+    "barrier": true
+   },
+   {
+    "name": "LeftVestibuleShoulder",
+    "material": "masonry",
+    "contour": [
+     [
+      448,
+      897
+     ],
+     [
+      544,
+      897
+     ],
+     [
+      544,
+      923
+     ],
+     [
+      448,
+      923
+     ]
+    ],
+    "barrier": true
+   },
+   {
+    "name": "RightVestibuleShoulder",
+    "material": "masonry",
+    "contour": [
+     [
+      768,
+      897
+     ],
+     [
+      864,
+      897
+     ],
+     [
+      864,
+      923
+     ],
+     [
+      768,
+      923
+     ]
+    ],
+    "barrier": true
+   },
+   {
+    "name": "SouthDoorWest",
+    "material": "masonry",
+    "contour": [
+     [
+      605,
+      927
+     ],
+     [
+      640,
+      927
+     ],
+     [
+      640,
+      954
+     ],
+     [
+      605,
+      954
+     ]
+    ],
+    "barrier": true
+   },
+   {
+    "name": "SouthDoorEast",
+    "material": "masonry",
+    "contour": [
+     [
+      672,
+      927
+     ],
+     [
+      707,
+      927
+     ],
+     [
+      707,
+      954
+     ],
+     [
+      672,
+      954
+     ]
+    ],
+    "barrier": true
+   },
+   {
+    "name": "NorthCoping",
     "material": "basalt",
     "contour": [
-     [96, 0],
-     [480, 0],
-     [480, 19],
-     [96, 19]
+     [
+      288,
+      70
+     ],
+     [
+      1024,
+      70
+     ],
+     [
+      1024,
+      83
+     ],
+     [
+      288,
+      83
+     ]
     ]
-   },
-   {
-    "name": "SideWallWest",
-    "material": "masonry",
-    "contour": [
-     [10, 121],
-     [31, 121],
-     [31, 191],
-     [10, 191]
-    ],
-    "barrier": true
-   },
-   {
-    "name": "SideWallWestReturn",
-    "material": "masonry",
-    "contour": [
-     [10, 226],
-     [31, 226],
-     [31, 294],
-     [10, 294]
-    ],
-    "barrier": true
-   },
-   {
-    "name": "SideWallEastUpper",
-    "material": "masonry",
-    "contour": [
-     [481, 23],
-     [506, 23],
-     [506, 89],
-     [481, 89]
-    ],
-    "barrier": true
-   },
-   {
-    "name": "SideWallEast",
-    "material": "masonry",
-    "contour": [
-     [513, 89],
-     [537, 89],
-     [537, 326],
-     [513, 326]
-    ],
-    "barrier": true
-   },
-   {
-    "name": "SouthRimLeft",
-    "material": "masonry",
-    "contour": [
-     [96, 321],
-     [223, 321],
-     [223, 338],
-     [96, 338]
-    ],
-    "barrier": true
-   },
-   {
-    "name": "SouthRimRight",
-    "material": "masonry",
-    "contour": [
-     [252, 321],
-     [537, 321],
-     [537, 338],
-     [252, 338]
-    ],
-    "barrier": true
-   },
-   {
-    "name": "EntryStone",
-    "material": "street",
-    "contour": [
-     [0, 192],
-     [92, 192],
-     [92, 223],
-     [0, 223]
-    ],
-    "feather": 5
    }
   ]
  },
- "shared_spawn": [288, 208],
+ "shared_spawn": [
+  656,
+  688
+ ],
  "decor": [
   {
    "asset_mmo": "guild_column",
-   "at": [132, 148]
+   "at": [
+    515,
+    515
+   ]
   },
   {
    "asset_mmo": "guild_column",
-   "at": [472, 148]
+   "at": [
+    797,
+    515
+   ]
   },
   {
    "asset_mmo": "guild_column",
-   "at": [132, 284]
+   "at": [
+    515,
+    713
+   ]
   },
   {
    "asset_mmo": "guild_column",
-   "at": [472, 284]
+   "at": [
+    797,
+    713
+   ]
+  },
+  {
+   "asset_mmo": "guild_column",
+   "at": [
+    531,
+    827
+   ]
+  },
+  {
+   "asset_mmo": "guild_column",
+   "at": [
+    781,
+    827
+   ]
   }
  ],
  "npcs": [
   {
    "id": "canto1:registrar",
-   "at": [189, 109],
+   "at": [
+    333,
+    411
+   ],
    "service": "prep"
   },
   {
    "id": "canto1:quartermaster",
-   "at": [415, 109],
+   "at": [
+    993,
+    412
+   ],
    "service": "recovery"
   },
   {
    "id": "canto1:recruiter",
-   "at": [451, 245],
+   "at": [
+    1047,
+    650
+   ],
    "service": "recruit"
+  },
+  {
+   "id": "canto1:hall_runner",
+   "skin": "julian",
+   "at": [
+    564,
+    661
+   ],
+   "patrol": [
+    [
+     564,
+     553
+    ],
+    [
+     438,
+     553
+    ],
+    [
+     438,
+     661
+    ]
+   ],
+   "patrol_delay": 0.3
+  },
+  {
+   "id": "canto1:hall_porter",
+   "skin": "old_woman",
+   "at": [
+    978,
+    709
+   ],
+   "patrol": [
+    [
+     1129,
+     709
+    ],
+    [
+     1129,
+     670
+    ],
+    [
+     978,
+     670
+    ]
+   ],
+   "patrol_delay": 0.7
+  },
+  {
+   "id": "canto1:hall_scribe",
+   "skin": "dust_merchant",
+   "at": [
+    751,
+    465
+   ],
+   "patrol": [
+    [
+     751,
+     351
+    ],
+    [
+     858,
+     351
+    ],
+    [
+     858,
+     465
+    ]
+   ],
+   "patrol_delay": 1.1
   }
  ],
  "collision": [
   [
-   241,
-   62,
-   98,
-   12
+   288,
+   128,
+   736,
+   5
   ],
   [
-   154,
-   113,
-   72,
-   14
-  ],
-  [
-   378,
-   113,
-   72,
-   14
-  ],
-  [
-   187,
-   255,
-   49,
-   10
-  ],
-  [
-   189,
-   274,
-   48,
-   8
-  ],
-  [
-   359,
-   255,
-   48,
-   10
-  ],
-  [
-   360,
-   274,
-   48,
-   8
-  ],
-  [
-   482,
-   287,
-   18,
+   238,
+   596,
+   53,
    13
   ],
   [
-   120,
-   136,
-   24,
-   12
+   240,
+   627,
+   46,
+   11
   ],
   [
-   460,
-   136,
-   24,
-   12
+   367,
+   595,
+   53,
+   13
   ],
   [
-   120,
-   272,
-   24,
-   12
-  ],
-  [
-   460,
-   272,
-   24,
-   12
-  ],
-  [
-   181,
-   101,
-   16,
-   8
-  ],
-  [
-   407,
-   101,
-   16,
-   8
-  ],
-  [
-   443,
-   235,
-   16,
+   367,
+   627,
+   48,
    10
+  ],
+  [
+   160,
+   399,
+   18,
+   11
+  ],
+  [
+   1140,
+   391,
+   18,
+   12
+  ],
+  [
+   1100,
+   435,
+   18,
+   12
+  ],
+  [
+   882,
+   578,
+   18,
+   12
+  ],
+  [
+   450,
+   850,
+   50,
+   13
+  ],
+  [
+   809,
+   850,
+   53,
+   13
+  ],
+  [
+   182,
+   475,
+   212,
+   20
+  ],
+  [
+   918,
+   475,
+   168,
+   17
+  ],
+  [
+   448,
+   787,
+   119,
+   20
+  ],
+  [
+   745,
+   787,
+   119,
+   20
+  ],
+  [
+   502,
+   503,
+   26,
+   12
+  ],
+  [
+   784,
+   503,
+   26,
+   12
+  ],
+  [
+   502,
+   701,
+   26,
+   12
+  ],
+  [
+   784,
+   701,
+   26,
+   12
+  ],
+  [
+   518,
+   815,
+   26,
+   12
+  ],
+  [
+   768,
+   815,
+   26,
+   12
   ]
  ],
  "flames": [
   {
-   "at": [290, 66],
-   "size": [14, 10],
-   "flag": "FLAG_FIRE_LIT"
+   "at": [
+    656,
+    145
+   ],
+   "flag": "FLAG_FIRE_LIT",
+   "glow": 276,
+   "animation": "res://assets/art/environment/canto_reconstruction/world_guild_hall_fire.tres"
   }
  ],
  "reconstruction": {
-  "ambient": "#bcaa98",
+  "ambient": "#c8bcac",
   "surfaces": [
-   {"name": "MeetingAisle", "material": "world_sanctuary_floor", "contour": [[38, 191], [136, 189], [214, 187], [260, 154], [317, 154], [321, 286], [253, 286], [225, 244], [142, 229], [31, 226]], "feather": 7},
-   {"name": "SupplyStoneApron", "material": "world_sanctuary_path", "contour": [[341, 85], [478, 85], [493, 156], [455, 183], [339, 163]], "feather": 5}
+   {
+    "name": "ChronicleDivider",
+    "material": "world_ruins_wall",
+    "contour": [
+     [
+      182,
+      475
+     ],
+     [
+      394,
+      475
+     ],
+     [
+      394,
+      497
+     ],
+     [
+      182,
+      497
+     ]
+    ]
+   },
+   {
+    "name": "SupplyDivider",
+    "material": "world_ruins_wall",
+    "contour": [
+     [
+      918,
+      475
+     ],
+     [
+      1086,
+      475
+     ],
+     [
+      1086,
+      493
+     ],
+     [
+      918,
+      493
+     ]
+    ]
+   },
+   {
+    "name": "LeftEntryScreen",
+    "material": "world_ruins_wall",
+    "contour": [
+     [
+      448,
+      789
+     ],
+     [
+      567,
+      789
+     ],
+     [
+      567,
+      812
+     ],
+     [
+      448,
+      812
+     ]
+    ]
+   },
+   {
+    "name": "RightEntryScreen",
+    "material": "world_ruins_wall",
+    "contour": [
+     [
+      745,
+      789
+     ],
+     [
+      864,
+      789
+     ],
+     [
+      864,
+      812
+     ],
+     [
+      745,
+      812
+     ]
+    ]
+   }
   ],
   "ridges": [
-   {"name": "HallLintel", "crest": [[95, 19], [480, 19]], "drop": 28, "material": "world_ruins_wall", "foot": "masonry"}
+   {
+    "name": "MasonryHeader",
+    "crest": [
+     [
+      288,
+      83
+     ],
+     [
+      1024,
+      83
+     ]
+    ],
+    "drop": 30,
+    "material": "world_ruins_wall",
+    "foot": "masonry"
+   },
+   {
+    "name": "LeftNaveFooting",
+    "crest": [
+     [
+      457,
+      502
+     ],
+     [
+      535,
+      502
+     ]
+    ],
+    "drop": 14,
+    "material": "world_ruins_wall"
+   },
+   {
+    "name": "RightNaveFooting",
+    "crest": [
+     [
+      777,
+      502
+     ],
+     [
+      855,
+      502
+     ]
+    ],
+    "drop": 14,
+    "material": "world_ruins_wall"
+   },
+   {
+    "name": "LeftLowerFooting",
+    "crest": [
+     [
+      457,
+      700
+     ],
+     [
+      535,
+      700
+     ]
+    ],
+    "drop": 14,
+    "material": "world_ruins_wall"
+   },
+   {
+    "name": "RightLowerFooting",
+    "crest": [
+     [
+      777,
+      700
+     ],
+     [
+      855,
+      700
+     ]
+    ],
+    "drop": 14,
+    "material": "world_ruins_wall"
+   }
   ],
   "structures": [
-   {"name": "FiresideReturnWest", "behind": true, "art": "world_guild_1", "at": [173, 110], "width": 141, "footprint": [109, 102, 112, 7]},
-   {"name": "QuartermasterBay", "behind": true, "art": "world_guild_2", "at": [426, 124], "width": 125, "footprint": [383, 111, 70, 12]},
-   {"name": "ChronicleScreen", "behind": true, "art": "world_guild_4", "at": [182, 266], "width": 111, "footprint": [140, 252, 55, 10]},
-   {"name": "RecruitmentScreen", "behind": true, "art": "world_guild_1", "at": [435, 282], "width": 133, "footprint": [398, 269, 42, 10]}
+   {
+    "name": "GreatHearth",
+    "art": "world_guild_hall_hearth",
+    "at": [
+     656,
+     244
+    ],
+    "width": 296,
+    "footprint": [
+     513,
+     225,
+     286,
+     20
+    ],
+    "behind": false
+   },
+   {
+    "name": "RegistrarBay",
+    "art": "world_guild_hall_registrar",
+    "at": [
+     330,
+     392
+    ],
+    "width": 232,
+    "footprint": [
+     220,
+     377,
+     217,
+     16
+    ],
+    "behind": false
+   },
+   {
+    "name": "QuartermasterBay",
+    "art": "world_guild_hall_quartermaster",
+    "at": [
+     992,
+     389
+    ],
+    "width": 232,
+    "footprint": [
+     879,
+     372,
+     230,
+     18
+    ],
+    "behind": false
+   },
+   {
+    "name": "RecruitmentChancery",
+    "art": "world_guild_hall_recruitment",
+    "at": [
+     1043,
+     631
+    ],
+    "width": 238,
+    "footprint": [
+     929,
+     611,
+     227,
+     20
+    ],
+    "behind": false
+   },
+   {
+    "name": "MessScreen",
+    "art": "world_guild_4",
+    "at": [
+     316,
+     578
+    ],
+    "width": 253,
+    "footprint": [
+     206,
+     565,
+     211,
+     13
+    ],
+    "behind": false
+   },
+   {
+    "name": "VestibuleWestReturn",
+    "art": "world_guild_1",
+    "at": [
+     481,
+     816
+    ],
+    "width": 112,
+    "footprint": [
+     436,
+     802,
+     90,
+     14
+    ],
+    "behind": true
+   },
+   {
+    "name": "VestibuleEastReturn",
+    "art": "world_guild_1",
+    "at": [
+     831,
+     816
+    ],
+    "width": 112,
+    "footprint": [
+     786,
+     802,
+     90,
+     14
+    ],
+    "behind": true
+   }
   ],
   "lights": [
-   {"at": [291, 105], "kind": "moon", "diameter": 165, "energy": 0.47},
-   {"at": [223, 209], "kind": "lamp", "diameter": 145, "energy": 0.51},
-   {"at": [445, 202], "kind": "lamp", "diameter": 122, "energy": 0.45}
+   {
+    "at": [
+     656,
+     226
+    ],
+    "kind": "moon",
+    "diameter": 360,
+    "energy": 0.44
+   },
+   {
+    "at": [
+     333,
+     413
+    ],
+    "kind": "lamp",
+    "diameter": 237,
+    "energy": 0.64
+   },
+   {
+    "at": [
+     992,
+     407
+    ],
+    "kind": "lamp",
+    "diameter": 232,
+    "energy": 0.55
+   },
+   {
+    "at": [
+     306,
+     623
+    ],
+    "kind": "lamp",
+    "diameter": 231,
+    "energy": 0.52
+   },
+   {
+    "at": [
+     1040,
+     654
+    ],
+    "kind": "lamp",
+    "diameter": 219,
+    "energy": 0.54
+   },
+   {
+    "at": [
+     655,
+     857
+    ],
+    "kind": "lamp",
+    "diameter": 259,
+    "energy": 0.65
+   },
+   {
+    "at": [
+     655,
+     519
+    ],
+    "kind": "moon",
+    "diameter": 292,
+    "energy": 0.3
+   }
   ]
  }
 }
