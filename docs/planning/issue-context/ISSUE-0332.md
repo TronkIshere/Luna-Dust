@@ -198,22 +198,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `docs/332-p65-gate-01`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/5 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #326 open, #327 open, #328 open, #329 open, #330 open, #331 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #326, #327, #328, #329, #330, #331 are open. Do not create a branch.
+- **Status:** DONE
+- **Started:** 2026-11-28
+- **Branch:** `codex/phase-65-acceptance`
+- **PR:** See the closing pull request on [#332](https://github.com/TronkIshere/Luna-Dust/issues/332).
+- **Last verified integration commit:** [9d098df](https://github.com/TronkIshere/Luna-Dust/commit/9d098df3e24e53c24083afdfcf977685c1329038).
+- **Merged commit:** See the squash commit on the closing pull request.
+- **Work completed:** Integrated and verified the Phase 6.5 artwork. Removed the legacy status atlas fallback and archived the remaining Phase 6 placeholders outside the Godot project.
+- **Files changed:** Combat HUD and regression checks, the [asset inventory diff](../phases/evidence/P65_PHASE6_INVENTORY_DIFF.csv), and the [phase closure record](../phases/P6_5_REFACTOR_ASSETS.md#101-closure-record--2026-11-28).
+- **Tests run and results:** The closure record and PR link the completed Godot checks, Windows and Linux exports, staging walkthrough and asset inventory.
+- **AC status:** 487 assets with 0 placeholder flags. The 241 flagged Phase 6 assets split into 82 replaced at the original paths and 159 retired. Regional captures and the character silhouette sheet are attached to the closure record. The user approved the environment groups and directed the phase closure in the Codex session.
+- **Final interfaces and contracts:** Existing gameplay and wire contracts remain compatible. The HUD uses the approved status and accessibility artwork.
+- **Known limitations / remaining work:** GitHub did not record a separate approving review for #386. Some generation providers did not expose a seed. Batch records preserve the inputs, parameters and source images.
+- **Blockers:** GitHub confirmed #326–#331 closed.
+- **Decisions made during execution:** Archived the original files outside the Godot project. Removed the redundant HUD fallback now that all eight supported status silhouettes have approved textures.
+- **Downstream implications:** The Phase 6.5 asset dependency for #126 is satisfied. G2 retains its own criteria.
+- **Next exact action:** Continue the remaining G2 checks in #126.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0326.md, ISSUE-0327.md, ISSUE-0328.md, ISSUE-0329.md, ISSUE-0330.md, ISSUE-0331.md; the documents in §C
 
 ### Upstream change notices
