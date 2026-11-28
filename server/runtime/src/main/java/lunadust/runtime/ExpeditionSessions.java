@@ -204,7 +204,7 @@ final class ExpeditionSessions {
             String scenario = (String) command.get("scenario_id");
             boolean isCanto = !"expedition".equals(scenario);
             if (run != null || isCanto && (canto == null || !canto.soloRoutes().contains(scenario))
-                    || (roles == null) == (ids == null) || isCanto && ids == null) {
+                    || (roles == null) == (ids == null) || isCanto && dustDrop != null && ids == null) {
                 return error(id, "invalid_command", false);
             }
             var rules = isCanto ? new RankedSessions(canto.ranked(), wire, seeds, ignored -> {}) : ranked;
