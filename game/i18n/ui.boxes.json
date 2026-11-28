@@ -873,6 +873,90 @@
    "w": 340,
    "lines": 3
   },
+  "ui.guild.cooldown": {
+   "w": 450,
+   "lines": 2
+  },
+  "ui.guild.emblem": {
+   "w": 450,
+   "lines": 2
+  },
+  "ui.guild.emblem_adventurers": {
+   "w": 360,
+   "lines": 2
+  },
+  "ui.guild.emblem_aeloria": {
+   "w": 360,
+   "lines": 2
+  },
+  "ui.guild.emblem_ancients": {
+   "w": 360,
+   "lines": 2
+  },
+  "ui.guild.emblem_blood_basin": {
+   "w": 360,
+   "lines": 2
+  },
+  "ui.guild.emblem_church": {
+   "w": 360,
+   "lines": 2
+  },
+  "ui.guild.emblem_earthfolk": {
+   "w": 360,
+   "lines": 2
+  },
+  "ui.guild.emblem_fishfolk": {
+   "w": 360,
+   "lines": 2
+  },
+  "ui.guild.emblem_mine_brothers": {
+   "w": 360,
+   "lines": 2
+  },
+  "ui.guild.emblem_royal": {
+   "w": 360,
+   "lines": 2
+  },
+  "ui.guild.filtered": {
+   "w": 450,
+   "lines": 2
+  },
+  "ui.guild.invalid_characters": {
+   "w": 450,
+   "lines": 2
+  },
+  "ui.guild.invalid_emblem": {
+   "w": 450,
+   "lines": 2
+  },
+  "ui.guild.invalid_length": {
+   "w": 450,
+   "lines": 2
+  },
+  "ui.guild.name": {
+   "w": 450,
+   "lines": 2
+  },
+  "ui.guild.name_hint": {
+   "w": 450,
+   "lines": 2
+  },
+  "ui.guild.save": {
+   "w": 450,
+   "lines": 2
+  },
+  "ui.guild.sign_in": {
+   "w": 450,
+   "lines": 2
+  },
+  "ui.guild.taken": {
+   "w": 450,
+   "lines": 2
+  },
+  "ui.guild.unavailable": {
+   "w": 450,
+   "lines": 2
+  },
   "ui.inspect.accuracy": {
    "w": 190,
    "lines": 2

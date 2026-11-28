@@ -8,7 +8,7 @@
 
 | Item | Canto I |
 |------|---------|
-| Prologue | Z0 cliff → Z1a–c ruins → Z2 hill road → Z3 dust merchant → Z4 poor quarter → Z5 guild hall (Lore XVIII), 12–15 min, instanced per player up to Z2 |
+| Prologue | Z0 cliff → Z1a–c ruins → Z2 hill road → Z3 dust merchant → Z4 poor quarter → Z5 guild hall (Lore XVIII), instanced per player up to Z2. The delegated Owner accepted the measured pacing of the revised safe route in [#110](https://github.com/TronkIshere/Luna-Dust/issues/110). |
 | Hub | Sanctuary = the poor quarter (Z4) and the guild hall (Z5), shared online town (GDD §12.1) |
 | Regions | **Ancient Ruins** (Di tích cổ đại) and **Tidecaves** (Hang ven biển, Hang Ngư Nhân). No other region. |
 | Enemies | 4–5 types per region (8–10 total). The prologue's Repeater and Dust-Root belong to the Ruins, and the Tide-Eye to the Tidecaves. |
@@ -21,7 +21,7 @@
 ## 2. Gameplay rulings (D-38…D-41)
 
 **D-38 Protagonist and NPCs.**
-- The **Awakened** (Người Tỉnh Dậy) is the player's single map avatar and guild master, and an observer. They never die permanently. They fight only in the prologue, where they cannot truly die (Lore XVIII §10). After the prologue they lead the party on the map but do not take a combat rank.
+- The **Awakened** (Người Tỉnh Dậy) is the player's single map avatar, guild master and observer. The approved T01–T15 prologue uses safe surface exploration and ends at guild naming. The Awakened leads the party on the map without taking a combat rank. Playable combat begins in Expedition. Nguyễn Hữu Trọng approved the change to the earlier tutorial-battle route on 2026-11-27 at 18:33–18:45 ICT. [Decision and revised acceptance](https://github.com/TronkIshere/Luna-Dust/issues/110).
 - Town and guild NPCs cannot be attacked and do not die. They can vanish, leave or change only through canon events (Lore q57, q64).
 - **Recruited adventurers keep permanent death** (C-1 unchanged).
 

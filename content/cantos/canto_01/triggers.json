@@ -1,19 +1,18 @@
 {
  "format": "canto-triggers-v1",
- "note": "Lore XVIII §3 and §12 (T01-T15, flags), beats B01-B15 (CANTO_I_PLAN §3). A trigger fires once, only after every trigger in \"after\", when an event {on, zone, target} matches. Exits open on the map \"requires\" flags.",
+ "note": "T01-T15 candidate route. Surface exploration stays safe through Z5; gameplay encounters start in Expedition.",
  "flags": {
   "FLAG_WOKE": "T01 scene ends; movement on (Lore XVIII §12)",
   "FLAG_GEAR": "sword equipped; with FLAG_SEA_SEEN opens Z0 east (Lore XVIII §12)",
   "FLAG_JOURNAL": "puddle scene seen; character journal on (proposal, #106)",
   "FLAG_SEA_SEEN": "sea edge reached, empty vial received; with FLAG_GEAR opens Z0 east (proposal, #106; Lore T04 unlocks the path to Z1)",
-  "FLAG_MET_PAIR": "dialogue A ends; starts battle 1 (Lore XVIII §12)",
-  "FLAG_B1_DONE": "battle 1 won; opens Z1a north (Lore XVIII §12)",
-  "FLAG_B2_DONE": "battle 2 won; dialogue C (Lore XVIII §12)",
+  "FLAG_MET_PAIR": "Julian and Alice dialogue in the Ruin Court",
   "FLAG_SHARD": "armour shard received; opens the Z1b hatch (Lore XVIII §12)",
-  "FLAG_B3_DONE": "battle 3 won; opens the Z1c gate (Lore XVIII §12)",
   "FLAG_MERCHANT": "credit taken at Z3; full vial and debt note granted (Lore XVIII §12)",
   "FLAG_FIRE_LIT": "fireplace lit; guild anchor on, the fireplace shows its teal-fire state (Lore XVIII §12)",
-  "FLAG_GUILD_NAMED": "guild name confirmed (set by the naming result, not a trigger); prologue complete, the hunt gate opens (Lore XVIII §12)"
+  "FLAG_GUILD_NAMED": "guild name confirmed (set by the naming result, not a trigger); prologue complete, the hunt gate opens (Lore XVIII §12)",
+  "FLAG_COURT_CHECKED": "The embers landmark was inspected; opens the north passage",
+  "FLAG_PASSAGE_CHECKED": "The gate in the collapsed passage was inspected; opens east"
  },
  "encounters": [
   {
@@ -270,12 +269,7 @@
    "sets": [
     "FLAG_MET_PAIR"
    ],
-   "actions": [
-    {
-     "do": "battle",
-     "encounter": "canto1:prologue_battle_1"
-    }
-   ],
+   "actions": [],
    "guidance": [
     "G7",
     "G8",
@@ -286,19 +280,15 @@
    "id": "canto1:t07_first_win",
    "beat": "B07",
    "zone": "canto1:z1a_ruin_court",
-   "on": "battle_won",
-   "target": "canto1:prologue_battle_1",
+   "on": "interact",
+   "target": "embers",
    "after": [
     "canto1:t06_crack"
    ],
    "sets": [
-    "FLAG_B1_DONE"
+    "FLAG_COURT_CHECKED"
    ],
    "actions": [
-    {
-     "do": "dialogue",
-     "dialogue": "canto1:prologue_dialogue_b"
-    },
     {
      "do": "grant",
      "items": [
@@ -327,12 +317,7 @@
     "canto1:t07_first_win"
    ],
    "sets": [],
-   "actions": [
-    {
-     "do": "battle",
-     "encounter": "canto1:prologue_battle_2"
-    }
-   ],
+   "actions": [],
    "guidance": [
     "G11",
     "G12"
@@ -342,20 +327,15 @@
    "id": "canto1:t09_shard",
    "beat": "B09",
    "zone": "canto1:z1b_fallen_shrine",
-   "on": "battle_won",
-   "target": "canto1:prologue_battle_2",
+   "on": "interact",
+   "target": "armour_shard",
    "after": [
     "canto1:t08_shrine"
    ],
    "sets": [
-    "FLAG_B2_DONE",
     "FLAG_SHARD"
    ],
    "actions": [
-    {
-     "do": "dialogue",
-     "dialogue": "canto1:prologue_dialogue_c"
-    },
     {
      "do": "grant",
      "items": [
@@ -379,12 +359,7 @@
     "canto1:t09_shard"
    ],
    "sets": [],
-   "actions": [
-    {
-     "do": "battle",
-     "encounter": "canto1:prologue_battle_3"
-    }
-   ],
+   "actions": [],
    "guidance": [
     "G13",
     "G14"
@@ -394,19 +369,15 @@
    "id": "canto1:t11_parting",
    "beat": "B11",
    "zone": "canto1:z1c_collapsed_corridor",
-   "on": "battle_won",
-   "target": "canto1:prologue_battle_3",
+   "on": "interact",
+   "target": "passage_gate",
    "after": [
     "canto1:t10_corridor"
    ],
    "sets": [
-    "FLAG_B3_DONE"
+    "FLAG_PASSAGE_CHECKED"
    ],
    "actions": [
-    {
-     "do": "dialogue",
-     "dialogue": "canto1:prologue_dialogue_d"
-    },
     {
      "do": "grant",
      "items": [

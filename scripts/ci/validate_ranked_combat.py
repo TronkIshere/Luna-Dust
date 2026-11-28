@@ -22,6 +22,7 @@ CASES = (
     ('retreat', 'watch_post', ('rogue', 'barber_surgeon'), 'retreat', 'retreat', ()),
     ('defeat', 'sealed_watch', ('barber_surgeon', 'rogue'), 'pass', 'defeat', ()),
 )
+ACCESSIBILITY_OPTIONS = ('baseline', 'distortion_off', 'flicker_reduction', 'colorblind_icons', 'text_size', 'remap')
 
 
 def run(command, package, env, timeout):
@@ -29,11 +30,15 @@ def run(command, package, env, timeout):
                           stderr=subprocess.STDOUT, encoding='utf-8', errors='replace', timeout=timeout)
 
 
-def play(package, output, case, render):
+def play(package, output, case, render, accessibility=None):
     name, scenario, roles, policy, expected, exercise = case
+    if accessibility is not None:
+        name = f'{name}-a11y-{accessibility}'
     directory = output / name
     directory.mkdir(parents=True, exist_ok=True)
     config = {'scenario': scenario, 'party_roles': roles, 'policy': policy, 'exercise': exercise}
+    if accessibility is not None:
+        config['accessibility'] = accessibility
     if expected is not None:
         config['expected_outcome'] = expected
     fixture = directory / 'case.json'
@@ -63,6 +68,8 @@ def play(package, output, case, render):
     recording = log.read_text(encoding='utf-8') if log.exists() else result.stdout
     if result.returncode or 'ERROR:' in recording or 'P3 COMBAT FAIL' in recording or not trace_path.is_file():
         raise RuntimeError(f'{name}: packaged combat failed ({result.returncode}).\n{recording}\n{result.stdout}')
+    if accessibility is not None and f'P3 COMBAT ACCESSIBILITY {accessibility}' not in recording.splitlines():
+        raise RuntimeError(f'{name}: the game did not apply the requested accessibility option')
     trace = json.loads(trace_path.read_text(encoding='utf-8'))
     outcome = trace['outcome']
     if f'P3 COMBAT PASS {outcome}' not in recording or 'P3 COMBAT ROSTER' not in recording:
@@ -105,13 +112,23 @@ def main():
     parser.add_argument('--output', required=True, type=Path)
     parser.add_argument('--render', action='store_true')
     parser.add_argument('--case', choices=[case[0] for case in CASES])
+    parser.add_argument('--accessibility', action='store_true',
+                        help='Compare authoritative state for each accessibility option independently.')
     args = parser.parse_args()
     root = (WORKSPACE / 'build').resolve()
     package, output = args.package.resolve(), args.output.resolve()
     if not package.is_relative_to(root) or not output.is_relative_to(root):
         parser.error('Package and outputs must stay under the workspace build directory.')
-    cases = [case for case in CASES if args.case is None or case[0] == args.case]
-    report = [play(package, output, case, args.render) for case in cases]
+    if args.accessibility:
+        if args.render or args.case not in (None, 'knight'):
+            parser.error('--accessibility uses the headless knight fixture.')
+        report = [play(package, output, CASES[0], False, option) for option in ACCESSIBILITY_OPTIONS]
+        if len({case['state_hash'] for case in report}) != 1:
+            raise RuntimeError('An accessibility option changed authoritative rules state.')
+        print(f'PASS every accessibility option kept state hash {report[0]["state_hash"]}', flush=True)
+    else:
+        cases = [case for case in CASES if args.case is None or case[0] == args.case]
+        report = [play(package, output, case, args.render) for case in cases]
     (output / 'summary.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
     print(f'PASS {len(report)} packaged ranked combats and authoritative replays')
 

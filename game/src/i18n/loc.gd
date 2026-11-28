@@ -80,8 +80,9 @@ static func saved_language() -> String:
 ## A content ID shown to the player: its core-pack name (`core:<id>`), a numbered ID as name + number
 ## ("knight_2" -> "Knight 2"), or, for an ID no table names yet, the ID made readable.
 static func display(id: String) -> String:
-	var named := TranslationServer.translate("core:" + id)
-	if named != "core:" + id:
+	var key := id if ":" in id else "core:" + id
+	var named := TranslationServer.translate(key)
+	if named != key:
 		return named
 	var numbered := RegEx.create_from_string("^(.+)_([0-9]+)$").search(id)
 	if numbered != null:

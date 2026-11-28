@@ -85,6 +85,7 @@ var _skill_ranks: Dictionary = {}
 
 func _ready() -> void:
 	GameSettings.bus.changed.connect(_on_setting)
+	GameSettings.bus.changed.connect(_on_ranked_text_size)
 	retreat.pressed.connect(_request_retreat)
 	if move != null and items != null:
 		_ranked = true
@@ -522,10 +523,23 @@ func _button(text_value: String, parent: Control) -> Button:
 	var button := Button.new()
 	button.text = text_value
 	if _ranked:
-		button.add_theme_font_size_override("font_size", 11)
+		button.add_theme_font_size_override("font_size", _ranked_button_font_size())
 	button.focus_mode = Control.FOCUS_ALL
 	parent.add_child(button)
 	return button
+
+
+func _ranked_button_font_size() -> int:
+	return 15 if GameSettings.value("text_size") == "large" else 11
+
+
+func _on_ranked_text_size(key: String, _value: Variant) -> void:
+	if key != "text_size" or not _ranked:
+		return
+	var font_size := _ranked_button_font_size()
+	for row: Container in [skills, targets]:
+		for button: Button in row.get_children():
+			button.add_theme_font_size_override("font_size", font_size)
 
 
 func _clear(parent: Control) -> void:

@@ -3,31 +3,35 @@
  "zone": "Z5",
  "kit": "sanctuary",
  "size": [
-  12,
-  8
+  18,
+  12
  ],
  "instance": "shared",
  "safe": true,
  "light": "dark",
  "spawn": [
-  1,
-  4
+  2,
+  6
  ],
  "rows": [
-  "############",
-  "#,,,,,,,,,,#",
-  "#,,,,,,,,,,#",
-  "#,,,,,,,,,,#",
-  "+,,,,,,,,,,#",
-  "#,,,,,,,,,,#",
-  "#,,,,,,,,,,#",
-  "############"
+  "##################",
+  "##################",
+  "###............###",
+  "###.............##",
+  "#........;......##",
+  "#........;......##",
+  "+..;.....;......##",
+  "#........;......##",
+  "#........;......##",
+  "###....##.......##",
+  "##################",
+  "##################"
  ],
  "exits": {
   "west": {
    "cell": [
     0,
-    4
+    6
    ],
    "to": "canto1:z4_poor_quarter",
    "entry": "east",
@@ -38,59 +42,434 @@
   {
    "prop": "fireplace",
    "cell": [
-    5,
+    8,
     1
    ],
+   "asset_mmo": "",
+   "at": [
+    290,
+    74
+   ],
+   "art_v3": "hearth",
    "on_flag": {
     "FLAG_FIRE_LIT": "damaged"
    }
   },
   {
-   "prop": "table_broken",
+   "prop": "counter",
    "cell": [
-    3,
-    4
+    5,
+    3
+   ],
+   "asset_mmo": "guild_counter",
+   "at": [
+    190,
+    127
    ]
   },
   {
-   "prop": "chair",
+   "prop": "counter",
    "cell": [
-    8,
-    5
+    12,
+    3
    ],
-   "state": "broken"
+   "asset_mmo": "guild_counter",
+   "at": [
+    414,
+    127
+   ]
+  },
+  {
+   "prop": "table_broken",
+   "cell": [
+    5,
+    7
+   ],
+   "asset_mmo": "",
+   "at": [
+    211,
+    265
+   ],
+   "art_v3": "trestle"
   },
   {
    "prop": "bench",
    "cell": [
-    8,
-    3
+    5,
+    8
    ],
-   "state": "damaged"
+   "asset_mmo": "",
+   "at": [
+    213,
+    282
+   ],
+   "art_v3": "bench"
+  },
+  {
+   "prop": "table_broken",
+   "cell": [
+    11,
+    7
+   ],
+   "asset_mmo": "",
+   "at": [
+    383,
+    265
+   ],
+   "art_v3": "trestle"
+  },
+  {
+   "prop": "bench",
+   "cell": [
+    11,
+    8
+   ],
+   "asset_mmo": "",
+   "at": [
+    384,
+    282
+   ],
+   "art_v3": "bench"
   },
   {
    "prop": "barrel",
    "cell": [
-    10,
-    6
+    15,
+    9
+   ],
+   "asset_mmo": "",
+   "at": [
+    492,
+    300
    ]
   }
  ],
  "overlays": [],
  "anchors": {
   "fireplace": [
-   6,
-   3
+   9,
+   5
   ],
   "guild_anchor": [
-   6,
-   4
+   9,
+   6
   ],
   "hall_entry": [
-   1,
-   4
+   2,
+   6
   ]
  },
  "areas": {},
- "note": "Cold, then teal (#8FC7C4) once the fire is lit. The fireplace is the guild anchor: you wake here."
+ "note": "Cold, then teal (#8FC7C4) once the fire is lit. The fireplace is the guild anchor: you wake here.",
+ "subzones": [
+  {
+   "id": "canto1:z5_vestibule",
+   "kind": "transition",
+   "rect": [
+    0,
+    4,
+    4,
+    5
+   ],
+   "landmark": "hall_entry"
+  },
+  {
+   "id": "canto1:z5_hearth_bay",
+   "kind": "main",
+   "rect": [
+    6,
+    1,
+    8,
+    7
+   ],
+   "landmark": "fireplace"
+  },
+  {
+   "id": "canto1:z5_assembly_floor",
+   "kind": "main",
+   "rect": [
+    3,
+    6,
+    13,
+    4
+   ],
+   "landmark": "guild_anchor"
+  }
+ ],
+ "terrain_profile": {
+  "base": "interior_void",
+  "walk_surface": "HallFloor",
+  "surfaces": [
+   {
+    "name": "HallFloor",
+    "material": "oak",
+    "contour": [
+     [96, 55],
+     [480, 55],
+     [480, 89],
+     [512, 89],
+     [512, 321],
+     [252, 321],
+     [252, 285],
+     [223, 285],
+     [223, 321],
+     [96, 321],
+     [96, 294],
+     [27, 294],
+     [27, 226],
+     [0, 226],
+     [0, 191],
+     [27, 191],
+     [27, 124],
+     [96, 124]
+    ]
+   },
+   {
+    "name": "HearthBase",
+    "material": "street",
+    "contour": [
+     [235, 60],
+     [346, 60],
+     [350, 104],
+     [326, 109],
+     [237, 102],
+     [224, 85]
+    ],
+    "feather": 4
+   },
+   {
+    "name": "NorthWall",
+    "material": "masonry",
+    "contour": [
+     [96, 17],
+     [480, 17],
+     [480, 64],
+     [96, 64]
+    ],
+    "barrier": true
+   },
+   {
+    "name": "NorthCap",
+    "material": "basalt",
+    "contour": [
+     [96, 0],
+     [480, 0],
+     [480, 19],
+     [96, 19]
+    ]
+   },
+   {
+    "name": "SideWallWest",
+    "material": "masonry",
+    "contour": [
+     [10, 121],
+     [31, 121],
+     [31, 191],
+     [10, 191]
+    ],
+    "barrier": true
+   },
+   {
+    "name": "SideWallWestReturn",
+    "material": "masonry",
+    "contour": [
+     [10, 226],
+     [31, 226],
+     [31, 294],
+     [10, 294]
+    ],
+    "barrier": true
+   },
+   {
+    "name": "SideWallEastUpper",
+    "material": "masonry",
+    "contour": [
+     [481, 23],
+     [506, 23],
+     [506, 89],
+     [481, 89]
+    ],
+    "barrier": true
+   },
+   {
+    "name": "SideWallEast",
+    "material": "masonry",
+    "contour": [
+     [513, 89],
+     [537, 89],
+     [537, 326],
+     [513, 326]
+    ],
+    "barrier": true
+   },
+   {
+    "name": "SouthRimLeft",
+    "material": "masonry",
+    "contour": [
+     [96, 321],
+     [223, 321],
+     [223, 338],
+     [96, 338]
+    ],
+    "barrier": true
+   },
+   {
+    "name": "SouthRimRight",
+    "material": "masonry",
+    "contour": [
+     [252, 321],
+     [537, 321],
+     [537, 338],
+     [252, 338]
+    ],
+    "barrier": true
+   },
+   {
+    "name": "EntryStone",
+    "material": "street",
+    "contour": [
+     [0, 192],
+     [92, 192],
+     [92, 223],
+     [0, 223]
+    ],
+    "feather": 5
+   }
+  ]
+ },
+ "shared_spawn": [288, 208],
+ "decor": [
+  {
+   "asset_mmo": "guild_column",
+   "at": [132, 148]
+  },
+  {
+   "asset_mmo": "guild_column",
+   "at": [472, 148]
+  },
+  {
+   "asset_mmo": "guild_column",
+   "at": [132, 284]
+  },
+  {
+   "asset_mmo": "guild_column",
+   "at": [472, 284]
+  }
+ ],
+ "npcs": [
+  {
+   "id": "canto1:registrar",
+   "at": [189, 109],
+   "service": "prep"
+  },
+  {
+   "id": "canto1:quartermaster",
+   "at": [415, 109],
+   "service": "recovery"
+  },
+  {
+   "id": "canto1:recruiter",
+   "at": [451, 245],
+   "service": "recruit"
+  }
+ ],
+ "collision": [
+  [
+   241,
+   62,
+   98,
+   12
+  ],
+  [
+   154,
+   113,
+   72,
+   14
+  ],
+  [
+   378,
+   113,
+   72,
+   14
+  ],
+  [
+   187,
+   255,
+   49,
+   10
+  ],
+  [
+   189,
+   274,
+   48,
+   8
+  ],
+  [
+   359,
+   255,
+   48,
+   10
+  ],
+  [
+   360,
+   274,
+   48,
+   8
+  ],
+  [
+   482,
+   287,
+   18,
+   13
+  ],
+  [
+   120,
+   136,
+   24,
+   12
+  ],
+  [
+   460,
+   136,
+   24,
+   12
+  ],
+  [
+   120,
+   272,
+   24,
+   12
+  ],
+  [
+   460,
+   272,
+   24,
+   12
+  ],
+  [
+   181,
+   101,
+   16,
+   8
+  ],
+  [
+   407,
+   101,
+   16,
+   8
+  ],
+  [
+   443,
+   235,
+   16,
+   10
+  ]
+ ],
+ "flames": [
+  {
+   "at": [290, 66],
+   "size": [14, 10],
+   "flag": "FLAG_FIRE_LIT"
+  }
+ ]
 }
