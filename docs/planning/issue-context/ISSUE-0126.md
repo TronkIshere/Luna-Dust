@@ -143,7 +143,7 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 | # | Acceptance criterion (verbatim) | Verification method | Expected evidence | Pass condition |
 |---|---|---|---|---|
-| 1 | Every G2 criterion has linked evidence (1 hour complete, no duplicate settlement/item duplication under chaos tests, saves migrate, beta stability, monitoring and backups) | Measurement against the stated threshold | Measurement output or report table with raw numbers and the method | Measured value meets the threshold exactly as worded |
+| 1 | Every G2 criterion has linked evidence (Canto I complete start to finish, accepted #306 human playtime evidence against C-10's approximately 90-minute target, no duplicate settlement/item duplication under chaos tests, saves migrate, beta stability, monitoring and backups) | Measurement against the stated threshold | Measurement output or report table with raw numbers and the method | Measured value meets the threshold exactly as worded |
 | 2 | The owner records the launch decision | Decision record inspection | Dated entry in the decision document + the decision owner's comment/approval link | The record exists, names the decision-maker role and date, and states the decision exactly |
 | 3 | PHASE_STATUS.md shows P7 DONE and Canto I released | Document inspection by the reviewer | Link to the merged document section (path + heading) | The merged document contains exactly what the criterion states |
 | 4 | Each release criterion is verified with linked evidence | Linked artifact inspection | The linked artifact (diff, commit, output, report) referenced in the issue | The link exists and the artifact itself shows the claim |
@@ -152,7 +152,7 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 ## J. Test and validation strategy
 
 - No new tests. Verification = every release criterion has an evidence link; the owner records the decision.
-- **Tests/measurements named by the AC:** Every G2 criterion has linked evidence (1 hour complete, no duplicate settlement/item duplication under chaos tests, saves migrate, beta stability, monitoring and backups)
+- **Tests/measurements named by the AC:** Every G2 criterion has linked evidence (Canto I complete start to finish, accepted #306 human playtime evidence against C-10's approximately 90-minute target, no duplicate settlement/item duplication under chaos tests, saves migrate, beta stability, monitoring and backups)
 - **Commands:** not yet defined in the repository. CI is created by #5 `P0-ENV-03`; build/test commands arrive with #40 (Godot), #45 (rules), #82 (backend). Record the exact commands and outputs in §M.
 - **Expected artifacts:** CI run links, reports/recordings named in §I, attached to the issue or PR.
 

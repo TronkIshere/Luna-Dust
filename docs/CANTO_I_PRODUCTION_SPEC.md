@@ -16,7 +16,7 @@
 | Classes | 5: Knight, Rogue, Barber-Surgeon, Dustreader, Priestess (D-41) |
 | Story NPCs | Julian (mercenary knight), Alice (priestess), the dust merchant, the old woman, the child, Sanctuary service keepers |
 | Items | 20–25 in the first stage, each with lore text (§6) |
-| Playtime | The ≈ 1 h target (C-10) is re-measured in QA-02. Two regions and four bosses may exceed it, and an overrun triggers the cut order, not a silent scope increase. |
+| Playtime | C-10 targets approximately 90 minutes for a normal human first playthrough. #115 records P6 machine evidence. #306 measures human pacing before G2, with deviations referred to the Owner. [Owner revision](https://github.com/TronkIshere/Luna-Dust/issues/116#issuecomment-7233653777). |
 
 ## 2. Gameplay rulings (D-38…D-41)
 

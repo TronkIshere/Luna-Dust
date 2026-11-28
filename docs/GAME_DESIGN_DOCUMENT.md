@@ -7,7 +7,7 @@
 
 The player runs a company from a **Sanctuary** hub and sends parties of up to four on **expeditions** into dark, partly hand-built dungeons. Exploration is real-time and top-down. Light, food, and sanity drain room by room. Combat is turn-based and position-driven, with telegraphed enemy intents. HP and **Stress** are parallel threats. Stress breaks characters according to a hidden **Temperament**. At 0 HP a character enters **Last Breath**, and further harm can kill them permanently. Loot is safe only after **extraction**. A dead character's gear can be recovered by survivors or is **burned**. **Luna Dust** is earned by completing and extracting from expeditions, and spent on recruits, supplies, and recovery.
 
-The game ships episodically. **Canto I** (≈ 1 hour) contains one region, a small cast of classes and enemies, and the full core loop. A **World Director** steers the live world afterwards (LIVE_OPERATIONS). Blockchain features are a planned later layer (ECONOMY_AND_ITEMS §6).
+The game ships episodically. **Canto I** (approximately 90 minutes for a normal human first playthrough under C-10) contains one region, a small cast of classes and enemies, and the full core loop. A **World Director** steers the live world afterwards (LIVE_OPERATIONS). Blockchain features are a planned later layer (ECONOMY_AND_ITEMS §6).
 
 ---
 

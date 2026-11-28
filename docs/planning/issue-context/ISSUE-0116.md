@@ -26,7 +26,7 @@ generated: 2026-11-26
 
 - **Why it exists:** P6 exit criteria (PHASE_BREAKDOWN P6).
 - **Expected result:** Content-complete sign-off and P6 closure.
-- **Contribution to the phase:** Produce the ≈1-hour Canto I on validated pack conventions plus the World Director foundation. The team owns all canonical content. Pre-production after G1 + D-34; pack-dependent work after #102.
+- **Contribution to the phase:** Produce Canto I on validated pack conventions plus the World Director foundation. C-10 targets approximately 90 minutes for a normal human first playthrough. The team owns all canonical content. Pre-production after G1 + D-34; pack-dependent work after #102.
 
 **Included**
 
@@ -42,7 +42,7 @@ generated: 2026-11-26
 
 Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for the stable cross-project facts. Only what this issue needs:
 
-- **Phase P6:** Produce the ≈1-hour Canto I on validated pack conventions plus the World Director foundation. The team owns all canonical content. Pre-production after G1 + D-34; pack-dependent work after #102.
+- **Phase P6:** Produce Canto I on validated pack conventions plus the World Director foundation. C-10 targets approximately 90 minutes for a normal human first playthrough. The team owns all canonical content. Pre-production after G1 + D-34; pack-dependent work after #102.
 - Workflow, branches, PR and merge rules: [GITHUB_WORKFLOW.md](../execution/GITHUB_WORKFLOW.md). Merge safety is process-enforced (no branch protection on this plan).
 - No invented people: owners are roles until #1 (OQ-32) records the team.
 
@@ -169,7 +169,7 @@ Synchronised from the GitHub issue:
 - **AC status:** AC1–4 and AC6 have linked evidence. AC5 is reflected in the proposed phase status. AC7 completes with the gate and milestone closure.
 - **Decisions:** [Delegated Owner gate disposition](https://github.com/TronkIshere/Luna-Dust/pull/379#issuecomment-7233479413), 2026-11-28 ICT. Existing N04/S05/S20 substitutions, bilingual narrative and content-completeness accepted. Audio sign-off is based on documented delivery and technical mix evidence. The earlier #110 prologue pacing and eight #115 machine measurements stand. D-50 governs P6 art.
 - **Final interfaces and contracts:** Documentation gate. No gameplay, protocol, assets or schema changes.
-- **Downstream implications:** The approximate one-hour human target and first-player evidence remain at #306 before G2. P6 acceptance is the dependency notice to #117, #118, #119, #120, #123 and #306.
+- **Downstream implications:** The [C-10 revision](https://github.com/TronkIshere/Luna-Dust/issues/116#issuecomment-7233653777) sets an approximately 90-minute target for a normal human first playthrough. Actual human pacing remains due at #306 before G2. P6 acceptance is the dependency notice to #117, #118, #119, #120, #123 and #306.
 - **Next exact action:** Validate PR #379, record the authorized technical review, squash, validate master, close #116 and milestone #7, and notify downstream.
 
 ### Session log
