@@ -151,22 +151,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN PROGRESS
-- **Started:** —
-- **Branch:** docs/118-p7-authorization (planning only). Technical branch planned: feature/118-p7-qa-02.
+- **Status:** IN REVIEW
+- **Started:** 2026-11-28 ICT
+- **Branch:** `feature/118-p7-qa-02`
 - **PR:** —
-- **Last verified commit:** a4435d7c6cc15c520a24788c015ebdfa6a122285 (campaign baseline)
+- **Last verified commit:** [f41b080](https://github.com/TronkIshere/Luna-Dust/commit/f41b080c890a66212656f04f943aee4a2c5e3017) (accepted P7 scope baseline).
 - **Merged commit:** —
-- **Work completed:** Scope and review mechanism recorded. #116 acceptance evidence confirmed on GitHub and in its final §M.
+- **Work completed:** Reviewed the security delta, removed the vulnerable duplicate Maven provider, serialized World Director modifier writes, and configured explicit proxy peer trust.
 - **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/3 verified
-- **Final interfaces and contracts:** —
+- **Tests run and results:** 25 focused tests passed against the isolated backend candidate. The TLS fixture passed both modes. The rebuilt artifact matched 0 OSV advisories across 80 shipped Maven dependencies. [Security delta report](../phases/evidence/P7_SECURITY_REVIEW.md).
+- **AC status:** Candidate evidence for all three AC is in the [security report](../phases/evidence/P7_SECURITY_REVIEW.md). Final verification is recorded at the PR gate.
+- **Final interfaces and contracts:** Existing authentication, admin and World Director API contracts apply. Release proxy client attribution uses an explicit trusted-peer allowlist.
 - **Known limitations / remaining work:** —
 - **Blockers:** Exact-head AI-assisted review and full validation under the [P7 A02 amendment](https://github.com/TronkIshere/Luna-Dust/issues/118#issuecomment-7235656651). Technical acceptance remains open.
 - **Decisions made during execution:** [A01–A08 approval](https://github.com/TronkIshere/Luna-Dust/issues/118#issuecomment-7235501323)
 - **Downstream implications:** —
-- **Next exact action:** Reuse P5/P6 evidence and investigate only the uncovered security delta.
+- **Next exact action:** Validate the final PR head, record the A02 review and merge checklist, then validate master and notify #125.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0116.md; the documents in §C
 
 ### Upstream change notices

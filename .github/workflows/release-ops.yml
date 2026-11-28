@@ -88,6 +88,7 @@ jobs:
           LUNA_DB_USER: ${{ secrets.LUNA_DB_USER }}
           LUNA_DB_PASSWORD: ${{ secrets.LUNA_DB_PASSWORD }}
           LUNA_JWT_SECRET: ${{ secrets.LUNA_JWT_SECRET }}
+          LUNA_TRUSTED_PROXY_PEERS: ${{ vars.LUNA_TRUSTED_PROXY_PEERS }}
         run: |
           export DOCKER_CONFIG
           DOCKER_CONFIG=$(mktemp -d)

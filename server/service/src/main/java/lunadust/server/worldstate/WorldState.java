@@ -57,6 +57,8 @@ public class WorldState {
         }
         String json = snapshot;
         tx.executeWithoutResult(status -> {
+            // Serialize the rare admin writes so the revision check sees the previous committed activation.
+            jdbc.sql("LOCK TABLE world_modifier_activations IN SHARE ROW EXCLUSIVE MODE").update();
             if (json != null && jdbc.sql("""
                     SELECT count(*) FROM world_modifier_activations WHERE definition->>'id' = ?::jsonb->>'id'
                     AND definition->'revision' = ?::jsonb->'revision' AND definition <> ?::jsonb""")
