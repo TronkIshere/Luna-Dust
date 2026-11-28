@@ -151,22 +151,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/119-p7-qa-03`)
+- **Status:** IN REVIEW
+- **Started:** 2026-11-28 ICT
+- **Branch:** `feature/119-p7-qa-03`
 - **PR:** —
-- **Last verified commit:** —
+- **Last verified commit:** 025e7f4ef5f31d673a2297029aafb28e131dbb56 (measured security-accepted baseline).
 - **Merged commit:** —
-- **Work completed:** Bounded representative load run approved.
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/2 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** Execution order waits for #118.
+- **Work completed:** Ran one measured load batch at 2× expected concurrency on isolated local staging.
+- **Files changed:** [Load report](../phases/evidence/P7_LOAD_TESTS.md) and [raw samples](../phases/evidence/P7_119_LOAD_SAMPLES.csv).
+- **Tests run and results:** 288 measured requests, 36.055 ms hosted command p95, 0 errors, 96 settlements, 0 ledger discrepancies.
+- **AC status:** Candidate evidence for both criteria is in the [report](../phases/evidence/P7_LOAD_TESTS.md).
+- **Final interfaces and contracts:** Existing service and database contracts apply.
+- **Known limitations / remaining work:** Four-client loopback staging capacity was measured. Public capacity is outside this run.
+- **Blockers:** Final head review and master verification pending.
 - **Decisions made during execution:** [A01–A08 approval](https://github.com/TronkIshere/Luna-Dust/issues/118#issuecomment-7235501323)
 - **Downstream implications:** —
-- **Next exact action:** After #118, define thresholds before a warm-up and one official measurement at 2× expected concurrency.
+- **Next exact action:** Validate, record the A02 review, merge and verify master before proceeding to #120.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0116.md; the documents in §C
 
 ### Upstream change notices
