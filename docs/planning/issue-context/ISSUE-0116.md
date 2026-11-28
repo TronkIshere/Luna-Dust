@@ -158,32 +158,22 @@ Synchronised from the GitHub issue:
 
 ## M. Execution and handoff state
 
-> Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
-
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `docs/116-p6-gate-01`)
-- **PR:** —
-- **Last verified commit:** —
+- **Status:** IN REVIEW
+- **Started:** 2026-11-28 ICT
+- **Branch:** `docs/116-p6-gate-01`
+- **PR:** [#379](https://github.com/TronkIshere/Luna-Dust/pull/379)
+- **Last verified commit:** Base `4b53245cb82c9546ffcbf6eebb06031696acbb0c`, the verified #115 acceptance and handoff on master.
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/5 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #115 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #115 are open. Do not create a branch.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0115.md; the documents in §C
-
-### Upstream change notices
-
-—
+- **Work completed:** Verified content against D-37, reviewed IP-4b and fallen-gear recovery, reconciled prologue and chapter pacing, recorded the batched audio and EN/VI narrative disposition, and verified #116 is the sole open P6 milestone issue.
+- **Evidence:** [Content inventory, creative disposition and exit checklist](../phases/evidence/P6_GATE_CONTENT_REVIEW.md). [Closure record](../phases/P6_CANTO_I_PRODUCTION.md#101-closure-record--2026-11-28-ict).
+- **AC status:** AC1–4 and AC6 have linked evidence. AC5 is reflected in the proposed phase status. AC7 completes with the gate and milestone closure.
+- **Decisions:** [Delegated Owner gate disposition](https://github.com/TronkIshere/Luna-Dust/pull/379#issuecomment-7233479413), 2026-11-28 ICT. Existing N04/S05/S20 substitutions, bilingual narrative and content-completeness accepted. Audio sign-off is based on documented delivery and technical mix evidence. The earlier #110 prologue pacing and eight #115 machine measurements stand. D-50 governs P6 art.
+- **Final interfaces and contracts:** Documentation gate. No gameplay, protocol, assets or schema changes.
+- **Downstream implications:** The approximate one-hour human target and first-player evidence remain at #306 before G2. P6 acceptance is the dependency notice to #117, #118, #119, #120, #123 and #306.
+- **Next exact action:** Validate PR #379, record the authorized technical review, squash, validate master, close #116 and milestone #7, and notify downstream.
 
 ### Session log
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-28 | Reconciled inventory, IP-4b, playthrough, D-39 recovery and live milestone evidence. Recorded the scoped creative and pacing disposition under delegated Owner authority. |
