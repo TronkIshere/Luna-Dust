@@ -158,22 +158,23 @@ Synchronised from the GitHub issue:
 
 ## M. Execution and handoff state
 
-- **Status:** IN REVIEW
+- **Status:** DONE
 - **Started:** 2026-11-28 ICT
 - **Branch:** `docs/116-p6-gate-01`
-- **PR:** [#379](https://github.com/TronkIshere/Luna-Dust/pull/379)
-- **Last verified commit:** Base `4b53245cb82c9546ffcbf6eebb06031696acbb0c`, the verified #115 acceptance and handoff on master.
-- **Merged commit:** —
+- **PR:** [#379](https://github.com/TronkIshere/Luna-Dust/pull/379) and [#380](https://github.com/TronkIshere/Luna-Dust/pull/380)
+- **Last verified commit:** Target PR head 07d3805bc12e85c39c4fd958aa531aa865a20f8f and matching master squash e99e4ff7e51032e1b896ee5a41d4bcf56a4ad96e both passed 12/12.
+- **Merged commit:** e99e4ff7e51032e1b896ee5a41d4bcf56a4ad96e for C-10 synchronization. PR #379 recorded the P6 disposition in 18611872022dff1606f1c3b50a42d9502d86566f.
 - **Work completed:** Verified content against D-37, reviewed IP-4b and fallen-gear recovery, reconciled prologue and chapter pacing, recorded the batched audio and EN/VI narrative disposition, and verified #116 is the sole open P6 milestone issue.
 - **Evidence:** [Content inventory, creative disposition and exit checklist](../phases/evidence/P6_GATE_CONTENT_REVIEW.md). [Closure record](../phases/P6_CANTO_I_PRODUCTION.md#101-closure-record--2026-11-28-ict).
-- **AC status:** AC1–4 and AC6 have linked evidence. AC5 is reflected in the proposed phase status. AC7 completes with the gate and milestone closure.
+- **AC status:** Seven criteria verified, with the recorded delegated sign-off, inventory, IP-4b, phase-exit evidence and P6 DONE. #116 was the sole open milestone issue. [Exact-head review and validation](https://github.com/TronkIshere/Luna-Dust/pull/380#issuecomment-7233905471).
 - **Decisions:** [Delegated Owner gate disposition](https://github.com/TronkIshere/Luna-Dust/pull/379#issuecomment-7233479413), 2026-11-28 ICT. Existing N04/S05/S20 substitutions, bilingual narrative and content-completeness accepted. Audio sign-off is based on documented delivery and technical mix evidence. The earlier #110 prologue pacing and eight #115 machine measurements stand. D-50 governs P6 art.
 - **Final interfaces and contracts:** Documentation gate. No gameplay, protocol, assets or schema changes.
 - **Downstream implications:** The [C-10 revision](https://github.com/TronkIshere/Luna-Dust/issues/116#issuecomment-7233653777) sets an approximately 90-minute target for a normal human first playthrough. Actual human pacing remains due at #306 before G2. P6 acceptance is the dependency notice to #117, #118, #119, #120, #123 and #306.
-- **Next exact action:** Validate PR #379, record the authorized technical review, squash, validate master, close #116 and milestone #7, and notify downstream.
+- **Next exact action:** P6 implementation and verification complete. [#116](https://github.com/TronkIshere/Luna-Dust/issues/116) records closure and dependency notices. Human playtest delivery remains under #306.
 
 ### Session log
 
 | Date | Session summary |
 |---|---|
 | 2026-11-28 | Reconciled inventory, IP-4b, playthrough, D-39 recovery and live milestone evidence. Recorded the scoped creative and pacing disposition under delegated Owner authority. |
+| 2026-11-28 | Squash e99e4ff7e51032e1b896ee5a41d4bcf56a4ad96e matched the reviewed tree. All 12 checks passed on the PR head and on the merged master. |
