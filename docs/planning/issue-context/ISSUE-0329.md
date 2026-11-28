@@ -197,22 +197,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN REVIEW
+- **Status:** IN PROGRESS
 - **Started:** 2026-11-27
-- **Branch:** `codex/329-enemy-walk`, based on `ccb8e1e`
+- **Branch:** `codex/329-character-art-review`, based on `e292d8b`. The prior movement slice used `codex/329-enemy-walk`.
 - **PR:** [#364](https://github.com/TronkIshere/Luna-Dust/pull/364) for the regular-enemy movement slice.
 - **Last verified commit:** `b779b2c` contains the verified runtime assets and test adjustment.
-- **Merged commit:** —
-- **Work completed:** Added top-down movement to the ten regular Canto I encounters. Nine enemies have distinct four-frame loops in four cardinal directions, including crawling, shuffling, gliding and loping. Dust Root has a four-frame stationary shudder per its canon entry. Each sheet retains the approved idle master as a separate frame.
-- **Files changed:** `game/assets/art/phase65/enemies/walk/`, enemy art mapping, art inventory, exploration playback, expedition tests, preview renderer and `tools/art/build_enemy_walk.py`.
+- **Merged commit:** [69eff71](https://github.com/TronkIshere/Luna-Dust/commit/69eff71fa78dca283d863d327ed54fb9280c297b) for the completed movement slice (#364).
+- **Work completed:** Recovered and repacked eight gothic-comic portrait strips (38 frames) for the Awakened, all five base classes, Julian and Alice. Added top-down movement to the ten regular Canto I encounters. Nine enemies have distinct four-frame loops in four cardinal directions, including crawling, shuffling, gliding and loping. Dust Root has a four-frame stationary shudder per its canon entry. Each sheet retains the approved idle master as a separate frame.
+- **Files changed:** `game/assets/art/portraits/`, `art/pixellab/characters/portraits.json`, `game/assets/art/phase65/enemies/walk/`, enemy art mapping, art inventory, exploration playback, expedition tests, preview renderer and `tools/art/build_enemy_walk.py`.
 - **Tests run and results:** The deterministic export check reproduced all ten atlases and SpriteFrames. Art validation checked 352 assets with zero errors. The 148 animation frames use each approved master palette, at most 16 colours per atlas. Godot 4.7.2 exercised all ten encounters, verified registered 32×48 loops and confirmed Dust Root still triggers combat when approached. `validate_local.py` passed the first ten check groups. The old art test expected static regular-enemy art, so the follow-up verified the new clips and retained the idle atlas interface. The Godot and online groups then passed on rerun, including both desktop exports and three online expeditions with matching server results. [96-frame Godot preview](../phases/evidence/P65_ART03_ENEMY_WALK.gif) shows four headings at 2× gameplay scale.
-- **AC status:** Movement slice verified. The full character-art issue remains open for its other deliverables.
+- **AC status:** Movement slice verified on master. The eight updated portraits keep the 96×96 cells and existing D-47 frame slots. The Godot character, combat HUD, ranked, stress and exploration inventory tests passed. [Godot portrait captures](../phases/evidence/P65_ART03_PORTRAITS.png) show every updated expression at 48 px. [Generation records and packing parameters](../../../art/pixellab/characters/portraits.json) trace each strip to the earlier ImageGen batches. Full character-art acceptance remains open.
 - **Final interfaces and contracts:** The enemy art manifest can supply `map_frames` as a SpriteFrames resource relative to the enemy folder. Movement reads `walk_S`, `walk_E`, `walk_N` and `walk_W`. A `shudder` clip marks the rooted response. Motion frames use binary alpha, the source sprite's own palette and the idle foot line at row 45. Render scale remains matched to the class extent.
-- **Known limitations / remaining work:** The broader issue also covers playable and story characters, recruit variants, combat poses and expression portraits.
+- **Known limitations / remaining work:** The approved Knight and Awakened packs and the Canto I enemy art are already wired. The manifest audit still finds 45 placeholder character rasters and 11 placeholder portrait strips in the Phase 6 paths, including runtime fallbacks. The ten recruit variants need distinct body silhouettes and matching poses. The old review used the same width and lean values across classes, so the candidate variants were held back. The merchant needs a consistent hat and lantern across its three expressions. Story and civilian NPC art, expression portraits, and per-group lit captures still need acceptance. Check fallback callers before retiring entries or changing placeholder flags.
 - **Blockers:** None. #326, #327 and #328 are closed and accepted.
 - **Decisions made during execution:** Derived the directional poses and gait frames from the approved map rasters with authored pixel masks and transforms. The export is reproducible via `python tools/art/build_enemy_walk.py`. No generation batch, seed or new audio was required.
 - **Downstream implications:** #332 still waits for full #329 acceptance. The combat assets and approved boss map atlases remain the inputs for later checks.
-- **Next exact action:** Review the regular-enemy movement slice alongside the Godot render, then continue the remaining #329 art cards.
+- **Next exact action:** Produce the distinct recruit sheets and expression strips against the §4 cards in the Art Bible, compare all ten variants as black silhouettes, and capture their lit poses in Godot. Continue with the story and Sanctuary NPC groups and attach the per-sheet generation records.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0326.md, ISSUE-0327.md, ISSUE-0328.md; the documents in §C
 
 ### Upstream change notices
@@ -224,3 +224,4 @@ Synchronised from the GitHub issue:
 | Date | Session summary |
 |---|---|
 | 2026-11-27 | Loaded the ten movement sets through the actual expedition presenter and captured all four directions in Godot. |
+| 2026-11-28 | Verified that #364 merged. Rechecked runtime and fallback inventory. Reused prior ImageGen portrait sources and checked 38 frames in Godot. The English enemy naming and combat readout polish use the approved HUD on #367. The character-art acceptance criteria remain open. |
