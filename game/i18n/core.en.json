@@ -3,6 +3,9 @@
  "pack": "core",
  "locale": "en",
  "strings": {
+  "core:bandage": "Bandage",
+  "core:ration": "Ration",
+  "core:water": "Water",
   "core:actor_hp": "Actor Hp",
   "core:actor_stress": "Actor Stress",
   "core:added": "Added",

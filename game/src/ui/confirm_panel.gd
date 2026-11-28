@@ -20,8 +20,8 @@ static func make(parent: Node, title_id: String, body_id: String, yes_id: String
 
 func _ready() -> void:
 	theme = load("res://assets/ui/ui_kit_theme.tres")
-	set_anchors_preset(Control.PRESET_FULL_RECT)
-	size = Vector2(640, 360)   # the world screen; anchors cannot resolve under a CanvasLayer
+	set_anchors_preset(Control.PRESET_TOP_LEFT)
+	size = Vector2(640, 360)   # the world screen, independent of the opener's size
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var shade := ColorRect.new()
 	shade.color = Color(0.07, 0.07, 0.07, 0.85)

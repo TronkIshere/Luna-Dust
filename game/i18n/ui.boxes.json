@@ -137,6 +137,128 @@
    "w": 200,
    "lines": 1
   },
+  "ui.combat.cancel": {
+   "w": 280,
+   "lines": 4
+  },
+  "ui.combat.journal": {
+   "w": 58,
+   "lines": 1
+  },
+  "ui.combat.journal_empty": {
+   "w": 280,
+   "lines": 4
+  },
+  "ui.combat.journal_action": {
+   "w": 280,
+   "lines": 4,
+   "args": [
+    "Mẹ Mắt Triều 1",
+    "Phẫu thuật dã chiến",
+    "Thợ Mỏ Chìm Bụi 1",
+    "Chí mạng"
+   ]
+  },
+  "ui.combat.journal_damage": {
+   "w": 280,
+   "lines": 4,
+   "args": [
+    48
+   ]
+  },
+  "ui.combat.journal_heal": {
+   "w": 280,
+   "lines": 4,
+   "args": [
+    42
+   ]
+  },
+  "ui.combat.journal_stress": {
+   "w": 280,
+   "lines": 4,
+   "args": [
+    "Người Đọc Bụi 4",
+    3
+   ]
+  },
+  "ui.combat.skill_ranks": {
+   "w": 280,
+   "lines": 4,
+   "args": [
+    "1, 2, 3",
+    "1, 2, 3, 4"
+   ]
+  },
+  "ui.combat.possible_status": {
+   "w": 280,
+   "lines": 4,
+   "args": [
+    "Chảy máu",
+    3
+   ]
+  },
+  "ui.combat.removes_status": {
+   "w": 280,
+   "lines": 4,
+   "args": [
+    "Chảy máu"
+   ]
+  },
+  "ui.combat.legal_targets": {
+   "w": 280,
+   "lines": 4,
+   "args": [
+    "Hiệp sĩ 1, Thợ Mỏ Chìm Bụi 1, Người Đọc Bụi 3"
+   ]
+  },
+  "ui.combat.no_legal_target": {
+   "w": 280,
+   "lines": 4
+  },
+  "ui.combat.no_items": {
+   "w": 280,
+   "lines": 4
+  },
+  "ui.combat.preview_unavailable": {
+   "w": 280,
+   "lines": 4
+  },
+  "ui.combat.kind_strength": {
+   "w": 280,
+   "lines": 4
+  },
+  "ui.combat.kind_dexterity": {
+   "w": 280,
+   "lines": 4
+  },
+  "ui.combat.kind_magic": {
+   "w": 280,
+   "lines": 4
+  },
+  "ui.combat.kind_heal": {
+   "w": 280,
+   "lines": 4
+  },
+  "ui.combat.kind_effect": {
+   "w": 280,
+   "lines": 4
+  },
+  "ui.combat.target_opponent": {
+   "w": 280,
+   "lines": 4
+  },
+  "ui.combat.target_ally": {
+   "w": 280,
+   "lines": 4
+  },
+  "ui.combat.target_self": {
+   "w": 280,
+   "lines": 4
+  },
+  "ui.combat.target_party": {
+   "w": 280,
+   "lines": 4
+  },
   "ui.common.back": {
    "w": 120,
    "lines": 1

@@ -599,15 +599,22 @@ func _set_busy(busy: bool) -> void:
 
 
 func _preview(query: Dictionary) -> void:
-	if _session == null or _busy or not _coop_id.is_empty():
+	if _session == null or _busy:
 		return
+	if not _coop_id.is_empty():
+		_hud.show_preview_unavailable(query)
+		return
+	var revision := _revision
 	var request := _request("query_request")
 	request["query"] = query
 	var result: Dictionary = await _session.exchange(request)
 	var response: Dictionary = result.get("response", {})
-	if response.get("request_id") == request["request_id"] and response.get("type") == "preview_result":
-		if not _busy and int(response["revision"]) == _revision:
+	if not _busy and revision == _revision:
+		if response.get("request_id") == request["request_id"] and response.get("type") == "preview_result" \
+				and int(response["revision"]) == revision:
 			_hud.show_preview(response["preview"])
+		else:
+			_hud.show_preview_unavailable(query)
 
 
 ## Online play (#93, OQ-40): sign in, then send the same envelopes to the backend through ExpeditionRemote.
@@ -797,6 +804,7 @@ func _drive_test() -> void:
 			pass
 		elif test["policy"] == "retreat" and not _hud.retreat.disabled:
 			_hud.retreat.pressed.emit()
+			_hud._retreat_dialog.yes.pressed.emit()
 		elif test["policy"] == "attack" and _select_attack():
 			if not saw_preview:
 				if not await _wait_until(func() -> bool: return not _hud.preview.text.is_empty(), 4000):

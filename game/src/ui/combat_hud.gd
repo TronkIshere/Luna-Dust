@@ -8,6 +8,8 @@ signal targets_changed(ids: Array)
 signal target_focused(id: String)
 
 const COMBAT_STYLE := preload("res://src/ui/combat_hud_style.gd")
+const ACTION_DETAILS := preload("res://src/ui/combat_action_details.gd")
+const JOURNAL := preload("res://src/ui/combat_journal.gd")
 
 # The queue handles action_resolved and unit_died through CombatFeedback.
 const CUE_TYPES := [
@@ -46,6 +48,9 @@ const STATUS_COLOR := {
 @onready var aim_name: Label = get_node_or_null("%AimName")
 @onready var turn_detail: PanelContainer = get_node_or_null("%TurnDetail")
 @onready var detail_text: Label = get_node_or_null("%DetailText")
+@onready var journal_panel: PanelContainer = get_node_or_null("%Journal")
+@onready var journal_button: Button = get_node_or_null("%JournalButton")
+@onready var journal_text: RichTextLabel = get_node_or_null("%JournalText")
 @onready var _last_breath_audio: AudioStreamPlayer = %LastBreathAudio
 @onready var move: Button = get_node_or_null("%Move")
 @onready var items: OptionButton = get_node_or_null("%Items")
@@ -62,6 +67,9 @@ var _move_targets: Array = []
 var _item_choices: Array = []
 var _ranked := false
 var _last_view: Dictionary = {}
+var _journal := JOURNAL.new()
+var _retreat_dialog: ConfirmPanel
+var _action_details := ""
 
 
 func _ready() -> void:
@@ -75,6 +83,9 @@ func _ready() -> void:
 		COMBAT_STYLE.style_button(move)
 		COMBAT_STYLE.style_button(items)
 		COMBAT_STYLE.style_button(retreat, COMBAT_STYLE.ENEMY.darkened(0.35))
+		COMBAT_STYLE.style_button(journal_button)
+		journal_button.pressed.connect(func() -> void: _toggle_journal(not journal_panel.visible))
+		visibility_changed.connect(_close_hidden_overlays)
 
 
 func attach(queue: PresentationQueue, cue_audio_enabled: bool = true, status_tick: Callable = Callable()) -> Error:
@@ -96,8 +107,44 @@ func attach(queue: PresentationQueue, cue_audio_enabled: bool = true, status_tic
 
 
 func _request_retreat() -> void:
-	if not retreat.disabled:
+	if retreat.disabled or is_instance_valid(_retreat_dialog):
+		return
+	if not _ranked:
 		retreat_requested.emit()
+		return
+	_retreat_dialog = ConfirmPanel.make($Overlay, "ui.combat.retreat", retreat.tooltip_text,
+		"ui.combat.retreat", "ui.combat.cancel")
+	_retreat_dialog.z_index = 20
+	_retreat_dialog.yes.focus_next = _retreat_dialog.yes.get_path_to(_retreat_dialog.no)
+	_retreat_dialog.no.focus_next = _retreat_dialog.no.get_path_to(_retreat_dialog.yes)
+	_retreat_dialog.yes.focus_previous = _retreat_dialog.yes.focus_next
+	_retreat_dialog.no.focus_previous = _retreat_dialog.no.focus_next
+	for button: Button in [_retreat_dialog.yes, _retreat_dialog.no]:
+		button.focus_neighbor_left = button.focus_next
+		button.focus_neighbor_right = button.focus_next
+		button.focus_neighbor_top = button.focus_next
+		button.focus_neighbor_bottom = button.focus_next
+		button.custom_minimum_size = Vector2(88, 24)
+		COMBAT_STYLE.style_button(button, COMBAT_STYLE.ENEMY.darkened(0.35) if button == _retreat_dialog.yes else COMBAT_STYLE.EDGE)
+	_retreat_dialog.confirmed.connect(func() -> void:
+		_retreat_dialog = null
+		if not retreat.disabled and is_visible_in_tree():
+			retreat_requested.emit())
+	_retreat_dialog.cancelled.connect(func() -> void:
+		_retreat_dialog = null
+		retreat.grab_focus())
+
+
+func _close_retreat() -> void:
+	if is_instance_valid(_retreat_dialog):
+		_retreat_dialog.queue_free()
+		_retreat_dialog = null
+
+
+func _close_hidden_overlays() -> void:
+	if not is_visible_in_tree():
+		_close_retreat()
+		_toggle_journal(false)
 
 
 func set_retreat_available(available: bool, hint: String) -> void:
@@ -110,10 +157,12 @@ func set_input_locked(locked: bool) -> void:
 	_input_locked = locked
 	if _ranked and locked:
 		turn_detail.hide()
+		_close_retreat()
 	for btn: Button in skills.get_children():
-		btn.disabled = locked or btn.get_meta("unavailable", false)
+		var unavailable: bool = btn.get_meta("unavailable", false)
+		btn.disabled = locked or (unavailable and not _ranked)
 		if _ranked:
-			(btn.get_node("Caption") as Label).modulate = Color("#a7b0a5") if btn.disabled else Color.WHITE
+			(btn.get_node("Caption") as Label).modulate = Color("#a7b0a5") if locked or unavailable else Color.WHITE
 	for btn: Button in targets.get_children():
 		btn.disabled = locked
 	retreat.disabled = locked or not _retreat_available
@@ -159,7 +208,11 @@ func present(view: Dictionary) -> Error:
 	preview.text = ""
 	if _ranked:
 		aim_name.text = ""
+		_action_details = ""
 		turn_detail.hide()
+		_close_retreat()
+		if journal_panel.visible:
+			_journal.show_in(journal_text)
 	var order: Array[String] = []
 	for actor: String in view["turn_order"]:
 		order.append("▶ " + _name(actor) if actor == view.get("active_actor_id") else _name(actor))
@@ -197,6 +250,12 @@ func present(view: Dictionary) -> Error:
 		button.set_meta("skill_id", id)
 		button.set_meta("target_ids", action["target_ids"])
 		button.set_meta("unavailable", action["target_ids"].is_empty())
+		if _ranked:
+			button.tooltip_text = ACTION_DETAILS.skill(id, action["target_ids"])
+			button.mouse_entered.connect(_inspect_action.bind(button.tooltip_text))
+			button.focus_entered.connect(_inspect_action.bind(button.tooltip_text))
+			button.mouse_exited.connect(_restore_action_details)
+			button.focus_exited.connect(_restore_action_details)
 		button.pressed.connect(_select_skill.bind(id, action["target_ids"]))
 	if _ranked:
 		_present_ranked(view)
@@ -221,7 +280,7 @@ func _present_turn_order(view: Dictionary) -> void:
 		if fighter.is_empty():
 			continue
 		var chip := Button.new()
-		chip.custom_minimum_size = Vector2(26, 23)
+		chip.custom_minimum_size = Vector2(26, 24)
 		chip.icon = _turn_icon(fighter)
 		chip.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		chip.expand_icon = true
@@ -264,15 +323,41 @@ func _toggle_turn_detail(chip: Button) -> void:
 	if turn_detail.visible and detail_text.text == chip.tooltip_text:
 		turn_detail.hide()
 		return
+	_toggle_journal(false)
 	detail_text.text = chip.tooltip_text
 	turn_detail.show()
+
+
+func _inspect_action(details: String) -> void:
+	if _input_locked or journal_panel.visible or is_instance_valid(_retreat_dialog):
+		return
+	detail_text.text = details
+	turn_detail.visible = not details.is_empty()
+
+
+func _restore_action_details() -> void:
+	_inspect_action(_action_details)
+
+
+func _toggle_journal(opened: bool) -> void:
+	COMBAT_STYLE.style_button(journal_button, COMBAT_STYLE.GOLD if opened else COMBAT_STYLE.EDGE, opened)
+	journal_panel.visible = opened
+	if opened:
+		turn_detail.hide()
+		_journal.show_in(journal_text)
+		journal_text.grab_focus()
 
 
 func _shortcut_input(event: InputEvent) -> void:
 	if not _ranked or not is_visible_in_tree() or not event.is_action_pressed("ui_cancel"):
 		return
-	if turn_detail.visible:
-		turn_detail.hide()
+	if is_instance_valid(_retreat_dialog):
+		_retreat_dialog.no.pressed.emit()
+		get_viewport().set_input_as_handled()
+		return
+	if journal_panel.visible:
+		_toggle_journal(false)
+		journal_button.grab_focus()
 	elif not _input_locked and not _choice.is_empty():
 		var mode: String = _choice["type"]
 		var focused: Button = move if mode == "move_rank" else items
@@ -283,6 +368,8 @@ func _shortcut_input(event: InputEvent) -> void:
 				focused = slot
 		_set_targets({}, [])
 		focused.grab_focus()
+	elif turn_detail.visible:
+		turn_detail.hide()
 	else:
 		return
 	get_viewport().set_input_as_handled()
@@ -323,6 +410,11 @@ func show_preview(data: Dictionary) -> Error:
 	return OK
 
 
+func show_preview_unavailable(query: Dictionary) -> void:
+	if not _input_locked and query.get("skill_id") == _selected_skill and query.get("target_id") == _preview_target:
+		preview.text = tr("ui.combat.preview_unavailable")
+
+
 func select_target(target_id: String) -> Error:
 	if _input_locked:
 		return ERR_BUSY
@@ -336,18 +428,34 @@ func select_target(target_id: String) -> Error:
 
 
 func _select_skill(skill_id: String, target_ids: Array) -> void:
+	if _input_locked:
+		return
+	if _ranked and target_ids.is_empty():
+		_set_targets({}, [])
+		_inspect_action(ACTION_DETAILS.skill(skill_id, target_ids))
+		return
 	_set_targets({"type": "use_skill", "skill_id": skill_id}, target_ids)
 
 
 func _select_move() -> void:
+	if _input_locked or _move_targets.is_empty():
+		return
 	_set_targets({"type": "move_rank"}, _move_targets)
 
 
 func _select_item(index: int) -> void:
-	if index <= 0 or index > _item_choices.size():
+	if _input_locked or index <= 0 or index > _item_choices.size():
 		return
 	var item: Dictionary = _item_choices[index - 1]
+	var details := ACTION_DETAILS.item(item["item_id"], int(item["remaining"]), item["target_ids"])
+	if item["target_ids"].is_empty():
+		_set_targets({}, [])
+		_inspect_action(details)
+		items.select(0)
+		return
 	_set_targets({"type": "use_item", "item_id": item["item_id"]}, item["target_ids"])
+	_action_details = details
+	_inspect_action(_action_details)
 
 
 func _set_targets(command: Dictionary, target_ids: Array) -> void:
@@ -362,6 +470,9 @@ func _set_targets(command: Dictionary, target_ids: Array) -> void:
 	if _ranked:
 		turn_detail.hide()
 		aim_name.text = ""
+		_action_details = ACTION_DETAILS.skill(_selected_skill, target_ids) if not _selected_skill.is_empty() else ""
+		if mode == "move_rank":
+			_action_details = "%s\n%s" % [tr("ui.combat.move_rank"), ACTION_DETAILS.legal_text(target_ids)]
 		for slot: Button in skills.get_children():
 			COMBAT_STYLE.style_button(slot, COMBAT_STYLE.GOLD if slot.get_meta("skill_id") == _selected_skill else COMBAT_STYLE.EDGE,
 				slot.get_meta("skill_id") == _selected_skill)
@@ -375,6 +486,8 @@ func _set_targets(command: Dictionary, target_ids: Array) -> void:
 	targets_changed.emit(target_ids)
 	if targets.get_child_count() > 0:
 		(targets.get_child(0) as Button).grab_focus()
+	if _ranked:
+		_restore_action_details()
 
 
 func _present_ranked(view: Dictionary) -> void:
@@ -382,11 +495,14 @@ func _present_ranked(view: Dictionary) -> void:
 	_item_choices = view.get("items", [])
 	items.clear()
 	items.add_item(tr("ui.combat.items"))
+	items.tooltip_text = tr("ui.combat.no_items") if _item_choices.is_empty() else tr("ui.combat.items")
+	move.tooltip_text = tr("ui.combat.no_legal_target") if _move_targets.is_empty() else ACTION_DETAILS.legal_text(_move_targets)
 	for item: Dictionary in _item_choices:
 		items.add_item("%s  ×%d" % [Localization.display(item["item_id"]), int(item["remaining"])])
 		var index := items.item_count - 1
 		items.set_item_icon(index, PlaceholderArt.item_icon(item["item_id"]))
 		items.get_popup().set_item_icon_max_width(index, 16)
+		items.get_popup().set_item_tooltip(index, ACTION_DETAILS.item(item["item_id"], int(item["remaining"]), item["target_ids"]))
 	items.select(0)
 	var retreat_data: Dictionary = view.get("retreat", {})
 	var available: bool = retreat_data.get("available", false)
@@ -473,6 +589,8 @@ func _present_cue(event: Dictionary) -> Tween:
 
 
 func _apply_cue(event: Dictionary) -> void:
+	if _ranked and _journal.record(event) and journal_panel.visible:
+		_journal.show_in(journal_text, true)
 	match event["type"]:
 		"battle_started":
 			_cue(tr("ui.cue.encounter") % Localization.display(event["encounter_id"]))

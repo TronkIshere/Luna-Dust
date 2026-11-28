@@ -1,0 +1,84 @@
+extends RefCounted
+## Read-only projection of the content shipped with the client. Legal targets always come from the view.
+
+const STYLE := preload("res://src/ui/combat_hud_style.gd")
+const CANTO := "cantos/canto_01/"
+static var _skills: Dictionary = {}
+static var _items: Dictionary = {}
+static var _loaded := false
+
+
+static func _read(directory: String, path: String) -> Dictionary:
+	var file := directory.path_join(path)
+	if not FileAccess.file_exists(file):
+		return {}
+	var value: Variant = JSON.parse_string(FileAccess.get_file_as_string(file))
+	return value if value is Dictionary else {}
+
+
+static func _load_content() -> void:
+	if _loaded:
+		return
+	_loaded = true
+	var directory := ProjectSettings.globalize_path("res://../content").simplify_path() if OS.has_feature("editor") \
+		else OS.get_executable_path().get_base_dir().path_join("content")
+	for path: String in ["p3/characters.json", CANTO + "classes.json"]:
+		var pack := _read(directory, path)
+		for fighter: Dictionary in pack.get("classes", []) + pack.get("prologue", {}).get("kits", []):
+			for action: Dictionary in fighter.get("skills", []):
+				_skills[action["id"]] = action
+	for action: Dictionary in _read(directory, CANTO + "enemies.json").get("skills", []):
+		_skills[action["id"]] = action
+	for item: Dictionary in _read(directory, CANTO + "items.json").get("items", []):
+		_items[item["id"]] = item
+
+
+static func skill(id: String, legal: Array) -> String:
+	_load_content()
+	var lines: PackedStringArray = [Localization.display(id)]
+	var action: Dictionary = _skills.get(id, {})
+	if not action.is_empty():
+		lines.append("%s · %s" % [_label("kind", action["kind"]), _label("target", action["target"])])
+		lines.append(TranslationServer.translate("ui.combat.skill_ranks") % [
+			_rank_list(action["actor_ranks"]), _rank_list(action["target_ranks"])])
+		for effect: Dictionary in action.get("effects", []):
+			lines.append(TranslationServer.translate("ui.combat.possible_status") % [
+				STYLE.status_name(effect["status_id"]), int(effect["duration"])])
+		if not action.get("clears", []).is_empty():
+			var names: PackedStringArray = []
+			for status: String in action["clears"]:
+				names.append(STYLE.status_name(status))
+			lines.append(TranslationServer.translate("ui.combat.removes_status") % ", ".join(names))
+	lines.append(legal_text(legal))
+	return "\n".join(lines)
+
+
+static func item(id: String, remaining: int, legal: Array) -> String:
+	_load_content()
+	var lines: PackedStringArray = ["%s ×%d" % [Localization.display(id), remaining]]
+	var lore: String = _items.get(id, {}).get("lore", "")
+	if not lore.is_empty():
+		var translated := TranslationServer.translate(lore)
+		if translated != lore:
+			lines.append(translated)
+	lines.append(legal_text(legal))
+	return "\n".join(lines)
+
+
+static func legal_text(legal: Array) -> String:
+	if legal.is_empty():
+		return TranslationServer.translate("ui.combat.no_legal_target")
+	var names: PackedStringArray = []
+	for id: String in legal:
+		names.append(RankedArena.short_name(id))
+	return TranslationServer.translate("ui.combat.legal_targets") % ", ".join(names)
+
+
+static func _label(group: String, value: String) -> String:
+	var key := "ui.combat.%s_%s" % [group, value]
+	var translated := TranslationServer.translate(key)
+	return translated if translated != key else Localization.display(value)
+
+
+static func _rank_list(ranks: Array) -> String:
+	return ", ".join(PackedStringArray(ranks.map(func(rank: Variant) -> String: return str(int(rank)))))

@@ -3,6 +3,9 @@
  "pack": "core",
  "locale": "vi",
  "strings": {
+  "core:bandage": "Băng vải",
+  "core:ration": "Khẩu phần",
+  "core:water": "Nước",
   "core:actor_hp": "Máu người ra đòn",
   "core:actor_stress": "Căng thẳng người ra đòn",
   "core:added": "Đã thêm",

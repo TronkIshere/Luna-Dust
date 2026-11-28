@@ -155,6 +155,7 @@ func _run() -> void:
 	dense["actions"] = ["barber_bonesaw", "barber_field_surgery", "barber_tourniquet", "barber_leech_jar",
 		"barber_bloodletting", "barber_laudanum", "barber_amputate"].map(
 		func(id: String) -> Dictionary: return {"skill_id": "canto1:" + id, "target_ids": ["foe_warden", "foe_guard"]})
+	dense["actions"][1]["target_ids"] = []
 	hud.present(dense)
 	arena.present(dense)
 	(hud.skills.get_child(0) as Button).pressed.emit()
@@ -175,11 +176,45 @@ func _run() -> void:
 	hud._shortcut_input(cancel)
 	check(hud.items.selected == 0 and hud.targets.get_child_count() == 0,
 		"Cancel keeps the same item available to choose again")
+	var before_blocked := commands.size()
+	(hud.skills.get_child(0) as Button).pressed.emit()
+	var blocked := hud.skills.get_child(1) as Button
+	blocked.grab_focus()
+	check(hud.turn_detail.visible and hud.detail_text.text.contains("Field Surgery")
+		and hud.detail_text.text.contains("No legal target") and hud.detail_text.text.contains("User ranks 2, 3, 4"),
+		"A keyboard-focused unavailable skill explains the catalog ranks and current availability")
+	blocked.pressed.emit()
+	check(hud.targets.get_child_count() == 0 and hud.select_target("foe_warden") == ERR_INVALID_PARAMETER
+		and commands.size() == before_blocked, "Trying an unavailable skill also disarms the previous skill")
+	var retreats: Array[bool] = []
+	hud.retreat_requested.connect(func() -> void: retreats.append(true))
+	hud.retreat.pressed.emit()
+	check(is_instance_valid(hud._retreat_dialog) and retreats.is_empty(), "Retreat opens a confirmation without submitting")
+	hud._shortcut_input(cancel)
+	check(retreats.is_empty() and not is_instance_valid(hud._retreat_dialog), "Cancel closes the retreat confirmation")
+	hud.retreat.pressed.emit()
+	hud._retreat_dialog.yes.pressed.emit()
+	check(retreats.size() == 1, "Confirming retreat submits precisely once")
+	queue.enqueue([
+		{"type": "battle_started", "encounter_id": "watch_post"},
+		{"type": "action_resolved", "actor_id": "knight_1", "target_id": "foe_warden",
+			"skill_id": "knight_strike", "result": "critical", "hp_delta": -5},
+		{"type": "action_resolved", "actor_id": "foe_warden", "target_id": "knight_1",
+			"skill_id": "watch_cut", "result": "miss", "hp_delta": 0},
+		{"type": "stress_changed", "member_id": "knight_1", "source": "enemy_stress", "delta": 3},
+	])
+	queue.skip()
+	await queue.drained
+	hud._toggle_journal(true)
+	var log := hud.journal_text.get_parsed_text()
+	check(log.contains("Knight 1") and log.contains("Critical") and log.contains("5 damage") and log.contains("Miss")
+		and log.contains("3 Stress"), "Journal includes applied results even when animations are skipped")
 	arena.apply_event({"type": "hp_changed", "unit_id": "foe_warden", "hp": 7})
 	Localization.set_language("vi", false)
 	await process_frame
 	check(readout.tooltip_text.contains("7 / 25 máu"),
 		"Switching language preserves the HP already applied by the event queue")
+	check(hud.journal_text.get_parsed_text().contains("5 sát thương"), "Journal history is translated on a live language change")
 	Localization.set_language("en", false)
 	print("Godot ranked combat: ", "PASS" if _failures == 0 else "FAIL")
 	CantoAudio.for_tree(self).request_quit(0 if _failures == 0 else 1)
