@@ -224,6 +224,8 @@ Created by owner ruling D-50 (2026-11-26). The Phase 6 art is placeholder qualit
 
 ### P8 — Live Operations and Next Canto (high-level; re-planned at entry)
 
+P8 is temporarily stopped for narrative development and research into community-directed story outcomes. See the [detailed P8 plan](phases/P8_LIVE_OPERATIONS_AND_NEXT_CANTO.md#temporary-pause--2026-11-28).
+
 | Field | Content |
 |-------|---------|
 | **Purpose** | Operate, monitor, and balance. Grow the World Director. Prepare the next Canto. |

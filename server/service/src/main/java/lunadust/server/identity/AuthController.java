@@ -32,7 +32,7 @@ class AuthController {
 
     @PostMapping("/auth/login")
     IdentityService.Tokens login(@RequestBody Credentials body, HttpServletRequest request) {
-        // shortcut: the socket address is the client IP; behind a proxy use a trusted forwarded header (P7).
+        // Release Tomcat resolves the client address only for explicitly trusted proxy peers.
         return identity.login(body.email(), body.password(), request.getRemoteAddr());
     }
 

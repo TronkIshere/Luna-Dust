@@ -2,7 +2,7 @@
 issue: 126
 key: P7-GATE-G2
 schema: 1
-generated: 2026-11-26
+generated: 2026-11-28
 -->
 # Issue #126 — P7-GATE-G2: execution context
 
@@ -20,11 +20,13 @@ generated: 2026-11-26
 | Type | release |
 | Estimate | S (≤ 3 person-days) (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-11-26 (sections A–L) |
+| Context document | schema 1 · generated 2026-11-28 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
-- **Why it exists:** ROADMAP §4 G2 criteria.
+- **Why it exists:** > **P7 disposition, 2026-11-28 ICT.** G2 and public release are on hold for this campaign. Preserve the Owner's decision authority and the existing G2 evidence requirements. Private #125 integration provides technical evidence only. Any later public release still requires the applicable storefront and distribution work. [Recorded A01–A08 authorization](https://github.com/TronkIshere/Luna-Dust/issues/118#issuecomment-7235501323).
+
+ROADMAP §4 G2 criteria.
 - **Expected result:** The owner records the G2 decision and Canto I is released.
 - **Contribution to the phase:** Regression, security, load, ledger sanity, operations, closed beta, release candidate (IP-5) and the G2 launch decision. No new features or content.
 
@@ -59,7 +61,7 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
 | #125 `P7-INT-01` Integration IP-5 — Release candidate end-to-end in a production-like environment | Hard dependency | The final release candidate passes the full regression suite and an end-to-end playthrough in production-like infrastructure. | [ISSUE-0125.md](ISSUE-0125.md) | OPEN |
-| #265 `QA` Human G1 metrics owed before G2 (P4 gate follow-up) | Hard dependency |  | [ISSUE-0265.md](ISSUE-0265.md) | OPEN |
+| #265 `QA` Human G1 metrics owed before G2 (P4 gate follow-up) | Hard dependency |  | [ISSUE-0265.md](ISSUE-0265.md) | CLOSED |
 | #306 `P7-QA-06` Human new-player data owed for Canto I — prologue (5) and full playthrough (≥ 8) | Hard dependency | Human evidence that new players finish the Canto I prologue and the full Canto I without help. | [ISSUE-0306.md](ISSUE-0306.md) | OPEN |
 | #332 `P65-GATE-01` 6.5.7 Integration and acceptance — Phase 6.5 closure: no placeholder left, one light, palette and view | Hard dependency | The game ships no placeholder art and every asset belongs to one visual system. | [ISSUE-0332.md](ISSUE-0332.md) | OPEN |
 
@@ -93,7 +95,7 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 ## E. Current technical state
 
-Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-11-28); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
 - **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Paths named by the issue:**
@@ -158,12 +160,12 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#125](ISSUE-0125.md) `P7-INT-01` (OPEN), [#265](ISSUE-0265.md) `QA` (OPEN), [#306](ISSUE-0306.md) `P7-QA-06` (OPEN), [#332](ISSUE-0332.md) `P65-GATE-01` (OPEN)
+- **Hard blockers:** [#125](ISSUE-0125.md) `P7-INT-01` (OPEN), [#265](ISSUE-0265.md) `QA` (CLOSED), [#306](ISSUE-0306.md) `P7-QA-06` (OPEN), [#332](ISSUE-0332.md) `P65-GATE-01` (OPEN)
 - **Soft dependencies:** none
 - **Can run in parallel with:** —
 - **Integration point:** —
 - **Downstream consumers (wait for this issue):** [#127](ISSUE-0127.md) `P8-OPS-01`, [#129](ISSUE-0129.md) `P8-LO-01`, [#131](ISSUE-0131.md) `P8-DEC-38`, [#133](ISSUE-0133.md) `P8-NAR-01`
-- **Readiness at generation:** NOT READY — 4 hard prerequisite(s) open: #125, #265, #306, #332.
+- **Readiness at generation:** NOT READY — 3 hard prerequisite(s) open: #125, #306, #332.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done
@@ -190,16 +192,16 @@ Synchronised from the GitHub issue:
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** —
+- **Work completed:** G2 and public release are on hold.
 - **Files changed:** —
 - **Tests run and results:** —
 - **AC status:** 0/5 verified
 - **Final interfaces and contracts:** —
 - **Known limitations / remaining work:** —
-- **Blockers:** #125 open
-- **Decisions made during execution:** —
+- **Blockers:** Owner hold and unresolved release prerequisites, including independent evidence in #306.
+- **Decisions made during execution:** [A01–A08 approval](https://github.com/TronkIshere/Luna-Dust/issues/118#issuecomment-7235501323)
 - **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #125 are open. Do not create a branch.
+- **Next exact action:** Wait for the Project Owner to lift the hold before any G2 or public-release work.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0125.md; the documents in §C
 
 ### Upstream change notices
@@ -210,4 +212,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-28 | G2 and public release are on hold. |

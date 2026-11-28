@@ -10,6 +10,11 @@ services:
       LUNA_DB_USER: ${LUNA_DB_USER:?set the database user}
       LUNA_DB_PASSWORD: ${LUNA_DB_PASSWORD:?set the database password}
       LUNA_JWT_SECRET: ${LUNA_JWT_SECRET:?set the JWT secret}
+      SERVER_FORWARD_HEADERS_STRATEGY: native
+      # An unset value trusts no proxy; restrict this to the verified proxy peer for release ingress.
+      SERVER_TOMCAT_REMOTEIP_INTERNAL_PROXIES: ${LUNA_TRUSTED_PROXY_PEERS:-(?!)}
+      SERVER_TOMCAT_REMOTEIP_REMOTE_IP_HEADER: X-Forwarded-For
+      SERVER_TOMCAT_REMOTEIP_PROTOCOL_HEADER: X-Forwarded-Proto
       MANAGEMENT_SERVER_PORT: "8081"
       MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: health,prometheus
       MANAGEMENT_ENDPOINT_HEALTH_GROUP_READINESS_INCLUDE: readinessState,db
