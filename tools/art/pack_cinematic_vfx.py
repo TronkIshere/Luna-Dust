@@ -30,9 +30,9 @@ RECIPES = {
 }
 
 
-def pack(name, recipe, check):
+def pack(name, recipe, check, source=None, output=None, require_maximum_area=True):
     filename = f"vfx__{name}__shared__6f.png"
-    src = SOURCE / filename
+    src = source if source is not None else SOURCE / filename
     with Image.open(src) as picture:
         if picture.mode != "RGBA" or picture.width % 3 or picture.height % 2:
             raise ValueError(f"{name} must be an evenly divisible 3 by 2 RGBA source")
@@ -57,9 +57,9 @@ def pack(name, recipe, check):
             sheet.paste(clean, (index % 3 * CELL, index // 3 * CELL))
             bounds.append(list(box))
             opacity.append(alpha.histogram()[255])
-    if opacity[3] != max(opacity):
+    if require_maximum_area and opacity[3] != max(opacity):
         raise ValueError(f"{name} F04 is not the largest authored impact")
-    dest = OUT / filename
+    dest = output if output is not None else OUT / filename
     if check:
         with Image.open(dest) as existing:
             if sheet.tobytes() != existing.tobytes():

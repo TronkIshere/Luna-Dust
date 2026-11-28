@@ -69,7 +69,8 @@ static func enemy_action(skill: String) -> Dictionary:
 	if _enemy_actions.is_empty():
 		for entry: Dictionary in _map(ENEMY_MAP)["enemies"].values():
 			_enemy_actions.merge(entry.get("combat", {}).get("skills", {}))
-	return _enemy_actions.get(skill.trim_prefix("canto1:"), {})
+	var key := skill.trim_prefix("canto1:")
+	return UiArt.cinematic_profile(key, _enemy_actions.get(key, {}))
 
 
 ## The authority's foe type resolves the same creature in both views.
@@ -109,6 +110,7 @@ static func _enemy_combat(id: String, row: Dictionary) -> SpriteFrames:
 		var frames := _sprite_frames(material, size, row["animations"])
 		if row.has("action_atlas"):
 			_add_enemy_actions(frames, row, size)
+		UiArt.add_cinematic_clips(frames, id.trim_prefix("canto1:"))
 		if frames.has_animation(&"idle_phase_2"):
 			frames.set_animation_loop(&"idle_phase_2", true)
 		_frames[key] = frames

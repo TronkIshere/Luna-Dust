@@ -35,6 +35,8 @@ func _run() -> void:
 		var registry := preload("res://src/presentation/combat_cinematic_vfx.gd")
 		registry._checked = true
 		registry._recipes.clear()
+		UiArt._v4_loaded = true
+		UiArt._v4 = {}
 	for scenario: Array in CASES:
 		await _case(scenario)
 	if not output.is_empty():
@@ -49,6 +51,9 @@ func _case(scenario: Array) -> void:
 	var actor_id: String = scenario[1]
 	var type_id: String = scenario[2]
 	var effect: String = scenario[4]
+	if not effect.is_empty() and not baseline:
+		var key := str(scenario[3]).trim_prefix("canto1:")
+		effect = UiArt.cinematic_profile(key, {"cinematic_vfx": effect})["cinematic_vfx"]
 	var pulls: bool = scenario[6]
 	var target_id := "enemy" if actor_id == "knight_1" else ("knight_2" if pulls else "knight_1")
 	var arena := RankedArena.new()

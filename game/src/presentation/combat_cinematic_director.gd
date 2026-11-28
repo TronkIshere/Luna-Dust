@@ -11,11 +11,13 @@ var _camera: Camera2D
 var _camera_zoom := Vector2.ONE
 var _camera_offset := Vector2.ZERO
 var _subjects: Dictionary[CanvasItem, Color] = {}
+var _spectators: Dictionary[CanvasItem, Color] = {}
 var _positions: Dictionary[AnimatedSprite2D, Vector2] = {}
 var _focus := Vector2.ZERO
 var _pan := Vector2.ZERO
 var _zoom_limit := 1.0
 var _motion := 1.0
+var _background_zoom := 0.40
 
 
 func _ready() -> void:
@@ -44,6 +46,7 @@ func begin(camera: Camera2D, subjects: Dictionary[AnimatedSprite2D, AnimatedSpri
 		_camera_zoom = camera.zoom
 		_camera_offset = camera.offset
 	_motion = 0.0 if reduced else 1.0
+	_background_zoom = profile["camera_travel"]
 	var count := subjects.size()
 	var actor_x := 0.30 if from_left else 0.70
 	var target_x := 1.0 - actor_x if count < 3 else (0.58 if from_left else 0.42)
@@ -106,8 +109,13 @@ func _silhouette(sprite: AnimatedSprite2D, clip: StringName, moving_actor: bool)
 	return Rect2(bounds.position * sprite.scale, bounds.size * sprite.scale)
 
 
-func fade_tactical_labels(units: Array[AnimatedSprite2D]) -> void:
+func quiet_tactical_layer(units: Array[AnimatedSprite2D]) -> void:
 	for unit: AnimatedSprite2D in units:
+		if not _subjects.has(unit):
+			_spectators[unit] = unit.self_modulate
+			var shadow := unit.get_node_or_null("GroundShadow") as Sprite2D
+			if shadow != null:
+				_spectators[shadow] = shadow.self_modulate
 		for child: Node in unit.get_parent().get_children():
 			var label := child as Label
 			if label != null and not _subjects.has(label):
@@ -122,6 +130,7 @@ func set_entry(progress: float) -> void:
 		if not is_instance_valid(unit):
 			continue
 		unit.self_modulate.a = _subjects[unit].a * (1.0 - progress)
+	_quiet_spectators(progress)
 	set_camera(progress * 0.4)
 
 
@@ -130,7 +139,7 @@ func set_camera(amount: float, recoil := Vector2.ZERO) -> void:
 	stage.scale = Vector2.ONE * zoom
 	stage.position = (_focus * (1.0 - zoom) + recoil * _motion).round()
 	if is_instance_valid(_camera):
-		var background_zoom := 1.0 + 0.26 * amount * _motion
+		var background_zoom := 1.0 + _background_zoom * amount * _motion
 		_camera.zoom = _camera_zoom * background_zoom
 		_camera.offset = _camera_offset + _pan * amount * _motion + recoil * 0.45 * _motion
 
@@ -146,10 +155,21 @@ func recover(progress: float) -> void:
 	for unit: CanvasItem in _subjects:
 		if is_instance_valid(unit):
 			unit.self_modulate.a = _subjects[unit].a * (1.0 - progress)
+	_quiet_spectators(progress)
 	set_camera(progress * 0.75)
 
 
+func _quiet_spectators(amount: float) -> void:
+	for item: CanvasItem in _spectators:
+		if is_instance_valid(item):
+			var original := _spectators[item]
+			item.self_modulate = original.lerp(Color(original.r * 0.69,
+				original.g * 0.69, original.b * 0.69, original.a), amount)
+
+
 func reset() -> void:
+	_quiet_spectators(0.0)
+	_spectators.clear()
 	for unit: CanvasItem in _subjects:
 		if is_instance_valid(unit):
 			unit.self_modulate = _subjects[unit]

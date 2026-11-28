@@ -242,6 +242,9 @@
   "stone_shards": "vfx/stone_shards.png"
  },
  "skill_vfx": {
+  "watch_mend": [
+   "heal_glow"
+  ],
   "knight_strike": [
    "slash_arc",
    "impact_sparks"

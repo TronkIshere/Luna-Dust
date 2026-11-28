@@ -25,12 +25,12 @@ static func _recipe(id: String) -> Dictionary:
 		var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(ROOT + "recipes.json"))
 		if data is Dictionary:
 			_recipes = data
-	return _recipes.get(id, {})
+	return _recipes.get(id, UiArt.cinematic_effect(id))
 
 
 static func available(id: String) -> bool:
 	var recipe := _recipe(id)
-	return not recipe.is_empty() and ResourceLoader.exists(ROOT + str(recipe["file"]), "Texture2D")
+	return not recipe.is_empty() and ResourceLoader.exists(str(recipe.get("resource", ROOT + str(recipe["file"]))), "Texture2D")
 
 
 static func emit(parent: Node2D, id: String, source: Vector2, contact: Vector2,
@@ -38,7 +38,7 @@ static func emit(parent: Node2D, id: String, source: Vector2, contact: Vector2,
 	if not available(id):
 		return false
 	var recipe := _recipe(id)
-	var texture := load(ROOT + str(recipe["file"])) as Texture2D
+	var texture := load(str(recipe.get("resource", ROOT + str(recipe["file"])))) as Texture2D
 	if texture == null:
 		return false
 	var prelude := anticipation > 0.0
@@ -53,7 +53,7 @@ static func emit(parent: Node2D, id: String, source: Vector2, contact: Vector2,
 	art.add_to_group(&"combat_skill_fx")
 	art.set_meta(&"cinematic_v3_effect", id)
 	art.set_meta(&"cinematic_v3_prelude", prelude)
-	art.z_index = 9 if recipe["placement"] == "ground" else 12
+	art.z_index = 2 if id == "crush_impact" else (9 if recipe["placement"] == "ground" else 12)
 	art.texture = texture
 	art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	art.hframes = int(recipe["grid"][0])
@@ -67,7 +67,16 @@ static func emit(parent: Node2D, id: String, source: Vector2, contact: Vector2,
 	var right := Vector2.RIGHT.rotated(atan2(direction.y * look, absf(direction.x)))
 	if recipe["placement"] != "directional":
 		right = Vector2.RIGHT
-	var scale := clampf(height * float(recipe["extent"]) / float(recipe["cell"][0]), 0.45, 1.28)
+	var placement: String = recipe["placement"]
+	var emphasis := 2.05 if placement == "ground" else (1.85 if placement == "impact" else 1.55)
+	if prelude or reduced:
+		emphasis = lerpf(1.0, emphasis, 0.58)
+	var scale := height * float(recipe["extent"]) * emphasis / float(recipe["cell"][0])
+	var shape: Array = recipe["content_bounds"][3]
+	var upper := maxf(1.0, float(recipe["pivot"][1]) - float(shape[1]))
+	var lower := maxf(1.0, float(shape[3]) - float(recipe["pivot"][1]))
+	var vertical_limit := minf((contact.y - 12.0) / upper, (204.0 - contact.y) / lower)
+	scale = maxf(0.35, minf(scale, vertical_limit))
 	var reach := scale
 	if recipe["placement"] != "impact":
 		reach = clampf(direction.length() / (float(recipe["pivot"][0]) - 9.0), scale * 0.7, 2.18)

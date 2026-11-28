@@ -161,6 +161,7 @@
   "ui.fear.fear_1": "This is beyond me. I'll go, but I won't like it.",
   "ui.fear.fear_2": "My hands won't stop shaking.",
   "ui.fear.fear_3": "If I don't come back, remember my name.",
+  "ui.combat.cinematic_stress": "Stress",
   "ui.feedback.miss": "Miss",
   "ui.journal.empty": "No quest steps yet. They appear here as the story moves.",
   "ui.loading.tip_1": "Light falls as you explore. Keep oil for the dark stretches: enemies hit harder when the light is low.",

@@ -392,7 +392,7 @@ func _expedition_events(events: Array, enters_combat: bool) -> Array:
 			continue
 		if kind == "battle_started" and enters_combat:
 			in_combat = true
-		if in_combat and _queue.has_presenter(kind):
+		if in_combat and (_queue.has_presenter(kind) or kind == "stress_changed"):
 			combat.append(event)
 		if ExplorationHud.EVENT_TYPES.has(kind) and (not in_combat or kind == "battle_started"
 				or not _queue.has_presenter(kind)):

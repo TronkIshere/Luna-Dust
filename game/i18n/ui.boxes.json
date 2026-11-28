@@ -779,6 +779,10 @@
    "w": 300,
    "lines": 3
   },
+  "ui.combat.cinematic_stress": {
+    "w": 120,
+    "lines": 1
+  },
   "ui.feedback.miss": {
    "w": 120,
    "lines": 1,

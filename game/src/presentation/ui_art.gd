@@ -5,6 +5,9 @@ extends RefCounted
 const ROOT := "res://assets/art/phase65/"
 const INDEX := ROOT + "ui_art.json"
 const COMBAT_INDEX := ROOT + "skills/combat/attack_art.json"
+const V4_INDEX := ROOT + "combat_v4/registry.json"
+static var _v4: Dictionary
+static var _v4_loaded := false
 static var _index: Dictionary
 static var _pose_sheets: Dictionary[String, SpriteFrames] = {}
 static var _combat: Dictionary
@@ -42,7 +45,8 @@ static func effects(id: String) -> Array:
 static func attack(id: String) -> Dictionary:
 	if _combat.is_empty():
 		_combat = JSON.parse_string(FileAccess.get_file_as_string(COMBAT_INDEX))
-	return _combat["attacks"].get(id.trim_prefix("canto1:"), {})
+	var key := id.trim_prefix("canto1:")
+	return cinematic_profile(key, _combat["attacks"].get(key, {}))
 
 
 static func fighter_frames(role: String, base: SpriteFrames = null) -> SpriteFrames:
@@ -75,6 +79,7 @@ static func fighter_frames(role: String, base: SpriteFrames = null) -> SpriteFra
 				if action["role"] == role:
 					add_key_clip(frames, material, Vector2i(256, 256),
 						action["clip"], action["row"], action["timing_ms"])
+		add_cinematic_clips(frames, role)
 		_fighter_sheets[role] = frames
 	return _fighter_sheets[role]
 
@@ -92,6 +97,50 @@ static func add_key_clip(frames: SpriteFrames, material: CanvasTexture, cell: Ve
 		texture.region = Rect2(index % 3 * cell.x, (row * 2 + index / 3) * cell.y, cell.x, cell.y)
 		texture.filter_clip = true
 		frames.add_frame(clip, texture, timing[index])
+
+
+static func _cinematic_registry() -> Dictionary:
+	if not _v4_loaded:
+		_v4_loaded = true
+		if FileAccess.file_exists(V4_INDEX):
+			var result: Variant = JSON.parse_string(FileAccess.get_file_as_string(V4_INDEX))
+			if result is Dictionary:
+				_v4 = result
+	return _v4
+
+
+static func cinematic_effect(id: String) -> Dictionary:
+	return _cinematic_registry().get("vfx", {}).get(id, {})
+
+
+static func cinematic_profile(id: String, base: Dictionary) -> Dictionary:
+	var metadata: Dictionary = _cinematic_registry().get("skills", {}).get(id, {})
+	return base if base.is_empty() or metadata.is_empty() else base.merged(metadata, true)
+
+
+static func add_cinematic_clips(frames: SpriteFrames, role: String) -> void:
+	var data: Dictionary = _cinematic_registry().get("actors", {}).get(role, {})
+	if data.is_empty() or not ResourceLoader.exists(ROOT + str(data["atlas"]), "Texture2D"):
+		return
+	var material := CanvasTexture.new()
+	material.diffuse_texture = load(ROOT + str(data["atlas"])) as Texture2D
+	material.normal_texture = load(ROOT + str(data["normal"])) as Texture2D
+	var cell := Vector2i(int(data["cell"][0]), int(data["cell"][1]))
+	for entry: Dictionary in data["rows"]:
+		if entry.has("clip"):
+			add_key_clip(frames, material, cell, entry["clip"], int(entry["row"]), entry["timing_ms"])
+		else:
+			for index in entry["reactions"].size():
+				var clip: StringName = entry["reactions"][index]
+				var region := AtlasTexture.new()
+				region.atlas = material
+				region.region = Rect2(index * cell.x, int(entry["row"]) * 2 * cell.y, cell.x, cell.y)
+				region.filter_clip = true
+				if frames.has_animation(clip):
+					frames.remove_animation(clip)
+				frames.add_animation(clip)
+				frames.set_animation_loop(clip, false)
+				frames.add_frame(clip, region)
 
 
 static func caster_poses(id: String) -> SpriteFrames:
