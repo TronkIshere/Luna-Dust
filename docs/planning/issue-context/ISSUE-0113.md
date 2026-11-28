@@ -332,22 +332,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `integration/113-p6-int-01`)
+- **Status:** IN REVIEW
+- **Started:** 2026-11-28
+- **Branch:** integration/113-p6-int-01
 - **PR:** —
-- **Last verified commit:** —
+- **Last verified commit:** 3cd54d4, after #291 and #110 passed master validation.
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/5 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #105 open, #106 open, #107 open, #108 open, #109 open, #110 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #105, #106, #107, #108, #109, #110 are open. Do not create a branch.
+- **Work completed:** Integrated the canonical first Ruins survey and real settlement before Lamp-Keeper, Root-Mother and Moonwatch. Existing room cues now play in place, and the epilogue precedes the Canto II hook.
+- **Files changed:** Canto campaign, V4 solo route selection, packaged solo and social validation, and the linked evidence.
+- **Tests run and results:** Exported Windows solo recording completed New Game through the ending with five durable extraction receipts. Independent Java replay matched all five traces. Hosted Windows capture verified trade, separate clashes, regrouping, Root-Mother, visible bounty warning and a paid hunt from the same recorded incident. [Acceptance evidence](../phases/evidence/P6_INT01_INTEGRATION.md).
+- **AC status:** AC1 and AC2 have recordings, AC3 has an unsigned integrated narrative checklist, and AC4–AC6 await the final repository gate and review.
+- **Final interfaces and contracts:** The two solo story entries reuse the existing quest IDs in the V2 scenario ID field, V4 generation, and the normal extraction/settlement flow. Hosted route IDs and V2 fields are unchanged.
+- **Known limitations / remaining work:** The route evidence covers the recorded narrative path and the hosted social cases. Conditional narrative and optional recovery variants are not attested by the solo recording.
+- **Blockers:** Final mandatory validation and the narrative lead signature for the integrated checklist.
+- **Decisions made during execution:** [Delegated canon order](https://github.com/TronkIshere/Luna-Dust/issues/113#issuecomment-7232312695) specifies B17 → B18 → B19 → B20 → B21 → B22. Existing content and settlement are reused.
+- **Downstream implications:** #114 takes the verified integrated Canto I build as its pack activation and compatibility baseline.
+- **Next exact action:** Verify the exact head, record the signed narrative checklist and complete the delegated technical review and guarded squash.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0105.md, ISSUE-0106.md, ISSUE-0107.md, ISSUE-0108.md, ISSUE-0109.md, ISSUE-0110.md; the documents in §C
 
 ### Upstream change notices
@@ -363,4 +363,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-28 | Verified the canonical sequence, five authority settlements and replays, and the recorded V4 social flows. |

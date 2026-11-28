@@ -11,12 +11,18 @@ const OPENING_BEATS := [
 	"Cổng đã mở. Theo lối đá phía đông sang sân phế tích.",
 ]
 const CONTRACTS := [
-	["canto1:root_mother", ["canto1:dlg_first_morning", "canto1:dlg_ruins_entry", "canto1:dlg_lamp_keepers"]],
+	["canto1:quest_ruins", ["canto1:dlg_first_morning", "canto1:dlg_ruins_entry"]],
+	["canto1:quest_ruins_well", ["canto1:dlg_lamp_keepers"]],
 	["canto1:moonwatch_beast", ["canto1:dlg_moonwatch_temple"]],
 	["canto1:tide_eye_matriarch", ["canto1:dlg_julian_inn", "canto1:dlg_alice_chapel", "canto1:dlg_town_talk",
 		"canto1:dlg_tidecaves_entry", "canto1:dlg_tidecaves_deep"]],
 	["canto1:tidewarden", ["canto1:dlg_grotto_approach"]],
 ]
+const ROOM_DIALOGUE := {
+	"canto1:quest_ruins": {"room-6": "canto1:dlg_first_camp"},
+	"canto1:quest_ruins_well": {"room-1": "canto1:dlg_ossuary_well"},
+	"canto1:tide_eye_matriarch": {"room-1": "canto1:dlg_tide_pool"},
+}
 const STORY_FONT := preload("res://assets/fonts/body_12.tres")
 const SPEED := 100.0
 const INTERACT_RANGE := 34.0
@@ -54,6 +60,7 @@ var guild_session: RemoteSession
 var guild_form: PanelContainer
 var pause_menu: PauseMenu
 var journal: Array = []
+var finished_room_dialogue: Dictionary = {}
 
 
 func _ready() -> void:
@@ -250,15 +257,16 @@ func _start_contract() -> void:
 	var result := await _play(row[0])
 	if result.get("ending") == "full_extraction":
 		contract_index += 1
-		match contract_index:
-			1: await _dialogue("canto1:dlg_merchant_settle")
-			2:
+		match row[0]:
+			"canto1:quest_ruins": await _dialogue("canto1:dlg_merchant_settle")
+			"canto1:quest_ruins_well":
+				opening.flags["FLAG_ROOT_MOTHER_DOWN"] = true
+			"canto1:moonwatch_beast":
 				opening.flags["FLAG_MOONWATCH_DOWN"] = true
 				await _dialogue("canto1:dlg_moonwatch_after")
-			4:
+			"canto1:tidewarden":
 				opening.flags["FLAG_TIDEWARDEN_DOWN"] = true
 				await _aftermath()
-				await _dialogue("canto1:dlg_epilogue")
 	avatar.position = map.anchor_position("hunt_gate")
 	_follow_avatar()
 	_update_story_map()
@@ -273,22 +281,29 @@ func _aftermath() -> void:
 	dust.position = Vector2(140, 90) / grotto.scale * 2.0
 	dust.set("settled", true)
 	grotto.add_child(dust)
-	map.hide()
-	avatar.hide()
-	caption.hide()
 	add_child(grotto)
+	_show_grotto(grotto, true)
 	await _dialogue("canto1:dlg_ending")
+	_show_grotto(grotto, false)
+	await _dialogue("canto1:dlg_epilogue")
+	_show_grotto(grotto, true)
 	await _dialogue("canto1:dlg_hook")
+	_show_grotto(grotto, false)
 	grotto.queue_free()
-	map.show()
-	avatar.show()
-	caption.show()
+
+
+func _show_grotto(grotto: Node2D, show_grotto: bool) -> void:
+	grotto.visible = show_grotto
+	map.visible = not show_grotto
+	avatar.visible = not show_grotto
+	caption.visible = not show_grotto
 
 
 func _play(contract: String) -> Dictionary:
 	var scene := load("res://scenes/expedition.tscn") as PackedScene
 	active_play = scene.instantiate()
 	active_play.set("campaign_contract", contract)
+	active_play.set("campaign_room_cue", _route_dialogue.bind(contract))
 	camera.enabled = false
 	map.hide()
 	avatar.hide()
@@ -304,6 +319,20 @@ func _play(contract: String) -> Dictionary:
 	camera.enabled = true
 	camera.make_current()
 	return result
+
+
+func _route_dialogue(view: Dictionary, contract: String) -> void:
+	var key: String = ROOM_DIALOGUE.get(contract, {}).get(view.get("room_id"), "")
+	if key.is_empty() or finished_room_dialogue.has(key):
+		return
+	finished_room_dialogue[key] = true
+	caption.hide()
+	$HUD.layer = 3
+	$HUD.show()
+	await _dialogue(key)
+	$HUD.hide()
+	$HUD.layer = 1
+	caption.show()
 
 
 func _build_story_panel() -> void:
@@ -340,7 +369,8 @@ func _message(line: String) -> void:
 
 
 func _dialogue(id: String) -> void:
-	for row: Dictionary in dialogues.get(id, {}).get("lines", []):
+	var lines: Array = dialogues.get(id, {}).get("lines", [])
+	for row: Dictionary in lines:
 		if row.has("text"):
 			await _message(tr(row["text"]))
 		elif row.has("choices"):
@@ -349,6 +379,8 @@ func _dialogue(id: String) -> void:
 			if chosen >= 0:
 				for reply: Dictionary in choices[chosen].get("then", []):
 					await _message(tr(reply["text"]))
+	if not lines.is_empty() and "--canto-campaign-test" in LaunchOptions.args():
+		print("CANTO STORY ", id)
 
 
 func _choose_story_line(options: Array) -> int:
@@ -508,7 +540,7 @@ func _caption() -> void:
 		elif map.data["zone"] == "Z5" and not opening.flags.has("FLAG_GUILD_NAMED"):
 			instruction += " · E"
 		elif map.data["zone"] == "Z4" and not guild_name.is_empty():
-			instruction += " · " + guild_name + "  %d/4" % contract_index
+			instruction += " · " + guild_name + "  %d/%d" % [contract_index, CONTRACTS.size()]
 	if campaign and not GameSettings.value("hints"):
 		instruction = ""
 	caption.text = "%s · %s\n%s" % [

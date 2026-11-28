@@ -13,6 +13,8 @@ var _partner := ""
 var _trading := false
 var _cooperating := false
 var _canto_route := ""
+var _production := false
+var _warning := false
 var _hunting := false
 var _sync_dir := ""
 var _elapsed := 0.0
@@ -31,6 +33,8 @@ func run(controller: Node, fixture_path: String) -> void:
 	_trading = test.get("mode") == "trade"
 	_cooperating = test.get("mode") == "coop"
 	_canto_route = str(test.get("scenario", ""))
+	_production = test.get("production", false)
+	_warning = test.get("warning", false)
 	_hunting = test.get("mode") == "bounty"
 	_sync_dir = str(test.get("sync", ""))
 	var tabs := _town.get_parent() as TabContainer
@@ -316,6 +320,8 @@ func _coop_flow() -> void:
 
 
 func _coop_v4(host: bool) -> void:
+	if _production and not _warning and not await _v4_split_and_regroup(host):
+		return
 	var trail := ["room-5", "room-10", "room-6", "room-11", "room-1"]
 	var observed_seed := false
 	for next: String in trail:
@@ -335,7 +341,12 @@ func _coop_v4(host: bool) -> void:
 		return
 	if host and not await _approach_coop():
 		return
-	if not await _fight_coop("v4-joint-boss", 4, false) or not await _v4_step("room-2"):
+	if not await _fight_coop("v4-joint-boss", 4, false):
+		return
+	if _warning:
+		await _v4_warning(host)
+		return
+	if not await _v4_step("room-2"):
 		return
 	if not await _action_coop({"type": "interact", "member_id": "knight_1"},
 			func() -> bool: return _view()["expedition"]["feature"] != "objective"):
@@ -350,8 +361,98 @@ func _coop_v4(host: bool) -> void:
 	CantoAudio.for_tree(get_tree()).request_quit()
 
 
+func _v4_warning(host: bool) -> void:
+	if host:
+		if not await _v4_step("room-2") or not await _v4_step("room-3"):
+			return
+	else:
+		for room_id: String in ["room-11", "room-6", "room-10", "room-5", "room-8", "room-4"]:
+			if not await _v4_step(room_id):
+				return
+		if not await _approach_coop() or not await _v4_request_assistance():
+			return
+	if not await _barrier("v4-assistance-requested"):
+		return
+	if host:
+		await _controller.call("_command", {"type": "extract"})
+		var panel: ConfirmPanel
+		for node: Node in _controller.get_node("UI").get_children():
+			if node is ConfirmPanel and node.yes.text == "ui.bounty.confirm_exit":
+				panel = node
+				break
+		if panel == null or not panel.is_visible_in_tree():
+			_pair_fail("No visible bounty warning before early extraction")
+			return
+		_coop_trace("v4-bounty-warning")
+		await get_tree().create_timer(1.0).timeout
+		panel.yes.pressed.emit()
+		if not await _wait(func() -> bool: return _view().get("ending") == "partial_extraction", "confirm early extraction"):
+			return
+		_coop_trace("v4-bounty-confirmed")
+	if not await _barrier("v4-warning-confirmed"):
+		return
+	if not host:
+		for _turn in range(70):
+			if _view().get("type") != "combat":
+				break
+			if not await _wait(func() -> bool: return _view().get("type") != "combat" or _owns_coop_turn(),
+					"wait for the abandoned company turn"):
+				return
+			if _view().get("type") == "combat":
+				var can_retreat: bool = _view().get("retreat", {}).get("available", false)
+				await _controller.call("_command", {"type": "retreat" if can_retreat else "pass_turn"})
+		if _view().get("type") == "exploration" and not await _action_coop({"type": "desperate_retreat"},
+				func() -> bool: return _view().get("type") == "complete"):
+			return
+		if _view().get("type") != "complete":
+			_pair_fail("The abandoned company did not resolve its expedition")
+			return
+		_coop_trace("v4-abandoned-settled")
+	await get_tree().create_timer(1.0).timeout
+	print("SANCTUARY COOP PASS ", _role)
+	CantoAudio.for_tree(get_tree()).request_quit()
+
+
+func _v4_request_assistance() -> bool:
+	for _turn in range(70):
+		if not await _wait(func() -> bool: return _view().get("type") != "combat" or _owns_coop_turn(),
+				"wait for the separate patrol"):
+			return false
+		if _view().get("type") != "combat":
+			break
+		var state: Dictionary = _controller.get("_coop")
+		if state.get("assistance_available", false):
+			await _controller.call("_signal_bounty_assistance", "request")
+			_coop_trace("v4-assistance-requested")
+			return true
+		await _controller.call("_command", {"type": "pass_turn"})
+	_pair_fail("The separate patrol never put a party member in Last Breath")
+	return false
+
+
+func _v4_split_and_regroup(host: bool) -> bool:
+	var approach := ["room-5", "room-8", "room-4"] if host else ["room-5", "room-10", "room-6", "room-11", "room-1"]
+	for room_id: String in approach:
+		if not await _v4_step(room_id):
+			return false
+	if not await _barrier("v4-at-separate-rooms") or not await _approach_coop():
+		return false
+	if not await _fight_coop("v4-separate", 2, true):
+		return false
+	var regroup := ["room-8", "room-5"] if host else ["room-11", "room-6", "room-10", "room-5"]
+	for room_id: String in regroup:
+		if not await _v4_step(room_id):
+			return false
+	if not await _barrier("v4-regrouped"):
+		return false
+	_coop_trace("v4-regrouped")
+	return true
+
+
 func _v4_step(next: String) -> bool:
 	var view := _view()
+	if view.get("room_id") == next:
+		return true
 	var cells := {}
 	for row: Dictionary in view["expedition"]["map"]:
 		cells[row["room_id"]] = Vector2i(int(row["x"]), int(row["y"]))

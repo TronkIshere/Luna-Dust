@@ -6,6 +6,7 @@ import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 import lunadust.rules.CommandRandom;
 import lunadust.rules.DungeonGenerator.Cell;
 import lunadust.rules.DungeonGenerator.Direction;
@@ -21,6 +22,8 @@ record CantoExpeditions(RankedEncounterContent ranked, CantoExpeditionGrammar gr
     }
     private static final String PACK = "content/cantos/canto_01";
     private static final String PATROL = "canto1:patrol";
+    private static final String RUINS_SCOUT = "canto1:quest_ruins";
+    private static final String RUINS_WELL = "canto1:quest_ruins_well";
     private static final Map<String, String> TEMPLATES = Map.of(
             "canto1:root_mother", "boss_ossuary_well",
             "canto1:moonwatch_beast", "boss_moonwatch",
@@ -56,21 +59,34 @@ record CantoExpeditions(RankedEncounterContent ranked, CantoExpeditionGrammar gr
         return new CantoExpeditions(ranked, grammar, version);
     }
 
+    List<String> soloRoutes() {
+        return version == 4 ? Stream.concat(ROUTES.stream(), Stream.of(RUINS_SCOUT, RUINS_WELL)).toList() : ROUTES;
+    }
+
     Route route(String id, String tier, int seed) {
-        var encounter = ranked.encounters().get(id);
-        String region = ranked.enemies().get(id).region();
+        boolean scout = RUINS_SCOUT.equals(id);
+        boolean well = RUINS_WELL.equals(id);
+        String boss = scout || well ? "canto1:root_mother" : id;
+        var encounter = ranked.encounters().get(boss);
+        String region = ranked.enemies().get(boss).region();
         var pool = ranked.spawnTables().get(region).get(tier);
         String patrol = pool.get(new CommandRandom(seed ^ 0x5AD2C01, 1).below(pool.size()));
-        var generated = version == 4 ? new CantoDungeon(region, id, seed) : null;
-        var layout = generated != null ? generated.build(TEMPLATES.get(id))
-                : grammar == null ? legacyLayout(id) : grammar.generate(region, TEMPLATES.get(id), seed);
+        var generated = version == 4 ? new CantoDungeon(region, boss, seed) : null;
+        var layout = generated != null ? generated.build(scout ? "canto1:ruin_gallery" : TEMPLATES.get(boss))
+                : grammar == null ? legacyLayout(boss) : grammar.generate(region, TEMPLATES.get(boss), seed);
         var features = new HashMap<String, Exploration.Feature>();
         if (grammar != null) features.putAll(grammar.features(region));
         if (generated != null) features.putAll(generated.features());
-        features.put("room-1", new Exploration.Encounter(id, false, 0));
-        features.put("room-4", new Exploration.Encounter(PATROL, true, 0));
-        return new Route(id, layout, version == 4 ? Math.min(100, encounter.light() + 9) : encounter.light(), Map.copyOf(features),
-                Map.of(id, encounter.enemies(), PATROL, List.of(patrol)), version);
+        int light = version == 4 ? Math.min(100, encounter.light() + 9) : encounter.light();
+        if (scout) {
+            // The first Ruins survey uses the existing V4 rooms but predates the Ossuary confrontation.
+            features.remove("room-5");
+            return new Route(id, layout, light, Map.copyOf(features), Map.of(), version);
+        }
+        features.put("room-1", new Exploration.Encounter(boss, false, 0));
+        features.put(well ? "room-11" : "room-4", new Exploration.Encounter(PATROL, !well, 0));
+        return new Route(boss, layout, light, Map.copyOf(features),
+                Map.of(boss, encounter.enemies(), PATROL, List.of(well ? "canto1:lamp_keeper" : patrol)), version);
     }
 
     private static Layout legacyLayout(String id) {

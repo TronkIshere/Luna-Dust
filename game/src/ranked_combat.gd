@@ -12,6 +12,7 @@ const TIER_NAMES := {"easy": "ui.tier.easy", "medium": "ui.tier.medium", "hard":
 signal campaign_returned(result: Dictionary)
 
 var campaign_contract := ""
+var campaign_room_cue := Callable()
 
 const SCENARIOS := ["watch_post", "sealed_watch"]
 const EXPEDITION_ENDINGS := {
@@ -384,6 +385,8 @@ func _present_accepted(response: Dictionary, command: Dictionary) -> void:
 		"exploration":
 			if not expedition_mode or not _present_exploration(next):
 				_fail("ui.error.display_room")
+			elif campaign_room_cue.is_valid():
+				await campaign_room_cue.call(next)
 		"complete":
 			if not _coop_id.is_empty():
 				_coop_id = ""
@@ -1096,9 +1099,12 @@ func _present_sanctuary(response: Dictionary) -> bool:
 		if forming is Dictionary and forming.get("status") == "forming" and forming.get("id") == _coop_routes_party:
 			offered = _coop_routes
 	for id: String in offered:
-		if not campaign_contract.is_empty() and id != campaign_contract:
+		var story_route := id in ["canto1:quest_ruins", "canto1:quest_ruins_well"]
+		if (story_route or not campaign_contract.is_empty()) and id != campaign_contract:
 			continue
 		var name_key := "canto1:enemy." + id.trim_prefix("canto1:") + ".name"
+		if story_route:
+			name_key = "canto1:quest.ruins.title" if id == "canto1:quest_ruins" else "canto1:quest.ruins.well"
 		var title := tr("ui.sanctuary.route_prototype") if id == "expedition" else tr("ui.sanctuary.route_canto") % tr(name_key)
 		routes.append({"id": id, "label": title})
 	var hub := {"recruits": recruits, "dismiss": dismiss, "recovery": recovery, "shop": [], "roster": ready,
