@@ -8,6 +8,11 @@ const ROLES := {
 }
 ## Expedition difficulty tiers in authority order (#235).
 const TIER_NAMES := {"easy": "ui.tier.easy", "medium": "ui.tier.medium", "hard": "ui.tier.hard", "hell": "ui.tier.hell"}
+## Used by the local Canto review to present authoritative battles without a second combat UI.
+signal campaign_returned(result: Dictionary)
+
+var campaign_contract := ""
+
 const SCENARIOS := ["watch_post", "sealed_watch"]
 const EXPEDITION_ENDINGS := {
 	"full_extraction": "ui.ending.full_extraction", "partial_extraction": "ui.ending.partial_extraction",
@@ -63,6 +68,8 @@ var _expedition_test := false
 var _loop_fixture := ""
 var _hub_revision := 0
 var _hub_view: Dictionary = {}
+var _coop_routes: Array = []
+var _coop_routes_party := ""
 var _embarked: Array = []
 var _playtest_log: PlaytestLog
 var _extraction_prompt: Dictionary = {}
@@ -136,7 +143,7 @@ func _start() -> void:
 	var runtime := get_tree().root.get_node_or_null("LocalRulesRuntime") as LocalRuntime
 	var schema := OS.get_executable_path().get_base_dir().path_join("contracts/v2/schema.json")
 	var wire := WireContract.load_from(schema)
-	var online := _option("--online=")
+	var online := "" if not campaign_contract.is_empty() else _option("--online=")
 	if (runtime == null and online.is_empty()) or wire == null or expedition_mode and (_room == null or _explore == null):
 		_startup_failure("ui.error.no_bundled_rules")
 		return
@@ -213,6 +220,9 @@ func _go_to_title() -> void:
 
 
 func _show_setup() -> void:
+	if not _result_view.is_empty() and (not campaign_contract.is_empty()):
+		campaign_returned.emit(_result_view.duplicate(true))
+		return
 	_hide_exploration()
 	if expedition_mode:
 		_room.reset_room()
@@ -696,7 +706,7 @@ func _sign_in(url: String, wire: WireContract) -> bool:
 	tabs.add_child(_shared)
 	tabs.set_tab_title(tabs.get_tab_count() - 1, "ui.shared.tab")
 	_shared.party_embarked.connect(_resume_coop if _shared.cooperative else _sanctuary.embark.pressed.emit)
-	_shared.coop_choose_roster.connect(func() -> void: tabs.current_tab = 1)
+	_shared.coop_choose_roster.connect(_open_coop_roster.bind(tabs))
 	_coop_timer = Label.new()
 	_coop_timer.position = Vector2(12, 8)
 	_coop_timer.hide()
@@ -712,6 +722,17 @@ func _sign_in(url: String, wire: WireContract) -> bool:
 		_bounty_assistance.add_child(button)
 	$UI.add_child(_bounty_assistance)
 	return true
+
+
+func _open_coop_roster(tabs: TabContainer) -> void:
+	var result := await _shared.remote.call_api(HTTPClient.METHOD_GET, "/coop/v1/current")
+	var data: Dictionary = result.get("response", {})
+	var party: Variant = _shared.snapshot.get("party")
+	if result.get("status") == 200 and party is Dictionary and data.get("party_id") == party.get("id"):
+		_coop_routes_party = data["party_id"]
+		_coop_routes = data.get("routes", [])
+		_present_sanctuary({"view": _hub_view, "revision": _hub_revision})
+	tabs.current_tab = 1
 
 
 func _option(prefix: String) -> String:
@@ -1069,7 +1090,14 @@ func _present_sanctuary(response: Dictionary) -> bool:
 		memorials.size(), view["roster"].size(), int(view.get("roster_limit", view["roster"].size()))]
 	_sanctuary.present_company(heading, lines)
 	var routes: Array[Dictionary] = []
-	for id: String in view.get("routes", []):
+	var offered: Array = view.get("routes", [])
+	if is_instance_valid(_shared):
+		var forming: Variant = _shared.snapshot.get("party")
+		if forming is Dictionary and forming.get("status") == "forming" and forming.get("id") == _coop_routes_party:
+			offered = _coop_routes
+	for id: String in offered:
+		if not campaign_contract.is_empty() and id != campaign_contract:
+			continue
 		var name_key := "canto1:enemy." + id.trim_prefix("canto1:") + ".name"
 		var title := tr("ui.sanctuary.route_prototype") if id == "expedition" else tr("ui.sanctuary.route_canto") % tr(name_key)
 		routes.append({"id": id, "label": title})
@@ -1092,6 +1120,8 @@ func _present_sanctuary(response: Dictionary) -> bool:
 			secured.append({"id": item, "quantity": counts[item]})
 		if _sanctuary.present_settlement({"deaths": last["deaths"], "burns": burns, "secured_loot": secured}) != OK:
 			return false
+	if not campaign_contract.is_empty() and not _sanctuary.select_route(campaign_contract):
+		return false
 	_sanctuary.set_embark_pending(false)
 	$UI/Header.hide()
 	$UI/Result.hide()

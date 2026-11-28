@@ -276,11 +276,11 @@ final class ExpeditionSessions {
     WorldModifier cooperativeModifier() throws IOException { return modifier.load(); }
 
     /** Prepares a detached company for a party that has checked both company locks. */
-    synchronized Run prepareCoop(String session, List<String> selected, String scenario, String difficulty, int seed, WorldModifier pinned)
+    synchronized Run prepareCoop(String session, List<String> selected, String scenario, String difficulty, int seed, WorldModifier pinned, CantoExpeditions cooperativeCanto)
             throws IOException, LocalSettlement.Refused {
         boolean isCanto = !"expedition".equals(scenario);
         if (selected.size() != CoopPartyRules.MEMBERS_PER_ACCOUNT || hasActiveRun()
-                || isCanto && (canto == null || !CantoExpeditions.ROUTES.contains(scenario))) {
+                || isCanto && (cooperativeCanto == null || !CantoExpeditions.ROUTES.contains(scenario))) {
             throw new LocalSettlement.Refused("invalid_party");
         }
         var tier = content.tier(difficulty);
@@ -290,8 +290,8 @@ final class ExpeditionSessions {
                 throw new LocalSettlement.Refused(tier.refusal(member.level()));
             }
         }
-        var rules = isCanto ? new RankedSessions(canto.ranked(), wire, seeds, ignored -> {}) : ranked;
-        var route = isCanto ? canto.route(scenario, tier.id(), seed) : null;
+        var rules = isCanto ? new RankedSessions(cooperativeCanto.ranked(), wire, seeds, ignored -> {}) : ranked;
+        var route = isCanto ? cooperativeCanto.route(scenario, tier.id(), seed) : null;
         return start(session, roster.stream().map(LocalSettlement.Character::role).toList(), roster, seed, pinned, tier, rules, route);
     }
 
@@ -671,6 +671,9 @@ final class ExpeditionSessions {
                         "max_hp", member.maxHp(), "stress", member.stress())).toList(), "pack", packView(state.pack()),
                 "hunger", Map.of("rooms_until_meal", 6 - state.transitions() % 6, "rations_required", (living + 1) / 2),
                 "map", knownMap(run.layout, state), "fallen_gear", fallen.stream().map(item -> gearView(item.gear(), item.memberId())).toList()));
+        if (run.route != null && run.route.version() == 4 && room.template().startsWith("canto1:")) {
+            expedition.put("room_seed", CantoDungeon.roomSeed(state.seed(), room.id()));
+        }
         String encounter = run.engine.encounterId(state);
         // #288: the room's visible foe is the lead type of the encounter pool, so the client can show its art.
         if (encounter != null) expedition.put("foe_type_id", (run.route == null
@@ -803,6 +806,15 @@ final class ExpeditionSessions {
                     "state_hash", digest(state.hash() + "\n" + ContentJson.write(modifier.snapshot())
                             + "\n" + party.units() + "\n" + party.features() + "\n" + new TreeMap<>(party.minds())
                             + "\n" + new TreeMap<>(snapshot.minds()) + "\n" + ContentJson.write(snapshot.settlement()))));
+            if (route != null && route.version() > 1) trace.put("layout_version", route.version());
+            if (route != null && route.version() >= 3) {
+                var chunks = new TreeMap<String, Object>();
+                var exits = route.layout().exitsByRoom();
+                route.layout().rooms().forEach((id, room) -> chunks.put(id, List.of(room.cell().x(), room.cell().y(),
+                        room.kind().name(), room.template(), exits.get(id))));
+                if (route.version() == 4) chunks.put("tile_seed", state.seed());
+                trace.put("layout_hash", digest(ContentJson.write(chunks)));
+            }
             // Rest timing is a Sanctuary concern. The replay needs each member's identity and carried mind.
             if (embarked != null) trace.put("embarked", embarked.stream().map(member -> member.with(member.mind(), 0)
                     .stored()).toList());
@@ -816,6 +828,21 @@ final class ExpeditionSessions {
                 || !(expected.get("seed") instanceof Long seed) || seed.intValue() != seed) {
             throw new IllegalArgumentException("Invalid expedition replay input");
         }
+        int version = expected.get("layout_version") instanceof Long value ? Math.toIntExact(value) : 1;
+        if (!matchesReplay(root, expected, commands, seed, version)) {
+            boolean oldCanto = !expected.containsKey("layout_version") && commands.getFirst() instanceof Map<?, ?> start
+                    && String.valueOf(start.get("scenario_id")).startsWith("canto1:");
+            // The first v2 preview predated layout_version. Its checksum still
+            // validates after replay with that specific grammar.
+            if (!oldCanto || !matchesReplay(root, expected, commands, seed, 2)) {
+                throw new IllegalArgumentException("Expedition replay trace or state hash mismatch");
+            }
+        }
+        System.out.println("EXPEDITION REPLAY MATCH " + expected.get("ending") + " " + expected.get("state_hash"));
+    }
+
+    private static boolean matchesReplay(Path root, Map<?, ?> expected, List<?> commands, Long seed, int version)
+            throws IOException {
         WorldModifier modifier = WorldModifier.parse(expected.get("modifier"));
         var wire = new WireContract(root.resolve("contracts/v2/schema.json"));
         var content = RankedEncounterContent.load(root);
@@ -823,21 +850,22 @@ final class ExpeditionSessions {
         var results = new ArrayList<Map<String, Object>>();
         var sessions = new ExpeditionSessions(ExpeditionContent.load(root, content), ranked, wire,
                 () -> modifier, seed::intValue, results::add, expected.get("embarked") instanceof List<?> embarked
-                        ? LocalSettlement.replaying(embarked) : new LocalSettlement(null), CantoExpeditions.load(root));
+                        ? LocalSettlement.replaying(embarked) : new LocalSettlement(null),
+                CantoExpeditions.load(root, version));
         int revision = 0;
         for (Object command : commands) {
             var response = sessions.reply(Map.of("type", "command_request", "session_id", "replay", "versions", VERSIONS,
                     "request_id", "r-" + revision, "idempotency_key", "c-" + revision,
                     "expected_revision", revision, "command", command));
             if (!"command_result".equals(response.get("type")) || !wire.validResponse(response)) {
-                throw new IllegalArgumentException("Expedition replay command rejected at " + revision);
+                return false;
             }
             revision++;
         }
-        if (results.size() != 1 || !ContentJson.write(expected).equals(ContentJson.write(results.getFirst()))) {
-            throw new IllegalArgumentException("Expedition replay trace or state hash mismatch");
-        }
-        System.out.println("EXPEDITION REPLAY MATCH " + expected.get("ending") + " " + expected.get("state_hash"));
+        if (results.size() != 1) return false;
+        var actual = new HashMap<>(results.getFirst());
+        if (!expected.containsKey("layout_version") && version == 2) actual.remove("layout_version");
+        return ContentJson.write(expected).equals(ContentJson.write(actual));
     }
 
     private static String digest(String projection) {

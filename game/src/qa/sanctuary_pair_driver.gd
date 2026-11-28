@@ -12,6 +12,7 @@ var _role := ""
 var _partner := ""
 var _trading := false
 var _cooperating := false
+var _canto_route := ""
 var _hunting := false
 var _sync_dir := ""
 var _elapsed := 0.0
@@ -29,6 +30,7 @@ func run(controller: Node, fixture_path: String) -> void:
 	_record = str(test.get("record", ""))
 	_trading = test.get("mode") == "trade"
 	_cooperating = test.get("mode") == "coop"
+	_canto_route = str(test.get("scenario", ""))
 	_hunting = test.get("mode") == "bounty"
 	_sync_dir = str(test.get("sync", ""))
 	var tabs := _town.get_parent() as TabContainer
@@ -245,7 +247,15 @@ func _coop_flow() -> void:
 	if not await _wait(func() -> bool: return _party().get("members", []).size() == 2, "see both party members"):
 		return
 	var tabs := _town.get_parent() as TabContainer
-	tabs.current_tab = 1
+	if _canto_route.is_empty():
+		tabs.current_tab = 1
+	else:
+		if not _press("ui.coop.choose") or not await _wait(func() -> bool: return tabs.current_tab == 1, "open the real route selector"):
+			return
+		var screen := _controller.get_node("UI/SanctuaryScreen") as SanctuaryScreen
+		if not screen.select_route(_canto_route):
+			_pair_fail("Scheduled V4 route is unavailable from the roster UI")
+			return
 	if not _embark_ids(["knight_1", "rogue_2"]):
 		return
 	if not await _wait(func() -> bool: return _town.notice.text == "ui.coop.ready", "confirm our co-op roster"):
@@ -258,6 +268,9 @@ func _coop_flow() -> void:
 	if not await _wait(func() -> bool: return _view().get("room_id") == "room-0", "enter the shared expedition"):
 		return
 	_coop_trace("embarked")
+	if not _canto_route.is_empty():
+		await _coop_v4(host)
+		return
 	if not await _coop_move("south", "room-1"):
 		return
 	if host and not await _action_coop({"type": "interact", "member_id": "rogue_2", "supply_id": "key"}, _has_watch_relic):
@@ -300,6 +313,56 @@ func _coop_flow() -> void:
 	await get_tree().create_timer(1.0).timeout
 	print("SANCTUARY COOP PASS ", _role)
 	CantoAudio.for_tree(get_tree()).request_quit()
+
+
+func _coop_v4(host: bool) -> void:
+	var trail := ["room-5", "room-10", "room-6", "room-11", "room-1"]
+	var observed_seed := false
+	for next: String in trail:
+		var view := _view()
+		var data: Dictionary = view.get("expedition", {})
+		observed_seed = observed_seed or data.has("room_seed")
+		if data.get("feature") == "trap":
+			if not await _action_coop({"type": "interact", "member_id": "rogue_2"},
+					func() -> bool: return _view()["expedition"]["feature"] != "trap"):
+				return
+		if not await _v4_step(next):
+			return
+	if not observed_seed:
+		_pair_fail("No seeded V4 room reached")
+		return
+	if not await _barrier("v4-boss"):
+		return
+	if host and not await _approach_coop():
+		return
+	if not await _fight_coop("v4-joint-boss", 4, false) or not await _v4_step("room-2"):
+		return
+	if not await _action_coop({"type": "interact", "member_id": "knight_1"},
+			func() -> bool: return _view()["expedition"]["feature"] != "objective"):
+		return
+	_coop_trace("v4-objective")
+	if not await _v4_step("room-3") or not await _action_coop({"type": "extract"},
+			func() -> bool: return _view().get("ending") == "full_extraction"):
+		return
+	_coop_trace("v4-extracted")
+	await get_tree().create_timer(1.0).timeout
+	print("SANCTUARY COOP PASS ", _role)
+	CantoAudio.for_tree(get_tree()).request_quit()
+
+
+func _v4_step(next: String) -> bool:
+	var view := _view()
+	var cells := {}
+	for row: Dictionary in view["expedition"]["map"]:
+		cells[row["room_id"]] = Vector2i(int(row["x"]), int(row["y"]))
+	if not cells.has(view["room_id"]) or not cells.has(next):
+		_pair_fail("V4 route missing room " + next)
+		return false
+	var direction: String = DIRECTIONS.get(cells[next] - cells[view["room_id"]], "")
+	if direction not in view["exits"]:
+		_pair_fail("V4 route missing exit to " + next)
+		return false
+	return await _coop_move(direction, next)
 
 
 func _coop_move(direction: String, room: String) -> bool:

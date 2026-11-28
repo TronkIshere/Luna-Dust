@@ -35,7 +35,7 @@ func run(controller: Node, fixture_path: String) -> void:
 		return
 	_record = str(test.get("record", ""))
 	if CANTO_STAGES.has(test.get("boss")):
-		await _canto_boss(test["boss"])
+		await _canto_boss(test["boss"], test.get("world_review", false))
 		return
 	if test.get("ending") not in ["full_extraction", "desperate_retreat"]:
 		_fail("Invalid packaged expedition ending")
@@ -88,20 +88,30 @@ func run(controller: Node, fixture_path: String) -> void:
 	_fail("Expedition did not end in 180 commands")
 
 
-func _canto_boss(boss: String) -> void:
+func _canto_boss(boss: String, world_review: bool) -> void:
 	var sanctuary := _controller.get_node("UI/SanctuaryScreen") as SanctuaryScreen
 	if not sanctuary.select_route(boss):
 		_fail("The live Sanctuary does not offer " + boss)
 		return
 	if not _embark_ids(FOUNDERS) or not await _advanced(1):
 		return
-	if _view().get("type") != "exploration" or "east" not in _view().get("exits", []):
-		_fail("The Canto route must begin on the top-down map with an east exit")
-		return
-	_room.player.position = _room._door_position("east")
-	_room._check_door()
-	if not await _advanced(2):
-		return
+	var approach := ["room-5", "room-6", "room-1"] if world_review else ["room-1"]
+	if world_review:
+		await _capture("approach")
+	for room_id: String in approach:
+		var direction := _direction_to(_view(), room_id)
+		if _view().get("type") != "exploration" or direction.is_empty():
+			_fail("Missing room %s on the live approach to %s" % [room_id, boss])
+			return
+		var at := _room._door_position(direction)
+		if not _room._can_walk(at):
+			_fail("Colliding %s door on the approach to %s" % [direction, boss])
+			return
+		var next := _revision() + 1
+		_room.player.position = at
+		_room._check_door()
+		if not await _advanced(next):
+			return
 	var stage: String = CANTO_STAGES[boss][0]
 	var tell: String = CANTO_STAGES[boss][1]
 	var data: Dictionary = _view().get("expedition", {})
@@ -125,7 +135,7 @@ func _canto_boss(boss: String) -> void:
 		return
 	_room.player.position = _room._foe.position - Vector2(10, 0)
 	_room._update_foe(0.016)
-	if not await _advanced(3):
+	if not await _advanced(approach.size() + 2):
 		return
 	var arena := _controller.get_node("Arena") as RankedArena
 	var backdrop := arena.get_node_or_null(stage)
@@ -294,7 +304,13 @@ func _fight_turn() -> bool:
 
 func _main_route_direction(view: Dictionary) -> String:
 	var room_id: String = view["room_id"]
-	var next_id := "room-%d" % (int(room_id.trim_prefix("room-")) + 1)
+	return _direction_to(view, "room-%d" % (int(room_id.trim_prefix("room-")) + 1))
+
+
+func _direction_to(view: Dictionary, next_id: String) -> String:
+	var room_id: String = view.get("room_id", "")
+	if not view.has("expedition"):
+		return ""
 	var current := Vector2i.ZERO
 	var next := Vector2i.ZERO
 	var found := false

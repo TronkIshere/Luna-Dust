@@ -20,6 +20,8 @@ static func valid(view: Dictionary) -> bool:
 	var data: Dictionary = view["expedition"]
 	if not is_id(data.get("room_template")) or data.get("feature") not in FEATURES:
 		return false
+	if data.has("room_seed") and not is_integer(data["room_seed"], -2147483648, 2147483647):
+		return false
 	if data.get("light_band") != band_of(int(view["light"])):
 		return false
 	if not _valid_list(view.get("exits"), DIRECTIONS) or not _valid_list(data.get("actions"), ACTIONS):

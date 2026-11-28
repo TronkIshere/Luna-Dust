@@ -80,7 +80,7 @@ final class CoopService {
     private Map<String, Object> readiness(CoopEmbarkStore.Party party, long actor) {
         var choices = embark.choices(party);
         return Map.of("status", "forming", "party_id", Long.toString(party.id()), "leader", party.leader() == actor,
-                "ready_accounts", choices.stream().map(choice -> Long.toString(choice.account())).toList(),
+                "routes", expeditions.cooperativeRoutes(), "ready_accounts", choices.stream().map(choice -> Long.toString(choice.account())).toList(),
                 "roster", choices.stream().filter(choice -> choice.account() == actor).findFirst().map(CoopEmbarkStore.Choice::roster).orElse(List.of()));
     }
 

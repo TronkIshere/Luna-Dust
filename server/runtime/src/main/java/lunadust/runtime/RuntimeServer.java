@@ -75,10 +75,13 @@ public final class RuntimeServer {
             server.createContext(rankedPath, exchange -> command(exchange, rankedPath, rankedWire, ranked::reply));
             registerPresentation(server, rankedPath, ranked::presentation);
             if (Files.isRegularFile(root.resolve("content/p3/expedition.json"))) {
+                var canto = CantoExpeditions.load(root);
+                IntSupplier expeditionSeeds = canto != null && canto.version() == 4 && System.getenv("LUNADUST_TEST_SEED") == null
+                        ? CantoDungeon.localSeeds(ready.resolveSibling("canto-dungeon-v4-seeds")) : seeds;
                 var expeditions = new ExpeditionSessions(ExpeditionContent.load(root, rankedContent), ranked, rankedWire,
-                        () -> WorldModifier.load(modifier), seeds, RuntimeServer::writeTrace,
+                        () -> WorldModifier.load(modifier), expeditionSeeds, RuntimeServer::writeTrace,
                         new LocalSettlement(System.getenv("LUNADUST_TEST_TRACE") == null
-                                ? ready.resolveSibling("settlements-v1.json") : null), CantoExpeditions.load(root));
+                                ? ready.resolveSibling("settlements-v1.json") : null), canto);
                 String expeditionPath = "/" + token + "/expedition";
                 server.createContext(expeditionPath,
                         exchange -> command(exchange, expeditionPath, rankedWire, expeditions::reply));
