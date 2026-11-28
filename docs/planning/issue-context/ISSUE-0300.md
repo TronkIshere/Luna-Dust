@@ -203,21 +203,21 @@ Synchronised from the GitHub issue:
 
 ## M. Execution and handoff state
 
-- **Status:** IN REVIEW
+- **Status:** DONE
 - **Started:** 2026-11-27
 - **Branch:** `feature/300-p6-gd-03`
 - **PR:** [#355](https://github.com/TronkIshere/Luna-Dust/pull/355).
-- **Last verified commit:** Exact review and validation are recorded in the PR.
-- **Merged commit:** —
+- **Last verified commit:** `5aaf5e238572a82961c81eb55df901a8168c8350` on master.
+- **Merged commit:** `5aaf5e238572a82961c81eb55df901a8168c8350`.
 - **Work completed:** Posted [three wireframes](https://github.com/TronkIshere/Luna-Dust/issues/300#issuecomment-7213173353). Implemented the exploration pack inspect panel with a 96×96 icon, rarity glyph, localized item name and lore, and read-only item stats. Back restores pack-slot focus. The ranked decision bar displays the active party member's approved 48×48 portrait, exact stress, and a crescent whose cracks indicate the stress tier. Last Breath takes priority when choosing the expression. Combat status badges pair localized text with the eight approved #298 silhouettes, using the selected standard or colour-blind palette.
 - **Files changed:** Exploration and combat HUD, EN/VI UI strings, the local and hosted presentation adapters, Java projection and validation, and Godot/PostgreSQL tests.
-- **Tests run and results:** Godot combat HUD, ranked combat, placeholder art and EN/VI string checks passed. The Java runtime verifies exact revision matching, authored ranks, equipment instance IDs, unchanged canonical replies and no numerical preview in a fractured frame. PostgreSQL verifies that both accounts can fetch their own current co-op projection, with stale and third-party requests rejected. Packaged replay and exact repository gate results are linked in the PR.
-- **AC status:** Portrait identity and expression, all four skill ranks, rarity glyphs, stress cracks, status shapes, EN/VI item lore and four equipment positions are covered by the Godot and authority tests. Replay equality and full validation are recorded for the exact package in the PR.
+- **Tests run and results:** Godot combat HUD, ranked combat, placeholder art and EN/VI string checks passed. The Java runtime verifies exact revision matching, authored ranks, equipment instance IDs, unchanged canonical replies and no numerical preview in a fractured frame. PostgreSQL verifies that both accounts can fetch their own current co-op projection, with stale and third-party requests rejected. All 16 Windows packaged replays matched their baseline commands, events and state hashes. Exact head 0733cbedfdaec17f8043169ef0e1343b62370f25 passed 12/12 in 305.8 s. The master squash passed 12/12 in 303.2 s. [Review](https://github.com/TronkIshere/Luna-Dust/pull/355#issuecomment-7229617211) and [pre-merge evidence](https://github.com/TronkIshere/Luna-Dust/pull/355#issuecomment-7230487721).
+- **AC status:** 6/6 verified. Portrait identity and expression, all four skill ranks, rarity glyphs, stress cracks, status shapes, EN/VI item lore and four equipment positions are covered by the Godot and authority tests. Replay equality and full validation are recorded for the exact package in the PR.
 - **Final interfaces and contracts:** The local runtime's private loopback endpoint and the authenticated solo and co-op `presentation/v1` endpoints provide read-only metadata keyed to the current scenario and revision. Metadata supplies deciding-character identity and affliction, canonical skill rank restrictions, four equipment slots, authorized normal-frame preview percentages and the public Moonwatch lore flag. Existing v2 replies and authoritative event journals retain their current schema.
 - **Known limitations:** A runtime without the optional projection retains the existing presentation, with equipment hidden when unsupported. The active Canto story integration and end-to-end hosted route remain #113.
 - **Blockers:** None. The campaign operator [approved the change note under the delegated Owner authority](https://github.com/TronkIshere/Luna-Dust/issues/300#issuecomment-7228432834).
 - **Downstream implications:** #113 uses the combat and equipped-item inspection handoff, exercising actual authored Canto events on the integrated route.
-- **Next exact action:** Finish the existing PR's review and validation, verify the squash on master, update §M and close.
+- **Next exact action:** Exercise decision identity, visible skill restrictions and equipped item lore while integrating the active Canto story in #113.
 
 ### Session log
 
