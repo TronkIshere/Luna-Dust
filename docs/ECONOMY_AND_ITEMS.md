@@ -3,6 +3,14 @@
 > Labels: [/README.md](../README.md). Nothing here is financial, investment, legal, or tax advice, and no statement here implies value or price for Luna Dust or any asset. Numbers are provisional.
 > Detailed drafts (full price lists, reward tables, marketplace flows, supply/allocation analysis, simulation plan, NFT metadata) are archived in `archive/v1/ECONOMY_AND_TOKENOMICS.md` and `archive/v1/ITEMS_AND_EQUIPMENT.md`.
 
+## New economy direction — implementation in progress
+
+The owner has chosen gold as a separate in-game currency alongside Luna Dust. Gold is intended to come from dungeon play, monsters and guild quests and to pay NPC merchants for ordinary provisions and services. Luna Dust is intended to be extremely rare and require extensive farming. Ordinary quests must not grant it. The existing 24/8 LD expedition payouts and the older single-currency values below remain current behavior until the new economy is integrated and save replay, pricing and recovery are verified.
+
+For devnet simulation only, the initial test conversion is 10,000 Luna Dust to 1 devnet SOL. It is a provisional gameplay test parameter and does not establish a real-world exchange rate. Conversion is part of the deferred bridge and is not yet implemented. Rebalance after measuring farming time, supply, loss and recovery in representative play.
+
+Gold accounts and Luna Dust accounts use separate ledger currency types. An initial backend experiment awards 100 gold on full extraction and 40 on partial extraction and provides a small provision catalog. These amounts are provisional. The NPC interface, purchased-provision embark flow, guild quest payouts, rare Luna Dust rewards and the devnet bridge still require integration and validation.
+
 ## 0. Principles [A] (PROPOSED unless marked CONFIRMED)
 
 1. **The economy is a consequence of play.** Luna Dust comes from *completing and extracting from* expeditions. It does not come from logins, kills, or time online.
