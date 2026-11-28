@@ -3,6 +3,7 @@ extends Node2D
 ## Continuous terrain assembled at native scale from independent material patches.
 
 const MATERIALS := "res://assets/art/environment/canto_v3/"
+const GENERATED := "res://assets/art/environment/generated/"
 const WATER := preload("res://src/exploration/water_drift.gdshader")
 const BLEND := preload("res://src/exploration/terrain_blend.gdshader")
 
@@ -122,16 +123,20 @@ func _build_road(rows: Array, tile_px: int, paving: Array, stone: Texture2D, pat
 
 ## Assembles the Golden Tidecaves chamber from the actual projected walk grid.
 ## Runs share UVs across rows; a socket only opens when the authority supplies it.
-func build_tidal_pool(rows: Array, doors: Dictionary, tile_px: int, style := "", phase := Vector2i.ZERO) -> bool:
+func build_tidal_pool(rows: Array, doors: Dictionary, tile_px: int, kit := "", phase := Vector2i.ZERO) -> bool:
 	var width: int = rows[0].length()
 	var extent := Vector2(width, rows.size()) * tile_px
 	var materials := {
-		"stone": texture_for("masonry" if style == "ruin" else "cliff_face"), "cap": texture_for("basalt"),
+		"stone": texture_for("cliff_face"), "cap": texture_for("basalt"),
 		"pool": texture_for("wash"), "water": texture_for("deep_water"),
-		"threshold": texture_for("footpath"), "floor": texture_for("bedrock" if style == "ruin" else "damp_rock"),
-		"trim": texture_for("street" if style == "ruin" else "footpath"),
+		"threshold": texture_for("footpath"),
 	}
-	var seeded := not style.is_empty()
+	var seeded := not kit.is_empty()
+	if seeded:
+		materials["stone"] = load(GENERATED + kit + "_wall.png")
+		materials["floor"] = load(GENERATED + kit + "_floor.png")
+		materials["trim"] = load(GENERATED + kit + "_path.png")
+		materials["threshold"] = materials["trim"]
 	if materials.values().has(null) or not build(extent, {"base": "interior_void" if seeded else "damp_rock"}):
 		return false
 	var sockets := {}
@@ -168,10 +173,12 @@ func build_tidal_pool(rows: Array, doors: Dictionary, tile_px: int, style := "",
 					"~":
 						_join_shore(shores, _rectangle(position, size))
 					"+":
-						_rect_surface("Threshold_" + label, materials["threshold"], position, size)
+						var threshold := _surface("Threshold_" + label, materials["threshold"], _rectangle(position, size), {})
+						threshold.texture_offset = Vector2(phase)
 			if sockets.has(Vector2i(x, y)):
-				_rect_surface("Socket_%d_%d" % [x, y], materials["threshold"],
-					Vector2(x, y) * tile_px, Vector2.ONE * tile_px)
+				var socket := _surface("Socket_%d_%d" % [x, y], materials["threshold"],
+					_rectangle(Vector2(x, y) * tile_px, Vector2.ONE * tile_px), {})
+				socket.texture_offset = Vector2(phase)
 				start = x + 1
 			else:
 				start = x

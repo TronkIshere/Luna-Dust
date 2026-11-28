@@ -191,6 +191,7 @@ func _present_expedition(room_id: String, exits: Array, data: Dictionary) -> Err
 		if seeded:
 			tiles.clear()
 			_build_seeded_room(room, data["room_template"])
+			_update_occluders()
 		else:
 			_repaint()
 		if not seeded and data["room_template"] == "tidecaves_pool":
@@ -259,13 +260,13 @@ func _entry_position(room: Dictionary) -> Vector2:
 
 func _build_seeded_room(room: Dictionary, template: String) -> void:
 	_tidal_pool = TERRAIN.new()
-	var style := "tide" if room["tide"] else "ruin"
-	_tidal_pool.build_tidal_pool(room["pavement"], _doors, TILE, style, room["phase"])
+	var kit := "tidecaves" if room["tide"] else "ruins"
+	_tidal_pool.build_tidal_pool(room["pavement"], _doors, TILE, kit, room["phase"])
 	_tidal_pool.name = "SeededRoom"
 	_tidal_pool.z_index = -1
 	add_child(_tidal_pool)
 	for entry: Dictionary in room["props"]:
-		var texture := CantoMap.module_texture("props", entry["asset"])
+		var texture := PlaceholderArt.prop_texture(entry["asset"], "intact")
 		if template in ["canto1:moonwatch_dial", "canto1:tide_gauge"] and entry == room["props"][0]:
 			texture = preload("res://assets/art/environment/canto_mmo/waymarker.png")
 		if texture == null:
@@ -278,16 +279,16 @@ func _build_seeded_room(room: Dictionary, template: String) -> void:
 		prop.scale = Vector2.ONE * minf(0.9, 25.0 / texture.get_width())
 		prop.offset.y = -texture.get_height() / 2.0
 		_tidal_pool.add_child(prop)
+		SceneLighting.prop_shadow(prop)
 	var accents: Dictionary = {"canto1:ruin_refuge": Color("#d9a441"), "canto1:tide_workshop": Color("#8fc7c4"),
 		"canto1:moonwatch_dial": Color("#8fa3a8"), "canto1:tide_gauge": Color("#8fc7c4")}
 	if accents.has(template):
 		var point := PointLight2D.new()
-		point.texture = preload("res://assets/art/environment/light/lantern.png")
-		point.position = _tile_center(room["spawn"]) + Vector2(16, -24)
+		var source_at := _tile_center(room["spawn"]) + Vector2(16, -24)
 		if not room["props"].is_empty():
 			var focus: Vector2i = room["props"][0]["cell"]
-			point.position = Vector2(focus) * TILE + Vector2(8, -2)
-		point.texture_scale = 0.72
+			source_at = Vector2(focus) * TILE + Vector2(8, -2)
+		SceneLighting.configure_point(point, source_at, 92.0, true)
 		point.color = accents[template]
 		point.energy = 0.45
 		_tidal_pool.add_child(point)

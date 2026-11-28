@@ -193,22 +193,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN PROGRESS
+- **Status:** IN REVIEW
 - **Started:** 2026-11-28
 - **Branch:** `codex/330-environment-review`
-- **PR:** [#386](https://github.com/TronkIshere/Luna-Dust/pull/386), draft for the arena and frontend batch.
-- **Last verified commit:** [8e70ad5](https://github.com/TronkIshere/Luna-Dust/commit/8e70ad569e95a8ee441b7cff23c349a742460f80).
-- **Merged commit:** Pending.
-- **Work completed:** Tunnel, pool and grotto have gameplay arenas with four layers and prop floor casters. Tidecaves templates including seeded chambers select the corresponding stage. The stage gallery now uses the same 11 stages as gameplay, including the eight previously approved stages. Retired 55 superseded Phase 6 combat images. Replaced the five title background layers and the Ruins, Tidecaves and Sanctuary loading illustrations.
-- **Files changed:** Runtime arenas and routing, environment and expedition contract tests, `art/assets.json`, `tools/art/build_environment_330.py`, [art bible §13](../../ART_BIBLE.md#13-environment-art), three generation records and three Godot capture sheets.
-- **Tests run and results:** Godot 4.7.2 environment, expedition and frontend tests, the wider Godot foundation and export suite, manifest validation and deterministic packing. [Eleven dynamic-lit stages](../phases/evidence/P65_ART04_ARENAS.png) · [Three full-size Tidecaves views](../phases/evidence/P65_ART04_TIDECAVES.png) · [Title and loading](../phases/evidence/P65_ART04_FRONTEND.png).
-- **AC status:** Existing-art tests pass. Combat captures and provenance are available for the delivered batch. Full inventory replacement, top-down kit depth and per-kit room captures remain open.
-- **Final interfaces and contracts:** Stage IDs and boss precedence are preserved. Tidecaves combat cells are 640×272 with transparent foreground and independently placed props. Runtime lighting handles cast shadows. Title and loading keep their existing paths and dimensions.
-- **Known limitations / remaining work:** Finish four top-down tile kits, damaged prop variants, overlays, light masks, fog, and remaining early-slice fallback art. Validate seam and doorway playability and capture generated rooms with runtime light. Vial and other UI/FX are tracked in #331.
-- **Blockers:** Prerequisites #326, #327 and #328 are closed. Independent review is required at issue acceptance.
-- **Decisions made during execution:** Used ImageGen for this batch, following the #329 generation workflow. Preserved nine PNG sources and all prompt and packing records under `art/pixellab/environment/`.
-- **Downstream implications:** #332 still depends on completion of the full environment inventory and review.
-- **Next exact action:** Replace the reusable top-down kit and prop assets in smaller regional batches. Verify hitboxes and door seams with the existing authoritative layouts, and produce a lit capture per kit.
+- **PR:** [#386](https://github.com/TronkIshere/Luna-Dust/pull/386).
+- **Last verified commit:** See the current review branch head.
+- **Merged commit:** Pending independent review.
+- **Work completed:** Integrated the three common Tidecaves combat stages, the five new title backdrop layers and the three loading plates. Replaced all four 20-cell top-down kits, 46 three-state prop sheets and five seven-cell floor-decal sheets. Added periodic seeded-room materials, per-stage and per-prop floor casters, and archived the five unused early slice arena images.
+- **Files changed:** Environment atlases and runtime terrain, lighting and stage resources, environment and capture tests, the manifest, [art bible §13](../../ART_BIBLE.md#13-environment-art), and [environment provenance](../../../art/pixellab/environment/).
+- **Tests run and results:** [Four lit kit samples](../phases/evidence/P65_ART04_SEEDED_ROOMS.png) · [46 prop sets](../phases/evidence/P65_ART04_PROPS.png) · [11 lit stages](../phases/evidence/P65_ART04_ARENAS.png) · [Title and loading](../phases/evidence/P65_ART04_FRONTEND.png). Godot 4.7.2 verifies the 36 walking-tile pairs on both axes per kit, distinct prop states, casters, procedural room navigation, exits, camp transitions and release export for Windows and Linux.
+- **AC status:** The environment inventory, layer and shadow captures, per-kit and stage renders, regression checks and source records are available in the review. Independent art acceptance remains pending.
+- **Final interfaces and contracts:** The approved region maps, walk grids, item collision footprints, actor/boss scales and stage IDs are preserved. Seeded Ruins and Tidecaves use the new material wraps. Title/loading keep their production paths and dimensions.
+- **Known limitations / remaining work:** Cliff and Sanctuary seeded renders are kit samples. Live procedural expeditions use Ruins and Tidecaves. Legacy fog/light masks and the loading vial belong to #331's FX inventory.
+- **Blockers:** Prerequisites #326–328 are closed. Independent environment review is required before merge and issue closure.
+- **Decisions made during execution:** ImageGen follows the workflow used in #329. The host does not expose a seed. Archived pixel sources, exact prompts, packing parameters and source/output hashes pin the batches.
+- **Downstream implications:** #332 can use the updated environment inventory and evidence once #330 is accepted.
+- **Next exact action:** Review the five art groups in PR #386, then apply the integration checklist and notify #332 after acceptance.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0326.md, ISSUE-0327.md, ISSUE-0328.md; the documents in §C
 
 ### Upstream change notices
@@ -220,3 +220,4 @@ Synchronised from the GitHub issue:
 | Date | Session summary |
 |---|---|
 | 2026-11-28 | Integrated the three Tidecaves combat stages, replaced title and loading scenes, and rendered all 11 arenas under gameplay light. |
+| 2026-11-28 | Replaced all four top-down kits, 46 props and 35 decals. Verified seeded rooms, floor casting, and the legacy arena retirement. |

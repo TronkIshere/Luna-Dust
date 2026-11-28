@@ -270,7 +270,7 @@ Built from [art/src/slice/](../art/src/slice) with `python tools/art/build.py`. 
 |---|---|---|
 | One character in both views: the Knight | `knight.px.js` | `game/assets/art/slice/knight_map.png` (32×48, 4 directions × idle + walk 4 = 20 frames); `knight_combat_idle.png` (80×160, 2 breathing frames) from six paper-doll layers in `knight_doll/` |
 | One Ruins room in 3 layouts | `ruins.px.js` | Tile kit `ruins_tiles.png` (16 tiles: 4 floors, rubble, bones, wall top, 3 wall faces, inscribed wall, door, rounded corner, pillar top and base, Luna Dust cluster) and the landmark `ruins_fallen_column.png`; layouts A (hall), B (L-shape with a rounded corner), C (pillared gallery) as `P6_ART00_room_{a,b,c}.png` |
-| One combat backdrop | `ruins_backdrop.px.js` | `backdrop_ruins_hall.png` and its four layers in `backdrop_ruins_hall/` |
+| One combat backdrop | `ruins_backdrop.px.js` | [Original slice study](../art/ref/environment/phase65-330/legacy_slice/backdrop_ruins_hall.png) and [approved live Ruins Hall](../game/scenes/ruins_hall_combat.tscn) |
 | One detail-tier piece | `knight_portrait.px.js` | `portrait_knight_steady.png` (96×96 art px, 2× density, 48×48 world px) |
 
 ### 9.2 Measures (Lore XIII-J §9)
@@ -476,9 +476,7 @@ Captures (AC 3): [P6_ART05_portraits_main.png](planning/phases/evidence/P6_ART05
 
 ## 13. Environment (#107, spec §5.4)
 
-Sources:
-- `art/src/environment/kits.px.js`: tile kits, overlays, props, light masks, fog and generated rooms.
-- `art/src/environment/backdrops.px.js`: combat backdrops.
+The Phase 6.5 [environment batch records](../art/pixellab/environment/) preserve the prompts, source masters and packing parameters. Phase 6 source scripts remain in `art/src/environment/`.
 
 Exploration art lives under `game/assets/art/environment/`. The active combat stage paths are listed in §13.2. Runtime-lit environment assets use neutral form shading under D-53.
 
@@ -497,9 +495,11 @@ There are four kits: `cliff` (coast cliff), `ruins`, `tidecaves`, and `sanctuary
 | tidecaves | wet rock with teal-lit puddles | cave rock with barnacles | merfolk claw marks |
 | sanctuary | cobbles, plank floor | timber and plaster | the contract board |
 
+The four kit atlases retain their 32×32 cell order. The six walking tiles share matching borders along both axes. Seeded Ruins and Tidecaves use 96×96 periodic materials from `environment/generated/`, with distinct floor, path and wall surfaces, wall caps and independent dressing. The authoritative seed and walk grid still place each passage and doorway.
+
 **Damage overlays** (`overlays/<set>.png`): 5 sets of 7 transparent tiles: cracks, rubble, roots (Dust-Root), tide, soot.
 
-**Props** (`props/<name>.png`): 46 props, each in 3 states (intact, damaged, broken). They cover the Lore XVIII §11 prologue list and the Lore XIII-I §3 furniture, plus the ruins, tidecaves and Sanctuary set pieces. The guild-hall sign states are blank, named and broken. The fireplace (3×2) states are ash, teal fire, and teal fire with cracks.
+**Props** (`props/<name>.png`): 46 props, each in 3 states (intact, damaged, broken). They cover the Lore XVIII §11 prologue list and the Lore XIII-I §3 furniture, plus the ruins, tidecaves and Sanctuary set pieces. All fallback props retain their grid footprint and contact anchor between states. Blocking props have floor occluders derived from their opaque footprints. The authored guild sign and flagged teal-fire hearth continue to use the guild's scene-specific art and animation.
 
 **Light masks** (`light/`): lantern, torch, window shaft and dust glow. These are stepped bands for `PointLight2D`, with no smooth alpha.
 
@@ -515,7 +515,7 @@ There are 11 stages of 640×272:
 
 Each stage has four layers: `far_wall`, `mid_props` and `floor_strip` behind the units, and `foreground_frame` in front.
 
-Gameplay and the tone preview share the stage art through `RuinsArt.make_combat_stage()`. Approved Ruins stages load from `game/assets/art/environment/`. Tidecaves stages load from `game/assets/art/phase65/environment/`. The three common Tidecaves arenas have standalone props with floor occluders derived from the prop alpha. `RankedArena.set_lighting()` applies dynamic light. See [Canto I arena renders](planning/phases/evidence/P65_ART04_ARENAS.png).
+Gameplay and the tone preview share the stage art through `RuinsArt.make_combat_stage()`. Approved Ruins stages load from `game/assets/art/environment/`. Tidecaves stages load from `game/assets/art/phase65/environment/`. All eleven stages use runtime floor occluders derived from the opaque prop contacts. The three common Tidecaves arenas keep their props on a separate transparent layer. `RankedArena.set_lighting()` applies dynamic light. See [Canto I arena renders](planning/phases/evidence/P65_ART04_ARENAS.png).
 
 ### 13.3 Spec §5.4 checklist (AC 1)
 
@@ -523,8 +523,8 @@ Gameplay and the tone preview share the stage art through `RuinsArt.make_combat_
 |---|---|---|
 | 4 tile kits of about 20 tiles (floors, walls, wall tops, inner, outer and rounded corners, door frames, pillars) | 4 × 20 | `environment_test.gd` |
 | 5 damage overlay sets of 6–8 tiles | 5 × 7 | `environment_test.gd` |
-| 40–60 props with 2–4 damage variants, including the guild sign and the fireplace states | 46 × 3 | [P6_ART01_props.png](planning/phases/evidence/P6_ART01_props.png) |
-| 4 light masks and 2 fog layers | yes | `environment_test.gd` |
-| 11 combat backdrops in 4 light tones by overlay | yes | [P6_ART01_backdrop_tones.png](planning/phases/evidence/P6_ART01_backdrop_tones.png) |
+| 40–60 props with 2–4 damage variants | 46 × 3 | [Godot prop sheet](planning/phases/evidence/P65_ART04_PROPS.png) |
+| 4 light masks and 2 fog layers | FX inventory (#331) | `environment_test.gd` |
+| 11 combat backdrops with runtime light | 11 × 4 layers | [Godot arena gallery](planning/phases/evidence/P65_ART04_ARENAS.png) |
 
-**Generated rooms (AC 3):** three seeded rooms per kit, from a layout generator of chambers joined by corridors, with wall faces, doors, pillar pairs and the kit's props: `P6_ART01_room_<kit>_<a|b|c>.png`.
+**Generated rooms (AC 3):** [four lit Godot kit samples](planning/phases/evidence/P65_ART04_SEEDED_ROOMS.png). The expedition tests cover 288 seeded layout samples, connectivity and doorway arrivals.

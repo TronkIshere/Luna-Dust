@@ -259,7 +259,10 @@ func apply_flags(flags: Dictionary) -> void:
 		for flag: String in pair[1].get("on_flag", {}):
 			if flags.has(flag):
 				state = pair[1]["on_flag"][flag]
-		(pair[0] as Sprite2D).texture = _prop_texture(pair[1], state)
+		var sprite := pair[0] as Sprite2D
+		sprite.texture = _prop_texture(pair[1], state)
+		if sprite.has_node("FloorCaster"):
+			SceneLighting.prop_shadow(sprite)
 	for flame: AnimatedSprite2D in _flames:
 		var flag: String = flame.get_meta("flag")
 		flame.visible = flag.is_empty() or flags.has(flag)
@@ -373,6 +376,8 @@ func _place_props() -> void:
 		elif not entry.get("walk", false):
 			sprite.offset.y = minf(0.0, (original.get_height() - sprite.texture.get_height()) / 2.0)
 		props.add_child(sprite, true)
+		if not entry.get("walk", false) and not entry.has("pickup"):
+			SceneLighting.prop_shadow(sprite)
 		_prop_sprites.append([sprite, entry])
 		if not entry.get("walk", false) and not entry.has("at"):
 			for dy in range(cells.y):

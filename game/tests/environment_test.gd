@@ -13,6 +13,27 @@ func _run() -> void:
 	for kit in ["cliff", "ruins", "tidecaves", "sanctuary"]:
 		var tiles: Texture2D = load(ENV + "tiles/%s_tiles.png" % kit)
 		check(tiles != null and tiles.get_size() == Vector2(320, 64), "%s kit: 20 tiles of 32x32" % kit)
+		if tiles != null:
+			var image := tiles.get_image()
+			var joins := true
+			for a in 6:
+				for b in 6:
+					for i in 32:
+						joins = joins and image.get_pixel(a * 32 + 31, i) == image.get_pixel(b * 32, i)
+						joins = joins and image.get_pixel(a * 32 + i, 31) == image.get_pixel(b * 32 + i, 0)
+			check(joins, "%s kit all 36 floor pairs match on both axes" % kit)
+		for material in ["floor", "wall", "path"]:
+			var texture := load(ENV + "generated/%s_%s.png" % [kit, material]) as Texture2D
+			check(texture != null and texture.get_size() == Vector2(96, 96), "%s %s is available to seeded terrain" % [kit, material])
+		var room := CantoDungeonRoom.new().build("canto1:ruin_gallery", 330, ["west", "east"])
+		var terrain := CantoTerrain.new()
+		root.add_child(terrain)
+		check(terrain.build_tidal_pool(room["pavement"], room["doors"], 16, kit, room["phase"]),
+			"%s draws the seeded layout" % kit)
+		check(terrain.find_children("Floor_*", "Polygon2D", true, false).size() > 0 and terrain.find_children("Face_*", "Polygon2D", true, false).size() > 0
+			and terrain.find_children("Cap_*", "Polygon2D", true, false).size() > 0 and terrain.find_children("Socket_*", "Polygon2D", true, false).size() == 2,
+			"%s retains floor, face, cap and doorway sockets" % kit)
+		terrain.queue_free()
 	for set_id in ["cracks", "rubble", "roots", "tide", "soot"]:
 		var overlay: Texture2D = load(ENV + "overlays/%s.png" % set_id)
 		check(overlay != null and overlay.get_size() == Vector2(224, 32), "overlay set %s: 7 tiles" % set_id)
@@ -21,6 +42,17 @@ func _run() -> void:
 	for file: String in props:
 		var sheet: Texture2D = load(ENV + "props/" + file)
 		check(sheet != null and int(sheet.get_width()) % 3 == 0 and (sheet.get_width() / 3 - 2) % 32 == 0, "prop %s has 3 states on whole tiles" % file)
+		if sheet != null:
+			var previous := PackedByteArray()
+			for state in ["intact", "damaged", "broken"]:
+				var sprite := Sprite2D.new()
+				sprite.texture = PlaceholderArt.prop_texture(file.get_basename(), state)
+				var image := CharacterArt.frame_image(sprite.texture)
+				SceneLighting.prop_shadow(sprite)
+				check(image.get_used_rect().has_area() and image.get_data() != previous and sprite.has_node("FloorCaster"),
+					"prop %s has a distinct %s state and a floor caster" % [file, state])
+				previous = image.get_data()
+				sprite.free()
 	for mask in ["lantern", "torch", "shaft", "dust_glow"]:
 		check(load(ENV + "light/%s.png" % mask) is Texture2D, "light mask %s" % mask)
 	for fog in ["fog_low", "fog_high"]:
@@ -29,6 +61,8 @@ func _run() -> void:
 	root.add_child(stage)
 	for id: String in BackdropStage.IDS:
 		check(stage.show_backdrop(id) == OK and stage.layers.size() == 4 and stage.layers["far_wall"].texture != null, "backdrop %s has its 4 layers" % id)
+		check(stage.find_children("*", "LightOccluder2D", true, false).size() >= 2,
+			"backdrop %s casts floor shadows from its prop contacts" % id)
 		var tints := {}
 		for band in ["bright", "dim", "dark", "pitch"]:
 			stage.set_tone(band)

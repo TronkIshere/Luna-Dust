@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://kg5pxw15yiuh"
-path="res://.godot/imported/floor_strip.png-d29fd7714a51fa70045ffd711f2eb3df.ctex"
+uid="uid://dvcwlx8b0wncw"
+path="res://.godot/imported/ruins_wall.png-c5d5ccc9f6d243010983a4b96b5b1ba5.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/slice/backdrop_ruins_hall/floor_strip.png"
-dest_files=["res://.godot/imported/floor_strip.png-d29fd7714a51fa70045ffd711f2eb3df.ctex"]
+source_file="res://assets/art/environment/generated/ruins_wall.png"
+dest_files=["res://.godot/imported/ruins_wall.png-c5d5ccc9f6d243010983a4b96b5b1ba5.ctex"]
 
 [params]
 

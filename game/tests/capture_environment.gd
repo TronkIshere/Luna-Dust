@@ -33,6 +33,15 @@ func _run() -> void:
 			return
 		arena.set_lighting(60, 1.0)
 		await _save(arena_view, out.path_join(id + ".png"))
+	for sample in [
+		["cliff", "canto1:ruin_collapse", "carved_rock", 330],
+		["ruins", "canto1:ruin_gallery", "fallen_column", 331],
+		["sanctuary", "canto1:ruin_refuge", "crate", 332],
+		["tidecaves", "canto1:tide_basin", "barnacle_rock", 333],
+	]:
+		if not await _room(out, sample):
+			quit(1)
+			return
 	# backdrops: 11 rows x 4 tones, each at half size
 	var view := _viewport(Vector2i(4 * 324, 11 * 140 + 16))
 	var tones := ["bright", "dim", "dark", "pitch"]
@@ -67,6 +76,51 @@ func _run() -> void:
 		row_h = maxi(row_h, sheet.get_height())
 	await _save(view, out.path_join("props.png"))
 	quit(0)
+
+
+func _room(out: String, sample: Array) -> bool:
+	var kit: String = sample[0]
+	var room := CantoDungeonRoom.new().build(sample[1], sample[3], ["west", "east", "north"])
+	var rows: Array = room["pavement"]
+	var extent := Vector2i(String(rows[0]).length(), rows.size()) * 16
+	var viewport := _viewport(extent)
+	var terrain := CantoTerrain.new()
+	viewport.add_child(terrain)
+	if not terrain.build_tidal_pool(rows, room["doors"], 16, kit, room["phase"]):
+		push_error("Could not paint kit " + kit)
+		return false
+	var ambient := CanvasModulate.new()
+	ambient.color = SceneLighting.ambient(Color(0.70, 0.73, 0.82), kit, 1.0)
+	viewport.add_child(ambient)
+	var span := Rect2(Vector2.ZERO, Vector2(extent))
+	for index in room["props"].size():
+		var entry: Dictionary = room["props"][index]
+		var texture := PlaceholderArt.prop_texture(sample[2] if index == 0 else entry["asset"], "damaged")
+		var sprite := Sprite2D.new()
+		sprite.texture = texture
+		sprite.position = Vector2(entry["cell"]) * 16.0 + Vector2(8, 14)
+		sprite.scale = Vector2.ONE * minf(0.85, 24.0 / texture.get_width())
+		sprite.offset.y = -texture.get_height() * 0.5
+		viewport.add_child(sprite)
+		SceneLighting.prop_shadow(sprite)
+		if index == 0:
+			var point := PointLight2D.new()
+			point.color = SceneLighting.source_colour("crystal" if kit == "tidecaves" else "lamp")
+			point.energy = 0.68
+			SceneLighting.configure_point(point, sprite.position + Vector2(-20, -32), 130.0, true)
+			viewport.add_child(point)
+
+	var spawn: Array = room["spawn"]
+	var knight := AnimatedSprite2D.new()
+	knight.sprite_frames = CharacterArt.KNIGHT_MAP
+	knight.animation = &"walk_S"
+	knight.position = Vector2(spawn[0], spawn[1]) * 16.0 + Vector2(8, 8)
+	CharacterArt.place_map(knight)
+	viewport.add_child(knight)
+	if not span.has_point(knight.position):
+		return false
+	await _save(viewport, out.path_join("room_%s.png" % kit))
+	return true
 
 
 func _fighter(id: String, type: String, side: String) -> Dictionary:

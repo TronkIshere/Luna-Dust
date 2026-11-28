@@ -1,0 +1,36 @@
+{
+  "master": "tile_cliff",
+  "art_source": "host_image",
+  "generator": "OpenAI ImageGen",
+  "seed": null,
+  "seed_note": "The host does not expose the generation seed. The archived input PNG and checksum pin the packing source.",
+  "input": "art/ref/environment/phase65-330/topdown/source/tile_cliff.png",
+  "sha256": "e4e32cdce89908eca802170e3bdd6c437466680d27f2cc1ebef4aa1cb5cd80a2",
+  "prompt": "Create ONE flat, seamless terrain MATERIAL source sheet for a grimdark pixel-art tactical RPG, cliff. Reference is the old 20-cell tile atlas only to show the material and side of the block; output a 2 by 2 atlas with precisely four equally sized square swatches, no margins or gaps. 1 upper left continuous tileable top-view walking-floor diffuse texture (dominant), 2 upper right front-facing wall material with occasional planar cracks or beam grain, 3 lower left smooth bevel/step stone or wood used as edging, 4 lower right alternate walking-floor diffuse with chipped slabs and a few subtle accents. Materials: cold soft grey and desaturated olive wet basalt shale, wind-scoured gravel with tiny dull salt specks, hard cliff shelf. Fill each quadrant flush to its edges, extend the same material densely over each quadrant. Image has no objects, no props, no empty areas, no outline frame, no text, no legend, no panorama, no angled view, no changing illumination. Pixel clusters and flat chiselled ink shading, useful at a final 32px tile, muted tabletop dark fantasy material, a tight palette with midtone detail. Only neutral-lit diffuse, no baked cast shadows, no glow, no directional spot-light or vignette. The first and fourth quadrants need similar brightness and be flat enough to blend as neighboring floor tiles.",
+  "size": [
+    1254,
+    1254
+  ],
+  "transparent_background": false,
+  "packing_tool": "tools/art/build_topdown_330.py",
+  "outputs": {
+    "game/assets/art/environment/tiles/cliff_tiles.png": "ecdbdbbccfd0b5c3abb1cc213beb285c7006ae9e2c1b2ce71b33564373e2de61",
+    "game/assets/art/environment/generated/cliff_floor.png": "5c1e8e1c8b86131a01e6d668cb3d85960fbd260aa80096598329f6a1bdf889c5",
+    "game/assets/art/environment/generated/cliff_wall.png": "909412f3f29870c144bbe5db5c03aee09169965cf9974a669f3332cb388b328a",
+    "game/assets/art/environment/generated/cliff_path.png": "3d847a3e54885be4a66e725bde6de80f57f4cd2530e730a2f4b41b9830a8dd82"
+  },
+  "batch": "topdown_tile_cliff",
+  "legacy_atlas": "art/ref/environment/phase65-330/topdown/legacy_tiles/cliff_tiles.png",
+  "packing": {
+    "tile_size": [
+      32,
+      32
+    ],
+    "repeat_size": [
+      96,
+      96
+    ],
+    "floor_variants": 6,
+    "palette_limit": 16
+  }
+}

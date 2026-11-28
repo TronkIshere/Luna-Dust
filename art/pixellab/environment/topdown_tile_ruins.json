@@ -1,0 +1,36 @@
+{
+  "master": "tile_ruins",
+  "art_source": "host_image",
+  "generator": "OpenAI ImageGen",
+  "seed": null,
+  "seed_note": "The host does not expose the generation seed. The archived input PNG and checksum pin the packing source.",
+  "input": "art/ref/environment/phase65-330/topdown/source/tile_ruins.png",
+  "sha256": "de89f0d1718b872e37bc9d8b505764840931186e58cfb91adba5984a224c37b7",
+  "prompt": "Create ONE flat, seamless terrain MATERIAL source sheet for a grimdark pixel-art tactical RPG, ruins. Reference is the old 20-cell tile atlas only to show the material and side of the block; output a 2 by 2 atlas with precisely four equally sized square swatches, no margins or gaps. 1 upper left continuous tileable top-view walking-floor diffuse texture (dominant), 2 upper right front-facing wall material with occasional planar cracks or beam grain, 3 lower left smooth bevel/step stone or wood used as edging, 4 lower right alternate walking-floor diffuse with chipped slabs and a few subtle accents. Materials: neutral grey limestone and modest grey olive seams, old squared stone slab pavement, ancient cracked square ashlar wall. Fill each quadrant flush to its edges, extend the same material densely over each quadrant. Image has no objects, no props, no empty areas, no outline frame, no text, no legend, no panorama, no angled view, no changing illumination. Pixel clusters and flat chiselled ink shading, useful at a final 32px tile, muted tabletop dark fantasy material, a tight palette with midtone detail. Only neutral-lit diffuse, no baked cast shadows, no glow, no directional spot-light or vignette. The first and fourth quadrants need similar brightness and be flat enough to blend as neighboring floor tiles.",
+  "size": [
+    1254,
+    1254
+  ],
+  "transparent_background": false,
+  "packing_tool": "tools/art/build_topdown_330.py",
+  "outputs": {
+    "game/assets/art/environment/tiles/ruins_tiles.png": "1e15e55a91a1f387956f51ad33b372d3a2fba83f90d58efd90da0fa60ade39b8",
+    "game/assets/art/environment/generated/ruins_floor.png": "f6289363ba8fcee02bce19ad49a9d8a1dea70b21a4d2fc26d9b970c630c69f37",
+    "game/assets/art/environment/generated/ruins_wall.png": "6ae4c3d77938e39de2a83eb0e9f05841bc2c52b1c631ccaeec355e6d03c98334",
+    "game/assets/art/environment/generated/ruins_path.png": "58951fa39cd4ad0e40229c2c07123b2e123620f8f2363d5b177085d606e2ff06"
+  },
+  "batch": "topdown_tile_ruins",
+  "legacy_atlas": "art/ref/environment/phase65-330/topdown/legacy_tiles/ruins_tiles.png",
+  "packing": {
+    "tile_size": [
+      32,
+      32
+    ],
+    "repeat_size": [
+      96,
+      96
+    ],
+    "floor_variants": 6,
+    "palette_limit": 16
+  }
+}

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b5dukayb0otlp"
-path="res://.godot/imported/foreground_frame.png-7b086e60c2302333fce403d26807c789.ctex"
+uid="uid://d0ky4srj6wyaj"
+path="res://.godot/imported/sanctuary_path.png-a2c6f3d3ab96909f0b5370d0e74f09aa.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/slice/backdrop_ruins_hall/foreground_frame.png"
-dest_files=["res://.godot/imported/foreground_frame.png-7b086e60c2302333fce403d26807c789.ctex"]
+source_file="res://assets/art/environment/generated/sanctuary_path.png"
+dest_files=["res://.godot/imported/sanctuary_path.png-a2c6f3d3ab96909f0b5370d0e74f09aa.ctex"]
 
 [params]
 

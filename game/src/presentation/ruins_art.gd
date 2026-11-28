@@ -4,6 +4,7 @@ extends RefCounted
 
 const PATH := "res://assets/art/environment/ruins/"
 const TIDECAVE_ART := "res://assets/art/phase65/environment/"
+const FLOOR_CASTERS := preload("res://assets/art/phase65/environment/stage_floor_casters.tres")
 const HALL_BACKDROP := preload("res://scenes/ruins_hall_combat.tscn")
 const TILES := preload("res://assets/art/environment/ruins/ruins-tiles.png")
 const ROOM_SIZE := Vector2(288, 176)
@@ -82,12 +83,14 @@ static func combat_id(template: String, fighters: Array) -> String:
 
 
 static func make_combat_stage(id: String) -> Node2D:
-	if id == "ruins_hall":
-		return HALL_BACKDROP.instantiate()
 	if id in TIDECAVE_STAGES:
 		var scene := load(TIDECAVE_ART + id + "/combat/stage.tscn") as PackedScene
 		return scene.instantiate()
-	return make_layers(id, true)
+	var stage := HALL_BACKDROP.instantiate() as Node2D if id == "ruins_hall" else make_layers(id, true)
+	var props := stage.get_node("MidProps" if id == "ruins_hall" else "mid_props")
+	for footprint: Rect2 in FLOOR_CASTERS.get_meta("stages").get(id, []):
+		props.add_child(SceneLighting.occluder(footprint))
+	return stage
 
 
 static func make_layers(id: String, combat: bool) -> Node2D:

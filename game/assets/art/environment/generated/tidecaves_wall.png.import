@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://2hvqmyndqy4p"
-path="res://.godot/imported/mid_props.png-98393daf119968a3e885b1aaa4e44db8.ctex"
+uid="uid://dyrtvyyreyk7h"
+path="res://.godot/imported/tidecaves_wall.png-8ff0485a2ae2d3a958e73243efac2160.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/slice/backdrop_ruins_hall/mid_props.png"
-dest_files=["res://.godot/imported/mid_props.png-98393daf119968a3e885b1aaa4e44db8.ctex"]
+source_file="res://assets/art/environment/generated/tidecaves_wall.png"
+dest_files=["res://.godot/imported/tidecaves_wall.png-8ff0485a2ae2d3a958e73243efac2160.ctex"]
 
 [params]
 
