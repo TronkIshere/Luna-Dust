@@ -158,22 +158,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/115-p6-qa-02`)
+- **Status:** IN REVIEW
+- **Started:** 2026-11-28
+- **Branch:** feature/115-p6-qa-02
 - **PR:** —
-- **Last verified commit:** —
+- **Last verified commit:** ba48fa9fb6ffd4384037f3906916fc42f7dbc281
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/4 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #112 open, #114 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #112, #114 are open. Do not create a branch.
+- **Work completed:** Measured eight independent labelled Windows machine sessions and proved QA-01 telemetry for their staged online leg. Fixed the QA driver inactivity watchdog after the initial cohort exposed a timeout.
+- **Files changed:** QA campaign driver, cohort runner, QA-02 report and raw machine/telemetry data.
+- **Tests run and results:** 8/8 completed the full solo Canto ending with a median of 807.2075 s. Eight staged online starts and outcomes were counted by the existing QA-01 queries. Godot focused map/compile checks passed. [Results](../phases/evidence/P6_PLAYTHROUGH.md).
+- **AC status:** All four AC have machine timing, completion and staging telemetry evidence. Mandatory exact-head validation is pending.
+- **Final interfaces and contracts:** The report uses the existing Windows driver and read-only P6-QA-01 queries. The solo campaign data stays local. The staged online telemetry leg uses the same accounts.
+- **Known limitations / remaining work:** The machine follows a known route with fast-forwarded combat presentation. Human pacing and completion remain owed at #306 under P6 §11.4.
+- **Blockers:** Mandatory exact-head validation and delegated review.
+- **Decisions made during execution:** Measured wall clock with authored movement, a 180 words/min reading model and seed 11. Retained the aborted original QA watchdog runs, and excluded the accelerated diagnostic.
+- **Downstream implications:** #116 uses the measured playthrough report and IP-4b evidence. Creative acceptance follows the phase gate.
+- **Next exact action:** Run mandatory validation, record the delegated review, and close after verifying master.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0112.md, ISSUE-0114.md; the documents in §C
 
 ### Upstream change notices
