@@ -34,12 +34,22 @@ public class Ledger {
 
     /** Opens an account, or returns the existing one with the same code. {@code kind} is {@code player} or {@code system}. */
     public long open(String code, String kind, Long ownerAccountId) {
+        return open(code, kind, ownerAccountId, "luna_dust");
+    }
+
+    public long open(String code, String kind, Long ownerAccountId, String currency) {
+        if (!List.of("luna_dust", "gold").contains(currency)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "invalid_currency", "Unsupported currency.");
+        }
         return jdbc.sql("""
                 WITH created AS (
-                    INSERT INTO ledger_accounts (code, kind, owner_account_id) VALUES (?, ?, ?)
+                    INSERT INTO ledger_accounts (code, kind, owner_account_id, currency) VALUES (?, ?, ?, ?)
                     ON CONFLICT (code) DO NOTHING RETURNING id)
-                SELECT id FROM created UNION ALL SELECT id FROM ledger_accounts WHERE code = ? LIMIT 1""")
-                .params(code, kind, ownerAccountId, code).query(Long.class).single();
+                SELECT id FROM created UNION ALL SELECT id FROM ledger_accounts
+                WHERE code = ? AND kind = ? AND owner_account_id IS NOT DISTINCT FROM ? AND currency = ? LIMIT 1""")
+                .params(code, kind, ownerAccountId, currency, code, kind, ownerAccountId, currency)
+                .query(Long.class).optional().orElseThrow(() -> new ApiException(HttpStatus.CONFLICT,
+                        "ledger_account_conflict", "Account code is already assigned to another account."));
     }
 
     /** Posts a balanced transaction once per key and returns its ID; a repeated key returns the first transaction's ID. */
@@ -107,6 +117,11 @@ public class Ledger {
                     .param(ids.toArray(Long[]::new)).query(Long.class).list();
             if (locked.size() != ids.size()) {
                 throw accountNotFound();
+            }
+            long currencies = jdbc.sql("SELECT count(DISTINCT currency) FROM ledger_accounts WHERE id = ANY(?)")
+                    .param(ids.toArray(Long[]::new)).query(Long.class).single();
+            if (currencies != 1) {
+                throw unbalanced("A transaction cannot mix currencies.");
             }
             for (Leg leg : legs) {
                 jdbc.sql("INSERT INTO ledger_entries (transaction_id, account_id, amount) VALUES (?, ?, ?)")
