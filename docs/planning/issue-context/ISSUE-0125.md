@@ -185,22 +185,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN REVIEW
+- **Status:** DONE
 - **Started:** 2026-11-28 ICT
 - **Branch:** `integration/125-p7-int-01`
-- **PR:** —
-- **Last verified commit:** `b7030632752119e5ee20b2ef9cf41d0d488705b9`, the accepted #332 squash from [PR #387](https://github.com/TronkIshere/Luna-Dust/pull/387).
-- **Merged commit:** —
+- **PR:** [#388](https://github.com/TronkIshere/Luna-Dust/pull/388)
+- **Last verified commit:** PR head adb4693dd28c5edbc74c743ffc83d557616e380e on accepted baseline b703063. Matched by the verified squash on master.
+- **Merged commit:** [24c2cd1](https://github.com/TronkIshere/Luna-Dust/commit/24c2cd10adc0d03885191f842731e39a6998a2ce)
 - **Work completed:** Built the private RC with the accepted final P6.5 assets, migrated the labelled #120 staging save, recorded the full machine playthrough and exercised the combined system.
 - **Files changed:** [RC evidence report](../phases/evidence/P7_PRIVATE_RC.md) and the focused local validator import retry and test.
-- **Tests run and results:** 49 tables and 6,628 restored rows, four accounts verified, seven expected fallen-gear expiries reconciled. Full Canto I and combined online fixture passed. Local release readiness and rules passed. The exact-head mandatory receipt is recorded separately on the PR.
-- **AC status:** AC2–AC5 evidence is in the [RC report](../phases/evidence/P7_PRIVATE_RC.md). AC1 awaits the exact-head mandatory validation after correcting the cold-import blocker.
+- **Tests run and results:** 49 tables, 6,628 restored rows, four accounts and seven matched existing fallen-gear expiries. Full Canto I recorded with five full extractions. Packaged two-client trade, co-op, settlement and bounty passed. Mandatory validation 12/12 on the [final PR head](https://github.com/TronkIshere/Luna-Dust/pull/388#issuecomment-7241649237) and [master](https://github.com/TronkIshere/Luna-Dust/pull/388#issuecomment-7241818153).
+- **AC status:** 5/5 accepted. [Private RC report](../phases/evidence/P7_PRIVATE_RC.md).
 - **Final interfaces and contracts:** The accepted API, database, economy, content and wire contracts apply. Staging uses the packaged client, release service image and PostgreSQL.
 - **Known limitations / remaining work:** The recording is synthetic developer evidence. The private RC and video are retained locally. #123 and #306 are deferred.
-- **Blockers:** Exact-head local validation and A02 review remain pending.
+- **Blockers:** None within #125.
 - **Decisions made during execution:** [A01–A08 approval](https://github.com/TronkIshere/Luna-Dust/issues/118#issuecomment-7235501323)
-- **Downstream implications:** The private evidence is for #125. G2 and public release remain on hold.
-- **Next exact action:** Run final-head local validation, record the A02 review and checklist, conditionally squash-merge and verify master before closing #125.
+- **Downstream implications:** The private RC evidence is available to #126 when the Owner lifts the G2 hold. #123 and #306 remain deferred.
+- **Next exact action:** Keep #126, G2 and public release on hold pending the Project Owner decision.
 - **Recommended next-session reading list:** This context and §M of #118, #119, #120 and #332.
 
 ### Upstream change notices
@@ -212,3 +212,4 @@ Synchronised from the GitHub issue:
 | Date | Session summary |
 |---|---|
 | 2026-11-28 | Private integration dependencies and the pre-RC development/staging save requirement synchronized with the scoped decision. |
+| 2026-11-28 | Completed private RC integration and verified the PR #388 squash on master. |
