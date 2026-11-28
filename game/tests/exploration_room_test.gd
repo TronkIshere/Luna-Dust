@@ -80,9 +80,16 @@ func check_approved_walks(room: ExplorationRoom) -> void:
 		"walk_W": ["walk_left"], "walk_NW": ["walk_left", "walk_up"],
 		"walk_N": ["walk_up"], "walk_NE": ["walk_right", "walk_up"],
 	}
-	for unit_id: String in ["knight_1", "canto1:awakened"]:
+	var walkers: Array[String] = ["knight_1", "canto1:awakened"]
+	for role: String in CharacterArt.RECRUIT_CLASSES:
+		walkers.append(role + "_5")
+		walkers.append(role + "_6")
+	for unit_id: String in walkers:
 		room.set_map_character(unit_id)
 		var valid := true
+		if room.sprite.sprite_frames == null or not room.sprite.sprite_frames.has_animation(&"walk_S"):
+			check(false, "Missing directional SpriteFrames for " + unit_id)
+			continue
 		for clip: String in inputs:
 			for input: String in inputs[clip]:
 				Input.action_press(input)
@@ -90,6 +97,11 @@ func check_approved_walks(room: ExplorationRoom) -> void:
 			await process_frame
 			valid = valid and room.sprite.animation == clip and room.sprite.is_playing()
 			valid = valid and room.sprite.sprite_frames.get_frame_count(clip) == 4
+			for i in room.sprite.sprite_frames.get_frame_count(clip):
+				var tex := room.sprite.sprite_frames.get_frame_texture(clip, i)
+				valid = valid and tex != null and tex.get_size() == Vector2(64, 64)
+				if tex != null and (unit_id.ends_with("_5") or unit_id.ends_with("_6")):
+					valid = valid and CharacterArt.silhouette(tex).end.y == 59
 			for input: String in inputs[clip]:
 				Input.action_release(input)
 		await physics_frame

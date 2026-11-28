@@ -43,6 +43,11 @@ static var _silhouettes: Dictionary = {}
 
 
 static func frames(unit_id: String, combat: bool) -> SpriteFrames:
+	if not combat:
+		var recruit := _recruit_id(unit_id, _portrait_id(unit_id))
+		var role := recruit.get_slice("_", 0)
+		if role in RECRUIT_CLASSES and recruit in [role + "_r1", role + "_r2"]:
+			return load("res://assets/art/characters/recruits/walk/%s.tres" % recruit)
 	if combat:
 		var guest: SpriteFrames = GUEST_COMBAT.get(_portrait_id(unit_id))
 		if guest != null:
@@ -59,11 +64,8 @@ static func frames(unit_id: String, combat: bool) -> SpriteFrames:
 static func decision_portrait(unit_id: String, expression: int, projected_id := "") -> AtlasTexture:
 	var base := _portrait_id(unit_id)
 	var id := base if projected_id.is_empty() else _portrait_id(projected_id)
-	var suffix := unit_id.get_slice("_", unit_id.get_slice_count("_") - 1)
-	# LocalSettlement keeps the four founders at ordinals 1–4 and allocates later hires from 5.
-	# Choose the appearance from their persistent ordinal so reloads and co-op keep the same face.
-	if id == base and id in RECRUIT_CLASSES and suffix.is_valid_int() and int(suffix) >= 5:
-		id += "_r%d" % (1 + posmod(int(suffix) - 5, 2))
+	if id == base:
+		id = _recruit_id(unit_id, base)
 	var role := id.get_slice("_", 0)
 	if id not in STORY_PORTRAITS and (role not in RECRUIT_CLASSES or id not in [role, role + "_r1", role + "_r2"]):
 		return null
@@ -90,8 +92,18 @@ static func _portrait_frame(id: String, expression: int) -> AtlasTexture:
 	return atlas
 
 
+static func _recruit_id(unit_id: String, base: String) -> String:
+	var suffix := unit_id.get_slice("_", unit_id.get_slice_count("_") - 1)
+	# LocalSettlement keeps the four founders at ordinals 1–4 and allocates later hires from 5.
+	if base in RECRUIT_CLASSES and suffix.is_valid_int() and int(suffix) >= 5:
+		return base + "_r%d" % (1 + posmod(int(suffix) - 5, 2))
+	return base
+
+
 static func _portrait_id(unit_id: String) -> String:
-	var id := unit_id.trim_prefix("canto1:").replace("barber_surgeon", "barber")
+	var prefix := unit_id.get_slice(":", 0)
+	var id := unit_id.trim_prefix(prefix + ":") if prefix.is_valid_int() else unit_id
+	id = id.trim_prefix("canto1:").replace("barber_surgeon", "barber")
 	var suffix := id.get_slice("_", id.get_slice_count("_") - 1)
 	if suffix.is_valid_int():
 		id = id.trim_suffix("_" + suffix)

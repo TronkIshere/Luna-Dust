@@ -1,0 +1,77 @@
+{
+  "art_source": "host_image",
+  "generator": "OpenAI ImageGen",
+  "cell": [
+    64,
+    64
+  ],
+  "foot": 59,
+  "headings": [
+    "S",
+    "SE",
+    "E",
+    "NE",
+    "N",
+    "NW",
+    "W",
+    "SW"
+  ],
+  "cycle": [
+    "contact_a",
+    "passing_a",
+    "contact_b",
+    "passing_b"
+  ],
+  "classes": {
+    "knight": {
+      "source": {
+        "art/ref/characters/recruits/source/walk/knight-a.png": "200a70fa312afed76c3146600b80ef0d75f1d1995465347ab6dd4dd1bd36637b",
+        "art/ref/characters/recruits/source/walk/knight-b.png": "e025c8fa2b1e6c04afe8f8986aadce24f681b775b97d5be4a87fe8504a113794"
+      },
+      "atlases": {
+        "knight_r1": "45bf0e7fca349180aa4802ab89e2e6add310b6246877b03e3a614d7ce1c7b9c5",
+        "knight_r2": "cb804b927810719063b566ee2352b31bfa83e96cba524cb74214451764f0f99d"
+      }
+    },
+    "rogue": {
+      "source": {
+        "art/ref/characters/recruits/source/walk/rogue-a.png": "633aaad8eb28c8d1a1c48bfb5f143706e37c4735158f3dadcd6504cad0ee5358",
+        "art/ref/characters/recruits/source/walk/rogue-b.png": "dda7022ce315bf693fc5b236e4fd1ea4454cfe7c4137d5fdbcfdcbbb5629c08a"
+      },
+      "atlases": {
+        "rogue_r1": "2da2dab7ac99c905d7cf2580c11e194ff4480e95172d406ab2223a010975efc2",
+        "rogue_r2": "ceb9f3e1509c4f84c8941e7c186980a8de7279b5dcf615d63d4ba9d560fbdf44"
+      }
+    },
+    "barber": {
+      "source": {
+        "art/ref/characters/recruits/source/walk/barber-a.png": "2a45772741638933105ef3060b1afe0f6f67847be9554a9d4d7779ed63d02c2c",
+        "art/ref/characters/recruits/source/walk/barber-b.png": "6f3e91f47c8e7ed264297062b453bf4511b78f5851ae58a7c1550b8a9a725dde"
+      },
+      "atlases": {
+        "barber_r1": "2d698f08f6ca0feda996efaad8b5de5bfd23dc6fb929b67bfd70a897a536e5a3",
+        "barber_r2": "6cb6cf0eeba2f1316b7ae560f5b0108a0f9343e767c871e0a4ca13131c9a1287"
+      }
+    },
+    "dustreader": {
+      "source": {
+        "art/ref/characters/recruits/source/walk/dustreader-a.png": "48778b2018cb3ee10cf04457681c932e6a09e4cdd39b88de29b46752f93552af",
+        "art/ref/characters/recruits/source/walk/dustreader-b.png": "00af2101820d97949ca74fc62e57af1a8891a0841b4380a85800a601aa280d68"
+      },
+      "atlases": {
+        "dustreader_r1": "c72eff7f29a4eafd7f3c34dfcd72595bba4516efe96b24f695a1454a06612f87",
+        "dustreader_r2": "f04c467da57b2a8ec60345680c274e005ac05bfd15bebb4fc6f55ec2fc1ca86e"
+      }
+    },
+    "priestess": {
+      "source": {
+        "art/ref/characters/recruits/source/walk/priestess-a.png": "bd34a0fb7bf15f4b475fb8dcc3d363a8d054ed0efde5e2744eb2d722b852b35d",
+        "art/ref/characters/recruits/source/walk/priestess-b.png": "6f8b7b4247b16f5ab36470a1d5f9f451a102d2b9822900c6624e9fafa1d4b7cd"
+      },
+      "atlases": {
+        "priestess_r1": "eba7c630669d81378ba68c024fac79510a66893b98ea20c2d2ced579d0108b33",
+        "priestess_r2": "63997a91c0b1d0ca347fd5b5fe31e637d173ae38601ca0e414e21651e29ff02d"
+      }
+    }
+  }
+}
