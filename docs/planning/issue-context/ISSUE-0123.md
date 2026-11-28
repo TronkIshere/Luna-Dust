@@ -172,22 +172,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
+- **Status:** DONE
 - **Started:** —
 - **Branch:** — (planned: `feature/123-p7-ops-02`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** Storefront, signing and release packaging deferred for this run.
-- **Files changed:** —
-- **Tests run and results:** —
+- **PR:** Administrative disposition documented in the [issue decision](https://github.com/TronkIshere/Luna-Dust/issues/123#issuecomment-7243814111).
+- **Last verified commit:** Accepted integration baseline 04285edfe555450807a4c3ea809183c237c367b1.
+- **Merged commit:** Administrative closure with planning records only.
+- **Work completed:** Closed administratively by the Owner. Storefront work, signing, distribution checks and public packaging are deferred.
+- **Files changed:** Planning status, phase closure record and issue handoff.
+- **Tests run and results:** Verified GitHub issue disposition and milestone. The release acceptance criteria remain unmeasured.
 - **AC status:** 0/5 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** Await a future distribution decision to resume.
-- **Decisions made during execution:** [A01–A08 approval](https://github.com/TronkIshere/Luna-Dust/issues/118#issuecomment-7235501323)
-- **Downstream implications:** —
-- **Next exact action:** Keep the issue open and deferred. Private #125 has separate prerequisites.
+- **Final interfaces and contracts:** Planning metadata only. Existing release and gameplay contracts apply.
+- **Known limitations / remaining work:** Run distribution checks only under a separately authorized release.
+- **Blockers:** Future release work is subject to the unfulfilled launch requirements.
+- **Decisions made during execution:** [Owner-directed P7 closure](https://github.com/TronkIshere/Luna-Dust/issues/126#issuecomment-7243813902).
+- **Downstream implications:** Run distribution checks only under a separately authorized release.
+- **Next exact action:** Run distribution checks only under a separately authorized release.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0116.md, ISSUE-0122.md; the documents in §C
 
 ### Upstream change notices
@@ -199,3 +199,4 @@ Synchronised from the GitHub issue:
 | Date | Session summary |
 |---|---|
 | 2026-11-28 | Storefront, signing and release packaging deferred for this run. |
+| 2026-11-29 | Closed by Owner decision for P7 administration. Release AC and evidence status are preserved. |

@@ -84,3 +84,17 @@ For this run, deliver the security, load and ledger reports and the private RC e
 ## 10. Phase closure
 
 [#126](https://github.com/TronkIshere/Luna-Dust/issues/126) `P7-GATE-G2` accepted: every G2 criterion has evidence and the owner records the launch decision.
+
+### 10.1 Owner-directed administrative closure — 2026-11-29 ICT
+
+Project Owner Trọng, as relayed by the project operator, directed that the remaining P7 issues and the phase be closed by Owner decision. “Còn nhiêu issue phase 7, ông cứ đóng. Kêu là quyết định owner. Closed cả phase.” [Recorded decision](https://github.com/TronkIshere/Luna-Dust/issues/126#issuecomment-7243813902).
+
+P7 is **DONE by administrative Owner decision**. The technical engineering scope was accepted through [private IP-5](https://github.com/TronkIshere/Luna-Dust/issues/125#issuecomment-7241824493). Minh's [PR #390](https://github.com/TronkIshere/Luna-Dust/pull/390) was separately Owner-confirmed and merged at `04285ed`. [Milestone 8](https://github.com/TronkIshere/Luna-Dust/milestone/8) is closed with 12 of 12 issues closed.
+
+| Issue | Disposition |
+|---|---|
+| [#123](https://github.com/TronkIshere/Luna-Dust/issues/123#issuecomment-7243814111) | Administrative closure. Storefront, distribution and public packaging work are deferred. |
+| [#306](https://github.com/TronkIshere/Luna-Dust/issues/306#issuecomment-7243814305) | Administrative closure. Independent human new-player evidence remains uncollected. Synthetic developer runs are retained as such. |
+| [#126](https://github.com/TronkIshere/Luna-Dust/issues/126#issuecomment-7243813902) | Administrative closure. G2 launch criteria remain unverified and Canto I remains unreleased. |
+
+A later public launch requires fresh Owner authorization and the remaining G2 evidence, including independent human new-player results and distribution checks. P8 remains stopped. The original engineering and release criteria above remain available for future decisions.

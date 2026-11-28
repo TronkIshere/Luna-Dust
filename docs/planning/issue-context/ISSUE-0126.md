@@ -186,22 +186,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
+- **Status:** DONE
 - **Started:** —
 - **Branch:** — (planned: `docs/126-p7-gate-g2`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** G2 and public release are on hold.
-- **Files changed:** —
-- **Tests run and results:** —
+- **PR:** Administrative disposition documented in the [issue decision](https://github.com/TronkIshere/Luna-Dust/issues/126#issuecomment-7243813902).
+- **Last verified commit:** Accepted integration baseline 04285edfe555450807a4c3ea809183c237c367b1.
+- **Merged commit:** Administrative closure with planning records only.
+- **Work completed:** Closed administratively by the Owner. The private #125 RC and accepted #390 integration remain the technical evidence.
+- **Files changed:** Planning status, phase closure record and issue handoff.
+- **Tests run and results:** Verified GitHub issue disposition and milestone. The release acceptance criteria remain unmeasured.
 - **AC status:** 0/5 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** Owner hold and unresolved release prerequisites, including independent evidence in #306.
-- **Decisions made during execution:** [A01–A08 approval](https://github.com/TronkIshere/Luna-Dust/issues/118#issuecomment-7235501323)
-- **Downstream implications:** —
-- **Next exact action:** Wait for the Project Owner to lift the hold before any G2 or public-release work.
+- **Final interfaces and contracts:** Planning metadata only. Existing release and gameplay contracts apply.
+- **Known limitations / remaining work:** G2 launch criteria remain unverified. A future launch requires separate Owner authorization, human evidence and distribution checks. P8 remains stopped.
+- **Blockers:** Future release work is subject to the unfulfilled launch requirements.
+- **Decisions made during execution:** [Owner-directed P7 closure](https://github.com/TronkIshere/Luna-Dust/issues/126#issuecomment-7243813902).
+- **Downstream implications:** G2 launch criteria remain unverified. A future launch requires separate Owner authorization, human evidence and distribution checks. P8 remains stopped.
+- **Next exact action:** G2 launch criteria remain unverified. A future launch requires separate Owner authorization, human evidence and distribution checks. P8 remains stopped.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0125.md; the documents in §C
 
 ### Upstream change notices
@@ -213,3 +213,4 @@ Synchronised from the GitHub issue:
 | Date | Session summary |
 |---|---|
 | 2026-11-28 | G2 and public release are on hold. |
+| 2026-11-29 | Closed by Owner decision for P7 administration. Release AC and evidence status are preserved. |
