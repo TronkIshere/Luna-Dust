@@ -151,22 +151,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN REVIEW
+- **Status:** DONE
 - **Started:** 2026-11-28 ICT
 - **Branch:** `feature/118-p7-qa-02`
-- **PR:** —
+- **PR:** [#383](https://github.com/TronkIshere/Luna-Dust/pull/383)
 - **Last verified commit:** [f41b080](https://github.com/TronkIshere/Luna-Dust/commit/f41b080c890a66212656f04f943aee4a2c5e3017) (accepted P7 scope baseline).
-- **Merged commit:** —
+- **Merged commit:** [c32a08c](https://github.com/TronkIshere/Luna-Dust/commit/c32a08c131e85004dfdae6dc51e218a586d1fdbd)
 - **Work completed:** Reviewed the security delta, removed the vulnerable duplicate Maven provider, serialized World Director modifier writes, and configured explicit proxy peer trust.
 - **Files changed:** —
-- **Tests run and results:** 25 focused tests passed against the isolated backend candidate. The TLS fixture passed both modes. The rebuilt artifact matched 0 OSV advisories across 80 shipped Maven dependencies. [Security delta report](../phases/evidence/P7_SECURITY_REVIEW.md).
-- **AC status:** Candidate evidence for all three AC is in the [security report](../phases/evidence/P7_SECURITY_REVIEW.md). Final verification is recorded at the PR gate.
+- **Tests run and results:** 12/12 mandatory checks passed on the exact PR head and the squash on master. 25/25 focused tests and both local TLS fixture cases passed. The exact-head JAR returned 0 OSV matches from 80 shipped Maven dependencies. [Post-merge evidence](https://github.com/TronkIshere/Luna-Dust/pull/383#issuecomment-7236258656).
+- **AC status:** 3/3 accepted. [Security report](../phases/evidence/P7_SECURITY_REVIEW.md) and [A02 review](https://github.com/TronkIshere/Luna-Dust/pull/383#issuecomment-7236146223).
 - **Final interfaces and contracts:** Existing authentication, admin and World Director API contracts apply. Release proxy client attribution uses an explicit trusted-peer allowlist.
-- **Known limitations / remaining work:** —
-- **Blockers:** Exact-head AI-assisted review and full validation under the [P7 A02 amendment](https://github.com/TronkIshere/Luna-Dust/issues/118#issuecomment-7235656651). Technical acceptance remains open.
+- **Known limitations / remaining work:** Confirm the actual environment’s TLS proxy and trust list during deployment validation. No hosted release workflow ran.
+- **Blockers:** None within #118.
 - **Decisions made during execution:** [A01–A08 approval](https://github.com/TronkIshere/Luna-Dust/issues/118#issuecomment-7235501323)
-- **Downstream implications:** —
-- **Next exact action:** Validate the final PR head, record the A02 review and merge checklist, then validate master and notify #125.
+- **Downstream implications:** [#125](ISSUE-0125.md) can reuse the security baseline. It still waits for #119, #120 and #332.
+- **Next exact action:** Continue #119 under the approved P7 order.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0116.md; the documents in §C
 
 ### Upstream change notices
@@ -178,3 +178,4 @@ Synchronised from the GitHub issue:
 | Date | Session summary |
 |---|---|
 | 2026-11-28 | Scope and review mechanism recorded. #116 acceptance evidence confirmed on GitHub and in its final §M. |
+| 2026-11-28 | Squash c32a08c matched the exact reviewed head. Master passed all 12 checks. |
