@@ -10,7 +10,7 @@ const GUEST_COMBAT := {
 	"julian": preload("res://assets/art/phase65/canto_guests/julian.tres"),
 	"alice": preload("res://assets/art/phase65/canto_guests/alice.tres"),
 }
-const GUEST_CONTACT_FRAME := 3
+const SKILL_CONTACT_FRAME := 3
 const MAP_DIRECTIONS := ["E", "SE", "S", "SW", "W", "NW", "N", "NE"]
 const MAP_SCALE := 0.75
 const MAP_BOSS_SCALE := 1.25
@@ -43,13 +43,14 @@ static var _silhouettes: Dictionary = {}
 
 
 static func frames(unit_id: String, combat: bool) -> SpriteFrames:
-	if not combat:
-		var recruit := _recruit_id(unit_id, _portrait_id(unit_id))
-		var role := recruit.get_slice("_", 0)
-		if role in RECRUIT_CLASSES and recruit in [role + "_r1", role + "_r2"]:
-			return load("res://assets/art/characters/recruits/walk/%s.tres" % recruit)
+	var base := _portrait_id(unit_id)
+	var recruit := _recruit_id(unit_id, base)
+	var recruit_class := recruit.get_slice("_", 0)
+	if recruit_class in RECRUIT_CLASSES and recruit in [recruit_class + "_r1", recruit_class + "_r2"]:
+		var view := "combat" if combat else "walk"
+		return load("res://assets/art/characters/recruits/%s/%s.tres" % [view, recruit])
 	if combat:
-		var guest: SpriteFrames = GUEST_COMBAT.get(_portrait_id(unit_id))
+		var guest: SpriteFrames = GUEST_COMBAT.get(base)
 		if guest != null:
 			return guest
 	var id := unit_id.trim_prefix("canto1:")
@@ -121,9 +122,7 @@ static func walk_clip(direction: Vector2, sheet: SpriteFrames = null) -> StringN
 
 
 static func is_combat_art(sprite: AnimatedSprite2D) -> bool:
-	if sprite.sprite_frames in GUEST_COMBAT.values():
-		return true
-	return sprite.sprite_frames in [KNIGHT_COMBAT, AWAKENED_COMBAT]
+	return _uses_six_keys(sprite) or sprite.sprite_frames in [KNIGHT_COMBAT, AWAKENED_COMBAT]
 
 
 static func place_combat(sprite: AnimatedSprite2D, height: float, feet_y: float) -> void:
@@ -133,16 +132,18 @@ static func place_combat(sprite: AnimatedSprite2D, height: float, feet_y: float)
 	sprite.offset = Vector2(0, feet_y / draw_scale - (244.0 - 128.0))
 
 
+static func frame_image(texture: Texture2D) -> Image:
+	var atlas := texture as AtlasTexture
+	var diffuse := atlas.atlas if atlas != null else texture
+	if diffuse is CanvasTexture:
+		diffuse = (diffuse as CanvasTexture).diffuse_texture
+	var pixels := diffuse.get_image()
+	return pixels.get_region(Rect2i(atlas.region)) if atlas != null else pixels
+
+
 static func silhouette(texture: Texture2D) -> Rect2i:
 	if not _silhouettes.has(texture):
-		var atlas := texture as AtlasTexture
-		var diffuse := atlas.atlas if atlas != null else texture
-		if diffuse is CanvasTexture:
-			diffuse = (diffuse as CanvasTexture).diffuse_texture
-		var pixels := diffuse.get_image()
-		if atlas != null:
-			pixels = pixels.get_region(Rect2i(atlas.region))
-		_silhouettes[texture] = pixels.get_used_rect()
+		_silhouettes[texture] = frame_image(texture).get_used_rect()
 	return _silhouettes[texture]
 
 
@@ -166,16 +167,23 @@ static func rendered_extent(sprite: AnimatedSprite2D) -> float:
 	return silhouette_extent(sprite.sprite_frames.get_frame_texture(&"idle", 0)) * sprite.scale.x
 
 
+static func _uses_six_keys(sprite: AnimatedSprite2D) -> bool:
+	if sprite == null or sprite.sprite_frames == null:
+		return false
+	var art := sprite.sprite_frames
+	return art.has_meta(&"canto_recruit_combat") or art in GUEST_COMBAT.values()
+
+
 static func contact_frame(sprite: AnimatedSprite2D, clip: StringName) -> int:
-	if sprite != null and sprite.sprite_frames in GUEST_COMBAT.values():
+	if _uses_six_keys(sprite) and sprite.sprite_frames.has_animation(clip):
 		if sprite.sprite_frames.get_frame_count(clip) == 6:
-			return GUEST_CONTACT_FRAME
+			return SKILL_CONTACT_FRAME
 	return 1
 
 
 static func skill_clip(sprite: AnimatedSprite2D, skill_id: String) -> StringName:
 	var id := StringName(skill_id.trim_prefix("canto1:"))
-	if sprite != null and sprite.sprite_frames in GUEST_COMBAT.values() and sprite.sprite_frames.has_animation(id):
+	if _uses_six_keys(sprite) and sprite.sprite_frames.has_animation(id):
 		return id
 	if sprite != null and sprite.sprite_frames != null:
 		var clip: StringName = SKILL_CLIPS.get(skill_id.trim_prefix("canto1:"), &"")
