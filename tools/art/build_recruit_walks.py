@@ -57,8 +57,8 @@ def write(path, value, check):
         path.write_bytes(data)
 
 
-def sprite_frames(unit_id):
-    path = (OUTPUT / f'{unit_id}.png').relative_to(ROOT / 'game').as_posix()
+def sprite_frames(unit_id, output):
+    path = (output / f'{unit_id}.png').relative_to(ROOT / 'game').as_posix()
     lines = ['[gd_resource type="SpriteFrames" load_steps=34 format=3]', '',
              f'[ext_resource type="Texture2D" path="res://{path}" id="1"]']
     clips = []
@@ -73,11 +73,7 @@ def sprite_frames(unit_id):
     return '\n'.join(lines + ['', '[resource]', 'animations = [', ',\n'.join(clips), ']', ''])
 
 
-def build(unit_id, contacts_a, contacts_b, check):
-    master = Image.open(REF / 'stills' / f'{unit_id}.png').convert('RGBA')
-    colors = sorted({pixel[:3] for _, pixel in master.getcolors(256) if pixel[3] == 255})
-    assert len(colors) <= 16
-    body_height = round((master.getbbox()[3] - master.getbbox()[1]) * 51 / 156)
+def pack_walk(unit_id, contacts_a, contacts_b, colors, body_height, output, check):
     images = [register(body, body_height) for body in contacts_a + contacts_b]
     frames = limit_colors(images, np.array(colors, dtype=np.int32), len(colors))
     sheet = Image.new('RGBA', (4 * CELL, 8 * CELL))
@@ -92,11 +88,19 @@ def build(unit_id, contacts_a, contacts_b, check):
             if not (0 < left < right < CELL and 0 < top < foot == FOOT):
                 raise ValueError(f'{unit_id} {direction}: invalid canvas or foot line')
             sheet.paste(frame, (CELL * x, CELL * y))
-    path = OUTPUT / f'{unit_id}.png'
+    path = output / f'{unit_id}.png'
     publish(sheet, path, check)
-    write(path.with_suffix('.tres'), sprite_frames(unit_id), check)
+    write(path.with_suffix('.tres'), sprite_frames(unit_id, output), check)
     print(f'{unit_id}: eight heading loops at 64×64, {len(colors)} master colors, {body_height}px body height')
     return sha256(path.read_bytes()).hexdigest()
+
+
+def build(unit_id, contacts_a, contacts_b, check):
+    master = Image.open(REF / 'stills' / f'{unit_id}.png').convert('RGBA')
+    colors = sorted({pixel[:3] for _, pixel in master.getcolors(256) if pixel[3] == 255})
+    assert len(colors) <= 16
+    body_height = round((master.getbbox()[3] - master.getbbox()[1]) * 51 / 156)
+    return pack_walk(unit_id, contacts_a, contacts_b, colors, body_height, OUTPUT, check)
 
 
 def main():

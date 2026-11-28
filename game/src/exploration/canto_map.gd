@@ -409,17 +409,14 @@ func _place_landmarks() -> void:
 		if not authored:
 			var still := _mmo_texture(id)
 			if still == null:
-				frames = PlaceholderArt.character_map_frames(id)
-				if frames == null:
-					continue
-			else:
-				idle = &"default"
-				frames = SpriteFrames.new()
-				frames.set_animation_speed(idle, 2.0)
-				frames.add_frame(idle, still, 6.0)
-				var gesture := _mmo_texture(id + "_idle")
-				if gesture != null:
-					frames.add_frame(idle, gesture, 1.0)
+				continue
+			idle = &"default"
+			frames = SpriteFrames.new()
+			frames.set_animation_speed(idle, 2.0)
+			frames.add_frame(idle, still, 6.0)
+			var gesture := _mmo_texture(id + "_idle")
+			if gesture != null:
+				frames.add_frame(idle, gesture, 1.0)
 		var npc := AnimatedSprite2D.new()
 		npc.name = id
 		npc.sprite_frames = frames

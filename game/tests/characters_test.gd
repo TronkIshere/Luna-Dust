@@ -1,7 +1,7 @@
 extends SceneTree
-## #293: every Canto I character sheet in spec §5.1 is imported with the agreed layout. Headless.
+## #329: verify the registered character resources used by the Canto client.
 
-const ART := "res://assets/art/characters/"
+const NPCS := "res://assets/art/characters/canto_npcs/"
 const FULL := ["awakened", "julian", "alice", "knight", "knight_r1", "knight_r2", "rogue", "rogue_r1", "rogue_r2", "barber", "barber_r1",
 	"barber_r2", "dustreader", "dustreader_r1", "dustreader_r2", "priestess", "priestess_r1", "priestess_r2"]
 
@@ -13,15 +13,26 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	for id in FULL:
-		_sheet(id + "_map.png", Vector2(32 * 7, 48 * 4), "%s exploration: 4 directions x (idle, walk 4, interact 2)" % id)
-		_sheet(id + "_rig.png", Vector2(80 * 10, 160), "%s combat rig: 10 key frames" % id)
-		_check(FileAccess.file_exists(ART + id + "_map.json"), "%s exploration sheet has its frame JSON" % id)
-	for id in ["merchant", "old_woman", "child"]:
-		_sheet(id + "_map.png", Vector2(32 * 5, 48 * 4), "%s: 4 directions x (idle, walk 4)" % id)
-	for id in ["corwin", "marta", "ines", "odo", "pell"]:
-		_sheet(id + "_map.png", Vector2(32, 48), "keeper %s: idle" % id)
-	_sheet("awakened_wake.png", Vector2(32 * 6, 48), "the Awakened's wake-up: 6 frames")
+	for id: String in FULL:
+		var combat := CharacterArt.frames(id, true)
+		_check(combat != null and combat.has_animation(&"idle")
+			and combat.get_frame_texture(&"idle", 0).get_size() == Vector2(256, 256), id + " combat SpriteFrames")
+		var guest := id in ["julian", "alice"]
+		var walk := load(NPCS + id + ".tres") as SpriteFrames if guest else CharacterArt.frames(id, false)
+		var headings := ["S", "E", "N", "W"] if guest else CharacterArt.MAP_DIRECTIONS
+		var size := Vector2(64, 96) if guest else Vector2(64, 64)
+		for direction: String in headings:
+			var clip := StringName("walk_" + direction)
+			_check(walk != null and walk.has_animation(clip) and walk.get_frame_count(clip) == 4
+				and walk.get_frame_texture(clip, 0).get_size() == size, id + " authored " + str(clip))
+	for id: String in ["dust_merchant", "old_woman", "child", "corwin", "marta", "ines", "odo", "pell"]:
+		var npc := load(NPCS + id + ".tres") as SpriteFrames
+		_check(npc != null and npc.get_frame_count(&"idle") == 2, id + " has its own idle and gesture")
+	var wake := CharacterArt.AWAKENED_WAKE
+	_check(wake.get_frame_count(&"wake") == 6 and not wake.get_animation_loop(&"wake"), "Awakened has six wake poses")
+	for index in wake.get_frame_count(&"wake"):
+		var pose := wake.get_frame_texture(&"wake", index)
+		_check(pose.get_size() == Vector2(32, 48) and CharacterArt.silhouette(pose).end.y == 45, "Wake frame %d is registered" % index)
 	# expression portraits (#296, D-47): 96x96 detail tier
 	for id in ["awakened", "julian", "alice"]:
 		_portrait(id, 6, "%s: steady, strained, afraid, dying, surprised, doubtful" % id)
@@ -35,11 +46,6 @@ func _run() -> void:
 		for failure in failures:
 			push_error("characters_test: FAIL " + failure)
 		quit(1)
-
-
-func _sheet(file: String, size: Vector2, what: String) -> void:
-	var texture: Texture2D = load(ART + file)
-	_check(texture != null and texture.get_size() == size, what)
 
 
 func _portrait(id: String, frames: int, what: String) -> void:

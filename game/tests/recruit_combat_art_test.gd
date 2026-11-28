@@ -39,9 +39,11 @@ func _run() -> void:
 	var checked := 0
 	for kit: Dictionary in content["classes"]:
 		var role: String = kit["id"].get_slice(":", 1)
-		for variant in [1, 2]:
-			var identity := "%s_r%d" % [role.replace("barber_surgeon", "barber"), variant]
-			var id := "9:%s_%d" % [kit["id"], variant + 4]
+		var variants := [1, 2] if role == "knight" else [0, 1, 2]
+		for variant: int in variants:
+			var base := role.replace("barber_surgeon", "barber")
+			var identity := base if variant == 0 else "%s_r%d" % [base, variant]
+			var id := "9:%s_%d" % [kit["id"], 2 if variant == 0 else variant + 4]
 			var view := {"type": "combat", "frame": "normal", "round": 1, "active_actor_id": id, "light": 76,
 				"turn_order": [id, ALLY, ENEMY], "intents": [], "combatants": [
 					_fighter(id, "party", 1), _fighter(ALLY, "party", 4), _fighter(ENEMY, "enemy", 1),
@@ -88,7 +90,7 @@ func _run() -> void:
 					await _check_closeup(queue, feedback, event, clip, output)
 				played += 1
 			await _defeat(queue, actor, id)
-	_check(checked == 10 and played == 62, "Covered ten variants and all 62 class ability clips")
+	_check(checked == 14 and played == 87, "Covered four base classes and ten hires across 87 class ability clips")
 	print("Godot recruit combat: ", "PASS" if _failures == 0 else "FAIL")
 	CantoAudio.for_tree(self).request_quit(0 if _failures == 0 else 1)
 

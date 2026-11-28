@@ -62,9 +62,9 @@ def shift_weight(frame, lean, compress, offset=0):
     return padded.transform((CELL, CELL), Image.Transform.AFFINE, (1, shear, -shear * FLOOR, 0, 1, 0), NEAREST)
 
 
-def resource(unit, clips, count):
-    path = (OUTPUT / f'{unit}.png').relative_to(ROOT / 'game').as_posix()
-    normal = (OUTPUT / f'{unit}-normal.png').relative_to(ROOT / 'game').as_posix()
+def resource(unit, clips, count, output=OUTPUT):
+    path = (output / f'{unit}.png').relative_to(ROOT / 'game').as_posix()
+    normal = (output / f'{unit}-normal.png').relative_to(ROOT / 'game').as_posix()
     lines = [f'[gd_resource type="SpriteFrames" load_steps={count + 4} format=3]', '',
              f'[ext_resource type="Texture2D" path="res://{path}" id="1"]',
              f'[ext_resource type="Texture2D" path="res://{normal}" id="2"]', '',
@@ -80,7 +80,7 @@ def resource(unit, clips, count):
                   for index, ms in zip(indices, timing, strict=True)]
         loop = str(clip == 'idle').lower()
         animations.append('{"frames": [' + ', '.join(frames) + f'], "loop": {loop}, "name": &"{clip}", "speed": 10.0' + '}')
-    return '\n'.join(lines + ['', '[resource]', 'metadata/canto_recruit_combat = true',
+    return '\n'.join(lines + ['', '[resource]', 'metadata/canto_skill_keys = true',
                               'animations = [', ',\n'.join(animations), ']', ''])
 
 

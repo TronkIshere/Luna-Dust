@@ -407,6 +407,10 @@ Captures: `godot --path game --script res://tests/capture_frontend.gd -- <dir>` 
 
 ## 11. Characters (#293, spec §5.1)
 
+The Phase 6.5 runtime roster is covered by the [character silhouette comparison](planning/phases/evidence/P65_ART03_CHARACTERS_SILHOUETTES.png). The base classes and recruits use directional 64×64 map frames and 256×256 combat frames. The Awakened's 32×48 wake sheet plays at T01 before the first dialogue. Each story NPC has its registered map resource. [Base-class captures](planning/phases/evidence/P65_ART03_BASE_GAMEPLAY.png) · [Source records](../art/pixellab/characters/base_characters.json).
+
+The layout and checklist below record the Phase 6 delivery. The original exported sheets are preserved in Git history. `capture_characters.gd` now reads the authored Phase 6.5 resources.
+
 Source: `art/src/characters/characters.px.js`. One spec per character (colours, headgear, kit, build) drives both views, so the exploration sprite and the combat rig share the identity card (CANTO_I_PLAN §5; Lore XIII-H §4). Built and checked by `python tools/art/build.py`. Game path: `game/assets/art/characters/`.
 
 ### 11.1 Layout

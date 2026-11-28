@@ -331,18 +331,18 @@ func _build_area(size: Vector2) -> void:
 
 func _avatar(account: String, labelled: bool) -> AnimatedSprite2D:
 	var avatar := AnimatedSprite2D.new()
-	avatar.sprite_frames = PlaceholderArt.character_map_frames(AVATARS[int(account) % AVATARS.size()])
+	avatar.sprite_frames = CharacterArt.frames(AVATARS[posmod(int(account), AVATARS.size())], false)
 	avatar.centered = true
-	avatar.offset = Vector2(0, -avatar.sprite_frames.get_frame_texture(&"idle", 0).get_size().y / 2.0) if avatar.sprite_frames else Vector2.ZERO
+	CharacterArt.place_map(avatar)
 	avatar.z_index = 1
 	avatar.set_meta("account", account)
 	if labelled:
 		var tag := _text(_name(account))
-		tag.position = avatar.offset * 2.0 - Vector2(24, 14)
+		tag.position = Vector2(-24, -49) / avatar.scale.x
+		tag.scale = Vector2.ONE / avatar.scale.x
 		tag.add_theme_font_size_override("font_size", 8)
 		avatar.add_child(tag)
-	if avatar.sprite_frames:
-		avatar.play(&"idle")
+	avatar.animation = &"walk_S"
 	return avatar
 
 
@@ -350,10 +350,10 @@ func _animate(avatar: AnimatedSprite2D, motion: Vector2) -> void:
 	if avatar.sprite_frames == null:
 		return
 	if motion.length() < 0.5:
-		avatar.play(&"idle")
+		avatar.pause()
+		avatar.set_frame_and_progress(0, 0.0)
 		return
-	var facing := ("right" if motion.x > 0.0 else "left") if absf(motion.x) > absf(motion.y) else ("down" if motion.y > 0.0 else "up")
-	avatar.play(StringName("walk_" + facing))
+	avatar.play(CharacterArt.walk_clip(motion, avatar.sprite_frames))
 
 
 func _name(account: Variant) -> String:

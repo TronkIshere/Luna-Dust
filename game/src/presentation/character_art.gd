@@ -6,6 +6,8 @@ const KNIGHT_MAP := preload("res://assets/art/characters/d54/knight/knight_map.t
 const KNIGHT_COMBAT := preload("res://assets/art/characters/d54/knight/knight_combat.tres")
 const AWAKENED_MAP := preload("res://assets/art/characters/d54/awakened/awakened_map.tres")
 const AWAKENED_COMBAT := preload("res://assets/art/characters/d54/awakened/awakened_combat.tres")
+const AWAKENED_WAKE := preload("res://assets/art/characters/base/awakened_wake.tres")
+const BASE_CLASSES := ["rogue", "barber", "dustreader", "priestess"]
 const GUEST_COMBAT := {
 	"julian": preload("res://assets/art/phase65/canto_guests/julian.tres"),
 	"alice": preload("res://assets/art/phase65/canto_guests/alice.tres"),
@@ -53,9 +55,10 @@ static func frames(unit_id: String, combat: bool) -> SpriteFrames:
 		var guest: SpriteFrames = GUEST_COMBAT.get(base)
 		if guest != null:
 			return guest
-	var id := unit_id.trim_prefix("canto1:")
-	var role := id.get_slice("_", 0) if id.get_slice("_", 1).is_valid_int() and id.get_slice_count("_") == 2 else id
-	match role:
+	if base in BASE_CLASSES:
+		var view := "combat" if combat else "walk"
+		return load("res://assets/art/characters/base/%s/%s.tres" % [view, base])
+	match base:
 		"knight": return KNIGHT_COMBAT if combat else KNIGHT_MAP
 		"awakened": return AWAKENED_COMBAT if combat else AWAKENED_MAP
 	return null
@@ -152,6 +155,12 @@ static func silhouette_extent(texture: Texture2D) -> float:
 	return maxf(size.x, size.y)
 
 
+static func place_map(sprite: AnimatedSprite2D) -> void:
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	sprite.scale = Vector2.ONE * MAP_SCALE
+	sprite.offset = Vector2(0, -26)
+
+
 static func map_extent() -> float:
 	return silhouette_extent(KNIGHT_MAP.get_frame_texture(&"walk_S", 0)) * MAP_SCALE
 
@@ -171,7 +180,7 @@ static func _uses_six_keys(sprite: AnimatedSprite2D) -> bool:
 	if sprite == null or sprite.sprite_frames == null:
 		return false
 	var art := sprite.sprite_frames
-	return art.has_meta(&"canto_recruit_combat") or art in GUEST_COMBAT.values()
+	return art.has_meta(&"canto_skill_keys") or art in GUEST_COMBAT.values()
 
 
 static func contact_frame(sprite: AnimatedSprite2D, clip: StringName) -> int:

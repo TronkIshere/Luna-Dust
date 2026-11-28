@@ -81,6 +81,8 @@ func check_approved_walks(room: ExplorationRoom) -> void:
 		"walk_N": ["walk_up"], "walk_NE": ["walk_right", "walk_up"],
 	}
 	var walkers: Array[String] = ["knight_1", "canto1:awakened"]
+	for role: String in CharacterArt.BASE_CLASSES:
+		walkers.append(role + "_1")
 	for role: String in CharacterArt.RECRUIT_CLASSES:
 		walkers.append(role + "_5")
 		walkers.append(role + "_6")

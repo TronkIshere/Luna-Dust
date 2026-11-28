@@ -214,7 +214,13 @@ func _present_trigger(trigger: Dictionary) -> void:
 	for action: Dictionary in trigger["actions"]:
 		match action["do"]:
 			"scene":
+				var opening_wake: bool = action["scene"] == "canto1:prologue_wake"
+				if opening_wake:
+					await _play_wake()
 				await _dialogue(action["scene"])
+				if opening_wake:
+					avatar.sprite_frames = CharacterArt.AWAKENED_MAP
+					_pose_avatar(true)
 			"dialogue":
 				await _dialogue(action["dialogue"])
 				var next := _event("dialogue_end", action["dialogue"])
@@ -228,6 +234,14 @@ func _present_trigger(trigger: Dictionary) -> void:
 				elif action["ui"] == "pack":
 					await _dialogue("canto1:prologue_gear")
 	_update_story_map()
+
+
+func _play_wake() -> void:
+	avatar.sprite_frames = CharacterArt.AWAKENED_WAKE
+	var last := avatar.sprite_frames.get_frame_texture(&"wake", 5)
+	CharacterArt.place_sprite(avatar, last, CharacterArt.map_extent(), 0.0)
+	avatar.play(&"wake")
+	await avatar.animation_finished
 
 
 func _grant(items: Array) -> void:

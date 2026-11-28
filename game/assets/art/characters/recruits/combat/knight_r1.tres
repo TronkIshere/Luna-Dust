@@ -218,7 +218,7 @@ region = Rect2(1280, 1536, 256, 256)
 filter_clip = true
 
 [resource]
-metadata/canto_recruit_combat = true
+metadata/canto_skill_keys = true
 animations = [
 {"frames": [{"duration": 10.0, "texture": SubResource("Frame_00")}], "loop": true, "name": &"idle", "speed": 10.0},
 {"frames": [{"duration": 1.8, "texture": SubResource("Frame_01")}, {"duration": 2.2, "texture": SubResource("Frame_00")}], "loop": false, "name": &"guard", "speed": 10.0},

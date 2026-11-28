@@ -44,6 +44,7 @@ func _run() -> void:
 	_check_mmo_footprints()
 	_check_story(story)
 	_check_review_slice()
+	await _check_wake_scene()
 	await _check_dialogue_portraits(story)
 	var scene := (load("res://scenes/sanctuary.tscn") as PackedScene).instantiate() as CantoMap
 	root.add_child(scene)
@@ -51,6 +52,39 @@ func _run() -> void:
 		"the Sanctuary scene loads the Z4 map with its named anchors (#307 walks here)")
 	print("Godot canto maps: ", "PASS" if failures == 0 else "FAIL")
 	quit(0 if failures == 0 else 1)
+
+
+func _check_wake_scene() -> void:
+	var launch := LaunchOptions.extra
+	LaunchOptions.extra = launch + PackedStringArray(["--canto-campaign"])
+	var campaign: Node2D = (load("res://scenes/canto_campaign.tscn") as PackedScene).instantiate()
+	root.add_child(campaign)
+	LaunchOptions.extra = launch
+	var avatar: AnimatedSprite2D = campaign.avatar
+	var original := avatar.position
+	var seen := []
+	avatar.frame_changed.connect(func() -> void:
+		if avatar.animation == &"wake" and avatar.frame not in seen:
+			seen.append(avatar.frame))
+	await process_frame
+	if seen.is_empty() and avatar.animation == &"wake" and avatar.frame == 0:
+		seen.append(0)
+	check(campaign.story_busy and avatar.sprite_frames == CharacterArt.AWAKENED_WAKE, "T01 plays the authored wake clip in Z0")
+	Input.action_press("walk_right")
+	await physics_frame
+	await process_frame
+	Input.action_release("walk_right")
+	check(avatar.position == original and not avatar.has_node("GroundCaster"), "Wake keeps the Awakened in place without a shadow")
+	await create_timer(1.3).timeout
+	check(seen == [0, 1, 2, 3, 4, 5] and campaign.message_panel.visible, "The six wake poses finish before the opening dialogue")
+	for i in 16:
+		if not campaign.story_busy:
+			break
+		campaign.story_next.emit()
+		await process_frame
+	check(not campaign.story_busy and avatar.sprite_frames == CharacterArt.AWAKENED_MAP and avatar.animation == &"walk_S",
+		"Opening dialogue restores the approved walk and gives movement back")
+	campaign.queue_free()
 
 
 func _check_dialogue_portraits(story: Dictionary) -> void:
