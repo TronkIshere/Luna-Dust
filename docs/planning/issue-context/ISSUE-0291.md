@@ -193,7 +193,7 @@ Synchronised from the GitHub issue:
 - **Status:** IN PROGRESS
 - **Started:** 2026-11-27
 - **Branch:** `feature/291-p6-ld-02` from master 8a50a87bf6ee88adb71aaf9cb7a7889ed20411cd, carrying the contributor's `codex/canto-i-world-design` work
-- **PR:** Awaiting publication of the existing world-design integration package. [Coordination and evidence](https://github.com/TronkIshere/Luna-Dust/issues/291#issuecomment-7231100901).
+- **PR:** [#375](https://github.com/TronkIshere/Luna-Dust/pull/375), draft. [Coordination and evidence](https://github.com/TronkIshere/Luna-Dust/issues/291#issuecomment-7231100901).
 - **Last verified commit:** `8c046c7d7ec67540dbf53639a82fb9c2fd8bb6e5` for V4 generation. Hosted testing used its detached combination with #354 at `69451a682982cafad17b90288a4d5d974274a4f5`.
 - **Merged commit:** —
 - **Work completed:** Reused the contributor's V4 generator for hosted routes. Both clients use the existing Sanctuary roster. Four solo and four hosted two-client boss objectives reached full extraction on the combined package.
@@ -202,10 +202,10 @@ Synchronised from the GitHub issue:
 - **AC status:** AC1 and AC3 have successful focused machine evidence. Mandatory repository validation remains pending on the publication revision. AC2 has the event and capture walkthrough below. The technical walkthrough is recorded as engineering evidence. AC4 awaits explicit approval from the named role. P6 §11.3 batches general creative sign-off at #116.
 - **Final interfaces and contracts:** Hosted Canto routes use the existing V4 versioned generator and settlement flow. The selected route is part of the authenticated forming-party projection and is consumed by the existing roster.
 - **Known limitations / remaining work:** The checklist verifies the four authored landmark cues and boss routes. Its captures document the contributor package. General art and text creative review is handled at the applicable phase gate under P6 §11.3.
-- **Blockers:** Publish the jointly coordinated package and link the explicit Owner walkthrough evidence for AC4.
+- **Blockers:** Link the explicit Owner walkthrough approval for AC4. Exact-head validation and the shared projection review are pending.
 - **Decisions made during execution:** On 2026-11-28 ICT the delegated Owner directed completion of the contributor's existing package and assigned the technical walkthrough. Reuse authored layouts, solo traces, hosted receipts and PostgreSQL logs. Keep P6.5 assets and lighting outside this change.
 - **Downstream implications:** #113 consumes the accepted V4 routes and does not start until #110 and #291 are accepted.
-- **Next exact action:** Reconcile the contributor PR with current master and the tested adapters. Validate the published revision and link the walkthrough evidence before acceptance.
+- **Next exact action:** Validate #375 on current master and link the required walkthrough approval before acceptance.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0103.md, ISSUE-0104.md, ISSUE-0288.md; the documents in §C
 
 ### Set-piece self-check
