@@ -136,6 +136,8 @@ Project Owner decision, 2026-11-21, registered as C-14 in [OPEN_QUESTIONS_AND_DE
 
 **Where other documents say "approved".** The Definition of Done item "Reviewed and approved by at least one person other than the author" appears in issue bodies, in context documents' §L, and in the issue templates and CONTRIBUTING.md. That item, and any other requirement for an approving or non-author review, means review under this section: an approving review by a non-author, a solo-review exception that meets every point above, or, during P0 closure, an AI-assisted review under the temporary arrangement.
 
+**Temporary arrangement for the approved P7 engineering run** ([delegated Owner amendment](https://github.com/TronkIshere/Luna-Dust/issues/118#issuecomment-7235656651)). The arrangement covers #382 and PRs limited to #118, #119, #120 and private #125. Post an `AI-assisted review (P7)` comment for the exact final head, with the live dependencies, scope check, evidence for each applicable AC, findings, full local validation and §6.3 checklist. This serves as the recorded review and the amendment serves as conditional merge authorization. It does not represent an independent GitHub approval or personal Owner review. Squash-merge only after every applicable gate passes. Re-review and revalidate when the head changes. Run full validation on master and record the merge SHA and handoff. Established economy sign-off, unresolved critical/high risk disposition, shared-contract approvals, G2 and public-release authority remain governed by their existing requirements. This arrangement expires with the approved P7 run.
+
 ### 5.2 Validation (local-first)
 
 Project Owner decision, 2026-11-21 ([#5](https://github.com/TronkIshere/Luna-Dust/issues/5) `P0-ENV-03`): validation is **local-first**. Hosted GitHub Actions CI is deferred and not in use. `.github/workflows/ci.yml` is kept for manual runs only (`workflow_dispatch`). It is not part of the review or merge rules, and a hosted run is never claimed as evidence unless one has actually completed.
@@ -172,7 +174,7 @@ Project Owner decision, 2026-11-21 ([#5](https://github.com/TronkIshere/Luna-Dus
 - Until [#1](https://github.com/TronkIshere/Luna-Dust/issues/1) `P0-DEC-01` records the team and its reviewer roles, only the **repository owner** merges PRs.
 - Afterwards, merges are done by the roles #1 authorizes, recorded in CONTRIBUTING.md (#3).
 - A PR author never merges their own PR without an approving review by someone else, except under a documented solo-review exception (§5.1) plus the owner's explicit merge authorization.
-- Claude sessions open PRs but **do not merge** unless the owner explicitly authorizes that specific merge, or the P0-closure arrangement (§5.1) applies.
+- Claude sessions open PRs but **do not merge** unless the owner explicitly authorizes that specific merge, or an explicit temporary arrangement in §5.1 applies.
 
 ### 6.2 Strategy
 
@@ -187,8 +189,8 @@ The merger ticks this list in a PR comment before merging:
 - [ ] The PR targets `master` (or the integration base named in the integration issue).
 - [ ] The linked issue was Ready at branch time: its prerequisites were closed (see §M "Last verified commit").
 - [ ] Local validation (§5.2) passed on the PR's latest commit, with the output linked (Godot BLOCKED only under the §5.2 deferral). Hosted CI is not in use and is never reported as green.
-- [ ] Review under §5.1: ≥ 1 approving review by a non-author, **or** a linked solo-review exception comment (§5.1) stating why no independent qualified reviewer was available, **or**, during P0 closure, a linked AI-assisted review (§5.1).
-- [ ] The owner explicitly authorized this specific merge (§6.1), or the P0-closure arrangement (§5.1) applies.
+- [ ] Review under §5.1: ≥ 1 approving review by a non-author, **or** a linked solo-review exception comment (§5.1) stating why no independent qualified reviewer was available, **or**, under an applicable temporary arrangement, a linked AI-assisted review (§5.1).
+- [ ] The owner explicitly authorized this specific merge (§6.1), or an explicit temporary arrangement in §5.1 applies.
 - [ ] Every AC has an evidence link. No unverified AC is checked.
 - [ ] Contract changes have an approved change note, and the consumers' contract tests are green.
 - [ ] Context document §M is updated, and `python scripts/planning/issue_context.py check --issue <N>` passes.
