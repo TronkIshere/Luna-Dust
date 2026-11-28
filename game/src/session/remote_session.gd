@@ -14,11 +14,29 @@ var timeout_seconds := 5.0
 var _access := ""
 var _refresh := ""
 var _busy := false
+var _pack_header := ""
 
 
 func _init(url: String, path: String) -> void:
 	base_url = url.trim_suffix("/")
 	command_path = path
+	_pack_header = installed_pack_header(OS.get_executable_path().get_base_dir())
+
+
+static func installed_pack_header(package_dir: String) -> String:
+	var root := package_dir.path_join("content")
+	var manifests := PackedStringArray([root.path_join("manifest.json")])
+	var cantos := root.path_join("cantos")
+	for directory: String in DirAccess.get_directories_at(cantos):
+		manifests.append(cantos.path_join(directory).path_join("manifest.json"))
+	var versions := PackedStringArray()
+	for path: String in manifests:
+		if not FileAccess.file_exists(path):
+			continue
+		var manifest: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+		if manifest is Dictionary and manifest.get("pack") is String and manifest.get("version") is float:
+			versions.append("%s=%d" % [manifest["pack"], int(manifest["version"])])
+	return "" if versions.is_empty() else "X-Content-Packs: " + ",".join(versions)
 
 
 func is_logged_in() -> bool:
@@ -100,6 +118,8 @@ func _request(method: int, path: String, body: Variant, key: String, extra_heade
 	if not key.is_empty():
 		headers.append("Authorization: Bearer " + _access)
 		headers.append("Idempotency-Key: " + key)
+		if not _pack_header.is_empty() and not extra_header.begins_with("X-Content-Packs:"):
+			headers.append(_pack_header)
 	if not extra_header.is_empty():
 		headers.append(extra_header)
 	var http := HTTPRequest.new()

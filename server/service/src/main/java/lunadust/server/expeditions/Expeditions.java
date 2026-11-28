@@ -168,6 +168,12 @@ public class Expeditions {
         }
     }
 
+    /** A Canto route, while its pack is active, requires a manifest declaration. */
+    public void requireCantoClient(String installed) {
+        boolean missing = installed == null || installed.isBlank();
+        requireClient(missing && cantos.active().containsKey("canto1") ? "canto1=0" : installed);
+    }
+
     /** Every active pack and its version: core (always on) plus the Canto packs an admin switched on. */
     public Map<String, Integer> activePacks() {
         Map<String, Integer> active = new java.util.TreeMap<>(cantos.active());
