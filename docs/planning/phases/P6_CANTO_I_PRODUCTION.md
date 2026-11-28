@@ -142,6 +142,8 @@ Canon Bible in the repository · Canto I planning page · Canto I content pack (
 
 [#116](https://github.com/TronkIshere/Luna-Dust/issues/116) `P6-GATE-01` accepted with the owner's creative sign-off, the content inventory, IP-4b evidence and the playthrough report.
 
+**2026-11-28 ICT gate check.** [Content inventory and exit evidence](evidence/P6_GATE_CONTENT_REVIEW.md) record the verified inventory, IP-4b and eight completed machine runs. The gate awaits batched Owner creative review, creative-lead sign-off and disposition of the measured pacing under §11.
+
 ## 11. Owner delegation for the unattended run (2026-11-26)
 
 The owner asked Claude to run all of P6 end to end without supervision, and ruled in chat on 2026-11-26:

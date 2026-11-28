@@ -158,32 +158,17 @@ Synchronised from the GitHub issue:
 
 ## M. Execution and handoff state
 
-> Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
-
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `docs/116-p6-gate-01`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/5 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #115 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #115 are open. Do not create a branch.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0115.md; the documents in §C
-
-### Upstream change notices
-
-—
+- **Status:** BLOCKED
+- **Started:** 2026-11-28 ICT
+- **Branch:** `docs/116-p6-gate-01`
+- **Work completed:** Checked the inventory against D-37, reviewed the IP-4b record and linked each phase exit criterion. The live milestone query shows #116 as the sole open issue.
+- **Evidence:** [Content inventory, creative-review packet and exit checklist](../phases/evidence/P6_GATE_CONTENT_REVIEW.md). [QA-02 handoff](ISSUE-0115.md#m-execution-and-handoff-state).
+- **AC status:** AC2 and AC4 verified. AC1 and AC3 await actual creative approval. AC5 and AC7 complete at closure. AC6 has linked technical evidence, with review and timing disposition pending.
+- **Impact:** Documentation only. Human first-time playtesting remains owed at #306 before G2 under P6 §11. P6 remains IN PROGRESS.
+- **Next exact action:** Record the Owner's batched creative review of audio, narrative and text, creative-lead approval, and disposition of the measured pacing. Update the gate documents with attributed evidence, run mandatory validation and authorized review, then squash, verify master and close #116 and milestone #7.
 
 ### Session log
 
 | Date | Session summary |
-|---|---|
-| — | — |
+| --- | --- |
+| 2026-11-28 | Inventory, IP-4b, playthrough evidence and the live milestone reconciled. Creative review packet ready. |
