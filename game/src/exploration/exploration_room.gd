@@ -266,8 +266,8 @@ func _entry_position(room: Dictionary) -> Vector2:
 
 func _build_seeded_room(room: Dictionary, template: String) -> void:
 	_tidal_pool = TERRAIN.new()
-	var style := "tide" if room["tide"] else "ruin"
-	_tidal_pool.build_tidal_pool(room["pavement"], _doors, TILE, style, room["phase"])
+	var kit := "tidecaves" if room["tide"] else "ruins"
+	_tidal_pool.build_tidal_pool(room["pavement"], _doors, TILE, kit, room["phase"])
 	_tidal_pool.name = "SeededRoom"
 	_tidal_pool.z_index = -1
 	add_child(_tidal_pool)

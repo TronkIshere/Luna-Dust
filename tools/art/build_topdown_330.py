@@ -254,7 +254,7 @@ def combat_contacts(check):
     metadata = (json.dumps(record, indent=2) + "\n").encode("utf-8")
     for file, data in ((path, payload), (recipe, metadata)):
         if check:
-            if not file.is_file() or file.read_bytes() != data:
+            if not file.is_file() or file.read_bytes().replace(b"\r\n", b"\n") != data:
                 raise SystemExit(f"Out of date: {file.relative_to(ROOT)}")
         else:
             file.write_bytes(data)

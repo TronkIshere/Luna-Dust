@@ -145,18 +145,20 @@ func _build_road(rows: Array, tile_px: int, paving: Array, stone: Texture2D, pat
 
 ## Assembles the Golden Tidecaves chamber from the actual projected walk grid.
 ## Runs share UVs across rows; a socket only opens when the authority supplies it.
-func build_tidal_pool(rows: Array, doors: Dictionary, tile_px: int, style := "", phase := Vector2i.ZERO) -> bool:
+func build_tidal_pool(rows: Array, doors: Dictionary, tile_px: int, kit := "", phase := Vector2i.ZERO) -> bool:
 	var width: int = rows[0].length()
 	var extent := Vector2(width, rows.size()) * tile_px
 	var materials := {
-		"stone": texture_for("world_ruins_wall" if style == "ruin" else ("world_tidecaves_wall" if style == "tide" else "cliff_face")),
-		"cap": texture_for("basalt" if style != "ruin" else "masonry"),
+		"stone": texture_for("cliff_face"),
+		"cap": texture_for("masonry" if kit == "ruins" else "basalt"),
 		"pool": texture_for("wash"), "water": texture_for("deep_water"),
 		"threshold": texture_for("footpath"),
-		"floor": texture_for("world_ruins_floor" if style == "ruin" else ("world_tidecaves_floor" if style == "tide" else "damp_rock")),
-		"trim": texture_for("world_ruins_path" if style == "ruin" else ("world_tidecaves_path" if style == "tide" else "footpath")),
 	}
-	var seeded := not style.is_empty()
+	var seeded := not kit.is_empty()
+	if seeded:
+		materials["stone"] = texture_for("world_" + kit + "_wall")
+		materials["floor"] = texture_for("world_" + kit + "_floor")
+		materials["trim"] = texture_for("world_" + kit + "_path")
 	if materials.values().has(null) or not build(extent, {"base": "interior_void" if seeded else "damp_rock"}):
 		return false
 	var sockets := {}
