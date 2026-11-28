@@ -1895,6 +1895,16 @@
    "outline": true,
    "note": "Sanctuary keeper, idle at the post"
   },
+  {"path": "game/assets/art/characters/canto_npcs/corwin.png","batch": "npc_map_keepers","kind": "world_sprite","density": 2,"cell": [64,96],"frames": 2,"max_bbox_jump": 8},
+  {"path": "game/assets/art/characters/canto_npcs/marta.png","batch": "npc_map_keepers","kind": "world_sprite","density": 2,"cell": [64,96],"frames": 2,"max_bbox_jump": 6},
+  {"path": "game/assets/art/characters/canto_npcs/ines.png","batch": "npc_map_keepers","kind": "world_sprite","density": 2,"cell": [64,96],"frames": 2,"max_bbox_jump": 6},
+  {"path": "game/assets/art/characters/canto_npcs/odo.png","batch": "npc_map_keepers","kind": "world_sprite","density": 2,"cell": [64,96],"frames": 2,"max_bbox_jump": 6},
+  {"path": "game/assets/art/characters/canto_npcs/pell.png","batch": "npc_map_keepers","kind": "world_sprite","density": 2,"cell": [64,96],"frames": 2,"max_bbox_jump": 6},
+  {"path": "game/assets/art/characters/canto_npcs/dust_merchant.png","batch": "npc_map_civilians","kind": "world_sprite","density": 2,"cell": [64,96],"frames": 2,"max_bbox_jump": 6},
+  {"path": "game/assets/art/characters/canto_npcs/old_woman.png","batch": "npc_map_civilians","kind": "world_sprite","density": 2,"cell": [64,96],"frames": 2,"max_bbox_jump": 6},
+  {"path": "game/assets/art/characters/canto_npcs/child.png","batch": "npc_map_civilians","kind": "world_sprite","density": 2,"cell": [64,96],"frames": 2,"max_bbox_jump": 6},
+  {"path": "game/assets/art/characters/canto_npcs/julian.png","batch": "npc_map_guests","kind": "world_sprite","density": 2,"cell": [64,96],"frames": 2,"max_bbox_jump": 6},
+  {"path": "game/assets/art/characters/canto_npcs/alice.png","batch": "npc_map_guests","kind": "world_sprite","density": 2,"cell": [64,96],"frames": 2,"max_bbox_jump": 6},
   {
    "path": "game/assets/art/characters/awakened_wake.png", "batch": "sheet_awakened", "placeholder": true,
    "json": "game/assets/art/characters/awakened_wake.json",

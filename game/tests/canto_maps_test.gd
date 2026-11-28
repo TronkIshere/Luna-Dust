@@ -40,6 +40,7 @@ func _run() -> void:
 	_check_alternatives(legend)
 	_check_links()
 	_check_sanctuary()
+	await _check_npc_art()
 	_check_mmo_footprints()
 	_check_story(story)
 	_check_review_slice()
@@ -240,6 +241,46 @@ func _check_sanctuary() -> void:
 	var cold := fire.texture
 	hall.apply_flags({"FLAG_FIRE_LIT": true})
 	check(fire.texture != cold, "the hall fireplace changes state when FLAG_FIRE_LIT is set")
+
+
+func _check_npc_art() -> void:
+	var groups := {
+		"z1a_ruin_court": ["julian", "alice"],
+		"z3_hill_foot": ["dust_merchant"],
+		"z4_poor_quarter": ["marta", "ines", "odo", "pell", "corwin", "old_woman", "child"],
+	}
+	var watched: Dictionary = {}
+	for zone: String in groups:
+		var map: CantoMap = maps["canto1:" + zone]
+		for id: String in groups[zone]:
+			var npc := map._landmarks.get_node_or_null(id) as AnimatedSprite2D
+			check(npc != null, "%s instantiates named NPC %s" % [zone, id])
+			if npc == null:
+				continue
+			var frames := npc.sprite_frames
+			check(npc.animation == &"idle" and npc.is_playing() and npc.scale == Vector2(0.5, 0.5)
+				and frames.get_frame_count(&"idle") == 2 and frames.get_animation_loop(&"idle"),
+				"%s runs its own registered two-pose loop at world scale" % id)
+			if frames.get_frame_count(&"idle") != 2:
+				continue
+			watched[id] = false
+			npc.frame_changed.connect(func() -> void:
+				if npc.frame == 1:
+					watched[id] = true)
+			for index in range(2):
+				var art := frames.get_frame_texture(&"idle", index) as AtlasTexture
+				var material := art.atlas as CanvasTexture if art != null else null
+				check(material != null and material.normal_texture != null and art.get_size() == Vector2(64, 96)
+					and CharacterArt.silhouette(art).end.y == 92,
+					"%s frame %d keeps its feet and normal map" % [id, index])
+	var town: CantoMap = maps["canto1:z4_poor_quarter"]
+	for id: String in ["corwin", "old_woman", "child"]:
+		var npc := town._landmarks.get_node_or_null(id) as AnimatedSprite2D
+		check(npc != null and npc.position == town.anchor_position(id) and town.can_stand(npc.position),
+			"%s is at the existing reachable story anchor" % id)
+	await create_timer(3.6).timeout
+	for id: String in watched:
+		check(watched[id], "%s advanced to its idle gesture on the live map" % id)
 
 
 func _check_mmo_footprints() -> void:

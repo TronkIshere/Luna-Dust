@@ -680,6 +680,21 @@
    "id": "canto1:quarter_pell",
    "skin": "pell",
    "at": [914, 719]
+  },
+  {
+   "id": "canto1:quarter_corwin",
+   "skin": "corwin",
+   "anchor": "corwin"
+  },
+  {
+   "id": "canto1:quarter_old_woman",
+   "skin": "old_woman",
+   "anchor": "old_woman"
+  },
+  {
+   "id": "canto1:quarter_child",
+   "skin": "child",
+   "anchor": "child"
   }
  ]
 }

@@ -146,6 +146,8 @@ The Phase 6.5 expression update covers the Awakened, Julian, Alice, the five bas
 | Odo | Chandler and supplier | Compact stooped frame, linen with leather work apron. Hold the candle or supply bundle close to the chest. |
 | Pell | Board clerk and contract keeper | Narrow column from cap to wool coat with high shoulders. Use the ledger held at the side and the head-down pose. |
 
+The [map NPC set](planning/phases/evidence/P65_ART03_NPC_GAMEPLAY.gif) brings Julian and Alice to Z1a, the Dust Merchant to Z3, and the five keepers, old woman and child to Sanctuary Z4. Each map sprite has a 64×96 art cell at 2× density, a 16-colour cap, a registered foot line and a separate derived normal texture. The first pose holds for three seconds and the individual gesture for half a second. The child is shorter at the same density. [Source art and parameters](../art/pixellab/characters/npcs.json).
+
 **Enemies and bosses.** Use the 14 individual cards in the [enemy spec](art/specs/enemies.md) joined by `type_id` to the [Canto I bestiary](canon/CANTO_I_PLAN.md#6-enemy-and-boss-visual-cards). They supply per-actor lore, species, materials, map silhouettes, pose lists and phase tells. Approved map and combat colours travel together. Keep the eyes or rim light visible on the darkest backgrounds only as the card calls for. Standard foes and bosses use separate fit rules from section 3.2. Keep each enemy in its own batch.
 
 ## 5. Sprites and animation

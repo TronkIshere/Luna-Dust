@@ -1,0 +1,27 @@
+[gd_resource type="SpriteFrames" load_steps=6 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/characters/canto_npcs/old_woman.png" id="1_diffuse"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/canto_npcs/old_woman-normal.png" id="2_normal"]
+
+[sub_resource type="CanvasTexture" id="LitAtlas"]
+diffuse_texture = ExtResource("1_diffuse")
+normal_texture = ExtResource("2_normal")
+
+[sub_resource type="AtlasTexture" id="Idle"]
+atlas = SubResource("LitAtlas")
+region = Rect2(0, 0, 64, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Gesture"]
+atlas = SubResource("LitAtlas")
+region = Rect2(64, 0, 64, 96)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{"duration": 6.0, "texture": SubResource("Idle")},
+{"duration": 1.0, "texture": SubResource("Gesture")}],
+"loop": true,
+"name": &"idle",
+"speed": 2.0
+}]

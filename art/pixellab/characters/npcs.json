@@ -1,0 +1,213 @@
+{
+  "art_source": "host_image",
+  "model": "Codex built-in ImageGen",
+  "seed": null,
+  "seed_note": "The host does not expose a seed or model version.",
+  "processing": "tools/art/build_npc_art.py",
+  "cell": [
+    64,
+    96
+  ],
+  "world_cell": [
+    32,
+    48
+  ],
+  "foot_line_y": 92,
+  "timing_seconds": [
+    3.0,
+    0.5
+  ],
+  "colors_per_actor": 16,
+  "batches": {
+    "keepers": {
+      "source": {
+        "path": "art/ref/characters/npcs/source/keepers.png",
+        "sha256": "28dadb5704bf96f8467072a2e7e3647bace90503549e4efb5c89a0beff585dc4"
+      },
+      "prompt": "Original Luna Dust gothic medieval pixel game assets for EXPLORATION MAP, not a combat camera. Apply the first reference's crisp clustered pixel rendering, hard charcoal outline, compact stylized proportions, and CLOSE THREE-QUARTER TOP-DOWN CAMERA as on the Knight walk south/southeast frames: higher angle, tops of heads and shoulders visible, foreshortened thighs, both boots read clearly. Match the dark-fantasy game's muted clay, cool charcoal, olive, bone linen and weathered metal. Strong hard neutral material form shading; no exterior rim, glow effects, floor, cast shadows, gradient, scene, text or borders. Transparent background with real alpha. Every figure full body, separate, centered with broad empty margin around its cell and both feet at a common baseline. Equal fixed camera and scale across cells; no visible irises on any human. The second row repeats the EXACT same characters, outfits, orientation and sizes, with only the individual subtle gesture named below. Keep feet planted in both poses. The character reference images after the first are solely visual identity cues.\n\nExactly ten figures in a rectangular 5-column by 2-row sprite atlas, wide landscape. No characters other than these. TOP ROW from left to right neutral standing idle: (1) Corwin, broad-shouldered guild door-warden in charcoal layered wool longcoat over a leather belt, solid spaced feet, weathered cap shadow, two hands forward near waist; no weapon. (2) Marta, wide innkeeper with russet-brown thick wool and pale used apron, one elbow bent out, folded linen in other hand, no tray. (3) Sister Ines, long narrow linen charcoal-gray chapel habit with ash veil low over eyes, subdued stole and clasped fingers, no weapon. (4) Odo, squat chandler leaning weight forward in dark leather apron over worn linen, holding an actual small unlit beeswax candle and bundled supplies to his chest. (5) Pell, narrow black cap and high-shoulder wool coat, head tilted down over small weathered closed ledger held at hip. BOTTOM ROW exactly the same five in same order, only gestures respectively: Corwin extends a palm a little; Marta lowers the linen-holding elbow slightly; Ines slightly lifts her clasped hands; Odo holds candle a little higher with both feet fixed; Pell raises ledger and tips head down just a little. Different builds and silhouette widths, ordinary medieval humans, no extra equipment.",
+      "references": [
+        "art/ref/characters/knight/walk.png",
+        "797f5f6dead66824b1aa107def73c99ead03f32f:art/ref/phase65/review/npc-walk-and-wake.png"
+      ],
+      "outputs": {
+        "corwin": {
+          "target_height": 74,
+          "diffuse": {
+            "path": "game/assets/art/characters/canto_npcs/corwin.png",
+            "sha256": "6609d17e4cc13661b886df331ee6f49e124eef6f286422dfddb88f27b3bd679d"
+          },
+          "normal": {
+            "path": "game/assets/art/characters/canto_npcs/corwin-normal.png",
+            "sha256": "e84b2fb16bf0a7f1e9d175ab227003b478d04c4c43c99fae26edfabdb000b8f8"
+          },
+          "sprite_frames": {
+            "path": "game/assets/art/characters/canto_npcs/corwin.tres",
+            "sha256": "e6b551c389da5a45d390c5ba7b79fd791e4cc8061c0b068b3361cbc2bf611240"
+          }
+        },
+        "marta": {
+          "target_height": 67,
+          "diffuse": {
+            "path": "game/assets/art/characters/canto_npcs/marta.png",
+            "sha256": "0b03a37265756741160e07a34a5fef137d29c47b27ffead7643183df605a6a13"
+          },
+          "normal": {
+            "path": "game/assets/art/characters/canto_npcs/marta-normal.png",
+            "sha256": "e330db11a5d5e7064de72c6d88cebcd36bd398a4cdf76c545ebad5782b47db36"
+          },
+          "sprite_frames": {
+            "path": "game/assets/art/characters/canto_npcs/marta.tres",
+            "sha256": "76220a22bfadaa3772043d90de19bb2868d0d00e1e2c97e112b8819aeb488d3e"
+          }
+        },
+        "ines": {
+          "target_height": 75,
+          "diffuse": {
+            "path": "game/assets/art/characters/canto_npcs/ines.png",
+            "sha256": "f15fb1c512a8c8ce602970624ece471a2b2259bdf406f520ab45911baab7a1ec"
+          },
+          "normal": {
+            "path": "game/assets/art/characters/canto_npcs/ines-normal.png",
+            "sha256": "0b27f363a630599d14e4a401bf9f71fa490c7c822292ab720206e117e4c9669f"
+          },
+          "sprite_frames": {
+            "path": "game/assets/art/characters/canto_npcs/ines.tres",
+            "sha256": "04b4a334b4af22dd12825ab5edc6b974fac667a6f84d7693f6e8e6396158c56e"
+          }
+        },
+        "odo": {
+          "target_height": 64,
+          "diffuse": {
+            "path": "game/assets/art/characters/canto_npcs/odo.png",
+            "sha256": "baaac730f9fc87983fbdddefea94a135e4611dee7dbaee9f2d8216eacd5fc359"
+          },
+          "normal": {
+            "path": "game/assets/art/characters/canto_npcs/odo-normal.png",
+            "sha256": "2cd6f725b0f5277bb8740656f8aaeac68aa81f7d24906305dd219843edfea9e6"
+          },
+          "sprite_frames": {
+            "path": "game/assets/art/characters/canto_npcs/odo.tres",
+            "sha256": "859e2b9121fec11ff0856a0e55342bfa6964b3831730bc0fc2de2968808a89bf"
+          }
+        },
+        "pell": {
+          "target_height": 72,
+          "diffuse": {
+            "path": "game/assets/art/characters/canto_npcs/pell.png",
+            "sha256": "1c5572a45cee4a1472900d263698ebafc5f3bea21bb464093387ee4549efe30b"
+          },
+          "normal": {
+            "path": "game/assets/art/characters/canto_npcs/pell-normal.png",
+            "sha256": "71e3d9ba8f27f039cf6fc6dbef7dc63764ce4bc0972a20313acd4ba071aaaacf"
+          },
+          "sprite_frames": {
+            "path": "game/assets/art/characters/canto_npcs/pell.tres",
+            "sha256": "e936ded828c6e20f936d897c25ad2915225cebd134d4246753b9a5949d412746"
+          }
+        }
+      }
+    },
+    "civilians": {
+      "source": {
+        "path": "art/ref/characters/npcs/source/civilians.png",
+        "sha256": "63d71d4fbedd4559767440a81b54414d2c714a23cce425e168a34955659bbacd"
+      },
+      "prompt": "Original Luna Dust gothic medieval pixel game assets for EXPLORATION MAP, not a combat camera. Apply the first reference's crisp clustered pixel rendering, hard charcoal outline, compact stylized proportions, and CLOSE THREE-QUARTER TOP-DOWN CAMERA as on the Knight walk south/southeast frames: higher angle, tops of heads and shoulders visible, foreshortened thighs, both boots read clearly. Match the dark-fantasy game's muted clay, cool charcoal, olive, bone linen and weathered metal. Strong hard neutral material form shading; no exterior rim, glow effects, floor, cast shadows, gradient, scene, text or borders. Transparent background with real alpha. Every figure full body, separate, centered with broad empty margin around its cell and both feet at a common baseline. Equal fixed camera and scale across cells; no visible irises on any human. The second row repeats the EXACT same characters, outfits, orientation and sizes, with only the individual subtle gesture named below. Keep feet planted in both poses. The character reference images after the first are solely visual identity cues.\n\nExactly six figures in a rectangular 3-column by 2-row landscape sprite atlas. TOP ROW from left to right neutral idle: (1) Dust Merchant as in attached portrait, very distinctive forked floppy brimmed hat with ONE tiny brass lantern fastened to the left brim, dark beard, heavy brown-gray scarf and stooped layered travel coat, stout bookseller with ledger tucked under right arm and a separate simple walking lantern pole in the left hand. Muted lantern material, no cast glow. (2) elderly slender hunched woman, dark wool shawl over worn bone-linen dress, clasped beads in hands in front, one elbow raised, visible separate boots. (3) small child, visibly only roughly 60 percent adult height, medieval wool tunic and worn linen, hood, small simple boots with a little forward lean, no weapons. BOTTOM ROW repeats these exact three and camera, only a subtle idle variation: merchant glances down into his ledger by small head and shoulder shift; the old woman moves bead hand closer to collar; child tilts head and raises a hand a little. Keep each figure's shoes touching the same line as their row peers and no cut off limbs or props.",
+      "references": [
+        "art/ref/characters/knight/walk.png",
+        "art/ref/characters/recruits/source/merchant-expressions.png",
+        "797f5f6dead66824b1aa107def73c99ead03f32f:art/ref/phase65/review/npc-walk-and-wake.png"
+      ],
+      "outputs": {
+        "dust_merchant": {
+          "target_height": 73,
+          "diffuse": {
+            "path": "game/assets/art/characters/canto_npcs/dust_merchant.png",
+            "sha256": "2485a2fa520ddae2734c142f1f576b8b289d05ef2184a308ba8b0f4a828bb398"
+          },
+          "normal": {
+            "path": "game/assets/art/characters/canto_npcs/dust_merchant-normal.png",
+            "sha256": "c63a913fe193d4d90a191c76b4a68a7b09fb5a9350acc52b37d738bdb8086bff"
+          },
+          "sprite_frames": {
+            "path": "game/assets/art/characters/canto_npcs/dust_merchant.tres",
+            "sha256": "0ab1039b61057ce3b7068db18f51936d41b7c3aa79c02916a0d5815c2054fb81"
+          }
+        },
+        "old_woman": {
+          "target_height": 63,
+          "diffuse": {
+            "path": "game/assets/art/characters/canto_npcs/old_woman.png",
+            "sha256": "ff9e036cf51416f3bfef0966da5a1f422307758581b3caefa2c0dea621c0f1f9"
+          },
+          "normal": {
+            "path": "game/assets/art/characters/canto_npcs/old_woman-normal.png",
+            "sha256": "a0524ca34df5ffc7cd3459b4d7ef8a944d60f7ddc73ad74dc1f128c469074a46"
+          },
+          "sprite_frames": {
+            "path": "game/assets/art/characters/canto_npcs/old_woman.tres",
+            "sha256": "076591201ebb4f253111bc0a65f6ff7fc29585170805ef4923dd72617faaf50c"
+          }
+        },
+        "child": {
+          "target_height": 45,
+          "diffuse": {
+            "path": "game/assets/art/characters/canto_npcs/child.png",
+            "sha256": "62b32535bdc1ff05050716978bf2320c2da4f96bb9840dc7efdeac7b9bafb7aa"
+          },
+          "normal": {
+            "path": "game/assets/art/characters/canto_npcs/child-normal.png",
+            "sha256": "35a1c4594fe2e0212d742fdec69f814ccb490ffb9661e7f23cbe813777cd235a"
+          },
+          "sprite_frames": {
+            "path": "game/assets/art/characters/canto_npcs/child.tres",
+            "sha256": "3f21a21cbbf01a5af2d1819dff74cbdd84b8464c59174b187ad76011ac7d94e4"
+          }
+        }
+      }
+    },
+    "guests": {
+      "source": {
+        "path": "art/ref/characters/npcs/source/guests.png",
+        "sha256": "84da82bc769beb9fb787a946ca18799807a55c82a5cc814ad0c47b0e0844b8bf"
+      },
+      "prompt": "Original Luna Dust gothic medieval pixel game assets for EXPLORATION MAP, not a combat camera. Apply the first reference's crisp clustered pixel rendering, hard charcoal outline, compact stylized proportions, and CLOSE THREE-QUARTER TOP-DOWN CAMERA as on the Knight walk south/southeast frames: higher angle, tops of heads and shoulders visible, foreshortened thighs, both boots read clearly. Match the dark-fantasy game's muted clay, cool charcoal, olive, bone linen and weathered metal. Strong hard neutral material form shading; no exterior rim, glow effects, floor, cast shadows, gradient, scene, text or borders. Transparent background with real alpha. Every figure full body, separate, centered with broad empty margin around its cell and both feet at a common baseline. Equal fixed camera and scale across cells; no visible irises on any human. The second row repeats the EXACT same characters, outfits, orientation and sizes, with only the individual subtle gesture named below. Keep feet planted in both poses. The character reference images after the first are solely visual identity cues.\n\nExactly four figures in a 2-column by 2-row evenly spaced sprite atlas. TOP LEFT Julian, compact gritty human mercenary with soot-stained iron plate, heavier left pauldron, round shield in left hand carried low, short visibly broken blade in right hand, head down with dishevelled hair covering eyes, NO full helmet and no heroic flourish. TOP RIGHT Alice, travelling priestess, tied-back short-medium brown hair, uncovered head, downturned eyes hidden by shadow, worn off-white linen, dark stole and frayed hems, her lowered thin rod in right hand, beads clenched in left hand. Distinct from chapel nun, no veil. BOTTOM LEFT exact same Julian, only quick slight movement bracing his shield a little closer to his chest, both boots still planted. BOTTOM RIGHT exact same Alice, only slight shift of bead hand nearer sternum, rod still low, same feet and weight. Keep identical scale and inventory in each row-to-row pair, no magical effects.",
+      "references": [
+        "art/ref/characters/knight/walk.png",
+        "docs/planning/phases/evidence/P65_ART03_PORTRAITS.png"
+      ],
+      "outputs": {
+        "julian": {
+          "target_height": 74,
+          "diffuse": {
+            "path": "game/assets/art/characters/canto_npcs/julian.png",
+            "sha256": "27ff18e7cba9d1c4ffcfa4f873f628f46726f65e85508f708f171b1ac89335ab"
+          },
+          "normal": {
+            "path": "game/assets/art/characters/canto_npcs/julian-normal.png",
+            "sha256": "4a26d797c5fb4a884abc2f63983aaaf2e817e8911d17c1a248368639ad381a81"
+          },
+          "sprite_frames": {
+            "path": "game/assets/art/characters/canto_npcs/julian.tres",
+            "sha256": "84f9c76e441759bf9c71679fd1df6fd75919c2f06dca0f339fd940310f513aaf"
+          }
+        },
+        "alice": {
+          "target_height": 70,
+          "diffuse": {
+            "path": "game/assets/art/characters/canto_npcs/alice.png",
+            "sha256": "c45655c51277b635b3b13d3a0de015e4b71d4380e4601f943fa73df79eb65714"
+          },
+          "normal": {
+            "path": "game/assets/art/characters/canto_npcs/alice-normal.png",
+            "sha256": "95ce03ec53c50cb24b049ddfb75ee216493f66b3478af3fb1dff68f1bc022bc5"
+          },
+          "sprite_frames": {
+            "path": "game/assets/art/characters/canto_npcs/alice.tres",
+            "sha256": "ee4dd0847ea498cbeb6415b97a52c9017e1a1feaa60fa70de3b0f9e75ce8a215"
+          }
+        }
+      }
+    }
+  }
+}
