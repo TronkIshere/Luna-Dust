@@ -78,6 +78,19 @@
                 "$ref": "#/$defs/id"
               }
             },
+            "supplies": {
+              "type": "array",
+              "maxItems": 16,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {"enum": ["ration", "bandage", "lantern_oil", "key", "tool"]},
+                  "quantity": {"type": "integer", "minimum": 1, "maximum": 16}
+                },
+                "required": ["id", "quantity"],
+                "additionalProperties": false
+              }
+            },
             "tier": {
               "enum": [
                 "easy",

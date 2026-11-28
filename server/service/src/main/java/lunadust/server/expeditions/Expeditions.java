@@ -65,9 +65,10 @@ public class Expeditions {
         long tradeTail;
         int version;
 
-        Host(HostedAuthority.Content content, int version, byte[] secret) {
+        Host(HostedAuthority.Content content, int version, byte[] secret, long account) {
             seeds = new Seeds(secret);
             authority = new HostedAuthority(content, seeds::next);
+            authority.bindAccount(account);
             this.version = version;
         }
     }
@@ -360,7 +361,7 @@ public class Expeditions {
             int version = logged.get("pack_version") instanceof Number v ? v.intValue() : 1;
             Object request = logged.containsKey("request") ? logged.get("request") : logged;
             if (rebuilt == null) {
-                rebuilt = new Host(contentFor(version), version, secret(account));
+                rebuilt = new Host(contentFor(version), version, secret(account), account);
             } else if (rebuilt.version != version) {
                 use(rebuilt, version);
             }
@@ -377,7 +378,7 @@ public class Expeditions {
         }
         if (rebuilt == null) {
             int active = activeVersion();
-            rebuilt = new Host(contentFor(active), active, secret(account));
+            rebuilt = new Host(contentFor(active), active, secret(account), account);
         }
         while (!events.isEmpty()) restoreEffect(account, rebuilt, events.removeFirst());
         rebuilt.tradeTail = tradeTail;

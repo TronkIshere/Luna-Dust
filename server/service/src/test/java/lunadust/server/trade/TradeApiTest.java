@@ -52,6 +52,41 @@ class TradeApiTest {
     void client() { api = new ApiClient(port); }
 
     @Test
+    void purchasedProvisionsEmbarkAndUnusedItemsReturnAfterReplay() {
+        Player owner = present();
+        long gold = ledger.open("player:gold:" + owner.id(), "player", owner.account(), "gold");
+        long source = ledger.open("system:test-gold:" + owner.id(), "system", null, "gold");
+        ledger.post("test-gold:" + owner.id(), "test gold", List.of(new Ledger.Leg(source, -100), new Ledger.Leg(gold, 100)));
+        ok(call(owner, "POST", "/sanctuary/provisions/v1", Map.of("item", "bandage", "quantity", 2), key()));
+        String session = "provision-run";
+        var command = Map.of("type", "start_run", "scenario_id", "expedition", "party_ids", List.of("knight_1", "rogue_2"),
+                "supplies", List.of(Map.of("id", "bandage", "quantity", 2)));
+        var start = Map.of("type", "command_request", "request_id", "start", "session_id", session, "versions", VERSIONS,
+                "expected_revision", 0, "idempotency_key", "start", "command", command);
+        var invalidCommand = Map.of("type", "start_run", "scenario_id", "expedition", "party_ids", List.of("knight_1", "rogue_2"),
+                "supplies", List.of(Map.of("id", "bandage", "quantity", 3)));
+        var invalidStart = new HashMap<>(start);
+        invalidStart.put("command", invalidCommand);
+        var rejected = ok(call(owner, "POST", "/expeditions/" + session + "/commands", Map.of("seq", 1, "command", invalidStart), key()));
+        assertEquals("error", read(rejected, "$.type"));
+        assertEquals(2, expeditions.detachedCompany(owner.account(), 1).tradeCompany(owner.account()).inventory().supplies().get("bandage"));
+        var acceptedStart = new HashMap<>(start);
+        acceptedStart.put("request_id", "start-again");
+        acceptedStart.put("idempotency_key", "start-again");
+        var played = ok(call(owner, "POST", "/expeditions/" + session + "/commands", Map.of("seq", 2, "command", acceptedStart), key()));
+        assertEquals("command_result", read(played, "$.type"));
+        assertTrue(played.body().contains("bandage"));
+        expeditions.evict(owner.account());
+        assertEquals(0, expeditions.detachedCompany(owner.account(), 2).tradeCompany(owner.account()).inventory().supplies().getOrDefault("bandage", 0));
+        var retreat = Map.of("type", "command_request", "request_id", "retreat", "session_id", session, "versions", VERSIONS,
+                "expected_revision", 1, "idempotency_key", "retreat", "command", Map.of("type", "desperate_retreat"));
+        var left = ok(call(owner, "POST", "/expeditions/" + session + "/commands", Map.of("seq", 3, "command", retreat), key()));
+        assertEquals("command_result", read(left, "$.type"));
+        expeditions.evict(owner.account());
+        assertEquals(2, expeditions.detachedCompany(owner.account(), 3).tradeCompany(owner.account()).inventory().supplies().get("bandage"));
+    }
+
+    @Test
     void provisionPurchaseChargesGoldOnceAndReplaysInventory() {
         Player owner = present();
         long gold = ledger.open("player:gold:" + owner.id(), "player", owner.account(), "gold");

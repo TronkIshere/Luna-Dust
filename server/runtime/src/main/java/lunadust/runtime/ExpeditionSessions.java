@@ -44,6 +44,7 @@ final class ExpeditionSessions {
     private final Consumer<Map<String, Object>> record;
     private final LocalSettlement settlement;
     private final CantoExpeditions canto;
+    private long account;
     private static final Set<String> HUB = Set.of("recruit", "dismiss", "rest");
     /** Placeholder fear barks (#235). The writing team owns the final voice (GDD §7.2). */
     private static final List<String> FEAR_LINES = List.of("fear_1", "fear_2", "fear_3");
@@ -79,6 +80,11 @@ final class ExpeditionSessions {
     /** True while any expedition has not reached its ending (its content is pinned until then). */
     synchronized boolean hasActiveRun() {
         return sessions.values().stream().anyMatch(run -> run.snapshot == null || run.snapshot.exploration().ending() == null);
+    }
+
+    synchronized void bindAccount(long account) {
+        if (account <= 0) throw new IllegalArgumentException("Invalid account");
+        this.account = account;
     }
 
     synchronized HostedAuthority.TradeCompany tradeCompany(long account) {
@@ -229,9 +235,20 @@ final class ExpeditionSessions {
                 return error(id, "invalid_command", false);
             }
             if (!rules.fits((List<?>) roles)) return error(id, "invalid_command", false);
+            SupplySelection selected = null;
+            if (command.containsKey("supplies")) {
+                if (account == 0 || embarked == null) return error(id, "invalid_command", false);
+                selected = selectSupplies(tradeCompany(account).inventory(), (List<?>) command.get("supplies"));
+                if (selected == null) return error(id, "invalid_command", false);
+            }
             int seed = seeds.getAsInt();
             var route = isCanto ? canto.route(scenario, tier.id(), seed) : null;
-            run = start(session, (List<?>) roles, embarked, seed, pinned, tier, rules, route);
+            run = start(session, (List<?>) roles, embarked, seed, pinned, tier, rules, route,
+                    selected == null ? content.supplies() : selected.items());
+            if (selected != null) {
+                settlement.restoreTrade(selected.inventory(), 0);
+                run.ownedSupplies = true;
+            }
             run.recoveryEnabled = enableRecoveryForNewRuns && embarked != null;
             var opening = new ArrayList<Map<String, Object>>();
             opening.add(Map.of("type", "run_started", "room_id", run.layout.entry()));
@@ -259,6 +276,7 @@ final class ExpeditionSessions {
                 settlement.settle(session, accepted.snapshot().settlement(),
                         run.embarked == null ? null : accepted.snapshot().minds(), run.tier.xp(),
                         run.recoveryEnabled ? FallenGear.deferredIds(accepted.snapshot()) : Set.of());
+                if (run.ownedSupplies) returnSupplies(accepted.snapshot().settlement());
             } catch (IOException unavailable) {
                 return error(id, "temporarily_unavailable", true);
             }
@@ -292,7 +310,8 @@ final class ExpeditionSessions {
         }
         var rules = isCanto ? new RankedSessions(cooperativeCanto.ranked(), wire, seeds, ignored -> {}) : ranked;
         var route = isCanto ? cooperativeCanto.route(scenario, tier.id(), seed) : null;
-        return start(session, roster.stream().map(LocalSettlement.Character::role).toList(), roster, seed, pinned, tier, rules, route);
+        return start(session, roster.stream().map(LocalSettlement.Character::role).toList(), roster, seed, pinned, tier, rules, route,
+                content.supplies());
     }
 
     static Map<String, Object> cooperativeEffect(String session, Run run, Map<String, Object> receipt, Set<String> deferred) {
@@ -303,7 +322,8 @@ final class ExpeditionSessions {
     }
 
     private Run start(String session, List<?> roles, List<LocalSettlement.Character> embarked, int seed,
-                      WorldModifier pinned, ExpeditionContent.Tier tier, RankedSessions rules, CantoExpeditions.Route route) {
+                      WorldModifier pinned, ExpeditionContent.Tier tier, RankedSessions rules, CantoExpeditions.Route route,
+                      List<Exploration.PackItem> supplies) {
         var layout = route == null ? content.generator().generate(seed, true, true) : route.layout();
         var exploration = new Exploration(layout, route == null ? content.features(layout, seed) : route.features());
         var party = embarked == null ? rules.prepare(roles, seed) : rules.prepare(roles,
@@ -315,12 +335,42 @@ final class ExpeditionSessions {
         var members = party.units().stream().map(unit -> new Exploration.Member(unit.id(), unit.stats().maxHp(),
                 unit.hp(), carried.getOrDefault(unit.id(), StressMind.initial(0)).stress(), unit.stats().dexterity(),
                 unit.id().startsWith("rogue_") ? 15 : 0, unit.stats().deathblowResistance(), false)).toList();
-        var started = exploration.start(seed, route == null ? content.light() : route.light(), pinned.decay(), members, content.supplies());
+        var started = exploration.start(seed, route == null ? content.light() : route.light(), pinned.decay(), members, supplies);
         var minds = new TreeMap<String, StressMind.State>();
         members.forEach(member -> minds.put(member.id(), carried.getOrDefault(member.id(), StressMind.initial(0))));
         var consequences = ExpeditionConsequences.embark(session, party.roster());
         return new Run(exploration, layout, pinned, party, embarked, tier, rules, route, new Snapshot(started, null, Map.copyOf(minds), 0,
                 consequences, null));
+    }
+
+    private record SupplySelection(TradeInventory inventory, List<Exploration.PackItem> items) {}
+
+    private static SupplySelection selectSupplies(TradeInventory inventory, List<?> requested) {
+        var remaining = new TreeMap<>(inventory.supplies());
+        var items = new ArrayList<Exploration.PackItem>();
+        var seen = new TreeSet<String>();
+        for (Object value : requested) {
+            var row = (Map<?, ?>) value;
+            String item = (String) row.get("id");
+            int quantity = ((Number) row.get("quantity")).intValue();
+            int available = remaining.getOrDefault(item, 0);
+            if (!seen.add(item) || quantity > available || items.size() + quantity > Exploration.MAX_PACK_SLOTS) return null;
+            if (quantity == available) remaining.remove(item); else remaining.put(item, available - quantity);
+            for (int index = 0; index < quantity; index++) items.add(new Exploration.PackItem(item, Exploration.ItemKind.SUPPLY));
+        }
+        return new SupplySelection(new TradeInventory(inventory.gear(), remaining, inventory.issuedRoster(),
+                inventory.observedSettlements()), List.copyOf(items));
+    }
+
+    private void returnSupplies(Map<String, Object> receipt) {
+        var inventory = tradeCompany(account).inventory();
+        var stock = new TreeMap<>(inventory.supplies());
+        for (Object value : (List<?>) receipt.get("returned_pack")) {
+            var row = (Map<?, ?>) value;
+            if ("supply".equals(row.get("kind"))) stock.merge((String) row.get("id"), 1, Math::addExact);
+        }
+        settlement.restoreTrade(new TradeInventory(inventory.gear(), stock, inventory.issuedRoster(),
+                inventory.observedSettlements()), 0);
     }
 
     /** The Sanctuary projection with each member's answer to every tier and the tier experience (#235). */
@@ -784,6 +834,7 @@ final class ExpeditionSessions {
         Snapshot snapshot;
         long revision;
         boolean recoveryEnabled;
+        boolean ownedSupplies;
 
         Run(Exploration engine, DungeonGenerator.Layout layout, WorldModifier modifier,
             RankedSessions.PreparedParty party, List<LocalSettlement.Character> embarked, ExpeditionContent.Tier tier,

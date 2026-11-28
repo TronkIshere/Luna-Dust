@@ -61,6 +61,8 @@ public final class HostedAuthority {
         return sessions.tradeCompany(account);
     }
 
+    public void bindAccount(long account) { sessions.bindAccount(account); }
+
     public void restoreTrade(TradeInventory inventory, long dustDelta) {
         if (sessions.hasActiveRun()) throw new IllegalStateException("A trade journal entry cannot change a running expedition");
         settlement.restoreTrade(inventory, dustDelta);

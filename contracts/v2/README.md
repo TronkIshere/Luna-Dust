@@ -106,3 +106,7 @@ Additive change. Commands and existing fields are unchanged.
 - **Fleeing.** `unit_died` may carry `source: "fled"`: the enemy left the fight without being killed (the Tidewarden's Maddened Merfolk in its second phase, M-06, D-48). It counts as defeated.
 - **Summoned enemies.** A boss may call an enemy into a free rank (combat IDs such as `foe_canto1:dust_root_s1`). It appears in the next view's `combatants` and acts only after its intent has been shown. There is no new event.
 - **Boss phases.** A boss shows its phase change as an ordinary intent one turn ahead (its tell skill, such as `canto1:root_mother_uproot`); its later intents use the next phase's skills.
+
+## Online expedition provisions
+
+Solo `start_run` commands with `party_ids` may select `supplies` as a list of unique item IDs and quantities. The authority checks ownership and the 16-slot pack before accepting the command. An empty list embarks without provisions. Unused supplies return on extraction or retreat and are lost on a wipe. Historical commands without a selection retain their original starter pack.
