@@ -158,17 +158,22 @@ Synchronised from the GitHub issue:
 
 ## M. Execution and handoff state
 
-- **Status:** BLOCKED
+- **Status:** IN REVIEW
 - **Started:** 2026-11-28 ICT
 - **Branch:** `docs/116-p6-gate-01`
-- **Work completed:** Checked the inventory against D-37, reviewed the IP-4b record and linked each phase exit criterion. The live milestone query shows #116 as the sole open issue.
-- **Evidence:** [Content inventory, creative-review packet and exit checklist](../phases/evidence/P6_GATE_CONTENT_REVIEW.md). [QA-02 handoff](ISSUE-0115.md#m-execution-and-handoff-state).
-- **AC status:** AC2 and AC4 verified. AC1 and AC3 await actual creative approval. AC5 and AC7 complete at closure. AC6 has linked technical evidence, with review and timing disposition pending.
-- **Impact:** Documentation only. Human first-time playtesting remains owed at #306 before G2 under P6 §11. P6 remains IN PROGRESS.
-- **Next exact action:** Record the Owner's batched creative review of audio, narrative and text, creative-lead approval, and disposition of the measured pacing. Update the gate documents with attributed evidence, run mandatory validation and authorized review, then squash, verify master and close #116 and milestone #7.
+- **PR:** [#379](https://github.com/TronkIshere/Luna-Dust/pull/379)
+- **Last verified commit:** Base `4b53245cb82c9546ffcbf6eebb06031696acbb0c`, the verified #115 acceptance and handoff on master.
+- **Merged commit:** —
+- **Work completed:** Verified content against D-37, reviewed IP-4b and fallen-gear recovery, reconciled prologue and chapter pacing, recorded the batched audio and EN/VI narrative disposition, and verified #116 is the sole open P6 milestone issue.
+- **Evidence:** [Content inventory, creative disposition and exit checklist](../phases/evidence/P6_GATE_CONTENT_REVIEW.md). [Closure record](../phases/P6_CANTO_I_PRODUCTION.md#101-closure-record--2026-11-28-ict).
+- **AC status:** AC1–4 and AC6 have linked evidence. AC5 is reflected in the proposed phase status. AC7 completes with the gate and milestone closure.
+- **Decisions:** [Delegated Owner gate disposition](https://github.com/TronkIshere/Luna-Dust/pull/379#issuecomment-7233479413), 2026-11-28 ICT. Existing N04/S05/S20 substitutions, bilingual narrative and content-completeness accepted. Audio sign-off is based on documented delivery and technical mix evidence. The earlier #110 prologue pacing and eight #115 machine measurements stand. D-50 governs P6 art.
+- **Final interfaces and contracts:** Documentation gate. No gameplay, protocol, assets or schema changes.
+- **Downstream implications:** The approximate one-hour human target and first-player evidence remain at #306 before G2. P6 acceptance is the dependency notice to #117, #118, #119, #120, #123 and #306.
+- **Next exact action:** Validate PR #379, record the authorized technical review, squash, validate master, close #116 and milestone #7, and notify downstream.
 
 ### Session log
 
 | Date | Session summary |
-| --- | --- |
-| 2026-11-28 | Inventory, IP-4b, playthrough evidence and the live milestone reconciled. Creative review packet ready. |
+|---|---|
+| 2026-11-28 | Reconciled inventory, IP-4b, playthrough, D-39 recovery and live milestone evidence. Recorded the scoped creative and pacing disposition under delegated Owner authority. |

@@ -140,9 +140,11 @@ Canon Bible in the repository · Canto I planning page · Canto I content pack (
 
 ## 10. Phase closure
 
-[#116](https://github.com/TronkIshere/Luna-Dust/issues/116) `P6-GATE-01` accepted with the owner's creative sign-off, the content inventory, IP-4b evidence and the playthrough report.
+### 10.1 Closure record — 2026-11-28 ICT
 
-**2026-11-28 ICT gate check.** [Content inventory and exit evidence](evidence/P6_GATE_CONTENT_REVIEW.md) record the verified inventory, IP-4b and eight completed machine runs. The gate awaits batched Owner creative review, creative-lead sign-off and disposition of the measured pacing under §11.
+[#116](https://github.com/TronkIshere/Luna-Dust/issues/116) accepts P6 content completeness under the [recorded delegated Owner disposition](https://github.com/TronkIshere/Luna-Dust/pull/379#issuecomment-7233479413). The [gate evidence](evidence/P6_GATE_CONTENT_REVIEW.md) records the inventory, batched audio and EN/VI narrative sign-off, IP-4b pack and live modifier behavior, D-39 recovery and eight completed machine chapter runs.
+
+The five revised T01–T15 prologue measurements accepted in #110 and the chapter cohort median of 807.207 seconds are machine evidence. The approximately one-hour target remains for human first-time playtesting at [#306](https://github.com/TronkIshere/Luna-Dust/issues/306) before G2. D-50 assigns the creative asset review to the P6.5 owner.
 
 ## 11. Owner delegation for the unattended run (2026-11-26)
 
