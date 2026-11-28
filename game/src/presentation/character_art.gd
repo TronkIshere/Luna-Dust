@@ -6,6 +6,11 @@ const KNIGHT_MAP := preload("res://assets/art/characters/d54/knight/knight_map.t
 const KNIGHT_COMBAT := preload("res://assets/art/characters/d54/knight/knight_combat.tres")
 const AWAKENED_MAP := preload("res://assets/art/characters/d54/awakened/awakened_map.tres")
 const AWAKENED_COMBAT := preload("res://assets/art/characters/d54/awakened/awakened_combat.tres")
+const GUEST_COMBAT := {
+	"julian": preload("res://assets/art/phase65/canto_guests/julian.tres"),
+	"alice": preload("res://assets/art/phase65/canto_guests/alice.tres"),
+}
+const GUEST_CONTACT_FRAME := 3
 const MAP_DIRECTIONS := ["E", "SE", "S", "SW", "W", "NW", "N", "NE"]
 const MAP_SCALE := 0.75
 const MAP_BOSS_SCALE := 1.25
@@ -38,6 +43,10 @@ static var _silhouettes: Dictionary = {}
 
 
 static func frames(unit_id: String, combat: bool) -> SpriteFrames:
+	if combat:
+		var guest: SpriteFrames = GUEST_COMBAT.get(_portrait_id(unit_id))
+		if guest != null:
+			return guest
 	var id := unit_id.trim_prefix("canto1:")
 	var role := id.get_slice("_", 0) if id.get_slice("_", 1).is_valid_int() and id.get_slice_count("_") == 2 else id
 	match role:
@@ -100,6 +109,8 @@ static func walk_clip(direction: Vector2, sheet: SpriteFrames = null) -> StringN
 
 
 static func is_combat_art(sprite: AnimatedSprite2D) -> bool:
+	if sprite.sprite_frames in GUEST_COMBAT.values():
+		return true
 	return sprite.sprite_frames in [KNIGHT_COMBAT, AWAKENED_COMBAT]
 
 
@@ -143,7 +154,17 @@ static func rendered_extent(sprite: AnimatedSprite2D) -> float:
 	return silhouette_extent(sprite.sprite_frames.get_frame_texture(&"idle", 0)) * sprite.scale.x
 
 
+static func contact_frame(sprite: AnimatedSprite2D, clip: StringName) -> int:
+	if sprite != null and sprite.sprite_frames in GUEST_COMBAT.values():
+		if sprite.sprite_frames.get_frame_count(clip) == 6:
+			return GUEST_CONTACT_FRAME
+	return 1
+
+
 static func skill_clip(sprite: AnimatedSprite2D, skill_id: String) -> StringName:
+	var id := StringName(skill_id.trim_prefix("canto1:"))
+	if sprite != null and sprite.sprite_frames in GUEST_COMBAT.values() and sprite.sprite_frames.has_animation(id):
+		return id
 	if sprite != null and sprite.sprite_frames != null:
 		var clip: StringName = SKILL_CLIPS.get(skill_id.trim_prefix("canto1:"), &"")
 		if sprite.sprite_frames.has_animation(clip):

@@ -93,17 +93,25 @@ func _show_action(event: Dictionary) -> Tween:
 	var target: AnimatedSprite2D = _units.get(event.get("target_id", ""))
 	var clip := CharacterArt.skill_clip(actor, event.get("skill_id", ""))
 	var clip_length := _clip_seconds(actor, clip)
-	var impact_at := _clip_seconds(actor, clip, 1) if clip != &"attack" else 0.045
+	var contact := CharacterArt.contact_frame(actor, clip) if clip != &"attack" else 1
+	var impact_at := _clip_seconds(actor, clip, contact) if clip != &"attack" else 0.045
 	if _closeups_enabled and _opposed(actor, target):
-		return _show_closeup(event, actor, target, clip, clip_length, impact_at)
+		return _show_closeup(event, actor, target, clip, clip_length, impact_at, contact)
 	_play(actor, clip)
 	var timeline := create_tween()
 	if target == null or int(event.get("hp_delta", 0)) >= 0:
+		if contact == CharacterArt.GUEST_CONTACT_FRAME:
+			timeline.tween_interval(impact_at)
+			timeline.tween_callback(_align_guest_contact.bind(actor, contact))
+			timeline.tween_interval(clip_length - impact_at)
+			return timeline
 		timeline.tween_interval(maxf(0.24, clip_length if clip != &"attack" else 0.0))
 		return timeline
 	if clip == &"attack" and actor != null:
 		actor.pause()
 	timeline.tween_interval(impact_at)
+	if contact == CharacterArt.GUEST_CONTACT_FRAME:
+		timeline.tween_callback(_align_guest_contact.bind(actor, contact))
 	timeline.tween_callback(_impact.bind(actor, target, int(event["hp_delta"]), clip))
 	timeline.tween_method(_float_number, 0.0, 3.0, 0.06)
 	timeline.tween_callback(_reset_flash)
@@ -114,7 +122,7 @@ func _show_action(event: Dictionary) -> Tween:
 ## An attack between the two sides: both fighters appear large at once over a blurred arena.
 ## A party attacker slides right and an enemy attacker slides left, then the target reacts.
 func _show_closeup(event: Dictionary, actor: AnimatedSprite2D, target: AnimatedSprite2D,
-		clip: StringName, clip_length: float, impact_at: float) -> Tween:
+		clip: StringName, clip_length: float, impact_at: float, contact: int) -> Tween:
 	_ensure_closeup()
 	var party_attacks := actor.global_position.x < target.global_position.x
 	var delta := int(event.get("hp_delta", 0))
@@ -131,6 +139,11 @@ func _show_closeup(event: Dictionary, actor: AnimatedSprite2D, target: AnimatedS
 	var actor_from := Vector2(110.0 if party_attacks else 530.0, floor_y)
 	var actor_to := Vector2(250.0 if party_attacks else 390.0, floor_y)
 	var target_at := Vector2(440.0 if party_attacks else 200.0, floor_y)
+	if contact == CharacterArt.GUEST_CONTACT_FRAME:
+		var reach := _closeup_edge(_closeup_actor, clip, contact, party_attacks)
+		var edge := _closeup_edge(_closeup_target, &"idle", 0, not party_attacks)
+		var contact_x := target_at.x + edge - reach + (3.0 if party_attacks else -3.0)
+		actor_to.x = clampf(contact_x, minf(actor_from.x, target_at.x), maxf(actor_from.x, target_at.x))
 	_closeup_actor.position = actor_from
 	_closeup_target.position = target_at
 	_closeup_number.text = tr("ui.feedback.miss") if missed else (str(delta) if delta != 0 else "")
@@ -145,6 +158,9 @@ func _show_closeup(event: Dictionary, actor: AnimatedSprite2D, target: AnimatedS
 	timeline.tween_property(_closeup_actor, "position", actor_to, 0.2).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
 	if impact_at > 0.2:
 		timeline.tween_interval(impact_at - 0.2)
+	if contact == CharacterArt.GUEST_CONTACT_FRAME:
+		timeline.tween_callback(_align_guest_contact.bind(actor, contact))
+		timeline.tween_callback(_align_guest_contact.bind(_closeup_actor, contact))
 	timeline.tween_callback(_closeup_impact.bind(target_at, missed or delta >= 0))
 	if _shake_enabled and not missed and delta < 0:
 		# The frame tips a few degrees away from the attacker to give the blow weight, then settles while it shakes.
@@ -156,6 +172,14 @@ func _show_closeup(event: Dictionary, actor: AnimatedSprite2D, target: AnimatedS
 	timeline.tween_interval(maxf(0.42, clip_length - maxf(0.2, impact_at)) if clip != &"attack" else 0.42)
 	timeline.tween_callback(_closeup.hide)
 	return timeline
+
+
+func _closeup_edge(unit: AnimatedSprite2D, clip: StringName, frame: int, right: bool) -> float:
+	var texture := unit.sprite_frames.get_frame_texture(clip, frame)
+	var bounds := CharacterArt.silhouette(texture)
+	var pixel := bounds.end.x if right != unit.flip_h else bounds.position.x
+	var local_x := (pixel - texture.get_width() * 0.5) * (-1.0 if unit.flip_h else 1.0)
+	return (local_x + unit.offset.x) * unit.scale.x
 
 
 func _closeup_impact(target_at: Vector2, harmless: bool) -> void:
@@ -224,6 +248,11 @@ func _ensure_closeup() -> void:
 	_closeup_number.add_theme_color_override("font_outline_color", Color(0.12, 0.05, 0.05))
 	_closeup_root.add_child(_closeup_number)
 	_closeup.hide()
+
+
+func _align_guest_contact(unit: AnimatedSprite2D, frame: int) -> void:
+	if unit.frame != frame:
+		unit.set_frame_and_progress(frame, 0.0)
 
 
 func _impact(actor: AnimatedSprite2D, target: AnimatedSprite2D, delta: int, clip: StringName) -> void:
