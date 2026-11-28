@@ -214,7 +214,8 @@ func _accept(result: Dictionary) -> bool:
 func _act(path: String, body: Variant = null) -> void:
 	var result := await remote.call_api(HTTPClient.METHOD_POST, path, body)
 	if result.get("status", 0) / 100 != 2:
-		notice.text = tr("ui.shared.refused") % result.get("response", {}).get("code", result.get("transport_error", "invalid_response"))
+		var code: String = result.get("response", {}).get("code", result.get("transport_error", "invalid_response"))
+		notice.text = tr("ui.error.update_required") if code == "update_required" else tr("ui.shared.refused") % code
 	_since_tick = TICK_SECONDS  # refresh on the next frame
 
 

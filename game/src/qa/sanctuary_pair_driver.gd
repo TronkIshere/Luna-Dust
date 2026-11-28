@@ -15,6 +15,7 @@ var _cooperating := false
 var _canto_route := ""
 var _production := false
 var _warning := false
+var _risk_light := -1
 var _hunting := false
 var _sync_dir := ""
 var _elapsed := 0.0
@@ -35,6 +36,7 @@ func run(controller: Node, fixture_path: String) -> void:
 	_canto_route = str(test.get("scenario", ""))
 	_production = test.get("production", false)
 	_warning = test.get("warning", false)
+	_risk_light = int(test["risk_light"]) if test.get("risk_light") != null else -1
 	_hunting = test.get("mode") == "bounty"
 	_sync_dir = str(test.get("sync", ""))
 	var tabs := _town.get_parent() as TabContainer
@@ -260,6 +262,12 @@ func _coop_flow() -> void:
 		if not screen.select_route(_canto_route):
 			_pair_fail("Scheduled V4 route is unavailable from the roster UI")
 			return
+		if _risk_light > 0:
+			var risk := screen.ranks.get_node_or_null("Risk") as Label
+			if risk == null or not risk.is_visible_in_tree() or risk.text != tr("ui.sanctuary.world_modifier") % _risk_light:
+				_pair_fail("The activated Ruins modifier is missing from the displayed risk preview")
+				return
+			print("CANTO PACK RISK ", _risk_light)
 	if not _embark_ids(["knight_1", "rogue_2"]):
 		return
 	if not await _wait(func() -> bool: return _town.notice.text == "ui.coop.ready", "confirm our co-op roster"):

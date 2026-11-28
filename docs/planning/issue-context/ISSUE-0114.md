@@ -162,22 +162,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `integration/114-p6-int-02`)
+- **Status:** IN REVIEW
+- **Started:** 2026-11-28
+- **Branch:** integration/114-p6-int-02
 - **PR:** —
-- **Last verified commit:** —
+- **Last verified commit:** cd83ccc, the verified #113 chapter and closure evidence.
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/5 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #111 open, #113 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #111, #113 are open. Do not create a branch.
+- **Work completed:** Packaged clients declare the bundled Canto and core manifests. The Canto co-op Embark enforces the active pack using existing compatibility rules. Verified activation, a real pre-bump V4 save and World Director preview in isolated staging.
+- **Files changed:** Godot manifest extraction, Canto co-op Embark compatibility and update message, the staging validator and acceptance evidence.
+- **Tests run and results:** The Windows/Java/PostgreSQL IP-4b runner passed activation v1 and v2, stale and missing header rejection, cold replay of both existing company projections, two resumed settlements, and two new Windows clients displaying the activated risk and extracting. [Staging evidence](../phases/evidence/P6_INT02_PACK.md).
+- **AC status:** All five AC have staging evidence. Mandatory exact-head repository validation is pending.
+- **Final interfaces and contracts:** Existing X-Content-Packs declaration, v2/co-op envelopes and World Director Ruins modifier. The compatible staging bump increments the manifest without changing production IDs or saved-state formats.
+- **Known limitations / remaining work:** The staging bump verifies compatible content. Changes to simulation rules or removals of released IDs require the existing archive/migration procedure.
+- **Blockers:** Mandatory exact-head validation and delegated review.
+- **Decisions made during execution:** Use the existing Ruins modifier, the production V4 Canto content and a staging-only manifest bump. Existing archive policies remain in force.
+- **Downstream implications:** #115 consumes the verified Canto package and the staged World Director activation.
+- **Next exact action:** Run the mandatory gate, record the delegated review and close after verifying master.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0111.md, ISSUE-0113.md; the documents in §C
 
 ### Upstream change notices

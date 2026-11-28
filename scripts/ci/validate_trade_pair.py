@@ -40,7 +40,7 @@ def fixture_funds(sql, player, issuer):
 
 
 def play(loop, package, output, recording, mode='trade', prepare=None, scenario='', production=False,
-         warning=False, players=None):
+         warning=False, players=None, risk_light=None):
     if players is None:
         players = {}
         roles = ('host', 'guest', 'issuer') if mode == 'trade' or prepare else ('host', 'guest')
@@ -61,7 +61,7 @@ def play(loop, package, output, recording, mode='trade', prepare=None, scenario=
             if recording:
                 frames.mkdir()
             fixture = folder / f'{mode}.json'
-            fixture.write_text(json.dumps({'role': role, 'mode': mode, 'record': str(frames) if recording else '', 'sync': str(output), 'scenario': scenario, 'production': production, 'warning': warning}),
+            fixture.write_text(json.dumps({'role': role, 'mode': mode, 'record': str(frames) if recording else '', 'sync': str(output), 'scenario': scenario, 'production': production, 'warning': warning, 'risk_light': risk_light}),
                                encoding='utf-8')
             env = dict(os.environ, TEMP=str(folder), TMP=str(folder), APPDATA=str(folder), XDG_DATA_HOME=str(folder))
             options = ['--resolution', '768x432'] if recording else ['--headless']
