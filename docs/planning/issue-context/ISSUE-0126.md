@@ -107,7 +107,7 @@ Snapshot at generation (2026-11-28); **re-verify** with `git ls-files` and the p
 
 | Decision | Topic | Decision issue(s) | Status at generation | Relation to this issue |
 |---|---|---|---|---|
-| G2 | owner decision / gate | [#126](ISSUE-0126.md) `P7-GATE-G2` | OPEN | Decided/recorded by **this issue** |
+| G2 | owner decision / gate | [#126](ISSUE-0126.md) `P7-GATE-G2` | CLOSED | Administrative closure. G2 launch criteria remain unverified. |
 
 **Rule:** a status of OPEN means *no option is approved*. Never treat a proposal, recommendation or this table as a decision; read the decision record in [ARCHITECTURE_DECISIONS_TO_RESOLVE.md](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md) / [OPEN_QUESTIONS_AND_DECISIONS.md](../../OPEN_QUESTIONS_AND_DECISIONS.md).
 
