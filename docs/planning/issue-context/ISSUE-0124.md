@@ -185,19 +185,19 @@ Synchronised from the GitHub issue:
 - **Status:** DONE
 - **Started:** —
 - **Branch:** — (planned: `feature/124-p7-qa-05`)
-- **PR:** P7 scope-record PR from docs/118-p7-authorization.
+- **PR:** [#382](https://github.com/TronkIshere/Luna-Dust/pull/382)
 - **Last verified commit:** —
-- **Merged commit:** Scope-record merge pending. No implementation commit for this disposition.
+- **Merged commit:** [f41b080](https://github.com/TronkIshere/Luna-Dust/commit/f41b080c890a66212656f04f943aee4a2c5e3017) (scope record).
 - **Work completed:** Separate closed beta closed by scope decision. Developer play and the #120 synthetic sessions are engineering evidence.
 - **Files changed:** —
-- **Tests run and results:** Product acceptance tests are unverified. Scope-record validation is tracked in the planning PR.
+- **Tests run and results:** Historical product criteria are unverified. The [#382](https://github.com/TronkIshere/Luna-Dust/pull/382) validation receipt covers the scope-record tree.
 - **AC status:** 3 historical criteria unverified. No beta stability or independent player measurements were collected for this disposition.
 - **Final interfaces and contracts:** Existing interfaces and test tooling continue to apply.
 - **Known limitations / remaining work:** —
 - **Blockers:** Scope cancellation.
 - **Decisions made during execution:** [A01–A08 approval](https://github.com/TronkIshere/Luna-Dust/issues/118#issuecomment-7235501323)
 - **Downstream implications:** —
-- **Next exact action:** Close as not planned after the scope record merges.
+- **Next exact action:** Closed as not planned under the scoped decision.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0117.md, ISSUE-0118.md, ISSUE-0119.md, ISSUE-0120.md, ISSUE-0121.md; the documents in §C
 
 ### Upstream change notices
