@@ -9,7 +9,7 @@
 - **Sizes (spec §5.2, D-43; density D-52).** Icon 32×32 world px, **authored at 2× (64×64 art px)**. Key frames on the caster rig: 80×160 cells, feet on the bottom row, **drawn neutral-lit (D-53)**: form shading only, no scene light, cast shadow, rim or glow baked in (melee and spell 3 frames, support and defence 2). VFX: 32×32 world-px cells at 1×, from the shared library below.
 - **Runtime light (D-53).** The light a VFX throws on the scene is added by the game (#328) from the "Runtime light" field; the VFX sprite itself is drawn unlit, its glow only in its own pixels.
 - **Colours** are palette hexes from `art/palette.json` (Lore XIII-A). Outline 1 px `#060707`. No pure black or white, no semi-transparent pixels.
-- **Placeholder** names the shared Phase 6 asset the skill uses now. **Generation group** names the Phase 6.5 batch (P6.5 plan §6a): the icon is one cell of `icons_skills`, the key frames go on `sheet_<owner>` (#329), and the VFX is one or more rows of `fx_library`.
+- **Placeholder** records the shared Phase 6 sources. The caster poses now come from the authored Phase 6.5 character sheets. **Generation group** names the Phase 6.5 batch (P6.5 plan §6a): the icon is one cell of `icons_skills`, the key frames go on `sheet_<owner>` (#329), and the VFX is one or more rows of `fx_library`.
 
 ## Batches (Phase 6.5, D-52)
 

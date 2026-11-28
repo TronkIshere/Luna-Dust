@@ -1,0 +1,17 @@
+# Phase 6.5 recruit references
+
+[Godot review](../../../../docs/planning/phases/evidence/P65_ART03_RECRUITS.png) shows both recruit bodies, black silhouettes and four stress expressions for each of the five classes. Each pair shares a root and source scale. Height, stance, shoulder line and held equipment set the two silhouettes apart.
+
+The stills use transparent 192×192 cells with a shared foot line and at most 16 palette colours. Knight uses the approved D-54 palette. Dustreader preserves its teal lens across both recruits. These stills are the identity and palette references for the directional walks and combat poses.
+
+The game uses one 96×96 four-frame strip per recruit in the runtime portrait folder. The order is steady, strained, afraid and dying. Existing explicit portrait IDs take precedence. Hired wayfarers alternate the two variants by their persistent roster ordinal, including in co-op. The four founder slots keep their base portraits.
+
+[Godot walk preview](../../../../docs/planning/phases/evidence/P65_ART03_RECRUIT_WALK.gif) shows eight headings for each recruit at the native 64×64 raster size. In exploration, both walk and portrait use the same variant from the persistent ID, including peer-qualified IDs. Each heading has two authored contacts and two passing frames. The original contact studies, final atlas hashes and heading order are recorded in [recruit_walks.json](../../../pixellab/characters/recruit_walks.json). Run `python tools/art/build_recruit_walks.py --check` to verify all ten atlases and Godot resources.
+
+[Godot combat overview](../../../../docs/planning/phases/evidence/P65_ART03_RECRUIT_COMBAT.png) shows both variants of each class at F04 in Ruins Hall. The per-class captures cover every skill. [Knight](../../../../docs/planning/phases/evidence/P65_ART03_RECRUIT_COMBAT_KNIGHT.png), [Rogue](../../../../docs/planning/phases/evidence/P65_ART03_RECRUIT_COMBAT_ROGUE.png), [Barber-Surgeon](../../../../docs/planning/phases/evidence/P65_ART03_RECRUIT_COMBAT_BARBER.png), [Dustreader](../../../../docs/planning/phases/evidence/P65_ART03_RECRUIT_COMBAT_DUSTREADER.png), [Priestess](../../../../docs/planning/phases/evidence/P65_ART03_RECRUIT_COMBAT_PRIESTESS.png).
+
+Each 256×256 clip has six keys with contact at F04. The ImageGen studies supply separate wind-up, contact and follow-through poses per skill. The approved identity still supplies ready and recovery. The export builds anticipation and recovery weight shifts from those poses and registers each on combat row 244. The palettes come from the same 192×192 master references as the walk sets. [Source hashes, actions and comparison results](../../../pixellab/characters/recruit_combat.json). Run `python tools/art/build_recruit_combat.py --check` to reproduce both atlases and the SpriteFrames resources for each recruit.
+
+The merchant strip has steady, surprised and doubtful in the existing authored dialogue order. [Prologue capture](../../../../docs/planning/phases/evidence/P65_ART03_MERCHANT_DIALOGUE.png) shows the surprised expression in B13.
+
+Sources, prompts, reference revisions and output hashes are in the [generation record](../../../pixellab/characters/recruits.json). Run python tools/art/build_recruit_art.py --check to check the packed results against the source. The silhouette comparison uses the intersection divided by the union of the two registered alpha masks. The five pairs measured 0.499 to 0.580.

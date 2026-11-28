@@ -1,5 +1,5 @@
 extends SceneTree
-## #307 shared town presentation: other players' avatars come from PlaceholderArt map sheets, updates are ordered by
+## #307 shared town presentation: other players' avatars come from the Canto class SpriteFrames, updates are ordered by
 ## seq, absent players disappear, invitation and party buttons follow the authoritative snapshot. Headless, no server.
 
 var failures := 0
@@ -15,10 +15,10 @@ func _snapshot(players: Array, invitations: Array = [], party: Variant = null) -
 
 
 func _run() -> void:
-	var frames := PlaceholderArt.character_map_frames("knight")
-	check(frames != null and frames.has_animation(&"idle") and frames.get_frame_count(&"walk_left") > 1
-		and frames.get_frame_texture(&"walk_up", 0).get_size() == Vector2(32, 48), "map walk frames come from the sheet JSON")
-	check(PlaceholderArt.character_map_frames("canto1:nobody") == null, "a character without a map sheet has no frames")
+	for role: String in SharedSanctuary.AVATARS:
+		var frames := CharacterArt.frames(role, false)
+		check(frames != null and frames.get_frame_count(&"walk_NW") == 4
+			and frames.get_frame_texture(&"walk_NW", 0).get_size() == Vector2(64, 64), role + " uses the class walk set")
 	check(PlaceholderArt.sanctuary_tile("sanctuary_floor_0") != null and PlaceholderArt.sanctuary_tile("missing") == null,
 		"Sanctuary floor tiles come from the tile sheet")
 
@@ -30,6 +30,11 @@ func _run() -> void:
 	var other: AnimatedSprite2D = town.avatars().get("9")
 	check(town.avatars().size() == 1 and other != null and other.sprite_frames != null, "the other player has an avatar")
 	check(other.get_meta("target") == Vector2(50, 60), "the avatar targets the server position")
+	check(other.sprite_frames == CharacterArt.frames("rogue", false), "the guest sees the authored Rogue model")
+	town._animate(other, Vector2(2, -2))
+	check(other.animation == &"walk_NE" and other.is_playing(), "party avatars animate diagonal movement")
+	town._animate(other, Vector2.ZERO)
+	check(other.animation == &"walk_NE" and other.frame == 0 and not other.is_playing(), "idle retains the last facing")
 	town.present(_snapshot([me, {"account": "9", "x": 80, "y": 60, "seq": "6"}]))
 	town.present(_snapshot([me, {"account": "9", "x": 0, "y": 0, "seq": "5"}]))
 	check(other.get_meta("target") == Vector2(80, 60), "an older seq never moves the avatar back")

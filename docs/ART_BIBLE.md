@@ -110,6 +110,8 @@ flowchart LR
 
 Use the [Canto I cards and roster](canon/CANTO_I_PLAN.md#5-character-cards) for lore, costume details, materials, gear and action identity. The Phase 6.5 visual notes here apply to face, shape and stance. Required expression poses for named characters and recruits are steady, pain, exhausted, determined, afraid and dying. Use head angle, grip and body weight for covered faces. For safe townsfolk, extra expressions may be authored as reference poses and stay outside the gameplay state machine. Monsters use that role's tells, hit, stagger, dying and collapse, with both phase silhouettes for bosses. Do not add new biographies or change species.
 
+The Phase 6.5 expression update covers the Awakened, Julian, Alice, the five base classes, their ten recruits, and the dust merchant. The [core portraits](planning/phases/evidence/P65_ART03_PORTRAITS.png), [recruits](planning/phases/evidence/P65_ART03_RECRUITS.png) and [merchant dialogue](planning/phases/evidence/P65_ART03_MERCHANT_DIALOGUE.png) show the expressions in Godot. The [core generation records](../art/pixellab/characters/portraits.json) and [recruit and merchant records](../art/pixellab/characters/recruits.json) list the source batches and 96×96 packing parameters.
+
 | Character card | Canto I role and Phase 6.5 shape or pose |
 |---|---|
 | [The Awakened](canon/CANTO_I_PLAN.md#51-the-awakened-người-tỉnh-dậy) | Observer and guild master. Slouched sword-hugging posture, broken right pauldron catching a small highlight over mail and padded cloth. Eyes in the hair shadow. Sword right, empty vial left. |
@@ -143,6 +145,10 @@ Use the [Canto I cards and roster](canon/CANTO_I_PLAN.md#5-character-cards) for 
 | Sister Ines | Patched Chapel keeper | Long upright layered linen and wool habit with subdued stole. Folded hands low and eyes in veil shade. |
 | Odo | Chandler and supplier | Compact stooped frame, linen with leather work apron. Hold the candle or supply bundle close to the chest. |
 | Pell | Board clerk and contract keeper | Narrow column from cap to wool coat with high shoulders. Use the ledger held at the side and the head-down pose. |
+
+The [map NPC set](planning/phases/evidence/P65_ART03_NPC_GAMEPLAY.gif) brings Julian and Alice to Z1a, the Dust Merchant to Z3, and the five keepers, old woman and child to Sanctuary Z4. Each map sprite has a 64×96 art cell at 2× density, a 16-colour cap, a registered foot line and a separate derived normal texture. The first pose holds for three seconds and the individual gesture for half a second. The child is shorter at the same density. [Source art and parameters](../art/pixellab/characters/npcs.json).
+
+Julian, Alice, the Dust Merchant, the old woman and the child also have [four map walk poses per heading](planning/phases/evidence/P65_ART03_NPC_WALK.gif). The walk sheets use the character's idle palette and the same foot anchor, with the left and right views drawn separately. The child uses the east-facing walk during [the B14 street scene](planning/phases/evidence/P65_ART03_CHILD_B14.gif) and returns to idle after reaching the destination. [Walk source records](../art/pixellab/characters/npcs-walk.json).
 
 **Enemies and bosses.** Use the 14 individual cards in the [enemy spec](art/specs/enemies.md) joined by `type_id` to the [Canto I bestiary](canon/CANTO_I_PLAN.md#6-enemy-and-boss-visual-cards). They supply per-actor lore, species, materials, map silhouettes, pose lists and phase tells. Approved map and combat colours travel together. Keep the eyes or rim light visible on the darkest backgrounds only as the card calls for. Standard foes and bosses use separate fit rules from section 3.2. Keep each enemy in its own batch.
 
@@ -400,6 +406,10 @@ Buffs carry a raised top edge and debuffs a notched bottom edge. The `_cb` sheet
 Captures: `godot --path game --script res://tests/capture_frontend.gd -- <dir>` (needs the renderer).
 
 ## 11. Characters (#293, spec §5.1)
+
+The Phase 6.5 runtime roster is covered by the [character silhouette comparison](planning/phases/evidence/P65_ART03_CHARACTERS_SILHOUETTES.png). The base classes and recruits use directional 64×64 map frames and 256×256 combat frames. The Awakened's 32×48 wake sheet plays at T01 before the first dialogue. Each story NPC has its registered map resource. [Base-class captures](planning/phases/evidence/P65_ART03_BASE_GAMEPLAY.png) · [Source records](../art/pixellab/characters/base_characters.json).
+
+The layout and checklist below record the Phase 6 delivery. The original exported sheets are preserved in Git history. `capture_characters.gd` now reads the authored Phase 6.5 resources.
 
 Source: `art/src/characters/characters.px.js`. One spec per character (colours, headgear, kit, build) drives both views, so the exploration sprite and the combat rig share the identity card (CANTO_I_PLAN §5; Lore XIII-H §4). Built and checked by `python tools/art/build.py`. Game path: `game/assets/art/characters/`.
 

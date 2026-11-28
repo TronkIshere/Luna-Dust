@@ -52,6 +52,20 @@ func run() -> void:
 		"The expedition projection draws the Knight when he leads the party")
 	check(room.present(view) == OK and room.sprite.sprite_frames != CharacterArt.KNIGHT_MAP,
 		"A different expedition leader restores the legacy sprite")
+	var hired := view.duplicate(true)
+	for role: String in ["knight", "rogue", "barber_surgeon", "dustreader", "priestess"]:
+		for ordinal in [5, 6]:
+			var id := "9:canto1:%s_%d" % [role, ordinal]
+			var identity := "%s_r%d" % [role.replace("barber_surgeon", "barber"), ordinal - 4]
+			hired["expedition"]["party"][0]["id"] = id
+			var portrait := CharacterArt.decision_portrait(id, 0)
+			check(room.present(hired) == OK and room.sprite.sprite_frames.resource_path.get_file() == identity + ".tres"
+				and portrait != null and portrait.atlas.resource_path.get_file() == identity + ".png",
+				"Expedition sprite and portrait select the same persistent recruit " + id)
+			room.reset_room()
+			check(room.present(hired) == OK and room.sprite.sprite_frames.resource_path.get_file() == identity + ".tres",
+				"Reload preserves the same recruit " + id)
+	check(room.present(view) == OK, "Restore the original leader after checking hires")
 	var hall := view.duplicate(true)
 	hall["expedition"]["room_template"] = "hall"
 	hall["exits"] = ["west", "east"]

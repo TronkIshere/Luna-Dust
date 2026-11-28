@@ -1,0 +1,313 @@
+{
+  "combat_reference": "0112ef8f6fe443f61655f7dbc530ff4f0f73de5b",
+  "builds": {
+    "rogue": {
+      "combat": {
+        "source_atlases": {
+          "skills/combat/rogue.png": "c8d63c76cf51aed07c8c25199605822494dc6943d111bef753bb1237de724b89",
+          "combat_v4/rogue.png": "a0abb0eca08cba03411b297936fe7e8b794a942c8e87534e0e33a106fafcd41f"
+        },
+        "skills": [
+          "rogue_shiv",
+          "rogue_backstab",
+          "rogue_smoke_step",
+          "rogue_mark",
+          "rogue_throw",
+          "rogue_fan"
+        ],
+        "timings_ms": {
+          "rogue_shiv": [
+            80,
+            85,
+            80,
+            105,
+            100,
+            120
+          ],
+          "rogue_backstab": [
+            100,
+            120,
+            100,
+            130,
+            100,
+            150
+          ],
+          "rogue_smoke_step": [
+            100,
+            120,
+            100,
+            130,
+            100,
+            150
+          ],
+          "rogue_mark": [
+            100,
+            120,
+            100,
+            130,
+            100,
+            150
+          ],
+          "rogue_throw": [
+            100,
+            120,
+            100,
+            130,
+            100,
+            150
+          ],
+          "rogue_fan": [
+            100,
+            120,
+            100,
+            130,
+            100,
+            150
+          ]
+        }
+      },
+      "map": {
+        "art_source": "host_image",
+        "source": "art/ref/characters/base/source/rogue-walk.png",
+        "sha256": "dcc2c43d87cff027d17f6819ff000257c7d41ccdf9fdab9f6bfd944ca3bd87a9",
+        "atlas": "cb09c251131327f2e2cf769a92aa5162a5452f00b6d9fc2994460c788cd7a102"
+      }
+    },
+    "barber": {
+      "combat": {
+        "source_atlases": {
+          "skills/combat/barber_surgeon.png": "fc0bc18863c3cd4bdbce1e236b76108e4e60397d01d5c1395ffdc477687a8571",
+          "combat_v4/barber_surgeon.png": "5c26c1d26c346b2cad588a4f65a680c87ed0909791d5095dfccb52caa8afbb95"
+        },
+        "skills": [
+          "barber_bonesaw",
+          "barber_field_surgery",
+          "barber_tourniquet",
+          "barber_laudanum",
+          "barber_amputate",
+          "barber_leech_jar",
+          "barber_bloodletting"
+        ],
+        "timings_ms": {
+          "barber_bonesaw": [
+            100,
+            150,
+            140,
+            150,
+            130,
+            150
+          ],
+          "barber_field_surgery": [
+            100,
+            120,
+            100,
+            130,
+            100,
+            150
+          ],
+          "barber_tourniquet": [
+            100,
+            120,
+            100,
+            130,
+            100,
+            150
+          ],
+          "barber_laudanum": [
+            100,
+            120,
+            100,
+            130,
+            100,
+            150
+          ],
+          "barber_amputate": [
+            100,
+            120,
+            100,
+            130,
+            100,
+            150
+          ],
+          "barber_leech_jar": [
+            100,
+            120,
+            100,
+            130,
+            100,
+            150
+          ],
+          "barber_bloodletting": [
+            100,
+            120,
+            100,
+            130,
+            100,
+            150
+          ]
+        }
+      },
+      "map": {
+        "art_source": "host_image",
+        "source": "art/ref/characters/base/source/barber-walk.png",
+        "sha256": "d0720ba3f5bf5d04be9a100ff83480fa130eaf22b4489a7a18d454cbc31d0390",
+        "atlas": "8e0feb09981c57148486dc7f6c702221d646691d5b9222bf20f376d7ee4c07f2"
+      }
+    },
+    "dustreader": {
+      "combat": {
+        "source_atlases": {
+          "skills/combat/dustreader.png": "6397a25aebe4ada3e21a2ee9477501efa42edbdd555b560ee4e1ad173a154aa1",
+          "combat_v4/dustreader.png": "143d7c5cc007511afbfd83b357c5e89a4ad669c2741da75f599a294fbc06d6f0"
+        },
+        "skills": [
+          "dust_pale_bolt",
+          "dust_moonsight",
+          "dust_silver_seams",
+          "dust_unmaking",
+          "dust_weave_wounds",
+          "dust_hush"
+        ],
+        "timings_ms": {
+          "dust_pale_bolt": [
+            100,
+            120,
+            100,
+            130,
+            100,
+            150
+          ],
+          "dust_moonsight": [
+            100,
+            120,
+            100,
+            130,
+            100,
+            150
+          ],
+          "dust_silver_seams": [
+            100,
+            120,
+            100,
+            130,
+            100,
+            150
+          ],
+          "dust_unmaking": [
+            100,
+            120,
+            100,
+            130,
+            100,
+            150
+          ],
+          "dust_weave_wounds": [
+            100,
+            120,
+            100,
+            130,
+            100,
+            150
+          ],
+          "dust_hush": [
+            100,
+            120,
+            100,
+            130,
+            100,
+            150
+          ]
+        }
+      },
+      "map": {
+        "art_source": "host_image",
+        "source": "art/ref/characters/base/source/dustreader-walk.png",
+        "sha256": "7e5727ae0dafd092df4b3a7e729a936feeb210a58f26962a96ed34b5c5057708",
+        "atlas": "b3d8079caba7a0dc24309048cc2135fad16c095cc841115b84595d098c8e7c06"
+      }
+    },
+    "priestess": {
+      "combat": {
+        "source_atlases": {
+          "skills/combat/priestess.png": "2114df6ea811b61e3487a6d9e18ca9c2cca9c5bbba6bc66d51660599dd59066f",
+          "combat_v4/priestess.png": "cf0c23b0faa0d820759c953c344598ee5f288faffa8fa9bc855766ea1a701f45"
+        },
+        "skills": [
+          "priestess_vigil",
+          "priestess_benediction",
+          "priestess_cleanse_dust",
+          "priestess_prayer",
+          "priestess_rod_strike",
+          "priestess_mending"
+        ],
+        "timings_ms": {
+          "priestess_vigil": [
+            100,
+            120,
+            100,
+            130,
+            100,
+            150
+          ],
+          "priestess_benediction": [
+            100,
+            120,
+            100,
+            130,
+            100,
+            150
+          ],
+          "priestess_cleanse_dust": [
+            100,
+            120,
+            100,
+            130,
+            100,
+            150
+          ],
+          "priestess_prayer": [
+            100,
+            120,
+            100,
+            130,
+            100,
+            150
+          ],
+          "priestess_rod_strike": [
+            80,
+            85,
+            80,
+            105,
+            100,
+            120
+          ],
+          "priestess_mending": [
+            100,
+            120,
+            100,
+            130,
+            100,
+            150
+          ]
+        }
+      },
+      "map": {
+        "art_source": "host_image",
+        "source": "art/ref/characters/base/source/priestess-walk.png",
+        "sha256": "7b67e87107057632ac042f8076a7a8472a49fdf66b64a940c98f7431b8cb36ed",
+        "atlas": "cf3550dde478c05bceb554127f0725949f27ec341e720e92cfe43b19b3a96f5e"
+      }
+    }
+  },
+  "wake": {
+    "source": "art/ref/characters/base/source/awakened-wake.png",
+    "sha256": "6ffe840971242c0bb71274a8b7c4a43b1987f021a826748f3b4241a6233aac9f",
+    "art_source": "host_image",
+    "cell": [
+      32,
+      48
+    ],
+    "foot": 45,
+    "frames": 6
+  }
+}

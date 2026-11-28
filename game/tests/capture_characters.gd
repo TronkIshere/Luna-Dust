@@ -1,10 +1,10 @@
 extends SceneTree
-## #293 AC 3: each character side by side in both views, at game scale (combat 80x160, exploration 32x48 shown x2).
+## #329: capture all authored characters in both views, plus the six wake poses.
 ## Run with the renderer: godot --path game --script res://tests/capture_characters.gd -- <existing output directory>
 ## Writes characters_main.png, characters_recruits.png and characters_npcs.png (each rendered x2), and
 ## portraits_main.png and portraits_recruits.png (#296: every expression strip at its 2x-density art size).
 
-const ART := "res://assets/art/characters/"
+const NPC_ART := "res://assets/art/characters/canto_npcs/"
 const MAIN := ["awakened", "knight", "rogue", "barber", "dustreader", "priestess", "julian", "alice"]
 const RECRUITS := ["knight_r1", "knight_r2", "rogue_r1", "rogue_r2", "barber_r1", "barber_r2", "dustreader_r1", "dustreader_r2",
 	"priestess_r1", "priestess_r2"]
@@ -26,41 +26,72 @@ func _capture() -> void:
 	await _pairs(MAIN, "characters_main.png")
 	await _pairs(RECRUITS, "characters_recruits.png")
 	await _npcs()
+	await _silhouettes()
 	await _portraits(["awakened", "julian", "alice", "merchant", "knight", "rogue", "barber", "dustreader", "priestess"], "portraits_main.png")
 	await _portraits(RECRUITS, "portraits_recruits.png")
 	quit(0)
 
 
-## Per character: the combat idle frame above its exploration idle frames (down, right, up) at x2.
+## Combat idle above the map south, east and north views.
 func _pairs(ids: Array, file: String) -> void:
-	var viewport := _viewport(Vector2i(maxi(640, ids.size() * 84 + 8), 360))
+	var viewport := _viewport(Vector2i(ids.size() * 116 + 12, 287))
 	for i in ids.size():
-		var x := 8 + i * 84
-		_frame(viewport, ART + ids[i] + "_rig.png", 0, Vector2i(80, 160), Vector2(x, 20), 1)
-		# exploration idle frames of the 7-column sheet: down (x2), right and up (x1)
-		_frame(viewport, ART + ids[i] + "_map.png", 0, Vector2i(32, 48), Vector2(x, 190), 2)
-		_frame(viewport, ART + ids[i] + "_map.png", 14, Vector2i(32, 48), Vector2(x + 16, 290), 1)
-		_frame(viewport, ART + ids[i] + "_map.png", 21, Vector2i(32, 48), Vector2(x + 48, 290), 1)
-		_text(viewport, ids[i], Vector2(x, 2))
-	await _save(viewport, file)
+		var id: String = ids[i]
+		var x := 8 + i * 116
+		_text(viewport, id, Vector2(x, 4))
+		var combat := CharacterArt.frames(id, true)
+		_draw(viewport, combat.get_frame_texture(&"idle", 0), Vector2(x, 25), 0.45)
+		var guest := id in ["julian", "alice"]
+		var walk := load(NPC_ART + id + ".tres") as SpriteFrames if guest else CharacterArt.frames(id, false)
+		_draw(viewport, walk.get_frame_texture(&"walk_S", 0), Vector2(x + 24, 141), 0.95)
+		_draw(viewport, walk.get_frame_texture(&"walk_E", 0), Vector2(x + 1, 213), 0.8)
+		_draw(viewport, walk.get_frame_texture(&"walk_N", 0), Vector2(x + 56, 213), 0.8)
+	await _save(viewport, file, 1)
 
 
 func _npcs() -> void:
 	var viewport := _viewport(Vector2i(640, 360))
-	var x := 8
-	for id in ["merchant", "old_woman", "child"]:
-		_text(viewport, id, Vector2(x, 2))
-		for col in 4:
-			_frame(viewport, ART + id + "_map.png", col * 5, Vector2i(32, 48), Vector2(x + (col % 2) * 66, 20 + (col / 2) * 98), 2)
-		x += 140
-	for i in 5:
-		var id: String = ["corwin", "marta", "ines", "odo", "pell"][i]
-		_text(viewport, id, Vector2(8 + i * 70, 216))
-		_frame(viewport, ART + id + "_map.png", 0, Vector2i(32, 48), Vector2(8 + i * 70, 232), 2)
-	_text(viewport, "awakened wake-up", Vector2(430, 2))
+	var ids := ["dust_merchant", "old_woman", "child", "corwin", "marta", "ines", "odo", "pell"]
+	for i in ids.size():
+		var id: String = ids[i]
+		var at := Vector2(8 + (i % 4) * 156, 5 + (i / 4) * 110)
+		_text(viewport, id, at)
+		var frames := load(NPC_ART + id + ".tres") as SpriteFrames
+		for pose in frames.get_frame_count(&"idle"):
+			_draw(viewport, frames.get_frame_texture(&"idle", pose), at + Vector2(pose * 60, 14), 1.0)
+	_text(viewport, "Awakened wake-up", Vector2(8, 245))
 	for f in 6:
-		_frame(viewport, ART + "awakened_wake.png", f, Vector2i(32, 48), Vector2(430 + (f % 3) * 68, 20 + (f / 3) * 100), 2)
-	await _save(viewport, "characters_npcs.png")
+		_draw(viewport, CharacterArt.AWAKENED_WAKE.get_frame_texture(&"wake", f), Vector2(8 + f * 101, 265), 2.0)
+	await _save(viewport, "characters_npcs.png", 1)
+
+
+func _silhouettes() -> void:
+	var cast: Dictionary[String, Texture2D] = {}
+	for id: String in MAIN + RECRUITS:
+		cast[id] = CharacterArt.frames(id, true).get_frame_texture(&"idle", 0)
+	for id: String in ["dust_merchant", "old_woman", "child", "corwin", "marta", "ines", "odo", "pell"]:
+		var frames := load(NPC_ART + id + ".tres") as SpriteFrames
+		cast[id] = frames.get_frame_texture(&"idle", 0)
+	for id: String in ["registrar", "quartermaster", "recruiter"]:
+		cast[id] = load("res://assets/art/environment/canto_mmo/%s.png" % id)
+	for id: String in PlaceholderArt.enemy_ids():
+		cast[id.trim_prefix("canto1:")] = PlaceholderArt.enemy_frames(id, true).get_frame_texture(&"idle", 0)
+	var viewport := _viewport(Vector2i(992, 24 + ceili(cast.size() / 8.0) * 111))
+	(viewport.get_child(0) as ColorRect).color = Color("#9C9A82")
+	_text(viewport, "Canto I | In-game silhouettes", Vector2(7, 3))
+	var i := 0
+	for id: String in cast:
+		var frame := CharacterArt.frame_image(cast[id])
+		var art := frame.get_region(frame.get_used_rect())
+		var x := 8 + (i % 8) * 123
+		var y := 25 + (i / 8) * 111
+		var scale := minf(106.0 / art.get_width(), 77.0 / art.get_height())
+		var drawn := Vector2(art.get_size()) * scale
+		_draw(viewport, ImageTexture.create_from_image(art), Vector2(x + (106 - drawn.x) / 2.0, y + 78 - drawn.y), scale).self_modulate = Color.BLACK
+		_text(viewport, id.replace("_", " "), Vector2(x, y + 82))
+		(viewport.get_child(viewport.get_child_count() - 1) as Label).add_theme_color_override("font_color", Color("#1B1A16"))
+		i += 1
+	await _save(viewport, "characters_silhouettes.png", 1)
 
 
 ## Expression portraits at art size (the native detail layer): one row per character, expressions left to right.
@@ -97,12 +128,17 @@ func _frame(parent: Node, path: String, index: int, cell: Vector2i, at: Vector2,
 	var atlas := AtlasTexture.new()
 	atlas.atlas = sheet
 	atlas.region = Rect2((index % cols) * cell.x, (index / cols) * cell.y, cell.x, cell.y)
+	_draw(parent, atlas, at, float(scale))
+
+
+func _draw(parent: Node, texture: Texture2D, at: Vector2, scale: float) -> Sprite2D:
 	var sprite := Sprite2D.new()
 	sprite.centered = false
-	sprite.texture = atlas
+	sprite.texture = texture
 	sprite.position = at
-	sprite.scale = Vector2(scale, scale)
+	sprite.scale = Vector2.ONE * scale
 	parent.add_child(sprite)
+	return sprite
 
 
 func _text(parent: Node, text: String, at: Vector2) -> void:

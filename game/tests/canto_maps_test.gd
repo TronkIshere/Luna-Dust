@@ -40,15 +40,96 @@ func _run() -> void:
 	_check_alternatives(legend)
 	_check_links()
 	_check_sanctuary()
+	await _check_npc_art()
 	_check_mmo_footprints()
 	_check_story(story)
 	_check_review_slice()
+	await _check_wake_scene()
+	await _check_dialogue_portraits(story)
 	var scene := (load("res://scenes/sanctuary.tscn") as PackedScene).instantiate() as CantoMap
 	root.add_child(scene)
 	check(scene.has_node("Anchors/pell") and scene.get_node("Anchors/pell").position == scene.anchor_position("pell"),
 		"the Sanctuary scene loads the Z4 map with its named anchors (#307 walks here)")
 	print("Godot canto maps: ", "PASS" if failures == 0 else "FAIL")
 	quit(0 if failures == 0 else 1)
+
+
+func _check_wake_scene() -> void:
+	var launch := LaunchOptions.extra
+	LaunchOptions.extra = launch + PackedStringArray(["--canto-campaign"])
+	var campaign: Node2D = (load("res://scenes/canto_campaign.tscn") as PackedScene).instantiate()
+	root.add_child(campaign)
+	LaunchOptions.extra = launch
+	var avatar: AnimatedSprite2D = campaign.avatar
+	var original := avatar.position
+	var seen := []
+	avatar.frame_changed.connect(func() -> void:
+		if avatar.animation == &"wake" and avatar.frame not in seen:
+			seen.append(avatar.frame))
+	await process_frame
+	if seen.is_empty() and avatar.animation == &"wake" and avatar.frame == 0:
+		seen.append(0)
+	check(campaign.story_busy and avatar.sprite_frames == CharacterArt.AWAKENED_WAKE, "T01 plays the authored wake clip in Z0")
+	Input.action_press("walk_right")
+	await physics_frame
+	await process_frame
+	Input.action_release("walk_right")
+	check(avatar.position == original and not avatar.has_node("GroundCaster"), "Wake keeps the Awakened in place without a shadow")
+	await create_timer(1.3).timeout
+	check(seen == [0, 1, 2, 3, 4, 5] and campaign.message_panel.visible, "The six wake poses finish before the opening dialogue")
+	for i in 16:
+		if not campaign.story_busy:
+			break
+		campaign.story_next.emit()
+		await process_frame
+	check(not campaign.story_busy and avatar.sprite_frames == CharacterArt.AWAKENED_MAP and avatar.animation == &"walk_S",
+		"Opening dialogue restores the approved walk and gives movement back")
+	campaign.queue_free()
+
+
+func _check_dialogue_portraits(story: Dictionary) -> void:
+	var campaign = (load("res://scenes/canto_campaign.tscn") as PackedScene).instantiate()
+	root.add_child(campaign)
+	campaign._load_story(story)
+	campaign._build_story_panel()
+	campaign._dialogue("canto1:prologue_merchant")
+	var portrait: TextureRect = campaign.message_portrait
+	var steady := portrait.texture as AtlasTexture
+	check(portrait.visible and steady != null and steady.atlas.resource_path.ends_with("/merchant.png")
+		and steady.region.position.x == 0, "The authored merchant dialogue displays the steady portrait")
+	campaign.story_next.emit()
+	var doubtful := portrait.texture as AtlasTexture
+	check(doubtful != null and doubtful.atlas.resource_path.ends_with("/awakened.png")
+		and doubtful.region.position.x == 480, "The next speaker displays the Awakened's doubtful expression")
+	campaign.story_next.emit()
+	check(not portrait.is_visible_in_tree(), "Choice rows hide the previous speaker portrait")
+	campaign.story_choice_selected.emit(0)
+	var surprised := portrait.texture as AtlasTexture
+	check(portrait.is_visible_in_tree() and surprised != null and surprised.atlas.resource_path.ends_with("/merchant.png")
+		and surprised.region.position.x == 96, "Returning from a choice shows the merchant's surprised expression")
+	campaign.story_next.emit()
+	campaign.story_next.emit()
+	campaign._message("Narration")
+	check(not portrait.visible and portrait.texture == null, "Narration clears the previous speaker portrait")
+	campaign.story_next.emit()
+
+	campaign._show_zone("z4_poor_quarter")
+	var town: CantoMap = campaign.map
+	var child := town._landmarks.get_node("child") as AnimatedSprite2D
+	var player_camera: Vector2 = campaign.camera.position
+	check(town.walk_npc("child", Vector2(-48, -48), 112.0) == null and child.animation == &"idle",
+		"A scripted walk through the town boundary is rejected")
+	campaign._dialogue("canto1:prologue_quarter")
+	campaign.story_next.emit()
+	campaign.story_next.emit()
+	check(child.animation == &"walk_E", "The B14 child line starts a rightward walk")
+	await create_timer(0.8).timeout
+	check(child.position == town.anchor_position("child_run_to") and child.animation == &"idle",
+		"The child reaches the clear story destination and returns to idle")
+	check(campaign.camera.position == player_camera, "The B14 cut returns the camera to the player")
+	for line in range(4):
+		campaign.story_next.emit()
+	campaign.queue_free()
 
 
 func _check_zone(file: String, map: CantoMap) -> void:
@@ -211,6 +292,58 @@ func _check_sanctuary() -> void:
 	var cold := fire.texture
 	hall.apply_flags({"FLAG_FIRE_LIT": true})
 	check(fire.texture != cold, "the hall fireplace changes state when FLAG_FIRE_LIT is set")
+
+
+func _check_npc_art() -> void:
+	var groups := {
+		"z1a_ruin_court": ["julian", "alice"],
+		"z3_hill_foot": ["dust_merchant"],
+		"z4_poor_quarter": ["marta", "ines", "odo", "pell", "corwin", "old_woman", "child"],
+	}
+	var watched: Dictionary = {}
+	for zone: String in groups:
+		var map: CantoMap = maps["canto1:" + zone]
+		for id: String in groups[zone]:
+			var npc := map._landmarks.get_node_or_null(id) as AnimatedSprite2D
+			check(npc != null, "%s instantiates named NPC %s" % [zone, id])
+			if npc == null:
+				continue
+			var frames := npc.sprite_frames
+			check(npc.animation == &"idle" and npc.is_playing() and npc.scale == Vector2(0.5, 0.5)
+				and frames.get_frame_count(&"idle") == 2 and frames.get_animation_loop(&"idle"),
+				"%s runs its own registered two-pose loop at world scale" % id)
+			if frames.get_frame_count(&"idle") != 2:
+				continue
+			watched[id] = false
+			npc.frame_changed.connect(func() -> void:
+				if npc.frame == 1:
+					watched[id] = true)
+			for index in range(2):
+				var art := frames.get_frame_texture(&"idle", index) as AtlasTexture
+				var material := art.atlas as CanvasTexture if art != null else null
+				check(material != null and material.normal_texture != null and art.get_size() == Vector2(64, 96)
+					and CharacterArt.silhouette(art).end.y == 92,
+					"%s frame %d keeps its feet and normal map" % [id, index])
+			if id in ["julian", "alice", "dust_merchant", "old_woman", "child"]:
+				for direction: String in ["S", "W", "E", "N"]:
+					var clip := StringName("walk_" + direction)
+					check(frames.has_animation(clip) and frames.get_frame_count(clip) == 4
+						and frames.get_animation_loop(clip), "%s has a four-pose %s walk" % [id, direction])
+					if not frames.has_animation(clip):
+						continue
+					for step in frames.get_frame_count(clip):
+						var pose := frames.get_frame_texture(clip, step) as AtlasTexture
+						check(pose != null and pose.get_size() == Vector2(64, 96)
+							and pose.atlas is CanvasTexture and CharacterArt.silhouette(pose).end.y == 92,
+							"%s %s frame %d is registered at the original world density" % [id, direction, step])
+	var town: CantoMap = maps["canto1:z4_poor_quarter"]
+	for id: String in ["corwin", "old_woman", "child"]:
+		var npc := town._landmarks.get_node_or_null(id) as AnimatedSprite2D
+		check(npc != null and npc.position == town.anchor_position(id) and town.can_stand(npc.position),
+			"%s is at the existing reachable story anchor" % id)
+	await create_timer(3.6).timeout
+	for id: String in watched:
+		check(watched[id], "%s advanced to its idle gesture on the live map" % id)
 
 
 func _check_mmo_footprints() -> void:

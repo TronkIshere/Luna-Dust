@@ -1,0 +1,146 @@
+{
+  "art_source": "host_image",
+  "model": "Codex built-in ImageGen",
+  "seed": null,
+  "seed_note": "The host does not expose a seed or model version.",
+  "processing": "tools/art/build_npc_art.py",
+  "cell": [
+    64,
+    96
+  ],
+  "world_cell": [
+    32,
+    48
+  ],
+  "foot_line_y": 92,
+  "directions": [
+    "S",
+    "W",
+    "E",
+    "N"
+  ],
+  "frames_per_heading": 4,
+  "palette": "the same set of up to 16 colours used by each NPC idle atlas",
+  "outputs": {
+    "julian": {
+      "source": {
+        "path": "art/ref/characters/npcs/source/walk-julian.png",
+        "sha256": "544340a0853d4ed2fd4006105bfb5148f8fb96cc91efc73a51cf00ea311507be"
+      },
+      "prompt": "Produce a game-ready source drawing on transparent alpha showing SIXTEEN separate key poses of exactly the SAME original Luna Dust character in the FIRST attached reference. The second reference is the studio's approved Knight walk sheet for camera, animation spacing and pixel-cluster handling, not costume. Preserve all proportions, gear, materials, face coverage, hair, and principal colors from the first image. Julian, the mercenary: same worn iron plates, dishevelled hair hiding eyes, heavy left pauldron, round shield in the LEFT hand and short visibly broken blade in the RIGHT. Thumb and shield stay on the anatomically correct side in both lateral views. Heavy deliberate step. No helmet.\n\nMANDATORY exact four equally spaced columns across by four rows down, 16 full-body isolated sprites with wide transparent gaps and equal body scale. NO text, labels, lines, box frames, UI, background color, scenery, floor or cast shadows. Recommended canvas near square, no cropping. Crisp pixel cluster artwork with broad blocks of desaturated ink shading, true transparent alpha. Fixed close three-quarter TOP-DOWN map camera: tops of heads and shoulders visible, not flat side-on combat art. Use dark medieval gothic comic game style and neutral material lighting. Pose yaw for each row: row 1 facing DOWN / SOUTH, front visible; row 2 facing LEFT / WEST, true left profile with top-down view; row 3 facing RIGHT / EAST, distinct true right profile, preserve real handedness; row 4 facing UP / NORTH, back visible with face completely hidden. Make the row direction extremely clear from front, sides and back. Never turn within a row.\n\nAll rows use the EXACT SAME four sequential walk phases left to right: (1) first long contact, anatomically left foot planted ahead of hip and right leg visibly trailing; (2) passing pose, rear foot drawn in and passing the planted foot, feet closer, lifted knee; (3) opposite long contact, right foot planted ahead, LEFT leg visibly trailing, the reversed nearer/far leg overlap; (4) opposite passing pose. Step A and B must have an unmistakable shift in which near boot leads rather than a shift of whole body in the cell. Show all boots and entire weapons and held props with clear margins. Arms and hems may swing slightly, but root remains centered and body scale stays fixed across all 16 cells.",
+      "references": [
+        "art/ref/characters/npcs/source/guests.png (idle pose for julian)",
+        "art/ref/characters/knight/walk.png"
+      ],
+      "diffuse": {
+        "path": "game/assets/art/characters/canto_npcs/walk/julian.png",
+        "sha256": "1ef4bfecc16186b215eb631cf160d1e037a03cd63127e00b47a29d168db164e2"
+      },
+      "normal": {
+        "path": "game/assets/art/characters/canto_npcs/walk/julian-normal.png",
+        "sha256": "8b7c52acc854bd84192540d3d5d0771f954b42fe2ed9c56ce8a3f4a8045b4ec6"
+      },
+      "sprite_frames": {
+        "path": "game/assets/art/characters/canto_npcs/julian.tres",
+        "sha256": "5bf6257ec601d614b905a50694551a3f5f78b5aa9dfc5bcd56d93a2c83ba777f"
+      },
+      "fps": 6.0
+    },
+    "alice": {
+      "source": {
+        "path": "art/ref/characters/npcs/source/walk-alice.png",
+        "sha256": "03061e29188feba8a893ab540f2b28b8bb69697ec49d7e56a12254ece6a18fd5"
+      },
+      "prompt": "Produce a game-ready source drawing on transparent alpha showing SIXTEEN separate key poses of exactly the SAME original Luna Dust character in the FIRST attached reference. The second reference is the studio's approved Knight walk sheet for camera, animation spacing and pixel-cluster handling, not costume. Preserve all proportions, gear, materials, face coverage, hair, and principal colors from the first image. Alice, travelling priestess with tied-back uncovered brown hair, frayed bone-linen robe and dark stole. Slender downward rod in RIGHT hand, brown beads kept in LEFT. One foot showing ahead of the robe. No veil or glowing effects.\n\nMANDATORY exact four equally spaced columns across by four rows down, 16 full-body isolated sprites with wide transparent gaps and equal body scale. NO text, labels, lines, box frames, UI, background color, scenery, floor or cast shadows. Recommended canvas near square, no cropping. Crisp pixel cluster artwork with broad blocks of desaturated ink shading, true transparent alpha. Fixed close three-quarter TOP-DOWN map camera: tops of heads and shoulders visible, not flat side-on combat art. Use dark medieval gothic comic game style and neutral material lighting. Pose yaw for each row: row 1 facing DOWN / SOUTH, front visible; row 2 facing LEFT / WEST, true left profile with top-down view; row 3 facing RIGHT / EAST, distinct true right profile, preserve real handedness; row 4 facing UP / NORTH, back visible with face completely hidden. Make the row direction extremely clear from front, sides and back. Never turn within a row.\n\nAll rows use the EXACT SAME four sequential walk phases left to right: (1) first long contact, anatomically left foot planted ahead of hip and right leg visibly trailing; (2) passing pose, rear foot drawn in and passing the planted foot, feet closer, lifted knee; (3) opposite long contact, right foot planted ahead, LEFT leg visibly trailing, the reversed nearer/far leg overlap; (4) opposite passing pose. Step A and B must have an unmistakable shift in which near boot leads rather than a shift of whole body in the cell. Show all boots and entire weapons and held props with clear margins. Arms and hems may swing slightly, but root remains centered and body scale stays fixed across all 16 cells.",
+      "references": [
+        "art/ref/characters/npcs/source/guests.png (idle pose for alice)",
+        "art/ref/characters/knight/walk.png"
+      ],
+      "diffuse": {
+        "path": "game/assets/art/characters/canto_npcs/walk/alice.png",
+        "sha256": "994cd22190543736dbf43c3919e4842666bb36ea90158fb112e43e173d11d985"
+      },
+      "normal": {
+        "path": "game/assets/art/characters/canto_npcs/walk/alice-normal.png",
+        "sha256": "641769c771e5e60795be9df6bdbe5593dd805a614c1fc33a30da0b223350d917"
+      },
+      "sprite_frames": {
+        "path": "game/assets/art/characters/canto_npcs/alice.tres",
+        "sha256": "60011d18618d8d0d67cebfaa632b1034612b085877a8dcca33f2d6540b5c3c86"
+      },
+      "fps": 6.0
+    },
+    "dust_merchant": {
+      "source": {
+        "path": "art/ref/characters/npcs/source/walk-dust_merchant.png",
+        "sha256": "35c2ad1181d149e5cf3c4bf1e1f0a90c335fdce008e7d29e5c88698904f76365"
+      },
+      "prompt": "Produce a game-ready source drawing on transparent alpha showing SIXTEEN separate key poses of exactly the SAME original Luna Dust character in the FIRST attached reference. The second reference is the studio's approved Knight walk sheet for camera, animation spacing and pixel-cluster handling, not costume. Preserve all proportions, gear, materials, face coverage, hair, and principal colors from the first image. The distinctive gray-bearded dust merchant: floppy forked wide hat with tiny brass lantern on left brim, charcoal scarf, leather robe, bound ledger in his RIGHT hand and the short walking lantern pole in his LEFT hand, the same items and sides in every view. A slow steady walk. No light halos.\n\nMANDATORY exact four equally spaced columns across by four rows down, 16 full-body isolated sprites with wide transparent gaps and equal body scale. NO text, labels, lines, box frames, UI, background color, scenery, floor or cast shadows. Recommended canvas near square, no cropping. Crisp pixel cluster artwork with broad blocks of desaturated ink shading, true transparent alpha. Fixed close three-quarter TOP-DOWN map camera: tops of heads and shoulders visible, not flat side-on combat art. Use dark medieval gothic comic game style and neutral material lighting. Pose yaw for each row: row 1 facing DOWN / SOUTH, front visible; row 2 facing LEFT / WEST, true left profile with top-down view; row 3 facing RIGHT / EAST, distinct true right profile, preserve real handedness; row 4 facing UP / NORTH, back visible with face completely hidden. Make the row direction extremely clear from front, sides and back. Never turn within a row.\n\nAll rows use the EXACT SAME four sequential walk phases left to right: (1) first long contact, anatomically left foot planted ahead of hip and right leg visibly trailing; (2) passing pose, rear foot drawn in and passing the planted foot, feet closer, lifted knee; (3) opposite long contact, right foot planted ahead, LEFT leg visibly trailing, the reversed nearer/far leg overlap; (4) opposite passing pose. Step A and B must have an unmistakable shift in which near boot leads rather than a shift of whole body in the cell. Show all boots and entire weapons and held props with clear margins. Arms and hems may swing slightly, but root remains centered and body scale stays fixed across all 16 cells.",
+      "references": [
+        "art/ref/characters/npcs/source/civilians.png (idle pose for dust_merchant)",
+        "art/ref/characters/knight/walk.png"
+      ],
+      "diffuse": {
+        "path": "game/assets/art/characters/canto_npcs/walk/dust_merchant.png",
+        "sha256": "bad913c46f6460dbc03f8016f055f2f66378a6f16146cc6c7f83e69dde84baf3"
+      },
+      "normal": {
+        "path": "game/assets/art/characters/canto_npcs/walk/dust_merchant-normal.png",
+        "sha256": "b08d47a12cd566a82269d4eaf7222f4370d3ce81a5cc665b28afe43c74a1722d"
+      },
+      "sprite_frames": {
+        "path": "game/assets/art/characters/canto_npcs/dust_merchant.tres",
+        "sha256": "82a65c73d055fbc758ad755e8a44a20e1c6515ef8093d5e3c07d213465dcfcee"
+      },
+      "fps": 6.0
+    },
+    "old_woman": {
+      "source": {
+        "path": "art/ref/characters/npcs/source/walk-old_woman.png",
+        "sha256": "106547d011eaa8f2e0f86c3d05a3230f305cf1836b7e614bfad85ec4676a7e2e"
+      },
+      "prompt": "Produce a game-ready source drawing on transparent alpha showing SIXTEEN separate key poses of exactly the SAME original Luna Dust character in the FIRST attached reference. The second reference is the studio's approved Knight walk sheet for camera, animation spacing and pixel-cluster handling, not costume. Preserve all proportions, gear, materials, face coverage, hair, and principal colors from the first image. The elderly woman, deep dark gray hood and shawl, pale stained linen, hands clasping the same set of bronze beads. Gentle short shuffling steps, upper body hunched forward. Preserve the readable arm outline around beads.\n\nMANDATORY exact four equally spaced columns across by four rows down, 16 full-body isolated sprites with wide transparent gaps and equal body scale. NO text, labels, lines, box frames, UI, background color, scenery, floor or cast shadows. Recommended canvas near square, no cropping. Crisp pixel cluster artwork with broad blocks of desaturated ink shading, true transparent alpha. Fixed close three-quarter TOP-DOWN map camera: tops of heads and shoulders visible, not flat side-on combat art. Use dark medieval gothic comic game style and neutral material lighting. Pose yaw for each row: row 1 facing DOWN / SOUTH, front visible; row 2 facing LEFT / WEST, true left profile with top-down view; row 3 facing RIGHT / EAST, distinct true right profile, preserve real handedness; row 4 facing UP / NORTH, back visible with face completely hidden. Make the row direction extremely clear from front, sides and back. Never turn within a row.\n\nAll rows use the EXACT SAME four sequential walk phases left to right: (1) first long contact, anatomically left foot planted ahead of hip and right leg visibly trailing; (2) passing pose, rear foot drawn in and passing the planted foot, feet closer, lifted knee; (3) opposite long contact, right foot planted ahead, LEFT leg visibly trailing, the reversed nearer/far leg overlap; (4) opposite passing pose. Step A and B must have an unmistakable shift in which near boot leads rather than a shift of whole body in the cell. Show all boots and entire weapons and held props with clear margins. Arms and hems may swing slightly, but root remains centered and body scale stays fixed across all 16 cells.",
+      "references": [
+        "art/ref/characters/npcs/source/civilians.png (idle pose for old_woman)",
+        "art/ref/characters/knight/walk.png"
+      ],
+      "diffuse": {
+        "path": "game/assets/art/characters/canto_npcs/walk/old_woman.png",
+        "sha256": "8d1779e709ac93f67ec865bb5d9c66b16228b4ee80b8ab4e7db86912f8966041"
+      },
+      "normal": {
+        "path": "game/assets/art/characters/canto_npcs/walk/old_woman-normal.png",
+        "sha256": "4784a758cb6cd45c1334003d7d26d60857aad50ef74b66a3cccf5b5a50f3d431"
+      },
+      "sprite_frames": {
+        "path": "game/assets/art/characters/canto_npcs/old_woman.tres",
+        "sha256": "fb354cb403e0010b81fcb7a1b490b8011e891e28dee5c1ba2c2df1281a28b07f"
+      },
+      "fps": 6.0
+    },
+    "child": {
+      "source": {
+        "path": "art/ref/characters/npcs/source/walk-child.png",
+        "sha256": "bfead04646d425b9d8c6cf716cb15f294cb46a79bdb94ebbab8c5030a2a172a4"
+      },
+      "prompt": "Produce a game-ready source drawing on transparent alpha showing SIXTEEN separate key poses of exactly the SAME original Luna Dust character in the FIRST attached reference. The second reference is the studio's approved Knight walk sheet for camera, animation spacing and pixel-cluster handling, not costume. Preserve all proportions, gear, materials, face coverage, hair, and principal colors from the first image. The small child, camel-bone hood, dark brown short cape, rough tunic and boots; all locomotion gestures small and brisk. Never an adult silhouette. No equipment in either hand.\n\nMANDATORY exact four equally spaced columns across by four rows down, 16 full-body isolated sprites with wide transparent gaps and equal body scale. NO text, labels, lines, box frames, UI, background color, scenery, floor or cast shadows. Recommended canvas near square, no cropping. Crisp pixel cluster artwork with broad blocks of desaturated ink shading, true transparent alpha. Fixed close three-quarter TOP-DOWN map camera: tops of heads and shoulders visible, not flat side-on combat art. Use dark medieval gothic comic game style and neutral material lighting. Pose yaw for each row: row 1 facing DOWN / SOUTH, front visible; row 2 facing LEFT / WEST, true left profile with top-down view; row 3 facing RIGHT / EAST, distinct true right profile, preserve real handedness; row 4 facing UP / NORTH, back visible with face completely hidden. Make the row direction extremely clear from front, sides and back. Never turn within a row.\n\nAll rows use the EXACT SAME four sequential walk phases left to right: (1) first long contact, anatomically left foot planted ahead of hip and right leg visibly trailing; (2) passing pose, rear foot drawn in and passing the planted foot, feet closer, lifted knee; (3) opposite long contact, right foot planted ahead, LEFT leg visibly trailing, the reversed nearer/far leg overlap; (4) opposite passing pose. Step A and B must have an unmistakable shift in which near boot leads rather than a shift of whole body in the cell. Show all boots and entire weapons and held props with clear margins. Arms and hems may swing slightly, but root remains centered and body scale stays fixed across all 16 cells.",
+      "references": [
+        "art/ref/characters/npcs/source/civilians.png (idle pose for child)",
+        "art/ref/characters/knight/walk.png"
+      ],
+      "diffuse": {
+        "path": "game/assets/art/characters/canto_npcs/walk/child.png",
+        "sha256": "de8e9133b4e8e323f99bda8f2ca22c7df8d0a2a988da74f84f0ca360eabdd586"
+      },
+      "normal": {
+        "path": "game/assets/art/characters/canto_npcs/walk/child-normal.png",
+        "sha256": "9fc862756668a70b6748ce7796aa7fb25711c620863e07b2f084ff28f9bc5d6c"
+      },
+      "sprite_frames": {
+        "path": "game/assets/art/characters/canto_npcs/child.tres",
+        "sha256": "497e655ce05bedf6ea97d0f30679876153fab91201c5d80381389dc1ecb03c61"
+      },
+      "fps": 8.0
+    }
+  }
+}

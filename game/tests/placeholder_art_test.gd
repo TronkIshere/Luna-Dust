@@ -23,7 +23,7 @@ func _run() -> void:
 		var pose := PlaceholderArt.skill_pose(id)
 		var vfx := PlaceholderArt.skill_vfx(id)
 		var button := hud.skills.get_child(i) as Button
-		var ok: bool = icon != null and icon.get_size() == Vector2(32, 32) and pose != null and pose.get_size() == Vector2(80, 160) \
+		var ok: bool = icon != null and icon.get_size() == Vector2(32, 32) and pose != null and pose.get_size() == Vector2(256, 256) \
 			and vfx != null and vfx.get_size() == Vector2(128, 32) and button.get_meta("skill_id") == id \
 			and button.icon is AtlasTexture and (button.icon as AtlasTexture).region == (icon as AtlasTexture).region
 		check(ok, "%s: type icon, caster pose and VFX load and the combat skill button shows the icon" % id)
