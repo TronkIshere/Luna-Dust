@@ -2,7 +2,7 @@
 issue: 123
 key: P7-OPS-02
 schema: 1
-generated: 2026-11-26
+generated: 2026-11-28
 -->
 # Issue #123 — P7-OPS-02: execution context
 
@@ -20,14 +20,15 @@ generated: 2026-11-26
 | Type | implementation |
 | Estimate | M (≤ 1.5 person-weeks) (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-11-26 (sections A–L) |
+| Context document | schema 1 · generated 2026-11-28 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
-- **Why it exists:** Builds must be distributable through the chosen channels.
+- **Why it exists:** > **P7 disposition, 2026-11-28 ICT.** Deferred for the revised P7 run. Storefront, signing and release packaging remain future distribution work. The private #125 integration does not depend on #123. [Recorded A01–A08 authorization](https://github.com/TronkIshere/Luna-Dust/issues/118#issuecomment-7235501323).
+
+Builds must be distributable through the chosen channels.
 - **Expected result:** Release builds and store requirements prepared.
 - **Contribution to the phase:** Regression, security, load, ledger sanity, operations, closed beta, release candidate (IP-5) and the G2 launch decision. No new features or content.
-- **Feeds:** [#125](ISSUE-0125.md) `P7-INT-01` (integration/acceptance checkpoint).
 
 **Included**
 
@@ -53,34 +54,34 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
-| #99 `P7-DEC-21` Decide OQ-21 — Business model (including free vs. paid Cantos) | Decision dependency | The owner records the business model before Canto I production planning. | [ISSUE-0099.md](ISSUE-0099.md) | OPEN |
-| #116 `P6-GATE-01` P6 phase closure — Canto I content-complete sign-off | Phase gate | Content-complete sign-off and P6 closure. | [ISSUE-0116.md](ISSUE-0116.md) | OPEN |
-| #122 `P7-DEC-05` Decide OQ-05 — Distribution and storefront strategy | Decision dependency | The owner records the distribution channels for Canto I. | [ISSUE-0122.md](ISSUE-0122.md) | OPEN |
+| #99 `P7-DEC-21` Decide OQ-21 — Business model (including free vs. paid Cantos) | Hard dependency | The owner records the business model before Canto I production planning. | [ISSUE-0099.md](ISSUE-0099.md) | CLOSED |
+| #116 `P6-GATE-01` P6 phase closure — Canto I content-complete sign-off | Hard dependency | Content-complete sign-off and P6 closure. | [ISSUE-0116.md](ISSUE-0116.md) | CLOSED |
+| #122 `P7-DEC-05` Decide OQ-05 — Distribution and storefront strategy | Hard dependency | The owner records the distribution channels for Canto I. | [ISSUE-0122.md](ISSUE-0122.md) | CLOSED |
 
 #### #99 `P7-DEC-21`
 
-- **Why required:** A recorded decision fixes the direction this issue implements.
+- **Why required:** Produces an output this issue builds on.
 - **Outputs needed:** OQ-21 decision recorded
 - **Decisions/contracts it establishes:** The owner's recorded decision and its consequences.
 - **Check before starting:** #99 is CLOSED with accepted evidence; [ISSUE-0099.md](ISSUE-0099.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
 
 #### #116 `P6-GATE-01`
 
-- **Why required:** Phase entry: the previous phase's exit evidence (decisions, contracts, artifacts) must be accepted.
+- **Why required:** Produces an output this issue builds on.
 - **Outputs needed:** Closure note in the P6 plan
 - **Decisions/contracts it establishes:** Phase exit evidence and every decision/contract recorded during that phase.
 - **Check before starting:** #116 is CLOSED with accepted evidence; [ISSUE-0116.md](ISSUE-0116.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
 
 #### #122 `P7-DEC-05`
 
-- **Why required:** A recorded decision fixes the direction this issue implements.
+- **Why required:** Produces an output this issue builds on.
 - **Outputs needed:** OQ-05 decision recorded
 - **Decisions/contracts it establishes:** The owner's recorded decision and its consequences.
 - **Check before starting:** #122 is CLOSED with accepted evidence; [ISSUE-0122.md](ISSUE-0122.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
 
 ## E. Current technical state
 
-Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-11-28); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
 - **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Expected locations (PLANNED, illustrative until the architecture baseline #37):** deployment and monitoring configuration (location set by #82 / #121).
@@ -91,7 +92,7 @@ Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the p
 
 | Decision | Topic | Decision issue(s) | Status at generation | Relation to this issue |
 |---|---|---|---|---|
-| OQ-05 | owner decision / gate | [#122](ISSUE-0122.md) `P7-DEC-05` | OPEN | Upstream: must be closed **before** this issue starts (direct) |
+| OQ-05 | owner decision / gate | [#122](ISSUE-0122.md) `P7-DEC-05` | CLOSED on GitHub — read the recorded decision | Upstream: must be closed **before** this issue starts (direct) |
 
 **Rule:** a status of OPEN means *no option is approved*. Never treat a proposal, recommendation or this table as a decision; read the decision record in [ARCHITECTURE_DECISIONS_TO_RESOLVE.md](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md) / [OPEN_QUESTIONS_AND_DECISIONS.md](../../OPEN_QUESTIONS_AND_DECISIONS.md).
 
@@ -146,12 +147,12 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#99](ISSUE-0099.md) `P7-DEC-21` (OPEN), [#116](ISSUE-0116.md) `P6-GATE-01` (OPEN), [#122](ISSUE-0122.md) `P7-DEC-05` (OPEN)
+- **Hard blockers:** [#99](ISSUE-0099.md) `P7-DEC-21` (CLOSED), [#116](ISSUE-0116.md) `P6-GATE-01` (CLOSED), [#122](ISSUE-0122.md) `P7-DEC-05` (CLOSED)
 - **Soft dependencies:** none
 - **Can run in parallel with:** —
-- **Integration point:** [#125](ISSUE-0125.md) `P7-INT-01`
-- **Downstream consumers (wait for this issue):** [#125](ISSUE-0125.md) `P7-INT-01`
-- **Readiness at generation:** NOT READY — 3 hard prerequisite(s) open: #99, #116, #122.
+- **Integration point:** —
+- **Downstream consumers (wait for this issue):** none
+- **Readiness at generation:** all hard prerequisites closed — confirm acceptance, then Ready.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done
@@ -177,16 +178,16 @@ Synchronised from the GitHub issue:
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** —
+- **Work completed:** Storefront, signing and release packaging deferred for this run.
 - **Files changed:** —
 - **Tests run and results:** —
 - **AC status:** 0/5 verified
 - **Final interfaces and contracts:** —
 - **Known limitations / remaining work:** —
-- **Blockers:** #116 open, #122 open
-- **Decisions made during execution:** —
+- **Blockers:** Await a future distribution decision to resume.
+- **Decisions made during execution:** [A01–A08 approval](https://github.com/TronkIshere/Luna-Dust/issues/118#issuecomment-7235501323)
 - **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #116, #122 are open. Do not create a branch.
+- **Next exact action:** Keep the issue open and deferred. Private #125 has separate prerequisites.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0116.md, ISSUE-0122.md; the documents in §C
 
 ### Upstream change notices
@@ -197,4 +198,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-28 | Storefront, signing and release packaging deferred for this run. |

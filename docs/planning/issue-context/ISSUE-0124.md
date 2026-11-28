@@ -2,7 +2,7 @@
 issue: 124
 key: P7-QA-05
 schema: 1
-generated: 2026-11-26
+generated: 2026-11-28
 -->
 # Issue #124 — P7-QA-05: execution context
 
@@ -20,14 +20,15 @@ generated: 2026-11-26
 | Type | testing |
 | Estimate | M (≤ 1.5 person-weeks) (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-11-26 (sections A–L) |
+| Context document | schema 1 · generated 2026-11-28 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
-- **Why it exists:** Real players on production-like infrastructure before launch.
+- **Why it exists:** > **P7 disposition, 2026-11-28 ICT.** Closed by scope decision. The revised run uses ongoing developer testing under #120. The historical beta criteria below are unverified. Developer play and automation do not satisfy independent human evidence or certify beta stability. [Recorded A01–A08 authorization](https://github.com/TronkIshere/Luna-Dust/issues/118#issuecomment-7235501323).
+
+Real players on production-like infrastructure before launch.
 - **Expected result:** A closed beta with triaged and fixed findings.
 - **Contribution to the phase:** Regression, security, load, ledger sanity, operations, closed beta, release candidate (IP-5) and the G2 launch decision. No new features or content.
-- **Feeds:** [#125](ISSUE-0125.md) `P7-INT-01` (integration/acceptance checkpoint).
 
 **Included**
 
@@ -55,7 +56,7 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 | #118 `P7-QA-02` Security review — backend, authentication, admin and World Director tooling | Hard dependency | A security review with findings fixed or accepted. | [ISSUE-0118.md](ISSUE-0118.md) | OPEN |
 | #119 `P7-QA-03` Performance and load tests (2× target concurrency) | Hard dependency | Load-test results against agreed targets. | [ISSUE-0119.md](ISSUE-0119.md) | OPEN |
 | #120 `P7-QA-04` Ledger and economy sanity — reconciliation across Canto I flows | Hard dependency | Evidence that emission, sinks and balances reconcile. | [ISSUE-0120.md](ISSUE-0120.md) | OPEN |
-| #121 `P7-OPS-01` Release operations — deployment pipeline, monitoring and alerts, backups and restore drill, incident runbook | Hard dependency | A production-ready operational setup. | [ISSUE-0121.md](ISSUE-0121.md) | OPEN |
+| #121 `P7-OPS-01` Release operations — deployment pipeline, monitoring and alerts, backups and restore drill, incident runbook | Hard dependency | A production-ready operational setup. | [ISSUE-0121.md](ISSUE-0121.md) | CLOSED |
 
 #### #117 `P7-QA-01`
 
@@ -94,7 +95,7 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 ## E. Current technical state
 
-Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-11-28); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
 - **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Paths named by the issue:**
@@ -156,12 +157,12 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#117](ISSUE-0117.md) `P7-QA-01` (OPEN), [#118](ISSUE-0118.md) `P7-QA-02` (OPEN), [#119](ISSUE-0119.md) `P7-QA-03` (OPEN), [#120](ISSUE-0120.md) `P7-QA-04` (OPEN), [#121](ISSUE-0121.md) `P7-OPS-01` (OPEN)
+- **Hard blockers:** [#117](ISSUE-0117.md) `P7-QA-01` (OPEN), [#118](ISSUE-0118.md) `P7-QA-02` (OPEN), [#119](ISSUE-0119.md) `P7-QA-03` (OPEN), [#120](ISSUE-0120.md) `P7-QA-04` (OPEN), [#121](ISSUE-0121.md) `P7-OPS-01` (CLOSED)
 - **Soft dependencies:** none
 - **Can run in parallel with:** —
-- **Integration point:** [#125](ISSUE-0125.md) `P7-INT-01`
-- **Downstream consumers (wait for this issue):** [#125](ISSUE-0125.md) `P7-INT-01`
-- **Readiness at generation:** NOT READY — 5 hard prerequisite(s) open: #117, #118, #119, #120, #121.
+- **Integration point:** —
+- **Downstream consumers (wait for this issue):** none
+- **Readiness at generation:** NOT READY — 4 hard prerequisite(s) open: #117, #118, #119, #120.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done
@@ -181,22 +182,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
+- **Status:** DONE
 - **Started:** —
 - **Branch:** — (planned: `feature/124-p7-qa-05`)
-- **PR:** —
+- **PR:** P7 scope-record PR from docs/118-p7-authorization.
 - **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
+- **Merged commit:** Scope-record merge pending. No implementation commit for this disposition.
+- **Work completed:** Separate closed beta closed by scope decision. Developer play and the #120 synthetic sessions are engineering evidence.
 - **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/3 verified
-- **Final interfaces and contracts:** —
+- **Tests run and results:** Product acceptance tests are unverified. Scope-record validation is tracked in the planning PR.
+- **AC status:** 3 historical criteria unverified. No beta stability or independent player measurements were collected for this disposition.
+- **Final interfaces and contracts:** Existing interfaces and test tooling continue to apply.
 - **Known limitations / remaining work:** —
-- **Blockers:** #117 open, #118 open, #119 open, #120 open, #121 open
-- **Decisions made during execution:** —
+- **Blockers:** Scope cancellation.
+- **Decisions made during execution:** [A01–A08 approval](https://github.com/TronkIshere/Luna-Dust/issues/118#issuecomment-7235501323)
 - **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #117, #118, #119, #120, #121 are open. Do not create a branch.
+- **Next exact action:** Close as not planned after the scope record merges.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0117.md, ISSUE-0118.md, ISSUE-0119.md, ISSUE-0120.md, ISSUE-0121.md; the documents in §C
 
 ### Upstream change notices
@@ -207,4 +208,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-28 | Separate closed beta closed by scope decision. Developer play and the #120 synthetic sessions are engineering evidence. |

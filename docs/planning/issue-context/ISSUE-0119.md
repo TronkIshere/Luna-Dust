@@ -2,7 +2,7 @@
 issue: 119
 key: P7-QA-03
 schema: 1
-generated: 2026-11-26
+generated: 2026-11-28
 -->
 # Issue #119 — P7-QA-03: execution context
 
@@ -20,14 +20,16 @@ generated: 2026-11-26
 | Type | testing |
 | Estimate | M (≤ 1.5 person-weeks) (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-11-26 (sections A–L) |
+| Context document | schema 1 · generated 2026-11-28 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
-- **Why it exists:** Turn-based load is modest but must be proven.
+- **Why it exists:** > **P7 disposition, 2026-11-28 ICT.** Run a bounded representative load test at 2× expected concurrency with targets recorded before testing. Reuse existing tooling, warm up, take one official measurement and repeat only for diagnosis or a fix. Report p95 latency, error rate, settlement throughput and database load. [Recorded A01–A08 authorization](https://github.com/TronkIshere/Luna-Dust/issues/118#issuecomment-7235501323).
+
+Turn-based load is modest but must be proven.
 - **Expected result:** Load-test results against agreed targets.
 - **Contribution to the phase:** Regression, security, load, ledger sanity, operations, closed beta, release candidate (IP-5) and the G2 launch decision. No new features or content.
-- **Feeds:** [#124](ISSUE-0124.md) `P7-QA-05` (integration/acceptance checkpoint).
+- **Feeds:** [#125](ISSUE-0125.md) `P7-INT-01` (integration/acceptance checkpoint).
 
 **Included**
 
@@ -51,18 +53,18 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
-| #116 `P6-GATE-01` P6 phase closure — Canto I content-complete sign-off | Phase gate | Content-complete sign-off and P6 closure. | [ISSUE-0116.md](ISSUE-0116.md) | OPEN |
+| #116 `P6-GATE-01` P6 phase closure — Canto I content-complete sign-off | Hard dependency | Content-complete sign-off and P6 closure. | [ISSUE-0116.md](ISSUE-0116.md) | CLOSED |
 
 #### #116 `P6-GATE-01`
 
-- **Why required:** Phase entry: the previous phase's exit evidence (decisions, contracts, artifacts) must be accepted.
+- **Why required:** Produces an output this issue builds on.
 - **Outputs needed:** Closure note in the P6 plan
 - **Decisions/contracts it establishes:** Phase exit evidence and every decision/contract recorded during that phase.
 - **Check before starting:** #116 is CLOSED with accepted evidence; [ISSUE-0116.md](ISSUE-0116.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
 
 ## E. Current technical state
 
-Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-11-28); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
 - **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Paths named by the issue:**
@@ -124,12 +126,12 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#116](ISSUE-0116.md) `P6-GATE-01` (OPEN)
+- **Hard blockers:** [#116](ISSUE-0116.md) `P6-GATE-01` (CLOSED)
 - **Soft dependencies:** none
-- **Can run in parallel with:** [#117](ISSUE-0117.md) `P7-QA-01`, [#118](ISSUE-0118.md) `P7-QA-02`
-- **Integration point:** [#124](ISSUE-0124.md) `P7-QA-05`
-- **Downstream consumers (wait for this issue):** [#124](ISSUE-0124.md) `P7-QA-05`
-- **Readiness at generation:** NOT READY — 1 hard prerequisite(s) open: #116.
+- **Can run in parallel with:** —
+- **Integration point:** [#125](ISSUE-0125.md) `P7-INT-01`
+- **Downstream consumers (wait for this issue):** [#124](ISSUE-0124.md) `P7-QA-05`, [#125](ISSUE-0125.md) `P7-INT-01`
+- **Readiness at generation:** all hard prerequisites closed — confirm acceptance, then Ready.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done
@@ -155,16 +157,16 @@ Synchronised from the GitHub issue:
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** —
+- **Work completed:** Bounded representative load run approved.
 - **Files changed:** —
 - **Tests run and results:** —
 - **AC status:** 0/2 verified
 - **Final interfaces and contracts:** —
 - **Known limitations / remaining work:** —
-- **Blockers:** #116 open
-- **Decisions made during execution:** —
+- **Blockers:** Execution order waits for #118.
+- **Decisions made during execution:** [A01–A08 approval](https://github.com/TronkIshere/Luna-Dust/issues/118#issuecomment-7235501323)
 - **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #116 are open. Do not create a branch.
+- **Next exact action:** After #118, define thresholds before a warm-up and one official measurement at 2× expected concurrency.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0116.md; the documents in §C
 
 ### Upstream change notices
@@ -175,4 +177,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-28 | Bounded representative load run approved. |

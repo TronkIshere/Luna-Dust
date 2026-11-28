@@ -2,7 +2,7 @@
 issue: 306
 key: P7-QA-06
 schema: 1
-generated: 2026-11-26
+generated: 2026-11-28
 -->
 # Issue #306 — P7-QA-06: execution context
 
@@ -20,11 +20,13 @@ generated: 2026-11-26
 | Type | testing |
 | Estimate | S (≤ 3 person-days) (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-11-26 (sections A–L) |
+| Context document | schema 1 · generated 2026-11-28 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
-- **Why it exists:** Owner ruling on 2026-11-26 (P6 plan §11): during the unattended P6 run, the new-player criteria of #110 `P6-GD-01` (5 players finish the prologue) and #115 `P6-QA-02` (≥ 8 new-player playthroughs) are met with machine runs, labelled as such. The human data is owed before G2, as with #265.
+- **Why it exists:** > **P7 disposition, 2026-11-28 ICT.** No separate human new-player campaign is scheduled in this run. Keep this issue open for independent human evidence before G2. P6 machine measurements remain historical evidence. #120 developer sessions provide economy evidence only. [Recorded A01–A08 authorization](https://github.com/TronkIshere/Luna-Dust/issues/118#issuecomment-7235501323).
+
+Owner ruling on 2026-11-26 (P6 plan §11): during the unattended P6 run, the new-player criteria of #110 `P6-GD-01` (5 players finish the prologue) and #115 `P6-QA-02` (≥ 8 new-player playthroughs) are met with machine runs, labelled as such. The human data is owed before G2, as with #265.
 - **Expected result:** Human evidence that new players finish the Canto I prologue and the full Canto I without help.
 - **Contribution to the phase:** Regression, security, load, ledger sanity, operations, closed beta, release candidate (IP-5) and the G2 launch decision. No new features or content.
 - **Feeds:** [#126](ISSUE-0126.md) `P7-GATE-G2` (integration/acceptance checkpoint).
@@ -51,18 +53,18 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
-| #116 `P6-GATE-01` P6 phase closure — Canto I content-complete sign-off | Phase gate | Content-complete sign-off and P6 closure. | [ISSUE-0116.md](ISSUE-0116.md) | OPEN |
+| #116 `P6-GATE-01` P6 phase closure — Canto I content-complete sign-off | Hard dependency | Content-complete sign-off and P6 closure. | [ISSUE-0116.md](ISSUE-0116.md) | CLOSED |
 
 #### #116 `P6-GATE-01`
 
-- **Why required:** Phase entry: the previous phase's exit evidence (decisions, contracts, artifacts) must be accepted.
+- **Why required:** Produces an output this issue builds on.
 - **Outputs needed:** Closure note in the P6 plan
 - **Decisions/contracts it establishes:** Phase exit evidence and every decision/contract recorded during that phase.
 - **Check before starting:** #116 is CLOSED with accepted evidence; [ISSUE-0116.md](ISSUE-0116.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
 
 ## E. Current technical state
 
-Snapshot at generation (2026-11-26); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-11-28); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
 - **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
@@ -126,12 +128,12 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#116](ISSUE-0116.md) `P6-GATE-01` (OPEN)
+- **Hard blockers:** [#116](ISSUE-0116.md) `P6-GATE-01` (CLOSED)
 - **Soft dependencies:** none
 - **Can run in parallel with:** —
 - **Integration point:** [#126](ISSUE-0126.md) `P7-GATE-G2`
 - **Downstream consumers (wait for this issue):** [#126](ISSUE-0126.md) `P7-GATE-G2`
-- **Readiness at generation:** NOT READY — 1 hard prerequisite(s) open: #116.
+- **Readiness at generation:** all hard prerequisites closed — confirm acceptance, then Ready.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done
@@ -153,16 +155,16 @@ Synchronised from the GitHub issue:
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** —
+- **Work completed:** Separate human new-player collection is skipped for this run. P6 measurements remain historical machine evidence.
 - **Files changed:** —
 - **Tests run and results:** —
 - **AC status:** 0/3 verified
 - **Final interfaces and contracts:** —
 - **Known limitations / remaining work:** —
-- **Blockers:** #116 open
-- **Decisions made during execution:** —
+- **Blockers:** Independent human evidence due before G2.
+- **Decisions made during execution:** [A01–A08 approval](https://github.com/TronkIshere/Luna-Dust/issues/118#issuecomment-7235501323)
 - **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #116 are open. Do not create a branch.
+- **Next exact action:** Keep the issue open. Resume only under a future authorized human playtest.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0116.md; the documents in §C
 
 ### Upstream change notices
@@ -173,4 +175,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-28 | Separate human new-player collection is skipped for this run. P6 measurements remain historical machine evidence. |
