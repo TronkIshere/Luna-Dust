@@ -36,6 +36,7 @@ var _lunge_origin := Vector2.ZERO
 var _lunge_flip := false
 
 const CINEMATIC_DIRECTOR := preload("res://src/presentation/combat_cinematic_director.gd")
+const CINEMATIC_VFX := preload("res://src/presentation/combat_cinematic_vfx.gd")
 const INK_TRAIL := preload("res://src/presentation/combat_ink_trail.gd")
 const PROJECTILES := ["knife_throw", "dust_bolt"]
 const PROJECTILE_TRAVEL := 0.16
@@ -226,10 +227,15 @@ func _show_closeup(event: Dictionary, actor: AnimatedSprite2D, target: AnimatedS
 	var timeline := create_tween()
 	var initial_duration := 0.12 if _reduced_motion else 0.145
 	timeline.tween_method(_director.set_entry, 0.0, 1.0, initial_duration)
+	if not _reduced_motion and _flicker_enabled:
+		var preparation := _clip_seconds(_closeup_actor, clip, contact)
+		if preparation > 0.0:
+			timeline.tween_callback(_prepare_v3_effect.bind(results, context, profile, preparation))
 	_stage_windup(timeline, _closeup_actor, lead, clip, contact, motion, _closeup_root, authored, float(profile["zoom"]))
 	timeline.tween_callback(func() -> void: _director.set_camera(float(profile["zoom"])))
 	var missed: bool = event.get("result", "") == "miss"
-	var flight := _cue_contact(timeline, skill, _closeup_actor, lead, _closeup_root, clip, contact, missed)
+	var replace_effect := not missed and _opposed(_closeup_actor, lead) and CINEMATIC_VFX.available(profile["asset"])
+	var flight := _cue_contact(timeline, skill, _closeup_actor, lead, _closeup_root, clip, contact, missed, replace_effect)
 	timeline.tween_callback(_present_launch.bind(skill, results, lead, flight > 0.0))
 	var stop: float = profile["stop"] if results.any(func(result: Dictionary) -> bool:
 		return int(result.get("hp_delta", 0)) < 0 and result.get("result") != "miss") else 0.0
@@ -309,7 +315,8 @@ func _cinematic_profile(skill: String, attack: Dictionary, motion: String, resul
 		focus = 0.35
 	elif motion in ["tether", "leap"] or skill.ends_with("_undertow"):
 		focus = 0.45
-	return {"family": family, "heavy": heavy, "focus": focus,
+	return {"family": family, "asset": CINEMATIC_VFX.recipe_for(family, attack.get("kind", "")),
+		"heavy": heavy, "focus": focus,
 		"height": 155.0 if signature or heavy else (144.0 if motion == "leap" else 137.0),
 		"darkening": 0.55 if heavy or signature else (0.46 if family in ["heal", "guard"] else 0.52),
 		"zoom": 1.0 if heavy or signature else 0.78, "stop": 0.068 if heavy else 0.038,
@@ -343,11 +350,12 @@ func _present_cinematic_results(results: Array[Dictionary], context: Array[Dicti
 		var family: String = profile["family"]
 		var offensive_effect := family in ["psychic", "tide", "poison"] and _opposed(source, target)
 		if not missed and target != source and (delta < 0 or offensive_effect):
-			var trail := INK_TRAIL.new()
-			_closeup_root.add_child(trail)
-			var start := _effect_point(source, target, 0.66)
-			trail.fire(_closeup_root.to_local(start), _closeup_root.to_local(point),
-				family, profile["heavy"], _reduced_motion or not _flicker_enabled)
+			if not _show_v3_effect(target, target_id, context, profile["asset"], 0.0):
+				var trail := INK_TRAIL.new()
+				_closeup_root.add_child(trail)
+				var start := _effect_point(source, target, 0.66)
+				trail.fire(_closeup_root.to_local(start), _closeup_root.to_local(point),
+					family, profile["heavy"], _reduced_motion or not _flicker_enabled)
 		if delta != 0 or missed:
 			var value := tr("ui.feedback.miss") if missed else (("+%d" % delta) if delta > 0 else str(delta))
 			var ink := Color("#9fdfc2") if delta > 0 else (Color("#ffe6ac") if critical else Color("#efe2cc"))
@@ -356,12 +364,50 @@ func _present_cinematic_results(results: Array[Dictionary], context: Array[Dicti
 			_confirmed_reaction(target_id, target, context)
 
 
+func _prepare_v3_effect(results: Array[Dictionary], context: Array[Dictionary], profile: Dictionary,
+		duration: float) -> void:
+	var family: String = profile["family"]
+	for result: Dictionary in results:
+		if result.get("result") == "miss":
+			continue
+		var id: String = result.get("target_id", "")
+		var target: AnimatedSprite2D = _cinematic_sources.get(_units.get(id))
+		if target == null or not _opposed(_closeup_actor, target):
+			continue
+		if int(result.get("hp_delta", 0)) < 0 or family == "tide":
+			_show_v3_effect(target, id, context, profile["asset"], duration)
+			return
+
+
+func _show_v3_effect(target: AnimatedSprite2D, target_id: String, context: Array[Dictionary],
+		recipe: String, anticipation: float) -> bool:
+	if recipe.is_empty():
+		return false
+	var source := _closeup_root.to_local(_effect_point(_closeup_actor, target, 0.63))
+	var contact := _closeup_root.to_local(_effect_point(target, _closeup_actor, 0.63))
+	if recipe == "sea_sweep":
+		source = _closeup_actor.position - Vector2(0.0, 12.0)
+		contact = target.position - Vector2(0.0, 12.0)
+		for event: Dictionary in context:
+			if event.get("type") == "rank_changed" and event.get("unit_id") == target_id \
+					and int(event["to_rank"]) < int(event["from_rank"]):
+				# A resolved pull reverses the flow without modifying the actor's rank or the target's hitbox.
+				var stream := source
+				source = contact
+				contact = stream
+				break
+	var apparent_height := CharacterArt.rendered_extent(_closeup_actor)
+	return CINEMATIC_VFX.emit(_closeup_root, recipe, source, contact, apparent_height,
+		anticipation, _reduced_motion or not _flicker_enabled)
+
+
 func _cinematic_hit(target: AnimatedSprite2D, actor: AnimatedSprite2D, profile: Dictionary) -> void:
 	_play(target, &"hit")
 	target.pause()
 	if not _reduced_motion:
 		var family: String = profile["family"]
-		var recoil := 13.0 if family == "blunt" else (8.0 if profile["heavy"] else 4.0)
+		var strength := 13.0 if family == "blunt" else (8.0 if profile["heavy"] else 4.0)
+		var recoil := strength / float(target.get_meta(&"recoil_mass", 1.0))
 		var direction := signf(target.position.x - actor.position.x)
 		var saved := target.position
 		var flinch := _reaction_tween(target).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
@@ -569,7 +615,7 @@ func _edge(unit: AnimatedSprite2D, texture: Texture2D, right: bool) -> float:
 
 
 func _cue_contact(timeline: Tween, skill: String, actor: AnimatedSprite2D, receiver: AnimatedSprite2D,
-		parent: CanvasItem, clip: StringName, contact: int, missed: bool) -> float:
+		parent: CanvasItem, clip: StringName, contact: int, missed: bool, replace_effect := false) -> float:
 	var profile := _attack_profile(skill)
 	var authored := _timed_clip(clip, profile)
 	var enemy_travel: bool = profile.get("cue") == "travel"
@@ -587,7 +633,8 @@ func _cue_contact(timeline: Tween, skill: String, actor: AnimatedSprite2D, recei
 		if authored:
 			return PROJECTILE_TRAVEL
 		timeline.tween_interval(PROJECTILE_TRAVEL)
-	timeline.tween_callback(_play_skill_fx.bind(skill, actor, destination, parent, missed))
+	if not replace_effect:
+		timeline.tween_callback(_play_skill_fx.bind(skill, actor, destination, parent, missed))
 	return 0.0
 
 
@@ -768,6 +815,7 @@ func _effect_point(unit: AnimatedSprite2D, attacker: AnimatedSprite2D = null, me
 func _dress(big: AnimatedSprite2D, unit: AnimatedSprite2D) -> void:
 	big.sprite_frames = unit.sprite_frames
 	big.set_meta(&"combat_side", unit.get_meta(&"combat_side", unit.flip_h))
+	big.set_meta(&"recoil_mass", unit.get_meta(&"recoil_mass", 1.0))
 	if unit.has_meta(&"phase_idle"):
 		big.set_meta(&"phase_idle", unit.get_meta(&"phase_idle"))
 	else:

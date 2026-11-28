@@ -262,6 +262,13 @@ func _make_entry(fighter: Dictionary) -> Dictionary:
 	sprite.set_meta(&"combat_side", fighter["side"])
 	# Approved Canto I enemies already face left.
 	var local_id := character_id(fighter["id"])
+	if fighter["side"] == "enemy":
+		if PlaceholderArt.is_boss(art_id(fighter)):
+			sprite.set_meta(&"recoil_mass", 2.4)
+		elif PlaceholderArt.enemy_id(art_id(fighter)) in ["canto1:shellback", "canto1:crystal_sentinel"]:
+			sprite.set_meta(&"recoil_mass", 1.4)
+	elif local_id.trim_prefix("canto1:").get_slice("_", 0) in ["knight", "julian"]:
+		sprite.set_meta(&"recoil_mass", 1.4)
 	var art := CharacterArt.frames(local_id, true) if fighter["side"] == "party" else PlaceholderArt.enemy_frames(art_id(fighter), true)
 	var fallback := PARTY_FRAMES if fighter["side"] == "party" else ENEMY_FRAMES
 	sprite.sprite_frames = art if art != null else fallback
