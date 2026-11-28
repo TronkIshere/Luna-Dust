@@ -48,6 +48,20 @@ class LedgerTest {
     }
 
     @Test
+    void currenciesHaveSeparateBalancesAndCannotBeMixed() {
+        long goldPool = ledger.open("gold-system-" + run, "system", null, "gold");
+        long goldPlayer = ledger.open("gold-player-" + run, "player", null, "gold");
+        ledger.post(key("gold-award"), "gold award", List.of(new Leg(goldPool, -30), new Leg(goldPlayer, 30)));
+        assertEquals(30, ledger.balance(goldPlayer));
+        assertEquals(0, ledger.balance(player));
+        assertEquals("ledger_unbalanced", rejected(() -> ledger.post(key("mixed"), null,
+                List.of(new Leg(goldPlayer, -1), new Leg(player, 1)))).code());
+        assertEquals("ledger_account_conflict", rejected(() -> ledger.open("player-" + run, "player", null, "gold")).code());
+        assertEquals(30, ledger.balance(goldPlayer));
+        assertTrue(ledger.reconcile().isEmpty());
+    }
+
+    @Test
     void unbalancedTransactionsAreRejected() {
         assertEquals("ledger_unbalanced", rejected(() -> ledger.post(key("a"), null, List.of(new Leg(system, -5), new Leg(player, 4)))).code());
         assertEquals("ledger_unbalanced", rejected(() -> ledger.post(key("b"), null, List.of(new Leg(player, 5)))).code());

@@ -3,6 +3,7 @@
  "pack": "core",
  "locale": "en",
  "strings": {
+  "core:lantern_oil": "Lantern oil",
   "core:bandage": "Bandage",
   "core:ration": "Ration",
   "core:water": "Water",

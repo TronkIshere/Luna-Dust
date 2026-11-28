@@ -21,9 +21,13 @@ final class TradeExchange {
         }
     }
 
-    record Gear(String template, GearKind kind, String equippedMember, boolean bound, boolean away) {
+    record Gear(String template, GearKind kind, String equippedMember, boolean bound, boolean away, String lockedBy) {
+        Gear(String template, GearKind kind, String equippedMember, boolean bound, boolean away) {
+            this(template, kind, equippedMember, bound, away, null);
+        }
+
         Gear transfer() {
-            return new Gear(template, kind, null, bound, away);
+            return new Gear(template, kind, null, bound, away, lockedBy);
         }
     }
 
@@ -45,7 +49,7 @@ final class TradeExchange {
 
         TradeInventory inventory() {
             var items = new HashMap<String, TradeInventory.Item>();
-            gear.forEach((id, item) -> items.put(id, new TradeInventory.Item(item.template(), item.kind(), item.equippedMember(), item.bound())));
+            gear.forEach((id, item) -> items.put(id, new TradeInventory.Item(item.template(), item.kind(), item.equippedMember(), item.bound(), item.lockedBy())));
             return new TradeInventory(items, supplies, issuedRoster, observedSettlements);
         }
     }
@@ -83,7 +87,7 @@ final class TradeExchange {
         for (String id : lines.gear()) {
             Gear item = owner.gear().get(id);
             if (item == null) throw new Rejected(Reason.STALE_OWNERSHIP);
-            if (item.away() || item.bound() || !tradeable.test(item.template())) throw new Rejected(Reason.INELIGIBLE_ITEM);
+            if (item.away() || item.bound() || item.lockedBy() != null || !tradeable.test(item.template())) throw new Rejected(Reason.INELIGIBLE_ITEM);
         }
         for (var line : lines.supplies().entrySet()) {
             if (owner.supplies().getOrDefault(line.getKey(), 0) < line.getValue()) throw new Rejected(Reason.STALE_OWNERSHIP);

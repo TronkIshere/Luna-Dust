@@ -82,6 +82,37 @@ class SettlementTest {
     }
 
     @Test
+    void balanceEndpointRequiresAuthenticationAndShowsSeparateCurrencies() {
+        ApiClient api = new ApiClient(port);
+        var login = api.signUp(UUID.randomUUID() + "@example.test");
+        String token = read(login, "$.accessToken");
+        long account = Long.parseLong(read(login, "$.accountId"));
+        settle(account, reply("balance-run", "partial_extraction", 5, 0, 0));
+        var balances = api.call("GET", "/economy/v1/balances", null, "Authorization", "Bearer " + token);
+        assertEquals(200, balances.statusCode());
+        assertEquals(40, ((Number) read(balances, "$.gold")).intValue());
+        assertEquals(5, ((Number) read(balances, "$.luna_dust")).intValue());
+        assertEquals(401, api.call("GET", "/economy/v1/balances", null).statusCode());
+    }
+
+    @Test
+    void goldAwardsAreAtomicAndRetriesDoNotDuplicateThem() {
+        long account = newAccount();
+        var receipt = reply("gold-run", "full_extraction", 0, 0, 0);
+        settlements.faults = step -> { if (step.equals("settlement")) throw new IllegalStateException("injected"); };
+        assertThrows(IllegalStateException.class, () -> settle(account, receipt));
+        assertEquals(0L, jdbc.sql("SELECT count(*) FROM gold_expedition_awards WHERE account_id = ?")
+                .param(account).query(Long.class).single());
+        settlements.faults = step -> { };
+        settle(account, receipt);
+        settle(account, receipt);
+        assertEquals(100, ledger.balance(ledger.open("player:gold:" + account, "player", account, "gold")));
+        assertEquals(1L, jdbc.sql("SELECT count(*) FROM gold_expedition_awards WHERE account_id = ?")
+                .param(account).query(Long.class).single());
+        assertEquals(List.of(), ledger.reconcile());
+    }
+
+    @Test
     void everyRowOfTheEndingsTableIsSettled() {
         long account = newAccount();
         // GDD §9: extraction with objective (full LD), without (partial LD), Desperate Retreat (none), party wipe (none, burns).

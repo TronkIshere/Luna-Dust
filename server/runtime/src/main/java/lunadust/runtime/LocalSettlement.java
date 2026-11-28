@@ -184,6 +184,10 @@ final class LocalSettlement {
 
     /** Applies one Sanctuary service. The caller has already checked the expected revision. */
     synchronized void act(String kind, String target, int seed, Set<String> away) throws IOException, Refused {
+        act(kind, target, seed, away, false);
+    }
+
+    synchronized void act(String kind, String target, int seed, Set<String> away, boolean goldService) throws IOException, Refused {
         withDocument(document -> {
             var company = document.company;
             long week = week(document);
@@ -206,13 +210,13 @@ final class LocalSettlement {
                 if (index < 0) throw new Refused("member_unavailable");
                 var member = roster.get(index);
                 if (member.restingUntil > week || away.contains(member.id)) throw new Refused("member_unavailable");
-                if (dust(document) < REST_COST) throw new Refused("insufficient_dust");
+                if (!goldService && dust(document) < REST_COST) throw new Refused("insufficient_dust");
                 long ready = roster.stream().filter(other -> other.restingUntil <= week && !away.contains(other.id)).count();
                 // Weeks pass only through expeditions, so the last ready character cannot be benched.
                 if (ready <= 1) throw new Refused("no_ready_party");
                 var mind = member.mind;
                 roster.set(index, member.with(StressMind.initial(Math.max(0, mind.stress() - REST_RELIEF)), week + 1));
-                spent += REST_COST;
+                if (!goldService) spent += REST_COST;
             }
             document.company = new Company(next, spent, company.revision + 1, List.copyOf(roster), List.copyOf(recruited));
             save(document);

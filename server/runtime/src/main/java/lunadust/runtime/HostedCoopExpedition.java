@@ -87,11 +87,11 @@ public final class HostedCoopExpedition {
 
     public HostedCoopExpedition(String id, Company first, Company second, String scenario, String difficulty, int seed, Object modifier)
             throws IOException {
-        this(id, first, second, scenario, difficulty, seed, modifier, false);
+        this(id, first, second, scenario, difficulty, seed, modifier, false, null);
     }
 
     public HostedCoopExpedition(String id, Company first, Company second, String scenario, String difficulty, int seed,
-                                Object modifier, boolean recovery) throws IOException {
+                                Object modifier, boolean recovery, Boolean dustDrop) throws IOException {
         try {
             session = id;
             this.scenario = scenario;
@@ -99,6 +99,10 @@ public final class HostedCoopExpedition {
             WorldModifier pinned = modifier == null ? first.authority().cooperativeSessions().cooperativeModifier() : WorldModifier.parse(modifier);
             Player a = prepare(id, first, scenario, difficulty, seed, pinned);
             Player b = prepare(id, second, scenario, difficulty, seed, pinned);
+            for (Player player : List.of(a, b)) {
+                player.run().dustDrop = dustDrop;
+                player.run().rewardScenario = scenario;
+            }
             CoopPartyRules.validateBoth(a.roster(), b.roster());
             if (!a.state().rulesHash().equals(b.state().rulesHash())) throw new Refused("mismatched_content");
             players = Map.of(a.account(), a, b.account(), b);
@@ -380,10 +384,11 @@ public final class HostedCoopExpedition {
             fight.actors.stream().filter(actor -> actor.account() == account).forEach(actor -> minds.put(actor.localId(), result.minds().get(actor.id())));
             var consequences = previous.consequences();
             if (result.battle().outcome() == RankedBattle.Outcome.VICTORY && resolved.state().ending() == null) {
+                player.run().recordBossVictory(result.battle().encounterId());
                 consequences = ExpeditionConsequences.recordVictory(consequences, "battle-" + fight.id);
             }
             var mind = new ExpeditionMind(player.run().party.minds(), minds, result.revealedThrough());
-            player.run().snapshot = ExpeditionSessions.snapshot(resolved.state(), null, mind, consequences, resolved.packBeforeEnding());
+            player.run().snapshot = ExpeditionSessions.snapshot(player.run(), resolved.state(), null, mind, consequences, resolved.packBeforeEnding());
         }
         if (result.battle().outcome() == RankedBattle.Outcome.VICTORY && fight.participants.size() == 1) {
             Player other = peer(fight.initiator.account());

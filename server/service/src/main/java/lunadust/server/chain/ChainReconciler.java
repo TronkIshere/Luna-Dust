@@ -75,6 +75,43 @@ public class ChainReconciler {
             effect.keySet().forEach(wallet -> expected.putIfAbsent(wallet, 0L));
         }
         String error = null;
+        if (port instanceof WeaponChain chain) {
+            try {
+                for (var pendingMint : jdbc.sql("""
+                        SELECT w.asset,o.intent_key FROM weapon_withdrawals w JOIN chain_outbox o ON o.intent_key='weapon:' || w.id::text
+                        WHERE o.status='unknown' AND o.attempt_id IS NULL""").query().listOfRows()) {
+                    String asset = (String) pendingMint.get("asset");
+                    if (chain.assetOwner(asset) != null) {
+                        String key = (String) pendingMint.get("intent_key");
+                        jdbc.sql("UPDATE chain_outbox SET status='finalized',last_error='Core asset found' WHERE intent_key=? AND status='unknown'")
+                                .param(key).update();
+                        resolved.add(key);
+                    }
+                }
+                for (var asset : jdbc.sql("""
+                        SELECT w.asset,w.expected_owner FROM weapon_withdrawals w JOIN chain_outbox o
+                        ON o.intent_key = 'weapon:' || w.id::text WHERE o.status='finalized'""").query().listOfRows()) {
+                    String actual = chain.assetOwner((String) asset.get("asset"));
+                    if (!java.util.Objects.equals(actual,asset.get("expected_owner"))) {
+                        mismatches.add(Map.of("kind","asset_owner_mismatch","asset",asset.get("asset"),
+                                "expected",asset.get("expected_owner"),"actual",actual == null ? "missing" : actual));
+                    }
+                }
+                for (var row : jdbc.sql("""
+                        SELECT l.id,l.price,l.seller,l.buyer,w.asset,w.issuer FROM weapon_listings l
+                        JOIN weapon_withdrawals w ON w.id=l.withdrawal WHERE l.signature IS NOT NULL""").query().listOfRows()) {
+                    var sale = new WeaponChain.Sale(row.get("id").toString(),(String) row.get("asset"),
+                            (String) row.get("seller"),(String) row.get("buyer"),(String) row.get("issuer"),((Number)row.get("price")).longValue());
+                    expected.merge(sale.buyer(),-sale.price(),Long::sum);
+                    expected.merge(sale.seller(),sale.proceeds(),Long::sum);
+                    expected.merge(sale.artist(),sale.royalty(),Long::sum);
+                    expected.merge(treasury,sale.fee(),Long::sum);
+                }
+                dbConversionBurns(expected);
+            } catch (RuntimeException unavailable) {
+                error = "chain_unavailable";
+            }
+        }
         for (Map.Entry<String, Long> entry : expected.entrySet()) {
             String wallet = entry.getKey();
             long actual;
@@ -123,6 +160,11 @@ public class ChainReconciler {
         return report;
     }
 
+    private void dbConversionBurns(Map<String,Long> expected) {
+        jdbc.sql("SELECT wallet, sum(tld) AS burned FROM devnet_conversions GROUP BY wallet").query().listOfRows()
+                .forEach(row -> expected.merge((String)row.get("wallet"),-((Number)row.get("burned")).longValue(),Long::sum));
+    }
+
     /** Looks up every unknown intent that has an attempt ID and records what the chain says. */
     private List<String> resolveByAttempt() {
         record Open(String key, String attempt) {}
@@ -136,7 +178,8 @@ public class ChainReconciler {
                 continue;  // still unknown; the balance check below may resolve it
             }
             String next = switch (status) {
-                case FINALIZED, CONFIRMED -> "finalized";
+                case FINALIZED -> "finalized";
+                case CONFIRMED -> "confirmed";
                 case FAILED -> "failed";
                 case EXPIRED -> "expired";
                 default -> null;

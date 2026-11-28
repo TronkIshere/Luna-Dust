@@ -121,7 +121,7 @@ func _render_board() -> void:
 	var area := _button(_rows, "ui.bounty.leave_area" if in_area else "ui.bounty.join_area", _opt_out if in_area else opt_in)
 	area.disabled = not in_area and _roster.size() != 2
 	for contract: Dictionary in board.get("contracts", []):
-		var label := tr("ui.bounty.contract") % [contract["wanted"], int(board["reward_ld"])]
+		var label := tr("ui.bounty.contract") % [contract["wanted"], int(board["reward_gold"])]
 		var choice := _button(_rows, label, claim.bind(contract["id"]))
 		choice.disabled = not in_area or contract["wanted"] == _account or not contract["wanted_ready"] \
 			or contract["claimed"] or contract["pair_paid_today"] or not board["budget_available"]
@@ -131,7 +131,7 @@ func _render_hunt() -> void:
 	_clear_rows()
 	if hunt["state"] != "active":
 		_time.hide()
-		_notice.text = tr("ui.bounty.reward") % int(hunt["payout_ld"]) if int(hunt["payout_ld"]) > 0 else "ui.bounty.ended"
+		_notice.text = tr("ui.bounty.reward") % int(hunt["payout_gold"]) if int(hunt["payout_gold"]) > 0 else "ui.bounty.ended"
 		_button(_rows, "ui.bounty.title", _browse)
 		return
 	_time.show()
@@ -147,7 +147,7 @@ func _render_hunt() -> void:
 	for skill: Dictionary in view["actions"]:
 		for target: String in skill["target_ids"]:
 			var action := {"type": "use_skill", "skill_id": skill["skill_id"], "target_id": target}
-			_button(_rows, "%s → %s" % [Localization.display(skill["skill_id"]), RankedArena.short_name(target)], decide.bind(action))
+			_button(_rows, "%s â†’ %s" % [Localization.display(skill["skill_id"]), RankedArena.short_name(target)], decide.bind(action))
 	for target: String in view["move_target_ids"]:
 		_button(_rows, tr("ui.bounty.swap") % RankedArena.short_name(target), decide.bind({"type": "move_rank", "target_id": target}))
 	_button(_rows, "ui.combat.pass", decide.bind({"type": "pass_turn"}))

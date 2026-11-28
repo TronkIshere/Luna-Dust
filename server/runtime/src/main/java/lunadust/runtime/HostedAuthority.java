@@ -61,6 +61,13 @@ public final class HostedAuthority {
         return sessions.tradeCompany(account);
     }
 
+    public String rosterRole(String member) {
+        return settlement.tradeBasis().roster().stream().filter(row -> row.id().equals(member))
+                .map(LocalSettlement.Character::role).findFirst().orElse(null);
+    }
+
+    public void bindAccount(long account) { sessions.bindAccount(account); }
+
     public void restoreTrade(TradeInventory inventory, long dustDelta) {
         if (sessions.hasActiveRun()) throw new IllegalStateException("A trade journal entry cannot change a running expedition");
         settlement.restoreTrade(inventory, dustDelta);
@@ -120,8 +127,13 @@ public final class HostedAuthority {
     }
 
     public Map<String, Object> reply(Object request, Object worldModifier, boolean enableRecoveryForNewRuns) {
+        return reply(request, worldModifier, enableRecoveryForNewRuns, null);
+    }
+
+    public Map<String, Object> reply(Object request, Object worldModifier, boolean enableRecoveryForNewRuns, Boolean dustDrop) {
         this.worldModifier = worldModifier == null ? null : WorldModifier.parse(worldModifier);
-        return sessions.reply(request, enableRecoveryForNewRuns);
+        sessions.useSoloRoutes(dustDrop == null ? null : cooperativeCanto);
+        return sessions.reply(request, enableRecoveryForNewRuns, dustDrop);
     }
 
     public FallenGear.Origin recoveryOrigin(String session) { return sessions.recoveryOrigin(session); }

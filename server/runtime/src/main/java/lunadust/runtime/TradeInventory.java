@@ -9,10 +9,17 @@ import lunadust.rules.ExpeditionConsequences.GearKind;
 /** Version-independent company inventory in the server-owned trade journal. */
 public record TradeInventory(Map<String, Item> gear, Map<String, Integer> supplies, Set<String> issuedRoster,
                              int observedSettlements) {
-    public record Item(String template, GearKind kind, String equippedMember, boolean bound) {
+    public record Item(String template, GearKind kind, String equippedMember, boolean bound, String lockedBy) {
+        public Item(String template, GearKind kind, String equippedMember, boolean bound) {
+            this(template, kind, equippedMember, bound, null);
+        }
+
         public Item {
             Objects.requireNonNull(template);
             Objects.requireNonNull(kind);
+            if (lockedBy != null && (lockedBy.isBlank() || lockedBy.length() > 128)) {
+                throw new IllegalArgumentException("Invalid item lock transaction");
+            }
         }
     }
 
@@ -27,8 +34,12 @@ public record TradeInventory(Map<String, Item> gear, Map<String, Integer> suppli
 
     public Map<String, Object> snapshot() {
         var encodedGear = new LinkedHashMap<String, Object>();
-        gear.forEach((id, item) -> encodedGear.put(id, Map.of("template", item.template(), "kind", item.kind().name(),
-                "equipped_member", Objects.toString(item.equippedMember(), ""), "bound", item.bound())));
+        gear.forEach((id, item) -> {
+            var row = new LinkedHashMap<String, Object>(Map.of("template", item.template(), "kind", item.kind().name(),
+                    "equipped_member", Objects.toString(item.equippedMember(), ""), "bound", item.bound()));
+            if (item.lockedBy() != null) row.put("locked_by", item.lockedBy());
+            encodedGear.put(id, row);
+        });
         return Map.of("gear", encodedGear, "supplies", supplies, "issued_roster", issuedRoster.stream().sorted().toList(),
                 "settlements", observedSettlements);
     }
@@ -44,7 +55,7 @@ public record TradeInventory(Map<String, Item> gear, Map<String, Integer> suppli
             Map<?, ?> row = (Map<?, ?>) value;
             String equipped = (String) row.get("equipped_member");
             gear.put((String) id, new Item((String) row.get("template"), GearKind.valueOf((String) row.get("kind")),
-                    equipped.isEmpty() ? null : equipped, (boolean) row.get("bound")));
+                    equipped.isEmpty() ? null : equipped, (boolean) row.get("bound"), (String) row.get("locked_by")));
         });
         stacks.forEach((id, count) -> supplies.put((String) id, Math.toIntExact(((Number) count).longValue())));
         var issued = ((java.util.List<?>) object.get("issued_roster")).stream().map(String.class::cast).toList();

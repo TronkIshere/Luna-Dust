@@ -167,23 +167,15 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/283-p9-sol-06`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/4 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #141 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #141 are open. Do not create a branch.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0141.md; the documents in §C
+- **Status:** IN REVIEW
+- **Started:** 2026-11-29
+- **Branch:** `feature/game-economy`
+- **PR:** [#390](https://github.com/TronkIshere/Luna-Dust/pull/390)
+- **Work completed:** Durable inventory custody, server-owned gold and stock, Quartermaster and embark selection, Core weapon withdraw and deposit, co-signed devnet sales, test conversion and reconciliation.
+- **Tests and acceptance evidence:** [P9 weapon bridge report](../phases/evidence/P9_WEAPON_MARKET.md) and the PR validation record.
+- **Known limitations:** The devnet marketplace and conversion use authenticated APIs and wallet-signed transactions.
+- **Blockers:** #141 is closed. The persistent item-ownership model is included in this PR.
+- **Next exact action:** Review PR #390 against the devnet evidence and the online Godot loop.
 
 ### Upstream change notices
 

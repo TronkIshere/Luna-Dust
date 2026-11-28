@@ -393,12 +393,12 @@ class CoopApiTest {
         assertEquals("hunter_won", read(game, "$.state"));
         assertEquals(game.body(), ok(call(api, actor, "POST", path + "/decide", last, finalKey)).body());
         assertEquals(409, call(api, actor, "POST", path + "/decide", last, key()).statusCode());
-        assertEquals(4, ((Number) read(ok(call(api, hunter, "GET", path, null, key())), "$.payout_ld")).intValue());
+        assertEquals(40, ((Number) read(ok(call(api, hunter, "GET", path, null, key())), "$.payout_gold")).intValue());
         assertEquals(1L, count("bounty_payouts", hunter));
-        assertEquals(20, jdbc.sql("SELECT remaining_ld FROM bounty_budget WHERE version=1").query(Integer.class).single());
+        assertEquals(200, jdbc.sql("SELECT remaining_gold FROM bounty_budget WHERE version=1").query(Integer.class).single());
         assertEquals(0L, count("chronicle_entries", hunter));
         assertEquals(0L, count("chronicle_entries", wanted));
-        tx.executeWithoutResult(status -> assertEquals(4, expeditions.detachedCompany(winner, 0).tradeCompany(winner).dust()));
+        tx.executeWithoutResult(status -> assertEquals(0, expeditions.detachedCompany(winner, 0).tradeCompany(winner).dust()));
         String second = qualifyFixture(api, wanted, partner, false);
         ok(call(api, wanted, "POST", board + "/area", ROSTER, key()));
         assertEquals(409, call(api, hunter, "POST", board + "/contracts/" + second + "/claim", null, key()).statusCode());

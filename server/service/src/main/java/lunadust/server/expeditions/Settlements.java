@@ -69,6 +69,17 @@ public class Settlements {
         return delta;
     }
 
+    public void chargeRest(long account, Map<?, ?> request, Map<?, ?> reply) {
+        if (!(request.get("command") instanceof Map<?, ?> command) || !"rest".equals(command.get("type"))
+                || !"command_result".equals(reply.get("type")) || !(reply.get("view") instanceof Map<?, ?> view)
+                || !"gold".equals(view.get("rest_currency"))) return;
+        long price = ((Number) view.get("rest_cost")).longValue();
+        long player = ledger.open("player:gold:" + account, "player", account, "gold");
+        long sink = ledger.open("system:gold-sink", "system", null, "gold");
+        ledger.post("gold:rest:" + account + ":" + reply.get("revision"), "Sanctuary rest",
+                List.of(new Ledger.Leg(player,-price),new Ledger.Leg(sink,price)));
+    }
+
     /** Settles if {@code reply} ends an expedition (its view carries a settlement receipt); otherwise does nothing. */
     public void project(long account, Map<?, ?> reply) {
         if (!(reply.get("view") instanceof Map<?, ?> view) || !(view.get("settlement") instanceof Map<?, ?> receipt)) {
@@ -124,6 +135,21 @@ public class Settlements {
                 INSERT INTO settlements (account_id, expedition_id, ending, dust_awarded, ledger_tx, receipt)
                 VALUES (?, ?, ?, ?, ?, ?::jsonb) ON CONFLICT DO NOTHING""")
                 .params(account, expedition, receipt.get("ending"), dust, tx, ContentJson.write(receipt)).update();
+        if (inserted == 1) {
+            long gold = receipt.get("gold_awarded") instanceof Number award ? award.longValue() : switch (Objects.toString(receipt.get("ending"))) {
+                case "full_extraction" -> 100;
+                case "partial_extraction" -> 40;
+                default -> 0;
+            };
+            if (gold > 0) {
+                long source = ledger.open("system:gold-emission", "system", null, "gold");
+                long player = ledger.open("player:gold:" + account, "player", account, "gold");
+                long goldTx = ledger.post("gold:settlement:" + account + ":" + expedition, "expedition gold reward",
+                        List.of(new Ledger.Leg(source, -gold), new Ledger.Leg(player, gold)));
+                jdbc.sql("INSERT INTO gold_expedition_awards (account_id, expedition_id, amount, ledger_tx) VALUES (?, ?, ?, ?)")
+                        .params(account, expedition, gold, goldTx).update();
+            }
+        }
         faults.after("settlement");
         if (inserted == 1) {
             audit.record(account, "expedition.settled", "expedition:" + expedition,

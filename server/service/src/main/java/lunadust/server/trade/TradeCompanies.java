@@ -54,7 +54,7 @@ final class TradeCompanies implements TradeFinalizer.CompanyAuthority {
         var inventory = company.inventory();
         var gear = new LinkedHashMap<String, TradeExchange.Gear>();
         inventory.gear().forEach((id, item) -> gear.put(id, new TradeExchange.Gear(item.template(), item.kind(),
-                item.equippedMember(), item.bound(), company.inExpedition())));
+                item.equippedMember(), item.bound(), company.inExpedition(), item.lockedBy())));
         return new TradeExchange.Company(gear, inventory.supplies(), company.dust(), company.packSlots(),
                 inventory.issuedRoster(), inventory.observedSettlements());
     }
