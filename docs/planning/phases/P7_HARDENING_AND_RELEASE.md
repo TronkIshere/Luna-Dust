@@ -7,7 +7,7 @@
 | Item | Content |
 |------|---------|
 | Purpose | Release-grade quality, then the launch of Canto I |
-| Objectives | Regression consolidation. Security review. Load tests. Ledger sanity. Release operations. Distribution decision and preparation. Closed beta. Release candidate. G2. |
+| Objectives | Security delta, representative load, ledger acceptance and a private release candidate after P6.5. G2 and public release are on hold. |
 | Why it exists | Trust in permadeath and burning depends on stable saves, settlement and security |
 | Expected outcomes | Canto I live, with monitoring and recovery in place |
 | Entry criteria | [#116](https://github.com/TronkIshere/Luna-Dust/issues/116) `P6-GATE-01` accepted |
@@ -15,21 +15,29 @@
 | Phase-level acceptance | [#125](https://github.com/TronkIshere/Luna-Dust/issues/125) `P7-INT-01` then [#126](https://github.com/TronkIshere/Luna-Dust/issues/126) `P7-GATE-G2` |
 | Definition of Done | The owner's launch decision is recorded. Release notes published. |
 
-## 2. Scope
+## 2. Approved scope for the current run
 
-- **In scope:** QA, security, performance, ledger sanity, operations, distribution, closed beta, release.
-- **Out of scope:** new features or content. Blockchain features.
-- **Assumptions:** OQ-05 decided before any storefront commitment.
-- **Constraints:** release-grade gates. No bypassing failed checks.
-- **Open:** OQ-05 (until [#122](https://github.com/TronkIshere/Luna-Dust/issues/122) `P7-DEC-05`), OQ-21 implications.
-- **Replanning triggers:** critical security or settlement findings → G2 delayed until fixed.
+[A01–A08 approval, 2026-11-28 ICT](https://github.com/TronkIshere/Luna-Dust/issues/118#issuecomment-7235501323) records the campaign operator's delegated Owner decision.
+
+| Category | Application |
+|---|---|
+| A01 · Scope | [#118](https://github.com/TronkIshere/Luna-Dust/issues/118) security delta → [#119](https://github.com/TronkIshere/Luna-Dust/issues/119) representative load → [#120](https://github.com/TronkIshere/Luna-Dust/issues/120) full ledger acceptance → accepted [#332](https://github.com/TronkIshere/Luna-Dust/issues/332) → [#125](https://github.com/TronkIshere/Luna-Dust/issues/125) private integration. |
+| A02 · Review and merge | Follow [GITHUB_WORKFLOW §5.1](../execution/GITHUB_WORKFLOW.md#51-review-policy-hybrid), [§5.2](../execution/GITHUB_WORKFLOW.md#52-validation-local-first) and [§6](../execution/GITHUB_WORKFLOW.md#6-merging-authority-strategy-manual-checklist-and-cleanup). Request a qualified non-author review on the final PR head. When no qualified independent reviewer is available, the Project Owner personally records the §5.1 solo review. After the checklist passes, the Owner merges or separately authorizes the session to merge the identified PR and head. Reconfirm the gates if the head changes. The P6 exception expired with P6. |
+| A03 · Defects | Resolve defects within the assigned scope. Track unrelated defects separately. |
+| A04 · Thresholds | Define the representative workload and pass thresholds before #119. Maintain 2× expected concurrency and report p95 latency, error rate, settlement throughput and database load. Retain the original thresholds in the evidence. |
+| A05 · Economy | The Project Owner is the economy sign-off contact for #120 and may name a qualified reviewer. Preserve the acceptance criteria and the decisions in [#99](https://github.com/TronkIshere/Luna-Dust/issues/99) and [#371](evidence/P7_371_FINANCIAL_PLAN.md). |
+| A06 · Infrastructure | Use existing isolated local/staging infrastructure for assigned work. Storefront, signing and release packaging stay deferred. |
+| A07 · Developer testing | Reuse QA accounts or provision up to four persistent developer test accounts in isolated development/staging. Run bounded, repeatable batches with existing APIs, scripts and fixtures. Exercise expeditions, rewards, inventory, direct LD sales, barter, co-op, settlement, ownership, retries and reconciliation. Keep labelled synthetic economy and transaction data across sessions, with credentials, wallets and datasets separate from production. Use existing, approved Solana devnet capabilities only where implemented and applicable. |
+| A08 · Boundaries | P6.5 stays with its owner. Preserve the P8/P9 decisions and the [#283](https://github.com/TronkIshere/Luna-Dust/issues/283) deferral. Exclude G2, public release, real money, mainnet, valued assets, new features, a new testing framework, a marketplace implementation and a permanent background service. Escalate unresolved critical risks and decisions outside the delegation. |
+
+Cancel [#117](https://github.com/TronkIshere/Luna-Dust/issues/117) and reuse the current validation pipeline. Defer [#123](https://github.com/TronkIshere/Luna-Dust/issues/123) and close [#124](https://github.com/TronkIshere/Luna-Dust/issues/124) by scope decision. Developer play and automation provide synthetic evidence for #120. [#306](https://github.com/TronkIshere/Luna-Dust/issues/306) is deferred for this run and its independent human evidence remains due before G2. The accepted P6 measurements and closed #99, #121 and #122 decisions remain historical records.
 
 ## 3. Workstreams
 
 | Workstream | Issues |
 |-----------|--------|
-| Quality assurance | [#117](https://github.com/TronkIshere/Luna-Dust/issues/117) `P7-QA-01`, [#118](https://github.com/TronkIshere/Luna-Dust/issues/118) `P7-QA-02`, [#119](https://github.com/TronkIshere/Luna-Dust/issues/119) `P7-QA-03`, [#120](https://github.com/TronkIshere/Luna-Dust/issues/120) `P7-QA-04`, [#124](https://github.com/TronkIshere/Luna-Dust/issues/124) `P7-QA-05`, [#306](https://github.com/TronkIshere/Luna-Dust/issues/306) `P7-QA-06` (human new-player data owed by the P6 run; gates G2) |
-| Operations | [#121](https://github.com/TronkIshere/Luna-Dust/issues/121) `P7-OPS-01`, [#123](https://github.com/TronkIshere/Luna-Dust/issues/123) `P7-OPS-02` |
+| Quality assurance | [#118](https://github.com/TronkIshere/Luna-Dust/issues/118) security, [#119](https://github.com/TronkIshere/Luna-Dust/issues/119) load, [#120](https://github.com/TronkIshere/Luna-Dust/issues/120) ledger and developer testing |
+| Operations | Reuse [#121](https://github.com/TronkIshere/Luna-Dust/issues/121) evidence. [#123](https://github.com/TronkIshere/Luna-Dust/issues/123) is deferred. |
 | Decisions | [#122](https://github.com/TronkIshere/Luna-Dust/issues/122) `P7-DEC-05`, [#99](https://github.com/TronkIshere/Luna-Dust/issues/99) `P7-DEC-21` (moved from P6 on 2026-11-26; gates #123) |
 | Integration and release | [#125](https://github.com/TronkIshere/Luna-Dust/issues/125) `P7-INT-01`, [#126](https://github.com/TronkIshere/Luna-Dust/issues/126) `P7-GATE-G2` |
 
@@ -37,23 +45,18 @@
 
 | Task | Hard | Soft | Feeds |
 |------|------|------|-------|
-| QA-01…QA-04 | [#116](https://github.com/TronkIshere/Luna-Dust/issues/116) `P6-GATE-01` | — | QA-05 |
-| [#121](https://github.com/TronkIshere/Luna-Dust/issues/121) `P7-OPS-01` | [#98](https://github.com/TronkIshere/Luna-Dust/issues/98) `P5-GATE-01` | [#116](https://github.com/TronkIshere/Luna-Dust/issues/116) `P6-GATE-01` | QA-05 |
-| [#122](https://github.com/TronkIshere/Luna-Dust/issues/122) `P7-DEC-05` | [#7](https://github.com/TronkIshere/Luna-Dust/issues/7) `P0-GATE-01` | — | OPS-02 |
-| [#123](https://github.com/TronkIshere/Luna-Dust/issues/123) `P7-OPS-02` | DEC-05, [#116](https://github.com/TronkIshere/Luna-Dust/issues/116) `P6-GATE-01` | — | INT-01 |
-| [#124](https://github.com/TronkIshere/Luna-Dust/issues/124) `P7-QA-05` | QA-01…04, OPS-01 | — | INT-01 |
-| [#125](https://github.com/TronkIshere/Luna-Dust/issues/125) `P7-INT-01` | QA-05, OPS-02 | — | G2 |
+| #118, #119, #120 | Accepted [#116](https://github.com/TronkIshere/Luna-Dust/issues/116) | — | Private IP-5 |
+| [#125](https://github.com/TronkIshere/Luna-Dust/issues/125) `P7-INT-01` | Accepted #118, #119, #120 and #332 | — | G2 evidence when the Owner lifts the hold |
 
-## 5. Parallel development
+## 5. Execution order
 
-QA-01, QA-02, QA-03 and QA-04 start together after P6. OPS-01 can start once P5 is done (parallel with P6). DEC-05 can be decided anytime after P0. **Shared:** the release pipeline (owned by QA-01). Changes to it are coordinated. **Checkpoint:** QA-05 (closed beta), then INT-01.
+Work on one assigned issue and one scoped PR at a time in the order in §2. Verify closed and accepted prerequisites before creating the #125 integration branch.
 
 ## 6. Integration checkpoints
 
 | Checkpoint | Upstream | Result | Tests | Failure/recovery |
 |-----------|----------|--------|-------|------------------|
-| [#124](https://github.com/TronkIshere/Luna-Dust/issues/124) `P7-QA-05` Closed beta | QA-01…04, OPS-01 | Real players on production-like infrastructure | Stability thresholds agreed before the beta | Fix cycle. Owner may accept non-critical risks. |
-| [#125](https://github.com/TronkIshere/Luna-Dust/issues/125) `P7-INT-01` IP-5 Release candidate | QA-05, OPS-02 | RC proven end-to-end | Full regression, beta-save migration, playthrough | No release until green |
+| [#125](https://github.com/TronkIshere/Luna-Dust/issues/125) `P7-INT-01` IP-5 Private release candidate | #118, #119, #120, #332 | Final-art RC verified end-to-end on production-like development/staging | Existing validation and release checks, labelled pre-RC development/staging save migration without loss, recorded full playthrough, combined end-to-end and contract checks | Public release and G2 remain on hold |
 
 ## 7. Testing strategy
 
@@ -62,9 +65,9 @@ Include two-client regression coverage on the release candidate for the shared S
 - Full regression: functional, integration, determinism, contract, migration, E2E.
 - Security review and dependency scan.
 - Load tests at 2× expected concurrency.
-- Ledger reconciliation across ≥ 1,000 simulated sessions.
-- Restore drill.
-- Closed-beta stability metrics.
+- Ledger reconciliation with zero discrepancies across ≥ 1,000 simulated sessions. Report net supply per session for economy review and distinguish sales transfers from bounty disbursements, rewards and sinks. Verify configured bounty cap and budget, repeat-pair limits and unique inventory and LD movements.
+- Reuse the accepted restore drill where applicable.
+- Independent human evidence and any public-launch stability disposition remain with G2.
 
 ## 8. Risks
 
@@ -76,7 +79,7 @@ Include two-client regression coverage on the release candidate for the shared S
 
 ## 9. Deliverables
 
-Release pipeline · security, load, ledger, beta reports · runbook · channel-ready builds · RC evidence · G2 record · release notes.
+For this run, deliver the security, load and ledger reports and the private RC evidence. The public release record and release notes belong to the held launch decision.
 
 ## 10. Phase closure
 

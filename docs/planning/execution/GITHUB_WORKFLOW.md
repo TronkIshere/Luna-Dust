@@ -244,6 +244,6 @@ The merger ticks this list in a PR comment before merging:
 | P0 | Docs link check. `python scripts/planning/issue_context.py check --offline`. Placeholder Godot export. Placeholder Java build ([#5](https://github.com/TronkIshere/Luna-Dust/issues/5) `P0-ENV-03`). |
 | P2+ | Godot tests, rules unit tests, golden replays (Windows and Linux), contract tests, content validation (plus conformance for option B) |
 | P5+ | Backend integration tests (real PostgreSQL), failure-injection suites, migration tests |
-| P7 | Full release pipeline ([#117](https://github.com/TronkIshere/Luna-Dust/issues/117) `P7-QA-01`) |
+| P7 | Full local validation and existing release checks. The revised run cancels [#117](https://github.com/TronkIshere/Luna-Dust/issues/117); see the [approved P7 scope](../phases/P7_HARDENING_AND_RELEASE.md#2-approved-scope-for-the-current-run). |
 
 The online `issue_context.py check` needs a token with read access to issues. Run it locally before merges until CI has such a token.
