@@ -390,7 +390,7 @@ public class Expeditions {
             case "coop" -> host.authority.restoreCoop(effect);
             case "recovery" -> host.authority.restoreRecoveredGear(account, effect);
             case "bounty" -> host.authority.restoreTrade(host.authority.tradeCompany(account).inventory(), ((Number) effect.get("dust_delta")).longValue());
-            case "trade" -> host.authority.restoreTrade(TradeInventory.read(effect.get("inventory")),
+            case "trade", "item_lock" -> host.authority.restoreTrade(TradeInventory.read(effect.get("inventory")),
                     ((Number) effect.get("dust_delta")).longValue());
             default -> throw new IllegalStateException("Unknown company effect " + event.type());
         }

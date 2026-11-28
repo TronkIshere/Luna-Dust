@@ -100,7 +100,7 @@ final class ExpeditionSessions {
             applyReceiptToTradeInventory(account, recent, gear, stock);
         }
         gear.replaceAll((id, item) -> item.equippedMember() == null || current.contains(item.equippedMember()) ? item
-                : new TradeInventory.Item(item.template(), item.kind(), null, item.bound()));
+                : new TradeInventory.Item(item.template(), item.kind(), null, item.bound(), item.lockedBy()));
         var inventory = new TradeInventory(gear, stock, issued, basis.receipts().size());
         return new HostedAuthority.TradeCompany(inventory, basis.dust(), Exploration.MAX_PACK_SLOTS, hasActiveRun());
     }

@@ -3,6 +3,7 @@ package lunadust.server.trade;
 import static lunadust.server.ApiClient.read;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.net.http.HttpResponse;
@@ -39,6 +40,7 @@ class TradeApiTest {
     @Autowired Expeditions expeditions;
     @Autowired Ledger ledger;
     @Autowired TradeJournal journal;
+    @Autowired ItemLocks itemLocks;
     @Autowired TransactionTemplate tx;
     ApiClient api;
 
@@ -48,6 +50,91 @@ class TradeApiTest {
 
     @BeforeEach
     void client() { api = new ApiClient(port); }
+
+    @Test
+    void itemLockRollsBackWithItsEnclosingTransaction() {
+        Player owner = present();
+        String item = gear(owner).getFirst();
+        assertThrows(IllegalStateException.class, () -> tx.executeWithoutResult(status -> {
+            itemLocks.lock(owner.account(), item, "rollback-test");
+            throw new IllegalStateException("injected failure");
+        }));
+        expeditions.evict(owner.account());
+        assertTrue(gear(owner).contains(item));
+        assertEquals(0L, jdbc.sql("SELECT count(*) FROM item_lock_events WHERE account_id = ? AND operation_id = ?")
+                .params(owner.account(), "rollback-test").query(Long.class).single());
+        itemLocks.lock(owner.account(), item, "rollback-test");
+        expeditions.evict(owner.account());
+        assertFalse(gear(owner).contains(item));
+    }
+
+    @Test
+    void lockedWeaponCannotEnterAnExpedition() {
+        Player owner = present();
+        var inventory = expeditions.detachedCompany(owner.account(), 0).tradeCompany(owner.account()).inventory();
+        String weapon = inventory.gear().entrySet().stream()
+                .filter(row -> "knight_1".equals(row.getValue().equippedMember())
+                        && row.getValue().kind() == lunadust.rules.ExpeditionConsequences.GearKind.WEAPON)
+                .findFirst().orElseThrow().getKey();
+        itemLocks.lock(owner.account(), weapon, "bridge-expedition");
+        String session = "locked-weapon-run";
+        var start = Map.of("type", "command_request", "request_id", "start", "session_id", session, "versions", VERSIONS,
+                "expected_revision", 0, "idempotency_key", "start", "command",
+                Map.of("type", "start_run", "scenario_id", "expedition", "party_ids", List.of("knight_1", "rogue_2")));
+        var played = ok(call(owner, "POST", "/expeditions/" + session + "/commands", Map.of("seq", 1, "command", start), key()));
+        assertEquals("command_result", read(played, "$.type"));
+        var presentation = ok(call(owner, "GET", "/expeditions/" + session + "/presentation/v1?revision=1", null, key()));
+        assertFalse(presentation.body().contains(weapon));
+        assertThrows(lunadust.server.web.ApiException.class,
+                () -> itemLocks.unlock(owner.account(), weapon, "bridge-expedition"));
+    }
+
+    @Test
+    void competingItemLocksHaveExactlyOneWinner() {
+        Player owner = present();
+        String item = gear(owner).getFirst();
+        CountDownLatch start = new CountDownLatch(1);
+        var attempts = java.util.stream.Stream.of("first", "second").map(operation -> CompletableFuture.supplyAsync(() -> {
+            try {
+                start.await();
+                itemLocks.lock(owner.account(), item, operation);
+                return true;
+            } catch (lunadust.server.web.ApiException rejected) {
+                return false;
+            } catch (InterruptedException interrupted) {
+                Thread.currentThread().interrupt();
+                throw new IllegalStateException(interrupted);
+            }
+        })).toList();
+        start.countDown();
+        assertEquals(1, attempts.stream().filter(CompletableFuture::join).count());
+        expeditions.evict(owner.account());
+        assertFalse(gear(owner).contains(item));
+        assertEquals(1L, jdbc.sql("SELECT count(*) FROM item_lock_events WHERE account_id = ? AND action = 'lock'")
+                .param(owner.account()).query(Long.class).single());
+    }
+
+    @Test
+    void itemLockSurvivesReplayAndOnlyItsOperationCanReleaseIt() {
+        Player owner = present();
+        Player other = present();
+        String item = gear(owner).getFirst();
+        assertThrows(lunadust.server.web.ApiException.class, () -> itemLocks.lock(other.account(), item, "other"));
+        itemLocks.lock(owner.account(), item, "bridge-1");
+        itemLocks.lock(owner.account(), item, "bridge-1");
+        expeditions.evict(owner.account());
+        assertFalse(gear(owner).contains(item));
+        var inventory = expeditions.detachedCompany(owner.account(), expeditions.lastSeq(owner.account())).tradeCompany(owner.account()).inventory();
+        assertEquals("bridge-1", inventory.gear().get(item).lockedBy());
+        assertThrows(lunadust.server.web.ApiException.class, () -> itemLocks.lock(owner.account(), item, "bridge-2"));
+        assertThrows(lunadust.server.web.ApiException.class, () -> itemLocks.unlock(owner.account(), item, "bridge-2"));
+        itemLocks.unlock(owner.account(), item, "bridge-1");
+        itemLocks.unlock(owner.account(), item, "bridge-1");
+        expeditions.evict(owner.account());
+        assertTrue(gear(owner).contains(item));
+        assertEquals(2L, jdbc.sql("SELECT count(*) FROM item_lock_events WHERE account_id = ? AND operation_id = ?")
+                .params(owner.account(), "bridge-1").query(Long.class).single());
+    }
 
     @Test
     void authenticatedClientsBarterAndSellWithImmutableReceiptsAndReplay() {

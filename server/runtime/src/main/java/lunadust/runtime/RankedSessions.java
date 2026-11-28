@@ -221,7 +221,8 @@ final class RankedSessions {
     }
 
     private static List<ExpeditionConsequences.Gear> equippedGear(TradeInventory inventory, String member) {
-        return inventory.gear().entrySet().stream().filter(entry -> member.equals(entry.getValue().equippedMember()))
+        return inventory.gear().entrySet().stream().filter(entry -> member.equals(entry.getValue().equippedMember())
+                        && entry.getValue().lockedBy() == null)
                 .sorted(Map.Entry.comparingByKey()).map(entry -> new ExpeditionConsequences.Gear(entry.getKey(),
                         entry.getValue().template(), entry.getValue().kind())).toList();
     }

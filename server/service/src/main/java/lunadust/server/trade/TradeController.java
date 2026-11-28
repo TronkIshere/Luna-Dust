@@ -117,7 +117,7 @@ final class TradeController {
     }
 
     private boolean canOffer(TradeExchange.Gear item) {
-        return !item.bound() && !item.away() && catalogue.tradeable(item.template());
+        return !item.bound() && !item.away() && item.lockedBy() == null && catalogue.tradeable(item.template());
     }
 
     private ResponseEntity<String> once(long actor, String action, long offer, String body, String key, int status,
