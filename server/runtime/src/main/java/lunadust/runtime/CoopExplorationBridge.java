@@ -74,6 +74,13 @@ final class CoopExplorationBridge {
         return copy(explorer, pack, resolved, explorer.pendingEncounter());
     }
 
+    static Exploration.State carry(Exploration.State state, String item) {
+        if (state.pack().size() >= Exploration.MAX_PACK_SLOTS) throw new HostedCoopExpedition.Refused("pack_full");
+        var pack = new ArrayList<>(state.pack());
+        pack.add(new Exploration.PackItem(item, Exploration.ItemKind.FOUND_LOOT));
+        return copy(state, pack, state.resolved(), state.pendingEncounter());
+    }
+
     private static boolean sameLayout(Exploration.State first, Exploration.State second) {
         return first.seed() == second.seed() && first.rulesHash().equals(second.rulesHash());
     }

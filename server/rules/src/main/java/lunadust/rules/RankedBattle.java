@@ -245,6 +245,7 @@ public final class RankedBattle {
     private final CharacterCombat characters;
     /** Prologue rules (D-38, Lore XVIII §6 and §10): no party member dies; scripted falls by unit ID and round. */
     private final boolean prologue;
+    private final boolean duel;
     private final Map<String, Integer> scriptedFalls;
     private final EnemyCombat enemies;
 
@@ -308,10 +309,11 @@ public final class RankedBattle {
         this.rulesHash = digest("ranked_battle_v1\n" + skillIndex + "\n" + itemIndex + "\n" + retreatStress
                 + "\n" + plannerRevision + characterRevision + enemyRevision);
         this.prologue = false;
+        this.duel = false;
         this.scriptedFalls = Map.of();
     }
 
-    private RankedBattle(RankedBattle base, Map<String, Integer> falls) {
+    private RankedBattle(RankedBattle base, Map<String, Integer> falls, boolean duel) {
         var ordered = new TreeMap<String, Integer>();
         falls.forEach((id, round) -> {
             identifier(id);
@@ -324,16 +326,20 @@ public final class RankedBattle {
         planner = base.planner;
         characters = base.characters;
         enemies = base.enemies;
-        prologue = true;
+        prologue = !duel;
+        this.duel = duel;
         scriptedFalls = Collections.unmodifiableMap(ordered);
-        rulesHash = digest(base.rulesHash + "\nprologue " + ordered);
+        rulesHash = digest(base.rulesHash + (duel ? "\nhunt_duel_v1" : "\nprologue " + ordered));
     }
 
     /**
      * The same battle under prologue rules: a party member at 0 HP never takes the deathblow (it has fallen), the party
      * loses when every member has fallen, and each scripted unit falls at the start of its round if it still stands.
      */
-    public RankedBattle prologue(Map<String, Integer> falls) { return new RankedBattle(this, falls); }
+    public RankedBattle prologue(Map<String, Integer> falls) { return new RankedBattle(this, falls, false); }
+
+    /** Both sides wait for their own account in a temporary bounty hunt. */
+    public RankedBattle duel() { return new RankedBattle(this, Map.of(), true); }
 
     public Accepted begin(int seed, long priorSequence, String encounterId, List<Unit> party, List<Unit> enemies,
                           int light, int retreatLightAdjustment, boolean sealed, Opening opening,
@@ -372,7 +378,7 @@ public final class RankedBattle {
     public Result command(State state, Action action, ExpeditionStress mind) {
         if (!rulesHash.equals(state.rulesHash())) return new Rejected(state, "rules_mismatch", false);
         Fighter actor = state.fighter(state.actorId());
-        if (actor == null || actor.side() != Side.PARTY) return new Rejected(state, "battle_inactive", false);
+        if (actor == null || !duel && actor.side() != Side.PARTY) return new Rejected(state, "battle_inactive", false);
         if (!valid(state, actor, action)) return new Rejected(state, "invalid_command", false);
         var run = new Run(state, mind);
         run.execute(actor, action);
@@ -385,7 +391,7 @@ public final class RankedBattle {
     public Preview preview(State state, String skillId, String targetId) {
         if (skillId == null || !rulesHash.equals(state.rulesHash())) return null;
         Fighter actor = state.fighter(state.actorId());
-        if (actor == null || actor.side() != Side.PARTY) return null;
+        if (actor == null || !duel && actor.side() != Side.PARTY) return null;
         Skill skill = skills.get(skillId);
         var selection = new UseSkill(skillId, targetId);
         if (!valid(state, actor, selection)) return null;
@@ -393,9 +399,27 @@ public final class RankedBattle {
         return new Preview(skillId, targetId, hit(state, actor, target, skill));
     }
 
+    /** Read-only normal-frame estimate using the same target redirection and chance as the actual roll. */
+    public Integer publicCritPercent(State state, String skillId, String targetId) {
+        if (preview(state, skillId, targetId) == null) return null;
+        Skill skill = skills.get(skillId);
+        if (skill.kind() == Kind.EFFECT || characters.rules(skill.id()).healPercent() != 0) return null;
+        Fighter actor = state.fighter(state.actorId());
+        Fighter target = defended(state, actor, skill, state.fighter(targetId));
+        return critChance(state, actor, target, skill);
+    }
+
+    private int critChance(State state, Fighter actor, Fighter target, Skill skill) {
+        int chance = rawCrit(state, actor, skill);
+        if (characters.perks(actor.id()).opportunist() && actor.side() != target.side()
+                && (target.condition(Status.MARK) != null || target.condition(Status.STUN) != null
+                || state.round() == 1 && state.opening() == Opening.ADVANTAGE)) chance += 15;
+        return clamp(chance, 0, 40);
+    }
+
     public Options options(State state) {
         Fighter actor = state.fighter(state.actorId());
-        if (actor == null || actor.side() != Side.PARTY || !rulesHash.equals(state.rulesHash())) {
+        if (actor == null || !duel && actor.side() != Side.PARTY || !rulesHash.equals(state.rulesHash())) {
             return new Options(Map.of(), List.of(), Map.of(), null);
         }
         var choices = new LinkedHashMap<String, List<String>>();
@@ -433,7 +457,7 @@ public final class RankedBattle {
                     || !skills.keySet().containsAll(unit.skills())) {
                 throw new IllegalArgumentException("Unknown or duplicate skill for " + unit.id());
             }
-            if (side == Side.ENEMY) planner.validateEnemy(unit);
+            if (side == Side.ENEMY && !duel) planner.validateEnemy(unit);
             fighters.add(new Fighter(unit, side, rank, unit.hp(), unit.conditions()));
             rank += unit.size();
         }
@@ -674,8 +698,8 @@ public final class RankedBattle {
                     if (actor.condition(Status.STUN) != null) {
                         emit("status_tick", "unit_id", actor.id(), "status_id", wire(Status.STUN));
                         execute(actor, new Pass());
-                    } else if (actor.side() == Side.PARTY) {
-                        planAheadIfLastPartyTurn();
+                    } else if (duel || actor.side() == Side.PARTY) {
+                        if (!duel) planAheadIfLastPartyTurn();
                         stress(ExpeditionStress.Source.event(ExpeditionStress.Cause.ACTIVE_TURN, actor.id(), actor.id()));
                         flushStress();
                         return;
@@ -754,7 +778,7 @@ public final class RankedBattle {
                     .thenComparing(fighter -> roll.get(fighter.id()), Comparator.reverseOrder()));
             var plannedOrder = active.stream().map(Fighter::id).toList();
             var committed = new ArrayList<Intent>();
-            for (Fighter enemy : prior.living(Side.ENEMY)) {
+            for (Fighter enemy : duel ? List.<Fighter>of() : prior.living(Side.ENEMY)) {
                 State context = planningContext(planned, plannedOrder, committed);
                 var forced = forcedChoices(context, enemy);
                 var choices = !forced.isEmpty() ? forced : enemy.unit().skills().stream()
@@ -1034,14 +1058,6 @@ public final class RankedBattle {
                 fled = true;
             }
             if (fled) arrange(snapshot().living(boss.side()));
-        }
-
-        private int critChance(State state, Fighter actor, Fighter target, Skill skill) {
-            int chance = rawCrit(state, actor, skill);
-            if (characters.perks(actor.id()).opportunist() && actor.side() != target.side()
-                    && (target.condition(Status.MARK) != null || target.condition(Status.STUN) != null
-                    || state.round() == 1 && state.opening() == Opening.ADVANTAGE)) chance += 15;
-            return clamp(chance, 0, 40);
         }
 
         private void applyCharacterSkill(Fighter actor, Fighter target, Skill skill, boolean landed) {

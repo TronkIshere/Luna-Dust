@@ -25,6 +25,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -34,7 +35,8 @@ final class CoopController {
     private static final Map<String, Set<String>> EXPLORATION = Map.ofEntries(
             Map.entry("move", Set.of("exit_id")), Map.entry("approach", Set.of("member_id")),
             Map.entry("avoid", Set.of("member_id")), Map.entry("interact", Set.of("member_id")),
-            Map.entry("recover_gear", Set.of("member_id", "item_id")), Map.entry("camp", Set.of("member_id", "skill")),
+            Map.entry("recover_gear", Set.of("member_id", "item_id")), Map.entry("loot_corpse", Set.of("item_id")),
+            Map.entry("camp", Set.of("member_id", "skill")),
             Map.entry("discard", Set.of("slot")), Map.entry("use_oil", Set.of()), Map.entry("extract", Set.of()),
             Map.entry("desperate_retreat", Set.of()));
 
@@ -48,6 +50,13 @@ final class CoopController {
 
     @GetMapping("/current")
     Map<String, Object> current(@AuthenticationPrincipal Jwt user) { return service.current(account(user)); }
+
+    @GetMapping("/expeditions/{id}/presentation/v1")
+    Map<String, Object> presentation(@AuthenticationPrincipal Jwt token, @PathVariable long id,
+                                     @RequestParam long revision, @RequestParam(required = false) String skill,
+                                     @RequestParam(required = false) String target) {
+        return service.presentation(id, account(token), revision, skill, target);
+    }
 
     @GetMapping("/expeditions/{id}")
     Map<String, Object> view(@PathVariable long id, @AuthenticationPrincipal Jwt user) { return service.view(id, account(user)); }
@@ -116,7 +125,8 @@ final class CoopController {
             }
             else if (!field.getKey().equals("type") && (required.contains(field.getKey())
                     || field.getKey().equals("initiative") && type.equals("approach")
-                    || field.getKey().equals("supply_id") && type.equals("interact"))) text(field.getValue());
+                    || field.getKey().equals("supply_id") && type.equals("interact")
+                    || field.getKey().equals("bounty_confirmation") && type.equals("extract"))) text(field.getValue());
             else if (!field.getKey().equals("type")) throw bad();
         }
         return action;

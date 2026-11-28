@@ -3,7 +3,9 @@ package lunadust.server.expeditions;
 import static lunadust.server.ApiClient.read;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.micrometer.prometheusmetrics.PrometheusMeterRegistry;
 import java.net.http.HttpResponse;
 import java.util.List;
 import java.util.Map;
@@ -31,6 +33,7 @@ class SettlementTest {
     @Autowired JdbcClient jdbc;
     @Autowired Ledger ledger;
     @Autowired TransactionTemplate tx;
+    @Autowired PrometheusMeterRegistry metrics;
 
     @AfterEach
     void clearFaults() {
@@ -117,13 +120,17 @@ class SettlementTest {
             long account = newAccount();
             settlements.faults = s -> {
                 if (s.equals(step)) {
+                    assertEquals(1, metrics.get("luna.settlement.pending").longTaskTimer().activeTasks());
+                    assertTrue(metrics.scrape().contains("luna_settlement_pending_seconds_max"));
                     throw new IllegalStateException("injected crash after " + step);
                 }
             };
             assertThrows(IllegalStateException.class, () -> settle(account, reply("exp", "partial_extraction", 12, 1, 2)), step);
+            assertEquals(0, metrics.get("luna.settlement.pending").longTaskTimer().activeTasks());
             assertEquals("| 0 | 0 | 0 | 0", state(account).trim(), "nothing survives a crash after " + step);
             settlements.faults = s -> { };
             settle(account, reply("exp", "partial_extraction", 12, 1, 2));
+            assertEquals(0, metrics.get("luna.settlement.pending").longTaskTimer().activeTasks());
             assertEquals(expected, state(account), "the retry after a crash at " + step + " matches a clean run");
         }
         assertEquals(List.of(), ledger.reconcile());

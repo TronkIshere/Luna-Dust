@@ -148,7 +148,7 @@ Goal: future Cantos can be added **without rewriting core systems or breaking sa
 | **Activation** | The server holds the active version of each pack and `content_flags`. A Canto's content becomes reachable when the server activates it *and* the client has the matching pack version. Old clients get "update required", never broken data. |
 | **Save compatibility** | Characters, items, and progress store content IDs and pack versions. **Migrations** run from v to v+1 per character, idempotently, and only for characters not in an active expedition ([E-16](research/experiments/E-16.md)). Saves are never invalidated. A deprecated item stays in the player's inventory. |
 | **Backward compatibility** | Earlier Cantos remain playable. Progress flags are per Canto (e.g., `c01.completed`). A new Canto may require an earlier one's completion only when the story demands it. |
-| **Business model** | Whether Cantos are free updates or paid episodes is a business decision (OQ-21). The architecture supports both through entitlement flags, which are not built until needed. |
+| **Business model** | [OQ-21](OPEN_QUESTIONS_AND_DECISIONS.md#oq-21-business-model-decision) grants all mainline Cantos to the normal game account. Content progression applies. No paid Canto entitlement or wallet gate is needed. Future cosmetic purchase entitlements are separate from story access and combat authority. |
 
 **Explicitly not built now:** a DLC store, runtime content download, modding support, a content editor beyond simple validation tooling.
 

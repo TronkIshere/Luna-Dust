@@ -95,6 +95,8 @@ Why this model: it keeps permanent destruction central while turning a death int
 
 **Burn definition:** in Canto I, burning is a permanent database destruction with an audit record and a Chronicle "tombstone". For an item minted as an NFT later, it must be a verifiable on-chain burn.
 
+D-39 records custody from the originating adventurer through partner looting, Sanctuary recovery or expiry. A transfer preserves the instance ID. The journal and inventory commit together, and expiry burns only gear still on the corpse. [Hosted recovery contract](../contracts/recovery/v1.md).
+
 ### 3.6 Crafting, upgrades, salvage [B]
 Planned for later Cantos. Rules of thumb already decided: Epic+ cannot be crafted (discovery stays meaningful), and there is no item insurance (REJECTED).
 

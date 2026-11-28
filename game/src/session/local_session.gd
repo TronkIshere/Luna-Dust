@@ -16,11 +16,19 @@ func _init(loopback_port: int, request_path: String, wire_contract: WireContract
 
 
 func exchange(envelope: Dictionary) -> Dictionary:
-	if port < 1 or port > 65535 or not endpoint_path.begins_with("/"):
+	return await _post(endpoint_path, envelope, contract)
+
+
+func presentation(envelope: Dictionary) -> Dictionary:
+	return await _post(endpoint_path + "/presentation/v1", envelope, null)
+
+
+func _post(path: String, envelope: Dictionary, schema: WireContract) -> Dictionary:
+	if port < 1 or port > 65535 or not path.begins_with("/"):
 		return {"transport_error": "invalid_endpoint"}
 	if not is_inside_tree():
 		return {"transport_error": "session_not_attached"}
-	if contract != null and not contract.valid_request(envelope):
+	if schema != null and not schema.valid_request(envelope):
 		return {"transport_error": "invalid_contract_request"}
 
 	var http := HTTPRequest.new()
@@ -28,7 +36,7 @@ func exchange(envelope: Dictionary) -> Dictionary:
 	http.max_redirects = 0
 	add_child(http)
 	var started := http.request(
-		"http://127.0.0.1:%d%s" % [port, endpoint_path],
+		"http://127.0.0.1:%d%s" % [port, path],
 		PackedStringArray(["Content-Type: application/json", "Accept: application/json"]),
 		HTTPClient.METHOD_POST,
 		JSON.stringify(envelope),
@@ -49,6 +57,6 @@ func exchange(envelope: Dictionary) -> Dictionary:
 	var parsed: Variant = JSON.parse_string(body.get_string_from_utf8())
 	if not parsed is Dictionary:
 		return {"transport_error": "invalid_response"}
-	if contract != null and not contract.valid_response(parsed):
+	if schema != null and not schema.valid_response(parsed):
 		return {"transport_error": "incompatible_contract_response"}
 	return {"response": parsed}

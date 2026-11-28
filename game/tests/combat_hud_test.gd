@@ -47,6 +47,11 @@ func _run() -> void:
 	check(hud.show_preview(fixture["preview"]) == OK and hud.preview.text == "Hit 73%"
 		and (hud.targets.get_child(0) as Button).tooltip_text == "Hit 73%",
 		"Hit preview is the exact server value")
+	var critical: Dictionary = fixture["preview"].duplicate()
+	critical["crit_percent"] = 17
+	check(hud.show_preview(critical) == OK and hud.preview.text == "Hit 73% · Crit 17%",
+		"Hit and critical preview show both server percentages when supplied")
+	hud.show_preview(fixture["preview"])
 	check(hud.show_preview({"skill_id": "guard", "target_id": "foe", "hit_percent": 0}) == ERR_SKIP
 		and hud.preview.text == "Hit 73%", "An unrelated preview does not overwrite the selected skill")
 	check(hud.select_target("scout") == ERR_INVALID_PARAMETER and commands.is_empty(), "Invalid target emits no command")
@@ -56,6 +61,7 @@ func _run() -> void:
 	await _test_combat_readout(hud, fixture["view"])
 	check(stack.pop() == OK and room.visible and not hud.retreat.is_visible_in_tree(),
 		"Returning to exploration hides the combat overlay")
+	await _test_ranked_decision_readout(fixture["view"])
 	print("Godot combat HUD: ", "PASS" if failures == 0 else "FAIL")
 	quit(0 if failures == 0 else 1)
 
@@ -75,11 +81,16 @@ func _test_combat_readout(hud: CombatHud, view: Dictionary) -> void:
 	combatant["last_breath"] = true
 	combatant["statuses"] = [{"status_id": "bleed", "remaining": 2, "stacks": 3}]
 	hud.present(view)
+	var last_breath_badge := hud.party_status.get_child(0)
+	var bleed_badge := hud.party_status.get_child(1)
+	var last_breath_text := last_breath_badge.get_node_or_null("Text") as Label
+	var bleed_text := bleed_badge.get_node_or_null("Text") as Label
 	check(hud.party_status.get_child_count() == 2
-		and (hud.party_status.get_child(0) as Label).text.contains("Last Breath")
-		and (hud.party_status.get_child(1) as Label).text.contains("Bleed")
-		and (hud.party_status.get_child(1) as Label).tooltip_text.contains("3 stacks"),
+		and last_breath_text != null and last_breath_text.text.contains("Last Breath")
+		and bleed_text != null and bleed_text.text.contains("Bleed")
+		and bleed_badge.tooltip_text.contains("3 stacks"),
 		"Status and Last Breath badges use visible combatant fields")
+	_test_status_icons(hud, view)
 
 	var queue := PresentationQueue.new()
 	var feedback := CombatFeedback.new()
@@ -109,6 +120,150 @@ func _test_combat_readout(hud: CombatHud, view: Dictionary) -> void:
 	check(hud.cue.text == "Scout suffers Bleed", "Skip still applies the status cue")
 	queue.queue_free()
 	feedback.queue_free()
+
+
+func _test_status_icons(hud: CombatHud, fixture: Dictionary) -> void:
+	var view := fixture.duplicate(true)
+	var fighter: Dictionary = view["combatants"][0]
+	fighter["last_breath"] = false
+	fighter["hp"] = fighter["max_hp"]
+	fighter["statuses"] = []
+	for status: String in ["bleed", "blight", "stun", "mark", "weaken", "blind", "guard", "taunt", "empower", "ward"]:
+		fighter["statuses"].append({"status_id": status, "remaining": 1})
+	var previous: bool = GameSettings.value("colorblind_icons")
+	GameSettings.set_value("colorblind_icons", false, false)
+	check(hud.present(view) == OK, "Combat view accepts the standard status roster")
+	var target_changes: Array = []
+	var record := func(ids: Array) -> void: target_changes.append(ids)
+	hud.targets_changed.connect(record)
+	hud.set_input_locked(true)
+	for colorblind: bool in [false, true]:
+		GameSettings.set_value("colorblind_icons", colorblind, false)
+		var sheet := "status_icons_cb.png" if colorblind else "status_icons.png"
+		for i in range(8):
+			var badge := hud.party_status.get_child(i)
+			var icon := badge.get_node_or_null("Icon") as TextureRect
+			var shape := icon.texture as AtlasTexture if icon != null else null
+			check(shape != null and shape.atlas.resource_path.ends_with(sheet)
+				and shape.region == Rect2(i * 12, 0, 12, 12),
+				"Status has its approved silhouette in %s at slot %d" % [sheet, i])
+		for i in range(2):
+			var text := hud.party_status.get_child(8 + i).get_node("Text") as Label
+			var glyph: String = ["↑", "□"][i]
+			check(text.text.contains(glyph) and text.get_theme_font("font").has_char(glyph.unicode_at(0)),
+				"Empower and Ward retain distinct supported glyphs with either palette selected")
+	check(target_changes.is_empty(), "Switching the status palette during input lock leaves target selection alone")
+	hud.targets_changed.disconnect(record)
+	hud.set_input_locked(false)
+	GameSettings.set_value("colorblind_icons", previous, false)
+	hud.present(fixture)
+
+
+func _test_ranked_decision_readout(fixture: Dictionary) -> void:
+	var hud := preload("res://scenes/ui/ranked_combat_hud.tscn").instantiate() as CombatHud
+	root.add_child(hud)
+	hud.load_local_skill_ranks(ProjectSettings.globalize_path("res://../content"))
+	var portrait := hud.get_node_or_null("%DecisionPortrait") as TextureRect
+	var value := hud.get_node_or_null("%DecisionStressValue") as Label
+	var crescent := hud.get_node_or_null("%DecisionCrescent") as Control
+	var cracks := crescent.get_node_or_null("Cracks") as Node2D if crescent != null else null
+	check(portrait != null and value != null, "Ranked decision bar has an expression portrait and stress readout")
+	check(cracks != null, "Ranked stress crescent has separate crack geometry")
+	if portrait == null or value == null:
+		hud.queue_free()
+		return
+	var view := fixture.duplicate(true)
+	var actor: Dictionary = view["combatants"][0]
+	actor["id"] = "knight_heavy_1"
+	actor["hp"] = actor["max_hp"]
+	actor["last_breath"] = false
+	actor["statuses"] = []
+	view["turn_order"][0] = actor["id"]
+	view["active_actor_id"] = actor["id"]
+	view["actions"] = [
+		{"skill_id": "knight_strike", "target_ids": ["foe"]},
+		{"skill_id": "knight_interpose", "target_ids": [actor["id"]]},
+		{"skill_id": "knight_bash", "target_ids": ["foe"]},
+		{"skill_id": "knight_oathblade", "target_ids": ["foe"]},
+	]
+	for entry: Array in [[0, 0, 0], [24, 0, 0], [25, 1, 1], [50, 1, 2], [74, 1, 2], [75, 2, 3], [100, 2, 4]]:
+		actor["stress"] = entry[0]
+		hud.present(view)
+		var frame := portrait.texture as AtlasTexture
+		check(portrait.is_visible_in_tree() and value.text == str(entry[0]) and frame != null and
+			frame.atlas.resource_path.ends_with("/knight.png") and frame.region == Rect2(96 * entry[1], 0, 96, 96),
+			"The real ranked HUD uses the Knight expression and exact stress for %d" % entry[0])
+		if cracks != null:
+			var visible_cracks := 0
+			for crack: Line2D in cracks.get_children():
+				if crack.is_visible_in_tree() and crack.points.size() >= 3:
+					visible_cracks += 1
+			check(visible_cracks == entry[2], "Stress %d shows exactly %d crescent cracks" % [entry[0], entry[2]])
+	actor["hp"] = 0
+	actor["last_breath"] = true
+	actor["stress"] = 25
+	hud.present(view)
+	var dying := portrait.texture as AtlasTexture
+	check(dying != null and dying.region.position.x == 288 and value.text == "25",
+		"Last Breath takes precedence over stress for the portrait")
+	for index in range(4):
+		var skill: Button = hud.skills.get_child(index)
+		check(skill.text.get_slice("\n", 1) == ["12··→123·", "123·→1234", "12··→12··", "12··→123·"][index],
+			"Slot %d shows the authored actor and target ranks" % index)
+		check(not skill.tooltip_text.is_empty() and skill.accessibility_name.contains(skill.tooltip_text),
+			"Slot %d exposes the meaning of its ranks to assistive technology" % index)
+	for locale: String in ["en", "vi"]:
+		TranslationServer.set_locale(locale)
+		await process_frame
+		var bounds := hud.get_global_rect()
+		check(value.tooltip_text.contains(TranslationServer.translate("ui.stress.uneasy"))
+			and portrait.get_global_rect().position.x < hud.skills.get_global_rect().position.x
+			and bounds.end.x <= 510.0 and bounds.end.y <= 360.0,
+			"Portrait, translated stress and skills fit the decision bar in %s (%s)" % [locale, str(bounds)])
+	TranslationServer.set_locale("en")
+	view["actions"].append({"skill_id": "unknown_skill", "target_ids": []})
+	hud.present(view)
+	var unknown: Button = hud.skills.get_child(4)
+	check(unknown.disabled and not unknown.text.contains("\n") and unknown.tooltip_text.is_empty(),
+		"Unknown metadata keeps the authoritative availability and adds no guessed ranks")
+	view["actions"].pop_back()
+	actor["id"] = "12:rogue_2"
+	view["active_actor_id"] = actor["id"]
+	view["turn_order"][0] = actor["id"]
+	hud.present(view)
+	var peer_portrait := portrait.texture as AtlasTexture
+	check(peer_portrait != null and peer_portrait.atlas.resource_path.ends_with("/rogue.png")
+		and peer_portrait.region.position.x == 288,
+		"The hosted co-op actor uses their own class and Last Breath expression")
+	actor["last_breath"] = false
+	actor["affliction"] = "haunted"
+	actor["portrait_id"] = "rogue_r2"
+	actor["display_name"] = "Linh"
+	view["actions"][0].merge({"actor_ranks": [2, 3], "target_ranks": [4]})
+	hud.present(view)
+	var afflicted := portrait.texture as AtlasTexture
+	check(afflicted != null and afflicted.atlas.resource_path.ends_with("/rogue_r2.png")
+		and afflicted.region.position.x == 192 and (hud.get_node("%DecisionActor") as Label).text == "Linh",
+		"An approved portrait variant and affliction override the calm fallback for the named fighter")
+	check((hud.skills.get_child(0) as Button).text.get_slice("\n", 1) == "·23·→···4",
+		"Projected ranks take precedence over local catalog ranks")
+	check(hud.initiative.get_global_rect().position.y < 40.0 and hud.position.y == 272.0,
+		"The initiative ribbon stays at the stage top and the decision bar starts at y=272")
+	check(hud.items.get_global_rect().end.y <= 324.0 and hud.retreat.get_global_rect().end.y <= 272.0,
+		"Move and Item leave room for Pass while Retreat stays above the decision bar")
+	actor.erase("affliction")
+	actor.erase("portrait_id")
+	actor.erase("display_name")
+	actor["id"] = "unknown_party_1"
+	view["active_actor_id"] = actor["id"]
+	hud.present(view)
+	check(not portrait.is_visible_in_tree() and portrait.texture == null and value.is_visible_in_tree(),
+		"An unknown party identity keeps the numeric stress without reusing another face")
+	view["active_actor_id"] = "foe"
+	hud.present(view)
+	check(not portrait.is_visible_in_tree() and not value.is_visible_in_tree(),
+		"The party decision readout clears on the enemy turn")
+	hud.queue_free()
 
 
 func check(passed: bool, description: String) -> void:

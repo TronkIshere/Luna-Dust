@@ -29,6 +29,13 @@ public final class ExpeditionSessionsTest {
         require("room-0".equals(initial.get("room_id")) && size(detail.get("pack")) == 16
                 && size(detail.get("map")) < 15 && !initial.containsKey("seed") && !detail.containsKey("rng_state"),
                 "Embark only exposes known rooms and a full pack");
+        var equipment = asMap(asMap(sessions.presentation("one", 1, null, null).get("metadata")).get("equipment"));
+        var knight = asMap(equipment.get("knight_1"));
+        require(knight.containsKey("weapon") && knight.containsKey("armour") && !knight.containsKey("trinket_1")
+                && asMap(knight.get("weapon")).containsKey("template_id"), "Actual occupied slots and their instance templates are projected");
+        require(sessions.presentation("one", 0, null, null).isEmpty()
+                && sessions.presentation("other", 1, null, null).isEmpty(), "Metadata requires the exact expedition and revision");
+        require(opened.equals(sessions.reply(command("one", 0, "start", START))), "Metadata leaves the canonical reply unchanged");
         String member = String.valueOf(asMap(((List<?>) detail.get("party")).getFirst()).get("id"));
         var move = Map.<String, Object>of("type", "move", "exit_id", route(initial));
         pinned.set(new WorldModifier("other", 2, 11));
@@ -63,6 +70,13 @@ public final class ExpeditionSessionsTest {
         verifyFracturedCombat(sessions, wire);
         verifyLiveCollapse(sessions, wire);
         verifyOutOfCombatDeathCause(sessions, wire);
+        var patrol = Map.<String, Object>of("type", "encounter_resolved", "encounter_id", "canto1:patrol", "outcome", "victory");
+        var avoided = Map.<String, Object>of("type", "encounter_avoided", "encounter_id", "canto1:moonwatch_beast");
+        var retreat = Map.<String, Object>of("type", "encounter_resolved", "encounter_id", "canto1:moonwatch_beast", "outcome", "retreat");
+        var victory = Map.<String, Object>of("type", "encounter_resolved", "encounter_id", "canto1:moonwatch_beast", "outcome", "victory");
+        require(!ExpeditionPresentation.defeatedMoonwatch(List.of(patrol, avoided, retreat))
+                && ExpeditionPresentation.defeatedMoonwatch(List.of(patrol, victory)),
+                "The lore flag requires a canonical Moonwatch victory rather than another fight or room resolution");
         System.out.println("PASS expedition authority projection, pinned light, pack boundary and deterministic retry");
     }
 
@@ -164,6 +178,16 @@ public final class ExpeditionSessionsTest {
                 "versions", RankedSessions.VERSIONS, "query", Map.of("type", "get_view")));
         require(wire.validResponse(refreshed) && refreshed.get("view").equals(battle),
                 "Repeated projection cannot reroll a deception");
+        var allowed = ((List<?>) battle.get("actions")).stream().map(ExpeditionSessionsTest::asMap)
+                .filter(action -> !((List<?>) action.get("target_ids")).isEmpty()).findFirst().orElseThrow();
+        var metadata = asMap(sessions.presentation(id, revision, (String) allowed.get("skill_id"),
+                (String) ((List<?>) allowed.get("target_ids")).getFirst()).get("metadata"));
+        require(!metadata.containsKey("preview") && !asMap(metadata.get("combatants")).isEmpty(),
+                "A fractured view shows the real decision identity without disclosing its hit or crit");
+        var ranks = asMap(metadata.get("ranks"));
+        require(ranks.size() == ((List<?>) battle.get("actions")).size() && ranks.values().stream()
+                .map(ExpeditionSessionsTest::asMap).allMatch(row -> row.containsKey("actor_ranks") && row.containsKey("target_ranks")),
+                "Every deciding skill slot, including unavailable slots, carries both rank restrictions");
         System.out.println("PASS live Fraying reached from room costs, private intent omitted from view and events");
     }
 

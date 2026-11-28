@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -51,6 +52,13 @@ class ExpeditionController {
     @PostMapping(path = "/expeditions/queries", produces = MediaType.APPLICATION_JSON_VALUE)
     String query(@AuthenticationPrincipal Jwt token, @RequestBody String body) {
         return expeditions.query(account(token), body);
+    }
+
+    @GetMapping("/expeditions/{id}/presentation/v1")
+    Map<String, Object> presentation(@AuthenticationPrincipal Jwt token, @PathVariable String id,
+                                     @RequestParam long revision, @RequestParam(required = false) String skill,
+                                     @RequestParam(required = false) String target) {
+        return expeditions.presentation(account(token), id, revision, skill, target);
     }
 
     @GetMapping("/packs/active")
