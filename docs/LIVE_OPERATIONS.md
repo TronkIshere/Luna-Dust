@@ -95,6 +95,8 @@ The queries for the core metrics above are in `server/service/src/main/resources
 
 ## 7. Phasing
 
+P8 work is temporarily stopped. The team is using the pause to develop the story and study how community actions can produce visible consequences in the shared world and later Cantos. See the [P8 research direction](planning/phases/P8_LIVE_OPERATIONS_AND_NEXT_CANTO.md#temporary-pause--2026-11-28) for the scope of the pause and its relationship to canon approval.
+
 | Stage | Capability | Level |
 |-------|-----------|-------|
 | **Canto I foundation** | Server-driven config (`active_cantos`, content flags), at least one regional world-state variable, a small modifier vocabulary, modifiers pinned at Embark and shown in the risk preview, an audit log. Operated by config deploy or an admin API. | **A** |
