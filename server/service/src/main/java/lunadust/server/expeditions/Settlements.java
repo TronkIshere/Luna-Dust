@@ -124,6 +124,21 @@ public class Settlements {
                 INSERT INTO settlements (account_id, expedition_id, ending, dust_awarded, ledger_tx, receipt)
                 VALUES (?, ?, ?, ?, ?, ?::jsonb) ON CONFLICT DO NOTHING""")
                 .params(account, expedition, receipt.get("ending"), dust, tx, ContentJson.write(receipt)).update();
+        if (inserted == 1) {
+            long gold = switch (Objects.toString(receipt.get("ending"))) {
+                case "full_extraction" -> 100;
+                case "partial_extraction" -> 40;
+                default -> 0;
+            };
+            if (gold > 0) {
+                long source = ledger.open("system:gold-emission", "system", null, "gold");
+                long player = ledger.open("player:gold:" + account, "player", account, "gold");
+                long goldTx = ledger.post("gold:settlement:" + account + ":" + expedition, "expedition gold reward",
+                        List.of(new Ledger.Leg(source, -gold), new Ledger.Leg(player, gold)));
+                jdbc.sql("INSERT INTO gold_expedition_awards (account_id, expedition_id, amount, ledger_tx) VALUES (?, ?, ?, ?)")
+                        .params(account, expedition, gold, goldTx).update();
+            }
+        }
         faults.after("settlement");
         if (inserted == 1) {
             audit.record(account, "expedition.settled", "expedition:" + expedition,
