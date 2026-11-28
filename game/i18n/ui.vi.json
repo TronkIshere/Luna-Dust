@@ -30,6 +30,7 @@
   "ui.combat.retreat_leave": "Rời khỏi trận này.",
   "ui.combat.retreat_unavailable": "Không thể rút lui trong trận này.",
   "ui.combat.retreat_unavailable_expedition": "Không thể rút lui trong chuyến thám hiểm này.",
+  "ui.combat.round": "Vòng %d",
   "ui.combat.round_order": "Vòng %d   ·   %s",
   "ui.combat.stacks": "%d tầng",
   "ui.combat.turns_left": "còn %d lượt",

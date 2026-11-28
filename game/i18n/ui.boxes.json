@@ -114,6 +114,12 @@
    "w": 300,
    "lines": 2
   },
+  "ui.combat.round": {
+   "w": 66,
+   "lines": 1,
+   "font": "body",
+   "args": [99]
+  },
   "ui.combat.round_order": {
    "w": 600,
    "lines": 1,

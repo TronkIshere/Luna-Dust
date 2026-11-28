@@ -79,7 +79,12 @@ func _ready() -> void:
 	_hud.preview_requested.connect(_preview)
 	_hud.retreat_requested.connect(_command.bind({"type": "retreat"}))
 	_hud.targets_changed.connect(_arena.set_targets)
+	_hud.target_focused.connect(_arena.set_focused_target)
 	_arena.fighter_selected.connect(_hud.select_target)
+	_arena.fighter_focused.connect(_hud._focus_target)
+	_pass.reparent(_hud.get_node("%Actions"), false)
+	_pass.custom_minimum_size.y = 22.0
+	preload("res://src/ui/combat_hud_style.gd").style_button(_pass)
 	_pass.pressed.connect(_command.bind({"type": "pass_turn"}))
 	GameSettings.bus.changed.connect(_on_setting)
 	_start_button.pressed.connect(_enter)
@@ -444,6 +449,8 @@ func _present_exploration(next: Dictionary) -> bool:
 	_explore.show()
 	_status.position = Vector2(224, 32)
 	_status.size = Vector2(214, 30)
+	if is_instance_valid(_coop_timer):
+		_coop_timer.position = Vector2(12, 8)
 	_present_stress(next)
 	_update_light()
 	return true
@@ -468,10 +475,13 @@ func _prepare_arena(next: Dictionary) -> bool:
 		return false
 	_hide_exploration()
 	$UI/Setup.hide()
-	$UI/Header.show()
+	$UI/Header.hide()
+	_status.position = Vector2(12, 68)
+	_status.size = Vector2(616, 31)
+	if is_instance_valid(_coop_timer):
+		_coop_timer.position = Vector2(12, 37)
 	if expedition_mode:
 		_sanctuary.hide()
-		$UI/Header.text = "ui.ranked.header_combat"
 	_arena.show()
 	_camera.enabled = true
 	_camera.make_current()

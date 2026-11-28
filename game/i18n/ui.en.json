@@ -30,6 +30,7 @@
   "ui.combat.retreat_leave": "Leave this encounter.",
   "ui.combat.retreat_unavailable": "Retreat is unavailable in this encounter.",
   "ui.combat.retreat_unavailable_expedition": "Retreat is unavailable in this expedition.",
+  "ui.combat.round": "Round %d",
   "ui.combat.round_order": "Round %d   ·   %s",
   "ui.combat.stacks": "%d stacks",
   "ui.combat.turns_left": "%d turns left",

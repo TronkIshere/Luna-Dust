@@ -1,6 +1,7 @@
 extends Node
 
-const FIELD := Vector2(640, 220)
+const UI_STYLE := preload("res://src/ui/combat_hud_style.gd")
+const FIELD := Vector2(640, UI_STYLE.FOOTER_TOP)
 const VIGNETTE := preload("res://src/presentation/combat_cinematic_vignette.gdshader")
 
 var layer := CanvasLayer.new()
@@ -117,7 +118,7 @@ func quiet_tactical_layer(units: Array[AnimatedSprite2D]) -> void:
 			if shadow != null:
 				_spectators[shadow] = shadow.self_modulate
 		for child: Node in unit.get_parent().get_children():
-			var label := child as Label
+			var label := child as Control if child is Label or child.name == &"Readout" else null
 			if label != null and not _subjects.has(label):
 				_subjects[label] = label.self_modulate
 

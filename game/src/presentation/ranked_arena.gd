@@ -3,6 +3,7 @@ extends Node2D
 ## Fixed spatial coordinates for the four authoritative rank slots on each side.
 
 signal fighter_selected(id: String)
+signal fighter_focused(id: String)
 
 const SLOT_WIDTH := 62
 const ROW_Y := 135
@@ -13,6 +14,8 @@ const PARTY_FRAMES := preload("res://assets/slice/scout_combat.tres")
 const ENEMY_FRAMES := preload("res://assets/slice/foe_combat.tres")
 const THEME := preload("res://assets/ui/ui_kit_theme.tres")
 const GROUND_SHADOW := preload("res://src/presentation/combat_ground_shadow.gdshader")
+const READOUT := preload("res://src/ui/combat_unit_readout.gd")
+const COMBAT_STYLE := preload("res://src/ui/combat_hud_style.gd")
 const KEY_LIGHT_X := 278.0
 const SHADOW_DEPTH := 0.30
 const PARTY_COLORS := {
@@ -31,8 +34,9 @@ const LIGHT_BANDS := {
 
 var _entries: Dictionary = {}
 var _target_ids: Array = []
+var _focused_target := ""
 var _active := ""
-var _last_view: Dictionary = {}
+var _duel_scale := 1.0
 var _ruins_backdrop: Node2D
 var _ruins_stage := ""
 
@@ -90,6 +94,7 @@ func set_ruins_stage(id: String) -> void:
 	if not id.is_empty():
 		_ruins_backdrop = HALL_BACKDROP.instantiate() if id == "ruins_hall" else RuinsArt.make_layers(id, true)
 		_ruins_backdrop.position.y = -10.0
+		_ruins_backdrop.modulate = Color(0.89, 0.90, 0.90)
 		add_child(_ruins_backdrop)
 	for entry: Dictionary in _entries.values():
 		_update_entry(entry)
@@ -126,10 +131,10 @@ static func footprint_center(side: String, rank: int, size: int) -> Vector2:
 	return Vector2((rank_x(side, rank) + rank_x(side, rank + size - 1)) * 0.5, ROW_Y)
 
 
-## Labels follow a language switch (#287): the last view is presented again.
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready() and not _last_view.is_empty():
-		present(_last_view)
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		for entry: Dictionary in _entries.values():
+			_update_readout(entry)
 
 
 func present(view: Dictionary) -> Error:
@@ -153,6 +158,7 @@ func present(view: Dictionary) -> Error:
 		live[id] = fighter
 
 	_active = view.get("active_actor_id", "")
+	_duel_scale = 1.12 if occupied["party"].size() == 1 and occupied["enemy"].size() == 1 else 1.0
 	for id: String in _entries.keys():
 		if id not in live:
 			_entries[id]["root"].queue_free()
@@ -163,20 +169,13 @@ func present(view: Dictionary) -> Error:
 			_entries[id] = _make_entry(fighter)
 		var entry: Dictionary = _entries[id]
 		entry["data"] = fighter.duplicate(true)
-		entry["intent"].text = ""
+		entry["tells"].clear()
 		_update_entry(entry)
 		entry["status_fx"].sync(fighter.get("statuses", []))
-	var listed: Dictionary = {}
+	# An enemy may act last this round and first next round. Keep both tells in wire order.
 	for intent: Dictionary in view["intents"]:
-		# #240: an enemy acting last this round and first next round has two intents; show both in order.
-		var id: String = intent.get("enemy_id", "")
-		var before: String = _entries[id]["intent"].text if listed.has(id) and _entries.has(id) else ""
 		_update_intent(intent)
-		if not before.is_empty():
-			_entries[id]["intent"].text = tr("ui.arena.then") % [before, _entries[id]["intent"].text]
-		listed[id] = true
 	set_targets(_target_ids)
-	_last_view = view
 	return OK
 
 
@@ -185,8 +184,9 @@ func reset() -> void:
 		entry["root"].queue_free()
 	_entries.clear()
 	_target_ids.clear()
+	_focused_target = ""
 	_active = ""
-	_last_view = {}
+	_duel_scale = 1.0
 
 
 func sprites() -> Dictionary[String, AnimatedSprite2D]:
@@ -202,8 +202,18 @@ func unit_position(id: String) -> Vector2:
 
 func set_targets(ids: Array) -> void:
 	_target_ids = ids.duplicate()
+	if _focused_target not in _target_ids:
+		_focused_target = ""
 	for id: String in _entries:
-		_entries[id]["target"].visible = id in _target_ids
+		var entry: Dictionary = _entries[id]
+		entry["target"].visible = id in _target_ids
+		entry["readout"].target_state(id in _target_ids, id == _focused_target)
+
+
+func set_focused_target(id: String) -> void:
+	_focused_target = id if id in _target_ids else ""
+	for unit_id: String in _entries:
+		_entries[unit_id]["readout"].target_state(unit_id in _target_ids, unit_id == _focused_target)
 
 
 func show_status_tick(event: Dictionary) -> Tween:
@@ -217,10 +227,14 @@ func apply_event(event: Dictionary) -> void:
 	if event["type"] == "intent_changed":
 		_update_intent(event)
 		return
+	if event["type"] == "turn_started":
+		_active = event["actor_id"]
+		for entry: Dictionary in _entries.values():
+			_update_readout(entry)
+		return
 	if event["type"] == "battle_ended":
 		for actor: Dictionary in _entries.values():
 			actor["status_fx"].sync([])
-		_last_view = {}
 		return
 	var id: String = event.get("unit_id", "")
 	if not _entries.has(id):
@@ -231,6 +245,14 @@ func apply_event(event: Dictionary) -> void:
 		"status_applied", "status_tick", "status_expired":
 			if not fighter.get("dead", false):
 				entry["status_fx"].apply_event(event)
+				var statuses: Array = fighter.get("statuses", [])
+				if event["type"] != "status_tick":
+					var id_to_replace: String = event["status"]["status_id"] if event["type"] == "status_applied" else event["status_id"]
+					statuses = statuses.filter(func(s: Dictionary) -> bool: return s["status_id"] != id_to_replace)
+					if event["type"] == "status_applied":
+						statuses.append(event["status"])
+					fighter["statuses"] = statuses
+					_update_readout(entry)
 			return
 		"hp_changed":
 			fighter["hp"] = event["hp"]
@@ -242,7 +264,7 @@ func apply_event(event: Dictionary) -> void:
 			fighter["last_breath"] = false
 			fighter["dead"] = true
 			entry["status_fx"].sync([])
-			entry["intent"].text = ""
+			entry["tells"].clear()
 		"rank_changed":
 			fighter["rank"] = event["to_rank"]
 		_:
@@ -292,26 +314,25 @@ func _make_entry(fighter: Dictionary) -> Dictionary:
 			var light := _make_light(Vector2(0, -9), 64.0, anchor)
 			light.color = Color(emission)
 			light.energy = 0.32
-	var name_tag := _label(anchor, 10)
-	var health := _label(anchor, 9)
-	var intent := _label(anchor, 9)
-	intent.add_theme_color_override("font_color", Color(1.0, 0.77, 0.45))
+	var readout := READOUT.new()
+	anchor.add_child(readout)
 	var target := Button.new()
 	target.flat = true
 	target.theme = THEME
 	target.focus_mode = Control.FOCUS_NONE
 	target.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	var outline := StyleBoxFlat.new()
-	outline.bg_color = Color(0.18, 0.13, 0.08, 0.13)
 	outline.set_border_width_all(1)
-	outline.border_color = Color(0.85, 0.71, 0.4)
-	target.add_theme_stylebox_override("normal", outline)
+	outline.border_color = COMBAT_STYLE.ALLY if fighter["side"] == "party" else COMBAT_STYLE.ENEMY
+	outline.draw_center = false
+	target.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
 	target.add_theme_stylebox_override("hover", outline)
 	target.add_theme_stylebox_override("pressed", outline)
 	target.pressed.connect(fighter_selected.emit.bind(fighter["id"]))
+	target.mouse_entered.connect(fighter_focused.emit.bind(fighter["id"]))
 	anchor.add_child(target)
-	return {"root": anchor, "sprite": sprite, "shadow": shadow, "status_fx": status_fx, "name": name_tag, "health": health,
-		"intent": intent, "target": target}
+	return {"root": anchor, "sprite": sprite, "shadow": shadow, "status_fx": status_fx,
+		"readout": readout, "tells": [] as Array[Dictionary], "target": target}
 
 
 func _make_ground_shadow(sprite: AnimatedSprite2D) -> Sprite2D:
@@ -358,14 +379,14 @@ func _update_entry(entry: Dictionary) -> void:
 	if not _ruins_stage.is_empty():
 		entry["root"].position.y += RUINS_ROW_OFFSET
 	var sprite: AnimatedSprite2D = entry["sprite"]
-	var slot_scale := 0.68 if int(fighter["rank_size"]) == 1 else 1.02
+	var slot_scale := (0.68 if int(fighter["rank_size"]) == 1 else 1.02) * _duel_scale
 	var stage_scale := RUINS_COMBAT_SCALE if not _ruins_stage.is_empty() else 1.0
 	if CharacterArt.is_combat_art(sprite):
 		CharacterArt.place_combat(sprite, 90.0 * slot_scale * stage_scale, 34.0)
 		sprite.set_meta(&"arena_silhouette", true)
 	elif fighter["side"] == "enemy" and sprite.sprite_frames != ENEMY_FRAMES:
 		var reference := CharacterArt.KNIGHT_COMBAT.get_frame_texture(&"idle", 0)
-		var class_extent := CharacterArt.silhouette_extent(reference) * 90.0 * 0.68 * stage_scale / CharacterArt.COMBAT_BODY_HEIGHT
+		var class_extent := CharacterArt.silhouette_extent(reference) * 90.0 * 0.68 * stage_scale * _duel_scale / CharacterArt.COMBAT_BODY_HEIGHT
 		var multiplier := CharacterArt.COMBAT_BOSS_SCALE if PlaceholderArt.is_boss(art_id(fighter)) else 1.0
 		CharacterArt.place_sprite(sprite, sprite.sprite_frames.get_frame_texture(&"idle", 0),
 			class_extent * multiplier, 34.0)
@@ -383,33 +404,42 @@ func _update_entry(entry: Dictionary) -> void:
 				sprite.play(idle)
 		else:
 			sprite.modulate = PlaceholderArt.enemy_tint(art_id(fighter), int(fighter["hp"]), int(fighter["max_hp"]))
-	var name_tag: Label = entry["name"]
-	name_tag.text = short_name(fighter["id"])
-	name_tag.add_theme_color_override("font_color", Color(1.0, 0.84, 0.48) if fighter["id"] == _active else Color(0.87, 0.86, 0.91))
-	name_tag.tooltip_text = str(fighter["id"])
-	var health: Label = entry["health"]
-	health.text = tr("ui.arena.hp") % [int(fighter["hp"]), int(fighter["max_hp"])]
-	if fighter.get("dead", false):
-		health.text = tr("ui.arena.fallen")
-	elif fighter.get("last_breath", false):
-		health.text = tr("ui.combat.last_breath")
-	health.modulate = Color(1.0, 0.58, 0.52) if fighter.get("last_breath", false) else Color(0.82, 0.80, 0.85)
-	_place_label(name_tag, width, 38)
-	_place_label(health, width, 51)
-	_place_label(entry["intent"], width, -63)
+	var readout: Control = entry["readout"]
+	readout.position = Vector2(-width * 0.5, 39.0)
+	readout.size = Vector2(width, 37.0)
+	_update_readout(entry)
 	var target: Button = entry["target"]
-	target.position = Vector2(-width * 0.5, -45)
-	target.size = Vector2(width, 81)
-	target.tooltip_text = str(fighter["id"])
+	var rest := sprite.sprite_frames.get_frame_texture(&"idle", 0)
+	var top := (CharacterArt.silhouette(rest).position.y + sprite.offset.y - rest.get_height() * 0.5) * sprite.scale.y
+	target.position = Vector2(-width * 0.5, top)
+	target.size = Vector2(width, readout.position.y - top)
+
+
+func _update_readout(entry: Dictionary) -> void:
+	var fighter: Dictionary = entry["data"]
+	var tells: Array[String] = []
+	for intent: Dictionary in entry["tells"]:
+		tells.append(intent_details(intent))
+	entry["readout"].update_fighter(fighter, short_name(fighter["id"]), fighter["id"] == _active, tells)
+	entry["target"].tooltip_text = entry["readout"].tooltip_text
 
 
 func _update_intent(intent: Dictionary) -> void:
 	var id: String = intent.get("enemy_id", "")
 	if _entries.has(id):
-		var label: Label = _entries[id]["intent"]
-		var target_id: String = intent.get("target_id", "")
-		label.text = "→ " + short_name(target_id) if not target_id.is_empty() else Localization.display(str(intent.get("intent_type", "other")))
-		label.tooltip_text = "%s · %s" % [Localization.display(str(intent.get("skill_id", intent.get("intent_type", "other")))), short_name(target_id)]
+		var entry: Dictionary = _entries[id]
+		var tells: Array[Dictionary] = entry["tells"]
+		if intent.get("type") == "intent_changed" and not tells.is_empty():
+			tells[0] = intent
+		else:
+			tells.append(intent)
+		_update_readout(entry)
+
+
+static func intent_details(intent: Dictionary) -> String:
+	var description := Localization.display(str(intent.get("skill_id", intent.get("intent_type", "other"))))
+	var target_id: String = intent.get("target_id", "")
+	return description if target_id.is_empty() else "%s → %s" % [description, short_name(target_id)]
 
 
 static func character_id(id: String) -> String:
@@ -418,23 +448,15 @@ static func character_id(id: String) -> String:
 
 
 static func short_name(id: String) -> String:
-	return Localization.display(character_id(id).trim_prefix("foe_").replace("barber_surgeon", "barber"))
-
-
-func _label(parent: Node2D, size: int) -> Label:
-	var label := Label.new()
-	label.theme = THEME
-	label.set_meta("design_size", size)  # the 12 px pixel font is the minimum (#287); sizes below it are not used
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	label.mouse_filter = Control.MOUSE_FILTER_PASS
-	parent.add_child(label)
-	return label
-
-
-func _place_label(label: Label, width: float, y: float) -> void:
-	label.position = Vector2(-width * 0.5, y)
-	label.size = Vector2(width, 12)
+	var local_id := character_id(id).trim_prefix("foe_")
+	if not local_id.begins_with("canto1:"):
+		var rank_suffix := local_id.get_slice("_", local_id.get_slice_count("_") - 1)
+		var role := local_id.trim_suffix("_" + rank_suffix) if rank_suffix.is_valid_int() else local_id
+		var key := "ui.role." + role
+		var title := TranslationServer.translate(key)
+		if title != key:
+			return "%s %s" % [title, rank_suffix] if rank_suffix.is_valid_int() else title
+	return Localization.display(local_id.replace("barber_surgeon", "barber"))
 
 
 func _draw() -> void:

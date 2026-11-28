@@ -149,6 +149,38 @@ func _run() -> void:
 	check(RankedArena.light_band(76) == "bright" and RankedArena.light_band(51) == "dim"
 		and RankedArena.light_band(26) == "dark" and RankedArena.light_band(25) == "pitch", "Light bands follow the GDD thresholds")
 	check(pitch.v < bright.v and pitch.b > pitch.r, "Pitch combat is darker than bright and keeps a cold blue cast")
+	hud.targets_changed.connect(arena.set_targets)
+	hud.target_focused.connect(arena.set_focused_target)
+	var dense := view.duplicate(true)
+	dense["actions"] = ["barber_bonesaw", "barber_field_surgery", "barber_tourniquet", "barber_leech_jar",
+		"barber_bloodletting", "barber_laudanum", "barber_amputate"].map(
+		func(id: String) -> Dictionary: return {"skill_id": "canto1:" + id, "target_ids": ["foe_warden", "foe_guard"]})
+	hud.present(dense)
+	arena.present(dense)
+	(hud.skills.get_child(0) as Button).pressed.emit()
+	await process_frame
+	check(hud.skills.get_child_count() == 7 and hud.turn_order.get_child_count() == 6 and hud.get_rect().end.y <= 360.0,
+		"Seven skills and the projected turn order fit while choosing a target")
+	var readout: Control = arena._entries["foe_warden"]["readout"]
+	check(readout.get_global_rect().end.y < hud.position.y and arena._focused_target == "foe_warden",
+		"HP stays above the HUD and the focused target is marked on the field")
+	var cancel := InputEventAction.new()
+	cancel.action = "ui_cancel"
+	cancel.pressed = true
+	hud._shortcut_input(cancel)
+	check(hud.targets.get_child_count() == 0 and arena._focused_target.is_empty(),
+		"Cancel clears the targeting mode and its field marker")
+	hud.items.select(1)
+	hud.items.item_selected.emit(1)
+	hud._shortcut_input(cancel)
+	check(hud.items.selected == 0 and hud.targets.get_child_count() == 0,
+		"Cancel keeps the same item available to choose again")
+	arena.apply_event({"type": "hp_changed", "unit_id": "foe_warden", "hp": 7})
+	Localization.set_language("vi", false)
+	await process_frame
+	check(readout.tooltip_text.contains("7 / 25 máu"),
+		"Switching language preserves the HP already applied by the event queue")
+	Localization.set_language("en", false)
 	print("Godot ranked combat: ", "PASS" if _failures == 0 else "FAIL")
 	CantoAudio.for_tree(self).request_quit(0 if _failures == 0 else 1)
 

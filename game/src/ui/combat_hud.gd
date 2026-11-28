@@ -5,6 +5,9 @@ signal preview_requested(query: Dictionary)
 signal command_requested(command: Dictionary)
 signal retreat_requested
 signal targets_changed(ids: Array)
+signal target_focused(id: String)
+
+const COMBAT_STYLE := preload("res://src/ui/combat_hud_style.gd")
 
 # The queue handles action_resolved and unit_died through CombatFeedback.
 const CUE_TYPES := [
@@ -30,13 +33,19 @@ const STATUS_COLOR := {
 
 @onready var initiative: Label = %Initiative
 @onready var intents: Container = %Intents
-@onready var skills: HBoxContainer = %Skills
-@onready var targets: HBoxContainer = %Targets
+@onready var skills: Container = %Skills
+@onready var targets: Container = %Targets
 @onready var preview: Label = %Preview
 @onready var retreat: Button = %Retreat
 @onready var cue: Label = %Cue
-@onready var party_status: HFlowContainer = %PartyStatus
-@onready var enemy_status: HFlowContainer = %EnemyStatus
+@onready var party_status: HFlowContainer = get_node_or_null("%PartyStatus")
+@onready var enemy_status: HFlowContainer = get_node_or_null("%EnemyStatus")
+@onready var turn_order: HBoxContainer = get_node_or_null("%Order")
+@onready var active_unit: Label = get_node_or_null("%ActiveUnit")
+@onready var inspect_turn: Label = get_node_or_null("%InspectTurn")
+@onready var aim_name: Label = get_node_or_null("%AimName")
+@onready var turn_detail: PanelContainer = get_node_or_null("%TurnDetail")
+@onready var detail_text: Label = get_node_or_null("%DetailText")
 @onready var _last_breath_audio: AudioStreamPlayer = %LastBreathAudio
 @onready var move: Button = get_node_or_null("%Move")
 @onready var items: OptionButton = get_node_or_null("%Items")
@@ -60,8 +69,12 @@ func _ready() -> void:
 	retreat.pressed.connect(_request_retreat)
 	if move != null and items != null:
 		_ranked = true
+		position.y = COMBAT_STYLE.FOOTER_TOP
 		move.pressed.connect(_select_move)
 		items.item_selected.connect(_select_item)
+		COMBAT_STYLE.style_button(move)
+		COMBAT_STYLE.style_button(items)
+		COMBAT_STYLE.style_button(retreat, COMBAT_STYLE.ENEMY.darkened(0.35))
 
 
 func attach(queue: PresentationQueue, cue_audio_enabled: bool = true, status_tick: Callable = Callable()) -> Error:
@@ -95,8 +108,12 @@ func set_retreat_available(available: bool, hint: String) -> void:
 
 func set_input_locked(locked: bool) -> void:
 	_input_locked = locked
+	if _ranked and locked:
+		turn_detail.hide()
 	for btn: Button in skills.get_children():
 		btn.disabled = locked or btn.get_meta("unavailable", false)
+		if _ranked:
+			(btn.get_node("Caption") as Label).modulate = Color("#a7b0a5") if btn.disabled else Color.WHITE
 	for btn: Button in targets.get_children():
 		btn.disabled = locked
 	retreat.disabled = locked or not _retreat_available
@@ -138,12 +155,18 @@ func present(view: Dictionary) -> Error:
 	_preview_target = ""
 	_choice.clear()
 	targets_changed.emit([])
+	target_focused.emit("")
 	preview.text = ""
+	if _ranked:
+		aim_name.text = ""
+		turn_detail.hide()
 	var order: Array[String] = []
 	for actor: String in view["turn_order"]:
 		order.append("▶ " + _name(actor) if actor == view.get("active_actor_id") else _name(actor))
 	initiative.text = tr("ui.combat.round_order") % [int(view.get("round", 0)), "  →  ".join(order)]
 	initiative.tooltip_text = initiative.text
+	if _ranked:
+		_present_turn_order(view)
 
 	for intent: Dictionary in view["intents"]:
 		var label := Label.new()
@@ -162,36 +185,126 @@ func present(view: Dictionary) -> Error:
 			label.tooltip_text = label.text + (" · " + label.tooltip_text if not label.tooltip_text.is_empty() else "")
 		intents.add_child(label)
 
-	_sync_status(view["combatants"])
+	if not _ranked:
+		_sync_status(view["combatants"])
 	for action: Dictionary in view["actions"]:
 		var id: String = action["skill_id"]
-		var button := _button(_short_skill(id) if _ranked else id, skills)
-		button.icon = PlaceholderArt.skill_icon(id)  # null for skills without art: text only
-		button.add_theme_constant_override("icon_max_width", 16)
-		if _ranked:
-			button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			button.tooltip_text = button.text
+		var icon := PlaceholderArt.skill_icon(id)
+		var button := _combat_slot(Localization.display(id), skills, icon) if _ranked else _button(id, skills)
+		if not _ranked:
+			button.icon = icon
+			button.add_theme_constant_override("icon_max_width", 16)
 		button.set_meta("skill_id", id)
 		button.set_meta("target_ids", action["target_ids"])
 		button.set_meta("unavailable", action["target_ids"].is_empty())
 		button.pressed.connect(_select_skill.bind(id, action["target_ids"]))
 	if _ranked:
-		_fit_skill_row()
 		_present_ranked(view)
 	set_input_locked(_input_locked)
 	return OK
 
 
-func _fit_skill_row() -> void:
-	var row_width := get_theme_stylebox("panel").get_minimum_size().x
-	row_width += maxi(skills.get_child_count() - 1, 0) * skills.get_theme_constant("separation")
-	for button: Button in skills.get_children():
-		row_width += button.get_combined_minimum_size().x
-	if row_width <= size.x:
+func _present_turn_order(view: Dictionary) -> void:
+	_clear(turn_order)
+	initiative.text = tr("ui.combat.round") % int(view.get("round", 0))
+	var fighters := {}
+	for fighter: Dictionary in view["combatants"]:
+		fighters[fighter["id"]] = fighter
+	var active_id := str(view.get("active_actor_id", ""))
+	var active: Dictionary = fighters.get(active_id, {})
+	active_unit.text = _name(active_id) if not active.is_empty() else ""
+	active_unit.tooltip_text = COMBAT_STYLE.inspection(active, active_unit.text) if not active.is_empty() else ""
+	inspect_turn.text = active_unit.text
+	inspect_turn.tooltip_text = active_unit.tooltip_text
+	for id: String in view["turn_order"]:
+		var fighter: Dictionary = fighters.get(id, {})
+		if fighter.is_empty():
+			continue
+		var chip := Button.new()
+		chip.custom_minimum_size = Vector2(26, 23)
+		chip.icon = _turn_icon(fighter)
+		chip.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		chip.expand_icon = true
+		chip.add_theme_constant_override("icon_max_width", 21)
+		chip.tooltip_text = COMBAT_STYLE.inspection(fighter, _name(id))
+		for intent: Dictionary in view["intents"]:
+			if intent["enemy_id"] == id:
+				chip.tooltip_text += "\n" + RankedArena.intent_details(intent)
+		chip.accessibility_name = _name(id)
+		var accent: Color = COMBAT_STYLE.ALLY if fighter["side"] == "party" else COMBAT_STYLE.ENEMY
+		chip.set_meta("actor_id", id)
+		chip.set_meta("side_accent", accent.darkened(0.35))
+		chip.mouse_entered.connect(_inspect_turn.bind(chip.tooltip_text))
+		chip.focus_entered.connect(_inspect_turn.bind(chip.tooltip_text))
+		chip.pressed.connect(_toggle_turn_detail.bind(chip))
+		turn_order.add_child(chip)
+	_mark_turn_actor(active_id)
+
+
+func _mark_turn_actor(id: String) -> void:
+	var marked := false
+	for chip: Button in turn_order.get_children():
+		var active: bool = not marked and chip.get_meta("actor_id") == id
+		COMBAT_STYLE.style_button(chip, COMBAT_STYLE.GOLD if active else chip.get_meta("side_accent"), active)
+		if active:
+			marked = true
+			active_unit.text = chip.accessibility_name
+			active_unit.tooltip_text = chip.tooltip_text
+			_inspect_turn(chip.tooltip_text)
+
+
+func _inspect_turn(details: String) -> void:
+	inspect_turn.text = " · ".join(details.split("\n", false, 2).slice(0, 2))
+	inspect_turn.tooltip_text = details
+
+
+func _toggle_turn_detail(chip: Button) -> void:
+	if _input_locked:
 		return
-	for button: Button in skills.get_children():
-		button.clip_text = true
-		button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	if turn_detail.visible and detail_text.text == chip.tooltip_text:
+		turn_detail.hide()
+		return
+	detail_text.text = chip.tooltip_text
+	turn_detail.show()
+
+
+func _shortcut_input(event: InputEvent) -> void:
+	if not _ranked or not is_visible_in_tree() or not event.is_action_pressed("ui_cancel"):
+		return
+	if turn_detail.visible:
+		turn_detail.hide()
+	elif not _input_locked and not _choice.is_empty():
+		var mode: String = _choice["type"]
+		var focused: Button = move if mode == "move_rank" else items
+		if mode == "use_item":
+			items.select(0)
+		for slot: Button in skills.get_children():
+			if slot.get_meta("skill_id") == _selected_skill:
+				focused = slot
+		_set_targets({}, [])
+		focused.grab_focus()
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
+
+func _turn_icon(fighter: Dictionary) -> Texture2D:
+	var party: bool = fighter["side"] == "party"
+	var frames := CharacterArt.frames(RankedArena.character_id(fighter["id"]), true) if party \
+		else PlaceholderArt.enemy_frames(RankedArena.art_id(fighter), true)
+	if frames == null:
+		frames = RankedArena.PARTY_FRAMES if party else RankedArena.ENEMY_FRAMES
+	var atlas := frames.get_frame_texture(&"idle", 0) as AtlasTexture
+	if atlas == null:
+		return frames.get_frame_texture(&"idle", 0)
+	var silhouette := CharacterArt.silhouette(atlas)
+	var face_size := maxi(10, int(silhouette.size.y * 0.55))
+	var portrait := AtlasTexture.new()
+	portrait.atlas = atlas.atlas.diffuse_texture if atlas.atlas is CanvasTexture else atlas.atlas
+	portrait.region = Rect2(atlas.region.position + Vector2(silhouette.get_center().x - face_size * 0.5, silhouette.position.y),
+		Vector2(face_size, face_size)).intersection(atlas.region)
+	portrait.filter_clip = true
+	return portrait
 
 
 func show_preview(data: Dictionary) -> Error:
@@ -205,7 +318,7 @@ func show_preview(data: Dictionary) -> Error:
 		preview.text = tr("ui.combat.hit_hidden")
 	for target: Button in targets.get_children():
 		if target.get_meta("target_id", "") == _preview_target:
-			target.tooltip_text = preview.text
+			target.tooltip_text = "%s · %s" % [target.accessibility_name, preview.text] if _ranked else preview.text
 			break
 	return OK
 
@@ -243,15 +356,22 @@ func _set_targets(command: Dictionary, target_ids: Array) -> void:
 	_choice = command
 	_selected_skill = command.get("skill_id", "")
 	_preview_target = ""
-	preview.text = tr({"move_rank": "ui.combat.choose_ally", "use_item": "ui.combat.choose_recipient"}.get(command["type"], "")) if command["type"] in ["move_rank", "use_item"] else ""
+	var mode: String = command.get("type", "")
+	preview.text = tr({"move_rank": "ui.combat.choose_ally", "use_item": "ui.combat.choose_recipient"}.get(mode, "")) if mode in ["move_rank", "use_item"] else ""
 	_clear(targets)
+	if _ranked:
+		turn_detail.hide()
+		aim_name.text = ""
+		for slot: Button in skills.get_children():
+			COMBAT_STYLE.style_button(slot, COMBAT_STYLE.GOLD if slot.get_meta("skill_id") == _selected_skill else COMBAT_STYLE.EDGE,
+				slot.get_meta("skill_id") == _selected_skill)
+	target_focused.emit("")
 	for target_id: String in target_ids:
-		var button := _button(_name(target_id), targets)
+		var button := _combat_slot(_name(target_id), targets) if _ranked else _button(_name(target_id), targets)
 		button.set_meta("target_id", target_id)
 		button.pressed.connect(select_target.bind(target_id))
-		if not _selected_skill.is_empty():
-			button.mouse_entered.connect(_request_preview.bind(target_id))
-			button.focus_entered.connect(_request_preview.bind(target_id))
+		button.mouse_entered.connect(_focus_target.bind(target_id))
+		button.focus_entered.connect(_focus_target.bind(target_id))
 	targets_changed.emit(target_ids)
 	if targets.get_child_count() > 0:
 		(targets.get_child(0) as Button).grab_focus()
@@ -276,8 +396,15 @@ func _present_ranked(view: Dictionary) -> void:
 	set_retreat_available(available, hint)
 
 
-func _short_skill(id: String) -> String:
-	return Localization.display(id)
+func _focus_target(id: String) -> void:
+	if _input_locked or _choice.is_empty():
+		return
+	target_focused.emit(id)
+	if _ranked:
+		aim_name.text = _name(id)
+		aim_name.tooltip_text = aim_name.text
+	if not _selected_skill.is_empty():
+		_request_preview(id)
 
 
 func _request_preview(target_id: String) -> void:
@@ -352,6 +479,8 @@ func _apply_cue(event: Dictionary) -> void:
 		"round_started":
 			_cue(tr("ui.cue.round_begins") % int(event["round"]))
 		"turn_started":
+			if _ranked:
+				_mark_turn_actor(event["actor_id"])
 			_cue(tr("ui.cue.turn") % _name(event["actor_id"]))
 		"turn_skipped":
 			_cue(tr("ui.cue.passes") % _name(event["actor_id"]), 1)
@@ -418,10 +547,40 @@ func _make_last_breath_audio() -> AudioStreamWAV:
 func _button(text_value: String, parent: Control) -> Button:
 	var button := Button.new()
 	button.text = text_value
-	if _ranked:
-		button.add_theme_font_size_override("font_size", 11)
 	button.focus_mode = Control.FOCUS_ALL
 	parent.add_child(button)
+	return button
+
+
+func _combat_slot(title: String, parent: Container, icon: Texture2D = null) -> Button:
+	var button := Button.new()
+	button.tooltip_text = title
+	button.accessibility_name = title
+	button.custom_minimum_size = Vector2(110, 28 if parent == skills else 22)
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	COMBAT_STYLE.style_button(button)
+	parent.add_child(button)
+	var label := Label.new()
+	label.name = "Caption"
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.text = title
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", 10)
+	label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	label.offset_left = 24 if icon != null else 3
+	label.offset_right = -3
+	button.add_child(label)
+	if icon != null:
+		var tile := TextureRect.new()
+		tile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tile.texture = icon
+		tile.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tile.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tile.position = Vector2(4, 3)
+		tile.size = Vector2(18, 20)
+		button.add_child(tile)
 	return button
 
 
