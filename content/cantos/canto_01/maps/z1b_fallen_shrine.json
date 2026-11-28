@@ -25,10 +25,10 @@
   "###.........;......#####",
   "###......o..;........###",
   "###.........;..........+",
-  "####........;...oo...###",
-  "####........;...oo...###",
-  "####........;........###",
-  "####.....#..;......#####",
+  "##..........;...oo...###",
+  "##..........;...oo...###",
+  "##..........;........###",
+  "##.......#..;......#####",
   "####.....#..;......#####",
   "####........;...########",
   "##########.....#########",
@@ -183,6 +183,19 @@
     6
    ],
    "landmark": "hatch"
+  },
+  {
+   "id": "canto1:z1b_west_prayer_bay",
+   "rect": [2, 8, 6, 7]
+  },
+  {
+   "id": "canto1:z1b_altar_approach",
+   "rect": [
+    10,
+    4,
+    4,
+    5
+   ]
   }
  ],
  "terrain_grid": "ruin",
@@ -243,5 +256,28 @@
    7,
    3
   ]
- ]
+ ],
+ "reconstruction": {
+  "optional_ends": [[2, 13]],
+  "ambient": "#b1b1bc",
+  "floor": "world_ruins_floor",
+  "path": "world_sanctuary_path",
+  "surfaces": [
+   {"name": "ProcessionalAisle", "material": "world_ruins_path", "contour": [[315, 531], [452, 531], [455, 321], [499, 275], [462, 167], [309, 167], [270, 275], [316, 321]], "feather": 8},
+   {"name": "ChapelMosaic", "material": "street", "contour": [[323, 245], [376, 207], [462, 218], [499, 263], [465, 316], [352, 305], [306, 276]], "feather": 8}
+  ],
+  "ridges": [
+   {"name": "ShrineApseDais", "crest": [[274, 150], [328, 124], [453, 124], [512, 166]], "drop": 22, "material": "world_ruins_wall", "foot": "masonry"}
+  ],
+  "structures": [
+   {"name": "RitualApse", "art": "world_ruins_2", "at": [394, 173], "width": 242, "footprint": [327, 147, 124, 12]},
+   {"name": "WestPrayerBay", "art": "world_ruins_1", "at": [217, 331], "width": 183, "footprint": [170, 316, 111, 9]},
+   {"name": "EastPrayerPier", "art": "world_ruins_4", "at": [553, 301], "width": 74},
+   {"name": "CollapsedSouthBay", "art": "world_ruins_3", "at": [188, 523], "width": 123}
+  ],
+  "lights": [
+   {"at": [385, 203], "kind": "moon", "diameter": 176, "energy": 0.67},
+   {"at": [644, 310], "kind": "crystal", "diameter": 147, "energy": 0.3}
+  ]
+ }
 }

@@ -261,30 +261,31 @@ func _check_seeded_rooms(room: ExplorationRoom, fixture: Dictionary) -> void:
 				if sample & (1 << bit):
 					exits.append(directions[bit])
 			var layout := generated.build("canto1:" + style, sample * 1313 - 3, exits)
-			var rows: Array = layout["rows"]
-			var spawn := Vector2i(layout["spawn"][0], layout["spawn"][1])
-			var reachable := {spawn: true}
-			var pending: Array[Vector2i] = [spawn]
-			var index := 0
-			while index < pending.size():
-				var at := pending[index]
-				index += 1
-				for step: Vector2i in CantoDungeonRoom.STEPS:
-					var next := at + step
-					if not reachable.has(next) and rows[next.y][next.x] in [".", "+"]:
-						reachable[next] = true
-						pending.append(next)
-			for id: String in exits:
-				var door: Array = layout["doors"][id]
-				var at := Vector2i(door[0], door[1])
-				connected = connected and reachable.has(at) and reachable.has(at + CantoDungeonRoom.INWARD[id])
-			for y in rows.size():
-				for x in rows[y].length():
-					if rows[y][x] in [".", "+"]:
-						connected = connected and reachable.has(Vector2i(x, y))
+			connected = _room_is_connected(layout) and connected
 			unique[str(layout["rows"]) + str(layout["pavement"]) + str(layout["phase"])] = true
 	check(connected, "Seeded chambers keep every entry, door and floor cell connected")
 	check(unique.size() == 16 * CantoDungeonRoom.SHAPES.size(), "288 chamber and tile samples have distinct signatures")
+	var samples := {"ruins": 0, "tidecaves": 0}
+	var annexes := {"ruins": 0, "tidecaves": 0}
+	var replay := true
+	for style: String in CantoDungeonRoom.SHAPES:
+		var template := "canto1:" + style
+		for seed: int in [1, 11, 19, 30, 47, 62, 71, 86, 99, 112, 129, 156]:
+			var exits := ["west", "east", "north"] if seed % 2 else ["south", "west"]
+			var first := generated.build(template, seed, exits)
+			var second := generated.build(template, seed, _reversed_exits(exits))
+			replay = replay and first == second and first["geometry_version"] == 2 and _room_is_connected(first)
+			var region := "tidecaves" if first["tide"] else "ruins"
+			samples[region] += 1
+			var annex: Rect2i = first["annex"]
+			if annex.has_area():
+				annexes[region] += 1
+				var center_tile: String = first["rows"][annex.get_center().y][annex.get_center().x]
+				replay = replay and center_tile == "."
+	check(replay and samples["ruins"] == 108 and samples["tidecaves"] == 108,
+		"108 seeds/chunks per region deterministically recover their topology and annexes regardless of exit order")
+	check(annexes["ruins"] > 0 and annexes["tidecaves"] > 0,
+		"Both regions expose reachable optional spaces: " + str(annexes))
 	data["expedition"]["room_template"] = "canto1:tide_gauge"
 	data["expedition"]["room_seed"] = 11
 	data["exits"] = directions
@@ -304,6 +305,36 @@ func _check_seeded_rooms(room: ExplorationRoom, fixture: Dictionary) -> void:
 	data["expedition"]["room_seed"] = 1.5
 	check(room.present(data) == ERR_INVALID_DATA, "The renderer rejects a non-integer seed")
 
+
+func _room_is_connected(layout: Dictionary) -> bool:
+	var rows: Array = layout["rows"]
+	var spawn := Vector2i(layout["spawn"][0], layout["spawn"][1])
+	var reachable := {spawn: true}
+	var pending: Array[Vector2i] = [spawn]
+	var bounds := Rect2i(0, 0, rows[0].length(), rows.size())
+	var index := 0
+	while index < pending.size():
+		var at := pending[index]
+		index += 1
+		for step: Vector2i in CantoDungeonRoom.STEPS:
+			var next := at + step
+			if bounds.has_point(next) and not reachable.has(next) and rows[next.y][next.x] in [".", "+"]:
+				reachable[next] = true
+				pending.append(next)
+	for id: String in layout["doors"]:
+		var door: Array = layout["doors"][id]
+		var at := Vector2i(door[0], door[1])
+		if not reachable.has(at + CantoDungeonRoom.INWARD[id]):
+			return false
+	for row: String in rows:
+		index -= row.count(".") + row.count("+")
+	return index == 0
+
+
+func _reversed_exits(exits: Array) -> Array:
+	var reversed := exits.duplicate()
+	reversed.reverse()
+	return reversed
 
 func _check_tidal_pool(room: ExplorationRoom, with_knight: Dictionary, args: PackedStringArray) -> void:
 	var pool := with_knight.duplicate(true)
@@ -390,7 +421,8 @@ func check_ruins_routes(room: ExplorationRoom, baseline: Dictionary) -> void:
 		var stage := room.combat_stage_id([])
 		arena.set_ruins_stage(stage)
 		var backdrop := arena.get_node_or_null(art_path)
-		check(stage == id and backdrop != null and backdrop.get_child_count() == 4,
+		check(stage == id and backdrop != null and RuinsArt.COMBAT_LAYERS.all(
+			func(layer: String) -> bool: return backdrop.has_node(layer)),
 			"Room encounter selects its four-layer arena " + id)
 	check(RuinsArt.combat_id("hall", [{"side": "enemy", "id": "foe_canto1:root_mother"}]) == "boss_ossuary_well"
 		and RuinsArt.combat_id("hall", [{"side": "enemy", "id": "canto1:moonwatch_beast"}]) == "boss_moonwatch",

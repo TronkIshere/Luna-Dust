@@ -16,6 +16,7 @@ const THEME := preload("res://assets/ui/ui_kit_theme.tres")
 const GROUND_SHADOW := preload("res://src/presentation/combat_ground_shadow.gdshader")
 const READOUT := preload("res://src/ui/combat_unit_readout.gd")
 const COMBAT_STYLE := preload("res://src/ui/combat_hud_style.gd")
+const BOSS_ENVIRONMENT := preload("res://src/presentation/canto_boss_environment.gd")
 const KEY_LIGHT_X := 278.0
 const SHADOW_DEPTH := 0.30
 const PARTY_COLORS := {
@@ -39,6 +40,7 @@ var _active := ""
 var _duel_scale := 1.0
 var _ruins_backdrop: Node2D
 var _ruins_stage := ""
+var _boss_environment: Node2D
 
 
 var _ambient: CanvasModulate
@@ -104,12 +106,20 @@ func set_ruins_stage(id: String) -> void:
 		remove_child(_ruins_backdrop)
 		_ruins_backdrop.queue_free()
 		_ruins_backdrop = null
+		_boss_environment = null
 	_ruins_stage = id
 	if not id.is_empty():
 		_ruins_backdrop = HALL_BACKDROP.instantiate() if id == "ruins_hall" else RuinsArt.make_layers(id, true)
 		_ruins_backdrop.position.y = -10.0
 		_ruins_backdrop.modulate = Color(0.89, 0.90, 0.90)
 		add_child(_ruins_backdrop)
+		var environment := BOSS_ENVIRONMENT.new()
+		if environment.build(id):
+			environment.name = "BossEnvironment"
+			_boss_environment = environment
+			_ruins_backdrop.add_child(environment)
+		else:
+			environment.free()
 	for entry: Dictionary in _entries.values():
 		_update_entry(entry)
 	queue_redraw()
@@ -189,6 +199,8 @@ func present(view: Dictionary) -> Error:
 	# An enemy may act last this round and first next round. Keep both tells in wire order.
 	for intent: Dictionary in view["intents"]:
 		_update_intent(intent)
+	if _boss_environment != null:
+		_boss_environment.sync(view["combatants"])
 	set_targets(_target_ids)
 	return OK
 
@@ -201,6 +213,8 @@ func reset() -> void:
 	_focused_target = ""
 	_active = ""
 	_duel_scale = 1.0
+	if _boss_environment != null:
+		_boss_environment.reset()
 
 
 func sprites() -> Dictionary[String, AnimatedSprite2D]:
@@ -238,6 +252,8 @@ func show_status_tick(event: Dictionary) -> Tween:
 
 
 func apply_event(event: Dictionary) -> void:
+	if _boss_environment != null:
+		_boss_environment.apply(event)
 	if event["type"] == "intent_changed":
 		_update_intent(event)
 		return

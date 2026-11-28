@@ -168,6 +168,8 @@ Use the approved character and phase sheets to anchor the scale, ground pivot, l
 
 ## 6. Environment
 
+See the [Canto I world reconstruction cards](planning/phases/CANTO_I_WORLD_RECONSTRUCTION_V4.md) for the regional silhouettes, traversal scale, cliff profiles, modular architecture and render acceptance checks. Use an anchored floor-contact point and a separate footprint for each solid structure. A raised terrain face uses a single contour for its shading, occlusion and solid edge. Give floor and paths a shared world-space texture origin. The combat stage has its own side-view art.
+
 - **Tile kits** (32×32): per material 4 floor variants, 2 damaged floors, 1 transition edge; wall face ×3, wall top, inner corner, outer corner, **rounded corner**, door frame, pillar (Lore XIII-J §7). Some rooms run a diagonal passage to break the grid.
 - **Damage overlays:** crack, moss, burn, blood, crystal; 6–8 transparent 32×32 pieces each.
 - **Props:** small (1×1), medium (2×2), large (3×3+). Export each prop separately with a ground anchor and footprint. Build gates and arches from mounted bases, a wall transition and a distinct foreground lintel. Keep the doorway aperture walkable across both ends. Review overlap and collider footprints against an actor at the gameplay camera scale.

@@ -161,6 +161,15 @@ func _check_zone(file: String, map: CantoMap) -> void:
 			var anchor := map.anchor_position(subzone["landmark"])
 			check(anchor != Vector2.INF and rect.has_point(map.cell_at(anchor)), "%s subzone %s contains its landmark" % [file, id])
 	check(ids.size() > 1, "%s has named spatial subzones" % file)
+	for endpoint: Array in map.data.get("reconstruction", {}).get("optional_ends", []):
+		check(Vector2i(endpoint[0], endpoint[1]) in reach, "%s optional wing is reachable at %s" % [file, endpoint])
+	for ridge: Dictionary in map.data.get("reconstruction", {}).get("ridges", []):
+		var face := map.terrain.get_node_or_null(ridge["name"]) as Polygon2D
+		check(face != null and not Geometry2D.triangulate_polygon(face.polygon).is_empty(),
+			"%s terrain %s is a valid face" % [file, ridge["name"]])
+		if face != null and ridge.get("blocks_walk", false):
+			check(face.polygon in map._solid_landforms,
+				"%s places its collider on the painted face %s" % [file, ridge["name"]])
 	for name: String in map.data["anchors"]:
 		check(Vector2i(map.data["anchors"][name][0], map.data["anchors"][name][1]) in reach, "%s anchor %s is reachable" % [file, name])
 	for name: String in map.data["exits"]:
@@ -210,6 +219,7 @@ func _check_alternatives(legend: Dictionary) -> void:
 			var data := source.data.duplicate()
 			data.erase("art")
 			data.erase("terrain_profile")
+			data.erase("reconstruction")
 			data["rows"] = studies[file][name]
 			var trial := CantoMap.new()
 			root.add_child(trial)

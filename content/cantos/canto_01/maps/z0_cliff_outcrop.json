@@ -138,44 +138,23 @@
     7,
     3
    ]
-  }
- ],
- "decor": [
+  },
   {
-   "asset_mmo": "retaining_wall",
-   "at": [
-    755,
-    188
+   "id": "canto1:z0_western_observation",
+   "rect": [
+    5,
+    10,
+    5,
+    4
    ]
   },
   {
-   "asset_mmo": "retaining_wall",
-   "at": [
-    896,
-    186
-   ],
-   "flip": true
-  },
-  {
-   "asset_mmo": "gate_jamb",
-   "at": [
-    775,
-    187
-   ]
-  },
-  {
-   "asset_mmo": "gate_jamb",
-   "at": [
-    868,
-    187
-   ],
-   "flip": true
-  },
-  {
-   "asset_mmo": "gate_lintel",
-   "at": [
-    821,
-    139
+   "id": "canto1:z0_sea_shelf",
+   "rect": [
+    10,
+    13,
+    5,
+    3
    ]
   }
  ],
@@ -454,12 +433,12 @@
     "name": "GateRecess",
     "material": "interior_void",
     "contour": [
-     [796, 111],
-     [851, 111],
-     [853, 168],
-     [847, 194],
-     [798, 194],
-     [793, 165]
+     [814, 123],
+     [833, 123],
+     [846, 157],
+     [844, 187],
+     [807, 186],
+     [803, 156]
     ],
     "feather": 3
    }
@@ -489,6 +468,42 @@
    178,
    28,
    9
+  ],
+  [
+   787,
+   174,
+   17,
+   14
+  ],
+  [
+   840,
+   174,
+   16,
+   14
   ]
- ]
+ ],
+ "reconstruction": {
+  "ambient": "#b2c0c7",
+  "surfaces": [
+   {"name": "CoastalRoute", "material": "world_cliff_path", "contour": [[181, 280], [266, 259], [411, 277], [525, 223], [640, 200], [791, 178], [876, 201], [869, 220], [669, 229], [552, 260], [444, 323], [295, 319], [185, 323]], "feather": 12},
+   {"name": "LookoutBasin", "material": "world_cliff_floor", "contour": [[381, 413], [453, 380], [559, 374], [607, 413], [601, 449], [528, 481], [435, 488], [383, 462]], "feather": 11},
+   {"name": "TidePoolRock", "material": "wash", "contour": [[515, 239], [530, 210], [553, 200], [586, 212], [601, 235], [585, 261], [553, 267], [524, 254]], "feather": 5}
+  ],
+  "ridges": [
+   {"name": "NorthEscarpment", "crest": [[254, 68], [336, 42], [400, 49], [418, 90], [496, 125], [583, 119], [656, 102], [755, 96], [896, 94]], "drop": 39, "material": "cliff_face", "foot": "damp_rock"},
+   {"name": "HeadlandFace", "crest": [[92, 335], [101, 399], [146, 440], [215, 475], [266, 519], [360, 538], [451, 537], [532, 522], [616, 480], [667, 426], [711, 369], [775, 336], [895, 302]], "drop": 30, "material": "world_cliff_wall", "foot": "wash"}
+  ],
+  "structures": [
+   {"name": "SeaStacks", "art": "world_coast_2", "at": [133, 439], "width": 142},
+   {"name": "NorthRidge", "art": "world_coast_1", "at": [362, 221], "width": 235, "footprint": [280, 202, 154, 14]},
+   {"name": "EastEscarpment", "art": "world_coast_3", "at": [681, 153], "width": 268},
+   {"name": "SaddleGate", "art": "world_coast_4", "at": [808, 190], "width": 188},
+   {"name": "SeaShelf", "art": "world_coast_1", "at": [342, 470], "width": 179}
+  ],
+  "lights": [
+   {"at": [281, 273], "kind": "moon", "diameter": 212, "energy": 0.3},
+   {"at": [558, 226], "kind": "crystal", "diameter": 100, "energy": 0.31},
+   {"at": [491, 427], "kind": "moon", "diameter": 148, "energy": 0.28}
+  ]
+ }
 }

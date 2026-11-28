@@ -35,7 +35,7 @@
   "#################...............................########",
   "####################...............#####################",
   "####################...............#####################",
-  "########################.....###########################",
+  "######################.........#########################",
   "########################################################",
   "########################################################"
  ],
@@ -254,6 +254,19 @@
     10,
     6
    ]
+  },
+  {
+   "id": "canto1:z2_lower_cart_switchback",
+   "rect": [
+    15,
+    12,
+    6,
+    4
+   ]
+  },
+  {
+   "id": "canto1:z2_quarry_overlook",
+   "rect": [22, 18, 9, 4]
   }
  ],
  "terrain_grid": "road",
@@ -309,5 +322,32 @@
    15,
    2
   ]
- ]
+ ],
+ "reconstruction": {
+  "optional_ends": [[29, 21]],
+  "ambient": "#c0bea5",
+  "floor": "world_cliff_floor",
+  "path": "world_cliff_path",
+  "surfaces": [
+   {"name": "CartTrail", "material": "footpath", "contour": [[0, 261], [223, 257], [429, 274], [599, 327], [761, 367], [995, 413], [1205, 407], [1415, 397], [1617, 434], [1792, 464], [1792, 500], [1610, 465], [1407, 427], [1191, 457], [979, 464], [743, 402], [588, 376], [412, 313], [219, 300], [0, 301]], "feather": 11},
+   {"name": "SouthernLookout", "material": "world_cliff_path", "contour": [[582, 526], [698, 491], [812, 521], [902, 594], [853, 642], [710, 611], [592, 578]], "feather": 12}
+  ],
+  "ridges": [
+   {"name": "UpperRidge", "crest": [[208, 170], [422, 146], [548, 173], [655, 208], [820, 224], [1004, 254], [1118, 248], [1287, 219]], "drop": 34, "material": "world_cliff_wall", "foot": "damp_rock", "blocks_walk": true},
+   {"name": "SouthRidgeWest", "crest": [[285, 443], [441, 464], [577, 534], [665, 580], [741, 602]], "drop": 28, "material": "world_cliff_wall", "foot": "damp_rock", "blocks_walk": true},
+   {"name": "SouthRidgeEast", "crest": [[901, 614], [986, 630], [1141, 608], [1340, 572], [1559, 566]], "drop": 29, "material": "world_cliff_wall", "foot": "damp_rock", "blocks_walk": true}
+  ],
+  "structures": [
+   {"name": "RidgeWest", "art": "world_hill_1", "at": [501, 204], "width": 286, "footprint": [412, 182, 171, 15]},
+   {"name": "RidgeMiddle", "art": "world_hill_1", "at": [935, 305], "width": 342},
+   {"name": "LowerRavine", "art": "world_hill_2", "at": [510, 526], "width": 217, "footprint": [444, 512, 139, 12]},
+   {"name": "ExcavatedSlope", "art": "world_hill_2", "at": [1091, 304], "width": 224, "footprint": [1012, 284, 112, 12]},
+   {"name": "LookoutBrush", "art": "world_hill_4", "at": [832, 607], "width": 183},
+   {"name": "FarTradeSlope", "art": "world_hill_1", "at": [1555, 258], "width": 294}
+  ],
+  "lights": [
+   {"at": [582, 363], "kind": "moon", "diameter": 214, "energy": 0.35},
+   {"at": [1246, 309], "kind": "moon", "diameter": 206, "energy": 0.29}
+  ]
+ }
 }

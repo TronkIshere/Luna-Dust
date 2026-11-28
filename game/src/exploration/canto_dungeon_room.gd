@@ -15,6 +15,16 @@ const SIZES := {
 	"bend": Vector2i(25, 12), "basin": Vector2i(24, 16), "ledge": Vector2i(21, 17),
 	"refuge": Vector2i(18, 13),
 }
+const GEOMETRY_VERSION := 2
+const ANNEXES := {
+	"ruin_gate": "vestibule", "ruin_gallery": "archive", "ruin_collapse": "watch_bay",
+	"ruin_reliquary": "reliquary", "ossuary_vault": "burial_aisle",
+	"moonwatch_dial": "observatory", "ruin_cistern": "aqueduct",
+	"ruin_refuge": "service_bay", "ruin_escape": "collapsed_entry",
+	"tide_mouth": "wave_cut", "tide_channel": "ebb_passage", "tide_basin": "shell_bench",
+	"tide_gauge": "tidal_shelf", "tide_shelf": "rock_ledge", "tide_workshop": "haulage_bay",
+	"tide_chamber": "reef_pocket", "tidewarden_seep": "wreck_shelf", "tide_escape": "sea_notch",
+}
 const INWARD := {"north": Vector2i.DOWN, "south": Vector2i.UP, "west": Vector2i.RIGHT, "east": Vector2i.LEFT}
 const STEPS := [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
 
@@ -115,6 +125,11 @@ func build(template: String, seed: int, directions: Array) -> Dictionary:
 			_prop(place + Vector2i(x, 1), "crate" if tide else "bone_pile", props)
 
 	_prune(mid)
+	# The extension uses its own stream and only adds reachable cells to the original chamber.
+	# Door and arrival coordinates therefore stay stable for previously saved room seeds.
+	var extension := RandomNumberGenerator.new()
+	extension.seed = seed ^ (key + "/geometry/v2").hash()
+	var annex := _side_passage(mid, tide, extension)
 	props = props.filter(func(row: Dictionary) -> bool:
 		var p: Vector2i = row["cell"]
 		return STEPS.any(func(step: Vector2i) -> bool: return _cell(p + step) in [".", "+"]))
@@ -136,7 +151,51 @@ func build(template: String, seed: int, directions: Array) -> Dictionary:
 		rows.append(line)
 		pavement.append(surface)
 	return {"rows": rows, "pavement": pavement, "doors": doors, "spawn": [mid.x, mid.y],
-		"props": props, "tide": tide, "phase": Vector2i(_rng.randi_range(0, 127), _rng.randi_range(0, 127))}
+		"props": props, "tide": tide, "phase": Vector2i(_rng.randi_range(0, 127), _rng.randi_range(0, 127)),
+		"annex": annex, "annex_id": ANNEXES[key], "geometry_version": GEOMETRY_VERSION}
+
+
+func _side_passage(mid: Vector2i, tide: bool, rng: RandomNumberGenerator) -> Rect2i:
+	var bounds := Rect2i(Vector2i(2, 2), _size - Vector2i(4, 4))
+	var starts: Array[Vector2i] = []
+	for y in range(bounds.position.y, bounds.end.y):
+		for x in range(bounds.position.x, bounds.end.x):
+			var p := Vector2i(x, y)
+			if _cell(p) == "." and not _reserved.has(p):
+				starts.append(p)
+	var axis := Vector2i.DOWN if rng.randi_range(0, 1) == 0 else Vector2i.UP
+	var side := Vector2i.RIGHT if rng.randi_range(0, 1) == 0 else Vector2i.LEFT
+	var options: Array[Dictionary] = []
+	for start in starts:
+		for direction: Vector2i in ([side, axis, -side, -axis] if tide else [axis, -axis]):
+			var turn := start + direction * 2
+			var end := turn + direction + (side if tide and direction.y != 0 else Vector2i.ZERO)
+			var pad := Vector2i(1, 1) if tide else Vector2i(2, 1)
+			var annex := Rect2i(end - pad, pad * 2 + Vector2i.ONE)
+			if not bounds.encloses(annex) or start.distance_to(mid) < 4.0:
+				continue
+			var neck := start + direction
+			if _cell(neck) != "#" or _cell(turn) != "#":
+				continue
+			var solid := true
+			for y in range(annex.position.y, annex.end.y):
+				for x in range(annex.position.x, annex.end.x):
+					solid = solid and _cell(Vector2i(x, y)) == "#"
+			if solid:
+				options.append({"annex": annex, "neck": neck, "turn": turn})
+	if options.is_empty():
+		return Rect2i()
+	var selected: Dictionary = options[rng.randi_range(0, options.size() - 1)]
+	var result: Rect2i = selected["annex"]
+	_write_cell(selected["neck"], ".")
+	_write_cell(selected["turn"], ".")
+	_carve(result)
+	if tide:
+		# The far corner shows the water returning through a cut in the rock.
+		var notch := result.end - Vector2i.ONE
+		if notch.distance_to(selected["turn"]) > 2.0:
+			_write_cell(notch, "~")
+	return result
 
 
 func _corridor(a: Vector2i, b: Vector2i) -> void:

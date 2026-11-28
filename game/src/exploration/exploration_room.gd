@@ -191,6 +191,7 @@ func _present_expedition(room_id: String, exits: Array, data: Dictionary) -> Err
 		if seeded:
 			tiles.clear()
 			_build_seeded_room(room, data["room_template"])
+			_update_occluders()
 		else:
 			_repaint()
 		if not seeded and data["room_template"] == "tidecaves_pool":
@@ -214,6 +215,12 @@ func _present_expedition(room_id: String, exits: Array, data: Dictionary) -> Err
 	elif art_changed and not _can_walk(player.position):
 		player.position = _spawn_position(room)
 	var engaged: bool = data["feature"] == "encounter" and "approach" in data["actions"]
+	if not _painted_id.is_empty():
+		var cue := _authored_maps[_painted_id].get_node_or_null("BossRoomCue") as PointLight2D
+		if cue != null:
+			cue.enabled = SceneLighting.enabled
+			cue.energy = 0.13 if data["feature"] == "none" else 0.48
+	_fissure.set("settled", data["room_template"] == "boss_tidewarden_grotto" and data["feature"] == "none")
 	if entered or not _foe.visible or art_changed:
 		var spawn := _spawn_position(room)
 		var toward_wall := spawn + Vector2(64, 0)
@@ -278,16 +285,48 @@ func _build_seeded_room(room: Dictionary, template: String) -> void:
 		prop.scale = Vector2.ONE * minf(0.9, 25.0 / texture.get_width())
 		prop.offset.y = -texture.get_height() / 2.0
 		_tidal_pool.add_child(prop)
+		var contact := Rect2(prop.position - Vector2(6, 3), Vector2(12, 4))
+		_tidal_pool.add_child(SceneLighting.occluder(contact))
+	var landmarks := {
+		"canto1:ossuary_vault": "expedition_3", "canto1:moonwatch_dial": "expedition_2",
+		"canto1:tide_gauge": "expedition_1", "canto1:tidewarden_seep": "expedition_4",
+	}
+	if landmarks.has(template):
+		var frontier := TERRAIN.texture_for("world_" + landmarks[template])
+		if frontier != null:
+			var ledge := Sprite2D.new()
+			ledge.texture = frontier
+			ledge.name = "RegionalLandmark"
+			ledge.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			ledge.scale = Vector2.ONE * (124.0 / frontier.get_width())
+			var center := Vector2i((_rows[0] as String).length() / 2, _rows.size() / 2)
+			var x := clampi(center.x + 4, 4, (_rows[0] as String).length() - 5)
+			var edge_y := 1
+			while edge_y < center.y and String(_rows[edge_y])[x] == "#":
+				edge_y += 1
+			ledge.position = Vector2(x * TILE, edge_y * TILE + 5)
+			ledge.offset.y = -frontier.get_height() * 0.5
+			_tidal_pool.add_child(ledge)
+	var annex: Rect2i = room.get("annex", Rect2i())
+	if annex.has_area():
+		var divider := TERRAIN.texture_for("world_expedition_1" if room["tide"] else "world_expedition_2")
+		var apse := Sprite2D.new()
+		apse.name = room["annex_id"]
+		apse.texture = divider
+		apse.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		apse.scale = Vector2.ONE * (annex.size.x * TILE * 0.75 / divider.get_width())
+		apse.position = Vector2(annex.get_center().x * TILE + TILE / 2.0, annex.position.y * TILE + 6)
+		apse.offset.y = -divider.get_height() * 0.5
+		_tidal_pool.add_child(apse)
 	var accents: Dictionary = {"canto1:ruin_refuge": Color("#d9a441"), "canto1:tide_workshop": Color("#8fc7c4"),
 		"canto1:moonwatch_dial": Color("#8fa3a8"), "canto1:tide_gauge": Color("#8fc7c4")}
 	if accents.has(template):
 		var point := PointLight2D.new()
-		point.texture = preload("res://assets/art/environment/light/lantern.png")
-		point.position = _tile_center(room["spawn"]) + Vector2(16, -24)
+		var accent_position := _tile_center(room["spawn"]) + Vector2(16, -24)
 		if not room["props"].is_empty():
 			var focus: Vector2i = room["props"][0]["cell"]
-			point.position = Vector2(focus) * TILE + Vector2(8, -2)
-		point.texture_scale = 0.72
+			accent_position = Vector2(focus) * TILE + Vector2(8, -2)
+		SceneLighting.configure_point(point, accent_position, 112.0, true)
 		point.color = accents[template]
 		point.energy = 0.45
 		_tidal_pool.add_child(point)
@@ -326,7 +365,19 @@ func combat_stage_id(fighters: Array) -> String:
 	if _painted_id == "prologue_ruin":
 		template = _painted_id
 	if SEEDED.supports(template):
-		template = "tidecaves_pool" if template.begins_with("canto1:tide") else "hall"
+		match template.trim_prefix("canto1:"):
+			"tide_mouth", "tide_channel", "tide_escape":
+				template = "tidecaves_tunnel"
+			"tide_basin", "tide_gauge", "tide_shelf":
+				template = "tidecaves_pool"
+			"tide_workshop", "tide_chamber", "tidewarden_seep":
+				template = "tidecaves_grotto"
+			"ruin_collapse", "ruin_escape":
+				template = "ruins_corridor"
+			"ruin_reliquary", "moonwatch_dial":
+				template = "ruins_shrine"
+			_:
+				template = "hall"
 	return RuinsArt.combat_id(template, fighters)
 
 

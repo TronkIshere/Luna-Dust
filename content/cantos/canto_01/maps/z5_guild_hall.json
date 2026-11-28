@@ -194,6 +194,24 @@
     4
    ],
    "landmark": "guild_anchor"
+  },
+  {
+   "id": "canto1:z5_chronicle_bay",
+   "rect": [
+    4,
+    7,
+    3,
+    2
+   ]
+  },
+  {
+   "id": "canto1:z5_supply_bay",
+   "rect": [
+    11,
+    3,
+    4,
+    3
+   ]
   }
  ],
  "terrain_profile": {
@@ -471,5 +489,26 @@
    "size": [14, 10],
    "flag": "FLAG_FIRE_LIT"
   }
- ]
+ ],
+ "reconstruction": {
+  "ambient": "#bcaa98",
+  "surfaces": [
+   {"name": "MeetingAisle", "material": "world_sanctuary_floor", "contour": [[38, 191], [136, 189], [214, 187], [260, 154], [317, 154], [321, 286], [253, 286], [225, 244], [142, 229], [31, 226]], "feather": 7},
+   {"name": "SupplyStoneApron", "material": "world_sanctuary_path", "contour": [[341, 85], [478, 85], [493, 156], [455, 183], [339, 163]], "feather": 5}
+  ],
+  "ridges": [
+   {"name": "HallLintel", "crest": [[95, 19], [480, 19]], "drop": 28, "material": "world_ruins_wall", "foot": "masonry"}
+  ],
+  "structures": [
+   {"name": "FiresideReturnWest", "behind": true, "art": "world_guild_1", "at": [173, 110], "width": 141, "footprint": [109, 102, 112, 7]},
+   {"name": "QuartermasterBay", "behind": true, "art": "world_guild_2", "at": [426, 124], "width": 125, "footprint": [383, 111, 70, 12]},
+   {"name": "ChronicleScreen", "behind": true, "art": "world_guild_4", "at": [182, 266], "width": 111, "footprint": [140, 252, 55, 10]},
+   {"name": "RecruitmentScreen", "behind": true, "art": "world_guild_1", "at": [435, 282], "width": 133, "footprint": [398, 269, 42, 10]}
+  ],
+  "lights": [
+   {"at": [291, 105], "kind": "moon", "diameter": 165, "energy": 0.47},
+   {"at": [223, 209], "kind": "lamp", "diameter": 145, "energy": 0.51},
+   {"at": [445, 202], "kind": "lamp", "diameter": 122, "energy": 0.45}
+  ]
+ }
 }

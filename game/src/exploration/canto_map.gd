@@ -25,6 +25,7 @@ var props := Node2D.new()
 var anchors := Node2D.new()
 var _landmarks := Node2D.new()
 var _collision: Array[Rect2] = []
+var _solid_landforms: Array[PackedVector2Array] = []
 var _flames: Array[AnimatedSprite2D] = []
 var _walkable: Array = []
 var _ground_source := -1
@@ -78,11 +79,14 @@ func build(map: Variant, legend: Variant) -> Error:
 		terrain.free()
 	terrain = null
 	var profile: Dictionary = data.get("terrain_profile", {})
+	var reconstruction: Dictionary = data.get("reconstruction", {})
 	if not profile.is_empty() or data.has("terrain_grid"):
 		var construction := TERRAIN.new()
 		var built := construction.build(Vector2(size * tile), profile) if not profile.is_empty() \
-			else construction.build_grid(data["rows"], tile.x, data["terrain_grid"], data.get("paved", []))
+			else construction.build_grid(data["rows"], tile.x, data["terrain_grid"], data.get("paved", []),
+				reconstruction.get("floor", "bedrock"), reconstruction.get("path", ""))
 		if built:
+			construction.build_landforms(reconstruction)
 			terrain = construction
 			terrain.name = "Terrain"
 			terrain.z_index = -2
@@ -94,10 +98,17 @@ func build(map: Variant, legend: Variant) -> Error:
 	props.y_sort_enabled = y_sort_enabled
 	_landmarks.y_sort_enabled = y_sort_enabled
 	_collision.clear()
+	_solid_landforms.clear()
+	if terrain != null:
+		for ridge: Dictionary in reconstruction.get("ridges", []):
+			if ridge.get("blocks_walk", false):
+				var face := terrain.get_node(ridge["name"]) as Polygon2D
+				_solid_landforms.append(face.polygon)
 	for rect: Array in data.get("collision", []):
 		_collision.append(Rect2(rect[0], rect[1], rect[2], rect[3]))
 	_place_props()
 	_place_landmarks()
+	_place_environment(reconstruction)
 	for child: Node in anchors.get_children():
 		child.free()
 	for name: String in map["anchors"]:
@@ -180,6 +191,9 @@ func _walkable_tile(cell: Vector2i) -> bool:
 func can_walk(at: Vector2) -> bool:
 	if not _walkable_tile(cell_at(at)):
 		return false
+	for barrier: PackedVector2Array in _solid_landforms:
+		if Geometry2D.is_point_in_polygon(at, barrier):
+			return false
 	return not _collision.any(func(rect: Rect2) -> bool: return rect.has_point(at))
 
 
@@ -394,6 +408,47 @@ func _place_props() -> void:
 		piece.z_index = -1 if entry.get("layer") == "floor" else 0
 		piece.offset.y = -texture.get_height() / 2.0 if entry.get("floor_contact", true) else 0.0
 		props.add_child(piece)
+
+
+func _place_environment(spec: Dictionary) -> void:
+	if terrain == null or spec.is_empty():
+		return
+	var lighting := Node2D.new()
+	lighting.name = "EnvironmentLight"
+	terrain.add_child(lighting)
+	var ambient := CanvasModulate.new()
+	ambient.color = SceneLighting.ambient(Color(String(spec["ambient"])), data["kit"], 1.0)
+	lighting.add_child(ambient)
+	for footprint: PackedVector2Array in _solid_landforms:
+		var caster := LightOccluder2D.new()
+		caster.sdf_collision = false
+		caster.occluder = OccluderPolygon2D.new()
+		caster.occluder.polygon = footprint
+		lighting.add_child(caster)
+	for structure: Dictionary in spec["structures"]:
+		var texture := TERRAIN.texture_for(structure["art"])
+		if texture == null:
+			continue
+		var sprite := Sprite2D.new()
+		sprite.name = structure["name"]
+		sprite.texture = texture
+		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		sprite.position = Vector2(_cell(structure["at"]))
+		sprite.z_index = -1 if structure.get("behind", false) else 0
+		sprite.scale = Vector2.ONE * float(structure["width"]) / texture.get_width()
+		sprite.offset.y = -texture.get_height() * 0.5
+		props.add_child(sprite)
+		if structure.has("footprint"):
+			var box: Array = structure["footprint"]
+			var footprint := Rect2(box[0], box[1], box[2], box[3])
+			_collision.append(footprint)
+			lighting.add_child(SceneLighting.occluder(footprint))
+	for point: Dictionary in spec["lights"]:
+		var light := PointLight2D.new()
+		SceneLighting.configure_point(light, Vector2(_cell(point["at"])), point["diameter"], true)
+		light.color = SceneLighting.source_colour(point["kind"])
+		light.energy = point["energy"]
+		lighting.add_child(light)
 
 
 func _place_landmarks() -> void:

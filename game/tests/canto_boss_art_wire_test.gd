@@ -48,10 +48,12 @@ func _run() -> void:
 		var stage: String = STAGES[boss]
 		var arena := scene.get_node("Arena") as RankedArena
 		var background := arena.get_node_or_null(stage)
-		if background == null or background.get_child_count() != 4:
+		if background == null or not RuinsArt.COMBAT_LAYERS.all(func(layer: String) -> bool: return background.has_node(layer)) \
+				or not background.has_node("BossEnvironment"):
 			_fail("Gameplay did not select the four-layer arena for " + boss)
 			return
-		for layer: Sprite2D in background.get_children():
+		for name: String in RuinsArt.COMBAT_LAYERS:
+			var layer := background.get_node(name) as Sprite2D
 			if layer.texture == null or layer.texture.get_size() != Vector2(640, 272):
 				_fail("Wrong arena layer for " + boss)
 				return

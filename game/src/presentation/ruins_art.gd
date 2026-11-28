@@ -7,7 +7,14 @@ const TILES := preload("res://assets/art/environment/ruins/ruins-tiles.png")
 const ROOM_SIZE := Vector2(288, 176)
 const MAP_LAYERS := ["background", "flagstones", "foreground"]
 const COMBAT_LAYERS := ["far_wall", "mid_props", "floor_strip", "foreground_frame"]
+const TIDECAVE_STAGES := ["tidecaves_tunnel", "tidecaves_pool", "tidecaves_grotto"]
 const TIDECAVE_BOSS_STAGES := ["boss_tide_matriarch", "boss_tidewarden_grotto"]
+const BOSS_MAP_CUES := {
+	"boss_ossuary_well": [Vector2(148, 84), Color("#a077bb")],
+	"boss_moonwatch": [Vector2(144, 78), Color("#97c3d4")],
+	"boss_tide_matriarch": [Vector2(164, 72), Color("#77c8bc")],
+	"boss_tidewarden_grotto": [Vector2(150, 102), Color("#8ba9cf")],
+}
 const TIDECAVE_BOSS_GEOMETRY := {
 	"floor": Rect2(12, 86, 264, 30), "blocks": [],
 	"doors": {"west": Vector2(22, 99), "east": Vector2(266, 99)}, "spawn": Vector2(144, 101),
@@ -72,10 +79,13 @@ static func combat_id(template: String, fighters: Array) -> String:
 			"canto1:moonwatch_beast": return "boss_moonwatch"
 			"canto1:tide_eye_matriarch": return "boss_tide_matriarch"
 			"canto1:tidewarden": return "boss_tidewarden_grotto"
-	return ARENA_BY_TEMPLATE.get(template.trim_prefix("canto1:"), "")
+	var stage := template.trim_prefix("canto1:")
+	return stage if stage in TIDECAVE_STAGES else ARENA_BY_TEMPLATE.get(stage, "")
 
 
 static func make_layers(id: String, combat: bool) -> Node2D:
+	if combat and id in TIDECAVE_STAGES:
+		return (load("res://assets/art/phase65/environment/%s/combat/stage.tscn" % id) as PackedScene).instantiate()
 	var room := Node2D.new()
 	room.name = id
 	room.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -93,6 +103,15 @@ static func make_layers(id: String, combat: bool) -> Node2D:
 	if not combat:
 		var background := room.get_child(0) as Sprite2D
 		room.scale = ROOM_SIZE / background.texture.get_size()
+		if BOSS_MAP_CUES.has(id):
+			var card: Array = BOSS_MAP_CUES[id]
+			var point := PointLight2D.new()
+			point.name = "BossRoomCue"
+			var at: Vector2 = card[0]
+			SceneLighting.configure_point(point, at / room.scale, 122.0 / room.scale.x, false)
+			point.color = card[1]
+			point.energy = 0.48
+			room.add_child(point)
 	return room
 
 

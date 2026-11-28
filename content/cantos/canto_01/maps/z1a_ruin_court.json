@@ -31,9 +31,9 @@
   "#..........................#####",
   "####.....................#######",
   "#####...o................#######",
-  "#####................oo.########",
-  "#####................oo.########",
-  "#####...................########",
+  "#####................oo......###",
+  "#####................oo......###",
+  "#####........................###",
   "#######........####.....########",
   "########.....###################",
   "########.....###################",
@@ -177,11 +177,24 @@
   {
    "id": "canto1:z1a_votive_apron",
    "kind": "overlook",
+   "rect": [23, 15, 6, 5]
+  },
+  {
+   "id": "canto1:z1a_cloister_shelter",
    "rect": [
-    5,
-    16,
+    8,
     10,
-    7
+    5,
+    4
+   ]
+  },
+  {
+   "id": "canto1:z1a_south_service_court",
+   "rect": [
+    7,
+    16,
+    5,
+    4
    ]
   }
  ],
@@ -301,5 +314,29 @@
     395
    ]
   }
- ]
+ ],
+ "reconstruction": {
+  "optional_ends": [[27, 18]],
+  "ambient": "#c1b6a5",
+  "floor": "world_sanctuary_floor",
+  "path": "world_ruins_path",
+  "surfaces": [
+   {"name": "CourtPlaza", "material": "world_ruins_path", "contour": [[279, 335], [325, 301], [568, 298], [656, 340], [662, 447], [584, 489], [309, 484], [260, 446]], "feather": 13},
+   {"name": "EmbersDais", "material": "street", "contour": [[421, 389], [509, 375], [558, 410], [526, 458], [430, 453], [396, 426]], "feather": 8},
+   {"name": "VotiveApron", "material": "world_ruins_floor", "contour": [[774, 550], [902, 554], [924, 579], [916, 628], [796, 624], [776, 608]], "feather": 11}
+  ],
+  "ridges": [
+   {"name": "OldCourtTerrace", "crest": [[334, 246], [403, 231], [459, 231], [485, 214], [588, 214], [641, 240], [716, 238]], "drop": 21, "material": "world_ruins_wall", "foot": "masonry"}
+  ],
+  "structures": [
+   {"name": "WestCloister", "art": "world_ruins_1", "at": [302, 390], "width": 212, "footprint": [243, 373, 94, 12]},
+   {"name": "EastCloister", "art": "world_ruins_1", "at": [670, 348], "width": 212, "footprint": [608, 327, 96, 12]},
+   {"name": "BrokenSouthernReturn", "art": "world_ruins_3", "at": [595, 607], "width": 248, "footprint": [515, 586, 156, 17]},
+   {"name": "NorthFoundation", "art": "world_ruins_4", "at": [423, 112], "width": 57}
+  ],
+  "lights": [
+   {"at": [481, 430], "kind": "lamp", "diameter": 168, "energy": 0.75},
+   {"at": [760, 330], "kind": "moon", "diameter": 188, "energy": 0.36}
+  ]
+ }
 }

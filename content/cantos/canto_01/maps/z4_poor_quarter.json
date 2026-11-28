@@ -357,6 +357,33 @@
     9
    ],
    "landmark": "hunt_gate"
+  },
+  {
+   "id": "canto1:z4_cistern_commons",
+   "rect": [
+    13,
+    12,
+    7,
+    6
+   ]
+  },
+  {
+   "id": "canto1:z4_side_alley",
+   "rect": [
+    9,
+    15,
+    4,
+    5
+   ]
+  },
+  {
+   "id": "canto1:z4_dispatch_storefront",
+   "rect": [
+    20,
+    21,
+    7,
+    5
+   ]
   }
  ],
  "decor": [
@@ -700,5 +727,32 @@
    "skin": "child",
    "anchor": "child"
   }
- ]
+ ],
+ "reconstruction": {
+  "ambient": "#c1b9a7",
+  "surfaces": [
+   {"name": "CommonStreet", "material": "world_sanctuary_floor", "contour": [[0, 428], [161, 420], [334, 416], [506, 390], [719, 400], [897, 424], [1072, 411], [1208, 428], [1344, 431], [1344, 485], [1171, 490], [1067, 476], [879, 490], [714, 476], [503, 457], [331, 472], [137, 473], [0, 482]], "feather": 11},
+   {"name": "CisternYard", "material": "world_sanctuary_path", "contour": [[364, 403], [484, 351], [631, 365], [732, 413], [703, 523], [520, 556], [396, 490]], "feather": 10},
+   {"name": "WesternAlley", "material": "world_sanctuary_floor", "contour": [[295, 449], [352, 452], [365, 528], [466, 596], [463, 638], [425, 642], [324, 547]], "feather": 7},
+   {"name": "DispatchCourtyard", "material": "world_sanctuary_path", "contour": [[763, 667], [930, 662], [1018, 699], [942, 779], [796, 812], [658, 864], [620, 803], [702, 723]], "feather": 12}
+  ],
+  "ridges": [
+   {"name": "NorthFoundationRun", "crest": [[170, 302], [292, 282], [406, 252], [565, 254], [689, 263], [842, 258], [986, 253], [1118, 281]], "drop": 19, "material": "world_ruins_wall", "foot": "street"}
+  ],
+  "structures": [
+   {"name": "WestHousingRow", "art": "world_town_1", "at": [350, 378], "width": 272, "footprint": [255, 356, 152, 12]},
+   {"name": "ChapelAndWall", "art": "world_town_4", "at": [628, 347], "width": 194},
+   {"name": "Innyard", "art": "world_town_2", "at": [816, 403], "width": 237, "footprint": [754, 388, 124, 12]},
+   {"name": "EastHousingRow", "art": "world_town_1", "at": [1087, 296], "width": 261, "footprint": [977, 280, 165, 11]},
+   {"name": "SouthWorkshopCluster", "art": "world_town_3", "at": [405, 667], "width": 253, "footprint": [293, 640, 118, 14]},
+   {"name": "ExpeditionStores", "art": "world_town_2", "at": [940, 697], "width": 239, "footprint": [948, 666, 124, 16]},
+   {"name": "SouthMarketStores", "art": "world_town_3", "at": [639, 607], "width": 262, "footprint": [538, 577, 184, 22]},
+   {"name": "EastCourtyardHouses", "art": "world_town_1", "at": [985, 581], "width": 220, "footprint": [918, 561, 124, 18]}
+  ],
+  "lights": [
+   {"at": [559, 447], "kind": "moon", "diameter": 258, "energy": 0.49},
+   {"at": [752, 764], "kind": "lamp", "diameter": 221, "energy": 0.52},
+   {"at": [1034, 325], "kind": "lamp", "diameter": 165, "energy": 0.47}
+  ]
+ }
 }
