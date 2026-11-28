@@ -60,8 +60,7 @@ def godot_command(cmd, *, retry_import_theme=False):
                             encoding='utf-8', errors='replace', timeout=120)
     print(result.stdout, end='')
     # Godot loads the project theme before importing its textures and fonts on a clean checkout.
-    if (retry_import_theme and result.returncode == 0
-            and 'ERROR: Error loading custom project theme' in result.stdout):
+    if retry_import_theme and 'ERROR: Error loading custom project theme' in result.stdout:
         return godot_command(cmd)
     return result.returncode == 0 and not any(
         line.startswith(('ERROR:', 'SCRIPT ERROR:')) for line in result.stdout.splitlines())

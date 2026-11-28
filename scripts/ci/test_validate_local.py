@@ -9,6 +9,17 @@ import validate_local  # noqa: E402
 
 
 class RunTest(unittest.TestCase):
+    def test_import_retries_after_cold_theme_load_failure(self):
+        command = ['godot', '--import']
+        first = mock.Mock(returncode=1, stdout='ERROR: Error loading custom project theme')
+        for second_code, expected in ((0, True), (1, False)):
+            second = mock.Mock(returncode=second_code, stdout='')
+            with self.subTest(second_code=second_code), \
+                    mock.patch('builtins.print'), \
+                    mock.patch.object(validate_local.subprocess, 'run', side_effect=[first, second]) as run:
+                self.assertEqual(validate_local.godot_command(command, retry_import_theme=True), expected)
+                self.assertEqual(run.call_count, 2)
+
     def test_all_steps_pass(self):
         with mock.patch('builtins.print'):
             self.assertEqual(validate_local.run([('a', lambda: True), ('b', lambda: True)]), 0)
