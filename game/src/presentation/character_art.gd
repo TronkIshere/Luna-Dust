@@ -54,14 +54,23 @@ static func frames(unit_id: String, combat: bool) -> SpriteFrames:
 	if combat:
 		var guest: SpriteFrames = GUEST_COMBAT.get(base)
 		if guest != null:
-			return guest
+			return _with_cinematic_clips(guest, base)
 	if base in BASE_CLASSES:
 		var view := "combat" if combat else "walk"
-		return load("res://assets/art/characters/base/%s/%s.tres" % [view, base])
+		var art := load("res://assets/art/characters/base/%s/%s.tres" % [view, base]) as SpriteFrames
+		return _with_cinematic_clips(art, "barber_surgeon" if base == "barber" else base) if combat else art
 	match base:
-		"knight": return KNIGHT_COMBAT if combat else KNIGHT_MAP
-		"awakened": return AWAKENED_COMBAT if combat else AWAKENED_MAP
+		"knight": return UiArt.fighter_frames(base, KNIGHT_COMBAT) if combat else KNIGHT_MAP
+		"awakened": return UiArt.fighter_frames(base, AWAKENED_COMBAT) if combat else AWAKENED_MAP
 	return null
+
+
+## Base actors use the reviewed cinematic body rows. Hires keep their own skill poses.
+static func _with_cinematic_clips(art: SpriteFrames, role: String) -> SpriteFrames:
+	if not art.has_meta(&"cinematic_clips_loaded"):
+		UiArt.add_cinematic_clips(art, role)
+		art.set_meta(&"cinematic_clips_loaded", true)
+	return art
 
 
 ## #296 sheets begin with steady, strained, afraid and dying (D-47).
@@ -125,7 +134,7 @@ static func walk_clip(direction: Vector2, sheet: SpriteFrames = null) -> StringN
 
 
 static func is_combat_art(sprite: AnimatedSprite2D) -> bool:
-	return _uses_six_keys(sprite) or sprite.sprite_frames in [KNIGHT_COMBAT, AWAKENED_COMBAT]
+	return sprite.has_meta(&"class_combat") or _uses_six_keys(sprite) or sprite.sprite_frames in [KNIGHT_COMBAT, AWAKENED_COMBAT]
 
 
 static func place_combat(sprite: AnimatedSprite2D, height: float, feet_y: float) -> void:
@@ -195,7 +204,16 @@ static func skill_clip(sprite: AnimatedSprite2D, skill_id: String) -> StringName
 	if _uses_six_keys(sprite) and sprite.sprite_frames.has_animation(id):
 		return id
 	if sprite != null and sprite.sprite_frames != null:
-		var clip: StringName = SKILL_CLIPS.get(skill_id.trim_prefix("canto1:"), &"")
+		var key := skill_id.trim_prefix("canto1:")
+		var clip: StringName = SKILL_CLIPS.get(key, key)
+		if sprite.get_meta(&"phase_idle", &"") == &"idle_phase_2":
+			var variant := StringName(str(clip) + "_phase_2")
+			if sprite.sprite_frames.has_animation(variant):
+				return variant
 		if sprite.sprite_frames.has_animation(clip):
 			return clip
+		if sprite.sprite_frames.has_animation(&"attack"):
+			return &"attack"
+		if key in ["julian_cover", "priestess_benediction"] and sprite.sprite_frames.has_animation(&"guard"):
+			return &"guard"
 	return &"attack"

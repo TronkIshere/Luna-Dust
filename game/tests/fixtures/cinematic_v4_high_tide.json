@@ -1,0 +1,17 @@
+{
+  "seed": 2,
+  "events": [
+    {
+      "type": "action_resolved",
+      "actor_id": "foe_canto1:tide_eye_matriarch",
+      "target_id": "dustreader_4",
+      "skill_id": "canto1:tide_eye_matriarch_high_tide",
+      "result": "hit",
+      "hp_delta": 0
+    },
+    {"type": "rank_changed", "unit_id": "dustreader_4", "from_rank": 4, "to_rank": 3},
+    {"type": "rank_changed", "unit_id": "barber_surgeon_3", "from_rank": 3, "to_rank": 4},
+    {"type": "stress_changed", "member_id": "dustreader_4", "source": "enemy_stress", "delta": 3, "stress": 27},
+    {"type": "round_ended", "round": 6}
+  ]
+}

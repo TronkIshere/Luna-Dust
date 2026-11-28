@@ -1,17 +1,21 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://src/ui/exploration_hud.gd" id="1"]
-[ext_resource type="Theme" path="res://assets/ui/slice_theme.tres" id="2"]
+[ext_resource type="Theme" path="res://assets/ui/ui_kit_theme.tres" id="2"]
 [ext_resource type="Script" path="res://src/ui/exploration_minimap.gd" id="3"]
+[ext_resource type="Texture2D" path="res://assets/art/phase65/controls/panel.png" id="4_panel"]
 
-[sub_resource type="StyleBoxFlat" id="panel"]
+[sub_resource type="StyleBoxTexture" id="panel"]
 content_margin_left = 8.0
 content_margin_top = 5.0
 content_margin_right = 8.0
 content_margin_bottom = 5.0
-bg_color = Color(0.075, 0.07, 0.105, 0.96)
-border_width_bottom = 1
-border_color = Color(0.36, 0.33, 0.37, 1)
+texture = ExtResource("4_panel")
+texture_margin_left = 5.0
+texture_margin_top = 5.0
+texture_margin_right = 5.0
+texture_margin_bottom = 5.0
+region_rect = Rect2(0, 0, 24, 24)
 
 [node name="ExplorationHud" type="Control"]
 mouse_filter = 2

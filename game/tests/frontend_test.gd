@@ -130,6 +130,15 @@ func test_loading() -> void:
 	for fraction: float in [0.25, 0.1, 0.6]:
 		screen.report(fraction)
 	check(screen.bar.value == 0.6 and screen.history == [0.25, 0.25, 0.6], "Reported progress is shown as reported, never backwards")
+	var level: float = screen._dust_material.get_shader_parameter("fill_y")
+	check(level == UiArt.table("vial")["levels"][60] and level < UiArt.table("vial")["levels"][25],
+		"The settled surface rises in the angled vial when real progress advances")
+	var reduced: bool = GameSettings.value("flicker_reduction")
+	GameSettings.set_value("flicker_reduction", true, false)
+	screen._process(0.01)
+	check(screen._dust_material.get_shader_parameter("stream_on") == 0.0
+		and screen._dust_material.get_shader_parameter("fill_y") == level, "Reduced flicker stops grains and keeps the visible fill")
+	GameSettings.set_value("flicker_reduction", reduced, false)
 	screen.report(1.0)
 	check(done[0], "A finished download closes the loading screen at once, with no added delay")
 	await frames(1)
@@ -165,13 +174,14 @@ func test_settings() -> void:
 	(c["brightness"] as HSlider).value = 1.3
 	for key in ["master", "music", "sfx", "ambience"]:
 		(c[key] as HSlider).value = 0.4
-	for key in ["hints", "closeups", "shake", "distortion_off", "flicker_reduction", "colorblind_icons", "plain_warning", "playtest_consent"]:
+	for key in ["hints", "closeups", "shake", "fast_combat", "reduced_combat_motion", "distortion_off", "flicker_reduction", "colorblind_icons", "plain_warning", "playtest_consent"]:
 		var box := c[key] as CheckBox
 		box.button_pressed = not box.button_pressed
-	for key in ["window_mode", "scale", "text_size", "language"]:
+	for key in ["window_mode", "scale", "cinematic_intensity", "text_size", "language"]:
 		(c[key] as KitSelector).step(1)
 	var expected := {
 		"brightness": 1.3, "master": 0.4, "music": 0.4, "sfx": 0.4, "ambience": 0.4, "hints": false, "closeups": false, "shake": false,
+		"fast_combat": true, "reduced_combat_motion": true, "cinematic_intensity": "reduced",
 		"distortion_off": true, "flicker_reduction": true, "colorblind_icons": true, "plain_warning": true, "playtest_consent": true,
 		"window_mode": "fullscreen", "scale": 3, "text_size": "large", "language": "vi",
 	}
@@ -189,6 +199,7 @@ func test_settings() -> void:
 	feedback.attach(queue, {} as Dictionary[String, AnimatedSprite2D], null)
 	check(not feedback._shake_enabled and not feedback._flicker_enabled and not feedback._closeups_enabled,
 		"Combat effects follow shake, flicker reduction and close-ups")
+	check(feedback._reduced_motion and feedback._lighter_cinematics, "Combat presentation follows both accessibility controls")
 	GameSettings.set_value("shake", true)
 	check(feedback._shake_enabled, "A change reaches combat effects that are already running")
 	check(not OnboardingPanel.should_show("user://frontend_test_never_seen.cfg"), "Tutorial hints off hides the onboarding")

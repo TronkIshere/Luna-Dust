@@ -4,13 +4,11 @@ extends RefCounted
 ## Replaced in Phase 6.5 (#331, #329); the per-ID art direction lives in docs/art/specs/.
 
 const SKILL_MAP := "res://assets/art/skills/skill_art.json"
-const SKILL_ICONS := "res://assets/art/skills/skill_icons.png"
 const ENEMY_MAP := "res://assets/art/enemies/enemy_art.json"
 const ENEMY_ART := "res://assets/art/enemies/"
 const PHASE65_ART := "res://assets/art/phase65/"
 const ENEMY_OVERWORLD := PHASE65_ART + "enemies/"
 const ITEM_MAP := "res://assets/art/items/item_art.json"
-const ITEM_ICONS := "res://assets/art/items/item_icons.png"
 const KIT_SHEETS := "res://assets/art/environment/tiles/"
 const PROPS := "res://assets/art/environment/props/"
 const OVERLAYS := "res://assets/art/environment/overlays/"
@@ -22,31 +20,28 @@ const MAP_ANIMS := {"idle": [0, 1], "attack": [3]}
 
 static var _maps := {}
 static var _frames := {}
+static var _enemy_actions := {}
 
 
 static func skill_ids() -> Array:
 	return _map(SKILL_MAP).get("skills", {}).keys()
 
 
-## The skill's type icon (32x32), or null for an unmapped ID.
+## The authored icon (64x64 at 2×), or null for an unmapped ID.
 static func skill_icon(id: String) -> Texture2D:
-	var entry := _entry(SKILL_MAP, "skills", id)
-	return null if entry.is_empty() else _cell(load(SKILL_ICONS), _map(SKILL_MAP)["types"].find(entry["type"]), Vector2i(32, 32))
+	return UiArt.texture("skills", id.trim_prefix("canto1:"))
 
 
-## The caster's authored idle pose for content previews.
+## The first authored key frame of this specific skill.
 static func skill_pose(id: String) -> Texture2D:
-	var entry := _entry(SKILL_MAP, "skills", id)
-	if entry.is_empty():
-		return null
-	var frames := CharacterArt.frames(entry["owner"], true)
-	return frames.get_frame_texture(&"idle", 0) if frames != null else null
+	var poses := UiArt.caster_poses(id)
+	return poses.get_frame_texture(&"cast", 0) if poses != null else null
 
 
-## The shared VFX strip of the skill's effect category (4 frames of 32x32).
+## The primary effect of the skill, as a horizontal strip of 32×32 frames.
 static func skill_vfx(id: String) -> Texture2D:
-	var entry := _entry(SKILL_MAP, "skills", id)
-	return null if entry.is_empty() else load("res://assets/art/skills/skill_vfx_%s.png" % entry["vfx"])
+	var effects := UiArt.effects(id)
+	return null if effects.is_empty() else UiArt.texture("vfx", effects[0])
 
 
 static func enemy_ids() -> Array:
@@ -67,6 +62,14 @@ static func is_boss(id: String) -> bool:
 
 static func enemy_emission(id: String) -> String:
 	return _entry(ENEMY_MAP, "enemies", enemy_id(id)).get("emission", "")
+
+
+static func enemy_action(skill: String) -> Dictionary:
+	if _enemy_actions.is_empty():
+		for entry: Dictionary in _map(ENEMY_MAP)["enemies"].values():
+			_enemy_actions.merge(entry.get("combat", {}).get("skills", {}))
+	var key := skill.trim_prefix("canto1:")
+	return UiArt.cinematic_profile(key, _enemy_actions.get(key, {}))
 
 
 ## The authority's foe type resolves the same creature in both views.
@@ -104,10 +107,24 @@ static func _enemy_combat(id: String, row: Dictionary) -> SpriteFrames:
 		material.normal_texture = load(PHASE65_ART + row["normal"]) as Texture2D
 		var size := Vector2i(int(row["cell"][0]), int(row["cell"][1]))
 		var frames := _sprite_frames(material, size, row["animations"])
+		if row.has("action_atlas"):
+			_add_enemy_actions(frames, row, size)
+		UiArt.add_cinematic_clips(frames, id.trim_prefix("canto1:"))
 		if frames.has_animation(&"idle_phase_2"):
 			frames.set_animation_loop(&"idle_phase_2", true)
 		_frames[key] = frames
 	return _frames[key]
+
+
+static func _add_enemy_actions(frames: SpriteFrames, row: Dictionary, size: Vector2i) -> void:
+	var material := CanvasTexture.new()
+	material.diffuse_texture = load(PHASE65_ART + row["action_atlas"]) as Texture2D
+	material.normal_texture = load(PHASE65_ART + row["action_normal"]) as Texture2D
+	for action: Dictionary in row["skills"].values():
+		UiArt.add_key_clip(frames, material, size, action["clip"], action["row"], action["timing_ms"])
+		if action.has("phase_two_row"):
+			var phase_clip := StringName(str(action["clip"]) + "_phase_2")
+			UiArt.add_key_clip(frames, material, size, phase_clip, action["phase_two_row"], action["timing_ms"])
 
 
 static func _enemy_overworld(id: String, filename: String, boss: bool) -> SpriteFrames:
@@ -137,10 +154,9 @@ static func item_ids() -> Array:
 	return _map(ITEM_MAP).get("items", {}).keys()
 
 
-## The item's slot icon (32x32), or null for an unmapped ID.
+## The item's authored icon (64x64 at 2×), or null for an unmapped ID.
 static func item_icon(id: String) -> Texture2D:
-	var entry := _entry(ITEM_MAP, "items", id)
-	return null if entry.is_empty() else _cell(load(ITEM_ICONS), _map(ITEM_MAP)["slots"].find(entry["slot"]), Vector2i(32, 32))
+	return UiArt.item_icon(id)
 
 
 ## The world size of one map tile of an environment kit, read from its sheet JSON (#106). Every map position is

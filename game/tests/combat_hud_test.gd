@@ -49,7 +49,7 @@ func _run() -> void:
 		"Hit preview is the exact server value")
 	var critical: Dictionary = fixture["preview"].duplicate()
 	critical["crit_percent"] = 17
-	check(hud.show_preview(critical) == OK and hud.preview.text == "Hit 73% · Crit 17%",
+	check(hud.show_preview(critical) == OK and hud.preview.text == "Hit 73% / Crit 17%",
 		"Hit and critical preview show both server percentages when supplied")
 	hud.show_preview(fixture["preview"])
 	check(hud.show_preview({"skill_id": "guard", "target_id": "foe", "hit_percent": 0}) == ERR_SKIP
@@ -139,13 +139,12 @@ func _test_status_icons(hud: CombatHud, fixture: Dictionary) -> void:
 	hud.set_input_locked(true)
 	for colorblind: bool in [false, true]:
 		GameSettings.set_value("colorblind_icons", colorblind, false)
-		var sheet := "status_icons_cb.png" if colorblind else "status_icons.png"
+		var sheet := "status_cb" if colorblind else "status"
 		for i in range(8):
 			var badge := hud.party_status.get_child(i)
 			var icon := badge.get_node_or_null("Icon") as TextureRect
-			var shape := icon.texture as AtlasTexture if icon != null else null
-			check(shape != null and shape.atlas.resource_path.ends_with(sheet)
-				and shape.region == Rect2(i * 12, 0, 12, 12),
+			var shape := icon.texture if icon != null else null
+			check(shape != null and shape == UiArt.texture(sheet, CombatHud.STATUS_ICON_ORDER[i]),
 				"Status has its approved silhouette in %s at slot %d" % [sheet, i])
 		for i in range(2):
 			var text := hud.party_status.get_child(8 + i).get_node("Text") as Label
@@ -208,7 +207,7 @@ func _test_ranked_decision_readout(fixture: Dictionary) -> void:
 		"Last Breath takes precedence over stress for the portrait")
 	for index in range(4):
 		var skill: Button = hud.skills.get_child(index)
-		check(skill.text.get_slice("\n", 1) == ["12··→123·", "123·→1234", "12··→12··", "12··→123·"][index],
+		check((skill.get_node("Caption") as Label).text.get_slice("\n", 1) == ["12 → 123", "123 → 1234", "12 → 12", "12 → 123"][index],
 			"Slot %d shows the authored actor and target ranks" % index)
 		check(not skill.tooltip_text.is_empty() and skill.accessibility_name.contains(skill.tooltip_text),
 			"Slot %d exposes the meaning of its ranks to assistive technology" % index)
@@ -218,13 +217,13 @@ func _test_ranked_decision_readout(fixture: Dictionary) -> void:
 		var bounds := hud.get_global_rect()
 		check(value.tooltip_text.contains(TranslationServer.translate("ui.stress.uneasy"))
 			and portrait.get_global_rect().position.x < hud.skills.get_global_rect().position.x
-			and bounds.end.x <= 510.0 and bounds.end.y <= 360.0,
+			and bounds.end.x <= 640.0 and bounds.end.y <= 360.0,
 			"Portrait, translated stress and skills fit the decision bar in %s (%s)" % [locale, str(bounds)])
 	TranslationServer.set_locale("en")
 	view["actions"].append({"skill_id": "unknown_skill", "target_ids": []})
 	hud.present(view)
 	var unknown: Button = hud.skills.get_child(4)
-	check(unknown.disabled and not unknown.text.contains("\n") and unknown.tooltip_text.is_empty(),
+	check(unknown.get_meta("unavailable") and not (unknown.get_node("Caption") as Label).text.contains("\n"),
 		"Unknown metadata keeps the authoritative availability and adds no guessed ranks")
 	view["actions"].pop_back()
 	actor["id"] = "12:rogue_2"
@@ -243,14 +242,14 @@ func _test_ranked_decision_readout(fixture: Dictionary) -> void:
 	hud.present(view)
 	var afflicted := portrait.texture as AtlasTexture
 	check(afflicted != null and afflicted.atlas.resource_path.ends_with("/rogue_r2.png")
-		and afflicted.region.position.x == 192 and (hud.get_node("%DecisionActor") as Label).text == "Linh",
+		and afflicted.region.position.x == 192 and hud.active_unit.text == "Linh",
 		"An approved portrait variant and affliction override the calm fallback for the named fighter")
-	check((hud.skills.get_child(0) as Button).text.get_slice("\n", 1) == "·23·→···4",
+	check((hud.skills.get_child(0).get_node("Caption") as Label).text.get_slice("\n", 1) == "23 → 4",
 		"Projected ranks take precedence over local catalog ranks")
-	check(hud.initiative.get_global_rect().position.y < 40.0 and hud.position.y == 272.0,
-		"The initiative ribbon stays at the stage top and the decision bar starts at y=272")
-	check(hud.items.get_global_rect().end.y <= 324.0 and hud.retreat.get_global_rect().end.y <= 272.0,
-		"Move and Item leave room for Pass while Retreat stays above the decision bar")
+	check(hud.initiative.get_global_rect().position.y < 40.0 and hud.position.y == 242.0,
+		"The initiative ribbon stays at the stage top and the decision bar starts at y=242")
+	check(hud.items.get_global_rect().end.y <= hud.retreat.get_global_rect().position.y and hud.retreat.get_global_rect().end.y <= 360.0,
+		"Item and Retreat fit in the approved action column")
 	actor.erase("affliction")
 	actor.erase("portrait_id")
 	actor.erase("display_name")

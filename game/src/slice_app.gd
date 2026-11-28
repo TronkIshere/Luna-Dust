@@ -52,7 +52,10 @@ func _ready() -> void:
 			GameSettings.set_value("flicker_reduction", true, false)
 		if flag.begins_with("--ip1-effects="):
 			_effects = flag.trim_prefix("--ip1-effects=")
-	_queue.set_fast_forward(_effects == "fast")
+	_update_combat_speed()
+	GameSettings.bus.changed.connect(func(key: String, _value: Variant) -> void:
+		if key == "fast_combat":
+			_update_combat_speed())
 	_start.call_deferred()
 
 
@@ -346,3 +349,6 @@ func _wait_for(condition: Callable, timeout: int) -> bool:
 			return false
 		await get_tree().process_frame
 	return true
+
+func _update_combat_speed() -> void:
+	_queue.set_fast_forward(_effects == "fast" or bool(GameSettings.value("fast_combat")))

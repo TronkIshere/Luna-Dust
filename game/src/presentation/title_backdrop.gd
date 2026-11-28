@@ -4,7 +4,6 @@ extends Node2D
 ## Detail tier: drawn in 2x-density art pixels (1280x720 = the 640x360 world screen). The screen that hosts it (#299)
 ## shows it on the native-resolution detail layer (D-43; sharp-bilinear at 1080p, D-49). No menu logic here.
 
-const ART := "res://assets/art/frontend/"
 const ART_DENSITY := 2
 const SIZE := Vector2i(1280, 720)
 const HORIZON := 440
@@ -18,15 +17,14 @@ var shards: Parallax2D
 
 
 func _ready() -> void:
-	_sprite("title/sky.png", self)
+	_sprite("plate", "Backdrop", self)
 	shards = Parallax2D.new()
 	shards.name = "Shards"
 	shards.repeat_size = Vector2(SIZE.x, 0)
 	shards.autoscroll = SHARD_DRIFT
 	shards.ignore_camera_scroll = true
 	add_child(shards)
-	_sprite("title/shards.png", shards)
-	_sprite("title/aeloria.png", self)
+	_sprite("shards", "DistantShards", shards, Vector2(180, 28))
 	sea = AnimatedSprite2D.new()
 	sea.name = "Sea"
 	sea.centered = false
@@ -34,28 +32,35 @@ func _ready() -> void:
 	sea.sprite_frames = _sea_frames()
 	add_child(sea)
 	sea.play(&"default")
-	_sprite("title/cliff.png", self)
+	var traveler := Sprite2D.new()
+	traveler.name = "Awakened"
+	traveler.centered = false
+	traveler.texture = CharacterArt.AWAKENED_MAP.get_frame_texture(&"walk_NW", 0)
+	traveler.position = Vector2(1120, 478)
+	add_child(traveler)
 	dust = _dust()
 	add_child(dust)
 	var logo := Node2D.new()
 	logo.name = "Logo"
 	logo.position = LOGO_POSITION
 	add_child(logo)
-	for layer in ["glow", "emblem", "title", "dust"]:
-		_sprite("logo/%s.png" % layer, logo)
+	_sprite("glow", "Glow", logo, Vector2(40, 2))
+	_sprite("emblem", "Emblem", logo, Vector2(57, 0))
+	_sprite("wordmark", "Title", logo, Vector2(-4, 137))
+	_sprite("logo_dust", "Dust", logo, Vector2(22, 4))
 
 
-func _sprite(path: String, parent: Node) -> Sprite2D:
+func _sprite(asset: String, layer_name: String, parent: Node, at := Vector2.ZERO) -> void:
 	var sprite := Sprite2D.new()
-	sprite.name = path.get_file().get_basename().capitalize().replace(" ", "")
+	sprite.name = layer_name
 	sprite.centered = false
-	sprite.texture = load(ART + path)
+	sprite.texture = UiArt.texture("title", asset)
+	sprite.position = at
 	parent.add_child(sprite)
-	return sprite
 
 
 func _sea_frames() -> SpriteFrames:
-	var sheet: Texture2D = load(ART + "title/sea.png")
+	var sheet := UiArt.texture("title", "sea")
 	var frames := SpriteFrames.new()
 	frames.set_animation_speed(&"default", SEA_FPS)
 	frames.set_animation_loop(&"default", true)
@@ -73,7 +78,7 @@ func _sea_frames() -> SpriteFrames:
 func _dust() -> CPUParticles2D:
 	var particles := CPUParticles2D.new()
 	particles.name = "Dust"
-	particles.texture = load(ART + "title/dust.png")
+	particles.texture = UiArt.texture("title", "particles")
 	var material := CanvasItemMaterial.new()
 	material.particles_animation = true
 	material.particles_anim_h_frames = 4

@@ -1,0 +1,37 @@
+{
+  "batch": "icons_skills",
+  "source_commit": "797f5f6dead66824b1aa107def73c99ead03f32f",
+  "generation_records": [
+    {
+      "source": "art/ref/phase65/source/skills-a.png",
+      "route": "host_image",
+      "model": "Codex built-in ImageGen",
+      "seed": null,
+      "estimateUsd": null,
+      "prompt": "Luna Dust original gothic comic pixel video game art, hard pixel clusters, weathered dark medieval materials, desaturated slate, teal, charcoal, near-black ink edge. Draw exactly 5 columns by 3 rows with evenly spaced square cells, in this precise ROW MAJOR order: 1. slashing long sword crescent; 2. plate shield intercept; 3. striking shield edge; 4. raised battle banner; 5. crossed bracers together; 6. pale sword with oath sigil; 7. dagger point; 8. knife behind a dark silhouette; 9. thrown knife rotating; 10. fan of three small daggers; 11. empty footprint and dark smoke; 12. small dagger with target scratch; 13. jagged bone saw; 14. surgical pale glove wrapping cloth; 15. arm wrapped in tourniquet. Each object fully in its cell, no text numbers or decoration between cells. One strong silhouette per cell, generous gutters of real transparency, no boxes and no repeated embellishments.",
+      "references": [],
+      "sha256": "d855e888486043da65805562c18435cb5d022a8b13057b47c98954b1a7a2b4cc"
+    },
+    {
+      "source": "art/ref/phase65/source/skills-b.png",
+      "route": "host_image",
+      "model": "Codex built-in ImageGen",
+      "seed": null,
+      "estimateUsd": null,
+      "prompt": "Luna Dust original gothic comic pixel video game art, hard pixel clusters, weathered dark medieval materials, desaturated slate, teal, charcoal, near-black ink edge. Draw exactly 5 columns by 3 rows with evenly spaced square cells, in this precise ROW MAJOR order: 1. glass jar with one leech; 2. dripping scalpel; 3. dark medicine bottle; 4. long surgical saw; 5. pale bolt of teal dust; 6. crescent seen through lens; 7. silver threads stitched across a seam; 8. teal thread drawn into a wound; 9. closed lips with seal; 10. brittle shale dissolving; 11. sanctified rod striking down; 12. mending hand and small thread; 13. praying hands around bead; 14. teal dust swept from a hand; 15. single vigil lamp on stone. Each object fully in its cell, no text numbers or decoration between cells. One strong silhouette per cell, generous gutters of real transparency, no boxes and no repeated embellishments.",
+      "references": [],
+      "sha256": "ddd625bc9cf4baf48bedd875be59ea03acc407c102e64b5388c01f24c44cb644"
+    },
+    {
+      "source": "art/ref/phase65/source/skills-c.png",
+      "route": "host_image",
+      "model": "Codex built-in ImageGen",
+      "seed": null,
+      "estimateUsd": null,
+      "prompt": "Luna Dust original gothic comic pixel video game art, hard pixel clusters, weathered dark medieval materials, desaturated slate, teal, charcoal, near-black ink edge. Draw exactly 5 columns by 3 rows with evenly spaced square cells, in this precise ROW MAJOR order: 1. hand with three rays of blessing; 2. raised long sword chopping downward; 3. boot and forward-pointing sword; 4. braced longsword held horizontally; 5. commanding palm gesture; 6. stabbing long sword and small shaft; 7. battered shield bashing; 8. sword and shield crossed as cover; 9. armored fist raised for rally; 10. open healing hand with cloth; 11. fingers clasping dark rosary; 12. holy blunt rod in diagonal impact; 13. swirl of dust lifted around a hand; 14. broken stone shard; 15. blank slate disk. Each object fully in its cell, no text numbers or decoration between cells. One strong silhouette per cell, generous gutters of real transparency, no boxes and no repeated embellishments.",
+      "references": [],
+      "sha256": "27525b4fa643e2400cd6b3136d7d000209f4eb619e41ece7b8fda614acdea031"
+    }
+  ],
+  "reuse": "Existing outputs restored from the review branch. No new model call. Null seed/cost was not reported by the original route."
+}

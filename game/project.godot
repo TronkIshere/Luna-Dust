@@ -4,6 +4,7 @@ config_version=5
 [application]
 
 config/name="Luna Dust"
+config/icon="res://assets/art/phase65/title/icon.png"
 run/main_scene="res://scenes/boot.tscn"
 
 [autoload]
@@ -23,7 +24,7 @@ window/stretch/scale_mode="integer"
 
 [gui]
 
-theme/custom="res://assets/ui/slice_theme.tres"
+theme/custom="res://assets/ui/ui_kit_theme.tres"
 
 [input]
 

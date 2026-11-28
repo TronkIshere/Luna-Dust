@@ -179,8 +179,112 @@ func _run() -> void:
 	check(RankedArena.light_band(76) == "bright" and RankedArena.light_band(51) == "dim"
 		and RankedArena.light_band(26) == "dark" and RankedArena.light_band(25) == "pitch", "Light bands follow the GDD thresholds")
 	check(pitch.v < bright.v and pitch.b > pitch.r, "Pitch combat is darker than bright and keeps a cold blue cast")
+	hud.targets_changed.connect(arena.set_targets)
+	hud.target_focused.connect(arena.set_focused_target)
+	var dense := view.duplicate(true)
+	dense["actions"] = ["barber_bonesaw", "barber_field_surgery", "barber_tourniquet", "barber_leech_jar",
+		"barber_bloodletting", "barber_laudanum", "barber_amputate"].map(
+		func(id: String) -> Dictionary: return {"skill_id": "canto1:" + id, "target_ids": ["foe_warden", "foe_guard"]})
+	dense["actions"][1]["target_ids"] = []
+	hud.present(dense)
+	arena.present(dense)
+	(hud.skills.get_child(0) as Button).pressed.emit()
+	await process_frame
+	check(hud.skills.get_child_count() == 7 and hud.turn_order.get_child_count() == 6 and hud.get_rect().end.y <= 360.0,
+		"Seven skills and the projected turn order fit while choosing a target")
+	var readout: Control = arena._entries["foe_warden"]["readout"]
+	check(readout.get_global_rect().end.y < hud.position.y and arena._focused_target == "foe_warden",
+		"HP stays above the HUD and the focused target is marked on the field")
+	var cancel := InputEventAction.new()
+	cancel.action = "ui_cancel"
+	cancel.pressed = true
+	hud._shortcut_input(cancel)
+	check(hud.targets.get_child_count() == 0 and arena._focused_target.is_empty(),
+		"Cancel clears the targeting mode and its field marker")
+	hud.items.select(1)
+	hud.items.item_selected.emit(1)
+	hud._shortcut_input(cancel)
+	check(hud.items.selected == 0 and hud.targets.get_child_count() == 0,
+		"Cancel keeps the same item available to choose again")
+	var before_blocked := commands.size()
+	(hud.skills.get_child(0) as Button).pressed.emit()
+	var blocked := hud.skills.get_child(1) as Button
+	blocked.grab_focus()
+	check(hud.turn_detail.visible and hud.detail_text.text.contains("Field Surgery")
+		and hud.detail_text.text.contains("No legal target") and hud.detail_text.text.contains("User ranks 2, 3, 4"),
+		"A keyboard-focused unavailable skill explains the catalog ranks and current availability")
+	blocked.pressed.emit()
+	check(hud.targets.get_child_count() == 0 and hud.select_target("foe_warden") == ERR_INVALID_PARAMETER
+		and commands.size() == before_blocked, "Trying an unavailable skill also disarms the previous skill")
+	var retreats: Array[bool] = []
+	hud.retreat_requested.connect(func() -> void: retreats.append(true))
+	hud.retreat.pressed.emit()
+	check(is_instance_valid(hud._retreat_dialog) and retreats.is_empty(), "Retreat opens a confirmation without submitting")
+	hud._shortcut_input(cancel)
+	check(retreats.is_empty() and not is_instance_valid(hud._retreat_dialog), "Cancel closes the retreat confirmation")
+	hud.retreat.pressed.emit()
+	hud._retreat_dialog.yes.pressed.emit()
+	check(retreats.size() == 1, "Confirming retreat submits precisely once")
+	queue.enqueue([
+		{"type": "battle_started", "encounter_id": "watch_post"},
+		{"type": "action_resolved", "actor_id": "knight_1", "target_id": "foe_warden",
+			"skill_id": "knight_strike", "result": "critical", "hp_delta": -5},
+		{"type": "action_resolved", "actor_id": "foe_warden", "target_id": "knight_1",
+			"skill_id": "watch_cut", "result": "miss", "hp_delta": 0},
+		{"type": "stress_changed", "member_id": "knight_1", "source": "enemy_stress", "delta": 3},
+	])
+	queue.skip()
+	await queue.drained
+	hud._toggle_journal(true)
+	var log := hud.journal_text.get_parsed_text()
+	check(log.contains("Knight 1") and log.contains("Critical") and log.contains("5 damage") and log.contains("Miss")
+		and log.contains("3 Stress"), "Journal includes applied results even when animations are skipped")
+	arena.apply_event({"type": "hp_changed", "unit_id": "foe_warden", "hp": 7})
+	Localization.set_language("vi", false)
+	await process_frame
+	check(readout.tooltip_text.contains("7 / 25 máu"),
+		"Switching language preserves the HP already applied by the event queue")
+	check(hud.journal_text.get_parsed_text().contains("5 sát thương"), "Journal history is translated on a live language change")
+	var journal_vi := hud.journal_text.get_parsed_text()
+	check(journal_vi.contains("Warden.\nChí mạng, 5 sát thương") and not "·" in journal_vi,
+		"Vietnamese combat journal shows the English enemy name with the result on its own line")
+	hud._inspect_turn("Tide-Eye Matriarch 2\n7 / 25 máu")
+	check(hud.inspect_turn.text == "Tide-Eye Matriarch 2" and hud.inspect_health.text == "7 / 25 máu",
+		"Turn portrait details place the English name and the localized HP on separate lines")
+	Localization.set_language("en", false)
+	await _check_readout_motion(arena, readout)
 	print("Godot ranked combat: ", "PASS" if _failures == 0 else "FAIL")
 	CantoAudio.for_tree(self).request_quit(0 if _failures == 0 else 1)
+
+
+func _check_readout_motion(arena: RankedArena, readout: Control) -> void:
+	GameSettings.set_value("reduced_combat_motion", false, false)
+	GameSettings.set_value("fast_combat", false, false)
+	GameSettings.set_value("flicker_reduction", false, false)
+	await create_timer(0.32).timeout
+	var id := "foe_warden"
+	arena.apply_event({"type": "hp_changed", "unit_id": id, "hp": 17})
+	check(readout.tooltip_text.contains("17 / 25 HP")
+		and is_equal_approx(readout._trail, 0.68) and readout._fill < readout._trail,
+		"Confirmed healing updates HP text before the green fill catches up")
+	arena.apply_event({"type": "hp_changed", "unit_id": id, "hp": 6})
+	check(readout.tooltip_text.contains("6 / 25 HP")
+		and is_equal_approx(readout._fill, 0.24) and readout._trail > readout._fill,
+		"Confirmed damage updates HP immediately and preserves the departing segment")
+	arena.apply_event({"type": "turn_started", "actor_id": id})
+	arena.apply_event({"type": "status_applied", "unit_id": id,
+		"status": {"status_id": "guard", "remaining": 2, "stacks": 1}})
+	check(readout._active and readout._turn_emphasis > 0.0
+		and "guard" in readout._status_ids and readout._status_emphasis > 0.0,
+		"A confirmed turn and an applied status each produce their own short emphasis")
+	GameSettings.set_value("reduced_combat_motion", true, false)
+	check(is_equal_approx(readout._trail, readout._fill)
+		and readout._turn_emphasis == 0.0 and readout._status_emphasis == 0.0,
+		"Switching to reduced motion settles any feedback already in progress")
+	arena.apply_event({"type": "hp_changed", "unit_id": id, "hp": 11})
+	check(readout._active and "guard" in readout._status_ids and is_equal_approx(readout._fill, 0.44)
+		and is_equal_approx(readout._trail, readout._fill), "Reduced motion preserves the static turn, status and exact HP")
+	GameSettings.set_value("reduced_combat_motion", false, false)
 
 
 func _fighter(id: String, side: String, rank: int, size: int) -> Dictionary:

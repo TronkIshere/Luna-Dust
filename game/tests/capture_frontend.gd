@@ -4,7 +4,6 @@ extends SceneTree
 ## Writes title_screen.png (key art + logo + dust, 1280x720 detail layer), logo_64.png (the logo at 64x64),
 ## ui_kit_states.png (every kit component in its 5 states, plus live themed controls) and loading_<region>.png.
 
-const ART := "res://assets/art/frontend/"
 const STATES := ["normal", "hover", "pressed", "focus", "disabled"]
 # 9-slice strips: frame size and the theme stylebox whose margins they use
 const NINE := [
@@ -74,16 +73,16 @@ func _title() -> void:
 func _logo() -> void:
 	var viewport := _viewport(Vector2i(640, 360))
 	_rect(viewport, Vector2(640, 360), Color("#121212"))
-	var icon: Texture2D = load(ART + "logo_icon.png")
-	var full: Image = (load(ART + "logo.png") as Texture2D).get_image()
-	full.resize(64, 44, Image.INTERPOLATE_LANCZOS)
+	var icon := UiArt.texture("title", "icon")
+	var full: Image = UiArt.texture("title", "wordmark").get_image()
+	full.resize(64, 20, Image.INTERPOLATE_LANCZOS)
 	var reduced := ImageTexture.create_from_image(full)
 	_tex(viewport, icon, Vector2(16, 16), 1)
 	_tex(viewport, icon, Vector2(96, 16), 4)
 	_tex(viewport, reduced, Vector2(16, 300), 1)
 	_tex(viewport, reduced, Vector2(368, 16), 4)
-	_text(viewport, "logo_icon.png 64x64 (1x, x4)", Vector2(96, 276))
-	_text(viewport, "logo.png reduced to 64 px wide (1x, x4)", Vector2(368, 200))
+	_text(viewport, "Emblem icon (1x, x4)", Vector2(96, 276))
+	_text(viewport, "Wordmark at 64 px wide (1x, x4)", Vector2(368, 200))
 	await _save(viewport, "logo_64.png", 2)
 
 
@@ -108,16 +107,24 @@ func _kit() -> void:
 			viewport.add_child(panel)
 		y += int(row[4].y) + 4
 	for row in ICON_STRIPS:
-		var strip: Texture2D = load(ART + "ui/%s.png" % row[0])
+		var strip := UiArt.texture("controls", row[0])
 		_text(viewport, row[0], Vector2(4, y - 1))
 		for i in STATES.size():
 			_tex(viewport, _frame(strip, i, row[1]), Vector2(92 + i * 64 + 22, y), 1)
 		y += row[1].y + 3
-	for path in ["ui/status_icons.png", "ui/status_icons_cb.png", "ui/rarity.png"]:
-		var sheet: Texture2D = load(ART + path)
-		_text(viewport, path.get_file().get_basename(), Vector2(4, y - 1))
-		_tex(viewport, sheet, Vector2(92, y), 1)
-		y += sheet.get_height() + 3
+	var ids := ["bleed", "blight", "stun", "mark", "weaken", "blind", "guard", "taunt"]
+	for table in ["status", "status_cb", "rarity"]:
+		_text(viewport, table, Vector2(4, y - 1))
+		var keys := ["common", "uncommon", "rare", "story"] if table == "rarity" else ids
+		for i in keys.size():
+			var image := UiArt.texture("status" if table == "rarity" else table, keys[i])
+			var glyph := Sprite2D.new()
+			glyph.centered = false
+			glyph.texture = image
+			glyph.scale = Vector2(0.5, 0.5)
+			glyph.position = Vector2(92 + 19 * i, y)
+			viewport.add_child(glyph)
+		y += 15
 	# live controls with the theme: a focused button, a disabled one, a selector, a toggle, a slider, tabs and a list
 	var live := HBoxContainer.new()
 	live.theme = theme
@@ -155,16 +162,11 @@ func _kit() -> void:
 ## here at 2x, as world-tier art sits on the detail layer) at a sample fill.
 func _loading(region: String) -> void:
 	var viewport := _viewport(Vector2i(1280, 720))
-	_rect(viewport, Vector2(1280, 720), Color("#121212"))
-	_tex(viewport, load(ART + "loading/%s.png" % region), Vector2.ZERO, 1)
-	var bar := TextureProgressBar.new()
-	bar.texture_under = load(ART + "loading/vial_under.png")
-	bar.texture_progress = load(ART + "loading/vial_fill.png")
-	bar.texture_over = load(ART + "loading/vial_over.png")
-	bar.value = {"ruins": 35.0, "tidecaves": 70.0, "sanctuary": 100.0}[region]
-	bar.scale = Vector2(2, 2)
-	bar.position = Vector2(480, 640)
-	viewport.add_child(bar)
+	var screen := LoadingScreen.new()
+	screen.region = region
+	screen.scale = Vector2(2, 2)
+	viewport.add_child(screen)
+	screen.report({"ruins": 0.35, "tidecaves": 0.7, "sanctuary": 0.95}[region])
 	await _save(viewport, "loading_%s.png" % region)
 
 

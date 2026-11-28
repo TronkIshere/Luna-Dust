@@ -70,6 +70,7 @@ const EVENT_TYPES := {
 
 @onready var _minimap: MAP_VIEW = %Minimap
 @onready var _slots: GridContainer = %PackSlots
+var _rarity := TextureRect.new()
 @onready var _members: OptionButton = %Member
 @onready var _options: OptionButton = %Option
 @onready var _recent: Label = %Recent
@@ -101,6 +102,13 @@ func _ready() -> void:
 	GameSettings.bus.changed.connect(_on_setting)
 	(%Prompt as Label).visible = GameSettings.value("hints")
 	_members.item_selected.connect(stress_subject_changed.emit.unbind(1))
+	_rarity.name = "Rarity"
+	_rarity.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_rarity.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_rarity.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_rarity.position = Vector2(0, 2)
+	_rarity.size = Vector2(8, 8)
+	%Selected.add_child(_rarity)
 	var items: Variant = CantoMap.pack_file("items.json")
 	if items is Dictionary and items.get("format") == "canto1-items-v1" and items.get("items") is Array:
 		for item: Dictionary in items["items"]:
@@ -407,7 +415,7 @@ func _show_pack() -> void:
 			continue
 		var item: Dictionary = _pack[index]
 		var item_name := _item_name(item.get("template_id", item["id"]))
-		button.text = item_name.left(3)
+		button.text = "" if button.icon != null else item_name.left(3)
 		button.tooltip_text = "%s  ·  %s" % [item_name, _display(item["kind"])]
 		button.add_theme_color_override("font_color", ITEM_COLORS[item["kind"]])
 	var selected := %Selected as Label
@@ -417,6 +425,9 @@ func _show_pack() -> void:
 		selected_id = item.get("template_id", item["id"])
 	selected.text = tr("ui.explore.select_item") if selected_id.is_empty() else _item_name(selected_id)
 	selected.tooltip_text = selected.text
+	_rarity.texture = null if _selected_slot < 0 else UiArt.rarity(selected_id)
+	if _rarity.texture != null:
+		selected.text = "   " + selected.text
 	_show_item_inspect(selected_id)
 	selected.visible = not _inspect.visible
 	(%Supplies as PanelContainer).visible = not _inspect.visible

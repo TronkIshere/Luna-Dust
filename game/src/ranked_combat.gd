@@ -88,7 +88,12 @@ func _ready() -> void:
 	_hud.preview_requested.connect(_preview)
 	_hud.retreat_requested.connect(_command.bind({"type": "retreat"}))
 	_hud.targets_changed.connect(_arena.set_targets)
+	_hud.target_focused.connect(_arena.set_focused_target)
 	_arena.fighter_selected.connect(_hud.select_target)
+	_arena.fighter_focused.connect(_hud._focus_target)
+	_pass.reparent(_hud.get_node("%Actions"), false)
+	_pass.custom_minimum_size.y = 22.0
+	preload("res://src/ui/combat_hud_style.gd").style_button(_pass)
 	_pass.pressed.connect(_command.bind({"type": "pass_turn"}))
 	GameSettings.bus.changed.connect(_on_setting)
 	_start_button.pressed.connect(_enter)
@@ -134,7 +139,7 @@ func _ready() -> void:
 			GameSettings.set_value("shake", false, false)
 		if flag == "--no-combat-flicker":
 			GameSettings.set_value("flicker_reduction", true, false)
-	_queue.set_fast_forward(_expedition_test or _test_requested and _capture_directory.is_empty())
+	_update_combat_speed()
 	if _room != null:
 		_room.chase_enabled = not _expedition_test
 	_start.call_deferred()
@@ -197,7 +202,7 @@ func _label_roles() -> void:
 	for button: Button in _roles.get_children():
 		var role: String = button.get_meta("role_id")
 		button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-		button.text = "+  " + tr(ROLES[role]) + ("  ·  " + tr("ui.ranked.two_ranks") if _size_of(role) == 2 else "")
+		button.text = "+  " + tr(ROLES[role]) + (" (%s)" % tr("ui.ranked.two_ranks") if _size_of(role) == 2 else "")
 
 
 ## Text built from formats follows a language switch (#287); plain IDs are translated by Godot itself.
@@ -411,7 +416,7 @@ func _expedition_events(events: Array, enters_combat: bool) -> Array:
 			continue
 		if kind == "battle_started" and enters_combat:
 			in_combat = true
-		if in_combat and _queue.has_presenter(kind):
+		if in_combat and (_queue.has_presenter(kind) or kind == "stress_changed"):
 			combat.append(event)
 		if ExplorationHud.EVENT_TYPES.has(kind) and (not in_combat or kind == "battle_started"
 				or not _queue.has_presenter(kind)):
@@ -463,6 +468,8 @@ func _present_exploration(next: Dictionary) -> bool:
 	_explore.show()
 	_status.position = Vector2(224, 32)
 	_status.size = Vector2(214, 30)
+	if is_instance_valid(_coop_timer):
+		_coop_timer.position = Vector2(12, 8)
 	_present_stress(next)
 	_update_light()
 	return true
@@ -488,6 +495,10 @@ func _prepare_arena(next: Dictionary) -> bool:
 	_hide_exploration()
 	$UI/Setup.hide()
 	$UI/Header.hide()
+	_status.position = Vector2(12, 68)
+	_status.size = Vector2(616, 31)
+	if is_instance_valid(_coop_timer):
+		_coop_timer.position = Vector2(12, 37)
 	if expedition_mode:
 		_sanctuary.hide()
 	_arena.show()
@@ -525,7 +536,7 @@ func _result_message(view: Dictionary) -> String:
 	var message := tr(id)
 	if expedition_mode and view.has("settlement"):
 		var receipt: Dictionary = view["settlement"]
-		message += " · " + tr("ui.ranked.dust_awarded") % int(receipt["dust_awarded"])
+		message += "\n" + tr("ui.ranked.dust_awarded") % int(receipt["dust_awarded"])
 		if not receipt["deaths"].is_empty() or not receipt["burns"].is_empty():
 			message += "\n" + tr("ui.ranked.memorials_burns") % [receipt["deaths"].size(), receipt["burns"].size()]
 	return message
@@ -579,6 +590,13 @@ func _quit_from_pause() -> void:
 func _on_setting(key: String, _value: Variant) -> void:
 	if key == "brightness":
 		_update_light()
+	elif key == "fast_combat":
+		_update_combat_speed()
+
+
+func _update_combat_speed() -> void:
+	_queue.set_fast_forward(bool(GameSettings.value("fast_combat")) \
+		or _expedition_test or (_test_requested and _capture_directory.is_empty()))
 
 
 func _update_light() -> void:
@@ -664,8 +682,12 @@ func _preview(query: Dictionary) -> void:
 		var revision := _revision
 		var metadata := await _presentation_metadata(skill, target)
 		if not _busy and revision == _revision:
-			_hud.show_preview(metadata.get("preview", {"skill_id": skill, "target_id": target}))
+			if metadata.has("preview"):
+				_hud.show_preview(metadata["preview"])
+			else:
+				_hud.show_preview_unavailable(query)
 		return
+	var revision := _revision
 	var request := _request("query_request")
 	request["query"] = query
 	var result: Dictionary = await _session.exchange(request)
@@ -681,6 +703,8 @@ func _preview(query: Dictionary) -> void:
 					preview["crit_percent"] = supplemental["crit_percent"]
 			if not _busy and int(response["revision"]) == _revision:
 				_hud.show_preview(preview)
+	elif not _busy and revision == _revision:
+		_hud.show_preview_unavailable(query)
 
 
 ## Online play (#93, OQ-40): sign in, then send the same envelopes to the backend through ExpeditionRemote.
@@ -858,6 +882,8 @@ func _fail(id: String, args: Array = []) -> void:
 	_status_message = [id, args]
 	_status.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_status.text = message
+	if _expedition_test:
+		print("P3 EXPEDITION NOTICE ", message)
 	if _test_requested:
 		_test_failed = true
 		print("P3 COMBAT FAIL ", message)
@@ -917,6 +943,7 @@ func _drive_test() -> void:
 			pass
 		elif test["policy"] == "retreat" and not _hud.retreat.disabled:
 			_hud.retreat.pressed.emit()
+			_hud._retreat_dialog.yes.pressed.emit()
 		elif test["policy"] == "attack" and _select_attack():
 			if not saw_preview:
 				if not await _wait_until(func() -> bool: return not _hud.preview.text.is_empty(), 4000):
@@ -1060,7 +1087,7 @@ func _present_sanctuary(response: Dictionary) -> bool:
 	for member: Dictionary in view["roster"]:
 		var name := RankedArena.short_name(member["id"])
 		var mind: String = member["mind"]
-		var shown := "" if mind == "steady" else "  ·  " + tr("ui.mind." + mind)
+		var shown := "" if mind == "steady" else " (%s)" % tr("ui.mind." + mind)
 		var level := tr("ui.sanctuary.level") % int(member["level"])
 		if int(member["xp_next"]) > 0:
 			level += " " + tr("ui.sanctuary.xp_progress") % [int(member["xp"]), int(member["xp_next"])]

@@ -241,8 +241,11 @@ func observe_event(event: Dictionary) -> void:
 				_combat_music()
 			if _skill_files.has(skill_id):
 				play(_skill_files[skill_id], -18.0)
+			var hp_delta := int(event.get("hp_delta", 0))
+			if hp_delta > 0 and not _skill_files.has(skill_id):
+				play("skills/alice-healing.wav", -21.0)
 			var outcome := str(event.get("result", ""))
-			if HIT_CUES.has(outcome):
+			if HIT_CUES.has(outcome) and (hp_delta < 0 or outcome in ["miss", "dodge", "guard"]):
 				play("combat/" + HIT_CUES[outcome])
 		"status_applied", "status_tick":
 			var status_data: Dictionary = event.get("status", {})

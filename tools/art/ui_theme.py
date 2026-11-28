@@ -1,6 +1,6 @@
 """Write the Godot theme for the UI kit (#298, spec §4.4): game/assets/ui/ui_kit_theme.tres.
 
-Each kit strip (game/assets/art/frontend/ui/<name>.png) holds 5 frames in the state order normal, hover, pressed,
+Each kit strip (game/assets/art/phase65/controls/<name>.png) holds 5 frames in the state order normal, hover, pressed,
 focus, disabled. This script maps them onto Godot theme items as 9-slice StyleBoxTextures (region = one frame).
 Run by tools/art/build.py after the art is copied; deterministic, so a rebuild leaves no diff.
 """
@@ -34,7 +34,7 @@ def build():
     tex_id = {}
     for name in list(KIT) + list(ICONS):
         tex_id[name] = '%d_%s' % (len(ext) + 1, name)
-        ext.append('[ext_resource type="Texture2D" path="res://assets/art/frontend/ui/%s.png" id="%s"]' % (name, tex_id[name]))
+        ext.append('[ext_resource type="Texture2D" path="res://assets/art/phase65/controls/%s.png" id="%s"]' % (name, tex_id[name]))
     ext.append('[ext_resource type="FontVariation" path="res://assets/fonts/body_12.tres" id="f_body"]')
     ext.append('[ext_resource type="FontVariation" path="res://assets/fonts/heading_16.tres" id="f_heading"]')
 

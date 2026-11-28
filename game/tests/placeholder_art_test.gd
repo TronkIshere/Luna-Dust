@@ -1,5 +1,5 @@
 extends SceneTree
-## D-50 shared placeholders (#294, #295, #297): every mapped content ID resolves to its shared asset and shows in combat.
+## Each mapped Canto I content ID resolves to its own skill/item art, with encounter art checked independently.
 ## Prints one checklist line per ID (the AC checklist generated from the mapping). Headless.
 
 var failures := 0
@@ -17,18 +17,21 @@ func _run() -> void:
 	var view: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/combat_hud_v0.json"))["view"]
 	view["actions"] = ids.map(func(id: String) -> Dictionary: return {"skill_id": id, "target_ids": ["foe"]})
 	check(hud.present(view) == OK, "the HUD accepts a view with every mapped skill")
+	var seen_icons := {}
 	for i in ids.size():
 		var id: String = ids[i]
 		var icon := PlaceholderArt.skill_icon(id)
 		var pose := PlaceholderArt.skill_pose(id)
 		var vfx := PlaceholderArt.skill_vfx(id)
 		var button := hud.skills.get_child(i) as Button
-		var ok: bool = icon != null and icon.get_size() == Vector2(32, 32) and pose != null and pose.get_size() == Vector2(256, 256) \
-			and vfx != null and vfx.get_size() == Vector2(128, 32) and button.get_meta("skill_id") == id \
-			and button.icon is AtlasTexture and (button.icon as AtlasTexture).region == (icon as AtlasTexture).region
-		check(ok, "%s: type icon, caster pose and VFX load and the combat skill button shows the icon" % id)
+		var ok: bool = icon != null and icon.get_size() == Vector2(64, 64) and pose != null and pose.get_size() == Vector2(128, 160) \
+			and vfx != null and vfx.get_height() == 32 and vfx.get_width() % 32 == 0 \
+			and button.get_meta("skill_id") == id and button.icon == icon
+		check(ok, "%s: dedicated icon, caster pose and VFX load and the combat button shows the icon" % id)
 		if ok:
-			print("PASS %s icon=%s pose=%s vfx=%s" % [id, PlaceholderArt._map(PlaceholderArt.SKILL_MAP)["types"][int((icon as AtlasTexture).region.position.x) / 32], pose.atlas.resource_path.get_file(), vfx.resource_path.get_file()])
+			seen_icons[icon.resource_path] = true
+			print("PASS %s icon=%s vfx=%s" % [id, icon.resource_path.get_file(), vfx.resource_path.get_file()])
+	check(seen_icons.size() == 43 and seen_icons.size() == ids.size(), "Every one of the 43 pack skills has an individual icon")
 	check(PlaceholderArt.skill_icon("canto1:missing") == null, "an unmapped skill has no icon (text only)")
 	hud.queue_free()
 	_enemies()
@@ -102,7 +105,6 @@ func _enemies() -> void:
 func _items() -> void:
 	var ids := PlaceholderArt.item_ids()
 	check(ids.size() > 0, "the item mapping lists items")
-	var slots: Array = ["weapon", "armour", "trinket", "consumable", "story", "material"]
 	var queue := PresentationQueue.new()
 	var hud := preload("res://scenes/ui/ranked_combat_hud.tscn").instantiate() as CombatHud
 	root.add_child(queue)
@@ -114,14 +116,17 @@ func _items() -> void:
 		"combatants": [hero, foe], "intents": [], "actions": [], "move_target_ids": [], "retreat": {"available": true, "chance_percent": 50},
 		"items": ids.map(func(id: String) -> Dictionary: return {"item_id": id, "target_ids": ["hero"], "remaining": 1})}
 	check(hud.attach(queue, false) == OK and hud.present(view) == OK, "the combat HUD accepts every mapped item")
+	var seen_icons := {}
 	for i in ids.size():
 		var id: String = ids[i]
-		var icon := PlaceholderArt.item_icon(id) as AtlasTexture
-		var shown := hud.items.get_item_icon(i + 1) as AtlasTexture  # index 0 is the "Items" header
-		var ok: bool = icon != null and icon.get_size() == Vector2(32, 32) and shown != null and shown.region == icon.region
-		check(ok, "%s: slot icon loads and shows in the combat item list" % id)
+		var icon := PlaceholderArt.item_icon(id)
+		var shown := hud.items.get_item_icon(i + 1)  # index 0 is the "Items" header
+		var ok: bool = icon != null and icon.get_size() == Vector2(64, 64) and shown == icon
+		check(ok, "%s: dedicated icon loads and shows in the combat item list" % id)
 		if ok:
-			print("PASS %s slot=%s" % [id, slots[int(icon.region.position.x) / 32]])
+			seen_icons[icon.resource_path] = true
+			print("PASS %s icon=%s" % [id, icon.resource_path.get_file()])
+	check(seen_icons.size() == 26 and seen_icons.size() == ids.size(), "Every one of the 26 pack items has an individual icon")
 	check(PlaceholderArt.item_icon("canto1:missing") == null, "an unmapped item has no icon (text only)")
 	hud.queue_free()
 	queue.queue_free()
@@ -151,12 +156,12 @@ func _pack_grid() -> void:
 			"map": [{"room_id": "room_1", "visited": true, "x": 0, "y": 0}]}}
 		check(hud.present(view) == OK, "the exploration HUD accepts a pack of canto1 items from %d" % start)
 		for i in page.size():
-			var icon := PlaceholderArt.item_icon(page[i]) as AtlasTexture
-			var shown := (slots.get_child(i) as Button).icon as AtlasTexture
-			var ok: bool = icon != null and icon.get_size() == Vector2(32, 32) and shown != null and shown.region == icon.region
-			check(ok, "%s: pack item resolves to its slot icon in the exploration pack grid" % page[i])
+			var icon := PlaceholderArt.item_icon(page[i])
+			var shown := (slots.get_child(i) as Button).icon
+			var ok: bool = icon != null and icon.get_size() == Vector2(64, 64) and shown == icon
+			check(ok, "%s: pack item resolves to its own icon in the exploration pack grid" % page[i])
 			if ok:
-				print("PASS %s pack_grid frame=%d" % [page[i], int(icon.region.position.x) / 32])
+				print("PASS %s pack_grid icon=%s" % [page[i], icon.resource_path.get_file()])
 		if start == 0 and not page.is_empty():
 			var initial := view.duplicate(true)
 			var party := hud.get_node("%PartyStatus") as HBoxContainer

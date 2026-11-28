@@ -158,8 +158,10 @@ Julian, Alice, the Dust Merchant, the old woman and the child also have [four ma
 |---|---|
 | Exploration | 32×48 cells in one sheet: rows down, left, right, up; idle then walk 1–4 per row. Left may be the mirror of right only for symmetric kits (a one-sided shield or sword must be redrawn). |
 | Combat poses | Give each class and recruit a distinct planted idle, pose keyframes and silhouette. Use the [skill art spec](art/specs/skills.md) for action keys and `CharacterArt` for ID routing. Register poses to the same foot anchor. |
-| Combat frame plan | Idle 2 (two breathing points, 1 px), turn idle 2, melee or spell skill 3, support or defence 2 per kind, hit light 1 and heavy 2, dodge and block 1, each status 1 (overlay), dying 1, death 3 |
-| Enemies | 8–12 frames each; bosses 20–24 with two telegraphed phases (spec §5.3) |
+| Combat frame plan | Every player, enemy and boss skill uses six sequential body keys in a transparent 3×2 sheet. Read left to right, then top to bottom. The keys are ready, anticipation, full wind-up, impact or peak activation, follow-through, and recovery or final transformation. F04 owns the presentation cue. Idle, guard reactions, hit and death retain their shared poses and timing by reaction. |
+| Enemies | Individual skills follow the [enemy cards](art/specs/enemies.md). Use variable holds so heavy attacks, casts and transformations have the right weight. Give shared boss skills separate phase-two body art. The final key of a transformation connects to the approved phase-two idle. Separate the body and its normals from projectiles, ground effects, target reactions and combat UI. |
+
+Use the approved character and phase sheets to anchor the scale, ground pivot, lighting direction and face. Gothic comic poses use strong angular silhouettes, dark ink masses and large readable lines of action. Keep body colours subdued and let the peak cue and magic take the saturated accent. A master may use 768×768 per cell on a transparent 2304×1536 sheet. Register that sheet to the existing runtime cell size and retain nearest filtering.
 | Approved lead SpriteFrames | Knight and Awakened use 64×64 map cells with four walk frames per direction across eight directions, and 256×256 combat cells. Foot anchors are (32,58) on map and (128,244) in combat. Keep six Knight and four Awakened skill clips from the approved [reference pack](../art/ref/characters/README.md). |
 | Frame steadiness | Feet stay on the bottom row of the cell; the opaque box moves at most 2–3 px between adjacent frames (validator, §7) |
 | Hit feedback | One frame of `#880808` palette flash; crits `#881818` (XIII-A §4) |
@@ -232,6 +234,13 @@ The [batch inventory and source route](../art/pixellab/README.md) assigns the cu
 Status icons are 12×12 and differ by shape: Bleed a drop, Blight a crystal, Stun a spiral, Mark a crosshair, Weaken a broken blade, Blind a closed eye, Guard a shield, Taunt an open mouth. Buffs have a raised top edge and debuffs a notched bottom edge.
 
 Guard's world cue is a bronze half-ring on the protected unit. It rises in two frames, gives off a brief warm rim and settles into a faint hold. Bleed shows a red cut with falling drops on each damage tick. A small wound persists between ticks. Both cues follow the server's status lifetime. Reduced flicker uses their steady frames.
+
+| Phase 6.5 group | Runtime check |
+|---|---|
+| Front end and UI kit | The title uses its own emblem, wordmark and falling Dust. The broken crescent and fragments from the title sky form the D in LUNA DUST. A shared Godot theme uses the five authored control states. Normal and accessible status glyphs retain distinct shapes at 12 px. Item rarity uses an 8 px glyph. |
+| Loading | Three registered layers draw the inside of the tilted vial, its fill and its outer rim. Grains fall vertically as real progress increases. The settled surface stays horizontal. Reduced flicker holds the visible fill. |
+| Icons and caster poses | 43 skill icons and 26 Canto I item icons resolve by content ID. Their 64×64 sources fit the existing button and pack slots. Authored caster key frames play in close-ups where the actor lacks a full combat animation. |
+| Skill effects | 24 strips use 32×32 cells. Skill events select the strips. The skill cards specify runtime lights. Status events own the sustained Guard and Bleed effects. |
 
 ### 8.4 Signifiers (D-44)
 

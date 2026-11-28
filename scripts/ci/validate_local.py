@@ -161,6 +161,8 @@ def godot_step():
                  'audio_mix_test.gd', 'art_palette_test.gd'):
         if not godot_command(command + ['--script', f'res://tests/{test}']):
             return False
+    if not godot_command(command + ['--fixed-fps', '60', '--script', 'res://tests/enemy_combat_actions_test.gd']):
+        return False
     extended, _, _ = make_validation_cases(Path(ROOT) / 'build' / 'content-check')
     paths = [CONTENT, extended]
     args = [str(path) for path in paths] + [sha256(path.read_bytes()).hexdigest() for path in paths]

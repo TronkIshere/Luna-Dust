@@ -1,184 +1,255 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://src/ui/combat_hud.gd" id="1"]
-[ext_resource type="Theme" path="res://assets/ui/slice_theme.tres" id="2"]
+[ext_resource type="Theme" path="res://assets/ui/ui_kit_theme.tres" id="2"]
 
-[sub_resource type="StyleBoxFlat" id="compact_action"]
-content_margin_left = 8.0
+[sub_resource type="StyleBoxFlat" id="Footer"]
+content_margin_left = 7.0
+content_margin_top = 5.0
+content_margin_right = 7.0
+content_margin_bottom = 5.0
+bg_color = Color(0.064, 0.078, 0.073, 0.99)
+border_width_left = 1
+border_width_top = 2
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.38, 0.32, 0.24, 1)
+
+[sub_resource type="StyleBoxFlat" id="TurnBar"]
+content_margin_left = 7.0
 content_margin_top = 2.0
-content_margin_right = 8.0
+content_margin_right = 7.0
 content_margin_bottom = 2.0
-bg_color = Color(0.18, 0.2, 0.235, 1)
+bg_color = Color(0.064, 0.078, 0.073, 0.99)
+border_width_left = 1
+border_width_top = 2
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.38, 0.32, 0.24, 1)
+
+[sub_resource type="StyleBoxFlat" id="Odds"]
+content_margin_left = 5.0
+content_margin_right = 5.0
+bg_color = Color(0.15, 0.16, 0.12, 1)
+border_width_bottom = 1
+border_color = Color(0.45, 0.4, 0.28, 1)
 
 [node name="RankedCombatHud" type="PanelContainer"]
-offset_left = 12.0
-offset_top = 272.0
-offset_right = 498.0
+offset_left = 8.0
+offset_top = 242.0
+offset_right = 632.0
 offset_bottom = 355.0
 theme = ExtResource("2")
+theme_override_styles/panel = SubResource("Footer")
 script = ExtResource("1")
 
-[node name="Rows" type="VBoxContainer" parent="."]
+[node name="Columns" type="HBoxContainer" parent="."]
 layout_mode = 2
-theme_override_constants/separation = 2
+theme_override_constants/separation = 8
 
-[node name="Decision" type="HBoxContainer" parent="Rows"]
-layout_mode = 2
-theme_override_constants/separation = 7
-
-[node name="DecisionReadout" type="HBoxContainer" parent="Rows/Decision"]
+[node name="DecisionReadout" type="HBoxContainer" parent="Columns"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 
-[node name="DecisionPortrait" type="TextureRect" parent="Rows/Decision/DecisionReadout"]
+[node name="DecisionPortrait" type="TextureRect" parent="Columns/DecisionReadout"]
 unique_name_in_owner = true
 texture_filter = 1
-custom_minimum_size = Vector2(48, 48)
+custom_minimum_size = Vector2(39, 39)
 layout_mode = 2
 mouse_filter = 1
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Stress" type="VBoxContainer" parent="Rows/Decision/DecisionReadout"]
+[node name="Stress" type="VBoxContainer" parent="Columns/DecisionReadout"]
 layout_mode = 2
 size_flags_vertical = 4
 theme_override_constants/separation = 0
 
-[node name="DecisionActor" type="Label" parent="Rows/Decision/DecisionReadout/Stress"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(50, 0)
-layout_mode = 2
-text_overrun_behavior = 3
-horizontal_alignment = 1
-
-[node name="DecisionCrescent" type="Control" parent="Rows/Decision/DecisionReadout/Stress"]
+[node name="DecisionCrescent" type="Control" parent="Columns/DecisionReadout/Stress"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(26, 22)
 layout_mode = 2
 mouse_filter = 1
 
-[node name="Cracks" type="Node2D" parent="Rows/Decision/DecisionReadout/Stress/DecisionCrescent"]
+[node name="Cracks" type="Node2D" parent="Columns/DecisionReadout/Stress/DecisionCrescent"]
 
-[node name="DecisionStressValue" type="Label" parent="Rows/Decision/DecisionReadout/Stress"]
+[node name="DecisionStressValue" type="Label" parent="Columns/DecisionReadout/Stress"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 1
 horizontal_alignment = 1
 
-[node name="Choices" type="VBoxContainer" parent="Rows/Decision"]
+[node name="Rows" type="VBoxContainer" parent="Columns"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 3
 
-[node name="Skills" type="HBoxContainer" parent="Rows/Decision/Choices"]
+[node name="Context" type="HBoxContainer" parent="Columns/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ActiveUnit" type="Label" parent="Columns/Rows/Context"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_colors/font_color = Color(0.91, 0.79, 0.55, 1)
 
-[node name="Targets" type="HBoxContainer" parent="Rows/Decision/Choices"]
+[node name="AimName" type="Label" parent="Columns/Rows/Context"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
+horizontal_alignment = 2
+clip_text = true
 
-[node name="Preview" type="Label" parent="Rows"]
+[node name="Preview" type="Label" parent="Columns/Rows/Context"]
 unique_name_in_owner = true
 layout_mode = 2
 horizontal_alignment = 2
+theme_override_colors/font_color = Color(0.91, 0.79, 0.55, 1)
+theme_override_styles/normal = SubResource("Odds")
+
+[node name="Skills" type="GridContainer" parent="Columns/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+columns = 4
+theme_override_constants/h_separation = 3
+theme_override_constants/v_separation = 3
+
+[node name="Targets" type="HFlowContainer" parent="Columns/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 3
+theme_override_constants/v_separation = 2
+
+[node name="Divider" type="VSeparator" parent="Columns"]
+layout_mode = 2
+
+[node name="Actions" type="VBoxContainer" parent="Columns"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(125, 0)
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Move" type="Button" parent="Columns/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+text = "ui.combat.move_rank"
+disabled = true
+
+[node name="Items" type="OptionButton" parent="Columns/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+disabled = true
+fit_to_longest_item = false
+
+[node name="Retreat" type="Button" parent="Columns/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+text = "ui.combat.retreat"
+disabled = true
 
 [node name="Overlay" type="Control" parent="."]
 top_level = true
 layout_mode = 0
 mouse_filter = 2
 
-[node name="Ribbon" type="VBoxContainer" parent="Overlay"]
-offset_left = 14.0
-offset_top = 4.0
-offset_right = 626.0
-theme = ExtResource("2")
+[node name="Top" type="PanelContainer" parent="Overlay"]
+offset_left = 8.0
+offset_top = 5.0
+offset_right = 565.0
+offset_bottom = 33.0
 mouse_filter = 2
-theme_override_constants/separation = 1
+theme_override_styles/panel = SubResource("TurnBar")
 
-[node name="Initiative" type="Label" parent="Overlay/Ribbon"]
+[node name="Content" type="HBoxContainer" parent="Overlay/Top"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 7
+
+[node name="Initiative" type="Label" parent="Overlay/Top/Content"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 1
-theme_override_constants/outline_size = 4
-text_overrun_behavior = 3
 
-[node name="Intents" type="HBoxContainer" parent="Overlay/Ribbon"]
+[node name="Order" type="HBoxContainer" parent="Overlay/Top/Content"]
 unique_name_in_owner = true
 layout_mode = 2
-mouse_filter = 2
 theme_override_constants/separation = 3
+
+[node name="TurnReadout" type="VBoxContainer" parent="Overlay/Top/Content"]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+theme_override_constants/separation = 0
+mouse_filter = 1
+
+[node name="InspectTurn" type="Label" parent="Overlay/Top/Content/TurnReadout"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 2
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.9, 0.87, 0.81, 1)
+
+[node name="InspectHealth" type="Label" parent="Overlay/Top/Content/TurnReadout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+theme_override_colors/font_color = Color(0.66, 0.72, 0.65, 1)
+
+[node name="JournalButton" type="Button" parent="Overlay/Top/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(58, 23)
+layout_mode = 2
+text = "ui.combat.journal"
 
 [node name="Cue" type="Label" parent="Overlay"]
 unique_name_in_owner = true
-offset_left = 16.0
-offset_top = 54.0
-offset_right = 624.0
-theme = ExtResource("2")
-horizontal_alignment = 1
+offset_left = 150.0
+offset_top = 45.0
+offset_right = 625.0
+horizontal_alignment = 2
+theme_override_colors/font_outline_color = Color(0.038, 0.05, 0.047, 1)
+theme_override_constants/outline_size = 3
 
-[node name="PartyStatusScroll" type="ScrollContainer" parent="Overlay"]
-offset_left = 14.0
-offset_top = 49.0
-offset_right = 310.0
-offset_bottom = 70.0
-theme = ExtResource("2")
-horizontal_scroll_mode = 0
-vertical_scroll_mode = 3
+[node name="TurnDetail" type="PanelContainer" parent="Overlay"]
+unique_name_in_owner = true
+visible = false
+offset_left = 8.0
+offset_top = 42.0
+offset_right = 290.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Footer")
 
-[node name="PartyStatus" type="HFlowContainer" parent="Overlay/PartyStatusScroll"]
+[node name="DetailText" type="Label" parent="Overlay/TurnDetail"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 3
+autowrap_mode = 2
 mouse_filter = 2
 
-[node name="EnemyStatusScroll" type="ScrollContainer" parent="Overlay"]
-offset_left = 330.0
-offset_top = 49.0
-offset_right = 626.0
-offset_bottom = 70.0
-theme = ExtResource("2")
-horizontal_scroll_mode = 0
-vertical_scroll_mode = 3
+[node name="Journal" type="PanelContainer" parent="Overlay"]
+unique_name_in_owner = true
+visible = false
+offset_left = 322.0
+offset_top = 42.0
+offset_right = 632.0
+offset_bottom = 232.0
+theme_override_styles/panel = SubResource("Footer")
 
-[node name="EnemyStatus" type="HFlowContainer" parent="Overlay/EnemyStatusScroll"]
+[node name="JournalText" type="RichTextLabel" parent="Overlay/Journal"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 3
-mouse_filter = 2
-alignment = 2
+focus_mode = 2
+scroll_following = true
+selection_enabled = true
+theme_override_font_sizes/normal_font_size = 12
+theme_override_constants/line_separation = 2
 
-[node name="Actions" type="VBoxContainer" parent="Overlay"]
-offset_left = 510.0
-offset_top = 272.0
-offset_right = 627.0
-theme = ExtResource("2")
-theme_override_constants/separation = 2
-
-[node name="Move" type="Button" parent="Overlay/Actions"]
+[node name="Intents" type="HBoxContainer" parent="Overlay"]
 unique_name_in_owner = true
-layout_mode = 2
-theme_override_styles/normal = SubResource("compact_action")
-text = "ui.combat.move_rank"
-disabled = true
-
-[node name="Items" type="OptionButton" parent="Overlay/Actions"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_styles/normal = SubResource("compact_action")
-disabled = true
-
-[node name="Retreat" type="Button" parent="Overlay"]
-unique_name_in_owner = true
-offset_left = 510.0
-offset_top = 240.0
-offset_right = 627.0
-offset_bottom = 265.0
-theme = ExtResource("2")
-theme_override_styles/normal = SubResource("compact_action")
-text = "ui.combat.retreat"
-disabled = true
+visible = false
 
 [node name="LastBreathAudio" type="AudioStreamPlayer" parent="."]
 unique_name_in_owner = true

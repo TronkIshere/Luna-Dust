@@ -80,16 +80,32 @@ static func saved_language() -> String:
 ## A content ID shown to the player: its core-pack name (`core:<id>`), a numbered ID as name + number
 ## ("knight_2" -> "Knight 2"), or, for an ID no table names yet, the ID made readable.
 static func display(id: String) -> String:
-	var key := id if ":" in id else "core:" + id
-	var named := TranslationServer.translate(key)
-	if named != key:
+	var key := id.trim_prefix("core:")
+	var named := _content_name(key)
+	if not named.is_empty():
 		return named
-	var numbered := RegEx.create_from_string("^(.+)_([0-9]+)$").search(id)
+	var numbered := RegEx.create_from_string("^(.+)_([0-9]+)$").search(key)
 	if numbered != null:
-		var base := TranslationServer.translate("core:" + numbered.get_string(1))
-		if base != "core:" + numbered.get_string(1):
+		var base := _content_name(numbered.get_string(1))
+		if not base.is_empty():
 			return base + " " + numbered.get_string(2)
-	return id.replace("_", " ").replace("-", " ").capitalize()
+	return key.trim_prefix("canto1:").replace("_", " ").replace("-", " ").capitalize()
+
+
+static func _content_name(id: String) -> String:
+	if ":" in id:
+		var exact := TranslationServer.translate(id)
+		if exact != id:
+			return exact
+	var bare := id.trim_prefix("canto1:")
+	if bare != id:
+		for key: String in ["canto1:item." + bare + ".name", "canto1:enemy." + bare + ".name"]:
+			var translated := TranslationServer.translate(key)
+			if translated != key:
+				return translated
+	var key := "core:" + bare
+	var translated := TranslationServer.translate(key)
+	return translated if translated != key else ""
 
 
 ## The text of an ID in a locale, or "" when the table lacks it (tests and tools).

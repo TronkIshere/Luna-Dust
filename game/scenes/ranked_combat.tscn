@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/ranked_combat_hud.tscn" id="3"]
 [ext_resource type="Script" path="res://src/presentation/presentation_queue.gd" id="4"]
 [ext_resource type="Script" path="res://src/presentation/combat_feedback.gd" id="5"]
-[ext_resource type="Theme" path="res://assets/ui/slice_theme.tres" id="6"]
+[ext_resource type="Theme" path="res://assets/ui/ui_kit_theme.tres" id="6"]
 
 [node name="RankedCombat" type="Node2D"]
 script = ExtResource("1")

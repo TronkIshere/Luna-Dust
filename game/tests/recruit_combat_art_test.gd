@@ -141,8 +141,13 @@ func _check_closeup(queue: PresentationQueue, feedback: CombatFeedback, event: D
 	var position := []
 	var receiver := feedback._closeup_target
 	var striker := feedback._closeup_actor
+	var start := [INF]
+	var read_start := func() -> void:
+		if striker.animation == clip:
+			start[0] = striker.position.x
+	striker.animation_changed.connect(read_start)
 	var read_contact := func() -> void:
-		if receiver.animation == &"hit":
+		if receiver.animation in [&"hit", &"hit_light", &"hit_heavy"]:
 			contact_pose.append(striker.frame)
 			position.append(striker.position.x)
 	receiver.animation_changed.connect(read_contact)
@@ -155,14 +160,15 @@ func _check_closeup(queue: PresentationQueue, feedback: CombatFeedback, event: D
 				saved = root.get_texture().get_image().save_png(output.path_join(str(clip) + "_closeup.png")) == OK
 				break
 		_check(saved, "Saved close-up F04 for " + str(clip))
-		if feedback._closeup.visible:
+		if feedback._director.layer.visible:
 			await queue.drained
 	else:
 		await queue.drained
 	receiver.animation_changed.disconnect(read_contact)
+	striker.animation_changed.disconnect(read_start)
 	var ranged := clip == &"dust_pale_bolt"
-	_check(contact_pose == [CharacterArt.SKILL_CONTACT_FRAME] and position.size() == 1
-		and (is_equal_approx(position[0], 156.0) if ranged else position[0] > 190.0),
+	_check(contact_pose == [CharacterArt.SKILL_CONTACT_FRAME] and position.size() == 1 and is_finite(start[0])
+		and (is_equal_approx(position[0], start[0]) if ranged else position[0] > start[0]),
 		str(clip) + " aligns range and F04 in the close-up")
 	feedback.set_closeups_enabled(false)
 

@@ -108,7 +108,7 @@ func _play(queue: PresentationQueue, feedback: CombatFeedback, actor: AnimatedSp
 		feedback._ensure_closeup()
 		receiver = feedback._closeup_target
 	var read_hit := func() -> void:
-		if receiver.animation == &"hit":
+		if receiver.animation in [&"hit", &"hit_light", &"hit_heavy"]:
 			hit.append(actor.frame)
 			if closeup:
 				hit.append(feedback._closeup_actor.frame)

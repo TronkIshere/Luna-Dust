@@ -1,0 +1,19 @@
+{
+  "batch": "vial",
+  "source_commit": "797f5f6dead66824b1aa107def73c99ead03f32f",
+  "generation_records": [
+    {
+      "source": "art/ref/phase65/source/vial.png",
+      "route": "host_image",
+      "model": "Codex built-in ImageGen",
+      "seed": null,
+      "estimateUsd": null,
+      "prompt": "Original Luna Dust gothic comic pixel art. Medieval dark fantasy, angular silhouettes, selective hard ink, dry cut edges, clustered square pixels, neutral material shading, muted charcoal, grey olive stone, blue-grey slate, accents only when specified. No modern equipment, baked spotlights, brushy blur or bright oversaturation. Distinct readable shapes. Use the supplied Knight design only as indication of art style or scale, never copy it. Produce one empty dark medieval long slanted glass vial for a loading screen game UI, horizontally composed original pixel art, diagonally descends from its upper left cork to its broader rounded lower right end. Clear hollow empty middle for teal sand pixels to be composited later. Narrow realistic glass rim in subdued blue-green and olive-dark metal collar, high value accents in a few crisp pixels. True transparent background. Lock dimensions wide 3:1, one object only, no glow, no particles inside, no text.",
+      "references": [
+        "art/ref/characters/scale-comparison.png"
+      ],
+      "sha256": "89bc777e8c844d2fb52be7311474c94047c975d0804181db01bf5c5a4d7851fa"
+    }
+  ],
+  "reuse": "Existing outputs restored from the review branch. No new model call. Null seed/cost was not reported by the original route."
+}

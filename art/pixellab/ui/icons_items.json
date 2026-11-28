@@ -1,0 +1,27 @@
+{
+  "batch": "icons_items",
+  "source_commit": "797f5f6dead66824b1aa107def73c99ead03f32f",
+  "generation_records": [
+    {
+      "source": "art/ref/phase65/source/items-a.png",
+      "route": "host_image",
+      "model": "Codex built-in ImageGen",
+      "seed": null,
+      "estimateUsd": null,
+      "prompt": "Luna Dust original gothic comic pixel video game art, hard pixel clusters, weathered dark medieval materials, desaturated slate, teal, charcoal, near-black ink edge. Draw exactly 7 columns by 2 rows with evenly spaced square cells, in this precise ROW MAJOR order: 1. knightly longsword with straight guard; 2. paired short daggers; 3. medieval bone saw; 4. brass optical dust lens; 5. religious iron rod; 6. rusted sword; 7. temple plate chest piece; 8. patched leather vest; 9. wool pilgrim robe; 10. plate armor with hole; 11. broken rosary; 12. tooth charm tied with cord; 13. oily tarnished wick; 14. shell-scale ward on strap. Each object fully in its cell, no text numbers or decoration between cells. One strong silhouette per cell, generous gutters of real transparency, no boxes and no repeated embellishments.",
+      "references": [],
+      "sha256": "26b253061c35cd86e93e96dc137b83e5a36c17d02bbd8014ea2a8c8c75093929"
+    },
+    {
+      "source": "art/ref/phase65/source/items-b.png",
+      "route": "host_image",
+      "model": "Codex built-in ImageGen",
+      "seed": null,
+      "estimateUsd": null,
+      "prompt": "Luna Dust original gothic comic pixel video game art, hard pixel clusters, weathered dark medieval materials, desaturated slate, teal, charcoal, near-black ink edge. Draw exactly 7 columns by 2 rows with evenly spaced square cells, in this precise ROW MAJOR order: 1. clean rolled linen bandage; 2. hard brown bread; 3. murky water bottle; 4. lantern oil flask; 5. bitter herbs; 6. empty long glass vial; 7. full vial of pale teal dust; 8. remembering silver armor shard; 9. temple badge; 10. folded debt note with no legible text; 11. a stylized teal dust shard; 12. shriveled brown dust-root seed; 13. spare old key; 14. spare iron tool. Each object fully in its cell, no text numbers or decoration between cells. One strong silhouette per cell, generous gutters of real transparency, no boxes and no repeated embellishments.",
+      "references": [],
+      "sha256": "79aca194f3f2beecfc9d1e9488a92bc4258c43952208a1446695ef8057877806"
+    }
+  ],
+  "reuse": "Existing outputs restored from the review branch. No new model call. Null seed/cost was not reported by the original route."
+}

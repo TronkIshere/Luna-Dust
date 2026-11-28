@@ -35,7 +35,31 @@
       8
      ]
     },
-    "normal": "enemies/repeater_combat_normal.png"
+    "normal": "enemies/repeater_combat_normal.png",
+    "action_atlas": "enemies/actions/repeater.png",
+    "action_normal": "enemies/actions/repeater_normal.png",
+    "action_frames": 6,
+    "skills": {
+     "repeater_cut": {
+      "clip": "repeater_cut",
+      "row": 0,
+      "kind": "strength",
+      "contact": 3,
+      "timing_ms": [
+       100,
+       120,
+       100,
+       130,
+       100,
+       150
+      ],
+      "motion": "step",
+      "effect": "slash_arc",
+      "cue": "target",
+      "size": 0.68,
+      "weight": "light"
+     }
+    }
    }
   },
   "canto1:dust_root": {
@@ -70,7 +94,52 @@
       8
      ]
     },
-    "normal": "enemies/dust_root_combat_normal.png"
+    "normal": "enemies/dust_root_combat_normal.png",
+    "action_atlas": "enemies/actions/dust_root.png",
+    "action_normal": "enemies/actions/dust_root_normal.png",
+    "action_frames": 6,
+    "skills": {
+     "dust_root_entwine": {
+      "clip": "dust_root_entwine",
+      "row": 0,
+      "kind": "strength",
+      "contact": 3,
+      "timing_ms": [
+       100,
+       120,
+       100,
+       130,
+       100,
+       150
+      ],
+      "motion": "hold",
+      "effect": "threads",
+      "cue": "bridge",
+      "size": 0.68,
+      "weight": "light",
+      "tint": "#9A6FB5"
+     },
+     "dust_root_siphon": {
+      "clip": "dust_root_siphon",
+      "row": 1,
+      "kind": "heal",
+      "contact": 3,
+      "timing_ms": [
+       100,
+       120,
+       100,
+       130,
+       100,
+       150
+      ],
+      "motion": "hold",
+      "effect": "heal_glow",
+      "cue": "caster",
+      "size": 0.68,
+      "weight": "light",
+      "tint": "#8FC7C4"
+     }
+    }
    }
   },
   "canto1:lamp_keeper": {
@@ -105,7 +174,72 @@
       8
      ]
     },
-    "normal": "enemies/lamp_keeper_combat_normal.png"
+    "normal": "enemies/lamp_keeper_combat_normal.png",
+    "action_atlas": "enemies/actions/lamp_keeper.png",
+    "action_normal": "enemies/actions/lamp_keeper_normal.png",
+    "action_frames": 6,
+    "skills": {
+     "lamp_keeper_flare": {
+      "clip": "lamp_keeper_flare",
+      "row": 0,
+      "kind": "magic",
+      "contact": 3,
+      "timing_ms": [
+       100,
+       120,
+       100,
+       130,
+       100,
+       150
+      ],
+      "motion": "hold",
+      "effect": "dust_bolt",
+      "cue": "travel",
+      "size": 0.68,
+      "weight": "light",
+      "tint": "#E5C684"
+     },
+     "lamp_keeper_dim": {
+      "clip": "lamp_keeper_dim",
+      "row": 1,
+      "kind": "effect",
+      "contact": 3,
+      "timing_ms": [
+       100,
+       120,
+       100,
+       130,
+       100,
+       150
+      ],
+      "motion": "hold",
+      "effect": "amber_haze",
+      "cue": "target",
+      "size": 0.68,
+      "weight": "light",
+      "tint": "#6F7FB8"
+     },
+     "lamp_keeper_tend": {
+      "clip": "lamp_keeper_tend",
+      "row": 2,
+      "kind": "heal",
+      "contact": 3,
+      "timing_ms": [
+       100,
+       120,
+       100,
+       130,
+       100,
+       150
+      ],
+      "motion": "hold",
+      "effect": "heal_glow",
+      "cue": "target",
+      "size": 0.68,
+      "weight": "light",
+      "tint": "#C9B26A"
+     }
+    }
    },
    "emission": "#D9A441"
   },
@@ -141,7 +275,52 @@
       8
      ]
     },
-    "normal": "enemies/crystal_sentinel_combat_normal.png"
+    "normal": "enemies/crystal_sentinel_combat_normal.png",
+    "action_atlas": "enemies/actions/crystal_sentinel.png",
+    "action_normal": "enemies/actions/crystal_sentinel_normal.png",
+    "action_frames": 6,
+    "skills": {
+     "crystal_sentinel_hammer": {
+      "clip": "crystal_sentinel_hammer",
+      "row": 0,
+      "kind": "strength",
+      "contact": 3,
+      "timing_ms": [
+       100,
+       120,
+       100,
+       130,
+       100,
+       150
+      ],
+      "motion": "bash",
+      "effect": "impact_sparks",
+      "cue": "target",
+      "size": 0.68,
+      "weight": "light",
+      "tint": "#B8862B"
+     },
+     "crystal_sentinel_ward": {
+      "clip": "crystal_sentinel_ward",
+      "row": 1,
+      "kind": "effect",
+      "contact": 3,
+      "timing_ms": [
+       100,
+       120,
+       100,
+       130,
+       100,
+       150
+      ],
+      "motion": "hold",
+      "effect": "silver_seams",
+      "cue": "target",
+      "size": 0.68,
+      "weight": "light",
+      "tint": "#8FC7C4"
+     }
+    }
    },
    "emission": "#8FC7C4"
   },
@@ -177,7 +356,50 @@
       8
      ]
     },
-    "normal": "enemies/ossuary_hound_combat_normal.png"
+    "normal": "enemies/ossuary_hound_combat_normal.png",
+    "action_atlas": "enemies/actions/ossuary_hound.png",
+    "action_normal": "enemies/actions/ossuary_hound_normal.png",
+    "action_frames": 6,
+    "skills": {
+     "ossuary_hound_leap": {
+      "clip": "ossuary_hound_leap",
+      "row": 0,
+      "kind": "dexterity",
+      "contact": 3,
+      "timing_ms": [
+       100,
+       120,
+       100,
+       130,
+       100,
+       150
+      ],
+      "motion": "leap",
+      "effect": "impact_sparks",
+      "cue": "target",
+      "size": 0.68,
+      "weight": "light"
+     },
+     "ossuary_hound_bite": {
+      "clip": "ossuary_hound_bite",
+      "row": 1,
+      "kind": "strength",
+      "contact": 3,
+      "timing_ms": [
+       100,
+       120,
+       100,
+       130,
+       100,
+       150
+      ],
+      "motion": "jab",
+      "effect": "slash_arc",
+      "cue": "target",
+      "size": 0.68,
+      "weight": "light"
+     }
+    }
    }
   },
   "canto1:root_mother": {
@@ -230,7 +452,114 @@
       19
      ]
     },
-    "normal": "enemies/root_mother_combat_normal.png"
+    "normal": "enemies/root_mother_combat_normal.png",
+    "action_atlas": "enemies/actions/root_mother.png",
+    "action_normal": "enemies/actions/root_mother_normal.png",
+    "action_frames": 6,
+    "skills": {
+     "root_mother_entangle": {
+      "clip": "root_mother_entangle",
+      "row": 0,
+      "kind": "strength",
+      "contact": 3,
+      "timing_ms": [
+       100,
+       150,
+       120,
+       130,
+       130,
+       170
+      ],
+      "motion": "hold",
+      "effect": "threads",
+      "cue": "bridge",
+      "size": 0.95,
+      "weight": "heavy",
+      "phase_two_row": 5,
+      "tint": "#C4C44D"
+     },
+     "root_mother_feed": {
+      "clip": "root_mother_feed",
+      "row": 1,
+      "kind": "heal",
+      "contact": 3,
+      "timing_ms": [
+       100,
+       180,
+       200,
+       220,
+       180,
+       220
+      ],
+      "motion": "hold",
+      "effect": "dust_grains",
+      "cue": "drain",
+      "size": 0.65,
+      "weight": "light",
+      "phase_two_row": 6,
+      "tint": "#B6C843"
+     },
+     "root_mother_sprout": {
+      "clip": "root_mother_sprout",
+      "row": 2,
+      "kind": "effect",
+      "contact": 3,
+      "timing_ms": [
+       100,
+       180,
+       180,
+       160,
+       220,
+       160
+      ],
+      "motion": "hold",
+      "effect": "stone_shards",
+      "cue": "ground",
+      "size": 0.8,
+      "weight": "light",
+      "tint": "#A4B548"
+     },
+     "root_mother_uproot": {
+      "clip": "phase_change",
+      "row": 3,
+      "kind": "effect",
+      "contact": 3,
+      "timing_ms": [
+       150,
+       250,
+       300,
+       300,
+       250,
+       250
+      ],
+      "motion": "hold",
+      "effect": "stone_shards",
+      "cue": "ground",
+      "size": 1.25,
+      "weight": "phase",
+      "tint": "#C3B653"
+     },
+     "root_mother_corpse_pull": {
+      "clip": "root_mother_corpse_pull",
+      "row": 4,
+      "kind": "strength",
+      "contact": 3,
+      "timing_ms": [
+       80,
+       120,
+       160,
+       140,
+       180,
+       120
+      ],
+      "motion": "hold",
+      "effect": "threads",
+      "cue": "pull",
+      "size": 1.0,
+      "weight": "heavy",
+      "tint": "#C6AD79"
+     }
+    }
    },
    "emission": "#9A6FB5"
   },
@@ -284,7 +613,113 @@
       19
      ]
     },
-    "normal": "enemies/moonwatch_beast_combat_normal.png"
+    "normal": "enemies/moonwatch_beast_combat_normal.png",
+    "action_atlas": "enemies/actions/moonwatch_beast.png",
+    "action_normal": "enemies/actions/moonwatch_beast_normal.png",
+    "action_frames": 6,
+    "skills": {
+     "moonwatch_beast_maul_chained": {
+      "clip": "moonwatch_beast_maul_chained",
+      "row": 0,
+      "kind": "strength",
+      "contact": 3,
+      "timing_ms": [
+       80,
+       120,
+       90,
+       110,
+       100,
+       100
+      ],
+      "motion": "hold",
+      "effect": "slash_arc",
+      "cue": "target",
+      "size": 0.95,
+      "weight": "heavy",
+      "tint": "#E09089"
+     },
+     "moonwatch_beast_howl": {
+      "clip": "moonwatch_beast_howl",
+      "row": 1,
+      "kind": "effect",
+      "contact": 3,
+      "timing_ms": [
+       100,
+       180,
+       200,
+       250,
+       180,
+       190
+      ],
+      "motion": "hold",
+      "effect": "rally_arcs",
+      "cue": "travel",
+      "size": 1.0,
+      "weight": "heavy",
+      "phase_two_row": 5,
+      "tint": "#A0C5FF"
+     },
+     "moonwatch_beast_break_chain": {
+      "clip": "phase_change",
+      "row": 2,
+      "kind": "effect",
+      "contact": 3,
+      "timing_ms": [
+       150,
+       250,
+       300,
+       300,
+       250,
+       250
+      ],
+      "motion": "hold",
+      "effect": "stone_shards",
+      "cue": "caster",
+      "size": 1.2,
+      "weight": "phase",
+      "tint": "#BCCCE8"
+     },
+     "moonwatch_beast_maul": {
+      "clip": "moonwatch_beast_maul",
+      "row": 3,
+      "kind": "strength",
+      "contact": 3,
+      "timing_ms": [
+       60,
+       100,
+       60,
+       120,
+       90,
+       70
+      ],
+      "motion": "hold",
+      "effect": "slash_arc",
+      "cue": "target",
+      "size": 1.15,
+      "weight": "heavy",
+      "tint": "#EB8788"
+     },
+     "moonwatch_beast_pounce": {
+      "clip": "moonwatch_beast_pounce",
+      "row": 4,
+      "kind": "strength",
+      "contact": 3,
+      "timing_ms": [
+       80,
+       140,
+       100,
+       120,
+       160,
+       100
+      ],
+      "motion": "hold",
+      "effect": "thrust_streak",
+      "cue": "bridge",
+      "size": 0.95,
+      "weight": "heavy",
+      "tint": "#D2D2C6"
+     }
+    }
    }
   },
   "canto1:tide_eye": {
@@ -319,7 +754,32 @@
       8
      ]
     },
-    "normal": "enemies/tide_eye_combat_normal.png"
+    "normal": "enemies/tide_eye_combat_normal.png",
+    "action_atlas": "enemies/actions/tide_eye.png",
+    "action_normal": "enemies/actions/tide_eye_normal.png",
+    "action_frames": 6,
+    "skills": {
+     "tide_eye_bite": {
+      "clip": "tide_eye_bite",
+      "row": 0,
+      "kind": "strength",
+      "contact": 3,
+      "timing_ms": [
+       100,
+       120,
+       100,
+       130,
+       100,
+       150
+      ],
+      "motion": "jab",
+      "effect": "slash_arc",
+      "cue": "target",
+      "size": 0.68,
+      "weight": "light",
+      "tint": "#8FC7C4"
+     }
+    }
    },
    "emission": "#8FC7C4"
   },
@@ -355,7 +815,52 @@
       8
      ]
     },
-    "normal": "enemies/maddened_merfolk_combat_normal.png"
+    "normal": "enemies/maddened_merfolk_combat_normal.png",
+    "action_atlas": "enemies/actions/maddened_merfolk.png",
+    "action_normal": "enemies/actions/maddened_merfolk_normal.png",
+    "action_frames": 6,
+    "skills": {
+     "maddened_merfolk_lunge": {
+      "clip": "maddened_merfolk_lunge",
+      "row": 0,
+      "kind": "dexterity",
+      "contact": 3,
+      "timing_ms": [
+       100,
+       120,
+       100,
+       130,
+       100,
+       150
+      ],
+      "motion": "leap",
+      "effect": "thrust_streak",
+      "cue": "target",
+      "size": 0.68,
+      "weight": "light",
+      "tint": "#8FC7C4"
+     },
+     "maddened_merfolk_rake": {
+      "clip": "maddened_merfolk_rake",
+      "row": 1,
+      "kind": "strength",
+      "contact": 3,
+      "timing_ms": [
+       100,
+       120,
+       100,
+       130,
+       100,
+       150
+      ],
+      "motion": "step",
+      "effect": "slash_arc",
+      "cue": "target",
+      "size": 0.68,
+      "weight": "light",
+      "tint": "#9A6FB5"
+     }
+    }
    }
   },
   "canto1:shellback": {
@@ -390,7 +895,51 @@
       8
      ]
     },
-    "normal": "enemies/shellback_combat_normal.png"
+    "normal": "enemies/shellback_combat_normal.png",
+    "action_atlas": "enemies/actions/shellback.png",
+    "action_normal": "enemies/actions/shellback_normal.png",
+    "action_frames": 6,
+    "skills": {
+     "shellback_crush": {
+      "clip": "shellback_crush",
+      "row": 0,
+      "kind": "strength",
+      "contact": 3,
+      "timing_ms": [
+       100,
+       120,
+       100,
+       130,
+       100,
+       150
+      ],
+      "motion": "bash",
+      "effect": "impact_sparks",
+      "cue": "target",
+      "size": 0.68,
+      "weight": "light"
+     },
+     "shellback_withdraw": {
+      "clip": "shellback_withdraw",
+      "row": 1,
+      "kind": "heal",
+      "contact": 3,
+      "timing_ms": [
+       100,
+       120,
+       100,
+       130,
+       100,
+       150
+      ],
+      "motion": "hold",
+      "effect": "silver_seams",
+      "cue": "caster",
+      "size": 0.68,
+      "weight": "light",
+      "tint": "#8FC7C4"
+     }
+    }
    }
   },
   "canto1:tide_caller": {
@@ -425,7 +974,51 @@
       8
      ]
     },
-    "normal": "enemies/tide_caller_combat_normal.png"
+    "normal": "enemies/tide_caller_combat_normal.png",
+    "action_atlas": "enemies/actions/tide_caller.png",
+    "action_normal": "enemies/actions/tide_caller_normal.png",
+    "action_frames": 6,
+    "skills": {
+     "tide_caller_conch": {
+      "clip": "tide_caller_conch",
+      "row": 0,
+      "kind": "effect",
+      "contact": 3,
+      "timing_ms": [
+       100,
+       120,
+       100,
+       130,
+       100,
+       150
+      ],
+      "motion": "hold",
+      "effect": "reveal_rings",
+      "cue": "travel",
+      "size": 0.68,
+      "weight": "light",
+      "tint": "#8FC7C4"
+     },
+     "tide_caller_lash": {
+      "clip": "tide_caller_lash",
+      "row": 1,
+      "kind": "strength",
+      "contact": 3,
+      "timing_ms": [
+       100,
+       120,
+       100,
+       130,
+       100,
+       150
+      ],
+      "motion": "jab",
+      "effect": "slash_arc",
+      "cue": "target",
+      "size": 0.68,
+      "weight": "light"
+     }
+    }
    }
   },
   "canto1:dust_drowned_miner": {
@@ -460,7 +1053,51 @@
       8
      ]
     },
-    "normal": "enemies/dust_drowned_miner_combat_normal.png"
+    "normal": "enemies/dust_drowned_miner_combat_normal.png",
+    "action_atlas": "enemies/actions/dust_drowned_miner.png",
+    "action_normal": "enemies/actions/dust_drowned_miner_normal.png",
+    "action_frames": 6,
+    "skills": {
+     "dust_drowned_miner_pick": {
+      "clip": "dust_drowned_miner_pick",
+      "row": 0,
+      "kind": "strength",
+      "contact": 3,
+      "timing_ms": [
+       100,
+       120,
+       100,
+       130,
+       100,
+       150
+      ],
+      "motion": "step",
+      "effect": "stone_shards",
+      "cue": "target",
+      "size": 0.68,
+      "weight": "light"
+     },
+     "dust_drowned_miner_murmur": {
+      "clip": "dust_drowned_miner_murmur",
+      "row": 1,
+      "kind": "effect",
+      "contact": 3,
+      "timing_ms": [
+       100,
+       120,
+       100,
+       130,
+       100,
+       150
+      ],
+      "motion": "hold",
+      "effect": "dust_grains",
+      "cue": "travel",
+      "size": 0.68,
+      "weight": "light",
+      "tint": "#6F7FB8"
+     }
+    }
    }
   },
   "canto1:tide_eye_matriarch": {
@@ -513,7 +1150,133 @@
       19
      ]
     },
-    "normal": "enemies/tide_eye_matriarch_combat_normal.png"
+    "normal": "enemies/tide_eye_matriarch_combat_normal.png",
+    "action_atlas": "enemies/actions/tide_eye_matriarch.png",
+    "action_normal": "enemies/actions/tide_eye_matriarch_normal.png",
+    "action_frames": 6,
+    "skills": {
+     "tide_eye_matriarch_bite": {
+      "clip": "tide_eye_matriarch_bite",
+      "row": 0,
+      "kind": "strength",
+      "contact": 3,
+      "timing_ms": [
+       60,
+       100,
+       80,
+       100,
+       80,
+       80
+      ],
+      "motion": "hold",
+      "effect": "slash_arc",
+      "cue": "target",
+      "size": 0.65,
+      "weight": "light",
+      "phase_two_row": 6,
+      "tint": "#E89A87"
+     },
+     "tide_eye_matriarch_brood_call": {
+      "clip": "tide_eye_matriarch_brood_call",
+      "row": 1,
+      "kind": "effect",
+      "contact": 3,
+      "timing_ms": [
+       100,
+       180,
+       220,
+       200,
+       200,
+       200
+      ],
+      "motion": "hold",
+      "effect": "dust_dissolve",
+      "cue": "ground",
+      "size": 0.85,
+      "weight": "light",
+      "tint": "#7CCECF"
+     },
+     "tide_eye_matriarch_high_tide": {
+      "clip": "tide_eye_matriarch_high_tide",
+      "row": 2,
+      "kind": "effect",
+      "contact": 3,
+      "timing_ms": [
+       100,
+       160,
+       180,
+       180,
+       160,
+       120
+      ],
+      "motion": "hold",
+      "effect": "rally_arcs",
+      "cue": "pull",
+      "size": 1.2,
+      "weight": "heavy",
+      "tint": "#8FCCD2"
+     },
+     "tide_eye_matriarch_wake_eyes": {
+      "clip": "phase_change",
+      "row": 3,
+      "kind": "effect",
+      "contact": 3,
+      "timing_ms": [
+       200,
+       300,
+       350,
+       300,
+       300,
+       350
+      ],
+      "motion": "hold",
+      "effect": "dust_grains",
+      "cue": "caster",
+      "size": 1.15,
+      "weight": "phase",
+      "tint": "#B2FFF0"
+     },
+     "tide_eye_matriarch_gaze": {
+      "clip": "tide_eye_matriarch_gaze",
+      "row": 4,
+      "kind": "effect",
+      "contact": 3,
+      "timing_ms": [
+       150,
+       180,
+       200,
+       170,
+       180,
+       120
+      ],
+      "motion": "hold",
+      "effect": "thrust_streak",
+      "cue": "bridge",
+      "size": 0.95,
+      "weight": "heavy",
+      "tint": "#BBEFE7"
+     },
+     "tide_eye_matriarch_spring_tide": {
+      "clip": "tide_eye_matriarch_spring_tide",
+      "row": 5,
+      "kind": "effect",
+      "contact": 3,
+      "timing_ms": [
+       80,
+       100,
+       120,
+       160,
+       140,
+       100
+      ],
+      "motion": "hold",
+      "effect": "rally_arcs",
+      "cue": "pull",
+      "size": 1.45,
+      "weight": "heavy",
+      "tint": "#C6E6E2"
+     }
+    }
    },
    "emission": "#8FC7C4"
   },
@@ -567,7 +1330,116 @@
       19
      ]
     },
-    "normal": "enemies/tidewarden_combat_normal.png"
+    "normal": "enemies/tidewarden_combat_normal.png",
+    "action_atlas": "enemies/actions/tidewarden.png",
+    "action_normal": "enemies/actions/tidewarden_normal.png",
+    "action_frames": 6,
+    "skills": {
+     "tidewarden_still": {
+      "clip": "tidewarden_still",
+      "row": 0,
+      "kind": "effect",
+      "contact": 3,
+      "timing_ms": [
+       100,
+       150,
+       200,
+       150,
+       200,
+       100
+      ],
+      "motion": "hold",
+      "effect": "dust_grains",
+      "cue": "caster",
+      "size": 0.55,
+      "weight": "light",
+      "phase_two_row": 5,
+      "tint": "#913C3D"
+     },
+     "tidewarden_undertow": {
+      "clip": "tidewarden_undertow",
+      "row": 1,
+      "kind": "strength",
+      "contact": 3,
+      "timing_ms": [
+       100,
+       140,
+       160,
+       150,
+       150,
+       100
+      ],
+      "motion": "hold",
+      "effect": "rally_arcs",
+      "cue": "bridge",
+      "size": 1.3,
+      "weight": "heavy",
+      "phase_two_row": 6,
+      "tint": "#DCA08A"
+     },
+     "tidewarden_crush": {
+      "clip": "tidewarden_crush",
+      "row": 2,
+      "kind": "strength",
+      "contact": 3,
+      "timing_ms": [
+       100,
+       200,
+       250,
+       160,
+       160,
+       230
+      ],
+      "motion": "hold",
+      "effect": "stone_shards",
+      "cue": "target",
+      "size": 1.2,
+      "weight": "heavy",
+      "phase_two_row": 7,
+      "tint": "#F16C61"
+     },
+     "tidewarden_murmur": {
+      "clip": "tidewarden_murmur",
+      "row": 3,
+      "kind": "effect",
+      "contact": 3,
+      "timing_ms": [
+       150,
+       200,
+       200,
+       250,
+       200,
+       200
+      ],
+      "motion": "hold",
+      "effect": "smoke_step",
+      "cue": "travel",
+      "size": 1.1,
+      "weight": "heavy",
+      "phase_two_row": 8,
+      "tint": "#AF505A"
+     },
+     "tidewarden_shudder": {
+      "clip": "phase_change",
+      "row": 4,
+      "kind": "effect",
+      "contact": 3,
+      "timing_ms": [
+       200,
+       250,
+       350,
+       300,
+       350,
+       350
+      ],
+      "motion": "hold",
+      "effect": "stone_shards",
+      "cue": "caster",
+      "size": 1.35,
+      "weight": "phase",
+      "tint": "#ED8074"
+     }
+    }
    },
    "emission": "#5E8F8C"
   }

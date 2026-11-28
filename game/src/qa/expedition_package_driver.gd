@@ -154,6 +154,7 @@ func _canto_boss(boss: String, world_review: bool) -> void:
 	var queue := arena.get_node("Queue") as PresentationQueue
 	var feedback := arena.get_node("Feedback") as CombatFeedback
 	feedback.set_closeups_enabled(false)
+	var phase := PlaceholderArt.enemy_action(tell)
 	actor.animation_changed.connect(func() -> void:
 		if actor.animation == &"phase_change":
 			_phase_frames[actor.frame] = true
@@ -161,7 +162,7 @@ func _canto_boss(boss: String, world_review: bool) -> void:
 	actor.frame_changed.connect(func() -> void:
 		if actor.animation == &"phase_change":
 			_phase_frames[actor.frame] = true
-			if actor.frame == 2:
+			if actor.frame == int(phase["contact"]):
 				_capture.call_deferred("phase"))
 	for turn in range(90):
 		if _view().get("type") != "combat":
@@ -171,8 +172,8 @@ func _canto_boss(boss: String, world_review: bool) -> void:
 		if not _controller.get("last_events").any(func(event: Dictionary) -> bool:
 			return event.get("type") == "action_resolved" and event.get("skill_id") == tell and event.get("actor_id") == actor_id):
 			continue
-		if _phase_frames.size() != 4 or actor.animation != &"idle_phase_2":
-			_fail("Phase tell arrived, but its four frames and phase-two idle did not play: " + str(_phase_frames))
+		if _phase_frames.size() != 6 or actor.animation != &"idle_phase_2":
+			_fail("Phase tell arrived, but its six keys and phase-two idle did not play: " + str(_phase_frames))
 			return
 		print("CANTO BOSS PASS ", boss, " map=1.25x arena=", stage, " combat=2x phase_frames=", _phase_frames.size())
 		get_tree().quit()
