@@ -93,9 +93,13 @@ static func display(id: String) -> String:
 
 
 static func _content_name(id: String) -> String:
+	if ":" in id:
+		var exact := TranslationServer.translate(id)
+		if exact != id:
+			return exact
 	var bare := id.trim_prefix("canto1:")
 	if bare != id:
-		for key: String in [id, "canto1:item." + bare + ".name", "canto1:enemy." + bare + ".name"]:
+		for key: String in ["canto1:item." + bare + ".name", "canto1:enemy." + bare + ".name"]:
 			var translated := TranslationServer.translate(key)
 			if translated != key:
 				return translated

@@ -1,0 +1,24 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/exploration/canto_campaign.gd" id="1"]
+
+[ext_resource type="FontVariation" path="res://assets/fonts/body_12.tres" id="2_font"]
+
+[node name="CantoWorldReview" type="Node2D"]
+texture_filter = 1
+script = ExtResource("1")
+
+[node name="Avatar" type="AnimatedSprite2D" parent="."]
+z_index = 2
+
+[node name="Camera2D" type="Camera2D" parent="."]
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Caption" type="Label" parent="HUD"]
+offset_left = 12.0
+offset_top = 8.0
+theme_override_colors/font_outline_color = Color(0.024, 0.027, 0.027, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 12

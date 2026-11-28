@@ -123,7 +123,7 @@ final class ExpeditionSessions {
     }
 
     private static String instanceId(long account, String legacyId) {
-        return legacyId.startsWith("account:") ? legacyId : "account:" + account + ":" + legacyId;
+        return FallenGear.inventoryId(account, legacyId);
     }
 
     /** The classes that embarked on {@code session}, in party order; empty for an unknown session. */
@@ -142,6 +142,18 @@ final class ExpeditionSessions {
     }
 
     synchronized Map<String, Object> reply(Object payload) {
+        return reply(payload, false);
+    }
+
+    synchronized FallenGear.Origin recoveryOrigin(String session) {
+        Run run = sessions.get(session);
+        if (run == null || !run.recoveryEnabled) return null;
+        var items = FallenGear.unclaimed(run.snapshot);
+        if (items.isEmpty()) return null;
+        return FallenGear.origin(run, (String) run.commands.getFirst().get("scenario_id"), items);
+    }
+
+    synchronized Map<String, Object> reply(Object payload, boolean enableRecoveryForNewRuns) {
         String id = requestId(payload);
         if (!wire.validRequest(payload)) return error(id, "invalid_message", false);
         var request = (Map<?, ?>) payload;
@@ -181,7 +193,7 @@ final class ExpeditionSessions {
             Object ids = command.get("party_ids");
             String scenario = (String) command.get("scenario_id");
             boolean isCanto = !"expedition".equals(scenario);
-            if (run != null || isCanto && (canto == null || !CantoExpeditions.ROUTES.contains(scenario))
+            if (run != null || isCanto && (canto == null || !canto.soloRoutes().contains(scenario))
                     || (roles == null) == (ids == null)) {
                 return error(id, "invalid_command", false);
             }
@@ -220,6 +232,7 @@ final class ExpeditionSessions {
             int seed = seeds.getAsInt();
             var route = isCanto ? canto.route(scenario, tier.id(), seed) : null;
             run = start(session, (List<?>) roles, embarked, seed, pinned, tier, rules, route);
+            run.recoveryEnabled = enableRecoveryForNewRuns && embarked != null;
             var opening = new ArrayList<Map<String, Object>>();
             opening.add(Map.of("type", "run_started", "room_id", run.layout.entry()));
             // A frightened member still embarks on a tier they fear, and says so (#235).
@@ -244,7 +257,8 @@ final class ExpeditionSessions {
         if (accepted.snapshot().settlement() != null) {
             try {
                 settlement.settle(session, accepted.snapshot().settlement(),
-                        run.embarked == null ? null : accepted.snapshot().minds(), run.tier.xp());
+                        run.embarked == null ? null : accepted.snapshot().minds(), run.tier.xp(),
+                        run.recoveryEnabled ? FallenGear.deferredIds(accepted.snapshot()) : Set.of());
             } catch (IOException unavailable) {
                 return error(id, "temporarily_unavailable", true);
             }
@@ -262,11 +276,11 @@ final class ExpeditionSessions {
     WorldModifier cooperativeModifier() throws IOException { return modifier.load(); }
 
     /** Prepares a detached company for a party that has checked both company locks. */
-    synchronized Run prepareCoop(String session, List<String> selected, String scenario, String difficulty, int seed, WorldModifier pinned)
+    synchronized Run prepareCoop(String session, List<String> selected, String scenario, String difficulty, int seed, WorldModifier pinned, CantoExpeditions cooperativeCanto)
             throws IOException, LocalSettlement.Refused {
         boolean isCanto = !"expedition".equals(scenario);
         if (selected.size() != CoopPartyRules.MEMBERS_PER_ACCOUNT || hasActiveRun()
-                || isCanto && (canto == null || !CantoExpeditions.ROUTES.contains(scenario))) {
+                || isCanto && (cooperativeCanto == null || !CantoExpeditions.ROUTES.contains(scenario))) {
             throw new LocalSettlement.Refused("invalid_party");
         }
         var tier = content.tier(difficulty);
@@ -276,13 +290,15 @@ final class ExpeditionSessions {
                 throw new LocalSettlement.Refused(tier.refusal(member.level()));
             }
         }
-        var rules = isCanto ? new RankedSessions(canto.ranked(), wire, seeds, ignored -> {}) : ranked;
-        var route = isCanto ? canto.route(scenario, tier.id(), seed) : null;
+        var rules = isCanto ? new RankedSessions(cooperativeCanto.ranked(), wire, seeds, ignored -> {}) : ranked;
+        var route = isCanto ? cooperativeCanto.route(scenario, tier.id(), seed) : null;
         return start(session, roster.stream().map(LocalSettlement.Character::role).toList(), roster, seed, pinned, tier, rules, route);
     }
 
-    static Map<String, Object> cooperativeEffect(String session, Run run, Map<String, Object> receipt) {
+    static Map<String, Object> cooperativeEffect(String session, Run run, Map<String, Object> receipt, Set<String> deferred) {
         var roster = run.embarked.stream().map(member -> member.with(run.snapshot.minds().get(member.id()), member.restingUntil()).stored()).toList();
+        if (!deferred.isEmpty()) return Map.of("session", session, "receipt", receipt, "roster", roster, "experience", run.tier.xp(),
+                "deferred_gear_ids", deferred.stream().sorted().toList());
         return Map.of("session", session, "receipt", receipt, "roster", roster, "experience", run.tier.xp());
     }
 
@@ -323,7 +339,7 @@ final class ExpeditionSessions {
             roster.add(Map.copyOf(member));
         }
         view.put("roster", List.copyOf(roster));
-        if (canto != null) view.put("routes", CantoExpeditions.ROUTES);
+        if (canto != null) view.put("routes", canto.soloRoutes());
         view.put("tiers", ExpeditionContent.TIERS.stream().map(tier ->
                 Map.<String, Object>of("id", tier, "xp", (long) content.tier(tier).xp())).toList());
         try {
@@ -611,6 +627,22 @@ final class ExpeditionSessions {
         return response;
     }
 
+    synchronized Map<String, Object> presentation(String session, long revision, String skill, String target) {
+        Run run = sessions.get(session);
+        if (run == null || run.revision != revision) return Map.of();
+        var snapshot = run.snapshot;
+        var fight = snapshot.fight();
+        var moonwatch = defeatedMoonwatch();
+        var data = fight == null ? ExpeditionPresentation.exploration(snapshot, moonwatch)
+                : ExpeditionPresentation.combat(run.rules, fight.engine(), fight.state(), ExpeditionPresentation.company(snapshot),
+                        snapshot.minds(), true, projection(run, snapshot).frame() == StressMind.Frame.NORMAL, skill, target);
+        return Map.of("version", 1, "expedition", session, "revision", revision, "metadata", data);
+    }
+
+    synchronized boolean defeatedMoonwatch() {
+        return sessions.values().stream().anyMatch(run -> ExpeditionPresentation.defeatedMoonwatch(run.events));
+    }
+
     Map<String, Object> view(Run run, Snapshot snapshot) {
         var state = snapshot.exploration();
         var fight = snapshot.fight();
@@ -626,7 +658,7 @@ final class ExpeditionSessions {
         }
         if (state.ending() != null) return Map.of("type", "complete", "outcome", outcome(state.ending()),
                 "ending", token(state.ending()), "reward", token(state.ending().reward()), "pack", packView(state.pack()),
-                "settlement", snapshot.settlement());
+                "settlement", run.recoveryEnabled ? FallenGear.deferredReceipt(snapshot.settlement(), FallenGear.deferredIds(snapshot)) : snapshot.settlement());
         var room = run.layout.rooms().get(state.roomId());
         long living = state.party().stream().filter(member -> !member.dead()).count();
         var fallen = run.engine.availableActions(state).contains("desperate_retreat")
@@ -639,6 +671,9 @@ final class ExpeditionSessions {
                         "max_hp", member.maxHp(), "stress", member.stress())).toList(), "pack", packView(state.pack()),
                 "hunger", Map.of("rooms_until_meal", 6 - state.transitions() % 6, "rations_required", (living + 1) / 2),
                 "map", knownMap(run.layout, state), "fallen_gear", fallen.stream().map(item -> gearView(item.gear(), item.memberId())).toList()));
+        if (run.route != null && run.route.version() == 4 && room.template().startsWith("canto1:")) {
+            expedition.put("room_seed", CantoDungeon.roomSeed(state.seed(), room.id()));
+        }
         String encounter = run.engine.encounterId(state);
         // #288: the room's visible foe is the lead type of the encounter pool, so the client can show its art.
         if (encounter != null) expedition.put("foe_type_id", (run.route == null
@@ -748,6 +783,7 @@ final class ExpeditionSessions {
         final List<Map<String, Object>> events = new ArrayList<>();
         Snapshot snapshot;
         long revision;
+        boolean recoveryEnabled;
 
         Run(Exploration engine, DungeonGenerator.Layout layout, WorldModifier modifier,
             RankedSessions.PreparedParty party, List<LocalSettlement.Character> embarked, ExpeditionContent.Tier tier,
@@ -770,6 +806,15 @@ final class ExpeditionSessions {
                     "state_hash", digest(state.hash() + "\n" + ContentJson.write(modifier.snapshot())
                             + "\n" + party.units() + "\n" + party.features() + "\n" + new TreeMap<>(party.minds())
                             + "\n" + new TreeMap<>(snapshot.minds()) + "\n" + ContentJson.write(snapshot.settlement()))));
+            if (route != null && route.version() > 1) trace.put("layout_version", route.version());
+            if (route != null && route.version() >= 3) {
+                var chunks = new TreeMap<String, Object>();
+                var exits = route.layout().exitsByRoom();
+                route.layout().rooms().forEach((id, room) -> chunks.put(id, List.of(room.cell().x(), room.cell().y(),
+                        room.kind().name(), room.template(), exits.get(id))));
+                if (route.version() == 4) chunks.put("tile_seed", state.seed());
+                trace.put("layout_hash", digest(ContentJson.write(chunks)));
+            }
             // Rest timing is a Sanctuary concern. The replay needs each member's identity and carried mind.
             if (embarked != null) trace.put("embarked", embarked.stream().map(member -> member.with(member.mind(), 0)
                     .stored()).toList());
@@ -783,6 +828,21 @@ final class ExpeditionSessions {
                 || !(expected.get("seed") instanceof Long seed) || seed.intValue() != seed) {
             throw new IllegalArgumentException("Invalid expedition replay input");
         }
+        int version = expected.get("layout_version") instanceof Long value ? Math.toIntExact(value) : 1;
+        if (!matchesReplay(root, expected, commands, seed, version)) {
+            boolean oldCanto = !expected.containsKey("layout_version") && commands.getFirst() instanceof Map<?, ?> start
+                    && String.valueOf(start.get("scenario_id")).startsWith("canto1:");
+            // The first v2 preview predated layout_version. Its checksum still
+            // validates after replay with that specific grammar.
+            if (!oldCanto || !matchesReplay(root, expected, commands, seed, 2)) {
+                throw new IllegalArgumentException("Expedition replay trace or state hash mismatch");
+            }
+        }
+        System.out.println("EXPEDITION REPLAY MATCH " + expected.get("ending") + " " + expected.get("state_hash"));
+    }
+
+    private static boolean matchesReplay(Path root, Map<?, ?> expected, List<?> commands, Long seed, int version)
+            throws IOException {
         WorldModifier modifier = WorldModifier.parse(expected.get("modifier"));
         var wire = new WireContract(root.resolve("contracts/v2/schema.json"));
         var content = RankedEncounterContent.load(root);
@@ -790,21 +850,22 @@ final class ExpeditionSessions {
         var results = new ArrayList<Map<String, Object>>();
         var sessions = new ExpeditionSessions(ExpeditionContent.load(root, content), ranked, wire,
                 () -> modifier, seed::intValue, results::add, expected.get("embarked") instanceof List<?> embarked
-                        ? LocalSettlement.replaying(embarked) : new LocalSettlement(null), CantoExpeditions.load(root));
+                        ? LocalSettlement.replaying(embarked) : new LocalSettlement(null),
+                CantoExpeditions.load(root, version));
         int revision = 0;
         for (Object command : commands) {
             var response = sessions.reply(Map.of("type", "command_request", "session_id", "replay", "versions", VERSIONS,
                     "request_id", "r-" + revision, "idempotency_key", "c-" + revision,
                     "expected_revision", revision, "command", command));
             if (!"command_result".equals(response.get("type")) || !wire.validResponse(response)) {
-                throw new IllegalArgumentException("Expedition replay command rejected at " + revision);
+                return false;
             }
             revision++;
         }
-        if (results.size() != 1 || !ContentJson.write(expected).equals(ContentJson.write(results.getFirst()))) {
-            throw new IllegalArgumentException("Expedition replay trace or state hash mismatch");
-        }
-        System.out.println("EXPEDITION REPLAY MATCH " + expected.get("ending") + " " + expected.get("state_hash"));
+        if (results.size() != 1) return false;
+        var actual = new HashMap<>(results.getFirst());
+        if (!expected.containsKey("layout_version") && version == 2) actual.remove("layout_version");
+        return ContentJson.write(expected).equals(ContentJson.write(actual));
     }
 
     private static String digest(String projection) {

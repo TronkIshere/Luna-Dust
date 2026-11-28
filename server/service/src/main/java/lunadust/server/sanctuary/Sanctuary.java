@@ -30,7 +30,7 @@ public class Sanctuary {
     /** Extra pixels for request jitter, earned over one poll interval so a burst of moves cannot add it up. */
     static final int SLACK = 24;
     static final double POLL_SECONDS = 0.2;
-    static final int TIMEOUT_SECONDS = 15;
+    public static final int TIMEOUT_SECONDS = 15;
     private static final String PRESENT = "seen_at > now() - make_interval(secs => " + TIMEOUT_SECONDS + ")";
     private static final String LIVE = "seen_at > clock_timestamp() - make_interval(secs => " + TIMEOUT_SECONDS + ")";
 
@@ -62,6 +62,11 @@ public class Sanctuary {
     }
 
     public record TradePresence(long senderVisit, long recipientVisit) {}
+
+    public Optional<Long> currentVisit(long account) {
+        return jdbc.sql("SELECT trade_visit FROM sanctuary_presence WHERE account_id = ? AND " + LIVE)
+                .param(account).query(Long.class).optional();
+    }
 
     /** Trade callers hold a transaction. A visit stays valid only while its presence is continuous. */
     public Optional<TradePresence> lockTradePresence(long sender, long recipient) {

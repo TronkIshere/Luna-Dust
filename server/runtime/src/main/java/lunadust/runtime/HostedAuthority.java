@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.IntSupplier;
 import lunadust.wire.WireContract;
 
@@ -14,21 +15,27 @@ import lunadust.wire.WireContract;
 public final class HostedAuthority {
 
     /** Content and contract loaded once and shared by every player's authority. */
-    public record Content(ExpeditionContent expedition, RankedEncounterContent ranked, WireContract wire, Path modifier) {
+    public record Content(ExpeditionContent expedition, RankedEncounterContent ranked, WireContract wire, Path modifier, CantoExpeditions cooperativeCanto) {
+        public List<String> cooperativeRoutes() {
+            return cooperativeCanto == null ? List.of("expedition") : CantoExpeditions.ROUTES;
+        }
+
         public static Content load(Path root) throws IOException {
             RankedEncounterContent ranked = RankedEncounterContent.load(root);
             return new Content(ExpeditionContent.load(root, ranked), ranked,
-                    new WireContract(root.resolve("contracts/v2/schema.json")), root.resolve("content/v1/modifier.json"));  // repository layout, as the service ships it
+                    new WireContract(root.resolve("contracts/v2/schema.json")), root.resolve("content/v1/modifier.json"), CantoExpeditions.load(root, 4));  // repository layout, as the service ships it
         }
     }
 
     private final ExpeditionSessions sessions;
     private final LocalSettlement settlement;
     private final IntSupplier seeds;
+    private CantoExpeditions cooperativeCanto;
     private WorldModifier worldModifier;  // the World Director activation for this reply; null = the pack's modifier file
 
     public HostedAuthority(Content content, IntSupplier seeds) {
         this.seeds = seeds;
+        cooperativeCanto = content.cooperativeCanto();
         RankedSessions ranked = new RankedSessions(content.ranked(), content.wire(), seeds, trace -> { });
         settlement = new LocalSettlement(null);
         sessions = new ExpeditionSessions(content.expedition(), ranked, content.wire(),
@@ -40,7 +47,13 @@ public final class HostedAuthority {
         return sessions.hasActiveRun();
     }
 
+    CantoExpeditions cooperativeCanto() { return cooperativeCanto; }
+
     ExpeditionSessions cooperativeSessions() { return sessions; }
+
+    public Map<String, Object> presentation(String id, long revision, String skill, String target) {
+        return sessions.presentation(id, revision, skill, target);
+    }
 
     public record TradeCompany(TradeInventory inventory, long dust, int packSlots, boolean inExpedition) {}
 
@@ -53,6 +66,17 @@ public final class HostedAuthority {
         settlement.restoreTrade(inventory, dustDelta);
     }
 
+    public void restoreRecoveredGear(long account, Map<?, ?> effect) {
+        var inventory = tradeCompany(account).inventory();
+        var gear = new java.util.TreeMap<>(inventory.gear());
+        var recovered = new TradeInventory.Item((String) effect.get("template"),
+                lunadust.rules.ExpeditionConsequences.GearKind.valueOf((String) effect.get("kind")), null, false);
+        if (gear.putIfAbsent((String) effect.get("id"), recovered) != null) {
+            throw new IllegalStateException("A recovery effect cannot duplicate a gear instance");
+        }
+        restoreTrade(new TradeInventory(gear, inventory.supplies(), inventory.issuedRoster(), inventory.observedSettlements()), 0);
+    }
+
     @SuppressWarnings("unchecked")
     public void restoreCoop(Map<?, ?> effect) {
         if (sessions.hasActiveRun()) throw new IllegalStateException("Co-op settlement cannot change a running solo expedition");
@@ -62,8 +86,10 @@ public final class HostedAuthority {
             minds.put(member.id(), member.mind());
         }
         try {
+            var deferred = effect.get("deferred_gear_ids") instanceof List<?> ids
+                    ? ids.stream().map(String.class::cast).collect(java.util.stream.Collectors.toUnmodifiableSet()) : Set.<String>of();
             settlement.settle((String) effect.get("session"), (Map<String, Object>) effect.get("receipt"), minds,
-                    Math.toIntExact(((Number) effect.get("experience")).longValue()));
+                    Math.toIntExact(((Number) effect.get("experience")).longValue()), deferred);
         } catch (IOException failed) {
             throw new IllegalStateException("Co-op settlement replay failed", failed);
         }
@@ -71,6 +97,7 @@ public final class HostedAuthority {
 
     /** Moves the company to another content version between expeditions. Fails while an expedition is active. */
     public void use(Content next) {
+        cooperativeCanto = next.cooperativeCanto();
         sessions.use(next.expedition(), new RankedSessions(next.ranked(), next.wire(), seeds, trace -> { }));
     }
 
@@ -89,9 +116,15 @@ public final class HostedAuthority {
      * file) as the modifier an Embark in this request pins (#111). A running expedition keeps the one it pinned.
      */
     public Map<String, Object> reply(Object request, Object worldModifier) {
-        this.worldModifier = worldModifier == null ? null : WorldModifier.parse(worldModifier);
-        return sessions.reply(request);
+        return reply(request, worldModifier, false);
     }
+
+    public Map<String, Object> reply(Object request, Object worldModifier, boolean enableRecoveryForNewRuns) {
+        this.worldModifier = worldModifier == null ? null : WorldModifier.parse(worldModifier);
+        return sessions.reply(request, enableRecoveryForNewRuns);
+    }
+
+    public FallenGear.Origin recoveryOrigin(String session) { return sessions.recoveryOrigin(session); }
 
     /** Validates a world-modifier-v1 definition (ADR-12 shape and 1-100 range); returns its canonical snapshot. */
     public static Map<String, Object> worldModifier(Object definition) {

@@ -160,22 +160,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `docs/99-p6-dec-21`)
-- **PR:** —
+- **Status:** IN REVIEW
+- **Started:** 2026-11-28
+- **Branch:** `docs/99-p7-dec-21`
+- **PR:** [#369](https://github.com/TronkIshere/Luna-Dust/pull/369)
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/4 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #7 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #7 are open. Do not create a branch.
+- **Work completed:** Recorded the owner's OQ-21 decision after comparing Axie sources with Phase 9 approvals and evidence. Updated gameplay and account entitlement boundaries for free mainline Cantos and future player-traded gear.
+- **Files changed:** Business model research note, decision index and record, architecture entitlements, game vision and this issue context.
+- **Tests run and results:** Offline issue-context validation, documentation link check and diff whitespace check passed.
+- **AC status:** Four criteria have documentary evidence in the OQ-21 record and rationale. Review pending.
+- **Final interfaces and contracts:** All mainline Cantos use normal account access and progression. No purchase or wallet gate is introduced.
+- **Known limitations / remaining work:** No player or revenue evidence for Luna-Dust yet. Real-value market and token details remain behind G3/G4.
+- **Blockers:** #7 accepted. Owner decision recorded. PR review pending.
+- **Decisions made during execution:** Free mainline Cantos, future marketplace and external token revenue direction, and eligibility for balanced player-traded gear after separate gates.
+- **Downstream implications:** #123 needs the recorded OQ-21 decision for storefront preparation. Existing G3/G4 token and mainnet gates remain in effect.
+- **Next exact action:** Review PR #369 and its evidence, then merge the decision and notify #123.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0007.md; the documents in §C
 
 ### Upstream change notices
@@ -186,4 +186,5 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-28 | Prepared the OQ-21 decision proposal and checked documentation links. |
+| 2026-11-28 | Recorded the owner decision after checking the Phase 9 direction and outstanding gates. |

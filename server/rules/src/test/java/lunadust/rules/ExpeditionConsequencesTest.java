@@ -68,6 +68,11 @@ public final class ExpeditionConsequencesTest {
 
         var trapDeath = recordDeath(run, "ren", "trap", "room-4", null);
         require(recoverable(trapDeath, "room-4").isEmpty(), "noncombat death offers no won-fight recovery");
+        require(fallenInRoom(trapDeath, "room-4").stream().map(Fallen::gear).toList().equals(REN.loadout()),
+                "a corpse preserves the exact equipped gear even when there was no battle");
+        require(fallenInRoom(trapDeath, "room-2").isEmpty(), "corpse gear is scoped to its room");
+        require(fallenInRoom(packed.run(), "room-2").stream().map(Fallen::gear).toList().equals(List.of(ROGUE_AMULET)),
+                "a recovered item is no longer on its original corpse");
         var lost = settle(home, packed.run(), FULL_EXTRACTION, List.of(RATION, RELIC), List.of()).receipt();
         require(lost.recoveredGear().isEmpty() && lost.tombstones().stream().anyMatch(item -> item.itemId().equals("ren-blade")),
                 "discarded recovered gear cannot teleport home");

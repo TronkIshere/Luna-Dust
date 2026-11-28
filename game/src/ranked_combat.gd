@@ -8,6 +8,12 @@ const ROLES := {
 }
 ## Expedition difficulty tiers in authority order (#235).
 const TIER_NAMES := {"easy": "ui.tier.easy", "medium": "ui.tier.medium", "hard": "ui.tier.hard", "hell": "ui.tier.hell"}
+## Used by the local Canto review to present authoritative battles without a second combat UI.
+signal campaign_returned(result: Dictionary)
+
+var campaign_contract := ""
+var campaign_room_cue := Callable()
+
 const SCENARIOS := ["watch_post", "sealed_watch"]
 const EXPEDITION_ENDINGS := {
 	"full_extraction": "ui.ending.full_extraction", "partial_extraction": "ui.ending.partial_extraction",
@@ -50,6 +56,7 @@ var _busy := false
 var _coop_id := ""
 var _coop: Dictionary = {}
 var _coop_timer: Label
+var _bounty_assistance: HBoxContainer
 var _coop_until := 0
 var _coop_next_poll := 0
 var _coop_polling := false
@@ -62,6 +69,8 @@ var _expedition_test := false
 var _loop_fixture := ""
 var _hub_revision := 0
 var _hub_view: Dictionary = {}
+var _coop_routes: Array = []
+var _coop_routes_party := ""
 var _embarked: Array = []
 var _playtest_log: PlaytestLog
 var _extraction_prompt: Dictionary = {}
@@ -140,7 +149,7 @@ func _start() -> void:
 	var runtime := get_tree().root.get_node_or_null("LocalRulesRuntime") as LocalRuntime
 	var schema := OS.get_executable_path().get_base_dir().path_join("contracts/v2/schema.json")
 	var wire := WireContract.load_from(schema)
-	var online := _option("--online=")
+	var online := "" if not campaign_contract.is_empty() else _option("--online=")
 	if (runtime == null and online.is_empty()) or wire == null or expedition_mode and (_room == null or _explore == null):
 		_startup_failure("ui.error.no_bundled_rules")
 		return
@@ -151,6 +160,7 @@ func _start() -> void:
 		var endpoint := runtime.expedition_path() if expedition_mode else runtime.command_path("v2")
 		_session = LocalSession.new(runtime.port, endpoint, wire)
 		add_child(_session)
+		_hud.load_local_skill_ranks(OS.get_executable_path().get_base_dir().path_join("content"))
 	if _hud.attach(_queue, true, _arena.show_status_tick) != OK:
 		_startup_failure("ui.error.battle_controls")
 		return
@@ -216,6 +226,9 @@ func _go_to_title() -> void:
 
 
 func _show_setup() -> void:
+	if not _result_view.is_empty() and (not campaign_contract.is_empty()):
+		campaign_returned.emit(_result_view.duplicate(true))
+		return
 	_hide_exploration()
 	if expedition_mode:
 		_room.reset_room()
@@ -339,6 +352,9 @@ func _present_accepted(response: Dictionary, command: Dictionary) -> void:
 	last_events = events
 	if expedition_mode and not command.is_empty():
 		_log_accepted(command, events, next)
+	if next["type"] in ["combat", "exploration"]:
+		var metadata := await _presentation_metadata()
+		next = _decorate_presentation(next, metadata)
 	if _test_requested and not command.is_empty():
 		print("P3 COMBAT ACCEPT ", command["type"], " revision=", _revision)
 	if next["type"] == "combat" and _view.get("type") != "combat":
@@ -374,11 +390,14 @@ func _present_accepted(response: Dictionary, command: Dictionary) -> void:
 		"exploration":
 			if not expedition_mode or not _present_exploration(next):
 				_fail("ui.error.display_room")
+			elif campaign_room_cue.is_valid():
+				await campaign_room_cue.call(next)
 		"complete":
 			if not _coop_id.is_empty():
 				_coop_id = ""
 				_coop = {}
 				_coop_timer.hide()
+				_bounty_assistance.hide()
 			_audio.result(next)
 			_show_result(next)
 		_:
@@ -539,7 +558,8 @@ func _build_menu_button() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel") and not is_instance_valid(_pause):
 		get_viewport().set_input_as_handled()
-		open_pause()
+		if _explore == null or not _explore.close_item_inspect():
+			open_pause()
 
 
 ## combat: Quit is not offered; expedition: Quit is a Desperate Retreat after a warning (GDD §9); free: to title.
@@ -598,23 +618,93 @@ func _set_busy(busy: bool) -> void:
 		_arena.set_targets([])
 
 
+func _presentation_metadata(skill := "", target := "") -> Dictionary:
+	var coop := not _coop_id.is_empty()
+	var id := _coop_id if coop else _session_id
+	var revision := _revision
+	var data: Dictionary = {}
+	if _shared != null:
+		var prefix := "/coop/v1/expeditions/" if coop else "/expeditions/"
+		var route := prefix + id.uri_encode() + "/presentation/v1?revision=" + str(revision)
+		if not skill.is_empty() and not target.is_empty():
+			route += "&skill=" + skill.uri_encode() + "&target=" + target.uri_encode()
+		var response := await _shared.remote.call_api(HTTPClient.METHOD_GET, route)
+		if response.get("status") != 200:
+			return {}
+		data = response.get("response", {})
+	elif _session is LocalSession:
+		var response := await (_session as LocalSession).presentation({"expedition": id, "revision": revision,
+			"skill": skill, "target": target})
+		data = response.get("response", {})
+	if _revision != revision or id != (_coop_id if coop else _session_id):
+		return {}
+	if data.get("version") != 1 or data.get("expedition") != id or data.get("revision") != revision:
+		return {}
+	if coop and data.get("account") != _coop.get("account"):
+		return {}
+	var metadata: Variant = data.get("metadata")
+	return metadata if metadata is Dictionary else {}
+
+
+func _decorate_presentation(view: Dictionary, metadata: Dictionary) -> Dictionary:
+	if metadata.is_empty():
+		return view
+	var displayed := view.duplicate(true)
+	if displayed["type"] == "combat":
+		var fighters: Dictionary = metadata.get("combatants", {})
+		for fighter: Dictionary in displayed["combatants"]:
+			var extra: Dictionary = fighters.get(fighter["id"], {})
+			for field: String in ["portrait_id", "display_name", "affliction"]:
+				if extra.get(field) is String:
+					fighter[field] = extra[field]
+		var ranks: Dictionary = metadata.get("ranks", {})
+		for action: Dictionary in displayed["actions"]:
+			var extra: Dictionary = ranks.get(action["skill_id"], {})
+			if extra.get("actor_ranks") is Array and extra.get("target_ranks") is Array:
+				action["actor_ranks"] = extra["actor_ranks"]
+				action["target_ranks"] = extra["target_ranks"]
+	else:
+		var expedition: Dictionary = displayed["expedition"]
+		expedition["world_flags"] = metadata.get("world_flags", [])
+		var equipment: Dictionary = metadata.get("equipment", {})
+		for member: Dictionary in expedition["party"]:
+			if equipment.get(member["id"]) is Dictionary:
+				member["equipment"] = equipment[member["id"]]
+	return displayed
+
+
 func _preview(query: Dictionary) -> void:
 	if _session == null or _busy:
 		return
+	var skill: String = query.get("skill_id", "")
+	var target: String = query.get("target_id", "")
 	if not _coop_id.is_empty():
-		_hud.show_preview_unavailable(query)
+		var revision := _revision
+		var metadata := await _presentation_metadata(skill, target)
+		if not _busy and revision == _revision:
+			if metadata.has("preview"):
+				_hud.show_preview(metadata["preview"])
+			else:
+				_hud.show_preview_unavailable(query)
 		return
 	var revision := _revision
 	var request := _request("query_request")
 	request["query"] = query
 	var result: Dictionary = await _session.exchange(request)
 	var response: Dictionary = result.get("response", {})
-	if not _busy and revision == _revision:
-		if response.get("request_id") == request["request_id"] and response.get("type") == "preview_result" \
-				and int(response["revision"]) == revision:
-			_hud.show_preview(response["preview"])
-		else:
-			_hud.show_preview_unavailable(query)
+	if response.get("request_id") == request["request_id"] and response.get("type") == "preview_result":
+		if not _busy and int(response["revision"]) == _revision:
+			var preview: Dictionary = response["preview"]
+			if preview.has("hit_percent"):
+				var metadata := await _presentation_metadata(skill, target)
+				var supplemental: Dictionary = metadata.get("preview", {})
+				if supplemental.has("crit_percent"):
+					preview = preview.duplicate()
+					preview["crit_percent"] = supplemental["crit_percent"]
+			if not _busy and int(response["revision"]) == _revision:
+				_hud.show_preview(preview)
+	elif not _busy and revision == _revision:
+		_hud.show_preview_unavailable(query)
 
 
 ## Online play (#93, OQ-40): sign in, then send the same envelopes to the backend through ExpeditionRemote.
@@ -643,13 +733,33 @@ func _sign_in(url: String, wire: WireContract) -> bool:
 	tabs.add_child(_shared)
 	tabs.set_tab_title(tabs.get_tab_count() - 1, "ui.shared.tab")
 	_shared.party_embarked.connect(_resume_coop if _shared.cooperative else _sanctuary.embark.pressed.emit)
-	_shared.coop_choose_roster.connect(func() -> void: tabs.current_tab = 1)
+	_shared.coop_choose_roster.connect(_open_coop_roster.bind(tabs))
 	_coop_timer = Label.new()
 	_coop_timer.position = Vector2(12, 8)
 	_coop_timer.hide()
 	_coop_timer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	$UI.add_child(_coop_timer)
+	_bounty_assistance = HBoxContainer.new()
+	_bounty_assistance.position = Vector2(12, 29)
+	_bounty_assistance.hide()
+	for kind: String in ["request", "withdraw", "agree"]:
+		var button := Button.new()
+		button.text = "ui.bounty.assist_" + kind
+		button.pressed.connect(_signal_bounty_assistance.bind(kind))
+		_bounty_assistance.add_child(button)
+	$UI.add_child(_bounty_assistance)
 	return true
+
+
+func _open_coop_roster(tabs: TabContainer) -> void:
+	var result := await _shared.remote.call_api(HTTPClient.METHOD_GET, "/coop/v1/current")
+	var data: Dictionary = result.get("response", {})
+	var party: Variant = _shared.snapshot.get("party")
+	if result.get("status") == 200 and party is Dictionary and data.get("party_id") == party.get("id"):
+		_coop_routes_party = data["party_id"]
+		_coop_routes = data.get("routes", [])
+		_present_sanctuary({"view": _hub_view, "revision": _hub_revision})
+	tabs.current_tab = 1
 
 
 func _option(prefix: String) -> String:
@@ -685,12 +795,34 @@ func _coop_command(command: Dictionary) -> void:
 		endpoint += "/explore"
 	var result := await _shared.remote.call_api(HTTPClient.METHOD_POST, endpoint, body)
 	if result.get("status") == 200:
-		await _accept_coop(result["response"], command)
+		var response: Dictionary = result["response"]
+		if response.has("bounty_warning"):
+			_set_busy(false)
+			var prompt := ConfirmPanel.make($UI, "ui.bounty.warning_title", "ui.bounty.warning", "ui.bounty.confirm_exit", "ui.common.back")
+			var confirmed := command.duplicate()
+			confirmed["bounty_confirmation"] = response["bounty_warning"]["confirmation"]
+			prompt.confirmed.connect(_command.bind(confirmed))
+			return
+		await _accept_coop(response, command)
 	else:
 		_set_busy(false)
 		if _room != null:
 			_room.reject_move()
 		_fail("ui.error.rules_request", [result.get("response", {}).get("code", result.get("transport_error", "invalid_response"))])
+
+
+func _signal_bounty_assistance(kind: String) -> void:
+	if _busy or _coop_id.is_empty() or not _coop.get("assistance_available", false):
+		return
+	var message := {"kind": kind}
+	if kind == "agree":
+		if not _coop.has("extraction_offer"):
+			return
+		message["confirmation"] = _coop["extraction_offer"]
+	var result := await _shared.remote.call_api(HTTPClient.METHOD_POST,
+		"/bounties/v1/expeditions/" + _coop_id + "/assistance", message)
+	if result.get("status") != 200:
+		_fail("ui.bounty.unavailable")
 
 
 func _accept_coop(data: Dictionary, command: Dictionary) -> void:
@@ -713,6 +845,8 @@ func _process(_delta: float) -> void:
 		return
 	var at := Time.get_ticks_msec()
 	_coop_timer.visible = _coop.has("decision_id")
+	_bounty_assistance.visible = _coop.get("assistance_available", false)
+	_bounty_assistance.get_child(2).visible = _coop.has("extraction_offer")
 	if _coop_timer.visible:
 		var turn := tr("ui.coop.your_turn" if _coop.get("turn_owner") == _coop.get("account") else "ui.coop.peer_turn")
 		_coop_timer.text = tr("ui.coop.timer") % [turn, ceili(maxi(0, _coop_until - at) / 1000.0)]
@@ -775,6 +909,9 @@ func _drive_test() -> void:
 	if not test is Dictionary or test.get("scenario") not in SCENARIOS or not test.get("party_roles") is Array 			or test.get("policy") not in ["attack", "pass", "retreat"] or not test.get("exercise", []) is Array:
 		_fail("ui.error.test_input")
 		return
+	if test.has("accessibility") and not _apply_test_accessibility(test["accessibility"]):
+		_fail("ui.error.test_input")
+		return
 	var occupied := 0
 	for role: Variant in test["party_roles"]:
 		if not role is String or not ROLES.has(role):
@@ -830,6 +967,22 @@ func _drive_test() -> void:
 	if not _test_failed:
 		print("P3 COMBAT PASS ", outcome)
 		get_tree().quit()
+
+
+## The packaged replay test compares one non-persistent option at a time against a controlled baseline.
+func _apply_test_accessibility(option: Variant) -> bool:
+	var toggles := ["distortion_off", "flicker_reduction", "colorblind_icons"]
+	if option not in toggles and option not in ["baseline", "text_size", "remap"]:
+		return false
+	for setting: String in toggles:
+		GameSettings.set_value(setting, option == setting, false)
+	GameSettings.set_value("text_size", "large" if option == "text_size" else "normal", false)
+	if option == "remap":
+		var event := InputEventKey.new()
+		event.physical_keycode = KEY_F8
+		GameSettings.rebind("ui_accept", event, false)
+	print("P3 COMBAT ACCESSIBILITY ", option)
+	return true
 
 
 func _try_exercise(pending: Array) -> bool:
@@ -950,6 +1103,8 @@ func _present_sanctuary(response: Dictionary) -> bool:
 			if int(member["stress"]) > 0 or mind != "steady":
 				recovery.append({"id": member["id"], "label": tr("ui.sanctuary.rest") % [name, int(view["rest_cost"])]})
 	var recruits: Array[Dictionary] = []
+	if is_instance_valid(_shared):
+		_shared.hunt_roster.assign(ready.map(func(member: Dictionary) -> String: return member["id"]))
 	var dismiss: Array[Dictionary] = []
 	for offer: Dictionary in view["recruits"]:
 		recruits.append({"id": offer["id"], "label": tr("ui.sanctuary.hire") % tr(ROLES[offer["role"]])})
@@ -965,8 +1120,18 @@ func _present_sanctuary(response: Dictionary) -> bool:
 		memorials.size(), view["roster"].size(), int(view.get("roster_limit", view["roster"].size()))]
 	_sanctuary.present_company(heading, lines)
 	var routes: Array[Dictionary] = []
-	for id: String in view.get("routes", []):
+	var offered: Array = view.get("routes", [])
+	if is_instance_valid(_shared):
+		var forming: Variant = _shared.snapshot.get("party")
+		if forming is Dictionary and forming.get("status") == "forming" and forming.get("id") == _coop_routes_party:
+			offered = _coop_routes
+	for id: String in offered:
+		var story_route := id in ["canto1:quest_ruins", "canto1:quest_ruins_well"]
+		if (story_route or not campaign_contract.is_empty()) and id != campaign_contract:
+			continue
 		var name_key := "canto1:enemy." + id.trim_prefix("canto1:") + ".name"
+		if story_route:
+			name_key = "canto1:quest.ruins.title" if id == "canto1:quest_ruins" else "canto1:quest.ruins.well"
 		var title := tr("ui.sanctuary.route_prototype") if id == "expedition" else tr("ui.sanctuary.route_canto") % tr(name_key)
 		routes.append({"id": id, "label": title})
 	var hub := {"recruits": recruits, "dismiss": dismiss, "recovery": recovery, "shop": [], "roster": ready,
@@ -988,6 +1153,8 @@ func _present_sanctuary(response: Dictionary) -> bool:
 			secured.append({"id": item, "quantity": counts[item]})
 		if _sanctuary.present_settlement({"deaths": last["deaths"], "burns": burns, "secured_loot": secured}) != OK:
 			return false
+	if not campaign_contract.is_empty() and not _sanctuary.select_route(campaign_contract):
+		return false
 	_sanctuary.set_embark_pending(false)
 	$UI/Header.hide()
 	$UI/Result.hide()

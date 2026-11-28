@@ -27,7 +27,7 @@
 | **P3** | Core Gameplay Systems | The full core loop inside the continuously integrated slice | — | 10–14 |
 | **P4** | Prototype Integration and Fun Validation | Playtest, measure, decide | **G1** | 3–5 |
 | **P5** | Online Backend Foundation | Java platform. After G1, game authority, shared Sanctuary, direct trade and paired expeditions. | — | Re-estimate at P5 entry |
-| **P6** | Canto I Production | ≈ 1 hour of Canto I on validated pack conventions. World Director foundation. | — | 16–24 |
+| **P6** | Canto I Production | Canto I on validated pack conventions, targeting approximately 90 minutes of normal human first play. World Director foundation. | — | 16–24 |
 | **P6.5** | Refactor Assets | Replace the Phase 6 placeholder art (D-50): art bible v2, material palette, dynamic lighting, Pixel Lab art. Opens after the P6 asset issues and runs alongside P6. | — | Set at #326 |
 | **P7** | Canto I Hardening and Release | Test, harden, closed beta, launch | **G2** | 4–8 |
 | **P8** | Live Operations and Next Canto | Operate, balance, grow the World Director, next Canto | — | ongoing |
@@ -184,7 +184,7 @@ flowchart LR
 
 | Field | Content |
 |-------|---------|
-| **Purpose** | Produce the ≈ 1-hour Canto I (WORLD_AND_CANTOS §5.3) on the production architecture |
+| **Purpose** | Produce Canto I on the production architecture with a target of approximately 90 minutes for a normal human first playthrough (WORLD_AND_CANTOS §5.3) |
 | **Why it exists** | C-10 |
 | **Objectives** | Canto I content pack on the validated conventions. Server-side content activation. The hub and first region. Team-authored story rooms, encounters, NPCs, dialogue, music. Enemies, mini-boss, boss, equipment. Integration of gameplay, narrative, presentation. **World Director foundation:** world-state variable(s), activation of modifiers built on the P2/P3 hooks, modifiers pinned at Embark and shown in the risk preview, admin/config activation, audit (LIVE_OPERATIONS §7). Accessibility v1. Basic telemetry. |
 | **Scope** | The D-34 envelope (**provisional estimate**, confirmed at P6 planning): 1 hub, 1 region, 3–4 classes, 6–8 enemies, 1 mini-boss + 1 boss, a small item set |
@@ -195,7 +195,7 @@ flowchart LR
 | **Parallel** | Content workstreams. P9 (capped). |
 | **Integration points** | **IP-4b: Canto I pack activated by the server** with matching client assets. Narrative ↔ gameplay milestones. |
 | **Entry criteria** | **Pre-production** (the team's Canto I planning page, art and audio production on the P2 pipeline): G1 passed and D-34 confirmed (narrative also needs D-32). It does not wait for P5. **Pack-dependent production and integration:** G1 passed, P5 online loop and E-16 passed, D-34 confirmed, OQ-21 decided, D-32 confirmed. (Revised 2026-11-20 to keep team pre-production off the P5 critical path. See [phases/P6_CANTO_I_PRODUCTION.md](phases/P6_CANTO_I_PRODUCTION.md).) |
-| **Exit criteria** | New players can play Canto I start to finish in ≈ 1 hour. A content-version bump and save migration tested on real Canto I content. A World Director modifier can be activated without a client update. Content-complete sign-off by the creative leads. |
+| **Exit criteria** | Labelled machine runs demonstrate Canto I start-to-finish completion under P6 §11. #306 measures first-time human play against the approximately 90-minute C-10 target before G2. A content-version bump and save migration tested on real Canto I content. A World Director modifier can be activated without a client update. Content-complete sign-off by the creative leads. |
 | **Risks** | Scope creep (mitigation: envelope and cut order). Art throughput (§9). |
 | **Unresolved decisions** | OQ-21, OQ-41, OQ-39, OQ-05, D-34 (confirm at entry) |
 | **Effort** | 16–24 weeks |
@@ -217,7 +217,7 @@ Created by owner ruling D-50 (2026-11-26). The Phase 6 art is placeholder qualit
 | **Parallel** | Next-Canto planning (team). P9 (capped). |
 | **Integration points** | **IP-5: release candidate** in a production-like environment |
 | **Entry criteria** | P6 content-complete |
-| **Exit criteria (G2)** | ROADMAP §4 criteria: one hour complete, no duplicate settlement or item duplication under chaos tests, saves migrate, beta stability acceptable, monitoring and backups in place |
+| **Exit criteria (G2)** | ROADMAP §4 criteria: Canto I complete start to finish, accepted #306 human pacing evidence against the approximately 90-minute target, no duplicate settlement or item duplication under chaos tests, saves migrate, beta stability acceptable, monitoring and backups in place |
 | **Risks** | Late settlement or persistence bugs (mitigation: tested since P5) |
 | **Unresolved decisions** | OQ-05 (before any storefront commitment), OQ-21 |
 | **Effort** | 4–8 weeks |

@@ -22,8 +22,14 @@ const RANKED_CUES := ["rank_changed", "last_breath_ended", "retreat_resolved", "
 const STATUS_TEXT := {
 	"bleed": "ui.status.bleed", "blight": "ui.status.blight", "stun": "ui.status.stun", "mark": "ui.status.mark",
 	"weaken": "ui.status.weaken", "blind": "ui.status.blind", "guard": "ui.status.guard", "taunt": "ui.status.taunt",
+	"empower": "ui.status.empower", "ward": "ui.status.ward",
 }
-## Colour-blind hues (Settings › Accessibility): the status names still carry the meaning (spec §4.4 item 9).
+## The #298 status sheets use this frame order in both palettes.
+const STATUS_ICONS := preload("res://assets/art/frontend/ui/status_icons.png")
+const STATUS_ICONS_CB := preload("res://assets/art/frontend/ui/status_icons_cb.png")
+const STATUS_ICON_ORDER := ["bleed", "blight", "stun", "mark", "weaken", "blind", "guard", "taunt"]
+const STATUS_GLYPHS := {"empower": "↑", "ward": "□"}
+const STATUS_ICON_SIZE := 12
 const STATUS_COLOR_CB := {
 	"bleed": Color("#D9A441"), "blight": Color("#6F7FB8"), "stun": Color("#F0D58A"), "mark": Color("#B5651D"),
 	"weaken": Color("#AEAEA2"), "blind": Color("#9A6FB5"), "guard": Color("#8FC7C4"), "taunt": Color("#C9B26A"),
@@ -34,6 +40,20 @@ const STATUS_COLOR := {
 	"weaken": Color(0.88, 0.70, 0.96), "blind": Color(0.81, 0.76, 0.93),
 	"guard": Color(0.64, 0.85, 0.99), "taunt": Color(0.97, 0.76, 0.81),
 }
+const CRESCENT := [
+	Vector2(16, 1), Vector2(11, 2), Vector2(7, 5), Vector2(5, 9), Vector2(5, 14), Vector2(8, 18),
+	Vector2(12, 21), Vector2(17, 21), Vector2(21, 18), Vector2(23, 15), Vector2(18, 16),
+	Vector2(14, 14), Vector2(12, 11), Vector2(11, 7), Vector2(13, 3),
+]
+const CRESCENT_CRACKS := [
+	[Vector2(11, 21), Vector2(10, 17), Vector2(12, 15), Vector2(12, 12)],
+	[Vector2(4, 10), Vector2(8, 11), Vector2(9, 9), Vector2(12, 8)],
+	[Vector2(9, 3), Vector2(10, 5), Vector2(8, 7)],
+	[Vector2(18, 21), Vector2(19, 19), Vector2(17, 17), Vector2(17, 15)],
+]
+const CRESCENT_TINTS := [
+	Color("#5E8F8C"), Color("#C9B26A"), Color("#B5651D"), Color("#B5483A"), Color("#9A6FB5"),
+]
 
 @onready var initiative: Label = %Initiative
 @onready var intents: Container = %Intents
@@ -57,6 +77,11 @@ const STATUS_COLOR := {
 @onready var _last_breath_audio: AudioStreamPlayer = %LastBreathAudio
 @onready var move: Button = get_node_or_null("%Move")
 @onready var items: OptionButton = get_node_or_null("%Items")
+@onready var _decision_readout: HBoxContainer = get_node_or_null("%DecisionReadout")
+@onready var _decision_portrait: TextureRect = get_node_or_null("%DecisionPortrait")
+@onready var _decision_crescent: Control = get_node_or_null("%DecisionCrescent")
+@onready var _decision_cracks: Node2D = get_node_or_null("%DecisionCrescent/Cracks")
+@onready var _decision_stress_value: Label = get_node_or_null("%DecisionStressValue")
 
 var _selected_skill := ""
 var _preview_target := ""
@@ -77,10 +102,13 @@ var _journal_pending := false
 var _turn_glint: Tween
 var _turn_chip: Button
 var _last_hover_ms := -HOVER_GAP_MS
+var _decision_stress_tier := 0
+var _skill_ranks: Dictionary = {}
 
 
 func _ready() -> void:
 	GameSettings.bus.changed.connect(_on_setting)
+	GameSettings.bus.changed.connect(_on_ranked_text_size)
 	retreat.pressed.connect(_request_retreat)
 	if move != null and items != null:
 		_ranked = true
@@ -93,6 +121,14 @@ func _ready() -> void:
 		COMBAT_STYLE.style_button(journal_button)
 		journal_button.pressed.connect(func() -> void: _toggle_journal(not journal_panel.visible))
 		visibility_changed.connect(_close_hidden_overlays)
+		_decision_crescent.draw.connect(_draw_decision_crescent)
+		for points: Array in CRESCENT_CRACKS:
+			var crack := Line2D.new()
+			crack.points = PackedVector2Array(points)
+			crack.default_color = Color("#1a1822")
+			crack.width = 1.5
+			crack.hide()
+			_decision_cracks.add_child(crack)
 
 
 func attach(queue: PresentationQueue, cue_audio_enabled: bool = true, status_tick: Callable = Callable()) -> Error:
@@ -182,10 +218,12 @@ func set_input_locked(locked: bool) -> void:
 
 
 ## Formatted text follows a language switch (#287): the last view is presented again.
-## A settings change re-presents the last view (a method, so the link ends when the HUD is freed).
 func _on_setting(key: String, _value: Variant) -> void:
-	if key == "colorblind_icons" and not _last_view.is_empty() and not _input_locked:
-		present(_last_view)
+	if key == "colorblind_icons" and not _last_view.is_empty():
+		if _ranked and not _input_locked:
+			present(_last_view)
+		elif not _ranked:
+			_sync_status(_last_view["combatants"])
 	elif key in ["reduced_combat_motion", "fast_combat", "flicker_reduction"]:
 		if not COMBAT_STYLE.motion_enabled() or GameSettings.value("flicker_reduction"):
 			_clear_turn_glint()
@@ -201,13 +239,33 @@ func _name(id: String) -> String:
 	return RankedArena.short_name(id) if _ranked else Localization.display(id)
 
 
+## The bundled runtime and HUD read the same packaged skill definitions.
+func load_local_skill_ranks(content_root: String) -> void:
+	_skill_ranks.clear()
+	for path: String in ["p3/characters.json", "cantos/canto_01/classes.json"]:
+		var file := content_root.path_join(path)
+		if not FileAccess.file_exists(file):
+			continue
+		var catalog: Variant = JSON.parse_string(FileAccess.get_file_as_string(file))
+		if not catalog is Dictionary or not catalog.get("classes") is Array:
+			continue
+		for class_data: Dictionary in catalog["classes"]:
+			for skill: Dictionary in class_data.get("skills", []):
+				if skill.get("id") is String and skill.get("actor_ranks") is Array and skill.get("target_ranks") is Array:
+					_skill_ranks[skill["id"]] = [skill["actor_ranks"], skill["target_ranks"]]
+
+
+func _rank_strip(ranks: Array) -> String:
+	return "".join(PackedStringArray(ranks.map(func(rank: Variant) -> String: return str(int(rank)))))
+
+
 func present(view: Dictionary) -> Error:
 	if view.get("type") != "combat":
 		return ERR_INVALID_DATA
-	_last_view = view
 	for field: String in ["turn_order", "intents", "actions", "combatants"]:
 		if not view.get(field) is Array:
 			return ERR_INVALID_DATA
+	_last_view = view
 
 	_clear(intents)
 	_clear(skills)
@@ -263,7 +321,13 @@ func present(view: Dictionary) -> Error:
 		button.set_meta("target_ids", action["target_ids"])
 		button.set_meta("unavailable", action["target_ids"].is_empty())
 		if _ranked:
-			button.tooltip_text = ACTION_DETAILS.skill(id, action["target_ids"])
+			var ranks: Array = _skill_ranks.get(id, [])
+			if action.get("actor_ranks") is Array and action.get("target_ranks") is Array:
+				ranks = [action["actor_ranks"], action["target_ranks"]]
+			button.tooltip_text = ACTION_DETAILS.skill(id, action["target_ids"], ranks)
+			if not ranks.is_empty():
+				(button.get_node("Caption") as Label).text += "\n%s → %s" % [_rank_strip(ranks[0]), _rank_strip(ranks[1])]
+			button.accessibility_name = button.tooltip_text
 			button.mouse_entered.connect(_hover_action.bind(button.tooltip_text))
 			button.focus_entered.connect(_inspect_action.bind(button.tooltip_text))
 			button.mouse_exited.connect(_restore_action_details)
@@ -452,7 +516,10 @@ func show_preview(data: Dictionary) -> Error:
 	if data.has("hit_percent"):
 		if not (data["hit_percent"] is float or data["hit_percent"] is int):
 			return ERR_INVALID_DATA
-		_set_preview_text(tr("ui.combat.hit_percent") % int(data["hit_percent"]))
+		var odds := tr("ui.combat.hit_percent") % int(data["hit_percent"])
+		if data.get("crit_percent") is float or data.get("crit_percent") is int:
+			odds += " / " + tr("ui.combat.crit_percent") % int(data["crit_percent"])
+		_set_preview_text(odds)
 	else:
 		_set_preview_text(tr("ui.combat.hit_hidden"))
 	for target: Button in targets.get_children():
@@ -556,6 +623,7 @@ func _set_targets(command: Dictionary, target_ids: Array) -> void:
 
 
 func _present_ranked(view: Dictionary) -> void:
+	_present_decision_readout(view)
 	_move_targets = view.get("move_target_ids", [])
 	_item_choices = view.get("items", [])
 	items.clear()
@@ -588,6 +656,43 @@ func _focus_target(id: String) -> void:
 		_request_preview(id)
 
 
+func _present_decision_readout(view: Dictionary) -> void:
+	_decision_readout.hide()
+	_decision_portrait.texture = null
+	for fighter: Dictionary in view["combatants"]:
+		if fighter["id"] != view.get("active_actor_id") or fighter["side"] != "party" or fighter["dead"]:
+			continue
+		var stress := int(fighter["stress"])
+		_decision_stress_tier = StressPresentation.tier_index(stress)
+		var expression := 0
+		if fighter["last_breath"]:
+			expression = 3
+		elif _decision_stress_tier >= 3 or fighter.get("affliction") in StressPresentation.AFFLICTIONS:
+			expression = 2
+		elif _decision_stress_tier > 0:
+			expression = 1
+		var portrait_id := str(fighter.get("portrait_id", RankedArena.character_id(fighter["id"])))
+		_decision_portrait.texture = CharacterArt.decision_portrait(portrait_id, expression)
+		_decision_portrait.visible = _decision_portrait.texture != null
+		var name_text := str(fighter.get("display_name", _name(fighter["id"])))
+		var readout := "%s\n%s %d" % [name_text, tr(StressPresentation.TIERS[_decision_stress_tier]), stress]
+		active_unit.text = name_text
+		_decision_portrait.tooltip_text = readout
+		_decision_crescent.tooltip_text = readout
+		_decision_stress_value.tooltip_text = readout
+		_decision_stress_value.text = str(stress)
+		_decision_stress_value.accessibility_name = readout
+		for index in _decision_cracks.get_child_count():
+			(_decision_cracks.get_child(index) as Line2D).visible = index < _decision_stress_tier
+		_decision_readout.show()
+		_decision_crescent.queue_redraw()
+		return
+
+
+func _draw_decision_crescent() -> void:
+	_decision_crescent.draw_colored_polygon(PackedVector2Array(CRESCENT), CRESCENT_TINTS[_decision_stress_tier])
+
+
 func _request_preview(target_id: String) -> void:
 	if target_id == _preview_target:
 		return
@@ -599,40 +704,57 @@ func _request_preview(target_id: String) -> void:
 func _sync_status(combatants: Array) -> void:
 	_clear(party_status)
 	_clear(enemy_status)
+	var colorblind: bool = GameSettings.value("colorblind_icons")
+	var icons := STATUS_ICONS_CB if colorblind else STATUS_ICONS
+	var colors := STATUS_COLOR_CB if colorblind else STATUS_COLOR
 	for fighter: Dictionary in combatants:
 		var row := party_status if fighter["side"] == "party" else enemy_status
 		var unit_id: String = fighter["id"]
 		if fighter["last_breath"] and not fighter["dead"]:
-			_badge(row, unit_id, tr("ui.combat.last_breath"), Color(1.0, 0.61, 0.61), tr("ui.combat.last_breath_tip"), "last_breath")
+			_badge(row, unit_id, tr("ui.combat.last_breath"), Color(1.0, 0.61, 0.61), tr("ui.combat.last_breath_tip"), null, "last_breath")
 		for status: Dictionary in fighter["statuses"]:
 			var id: String = status["status_id"]
 			var detail := tr("ui.combat.turns_left") % int(status["remaining"])
 			if status.has("stacks"):
 				detail += "\n" + tr("ui.combat.stacks") % int(status["stacks"])
-			_badge(row, unit_id, _status_name(id), (STATUS_COLOR_CB if GameSettings.value("colorblind_icons") else STATUS_COLOR).get(id, Color.WHITE), detail, id)
+			var icon: AtlasTexture
+			var frame := STATUS_ICON_ORDER.find(id)
+			if frame >= 0:
+				icon = AtlasTexture.new()
+				icon.atlas = icons
+				icon.region = Rect2(frame * STATUS_ICON_SIZE, 0, STATUS_ICON_SIZE, STATUS_ICON_SIZE)
+				icon.filter_clip = true
+			var title := _status_name(id)
+			if STATUS_GLYPHS.has(id):
+				title = str(STATUS_GLYPHS[id]) + " " + title
+			_badge(row, unit_id, title, colors.get(id, Color.WHITE), detail, icon, id)
 
 
-func _badge(row: HFlowContainer, unit_id: String, title: String, tint: Color, detail: String, id: String) -> void:
+func _badge(row: HFlowContainer, unit_id: String, title: String, tint: Color, detail: String, fallback: Texture2D = null, id: String = "") -> void:
+	var badge := HBoxContainer.new()
+	badge.tooltip_text = detail
+	badge.mouse_filter = Control.MOUSE_FILTER_STOP
+	var icon := UiArt.texture("status_cb", id) if GameSettings.value("colorblind_icons") else null
+	if icon == null:
+		icon = UiArt.texture("status", id)
+	if icon == null:
+		icon = fallback
+	if icon != null:
+		var glyph := TextureRect.new()
+		glyph.name = "Icon"
+		glyph.texture = icon
+		glyph.custom_minimum_size = Vector2(12, 12)
+		glyph.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		glyph.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		glyph.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		glyph.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		badge.add_child(glyph)
 	var label := Label.new()
+	label.name = "Text"
 	label.text = "%s: %s" % [_name(unit_id), title]
-	label.tooltip_text = detail
-	label.mouse_filter = Control.MOUSE_FILTER_STOP
 	label.add_theme_color_override("font_color", tint)
-	row.add_child(label)
-	var art := UiArt.texture("status_cb", id) if GameSettings.value("colorblind_icons") else null
-	if art == null:
-		art = UiArt.texture("status", id)
-	if art != null:
-		var icon := TextureRect.new()
-		icon.texture = art
-		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon.size = Vector2(12, 12)
-		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		label.add_child(icon)
-		var inset := StyleBoxEmpty.new()
-		inset.content_margin_left = 14.0
-		label.add_theme_stylebox_override("normal", inset)
+	badge.add_child(label)
+	row.add_child(badge)
 
 
 func _status_name(id: String) -> String:
@@ -746,7 +868,7 @@ func _combat_slot(title: String, parent: Container, icon: Texture2D = null) -> B
 	var button := Button.new()
 	button.tooltip_text = title
 	button.accessibility_name = title
-	button.custom_minimum_size = Vector2(110, 28 if parent == skills else 22)
+	button.custom_minimum_size = Vector2(88, 29 if parent == skills else 22)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	COMBAT_STYLE.style_button(button)
 	parent.add_child(button)
@@ -757,7 +879,7 @@ func _combat_slot(title: String, parent: Container, icon: Texture2D = null) -> B
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size", 10)
+	label.add_theme_font_size_override("font_size", _ranked_button_font_size())
 	label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	label.offset_left = 24 if icon != null else 3
 	label.offset_right = -3
@@ -772,6 +894,19 @@ func _combat_slot(title: String, parent: Container, icon: Texture2D = null) -> B
 		tile.size = Vector2(18, 20)
 		button.add_child(tile)
 	return button
+
+
+func _ranked_button_font_size() -> int:
+	return 12 if GameSettings.value("text_size") == "large" else 10
+
+
+func _on_ranked_text_size(key: String, _value: Variant) -> void:
+	if key != "text_size" or not _ranked:
+		return
+	var font_size := _ranked_button_font_size()
+	for row: Container in [skills, targets]:
+		for button: Button in row.get_children():
+			(button.get_node("Caption") as Label).add_theme_font_size_override("font_size", font_size)
 
 
 func _clear(parent: Control) -> void:

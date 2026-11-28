@@ -7,16 +7,11 @@ extends GameSession
 var remote: RemoteSession
 var contract: WireContract
 var _seq := -1
-var _packs := ""  # "X-Content-Packs: core=N" from the bundled manifest (ADR-04 part 2)
 
 
 func _init(signed_in: RemoteSession, wire_contract: WireContract = null) -> void:
 	remote = signed_in
 	contract = wire_contract
-	var manifest: Variant = JSON.parse_string(FileAccess.get_file_as_string(
-		OS.get_executable_path().get_base_dir().path_join("content/manifest.json")))
-	if manifest is Dictionary and manifest.has("pack") and manifest.has("version"):
-		_packs = "X-Content-Packs: %s=%d" % [manifest["pack"], int(manifest["version"])]
 
 
 func exchange(envelope: Dictionary) -> Dictionary:
@@ -30,7 +25,7 @@ func exchange(envelope: Dictionary) -> Dictionary:
 			return {"transport_error": "unavailable"}
 		_seq += 1
 		var path := "/expeditions/%s/commands" % str(envelope.get("session_id", "")).uri_encode()
-		result = await remote.call_api(HTTPClient.METHOD_POST, path, {"seq": _seq, "command": envelope}, _packs)
+		result = await remote.call_api(HTTPClient.METHOD_POST, path, {"seq": _seq, "command": envelope})
 		if result.get("status") == 409 and result["response"].get("code") == "seq_gap":
 			_seq = -1  # another client advanced the log; resync before the next command
 			return {"transport_error": "seq_gap"}

@@ -332,31 +332,35 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `integration/113-p6-int-01`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/5 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #105 open, #106 open, #107 open, #108 open, #109 open, #110 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #105, #106, #107, #108, #109, #110 are open. Do not create a branch.
+- **Status:** DONE
+- **Started:** 2026-11-28
+- **Branch:** integration/113-p6-int-01
+- **PR:** [#376](https://github.com/TronkIshere/Luna-Dust/pull/376)
+- **Last verified commit:** 3cd54d4, after #291 and #110 passed master validation.
+- **Merged commit:** 8b12b263f1e7d136623cec5c5a85e6003e3ca58f
+- **Work completed:** Integrated the canonical first Ruins survey and real settlement before Lamp-Keeper, Root-Mother and Moonwatch. Existing room cues now play in place, and the epilogue precedes the Canto II hook.
+- **Files changed:** Canto campaign, V4 solo route selection, packaged solo and social validation, and the linked evidence.
+- **Tests run and results:** Exported Windows solo recording completed New Game through the ending with five durable extraction receipts. Independent Java replay matched all five traces. Hosted Windows capture verified trade, separate clashes, regrouping, Root-Mother, visible bounty warning and a paid hunt from the same recorded incident. [Acceptance evidence](../phases/evidence/P6_INT01_INTEGRATION.md).
+- **AC status:** AC1–AC2 are verified by the solo and hosted recordings. AC3 was accepted under delegated Owner authority, alongside the AI-assisted review. AC4–AC6 passed all 12 checks on the exact PR and master revisions. [Acceptance](https://github.com/TronkIshere/Luna-Dust/pull/376#issuecomment-7232438939) · [Validation](https://github.com/TronkIshere/Luna-Dust/pull/376#issuecomment-7232412835).
+- **Final interfaces and contracts:** The two solo story entries reuse the existing quest IDs in the V2 scenario ID field, V4 generation, and the normal extraction/settlement flow. Hosted route IDs and V2 fields are unchanged.
+- **Known limitations / remaining work:** The route evidence covers the recorded narrative path and the hosted social cases. Conditional narrative and optional recovery variants are not attested by the solo recording.
+- **Blockers:** —
+- **Decisions made during execution:** [Delegated canon order](https://github.com/TronkIshere/Luna-Dust/issues/113#issuecomment-7232312695) specifies B17 → B18 → B19 → B20 → B21 → B22. Existing content and settlement are reused.
+- **Downstream implications:** #114 takes the verified integrated Canto I build as its pack activation and compatibility baseline.
+- **Next exact action:** Start #114 using the verified Canto I build and the recorded pack, V4 and settlement interfaces.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0105.md, ISSUE-0106.md, ISSUE-0107.md, ISSUE-0108.md, ISSUE-0109.md, ISSUE-0110.md; the documents in §C
 
 ### Upstream change notices
 
+- 2026-11-28 · #291 / [PR #375](https://github.com/TronkIshere/Luna-Dust/pull/375) supplies the optional signed V4 room_seed in the V2 expedition projection and the authenticated Sanctuary route list. Client and Java consumers use the scoped §8 approval. #113 consumes these after #291 is accepted and verified on master. [Delegated Owner approval](https://github.com/TronkIshere/Luna-Dust/pull/375#issuecomment-7231820999).
+
 - 2026-11-27, [#308](ISSUE-0308.md) adds participant-only Sanctuary trades at `/sanctuary/trades/v1`. At integration, verify that both clients confirm the same revision, each receives the correct inventory and balance, and a sale reconciles to a single balanced ledger transaction. [Two-client evidence](../phases/evidence/P6_BE02_TRADE.md).
 - 2026-11-27, [#309](ISSUE-0309.md) adds `/coop/v1` for a shared expedition with a pinned layout and participant-specific deadlines, actions and settlement. Reuse the [two-client joint/split/regroup evidence](../phases/evidence/P6_BE03_COOP.md) in the integrated walkthrough.
+
+- 2026-11-28, [#290](ISSUE-0290.md) adds the [D-39 recovery interface](../../../contracts/recovery/v1.md). Exercise the co-op corpse loot from the correct room and recover a different item on the pinned seed from the Sanctuary board.
 
 ### Session log
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-28 | Verified the canonical sequence, five authority settlements and replays, and the recorded V4 social flows. |

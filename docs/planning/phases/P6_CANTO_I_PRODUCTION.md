@@ -12,7 +12,7 @@
 | Why it exists | C-10: Canto I is the first public release |
 | Expected outcomes | A content-complete Canto I on the online backend: 5 classes with their skills, 8–10 enemies, 4 bosses, 20–25 items, named NPCs and all dialogue in EN and VI. It includes the production Sanctuary and a campaign path playable solo or by a pair. |
 | Entry criteria | **Pre-production** (planning page [#103](https://github.com/TronkIshere/Luna-Dust/issues/103) `P6-NAR-01`, art pipeline [#292](https://github.com/TronkIshere/Luna-Dust/issues/292) `P6-ART-00`, audio list [#301](https://github.com/TronkIshere/Luna-Dust/issues/301) `P6-AUD-00`): G1 passed, D-37 confirmed ([#100](https://github.com/TronkIshere/Luna-Dust/issues/100) `P6-DEC-01`), rulings recorded ([#285](https://github.com/TronkIshere/Luna-Dust/issues/285) `P6-DEC-38`), presentation decided ([#286](https://github.com/TronkIshere/Luna-Dust/issues/286) `P6-DEC-43`), canon imported ([#101](https://github.com/TronkIshere/Luna-Dust/issues/101) `P6-DEC-32`). **Pack-dependent production and integration:** [#102](https://github.com/TronkIshere/Luna-Dust/issues/102) `P6-GATE-ENTRY`: G1 passed, P5 DONE and the decisions above recorded (OQ-21 moved to P7, §11). |
-| Exit criteria | New players finish the prologue in 12–15 minutes and Canto I near the target (re-measured against C-10). Migration on real Canto I content. A modifier can be activated without a client update. The owner's creative sign-off. Two clients validate Sanctuary onboarding, direct trade with Canto I gear, a campaign expedition with separate and shared encounters, and fallen-gear looting. |
+| Exit criteria | Five labelled machines complete the revised prologue and the #115 cohort demonstrates start-to-finish Canto I completion under §11. #306 measures normal human first play against C-10's approximately 90-minute target before G2. Migration on real Canto I content. A modifier can be activated without a client update. The owner's creative sign-off. Two clients validate Sanctuary onboarding, direct trade with Canto I gear, a campaign expedition with separate and shared encounters, and fallen-gear looting. |
 | Phase-level acceptance | [#115](https://github.com/TronkIshere/Luna-Dust/issues/115) `P6-QA-02` then [#116](https://github.com/TronkIshere/Luna-Dust/issues/116) `P6-GATE-01` |
 | Definition of Done | IP-4b ([#114](https://github.com/TronkIshere/Luna-Dust/issues/114) `P6-INT-02`) and the content integration ([#113](https://github.com/TronkIshere/Luna-Dust/issues/113) `P6-INT-01`) accepted |
 
@@ -44,7 +44,7 @@ Integrate the [P5 online play checkpoint](P5_ONLINE_BACKEND_FOUNDATION.md#61-two
 - **Assumptions:** the asset budget of spec §5. Claude's throughput is proven by the [#292](https://github.com/TronkIshere/Luna-Dust/issues/292) `P6-ART-00` style slice before mass production.
 - **Constraints:** the owner controls canon (D-32, D-45). Content within the pack conventions (ADR-04 part 2). Visual distinctiveness (D-44).
 - **Open:** OQ-41 (dialogue tool), OQ-39 (only before the first canonical event, in P8), OQ-05.
-- **Replanning triggers:** asset budget overrun > 15% → apply the cut order (ROADMAP §8). Playthrough far from the target → owner review of D-37.
+- **Replanning triggers:** asset budget overrun > 15% → apply the cut order (ROADMAP §8). Human pacing far from the C-10 target in #306 → Owner review of D-37.
 
 ## 3. Workstreams
 
@@ -140,7 +140,11 @@ Canon Bible in the repository · Canto I planning page · Canto I content pack (
 
 ## 10. Phase closure
 
-[#116](https://github.com/TronkIshere/Luna-Dust/issues/116) `P6-GATE-01` accepted with the owner's creative sign-off, the content inventory, IP-4b evidence and the playthrough report.
+### 10.1 Closure record — 2026-11-28 ICT
+
+[#116](https://github.com/TronkIshere/Luna-Dust/issues/116) accepts P6 content completeness under the [recorded delegated Owner disposition](https://github.com/TronkIshere/Luna-Dust/pull/379#issuecomment-7233479413). The [gate evidence](evidence/P6_GATE_CONTENT_REVIEW.md) records the inventory, batched audio and EN/VI narrative sign-off, IP-4b pack and live modifier behavior, D-39 recovery and eight completed machine chapter runs.
+
+The five revised T01–T15 prologue measurements accepted in #110 and the chapter cohort median of 807.207 seconds are machine evidence. The [delegated Owner revision](https://github.com/TronkIshere/Luna-Dust/issues/116#issuecomment-7233653777) sets approximately 90 minutes as the target for a normal human first playthrough. Actual pacing is due at [#306](https://github.com/TronkIshere/Luna-Dust/issues/306) before G2. D-50 assigns the creative asset review to the P6.5 owner.
 
 ## 11. Owner delegation for the unattended run (2026-11-26)
 

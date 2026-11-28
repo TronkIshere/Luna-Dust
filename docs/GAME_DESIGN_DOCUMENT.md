@@ -7,7 +7,7 @@
 
 The player runs a company from a **Sanctuary** hub and sends parties of up to four on **expeditions** into dark, partly hand-built dungeons. Exploration is real-time and top-down. Light, food, and sanity drain room by room. Combat is turn-based and position-driven, with telegraphed enemy intents. HP and **Stress** are parallel threats. Stress breaks characters according to a hidden **Temperament**. At 0 HP a character enters **Last Breath**, and further harm can kill them permanently. Loot is safe only after **extraction**. A dead character's gear can be recovered by survivors or is **burned**. **Luna Dust** is earned by completing and extracting from expeditions, and spent on recruits, supplies, and recovery.
 
-The game ships episodically. **Canto I** (≈ 1 hour) contains one region, a small cast of classes and enemies, and the full core loop. A **World Director** steers the live world afterwards (LIVE_OPERATIONS). Blockchain features are a planned later layer (ECONOMY_AND_ITEMS §6).
+The game ships episodically. **Canto I** (approximately 90 minutes for a normal human first playthrough under C-10) contains one region, a small cast of classes and enemies, and the full core loop. A **World Director** steers the live world afterwards (LIVE_OPERATIONS). Blockchain features are a planned later layer (ECONOMY_AND_ITEMS §6).
 
 ---
 
@@ -236,6 +236,8 @@ When the selected character is Fraying, Paranoid, or Haunted, some information s
 
 **Death is permanent** (CONFIRMED). No resurrection, paid revival, or admin restoration. The only exception (PROPOSED) is reversing a verified server bug, which is publicly logged. The dead get a memorial entry: name, portrait, history, cause and place of death, and an epitaph. A dead character has no gameplay use and is never an economic resource. Item rules are in ECONOMY_AND_ITEMS §3. **Fallen gear (D-39):** in co-op the partner may loot a dead adventurer's gear. Otherwise the corpse keeps it for 60 real-time minutes after the expedition, recoverable through a same-map recovery contract, and then it is burned. The window applies to every ending, including a wipe, and the server owns the timer and every transfer.
 
+The Sanctuary recovery board returns the survivor to the original layout and seed. A co-op partner can loot only in the corpse's room and outside combat. The recovery window starts after the final party member settles. [Hosted recovery contract](../contracts/recovery/v1.md).
+
 ## 10. Presentation [A technical / team: final art and audio]
 
 | Element | Proposal |
@@ -273,6 +275,10 @@ Each co-op decision has 30 seconds on the server clock. Reconnect keeps the same
 ### 12.2 Bounty hunts [A]
 
 Sanctuary posts bounties for server-verified incidents such as extracting early after a partner requests assistance in a qualifying dungeon emergency. A hunter can earn in-game Luna Dust by defeating the wanted player in a designated hunt. Hunts are turn-based and carry no permanent character death or PvP item transfer. See [P5 bounty rules and acceptance](planning/phases/P5_ONLINE_BACKEND_FOUNDATION.md#62-abandonment-bounties).
+
+The server qualifies danger when a partner has a living member at Last Breath in an unresolved encounter. The request for assistance is specific to that encounter and can be withdrawn. Agreed extraction, splitting the party and extraction during reconnect grace do not qualify. The grace ends 30 seconds after the partner's last recorded contact. Regular polling remains live within a two-second heartbeat tolerance. Early extraction before the objective displays a consequence warning tied to the current expedition revision and request. The endangered partner can agree to that issued warning. A contract is posted only after the warned extraction is accepted while the danger remains.
+
+The Sanctuary board shows bounty targets and availability before players opt into the designated hunt area. Both players must opt in with two eligible members and take their own turns in a temporary match with a 30-second decision timer. A timeout expires the hunt without a reward. A hunter victory can pay 4 LD once per contract from the 24 LD budget. The same pair can generate at most one payout per UTC day, regardless of who hunts. The ledger links each reward to its hunt and the originating expedition event.
 
 ### 12.3 Future systems (not approved requirements)
 

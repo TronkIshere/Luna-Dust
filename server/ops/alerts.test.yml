@@ -1,0 +1,33 @@
+rule_files:
+  - alerts.yml
+evaluation_interval: 1m
+tests:
+  - interval: 1m
+    input_series:
+      - series: 'luna_settlement_pending_seconds_max{job="luna",instance="local"}'
+        values: '0 31 35 40 0 0 0'
+      - series: 'up{job="luna"}'
+        values: '1 1 1 1 1 1 1'
+      - series: 'http_server_requests_seconds_count{job="luna",status="500",uri="/api"}'
+        values: '0+10x6'
+      - series: 'http_server_requests_seconds_count{job="luna",status="200",uri="/api"}'
+        values: '0+90x6'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: LunaSettlementBacklog
+        exp_alerts: []
+      - eval_time: 2m
+        alertname: LunaSettlementBacklog
+        exp_alerts:
+          - exp_labels: {job: luna, instance: local, severity: critical}
+            exp_annotations:
+              summary: A settlement transaction has remained in flight for over 30 seconds.
+      - eval_time: 5m
+        alertname: LunaApiErrorRate
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: LunaApiErrorRate
+        exp_alerts:
+          - exp_labels: {job: luna, severity: critical}
+            exp_annotations:
+              summary: More than 5% of API responses are server errors.

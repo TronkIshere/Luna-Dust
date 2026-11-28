@@ -14,10 +14,14 @@ const CAUGHT_REACH := 13.0
 const RUN_SPEED := 123.0
 const LANTERN_DIAMETER := 192.0
 const LAYOUT_PATH := "res://assets/maps/slice_rooms.json"
+const SEEDED := preload("res://src/exploration/canto_dungeon_room.gd")
+const TERRAIN := preload("res://src/exploration/canto_terrain.gd")
 const PROJECTION := preload("res://src/exploration/exploration_projection.gd")
+const RISING_DUST := preload("res://src/exploration/rising_dust.gd")
 const FOG_SHADER := preload("res://src/exploration/room_fog.gdshader")
 const FOE_MAP := preload("res://assets/slice/foe_map.tres")
 const RUINS_HALL_MAP := preload("res://scenes/ruins_hall_map.tscn")
+const TIDECAVE_TEMPLATES := ["tidecaves_tunnel", "tidecaves_pool", "tidecaves_grotto"]
 const RUINS_TEMPLATES := [
 	"gate", "hall", "vault", "cistern", "ossuary", "cloister", "cellar", "reliquary", "marker_shrine",
 	"rope_lift", "escape_stairs", "sealed_crypt", "locked_warden", "behind_the_wall", "forgotten_niche",
@@ -68,6 +72,12 @@ var _approved_map := false
 var _walk_clip := &"walk_S"
 var _hall_art: Node2D
 var _ruins_tiles: TileSet
+var _tide_tiles: TileSet
+var _tidal_pool: CantoTerrain
+var _seeded_spec: Dictionary = {}
+var _room_seed := 0
+var _fissure := RISING_DUST.new()
+var _tide_cells := {}
 var _legacy_tiles: TileSet
 var _authored_maps: Dictionary[String, Node2D] = {}
 var _painted_id := ""
@@ -96,6 +106,10 @@ func _ready() -> void:
 	_hall_art.hide()
 	add_child(_hall_art)
 	move_child(_hall_art, player.get_index())
+	_fissure.hide()
+	_fissure.position = Vector2(150, 102)
+	add_child(_fissure)
+	move_child(_fissure, player.get_index())
 	_fog_material.shader = FOG_SHADER
 	fog.material = _fog_material
 	# The room's unresolved encounter, drawn above the fog so "Engage" always has a visible foe.
@@ -123,6 +137,7 @@ func present(view: Dictionary) -> Error:
 			return ERR_INVALID_DATA
 	_available = view["exits"].duplicate()
 	_pending = false
+	_clear_tidal_pool()
 	_show_room_art(room_id, view["exits"], false)
 	if _room_id == room_id and _light_band.is_empty():
 		return OK
@@ -150,19 +165,49 @@ func is_ruins_hall() -> bool:
 
 
 func _present_expedition(room_id: String, exits: Array, data: Dictionary) -> Error:
-	var room := _projected_layout(data["room_template"], exits)
+	var seeded: bool = data.has("room_seed")
+	var seed := int(data.get("room_seed", 0))
+	var entered: bool = _room_id != room_id or _light_band.is_empty() or _template != data["room_template"] \
+		or seeded != (not _seeded_spec.is_empty()) or seed != _room_seed
+	var room: Dictionary
+	if seeded:
+		if not SEEDED.supports(data["room_template"]):
+			return ERR_INVALID_DATA
+		if entered or exits.size() != _doors.size() or not exits.all(func(id: String) -> bool: return _doors.has(id)):
+			_seeded_spec = SEEDED.new().build(data["room_template"], seed, exits)
+		room = _seeded_spec
+	else:
+		_seeded_spec = {}
+		room = _projected_layout(data["room_template"], exits)
 	if room.is_empty():
 		return ERR_DOES_NOT_EXIST
+	_room_seed = seed
 	set_map_character(data["party"][0]["id"])
 	var art_changed := _show_room_art(data["room_template"], exits)
-	var entered: bool = _room_id != room_id or _light_band.is_empty() or _template != data["room_template"]
 	if entered or _doors != room["doors"] or art_changed:
+		_clear_tidal_pool()
 		_rows = room["rows"]
 		_doors = room["doors"]
-		_repaint()
+		if seeded:
+			tiles.clear()
+			_build_seeded_room(room, data["room_template"])
+		else:
+			_repaint()
+		if not seeded and data["room_template"] == "tidecaves_pool":
+			_tidal_pool = TERRAIN.new()
+			if _tidal_pool.build_tidal_pool(_rows, _doors, TILE):
+				_tidal_pool.name = "TidalPoolTerrain"
+				_tidal_pool.z_index = -1
+				add_child(_tidal_pool)
+				tiles.hide()
+			else:
+				_clear_tidal_pool()
+				tiles.show()
 		var width: String = _rows[0]
 		fog.size = Vector2(width.length(), _rows.size()) * TILE
 		_fog_material.set_shader_parameter("chamber_size", fog.size)
+	if seeded:
+		tiles.hide()
 	if entered:
 		_last_door = ""
 		player.position = _entry_position(room)
@@ -212,6 +257,62 @@ func _entry_position(room: Dictionary) -> Vector2:
 	return inside if _can_walk(inside) else _spawn_position(room)
 
 
+func _build_seeded_room(room: Dictionary, template: String) -> void:
+	_tidal_pool = TERRAIN.new()
+	var style := "tide" if room["tide"] else "ruin"
+	_tidal_pool.build_tidal_pool(room["pavement"], _doors, TILE, style, room["phase"])
+	_tidal_pool.name = "SeededRoom"
+	_tidal_pool.z_index = -1
+	add_child(_tidal_pool)
+	for entry: Dictionary in room["props"]:
+		var texture := CantoMap.module_texture("props", entry["asset"])
+		if template in ["canto1:moonwatch_dial", "canto1:tide_gauge"] and entry == room["props"][0]:
+			texture = preload("res://assets/art/environment/canto_mmo/waymarker.png")
+		if texture == null:
+			continue
+		var prop := Sprite2D.new()
+		prop.texture = texture
+		prop.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		var footprint: Vector2i = entry["cell"]
+		prop.position = Vector2(footprint) * TILE + Vector2(TILE / 2.0, TILE - 2.0)
+		prop.scale = Vector2.ONE * minf(0.9, 25.0 / texture.get_width())
+		prop.offset.y = -texture.get_height() / 2.0
+		_tidal_pool.add_child(prop)
+	var accents: Dictionary = {"canto1:ruin_refuge": Color("#d9a441"), "canto1:tide_workshop": Color("#8fc7c4"),
+		"canto1:moonwatch_dial": Color("#8fa3a8"), "canto1:tide_gauge": Color("#8fc7c4")}
+	if accents.has(template):
+		var point := PointLight2D.new()
+		point.texture = preload("res://assets/art/environment/light/lantern.png")
+		point.position = _tile_center(room["spawn"]) + Vector2(16, -24)
+		if not room["props"].is_empty():
+			var focus: Vector2i = room["props"][0]["cell"]
+			point.position = Vector2(focus) * TILE + Vector2(8, -2)
+		point.texture_scale = 0.72
+		point.color = accents[template]
+		point.energy = 0.45
+		_tidal_pool.add_child(point)
+		if template in ["canto1:ruin_refuge", "canto1:tide_workshop"]:
+			_room_flame(point.position)
+	_fissure.visible = template == "canto1:tidewarden_seep"
+	_fissure.set_process(_fissure.visible)
+	if _fissure.visible:
+		_fissure.position = _tile_center(room["spawn"]) + Vector2(32, -16)
+
+
+func _room_flame(at: Vector2) -> void:
+	var frames := SpriteFrames.new()
+	frames.add_frame(&"default", preload("res://assets/art/environment/canto_mmo/flame_1.png"))
+	frames.add_frame(&"default", preload("res://assets/art/environment/canto_mmo/flame_2.png"))
+	frames.add_frame(&"default", preload("res://assets/art/environment/canto_mmo/flame_3.png"))
+	frames.set_animation_speed(&"default", 4.0)
+	var flame := AnimatedSprite2D.new()
+	flame.position = at
+	flame.sprite_frames = frames
+	_tidal_pool.add_child(flame)
+	if not GameSettings.value("flicker_reduction"):
+		flame.play()
+
+
 func _spawn_position(room: Dictionary) -> Vector2:
 	return _tile_center(room["spawn"]) if _geometry.is_empty() else _geometry["spawn"]
 
@@ -224,6 +325,8 @@ func combat_stage_id(fighters: Array) -> String:
 	var template := _template if not _template.is_empty() else _room_id
 	if _painted_id == "prologue_ruin":
 		template = _painted_id
+	if SEEDED.supports(template):
+		template = "tidecaves_pool" if template.begins_with("canto1:tide") else "hall"
 	return RuinsArt.combat_id(template, fighters)
 
 
@@ -254,12 +357,16 @@ func _projected_layout(template: String, exits: Array) -> Dictionary:
 func reset_room() -> void:
 	_room_id = ""
 	_template = ""
+	_seeded_spec = {}
+	_room_seed = 0
 	_light_band = ""
 	_last_door = ""
 	_exited = ""
 	_foe.hide()
 	_crystal.hide()
 	_clear_occluders()
+
+	_clear_tidal_pool()
 	_show_room_art("", [])
 	_available.clear()
 	_pending = false
@@ -377,6 +484,12 @@ func _engage(initiative: String) -> void:
 	encounter_requested.emit(initiative)
 
 
+func _clear_tidal_pool() -> void:
+	if is_instance_valid(_tidal_pool):
+		_tidal_pool.free()
+		_tidal_pool = null
+
+
 func _repaint() -> void:
 	tiles.clear()
 	for row in range(_rows.size()):
@@ -386,6 +499,8 @@ func _repaint() -> void:
 			var coords: Vector2i
 			if tiles.tile_set == _legacy_tiles:
 				coords = Vector2i({".": 0, "#": 1, "O": 2, "+": 3}[key], 0)
+			elif tiles.tile_set == _tide_tiles:
+				coords = _tide_cells[key] if key != "." else _tide_cells[str((column * 7 + row * 13) % 4)]
 			else:
 				var floor_variant := (row * 13 + column * 7 + row * column) % 17
 				var floor_tile := floor_variant if floor_variant < 6 else floor_variant % 4
@@ -472,6 +587,12 @@ func _show_room_art(template: String, exits: Array, expedition: bool = true) -> 
 	if not old_id.is_empty():
 		_authored_maps[old_id].hide()
 	_show_hall_art(template, exits)
+	if template == "tidecaves_pool" and is_instance_valid(_tidal_pool):
+		tiles.hide()
+	_fissure.visible = template in ["tidecaves_grotto", "boss_tidewarden_grotto", "canto1:tidewarden_seep"]
+	_fissure.set_process(_fissure.visible)
+	if _fissure.visible and not SEEDED.supports(template):
+		_fissure.position = Vector2(150, 102)
 	_painted_id = RuinsArt.map_id(template, exits)
 	_geometry = RuinsArt.room_geometry(_painted_id)
 	if not _painted_id.is_empty():
@@ -482,7 +603,16 @@ func _show_room_art(template: String, exits: Array, expedition: bool = true) -> 
 			_authored_maps[_painted_id] = layer
 		_authored_maps[_painted_id].show()
 		tiles.hide()
-	if expedition and (template in RUINS_TEMPLATES or RuinsArt.ARENA_BY_TEMPLATE.has(template.trim_prefix("canto1:"))):
+	if expedition and template in TIDECAVE_TEMPLATES:
+		if _tide_tiles == null:
+			_tide_tiles = PlaceholderArt.kit_tiles("tidecaves", Vector2i(TILE, TILE))
+			var names := {"#": "wall_top", "~": "edge", "+": "door"}
+			for variant in range(4):
+				names[str(variant)] = "floor_%d" % variant
+			for key: String in names:
+				_tide_cells[key] = PlaceholderArt.kit_cell("tidecaves", "tidecaves_" + names[key])
+		tiles.tile_set = _tide_tiles
+	elif expedition and (template in RUINS_TEMPLATES or RuinsArt.ARENA_BY_TEMPLATE.has(template.trim_prefix("canto1:"))):
 		if _ruins_tiles == null:
 			_ruins_tiles = RuinsArt.tile_set(TILE)
 		tiles.tile_set = _ruins_tiles
@@ -509,8 +639,14 @@ func _check_door() -> void:
 
 
 func _update_camera() -> void:
-	if _hall_art.visible or not _painted_id.is_empty() or (_ruins_tiles != null and tiles.tile_set == _ruins_tiles):
-		# Keep both exits on screen, to the left of the Expedition inventory panel.
+	var modular_ruins := _ruins_tiles != null and tiles.tile_set == _ruins_tiles
+	if not _seeded_spec.is_empty():
+		var extent := fog.size
+		var x := clampf(player.position.x, 190.0, maxf(190.0, extent.x - 190.0)) if extent.x > 380.0 else extent.x / 2.0
+		var y := clampf(player.position.y, 108.0, maxf(108.0, extent.y - 108.0)) if extent.y > 216.0 else extent.y / 2.0
+		camera.position = Vector2(x + 106.0, y + 6.0).round()
+	elif _hall_art.visible or not _painted_id.is_empty() or is_instance_valid(_tidal_pool) or modular_ruins:
+		# Keep the room and its exits to the left of the Expedition inventory panel.
 		camera.position = Vector2(232 if not _light_band.is_empty() else 144, 88)
 	else:
 		camera.position = player.position.round()

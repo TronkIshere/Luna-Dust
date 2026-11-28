@@ -11,7 +11,7 @@
 | Why it exists | Trust in permadeath and burning depends on stable saves, settlement and security |
 | Expected outcomes | Canto I live, with monitoring and recovery in place |
 | Entry criteria | [#116](https://github.com/TronkIshere/Luna-Dust/issues/116) `P6-GATE-01` accepted |
-| Exit criteria | ROADMAP G2: 1 hour complete, no duplicate settlement or item duplication under chaos tests, saves migrate, beta stability acceptable, monitoring and backups in place |
+| Exit criteria | ROADMAP G2: Canto I complete start to finish, accepted #306 human pacing evidence against the approximately 90-minute target, no duplicate settlement or item duplication under chaos tests, saves migrate, beta stability acceptable, monitoring and backups in place |
 | Phase-level acceptance | [#125](https://github.com/TronkIshere/Luna-Dust/issues/125) `P7-INT-01` then [#126](https://github.com/TronkIshere/Luna-Dust/issues/126) `P7-GATE-G2` |
 | Definition of Done | The owner's launch decision is recorded. Release notes published. |
 

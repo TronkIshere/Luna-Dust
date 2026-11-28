@@ -12,6 +12,11 @@ var _role := ""
 var _partner := ""
 var _trading := false
 var _cooperating := false
+var _canto_route := ""
+var _production := false
+var _warning := false
+var _risk_light := -1
+var _hunting := false
 var _sync_dir := ""
 var _elapsed := 0.0
 var _frame := 0
@@ -28,6 +33,11 @@ func run(controller: Node, fixture_path: String) -> void:
 	_record = str(test.get("record", ""))
 	_trading = test.get("mode") == "trade"
 	_cooperating = test.get("mode") == "coop"
+	_canto_route = str(test.get("scenario", ""))
+	_production = test.get("production", false)
+	_warning = test.get("warning", false)
+	_risk_light = int(test["risk_light"]) if test.get("risk_light") != null else -1
+	_hunting = test.get("mode") == "bounty"
 	_sync_dir = str(test.get("sync", ""))
 	var tabs := _town.get_parent() as TabContainer
 	tabs.current_tab = _town.get_index()  # the town must be on screen to walk
@@ -42,6 +52,9 @@ func run(controller: Node, fixture_path: String) -> void:
 		return
 	if _cooperating:
 		await _coop_flow()
+		return
+	if _hunting:
+		await _bounty_flow()
 		return
 	var first: Vector2 = _town.avatars()[_partner].get_meta("target")
 	_trace("sees_partner")
@@ -82,7 +95,7 @@ func run(controller: Node, fixture_path: String) -> void:
 
 
 func _process(delta: float) -> void:
-	if not (_trading or _cooperating) or _record.is_empty() or DisplayServer.get_name() == "headless":
+	if not (_trading or _cooperating or _hunting) or _record.is_empty() or DisplayServer.get_name() == "headless":
 		return
 	_elapsed += delta
 	if _elapsed < 0.2:
@@ -90,8 +103,68 @@ func _process(delta: float) -> void:
 	_elapsed = fmod(_elapsed, 0.2)
 	var frame := get_viewport().get_texture().get_image()
 	if frame.save_png(_record.path_join("frame-%05d.png" % _frame)) != OK:
-		_pair_fail("Could not record a trade frame")
+		_pair_fail("Could not record a Sanctuary frame")
 	_frame += 1
+
+
+func _bounty_flow() -> void:
+	if not _press("ui.bounty.title"):
+		_pair_fail("The Sanctuary bounty board is missing")
+		return
+	var board: SanctuaryBounties = _town.get("_bounties")
+	if not await _wait(func() -> bool: return not board.board.get("contracts", []).is_empty(), "read the bounty contract"):
+		return
+	_bounty_trace("board", board)
+	if not await _wait(func() -> bool: return _bounty_button(board, "ui.bounty.join_area"), "enter the hunt area"):
+		return
+	if _role == "host":
+		var contract: Dictionary = board.board["contracts"][0]
+		var label := tr("ui.bounty.contract") % [contract["wanted"], int(board.board["reward_ld"])]
+		if not await _wait(func() -> bool: return _bounty_button(board, label), "claim the visible eligible contract"):
+			return
+	if not await _wait(func() -> bool: return not board.hunt.is_empty(), "see both companies in the hunt"):
+		return
+	_bounty_trace("hunt", board)
+	while board.hunt.get("state") == "active":
+		var revision: int = board.hunt["revision"]
+		if board.hunt.get("turn_owner") == _town.snapshot["you"]:
+			await get_tree().create_timer(0.3).timeout
+			var label := _bounty_action_label(board) if _role == "host" else "ui.combat.pass"
+			if not await _wait(func() -> bool: return _bounty_button(board, label), "submit the owned hunt turn"):
+				return
+		if not await _wait(func() -> bool: return board.hunt["revision"] != revision or board.hunt["state"] != "active",
+				"observe the next authoritative hunt decision"):
+			return
+	if board.hunt.get("state") != "hunter_won" or int(board.hunt["payout_ld"]) != (4 if _role == "host" else 0):
+		_pair_fail("Unexpected hunt result: " + str(board.hunt))
+		return
+	_bounty_trace("settled", board)
+	await get_tree().create_timer(1.5).timeout
+	print("SANCTUARY BOUNTY PASS ", _role)
+	get_tree().quit()
+
+
+func _bounty_action_label(board: SanctuaryBounties) -> String:
+	var view: Dictionary = board.hunt["view"]
+	for action: Dictionary in view["actions"]:
+		for target: String in action["target_ids"]:
+			if target.begins_with(_partner + ":"):
+				return "%s → %s" % [Localization.display(action["skill_id"]), RankedArena.short_name(target)]
+	return "ui.combat.pass"
+
+
+func _bounty_button(board: SanctuaryBounties, label: String) -> bool:
+	for button: Button in board.find_children("*", "Button", true, false):
+		if button.text == label and button.is_visible_in_tree() and not button.disabled and not board.get("_busy"):
+			button.pressed.emit()
+			return true
+	return false
+
+
+func _bounty_trace(step: String, board: SanctuaryBounties) -> void:
+	print("BOUNTY TRACE ", JSON.stringify({"step": step, "account": _town.snapshot["you"],
+		"hunt": board.hunt.get("id", ""), "revision": board.hunt.get("revision", 0),
+		"state": board.hunt.get("state", ""), "payout_ld": board.hunt.get("payout_ld", 0)}))
 
 
 func _trade_flow() -> void:
@@ -180,7 +253,21 @@ func _coop_flow() -> void:
 	if not await _wait(func() -> bool: return _party().get("members", []).size() == 2, "see both party members"):
 		return
 	var tabs := _town.get_parent() as TabContainer
-	tabs.current_tab = 1
+	if _canto_route.is_empty():
+		tabs.current_tab = 1
+	else:
+		if not _press("ui.coop.choose") or not await _wait(func() -> bool: return tabs.current_tab == 1, "open the real route selector"):
+			return
+		var screen := _controller.get_node("UI/SanctuaryScreen") as SanctuaryScreen
+		if not screen.select_route(_canto_route):
+			_pair_fail("Scheduled V4 route is unavailable from the roster UI")
+			return
+		if _risk_light > 0:
+			var risk := screen.ranks.get_node_or_null("Risk") as Label
+			if risk == null or not risk.is_visible_in_tree() or risk.text != tr("ui.sanctuary.world_modifier") % _risk_light:
+				_pair_fail("The activated Ruins modifier is missing from the displayed risk preview")
+				return
+			print("CANTO PACK RISK ", _risk_light)
 	if not _embark_ids(["knight_1", "rogue_2"]):
 		return
 	if not await _wait(func() -> bool: return _town.notice.text == "ui.coop.ready", "confirm our co-op roster"):
@@ -193,6 +280,9 @@ func _coop_flow() -> void:
 	if not await _wait(func() -> bool: return _view().get("room_id") == "room-0", "enter the shared expedition"):
 		return
 	_coop_trace("embarked")
+	if not _canto_route.is_empty():
+		await _coop_v4(host)
+		return
 	if not await _coop_move("south", "room-1"):
 		return
 	if host and not await _action_coop({"type": "interact", "member_id": "rogue_2", "supply_id": "key"}, _has_watch_relic):
@@ -235,6 +325,153 @@ func _coop_flow() -> void:
 	await get_tree().create_timer(1.0).timeout
 	print("SANCTUARY COOP PASS ", _role)
 	CantoAudio.for_tree(get_tree()).request_quit()
+
+
+func _coop_v4(host: bool) -> void:
+	if _production and not _warning and not await _v4_split_and_regroup(host):
+		return
+	var trail := ["room-5", "room-10", "room-6", "room-11", "room-1"]
+	var observed_seed := false
+	for next: String in trail:
+		var view := _view()
+		var data: Dictionary = view.get("expedition", {})
+		observed_seed = observed_seed or data.has("room_seed")
+		if data.get("feature") == "trap":
+			if not await _action_coop({"type": "interact", "member_id": "rogue_2"},
+					func() -> bool: return _view()["expedition"]["feature"] != "trap"):
+				return
+		if not await _v4_step(next):
+			return
+	if not observed_seed:
+		_pair_fail("No seeded V4 room reached")
+		return
+	if not await _barrier("v4-boss"):
+		return
+	if host and not await _approach_coop():
+		return
+	if not await _fight_coop("v4-joint-boss", 4, false):
+		return
+	if _warning:
+		await _v4_warning(host)
+		return
+	if not await _v4_step("room-2"):
+		return
+	if not await _action_coop({"type": "interact", "member_id": "knight_1"},
+			func() -> bool: return _view()["expedition"]["feature"] != "objective"):
+		return
+	_coop_trace("v4-objective")
+	if not await _v4_step("room-3") or not await _action_coop({"type": "extract"},
+			func() -> bool: return _view().get("ending") == "full_extraction"):
+		return
+	_coop_trace("v4-extracted")
+	await get_tree().create_timer(1.0).timeout
+	print("SANCTUARY COOP PASS ", _role)
+	CantoAudio.for_tree(get_tree()).request_quit()
+
+
+func _v4_warning(host: bool) -> void:
+	if host:
+		if not await _v4_step("room-2") or not await _v4_step("room-3"):
+			return
+	else:
+		for room_id: String in ["room-11", "room-6", "room-10", "room-5", "room-8", "room-4"]:
+			if not await _v4_step(room_id):
+				return
+		if not await _approach_coop() or not await _v4_request_assistance():
+			return
+	if not await _barrier("v4-assistance-requested"):
+		return
+	if host:
+		await _controller.call("_command", {"type": "extract"})
+		var panel: ConfirmPanel
+		for node: Node in _controller.get_node("UI").get_children():
+			if node is ConfirmPanel and node.yes.text == "ui.bounty.confirm_exit":
+				panel = node
+				break
+		if panel == null or not panel.is_visible_in_tree():
+			_pair_fail("No visible bounty warning before early extraction")
+			return
+		_coop_trace("v4-bounty-warning")
+		await get_tree().create_timer(1.0).timeout
+		panel.yes.pressed.emit()
+		if not await _wait(func() -> bool: return _view().get("ending") == "partial_extraction", "confirm early extraction"):
+			return
+		_coop_trace("v4-bounty-confirmed")
+	if not await _barrier("v4-warning-confirmed"):
+		return
+	if not host:
+		for _turn in range(70):
+			if _view().get("type") != "combat":
+				break
+			if not await _wait(func() -> bool: return _view().get("type") != "combat" or _owns_coop_turn(),
+					"wait for the abandoned company turn"):
+				return
+			if _view().get("type") == "combat":
+				var can_retreat: bool = _view().get("retreat", {}).get("available", false)
+				await _controller.call("_command", {"type": "retreat" if can_retreat else "pass_turn"})
+		if _view().get("type") == "exploration" and not await _action_coop({"type": "desperate_retreat"},
+				func() -> bool: return _view().get("type") == "complete"):
+			return
+		if _view().get("type") != "complete":
+			_pair_fail("The abandoned company did not resolve its expedition")
+			return
+		_coop_trace("v4-abandoned-settled")
+	await get_tree().create_timer(1.0).timeout
+	print("SANCTUARY COOP PASS ", _role)
+	CantoAudio.for_tree(get_tree()).request_quit()
+
+
+func _v4_request_assistance() -> bool:
+	for _turn in range(70):
+		if not await _wait(func() -> bool: return _view().get("type") != "combat" or _owns_coop_turn(),
+				"wait for the separate patrol"):
+			return false
+		if _view().get("type") != "combat":
+			break
+		var state: Dictionary = _controller.get("_coop")
+		if state.get("assistance_available", false):
+			await _controller.call("_signal_bounty_assistance", "request")
+			_coop_trace("v4-assistance-requested")
+			return true
+		await _controller.call("_command", {"type": "pass_turn"})
+	_pair_fail("The separate patrol never put a party member in Last Breath")
+	return false
+
+
+func _v4_split_and_regroup(host: bool) -> bool:
+	var approach := ["room-5", "room-8", "room-4"] if host else ["room-5", "room-10", "room-6", "room-11", "room-1"]
+	for room_id: String in approach:
+		if not await _v4_step(room_id):
+			return false
+	if not await _barrier("v4-at-separate-rooms") or not await _approach_coop():
+		return false
+	if not await _fight_coop("v4-separate", 2, true):
+		return false
+	var regroup := ["room-8", "room-5"] if host else ["room-11", "room-6", "room-10", "room-5"]
+	for room_id: String in regroup:
+		if not await _v4_step(room_id):
+			return false
+	if not await _barrier("v4-regrouped"):
+		return false
+	_coop_trace("v4-regrouped")
+	return true
+
+
+func _v4_step(next: String) -> bool:
+	var view := _view()
+	if view.get("room_id") == next:
+		return true
+	var cells := {}
+	for row: Dictionary in view["expedition"]["map"]:
+		cells[row["room_id"]] = Vector2i(int(row["x"]), int(row["y"]))
+	if not cells.has(view["room_id"]) or not cells.has(next):
+		_pair_fail("V4 route missing room " + next)
+		return false
+	var direction: String = DIRECTIONS.get(cells[next] - cells[view["room_id"]], "")
+	if direction not in view["exits"]:
+		_pair_fail("V4 route missing exit to " + next)
+		return false
+	return await _coop_move(direction, next)
 
 
 func _coop_move(direction: String, room: String) -> bool:

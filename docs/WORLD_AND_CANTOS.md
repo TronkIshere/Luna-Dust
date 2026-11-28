@@ -119,13 +119,13 @@ A major narrative release that adds a defined slice of story and content on top 
 
 ### 5.3 Canto I framework (structure only; the story is the team's)
 
-**D-37, decided by the owner 2026-11-26** (supersedes D-34; [CANTO_I_PRODUCTION_SPEC.md](CANTO_I_PRODUCTION_SPEC.md) §1 and §5). The ≈ 1-hour target is CONFIRMED and is re-measured at #115 `P6-QA-02`. An overrun triggers the Canto I cut order (ROADMAP §8), not a silent scope increase.
+**D-37, decided by the owner 2026-11-26** (supersedes D-34; [CANTO_I_PRODUCTION_SPEC.md](CANTO_I_PRODUCTION_SPEC.md) §1 and §5). The delegated Owner revised C-10 to approximately 90 minutes for a normal human first playthrough on 2026-11-28 ICT. #115 supplies machine evidence and #306 measures human pacing before G2. [Owner revision](https://github.com/TronkIshere/Luna-Dust/issues/116#issuecomment-7233653777).
 
 | Field | Framework |
 |-------|-----------|
 | Narrative purpose | Establish the world, its atmosphere, the Dust, the company, and the first mystery. End with a meaningful revelation or turn that makes players want Canto II. |
 | Intended experience | Arrive → learn to survive → first losses → understand what's at stake → first major confrontation → a hook |
-| Playtime | **≈ 1 hour** for a first playthrough. Replayable expeditions extend it, but scope is planned for one hour. |
+| Playtime | **Approximately 90 minutes** for a normal human first playthrough. Replayable expeditions can extend play. Human pacing evidence is due at #306. |
 | Locations (D-37) | The prologue (Z0–Z5) and the Sanctuary (poor quarter and guild hall) + **two regions**: Ancient Ruins and Tidecaves |
 | Gameplay | The full core loop: exploration, light, hunger, combat, stress with Breaks, Last Breath, permadeath, extraction, item loss. A tutorial woven into the first expedition. |
 | Cast (D-37, D-41) | **5 playable classes**. Julian, Alice and the Sanctuary NPCs. 4–5 enemy types and 2 two-rank bosses per region. |

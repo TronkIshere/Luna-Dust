@@ -58,12 +58,92 @@
    "w": 600,
    "lines": 2
   },
+  "ui.bounty.area_closed": {
+   "w": 420,
+   "lines": 1
+  },
+  "ui.bounty.area_ready": {
+   "w": 420,
+   "lines": 1
+  },
+  "ui.bounty.assist_agree": {
+   "w": 154,
+   "lines": 1
+  },
+  "ui.bounty.assist_request": {
+   "w": 154,
+   "lines": 1
+  },
+  "ui.bounty.assist_withdraw": {
+   "w": 154,
+   "lines": 1
+  },
+  "ui.bounty.confirm_exit": {
+   "w": 420,
+   "lines": 1
+  },
+  "ui.bounty.contract": {
+   "w": 420,
+   "lines": 1
+  },
+  "ui.bounty.deadline": {
+   "w": 420,
+   "lines": 1
+  },
+  "ui.bounty.ended": {
+   "w": 420,
+   "lines": 1
+  },
+  "ui.bounty.health": {
+   "w": 420,
+   "lines": 1
+  },
+  "ui.bounty.join_area": {
+   "w": 420,
+   "lines": 1
+  },
+  "ui.bounty.leave_area": {
+   "w": 420,
+   "lines": 1
+  },
+  "ui.bounty.reward": {
+   "w": 420,
+   "lines": 1
+  },
+  "ui.bounty.roster": {
+   "w": 420,
+   "lines": 1
+  },
+  "ui.bounty.swap": {
+   "w": 420,
+   "lines": 1
+  },
+  "ui.bounty.title": {
+   "w": 154,
+   "lines": 1
+  },
+  "ui.bounty.unavailable": {
+   "w": 420,
+   "lines": 1
+  },
+  "ui.bounty.warning": {
+   "w": 420,
+   "lines": 3
+  },
+  "ui.bounty.warning_title": {
+   "w": 420,
+   "lines": 1
+  },
   "ui.combat.choose_ally": {
    "w": 200,
    "lines": 1
   },
   "ui.combat.choose_recipient": {
    "w": 200,
+   "lines": 1
+  },
+  "ui.combat.crit_percent": {
+   "w": 120,
    "lines": 1
   },
   "ui.combat.hit_hidden": {
@@ -128,6 +208,11 @@
     12,
     "▶ Knight 1  →  Rogue 2  →  Shade  →  Watchman"
    ]
+  },
+  "ui.combat.skill_rank_tooltip": {
+   "w": 300,
+   "lines": 2,
+   "args": ["1, 2, 3, 4", "1, 2, 3, 4"]
   },
   "ui.combat.stacks": {
    "w": 100,
@@ -925,6 +1010,154 @@
    "w": 340,
    "lines": 3
   },
+  "ui.guild.cooldown": {
+   "w": 450,
+   "lines": 2
+  },
+  "ui.guild.emblem": {
+   "w": 450,
+   "lines": 2
+  },
+  "ui.guild.emblem_adventurers": {
+   "w": 360,
+   "lines": 2
+  },
+  "ui.guild.emblem_aeloria": {
+   "w": 360,
+   "lines": 2
+  },
+  "ui.guild.emblem_ancients": {
+   "w": 360,
+   "lines": 2
+  },
+  "ui.guild.emblem_blood_basin": {
+   "w": 360,
+   "lines": 2
+  },
+  "ui.guild.emblem_church": {
+   "w": 360,
+   "lines": 2
+  },
+  "ui.guild.emblem_earthfolk": {
+   "w": 360,
+   "lines": 2
+  },
+  "ui.guild.emblem_fishfolk": {
+   "w": 360,
+   "lines": 2
+  },
+  "ui.guild.emblem_mine_brothers": {
+   "w": 360,
+   "lines": 2
+  },
+  "ui.guild.emblem_royal": {
+   "w": 360,
+   "lines": 2
+  },
+  "ui.guild.filtered": {
+   "w": 450,
+   "lines": 2
+  },
+  "ui.guild.invalid_characters": {
+   "w": 450,
+   "lines": 2
+  },
+  "ui.guild.invalid_emblem": {
+   "w": 450,
+   "lines": 2
+  },
+  "ui.guild.invalid_length": {
+   "w": 450,
+   "lines": 2
+  },
+  "ui.guild.name": {
+   "w": 450,
+   "lines": 2
+  },
+  "ui.guild.name_hint": {
+   "w": 450,
+   "lines": 2
+  },
+  "ui.guild.save": {
+   "w": 450,
+   "lines": 2
+  },
+  "ui.guild.sign_in": {
+   "w": 450,
+   "lines": 2
+  },
+  "ui.guild.taken": {
+   "w": 450,
+   "lines": 2
+  },
+  "ui.guild.unavailable": {
+   "w": 450,
+   "lines": 2
+  },
+  "ui.inspect.accuracy": {
+   "w": 190,
+   "lines": 2
+  },
+  "ui.inspect.clears": {
+   "w": 190,
+   "lines": 2
+  },
+  "ui.inspect.crit": {
+   "w": 190,
+   "lines": 2
+  },
+  "ui.inspect.damage": {
+   "w": 190,
+   "lines": 2
+  },
+  "ui.inspect.deathblow": {
+   "w": 190,
+   "lines": 2
+  },
+  "ui.inspect.dodge": {
+   "w": 190,
+   "lines": 2
+  },
+  "ui.inspect.equipment_armour": {
+   "w": 72,
+   "lines": 1
+  },
+  "ui.inspect.equipment_trinket_1": {
+   "w": 72,
+   "lines": 1
+  },
+  "ui.inspect.equipment_trinket_2": {
+   "w": 72,
+   "lines": 1
+  },
+  "ui.inspect.equipment_weapon": {
+   "w": 72,
+   "lines": 1
+  },
+  "ui.inspect.heal": {
+   "w": 190,
+   "lines": 2
+  },
+  "ui.inspect.light": {
+   "w": 190,
+   "lines": 2
+  },
+  "ui.inspect.protection": {
+   "w": 190,
+   "lines": 2
+  },
+  "ui.inspect.speed": {
+   "w": 190,
+   "lines": 2
+  },
+  "ui.inspect.stress": {
+   "w": 190,
+   "lines": 2
+  },
+  "ui.inspect.stress_change": {
+   "w": 190,
+   "lines": 2
+  },
   "ui.loading.tip_1": {
    "w": 608,
    "lines": 2
@@ -1429,6 +1662,50 @@
    "w": 160,
    "lines": 1
   },
+  "ui.recovery.claim": {
+   "w": 420,
+   "lines": 1
+  },
+  "ui.recovery.contract": {
+   "w": 420,
+   "lines": 1
+  },
+  "ui.recovery.corpse_map": {
+   "w": 420,
+   "lines": 2
+  },
+  "ui.recovery.empty": {
+   "w": 420,
+   "lines": 1
+  },
+  "ui.recovery.expired": {
+   "w": 420,
+   "lines": 1
+  },
+  "ui.recovery.loot_partner": {
+   "w": 140,
+   "lines": 1
+  },
+  "ui.recovery.move": {
+   "w": 420,
+   "lines": 1
+  },
+  "ui.recovery.received": {
+   "w": 420,
+   "lines": 1
+  },
+  "ui.recovery.time": {
+   "w": 420,
+   "lines": 1
+  },
+  "ui.recovery.title": {
+   "w": 140,
+   "lines": 1
+  },
+  "ui.recovery.unavailable": {
+   "w": 420,
+   "lines": 2
+  },
   "ui.settings.action": {
    "w": 180,
    "lines": 1
@@ -1798,6 +2075,10 @@
    "w": 100,
    "lines": 1
   },
+  "ui.status.empower": {
+   "w": 100,
+   "lines": 1
+  },
   "ui.status.guard": {
    "w": 100,
    "lines": 1
@@ -1811,6 +2092,10 @@
    "lines": 1
   },
   "ui.status.taunt": {
+   "w": 100,
+   "lines": 1
+  },
+  "ui.status.ward": {
    "w": 100,
    "lines": 1
   },

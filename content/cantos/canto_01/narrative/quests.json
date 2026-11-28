@@ -28,12 +28,12 @@
     {
      "id": "canto1:quest_prologue_wall",
      "text": "canto1:quest.prologue.wall",
-     "done_when": "FLAG_B1_DONE"
+     "done_when": "FLAG_COURT_CHECKED"
     },
     {
      "id": "canto1:quest_prologue_shrine",
      "text": "canto1:quest.prologue.shrine",
-     "done_when": "FLAG_B2_DONE"
+     "done_when": "FLAG_SHARD"
     },
     {
      "id": "canto1:quest_prologue_hatch",
@@ -43,7 +43,7 @@
     {
      "id": "canto1:quest_prologue_corridor",
      "text": "canto1:quest.prologue.corridor",
-     "done_when": "FLAG_B3_DONE"
+     "done_when": "FLAG_PASSAGE_CHECKED"
     },
     {
      "id": "canto1:quest_prologue_hill",

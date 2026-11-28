@@ -180,10 +180,16 @@ static func kit_cell(kit: String, frame_name: String) -> Vector2i:
 
 
 ## A TileSet with one atlas tile per frame of the kit sheet (source 0). Default material: Light2D reaches it (D-53).
-static func kit_tiles(kit: String) -> TileSet:
+static func kit_tiles(kit: String, world_size := Vector2i.ZERO) -> TileSet:
 	var size := tile_size(kit)
 	var atlas := TileSetAtlasSource.new()
 	atlas.texture = load(KIT_SHEETS + kit + "_tiles.png")
+	if world_size != Vector2i.ZERO and world_size != size:
+		var sheet := atlas.texture.get_image()
+		sheet.resize(sheet.get_width() * world_size.x / size.x,
+			sheet.get_height() * world_size.y / size.y, Image.INTERPOLATE_NEAREST)
+		atlas.texture = ImageTexture.create_from_image(sheet)
+		size = world_size
 	atlas.texture_region_size = size
 	for frame_name: String in _map(KIT_SHEETS + kit + "_tiles.json")["frames"]:
 		atlas.create_tile(kit_cell(kit, frame_name))

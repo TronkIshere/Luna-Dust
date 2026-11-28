@@ -143,11 +143,15 @@ func _pack_grid() -> void:
 	root.add_child(hud)
 	await process_frame
 	var slots := hud.get_node("%PackSlots") as GridContainer
+	var actions: Array[Dictionary] = []
+	hud.action_requested.connect(func(action: Dictionary) -> void: actions.append(action))
+	var language := Localization.language()
 	for start in range(0, ids.size(), 16):  # the pack holds 16 slots, so show the items in pages
 		var page := ids.slice(start, start + 16)
 		var view := {"type": "exploration", "room_id": "room_1", "light": 86, "exits": [], "expedition": {
 			"room_template": "hall", "feature": "none", "light_band": "bright", "actions": [],
-			"hunger": {"rooms_until_meal": 3, "rations_required": 1}, "party": [{"id": "hero", "max_hp": 9, "hp": 9, "stress": 0}],
+			"hunger": {"rooms_until_meal": 3, "rations_required": 1},
+			"party": [{"id": "knight_1", "max_hp": 9, "hp": 6, "stress": 31}],
 			"pack": page.map(func(id: String) -> Dictionary: return {"id": id, "kind": "found_loot"}),
 			"map": [{"room_id": "room_1", "visited": true, "x": 0, "y": 0}]}}
 		check(hud.present(view) == OK, "the exploration HUD accepts a pack of canto1 items from %d" % start)
@@ -158,7 +162,138 @@ func _pack_grid() -> void:
 			check(ok, "%s: pack item resolves to its own icon in the exploration pack grid" % page[i])
 			if ok:
 				print("PASS %s pack_grid icon=%s" % [page[i], icon.resource_path.get_file()])
+		if start == 0 and not page.is_empty():
+			var initial := view.duplicate(true)
+			var party := hud.get_node("%PartyStatus") as HBoxContainer
+			var card := party.get_child(0) as VBoxContainer
+			var portrait := (card.get_child(0) as TextureRect).texture as AtlasTexture
+			check(portrait != null and portrait.atlas.resource_path.ends_with("/knight.png")
+				and (card.get_child(1) as Label).text == "6/9\n◆ 31", "Exploration shows the current portrait, HP and stress")
+			var hints: bool = GameSettings.value("hints")
+			var prompt := hud.get_node("%Prompt") as Label
+			GameSettings.set_value("hints", false, false)
+			check(not prompt.visible, "Turning off hints hides the exploration prompt")
+			GameSettings.set_value("hints", true, false)
+			check(prompt.visible, "Turning on hints restores the exploration prompt")
+			GameSettings.set_value("hints", hints, false)
+			var slot := slots.get_child(0) as Button
+			var title := hud.get_node("%ItemName") as Label
+			var lore := hud.get_node("%ItemLore") as Label
+			var stats := hud.get_node("%ItemStats") as Label
+			var inspect := hud.get_node("%ItemInspect") as PanelContainer
+			Localization.set_language("en", false)
+			await process_frame
+			slot.pressed.emit()
+			await process_frame
+			check(inspect.visible and title.text == "● Knight longsword" and stats.text.contains("6–11")
+				and lore.text.begins_with("A temple longsword"), "Inspect opens the Canto item with its rarity glyph, stats and English lore")
+			Localization.set_language("vi", false)
+			await process_frame
+			check(inspect.visible and title.text == "● Trường kiếm hiệp sĩ" and slot.tooltip_text.begins_with("Trường kiếm hiệp sĩ")
+				and lore.text.begins_with("Trường kiếm của dòng đền"), "Open item details and its pack tooltip follow the locale")
+			check(inspect.get_rect().end.x <= 616 and inspect.get_rect().end.y <= 257,
+				"The Vietnamese inspect layout stays inside the available HUD area")
+			check(hud.close_item_inspect() and not inspect.visible and slot.has_focus(),
+				"Close restores focus to the selected pack slot")
+			slot.pressed.emit()
+			hud.reset_expedition()
+			check(not inspect.visible and actions.is_empty() and view == initial,
+				"Inspect, language change, close and reset emit no gameplay commands and preserve the projection")
+			Localization.set_language(language, false)
+			check(hud.present(view) == OK, "The inventory can reopen after reset")
+			_check_rarity_glyphs(hud, slots, title, page)
+		if "canto1:remembering_armour_shard" in page:
+			await _check_equipment_and_lore(hud, slots, view, page, actions)
 	hud.queue_free()
+
+
+func _check_equipment_and_lore(hud: ExplorationHud, slots: GridContainer, view: Dictionary, page: Array, actions: Array) -> void:
+	var before := failures
+	var equipped := view.duplicate(true)
+	var equipment: Dictionary = {
+		"weapon": {"id": "12:blade", "template_id": "canto1:knight_longsword"},
+		"trinket_2": {"id": "12:charm", "template_id": "canto1:tide_eye_tooth_charm"},
+	}
+	equipped["expedition"]["party"][0]["equipment"] = equipment
+	var panel := hud.get_node("%Equipment") as PanelContainer
+	var equipment_slots := hud.get_node("%EquipmentSlots") as GridContainer
+	check(not panel.visible, "An older projection does not show guessed equipment")
+	check(hud.present(equipped) == OK and panel.visible and equipment_slots.get_child_count() == 4,
+		"Authoritative equipment renders all four slots separately from the pack")
+	var weapon := equipment_slots.get_child(0) as Button
+	var empty_armour := equipment_slots.get_child(1) as Button
+	var first_trinket := equipment_slots.get_child(2) as Button
+	var second_trinket := equipment_slots.get_child(3) as Button
+	check(weapon.icon != null and empty_armour.disabled and first_trinket.disabled and second_trinket.icon != null,
+		"Weapon, armour and the two trinkets preserve the provided slot positions")
+	weapon.pressed.emit()
+	var title := hud.get_node("%ItemName") as Label
+	check(title.text.begins_with("● ") and hud.close_item_inspect() and weapon.has_focus(),
+		"An equipment slot opens the same item inspect, and Back restores equipment focus")
+	var shard_index := page.find("canto1:remembering_armour_shard")
+	(slots.get_child(shard_index) as Button).pressed.emit()
+	var lore := hud.get_node("%ItemLore") as Label
+	var language := Localization.language()
+	for locale: String in ["en", "vi"]:
+		Localization.set_language(locale, false)
+		await process_frame
+		equipped["expedition"]["world_flags"] = []
+		check(hud.present(equipped) == OK and lore.text == TranslationServer.translate("canto1:item.remembering_armour_shard.lore"),
+			"The shard uses its original lore without the world flag in " + locale)
+		equipped["expedition"]["world_flags"] = ["canto1:moonwatch_beast_defeated"]
+		check(hud.present(equipped) == OK and lore.text == TranslationServer.translate("canto1:item.remembering_armour_shard.lore_dimmed"),
+			"The canonical Moonwatch flag changes the selected shard lore in " + locale)
+	Localization.set_language(language, false)
+	await process_frame
+	var expected_projection := equipped.duplicate(true)
+	check(equipped == expected_projection and actions.is_empty(), "Equipment and conditional lore leave the authority untouched")
+	hud.close_item_inspect()
+	equipment["weapon"] = {"id": "12:knight_1:weapon", "template_id": "knight_sword"}
+	equipment["armour"] = {"id": "12:knight_1:armour", "template_id": "core:knight_mail"}
+	check(hud.present(equipped) == OK and not weapon.disabled and not empty_armour.disabled,
+		"Hosted legacy and core-prefixed starter templates can both be inspected")
+	weapon.pressed.emit()
+	check(title.text.ends_with(TranslationServer.translate("canto1:item.knight_longsword.name"))
+		and (hud.get_node("%ItemIcon") as TextureRect).texture != null and hud.close_item_inspect(),
+		"The emitted sword template resolves to authored name and art")
+	empty_armour.pressed.emit()
+	check(title.text.ends_with(TranslationServer.translate("canto1:item.temple_plate.name")) and hud.close_item_inspect()
+		and equipment["armour"]["template_id"] == "core:knight_mail" and actions.is_empty(),
+		"The emitted armour template resolves without rewriting the equipped instance")
+	if failures == before:
+		print("PASS four equipment slots, inspect focus, Moonwatch lore variant and unchanged projection")
+
+
+func _check_rarity_glyphs(hud: ExplorationHud, slots: GridContainer, title: Label, ids: Array) -> void:
+	var examples := {
+		"canto1:knight_longsword": "●",
+		"canto1:tide_eye_tooth_charm": "◆",
+		"canto1:broken_rosary": "✦",
+	}
+	for id: String in examples:
+		var index := ids.find(id)
+		check(index >= 0, "Pack contains the rarity example " + id)
+		if index >= 0:
+			(slots.get_child(index) as Button).pressed.emit()
+			_check_rarity_glyph(title, examples[id], id)
+			hud.close_item_inspect()
+	# The first Canto pack has no rare item. Use existing metadata with a test-only rarity.
+	var first: Dictionary = hud._item_catalog[ids[0]]
+	var rare := first.duplicate()
+	rare["rarity"] = "rare"
+	hud._item_catalog[ids[0]] = rare
+	(slots.get_child(0) as Button).pressed.emit()
+	_check_rarity_glyph(title, "★", "rare fixture")
+	hud.close_item_inspect()
+	hud._item_catalog[ids[0]] = first
+
+
+func _check_rarity_glyph(title: Label, glyph: String, item: String) -> void:
+	var visible_glyph := title.is_visible_in_tree() and title.text.begins_with(glyph + " ") \
+		and title.get_theme_font("font").has_char(glyph.unicode_at(0))
+	check(visible_glyph, "Inspect shows a supported rarity glyph for " + item)
+	if visible_glyph:
+		print("PASS %s inspect_rarity=%s" % [item, glyph])
 
 
 func check(passed: bool, description: String) -> void:

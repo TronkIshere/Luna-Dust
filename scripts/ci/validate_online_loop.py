@@ -56,6 +56,13 @@ def check(package, output):
         'endings': sql(f"SELECT string_agg(ending, ',' ORDER BY settled_at) FROM settlements WHERE account_id = {int(account)}").split(','),
         'deaths': int(sql(f'SELECT count(*) FROM chronicle_entries WHERE account_id = {int(account)}')),
         'burns': int(sql(f'SELECT count(*) FROM item_burns WHERE account_id = {int(account)}')),
+        'recoverable_after_wipe': int(sql(f"""SELECT count(*) FROM fallen_recovery_items i
+            JOIN fallen_recovery_contracts c ON c.id = i.contract_id
+            JOIN settlements s ON s.account_id = c.account_id AND s.expedition_id = c.expedition_id
+            WHERE c.account_id = {int(account)} AND s.ending = 'party_wipe' AND i.state = 'fallen'
+                AND c.expires_at > clock_timestamp() AND NOT EXISTS (
+                    SELECT 1 FROM item_burns b WHERE b.account_id = c.account_id
+                    AND b.expedition_id = c.expedition_id AND b.item_id = i.item_id)""")),
         'dust': int(sql(f"SELECT coalesce((SELECT balance FROM ledger_accounts WHERE code = 'player:{int(account)}'), 0)")),
         # #307 solo path: the client entered the shared Sanctuary alone (one presence row) and never needed a party.
         'presence': int(sql(f'SELECT count(*) FROM sanctuary_presence WHERE account_id = {int(account)}')),
@@ -74,7 +81,9 @@ def check(package, output):
     print('DATABASE', json.dumps(database))
     ok = (len(expeditions) == 3 and database['endings'] == client['endings'] and database['deaths'] == client['deaths']
           and database['dust'] == client['dust'] and database['discrepancies'] == 0 and client['deaths'] > 0
-          and database['presence'] == 1 and database['parties'] == 0 and database['burns'] > 0 and metrics.get('expeditions') == '3' and any(ending.endswith('_extraction') for ending in client['endings']))
+          and database['presence'] == 1 and database['parties'] == 0 and database['burns'] > 0
+          and database['recoverable_after_wipe'] > 0 and metrics.get('expeditions') == '3'
+          and any(ending.endswith('_extraction') for ending in client['endings']))
     (output / 'summary.json').write_text(json.dumps({'client': client, 'database': database, 'expeditions': expeditions},
                                                     indent=2) + '\n', encoding='utf-8')
     print('PASS online loop: 3 expeditions, database matches the client' if ok else 'FAIL online loop: mismatch')

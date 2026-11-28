@@ -13,6 +13,7 @@ const SNAP_PIXELS := 2.0
 
 var remote: RemoteSession
 var cooperative := false
+var hunt_roster: Array[String] = []
 var coop_scenario := "expedition"
 var coop_tier := "easy"
 var snapshot: Dictionary = {}
@@ -36,6 +37,8 @@ var _players := VBoxContainer.new()
 var _social := VBoxContainer.new()
 var notice := Label.new()
 var _trade: SanctuaryTrade
+var _recovery: SanctuaryRecovery
+var _bounties: SanctuaryBounties
 
 
 func _init() -> void:
@@ -51,6 +54,8 @@ func _init() -> void:
 	_side.add_child(heading)
 	_side.add_child(_players)
 	_side.add_child(_social)
+	_side.add_child(_button("ui.recovery.title", _show_recovery))
+	_side.add_child(_button("ui.bounty.title", _show_bounties))
 	notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	notice.text = "ui.shared.solo"
 	_side.add_child(notice)
@@ -88,6 +93,10 @@ func close() -> void:
 	opened = false
 	if is_instance_valid(_trade):
 		_trade.hide()
+	if is_instance_valid(_recovery):
+		_recovery.hide()
+	if is_instance_valid(_bounties):
+		_bounties.hide()
 	await remote.call_api(HTTPClient.METHOD_POST, "/sanctuary/leave")
 
 
@@ -130,6 +139,10 @@ func present(view: Dictionary) -> Error:
 		opened = false  # the server already moved both members out of the town
 		if is_instance_valid(_trade):
 			_trade.hide()
+		if is_instance_valid(_recovery):
+			_recovery.hide()
+		if is_instance_valid(_bounties):
+			_bounties.hide()
 		notice.text = "ui.shared.party_embarked"
 		party_embarked.emit()
 	return OK
@@ -152,7 +165,7 @@ func _process(delta: float) -> void:
 		_animate(avatar, step)
 	if not opened or remote == null:
 		return
-	if is_visible_in_tree() and (not is_instance_valid(_trade) or not _trade.visible):
+	if is_visible_in_tree() and not _overlay_visible():
 		var direction := Input.get_vector("walk_left", "walk_right", "walk_up", "walk_down")
 		var speed := ExplorationRoom.RUN_SPEED if Input.is_action_pressed("walk_run") else ExplorationRoom.WALK_SPEED
 		_me.position = (_me.position + direction * speed * delta).clamp(Vector2.ZERO, _area)
@@ -201,7 +214,8 @@ func _accept(result: Dictionary) -> bool:
 func _act(path: String, body: Variant = null) -> void:
 	var result := await remote.call_api(HTTPClient.METHOD_POST, path, body)
 	if result.get("status", 0) / 100 != 2:
-		notice.text = tr("ui.shared.refused") % result.get("response", {}).get("code", result.get("transport_error", "invalid_response"))
+		var code: String = result.get("response", {}).get("code", result.get("transport_error", "invalid_response"))
+		notice.text = tr("ui.error.update_required") if code == "update_required" else tr("ui.shared.refused") % code
 	_since_tick = TICK_SECONDS  # refresh on the next frame
 
 
@@ -260,6 +274,35 @@ func _show_trade(peer: String) -> void:
 		_trade = SanctuaryTrade.new()
 		overlay.add_child(_trade)
 	_trade.show_trade(remote, snapshot["you"], peer)
+
+
+func _show_recovery() -> void:
+	if not opened or remote == null:
+		return
+	if not is_instance_valid(_recovery):
+		var overlay := CanvasLayer.new()
+		overlay.layer = 40
+		add_child(overlay)
+		_recovery = SanctuaryRecovery.new()
+		overlay.add_child(_recovery)
+	_recovery.open_recovery(remote)
+
+
+func _show_bounties() -> void:
+	if not opened or remote == null or not snapshot.has("you"):
+		return
+	if not is_instance_valid(_bounties):
+		var overlay := CanvasLayer.new()
+		overlay.layer = 40
+		add_child(overlay)
+		_bounties = SanctuaryBounties.new()
+		overlay.add_child(_bounties)
+	_bounties.open_bounties(remote, snapshot["you"], hunt_roster)
+
+
+func _overlay_visible() -> bool:
+	return (is_instance_valid(_trade) and _trade.visible) or (is_instance_valid(_recovery) and _recovery.visible) \
+		or (is_instance_valid(_bounties) and _bounties.visible)
 
 
 func _build_area(size: Vector2) -> void:

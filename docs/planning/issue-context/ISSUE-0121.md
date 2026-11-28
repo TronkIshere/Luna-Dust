@@ -159,22 +159,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/121-p7-ops-01`)
-- **PR:** —
-- **Last verified commit:** —
+- **Status:** IN PROGRESS
+- **Started:** 2026-11-28
+- **Branch:** `feature/121-p7-ops-01`
+- **PR:** [#368](https://github.com/TronkIshere/Luna-Dust/pull/368) (draft)
+- **Last verified commit:** `ee27208` (implementation)
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/6 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #98 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #98 are open. Do not create a branch.
+- **Work completed:** Added a release image build and digest-based promotion workflow, release Compose configuration, Prometheus metrics and rules, and an incident, rollback and recovery runbook.
+- **Files changed:** `.github/workflows/release-ops.yml`, `server/compose.release.yml`, `server/ops/`, the service's settlement instrumentation, and `docs/OPERATIONS_RUNBOOK.md`.
+- **Tests run and results:** `mvnw.cmd -B clean verify` passed, with 104 service tests reported (3 skipped). Targeted `SettlementTest` passed (5 tests), including Prometheus metric naming and cleanup on commit and rollback. Promtool alert fixtures, Compose config validation, workflow lint and offline issue-context validation passed. Local PITR and notification drill results are recorded below.
+- **AC status:** Local PITR restored a working release service. Both alerts fired and resolved at a local Alertmanager API test receiver. Managed provider and on-call routing verification are pending. The owner waived waiting for hosted CI. Independent review is pending.
+- **Final interfaces and contracts:** No gameplay wire or schema changes. Release metrics use the private management port; settlement backlog measures in-flight transaction duration through commit or rollback.
+- **Known limitations / remaining work:** Configure the staging and production runner, TLS, managed PostgreSQL recovery policy and on-call receiver. The local PITR sample had zero dust awards. The local alert receiver simulated the Alertmanager API, so actual paging and provider retention remain unverified. A rolled-back transaction is retried by the client and does not form a durable backlog.
+- **Blockers:** #98 is accepted. #116 remains open and must be accepted before #121 can be completed.
+- **Decisions made during execution:** Proposed initial thresholds of 30 seconds for pending settlement and 5% for HTTP server errors, with alert persistence covered by the rule tests. Promotion takes the staging image by digest.
+- **Downstream implications:** #124 still needs an accepted staging deployment and operational evidence.
+- **Next exact action:** Review the PR and confirm the local evidence for issue acceptance. Verify the configured provider and on-call receiver when provisioning the deployment environment.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0098.md; the documents in §C
 
 ### Upstream change notices
@@ -185,4 +185,9 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-11-28 | Started from updated master after verifying #98 is accepted. Implemented release operations configuration and ran targeted settlement and alert checks. |
+| 2026-11-28 | Ran local PITR and Prometheus notification drills using only cached images. |
+
+**Local drill evidence, 2026-11-28.** PostgreSQL `18.7` used a streamed base backup and archived WAL. The source had `drill1:desperate_retreat:0` and `drill2:desperate_retreat:0`. The isolated database replayed to the named restore point at LSN `0/405FFB8` and contained only `drill1:desperate_retreat:0`. The packaged service returned readiness `UP` against the restored database. Resending the first expedition command returned the original response and left the settlement rows unchanged.
+
+Prometheus `3.5.0` scraped a local fixture (40 seconds in flight and 10% HTTP 5xx), then sent `firing` and `resolved` payloads for both `LunaSettlementBacklog` and `LunaApiErrorRate` to a loopback Alertmanager API stand-in. The transport drill shortened the alert hold times to 3 and 5 seconds. The repository's Promtool fixtures tested the actual 1- and 5-minute hold times.

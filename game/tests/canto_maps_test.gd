@@ -3,11 +3,15 @@ extends SceneTree
 ## needs is reachable, the Sanctuary is safe with every service and a readable hunt gate, and T01-T15 fire once in order.
 ## Headless.
 
-const ZONES := {  # Lore XVIII §2 sizes in tiles; Z0-Z2 per player, shared from Z3 (D-37)
-	"z0_cliff_outcrop": [Vector2i(20, 14), "player"], "z1a_ruin_court": [Vector2i(24, 18), "player"],
-	"z1b_fallen_shrine": [Vector2i(16, 14), "player"], "z1c_collapsed_corridor": [Vector2i(30, 10), "player"],
-	"z2_hill_road": [Vector2i(40, 16), "player"], "z3_hill_foot": [Vector2i(20, 14), "shared"],
-	"z4_poor_quarter": [Vector2i(30, 20), "shared"], "z5_guild_hall": [Vector2i(12, 8), "shared"],
+const ZONES := {  # Expanded review sizes. The instance boundary still follows D-37.
+	"z0_cliff_outcrop": [Vector2i(28, 20), "player"],
+	"z1a_ruin_court": [Vector2i(32, 24), "player"],
+	"z1b_fallen_shrine": [Vector2i(24, 20), "player"],
+	"z1c_collapsed_corridor": [Vector2i(42, 16), "player"],
+	"z2_hill_road": [Vector2i(56, 24), "player"],
+	"z3_hill_foot": [Vector2i(28, 20), "shared"],
+	"z4_poor_quarter": [Vector2i(42, 28), "shared"],
+	"z5_guild_hall": [Vector2i(18, 12), "shared"],
 }
 const SANCTUARY := {  # issue scope: guild hall anchor, merchant, recruiter, recovery, memorial, trade spot, bounty board
 	"z4_poor_quarter": ["guild_hall_door", "odo", "corwin", "marta", "sister_ines", "memorial", "trade_spot", "pell",
@@ -31,10 +35,14 @@ func _run() -> void:
 		check(map.build(CantoMap.pack_file("maps/%s.json" % file), legend) == OK, "%s builds" % file)
 		maps[map.data["id"]] = map
 		_check_zone(file, map)
+		_check_terrain(map)
 	check(PlaceholderArt.tile_size("unknown") == Vector2i.ZERO, "an unknown kit has no tile size")
+	_check_alternatives(legend)
 	_check_links()
 	_check_sanctuary()
+	_check_mmo_footprints()
 	_check_story(story)
+	_check_review_slice()
 	var scene := (load("res://scenes/sanctuary.tscn") as PackedScene).instantiate() as CantoMap
 	root.add_child(scene)
 	check(scene.has_node("Anchors/pell") and scene.get_node("Anchors/pell").position == scene.anchor_position("pell"),
@@ -45,17 +53,33 @@ func _run() -> void:
 
 func _check_zone(file: String, map: CantoMap) -> void:
 	var kit: String = map.data["kit"]
-	check(Vector2i(map.data["size"][0], map.data["size"][1]) == ZONES[file][0], "%s is %s tiles (Lore XVIII §2)" % [file, ZONES[file][0]])
+	check(Vector2i(map.data["size"][0], map.data["size"][1]) == ZONES[file][0], "%s is %s tiles in the expanded layout" % [file, ZONES[file][0]])
 	check(map.data["instance"] == ZONES[file][1], "%s instance is %s" % [file, ZONES[file][1]])
 	check(map.tile == PlaceholderArt.tile_size(kit) and map.tiles.tile_set.tile_size == map.tile and map.tile != Vector2i.ZERO,
 		"%s takes its tile size from the %s sheet JSON" % [file, kit])
 	check(map.world_size() == Vector2(ZONES[file][0] * map.tile), "%s world size is cells x tile size" % file)
+	check(map.tiles.tile_set.has_source(1), "%s loads the modular terrain atlas" % file)
 	var cells := map.tiles.get_used_cells()
 	check(cells.size() == ZONES[file][0].x * ZONES[file][0].y and cells.all(func(c: Vector2i) -> bool:
-		return map.tiles.get_cell_atlas_coords(c) != Vector2i(-1, -1)), "%s paints every cell from a named kit frame" % file)
+		return map.tiles.get_cell_atlas_coords(c) != Vector2i(-1, -1)), "%s paints every tile from modular atlases" % file)
 	check(map.tiles.material == null and map.props.get_children().all(func(n: Node) -> bool:
-		return (n as Sprite2D).material == null and (n as Sprite2D).texture != null), "%s uses default materials and real art (D-53)" % file)
+		return (n as Sprite2D).visible and (n as Sprite2D).material == null and (n as Sprite2D).texture != null), "%s uses default materials and real art (D-53)" % file)
 	var reach := _reachable(map, map.data["spawn"])
+	var bounds := Rect2i(Vector2i.ZERO, ZONES[file][0])
+	var ids := {}
+	for subzone: Dictionary in map.data.get("subzones", []):
+		var id: String = subzone["id"]
+		var r: Array = subzone["rect"]
+		var rect := Rect2i(r[0], r[1], r[2], r[3])
+		check(id.count(":") == 1 and id.begins_with("canto1:" + map.data["zone"].to_lower() + "_"),
+			"%s preserves the pack subzone ID %s" % [file, id])
+		check(not ids.has(id) and bounds.encloses(rect) and rect.has_area(), "%s subzone %s has unique id and valid bounds" % [file, id])
+		ids[id] = true
+		check(reach.any(func(cell: Vector2i) -> bool: return rect.has_point(cell)), "%s subzone %s reachable" % [file, id])
+		if subzone.has("landmark"):
+			var anchor := map.anchor_position(subzone["landmark"])
+			check(anchor != Vector2.INF and rect.has_point(map.cell_at(anchor)), "%s subzone %s contains its landmark" % [file, id])
+	check(ids.size() > 1, "%s has named spatial subzones" % file)
 	for name: String in map.data["anchors"]:
 		check(Vector2i(map.data["anchors"][name][0], map.data["anchors"][name][1]) in reach, "%s anchor %s is reachable" % [file, name])
 	for name: String in map.data["exits"]:
@@ -66,18 +90,83 @@ func _check_zone(file: String, map: CantoMap) -> void:
 		check(reach.any(func(c: Vector2i) -> bool: return Rect2i(r[0], r[1], r[2], r[3]).has_point(c)), "%s area %s is reachable" % [file, name])
 
 
+func _check_terrain(map: CantoMap) -> void:
+	var profile: Dictionary = map.data.get("terrain_profile", {})
+	if profile.is_empty():
+		return
+	var id: String = map.data["id"]
+	check(map.terrain != null and not map.tiles.visible, "%s uses its authored terrain in gameplay" % id)
+	if map.terrain == null:
+		return
+	var floor := map.terrain.get_node_or_null(profile["walk_surface"]) as Polygon2D
+	check(floor != null, "%s has an explicit walk surface" % id)
+	if floor == null:
+		return
+	var missed: Array[Vector2i] = []
+	var walk_through_barrier: Array[Vector2i] = []
+	var barriers: Array = profile["surfaces"].filter(func(row: Dictionary) -> bool: return row.get("barrier", false))
+	for cell: Vector2i in map.tiles.get_used_cells():
+		if not map.walkable_cell(cell):
+			continue
+		for delta: Vector2 in [Vector2(-4, -4), Vector2(4, -4), Vector2(4, 4), Vector2(-4, 4)]:
+			var at := map.center(cell) + delta
+			if not Geometry2D.is_point_in_polygon(at, floor.polygon) and cell not in missed:
+				missed.append(cell)
+			for row: Dictionary in barriers:
+				var wall := map.terrain.get_node(row["name"]) as Polygon2D
+				if Geometry2D.is_point_in_polygon(at, wall.polygon) and cell not in walk_through_barrier:
+					walk_through_barrier.append(cell)
+	check(missed.is_empty(), "%s walk centers have solid footing: %s" % [id, missed])
+	check(walk_through_barrier.is_empty(), "%s wall faces stay clear of walk centers: %s" % [id, walk_through_barrier])
+
+
+func _check_alternatives(legend: Dictionary) -> void:
+	var studies: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/previews/canto_layout_studies.json"))
+	for file: String in ZONES:
+		var source: CantoMap = maps["canto1:" + file]
+		var silhouettes: Array = [source.data["rows"]]
+		for name: String in studies[file]:
+			var data := source.data.duplicate()
+			data.erase("art")
+			data.erase("terrain_profile")
+			data["rows"] = studies[file][name]
+			var trial := CantoMap.new()
+			root.add_child(trial)
+			check(trial.build(data, legend) == OK and data["rows"] not in silhouettes, "%s %s is a distinct blockout" % [file, name])
+			silhouettes.append(data["rows"])
+			var reach := _reachable(trial, data["spawn"])
+			for exit: Dictionary in data["exits"].values():
+				var target: Array = exit["cell"]
+				check(Vector2i(target[0], target[1]) in reach, "%s %s route reaches its exit" % [file, name])
+			for anchor: Array in data["anchors"].values():
+				check(Vector2i(anchor[0], anchor[1]) in reach, "%s %s can reach %s" % [file, name, anchor])
+			trial.queue_free()
+
+
 ## Walkable cells reachable from a cell, 4-way (Lore XIII-J §7).
 func _reachable(map: CantoMap, from: Array) -> Array:
 	var start := Vector2i(from[0], from[1])
-	var seen := [start] if map.walkable_cell(start) else []
+	var seen := [start] if map.can_stand(map.center(start)) else []
 	var i := 0
 	while i < seen.size():
 		for step: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
 			var next: Vector2i = seen[i] + step
-			if map.walkable_cell(next) and next not in seen:
+			if next not in seen and _foot_route(map, seen[i], next):
 				seen.append(next)
 		i += 1
 	return seen
+
+
+func _foot_route(map: CantoMap, first: Vector2i, next: Vector2i) -> bool:
+	if not map.walkable_cell(next):
+		return false
+	var origin := map.center(first)
+	var target := map.center(next)
+	for step in range(1, int(origin.distance_to(target)) + 1):
+		var at := origin.move_toward(target, step)
+		if not map.can_stand(at) and (map.exit_at(at).is_empty() or not map.can_walk(at)):
+			return false
+	return true
 
 
 ## Every exit leads to a map whose entry exit leads back (the expedition gate leaves the maps).
@@ -90,6 +179,10 @@ func _check_links() -> void:
 				continue
 			var other: CantoMap = maps.get(exit["to"])
 			check(other != null and other.data["exits"].get(exit["entry"], {}).get("to") == id, "%s %s links back from %s" % [id, name, exit["to"]])
+			if other != null:
+				var at := other.arrival_position(exit["entry"])
+				check(at != Vector2.INF and other.exit_at(at).is_empty() and other.can_walk(at),
+					"%s %s arrives on traversable interior ground" % [id, name])
 
 
 func _check_sanctuary() -> void:
@@ -114,11 +207,27 @@ func _check_sanctuary() -> void:
 		"two lantern posts frame the gate")
 	check(not town.exit_open("south", {}) and town.exit_open("south", {"FLAG_GUILD_NAMED": true}), "the hunt opens once the guild is named")
 	var hall: CantoMap = maps["canto1:z5_guild_hall"]
-	var fire: Sprite2D = hall.props.get_children().filter(func(n: Node) -> bool: return n is Sprite2D and n.texture is AtlasTexture \
-		and (n.texture as AtlasTexture).atlas.resource_path.ends_with("fireplace.png"))[0]
-	var cold := (fire.texture as AtlasTexture).region
+	var fire := hall.props.get_node("fireplace") as Sprite2D
+	var cold := fire.texture
 	hall.apply_flags({"FLAG_FIRE_LIT": true})
-	check((fire.texture as AtlasTexture).region != cold, "the hall fireplace changes state when FLAG_FIRE_LIT is set")
+	check(fire.texture != cold, "the hall fireplace changes state when FLAG_FIRE_LIT is set")
+
+
+func _check_mmo_footprints() -> void:
+	for map: CantoMap in maps.values():
+		check(map.data["safe"], "%s is a safe overland zone" % map.data["id"])
+		for raw: Array in map.data.get("collision", []):
+			var at := Vector2(raw[0] + raw[2] * 0.5, raw[1] + raw[3] * 0.5)
+			check(not map.can_stand(at), "%s blocks foot contact at %s" % [map.data["id"], at])
+	var gate: CantoMap = maps["canto1:z0_cliff_outcrop"]
+	check(gate.can_stand(Vector2(820, 208)) and gate.props.get_child_count() >= 8,
+		"the gate has separate architecture and a clear 32 px threshold")
+	var hall: CantoMap = maps["canto1:z5_guild_hall"]
+	check(not hall.can_stand(Vector2(213, 251)) and hall.can_stand(Vector2(300, 296)),
+		"the table blocks feet and its aisle is open")
+	for slot in 7:
+		check(hall.can_stand(Vector2(288 + (slot - 3) * 24, 208)), "safe Guild Hall spawn %d" % slot)
+	check(hall.nearby_service(Vector2(189, 151)) == "prep", "registrar is reachable from the public side of the counter")
 
 
 func _check_story(story: Dictionary) -> void:
@@ -126,11 +235,9 @@ func _check_story(story: Dictionary) -> void:
 	var ids := triggers.map(func(t: Dictionary) -> String: return t["id"])
 	check(triggers.size() == 15 and range(15).all(func(i: int) -> bool: return (ids[i] as String).begins_with("canto1:t%02d_" % (i + 1))),
 		"triggers.json lists T01-T15 in order")
-	var encounters := {}
 	for e: Dictionary in story["encounters"]:
-		encounters[e["id"]] = e
 		var map: CantoMap = maps.get(e["zone"])
-		check(map != null and not map.data["safe"] and map.anchor_position(e["anchor"]) != Vector2.INF, "%s is placed in an unsafe zone" % e["id"])
+		check(map != null and map.anchor_position(e["anchor"]) != Vector2.INF, "%s keeps its legacy encounter anchor" % e["id"])
 		check(e["enemies"].all(func(x: Dictionary) -> bool: return x["enemy"] in PlaceholderArt.enemy_ids()), "%s enemies are roster IDs" % e["id"])
 		check(e["no_loss"] and maps[e["fall_respawn"]["zone"]].anchor_position(e["fall_respawn"]["anchor"]) != Vector2.INF,
 			"%s: a fall wakes you at the embers (Lore XVIII §10)" % e["id"])
@@ -144,8 +251,7 @@ func _check_story(story: Dictionary) -> void:
 			"interact": check(map.anchor_position(t["target"]) != Vector2.INF, "%s targets an anchor" % t["id"])
 			"enter": check(map.data.get("areas", {}).has(t["target"]), "%s targets an area" % t["id"])
 		for a: Dictionary in t["actions"]:
-			if a["do"] == "battle":
-				check(encounters.has(a["encounter"]) and not map.data["safe"], "%s starts a placed fight outside the Sanctuary" % t["id"])
+			check(a["do"] != "battle", "%s has no overworld combat" % t["id"])
 			if a["do"] == "grant":
 				check(a["items"].all(func(i: String) -> bool: return i in items), "%s grants roster items" % t["id"])
 
@@ -173,6 +279,70 @@ func _check_story(story: Dictionary) -> void:
 			if maps[id].data["exits"][name]["to"] != "expedition" and not maps[id].exit_open(name, runner.flags):
 				gated.append("%s %s" % [id, name])
 	check(gated.is_empty(), "every prologue exit is open after T15 (%s)" % [gated])
+
+
+func _check_review_slice() -> void:
+	var review: Node2D = load("res://tests/previews/canto_world_review.tscn").instantiate()
+	root.add_child(review)
+	var opening: PrologueTriggers = review.opening
+	var avatar: AnimatedSprite2D = review.avatar
+	var map: CantoMap = review.map
+	var key := InputEventKey.new()
+	key.physical_keycode = KEY_E
+	key.pressed = true
+	check(opening.fired.size() == 1 and opening.flags.has("FLAG_WOKE"), "review wakes at T01")
+	_walk_review(review, map.anchor_position("puddle"))
+	review._unhandled_key_input(key)
+	check(opening.fired.size() == 1, "review cannot inspect water before collecting gear")
+	_walk_review(review, map.anchor_position("sword"))
+	review._unhandled_key_input(key)
+	check(opening.flags.has("FLAG_GEAR") and not review.gear.visible, "E at the sword records T02")
+	_walk_review(review, map.anchor_position("puddle"))
+	review._unhandled_key_input(key)
+	check(opening.flags.has("FLAG_JOURNAL") and not map.exit_open("east", opening.flags), "T03 keeps the east exit closed")
+	_walk_review(review, map.anchor_position("sea_edge"))
+	review._physics_process(0.0)
+	check(opening.flags.has("FLAG_SEA_SEEN") and map.exit_open("east", opening.flags), "the overlook records T04 and opens east")
+	var door: Array = map.data["exits"]["east"]["cell"]
+	_walk_review(review, map.center(Vector2i(door[0], door[1])))
+	check(review.map.data["zone"] == "Z1a" and avatar.position == review.map.arrival_position("west"),
+		"opening slice crosses into the Ruin Court at the inbound socket")
+	review.queue_free()
+
+
+func _walk_review(review: Node2D, target: Vector2) -> void:
+	var map: CantoMap = review.map
+	var start := map.cell_at(review.avatar.position)
+	var end := map.cell_at(target)
+	var seen := {start: start}
+	var pending: Array[Vector2i] = [start]
+	var actions := {Vector2i.RIGHT: "walk_right", Vector2i.LEFT: "walk_left",
+		Vector2i.UP: "walk_up", Vector2i.DOWN: "walk_down"}
+	while not pending.is_empty() and not seen.has(end):
+		var at: Vector2i = pending.pop_front()
+		for direction: Vector2i in actions:
+			var cell := at + direction
+			if map.walkable_cell(cell) and not seen.has(cell):
+				seen[cell] = at
+				pending.append(cell)
+	check(seen.has(end), "opening route reaches %s" % target)
+	if not seen.has(end):
+		return
+	var trail: Array[Vector2i] = []
+	var cell := end
+	while cell != start:
+		trail.push_front(cell - seen[cell])
+		cell = seen[cell]
+	for direction: Vector2i in trail:
+		Input.action_press(actions[direction])
+		for step in 8:
+			review._physics_process(0.04)
+			if review.map != map:
+				break
+		Input.action_release(actions[direction])
+		if review.map != map:
+			return
+	check(review.avatar.position.is_equal_approx(target), "player can walk to %s with foot collision" % target)
 
 
 func _open_exits(flags: Dictionary) -> Array:

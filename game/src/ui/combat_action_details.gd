@@ -33,15 +33,13 @@ static func _load_content() -> void:
 		_items[item["id"]] = item
 
 
-static func skill(id: String, legal: Array) -> String:
+static func skill(id: String, legal: Array, projected_ranks: Array = []) -> String:
 	_load_content()
 	var lines: PackedStringArray = [Localization.display(id)]
 	var action: Dictionary = _skills.get(id, {})
 	if not action.is_empty():
 		lines.append(_label("kind", action["kind"]))
 		lines.append(TranslationServer.translate("ui.combat.skill_target") % _label("target", action["target"]))
-		lines.append(TranslationServer.translate("ui.combat.skill_ranks") % [
-			_rank_list(action["actor_ranks"]), _rank_list(action["target_ranks"])])
 		for effect: Dictionary in action.get("effects", []):
 			lines.append(TranslationServer.translate("ui.combat.possible_status") % [
 				STYLE.status_name(effect["status_id"]), int(effect["duration"])])
@@ -50,6 +48,9 @@ static func skill(id: String, legal: Array) -> String:
 			for status: String in action["clears"]:
 				names.append(STYLE.status_name(status))
 			lines.append(TranslationServer.translate("ui.combat.removes_status") % ", ".join(names))
+	var ranks := projected_ranks if not projected_ranks.is_empty() else [action["actor_ranks"], action["target_ranks"]] if not action.is_empty() else []
+	if not ranks.is_empty():
+		lines.append(TranslationServer.translate("ui.combat.skill_ranks") % [_rank_list(ranks[0]), _rank_list(ranks[1])])
 	lines.append(legal_text(legal))
 	return "\n".join(lines)
 

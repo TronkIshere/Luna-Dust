@@ -9,6 +9,7 @@ signal quit_confirmed      # the owner performs the quit: a Desperate Retreat in
 
 var state := "free"        # "combat" | "expedition" | "free"
 var buttons: Dictionary = {}
+var journal_entries: Array[Dictionary] = []
 var _panel := PanelContainer.new()
 var _confirm: Control
 var _overlay: Control      # settings or journal, opened over the menu
@@ -72,7 +73,9 @@ func _open_settings() -> void:
 
 
 func _open_journal() -> void:
-	_overlay = Journal.new()
+	var journal := Journal.new()
+	journal.entries = journal_entries
+	_overlay = journal
 	_overlay.name = "Journal"
 	_overlay.closed.connect(_back_from_overlay)
 	add_child(_overlay)
@@ -100,9 +103,10 @@ func _close_confirm() -> void:
 	UiFocus.later(buttons["quit"])
 
 
-## The quest journal; it lists quest steps once the Canto I steps exist (#109), and shows an empty state until then.
+## The journal shows entries the caller has unlocked.
 class Journal extends Control:
 	signal closed
+	var entries: Array[Dictionary] = []
 
 	func _ready() -> void:
 		set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -118,11 +122,28 @@ class Journal extends Control:
 		title.text = "ui.pause.journal"
 		title.theme_type_variation = &"HeadingLabel"
 		rows.add_child(title)
-		var empty := Label.new()
-		empty.text = "ui.journal.empty"
-		empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		empty.custom_minimum_size = Vector2(340, 0)
-		rows.add_child(empty)
+		if entries.is_empty():
+			var empty := Label.new()
+			empty.text = "ui.journal.empty"
+			empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			empty.custom_minimum_size = Vector2(340, 0)
+			rows.add_child(empty)
+		else:
+			var scroll := ScrollContainer.new()
+			scroll.custom_minimum_size = Vector2(340, 168)
+			scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+			rows.add_child(scroll)
+			var content := VBoxContainer.new()
+			content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			scroll.add_child(content)
+			for entry in entries:
+				var heading := Label.new()
+				heading.text = entry["title"]
+				content.add_child(heading)
+				var body := Label.new()
+				body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				body.text = entry["body"]
+				content.add_child(body)
 		var back := Button.new()
 		back.text = "ui.common.back"
 		back.pressed.connect(close)

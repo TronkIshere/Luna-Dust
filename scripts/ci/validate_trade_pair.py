@@ -39,14 +39,18 @@ def fixture_funds(sql, player, issuer):
         COMMIT;""")
 
 
-def play(loop, package, output, recording, mode='trade'):
-    players = {}
-    roles = ('host', 'guest', 'issuer') if mode == 'trade' else ('host', 'guest')
-    for role in roles:
-        email, password = f'{mode}-{secrets.token_hex(6)}@example.test', secrets.token_urlsafe(20)
-        players[role] = email, password, int(loop.post('/auth/register', {'email': email, 'password': password})['accountId'])
+def play(loop, package, output, recording, mode='trade', prepare=None, scenario='', production=False,
+         warning=False, players=None, risk_light=None):
+    if players is None:
+        players = {}
+        roles = ('host', 'guest', 'issuer') if mode == 'trade' or prepare else ('host', 'guest')
+        for role in roles:
+            email, password = f'{mode}-{secrets.token_hex(6)}@example.test', secrets.token_urlsafe(20)
+            players[role] = email, password, int(loop.post('/auth/register', {'email': email, 'password': password})['accountId'])
     if mode == 'trade':
         fixture_funds(loop.sql, players['guest'][2], players['issuer'][2])
+    if prepare:
+        prepare(loop.sql, players['guest'][2], players['issuer'][2])
     processes = {}
     try:
         for role in ('host', 'guest'):
@@ -57,7 +61,7 @@ def play(loop, package, output, recording, mode='trade'):
             if recording:
                 frames.mkdir()
             fixture = folder / f'{mode}.json'
-            fixture.write_text(json.dumps({'role': role, 'mode': mode, 'record': str(frames) if recording else '', 'sync': str(output)}),
+            fixture.write_text(json.dumps({'role': role, 'mode': mode, 'record': str(frames) if recording else '', 'sync': str(output), 'scenario': scenario, 'production': production, 'warning': warning, 'risk_light': risk_light}),
                                encoding='utf-8')
             env = dict(os.environ, TEMP=str(folder), TMP=str(folder), APPDATA=str(folder), XDG_DATA_HOME=str(folder))
             options = ['--resolution', '768x432'] if recording else ['--headless']

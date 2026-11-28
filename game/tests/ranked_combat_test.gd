@@ -109,6 +109,20 @@ func _run() -> void:
 	check(previews == [{"type": "preview", "skill_id": "knight_strike", "target_id": "foe_warden"}],
 		"Only a skill selection requests authoritative preview")
 	check(choices.back() == ["foe_warden", "foe_witch"], "The arena receives exactly the selected skill's legal targets")
+	var previous_text_size: String = GameSettings.value("text_size")
+	var skill_button := hud.skills.get_child(0) as Button
+	var target_button := hud.targets.get_child(1) as Button
+	GameSettings.set_value("text_size", "normal", false)
+	var normal_skill_size := skill_button.get_theme_font_size("font_size")
+	var normal_target_size := target_button.get_theme_font_size("font_size")
+	var preview_count := previews.size()
+	GameSettings.set_value("text_size", "large", false)
+	check(skill_button.get_theme_font_size("font_size") > normal_skill_size
+		and target_button.get_theme_font_size("font_size") > normal_target_size,
+		"Large text increases existing ranked skill and target button fonts")
+	check(hud.targets.get_child(1) == target_button and previews.size() == preview_count and commands.size() == 2,
+		"Resizing ranked buttons preserves the chosen action without new authority requests")
+	GameSettings.set_value("text_size", previous_text_size, false)
 	(hud.targets.get_child(1) as Button).pressed.emit()
 	check(commands == [
 		{"type": "move_rank", "target_id": "barber_surgeon_2"},
@@ -142,6 +156,22 @@ func _run() -> void:
 	arena.apply_event({"type": "rank_changed", "unit_id": "knight_1", "from_rank": 1, "to_rank": 2})
 	check(arena.unit_position("knight_1") == RankedArena.footprint_center("party", 2, 2),
 		"An authoritative rank event moves the entire two-slot footprint")
+	# The accessibility setting must stabilize the area light itself, including when the band changes.
+	GameSettings.set_value("flicker_reduction", false, false)
+	arena.set_lighting(90, 1.0)
+	var area_light: PointLight2D = arena._area
+	var bright_energy := area_light.energy
+	arena._process(0.1)
+	check(not is_equal_approx(area_light.energy, bright_energy), "Area light flickers by default")
+	GameSettings.set_value("flicker_reduction", true, false)
+	check(not arena.is_processing() and is_equal_approx(area_light.energy, bright_energy),
+		"Reduced flicker restores steady area light immediately")
+	arena.set_lighting(10, 1.0)
+	check(is_equal_approx(area_light.energy, float(RankedArena.LIGHT_BANDS["pitch"][2])),
+		"Reduced flicker keeps the base energy of the new light band")
+	GameSettings.set_value("flicker_reduction", false, false)
+	check(arena.is_processing(), "Turning reduced flicker off resumes lighting motion")
+	GameSettings.set_value("flicker_reduction", reduced, false)
 	arena.set_lighting(90, 1.0)
 	var bright := arena.ambient_color()
 	arena.set_lighting(10, 1.0)

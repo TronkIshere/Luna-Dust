@@ -60,8 +60,12 @@ func _choose(id: String) -> void:
 	if not navigation_enabled:
 		return
 	match id:
-		"continue", "new_game":   # New Game moves to the prologue with #110; both open the playable flow today
-			LaunchOptions.extra = PackedStringArray()   # a local game after an online one
+		"new_game":
+			LaunchOptions.extra = PackedStringArray(["--canto-campaign"])
+			_try_local_log()
+			LoadingScreen.change_scene(get_tree(), "res://scenes/canto_campaign.tscn", "sanctuary")
+		"continue":
+			LaunchOptions.extra = PackedStringArray()
 			_try_local_log()
 			LoadingScreen.change_scene(get_tree(), "res://scenes/expedition.tscn", "sanctuary")
 		"online":
@@ -95,7 +99,7 @@ func _set_consent(allowed: bool) -> void:
 
 func _automated() -> bool:
 	for flag: String in OS.get_cmdline_user_args():
-		if flag.begins_with("--p3-") or flag.begins_with("--ip1") or flag == "--runtime-smoke" or flag.begins_with("--online"):
+		if flag.begins_with("--p3-") or flag.begins_with("--ip1") or flag == "--runtime-smoke" or flag == "--canto-campaign" or flag.begins_with("--online"):
 			return true
 	return DisplayServer.get_name() == "headless"
 
@@ -153,6 +157,13 @@ func _start() -> void:
 			_audio.request_quit(2)
 		else:
 			_open_ranked()
+		return
+	if "--canto-campaign-test" in OS.get_cmdline_user_args():
+		_new_game.pressed.emit()
+		return
+	if "--canto-campaign" in OS.get_cmdline_user_args():
+		if SceneRouter.go_to("res://scenes/canto_campaign.tscn") != OK:
+			get_tree().quit(2)
 		return
 	for flag in OS.get_cmdline_user_args():
 		if flag.begins_with("--ip1="):

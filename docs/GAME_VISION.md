@@ -15,7 +15,7 @@
 | Presentation | Top-down pixel art | CONFIRMED |
 | Engine | Godot | CONFIRMED |
 | Online | A dedicated backend. Single-player-first, on a shared live world. | CONFIRMED (backend) / PROPOSED (model) |
-| Release model | Episodic **Cantos**. Canto I ≈ 1 hour. | CONFIRMED |
+| Release model | Episodic **Cantos**. Canto I targets approximately 90 minutes for a normal human first playthrough (C-10). [Owner decision](https://github.com/TronkIshere/Luna-Dust/issues/116#issuecomment-7233653777). | CONFIRMED |
 | Live world | A **World Director** steers events between and within Cantos | CONFIRMED (direction) |
 | Economy | Luna Dust as the primary currency. A player-driven economy. Item burning. | CONFIRMED (direction) |
 | Blockchain | A planned direction, added only when justified (Solana preferred) | CONFIRMED (direction) / PROPOSED (timing) |
@@ -56,7 +56,7 @@ Hope (preparing) → curiosity (first rooms) → tension (light fading, stress r
 
 | We will not | Why |
 |-------------|-----|
-| Sell combat power, revival, or "death insurance" | Breaks P1 and P3, and the permadeath direction |
+| Offer paid combat upgrades, revival, or "death insurance" | Breaks P1 and P3, and the permadeath direction. Any future player-traded expedition gear follows the same eligibility and balance rules as earned gear under [OQ-21](OPEN_QUESTIONS_AND_DECISIONS.md#oq-21-business-model-decision). |
 | Sell paid random loot packs | Gambling risk |
 | Promise or imply token value or returns | Ethics and legal risk |
 | Pay players for logging in | Claim-and-sell loops and bots |

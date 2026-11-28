@@ -11,6 +11,7 @@ import java.util.function.Supplier;
 import java.util.regex.Pattern;
 import lunadust.content.ContentJson;
 import lunadust.runtime.HostedCoopExpedition;
+import lunadust.server.expeditions.Expeditions;
 import lunadust.server.persistence.Idempotency;
 import lunadust.server.persistence.StoredResponse;
 import lunadust.server.web.ApiException;
@@ -25,6 +26,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -34,20 +36,30 @@ final class CoopController {
     private static final Map<String, Set<String>> EXPLORATION = Map.ofEntries(
             Map.entry("move", Set.of("exit_id")), Map.entry("approach", Set.of("member_id")),
             Map.entry("avoid", Set.of("member_id")), Map.entry("interact", Set.of("member_id")),
-            Map.entry("recover_gear", Set.of("member_id", "item_id")), Map.entry("camp", Set.of("member_id", "skill")),
+            Map.entry("recover_gear", Set.of("member_id", "item_id")), Map.entry("loot_corpse", Set.of("item_id")),
+            Map.entry("camp", Set.of("member_id", "skill")),
             Map.entry("discard", Set.of("slot")), Map.entry("use_oil", Set.of()), Map.entry("extract", Set.of()),
             Map.entry("desperate_retreat", Set.of()));
 
     private final CoopService service;
     private final Idempotency idempotency;
+    private final Expeditions expeditions;
 
-    CoopController(CoopService service, Idempotency idempotency) {
+    CoopController(CoopService service, Idempotency idempotency, Expeditions expeditions) {
         this.service = service;
         this.idempotency = idempotency;
+        this.expeditions = expeditions;
     }
 
     @GetMapping("/current")
     Map<String, Object> current(@AuthenticationPrincipal Jwt user) { return service.current(account(user)); }
+
+    @GetMapping("/expeditions/{id}/presentation/v1")
+    Map<String, Object> presentation(@AuthenticationPrincipal Jwt token, @PathVariable long id,
+                                     @RequestParam long revision, @RequestParam(required = false) String skill,
+                                     @RequestParam(required = false) String target) {
+        return service.presentation(id, account(token), revision, skill, target);
+    }
 
     @GetMapping("/expeditions/{id}")
     Map<String, Object> view(@PathVariable long id, @AuthenticationPrincipal Jwt user) { return service.view(id, account(user)); }
@@ -65,11 +77,16 @@ final class CoopController {
 
     @PostMapping("/parties/{id}/embark")
     ResponseEntity<String> embark(@PathVariable long id, @AuthenticationPrincipal Jwt user, @RequestBody String raw,
+                                  @RequestHeader(value = "X-Content-Packs", required = false) String packs,
                                   @RequestHeader(value = "Idempotency-Key", required = false) String key) {
         long account = account(user);
         return once(account, "embark", id, key, raw, () -> {
             var body = fields(ContentJson.read(raw), Set.of("scenario_id", "tier"));
-            return service.embark(account, id, text(body.get("scenario_id")), text(body.get("tier")));
+            String scenario = text(body.get("scenario_id"));
+            if (scenario.startsWith("canto1:")) {
+                expeditions.requireCantoClient(packs);
+            }
+            return service.embark(account, id, scenario, text(body.get("tier")));
         });
     }
 
@@ -116,7 +133,8 @@ final class CoopController {
             }
             else if (!field.getKey().equals("type") && (required.contains(field.getKey())
                     || field.getKey().equals("initiative") && type.equals("approach")
-                    || field.getKey().equals("supply_id") && type.equals("interact"))) text(field.getValue());
+                    || field.getKey().equals("supply_id") && type.equals("interact")
+                    || field.getKey().equals("bounty_confirmation") && type.equals("extract"))) text(field.getValue());
             else if (!field.getKey().equals("type")) throw bad();
         }
         return action;

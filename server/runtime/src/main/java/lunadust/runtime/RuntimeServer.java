@@ -73,14 +73,19 @@ public final class RuntimeServer {
             var ranked = new RankedSessions(rankedContent, rankedWire, seeds, RuntimeServer::writeTrace);
             String rankedPath = "/" + token + "/ranked";
             server.createContext(rankedPath, exchange -> command(exchange, rankedPath, rankedWire, ranked::reply));
+            registerPresentation(server, rankedPath, ranked::presentation);
             if (Files.isRegularFile(root.resolve("content/p3/expedition.json"))) {
+                var canto = CantoExpeditions.load(root);
+                IntSupplier expeditionSeeds = canto != null && canto.version() == 4 && System.getenv("LUNADUST_TEST_SEED") == null
+                        ? CantoDungeon.localSeeds(ready.resolveSibling("canto-dungeon-v4-seeds")) : seeds;
                 var expeditions = new ExpeditionSessions(ExpeditionContent.load(root, rankedContent), ranked, rankedWire,
-                        () -> WorldModifier.load(modifier), seeds, RuntimeServer::writeTrace,
+                        () -> WorldModifier.load(modifier), expeditionSeeds, RuntimeServer::writeTrace,
                         new LocalSettlement(System.getenv("LUNADUST_TEST_TRACE") == null
-                                ? ready.resolveSibling("settlements-v1.json") : null), CantoExpeditions.load(root));
+                                ? ready.resolveSibling("settlements-v1.json") : null), canto);
                 String expeditionPath = "/" + token + "/expedition";
                 server.createContext(expeditionPath,
                         exchange -> command(exchange, expeditionPath, rankedWire, expeditions::reply));
+                registerPresentation(server, expeditionPath, expeditions::presentation);
             }
         }
         Runtime.getRuntime().addShutdownHook(new Thread(() -> server.stop(0)));
@@ -138,6 +143,38 @@ public final class RuntimeServer {
             exchange.sendResponseHeaders(200, body.length);
             exchange.getResponseBody().write(body);
         }
+    }
+
+    private interface Presentation {
+        Map<String, Object> read(String session, long revision, String skill, String target);
+    }
+
+    private static void registerPresentation(HttpServer server, String parent, Presentation projector) {
+        String path = parent + "/presentation/v1";
+        server.createContext(path, exchange -> {
+            try (exchange) {
+                if (!exchange.getRequestMethod().equals("POST") || !exchange.getRequestURI().getPath().equals(path)) {
+                    exchange.sendResponseHeaders(404, -1);
+                    return;
+                }
+                var input = exchange.getRequestBody().readNBytes(4097);
+                Map<String, Object> response = Map.of();
+                try {
+                    if (input.length <= 4096 && ContentJson.read(new String(input, StandardCharsets.UTF_8)) instanceof Map<?, ?> request
+                            && request.get("expedition") instanceof String session && request.get("revision") instanceof Long revision
+                            && request.get("skill") instanceof String skill && request.get("target") instanceof String target) {
+                        response = projector.read(session, revision, skill, target);
+                    }
+                } catch (IllegalArgumentException malformed) {
+                    exchange.sendResponseHeaders(400, -1);
+                    return;
+                }
+                var body = ContentJson.write(response).getBytes(StandardCharsets.UTF_8);
+                exchange.getResponseHeaders().set("Content-Type", "application/json; charset=utf-8");
+                exchange.sendResponseHeaders(response.isEmpty() ? 404 : 200, body.length);
+                exchange.getResponseBody().write(body);
+            }
+        });
     }
 
     private static void writeTrace(Map<String, Object> trace) {

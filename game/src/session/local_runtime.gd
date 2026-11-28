@@ -22,7 +22,11 @@ func start(package_dir: String) -> String:
 
 	_token = Crypto.new().generate_random_bytes(16).hex_encode()
 	_ready_file = ProjectSettings.globalize_path("user://ready-%s.json" % _token)
-	_pid = OS.create_process(executable, PackedStringArray(["-XX:-UsePerfData", "-jar", jar, package_dir, _ready_file, _token]))
+	var arguments := PackedStringArray(["-XX:-UsePerfData"])
+	if FileAccess.file_exists(package_dir.path_join("content/cantos/canto_01/manifest.json")):
+		arguments.append("-Dlunadust.review.cantoLayout=4")
+	arguments.append_array(["-jar", jar, package_dir, _ready_file, _token])
+	_pid = OS.create_process(executable, arguments)
 	if _pid < 0:
 		return "process_start_failed"
 

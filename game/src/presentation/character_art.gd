@@ -11,6 +11,8 @@ const MAP_SCALE := 0.75
 const MAP_BOSS_SCALE := 1.25
 const COMBAT_BOSS_SCALE := 2.0
 const COMBAT_BODY_HEIGHT := 181.0
+const PORTRAIT_FRAME_SIZE := 96
+const DECISION_PORTRAITS := ["awakened", "julian", "alice", "knight", "rogue", "barber", "dustreader", "priestess"]
 const SKILL_CLIPS := {
 	"knight_strike": &"strike",
 	"knight_interpose": &"interpose",
@@ -40,6 +42,27 @@ static func frames(unit_id: String, combat: bool) -> SpriteFrames:
 		"knight": return UiArt.fighter_frames(role, KNIGHT_COMBAT) if combat else KNIGHT_MAP
 		"awakened": return UiArt.fighter_frames(role, AWAKENED_COMBAT) if combat else AWAKENED_MAP
 	return UiArt.fighter_frames(role) if combat else null
+
+
+## #296 sheets begin with steady, strained, afraid and dying (D-47).
+static func decision_portrait(unit_id: String, expression: int) -> AtlasTexture:
+	var id := unit_id.trim_prefix("canto1:").replace("barber_surgeon", "barber")
+	var suffix := id.get_slice("_", id.get_slice_count("_") - 1)
+	if suffix.is_valid_int():
+		id = id.trim_suffix("_" + suffix)
+	if id == "knight_heavy":
+		id = "knight"
+	var role := id.get_slice("_", 0)
+	if role not in DECISION_PORTRAITS or id not in [role, role + "_r1", role + "_r2"]:
+		return null
+	var path := "res://assets/art/portraits/%s.png" % id
+	if not ResourceLoader.exists(path, "Texture2D"):
+		return null
+	var atlas := AtlasTexture.new()
+	atlas.atlas = load(path)
+	atlas.region = Rect2(PORTRAIT_FRAME_SIZE * expression, 0, PORTRAIT_FRAME_SIZE, PORTRAIT_FRAME_SIZE)
+	atlas.filter_clip = true
+	return atlas
 
 
 static func walk_clip(direction: Vector2, sheet: SpriteFrames = null) -> StringName:
