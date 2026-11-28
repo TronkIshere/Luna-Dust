@@ -27,8 +27,9 @@ static func installed_pack_header(package_dir: String) -> String:
 	var root := package_dir.path_join("content")
 	var manifests := PackedStringArray([root.path_join("manifest.json")])
 	var cantos := root.path_join("cantos")
-	for directory: String in DirAccess.get_directories_at(cantos):
-		manifests.append(cantos.path_join(directory).path_join("manifest.json"))
+	if DirAccess.dir_exists_absolute(cantos):
+		for directory: String in DirAccess.get_directories_at(cantos):
+			manifests.append(cantos.path_join(directory).path_join("manifest.json"))
 	var versions := PackedStringArray()
 	for path: String in manifests:
 		if not FileAccess.file_exists(path):
