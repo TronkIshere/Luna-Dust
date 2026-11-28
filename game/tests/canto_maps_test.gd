@@ -43,12 +43,41 @@ func _run() -> void:
 	_check_mmo_footprints()
 	_check_story(story)
 	_check_review_slice()
+	_check_dialogue_portraits(story)
 	var scene := (load("res://scenes/sanctuary.tscn") as PackedScene).instantiate() as CantoMap
 	root.add_child(scene)
 	check(scene.has_node("Anchors/pell") and scene.get_node("Anchors/pell").position == scene.anchor_position("pell"),
 		"the Sanctuary scene loads the Z4 map with its named anchors (#307 walks here)")
 	print("Godot canto maps: ", "PASS" if failures == 0 else "FAIL")
 	quit(0 if failures == 0 else 1)
+
+
+func _check_dialogue_portraits(story: Dictionary) -> void:
+	var campaign = (load("res://scenes/canto_campaign.tscn") as PackedScene).instantiate()
+	root.add_child(campaign)
+	campaign._load_story(story)
+	campaign._build_story_panel()
+	campaign._dialogue("canto1:prologue_merchant")
+	var portrait: TextureRect = campaign.message_portrait
+	var steady := portrait.texture as AtlasTexture
+	check(portrait.visible and steady != null and steady.atlas.resource_path.ends_with("/merchant.png")
+		and steady.region.position.x == 0, "The authored merchant dialogue displays the steady portrait")
+	campaign.story_next.emit()
+	var doubtful := portrait.texture as AtlasTexture
+	check(doubtful != null and doubtful.atlas.resource_path.ends_with("/awakened.png")
+		and doubtful.region.position.x == 480, "The next speaker displays the Awakened's doubtful expression")
+	campaign.story_next.emit()
+	check(not portrait.is_visible_in_tree(), "Choice rows hide the previous speaker portrait")
+	campaign.story_choice_selected.emit(0)
+	var surprised := portrait.texture as AtlasTexture
+	check(portrait.is_visible_in_tree() and surprised != null and surprised.atlas.resource_path.ends_with("/merchant.png")
+		and surprised.region.position.x == 96, "Returning from a choice shows the merchant's surprised expression")
+	campaign.story_next.emit()
+	campaign.story_next.emit()
+	campaign._message("Narration")
+	check(not portrait.visible and portrait.texture == null, "Narration clears the previous speaker portrait")
+	campaign.story_next.emit()
+	campaign.queue_free()
 
 
 func _check_zone(file: String, map: CantoMap) -> void:

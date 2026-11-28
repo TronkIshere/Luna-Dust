@@ -12,7 +12,10 @@ const MAP_BOSS_SCALE := 1.25
 const COMBAT_BOSS_SCALE := 2.0
 const COMBAT_BODY_HEIGHT := 181.0
 const PORTRAIT_FRAME_SIZE := 96
-const DECISION_PORTRAITS := ["awakened", "julian", "alice", "knight", "rogue", "barber", "dustreader", "priestess"]
+const RECRUIT_CLASSES := ["knight", "rogue", "barber", "dustreader", "priestess"]
+const STORY_PORTRAITS := ["awakened", "julian", "alice"]
+const STORY_EXPRESSIONS := ["steady", "strained", "afraid", "dying", "surprised", "doubtful"]
+const MERCHANT_EXPRESSIONS := ["steady", "surprised", "doubtful"]
 const SKILL_CLIPS := {
 	"knight_strike": &"strike",
 	"knight_interpose": &"interpose",
@@ -44,16 +47,30 @@ static func frames(unit_id: String, combat: bool) -> SpriteFrames:
 
 
 ## #296 sheets begin with steady, strained, afraid and dying (D-47).
-static func decision_portrait(unit_id: String, expression: int) -> AtlasTexture:
-	var id := unit_id.trim_prefix("canto1:").replace("barber_surgeon", "barber")
-	var suffix := id.get_slice("_", id.get_slice_count("_") - 1)
-	if suffix.is_valid_int():
-		id = id.trim_suffix("_" + suffix)
-	if id == "knight_heavy":
-		id = "knight"
+static func decision_portrait(unit_id: String, expression: int, projected_id := "") -> AtlasTexture:
+	var base := _portrait_id(unit_id)
+	var id := base if projected_id.is_empty() else _portrait_id(projected_id)
+	var suffix := unit_id.get_slice("_", unit_id.get_slice_count("_") - 1)
+	# LocalSettlement keeps the four founders at ordinals 1–4 and allocates later hires from 5.
+	# Choose the appearance from their persistent ordinal so reloads and co-op keep the same face.
+	if id == base and id in RECRUIT_CLASSES and suffix.is_valid_int() and int(suffix) >= 5:
+		id += "_r%d" % (1 + posmod(int(suffix) - 5, 2))
 	var role := id.get_slice("_", 0)
-	if role not in DECISION_PORTRAITS or id not in [role, role + "_r1", role + "_r2"]:
+	if id not in STORY_PORTRAITS and (role not in RECRUIT_CLASSES or id not in [role, role + "_r1", role + "_r2"]):
 		return null
+	return _portrait_frame(id, expression)
+
+
+static func dialogue_portrait(speaker: String, expression: String) -> AtlasTexture:
+	var id := speaker.trim_prefix("canto1:spk_")
+	if id == "merchant":
+		return _portrait_frame(id, maxi(0, MERCHANT_EXPRESSIONS.find(expression)))
+	if id in STORY_PORTRAITS:
+		return _portrait_frame(id, maxi(0, STORY_EXPRESSIONS.find(expression)))
+	return null
+
+
+static func _portrait_frame(id: String, expression: int) -> AtlasTexture:
 	var path := "res://assets/art/portraits/%s.png" % id
 	if not ResourceLoader.exists(path, "Texture2D"):
 		return null
@@ -62,6 +79,14 @@ static func decision_portrait(unit_id: String, expression: int) -> AtlasTexture:
 	atlas.region = Rect2(PORTRAIT_FRAME_SIZE * expression, 0, PORTRAIT_FRAME_SIZE, PORTRAIT_FRAME_SIZE)
 	atlas.filter_clip = true
 	return atlas
+
+
+static func _portrait_id(unit_id: String) -> String:
+	var id := unit_id.trim_prefix("canto1:").replace("barber_surgeon", "barber")
+	var suffix := id.get_slice("_", id.get_slice_count("_") - 1)
+	if suffix.is_valid_int():
+		id = id.trim_suffix("_" + suffix)
+	return "knight" if id == "knight_heavy" else id
 
 
 static func walk_clip(direction: Vector2, sheet: SpriteFrames = null) -> StringName:

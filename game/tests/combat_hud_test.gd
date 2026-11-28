@@ -254,6 +254,17 @@ func _test_ranked_decision_readout(fixture: Dictionary) -> void:
 	actor.erase("affliction")
 	actor.erase("portrait_id")
 	actor.erase("display_name")
+	actor["portrait_id"] = "rogue"
+	for hire: Array in [["rogue_5", "rogue_r1"], ["12:rogue_6", "rogue_r2"]]:
+		actor["id"] = hire[0]
+		view["active_actor_id"] = hire[0]
+		view["turn_order"][0] = hire[0]
+		hud.present(view)
+		var hired := portrait.texture as AtlasTexture
+		check(hired != null and hired.atlas.resource_path.ends_with("/%s.png" % hire[1])
+			and hired.region.position.x == 96,
+			"The hired wayfarer %s keeps their variant and live stress expression" % hire[0])
+	actor.erase("portrait_id")
 	actor["id"] = "unknown_party_1"
 	view["active_actor_id"] = actor["id"]
 	hud.present(view)

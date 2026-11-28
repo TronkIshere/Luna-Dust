@@ -53,6 +53,8 @@ var active_play: Node2D
 var contract_index := 0
 var guild_name := ""
 var message_panel: PanelContainer
+var message_line: HBoxContainer
+var message_portrait: TextureRect
 var message_text: Label
 var story_button: Button
 var choice_buttons: VBoxContainer
@@ -343,11 +345,21 @@ func _build_story_panel() -> void:
 	message_panel.size = Vector2(616, 105)
 	var body := VBoxContainer.new()
 	message_panel.add_child(body)
+	message_line = HBoxContainer.new()
+	body.add_child(message_line)
+	message_portrait = TextureRect.new()
+	message_portrait.custom_minimum_size = Vector2(48, 48)
+	message_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	message_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	message_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	message_portrait.hide()
+	message_line.add_child(message_portrait)
 	message_text = Label.new()
 	message_text.add_theme_font_override("font", STORY_FONT)
 	message_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	message_text.custom_minimum_size = Vector2(595, 44)
-	body.add_child(message_text)
+	message_text.custom_minimum_size.y = 44
+	message_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	message_line.add_child(message_text)
 	story_button = Button.new()
 	story_button.text = tr("ui.title.continue")
 	story_button.pressed.connect(func() -> void: story_next.emit())
@@ -359,9 +371,11 @@ func _build_story_panel() -> void:
 	message_panel.hide()
 
 
-func _message(line: String) -> void:
+func _message(line: String, portrait: Texture2D = null) -> void:
+	message_portrait.texture = portrait
+	message_portrait.visible = portrait != null
 	message_text.text = line
-	story_button.text = tr("ui.title.continue") + " · E"
+	story_button.text = "%s [E]" % tr("ui.title.continue")
 	message_panel.show()
 	story_button.grab_focus()
 	await story_next
@@ -372,13 +386,14 @@ func _dialogue(id: String) -> void:
 	var lines: Array = dialogues.get(id, {}).get("lines", [])
 	for row: Dictionary in lines:
 		if row.has("text"):
-			await _message(tr(row["text"]))
+			await _message(tr(row["text"]), CharacterArt.dialogue_portrait(row.get("speaker", ""), row.get("expression", "")))
 		elif row.has("choices"):
 			var choices: Array = row["choices"]
 			var chosen := await _choose_story_line(choices)
 			if chosen >= 0:
 				for reply: Dictionary in choices[chosen].get("then", []):
-					await _message(tr(reply["text"]))
+					await _message(tr(reply["text"]),
+						CharacterArt.dialogue_portrait(reply.get("speaker", ""), reply.get("expression", "")))
 	if not lines.is_empty() and "--canto-campaign-test" in LaunchOptions.args():
 		print("CANTO STORY ", id)
 
@@ -386,7 +401,7 @@ func _dialogue(id: String) -> void:
 func _choose_story_line(options: Array) -> int:
 	if options.is_empty():
 		return -1
-	message_text.hide()
+	message_line.hide()
 	story_button.hide()
 	for index in options.size():
 		var button := Button.new()
@@ -403,7 +418,7 @@ func _choose_story_line(options: Array) -> int:
 	for button: Node in choice_buttons.get_children():
 		choice_buttons.remove_child(button)
 		button.queue_free()
-	message_text.show()
+	message_line.show()
 	story_button.show()
 	return selected
 

@@ -2351,10 +2351,8 @@
    "note": "expression portraits, detail tier 2x: steady, strained, afraid, dying"
   },
   {
-   "path": "game/assets/art/portraits/knight_r1.png", "batch": "portraits_knight_r1", "density": 2, "placeholder": true,
+   "path": "game/assets/art/portraits/knight_r1.png", "batch": "portraits_knight_r1", "density": 2,
    "json": "game/assets/art/portraits/knight_r1.json",
-   "source": "art/build/characters/anims/knight_r1_portraits.png",
-   "source_json": "art/build/characters/anims/knight_r1_portraits.json",
    "kind": "detail",
    "cell": [
     96,
@@ -2364,10 +2362,8 @@
    "note": "expression portraits, detail tier 2x: steady, strained, afraid, dying"
   },
   {
-   "path": "game/assets/art/portraits/knight_r2.png", "batch": "portraits_knight_r2", "density": 2, "placeholder": true,
+   "path": "game/assets/art/portraits/knight_r2.png", "batch": "portraits_knight_r2", "density": 2,
    "json": "game/assets/art/portraits/knight_r2.json",
-   "source": "art/build/characters/anims/knight_r2_portraits.png",
-   "source_json": "art/build/characters/anims/knight_r2_portraits.json",
    "kind": "detail",
    "cell": [
     96,
@@ -2388,10 +2384,8 @@
    "note": "expression portraits, detail tier 2x: steady, strained, afraid, dying"
   },
   {
-   "path": "game/assets/art/portraits/rogue_r1.png", "batch": "portraits_rogue_r1", "density": 2, "placeholder": true,
+   "path": "game/assets/art/portraits/rogue_r1.png", "batch": "portraits_rogue_r1", "density": 2,
    "json": "game/assets/art/portraits/rogue_r1.json",
-   "source": "art/build/characters/anims/rogue_r1_portraits.png",
-   "source_json": "art/build/characters/anims/rogue_r1_portraits.json",
    "kind": "detail",
    "cell": [
     96,
@@ -2401,10 +2395,8 @@
    "note": "expression portraits, detail tier 2x: steady, strained, afraid, dying"
   },
   {
-   "path": "game/assets/art/portraits/rogue_r2.png", "batch": "portraits_rogue_r2", "density": 2, "placeholder": true,
+   "path": "game/assets/art/portraits/rogue_r2.png", "batch": "portraits_rogue_r2", "density": 2,
    "json": "game/assets/art/portraits/rogue_r2.json",
-   "source": "art/build/characters/anims/rogue_r2_portraits.png",
-   "source_json": "art/build/characters/anims/rogue_r2_portraits.json",
    "kind": "detail",
    "cell": [
     96,
@@ -2425,10 +2417,8 @@
    "note": "expression portraits, detail tier 2x: steady, strained, afraid, dying"
   },
   {
-   "path": "game/assets/art/portraits/barber_r1.png", "batch": "portraits_barber_r1", "density": 2, "placeholder": true,
+   "path": "game/assets/art/portraits/barber_r1.png", "batch": "portraits_barber_r1", "density": 2,
    "json": "game/assets/art/portraits/barber_r1.json",
-   "source": "art/build/characters/anims/barber_r1_portraits.png",
-   "source_json": "art/build/characters/anims/barber_r1_portraits.json",
    "kind": "detail",
    "cell": [
     96,
@@ -2438,10 +2428,8 @@
    "note": "expression portraits, detail tier 2x: steady, strained, afraid, dying"
   },
   {
-   "path": "game/assets/art/portraits/barber_r2.png", "batch": "portraits_barber_r2", "density": 2, "placeholder": true,
+   "path": "game/assets/art/portraits/barber_r2.png", "batch": "portraits_barber_r2", "density": 2,
    "json": "game/assets/art/portraits/barber_r2.json",
-   "source": "art/build/characters/anims/barber_r2_portraits.png",
-   "source_json": "art/build/characters/anims/barber_r2_portraits.json",
    "kind": "detail",
    "cell": [
     96,
@@ -2462,10 +2450,8 @@
    "note": "expression portraits, detail tier 2x: steady, strained, afraid, dying"
   },
   {
-   "path": "game/assets/art/portraits/dustreader_r1.png", "batch": "portraits_dustreader_r1", "density": 2, "placeholder": true,
+   "path": "game/assets/art/portraits/dustreader_r1.png", "batch": "portraits_dustreader_r1", "density": 2,
    "json": "game/assets/art/portraits/dustreader_r1.json",
-   "source": "art/build/characters/anims/dustreader_r1_portraits.png",
-   "source_json": "art/build/characters/anims/dustreader_r1_portraits.json",
    "kind": "detail",
    "cell": [
     96,
@@ -2475,10 +2461,8 @@
    "note": "expression portraits, detail tier 2x: steady, strained, afraid, dying"
   },
   {
-   "path": "game/assets/art/portraits/dustreader_r2.png", "batch": "portraits_dustreader_r2", "density": 2, "placeholder": true,
+   "path": "game/assets/art/portraits/dustreader_r2.png", "batch": "portraits_dustreader_r2", "density": 2,
    "json": "game/assets/art/portraits/dustreader_r2.json",
-   "source": "art/build/characters/anims/dustreader_r2_portraits.png",
-   "source_json": "art/build/characters/anims/dustreader_r2_portraits.json",
    "kind": "detail",
    "cell": [
     96,
@@ -2499,10 +2483,8 @@
    "note": "expression portraits, detail tier 2x: steady, strained, afraid, dying"
   },
   {
-   "path": "game/assets/art/portraits/priestess_r1.png", "batch": "portraits_priestess_r1", "density": 2, "placeholder": true,
+   "path": "game/assets/art/portraits/priestess_r1.png", "batch": "portraits_priestess_r1", "density": 2,
    "json": "game/assets/art/portraits/priestess_r1.json",
-   "source": "art/build/characters/anims/priestess_r1_portraits.png",
-   "source_json": "art/build/characters/anims/priestess_r1_portraits.json",
    "kind": "detail",
    "cell": [
     96,
@@ -2512,10 +2494,8 @@
    "note": "expression portraits, detail tier 2x: steady, strained, afraid, dying"
   },
   {
-   "path": "game/assets/art/portraits/priestess_r2.png", "batch": "portraits_priestess_r2", "density": 2, "placeholder": true,
+   "path": "game/assets/art/portraits/priestess_r2.png", "batch": "portraits_priestess_r2", "density": 2,
    "json": "game/assets/art/portraits/priestess_r2.json",
-   "source": "art/build/characters/anims/priestess_r2_portraits.png",
-   "source_json": "art/build/characters/anims/priestess_r2_portraits.json",
    "kind": "detail",
    "cell": [
     96,
@@ -2525,10 +2505,8 @@
    "note": "expression portraits, detail tier 2x: steady, strained, afraid, dying"
   },
   {
-   "path": "game/assets/art/portraits/merchant.png", "batch": "portraits_merchant", "density": 2, "placeholder": true,
+   "path": "game/assets/art/portraits/merchant.png", "batch": "portraits_merchant", "density": 2,
    "json": "game/assets/art/portraits/merchant.json",
-   "source": "art/build/characters/anims/merchant_portraits.png",
-   "source_json": "art/build/characters/anims/merchant_portraits.json",
    "kind": "detail",
    "cell": [
     96,

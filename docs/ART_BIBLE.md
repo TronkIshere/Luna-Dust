@@ -110,7 +110,7 @@ flowchart LR
 
 Use the [Canto I cards and roster](canon/CANTO_I_PLAN.md#5-character-cards) for lore, costume details, materials, gear and action identity. The Phase 6.5 visual notes here apply to face, shape and stance. Required expression poses for named characters and recruits are steady, pain, exhausted, determined, afraid and dying. Use head angle, grip and body weight for covered faces. For safe townsfolk, extra expressions may be authored as reference poses and stay outside the gameplay state machine. Monsters use that role's tells, hit, stagger, dying and collapse, with both phase silhouettes for bosses. Do not add new biographies or change species.
 
-The Phase 6.5 expression update covers the Awakened, Julian, Alice and the five base classes. Their [Godot captures](planning/phases/evidence/P65_ART03_PORTRAITS.png) show the updated expressions at 48 world pixels. The [generation record](../art/pixellab/characters/portraits.json) lists each source batch and the 96×96 packing parameters. Recruit expressions and the merchant strip remain in the #329 inventory.
+The Phase 6.5 expression update covers the Awakened, Julian, Alice, the five base classes, their ten recruits, and the dust merchant. The [core portraits](planning/phases/evidence/P65_ART03_PORTRAITS.png), [recruits](planning/phases/evidence/P65_ART03_RECRUITS.png) and [merchant dialogue](planning/phases/evidence/P65_ART03_MERCHANT_DIALOGUE.png) show the expressions in Godot. The [core generation records](../art/pixellab/characters/portraits.json) and [recruit and merchant records](../art/pixellab/characters/recruits.json) list the source batches and 96×96 packing parameters.
 
 | Character card | Canto I role and Phase 6.5 shape or pose |
 |---|---|
