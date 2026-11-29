@@ -39,6 +39,7 @@ var notice := Label.new()
 var _trade: SanctuaryTrade
 var _recovery: SanctuaryRecovery
 var _bounties: SanctuaryBounties
+var _guild_hall: CanvasLayer
 
 
 func _init() -> void:
@@ -54,6 +55,7 @@ func _init() -> void:
 	_side.add_child(heading)
 	_side.add_child(_players)
 	_side.add_child(_social)
+	_side.add_child(_button("ui.quest_board.hall", _show_guild_hall))
 	_side.add_child(_button("ui.recovery.title", _show_recovery))
 	_side.add_child(_button("ui.bounty.title", _show_bounties))
 	notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -91,6 +93,7 @@ func close() -> void:
 	if not opened:
 		return
 	opened = false
+	_close_guild_hall()
 	if is_instance_valid(_trade):
 		_trade.hide()
 	if is_instance_valid(_recovery):
@@ -137,6 +140,7 @@ func present(view: Dictionary) -> Error:
 	var party: Variant = view.get("party")
 	if opened and not _entering and party is Dictionary and party["status"] == "embarked":
 		opened = false  # the server already moved both members out of the town
+		_close_guild_hall()
 		if is_instance_valid(_trade):
 			_trade.hide()
 		if is_instance_valid(_recovery):
@@ -300,9 +304,35 @@ func _show_bounties() -> void:
 	_bounties.open_bounties(remote, snapshot["you"], hunt_roster)
 
 
+func _show_guild_hall() -> void:
+	if not opened or _overlay_visible():
+		return
+	_guild_hall = CanvasLayer.new()
+	_guild_hall.layer = 40
+	add_child(_guild_hall)
+	var frame := SubViewportContainer.new()
+	frame.size = Vector2(640, 360)
+	frame.stretch = true
+	_guild_hall.add_child(frame)
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(640, 360)
+	frame.add_child(viewport)
+	var hall = load("res://scenes/canto_campaign.tscn").instantiate()
+	hall.guild_hall_only = true
+	hall.guild_hall_exited.connect(_close_guild_hall)
+	viewport.add_child(hall)
+
+
+func _close_guild_hall() -> void:
+	if is_instance_valid(_guild_hall):
+		_guild_hall.hide()
+		_guild_hall.queue_free()
+		_guild_hall = null
+
+
 func _overlay_visible() -> bool:
 	return (is_instance_valid(_trade) and _trade.visible) or (is_instance_valid(_recovery) and _recovery.visible) \
-		or (is_instance_valid(_bounties) and _bounties.visible)
+		or (is_instance_valid(_bounties) and _bounties.visible) or is_instance_valid(_guild_hall)
 
 
 func _build_area(size: Vector2) -> void:

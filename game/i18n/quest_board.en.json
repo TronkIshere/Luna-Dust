@@ -1,0 +1,30 @@
+{
+ "format": "luna-strings-v1",
+ "locale": "en",
+ "strings": {
+  "ui.quest_board.title": "Quest Board",
+  "ui.quest_board.preview": "Preview",
+  "ui.quest_board.close": "Close",
+  "ui.quest_board.hall": "Enter Guild Hall",
+  "ui.quest_board.interact": "E · Quest Board",
+  "ui.quest_board.filter": "Paper type",
+  "ui.quest_board.all": "All",
+  "ui.quest_board.expedition": "Expedition",
+  "ui.quest_board.recruitment": "Find a party",
+  "ui.quest_board.event": "Event",
+  "ui.quest_board.bounty": "Bounty",
+  "ui.quest_board.notice": "Notice",
+  "ui.quest_board.open": "Open",
+  "ui.quest_board.full": "Full",
+  "ui.quest_board.closed": "Closed",
+  "ui.quest_board.cancelled": "Cancelled",
+  "ui.quest_board.page": "Page %d/%d · %d papers",
+  "ui.quest_board.previous": "Previous",
+  "ui.quest_board.next": "Next",
+  "ui.quest_board.refresh": "Refresh",
+  "ui.quest_board.new_posts": "New papers · Refresh",
+  "ui.quest_board.loading": "Reading papers…",
+  "ui.quest_board.unavailable": "This paper or its board is unavailable.",
+  "ui.quest_board.empty": "No papers for this type."
+ }
+}
