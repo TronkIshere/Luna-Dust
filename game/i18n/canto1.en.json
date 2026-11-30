@@ -3,6 +3,7 @@
   "pack": "canto1",
   "locale": "en",
   "strings": {
+    "canto1:mineral_moondew_stone": "Moondew Stone",
     "canto1:mineral_iron_ore": "Iron Ore",
     "canto1:mineral_copper_ore": "Copper Ore",
     "canto1:mineral_tin": "Tin",

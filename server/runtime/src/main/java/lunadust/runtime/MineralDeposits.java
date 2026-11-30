@@ -16,11 +16,13 @@ import java.util.Set;
 /** Authored room anchors and the per-expedition allocation of each deposit. */
 final class MineralDeposits {
     static final int STASH_STACK_SIZE = 99;
+    private static final String MOONDEW = "canto1:mineral_moondew_stone";
+    private static final int MOONDEW_LIFETIME = 3;
     private static final Set<String> TIERS = Set.of("easy", "medium", "hard", "hell");
     private static final MineralDeposits EMPTY = new MineralDeposits(Map.of());
     private final Map<String, List<Source>> rooms;
 
-    private record Source(String mineral, int minimum, int maximum, Set<String> tiers, boolean requiresEvidence) {}
+    private record Source(String mineral, int minimum, int maximum, Set<String> tiers, boolean requiresEvidence, int lightBelow) {}
 
     record Deposit(String id, String mineral, int quantity) {}
 
@@ -56,7 +58,15 @@ final class MineralDeposits {
             if (row.containsKey("requires_evidence") && !(row.get("requires_evidence") instanceof Boolean)) {
                 throw new IllegalArgumentException("Invalid mineral evidence gate: " + id);
             }
-            var source = new Source(id, minimum.intValue(), maximum.intValue(), tiers, Boolean.TRUE.equals(row.get("requires_evidence")));
+            int lightBelow = 101;
+            if (row.containsKey("light_below")) {
+                if (!(row.get("light_below") instanceof Long limit) || limit < 1 || limit > 100) {
+                    throw new IllegalArgumentException("Invalid mineral light gate: " + id);
+                }
+                lightBelow = limit.intValue();
+            }
+            var source = new Source(id, minimum.intValue(), maximum.intValue(), tiers,
+                    Boolean.TRUE.equals(row.get("requires_evidence")), lightBelow);
             var seen = new HashSet<String>();
             for (Object anchor : anchors) {
                 if (!(anchor instanceof String room) || !room.matches("canto1:(ossuary|moonwatch|riptide|warden_grotto)\\.[a-z][1-9][0-9]*")
@@ -68,9 +78,10 @@ final class MineralDeposits {
         return new MineralDeposits(rooms);
     }
 
-    List<Deposit> available(String room, String tier, int seed, boolean hasEvidence) {
+    List<Deposit> available(String room, String tier, int seed, boolean hasEvidence, int light) {
         return rooms.getOrDefault(room, List.of()).stream()
-                .filter(source -> source.tiers().contains(tier) && (!source.requiresEvidence() || hasEvidence))
+                .filter(source -> source.tiers().contains(tier) && (!source.requiresEvidence() || hasEvidence)
+                        && light < source.lightBelow())
                 .map(source -> {
                     String id = room + ":" + source.mineral();
                     int quantity = source.minimum() + Math.floorMod(31L * seed + id.hashCode(),
@@ -124,14 +135,21 @@ final class MineralDeposits {
         return new Harvest(new Claim(remaining), Map.copyOf(collected), nextOdd);
     }
 
-    static List<Map<String, Object>> stash(Iterable<? extends Map<?, ?>> receipts) {
+    static List<Map<String, Object>> stash(java.util.Collection<? extends Map<?, ?>> receipts) {
         var totals = new java.util.TreeMap<String, Long>();
+        var perishable = new java.util.TreeMap<Integer, Long>();
+        int runsRemaining = receipts.size();
         for (var receipt : receipts) {
+            int lifetime = MOONDEW_LIFETIME - --runsRemaining;
             if (!(receipt.get("returned_pack") instanceof List<?> pack)) continue;
             for (Object item : pack) {
                 if (item instanceof Map<?, ?> row && "mineral".equals(row.get("kind"))
                         && row.get("id") instanceof String id && row.get("quantity") instanceof Number size) {
-                    totals.merge(id, size.longValue(), Math::addExact);
+                    if (!id.equals(MOONDEW)) {
+                        totals.merge(id, size.longValue(), Math::addExact);
+                    } else if (lifetime > 0) {
+                        perishable.merge(lifetime, size.longValue(), Math::addExact);
+                    }
                 }
             }
         }
@@ -139,6 +157,12 @@ final class MineralDeposits {
         totals.forEach((id, total) -> {
             for (long left = total; left > 0; left -= STASH_STACK_SIZE) {
                 stacks.add(Map.of("id", id, "quantity", Math.min(left, STASH_STACK_SIZE)));
+            }
+        });
+        perishable.forEach((lifetime, total) -> {
+            for (long left = total; left > 0; left -= STASH_STACK_SIZE) {
+                stacks.add(Map.of("id", MOONDEW, "quantity", Math.min(left, STASH_STACK_SIZE),
+                        "expires_in_runs", (long) lifetime));
             }
         });
         return List.copyOf(stacks);

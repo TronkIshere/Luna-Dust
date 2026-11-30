@@ -17,6 +17,7 @@ import lunadust.content.ContentJson;
 import lunadust.runtime.HostedAuthority;
 import lunadust.runtime.DungeonRotation;
 import lunadust.runtime.TradeInventory;
+import lunadust.server.forge.Forge;
 import lunadust.server.persistence.SequencedCommands;
 import lunadust.server.persistence.StoredResponse;
 import lunadust.server.telemetry.Telemetry;
@@ -48,6 +49,7 @@ public class Expeditions {
     private final SequencedCommands commands;
     private final Settlements settlements;
     private final Telemetry telemetry;
+    private final Forge forge;
     private final JdbcClient jdbc;
     private final QuestDeparture departure;
     private final CantoPacks cantos;
@@ -108,12 +110,13 @@ public class Expeditions {
      * written under an earlier version replay with that version's content (ADR-04 part 2).
      */
     public Expeditions(SequencedCommands commands, Settlements settlements, Telemetry telemetry, JdbcClient jdbc, CantoPacks cantos, WorldState world, QuestDeparture departure,
-                       TradeJournal trades, FallenRecoveryStore recovery,
+                       TradeJournal trades, FallenRecoveryStore recovery, Forge forge,
                        @Value("${luna.content-root}") String contentRoot,
                        @Value("${luna.content-archive:}") String archive) throws IOException {
         this.commands = commands;
         this.settlements = settlements;
         this.telemetry = telemetry;
+        this.forge = forge;
         this.recovery = recovery;
         this.jdbc = jdbc;
         this.departure = departure;
@@ -310,7 +313,18 @@ public class Expeditions {
         synchronized (lock(account)) {
             Long now = request.get("query") instanceof Map<?, ?> query && "get_view".equals(query.get("type"))
                     ? expeditionClock() : null;
-            return ContentJson.write(host(account, lastSeq(account)).authority.reply(request, world.activeModifier(REGION), false, false, now));
+            var reply = host(account, lastSeq(account)).authority.reply(request, world.activeModifier(REGION), false, false, now);
+            if (reply.get("view") instanceof Map<?, ?> view && "sanctuary".equals(view.get("type"))) {
+                var projection = new java.util.HashMap<String, Object>();
+                view.forEach((key, value) -> projection.put((String) key, value));
+                projection.remove("mineral_stash");
+                var materials = forge.mineralStash(account);
+                if (!materials.isEmpty()) projection.put("mineral_stash", materials);
+                var decorated = new java.util.HashMap<>(reply);
+                decorated.put("view", projection);
+                return ContentJson.write(decorated);
+            }
+            return ContentJson.write(reply);
         }
     }
 

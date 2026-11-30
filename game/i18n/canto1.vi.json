@@ -3,6 +3,7 @@
   "pack": "canto1",
   "locale": "vi",
   "strings": {
+    "canto1:mineral_moondew_stone": "Nguyệt Lộ Thạch",
     "canto1:mineral_iron_ore": "Quặng sắt",
     "canto1:mineral_copper_ore": "Quặng đồng",
     "canto1:mineral_tin": "Thiếc",

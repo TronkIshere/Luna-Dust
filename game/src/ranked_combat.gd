@@ -1246,7 +1246,8 @@ func _present_sanctuary(response: Dictionary) -> bool:
 		dismiss.append({"id": offer["id"], "label": tr("ui.sanctuary.dismiss") % tr(ROLES[offer["role"]])})
 	var tiers: Array[Dictionary] = []
 	for tier: Dictionary in view.get("tiers", []):
-		tiers.append({"id": tier["id"], "label": tr("ui.sanctuary.tier_xp") % [tr(TIER_NAMES[tier["id"]]), int(tier["xp"])]})
+		tiers.append({"id": tier["id"], "label": tr("ui.sanctuary.tier_xp") % [tr(TIER_NAMES[tier["id"]]), int(tier["xp"])],
+			"death_risk_target_percent": tier.get("death_risk_target_percent", -1)})
 	var memorials: Array[Dictionary] = []
 	for receipt: Dictionary in view["settlements"]:
 		for death: Dictionary in receipt["deaths"]:
@@ -1334,6 +1335,9 @@ func _hub_action(action: Dictionary) -> void:
 		await _refresh_provisions()
 	_set_busy(false)
 	var accepted: bool = response.get("request_id") == request["request_id"] and response.get("type") == "command_result"
+	if accepted and _session is ExpeditionRemote and response.get("view") is Dictionary:
+		# The last queried stash includes Forge debits. The saved command reply is replay-compatible.
+		response["view"]["mineral_stash"] = _hub_view.get("mineral_stash", [])
 	if not accepted or not _present_sanctuary(response):
 		var error: Dictionary = response.get("error", {})
 		var reason: String = error.get("reason", error.get("code", result.get("transport_error", "invalid_response")))

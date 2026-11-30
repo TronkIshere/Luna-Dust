@@ -22,21 +22,30 @@ public final class MineralDepositsTest {
             var map = (Map<?, ?>) ContentJson.read(Files.readString(root.resolve("game/assets/maps/" + file + ".json")));
             var common = new HashSet<String>();
             for (Object id : map.keySet()) {
-                var deposits = catalogue.available((String) id, "hard", 417, true);
+                var deposits = catalogue.available((String) id, "hard", 417, true, 49);
                 if (!deposits.isEmpty()) rooms++;
                 placements += deposits.size();
                 deposits.forEach(node -> {
                     kinds.add(node.mineral());
                     common.add(node.mineral());
                 });
-                check(deposits.equals(catalogue.available((String) id, "hell", 417, true)), deposits);
+                check(deposits.equals(catalogue.available((String) id, "hell", 417, true, 49)), deposits);
             }
             check(common.containsAll(List.of(IRON, "canto1:mineral_copper_ore", "canto1:mineral_coal")), file);
         }
-        check(kinds.size() == 20 && placements == 46 && rooms == 26, List.of(kinds.size(), placements, rooms));
+        check(kinds.size() == 21 && placements == 50 && rooms == 26, List.of(kinds.size(), placements, rooms));
         for (String tier : List.of("easy", "medium", "hard", "hell")) {
-            check(catalogue.available("canto1:ossuary.x1", tier, 417, false).isEmpty(), tier);
-            check(catalogue.available("canto1:ossuary.x1", tier, 417, true).size() == (tier.equals("hard") || tier.equals("hell") ? 1 : 0), tier);
+            check(catalogue.available("canto1:ossuary.x1", tier, 417, false, 49).isEmpty(), tier);
+            check(catalogue.available("canto1:ossuary.x1", tier, 417, true, 49).size() == (tier.equals("hard") || tier.equals("hell") ? 1 : 0), tier);
+        }
+
+        var moon = "canto1:mineral_moondew_stone";
+        for (String room : List.of("canto1:ossuary.p4", "canto1:moonwatch.p3", "canto1:riptide.p3", "canto1:warden_grotto.p4")) {
+            var dark = catalogue.available(room, "easy", 417, false, 49);
+            var vein = dark.stream().filter(node -> node.mineral().equals(moon)).findFirst().orElseThrow();
+            check(vein.quantity() >= 1 && vein.quantity() <= 3, vein);
+            check(catalogue.available(room, "easy", 417, false, 50).stream().noneMatch(node -> node.mineral().equals(moon)), room);
+            check(catalogue.available(room, "easy", 417, false, 0).contains(vein), vein);
         }
 
         var deposit = new MineralDeposits.Deposit("vein", IRON, 5);
@@ -61,7 +70,15 @@ public final class MineralDepositsTest {
                 Map.of("returned_pack", List.of(Map.of("id", IRON, "kind", "mineral", "quantity", 10)))));
         check(stash.equals(List.of(Map.of("id", IRON, "quantity", 99L), Map.of("id", IRON, "quantity", 11L))), stash);
 
-        System.out.println("MINERALS PASS 20 types, 46 anchors, evidence/tier gates, alternating and reserved shares, pack slots and stash stacks");
+        var moonReceipt = Map.of("returned_pack", List.of(Map.of("id", moon, "kind", "mineral", "quantity", 2)));
+        var openingStash = MineralDeposits.stash(List.of(moonReceipt));
+        check(openingStash.equals(List.of(Map.of("id", moon, "quantity", 2L, "expires_in_runs", 3L))), openingStash);
+        var mixed = MineralDeposits.stash(List.of(moonReceipt, Map.of(), moonReceipt));
+        check(mixed.equals(List.of(Map.of("id", moon, "quantity", 2L, "expires_in_runs", 1L),
+                Map.of("id", moon, "quantity", 2L, "expires_in_runs", 3L))), mixed);
+        check(MineralDeposits.stash(List.of(moonReceipt, Map.of(), Map.of(), Map.of())).isEmpty(), "Expires exactly after three subsequent runs");
+
+        System.out.println("MINERALS PASS 21 types, 50 anchors, light gate, evidence/tier gates, alternating and reserved shares, pack slots and stash stacks");
     }
 
     private static void check(boolean valid, Object detail) {

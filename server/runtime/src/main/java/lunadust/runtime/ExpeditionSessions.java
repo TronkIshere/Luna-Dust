@@ -5,6 +5,7 @@ import lunadust.rules.CharacterCombat;
 import lunadust.rules.CommandRandom;
 import lunadust.rules.DungeonGenerator;
 import lunadust.rules.ExpeditionConsequences;
+import lunadust.rules.DungeonRisk;
 import lunadust.rules.Exploration;
 import lunadust.rules.RankedBattle;
 import lunadust.rules.StressMind;
@@ -211,7 +212,7 @@ final class ExpeditionSessions {
             if ("get_sanctuary".equals(query.get("type"))) {
                 try {
                     var response = envelope("view_result", id, session, settlement.revision());
-                    response.put("view", sanctuary());
+                    response.put("view", sanctuary(true));
                     return wire.validResponse(response) ? response : error(id, "temporarily_unavailable", true);
                 } catch (IOException unavailable) {
                     return error(id, "temporarily_unavailable", true);
@@ -458,7 +459,7 @@ final class ExpeditionSessions {
     }
 
     /** The Sanctuary projection with each member's answer to every tier and the tier experience (#235). */
-    private Map<String, Object> sanctuary() throws IOException {
+    private Map<String, Object> sanctuary(boolean includeDeathTarget) throws IOException {
         var view = new HashMap<String, Object>(settlement.sanctuary(away()));
         var roster = new ArrayList<Map<String, Object>>();
         for (var row : (List<?>) view.get("roster")) {
@@ -475,8 +476,11 @@ final class ExpeditionSessions {
         view.put("roster", List.copyOf(roster));
         if (canto != null) view.put("routes", canto.soloRoutes());
         if (goldServices) view.put("rest_currency", "gold");
-        view.put("tiers", ExpeditionContent.TIERS.stream().map(tier ->
-                Map.<String, Object>of("id", tier, "xp", (long) content.tier(tier).xp())).toList());
+        view.put("tiers", ExpeditionContent.TIERS.stream().map(tier -> {
+            long xp = content.tier(tier).xp();
+            return includeDeathTarget ? Map.<String, Object>of("id", tier, "xp", xp,
+                    "death_risk_target_percent", (long) DungeonRisk.target(tier)) : Map.<String, Object>of("id", tier, "xp", xp);
+        }).toList());
         try {
             view.put("modifier", modifier.load().snapshot());  // the risk preview: what the next Embark pins (#111)
         } catch (IllegalArgumentException invalid) {
@@ -507,7 +511,7 @@ final class ExpeditionSessions {
             settlement.act(kind, (String) command.get(kind.equals("rest") ? "member_id" : "recruit_id"),
                     seeds.getAsInt(), away(), goldServices);
             var response = envelope("command_result", id, session, settlement.revision());
-            response.put("view", sanctuary());
+            response.put("view", sanctuary(false));
             response.put("events", List.of());
             if (!wire.validResponse(response)) throw new IllegalStateException("Invalid Sanctuary projection");
             hubReceipts.put(key, new Receipt(expected, Map.copyOf(command), Map.copyOf(response)));
@@ -1099,7 +1103,7 @@ final class ExpeditionSessions {
 
         List<MineralDeposits.Deposit> deposits(Exploration.State state) {
             return minerals == null ? List.of() : minerals.available(layout.rooms().get(state.roomId()).template(),
-                    tier.id(), state.seed(), state.objectiveDone());
+                    tier.id(), state.seed(), state.objectiveDone(), state.light());
         }
         long embarkedAt;
         String annexEntry;
