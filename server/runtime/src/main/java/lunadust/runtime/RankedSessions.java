@@ -183,8 +183,8 @@ final class RankedSessions {
             var starter = catalog.starterLoadout(role);
             var owned = inventory == null || !inventory.issuedRoster().contains(recruit.id()) ? null : equippedGear(inventory, recruit.id());
             var member = owned == null ? catalog.prepare(recruit, starter, ward) : catalog.prepareWithEmptySlots(recruit,
-                    new CharacterRules.Loadout(starter.skills(), usableTemplate(owned, ExpeditionConsequences.GearKind.WEAPON, starter.weapon()),
-                            usableTemplate(owned, ExpeditionConsequences.GearKind.ARMOR, null),
+                    new CharacterRules.Loadout(starter.skills(), usableTemplate(catalog, owned, ExpeditionConsequences.GearKind.WEAPON, starter.weapon()),
+                            usableTemplate(catalog, owned, ExpeditionConsequences.GearKind.ARMOR, null),
                             owned.stream().filter(item -> item.kind() == ExpeditionConsequences.GearKind.TRINKET)
                                     .map(ExpeditionConsequences.Gear::templateId).filter(id -> !id.startsWith("canto1:forge_")).toList()), ward);
             prepared.add(member);
@@ -232,9 +232,14 @@ final class RankedSessions {
                         entry.getValue().template(), entry.getValue().kind())).toList();
     }
 
-    private static String usableTemplate(List<ExpeditionConsequences.Gear> gear, ExpeditionConsequences.GearKind kind, String forgedFallback) {
+    private static String usableTemplate(CharacterRules catalog, List<ExpeditionConsequences.Gear> gear,
+                                         ExpeditionConsequences.GearKind kind, String fallback) {
         String template = equippedTemplate(gear, kind);
-        return template != null && template.startsWith("canto1:forge_") ? forgedFallback : template;
+        if (template != null && (template.startsWith("canto1:forge_")
+                || ForgeWear.starter(template) != null && catalog.equipmentSlot(template) == null)) {
+            return fallback;
+        }
+        return template;
     }
 
     private static String equippedTemplate(List<ExpeditionConsequences.Gear> gear, ExpeditionConsequences.GearKind kind) {

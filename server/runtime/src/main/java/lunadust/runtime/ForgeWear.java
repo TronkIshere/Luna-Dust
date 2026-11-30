@@ -9,9 +9,11 @@ import lunadust.rules.RankedBattle;
 public record ForgeWear(String recipe, int maximum, int durability, int patchLimit, int patches,
                         int overhauls, String kit) {
     private static final Map<String, String> STARTERS = Map.of(
-            "canto1:knight_longsword", "V01", "canto1:rogue_paired_knives", "V02",
-            "canto1:barber_bone_saw", "V03", "canto1:dustreader_dust_lens", "V04",
-            "canto1:priestess_holy_rod", "V05");
+            "canto1:knight_longsword", "V01", "knight_sword", "V01",
+            "canto1:rogue_paired_knives", "V02", "rogue_daggers", "V02",
+            "canto1:barber_bone_saw", "V03", "barber_saw", "V03",
+            "canto1:dustreader_dust_lens", "V04", "dust_censer", "V04",
+            "canto1:priestess_holy_rod", "V05", "measured_edge", "V05");
 
     public ForgeWear {
         if (maximum <= 0 || durability < 0 || durability > maximum || patchLimit <= 0

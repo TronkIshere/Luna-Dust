@@ -6,8 +6,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import java.net.http.HttpResponse;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import lunadust.content.ContentJson;
+import lunadust.rules.ExpeditionConsequences.GearKind;
+import lunadust.runtime.ForgeWear;
+import lunadust.runtime.TradeInventory;
 import lunadust.server.ApiClient;
 import lunadust.server.TestDatabase;
 import lunadust.server.economy.Ledger;
@@ -104,6 +108,56 @@ class ForgeApiTest {
         assertEquals("V01", read(used, "$.view.expedition.forge_gear[0].wear.recipe"));
         assertEquals(used.body(), expedition(api, token, session, 2, Map.of("type", "use_field_item",
                 "member_id", "knight_1", "item_id", "canto1:forge_d01")).body());
+    }
+
+    @Test
+    void repairAndSalvageAreAtomicAndRememberTheOriginalGearId() {
+        var api = new ApiClient(port);
+        var login = api.signUp(UUID.randomUUID() + "@example.test");
+        String token = read(login, "$.accessToken");
+        long account = Long.parseLong(read(login, "$.accountId"));
+        String common = "account:" + account + ":forge:fixture:1";
+        String scrap = "account:" + account + ":forge:fixture:2";
+        var inventory = new TradeInventory(Map.of(
+                common, new TradeInventory.Item("canto1:knight_longsword", GearKind.WEAPON, null, true, null,
+                        ForgeWear.starter("knight_sword").lose(20)),
+                scrap, new TradeInventory.Item("canto1:forge_v06", GearKind.WEAPON, null, true, null,
+                        new ForgeWear("V06", 42, 0, 5, 0, 0, "S05"))),
+                Map.of("canto1:forge_s01", 3), Set.of(), 0);
+        jdbc.sql("""
+                INSERT INTO forge_inventory_events (account_id, after_seq, request_key, operation, receipt, effect)
+                VALUES (?, 0, 'fixture', 'craft', '{}'::jsonb, ?::jsonb)
+                """).params(account, ContentJson.write(Map.of("inventory", inventory.snapshot(), "dust_delta", 0))).update();
+        long bank = ledger.open("system:forge-test-emission", "system", null, "gold");
+        long player = ledger.open("player:gold:" + account, "player", account, "gold");
+        ledger.post("forge-test:" + account, "test credit", List.of(new Ledger.Leg(bank, -2), new Ledger.Leg(player, 2)));
+
+        String retry = UUID.randomUUID().toString();
+        var patch = maintain(api, token, "patch", common, retry);
+        assertEquals(200, patch.statusCode(), patch.body());
+        assertEquals(25, (int) read(patch, "$.wear.durability"));
+        assertEquals(2, (int) read(patch, "$.wear.patches"));
+        assertEquals(patch.body(), maintain(api, token, "patch", common, retry).body());
+        var overhaul = maintain(api, token, "overhaul", common, UUID.randomUUID().toString());
+        assertEquals(200, overhaul.statusCode(), overhaul.body());
+        assertEquals(common, read(overhaul, "$.gear_id"));
+        assertEquals(30, (int) read(overhaul, "$.wear.durability"));
+        assertEquals(3, (int) read(overhaul, "$.wear.patches"));
+        assertEquals(0L, ledger.balance(player));
+
+        var salvaged = maintain(api, token, "salvage", scrap, UUID.randomUUID().toString());
+        assertEquals(200, salvaged.statusCode(), salvaged.body());
+        assertEquals(409, maintain(api, token, "salvage", scrap, UUID.randomUUID().toString()).statusCode());
+        var view = call(api, token, "GET", null, null);
+        Map<?, ?> stock = read(view, "$.stock");
+        assertEquals(1, stock.get("canto1:mineral_deep_anchor_stone"));
+        assertEquals(false, stock.containsKey("S01"));
+    }
+
+    private static HttpResponse<String> maintain(ApiClient api, String token, String operation, String id, String key) {
+        return api.call("POST", "/sanctuary/forge/maintenance",
+                ContentJson.write(Map.of("operation", operation, "item", id)),
+                "Authorization", "Bearer " + token, "Idempotency-Key", key);
     }
 
     private static HttpResponse<String> expedition(ApiClient api, String token, String session, int seq, Map<String, Object> action) {

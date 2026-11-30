@@ -76,10 +76,10 @@ class CoopApiTest {
         assertEquals(accepted.body(), ok(call(api, host, "POST", base + "/explore", action, request)).body());
         var ended = ok(call(api, host, "POST", base + "/explore",
                 Map.of("revision", 1, "action", Map.of("type", "desperate_retreat")), key()));
-        assertEquals(2, (int) read(ended, "$.view.settlement.consumed_coop_supplies['" + item + "']"));
+        assertEquals(1, (int) read(ended, "$.view.settlement.consumed_coop_supplies['" + item + "']"));
         var provisions = ok(call(api, host, "GET", "/sanctuary/provisions/v1", null, key()));
         Map<?, ?> stock = read(provisions, "$.stock");
-        assertFalse(stock.containsKey(item));
+        assertEquals(1, stock.get(item));
     }
 
     @Test

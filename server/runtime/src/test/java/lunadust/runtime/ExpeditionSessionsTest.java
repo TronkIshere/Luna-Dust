@@ -13,7 +13,8 @@ public final class ExpeditionSessionsTest {
 
     public static void main(String[] args) throws Exception {
         var starter = ForgeWear.starter("canto1:knight_longsword");
-        if (starter.lose(30).broken() || starter.lose(4).recovered().durability() != 20
+        if (!starter.equals(ForgeWear.starter("knight_sword")) || starter.lose(30).broken()
+                || starter.lose(4).recovered().durability() != 20
                 || starter.lose(18).patch(lunadust.rules.ExpeditionConsequences.GearKind.WEAPON).durability() != 27
                 || !ForgeWear.read(starter.snapshot()).equals(starter)) {
             throw new AssertionError("Starter condition, patch or recovery penalty");

@@ -63,8 +63,11 @@ public final class WireContract {
         }
         var properties = (Map<?, ?>) shape.get("properties");
         for (var field : value.entrySet()) {
-            if (!(properties.get(field.getKey()) instanceof Map<?, ?> property)
-                    || !validate(field.getValue(), property)) {
+            if (shape.get("propertyNames") instanceof Map<?, ?> keyShape && !validate(field.getKey(), keyShape))
+                return false;
+            Object fieldShape = properties.getOrDefault(field.getKey(), null);
+            if (fieldShape == null) fieldShape = shape.get("additionalProperties");
+            if (!(fieldShape instanceof Map<?, ?> property) || !validate(field.getValue(), property)) {
                 return false;
             }
         }

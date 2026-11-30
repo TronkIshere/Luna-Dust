@@ -1200,10 +1200,8 @@ func _refresh_provisions() -> void:
 
 
 func _refresh_after_forge() -> void:
-	if _sanctuary.visible and not _busy:
-		await _refresh_provisions()
-		if _sanctuary.visible and not _busy and not _hub_view.is_empty():
-			_present_sanctuary({"view": _hub_view, "revision": _hub_revision})
+	if _sanctuary.visible and not _busy and _shared.opened:
+		await _open_sanctuary()
 
 
 func _sanctuary_tab_audio(index: int) -> void:
@@ -1286,8 +1284,11 @@ func _present_sanctuary(response: Dictionary) -> bool:
 		routes.append({"id": id, "label": title})
 	var hub := {"recruits": recruits, "dismiss": dismiss, "recovery": recovery, "shop": [], "roster": ready,
 		"supplies": [], "tiers": tiers, "routes": routes}
-	for item: String in ["ration", "bandage", "lantern_oil", "key", "tool"]:
-		var count := int(_provisions.get("stock", {}).get(item, 0))
+	var stock: Dictionary = _provisions.get("stock", {})
+	var packables := stock.keys()
+	packables.sort()
+	for item: String in packables:
+		var count := int(stock[item])
 		if count > 0:
 			hub.supplies.append({"id": item, "label": Localization.display(item), "available": mini(16, count)})
 	if view.get("modifier") is Dictionary:  # the modifier the next Embark pins (#111)
