@@ -4,7 +4,11 @@
 
 **Luna Dust** is an online dark fantasy RPG with top-down pixel art and turn-based tactical combat. Lead a company of adventurers into ruins left by a lunar catastrophe. Read enemy intent, manage stress and supplies, and decide when to push deeper or extract. Death is permanent. Fallen equipment can be recovered in the same expedition or lost forever.
 
-The story unfolds through **Cantos**, authored chapters that introduce new regions, characters and expeditions. Every mainline Canto is free through a standard game account. **Canto I has a verified private release candidate.** The public release is on hold. [Release evidence](docs/planning/phases/evidence/P7_PRIVATE_RC.md) · [Development status](docs/planning/PHASE_STATUS.md)
+The story unfolds through **Cantos**, authored chapters that introduce new regions, characters and expeditions. Every mainline Canto is free through a standard game account. **Canto I has a verified private release candidate.** The full Canto I launch is on hold. [Release evidence](docs/planning/phases/evidence/P7_PRIVATE_RC.md) · [Development status](docs/planning/PHASE_STATUS.md)
+
+## Hosted Demo
+
+Download the demo for Windows or Linux, extract the entire archive, and choose **Online** on the title screen to create a demo account or sign in. The client connects automatically to the hosted Java backend. The first sign-in may take about a minute while the free service wakes up. The demo uses a separate, temporary database and runs with Solana disabled. [Download the demo](https://github.com/TronkIshere/Luna-Dust/releases/tag/v0.1.0-demo.1) · [Backend status](https://luna-dust-demo-api.onrender.com/actuator/health/readiness)
 
 ## Gameplay
 

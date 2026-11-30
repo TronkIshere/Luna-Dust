@@ -1,0 +1,37 @@
+services:
+  - type: web
+    name: luna-dust-demo-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./server/service/Dockerfile.render
+    healthCheckPath: /actuator/health/readiness
+    autoDeployTrigger: "off"
+    envVars:
+      - key: RENDER_POSTGRES_URL
+        fromDatabase:
+          name: luna-dust-demo-db
+          property: connectionString
+      - key: LUNA_DB_USER
+        fromDatabase:
+          name: luna-dust-demo-db
+          property: user
+      - key: LUNA_DB_PASSWORD
+        fromDatabase:
+          name: luna-dust-demo-db
+          property: password
+      - key: LUNA_JWT_SECRET
+        generateValue: true
+      - key: MANAGEMENT_ENDPOINT_HEALTH_GROUP_READINESS_INCLUDE
+        value: readinessState,db
+      - key: JAVA_TOOL_OPTIONS
+        value: -Xmx256m
+      - key: LUNA_CHAIN_ENABLED
+        value: "false"
+
+databases:
+  - name: luna-dust-demo-db
+    plan: free
+    region: singapore
+    postgresMajorVersion: "18"
+    ipAllowList: []

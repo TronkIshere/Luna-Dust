@@ -4,7 +4,6 @@ extends RefCounted
 ## --online=<url>, so the play scene takes the same path as `-- --online=<url>` on the command line).
 
 const ONLINE_URL_SETTING := "luna_dust/online/url"
-const ONLINE_URL_DEFAULT := "http://localhost:8080"   # local staging (docs/DEVELOPMENT_ENVIRONMENT.md)
 
 static var extra: PackedStringArray = []
 
@@ -21,4 +20,4 @@ static func option(prefix: String) -> String:
 
 
 static func online_url() -> String:
-	return str(ProjectSettings.get_setting(ONLINE_URL_SETTING, ONLINE_URL_DEFAULT))
+	return str(ProjectSettings.get_setting_with_override(ONLINE_URL_SETTING))

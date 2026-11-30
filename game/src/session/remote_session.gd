@@ -7,6 +7,7 @@ extends GameSession
 
 const MAX_ATTEMPTS := 4
 const BACKOFF_SECONDS := 0.25
+const HOSTED_AUTH_TIMEOUT_SECONDS := 90.0
 
 var base_url: String
 var command_path: String
@@ -125,6 +126,9 @@ func _request(method: int, path: String, body: Variant, key: String, extra_heade
 		headers.append(extra_header)
 	var http := HTTPRequest.new()
 	http.timeout = timeout_seconds
+	# Render Free can take about a minute to wake on the first sign-in or sign-up.
+	if path in ["/auth/login", "/auth/register"] and base_url == ProjectSettings.get_setting(LaunchOptions.ONLINE_URL_SETTING):
+		http.timeout = maxf(timeout_seconds, HOSTED_AUTH_TIMEOUT_SECONDS)
 	http.max_redirects = 0
 	add_child(http)
 	if http.request(base_url + path, headers, method, "" if body == null else JSON.stringify(body)) != OK:
