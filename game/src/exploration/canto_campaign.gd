@@ -66,6 +66,7 @@ var pause_menu: PauseMenu
 var journal: Array = []
 var finished_room_dialogue: Dictionary = {}
 var guild_hall_only := false
+var guild_board_session: RemoteSession
 var quest_board: QuestBoard
 var _board_prompt: Button
 
@@ -230,6 +231,7 @@ func _open_quest_board() -> void:
 		return
 	if not is_instance_valid(quest_board):
 		quest_board = QUEST_BOARD.new()
+		quest_board.remote = guild_board_session
 		$HUD.add_child(quest_board)
 	avatar.pause()
 	_board_prompt.hide()

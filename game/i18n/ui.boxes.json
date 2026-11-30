@@ -2353,6 +2353,106 @@
    "w": 200,
    "lines": 1
   },
+  "ui.quest_board.activity": {
+   "max_chars": 62,
+   "lines": 2
+  },
+  "ui.quest_board.apply": {
+   "max_chars": 62,
+   "lines": 2
+  },
+  "ui.quest_board.approve": {
+   "max_chars": 62,
+   "lines": 2
+  },
+  "ui.quest_board.confirm_seat": {
+   "max_chars": 62,
+   "lines": 2
+  },
+  "ui.quest_board.form_party": {
+   "max_chars": 62,
+   "lines": 2
+  },
+  "ui.quest_board.hold_time": {
+   "max_chars": 62,
+   "lines": 2
+  },
+  "ui.quest_board.join_waitlist": {
+   "max_chars": 62,
+   "lines": 2
+  },
+  "ui.quest_board.my_applications": {
+   "max_chars": 62,
+   "lines": 2
+  },
+  "ui.quest_board.my_events": {
+   "max_chars": 62,
+   "lines": 2
+  },
+  "ui.quest_board.party_created": {
+   "max_chars": 62,
+   "lines": 2
+  },
+  "ui.quest_board.register": {
+   "max_chars": 62,
+   "lines": 2
+  },
+  "ui.quest_board.reject": {
+   "max_chars": 62,
+   "lines": 2
+  },
+  "ui.quest_board.state_already_held": {
+   "max_chars": 62,
+   "lines": 2
+  },
+  "ui.quest_board.state_already_in_party": {
+   "max_chars": 62,
+   "lines": 2
+  },
+  "ui.quest_board.state_confirmed": {
+   "max_chars": 62,
+   "lines": 2
+  },
+  "ui.quest_board.state_expired": {
+   "max_chars": 62,
+   "lines": 2
+  },
+  "ui.quest_board.state_held": {
+   "max_chars": 62,
+   "lines": 2
+  },
+  "ui.quest_board.state_not_registered": {
+   "max_chars": 62,
+   "lines": 2
+  },
+  "ui.quest_board.state_pending": {
+   "max_chars": 62,
+   "lines": 2
+  },
+  "ui.quest_board.state_rejected": {
+   "max_chars": 62,
+   "lines": 2
+  },
+  "ui.quest_board.state_waitlisted": {
+   "max_chars": 62,
+   "lines": 2
+  },
+  "ui.quest_board.state_withdrawn": {
+   "max_chars": 62,
+   "lines": 2
+  },
+  "ui.quest_board.waiting_position": {
+   "max_chars": 62,
+   "lines": 2
+  },
+  "ui.quest_board.withdraw_application": {
+   "max_chars": 62,
+   "lines": 2
+  },
+  "ui.quest_board.withdraw_signup": {
+   "max_chars": 62,
+   "lines": 2
+  },
   "ui.quest_board.title": {
    "w": 205,
    "lines": 1,

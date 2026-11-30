@@ -76,6 +76,12 @@ Snapshot at generation (2026-11-30); **re-verify** with `git ls-files` and the p
 - Never mark an ADR or owner decision as decided without the recorded approval of its decision owner.
 - No real money, mainnet, token launch or real NFT trading; the game never requires the blockchain.
 
+- Use the #395 paper ID for event signup and a recruitment application. All writes use the existing idempotency transaction.
+- Lock the event post before allocating capacity. Promote the oldest eligible active waiter when a confirmed signup is cancelled before closure.
+- Form a one-person party so it has a real open seat. Approve an application for two minutes according to the database clock. The party row serializes membership, invitations and board reservations. Partial unique indexes prevent two holds for a seat or player.
+- A successful join uses the shared membership table and retires the player's competing applications. A stale deadline, closed paper or disbanded party cannot admit a member.
+- The online Hall reads the hosted feed. Event and recruitment paper actions and the Activity view show server status, queue position and remaining hold time. Offline Hall uses the sample data.
+
 ## G. Execution instructions
 
 1. Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) and this document (do not read the whole project).
@@ -141,20 +147,20 @@ Synchronised from the GitHub issue:
 
 - **Status:** IN PROGRESS
 - **Started:** 2026-11-30
-- **Branch:** — (planned: `codex/396-p10-qb-03`)
+- **Branch:** codex/396-p10-qb-03
 - **PR:** —
 - **Last verified commit:** 16f9a822416d3f130c154945e13d9124960ad6b9 (#395 draft base)
 - **Merged commit:** —
 - **Work completed:** Server enrollment, FIFO event waitlist, two-minute party holds and shared seat locking with direct invitations.
-- **Files changed:** —
-- **Tests run and results:** —
+- **Files changed:** Party seat authority, enrollment routes, V25 migration, recruitment and event actions in the Hall UI, and integration tests.
+- **Tests run and results:** Maven verify passed with 126 service tests, four environment-dependent skips, and no failures. Godot Quest Board and action state checks passed.
 - **AC status:** 0/6 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** Finish Godot board integration on the stacked branches.
+- **Final interfaces and contracts:** Quest Board v1 registrations, party creation, applications and application actions under /sanctuary/quest-board/v1.
+- **Known limitations / remaining work:** #394 and #395 are stacked review prerequisites. Expedition preparation and the board-to-expedition acceptance run belong to #397.
 - **Blockers:** #395 open
 - **Decisions made during execution:** The owner requested implementation of #396 before finalising #395. This branch tests against the #395 draft contract. The production dependency remains part of integrated release verification.
 - **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #395 are open. Do not create a branch.
+- **Next exact action:** Review the stacked implementation. Rebase its own commits onto master after the required #394 and #395 code lands.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0395.md; the documents in §C
 
 ### Upstream change notices

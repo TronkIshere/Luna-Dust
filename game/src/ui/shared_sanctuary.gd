@@ -319,6 +319,7 @@ func _show_guild_hall() -> void:
 	frame.add_child(viewport)
 	var hall = load("res://scenes/canto_campaign.tscn").instantiate()
 	hall.guild_hall_only = true
+	hall.guild_board_session = remote
 	hall.guild_hall_exited.connect(_close_guild_hall)
 	viewport.add_child(hall)
 

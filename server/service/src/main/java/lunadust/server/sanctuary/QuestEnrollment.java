@@ -18,7 +18,7 @@ import org.springframework.stereotype.Service;
 /** Mutations run in the controller's idempotency transaction. */
 @Service
 final class QuestEnrollment {
-    private record Paper(UUID id, String kind, String audience, Long party, String status, boolean open, Long capacity) {}
+    private record Paper(UUID id, String kind, String audience, Long party, String status, boolean open, Long capacity, String title, String viTitle) {}
     private record Application(long id, UUID paper, long party, long account, String state, Instant deadline) {}
 
     private final JdbcClient jdbc;
@@ -103,6 +103,9 @@ final class QuestEnrollment {
                 .param(actor).query(UUID.class).list();
         var entries = ids.stream().filter(id -> audience(paper(id, "event", false), actor)).map(id -> {
             var view = event(actor, id, null);
+            var paper = paper(id, "event", false);
+            view.put("title", paper.title());
+            view.put("title_vi", paper.viTitle());
             view.put("paper_id", id.toString());
             return view;
         }).toList();
@@ -224,13 +227,14 @@ final class QuestEnrollment {
     private Paper paper(UUID id, String kind, boolean lock) {
         return jdbc.sql("""
                 SELECT id,kind,audience,party_id,status,terms::text,
-                    status='open' AND published_at <= clock_timestamp() AND expires_at > clock_timestamp()
+                    status='open' AND published_at <= clock_timestamp() AND expires_at > clock_timestamp(),
+                    content->'en'->>'title', coalesce(content->'vi'->>'title', content->'en'->>'title')
                 FROM quest_board_posts WHERE id=? AND kind=? AND published_at <= clock_timestamp()
                 """ + (lock ? " FOR UPDATE" : "")).params(id,kind).query((rs,n) -> {
                     var terms = QuestBoardController.payload(rs.getString(6));
                     var cap = terms.get("capacity");
                     return new Paper(rs.getObject(1,UUID.class),rs.getString(2),rs.getString(3),rs.getObject(4,Long.class),
-                            rs.getString(5),rs.getBoolean(7),cap instanceof Number value ? value.longValue() : null);
+                            rs.getString(5),rs.getBoolean(7),cap instanceof Number value ? value.longValue() : null, rs.getString(8), rs.getString(9));
                 }).optional().orElseThrow(QuestEnrollment::missing);
     }
 
@@ -246,8 +250,10 @@ final class QuestEnrollment {
         Instant now = now();
         var result = new LinkedHashMap<String,Object>();
         String state = a.state();
+        Paper p = paper(a.paper(), "recruitment", false);
+        result.put("title", p.title());
+        result.put("title_vi", p.viTitle());
         if (state.equals("pending") || state.equals("held")) {
-            Paper p = paper(a.paper(), "recruitment", false);
             if (!p.open() || !jdbc.sql("SELECT status='forming' FROM parties WHERE id=?").param(a.party()).query(Boolean.class).single()) {
                 state = "closed";
             } else if (state.equals("held") && !a.deadline().isAfter(now)) {
