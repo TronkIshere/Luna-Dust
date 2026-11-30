@@ -80,10 +80,10 @@ final class CoopService {
                 .map(party -> readiness(party, actor)).orElseGet(() -> Map.of("status", "unavailable")));
     }
 
-    Map<String, Object> ready(long actor, long id, List<String> roster) {
+    Map<String, Object> ready(long actor, long id, List<String> roster, List<?> supplies) {
         return tx.execute(status -> {
             var party = embark.lockParty(id).filter(candidate -> candidate.members().contains(actor)).orElseThrow(CoopService::missing);
-            embark.saveChoice(party, new CoopEmbarkStore.Choice(actor, roster));
+            embark.saveChoice(party, new CoopEmbarkStore.Choice(actor, roster, supplies));
             return readiness(party, actor);
         });
     }
@@ -127,7 +127,7 @@ final class CoopService {
                     new Member(second, choices.getLast().roster(), b.sequence(), b.effect()));
             String session = expeditions.newCooperativeSession(first, second);
             boolean dustDrop = seeds.nextInt(1000) == 0;
-            var prepared = authority(session, version, seed, members, scenario, difficulty, expeditions.cooperativeModifier(), true, dustDrop, routeVersion, embarkedAt, variant);
+            var prepared = authority(session, version, seed, members, scenario, difficulty, expeditions.cooperativeModifier(), true, dustDrop, routeVersion, embarkedAt, variant, true);
             var pinned = new java.util.HashMap<>(Map.<String, Object>of("scenario", scenario, "difficulty", difficulty, "modifier", prepared.pinnedModifier(),
                     "recovery_v1", true, "dust_drop_v1", dustDrop, "session_id", session, "layout_version", routeVersion, "embarked_at_ms", embarkedAt));
             if (variant != null) {
@@ -140,6 +140,12 @@ final class CoopService {
                     pinned.put("layout_history_key", layoutKey);
                 }
             }
+            var supplies = new java.util.TreeMap<String, Object>();
+            choices.stream().filter(choice -> choice.supplies() != null)
+                    .forEach(choice -> supplies.put(Long.toString(choice.account()), choice.supplies()));
+            try { prepared.enableForge(supplies); }
+            catch (HostedCoopExpedition.Refused failure) { throw conflict(failure.getMessage()); }
+            pinned.put("forge_supplies_v1", supplies);
             long run = embark.embark(party, actor, version, seed, pinned, choices, Map.of(first, a, second, b));
             bounties.touch(run, first);
             bounties.touch(run, second);
@@ -309,8 +315,10 @@ final class CoopService {
                 (String) pinned.get("scenario"), (String) pinned.get("difficulty"), pinned.get("modifier"), recoveryEnabled,
                 (Boolean) pinned.get("dust_drop_v1"), pinned.get("layout_version") instanceof Number layout ? layout.intValue() : 4,
                 pinned.get("embarked_at_ms") instanceof Number clock ? clock.longValue() : 0,
-                pinned.get("layout_variant") instanceof Number variant ? variant.intValue() : null);
+                pinned.get("layout_variant") instanceof Number variant ? variant.intValue() : null,
+                pinned.containsKey("forge_supplies_v1"));
         if (pinned.get("mineral_odd_v1") instanceof Map<?, ?> turns) authority.enableMining(turns);
+        if (pinned.get("forge_supplies_v1") instanceof Map<?, ?> supplies) authority.enableForge(supplies);
         for (var row : decisions.replay(id, header.revision())) {
             var body = (Map<?, ?>) ContentJson.read(row.event());
             Instant at = Instant.parse((String) body.get("at"));
@@ -341,11 +349,11 @@ final class CoopService {
     }
 
     private HostedCoopExpedition authority(String session, int version, int seed, List<Member> members,
-                                           String scenario, String difficulty, Object modifier, boolean recoveryEnabled, Boolean dustDrop, int layoutVersion, long embarkedAt, Integer variant) {
+                                           String scenario, String difficulty, Object modifier, boolean recoveryEnabled, Boolean dustDrop, int layoutVersion, long embarkedAt, Integer variant, boolean forgeEnabled) {
         var companies = members.stream().map(member -> new HostedCoopExpedition.Company(member.account(),
                 expeditions.cooperativeCompany(member.account(), member.sequence(), member.effect(), version), member.roster())).toList();
         try {
-            return new HostedCoopExpedition(session, companies.getFirst(), companies.getLast(), scenario, difficulty, seed, modifier, recoveryEnabled, dustDrop, layoutVersion, embarkedAt, variant);
+            return new HostedCoopExpedition(session, companies.getFirst(), companies.getLast(), scenario, difficulty, seed, modifier, recoveryEnabled, dustDrop, layoutVersion, embarkedAt, variant, forgeEnabled);
         } catch (IOException unavailable) {
             throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "coop_unavailable", "Pinned expedition content is unavailable.");
         }

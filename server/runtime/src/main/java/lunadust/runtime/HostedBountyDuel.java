@@ -47,7 +47,7 @@ public final class HostedBountyDuel {
     private static ExpeditionSessions.Run expedition(String id, int seed, HostedCoopExpedition.Company company)
             throws IOException, LocalSettlement.Refused {
         var sessions = company.authority().cooperativeSessions();
-        return sessions.prepareCoop(id, company.roster(), "expedition", "easy", seed, sessions.cooperativeModifier(), null, null);
+        return sessions.prepareCoop(id, company.roster(), "expedition", "easy", seed, sessions.cooperativeModifier(), null, null, false);
     }
 
     private static RankedSessions.PreparedParty identify(long account, RankedSessions.PreparedParty party) {

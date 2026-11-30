@@ -11,7 +11,14 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import lunadust.content.ContentJson;
+import lunadust.rules.ExpeditionConsequences.GearKind;
+import lunadust.runtime.ForgeWear;
+import lunadust.runtime.HostedAuthority;
+import lunadust.runtime.TradeInventory;
 import lunadust.server.economy.Ledger;
+import lunadust.server.expeditions.Expeditions;
+import lunadust.server.persistence.SequencedCommands;
+import org.springframework.context.annotation.Lazy;
 import lunadust.server.persistence.Idempotency;
 import lunadust.server.persistence.StoredResponse;
 import lunadust.server.web.ApiException;
@@ -27,12 +34,20 @@ public class Forge {
     private final Ledger ledger;
     private final Idempotency idempotency;
     private final List<Map<?, ?>> recipes;
+    private final Expeditions expeditions;
+    private final SequencedCommands commands;
+    private final int wave;
 
-    Forge(JdbcClient jdbc, Ledger ledger, Idempotency idempotency, @Value("${luna.content-root}") String root)
+    Forge(JdbcClient jdbc, Ledger ledger, Idempotency idempotency, @Lazy Expeditions expeditions, SequencedCommands commands,
+          @Value("${luna.content-root}") String root, @Value("${luna.forge.wave:1}") int wave)
             throws IOException {
         this.jdbc = jdbc;
         this.ledger = ledger;
         this.idempotency = idempotency;
+        this.expeditions = expeditions;
+        this.commands = commands;
+        if (wave < 1 || wave > 2) throw new IllegalArgumentException("Unsupported forge wave");
+        this.wave = wave;
         Path data = Path.of(root).resolve("content/cantos/canto_01/forge.json");
         if (!Files.isRegularFile(data)) {
             recipes = List.of();
@@ -50,7 +65,7 @@ public class Forge {
                     || !("canto1:forge_" + code.toLowerCase(Locale.ROOT)).equals(recipe.get("id"))
                     || !(recipe.get("unlock") instanceof String gate)
                     || !List.of("basic", "smith", "ossuary", "moonwatch", "riptide", "tidewarden", "azure").contains(gate)
-                    || !(recipe.get("wave") instanceof Long wave) || wave < 1 || wave > 2
+                    || !(recipe.get("wave") instanceof Long recipeWave) || recipeWave < 1 || recipeWave > 2
                     || !(recipe.get("gold") instanceof Long gold) || gold < 1 || gold > 1000
                     || !(recipe.get("quantity") instanceof Long quantity) || quantity < 1 || quantity > 50
                     || !(recipe.get("ingredients") instanceof Map<?, ?> ingredients) || ingredients.isEmpty()
@@ -63,27 +78,38 @@ public class Forge {
     }
 
     Map<String, Object> view(long account) {
+        return commands.withLockedAccount("expedition", account, seq -> view(account, expeditions.detachedCompany(account, seq)));
+    }
+
+    private Map<String, Object> view(long account, HostedAuthority authority) {
         var lots = stock(account);
-        boolean smith = isSmith(account);
+        var gates = unlocked(account);
+        var inventory = withStarterKits(account, authority.tradeCompany(account).inventory());
         var visible = recipes.stream().map(recipe -> {
             var entry = new HashMap<Object, Object>(recipe);
-            entry.put("availability", availability(recipe, smith));
+            entry.put("availability", availability(recipe, gates));
             return Map.copyOf(entry);
         }).toList();
         long gold = jdbc.sql("SELECT balance FROM ledger_accounts WHERE code = ?").param("player:gold:" + account)
                 .query(Long.class).optional().orElse(0L);
         var totals = new HashMap<String, Long>();
         lots.forEach(lot -> totals.merge(lot.id(), lot.quantity(), Math::addExact));
-        return Map.of("recipes", visible, "stock", totals, "gold", gold);
+        inventory.supplies().forEach((id, amount) -> {
+            if (id.startsWith("canto1:forge_")) totals.put(id.substring("canto1:forge_".length()).toUpperCase(Locale.ROOT), amount.longValue());
+        });
+        var equipment = inventory.gear().entrySet().stream().sorted(Map.Entry.comparingByKey())
+                .filter(row -> row.getValue().condition() != null)
+                .map(row -> Map.of("id", row.getKey(), "template", row.getValue().template(),
+                        "member", Objects.toString(row.getValue().equippedMember(), ""), "wear", row.getValue().condition().snapshot())).toList();
+        return Map.of("recipes", visible, "stock", totals, "gold", gold, "equipment", equipment, "roster", authority.forgeRoster());
     }
 
     StoredResponse submit(long account, String code, int batch, String key) {
-        return idempotency.execute(account, "forge.craft", key, code + "/" + batch, () -> craft(account, code, batch, key));
+        return idempotency.execute(account, "forge.craft", key, code + "/" + batch,
+                () -> commands.withLockedAccount("expedition", account, seq -> craft(account, seq, code, batch, key)));
     }
 
-    private StoredResponse craft(long account, String code, int batch, String key) {
-        // Serialize different craft requests for one warehouse without blocking the receipt's foreign-key lock.
-        jdbc.sql("SELECT id FROM accounts WHERE id = ? FOR NO KEY UPDATE").param(account).query(Long.class).single();
+    private StoredResponse craft(long account, long seq, String code, int batch, String key) {
         var prior = jdbc.sql("SELECT recipe, batches, receipt::text FROM forge_batches WHERE account_id = ? AND request_key = ?")
                 .params(account, key).query((rs, row) -> new Prior(rs.getString(1), rs.getInt(2), rs.getString(3))).optional();
         if (prior.isPresent()) {
@@ -94,14 +120,46 @@ public class Forge {
             return new StoredResponse(200, saved.receipt());
         }
 
-        var recipe = recipes.stream().filter(row -> code.equals(row.get("code"))).findFirst()
-                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "forge_recipe_missing", "Unknown recipe."));
-        String status = availability(recipe, isSmith(account));
+        var recipe = recipe(code);
+        var inventory = availableInventory(account, seq);
+        String status = availability(recipe, unlocked(account));
         if (!status.equals("available")) throw new ApiException(HttpStatus.CONFLICT, status, "This recipe cannot be crafted yet.");
 
+        var moves = materialDebit(account, (Map<?, ?>) recipe.get("ingredients"), batch);
+        long cost = (long) recipe.get("gold") * batch;
+        long ledgerId = charge(account, "craft:" + key, cost);
+        int output = Math.toIntExact((long) recipe.get("quantity") * batch);
+        String itemId = (String) recipe.get("id");
+        var produced = new ArrayList<String>();
+        var gear = new LinkedHashMap<>(inventory.gear());
+        var supplies = new LinkedHashMap<>(inventory.supplies());
+        switch (code.charAt(0)) {
+            case 'V', 'T' -> {
+                var wear = newWear(recipe, code);
+                String template = recipe.get("template") instanceof String base ? base : itemId;
+                var kind = kind(code);
+                for (int index = 0; index < output; index++) {
+                    String instance = "account:" + account + ":forge:" + ledgerId + ":" + (index + 1);
+                    gear.put(instance, new TradeInventory.Item(template, kind, null, true, null, wear));
+                    produced.add(instance);
+                }
+            }
+            case 'S', 'D' -> supplies.merge(itemId, output, Math::addExact);
+            default -> moves.add(Map.of("id", code, "source", "", "delta", output));
+        }
+        if (slots(gear, supplies) > Math.max(16, slots(inventory.gear(), inventory.supplies())))
+            throw rejected("insufficient_capacity");
+        var receipt = Map.<String, Object>of("recipe", code, "batches", batch, "quantity", output, "gold", cost,
+                "ledger_id", Long.toString(ledgerId), "recipe_version", 1, "materials", moves, "gear_ids", produced);
+        append(account, seq, "craft:" + key, "craft", receipt, new TradeInventory(gear, supplies, inventory.issuedRoster(),
+                inventory.observedSettlements()));
+        return new StoredResponse(200, saveBatch(account, key, code, batch, receipt));
+    }
+
+    private ArrayList<Map<String, Object>> materialDebit(long account, Map<?, ?> required, int batch) {
         var lots = stock(account);
         var moves = new ArrayList<Map<String, Object>>();
-        for (var ingredient : ((Map<?, ?>) recipe.get("ingredients")).entrySet()) {
+        for (var ingredient : required.entrySet()) {
             long remaining = (long) ingredient.getValue() * batch;
             for (var lot : lots) {
                 if (remaining == 0) break;
@@ -113,21 +171,158 @@ public class Forge {
             if (remaining != 0) throw new ApiException(HttpStatus.CONFLICT, "forge_insufficient_materials", "Insufficient materials.");
         }
 
-        long cost = (long) recipe.get("gold") * batch;
+        return moves;
+    }
+
+    private long charge(long account, String key, long cost) {
+        if (cost == 0) return 0;
         long player = ledger.open("player:gold:" + account, "player", account, "gold");
         long sink = ledger.open("system:gold-sink", "system", null, "gold");
-        long ledgerId = ledger.post("forge:" + account + ":" + key, "Sanctuary forge",
+        return ledger.post("forge:" + account + ":" + key, "Sanctuary forge",
                 List.of(new Ledger.Leg(player, -cost), new Ledger.Leg(sink, cost)));
+    }
 
-        long output = (long) recipe.get("quantity") * batch;
-        moves.add(Map.of("id", code, "source", "", "delta", output));
-        String receipt = jdbc.sql("""
+    private String saveBatch(long account, String key, String code, int batch, Map<String, Object> receipt) {
+        return jdbc.sql("""
                 INSERT INTO forge_batches (account_id, request_key, recipe, batches, receipt)
                 VALUES (?, ?, ?, ?, ?::jsonb)
-                RETURNING receipt::text""").params(account, key, code, batch, ContentJson.write(Map.of(
-                        "recipe", code, "batches", batch, "quantity", output, "gold", cost,
-                        "ledger_id", Long.toString(ledgerId), "recipe_version", 1, "materials", moves))).query(String.class).single();
-        return new StoredResponse(200, receipt);
+                RETURNING receipt::text""").params(account, key, code, batch, ContentJson.write(receipt)).query(String.class).single();
+    }
+
+    private Map<?, ?> recipe(String code) {
+        return recipes.stream().filter(row -> code.equals(row.get("code"))).findFirst()
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "forge_recipe_missing", "Unknown recipe."));
+    }
+
+    private TradeInventory availableInventory(long account, long seq) {
+        var company = expeditions.detachedCompany(account, seq).tradeCompany(account);
+        if (company.inExpedition() || expeditions.cooperativeActive(account) || expeditions.huntActive(account))
+            throw rejected("expedition_active");
+        return withStarterKits(account, company.inventory());
+    }
+
+    private TradeInventory withStarterKits(long account, TradeInventory inventory) {
+        if (jdbc.sql("SELECT EXISTS(SELECT 1 FROM forge_inventory_events WHERE account_id = ?)")
+                .param(account).query(Boolean.class).single()) return inventory;
+        var stock = new LinkedHashMap<>(inventory.supplies());
+        stock.merge("canto1:forge_s01", 2, Math::addExact);
+        stock.merge("canto1:forge_s02", 2, Math::addExact);
+        return new TradeInventory(inventory.gear(), stock, inventory.issuedRoster(), inventory.observedSettlements());
+    }
+
+    private void append(long account, long seq, String key, String operation, Map<String, Object> receipt, TradeInventory inventory) {
+        jdbc.sql("""
+                INSERT INTO forge_inventory_events (account_id, after_seq, request_key, operation, receipt, effect)
+                VALUES (?, ?, ?, ?, ?::jsonb, ?::jsonb)""").params(account, seq, key, operation, ContentJson.write(receipt),
+                ContentJson.write(Map.of("inventory", inventory.snapshot(), "dust_delta", 0))).update();
+    }
+
+    StoredResponse maintain(long account, String operation, String itemId, String member, String key) {
+        String fingerprint = ContentJson.write(List.of(operation, itemId, member));
+        return idempotency.execute(account, "forge.maintenance", key, fingerprint,
+                () -> commands.withLockedAccount("expedition", account, seq -> maintainLocked(account, seq, operation,
+                        itemId, member, key, fingerprint)));
+    }
+
+    private StoredResponse maintainLocked(long account, long seq, String operation, String itemId, String member,
+                                          String key, String fingerprint) {
+        String journalKey = "maintenance:" + key;
+        var prior = jdbc.sql("SELECT receipt::text FROM forge_inventory_events WHERE account_id = ? AND request_key = ?")
+                .params(account, journalKey).query(String.class).optional();
+        if (prior.isPresent()) {
+            var receipt = (Map<?, ?>) ContentJson.read(prior.get());
+            if (!fingerprint.equals(receipt.get("request"))) throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT,
+                    "idempotency_key_reused", "The maintenance key is already used.");
+            return new StoredResponse(200, prior.get());
+        }
+        var inventory = availableInventory(account, seq);
+        var gear = new LinkedHashMap<>(inventory.gear());
+        var supplies = new LinkedHashMap<>(inventory.supplies());
+        var item = gear.get(itemId);
+        if (item == null || item.lockedBy() != null || item.condition() == null) throw rejected("item_unavailable");
+        var wear = item.condition();
+        var recipe = recipe(wear.recipe());
+        var profile = (Map<?, ?>) recipe.get("maintenance");
+        var moves = new ArrayList<Map<String, Object>>();
+        long cost = 0;
+        switch (operation) {
+            case "equip" -> {
+                if (wear.broken()) throw rejected("forge_broken");
+                String role = expeditions.detachedCompany(account, seq).rosterRole(member);
+                var allowed = (List<?>) recipe.get("classes");
+                if (role == null || !(allowed.contains(role) || allowed.contains("all")
+                        || allowed.contains("frontline") && (role.equals("knight") || role.equals("barber_surgeon"))))
+                    throw rejected("incompatible_weapon");
+                gear.replaceAll((id, old) -> member.equals(old.equippedMember()) && old.kind() == item.kind()
+                        ? old.equipped(null) : old);
+                gear.put(itemId, item.equipped(member));
+            }
+            case "unequip" -> gear.put(itemId, item.equipped(null));
+            case "patch" -> {
+                try { wear = wear.patch(item.kind()); }
+                catch (IllegalStateException invalid) { throw rejected(invalid.getMessage()); }
+                takeSupply(supplies, wear.kit(), 1);
+                gear.put(itemId, item.withWear(wear));
+            }
+            case "overhaul" -> {
+                if (!availability(recipe, unlocked(account)).equals("available")) throw rejected("forge_milestone_required");
+                try { wear = wear.overhaul(); }
+                catch (IllegalStateException invalid) { throw rejected(invalid.getMessage()); }
+                var ingredients = new LinkedHashMap<>();
+                ((Map<?, ?>) profile.get("overhaul_ingredients")).forEach((id, amount) -> {
+                    String part = (String) id;
+                    if (part.startsWith("S")) takeSupply(supplies, part, ((Number) amount).intValue());
+                    else ingredients.put(part, amount);
+                });
+                moves.addAll(materialDebit(account, ingredients, 1));
+                cost = ((Number) profile.get("overhaul_gold")).longValue();
+                gear.put(itemId, item.withWear(wear));
+            }
+            case "salvage" -> {
+                if (!wear.broken() || !(profile.get("salvage") instanceof Map<?, ?> returned)) throw rejected("forge_not_scrap");
+                returned.forEach((id, quantity) -> moves.add(Map.of("id", id, "source", "", "delta", quantity)));
+                gear.remove(itemId);
+            }
+            default -> throw rejected("invalid_request");
+        }
+        if (slots(gear, supplies) > Math.max(16, slots(inventory.gear(), inventory.supplies())))
+            throw rejected("insufficient_capacity");
+        long ledgerId = charge(account, journalKey, cost);
+        var receipt = Map.<String, Object>of("request", fingerprint, "operation", operation, "gear_id", itemId,
+                "recipe", wear.recipe(), "wear", wear.snapshot(), "materials", moves, "gold", cost, "ledger_id", Long.toString(ledgerId));
+        append(account, seq, journalKey, operation, receipt, new TradeInventory(gear, supplies, inventory.issuedRoster(),
+                inventory.observedSettlements()));
+        return new StoredResponse(200, ContentJson.write(receipt));
+    }
+
+    private static long slots(Map<String, TradeInventory.Item> gear, Map<String, Integer> supplies) {
+        return gear.values().stream().filter(item -> item.equippedMember() == null).count()
+                + supplies.entrySet().stream().mapToLong(row -> row.getKey().startsWith("canto1:forge_")
+                        ? (row.getValue().longValue() + 19) / 20 : 1).sum();
+    }
+
+    private static void takeSupply(Map<String, Integer> supplies, String code, int count) {
+        String id = "canto1:forge_" + code.toLowerCase(Locale.ROOT);
+        int remainder = supplies.getOrDefault(id, 0) - count;
+        if (remainder < 0) throw rejected("forge_insufficient_materials");
+        if (remainder == 0) supplies.remove(id); else supplies.put(id, remainder);
+    }
+
+    private static ForgeWear newWear(Map<?, ?> recipe, String code) {
+        var profile = (Map<?, ?>) recipe.get("maintenance");
+        int durability = ((Number) profile.get("durability")).intValue();
+        int patches = ((Number) profile.get("patches")).intValue();
+        int overhauls = profile.get("overhauls") instanceof Number number ? number.intValue() : -1;
+        return new ForgeWear(code, durability, durability, patches, patches, overhauls, (String) profile.get("kit"));
+    }
+
+    private static GearKind kind(String code) {
+        if (code.startsWith("V")) return GearKind.WEAPON;
+        return List.of("T01", "T03", "T05", "T06").contains(code) ? GearKind.ARMOR : GearKind.TRINKET;
+    }
+
+    private static ApiException rejected(String code) {
+        return new ApiException(HttpStatus.CONFLICT, code, "The requested forge action could not be applied.");
     }
 
     /** The mineral projection uses the same accounting as Forge, including deposits extracted before this feature. */
@@ -166,6 +361,11 @@ public class Forge {
                     FROM forge_batches
                     CROSS JOIN LATERAL jsonb_array_elements(receipt->'materials') change
                     WHERE account_id = :account
+                    UNION ALL
+                    SELECT change->>'id', change->>'source', 0, (change->>'delta')::bigint
+                    FROM forge_inventory_events
+                    CROSS JOIN LATERAL jsonb_array_elements(receipt->'materials') change
+                    WHERE account_id = :account AND operation <> 'craft'
                 )
                 SELECT id, source, max(life) AS life, sum(delta) AS quantity
                 FROM (SELECT * FROM sources UNION ALL SELECT * FROM moves) AS inventory
@@ -182,12 +382,43 @@ public class Forge {
                 AND receipt->'returned_pack' @> '[{"kind":"mineral"}]'::jsonb)""").param(account).query(Boolean.class).single();
     }
 
-    private static String availability(Map<?, ?> recipe, boolean smith) {
-        String code = Objects.toString(recipe.get("code"));
-        Object gate = recipe.get("unlock");
-        if (!Long.valueOf(1).equals(recipe.get("wave")) || !(code.startsWith("L") || code.startsWith("K"))
-                || !List.of("basic", "smith").contains(gate)) return "forge_in_preparation";
-        return gate.equals("basic") || smith ? "available" : "forge_smith_required";
+    private java.util.Set<String> unlocked(long account) {
+        var result = new java.util.HashSet<>(List.of("basic"));
+        if (!isSmith(account)) return result;
+        result.add("smith");
+        var routeGates = Map.of("canto1:root_mother", "ossuary", "canto1:moonwatch_beast", "moonwatch",
+                "canto1:tide_eye_matriarch", "riptide", "canto1:tidewarden", "tidewarden");
+        jdbc.sql("""
+                WITH solo AS (
+                    SELECT COALESCE(command->'request', command) AS action
+                    FROM command_log WHERE resource_type = 'expedition' AND resource_id = :player
+                ), routes AS (
+                    SELECT action->>'session_id' AS session_id, action->'command'->>'scenario_id' AS scenario,
+                        action->'command'->>'tier' AS tier
+                    FROM solo WHERE action->'command'->>'type' = 'start_run'
+                    UNION ALL
+                    SELECT pinned_inputs->>'session_id', pinned_inputs->>'scenario', pinned_inputs->>'difficulty'
+                    FROM coop_expeditions WHERE EXISTS (
+                        SELECT 1 FROM coop_expedition_members WHERE expedition_id = coop_expeditions.id AND account_id = :account)
+                )
+                SELECT DISTINCT scenario, tier FROM routes
+                JOIN settlements ON expedition_id = session_id AND account_id = :account AND ending = 'full_extraction'
+                """).param("player", Long.toString(account)).param("account", account)
+                .query((row, number) -> {
+                    String gate = routeGates.get(row.getString("scenario"));
+                    if (gate != null) {
+                        result.add(gate);
+                        if ("hard".equals(row.getString("tier")) || "hell".equals(row.getString("tier"))) result.add("azure");
+                    }
+                    return gate;
+                }).list();
+        return result;
+    }
+
+    private String availability(Map<?, ?> recipe, java.util.Set<String> gates) {
+        if ((long) recipe.get("wave") > wave) return "forge_in_preparation";
+        String gate = (String) recipe.get("unlock");
+        return gates.contains(gate) ? "available" : gate.equals("smith") ? "forge_smith_required" : "forge_milestone_required";
     }
 
     private record Lot(String id, String source, int life, long quantity) {}

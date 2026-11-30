@@ -72,6 +72,11 @@ public final class HostedAuthority {
 
     public void bindAccount(long account) { sessions.bindAccount(account); }
 
+    public List<Map<String, String>> forgeRoster() {
+        return settlement.tradeBasis().roster().stream()
+                .map(member -> Map.of("id", member.id(), "role", member.role())).toList();
+    }
+
     public void restoreTrade(TradeInventory inventory, long dustDelta) {
         if (sessions.hasActiveRun()) throw new IllegalStateException("A trade journal entry cannot change a running expedition");
         settlement.restoreTrade(inventory, dustDelta);
@@ -80,8 +85,10 @@ public final class HostedAuthority {
     public void restoreRecoveredGear(long account, Map<?, ?> effect) {
         var inventory = tradeCompany(account).inventory();
         var gear = new java.util.TreeMap<>(inventory.gear());
+        String instance = (String) effect.get("id");
         var recovered = new TradeInventory.Item((String) effect.get("template"),
-                lunadust.rules.ExpeditionConsequences.GearKind.valueOf((String) effect.get("kind")), null, false);
+                lunadust.rules.ExpeditionConsequences.GearKind.valueOf((String) effect.get("kind")), null,
+                instance.contains(":forge:"), null, ForgeWear.read(effect.get("wear")));
         if (gear.putIfAbsent((String) effect.get("id"), recovered) != null) {
             throw new IllegalStateException("A recovery effect cannot duplicate a gear instance");
         }
@@ -155,13 +162,18 @@ public final class HostedAuthority {
 
     public Map<String, Object> reply(Object request, Object worldModifier, boolean enableRecoveryForNewRuns, Boolean dustDrop,
                                      Long acceptedAt, Integer variant, int layoutVersion, boolean miningEnabled) {
+        return reply(request, worldModifier, enableRecoveryForNewRuns, dustDrop, acceptedAt, variant, layoutVersion, miningEnabled, false);
+    }
+
+    public Map<String, Object> reply(Object request, Object worldModifier, boolean enableRecoveryForNewRuns, Boolean dustDrop,
+                                     Long acceptedAt, Integer variant, int layoutVersion, boolean miningEnabled, boolean forgeEnabled) {
         this.worldModifier = worldModifier == null ? null : WorldModifier.parse(worldModifier);
         var routes = dustDrop == null || cooperativeCanto == null ? null
                 : acceptedAt == null ? cooperativeCanto : new CantoExpeditions(cooperativeCanto.ranked(), null, variant == null ? OssuaryDungeon.VERSION : layoutVersion);
         sessions.useSoloRoutes(routes);
         this.acceptedAt = acceptedAt;
         try {
-            return sessions.reply(request, enableRecoveryForNewRuns, dustDrop, variant, miningEnabled);
+            return sessions.reply(request, enableRecoveryForNewRuns, dustDrop, variant, miningEnabled, forgeEnabled);
         } finally {
             this.acceptedAt = null;
         }

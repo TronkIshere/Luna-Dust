@@ -20,6 +20,8 @@ const CUE_TYPES := [
 ]
 const RANKED_CUES := ["rank_changed", "last_breath_ended", "retreat_resolved", "item_used", "intent_changed"]
 const STATUS_TEXT := {
+	"regen": "ui.status.regen", "dull": "ui.status.dull", "anchored": "ui.status.anchored",
+	"shim": "ui.status.shim", "honed": "ui.status.honed",
 	"bleed": "ui.status.bleed", "blight": "ui.status.blight", "stun": "ui.status.stun", "mark": "ui.status.mark",
 	"weaken": "ui.status.weaken", "blind": "ui.status.blind", "guard": "ui.status.guard", "taunt": "ui.status.taunt",
 	"empower": "ui.status.empower", "ward": "ui.status.ward",

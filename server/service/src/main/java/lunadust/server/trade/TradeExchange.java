@@ -7,6 +7,7 @@ import java.util.Set;
 import java.util.function.Predicate;
 import lunadust.rules.ExpeditionConsequences.GearKind;
 import lunadust.runtime.TradeInventory;
+import lunadust.runtime.ForgeWear;
 
 /** Computes one revalidated exchange after both account inventories are locked. The caller persists both sides and LD atomically. */
 final class TradeExchange {
@@ -21,13 +22,16 @@ final class TradeExchange {
         }
     }
 
-    record Gear(String template, GearKind kind, String equippedMember, boolean bound, boolean away, String lockedBy) {
+    record Gear(String template, GearKind kind, String equippedMember, boolean bound, boolean away, String lockedBy, ForgeWear wear) {
+        Gear(String template, GearKind kind, String equippedMember, boolean bound, boolean away, String lockedBy) {
+            this(template, kind, equippedMember, bound, away, lockedBy, null);
+        }
         Gear(String template, GearKind kind, String equippedMember, boolean bound, boolean away) {
             this(template, kind, equippedMember, bound, away, null);
         }
 
         Gear transfer() {
-            return new Gear(template, kind, null, bound, away, lockedBy);
+            return new Gear(template, kind, null, bound, away, lockedBy, wear);
         }
     }
 
@@ -49,7 +53,7 @@ final class TradeExchange {
 
         TradeInventory inventory() {
             var items = new HashMap<String, TradeInventory.Item>();
-            gear.forEach((id, item) -> items.put(id, new TradeInventory.Item(item.template(), item.kind(), item.equippedMember(), item.bound(), item.lockedBy())));
+            gear.forEach((id, item) -> items.put(id, new TradeInventory.Item(item.template(), item.kind(), item.equippedMember(), item.bound(), item.lockedBy(), item.wear())));
             return new TradeInventory(items, supplies, issuedRoster, observedSettlements);
         }
     }

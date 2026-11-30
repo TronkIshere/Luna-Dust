@@ -12,7 +12,11 @@ import lunadust.rules.ExpeditionConsequences;
 public final class FallenGear {
     private FallenGear() {}
 
-    public record Item(String id, String template, ExpeditionConsequences.GearKind kind, String member, String room) {}
+    public record Item(String id, String template, ExpeditionConsequences.GearKind kind, String member, String room, ForgeWear wear) {
+        public Item(String id, String template, ExpeditionConsequences.GearKind kind, String member, String room) {
+            this(id, template, kind, member, room, null);
+        }
+    }
 
     public record Origin(int seed, String scenario, String difficulty, Map<String, Object> modifier,
                          Map<String, Object> layout, List<Item> items) {}
@@ -38,8 +42,15 @@ public final class FallenGear {
             });
             rooms.put(id, Map.of("x", room.cell().x(), "y", room.cell().y(), "exits", exits, "template", room.template()));
         });
+        var records = items.stream().map(item -> {
+            String id = inventoryId(run.gearAccount, item.id());
+            var wear = item.wear();
+            if (wear == null && run.snapshot.settlement() != null
+                    && run.snapshot.settlement().get("gear_wear") instanceof Map<?, ?> rows) wear = ForgeWear.read(rows.get(id));
+            return new Item(item.id(), item.template(), item.kind(), item.member(), item.room(), wear);
+        }).toList();
         return new Origin(run.snapshot.exploration().seed(), scenario, run.tier.id(), run.modifier.snapshot(),
-                Map.of("entry", run.layout.entry(), "rooms", rooms), List.copyOf(items));
+                Map.of("entry", run.layout.entry(), "rooms", rooms), records);
     }
 
     static List<Item> unclaimed(ExpeditionSessions.Snapshot snapshot) {

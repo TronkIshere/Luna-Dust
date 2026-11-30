@@ -183,10 +183,10 @@ final class RankedSessions {
             var starter = catalog.starterLoadout(role);
             var owned = inventory == null || !inventory.issuedRoster().contains(recruit.id()) ? null : equippedGear(inventory, recruit.id());
             var member = owned == null ? catalog.prepare(recruit, starter, ward) : catalog.prepareWithEmptySlots(recruit,
-                    new CharacterRules.Loadout(starter.skills(), equippedTemplate(owned, ExpeditionConsequences.GearKind.WEAPON),
-                            equippedTemplate(owned, ExpeditionConsequences.GearKind.ARMOR),
+                    new CharacterRules.Loadout(starter.skills(), usableTemplate(owned, ExpeditionConsequences.GearKind.WEAPON, starter.weapon()),
+                            usableTemplate(owned, ExpeditionConsequences.GearKind.ARMOR, null),
                             owned.stream().filter(item -> item.kind() == ExpeditionConsequences.GearKind.TRINKET)
-                                    .map(ExpeditionConsequences.Gear::templateId).toList()), ward);
+                                    .map(ExpeditionConsequences.Gear::templateId).filter(id -> !id.startsWith("canto1:forge_")).toList()), ward);
             prepared.add(member);
             var unit = member.unit();
             var gear = owned == null ? starterGear(unit.id(), starter) : owned;
@@ -206,6 +206,11 @@ final class RankedSessions {
     }
 
     ExpeditionConsequences.GearKind equipmentKind(String template) {
+        if (template.startsWith("canto1:forge_v")) return ExpeditionConsequences.GearKind.WEAPON;
+        if (template.startsWith("canto1:forge_t")) {
+            return Set.of("canto1:forge_t01", "canto1:forge_t03", "canto1:forge_t05", "canto1:forge_t06").contains(template)
+                    ? ExpeditionConsequences.GearKind.ARMOR : ExpeditionConsequences.GearKind.TRINKET;
+        }
         var slot = content.recruits().equipmentSlot(template);
         return slot == null ? null : ExpeditionConsequences.GearKind.valueOf(slot.name());
     }
@@ -222,9 +227,14 @@ final class RankedSessions {
 
     private static List<ExpeditionConsequences.Gear> equippedGear(TradeInventory inventory, String member) {
         return inventory.gear().entrySet().stream().filter(entry -> member.equals(entry.getValue().equippedMember())
-                        && entry.getValue().lockedBy() == null)
+                        && entry.getValue().lockedBy() == null && (entry.getValue().wear() == null || !entry.getValue().wear().broken()))
                 .sorted(Map.Entry.comparingByKey()).map(entry -> new ExpeditionConsequences.Gear(entry.getKey(),
                         entry.getValue().template(), entry.getValue().kind())).toList();
+    }
+
+    private static String usableTemplate(List<ExpeditionConsequences.Gear> gear, ExpeditionConsequences.GearKind kind, String forgedFallback) {
+        String template = equippedTemplate(gear, kind);
+        return template != null && template.startsWith("canto1:forge_") ? forgedFallback : template;
     }
 
     private static String equippedTemplate(List<ExpeditionConsequences.Gear> gear, ExpeditionConsequences.GearKind kind) {
@@ -380,7 +390,8 @@ final class RankedSessions {
     }
 
     private static Map<String, Object> fighter(RankedBattle.Fighter unit, int stress, String type) {
-        var conditions = unit.conditions().stream().map(status -> Map.of("status_id", token(status.status()),
+        var conditions = unit.conditions().stream().filter(status -> !RankedBattle.equipmentMarker(status.status()) || status.status() == RankedBattle.Status.DULL)
+                .map(status -> Map.of("status_id", token(status.status()),
                 "remaining", status.remaining(), "stacks", status.stacks())).toList();
         var view = new HashMap<String, Object>(Map.of("id", unit.id(), "side", token(unit.side()), "rank", unit.rank(),
                 "rank_size", unit.size(), "hp", unit.hp(), "max_hp", unit.maxHp(), "dead", false,

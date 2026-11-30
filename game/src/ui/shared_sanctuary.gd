@@ -4,6 +4,7 @@ extends HBoxContainer
 ## party of two. The server owns every position (ADR-09: HTTP request-response, polled); this client walks locally,
 ## proposes its own position with a rising seq and snaps to the server's answer. #106 replaces the area with the map.
 
+signal guild_hall_closed
 signal party_embarked
 signal quest_preparation_requested(selection: Dictionary)
 signal coop_choose_roster
@@ -348,6 +349,7 @@ func _close_guild_hall() -> void:
 		_guild_hall.hide()
 		_guild_hall.queue_free()
 		_guild_hall = null
+		guild_hall_closed.emit()
 
 
 func _overlay_visible() -> bool:

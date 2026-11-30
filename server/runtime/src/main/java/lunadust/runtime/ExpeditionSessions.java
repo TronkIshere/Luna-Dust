@@ -7,6 +7,7 @@ import lunadust.rules.DungeonGenerator;
 import lunadust.rules.ExpeditionConsequences;
 import lunadust.rules.DungeonRisk;
 import lunadust.rules.Exploration;
+import lunadust.rules.ForgeSupplies;
 import lunadust.rules.RankedBattle;
 import lunadust.rules.StressMind;
 import lunadust.wire.WireContract;
@@ -137,7 +138,7 @@ final class ExpeditionSessions {
             applyReceiptToTradeInventory(account, recent, gear, stock);
         }
         gear.replaceAll((id, item) -> item.equippedMember() == null || current.contains(item.equippedMember()) ? item
-                : new TradeInventory.Item(item.template(), item.kind(), null, item.bound(), item.lockedBy()));
+                : item.equipped(null));
         var inventory = new TradeInventory(gear, stock, issued, basis.receipts().size());
         return new HostedAuthority.TradeCompany(inventory, basis.dust(), Exploration.MAX_PACK_SLOTS, hasActiveRun());
     }
@@ -148,11 +149,28 @@ final class ExpeditionSessions {
             var burn = (Map<?, ?>) entry;
             if (!"pack_wipe".equals(burn.get("source"))) gear.remove(instanceId(account, (String) burn.get("item_id")));
         }
+        var recordedWear = receipt.get("gear_wear") instanceof Map<?, ?> rows ? rows : Map.of();
         for (Object entry : (List<?>) receipt.getOrDefault("recovered_gear", List.of())) {
             var recovered = (Map<?, ?>) entry;
             String template = (String) recovered.get("template_id");
             var kind = ranked.equipmentKind(template);
-            if (kind != null) gear.putIfAbsent(instanceId(account, (String) recovered.get("id")), new TradeInventory.Item(template, kind, null, false));
+            if (kind != null) {
+                String id = instanceId(account, (String) recovered.get("id"));
+                var wear = ForgeWear.read(recordedWear.get(id));
+                if (wear != null) gear.put(id, new TradeInventory.Item(template, kind, null, id.contains(":forge:"), null, wear));
+                else gear.putIfAbsent(id, new TradeInventory.Item(template, kind, null, false));
+            }
+        }
+        recordedWear.forEach((id, condition) -> gear.computeIfPresent((String) id, (key, item) -> {
+            var wear = ForgeWear.read(condition);
+            return (wear.broken() ? item.equipped(null) : item).withWear(wear);
+        }));
+        if (receipt.get("consumed_coop_supplies") instanceof Map<?, ?> used) {
+            used.forEach((id, amount) -> stock.computeIfPresent((String) id, (key, previous) -> {
+                int left = previous - ((Number) amount).intValue();
+                if (left < 0) throw new IllegalStateException("Co-op supplies overdraw the account");
+                return left == 0 ? null : left;
+            }));
         }
         for (Object entry : (List<?>) receipt.getOrDefault("secured_loot", List.of())) {
             if (entry instanceof String id && ranked.equipmentKind(id) == null) stock.merge(id, 1, Math::addExact);
@@ -200,6 +218,11 @@ final class ExpeditionSessions {
 
     synchronized Map<String, Object> reply(Object payload, boolean enableRecoveryForNewRuns, Boolean dustDrop,
                                            Integer pinnedVariant, boolean miningEnabled) {
+        return reply(payload, enableRecoveryForNewRuns, dustDrop, pinnedVariant, miningEnabled, false);
+    }
+
+    synchronized Map<String, Object> reply(Object payload, boolean enableRecoveryForNewRuns, Boolean dustDrop,
+                                           Integer pinnedVariant, boolean miningEnabled, boolean forgeEnabled) {
         goldServices = dustDrop != null;
         String id = requestId(payload);
         if (!wire.validRequest(payload)) return error(id, "invalid_message", false);
@@ -304,9 +327,11 @@ final class ExpeditionSessions {
             }
             var route = isCanto ? canto.route(scenario, tier.id(), seed, variant) : null;
             run = start(session, (List<?>) roles, embarked, seed, pinned, tier, rules, route,
-                    selected == null ? content.supplies() : selected.items(), variant);
+                    selected == null ? content.supplies() : selected.items(), variant,
+                    forgeEnabled && account > 0 ? tradeCompany(account).inventory() : settlement.tradedInventory());
             run.embarkedAt = now;
             if (miningEnabled && variant != null) run.minerals = content.minerals();
+            if (forgeEnabled && embarked != null && account > 0) enableForge(run);
             if (selected != null) {
                 settlement.restoreTrade(selected.inventory(), 0);
                 run.ownedSupplies = true;
@@ -370,11 +395,38 @@ final class ExpeditionSessions {
 
     WorldModifier cooperativeModifier() throws IOException { return modifier.load(); }
 
+    void enableForge(Run run) {
+        run.gearAccount = account;
+        var items = tradeCompany(account).inventory().gear();
+        for (var member : run.party.roster()) {
+            for (var gear : member.loadout()) {
+                String id = instanceId(account, gear.id());
+                var item = items.get(id);
+                var condition = item == null ? ForgeWear.starter(gear.templateId()) : item.condition();
+                if (condition != null) {
+                    run.wear.put(id, condition);
+                    run.wearGear.put(id, new WornGear(member.id(), gear.kind()));
+                }
+            }
+        }
+    }
+
+    List<Exploration.PackItem> coopSupplies(Run run, List<?> requested) {
+        var selected = selectSupplies(tradeCompany(account).inventory(), requested);
+        if (selected == null) throw new HostedCoopExpedition.Refused("invalid_supplies");
+        var reserved = new TreeMap<String, Integer>();
+        selected.items().forEach(item -> reserved.merge(item.id(), 1, Math::addExact));
+        run.coopSupplies = Map.copyOf(reserved);
+        return selected.items();
+    }
+
+    private record WornGear(String member, ExpeditionConsequences.GearKind kind) {}
+
     MineralDeposits mineralCatalogue() { return content.minerals(); }
 
     /** Prepares a detached company for a party that has checked both company locks. */
-    synchronized Run prepareCoop(String session, List<String> selected, String scenario, String difficulty, int seed, WorldModifier pinned, CantoExpeditions cooperativeCanto, Integer variant)
-            throws IOException, LocalSettlement.Refused {
+    synchronized Run prepareCoop(String session, List<String> selected, String scenario, String difficulty, int seed, WorldModifier pinned, CantoExpeditions cooperativeCanto, Integer variant,
+                                 boolean forgeEnabled) throws IOException, LocalSettlement.Refused {
         boolean isCanto = !"expedition".equals(scenario);
         if (selected.size() != CoopPartyRules.MEMBERS_PER_ACCOUNT || hasActiveRun()
                 || isCanto && (cooperativeCanto == null || !CantoExpeditions.ROUTES.contains(scenario))) {
@@ -390,7 +442,7 @@ final class ExpeditionSessions {
         var rules = isCanto ? new RankedSessions(cooperativeCanto.ranked(), wire, seeds, ignored -> {}) : ranked;
         var route = isCanto ? cooperativeCanto.route(scenario, tier.id(), seed, variant) : null;
         return start(session, roster.stream().map(LocalSettlement.Character::role).toList(), roster, seed, pinned, tier, rules, route,
-                content.supplies(), variant);
+                content.supplies(), variant, forgeEnabled ? tradeCompany(account).inventory() : settlement.tradedInventory());
     }
 
     static Map<String, Object> cooperativeEffect(String session, Run run, Map<String, Object> receipt, Set<String> deferred) {
@@ -402,7 +454,7 @@ final class ExpeditionSessions {
 
     private Run start(String session, List<?> roles, List<LocalSettlement.Character> embarked, int seed,
                       WorldModifier pinned, ExpeditionContent.Tier tier, RankedSessions rules, CantoExpeditions.Route route,
-                      List<Exploration.PackItem> supplies, Integer variant) {
+                      List<Exploration.PackItem> supplies, Integer variant, TradeInventory inventory) {
         int layoutSeed = variant == null ? seed : tier.id().equals("easy") ? 417 : variant;
         var layout = route == null ? content.generator().generate(layoutSeed, true, true) : route.layout();
         boolean ossuary = route != null && route.version() >= 5 && route.boss().equals(OssuaryDungeon.BOSS);
@@ -414,7 +466,7 @@ final class ExpeditionSessions {
         var party = embarked == null ? rules.prepare(roles, seed) : rules.prepare(roles,
                 embarked.stream().map(LocalSettlement.Character::id).toList(),
                 embarked.stream().map(LocalSettlement.Character::seed).toList(),
-                embarked.stream().map(LocalSettlement.Character::level).toList(), settlement.tradedInventory());
+                embarked.stream().map(LocalSettlement.Character::level).toList(), inventory);
         var carried = new TreeMap<String, StressMind.State>();
         if (embarked != null) embarked.forEach(member -> carried.put(member.id(), member.mind()));
         var members = party.units().stream().map(unit -> new Exploration.Member(unit.id(), unit.stats().maxHp(),
@@ -439,7 +491,7 @@ final class ExpeditionSessions {
             String item = (String) row.get("id");
             int quantity = ((Number) row.get("quantity")).intValue();
             int available = remaining.getOrDefault(item, 0);
-            if (!seen.add(item) || quantity > available || items.size() + quantity > Exploration.MAX_PACK_SLOTS) return null;
+            if (!ForgeSupplies.carryable(item) || !seen.add(item) || quantity < 1 || quantity > available || items.size() + quantity > Exploration.MAX_PACK_SLOTS) return null;
             if (quantity == available) remaining.remove(item); else remaining.put(item, available - quantity);
             for (int index = 0; index < quantity; index++) items.add(new Exploration.PackItem(item, Exploration.ItemKind.SUPPLY));
         }
@@ -575,17 +627,36 @@ final class ExpeditionSessions {
                         consequences, null, next), List.of());
             }
         }
+        String field = "use_field_item".equals(kind) ? (String) command.get("item_id") : null;
+        String subject = (String) command.get("member_id");
+        boolean onePerRun = ForgeSupplies.SPLINT.equals(field) || ForgeSupplies.SHIM.equals(field) || ForgeSupplies.WHETSTONE.equals(field);
+        String use = onePerRun ? subject + "/" + field : null;
+        if (use != null && run.usedField.contains(use)) return Rejected.INVALID;
         var action = run.shifting() && routedDestination != null
                 ? new Exploration.RoutedMove(routedDestination)
                 : explorationCommand(kind, command);
         Map<String, Object> recovered = null;
+        ForgeWear patch = null;
+        String patchedItem = null;
+        if ("patch_in_camp".equals(kind)) {
+            patchedItem = (String) command.get("gear_id");
+            var condition = run.wear.get(patchedItem);
+            if (condition == null || !run.campForPatch(state) || run.engine.encounterId(state) != null
+                    || run.campPatches.getOrDefault(patchedItem, -1) == state.transitions()
+                    || state.party().stream().noneMatch(member -> !member.dead() && member.id().equals(run.wearGear.get((String) command.get("gear_id")).member())))
+                return Rejected.INVALID;
+            try { patch = condition.patch(run.wearGear.get(patchedItem).kind()); }
+            catch (IllegalStateException invalid) { return Rejected.INVALID; }
+            action = new Exploration.UseCampKit("canto1:forge_" + condition.kit().toLowerCase(Locale.ROOT));
+        }
         if ("recover_gear".equals(kind)) {
             String member = (String) command.get("member_id");
             String item = (String) command.get("item_id");
             try {
                 var recovery = ExpeditionConsequences.recover(consequences, state.roomId(), member, item, state.pack());
                 consequences = recovery.run();
-                action = new Exploration.RecoverGear(member, item, recovery.stressCost());
+                boolean tongs = ForgeSupplies.count(state.pack(), ForgeSupplies.TONGS) > 0 && recovery.stressCost() > 0;
+                action = new Exploration.RecoverGear(member, item, Math.max(0, recovery.stressCost() - (tongs ? 2 : 0)), tongs);
                 recovered = Map.of("type", "gear_recovered", "member_id", member, "item_id", item);
             } catch (ExpeditionConsequences.RuleError failure) {
                 return new Rejected(failure.code(), "pack_full".equals(failure.code()));
@@ -598,6 +669,14 @@ final class ExpeditionSessions {
         var accepted = (Exploration.Accepted) result;
         var events = project(accepted.events());
         if (recovered != null) events.add(recovered);
+        if (use != null) {
+            run.usedField.add(use);
+            if (!ForgeSupplies.SPLINT.equals(field)) run.preparedField.add(use);
+        }
+        if (patch != null) {
+            run.wear.put(patchedItem, patch);
+            run.campPatches.put(patchedItem, state.transitions());
+        }
         var next = accepted.state();
         for (var event : accepted.events()) {
             if ("member_died".equals(event.kind())) {
@@ -616,10 +695,11 @@ final class ExpeditionSessions {
         var encounter = next.pendingEncounter();
         var baseline = new HashMap<String, RankedBattle.Unit>();
         run.party.units().forEach(unit -> baseline.put(unit.id(), unit));
+        run.battleWorn.clear();
         var deployed = new ArrayList<RankedBattle.Unit>();
         for (var member : next.party()) {
             if (member.dead()) continue;
-            var unit = baseline.get(member.id());
+            var unit = run.tune(baseline.get(member.id()), member.id(), next.light());
             deployed.add(new RankedBattle.Unit(unit.id(), unit.size(), unit.stats(), unit.weaponMin(), unit.weaponMax(),
                     unit.skills(), member.hp(), unit.conditions()));
         }
@@ -634,6 +714,10 @@ final class ExpeditionSessions {
         };
         mind.startBattle();
         var combatStock = new TreeMap<>(Map.of("bandage", bandages));
+        ForgeSupplies.COMBAT.forEach(id -> {
+            int count = ForgeSupplies.count(next.pack(), id);
+            if (count > 0) combatStock.put(id, count);
+        });
         if (setup.enemies().stream().anyMatch(unit -> unit.id().equals("foe_canto1:root_mother"))) {
             combatStock.put(Exploration.OIL, (int) next.pack().stream().filter(ExpeditionSessions::oil).count());
         }
@@ -655,6 +739,14 @@ final class ExpeditionSessions {
     private Transition acceptBattle(Run run, Exploration.State state, RankedBattle engine, RankedBattle.Accepted accepted,
                                     ExpeditionMind mind, ExpeditionConsequences.Run consequences, List<Map<String, Object>> before, long now) {
         var battle = accepted.state();
+        var changed = new TreeSet<String>();
+        for (var event : accepted.events()) run.recordWear(event, "", battle.encounterId(), changed);
+        if (!changed.isEmpty() && battle.outcome() == RankedBattle.Outcome.ACTIVE) {
+            var units = new TreeMap<String, RankedBattle.Unit>();
+            run.party.units().stream().filter(unit -> changed.contains(unit.id()))
+                    .forEach(unit -> units.put(unit.id(), run.tune(unit, unit.id(), state.light())));
+            battle = engine.refreshGear(battle, units);
+        }
         var events = new ArrayList<>(before);
         String battleId = "battle-" + state.sequence();
         for (var event : accepted.events()) {
@@ -711,6 +803,29 @@ final class ExpeditionSessions {
             var settled = ExpeditionConsequences.settle(ExpeditionConsequences.Home.empty(), consequences,
                     state.ending(), endingPack, List.of());
             receipt = receiptView(settled.receipt());
+            if (!run.wear.isEmpty() || !run.coopSupplies.isEmpty()) {
+                var equipment = new TreeMap<String, Object>();
+                var recovered = settled.receipt().recoveredGear().stream().map(gear -> instanceId(run.gearAccount, gear.id()))
+                        .collect(java.util.stream.Collectors.toSet());
+                run.wear.forEach((id, condition) -> {
+                    var worn = run.wearGear.get(id);
+                    if (worn.kind() == ExpeditionConsequences.GearKind.TRINKET) condition = condition.lose(1);
+                    if (recovered.contains(id)) condition = condition.recovered();
+                    equipment.put(id, condition.snapshot());
+                });
+                var result = new HashMap<>(receipt);
+                if (!equipment.isEmpty()) result.put("gear_wear", equipment);
+                if (!run.coopSupplies.isEmpty()) {
+                    var consumed = new TreeMap<>(run.coopSupplies);
+                    for (var item : settled.receipt().returnedPack()) {
+                        if (item.kind() == Exploration.ItemKind.SUPPLY && consumed.containsKey(item.id()))
+                            consumed.compute(item.id(), (id, amount) -> amount - 1);
+                    }
+                    consumed.values().removeIf(amount -> amount <= 0);
+                    if (!consumed.isEmpty()) result.put("consumed_coop_supplies", consumed);
+                }
+                receipt = Map.copyOf(result);
+            }
             if (run.dustDrop != null) {
                 var rewarded = new HashMap<>(receipt);
                 // The anonymous prototype party has no owned inventory or roster at risk.
@@ -781,7 +896,12 @@ final class ExpeditionSessions {
             else if (oil > 0 && oil(item)) oil--;
             else remaining.add(item);
         }
-        return remaining;
+        var fieldUse = new TreeMap<String, Integer>();
+        for (String id : ForgeSupplies.COMBAT) {
+            int used = ForgeSupplies.count(pack, id) - stock.getOrDefault(id, 0);
+            if (used != 0) fieldUse.put(id, used);
+        }
+        return fieldUse.isEmpty() ? remaining : ForgeSupplies.spend(remaining, fieldUse);
     }
 
     private static boolean oil(Exploration.PackItem item) {
@@ -804,6 +924,7 @@ final class ExpeditionSessions {
                     Exploration.CampSkill.valueOf(((String) command.get("skill")).toUpperCase(Locale.ROOT)));
             case "discard" -> new Exploration.Discard(((Number) command.get("slot")).intValue());
             case "use_oil" -> new Exploration.UseOil();
+            case "use_field_item" -> new Exploration.UseFieldItem(member, (String) command.get("item_id"));
             case "extract" -> new Exploration.Extract();
             case "desperate_retreat" -> new Exploration.DesperateRetreat();
             default -> null;
@@ -898,6 +1019,7 @@ final class ExpeditionSessions {
                 ? ExpeditionConsequences.recoverable(snapshot.consequences(), state.roomId()) : List.<ExpeditionConsequences.Fallen>of();
         var actions = new ArrayList<>(run.engine.availableActions(state));
         if (!fallen.isEmpty()) actions.add("recover_gear");
+        if (!run.wear.isEmpty() && run.campForPatch(state) && run.engine.encounterId(state) == null) actions.add("patch_in_camp");
         var exits = run.visibleExits(state, now);
         var progress = snapshot.ossuary();
         if (progress != null) {
@@ -931,6 +1053,11 @@ final class ExpeditionSessions {
                         "x", cell.cell().x(), "y", cell.cell().y(), "visited", state.visited().contains(cell.id()),
                         "template", cell.template())).toList(),
                 "fallen_gear", fallen.stream().map(item -> gearView(item.gear(), item.memberId())).toList()));
+        if (!run.wear.isEmpty()) expedition.put("forge_gear", run.wear.entrySet().stream().map(row -> {
+            String id = row.getKey();
+            return Map.of("id", id, "member_id", run.wearGear.get(id).member(), "wear", row.getValue().snapshot(),
+                    "camp_available", run.campPatches.getOrDefault(id, -1) != state.transitions());
+        }).toList());
         var deposits = new ArrayList<Map<String, Object>>();
         if (state.pendingEncounter() == null && run.engine.encounterId(state) == null) {
             for (var deposit : run.deposits(state)) {
@@ -1094,6 +1221,57 @@ final class ExpeditionSessions {
         long revision;
         boolean recoveryEnabled;
         boolean ownedSupplies;
+        long gearAccount;
+        final Map<String, ForgeWear> wear = new TreeMap<>();
+        final Map<String, WornGear> wearGear = new TreeMap<>();
+        final Set<String> battleWorn = new TreeSet<>();
+        final Set<String> usedField = new TreeSet<>();
+        final Set<String> preparedField = new TreeSet<>();
+        final Map<String, Integer> campPatches = new HashMap<>();
+
+        boolean campForPatch(Exploration.State state) {
+            return engine.visibleFeature(state).equals("camp") || sharedCamp(state.roomId())
+                    || OssuaryDungeon.CAMPS.contains(state.roomId()) && route != null && route.boss().equals(OssuaryDungeon.BOSS);
+        }
+        Map<String, Integer> coopSupplies = Map.of();
+
+        RankedBattle.Unit tune(RankedBattle.Unit unit, String member, int light) {
+            var equipment = wearGear.entrySet().stream().filter(entry -> entry.getValue().member().equals(member))
+                    .map(entry -> wear.get(entry.getKey())).toList();
+            var tuned = equipment.isEmpty() ? unit : ForgeWear.tune(unit, equipment, light);
+            var conditions = new ArrayList<>(tuned.conditions());
+            if (preparedField.contains(member + "/" + ForgeSupplies.SHIM))
+                conditions.add(new RankedBattle.Condition(RankedBattle.Status.SHIM, unit.id(), 1, 2, 1));
+            if (preparedField.contains(member + "/" + ForgeSupplies.WHETSTONE))
+                conditions.add(new RankedBattle.Condition(RankedBattle.Status.HONED, unit.id(), 1, 1, 1));
+            return new RankedBattle.Unit(tuned.id(), tuned.size(), tuned.stats(), tuned.weaponMin(), tuned.weaponMax(), tuned.skills(),
+                    tuned.hp(), conditions);
+        }
+
+        void recordWear(Map<String, Object> event, String prefix, String encounter, Set<String> changed) {
+            if ("status_expired".equals(event.get("type")) && event.get("unit_id") instanceof String unit && unit.startsWith(prefix)) {
+                String member = unit.substring(prefix.length());
+                if ("shim".equals(event.get("status_id"))) preparedField.remove(member + "/" + ForgeSupplies.SHIM);
+                if ("honed".equals(event.get("status_id"))) preparedField.remove(member + "/" + ForgeSupplies.WHETSTONE);
+            }
+            if (!"action_resolved".equals(event.get("type")) || wear.isEmpty()) return;
+            String actor = (String) event.get("actor_id"), target = (String) event.get("target_id");
+            int loss = route != null && route.boss().equals(encounter) ? 4 : 2;
+            var skill = rules.skills().stream().filter(spec -> spec.id().equals(event.get("skill_id"))).findFirst().orElse(null);
+            if (skill == null) return;
+            wearGear.forEach((id, worn) -> {
+                String member = prefix + worn.member();
+                boolean weapon = worn.kind() == ExpeditionConsequences.GearKind.WEAPON && actor.equals(member);
+                boolean armour = worn.kind() == ExpeditionConsequences.GearKind.ARMOR && target.equals(member)
+                        && !"miss".equals(event.get("result"))
+                        && (skill.kind() == RankedBattle.Kind.STRENGTH || skill.kind() == RankedBattle.Kind.DEXTERITY);
+                if ((weapon || armour) && battleWorn.add(id)) {
+                    ForgeWear before = wear.get(id), after = before.lose(loss);
+                    wear.put(id, after);
+                    if (before.durability() != 0 && after.durability() == 0) changed.add(member);
+                }
+            });
+        }
         Boolean dustDrop; // null replays the original expedition rewards
         String rewardScenario;
         boolean bossDefeated;

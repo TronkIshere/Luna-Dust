@@ -56,10 +56,68 @@ class ForgeApiTest {
         credit(account, "c", List.of());
         credit(account, "d", List.of());
         var stock = (Map<?, ?>) read(call(api, token, "GET", null, null), "$.stock");
-        assertEquals(Map.of("L01", 4, "L13", 1, "canto1:mineral_moondew_stone", 2, "canto1:mineral_quartz", 1), stock);
+        assertEquals(Map.of("L01", 4, "L13", 1, "S01", 2, "S02", 2, "canto1:mineral_moondew_stone", 2, "canto1:mineral_quartz", 1), stock);
         credit(account, "e", List.of());
         stock = read(call(api, token, "GET", null, null), "$.stock");
-        assertEquals(Map.of("L01", 4, "L13", 1, "canto1:mineral_quartz", 1), stock);
+        assertEquals(Map.of("L01", 4, "L13", 1, "S01", 2, "S02", 2, "canto1:mineral_quartz", 1), stock);
+    }
+
+    @Test
+    void craftedWeaponAndSuppliesJoinTheAuthoritativeCompany() {
+        var api = new ApiClient(port);
+        var login = api.signUp(UUID.randomUUID() + "@example.test");
+        String token = read(login, "$.accessToken");
+        long account = Long.parseLong(read(login, "$.accountId"));
+        credit(account, "forge-stock", List.of(ore("iron_ore", 3), ore("coal", 2), ore("flint", 1)));
+        long bank = ledger.open("system:forge-test-emission", "system", null, "gold");
+        long player = ledger.open("player:gold:" + account, "player", account, "gold");
+        ledger.post("forge-test:" + account, "test credit", List.of(new Ledger.Leg(bank, -50), new Ledger.Leg(player, 50)));
+
+        forge(api, token, "L01");
+        forge(api, token, "K01");
+        var weapon = forge(api, token, "V01");
+        String id = ((List<String>) read(weapon, "$.gear_ids")).getFirst();
+        var equip = api.call("POST", "/sanctuary/forge/maintenance", ContentJson.write(Map.of(
+                "operation", "equip", "item", id, "member", "knight_1")),
+                "Authorization", "Bearer " + token, "Idempotency-Key", UUID.randomUUID().toString());
+        assertEquals(200, equip.statusCode(), equip.body());
+        forge(api, token, "D01");
+        var view = call(api, token, "GET", null, null);
+        assertEquals("knight_1", ((List<?>) read(view, "$.equipment[?(@.id == '" + id + "')].member")).getFirst());
+        assertEquals(30, ((List<?>) read(view, "$.equipment[?(@.id == '" + id + "')].wear.durability")).getFirst());
+        assertEquals(2, (int) read(view, "$.stock.D01"));
+        assertEquals(28L, ledger.balance(player));
+        var supply = api.call("GET", "/sanctuary/provisions/v1", null, "Authorization", "Bearer " + token);
+        assertEquals(2, (int) read(supply, "$.stock['canto1:forge_d01']"));
+
+        String session = "field-craft";
+        var start = expedition(api, token, session, 1, Map.of("type", "start_run", "scenario_id", "expedition",
+                "party_ids", List.of("knight_1"), "supplies", List.of(Map.of("id", "canto1:forge_d01", "quantity", 2))));
+        assertEquals(200, start.statusCode(), start.body());
+        assertEquals("exploration", read(start, "$.view.type"), start.body());
+        assertEquals(88, (int) read(start, "$.view.light"));
+        var used = expedition(api, token, session, 2, Map.of("type", "use_field_item",
+                "member_id", "knight_1", "item_id", "canto1:forge_d01"));
+        assertEquals(200, used.statusCode(), used.body());
+        assertEquals(100, (int) read(used, "$.view.light"));
+        assertEquals(1, ((List<?>) read(used, "$.view.expedition.pack")).size());
+        assertEquals("V01", read(used, "$.view.expedition.forge_gear[0].wear.recipe"));
+        assertEquals(used.body(), expedition(api, token, session, 2, Map.of("type", "use_field_item",
+                "member_id", "knight_1", "item_id", "canto1:forge_d01")).body());
+    }
+
+    private static HttpResponse<String> expedition(ApiClient api, String token, String session, int seq, Map<String, Object> action) {
+        var envelope = Map.of("type", "command_request", "request_id", "field-" + seq, "session_id", session,
+                "expected_revision", seq - 1, "idempotency_key", "field-" + seq,
+                "versions", Map.of("contract", "v2", "rules", "p3", "content", "p3"), "command", action);
+        return api.post("/expeditions/" + session + "/commands", ContentJson.write(Map.of("seq", seq, "command", envelope)),
+                "Authorization", "Bearer " + token);
+    }
+
+    private static HttpResponse<String> forge(ApiClient api, String token, String code) {
+        var response = call(api, token, "POST", ContentJson.write(Map.of("recipe", code, "batches", 1)), UUID.randomUUID().toString());
+        assertEquals(200, response.statusCode(), response.body());
+        return response;
     }
 
     private static HttpResponse<String> call(ApiClient api, String token, String verb, String body, String key) {

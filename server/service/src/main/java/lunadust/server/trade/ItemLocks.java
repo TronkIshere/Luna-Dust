@@ -63,7 +63,7 @@ public class ItemLocks {
             }
             var gear = new LinkedHashMap<>(inventory.gear());
             gear.put(itemId, new TradeInventory.Item(item.template(), item.kind(),
-                    locking ? null : item.equippedMember(), item.bound(), locking ? operationId : null));
+                    locking ? null : item.equippedMember(), item.bound(), locking ? operationId : null, item.wear()));
             append(account, seq, operationId, itemId, action, inventory, gear);
             return null;
         });
@@ -95,7 +95,7 @@ public class ItemLocks {
             sent.remove(itemId);
             append(original,fromSeq,lockId,itemId,"send",from,sent);
             var received = new LinkedHashMap<>(to.gear());
-            received.put(itemId,new TradeInventory.Item(item.template(), item.kind(), null, item.bound()));
+            received.put(itemId,item.equipped(null));
             append(recipient,toSeq,lockId,itemId,"receive",to,received);
             return null;
         });
@@ -120,8 +120,8 @@ public class ItemLocks {
             if (member.equals(item.equippedMember())) return null;
             var gear = new LinkedHashMap<>(inventory.gear());
             gear.replaceAll((id, old) -> member.equals(old.equippedMember()) && old.kind() == item.kind()
-                    ? new TradeInventory.Item(old.template(),old.kind(),null,old.bound()) : old);
-            gear.put(itemId, new TradeInventory.Item(item.template(), item.kind(), member, item.bound()));
+                    ? old.equipped(null) : old);
+            gear.put(itemId, item.equipped(member));
             long slots = gear.values().stream().filter(i -> i.equippedMember() == null).count() + inventory.supplies().size();
             if (slots > lunadust.rules.Exploration.MAX_PACK_SLOTS) throw conflict("insufficient_capacity");
             append(account, seq, java.util.UUID.randomUUID().toString(), itemId, "equip", inventory, gear);

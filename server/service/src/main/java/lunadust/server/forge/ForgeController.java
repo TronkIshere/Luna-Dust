@@ -44,6 +44,22 @@ class ForgeController {
         return ResponseEntity.status(reply.status()).contentType(MediaType.APPLICATION_JSON).body(reply.body());
     }
 
+    @PostMapping("/sanctuary/forge/maintenance")
+    ResponseEntity<String> maintain(@AuthenticationPrincipal Jwt token, @RequestBody String body,
+                                    @RequestHeader(value = "Idempotency-Key", required = false) String key) {
+        Object parsed;
+        try { parsed = ContentJson.read(body); }
+        catch (IllegalArgumentException invalid) { throw badRequest(); }
+        if (!(parsed instanceof Map<?, ?> request) || !(request.get("operation") instanceof String operation)
+                || !java.util.Set.of("equip", "unequip", "patch", "overhaul", "salvage").contains(operation)
+                || !(request.get("item") instanceof String item) || item.length() > 128
+                || !item.matches("[a-zA-Z0-9_:.-]+")) throw badRequest();
+        String member = request.get("member") instanceof String id ? id : "";
+        if (operation.equals("equip") && !member.matches("[a-z][a-z0-9_]{0,79}")) throw badRequest();
+        var reply = forge.maintain(Long.parseLong(token.getSubject()), operation, item, member, key);
+        return ResponseEntity.status(reply.status()).contentType(MediaType.APPLICATION_JSON).body(reply.body());
+    }
+
     private static ApiException badRequest() {
         return new ApiException(HttpStatus.BAD_REQUEST, "invalid_request", "Specify a recipe and 1 to 10 batches.");
     }

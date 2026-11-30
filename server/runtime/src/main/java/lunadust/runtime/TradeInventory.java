@@ -9,7 +9,14 @@ import lunadust.rules.ExpeditionConsequences.GearKind;
 /** Version-independent company inventory in the server-owned trade journal. */
 public record TradeInventory(Map<String, Item> gear, Map<String, Integer> supplies, Set<String> issuedRoster,
                              int observedSettlements) {
-    public record Item(String template, GearKind kind, String equippedMember, boolean bound, String lockedBy) {
+    public record Item(String template, GearKind kind, String equippedMember, boolean bound, String lockedBy, ForgeWear wear) {
+        public Item(String template, GearKind kind, String equippedMember, boolean bound, String lockedBy) {
+            this(template, kind, equippedMember, bound, lockedBy, null);
+        }
+
+        public Item equipped(String member) { return new Item(template, kind, member, bound, lockedBy, wear); }
+        public Item withWear(ForgeWear condition) { return new Item(template, kind, equippedMember, bound, lockedBy, condition); }
+        public ForgeWear condition() { return wear == null ? ForgeWear.starter(template) : wear; }
         public Item(String template, GearKind kind, String equippedMember, boolean bound) {
             this(template, kind, equippedMember, bound, null);
         }
@@ -38,6 +45,7 @@ public record TradeInventory(Map<String, Item> gear, Map<String, Integer> suppli
             var row = new LinkedHashMap<String, Object>(Map.of("template", item.template(), "kind", item.kind().name(),
                     "equipped_member", Objects.toString(item.equippedMember(), ""), "bound", item.bound()));
             if (item.lockedBy() != null) row.put("locked_by", item.lockedBy());
+            if (item.wear() != null) row.put("wear", item.wear().snapshot());
             encodedGear.put(id, row);
         });
         return Map.of("gear", encodedGear, "supplies", supplies, "issued_roster", issuedRoster.stream().sorted().toList(),
@@ -55,7 +63,7 @@ public record TradeInventory(Map<String, Item> gear, Map<String, Integer> suppli
             Map<?, ?> row = (Map<?, ?>) value;
             String equipped = (String) row.get("equipped_member");
             gear.put((String) id, new Item((String) row.get("template"), GearKind.valueOf((String) row.get("kind")),
-                    equipped.isEmpty() ? null : equipped, (boolean) row.get("bound"), (String) row.get("locked_by")));
+                    equipped.isEmpty() ? null : equipped, (boolean) row.get("bound"), (String) row.get("locked_by"), ForgeWear.read(row.get("wear"))));
         });
         stacks.forEach((id, count) -> supplies.put((String) id, Math.toIntExact(((Number) count).longValue())));
         var issued = ((java.util.List<?>) object.get("issued_roster")).stream().map(String.class::cast).toList();

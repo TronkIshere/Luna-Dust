@@ -7,6 +7,9 @@ signal overlay_changed
 
 signal action_requested(action: Dictionary)
 
+const FIELD_ITEMS := ["canto1:mineral_moondew_stone", "canto1:forge_d01", "canto1:forge_d03", "canto1:forge_d04", "canto1:forge_d05", "canto1:forge_d07", "canto1:forge_d09", "canto1:forge_d10"]
+var _field_use := MenuButton.new()
+var _forge_gear: Array = []
 const DETAIL_TABS := ["company", "pack", "expedition"]
 const PROJECTION := preload("res://src/exploration/exploration_projection.gd")
 const MAP_VIEW := preload("res://src/ui/exploration_minimap.gd")
@@ -223,6 +226,7 @@ func present(view: Dictionary) -> Error:
 	_actions = data["actions"].duplicate()
 	_party = data["party"].duplicate(true)
 	_pack = data["pack"].duplicate(true)
+	_forge_gear = data.get("forge_gear", [])
 	_world_flags = data["world_flags"] if data.get("world_flags") is Array else []
 	_fallen_gear = data.get("fallen_gear", []).duplicate(true)
 	_peer_corpse = data.get("peer_corpse_gear", []).duplicate(true)
@@ -785,6 +789,37 @@ func _show_pack() -> void:
 	(%Supplies as PanelContainer).visible = details_open() and (not _inspect.visible if not _compact else _detail_tab == "expedition")
 	(%PackSummary as Label).visible = _inspect.visible
 	_buttons["discard"].disabled = _input_locked or _selected_slot < 0
+	if _field_use.get_parent() == null:
+		_buttons["discard"].get_parent().add_child(_field_use)
+		_field_use.get_popup().id_pressed.connect(_use_field_item)
+	var popup := _field_use.get_popup()
+	popup.clear()
+	var can_use := _selected_slot >= 0 and "use_field_item" in _actions and selected_id in FIELD_ITEMS
+	_field_use.visible = can_use
+	_field_use.disabled = _input_locked
+	if can_use:
+		_field_use.text = "ui.forge.inhale" if selected_id == FIELD_ITEMS[0] else "ui.forge.use_item"
+		for member: Dictionary in _party:
+			popup.add_item(_display(member["id"]))
+			popup.set_item_metadata(popup.item_count - 1, {"type": "use_field_item", "member_id": member["id"],
+				"item_id": selected_id})
+	elif _selected_slot >= 0 and "patch_in_camp" in _actions:
+		_field_use.text = "ui.forge.patch"
+		for gear: Dictionary in _forge_gear:
+			var wear: Dictionary = gear["wear"]
+			if selected_id == "canto1:forge_" + str(wear["kit"]).to_lower() and gear["camp_available"] \
+				and not wear["broken"] and int(wear["patches"]) > 0 and int(wear["durability"]) < int(wear["maximum"]):
+				popup.add_item("%s  %s  %d/%d" % [_display(gear["member_id"]), wear["recipe"],
+					int(wear["durability"]), int(wear["maximum"])])
+				popup.set_item_metadata(popup.item_count - 1, {"type": "patch_in_camp", "gear_id": gear["id"]})
+		_field_use.visible = popup.item_count > 0
+
+
+func _use_field_item(index: int) -> void:
+	if _input_locked or _selected_slot < 0 or _selected_slot >= _pack.size():
+		return
+	var popup := _field_use.get_popup()
+	action_requested.emit(popup.get_item_metadata(index))
 
 
 func _item_name(id: String) -> String:

@@ -780,6 +780,7 @@ func _sign_in(url: String, wire: WireContract) -> bool:
 	_shared.party_embarked.connect(_resume_coop if _shared.cooperative else _sanctuary.embark.pressed.emit)
 	_shared.coop_choose_roster.connect(_open_coop_roster.bind(tabs))
 	_shared.quest_preparation_requested.connect(_open_board_prep)
+	_shared.guild_hall_closed.connect(_refresh_after_forge)
 	_cancel_board_prep = Button.new()
 	_cancel_board_prep.text = "ui.quest_board.cancel_preparation"
 	_cancel_board_prep.hide()
@@ -1198,6 +1199,13 @@ func _refresh_provisions() -> void:
 		_provisions = catalog.get("response", {}) if catalog.get("status") == 200 else {}
 
 
+func _refresh_after_forge() -> void:
+	if _sanctuary.visible and not _busy:
+		await _refresh_provisions()
+		if _sanctuary.visible and not _busy and not _hub_view.is_empty():
+			_present_sanctuary({"view": _hub_view, "revision": _hub_revision})
+
+
 func _sanctuary_tab_audio(index: int) -> void:
 	if not _sanctuary.visible or index < 0 or index >= _sanctuary.tabs.get_tab_count():
 		return
@@ -1281,7 +1289,7 @@ func _present_sanctuary(response: Dictionary) -> bool:
 	for item: String in ["ration", "bandage", "lantern_oil", "key", "tool"]:
 		var count := int(_provisions.get("stock", {}).get(item, 0))
 		if count > 0:
-			hub.supplies.append({"id": item, "label": tr("core:" + item), "available": mini(16, count)})
+			hub.supplies.append({"id": item, "label": Localization.display(item), "available": mini(16, count)})
 	if view.get("modifier") is Dictionary:  # the modifier the next Embark pins (#111)
 		hub["risk"] = tr("ui.sanctuary.world_modifier") % int(view["modifier"]["light_decay_per_move"])
 	if _sanctuary.present_hub(hub) != OK or _sanctuary.present_memorial(memorials) != OK:
@@ -1360,10 +1368,6 @@ func _embark(action: Dictionary) -> void:
 			_sanctuary.notice.text = "ui.quest_board.party_changed"
 			return
 		if not party_id.is_empty():
-			if not action.get("supplies", []).is_empty():
-				_sanctuary.notice.text = "ui.shop.coop_pack"
-				_sanctuary.set_embark_pending(false)
-				return
 			await _ready_coop(party_info, action)
 			return
 	var ids: Array = []
@@ -1402,7 +1406,7 @@ func _ready_coop(party_info: Dictionary, action: Dictionary) -> void:
 		return
 	var roster: Array = action["party"].map(func(slot: Dictionary) -> String: return slot["character_id"])
 	var result := await _shared.remote.call_api(HTTPClient.METHOD_POST,
-			"/coop/v1/parties/%s/ready" % party_info["id"], {"roster": roster})
+			"/coop/v1/parties/%s/ready" % party_info["id"], {"roster": roster, "supplies": action.get("supplies", [])})
 	if result.get("status") != 200:
 		_sanctuary.notice.text = tr("ui.shared.refused") % result.get("response", {}).get("code", "invalid_response")
 		return

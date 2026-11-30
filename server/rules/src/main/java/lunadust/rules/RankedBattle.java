@@ -26,7 +26,7 @@ public final class RankedBattle {
     public enum Kind { STRENGTH, DEXTERITY, MAGIC, HEAL, EFFECT }
     public enum Target { OPPONENT, ALLY, SELF, PARTY }
     /** EMPOWER adds its power to outgoing damage; WARD cuts incoming damage by its power in percent (#105). */
-    public enum Status { BLEED, BLIGHT, STUN, MARK, WEAKEN, BLIND, GUARD, TAUNT, EMPOWER, WARD }
+    public enum Status { BLEED, BLIGHT, STUN, MARK, WEAKEN, BLIND, GUARD, TAUNT, EMPOWER, WARD, REGEN, DULL, SHIM, HONED, FORGED_WEAPON, FORGED_ARMOR, FORGED_TRINKET, ANCHORED }
     /** ADVANCE moves the actor one rank forward after a landed hit (#105). */
     public enum Displacement { NONE, PUSH, PULL, SHUFFLE, ADVANCE }
 
@@ -365,7 +365,7 @@ public final class RankedBattle {
         deploy(party, Side.PARTY, fighters, chosen);
         deploy(enemies.stream().map(unit -> lit(unit, light)).toList(), Side.ENEMY, fighters, chosen);
         for (var entry : stock.entrySet()) {
-            if (!items.containsKey(entry.getKey()) && !CantoBoss.OIL.equals(entry.getKey()))
+            if (item(entry.getKey()) == null && !CantoBoss.OIL.equals(entry.getKey()))
                 throw new IllegalArgumentException("Unknown item: " + entry.getKey());
             range("item quantity", entry.getValue(), 0, 1000);
         }
@@ -376,6 +376,21 @@ public final class RankedBattle {
         run.bindOaths(party);
         run.advance();
         return run.accepted();
+    }
+
+    private static final String MOONDEW_USED = "forge_raw_used";
+    private static final Map<String, Item> FORGE_ITEMS = Map.of(
+            ForgeSupplies.RAW, new Item(ForgeSupplies.RAW, Target.SELF, 3, List.of()),
+            ForgeSupplies.MOON_TONIC, new Item(ForgeSupplies.MOON_TONIC, Target.PARTY, 4, List.of()),
+            ForgeSupplies.CLOT_TONIC, new Item(ForgeSupplies.CLOT_TONIC, Target.PARTY, 0, List.of(Status.BLEED)));
+
+    private Item item(String id) {
+        return FORGE_ITEMS.containsKey(id) ? FORGE_ITEMS.get(id) : items.get(id);
+    }
+
+    private boolean itemAvailable(State state, String id) {
+        return item(id) != null && state.items().getOrDefault(id, 0) > 0
+                && (!id.equals(ForgeSupplies.RAW) || !state.items().containsKey(MOONDEW_USED));
     }
 
     public Result command(State state, Action action) {
@@ -389,10 +404,32 @@ public final class RankedBattle {
         if (!valid(state, actor, action)) return new Rejected(state, "invalid_command", false);
         var run = new Run(state, mind);
         run.execute(actor, action);
+        if (action instanceof UseItem use && use.itemId().equals(ForgeSupplies.RAW)) {
+            run.stock.put(MOONDEW_USED, 1);
+            return run.accepted();
+        }
+        run.stock.remove(MOONDEW_USED);
         run.flushStress();
         run.finishTurn();
         run.advance();
         return run.accepted();
+    }
+
+    /** An accepted equipment wear event can change stats before the next player decision. */
+    public State refreshGear(State state, Map<String, Unit> updated) {
+        if (updated.isEmpty()) return state;
+        var fighters = state.fighters().stream().map(fighter -> {
+            Unit unit = updated.get(fighter.id());
+            if (fighter.dead() || unit == null) return fighter;
+            var conditions = new ArrayList<>(fighter.conditions());
+            conditions.removeIf(condition -> equipmentMarker(condition.status()));
+            unit.conditions().stream().filter(condition -> equipmentMarker(condition.status())).forEach(conditions::add);
+            return new Fighter(unit, fighter.side(), fighter.rank(), fighter.hp(), conditions);
+        }).toList();
+        return new State(state.rulesHash(), state.seed(), state.sequence(), state.encounterId(), state.light(),
+                state.retreatLightAdjustment(), state.sealed(), state.opening(), state.round(), state.order(),
+                state.turnIndex(), fighters, state.aging(), state.intents(), state.items(), state.outcome(), state.retreatStress(),
+                state.nextOrder(), state.nextIntents(), state.bosses());
     }
 
     public Preview preview(State state, String skillId, String targetId) {
@@ -439,7 +476,7 @@ public final class RankedBattle {
         }
         var stock = new TreeMap<String, List<String>>();
         state.items().forEach((id, remaining) -> {
-            if (remaining > 0 && items.containsKey(id)) stock.put(id, itemTargets(state, actor, items.get(id)).stream().map(Fighter::id).toList());
+            if (itemAvailable(state, id)) stock.put(id, itemTargets(state, actor, item(id)).stream().map(Fighter::id).toList());
         });
         return new Options(Collections.unmodifiableMap(choices), adjacent(state, actor),
                 Collections.unmodifiableMap(stock), state.sealed() ? null : retreatChance(state));
@@ -482,7 +519,7 @@ public final class RankedBattle {
                     .anyMatch(target -> target.id().equals(use.targetId())));
             case Move move -> adjacent(state, actor).contains(move.targetId());
             case UseItem use -> actor.side() == Side.PARTY && use.itemId() != null
-                    && items.containsKey(use.itemId()) && state.items().getOrDefault(use.itemId(), 0) > 0 && itemTargets(state, actor, items.get(use.itemId()))
+                    && itemAvailable(state, use.itemId()) && itemTargets(state, actor, item(use.itemId()))
                     .stream().anyMatch(target -> target.id().equals(use.targetId()));
             case Pass ignored -> true;
             case Retreat ignored -> actor.side() == Side.PARTY && !state.sealed();
@@ -551,10 +588,14 @@ public final class RankedBattle {
     }
 
     private List<Fighter> targets(State state, Fighter actor, Skill skill) {
-        if (!occupiesAny(actor, skill.actorRanks())) return List.of();
+        int weapon = power(actor, Status.FORGED_WEAPON);
+        boolean thrust = skill.id().endsWith("knight_strike") && weapon == 9;
+        boolean shortSword = skill.id().endsWith("rogue_shiv") && weapon == 7;
+        if (!occupiesAny(actor, skill.actorRanks()) && !(shortSword && actor.rank() == 3)) return List.of();
         var requirement = characters.rules(skill.id()).requirement();
         var available = rankedTargets(state, actor, skill.target()).stream()
-                .filter(value -> occupiesAny(value, skill.targetRanks()))
+                .filter(value -> occupiesAny(value, skill.targetRanks()) || thrust
+                        && skill.targetRanks().contains(value.rank() - 1))
                 // Prologue: a fallen party member is down; enemies attack those still standing.
                 .filter(value -> !(prologue && skill.target() == Target.OPPONENT && value.side() == Side.PARTY
                         && value.lastBreath()))
@@ -569,7 +610,11 @@ public final class RankedBattle {
     }
 
     private static List<Fighter> itemTargets(State state, Fighter actor, Item item) {
-        return rankedTargets(state, actor, item.target());
+        var targets = rankedTargets(state, actor, item.target());
+        if (item.id().equals(ForgeSupplies.RAW)) return targets.stream().filter(target -> target.hp() < target.maxHp()).toList();
+        if (FORGE_ITEMS.containsKey(item.id())) return targets.stream().filter(target -> target.condition(Status.REGEN) == null
+                && (target.hp() < target.maxHp() || target.condition(Status.BLEED) != null)).toList();
+        return targets;
     }
 
     static Fighter defended(State state, Fighter actor, Skill skill, Fighter target) {
@@ -631,6 +676,11 @@ public final class RankedBattle {
 
     private static int averageSpeed(List<Fighter> team) {
         return team.stream().mapToInt(fighter -> fighter.stats().speed()).sum() / Math.max(1, team.size());
+    }
+
+    public static boolean equipmentMarker(Status status) {
+        return status == Status.DULL || status == Status.FORGED_WEAPON || status == Status.FORGED_ARMOR
+                || status == Status.FORGED_TRINKET;
     }
 
     private static int power(Fighter fighter, Status status) {
@@ -763,6 +813,8 @@ public final class RankedBattle {
                 emit("turn_started", "actor_id", actor.id());
                 aging = actor.conditions();
                 refreshed.clear();
+                var regen = actor.condition(Status.REGEN);
+                if (regen != null) applyHealth(actor, regen.power());
                 tickDamage(actor.id());
                 flushStress();
                 actor = fighters.get(actor.id());
@@ -1373,6 +1425,7 @@ public final class RankedBattle {
         private void finishTurn() {
             Fighter actor = fighters.get(order.get(turn));
             for (Condition old : aging) {
+                if (equipmentMarker(old.status()) || old.status() == Status.SHIM || old.status() == Status.HONED) continue;
                 actor = fighters.get(actor.id());
                 if (refreshed.contains(old.status()) || !old.equals(actor.condition(old.status()))) continue;
                 if (old.remaining() == 1) expire(actor, old.status());
@@ -1399,7 +1452,7 @@ public final class RankedBattle {
                     Fighter ally = fighters.get(move.targetId());
                     rearrange(actor, ally.rank() < actor.rank() ? -1 : 1);
                 }
-                case UseItem use -> useItem(actor, items.get(use.itemId()), fighters.get(use.targetId()));
+                case UseItem use -> useItem(actor, item(use.itemId()), fighters.get(use.targetId()));
                 case Pass ignored -> emit("turn_skipped", "actor_id", actor.id());
                 case Retreat ignored -> {
                     boolean escaped = die(100) <= retreatChance(snapshot());
@@ -1445,6 +1498,20 @@ public final class RankedBattle {
                     && (!modernBoss(actor) || enemies.rules(skill.id()).healPerBlighted() == 0)
                     && die(100) <= crit;
             int delta = damageOrHealing(actor, target, skill, critical);
+            int weapon = power(actor, Status.FORGED_WEAPON);
+            if (delta > 0 && (weapon == 10 || weapon == 14 || weapon == 16)) delta = Math.max(1, delta * 90 / 100);
+            if (delta > 0 && power(target, Status.FORGED_TRINKET) == 8) delta = Math.max(1, delta * 90 / 100);
+            if (delta < 0 && (weapon == 8 || weapon == 12 || weapon == 13)) delta = Math.min(-1, delta * 90 / 100);
+            if (skill.kind() == Kind.STRENGTH || skill.kind() == Kind.DEXTERITY) {
+                if (actor.condition(Status.HONED) != null) {
+                    delta--;
+                    expire(fighters.get(actor.id()), Status.HONED);
+                }
+                if (target.condition(Status.SHIM) != null) {
+                    delta = Math.min(0, delta + 2);
+                    expire(fighters.get(target.id()), Status.SHIM);
+                }
+            }
             var targetBoss = modernBoss(target) ? bossTurns.computeIfAbsent(target.id(), ignored -> new CantoBoss.Turn(null)) : null;
             var actorBoss = bossTurns.get(actor.id());
             if (delta < 0 && targetBoss != null && targetBoss.vulnerability > 0) {
@@ -1467,8 +1534,19 @@ public final class RankedBattle {
             if (targetBoss != null && next < target.hp()) bossHit(fighters.get(target.id()), targetBoss, target.hp() - next);
             for (Effect effect : skill.effects()) {
                 int resistance = target.stats().resistance().getOrDefault(effect.status(), 0);
-                if (die(100) <= CombatMath.effectChance(effect.chance(), resistance)) {
-                    applyEffect(fighters.get(target.id()), actor.id(), effect);
+                int chance = effect.chance(), duration = effect.duration(), strength = effect.power();
+                if (effect.status() == Status.BLEED) {
+                    if (weapon == 8) chance = Math.min(100, chance + 15);
+                    if (weapon == 11) chance = Math.max(0, chance - 10);
+                    if (weapon == 14) duration = Math.min(20, duration + 1);
+                }
+                if (weapon == 12 && (effect.status() == Status.STUN || effect.status() == Status.MARK))
+                    chance = Math.min(100, chance + 10);
+                if (weapon == 10 && round <= 2 && effect.status() == Status.WARD) strength = Math.min(100, strength + 3);
+                if (round == 1 && power(target, Status.FORGED_TRINKET) == 4 && EnemyAi.isHarmful(effect.status()))
+                    resistance += 8;
+                if (die(100) <= CombatMath.effectChance(chance, resistance)) {
+                    applyEffect(fighters.get(target.id()), actor.id(), new Effect(effect.status(), chance, duration, strength));
                 }
             }
             if (delta < 0) {
@@ -1479,13 +1557,30 @@ public final class RankedBattle {
                 if (!modernBoss(target) || phaseOf(target) == 2) deathCheck(target.id(), target.lastBreath());
             }
             applyCharacterSkill(actor, target, skill, true);
+            Fighter ally = fighters.get(target.id());
+            if (ally.side() == actor.side() && !ally.dead()) {
+                if (weapon == 16 && (skill.kind() == Kind.HEAL || skill.effects().stream().anyMatch(effect -> effect.status() == Status.WARD)))
+                    updateCondition(ally, new Condition(Status.ANCHORED, actor.id(), 2, 1, 1));
+                if (weapon == 17 && ally.rank() > actor.rank() && skill.effects().stream().anyMatch(effect -> effect.status() == Status.GUARD))
+                    applyEffect(ally, actor.id(), new Effect(Status.WARD, 100, 1, 5));
+                if (weapon == 20 && skill.kind() == Kind.HEAL) signal(CharacterCombat.Hook.TARGET_STRESS, actor.id(), ally.id(), -2);
+            }
             Fighter moved = fighters.get(target.id());
             if (skill.displacement() == Displacement.ADVANCE) {
                 Fighter self = fighters.get(actor.id());
                 if (!self.dead()) rearrange(self, -1);
             } else if (!moved.dead() && enemies.rules(skill.id()).toFront()) arrange(front(moved));
-            else if (!moved.dead() && (!skill.id().endsWith("_deep_root") || target.condition(Status.BLIGHT) != null))
+            else if (!moved.dead() && (!skill.id().endsWith("_deep_root") || target.condition(Status.BLIGHT) != null)) {
                 displace(moved, skill.displacement());
+                moved = fighters.get(target.id());
+                if (!modernBoss(moved) && moved.side() != actor.side()) {
+                    if (weapon == 6 && skill.displacement() != Displacement.PUSH && skill.id().endsWith("knight_bash") && die(100) <= 25)
+                        displace(moved, Displacement.PUSH);
+                    if ((weapon == 11 && (skill.id().endsWith("barber_bonesaw") || skill.id().endsWith("barber_amputate"))
+                            || weapon == 19 && actor.rank() >= 2 && actor.rank() <= 3 && skill.id().endsWith("rogue_throw"))
+                            && skill.displacement() == Displacement.NONE && die(100) <= 25) displace(moved, Displacement.PULL);
+                }
+            }
         }
 
         private List<Fighter> front(Fighter target) {
@@ -1580,6 +1675,7 @@ public final class RankedBattle {
                 default -> throw new IllegalStateException("Expected damage skill");
             };
             base += power(actor, Status.EMPOWER);
+            base = base * (100 - power(actor, Status.DULL)) / 100;
             if (target.condition(Status.MARK) != null) base = base * (100 + skill.markedBonus()) / 100;
             long reduced = CombatMath.critical(base, critical) * (100 - clamp(power(actor, Status.WEAKEN), 0, 100)) / 100
                     * (100 - power(target, Status.WARD)) / 100;
@@ -1668,7 +1764,12 @@ public final class RankedBattle {
             int remaining = stock.compute(item.id(), (id, count) -> count - 1);
             emit("item_used", "actor_id", actor.id(), "target_id", target.id(), "item_id", item.id(),
                     "remaining", remaining);
-            applyHealth(target, item.healing());
+            if (item.healing() > 0) applyHealth(target, item.healing());
+            int regen = item.id().equals(ForgeSupplies.MOON_TONIC) ? 3 : item.id().equals(ForgeSupplies.CLOT_TONIC) ? 2 : 0;
+            if (regen > 0) {
+                updateCondition(fighters.get(target.id()), new Condition(Status.REGEN, actor.id(), 2, regen, 1));
+                if (actor.id().equals(target.id())) refreshed.add(Status.REGEN);
+            }
             for (Status status : item.clears()) {
                 Fighter current = fighters.get(target.id());
                 if (current.condition(status) != null) expire(current, status);
@@ -1676,6 +1777,9 @@ public final class RankedBattle {
         }
 
         private void displace(Fighter target, Displacement displacement) {
+            if (displacement != Displacement.NONE && target.side() == Side.PARTY
+                    && (target.condition(Status.ANCHORED) != null
+                    || (power(target, Status.FORGED_ARMOR) == 3 || power(target, Status.FORGED_TRINKET) == 2) && die(100) <= 20)) return;
             var team = snapshot().living(target.side());
             switch (displacement) {
                 case NONE -> {}

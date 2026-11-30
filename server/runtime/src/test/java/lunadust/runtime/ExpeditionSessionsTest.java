@@ -12,6 +12,16 @@ public final class ExpeditionSessionsTest {
             "party_roles", List.of("knight", "rogue", "barber_surgeon", "dustreader"));
 
     public static void main(String[] args) throws Exception {
+        var starter = ForgeWear.starter("canto1:knight_longsword");
+        if (starter.lose(30).broken() || starter.lose(4).recovered().durability() != 20
+                || starter.lose(18).patch(lunadust.rules.ExpeditionConsequences.GearKind.WEAPON).durability() != 27
+                || !ForgeWear.read(starter.snapshot()).equals(starter)) {
+            throw new AssertionError("Starter condition, patch or recovery penalty");
+        }
+        var rare = new ForgeWear("V06", 42, 42, 5, 5, 3, "S05");
+        for (int count = 0; count < 3; count++) rare = rare.lose(42).overhaul();
+        if (!rare.lose(42).broken() || rare.broken()) throw new AssertionError("A Rare breaks after the last overhaul cycle");
+        System.out.println("PASS forged gear condition, patch, recovery and Rare breakage");
         Path root = Path.of(args[0]);
         var wire = new WireContract(root.resolve("contracts/v2/schema.json"));
         var definitions = RankedEncounterContent.load(root);

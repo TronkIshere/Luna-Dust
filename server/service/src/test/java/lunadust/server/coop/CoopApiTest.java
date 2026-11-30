@@ -43,6 +43,46 @@ class CoopApiTest {
     private static final Map<String, Object> EXPEDITION = Map.of("scenario_id", "expedition", "tier", "easy");
 
     @Test
+    void forgedSuppliesStayWithTheirCoopOwnerAndSettleExactlyOnce() {
+        var api = new ApiClient(port);
+        var host = present(api);
+        var guest = present(api);
+        long account = Long.parseLong(host.id());
+        var resources = List.of(Map.of("id", "canto1:mineral_flint", "kind", "mineral", "quantity", 1),
+                Map.of("id", "canto1:mineral_coal", "kind", "mineral", "quantity", 1));
+        jdbc.sql("""
+                INSERT INTO settlements (account_id, expedition_id, ending, dust_awarded, receipt)
+                VALUES (?, 'supplies-fixture', 'partial_extraction', 0, ?::jsonb)
+                """).params(account, ContentJson.write(Map.of("returned_pack", resources))).update();
+        long bank = ledger.open("system:forge-coop-fixture", "system", null, "gold");
+        long user = ledger.open("player:gold:" + account, "player", account, "gold");
+        ledger.post("forge-coop-fixture:" + account, "forge fixture",
+                List.of(new Ledger.Leg(bank, -3), new Ledger.Leg(user, 3)));
+        ok(call(api, host, "POST", "/sanctuary/forge", Map.of("recipe", "D01", "batches", 1), key()));
+        String lobby = lobby(api, host, guest);
+        ok(call(api, guest, "POST", lobby + "/ready", ROSTER, key()));
+        String item = "canto1:forge_d01";
+        ok(call(api, host, "POST", lobby + "/ready",
+                Map.of("roster", ROSTER.get("roster"), "supplies", List.of(Map.of("id", item, "quantity", 2))), key()));
+        var start = ok(call(api, host, "POST", lobby + "/embark", EXPEDITION, key()));
+        String base = "/coop/v1/expeditions/" + read(start, "$.expedition_id");
+        List<String> guestPack = read(ok(call(api, guest, "GET", base, null, key())), "$.view.expedition.pack[*].id");
+        assertFalse(guestPack.contains(item));
+        var action = Map.of("revision", 0, "action", Map.of("type", "use_field_item", "member_id", "knight_1", "item_id", item));
+        assertEquals(409, call(api, guest, "POST", base + "/explore", action, key()).statusCode());
+        String request = key();
+        var accepted = ok(call(api, host, "POST", base + "/explore", action, request));
+        assertEquals(100, (int) read(accepted, "$.view.light"));
+        assertEquals(accepted.body(), ok(call(api, host, "POST", base + "/explore", action, request)).body());
+        var ended = ok(call(api, host, "POST", base + "/explore",
+                Map.of("revision", 1, "action", Map.of("type", "desperate_retreat")), key()));
+        assertEquals(2, (int) read(ended, "$.view.settlement.consumed_coop_supplies['" + item + "']"));
+        var provisions = ok(call(api, host, "GET", "/sanctuary/provisions/v1", null, key()));
+        Map<?, ?> stock = read(provisions, "$.stock");
+        assertFalse(stock.containsKey(item));
+    }
+
+    @Test
     void partyChecksTwoRostersThenBothClientsReconstructOneRunAndEachCompanySettlesOnce() {
         var api = new ApiClient(port);
         var host = present(api);
@@ -292,7 +332,7 @@ class CoopApiTest {
         var claim = Map.of("revision", revision++, "action", loot);
         var claimed = ok(call(api, guest, "POST", path + "/explore", claim, lootKey));
         assertEquals(claimed.body(), ok(call(api, guest, "POST", path + "/explore", claim, lootKey)).body());
-        String inventoryId = "account:" + host.id() + ":" + gear;
+        String inventoryId = lunadust.runtime.FallenGear.inventoryId(Long.parseLong(host.id()), gear);
         List<String> carried = read(ok(call(api, guest, "GET", path, null, key())), "$.view.expedition.pack[*].id");
         assertEquals(1L, carried.stream().filter(inventoryId::equals).count());
         assertEquals(409, call(api, guest, "POST", path + "/explore", Map.of("revision", revision, "action", loot), key()).statusCode());
