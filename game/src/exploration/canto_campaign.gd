@@ -145,9 +145,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if story_busy or is_instance_valid(pause_menu) or _quest_board_visible():
 		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed and _at_quest_board():
-		var at := map.anchor_position("quest_board")
+		var at := _nearby_quest_board()
 		var clicked: Vector2 = get_global_transform_with_canvas().affine_inverse() * event.position
-		if Rect2(at + Vector2(-24, -77), Vector2(48, 56)).has_point(clicked):
+		if Rect2(at + Vector2(-47, -110), Vector2(94, 91)).has_point(clicked):
 			get_viewport().set_input_as_handled()
 			_open_quest_board()
 			return
@@ -203,7 +203,22 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func _at_quest_board() -> bool:
-	return is_instance_valid(map) and avatar.position.distance_to(map.anchor_position("quest_board")) <= INTERACT_RANGE
+	return _nearby_quest_board() != Vector2.INF
+
+
+func _nearby_quest_board() -> Vector2:
+	if not is_instance_valid(map):
+		return Vector2.INF
+	var nearest := Vector2.INF
+	var best := INTERACT_RANGE
+	for name: String in map.data["anchors"]:
+		if name.begins_with("quest_board"):
+			var at := map.anchor_position(name)
+			var distance := avatar.position.distance_to(at)
+			if distance <= best:
+				nearest = at
+				best = distance
+	return nearest
 
 
 func _quest_board_visible() -> bool:
@@ -721,5 +736,6 @@ func _pose_avatar(still: bool) -> void:
 	if still:
 		avatar.set_frame_and_progress(0, 0.0)
 		avatar.pause()
+	var actor_size: Array = map.data.get("actor_size", [0, 0])
 	CharacterArt.place_sprite(avatar, avatar.sprite_frames.get_frame_texture(clip, avatar.frame),
-		CharacterArt.map_extent(), 0.0)
+		CharacterArt.map_extent(), 0.0, Vector2(actor_size[0], actor_size[1]))

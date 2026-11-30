@@ -18,7 +18,7 @@ generated: 2026-11-30
 
 ## B. Purpose and expected outcome
 
-Players walk up to the physical Guild Hall board and browse five types of papers in Godot.
+Players walk up to any of the five physical boards in the Guild Hall and browse five types of papers in Godot.
 
 ## C. Minimum project context
 
@@ -34,7 +34,9 @@ The fixture presents 18 example posts over three slides in English and Vietnames
 
 ## F. Architecture and contracts
 
-- The board uses the available space on the north wall, to the right of the hearth. The interaction uses the existing 34-pixel proximity range.
+- The revised Hall uses the supplied 2968 × 584 pixel artwork at 1:1 scale. The south entrance and hearth share the center aisle, with walkable routes around the furniture.
+- The five wall boards all open the same feed within 34 world pixels using the prompt, E or a click. The first board east of the hearth is the closest board from the south entrance.
+- The visible Awakened sprite occupies 28 × 47 world pixels in the Hall, measured from its opaque bounds and aligned at the feet.
 - The filter defaults to All and a slide contains six papers. The hosted order is pinned, then urgent, then newest, with ID as the stable tiebreaker.
 - Returning from a detail restores focus and the current slide. A new revision shows a manual refresh action. Choosing it opens a fresh snapshot on the first slide.
 - The expedition view shows known hazards and reports insufficient data for survival odds. A roster-specific estimate needs validated data from the authority.
@@ -46,7 +48,7 @@ Open the board from the Z5 campaign map or enter the Hall from online Town. A pr
 
 ## H. Files and expected changes
 
-- Hall entry and placement in `canto_campaign.gd`, `shared_sanctuary.gd` and the Z5 map.
+- Hall entry and placement in `canto_campaign.gd`, `shared_sanctuary.gd` and the Z5 map. The map defines the supplied hall art, furniture collision, entrance and board positions.
 - Quest Board UI, localized labels, fixture provider and targeted Godot interaction test.
 
 ## I. Acceptance criteria and verification
@@ -62,7 +64,7 @@ Open the board from the Z5 campaign map or enter the Hall from online Town. A pr
 
 ## J. Test and validation strategy
 
-Run `quest_board_test.gd` in Godot 4.7.2 and include it in `scripts/ci/validate_local.py`. Exercise the authored map and localization regressions.
+Run `quest_board_test.gd` in Godot 4.7.2 and include it in `scripts/ci/validate_local.py`. Run the map tests for reachability from the central entrance, continuity with Z4, and the hearth story flag. The interaction test checks the player sprite size and opens each of the five board locations.
 
 ## K. Dependencies and parallel work
 

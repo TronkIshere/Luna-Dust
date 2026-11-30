@@ -174,11 +174,13 @@ static func map_extent() -> float:
 	return silhouette_extent(KNIGHT_MAP.get_frame_texture(&"walk_S", 0)) * MAP_SCALE
 
 
-static func place_sprite(sprite: Node2D, texture: Texture2D, extent: float, feet_y: float) -> void:
-	var draw_scale := extent / maxf(1.0, silhouette_extent(texture))
+static func place_sprite(sprite: Node2D, texture: Texture2D, extent: float, feet_y: float,
+		target_size := Vector2.ZERO) -> void:
+	var bounds := silhouette(texture)
+	var draw_scale := extent / maxf(1.0, maxf(bounds.size.x, bounds.size.y))
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	sprite.scale = Vector2.ONE * draw_scale
-	sprite.set("offset", Vector2(0, feet_y / draw_scale - (silhouette(texture).end.y - texture.get_height() * 0.5)))
+	sprite.scale = Vector2.ONE * draw_scale if target_size == Vector2.ZERO else target_size / Vector2(bounds.size).max(Vector2.ONE)
+	sprite.set("offset", Vector2(0, feet_y / sprite.scale.y - (bounds.end.y - texture.get_height() * 0.5)))
 
 
 static func rendered_extent(sprite: AnimatedSprite2D) -> float:

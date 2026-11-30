@@ -23,6 +23,9 @@ func _run() -> void:
 	await _frames()
 	var arrival: Vector2 = world.map.arrival_position("south")
 	var target: Vector2 = world.map.anchor_position("quest_board")
+	var texture: Texture2D = world.avatar.sprite_frames.get_frame_texture(world.avatar.animation, 0)
+	check((Vector2(CharacterArt.silhouette(texture).size) * world.avatar.scale).is_equal_approx(Vector2(28, 47)),
+		"Awakened occupies 28 × 47 world pixels in the Hall")
 	check(world.avatar.position == arrival and not world._at_quest_board(), "south entrance starts outside range")
 	_key(KEY_E)
 	await _frames()
@@ -107,6 +110,12 @@ func _run() -> void:
 	_click_at(screen_board)
 	await _frames()
 	check(board.visible, "clicking the mounted paper board opens it from range")
+	for id: String in ["quest_board_west", "quest_board_center", "quest_board_east", "quest_board_far_east"]:
+		board.close_board()
+		world.avatar.position = world.map.anchor_position(id)
+		_key(KEY_E)
+		await _frames()
+		check(board.visible, "%s opens the same board" % id)
 	Localization.set_language("vi", false)
 	board.open_board()
 	await _frames()
