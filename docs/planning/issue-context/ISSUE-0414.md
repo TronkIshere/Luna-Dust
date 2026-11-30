@@ -130,7 +130,7 @@ Synchronised from the GitHub issue:
 - **Status:** IN REVIEW
 - **Started:** 2026-12-01
 - **Branch:** `codex/p12-market-runtime` based on Forge runtime #411.
-- **PR:** —
+- **PR:** [#415](https://github.com/TronkIshere/Luna-Dust/pull/415)
 - **Last verified commit:** `2c47b27b`
 - **Merged commit:** —
 - **Work completed:** Added the market stall beside the forge and the browse, list, confirm purchase, cancel and receipts flows. The server holds fixed-price whole lots for up to 24 hours and writes the sale and all four ledger entries atomically.
