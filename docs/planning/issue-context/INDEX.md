@@ -2,7 +2,7 @@
 
 > One execution-context document per GitHub issue. GitHub is the source of truth for status and dependencies; the context document holds the technical handoff. Rebuild with `python scripts/planning/issue_context.py index`. Workflow: [ISSUE_CONTEXT_WORKFLOW.md](../execution/ISSUE_CONTEXT_WORKFLOW.md). Session start: [CLAUDE_SESSION_STARTUP.md](../execution/CLAUDE_SESSION_STARTUP.md). Project facts: [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md).
 
-**189 context documents.** "GitHub" is the issue state when the index was built; "Handoff" is §M Status in the context document.
+**190 context documents.** "GitHub" is the issue state when the index was built; "Handoff" is §M Status in the context document.
 
 | # | Key | Title | Phase | Type | Context | GitHub | Handoff |
 |---|---|---|---|---|---|---|---|
@@ -195,3 +195,4 @@
 | [#396](https://github.com/TronkIshere/Luna-Dust/issues/396) | `P10-QB-03` | 10.3 — Register for events and reserve party seats | P10 | implementation | [ISSUE-0396.md](ISSUE-0396.md) | CLOSED | DONE |
 | [#397](https://github.com/TronkIshere/Luna-Dust/issues/397) | `P10-QB-04` | 10.4 — Hand off Quest Board contracts to expeditions | P10 | implementation | [ISSUE-0397.md](ISSUE-0397.md) | CLOSED | DONE |
 | [#405](https://github.com/TronkIshere/Luna-Dust/issues/405) | `P12-MIN-01` | Record the approved 20-mineral catalogue | P12 | content | [ISSUE-0405.md](ISSUE-0405.md) | OPEN | IN REVIEW |
+| [#409](https://github.com/TronkIshere/Luna-Dust/issues/409) | `P12-FORGE-01` | Design Sanctuary forge recipes and item variants | P12 | content | [ISSUE-0409.md](ISSUE-0409.md) | OPEN | IN REVIEW |

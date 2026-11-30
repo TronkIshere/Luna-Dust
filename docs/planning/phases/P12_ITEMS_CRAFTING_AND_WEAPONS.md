@@ -55,3 +55,7 @@ Ví dụ một mạch có **5 Quặng sắt**. Nếu đến lượt An nhận ph
 Danh mục có 20 khoáng vật và 46 cặp khoáng vật–phòng, ứng với 26 phòng trong dữ liệu P11. Giếng Hài Cốt và Moonwatch Temple có 12 cặp mỗi nơi. Hang Triều Xoáy và Khe Nứt Tidewarden có 11 cặp mỗi nơi. Mỗi mã phòng trong bảng có mặt trong dữ liệu bản đồ và bản dịch tiếng Việt ở bản P11 `6c8bb24`. [Dữ liệu bản đồ P11](https://github.com/TronkIshere/Luna-Dust/tree/6c8bb246eaf0450f823ecedd8e83ffbea1f358c6/game/assets/maps)
 
 Khi tích hợp, #406 sẽ kiểm tra vị trí đặt mạch thực tế và đường về qua mọi độ khó. Định lượng mạch và chi phí công thức được cân trong quá trình làm lò rèn.
+
+## P12.2 — Lò rèn và công thức
+
+[Bản thiết kế lò rèn Hội Quán](P12_2_SANCTUARY_FORGE.md) ghi đủ 48 công thức dùng 20 khoáng vật. Đợt 1 gồm 32 công thức theo milestone, 16 công thức còn lại dành cho đợt mở rộng.
