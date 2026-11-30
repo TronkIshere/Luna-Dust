@@ -15,7 +15,7 @@ generated: 2026-11-30
 | Issue | [#409](https://github.com/TronkIshere/Luna-Dust/issues/409) |
 | Title | [P12-FORGE-01] Design Sanctuary forge recipes and item variants |
 | Key | `P12-FORGE-01` |
-| Phase | P12 — Items, Crafting and Weapons ([plan](../phases/P12_2_SANCTUARY_FORGE.md)) |
+| Phase | P12 — ? ([plan](../phases/)) |
 | Workstream | P12.2 Forge and item variants |
 | Type | content |
 | Estimate | — (provisional until OQ-32) |
@@ -24,26 +24,23 @@ generated: 2026-11-30
 
 ## B. Purpose and expected outcome
 
-- **Why it exists:** The project owner requested a concrete design for the Sanctuary forge using the approved P12.1 catalogue of 20 minerals.
-- **Expected result:** Specify a 32-recipe first implementation for the milestone and a further 16 recipes for review. Record the ingredient quantities, outputs, Gold fees, unlocks and equipment trade-offs.
-- **Contribution to the phase:** Specifies the forge before runtime implementation.
+- **Why it exists:** The owner supplied a revised 65-recipe forge design for implementation.
+- **Expected result:** Apply the owner's revised Sanctuary forge design on devnet. The revised catalogue contains 65 recipes and 21 minerals, with the first 52 recipes belonging to P12. Include Moondew Stone, gear maintenance and trade eligibility. Keep the accepted 20×15 px dungeon deposit size.
+- **Contribution to the phase:** Converts extracted minerals into useful items through the Guild Hall forge.
 
 **Included**
 
-- Recipe trees drawing from the 20 P12.1 minerals, including their route and difficulty gates.
-- Flow at the Forge, unlocks, materials storage and testable balance targets.
-- A first-batch design for the active Canto I classes, including Priestess.
+- (see issue)
 
 **Excluded**
 
-- Implementing runtime crafting or changing current rewards.
-- Approving trade eligibility, salvage returns, wallet features or final combat attributes.
+- (see issue)
 
 ## C. Minimum project context
 
 Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for the stable cross-project facts. Only what this issue needs:
 
-- **Phase P12:** [Forge design and catalogue](../phases/P12_2_SANCTUARY_FORGE.md).
+- **Phase P12:** [Revised forge design](../phases/P12_2_SANCTUARY_FORGE.md).
 - Workflow, branches, PR and merge rules: [GITHUB_WORKFLOW.md](../execution/GITHUB_WORKFLOW.md). Merge safety is process-enforced (no branch protection on this plan).
 - No invented people: owners are roles until #1 (OQ-32) records the team.
 
@@ -85,7 +82,7 @@ Snapshot at generation (2026-11-30); **re-verify** with `git ls-files` and the p
 Expectations, not permission: follow the actual repository structure if it has evolved, and record deviations in §M.
 
 - **Inspect:** this document; the prerequisite context documents in §D; the documents in §C.
-- **Create / deliver:** P12.2 Sanctuary forge design and recipe catalogue.
+- **Create / deliver:** —
 - **Modify (documentation):** none required beyond §M of this document.
 - **Always update:** §M of this document (`docs/planning/issue-context/ISSUE-0409.md`).
 - **Must not modify:** `docs/archive/**` (non-authoritative history); other issues' context documents, except appending an "Upstream change notice" to a downstream §M (ISSUE_CONTEXT_WORKFLOW.md); decision status in ARCHITECTURE_DECISIONS_TO_RESOLVE.md / OPEN_QUESTIONS_AND_DECISIONS.md; shared contract areas (`contracts/`, `content/schemas/`, migrations, `BlockchainPort`, world-state/event schemas) without a change note approved by their owner.
@@ -96,10 +93,12 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 | # | Acceptance criterion (verbatim) | Verification method | Expected evidence | Pass condition |
 |---|---|---|---|---|
-| 1 | Publish 48 concrete recipes, identify the 32 milestone recipes, and show use of all 20 minerals in that first batch. | Reviewer verification | Evidence link in the issue (PR, run, document or comment) | The reviewer confirms the criterion holds exactly as worded |
-| 2 | Give each recipe an ingredient list with quantities, output and yield, unlock, Gold fee and gameplay purpose. | Linked artifact inspection | The linked artifact (diff, commit, output, report) referenced in the issue | The link exists and the artifact itself shows the claim |
-| 3 | Verify the core recipe tree has no dependency on the 16 expansion recipes and no cycles or orphan intermediates. | Reviewer verification | Evidence link in the issue (PR, run, document or comment) | The reviewer confirms the criterion holds exactly as worded |
-| 4 | Demonstrate the cost of one basic and one Rare item at current expedition yields and record issues for design review. | Deliberate failure demonstration | CI or local run link showing the failure, then the passing run after revert | The failure occurs for the stated reason and disappears after the revert |
+| 1 | Verify 65 recipes, 52 in wave one covering 21 minerals, no circular or future-wave intermediate prerequisite, and all five classes covered. | Reviewer verification | Evidence link in the issue (PR, run, document or comment) | The reviewer confirms the criterion holds exactly as worded |
+| 2 | Craft up to 10 batches per confirmation. Verify account gates, Gold and material debits, the correct output, and duplicate and interrupted requests. | Linked artifact inspection | The linked artifact (diff, commit, output, report) referenced in the issue | The link exists and the artifact itself shows the claim |
+| 3 | Verify Moondew Stone at light 49 and 50, all four routes, co-op allocation, expiry after the third subsequent run, refining and field use. | Reviewer verification | Evidence link in the issue (PR, run, document or comment) | The reviewer confirms the criterion holds exactly as worded |
+| 4 | Test the wear and repair cycle for Common, Uncommon and Rare gear and the design's recurring mineral uses. | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 5 | Show casualty targets 15%, 40%, 65% and 80% for Easy, Medium, Hard and Hell. Measure full extraction independently. | Measurement against the stated threshold | Measurement output or report table with raw numbers and the method | Measured value meets the threshold exactly as worded |
+| 6 | Demonstrate wallet-free crafting and reconcile eligible devnet trade at the P12.3 checkpoint. | Deliberate failure demonstration | CI or local run link showing the failure, then the passing run after revert | The failure occurs for the stated reason and disappears after the revert |
 
 ## J. Test and validation strategy
 
@@ -126,23 +125,23 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN REVIEW
+- **Status:** IN PROGRESS
 - **Started:** 2026-11-30
-- **Branch:** `codex/409-p12-forge-01` on catalogue PR #407
-- **PR:** —
-- **Last verified commit:** —
+- **Branch:** `codex/409-p12-forge-01` for design and `codex/p12-forge-runtime` for implementation.
+- **PR:** [#410 design](https://github.com/TronkIshere/Luna-Dust/pull/410) and [#411 implementation](https://github.com/TronkIshere/Luna-Dust/pull/411).
+- **Last verified implementation commit:** `660ffd4`.
 - **Merged commit:** —
-- **Work completed:** Designed 48 recipes, covering the 32 core recipes and the 16 expansion recipes. Documented Gold fees, unlocks, outcomes, trade-offs, forging flow and playtest questions.
-- **Files changed:** —
-- **Tests run and results:** Verified recipe counts, all 20 minerals in the core, ingredient references, unlock inheritance, no cycles and no unused intermediates. Recomputed the two cost examples from raw ingredients.
-- **AC status:** The design and static checks are ready for owner review. Gameplay balance measurements are pending implementation.
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** Prices and effects are provisional until the design is approved and playtested. The draft contains documentation only.
-- **Blockers:** none
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Review the open design questions and decide the first implementation batch.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; no prerequisite contexts; the documents in §C
+- **Work completed:** Replaced the 48-recipe draft with the owner's 65-recipe revision. Added 21st mineral, all recipe previews, 12 executable recipes, authenticated Gold and storage transactions, Moondew expiry, and the four dungeon casualty targets.
+- **Files changed:** The forge design and catalogue, Guild Hall and preparation screens, authority, recipe and settlement projections, and risk report.
+- **Tests run and results:** Recipe counts and dependencies, 21 early minerals, 28 maintenance profiles, full raw-chain fees, Java rules, PostgreSQL Forge API, Godot Hall maps, preparation, Forge, Quest Board, i18n and exploration.
+- **AC status:** First playable slice validated. Gear and field mechanics, wear, devnet trading, and gameplay calibration remain open.
+- **Final interfaces and contracts:** Authenticated GET/POST `/sanctuary/forge` and optional death-risk and mineral-expiry projection fields.
+- **Known limitations / remaining work:** Crafting currently covers unlocked Basic and Smith material/component recipes. Campaign casualty targets and completion rates need measured playtests.
+- **Blockers:** Integration PRs #404 and #408 are upstream of the gameplay slice. New combat gear still needs numerical effect decisions.
+- **Decisions made during execution:** Common Dustreader lens overhaul uses only the Basic Copper patch kit, consistent with the starter maintenance rule. Casualty risk is measured per completed expedition rather than per character.
+- **Downstream implications:** P12.3 market requires provenance, eligibility, fee and burn accounting. Run P12.4 playtests separately by dungeon, tier and group size.
+- **Next exact action:** Connect crafted items and maintenance to character loadouts and expedition events, starting with Common equipment and Moondew field use.
+- **Recommended next-session reading list:** PROJECT_CONTEXT.md, this document and the forge design.
 
 ### Upstream change notices
 
