@@ -37,6 +37,14 @@ Danh sách vật tư bán gồm Nguyệt Lộ tinh, Bộ vá hợp kim, Bộ tô
 
 **Ngưỡng theo ngày.** Lấy ngày UTC của biên nhận rút hợp lệ phía máy chủ. Đếm theo tài khoản từ chuyến 1 đến 3 áp 100% lượng khoáng đủ tầng, chuyến 4 đến 6 áp 50%, làm tròn xuống theo từng loại trong chuyến, từ chuyến 7 áp 0%. Phần vượt ngưỡng thuộc kho dùng cá nhân. Devnet chỉ ghi lượng lẽ ra bị khóa. Mua lại hoặc chuyển qua chế tạo giữ dấu vết lô và mốc khóa ban đầu.
 
+### Bản tích hợp P12.3b
+
+Mỗi phần thưởng co-op liên kết với mạch, biên nhận rút và số lượng của đúng người nhận. Một mẻ rèn ghi các lô đầu vào cùng số lượng sử dụng. Lệnh chợ giữ các phần của lô gốc. Mua, bán lại hoặc hủy sử dụng cùng mã lô. Nút **Nguồn** trong chợ mở chuỗi nguyên liệu và các lệnh đã khớp. Hàng tồn trước khi ghi nguồn gốc vẫn dùng được trong game và được giữ làm kho cá nhân khi chưa có hồ sơ từng lô. [Triển khai P12.3b #416](https://github.com/TronkIshere/Luna-Dust/issues/416)
+
+Môi trường thử mặc định dùng `LUNA_MARKET_MINERAL_LOCK_SECONDS=3600` và `LUNA_MARKET_ENFORCE_DAILY_LIMIT=false`. Cấu hình thử chế độ cưỡng chế dùng 86400 giây và bật ngưỡng. Cấu hình áp dụng cho lô mới và dấu vết của lô theo hàng khi chuyển chủ. Lệnh đóng mua đúng hạn. Hàng hết hạn của người đang đi dungeon được trả khi họ về, sau khi chốt kho vật tư của chuyến.
+
+Báo cáo quản trị `GET /admin/market/v1/daily?day=YYYY-MM-DD` tách lượng khoáng, lượng lẽ ra bị khóa theo ngưỡng, lượng khóa thật và lượng mua bán. Báo cáo dùng ngày UTC và quyền quản trị của máy chủ.
+
 ## Giá, phí và quyền sở hữu
 
 - Phí người bán **5%** của giá cả lô. Một nửa vào quỹ phí và một nửa chuyển vào tài khoản đốt bất khả chi trong sổ Luna Dust. Giá và phí được lưu ở lúc đăng để người bán biết chính xác số thực nhận. Bên mua xác nhận số LD phải trả.
