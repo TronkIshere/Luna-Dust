@@ -184,7 +184,8 @@ static func place_sprite(sprite: Node2D, texture: Texture2D, extent: float, feet
 
 
 static func rendered_extent(sprite: AnimatedSprite2D) -> float:
-	return silhouette_extent(sprite.sprite_frames.get_frame_texture(&"idle", 0)) * sprite.scale.x
+	var clip := CantoBossArt.idle(1) if sprite.has_meta(&"boss_type") else &"idle"
+	return silhouette_extent(sprite.sprite_frames.get_frame_texture(clip, 0)) * sprite.scale.x
 
 
 static func _uses_six_keys(sprite: AnimatedSprite2D) -> bool:

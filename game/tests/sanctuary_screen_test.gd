@@ -33,12 +33,12 @@ func _run() -> void:
 	var commands: Array[Dictionary] = []
 	screen.embark_requested.connect(func(action: Dictionary) -> void: commands.append(action))
 	screen.embark.pressed.emit()
-	good = commands.is_empty() and screen.notice.atr(screen.notice.text).contains("at least one") and good
+	good = commands.is_empty() and screen.notice.atr(screen.notice.text) == screen.notice.atr("ui.sanctuary.choose_character") and good
 	for index in range(4):
 		var menu := screen.ranks.get_child(index).get_child(1) as OptionButton
 		menu.select(1)
 	screen.embark.pressed.emit()
-	good = commands.is_empty() and screen.notice.atr(screen.notice.text).contains("one rank") and good
+	good = commands.is_empty() and screen.notice.atr(screen.notice.text) == screen.notice.atr("ui.sanctuary.one_rank_each") and good
 	for index in range(4):
 		var menu := screen.ranks.get_child(index).get_child(1) as OptionButton
 		menu.select(index + 1)

@@ -1,9 +1,11 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://src/ui/exploration_hud.gd" id="1"]
 [ext_resource type="Theme" path="res://assets/ui/ui_kit_theme.tres" id="2"]
 [ext_resource type="Script" path="res://src/ui/exploration_minimap.gd" id="3"]
 [ext_resource type="Texture2D" path="res://assets/art/phase65/controls/panel.png" id="4_panel"]
+
+[ext_resource type="Script" path="res://src/ui/expedition_chart.gd" id="5_chart"]
 
 [sub_resource type="StyleBoxTexture" id="panel"]
 content_margin_left = 8.0
@@ -35,6 +37,36 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 0
 mouse_filter = 2
+
+[node name="DetailsBackdrop" type="PanelContainer" parent="Expedition"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 19.0
+offset_top = 18.0
+offset_right = 597.0
+offset_bottom = 325.0
+theme_override_styles/panel = SubResource("panel")
+
+[node name="DetailTabs" type="HBoxContainer" parent="Expedition"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 34.0
+offset_top = 34.0
+offset_right = 493.0
+offset_bottom = 63.0
+theme_override_constants/separation = 8
+
+[node name="DetailsClose" type="Button" parent="Expedition"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 504.0
+offset_top = 34.0
+offset_right = 582.0
+offset_bottom = 63.0
+text = "ui.explore.details_close"
 
 [node name="Heading" type="PanelContainer" parent="Expedition"]
 layout_mode = 0
@@ -78,7 +110,6 @@ layout_mode = 2
 [node name="Meal" type="Label" parent="Expedition/Supplies/Rows"]
 unique_name_in_owner = true
 layout_mode = 2
-autowrap_mode = 3
 
 [node name="Equipment" type="PanelContainer" parent="Expedition"]
 unique_name_in_owner = true
@@ -141,6 +172,12 @@ layout_mode = 2
 mouse_filter = 1
 tooltip_text = "ui.explore.map_legend"
 script = ExtResource("3")
+
+[node name="OpenChart" type="Button" parent="Expedition/PackAndInspect/Sidebar/Details"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "ui.explore.chart_open"
 
 [node name="PackSummary" type="Label" parent="Expedition/PackAndInspect/Sidebar/Details"]
 unique_name_in_owner = true
@@ -263,3 +300,54 @@ layout_mode = 2
 theme_override_constants/h_separation = 4
 theme_override_constants/v_separation = 3
 columns = 4
+
+
+[node name="WalkKeys" type="Label" parent="Expedition/Footer/Rows"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.77, 0.76, 0.70, 1)
+text = "ui.explore.walk_keys"
+
+[node name="Chart" type="PanelContainer" parent="Expedition"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 78.0
+offset_top = 18.0
+offset_right = 553.0
+theme_override_styles/panel = SubResource("panel")
+
+[node name="Rows" type="VBoxContainer" parent="Expedition/Chart"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="Title" type="Label" parent="Expedition/Chart/Rows"]
+layout_mode = 2
+theme_type_variation = &"HeadingLabel"
+text = "ui.explore.chart_title"
+
+[node name="ChartPaper" type="Control" parent="Expedition/Chart/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(459, 220)
+mouse_filter = 1
+script = ExtResource("5_chart")
+
+[node name="ChartHint" type="Label" parent="Expedition/Chart/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Buttons" type="HBoxContainer" parent="Expedition/Chart/Rows"]
+layout_mode = 2
+alignment = 2
+
+[node name="ChartRecord" type="Button" parent="Expedition/Chart/Rows/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "ui.explore.chart_record"
+
+[node name="ChartClose" type="Button" parent="Expedition/Chart/Rows/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "ui.explore.chart_close"

@@ -106,7 +106,7 @@ def main():
     import validate_online_loop as loop
 
     override = output / "coop-compose.yml"
-    override.write_text('services:\n  service:\n    environment:\n      LUNA_COOP_FIXTURE_SEED: "417"\n', encoding="utf-8")
+    override.write_text('services:\n  service:\n    environment:\n      LUNA_COOP_FIXTURE_SEED: "417"\n      LUNA_COOP_FIXTURE_LAYOUT_VERSION: "4"\n', encoding="utf-8")
     loop.COMPOSE.extend(["-f", str(override)])
     try:
         subprocess.run(loop.COMPOSE + ["up", "-d"], check=True)

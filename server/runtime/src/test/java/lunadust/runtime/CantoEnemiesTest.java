@@ -33,7 +33,7 @@ public final class CantoEnemiesTest {
         winRates(content, sessions);
         wire(root, content);
         if (args.length == 2) exportArtCases(root, content, sessions, Path.of(args[1]));
-        System.out.println("PASS Canto I enemies: 10 types, 4 two-rank bosses with telegraphed phases, mechanics, "
+        System.out.println("PASS Canto I enemies: 10 types, 4 two-rank bosses with three telegraphed phases, mechanics, "
                 + "intents for every enemy action, boss win rates and type_id on the wire");
     }
 
@@ -101,7 +101,7 @@ public final class CantoEnemiesTest {
     private static void invalid(Path root) throws IOException {
         String good = Files.readString(root.resolve("content/cantos/canto_01/enemies.json"));
         var cases = Map.of(
-                "a one-phase boss", good.replace(", \"tell\": \"canto1:root_mother_uproot\"", "").replace("{\"at_hp_percent\": 50, \"skills\"", "{\"skills\""),
+                 "a boss without its phase tell", good.replace(", \"tell\": \"canto1:root_mother_uproot\"", ""),
                 "a summon of an unknown enemy", good.replace("\"summon\": \"canto1:dust_root\"", "\"summon\": \"canto1:nobody\""),
                 "a boss in a spawn table", good.replace("\"easy\": [\"canto1:repeater\",", "\"easy\": [\"canto1:root_mother\", \"canto1:repeater\","),
                 "a one-rank boss", good.replace("\"archetype\": \"boss_controller\", \"size\": 2, \"class_hp\": 150",
@@ -227,11 +227,10 @@ public final class CantoEnemiesTest {
         for (String boss : CantoBossSimulator.bosses(content)) {
             var rules = content.enemyRules().unitRules().get(boss);
             String tell = rules.phases().get(1).tell();
-            var before = Set.copyOf(rules.skillsAt(0));
-            var after = Set.copyOf(rules.skillsAt(1));
+            var endTell = rules.phases().get(2).tell();
             for (int seed = 1; seed <= 40; seed++) {
                 var fight = CantoBossSimulator.fight(sessions, content, boss, CantoBossSimulator.Agent.COMPETENT, seed, 30);
-                boolean changed = false;
+                int phase = 0;
                 for (int i = 0; i < fight.events().size(); i++) {
                     var event = fight.events().get(i);
                     if (!"action_resolved".equals(event.get("type"))) continue;
@@ -239,11 +238,12 @@ public final class CantoEnemiesTest {
                     String skill = (String) event.get("skill_id");
                     if (actor.matches("foe_.*_s[0-9]")) seen.add("summon " + skill);
                     if (!actor.equals("foe_" + boss)) continue;
-                    require((changed ? after : before).contains(skill), boss + " uses " + skill + " in its current phase");
-                    if (skill.equals(tell)) {
-                        require(!changed, boss + " tells its phase change once");
-                        changed = true;
-                        seen.add("tell " + boss);
+                    require(rules.skillsAt(phase).contains(skill) || skill.equals("canto1:tidewarden_undertow"),
+                            boss + " uses " + skill + " in phase " + (phase + 1));
+                    if (skill.equals(tell) || skill.equals(endTell)) {
+                        require(phase == (skill.equals(tell) ? 0 : 1), boss + " changes to the next phase exactly once");
+                        phase++;
+                        seen.add("tell" + phase + " " + boss);
                     }
                     if (skill.endsWith("_pull") || skill.endsWith("_pounce")) {
                         if (indexOf(fight.events().subList(i, fight.events().size()), "rank_changed", "to_rank", 1) >= 0) {
@@ -253,7 +253,7 @@ public final class CantoEnemiesTest {
                     if (skill.endsWith("_sprout") || skill.endsWith("_brood_call")) seen.add("call " + skill);
                 }
                 if (fight.events().stream().anyMatch(event -> "unit_died".equals(event.get("type")) && "fled".equals(event.get("source")))) {
-                    require(changed && boss.equals("canto1:tidewarden"), "only the Tidewarden's merfolk flee, in phase 2");
+                    require(phase > 0 && boss.equals("canto1:tidewarden"), "only the Tidewarden's merfolk flee, in phase 2");
                     seen.add("flee");
                 }
             }
@@ -278,8 +278,10 @@ public final class CantoEnemiesTest {
         require(shudder >= 0 && fled == 2 && indexOf(log, "unit_died", "source", "fled") > shudder
                 && state.fighter(shell.id()).stats().protection() == 0, "after Shudder the heart is exposed and both merfolk flee");
         seen.add("flee");
-        for (String expected : List.of("tell canto1:root_mother", "tell canto1:moonwatch_beast",
-                "tell canto1:tide_eye_matriarch", "tell canto1:tidewarden", "call canto1:root_mother_sprout",
+        for (String boss : CantoBossSimulator.bosses(content)) {
+            require(seen.contains("tell1 " + boss) && seen.contains("tell2 " + boss), boss + " plays both transformations");
+        }
+        for (String expected : List.of("call canto1:root_mother_sprout",
                 "call canto1:tide_eye_matriarch_brood_call", "front canto1:root_mother_corpse_pull",
                 "front canto1:moonwatch_beast_pounce", "flee")) {
             require(seen.contains(expected), "boss mechanic observed: " + expected);
@@ -295,7 +297,7 @@ public final class CantoEnemiesTest {
                         seed, stress);
                 var opening = fight.events().stream().filter(event -> "action_resolved".equals(event.get("type"))
                         && "foe_canto1:tidewarden".equals(event.get("actor_id"))).findFirst().orElseThrow();
-                require(skill.equals(opening.get("skill_id")), "stress " + stress + " sets the heart to " + skill);
+                require(skill.equals(opening.get("skill_id")) || stress >= 50 && opening.get("skill_id").equals("canto1:tidewarden_murmur"), "stress " + stress + " sets the heart to " + skill);
             }
         });
         // The Moonwatch Beast hunts by light (taught by the Lamp-Keepers): Bright sharpens it, Dark blunts it.

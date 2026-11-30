@@ -1,6 +1,7 @@
 extends SceneTree
 
 const ROOM := preload("res://scenes/exploration_room.tscn")
+const HUD := preload("res://scenes/ui/exploration_hud.tscn")
 const VIEW_GATE := {"type": "exploration", "room_id": "gate", "exits": ["east"]}
 const VIEW_HALL := {"type": "exploration", "room_id": "hall", "exits": ["west", "east"]}
 const VIEW_CRYPT := {"type": "exploration", "room_id": "crypt", "exits": ["west"]}
@@ -69,6 +70,7 @@ func _run() -> void:
 		if flag.begins_with("--capture="):
 			await capture(room, flag.trim_prefix("--capture="))
 	check_tidecave_layouts(room)
+	check_ossuary(room)
 	print("Godot exploration rooms: ", "PASS" if failures == 0 else "FAIL")
 	quit(0 if failures == 0 else 1)
 
@@ -137,6 +139,202 @@ func check_tidecave_layouts(room: ExplorationRoom) -> void:
 			check(reached.has(Vector2i(cell[0], cell[1])), "%s reaches its %s socket" % [template, exit])
 		check(room.tiles.get_used_cells().size() == 198 and room.tiles.tile_set == room._tide_tiles,
 			"%s paints all cells using the existing Tidecaves tile kit" % template)
+
+
+func check_ossuary(room: ExplorationRoom) -> void:
+	var layouts: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ExplorationRoom.OSSUARY_LAYOUT_PATH))
+	check(layouts.size() == 26 and layouts.has("canto1:ossuary.gallery"),
+		"Ossuary loads the original rooms, flooded foyer, and Sunken Gallery")
+	var temple: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ExplorationRoom.MOONWATCH_LAYOUT_PATH))
+	check(temple.size() == 24 and temple.has("canto1:moonwatch.r2"), "Moonwatch loads 23 authored rooms and its optional gallery")
+	layouts.merge(temple)
+	var riptide: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ExplorationRoom.RIPTIDE_LAYOUT_PATH))
+	check(riptide.size() == 24 and riptide.has("canto1:riptide.b1"), "Riptide loads both tides, the Matriarch pool and its optional gallery")
+	layouts.merge(riptide)
+	var grotto: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ExplorationRoom.WARDEN_LAYOUT_PATH))
+	check(grotto.size() == 25 and grotto.has("canto1:warden_grotto.h_return"), "Tidewarden loads the moorings, escape passage and optional gallery")
+	layouts.merge(grotto)
+	for template: String in layouts:
+		var plan: Dictionary = layouts[template]
+		var result := room._projected_layout(template, plan["doors"].keys())
+		room._show_room_art(template, plan["doors"].keys())
+		room._rows = result["rows"]
+		room._dress_ossuary(result, "treasure")
+		check(room._ossuary_props.get_child_count() == plan["props"].size(), "%s loads all its props" % template)
+		var todo: Array[Vector2i] = [Vector2i(int(result["spawn"][0]), int(result["spawn"][1]))]
+		var visited := {}
+		while not todo.is_empty():
+			var cell: Vector2i = todo.pop_back()
+			if visited.has(cell) or cell.y < 0 or cell.y >= result["rows"].size():
+				continue
+			var row: String = result["rows"][cell.y]
+			var at := room._tile_center([cell.x, cell.y])
+			if cell.x < 0 or cell.x >= row.length() or not room._can_walk(at):
+				continue
+			visited[cell] = true
+			for step: Vector2i in ExplorationRoom.INWARD.values():
+				if room._can_walk(at + Vector2(step) * 8.0):
+					todo.append(cell + step)
+		var sites: Array = result["doors"].values() + plan["stations"] + plan.get("relays", []) + plan.get("resonators", [])
+		if plan.has("foe"):
+			sites.append(plan["foe"])
+		check(sites.all(func(site: Array) -> bool: return visited.has(Vector2i(int(site[0]), int(site[1])))),
+			"%s has a safe path to its stations and doors" % template)
+
+	var hud := HUD.instantiate() as ExplorationHud
+	root.add_child(hud)
+	room.station_proximity_changed.connect(hud.set_station_proximity)
+	var requested: Array[Dictionary] = []
+	hud.action_requested.connect(func(command: Dictionary) -> void: requested.append(command))
+	var view := {"type": "exploration", "room_id": "a1", "exits": [], "light": 90, "expedition": {
+		"room_template": "canto1:ossuary.a1", "light_band": "bright", "feature": "none", "actions": ["interact"],
+		"pack": [], "party": [{"id": "knight_1", "hp": 25, "max_hp": 30, "stress": 0}],
+		"hunger": {"rooms_until_meal": 6, "rations_required": 1},
+		"map": [{"room_id": "a1", "x": 0, "y": 0, "visited": true}, {"room_id": "a2", "x": 0, "y": 1, "visited": false}],
+		"ossuary_station": {"step": 1, "started": false, "remaining_ms": 60000}}}
+	var moorings := view.duplicate(true)
+	moorings["room_id"] = "h0"
+	moorings["exits"] = ["north", "east"]
+	moorings["expedition"]["room_template"] = "canto1:warden_grotto.h0"
+	moorings["expedition"]["map"] = [{"room_id": "h0", "x": 3, "y": 0, "visited": true}]
+	moorings["expedition"]["actions"] = ["move"]
+	moorings["expedition"].erase("ossuary_station")
+	moorings["expedition"]["tidewarden_anchors"] = 1
+	check(room.present(moorings) == OK and hud.present(moorings) == OK \
+		and hud.get_node("%Prompt").text == tr("ui.explore.tidewarden_anchors") % 1,
+		"Tidewarden hub shows the shared mooring count")
+	moorings["expedition"]["tidewarden_anchors"] = 4
+	check(room.present(moorings) == ERR_INVALID_DATA, "Tidewarden never displays more than three moorings")
+	var procedural := view.duplicate(true)
+	procedural["exits"] = ["east"]
+	procedural["expedition"]["room_plan"] = {
+		"rows": ["#############", "#############", "###.....#####", "#.....#.....#", "#...........#",
+			"####.....####", "#############", "#############", "#############"],
+		"doors": {"east": [11, 4]}, "spawn": [2, 4], "foe": [10, 4],
+		"stations": [[3, 4], [5, 4], [9, 4]], "relays": [[4, 4], [7, 4], [8, 4]],
+		"resonators": [[5, 4], [7, 4], [9, 4]], "current": [[7, 5]],
+	}
+	check(room.present(procedural) == OK and hud.present(procedural) == OK,
+		"The client displays the authoritative procedural floor")
+	check(not room._can_walk(room._tile_center([6, 3])) and room._can_walk(room._tile_center([6, 4])),
+		"Procedural walls and open lanes affect gameplay collision")
+	procedural["expedition"]["room_plan"]["doors"]["east"] = [12, 4]
+	check(room.present(procedural) == ERR_INVALID_DATA, "An exit on a procedural wall is rejected")
+	check(room.present(view) == OK and hud.present(view) == OK, "Ossuary view projects to both map and HUD")
+	check(room._leader_marker.visible and room._leader_marker.position.y < -35,
+		"An inverted triangle follows the leader above the sprite")
+	check(not hud.get_node("Expedition/Heading").visible and not hud.get_node("Expedition/PackAndInspect").visible
+		and not hud.get_node("%Minimap").visible, "Travel HUD hides party, equipment, pack and automatic map")
+	check(hud.handle_walk_input(press(KEY_TAB)) and hud.details_open()
+		and hud.get_node("Expedition/Heading").visible and not hud.get_node("%Minimap").visible,
+		"Tab opens the company page without revealing an automatic map")
+	hud._set_detail_tab("pack")
+	check(hud.get_node("Expedition/PackAndInspect").visible and not hud.get_node("Expedition/Heading").visible,
+		"Pack details do not overlap the company page")
+	hud._set_detail_tab("expedition")
+	check(hud.get_node("%Supplies").visible and hud.get_node("Expedition/Footer/Rows/Controls").visible
+		and not hud.get_node("Expedition/PackAndInspect").visible, "Supplies and controls open on their own page")
+	Localization.set_language("vi", false)
+	check(hud.get_node("%Member").get_item_text(0) == "Knight"
+		and RankedArena.short_name("12:barber_surgeon_3") == "Barber-Surgeon"
+		and Localization.display("canto1:priestess") == "Priestess", "Classes stay in English without instance numbers")
+	check(hud.handle_walk_input(press(KEY_M)) and hud.get_node("Expedition/Chart").visible
+		and hud._chart_rooms.is_empty(), "M unfolds a blank paper map")
+	check(hud.handle_walk_input(press(KEY_G)) and hud._chart_rooms.has("a1") and not hud._chart_rooms.has("a2"),
+		"G records only the occupied room")
+	check(hud.handle_walk_input(press(KEY_M)) and not hud.has_overlay(), "M folds the map")
+	var second: Dictionary = view.duplicate(true)
+	second["room_id"] = "a2"
+	second["expedition"]["room_template"] = "canto1:ossuary.a2"
+	second["expedition"]["map"][1]["visited"] = true
+	check(hud.present(second) == OK and hud.handle_walk_input(press(KEY_M))
+		and hud._chart_rooms.size() == 1, "Walking into a new room leaves the paper unchanged")
+	check(hud.handle_walk_input(press(KEY_G)) and hud._chart_passages.size() == 1 and hud._chart_rooms.has("a2"),
+		"Recording an arrived-at room inks the passage from the previous recorded room")
+	hud.handle_walk_input(press(KEY_ESCAPE))
+	hud.present(view)
+	Localization.set_language("en", false)
+	check(hud.request_action("interact") == ERR_UNAVAILABLE, "Station button waits for the party to approach")
+	room.player.position = room._station_marker.position
+	room._update_station_proximity()
+	check(hud.request_action("interact") == OK and requested.size() == 1
+		and requested[0].get("supply_id") == "ossuary_operation", "Station sends an interaction when in reach")
+	view["expedition"]["ossuary_station"]["started"] = true
+	check(hud.present(view) == OK and hud.request_action("interact") == ERR_UNAVAILABLE, "Station timer disables early confirmation")
+
+	view["room_id"] = "h1_flood"
+	view["exits"] = ["east"]
+	view["expedition"]["room_template"] = "canto1:ossuary.h1_flood"
+	view["expedition"]["actions"] = ["move"]
+	view["expedition"]["map"] = [{"room_id": "h1_flood", "x": 2, "y": 7, "visited": true}]
+	view["expedition"].erase("ossuary_station")
+	check(room.present(view) == OK and is_instance_valid(room._tidal_pool)
+		and not room._can_walk(Vector2(32, 56)) and room._can_walk(room._door_position("east")),
+		"Flooded foyer uses water art and keeps the escape walkable")
+	hud.reset_expedition()
+	check(hud._chart_rooms.is_empty() and hud._chart_passages.is_empty(), "A fresh expedition receives a blank chart")
+	view["expedition"]["chart_mode"] = "provided"
+	view["expedition"]["map"].append({"room_id": "a2", "x": 0, "y": 1, "visited": false})
+	view["expedition"]["chart_links"] = [[view["room_id"], "a2"]]
+	check(hud.present(view) == OK and hud.handle_walk_input(press(KEY_M))
+		and hud.get_node("%ChartPaper").get("_rooms").has("a2") and not hud.get_node("%ChartRecord").visible,
+		"Easy opens the supplied chart including rooms the party has not entered")
+	view["expedition"]["chart_mode"] = "none"
+	view["expedition"]["map"] = []
+	view["expedition"].erase("chart_links")
+	check(hud.present(view) == OK and not hud.handle_walk_input(press(KEY_M))
+		and not hud.get_node("Expedition/Chart").visible and not hud.get_node("%OpenChart").visible,
+		"Hell has neither a map shortcut nor a paper map in the pack")
+	var cue := {"input": "test", "started": true, "beats": 0, "mechanism": "echo"}
+	check(ExplorationRoom.station_target(cue) == "relays", "Echo starts at the redirector")
+	cue["beats"] = 1
+	check(ExplorationRoom.station_target(cue) == "resonators", "Echo sends the party to the dampener on its second beat")
+	cue["mechanism"] = "bell"
+	check(ExplorationRoom.station_target(cue) == "relays", "Bell uses a different tuning sequence")
+	hud.reset_expedition()
+	var live: Dictionary = view.duplicate(true)
+	live["room_id"] = "x1"
+	live["exits"] = []
+	var data: Dictionary = live["expedition"]
+	data["room_template"] = "canto1:ossuary.x1"
+	data["actions"] = ["interact"]
+	data["ossuary_evidence"] = true
+	data["ossuary_station"] = {"step": 1, "started": false, "remaining_ms": 15000,
+		"window_ms": 27000, "beats": 0, "total": 8, "input": "ossuary_operation_x1_1_0"}
+	check(room.present(live) == OK and hud.present(live) == OK and room._evidence.visible
+		and room._evidence_rope.visible, "The extraction passage shows the cargo and rope")
+	room.player.position = room._station_marker.position
+	room._evidence.position = room.player.position
+	room._update_station_proximity()
+	check(hud.request_action("interact") == OK and requested[-1]["supply_id"] == "ossuary_operation_x1_1_0",
+		"Starting a live station sends the exact room, operation and beat")
+	var anchor := room.player.position
+	data["ossuary_station"] = data["ossuary_station"].duplicate()
+	data["ossuary_station"]["started"] = true
+	check(room.present(live) == OK and hud.present(live) == OK and room._station_marker.position != anchor
+		and hud.request_action("interact") == ERR_UNAVAILABLE, "High water moves the target to the relay and closes the timing window")
+	var relay := room._station_marker.position
+	room.player.position = room._tile_center(room._current_cells[0])
+	room._step_current()
+	check(room.player.position == anchor and room._evidence.position == anchor, "High current returns the party and its cargo to dry ground")
+	data["ossuary_station"] = data["ossuary_station"].duplicate()
+	data["ossuary_station"]["remaining_ms"] = 0
+	data["ossuary_station"]["window_ms"] = 12000
+	room.player.position = relay
+	room._update_station_proximity()
+	check(room.present(live) == OK and hud.present(live) == OK and hud.request_action("interact") == ERR_UNAVAILABLE,
+		"The relay waits for the cargo to reach the anchor")
+	room._follow_evidence(1.0)
+	room._update_station_proximity()
+	check(hud.request_action("interact") == OK, "The low-water window accepts the rope action with the cargo in reach")
+	hud.queue_free()
+
+
+func press(key: Key) -> InputEventKey:
+	var event := InputEventKey.new()
+	event.physical_keycode = key
+	event.pressed = true
+	return event
 
 
 func run_direction(action: String, duration: float = 1.35) -> void:

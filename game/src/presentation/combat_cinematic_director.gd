@@ -76,6 +76,9 @@ func begin(camera: Camera2D, subjects: Dictionary[AnimatedSprite2D, AnimatedSpri
 		if shadow != null:
 			_subjects[shadow] = shadow.self_modulate
 		peak_height = maxf(peak_height, -bounds.position.y)
+		if sprite.has_meta(&"boss_type"):
+			var cap := CantoBossArt.limit_boss_scale(sprite, INF, CantoBossArt.CLOSEUP_BOSS_BOUNDS)
+			max_scale = minf(max_scale, cap / sprite.scale.x)
 		max_scale = minf(max_scale, (center_x - 24.0) / maxf(1.0, -bounds.position.x))
 		max_scale = minf(max_scale, (FIELD.x - 24.0 - center_x) / maxf(1.0, bounds.end.x))
 		max_scale = minf(max_scale, (mark.y - 26.0) / maxf(1.0, -bounds.position.y))

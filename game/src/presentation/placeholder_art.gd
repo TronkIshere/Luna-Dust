@@ -97,6 +97,7 @@ static func _enemy_combat(id: String, row: Dictionary) -> SpriteFrames:
 		if row.has("action_atlas"):
 			_add_enemy_actions(frames, row, size)
 		UiArt.add_cinematic_clips(frames, id.trim_prefix("canto1:"))
+		CantoBossArt.add_poses(frames, id)
 		if frames.has_animation(&"idle_phase_2"):
 			frames.set_animation_loop(&"idle_phase_2", true)
 		_frames[key] = frames

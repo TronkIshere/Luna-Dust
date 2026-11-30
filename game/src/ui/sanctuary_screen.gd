@@ -195,6 +195,7 @@ func _setup_party(roster: Array, tiers: Array, routes: Array) -> void:
 		for tier: Dictionary in tiers:
 			_tier.add_item(tier["label"])
 			_tier.set_item_metadata(_tier.item_count - 1, tier["id"])
+			_tier.get_popup().set_item_tooltip(_tier.item_count - 1, tr("ui.explore.map_rule." + str(tier["id"])))
 			if tier["id"] == previous:
 				_tier.select(_tier.item_count - 1)
 		row.add_child(_tier)
