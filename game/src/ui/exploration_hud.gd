@@ -7,6 +7,7 @@ signal overlay_changed
 
 signal action_requested(action: Dictionary)
 
+const DETAIL_TABS := ["company", "pack", "expedition"]
 const PROJECTION := preload("res://src/exploration/exploration_projection.gd")
 const MAP_VIEW := preload("res://src/ui/exploration_minimap.gd")
 const ACTION_LABELS := {
@@ -140,18 +141,11 @@ func _ready() -> void:
 	(%ChartClose as Button).pressed.connect(_set_overlay.bind(""))
 	(%OpenChart as Button).pressed.connect(_set_overlay.bind("chart"))
 	(%DetailsClose as Button).pressed.connect(_set_overlay.bind(""))
-	var tabs := ButtonGroup.new()
-	for tab: String in ["company", "pack", "expedition"]:
-		var button := Button.new()
-		button.name = tab.capitalize()
-		button.text = "ui.explore.tab_" + tab
-		button.custom_minimum_size.y = 29
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.toggle_mode = true
-		button.button_group = tabs
-		button.pressed.connect(_set_detail_tab.bind(tab))
-		%DetailTabs.add_child(button)
-	_set_detail_tab("company")
+	var tabs: TabBar = %DetailTabs
+	for tab: String in DETAIL_TABS:
+		tabs.add_tab("ui.explore.tab_" + tab)
+	tabs.tab_changed.connect(_set_detail_tab)
+	_set_detail_tab(0)
 	_equipment_member.item_selected.connect(_select_equipment_member)
 	for key: String in EQUIPMENT_SLOTS:
 		var slot := Button.new()
@@ -323,9 +317,8 @@ func _set_overlay(overlay: String) -> void:
 	overlay_changed.emit()
 
 
-func _set_detail_tab(tab: String) -> void:
-	_detail_tab = tab
-	(%DetailTabs.get_node(tab.capitalize()) as Button).set_pressed_no_signal(true)
+func _set_detail_tab(index: int) -> void:
+	_detail_tab = DETAIL_TABS[index]
 	_update_walk_hud()
 
 

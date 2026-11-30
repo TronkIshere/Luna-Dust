@@ -144,12 +144,13 @@ func _ossuary_entry(tier: String, expect_procedural: bool) -> void:
 		_fail("Tab should open the party panel with English class names")
 		return
 	await _capture("ossuary-company")
-	(_hud.get_node("%DetailTabs/Pack") as Button).pressed.emit()
+	var tabs := _hud.get_node("%DetailTabs") as TabBar
+	tabs.current_tab = 1
 	if not _hud.get_node("Expedition/PackAndInspect").visible or _hud.get_node("Expedition/Heading").visible:
 		_fail("The Pack tab should have its own page")
 		return
 	await _capture("ossuary-pack")
-	(_hud.get_node("%DetailTabs/Expedition") as Button).pressed.emit()
+	tabs.current_tab = 2
 	if not _hud.get_node("Expedition/Footer/Rows/Controls").visible or _hud.get_node("Expedition/PackAndInspect").visible:
 		_fail("Expedition actions should have their own page")
 		return
