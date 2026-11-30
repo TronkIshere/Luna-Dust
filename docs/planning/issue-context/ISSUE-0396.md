@@ -148,12 +148,12 @@ Synchronised from the GitHub issue:
 - **Status:** IN PROGRESS
 - **Started:** 2026-11-30
 - **Branch:** codex/396-p10-qb-03
-- **PR:** —
-- **Last verified commit:** 16f9a822416d3f130c154945e13d9124960ad6b9 (#395 draft base)
+- **PR:** [#400](https://github.com/TronkIshere/Luna-Dust/pull/400) (draft)
+- **Last verified commit:** `6c3cffa` (Godot tests and exports), `1664523` (combined backend tests)
 - **Merged commit:** —
-- **Work completed:** Server enrollment, FIFO event waitlist, two-minute party holds and shared seat locking with direct invitations.
+- **Work completed:** Server enrollment, FIFO event waitlist, two-minute party holds, shared seat locking with direct invitations and live interaction in the Hall.
 - **Files changed:** Party seat authority, enrollment routes, V25 migration, recruitment and event actions in the Hall UI, and integration tests.
-- **Tests run and results:** Maven verify passed with 126 service tests, four environment-dependent skips, and no failures. Godot Quest Board and action state checks passed.
+- **Tests run and results:** Maven verify passed with 126 service tests, four environment-dependent skips, and no failures. Combined backend tests passed after the upstream bounty lookup update. Godot foundation tests and Windows and Linux exports passed, including English and Vietnamese Quest Board labels. See the live Hall acceptance probe in [PR #400](https://github.com/TronkIshere/Luna-Dust/pull/400).
 - **AC status:** 0/6 verified
 - **Final interfaces and contracts:** Quest Board v1 registrations, party creation, applications and application actions under /sanctuary/quest-board/v1.
 - **Known limitations / remaining work:** #394 and #395 are stacked review prerequisites. Expedition preparation and the board-to-expedition acceptance run belong to #397.
