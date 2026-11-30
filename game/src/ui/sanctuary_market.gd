@@ -19,8 +19,11 @@ var _item := OptionButton.new()
 var _quantity := SpinBox.new()
 var _price := LineEdit.new()
 var _sell_quote := Label.new()
+var _lot_locks := Label.new()
 var _post := Button.new()
 var _confirmation := ConfirmationDialog.new()
+var _trace_dialog := AcceptDialog.new()
+var _trace_rows := VBoxContainer.new()
 var _quoted_lot: Dictionary = {}
 
 
@@ -65,6 +68,8 @@ func _ready() -> void:
 	var sell := _tab("ui.market.sell")
 	sell.add_child(_label("ui.market.from_stock"))
 	sell.add_child(_item)
+	_lot_locks.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	sell.add_child(_lot_locks)
 	var fields := HBoxContainer.new()
 	sell.add_child(fields)
 	fields.add_child(_label("ui.market.quantity"))
@@ -93,6 +98,10 @@ func _ready() -> void:
 	_confirmation.min_size = Vector2i(345, 105)
 	_confirmation.confirmed.connect(_buy)
 	add_child(_confirmation)
+	_trace_dialog.title = tr("ui.market.trace.title")
+	_trace_dialog.min_size = Vector2i(502, 236)
+	_scroll(_trace_dialog, _trace_rows)
+	add_child(_trace_dialog)
 	hide()
 
 
@@ -157,6 +166,7 @@ func _render_browse() -> void:
 		_row_info(row, name, tr("ui.market.offer_details") % [
 			int(lot["quantity"]), _amount(each), _hours_left(lot)])
 		row.add_child(_label(tr("ui.market.amount") % _amount(price)))
+		row.add_child(_button("ui.market.trace.open", _open_trace.bind(int(lot["id"]))))
 		var buy := _button("ui.market.take_lot", _quote.bind(lot))
 		buy.disabled = not lot["buyable"]
 		if lot["mine"]:
@@ -183,6 +193,7 @@ func _render_history() -> void:
 		else:
 			summary += "\n" + tr("ui.market.amount") % _amount(int(lot["price_minor"]))
 		_row_info(row, Localization.display(str(lot["item"])), summary)
+		row.add_child(_button("ui.market.trace.open", _open_trace.bind(int(lot["id"]))))
 		if lot["status"] == "open" and lot["mine"]:
 			row.add_child(_button("ui.market.cancel_lot", _cancel.bind(int(lot["id"]))))
 	if _history_rows.get_child_count() == 0:
@@ -192,6 +203,17 @@ func _render_history() -> void:
 func _render_sell() -> void:
 	var stock := _stock_item()
 	var price := _price_minor()
+	var waiting := 0
+	var personal := 0
+	for lot: Dictionary in _view.get("stock_lots", []):
+		if not stock.is_empty() and lot["item"] != stock["item"]:
+			continue
+		if lot["bound"]:
+			personal += int(lot["quantity"])
+		elif not lot["sale_allowed"]:
+			waiting += int(lot["quantity"])
+	_lot_locks.visible = waiting > 0 or personal > 0
+	_lot_locks.text = tr("ui.market.trace.stock_locks") % [waiting, personal]
 	_quantity.max_value = mini(99, int(stock.get("quantity", 1)))
 	var cut := price / 40
 	_sell_quote.text = tr("ui.market.sale_terms") if not stock.is_empty() else tr("ui.market.no_stock")
@@ -259,6 +281,44 @@ func _cancel(id: int) -> void:
 	await _action("/listings/%d/cancel" % id, null, "ui.market.cancelled")
 
 
+func _open_trace(id: int) -> void:
+	if _busy:
+		return
+	_busy = true
+	var result := await _remote.call_api(HTTPClient.METHOD_GET, "%s/listings/%d/trace" % [API, id])
+	_busy = false
+	_clear(_trace_rows)
+	var traced: Array = result.get("response", {}).get("lots", [])
+	if traced.is_empty():
+		_trace_rows.add_child(_label("ui.market.trace.unknown"))
+	var named := {}
+	for lot: Dictionary in traced:
+		named[int(lot["lot"])] = Localization.display(str(lot["item"]))
+	for lot: Dictionary in traced:
+		var origin := str(lot["origin"])
+		if lot.get("coop", false):
+			origin = "coop"
+		var name := tr("ui.market.trace.entry") % [int(lot["lot"]), named[int(lot["lot"])],
+			int(lot.get("listed_quantity", lot["quantity"]))]
+		var detail := tr("ui.market.trace." + origin)
+		if lot.has("deposit"):
+			detail += "  /  " + str(lot["deposit"]).get_slice(":canto1:mineral_", 0).trim_prefix("canto1:")
+		elif lot.has("source"):
+			detail += "  /  " + str(lot["source"])
+		var parents := PackedStringArray()
+		for parent: Dictionary in lot["inputs"]:
+			parents.append("%s ×%d (#%d)" % [named.get(int(parent["lot"]), ""), int(parent["quantity"]), int(parent["lot"])])
+		if not parents.is_empty():
+			detail += "\n" + tr("ui.market.trace.inputs") % ", ".join(parents)
+		var sales := PackedStringArray()
+		for sale: Dictionary in lot.get("sales", []):
+			sales.append("#%d ×%d" % [int(sale["listing"]), int(sale["quantity"])])
+		if not sales.is_empty():
+			detail += "\n" + tr("ui.market.trace.sales") % ", ".join(sales)
+		_row_info(_row(_trace_rows, lot), name, detail)
+	_trace_dialog.popup_centered(Vector2i(502, 236))
+
+
 func _action(path: String, data: Variant, success: String) -> void:
 	if _busy:
 		return
@@ -305,7 +365,7 @@ func _tab(title: String) -> VBoxContainer:
 	return page
 
 
-func _scroll(page: Control, rows: VBoxContainer) -> void:
+func _scroll(page: Node, rows: VBoxContainer) -> void:
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED

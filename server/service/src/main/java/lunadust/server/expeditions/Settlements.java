@@ -2,14 +2,17 @@ package lunadust.server.expeditions;
 
 import io.micrometer.core.instrument.LongTaskTimer;
 import io.micrometer.core.instrument.MeterRegistry;
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import lunadust.content.ContentJson;
+import lunadust.runtime.HostedCoopExpedition.MineralSource;
 import lunadust.server.audit.AuditLog;
 import lunadust.server.chain.BlockchainPort;
 import lunadust.server.chain.ChainOutbox;
 import lunadust.server.economy.Ledger;
+import lunadust.server.forge.MaterialLots;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionSynchronization;
@@ -37,14 +40,16 @@ public class Settlements {
     private final Ledger ledger;
     private final AuditLog audit;
     private final ChainOutbox chain;
+    private final MaterialLots materialLots;
     private final LongTaskTimer pending;
     Faults faults = step -> { };
 
-    public Settlements(JdbcClient jdbc, Ledger ledger, AuditLog audit, ChainOutbox chain, MeterRegistry meters) {
+    public Settlements(JdbcClient jdbc, Ledger ledger, AuditLog audit, ChainOutbox chain, MeterRegistry meters, MaterialLots materialLots) {
         this.jdbc = jdbc;
         this.ledger = ledger;
         this.audit = audit;
         this.chain = chain;
+        this.materialLots = materialLots;
         this.pending = meters.more().longTaskTimer("luna.settlement.pending");
     }
 
@@ -82,6 +87,10 @@ public class Settlements {
 
     /** Settles if {@code reply} ends an expedition (its view carries a settlement receipt); otherwise does nothing. */
     public void project(long account, Map<?, ?> reply) {
+        project(account, reply, null, List.of());
+    }
+
+    public void project(long account, Map<?, ?> reply, Long coopRun, List<MineralSource> sources) {
         if (!(reply.get("view") instanceof Map<?, ?> view) || !(view.get("settlement") instanceof Map<?, ?> receipt)) {
             return;
         }
@@ -131,11 +140,16 @@ public class Settlements {
                             ((Number) row.get("quantity")).intValue(), row.get("member_id")).update();
         }
         faults.after("burns");
-        int inserted = jdbc.sql("""
-                INSERT INTO settlements (account_id, expedition_id, ending, dust_awarded, ledger_tx, receipt)
-                VALUES (?, ?, ?, ?, ?, ?::jsonb) ON CONFLICT DO NOTHING""")
-                .params(account, expedition, receipt.get("ending"), dust, tx, ContentJson.write(receipt)).update();
-        if (inserted == 1) {
+        var inserted = jdbc.sql("""
+                INSERT INTO settlements (account_id, expedition_id, ending, dust_awarded, ledger_tx, receipt, settled_at)
+                VALUES (?, ?, ?, ?, ?, ?::jsonb, clock_timestamp()) ON CONFLICT DO NOTHING RETURNING settled_at""")
+                .params(account, expedition, receipt.get("ending"), dust, tx, ContentJson.write(receipt))
+                .query(OffsetDateTime.class).optional();
+        if (inserted.isPresent()) {
+            if (List.of("full_extraction", "partial_extraction").contains(receipt.get("ending"))
+                    && receipt.get("returned_pack") instanceof List<?> pack) {
+                materialLots.extracted(account, expedition, inserted.get(), pack, coopRun, sources);
+            }
             long gold = receipt.get("gold_awarded") instanceof Number award ? award.longValue() : switch (Objects.toString(receipt.get("ending"))) {
                 case "full_extraction" -> 100;
                 case "partial_extraction" -> 40;
@@ -151,7 +165,7 @@ public class Settlements {
             }
         }
         faults.after("settlement");
-        if (inserted == 1) {
+        if (inserted.isPresent()) {
             audit.record(account, "expedition.settled", "expedition:" + expedition,
                     "{\"ending\":\"" + receipt.get("ending") + "\",\"dust\":" + dust + "}");
         }

@@ -8,7 +8,6 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.stream.Collectors;
 import lunadust.content.ContentJson;
 import lunadust.server.economy.Ledger;
 import lunadust.server.persistence.Idempotency;
@@ -33,15 +32,17 @@ class MaterialMarket {
 
     private final JdbcClient jdbc;
     private final Forge forge;
+    private final MaterialLots lots;
     private final Ledger ledger;
     private final Idempotency idempotency;
     private final SequencedCommands commands;
     private final boolean enabled;
 
-    MaterialMarket(JdbcClient jdbc, Forge forge, Ledger ledger, Idempotency idempotency, SequencedCommands commands,
+    MaterialMarket(JdbcClient jdbc, Forge forge, MaterialLots lots, Ledger ledger, Idempotency idempotency, SequencedCommands commands,
                    @Value("${luna.market.enabled:false}") boolean enabled) {
         this.jdbc = jdbc;
         this.forge = forge;
+        this.lots = lots;
         this.ledger = ledger;
         this.idempotency = idempotency;
         this.commands = commands;
@@ -53,15 +54,19 @@ class MaterialMarket {
         return commands.withLockedAccount("expedition", account, seq -> {
             expireLocked(account, seq);
             var gates = forge.unlocked(account);
-            var stock = eligibleStock(account, seq, gates).entrySet().stream()
+            boolean available = forge.marketAvailable(account, seq);
+            if (available) forge.syncMarketLots(account, seq);
+            var sellable = available ? lots.sellable(account) : Map.<String, Long>of();
+            var stock = sellable.entrySet().stream().filter(entry -> allowed(gates, entry.getKey()))
                     .map(entry -> Map.<String, Object>of("item", entry.getKey(), "quantity", entry.getValue())).toList();
             var open = jdbc.sql("""
-                    SELECT * FROM sanctuary_market_listings WHERE status = 'open' AND expires_at > clock_timestamp()
+                    SELECT * FROM sanctuary_market_listings listing WHERE status = 'open' AND expires_at > clock_timestamp()
+                        AND EXISTS (SELECT 1 FROM material_listing_lots WHERE listing_id = listing.id)
                     ORDER BY price_minor::numeric / quantity, id LIMIT 200""").query(MaterialMarket::listing).list();
             var mine = jdbc.sql("SELECT * FROM sanctuary_market_listings WHERE seller_account = ? OR buyer_account = ? ORDER BY id DESC LIMIT 80")
                     .params(account, account).query(MaterialMarket::listing).list();
             return Map.of("balance", decimal(ledger.exactBalance(player(account))), "smith", gates.contains("smith"),
-                    "stock", stock, "now", now().getEpochSecond(),
+                    "stock", stock, "stock_lots", available ? lots.stock(account) : List.of(), "now", now().getEpochSecond(),
                     "listings", open.stream().map(row -> show(row, account, gates)).toList(),
                     "history", mine.stream().map(row -> show(row, account, gates)).toList());
         });
@@ -78,13 +83,15 @@ class MaterialMarket {
                     long open = jdbc.sql("SELECT count(*) FROM sanctuary_market_listings WHERE seller_account = ? AND status = 'open'")
                             .param(account).query(Long.class).single();
                     if (open >= 30) throw conflict("market_listing_limit", "The account already has 30 open lots.");
-                    long stock = eligibleStock(account, seq, gates).getOrDefault(item, 0L);
+                    forge.syncMarketLots(account, seq);
+                    long stock = lots.sellable(account).getOrDefault(item, 0L);
                     if (stock < quantity) throw conflict("market_stock_unavailable", "Insufficient eligible stock.");
                     var row = jdbc.sql("""
                             WITH issued AS (SELECT clock_timestamp() AS instant)
                             INSERT INTO sanctuary_market_listings (seller_account, item_id, quantity, price_minor, posted_at, expires_at)
                             SELECT ?, ?, ?, ?, instant, instant + interval '24 hours' FROM issued RETURNING *""")
                             .params(account, item, quantity, price).query(MaterialMarket::listing).single();
+                    lots.reserve(account, row.id(), item, quantity);
                     forge.marketMove(account, seq, row.id(), "hold", item, -quantity, 0);
                     return receipt(row, account, gates, 201);
                 }));
@@ -99,9 +106,11 @@ class MaterialMarket {
                 var row = get(id, true);
                 if (!row.openAt(now()) || row.price() != expectedPrice)
                     throw conflict("market_listing_unavailable", "This lot is no longer available at the quoted price.");
+                if (!lots.hasReservation(id)) throw conflict("market_legacy_listing", "Ask the seller to cancel this older lot.");
                 var gates = forge.unlocked(account);
                 if (!allowed(gates, row.item())) throw conflict("market_item_locked", "The account has not unlocked this item tier.");
                 if (!forge.marketAvailable(account, buyerSeq)) throw conflict("expedition_active", "Return to Sanctuary first.");
+                forge.syncMarketLots(account, buyerSeq);
                 long buyer = player(account);
                 long seller = player(row.seller());
                 long buyerBefore = ledger.balance(buyer);
@@ -115,6 +124,7 @@ class MaterialMarket {
                 // The existing company journal exposes whole LD. Carry only the change in that view.
                 forge.marketMove(account, buyerSeq, id, "purchase", row.item(), row.quantity(), ledger.balance(buyer) - buyerBefore);
                 forge.marketMove(row.seller(), sellerSeq, id, "sale", row.item(), 0, ledger.balance(seller) - sellerBefore);
+                lots.receive(account, id);
                 var sold = jdbc.sql("""
                         UPDATE sanctuary_market_listings SET status = 'sold', closed_at = clock_timestamp(),
                             buyer_account = ?, ledger_tx = ? WHERE id = ? RETURNING *""")
@@ -131,6 +141,8 @@ class MaterialMarket {
                     var row = get(id, true);
                     if (row.seller() != account) throw missing();
                     if (!row.status().equals("open")) throw conflict("market_listing_unavailable", "This lot is already closed.");
+                    if (!forge.marketAvailable(account, seq)) throw conflict("expedition_active", "Return to Sanctuary first.");
+                    forge.syncMarketLots(account, seq);
                     var closed = release(row, seq, row.openAt(now()) ? "cancelled" : "expired");
                     return receipt(closed, account, forge.unlocked(account), 200);
                 }));
@@ -156,11 +168,15 @@ class MaterialMarket {
                 SELECT * FROM sanctuary_market_listings WHERE seller_account = ? AND status = 'open'
                 AND expires_at <= clock_timestamp() ORDER BY id FOR UPDATE""")
                 .param(account).query(MaterialMarket::listing).list();
+        // Buying stops at expires_at. Bank the return after field supplies have been accounted for.
+        if (rows.isEmpty() || !forge.marketAvailable(account, seq)) return;
+        forge.syncMarketLots(account, seq);
         for (var row : rows) release(row, seq, "expired");
     }
 
     private Listing release(Listing row, long seq, String status) {
         forge.marketMove(row.seller(), seq, row.id(), "return", row.item(), row.quantity(), 0);
+        lots.receive(row.seller(), row.id());
         return jdbc.sql("""
                 UPDATE sanctuary_market_listings SET status = ?, closed_at = clock_timestamp() WHERE id = ? RETURNING *""")
                 .params(status, row.id()).query(MaterialMarket::listing).single();
@@ -171,20 +187,11 @@ class MaterialMarket {
                 .param(id).query(MaterialMarket::listing).optional().orElseThrow(MaterialMarket::missing);
     }
 
-    private Map<String, Long> eligibleStock(long account, long seq, Set<String> gates) {
-        // shortcut: the Forge projection aggregates stable ore, replace this conservative cooldown with lot provenance in P12.3b.
-        var fresh = jdbc.sql("""
-                SELECT item->>'id' id, sum((item->>'quantity')::bigint) quantity
-                FROM settlements, jsonb_array_elements(coalesce(receipt->'returned_pack', '[]'::jsonb)) item
-                WHERE account_id = ? AND ending IN ('partial_extraction', 'full_extraction')
-                    AND settled_at > clock_timestamp() - interval '1 hour' AND item->>'kind' = 'mineral'
-                GROUP BY item->>'id'""").param(account)
-                .query((rs, row) -> Map.entry(rs.getString("id"), rs.getLong("quantity"))).list().stream()
-                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
-        var stock = forge.marketStock(account, seq);
-        stock.replaceAll((id, total) -> total - fresh.getOrDefault(id, 0L));
-        stock.entrySet().removeIf(entry -> entry.getValue() <= 0 || !allowed(gates, entry.getKey()));
-        return stock;
+    Map<String, Object> trace(long account, long id) {
+        requireEnabled();
+        var row = get(id, false);
+        if (row.seller() != account && !Long.valueOf(account).equals(row.buyer()) && !row.openAt(now())) throw missing();
+        return lots.trace(id);
     }
 
     private Instant now() {
@@ -201,10 +208,18 @@ class MaterialMarket {
 
     private static boolean allowed(Set<String> gates, String item) {
         if (!gates.contains("smith")) return false;
-        if (item.startsWith("canto1:mineral_")) {
-            String mineral = item.substring("canto1:mineral_".length());
-            return GENERAL.contains(mineral) || REGIONAL.contains(mineral) && gates.size() > 2;
-        }
+        int tier = mineralTier(item);
+        return tier == 2 || tier == 3 && gates.size() > 2 || marketSupply(item);
+    }
+
+    static int mineralTier(String item) {
+        if (!item.startsWith("canto1:mineral_")) return 0;
+        String mineral = item.substring("canto1:mineral_".length());
+        if (GENERAL.contains(mineral)) return 2;
+        return REGIONAL.contains(mineral) ? 3 : 0;
+    }
+
+    static boolean marketSupply(String item) {
         return item.startsWith("canto1:forge_") && SUPPLIES.contains(item.substring("canto1:forge_".length()));
     }
 
@@ -226,7 +241,8 @@ class MaterialMarket {
     }
 
     private static Listing listing(ResultSet rs, int ignored) throws SQLException {
-        return new Listing(rs.getLong("id"), rs.getLong("seller_account"), rs.getString("item_id"), rs.getInt("quantity"),
+        return new Listing(rs.getLong("id"), rs.getLong("seller_account"), rs.getObject("buyer_account", Long.class),
+                rs.getString("item_id"), rs.getInt("quantity"),
                 rs.getLong("price_minor"), rs.getString("status"), rs.getObject("posted_at", OffsetDateTime.class).toInstant(),
                 rs.getObject("expires_at", OffsetDateTime.class).toInstant());
     }
@@ -239,7 +255,7 @@ class MaterialMarket {
         return new ApiException(HttpStatus.CONFLICT, code, message);
     }
 
-    private record Listing(long id, long seller, String item, int quantity, long price, String status, Instant posted, Instant expires) {
+    private record Listing(long id, long seller, Long buyer, String item, int quantity, long price, String status, Instant posted, Instant expires) {
         boolean openAt(Instant now) {
             return status.equals("open") && expires.isAfter(now);
         }

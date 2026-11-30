@@ -39,6 +39,7 @@ public final class HostedCoopExpedition {
     public record Decision(String outcome, String source, Map<String, Object> action, Instant decidedAt, Encounter encounter,
                            List<Map<String, Object>> events) {}
     public record Completion(Map<String, Object> receipt, Map<String, Object> effect) {}
+    public record MineralSource(String item, String deposit, int quantity) {}
 
     public static final class Refused extends RuntimeException {
         public Refused(String reason) { super(reason); }
@@ -99,6 +100,7 @@ public final class HostedCoopExpedition {
     private final Map<Long, Fight> fights = new TreeMap<>();
     private final Map<String, MineralDeposits.Claim> mineralClaims = new HashMap<>();
     private final Map<String, Long> mineralOddRecipients = new HashMap<>();
+    private final Map<Long, List<MineralSource>> mined = new HashMap<>();
     private Long sharedRewardInitiator;
     private long nextFight = 1;
 
@@ -240,6 +242,26 @@ public final class HostedCoopExpedition {
         return new Completion(visibleReceipt, ExpeditionSessions.cooperativeEffect(session, player.run(), recorded, deferred));
     }
 
+    /** Derives the banked claims from recorded mine actions and this account's actual returned pack. */
+    public List<MineralSource> mineralSources(long account, Map<?, ?> receipt) {
+        var remaining = new HashMap<String, Integer>();
+        for (var entry : (List<?>) receipt.get("returned_pack")) {
+            if (entry instanceof Map<?, ?> item && "mineral".equals(item.get("kind"))) {
+                remaining.merge((String) item.get("id"), ((Number) item.get("quantity")).intValue(), Math::addExact);
+            }
+        }
+        var returned = new ArrayList<MineralSource>();
+        // Field use consumes the oldest indistinguishable units first.
+        for (var part : mined.getOrDefault(account, List.of()).reversed()) {
+            int left = remaining.getOrDefault(part.item(), 0);
+            if (left == 0) continue;
+            int count = Math.min(left, part.quantity());
+            returned.add(new MineralSource(part.item(), part.deposit(), count));
+            remaining.put(part.item(), left - count);
+        }
+        return List.copyOf(returned.reversed());
+    }
+
     public FallenGear.Origin recoveryOrigin(long account) {
         Player owner = player(account);
         if (!recovery || !owner.ended()) return null;
@@ -323,6 +345,8 @@ public final class HostedCoopExpedition {
         harvest.collected().forEach((account, units) -> {
             Player owner = player(account);
             replaceExploration(owner, Exploration.carryMinerals(owner.state(), deposit.mineral(), units));
+            if (units > 0) mined.computeIfAbsent(account, ignored -> new ArrayList<>())
+                    .add(new MineralSource(deposit.mineral(), deposit.id(), units));
         });
         mineralClaims.put(deposit.id(), harvest.claim());
         Map<String, Long> next = Map.of();
