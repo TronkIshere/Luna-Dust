@@ -50,7 +50,7 @@ public class ChainReconciler {
         List<Intent> intents = jdbc.sql("""
                 SELECT intent_key, kind, status, payload->>'owner', payload->>'to', coalesce((payload->>'amount')::bigint, 0),
                        attempt_id IS NOT NULL
-                FROM chain_outbox WHERE kind IN ('mint', 'transfer', 'burn') ORDER BY id""")
+                FROM chain_outbox WHERE kind IN ('mint', 'transfer', 'burn') AND intent_key NOT LIKE 'market-ld:%' ORDER BY id""")
                 .query((rs, n) -> new Intent(rs.getString(1), rs.getString(2), rs.getString(3), rs.getString(4), rs.getString(5), rs.getLong(6), rs.getBoolean(7)))
                 .list();
         Map<String, Long> expected = new TreeMap<>();

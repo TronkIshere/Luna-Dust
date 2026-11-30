@@ -41,7 +41,7 @@ import org.springframework.stereotype.Component;
  */
 @Component
 @ConditionalOnProperty(name = "luna.chain.adapter", havingValue = "solana")
-public class SolanaChainAdapter implements BlockchainPort, lunadust.server.chain.WeaponChain {
+public class SolanaChainAdapter implements BlockchainPort, lunadust.server.chain.WeaponChain, lunadust.server.chain.MarketDustChain {
 
     static final PublicKey SYSTEM = new PublicKey("11111111111111111111111111111111");
     static final PublicKey ATA = new PublicKey("ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL");
@@ -188,9 +188,12 @@ public class SolanaChainAdapter implements BlockchainPort, lunadust.server.chain
             case TRANSFER -> {
                 PublicKey to = new PublicKey(String.valueOf(p.get("to")));
                 PublicKey destination = tokenAccount(to);
-                yield new TransactionInstruction[] {createTokenAccount(to, destination), token(12, amount(p), (byte) decimals,
+                var transfer = token(12, amount(p), (byte) decimals,
                         new AccountMeta(tokenAccount(authority.getPublicKey()), false, true), new AccountMeta(mint, false, false),
-                        new AccountMeta(destination, false, true), new AccountMeta(authority.getPublicKey(), true, false))};
+                        new AccountMeta(destination, false, true), new AccountMeta(authority.getPublicKey(), true, false));
+                yield intent.key().startsWith("market-ld:") ? new TransactionInstruction[] {
+                        createTokenAccount(to, destination), transfer, memo(intent.key())}
+                        : new TransactionInstruction[] {createTokenAccount(to, destination), transfer};
             }
             case BURN -> new TransactionInstruction[] {token(8, amount(p), null,
                     new AccountMeta(tokenAccount(authority.getPublicKey()), false, true), new AccountMeta(mint, false, true),
@@ -297,6 +300,28 @@ public class SolanaChainAdapter implements BlockchainPort, lunadust.server.chain
     @Override public List<Instruction> conversionInstructions(String wallet, long tld) {
         if (tld <= 0) throw new IllegalArgumentException("Positive conversion amount required");
         return List.of(describe(burn(new PublicKey(wallet),tld)),describe(memo("LunaDust/devnet-convert/v1/" + treasury())));
+    }
+
+    @Override public void verifyMarketMint() {
+        var result = (Map<?, ?>) rpc.call("getAccountInfo", List.of(mint.toBase58(), Map.of("encoding", "base64", "commitment", "finalized")));
+        if (!(result.get("value") instanceof Map<?, ?> account) || !tokenProgram.toBase58().equals(account.get("owner"))) {
+            throw new IllegalStateException("The configured market mint is unavailable.");
+        }
+        byte[] data = Base64.getDecoder().decode((String) ((List<?>) account.get("data")).getFirst());
+        if (decimals != 6 || data.length != 82 || data[44] != 6 || data[45] != 1) {
+            throw new IllegalStateException("The market requires an initialized six-decimal test mint without extensions.");
+        }
+    }
+
+    @Override public List<Instruction> marketDeposit(String wallet, long amount, String intent) {
+        var owner = new PublicKey(wallet);
+        var custodian = authority.getPublicKey();
+        if (amount <= 0 || owner.equals(custodian)) throw new IllegalArgumentException("Invalid market deposit");
+        var transfer = token(12, amount, (byte) decimals, new AccountMeta(tokenAccount(owner), false, true),
+                new AccountMeta(mint, false, false), new AccountMeta(tokenAccount(custodian), false, true),
+                new AccountMeta(owner, true, false));
+        return List.of(describe(createTokenAccount(owner, custodian, tokenAccount(custodian))),
+                describe(transfer), describe(memo(intent)));
     }
 
     @Override public List<Instruction> saleInstructions(Sale sale) {

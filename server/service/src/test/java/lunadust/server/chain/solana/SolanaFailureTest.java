@@ -12,10 +12,14 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Base64;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import lunadust.content.ContentJson;
 import lunadust.server.chain.BlockchainPort.AmbiguousSubmit;
 import lunadust.server.chain.BlockchainPort.Attempt;
 import lunadust.server.chain.BlockchainPort.Intent;
@@ -32,6 +36,7 @@ import org.p2p.solanaj.utils.Base58;
  * each failure is exact: RPC down, a lost send reply, a failed preflight, a transaction that executed and failed, and expiry.
  */
 class SolanaFailureTest {
+    private static final String TOKEN_PROGRAM = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb";
 
     private static final Pattern METHOD = Pattern.compile("\"method\":\"([a-zA-Z]+)\"");
     private static final Pattern TX = Pattern.compile("\"params\":\\[\"([A-Za-z0-9+/=]+)\"");
@@ -41,6 +46,7 @@ class SolanaFailureTest {
     private final Map<String, String> sent = new ConcurrentHashMap<>();
     private HttpServer server;
     private SolanaChainAdapter adapter;
+    private Path keypair;
 
     @BeforeEach
     void start() throws Exception {
@@ -63,15 +69,16 @@ class SolanaFailureTest {
         server.start();
         replies.put("getLatestBlockhash", "\"result\":{\"context\":{\"slot\":1},\"value\":{\"blockhash\":\""
                 + new Account().getPublicKey().toBase58() + "\",\"lastValidBlockHeight\":100}}");
-        Path keypair = Files.createTempFile("luna-authority", ".json");
+        keypair = Files.createTempFile("luna-authority", ".json");
         Files.writeString(keypair, Arrays.toString(toInts(new Account().getSecretKey())));
         adapter = new SolanaChainAdapter("http://127.0.0.1:" + server.getAddress().getPort(), false, keypair.toString(),
-                new Account().getPublicKey().toBase58(), "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb", 0);
+                new Account().getPublicKey().toBase58(), TOKEN_PROGRAM, 0);
     }
 
     @AfterEach
-    void stop() {
+    void stop() throws Exception {
         server.stop(0);
+        if (keypair != null) Files.deleteIfExists(keypair);
     }
 
     private static Intent mint() {
@@ -119,6 +126,39 @@ class SolanaFailureTest {
         replies.put("getSignatureStatuses", "\"result\":{\"context\":{\"slot\":1},\"value\":[{\"err\":{\"InstructionError\":[0,{\"Custom\":9}]},"
                 + "\"confirmationStatus\":\"finalized\"}]}");
         assertEquals(Status.FAILED, adapter.status(attempt.id()), "E-17: a finalized transaction with an error failed");
+    }
+
+    @Test
+    void marketDepositMatchesTheMintAmountWalletAndUniqueMemo() throws Exception {
+        var market = new SolanaChainAdapter("http://127.0.0.1:" + server.getAddress().getPort(), false, keypair.toString(),
+                new Account().getPublicKeyBase58(), TOKEN_PROGRAM, 6);
+        var wallet = new Account().getPublicKeyBase58();
+        byte[] mint = new byte[82];
+        mint[44] = 6;
+        mint[45] = 1;
+        replies.put("getAccountInfo", "\"result\":" + ContentJson.write(Map.of("value",
+                Map.of("owner", TOKEN_PROGRAM, "data", List.of(Base64.getEncoder().encodeToString(mint), "base64")))));
+        market.verifyMarketMint();
+        assertThrows(IllegalStateException.class, adapter::verifyMarketMint);
+
+        var quote = market.marketDeposit(wallet, 2_000_000, "market-deposit-a");
+        var keys = new ArrayList<>(List.of(wallet));
+        for (var instruction : quote) {
+            if (!keys.contains(instruction.program())) keys.add(instruction.program());
+            for (var account : instruction.accounts()) if (!keys.contains(account.address())) keys.add(account.address());
+        }
+        var instructions = quote.stream().map(ix -> Map.of("programIdIndex", keys.indexOf(ix.program()), "data", ix.data(),
+                "accounts", ix.accounts().stream().map(account -> keys.indexOf(account.address())).toList())).toList();
+        var meta = new LinkedHashMap<String, Object>();
+        meta.put("err", null);
+        var transaction = Map.of("message", Map.of("header", Map.of("numRequiredSignatures", 1), "accountKeys", keys,
+                "instructions", instructions));
+        replies.put("getTransaction", "\"result\":" + ContentJson.write(Map.of("meta", meta, "transaction", transaction)));
+        String signature = "8".repeat(88);
+        assertTrue(market.finalized(signature, quote));
+        assertFalse(market.finalized(signature, market.marketDeposit(wallet, 1_000_000, "market-deposit-a")));
+        assertFalse(market.finalized(signature, market.marketDeposit(wallet, 2_000_000, "market-deposit-b")));
+        assertFalse(market.finalized(signature, market.marketDeposit(new Account().getPublicKeyBase58(), 2_000_000, "market-deposit-a")));
     }
 
     private static int[] toInts(byte[] bytes) {

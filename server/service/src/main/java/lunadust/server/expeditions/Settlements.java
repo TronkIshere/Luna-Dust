@@ -13,6 +13,7 @@ import lunadust.server.chain.BlockchainPort;
 import lunadust.server.chain.ChainOutbox;
 import lunadust.server.economy.Ledger;
 import lunadust.server.forge.MaterialLots;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionSynchronization;
@@ -41,15 +42,18 @@ public class Settlements {
     private final AuditLog audit;
     private final ChainOutbox chain;
     private final MaterialLots materialLots;
+    private final boolean marketBridge;
     private final LongTaskTimer pending;
     Faults faults = step -> { };
 
-    public Settlements(JdbcClient jdbc, Ledger ledger, AuditLog audit, ChainOutbox chain, MeterRegistry meters, MaterialLots materialLots) {
+    public Settlements(JdbcClient jdbc, Ledger ledger, AuditLog audit, ChainOutbox chain, MeterRegistry meters,
+                       MaterialLots materialLots, @Value("${luna.market.bridge-enabled:false}") boolean marketBridge) {
         this.jdbc = jdbc;
         this.ledger = ledger;
         this.audit = audit;
         this.chain = chain;
         this.materialLots = materialLots;
+        this.marketBridge = marketBridge;
         this.pending = meters.more().longTaskTimer("luna.settlement.pending");
     }
 
@@ -114,7 +118,7 @@ public class Settlements {
                     List.of(new Ledger.Leg(emission, -dust), new Ledger.Leg(player, dust)));
         }
         faults.after("ledger");
-        if (dust > 0 && chain.enabled()) {
+        if (dust > 0 && chain.enabled() && !marketBridge) {
             // ADR-10: the award is mirrored to the linked wallet later; the intent commits with the settlement.
             // Without a linked wallet the award stays in game only.
             jdbc.sql("SELECT address FROM wallet_links WHERE account_id = ? AND unlinked_at IS NULL").param(account)
