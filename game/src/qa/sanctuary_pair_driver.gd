@@ -266,7 +266,7 @@ func _quest_flow(mode: String) -> void:
 	var file := _sync_dir.path_join("quest-paper")
 	if host:
 		if not solo:
-			if not await _wait(func() -> bool: return _press("ui.quest_board.activity"), "open board activity"):
+			if not await _wait(func() -> bool: return not board._busy and _press("ui.quest_board.activity"), "open board activity"):
 				return
 			if not await _wait(func() -> bool: return _press("ui.quest_board.form_party"), "form a party from the board"):
 				return
