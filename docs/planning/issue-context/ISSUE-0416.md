@@ -132,12 +132,12 @@ Synchronised from the GitHub issue:
 - **Status:** IN REVIEW
 - **Started:** 2026-12-01
 - **Branch:** `codex/p12-market-provenance` based on P12.3a #415.
-- **PR:** —
+- **PR:** [#417](https://github.com/TronkIshere/Luna-Dust/pull/417)
 - **Last verified commit:** `6af5a185`
 - **Merged commit:** —
 - **Work completed:** Persisted extraction lots including co-op veins, Forge input quantities, and market reservations. Added the market source view and UTC daily admin report.
 - **Files changed:** Runtime mining projection, settlement and Forge integration, market and localization, SQL migration V29, and regression tests.
-- **Tests run and results:** Java rules and golden replay passed, including co-op mining replay. Five Godot suites passed including the provenance dialogue. PostgreSQL acceptance covers mine through resale, daily boundaries, inherited locks, market custody and reconciliation.
+- **Tests run and results:** Java rules and golden replay passed, including co-op mining replay. Five Godot suites passed including the provenance dialogue. All 54 targeted PostgreSQL tests passed across the acceptance run and the final admin audit rerun.
 - **AC status:** End-to-end test clears the Giếng Hài Cốt approach, mines iron and flint, verifies both banked shares, forges a Tinderbox, sells it and verifies its co-op vein after the buyer relists. Market tests check 1-hour and 24-hour lock configurations, 5/2/0 allocations from five units, UTC rollover, the dashboard totals and restrictions inherited through crafting.
 - **Final interfaces and contracts:** Market listing source is `GET /sanctuary/market/v1/listings/{id}/trace`. The admin report is `GET /admin/market/v1/daily?day=YYYY-MM-DD`.
 - **Known limitations / remaining work:** Pre-V29 stock missing lot records remains usable as personal stock. Older listings without reservations can be cancelled or returned at expiry. Devnet observation over two weeks and the optional wallet bridge require a hosted test.
