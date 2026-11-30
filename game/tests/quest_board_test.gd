@@ -92,7 +92,9 @@ func _run() -> void:
 		await _frames()
 		check(_detail_text(board).contains(fields[index]), "reads %s paper fields" % keys[index])
 		if index == 0:
-			check(_detail_text(board).contains("Minimum players") and _detail_text(board).contains("Insufficient data"),
+			var detail := _detail_text(board)
+			check(detail.contains("Minimum players") and detail.contains("Minimum ready characters")
+				and detail.contains("Insufficient data"),
 				"expedition distinguishes players and characters and avoids fabricated survival odds")
 		_key(KEY_ESCAPE)
 		await _frames()
@@ -124,6 +126,9 @@ func _run() -> void:
 	var feed := FailFeed.new()
 	board.source = feed
 	board.open_board()
+	check(board._status.visible and board._status.text == "ui.quest_board.loading"
+		and board._filter.disabled and board._prev.disabled and board._next.disabled,
+		"loading feedback appears and navigation waits for the page")
 	await _frames()
 	check(board._status.text == "ui.quest_board.unavailable" and board._refresh.visible, "read failure offers a retry")
 	feed.available = true

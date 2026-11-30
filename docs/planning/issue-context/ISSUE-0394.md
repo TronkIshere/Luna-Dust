@@ -76,7 +76,8 @@ Record acceptance evidence and complete review under the [repository workflow](.
 
 ## M. Execution and handoff state
 
-- **Status:** IN PROGRESS
+- **Status:** IN REVIEW
+- **Pull request:** [#398](https://github.com/TronkIshere/Luna-Dust/pull/398)
 - **Branch:** `codex/394-p10-qb-01`
 - **Last verified commit:** `da32f4788e99466f059dbeb042a324e3c0bbbf94`
 - **Final interfaces and contracts:** [Quest Board read contract v1](../../../contracts/quest-board/v1.md)
