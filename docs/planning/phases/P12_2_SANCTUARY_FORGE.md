@@ -14,7 +14,7 @@ Tab Bảo dưỡng hiển thị độ bền, lượt vá, lượt đại tu và 
 
 Chọn Nguyệt Lộ Thạch trong túi để hít lúc thám hiểm. Trong trận, chọn quặng ở danh sách vật phẩm của nhân vật đang hành động để hồi 3 HP và giữ lượt. Mỗi lượt cho phép một lần, kể cả trong co-op. Thuốc lò rèn dùng một hành động và hồi theo lượt của người nhận. Vật tư đi theo túi tài khoản và giữ hoặc mất theo kết quả rút của túi đó.
 
-Hội Quán online hiện có Knight, Rogue, Barber Surgeon và Dustreader trong danh sách tuyển. Công thức của Priestess có trong lò. Cần mở lớp Priestess cho đội hình online để dùng các món dành riêng cho lớp này.
+Hội Quán online có thêm một suất tuyển Priestess miễn phí mỗi tuần trong game, bên cạnh bốn ứng viên thường. Bài thử máy chủ rèn Trượng lễ V05 từ 3 Quặng đồng, 1 Than đá và 19 Vàng qua L02 → K02 → V05. Priestess mang cùng cây trượng với độ bền 30/30 vào Giếng Hài Cốt ở cả solo và co-op. Bài thử trên tuyến mẫu cũng xác nhận đòn Rod Strike được xử lý trong trận co-op.
 
 Chỉ số và hiệu ứng vũ khí mới đang dùng thông số thử. Cần đo ngân sách sức mạnh, chi phí bảo dưỡng, tỷ lệ tử trận và tỷ lệ hoàn tất từ các chuyến chơi thực tế. Chợ Luna Dust nằm ở mốc P12.3.
 
