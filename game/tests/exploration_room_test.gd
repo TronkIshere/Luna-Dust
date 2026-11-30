@@ -234,7 +234,9 @@ func check_ossuary(room: ExplorationRoom) -> void:
 	check(room._mineral_sites.has(vein["id"]), "The deposit gets a dry walkable position")
 	var vein_sprite := room._mineral_markers.get_child(0) as Sprite2D if room._mineral_markers.get_child_count() > 0 else null
 	check(vein_sprite != null and vein_sprite.texture == UiArt.item_icon(vein["mineral"])
-		and vein_sprite.texture.get_size() == Vector2(32, 24), "The ore uses its dedicated world and pack texture")
+		and vein_sprite.texture.get_size() == Vector2(32, 24)
+		and vein_sprite.texture.get_size() * vein_sprite.scale == Vector2(20, 15),
+		"The ore keeps its pack texture and draws at 20 by 15 world pixels")
 	if room._mineral_sites.has(vein["id"]):
 		room.player.position = room._mineral_sites[vein["id"]]
 		room._update_mineral_proximity()
