@@ -41,6 +41,7 @@ final class CoopOssuaryTest {
         new CoopOssuaryTest(root, "easy", RiptideDungeon.BOSS).riptide();
         new CoopOssuaryTest(root, "easy", TidewardenDungeon.BOSS).tidewarden();
         new CoopOssuaryTest(root, "hell", OssuaryDungeon.BOSS, true).proceduralHell();
+        new CoopOssuaryTest(root, "easy", OssuaryDungeon.BOSS, true).mining();
     }
 
     private HostedCoopExpedition embark() throws Exception {
@@ -90,6 +91,45 @@ final class CoopOssuaryTest {
             check(Boolean.TRUE.equals(rooms(account).get("ossuary_reinforcements")), "recurring wave after second combat");
         }
         System.out.println("OSSUARY HELL CO-OP PASS shared shifts, safe annex return, stale moves, repeating waves and replay");
+    }
+
+    private void mining() throws Exception {
+        var seedTurns = Map.of("canto1:mineral_iron_ore", 1L);
+        live.enableMining(seedTurns);
+        move("east", "a2");
+        move("north", "p1");
+        var deposit = (Map<?, ?>) ((List<?>) rooms(1).get("mineral_deposits")).getFirst();
+        var command = Map.<String, Object>of("type", "mine", "deposit_id", deposit.get("id"));
+        reject(2, command, "pack_full");
+        for (long account : List.of(1L, 2L)) explore(account, Map.of("type", "discard", "slot", 15));
+        var award = explore(2, command);
+        reject(1, command, "invalid_command");
+        int units = ((Number) deposit.get("quantity")).intValue();
+        if (units % 2 != 0) check(award.nextMineralShare().equals(Map.of(deposit.get("mineral"), 2L)), award);
+        for (long account : List.of(1L, 2L)) {
+            var pack = (List<?>) rooms(account).get("pack");
+            var minerals = pack.stream().map(Map.class::cast).filter(item -> "mineral".equals(item.get("kind"))).toList();
+            check(minerals.size() == 1 && ((Number) minerals.getFirst().get("quantity")).intValue()
+                    == (units + (account == 1 ? 1 : 0)) / 2, pack);
+        }
+        var replayed = embark();
+        replayed.enableMining(seedTurns);
+        commands.forEach(commandToReplay -> commandToReplay.accept(replayed));
+        for (long account : List.of(1L, 2L)) {
+            check(live.view(account, now).equals(replayed.view(account, now)), "Mining replay for " + account);
+        }
+        move("west", "a2");
+        move("east", "h1");
+        move("north", "c1");
+        explore(1, Map.of("type", "extract"));
+        explore(2, Map.of("type", "extract"));
+        for (long account : List.of(1L, 2L)) {
+            var completion = live.completion(account);
+            check(completion != null, account);
+            var pack = (List<?>) completion.receipt().get("returned_pack");
+            check(pack.stream().map(Map.class::cast).anyMatch(item -> "mineral".equals(item.get("kind"))), completion);
+        }
+        System.out.println("OSSUARY CO-OP MINING PASS shared deposit, no second award, reconnect replay and both receipts");
     }
 
     private void proceduralHell() throws Exception {

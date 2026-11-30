@@ -19,6 +19,7 @@ import static lunadust.rules.CombatMath.clamp;
 /** Java authority for the Phase 3 exploration loop. The Phase 2 Expedition remains frozen. */
 public final class Exploration {
     public static final int MAX_PACK_SLOTS = 16;
+    public static final int MINERAL_STACK_SIZE = 10;
     public static final int DEFAULT_LIGHT_DECAY = 6;
     public static final String RATION = "ration";
     public static final String OIL = "lantern_oil";
@@ -30,7 +31,7 @@ public final class Exploration {
     private static final int CAMP_NIGHT_RISK = 20;
     private static final Pattern ID = Pattern.compile("[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}");
 
-    public enum ItemKind { SUPPLY, FOUND_LOOT, RECOVERED_GEAR }
+    public enum ItemKind { SUPPLY, FOUND_LOOT, RECOVERED_GEAR, MINERAL }
     public enum CampSkill { TEND, COMFORT }
     public enum BattleOutcome { VICTORY, RETREAT, WIPE }
     public enum Reward { FULL, PARTIAL, NONE }
@@ -102,8 +103,53 @@ public final class Exploration {
         public boolean lastBreath() { return !dead && hp == 0; }
     }
 
-    public record PackItem(String id, ItemKind kind) {
-        public PackItem { requireId(id); java.util.Objects.requireNonNull(kind); }
+    public record PackItem(String id, ItemKind kind, int quantity) {
+        public PackItem(String id, ItemKind kind) { this(id, kind, 1); }
+
+        public PackItem {
+            requireId(id);
+            java.util.Objects.requireNonNull(kind);
+            if (quantity < 1 || quantity > (kind == ItemKind.MINERAL ? MINERAL_STACK_SIZE : 1)) {
+                throw new IllegalArgumentException("Invalid pack quantity");
+            }
+        }
+
+        @Override
+        public String toString() {
+            // Frozen replay hashes use the original two-field representation for existing items.
+            return "PackItem[id=" + id + ", kind=" + kind
+                    + (kind == ItemKind.MINERAL ? ", quantity=" + quantity : "") + "]";
+        }
+    }
+
+    public static int mineralCapacity(List<PackItem> pack, String mineral) {
+        int empty = (MAX_PACK_SLOTS - pack.size()) * MINERAL_STACK_SIZE;
+        return empty + pack.stream().filter(item -> item.kind() == ItemKind.MINERAL && item.id().equals(mineral))
+                .mapToInt(item -> MINERAL_STACK_SIZE - item.quantity()).sum();
+    }
+
+    /** Quantities are calculated by the expedition authority before any pack is changed. */
+    public static State carryMinerals(State state, String mineral, int quantity) {
+        if (quantity == 0) return state;
+        if (quantity < 0 || quantity > mineralCapacity(state.pack(), mineral) || state.ending() != null) {
+            throw new IllegalArgumentException("Mineral award does not fit");
+        }
+        var pack = new ArrayList<>(state.pack());
+        for (int index = 0; index < pack.size() && quantity > 0; index++) {
+            PackItem item = pack.get(index);
+            if (item.kind() != ItemKind.MINERAL || !item.id().equals(mineral)) continue;
+            int added = Math.min(quantity, MINERAL_STACK_SIZE - item.quantity());
+            pack.set(index, new PackItem(mineral, ItemKind.MINERAL, item.quantity() + added));
+            quantity -= added;
+        }
+        while (quantity > 0) {
+            int added = Math.min(quantity, MINERAL_STACK_SIZE);
+            pack.add(new PackItem(mineral, ItemKind.MINERAL, added));
+            quantity -= added;
+        }
+        return new State(state.rulesHash(), state.seed(), state.sequence(), state.roomId(), state.previousRoom(), state.light(),
+                state.lightDecay(), state.transitions(), state.party(), pack, state.visited(), state.resolved(),
+                state.discoveredHidden(), state.objectiveDone(), state.pendingEncounter(), state.ending());
     }
 
     public sealed interface Feature permits Curio, Trap, Encounter, Treasure, Camp, AuthoredEvent {}

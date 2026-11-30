@@ -138,6 +138,7 @@ def java_step():
             and sh(['java', '-cp', str(output), 'lunadust.runtime.CantoExpeditionGrammarTest', ROOT])
             and sh(['java', '-cp', str(output), 'lunadust.runtime.DungeonRotationTest', ROOT])
             and sh(['java', '-cp', str(output), 'lunadust.runtime.ProceduralDungeonTest', ROOT])
+            and sh(['java', '-cp', str(output), 'lunadust.runtime.MineralDepositsTest', ROOT])
             and sh(['java', '-cp', str(output), 'lunadust.runtime.OssuaryDungeonTest', ROOT])
             and sh(['java', '-cp', str(output), 'lunadust.runtime.CantoEnemiesTest', ROOT,
                     str(Path(ROOT) / 'build' / 'canto-boss-art-wire.json')])

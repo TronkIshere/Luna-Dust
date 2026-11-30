@@ -102,7 +102,7 @@ class CoopApiTest {
     }
 
     @Test
-    void aPairKeepsItsLayoutHistoryAcrossNewParties() {
+    void aPairKeepsLayoutHistoryAndMineralTurnsAcrossNewParties() {
         verifyPairLayoutHistory("canto1:tide_eye_matriarch", "12");
         verifyPairLayoutHistory("canto1:tidewarden", "12");
     }
@@ -133,8 +133,25 @@ class CoopApiTest {
             assertTrue(layoutVariants.add(variant));
             assertEquals(version, jdbc.sql("SELECT pinned_inputs->>'layout_version' FROM coop_expeditions WHERE id = ?")
                     .param(Long.parseLong(run)).query(String.class).single());
-            ok(call(api, host, "POST", base + "/explore", Map.of("revision", 0, "action", Map.of("type", "desperate_retreat")), key()));
-            ok(call(api, guest, "POST", base + "/explore", Map.of("revision", 1, "action", Map.of("type", "desperate_retreat")), key()));
+            String mineralTurns = jdbc.sql("SELECT (pinned_inputs->'mineral_odd_v1')::text FROM coop_expeditions WHERE id = ?")
+                    .param(Long.parseLong(run)).query(String.class).single();
+            assertEquals(draw == 0 ? Map.of() : Map.of("canto1:mineral_iron_ore", Long.parseLong(second.id())),
+                    ContentJson.read(mineralTurns));
+            int revision = 0;
+            if (draw == 0) {
+                // The runtime test covers the split. Seed an append-only exploration event to test its carry-over.
+                var store = new CoopDecisionStore(jdbc);
+                long expedition = Long.parseLong(run);
+                tx.executeWithoutResult(status -> {
+                    long current = store.lockExpedition(expedition).orElseThrow();
+                    store.explore(expedition, current, Map.of("account", Long.parseLong(host.id()), "at", store.now().toString(),
+                            "action", Map.of("type", "discard", "slot", 15),
+                            "mineral_odd", Map.of("canto1:mineral_iron_ore", Long.parseLong(second.id()))), null);
+                });
+                revision = 1;
+            }
+            ok(call(api, host, "POST", base + "/explore", Map.of("revision", revision, "action", Map.of("type", "desperate_retreat")), key()));
+            ok(call(api, guest, "POST", base + "/explore", Map.of("revision", revision + 1, "action", Map.of("type", "desperate_retreat")), key()));
             ok(call(api, host, "POST", "/sanctuary/enter", null, key()));
             ok(call(api, guest, "POST", "/sanctuary/enter", null, key()));
             ok(call(api, host, "POST", "/parties/current/leave", null, key()));

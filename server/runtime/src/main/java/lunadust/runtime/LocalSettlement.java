@@ -404,9 +404,12 @@ final class LocalSettlement {
                     "mind", state, "status", status, "level", (long) member.level, "xp", member.xp,
                     "xp_next", Character.toNext(member.level));
         }).toList();
-        return Map.of("type", "sanctuary", "week", week, "dust", dust(document), "settlements", history,
+        var view = new TreeMap<String, Object>(Map.of("type", "sanctuary", "week", week, "dust", dust(document), "settlements", history,
                 "roster", roster, "recruits", offers(document), "rest_cost", (long) REST_COST,
-                "roster_limit", (long) ROSTER_LIMIT);
+                "roster_limit", (long) ROSTER_LIMIT));
+        var minerals = MineralDeposits.stash(document.receipts.values());
+        if (!minerals.isEmpty()) view.put("mineral_stash", minerals);
+        return Map.copyOf(view);
     }
 
     private static String token(Enum<?> value) { return value.name().toLowerCase(Locale.ROOT); }

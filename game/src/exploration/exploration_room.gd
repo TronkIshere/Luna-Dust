@@ -4,6 +4,7 @@ extends Node2D
 
 signal move_requested(command: Dictionary)
 signal station_proximity_changed(near: bool)
+signal mineral_in_reach_changed(deposit: Dictionary)
 ## The party struck the foe first ("party") or the foe caught the party ("enemy").
 signal encounter_requested(initiative: String)
 
@@ -81,6 +82,10 @@ var _ossuary_props := Node2D.new()
 var _prop_blocks: Array[Rect2] = []
 var _prop_feature := ""
 var _station_near := false
+var _mineral_markers := Node2D.new()
+var _mineral_nodes: Array = []
+var _mineral_sites: Dictionary = {}
+var _mineral_in_reach: Dictionary = {}
 var _rows: Array = []
 var _doors: Dictionary = {}
 var _available: Array = []
@@ -139,6 +144,8 @@ func _ready() -> void:
 	_station_marker.z_index = 1
 	_station_marker.hide()
 	add_child(_station_marker)
+	_mineral_markers.z_index = 1
+	add_child(_mineral_markers)
 	add_child(_current_layer)
 	move_child(_current_layer, player.get_index())
 	_evidence.texture = PlaceholderArt.prop_texture("strongbox", "intact")
@@ -324,6 +331,7 @@ func _present_expedition(room_id: String, exits: Array, data: Dictionary) -> Err
 	_evidence.visible = carry
 	_evidence_rope.visible = carry
 	_follow_evidence(0.0)
+	_present_minerals(room, data.get("mineral_deposits", []), entered or art_changed)
 	_update_station_proximity()
 	if entered or not _foe.visible or art_changed:
 		var spawn := _tile_center(room["foe"]) if room.has("foe") else _spawn_position(room)
@@ -665,6 +673,7 @@ func reset_room() -> void:
 	_evidence.hide()
 	_evidence_rope.hide()
 	_leader_marker.hide()
+	_present_minerals({}, [], true)
 	_dress_ossuary({}, "")
 	_update_station_proximity()
 	_crystal.hide()
@@ -747,9 +756,77 @@ func _physics_process(delta: float) -> void:
 	_step_current()
 	_follow_evidence(delta)
 	_update_camera()
+	_update_mineral_proximity()
 	_update_station_proximity()
 	_update_foe(delta)
 	_check_door()
+
+
+func _present_minerals(room: Dictionary, deposits: Array, entered: bool) -> void:
+	if not entered and _mineral_nodes == deposits:
+		return
+	_mineral_nodes = deposits.duplicate(true)
+	if entered:
+		_mineral_sites.clear()
+	for marker: Node in _mineral_markers.get_children():
+		_mineral_markers.remove_child(marker)
+		marker.queue_free()
+	if not deposits.is_empty():
+		var spots := _mineral_floor(room)
+		for deposit: Dictionary in deposits:
+			if not _mineral_sites.has(deposit["id"]):
+				if spots.is_empty():
+					break
+				var index := posmod(str(deposit["id"]).hash(), spots.size())
+				_mineral_sites[deposit["id"]] = spots.pop_at(index)
+			var marker := Polygon2D.new()
+			marker.polygon = PackedVector2Array([Vector2(-6, 3), Vector2(-4, -3), Vector2(1, -5),
+				Vector2(5, -1), Vector2(6, 3), Vector2(2, 5)])
+			marker.color = Color("#83bdb3")
+			marker.position = _mineral_sites[deposit["id"]]
+			_mineral_markers.add_child(marker)
+	_update_mineral_proximity()
+
+
+func _mineral_floor(room: Dictionary) -> Array[Vector2]:
+	var start := Vector2i(_spawn_position(room) / TILE)
+	if not _can_walk(_tile_center([start.x, start.y])):
+		start = Vector2i(player.position / TILE)
+	var queue: Array[Vector2i] = [start]
+	var seen := {start: true}
+	var spots: Array[Vector2] = []
+	var index := 0
+	var reserved: Array = _doors.values()
+	for key: String in ["stations", "relays", "resonators", "current"]:
+		reserved.append_array(room.get(key, []))
+	var occupied: Array = reserved.map(func(cell: Array) -> Vector2: return _tile_center(cell))
+	while index < queue.size():
+		var cell := queue[index]
+		index += 1
+		var center := _tile_center([cell.x, cell.y])
+		if cell != start and center not in occupied and center not in _mineral_sites.values():
+			spots.append(center)
+		for direction: Vector2i in [Vector2i.UP, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.DOWN]:
+			var next := cell + direction
+			if not seen.has(next) and _can_walk(_tile_center([next.x, next.y])) \
+					and _can_walk(center + Vector2(direction) * TILE * 0.5):
+				seen[next] = true
+				queue.append(next)
+	return spots
+
+
+func _update_mineral_proximity() -> void:
+	var near: Dictionary = {}
+	var nearest := 24.0 * 24.0
+	for deposit: Dictionary in _mineral_nodes:
+		if _mineral_sites.has(deposit["id"]):
+			var distance := player.position.distance_squared_to(_mineral_sites[deposit["id"]])
+			if distance < nearest:
+				near = deposit
+				nearest = distance
+	if near != _mineral_in_reach:
+		_mineral_in_reach = near
+		mineral_in_reach_changed.emit(near)
 
 
 func _update_station_proximity() -> void:

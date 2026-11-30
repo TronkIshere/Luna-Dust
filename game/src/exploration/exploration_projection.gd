@@ -5,7 +5,7 @@ const BANDS := ["bright", "dim", "dark", "pitch"]
 const FEATURES := ["none", "curio", "trap", "encounter", "treasure", "camp", "authored_event", "objective"]
 const ACTIONS := ["move", "interact", "approach", "avoid", "camp", "discard", "use_oil", "extract", "desperate_retreat", "recover_gear"]
 const DIRECTIONS := ["north", "east", "south", "west"]
-const ITEM_KINDS := ["supply", "found_loot", "recovered_gear"]
+const ITEM_KINDS := ["supply", "found_loot", "recovered_gear", "mineral"]
 const PACK_CAPACITY := 16
 static var _room_row_pattern := RegEx.create_from_string("^[.#~]+$")
 static var _id_pattern := RegEx.create_from_string("^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$")
@@ -68,6 +68,15 @@ static func valid(view: Dictionary) -> bool:
 		if not gear is Dictionary or not is_id(gear.get("id")) or not is_id(gear.get("template_id")) \
 				or not is_id(gear.get("member_id")) or gear.get("room_id") != view["room_id"]:
 			return false
+	var deposits: Variant = data.get("mineral_deposits", [])
+	if not deposits is Array or deposits.size() > 20:
+		return false
+	var seen := {}
+	for node: Variant in deposits:
+		if not node is Dictionary or not is_id(node.get("id")) or not is_id(node.get("mineral")) \
+				or not is_integer(node.get("quantity"), 1, 10) or seen.has(node["id"]):
+			return false
+		seen[node["id"]] = true
 	return _valid_party(data.get("party")) and _valid_pack(data.get("pack")) and _valid_chart(data, view["room_id"])
 
 
@@ -154,6 +163,8 @@ static func _valid_pack(pack: Variant) -> bool:
 		return false
 	for item: Variant in pack:
 		if not item is Dictionary or not is_id(item.get("id")) or item.get("kind") not in ITEM_KINDS:
+			return false
+		if item["kind"] == "mineral" and not is_integer(item.get("quantity"), 1, 10):
 			return false
 		if item.has("template_id") and not is_id(item["template_id"]):
 			return false

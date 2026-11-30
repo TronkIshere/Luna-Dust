@@ -239,7 +239,8 @@ public final class ExpeditionConsequences {
         var secured = ending.securesLoot() ? found : List.<Exploration.PackItem>of();
         var forfeited = ending.securesLoot() ? List.<Exploration.PackItem>of() : found;
         var returned = wipe ? List.<Exploration.PackItem>of() : remainingPack.stream()
-                .filter(item -> item.kind() != Exploration.ItemKind.FOUND_LOOT || ending.securesLoot()).toList();
+                .filter(item -> ending.securesLoot() || (item.kind() != Exploration.ItemKind.FOUND_LOOT
+                        && item.kind() != Exploration.ItemKind.MINERAL)).toList();
         var carriedGear = new HashSet<String>();
         remainingPack.stream().filter(item -> item.kind() == Exploration.ItemKind.RECOVERED_GEAR)
                 .forEach(item -> carriedGear.add(item.id()));

@@ -150,13 +150,18 @@ public final class HostedAuthority {
 
     public Map<String, Object> reply(Object request, Object worldModifier, boolean enableRecoveryForNewRuns, Boolean dustDrop,
                                      Long acceptedAt, Integer variant, int layoutVersion) {
+        return reply(request, worldModifier, enableRecoveryForNewRuns, dustDrop, acceptedAt, variant, layoutVersion, false);
+    }
+
+    public Map<String, Object> reply(Object request, Object worldModifier, boolean enableRecoveryForNewRuns, Boolean dustDrop,
+                                     Long acceptedAt, Integer variant, int layoutVersion, boolean miningEnabled) {
         this.worldModifier = worldModifier == null ? null : WorldModifier.parse(worldModifier);
         var routes = dustDrop == null || cooperativeCanto == null ? null
                 : acceptedAt == null ? cooperativeCanto : new CantoExpeditions(cooperativeCanto.ranked(), null, variant == null ? OssuaryDungeon.VERSION : layoutVersion);
         sessions.useSoloRoutes(routes);
         this.acceptedAt = acceptedAt;
         try {
-            return sessions.reply(request, enableRecoveryForNewRuns, dustDrop, variant);
+            return sessions.reply(request, enableRecoveryForNewRuns, dustDrop, variant, miningEnabled);
         } finally {
             this.acceptedAt = null;
         }

@@ -24,8 +24,12 @@ public final class HostedCoopExpedition {
 
     public record Window(long decision, long battleSequence, String actor, long owner, Instant deadline) {}
     public record Encounter(long id, String room, long initiator, List<String> frozenActors, Window window) {}
-    public record Movement(List<Map<String, Object>> events, Encounter opened, FallenGear.Transfer transfer) {
+    public record Movement(List<Map<String, Object>> events, Encounter opened, FallenGear.Transfer transfer,
+                           Map<String, Long> nextMineralShare) {
         Movement(List<Map<String, Object>> events, Encounter opened) { this(events, opened, null); }
+        Movement(List<Map<String, Object>> events, Encounter opened, FallenGear.Transfer transfer) {
+            this(events, opened, transfer, Map.of());
+        }
     }
     public record Decision(String outcome, String source, Map<String, Object> action, Instant decidedAt, Encounter encounter,
                            List<Map<String, Object>> events) {}
@@ -84,6 +88,8 @@ public final class HostedCoopExpedition {
     private final boolean recovery;
     private final Map<String, FallenGear.Transfer> transfers = new TreeMap<>();
     private final Map<Long, Fight> fights = new TreeMap<>();
+    private final Map<String, MineralDeposits.Claim> mineralClaims = new HashMap<>();
+    private final Map<String, Long> mineralOddRecipients = new HashMap<>();
     private Long sharedRewardInitiator;
     private long nextFight = 1;
 
@@ -142,6 +148,22 @@ public final class HostedCoopExpedition {
         var roster = new CoopPartyRules.Company(company.account(), run.party.units().stream()
                 .map(unit -> new CoopPartyRules.Member(unit.id(), unit.size())).toList());
         return new Player(roster, sessions, run);
+    }
+
+    /** Pin the account pair's starting turns before applying any exploration events. */
+    public void enableMining(Map<?, ?> oddRecipients) {
+        for (var entry : oddRecipients.entrySet()) {
+            if (!(entry.getKey() instanceof String mineral) || !(entry.getValue() instanceof Number recipient)
+                    || !players.containsKey(recipient.longValue())) {
+                throw new IllegalArgumentException("Invalid pinned mineral split");
+            }
+            mineralOddRecipients.put(mineral, recipient.longValue());
+        }
+        for (Player player : players.values()) {
+            player.run().minerals = player.sessions().mineralCatalogue();
+            player.run().mineralOwner = player.account();
+            player.run().mineralClaims = mineralClaims;
+        }
     }
 
     public Map<String, Object> pinnedModifier() {
@@ -215,6 +237,7 @@ public final class HostedCoopExpedition {
         if (!(command.get("type") instanceof String kind)) throw new Refused("invalid_command");
         Player other = peer(account);
         var before = acting.state();
+        if (kind.equals("mine")) return mine(acting, other, command.get("deposit_id"), at);
         if (kind.equals("loot_corpse")) return lootCorpse(acting, other, command);
         if (kind.equals("recover_gear") && command.get("item_id") instanceof String item
                 && transfers.containsKey(FallenGear.inventoryId(account, item))) throw new Refused("fallen_gear_unavailable");
@@ -253,6 +276,33 @@ public final class HostedCoopExpedition {
         var events = new ArrayList<>(accepted.events());
         Fight fight = openFight(acting, frozen, at, events);
         return new Movement(List.copyOf(events), fight.describe());
+    }
+
+    private Movement mine(Player actor, Player other, Object id, Instant at) {
+        var state = actor.run().withReinforcements(actor.state(), at.toEpochMilli());
+        if (state.pendingEncounter() != null || actor.run().engine.encounterId(state) != null) throw new Refused("invalid_command");
+        var deposit = actor.run().deposits(state).stream().filter(node -> node.id().equals(id)).findFirst().orElse(null);
+        if (deposit == null) throw new Refused("invalid_command");
+
+        var capacity = new HashMap<Long, Integer>();
+        capacity.put(actor.account(), Exploration.mineralCapacity(actor.state().pack(), deposit.mineral()));
+        if (!other.ended() && other.state().roomId().equals(state.roomId())) {
+            capacity.put(other.account(), Exploration.mineralCapacity(other.state().pack(), deposit.mineral()));
+        }
+        var harvest = MineralDeposits.collect(deposit, mineralClaims.get(deposit.id()), actor.account(), capacity,
+                mineralOddRecipients.get(deposit.mineral()));
+        if (harvest == null) throw new Refused(capacity.get(actor.account()) == 0 ? "pack_full" : "invalid_command");
+        harvest.collected().forEach((account, units) -> {
+            Player owner = player(account);
+            replaceExploration(owner, Exploration.carryMinerals(owner.state(), deposit.mineral(), units));
+        });
+        mineralClaims.put(deposit.id(), harvest.claim());
+        Map<String, Long> next = Map.of();
+        if (harvest.nextOddRecipient() != null) {
+            mineralOddRecipients.put(deposit.mineral(), harvest.nextOddRecipient());
+            next = Map.of(deposit.mineral(), harvest.nextOddRecipient());
+        }
+        return new Movement(List.of(ExpeditionSessions.packChanged(actor.state())), null, null, next);
     }
 
     private static ExpeditionSessions.Transition advance(Player player, String kind, Map<?, ?> command,

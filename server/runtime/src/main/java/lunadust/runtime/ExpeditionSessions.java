@@ -178,7 +178,7 @@ final class ExpeditionSessions {
     }
 
     synchronized Map<String, Object> reply(Object payload) {
-        return reply(payload, false, null);
+        return reply(payload, false, null, null, true);
     }
 
     synchronized FallenGear.Origin recoveryOrigin(String session) {
@@ -194,6 +194,11 @@ final class ExpeditionSessions {
     }
 
     synchronized Map<String, Object> reply(Object payload, boolean enableRecoveryForNewRuns, Boolean dustDrop, Integer pinnedVariant) {
+        return reply(payload, enableRecoveryForNewRuns, dustDrop, pinnedVariant, false);
+    }
+
+    synchronized Map<String, Object> reply(Object payload, boolean enableRecoveryForNewRuns, Boolean dustDrop,
+                                           Integer pinnedVariant, boolean miningEnabled) {
         goldServices = dustDrop != null;
         String id = requestId(payload);
         if (!wire.validRequest(payload)) return error(id, "invalid_message", false);
@@ -300,6 +305,7 @@ final class ExpeditionSessions {
             run = start(session, (List<?>) roles, embarked, seed, pinned, tier, rules, route,
                     selected == null ? content.supplies() : selected.items(), variant);
             run.embarkedAt = now;
+            if (miningEnabled && variant != null) run.minerals = content.minerals();
             if (selected != null) {
                 settlement.restoreTrade(selected.inventory(), 0);
                 run.ownedSupplies = true;
@@ -328,7 +334,12 @@ final class ExpeditionSessions {
         if (!run.snapshot.exploration().roomId().equals(accepted.snapshot().exploration().roomId())) {
             run.entered(accepted.snapshot().exploration(), now);
         }
-        response.put("view", view(run, accepted.snapshot(), now));
+        var claims = run.mineralClaims;
+        if (accepted.pickup() != null) {
+            claims = new HashMap<>(claims);
+            claims.put(accepted.pickup().id(), accepted.pickup().claim());
+        }
+        response.put("view", view(run, accepted.snapshot(), now, claims));
         response.put("events", accepted.events());
         if (!wire.validResponse(response)) throw new IllegalStateException("Invalid expedition authority projection");
         if (accepted.snapshot().settlement() != null) {
@@ -343,6 +354,7 @@ final class ExpeditionSessions {
         }
         run.revision = revision;
         run.snapshot = accepted.snapshot();
+        run.mineralClaims = claims;
         run.commands.add(Map.copyOf(command));
         if (run.snapshot.ossuary() != null || run.variant != null) run.operationTimes.add(now);
         run.events.addAll(accepted.events());
@@ -356,6 +368,8 @@ final class ExpeditionSessions {
     }
 
     WorldModifier cooperativeModifier() throws IOException { return modifier.load(); }
+
+    MineralDeposits mineralCatalogue() { return content.minerals(); }
 
     /** Prepares a detached company for a party that has checked both company locks. */
     synchronized Run prepareCoop(String session, List<String> selected, String scenario, String difficulty, int seed, WorldModifier pinned, CantoExpeditions cooperativeCanto, Integer variant)
@@ -524,6 +538,7 @@ final class ExpeditionSessions {
             }
             return acceptBattle(run, state, fight.engine(), accepted, mind, consequences, List.of(), now);
         }
+        if (kind.equals("mine")) return mineSolo(run, state, command.get("deposit_id"));
         var progress = run.snapshot.ossuary();
         String routedDestination = null;
         if ("move".equals(kind) && run.shifting()) {
@@ -712,6 +727,30 @@ final class ExpeditionSessions {
         return new Snapshot(state, fight, mind.snapshot(), mind.revealedThrough(), consequences, receipt, run.snapshot.ossuary());
     }
 
+    private static Step mineSolo(Run run, Exploration.State state, Object id) {
+        if (state.pendingEncounter() != null || run.engine.encounterId(state) != null) {
+            return new Rejected("invalid_command", false);
+        }
+        var deposit = run.deposits(state).stream().filter(node -> node.id().equals(id)).findFirst().orElse(null);
+        if (deposit == null) return new Rejected("invalid_command", false);
+        long owner = run.mineralOwner;
+        int capacity = Exploration.mineralCapacity(state.pack(), deposit.mineral());
+        var harvest = MineralDeposits.collect(deposit, run.mineralClaims.get(deposit.id()), owner, Map.of(owner, capacity), null);
+        if (harvest == null) return new Rejected(capacity == 0 ? "pack_full" : "invalid_command", false);
+        var carried = Exploration.carryMinerals(state, deposit.mineral(), harvest.collected().get(owner));
+        return new Transition(withPack(run.snapshot, carried), List.of(packChanged(carried)),
+                new MineralPickup(deposit.id(), harvest.claim()));
+    }
+
+    static Snapshot withPack(Snapshot snapshot, Exploration.State carried) {
+        return new Snapshot(carried, snapshot.fight(), snapshot.minds(), snapshot.revealedThrough(),
+                snapshot.consequences(), snapshot.settlement(), snapshot.ossuary());
+    }
+
+    static Map<String, Object> packChanged(Exploration.State state) {
+        return Map.of("type", "pack_changed", "used_slots", state.pack().size(), "capacity", Exploration.MAX_PACK_SLOTS);
+    }
+
     private static List<Exploration.Member> battleParty(Exploration.State state, RankedBattle.State battle,
                                                       Map<String, StressMind.State> stress) {
         var members = new ArrayList<Exploration.Member>();
@@ -830,6 +869,10 @@ final class ExpeditionSessions {
     }
 
     Map<String, Object> view(Run run, Snapshot snapshot, long now) {
+        return view(run, snapshot, now, run.mineralClaims);
+    }
+
+    private Map<String, Object> view(Run run, Snapshot snapshot, long now, Map<String, MineralDeposits.Claim> claims) {
         var state = run.withReinforcements(snapshot.exploration(), now);
         var fight = snapshot.fight();
         if (fight != null) {
@@ -884,6 +927,15 @@ final class ExpeditionSessions {
                         "x", cell.cell().x(), "y", cell.cell().y(), "visited", state.visited().contains(cell.id()),
                         "template", cell.template())).toList(),
                 "fallen_gear", fallen.stream().map(item -> gearView(item.gear(), item.memberId())).toList()));
+        var deposits = new ArrayList<Map<String, Object>>();
+        if (state.pendingEncounter() == null && run.engine.encounterId(state) == null) {
+            for (var deposit : run.deposits(state)) {
+                var claim = claims.get(deposit.id());
+                int left = claim == null ? deposit.quantity() : claim.remaining().getOrDefault(run.mineralOwner, 0);
+                if (left > 0) deposits.add(Map.of("id", deposit.id(), "mineral", deposit.mineral(), "quantity", left));
+            }
+        }
+        if (!deposits.isEmpty()) expedition.put("mineral_deposits", List.copyOf(deposits));
         expedition.put("chart_mode", chartMode);
         if (run.shifting()) expedition.put("ossuary_shift", run.ossuaryShift(now));
         if (run.reinforcements()) {
@@ -975,8 +1027,10 @@ final class ExpeditionSessions {
                 .filter(exit -> exit.getValue().equals(next)).map(Map.Entry::getKey).findFirst().orElseThrow();
     }
 
-    private static List<Map<String, String>> packView(List<Exploration.PackItem> pack) {
-        return pack.stream().map(item -> Map.of("id", item.id(), "kind", token(item.kind()))).toList();
+    private static List<Map<String, Object>> packView(List<Exploration.PackItem> pack) {
+        return pack.stream().map(item -> item.kind() == Exploration.ItemKind.MINERAL
+                ? Map.<String, Object>of("id", item.id(), "kind", token(item.kind()), "quantity", item.quantity())
+                : Map.<String, Object>of("id", item.id(), "kind", token(item.kind()))).toList();
     }
 
     private static String outcome(Exploration.Ending ending) {
@@ -1000,7 +1054,10 @@ final class ExpeditionSessions {
     }
 
     sealed interface Step permits Transition, Rejected {}
-    record Transition(Snapshot snapshot, List<Map<String, Object>> events) implements Step {}
+    record Transition(Snapshot snapshot, List<Map<String, Object>> events, MineralPickup pickup) implements Step {
+        Transition(Snapshot snapshot, List<Map<String, Object>> events) { this(snapshot, events, null); }
+    }
+    private record MineralPickup(String id, MineralDeposits.Claim claim) {}
     record Rejected(String reason, boolean retryable) implements Step {
         static final Rejected INVALID = new Rejected(null, false);
     }
@@ -1036,6 +1093,14 @@ final class ExpeditionSessions {
         Boolean dustDrop; // null replays the original expedition rewards
         String rewardScenario;
         boolean bossDefeated;
+        MineralDeposits minerals;
+        Map<String, MineralDeposits.Claim> mineralClaims = new HashMap<>();
+        long mineralOwner;
+
+        List<MineralDeposits.Deposit> deposits(Exploration.State state) {
+            return minerals == null ? List.of() : minerals.available(layout.rooms().get(state.roomId()).template(),
+                    tier.id(), state.seed(), state.objectiveDone());
+        }
         long embarkedAt;
         String annexEntry;
         private final Map<String, Long> patrolVictories = new HashMap<>();
