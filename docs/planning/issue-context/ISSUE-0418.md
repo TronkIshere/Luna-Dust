@@ -132,8 +132,8 @@ Synchronised from the GitHub issue:
 - **Status:** IN REVIEW
 - **Started:** 2026-12-01
 - **Branch:** `codex/p12-market-devnet` based on #417.
-- **PR:** —
-- **Last verified commit:** —
+- **PR:** [#419](https://github.com/TronkIshere/Luna-Dust/pull/419)
+- **Last verified commit:** `ad32248`
 - **Merged commit:** —
 - **Work completed:** Added the invited-wallet pilot, one-time finalized deposits, held withdrawals, durable broadcast, refunds and a reserve report covering all LD balances used in the market.
 - **Files changed:** The market bridge, Solana adapter, outbox, Forge journal, configuration, migration V30 and test evidence.
