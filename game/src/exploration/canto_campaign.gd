@@ -70,8 +70,6 @@ var guild_hall_only := false
 var guild_board_session: RemoteSession
 var quest_board: QuestBoard
 var _board_prompt: Button
-var _forge_prompt: Button
-var _forge: SanctuaryForge
 
 
 func _ready() -> void:
@@ -88,12 +86,6 @@ func _ready() -> void:
 	_board_prompt.hide()
 	$HUD.add_child(_board_prompt)
 	if guild_hall_only:
-		_forge_prompt = Button.new()
-		_forge_prompt.text = "ui.forge.interact"
-		_forge_prompt.position = Vector2(18, 318)
-		_forge_prompt.pressed.connect(_open_forge)
-		_forge_prompt.hide()
-		$HUD.add_child(_forge_prompt)
 		opening.flags["FLAG_FIRE_LIT"] = true
 		_show_zone("z5_guild_hall", "south")
 		return
@@ -113,11 +105,9 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if not is_instance_valid(map) or story_busy or is_instance_valid(pause_menu) or _quest_board_visible() or _forge_visible():
+	if not is_instance_valid(map) or story_busy or is_instance_valid(pause_menu) or _quest_board_visible():
 		return
 	_board_prompt.visible = _at_quest_board()
-	if is_instance_valid(_forge_prompt):
-		_forge_prompt.visible = not _board_prompt.visible and _at_forge()
 	var direction := Input.get_vector("walk_left", "walk_right", "walk_up", "walk_down")
 	if campaign or map.data["zone"] == "Z0" and not opening.flags.has("FLAG_SEA_SEEN"):
 		for area: String in map.areas_at(avatar.position):
@@ -154,7 +144,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if story_busy or is_instance_valid(pause_menu) or _quest_board_visible() or _forge_visible():
+	if story_busy or is_instance_valid(pause_menu) or _quest_board_visible():
 		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed and _at_quest_board():
 		var at := _nearby_quest_board()
@@ -187,7 +177,7 @@ func _on_setting(key: String, _value: Variant) -> void:
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if not is_instance_valid(map) or is_instance_valid(pause_menu) or _quest_board_visible() or _forge_visible() or not event is InputEventKey:
+	if not is_instance_valid(map) or is_instance_valid(pause_menu) or _quest_board_visible() or not event is InputEventKey:
 		return
 	if event.physical_keycode != KEY_E or not event.pressed or event.echo:
 		return
@@ -198,10 +188,6 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if _at_quest_board():
 		get_viewport().set_input_as_handled()
 		_open_quest_board()
-		return
-	if _at_forge():
-		get_viewport().set_input_as_handled()
-		_open_forge()
 		return
 	if not campaign and map.data["zone"] != "Z0":
 		return
@@ -216,26 +202,6 @@ func _unhandled_key_input(event: InputEvent) -> void:
 				_collect(target)
 			if _handle_opening("interact", target):
 				break
-
-
-func _at_forge() -> bool:
-	return guild_hall_only and is_instance_valid(guild_board_session) and map.data["anchors"].has("fireplace") \
-		and avatar.position.distance_to(map.anchor_position("fireplace")) <= INTERACT_RANGE
-
-
-func _forge_visible() -> bool:
-	return is_instance_valid(_forge) and _forge.visible
-
-
-func _open_forge() -> void:
-	if not _at_forge() or _forge_visible():
-		return
-	if not is_instance_valid(_forge):
-		_forge = SanctuaryForge.new()
-		$HUD.add_child(_forge)
-	avatar.pause()
-	_forge_prompt.hide()
-	_forge.open_forge(guild_board_session)
 
 
 func _at_quest_board() -> bool:
@@ -262,7 +228,7 @@ func _quest_board_visible() -> bool:
 
 
 func _open_quest_board() -> void:
-	if not _at_quest_board() or story_busy or is_instance_valid(pause_menu) or _quest_board_visible() or _forge_visible():
+	if not _at_quest_board() or story_busy or is_instance_valid(pause_menu) or _quest_board_visible():
 		return
 	if not is_instance_valid(quest_board):
 		quest_board = QUEST_BOARD.new()

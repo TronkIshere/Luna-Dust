@@ -43,18 +43,33 @@ func _run() -> void:
 	Localization.set_language("vi", false)
 	var remote := ForgeSession.new()
 	root.add_child(remote)
-	var hall = (load("res://scenes/canto_campaign.tscn") as PackedScene).instantiate()
-	hall.guild_hall_only = true
-	hall.guild_board_session = remote
-	root.add_child(hall)
+	var town := SharedSanctuary.new()
+	root.add_child(town)
+	town.remote = remote
+	town.present({"you": "7", "area": {"width": 384, "height": 224}, "invitations": [],
+		"players": [{"account": "7", "x": 32, "y": 112, "seq": "0"}]})
+	town.opened = true
+	assert(town._world.get_children().any(func(node: Node) -> bool:
+		return node is Sprite2D and node.texture == UiArt.texture("smithy", "blacksmith")))
+	town._show_forge()
+	assert(not is_instance_valid(town._forge), "The far end of town is outside forge range.")
+	town._me.position = SharedSanctuary.FORGE_APPROACH
+	assert(town._at_forge(), "Approaching the outdoor blacksmith enables the forge.")
+	assert(town._smithy_step(Vector2(265, 108), Vector2(0, -4)) == Vector2(265, 108),
+		"The forge's footprint blocks walking through it.")
+	town._show_forge()
 	await process_frame
-	assert(not hall._at_forge(), "The entrance is outside forge range.")
-	hall.avatar.position = hall.map.anchor_position("fireplace")
-	assert(hall._at_forge(), "The hearth is the forge interaction.")
-	hall._open_forge()
-	await process_frame
-	var panel: SanctuaryForge = hall._forge
-	assert(panel.visible, "The hall opens an authenticated Forge screen.")
+	var panel: SanctuaryForge = town._forge
+	assert(panel.visible and town._overlay_visible(), "The shared town opens the authenticated Forge screen.")
+	assert(panel._material_rows.get_child_count() == 2)
+	var first_icon: TextureRect = panel._material_rows.get_child(0).get_child(0)
+	assert(first_icon.texture == UiArt.item_icon("canto1:mineral_iron_ore"))
+	var weapons := {}
+	for number in range(1, 21):
+		var icon := UiArt.item_icon("forge_v%02d" % number)
+		assert(icon != null and icon.get_size() == Vector2(64, 64))
+		weapons[icon.resource_path] = true
+	assert(weapons.size() == 20, "Every weapon recipe has its own resolved icon.")
 	panel._batch.value = 2
 	var ok := panel._choice.get_item_text(0).contains("Phôi thép") and panel._summary.text.contains("8 Vàng")
 	ok = ok and not panel._craft.disabled
@@ -63,6 +78,7 @@ func _run() -> void:
 	panel._group.select(3)
 	panel._filter()
 	ok = ok and panel._craft.disabled and panel._choice.get_item_text(0).contains("Trường kiếm Knight")
+	ok = ok and panel._item_preview.texture == UiArt.item_icon("canto1:knight_longsword")
 	panel._mode.button_pressed = true
 	ok = ok and panel._summary.text.contains("10/30") and not panel._gear_buttons["patch"].disabled
 	await panel._maintain("patch")

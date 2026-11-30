@@ -21,6 +21,9 @@ var _batch := SpinBox.new()
 var _title := Label.new()
 var _summary := Label.new()
 var _ingredients := Label.new()
+var _material_rows := VBoxContainer.new()
+var _item_panel := PanelContainer.new()
+var _item_preview: TextureRect
 var _notice := Label.new()
 var _craft := Button.new()
 var _mode := CheckButton.new()
@@ -72,13 +75,30 @@ func _ready() -> void:
 	_choice.item_selected.connect(func(_index: int) -> void: _render())
 	page.add_child(_summary)
 
+	var details := HBoxContainer.new()
+	details.add_theme_constant_override("separation", 12)
+	details.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	page.add_child(details)
 	var scroller := ScrollContainer.new()
-	scroller.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroller.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroller.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	page.add_child(scroller)
+	details.add_child(scroller)
+	var information := VBoxContainer.new()
+	information.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroller.add_child(information)
 	_ingredients.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_ingredients.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroller.add_child(_ingredients)
+	information.add_child(_ingredients)
+	_material_rows.add_theme_constant_override("separation", 2)
+	information.add_child(_material_rows)
+	var inset := StyleBoxFlat.new()
+	inset.bg_color = Color("#151c19")
+	inset.border_color = Color("#6b604a")
+	inset.set_border_width_all(1)
+	_item_panel.add_theme_stylebox_override("panel", inset)
+	_item_panel.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	details.add_child(_item_panel)
+	_item_preview = _icon(null, 96)
+	_item_panel.add_child(_item_preview)
 
 	var actions := HBoxContainer.new()
 	page.add_child(actions)
@@ -162,7 +182,9 @@ func _render() -> void:
 	if _maintenance:
 		_render_gear()
 		return
+	_clear_materials()
 	var recipe := _selected()
+	_set_preview(_item_icon(str(recipe.get("template", recipe.get("id", recipe.get("code", ""))))))
 	_craft.disabled = true
 	_summary.remove_theme_color_override("font_color")
 	if recipe.is_empty():
@@ -186,8 +208,7 @@ func _render() -> void:
 		var needed := count * int(recipe["ingredients"][ingredient])
 		var owned := int(_stock.get(ingredient, 0))
 		enough = enough and owned >= needed
-		var label: String = _names.get(ingredient, Localization.display(ingredient))
-		lines.append(tr("ui.forge.stock") % [label, owned, needed])
+		_add_material(ingredient, owned, needed)
 	_ingredients.text = "\n".join(lines)
 	_craft.disabled = _busy or availability != "available" or not enough
 
@@ -211,6 +232,8 @@ func _filter_gear() -> void:
 
 
 func _render_gear() -> void:
+	_clear_materials()
+	_set_preview(null)
 	for button: Button in _gear_buttons.values():
 		button.disabled = true
 	_summary.text = ""
@@ -218,13 +241,14 @@ func _render_gear() -> void:
 	if not _maintenance or _choice.selected < 0 or _choice.selected >= _equipment.size():
 		return
 	var gear: Dictionary = _equipment[_choice.selected]
+	_set_preview(_item_icon(gear["template"]))
 	var wear: Dictionary = gear["wear"]
 	var durability := int(wear["durability"])
 	var maximum := int(wear["maximum"])
 	var patches := int(wear["patches"])
 	var overhauls := int(wear["overhauls"])
 	var broken := bool(wear["broken"])
-	_summary.text = tr("ui.forge.wear") % [durability, maximum, patches, "∞" if overhauls < 0 else str(overhauls)]
+	_summary.text = tr("ui.forge.wear") % [durability, maximum, patches, tr("ui.forge.unlimited") if overhauls < 0 else str(overhauls)]
 	_summary.add_theme_color_override("font_color", Color("#dc716d") if durability == 0 else Color("#e4bd65") if durability * 10 <= maximum * 3 else Color.WHITE)
 	var recipe: Dictionary = {}
 	for row: Dictionary in _catalogue:
@@ -239,7 +263,7 @@ func _render_gear() -> void:
 	var projected := maxi(0, durability - (12 if str(wear["recipe"]).begins_with("V") else 1 if int(wear["maximum"]) <= 12 else 10))
 	parts.append(tr("ui.forge.projected") % projected)
 	var kit: String = wear["kit"]
-	parts.append(tr("ui.forge.stock") % [_names.get(kit, kit), int(_stock.get(kit, 0)), 1])
+	_add_material(kit, int(_stock.get(kit, 0)), 1, tr("ui.forge.patch"))
 	var profile: Dictionary = recipe.get("maintenance", {})
 	var fee := int(profile.get("overhaul_gold", 0))
 	var can_overhaul: bool = _gold >= fee and recipe.get("availability") == "available"
@@ -247,8 +271,7 @@ func _render_gear() -> void:
 	for material: String in profile.get("overhaul_ingredients", {}):
 		var qty := int(profile["overhaul_ingredients"][material])
 		var owned := int(_stock.get(material, 0))
-		var label: String = _names.get(material, Localization.display(material))
-		parts.append(tr("ui.forge.stock") % [label, owned, qty])
+		_add_material(material, owned, qty, tr("ui.forge.overhaul"))
 		can_overhaul = can_overhaul and owned >= qty
 	_ingredients.text = "
 ".join(parts)
@@ -262,6 +285,50 @@ func _render_gear() -> void:
 	_gear_buttons["overhaul"].disabled = _busy or broken or overhauls == 0 or not can_overhaul \
 		or durability == maximum and patches == int(wear["patch_limit"])
 	_gear_buttons["salvage"].disabled = _busy or not broken
+
+
+func _set_preview(texture: Texture2D) -> void:
+	_item_preview.texture = texture
+	_item_panel.visible = texture != null
+
+
+func _clear_materials() -> void:
+	for row: Node in _material_rows.get_children():
+		_material_rows.remove_child(row)
+		row.queue_free()
+
+
+func _add_material(id: String, owned: int, needed: int, operation := "") -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	_material_rows.add_child(row)
+	row.add_child(_icon(_item_icon(id), 20))
+	var label := Label.new()
+	label.text = _names.get(id, Localization.display(id))
+	if not operation.is_empty():
+		label.text = "%s  /  %s" % [operation, label.text]
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(label)
+	var quantity := Label.new()
+	quantity.text = tr("ui.forge.material_count") % [owned, needed]
+	quantity.add_theme_color_override("font_color", Color("#dfab80") if owned < needed else Color("#c9dab6"))
+	row.add_child(quantity)
+
+
+func _item_icon(id: String) -> Texture2D:
+	return UiArt.item_icon(id if id.contains(":") else "forge_" + id.to_lower())
+
+
+func _icon(texture: Texture2D, width: int) -> TextureRect:
+	var icon := TextureRect.new()
+	icon.custom_minimum_size = Vector2(width, width)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	icon.texture = texture
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return icon
 
 
 func _maintain(operation: String) -> void:
