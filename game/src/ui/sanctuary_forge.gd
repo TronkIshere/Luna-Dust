@@ -172,7 +172,7 @@ func _filter() -> void:
 		if not code.begins_with(GROUPS[_group.selected]):
 			continue
 		_recipes.append(recipe)
-		_choice.add_item("%s  %s" % [code, _names[code]])
+		_choice.add_item(_names[code] if code.begins_with("V") else "%s  %s" % [code, _names[code]])
 		if code == previous:
 			_choice.select(_choice.item_count - 1)
 	_render()

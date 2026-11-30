@@ -71,13 +71,13 @@ func _run() -> void:
 		weapons[icon.resource_path] = true
 	assert(weapons.size() == 20, "Every weapon recipe has its own resolved icon.")
 	panel._batch.value = 2
-	var ok := panel._choice.get_item_text(0).contains("Phôi thép") and panel._summary.text.contains("8 Vàng")
+	var ok := panel._choice.get_item_text(0) == "L01  Phôi thép" and panel._summary.text.contains("8 Vàng")
 	ok = ok and not panel._craft.disabled
 	await panel._confirm()
 	ok = ok and remote.requests == 1 and panel._craft.disabled and int(panel._stock.get("L01", 0)) == 4
 	panel._group.select(3)
 	panel._filter()
-	ok = ok and panel._craft.disabled and panel._choice.get_item_text(0).contains("Trường kiếm Knight")
+	ok = ok and panel._craft.disabled and panel._choice.get_item_text(0) == "Trường kiếm Knight"
 	ok = ok and panel._item_preview.texture == UiArt.item_icon("canto1:knight_longsword")
 	panel._mode.button_pressed = true
 	ok = ok and panel._summary.text.contains("10/30") and not panel._gear_buttons["patch"].disabled
