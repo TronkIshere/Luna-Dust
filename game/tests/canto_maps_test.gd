@@ -11,12 +11,13 @@ const ZONES := {  # Expanded review sizes. The instance boundary still follows D
 	"z2_hill_road": [Vector2i(56, 24), "player"],
 	"z3_hill_foot": [Vector2i(28, 20), "shared"],
 	"z4_poor_quarter": [Vector2i(54, 28), "shared"],
-	"z5_guild_hall": [Vector2i(41, 30), "shared"],
+	"z5_guild_hall": [Vector2i(93, 19), "shared"],
 }
 const SANCTUARY := {  # issue scope: guild hall anchor, merchant, recruiter, recovery, memorial, trade spot, bounty board
 	"z4_poor_quarter": ["guild_hall_door", "odo", "corwin", "marta", "sister_ines", "memorial", "trade_spot", "pell",
 		"bounty_board", "hunt_gate"],
-	"z5_guild_hall": ["guild_anchor", "fireplace"],
+	"z5_guild_hall": ["guild_anchor", "fireplace", "quest_board", "quest_board_west",
+		"quest_board_center", "quest_board_east", "quest_board_far_east"],
 }
 var failures := 0
 var maps := {}  # map id -> CantoMap
@@ -214,6 +215,8 @@ func _check_alternatives(legend: Dictionary) -> void:
 	var studies: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/previews/canto_layout_studies.json"))
 	for file: String in ZONES:
 		var source: CantoMap = maps["canto1:" + file]
+		if source.data.has("plate"):
+			continue  # The historical tile blockouts use the previous hall's footprint.
 		var silhouettes: Array = [source.data["rows"]]
 		for name: String in studies[file]:
 			var data := source.data.duplicate()
@@ -320,15 +323,15 @@ func _check_sanctuary() -> void:
 	check(hearth.x == inside.x and range(int(hearth.y), int(inside.y) + 1).all(
 		func(y: int) -> bool: return hall.can_stand(Vector2(inside.x, y))),
 		"the full northbound aisle from the south vestibule to the hearth is clear")
-	check(not hall.can_walk(hall.center(south_cell) + Vector2(-28, 0))
-		and not hall.can_walk(hall.center(south_cell) + Vector2(28, 0)),
+	check(not hall.can_walk(hall.center(south_cell) + Vector2(-58, 0))
+		and not hall.can_walk(hall.center(south_cell) + Vector2(58, 0))
+		and hall.exit_at(hall.center(south_cell) + Vector2(-28, 0)) == "south"
+		and hall.exit_at(hall.center(south_cell) + Vector2(28, 0)) == "south",
 		"both sides of the inner Guild Hall threshold block movement")
-	var profile: Dictionary = hall.data["terrain_profile"]
-	var floors: Array = profile["surfaces"].filter(func(surface: Dictionary) -> bool:
-		return not surface.get("barrier", false) and surface["name"] != "NorthCoping")
-	check(floors.size() == 1 and floors[0]["name"] == profile["walk_surface"] and floors[0]["material"] == "oak",
-		"the Guild Hall uses one continuous oak floor from the door to every service bay")
-	check(hall.props.has_node("GreatHearth"), "the Guild Hall keeps the approved hearth")
+	check(hall._plate != null and not hall.tiles.visible and hall._plate.texture.get_size() == Vector2(2968, 584),
+		"the Guild Hall displays the supplied plate at one texture pixel per world pixel")
+	check(hall._plate_depth.get_child_count() == hall.data["plate"]["occluders"].size(),
+		"the Hall depth cutouts sort in front of walkers behind the furniture")
 	check(hall._flames.size() == 1, "the fireplace was loaded with its own flame")
 	if hall._flames.is_empty():
 		return
@@ -402,8 +405,7 @@ func _check_mmo_footprints() -> void:
 	check(gate.can_stand(Vector2(820, 208)) and gate.props.get_child_count() >= 8,
 		"the gate has separate architecture and a clear 32 px threshold")
 	var hall: CantoMap = maps["canto1:z5_guild_hall"]
-	var table := hall.props.get_node("table_broken") as Sprite2D
-	check(not hall.can_stand(table.position - Vector2(0, 6)) and hall.can_stand(table.position + Vector2(48, 10)),
+	check(not hall.can_stand(Vector2(382, 374)) and hall.can_stand(Vector2(450, 374)),
 		"the table blocks feet and its aisle is open")
 	var raw_spawn: Array = hall.data["shared_spawn"]
 	var shared_spawn := Vector2(raw_spawn[0], raw_spawn[1])

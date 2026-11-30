@@ -27,6 +27,7 @@ const STORY_FONT := preload("res://assets/fonts/body_12.tres")
 const SPEED := 100.0
 const INTERACT_RANGE := 34.0
 const VIEW := Vector2(640, 360)
+const QUEST_BOARD := preload("res://src/ui/quest_board.gd")
 
 
 @onready var avatar: AnimatedSprite2D = $Avatar
@@ -42,6 +43,7 @@ var guild_sign: Label
 
 signal story_next
 signal story_choice_selected(index: int)
+signal guild_hall_exited
 
 var campaign := false
 var story_busy := false
@@ -63,6 +65,9 @@ var guild_form: PanelContainer
 var pause_menu: PauseMenu
 var journal: Array = []
 var finished_room_dialogue: Dictionary = {}
+var guild_hall_only := false
+var quest_board: QuestBoard
+var _board_prompt: Button
 
 
 func _ready() -> void:
@@ -72,6 +77,16 @@ func _ready() -> void:
 		push_error("Could not load Canto I opening triggers")
 		return
 	opening = PrologueTriggers.new(script_data)
+	_board_prompt = Button.new()
+	_board_prompt.text = "ui.quest_board.interact"
+	_board_prompt.position = Vector2(18, 318)
+	_board_prompt.pressed.connect(_open_quest_board)
+	_board_prompt.hide()
+	$HUD.add_child(_board_prompt)
+	if guild_hall_only:
+		opening.flags["FLAG_FIRE_LIT"] = true
+		_show_zone("z5_guild_hall", "south")
+		return
 	campaign = "--canto-campaign" in LaunchOptions.args()
 	if campaign:
 		_load_story(script_data)
@@ -88,8 +103,9 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if not is_instance_valid(map) or story_busy or is_instance_valid(pause_menu):
+	if not is_instance_valid(map) or story_busy or is_instance_valid(pause_menu) or _quest_board_visible():
 		return
+	_board_prompt.visible = _at_quest_board()
 	var direction := Input.get_vector("walk_left", "walk_right", "walk_up", "walk_down")
 	if campaign or map.data["zone"] == "Z0" and not opening.flags.has("FLAG_SEA_SEEN"):
 		for area: String in map.areas_at(avatar.position):
@@ -108,6 +124,9 @@ func _physics_process(delta: float) -> void:
 	var exit_name := map.exit_at(avatar.position)
 	if exit_name.is_empty():
 		return
+	if guild_hall_only:
+		guild_hall_exited.emit()
+		return
 	if (campaign or map.data["zone"] == "Z0") and not map.exit_open(exit_name, opening.flags):
 		if map.data["zone"] == "Z0":
 			_caption()
@@ -123,7 +142,22 @@ func _physics_process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not campaign or story_busy or is_instance_valid(pause_menu) or not event.is_action_pressed("ui_cancel"):
+	if story_busy or is_instance_valid(pause_menu) or _quest_board_visible():
+		return
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed and _at_quest_board():
+		var at := _nearby_quest_board()
+		var clicked: Vector2 = get_global_transform_with_canvas().affine_inverse() * event.position
+		if Rect2(at + Vector2(-47, -110), Vector2(94, 91)).has_point(clicked):
+			get_viewport().set_input_as_handled()
+			_open_quest_board()
+			return
+	if not event.is_action_pressed("ui_cancel"):
+		return
+	if guild_hall_only:
+		get_viewport().set_input_as_handled()
+		guild_hall_exited.emit()
+		return
+	if not campaign:
 		return
 	get_viewport().set_input_as_handled()
 	pause_menu = PauseMenu.new()
@@ -141,13 +175,17 @@ func _on_setting(key: String, _value: Variant) -> void:
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if not is_instance_valid(map) or is_instance_valid(pause_menu) or not event is InputEventKey:
+	if not is_instance_valid(map) or is_instance_valid(pause_menu) or _quest_board_visible() or not event is InputEventKey:
 		return
 	if event.physical_keycode != KEY_E or not event.pressed or event.echo:
 		return
 	if story_busy:
 		if is_instance_valid(message_panel) and message_panel.visible and not choice_buttons.visible:
 			story_next.emit()
+		return
+	if _at_quest_board():
+		get_viewport().set_input_as_handled()
+		_open_quest_board()
 		return
 	if not campaign and map.data["zone"] != "Z0":
 		return
@@ -162,6 +200,40 @@ func _unhandled_key_input(event: InputEvent) -> void:
 				_collect(target)
 			if _handle_opening("interact", target):
 				break
+
+
+func _at_quest_board() -> bool:
+	return _nearby_quest_board() != Vector2.INF
+
+
+func _nearby_quest_board() -> Vector2:
+	if not is_instance_valid(map):
+		return Vector2.INF
+	var nearest := Vector2.INF
+	var best := INTERACT_RANGE
+	for name: String in map.data["anchors"]:
+		if name.begins_with("quest_board"):
+			var at := map.anchor_position(name)
+			var distance := avatar.position.distance_to(at)
+			if distance <= best:
+				nearest = at
+				best = distance
+	return nearest
+
+
+func _quest_board_visible() -> bool:
+	return is_instance_valid(quest_board) and quest_board.visible
+
+
+func _open_quest_board() -> void:
+	if not _at_quest_board() or story_busy or is_instance_valid(pause_menu) or _quest_board_visible():
+		return
+	if not is_instance_valid(quest_board):
+		quest_board = QUEST_BOARD.new()
+		$HUD.add_child(quest_board)
+	avatar.pause()
+	_board_prompt.hide()
+	quest_board.open_board()
 
 
 func _handle_opening(kind: String, target: String) -> bool:
@@ -566,6 +638,7 @@ func _show_zone(zone: String, entry := "") -> void:
 		remove_child(map)
 		map.queue_free()
 	map = next
+	_board_prompt.hide()
 	y_sort_enabled = map.y_sort_enabled
 	avatar.z_index = 0 if y_sort_enabled else 2
 	add_child(map)
@@ -663,5 +736,6 @@ func _pose_avatar(still: bool) -> void:
 	if still:
 		avatar.set_frame_and_progress(0, 0.0)
 		avatar.pause()
+	var actor_size: Array = map.data.get("actor_size", [0, 0])
 	CharacterArt.place_sprite(avatar, avatar.sprite_frames.get_frame_texture(clip, avatar.frame),
-		CharacterArt.map_extent(), 0.0)
+		CharacterArt.map_extent(), 0.0, Vector2(actor_size[0], actor_size[1]))

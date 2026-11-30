@@ -190,3 +190,4 @@
 | [#332](https://github.com/TronkIshere/Luna-Dust/issues/332) | `P65-GATE-01` | 6.5.7 Integration and acceptance — Phase 6.5 closure: no placeholder left, one light, palette and view | P65 | gate | [ISSUE-0332.md](ISSUE-0332.md) | OPEN | NOT STARTED |
 | [#343](https://github.com/TronkIshere/Luna-Dust/issues/343) | `P6-BUG-343` | Sanctuary tab titles are node names and are not localized | P6 | bug | [ISSUE-0343.md](ISSUE-0343.md) | CLOSED | DONE |
 | [#356](https://github.com/TronkIshere/Luna-Dust/issues/356) | `P6-TOOLS-01` | Scope issue-context checks to the selected dependency graph | P6 | bug | [ISSUE-0356.md](ISSUE-0356.md) | CLOSED | DONE |
+| [#394](https://github.com/TronkIshere/Luna-Dust/issues/394) | `P10-QB-01` | [P10-QB-01] 10.1 — Build the Guild Hall Quest Board | P10 | implementation | [ISSUE-0394.md](ISSUE-0394.md) | OPEN | IN PROGRESS |

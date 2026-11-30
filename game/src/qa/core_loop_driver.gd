@@ -186,7 +186,8 @@ func _reflects(before: Dictionary, after: Dictionary, party: Array) -> bool:
 		"survivors_kept": receipt["survivors"].all(func(id: String) -> bool: return id in names),
 		"memorial": _screen.memorial.get_child_count() == fallen,
 		"company_listed": _screen.company.get_child_count() == names.size(),
-		"summary": _screen.summary.text.begins_with("Week %d" % int(after["week"])),
+		"summary": _screen.summary.text.begins_with(tr("ui.sanctuary.heading") % [int(after["week"]),
+			int(after["dust"]), fallen, names.size(), int(after.get("roster_limit", names.size()))]),
 	}
 	for check: String in checks:
 		if not checks[check]:

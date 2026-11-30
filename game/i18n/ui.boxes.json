@@ -2352,6 +2352,103 @@
   "ui.title.start_expedition": {
    "w": 200,
    "lines": 1
+  },
+  "ui.quest_board.title": {
+   "w": 205,
+   "lines": 1,
+   "font": "heading"
+  },
+  "ui.quest_board.preview": {
+   "w": 205,
+   "lines": 1
+  },
+  "ui.quest_board.close": {
+   "w": 205,
+   "lines": 1
+  },
+  "ui.quest_board.hall": {
+   "w": 205,
+   "lines": 1
+  },
+  "ui.quest_board.interact": {
+   "w": 205,
+   "lines": 1
+  },
+  "ui.quest_board.filter": {
+   "w": 205,
+   "lines": 1
+  },
+  "ui.quest_board.all": {
+   "w": 205,
+   "lines": 1
+  },
+  "ui.quest_board.expedition": {
+   "w": 205,
+   "lines": 1
+  },
+  "ui.quest_board.recruitment": {
+   "w": 205,
+   "lines": 1
+  },
+  "ui.quest_board.event": {
+   "w": 205,
+   "lines": 1
+  },
+  "ui.quest_board.bounty": {
+   "w": 205,
+   "lines": 1
+  },
+  "ui.quest_board.notice": {
+   "w": 205,
+   "lines": 1
+  },
+  "ui.quest_board.open": {
+   "w": 205,
+   "lines": 1
+  },
+  "ui.quest_board.full": {
+   "w": 205,
+   "lines": 1
+  },
+  "ui.quest_board.closed": {
+   "w": 205,
+   "lines": 1
+  },
+  "ui.quest_board.cancelled": {
+   "w": 205,
+   "lines": 1
+  },
+  "ui.quest_board.page": {
+   "w": 250,
+   "lines": 1
+  },
+  "ui.quest_board.previous": {
+   "w": 205,
+   "lines": 1
+  },
+  "ui.quest_board.next": {
+   "w": 205,
+   "lines": 1
+  },
+  "ui.quest_board.refresh": {
+   "w": 205,
+   "lines": 1
+  },
+  "ui.quest_board.new_posts": {
+   "w": 205,
+   "lines": 1
+  },
+  "ui.quest_board.loading": {
+   "w": 450,
+   "lines": 1
+  },
+  "ui.quest_board.unavailable": {
+   "w": 450,
+   "lines": 1
+  },
+  "ui.quest_board.empty": {
+   "w": 450,
+   "lines": 1
   }
  }
 }
