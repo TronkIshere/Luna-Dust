@@ -20,6 +20,8 @@ import lunadust.server.economy.Ledger;
 import lunadust.server.expeditions.Expeditions;
 import lunadust.runtime.HostedCoopExpedition;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -41,6 +43,120 @@ class CoopApiTest {
     record Player(String id, String token) {}
     private static final Map<String, Object> ROSTER = Map.of("roster", List.of("knight_1", "rogue_2"));
     private static final Map<String, Object> EXPEDITION = Map.of("scenario_id", "expedition", "tier", "easy");
+
+    @ParameterizedTest
+    @ValueSource(strings = {"canto1:root_mother", "expedition"})
+    void recruitedPriestessCarriesTheSameForgedHolyRodIntoSoloAndCoop(String route) {
+        var api = new ApiClient(port);
+        var owner = present(api);
+        long account = Long.parseLong(owner.id());
+        var sanctuary = ok(call(api, owner, "POST", "/expeditions/queries", Map.of(
+                "type", "query_request", "request_id", "priestess-recruits", "session_id", "sanctuary",
+                "versions", Map.of("contract", "v2", "rules", "p3", "content", "p3"),
+                "query", Map.of("type", "get_sanctuary")), key()));
+        List<String> offers = read(sanctuary, "$.view.recruits[?(@.role == 'priestess')].id");
+        assertEquals(List.of("priestess-wayfarer-1"), offers);
+        assertEquals(5, ((List<?>) read(sanctuary, "$.view.recruits")).size());
+        var recruit = Map.<String, Object>of("type", "recruit", "recruit_id", offers.getFirst());
+        var recruited = soloCommand(api, owner, "sanctuary", 1, 0, recruit);
+        List<String> priestesses = read(recruited, "$.view.roster[?(@.role == 'priestess')].id");
+        assertEquals(1, priestesses.size());
+        String priestess = priestesses.getFirst();
+        assertEquals(recruited.body(), soloCommand(api, owner, "sanctuary", 1, 0, recruit).body());
+        assertEquals(4, ((List<?>) read(recruited, "$.view.recruits")).size());
+
+        var minerals = List.of(Map.of("id", "canto1:mineral_copper_ore", "kind", "mineral", "quantity", 3),
+                Map.of("id", "canto1:mineral_coal", "kind", "mineral", "quantity", 1));
+        jdbc.sql("""
+                INSERT INTO settlements (account_id, expedition_id, ending, dust_awarded, receipt)
+                VALUES (?, 'holy-rod-fixture', 'partial_extraction', 0, ?::jsonb)
+                """).params(account, ContentJson.write(Map.of("returned_pack", minerals))).update();
+        long bank = ledger.open("system:forge-priestess-fixture", "system", null, "gold");
+        long user = ledger.open("player:gold:" + account, "player", account, "gold");
+        ledger.post("forge-priestess-fixture:" + account, "forge fixture",
+                List.of(new Ledger.Leg(bank, -19), new Ledger.Leg(user, 19)));
+        HttpResponse<String> forged = null;
+        for (String recipe : List.of("L02", "K02", "V05")) {
+            forged = ok(call(api, owner, "POST", "/sanctuary/forge", Map.of("recipe", recipe, "batches", 1), key()));
+        }
+        List<String> gear = read(forged, "$.gear_ids");
+        String rod = gear.getFirst();
+        assertEquals(0, ledger.balance(user));
+        assertEquals(409, call(api, owner, "POST", "/sanctuary/forge/maintenance",
+                Map.of("operation", "equip", "item", rod, "member", "knight_1"), key()).statusCode());
+        ok(call(api, owner, "POST", "/sanctuary/forge/maintenance",
+                Map.of("operation", "equip", "item", rod, "member", priestess), key()));
+
+        String session = "priestess-solo";
+        var solo = soloCommand(api, owner, session, 2, 0, Map.of("type", "start_run", "scenario_id", route, "tier", "easy",
+                "party_ids", List.of("knight_1", priestess), "supplies", List.of()));
+        List<String> soloParty = read(solo, "$.view.expedition.party[*].id");
+        assertTrue(soloParty.contains(priestess));
+        assertRod(solo, priestess, rod);
+        var soloMetadata = ok(call(api, owner, "GET", "/expeditions/" + session + "/presentation/v1?revision=1", null, key()));
+        assertEquals(rod, read(soloMetadata, "$.metadata.equipment." + priestess + ".weapon.id"));
+        soloCommand(api, owner, session, 3, 1, Map.of("type", "desperate_retreat"));
+
+        var leader = present(api);
+        String lobby = lobby(api, leader, owner);
+        ok(call(api, leader, "POST", lobby + "/ready", ROSTER, key()));
+        ok(call(api, owner, "POST", lobby + "/ready", Map.of("roster", List.of("knight_1", priestess)), key()));
+        var started = ok(call(api, leader, "POST", lobby + "/embark", Map.of("scenario_id", route, "tier", "easy"), key()));
+        String base = "/coop/v1/expeditions/" + read(started, "$.expedition_id");
+        var joined = ok(call(api, owner, "GET", base, null, key()));
+        List<String> coopParty = read(joined, "$.view.expedition.party[*].id");
+        assertTrue(coopParty.contains(priestess));
+        assertRod(joined, priestess, rod);
+        var ownMetadata = ok(call(api, owner, "GET", base + "/presentation/v1?revision=0", null, key()));
+        assertEquals(rod, read(ownMetadata, "$.metadata.equipment." + priestess + ".weapon.id"));
+        assertEquals("canto1:priestess_holy_rod", read(ownMetadata, "$.metadata.equipment." + priestess + ".weapon.template_id"));
+
+        if (route.equals("expedition")) {
+            for (var member : List.of(leader, owner)) {
+                walk(api, member, base, "south");
+                walk(api, member, base, "west");
+            }
+            command(api, leader, base, Map.of("type", "approach", "member_id", "knight_1", "initiative", "party"));
+            String actor = owner.id() + ":" + priestess;
+            for (int decision = 0; decision < 8; decision++) {
+                var state = ok(call(api, owner, "GET", base, null, key()));
+                String turn = read(state, "$.turn_owner");
+                if (actor.equals(read(state, "$.view.active_actor_id"))) {
+                    assertEquals(owner.id(), turn);
+                    String strike = "canto1:priestess_rod_strike";
+                    List<String> targets = read(state, "$.view.actions[?(@.skill_id == '" + strike + "')].target_ids[*]");
+                    assertFalse(targets.isEmpty());
+                    Number encounter = read(state, "$.encounter_id"), turnId = read(state, "$.decision_id");
+                    var played = ok(call(api, owner, "POST", base + "/decide", Map.of(
+                            "encounter_id", encounter, "decision_id", turnId,
+                            "action", Map.of("type", "use_skill", "skill_id", strike, "target_id", targets.getFirst())), key()));
+                    List<String> acted = read(played, "$.events[?(@.type == 'action_resolved' && @.actor_id == '" + actor + "')].skill_id");
+                    assertTrue(acted.contains(strike));
+                    return;
+                }
+                battle(api, turn.equals(owner.id()) ? owner : leader, base, true);
+            }
+            throw new AssertionError("The Priestess did not receive a turn in the shared encounter");
+        }
+    }
+
+    private static void assertRod(HttpResponse<String> view, String priestess, String serial) {
+        List<Map<String, Object>> gear = read(view, "$.view.expedition.forge_gear");
+        var rod = gear.stream().filter(row -> serial.equals(row.get("id"))).findFirst().orElseThrow();
+        assertEquals(priestess, rod.get("member_id"));
+        assertEquals("V05", ((Map<?, ?>) rod.get("wear")).get("recipe"));
+        assertEquals(30, ((Map<?, ?>) rod.get("wear")).get("durability"));
+    }
+
+    private static HttpResponse<String> soloCommand(ApiClient api, Player player, String session, int seq, int revision,
+                                                      Map<String, Object> action) {
+        String key = session + "-" + seq;
+        var envelope = Map.of("type", "command_request", "request_id", key, "session_id", session,
+                "versions", Map.of("contract", "v2", "rules", "p3", "content", "p3"),
+                "expected_revision", revision, "idempotency_key", key, "command", action);
+        return ok(call(api, player, "POST", "/expeditions/" + session + "/commands",
+                Map.of("seq", seq, "command", envelope), key));
+    }
 
     @Test
     void forgedSuppliesStayWithTheirCoopOwnerAndSettleExactlyOnce() {

@@ -25,6 +25,7 @@ import java.util.TreeMap;
  * restart, and its roster consequences are written in the same atomic save as its receipt.
  */
 final class LocalSettlement {
+    static final String PRIESTESS = "priestess";
     static final List<String> CLASSES = List.of("knight", "rogue", "barber_surgeon", "dustreader");
     static final int REST_COST = 10;
     static final int REST_RELIEF = 50;
@@ -63,7 +64,7 @@ final class LocalSettlement {
         }
 
         static Character parse(Object value) {
-            if (!(value instanceof Map<?, ?> row) || !(row.get("id") instanceof String id) || !CLASSES.contains(row.get("role"))
+            if (!(value instanceof Map<?, ?> row) || !(row.get("id") instanceof String id) || !(CLASSES.contains(row.get("role")) || PRIESTESS.equals(row.get("role")))
                     || !(row.get("seed") instanceof Long seed) || seed.intValue() != seed
                     || !(row.get("stress") instanceof Long stress) || !(row.get("collapsed") instanceof Boolean collapsed)
                     || !(row.get("resting_until") instanceof Long resting) || resting < 0) {
@@ -132,7 +133,11 @@ final class LocalSettlement {
     }
 
     synchronized Map<String, Object> sanctuary(Set<String> away) throws IOException {
-        return query(document -> projection(document, away));
+        return sanctuary(away, false);
+    }
+
+    synchronized Map<String, Object> sanctuary(Set<String> away, boolean priestessEnabled) throws IOException {
+        return query(document -> projection(document, away, priestessEnabled));
     }
 
     synchronized long revision() throws IOException {
@@ -188,6 +193,11 @@ final class LocalSettlement {
     }
 
     synchronized void act(String kind, String target, int seed, Set<String> away, boolean goldService) throws IOException, Refused {
+        act(kind, target, seed, away, goldService, false);
+    }
+
+    synchronized void act(String kind, String target, int seed, Set<String> away, boolean goldService, boolean priestessEnabled)
+            throws IOException, Refused {
         withDocument(document -> {
             var company = document.company;
             long week = week(document);
@@ -196,7 +206,7 @@ final class LocalSettlement {
             long next = company.next;
             long spent = company.spent;
             if (kind.equals("recruit") || kind.equals("dismiss")) {
-                var offer = offers(document).stream().filter(row -> row.get("id").equals(target)).findFirst()
+                var offer = offers(document, priestessEnabled).stream().filter(row -> row.get("id").equals(target)).findFirst()
                         .orElseThrow(() -> new Refused("recruit_unavailable"));
                 if (kind.equals("recruit") && roster.size() >= ROSTER_LIMIT) throw new Refused("roster_full");
                 String role = (String) offer.get("role");
@@ -293,7 +303,7 @@ final class LocalSettlement {
     }
 
     /** Four free level 1 Wayfarers per Week (#235), each of a random prototype class fixed for that Week and slot. */
-    private static List<Map<String, Object>> offers(Document document) {
+    private static List<Map<String, Object>> offers(Document document, boolean priestessEnabled) {
         long week = week(document);
         var offers = new ArrayList<Map<String, Object>>();
         for (int slot = 0; slot < RECRUITS_PER_WEEK; slot++) {
@@ -303,6 +313,10 @@ final class LocalSettlement {
                 mixed = (mixed ^ (mixed >>> 31)) * 0xBF58476D1CE4E5B9L;
                 offers.add(Map.of("id", id, "role", CLASSES.get((int) Math.floorMod(mixed >>> 33, (long) CLASSES.size()))));
             }
+        }
+        String priestessOffer = "priestess-wayfarer-" + week;
+        if (priestessEnabled && !document.company.recruited.contains(priestessOffer)) {
+            offers.add(Map.of("id", priestessOffer, "role", PRIESTESS));
         }
         return offers;
     }
@@ -385,7 +399,7 @@ final class LocalSettlement {
         }
     }
 
-    private static Map<String, Object> projection(Document document, Set<String> away) {
+    private static Map<String, Object> projection(Document document, Set<String> away, boolean priestessEnabled) {
         var history = new ArrayList<Map<String, Object>>();
         for (var entry : document.receipts.entrySet()) {
             var receipt = FallenGear.deferredReceipt(entry.getValue(), document.deferredFallen.getOrDefault(entry.getKey(), Set.of()));
@@ -405,7 +419,7 @@ final class LocalSettlement {
                     "xp_next", Character.toNext(member.level));
         }).toList();
         var view = new TreeMap<String, Object>(Map.of("type", "sanctuary", "week", week, "dust", dust(document), "settlements", history,
-                "roster", roster, "recruits", offers(document), "rest_cost", (long) REST_COST,
+                "roster", roster, "recruits", offers(document, priestessEnabled), "rest_cost", (long) REST_COST,
                 "roster_limit", (long) ROSTER_LIMIT));
         var minerals = MineralDeposits.stash(document.receipts.values());
         if (!minerals.isEmpty()) view.put("mineral_stash", minerals);

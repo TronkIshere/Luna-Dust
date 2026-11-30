@@ -42,6 +42,7 @@ public final class HostedAuthority {
         sessions = new ExpeditionSessions(content.expedition(), ranked, content.wire(),
                 () -> worldModifier != null ? worldModifier : WorldModifier.load(content.modifier()), seeds, trace -> { }, settlement, null,
                 () -> acceptedAt != null ? acceptedAt : System.currentTimeMillis());
+        sessions.useCantoRoster(cooperativeCanto);
     }
 
     /** True while an expedition is running; its content version is pinned until it ends. */
@@ -117,6 +118,7 @@ public final class HostedAuthority {
     public void use(Content next) {
         cooperativeCanto = next.cooperativeCanto();
         sessions.use(next.expedition(), new RankedSessions(next.ranked(), next.wire(), seeds, trace -> { }));
+        sessions.useCantoRoster(cooperativeCanto);
     }
 
     /** The classes that embarked on {@code session} (telemetry, #112); empty for an unknown session. */
@@ -167,13 +169,20 @@ public final class HostedAuthority {
 
     public Map<String, Object> reply(Object request, Object worldModifier, boolean enableRecoveryForNewRuns, Boolean dustDrop,
                                      Long acceptedAt, Integer variant, int layoutVersion, boolean miningEnabled, boolean forgeEnabled) {
+        return reply(request, worldModifier, enableRecoveryForNewRuns, dustDrop, acceptedAt, variant, layoutVersion,
+                miningEnabled, forgeEnabled, false);
+    }
+
+    public Map<String, Object> reply(Object request, Object worldModifier, boolean enableRecoveryForNewRuns, Boolean dustDrop,
+                                     Long acceptedAt, Integer variant, int layoutVersion, boolean miningEnabled, boolean forgeEnabled,
+                                     boolean priestessEnabled) {
         this.worldModifier = worldModifier == null ? null : WorldModifier.parse(worldModifier);
         var routes = dustDrop == null || cooperativeCanto == null ? null
                 : acceptedAt == null ? cooperativeCanto : new CantoExpeditions(cooperativeCanto.ranked(), null, variant == null ? OssuaryDungeon.VERSION : layoutVersion);
         sessions.useSoloRoutes(routes);
         this.acceptedAt = acceptedAt;
         try {
-            return sessions.reply(request, enableRecoveryForNewRuns, dustDrop, variant, miningEnabled, forgeEnabled);
+            return sessions.reply(request, enableRecoveryForNewRuns, dustDrop, variant, miningEnabled, forgeEnabled, priestessEnabled);
         } finally {
             this.acceptedAt = null;
         }

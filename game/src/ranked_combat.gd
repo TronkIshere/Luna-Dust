@@ -1248,8 +1248,9 @@ func _present_sanctuary(response: Dictionary) -> bool:
 		_shared.hunt_roster.assign(ready.map(func(member: Dictionary) -> String: return member["id"]))
 	var dismiss: Array[Dictionary] = []
 	for offer: Dictionary in view["recruits"]:
-		recruits.append({"id": offer["id"], "label": tr("ui.sanctuary.hire") % tr(ROLES[offer["role"]])})
-		dismiss.append({"id": offer["id"], "label": tr("ui.sanctuary.dismiss") % tr(ROLES[offer["role"]])})
+		var role := tr("ui.role." + str(offer["role"]))
+		recruits.append({"id": offer["id"], "label": tr("ui.sanctuary.hire") % role})
+		dismiss.append({"id": offer["id"], "label": tr("ui.sanctuary.dismiss") % role})
 	var tiers: Array[Dictionary] = []
 	for tier: Dictionary in view.get("tiers", []):
 		tiers.append({"id": tier["id"], "label": tr("ui.sanctuary.tier_xp") % [tr(TIER_NAMES[tier["id"]]), int(tier["xp"])],

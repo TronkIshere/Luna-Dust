@@ -51,6 +51,7 @@ final class ExpeditionSessions {
     private final Consumer<Map<String, Object>> record;
     private final LocalSettlement settlement;
     private CantoExpeditions canto;
+    private RankedSessions cantoRoster;
     private long account;
     private boolean goldServices;
     private static final Set<String> HUB = Set.of("recruit", "dismiss", "rest");
@@ -114,6 +115,10 @@ final class ExpeditionSessions {
 
     synchronized void useSoloRoutes(CantoExpeditions routes) { canto = routes; }
 
+    synchronized void useCantoRoster(CantoExpeditions source) {
+        cantoRoster = source == null ? null : new RankedSessions(source.ranked(), wire, seeds, ignored -> {});
+    }
+
     synchronized void bindAccount(long account) {
         if (account <= 0) throw new IllegalArgumentException("Invalid account");
         this.account = account;
@@ -130,7 +135,9 @@ final class ExpeditionSessions {
         for (var member : basis.roster()) {
             current.add(member.id());
             if (!issued.add(member.id())) continue;
-            for (var item : ranked.starterGear(member)) {
+            var rules = LocalSettlement.PRIESTESS.equals(member.role()) ? cantoRoster : ranked;
+            if (rules == null) throw new IllegalStateException("Priestess roster requires the Canto I class catalogue");
+            for (var item : rules.starterGear(member)) {
                 gear.put(instanceId(account, item.id()), new TradeInventory.Item(item.templateId(), item.kind(), member.id(), false));
             }
         }
@@ -223,6 +230,13 @@ final class ExpeditionSessions {
 
     synchronized Map<String, Object> reply(Object payload, boolean enableRecoveryForNewRuns, Boolean dustDrop,
                                            Integer pinnedVariant, boolean miningEnabled, boolean forgeEnabled) {
+        return reply(payload, enableRecoveryForNewRuns, dustDrop, pinnedVariant, miningEnabled, forgeEnabled, false);
+    }
+
+    synchronized Map<String, Object> reply(Object payload, boolean enableRecoveryForNewRuns, Boolean dustDrop,
+                                           Integer pinnedVariant, boolean miningEnabled, boolean forgeEnabled,
+                                           boolean priestessEnabled) {
+        priestessEnabled = priestessEnabled && cantoRoster != null;
         goldServices = dustDrop != null;
         String id = requestId(payload);
         if (!wire.validRequest(payload)) return error(id, "invalid_message", false);
@@ -235,7 +249,7 @@ final class ExpeditionSessions {
             if ("get_sanctuary".equals(query.get("type"))) {
                 try {
                     var response = envelope("view_result", id, session, settlement.revision());
-                    response.put("view", sanctuary(true));
+                    response.put("view", sanctuary(true, priestessEnabled));
                     return wire.validResponse(response) ? response : error(id, "temporarily_unavailable", true);
                 } catch (IOException unavailable) {
                     return error(id, "temporarily_unavailable", true);
@@ -247,7 +261,7 @@ final class ExpeditionSessions {
         long expected = ((Number) request.get("expected_revision")).longValue();
         var command = (Map<?, ?>) request.get("command");
         String kind = (String) command.get("type");
-        if (HUB.contains(kind)) return hub(id, session, key, expected, command);
+        if (HUB.contains(kind)) return hub(id, session, key, expected, command, priestessEnabled);
         var receipt = run == null ? null : run.receipts.get(key);
         if (receipt != null) {
             if (expected != receipt.revision() || !receipt.command().equals(command)) return error(id, "idempotency_conflict", false);
@@ -298,6 +312,10 @@ final class ExpeditionSessions {
                 pinned = modifier.load();
             } catch (IOException | IllegalArgumentException invalidModifier) {
                 return error(id, "invalid_command", false);
+            }
+            if (!isCanto && embarked != null && ((List<?>) roles).contains(LocalSettlement.PRIESTESS)) {
+                if (cantoRoster == null) return error(id, "invalid_command", false);
+                rules = cantoRoster;
             }
             if (!rules.fits((List<?>) roles)) return error(id, "invalid_command", false);
             SupplySelection selected = null;
@@ -426,7 +444,7 @@ final class ExpeditionSessions {
 
     /** Prepares a detached company for a party that has checked both company locks. */
     synchronized Run prepareCoop(String session, List<String> selected, String scenario, String difficulty, int seed, WorldModifier pinned, CantoExpeditions cooperativeCanto, Integer variant,
-                                 boolean forgeEnabled) throws IOException, LocalSettlement.Refused {
+                                 boolean forgeEnabled, boolean sharedPriestessRules) throws IOException, LocalSettlement.Refused {
         boolean isCanto = !"expedition".equals(scenario);
         if (selected.size() != CoopPartyRules.MEMBERS_PER_ACCOUNT || hasActiveRun()
                 || isCanto && (cooperativeCanto == null || !CantoExpeditions.ROUTES.contains(scenario))) {
@@ -439,7 +457,9 @@ final class ExpeditionSessions {
                 throw new LocalSettlement.Refused(tier.refusal(member.level()));
             }
         }
-        var rules = isCanto ? new RankedSessions(cooperativeCanto.ranked(), wire, seeds, ignored -> {}) : ranked;
+        var rules = isCanto ? new RankedSessions(cooperativeCanto.ranked(), wire, seeds, ignored -> {})
+                : sharedPriestessRules ? cantoRoster : ranked;
+        if (rules == null) throw new LocalSettlement.Refused("invalid_party");
         var route = isCanto ? cooperativeCanto.route(scenario, tier.id(), seed, variant) : null;
         return start(session, roster.stream().map(LocalSettlement.Character::role).toList(), roster, seed, pinned, tier, rules, route,
                 content.supplies(), variant, forgeEnabled ? tradeCompany(account).inventory() : settlement.tradedInventory());
@@ -511,8 +531,8 @@ final class ExpeditionSessions {
     }
 
     /** The Sanctuary projection with each member's answer to every tier and the tier experience (#235). */
-    private Map<String, Object> sanctuary(boolean includeDeathTarget) throws IOException {
-        var view = new HashMap<String, Object>(settlement.sanctuary(away()));
+    private Map<String, Object> sanctuary(boolean includeDeathTarget, boolean priestessEnabled) throws IOException {
+        var view = new HashMap<String, Object>(settlement.sanctuary(away(), priestessEnabled));
         var roster = new ArrayList<Map<String, Object>>();
         for (var row : (List<?>) view.get("roster")) {
             var member = new HashMap<String, Object>();
@@ -549,7 +569,8 @@ final class ExpeditionSessions {
         return away;
     }
 
-    private Map<String, Object> hub(String id, String session, String key, long expected, Map<?, ?> command) {
+    private Map<String, Object> hub(String id, String session, String key, long expected, Map<?, ?> command,
+                                    boolean priestessEnabled) {
         var receipt = hubReceipts.get(key);
         if (receipt != null) {
             if (expected != receipt.revision() || !receipt.command().equals(command)) return error(id, "idempotency_conflict", false);
@@ -561,9 +582,9 @@ final class ExpeditionSessions {
             if (expected != settlement.revision()) return error(id, "stale_revision", true);
             String kind = (String) command.get("type");
             settlement.act(kind, (String) command.get(kind.equals("rest") ? "member_id" : "recruit_id"),
-                    seeds.getAsInt(), away(), goldServices);
+                    seeds.getAsInt(), away(), goldServices, priestessEnabled);
             var response = envelope("command_result", id, session, settlement.revision());
-            response.put("view", sanctuary(false));
+            response.put("view", sanctuary(false, priestessEnabled));
             response.put("events", List.of());
             if (!wire.validResponse(response)) throw new IllegalStateException("Invalid Sanctuary projection");
             hubReceipts.put(key, new Receipt(expected, Map.copyOf(command), Map.copyOf(response)));

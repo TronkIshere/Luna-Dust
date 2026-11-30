@@ -275,7 +275,7 @@ public class Expeditions {
                                 """).params(LOG_TYPE, Long.toString(account), historyKey).query(Long.class).single();
                         variant = DungeonRotation.pick(scenario, difficulty, "account:" + account, ordinal, rewardRandom.nextInt(), layoutVersion);
                     }
-                    Map<String, Object> reply = host.authority.reply(request, modifier, true, dustDrop, acceptedAt[0], variant, layoutVersion, true, true);
+                    Map<String, Object> reply = host.authority.reply(request, modifier, true, dustDrop, acceptedAt[0], variant, layoutVersion, true, true, true);
                     if (!knownSession && variant != null && "command_result".equals(reply.get("type"))) {
                         layout.put("layout_variant", variant);
                         layout.put("layout_version", layoutVersion);
@@ -292,7 +292,7 @@ public class Expeditions {
                     telemetry.observe(account, host.version, request, reply, dust, host.authority::roles);
                     return new StoredResponse(200, ContentJson.write(reply));
                 }, () -> "{\"pack_version\":" + version[0] + ",\"recovery_v1\":true"
-                        + ",\"dust_drop_v1\":" + dustDrop + ",\"mining_v1\":true,\"forge_v1\":true,\"accepted_at_ms\":" + acceptedAt[0]
+                        + ",\"dust_drop_v1\":" + dustDrop + ",\"mining_v1\":true,\"forge_v1\":true,\"priestess_v1\":true,\"accepted_at_ms\":" + acceptedAt[0]
                         + (layout.containsKey("layout_variant") ? ",\"layout_variant\":" + layout.get("layout_variant")
                                 + ",\"layout_version\":" + layout.get("layout_version") : "")
                         + (layout.containsKey("layout_history_key") ? ",\"layout_history_key\":" + ContentJson.write(layout.get("layout_history_key")) : "")
@@ -313,7 +313,8 @@ public class Expeditions {
         synchronized (lock(account)) {
             Long now = request.get("query") instanceof Map<?, ?> query && "get_view".equals(query.get("type"))
                     ? expeditionClock() : null;
-            var reply = host(account, lastSeq(account)).authority.reply(request, world.activeModifier(REGION), false, false, now);
+            var reply = host(account, lastSeq(account)).authority.reply(request, world.activeModifier(REGION), false, false,
+                    now, null, DungeonRotation.VERSION, false, false, true);
             if (reply.get("view") instanceof Map<?, ?> view && "sanctuary".equals(view.get("type"))) {
                 var projection = new java.util.HashMap<String, Object>();
                 view.forEach((key, value) -> projection.put((String) key, value));
@@ -436,7 +437,8 @@ public class Expeditions {
                     logged.get("accepted_at_ms") instanceof Number clock ? clock.longValue() : null,
                     logged.get("layout_variant") instanceof Number variant ? variant.intValue() : null,
                     logged.get("layout_version") instanceof Number layout ? layout.intValue() : DungeonRotation.VERSION,
-                    Boolean.TRUE.equals(logged.get("mining_v1")), Boolean.TRUE.equals(logged.get("forge_v1")));
+                    Boolean.TRUE.equals(logged.get("mining_v1")), Boolean.TRUE.equals(logged.get("forge_v1")),
+                    Boolean.TRUE.equals(logged.get("priestess_v1")));
             if (!ContentJson.read(ContentJson.write(reply)).equals(ContentJson.read(entry.response()))) {
                 LOG.error("Expedition replay diverged for account {} at seq {}", account, entry.seq());
                 throw new IllegalStateException("expedition replay diverged at seq " + entry.seq());

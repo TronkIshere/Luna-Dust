@@ -206,7 +206,9 @@ final class RankedSessions {
     }
 
     ExpeditionConsequences.GearKind equipmentKind(String template) {
-        if (template.startsWith("canto1:forge_v")) return ExpeditionConsequences.GearKind.WEAPON;
+        if (template.startsWith("canto1:forge_v") || ForgeWear.starter(template) != null) {
+            return ExpeditionConsequences.GearKind.WEAPON;
+        }
         if (template.startsWith("canto1:forge_t")) {
             return Set.of("canto1:forge_t01", "canto1:forge_t03", "canto1:forge_t05", "canto1:forge_t06").contains(template)
                     ? ExpeditionConsequences.GearKind.ARMOR : ExpeditionConsequences.GearKind.TRINKET;

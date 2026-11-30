@@ -21,6 +21,10 @@ import lunadust.rules.StressMind;
 public final class HostedCoopExpedition {
     public record Company(long account, HostedAuthority authority, List<String> roster) {
         public Company { roster = List.copyOf(roster); }
+
+        boolean hasPriestess() {
+            return roster.stream().map(authority::rosterRole).anyMatch(LocalSettlement.PRIESTESS::equals);
+        }
     }
 
     public record Window(long decision, long battleSequence, String actor, long owner, Instant deadline) {}
@@ -133,8 +137,9 @@ public final class HostedCoopExpedition {
             this.scenario = scenario;
             this.recovery = recovery;
             WorldModifier pinned = modifier == null ? first.authority().cooperativeSessions().cooperativeModifier() : WorldModifier.parse(modifier);
-            Player a = prepare(id, first, scenario, difficulty, seed, pinned, layoutVersion, variant, forgeEnabled);
-            Player b = prepare(id, second, scenario, difficulty, seed, pinned, layoutVersion, variant, forgeEnabled);
+            boolean sharedPriestessRules = first.hasPriestess() || second.hasPriestess();
+            Player a = prepare(id, first, scenario, difficulty, seed, pinned, layoutVersion, variant, forgeEnabled, sharedPriestessRules);
+            Player b = prepare(id, second, scenario, difficulty, seed, pinned, layoutVersion, variant, forgeEnabled, sharedPriestessRules);
             for (Player player : List.of(a, b)) {
                 player.run().embarkedAt = embarkedAt;
                 player.run().dustDrop = dustDrop;
@@ -149,14 +154,15 @@ public final class HostedCoopExpedition {
     }
 
     private static Player prepare(String id, Company company, String scenario, String difficulty, int seed,
-                                  WorldModifier modifier, int layoutVersion, Integer variant, boolean forgeEnabled)
+                                  WorldModifier modifier, int layoutVersion, Integer variant, boolean forgeEnabled,
+                                  boolean sharedPriestessRules)
             throws IOException, LocalSettlement.Refused {
         var sessions = company.authority().cooperativeSessions();
         var canto = company.authority().cooperativeCanto();
         if (canto != null && (layoutVersion >= DungeonRotation.VERSION || layoutVersion >= 7 && OssuaryDungeon.BOSS.equals(scenario))) {
             canto = new CantoExpeditions(canto.ranked(), null, layoutVersion);
         }
-        var run = sessions.prepareCoop(id, company.roster(), scenario, difficulty, seed, modifier, canto, variant, forgeEnabled);
+        var run = sessions.prepareCoop(id, company.roster(), scenario, difficulty, seed, modifier, canto, variant, forgeEnabled, sharedPriestessRules);
         var roster = new CoopPartyRules.Company(company.account(), run.party.units().stream()
                 .map(unit -> new CoopPartyRules.Member(unit.id(), unit.size())).toList());
         return new Player(roster, sessions, run);
