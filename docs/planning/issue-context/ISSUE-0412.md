@@ -127,8 +127,8 @@ Synchronised from the GitHub issue:
 - **Status:** IN REVIEW
 - **Started:** 2026-12-01
 - **Branch:** `codex/p12-market-design`
-- **PR:** —
-- **Last verified commit:** —
+- **PR:** [#413](https://github.com/TronkIshere/Luna-Dust/pull/413)
+- **Last verified commit:** `d012e07`
 - **Merged commit:** —
 - **Work completed:** Drafted a shared Luna Dust market with wallet-free account settlement, P12.2 eligibility, fee accounting, custody, audit and devnet wallet reconciliation.
 - **Files changed:** [P12.3 market design](../phases/P12_3_SANCTUARY_MATERIALS_MARKET.md) and this issue context.
