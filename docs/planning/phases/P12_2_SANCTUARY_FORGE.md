@@ -6,11 +6,15 @@ Lò rèn được thiết kế cho một thị trường khoáng giữa người
 
 **Giai đoạn hiện tại: Solana devnet.** Luna Dust trên devnet chưa có giá trị thật. Mục tiêu của giai đoạn này là đo kinh tế: cung cầu khoáng, chi phí bảo dưỡng, lượng đốt. Luật chống bot chạy ở chế độ ghi nhận, và các yêu cầu pháp lý, kênh phát hành nằm ở [Trước khi lên mainnet](#trước-khi-lên-mainnet).
 
-## Bản thử trong game
+## Bản tích hợp trong game
 
-Bản thử mở lò tại khu lò sưởi Hội Quán bằng phím E. Danh mục hiển thị đủ 65 công thức và cho chế tạo 12 công thức tinh luyện, linh kiện ở mốc Cơ bản và Thợ. Máy chủ đối chiếu kho khai thác và số dư Vàng khi xác nhận. Nguyệt Lộ Thạch đã có mạch trong cả bốn dungeon, hiện ở ánh sáng dưới 50, bay hơi sau ba chuyến tiếp theo và có thể tinh luyện. Quest Board và màn chuẩn bị hiển thị mục tiêu tử trận theo độ khó. [PR triển khai #411](https://github.com/TronkIshere/Luna-Dust/pull/411)
+Từ bản cập nhật ngày 01/12/2026, dùng phím E ở lò sưởi Hội Quán để mở lò. Danh mục có 65 công thức. Đợt 1 bật 52 công thức, mỗi công thức áp dụng điều kiện mở tương ứng. Đợt 2 mở khi máy chủ bật danh mục đó. Vũ khí, giáp và trang sức chế tạo vào kho theo từng ID. Bộ vá và vật tư chế tạo xuất hiện trong túi chuẩn bị, với lựa chọn riêng cho từng tài khoản ở co-op. [PR triển khai #411](https://github.com/TronkIshere/Luna-Dust/pull/411)
 
-Vũ khí và vật tư mới, hít quặng, hao mòn, đại tu, rã đồ và giao dịch Luna Dust đang ở bước thiết kế. Đo tỷ lệ tử trận và hoàn thành trọn vẹn sau khi thử solo và co-op trên đủ bốn dungeon.
+Tab Bảo dưỡng hiển thị độ bền, lượt vá, lượt đại tu và chi phí. Người chơi có thể đổi trang bị, vá, đại tu và rã đồ vỡ. Trong dungeon, chọn bộ vá trong túi tại trại nghỉ để chọn món cần vá. Hao mòn dựa trên các hành động đã được máy chủ xác nhận. Tình trạng món đồ đi cùng ID qua kết quả rút và thu hồi.
+
+Chọn Nguyệt Lộ Thạch trong túi để hít lúc thám hiểm. Trong trận, chọn quặng ở danh sách vật phẩm của nhân vật đang hành động để hồi 3 HP và giữ lượt. Mỗi lượt cho phép một lần, kể cả trong co-op. Thuốc lò rèn dùng một hành động và hồi theo lượt của người nhận. Vật tư đi theo túi tài khoản và giữ hoặc mất theo kết quả rút của túi đó.
+
+Chỉ số và hiệu ứng vũ khí mới đang dùng thông số thử. Cần đo ngân sách sức mạnh, chi phí bảo dưỡng, tỷ lệ tử trận và tỷ lệ hoàn tất từ các chuyến chơi thực tế. Chợ Luna Dust nằm ở mốc P12.3.
 
 ## Nguyên tắc kinh tế
 

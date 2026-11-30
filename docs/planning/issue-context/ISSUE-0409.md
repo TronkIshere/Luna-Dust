@@ -125,22 +125,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN PROGRESS
+- **Status:** IN REVIEW
 - **Started:** 2026-11-30
 - **Branch:** `codex/409-p12-forge-01` for design and `codex/p12-forge-runtime` for implementation.
 - **PR:** [#410 design](https://github.com/TronkIshere/Luna-Dust/pull/410) and [#411 implementation](https://github.com/TronkIshere/Luna-Dust/pull/411).
-- **Last verified implementation commit:** `660ffd4`.
+- **Last verified implementation commit:** `c5462562`.
 - **Merged commit:** —
-- **Work completed:** Replaced the 48-recipe draft with the owner's 65-recipe revision. Added 21st mineral, all recipe previews, 12 executable recipes, authenticated Gold and storage transactions, Moondew expiry, and the four dungeon casualty targets.
+- **Work completed:** Replaced the 48-recipe draft with the owner's 65-recipe revision. Added the 21st mineral, all recipe previews and the 52 executable first-wave recipes. Connected equipment, supplies, battle wear, camp and Hall maintenance, salvage, Moondew field use and the four dungeon casualty targets.
 - **Files changed:** The forge design and catalogue, Guild Hall and preparation screens, authority, recipe and settlement projections, and risk report.
-- **Tests run and results:** Recipe counts and dependencies, 21 early minerals, 28 maintenance profiles, full raw-chain fees, Java rules, PostgreSQL Forge API, Godot Hall maps, preparation, Forge, Quest Board, i18n and exploration.
-- **AC status:** First playable slice validated. Gear and field mechanics, wear, devnet trading, and gameplay calibration remain open.
-- **Final interfaces and contracts:** Authenticated GET/POST `/sanctuary/forge` and optional death-risk and mineral-expiry projection fields.
-- **Known limitations / remaining work:** Crafting currently covers unlocked Basic and Smith material/component recipes. Campaign casualty targets and completion rates need measured playtests.
+- **Tests run and results:** Recipe counts and dependencies, 21 early minerals, 28 maintenance profiles, full raw-chain fees, Java rules with golden replays, and 31 distinct PostgreSQL tests covering Forge, solo, co-op and existing trade. Godot checks cover the Hall forge and patch flow, Sanctuary preparation, Quest Board, shared Sanctuary, combat, exploration and i18n.
+- **AC status:** The first 52 recipes now run through the forge with their unlocks, including equipment and expedition supplies. Maintenance, wear, raw Moondew and tonics are integrated. Gameplay calibration and devnet material trading are later checkpoints.
+- **Final interfaces and contracts:** Authenticated Forge and maintenance operations, journaled inventory, per-account co-op prep supplies, and field-item and camp-patch commands.
+- **Known limitations / remaining work:** Wave two remains disabled by default. Equipment variants use the class skill kits with provisional tuning. Supplies use the existing account pack custody on extraction. The combat power envelope and expedition outcomes require live playtests.
 - **Blockers:** Integration PRs #404 and #408 are upstream of the gameplay slice. New combat gear still needs numerical effect decisions.
 - **Decisions made during execution:** Common Dustreader lens overhaul uses only the Basic Copper patch kit, consistent with the starter maintenance rule. Casualty risk is measured per completed expedition rather than per character.
 - **Downstream implications:** P12.3 market requires provenance, eligibility, fee and burn accounting. Run P12.4 playtests separately by dungeon, tier and group size.
-- **Next exact action:** Connect crafted items and maintenance to character loadouts and expedition events, starting with Common equipment and Moondew field use.
+- **Next exact action:** Review the integration PR. Gather the first devnet balance sample before enabling wave two or opening the market.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md, this document and the forge design.
 
 ### Upstream change notices
