@@ -2,7 +2,7 @@
 
 > One execution-context document per GitHub issue. GitHub is the source of truth for status and dependencies; the context document holds the technical handoff. Rebuild with `python scripts/planning/issue_context.py index`. Workflow: [ISSUE_CONTEXT_WORKFLOW.md](../execution/ISSUE_CONTEXT_WORKFLOW.md). Session start: [CLAUDE_SESSION_STARTUP.md](../execution/CLAUDE_SESSION_STARTUP.md). Project facts: [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md).
 
-**186 context documents.** "GitHub" is the issue state when the index was built; "Handoff" is §M Status in the context document.
+**187 context documents.** "GitHub" is the issue state when the index was built; "Handoff" is §M Status in the context document.
 
 | # | Key | Title | Phase | Type | Context | GitHub | Handoff |
 |---|---|---|---|---|---|---|---|
@@ -191,4 +191,5 @@
 | [#343](https://github.com/TronkIshere/Luna-Dust/issues/343) | `P6-BUG-343` | Sanctuary tab titles are node names and are not localized | P6 | bug | [ISSUE-0343.md](ISSUE-0343.md) | CLOSED | DONE |
 | [#356](https://github.com/TronkIshere/Luna-Dust/issues/356) | `P6-TOOLS-01` | Scope issue-context checks to the selected dependency graph | P6 | bug | [ISSUE-0356.md](ISSUE-0356.md) | CLOSED | DONE |
 | [#394](https://github.com/TronkIshere/Luna-Dust/issues/394) | `P10-QB-01` | 10.1 — Build the Guild Hall Quest Board | P10 | implementation | [ISSUE-0394.md](ISSUE-0394.md) | CLOSED | IN REVIEW |
-| [#395](https://github.com/TronkIshere/Luna-Dust/issues/395) | `P10-QB-02` | 10.2 — Publish and moderate Quest Board posts | P10 | implementation | [ISSUE-0395.md](ISSUE-0395.md) | OPEN | IN REVIEW |
+| [#395](https://github.com/TronkIshere/Luna-Dust/issues/395) | `P10-QB-02` | 10.2 — Publish and moderate Quest Board posts | P10 | implementation | [ISSUE-0395.md](ISSUE-0395.md) | CLOSED | IN REVIEW |
+| [#396](https://github.com/TronkIshere/Luna-Dust/issues/396) | `P10-QB-03` | 10.3 — Register for events and reserve party seats | P10 | implementation | [ISSUE-0396.md](ISSUE-0396.md) | OPEN | IN PROGRESS |

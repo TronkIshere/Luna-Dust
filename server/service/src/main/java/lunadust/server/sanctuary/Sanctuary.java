@@ -7,7 +7,6 @@ import java.util.Map;
 import java.util.Optional;
 import lunadust.server.audit.AuditLog;
 import lunadust.server.web.ApiException;
-import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
@@ -37,11 +36,13 @@ public class Sanctuary {
     private final JdbcClient jdbc;
     private final TransactionTemplate tx;
     private final AuditLog audit;
+    private final PartySeats seats;
 
-    public Sanctuary(JdbcClient jdbc, TransactionTemplate tx, AuditLog audit) {
+    Sanctuary(JdbcClient jdbc, TransactionTemplate tx, AuditLog audit, PartySeats seats) {
         this.jdbc = jdbc;
         this.tx = tx;
         this.audit = audit;
+        this.seats = seats;
     }
 
     /** Enters or re-enters: a present account keeps its position, an absent one starts at its spawn point. */
@@ -139,10 +140,16 @@ public class Sanctuary {
         return tx.execute(s -> {
             requirePresent(account, "not_in_sanctuary");
             requirePresent(to, "player_not_present");
-            requireNoParty(account);
-            requireNoParty(to);
-            jdbc.sql("INSERT INTO party_invitations (from_account_id, to_account_id) VALUES (?, ?) "
-                    + "ON CONFLICT (from_account_id, to_account_id) WHERE status = 'pending' DO NOTHING").params(account, to).update();
+            seats.requireFree(to);
+            Long existing = seats.membership(account).orElse(null);
+            if (existing != null) {
+                var party = seats.lock(existing);
+                if (party.leader() != account) throw PartySeats.conflict("not_party_leader", "Only the party leader can invite.");
+                if (seats.openSeats(existing) == 0) throw PartySeats.conflict("party_full", "The party has no available seat.");
+            }
+            jdbc.sql("INSERT INTO party_invitations (from_account_id, to_account_id, party_id) VALUES (?, ?, ?) "
+                    + "ON CONFLICT (from_account_id, to_account_id) WHERE status = 'pending' DO NOTHING")
+                    .param(account).param(to).param(existing).update();
             long id = jdbc.sql("SELECT id FROM party_invitations WHERE from_account_id = ? AND to_account_id = ? AND status = 'pending'")
                     .params(account, to).query(Long.class).single();
             return Map.of("id", Long.toString(id), "from", Long.toString(account), "to", Long.toString(to), "status", "pending");
@@ -152,9 +159,9 @@ public class Sanctuary {
     /** {@code accept} and {@code decline} are the invitee's, {@code cancel} the inviter's; anyone else gets 404. */
     public Map<String, Object> respond(long account, long invitation, String action) {
         return tx.execute(s -> {
-            record Row(long from, long to, String status) {}
-            Row row = jdbc.sql("SELECT from_account_id, to_account_id, status FROM party_invitations WHERE id = ? FOR UPDATE")
-                    .param(invitation).query((rs, n) -> new Row(rs.getLong(1), rs.getLong(2), rs.getString(3))).optional()
+            record Row(long from, long to, String status, Long party) {}
+            Row row = jdbc.sql("SELECT from_account_id, to_account_id, status, party_id FROM party_invitations WHERE id = ? FOR UPDATE")
+                    .param(invitation).query((rs, n) -> new Row(rs.getLong(1), rs.getLong(2), rs.getString(3), rs.getObject(4, Long.class))).optional()
                     .filter(r -> account == (action.equals("cancel") ? r.from() : r.to()))
                     .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "invitation_not_found", "No such invitation for this account."));
             if (!row.status().equals("pending")) {
@@ -167,20 +174,24 @@ public class Sanctuary {
             }
             requirePresent(row.to(), "not_in_sanctuary");
             requirePresent(row.from(), "player_not_present");
-            requireNoParty(row.from());
-            requireNoParty(row.to());
-            long party = jdbc.sql("INSERT INTO parties (leader_account_id) VALUES (?) RETURNING id").param(row.from()).query(Long.class).single();
-            try {
-                for (long member : List.of(row.from(), row.to())) {
-                    jdbc.sql("INSERT INTO party_members (party_id, account_id) VALUES (?, ?)").params(party, member).update();
-                }
-            } catch (DuplicateKeyException e) {  // a concurrent accept put one of them in another party first
-                throw new ApiException(HttpStatus.CONFLICT, "already_in_party", "One of you is already in a party.");
+            seats.requireFree(row.to());
+            long party;
+            if (row.party() == null) {
+                party = seats.create(row.from());
+            } else {
+                party = row.party();
+                var target = seats.lock(party);
+                if (target.leader() != row.from() || !seats.membership(row.from()).filter(row.party()::equals).isPresent())
+                    throw PartySeats.conflict("party_changed", "The invitation's party changed.");
             }
+            seats.join(seats.lock(party), row.to(), null);
             jdbc.sql("UPDATE party_invitations SET status = 'accepted', party_id = ?, resolved_at = now() WHERE id = ?")
                     .params(party, invitation).update();
-            jdbc.sql("UPDATE party_invitations SET status = 'cancelled', resolved_at = now() WHERE status = 'pending' "
-                    + "AND (from_account_id IN (?, ?) OR to_account_id IN (?, ?))").params(row.from(), row.to(), row.from(), row.to()).update();
+            jdbc.sql("""
+                    UPDATE party_invitations SET status = 'cancelled', resolved_at = now() WHERE id IN (
+                        SELECT id FROM party_invitations WHERE status='pending'
+                        AND (from_account_id IN (?, ?) OR to_account_id IN (?, ?)) FOR UPDATE SKIP LOCKED)
+                    """).params(row.from(), row.to(), row.from(), row.to()).update();
             audit.record(account, "party.formed", "party:" + party, "{\"invitation\":" + invitation + "}");
             return party(account);
         });
@@ -194,6 +205,8 @@ public class Sanctuary {
                 throw new ApiException(HttpStatus.FORBIDDEN, "not_party_leader", "Only the party leader can embark the party.");
             }
             if (party.get("status").equals("forming")) {
+                if (((List<?>) party.get("members")).size() != PartySeats.CAPACITY)
+                    throw PartySeats.conflict("party_not_ready", "Two confirmed accounts are needed to embark.");
                 for (Object member : (List<?>) party.get("members")) {
                     requirePresent(Long.parseLong((String) member), "player_not_present");
                 }
@@ -242,12 +255,6 @@ public class Sanctuary {
             throw new ApiException(HttpStatus.NOT_FOUND, "no_party", "You are not in a party.");
         }
         return party;
-    }
-
-    private void requireNoParty(long account) {
-        if (party(account) != null) {
-            throw new ApiException(HttpStatus.CONFLICT, "already_in_party", "One of you is already in a party.");
-        }
     }
 
     private void requirePresent(long account, String code) {

@@ -39,7 +39,7 @@ final class QuestBoard {
             """;
     private record Paper(UUID id, long publisher, String kind, String audience, Long party, String subject,
                          Map<?, ?> content, Map<?, ?> terms, String status, Instant expires) {}
-    private record Party(long leader, int members) {}
+    private record Party(long leader) {}
     private record Snapshot(long viewer, String kind, String locale, String revision, Instant expires,
                             List<Map<String, Object>> rows) {}
     private record Cursor(UUID id, int page) {}
@@ -48,14 +48,16 @@ final class QuestBoard {
     private final AuditLog audit;
     private final Expeditions expeditions;
     private final BountyHunts bounties;
+    private final PartySeats partySeats;
     // shortcut: snapshots live on this service instance; use shared storage before scaling out.
     private final LinkedHashMap<UUID, Snapshot> snapshots = new LinkedHashMap<>();
 
-    QuestBoard(JdbcClient jdbc, AuditLog audit, Expeditions expeditions, BountyHunts bounties) {
+    QuestBoard(JdbcClient jdbc, AuditLog audit, Expeditions expeditions, BountyHunts bounties, PartySeats partySeats) {
         this.jdbc = jdbc;
         this.audit = audit;
         this.expeditions = expeditions;
         this.bounties = bounties;
+        this.partySeats = partySeats;
     }
 
     Map<String, Object> page(long actor, String kind, String requestedLocale, String token) {
@@ -226,7 +228,7 @@ final class QuestBoard {
             }
             case "recruitment" -> {
                 Party party = party(p.party(), false);
-                int seats = party == null ? 0 : Math.max(0, 2 - party.members());
+                int seats = party == null ? 0 : partySeats.openSeats(p.party());
                 if (status.equals("open")) status = party == null ? "closed" : seats == 0 ? "full" : "open";
                 fact(facts,"contract",vi ? "Hợp đồng" : "Contract",p.terms().get("contract"));
                 fact(facts,"open_seats",vi ? "Chỗ trống" : "Open seats",seats);
@@ -289,12 +291,12 @@ final class QuestBoard {
 
     private Party party(long id, boolean lock) {
         String sql = """
-                SELECT p.leader_account_id, (SELECT count(*) FROM party_members WHERE party_id = p.id AND left_at IS NULL),
+                SELECT p.leader_account_id,
                     EXISTS (SELECT 1 FROM party_members WHERE party_id = p.id AND account_id = p.leader_account_id AND left_at IS NULL)
                 FROM parties p WHERE p.id = ? AND p.status = 'forming'
                 """;
         return jdbc.sql(lock ? sql + " FOR UPDATE" : sql).param(id)
-                .query((rs,n) -> rs.getBoolean(3) ? new Party(rs.getLong(1),rs.getInt(2)) : null).optional().orElse(null);
+                .query((rs,n) -> rs.getBoolean(2) ? new Party(rs.getLong(1)) : null).optional().orElse(null);
     }
 
     private static Paper paper(ResultSet rs, int index) throws SQLException {
