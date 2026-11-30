@@ -1,0 +1,175 @@
+package lunadust.server.sanctuary;
+
+import static lunadust.server.ApiClient.read;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.net.http.HttpResponse;
+import java.time.Instant;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import lunadust.content.ContentJson;
+import lunadust.server.ApiClient;
+import lunadust.server.TestDatabase;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.simple.JdbcClient;
+
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@Import(TestDatabase.class)
+class QuestBoardApiTest {
+    private static final String BOARD = "/sanctuary/quest-board/v1";
+    private static final String POSTS = BOARD + "/posts";
+    private static final Map<String,Object> REASON = Map.of("reason","Event completed");
+    @Value("${local.server.port}") int port;
+    @Autowired JdbcClient jdbc;
+
+    @Test
+    void enforceCurrentAudienceAndKeepOrderedSnapshotsAcrossNewPosts() {
+        var api = new ApiClient(port);
+        var staff = player(api, true);
+        var leader = player(api, false);
+        var member = player(api, false);
+        var stranger = player(api, false);
+        long party = jdbc.sql("INSERT INTO parties(leader_account_id) VALUES (?) RETURNING id")
+                .param(leader.id()).query(Long.class).single();
+        jdbc.sql("INSERT INTO party_members (party_id,account_id) VALUES (?, ?),(?,?)")
+                .params(party,leader.id(),party,member.id()).update();
+
+        check(401, api.call("GET", BOARD, null));
+        check(403, publish(api, stranger, paper("notice","public","Forged announcement")));
+        check(403, publish(api, stranger, expedition("expedition")));
+        check(403, publish(api, stranger, event("public", null)));
+        check(403, publish(api, member, event("party", party)));
+        check(403, publish(api, stranger, with(paper("bounty","public","Forged bounty"), "subject_id", "99")));
+        check(400, publish(api, staff, with(paper("bounty","public","Unknown bounty"), "subject_id", "99")));
+        check(400, publish(api, staff, expedition("forged_route")));
+        var route = id(check(201, publish(api, staff, expedition("expedition"))));
+        assertEquals("expedition",read(check(200,get(api,stranger,POSTS+"/"+route)),"$.subject_id"));
+        assertTrue(get(api,stranger,POSTS+"/"+route).body().contains("minimum_ready_characters"));
+        assertTrue(get(api,stranger,POSTS+"/"+route).body().contains("Insufficient data"));
+        check(403, manage(api, stranger, route, "withdraw", REASON));
+
+        var privateNotice = with(paper("notice","party","Party notice"),"party_id",party);
+        check(403, publish(api, stranger, privateNotice));
+        var secret = id(check(201, publish(api, leader, privateNotice)));
+        check(200, get(api, member, POSTS+"/"+secret));
+        check(404, get(api, staff, POSTS+"/"+secret));
+        check(403, manage(api, member, secret, "edit", Map.of("content",privateNotice.get("content"))));
+        var partyEvent = id(check(201, publish(api, leader,event("party",party))));
+        check(200,get(api,member,POSTS+"/"+partyEvent));
+        check(404,get(api,stranger,POSTS+"/"+partyEvent));
+
+        var recruiting = with(with(paper("recruitment","public","Build a group"),"party_id",party),"subject_id","expedition");
+        check(403,publish(api,member,recruiting));
+        var first = CompletableFuture.supplyAsync(() -> publish(api,leader,recruiting));
+        var second = publish(api,leader,recruiting);
+        var result = first.join();
+        assertEquals(List.of(201,409),List.of(result.statusCode(),second.statusCode()).stream().sorted().toList());
+        var recruit = id(result.statusCode() == 201 ? result : second);
+        var detail = get(api,stranger,POSTS+"/"+recruit);
+        assertEquals(Long.toString(party),read(check(200,detail),"$.subject_id"));
+        assertEquals("full",read(detail,"$.status"));
+        check(403,manage(api,leader,recruit,"pin",Map.of("pinned",true,"reason","Pinned")));
+        check(200,manage(api,staff,recruit,"pin",Map.of("pinned",true,"reason","Pinned")));
+
+        Instant now = Instant.now();
+        for (int i = 0; i < 7; i++) {
+            var note = with(paper("notice","public","Public note "+i),"published_at",now.minusSeconds(300-i).toString());
+            if (i == 0) note.put("urgent",true);
+            String id = id(check(201,publish(api,staff,note)));
+            if (i == 1) check(200,manage(api,staff,id,"pin",Map.of("pinned",true,"reason","Priority")));
+        }
+        var page1 = check(200,get(api,stranger,BOARD+"?kind=notice"));
+        assertEquals(7,ApiClient.<Integer>read(page1,"$.total"));
+        assertEquals("Public note 1",read(page1,"$.posts[0].title"));
+        assertEquals("Public note 0",read(page1,"$.posts[1].title"));
+        assertFalse(page1.body().contains(secret));
+        var memberPage = check(200,get(api,member,BOARD+"?kind=notice"));
+        String memberCursor = read(memberPage,"$.next_cursor");
+        assertEquals(8,ApiClient.<Integer>read(memberPage,"$.total"));
+        assertTrue(memberPage.body().contains(secret));
+        String old = read(page1,"$.next_cursor");
+        check(409,get(api,leader,BOARD+"?kind=notice&cursor="+old));
+        check(409,get(api,stranger,BOARD+"?kind=event&cursor="+old));
+        check(201,publish(api,staff,paper("notice","public","New eligible notice")));
+        var page2 = check(200,get(api,stranger,BOARD+"?kind=notice&cursor="+old));
+        assertEquals(2,ApiClient.<Integer>read(page2,"$.page"));
+        assertEquals(7,ApiClient.<Integer>read(page2,"$.total"));
+        assertEquals(ApiClient.<String>read(page1,"$.revision"),ApiClient.<String>read(page2,"$.revision"));
+        assertNotEquals(ApiClient.<String>read(page1,"$.revision"),ApiClient.<String>read(get(api,stranger,BOARD+"?kind=notice"),"$.revision"));
+        var scheduled = with(paper("notice","public","Future note"),"published_at",now.plusSeconds(90).toString());
+        var future = id(check(201,publish(api,staff,scheduled)));
+        check(404,get(api,stranger,POSTS+"/"+future));
+
+        jdbc.sql("UPDATE party_members SET left_at=now() WHERE account_id=?").param(member.id()).update();
+        check(404,get(api,member,POSTS+"/"+secret));
+        assertEquals("board_snapshot_expired",read(check(409,get(api,member,BOARD+"?kind=notice&cursor="+memberCursor)),"$.code"));
+        var publicEvent = id(check(201,publish(api,staff,event("public",null))));
+        check(200,manage(api,staff,publicEvent,"edit",Map.of("content",paper("event","public","Updated event").get("content"))));
+        assertEquals("Updated event", read(check(200,get(api,stranger,POSTS+"/"+publicEvent)),"$.title"));
+        check(400,manage(api,staff,publicEvent,"edit",Map.of("capacity",12)));
+        check(200,manage(api,staff,publicEvent,"withdraw",REASON));
+        check(404,get(api,stranger,POSTS+"/"+publicEvent));
+        assertEquals(1,jdbc.sql("SELECT count(*) FROM audit_log WHERE subject=? AND action='quest_board.withdraw'")
+                .param(publicEvent).query(Integer.class).single());
+        jdbc.sql("UPDATE quest_board_posts SET expires_at=? WHERE id=?")
+                .params(java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC).minusSeconds(1),UUID.fromString(read(page1,"$.posts[5].id"))).update();
+        assertEquals("board_snapshot_expired",read(check(409,get(api,stranger,BOARD+"?kind=notice&cursor="+old)),"$.code"));
+    }
+
+    private record Player(long id, String token) {}
+    private Player player(ApiClient api, boolean staff) {
+        String account = "board-" + key() + "@example.test";
+        String token=read(check(200,api.signUp(account)),"$.accessToken");
+        long id=jdbc.sql("SELECT id FROM accounts WHERE email=?").param(account).query(Long.class).single();
+        if (staff) jdbc.sql("UPDATE accounts SET roles=array_append(roles,'ADMIN') WHERE id=?").param(id).update();
+        return new Player(id,token);
+    }
+
+    private Map<String,Object> paper(String kind, String audience, String title) {
+        return with(Map.of("kind",kind,"audience",audience,"content",Map.of("en",Map.of("title",title,"summary","Summary",
+                "body","Detail")), "expires_at",Instant.now().plusSeconds(3600).toString()),"urgent",false);
+    }
+
+    private Map<String,Object> expedition(String subject) {
+        return with(paper("expedition","public","Expedition"),"subject_id",subject);
+    }
+
+    private Map<String,Object> event(String audience, Long party) {
+        var fields = paper("event",audience,"Event");
+        fields.putAll(Map.of("starts_at",Instant.now().plusSeconds(7200).toString(),"venue","Guild Hall","capacity",2));
+        if (party != null) fields.put("party_id",party);
+        return fields;
+    }
+
+    private static Map<String,Object> with(Map<String,Object> base, String key, Object value) {
+        var fields=new HashMap<>(base);
+        fields.put(key,value);
+        return fields;
+    }
+
+    private static HttpResponse<String> publish(ApiClient api, Player player, Map<String,Object> fields) {
+        return api.post(POSTS, ContentJson.write(fields), "Authorization", "Bearer " + player.token(), "Idempotency-Key", key());
+    }
+    private static HttpResponse<String> manage(ApiClient api, Player player, String id, String action, Map<String,Object> fields) {
+        return api.post(POSTS+"/"+id+"/"+action, ContentJson.write(fields), "Authorization", "Bearer " + player.token(), "Idempotency-Key", key());
+    }
+    private static HttpResponse<String> get(ApiClient api, Player player, String path) {
+        return api.call("GET",path,null,"Authorization","Bearer " + player.token());
+    }
+    private static HttpResponse<String> check(int status, HttpResponse<String> response) {
+        assertEquals(status,response.statusCode(),response.body());
+        return response;
+    }
+    private static String id(HttpResponse<String> message) { return read(message,"$.id"); }
+    private static String key() { return UUID.randomUUID().toString(); }
+}
