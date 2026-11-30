@@ -139,13 +139,13 @@ Synchronised from the GitHub issue:
 - **Status:** BLOCKED
 - **Started:** —
 - **Branch:** — (planned: `feature/403-p11-gate`)
-- **PR:** —
+- **PR:** [#404](https://github.com/TronkIshere/Luna-Dust/pull/404) (engineering candidate)
 - **Last verified commit:** —
 - **Merged commit:** —
 - **Work completed:** Recorded human timing and run evidence requirements in #403.
 - **Files changed:** —
 - **Tests run and results:** —
-- **AC status:** 0/0 verified
+- **AC status:** 0/5 verified (human results pending).
 - **Final interfaces and contracts:** —
 - **Known limitations / remaining work:** —
 - **Blockers:** Accepted engineering candidate from #402, followed by complete human runs.

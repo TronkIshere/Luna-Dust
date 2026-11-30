@@ -129,13 +129,13 @@ Synchronised from the GitHub issue:
 - **Status:** IN REVIEW
 - **Started:** 2026-11-30
 - **Branch:** `codex/402-p11-integration`
-- **PR:** —
+- **PR:** [#404](https://github.com/TronkIshere/Luna-Dust/pull/404)
 - **Last verified commit:** —
 - **Merged commit:** —
 - **Work completed:** Integrated four P11 expeditions, difficulty rules, boss skills and visuals, exploration charts and room anchors.
 - **Files changed:** —
 - **Tests run and results:** `python scripts/ci/validate_local.py --java-only` passed. See the PR for final validation evidence.
-- **AC status:** 0/0 verified
+- **AC status:** Engineering PR open; verification on final candidate in progress.
 - **Final interfaces and contracts:** Projection adds optional room geometry, mechanic state and boss data. See the PR change note.
 - **Known limitations / remaining work:** Independent review and merge approval remain due. Human pacing is tracked in #403.
 - **Blockers:** none

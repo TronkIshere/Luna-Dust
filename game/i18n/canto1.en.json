@@ -959,13 +959,6 @@
     "canto1:root_mother_arch": "Bone Canopy",
     "canto1:moonwatch_beast_moon_form": "Moonlit Hunter",
     "canto1:tide_eye_matriarch_flood_form": "Brood-Turning Form",
-    "canto1:tidewarden_heart_form": "Heart Beyond the Shell",
-    "canto1:boss.tide": "Tide %d/3",
-    "canto1:boss.shutter": "Shutter closed",
-    "canto1:boss.burned": "Root bed burning",
-    "canto1:boss.calm": "Calm %d/2",
-    "canto1:boss.counter": "Interrupt %d/%d",
-    "canto1:boss.open": "Exposed +%d%%",
-    "canto1:boss.rank": "Ranks %s"
+    "canto1:tidewarden_heart_form": "Heart Beyond the Shell"
   }
 }

@@ -3,6 +3,13 @@
  "pack": "ui",
  "locale": "vi",
  "strings": {
+  "ui.combat.boss.tide": "Triều %d/3",
+  "ui.combat.boss.shutter": "Chớp đóng",
+  "ui.combat.boss.burned": "Bệ rễ đang cháy",
+  "ui.combat.boss.calm": "Bình tĩnh %d/2",
+  "ui.combat.boss.counter": "Ngắt đòn %d/%d",
+  "ui.combat.boss.open": "Hở phòng thủ +%d%%",
+  "ui.combat.boss.rank": "Hàng %s",
   "ui.explore.walk_no_chart": "[Tab] Chi tiết chuyến đi",
   "ui.explore.details_close": "[Tab] Đóng",
   "ui.explore.tab_company": "Tổ đội và trang bị",

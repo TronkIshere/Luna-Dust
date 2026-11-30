@@ -959,13 +959,6 @@
     "canto1:root_mother_arch": "Vòm Xương",
     "canto1:moonwatch_beast_moon_form": "Thú Săn Dưới Trăng",
     "canto1:tide_eye_matriarch_flood_form": "Triều Lật Tổ",
-    "canto1:tidewarden_heart_form": "Tim Vượt Vỏ",
-    "canto1:boss.tide": "Triều %d/3",
-    "canto1:boss.shutter": "Chớp đóng",
-    "canto1:boss.burned": "Bệ rễ đang cháy",
-    "canto1:boss.calm": "Bình tĩnh %d/2",
-    "canto1:boss.counter": "Ngắt đòn %d/%d",
-    "canto1:boss.open": "Hở phòng thủ +%d%%",
-    "canto1:boss.rank": "Hàng %s"
+    "canto1:tidewarden_heart_form": "Tim Vượt Vỏ"
   }
 }

@@ -3,6 +3,13 @@
  "pack": "ui",
  "locale": "en",
  "strings": {
+  "ui.combat.boss.tide": "Tide %d/3",
+  "ui.combat.boss.shutter": "Shutter closed",
+  "ui.combat.boss.burned": "Root bed burning",
+  "ui.combat.boss.calm": "Calm %d/2",
+  "ui.combat.boss.counter": "Interrupt %d/%d",
+  "ui.combat.boss.open": "Exposed +%d%%",
+  "ui.combat.boss.rank": "Ranks %s",
   "ui.explore.walk_no_chart": "[Tab] Expedition details",
   "ui.explore.details_close": "[Tab] Close",
   "ui.explore.tab_company": "Party and equipment",

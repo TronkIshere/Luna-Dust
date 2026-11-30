@@ -274,23 +274,23 @@ func _present_boss(view: Dictionary) -> void:
 	var notes := PackedStringArray()
 	for boss: Dictionary in view.get("bosses", []):
 		if str(boss.get("boss_id")).contains("matriarch"):
-			notes.append(tr("canto1:boss.tide") % int(boss.get("tide", 0)))
+			notes.append(tr("ui.combat.boss.tide") % int(boss.get("tide", 0)))
 		if boss.get("shutter", false):
-			notes.append(tr("canto1:boss.shutter"))
+			notes.append(tr("ui.combat.boss.shutter"))
 		if boss.get("burned", false):
-			notes.append(tr("canto1:boss.burned"))
+			notes.append(tr("ui.combat.boss.burned"))
 		if int(boss.get("calm", 0)) > 0:
-			notes.append(tr("canto1:boss.calm") % int(boss["calm"]))
+			notes.append(tr("ui.combat.boss.calm") % int(boss["calm"]))
 		if int(boss.get("vulnerable", 0)) > 0:
-			notes.append(tr("canto1:boss.open") % int(boss["vulnerable"]))
+			notes.append(tr("ui.combat.boss.open") % int(boss["vulnerable"]))
 		if boss.has("skill_id"):
 			notes.append(Localization.display(boss["skill_id"]))
 			if not boss.get("ranks", []).is_empty():
-				notes.append(tr("canto1:boss.rank") % " / ".join(boss["ranks"].map(func(rank: Variant) -> String: return str(int(rank)))))
+				notes.append(tr("ui.combat.boss.rank") % " / ".join(boss["ranks"].map(func(rank: Variant) -> String: return str(int(rank)))))
 			for id: String in boss.get("targets", []):
 				notes.append(_name(id))
 			if int(boss.get("threshold", 0)) > 0:
-				notes.append(tr("canto1:boss.counter") % [int(boss["damage"]), int(boss["threshold"])])
+				notes.append(tr("ui.combat.boss.counter") % [int(boss["damage"]), int(boss["threshold"])])
 		if boss.has("mark_skill"):
 			notes.append("%s → %s" % [Localization.display(boss["mark_skill"]), _name(boss["mark_target"])])
 	_boss_status.text = "  ·  ".join(notes)
