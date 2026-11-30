@@ -158,8 +158,6 @@ func _run() -> void:
 	_key(KEY_ESCAPE)
 	await _frames()
 	check(not town._overlay_visible() and town.opened, "leaving the Hall restores Town")
-	# The test does not receive the Town presence snapshot which normally parents its avatar.
-	town._world.add_child(town._me)
 	town.queue_free()
 	await _frames()
 	print("Godot quest board: ", "PASS" if failures == 0 else "FAIL")

@@ -7,6 +7,7 @@ const PAPER := Color("#dfc59a")
 const INK := Color("#39271c")
 
 var source: Variant = FIXTURE.new()
+var remote: RemoteSession
 var _view: Dictionary = {}
 var _kind := "all"
 var _paper_id := ""
@@ -32,6 +33,8 @@ var _cards: Dictionary = {}
 
 
 func _ready() -> void:
+	if is_instance_valid(remote):
+		source = HostedQuestBoard.new(remote)
 	size = Vector2(640, 360)
 	var shade := ColorRect.new()
 	shade.color = Color(0.08, 0.05, 0.04, 0.82)
@@ -56,6 +59,8 @@ func _ready() -> void:
 	header.add_child(heading)
 	if source is FIXTURE:
 		header.add_child(_label("ui.quest_board.preview", true))
+	if source is HostedQuestBoard:
+		header.add_child(_button("ui.quest_board.activity", _open_activity))
 	header.add_child(_button("ui.quest_board.close", close_board))
 	content.add_child(_status)
 	content.add_child(_list)
@@ -276,8 +281,30 @@ func _read(id: String) -> void:
 	_facts.add_child(_label(str(post["body"])))
 	for fact: Dictionary in post["facts"]:
 		_facts.add_child(_label("%s · %s" % [fact["label"], fact["value"]]))
+	if source is HostedQuestBoard and post.get("kind") in ["event", "recruitment"]:
+		var actions := QuestBoardActions.new()
+		_facts.add_child(actions)
+		actions.show_paper(source, post)
 	_detail.scroll_vertical = 0
 
+
+func _open_activity() -> void:
+	if _busy:
+		return
+	_generation += 1
+	_detail_open = true
+	_list.hide()
+	_detail.show()
+	_back.show()
+	_status.hide()
+	for child: Node in _facts.get_children():
+		_facts.remove_child(child)
+		child.queue_free()
+	var actions := QuestBoardActions.new()
+	_facts.add_child(actions)
+	actions.show_activity(source)
+	_detail.scroll_vertical = 0
+	UiFocus.later(_back)
 
 func _return_to_list() -> void:
 	_generation += 1

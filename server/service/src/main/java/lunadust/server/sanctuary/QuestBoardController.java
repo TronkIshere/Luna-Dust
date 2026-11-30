@@ -28,10 +28,12 @@ import org.springframework.web.bind.annotation.RestController;
 final class QuestBoardController {
     private final QuestBoard board;
     private final Idempotency idempotency;
+    private final QuestEnrollment enrollment;
 
-    QuestBoardController(QuestBoard board, Idempotency idempotency) {
+    QuestBoardController(QuestBoard board, Idempotency idempotency, QuestEnrollment enrollment) {
         this.board = board;
         this.idempotency = idempotency;
+        this.enrollment = enrollment;
     }
 
     @GetMapping
@@ -60,6 +62,54 @@ final class QuestBoardController {
         long actor = account(token);
         return once(actor, key, action + ":" + id + ":" + body, 200,
                 () -> board.manage(actor, id, action, body == null ? Map.of() : payload(body)));
+    }
+
+    @PostMapping("/parties")
+    ResponseEntity<String> form(@AuthenticationPrincipal Jwt token,
+                                @RequestHeader(value = "Idempotency-Key", required = false) String key) {
+        long actor = account(token);
+        return once(actor, key, "form-party", 201, () -> enrollment.form(actor));
+    }
+
+    @GetMapping("/registrations")
+    Map<String, Object> registrations(@AuthenticationPrincipal Jwt token) {
+        return enrollment.myEvents(account(token));
+    }
+
+    @GetMapping("/posts/{id}/registration")
+    Map<String, Object> registration(@AuthenticationPrincipal Jwt token, @PathVariable UUID id) {
+        return enrollment.event(account(token), id, null);
+    }
+
+    @PostMapping("/posts/{id}/registration/{action}")
+    ResponseEntity<String> register(@AuthenticationPrincipal Jwt token, @PathVariable UUID id, @PathVariable String action,
+                                    @RequestHeader(value = "Idempotency-Key", required = false) String key) {
+        long actor = account(token);
+        return once(actor, key, "event:" + id + ":" + action, 200, () -> enrollment.event(actor, id, action));
+    }
+
+    @GetMapping("/posts/{id}/applications")
+    Map<String, Object> applicants(@AuthenticationPrincipal Jwt token, @PathVariable UUID id) {
+        return enrollment.applicants(account(token), id);
+    }
+
+    @GetMapping("/applications")
+    Map<String, Object> own(@AuthenticationPrincipal Jwt token) {
+        return enrollment.own(account(token));
+    }
+
+    @PostMapping("/posts/{id}/applications")
+    ResponseEntity<String> apply(@AuthenticationPrincipal Jwt token, @PathVariable UUID id,
+                                 @RequestHeader(value = "Idempotency-Key", required = false) String key) {
+        long actor = account(token);
+        return once(actor, key, "apply:" + id, 201, () -> enrollment.apply(actor, id));
+    }
+
+    @PostMapping("/applications/{id}/{action}")
+    ResponseEntity<String> decide(@AuthenticationPrincipal Jwt token, @PathVariable long id, @PathVariable String action,
+                                   @RequestHeader(value = "Idempotency-Key", required = false) String key) {
+        long actor = account(token);
+        return once(actor, key, "application:" + id + ":" + action, 200, () -> enrollment.decide(actor, id, action));
     }
 
     private ResponseEntity<String> once(long actor, String key, String request, int status, Supplier<Map<String, Object>> work) {

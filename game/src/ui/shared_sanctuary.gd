@@ -48,6 +48,7 @@ func _init() -> void:
 	_frame.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_frame.add_child(_viewport)
 	_viewport.add_child(_world)
+	_world.add_child(_me)
 	add_child(_frame)
 	_side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var heading := Label.new()
@@ -319,6 +320,7 @@ func _show_guild_hall() -> void:
 	frame.add_child(viewport)
 	var hall = load("res://scenes/canto_campaign.tscn").instantiate()
 	hall.guild_hall_only = true
+	hall.guild_board_session = remote
 	hall.guild_hall_exited.connect(_close_guild_hall)
 	viewport.add_child(hall)
 
@@ -353,6 +355,7 @@ func _build_area(size: Vector2) -> void:
 			tile.position = Vector2(x, y) * step
 			_world.add_child(tile)
 	if _me.sprite_frames == null:
+		_me.free()
 		_me = _avatar(str(snapshot.get("you", "0")), false)
 	_world.add_child(_me)
 	for avatar: AnimatedSprite2D in _avatars.values():

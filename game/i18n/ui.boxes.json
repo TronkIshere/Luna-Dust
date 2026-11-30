@@ -2353,6 +2353,108 @@
    "w": 200,
    "lines": 1
   },
+  "ui.quest_board.activity": {
+   "w": 140,
+   "lines": 1
+  },
+  "ui.quest_board.apply": {
+   "w": 205,
+   "lines": 1
+  },
+  "ui.quest_board.approve": {
+   "w": 205,
+   "lines": 1
+  },
+  "ui.quest_board.confirm_seat": {
+   "w": 205,
+   "lines": 1
+  },
+  "ui.quest_board.form_party": {
+   "w": 205,
+   "lines": 1
+  },
+  "ui.quest_board.hold_time": {
+   "w": 205,
+   "lines": 1,
+   "args": [120]
+  },
+  "ui.quest_board.join_waitlist": {
+   "w": 205,
+   "lines": 1
+  },
+  "ui.quest_board.my_applications": {
+   "w": 205,
+   "lines": 1
+  },
+  "ui.quest_board.my_events": {
+   "w": 205,
+   "lines": 1
+  },
+  "ui.quest_board.party_created": {
+   "w": 450,
+   "lines": 1
+  },
+  "ui.quest_board.register": {
+   "w": 205,
+   "lines": 1
+  },
+  "ui.quest_board.reject": {
+   "w": 205,
+   "lines": 1
+  },
+  "ui.quest_board.state_already_held": {
+   "w": 450,
+   "lines": 1
+  },
+  "ui.quest_board.state_already_in_party": {
+   "w": 450,
+   "lines": 1
+  },
+  "ui.quest_board.state_confirmed": {
+   "w": 205,
+   "lines": 1
+  },
+  "ui.quest_board.state_expired": {
+   "w": 205,
+   "lines": 1
+  },
+  "ui.quest_board.state_held": {
+   "w": 205,
+   "lines": 1
+  },
+  "ui.quest_board.state_not_registered": {
+   "w": 205,
+   "lines": 1
+  },
+  "ui.quest_board.state_pending": {
+   "w": 205,
+   "lines": 1
+  },
+  "ui.quest_board.state_rejected": {
+   "w": 205,
+   "lines": 1
+  },
+  "ui.quest_board.state_waitlisted": {
+   "w": 205,
+   "lines": 1
+  },
+  "ui.quest_board.state_withdrawn": {
+   "w": 205,
+   "lines": 1
+  },
+  "ui.quest_board.waiting_position": {
+   "w": 205,
+   "lines": 1,
+   "args": [120]
+  },
+  "ui.quest_board.withdraw_application": {
+   "w": 205,
+   "lines": 1
+  },
+  "ui.quest_board.withdraw_signup": {
+   "w": 205,
+   "lines": 1
+  },
   "ui.quest_board.title": {
    "w": 205,
    "lines": 1,
