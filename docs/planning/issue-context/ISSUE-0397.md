@@ -145,22 +145,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN PROGRESS
+- **Status:** DONE
 - **Started:** 2026-11-30
 - **Branch:** `codex/397-p10-qb-04`
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
+- **PR:** [#401](https://github.com/TronkIshere/Luna-Dust/pull/401)
+- **Last verified commit:** `fea31b94817e64e9bce611fb32a381e6d24e721e` (game and server; exported smoke includes the test's feed-load wait)
+- **Merged commit:** [Merge record on PR #401](https://github.com/TronkIshere/Luna-Dust/pull/401)
 - **Work completed:** The online Hall's expedition and recruitment papers open the existing preparation screen with the selected route fixed. Solo and co-op starts recheck the paper, and co-op rejects a changed crew.
 - **Files changed:** Quest Board, Sanctuary preparation, existing solo/co-op controllers, tests and the packaged-client verification driver.
-- **Tests run and results:** The new PostgreSQL integration test passed. It covers recruitment membership, invalid rosters, stale papers and crews, duplicate embark, and separate progress and settlements.
-- **AC status:** 0/5 verified
+- **Tests run and results:** Maven verify passed 127 service cases with four environment-dependent skips. Godot foundation, local board and EN/VI checks plus Windows and Linux exports passed. The Windows export passed the two-client recruitment and solo board runs and the existing three-expedition online smoke. See the [integration evidence](https://github.com/TronkIshere/Luna-Dust/issues/397).
+- **AC status:** 5/5 verified. See the checklist and evidence on [#397](https://github.com/TronkIshere/Luna-Dust/issues/397).
 - **Final interfaces and contracts:** [Quest Board v1 expedition preparation](../../../contracts/quest-board/v1.md#expedition-preparation).
-- **Known limitations / remaining work:** —
+- **Known limitations / remaining work:** Restarting before embark requires reopening the paper. The integration uses the existing Ossuary Well route.
 - **Blockers:** none
 - **Decisions made during execution:** Use Canto I's Ossuary Well as the integration scenario. A player who restarts before embarking may reopen the paper and confirm the crew again. Existing co-op readiness and leader confirmation remain the entry point.
 - **Downstream implications:** —
-- **Next exact action:** Run the exported Windows client in solo and two-player modes against local staging.
+- **Next exact action:** Use the board's preparation handoff on master as the entry point for later dungeon work.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0394.md, ISSUE-0396.md; the documents in §C
 
 ### Upstream change notices

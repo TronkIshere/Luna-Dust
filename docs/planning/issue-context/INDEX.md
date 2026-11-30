@@ -193,4 +193,4 @@
 | [#394](https://github.com/TronkIshere/Luna-Dust/issues/394) | `P10-QB-01` | 10.1 — Build the Guild Hall Quest Board | P10 | implementation | [ISSUE-0394.md](ISSUE-0394.md) | CLOSED | DONE |
 | [#395](https://github.com/TronkIshere/Luna-Dust/issues/395) | `P10-QB-02` | 10.2 — Publish and moderate Quest Board posts | P10 | implementation | [ISSUE-0395.md](ISSUE-0395.md) | CLOSED | DONE |
 | [#396](https://github.com/TronkIshere/Luna-Dust/issues/396) | `P10-QB-03` | 10.3 — Register for events and reserve party seats | P10 | implementation | [ISSUE-0396.md](ISSUE-0396.md) | CLOSED | DONE |
-| [#397](https://github.com/TronkIshere/Luna-Dust/issues/397) | `P10-QB-04` | 10.4 — Hand off Quest Board contracts to expeditions | P10 | implementation | [ISSUE-0397.md](ISSUE-0397.md) | OPEN | IN PROGRESS |
+| [#397](https://github.com/TronkIshere/Luna-Dust/issues/397) | `P10-QB-04` | 10.4 — Hand off Quest Board contracts to expeditions | P10 | implementation | [ISSUE-0397.md](ISSUE-0397.md) | OPEN | DONE |
