@@ -130,22 +130,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN REVIEW
+- **Status:** DONE
 - **Started:** 2026-11-30
 - **Branch:** `codex/395-p10-qb-02`
 - **PR:** [#399](https://github.com/TronkIshere/Luna-Dust/pull/399)
 - **Last verified commit:** `744faa040771de4fcf3f534d4062ed77c8df4375` (backend)
-- **Merged commit:** —
+- **Merged commit:** `edb823282a61eb9d051ec0e7df36796f6cab9a3d`
 - **Work completed:** Hosted publishing, moderation, visibility and stable read snapshots implemented. Bounty papers resolve the precise unpaid bounty by ID, even when newer bounties fill the separate Sanctuary list.
 - **Files changed:** Quest Board controller, server-side board authority and post migration. Tests exercise the public and party audiences and reuse a real bounty opened by co-op.
 - **Tests run and results:** Maven verify ran 123 service tests with zero failures and four environment-dependent skips. The live Godot Hall used this contract against local staging in [#400](https://github.com/TronkIshere/Luna-Dust/pull/400).
-- **AC status:** 0/6 verified
+- **AC status:** Publishing, audience, lifecycle, pagination and subject evidence recorded on [PR #399](https://github.com/TronkIshere/Luna-Dust/pull/399).
 - **Final interfaces and contracts:** [Quest Board read contract v1](https://github.com/TronkIshere/Luna-Dust/issues/395#issuecomment-7260084983).
 - **Known limitations / remaining work:** Snapshot cache lifetime is per server instance. The live Hall provider is in #396. The exported board-to-expedition acceptance run is in #397.
 - **Blockers:** none
 - **Decisions made during execution:** On 2026-11-30 the owner selected public Sanctuary and party-only audience scopes. Party-only visibility requires current membership in the owning party. The per-account guild name and emblem do not grant access. See [the decision on #395](https://github.com/TronkIshere/Luna-Dust/issues/395).
 - **Downstream implications:** #396 must recheck the live post and its event or party subject before allocating a seat.
-- **Next exact action:** Review the hosted API and the recorded access rules. Revalidate on master after review and merge.
+- **Next exact action:** Use the v1 feed and published terms from the online Hall.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; no prerequisite contexts; the documents in §C
 
 ### Upstream change notices

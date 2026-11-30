@@ -3,6 +3,7 @@ package lunadust.server.expeditions;
 import java.util.Map;
 import lunadust.content.ContentJson;
 import lunadust.server.persistence.StoredResponse;
+import lunadust.server.sanctuary.QuestDeparture;
 import lunadust.server.web.ApiException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -45,7 +46,8 @@ class ExpeditionController {
                 || !(request.get("command") instanceof Map<?, ?> command)) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "invalid_request", "The body must be {seq, command}.");
         }
-        StoredResponse response = expeditions.command(account(token), seq.longValue(), id, ContentJson.write(command));
+        var paper = request.containsKey("quest_paper_id") ? QuestDeparture.paperId(request.get("quest_paper_id")) : null;
+        StoredResponse response = expeditions.command(account(token), seq.longValue(), id, ContentJson.write(command), paper);
         return ResponseEntity.status(response.status()).contentType(MediaType.APPLICATION_JSON).body(response.body());
     }
 

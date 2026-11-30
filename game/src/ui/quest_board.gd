@@ -6,6 +6,8 @@ const KINDS := ["all", "expedition", "recruitment", "event", "bounty", "notice"]
 const PAPER := Color("#dfc59a")
 const INK := Color("#39271c")
 
+signal preparation_requested(selection: Dictionary)
+
 var source: Variant = FIXTURE.new()
 var remote: RemoteSession
 var _view: Dictionary = {}
@@ -285,7 +287,22 @@ func _read(id: String) -> void:
 		var actions := QuestBoardActions.new()
 		_facts.add_child(actions)
 		actions.show_paper(source, post)
+	if source is HostedQuestBoard and post.get("kind") in ["expedition", "recruitment"] and post.get("status") in ["open", "full"]:
+		_facts.add_child(_button("ui.quest_board.prepare", _prepare_paper.bind(id)))
 	_detail.scroll_vertical = 0
+
+
+func _prepare_paper(id: String) -> void:
+	var generation := _generation
+	var result: Dictionary = await source.request("/posts/" + id.uri_encode() + "/preparation")
+	if not is_inside_tree() or not visible or generation != _generation:
+		return
+	if result.get("status") == 200:
+		preparation_requested.emit(result["response"])
+	else:
+		var code: String = result.get("response", {}).get("code", "")
+		_status.text = "ui.quest_board.party_required" if code == "board_party_required" else "ui.quest_board.paper_unavailable"
+		_status.show()
 
 
 func _open_activity() -> void:

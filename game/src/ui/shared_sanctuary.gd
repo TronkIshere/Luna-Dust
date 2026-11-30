@@ -5,6 +5,7 @@ extends HBoxContainer
 ## proposes its own position with a rising seq and snaps to the server's answer. #106 replaces the area with the map.
 
 signal party_embarked
+signal quest_preparation_requested(selection: Dictionary)
 signal coop_choose_roster
 
 const TICK_SECONDS := 0.2
@@ -40,6 +41,7 @@ var _trade: SanctuaryTrade
 var _recovery: SanctuaryRecovery
 var _bounties: SanctuaryBounties
 var _guild_hall: CanvasLayer
+var quest_preparation: Dictionary = {}
 
 
 func _init() -> void:
@@ -220,7 +222,14 @@ func _act(path: String, body: Variant = null) -> void:
 	var result := await remote.call_api(HTTPClient.METHOD_POST, path, body)
 	if result.get("status", 0) / 100 != 2:
 		var code: String = result.get("response", {}).get("code", result.get("transport_error", "invalid_response"))
-		notice.text = tr("ui.error.update_required") if code == "update_required" else tr("ui.shared.refused") % code
+		if code == "board_party_changed" or code == "coop_not_found" and not quest_preparation.is_empty():
+			notice.text = "ui.quest_board.party_changed"
+		elif code in ["board_paper_unavailable", "board_party_required"]:
+			notice.text = tr("ui.quest_board." + code.trim_prefix("board_"))
+		elif code == "coop_party_not_ready" and not quest_preparation.is_empty():
+			notice.text = "ui.quest_board.party_not_ready"
+		else:
+			notice.text = tr("ui.error.update_required") if code == "update_required" else tr("ui.shared.refused") % code
 	_since_tick = TICK_SECONDS  # refresh on the next frame
 
 
@@ -266,7 +275,15 @@ func _rebuild_social(view: Dictionary, present_ids: Array[String]) -> void:
 
 
 func _start_cooperative(party: String) -> void:
-	await _act("/coop/v1/parties/%s/embark" % party, {"scenario_id": coop_scenario, "tier": coop_tier})
+	var payload := {"scenario_id": coop_scenario, "tier": coop_tier}
+	if not quest_preparation.is_empty():
+		if quest_preparation["party_id"] != party:
+			notice.text = "ui.quest_board.party_changed"
+			return
+		payload["scenario_id"] = quest_preparation["route"]
+		payload["quest_paper_id"] = quest_preparation["paper_id"]
+		payload["party_revision"] = quest_preparation["party_revision"]
+	await _act("/coop/v1/parties/%s/embark" % party, payload)
 
 
 func _show_trade(peer: String) -> void:
@@ -322,6 +339,7 @@ func _show_guild_hall() -> void:
 	hall.guild_hall_only = true
 	hall.guild_board_session = remote
 	hall.guild_hall_exited.connect(_close_guild_hall)
+	hall.quest_preparation_requested.connect(quest_preparation_requested.emit)
 	viewport.add_child(hall)
 
 

@@ -8,6 +8,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.UUID;
 import java.util.function.Function;
 import lunadust.content.ContentJson;
 import lunadust.runtime.HostedCoopExpedition;
@@ -16,6 +17,7 @@ import lunadust.server.expeditions.FallenRecoveryStore;
 import lunadust.server.expeditions.Settlements;
 import lunadust.server.persistence.SequencedCommands;
 import lunadust.server.sanctuary.Sanctuary;
+import lunadust.server.sanctuary.QuestDeparture;
 import lunadust.server.web.ApiException;
 import org.springframework.http.HttpStatus;
 import org.springframework.beans.factory.annotation.Value;
@@ -36,6 +38,7 @@ final class CoopService {
     private final SequencedCommands commands;
     private final Expeditions expeditions;
     private final Sanctuary sanctuary;
+    private final QuestDeparture departure;
     private final Settlements settlements;
     private final FallenRecoveryStore recovery;
     private final BountyOpportunities bounties;
@@ -45,7 +48,7 @@ final class CoopService {
     private final Integer fixtureSeed;
 
     CoopService(JdbcClient jdbc, TransactionTemplate tx, SequencedCommands commands, Expeditions expeditions, Sanctuary sanctuary,
-                Settlements settlements, FallenRecoveryStore recovery, BountyOpportunities bounties,
+                Settlements settlements, FallenRecoveryStore recovery, BountyOpportunities bounties, QuestDeparture departure,
                 @Value("${luna.test-endpoints:false}") boolean fixtureMode,
                 @Value("${luna.coop.fixture-seed:}") String fixedSeed) {
         this.jdbc = jdbc;
@@ -53,6 +56,7 @@ final class CoopService {
         this.commands = commands;
         this.expeditions = expeditions;
         this.sanctuary = sanctuary;
+        this.departure = departure;
         this.settlements = settlements;
         this.recovery = recovery;
         this.bounties = bounties;
@@ -84,13 +88,14 @@ final class CoopService {
                 "roster", choices.stream().filter(choice -> choice.account() == actor).findFirst().map(CoopEmbarkStore.Choice::roster).orElse(List.of()));
     }
 
-    Map<String, Object> embark(long actor, long id, String scenario, String difficulty) {
+    Map<String, Object> embark(long actor, long id, String scenario, String difficulty, UUID paper, String partyRevision) {
         var identity = embark.party(id).filter(party -> party.leader() == actor && party.members().size() == 2)
                 .orElseThrow(CoopService::missing);
         long first = identity.members().getFirst();
         long second = identity.members().getLast();
         return commands.withLockedAccounts("expedition", first, second, (firstSeq, secondSeq) -> {
             var party = embark.lockParty(id).filter(identity::equals).orElseThrow(CoopService::missing);
+            if (paper != null) departure.cooperative(actor, id, paper, partyRevision, scenario);
             var choices = embark.choices(party);
             if (choices.size() != 2 || embark.active(first).isPresent() || embark.active(second).isPresent()
                     || expeditions.huntActive(first) || expeditions.huntActive(second)

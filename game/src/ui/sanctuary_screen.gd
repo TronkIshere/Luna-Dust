@@ -146,6 +146,11 @@ func selected_tier() -> String:
 	return "easy" if _tier == null or _tier.item_count == 0 else String(_tier.get_item_metadata(_tier.selected))
 
 
+func lock_route(locked: bool) -> void:
+	if _route != null:
+		_route.disabled = locked
+
+
 func select_route(id: String) -> bool:
 	if _route == null:
 		return id == "expedition"

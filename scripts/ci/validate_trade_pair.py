@@ -53,7 +53,7 @@ def play(loop, package, output, recording, mode='trade', prepare=None, scenario=
         prepare(loop.sql, players['guest'][2], players['issuer'][2])
     processes = {}
     try:
-        for role in ('host', 'guest'):
+        for role in (('host',) if mode == 'quest-solo' else ('host', 'guest')):
             email, password, _ = players[role]
             folder = output / role
             folder.mkdir()

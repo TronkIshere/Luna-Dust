@@ -7,6 +7,7 @@ extends GameSession
 var remote: RemoteSession
 var contract: WireContract
 var _seq := -1
+var quest_paper_id := ""
 
 
 func _init(signed_in: RemoteSession, wire_contract: WireContract = null) -> void:
@@ -25,7 +26,12 @@ func exchange(envelope: Dictionary) -> Dictionary:
 			return {"transport_error": "unavailable"}
 		_seq += 1
 		var path := "/expeditions/%s/commands" % str(envelope.get("session_id", "")).uri_encode()
-		result = await remote.call_api(HTTPClient.METHOD_POST, path, {"seq": _seq, "command": envelope})
+		var body := {"seq": _seq, "command": envelope}
+		if envelope.get("command", {}).get("type") == "start_run" and not quest_paper_id.is_empty():
+			body["quest_paper_id"] = quest_paper_id
+		result = await remote.call_api(HTTPClient.METHOD_POST, path, body)
+		if result.get("status", 0) != 200:
+			_seq = -1
 		if result.get("status") == 409 and result["response"].get("code") == "seq_gap":
 			_seq = -1  # another client advanced the log; resync before the next command
 			return {"transport_error": "seq_gap"}

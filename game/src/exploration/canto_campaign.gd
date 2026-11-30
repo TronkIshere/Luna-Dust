@@ -44,6 +44,7 @@ var guild_sign: Label
 signal story_next
 signal story_choice_selected(index: int)
 signal guild_hall_exited
+signal quest_preparation_requested(selection: Dictionary)
 
 var campaign := false
 var story_busy := false
@@ -232,6 +233,7 @@ func _open_quest_board() -> void:
 	if not is_instance_valid(quest_board):
 		quest_board = QUEST_BOARD.new()
 		quest_board.remote = guild_board_session
+		quest_board.preparation_requested.connect(quest_preparation_requested.emit)
 		$HUD.add_child(quest_board)
 	avatar.pause()
 	_board_prompt.hide()

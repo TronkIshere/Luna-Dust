@@ -59,12 +59,40 @@ def canto_v4(loop, package, output, record):
     return report
 
 
+def quest_board(loop, package, output, record):
+    route = 'canto1:root_mother'
+    pair = output / 'board-party'
+    pair.mkdir()
+    traces = play(loop, package, pair, record, mode='quest-board', scenario=route)
+    host, guest = traces['host'], traces['guest']
+    assert [row['step'] for row in host] == [row['step'] for row in guest] == ['prepared', 'embarked']
+    assert host[-1] == guest[-1] and host[-1]['expedition']
+    run = int(host[-1]['expedition'])
+    assert loop.sql(f"SELECT pinned_inputs->>'scenario' FROM coop_expeditions WHERE id = {run}") == route
+    assert loop.sql(f'SELECT count(*) FROM coop_expedition_members WHERE expedition_id = {run}') == '2'
+    assert loop.sql("SELECT count(*) FROM quest_party_applications WHERE state = 'confirmed'") == '1'
+    print('PASS two exported clients: recruitment, board preparation, one shared Ossuary Well run')
+
+    solo = output / 'board-solo'
+    solo.mkdir()
+    email, password = f'quest-solo-{secrets.token_hex(6)}@example.test', secrets.token_urlsafe(20)
+    player = int(loop.post('/auth/register', {'email': email, 'password': password})['accountId'])
+    loop.sql(f"UPDATE accounts SET roles = array_append(roles, 'ADMIN') WHERE id = {player}")
+    trace = play(loop, package, solo, record, mode='quest-solo', scenario=route, players={'host': (email, password, player)})
+    assert [row['step'] for row in trace['host']] == ['prepared', 'embarked']
+    assert loop.sql(f"""SELECT count(*) FROM command_log WHERE resource_type = 'expedition'
+                        AND resource_id = '{player}' AND command::text LIKE '%{route}%'""") == '1'
+    print('PASS exported solo client: prepared and embarked from the Ossuary Well paper')
+    return {'party': traces, 'solo': trace}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('package', type=Path)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--record', action='store_true')
     parser.add_argument('--canto-v4', action='store_true', help='Verify the four Canto I routes instead of the generic co-op fixture')
+    parser.add_argument('--quest-board', action='store_true', help='Verify party and solo embark from the live Quest Board')
     args = parser.parse_args()
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=False)
@@ -90,7 +118,9 @@ def main():
         else:
             raise RuntimeError('Isolated co-op staging did not start')
         package = args.package.resolve()
-        if args.canto_v4:
+        if args.quest_board:
+            report = quest_board(loop, package, output, args.record)
+        elif args.canto_v4:
             report = canto_v4(loop, package, output, args.record)
         else:
             report = reconcile(loop, play(loop, package, output, args.record, mode='coop'))

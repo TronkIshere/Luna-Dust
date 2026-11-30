@@ -76,9 +76,12 @@ Record acceptance evidence and complete review under the [repository workflow](.
 
 ## M. Execution and handoff state
 
-- **Status:** IN REVIEW
+- **Status:** DONE
+- **Tests run and results:** Quest Board interaction, pagination, detail and focus restoration passed in the Godot suite. See the local validation on [PR #398](https://github.com/TronkIshere/Luna-Dust/pull/398).
+- **Merged commit:** `d4cb52a14038b91af22d7c2e2f65e5b3a889743c`
+- **PR:** [#398](https://github.com/TronkIshere/Luna-Dust/pull/398)
 - **Pull request:** [#398](https://github.com/TronkIshere/Luna-Dust/pull/398)
 - **Branch:** `codex/394-p10-qb-01`
-- **Last verified commit:** `da32f4788e99466f059dbeb042a324e3c0bbbf94`
+- **Last verified commit:** `e3be384` (12 local steps passed)
 - **Final interfaces and contracts:** [Quest Board read contract v1](../../../contracts/quest-board/v1.md)
-- **Known limitations:** The board uses example data. Hall movement from online Town is rendered locally, with shared presence remaining in Town. The hosted feed and authorization belong to #395.
+- **Known limitations:** Movement in the Hall is local while the player's shared presence remains in Town. Hosted papers are read from #395 through the client shipped in #396.
