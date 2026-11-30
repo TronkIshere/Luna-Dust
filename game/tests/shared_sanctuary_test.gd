@@ -56,6 +56,17 @@ func _run() -> void:
 	await process_frame
 	check(town.avatars().is_empty(), "players who left are removed")
 	town.queue_free()
+
+	var market := SanctuaryMarket.new()
+	root.add_child(market)
+	market._view = {"now": 1, "listings": [{"id": 1, "item": "canto1:mineral_quartz", "quantity": 4,
+		"price_minor": 2000000, "expires_at": 86401, "buyable": true, "mine": false}]}
+	market._render_browse()
+	check(_buttons(market._browse_rows, "ui.market.take_lot") == 1, "an empty search shows the purchasable lot")
+	market._search.text = "no match"
+	market._render_browse()
+	check(_buttons(market._browse_rows, "ui.market.take_lot") == 0, "a search hides unrelated lots")
+	market.queue_free()
 	print("shared_sanctuary_test: ", "PASS" if failures == 0 else "FAIL")
 	quit(0 if failures == 0 else 1)
 

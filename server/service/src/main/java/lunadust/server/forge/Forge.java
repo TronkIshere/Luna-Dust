@@ -211,10 +211,51 @@ public class Forge {
     }
 
     private void append(long account, long seq, String key, String operation, Map<String, Object> receipt, TradeInventory inventory) {
+        append(account, seq, key, operation, receipt, inventory, 0);
+    }
+
+    private void append(long account, long seq, String key, String operation, Map<String, Object> receipt,
+                        TradeInventory inventory, long dustDelta) {
         jdbc.sql("""
                 INSERT INTO forge_inventory_events (account_id, after_seq, request_key, operation, receipt, effect)
                 VALUES (?, ?, ?, ?, ?::jsonb, ?::jsonb)""").params(account, seq, key, operation, ContentJson.write(receipt),
-                ContentJson.write(Map.of("inventory", inventory.snapshot(), "dust_delta", 0))).update();
+                ContentJson.write(Map.of("inventory", inventory.snapshot(), "dust_delta", dustDelta))).update();
+    }
+
+    Map<String, Long> marketStock(long account, long seq) {
+        var result = new java.util.TreeMap<String, Long>();
+        for (var lot : stock(account)) {
+            String id = lot.id().equals("L13") ? "canto1:forge_l13" : lot.id();
+            result.merge(id, lot.quantity(), Math::addExact);
+        }
+        expeditions.detachedCompany(account, seq).tradeCompany(account).inventory().supplies()
+                .forEach((id, quantity) -> result.put(id, quantity.longValue()));
+        return result;
+    }
+
+    boolean marketAvailable(long account, long seq) {
+        return !expeditions.detachedCompany(account, seq).tradeCompany(account).inExpedition()
+                && !expeditions.cooperativeActive(account) && !expeditions.huntActive(account);
+    }
+
+    void marketMove(long account, long seq, long listing, String operation, String item, int delta, long dustDelta) {
+        var inventory = withStarterKits(account, expeditions.detachedCompany(account, seq).tradeCompany(account).inventory());
+        var materials = new ArrayList<Map<String, Object>>();
+        if (delta != 0) {
+            if (item.startsWith("canto1:mineral_") || item.equals("canto1:forge_l13")) {
+                materials.add(Map.of("id", item.equals("canto1:forge_l13") ? "L13" : item, "source", "", "delta", delta));
+            } else {
+                var supplies = new LinkedHashMap<>(inventory.supplies());
+                int next = Math.addExact(supplies.getOrDefault(item, 0), delta);
+                if (next < 0) throw rejected("forge_insufficient_materials");
+                if (next == 0) supplies.remove(item); else supplies.put(item, next);
+                if (operation.equals("purchase") && slots(inventory.gear(), supplies) > Math.max(16, slots(inventory.gear(), inventory.supplies())))
+                    throw rejected("insufficient_capacity");
+                inventory = new TradeInventory(inventory.gear(), supplies, inventory.issuedRoster(), inventory.observedSettlements());
+            }
+        }
+        append(account, seq, "market:" + listing + ":" + operation, "market",
+                Map.of("listing", listing, "action", operation, "materials", materials), inventory, dustDelta);
     }
 
     StoredResponse maintain(long account, String operation, String itemId, String member, String key) {
@@ -382,7 +423,7 @@ public class Forge {
                 AND receipt->'returned_pack' @> '[{"kind":"mineral"}]'::jsonb)""").param(account).query(Boolean.class).single();
     }
 
-    private java.util.Set<String> unlocked(long account) {
+    java.util.Set<String> unlocked(long account) {
         var result = new java.util.HashSet<>(List.of("basic"));
         if (!isSmith(account)) return result;
         result.add("smith");
