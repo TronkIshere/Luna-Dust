@@ -25,10 +25,10 @@ Required work time is enforced by the expedition rules and checked with a simula
 
 | Expedition | Shallow annex | Intermediate reserve | Post-boss reserve |
 |---|---|---|---|
-| Ossuary Well | Hollow Statue Room (P1) | Flooded Oil Store and Windlass Nook (P2–P3) | Evidence chamber (B2) and rising-water passage (X1) |
-| Moonwatch Temple | Watchman's Oil Store (P1) | Engraving Store and Roofless Balcony (P2–P3) | Carving hall (V1) and exit passage (R1) |
-| Riptide Caverns | Keeper's Oil Store (P1) | Provision Cache and Shell Collector's Alcove (P2–P3) | Broken Shell Bed (V1) and return channel (R1) |
-| Tidewarden’s Grotto | Lantern Supply Cache (P1) | Provisions, Rigging Shelf and Keeper's Chest (P2–P4) | Rift Custody (V1) and flooded service walk (R1) |
+| Ossuary Well | Hollow Statue Room (P1) | Flooded Oil Store and Winchworkers’ Niche (P2–P3) | Evidence Vault (B2) and Rising-Water Passage (X1) |
+| Moonwatch Temple | Watchman's Oil Store (P1) | Engraving Store and Roofless Balcony (P2–P3) | Upturned Carving Hall (V1) and Slanting Shadow Passage (R1) |
+| Riptide Caverns | Keeper's Oil Store (P1) | Abandoned Provision Cache and Shell Collector's Alcove (P2–P3) | Broken Shell Bed (V1) and Return Channel (R1) |
+| Tidewarden’s Grotto | Lantern Supply Cache (P1) | Watch Crew's Provisions, Abandoned Rigging Shelf and Mooring Keeper's Chest (P2–P4) | The Rift Custody (V1) and Flooded Service Walk (R1) |
 
 Resource placement uses room IDs as anchors across variants. The prerequisite for a node in a generated room is a reachable dry tile with a valid return route. The material catalogue and gathering rules belong to P12.
 
@@ -36,6 +36,6 @@ Resource placement uses room IDs as anchors across variants. The prerequisite fo
 
 [Issue #403](https://github.com/TronkIshere/Luna-Dust/issues/403) tracks full human solo and co-op runs and their recorded active time against the 60–75 minute target. Use a common candidate build, report required work, combat and travel separately where possible, and record out-of-game interruptions independently. Session timing runs from entry to full extraction with evidence. Automated timing and an early exit are separate evidence.
 
-Use the same Windows candidate throughout. For co-op, connect both clients to the same [local staging service](../../DEVELOPMENT_ENVIRONMENT.md) and enter the expedition as a two-player party. Use the normal campaign clock. Record build ID, difficulty, party size, elapsed time and interruptions with each result.
+Use the same Windows candidate throughout. For co-op, connect both clients to the same [local staging service](../../DEVELOPMENT_ENVIRONMENT.md#47-backend-service-and-local-staging) and enter the expedition as a two-player party. Use the normal campaign clock. Record build ID, difficulty, party size, elapsed time and interruptions with each result.
 
 The technical checks cover generated geometry, collision, gate reachability, shared co-op state, replay and the Windows build. The human pacing gate remains open.
