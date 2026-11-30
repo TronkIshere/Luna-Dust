@@ -19,7 +19,7 @@ Nguồn LD hiện tại là 2 LD khi trúng xác suất 1/1.000 trên một lư�
 | **Lệnh của tôi** | Xem lượng đang giữ, hạn lệnh, số lệnh đang mở và nút hủy. Hủy hoặc hết hạn trả chính xác phần hàng đã giữ với nguồn gốc cũ. |
 | **Lịch sử** | Xem số lượng, giá, phí, thời gian và mã biên nhận. Khi người bán mở lại game, lịch sử và số dư phản ánh các lô đã bán trong lúc vắng mặt. |
 
-Bản đầu khớp trọn lô với giá cố định. Người bán có thể chia hàng thành lô nhỏ, kể cả lô một đơn vị. Giới hạn **30 lệnh mở mỗi tài khoản** theo P12.2. Đề xuất mỗi lệnh hết hạn sau **24 giờ thực**, tính từ lúc đăng. Đổi giá bằng cách hủy và đăng lại để người mua luôn xác nhận một mức giá cụ thể.
+Bản đầu khớp **trọn lô, giá cố định, hạn 24 giờ thực** tính từ lúc đăng. Chủ dự án đã duyệt ba quy tắc này ngày 01/12/2026. Người bán có thể chia hàng thành lô nhỏ, kể cả lô một đơn vị. Giới hạn **30 lệnh mở mỗi tài khoản** theo P12.2. Đổi giá bằng cách hủy và đăng lại để người mua luôn xác nhận một mức giá cụ thể. [Triển khai P12.3a #414](https://github.com/TronkIshere/Luna-Dust/issues/414)
 
 ## Hàng được đưa lên chợ
 
@@ -58,7 +58,7 @@ Cổng thử cần khớp số đơn vị game với số lẻ mint, đủ quỹ
 
 | Mốc | Kết quả nghiệm thu | Câu hỏi thiết kế |
 |---|---|---|
-| **12.3a — Chợ trong game** | Hai tài khoản chưa liên kết ví mua bán khoáng và vật tư bằng LD. Đối chiếu hàng, số dư, phí và biên nhận sau mua, hủy, hết hạn, tranh mua và gửi lại yêu cầu. | Lệnh 24 giờ và mua trọn lô có thuận tiện với lượng vật tư dùng mỗi chuyến không? |
+| **12.3a — Chợ trong game** | Hai tài khoản chưa liên kết ví mua bán khoáng và vật tư bằng LD. Đối chiếu hàng, số dư, phí và biên nhận sau mua, hủy, hết hạn, tranh mua và gửi lại yêu cầu. | Đã chốt mua trọn lô, giá cố định và lệnh 24 giờ. Theo dõi kích cỡ lô người chơi chọn trong đợt đo. |
 | **12.3b — Nguồn hàng và số liệu** | Đối chiếu khóa thời gian, ngưỡng 3/6, quyền giao dịch từ lô co-op và chuỗi rèn. Thử kho có cả lô được bán và lô gắn tài khoản. Đo ít nhất hai tuần số liệu devnet. | Ngân sách số dư thử bao nhiêu là đủ? Có cần điều chỉnh phần thưởng chiến dịch sau khi đo mức thiếu LD và tỷ lệ khớp không? |
 | **12.3c — Cổng devnet tùy chọn** | Một người có ví thử nạp, mua hàng từ người không ví, bán và rút thử. Gửi lại giao dịch cũ và giả lập sự cố kết nối để kiểm không ghi có hai lần. Đối chiếu sổ với quỹ dự trữ. | Điều kiện nạp/rút, phí và hạn mức nào được phép trong nhóm thử? Phần đốt nào sẽ đối chiếu trên chuỗi? |
 
