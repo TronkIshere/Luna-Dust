@@ -8,6 +8,7 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import lunadust.content.ContentJson;
 import lunadust.runtime.HostedBountyDuel;
 import lunadust.runtime.HostedCoopExpedition;
@@ -47,7 +48,7 @@ public final class BountyHunts {
         this.ledger = ledger;
     }
 
-    public Map<String, Object> board(long account) {
+    Map<String, Object> board(long account) {
         var statuses = jdbc.sql("""
                 SELECT c.id, c.wanted, c.recorded_at,
                     EXISTS (SELECT 1 FROM bounty_hunt_presence p JOIN sanctuary_presence s ON s.account_id = p.account_id
@@ -70,6 +71,23 @@ public final class BountyHunts {
         return Map.of("contracts", statuses, "in_hunt_area", sanctuary.currentVisit(account).map(visit -> !roster(account, visit).isEmpty()).orElse(false),
                 "hunt_id", current.map(String::valueOf).orElse(""), "reward_ld", 0, "reward_gold", AWARD, "budget_available", available >= AWARD);
     }
+
+    /** Resolve the exact unpaid contract cited by a Quest Board paper, independently of the recent bounty list. */
+    public Optional<QuestBounty> questBounty(String subject) {
+        long id;
+        try {
+            id = Long.parseLong(subject);
+        } catch (NumberFormatException invalid) {
+            return Optional.empty();
+        }
+        if (id <= 0 || !Long.toString(id).equals(subject)) return Optional.empty();
+        return jdbc.sql("""
+                SELECT wanted FROM bounty_contracts c WHERE c.id=?
+                AND NOT EXISTS (SELECT 1 FROM bounty_payouts p WHERE p.contract_id=c.id)
+                """).param(id).query(String.class).optional().map(target -> new QuestBounty(target, AWARD));
+    }
+
+    public record QuestBounty(String target, int rewardGold) {}
 
     Map<String, Object> optIn(long account, List<String> selected) {
         if (selected.size() != 2 || selected.getFirst().equals(selected.getLast())) throw invalid("invalid_party");

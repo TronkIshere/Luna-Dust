@@ -65,7 +65,7 @@ final class QuestBoard {
                 AND p.status = 'open' AND (? = 'all' OR p.kind = ?)
                 ORDER BY pinned DESC, urgent DESC, published_at DESC, id
                 """).params(actor, kind, kind).query(QuestBoard::paper).list();
-        List<Map<String, Object>> details = eligible.stream().map(p -> view(actor, p, locale))
+        List<Map<String, Object>> details = eligible.stream().map(p -> view(p, locale))
                 .filter(p -> List.of("open", "full").contains(p.get("status"))).toList();
         var revision = QuestBoardController.hash(ContentJson.write(details));
         List<Map<String, Object>> rows = details.stream().map(QuestBoard::summary).toList();
@@ -109,7 +109,7 @@ final class QuestBoard {
     Map<String, Object> detail(long actor, UUID id, String locale) {
         Paper p = jdbc.sql(VISIBLE + " AND p.id = ?").params(actor, id).query(QuestBoard::paper).optional()
                 .orElseThrow(QuestBoard::missing);
-        return view(actor, p, "vi".equals(locale) ? "vi" : "en");
+        return view(p, "vi".equals(locale) ? "vi" : "en");
     }
 
     // The controller runs writes and audit entries inside the Idempotency transaction.
@@ -138,7 +138,7 @@ final class QuestBoard {
         if (kind.equals("expedition")) {
             if (!expeditions.cooperativeRoutes().contains(subject)) throw bad("Unknown expedition route.");
         } else if (kind.equals("bounty")) {
-            bounty(actor, subject);
+            if (bounties.questBounty(subject).isEmpty()) throw bad("Unknown or closed bounty contract.");
         } else if (recruitment) {
             var route = text(fields.get("subject_id"), 128);
             if (!expeditions.cooperativeRoutes().contains(route)) throw bad("Unknown expedition route.");
@@ -207,7 +207,7 @@ final class QuestBoard {
         return Map.of("id", id.toString());
     }
 
-    private Map<String,Object> view(long actor, Paper p, String locale) {
+    private Map<String,Object> view(Paper p, String locale) {
         boolean vi = locale.equals("vi");
         var copy = (Map<?, ?>) p.content().get(locale);
         if (copy == null) copy = (Map<?, ?>) p.content().get("en");
@@ -244,15 +244,12 @@ final class QuestBoard {
                 fact(facts,"survival_risk",vi ? "Khả năng sống sót" : "Survival odds",vi ? "Chưa đủ dữ liệu" : "Insufficient data");
             }
             case "bounty" -> {
-                var bountyBoard = bounties.board(actor);
-                var rows = (List<?>) bountyBoard.get("contracts");
-                var target = rows.stream().map(row -> (Map<?, ?>) row)
-                        .filter(row -> p.subject().equals(row.get("id"))).findFirst();
+                var target = bounties.questBounty(p.subject());
                 if (target.isEmpty() && status.equals("open")) status = "closed";
                 target.ifPresent(contract -> {
-                    fact(facts,"target",vi ? "Mục tiêu" : "Target",contract.get("wanted"));
+                    fact(facts,"target",vi ? "Mục tiêu" : "Target",contract.target());
                     fact(facts,"area",vi ? "Khu vực" : "Area",vi ? "Khu săn truy nã" : "Bounty area");
-                    fact(facts,"reward",vi ? "Phần thưởng" : "Reward",bountyBoard.get("reward_gold") + (vi ? " Vàng" : " Gold"));
+                    fact(facts,"reward",vi ? "Phần thưởng" : "Reward",contract.rewardGold() + (vi ? " Vàng" : " Gold"));
                 });
                 fact(facts,"deadline",vi ? "Hạn chót" : "Deadline",p.expires());
             }
@@ -298,11 +295,6 @@ final class QuestBoard {
                 """;
         return jdbc.sql(lock ? sql + " FOR UPDATE" : sql).param(id)
                 .query((rs,n) -> rs.getBoolean(3) ? new Party(rs.getLong(1),rs.getInt(2)) : null).optional().orElse(null);
-    }
-
-    private void bounty(long actor, String id) {
-        if (((List<?>) bounties.board(actor).get("contracts")).stream().noneMatch(row -> id.equals(((Map<?, ?>)row).get("id"))))
-            throw bad("Unknown or closed bounty contract.");
     }
 
     private static Paper paper(ResultSet rs, int index) throws SQLException {
