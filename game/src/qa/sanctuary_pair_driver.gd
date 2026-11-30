@@ -44,6 +44,10 @@ func run(controller: Node, fixture_path: String) -> void:
 	if not await _wait(func() -> bool: return _town.opened and not _town.snapshot.is_empty(), "enter the town"):
 		return
 	_trace("entered")
+	var mode: String = test.get("mode", "")
+	if mode in ["quest-board", "quest-solo"]:
+		await _quest_flow(mode)
+		return
 	if not await _wait(func() -> bool: return not _town.avatars().is_empty(), "see the partner"):
 		return
 	_partner = _town.avatars().keys()[0]
@@ -244,6 +248,108 @@ func _invitation_index(trade: SanctuaryTrade) -> int:
 func _trade_inventory() -> Dictionary:
 	var result := await _town.remote.call_api(HTTPClient.METHOD_GET, SanctuaryTrade.PATH + "/inventory")
 	return result.get("response", {})
+
+
+func _quest_flow(mode: String) -> void:
+	var solo := mode == "quest-solo"
+	var host := _role == "host"
+	if not _press("ui.quest_board.hall"):
+		_pair_fail("Open the Guild Hall from the Town")
+		return
+	var hall = _town._guild_hall.get_child(0).get_child(0).get_child(0)
+	hall.avatar.position = hall.map.anchor_position("quest_board")
+	hall._follow_avatar()
+	if not await _wait(func() -> bool: return _press("ui.quest_board.interact"), "open the physical Quest Board"):
+		return
+	var board: QuestBoard = hall.quest_board
+	const API := "/sanctuary/quest-board/v1"
+	var file := _sync_dir.path_join("quest-paper")
+	if host:
+		if not solo:
+			if not await _wait(func() -> bool: return not board._busy and _press("ui.quest_board.activity"), "open board activity"):
+				return
+			if not await _wait(func() -> bool: return _press("ui.quest_board.form_party"), "form a party from the board"):
+				return
+			if not await _wait(func() -> bool: return not _party().is_empty(), "receive the forming party"):
+				return
+		var payload := {"kind": "expedition" if solo else "recruitment", "audience": "public",
+			"subject_id": _canto_route,
+			"expires_at": Time.get_datetime_string_from_unix_time(int(Time.get_unix_time_from_system()) + 1200) + "Z",
+			"content": {"en": {"title": "Ossuary Well", "summary": "Leave from Sanctuary", "body": "Prepare for the Well."}}}
+		if not solo:
+			payload["party_id"] = _party()["id"]
+		var post := await _town.remote.call_api(HTTPClient.METHOD_POST, API + "/posts", payload)
+		if post.get("status") != 201:
+			_pair_fail("Publish the fixture paper: " + str(post))
+			return
+		var output := FileAccess.open(file, FileAccess.WRITE)
+		output.store_line(post["response"]["id"])
+		output.close()
+	if not await _wait(func() -> bool: return FileAccess.file_exists(file), "get the shared paper"):
+		return
+	var paper := FileAccess.get_file_as_string(file).strip_edges()
+	board._return_to_list()
+	board._refresh_list()
+	if not await _wait(func() -> bool: return board._cards.has(paper) and not board._busy, "read the live paper"):
+		return
+	board._cards[paper].pressed.emit()
+	if not solo:
+		if not host:
+			if not await _wait(func() -> bool: return _press("ui.quest_board.apply"), "apply to the advertised party"):
+				return
+			if not await _wait(func() -> bool: return _quest_has_text(board, "ui.quest_board.state_pending"), "see the pending application"):
+				return
+		if not await _barrier("applied"):
+			return
+		if host:
+			board._read(paper)
+			if not await _wait(func() -> bool: return _press("ui.quest_board.approve"), "hold the guest's seat"):
+				return
+			if not await _wait(func() -> bool: return _quest_has_text(board, "ui.quest_board.state_held"), "see the held seat"):
+				return
+		if not await _barrier("held"):
+			return
+		if not host:
+			board._read(paper)
+			if not await _wait(func() -> bool: return _press("ui.quest_board.confirm_seat"), "confirm the board seat"):
+				return
+		if not await _wait(func() -> bool: return _party().get("members", []).size() == 2, "see the confirmed crew"):
+			return
+		board._read(paper)
+	if not await _wait(func() -> bool: return _press("ui.quest_board.prepare"), "prepare from the paper"):
+		return
+	var screen := _controller.get_node("UI/SanctuaryScreen") as SanctuaryScreen
+	if not await _wait(func() -> bool: return _town.quest_preparation.get("paper_id") == paper and screen.tabs.current_tab == 1,
+			"open the existing preparation tab with the paper"):
+		return
+	if screen.selected_route() != _canto_route or not screen._route.disabled:
+		_pair_fail("Preparation did not pin the paper's destination")
+		return
+	print(mode.to_upper(), " TRACE ", JSON.stringify({"step": "prepared", "paper": paper, "route": _canto_route}))
+	if not _embark_ids(FOUNDERS if solo else ["knight_1", "rogue_2"]):
+		return
+	if not solo:
+		if not await _wait(func() -> bool: return _town.notice.text in [tr("ui.quest_board.ready_count") % 1,
+				tr("ui.quest_board.ready_count") % 2], "confirm the existing roster"):
+			return
+		if not await _barrier("rosters-ready"):
+			return
+		if host and not _press("ui.shared.embark_together"):
+			_pair_fail("Click the leader's final embark")
+			return
+	if not await _wait(func() -> bool: return _view().get("type") == "exploration", "start the chosen expedition"):
+		return
+	var run: String = _controller.get("_session_id") if solo else _controller.get("_coop_id")
+	print(mode.to_upper(), " TRACE ", JSON.stringify({"step": "embarked", "expedition": run, "paper": paper, "route": _canto_route}))
+	print("SANCTUARY ", mode.to_upper(), " PASS ", _role)
+	CantoAudio.for_tree(get_tree()).request_quit()
+
+
+func _quest_has_text(board: QuestBoard, key: String) -> bool:
+	for label: Label in board.find_children("*", "Label", true, false):
+		if label.is_visible_in_tree() and label.text.contains(tr(key)):
+			return true
+	return false
 
 
 func _coop_flow() -> void:

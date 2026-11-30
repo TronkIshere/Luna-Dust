@@ -29,11 +29,13 @@ final class QuestBoardController {
     private final QuestBoard board;
     private final Idempotency idempotency;
     private final QuestEnrollment enrollment;
+    private final QuestDeparture departure;
 
-    QuestBoardController(QuestBoard board, Idempotency idempotency, QuestEnrollment enrollment) {
+    QuestBoardController(QuestBoard board, Idempotency idempotency, QuestEnrollment enrollment, QuestDeparture departure) {
         this.board = board;
         this.idempotency = idempotency;
         this.enrollment = enrollment;
+        this.departure = departure;
     }
 
     @GetMapping
@@ -46,6 +48,11 @@ final class QuestBoardController {
     Map<String, Object> post(@AuthenticationPrincipal Jwt token, @PathVariable UUID id,
                              @RequestParam(defaultValue = "en") String locale) {
         return board.detail(account(token), id, locale);
+    }
+
+    @GetMapping("/posts/{id}/preparation")
+    Map<String, Object> preparation(@AuthenticationPrincipal Jwt token, @PathVariable UUID id) {
+        return departure.prepare(account(token), id);
     }
 
     @PostMapping("/posts")

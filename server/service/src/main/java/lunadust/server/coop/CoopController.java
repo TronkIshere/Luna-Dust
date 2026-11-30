@@ -15,6 +15,7 @@ import lunadust.server.expeditions.Expeditions;
 import lunadust.server.persistence.Idempotency;
 import lunadust.server.persistence.StoredResponse;
 import lunadust.server.web.ApiException;
+import lunadust.server.sanctuary.QuestDeparture;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -81,12 +82,16 @@ final class CoopController {
                                   @RequestHeader(value = "Idempotency-Key", required = false) String key) {
         long account = account(user);
         return once(account, "embark", id, key, raw, () -> {
-            var body = fields(ContentJson.read(raw), Set.of("scenario_id", "tier"));
+            var parsed = ContentJson.read(raw);
+            boolean board = parsed instanceof Map<?, ?> map && map.containsKey("quest_paper_id");
+            var body = fields(parsed, board ? Set.of("scenario_id", "tier", "quest_paper_id", "party_revision") : Set.of("scenario_id", "tier"));
             String scenario = text(body.get("scenario_id"));
             if (scenario.startsWith("canto1:")) {
                 expeditions.requireCantoClient(packs);
             }
-            return service.embark(account, id, scenario, text(body.get("tier")));
+            return service.embark(account, id, scenario, text(body.get("tier")),
+                    board ? QuestDeparture.paperId(body.get("quest_paper_id")) : null,
+                    board ? text(body.get("party_revision")) : null);
         });
     }
 

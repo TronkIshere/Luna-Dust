@@ -3,6 +3,7 @@ package lunadust.server.coop;
 import static lunadust.server.ApiClient.read;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.net.http.HttpResponse;
@@ -98,6 +99,96 @@ class CoopApiTest {
             assertEquals(1, history.size());
         }
         assertTrue(ledger.reconcile().isEmpty());
+    }
+
+    @Test
+    void boardDepartureRejectsStalePapersAndCrewsAndIsolatesTwoExpeditions() {
+        var api = new ApiClient(port);
+        var staff = present(api);
+        var host = present(api);
+        var guest = present(api);
+        var otherHost = present(api);
+        var otherGuest = present(api);
+        var solo = present(api);
+        String board = "/sanctuary/quest-board/v1";
+        String route = "canto1:root_mother";
+        jdbc.sql("UPDATE accounts SET roles = array_append(roles, 'ADMIN') WHERE id = ?")
+                .param(Long.parseLong(staff.id())).update();
+        var terms = Map.<String, Object>of("audience", "public", "subject_id", route,
+                "expires_at", Instant.now().plusSeconds(3600).toString(),
+                "content", Map.of("en", Map.of("title", "Ossuary Well", "summary", "Ossuary Well", "body", "Prepare to depart.")));
+        var publicPost = new java.util.HashMap<>(terms);
+        publicPost.put("kind", "expedition");
+        String paperId = read(ok(call(api, staff, "POST", board + "/posts", publicPost, key())), "$.id");
+        String paper = board + "/posts/" + paperId;
+        assertEquals(route, read(ok(call(api, solo, "GET", paper + "/preparation", null, key())), "$.route"));
+        String session = "board-solo-" + key();
+        var request = Map.of("type", "command_request", "request_id", "start", "session_id", session,
+                "expected_revision", 0, "idempotency_key", "start", "versions", Map.of("contract", "v2", "rules", "p3", "content", "p3"),
+                "command", Map.of("type", "start_run", "scenario_id", route, "tier", "easy",
+                        "party_ids", List.of("knight_1", "rogue_2", "barber_surgeon_3", "dustreader_4"), "supplies", List.of()));
+        var command = Map.of("seq", 1, "command", request, "quest_paper_id", paperId);
+        var soloRun = ok(call(api, solo, "POST", "/expeditions/" + session + "/commands", command, key()));
+        assertEquals("exploration", read(soloRun, "$.view.type"));
+
+        String party = read(ok(call(api, host, "POST", board + "/parties", null, key())), "$.id");
+        var recruiting = new java.util.HashMap<>(terms);
+        recruiting.put("kind", "recruitment");
+        recruiting.put("party_id", party);
+        String recruitment = board + "/posts/" + ApiClient.<String>read(
+                ok(call(api, host, "POST", board + "/posts", recruiting, key())), "$.id");
+        assertEquals("board_party_required", read(call(api, guest, "GET", recruitment + "/preparation", null, key()), "$.code"));
+        String priorCrew = read(ok(call(api, host, "GET", paper + "/preparation", null, key())), "$.party_revision");
+        String app = board + "/applications/" + ApiClient.<String>read(
+                ok(call(api, guest, "POST", recruitment + "/applications", null, key())), "$.id");
+        ok(call(api, host, "POST", app + "/approve", null, key()));
+        ok(call(api, guest, "POST", app + "/confirm", null, key()));
+        var firstLobby = "/coop/v1/parties/" + party;
+        var secondLobby = lobby(api, otherHost, otherGuest);
+        String firstCrew = read(ok(call(api, host, "GET", paper + "/preparation", null, key())), "$.party_revision");
+        String secondCrew = read(ok(call(api, otherHost, "GET", paper + "/preparation", null, key())), "$.party_revision");
+        assertNotEquals(priorCrew, firstCrew);
+        assertEquals(firstCrew, read(ok(call(api, guest, "GET", recruitment + "/preparation", null, key())), "$.party_revision"));
+
+        var firstBody = Map.of("scenario_id", route, "tier", "easy", "quest_paper_id", paperId, "party_revision", firstCrew);
+        var secondBody = Map.of("scenario_id", route, "tier", "easy", "quest_paper_id", paperId, "party_revision", secondCrew);
+        assertEquals(400, call(api, host, "POST", firstLobby + "/ready", Map.of("roster", List.of("knight_1", "knight_1")), key()).statusCode());
+        for (var player : List.of(host, guest)) ok(call(api, player, "POST", firstLobby + "/ready", ROSTER, key()));
+        for (var player : List.of(otherHost, otherGuest)) ok(call(api, player, "POST", secondLobby + "/ready", ROSTER, key()));
+        assertEquals(404, boardEmbark(api, guest, firstLobby, firstBody, key()).statusCode());
+        assertEquals("board_party_changed", read(boardEmbark(api, host, firstLobby,
+                Map.of("scenario_id", route, "tier", "easy", "quest_paper_id", paperId, "party_revision", priorCrew), key()), "$.code"));
+        var wrongRoute = new java.util.HashMap<>(firstBody);
+        wrongRoute.put("scenario_id", "expedition");
+        assertEquals("board_paper_unavailable", read(boardEmbark(api, host, firstLobby, wrongRoute, key()), "$.code"));
+        String intent = key();
+        var first = ok(boardEmbark(api, host, firstLobby, firstBody, intent));
+        String firstRun = read(first, "$.expedition_id");
+        String secondRun = read(ok(boardEmbark(api, otherHost, secondLobby, secondBody, key())), "$.expedition_id");
+        assertNotEquals(firstRun, secondRun);
+        assertEquals(firstRun, read(ok(call(api, guest, "GET", "/coop/v1/current", null, key())), "$.expedition_id"));
+        assertEquals(secondRun, read(ok(call(api, otherGuest, "GET", "/coop/v1/current", null, key())), "$.expedition_id"));
+        ok(call(api, staff, "POST", paper + "/close", Map.of("reason", "End of fixture"), key()));
+        assertEquals("board_paper_unavailable", read(call(api, staff, "GET", paper + "/preparation", null, key()), "$.code"));
+        assertEquals(first.body(), ok(boardEmbark(api, host, firstLobby, firstBody, intent)).body());
+        assertEquals("board_paper_unavailable", read(call(api, staff, "POST", "/expeditions/" + session + "/commands", command, key()), "$.code"));
+        for (Map.Entry<String, List<Player>> group : Map.of(firstRun, List.of(host, guest), secondRun, List.of(otherHost, otherGuest)).entrySet()) {
+            String path = "/coop/v1/expeditions/" + group.getKey();
+            assertEquals(0, ((Number) read(ok(call(api, group.getValue().getFirst(), "GET", path, null, key())), "$.revision")).intValue());
+            for (int i = 0; i < group.getValue().size(); i++) {
+                Player player = group.getValue().get(i);
+                ok(call(api, player, "POST", path + "/explore", Map.of("revision", i, "action", Map.of("type", "desperate_retreat")), key()));
+                assertEquals(1L, count("coop_company_settlements", player));
+                assertEquals(1L, count("settlements", player));
+            }
+        }
+    }
+
+    private HttpResponse<String> boardEmbark(ApiClient api, Player player, String lobby, Map<String, String> body, String key) {
+        String packs = expeditions.activePacks().entrySet().stream().map(entry -> entry.getKey() + "=" + entry.getValue())
+                .collect(java.util.stream.Collectors.joining(","));
+        return api.call("POST", lobby + "/embark", ContentJson.write(body), "Authorization", "Bearer " + player.token(),
+                "Idempotency-Key", key, "X-Content-Packs", packs);
     }
 
     @Test

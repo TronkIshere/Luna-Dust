@@ -2353,6 +2353,42 @@
    "w": 200,
    "lines": 1
   },
+  "ui.quest_board.prepare": {
+   "w": 440,
+   "lines": 2
+  },
+  "ui.quest_board.cancel_preparation": {
+   "w": 440,
+   "lines": 2
+  },
+  "ui.quest_board.paper_unavailable": {
+   "w": 440,
+   "lines": 2
+  },
+  "ui.quest_board.party_required": {
+   "w": 440,
+   "lines": 2
+  },
+  "ui.quest_board.party_changed": {
+   "w": 440,
+   "lines": 2
+  },
+  "ui.quest_board.party_not_ready": {
+   "w": 440,
+   "lines": 2
+  },
+  "ui.quest_board.prep_party": {
+   "w": 440,
+   "lines": 2
+  },
+  "ui.quest_board.prep_solo": {
+   "w": 440,
+   "lines": 2
+  },
+  "ui.quest_board.ready_count": {
+   "w": 440,
+   "lines": 2
+  },
   "ui.quest_board.activity": {
    "w": 140,
    "lines": 1

@@ -8,6 +8,7 @@ import java.security.SecureRandom;
 import java.util.ArrayDeque;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 import javax.crypto.Mac;
@@ -20,6 +21,7 @@ import lunadust.server.persistence.StoredResponse;
 import lunadust.server.telemetry.Telemetry;
 import lunadust.server.trade.TradeJournal;
 import lunadust.server.web.ApiException;
+import lunadust.server.sanctuary.QuestDeparture;
 import lunadust.server.worldstate.WorldState;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -46,6 +48,7 @@ public class Expeditions {
     private final Settlements settlements;
     private final Telemetry telemetry;
     private final JdbcClient jdbc;
+    private final QuestDeparture departure;
     private final CantoPacks cantos;
     private final WorldState world;
     private final TradeJournal trades;
@@ -103,7 +106,7 @@ public class Expeditions {
      * Loads the deployed pack (content root) and every archived version under {@code <archive>/core/<any>}, so logs
      * written under an earlier version replay with that version's content (ADR-04 part 2).
      */
-    public Expeditions(SequencedCommands commands, Settlements settlements, Telemetry telemetry, JdbcClient jdbc, CantoPacks cantos, WorldState world,
+    public Expeditions(SequencedCommands commands, Settlements settlements, Telemetry telemetry, JdbcClient jdbc, CantoPacks cantos, WorldState world, QuestDeparture departure,
                        TradeJournal trades, FallenRecoveryStore recovery,
                        @Value("${luna.content-root}") String contentRoot,
                        @Value("${luna.content-archive:}") String archive) throws IOException {
@@ -112,6 +115,7 @@ public class Expeditions {
         this.telemetry = telemetry;
         this.recovery = recovery;
         this.jdbc = jdbc;
+        this.departure = departure;
         this.cantos = cantos;
         this.world = world;
         this.trades = trades;
@@ -213,7 +217,7 @@ public class Expeditions {
     }
 
     /** Applies one v2 command envelope at {@code seq}. A replayed seq returns the stored response. */
-    public StoredResponse command(long account, long seq, String sessionId, String body) {
+    public StoredResponse command(long account, long seq, String sessionId, String body, UUID paper) {
         Map<?, ?> request = parse(body);
         if (!"command_request".equals(request.get("type")) || !Objects.equals(sessionId, request.get("session_id"))) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "invalid_request",
@@ -223,6 +227,9 @@ public class Expeditions {
             synchronized (lock(account)) {
                 int[] version = {0};
                 boolean start = request.get("command") instanceof Map<?, ?> action && "start_run".equals(action.get("type"));
+                if (paper != null && !start) {
+                    throw new ApiException(HttpStatus.BAD_REQUEST, "invalid_request", "A board paper is valid only for embark.");
+                }
                 boolean dustDrop = start && rewardRandom.nextInt(1000) == 0;
                 Map<?, ?> modifier = world.activeModifier(REGION);  // what an Embark in this command pins (#111)
                 return commands.apply(LOG_TYPE, Long.toString(account), seq, () -> {
@@ -235,6 +242,9 @@ public class Expeditions {
                     if (sessionId.startsWith(COOP_SESSION_PREFIX) && request.get("command") instanceof Map<?, ?> command
                             && "start_run".equals(command.get("type"))) {
                         throw new ApiException(HttpStatus.BAD_REQUEST, "invalid_request", "The session name is reserved for paired expeditions.");
+                    }
+                    if (paper != null) {
+                        departure.solo(account, paper, ((Map<?, ?>) request.get("command")).get("scenario_id"));
                     }
                     Host host = host(account, seq - 1);
                     int active = activeVersion();

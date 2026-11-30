@@ -72,6 +72,7 @@ var _hub_revision := 0
 var _hub_view: Dictionary = {}
 var _coop_routes: Array = []
 var _coop_routes_party := ""
+var _cancel_board_prep: Button
 var _embarked: Array = []
 var _playtest_log: PlaytestLog
 var _extraction_prompt: Dictionary = {}
@@ -335,6 +336,8 @@ func _command(command: Dictionary) -> void:
 		var code: String = error.get("reason", error.get("code", result.get("transport_error", "invalid_response")))
 		if code == "update_required":
 			_fail("ui.error.update_required")
+		elif code in ["board_paper_unavailable", "board_party_changed", "board_party_required"]:
+			_fail("ui.quest_board." + code.trim_prefix("board_"))
 		else:
 			_fail("ui.error.rules_request", [code])
 		return
@@ -732,12 +735,21 @@ func _sign_in(url: String, wire: WireContract) -> bool:
 	_shared = SharedSanctuary.new()
 	_shared.remote = remote
 	var pair_mode: Variant = JSON.parse_string(FileAccess.get_file_as_string(_pair_fixture)) if not _pair_fixture.is_empty() else {}
-	_shared.cooperative = _pair_fixture.is_empty() or pair_mode is Dictionary and pair_mode.get("mode") == "coop"
+	_shared.cooperative = _pair_fixture.is_empty() or pair_mode is Dictionary and pair_mode.get("mode") in ["coop", "quest-board", "quest-solo"]
 	var tabs := _sanctuary.get_node("Tabs") as TabContainer
 	tabs.add_child(_shared)
 	tabs.set_tab_title(tabs.get_tab_count() - 1, "ui.shared.tab")
 	_shared.party_embarked.connect(_resume_coop if _shared.cooperative else _sanctuary.embark.pressed.emit)
 	_shared.coop_choose_roster.connect(_open_coop_roster.bind(tabs))
+	_shared.quest_preparation_requested.connect(_open_board_prep)
+	_cancel_board_prep = Button.new()
+	_cancel_board_prep.text = "ui.quest_board.cancel_preparation"
+	_cancel_board_prep.hide()
+	_cancel_board_prep.pressed.connect(func() -> void:
+		_clear_board_preparation()
+		_present_sanctuary({"view": _hub_view, "revision": _hub_revision}))
+	_sanctuary.embark.get_parent().add_child(_cancel_board_prep)
+	_sanctuary.embark.get_parent().move_child(_cancel_board_prep, _sanctuary.embark.get_index())
 	_coop_timer = Label.new()
 	_coop_timer.position = Vector2(12, 8)
 	_coop_timer.hide()
@@ -766,6 +778,30 @@ func _open_coop_roster(tabs: TabContainer) -> void:
 	tabs.current_tab = 1
 
 
+func _open_board_prep(selection: Dictionary) -> void:
+	var fresh := await _shared.remote.call_api(HTTPClient.METHOD_GET, "/sanctuary")
+	if fresh.get("status") == 200:
+		_shared.present(fresh["response"])
+	_shared.quest_preparation = selection
+	_shared._close_guild_hall()
+	_present_sanctuary({"view": _hub_view, "revision": _hub_revision})
+	_sanctuary.tabs.current_tab = 1
+	if not _sanctuary.select_route(selection["route"]):
+		_clear_board_preparation()
+		_present_sanctuary({"view": _hub_view, "revision": _hub_revision})
+		_sanctuary.notice.text = "ui.quest_board.paper_unavailable"
+		return
+	_sanctuary.notice.text = "ui.quest_board.prep_party" if not selection["party_id"].is_empty() else "ui.quest_board.prep_solo"
+
+
+func _clear_board_preparation() -> void:
+	_shared.quest_preparation = {}
+	_shared.coop_scenario = "expedition"
+	_sanctuary.lock_route(false)
+	_sanctuary.notice.text = ""
+	_cancel_board_prep.hide()
+
+
 func _option(prefix: String) -> String:
 	return LaunchOptions.option(prefix)
 
@@ -777,6 +813,8 @@ func _resume_coop() -> bool:
 	var data: Dictionary = result.get("response", {})
 	if result.get("status") != 200 or data.get("status") != "expedition":
 		return false
+	if not _shared.quest_preparation.is_empty():
+		_clear_board_preparation()
 	_coop_id = str(data["expedition_id"])
 	_session_id = "coop-" + _coop_id
 	_revision = -1
@@ -1134,13 +1172,15 @@ func _present_sanctuary(response: Dictionary) -> bool:
 	_sanctuary.present_company(heading, lines)
 	var routes: Array[Dictionary] = []
 	var offered: Array = view.get("routes", [])
+	var board_route := ""
 	if is_instance_valid(_shared):
+		board_route = _shared.quest_preparation.get("route", "")
 		var forming: Variant = _shared.snapshot.get("party")
 		if forming is Dictionary and forming.get("status") == "forming" and forming.get("id") == _coop_routes_party:
 			offered = _coop_routes
 	for id: String in offered:
 		var story_route := id in ["canto1:quest_ruins", "canto1:quest_ruins_well"]
-		if (story_route or not campaign_contract.is_empty()) and id != campaign_contract:
+		if (story_route or not campaign_contract.is_empty()) and id != campaign_contract and id != board_route:
 			continue
 		var name_key := "canto1:enemy." + id.trim_prefix("canto1:") + ".name"
 		if story_route:
@@ -1172,6 +1212,11 @@ func _present_sanctuary(response: Dictionary) -> bool:
 			return false
 	if not campaign_contract.is_empty() and not _sanctuary.select_route(campaign_contract):
 		return false
+	if is_instance_valid(_shared):
+		if not board_route.is_empty():
+			_sanctuary.select_route(board_route)
+		_sanctuary.lock_route(not board_route.is_empty())
+		_cancel_board_prep.visible = not board_route.is_empty()
 	_sanctuary.set_embark_pending(false)
 	$UI/Header.hide()
 	$UI/Result.hide()
@@ -1212,7 +1257,14 @@ func _embark(action: Dictionary) -> void:
 		return
 	if _shared != null and _shared.cooperative:
 		var party_info: Variant = _shared.snapshot.get("party")
-		if party_info is Dictionary and party_info.get("status") == "forming":
+		var party_id: String = str(party_info.get("id", "")) if party_info is Dictionary and party_info.get("status") == "forming" else ""
+		var selection := _shared.quest_preparation
+		if not selection.is_empty() and selection["party_id"] != party_id:
+			_clear_board_preparation()
+			_present_sanctuary({"view": _hub_view, "revision": _hub_revision})
+			_sanctuary.notice.text = "ui.quest_board.party_changed"
+			return
+		if not party_id.is_empty():
 			if not action.get("supplies", []).is_empty():
 				_sanctuary.notice.text = "ui.shop.coop_pack"
 				_sanctuary.set_embark_pending(false)
@@ -1233,7 +1285,13 @@ func _embark(action: Dictionary) -> void:
 		"tier": action.get("tier", "easy")}
 	if _shared != null and _hub_view.get("rest_currency") == "gold":
 		command["supplies"] = action.get("supplies", [])
+	if _session is ExpeditionRemote:
+		_session.quest_paper_id = _shared.quest_preparation.get("paper_id", "")
 	await _command(command)
+	if _session is ExpeditionRemote:
+		_session.quest_paper_id = ""
+		if not _view.is_empty() and not _shared.quest_preparation.is_empty():
+			_clear_board_preparation()
 	if _view.is_empty():
 		if _shared != null:
 			_shared.open()
@@ -1256,7 +1314,10 @@ func _ready_coop(party_info: Dictionary, action: Dictionary) -> void:
 	_shared.coop_scenario = action.get("scenario_id", "expedition")
 	_shared.coop_tier = action.get("tier", "easy")
 	_sanctuary.tabs.current_tab = _shared.get_index()
-	_shared.notice.text = "ui.coop.ready"
+	if _shared.quest_preparation.is_empty():
+		_shared.notice.text = "ui.coop.ready"
+	else:
+		_shared.notice.text = tr("ui.quest_board.ready_count") % result["response"]["ready_accounts"].size()
 
 
 ## Local G1 observations (docs/planning/phases/evidence/P3_PLAYTEST_LOG.md). Logging never affects play.

@@ -145,22 +145,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN PROGRESS
+- **Status:** DONE
 - **Started:** 2026-11-30
 - **Branch:** codex/396-p10-qb-03
-- **PR:** [#400](https://github.com/TronkIshere/Luna-Dust/pull/400) (draft)
-- **Last verified commit:** `6c3cffa` (Godot tests and exports), `1664523` (combined backend tests)
-- **Merged commit:** —
+- **PR:** [#400](https://github.com/TronkIshere/Luna-Dust/pull/400)
+- **Last verified commit:** `3632d68` (replayed the API and live Hall tests after rebasing)
+- **Merged commit:** `5638bb8ba0f37f63df4c6cdbd58e04f5ca188111`
 - **Work completed:** Server enrollment, FIFO event waitlist, two-minute party holds, shared seat locking with direct invitations and live interaction in the Hall.
 - **Files changed:** Party seat authority, enrollment routes, V25 migration, recruitment and event actions in the Hall UI, and integration tests.
 - **Tests run and results:** Maven verify passed with 126 service tests, four environment-dependent skips, and no failures. Combined backend tests passed after the upstream bounty lookup update. Godot foundation tests and Windows and Linux exports passed, including English and Vietnamese Quest Board labels. See the live Hall acceptance probe in [PR #400](https://github.com/TronkIshere/Luna-Dust/pull/400).
-- **AC status:** 0/6 verified
+- **AC status:** Server contention and live event and team acceptance are recorded on [PR #400](https://github.com/TronkIshere/Luna-Dust/pull/400).
 - **Final interfaces and contracts:** Quest Board v1 registrations, party creation, applications and application actions under /sanctuary/quest-board/v1.
-- **Known limitations / remaining work:** #394 and #395 are stacked review prerequisites. Expedition preparation and the board-to-expedition acceptance run belong to #397.
-- **Blockers:** #395 open
+- **Known limitations / remaining work:** P10 clients discover updated registration and seat state by reopening the paper or Activity.
+- **Blockers:** none
 - **Decisions made during execution:** The owner requested implementation of #396 before finalising #395. This branch tests against the #395 draft contract. The production dependency remains part of integrated release verification.
 - **Downstream implications:** —
-- **Next exact action:** Review the stacked implementation. Rebase its own commits onto master after the required #394 and #395 code lands.
+- **Next exact action:** Enter expedition preparation from a confirmed recruitment paper or expedition posting in #397.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0395.md; the documents in §C
 
 ### Upstream change notices
