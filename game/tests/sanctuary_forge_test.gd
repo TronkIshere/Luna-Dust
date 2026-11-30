@@ -33,9 +33,18 @@ func _run() -> void:
 	Localization.set_language("vi", false)
 	var remote := ForgeSession.new()
 	root.add_child(remote)
-	var panel := SanctuaryForge.new()
-	root.add_child(panel)
-	await panel.open_forge(remote)
+	var hall = (load("res://scenes/canto_campaign.tscn") as PackedScene).instantiate()
+	hall.guild_hall_only = true
+	hall.guild_board_session = remote
+	root.add_child(hall)
+	await process_frame
+	assert(not hall._at_forge(), "The entrance is outside forge range.")
+	hall.avatar.position = hall.map.anchor_position("fireplace")
+	assert(hall._at_forge(), "The hearth is the forge interaction.")
+	hall._open_forge()
+	await process_frame
+	var panel: SanctuaryForge = hall._forge
+	assert(panel.visible, "The hall opens an authenticated Forge screen.")
 	panel._batch.value = 2
 	var ok := panel._choice.get_item_text(0).contains("Phôi thép") and panel._summary.text.contains("8 Vàng")
 	ok = ok and not panel._craft.disabled
