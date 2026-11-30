@@ -644,7 +644,7 @@ func reset_expedition() -> void:
 	_last_view = {}
 	_overlay = ""
 	_chart_mode = "sketch"
-	_set_detail_tab("company")
+	(%DetailTabs as TabBar).current_tab = 0
 	_chart_rooms.clear()
 	_chart_passages.clear()
 	_chart_last_mark = ""

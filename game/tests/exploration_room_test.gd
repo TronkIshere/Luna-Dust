@@ -228,10 +228,11 @@ func check_ossuary(room: ExplorationRoom) -> void:
 	check(hud.handle_walk_input(press(KEY_TAB)) and hud.details_open()
 		and hud.get_node("Expedition/Heading").visible and not hud.get_node("%Minimap").visible,
 		"Tab opens the company page without revealing an automatic map")
-	hud._set_detail_tab("pack")
+	var tabs := hud.get_node("%DetailTabs") as TabBar
+	tabs.current_tab = 1
 	check(hud.get_node("Expedition/PackAndInspect").visible and not hud.get_node("Expedition/Heading").visible,
 		"Pack details do not overlap the company page")
-	hud._set_detail_tab("expedition")
+	tabs.current_tab = 2
 	check(hud.get_node("%Supplies").visible and hud.get_node("Expedition/Footer/Rows/Controls").visible
 		and not hud.get_node("Expedition/PackAndInspect").visible, "Supplies and controls open on their own page")
 	Localization.set_language("vi", false)
