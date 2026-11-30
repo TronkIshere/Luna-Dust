@@ -779,10 +779,14 @@ func _present_minerals(room: Dictionary, deposits: Array, entered: bool) -> void
 					break
 				var index := posmod(str(deposit["id"]).hash(), spots.size())
 				_mineral_sites[deposit["id"]] = spots.pop_at(index)
-			var marker := Polygon2D.new()
-			marker.polygon = PackedVector2Array([Vector2(-6, 3), Vector2(-4, -3), Vector2(1, -5),
-				Vector2(5, -1), Vector2(6, 3), Vector2(2, 5)])
-			marker.color = Color("#83bdb3")
+			var texture := UiArt.item_icon(deposit["mineral"])
+			if texture == null:
+				continue
+			var marker := Sprite2D.new()
+			marker.texture = texture
+			marker.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			marker.centered = false
+			marker.offset = Vector2(-texture.get_width() * 0.5, 4 - texture.get_height())
 			marker.position = _mineral_sites[deposit["id"]]
 			_mineral_markers.add_child(marker)
 	_update_mineral_proximity()

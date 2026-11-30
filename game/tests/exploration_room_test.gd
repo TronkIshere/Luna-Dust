@@ -232,6 +232,9 @@ func check_ossuary(room: ExplorationRoom) -> void:
 	deposit_view["expedition"]["mineral_deposits"] = [vein]
 	check(room.present(deposit_view) == OK and hud.present(deposit_view) == OK, "The authored side room displays a deposit")
 	check(room._mineral_sites.has(vein["id"]), "The deposit gets a dry walkable position")
+	var vein_sprite := room._mineral_markers.get_child(0) as Sprite2D if room._mineral_markers.get_child_count() > 0 else null
+	check(vein_sprite != null and vein_sprite.texture == UiArt.item_icon(vein["mineral"])
+		and vein_sprite.texture.get_size() == Vector2(32, 24), "The ore uses its dedicated world and pack texture")
 	if room._mineral_sites.has(vein["id"]):
 		room.player.position = room._mineral_sites[vein["id"]]
 		room._update_mineral_proximity()
