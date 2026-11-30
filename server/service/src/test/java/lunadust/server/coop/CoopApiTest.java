@@ -348,6 +348,18 @@ class CoopApiTest {
         var partner = present(api);
         var hunter = present(api);
         String contract = qualifyFixture(api, wanted, partner, true);
+        String papers = "/sanctuary/quest-board/v1/posts";
+        jdbc.sql("UPDATE accounts SET roles = array_append(roles, 'ADMIN') WHERE id = ?")
+                .param(Long.parseLong(partner.id())).update();
+        var posting = call(api, partner, "POST", papers, Map.of("kind","bounty","audience","public","subject_id",contract,
+                "expires_at",Instant.now().plusSeconds(3600).toString(),
+                "content",Map.of("en",Map.of("title","Bounty","summary","Sanctuary warrant","body","Visit the bounty area."))),key());
+        assertEquals(201, posting.statusCode(), posting.body());
+        String paper = papers + "/" + ApiClient.<String>read(posting, "$.id");
+        var published = ok(call(api,hunter,"GET",paper,null,key()));
+        assertEquals(contract,read(published,"$.subject_id"));
+        assertEquals(wanted.id(), read(published,"$.facts[0].value"));
+        assertEquals("40 Gold", read(published,"$.facts[2].value"));
         String board = "/bounties/v1";
         assertEquals(409, call(api, hunter, "POST", board + "/contracts/" + contract + "/claim", null, key()).statusCode());
         assertEquals(409, call(api, wanted, "POST", board + "/contracts/" + contract + "/claim", null, key()).statusCode());
@@ -391,6 +403,7 @@ class CoopApiTest {
             assertEquals(game.body(), ok(retry.join()).body());
         }
         assertEquals("hunter_won", read(game, "$.state"));
+        assertEquals("closed", read(ok(call(api,hunter,"GET",paper,null,key())),"$.status"));
         assertEquals(game.body(), ok(call(api, actor, "POST", path + "/decide", last, finalKey)).body());
         assertEquals(409, call(api, actor, "POST", path + "/decide", last, key()).statusCode());
         assertEquals(40, ((Number) read(ok(call(api, hunter, "GET", path, null, key())), "$.payout_gold")).intValue());

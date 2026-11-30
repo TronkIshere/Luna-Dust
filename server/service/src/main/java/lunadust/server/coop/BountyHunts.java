@@ -22,7 +22,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 @Service
-final class BountyHunts {
+public final class BountyHunts {
     private static final int AWARD = 40;
     private static final int BUDGET = 240;
     private static final int DECISION_SECONDS = 30;
@@ -47,7 +47,7 @@ final class BountyHunts {
         this.ledger = ledger;
     }
 
-    Map<String, Object> board(long account) {
+    public Map<String, Object> board(long account) {
         var statuses = jdbc.sql("""
                 SELECT c.id, c.wanted, c.recorded_at,
                     EXISTS (SELECT 1 FROM bounty_hunt_presence p JOIN sanctuary_presence s ON s.account_id = p.account_id
