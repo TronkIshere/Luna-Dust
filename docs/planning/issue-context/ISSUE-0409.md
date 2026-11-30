@@ -129,7 +129,7 @@ Synchronised from the GitHub issue:
 - **Started:** 2026-11-30
 - **Branch:** `codex/409-p12-forge-01` for design and `codex/p12-forge-runtime` for implementation.
 - **PR:** [#410 design](https://github.com/TronkIshere/Luna-Dust/pull/410) and [#411 implementation](https://github.com/TronkIshere/Luna-Dust/pull/411).
-- **Last verified implementation commit:** `f6056b25`.
+- **Last verified implementation commit:** `cdb65940`.
 - **Merged commit:** —
 - **Work completed:** Replaced the 48-recipe draft with the owner's 65-recipe revision. Added the 21st mineral, all recipe previews and the 52 executable first-wave recipes. Connected equipment, supplies, battle wear, camp and Hall maintenance, salvage, Moondew field use and the four dungeon casualty targets. Added one free Priestess recruit to the online Guild Hall each in-game week.
 - **Files changed:** The forge design and catalogue, Guild Hall and preparation screens, authority, recipe and settlement projections, and risk report.
@@ -140,7 +140,7 @@ Synchronised from the GitHub issue:
 - **Blockers:** Integration PRs #404 and #408 are upstream of the gameplay slice. New combat gear still needs numerical effect decisions.
 - **Decisions made during execution:** Common Dustreader lens overhaul uses only the Basic Copper patch kit, consistent with the starter maintenance rule. Casualty risk is measured per completed expedition rather than per character.
 - **Downstream implications:** P12.3 market requires provenance, eligibility, fee and burn accounting. Run P12.4 playtests separately by dungeon, tier and group size.
-- **Next exact action:** Review the integration PR. Gather the first devnet balance sample before enabling wave two or opening the market.
+- **Next exact action:** Review and land the integration PR after its prerequisites. Gather the first devnet balance sample before enabling wave two or opening the market.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md, this document and the forge design.
 
 ### Upstream change notices
@@ -151,4 +151,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-12-01 | The owner approved the weapon list. Moved the forge to the outdoor Sanctuary smith, completed the 15 new weapon sprites and added crafting icons. Removed recipe-code prefixes from weapon labels. Forge, shared Sanctuary, Quest Board, Sanctuary screen and i18n passed in Godot. Marketplace design proceeds as P12.3. |

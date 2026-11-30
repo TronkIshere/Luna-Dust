@@ -8,7 +8,7 @@ Lò rèn được thiết kế cho một thị trường khoáng giữa người
 
 ## Bản tích hợp trong game
 
-Từ bản cập nhật ngày 01/12/2026, dùng phím E ở lò sưởi Hội Quán để mở lò. Danh mục có 65 công thức. Đợt 1 bật 52 công thức, mỗi công thức áp dụng điều kiện mở tương ứng. Đợt 2 mở khi máy chủ bật danh mục đó. Vũ khí, giáp và trang sức chế tạo vào kho theo từng ID. Bộ vá và vật tư chế tạo xuất hiện trong túi chuẩn bị, với lựa chọn riêng cho từng tài khoản ở co-op. [PR triển khai #411](https://github.com/TronkIshere/Luna-Dust/pull/411)
+Chủ dự án đã duyệt danh mục vũ khí ngày 01/12/2026. Trong bản tích hợp, đi đến thợ rèn ở sân Sanctuary ngoài Hội Quán và bấm E để mở lò. Danh mục có 65 công thức, trong đó 52 công thức thuộc đợt 1. Vũ khí có 20 sprite, gồm 15 vũ khí đợt 1 và 5 vũ khí Rare ở chế độ xem trước cho đợt 2. Giao diện hiển thị tên vũ khí cùng hình thành phẩm và icon nguyên liệu. Vũ khí, giáp và trang sức chế tạo vào kho theo từng ID. Bộ vá và vật tư chế tạo xuất hiện trong túi chuẩn bị, với lựa chọn riêng cho từng tài khoản ở co-op. [PR triển khai #411](https://github.com/TronkIshere/Luna-Dust/pull/411)
 
 Tab Bảo dưỡng hiển thị độ bền, lượt vá, lượt đại tu và chi phí. Người chơi có thể đổi trang bị, vá, đại tu và rã đồ vỡ. Trong dungeon, chọn bộ vá trong túi tại trại nghỉ để chọn món cần vá. Hao mòn dựa trên các hành động đã được máy chủ xác nhận. Tình trạng món đồ đi cùng ID qua kết quả rút và thu hồi.
 
@@ -62,7 +62,7 @@ Năm công thức vũ khí đầu cấp lại năm mẫu Common đang có của 
 
 | Tên trong bảng | Điều kiện mở trên tài khoản |
 |---|---|
-| Cơ bản | Dùng được khi vào lò ở Hội Quán. |
+| Cơ bản | Dùng được khi mở lò ở sân Sanctuary. |
 | Thợ | Rút hợp lệ ít nhất một lần với khoáng trong kho. Rút qua trại nghỉ có thể mở mốc này. |
 | Hài Cốt | Hạ Root-Mother, lấy vật chứng và hoàn tất rút Giếng Hài Cốt. |
 | Trăng | Hạ Moonwatch Beast, lấy vật chứng và hoàn tất rút Moonwatch Temple. |
