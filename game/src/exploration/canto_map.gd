@@ -36,6 +36,8 @@ var _trail_source := -1
 var _blocked := {}
 var _fissure: Node2D
 var _prop_sprites: Array = []  # [Sprite2D, prop entry]
+var _plate: Sprite2D
+var _plate_depth: Node2D
 
 
 func _ready() -> void:
@@ -94,8 +96,10 @@ func build(map: Variant, legend: Variant) -> Error:
 			add_child(terrain)
 		else:
 			construction.free()
-	tiles.visible = terrain == null
-	y_sort_enabled = terrain != null
+	if not _place_plate(data.get("plate", {})):
+		return ERR_INVALID_DATA
+	tiles.visible = terrain == null and _plate == null
+	y_sort_enabled = terrain != null or _plate != null
 	props.y_sort_enabled = y_sort_enabled
 	_landmarks.y_sort_enabled = y_sort_enabled
 	_collision.clear()
@@ -123,6 +127,66 @@ func build(map: Variant, legend: Variant) -> Error:
 		_fissure.position = anchor_position("sea_edge") + Vector2(-15, 55)
 		anchors.add_child(_fissure)
 	return OK
+
+
+func _place_plate(spec: Dictionary) -> bool:
+	if is_instance_valid(_plate):
+		_plate.free()
+	if is_instance_valid(_plate_depth):
+		_plate_depth.free()
+	_plate = null
+	_plate_depth = null
+	if spec.is_empty():
+		return true
+	var texture := load(spec["image"]) as Texture2D
+	if texture == null or not Rect2(Vector2.ZERO, world_size()).encloses(Rect2(Vector2.ZERO, texture.get_size())):
+		return false
+	var unshaded := CanvasItemMaterial.new()
+	unshaded.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	_plate = Sprite2D.new()
+	_plate.name = "MapPlate"
+	_plate.texture = texture
+	_plate.centered = false
+	_plate.material = unshaded
+	_plate.z_index = -2
+	add_child(_plate)
+	var margin := ColorRect.new()
+	margin.color = Color("#1b1b1a")
+	margin.size = world_size()
+	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	margin.show_behind_parent = true
+	margin.material = unshaded
+	_plate.add_child(margin)
+
+	_plate_depth = Node2D.new()
+	_plate_depth.name = "PlateDepth"
+	_plate_depth.y_sort_enabled = true
+	add_child(_plate_depth)
+	for outline: Array in spec.get("occluders", []):
+		var uv := PackedVector2Array()
+		var baseline := 0.0
+		for point: Array in outline:
+			var at := Vector2(_cell(point))
+			uv.append(at)
+			baseline = maxf(baseline, at.y)
+		var cutout := Polygon2D.new()
+		cutout.position.y = baseline
+		cutout.uv = uv
+		cutout.polygon = Transform2D(0.0, Vector2(0.0, -baseline)) * uv
+		cutout.texture = texture
+		cutout.material = unshaded
+		_plate_depth.add_child(cutout)
+	if spec.has("firebox"):
+		var bounds: Array = spec["firebox"]
+		# Cover the reference's painted flame so the story flag and live animation own the firebox.
+		var firebox := ColorRect.new()
+		firebox.color = Color("#060707")
+		firebox.position = Vector2(bounds[0], bounds[1])
+		firebox.size = Vector2(bounds[2], bounds[3])
+		firebox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		firebox.material = unshaded
+		_plate.add_child(firebox)
+	return true
 
 
 ## The map's size in world pixels (the walkable town area for #307).
@@ -287,8 +351,14 @@ func areas_at(at: Vector2) -> Array:
 
 ## The exit whose door cell holds this position, or "".
 func exit_at(at: Vector2) -> String:
+	var cell := cell_at(at)
 	for name: String in data["exits"]:
-		if _cell(data["exits"][name]["cell"]) == cell_at(at):
+		var door: Dictionary = data["exits"][name]
+		if door.has("rect"):
+			var span: Array = door["rect"]
+			if Rect2i(span[0], span[1], span[2], span[3]).has_point(cell):
+				return name
+		elif _cell(door["cell"]) == cell:
 			return name
 	return ""
 
@@ -556,6 +626,7 @@ func _place_landmarks() -> void:
 		var flame := AnimatedSprite2D.new()
 		flame.sprite_frames = frames
 		flame.position = Vector2(_cell(row["at"]))
+		flame.scale = Vector2.ONE * float(row.get("scale", 1.0))
 		flame.z_index = 1
 		flame.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		flame.set_meta("flag", row["flag"])
