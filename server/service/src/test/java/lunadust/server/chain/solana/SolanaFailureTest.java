@@ -30,6 +30,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.p2p.solanaj.core.Account;
 import org.p2p.solanaj.utils.Base58;
+import org.p2p.solanaj.utils.TweetNaclFast;
 
 /**
  * #142: Solana adapter failures without a validator. A scripted JSON-RPC endpoint on 127.0.0.1 answers per method, so
@@ -159,6 +160,29 @@ class SolanaFailureTest {
         assertFalse(market.finalized(signature, market.marketDeposit(wallet, 1_000_000, "market-deposit-a")));
         assertFalse(market.finalized(signature, market.marketDeposit(wallet, 2_000_000, "market-deposit-b")));
         assertFalse(market.finalized(signature, market.marketDeposit(new Account().getPublicKeyBase58(), 2_000_000, "market-deposit-a")));
+    }
+
+    @Test
+    void walletSigningAcceptsOnlyTheExactSignedDepositDraft() throws Exception {
+        var market = new SolanaChainAdapter("http://127.0.0.1:" + server.getAddress().getPort(), false, keypair.toString(),
+                new Account().getPublicKeyBase58(), TOKEN_PROGRAM, 6);
+        var wallet = new Account();
+        String address = wallet.getPublicKeyBase58();
+        var draft = market.prepareMarketDeposit(address, 4_000_000, "market-deposit-a");
+        var wire = Base64.getDecoder().decode(draft.transaction());
+        var signer = new TweetNaclFast.Signature(wallet.getPublicKey().toByteArray(), wallet.getSecretKey());
+        byte[] signature = signer.detached(Arrays.copyOfRange(wire, 65, wire.length));
+        System.arraycopy(signature, 0, wire, 1, signature.length);
+        String signed = Base64.getEncoder().encodeToString(wire);
+        assertEquals(Base58.encode(signature), market.marketDepositSignature(address, 4_000_000, "market-deposit-a", draft.blockhash(), signed));
+        assertThrows(IllegalArgumentException.class, () ->
+                market.marketDepositSignature(address, 5_000_000, "market-deposit-a", draft.blockhash(), signed));
+        assertThrows(IllegalArgumentException.class, () ->
+                market.marketDepositSignature(address, 4_000_000, "market-deposit-b", draft.blockhash(), signed));
+        wire[2] ^= 1;
+        String badSignature = Base64.getEncoder().encodeToString(wire);
+        assertThrows(IllegalArgumentException.class, () ->
+                market.marketDepositSignature(address, 4_000_000, "market-deposit-a", draft.blockhash(), badSignature));
     }
 
     private static int[] toInts(byte[] bytes) {

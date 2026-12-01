@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/bridge/v1")
 @ConditionalOnProperty(name="luna.chain.enabled", havingValue="true")
 @ConditionalOnProperty(name="luna.chain.adapter", havingValue="solana")
+@ConditionalOnProperty(name="luna.market.bridge-enabled", havingValue="false", matchIfMissing=true)
 class BridgeController {
     private final WeaponBridge bridge;
     BridgeController(WeaponBridge bridge) { this.bridge = bridge; }

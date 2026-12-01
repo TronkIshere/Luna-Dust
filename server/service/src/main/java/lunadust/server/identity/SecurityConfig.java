@@ -44,6 +44,7 @@ public class SecurityConfig {
                                 "/actuator/health", "/actuator/prometheus", "/error").permitAll()
                         // Wallet link page and its calls: authorized by the single-use challenge, not a token (#139).
                         .requestMatchers("/wallet/link.html", "/wallet/challenges/*", "/wallet/link").permitAll()
+                        .requestMatchers("/wallet/market.html", "/wallet/market.js").permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(o -> o

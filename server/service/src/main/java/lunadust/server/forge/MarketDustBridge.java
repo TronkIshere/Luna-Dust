@@ -87,7 +87,7 @@ class MarketDustBridge {
                     AND created_at > clock_timestamp() - interval '1 hour'""").param(account).query(Long.class).single();
             if (open >= 10) throw conflict("market_bridge_quote_limit", "Too many recent quotes.");
             UUID id = UUID.randomUUID();
-            var steps = chain.marketDeposit(wallet, amount, "LunaDust/market/deposit/" + id);
+            var steps = chain.marketDeposit(wallet, amount, depositMemo(id));
             var row = insert(id, account, wallet, "deposit", amount, "quoted", null);
             var view = new LinkedHashMap<>(row.view());
             view.put("instructions", steps.stream().map(step -> Map.of("program", step.program(), "data", step.data(), "accounts",
@@ -95,6 +95,32 @@ class MarketDustBridge {
                             "writable", meta.writable())).toList())).toList());
             return new StoredResponse(201, ContentJson.write(view));
         });
+    }
+
+    MarketDustChain.DepositTransaction prepareDeposit(long account, UUID id) {
+        Intent row = deposit(account, id);
+        if (!row.state().equals("quoted") || row.signature() != null) throw proofUsed();
+        return chain.prepareMarketDeposit(row.wallet(), row.amount(), depositMemo(id));
+    }
+
+    Map<String, Object> submitDeposit(long account, UUID id, String blockhash, String transaction) {
+        Intent bound = commands.withLockedAccount("expedition", account, seq -> {
+            Intent row = deposit(account, id);
+            requireSanctuary(account, seq);
+            String signature;
+            try {
+                signature = chain.marketDepositSignature(row.wallet(), row.amount(), depositMemo(id), blockhash, transaction);
+            } catch (IllegalArgumentException invalid) {
+                throw new ApiException(HttpStatus.BAD_REQUEST, "invalid_signature", "The signed transaction does not match this deposit.");
+            }
+            if (row.signature() != null) {
+                if (!row.signature().equals(signature)) throw proofUsed();
+                return row;
+            }
+            return state(id, "quoted", signature);
+        });
+        if (bound.state().equals("quoted")) chain.broadcastMarketDeposit(transaction, bound.signature());
+        return bound.view();
     }
 
     StoredResponse confirm(long account, UUID id, String signature, String key) {
@@ -105,13 +131,13 @@ class MarketDustBridge {
                     var row = get(account, id);
                     if (!row.direction().equals("deposit") || !row.wallet().equals(wallet)) throw missing();
                     if (row.state().equals("credited") && signature.equals(row.signature())) return saved(row, 200);
-                    if (!row.state().equals("quoted")) throw conflict("market_bridge_proof_used", "Deposit proof already applied.");
+                    if (!row.state().equals("quoted") || (row.signature() != null && !signature.equals(row.signature()))) throw proofUsed();
                     requireSanctuary(account, seq);
-                    if (jdbc.sql("SELECT EXISTS (SELECT 1 FROM market_dust_bridge_intents WHERE signature = ?)")
-                            .param(signature).query(Boolean.class).single()) {
-                        throw conflict("market_bridge_proof_used", "Deposit proof already applied.");
+                    if (jdbc.sql("SELECT EXISTS (SELECT 1 FROM market_dust_bridge_intents WHERE signature = ? AND id <> ?)")
+                            .params(signature, id).query(Boolean.class).single()) {
+                        throw proofUsed();
                     }
-                    if (!chain.finalized(signature, chain.marketDeposit(wallet, row.amount(), "LunaDust/market/deposit/" + id))) {
+                    if (!chain.finalized(signature, chain.marketDeposit(wallet, row.amount(), depositMemo(id)))) {
                         throw conflict("market_bridge_unconfirmed", "A matching finalized transfer is required.");
                     }
                     var report = reserveReport();
@@ -210,6 +236,13 @@ class MarketDustBridge {
                 .params(account, id).query(MarketDustBridge::intent).optional().orElseThrow(MarketDustBridge::missing);
     }
 
+    private Intent deposit(long account, UUID id) {
+        String wallet = requireWallet(account);
+        Intent row = get(account, id);
+        if (!row.direction().equals("deposit") || !row.wallet().equals(wallet)) throw missing();
+        return row;
+    }
+
     private Intent state(UUID id, String state, String signature) {
         return jdbc.sql("UPDATE market_dust_bridge_intents SET state = ?, signature = ? WHERE id = ? RETURNING *")
                 .params(state, signature, id).query(MarketDustBridge::intent).single();
@@ -224,6 +257,8 @@ class MarketDustBridge {
     private static StoredResponse saved(Intent row, int status) { return new StoredResponse(status, ContentJson.write(row.view())); }
     private static ApiException unbacked() { return conflict("market_bridge_reconciliation", "The test reserve is below its recorded obligations."); }
     private static ApiException missing() { return new ApiException(HttpStatus.NOT_FOUND, "market_bridge_missing", "No such test transfer or access."); }
+    private static ApiException proofUsed() { return conflict("market_bridge_proof_used", "A signature is already recorded for this deposit."); }
+    private static String depositMemo(UUID id) { return "LunaDust/market/deposit/" + id; }
     private static ApiException conflict(String code, String text) { return new ApiException(HttpStatus.CONFLICT, code, text); }
 
     private record Outcome(String status, String signature) {}

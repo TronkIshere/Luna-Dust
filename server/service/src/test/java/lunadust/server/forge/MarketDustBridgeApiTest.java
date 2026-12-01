@@ -37,6 +37,8 @@ class MarketDustBridgeApiTest {
     private static final String MARKET = "/sanctuary/market/v1";
     private static final String BRIDGE = MARKET + "/bridge";
     private static final String SIGNATURE = "7".repeat(88);
+    private static final String BLOCKHASH = "3".repeat(44);
+    private static final String SIGNED_WIRE = "B".repeat(88);
     private static final String WALLET = "wallet-cohort";
 
     @Value("${local.server.port}") int port;
@@ -62,6 +64,18 @@ class MarketDustBridgeApiTest {
 
         var quote = check(call(buyer, "POST", BRIDGE + "/deposits", amount(4_000_000), key()), 201);
         String deposit = read(quote, "$.id");
+        String signing = BRIDGE + "/deposits/" + deposit + "/transaction";
+        check(new ApiClient(port).call("GET", "/wallet/market.html", null), 200);
+        check(new ApiClient(port).call("GET", "/wallet/market.js", null), 200);
+        check(new ApiClient(port).call("GET", signing, null), 401);
+        check(call(seller, "GET", signing, null, key()), 404);
+        assertEquals(BLOCKHASH, read(check(call(buyer, "GET", signing, null, key()), 200), "$.blockhash"));
+        var payload = Map.of("blockhash", BLOCKHASH, "transaction", SIGNED_WIRE);
+        check(call(buyer, "POST", signing, Map.of("blockhash", BLOCKHASH, "transaction", "C".repeat(88)), key()), 400);
+        assertEquals(SIGNATURE, read(check(call(buyer, "POST", signing, payload, key()), 202), "$.signature"));
+        assertEquals(SIGNATURE, read(check(call(buyer, "POST", signing, payload, key()), 202), "$.signature"));
+        check(call(buyer, "GET", signing, null, key()), 409);
+        check(call(buyer, "POST", signing, Map.of("blockhash", "4".repeat(44), "transaction", SIGNED_WIRE), key()), 409);
         String confirm = BRIDGE + "/deposits/" + deposit + "/confirm";
         var proof = Map.of("signature", SIGNATURE);
         assertEquals(409, call(buyer, "POST", confirm, proof, key()).statusCode());
@@ -172,6 +186,14 @@ class MarketDustBridgeApiTest {
             return List.of(new WeaponChain.Instruction("fixture",
                     List.of(new WeaponChain.Address(wallet, true, true)), amount + ":" + intent));
         }
+        @Override public DepositTransaction prepareMarketDeposit(String wallet, long amount, String intent) {
+            return new DepositTransaction(BLOCKHASH, "A".repeat(88));
+        }
+        @Override public String marketDepositSignature(String wallet, long amount, String intent, String blockhash, String transaction) {
+            if (!SIGNED_WIRE.equals(transaction)) throw new IllegalArgumentException();
+            return BLOCKHASH.equals(blockhash) ? SIGNATURE : "9".repeat(88);
+        }
+        @Override public void broadcastMarketDeposit(String transaction, String signature) {}
         @Override public boolean finalized(String signature, List<WeaponChain.Instruction> expected) {
             return signature.equals(SIGNATURE) && proof.equals(expected);
         }

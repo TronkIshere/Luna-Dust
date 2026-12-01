@@ -4,10 +4,12 @@ import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.TreeMap;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import org.p2p.solanaj.utils.Base58;
+import org.p2p.solanaj.utils.ShortvecEncoding;
 import org.p2p.solanaj.utils.TweetNaclFast;
 import java.io.IOException;
 import java.net.URI;
@@ -100,7 +102,7 @@ public class SolanaChainAdapter implements BlockchainPort, lunadust.server.chain
     public Signed prepare(Intent intent) { return sign(intent, instructions(intent)); }
 
     private Signed sign(Intent intent, TransactionInstruction[] instructions) {
-        Map<?, ?> latest = (Map<?, ?>) ((Map<?, ?>) rpc.call("getLatestBlockhash", List.of(Map.of("commitment", "confirmed")))).get("value");
+        Map<?, ?> latest = latestBlockhash();
         Transaction tx = new Transaction();
         for (TransactionInstruction instruction : instructions) {
             tx.addInstruction(instruction);
@@ -113,6 +115,10 @@ public class SolanaChainAdapter implements BlockchainPort, lunadust.server.chain
         // The fee payer is the first signer, after the one-byte signature count.
         String signature = org.p2p.solanaj.utils.Base58.encode(java.util.Arrays.copyOfRange(serialized, 1, 65));
         return new Signed(signature, encoded, ((Number) latest.get("lastValidBlockHeight")).longValue());
+    }
+
+    private Map<?, ?> latestBlockhash() {
+        return (Map<?, ?>) ((Map<?, ?>) rpc.call("getLatestBlockhash", List.of(Map.of("commitment", "confirmed")))).get("value");
     }
 
     public Attempt broadcast(Signed signed) {
@@ -322,6 +328,70 @@ public class SolanaChainAdapter implements BlockchainPort, lunadust.server.chain
                 new AccountMeta(owner, true, false));
         return List.of(describe(createTokenAccount(owner, custodian, tokenAccount(custodian))),
                 describe(transfer), describe(memo(intent)));
+    }
+
+    @Override public DepositTransaction prepareMarketDeposit(String wallet, long amount, String intent) {
+        String blockhash = (String) latestBlockhash().get("blockhash");
+        byte[] message = depositMessage(wallet, amount, intent, blockhash);
+        byte[] wire = ByteBuffer.allocate(65 + message.length).put((byte) 1).position(65).put(message).array();
+        return new DepositTransaction(blockhash, Base64.getEncoder().encodeToString(wire));
+    }
+
+    @Override public String marketDepositSignature(String wallet, long amount, String intent, String blockhash, String transaction) {
+        byte[] wire = Base64.getDecoder().decode(transaction);
+        byte[] message = depositMessage(wallet, amount, intent, blockhash);
+        if (wire.length != 65 + message.length || wire[0] != 1 || !Arrays.equals(wire, 65, wire.length, message, 0, message.length)) {
+            throw new IllegalArgumentException("Signed transaction does not match the deposit.");
+        }
+        byte[] signature = Arrays.copyOfRange(wire, 1, 65);
+        if (!new TweetNaclFast.Signature(Base58.decode(wallet), null).detached_verify(message, signature)) {
+            throw new IllegalArgumentException("Invalid wallet signature.");
+        }
+        return Base58.encode(signature);
+    }
+
+    @Override public void broadcastMarketDeposit(String transaction, String signature) {
+        // Retries submit identical bytes. A preflight rejection can also follow an earlier successful submission.
+        try {
+            rpc.call("sendTransaction", List.of(transaction, Map.of("encoding", "base64", "preflightCommitment", "confirmed")));
+        } catch (SolanaRpc.RpcError rejected) {
+            var observed = status(signature);
+            if (observed != Status.CONFIRMED && observed != Status.FINALIZED) {
+                throw new IllegalStateException("Devnet has not accepted this signed transaction.", rejected);
+            }
+        }
+    }
+
+    private byte[] depositMessage(String wallet, long amount, String intent, String blockhash) {
+        byte[] hash = Base58.decode(blockhash);
+        if (hash.length != 32) throw new IllegalArgumentException("Invalid recent blockhash.");
+        var steps = marketDeposit(wallet, amount, intent);
+        // A legacy transaction with one writable signer. Order the fee payer first, then writable and readonly accounts.
+        var accounts = new LinkedHashMap<String, Boolean>();
+        accounts.put(wallet, true);
+        for (var step : steps) {
+            for (var account : step.accounts()) accounts.merge(account.address(), account.writable(), Boolean::logicalOr);
+            accounts.putIfAbsent(step.program(), false);
+        }
+        var keys = new ArrayList<String>();
+        for (boolean writable : List.of(true, false)) {
+            accounts.forEach((key, writes) -> { if (writes == writable) keys.add(key); });
+        }
+        var message = new ByteArrayOutputStream();
+        message.writeBytes(new byte[]{1, 0, (byte) accounts.values().stream().filter(writable -> !writable).count()});
+        message.writeBytes(ShortvecEncoding.encodeLength(keys.size()));
+        keys.forEach(key -> message.writeBytes(Base58.decode(key)));
+        message.writeBytes(hash);
+        message.writeBytes(ShortvecEncoding.encodeLength(steps.size()));
+        for (var step : steps) {
+            message.write(keys.indexOf(step.program()));
+            message.writeBytes(ShortvecEncoding.encodeLength(step.accounts().size()));
+            step.accounts().forEach(account -> message.write(keys.indexOf(account.address())));
+            byte[] data = Base58.decode(step.data());
+            message.writeBytes(ShortvecEncoding.encodeLength(data.length));
+            message.writeBytes(data);
+        }
+        return message.toByteArray();
     }
 
     @Override public List<Instruction> saleInstructions(Sale sale) {

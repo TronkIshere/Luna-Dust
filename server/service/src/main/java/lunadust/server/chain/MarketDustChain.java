@@ -9,5 +9,9 @@ public interface MarketDustChain {
 
     void verifyMarketMint();
     List<WeaponChain.Instruction> marketDeposit(String wallet, long amount, String intent);
+    record DepositTransaction(String blockhash, String transaction) {}
+    DepositTransaction prepareMarketDeposit(String wallet, long amount, String intent);
+    String marketDepositSignature(String wallet, long amount, String intent, String blockhash, String transaction);
+    void broadcastMarketDeposit(String transaction, String signature);
     boolean finalized(String signature, List<WeaponChain.Instruction> expected);
 }
