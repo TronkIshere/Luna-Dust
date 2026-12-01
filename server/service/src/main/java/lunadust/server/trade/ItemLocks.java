@@ -95,7 +95,7 @@ public class ItemLocks {
             sent.remove(itemId);
             append(original,fromSeq,lockId,itemId,"send",from,sent);
             var received = new LinkedHashMap<>(to.gear());
-            received.put(itemId,item.equipped(null));
+            received.put(itemId, new TradeInventory.Item(item.template(), item.kind(), null, item.bound(), null, item.wear()));
             append(recipient,toSeq,lockId,itemId,"receive",to,received);
             return null;
         });
