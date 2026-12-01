@@ -335,7 +335,12 @@ final class RankedSessions {
         var options = battle.options(state);
         var fighters = new ArrayList<Map<String, Object>>();
         for (var side : RankedBattle.Side.values()) {
-            state.living(side).forEach(unit -> fighters.add(fighter(unit, stress.applyAsInt(unit.id()), types.get(unit.id()))));
+            state.living(side).forEach(unit -> {
+                var row = fighter(unit, stress.applyAsInt(unit.id()), types.get(unit.id()));
+                int phase = battle.bossPhase(unit);
+                if (phase > 0) row.put("boss_phase", phase);
+                fighters.add(row);
+            });
         }
         var intents = state.pendingIntents().stream().map(intent -> intentView(intent, fullIntents)).toList();
         var actions = options.skillTargets().entrySet().stream().map(entry -> Map.of(
@@ -344,11 +349,18 @@ final class RankedSessions {
                 "target_ids", entry.getValue(), "remaining", state.items().get(entry.getKey()))).toList();
         Map<String, Object> retreat = options.retreatPercent() == null ? Map.of("available", false)
                 : Map.of("available", true, "chance_percent", options.retreatPercent());
-        return Map.ofEntries(Map.entry("type", "combat"), Map.entry("round", state.round()), Map.entry("frame", "normal"),
+        var result = new HashMap<String, Object>(Map.ofEntries(Map.entry("type", "combat"), Map.entry("round", state.round()), Map.entry("frame", "normal"),
                 Map.entry("active_actor_id", state.actorId()), Map.entry("light", state.light()),
                 Map.entry("turn_order", state.order().stream().filter(id -> !state.fighter(id).dead()).toList()),
                 Map.entry("combatants", fighters), Map.entry("intents", intents), Map.entry("actions", actions),
-                Map.entry("items", items), Map.entry("move_target_ids", options.moveTargets()), Map.entry("retreat", retreat));
+                Map.entry("items", items), Map.entry("move_target_ids", options.moveTargets()), Map.entry("retreat", retreat)));
+        var bosses = battle.bossView(state);
+        if (!bosses.isEmpty()) result.put("bosses", bosses.entrySet().stream().map(entry -> {
+            var row = new TreeMap<>(entry.getValue());
+            row.put("boss_id", entry.getKey());
+            return row;
+        }).toList());
+        return result;
     }
 
     private Map<String, String> intentView(RankedBattle.Intent intent, boolean full) {

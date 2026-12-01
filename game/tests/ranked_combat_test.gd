@@ -11,6 +11,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	Localization.set_language("en", false)
 	var scene := SCENE.instantiate()
 	scene.free()
 	var arena := RankedArena.new()
@@ -237,7 +238,7 @@ func _run() -> void:
 	await queue.drained
 	hud._toggle_journal(true)
 	var log := hud.journal_text.get_parsed_text()
-	check(log.contains("Knight 1") and log.contains("Critical") and log.contains("5 damage") and log.contains("Miss")
+	check(log.contains("Knight") and not log.contains("Knight 1") and log.contains("Critical") and log.contains("5 damage") and log.contains("Miss")
 		and log.contains("3 Stress"), "Journal includes applied results even when animations are skipped")
 	arena.apply_event({"type": "hp_changed", "unit_id": "foe_warden", "hp": 7})
 	Localization.set_language("vi", false)

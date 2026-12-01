@@ -15,6 +15,7 @@ import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import lunadust.content.ContentJson;
 import lunadust.runtime.HostedAuthority;
+import lunadust.runtime.DungeonRotation;
 import lunadust.runtime.TradeInventory;
 import lunadust.server.persistence.SequencedCommands;
 import lunadust.server.persistence.StoredResponse;
@@ -226,6 +227,8 @@ public class Expeditions {
         try {
             synchronized (lock(account)) {
                 int[] version = {0};
+                long[] acceptedAt = {0};
+                var layout = new java.util.HashMap<String, Object>();
                 boolean start = request.get("command") instanceof Map<?, ?> action && "start_run".equals(action.get("type"));
                 if (paper != null && !start) {
                     throw new ApiException(HttpStatus.BAD_REQUEST, "invalid_request", "A board paper is valid only for embark.");
@@ -253,7 +256,28 @@ public class Expeditions {
                     }
                     version[0] = host.version;
                     host.seeds.at(seq);
-                    Map<String, Object> reply = host.authority.reply(request, modifier, true, dustDrop);
+                    acceptedAt[0] = expeditionClock();
+                    boolean knownSession = host.authority.hasSession(sessionId);
+                    Integer variant = null;
+                    int layoutVersion = DungeonRotation.VERSION;
+                    String historyKey = null;
+                    if (start && ((Map<?, ?>) request.get("command")).get("scenario_id") instanceof String scenario) {
+                        var tier = ((Map<?, ?>) request.get("command")).get("tier");
+                        String difficulty = tier instanceof String name ? name : "easy";
+                        layoutVersion = DungeonRotation.currentVersion(scenario);
+                        if (DungeonRotation.tracksHistory(difficulty)) historyKey = DungeonRotation.historyKey(scenario, layoutVersion);
+                        long ordinal = historyKey == null ? 0 : jdbc.sql("""
+                                SELECT count(*) FROM command_log WHERE resource_type = ? AND resource_id = ?
+                                   AND command->>'layout_history_key' = ?
+                                """).params(LOG_TYPE, Long.toString(account), historyKey).query(Long.class).single();
+                        variant = DungeonRotation.pick(scenario, difficulty, "account:" + account, ordinal, rewardRandom.nextInt(), layoutVersion);
+                    }
+                    Map<String, Object> reply = host.authority.reply(request, modifier, true, dustDrop, acceptedAt[0], variant, layoutVersion);
+                    if (!knownSession && variant != null && "command_result".equals(reply.get("type"))) {
+                        layout.put("layout_variant", variant);
+                        layout.put("layout_version", layoutVersion);
+                        if (historyKey != null) layout.put("layout_history_key", historyKey);
+                    }
                     host.lastSeq = seq;
                     settlements.chargeRest(account, request, reply);
                     settlements.project(account, reply);  // same transaction: settles exactly once with the command
@@ -265,7 +289,10 @@ public class Expeditions {
                     telemetry.observe(account, host.version, request, reply, dust, host.authority::roles);
                     return new StoredResponse(200, ContentJson.write(reply));
                 }, () -> "{\"pack_version\":" + version[0] + ",\"recovery_v1\":true"
-                        + ",\"dust_drop_v1\":" + dustDrop
+                        + ",\"dust_drop_v1\":" + dustDrop + ",\"accepted_at_ms\":" + acceptedAt[0]
+                        + (layout.containsKey("layout_variant") ? ",\"layout_variant\":" + layout.get("layout_variant")
+                                + ",\"layout_version\":" + layout.get("layout_version") : "")
+                        + (layout.containsKey("layout_history_key") ? ",\"layout_history_key\":" + ContentJson.write(layout.get("layout_history_key")) : "")
                         + (modifier == null ? "" : ",\"modifier\":" + ContentJson.write(modifier)) + ",\"request\":" + body + "}");
             }
         } catch (RuntimeException e) {
@@ -281,8 +308,14 @@ public class Expeditions {
             throw new ApiException(HttpStatus.BAD_REQUEST, "invalid_request", "The body must be a query_request.");
         }
         synchronized (lock(account)) {
-            return ContentJson.write(host(account, lastSeq(account)).authority.reply(request, world.activeModifier(REGION), false, false));
+            Long now = request.get("query") instanceof Map<?, ?> query && "get_view".equals(query.get("type"))
+                    ? expeditionClock() : null;
+            return ContentJson.write(host(account, lastSeq(account)).authority.reply(request, world.activeModifier(REGION), false, false, now));
         }
+    }
+
+    private long expeditionClock() {
+        return jdbc.sql("SELECT clock_timestamp()").query(java.time.OffsetDateTime.class).single().toInstant().toEpochMilli();
     }
 
     Map<String, Object> presentation(long account, String id, long revision, String skill, String target) {
@@ -385,7 +418,10 @@ public class Expeditions {
             }
             rebuilt.seeds.at(entry.seq());
             Map<String, Object> reply = rebuilt.authority.reply(request, logged.get("modifier"), Boolean.TRUE.equals(logged.get("recovery_v1")),
-                    (Boolean) logged.get("dust_drop_v1"));
+                    (Boolean) logged.get("dust_drop_v1"),
+                    logged.get("accepted_at_ms") instanceof Number clock ? clock.longValue() : null,
+                    logged.get("layout_variant") instanceof Number variant ? variant.intValue() : null,
+                    logged.get("layout_version") instanceof Number layout ? layout.intValue() : DungeonRotation.VERSION);
             if (!ContentJson.read(ContentJson.write(reply)).equals(ContentJson.read(entry.response()))) {
                 LOG.error("Expedition replay diverged for account {} at seq {}", account, entry.seq());
                 throw new IllegalStateException("expedition replay diverged at seq " + entry.seq());

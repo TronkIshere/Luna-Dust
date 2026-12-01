@@ -27,8 +27,7 @@ def play(package, output, boss, render, layout_version):
     log.unlink(missing_ok=True)
     env = {key: value for key, value in os.environ.items() if key not in {'GODOT', 'JAVA_HOME', 'JDK_HOME'}}
     env.update(PATH=str(package), LUNADUST_TEST_SEED='11', LUNADUST_TEST_TRACE=str(directory / 'trace.json'))
-    if layout_version > 1:
-        env['JDK_JAVA_OPTIONS'] = f'-Dlunadust.review.cantoLayout={layout_version}'
+    env['JDK_JAVA_OPTIONS'] = f'-Dlunadust.review.cantoLayout={layout_version}'
     env.update({key: str(directory) for key in ('TEMP', 'TMP', 'TMPDIR')})
     if not WINDOWS:
         env.update({f'XDG_{kind}_HOME': str(directory / kind.lower()) for kind in ('DATA', 'CACHE', 'CONFIG')})
@@ -37,7 +36,7 @@ def play(package, output, boss, render, layout_version):
         command.append('--headless')
     game = run([*command, '--log-file', str(log), '--', f'--p3-expedition-test={fixture}'], package, env, 180)
     recording = log.read_text(encoding='utf-8') if log.exists() else game.stdout
-    expected = f'CANTO BOSS PASS canto1:{boss} map=1.25x arena={BOSSES[boss]} combat=2x phase_frames=6'
+    expected = f'CANTO BOSS PASS canto1:{boss} map=1.25x arena={BOSSES[boss]} combat=shared-scale phase_frames=16'
     if game.returncode or 'ERROR:' in recording or 'P3 EXPEDITION FAIL' in recording or expected not in recording:
         raise RuntimeError(f'{boss}: packaged Canto I route failed ({game.returncode}).\n{recording}\n{game.stdout}')
     captures = ['map', 'combat', 'phase', 'phase-stage']

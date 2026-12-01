@@ -233,10 +233,19 @@ func observe_event(event: Dictionary) -> void:
 				play("combat/c14-eat.wav", -18.0)
 		"stress_break":
 			play("special/s03-clarity-sting.wav" if event.has("clarity") else "special/s02-break-sting.wav")
+		"boss_cue":
+			match event.get("cue", ""):
+				"closed": play("special/s15-oculus-dark.wav", -17.0)
+				"burn": play("special/s15-root-bed-oil.wav", -17.0)
+				"drain":
+					if event.get("skill_id") == "canto1:open_sluice":
+						play("special/s15-sluice-drain.wav", -17.0)
 		"action_resolved":
 			var skill_id := str(event.get("skill_id", ""))
-			if _boss_phase == 1 and not _boss.is_empty() and PHASE_TELLS.get(skill_id) == _boss:
-				_boss_phase = 2
+			var phase := CantoBossArt.phase_clip(skill_id, _boss) if not _boss.is_empty() else {}
+			var next := int(phase.get("phase", 2 if PHASE_TELLS.get(skill_id) == _boss else 1))
+			if next > _boss_phase:
+				_boss_phase = next
 				play("special/s07-boss-phase-change.wav")
 				_combat_music()
 			if _skill_files.has(skill_id):

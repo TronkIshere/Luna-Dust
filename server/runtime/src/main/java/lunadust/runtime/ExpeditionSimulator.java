@@ -13,6 +13,7 @@ import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.function.Supplier;
 
 /** Headless client of the same expedition service that handles the game's loopback requests. */
 public final class ExpeditionSimulator {
@@ -99,7 +100,8 @@ public final class ExpeditionSimulator {
                         .map(death -> (String) death.get("member_id")).toList();
                 return new Result((String) view.get("ending"), deaths, traces.getLast());
             }
-            var intent = "combat".equals(view.get("type")) ? fight(agent, view, sessions, session, revision) : explore(agent, view);
+            String roomId = (String) view.get("room_id");
+            var intent = "combat".equals(view.get("type")) ? fight(agent, view, sessions, session, revision) : explore(agent, view, () -> sessions.simulationExit(session, roomId));
             response = sessions.reply(request(session, revision, intent));
             if ("interact".equals(intent.get("type")) && "error".equals(response.get("type"))
                     && "pack_full".equals(map(response.get("error")).get("reason"))) {
@@ -209,6 +211,10 @@ public final class ExpeditionSimulator {
     }
 
     static Map<String, Object> explore(Agent agent, Map<?, ?> view) {
+        return explore(agent, view, () -> nextExit(view, map(view.get("expedition"))));
+    }
+
+    private static Map<String, Object> explore(Agent agent, Map<?, ?> view, Supplier<String> exit) {
         var expedition = map(view.get("expedition"));
         var actions = (List<?>) expedition.get("actions");
         var party = rows(expedition.get("party"));
@@ -235,7 +241,7 @@ public final class ExpeditionSimulator {
             return Map.of("type", "interact", "member_id", agent == Agent.COMPETENT && "trap".equals(feature)
                     ? role(party, "rogue") : first);
         }
-        return Map.of("type", "move", "exit_id", nextExit(view, expedition));
+        return Map.of("type", "move", "exit_id", exit.get());
     }
 
     static Map<String, Object> fight(Agent agent, Map<?, ?> view, ExpeditionSessions sessions, String session,

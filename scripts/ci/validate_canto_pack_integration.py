@@ -161,7 +161,7 @@ def main():
 
     override = output / "pack-compose.json"
     override.write_text(json.dumps({"services": {"service": {
-        "environment": {"LUNA_COOP_FIXTURE_SEED": "417"},
+        "environment": {"LUNA_COOP_FIXTURE_SEED": "417", "LUNA_COOP_FIXTURE_LAYOUT_VERSION": "4"},
         "volumes": [{"type": "bind", "source": str(pack), "target": "/app/content/cantos/canto_01", "read_only": True}],
     }}}), encoding="utf-8")
     loop.COMPOSE.extend(["-f", str(override)])

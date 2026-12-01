@@ -76,12 +76,19 @@ public final class RuntimeServer {
             registerPresentation(server, rankedPath, ranked::presentation);
             if (Files.isRegularFile(root.resolve("content/p3/expedition.json"))) {
                 var canto = CantoExpeditions.load(root);
-                IntSupplier expeditionSeeds = canto != null && canto.version() == 4 && System.getenv("LUNADUST_TEST_SEED") == null
+                IntSupplier expeditionSeeds = canto != null && canto.version() >= 4 && System.getenv("LUNADUST_TEST_SEED") == null
                         ? CantoDungeon.localSeeds(ready.resolveSibling("canto-dungeon-v4-seeds")) : seeds;
                 var expeditions = new ExpeditionSessions(ExpeditionContent.load(root, rankedContent), ranked, rankedWire,
                         () -> WorldModifier.load(modifier), expeditionSeeds, RuntimeServer::writeTrace,
                         new LocalSettlement(System.getenv("LUNADUST_TEST_TRACE") == null
                                 ? ready.resolveSibling("settlements-v1.json") : null), canto);
+                if (canto != null && canto.version() >= OssuaryDungeon.VERSION && System.getenv("LUNADUST_TEST_SEED") == null) {
+                    expeditions.useOssuarySeeds(tier -> CantoDungeon.localSeeds(ready.resolveSibling("ossuary-" + tier + "-seeds")).getAsInt());
+                }
+                if (canto != null && canto.version() >= DungeonRotation.VERSION && System.getenv("LUNADUST_TEST_SEED") == null) {
+                    expeditions.useLayoutHistory(scenario -> CantoDungeon.reserveOrdinal(
+                            ready.resolveSibling("layout-v9-" + scenario.replace(':', '_'))), ready.getParent().toString());
+                }
                 String expeditionPath = "/" + token + "/expedition";
                 server.createContext(expeditionPath,
                         exchange -> command(exchange, expeditionPath, rankedWire, expeditions::reply));

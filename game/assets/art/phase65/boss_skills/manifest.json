@@ -1,0 +1,2388 @@
+{
+  "fps": 12,
+  "anchor": [
+    502,
+    262
+  ],
+  "characters": {
+    "canto1:root_mother": {
+      "idle": "root_mother/idles.png",
+      "transitions": {
+        "canto1:root_mother_uproot": {
+          "file": "root_mother/phase-2.png",
+          "phase": 2
+        },
+        "canto1:root_mother_arch": {
+          "file": "root_mother/phase-3.png",
+          "phase": 3
+        }
+      }
+    },
+    "canto1:moonwatch_beast": {
+      "idle": "moonwatch_beast/idles.png",
+      "transitions": {
+        "canto1:moonwatch_beast_break_chain": {
+          "file": "moonwatch_beast/phase-2.png",
+          "phase": 2
+        },
+        "canto1:moonwatch_beast_moon_form": {
+          "file": "moonwatch_beast/phase-3.png",
+          "phase": 3
+        }
+      }
+    },
+    "canto1:tide_eye_matriarch": {
+      "idle": "tide_eye_matriarch/idles.png",
+      "transitions": {
+        "canto1:tide_eye_matriarch_wake_eyes": {
+          "file": "tide_eye_matriarch/phase-2.png",
+          "phase": 2
+        },
+        "canto1:tide_eye_matriarch_flood_form": {
+          "file": "tide_eye_matriarch/phase-3.png",
+          "phase": 3
+        }
+      }
+    },
+    "canto1:tidewarden": {
+      "idle": "tidewarden/idles.png",
+      "transitions": {
+        "canto1:tidewarden_shudder": {
+          "file": "tidewarden/phase-2.png",
+          "phase": 2
+        },
+        "canto1:tidewarden_heart_form": {
+          "file": "tidewarden/phase-3.png",
+          "phase": 3
+        }
+      }
+    }
+  },
+  "skills": {
+    "canto1:root_mother_entangle": {
+      "label": "Rễ Quấn",
+      "boss": "canto1:root_mother",
+      "phase": 1,
+      "frames": 26,
+      "contacts": [
+        10
+      ],
+      "sourceRanks": [
+        1
+      ],
+      "layers": {
+        "main": {
+          "behind": {
+            "file": "root_mother/01-behind.png",
+            "cell": [
+              183,
+              52
+            ],
+            "origin": [
+              265,
+              214
+            ],
+            "columns": 5,
+            "frameCount": 26
+          },
+          "front": {
+            "file": "root_mother/01-front.png",
+            "cell": [
+              107,
+              66
+            ],
+            "origin": [
+              218,
+              200
+            ],
+            "columns": 5,
+            "frameCount": 26
+          },
+          "body": {
+            "cell": [
+              152,
+              134
+            ],
+            "origin": [
+              426,
+              128
+            ],
+            "columns": 5,
+            "frameCount": 26,
+            "file": "root_mother/01-body.png"
+          }
+        }
+      }
+    },
+    "canto1:root_mother_feed": {
+      "label": "Nuốt Blight",
+      "boss": "canto1:root_mother",
+      "phase": 1,
+      "frames": 26,
+      "contacts": [
+        15
+      ],
+      "sourceRanks": [
+        1,
+        3
+      ],
+      "layers": {
+        "main": {
+          "behind": {
+            "file": "root_mother/02-behind.png",
+            "cell": [
+              334,
+              58
+            ],
+            "origin": [
+              137,
+              204
+            ],
+            "columns": 5,
+            "frameCount": 26
+          },
+          "front": {
+            "file": "root_mother/02-front.png",
+            "cell": [
+              342,
+              69
+            ],
+            "origin": [
+              135,
+              196
+            ],
+            "columns": 5,
+            "frameCount": 26
+          },
+          "body": {
+            "cell": [
+              131,
+              131
+            ],
+            "origin": [
+              435,
+              131
+            ],
+            "columns": 5,
+            "frameCount": 26,
+            "file": "root_mother/02-body.png"
+          }
+        },
+        "cleanse": {
+          "behind": {
+            "cell": [
+              62,
+              10
+            ],
+            "origin": [
+              412,
+              248
+            ],
+            "columns": 5,
+            "frameCount": 26,
+            "file": "root_mother/02-cleanse-behind.png"
+          },
+          "front": {
+            "cell": [
+              197,
+              39
+            ],
+            "origin": [
+              113,
+              226
+            ],
+            "columns": 5,
+            "frameCount": 26,
+            "file": "root_mother/02-cleanse-front.png"
+          }
+        }
+      }
+    },
+    "canto1:root_mother_sprout": {
+      "label": "Gieo Mầm",
+      "boss": "canto1:root_mother",
+      "phase": 1,
+      "frames": 26,
+      "contacts": [
+        10
+      ],
+      "sourceRanks": [],
+      "layers": {
+        "main": {
+          "behind": {
+            "file": "root_mother/03-behind.png",
+            "cell": [
+              28,
+              17
+            ],
+            "origin": [
+              363,
+              248
+            ],
+            "columns": 5,
+            "frameCount": 26
+          },
+          "front": {
+            "file": "root_mother/03-front.png",
+            "cell": [
+              83,
+              37
+            ],
+            "origin": [
+              329,
+              230
+            ],
+            "columns": 5,
+            "frameCount": 26
+          },
+          "body": {
+            "cell": [
+              131,
+              131
+            ],
+            "origin": [
+              435,
+              131
+            ],
+            "columns": 5,
+            "frameCount": 26,
+            "file": "root_mother/03-body.png"
+          }
+        }
+      }
+    },
+    "canto1:root_mother_corpse_pull": {
+      "label": "Kéo Xác",
+      "boss": "canto1:root_mother",
+      "phase": 2,
+      "frames": 26,
+      "contacts": [
+        15
+      ],
+      "sourceRanks": [
+        4
+      ],
+      "layers": {
+        "main": {
+          "behind": {
+            "file": "root_mother/04-behind.png",
+            "cell": [
+              362,
+              24
+            ],
+            "origin": [
+              86,
+              243
+            ],
+            "columns": 5,
+            "frameCount": 26
+          },
+          "front": {
+            "file": "root_mother/04-front.png",
+            "cell": [
+              247,
+              56
+            ],
+            "origin": [
+              75,
+              211
+            ],
+            "columns": 5,
+            "frameCount": 26
+          },
+          "body": {
+            "cell": [
+              234,
+              107
+            ],
+            "origin": [
+              383,
+              155
+            ],
+            "columns": 5,
+            "frameCount": 26,
+            "file": "root_mother/04-body.png"
+          }
+        }
+      }
+    },
+    "canto1:root_mother_lash": {
+      "label": "Quật Rễ",
+      "boss": "canto1:root_mother",
+      "phase": 2,
+      "frames": 26,
+      "contacts": [
+        10
+      ],
+      "sourceRanks": [
+        1
+      ],
+      "layers": {
+        "main": {
+          "behind": {
+            "file": "root_mother/05-behind.png",
+            "cell": [
+              173,
+              26
+            ],
+            "origin": [
+              275,
+              243
+            ],
+            "columns": 5,
+            "frameCount": 26
+          },
+          "front": {
+            "file": "root_mother/05-front.png",
+            "cell": [
+              107,
+              57
+            ],
+            "origin": [
+              218,
+              212
+            ],
+            "columns": 5,
+            "frameCount": 26
+          },
+          "body": {
+            "cell": [
+              231,
+              109
+            ],
+            "origin": [
+              374,
+              153
+            ],
+            "columns": 5,
+            "frameCount": 26,
+            "file": "root_mother/05-body.png"
+          }
+        }
+      }
+    },
+    "canto1:root_mother_feed_remnants": {
+      "label": "Nuốt Tàn Rễ",
+      "boss": "canto1:root_mother",
+      "phase": 2,
+      "frames": 26,
+      "contacts": [
+        15
+      ],
+      "sourceRanks": [
+        1,
+        2
+      ],
+      "layers": {
+        "main": {
+          "behind": {
+            "file": "root_mother/06-behind.png",
+            "cell": [
+              270,
+              58
+            ],
+            "origin": [
+              201,
+              204
+            ],
+            "columns": 5,
+            "frameCount": 26
+          },
+          "front": {
+            "file": "root_mother/06-front.png",
+            "cell": [
+              278,
+              69
+            ],
+            "origin": [
+              199,
+              196
+            ],
+            "columns": 5,
+            "frameCount": 26
+          },
+          "body": {
+            "cell": [
+              214,
+              115
+            ],
+            "origin": [
+              390,
+              147
+            ],
+            "columns": 5,
+            "frameCount": 26,
+            "file": "root_mother/06-body.png"
+          }
+        }
+      }
+    },
+    "canto1:root_mother_call_name": {
+      "label": "Mặt Nạ Gọi Tên",
+      "boss": "canto1:root_mother",
+      "phase": 3,
+      "frames": 26,
+      "contacts": [
+        10
+      ],
+      "sourceRanks": [
+        2
+      ],
+      "layers": {
+        "main": {
+          "front": {
+            "file": "root_mother/07-front.png",
+            "cell": [
+              64,
+              41
+            ],
+            "origin": [
+              176,
+              180
+            ],
+            "columns": 5,
+            "frameCount": 26
+          },
+          "body": {
+            "cell": [
+              154,
+              196
+            ],
+            "origin": [
+              425,
+              66
+            ],
+            "columns": 5,
+            "frameCount": 26,
+            "file": "root_mother/07-body.png"
+          }
+        }
+      }
+    },
+    "canto1:root_mother_canopy": {
+      "label": "Vòm Sập",
+      "boss": "canto1:root_mother",
+      "phase": 3,
+      "frames": 26,
+      "contacts": [
+        15
+      ],
+      "sourceRanks": [
+        1,
+        3
+      ],
+      "layers": {
+        "main": {
+          "front": {
+            "file": "root_mother/08-front.png",
+            "cell": [
+              214,
+              105
+            ],
+            "origin": [
+              107,
+              164
+            ],
+            "columns": 5,
+            "frameCount": 26
+          },
+          "body": {
+            "cell": [
+              171,
+              202
+            ],
+            "origin": [
+              411,
+              60
+            ],
+            "columns": 5,
+            "frameCount": 26,
+            "file": "root_mother/08-body.png"
+          }
+        }
+      }
+    },
+    "canto1:root_mother_deep_root": {
+      "label": "Cắm Rễ Sâu",
+      "boss": "canto1:root_mother",
+      "phase": 3,
+      "frames": 26,
+      "contacts": [
+        10
+      ],
+      "sourceRanks": [
+        4
+      ],
+      "layers": {
+        "main": {
+          "front": {
+            "file": "root_mother/09-front.png",
+            "cell": [
+              91,
+              77
+            ],
+            "origin": [
+              57,
+              192
+            ],
+            "columns": 5,
+            "frameCount": 26
+          },
+          "body": {
+            "cell": [
+              187,
+              195
+            ],
+            "origin": [
+              398,
+              67
+            ],
+            "columns": 5,
+            "frameCount": 26,
+            "file": "root_mother/09-body.png"
+          }
+        }
+      }
+    },
+    "canto1:root_mother_exposed": {
+      "label": "Lõi Dust Hở",
+      "boss": "canto1:root_mother",
+      "phase": 3,
+      "frames": 26,
+      "contacts": [
+        10
+      ],
+      "sourceRanks": [],
+      "layers": {
+        "main": {
+          "front": {
+            "file": "root_mother/10-front.png",
+            "cell": [
+              93,
+              58
+            ],
+            "origin": [
+              432,
+              185
+            ],
+            "columns": 5,
+            "frameCount": 26
+          },
+          "body": {
+            "cell": [
+              172,
+              195
+            ],
+            "origin": [
+              428,
+              67
+            ],
+            "columns": 5,
+            "frameCount": 26,
+            "file": "root_mother/10-body.png"
+          }
+        }
+      }
+    },
+    "canto1:moonwatch_beast_maul_chained": {
+      "label": "Cào Trong Xích",
+      "boss": "canto1:moonwatch_beast",
+      "phase": 1,
+      "frames": 26,
+      "contacts": [
+        10
+      ],
+      "sourceRanks": [
+        1
+      ],
+      "layers": {
+        "main": {
+          "behind": {
+            "file": "moonwatch_beast/01-behind.png",
+            "cell": [
+              174,
+              39
+            ],
+            "origin": [
+              273,
+              212
+            ],
+            "columns": 5,
+            "frameCount": 26
+          },
+          "front": {
+            "file": "moonwatch_beast/01-front.png",
+            "cell": [
+              80,
+              46
+            ],
+            "origin": [
+              232,
+              217
+            ],
+            "columns": 5,
+            "frameCount": 26
+          },
+          "body": {
+            "cell": [
+              143,
+              101
+            ],
+            "origin": [
+              434,
+              161
+            ],
+            "columns": 5,
+            "frameCount": 26,
+            "file": "moonwatch_beast/01-body.png"
+          }
+        }
+      }
+    },
+    "canto1:moonwatch_beast_howl": {
+      "label": "Gầm Quan Nguyệt",
+      "boss": "canto1:moonwatch_beast",
+      "phase": 1,
+      "frames": 33,
+      "contacts": [
+        12
+      ],
+      "sourceRanks": [
+        3,
+        4
+      ],
+      "layers": {
+        "main": {
+          "behind": {
+            "file": "moonwatch_beast/02-behind.png",
+            "cell": [
+              458,
+              78
+            ],
+            "origin": [
+              0,
+              191
+            ],
+            "columns": 4,
+            "frameCount": 33
+          },
+          "front": {
+            "file": "moonwatch_beast/02-front.png",
+            "cell": [
+              445,
+              93
+            ],
+            "origin": [
+              43,
+              178
+            ],
+            "columns": 4,
+            "frameCount": 33
+          },
+          "body": {
+            "cell": [
+              144,
+              102
+            ],
+            "origin": [
+              433,
+              160
+            ],
+            "columns": 5,
+            "frameCount": 33,
+            "file": "moonwatch_beast/02-body.png"
+          }
+        }
+      }
+    },
+    "canto1:moonwatch_beast_chain_sweep": {
+      "label": "Quét Dây",
+      "boss": "canto1:moonwatch_beast",
+      "phase": 1,
+      "frames": 26,
+      "contacts": [
+        15
+      ],
+      "sourceRanks": [
+        1,
+        2
+      ],
+      "layers": {
+        "main": {
+          "behind": {
+            "file": "moonwatch_beast/03-behind.png",
+            "cell": [
+              302,
+              26
+            ],
+            "origin": [
+              145,
+              237
+            ],
+            "columns": 5,
+            "frameCount": 26
+          },
+          "body": {
+            "cell": [
+              176,
+              91
+            ],
+            "origin": [
+              400,
+              171
+            ],
+            "columns": 5,
+            "frameCount": 26,
+            "file": "moonwatch_beast/03-body.png"
+          }
+        }
+      }
+    },
+    "canto1:moonwatch_beast_pounce": {
+      "label": "Vồ Bắt Tuyến Sau",
+      "boss": "canto1:moonwatch_beast",
+      "phase": 2,
+      "frames": 26,
+      "contacts": [
+        15
+      ],
+      "sourceRanks": [
+        4
+      ],
+      "layers": {
+        "main": {
+          "front": {
+            "file": "moonwatch_beast/04-front.png",
+            "cell": [
+              225,
+              42
+            ],
+            "origin": [
+              89,
+              217
+            ],
+            "columns": 5,
+            "frameCount": 26
+          },
+          "body": {
+            "cell": [
+              495,
+              100
+            ],
+            "origin": [
+              112,
+              162
+            ],
+            "columns": 4,
+            "frameCount": 26,
+            "file": "moonwatch_beast/04-body.png"
+          }
+        }
+      }
+    },
+    "canto1:moonwatch_beast_maul": {
+      "label": "Cắn Xé",
+      "boss": "canto1:moonwatch_beast",
+      "phase": 2,
+      "frames": 26,
+      "contacts": [
+        10
+      ],
+      "sourceRanks": [
+        1
+      ],
+      "layers": {
+        "main": {
+          "front": {
+            "file": "moonwatch_beast/05-front.png",
+            "cell": [
+              79,
+              56
+            ],
+            "origin": [
+              232,
+              207
+            ],
+            "columns": 5,
+            "frameCount": 26
+          },
+          "body": {
+            "cell": [
+              220,
+              79
+            ],
+            "origin": [
+              374,
+              183
+            ],
+            "columns": 5,
+            "frameCount": 26,
+            "file": "moonwatch_beast/05-body.png"
+          }
+        }
+      }
+    },
+    "canto1:moonwatch_beast_moon_mark": {
+      "label": "Dấu Trăng",
+      "boss": "canto1:moonwatch_beast",
+      "phase": 2,
+      "frames": 39,
+      "contacts": [
+        19
+      ],
+      "sourceRanks": [
+        4
+      ],
+      "layers": {
+        "main": {
+          "behind": {
+            "file": "moonwatch_beast/06-behind.png",
+            "cell": [
+              103,
+              165
+            ],
+            "origin": [
+              68,
+              98
+            ],
+            "columns": 5,
+            "frameCount": 39
+          },
+          "front": {
+            "file": "moonwatch_beast/06-front.png",
+            "cell": [
+              32,
+              49
+            ],
+            "origin": [
+              65,
+              201
+            ],
+            "columns": 5,
+            "frameCount": 39
+          },
+          "body": {
+            "cell": [
+              204,
+              75
+            ],
+            "origin": [
+              394,
+              187
+            ],
+            "columns": 5,
+            "frameCount": 39,
+            "file": "moonwatch_beast/06-body.png"
+          }
+        },
+        "dark": {
+          "behind": {
+            "file": "moonwatch_beast/06-dark-behind.png",
+            "cell": [
+              103,
+              165
+            ],
+            "origin": [
+              68,
+              98
+            ],
+            "columns": 5,
+            "frameCount": 39
+          },
+          "front": {
+            "file": "moonwatch_beast/06-dark-front.png",
+            "cell": [
+              33,
+              26
+            ],
+            "origin": [
+              63,
+              200
+            ],
+            "columns": 5,
+            "frameCount": 39
+          }
+        }
+      }
+    },
+    "canto1:moonwatch_beast_crescent": {
+      "label": "Lưỡi Liềm Quét Sàn",
+      "boss": "canto1:moonwatch_beast",
+      "phase": 3,
+      "frames": 35,
+      "contacts": [
+        16
+      ],
+      "sourceRanks": [
+        3,
+        4
+      ],
+      "layers": {
+        "main": {
+          "front": {
+            "file": "moonwatch_beast/07-front.png",
+            "cell": [
+              461,
+              57
+            ],
+            "origin": [
+              0,
+              215
+            ],
+            "columns": 4,
+            "frameCount": 35
+          },
+          "body": {
+            "cell": [
+              244,
+              141
+            ],
+            "origin": [
+              361,
+              121
+            ],
+            "columns": 5,
+            "frameCount": 35,
+            "file": "moonwatch_beast/07-body.png"
+          }
+        },
+        "dark": {
+          "front": {
+            "file": "moonwatch_beast/07-dark-front.png",
+            "cell": [
+              449,
+              57
+            ],
+            "origin": [
+              12,
+              215
+            ],
+            "columns": 4,
+            "frameCount": 35
+          }
+        }
+      }
+    },
+    "canto1:moonwatch_beast_hook": {
+      "label": "Móc Chân",
+      "boss": "canto1:moonwatch_beast",
+      "phase": 3,
+      "frames": 34,
+      "contacts": [
+        13
+      ],
+      "sourceRanks": [
+        1
+      ],
+      "layers": {
+        "main": {
+          "behind": {
+            "file": "moonwatch_beast/08-behind.png",
+            "cell": [
+              104,
+              12
+            ],
+            "origin": [
+              183,
+              247
+            ],
+            "columns": 5,
+            "frameCount": 34
+          },
+          "front": {
+            "file": "moonwatch_beast/08-front.png",
+            "cell": [
+              359,
+              40
+            ],
+            "origin": [
+              166,
+              225
+            ],
+            "columns": 5,
+            "frameCount": 34
+          },
+          "body": {
+            "cell": [
+              327,
+              124
+            ],
+            "origin": [
+              281,
+              138
+            ],
+            "columns": 5,
+            "frameCount": 34,
+            "file": "moonwatch_beast/08-body.png"
+          }
+        }
+      }
+    },
+    "canto1:moonwatch_beast_lost_howl": {
+      "label": "Gầm Lạc Hướng",
+      "boss": "canto1:moonwatch_beast",
+      "phase": 3,
+      "frames": 36,
+      "contacts": [
+        13
+      ],
+      "sourceRanks": [
+        4
+      ],
+      "layers": {
+        "main": {
+          "behind": {
+            "file": "moonwatch_beast/09-behind.png",
+            "cell": [
+              422,
+              76
+            ],
+            "origin": [
+              31,
+              176
+            ],
+            "columns": 4,
+            "frameCount": 36
+          },
+          "front": {
+            "file": "moonwatch_beast/09-front.png",
+            "cell": [
+              412,
+              86
+            ],
+            "origin": [
+              43,
+              162
+            ],
+            "columns": 4,
+            "frameCount": 36
+          },
+          "body": {
+            "cell": [
+              206,
+              143
+            ],
+            "origin": [
+              409,
+              119
+            ],
+            "columns": 5,
+            "frameCount": 36,
+            "file": "moonwatch_beast/09-body.png"
+          }
+        },
+        "dark": {
+          "behind": {
+            "file": "moonwatch_beast/09-dark-behind.png",
+            "cell": [
+              189,
+              106
+            ],
+            "origin": [
+              295,
+              176
+            ],
+            "columns": 5,
+            "frameCount": 36
+          },
+          "front": {
+            "file": "moonwatch_beast/09-dark-front.png",
+            "cell": [
+              153,
+              105
+            ],
+            "origin": [
+              330,
+              166
+            ],
+            "columns": 5,
+            "frameCount": 36
+          },
+          "body": {
+            "cell": [
+              235,
+              140
+            ],
+            "origin": [
+              384,
+              122
+            ],
+            "columns": 5,
+            "frameCount": 36,
+            "file": "moonwatch_beast/09-dark-body.png"
+          }
+        }
+      }
+    },
+    "canto1:tide_eye_matriarch_bite": {
+      "label": "Cắn Kẻ Yếu",
+      "boss": "canto1:tide_eye_matriarch",
+      "phase": 1,
+      "frames": 26,
+      "contacts": [
+        10
+      ],
+      "sourceRanks": [
+        3
+      ],
+      "layers": {
+        "main": {
+          "front": {
+            "file": "tide_eye_matriarch/01-front.png",
+            "cell": [
+              96,
+              59
+            ],
+            "origin": [
+              106,
+              207
+            ],
+            "columns": 5,
+            "frameCount": 26
+          },
+          "body": {
+            "cell": [
+              143,
+              84
+            ],
+            "origin": [
+              425,
+              178
+            ],
+            "columns": 5,
+            "frameCount": 26,
+            "file": "tide_eye_matriarch/01-body.png"
+          }
+        }
+      }
+    },
+    "canto1:tide_eye_matriarch_brood_call": {
+      "label": "Gọi Đàn Con",
+      "boss": "canto1:tide_eye_matriarch",
+      "phase": 1,
+      "frames": 26,
+      "contacts": [
+        10
+      ],
+      "sourceRanks": [],
+      "layers": {
+        "main": {
+          "behind": {
+            "file": "tide_eye_matriarch/02-behind.png",
+            "cell": [
+              29,
+              12
+            ],
+            "origin": [
+              365,
+              250
+            ],
+            "columns": 5,
+            "frameCount": 26
+          },
+          "front": {
+            "file": "tide_eye_matriarch/02-front.png",
+            "cell": [
+              83,
+              39
+            ],
+            "origin": [
+              329,
+              228
+            ],
+            "columns": 5,
+            "frameCount": 26
+          },
+          "body": {
+            "cell": [
+              143,
+              84
+            ],
+            "origin": [
+              425,
+              178
+            ],
+            "columns": 5,
+            "frameCount": 26,
+            "file": "tide_eye_matriarch/02-body.png"
+          }
+        }
+      }
+    },
+    "canto1:tide_eye_matriarch_high_tide": {
+      "label": "Triều Dâng",
+      "boss": "canto1:tide_eye_matriarch",
+      "phase": 1,
+      "frames": 26,
+      "contacts": [
+        15
+      ],
+      "sourceRanks": [
+        4
+      ],
+      "layers": {
+        "main": {
+          "behind": {
+            "file": "tide_eye_matriarch/03-behind.png",
+            "cell": [
+              180,
+              36
+            ],
+            "origin": [
+              27,
+              230
+            ],
+            "columns": 5,
+            "frameCount": 26
+          },
+          "front": {
+            "file": "tide_eye_matriarch/03-front.png",
+            "cell": [
+              133,
+              49
+            ],
+            "origin": [
+              59,
+              217
+            ],
+            "columns": 5,
+            "frameCount": 26
+          },
+          "body": {
+            "cell": [
+              142,
+              88
+            ],
+            "origin": [
+              428,
+              174
+            ],
+            "columns": 5,
+            "frameCount": 26,
+            "file": "tide_eye_matriarch/03-body.png"
+          }
+        }
+      }
+    },
+    "canto1:tide_eye_matriarch_gaze": {
+      "label": "Nhìn Xoáy",
+      "boss": "canto1:tide_eye_matriarch",
+      "phase": 2,
+      "frames": 41,
+      "contacts": [
+        19
+      ],
+      "sourceRanks": [
+        3
+      ],
+      "layers": {
+        "main": {
+          "behind": {
+            "file": "tide_eye_matriarch/04-behind.png",
+            "cell": [
+              319,
+              63
+            ],
+            "origin": [
+              153,
+              175
+            ],
+            "columns": 5,
+            "frameCount": 41
+          },
+          "front": {
+            "file": "tide_eye_matriarch/04-front.png",
+            "cell": [
+              366,
+              100
+            ],
+            "origin": [
+              106,
+              168
+            ],
+            "columns": 5,
+            "frameCount": 41
+          },
+          "body": {
+            "cell": [
+              176,
+              117
+            ],
+            "origin": [
+              408,
+              145
+            ],
+            "columns": 5,
+            "frameCount": 41,
+            "file": "tide_eye_matriarch/04-body.png"
+          }
+        },
+        "low-water": {
+          "behind": {
+            "file": "tide_eye_matriarch/04-low-water-behind.png",
+            "cell": [
+              380,
+              88
+            ],
+            "origin": [
+              92,
+              175
+            ],
+            "columns": 5,
+            "frameCount": 41
+          },
+          "front": {
+            "file": "tide_eye_matriarch/04-low-water-front.png",
+            "cell": [
+              33,
+              22
+            ],
+            "origin": [
+              439,
+              168
+            ],
+            "columns": 5,
+            "frameCount": 41
+          }
+        }
+      }
+    },
+    "canto1:tide_eye_matriarch_fin": {
+      "label": "Vây Rạch",
+      "boss": "canto1:tide_eye_matriarch",
+      "phase": 2,
+      "frames": 34,
+      "contacts": [
+        14
+      ],
+      "sourceRanks": [
+        2
+      ],
+      "layers": {
+        "main": {
+          "behind": {
+            "file": "tide_eye_matriarch/05-behind.png",
+            "cell": [
+              136,
+              59
+            ],
+            "origin": [
+              134,
+              231
+            ],
+            "columns": 5,
+            "frameCount": 34
+          },
+          "front": {
+            "file": "tide_eye_matriarch/05-front.png",
+            "cell": [
+              357,
+              90
+            ],
+            "origin": [
+              162,
+              167
+            ],
+            "columns": 5,
+            "frameCount": 34
+          },
+          "body": {
+            "cell": [
+              303,
+              112
+            ],
+            "origin": [
+              286,
+              150
+            ],
+            "columns": 5,
+            "frameCount": 34,
+            "file": "tide_eye_matriarch/05-body.png"
+          }
+        }
+      }
+    },
+    "canto1:tide_eye_matriarch_spring_tide": {
+      "label": "Triều Quật",
+      "boss": "canto1:tide_eye_matriarch",
+      "phase": 2,
+      "frames": 26,
+      "contacts": [
+        15
+      ],
+      "sourceRanks": [
+        3,
+        4
+      ],
+      "layers": {
+        "main": {
+          "behind": {
+            "file": "tide_eye_matriarch/06-behind.png",
+            "cell": [
+              242,
+              47
+            ],
+            "origin": [
+              29,
+              219
+            ],
+            "columns": 5,
+            "frameCount": 26
+          },
+          "front": {
+            "file": "tide_eye_matriarch/06-front.png",
+            "cell": [
+              197,
+              49
+            ],
+            "origin": [
+              59,
+              217
+            ],
+            "columns": 5,
+            "frameCount": 26
+          },
+          "body": {
+            "cell": [
+              193,
+              105
+            ],
+            "origin": [
+              406,
+              157
+            ],
+            "columns": 5,
+            "frameCount": 26,
+            "file": "tide_eye_matriarch/06-body.png"
+          }
+        }
+      }
+    },
+    "canto1:tide_eye_matriarch_shell_ram": {
+      "label": "Húc Vỏ Lật",
+      "boss": "canto1:tide_eye_matriarch",
+      "phase": 3,
+      "frames": 36,
+      "contacts": [
+        15
+      ],
+      "sourceRanks": [
+        1
+      ],
+      "layers": {
+        "main": {
+          "behind": {
+            "file": "tide_eye_matriarch/07-behind.png",
+            "cell": [
+              284,
+              24
+            ],
+            "origin": [
+              253,
+              245
+            ],
+            "columns": 5,
+            "frameCount": 36
+          },
+          "front": {
+            "file": "tide_eye_matriarch/07-front.png",
+            "cell": [
+              343,
+              102
+            ],
+            "origin": [
+              129,
+              176
+            ],
+            "columns": 5,
+            "frameCount": 36
+          },
+          "body": {
+            "cell": [
+              319,
+              135
+            ],
+            "origin": [
+              290,
+              127
+            ],
+            "columns": 5,
+            "frameCount": 36,
+            "file": "tide_eye_matriarch/07-body.png"
+          }
+        }
+      }
+    },
+    "canto1:tide_eye_matriarch_trace": {
+      "label": "Mắt Rọi Khe Nước",
+      "boss": "canto1:tide_eye_matriarch",
+      "phase": 3,
+      "frames": 37,
+      "contacts": [
+        16
+      ],
+      "sourceRanks": [
+        4
+      ],
+      "layers": {
+        "main": {
+          "behind": {
+            "file": "tide_eye_matriarch/08-behind.png",
+            "cell": [
+              446,
+              66
+            ],
+            "origin": [
+              95,
+              182
+            ],
+            "columns": 4,
+            "frameCount": 37
+          },
+          "front": {
+            "file": "tide_eye_matriarch/08-front.png",
+            "cell": [
+              450,
+              73
+            ],
+            "origin": [
+              76,
+              176
+            ],
+            "columns": 4,
+            "frameCount": 37
+          },
+          "body": {
+            "cell": [
+              201,
+              135
+            ],
+            "origin": [
+              399,
+              127
+            ],
+            "columns": 5,
+            "frameCount": 37,
+            "file": "tide_eye_matriarch/08-body.png"
+          }
+        }
+      }
+    },
+    "canto1:tide_eye_matriarch_double_tide": {
+      "label": "Triều Lật Tổ",
+      "boss": "canto1:tide_eye_matriarch",
+      "phase": 3,
+      "frames": 41,
+      "contacts": [
+        15,
+        29
+      ],
+      "sourceRanks": [
+        1,
+        2
+      ],
+      "layers": {
+        "main": {
+          "behind": {
+            "file": "tide_eye_matriarch/09-behind.png",
+            "cell": [
+              384,
+              53
+            ],
+            "origin": [
+              19,
+              213
+            ],
+            "columns": 5,
+            "frameCount": 41
+          },
+          "front": {
+            "file": "tide_eye_matriarch/09-front.png",
+            "cell": [
+              350,
+              49
+            ],
+            "origin": [
+              27,
+              217
+            ],
+            "columns": 5,
+            "frameCount": 41
+          },
+          "body": {
+            "cell": [
+              195,
+              157
+            ],
+            "origin": [
+              399,
+              105
+            ],
+            "columns": 5,
+            "frameCount": 41,
+            "file": "tide_eye_matriarch/09-body.png"
+          }
+        },
+        "drain": {
+          "front": {
+            "cell": [
+              74,
+              30
+            ],
+            "origin": [
+              325,
+              233
+            ],
+            "columns": 5,
+            "frameCount": 41,
+            "file": "tide_eye_matriarch/09-drain-front.png"
+          }
+        }
+      },
+      "endFrame": 21
+    },
+    "canto1:tide_eye_matriarch_exposed": {
+      "label": "Hở Vỏ",
+      "boss": "canto1:tide_eye_matriarch",
+      "phase": 3,
+      "frames": 37,
+      "contacts": [
+        14
+      ],
+      "sourceRanks": [],
+      "layers": {
+        "main": {
+          "behind": {
+            "file": "tide_eye_matriarch/10-behind.png",
+            "cell": [
+              194,
+              26
+            ],
+            "origin": [
+              347,
+              241
+            ],
+            "columns": 5,
+            "frameCount": 37
+          },
+          "front": {
+            "file": "tide_eye_matriarch/10-front.png",
+            "cell": [
+              124,
+              71
+            ],
+            "origin": [
+              405,
+              144
+            ],
+            "columns": 5,
+            "frameCount": 37
+          },
+          "body": {
+            "cell": [
+              197,
+              142
+            ],
+            "origin": [
+              404,
+              120
+            ],
+            "columns": 5,
+            "frameCount": 37,
+            "file": "tide_eye_matriarch/10-body.png"
+          }
+        }
+      }
+    },
+    "canto1:tide_eye_matriarch_double_tide_back": {
+      "label": "Triều Lật Tổ · Đợt 2",
+      "boss": "canto1:tide_eye_matriarch",
+      "phase": 3,
+      "frames": 41,
+      "contacts": [
+        15,
+        29
+      ],
+      "sourceRanks": [
+        3,
+        4
+      ],
+      "layers": {
+        "main": {
+          "behind": {
+            "file": "tide_eye_matriarch/09-behind.png",
+            "cell": [
+              384,
+              53
+            ],
+            "origin": [
+              19,
+              213
+            ],
+            "columns": 5,
+            "frameCount": 41
+          },
+          "front": {
+            "file": "tide_eye_matriarch/09-front.png",
+            "cell": [
+              350,
+              49
+            ],
+            "origin": [
+              27,
+              217
+            ],
+            "columns": 5,
+            "frameCount": 41
+          },
+          "body": {
+            "cell": [
+              195,
+              157
+            ],
+            "origin": [
+              399,
+              105
+            ],
+            "columns": 5,
+            "frameCount": 41,
+            "file": "tide_eye_matriarch/09-body.png"
+          }
+        },
+        "drain": {
+          "front": {
+            "cell": [
+              74,
+              30
+            ],
+            "origin": [
+              325,
+              233
+            ],
+            "columns": 5,
+            "frameCount": 41,
+            "file": "tide_eye_matriarch/09-drain-front.png"
+          }
+        }
+      },
+      "fromFrame": 21
+    },
+    "canto1:tidewarden_undertow": {
+      "label": "Móc Lùi Triều",
+      "boss": "canto1:tidewarden",
+      "phase": 1,
+      "frames": 34,
+      "contacts": [
+        13
+      ],
+      "sourceRanks": [
+        1
+      ],
+      "layers": {
+        "main": {
+          "behind": {
+            "file": "tidewarden/01-behind.png",
+            "cell": [
+              288,
+              16
+            ],
+            "origin": [
+              209,
+              248
+            ],
+            "columns": 5,
+            "frameCount": 34
+          },
+          "front": {
+            "file": "tidewarden/01-front.png",
+            "cell": [
+              309,
+              58
+            ],
+            "origin": [
+              212,
+              216
+            ],
+            "columns": 5,
+            "frameCount": 34
+          },
+          "body": {
+            "cell": [
+              247,
+              96
+            ],
+            "origin": [
+              318,
+              166
+            ],
+            "columns": 5,
+            "frameCount": 34,
+            "file": "tidewarden/01-body.png"
+          }
+        }
+      }
+    },
+    "canto1:tidewarden_crush": {
+      "label": "Nghiền Vỏ Sắt",
+      "boss": "canto1:tidewarden",
+      "phase": 1,
+      "frames": 26,
+      "contacts": [
+        15
+      ],
+      "sourceRanks": [
+        1
+      ],
+      "layers": {
+        "main": {
+          "front": {
+            "file": "tidewarden/02-front.png",
+            "cell": [
+              98,
+              85
+            ],
+            "origin": [
+              231,
+              186
+            ],
+            "columns": 5,
+            "frameCount": 26
+          },
+          "body": {
+            "cell": [
+              141,
+              144
+            ],
+            "origin": [
+              431,
+              118
+            ],
+            "columns": 5,
+            "frameCount": 26,
+            "file": "tidewarden/02-body.png"
+          }
+        }
+      }
+    },
+    "canto1:tidewarden_murmur": {
+      "label": "Lời Thì Thầm",
+      "boss": "canto1:tidewarden",
+      "phase": 1,
+      "frames": 35,
+      "contacts": [
+        13
+      ],
+      "sourceRanks": [
+        3,
+        4
+      ],
+      "layers": {
+        "main": {
+          "behind": {
+            "file": "tidewarden/03-behind.png",
+            "cell": [
+              438,
+              42
+            ],
+            "origin": [
+              100,
+              198
+            ],
+            "columns": 4,
+            "frameCount": 35
+          },
+          "front": {
+            "file": "tidewarden/03-front.png",
+            "cell": [
+              470,
+              58
+            ],
+            "origin": [
+              57,
+              194
+            ],
+            "columns": 4,
+            "frameCount": 35
+          },
+          "body": {
+            "cell": [
+              125,
+              93
+            ],
+            "origin": [
+              437,
+              169
+            ],
+            "columns": 5,
+            "frameCount": 35,
+            "file": "tidewarden/03-body.png"
+          }
+        }
+      }
+    },
+    "canto1:tidewarden_still": {
+      "label": "Nhịp Yên",
+      "boss": "canto1:tidewarden",
+      "phase": 1,
+      "frames": 36,
+      "contacts": [
+        15
+      ],
+      "sourceRanks": [],
+      "layers": {
+        "main": {
+          "front": {
+            "file": "tidewarden/04-front.png",
+            "cell": [
+              78,
+              78
+            ],
+            "origin": [
+              481,
+              187
+            ],
+            "columns": 5,
+            "frameCount": 36
+          },
+          "body": {
+            "cell": [
+              121,
+              90
+            ],
+            "origin": [
+              441,
+              172
+            ],
+            "columns": 5,
+            "frameCount": 36,
+            "file": "tidewarden/04-body.png"
+          }
+        }
+      }
+    },
+    "canto1:tidewarden_current": {
+      "label": "Dòng Xoáy Kéo Ngược",
+      "boss": "canto1:tidewarden",
+      "phase": 2,
+      "frames": 37,
+      "contacts": [
+        15
+      ],
+      "sourceRanks": [
+        4
+      ],
+      "layers": {
+        "main": {
+          "behind": {
+            "file": "tidewarden/05-behind.png",
+            "cell": [
+              455,
+              42
+            ],
+            "origin": [
+              41,
+              231
+            ],
+            "columns": 4,
+            "frameCount": 37
+          },
+          "front": {
+            "file": "tidewarden/05-front.png",
+            "cell": [
+              429,
+              39
+            ],
+            "origin": [
+              47,
+              232
+            ],
+            "columns": 4,
+            "frameCount": 37
+          },
+          "body": {
+            "cell": [
+              194,
+              165
+            ],
+            "origin": [
+              393,
+              97
+            ],
+            "columns": 5,
+            "frameCount": 37,
+            "file": "tidewarden/05-body.png"
+          }
+        }
+      }
+    },
+    "canto1:tidewarden_shell_wave": {
+      "label": "Sóng Dội Vỏ",
+      "boss": "canto1:tidewarden",
+      "phase": 2,
+      "frames": 26,
+      "contacts": [
+        15
+      ],
+      "sourceRanks": [
+        2,
+        3
+      ],
+      "layers": {
+        "main": {
+          "behind": {
+            "file": "tidewarden/06-behind.png",
+            "cell": [
+              249,
+              40
+            ],
+            "origin": [
+              86,
+              226
+            ],
+            "columns": 5,
+            "frameCount": 26
+          },
+          "front": {
+            "file": "tidewarden/06-front.png",
+            "cell": [
+              138,
+              40
+            ],
+            "origin": [
+              118,
+              217
+            ],
+            "columns": 5,
+            "frameCount": 26
+          },
+          "body": {
+            "cell": [
+              200,
+              176
+            ],
+            "origin": [
+              374,
+              86
+            ],
+            "columns": 5,
+            "frameCount": 26,
+            "file": "tidewarden/06-body.png"
+          }
+        }
+      }
+    },
+    "canto1:tidewarden_mute": {
+      "label": "Sóng Câm",
+      "boss": "canto1:tidewarden",
+      "phase": 2,
+      "frames": 39,
+      "contacts": [
+        19
+      ],
+      "sourceRanks": [
+        4
+      ],
+      "layers": {
+        "main": {
+          "behind": {
+            "file": "tidewarden/07-behind.png",
+            "cell": [
+              138,
+              31
+            ],
+            "origin": [
+              17,
+              210
+            ],
+            "columns": 5,
+            "frameCount": 39
+          },
+          "front": {
+            "file": "tidewarden/07-front.png",
+            "cell": [
+              468,
+              64
+            ],
+            "origin": [
+              46,
+              178
+            ],
+            "columns": 4,
+            "frameCount": 39
+          },
+          "body": {
+            "cell": [
+              160,
+              165
+            ],
+            "origin": [
+              415,
+              97
+            ],
+            "columns": 5,
+            "frameCount": 39,
+            "file": "tidewarden/07-body.png"
+          }
+        },
+        "calm": {
+          "behind": {
+            "file": "tidewarden/07-calm-behind.png",
+            "cell": [
+              138,
+              30
+            ],
+            "origin": [
+              17,
+              210
+            ],
+            "columns": 5,
+            "frameCount": 39
+          },
+          "front": {
+            "file": "tidewarden/07-calm-front.png",
+            "cell": [
+              468,
+              63
+            ],
+            "origin": [
+              46,
+              178
+            ],
+            "columns": 4,
+            "frameCount": 39
+          }
+        }
+      }
+    },
+    "canto1:tidewarden_judgment": {
+      "label": "Phán Quyết Thủy Triều",
+      "boss": "canto1:tidewarden",
+      "phase": 3,
+      "frames": 42,
+      "contacts": [
+        21
+      ],
+      "sourceRanks": [
+        3,
+        4
+      ],
+      "layers": {
+        "main": {
+          "behind": {
+            "file": "tidewarden/08-behind.png",
+            "cell": [
+              419,
+              26
+            ],
+            "origin": [
+              64,
+              245
+            ],
+            "columns": 4,
+            "frameCount": 42
+          },
+          "front": {
+            "file": "tidewarden/08-front.png",
+            "cell": [
+              525,
+              146
+            ],
+            "origin": [
+              0,
+              128
+            ],
+            "columns": 3,
+            "frameCount": 42
+          },
+          "body": {
+            "cell": [
+              209,
+              190
+            ],
+            "origin": [
+              381,
+              72
+            ],
+            "columns": 5,
+            "frameCount": 42,
+            "file": "tidewarden/08-body.png"
+          }
+        },
+        "interrupt": {
+          "behind": {
+            "file": "tidewarden/08-interrupt-behind.png",
+            "cell": [
+              132,
+              15
+            ],
+            "origin": [
+              64,
+              250
+            ],
+            "columns": 5,
+            "frameCount": 42
+          },
+          "front": {
+            "file": "tidewarden/08-interrupt-front.png",
+            "cell": [
+              104,
+              61
+            ],
+            "origin": [
+              446,
+              128
+            ],
+            "columns": 5,
+            "frameCount": 42
+          },
+          "body": {
+            "cell": [
+              195,
+              190
+            ],
+            "origin": [
+              414,
+              72
+            ],
+            "columns": 5,
+            "frameCount": 42,
+            "file": "tidewarden/08-interrupt-body.png"
+          }
+        }
+      }
+    },
+    "canto1:tidewarden_anchor": {
+      "label": "Mỏ Neo Vọng Âm",
+      "boss": "canto1:tidewarden",
+      "phase": 3,
+      "frames": 40,
+      "contacts": [
+        19
+      ],
+      "sourceRanks": [
+        1,
+        4
+      ],
+      "layers": {
+        "main": {
+          "behind": {
+            "file": "tidewarden/09-behind.png",
+            "cell": [
+              359,
+              32
+            ],
+            "origin": [
+              84,
+              231
+            ],
+            "columns": 5,
+            "frameCount": 40
+          },
+          "front": {
+            "file": "tidewarden/09-front.png",
+            "cell": [
+              402,
+              94
+            ],
+            "origin": [
+              71,
+              189
+            ],
+            "columns": 5,
+            "frameCount": 40
+          },
+          "body": {
+            "cell": [
+              194,
+              180
+            ],
+            "origin": [
+              412,
+              82
+            ],
+            "columns": 5,
+            "frameCount": 40,
+            "file": "tidewarden/09-body.png"
+          }
+        },
+        "cut": {
+          "behind": {
+            "file": "tidewarden/09-cut-behind.png",
+            "cell": [
+              167,
+              32
+            ],
+            "origin": [
+              276,
+              231
+            ],
+            "columns": 5,
+            "frameCount": 40
+          },
+          "front": {
+            "file": "tidewarden/09-cut-front.png",
+            "cell": [
+              402,
+              94
+            ],
+            "origin": [
+              71,
+              189
+            ],
+            "columns": 5,
+            "frameCount": 40
+          }
+        }
+      }
+    },
+    "canto1:tidewarden_quiet_heart": {
+      "label": "Dằn Tim",
+      "boss": "canto1:tidewarden",
+      "phase": 3,
+      "frames": 38,
+      "contacts": [
+        16
+      ],
+      "sourceRanks": [],
+      "layers": {
+        "main": {
+          "front": {
+            "file": "tidewarden/10-front.png",
+            "cell": [
+              98,
+              87
+            ],
+            "origin": [
+              474,
+              125
+            ],
+            "columns": 5,
+            "frameCount": 38
+          },
+          "body": {
+            "cell": [
+              189,
+              182
+            ],
+            "origin": [
+              414,
+              80
+            ],
+            "columns": 5,
+            "frameCount": 38,
+            "file": "tidewarden/10-body.png"
+          }
+        }
+      }
+    },
+    "canto1:close_shutter": {
+      "label": "Đóng chớp Quan Nguyệt"
+    },
+    "canto1:open_sluice": {
+      "label": "Mở cống Hồ Triều"
+    },
+    "canto1:burn_root_bed": {
+      "label": "Đốt bệ rễ · 1 dầu"
+    }
+  }
+}

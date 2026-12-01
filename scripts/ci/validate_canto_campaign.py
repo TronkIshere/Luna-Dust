@@ -34,6 +34,7 @@ def main():
     env = {key: value for key, value in os.environ.items()
            if key not in {'GODOT', 'JAVA_HOME', 'JDK_HOME', 'JDK_JAVA_OPTIONS'}}
     env.update(PATH=str(package), LUNADUST_TEST_SEED=str(args.seed), LUNADUST_TEST_TRACE=str(trace))
+    env['JDK_JAVA_OPTIONS'] = '-Dlunadust.review.cantoLayout=4'
     env.update({key: str(output) for key in ('TEMP', 'TMP', 'TMPDIR')})
     if not WINDOWS:
         env.update({f'XDG_{kind}_HOME': str(output / kind.lower()) for kind in ('DATA', 'CACHE', 'CONFIG')})

@@ -383,9 +383,14 @@ func _coop_flow() -> void:
 	if host and not _press("ui.shared.embark_together"):
 		_pair_fail("Co-op embark button was unavailable")
 		return
-	if not await _wait(func() -> bool: return _view().get("room_id") == "room-0", "enter the shared expedition"):
+	var ossuary := _canto_route == "canto1:root_mother" and not _production
+	var entry := "a1" if ossuary else "room-0"
+	if not await _wait(func() -> bool: return _view().get("room_id") == entry, "enter the shared expedition"):
 		return
 	_coop_trace("embarked")
+	if ossuary:
+		await _coop_ossuary_entry(host)
+		return
 	if not _canto_route.is_empty():
 		await _coop_v4(host)
 		return
@@ -431,6 +436,45 @@ func _coop_flow() -> void:
 	await get_tree().create_timer(1.0).timeout
 	print("SANCTUARY COOP PASS ", _role)
 	CantoAudio.for_tree(get_tree()).request_quit()
+
+
+func _coop_ossuary_entry(host: bool) -> void:
+	_hud = _controller.get_node("UI/ExplorationHud") as ExplorationHud
+	_room = _controller.get_node("ExplorationRoom") as ExplorationRoom
+	for beat in range(4):
+		var token := "ossuary_operation_a1_1_%d" % maxi(0, beat - 1)
+		if not await _wait(func() -> bool:
+			var station: Dictionary = _view().get("expedition", {}).get("ossuary_station", {})
+			return station.get("input") == token and bool(station.get("started")) == (beat > 0)
+		, "sync the shared rope station"):
+			return
+		if not await _barrier("ossuary-beat-%d" % beat):
+			return
+		if host == (beat % 2 == 0):
+			_room.player.position = _room._station_marker.position
+			_room._update_station_proximity()
+			var ready: Button = _hud._buttons["interact"]
+			if not await _wait(func() -> bool: return not ready.disabled, "wait for the rope action to open"):
+				return
+			if _hud.request_action("interact") != OK:
+				_pair_fail("The shared rope action could not be sent")
+				return
+		if not await _wait(func() -> bool:
+			var station: Dictionary = _view().get("expedition", {}).get("ossuary_station", {})
+			return station.get("started", false) if beat == 0 else station.get("input") != token
+		, "observe the partner's rope action"):
+			return
+	if not await _barrier("ossuary-rope-complete"):
+		return
+	var station: Dictionary = _view().get("expedition", {}).get("ossuary_station", {})
+	if station.get("step") != 2 or station.get("started", true):
+		_pair_fail("The shared rope operation did not advance both clients")
+		return
+	_coop_trace("shared-rope")
+	if not await _barrier("ossuary-rope-observed"):
+		return
+	print("SANCTUARY COOP PASS ", _role)
+	get_tree().quit()
 
 
 func _coop_v4(host: bool) -> void:
