@@ -1,0 +1,44 @@
+{
+  "buyer_ld": "1",
+  "buyer_wallet_ld_minor": 3000000,
+  "cluster": "devnet",
+  "deposit": {
+    "amount_minor": 4000000,
+    "direction": "deposit",
+    "id": "78492fef-89d6-493e-9fae-86bb7e570649",
+    "signature": "2dprsCSDHkAdsvnPYwgNJ9s5bJVPJ9XP8pfDLFvtk1Yr9HxwY8DjJTogKcmYzmuUtJgJqUwT884J7qffht9sJ9e4",
+    "state": "credited",
+    "wallet": "4QApkbymGjgHnJvLpkSh2YGDoU39EqZ3ifhw2MVE28mK"
+  },
+  "mint": "E2dtdnwXEJvxYyzWM3ZFSDM8HtX2D2E5Hx3Q5rTjQ7Q8",
+  "purchase": {
+    "burn_minor": 50000,
+    "buyable": true,
+    "expires_at": 1796179599,
+    "fee_minor": 50000,
+    "id": 1,
+    "item": "canto1:mineral_quartz",
+    "mine": false,
+    "net_minor": 1900000,
+    "posted_at": 1796093199,
+    "price_minor": 2000000,
+    "quantity": 4,
+    "status": "sold"
+  },
+  "reserve": {
+    "balanced": true,
+    "liability_minor": "2950000",
+    "reserve_minor": 3000000,
+    "surplus_minor": "50000"
+  },
+  "seller_ld": "1.9",
+  "seller_wallet_links": 0,
+  "withdrawal": {
+    "amount_minor": 1000000,
+    "direction": "withdraw",
+    "id": "31aafd81-febe-46cc-b832-03cf63d3f8b8",
+    "signature": "8WDt1Ro1n8ovekXCjqTeHeer7ZFtyytfZ8QFtJC2mef1jhMznqrBiAKLFFF191aAcX3ywfvZ4q3YArraGogfs3s",
+    "state": "paid",
+    "wallet": "4QApkbymGjgHnJvLpkSh2YGDoU39EqZ3ifhw2MVE28mK"
+  }
+}

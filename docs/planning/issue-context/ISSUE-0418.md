@@ -133,18 +133,18 @@ Synchronised from the GitHub issue:
 - **Started:** 2026-12-01
 - **Branch:** `codex/p12-market-devnet` based on #417.
 - **PR:** [#419](https://github.com/TronkIshere/Luna-Dust/pull/419)
-- **Last verified commit:** `ad32248`
+- **Last verified commit:** `f7076ac`
 - **Merged commit:** —
-- **Work completed:** Added the invited-wallet pilot, one-time finalized deposits, held withdrawals, durable broadcast, refunds and a reserve report covering all LD balances used in the market.
-- **Files changed:** The market bridge, Solana adapter, outbox, Forge journal, configuration, migration V30 and test evidence.
-- **Tests run and results:** Thirty-four targeted tests passed with PostgreSQL and a simulated chain. The real Solana adapter passed a loopback JSON-RPC proof validation test. The unrelated P9 weapon custody test fails at the same step on both this branch and its unmodified #417 base.
-- **AC status:** Local mixed-wallet sale, replay rejection, lost acknowledgement, confirmed withdrawal, failure refund and reserve shortfall checked. Funded devnet acceptance remains pending.
-- **Final interfaces and contracts:** `/sanctuary/market/v1/bridge` and `/admin/market/v1/bridge/reserve`.
-- **Known limitations / remaining work:** The test pilot exposes API operations. A browser signing screen, finalized devnet signatures and live measurements remain pending.
-- **Blockers:** A separately configured devnet test mint, funded authority and test wallet are needed to run the live test.
+- **Work completed:** Added the invited-wallet pilot, wallet signing page, one-time finalized deposits, held withdrawals, durable broadcast, refunds and reserve reconciliation. The isolated market pilot starts with the P9 weapon bridge disabled.
+- **Files changed:** The market bridge, wallet page and script, Solana adapter, P9 bridge condition, automated tests and devnet evidence.
+- **Tests run and results:** From `server/`, `mvnw.cmd -q -pl service -am -Dtest=MarketDustBridgeApiTest,SolanaFailureTest,MaterialMarketApiTest,MarketDustDevnetTest -Dsurefire.failIfNoSpecifiedTests=false test` has 13 local passes and one opt-in test skipped by default. The funded run of `MarketDustDevnetTest` passed separately with `LUNA_MARKET_LIVE_DEVNET=true`. The prior local baseline reproduced the P9 equipment test failure on unmodified #417.
+- **AC status:** Local mixed-wallet sale, replay rejection, invalid signature, lost acknowledgement, failure refund and reserve shortfall checked. The funded devnet test deposited 4 LD, bought four Quartz from a wallet-free seller and withdrew 1 LD. Both token transfers are finalized. [Run and receipts](../phases/evidence/P12_3C_MARKET_LD_PILOT.md)
+- **Final interfaces and contracts:** `/wallet/market.html`, `/sanctuary/market/v1/bridge`, and `/admin/market/v1/bridge/reserve`. The bridge returns an unsigned legacy transaction for an existing quote and accepts the wallet-signed bytes for that same quote.
+- **Known limitations / remaining work:** The page opened in a browser and the funded round trip used a test signer through the page's API. Signing from an installed wallet extension and PR review remain open.
+- **Blockers:** None for the isolated devnet pilot.
 - **Decisions made during execution:** Bridge defaults off, uses a dedicated six-decimal test mint and limits individual transfers to 0.01–100 LD with one pending withdrawal per account.
 - **Downstream implications:** Keep this configuration separate from P9. Record the test signatures and reserve observations before expanding access.
-- **Next exact action:** Review the stack and run the [isolated pilot procedure](../phases/evidence/P12_3C_MARKET_LD_PILOT.md) on a funded devnet environment.
+- **Next exact action:** Review the stack and verify the Wallet Standard popup using an installed Solana devnet wallet.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; no prerequisite contexts; the documents in §C
 
 ### Upstream change notices
@@ -156,3 +156,4 @@ Synchronised from the GitHub issue:
 | Date | Session summary |
 |---|---|
 | 2026-12-01 | Completed local wallet-free market and optional LD bridge integration checks. |
+| 2026-12-01 | Added the wallet signing page and recorded a funded devnet deposit, game sale and withdrawal. |
