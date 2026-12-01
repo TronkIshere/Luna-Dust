@@ -55,7 +55,7 @@ func _run() -> void:
 	assert(not is_instance_valid(town._forge), "The far end of town is outside forge range.")
 	town._me.position = SharedSanctuary.FORGE_APPROACH
 	assert(town._at_forge(), "Approaching the outdoor blacksmith enables the forge.")
-	assert(town._smithy_step(Vector2(265, 108), Vector2(0, -4)) == Vector2(265, 108),
+	assert(town._town_step(Vector2(265, 108), Vector2(0, -4)) == Vector2(265, 108),
 		"The forge's footprint blocks walking through it.")
 	town._show_forge()
 	await process_frame

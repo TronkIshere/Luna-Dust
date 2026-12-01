@@ -16,7 +16,9 @@ const FORGE_AT := Vector2(265, 105)
 const SMITH_AT := Vector2(341, 105)
 const FORGE_APPROACH := Vector2(305, 111)
 const FORGE_RANGE := 48.0
-const SMITHY_FOOTPRINTS := [Rect2(209, 79, 112, 28), Rect2(331, 97, 20, 12)]
+const MARKET_APPROACH := Vector2(146, 115)
+const MARKET_RANGE := 42.0
+const TOWN_FOOTPRINTS := [Rect2(209, 79, 112, 28), Rect2(331, 97, 20, 12), Rect2(105, 85, 84, 20)]
 
 var remote: RemoteSession
 var cooperative := false
@@ -49,6 +51,8 @@ var _bounties: SanctuaryBounties
 var _guild_hall: CanvasLayer
 var _forge: SanctuaryForge
 var _forge_prompt: Button
+var _market: SanctuaryMarket
+var _market_prompt: Button
 var quest_preparation: Dictionary = {}
 
 
@@ -113,6 +117,8 @@ func close() -> void:
 		_bounties.hide()
 	if is_instance_valid(_forge):
 		_forge.hide()
+	if is_instance_valid(_market):
+		_market.hide()
 	await remote.call_api(HTTPClient.METHOD_POST, "/sanctuary/leave")
 
 
@@ -162,6 +168,8 @@ func present(view: Dictionary) -> Error:
 			_bounties.hide()
 		if is_instance_valid(_forge):
 			_forge.hide()
+		if is_instance_valid(_market):
+			_market.hide()
 		notice.text = "ui.shared.party_embarked"
 		party_embarked.emit()
 	return OK
@@ -185,15 +193,19 @@ func _process(delta: float) -> void:
 	if not opened or remote == null:
 		if is_instance_valid(_forge_prompt):
 			_forge_prompt.hide()
+		if is_instance_valid(_market_prompt):
+			_market_prompt.hide()
 		return
 	if is_visible_in_tree() and not _overlay_visible():
 		var direction := Input.get_vector("walk_left", "walk_right", "walk_up", "walk_down")
 		var speed := ExplorationRoom.RUN_SPEED if Input.is_action_pressed("walk_run") else ExplorationRoom.WALK_SPEED
 		var previous := _me.position
-		_me.position = _smithy_step(previous, direction * speed * delta)
+		_me.position = _town_step(previous, direction * speed * delta)
 		_animate(_me, (_me.position - previous).normalized())
 	if is_instance_valid(_forge_prompt):
 		_forge_prompt.visible = _at_forge()
+	if is_instance_valid(_market_prompt):
+		_market_prompt.visible = _at_market()
 	_since_tick += delta
 	if _since_tick >= TICK_SECONDS and not _in_flight:
 		_since_tick = 0.0
@@ -371,13 +383,13 @@ func _close_guild_hall() -> void:
 func _overlay_visible() -> bool:
 	return (is_instance_valid(_trade) and _trade.visible) or (is_instance_valid(_recovery) and _recovery.visible) \
 		or (is_instance_valid(_bounties) and _bounties.visible) or is_instance_valid(_guild_hall) \
-		or (is_instance_valid(_forge) and _forge.visible)
+		or (is_instance_valid(_forge) and _forge.visible) or (is_instance_valid(_market) and _market.visible)
 
 
-func _smithy_step(at: Vector2, motion: Vector2) -> Vector2:
+func _town_step(at: Vector2, motion: Vector2) -> Vector2:
 	for axis: Vector2 in [Vector2(motion.x, 0), Vector2(0, motion.y)]:
 		var next := (at + axis).clamp(Vector2.ZERO, _area)
-		for obstacle: Rect2 in SMITHY_FOOTPRINTS:
+		for obstacle: Rect2 in TOWN_FOOTPRINTS:
 			if obstacle.has_point(next) and not obstacle.has_point(at):
 				next = at
 		at = next
@@ -385,14 +397,27 @@ func _smithy_step(at: Vector2, motion: Vector2) -> Vector2:
 
 
 func _at_forge() -> bool:
-	return opened and remote != null and is_instance_valid(_forge_prompt) and is_visible_in_tree() \
-		and not _overlay_visible() and _me.position.distance_to(FORGE_APPROACH) <= FORGE_RANGE
+	return _can_interact(_forge_prompt, FORGE_APPROACH, FORGE_RANGE)
+
+
+func _at_market() -> bool:
+	return _can_interact(_market_prompt, MARKET_APPROACH, MARKET_RANGE)
+
+
+func _can_interact(prompt: Button, approach: Vector2, reach: float) -> bool:
+	return opened and remote != null and is_instance_valid(prompt) and is_visible_in_tree() \
+		and not _overlay_visible() and _me.position.distance_to(approach) <= reach
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.physical_keycode == KEY_E and event.pressed and not event.echo and _at_forge():
+	if not event is InputEventKey or event.physical_keycode != KEY_E or not event.pressed or event.echo:
+		return
+	if _at_forge():
 		get_viewport().set_input_as_handled()
 		_show_forge()
+	elif _at_market():
+		get_viewport().set_input_as_handled()
+		_show_market()
 
 
 func _show_forge() -> void:
@@ -406,6 +431,19 @@ func _show_forge() -> void:
 		overlay.add_child(_forge)
 	_forge_prompt.hide()
 	_forge.open_forge(remote)
+
+
+func _show_market() -> void:
+	if not _at_market():
+		return
+	if not is_instance_valid(_market):
+		var overlay := CanvasLayer.new()
+		overlay.layer = 40
+		add_child(overlay)
+		_market = SanctuaryMarket.new()
+		overlay.add_child(_market)
+	_market_prompt.hide()
+	_market.open_market(remote)
 
 
 func _build_area(size: Vector2) -> void:
@@ -438,6 +476,7 @@ func _build_area(size: Vector2) -> void:
 	_forge_prompt.z_index = 2
 	_forge_prompt.hide()
 	_world.add_child(_forge_prompt)
+	_build_market_stall()
 	if _me.sprite_frames == null:
 		_me.free()
 		_me = _avatar(str(snapshot.get("you", "0")), false)
@@ -447,12 +486,39 @@ func _build_area(size: Vector2) -> void:
 
 
 func _smithy_prop(id: String, at: Vector2) -> void:
-	var sprite := Sprite2D.new()
-	sprite.texture = UiArt.texture("smithy", id)
-	if sprite.texture == null:
-		sprite.free()
+	_ground_prop(UiArt.texture("smithy", id), at)
+
+
+func _build_market_stall() -> void:
+	var cloth_counter := AtlasTexture.new()
+	cloth_counter.atlas = preload("res://assets/art/environment/props/counter.png")
+	cloth_counter.region = Rect2(98, 0, 98, 34)
+	_ground_prop(cloth_counter, Vector2(146, 105))
+	var merchant := AtlasTexture.new()
+	merchant.atlas = preload("res://assets/art/characters/canto_npcs/dust_merchant.png")
+	merchant.region = Rect2(0, 0, 64, 96)
+	_ground_prop(merchant, Vector2(145, 87), 0.5)
+	_ground_prop(preload("res://assets/art/environment/canto_modules/props/crate.png"), Vector2(105, 102))
+	_ground_prop(preload("res://assets/art/environment/canto_modules/props/sack.png"), Vector2(187, 102))
+	var nameplate := Label.new()
+	nameplate.text = "ui.market.title"
+	nameplate.position = Vector2(92, 29)
+	nameplate.z_index = 2
+	_world.add_child(nameplate)
+	_market_prompt = _button("ui.market.interact", _show_market)
+	_market_prompt.position = MARKET_APPROACH + Vector2(-45, 38)
+	_market_prompt.z_index = 2
+	_market_prompt.hide()
+	_world.add_child(_market_prompt)
+
+
+func _ground_prop(texture: Texture2D, at: Vector2, density := 1.0) -> void:
+	if texture == null:
 		return
-	sprite.offset.y = -sprite.texture.get_height() * 0.5
+	var sprite := Sprite2D.new()
+	sprite.texture = texture
+	sprite.offset.y = -texture.get_height() * 0.5
+	sprite.scale = Vector2.ONE * density
 	sprite.position = at
 	sprite.z_index = 1
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
