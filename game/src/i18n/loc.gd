@@ -11,6 +11,11 @@ const DEFAULT := "en"
 const TITLE := "Luna Dust"
 const FORMAT := "luna-strings-v1"
 const TABLES_DIR := "res://i18n"
+const CLASS_NAMES := {
+	"knight": "Knight", "knight_heavy": "Heavy Knight", "rogue": "Rogue",
+	"barber": "Barber-Surgeon", "barber_surgeon": "Barber-Surgeon",
+	"dustreader": "Dustreader", "priestess": "Priestess", "awakened": "Awakened",
+}
 const SETTINGS_PATH := "user://settings.cfg"   # the default of GameSettings.file_path(), which tests redirect
 
 var _translations: Dictionary = {}  # locale -> Translation
@@ -79,7 +84,19 @@ static func saved_language() -> String:
 
 ## A content ID shown to the player: its core-pack name (`core:<id>`), a numbered ID as name + number
 ## ("knight_2" -> "Knight 2"), or, for an ID no table names yet, the ID made readable.
+static func class_title(id: String) -> String:
+	var colon := id.find(":")
+	var local := id.substr(colon + 1) if colon > 0 and id.left(colon).is_valid_int() else id
+	local = local.trim_prefix("core:").trim_prefix("canto1:")
+	var suffix := local.get_slice("_", local.get_slice_count("_") - 1)
+	var role := local.trim_suffix("_" + suffix) if suffix.is_valid_int() or suffix in ["r1", "r2"] else local
+	return CLASS_NAMES.get(role, "")
+
+
 static func display(id: String) -> String:
+	var class_name_text := class_title(id)
+	if not class_name_text.is_empty():
+		return class_name_text
 	var key := id.trim_prefix("core:")
 	var named := _content_name(key)
 	if not named.is_empty():

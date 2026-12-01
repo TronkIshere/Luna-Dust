@@ -3,10 +3,13 @@ extends Node2D
 ## Applies the projected room after a session response. Walking is local presentation.
 
 signal move_requested(command: Dictionary)
+signal station_proximity_changed(near: bool)
+signal mineral_in_reach_changed(deposit: Dictionary)
 ## The party struck the foe first ("party") or the foe caught the party ("enemy").
 signal encounter_requested(initiative: String)
 
 const TILE := 16
+const MINERAL_WORLD_SCALE := 0.625
 const WALK_SPEED := 76.0
 const FOE_SPEED := 64.0
 const STRIKE_REACH := 28.0
@@ -14,6 +17,14 @@ const CAUGHT_REACH := 13.0
 const RUN_SPEED := 123.0
 const LANTERN_DIAMETER := 192.0
 const LAYOUT_PATH := "res://assets/maps/slice_rooms.json"
+const OSSUARY_LAYOUT_PATH := "res://assets/maps/ossuary_well.json"
+const OSSUARY_PREFIX := "canto1:ossuary."
+const MOONWATCH_LAYOUT_PATH := "res://assets/maps/moonwatch_temple.json"
+const MOONWATCH_PREFIX := "canto1:moonwatch."
+const RIPTIDE_LAYOUT_PATH := "res://assets/maps/riptide_caverns.json"
+const RIPTIDE_PREFIX := "canto1:riptide."
+const WARDEN_LAYOUT_PATH := "res://assets/maps/tidewarden_grotto.json"
+const WARDEN_PREFIX := "canto1:warden_grotto."
 const SEEDED := preload("res://src/exploration/canto_dungeon_room.gd")
 const TERRAIN := preload("res://src/exploration/canto_terrain.gd")
 const PROJECTION := preload("res://src/exploration/exploration_projection.gd")
@@ -51,6 +62,31 @@ const LIGHT_PROFILES := {
 @onready var fog: ColorRect = $Fog
 
 var _layouts: Dictionary = {}
+var _station_marker := Polygon2D.new()
+var _current_layer := Node2D.new()
+var _evidence := Sprite2D.new()
+var _evidence_rope := Line2D.new()
+var _current_cells: Array = []
+var _mechanism := ""
+const STATION_ACCENTS := {
+	"water": Color("#65a4a7"), "rope": Color("#ad9271"), "counterweight": Color("#c0985d"),
+	"lamp": Color("#bdaf82"), "baffle": Color("#bba8c9"), "echo": Color("#a68dc3"),
+	"bell": Color("#d3b477"), "roots": Color("#8d9f67"), "sluice": Color("#88a39c"),
+	"cocoon": Color("#a18aad"),
+}
+var _current_safe := Vector2.ZERO
+var _station_input := ""
+var _current_until := 0
+var _current_started := false
+var _leader_marker := Polygon2D.new()
+var _ossuary_props := Node2D.new()
+var _prop_blocks: Array[Rect2] = []
+var _prop_feature := ""
+var _station_near := false
+var _mineral_markers := Node2D.new()
+var _mineral_nodes: Array = []
+var _mineral_sites: Dictionary = {}
+var _mineral_in_reach: Dictionary = {}
 var _rows: Array = []
 var _doors: Dictionary = {}
 var _available: Array = []
@@ -100,6 +136,46 @@ func _ready() -> void:
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(LAYOUT_PATH))
 	if parsed is Dictionary:
 		_layouts = parsed
+	for path: String in [OSSUARY_LAYOUT_PATH, MOONWATCH_LAYOUT_PATH, RIPTIDE_LAYOUT_PATH, WARDEN_LAYOUT_PATH]:
+		var authored: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+		if authored is Dictionary:
+			_layouts.merge(authored)
+	_station_marker.polygon = PackedVector2Array([Vector2(0, -5), Vector2(8, 0), Vector2(0, 5), Vector2(-8, 0)])
+	_station_marker.color = Color("#efc483")
+	_station_marker.z_index = 1
+	_station_marker.hide()
+	add_child(_station_marker)
+	_mineral_markers.z_index = 1
+	add_child(_mineral_markers)
+	add_child(_current_layer)
+	move_child(_current_layer, player.get_index())
+	_evidence.texture = PlaceholderArt.prop_texture("strongbox", "intact")
+	_evidence.scale = Vector2(0.55, 0.55)
+	_evidence.offset.y = -9.0
+	_evidence.hide()
+	add_child(_evidence)
+	_evidence_rope.width = 1.0
+	_evidence_rope.default_color = Color("#b29a6b")
+	_evidence_rope.hide()
+	add_child(_evidence_rope)
+	move_child(_evidence_rope, player.get_index())
+	_ossuary_props.name = "OssuaryProps"
+	add_child(_ossuary_props)
+	move_child(_ossuary_props, player.get_index())
+	var ink := CanvasItemMaterial.new()
+	ink.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	_leader_marker.polygon = PackedVector2Array([Vector2(-5, -5), Vector2(5, -5), Vector2(0, 1)])
+	_leader_marker.color = Color("#060707")
+	_leader_marker.material = ink
+	_leader_marker.z_index = 2
+	_leader_marker.hide()
+	player.add_child(_leader_marker)
+	var gold := Polygon2D.new()
+	gold.polygon = PackedVector2Array([Vector2(-3, -4), Vector2(3, -4), Vector2(0, 0)])
+	gold.color = Color("#d9a441")
+	gold.use_parent_material = true
+	_leader_marker.add_child(gold)
+	sprite.frame_changed.connect(_place_leader_marker)
 	_legacy_tiles = _build_tiles()
 	tiles.tile_set = _legacy_tiles
 	_hall_art = RUINS_HALL_MAP.instantiate()
@@ -139,6 +215,12 @@ func present(view: Dictionary) -> Error:
 	_pending = false
 	_clear_tidal_pool()
 	_show_room_art(room_id, view["exits"], false)
+	_leader_marker.hide()
+	_station_marker.hide()
+	_present_current({}, {}, true)
+	_evidence.hide()
+	_evidence_rope.hide()
+	_dress_ossuary({}, "")
 	if _room_id == room_id and _light_band.is_empty():
 		return OK
 	_light_band = ""
@@ -166,6 +248,7 @@ func is_ruins_hall() -> bool:
 
 func _present_expedition(room_id: String, exits: Array, data: Dictionary) -> Error:
 	var seeded: bool = data.has("room_seed")
+	var generated: bool = data.has("room_plan")
 	var seed := int(data.get("room_seed", 0))
 	var entered: bool = _room_id != room_id or _light_band.is_empty() or _template != data["room_template"] \
 		or seeded != (not _seeded_spec.is_empty()) or seed != _room_seed
@@ -178,13 +261,13 @@ func _present_expedition(room_id: String, exits: Array, data: Dictionary) -> Err
 		room = _seeded_spec
 	else:
 		_seeded_spec = {}
-		room = _projected_layout(data["room_template"], exits)
+		room = data["room_plan"] if generated else _projected_layout(data["room_template"], exits)
 	if room.is_empty():
 		return ERR_DOES_NOT_EXIST
 	_room_seed = seed
 	set_map_character(data["party"][0]["id"])
 	var art_changed := _show_room_art(data["room_template"], exits)
-	if entered or _doors != room["doors"] or art_changed:
+	if entered or _doors != room["doors"] or art_changed or generated and _rows != room["rows"]:
 		_clear_tidal_pool()
 		_rows = room["rows"]
 		_doors = room["doors"]
@@ -194,9 +277,10 @@ func _present_expedition(room_id: String, exits: Array, data: Dictionary) -> Err
 			_update_occluders()
 		else:
 			_repaint()
-		if not seeded and data["room_template"] == "tidecaves_pool":
+		var flooded: bool = data["room_template"] == "canto1:ossuary.h1_flood"
+		if not seeded and not generated and (data["room_template"] == "tidecaves_pool" or flooded):
 			_tidal_pool = TERRAIN.new()
-			if _tidal_pool.build_tidal_pool(_rows, _doors, TILE):
+			if _tidal_pool.build_tidal_pool(_rows, _doors, TILE, "ruins" if flooded else ""):
 				_tidal_pool.name = "TidalPoolTerrain"
 				_tidal_pool.z_index = -1
 				add_child(_tidal_pool)
@@ -209,6 +293,11 @@ func _present_expedition(room_id: String, exits: Array, data: Dictionary) -> Err
 		_fog_material.set_shader_parameter("chamber_size", fog.size)
 	if seeded:
 		tiles.hide()
+	var ossuary := _authored_dungeon(data["room_template"])
+	if entered or _prop_feature != data["feature"]:
+		_dress_ossuary(room if ossuary else {}, data["feature"])
+	_leader_marker.visible = ossuary or data.has("chart_mode")
+	_place_leader_marker()
 	if entered:
 		_last_door = ""
 		player.position = _entry_position(room)
@@ -221,8 +310,32 @@ func _present_expedition(room_id: String, exits: Array, data: Dictionary) -> Err
 			cue.enabled = SceneLighting.enabled
 			cue.energy = 0.13 if data["feature"] == "none" else 0.48
 	_fissure.set("settled", data["room_template"] == "boss_tidewarden_grotto" and data["feature"] == "none")
+	var station: Dictionary = data.get("ossuary_station", {})
+	_station_marker.visible = not station.is_empty()
+	if _station_marker.visible:
+		var index := int(station["step"]) - 1
+		var sites: Array = room.get("stations", [])
+		if index >= sites.size():
+			return ERR_INVALID_DATA
+		var target := station_target(station)
+		if target != "stations":
+			sites = room.get(target, [])
+			if index >= sites.size():
+				return ERR_INVALID_DATA
+		_station_marker.position = _tile_center(sites[index])
+		_station_marker.color = STATION_ACCENTS.get(station.get("mechanism", "water"), Color("#8fc7c4")) \
+			if target != "stations" else Color("#efc483")
+	_present_current(room, station, entered)
+	var carry: bool = data.get("ossuary_evidence", false)
+	if carry and (entered or not _evidence.visible):
+		_evidence.position = player.position
+	_evidence.visible = carry
+	_evidence_rope.visible = carry
+	_follow_evidence(0.0)
+	_present_minerals(room, data.get("mineral_deposits", []), entered or art_changed)
+	_update_station_proximity()
 	if entered or not _foe.visible or art_changed:
-		var spawn := _spawn_position(room)
+		var spawn := _tile_center(room["foe"]) if room.has("foe") else _spawn_position(room)
 		var toward_wall := spawn + Vector2(64, 0)
 		_foe.position = toward_wall if not _geometry.is_empty() and _can_walk(toward_wall) else spawn
 		_foe_alert = false
@@ -262,6 +375,124 @@ func _entry_position(room: Dictionary) -> Vector2:
 		return _spawn_position(room)
 	var inside := _door_position(entry) + Vector2(INWARD[entry]) * TILE
 	return inside if _can_walk(inside) else _spawn_position(room)
+
+
+func _dress_ossuary(room: Dictionary, feature: String) -> void:
+	_prop_feature = feature
+	_prop_blocks.clear()
+	for child: Node in _ossuary_props.get_children():
+		_ossuary_props.remove_child(child)
+		child.queue_free()
+	for entry: Array in room.get("props", []):
+		var asset: String = entry[0]
+		var kind: String = entry[3]
+		var texture: Texture2D
+		if kind == "decal":
+			texture = PlaceholderArt.overlay_texture(asset, 0)
+		else:
+			texture = PlaceholderArt.prop_texture(asset, "damaged" if kind == "loot" and feature == "none" else "intact")
+		if texture == null:
+			continue
+		var prop := Sprite2D.new()
+		prop.name = asset
+		prop.texture = texture
+		prop.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		prop.position = _tile_center([entry[1], entry[2]]) + Vector2(0, 4)
+		prop.scale = Vector2.ONE * minf(1.0, (25.0 if kind == "block" else 19.0) / texture.get_width())
+		prop.offset.y = -texture.get_height() * 0.5 if kind != "decal" else 0.0
+		prop.set_meta("ground", kind == "decal")
+		_ossuary_props.add_child(prop, true)
+		if kind == "block":
+			_prop_blocks.append(Rect2(prop.position - Vector2(4, 5), Vector2(8, 6)))
+			SceneLighting.prop_shadow(prop)
+		elif kind == "decal":
+			prop.modulate.a = 0.68
+
+
+static func station_target(station: Dictionary) -> String:
+	if not station.has("input") or not station["started"]:
+		return "stations"
+	var beat := int(station["beats"])
+	if station.get("mechanism") in ["echo", "bell"]:
+		var pattern := ["relays", "resonators", "stations"] if station["mechanism"] == "echo" \
+			else ["resonators", "relays", "stations"]
+		return pattern[beat % 3]
+	return "relays" if beat % 2 == 0 else "stations"
+
+
+func _present_current(room: Dictionary, station: Dictionary, entered: bool) -> void:
+	var input_id: String = station.get("input", "")
+	var changed: bool = entered or input_id != _station_input or _current_started != station.get("started", false)
+	_station_input = input_id
+	_current_started = not input_id.is_empty() and station["started"]
+	_current_until = Time.get_ticks_msec() + int(station.get("remaining_ms", 0))
+	var cells: Array = room.get("current", []) if not input_id.is_empty() else []
+	var mechanism: String = station.get("mechanism", "water")
+	if cells != _current_cells or mechanism != _mechanism:
+		_mechanism = mechanism
+		for child: Node in _current_layer.get_children():
+			_current_layer.remove_child(child)
+			child.queue_free()
+		for cell: Array in cells:
+			var flow := Polygon2D.new()
+			flow.position = _tile_center(cell)
+			if mechanism in ["echo", "bell", "baffle"]:
+				flow.polygon = PackedVector2Array([Vector2(-8, 0), Vector2(0, -6), Vector2(8, 0), Vector2(0, 6)])
+			elif mechanism in ["roots", "cocoon"]:
+				flow.polygon = PackedVector2Array([Vector2(-8, 5), Vector2(-4, -6), Vector2(1, 2), Vector2(6, -5), Vector2(7, 5)])
+			else:
+				flow.polygon = PackedVector2Array([Vector2(-8, -7), Vector2(8, -7), Vector2(8, 7), Vector2(-8, 7)])
+			flow.color = STATION_ACCENTS[mechanism]
+			_current_layer.add_child(flow)
+			var ripple := Line2D.new()
+			ripple.points = PackedVector2Array([Vector2(-5, -2), Vector2(0, -2), Vector2(2, -3), Vector2(6, -3)])
+			ripple.width = 1.0
+			ripple.default_color = Color("#8fc7c4")
+			flow.add_child(ripple)
+		_current_cells = cells
+	if changed and not _on_current(player.position):
+		_current_safe = player.position
+	elif entered:
+		_current_safe = _tile_center(room["spawn"])
+	_current_layer.modulate.a = 0.38 if _current_started else 0.18
+
+
+func _step_current() -> void:
+	if _current_cells.is_empty():
+		return
+	var high := _current_started and Time.get_ticks_msec() < _current_until
+	_current_layer.modulate.a = (0.49 + sin(Time.get_ticks_msec() * 0.012) * 0.07) if high else 0.18
+	if high and _mechanism != "roots" and _on_current(player.position):
+		player.position = _current_safe
+		if _evidence.visible:
+			_evidence.position = _current_safe
+
+
+func _on_current(at: Vector2) -> bool:
+	var cell := Vector2i((at / float(TILE)).floor())
+	for wet: Array in _current_cells:
+		if Vector2i(int(wet[0]), int(wet[1])) == cell:
+			return true
+	return false
+
+
+func _follow_evidence(delta: float) -> void:
+	if not _evidence.visible:
+		return
+	if _evidence.position.distance_to(player.position) > 12.0:
+		_evidence.position = _evidence.position.move_toward(player.position, 95.0 * delta)
+	_evidence_rope.points = PackedVector2Array([player.position + Vector2(0, -5), _evidence.position + Vector2(0, -5)])
+	_evidence.z_index = 1 if _evidence.position.y > player.position.y else 0
+
+
+func _place_leader_marker() -> void:
+	if not _leader_marker.visible or sprite.sprite_frames == null:
+		return
+	var frame := sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame)
+	if frame == null:
+		return
+	var top := float(CharacterArt.silhouette(frame).position.y) - frame.get_height() * 0.5
+	_leader_marker.position.y = roundf((sprite.offset.y + top) * sprite.scale.y) - 3.0
 
 
 func _build_seeded_room(room: Dictionary, template: String) -> void:
@@ -363,6 +594,10 @@ func combat_stage_id(fighters: Array) -> String:
 	var template := _template if not _template.is_empty() else _room_id
 	if _painted_id == "prologue_ruin":
 		template = _painted_id
+	if template.begins_with(RIPTIDE_PREFIX):
+		template = "tidecaves_pool" if template.trim_prefix(RIPTIDE_PREFIX) in ["l2", "g2", "b1"] else "tidecaves_tunnel"
+	elif template.begins_with(WARDEN_PREFIX):
+		template = "tidecaves_grotto"
 	if SEEDED.supports(template):
 		match template.trim_prefix("canto1:"):
 			"tide_mouth", "tide_channel", "tide_escape":
@@ -380,7 +615,28 @@ func combat_stage_id(fighters: Array) -> String:
 	return RuinsArt.combat_id(template, fighters)
 
 
+static func _authored_dungeon(template: String) -> bool:
+	return template.begins_with(OSSUARY_PREFIX) or template.begins_with(MOONWATCH_PREFIX) \
+		or _authored_tide_dungeon(template)
+
+
+static func _authored_tide_dungeon(template: String) -> bool:
+	return template.begins_with(RIPTIDE_PREFIX) or template.begins_with(WARDEN_PREFIX)
+
+
 func _projected_layout(template: String, exits: Array) -> Dictionary:
+	if _authored_dungeon(template):
+		var plan: Dictionary = _layouts.get(template, {})
+		if plan.is_empty():
+			return {}
+		var room := plan.duplicate()
+		var active_doors := {}
+		for direction: String in exits:
+			if not plan["doors"].has(direction):
+				return {}
+			active_doors[direction] = plan["doors"][direction]
+		room["doors"] = active_doors
+		return room
 	var fallback := "crypt" if template in ["vault", "ossuary", "sealed_crypt", "locked_warden", "behind_the_wall", "forgotten_niche"] else "hall"
 	var source: Dictionary = _layouts.get(template, _layouts.get(fallback, {}))
 	if source.is_empty():
@@ -413,6 +669,14 @@ func reset_room() -> void:
 	_last_door = ""
 	_exited = ""
 	_foe.hide()
+	_station_marker.hide()
+	_present_current({}, {}, true)
+	_evidence.hide()
+	_evidence_rope.hide()
+	_leader_marker.hide()
+	_present_minerals({}, [], true)
+	_dress_ossuary({}, "")
+	_update_station_proximity()
 	_crystal.hide()
 	_clear_occluders()
 
@@ -466,8 +730,11 @@ func _physics_process(delta: float) -> void:
 		return
 
 	var direction := Input.get_vector("walk_left", "walk_right", "walk_up", "walk_down")
-	var running := Input.is_action_pressed("walk_run")
-	var motion := direction * (RUN_SPEED if running else WALK_SPEED) * delta
+	var running := Input.is_action_pressed("walk_run") and not _evidence.visible
+	var speed := 62.0 if _evidence.visible else (RUN_SPEED if running else WALK_SPEED)
+	if _mechanism == "roots" and _current_started and Time.get_ticks_msec() < _current_until and _on_current(player.position):
+		speed *= 0.35
+	var motion := direction * speed * delta
 	var next := player.position + Vector2(motion.x, 0)
 	if _can_walk(next):
 		player.position.x = next.x
@@ -487,9 +754,95 @@ func _physics_process(delta: float) -> void:
 		else:
 			facing = "down" if direction.y > 0.0 else "up"
 		sprite.play(StringName(("run_" if running else "walk_") + facing))
+	_step_current()
+	_follow_evidence(delta)
 	_update_camera()
+	_update_mineral_proximity()
+	_update_station_proximity()
 	_update_foe(delta)
 	_check_door()
+
+
+func _present_minerals(room: Dictionary, deposits: Array, entered: bool) -> void:
+	if not entered and _mineral_nodes == deposits:
+		return
+	_mineral_nodes = deposits.duplicate(true)
+	if entered:
+		_mineral_sites.clear()
+	for marker: Node in _mineral_markers.get_children():
+		_mineral_markers.remove_child(marker)
+		marker.queue_free()
+	if not deposits.is_empty():
+		var spots := _mineral_floor(room)
+		for deposit: Dictionary in deposits:
+			if not _mineral_sites.has(deposit["id"]):
+				if spots.is_empty():
+					break
+				var index := posmod(str(deposit["id"]).hash(), spots.size())
+				_mineral_sites[deposit["id"]] = spots.pop_at(index)
+			var texture := UiArt.item_icon(deposit["mineral"])
+			if texture == null:
+				continue
+			var marker := Sprite2D.new()
+			marker.texture = texture
+			marker.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			marker.centered = false
+			marker.scale = Vector2.ONE * MINERAL_WORLD_SCALE
+			marker.offset = Vector2(-texture.get_width() * 0.5, -texture.get_height())
+			marker.position = _mineral_sites[deposit["id"]] + Vector2(0, 4)
+			_mineral_markers.add_child(marker)
+	_update_mineral_proximity()
+
+
+func _mineral_floor(room: Dictionary) -> Array[Vector2]:
+	var start := Vector2i(_spawn_position(room) / TILE)
+	if not _can_walk(_tile_center([start.x, start.y])):
+		start = Vector2i(player.position / TILE)
+	var queue: Array[Vector2i] = [start]
+	var seen := {start: true}
+	var spots: Array[Vector2] = []
+	var index := 0
+	var reserved: Array = _doors.values()
+	for key: String in ["stations", "relays", "resonators", "current"]:
+		reserved.append_array(room.get(key, []))
+	var occupied: Array = reserved.map(func(cell: Array) -> Vector2: return _tile_center(cell))
+	while index < queue.size():
+		var cell := queue[index]
+		index += 1
+		var center := _tile_center([cell.x, cell.y])
+		if cell != start and center not in occupied and center not in _mineral_sites.values():
+			spots.append(center)
+		for direction: Vector2i in [Vector2i.UP, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.DOWN]:
+			var next := cell + direction
+			if not seen.has(next) and _can_walk(_tile_center([next.x, next.y])) \
+					and _can_walk(center + Vector2(direction) * TILE * 0.5):
+				seen[next] = true
+				queue.append(next)
+	return spots
+
+
+func _update_mineral_proximity() -> void:
+	var near: Dictionary = {}
+	var nearest := 24.0 * 24.0
+	for deposit: Dictionary in _mineral_nodes:
+		if _mineral_sites.has(deposit["id"]):
+			var distance := player.position.distance_squared_to(_mineral_sites[deposit["id"]])
+			if distance < nearest:
+				near = deposit
+				nearest = distance
+	if near != _mineral_in_reach:
+		_mineral_in_reach = near
+		mineral_in_reach_changed.emit(near)
+
+
+func _update_station_proximity() -> void:
+	var radius := 16.0 if not _station_input.is_empty() else 24.0
+	var near := _station_marker.visible and player.position.distance_squared_to(_station_marker.position) <= radius * radius
+	if near and _evidence.visible:
+		near = _evidence.position.distance_squared_to(_station_marker.position) <= 25.0 * 25.0
+	if near != _station_near:
+		_station_near = near
+		station_proximity_changed.emit(near)
 
 
 ## The foe sees the party inside the party's own light, then chases. Touching decides who strikes first.
@@ -557,7 +910,7 @@ func _repaint() -> void:
 			else:
 				var floor_variant := (row * 13 + column * 7 + row * column) % 17
 				var floor_tile := floor_variant if floor_variant < 6 else floor_variant % 4
-				var index: int = {".": floor_tile, "#": 7, "O": 18, "+": floor_tile}[key]
+				var index: int = {".": floor_tile, "#": 7, "O": 18, "+": floor_tile, "~": 7}[key]
 				coords = RuinsArt.tile_coords(index)
 			tiles.set_cell(Vector2i(column, row), 0, coords)
 	if _ruins_tiles != null and tiles.tile_set == _ruins_tiles:
@@ -567,6 +920,10 @@ func _repaint() -> void:
 			var step: Vector2i = INWARD[exit]
 			var wall := Vector2i(cell[0], cell[1]) - step
 			tiles.set_cell(wall, 0, RuinsArt.tile_coords(11), RuinsArt.door_transform(exit))
+	elif _tide_tiles != null and tiles.tile_set == _tide_tiles:
+		for exit: String in _doors:
+			var cell: Array = _doors[exit]
+			tiles.set_cell(Vector2i(cell[0], cell[1]), 0, _tide_cells["+"])
 	_update_occluders()
 
 
@@ -601,6 +958,9 @@ func _update_occluders() -> void:
 
 
 func _can_walk(at: Vector2) -> bool:
+	for footprint in _prop_blocks:
+		if footprint.grow(4.0).has_point(at):
+			return false
 	for corner: Vector2 in [Vector2(-4, -4), Vector2(-4, 4), Vector2(4, -4), Vector2(4, 4)]:
 		var position_px := at + corner
 		if _hall_art.visible:
@@ -640,7 +1000,7 @@ func _show_room_art(template: String, exits: Array, expedition: bool = true) -> 
 	if not old_id.is_empty():
 		_authored_maps[old_id].hide()
 	_show_hall_art(template, exits)
-	if template == "tidecaves_pool" and is_instance_valid(_tidal_pool):
+	if template in ["tidecaves_pool", "canto1:ossuary.h1_flood"] and is_instance_valid(_tidal_pool):
 		tiles.hide()
 	_fissure.visible = template in ["tidecaves_grotto", "boss_tidewarden_grotto", "canto1:tidewarden_seep"]
 	_fissure.set_process(_fissure.visible)
@@ -656,7 +1016,7 @@ func _show_room_art(template: String, exits: Array, expedition: bool = true) -> 
 			_authored_maps[_painted_id] = layer
 		_authored_maps[_painted_id].show()
 		tiles.hide()
-	if expedition and template in TIDECAVE_TEMPLATES:
+	if expedition and (template in TIDECAVE_TEMPLATES or _authored_tide_dungeon(template)):
 		if _tide_tiles == null:
 			_tide_tiles = PlaceholderArt.kit_tiles("tidecaves", Vector2i(TILE, TILE))
 			var names := {"#": "wall_top", "~": "edge", "+": "door"}
@@ -665,7 +1025,8 @@ func _show_room_art(template: String, exits: Array, expedition: bool = true) -> 
 			for key: String in names:
 				_tide_cells[key] = PlaceholderArt.kit_cell("tidecaves", "tidecaves_" + names[key])
 		tiles.tile_set = _tide_tiles
-	elif expedition and (template in RUINS_TEMPLATES or RuinsArt.ARENA_BY_TEMPLATE.has(template.trim_prefix("canto1:"))):
+	elif expedition and (_authored_dungeon(template) or template in RUINS_TEMPLATES \
+			or RuinsArt.ARENA_BY_TEMPLATE.has(template.trim_prefix("canto1:"))):
 		if _ruins_tiles == null:
 			_ruins_tiles = RuinsArt.tile_set(TILE)
 		tiles.tile_set = _ruins_tiles
@@ -692,12 +1053,16 @@ func _check_door() -> void:
 
 
 func _update_camera() -> void:
+	for prop: Sprite2D in _ossuary_props.get_children():
+		prop.z_index = 1 if not prop.get_meta("ground") and prop.position.y > player.position.y else 0
 	var modular_ruins := _ruins_tiles != null and tiles.tile_set == _ruins_tiles
 	if not _seeded_spec.is_empty():
 		var extent := fog.size
 		var x := clampf(player.position.x, 190.0, maxf(190.0, extent.x - 190.0)) if extent.x > 380.0 else extent.x / 2.0
 		var y := clampf(player.position.y, 108.0, maxf(108.0, extent.y - 108.0)) if extent.y > 216.0 else extent.y / 2.0
 		camera.position = Vector2(x + 106.0, y + 6.0).round()
+	elif _authored_dungeon(_template):
+		camera.position = (fog.size * 0.5 + Vector2(-13, 9)).round()
 	elif _hall_art.visible or not _painted_id.is_empty() or is_instance_valid(_tidal_pool) or modular_ruins:
 		# Keep the room and its exits to the left of the Expedition inventory panel.
 		camera.position = Vector2(232 if not _light_band.is_empty() else 144, 88)

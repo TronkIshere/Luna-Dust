@@ -61,6 +61,10 @@ var _bounty_assistance: HBoxContainer
 var _coop_until := 0
 var _coop_next_poll := 0
 var _coop_polling := false
+var _ossuary_next_poll := 0
+var _ossuary_polling := false
+var _ossuary_notice := ""
+var _ossuary_notice_until := 0
 var _test_requested := false
 var _test_failed := false
 var _test_file := ""
@@ -108,11 +112,14 @@ func _ready() -> void:
 	_queue.event_applied.connect(_audio.observe_event)
 	if expedition_mode and _room != null and _explore != null:
 		_room.move_requested.connect(_command)
+		_room.station_proximity_changed.connect(_explore.set_station_proximity)
+		_room.mineral_in_reach_changed.connect(_explore.set_mineral_in_reach)
 		_room.encounter_requested.connect(func(initiative: String) -> void:
 			if _explore.request_action("approach", initiative) != OK:
 				_room.reject_move())
 		_explore.action_requested.connect(_command)
 		_explore.stress_subject_changed.connect(_refresh_exploration_stress)
+		_explore.overlay_changed.connect(_refresh_walk_ui)
 		_queue.event_applied.connect(_present_stress_event)
 		_hide_exploration()
 		_camera.enabled = false
@@ -320,6 +327,10 @@ func _request(kind: String) -> Dictionary:
 func _command(command: Dictionary) -> void:
 	if _busy or _session == null:
 		return
+	var data: Dictionary = _view.get("expedition", {})
+	if command.get("type") == "move" and data.has("ossuary_shift"):
+		command = command.duplicate()
+		command["ossuary_shift"] = int(data["ossuary_shift"])
 	if not _coop_id.is_empty():
 		await _coop_command(command)
 		return
@@ -334,7 +345,11 @@ func _command(command: Dictionary) -> void:
 			_room.reject_move()
 		_set_busy(false)
 		var code: String = error.get("reason", error.get("code", result.get("transport_error", "invalid_response")))
-		if code == "update_required":
+		if command.get("type") == "mine" and code == "pack_full":
+			_fail("ui.explore.mineral_pack_full")
+		elif code in ["ossuary_passage_shifted", "room_blocked"] and data.has("ossuary_reinforcements"):
+			_ossuary_next_poll = 0
+		elif code == "update_required":
 			_fail("ui.error.update_required")
 		elif code in ["board_paper_unavailable", "board_party_changed", "board_party_required"]:
 			_fail("ui.quest_board." + code.trim_prefix("board_"))
@@ -421,7 +436,7 @@ func _expedition_events(events: Array, enters_combat: bool) -> Array:
 			continue
 		if kind == "battle_started" and enters_combat:
 			in_combat = true
-		if in_combat and (_queue.has_presenter(kind) or kind in ["stress_changed", "battle_ended"]):
+		if in_combat and (_queue.has_presenter(kind) or kind in ["stress_changed", "battle_ended", "hp_changed", "rank_changed", "intent_changed", "turn_started", "status_applied", "status_expired"]):
 			combat.append(event)
 		if ExplorationHud.EVENT_TYPES.has(kind) and (not in_combat or kind == "battle_started"
 				or not _queue.has_presenter(kind)):
@@ -442,13 +457,25 @@ func _present_stress_event(event: Dictionary) -> void:
 
 func _refresh_exploration_stress() -> void:
 	if _view.get("type") == "exploration":
+		if _explore.uses_compact_hud():
+			_room.set_map_character(_explore.selected_member_id())
 		_present_stress(_view)
+
+
+func _refresh_walk_ui() -> void:
+	if _view.get("type") == "exploration":
+		if _explore.has_overlay():
+			_room._idle_player()
+		_room.set_physics_process(not _busy and _room.visible and not _explore.has_overlay())
+		_refresh_exploration_stress()
 
 
 func _present_stress(view: Dictionary) -> void:
 	if _stress.present(view, _explore.selected_member_id()) == OK:
 		if view["type"] == "combat":
 			_stress.set_combat_sprite(_arena.sprites().get(view["active_actor_id"]))
+		elif _explore.uses_compact_hud():
+			_stress.tier.hide()
 		_stress.show()
 	else:
 		_fail("ui.error.stress_view")
@@ -471,6 +498,8 @@ func _present_exploration(next: Dictionary) -> bool:
 	_room.camera.enabled = true
 	_room.camera.make_current()
 	_explore.show()
+	if _explore.uses_compact_hud():
+		_room.set_map_character(_explore.selected_member_id())
 	_status.position = Vector2(224, 32)
 	_status.size = Vector2(214, 30)
 	if is_instance_valid(_coop_timer):
@@ -485,7 +514,8 @@ func _hide_exploration() -> void:
 		_room.hide()
 		_room.camera.enabled = false
 		_room.set_physics_process(false)
-		_explore.hide()
+		if _explore != null:
+			_explore.hide()
 	_status.position = Vector2(12, 324)
 	_status.size = Vector2(616, 31)
 
@@ -560,6 +590,11 @@ func _build_menu_button() -> void:
 	$UI.add_child(button)
 
 
+func _input(event: InputEvent) -> void:
+	if _explore != null and not is_instance_valid(_pause) and _explore.handle_walk_input(event):
+		get_viewport().set_input_as_handled()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel") and not is_instance_valid(_pause):
 		get_viewport().set_input_as_handled()
@@ -607,7 +642,10 @@ func _update_combat_speed() -> void:
 func _update_light() -> void:
 	if _room != null:
 		_room.set_display_brightness(float(GameSettings.value("brightness")))
-	_arena.set_lighting(int(_view.get("light", 100)), float(GameSettings.value("brightness")))
+	var light := int(_view.get("light", 100))
+	if _view.get("bosses", []).any(func(boss: Dictionary) -> bool: return boss.get("shutter", false)):
+		light = mini(25, light)
+	_arena.set_lighting(light, float(GameSettings.value("brightness")))
 
 
 func _set_busy(busy: bool) -> void:
@@ -617,7 +655,7 @@ func _set_busy(busy: bool) -> void:
 	_start_button.disabled = busy or _party.is_empty()
 	_hud.set_input_locked(busy or awaiting_peer)
 	if _room != null:
-		_room.set_physics_process(not busy and _view.get("type") == "exploration" and _room.visible)
+		_room.set_physics_process(not busy and _view.get("type") == "exploration" and _room.visible and not _explore.has_overlay())
 		_explore.set_input_locked(busy)
 	if busy:
 		_arena.set_targets([])
@@ -850,7 +888,15 @@ func _coop_command(command: Dictionary) -> void:
 		_set_busy(false)
 		if _room != null:
 			_room.reject_move()
-		_fail("ui.error.rules_request", [result.get("response", {}).get("code", result.get("transport_error", "invalid_response"))])
+		var code: String = result.get("response", {}).get("code", result.get("transport_error", "invalid_response"))
+		if command.get("type") == "mine" and code == "coop_pack_full":
+			_fail("ui.explore.mineral_pack_full")
+		elif command.get("type") == "mine" and code in ["coop_invalid_command", "coop_stale_revision"]:
+			_coop_next_poll = 0
+		elif code in ["coop_ossuary_passage_shifted", "coop_room_blocked"] and _view.get("expedition", {}).has("ossuary_reinforcements"):
+			_coop_next_poll = 0
+		else:
+			_fail("ui.error.rules_request", [code])
 
 
 func _signal_bounty_assistance(kind: String) -> void:
@@ -875,6 +921,7 @@ func _accept_coop(data: Dictionary, command: Dictionary) -> void:
 	_coop = data
 	_coop_until = Time.get_ticks_msec() + int(data.get("remaining_ms", 0))
 	if revision == _revision:
+		_refresh_ossuary(data["view"])
 		_set_busy(false)
 		return
 	_set_busy(true)
@@ -883,9 +930,17 @@ func _accept_coop(data: Dictionary, command: Dictionary) -> void:
 
 
 func _process(_delta: float) -> void:
-	if _coop_id.is_empty():
-		return
 	var at := Time.get_ticks_msec()
+	if not _ossuary_notice.is_empty() and at >= _ossuary_notice_until:
+		if _status.text == _ossuary_notice:
+			_status.text = ""
+		_ossuary_notice = ""
+	if _coop_id.is_empty():
+		if not _busy and not _ossuary_polling and at >= _ossuary_next_poll \
+				and _view.get("expedition", {}).has("ossuary_reinforcements"):
+			_ossuary_next_poll = at + 900
+			_poll_ossuary()
+		return
 	_coop_timer.visible = _coop.has("decision_id")
 	_bounty_assistance.visible = _coop.get("assistance_available", false)
 	_bounty_assistance.get_child(2).visible = _coop.has("extraction_offer")
@@ -895,6 +950,37 @@ func _process(_delta: float) -> void:
 	if not _coop_polling and not _busy and at >= _coop_next_poll:
 		_coop_next_poll = at + 600
 		_poll_coop()
+
+
+func _poll_ossuary() -> void:
+	_ossuary_polling = true
+	var request := _request("query_request")
+	request["query"] = {"type": "get_view"}
+	var result: Dictionary = await _session.exchange(request)
+	_ossuary_polling = false
+	var response: Dictionary = result.get("response", {})
+	if not _busy and request["session_id"] == _session_id and response.get("request_id") == request["request_id"] \
+			and response.get("type") == "view_result" and int(response["revision"]) == _revision:
+		_refresh_ossuary(response["view"])
+
+
+func _refresh_ossuary(next: Dictionary) -> void:
+	var before: Dictionary = _view.get("expedition", {})
+	var after: Dictionary = next.get("expedition", {})
+	if not before.has("ossuary_reinforcements") or not after.has("ossuary_reinforcements") \
+			or next.get("room_id") != _view.get("room_id"):
+		return
+	var shifted: bool = before.get("ossuary_shift") != after.get("ossuary_shift")
+	var reinforced: bool = before["ossuary_reinforcements"] != after["ossuary_reinforcements"]
+	if not shifted and not reinforced:
+		return
+	if not _present_exploration(next):
+		_fail("ui.error.display_room")
+		return
+	_view = next
+	_ossuary_notice = tr("ui.explore.ossuary_reinforced" if reinforced and after["ossuary_reinforcements"] else "ui.explore.ossuary_shifted")
+	_ossuary_notice_until = Time.get_ticks_msec() + 3600
+	_status.text = _ossuary_notice
 
 
 func _poll_coop() -> void:
@@ -1170,6 +1256,8 @@ func _present_sanctuary(response: Dictionary) -> bool:
 	if _provisions.has("gold"):
 		heading += "   " + tr("ui.shop.gold") % int(_provisions.gold)
 	_sanctuary.present_company(heading, lines)
+	if _sanctuary.present_mineral_stash(view.get("mineral_stash", [])) != OK:
+		return false
 	var routes: Array[Dictionary] = []
 	var offered: Array = view.get("routes", [])
 	var board_route := ""
@@ -1205,6 +1293,9 @@ func _present_sanctuary(response: Dictionary) -> bool:
 		var counts: Dictionary = {}
 		for item: String in last["secured_loot"]:
 			counts[item] = int(counts.get(item, 0)) + 1
+		for stack: Dictionary in last.get("returned_pack", []):
+			if stack["kind"] == "mineral":
+				counts[stack["id"]] = int(counts.get(stack["id"], 0)) + int(stack["quantity"])
 		var secured: Array[Dictionary] = []
 		for item: String in counts:
 			secured.append({"id": item, "quantity": counts[item]})

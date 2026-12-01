@@ -34,6 +34,9 @@ func run(controller: Node, fixture_path: String) -> void:
 		_fail("Invalid packaged expedition fixture")
 		return
 	_record = str(test.get("record", ""))
+	if test.get("ossuary_entry", false):
+		await _ossuary_entry(str(test.get("tier", "easy")), test.get("expect_procedural", false))
+		return
 	if CANTO_STAGES.has(test.get("boss")):
 		await _canto_boss(test["boss"], int(test.get("layout_version", 3 if test.get("world_review", false) else 1)))
 		return
@@ -86,6 +89,106 @@ func run(controller: Node, fixture_path: String) -> void:
 				_fail("Unknown authoritative view")
 				return
 	_fail("Expedition did not end in 180 commands")
+
+
+func _ossuary_entry(tier: String, expect_procedural: bool) -> void:
+	var sanctuary := _controller.get_node("UI/SanctuaryScreen") as SanctuaryScreen
+	if not sanctuary.select_route("canto1:root_mother"):
+		_fail("Ossuary is missing from the local Sanctuary")
+		return
+	if not _embark_ids(FOUNDERS, false) or not sanctuary.select_tier(tier):
+		_fail("The selected chart-test difficulty is unavailable")
+		return
+	sanctuary.embark.pressed.emit()
+	if not await _advanced(1):
+		return
+	var view := _view()
+	if view.get("room_id") != "a1" or not view.get("exits", []).is_empty() or not _room._station_marker.visible:
+		_fail("Entry chamber has no rope station or was unlocked early")
+		return
+	if expect_procedural:
+		var plan: Dictionary = view.get("expedition", {}).get("room_plan", {})
+		if plan.is_empty() or plan["rows"] != _room._rows or not _room._can_walk(_room.player.position):
+			_fail("The generated floor plan did not drive the packaged room")
+			return
+	Localization.set_language("vi", false)
+	if not _room._leader_marker.visible or _hud.get_node("Expedition/Heading").visible:
+		_fail("The travel view should show the leader marker with the details folded")
+		return
+	_room.player.position = _room._station_marker.position
+	_room._update_station_proximity()
+	await _capture("ossuary-walk")
+	await _press_key(KEY_M)
+	if not _hud.get_node("Expedition/Chart").visible:
+		_fail("M should unfold the mission chart")
+		return
+	if tier == "easy":
+		var paper := _hud.get_node("%ChartPaper")
+		if not paper.get("_rooms").has("x2") or _hud.get_node("%ChartRecord").visible:
+			_fail("Easy should supply the route through the exit without a draw button")
+			return
+		await _capture("ossuary-chart-provided")
+	else:
+		if not _hud._chart_rooms.is_empty():
+			_fail("The sketch must start blank")
+			return
+		await _capture("ossuary-chart-blank")
+		await _press_key(KEY_G)
+		if not _hud._chart_rooms.has("a1"):
+			_fail("G did not add the occupied room")
+			return
+		await _capture("ossuary-chart-marked")
+	await _press_key(KEY_ESCAPE)
+	await _press_key(KEY_TAB)
+	if not _hud.details_open() or _hud.get_node("%Member").get_item_text(0) != "Knight":
+		_fail("Tab should open the party panel with English class names")
+		return
+	await _capture("ossuary-company")
+	var tabs := _hud.get_node("%DetailTabs") as TabBar
+	tabs.current_tab = 1
+	if not _hud.get_node("Expedition/PackAndInspect").visible or _hud.get_node("Expedition/Heading").visible:
+		_fail("The Pack tab should have its own page")
+		return
+	await _capture("ossuary-pack")
+	tabs.current_tab = 2
+	if not _hud.get_node("Expedition/Footer/Rows/Controls").visible or _hud.get_node("Expedition/PackAndInspect").visible:
+		_fail("Expedition actions should have their own page")
+		return
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var footer := _hud.get_node("Expedition/Footer") as Control
+	var supplies := _hud.get_node("%Supplies") as Control
+	var bounds := _hud.get_node("%DetailsBackdrop") as Control
+	var close := _hud.get_node("%DetailsClose") as Control
+	if footer.get_rect().intersects(supplies.get_rect()) or footer.get_rect().intersects(close.get_rect()) \
+			or not bounds.get_rect().encloses(footer.get_rect()):
+		_fail("Details overlap: footer %s, supplies %s, backdrop %s" % [footer.get_rect(), supplies.get_rect(), bounds.get_rect()])
+		return
+	await _capture("ossuary-actions")
+	await _press_key(KEY_TAB)
+	await _press_key(KEY_E)
+	if not await _advanced(2):
+		return
+	var station: Dictionary = _view()["expedition"]["ossuary_station"]
+	if not station["started"] or _hud.request_action("interact") != ERR_UNAVAILABLE:
+		_fail("The station did not show a locked countdown")
+		return
+	await _capture("ossuary-entry")
+	if not _failed:
+		print("OSSUARY PACKAGE PASS local Sanctuary, first room, station and countdown")
+		get_tree().quit()
+
+
+func _press_key(key: Key) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = key
+	event.pressed = true
+	Input.parse_input_event(event)
+	await get_tree().process_frame
+	var release := event.duplicate() as InputEventKey
+	release.pressed = false
+	Input.parse_input_event(release)
+	await get_tree().process_frame
 
 
 func _canto_boss(boss: String, layout_version: int) -> void:
@@ -164,22 +267,25 @@ func _canto_boss(boss: String, layout_version: int) -> void:
 		or actor == null or knight == null or actor.sprite_frames != PlaceholderArt.enemy_frames(boss, true):
 		_fail("The actual combat view did not load the approved boss and arena")
 		return
-	if not is_equal_approx(CharacterArt.rendered_extent(actor), CharacterArt.rendered_extent(knight) * 2.0):
-		_fail("The boss must be 2x in combat")
+	var boss_scale := actor.scale
+	var reference_size := Vector2(CharacterArt.silhouette(actor.sprite_frames.get_frame_texture(CantoBossArt.idle(3), 0)).size)
+	var extent := reference_size * boss_scale
+	if extent.x > CantoBossArt.ARENA_BOSS_BOUNDS.x + 0.01 or extent.y > CantoBossArt.ARENA_BOSS_BOUNDS.y + 0.01:
+		_fail("The boss must fit the approved combat framing")
 		return
 	await _capture("combat")
 	var queue := arena.get_node("Queue") as PresentationQueue
 	var feedback := arena.get_node("Feedback") as CombatFeedback
 	feedback.set_closeups_enabled(false)
-	var phase := PlaceholderArt.enemy_action(tell)
+	var phase := StringName(tell.trim_prefix("canto1:"))
 	actor.animation_changed.connect(func() -> void:
-		if actor.animation == &"phase_change":
+		if actor.animation == phase:
 			_phase_frames[actor.frame] = true
 			queue.set_fast_forward(false))
 	actor.frame_changed.connect(func() -> void:
-		if actor.animation == &"phase_change":
+		if actor.animation == phase:
 			_phase_frames[actor.frame] = true
-			if actor.frame == int(phase["contact"]):
+			if actor.frame == 8:
 				_capture.call_deferred("phase"))
 	for turn in range(90):
 		if _view().get("type") != "combat":
@@ -189,13 +295,13 @@ func _canto_boss(boss: String, layout_version: int) -> void:
 		if not _controller.get("last_events").any(func(event: Dictionary) -> bool:
 			return event.get("type") == "action_resolved" and event.get("skill_id") == tell and event.get("actor_id") == actor_id):
 			continue
-		if _phase_frames.size() != 6 or actor.animation != &"idle_phase_2" or not environment.phase_two:
-			_fail("Phase tell arrived, but its six keys and phase-two idle did not play: " + str(_phase_frames))
+		if _phase_frames.size() != 16 or actor.animation != CantoBossArt.idle(2) or not environment.phase_two or not actor.scale.is_equal_approx(boss_scale):
+			_fail("Phase tell arrived, but its sixteen keys and phase-two idle did not play: " + str(_phase_frames))
 			return
 		await _capture("phase-stage")
 		if layout_version == 4 and not await _canto_finish(actor_id):
 			return
-		print("CANTO BOSS PASS ", boss, " map=1.25x arena=", stage, " combat=2x phase_frames=", _phase_frames.size())
+		print("CANTO BOSS PASS ", boss, " map=1.25x arena=", stage, " combat=shared-scale phase_frames=", _phase_frames.size())
 		get_tree().quit()
 		return
 	_fail("The live " + boss + " fight ended or timed out before its phase tell")

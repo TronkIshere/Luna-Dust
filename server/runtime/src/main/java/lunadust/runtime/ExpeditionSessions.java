@@ -26,8 +26,12 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
 import java.util.function.IntSupplier;
+import java.util.function.Function;
+import java.util.function.ToLongFunction;
+import java.util.function.LongSupplier;
 
 import static lunadust.runtime.RankedSessions.VERSIONS;
 import static lunadust.runtime.RankedSessions.token;
@@ -41,6 +45,7 @@ final class ExpeditionSessions {
     private final WireContract wire;
     private final SessionAuthority.ModifierSource modifier;
     private final IntSupplier seeds;
+    private final LongSupplier ossuaryClock;
     private final Consumer<Map<String, Object>> record;
     private final LocalSettlement settlement;
     private CantoExpeditions canto;
@@ -49,6 +54,11 @@ final class ExpeditionSessions {
     private static final Set<String> HUB = Set.of("recruit", "dismiss", "rest");
     /** Placeholder fear barks (#235). The writing team owns the final voice (GDD §7.2). */
     private static final List<String> FEAR_LINES = List.of("fear_1", "fear_2", "fear_3");
+    private Function<String, Integer> localOssuarySeed;
+    private final Map<String, Long> unseenDraws = new HashMap<>();
+    private ToLongFunction<String> layoutHistory = scenario -> unseenDraws.merge(scenario, 1L, Long::sum) - 1;
+    private String layoutOwner = "local";
+    private final Map<String, Integer> lastOssuaryVariant = new HashMap<>();
     private final Map<String, Run> sessions = new HashMap<>();
     // shortcut: Sanctuary idempotency receipts live in memory, so a retry after a restart sees stale_revision.
     private final Map<String, Receipt> hubReceipts = new HashMap<>();
@@ -68,6 +78,14 @@ final class ExpeditionSessions {
     ExpeditionSessions(ExpeditionContent content, RankedSessions ranked, WireContract wire,
                        SessionAuthority.ModifierSource modifier, IntSupplier seeds,
                        Consumer<Map<String, Object>> record, LocalSettlement settlement, CantoExpeditions canto) {
+        this(content, ranked, wire, modifier, seeds, record, settlement, canto,
+                () -> System.nanoTime() / 1_000_000);
+    }
+
+    ExpeditionSessions(ExpeditionContent content, RankedSessions ranked, WireContract wire,
+                       SessionAuthority.ModifierSource modifier, IntSupplier seeds, Consumer<Map<String, Object>> record,
+                       LocalSettlement settlement, CantoExpeditions canto, LongSupplier ossuaryClock) {
+        this.ossuaryClock = ossuaryClock;
         this.content = content;
         this.ranked = ranked;
         this.wire = wire;
@@ -79,8 +97,17 @@ final class ExpeditionSessions {
     }
 
     /** True while any expedition has not reached its ending (its content is pinned until then). */
+    synchronized boolean hasSession(String id) { return sessions.containsKey(id); }
+
     synchronized boolean hasActiveRun() {
         return sessions.values().stream().anyMatch(run -> run.snapshot == null || run.snapshot.exploration().ending() == null);
+    }
+
+    void useOssuarySeeds(Function<String, Integer> source) { localOssuarySeed = source; }
+
+    void useLayoutHistory(ToLongFunction<String> history, String owner) {
+        layoutHistory = history;
+        layoutOwner = owner;
     }
 
     synchronized void useSoloRoutes(CantoExpeditions routes) { canto = routes; }
@@ -151,7 +178,7 @@ final class ExpeditionSessions {
     }
 
     synchronized Map<String, Object> reply(Object payload) {
-        return reply(payload, false, null);
+        return reply(payload, false, null, null, true);
     }
 
     synchronized FallenGear.Origin recoveryOrigin(String session) {
@@ -163,6 +190,15 @@ final class ExpeditionSessions {
     }
 
     synchronized Map<String, Object> reply(Object payload, boolean enableRecoveryForNewRuns, Boolean dustDrop) {
+        return reply(payload, enableRecoveryForNewRuns, dustDrop, null);
+    }
+
+    synchronized Map<String, Object> reply(Object payload, boolean enableRecoveryForNewRuns, Boolean dustDrop, Integer pinnedVariant) {
+        return reply(payload, enableRecoveryForNewRuns, dustDrop, pinnedVariant, false);
+    }
+
+    synchronized Map<String, Object> reply(Object payload, boolean enableRecoveryForNewRuns, Boolean dustDrop,
+                                           Integer pinnedVariant, boolean miningEnabled) {
         goldServices = dustDrop != null;
         String id = requestId(payload);
         if (!wire.validRequest(payload)) return error(id, "invalid_message", false);
@@ -197,6 +233,7 @@ final class ExpeditionSessions {
         }
         if (expected != (run == null ? 0 : run.revision)) return error(id, "stale_revision", true);
 
+        long now = ossuaryClock.getAsLong();
         Transition accepted;
         if (kind.equals("start_run")) {
             Object roles = command.get("party_roles");
@@ -248,10 +285,27 @@ final class ExpeditionSessions {
             if (dustDrop != null && embarked != null && selected == null) {
                 selected = new SupplySelection(tradeCompany(account).inventory(), List.of());
             }
-            int seed = seeds.getAsInt();
-            var route = isCanto ? canto.route(scenario, tier.id(), seed) : null;
+            boolean rotate = pinnedVariant != null || canto != null && canto.version() >= DungeonRotation.VERSION;
+            boolean vary = !rotate && isCanto && canto.version() >= OssuaryDungeon.VERSION
+                    && OssuaryDungeon.usesVariants(scenario, tier.id());
+            int seed = vary && localOssuarySeed != null ? localOssuarySeed.apply(tier.id()) : seeds.getAsInt();
+            if (vary && localOssuarySeed == null && Integer.valueOf(OssuaryDungeon.variant(seed)).equals(lastOssuaryVariant.get(tier.id()))) seed++;
+            Integer variant = pinnedVariant;
+            if (rotate && variant == null) {
+                try {
+                    int version = canto.version();
+                    long ordinal = DungeonRotation.tracksHistory(tier.id())
+                            ? layoutHistory.applyAsLong(DungeonRotation.historyKey(scenario, version)) : 0;
+                    variant = DungeonRotation.pick(scenario, tier.id(), layoutOwner, ordinal, seed, version);
+                } catch (java.io.UncheckedIOException unavailable) {
+                    return error(id, "temporarily_unavailable", true);
+                }
+            }
+            var route = isCanto ? canto.route(scenario, tier.id(), seed, variant) : null;
             run = start(session, (List<?>) roles, embarked, seed, pinned, tier, rules, route,
-                    selected == null ? content.supplies() : selected.items());
+                    selected == null ? content.supplies() : selected.items(), variant);
+            run.embarkedAt = now;
+            if (miningEnabled && variant != null) run.minerals = content.minerals();
             if (selected != null) {
                 settlement.restoreTrade(selected.inventory(), 0);
                 run.ownedSupplies = true;
@@ -270,14 +324,22 @@ final class ExpeditionSessions {
             accepted = new Transition(run.snapshot, List.copyOf(opening));
         } else {
             if (run == null) return error(id, "unknown_session", false);
-            Step result = advance(run, kind, command);
+            Step result = advance(run, kind, command, true, null, now);
             if (result instanceof Rejected rejected) return rejection(id, rejected);
             accepted = (Transition) result;
         }
 
         long revision = Math.incrementExact(expected);
         var response = envelope("command_result", id, session, revision);
-        response.put("view", view(run, accepted.snapshot()));
+        if (!run.snapshot.exploration().roomId().equals(accepted.snapshot().exploration().roomId())) {
+            run.entered(accepted.snapshot().exploration(), now);
+        }
+        var claims = run.mineralClaims;
+        if (accepted.pickup() != null) {
+            claims = new HashMap<>(claims);
+            claims.put(accepted.pickup().id(), accepted.pickup().claim());
+        }
+        response.put("view", view(run, accepted.snapshot(), now, claims));
         response.put("events", accepted.events());
         if (!wire.validResponse(response)) throw new IllegalStateException("Invalid expedition authority projection");
         if (accepted.snapshot().settlement() != null) {
@@ -292,18 +354,25 @@ final class ExpeditionSessions {
         }
         run.revision = revision;
         run.snapshot = accepted.snapshot();
+        run.mineralClaims = claims;
         run.commands.add(Map.copyOf(command));
+        if (run.snapshot.ossuary() != null || run.variant != null) run.operationTimes.add(now);
         run.events.addAll(accepted.events());
         run.receipts.put(key, new Receipt(expected, Map.copyOf(command), Map.copyOf(response)));
         sessions.putIfAbsent(session, run);
+        if (kind.equals("start_run") && run.variant == null && run.variableOssuary()) {
+            lastOssuaryVariant.put(run.tier.id(), OssuaryDungeon.variant(run.snapshot.exploration().seed()));
+        }
         if (run.snapshot.exploration().ending() != null) record.accept(run.trace());
         return response;
     }
 
     WorldModifier cooperativeModifier() throws IOException { return modifier.load(); }
 
+    MineralDeposits mineralCatalogue() { return content.minerals(); }
+
     /** Prepares a detached company for a party that has checked both company locks. */
-    synchronized Run prepareCoop(String session, List<String> selected, String scenario, String difficulty, int seed, WorldModifier pinned, CantoExpeditions cooperativeCanto)
+    synchronized Run prepareCoop(String session, List<String> selected, String scenario, String difficulty, int seed, WorldModifier pinned, CantoExpeditions cooperativeCanto, Integer variant)
             throws IOException, LocalSettlement.Refused {
         boolean isCanto = !"expedition".equals(scenario);
         if (selected.size() != CoopPartyRules.MEMBERS_PER_ACCOUNT || hasActiveRun()
@@ -318,9 +387,9 @@ final class ExpeditionSessions {
             }
         }
         var rules = isCanto ? new RankedSessions(cooperativeCanto.ranked(), wire, seeds, ignored -> {}) : ranked;
-        var route = isCanto ? cooperativeCanto.route(scenario, tier.id(), seed) : null;
+        var route = isCanto ? cooperativeCanto.route(scenario, tier.id(), seed, variant) : null;
         return start(session, roster.stream().map(LocalSettlement.Character::role).toList(), roster, seed, pinned, tier, rules, route,
-                content.supplies());
+                content.supplies(), variant);
     }
 
     static Map<String, Object> cooperativeEffect(String session, Run run, Map<String, Object> receipt, Set<String> deferred) {
@@ -332,9 +401,15 @@ final class ExpeditionSessions {
 
     private Run start(String session, List<?> roles, List<LocalSettlement.Character> embarked, int seed,
                       WorldModifier pinned, ExpeditionContent.Tier tier, RankedSessions rules, CantoExpeditions.Route route,
-                      List<Exploration.PackItem> supplies) {
-        var layout = route == null ? content.generator().generate(seed, true, true) : route.layout();
-        var exploration = new Exploration(layout, route == null ? content.features(layout, seed) : route.features());
+                      List<Exploration.PackItem> supplies, Integer variant) {
+        int layoutSeed = variant == null ? seed : tier.id().equals("easy") ? 417 : variant;
+        var layout = route == null ? content.generator().generate(layoutSeed, true, true) : route.layout();
+        boolean ossuary = route != null && route.version() >= 5 && route.boss().equals(OssuaryDungeon.BOSS);
+        boolean moonwatch = route != null && route.version() >= DungeonRotation.VERSION && route.boss().equals(MoonwatchDungeon.BOSS);
+        boolean riptide = route != null && route.version() >= RiptideDungeon.VERSION && route.boss().equals(RiptideDungeon.BOSS);
+        boolean tidewardenGrotto = route != null && route.version() >= TidewardenDungeon.VERSION && route.boss().equals(TidewardenDungeon.BOSS);
+        var exploration = new Exploration(layout, route == null ? content.features(layout, layoutSeed) : route.features(),
+                tidewardenGrotto ? TidewardenDungeon.CAMPS : riptide ? RiptideDungeon.CAMPS : moonwatch ? MoonwatchDungeon.CAMPS : ossuary ? OssuaryDungeon.CAMPS : Set.of());
         var party = embarked == null ? rules.prepare(roles, seed) : rules.prepare(roles,
                 embarked.stream().map(LocalSettlement.Character::id).toList(),
                 embarked.stream().map(LocalSettlement.Character::seed).toList(),
@@ -348,8 +423,8 @@ final class ExpeditionSessions {
         var minds = new TreeMap<String, StressMind.State>();
         members.forEach(member -> minds.put(member.id(), carried.getOrDefault(member.id(), StressMind.initial(0))));
         var consequences = ExpeditionConsequences.embark(session, party.roster());
-        return new Run(exploration, layout, pinned, party, embarked, tier, rules, route, new Snapshot(started, null, Map.copyOf(minds), 0,
-                consequences, null));
+        return new Run(exploration, layout, pinned, party, embarked, tier, rules, route, variant, new Snapshot(started, null, Map.copyOf(minds), 0,
+                consequences, null, tidewardenGrotto ? TidewardenDungeon.START : riptide ? RiptideDungeon.START : moonwatch ? MoonwatchDungeon.START : ossuary ? OssuaryDungeon.Progress.EMPTY : null));
     }
 
     private record SupplySelection(TradeInventory inventory, List<Exploration.PackItem> items) {}
@@ -444,16 +519,13 @@ final class ExpeditionSessions {
         }
     }
 
-    private Step advance(Run run, String kind, Map<?, ?> command) {
-        return advance(run, kind, command, true, null);
+    Step advanceCoopExploration(Run run, String kind, Map<?, ?> command, Consumer<Exploration.PackItem> overflow, long now) {
+        return advance(run, kind, command, false, overflow, now);
     }
 
-    Step advanceCoopExploration(Run run, String kind, Map<?, ?> command, Consumer<Exploration.PackItem> overflow) {
-        return advance(run, kind, command, false, overflow);
-    }
-
-    private Step advance(Run run, String kind, Map<?, ?> command, boolean openRankedBattle, Consumer<Exploration.PackItem> overflow) {
-        var state = run.snapshot.exploration();
+    private Step advance(Run run, String kind, Map<?, ?> command, boolean openRankedBattle,
+                         Consumer<Exploration.PackItem> overflow, long now) {
+        var state = run.withReinforcements(run.snapshot.exploration(), now);
         if (state.ending() != null) return new Rejected("expedition_ended", false);
         var fight = run.snapshot.fight();
         var consequences = run.snapshot.consequences();
@@ -464,9 +536,44 @@ final class ExpeditionSessions {
             if (!(fight.engine().command(fight.state(), action, mind) instanceof RankedBattle.Accepted accepted)) {
                 return Rejected.INVALID;
             }
-            return acceptBattle(run, state, fight.engine(), accepted, mind, consequences, List.of());
+            return acceptBattle(run, state, fight.engine(), accepted, mind, consequences, List.of(), now);
         }
-        var action = explorationCommand(kind, command);
+        if (kind.equals("mine")) return mineSolo(run, state, command.get("deposit_id"));
+        var progress = run.snapshot.ossuary();
+        String routedDestination = null;
+        if ("move".equals(kind) && run.shifting()) {
+            if (!(command.get("ossuary_shift") instanceof Number shift) || shift.longValue() != run.ossuaryShift(now)) {
+                return new Rejected("ossuary_passage_shifted", true);
+            }
+            routedDestination = run.visibleExits(state, now).get(command.get("exit_id"));
+        }
+        if (progress != null) {
+            String room = state.roomId();
+            boolean working = !progress.complete(room);
+            var mechanism = run.mechanism(room);
+            if ("move".equals(kind)) {
+                routedDestination = run.gatedExits(state, run.visibleExits(state, now), progress).get(command.get("exit_id"));
+                if (routedDestination == null || mechanism != null && progress.startedAt() != null) {
+                    return new Rejected("ossuary_route_locked", false);
+                }
+            }
+            if ("extract".equals(kind) && room.equals(run.layout.extraction()) && (working || !state.objectiveDone())) {
+                return new Rejected("ossuary_route_locked", false);
+            }
+            if ("interact".equals(kind) && working) {
+                if (!progress.input(room, mechanism).equals(command.get("supply_id")) || run.engine.encounterId(state) != null
+                        || state.party().stream().noneMatch(member -> !member.dead() && member.id().equals(command.get("member_id")))) {
+                    return Rejected.INVALID;
+                }
+                var next = progress.advance(room, now, mechanism);
+                if (next == null) return new Rejected("ossuary_operation_in_progress", true);
+                return new Transition(new Snapshot(state, null, run.snapshot.minds(), run.snapshot.revealedThrough(),
+                        consequences, null, next), List.of());
+            }
+        }
+        var action = run.shifting() && routedDestination != null
+                ? new Exploration.RoutedMove(routedDestination)
+                : explorationCommand(kind, command);
         Map<String, Object> recovered = null;
         if ("recover_gear".equals(kind)) {
             String member = (String) command.get("member_id");
@@ -497,11 +604,11 @@ final class ExpeditionSessions {
         if (next.pendingEncounter() == null || !openRankedBattle) {
             return new Transition(snapshot(run, next, null, mind, consequences, accepted.packBeforeEnding()), events);
         }
-        return openBattle(run, next, mind, consequences, events);
+        return openBattle(run, next, mind, consequences, events, now);
     }
 
     private Transition openBattle(Run run, Exploration.State next, ExpeditionMind mind,
-                                  ExpeditionConsequences.Run consequences, List<Map<String, Object>> events) {
+                                  ExpeditionConsequences.Run consequences, List<Map<String, Object>> events, long now) {
         var encounter = next.pendingEncounter();
         var baseline = new HashMap<String, RankedBattle.Unit>();
         run.party.units().forEach(unit -> baseline.put(unit.id(), unit));
@@ -522,9 +629,13 @@ final class ExpeditionSessions {
             case PITCH -> -10;
         };
         mind.startBattle();
+        var combatStock = new TreeMap<>(Map.of("bandage", bandages));
+        if (setup.enemies().stream().anyMatch(unit -> unit.id().equals("foe_canto1:root_mother"))) {
+            combatStock.put(Exploration.OIL, (int) next.pack().stream().filter(ExpeditionSessions::oil).count());
+        }
         var opened = setup.battle().begin(next.seed(), next.sequence(), encounter.id(), deployed, setup.enemies(), next.light(),
-                retreatAdjustment, encounter.sealed(), encounter.opening(), Map.of("bandage", bandages), mind);
-        return acceptBattle(run, next, setup.battle(), opened, mind, consequences, events);
+                retreatAdjustment, encounter.sealed(), encounter.opening(), combatStock, mind);
+        return acceptBattle(run, next, setup.battle(), opened, mind, consequences, events, now);
     }
 
     RankedSessions.BattleSetup prepareBattle(Run run, Exploration.State next, CharacterCombat features) {
@@ -538,7 +649,7 @@ final class ExpeditionSessions {
     }
 
     private Transition acceptBattle(Run run, Exploration.State state, RankedBattle engine, RankedBattle.Accepted accepted,
-                                    ExpeditionMind mind, ExpeditionConsequences.Run consequences, List<Map<String, Object>> before) {
+                                    ExpeditionMind mind, ExpeditionConsequences.Run consequences, List<Map<String, Object>> before, long now) {
         var battle = accepted.state();
         var events = new ArrayList<>(before);
         String battleId = "battle-" + state.sequence();
@@ -560,7 +671,7 @@ final class ExpeditionSessions {
             return new Transition(next, events);
         }
         var members = battleParty(state, battle, next.minds());
-        var pack = battlePack(state.pack(), battle.items().getOrDefault("bandage", 0));
+        var pack = battlePack(state.pack(), battle.items());
         var outcome = switch (battle.outcome()) {
             case DEFEAT -> Exploration.BattleOutcome.WIPE;
             case RETREAT -> Exploration.BattleOutcome.RETREAT;
@@ -569,7 +680,9 @@ final class ExpeditionSessions {
         };
         if (outcome == Exploration.BattleOutcome.VICTORY) {
             run.recordBossVictory(battle.encounterId());
-            consequences = ExpeditionConsequences.recordVictory(consequences, battleId);
+            if (run.recordPatrolVictory(battle.encounterId(), state.roomId(), now)) {
+                consequences = ExpeditionConsequences.recordVictory(consequences, battleId);
+            }
         }
         var handoff = new Exploration.ResolveBattle(outcome, members, battle.light(), pack, battle.sequence());
         if (!(run.engine.apply(state, handoff) instanceof Exploration.Accepted resolved)) {
@@ -611,7 +724,31 @@ final class ExpeditionSessions {
                 receipt = Map.copyOf(rewarded);
             }
         }
-        return new Snapshot(state, fight, mind.snapshot(), mind.revealedThrough(), consequences, receipt);
+        return new Snapshot(state, fight, mind.snapshot(), mind.revealedThrough(), consequences, receipt, run.snapshot.ossuary());
+    }
+
+    private static Step mineSolo(Run run, Exploration.State state, Object id) {
+        if (state.pendingEncounter() != null || run.engine.encounterId(state) != null) {
+            return new Rejected("invalid_command", false);
+        }
+        var deposit = run.deposits(state).stream().filter(node -> node.id().equals(id)).findFirst().orElse(null);
+        if (deposit == null) return new Rejected("invalid_command", false);
+        long owner = run.mineralOwner;
+        int capacity = Exploration.mineralCapacity(state.pack(), deposit.mineral());
+        var harvest = MineralDeposits.collect(deposit, run.mineralClaims.get(deposit.id()), owner, Map.of(owner, capacity), null);
+        if (harvest == null) return new Rejected(capacity == 0 ? "pack_full" : "invalid_command", false);
+        var carried = Exploration.carryMinerals(state, deposit.mineral(), harvest.collected().get(owner));
+        return new Transition(withPack(run.snapshot, carried), List.of(packChanged(carried)),
+                new MineralPickup(deposit.id(), harvest.claim()));
+    }
+
+    static Snapshot withPack(Snapshot snapshot, Exploration.State carried) {
+        return new Snapshot(carried, snapshot.fight(), snapshot.minds(), snapshot.revealedThrough(),
+                snapshot.consequences(), snapshot.settlement(), snapshot.ossuary());
+    }
+
+    static Map<String, Object> packChanged(Exploration.State state) {
+        return Map.of("type", "pack_changed", "used_slots", state.pack().size(), "capacity", Exploration.MAX_PACK_SLOTS);
     }
 
     private static List<Exploration.Member> battleParty(Exploration.State state, RankedBattle.State battle,
@@ -629,15 +766,22 @@ final class ExpeditionSessions {
         return members;
     }
 
-    private static List<Exploration.PackItem> battlePack(List<Exploration.PackItem> pack, int remainingBandages) {
-        long spent = pack.stream().filter(ExpeditionSessions::bandage).count() - remainingBandages;
-        if (spent < 0) throw new IllegalStateException("Battle created supply stock");
+    private static List<Exploration.PackItem> battlePack(List<Exploration.PackItem> pack, Map<String, Integer> stock) {
+        long spent = pack.stream().filter(ExpeditionSessions::bandage).count() - stock.getOrDefault("bandage", 0);
+        long oil = stock.containsKey(Exploration.OIL)
+                ? pack.stream().filter(ExpeditionSessions::oil).count() - stock.get(Exploration.OIL) : 0;
+        if (spent < 0 || oil < 0) throw new IllegalStateException("Battle created supply stock");
         var remaining = new ArrayList<Exploration.PackItem>();
         for (var item : pack) {
             if (spent > 0 && bandage(item)) spent--;
+            else if (oil > 0 && oil(item)) oil--;
             else remaining.add(item);
         }
         return remaining;
+    }
+
+    private static boolean oil(Exploration.PackItem item) {
+        return item.kind() == Exploration.ItemKind.SUPPLY && item.id().equals(Exploration.OIL);
     }
 
     private static boolean bandage(Exploration.PackItem item) {
@@ -721,7 +865,15 @@ final class ExpeditionSessions {
     }
 
     Map<String, Object> view(Run run, Snapshot snapshot) {
-        var state = snapshot.exploration();
+        return view(run, snapshot, ossuaryClock.getAsLong());
+    }
+
+    Map<String, Object> view(Run run, Snapshot snapshot, long now) {
+        return view(run, snapshot, now, run.mineralClaims);
+    }
+
+    private Map<String, Object> view(Run run, Snapshot snapshot, long now, Map<String, MineralDeposits.Claim> claims) {
+        var state = run.withReinforcements(snapshot.exploration(), now);
         var fight = snapshot.fight();
         if (fight != null) {
             var projected = projection(run, snapshot);
@@ -742,21 +894,89 @@ final class ExpeditionSessions {
                 ? ExpeditionConsequences.recoverable(snapshot.consequences(), state.roomId()) : List.<ExpeditionConsequences.Fallen>of();
         var actions = new ArrayList<>(run.engine.availableActions(state));
         if (!fallen.isEmpty()) actions.add("recover_gear");
+        var exits = run.visibleExits(state, now);
+        var progress = snapshot.ossuary();
+        if (progress != null) {
+            exits = run.gatedExits(state, exits, progress);
+            if (progress.startedAt() != null && run.mechanism(room.id()) != null) exits = Map.of();
+            if (exits.isEmpty()) actions.remove("move");
+            if (!progress.complete(room.id())) {
+                actions.remove("extract");
+                actions.remove("interact");
+                if (run.engine.encounterId(state) == null) actions.add("interact");
+            }
+        }
+        String chartMode = switch (run.tier.id()) {
+            case "easy" -> "provided";
+            case "hell" -> "none";
+            default -> "sketch";
+        };
+        var chartRooms = switch (chartMode) {
+            case "provided" -> run.layout.rooms().values().stream()
+                    .filter(cell -> cell.kind() != DungeonGenerator.Kind.HIDDEN || state.discoveredHidden().contains(cell.id()))
+                    .sorted(Comparator.comparing(DungeonGenerator.Room::id)).toList();
+            case "sketch" -> List.of(room);
+            default -> List.<DungeonGenerator.Room>of();
+        };
         var expedition = new HashMap<String, Object>(Map.of("light_band", token(state.lightBand()), "room_template", room.template(),
                 "feature", run.engine.visibleFeature(state), "actions", List.copyOf(actions),
                 "party", state.party().stream().filter(member -> !member.dead()).map(member -> Map.of("id", member.id(), "hp", member.hp(),
                         "max_hp", member.maxHp(), "stress", member.stress())).toList(), "pack", packView(state.pack()),
                 "hunger", Map.of("rooms_until_meal", 6 - state.transitions() % 6, "rations_required", (living + 1) / 2),
-                "map", knownMap(run.layout, state), "fallen_gear", fallen.stream().map(item -> gearView(item.gear(), item.memberId())).toList()));
-        if (run.route != null && run.route.version() == 4 && room.template().startsWith("canto1:")) {
-            expedition.put("room_seed", CantoDungeon.roomSeed(state.seed(), room.id()));
+                "map", chartRooms.stream().map(cell -> Map.<String, Object>of("room_id", cell.id(),
+                        "x", cell.cell().x(), "y", cell.cell().y(), "visited", state.visited().contains(cell.id()),
+                        "template", cell.template())).toList(),
+                "fallen_gear", fallen.stream().map(item -> gearView(item.gear(), item.memberId())).toList()));
+        var deposits = new ArrayList<Map<String, Object>>();
+        if (state.pendingEncounter() == null && run.engine.encounterId(state) == null) {
+            for (var deposit : run.deposits(state)) {
+                var claim = claims.get(deposit.id());
+                int left = claim == null ? deposit.quantity() : claim.remaining().getOrDefault(run.mineralOwner, 0);
+                if (left > 0) deposits.add(Map.of("id", deposit.id(), "mineral", deposit.mineral(), "quantity", left));
+            }
+        }
+        if (!deposits.isEmpty()) expedition.put("mineral_deposits", List.copyOf(deposits));
+        expedition.put("chart_mode", chartMode);
+        if (run.shifting()) expedition.put("ossuary_shift", run.ossuaryShift(now));
+        if (run.reinforcements()) {
+            expedition.put("ossuary_reinforcements", run.patrolVictories.containsKey(state.roomId()) && run.engine.encounterId(state) != null);
+        }
+        if (chartMode.equals("provided")) {
+            var ids = new TreeSet<String>();
+            chartRooms.forEach(cell -> ids.add(cell.id()));
+            expedition.put("chart_links", chartRooms.stream().flatMap(cell -> cell.exits().values().stream()
+                    .filter(ids::contains).map(target -> cell.id().compareTo(target) < 0
+                            ? List.of(cell.id(), target) : List.of(target, cell.id())))
+                    .distinct().toList());
+        }
+        if (run.procedural() && ProceduralDungeon.generated(room)) {
+            expedition.put("room_plan", run.roomPlan(room, exits.keySet()));
+        }
+        if (run.route != null && (run.route.version() == 4 || run.variant != null && progress == null)
+                && room.template().startsWith("canto1:")) {
+            expedition.put("room_seed", CantoDungeon.roomSeed(run.variant == null ? state.seed() : run.variant, room.id()));
         }
         String encounter = run.engine.encounterId(state);
+        if (progress != null) {
+            if (!progress.complete(room.id()) && encounter == null) {
+                expedition.put("ossuary_station", progress.station(room.id(), now,
+                        run.mechanism(room.id()), run.route.version()));
+            }
+            if (room.id().equals("h1") && run.route.boss().equals(OssuaryDungeon.BOSS)) {
+                expedition.put("ossuary_seals", (progress.complete("w3") ? 1 : 0) + (progress.complete("e3") ? 1 : 0));
+            }
+            if (run.tidewardenGrotto() && room.id().equals("h0")) {
+                expedition.put("tidewarden_anchors", TidewardenDungeon.anchors(progress));
+            }
+        }
+        if (progress != null && run.route.version() >= 6 && state.objectiveDone()) {
+            expedition.put("ossuary_evidence", true);
+        }
         // #288: the room's visible foe is the lead type of the encounter pool, so the client can show its art.
         if (encounter != null) expedition.put("foe_type_id", (run.route == null
                 ? content.enemies(encounter, run.tier) : run.route.formations().get(encounter)).getFirst());
         return Map.of("type", "exploration", "room_id", state.roomId(), "light", state.light(), "encounters", List.of(),
-                "exits", List.copyOf(run.engine.visibleExits(state).keySet()), "expedition", expedition);
+                "exits", List.copyOf(exits.keySet()), "expedition", expedition);
     }
 
     private static Map<String, Object> receiptView(ExpeditionConsequences.Receipt receipt) {
@@ -799,21 +1019,18 @@ final class ExpeditionSessions {
                 state.seed(), state.sequence());
     }
 
-    private static List<Map<String, Object>> knownMap(DungeonGenerator.Layout layout, Exploration.State state) {
-        Set<String> known = new TreeSet<>(state.visited());
-        for (String visited : state.visited()) {
-            for (String adjacent : layout.rooms().get(visited).exits().values()) {
-                if (layout.rooms().get(adjacent).kind() != DungeonGenerator.Kind.HIDDEN || state.discoveredHidden().contains(adjacent)) {
-                    known.add(adjacent);
-                }
-            }
-        }
-        return known.stream().map(layout.rooms()::get).map(room -> Map.<String, Object>of("room_id", room.id(),
-                "x", room.cell().x(), "y", room.cell().y(), "visited", state.visited().contains(room.id()))).toList();
+    /** The route-aware simulation reads the run in-process even at tiers which project no navigation data. */
+    synchronized String simulationExit(String session, String current) {
+        var run = sessions.get(session);
+        String next = "room-" + (Integer.parseInt(current.substring("room-".length())) + 1);
+        return run.engine.visibleExits(run.snapshot.exploration()).entrySet().stream()
+                .filter(exit -> exit.getValue().equals(next)).map(Map.Entry::getKey).findFirst().orElseThrow();
     }
 
-    private static List<Map<String, String>> packView(List<Exploration.PackItem> pack) {
-        return pack.stream().map(item -> Map.of("id", item.id(), "kind", token(item.kind()))).toList();
+    private static List<Map<String, Object>> packView(List<Exploration.PackItem> pack) {
+        return pack.stream().map(item -> item.kind() == Exploration.ItemKind.MINERAL
+                ? Map.<String, Object>of("id", item.id(), "kind", token(item.kind()), "quantity", item.quantity())
+                : Map.<String, Object>of("id", item.id(), "kind", token(item.kind()))).toList();
     }
 
     private static String outcome(Exploration.Ending ending) {
@@ -837,12 +1054,21 @@ final class ExpeditionSessions {
     }
 
     sealed interface Step permits Transition, Rejected {}
-    record Transition(Snapshot snapshot, List<Map<String, Object>> events) implements Step {}
+    record Transition(Snapshot snapshot, List<Map<String, Object>> events, MineralPickup pickup) implements Step {
+        Transition(Snapshot snapshot, List<Map<String, Object>> events) { this(snapshot, events, null); }
+    }
+    private record MineralPickup(String id, MineralDeposits.Claim claim) {}
     record Rejected(String reason, boolean retryable) implements Step {
         static final Rejected INVALID = new Rejected(null, false);
     }
     record Snapshot(Exploration.State exploration, Fight fight, Map<String, StressMind.State> minds,
-                            int revealedThrough, ExpeditionConsequences.Run consequences, Map<String, Object> settlement) {}
+                            int revealedThrough, ExpeditionConsequences.Run consequences, Map<String, Object> settlement,
+                            OssuaryDungeon.Progress ossuary) {
+        Snapshot(Exploration.State exploration, Fight fight, Map<String, StressMind.State> minds,
+                 int revealedThrough, ExpeditionConsequences.Run consequences, Map<String, Object> settlement) {
+            this(exploration, fight, minds, revealedThrough, consequences, settlement, null);
+        }
+    }
     record Fight(RankedBattle engine, RankedBattle.State state) {}
     private record Receipt(long revision, Map<?, ?> command, Map<String, Object> response) {}
 
@@ -855,8 +1081,10 @@ final class ExpeditionSessions {
         final ExpeditionContent.Tier tier;
         final RankedSessions rules;
         final CantoExpeditions.Route route;
+        final Integer variant;
         final Map<String, Receipt> receipts = new HashMap<>();
         final List<Map<?, ?>> commands = new ArrayList<>();
+        final List<Long> operationTimes = new ArrayList<>();
         final List<Map<String, Object>> events = new ArrayList<>();
         Snapshot snapshot;
         long revision;
@@ -865,6 +1093,87 @@ final class ExpeditionSessions {
         Boolean dustDrop; // null replays the original expedition rewards
         String rewardScenario;
         boolean bossDefeated;
+        MineralDeposits minerals;
+        Map<String, MineralDeposits.Claim> mineralClaims = new HashMap<>();
+        long mineralOwner;
+
+        List<MineralDeposits.Deposit> deposits(Exploration.State state) {
+            return minerals == null ? List.of() : minerals.available(layout.rooms().get(state.roomId()).template(),
+                    tier.id(), state.seed(), state.objectiveDone());
+        }
+        long embarkedAt;
+        String annexEntry;
+        private final Map<String, Long> patrolVictories = new HashMap<>();
+
+        boolean variableOssuary() {
+            return route != null && route.boss().equals(OssuaryDungeon.BOSS)
+                    && route.version() >= OssuaryDungeon.VERSION && !tier.id().equals("easy");
+        }
+
+        boolean moonwatch() { return route != null && route.boss().equals(MoonwatchDungeon.BOSS) && variant != null; }
+        boolean riptide() { return route != null && route.boss().equals(RiptideDungeon.BOSS) && route.version() >= RiptideDungeon.VERSION; }
+        boolean tidewardenGrotto() { return route != null && route.boss().equals(TidewardenDungeon.BOSS) && route.version() >= TidewardenDungeon.VERSION; }
+        boolean sharedCamp(String room) {
+            return moonwatch() && MoonwatchDungeon.CAMPS.contains(room) || riptide() && RiptideDungeon.CAMPS.contains(room)
+                    || tidewardenGrotto() && TidewardenDungeon.CAMPS.contains(room);
+        }
+        private long geometryEpoch;
+
+        boolean procedural() { return route != null && route.version() == ProceduralDungeon.VERSION && variant != null; }
+
+        Map<String, Object> roomPlan(DungeonGenerator.Room room, Set<String> exits) {
+            return ProceduralDungeon.plan(room, variant, geometryEpoch, exits);
+        }
+
+        boolean shifting() { return (variant != null || variableOssuary()) && tier.id().equals("hell"); }
+        boolean reinforcements() { return shifting() || (variant != null || variableOssuary()) && tier.id().equals("hard"); }
+        long ossuaryShift(long now) { return Math.max(0, now - embarkedAt) / DungeonRotation.SHIFT_MS; }
+
+        OssuaryDungeon.Station mechanism(String room) {
+            if (tidewardenGrotto()) return TidewardenDungeon.mechanism(room);
+            if (riptide()) return RiptideDungeon.mechanism(room);
+            return moonwatch() ? MoonwatchDungeon.mechanism(room) : OssuaryDungeon.mechanism(room, route.version());
+        }
+
+        Map<String, String> gatedExits(Exploration.State state, Map<String, String> exits, OssuaryDungeon.Progress progress) {
+            if (tidewardenGrotto()) return TidewardenDungeon.gated(state, exits, progress);
+            if (riptide()) return RiptideDungeon.gated(state, exits, progress);
+            return moonwatch() ? MoonwatchDungeon.gated(state, exits, progress) : progress.exits(state, exits);
+        }
+
+        Map<String, String> visibleExits(Exploration.State state, long now) {
+            var exits = engine.visibleExits(state);
+            if (!shifting()) return exits;
+            long phase = ossuaryShift(now);
+            if (procedural() && state.roomId().startsWith("gen_")) return ProceduralDungeon.shiftingPassage(state.roomId(), exits, phase);
+            if (tidewardenGrotto()) return TidewardenDungeon.shifted(state, layout, exits, phase, annexEntry);
+            if (riptide()) return RiptideDungeon.shifted(state, layout, exits, phase, annexEntry);
+            if (moonwatch()) return MoonwatchDungeon.shifted(state, layout, exits, phase, annexEntry);
+            if (variableOssuary()) return OssuaryDungeon.exits(state, layout, exits, phase, annexEntry);
+            return DungeonRotation.rotateDoors(exits, phase);
+        }
+
+        void entered(Exploration.State state, long now) {
+            if (procedural() && shifting()) geometryEpoch = ossuaryShift(now);
+            if (shifting() && state.previousRoom() != null) {
+                if (tidewardenGrotto()) annexEntry = TidewardenDungeon.annexEntry(state.previousRoom(), state.roomId(), annexEntry);
+                else if (riptide()) annexEntry = RiptideDungeon.annexEntry(state.previousRoom(), state.roomId(), annexEntry);
+                else if (moonwatch()) annexEntry = MoonwatchDungeon.annexEntry(state.previousRoom(), state.roomId(), annexEntry);
+                else if (variableOssuary()) annexEntry = OssuaryDungeon.annexEntry(state.previousRoom(), state.roomId(), annexEntry);
+            }
+        }
+
+        Exploration.State withReinforcements(Exploration.State state, long now) {
+            Long cleared = patrolVictories.get(state.roomId());
+            return cleared != null && now - cleared >= DungeonRotation.REINFORCEMENT_MS ? engine.reopenEncounter(state) : state;
+        }
+
+        boolean recordPatrolVictory(String encounter, String room, long now) {
+            if (!reinforcements()) return true;
+            boolean patrol = route != null ? OssuaryDungeon.PATROL.equals(encounter)
+                    : layout.rooms().get(room).kind() != DungeonGenerator.Kind.SEALED;
+            return !patrol || patrolVictories.put(room, now) == null;
+        }
 
         void recordBossVictory(String encounter) {
             if (route != null && encounter.equals(route.boss())) bossDefeated = true;
@@ -872,7 +1181,7 @@ final class ExpeditionSessions {
 
         Run(Exploration engine, DungeonGenerator.Layout layout, WorldModifier modifier,
             RankedSessions.PreparedParty party, List<LocalSettlement.Character> embarked, ExpeditionContent.Tier tier,
-            RankedSessions rules, CantoExpeditions.Route route, Snapshot snapshot) {
+            RankedSessions rules, CantoExpeditions.Route route, Integer variant, Snapshot snapshot) {
             this.engine = engine;
             this.layout = layout;
             this.modifier = modifier;
@@ -881,6 +1190,7 @@ final class ExpeditionSessions {
             this.tier = tier;
             this.rules = rules;
             this.route = route;
+            this.variant = variant;
             this.snapshot = snapshot;
         }
 
@@ -891,6 +1201,11 @@ final class ExpeditionSessions {
                     "state_hash", digest(state.hash() + "\n" + ContentJson.write(modifier.snapshot())
                             + "\n" + party.units() + "\n" + party.features() + "\n" + new TreeMap<>(party.minds())
                             + "\n" + new TreeMap<>(snapshot.minds()) + "\n" + ContentJson.write(snapshot.settlement()))));
+            if (snapshot.ossuary() != null || variant != null) trace.put("operation_times", List.copyOf(operationTimes));
+            if (variant != null) {
+                trace.put("layout_version", DungeonRotation.VERSION);
+                trace.put("layout_variant", variant);
+            }
             if (route != null && route.version() > 1) trace.put("layout_version", route.version());
             if (route != null && route.version() >= 3) {
                 var chunks = new TreeMap<String, Object>();
@@ -933,15 +1248,26 @@ final class ExpeditionSessions {
         var content = RankedEncounterContent.load(root);
         var ranked = new RankedSessions(content, wire, seed::intValue, ignored -> {});
         var results = new ArrayList<Map<String, Object>>();
+        var replayClock = new AtomicLong();
         var sessions = new ExpeditionSessions(ExpeditionContent.load(root, content), ranked, wire,
                 () -> modifier, seed::intValue, results::add, expected.get("embarked") instanceof List<?> embarked
                         ? LocalSettlement.replaying(embarked) : new LocalSettlement(null),
-                CantoExpeditions.load(root, version));
+                CantoExpeditions.load(root, version), replayClock::get);
+        List<?> operationTimes = expected.get("operation_times") instanceof List<?> times ? times : List.of();
+        if (version >= 5 && operationTimes.size() != commands.size()) return false;
+        Integer variant = expected.get("layout_variant") instanceof Number value ? value.intValue() : null;
+        if (version >= DungeonRotation.VERSION && variant == null) return false;
         int revision = 0;
+        long previous = Long.MIN_VALUE;
         for (Object command : commands) {
+            if (version >= 5) {
+                if (!(operationTimes.get(revision) instanceof Long now) || now < previous) return false;
+                replayClock.set(now);
+                previous = now;
+            }
             var response = sessions.reply(Map.of("type", "command_request", "session_id", "replay", "versions", VERSIONS,
                     "request_id", "r-" + revision, "idempotency_key", "c-" + revision,
-                    "expected_revision", revision, "command", command));
+                    "expected_revision", revision, "command", command), false, null, variant);
             if (!"command_result".equals(response.get("type")) || !wire.validResponse(response)) {
                 return false;
             }

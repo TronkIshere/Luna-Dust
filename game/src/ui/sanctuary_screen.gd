@@ -110,6 +110,18 @@ func present_company(heading: String, members: PackedStringArray) -> void:
 		(company.get_child(company.get_child_count() - 1) as Label).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 
+func present_mineral_stash(items: Array) -> Error:
+	if not _valid_rows(items, LOOT):
+		return ERR_INVALID_DATA
+	var stash: VBoxContainer = %MineralStash
+	_item_rows(stash, items)
+	if not items.is_empty():
+		_label(stash, "ui.sanctuary.mineral_stash")
+		stash.move_child(stash.get_child(-1), 0)
+	stash.visible = not items.is_empty()
+	return OK
+
+
 func set_embark_pending(value: bool) -> void:
 	_embarking = value
 	embark.disabled = _embarking or _rank_options.is_empty()
@@ -195,6 +207,7 @@ func _setup_party(roster: Array, tiers: Array, routes: Array) -> void:
 		for tier: Dictionary in tiers:
 			_tier.add_item(tier["label"])
 			_tier.set_item_metadata(_tier.item_count - 1, tier["id"])
+			_tier.get_popup().set_item_tooltip(_tier.item_count - 1, tr("ui.explore.map_rule." + str(tier["id"])))
 			if tier["id"] == previous:
 				_tier.select(_tier.item_count - 1)
 		row.add_child(_tier)

@@ -232,11 +232,14 @@ func _try_local_log() -> void:
 
 
 func _start_local_log(directory: String) -> void:
-	if get_tree().root.has_node("LocalPlaytestLog"):
+	if not is_inside_tree():
+		return
+	var tree := get_tree()
+	if tree.root.has_node("LocalPlaytestLog"):
 		return
 	var logger := PlaytestLog.new()
 	logger.name = "LocalPlaytestLog"
-	get_tree().root.add_child(logger)
+	tree.root.add_child(logger)
 	var result := logger.start(directory)
 	if result != OK:
 		logger.queue_free()

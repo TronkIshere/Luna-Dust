@@ -48,7 +48,7 @@ record CantoExpeditions(RankedEncounterContent ranked, CantoExpeditionGrammar gr
         }
         // The review grammar is opt-in until its content and recovery migration are accepted.
         var grammar = switch (version) {
-            case 1, 4 -> null;
+            case 1, 4, 5, 6, 7, OssuaryDungeon.VERSION, DungeonRotation.VERSION, RiptideDungeon.VERSION, TidewardenDungeon.VERSION, ProceduralDungeon.VERSION -> null;
             case 2 -> CantoExpeditionGrammar.load(root.resolve(PACK + "/expedition_grammar.json"));
             case 3 -> CantoExpeditionGrammar.load(root.resolve(PACK + "/expedition_grammar_v3.json"));
             default -> throw new IllegalArgumentException("Unknown Canto I layout version " + version);
@@ -60,10 +60,23 @@ record CantoExpeditions(RankedEncounterContent ranked, CantoExpeditionGrammar gr
     }
 
     List<String> soloRoutes() {
-        return version == 4 ? Stream.concat(ROUTES.stream(), Stream.of(RUINS_SCOUT, RUINS_WELL)).toList() : ROUTES;
+        return version >= 4 ? Stream.concat(ROUTES.stream(), Stream.of(RUINS_SCOUT, RUINS_WELL)).toList() : ROUTES;
     }
 
     Route route(String id, String tier, int seed) {
+        return route(id, tier, seed, null);
+    }
+
+    Route route(String id, String tier, int seed, Integer variant) {
+        if (version >= DungeonRotation.VERSION && variant == null) {
+            variant = "easy".equals(tier) ? 0 : Integer.remainderUnsigned(seed, DungeonRotation.count(id, version));
+        }
+        if (version >= ProceduralDungeon.VERSION && ProceduralDungeon.supports(id)) {
+            int authored = DungeonRotation.authoredVersion(id);
+            var base = new CantoExpeditions(ranked, null, authored)
+                    .route(id, tier, seed, variant % DungeonRotation.count(id, authored));
+            return "easy".equals(tier) ? base : ProceduralDungeon.extend(base, variant, "hell".equals(tier));
+        }
         boolean scout = RUINS_SCOUT.equals(id);
         boolean well = RUINS_WELL.equals(id);
         String boss = scout || well ? "canto1:root_mother" : id;
@@ -71,22 +84,37 @@ record CantoExpeditions(RankedEncounterContent ranked, CantoExpeditionGrammar gr
         String region = ranked.enemies().get(boss).region();
         var pool = ranked.spawnTables().get(region).get(tier);
         String patrol = pool.get(new CommandRandom(seed ^ 0x5AD2C01, 1).below(pool.size()));
-        var generated = version == 4 ? new CantoDungeon(region, boss, seed) : null;
+        if (version >= 5 && boss.equals(OssuaryDungeon.BOSS) && !scout) {
+            return OssuaryDungeon.route(Math.min(100, encounter.light() + 9), encounter.enemies(),
+                    well ? "canto1:lamp_keeper" : patrol, Math.min(version, DungeonRotation.VERSION), tier, variant == null ? seed : variant);
+        }
+        if (version >= DungeonRotation.VERSION && boss.equals(MoonwatchDungeon.BOSS)) {
+            return MoonwatchDungeon.route(Math.min(100, encounter.light() + 9), encounter.enemies(), patrol, tier,
+                    variant);
+        }
+        if (version >= RiptideDungeon.VERSION && boss.equals(RiptideDungeon.BOSS)) {
+            return RiptideDungeon.route(Math.min(100, encounter.light() + 9), encounter.enemies(), patrol, tier, variant);
+        }
+        if (version >= TidewardenDungeon.VERSION && boss.equals(TidewardenDungeon.BOSS)) {
+            return TidewardenDungeon.route(Math.min(100, encounter.light() + 9), encounter.enemies(), patrol, tier, variant);
+        }
+        int routeVersion = version >= DungeonRotation.VERSION ? DungeonRotation.VERSION : Math.min(version, 4);
+        var generated = routeVersion >= 4 ? new CantoDungeon(region, boss, variant == null ? seed : variant) : null;
         var layout = generated != null ? generated.build(scout ? "canto1:ruin_gallery" : TEMPLATES.get(boss))
                 : grammar == null ? legacyLayout(boss) : grammar.generate(region, TEMPLATES.get(boss), seed);
         var features = new HashMap<String, Exploration.Feature>();
         if (grammar != null) features.putAll(grammar.features(region));
         if (generated != null) features.putAll(generated.features());
-        int light = version == 4 ? Math.min(100, encounter.light() + 9) : encounter.light();
+        int light = routeVersion >= 4 ? Math.min(100, encounter.light() + 9) : encounter.light();
         if (scout) {
             // The first Ruins survey uses the existing V4 rooms but predates the Ossuary confrontation.
             features.remove("room-5");
-            return new Route(id, layout, light, Map.copyOf(features), Map.of(), version);
+            return new Route(id, layout, light, Map.copyOf(features), Map.of(), routeVersion);
         }
         features.put("room-1", new Exploration.Encounter(boss, false, 0));
         features.put(well ? "room-11" : "room-4", new Exploration.Encounter(PATROL, !well, 0));
         return new Route(boss, layout, light, Map.copyOf(features),
-                Map.of(boss, encounter.enemies(), PATROL, List.of(well ? "canto1:lamp_keeper" : patrol)), version);
+                Map.of(boss, encounter.enemies(), PATROL, List.of(well ? "canto1:lamp_keeper" : patrol)), routeVersion);
     }
 
     private static Layout legacyLayout(String id) {

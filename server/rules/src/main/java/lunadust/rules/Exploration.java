@@ -19,6 +19,7 @@ import static lunadust.rules.CombatMath.clamp;
 /** Java authority for the Phase 3 exploration loop. The Phase 2 Expedition remains frozen. */
 public final class Exploration {
     public static final int MAX_PACK_SLOTS = 16;
+    public static final int MINERAL_STACK_SIZE = 10;
     public static final int DEFAULT_LIGHT_DECAY = 6;
     public static final String RATION = "ration";
     public static final String OIL = "lantern_oil";
@@ -30,7 +31,7 @@ public final class Exploration {
     private static final int CAMP_NIGHT_RISK = 20;
     private static final Pattern ID = Pattern.compile("[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}");
 
-    public enum ItemKind { SUPPLY, FOUND_LOOT, RECOVERED_GEAR }
+    public enum ItemKind { SUPPLY, FOUND_LOOT, RECOVERED_GEAR, MINERAL }
     public enum CampSkill { TEND, COMFORT }
     public enum BattleOutcome { VICTORY, RETREAT, WIPE }
     public enum Reward { FULL, PARTIAL, NONE }
@@ -102,8 +103,53 @@ public final class Exploration {
         public boolean lastBreath() { return !dead && hp == 0; }
     }
 
-    public record PackItem(String id, ItemKind kind) {
-        public PackItem { requireId(id); java.util.Objects.requireNonNull(kind); }
+    public record PackItem(String id, ItemKind kind, int quantity) {
+        public PackItem(String id, ItemKind kind) { this(id, kind, 1); }
+
+        public PackItem {
+            requireId(id);
+            java.util.Objects.requireNonNull(kind);
+            if (quantity < 1 || quantity > (kind == ItemKind.MINERAL ? MINERAL_STACK_SIZE : 1)) {
+                throw new IllegalArgumentException("Invalid pack quantity");
+            }
+        }
+
+        @Override
+        public String toString() {
+            // Frozen replay hashes use the original two-field representation for existing items.
+            return "PackItem[id=" + id + ", kind=" + kind
+                    + (kind == ItemKind.MINERAL ? ", quantity=" + quantity : "") + "]";
+        }
+    }
+
+    public static int mineralCapacity(List<PackItem> pack, String mineral) {
+        int empty = (MAX_PACK_SLOTS - pack.size()) * MINERAL_STACK_SIZE;
+        return empty + pack.stream().filter(item -> item.kind() == ItemKind.MINERAL && item.id().equals(mineral))
+                .mapToInt(item -> MINERAL_STACK_SIZE - item.quantity()).sum();
+    }
+
+    /** Quantities are calculated by the expedition authority before any pack is changed. */
+    public static State carryMinerals(State state, String mineral, int quantity) {
+        if (quantity == 0) return state;
+        if (quantity < 0 || quantity > mineralCapacity(state.pack(), mineral) || state.ending() != null) {
+            throw new IllegalArgumentException("Mineral award does not fit");
+        }
+        var pack = new ArrayList<>(state.pack());
+        for (int index = 0; index < pack.size() && quantity > 0; index++) {
+            PackItem item = pack.get(index);
+            if (item.kind() != ItemKind.MINERAL || !item.id().equals(mineral)) continue;
+            int added = Math.min(quantity, MINERAL_STACK_SIZE - item.quantity());
+            pack.set(index, new PackItem(mineral, ItemKind.MINERAL, item.quantity() + added));
+            quantity -= added;
+        }
+        while (quantity > 0) {
+            int added = Math.min(quantity, MINERAL_STACK_SIZE);
+            pack.add(new PackItem(mineral, ItemKind.MINERAL, added));
+            quantity -= added;
+        }
+        return new State(state.rulesHash(), state.seed(), state.sequence(), state.roomId(), state.previousRoom(), state.light(),
+                state.lightDecay(), state.transitions(), state.party(), pack, state.visited(), state.resolved(),
+                state.discoveredHidden(), state.objectiveDone(), state.pendingEncounter(), state.ending());
     }
 
     public sealed interface Feature permits Curio, Trap, Encounter, Treasure, Camp, AuthoredEvent {}
@@ -125,9 +171,11 @@ public final class Exploration {
         public AuthoredEvent { requireId(id); requireModifier(stress); }
     }
 
-    public sealed interface Command permits Move, Interact, Approach, ResolveBattle, CampRest, UseOil, Discard,
+    public sealed interface Command permits Move, RoutedMove, Interact, Approach, ResolveBattle, CampRest, UseOil, Discard,
             Extract, DesperateRetreat, RecoverGear {}
     public record Move(String exitId) implements Command {}
+    /** Used only after the expedition authority validates a moving passage. */
+    public record RoutedMove(String destination) implements Command {}
     public record Interact(String memberId, String supplyId) implements Command {}
     /** Who struck first in the room, when the client resolved the approach in real time; null keeps the detection roll. */
     public enum Initiative { PARTY, ENEMY }
@@ -188,12 +236,18 @@ public final class Exploration {
     private final Map<String, Feature> features;
     private final Map<String, Map<String, String>> exits;
     private final String rulesHash;
+    private final Set<String> safeExits;
 
     public Exploration(DungeonGenerator.Layout layout, Map<String, Feature> features) {
+        this(layout, features, Set.of());
+    }
+
+    public Exploration(DungeonGenerator.Layout layout, Map<String, Feature> features, Set<String> safeExits) {
+        this.safeExits = Set.copyOf(safeExits);
         this.layout = java.util.Objects.requireNonNull(layout);
         this.features = Map.copyOf(features);
         exits = layout.exitsByRoom();
-        if (!layout.rooms().keySet().containsAll(features.keySet()) || !validLayout(layout)) {
+        if (!layout.rooms().keySet().containsAll(features.keySet()) || !layout.rooms().keySet().containsAll(safeExits) || !validLayout(layout)) {
             throw new IllegalArgumentException("Invalid exploration layout or feature room");
         }
         var contents = new StringBuilder("exploration_v1\n");
@@ -201,6 +255,7 @@ public final class Exploration {
         new TreeMap<>(layout.rooms()).forEach((id, room) -> contents.append('\n').append(id).append(' ')
                 .append(room.kind()).append(' ').append(room.cell()).append(' ').append(room.template()).append(' ')
                 .append(new TreeMap<>(exits.get(id))).append(' ').append(this.features.get(id)));
+        if (!safeExits.isEmpty()) contents.append("\nsafe_exits ").append(new TreeSet<>(safeExits));
         rulesHash = digest(contents.toString());
     }
 
@@ -221,6 +276,17 @@ public final class Exploration {
                     || state.discoveredHidden().contains(destination)) visible.put(direction, destination);
         });
         return Collections.unmodifiableMap(visible);
+    }
+
+    /** Reopen an encounter without losing the rest of the room history. */
+    public State reopenEncounter(State state) {
+        if (state.pendingEncounter() != null || state.ending() != null
+                || !(features.get(state.roomId()) instanceof Encounter) || !state.resolved().contains(state.roomId())) return state;
+        var resolved = new TreeSet<>(state.resolved());
+        resolved.remove(state.roomId());
+        return new State(state.rulesHash(), state.seed(), state.sequence(), state.roomId(), state.previousRoom(),
+                state.light(), state.lightDecay(), state.transitions(), state.party(), state.pack(), state.visited(),
+                resolved, state.discoveredHidden(), state.objectiveDone(), state.pendingEncounter(), state.ending());
     }
 
     /** The unresolved encounter of the current room, or null (#288: the room shows its foe by type). */
@@ -254,7 +320,7 @@ public final class Exploration {
         }
         if (!state.pack().isEmpty()) actions.add("discard");
         if (state.light() < 100 && supplyCount(state.pack(), OIL) > 0) actions.add("use_oil");
-        if (state.roomId().equals(layout.extraction()) && !blocksExit(feature)) actions.add("extract");
+        if ((state.roomId().equals(layout.extraction()) || safeExits.contains(state.roomId())) && !blocksExit(feature)) actions.add("extract");
         actions.add("desperate_retreat");
         return Collections.unmodifiableSet(actions);
     }
@@ -374,7 +440,9 @@ public final class Exploration {
 
         String execute(Command command) {
             Feature feature = currentFeature(start);
-            if (command instanceof Move move) return move(move, feature);
+            if (command instanceof Move move)
+                return move(move.exitId() == null ? null : visibleExits(start).get(move.exitId()), feature);
+            if (command instanceof RoutedMove routed) return move(routed.destination(), feature);
             if (command instanceof Interact action) return interact(action, feature);
             if (command instanceof Approach approach) return approach(approach, feature);
             if (command instanceof CampRest rest) return camp(rest, feature);
@@ -395,8 +463,9 @@ public final class Exploration {
                 return null;
             }
             if (command instanceof Extract) {
-                if (!roomId.equals(layout.extraction()) || blocksExit(feature)) return "extraction_unavailable";
-                finish(objectiveDone ? Ending.FULL_EXTRACTION : Ending.PARTIAL_EXTRACTION);
+                boolean primary = roomId.equals(layout.extraction());
+                if ((!primary && !safeExits.contains(roomId)) || blocksExit(feature)) return "extraction_unavailable";
+                finish(primary && objectiveDone ? Ending.FULL_EXTRACTION : Ending.PARTIAL_EXTRACTION);
                 return null;
             }
             if (command instanceof RecoverGear recovery) {
@@ -415,11 +484,9 @@ public final class Exploration {
             return "invalid_command";
         }
 
-        private String move(Move command, Feature feature) {
+        private String move(String destination, Feature feature) {
             if (blocksExit(feature)) return "room_blocked";
-            if (command.exitId() == null) return "invalid_exit";
-            String destination = visibleExits(start).get(command.exitId());
-            if (destination == null) return "invalid_exit";
+            if (destination == null || !layout.rooms().containsKey(destination)) return "invalid_exit";
             previousRoom = roomId;
             roomId = destination;
             boolean first = visited.add(roomId);

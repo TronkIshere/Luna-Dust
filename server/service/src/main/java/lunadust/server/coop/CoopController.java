@@ -39,7 +39,7 @@ final class CoopController {
             Map.entry("avoid", Set.of("member_id")), Map.entry("interact", Set.of("member_id")),
             Map.entry("recover_gear", Set.of("member_id", "item_id")), Map.entry("loot_corpse", Set.of("item_id")),
             Map.entry("camp", Set.of("member_id", "skill")),
-            Map.entry("discard", Set.of("slot")), Map.entry("use_oil", Set.of()), Map.entry("extract", Set.of()),
+            Map.entry("discard", Set.of("slot")), Map.entry("mine", Set.of("deposit_id")), Map.entry("use_oil", Set.of()), Map.entry("extract", Set.of()),
             Map.entry("desperate_retreat", Set.of()));
 
     private final CoopService service;
@@ -136,6 +136,7 @@ final class CoopController {
             if (field.getKey().equals("slot") && type.equals("discard")) {
                 if (number(field.getValue(), 0) > Integer.MAX_VALUE) throw bad();
             }
+            else if (field.getKey().equals("ossuary_shift") && type.equals("move")) number(field.getValue(), 0);
             else if (!field.getKey().equals("type") && (required.contains(field.getKey())
                     || field.getKey().equals("initiative") && type.equals("approach")
                     || field.getKey().equals("supply_id") && type.equals("interact")

@@ -85,7 +85,7 @@ func present(view: Dictionary, selected: String = "") -> Error:
 
 
 func _tier_text() -> String:
-	return "%s  ·  %s %d" % [RankedArena.short_name(_tier_line[0]), tr(TIERS[_tier_index]), _tier_line[1]]
+	return "%s  (%s %d)" % [RankedArena.short_name(_tier_line[0]), tr(TIERS[_tier_index]), _tier_line[1]]
 
 
 ## The tier line follows a language switch (#287); banners and barks are short-lived and keep their language.
@@ -114,13 +114,13 @@ func present_event(event: Dictionary) -> Error:
 	var name := RankedArena.short_name(event["member_id"])
 	match event["type"]:
 		"stress_tic":
-			bark.text = "%s  ·  “%s”" % [name, tr(BARKS[event["tic"]])]
+			bark.text = "%s: “%s”" % [name, tr(BARKS[event["tic"]])]
 			bark.show()
 			_message_timer.start()
 		"stress_break":
 			var afflicted := event.has("affliction")
 			var result: String = event.get("affliction", event.get("clarity"))
-			_queue_banner("%s  ·  %s  ·  %s" % [tr("ui.stress.affliction" if afflicted else "ui.stress.clarity"), Localization.display(result), name],
+			_queue_banner("%s: %s (%s)" % [tr("ui.stress.affliction" if afflicted else "ui.stress.clarity"), Localization.display(result), name],
 				Color("#f1b0bc") if afflicted else Color("#b9e3d2"))
 		"stress_collapse":
 			_queue_banner(tr("ui.stress.collapse") % name, Color("#ffaaa9"))

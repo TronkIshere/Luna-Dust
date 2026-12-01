@@ -27,8 +27,9 @@ public final class ExpeditionSessionsTest {
         var initial = asMap(opened.get("view"));
         var detail = asMap(initial.get("expedition"));
         require("room-0".equals(initial.get("room_id")) && size(detail.get("pack")) == 16
-                && size(detail.get("map")) < 15 && !initial.containsKey("seed") && !detail.containsKey("rng_state"),
-                "Embark only exposes known rooms and a full pack");
+                && "provided".equals(detail.get("chart_mode")) && size(detail.get("map")) > 3
+                && !initial.containsKey("seed") && !detail.containsKey("rng_state"),
+                "Easy supplies the public chart without a seed or random state");
         var equipment = asMap(asMap(sessions.presentation("one", 1, null, null).get("metadata")).get("equipment"));
         var knight = asMap(equipment.get("knight_1"));
         require(knight.containsKey("weapon") && knight.containsKey("armour") && !knight.containsKey("trinket_1")

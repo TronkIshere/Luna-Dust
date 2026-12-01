@@ -10,6 +10,8 @@
     }
   ],
   "$defs": {
+    "roomPlanPoint": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "integer", "minimum": 1, "maximum": 27 } },
+    "roomPlanStations": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "$ref": "#/$defs/roomPlanPoint" } },
     "id": {
       "type": "string",
       "minLength": 1,
@@ -84,10 +86,25 @@
               "items": {
                 "type": "object",
                 "properties": {
-                  "id": {"enum": ["ration", "bandage", "lantern_oil", "key", "tool"]},
-                  "quantity": {"type": "integer", "minimum": 1, "maximum": 16}
+                  "id": {
+                    "enum": [
+                      "ration",
+                      "bandage",
+                      "lantern_oil",
+                      "key",
+                      "tool"
+                    ]
+                  },
+                  "quantity": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 16
+                  }
                 },
-                "required": ["id", "quantity"],
+                "required": [
+                  "id",
+                  "quantity"
+                ],
                 "additionalProperties": false
               }
             },
@@ -114,7 +131,8 @@
             },
             "exit_id": {
               "$ref": "#/$defs/id"
-            }
+            },
+            "ossuary_shift": { "type": "integer", "minimum": 0 }
           },
           "required": [
             "type",
@@ -296,6 +314,15 @@
             "member_id",
             "skill"
           ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {"const": "mine"},
+            "deposit_id": {"$ref": "#/$defs/id"}
+          },
+          "required": ["type", "deposit_id"],
           "additionalProperties": false
         },
         {
@@ -532,6 +559,11 @@
         },
         "type_id": {
           "$ref": "#/$defs/id"
+        },
+        "boss_phase": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3
         }
       },
       "required": [
@@ -625,24 +657,27 @@
     "expeditionPack": {
       "type": "array",
       "items": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "$ref": "#/$defs/id"
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "id": {"$ref": "#/$defs/id"},
+              "kind": {"enum": ["supply", "found_loot", "recovered_gear"]}
+            },
+            "required": ["id", "kind"],
+            "additionalProperties": false
           },
-          "kind": {
-            "enum": [
-              "supply",
-              "found_loot",
-              "recovered_gear"
-            ]
+          {
+            "type": "object",
+            "properties": {
+              "id": {"$ref": "#/$defs/id"},
+              "kind": {"const": "mineral"},
+              "quantity": {"type": "integer", "minimum": 1, "maximum": 10}
+            },
+            "required": ["id", "kind", "quantity"],
+            "additionalProperties": false
           }
-        },
-        "required": [
-          "id",
-          "kind"
-        ],
-        "additionalProperties": false
+        ]
       },
       "maxItems": 16
     },
@@ -665,6 +700,47 @@
           "minimum": -2147483648,
           "maximum": 2147483647
         },
+        "room_plan": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["rows", "spawn", "doors", "stations", "relays", "resonators", "current", "foe"],
+          "properties": {
+            "rows": { "type": "array", "minItems": 9, "maxItems": 19, "items": { "type": "string", "minLength": 13, "maxLength": 29, "pattern": "^[.#~]+$" } },
+            "spawn": { "$ref": "#/$defs/roomPlanPoint" },
+            "foe": { "$ref": "#/$defs/roomPlanPoint" },
+            "doors": {
+              "type": "object", "additionalProperties": false, "required": [],
+              "properties": {
+                "east": { "$ref": "#/$defs/roomPlanPoint" }, "north": { "$ref": "#/$defs/roomPlanPoint" },
+                "west": { "$ref": "#/$defs/roomPlanPoint" }, "south": { "$ref": "#/$defs/roomPlanPoint" }
+              }
+            },
+            "stations": { "$ref": "#/$defs/roomPlanStations" },
+            "relays": { "$ref": "#/$defs/roomPlanStations" },
+            "resonators": { "$ref": "#/$defs/roomPlanStations" },
+            "current": { "type": "array", "maxItems": 8, "items": { "$ref": "#/$defs/roomPlanPoint" } }
+          }
+        },
+        "ossuary_station": {
+          "type": "object",
+          "properties": {
+            "step": { "type": "integer", "minimum": 1, "maximum": 3 },
+            "started": { "type": "boolean" },
+            "remaining_ms": { "type": "integer", "minimum": 0, "maximum": 180000 },
+            "window_ms": { "type": "integer", "minimum": 0, "maximum": 32000 },
+            "beats": { "type": "integer", "minimum": 0, "maximum": 14 },
+            "total": { "type": "integer", "minimum": 1, "maximum": 15 },
+            "mechanism": { "enum": ["water", "rope", "counterweight", "lamp", "baffle", "echo", "bell", "roots", "sluice", "cocoon"] },
+            "input": { "$ref": "#/$defs/id" }
+          },
+          "required": ["step", "started", "remaining_ms"],
+          "additionalProperties": false
+        },
+        "ossuary_shift": { "type": "integer", "minimum": 0 },
+        "ossuary_reinforcements": { "type": "boolean" },
+        "ossuary_evidence": { "type": "boolean" },
+        "ossuary_seals": { "type": "integer", "minimum": 0, "maximum": 2 },
+        "tidewarden_anchors": { "type": "integer", "minimum": 0, "maximum": 3 },
         "feature": {
           "enum": [
             "none",
@@ -751,6 +827,30 @@
           ],
           "additionalProperties": false
         },
+        "mineral_deposits": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {"$ref": "#/$defs/id"},
+              "mineral": {"$ref": "#/$defs/id"},
+              "quantity": {"type": "integer", "minimum": 1, "maximum": 10}
+            },
+            "required": ["id", "mineral", "quantity"],
+            "additionalProperties": false
+          }
+        },
+        "chart_mode": { "enum": ["provided", "sketch", "none"] },
+        "chart_links": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": { "$ref": "#/$defs/id" }
+          }
+        },
         "map": {
           "type": "array",
           "items": {
@@ -769,6 +869,7 @@
                 "minimum": -32768,
                 "maximum": 32767
               },
+              "template": { "$ref": "#/$defs/id" },
               "visited": {
                 "type": "boolean"
               }
@@ -952,6 +1053,73 @@
                   "additionalProperties": false
                 }
               ]
+            },
+            "bosses": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "boss_id": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "tide": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 3
+                  },
+                  "shutter": {
+                    "type": "boolean"
+                  },
+                  "burned": {
+                    "type": "boolean"
+                  },
+                  "vulnerable": {
+                    "$ref": "#/$defs/count"
+                  },
+                  "calm": {
+                    "$ref": "#/$defs/count"
+                  },
+                  "skill_id": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "ranks": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 4
+                    },
+                    "maxItems": 4
+                  },
+                  "targets": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/id"
+                    }
+                  },
+                  "damage": {
+                    "$ref": "#/$defs/count"
+                  },
+                  "threshold": {
+                    "$ref": "#/$defs/count"
+                  },
+                  "mark_skill": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "mark_target": {
+                    "$ref": "#/$defs/id"
+                  }
+                },
+                "required": [
+                  "boss_id",
+                  "tide",
+                  "shutter",
+                  "burned",
+                  "vulnerable",
+                  "calm"
+                ],
+                "additionalProperties": false
+              }
             }
           },
           "required": [
@@ -1067,10 +1235,24 @@
                 "$ref": "#/$defs/recruitOffer"
               }
             },
-            "rest_currency": {"const": "gold"},
+            "rest_currency": {
+              "const": "gold"
+            },
             "rest_cost": {
               "type": "integer",
               "minimum": 0
+            },
+            "mineral_stash": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {"$ref": "#/$defs/id"},
+                  "quantity": {"type": "integer", "minimum": 1, "maximum": 99}
+                },
+                "required": ["id", "quantity"],
+                "additionalProperties": false
+              }
             },
             "roster_limit": {
               "type": "integer",
@@ -1107,7 +1289,9 @@
               "type": "array",
               "minItems": 1,
               "uniqueItems": true,
-              "items": {"$ref": "#/$defs/id"}
+              "items": {
+                "$ref": "#/$defs/id"
+              }
             },
             "tiers": {
               "type": "array",
@@ -1311,6 +1495,61 @@
             "target_id",
             "result",
             "hp_delta"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "boss_cue"
+            },
+            "actor_id": {
+              "$ref": "#/$defs/id"
+            },
+            "skill_id": {
+              "$ref": "#/$defs/id"
+            },
+            "cue": {
+              "enum": [
+                "prepare",
+                "phase_cancel",
+                "cut",
+                "cleanse",
+                "dark",
+                "calm",
+                "empty",
+                "stun",
+                "low-water",
+                "interrupt",
+                "closed",
+                "drain",
+                "burn"
+              ]
+            },
+            "ranks": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 4
+              },
+              "maxItems": 4
+            },
+            "targets": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/id"
+              }
+            }
+          },
+          "required": [
+            "type",
+            "actor_id",
+            "skill_id",
+            "cue",
+            "ranks",
+            "targets"
           ],
           "additionalProperties": false
         },
@@ -2136,6 +2375,9 @@
             "invalid_slot",
             "extraction_unavailable",
             "room_blocked",
+            "ossuary_route_locked",
+            "ossuary_passage_shifted",
+            "ossuary_operation_in_progress",
             "invalid_exit",
             "invalid_member",
             "wrong_supply",

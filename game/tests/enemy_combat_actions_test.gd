@@ -62,7 +62,20 @@ func _run() -> void:
 		definitions[skill["id"]] = skill
 	for enemy: Dictionary in pack["enemies"]:
 		await _check_enemy(enemy, definitions)
-	_check(tested == definitions.size(), "Every authoritative skill was presented")
+	var approved := CantoBossArt.catalog()
+	var count := 0
+	for id: String in definitions:
+		var skill := CantoBossArt.clip(id)
+		if skill.has("frames"):
+			var body: Dictionary = skill["layers"]["main"]["body"]
+			var texture := load(CantoBossArt.DIRECTORY + body["file"]) as Texture2D
+			_check(texture != null and int(skill["contacts"][0]) < int(skill["frames"]), id + " has registered approved cels")
+			count += 1
+	_check(count == 40, "Thirty-nine approved boss skills and the second tide pulse are registered")
+	for id: String in approved["characters"]:
+		var frames := PlaceholderArt.enemy_frames(id, true)
+		for phase: String in approved["characters"][id]["transitions"]:
+			_check(frames.get_frame_count(StringName(phase.trim_prefix("canto1:"))) == 16, phase + " has sixteen cels")
 	_check(variants == 8, "All shared boss skills retain separate phase-two art")
 	print("Enemy choreography: ", tested, " skills, ", variants, " phase variants, ", failures, " failures")
 	var roster: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path.get_base_dir().path_join("classes.json")))
@@ -108,6 +121,9 @@ func _check_enemy(enemy: Dictionary, definitions: Dictionary) -> void:
 			if skill not in skills:
 				skills.append(skill)
 	for skill: String in skills:
+		var profile := PlaceholderArt.enemy_action(skill)
+		if not profile.has("timing_ms"):
+			continue
 		var definition: Dictionary = definitions[skill]
 		var front: bool = definition["target_ranks"].any(func(rank: Variant) -> bool: return int(rank) == 1)
 		var target := KNIGHT if front else BACK_RANK

@@ -1,0 +1,25 @@
+{
+  "format": "canto1-minerals-v1",
+  "minerals": [
+    {"id": "canto1:mineral_iron_ore", "rooms": ["canto1:ossuary.p1", "canto1:moonwatch.p1", "canto1:riptide.p2", "canto1:warden_grotto.p3"], "quantity": [3, 5]},
+    {"id": "canto1:mineral_copper_ore", "rooms": ["canto1:ossuary.p4", "canto1:moonwatch.p1", "canto1:riptide.p1", "canto1:warden_grotto.p1"], "quantity": [3, 5]},
+    {"id": "canto1:mineral_tin", "rooms": ["canto1:ossuary.p2", "canto1:moonwatch.p2", "canto1:riptide.p2"], "quantity": [1, 3]},
+    {"id": "canto1:mineral_coal", "rooms": ["canto1:ossuary.p3", "canto1:moonwatch.p1", "canto1:riptide.p1", "canto1:warden_grotto.p1"], "quantity": [3, 5]},
+    {"id": "canto1:mineral_limestone", "rooms": ["canto1:ossuary.p6", "canto1:riptide.p3", "canto1:warden_grotto.p4"], "quantity": [1, 3]},
+    {"id": "canto1:mineral_zinc", "rooms": ["canto1:moonwatch.p2", "canto1:riptide.p1"], "quantity": [1, 3]},
+    {"id": "canto1:mineral_nickel", "rooms": ["canto1:moonwatch.p4", "canto1:warden_grotto.p3"], "quantity": [1, 3]},
+    {"id": "canto1:mineral_manganese", "rooms": ["canto1:ossuary.p3", "canto1:warden_grotto.p4"], "quantity": [1, 3]},
+    {"id": "canto1:mineral_borax", "rooms": ["canto1:moonwatch.p2", "canto1:riptide.p2"], "quantity": [1, 3]},
+    {"id": "canto1:mineral_rock_salt", "rooms": ["canto1:riptide.p2", "canto1:warden_grotto.p2"], "quantity": [1, 3]},
+    {"id": "canto1:mineral_quartz", "rooms": ["canto1:ossuary.p4", "canto1:moonwatch.p3"], "quantity": [1, 3]},
+    {"id": "canto1:mineral_volcanic_stone", "rooms": ["canto1:ossuary.p5", "canto1:warden_grotto.p4"], "quantity": [1, 3]},
+    {"id": "canto1:mineral_flint", "rooms": ["canto1:ossuary.p1", "canto1:riptide.p3"], "quantity": [1, 3]},
+    {"id": "canto1:mineral_mica", "rooms": ["canto1:moonwatch.p3", "canto1:warden_grotto.p1"], "quantity": [1, 3]},
+    {"id": "canto1:mineral_garnet", "rooms": ["canto1:ossuary.p6", "canto1:moonwatch.p5"], "quantity": [1, 3]},
+    {"id": "canto1:mineral_bone_calcite", "rooms": ["canto1:ossuary.b2"], "quantity": [1, 3]},
+    {"id": "canto1:mineral_moon_echo_silver", "rooms": ["canto1:moonwatch.v1"], "quantity": [1, 3]},
+    {"id": "canto1:mineral_tide_shell_stone", "rooms": ["canto1:riptide.v1"], "quantity": [1, 3]},
+    {"id": "canto1:mineral_deep_anchor_stone", "rooms": ["canto1:warden_grotto.v1"], "quantity": [1, 3]},
+    {"id": "canto1:mineral_azure_crystal", "rooms": ["canto1:ossuary.x1", "canto1:moonwatch.r1", "canto1:riptide.r1", "canto1:warden_grotto.r1"], "quantity": [1, 3], "tiers": ["hard", "hell"], "requires_evidence": true}
+  ]
+}

@@ -26,7 +26,13 @@ final class CoopExplorationBridge {
 
     static Exploration.Accepted resolve(Exploration engine, Exploration.State before, long account, RankedBattle.State battle,
                                         List<CoopPartyRules.Actor> owners, Map<String, StressMind.State> minds, int bandagesSpent) {
-        if (before.pendingEncounter() == null || battle.outcome() == RankedBattle.Outcome.ACTIVE || bandagesSpent < 0) {
+        return resolve(engine, before, account, battle, owners, minds, bandagesSpent, 0);
+    }
+
+    static Exploration.Accepted resolve(Exploration engine, Exploration.State before, long account, RankedBattle.State battle,
+                                        List<CoopPartyRules.Actor> owners, Map<String, StressMind.State> minds,
+                                        int bandagesSpent, int oilSpent) {
+        if (before.pendingEncounter() == null || battle.outcome() == RankedBattle.Outcome.ACTIVE || bandagesSpent < 0 || oilSpent < 0) {
             throw new IllegalArgumentException("A terminal battle and its originating expedition are required");
         }
         var party = new ArrayList<Exploration.Member>();
@@ -50,6 +56,14 @@ final class CoopExplorationBridge {
             }
         }
         if (bandagesSpent != 0) throw new IllegalStateException("Battle overdraws the account's own bandages");
+        for (var iterator = pack.iterator(); iterator.hasNext() && oilSpent > 0;) {
+            var item = iterator.next();
+            if (item.kind() == Exploration.ItemKind.SUPPLY && item.id().equals(Exploration.OIL)) {
+                iterator.remove();
+                oilSpent--;
+            }
+        }
+        if (oilSpent != 0) throw new IllegalStateException("Battle overdraws the account's own oil");
         var outcome = party.stream().allMatch(Exploration.Member::dead) ? Exploration.BattleOutcome.WIPE
                 : switch (battle.outcome()) {
                     case VICTORY -> Exploration.BattleOutcome.VICTORY;

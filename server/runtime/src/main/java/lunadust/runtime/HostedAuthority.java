@@ -31,6 +31,7 @@ public final class HostedAuthority {
     private final LocalSettlement settlement;
     private final IntSupplier seeds;
     private CantoExpeditions cooperativeCanto;
+    private Long acceptedAt;
     private WorldModifier worldModifier;  // the World Director activation for this reply; null = the pack's modifier file
 
     public HostedAuthority(Content content, IntSupplier seeds) {
@@ -39,13 +40,16 @@ public final class HostedAuthority {
         RankedSessions ranked = new RankedSessions(content.ranked(), content.wire(), seeds, trace -> { });
         settlement = new LocalSettlement(null);
         sessions = new ExpeditionSessions(content.expedition(), ranked, content.wire(),
-                () -> worldModifier != null ? worldModifier : WorldModifier.load(content.modifier()), seeds, trace -> { }, settlement);
+                () -> worldModifier != null ? worldModifier : WorldModifier.load(content.modifier()), seeds, trace -> { }, settlement, null,
+                () -> acceptedAt != null ? acceptedAt : System.currentTimeMillis());
     }
 
     /** True while an expedition is running; its content version is pinned until it ends. */
     public boolean hasActiveRun() {
         return sessions.hasActiveRun();
     }
+
+    public boolean hasSession(String id) { return sessions.hasSession(id); }
 
     CantoExpeditions cooperativeCanto() { return cooperativeCanto; }
 
@@ -131,9 +135,36 @@ public final class HostedAuthority {
     }
 
     public Map<String, Object> reply(Object request, Object worldModifier, boolean enableRecoveryForNewRuns, Boolean dustDrop) {
+        return reply(request, worldModifier, enableRecoveryForNewRuns, dustDrop, null);
+    }
+
+    public Map<String, Object> reply(Object request, Object worldModifier, boolean enableRecoveryForNewRuns, Boolean dustDrop,
+                                     Long acceptedAt) {
+        return reply(request, worldModifier, enableRecoveryForNewRuns, dustDrop, acceptedAt, null);
+    }
+
+    public Map<String, Object> reply(Object request, Object worldModifier, boolean enableRecoveryForNewRuns, Boolean dustDrop,
+                                     Long acceptedAt, Integer variant) {
+        return reply(request, worldModifier, enableRecoveryForNewRuns, dustDrop, acceptedAt, variant, DungeonRotation.VERSION);
+    }
+
+    public Map<String, Object> reply(Object request, Object worldModifier, boolean enableRecoveryForNewRuns, Boolean dustDrop,
+                                     Long acceptedAt, Integer variant, int layoutVersion) {
+        return reply(request, worldModifier, enableRecoveryForNewRuns, dustDrop, acceptedAt, variant, layoutVersion, false);
+    }
+
+    public Map<String, Object> reply(Object request, Object worldModifier, boolean enableRecoveryForNewRuns, Boolean dustDrop,
+                                     Long acceptedAt, Integer variant, int layoutVersion, boolean miningEnabled) {
         this.worldModifier = worldModifier == null ? null : WorldModifier.parse(worldModifier);
-        sessions.useSoloRoutes(dustDrop == null ? null : cooperativeCanto);
-        return sessions.reply(request, enableRecoveryForNewRuns, dustDrop);
+        var routes = dustDrop == null || cooperativeCanto == null ? null
+                : acceptedAt == null ? cooperativeCanto : new CantoExpeditions(cooperativeCanto.ranked(), null, variant == null ? OssuaryDungeon.VERSION : layoutVersion);
+        sessions.useSoloRoutes(routes);
+        this.acceptedAt = acceptedAt;
+        try {
+            return sessions.reply(request, enableRecoveryForNewRuns, dustDrop, variant, miningEnabled);
+        } finally {
+            this.acceptedAt = null;
+        }
     }
 
     public FallenGear.Origin recoveryOrigin(String session) { return sessions.recoveryOrigin(session); }

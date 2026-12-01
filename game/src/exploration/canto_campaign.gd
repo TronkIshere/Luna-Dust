@@ -20,8 +20,8 @@ const CONTRACTS := [
 ]
 const ROOM_DIALOGUE := {
 	"canto1:quest_ruins": {"room-6": "canto1:dlg_first_camp"},
-	"canto1:quest_ruins_well": {"room-1": "canto1:dlg_ossuary_well"},
-	"canto1:tide_eye_matriarch": {"room-1": "canto1:dlg_tide_pool"},
+	"canto1:quest_ruins_well": {"room-1": "canto1:dlg_ossuary_well", "b1": "canto1:dlg_ossuary_well"},
+	"canto1:tide_eye_matriarch": {"room-1": "canto1:dlg_tide_pool", "b1": "canto1:dlg_tide_pool"},
 }
 const STORY_FONT := preload("res://assets/fonts/body_12.tres")
 const SPEED := 100.0
