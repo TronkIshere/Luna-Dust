@@ -110,6 +110,10 @@ func test_pause_menu() -> void:
 	root.add_child(combat)
 	await frames(2)
 	check(combat.buttons["quit"].disabled, "Quit is not offered during combat (GDD §9)")
+	combat.update_context("expedition", true)
+	check(combat.buttons["quit"].disabled, "An in-flight command keeps Quit unavailable")
+	combat.update_context("combat")
+	check(combat.buttons["quit"].disabled and combat.state == "combat", "An open menu follows the combat transition")
 	var resumed := [false]
 	combat.resumed.connect(func() -> void: resumed[0] = true)
 	await key(KEY_ESCAPE)

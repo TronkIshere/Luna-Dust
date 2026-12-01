@@ -464,10 +464,16 @@ func _refresh_exploration_stress() -> void:
 
 func _refresh_walk_ui() -> void:
 	if _view.get("type") == "exploration":
-		if _explore.has_overlay():
+		if _explore.has_overlay() or is_instance_valid(_pause):
 			_room._idle_player()
-		_room.set_physics_process(not _busy and _room.visible and not _explore.has_overlay())
+		_sync_walk_input()
 		_refresh_exploration_stress()
+
+
+func _sync_walk_input() -> void:
+	if _room != null:
+		_room.set_physics_process(not _busy and _view.get("type") == "exploration" and _room.visible
+			and not _explore.has_overlay() and not is_instance_valid(_pause))
 
 
 func _present_stress(view: Dictionary) -> void:
@@ -616,12 +622,24 @@ func open_pause() -> PauseMenu:
 		return _pause
 	_pause = PauseMenu.new(pause_state())
 	_pause.quit_confirmed.connect(_quit_from_pause)
+	_pause.tree_exited.connect(_on_pause_closed)
 	$UI.add_child(_pause)
+	_pause.update_context(pause_state(), _busy)
+	_refresh_walk_ui()
 	return _pause
 
 
+func _on_pause_closed() -> void:
+	_pause = null
+	if is_inside_tree() and not is_queued_for_deletion():
+		_sync_walk_input()
+
+
 func _quit_from_pause() -> void:
-	if pause_state() == "expedition":
+	var state := pause_state()
+	if _busy or state == "combat":
+		return
+	if state == "expedition":
 		_command({"type": "desperate_retreat"})
 	else:
 		_go_to_title()
@@ -654,8 +672,10 @@ func _set_busy(busy: bool) -> void:
 	_pass.disabled = busy or awaiting_peer
 	_start_button.disabled = busy or _party.is_empty()
 	_hud.set_input_locked(busy or awaiting_peer)
+	if is_instance_valid(_pause):
+		_pause.update_context(pause_state(), busy)
 	if _room != null:
-		_room.set_physics_process(not busy and _view.get("type") == "exploration" and _room.visible and not _explore.has_overlay())
+		_sync_walk_input()
 		_explore.set_input_locked(busy)
 	if busy:
 		_arena.set_targets([])

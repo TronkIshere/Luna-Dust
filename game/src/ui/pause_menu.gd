@@ -38,18 +38,27 @@ func _ready() -> void:
 	title.text = "ui.pause.title"
 	title.theme_type_variation = &"HeadingLabel"
 	rows.add_child(title)
-	var quit_id := "ui.pause.leave_expedition" if state == "expedition" else "ui.pause.quit_title"
 	for entry: Array in [["resume", "ui.pause.resume", resume], ["settings", "ui.title.settings", _open_settings],
-			["journal", "ui.pause.journal", _open_journal], ["quit", quit_id, _quit]]:
+		["journal", "ui.pause.journal", _open_journal], ["quit", "ui.pause.quit_title", _quit]]:
 		var button := Button.new()
 		button.text = entry[1]
 		button.pressed.connect(entry[2])
 		rows.add_child(button)
 		buttons[entry[0]] = button
-	if state == "combat":
-		buttons["quit"].disabled = true
-		buttons["quit"].tooltip_text = "ui.pause.no_quit_combat"
+	update_context(state)
 	UiFocus.later(buttons["resume"])
+
+
+func update_context(current_state: String, command_pending := false) -> void:
+	state = current_state
+	var leave: Button = buttons["quit"]
+	leave.text = "ui.pause.leave_expedition" if state == "expedition" else "ui.pause.quit_title"
+	leave.disabled = state == "combat" or command_pending
+	leave.tooltip_text = "ui.pause.no_quit_combat" if state == "combat" else ""
+	if leave.disabled and is_instance_valid(_confirm):
+		_confirm.queue_free()
+		_confirm = null
+		UiFocus.later(buttons["resume"])
 
 
 func resume() -> void:
@@ -86,6 +95,8 @@ func _back_from_overlay() -> void:
 
 
 func _quit() -> void:
+	if buttons["quit"].disabled:
+		return
 	if state != "expedition":
 		quit_confirmed.emit()
 		queue_free()
