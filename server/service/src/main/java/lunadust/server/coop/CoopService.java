@@ -264,7 +264,8 @@ final class CoopService {
                     .param(run.id()).param(encounter).param(member.account()).param(member.sequence())
                     .param(ContentJson.write(completion.effect())).update();
             settlements.project(member.account(), Map.of("session_id", completion.effect().get("session"),
-                    "view", Map.of("settlement", completion.receipt())));
+                    "view", Map.of("settlement", completion.receipt())), run.id(),
+                    run.authority().mineralSources(member.account(), completion.receipt()));
             String session = (String) completion.effect().get("session");
             var origin = run.authority().recoveryOrigin(member.account());
             if (origin != null) recovery.open(member.account(), session, run.id(), run.version(), origin);

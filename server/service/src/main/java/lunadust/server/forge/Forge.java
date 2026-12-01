@@ -36,9 +36,11 @@ public class Forge {
     private final List<Map<?, ?>> recipes;
     private final Expeditions expeditions;
     private final SequencedCommands commands;
+    private final MaterialLots materialLots;
     private final int wave;
 
     Forge(JdbcClient jdbc, Ledger ledger, Idempotency idempotency, @Lazy Expeditions expeditions, SequencedCommands commands,
+          MaterialLots materialLots,
           @Value("${luna.content-root}") String root, @Value("${luna.forge.wave:1}") int wave)
             throws IOException {
         this.jdbc = jdbc;
@@ -46,6 +48,7 @@ public class Forge {
         this.idempotency = idempotency;
         this.expeditions = expeditions;
         this.commands = commands;
+        this.materialLots = materialLots;
         if (wave < 1 || wave > 2) throw new IllegalArgumentException("Unsupported forge wave");
         this.wave = wave;
         Path data = Path.of(root).resolve("content/cantos/canto_01/forge.json");
@@ -125,6 +128,7 @@ public class Forge {
         String status = availability(recipe, unlocked(account));
         if (!status.equals("available")) throw new ApiException(HttpStatus.CONFLICT, status, "This recipe cannot be crafted yet.");
 
+        materialLots.synchronize(account, physicalStock(account, inventory));
         var moves = materialDebit(account, (Map<?, ?>) recipe.get("ingredients"), batch);
         long cost = (long) recipe.get("gold") * batch;
         long ledgerId = charge(account, "craft:" + key, cost);
@@ -149,8 +153,10 @@ public class Forge {
         }
         if (slots(gear, supplies) > Math.max(16, slots(inventory.gear(), inventory.supplies())))
             throw rejected("insufficient_capacity");
-        var receipt = Map.<String, Object>of("recipe", code, "batches", batch, "quantity", output, "gold", cost,
-                "ledger_id", Long.toString(ledgerId), "recipe_version", 1, "materials", moves, "gear_ids", produced);
+        long lot = materialLots.forged(account, produced.isEmpty() ? itemId : null, output, code + "#" + ledgerId, moves);
+        var receipt = new LinkedHashMap<>(Map.<String, Object>of("recipe", code, "batches", batch, "quantity", output, "gold", cost,
+                "ledger_id", Long.toString(ledgerId), "recipe_version", 1, "materials", moves, "gear_ids", produced));
+        if (lot != 0) receipt.put("material_lot", lot);
         append(account, seq, "craft:" + key, "craft", receipt, new TradeInventory(gear, supplies, inventory.issuedRoster(),
                 inventory.observedSettlements()));
         return new StoredResponse(200, saveBatch(account, key, code, batch, receipt));
@@ -223,13 +229,24 @@ public class Forge {
     }
 
     Map<String, Long> marketStock(long account, long seq) {
-        var result = new java.util.TreeMap<String, Long>();
+        var totals = new java.util.TreeMap<String, Long>();
+        physicalStock(account, expeditions.detachedCompany(account, seq).tradeCompany(account).inventory())
+                .forEach((key, amount) -> totals.merge(key.item(), amount, Math::addExact));
+        return totals;
+    }
+
+    void syncMarketLots(long account, long seq) {
+        materialLots.synchronize(account, physicalStock(account, expeditions.detachedCompany(account, seq).tradeCompany(account).inventory()));
+    }
+
+    private Map<MaterialLots.StockKey, Long> physicalStock(long account, TradeInventory inventory) {
+        var result = new LinkedHashMap<MaterialLots.StockKey, Long>();
         for (var lot : stock(account)) {
-            String id = lot.id().equals("L13") ? "canto1:forge_l13" : lot.id();
-            result.merge(id, lot.quantity(), Math::addExact);
+            result.merge(new MaterialLots.StockKey(MaterialLots.canonical(lot.id()), lot.source()), lot.quantity(), Math::addExact);
         }
-        expeditions.detachedCompany(account, seq).tradeCompany(account).inventory().supplies()
-                .forEach((id, quantity) -> result.put(id, quantity.longValue()));
+        inventory.supplies().forEach((id, quantity) -> {
+            if (id.startsWith("canto1:forge_")) result.put(new MaterialLots.StockKey(id, null), quantity.longValue());
+        });
         return result;
     }
 
@@ -285,6 +302,8 @@ public class Forge {
         var recipe = recipe(wear.recipe());
         var profile = (Map<?, ?>) recipe.get("maintenance");
         var moves = new ArrayList<Map<String, Object>>();
+        boolean touchesMaterials = List.of("patch", "overhaul", "salvage").contains(operation);
+        if (touchesMaterials) materialLots.synchronize(account, physicalStock(account, inventory));
         long cost = 0;
         switch (operation) {
             case "equip" -> {
@@ -328,6 +347,15 @@ public class Forge {
         }
         if (slots(gear, supplies) > Math.max(16, slots(inventory.gear(), inventory.supplies())))
             throw rejected("insufficient_capacity");
+        if (touchesMaterials) {
+            var debits = new ArrayList<>(moves);
+            inventory.supplies().forEach((id, quantity) -> {
+                int spent = quantity - supplies.getOrDefault(id, 0);
+                if (spent > 0) debits.add(Map.of("id", id, "delta", -spent));
+            });
+            materialLots.forged(account, null, 0, null, debits);
+            if (operation.equals("salvage")) materialLots.salvaged(account, itemId, moves);
+        }
         long ledgerId = charge(account, journalKey, cost);
         var receipt = Map.<String, Object>of("request", fingerprint, "operation", operation, "gear_id", itemId,
                 "recipe", wear.recipe(), "wear", wear.snapshot(), "materials", moves, "gold", cost, "ledger_id", Long.toString(ledgerId));

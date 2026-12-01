@@ -30,7 +30,8 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.support.TransactionTemplate;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = {"luna.test-endpoints=true", "luna.coop.fixture-seed=417"})
+        properties = {"luna.test-endpoints=true", "luna.coop.fixture-seed=417", "luna.market.enabled=true",
+                "luna.market.mineral-lock-seconds=0"})
 @Import(TestDatabase.class)
 class CoopApiTest {
     @Value("${local.server.port}") int port;
@@ -43,6 +44,124 @@ class CoopApiTest {
     record Player(String id, String token) {}
     private static final Map<String, Object> ROSTER = Map.of("roster", List.of("knight_1", "rogue_2"));
     private static final Map<String, Object> EXPEDITION = Map.of("scenario_id", "expedition", "tier", "easy");
+
+    @Test
+    void coopMineBanksOnlyEachShareAndACraftedSupplyKeepsTheVeinOnResale() {
+        var api = new ApiClient(port);
+        var first = present(api);
+        var second = present(api);
+        String lobby = lobby(api, first, second);
+        for (var member : List.of(first, second)) ok(call(api, member, "POST", lobby + "/ready", ROSTER, key()));
+        var opened = ok(call(api, first, "POST", lobby + "/embark",
+                Map.of("scenario_id", "canto1:root_mother", "tier", "easy"), key()));
+        String run = read(opened, "$.expedition_id");
+        String route = "/coop/v1/expeditions/" + run;
+        long revision = finishStation(api, first, route, 0);
+        move(api, first, route, revision++, "east");
+        revision = finishStation(api, second, route, revision);
+        var patrol = ok(call(api, first, "GET", route, null, key()));
+        if ("encounter".equals(read(patrol, "$.view.expedition.feature"))) {
+            patrol = command(api, first, route, Map.of("type", "approach", "member_id", "knight_1", "initiative", "party"));
+            for (int turn = 0; turn < 70 && "combat".equals(read(patrol, "$.view.type")); turn++) {
+                String owner = read(patrol, "$.turn_owner");
+                patrol = battle(api, first.id().equals(owner) ? first : second, route, false);
+            }
+            assertEquals("exploration", read(patrol, "$.view.type"), patrol.body());
+            revision = ApiClient.<Number>read(patrol, "$.revision").longValue();
+        }
+        move(api, second, route, revision++, "north");
+        var junction = ok(call(api, first, "GET", route, null, key()));
+        List<Map<String, Object>> deposits = read(junction, "$.view.expedition.mineral_deposits");
+        var iron = deposits.stream().filter(row -> "canto1:mineral_iron_ore".equals(row.get("mineral"))).findFirst().orElseThrow();
+        var flint = deposits.stream().filter(row -> "canto1:mineral_flint".equals(row.get("mineral"))).findFirst().orElseThrow();
+        for (var member : List.of(first, second)) {
+            List<?> pack = read(ok(call(api, member, "GET", route, null, key())), "$.view.expedition.pack");
+            for (int slot = pack.size() - 1; slot >= 14; slot--) {
+                ok(call(api, member, "POST", route + "/explore", Map.of("revision", revision++, "action",
+                        Map.of("type", "discard", "slot", slot)), key()));
+            }
+        }
+        for (var vein : List.of(iron, flint)) {
+            ok(call(api, first, "POST", route + "/explore", Map.of("revision", revision++, "action",
+                    Map.of("type", "mine", "deposit_id", vein.get("id"))), key()));
+        }
+        move(api, first, route, revision++, "west");
+        revision = finishStation(api, second, route, revision);
+        move(api, second, route, revision++, "east");
+        move(api, first, route, revision++, "north");
+        for (var member : List.of(first, second)) {
+            ok(call(api, member, "POST", route + "/explore", Map.of("revision", revision++,
+                    "action", Map.of("type", "extract")), key()));
+        }
+        long coop = Long.parseLong(run);
+        var shares = jdbc.sql("""
+                SELECT origin_account, sum(quantity) FROM material_lots
+                WHERE coop_run = ? AND deposit_id = ? GROUP BY origin_account ORDER BY origin_account""")
+                .params(coop, iron.get("id")).query((row, index) -> row.getLong(2)).list();
+        assertEquals(2, shares.size());
+        assertEquals(((Number) iron.get("quantity")).longValue(), shares.stream().mapToLong(Long::longValue).sum());
+        assertTrue(Math.abs(shares.getFirst() - shares.getLast()) <= 1);
+        long sellerId = jdbc.sql("SELECT min(origin_account) FROM material_lots WHERE coop_run = ? AND deposit_id = ?")
+                .params(coop, flint.get("id")).query(Long.class).single();
+        var seller = first.id().equals(Long.toString(sellerId)) ? first : second;
+        var buyer = seller.equals(first) ? second : first;
+        long buyerId = Long.parseLong(buyer.id());
+        var coal = Map.of("returned_pack", List.of(Map.of("kind", "mineral", "id", "canto1:mineral_coal", "quantity", 1)));
+        jdbc.sql("""
+                INSERT INTO settlements (account_id, expedition_id, ending, dust_awarded, receipt)
+                VALUES (?, 'provenance-neutral-coal', 'partial_extraction', 0, ?::jsonb)""")
+                .params(sellerId, ContentJson.write(coal)).update();
+        long bank = ledger.open("system:provenance-gold", "system", null, "gold");
+        long sellerGold = ledger.open("player:gold:" + sellerId, "player", sellerId, "gold");
+        ledger.post("provenance-gold:" + run, "test fixture", List.of(new Ledger.Leg(bank, -3), new Ledger.Leg(sellerGold, 3)));
+        long buyerDust = ledger.open("player:" + buyerId, "player", buyerId);
+        long source = ledger.open("system:provenance-dust", "system", null);
+        tx.executeWithoutResult(status -> {
+            ledger.post("provenance-dust:" + run, "test fixture", List.of(new Ledger.Leg(source, -2), new Ledger.Leg(buyerDust, 2)));
+            var inventory = expeditions.detachedCompany(buyerId, 0).tradeCompany(buyerId).inventory().snapshot();
+            jdbc.sql("""
+                    INSERT INTO forge_inventory_events (account_id, after_seq, request_key, operation, receipt, effect)
+                    VALUES (?, 0, 'provenance-test-dust', 'fixture', '{}'::jsonb, ?::jsonb)""")
+                    .params(buyerId, ContentJson.write(Map.of("inventory", inventory, "dust_delta", 2))).update();
+        });
+        var crafted = ok(call(api, seller, "POST", "/sanctuary/forge", Map.of("recipe", "D01", "batches", 1), key()));
+        Number output = read(crafted, "$.material_lot");
+        String market = "/sanctuary/market/v1/listings";
+        var order = ok(call(api, seller, "POST", market,
+                Map.of("item", "canto1:forge_d01", "quantity", 1, "price_minor", 2_000_000), key()));
+        Number id = read(order, "$.id");
+        ok(call(api, buyer, "POST", market + "/" + id + "/buy", Map.of("price_minor", 2_000_000), key()));
+        var resale = ok(call(api, buyer, "POST", market,
+                Map.of("item", "canto1:forge_d01", "quantity", 1, "price_minor", 1_000_000), key()));
+        Number resaleId = read(resale, "$.id");
+        var proof = ok(call(api, buyer, "GET", market + "/" + resaleId + "/trace", null, key()));
+        List<Map<String, Object>> rows = read(proof, "$.lots");
+        assertTrue(rows.stream().anyMatch(row -> flint.get("id").equals(row.get("deposit")) && Boolean.TRUE.equals(row.get("coop"))));
+        assertTrue(rows.stream().anyMatch(row -> output.equals(row.get("lot")) && "forge".equals(row.get("origin"))
+                && ((Number) row.get("listed_quantity")).intValue() == 1));
+        assertTrue(ledger.reconcile().isEmpty());
+    }
+
+    private long finishStation(ApiClient api, Player actor, String route, long revision) {
+        var store = new CoopDecisionStore(jdbc);
+        long expeditionId = Long.parseLong(route.substring(route.lastIndexOf('/') + 1));
+        var start = jdbc.sql("SELECT clock_timestamp()").query(OffsetDateTime.class).single().toInstant().minusSeconds(600);
+        for (int count = 0; count < 24; count++) {
+            var view = ok(call(api, actor, "GET", route, null, key()));
+            Map<String, Object> expedition = read(view, "$.view.expedition");
+            if (!(expedition.get("ossuary_station") instanceof Map<?, ?> station)) return revision;
+            var action = Map.of("type", "interact", "member_id", "knight_1", "supply_id", station.get("input"));
+            long expected = revision++;
+            var at = start.plusSeconds(20L * count);
+            // Replay the twenty-second rope and counterweight beats without waiting in the shell.
+            tx.executeWithoutResult(status -> {
+                assertEquals(expected, store.lockExpedition(expeditionId).orElseThrow());
+                store.explore(expeditionId, expected, Map.of("account", Long.parseLong(actor.id()),
+                        "at", at.toString(), "action", action), null);
+            });
+        }
+        throw new AssertionError("Station remained in the way");
+    }
 
     @ParameterizedTest
     @ValueSource(strings = {"canto1:root_mother", "expedition"})

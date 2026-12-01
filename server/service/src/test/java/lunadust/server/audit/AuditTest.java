@@ -61,6 +61,7 @@ class AuditTest {
         java.util.Map<String, String[]> calls = java.util.Map.of(
                 "/admin/audit", new String[] {"GET", "/admin/audit", null},
                 "/admin/ledger/reconciliation", new String[] {"GET", "/admin/ledger/reconciliation", null},
+                "/admin/market/v1/daily", new String[] {"GET", "/admin/market/v1/daily?day=2026-12-01", null},
                 "/admin/packs/{pack}/activate", new String[] {"POST", "/admin/packs/core/activate", "{\"version\":1}"},
                 "/admin/packs/{pack}/deactivate", new String[] {"POST", "/admin/packs/canto1/deactivate", ""},
                 "/admin/world", new String[] {"GET", "/admin/world", null},
@@ -69,7 +70,7 @@ class AuditTest {
         String token = adminToken();
         api.call("POST", "/admin/packs/canto1/activate", "{\"version\":1}", "Authorization", "Bearer " + token);  // so deactivate succeeds
         for (String[] call : calls.values()) {
-            String subject = call[0] + " " + call[1];
+            String subject = call[0] + " " + java.net.URI.create(call[1]).getPath();
             long before = jdbc.sql("SELECT count(*) FROM audit_log WHERE action = 'admin.request' AND subject = ?")
                     .param(subject).query(Long.class).single();
             HttpResponse<String> response = api.call(call[0], call[1], call[2], "Authorization", "Bearer " + token);

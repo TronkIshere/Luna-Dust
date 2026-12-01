@@ -31,6 +31,11 @@ class MaterialMarketController {
         return market.view(Long.parseLong(token.getSubject()));
     }
 
+    @GetMapping("/listings/{id}/trace")
+    Map<String, Object> trace(@AuthenticationPrincipal Jwt token, @PathVariable long id) {
+        return market.trace(Long.parseLong(token.getSubject()), id);
+    }
+
     @PostMapping("/listings")
     ResponseEntity<String> list(@AuthenticationPrincipal Jwt token, @RequestBody String body,
                                 @RequestHeader(value = "Idempotency-Key", required = false) String key) {

@@ -5,6 +5,20 @@ extends SceneTree
 var failures := 0
 
 
+class TraceSession extends RemoteSession:
+	func _init() -> void:
+		super("http://127.0.0.1", "/fixture")
+
+	func call_api(method: int, path: String, _body: Variant = null, _extra_header: String = "") -> Dictionary:
+		assert(method == HTTPClient.METHOD_GET and path == SanctuaryMarket.API + "/listings/1/trace")
+		return {"status": 200, "response": {"lots": [
+			{"lot": 14, "origin": "extraction", "coop": true, "item": "canto1:mineral_flint", "quantity": 1,
+				"deposit": "canto1:ossuary.p1:canto1:mineral_flint", "inputs": [], "sales": []},
+			{"lot": 17, "origin": "forge", "item": "canto1:forge_d01", "quantity": 2, "listed_quantity": 1,
+				"inputs": [{"lot": 14, "quantity": 1}], "sales": [{"listing": 1, "quantity": 1}]},
+		]}}
+
+
 func _initialize() -> void:
 	_run.call_deferred()
 
@@ -66,6 +80,14 @@ func _run() -> void:
 	market._search.text = "no match"
 	market._render_browse()
 	check(_buttons(market._browse_rows, "ui.market.take_lot") == 0, "a search hides unrelated lots")
+	var remote := TraceSession.new()
+	root.add_child(remote)
+	market._remote = remote
+	await market._open_trace(1)
+	check(market._trace_dialog.visible and market._trace_rows.get_child_count() == 2,
+		"the source dialog lists a mined root and its crafted output")
+	market._trace_dialog.hide()
+	remote.queue_free()
 	market.queue_free()
 	print("shared_sanctuary_test: ", "PASS" if failures == 0 else "FAIL")
 	quit(0 if failures == 0 else 1)

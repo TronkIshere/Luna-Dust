@@ -123,11 +123,18 @@ final class CoopOssuaryTest {
         move("north", "c1");
         explore(1, Map.of("type", "extract"));
         explore(2, Map.of("type", "extract"));
+        var cold = embark();
+        cold.enableMining(seedTurns);
+        commands.forEach(commandToReplay -> commandToReplay.accept(cold));
         for (long account : List.of(1L, 2L)) {
             var completion = live.completion(account);
             check(completion != null, account);
             var pack = (List<?>) completion.receipt().get("returned_pack");
             check(pack.stream().map(Map.class::cast).anyMatch(item -> "mineral".equals(item.get("kind"))), completion);
+            var sources = live.mineralSources(account, completion.receipt());
+            check(sources.equals(List.of(new HostedCoopExpedition.MineralSource((String) deposit.get("mineral"),
+                    (String) deposit.get("id"), (units + (account == 1 ? 1 : 0)) / 2))), sources);
+            check(sources.equals(cold.mineralSources(account, cold.completion(account).receipt())), "pinned extraction lineage");
         }
         System.out.println("OSSUARY CO-OP MINING PASS shared deposit, no second award, reconnect replay and both receipts");
     }
