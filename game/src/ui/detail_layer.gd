@@ -2,7 +2,7 @@ class_name DetailLayer
 extends RefCounted
 ## The native-resolution presentation layer for 2x-density art (D-43). Gameplay renders the 640x360 world grid
 ## into one buffer scaled by whole numbers (content scale mode "viewport", checked by exploration_room_test). While
-## a front-end screen made of detail art is shown (title, loading), the window switches to "canvas items": the same
+## title, loading, or a populated combat arena is shown, the window switches to "canvas items": the same
 ## 640x360 layout, drawn at the screen's resolution, so an art pixel scaled by 0.5 lands on one screen pixel at 720p.
 ## At an odd factor such as 1080p (x3, 1.5 screen px per art pixel) detail art is filtered linearly, the nearest
 ## stand-in for D-49's sharp-bilinear.

@@ -36,6 +36,14 @@ func _run() -> void:
 		"retreat": {"available": true, "chance_percent": 63},
 	}
 	check(arena.present(view) == OK, "Each side can render three units filling four rank slots")
+	check(root.content_scale_mode == Window.CONTENT_SCALE_MODE_CANVAS_ITEMS,
+		"Visible combat draws the original atlas at the window's resolution")
+	arena.hide()
+	check(root.content_scale_mode == Window.CONTENT_SCALE_MODE_VIEWPORT,
+		"Hiding combat restores the exploration pixel buffer")
+	arena.show()
+	check(root.content_scale_mode == Window.CONTENT_SCALE_MODE_CANVAS_ITEMS,
+		"Returning to the arena restores native rendering")
 	check(arena.sprites().size() == 6, "Each two-slot combatant is one sprite with one identity")
 	var knight := arena.sprites()["knight_1"]
 	var base_scale := knight.scale.x
@@ -254,6 +262,10 @@ func _run() -> void:
 		"Turn portrait details place the English name and the localized HP on separate lines")
 	Localization.set_language("en", false)
 	await _check_readout_motion(arena, readout)
+	arena.queue_free()
+	await process_frame
+	check(root.content_scale_mode == Window.CONTENT_SCALE_MODE_VIEWPORT,
+		"Leaving a visible arena releases native rendering")
 	print("Godot ranked combat: ", "PASS" if _failures == 0 else "FAIL")
 	CantoAudio.for_tree(self).request_quit(0 if _failures == 0 else 1)
 
