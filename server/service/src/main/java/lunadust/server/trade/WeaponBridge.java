@@ -21,6 +21,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 @Service
 @ConditionalOnProperty(name = "luna.chain.enabled", havingValue = "true")
 @ConditionalOnProperty(name = "luna.chain.adapter", havingValue = "solana")
+@ConditionalOnProperty(name = "luna.market.bridge-enabled", havingValue = "false", matchIfMissing = true)
 public class WeaponBridge {
     record Weapon(UUID id, long account, String item, String asset, String issuer, String owner, Long depositedTo) {}
     record Listing(UUID id, UUID withdrawal, String seller, long price, String buyer, String signature, boolean cancelled) {}

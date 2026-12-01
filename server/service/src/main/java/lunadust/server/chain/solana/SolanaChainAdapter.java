@@ -4,10 +4,12 @@ import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.TreeMap;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import org.p2p.solanaj.utils.Base58;
+import org.p2p.solanaj.utils.ShortvecEncoding;
 import org.p2p.solanaj.utils.TweetNaclFast;
 import java.io.IOException;
 import java.net.URI;
@@ -41,12 +43,15 @@ import org.springframework.stereotype.Component;
  */
 @Component
 @ConditionalOnProperty(name = "luna.chain.adapter", havingValue = "solana")
-public class SolanaChainAdapter implements BlockchainPort, lunadust.server.chain.WeaponChain {
+public class SolanaChainAdapter implements BlockchainPort, lunadust.server.chain.WeaponChain, lunadust.server.chain.MarketDustChain {
 
     static final PublicKey SYSTEM = new PublicKey("11111111111111111111111111111111");
     static final PublicKey ATA = new PublicKey("ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL");
     static final PublicKey CORE = new PublicKey("CoREENxT6tW1HoK8ypY1SxRMZTcVPm7R94rH4PZNhX7d");
     static final String DEVNET = "https://api.devnet.solana.com";
+    private static final PublicKey COMPUTE_BUDGET = new PublicKey("ComputeBudget111111111111111111111111111111");
+    private static final int MAX_MARKET_COMPUTE_UNITS = 1_400_000;
+    private static final long MAX_MARKET_PRIORITY_FEE_MICROLAMPORTS = 100_000_000_000L;
 
     private final SolanaRpc rpc;
     private final Account authority;
@@ -100,7 +105,7 @@ public class SolanaChainAdapter implements BlockchainPort, lunadust.server.chain
     public Signed prepare(Intent intent) { return sign(intent, instructions(intent)); }
 
     private Signed sign(Intent intent, TransactionInstruction[] instructions) {
-        Map<?, ?> latest = (Map<?, ?>) ((Map<?, ?>) rpc.call("getLatestBlockhash", List.of(Map.of("commitment", "confirmed")))).get("value");
+        Map<?, ?> latest = latestBlockhash();
         Transaction tx = new Transaction();
         for (TransactionInstruction instruction : instructions) {
             tx.addInstruction(instruction);
@@ -113,6 +118,10 @@ public class SolanaChainAdapter implements BlockchainPort, lunadust.server.chain
         // The fee payer is the first signer, after the one-byte signature count.
         String signature = org.p2p.solanaj.utils.Base58.encode(java.util.Arrays.copyOfRange(serialized, 1, 65));
         return new Signed(signature, encoded, ((Number) latest.get("lastValidBlockHeight")).longValue());
+    }
+
+    private Map<?, ?> latestBlockhash() {
+        return (Map<?, ?>) ((Map<?, ?>) rpc.call("getLatestBlockhash", List.of(Map.of("commitment", "confirmed")))).get("value");
     }
 
     public Attempt broadcast(Signed signed) {
@@ -188,9 +197,12 @@ public class SolanaChainAdapter implements BlockchainPort, lunadust.server.chain
             case TRANSFER -> {
                 PublicKey to = new PublicKey(String.valueOf(p.get("to")));
                 PublicKey destination = tokenAccount(to);
-                yield new TransactionInstruction[] {createTokenAccount(to, destination), token(12, amount(p), (byte) decimals,
+                var transfer = token(12, amount(p), (byte) decimals,
                         new AccountMeta(tokenAccount(authority.getPublicKey()), false, true), new AccountMeta(mint, false, false),
-                        new AccountMeta(destination, false, true), new AccountMeta(authority.getPublicKey(), true, false))};
+                        new AccountMeta(destination, false, true), new AccountMeta(authority.getPublicKey(), true, false));
+                yield intent.key().startsWith("market-ld:") ? new TransactionInstruction[] {
+                        createTokenAccount(to, destination), transfer, memo(intent.key())}
+                        : new TransactionInstruction[] {createTokenAccount(to, destination), transfer};
             }
             case BURN -> new TransactionInstruction[] {token(8, amount(p), null,
                     new AccountMeta(tokenAccount(authority.getPublicKey()), false, true), new AccountMeta(mint, false, true),
@@ -297,6 +309,181 @@ public class SolanaChainAdapter implements BlockchainPort, lunadust.server.chain
     @Override public List<Instruction> conversionInstructions(String wallet, long tld) {
         if (tld <= 0) throw new IllegalArgumentException("Positive conversion amount required");
         return List.of(describe(burn(new PublicKey(wallet),tld)),describe(memo("LunaDust/devnet-convert/v1/" + treasury())));
+    }
+
+    @Override public void verifyMarketMint() {
+        var result = (Map<?, ?>) rpc.call("getAccountInfo", List.of(mint.toBase58(), Map.of("encoding", "base64", "commitment", "finalized")));
+        if (!(result.get("value") instanceof Map<?, ?> account) || !tokenProgram.toBase58().equals(account.get("owner"))) {
+            throw new IllegalStateException("The configured market mint is unavailable.");
+        }
+        byte[] data = Base64.getDecoder().decode((String) ((List<?>) account.get("data")).getFirst());
+        if (decimals != 6 || data.length != 82 || data[44] != 6 || data[45] != 1) {
+            throw new IllegalStateException("The market requires an initialized six-decimal test mint without extensions.");
+        }
+    }
+
+    @Override public List<Instruction> marketDeposit(String wallet, long amount, String intent) {
+        var owner = new PublicKey(wallet);
+        var custodian = authority.getPublicKey();
+        if (amount <= 0 || owner.equals(custodian)) throw new IllegalArgumentException("Invalid market deposit");
+        var transfer = token(12, amount, (byte) decimals, new AccountMeta(tokenAccount(owner), false, true),
+                new AccountMeta(mint, false, false), new AccountMeta(tokenAccount(custodian), false, true),
+                new AccountMeta(owner, true, false));
+        return List.of(describe(createTokenAccount(owner, custodian, tokenAccount(custodian))),
+                describe(transfer), describe(memo(intent)));
+    }
+
+    @Override public DepositTransaction prepareMarketDeposit(String wallet, long amount, String intent) {
+        String blockhash = (String) latestBlockhash().get("blockhash");
+        byte[] message = depositMessage(wallet, blockhash, marketDeposit(wallet, amount, intent), null);
+        byte[] wire = ByteBuffer.allocate(65 + message.length).put((byte) 1).position(65).put(message).array();
+        return new DepositTransaction(blockhash, Base64.getEncoder().encodeToString(wire));
+    }
+
+    @Override public String marketDepositSignature(String wallet, long amount, String intent, String blockhash, String transaction) {
+        return marketDepositSignature(wallet, amount, intent, blockhash, Base64.getDecoder().decode(transaction));
+    }
+
+    private String marketDepositSignature(String wallet, long amount, String intent, String blockhash, byte[] wire) {
+        if (wire.length <= 65 || wire[0] != 1) throw new IllegalArgumentException("Expected one transaction signature.");
+        byte[] message = Arrays.copyOfRange(wire, 65, wire.length);
+        var steps = marketDeposit(wallet, amount, intent);
+        var instructions = marketPriorityInstructions(message, steps.size());
+        instructions.addAll(steps);
+        if (!Arrays.equals(message, depositMessage(wallet, blockhash, instructions, message))) {
+            throw new IllegalArgumentException("Signed transaction does not match the deposit.");
+        }
+        byte[] signature = Arrays.copyOfRange(wire, 1, 65);
+        if (!new TweetNaclFast.Signature(Base58.decode(wallet), null).detached_verify(message, signature)) {
+            throw new IllegalArgumentException("Invalid wallet signature.");
+        }
+        return Base58.encode(signature);
+    }
+
+    @Override public boolean marketDepositFinalized(String signature, String wallet, long amount, String intent) {
+        var result = (Map<?, ?>) rpc.call("getTransaction", List.of(signature, Map.of("encoding", "base64", "commitment", "finalized")));
+        if (result == null || !(result.get("meta") instanceof Map<?, ?> meta) || meta.get("err") != null
+                || !(result.get("transaction") instanceof List<?> tx) || tx.isEmpty() || !(tx.getFirst() instanceof String encoded)) {
+            return false;
+        }
+        try {
+            byte[] wire = Base64.getDecoder().decode(encoded);
+            if (wire.length <= 65 || wire[0] != 1) return false;
+            byte[] message = Arrays.copyOfRange(wire, 65, wire.length);
+            int offset = marketBlockhashOffset(message);
+            String blockhash = Base58.encode(Arrays.copyOfRange(message, offset, offset + 32));
+            return signature.equals(marketDepositSignature(wallet, amount, intent, blockhash, wire));
+        } catch (IllegalArgumentException invalid) {
+            return false;
+        }
+    }
+
+    @Override public void broadcastMarketDeposit(String transaction, String signature) {
+        // Retries submit identical bytes. A preflight rejection can also follow an earlier successful submission.
+        try {
+            rpc.call("sendTransaction", List.of(transaction, Map.of("encoding", "base64", "preflightCommitment", "confirmed")));
+        } catch (SolanaRpc.RpcError rejected) {
+            var observed = status(signature);
+            if (observed != Status.CONFIRMED && observed != Status.FINALIZED) {
+                throw new IllegalStateException("Devnet has not accepted this signed transaction.", rejected);
+            }
+        }
+    }
+
+    private static int marketBlockhashOffset(byte[] message) {
+        // The market uses a legacy message with one signer and a single-byte account count.
+        if (message.length < 4 || message[0] != 1 || message[3] <= 0) {
+            throw new IllegalArgumentException("Expected a legacy market transaction.");
+        }
+        int offset = 4 + 32 * message[3];
+        if (message.length <= offset + 32) throw new IllegalArgumentException("Missing transaction instructions.");
+        return offset;
+    }
+
+    private static ArrayList<Instruction> marketPriorityInstructions(byte[] message, int depositInstructions) {
+        int offset = marketBlockhashOffset(message) + 32;
+        int optionalCount = Byte.toUnsignedInt(message[offset++]) - depositInstructions;
+        if (optionalCount < 0 || optionalCount > 2) throw new IllegalArgumentException("Unexpected instruction count.");
+        var instructions = new ArrayList<Instruction>();
+        Long unitPrice = null;
+        Integer unitLimit = null;
+        for (int i = 0; i < optionalCount; i++) {
+            if (message.length - offset < 3) throw new IllegalArgumentException("Missing priority instruction.");
+            int program = Byte.toUnsignedInt(message[offset++]);
+            int accounts = Byte.toUnsignedInt(message[offset++]);
+            int size = Byte.toUnsignedInt(message[offset++]);
+            int programOffset = 4 + 32 * program;
+            byte[] budgetKey = COMPUTE_BUDGET.toByteArray();
+            if (program >= message[3] || !Arrays.equals(message, programOffset, programOffset + 32, budgetKey, 0, 32)
+                    || accounts != 0 || (size != 5 && size != 9) || message.length - offset < size) {
+                throw new IllegalArgumentException("Unexpected market priority instruction.");
+            }
+            byte[] data = Arrays.copyOfRange(message, offset, offset + size);
+            offset += size;
+            if (data[0] == 2 && size == 5 && unitLimit == null) {
+                unitLimit = ByteBuffer.wrap(data, 1, 4).order(ByteOrder.LITTLE_ENDIAN).getInt();
+                if (unitLimit <= 0 || unitLimit > MAX_MARKET_COMPUTE_UNITS) throw new IllegalArgumentException("Invalid compute limit.");
+            } else if (data[0] == 3 && size == 9 && unitPrice == null) {
+                unitPrice = ByteBuffer.wrap(data, 1, 8).order(ByteOrder.LITTLE_ENDIAN).getLong();
+                if (unitPrice < 0) throw new IllegalArgumentException("Invalid compute price.");
+            } else {
+                throw new IllegalArgumentException("Unexpected compute instruction or duplicate.");
+            }
+            instructions.add(new Instruction(COMPUTE_BUDGET.toBase58(), List.of(), Base58.encode(data)));
+        }
+        int cappedUnits = unitLimit == null ? MAX_MARKET_COMPUTE_UNITS : unitLimit;
+        if (unitPrice != null && unitPrice > MAX_MARKET_PRIORITY_FEE_MICROLAMPORTS / cappedUnits) {
+            throw new IllegalArgumentException("Market priority fee exceeds the test limit.");
+        }
+        return instructions;
+    }
+
+    private static byte[] depositMessage(String wallet, String blockhash, List<Instruction> steps, byte[] signedMessage) {
+        byte[] hash = Base58.decode(blockhash);
+        if (hash.length != 32) throw new IllegalArgumentException("Invalid recent blockhash.");
+        // A legacy transaction with one writable signer. Order the fee payer first, then writable and readonly accounts.
+        var accounts = new LinkedHashMap<String, Boolean>();
+        accounts.put(wallet, true);
+        for (var step : steps) {
+            for (var account : step.accounts()) accounts.merge(account.address(), account.writable(), Boolean::logicalOr);
+            accounts.putIfAbsent(step.program(), false);
+        }
+        int readonly = (int) accounts.values().stream().filter(writable -> !writable).count();
+        byte[] keyCount = ShortvecEncoding.encodeLength(accounts.size());
+        List<String> keys;
+        if (signedMessage == null) {
+            keys = new ArrayList<>(accounts.keySet());
+            keys.sort(java.util.Comparator.comparing(key -> !accounts.get(key)));
+        } else {
+            // Phantom can recompile the same legacy instructions with a different order within each privilege group.
+            int offset = 3 + keyCount.length;
+            if (signedMessage.length < offset + accounts.size() * 32) throw new IllegalArgumentException("Missing transaction accounts.");
+            var ordered = new java.util.LinkedHashSet<String>();
+            for (int i = 0; i < accounts.size(); i++) {
+                String key = Base58.encode(Arrays.copyOfRange(signedMessage, offset, offset + 32));
+                offset += 32;
+                if (!Boolean.valueOf(i < accounts.size() - readonly).equals(accounts.get(key))
+                        || (i == 0 && !wallet.equals(key)) || !ordered.add(key)) {
+                    throw new IllegalArgumentException("Unexpected transaction account or privilege.");
+                }
+            }
+            keys = List.copyOf(ordered);
+        }
+        var message = new ByteArrayOutputStream();
+        message.writeBytes(new byte[]{1, 0, (byte) readonly});
+        message.writeBytes(keyCount);
+        keys.forEach(key -> message.writeBytes(Base58.decode(key)));
+        message.writeBytes(hash);
+        message.writeBytes(ShortvecEncoding.encodeLength(steps.size()));
+        for (var step : steps) {
+            message.write(keys.indexOf(step.program()));
+            message.writeBytes(ShortvecEncoding.encodeLength(step.accounts().size()));
+            step.accounts().forEach(account -> message.write(keys.indexOf(account.address())));
+            byte[] data = Base58.decode(step.data());
+            message.writeBytes(ShortvecEncoding.encodeLength(data.length));
+            message.writeBytes(data);
+        }
+        return message.toByteArray();
     }
 
     @Override public List<Instruction> saleInstructions(Sale sale) {

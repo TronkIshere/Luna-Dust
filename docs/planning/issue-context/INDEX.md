@@ -2,7 +2,7 @@
 
 > One execution-context document per GitHub issue. GitHub is the source of truth for status and dependencies; the context document holds the technical handoff. Rebuild with `python scripts/planning/issue_context.py index`. Workflow: [ISSUE_CONTEXT_WORKFLOW.md](../execution/ISSUE_CONTEXT_WORKFLOW.md). Session start: [CLAUDE_SESSION_STARTUP.md](../execution/CLAUDE_SESSION_STARTUP.md). Project facts: [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md).
 
-**196 context documents.** "GitHub" is the issue state when the index was built; "Handoff" is §M Status in the context document.
+**197 context documents.** "GitHub" is the issue state when the index was built; "Handoff" is §M Status in the context document.
 
 | # | Key | Title | Phase | Type | Context | GitHub | Handoff |
 |---|---|---|---|---|---|---|---|
@@ -202,3 +202,4 @@
 | [#412](https://github.com/TronkIshere/Luna-Dust/issues/412) | `P12-MARKET-01` | Design the Sanctuary Luna Dust materials market | P12 | content | [ISSUE-0412.md](ISSUE-0412.md) | OPEN | IN REVIEW |
 | [#414](https://github.com/TronkIshere/Luna-Dust/issues/414) | `P12-MARKET-02` | 12.3a — Implement wallet-free Sanctuary material trading | P12 | integration | [ISSUE-0414.md](ISSUE-0414.md) | OPEN | IN REVIEW |
 | [#416](https://github.com/TronkIshere/Luna-Dust/issues/416) | `P12-MARKET-03` | 12.3b — Trace material lots and verify daily thresholds | P12 | integration | [ISSUE-0416.md](ISSUE-0416.md) | OPEN | IN REVIEW |
+| [#418](https://github.com/TronkIshere/Luna-Dust/issues/418) | `P12-MARKET-04` | 12.3c — Pilot the optional Solana test LD bridge | P12 | integration | [ISSUE-0418.md](ISSUE-0418.md) | OPEN | IN REVIEW |

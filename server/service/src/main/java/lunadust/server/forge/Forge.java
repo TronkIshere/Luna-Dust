@@ -275,6 +275,11 @@ public class Forge {
                 Map.of("listing", listing, "action", operation, "materials", materials), inventory, dustDelta);
     }
 
+    void bridgeDust(long account, long seq, String key, long dustDelta) {
+        var inventory = withStarterKits(account, expeditions.detachedCompany(account, seq).tradeCompany(account).inventory());
+        append(account, seq, "market-bridge:" + key, "market_bridge", Map.of("transfer", key), inventory, dustDelta);
+    }
+
     StoredResponse maintain(long account, String operation, String itemId, String member, String key) {
         String fingerprint = ContentJson.write(List.of(operation, itemId, member));
         return idempotency.execute(account, "forge.maintenance", key, fingerprint,

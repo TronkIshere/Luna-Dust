@@ -35,6 +35,8 @@ luna:
     enabled: ${LUNA_MARKET_ENABLED:false}
     mineral-lock-seconds: ${LUNA_MARKET_MINERAL_LOCK_SECONDS:3600}
     enforce-daily-limit: ${LUNA_MARKET_ENFORCE_DAILY_LIMIT:false}
+    bridge-enabled: ${LUNA_MARKET_BRIDGE_ENABLED:false}
+    bridge-isolated: ${LUNA_MARKET_BRIDGE_ISOLATED:false}
   identity:
     jwt-secret: ${LUNA_JWT_SECRET:}  # base64, >= 32 bytes; no default: supplied by the environment
     jwt-key-id: ${LUNA_JWT_KEY_ID:k1}

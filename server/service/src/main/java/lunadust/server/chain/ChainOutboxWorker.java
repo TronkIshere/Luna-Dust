@@ -49,7 +49,8 @@ public class ChainOutboxWorker {
     private void parkInterrupted() {
         if (port instanceof SolanaChainAdapter) {
             jdbc.sql("""
-                    UPDATE chain_outbox SET status='created', updated_at=now() WHERE kind IN ('weapon_mint','devnet_sol')
+                    UPDATE chain_outbox SET status='created', updated_at=now() WHERE (kind IN ('weapon_mint','devnet_sol')
+                        OR intent_key LIKE 'market-ld:%')
                     AND status='submitting' AND signed_wire IS NULL AND updated_at < now() - interval '1 minute'""").update();
         }
         jdbc.sql("""
@@ -76,7 +77,8 @@ public class ChainOutboxWorker {
             BlockchainPort.Intent intent = new BlockchainPort.Intent(row.key(),
                     BlockchainPort.Kind.valueOf(row.kind().toUpperCase()), payload);
             if (port instanceof SolanaChainAdapter solana &&
-                    (intent.kind() == BlockchainPort.Kind.WEAPON_MINT || intent.kind() == BlockchainPort.Kind.DEVNET_SOL)) {
+                    (intent.kind() == BlockchainPort.Kind.WEAPON_MINT || intent.kind() == BlockchainPort.Kind.DEVNET_SOL
+                            || intent.key().startsWith("market-ld:"))) {
                 try {
                     var signed = solana.prepare(intent);
                     int stored = jdbc.sql("""
