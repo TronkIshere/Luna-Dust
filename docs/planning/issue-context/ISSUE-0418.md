@@ -133,18 +133,18 @@ Synchronised from the GitHub issue:
 - **Started:** 2026-12-01
 - **Branch:** `codex/p12-market-devnet` based on #417.
 - **PR:** [#419](https://github.com/TronkIshere/Luna-Dust/pull/419)
-- **Last verified commit:** `f7076ac`
+- **Last verified commit:** `e4fce55b`
 - **Merged commit:** —
 - **Work completed:** Added the invited-wallet pilot, wallet signing page, one-time finalized deposits, held withdrawals, durable broadcast, refunds and reserve reconciliation. The isolated market pilot starts with the P9 weapon bridge disabled.
 - **Files changed:** The market bridge, wallet page and script, Solana adapter, P9 bridge condition, automated tests and devnet evidence.
-- **Tests run and results:** From `server/`, `mvnw.cmd -q -pl service -am -Dtest=MarketDustBridgeApiTest,SolanaFailureTest,MaterialMarketApiTest,MarketDustDevnetTest -Dsurefire.failIfNoSpecifiedTests=false test` has 13 local passes and one opt-in test skipped by default. The funded run of `MarketDustDevnetTest` passed separately with `LUNA_MARKET_LIVE_DEVNET=true`. The prior local baseline reproduced the P9 equipment test failure on unmodified #417.
+- **Tests run and results:** The latest targeted `SolanaFailureTest`, `MarketDustBridgeApiTest`, and `MaterialMarketApiTest` run passed all 15 tests. The earlier funded run of `MarketDustDevnetTest` passed separately with `LUNA_MARKET_LIVE_DEVNET=true`. A Chrome and Phantom deposit of 0.25 LD finalized on devnet and credited the account once. The prior local baseline reproduced the P9 equipment test failure on unmodified #417.
 - **AC status:** Local mixed-wallet sale, replay rejection, invalid signature, lost acknowledgement, failure refund and reserve shortfall checked. The funded devnet test deposited 4 LD, bought four Quartz from a wallet-free seller and withdrew 1 LD. Both token transfers are finalized. [Run and receipts](../phases/evidence/P12_3C_MARKET_LD_PILOT.md)
 - **Final interfaces and contracts:** `/wallet/market.html`, `/sanctuary/market/v1/bridge`, and `/admin/market/v1/bridge/reserve`. The bridge returns an unsigned legacy transaction for an existing quote and accepts the wallet-signed bytes for that same quote.
-- **Known limitations / remaining work:** The page opened in a browser and the funded round trip used a test signer through the page's API. Signing from an installed wallet extension and PR review remain open.
+- **Known limitations / remaining work:** The confirmed browser fixture uses Phantom and the dedicated devnet mint. PR review and stacked integration remain open.
 - **Blockers:** None for the isolated devnet pilot.
 - **Decisions made during execution:** Bridge defaults off, uses a dedicated six-decimal test mint and limits individual transfers to 0.01–100 LD with one pending withdrawal per account.
 - **Downstream implications:** Keep this configuration separate from P9. Record the test signatures and reserve observations before expanding access.
-- **Next exact action:** Review the stack and verify the Wallet Standard popup using an installed Solana devnet wallet.
+- **Next exact action:** Review the stacked implementation and its devnet evidence.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; no prerequisite contexts; the documents in §C
 
 ### Upstream change notices
@@ -157,3 +157,4 @@ Synchronised from the GitHub issue:
 |---|---|
 | 2026-12-01 | Completed local wallet-free market and optional LD bridge integration checks. |
 | 2026-12-01 | Added the wallet signing page and recorded a funded devnet deposit, game sale and withdrawal. |
+| 2026-12-01 | Verified the Chrome and Phantom signing popup, finalized a 0.25 LD deposit on devnet and reconciled a single game credit. |

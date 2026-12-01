@@ -38,7 +38,13 @@ Luồng xác nhận dựa trên instruction `TransferChecked` và đọc giao d�
 | Rút 1 LD | Game ghi `paid` sau khi devnet hoàn tất ở slot `528160245`. Ví còn 3 LD thử và số dư game của người mua còn 1 LD. | [Giao dịch rút](https://explorer.solana.com/tx/8WDt1Ro1n8ovekXCjqTeHeer7ZFtyytfZ8QFtJC2mef1jhMznqrBiAKLFFF191aAcX3ywfvZ4q3YArraGogfs3s?cluster=devnet) |
 | Đối chiếu | Quỹ có 3 LD và nghĩa vụ còn 2,95 LD. Chênh 0,05 LD khớp khoản đốt được ghi trong sổ game. | [Báo cáo quỹ](P12_3C_DEVNET_RECEIPT.json) |
 
-Cả hai giao dịch được đọc lại từ RPC chính thức với `commitment=finalized`, đúng mint và đúng số lượng. Phần mua bán được xác minh qua API và kho đồ trong game. Trang ký đã mở trên trình duyệt. Lượt devnet dùng khóa ví thử nghiệm để ký qua cùng API của trang, còn thao tác ký trực tiếp trong tiện ích ví thương mại cần được kiểm tra riêng.
+Cả hai giao dịch được đọc lại từ RPC chính thức với `commitment=finalized`, đúng mint và đúng số lượng. Phần mua bán được xác minh qua API và kho đồ trong game. Bài kiểm thử này ký bằng khóa ví riêng qua cùng API của trang.
+
+### Kiểm tra với tiện ích Phantom trên Chrome
+
+Trang Quầy Luna Dust liên kết ví qua Phantom, mở cửa sổ ký của tiện ích và nạp 0,25 LD thử trên Solana devnet. Giao dịch hoàn tất ở slot `528167564` với phí mạng 0,00008 SOL thử nghiệm. Quầy hiển thị **Đã cộng vào chợ**. Đối chiếu với PostgreSQL cho thấy đúng một khoản nạp và số dư thử tăng từ 0 lên 0,25 LD. P12.3 đã qua kiểm tra nghiệm thu ở nhánh PR.
+
+Phantom thêm thiết lập giá và giới hạn tài nguyên tính toán trước các lệnh nạp. Quầy chỉ chấp nhận các lệnh phí này với cấu trúc và hạn mức cho phép. Khi gửi và khi ghi có, máy chủ kiểm tra chữ ký, ví gửi, mint, đích nhận, số LD và memo. Mint dùng riêng cho lượt thử, nên Phantom hiển thị tên token là **Unknown**.
 
 Để chạy lại, dùng `MarketDustDevnetTest` trong module `service`. Đặt `LUNA_MARKET_LIVE_DEVNET=true`, hai đường dẫn khóa ví thử nghiệm ngoài repo trong `LUNA_MARKET_DEVNET_AUTHORITY` và `LUNA_MARKET_DEVNET_BUYER`, cùng địa chỉ mint trong `LUNA_MARKET_DEVNET_MINT`. Cả hai ví cần SOL devnet và ví mua cần ít nhất 4 LD thử. `LUNA_MARKET_DEVNET_RECEIPT` là đường dẫn xuất JSON tùy chọn.
 
