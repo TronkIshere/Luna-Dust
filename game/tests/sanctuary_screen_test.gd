@@ -8,6 +8,7 @@ func _initialize() -> void:
 func _run() -> void:
 	var screen := preload("res://scenes/ui/sanctuary_screen.tscn").instantiate() as SanctuaryScreen
 	root.add_child(screen)
+	screen.size = Vector2(620, 338)
 	var roster: Array[Dictionary] = []
 	for id in ["scout", "medic", "guard", "tinker", "spare"]:
 		roster.append({"id": id, "label": id.capitalize()})
@@ -57,10 +58,10 @@ func _run() -> void:
 	good = screen.present_hub(hub.merged({"tiers": [{"id": "easy"}]})) == ERR_INVALID_DATA and good
 	good = screen.present_hub(hub.merged({"dismiss": [{"id": ""}]})) == ERR_INVALID_DATA and good
 	good = screen.present_hub(hub.merged({"tiers": tiers, "dismiss": [{"id": "scout", "label": "Send away scout"}]})) == OK and good
-	good = screen.ranks.get_child_count() == 5 and screen.rank_menus().size() == 4 and good
-	good = screen.recruits.get_child_count() == 2 and good
+	good = screen.mission.get_child_count() == 1 and screen.rank_menus().size() == 4 and good
+	good = screen.recruits.get_child_count() == 1 and screen.dismiss.get_child_count() == 1 and good
 	actions.clear()
-	(screen.recruits.get_child(1) as Button).pressed.emit()
+	(screen.dismiss.get_child(0) as Button).pressed.emit()
 	good = actions == [{"type": "dismiss", "id": "scout"}] and good
 	good = screen.select_tier("hard") and not screen.select_tier("hell") and screen.selected_tier() == "hard" and good
 	commands.clear()
@@ -69,32 +70,62 @@ func _run() -> void:
 	screen.embark.pressed.emit()
 	good = commands.size() == 1 and commands[0]["tier"] == "hard" and good
 	good = screen.present_hub(hub.merged({"tiers": tiers})) == OK and screen.selected_tier() == "hard" and good
-	# #111: the risk preview shows the modifier the next Embark pins, below the ranks; no line without one.
+	# #111: the risk preview appears beside the mission controls and only when a modifier is present.
 	good = screen.present_hub(hub.merged({"tiers": tiers, "risk": "Risk: the light fades by 9 with each move"})) == OK and good
-	var risk := screen.ranks.get_node_or_null("Risk") as Label
-	good = risk != null and risk.text.contains("9") and screen.ranks.get_child(-1) == risk and screen.rank_menus().size() == 4 and good
-	good = screen.present_hub(hub.merged({"tiers": tiers})) == OK and screen.ranks.get_node_or_null("Risk") == null and good
+	var risk := screen.mission.get_node_or_null("Risk") as Label
+	good = risk != null and risk.text.contains("9") and screen.rank_menus().size() == 4 and good
+	good = screen.present_hub(hub.merged({"tiers": tiers})) == OK and screen.mission.get_node_or_null("Risk") == null and good
 
 	var targets := [{"id":"easy","label":"Easy","death_risk_target_percent":15},
 		{"id":"hell","label":"Hell","death_risk_target_percent":80}]
 	good = screen.present_hub(hub.merged({"tiers": targets})) == OK and good
-	var target := screen.ranks.get_node("DeathRiskTarget") as Label
+	var target := screen.mission.get_node("DeathRiskTarget") as Label
 	good = target.text.contains("15%") and screen.select_tier("hell") and target.text.contains("80%") and good
+	good = screen.present_hub(hub.merged({"tiers": tiers})) == OK and screen.mission.get_node_or_null("DeathRiskTarget") == null and good
 
 	var record := {"character": "Scout", "cause": "Claw", "place": "Crypt"}
 	var settlement := {"deaths": [record], "burns": [{"id": "lantern", "quantity": 1}],
 		"secured_loot": [{"id": "silver", "quantity": 2}]}
 	good = screen.present_settlement(settlement) == OK and good
-	good = (screen.deaths.get_child(0) as Label).text == "Scout  ·  Claw  ·  Crypt" and good
-	good = (screen.burns.get_child(0) as Label).text == "Lantern  ×  1" and good
-	good = (screen.secured.get_child(0) as Label).text == "Silver  ×  2" and good
+	good = _labels(screen.deaths) == ["Scout", "Claw", "Crypt"] and good
+	good = _labels(screen.burns) == ["Lantern", "×1"] and good
+	good = _labels(screen.secured) == ["Silver", "×2"] and good
 	good = screen.present_memorial([record]) == OK and good
 	good = screen.present_memorial([{"character": "Scout"}]) == ERR_INVALID_DATA and good
-	good = (screen.memorial.get_child(0) as Label).text == "Scout  ·  Claw  ·  Crypt" and good
-	screen.present_company("Week 3  ·  24 Luna Dust  ·  1 fallen", PackedStringArray(["Rogue 2  ·  stress 93  ·  Wrathful  ·  ready",
-		"Knight 1  ·  stress 0  ·  resting"]))
-	good = screen.summary.text.begins_with("Week 3") and screen.company.get_child_count() == 2 and good
-	screen.present_company("Week 4  ·  24 Luna Dust  ·  2 fallen", PackedStringArray(["Knight 1  ·  stress 0  ·  ready"]))
-	good = screen.company.get_child_count() == 1 and (screen.company.get_child(0) as Label).text.begins_with("Knight 1") and good
+	good = _labels(screen.memorial) == ["Scout", "Claw", "Crypt"] and good
+	good = screen.present_memorial([]) == OK and screen.memorial.get_child_count() == 0 and good
+	good = screen.get_node("%MemorialEmpty").visible and good
+	good = screen.present_memorial([record]) == OK and not screen.get_node("%MemorialEmpty").visible and good
+	var rogue := {"id": "rogue_2", "level": 3, "xp": 1, "xp_next": 6, "stress": 93, "mind": "wrathful",
+		"status": "ready", "willingness": {"easy": "willing"}}
+	var knight := rogue.merged({"id": "knight_1", "level": 1, "stress": 0, "mind": "steady", "status": "resting"}, true)
+	var company := {"week": 3, "dust": 24, "roster_limit": 8, "roster": [rogue, knight]}
+	screen.present_company(company)
+	good = screen.get_node("%WeekValue").text == "3" and screen.get_node("%RosterSizeValue").text == "2 / 8" and good
+	good = screen.company.get_child_count() == 2 and _labels(screen.company.get_child(0))[0] == "Rogue" and good
+	(screen.company.get_child(1) as Button).pressed.emit()
+	good = screen.get_node("%SelectedFacts").text.contains(tr("ui.member_status.resting")) and good
+	screen.present_company(company.merged({"roster": [knight, rogue]}, true))
+	good = (screen.company.get_child(0) as Button).has_theme_stylebox_override("normal") and good
+	(screen.get_node("%ServiceTabs").get_child(1) as Button).pressed.emit()
+	good = screen.recovery.is_visible_in_tree() and not screen.recruits.is_visible_in_tree() and good
+	(screen.get_node("%ServiceTabs").get_child(2) as Button).pressed.emit()
+	good = not screen.get_node("%NoInventory").is_visible_in_tree() and good
+	good = screen.present_mineral_stash([{"id": "silver", "quantity": 2, "expires_in_runs": 3}]) == OK and good
+	good = screen.get_node("%MineralStash").is_visible_in_tree() and good
+	for language in ["vi", "en"]:
+		Localization.set_language(language, false)
+		screen._on_setting("text_size", "large")
+		for tab in range(4):
+			screen.tabs.current_tab = tab
+			await process_frame
+			good = screen.size.is_equal_approx(Vector2(620, 338)) and good
 	print("Godot sanctuary screen: ", "PASS" if good else "FAIL")
 	quit(0 if good else 1)
+
+
+func _labels(parent: Node) -> Array[String]:
+	var words: Array[String] = []
+	for child in parent.find_children("*", "Label", true, false):
+		words.append(child.text)
+	return words

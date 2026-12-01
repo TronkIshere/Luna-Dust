@@ -794,7 +794,7 @@ func _sign_in(url: String, wire: WireContract) -> bool:
 	_shared.remote = remote
 	var pair_mode: Variant = JSON.parse_string(FileAccess.get_file_as_string(_pair_fixture)) if not _pair_fixture.is_empty() else {}
 	_shared.cooperative = _pair_fixture.is_empty() or pair_mode is Dictionary and pair_mode.get("mode") in ["coop", "quest-board", "quest-solo"]
-	var tabs := _sanctuary.get_node("Tabs") as TabContainer
+	var tabs := _sanctuary.tabs
 	tabs.add_child(_shared)
 	tabs.set_tab_title(tabs.get_tab_count() - 1, "ui.shared.tab")
 	_shared.party_embarked.connect(_resume_coop if _shared.cooperative else _sanctuary.embark.pressed.emit)
@@ -1244,23 +1244,16 @@ func _present_sanctuary(response: Dictionary) -> bool:
 	_hub_view = view
 	var ready: Array[Dictionary] = []
 	var recovery: Array[Dictionary] = []
-	var lines := PackedStringArray()
 	for member: Dictionary in view["roster"]:
-		var name := RankedArena.short_name(member["id"])
+		var name := SanctuaryScreen.member_option(member["id"])
 		var mind: String = member["mind"]
 		var shown := "" if mind == "steady" else " (%s)" % tr("ui.mind." + mind)
 		var level := tr("ui.sanctuary.level") % int(member["level"])
 		if int(member["xp_next"]) > 0:
 			level += " " + tr("ui.sanctuary.xp_progress") % [int(member["xp"]), int(member["xp_next"])]
-		var answers := PackedStringArray()
-		for tier: String in TIER_NAMES:
-			var answer: String = member["willingness"][tier]
-			if answer != "refuses":
-				answers.append(tr(TIER_NAMES[tier]) + (" " + tr("ui.sanctuary.afraid") if answer == "afraid" else ""))
-		lines.append(tr("ui.sanctuary.member_line") % [name, level, int(member["stress"]), shown,
-			tr("ui.member_status." + str(member["status"])), ", ".join(answers)])
 		if member["status"] == "ready":
-			ready.append({"id": member["id"], "label": tr("ui.sanctuary.ready_line") % [name, level, int(member["stress"]), shown]})
+			var stress := tr("ui.sanctuary.stress_value") % int(member["stress"])
+			ready.append({"id": member["id"], "label": name, "detail": "%s\n%s%s" % [level, stress, shown]})
 			if int(member["stress"]) > 0 or mind != "steady":
 				recovery.append({"id": member["id"], "label": tr("ui.shop.rest" if view.get("rest_currency") == "gold" else "ui.sanctuary.rest") % [name, int(view["rest_cost"])]})
 	var recruits: Array[Dictionary] = []
@@ -1268,8 +1261,8 @@ func _present_sanctuary(response: Dictionary) -> bool:
 		_shared.hunt_roster.assign(ready.map(func(member: Dictionary) -> String: return member["id"]))
 	var dismiss: Array[Dictionary] = []
 	for offer: Dictionary in view["recruits"]:
-		var role := tr("ui.role." + str(offer["role"]))
-		recruits.append({"id": offer["id"], "label": tr("ui.sanctuary.hire") % role})
+		var role := Localization.display(str(offer["role"]))
+		recruits.append({"id": offer["id"], "label": role, "role": offer["role"]})
 		dismiss.append({"id": offer["id"], "label": tr("ui.sanctuary.dismiss") % role})
 	var tiers: Array[Dictionary] = []
 	for tier: Dictionary in view.get("tiers", []):
@@ -1279,11 +1272,7 @@ func _present_sanctuary(response: Dictionary) -> bool:
 	for receipt: Dictionary in view["settlements"]:
 		for death: Dictionary in receipt["deaths"]:
 			memorials.append(death)
-	var heading := tr("ui.sanctuary.heading") % [int(view["week"]), int(view["dust"]),
-		memorials.size(), view["roster"].size(), int(view.get("roster_limit", view["roster"].size()))]
-	if _provisions.has("gold"):
-		heading += "   " + tr("ui.shop.gold") % int(_provisions.gold)
-	_sanctuary.present_company(heading, lines)
+	_sanctuary.present_company(view, int(_provisions.get("gold", -1)))
 	if _sanctuary.present_mineral_stash(view.get("mineral_stash", [])) != OK:
 		return false
 	var routes: Array[Dictionary] = []

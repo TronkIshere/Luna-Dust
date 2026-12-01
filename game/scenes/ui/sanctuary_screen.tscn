@@ -1,129 +1,644 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=15 format=3]
+
 [ext_resource type="Script" path="res://src/ui/sanctuary_screen.gd" id="1"]
-[ext_resource type="Theme" path="res://assets/ui/ui_kit_theme.tres" id="2"]
+[ext_resource type="Theme" path="res://assets/ui/sanctuary_theme.tres" id="2"]
+
+
+[ext_resource type="Texture2D" path="res://assets/art/phase65/loading/sanctuary.png" id="3_sanctuary"]
+[ext_resource type="Texture2D" path="res://assets/art/phase65/title/emblem.png" id="4_emblem"]
+[ext_resource type="Texture2D" path="res://assets/art/environment/ruins/ruins_shrine/combat/mid_props.png" id="5_altar"]
+[ext_resource type="Texture2D" path="res://assets/art/environment/canto_modules/props/memorial_stone.png" id="6_stone"]
+
+[ext_resource type="Texture2D" path="res://assets/art/environment/props/chest.png" id="7_chest"]
+[ext_resource type="Texture2D" path="res://assets/art/environment/props/urn.png" id="8_urn"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_chest"]
+atlas = ExtResource("7_chest")
+region = Rect2(0, 0, 34, 34)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_urn"]
+atlas = ExtResource("8_urn")
+region = Rect2(0, 0, 34, 34)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_entrance"]
+atlas = ExtResource("3_sanctuary")
+region = Rect2(135, 122, 775, 167)
+filter_clip = true
+
+[sub_resource type="Gradient" id="Gradient_entrance"]
+offsets = PackedFloat32Array(0, 0.20, 0.80, 1)
+colors = PackedColorArray(0.102, 0.122, 0.118, 1, 0.102, 0.122, 0.118, 0, 0.102, 0.122, 0.118, 0, 0.102, 0.122, 0.118, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_entrance"]
+gradient = SubResource("Gradient_entrance")
+width = 220
+height = 1
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_memorial"]
+atlas = ExtResource("5_altar")
+region = Rect2(224, 0, 191, 182)
+filter_clip = true
 
 [node name="SanctuaryScreen" type="PanelContainer"]
 custom_minimum_size = Vector2(620, 338)
 theme = ExtResource("2")
 script = ExtResource("1")
 
-[node name="Tabs" type="TabContainer" parent="."]
+[node name="Layout" type="VBoxContainer" parent="."]
 layout_mode = 2
 
-[node name="Sanctuary" type="ScrollContainer" parent="Tabs"]
+[node name="HeaderFrame" type="Control" parent="Layout"]
+custom_minimum_size = Vector2(0, 38)
 layout_mode = 2
+clip_contents = true
+mouse_filter = 2
 
-[node name="Rows" type="VBoxContainer" parent="Tabs/Sanctuary"]
+[node name="Chapel" type="TextureRect" parent="Layout/HeaderFrame"]
+modulate = Color(0.82, 0.77, 0.65, 1)
+texture_filter = 1
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 226.0
+offset_right = -198.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_entrance")
+expand_mode = 1
+
+[node name="Falloff" type="TextureRect" parent="Layout/HeaderFrame"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 226.0
+offset_right = -198.0
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_entrance")
+expand_mode = 1
+
+[node name="Header" type="HBoxContainer" parent="Layout/HeaderFrame"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Emblem" type="TextureRect" parent="Layout/HeaderFrame/Header"]
+texture_filter = 1
+custom_minimum_size = Vector2(35, 35)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("4_emblem")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="Layout/HeaderFrame/Header"]
+layout_mode = 2
+theme_type_variation = &"LedgerTitle"
+text = "ui.sanctuary.ledger"
+size_flags_horizontal = 3
+
+[node name="Week" type="VBoxContainer" parent="Layout/HeaderFrame/Header"]
+layout_mode = 2
+custom_minimum_size = Vector2(65, 0)
+size_flags_vertical = 4
+theme_override_constants/separation = 0
+
+[node name="WeekValue" type="Label" parent="Layout/HeaderFrame/Header/Week"]
+layout_mode = 2
+theme_type_variation = &"LedgerValue"
+text = "—"
+unique_name_in_owner = true
+horizontal_alignment = 1
+
+[node name="WeekLabel" type="Label" parent="Layout/HeaderFrame/Header/Week"]
+layout_mode = 2
+theme_type_variation = &"LedgerCaption"
+text = "ui.sanctuary.week"
+horizontal_alignment = 1
+
+[node name="Dust" type="VBoxContainer" parent="Layout/HeaderFrame/Header"]
+layout_mode = 2
+custom_minimum_size = Vector2(65, 0)
+size_flags_vertical = 4
+theme_override_constants/separation = 0
+
+[node name="DustValue" type="Label" parent="Layout/HeaderFrame/Header/Dust"]
+layout_mode = 2
+theme_type_variation = &"LedgerValue"
+text = "—"
+unique_name_in_owner = true
+horizontal_alignment = 1
+
+[node name="DustLabel" type="Label" parent="Layout/HeaderFrame/Header/Dust"]
+layout_mode = 2
+theme_type_variation = &"LedgerCaption"
+text = "ui.sanctuary.dust"
+horizontal_alignment = 1
+
+[node name="RosterSize" type="VBoxContainer" parent="Layout/HeaderFrame/Header"]
+layout_mode = 2
+custom_minimum_size = Vector2(65, 0)
+size_flags_vertical = 4
+theme_override_constants/separation = 0
+
+[node name="RosterSizeValue" type="Label" parent="Layout/HeaderFrame/Header/RosterSize"]
+layout_mode = 2
+theme_type_variation = &"LedgerValue"
+text = "—"
+unique_name_in_owner = true
+horizontal_alignment = 1
+
+[node name="RosterSizeLabel" type="Label" parent="Layout/HeaderFrame/Header/RosterSize"]
+layout_mode = 2
+theme_type_variation = &"LedgerCaption"
+text = "ui.sanctuary.roster_size"
+horizontal_alignment = 1
+
+[node name="Gold" type="VBoxContainer" parent="Layout/HeaderFrame/Header"]
+layout_mode = 2
+custom_minimum_size = Vector2(65, 0)
+size_flags_vertical = 4
+theme_override_constants/separation = 0
+
+[node name="GoldValue" type="Label" parent="Layout/HeaderFrame/Header/Gold"]
+layout_mode = 2
+theme_type_variation = &"LedgerValue"
+text = "—"
+unique_name_in_owner = true
+horizontal_alignment = 1
+
+[node name="GoldLabel" type="Label" parent="Layout/HeaderFrame/Header/Gold"]
+layout_mode = 2
+theme_type_variation = &"LedgerCaption"
+text = "ui.sanctuary.gold"
+horizontal_alignment = 1
+
+[node name="Tabs" type="TabContainer" parent="Layout"]
+layout_mode = 2
+unique_name_in_owner = true
+size_flags_vertical = 3
+
+[node name="Sanctuary" type="HBoxContainer" parent="Layout/Tabs"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Roster" type="VBoxContainer" parent="Layout/Tabs/Sanctuary"]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Summary" type="Label" parent="Tabs/Sanctuary/Rows"]
+[node name="RosterTitle" type="Label" parent="Layout/Tabs/Sanctuary/Roster"]
+layout_mode = 2
+theme_type_variation = &"LedgerHeading"
+text = "ui.sanctuary.roster"
+
+[node name="RosterScroll" type="ScrollContainer" parent="Layout/Tabs/Sanctuary/Roster"]
+layout_mode = 2
+horizontal_scroll_mode = 0
+size_flags_vertical = 3
+
+[node name="Company" type="GridContainer" parent="Layout/Tabs/Sanctuary/Roster/RosterScroll"]
+layout_mode = 2
 unique_name_in_owner = true
+size_flags_horizontal = 3
+columns = 2
+
+[node name="Selection" type="PanelContainer" parent="Layout/Tabs/Sanctuary/Roster"]
+layout_mode = 2
+theme_type_variation = &"LedgerInset"
+
+[node name="SelectionText" type="VBoxContainer" parent="Layout/Tabs/Sanctuary/Roster/Selection"]
+layout_mode = 2
+theme_override_constants/separation = 1
+
+[node name="SelectedFacts" type="Label" parent="Layout/Tabs/Sanctuary/Roster/Selection/SelectionText"]
+layout_mode = 2
+theme_type_variation = &"LedgerStrong"
+unique_name_in_owner = true
+autowrap_mode = 3
+
+[node name="SelectedTravel" type="Label" parent="Layout/Tabs/Sanctuary/Roster/Selection/SelectionText"]
+layout_mode = 2
+theme_type_variation = &"LedgerMuted"
+unique_name_in_owner = true
+autowrap_mode = 3
+
+[node name="ServicePanel" type="PanelContainer" parent="Layout/Tabs/Sanctuary"]
+layout_mode = 2
+custom_minimum_size = Vector2(212, 0)
+theme_type_variation = &"LedgerInset"
+
+[node name="Services" type="VBoxContainer" parent="Layout/Tabs/Sanctuary/ServicePanel"]
 layout_mode = 2
 
-[node name="Company" type="VBoxContainer" parent="Tabs/Sanctuary/Rows"]
+[node name="ServiceTabs" type="HBoxContainer" parent="Layout/Tabs/Sanctuary/ServicePanel/Services"]
+layout_mode = 2
+unique_name_in_owner = true
+theme_override_constants/separation = 3
+
+[node name="Recruit" type="Button" parent="Layout/Tabs/Sanctuary/ServicePanel/Services/ServiceTabs"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"LedgerSegment"
+text = "ui.sanctuary.recruit_short"
+
+[node name="Rest" type="Button" parent="Layout/Tabs/Sanctuary/ServicePanel/Services/ServiceTabs"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"LedgerSegment"
+text = "ui.sanctuary.rest_short"
+
+[node name="Inventory" type="Button" parent="Layout/Tabs/Sanctuary/ServicePanel/Services/ServiceTabs"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"LedgerSegment"
+text = "ui.sanctuary.inventory_short"
+
+[node name="ServiceScroll" type="ScrollContainer" parent="Layout/Tabs/Sanctuary/ServicePanel/Services"]
+layout_mode = 2
+horizontal_scroll_mode = 0
+unique_name_in_owner = true
+size_flags_vertical = 3
+
+[node name="ServiceContent" type="VBoxContainer" parent="Layout/Tabs/Sanctuary/ServicePanel/Services/ServiceScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Recruitment" type="VBoxContainer" parent="Layout/Tabs/Sanctuary/ServicePanel/Services/ServiceScroll/ServiceContent"]
+layout_mode = 2
+unique_name_in_owner = true
+
+[node name="RecruitmentTitle" type="Label" parent="Layout/Tabs/Sanctuary/ServicePanel/Services/ServiceScroll/ServiceContent/Recruitment"]
+layout_mode = 2
+theme_type_variation = &"LedgerHeading"
+text = "ui.sanctuary.free_recruits"
+
+[node name="Recruits" type="VBoxContainer" parent="Layout/Tabs/Sanctuary/ServicePanel/Services/ServiceScroll/ServiceContent/Recruitment"]
+layout_mode = 2
+unique_name_in_owner = true
+
+[node name="NoRecruits" type="Label" parent="Layout/Tabs/Sanctuary/ServicePanel/Services/ServiceScroll/ServiceContent/Recruitment"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_type_variation = &"LedgerMuted"
+text = "ui.sanctuary.no_recruits"
+autowrap_mode = 3
 
-[node name="MineralStash" type="VBoxContainer" parent="Tabs/Sanctuary/Rows"]
+[node name="DismissTitle" type="Label" parent="Layout/Tabs/Sanctuary/ServicePanel/Services/ServiceScroll/ServiceContent/Recruitment"]
+layout_mode = 2
+theme_type_variation = &"LedgerCaption"
+text = "ui.sanctuary.dismiss_title"
+unique_name_in_owner = true
+
+[node name="Dismiss" type="VBoxContainer" parent="Layout/Tabs/Sanctuary/ServicePanel/Services/ServiceScroll/ServiceContent/Recruitment"]
+layout_mode = 2
+unique_name_in_owner = true
+
+[node name="RecoveryService" type="VBoxContainer" parent="Layout/Tabs/Sanctuary/ServicePanel/Services/ServiceScroll/ServiceContent"]
+layout_mode = 2
 unique_name_in_owner = true
 visible = false
-layout_mode = 2
 
-[node name="RecruitsTitle" type="Label" parent="Tabs/Sanctuary/Rows"]
+[node name="RecoveryServiceTitle" type="Label" parent="Layout/Tabs/Sanctuary/ServicePanel/Services/ServiceScroll/ServiceContent/RecoveryService"]
 layout_mode = 2
-text = "ui.sanctuary.recruit"
-
-[node name="Recruits" type="VBoxContainer" parent="Tabs/Sanctuary/Rows"]
-unique_name_in_owner = true
-layout_mode = 2
-
-[node name="RecoveryTitle" type="Label" parent="Tabs/Sanctuary/Rows"]
-layout_mode = 2
+theme_type_variation = &"LedgerHeading"
 text = "ui.sanctuary.recovery"
 
-[node name="Recovery" type="VBoxContainer" parent="Tabs/Sanctuary/Rows"]
+[node name="Recovery" type="VBoxContainer" parent="Layout/Tabs/Sanctuary/ServicePanel/Services/ServiceScroll/ServiceContent/RecoveryService"]
+layout_mode = 2
+unique_name_in_owner = true
+
+[node name="NoRecovery" type="Label" parent="Layout/Tabs/Sanctuary/ServicePanel/Services/ServiceScroll/ServiceContent/RecoveryService"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_type_variation = &"LedgerMuted"
+text = "ui.sanctuary.no_recovery"
+autowrap_mode = 3
 
-[node name="ShopTitle" type="Label" parent="Tabs/Sanctuary/Rows"]
+[node name="InventoryService" type="VBoxContainer" parent="Layout/Tabs/Sanctuary/ServicePanel/Services/ServiceScroll/ServiceContent"]
 layout_mode = 2
-text = "ui.sanctuary.shop"
+unique_name_in_owner = true
+visible = false
 
-[node name="Shop" type="VBoxContainer" parent="Tabs/Sanctuary/Rows"]
+[node name="InventoryServiceTitle" type="Label" parent="Layout/Tabs/Sanctuary/ServicePanel/Services/ServiceScroll/ServiceContent/InventoryService"]
+layout_mode = 2
+theme_type_variation = &"LedgerHeading"
+text = "ui.sanctuary.inventory_short"
+
+[node name="MineralStash" type="VBoxContainer" parent="Layout/Tabs/Sanctuary/ServicePanel/Services/ServiceScroll/ServiceContent/InventoryService"]
+layout_mode = 2
+unique_name_in_owner = true
+
+[node name="Shop" type="VBoxContainer" parent="Layout/Tabs/Sanctuary/ServicePanel/Services/ServiceScroll/ServiceContent/InventoryService"]
+layout_mode = 2
+unique_name_in_owner = true
+
+[node name="NoInventory" type="Label" parent="Layout/Tabs/Sanctuary/ServicePanel/Services/ServiceScroll/ServiceContent/InventoryService"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_type_variation = &"LedgerMuted"
+text = "ui.sanctuary.no_inventory"
+autowrap_mode = 3
 
-[node name="Prep" type="ScrollContainer" parent="Tabs"]
+[node name="Prep" type="VBoxContainer" parent="Layout/Tabs"]
 layout_mode = 2
 
-[node name="Rows" type="VBoxContainer" parent="Tabs/Prep"]
+[node name="Planning" type="HBoxContainer" parent="Layout/Tabs/Prep"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="Party" type="PanelContainer" parent="Layout/Tabs/Prep/Planning"]
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.20
+theme_type_variation = &"LedgerInset"
 
-[node name="RanksTitle" type="Label" parent="Tabs/Prep/Rows"]
+[node name="Column" type="VBoxContainer" parent="Layout/Tabs/Prep/Planning/Party"]
 layout_mode = 2
+
+[node name="PartyTitle" type="Label" parent="Layout/Tabs/Prep/Planning/Party/Column"]
+layout_mode = 2
+theme_type_variation = &"LedgerHeading"
 text = "ui.sanctuary.party"
 
-[node name="Ranks" type="VBoxContainer" parent="Tabs/Prep/Rows"]
+[node name="Scroll" type="ScrollContainer" parent="Layout/Tabs/Prep/Planning/Party/Column"]
+layout_mode = 2
+horizontal_scroll_mode = 0
+size_flags_vertical = 3
+
+[node name="Rows" type="VBoxContainer" parent="Layout/Tabs/Prep/Planning/Party/Column/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Ranks" type="VBoxContainer" parent="Layout/Tabs/Prep/Planning/Party/Column/Scroll/Rows"]
+layout_mode = 2
 unique_name_in_owner = true
+
+[node name="Equipment" type="PanelContainer" parent="Layout/Tabs/Prep/Planning"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"LedgerParchment"
+
+[node name="Column" type="VBoxContainer" parent="Layout/Tabs/Prep/Planning/Equipment"]
 layout_mode = 2
 
-[node name="SuppliesTitle" type="Label" parent="Tabs/Prep/Rows"]
+[node name="EquipmentTitle" type="Label" parent="Layout/Tabs/Prep/Planning/Equipment/Column"]
 layout_mode = 2
+theme_type_variation = &"LedgerInkHeading"
+text = "ui.sanctuary.mission"
+
+[node name="Scroll" type="ScrollContainer" parent="Layout/Tabs/Prep/Planning/Equipment/Column"]
+layout_mode = 2
+horizontal_scroll_mode = 0
+size_flags_vertical = 3
+
+[node name="Rows" type="VBoxContainer" parent="Layout/Tabs/Prep/Planning/Equipment/Column/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Mission" type="VBoxContainer" parent="Layout/Tabs/Prep/Planning/Equipment/Column/Scroll/Rows"]
+layout_mode = 2
+unique_name_in_owner = true
+
+[node name="SuppliesPanel" type="PanelContainer" parent="Layout/Tabs/Prep/Planning"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.88
+theme_type_variation = &"LedgerInset"
+
+[node name="Column" type="VBoxContainer" parent="Layout/Tabs/Prep/Planning/SuppliesPanel"]
+layout_mode = 2
+
+[node name="SuppliesTitle" type="Label" parent="Layout/Tabs/Prep/Planning/SuppliesPanel/Column"]
+layout_mode = 2
+theme_type_variation = &"LedgerHeading"
 text = "ui.sanctuary.supplies"
 
-[node name="Supplies" type="VBoxContainer" parent="Tabs/Prep/Rows"]
-unique_name_in_owner = true
+[node name="Scroll" type="ScrollContainer" parent="Layout/Tabs/Prep/Planning/SuppliesPanel/Column"]
 layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
 
-[node name="Embark" type="Button" parent="Tabs/Prep/Rows"]
-unique_name_in_owner = true
+[node name="Supplies" type="VBoxContainer" parent="Layout/Tabs/Prep/Planning/SuppliesPanel/Column/Scroll"]
 layout_mode = 2
+unique_name_in_owner = true
+size_flags_horizontal = 3
+
+[node name="Actions" type="HBoxContainer" parent="Layout/Tabs/Prep"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 32)
+
+[node name="Notice" type="Label" parent="Layout/Tabs/Prep/Actions"]
+layout_mode = 2
+theme_type_variation = &"LedgerWarning"
+unique_name_in_owner = true
+size_flags_horizontal = 3
+autowrap_mode = 3
+
+[node name="Embark" type="Button" parent="Layout/Tabs/Prep/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(122, 30)
+layout_mode = 2
+theme_type_variation = &"LedgerPrimary"
 text = "ui.ranked.embark"
 
-[node name="Notice" type="Label" parent="Tabs/Prep/Rows"]
+[node name="Settlement" type="VBoxContainer" parent="Layout/Tabs"]
+layout_mode = 2
+
+[node name="LastRun" type="Label" parent="Layout/Tabs/Settlement"]
+layout_mode = 2
+theme_type_variation = &"LedgerHeading"
+text = "ui.sanctuary.last_run"
+
+[node name="NoRuns" type="Label" parent="Layout/Tabs/Settlement"]
+layout_mode = 2
+theme_type_variation = &"LedgerMuted"
+text = "ui.sanctuary.no_runs"
 unique_name_in_owner = true
-layout_mode = 2
+autowrap_mode = 3
 
-[node name="Settlement" type="ScrollContainer" parent="Tabs"]
+[node name="Receipt" type="HBoxContainer" parent="Layout/Tabs/Settlement"]
 layout_mode = 2
+unique_name_in_owner = true
+visible = false
+size_flags_vertical = 3
 
-[node name="Rows" type="VBoxContainer" parent="Tabs/Settlement"]
+[node name="SecuredPanel" type="PanelContainer" parent="Layout/Tabs/Settlement/Receipt"]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_type_variation = &"LedgerInset"
 
-[node name="DeathsTitle" type="Label" parent="Tabs/Settlement/Rows"]
-layout_mode = 2
-text = "ui.sanctuary.deaths"
-
-[node name="Deaths" type="VBoxContainer" parent="Tabs/Settlement/Rows"]
-unique_name_in_owner = true
+[node name="Column" type="VBoxContainer" parent="Layout/Tabs/Settlement/Receipt/SecuredPanel"]
 layout_mode = 2
 
-[node name="BurnsTitle" type="Label" parent="Tabs/Settlement/Rows"]
+[node name="Heading" type="HBoxContainer" parent="Layout/Tabs/Settlement/Receipt/SecuredPanel/Column"]
 layout_mode = 2
-text = "ui.sanctuary.burns"
+theme_override_constants/separation = 4
 
-[node name="Burns" type="VBoxContainer" parent="Tabs/Settlement/Rows"]
-unique_name_in_owner = true
+[node name="Mark" type="TextureRect" parent="Layout/Tabs/Settlement/Receipt/SecuredPanel/Column/Heading"]
+custom_minimum_size = Vector2(24, 23)
 layout_mode = 2
+mouse_filter = 2
+texture_filter = 1
+texture = SubResource("AtlasTexture_chest")
+expand_mode = 1
+stretch_mode = 5
 
-[node name="SecuredTitle" type="Label" parent="Tabs/Settlement/Rows"]
+[node name="SecuredTitle" type="Label" parent="Layout/Tabs/Settlement/Receipt/SecuredPanel/Column/Heading"]
 layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"LedgerHeading"
 text = "ui.sanctuary.secured_loot"
+autowrap_mode = 3
 
-[node name="Secured" type="VBoxContainer" parent="Tabs/Settlement/Rows"]
+[node name="History" type="ScrollContainer" parent="Layout/Tabs/Settlement/Receipt/SecuredPanel/Column"]
+layout_mode = 2
+horizontal_scroll_mode = 0
+size_flags_vertical = 3
+
+[node name="Secured" type="VBoxContainer" parent="Layout/Tabs/Settlement/Receipt/SecuredPanel/Column/History"]
+layout_mode = 2
 unique_name_in_owner = true
-layout_mode = 2
-
-[node name="Memorial" type="ScrollContainer" parent="Tabs"]
-layout_mode = 2
-
-[node name="Rows" type="VBoxContainer" parent="Tabs/Memorial"]
-layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Memorial" type="VBoxContainer" parent="Tabs/Memorial/Rows"]
+[node name="BurnsPanel" type="PanelContainer" parent="Layout/Tabs/Settlement/Receipt"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"LedgerInset"
+
+[node name="Column" type="VBoxContainer" parent="Layout/Tabs/Settlement/Receipt/BurnsPanel"]
+layout_mode = 2
+
+[node name="Heading" type="HBoxContainer" parent="Layout/Tabs/Settlement/Receipt/BurnsPanel/Column"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Mark" type="TextureRect" parent="Layout/Tabs/Settlement/Receipt/BurnsPanel/Column/Heading"]
+custom_minimum_size = Vector2(24, 23)
+layout_mode = 2
+mouse_filter = 2
+texture_filter = 1
+texture = SubResource("AtlasTexture_urn")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BurnsTitle" type="Label" parent="Layout/Tabs/Settlement/Receipt/BurnsPanel/Column/Heading"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"LedgerWarning"
+text = "ui.sanctuary.burns"
+autowrap_mode = 3
+
+[node name="History" type="ScrollContainer" parent="Layout/Tabs/Settlement/Receipt/BurnsPanel/Column"]
+layout_mode = 2
+horizontal_scroll_mode = 0
+size_flags_vertical = 3
+
+[node name="Burns" type="VBoxContainer" parent="Layout/Tabs/Settlement/Receipt/BurnsPanel/Column/History"]
+layout_mode = 2
+unique_name_in_owner = true
+size_flags_horizontal = 3
+
+[node name="DeathsPanel" type="PanelContainer" parent="Layout/Tabs/Settlement/Receipt"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"LedgerInset"
+
+[node name="Column" type="VBoxContainer" parent="Layout/Tabs/Settlement/Receipt/DeathsPanel"]
+layout_mode = 2
+
+[node name="Heading" type="HBoxContainer" parent="Layout/Tabs/Settlement/Receipt/DeathsPanel/Column"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Mark" type="TextureRect" parent="Layout/Tabs/Settlement/Receipt/DeathsPanel/Column/Heading"]
+custom_minimum_size = Vector2(24, 23)
+layout_mode = 2
+mouse_filter = 2
+texture_filter = 1
+texture = ExtResource("6_stone")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="DeathsTitle" type="Label" parent="Layout/Tabs/Settlement/Receipt/DeathsPanel/Column/Heading"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"LedgerWarning"
+text = "ui.sanctuary.deaths"
+autowrap_mode = 3
+
+[node name="History" type="ScrollContainer" parent="Layout/Tabs/Settlement/Receipt/DeathsPanel/Column"]
+layout_mode = 2
+horizontal_scroll_mode = 0
+size_flags_vertical = 3
+
+[node name="Deaths" type="VBoxContainer" parent="Layout/Tabs/Settlement/Receipt/DeathsPanel/Column/History"]
+layout_mode = 2
+unique_name_in_owner = true
+size_flags_horizontal = 3
+
+[node name="Memorial" type="VBoxContainer" parent="Layout/Tabs"]
+layout_mode = 2
+
+[node name="MemorialTitle" type="Label" parent="Layout/Tabs/Memorial"]
+layout_mode = 2
+unique_name_in_owner = true
+theme_type_variation = &"LedgerHeading"
+
+[node name="MemorialEmpty" type="Label" parent="Layout/Tabs/Memorial"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_type_variation = &"LedgerMuted"
+text = "ui.sanctuary.no_memorial"
+autowrap_mode = 3
+
+[node name="Alcove" type="HBoxContainer" parent="Layout/Tabs/Memorial"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="RecordScroll" type="ScrollContainer" parent="Layout/Tabs/Memorial/Alcove"]
+size_flags_horizontal = 3
+layout_mode = 2
+horizontal_scroll_mode = 0
+size_flags_vertical = 3
+
+[node name="Memorial" type="GridContainer" parent="Layout/Tabs/Memorial/Alcove/RecordScroll"]
+layout_mode = 2
+unique_name_in_owner = true
+size_flags_horizontal = 3
+columns = 1
+
+[node name="Niche" type="PanelContainer" parent="Layout/Tabs/Memorial/Alcove"]
+custom_minimum_size = Vector2(208, 0)
+layout_mode = 2
+theme_type_variation = &"LedgerInset"
+
+[node name="Stonework" type="TextureRect" parent="Layout/Tabs/Memorial/Alcove/Niche"]
+texture_filter = 1
+layout_mode = 2
+mouse_filter = 2
+texture = SubResource("AtlasTexture_memorial")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Stone" type="TextureRect" parent="Layout/Tabs/Memorial/Alcove/Niche/Stonework"]
+texture_filter = 1
+custom_minimum_size = Vector2(54, 78)
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -28.0
+offset_top = -32.0
+offset_right = 26.0
+offset_bottom = 46.0
+mouse_filter = 2
+texture = ExtResource("6_stone")
+expand_mode = 1
+stretch_mode = 5

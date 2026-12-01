@@ -192,14 +192,14 @@ func _switch() -> bool:
 func _sanctuary_tabs() -> bool:
 	var good := true
 	var cases := [
-		["en", ["Sanctuary", "Prep", "Settlement", "Memorial"]],
-		["vi", ["Thánh Địa", "Chuẩn bị", "Quyết toán", "Tưởng niệm"]],
-		["en", ["Sanctuary", "Prep", "Settlement", "Memorial"]],
+		["en", ["Sanctuary", "Prep", "Results", "Memorial"]],
+		["vi", ["Thánh Địa", "Chuẩn bị", "Kết quả", "Tưởng niệm"]],
+		["en", ["Sanctuary", "Prep", "Results", "Memorial"]],
 	]
 	_loc.set_language("en", false)
 	var scene: Node = load("res://scenes/ui/sanctuary_screen.tscn").instantiate()
 	root.add_child(scene)
-	var tabs: TabContainer = scene.get_node("Tabs")
+	var tabs: TabContainer = scene.get_node("%Tabs")
 	await process_frame
 	tabs.current_tab = 2
 	for entry: Array in cases:
@@ -218,7 +218,7 @@ func _sanctuary_tabs() -> bool:
 	var initial: Node = load("res://scenes/ui/sanctuary_screen.tscn").instantiate()
 	root.add_child(initial)
 	await process_frame
-	var initial_tabs: TabContainer = initial.get_node("Tabs")
+	var initial_tabs: TabContainer = initial.get_node("%Tabs")
 	if initial_tabs.get_tab_count() != 4:
 		good = false
 	for index in mini(initial_tabs.get_tab_count(), 4):

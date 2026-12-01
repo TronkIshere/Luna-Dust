@@ -78,7 +78,12 @@ func _init() -> void:
 	notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	notice.text = "ui.shared.solo"
 	_side.add_child(notice)
-	add_child(_side)
+	var services := ScrollContainer.new()
+	services.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	services.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	services.follow_focus = true
+	services.add_child(_side)
+	add_child(services)
 
 
 ## Enters (or re-enters after an expedition or a reconnect). Back from a party expedition, the party is left.
@@ -569,5 +574,7 @@ func _text(value: String) -> Label:
 func _button(id: String, pressed: Callable) -> Button:
 	var button := Button.new()
 	button.text = id
+	button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	button.tooltip_text = id
 	button.pressed.connect(pressed)
 	return button
