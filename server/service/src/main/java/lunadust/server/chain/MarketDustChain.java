@@ -13,5 +13,5 @@ public interface MarketDustChain {
     DepositTransaction prepareMarketDeposit(String wallet, long amount, String intent);
     String marketDepositSignature(String wallet, long amount, String intent, String blockhash, String transaction);
     void broadcastMarketDeposit(String transaction, String signature);
-    boolean finalized(String signature, List<WeaponChain.Instruction> expected);
+    boolean marketDepositFinalized(String signature, String wallet, long amount, String intent);
 }

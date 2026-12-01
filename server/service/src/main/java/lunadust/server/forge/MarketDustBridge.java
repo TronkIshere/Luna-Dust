@@ -137,7 +137,7 @@ class MarketDustBridge {
                             .params(signature, id).query(Boolean.class).single()) {
                         throw proofUsed();
                     }
-                    if (!chain.finalized(signature, chain.marketDeposit(wallet, row.amount(), depositMemo(id)))) {
+                    if (!chain.marketDepositFinalized(signature, wallet, row.amount(), depositMemo(id))) {
                         throw conflict("market_bridge_unconfirmed", "A matching finalized transfer is required.");
                     }
                     var report = reserveReport();

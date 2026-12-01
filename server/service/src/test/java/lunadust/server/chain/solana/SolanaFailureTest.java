@@ -12,6 +12,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Base64;
+import java.util.HexFormat;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -29,6 +30,10 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.p2p.solanaj.core.Account;
+import org.p2p.solanaj.core.AccountMeta;
+import org.p2p.solanaj.core.PublicKey;
+import org.p2p.solanaj.core.Transaction;
+import org.p2p.solanaj.core.TransactionInstruction;
 import org.p2p.solanaj.utils.Base58;
 import org.p2p.solanaj.utils.TweetNaclFast;
 
@@ -205,6 +210,45 @@ class SolanaFailureTest {
         String invalid = signLegacyDeposit(changedPrivileges, wallet);
         assertThrows(IllegalArgumentException.class, () ->
                 market.marketDepositSignature(address, 250_000, "recompiled-deposit", draft.blockhash(), invalid));
+    }
+
+    @Test
+    void phantomPriorityFeesAreCheckedOnSubmissionAndFinality() throws Exception {
+        var market = new SolanaChainAdapter("http://127.0.0.1:" + server.getAddress().getPort(), false, keypair.toString(),
+                new Account().getPublicKeyBase58(), TOKEN_PROGRAM, 6);
+        var wallet = new Account();
+        String address = wallet.getPublicKeyBase58();
+        String memo = "phantom-deposit";
+        var draft = market.prepareMarketDeposit(address, 250_000, memo);
+        var steps = market.marketDeposit(address, 250_000, memo);
+        byte[] actual = transactionWithPriority(wallet, draft.blockhash(), steps, "03d8b8050000000000");
+        String encoded = Base64.getEncoder().encodeToString(actual);
+        String signature = market.marketDepositSignature(address, 250_000, memo, draft.blockhash(), encoded);
+        replies.put("getTransaction", "\"result\":" + ContentJson.write(Map.of(
+                "meta", Map.of(), "transaction", List.of(encoded, "base64"))));
+        assertTrue(market.marketDepositFinalized(signature, address, 250_000, memo));
+        assertFalse(market.marketDepositFinalized(signature, address, 500_000, memo));
+        assertFalse(market.marketDepositFinalized("8".repeat(88), address, 250_000, memo));
+
+        byte[] overLimit = transactionWithPriority(wallet, draft.blockhash(), steps, "0340420f0000000000");
+        assertThrows(IllegalArgumentException.class, () -> market.marketDepositSignature(address, 250_000, memo,
+                draft.blockhash(), Base64.getEncoder().encodeToString(overLimit)));
+    }
+
+    private static byte[] transactionWithPriority(Account wallet, String blockhash,
+            List<lunadust.server.chain.WeaponChain.Instruction> steps, String computePrice) {
+        var budget = new PublicKey("ComputeBudget111111111111111111111111111111");
+        var tx = new Transaction();
+        tx.addInstruction(new TransactionInstruction(budget, List.of(), HexFormat.of().parseHex(computePrice)));
+        tx.addInstruction(new TransactionInstruction(budget, List.of(), HexFormat.of().parseHex("02400d0300")));
+        for (var step : steps) {
+            var accounts = step.accounts().stream().map(meta ->
+                    new AccountMeta(new PublicKey(meta.address()), meta.signer(), meta.writable())).toList();
+            tx.addInstruction(new TransactionInstruction(new PublicKey(step.program()), accounts, Base58.decode(step.data())));
+        }
+        tx.setRecentBlockHash(blockhash);
+        tx.sign(wallet);
+        return tx.serialize();
     }
 
     private static void swapLegacyAccounts(byte[] wire, int first, int second) {

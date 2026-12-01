@@ -194,8 +194,8 @@ class MarketDustBridgeApiTest {
             return BLOCKHASH.equals(blockhash) ? SIGNATURE : "9".repeat(88);
         }
         @Override public void broadcastMarketDeposit(String transaction, String signature) {}
-        @Override public boolean finalized(String signature, List<WeaponChain.Instruction> expected) {
-            return signature.equals(SIGNATURE) && proof.equals(expected);
+        @Override public boolean marketDepositFinalized(String signature, String wallet, long amount, String intent) {
+            return signature.equals(SIGNATURE) && proof.equals(marketDeposit(wallet, amount, intent));
         }
     }
 }
