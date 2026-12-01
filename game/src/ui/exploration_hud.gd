@@ -174,6 +174,9 @@ func _ready() -> void:
 		_buttons[action] = button
 	_buttons["desperate_retreat"].tooltip_text = "ui.explore.retreat_tip"
 	_buttons["discard"].tooltip_text = "ui.explore.discard_tip"
+	_field_use.hide()
+	_field_use.get_popup().id_pressed.connect(_use_field_item)
+	(%Actions as GridContainer).add_child(_field_use)
 	_loot_menu.text = "ui.recovery.loot_partner"
 	_loot_menu.name = "LootCorpse"
 	_loot_menu.hide()
@@ -789,9 +792,6 @@ func _show_pack() -> void:
 	(%Supplies as PanelContainer).visible = details_open() and (not _inspect.visible if not _compact else _detail_tab == "expedition")
 	(%PackSummary as Label).visible = _inspect.visible
 	_buttons["discard"].disabled = _input_locked or _selected_slot < 0
-	if _field_use.get_parent() == null:
-		_buttons["discard"].get_parent().add_child(_field_use)
-		_field_use.get_popup().id_pressed.connect(_use_field_item)
 	var popup := _field_use.get_popup()
 	popup.clear()
 	var can_use := _selected_slot >= 0 and "use_field_item" in _actions and selected_id in FIELD_ITEMS
