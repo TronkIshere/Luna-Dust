@@ -1,0 +1,18 @@
+{
+  "art_source": "host_image",
+  "route": "Codex (local CLI)",
+  "model": "codex-image_gen",
+  "source": "moondew-source.png",
+  "sha256": "92057189d0328b1ab728950768c408751378e432a704733c47b114b65740bbdb",
+  "reference": "game/assets/art/phase65/items/minerals/mineral_moon_echo_silver.png",
+  "prompt": "Make one original game-ready mining sprite of Moondew Stone, a squat dark slate rock opening into a crescent-shaped cluster of pale sea-green moonlit mineral and two small clear dew beads, for grimdark pixel RPG Luna-Dust. Match the attached existing mineral sprite only in camera three-quarter front view, compact silhouette, near-black outlines and high-contrast clustered pixel shading. Design a distinct shape, with a visibly concave crescent and droplets. Keep the color range limited to smoky slate, dark teal, light celadon and a few pale ivory glints. Isolated object centered on truly transparent background. Tight clean silhouette and a flat floor-contact baseline. No lighting effects outside the silhouette, no floating particles, no text, no grid, no extra objects. The world object will display only 20 by 15 pixels, so keep the shapes bold and readable.",
+  "output": "game/assets/art/phase65/items/minerals/mineral_moondew_stone.png",
+  "canvas": [
+    32,
+    24
+  ],
+  "world_display": [
+    20,
+    15
+  ]
+}

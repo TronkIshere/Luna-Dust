@@ -136,8 +136,14 @@ def java_step():
             and sh(['java', '-cp', str(output), 'lunadust.runtime.CoreLoopTest', ROOT])
             and sh(['java', '-cp', str(output), 'lunadust.runtime.TierTest', ROOT])
             and sh(['java', '-cp', str(output), 'lunadust.runtime.CantoExpeditionGrammarTest', ROOT])
+            and sh(['java', '-cp', str(output), 'lunadust.runtime.DungeonRotationTest', ROOT])
+            and sh(['java', '-cp', str(output), 'lunadust.runtime.ProceduralDungeonTest', ROOT])
+            and sh(['java', '-cp', str(output), 'lunadust.runtime.MineralDepositsTest', ROOT])
+            and sh(['java', '-cp', str(output), 'lunadust.runtime.OssuaryDungeonTest', ROOT])
             and sh(['java', '-cp', str(output), 'lunadust.runtime.CantoEnemiesTest', ROOT,
                     str(Path(ROOT) / 'build' / 'canto-boss-art-wire.json')])
+            and sh(['java', '-cp', str(output), 'lunadust.runtime.BossSkillCapture', ROOT,
+                    str(Path(ROOT) / 'build' / 'canto-boss-skill-evidence')])
             and sh(['java', '-XX:-UsePerfData', '-Xmx640m', '-cp', str(output),
                     'lunadust.runtime.ExpeditionSimulator', ROOT, simulations, '1']))
 
@@ -159,7 +165,7 @@ def godot_step():
     if not godot_command(command + ['--import'], retry_import_theme=True):
         return False
     for test in ('foundation_test.gd', 'sprite_frames_test.gd', 'presentation_queue_test.gd',
-                 'combat_hud_test.gd', 'exploration_room_test.gd', 'sanctuary_screen_test.gd', 'quest_board_test.gd', 'quest_board_actions_test.gd', 'guild_profile_form_test.gd', 'onboarding_panel_test.gd', 'i18n_test.gd', 'ui_kit_test.gd', 'environment_test.gd', 'canto_maps_test.gd', 'frontend_test.gd', 'characters_test.gd', 'placeholder_art_test.gd',
+                 'combat_hud_test.gd', 'exploration_room_test.gd', 'sanctuary_screen_test.gd', 'sanctuary_forge_test.gd', 'quest_board_test.gd', 'quest_board_actions_test.gd', 'guild_profile_form_test.gd', 'onboarding_panel_test.gd', 'i18n_test.gd', 'ui_kit_test.gd', 'environment_test.gd', 'canto_maps_test.gd', 'frontend_test.gd', 'characters_test.gd', 'placeholder_art_test.gd',
                  'ranked_combat_test.gd', 'canto_guest_art_test.gd', 'recruit_combat_art_test.gd', 'combat_status_fx_test.gd', 'shared_sanctuary_test.gd', 'sanctuary_trade_test.gd',
                  'audio_mix_test.gd', 'art_palette_test.gd'):
         if not godot_command(command + ['--script', f'res://tests/{test}']):

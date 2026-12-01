@@ -33,6 +33,7 @@ class ExpeditionApiTest {
 
     @Value("${local.server.port}") int port;
     @Autowired Expeditions expeditions;
+    @Autowired org.springframework.jdbc.core.simple.JdbcClient jdbc;
     ApiClient api;
     String token;
     long account;
@@ -117,6 +118,60 @@ class ExpeditionApiTest {
         expeditions.evict(account);
         assertEquals(200, send("dup", 3, envelope("dup", 1, "retreat", Map.of("type", "desperate_retreat"))).statusCode(),
                 "the rebuilt authority continues after a rejected command");
+    }
+
+    @Test
+    void layoutHistorySurvivesRestartAndUsesEveryVariantBeforeReset() {
+        int size = lunadust.runtime.DungeonRotation.count("expedition");
+        long seq = 0;
+        for (int draw = 0; draw <= size; draw++) {
+            String session = "cycle-" + draw;
+            var start = new java.util.HashMap<>(START);
+            start.put("tier", draw % 2 == 0 ? "medium" : "hard");
+            String request = envelope(session, 0, "start", start);
+            assertEquals("exploration", view(send(session, ++seq, request)).get("type"));
+            if (draw == 0) assertEquals("exploration", view(send(session, ++seq, request)).get("type"));
+            assertEquals("desperate_retreat", view(send(session, ++seq, envelope(session, 1, "leave",
+                    Map.of("type", "desperate_retreat")))).get("ending"));
+            if (draw == size / 2) expeditions.evict(account);
+        }
+        var pinned = jdbc.sql("""
+                SELECT (command->>'layout_variant')::integer FROM command_log
+                WHERE resource_type = 'expedition' AND resource_id = ? AND command->>'layout_history_key' = 'expedition'
+                ORDER BY seq
+                """).param(Long.toString(account)).query(Integer.class).list();
+        assertEquals(size + 1, pinned.size());
+        assertEquals(size, new java.util.HashSet<>(pinned.subList(0, size)).size());
+    }
+
+    @Test
+    void matriarchUsesThePublishedCavernsAfterServerRestart() {
+        String session = "riptide";
+        var start = Map.<String, Object>of("type", "start_run", "scenario_id", "canto1:tide_eye_matriarch",
+                "tier", "easy", "party_ids", List.of("knight_1", "rogue_2", "barber_surgeon_3", "dustreader_4"));
+        var opening = view(send(session, 1, envelope(session, 0, "start", start)));
+        assertEquals("a1", opening.get("room_id"));
+        var dungeon = (Map<?, ?>) opening.get("expedition");
+        assertEquals("canto1:riptide.a1", dungeon.get("room_template"));
+        assertEquals(23, ((List<?>) dungeon.get("map")).size());
+        expeditions.evict(account);
+        var ended = view(send(session, 2, envelope(session, 1, "retreat", Map.of("type", "desperate_retreat"))));
+        assertEquals("desperate_retreat", ended.get("ending"));
+    }
+
+    @Test
+    void tidewardenUsesTheThreeMooringDungeonAfterServerRestart() {
+        String session = "warden";
+        var start = Map.<String, Object>of("type", "start_run", "scenario_id", "canto1:tidewarden",
+                "tier", "easy", "party_ids", List.of("knight_1", "rogue_2", "barber_surgeon_3", "dustreader_4"));
+        var opening = view(send(session, 1, envelope(session, 0, "start", start)));
+        assertEquals("a1", opening.get("room_id"));
+        var dungeon = (Map<?, ?>) opening.get("expedition");
+        assertEquals("canto1:warden_grotto.a1", dungeon.get("room_template"));
+        assertEquals(24, ((List<?>) dungeon.get("map")).size());
+        expeditions.evict(account);
+        var ended = view(send(session, 2, envelope(session, 1, "retreat", Map.of("type", "desperate_retreat"))));
+        assertEquals("desperate_retreat", ended.get("ending"));
     }
 
     @Test

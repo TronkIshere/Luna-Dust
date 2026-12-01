@@ -12,6 +12,7 @@ import java.util.UUID;
 import java.util.function.Function;
 import lunadust.content.ContentJson;
 import lunadust.runtime.HostedCoopExpedition;
+import lunadust.runtime.DungeonRotation;
 import lunadust.server.expeditions.Expeditions;
 import lunadust.server.expeditions.FallenRecoveryStore;
 import lunadust.server.expeditions.Settlements;
@@ -46,11 +47,13 @@ final class CoopService {
     private final CoopDecisionStore decisions;
     private final SecureRandom seeds = new SecureRandom();
     private final Integer fixtureSeed;
+    private final int layoutVersion;
 
     CoopService(JdbcClient jdbc, TransactionTemplate tx, SequencedCommands commands, Expeditions expeditions, Sanctuary sanctuary,
                 Settlements settlements, FallenRecoveryStore recovery, BountyOpportunities bounties, QuestDeparture departure,
                 @Value("${luna.test-endpoints:false}") boolean fixtureMode,
-                @Value("${luna.coop.fixture-seed:}") String fixedSeed) {
+                @Value("${luna.coop.fixture-seed:}") String fixedSeed,
+                @Value("${luna.coop.fixture-layout-version:}") String fixtureLayout) {
         this.jdbc = jdbc;
         this.tx = tx;
         this.commands = commands;
@@ -62,6 +65,10 @@ final class CoopService {
         this.bounties = bounties;
         if (!fixedSeed.isEmpty() && !fixtureMode) throw new IllegalStateException("Co-op fixture seed requires test endpoints");
         fixtureSeed = fixedSeed.isEmpty() ? null : Integer.valueOf(fixedSeed);
+        if (!fixtureLayout.isEmpty() && (!fixtureMode || !fixtureLayout.equals("4"))) {
+            throw new IllegalStateException("Only the archived co-op fixture can select layout 4");
+        }
+        layoutVersion = fixtureLayout.isEmpty() ? DungeonRotation.VERSION : 4;
         embark = new CoopEmbarkStore(jdbc);
         decisions = new CoopDecisionStore(jdbc);
     }
@@ -73,10 +80,10 @@ final class CoopService {
                 .map(party -> readiness(party, actor)).orElseGet(() -> Map.of("status", "unavailable")));
     }
 
-    Map<String, Object> ready(long actor, long id, List<String> roster) {
+    Map<String, Object> ready(long actor, long id, List<String> roster, List<?> supplies) {
         return tx.execute(status -> {
             var party = embark.lockParty(id).filter(candidate -> candidate.members().contains(actor)).orElseThrow(CoopService::missing);
-            embark.saveChoice(party, new CoopEmbarkStore.Choice(actor, roster));
+            embark.saveChoice(party, new CoopEmbarkStore.Choice(actor, roster, supplies));
             return readiness(party, actor);
         });
     }
@@ -104,13 +111,41 @@ final class CoopService {
             var b = new CoopEmbarkStore.Boundary(secondSeq, expeditions.cooperativeEffect(second, secondSeq));
             int version = expeditions.cooperativeVersion();
             int seed = fixtureSeed == null ? seeds.nextInt() : fixtureSeed;
+            String owner = "pair:" + first + ":" + second;
+            int routeVersion = layoutVersion >= DungeonRotation.VERSION ? DungeonRotation.currentVersion(scenario) : layoutVersion;
+            String layoutKey = DungeonRotation.historyKey(scenario, routeVersion);
+            Integer variant = null;
+            if (routeVersion >= DungeonRotation.VERSION) {
+                long ordinal = DungeonRotation.tracksHistory(difficulty) ? jdbc.sql("""
+                        SELECT count(*) FROM coop_expeditions WHERE pinned_inputs->>'layout_owner' = ?
+                           AND pinned_inputs->>'layout_history_key' = ?
+                        """).params(owner, layoutKey).query(Long.class).single() : 0;
+                variant = DungeonRotation.pick(scenario, difficulty, owner, ordinal, seed, routeVersion);
+            }
+            long embarkedAt = decisions.now().toEpochMilli();
             var members = List.of(new Member(first, choices.getFirst().roster(), a.sequence(), a.effect()),
                     new Member(second, choices.getLast().roster(), b.sequence(), b.effect()));
             String session = expeditions.newCooperativeSession(first, second);
             boolean dustDrop = seeds.nextInt(1000) == 0;
-            var prepared = authority(session, version, seed, members, scenario, difficulty, expeditions.cooperativeModifier(), true, dustDrop);
-            var pinned = Map.<String, Object>of("scenario", scenario, "difficulty", difficulty, "modifier", prepared.pinnedModifier(),
-                    "recovery_v1", true, "dust_drop_v1", dustDrop, "session_id", session);
+            var prepared = authority(session, version, seed, members, scenario, difficulty, expeditions.cooperativeModifier(), true, dustDrop, routeVersion, embarkedAt, variant, true);
+            var pinned = new java.util.HashMap<>(Map.<String, Object>of("scenario", scenario, "difficulty", difficulty, "modifier", prepared.pinnedModifier(),
+                    "recovery_v1", true, "dust_drop_v1", dustDrop, "session_id", session, "layout_version", routeVersion, "embarked_at_ms", embarkedAt));
+            if (variant != null) {
+                Map<String, Long> mineralTurns = mineralTurns(first, second);
+                prepared.enableMining(mineralTurns);
+                pinned.put("mineral_odd_v1", mineralTurns);
+                pinned.put("layout_variant", variant);
+                if (DungeonRotation.tracksHistory(difficulty)) {
+                    pinned.put("layout_owner", owner);
+                    pinned.put("layout_history_key", layoutKey);
+                }
+            }
+            var supplies = new java.util.TreeMap<String, Object>();
+            choices.stream().filter(choice -> choice.supplies() != null)
+                    .forEach(choice -> supplies.put(Long.toString(choice.account()), choice.supplies()));
+            try { prepared.enableForge(supplies); }
+            catch (HostedCoopExpedition.Refused failure) { throw conflict(failure.getMessage()); }
+            pinned.put("forge_supplies_v1", supplies);
             long run = embark.embark(party, actor, version, seed, pinned, choices, Map.of(first, a, second, b));
             bounties.touch(run, first);
             bounties.touch(run, second);
@@ -158,7 +193,9 @@ final class CoopService {
                 return Map.copyOf(hint);
             }
             var applied = run.authority().explore(actor, action, at);
-            decisions.explore(id, revision, Map.of("account", actor, "at", at.toString(), "action", action), applied.opened());
+            var event = new HashMap<String, Object>(Map.of("account", actor, "at", at.toString(), "action", action));
+            if (!applied.nextMineralShare().isEmpty()) event.put("mineral_odd", applied.nextMineralShare());
+            decisions.explore(id, revision, event, applied.opened());
             if (warning != null) bounties.open(id, revision + 1, warning);
             if (applied.transfer() != null) recovery.loot(id, run.authority().sessionId(), run.version(), applied.transfer());
             settleCompleted(run, applied.opened() == null ? null : applied.opened().id());
@@ -276,7 +313,12 @@ final class CoopService {
         String session = recoveryEnabled ? (String) pinned.get("session_id") : "coop-party-" + header.party();
         var authority = authority(session, header.version(), header.seed(), members,
                 (String) pinned.get("scenario"), (String) pinned.get("difficulty"), pinned.get("modifier"), recoveryEnabled,
-                (Boolean) pinned.get("dust_drop_v1"));
+                (Boolean) pinned.get("dust_drop_v1"), pinned.get("layout_version") instanceof Number layout ? layout.intValue() : 4,
+                pinned.get("embarked_at_ms") instanceof Number clock ? clock.longValue() : 0,
+                pinned.get("layout_variant") instanceof Number variant ? variant.intValue() : null,
+                pinned.containsKey("forge_supplies_v1"));
+        if (pinned.get("mineral_odd_v1") instanceof Map<?, ?> turns) authority.enableMining(turns);
+        if (pinned.get("forge_supplies_v1") instanceof Map<?, ?> supplies) authority.enableForge(supplies);
         for (var row : decisions.replay(id, header.revision())) {
             var body = (Map<?, ?>) ContentJson.read(row.event());
             Instant at = Instant.parse((String) body.get("at"));
@@ -290,27 +332,42 @@ final class CoopService {
         return new Run(id, header.version(), header.revision(), members, authority);
     }
 
+    private Map<String, Long> mineralTurns(long first, long second) {
+        var turns = new HashMap<String, Long>();
+        // Embark locks both accounts and neither can already be on an expedition.
+        jdbc.sql("""
+                SELECT DISTINCT ON (share.key) share.key, share.value::bigint
+                  FROM coop_expedition_members a
+                  JOIN coop_expedition_members b ON b.expedition_id = a.expedition_id
+                  JOIN coop_events e ON e.expedition_id = a.expedition_id
+                  CROSS JOIN LATERAL jsonb_each_text(e.event->'mineral_odd') share
+                 WHERE a.account_id = ? AND b.account_id = ? AND e.event->'mineral_odd' IS NOT NULL
+                 ORDER BY share.key, e.expedition_id DESC, e.revision DESC
+                """).params(first, second).query((row, index) -> Map.entry(row.getString(1), row.getLong(2)))
+                .list().forEach(entry -> turns.put(entry.getKey(), entry.getValue()));
+        return Map.copyOf(turns);
+    }
+
     private HostedCoopExpedition authority(String session, int version, int seed, List<Member> members,
-                                           String scenario, String difficulty, Object modifier, boolean recoveryEnabled, Boolean dustDrop) {
+                                           String scenario, String difficulty, Object modifier, boolean recoveryEnabled, Boolean dustDrop, int layoutVersion, long embarkedAt, Integer variant, boolean forgeEnabled) {
         var companies = members.stream().map(member -> new HostedCoopExpedition.Company(member.account(),
                 expeditions.cooperativeCompany(member.account(), member.sequence(), member.effect(), version), member.roster())).toList();
         try {
-            return new HostedCoopExpedition(session, companies.getFirst(), companies.getLast(), scenario, difficulty, seed, modifier, recoveryEnabled, dustDrop);
+            return new HostedCoopExpedition(session, companies.getFirst(), companies.getLast(), scenario, difficulty, seed, modifier, recoveryEnabled, dustDrop, layoutVersion, embarkedAt, variant, forgeEnabled);
         } catch (IOException unavailable) {
             throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "coop_unavailable", "Pinned expedition content is unavailable.");
         }
     }
 
     private Map<String, Object> response(Run run, long actor, List<Map<String, Object>> events) {
-        var response = new HashMap<>(run.authority().view(actor));
+        Instant now = jdbc.sql("SELECT clock_timestamp()").query(OffsetDateTime.class).single().toInstant();
+        var response = new HashMap<>(run.authority().view(actor, now));
         response.put("status", "expedition");
         response.put("account", Long.toString(actor));
         response.put("expedition_id", Long.toString(run.id()));
         response.put("revision", run.revision());
         response.put("events", events);
         Long danger = run.authority().dangerEncounter(actor);
-        Instant now = danger != null || response.containsKey("deadline_at")
-                ? jdbc.sql("SELECT clock_timestamp()").query(OffsetDateTime.class).single().toInstant() : null;
         if (danger != null) {
             response.put("assistance_available", true);
             long partner = run.authority().partner(actor);

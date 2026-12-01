@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import lunadust.content.ContentJson;
 import lunadust.runtime.FallenGear;
+import lunadust.runtime.ForgeWear;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -18,7 +19,11 @@ import lunadust.server.web.ApiException;
 public class FallenRecoveryStore {
     record Contract(long id, String expedition, int version, int seed, String scenario, String difficulty,
                     Map<?, ?> layout, OffsetDateTime expiry, String room) {}
-    record Item(String id, String template, String kind, String member, String room, String state) {}
+    record Item(String id, String template, String kind, String member, String room, String state, ForgeWear wear) {
+        Item(String id, String template, String kind, String member, String room, String state) {
+            this(id, template, kind, member, room, state, null);
+        }
+    }
     private record Burn(long contract, long account, String expedition, String id, String template, String member) {}
 
     private final JdbcClient jdbc;
@@ -37,9 +42,10 @@ public class FallenRecoveryStore {
                 .param(coop).query(Long.class).single();
         for (var item : origin.items()) {
             int inserted = jdbc.sql("""
-                    INSERT INTO fallen_recovery_items (contract_id, item_id, template_id, kind, member_id, room_id)
-                    VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING""")
-                    .params(contract, item.id(), item.template(), item.kind().name(), item.member(), item.room()).update();
+                    INSERT INTO fallen_recovery_items (contract_id, item_id, template_id, kind, member_id, room_id, gear_condition)
+                    VALUES (?, ?, ?, ?, ?, ?, ?::jsonb) ON CONFLICT DO NOTHING""")
+                    .params(contract, item.id(), item.template(), item.kind().name(), item.member(), item.room(),
+                            ContentJson.write(item.wear() == null ? null : item.wear().snapshot())).update();
             if (inserted == 1) event(contract, item.id(), "fallen", account);
         }
         return contract;
@@ -70,7 +76,7 @@ public class FallenRecoveryStore {
                 .params(outcome, contract, cargo.id()).update() != 1) throw new IllegalStateException("Co-op loot left custody before settlement");
         event(contract, cargo.id(), outcome, transfer.recipient());
         if (arrived) {
-            var item = new Item(cargo.id(), cargo.template(), cargo.kind().name(), cargo.member(), cargo.room(), outcome);
+            var item = new Item(cargo.id(), cargo.template(), cargo.kind().name(), cargo.member(), cargo.room(), outcome, cargo.wear());
             effect(contract, item, transfer.owner(), transfer.recipient(), sequence);
         } else {
             jdbc.sql("""
@@ -99,9 +105,9 @@ public class FallenRecoveryStore {
 
     List<Item> items(long contract) {
         return jdbc.sql("""
-                SELECT item_id, template_id, kind, member_id, room_id, state FROM fallen_recovery_items
+                SELECT item_id, template_id, kind, member_id, room_id, state, coalesce(gear_condition::text, 'null') FROM fallen_recovery_items
                 WHERE contract_id = ? ORDER BY item_id""").param(contract).query((rs, row) -> new Item(rs.getString(1),
-                rs.getString(2), rs.getString(3), rs.getString(4), rs.getString(5), rs.getString(6))).list();
+                rs.getString(2), rs.getString(3), rs.getString(4), rs.getString(5), rs.getString(6), ForgeWear.read(ContentJson.read(rs.getString(7))))).list();
     }
 
     long remaining(long id) {
@@ -129,9 +135,9 @@ public class FallenRecoveryStore {
 
     private Item lockItem(long contract, String id) {
         return jdbc.sql("""
-                SELECT item_id, template_id, kind, member_id, room_id, state FROM fallen_recovery_items
+                SELECT item_id, template_id, kind, member_id, room_id, state, coalesce(gear_condition::text, 'null') FROM fallen_recovery_items
                 WHERE contract_id = ? AND item_id = ? FOR UPDATE""").params(contract, id).query((rs, row) -> new Item(rs.getString(1),
-                rs.getString(2), rs.getString(3), rs.getString(4), rs.getString(5), rs.getString(6)))
+                rs.getString(2), rs.getString(3), rs.getString(4), rs.getString(5), rs.getString(6), ForgeWear.read(ContentJson.read(rs.getString(7)))))
                 .optional().orElseThrow(FallenRecoveryStore::missing);
     }
 
@@ -161,7 +167,8 @@ public class FallenRecoveryStore {
 
     private void effect(long contract, Item item, long owner, long recipient, long sequence) {
         String inventoryId = FallenGear.inventoryId(owner, item.id());
-        var effect = Map.of("id", inventoryId, "template", item.template(), "kind", item.kind());
+        var effect = new java.util.HashMap<String, Object>(Map.of("id", inventoryId, "template", item.template(), "kind", item.kind()));
+        if (item.wear() != null) effect.put("wear", item.wear().recovered().snapshot());
         jdbc.sql("""
                 INSERT INTO fallen_recovery_effects (contract_id, item_id, account_id, after_seq, effect)
                 VALUES (?, ?, ?, ?, ?::jsonb)""").params(contract, item.id(), recipient, sequence, ContentJson.write(effect)).update();

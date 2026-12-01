@@ -1,0 +1,583 @@
+package lunadust.runtime;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicLong;
+import lunadust.content.ContentJson;
+import lunadust.wire.WireContract;
+
+public final class OssuaryDungeonTest {
+    private static final List<String> ROLES = List.of("knight", "rogue", "barber_surgeon", "dustreader");
+    private final ExpeditionSessions sessions;
+    private final AtomicLong time = new AtomicLong();
+    private final List<Map<String, Object>> traces = new ArrayList<>();
+    private final WireContract wire;
+    private final int version;
+    private final List<String> roster;
+    private Map<?, ?> view;
+    private int revision;
+    private int requests;
+    private Integer pinnedVariant;
+    private boolean mining;
+
+    private OssuaryDungeonTest(Path root, int seed) throws Exception {
+        this(root, seed, 7);
+    }
+
+    private OssuaryDungeonTest(Path root, int seed, int version) throws Exception {
+        this(root, seed, version, 1);
+    }
+
+    private OssuaryDungeonTest(Path root, int seed, int version, int level) throws Exception {
+        this.version = version;
+        var stable = java.util.stream.IntStream.range(0, ROLES.size()).mapToObj(i -> new LocalSettlement.Character(
+                ROLES.get(i) + "_" + (i + 1), ROLES.get(i), i + 1, lunadust.rules.StressMind.initial(0), 0, level, 0)).toList();
+        roster = level == 1 ? List.of() : stable.stream().map(LocalSettlement.Character::id).toList();
+        wire = new WireContract(root.resolve("contracts/v2/schema.json"));
+        var rules = RankedEncounterContent.load(root);
+        var ranked = new RankedSessions(rules, wire, () -> seed, ignored -> {});
+        var modifier = WorldModifier.load(root.resolve("content/v1/modifier.json"));
+        sessions = new ExpeditionSessions(ExpeditionContent.load(root, rules), ranked, wire, () -> modifier,
+                () -> seed, traces::add, roster.isEmpty() ? new LocalSettlement(null)
+                        : LocalSettlement.replaying(stable.stream().map(LocalSettlement.Character::stored).toList()),
+                CantoExpeditions.load(root, version), time::get);
+    }
+
+    public static void main(String[] args) throws Exception {
+        var root = Path.of(args[0]);
+        int seed = args.length > 1 ? Integer.parseInt(args[1]) : 11;
+        new OssuaryDungeonTest(root, seed).complete(root, false);
+        new OssuaryDungeonTest(root, seed).complete(root, true);
+        new OssuaryDungeonTest(root, seed, 5).complete(root, false);
+        new OssuaryDungeonTest(root, seed, 6).complete(root, false);
+        CoopOssuaryTest.verify(root);
+        new OssuaryDungeonTest(root, seed, OssuaryDungeon.VERSION).complete(root, false);
+        new OssuaryDungeonTest(root, 0, OssuaryDungeon.VERSION).complete(root, true, "medium");
+        new OssuaryDungeonTest(root, 0, OssuaryDungeon.VERSION, 7).complete(root, true, "hard");
+        new OssuaryDungeonTest(root, 0, OssuaryDungeon.VERSION, 7).complete(root, true, "hell");
+        layouts(root);
+        for (String tier : ExpeditionContent.TIERS) {
+            new OssuaryDungeonTest(root, 0, OssuaryDungeon.VERSION).checkReinforcements(tier);
+        }
+        new OssuaryDungeonTest(root, 0, OssuaryDungeon.VERSION).shifts(root);
+        new OssuaryDungeonTest(root, seed).missedCurrent();
+        new OssuaryDungeonTest(root, seed).early();
+        new OssuaryDungeonTest(root, seed).secondCamp();
+        new OssuaryDungeonTest(root, seed).sideRooms();
+        for (String tier : ExpeditionContent.TIERS) {
+            new OssuaryDungeonTest(root, seed).chart(tier);
+        }
+        new OssuaryDungeonTest(root, 11, DungeonRotation.VERSION, 6).moonwatch(root);
+        new OssuaryDungeonTest(root, 11, DungeonRotation.VERSION).moonwatchCamp();
+        new OssuaryDungeonTest(root, 0, DungeonRotation.VERSION).moonwatchHell(root);
+        new OssuaryDungeonTest(root, 11, RiptideDungeon.VERSION, 6).riptide(root, false);
+        new OssuaryDungeonTest(root, 11, RiptideDungeon.VERSION, 6).riptide(root, true);
+        new OssuaryDungeonTest(root, 0, RiptideDungeon.VERSION, 7).riptideHell(root);
+        new OssuaryDungeonTest(root, 11, TidewardenDungeon.VERSION, 6).tidewarden(root, List.of("north", "west", "east"));
+        new OssuaryDungeonTest(root, 11, TidewardenDungeon.VERSION, 6).tidewarden(root, List.of("east", "north", "west"));
+        new OssuaryDungeonTest(root, 0, TidewardenDungeon.VERSION, 7).tidewardenHell(root);
+        new OssuaryDungeonTest(root, 11, TidewardenDungeon.VERSION).tidewardenCamp();
+        new OssuaryDungeonTest(root, seed, ProceduralDungeon.VERSION).mining(true);
+        new OssuaryDungeonTest(root, seed, ProceduralDungeon.VERSION).mining(false);
+        var generated = new OssuaryDungeonTest(root, 0, ProceduralDungeon.VERSION, 7);
+        generated.pinnedVariant = 0;
+        generated.complete(root, true, "medium");
+        System.out.println("OSSUARY PASS two wing orders, 62 minutes, victory, evidence, both camp exits and deterministic replay");
+    }
+
+    private void chart(String tier) {
+        send(Map.of("type", "start_run", "scenario_id", OssuaryDungeon.BOSS, "tier", tier,
+                roster.isEmpty() ? "party_roles" : "party_ids", roster.isEmpty() ? ROLES : roster));
+        var data = expedition();
+        if (version >= ProceduralDungeon.VERSION) {
+            check(((List<?>) view.get("exits")).isEmpty(), "Generated hall must stay locked until the entry station is complete");
+            reject(moveCommand("east"), "ossuary_route_locked");
+        }
+        var cells = (List<?>) data.get("map");
+        switch (tier) {
+            case "easy" -> check("provided".equals(data.get("chart_mode")) && cells.size() == 25
+                    && cells.stream().anyMatch(cell -> "x2".equals(((Map<?, ?>) cell).get("room_id")))
+                    && !((List<?>) data.get("chart_links")).isEmpty(), data);
+            case "hell" -> check("none".equals(data.get("chart_mode")) && cells.isEmpty()
+                    && !data.containsKey("chart_links"), data);
+            default -> check("sketch".equals(data.get("chart_mode")) && cells.size() == 1
+                    && "a1".equals(((Map<?, ?>) cells.getFirst()).get("room_id")) && !data.containsKey("chart_links"), data);
+        }
+        move("east", "a2");
+        check("easy".equals(tier) || ((List<?>) expedition().get("map")).size() == cells.size(), view);
+    }
+
+    private void start() { start(OssuaryDungeon.BOSS); }
+
+    private void start(String route) {
+        send(Map.of("type", "start_run", "scenario_id", route, "party_roles", ROLES));
+        check(room().equals("a1"), view);
+        reject(Map.of("type", "move", "exit_id", "east"), "ossuary_route_locked");
+        move("east", "a2");
+        move("east", "h1");
+        check(((Number) expedition().get("ossuary_seals")).intValue() == 0, view);
+        reject(Map.of("type", "move", "exit_id", "south"), "ossuary_route_locked");
+    }
+
+    private void wings(boolean eastFirst) {
+        wing(eastFirst ? "e" : "w");
+        check(((Number) expedition().get("ossuary_seals")).intValue() == 1, view);
+        reject(moveCommand(door("south")), "ossuary_route_locked");
+        wing(eastFirst ? "w" : "e");
+        check(((Number) expedition().get("ossuary_seals")).intValue() == 2, view);
+    }
+
+    private void wing(String wing) {
+        move(wing.equals("w") ? "west" : "east", wing + "1");
+        move("east", wing + "2");
+        move("east", wing + "3");
+        move("east", "h1");
+    }
+
+    private void complete(Path root, boolean eastFirst) throws Exception {
+        complete(root, eastFirst, "easy");
+    }
+
+    private void complete(Path root, boolean eastFirst, String tier) throws Exception {
+        if (tier.equals("easy")) start(eastFirst ? OssuaryDungeon.WELL : OssuaryDungeon.BOSS);
+        else {
+            chart(tier);
+            move("east", "h1");
+        }
+        wings(eastFirst);
+        move("south", "l1");
+        move("east", "l2");
+        move("east", "l3");
+        move("east", "b1");
+        fight();
+        move("east", "b2");
+        operations();
+        reject(moveCommand("east"), "ossuary_route_locked");
+        send(Map.of("type", "interact", "member_id", member()));
+        move("east", "x1");
+        check(version == 5 || Boolean.TRUE.equals(expedition().get("ossuary_evidence")), view);
+        move("east", "h1_flood");
+        move("east", "x2");
+        reject(Map.of("type", "extract"), "ossuary_route_locked");
+        operations();
+        check(time.get() == 62 * 60_000L, time);
+        send(Map.of("type", "extract"));
+        check("full_extraction".equals(view.get("ending")) && traces.size() == 1, view);
+        replay(root);
+    }
+
+    private void replay(Path root) throws Exception {
+        Path replay = Files.createTempFile("luna-ossuary-", ".json");
+        try {
+            Files.writeString(replay, ContentJson.write(traces.getFirst()));
+            ExpeditionSessions.replay(root, replay);
+        } finally {
+            Files.deleteIfExists(replay);
+        }
+    }
+
+    private static void layouts(Path root) throws Exception {
+        var canto = CantoExpeditions.load(root, OssuaryDungeon.VERSION);
+        var easy = canto.route(OssuaryDungeon.BOSS, "easy", 0).layout();
+        var medium = new java.util.HashSet<>();
+        for (int seed = 0; seed < OssuaryDungeon.VARIANTS; seed++) {
+            check(easy.equals(canto.route(OssuaryDungeon.BOSS, "easy", seed).layout()), "Easy layout changed");
+            var layout = canto.route(OssuaryDungeon.BOSS, "medium", seed).layout();
+            check(medium.add(layout), "Repeated variant");
+            check(layout.equals(canto.route(OssuaryDungeon.BOSS, "hard", seed).layout()), "Hard seed isn't stable");
+            check(layout.rooms().values().stream().map(room -> room.cell()).distinct().count() == layout.rooms().size(), "Overlapping chart cells");
+            check(layout.rooms().values().stream().filter(room -> room.exits().containsValue("gallery")).count() == 1, "Gallery entry");
+        }
+    }
+
+    private void refresh() {
+        var result = sessions.reply(Map.of("type", "query_request", "request_id", "poll", "session_id", "test",
+                "versions", RankedSessions.VERSIONS, "query", Map.of("type", "get_view")));
+        check(wire.validResponse(result) && ((Number) result.get("revision")).intValue() == revision, result);
+        view = (Map<?, ?>) result.get("view");
+    }
+
+    private void checkReinforcements(String tier) {
+        chart(tier);
+        fight();
+        long clearedAt = time.get();
+        time.set(clearedAt + OssuaryDungeon.REINFORCEMENT_MS - 1);
+        refresh();
+        check(!"encounter".equals(expedition().get("feature")), view);
+        time.incrementAndGet();
+        refresh();
+        boolean recurring = tier.equals("hard") || tier.equals("hell");
+        check(recurring == Boolean.TRUE.equals(expedition().get("ossuary_reinforcements")), view);
+        check(recurring == "encounter".equals(expedition().get("feature")), view);
+        if (recurring) {
+            fight();
+            time.addAndGet(OssuaryDungeon.REINFORCEMENT_MS);
+            refresh();
+            check(Boolean.TRUE.equals(expedition().get("ossuary_reinforcements")), view);
+        }
+    }
+
+    private void shifts(Path root) throws Exception {
+        chart("hell");
+        fight();
+        long shift = ((Number) expedition().get("ossuary_shift")).longValue();
+        send(moveCommand("north"));
+        check(room().equals("p2"), view);
+        time.addAndGet(2 * OssuaryDungeon.SHIFT_MS);
+        refresh();
+        check(((Number) expedition().get("ossuary_shift")).longValue() == shift + 2, view);
+        reject(Map.of("type", "move", "exit_id", "west", "ossuary_shift", shift), "ossuary_passage_shifted");
+        send(moveCommand("west"));
+        check(room().equals("a2"), view);
+        fight();
+        send(moveCommand("north"));
+        check(room().equals("p6"), view);
+        send(Map.of("type", "desperate_retreat"));
+        replay(root);
+    }
+
+    private void tidewarden(Path root, List<String> order) throws Exception {
+        tidewardenStart();
+        var wings = Map.of("north", "n", "west", "w", "east", "e");
+        for (int count = 0; count < order.size(); count++) {
+            check(((Number) expedition().get("tidewarden_anchors")).intValue() == count, view);
+            reject(Map.of("type", "move", "exit_id", "south"), "ossuary_route_locked");
+            String direction = order.get(count);
+            String wing = wings.get(direction);
+            move(direction, wing + "1");
+            move("east", wing + "2");
+            move("east", "h0");
+            reject(Map.of("type", "move", "exit_id", direction), "ossuary_route_locked");
+        }
+        check(((Number) expedition().get("tidewarden_anchors")).intValue() == 3, view);
+        check(time.get() == 38 * 60_000L, time);
+        move("south", "g1");
+        for (String room : List.of("g2", "g3", "b1", "v1")) move("east", room);
+        operations();
+        reject(Map.of("type", "move", "exit_id", "east"), "ossuary_route_locked");
+        send(Map.of("type", "interact", "member_id", member()));
+        move("east", "r1");
+        move("east", "h_return");
+        move("east", "r2");
+        reject(Map.of("type", "extract"), "ossuary_route_locked");
+        operations();
+        check(time.get() == 66 * 60_000L, time);
+        send(Map.of("type", "extract"));
+        check("full_extraction".equals(view.get("ending")), view);
+        replay(root);
+        System.out.println("TIDEWARDEN PASS " + order + ", three moorings, boss, shard and 66 minutes of operations");
+    }
+
+    private void tidewardenStart() {
+        send(Map.of("type", "start_run", "scenario_id", TidewardenDungeon.BOSS, "tier", "easy",
+                roster.isEmpty() ? "party_roles" : "party_ids", roster.isEmpty() ? ROLES : roster));
+        check(((List<?>) expedition().get("map")).size() == 24, view);
+        for (String room : List.of("a2", "a3", "h0")) move("east", room);
+    }
+
+    private void tidewardenCamp() {
+        send(Map.of("type", "start_run", "scenario_id", TidewardenDungeon.BOSS, "tier", "easy", "party_roles", ROLES));
+        move("east", "a2");
+        move("east", "a3");
+        move("south", "c1");
+        send(Map.of("type", "extract"));
+        check("partial_extraction".equals(view.get("ending")), view);
+    }
+
+    private void tidewardenHell(Path root) throws Exception {
+        send(Map.of("type", "start_run", "scenario_id", TidewardenDungeon.BOSS, "tier", "hell", "party_ids", roster));
+        move("east", "a2");
+        fight();
+        var oldDoor = moveCommand("east");
+        send(oldDoor);
+        check("p2".equals(room()), view);
+        time.addAndGet(DungeonRotation.REINFORCEMENT_MS);
+        refresh();
+        reject(oldDoor, "ossuary_passage_shifted");
+        send(moveCommand("west"));
+        check("a2".equals(room()) && Boolean.TRUE.equals(expedition().get("ossuary_reinforcements")), view);
+        send(Map.of("type", "desperate_retreat"));
+        replay(root);
+        System.out.println("TIDEWARDEN HELL PASS shared shift cadence, protected annex return and reinforcements");
+    }
+
+    private void riptide(Path root, boolean lower) throws Exception {
+        send(Map.of("type", "start_run", "scenario_id", RiptideDungeon.BOSS, "party_ids", roster, "tier", "easy"));
+        check(((List<?>) expedition().get("map")).size() == 23, view);
+        for (String room : List.of("a2", "a3", "a4")) move("east", room);
+        reject(Map.of("type", "move", "exit_id", "south"), "ossuary_route_locked");
+        var tierRoute = lower ? "l" : "h";
+        move(lower ? "south" : "east", tierRoute + "1");
+        move("east", tierRoute + "2");
+        move("east", tierRoute + "3");
+        move("east", "g1");
+        for (String room : List.of("g2", "g3", "g4", "b1", "v1")) move("east", room);
+        operations();
+        reject(Map.of("type", "move", "exit_id", "east"), "ossuary_route_locked");
+        send(Map.of("type", "interact", "member_id", member()));
+        move("east", "r1");
+        move("east", "r2");
+        reject(Map.of("type", "extract"), "ossuary_route_locked");
+        operations();
+        check(time.get() == 65 * 60_000L, time);
+        send(Map.of("type", "extract"));
+        check("full_extraction".equals(view.get("ending")), view);
+        replay(root);
+        System.out.println("RIPTIDE PASS " + (lower ? "lower channel" : "high ledge")
+                + ", Matriarch, specimen, surface extraction and 65 minutes of operations");
+    }
+
+    private void riptideHell(Path root) throws Exception {
+        send(Map.of("type", "start_run", "scenario_id", RiptideDungeon.BOSS, "tier", "hell", "party_ids", roster));
+        move("east", "a2");
+        fight();
+        var oldDoor = moveCommand("east");
+        send(oldDoor);
+        check("p2".equals(room()), view);
+        time.addAndGet(DungeonRotation.REINFORCEMENT_MS);
+        refresh();
+        reject(oldDoor, "ossuary_passage_shifted");
+        send(moveCommand("west"));
+        check("a2".equals(room()) && Boolean.TRUE.equals(expedition().get("ossuary_reinforcements")), view);
+        send(Map.of("type", "desperate_retreat"));
+        replay(root);
+        System.out.println("RIPTIDE HELL PASS shared shift cadence, protected annex return and reinforcements");
+    }
+
+    private void moonwatch(Path root) throws Exception {
+        send(Map.of("type", "start_run", "scenario_id", MoonwatchDungeon.BOSS, "party_ids", roster, "tier", "easy"));
+        check(((List<?>) expedition().get("map")).size() == 23, view);
+        reject(Map.of("type", "move", "exit_id", "east"), "ossuary_route_locked");
+        for (String room : List.of("a2", "a3", "d1", "d2", "d3", "d4", "g1", "g2", "g3", "o1", "o2", "b1", "v1")) {
+            move("east", room);
+        }
+        operations();
+        reject(Map.of("type", "move", "exit_id", "east"), "ossuary_route_locked");
+        send(Map.of("type", "interact", "member_id", member()));
+        move("east", "r1");
+        move("east", "r2");
+        reject(Map.of("type", "extract"), "ossuary_route_locked");
+        operations();
+        check(time.get() == 66 * 60_000L, time);
+        send(Map.of("type", "extract"));
+        check("full_extraction".equals(view.get("ending")), view);
+        replay(root);
+        System.out.println("MOONWATCH PASS temple main route, boss, rubbing, surface and 66 minutes of operations");
+    }
+
+    private void moonwatchHell(Path root) throws Exception {
+        send(Map.of("type", "start_run", "scenario_id", MoonwatchDungeon.BOSS, "tier", "hell", "party_roles", ROLES));
+        move("east", "a2");
+        fight();
+        var oldDoor = moveCommand("east");
+        send(oldDoor);
+        check("p2".equals(room()), view);
+        time.addAndGet(DungeonRotation.REINFORCEMENT_MS);
+        refresh();
+        reject(oldDoor, "ossuary_passage_shifted");
+        send(moveCommand("east"));
+        check("a2".equals(room()) && Boolean.TRUE.equals(expedition().get("ossuary_reinforcements")), view);
+        send(Map.of("type", "desperate_retreat"));
+        replay(root);
+        System.out.println("MOONWATCH HELL PASS shifts, protected annex return, reinforcements and replay");
+    }
+
+    private void moonwatchCamp() {
+        send(Map.of("type", "start_run", "scenario_id", MoonwatchDungeon.BOSS, "party_roles", ROLES));
+        for (String room : List.of("a2", "a3", "d1", "d2")) move("east", room);
+        move("south", "c1");
+        send(Map.of("type", "extract"));
+        check("partial_extraction".equals(view.get("ending")), view);
+    }
+
+    private void early() {
+        start();
+        move("north", "c1");
+        send(Map.of("type", "extract"));
+        check("partial_extraction".equals(view.get("ending")), view);
+    }
+
+    private void mining(boolean extract) {
+        pinnedVariant = 0;
+        mining = true;
+        send(Map.of("type", "start_run", "scenario_id", OssuaryDungeon.BOSS, "tier", "easy", "party_roles", ROLES));
+        move("east", "a2");
+        move("north", "p1");
+        var deposits = (List<?>) expedition().get("mineral_deposits");
+        check(deposits != null && deposits.size() == 2, expedition());
+        var iron = (Map<?, ?>) deposits.getFirst();
+        var command = Map.of("type", "mine", "deposit_id", iron.get("id"));
+        if (((List<?>) expedition().get("pack")).size() == lunadust.rules.Exploration.MAX_PACK_SLOTS) {
+            reject(command, "pack_full");
+            send(Map.of("type", "discard", "slot", 15));
+        }
+        send(command);
+        reject(command, "invalid_command");
+        if (extract) {
+            move("west", "a2");
+            move("east", "h1");
+            move("north", "c1");
+        }
+        send(Map.of("type", extract ? "extract" : "desperate_retreat"));
+        var receipt = (Map<?, ?>) view.get("settlement");
+        var pack = (List<?>) receipt.get("returned_pack");
+        var secured = pack.stream().map(Map.class::cast).filter(item -> "mineral".equals(item.get("kind"))).toList();
+        check(secured.size() == (extract ? 1 : 0), receipt);
+        if (extract) check(secured.getFirst().get("quantity").equals(iron.get("quantity")), receipt);
+        var hub = sessions.reply(Map.of("type", "query_request", "request_id", "mining-stash", "session_id", "sanctuary",
+                "versions", RankedSessions.VERSIONS, "query", Map.of("type", "get_sanctuary")));
+        check(wire.validResponse(hub) && hub.get("view") instanceof Map<?, ?> home
+                && home.containsKey("mineral_stash") == extract, hub);
+        System.out.println("OSSUARY MINING PASS " + (extract ? "secured at camp and shown in stash" : "lost on desperate retreat"));
+    }
+
+    private void sideRooms() {
+        start();
+        move("west", "w1");
+        move("east", "w2");
+        send(Map.of("type", "move", "exit_id", "north"));
+        check(room().equals("p2"), view);
+        move("east", "p3");
+        move("west", "p2");
+        send(Map.of("type", "move", "exit_id", "west"));
+        check(room().equals("w2"), view);
+        reject(Map.of("type", "move", "exit_id", "east"), "ossuary_route_locked");
+        move("east", "w3");
+        move("east", "h1");
+        check(((Number) expedition().get("ossuary_seals")).intValue() == 1, view);
+    }
+
+    private void secondCamp() {
+        start();
+        wings(false);
+        move("south", "l1");
+        move("east", "l2");
+        move("east", "l3");
+        move("south", "c2");
+        send(Map.of("type", "extract"));
+        check("partial_extraction".equals(view.get("ending")), view);
+    }
+
+    private void move(String direction, String next) {
+        if ("encounter".equals(expedition().get("feature"))) fight();
+        operations();
+        send(moveCommand(door(direction)));
+        while (!room().equals(next) && (room().equals("gallery") || room().startsWith("gen_"))) {
+            send(moveCommand((String) ((List<?>) view.get("exits")).getFirst()));
+        }
+        check(room().equals(next), view);
+    }
+
+    private String door(String direction) {
+        if (!(expedition().get("ossuary_shift") instanceof Number shift)) return direction;
+        int phase = shift.intValue();
+        if (room().equals("h1")) {
+            var sockets = List.of("west", "east", "north", "south");
+            return sockets.get(Math.floorMod(sockets.indexOf(direction) - phase, sockets.size()));
+        }
+        if (room().equals("l3") && phase % 2 == 1) return direction.equals("east") ? "south" : "east";
+        return direction;
+    }
+
+    private Map<String, Object> moveCommand(String direction) {
+        Object shift = expedition().get("ossuary_shift");
+        return shift == null ? Map.of("type", "move", "exit_id", direction)
+                : Map.of("type", "move", "exit_id", direction, "ossuary_shift", shift);
+    }
+
+    private void fight() {
+        String encounter = room();
+        send(Map.of("type", "approach", "member_id", member(), "initiative", "party"));
+        for (int turn = 0; "combat".equals(view.get("type")); turn++) {
+            check(turn < 500, "Unfinished fight at " + encounter);
+            send(ExpeditionSimulator.fight(ExpeditionSimulator.Agent.COMPETENT, view, sessions, "test", revision));
+        }
+        check("exploration".equals(view.get("type")) && room().equals(encounter)
+                && !"encounter".equals(expedition().get("feature")), view);
+    }
+
+    private void operations() {
+        while (expedition().get("ossuary_station") instanceof Map<?, ?> station) {
+            check(Boolean.FALSE.equals(station.get("started")), station);
+            send(stationCommand(station));
+            int count = station.containsKey("total") ? ((Number) station.get("total")).intValue() : 1;
+            for (int beat = 0; beat < count; beat++) {
+                var current = (Map<?, ?>) expedition().get("ossuary_station");
+                check(Boolean.TRUE.equals(current.get("started")), view);
+                var work = stationCommand(current);
+                long duration = ((Number) current.get("remaining_ms")).longValue();
+                time.addAndGet(duration - 1);
+                reject(work, "ossuary_operation_in_progress");
+                time.incrementAndGet();
+                if (expedition().containsKey("ossuary_reinforcements")) {
+                    refresh();
+                    if (Boolean.TRUE.equals(expedition().get("ossuary_reinforcements"))) {
+                        fight();
+                        work = stationCommand((Map<?, ?>) expedition().get("ossuary_station"));
+                    }
+                }
+                send(work);
+            }
+        }
+    }
+
+    private Map<String, Object> stationCommand(Map<?, ?> station) {
+        return Map.of("type", "interact", "member_id", member(), "supply_id",
+                station.containsKey("input") ? station.get("input") : OssuaryDungeon.OPERATION);
+    }
+
+    private void missedCurrent() {
+        start();
+        move("west", "w1");
+        move("east", "w2");
+        var first = stationCommand((Map<?, ?>) expedition().get("ossuary_station"));
+        send(first);
+        reject(Map.of("type", "move", "exit_id", "north"), "ossuary_route_locked");
+        time.addAndGet(OssuaryDungeon.BEAT_MS);
+        send(first);
+        var progressed = (Map<?, ?>) expedition().get("ossuary_station");
+        check(((Number) progressed.get("beats")).intValue() == 1, progressed);
+        var second = stationCommand(progressed);
+        var wrong = request(first);
+        check("error".equals(wrong.get("type")), wrong);
+        time.addAndGet(OssuaryDungeon.BEAT_MS + OssuaryDungeon.WINDOW_MS + 1);
+        send(second);
+        check(((Number) ((Map<?, ?>) expedition().get("ossuary_station")).get("beats")).intValue() == 1, view);
+        reject(second, "ossuary_operation_in_progress");
+        time.addAndGet(OssuaryDungeon.BEAT_MS);
+        send(second);
+        check(((Number) ((Map<?, ?>) expedition().get("ossuary_station")).get("beats")).intValue() == 2, view);
+    }
+
+    private String room() { return String.valueOf(view.get("room_id")); }
+    private Map<?, ?> expedition() { return (Map<?, ?>) view.get("expedition"); }
+    private Object member() { return ((Map<?, ?>) ((List<?>) expedition().get("party")).getFirst()).get("id"); }
+
+    private Map<String, Object> request(Map<?, ?> command) {
+        var id = "step-" + requests++;
+        var response = sessions.reply(Map.of("type", "command_request", "request_id", id, "session_id", "test",
+                 "versions", RankedSessions.VERSIONS, "expected_revision", revision, "idempotency_key", id, "command", command),
+                false, null, pinnedVariant, mining);
+        check(wire.validResponse(response), response);
+        return response;
+    }
+
+    private void send(Map<?, ?> command) {
+        var response = request(command);
+        check("command_result".equals(response.get("type")), command + " at " + (view == null ? "" : room()) + ": " + response);
+        view = (Map<?, ?>) response.get("view");
+        revision++;
+    }
+
+    private void reject(Map<?, ?> command, String reason) {
+        var response = request(command);
+        check(response.get("error") instanceof Map<?, ?> error && reason.equals(error.get("reason")), response);
+    }
+
+    private static void check(boolean condition, Object detail) {
+        if (!condition) throw new AssertionError(detail);
+    }
+}

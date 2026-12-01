@@ -68,7 +68,10 @@ func _object_matches(value: Dictionary, shape: Dictionary) -> bool:
 			return false
 	var properties: Dictionary = shape["properties"]
 	for field: Variant in value:
-		if not properties.has(field) or not _validate(value[field], properties[field]):
+		if shape.has("propertyNames") and not _validate(field, shape["propertyNames"]):
+			return false
+		var field_shape: Variant = properties.get(field, shape.get("additionalProperties"))
+		if not field_shape is Dictionary or not _validate(value[field], field_shape):
 			return false
 	return true
 

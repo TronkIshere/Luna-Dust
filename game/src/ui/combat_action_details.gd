@@ -58,6 +58,10 @@ static func skill(id: String, legal: Array, projected_ranks: Array = []) -> Stri
 static func item(id: String, remaining: int, legal: Array) -> String:
 	_load_content()
 	var lines: PackedStringArray = ["%s ×%d" % [Localization.display(id), remaining]]
+	var hint := {"canto1:mineral_moondew_stone": "ui.forge.raw_hint", "canto1:forge_d09": "ui.forge.moon_hint",
+		"canto1:forge_d10": "ui.forge.clot_hint"} as Dictionary
+	if hint.has(id):
+		lines.append(TranslationServer.translate(hint[id]))
 	var lore: String = _items.get(id, {}).get("lore", "")
 	if not lore.is_empty():
 		var translated := TranslationServer.translate(lore)

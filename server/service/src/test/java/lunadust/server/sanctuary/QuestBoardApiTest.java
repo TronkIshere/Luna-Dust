@@ -55,7 +55,10 @@ class QuestBoardApiTest {
         var route = id(check(201, publish(api, staff, expedition("expedition"))));
         assertEquals("expedition",read(check(200,get(api,stranger,POSTS+"/"+route)),"$.subject_id"));
         assertTrue(get(api,stranger,POSTS+"/"+route).body().contains("minimum_ready_characters"));
-        assertTrue(get(api,stranger,POSTS+"/"+route).body().contains("Insufficient data"));
+        var paperBody = get(api,stranger,POSTS+"/"+route).body();
+        assertTrue(paperBody.contains("death_risk_target"));
+        assertTrue(paperBody.contains("Easy 15% / Medium 40% / Hard 65% / Hell 80%"));
+        assertTrue(paperBody.contains("full_extraction"));
         check(403, manage(api, stranger, route, "withdraw", REASON));
 
         var privateNotice = with(paper("notice","party","Party notice"),"party_id",party);

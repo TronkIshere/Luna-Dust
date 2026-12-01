@@ -40,6 +40,7 @@ var _duel_scale := 1.0
 var _ruins_backdrop: Node2D
 var _ruins_stage := ""
 var _boss_environment: Node2D
+var _boss_hints: Dictionary = {}
 
 
 var _ambient: CanvasModulate
@@ -194,10 +195,17 @@ func present(view: Dictionary) -> Error:
 		entry["data"] = fighter.duplicate(true)
 		entry["tells"].clear()
 		_update_entry(entry)
-		entry["status_fx"].sync(fighter.get("statuses", []))
+		var statuses: Array = fighter.get("statuses", [])
+		entry["status_fx"].sync(statuses)
+		entry["sprite"].set_meta(&"party_blight", statuses.any(func(status: Dictionary) -> bool:
+			return status.get("status_id") == "blight"))
 	# An enemy may act last this round and first next round. Keep both tells in wire order.
 	for intent: Dictionary in view["intents"]:
 		_update_intent(intent)
+	_boss_hints.clear()
+	for boss: Dictionary in view.get("bosses", []):
+		_boss_hints[boss["boss_id"]] = boss.duplicate(true)
+	queue_redraw()
 	if _boss_environment != null:
 		_boss_environment.sync(view["combatants"])
 	set_targets(_target_ids)
@@ -205,6 +213,8 @@ func present(view: Dictionary) -> Error:
 
 
 func reset() -> void:
+	_boss_hints.clear()
+	queue_redraw()
 	for entry: Dictionary in _entries.values():
 		entry["root"].queue_free()
 	_entries.clear()
@@ -251,6 +261,26 @@ func show_status_tick(event: Dictionary) -> Tween:
 
 
 func apply_event(event: Dictionary) -> void:
+	if event["type"] == "boss_cue":
+		var hint: Dictionary = _boss_hints.get_or_add(event["actor_id"], {})
+		if event["cue"] == "prepare":
+			hint["skill_id"] = event["skill_id"]
+			hint["ranks"] = event["ranks"]
+			hint["targets"] = event["targets"]
+		elif hint.get("skill_id") == event["skill_id"]:
+			hint.erase("skill_id")
+		queue_redraw()
+	if event["type"] == "action_resolved" and _entries.has(event["actor_id"]):
+		var boss: Dictionary = _entries[event["actor_id"]]
+		var sprite: AnimatedSprite2D = boss["sprite"]
+		if sprite.has_meta(&"boss_type"):
+			var pose := CantoBossArt.phase_clip(event["skill_id"], sprite.get_meta(&"boss_type"))
+			if not pose.is_empty():
+				boss["data"]["boss_phase"] = pose["phase"]
+				_update_entry(boss)
+		if _boss_hints.get(event["actor_id"], {}).get("skill_id") == event["skill_id"]:
+			_boss_hints[event["actor_id"]].erase("skill_id")
+			queue_redraw()
 	if _boss_environment != null:
 		_boss_environment.apply(event)
 	if event["type"] == "intent_changed":
@@ -282,6 +312,8 @@ func apply_event(event: Dictionary) -> void:
 						statuses.append(event["status"])
 					fighter["statuses"] = statuses
 					_update_readout(entry)
+			entry["sprite"].set_meta(&"party_blight", fighter.get("statuses", []).any(func(status: Dictionary) -> bool:
+				return status.get("status_id") == "blight"))
 			return
 		"hp_changed":
 			fighter["hp"] = event["hp"]
@@ -323,6 +355,8 @@ func _make_entry(fighter: Dictionary) -> Dictionary:
 	var art := CharacterArt.frames(local_id, true) if fighter["side"] == "party" else PlaceholderArt.enemy_frames(art_id(fighter), true)
 	var fallback := PARTY_FRAMES if fighter["side"] == "party" else ENEMY_FRAMES
 	sprite.sprite_frames = art if art != null else fallback
+	if fighter.has("boss_phase"):
+		sprite.set_meta(&"boss_type", PlaceholderArt.enemy_id(art_id(fighter)))
 	if fighter["side"] == "party" and art != null:
 		sprite.set_meta(&"class_combat", true)
 	sprite.flip_h = fighter["side"] == "enemy" and art == null
@@ -417,14 +451,24 @@ func _update_entry(entry: Dictionary) -> void:
 		var reference := CharacterArt.KNIGHT_COMBAT.get_frame_texture(&"idle", 0)
 		var class_extent := CharacterArt.silhouette_extent(reference) * 90.0 * 0.68 * stage_scale * _duel_scale / CharacterArt.COMBAT_BODY_HEIGHT
 		var multiplier := CharacterArt.COMBAT_BOSS_SCALE if PlaceholderArt.is_boss(art_id(fighter)) else 1.0
-		CharacterArt.place_sprite(sprite, sprite.sprite_frames.get_frame_texture(&"idle", 0),
-			class_extent * multiplier, 34.0)
+		var reference_pose := CantoBossArt.idle(1) if fighter.has("boss_phase") else &"idle"
+		var texture := sprite.sprite_frames.get_frame_texture(reference_pose, 0)
+		var extent := class_extent * multiplier
+		if fighter.has("boss_phase"):
+			var silhouette := CharacterArt.silhouette_extent(texture)
+			extent = silhouette * CantoBossArt.limit_boss_scale(sprite, extent / silhouette, CantoBossArt.ARENA_BOSS_BOUNDS)
+		CharacterArt.place_sprite(sprite, texture, extent, 34.0)
 		sprite.set_meta(&"arena_silhouette", true)
 	else:
 		sprite.scale = Vector2.ONE * slot_scale
 	_place_ground_shadow(entry["shadow"], sprite, entry["root"].position.x)
 	entry["status_fx"].place(sprite, fighter["side"])
-	if fighter["side"] == "enemy":
+	if fighter.has("boss_phase"):
+		var idle := CantoBossArt.idle(int(fighter["boss_phase"]))
+		sprite.set_meta(&"phase_idle", idle)
+		if not fighter.get("dead", false) and (sprite.animation == &"idle" or str(sprite.animation).begins_with("boss_idle_")):
+			sprite.play(idle)
+	elif fighter["side"] == "enemy":
 		if sprite.sprite_frames.has_animation(&"idle_phase_2"):
 			var lower_phase := int(fighter["hp"]) * 2 <= int(fighter["max_hp"])
 			var idle := &"idle_phase_2" if lower_phase else &"idle"
@@ -438,7 +482,7 @@ func _update_entry(entry: Dictionary) -> void:
 	readout.size = Vector2(width, 37.0)
 	_update_readout(entry)
 	var target: Button = entry["target"]
-	var rest := sprite.sprite_frames.get_frame_texture(&"idle", 0)
+	var rest := sprite.sprite_frames.get_frame_texture(sprite.get_meta(&"phase_idle", &"idle"), 0)
 	var top := (CharacterArt.silhouette(rest).position.y + sprite.offset.y - rest.get_height() * 0.5) * sprite.scale.y
 	target.position = Vector2(-width * 0.5, top)
 	target.size = Vector2(width, readout.position.y - top)
@@ -478,17 +522,21 @@ static func character_id(id: String) -> String:
 
 static func short_name(id: String) -> String:
 	var local_id := character_id(id).trim_prefix("foe_")
-	if not local_id.begins_with("canto1:"):
-		var rank_suffix := local_id.get_slice("_", local_id.get_slice_count("_") - 1)
-		var role := local_id.trim_suffix("_" + rank_suffix) if rank_suffix.is_valid_int() else local_id
-		var key := "ui.role." + role
-		var title := TranslationServer.translate(key)
-		if title != key:
-			return "%s %s" % [title, rank_suffix] if rank_suffix.is_valid_int() else title
-	return Localization.display(local_id.replace("barber_surgeon", "barber"))
+	return Localization.display(local_id)
 
 
 func _draw() -> void:
+	for hint: Dictionary in _boss_hints.values():
+		if not hint.has("skill_id"):
+			continue
+		var slots: Array = hint.get("ranks", []).duplicate()
+		for id: String in hint.get("targets", []):
+			if _entries.has(id) and not _entries[id]["data"].get("dead", false):
+				slots.append(_entries[id]["data"]["rank"])
+		for rank: Variant in slots:
+			var feet := footprint_center("party", int(rank), 1) + Vector2(0, 34.0 + RUINS_ROW_OFFSET)
+			for offset in [-16, -8, 0, 8, 16]:
+				draw_line(feet + Vector2(offset - 4, 6), feet + Vector2(offset + 2, 2), Color("#b59365"), 1.0)
 	if not _ruins_stage.is_empty():
 		draw_rect(Rect2(-14, 262, 668, 112), Color("#191622"))
 		return

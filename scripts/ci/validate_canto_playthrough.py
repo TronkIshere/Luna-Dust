@@ -25,7 +25,8 @@ def session(loop, package, evidence, number):
     email, password, account = register(loop, f"qa-{number}")
     log = output / "game.log"
     environment = dict(os.environ, TEMP=str(output), TMP=str(output), APPDATA=str(output),
-                       XDG_DATA_HOME=str(output), LUNADUST_TEST_SEED="11")
+                       XDG_DATA_HOME=str(output), LUNADUST_TEST_SEED="11",
+                       JDK_JAVA_OPTIONS="-Dlunadust.review.cantoLayout=4")
     environment.pop("LUNADUST_TEST_TRACE", None)
     args = [str(package / loop.BINARY), "--headless", "--max-fps", "60", "--log-file", str(log), "--",
             "--canto-campaign-test", "--qa-prologue-timed", f"--qa-guild-name=QA Chapter {number}",

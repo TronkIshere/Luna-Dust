@@ -40,6 +40,8 @@ const LOOT := {"id": TYPE_STRING, "quantity": TYPE_INT}
 
 var _rank_options: Array[OptionButton] = []
 var _tier: OptionButton
+var _tier_risk: Label
+var _tier_targets: Dictionary = {}
 var _route: OptionButton
 var _supply_amounts: Array[SpinBox] = []
 var _embarking := false
@@ -110,6 +112,22 @@ func present_company(heading: String, members: PackedStringArray) -> void:
 		(company.get_child(company.get_child_count() - 1) as Label).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 
+func present_mineral_stash(items: Array) -> Error:
+	if not _valid_rows(items, LOOT):
+		return ERR_INVALID_DATA
+	var stash: VBoxContainer = %MineralStash
+	_clear(stash)
+	if not items.is_empty():
+		_label(stash, "ui.sanctuary.mineral_stash")
+		for item: Dictionary in items:
+			var caption := "%s × %d" % [Localization.display(str(item["id"])), int(item["quantity"])]
+			if item.has("expires_in_runs"):
+				caption += " (%s)" % (tr("ui.sanctuary.mineral_expires") % int(item["expires_in_runs"]))
+			_label(stash, caption)
+	stash.visible = not items.is_empty()
+	return OK
+
+
 func set_embark_pending(value: bool) -> void:
 	_embarking = value
 	embark.disabled = _embarking or _rank_options.is_empty()
@@ -137,6 +155,7 @@ func select_tier(id: String) -> bool:
 	for item in range(_tier.item_count):
 		if _tier.get_item_metadata(item) == id:
 			_tier.select(item)
+			_update_tier_risk()
 			return true
 	return false
 
@@ -185,6 +204,7 @@ func _setup_party(roster: Array, tiers: Array, routes: Array) -> void:
 		select_route(previous_route)
 		route_row.add_child(_route)
 	_tier = null
+	_tier_risk = null
 	if not tiers.is_empty():
 		var row := HBoxContainer.new()
 		ranks.add_child(row)
@@ -194,10 +214,20 @@ func _setup_party(roster: Array, tiers: Array, routes: Array) -> void:
 		_tier.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		for tier: Dictionary in tiers:
 			_tier.add_item(tier["label"])
+			if int(tier.get("death_risk_target_percent", -1)) >= 0:
+				_tier_targets[tier["id"]] = int(tier["death_risk_target_percent"])
 			_tier.set_item_metadata(_tier.item_count - 1, tier["id"])
+			_tier.get_popup().set_item_tooltip(_tier.item_count - 1, tr("ui.explore.map_rule." + str(tier["id"])))
 			if tier["id"] == previous:
 				_tier.select(_tier.item_count - 1)
 		row.add_child(_tier)
+		if not _tier_targets.is_empty():
+			_tier_risk = Label.new()
+			_tier_risk.name = "DeathRiskTarget"
+			_tier_risk.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			ranks.add_child(_tier_risk)
+			_tier.item_selected.connect(func(_index: int) -> void: _update_tier_risk())
+			_update_tier_risk()
 	for index in PARTY_RANKS:
 		var row := HBoxContainer.new()
 		ranks.add_child(row)
@@ -212,6 +242,15 @@ func _setup_party(roster: Array, tiers: Array, routes: Array) -> void:
 		options.select(0)
 		row.add_child(options)
 		_rank_options.append(options)
+
+
+func _update_tier_risk() -> void:
+	if not is_instance_valid(_tier_risk):
+		return
+	var target: int = _tier_targets.get(selected_tier(), -1)
+	_tier_risk.visible = target >= 0
+	if _tier_risk.visible:
+		_tier_risk.text = tr("ui.sanctuary.death_target") % target
 
 
 ## The risk preview line, below the party ranks: the World Director modifier the next Embark pins (#111).

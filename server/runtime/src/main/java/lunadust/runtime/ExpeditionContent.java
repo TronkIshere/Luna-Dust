@@ -21,7 +21,7 @@ import java.util.TreeMap;
 record ExpeditionContent(DungeonGenerator generator, int light, List<Exploration.PackItem> supplies,
                          Map<String, List<String>> encounters, Map<Integer, Exploration.Feature> route,
                          List<Exploration.Feature> sidePassages, Exploration.Feature hidden, Exploration.Feature sealed,
-                         Map<String, Tier> tiers, Set<String> elite, Map<String, Integer> sizes) {
+                         Map<String, Tier> tiers, Set<String> elite, Map<String, Integer> sizes, MineralDeposits minerals) {
     /** Expedition difficulty tiers in order (#235). An omitted tier is Easy. */
     static final List<String> TIERS = List.of("easy", "medium", "hard", "hell");
 
@@ -139,7 +139,8 @@ record ExpeditionContent(DungeonGenerator generator, int light, List<Exploration
         ranked.enemies().forEach((id, enemy) -> sizes.put(id, enemy.unit().size()));
         return new ExpeditionContent(generator, number(data.get("start_light"), 0, 100), List.copyOf(supplies),
                 Map.copyOf(encounters), Map.copyOf(route), sides, feature(data.get("hidden"), encounters),
-                feature(data.get("sealed"), encounters), Map.copyOf(tiers), Set.copyOf(elite), Map.copyOf(sizes));
+                feature(data.get("sealed"), encounters), Map.copyOf(tiers), Set.copyOf(elite), Map.copyOf(sizes),
+                MineralDeposits.load(root.resolve("content/cantos/canto_01/minerals.json")));
     }
 
     /** An encounter's pool: known enemy types, no repeats, and at least one that fits a formation. */

@@ -20,6 +20,8 @@ const CUE_TYPES := [
 ]
 const RANKED_CUES := ["rank_changed", "last_breath_ended", "retreat_resolved", "item_used", "intent_changed"]
 const STATUS_TEXT := {
+	"regen": "ui.status.regen", "dull": "ui.status.dull", "anchored": "ui.status.anchored",
+	"shim": "ui.status.shim", "honed": "ui.status.honed",
 	"bleed": "ui.status.bleed", "blight": "ui.status.blight", "stun": "ui.status.stun", "mark": "ui.status.mark",
 	"weaken": "ui.status.weaken", "blind": "ui.status.blind", "guard": "ui.status.guard", "taunt": "ui.status.taunt",
 	"empower": "ui.status.empower", "ward": "ui.status.ward",
@@ -94,6 +96,8 @@ var _last_view: Dictionary = {}
 var _journal := JOURNAL.new()
 var _retreat_dialog: ConfirmPanel
 var _action_details := ""
+var _boss_status: Label
+var _boss_interaction: Button
 var _journal_pending := false
 var _turn_glint: Tween
 var _turn_chip: Button
@@ -196,6 +200,8 @@ func set_retreat_available(available: bool, hint: String) -> void:
 
 func set_input_locked(locked: bool) -> void:
 	_input_locked = locked
+	if is_instance_valid(_boss_interaction):
+		_boss_interaction.disabled = locked
 	if _ranked and locked:
 		turn_detail.hide()
 		_close_retreat()
@@ -255,6 +261,44 @@ func _rank_strip(ranks: Array) -> String:
 	return "".join(PackedStringArray(ranks.map(func(rank: Variant) -> String: return str(int(rank)))))
 
 
+func _present_boss(view: Dictionary) -> void:
+	if not is_instance_valid(_boss_status):
+		_boss_status = Label.new()
+		_boss_status.position = Vector2(13, 47)
+		_boss_status.size = Vector2(609, 17)
+		_boss_status.add_theme_font_size_override("font_size", 10)
+		_boss_status.add_theme_color_override("font_color", Color("#d1bc92"))
+		_boss_status.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		$Overlay.add_child(_boss_status)
+	if is_instance_valid(_boss_interaction):
+		_boss_interaction.hide()
+		_boss_interaction.queue_free()
+	var notes := PackedStringArray()
+	for boss: Dictionary in view.get("bosses", []):
+		if str(boss.get("boss_id")).contains("matriarch"):
+			notes.append(tr("ui.combat.boss.tide") % int(boss.get("tide", 0)))
+		if boss.get("shutter", false):
+			notes.append(tr("ui.combat.boss.shutter"))
+		if boss.get("burned", false):
+			notes.append(tr("ui.combat.boss.burned"))
+		if int(boss.get("calm", 0)) > 0:
+			notes.append(tr("ui.combat.boss.calm") % int(boss["calm"]))
+		if int(boss.get("vulnerable", 0)) > 0:
+			notes.append(tr("ui.combat.boss.open") % int(boss["vulnerable"]))
+		if boss.has("skill_id"):
+			notes.append(Localization.display(boss["skill_id"]))
+			if not boss.get("ranks", []).is_empty():
+				notes.append(tr("ui.combat.boss.rank") % " / ".join(boss["ranks"].map(func(rank: Variant) -> String: return str(int(rank)))))
+			for id: String in boss.get("targets", []):
+				notes.append(_name(id))
+			if int(boss.get("threshold", 0)) > 0:
+				notes.append(tr("ui.combat.boss.counter") % [int(boss["damage"]), int(boss["threshold"])])
+		if boss.has("mark_skill"):
+			notes.append("%s → %s" % [Localization.display(boss["mark_skill"]), _name(boss["mark_target"])])
+	_boss_status.text = "  ·  ".join(notes)
+	_boss_status.visible = not notes.is_empty()
+
+
 func present(view: Dictionary) -> Error:
 	if view.get("type") != "combat":
 		return ERR_INVALID_DATA
@@ -262,6 +306,8 @@ func present(view: Dictionary) -> Error:
 		if not view.get(field) is Array:
 			return ERR_INVALID_DATA
 	_last_view = view
+	if _ranked:
+		_present_boss(view)
 
 	_clear(intents)
 	_clear(skills)
@@ -308,6 +354,22 @@ func present(view: Dictionary) -> Error:
 		_sync_status(view["combatants"])
 	for action: Dictionary in view["actions"]:
 		var id: String = action["skill_id"]
+		if _ranked and id in ["canto1:close_shutter", "canto1:open_sluice", "canto1:burn_root_bed"]:
+			if action["target_ids"].is_empty():
+				continue
+			var control := Button.new()
+			control.text = Localization.display(id)
+			control.custom_minimum_size.y = 18.0
+			control.theme = theme
+			COMBAT_STYLE.style_button(control)
+			get_node("%Actions").add_child(control)
+			get_node("%Actions").move_child(control, 0)
+			_boss_interaction = control
+			var target: String = action["target_ids"][0]
+			control.pressed.connect(func() -> void:
+				if not _input_locked:
+					command_requested.emit({"type": "use_skill", "skill_id": id, "target_id": target}))
+			continue
 		var icon := PlaceholderArt.skill_icon(id)
 		var button := _combat_slot(Localization.display(id), skills, icon) if _ranked else _button(id, skills)
 		if not _ranked:

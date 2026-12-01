@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeSet;
 import lunadust.rules.Exploration;
+import lunadust.rules.ForgeSupplies;
 import lunadust.rules.RankedBattle;
 import lunadust.rules.StressMind;
 
@@ -26,7 +27,19 @@ final class CoopExplorationBridge {
 
     static Exploration.Accepted resolve(Exploration engine, Exploration.State before, long account, RankedBattle.State battle,
                                         List<CoopPartyRules.Actor> owners, Map<String, StressMind.State> minds, int bandagesSpent) {
-        if (before.pendingEncounter() == null || battle.outcome() == RankedBattle.Outcome.ACTIVE || bandagesSpent < 0) {
+        return resolve(engine, before, account, battle, owners, minds, bandagesSpent, 0);
+    }
+
+    static Exploration.Accepted resolve(Exploration engine, Exploration.State before, long account, RankedBattle.State battle,
+                                        List<CoopPartyRules.Actor> owners, Map<String, StressMind.State> minds,
+                                        int bandagesSpent, int oilSpent) {
+        return resolve(engine, before, account, battle, owners, minds, bandagesSpent, oilSpent, Map.of());
+    }
+
+    static Exploration.Accepted resolve(Exploration engine, Exploration.State before, long account, RankedBattle.State battle,
+                                        List<CoopPartyRules.Actor> owners, Map<String, StressMind.State> minds,
+                                        int bandagesSpent, int oilSpent, Map<String, Integer> fieldSpent) {
+        if (before.pendingEncounter() == null || battle.outcome() == RankedBattle.Outcome.ACTIVE || bandagesSpent < 0 || oilSpent < 0) {
             throw new IllegalArgumentException("A terminal battle and its originating expedition are required");
         }
         var party = new ArrayList<Exploration.Member>();
@@ -50,6 +63,14 @@ final class CoopExplorationBridge {
             }
         }
         if (bandagesSpent != 0) throw new IllegalStateException("Battle overdraws the account's own bandages");
+        for (var iterator = pack.iterator(); iterator.hasNext() && oilSpent > 0;) {
+            var item = iterator.next();
+            if (item.kind() == Exploration.ItemKind.SUPPLY && item.id().equals(Exploration.OIL)) {
+                iterator.remove();
+                oilSpent--;
+            }
+        }
+        if (oilSpent != 0) throw new IllegalStateException("Battle overdraws the account's own oil");
         var outcome = party.stream().allMatch(Exploration.Member::dead) ? Exploration.BattleOutcome.WIPE
                 : switch (battle.outcome()) {
                     case VICTORY -> Exploration.BattleOutcome.VICTORY;
@@ -57,7 +78,7 @@ final class CoopExplorationBridge {
                     default -> throw new IllegalStateException("A defeated battle still has living allies");
                 };
         long acceptedSequence = Math.max(before.sequence(), battle.sequence());
-        var command = new Exploration.ResolveBattle(outcome, party, battle.light(), pack, acceptedSequence);
+        var command = new Exploration.ResolveBattle(outcome, party, battle.light(), ForgeSupplies.spend(pack, fieldSpent), acceptedSequence);
         if (engine.apply(before, command) instanceof Exploration.Accepted accepted) return accepted;
         throw new IllegalStateException("The exploration authority rejected the completed shared battle");
     }
@@ -72,6 +93,10 @@ final class CoopExplorationBridge {
         var pack = new ArrayList<>(explorer.pack());
         pack.addAll(loot);
         return copy(explorer, pack, resolved, explorer.pendingEncounter());
+    }
+
+    static Exploration.State replacePack(Exploration.State state, List<Exploration.PackItem> items) {
+        return copy(state, items, state.resolved(), state.pendingEncounter());
     }
 
     static Exploration.State carry(Exploration.State state, String item) {

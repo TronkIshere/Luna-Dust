@@ -183,10 +183,10 @@ final class RankedSessions {
             var starter = catalog.starterLoadout(role);
             var owned = inventory == null || !inventory.issuedRoster().contains(recruit.id()) ? null : equippedGear(inventory, recruit.id());
             var member = owned == null ? catalog.prepare(recruit, starter, ward) : catalog.prepareWithEmptySlots(recruit,
-                    new CharacterRules.Loadout(starter.skills(), equippedTemplate(owned, ExpeditionConsequences.GearKind.WEAPON),
-                            equippedTemplate(owned, ExpeditionConsequences.GearKind.ARMOR),
+                    new CharacterRules.Loadout(starter.skills(), usableTemplate(catalog, owned, ExpeditionConsequences.GearKind.WEAPON, starter.weapon()),
+                            usableTemplate(catalog, owned, ExpeditionConsequences.GearKind.ARMOR, null),
                             owned.stream().filter(item -> item.kind() == ExpeditionConsequences.GearKind.TRINKET)
-                                    .map(ExpeditionConsequences.Gear::templateId).toList()), ward);
+                                    .map(ExpeditionConsequences.Gear::templateId).filter(id -> !id.startsWith("canto1:forge_")).toList()), ward);
             prepared.add(member);
             var unit = member.unit();
             var gear = owned == null ? starterGear(unit.id(), starter) : owned;
@@ -206,6 +206,13 @@ final class RankedSessions {
     }
 
     ExpeditionConsequences.GearKind equipmentKind(String template) {
+        if (template.startsWith("canto1:forge_v") || ForgeWear.starter(template) != null) {
+            return ExpeditionConsequences.GearKind.WEAPON;
+        }
+        if (template.startsWith("canto1:forge_t")) {
+            return Set.of("canto1:forge_t01", "canto1:forge_t03", "canto1:forge_t05", "canto1:forge_t06").contains(template)
+                    ? ExpeditionConsequences.GearKind.ARMOR : ExpeditionConsequences.GearKind.TRINKET;
+        }
         var slot = content.recruits().equipmentSlot(template);
         return slot == null ? null : ExpeditionConsequences.GearKind.valueOf(slot.name());
     }
@@ -222,9 +229,19 @@ final class RankedSessions {
 
     private static List<ExpeditionConsequences.Gear> equippedGear(TradeInventory inventory, String member) {
         return inventory.gear().entrySet().stream().filter(entry -> member.equals(entry.getValue().equippedMember())
-                        && entry.getValue().lockedBy() == null)
+                        && entry.getValue().lockedBy() == null && (entry.getValue().wear() == null || !entry.getValue().wear().broken()))
                 .sorted(Map.Entry.comparingByKey()).map(entry -> new ExpeditionConsequences.Gear(entry.getKey(),
                         entry.getValue().template(), entry.getValue().kind())).toList();
+    }
+
+    private static String usableTemplate(CharacterRules catalog, List<ExpeditionConsequences.Gear> gear,
+                                         ExpeditionConsequences.GearKind kind, String fallback) {
+        String template = equippedTemplate(gear, kind);
+        if (template != null && (template.startsWith("canto1:forge_")
+                || ForgeWear.starter(template) != null && catalog.equipmentSlot(template) == null)) {
+            return fallback;
+        }
+        return template;
     }
 
     private static String equippedTemplate(List<ExpeditionConsequences.Gear> gear, ExpeditionConsequences.GearKind kind) {
@@ -335,7 +352,12 @@ final class RankedSessions {
         var options = battle.options(state);
         var fighters = new ArrayList<Map<String, Object>>();
         for (var side : RankedBattle.Side.values()) {
-            state.living(side).forEach(unit -> fighters.add(fighter(unit, stress.applyAsInt(unit.id()), types.get(unit.id()))));
+            state.living(side).forEach(unit -> {
+                var row = fighter(unit, stress.applyAsInt(unit.id()), types.get(unit.id()));
+                int phase = battle.bossPhase(unit);
+                if (phase > 0) row.put("boss_phase", phase);
+                fighters.add(row);
+            });
         }
         var intents = state.pendingIntents().stream().map(intent -> intentView(intent, fullIntents)).toList();
         var actions = options.skillTargets().entrySet().stream().map(entry -> Map.of(
@@ -344,11 +366,18 @@ final class RankedSessions {
                 "target_ids", entry.getValue(), "remaining", state.items().get(entry.getKey()))).toList();
         Map<String, Object> retreat = options.retreatPercent() == null ? Map.of("available", false)
                 : Map.of("available", true, "chance_percent", options.retreatPercent());
-        return Map.ofEntries(Map.entry("type", "combat"), Map.entry("round", state.round()), Map.entry("frame", "normal"),
+        var result = new HashMap<String, Object>(Map.ofEntries(Map.entry("type", "combat"), Map.entry("round", state.round()), Map.entry("frame", "normal"),
                 Map.entry("active_actor_id", state.actorId()), Map.entry("light", state.light()),
                 Map.entry("turn_order", state.order().stream().filter(id -> !state.fighter(id).dead()).toList()),
                 Map.entry("combatants", fighters), Map.entry("intents", intents), Map.entry("actions", actions),
-                Map.entry("items", items), Map.entry("move_target_ids", options.moveTargets()), Map.entry("retreat", retreat));
+                Map.entry("items", items), Map.entry("move_target_ids", options.moveTargets()), Map.entry("retreat", retreat)));
+        var bosses = battle.bossView(state);
+        if (!bosses.isEmpty()) result.put("bosses", bosses.entrySet().stream().map(entry -> {
+            var row = new TreeMap<>(entry.getValue());
+            row.put("boss_id", entry.getKey());
+            return row;
+        }).toList());
+        return result;
     }
 
     private Map<String, String> intentView(RankedBattle.Intent intent, boolean full) {
@@ -368,7 +397,8 @@ final class RankedSessions {
     }
 
     private static Map<String, Object> fighter(RankedBattle.Fighter unit, int stress, String type) {
-        var conditions = unit.conditions().stream().map(status -> Map.of("status_id", token(status.status()),
+        var conditions = unit.conditions().stream().filter(status -> !RankedBattle.equipmentMarker(status.status()) || status.status() == RankedBattle.Status.DULL)
+                .map(status -> Map.of("status_id", token(status.status()),
                 "remaining", status.remaining(), "stacks", status.stacks())).toList();
         var view = new HashMap<String, Object>(Map.of("id", unit.id(), "side", token(unit.side()), "rank", unit.rank(),
                 "rank_size", unit.size(), "hp", unit.hp(), "max_hp", unit.maxHp(), "dead", false,

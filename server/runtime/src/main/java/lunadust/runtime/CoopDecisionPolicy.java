@@ -128,7 +128,10 @@ final class CoopDecisionPolicy<S> {
                 throw new IllegalStateException("Combat transition did not advance the pinned encounter");
             }
             Instant openedAt = locked.now();
-            next = open(Math.incrementExact(window.id()), nextState, live.owners(), openedAt.isBefore(at) ? at : openedAt);
+            long id = Math.incrementExact(window.id());
+            next = action instanceof RankedBattle.UseItem use && use.itemId().equals(lunadust.rules.ForgeSupplies.RAW)
+                    ? restore(id, nextState, live.owners(), window.deadline())
+                    : open(id, nextState, live.owners(), openedAt.isBefore(at) ? at : openedAt);
         }
         Receipt receipt = new Receipt(window.id(), window.actorId(), window.ownerAccount(), source, action, at);
         locked.save(receipt, applied, next);

@@ -301,8 +301,10 @@ def contract_cases():
     p3('Sanctuary roster rejects stress past Collapse', {**view_result, 'view': {
         **company, 'roster': [{**company['roster'][0], 'stress': 101}]}}, False)
     p3('Sanctuary service changes the company', {**view_result, 'type': 'command_result', 'view': company, 'events': []})
-    p3('Sanctuary offers at most four recruits', {**view_result, 'view': {
-        **company, 'recruits': company['recruits'] + [{'id': 'wayfarer-2-4', 'role': 'rogue'}]}}, False)
+    online = {**company, 'recruits': company['recruits'] + [{'id': 'priestess-wayfarer-2', 'role': 'priestess'}]}
+    p3('Online Sanctuary lists the Priestess recruit', {**view_result, 'view': online})
+    p3('Sanctuary offers at most five recruits', {**view_result, 'view': {
+        **online, 'recruits': online['recruits'] + [{'id': 'wayfarer-2-4', 'role': 'rogue'}]}}, False)
     p3('Sanctuary roster member needs a level', {**view_result, 'view': {
         **company, 'roster': [{k: v for k, v in company['roster'][0].items() if k != 'level'}]}}, False)
     p3('Sanctuary level is capped at ten', {**view_result, 'view': {

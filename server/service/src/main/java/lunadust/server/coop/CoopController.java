@@ -39,7 +39,7 @@ final class CoopController {
             Map.entry("avoid", Set.of("member_id")), Map.entry("interact", Set.of("member_id")),
             Map.entry("recover_gear", Set.of("member_id", "item_id")), Map.entry("loot_corpse", Set.of("item_id")),
             Map.entry("camp", Set.of("member_id", "skill")),
-            Map.entry("discard", Set.of("slot")), Map.entry("use_oil", Set.of()), Map.entry("extract", Set.of()),
+            Map.entry("patch_in_camp", Set.of("gear_id")), Map.entry("use_field_item", Set.of("member_id", "item_id")), Map.entry("discard", Set.of("slot")), Map.entry("mine", Set.of("deposit_id")), Map.entry("use_oil", Set.of()), Map.entry("extract", Set.of()),
             Map.entry("desperate_retreat", Set.of()));
 
     private final CoopService service;
@@ -70,9 +70,21 @@ final class CoopController {
                                  @RequestHeader(value = "Idempotency-Key", required = false) String key) {
         long account = account(user);
         return once(account, "ready", id, key, raw, () -> {
-            var body = fields(ContentJson.read(raw), Set.of("roster"));
-            if (!(body.get("roster") instanceof List<?> choices) || choices.size() != 2) throw bad();
-            return service.ready(account, id, choices.stream().map(CoopController::text).toList());
+            if (!(ContentJson.read(raw) instanceof Map<?, ?> body) || !Set.of("roster", "supplies").containsAll(body.keySet())
+                    || !(body.get("roster") instanceof List<?> choices) || choices.size() != 2) throw bad();
+            List<?> supplies = null;
+            if (body.containsKey("supplies")) {
+                if (!(body.get("supplies") instanceof List<?> rows) || rows.size() > 16) throw bad();
+                int slots = 0;
+                for (Object value : rows) {
+                    var row = fields(value, Set.of("id", "quantity"));
+                    if (!lunadust.rules.ForgeSupplies.carryable(text(row.get("id")))) throw bad();
+                    long quantity = number(row.get("quantity"), 1);
+                    if (quantity > 16 || (slots += (int) quantity) > 16) throw bad();
+                }
+                supplies = rows;
+            }
+            return service.ready(account, id, choices.stream().map(CoopController::text).toList(), supplies);
         });
     }
 
@@ -136,6 +148,7 @@ final class CoopController {
             if (field.getKey().equals("slot") && type.equals("discard")) {
                 if (number(field.getValue(), 0) > Integer.MAX_VALUE) throw bad();
             }
+            else if (field.getKey().equals("ossuary_shift") && type.equals("move")) number(field.getValue(), 0);
             else if (!field.getKey().equals("type") && (required.contains(field.getKey())
                     || field.getKey().equals("initiative") && type.equals("approach")
                     || field.getKey().equals("supply_id") && type.equals("interact")

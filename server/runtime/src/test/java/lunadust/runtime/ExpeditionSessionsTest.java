@@ -12,6 +12,17 @@ public final class ExpeditionSessionsTest {
             "party_roles", List.of("knight", "rogue", "barber_surgeon", "dustreader"));
 
     public static void main(String[] args) throws Exception {
+        var starter = ForgeWear.starter("canto1:knight_longsword");
+        if (!starter.equals(ForgeWear.starter("knight_sword")) || starter.lose(30).broken()
+                || starter.lose(4).recovered().durability() != 20
+                || starter.lose(18).patch(lunadust.rules.ExpeditionConsequences.GearKind.WEAPON).durability() != 27
+                || !ForgeWear.read(starter.snapshot()).equals(starter)) {
+            throw new AssertionError("Starter condition, patch or recovery penalty");
+        }
+        var rare = new ForgeWear("V06", 42, 42, 5, 5, 3, "S05");
+        for (int count = 0; count < 3; count++) rare = rare.lose(42).overhaul();
+        if (!rare.lose(42).broken() || rare.broken()) throw new AssertionError("A Rare breaks after the last overhaul cycle");
+        System.out.println("PASS forged gear condition, patch, recovery and Rare breakage");
         Path root = Path.of(args[0]);
         var wire = new WireContract(root.resolve("contracts/v2/schema.json"));
         var definitions = RankedEncounterContent.load(root);
@@ -27,8 +38,9 @@ public final class ExpeditionSessionsTest {
         var initial = asMap(opened.get("view"));
         var detail = asMap(initial.get("expedition"));
         require("room-0".equals(initial.get("room_id")) && size(detail.get("pack")) == 16
-                && size(detail.get("map")) < 15 && !initial.containsKey("seed") && !detail.containsKey("rng_state"),
-                "Embark only exposes known rooms and a full pack");
+                && "provided".equals(detail.get("chart_mode")) && size(detail.get("map")) > 3
+                && !initial.containsKey("seed") && !detail.containsKey("rng_state"),
+                "Easy supplies the public chart without a seed or random state");
         var equipment = asMap(asMap(sessions.presentation("one", 1, null, null).get("metadata")).get("equipment"));
         var knight = asMap(equipment.get("knight_1"));
         require(knight.containsKey("weapon") && knight.containsKey("armour") && !knight.containsKey("trinket_1")

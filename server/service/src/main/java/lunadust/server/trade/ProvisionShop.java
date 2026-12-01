@@ -31,7 +31,11 @@ public class ProvisionShop {
         return commands.withLockedAccount("expedition", account, seq -> {
             var inventory = expeditions.detachedCompany(account, seq).tradeCompany(account).inventory();
             long gold = ledger.open("player:gold:" + account, "player", account, "gold");
-            return Map.of("prices", PRICES, "stock", inventory.supplies(), "gold", ledger.balance(gold));
+            var packed = new LinkedHashMap<String, Integer>();
+            inventory.supplies().forEach((id, count) -> {
+                if (lunadust.rules.ForgeSupplies.carryable(id)) packed.put(id, count);
+            });
+            return Map.of("prices", PRICES, "stock", packed, "gold", ledger.balance(gold));
         });
     }
 
