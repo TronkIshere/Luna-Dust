@@ -10,6 +10,32 @@
     }
   ],
   "$defs": {
+    "forgeWear": {
+      "type": "object",
+      "properties": {
+        "recipe": {"type": "string", "pattern": "^[VT][0-9]{2}$"},
+        "maximum": {"$ref": "#/$defs/count"},
+        "durability": {"$ref": "#/$defs/count"},
+        "patch_limit": {"$ref": "#/$defs/count"},
+        "patches": {"$ref": "#/$defs/count"},
+        "overhauls": {"$ref": "#/$defs/integer"},
+        "kit": {"type": "string", "pattern": "^S0[1-5]$"},
+        "broken": {"type": "boolean"}
+      },
+      "required": ["recipe", "maximum", "durability", "patch_limit", "patches", "overhauls", "kit", "broken"],
+      "additionalProperties": false
+    },
+    "forgeGear": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "member_id": {"$ref": "#/$defs/id"},
+        "wear": {"$ref": "#/$defs/forgeWear"},
+        "camp_available": {"type": "boolean"}
+      },
+      "required": ["id", "member_id", "wear", "camp_available"],
+      "additionalProperties": false
+    },
     "roomPlanPoint": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "integer", "minimum": 1, "maximum": 27 } },
     "roomPlanStations": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "$ref": "#/$defs/roomPlanPoint" } },
     "id": {
@@ -92,7 +118,22 @@
                       "bandage",
                       "lantern_oil",
                       "key",
-                      "tool"
+                      "tool",
+                      "canto1:forge_d01",
+                      "canto1:forge_d02",
+                      "canto1:forge_d03",
+                      "canto1:forge_d04",
+                      "canto1:forge_d05",
+                      "canto1:forge_d06",
+                      "canto1:forge_d07",
+                      "canto1:forge_d08",
+                      "canto1:forge_d09",
+                      "canto1:forge_d10",
+                      "canto1:forge_s01",
+                      "canto1:forge_s02",
+                      "canto1:forge_s03",
+                      "canto1:forge_s04",
+                      "canto1:forge_s05"
                     ]
                   },
                   "quantity": {
@@ -341,6 +382,25 @@
             "type",
             "slot"
           ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {"const": "patch_in_camp"},
+            "gear_id": {"$ref": "#/$defs/id"}
+          },
+          "required": ["type", "gear_id"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {"const": "use_field_item"},
+            "member_id": {"$ref": "#/$defs/id"},
+            "item_id": {"$ref": "#/$defs/id"}
+          },
+          "required": ["type", "member_id", "item_id"],
           "additionalProperties": false
         },
         {
@@ -764,6 +824,8 @@
               "camp",
               "discard",
               "use_oil",
+              "use_field_item",
+              "patch_in_camp",
               "extract",
               "desperate_retreat",
               "recover_gear"
@@ -827,6 +889,7 @@
           ],
           "additionalProperties": false
         },
+        "forge_gear": {"type": "array", "items": {"$ref": "#/$defs/forgeGear"}},
         "mineral_deposits": {
           "type": "array",
           "maxItems": 20,
@@ -1230,7 +1293,7 @@
             },
             "recruits": {
               "type": "array",
-              "maxItems": 4,
+              "maxItems": 5,
               "items": {
                 "$ref": "#/$defs/recruitOffer"
               }
@@ -1248,7 +1311,8 @@
                 "type": "object",
                 "properties": {
                   "id": {"$ref": "#/$defs/id"},
-                  "quantity": {"type": "integer", "minimum": 1, "maximum": 99}
+                  "quantity": {"type": "integer", "minimum": 1, "maximum": 99},
+                  "expires_in_runs": {"type": "integer", "minimum": 1, "maximum": 3}
                 },
                 "required": ["id", "quantity"],
                 "additionalProperties": false
@@ -1309,6 +1373,11 @@
                   "xp": {
                     "type": "integer",
                     "minimum": 0
+                  },
+                  "death_risk_target_percent": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100
                   }
                 },
                 "required": [
@@ -2748,6 +2817,8 @@
             "$ref": "#/$defs/id"
           }
         },
+        "gear_wear": {"type": "object", "properties": {}, "required": [], "propertyNames": {"$ref": "#/$defs/id"}, "additionalProperties": {"$ref": "#/$defs/forgeWear"}},
+        "consumed_coop_supplies": {"type": "object", "properties": {}, "required": [], "propertyNames": {"$ref": "#/$defs/id"}, "additionalProperties": {"$ref": "#/$defs/count"}},
         "returned_pack": {
           "$ref": "#/$defs/expeditionPack"
         },
@@ -2847,6 +2918,8 @@
             "$ref": "#/$defs/id"
           }
         },
+        "gear_wear": {"type": "object", "properties": {}, "required": [], "propertyNames": {"$ref": "#/$defs/id"}, "additionalProperties": {"$ref": "#/$defs/forgeWear"}},
+        "consumed_coop_supplies": {"type": "object", "properties": {}, "required": [], "propertyNames": {"$ref": "#/$defs/id"}, "additionalProperties": {"$ref": "#/$defs/count"}},
         "returned_pack": {
           "$ref": "#/$defs/expeditionPack"
         },

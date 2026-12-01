@@ -3,7 +3,7 @@ extends RefCounted
 
 const BANDS := ["bright", "dim", "dark", "pitch"]
 const FEATURES := ["none", "curio", "trap", "encounter", "treasure", "camp", "authored_event", "objective"]
-const ACTIONS := ["move", "interact", "approach", "avoid", "camp", "discard", "use_oil", "extract", "desperate_retreat", "recover_gear"]
+const ACTIONS := ["move", "interact", "approach", "avoid", "camp", "discard", "use_oil", "use_field_item", "patch_in_camp", "extract", "desperate_retreat", "recover_gear"]
 const DIRECTIONS := ["north", "east", "south", "west"]
 const ITEM_KINDS := ["supply", "found_loot", "recovered_gear", "mineral"]
 const PACK_CAPACITY := 16

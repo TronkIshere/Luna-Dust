@@ -208,10 +208,10 @@ public final class EnemyAi {
         };
     }
 
-    private static boolean isHarmful(Status status) {
+    static boolean isHarmful(Status status) {
         return switch (status) {
             case BLEED, BLIGHT, STUN, MARK, WEAKEN, BLIND -> true;
-            case GUARD, TAUNT, EMPOWER, WARD -> false;
+            case GUARD, TAUNT, EMPOWER, WARD, REGEN, DULL, SHIM, HONED, FORGED_WEAPON, FORGED_ARMOR, FORGED_TRINKET, ANCHORED -> false;
         };
     }
 

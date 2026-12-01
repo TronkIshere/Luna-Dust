@@ -4,6 +4,7 @@ extends HBoxContainer
 ## party of two. The server owns every position (ADR-09: HTTP request-response, polled); this client walks locally,
 ## proposes its own position with a rising seq and snaps to the server's answer. #106 replaces the area with the map.
 
+signal guild_hall_closed
 signal party_embarked
 signal quest_preparation_requested(selection: Dictionary)
 signal coop_choose_roster
@@ -11,6 +12,11 @@ signal coop_choose_roster
 const TICK_SECONDS := 0.2
 const AVATARS := ["knight", "rogue", "barber", "dustreader"]  # shared map sprites until #106 assigns avatars
 const SNAP_PIXELS := 2.0
+const FORGE_AT := Vector2(265, 105)
+const SMITH_AT := Vector2(341, 105)
+const FORGE_APPROACH := Vector2(305, 111)
+const FORGE_RANGE := 48.0
+const SMITHY_FOOTPRINTS := [Rect2(209, 79, 112, 28), Rect2(331, 97, 20, 12)]
 
 var remote: RemoteSession
 var cooperative := false
@@ -41,6 +47,8 @@ var _trade: SanctuaryTrade
 var _recovery: SanctuaryRecovery
 var _bounties: SanctuaryBounties
 var _guild_hall: CanvasLayer
+var _forge: SanctuaryForge
+var _forge_prompt: Button
 var quest_preparation: Dictionary = {}
 
 
@@ -103,6 +111,8 @@ func close() -> void:
 		_recovery.hide()
 	if is_instance_valid(_bounties):
 		_bounties.hide()
+	if is_instance_valid(_forge):
+		_forge.hide()
 	await remote.call_api(HTTPClient.METHOD_POST, "/sanctuary/leave")
 
 
@@ -150,6 +160,8 @@ func present(view: Dictionary) -> Error:
 			_recovery.hide()
 		if is_instance_valid(_bounties):
 			_bounties.hide()
+		if is_instance_valid(_forge):
+			_forge.hide()
 		notice.text = "ui.shared.party_embarked"
 		party_embarked.emit()
 	return OK
@@ -171,12 +183,17 @@ func _process(delta: float) -> void:
 		avatar.position = avatar.position.lerp(target, minf(1.0, delta * 8.0))
 		_animate(avatar, step)
 	if not opened or remote == null:
+		if is_instance_valid(_forge_prompt):
+			_forge_prompt.hide()
 		return
 	if is_visible_in_tree() and not _overlay_visible():
 		var direction := Input.get_vector("walk_left", "walk_right", "walk_up", "walk_down")
 		var speed := ExplorationRoom.RUN_SPEED if Input.is_action_pressed("walk_run") else ExplorationRoom.WALK_SPEED
-		_me.position = (_me.position + direction * speed * delta).clamp(Vector2.ZERO, _area)
-		_animate(_me, direction)
+		var previous := _me.position
+		_me.position = _smithy_step(previous, direction * speed * delta)
+		_animate(_me, (_me.position - previous).normalized())
+	if is_instance_valid(_forge_prompt):
+		_forge_prompt.visible = _at_forge()
 	_since_tick += delta
 	if _since_tick >= TICK_SECONDS and not _in_flight:
 		_since_tick = 0.0
@@ -348,11 +365,47 @@ func _close_guild_hall() -> void:
 		_guild_hall.hide()
 		_guild_hall.queue_free()
 		_guild_hall = null
+		guild_hall_closed.emit()
 
 
 func _overlay_visible() -> bool:
 	return (is_instance_valid(_trade) and _trade.visible) or (is_instance_valid(_recovery) and _recovery.visible) \
-		or (is_instance_valid(_bounties) and _bounties.visible) or is_instance_valid(_guild_hall)
+		or (is_instance_valid(_bounties) and _bounties.visible) or is_instance_valid(_guild_hall) \
+		or (is_instance_valid(_forge) and _forge.visible)
+
+
+func _smithy_step(at: Vector2, motion: Vector2) -> Vector2:
+	for axis: Vector2 in [Vector2(motion.x, 0), Vector2(0, motion.y)]:
+		var next := (at + axis).clamp(Vector2.ZERO, _area)
+		for obstacle: Rect2 in SMITHY_FOOTPRINTS:
+			if obstacle.has_point(next) and not obstacle.has_point(at):
+				next = at
+		at = next
+	return at
+
+
+func _at_forge() -> bool:
+	return opened and remote != null and is_instance_valid(_forge_prompt) and is_visible_in_tree() \
+		and not _overlay_visible() and _me.position.distance_to(FORGE_APPROACH) <= FORGE_RANGE
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.physical_keycode == KEY_E and event.pressed and not event.echo and _at_forge():
+		get_viewport().set_input_as_handled()
+		_show_forge()
+
+
+func _show_forge() -> void:
+	if not _at_forge():
+		return
+	if not is_instance_valid(_forge):
+		var overlay := CanvasLayer.new()
+		overlay.layer = 40
+		add_child(overlay)
+		_forge = SanctuaryForge.new()
+		overlay.add_child(_forge)
+	_forge_prompt.hide()
+	_forge.open_forge(remote)
 
 
 func _build_area(size: Vector2) -> void:
@@ -372,12 +425,38 @@ func _build_area(size: Vector2) -> void:
 			tile.texture = PlaceholderArt.sanctuary_tile(floor_tiles[(x * 7 + y * 3) % floor_tiles.size()])
 			tile.position = Vector2(x, y) * step
 			_world.add_child(tile)
+	_world.y_sort_enabled = true
+	_smithy_prop("smithy", FORGE_AT)
+	_smithy_prop("blacksmith", SMITH_AT)
+	var smith_name := Label.new()
+	smith_name.text = "ui.forge.smith"
+	smith_name.position = SMITH_AT - Vector2(29, 63)
+	smith_name.z_index = 2
+	_world.add_child(smith_name)
+	_forge_prompt = _button("ui.forge.interact", _show_forge)
+	_forge_prompt.position = FORGE_APPROACH + Vector2(-57, 42)
+	_forge_prompt.z_index = 2
+	_forge_prompt.hide()
+	_world.add_child(_forge_prompt)
 	if _me.sprite_frames == null:
 		_me.free()
 		_me = _avatar(str(snapshot.get("you", "0")), false)
 	_world.add_child(_me)
 	for avatar: AnimatedSprite2D in _avatars.values():
 		_world.add_child(avatar)
+
+
+func _smithy_prop(id: String, at: Vector2) -> void:
+	var sprite := Sprite2D.new()
+	sprite.texture = UiArt.texture("smithy", id)
+	if sprite.texture == null:
+		sprite.free()
+		return
+	sprite.offset.y = -sprite.texture.get_height() * 0.5
+	sprite.position = at
+	sprite.z_index = 1
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_world.add_child(sprite)
 
 
 func _avatar(account: String, labelled: bool) -> AnimatedSprite2D:

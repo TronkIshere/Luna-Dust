@@ -171,7 +171,7 @@ public final class Exploration {
         public AuthoredEvent { requireId(id); requireModifier(stress); }
     }
 
-    public sealed interface Command permits Move, RoutedMove, Interact, Approach, ResolveBattle, CampRest, UseOil, Discard,
+    public sealed interface Command permits Move, RoutedMove, Interact, Approach, ResolveBattle, CampRest, UseOil, UseFieldItem, UseCampKit, Discard,
             Extract, DesperateRetreat, RecoverGear {}
     public record Move(String exitId) implements Command {}
     /** Used only after the expedition authority validates a moving passage. */
@@ -195,11 +195,19 @@ public final class Exploration {
     }
     public record CampRest(String memberId, CampSkill skill) implements Command {}
     public record UseOil() implements Command {}
+    public record UseFieldItem(String memberId, String itemId) implements Command {}
+    public record UseCampKit(String itemId) implements Command {}
     public record Discard(int slot) implements Command {}
     public record Extract() implements Command {}
     public record DesperateRetreat() implements Command {}
     /** Issued internally after the consequences rules verify Fallen ownership and eligibility. */
-    public record RecoverGear(String memberId, String gearId, int stressCost) implements Command {}
+    public record RecoverGear(String memberId, String gearId, int stressCost, boolean tongs) implements Command {
+        public RecoverGear(String memberId, String gearId, int stressCost) { this(memberId, gearId, stressCost, false); }
+        @Override public String toString() {
+            return tongs ? "RecoverGear[" + memberId + ", " + gearId + ", " + stressCost + ", tongs]"
+                    : "RecoverGear[memberId=" + memberId + ", gearId=" + gearId + ", stressCost=" + stressCost + "]";
+        }
+    }
 
     public record PendingEncounter(String id, RankedBattle.Opening opening, boolean sealed) {}
 
@@ -319,6 +327,7 @@ public final class Exploration {
             actions.add("interact");
         }
         if (!state.pack().isEmpty()) actions.add("discard");
+        if (state.pack().stream().anyMatch(item -> ForgeSupplies.field(item.id()))) actions.add("use_field_item");
         if (state.light() < 100 && supplyCount(state.pack(), OIL) > 0) actions.add("use_oil");
         if ((state.roomId().equals(layout.extraction()) || safeExits.contains(state.roomId())) && !blocksExit(feature)) actions.add("extract");
         actions.add("desperate_retreat");
@@ -394,6 +403,11 @@ public final class Exploration {
     }
 
     private static boolean validBattlePack(List<PackItem> before, List<PackItem> after) {
+        var net = new java.util.HashMap<String, Integer>();
+        before.stream().filter(item -> item.id().equals(ForgeSupplies.RAW)).forEach(item -> net.merge(item.id(), item.quantity(), Integer::sum));
+        after.stream().filter(item -> item.id().equals(ForgeSupplies.RAW)).forEach(item -> net.merge(item.id(), -item.quantity(), Integer::sum));
+        if (net.getOrDefault(ForgeSupplies.RAW, 0) < 0) return false;
+        if (net.getOrDefault(ForgeSupplies.RAW, 0) > 0) before = ForgeSupplies.spend(before, net);
         int next = 0;
         for (PackItem item : before) {
             if (next < after.size() && item.equals(after.get(next))) next++;
@@ -446,6 +460,8 @@ public final class Exploration {
             if (command instanceof Interact action) return interact(action, feature);
             if (command instanceof Approach approach) return approach(approach, feature);
             if (command instanceof CampRest rest) return camp(rest, feature);
+            if (command instanceof UseFieldItem use) return fieldItem(use);
+            if (command instanceof UseCampKit kit) return consume(kit.itemId(), 1) == 1 ? null : "missing_supply";
             if (command instanceof ResolveBattle battle) {
                 battle(battle);
                 return null;
@@ -471,6 +487,7 @@ public final class Exploration {
             if (command instanceof RecoverGear recovery) {
                 int member = livingIndex(recovery.memberId());
                 if (member < 0) return "invalid_member";
+                if (recovery.tongs() && consume(ForgeSupplies.TONGS, 1) == 0) return "missing_supply";
                 if (pack.size() >= MAX_PACK_SLOTS) return "pack_full";
                 pack.add(new PackItem(recovery.gearId(), ItemKind.RECOVERED_GEAR));
                 packChanged();
@@ -532,7 +549,7 @@ public final class Exploration {
             if (member < 0) return "invalid_member";
             String supply = command.supplyId();
             if (feature instanceof Curio curio) {
-                boolean guaranteed = curio.supply().equals(supply);
+                boolean guaranteed = supply != null && curio.supply().equals(ForgeSupplies.equivalent(supply));
                 if (supply != null && !guaranteed) return "wrong_supply";
                 if (guaranteed && supplyCount(pack, supply) == 0) return "missing_supply";
                 if (!guaranteed && pack.size() == MAX_PACK_SLOTS && overflow == null) return "pack_full";
@@ -667,6 +684,26 @@ public final class Exploration {
                 emit("last_breath_started", Map.of("member_id", member.id(), "source", source));
                 applyMind(ExpeditionStress.Source.event(ExpeditionStress.Cause.LAST_BREATH, member.id(), member.id()));
             }
+        }
+
+        private String fieldItem(UseFieldItem use) {
+            String id = use.itemId();
+            if (id == null || !ForgeSupplies.field(id)) return "invalid_command";
+            if (ForgeSupplies.count(pack, id) == 0) return "missing_supply";
+            if (id.equals(ForgeSupplies.TINDER) || id.equals(ForgeSupplies.WICK)) {
+                if (light >= 100) return "invalid_command";
+                setLight(Math.min(100, light + (id.equals(ForgeSupplies.TINDER) ? 12 : 20)));
+            } else {
+                int index = livingIndex(use.memberId());
+                if (index < 0 || party.get(index).dead() || party.get(index).hp() == party.get(index).maxHp()
+                        && !id.equals(ForgeSupplies.SHIM) && !id.equals(ForgeSupplies.WHETSTONE)) return "invalid_command";
+                if (!id.equals(ForgeSupplies.SHIM) && !id.equals(ForgeSupplies.WHETSTONE)) heal(index, id.equals(ForgeSupplies.MOON_TONIC) ? 10 : id.equals(ForgeSupplies.CLOT_TONIC) ? 4 : 3, id);
+            }
+            var rest = ForgeSupplies.spend(pack, Map.of(id, 1));
+            pack.clear();
+            pack.addAll(rest);
+            packChanged();
+            return null;
         }
 
         private void heal(int index, int amount, String source) {

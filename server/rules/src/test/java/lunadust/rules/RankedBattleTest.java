@@ -45,6 +45,7 @@ public final class RankedBattleTest {
     private static final RankedBattle BATTLE = new RankedBattle(SKILLS, ITEMS, RETREAT_STRESS);
 
     public static void main(String[] args) throws Exception {
+        testMoondewAndTonics();
         testMathAndFailures();
         testIntentCommitmentAndRefresh();
         testRoundPlanAndLastBreathStress();
@@ -67,6 +68,29 @@ public final class RankedBattleTest {
                     scenario.seed(), scenario.actions().size(), first.eventCount(), first.finalHash());
         }
         System.out.printf("PASS %d fixed ranked combat goldens with v2 requests and real emitted events%n", scenarios.size());
+    }
+
+    private static void testMoondewAndTonics() {
+        var party = List.of(unit("scout", 1, FAST, 1, "strike"));
+        var enemy = List.of(unit("watcher", NORMAL));
+        var stock = Map.of(ForgeSupplies.RAW, 2, ForgeSupplies.MOON_TONIC, 1);
+        var opened = BATTLE.begin(17, 0, "forge_test", party, enemy, 60, 0, false, Opening.ADVANTAGE, stock).state();
+        var inhale = new UseItem(ForgeSupplies.RAW, "scout");
+        var healed = accept(opened, inhale).state();
+        require(healed.fighter("scout").hp() == 4 && healed.actorId().equals(opened.actorId())
+                && healed.turnIndex() == opened.turnIndex() && healed.round() == opened.round()
+                && healed.items().get(ForgeSupplies.RAW) == 1, "Raw Moondew restores three HP without advancing the turn");
+        require(BATTLE.command(healed, inhale) instanceof Rejected, "Only one raw dose per turn");
+        var tonic = accept(healed, new UseItem(ForgeSupplies.MOON_TONIC, "scout")).state();
+        require(tonic.round() == 2 && tonic.fighter("scout").hp() == 11
+                && tonic.items().get(ForgeSupplies.MOON_TONIC) == 0, "Tonic uses a turn, giving four plus three HP");
+        var tick = accept(tonic, new Pass()).state();
+        require(tick.fighter("scout").hp() == 14, "Tonic's second tick gives three HP");
+        var next = accept(tick, new Pass()).state();
+        require(next.fighter("scout").hp() == 14 && next.fighter("scout").condition(Status.REGEN) == null,
+                "Recovery has exactly two ticks");
+        require(BATTLE.options(next).itemTargets().containsKey(ForgeSupplies.RAW), "Raw Moondew becomes usable again next turn");
+        System.out.println("PASS free Moondew, per-turn limit and delayed tonic recovery");
     }
 
     private static List<Scenario> scenarios() {

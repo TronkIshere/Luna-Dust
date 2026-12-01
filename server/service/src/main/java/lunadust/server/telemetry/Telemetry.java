@@ -60,7 +60,8 @@ public class Telemetry {
         String kind = Objects.toString(command.get("type"));
         if ("start_run".equals(kind)) {
             record(account, "expedition_started", session, Map.of("pack_version", packVersion,
-                    "tier", Objects.toString(command.get("tier"), "easy"), "roles", roles.apply(session)));
+                    "tier", Objects.toString(command.get("tier"), "easy"), "scenario", command.get("scenario_id"),
+                    "roles", roles.apply(session)));
         }
         if (reply.get("events") instanceof List<?> events) {
             for (Object item : events) {

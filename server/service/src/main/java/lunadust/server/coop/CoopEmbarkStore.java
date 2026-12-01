@@ -13,7 +13,7 @@ final class CoopEmbarkStore {
         Party { members = List.copyOf(members); }
     }
 
-    record Choice(long account, List<String> roster) {
+    record Choice(long account, List<String> roster, List<?> supplies) {
         Choice { roster = List.copyOf(roster); }
     }
 
@@ -53,18 +53,18 @@ final class CoopEmbarkStore {
             throw new IllegalArgumentException("Select two distinct members for an account in the forming party");
         }
         jdbc.sql("""
-                INSERT INTO coop_roster_choices (party_id, account_id, roster) VALUES (?, ?, ?::jsonb)
-                ON CONFLICT (party_id, account_id) DO UPDATE SET roster = EXCLUDED.roster""")
-                .params(locked.id(), choice.account(), ContentJson.write(choice.roster())).update();
+                INSERT INTO coop_roster_choices (party_id, account_id, roster, packed_supplies) VALUES (?, ?, ?::jsonb, ?::jsonb)
+                ON CONFLICT (party_id, account_id) DO UPDATE SET roster = EXCLUDED.roster, packed_supplies = EXCLUDED.packed_supplies""")
+                .params(locked.id(), choice.account(), ContentJson.write(choice.roster()), ContentJson.write(choice.supplies())).update();
     }
 
     List<Choice> choices(Party locked) {
         return jdbc.sql("""
-                SELECT c.account_id, c.roster::text FROM coop_roster_choices c JOIN party_members m
+                SELECT c.account_id, c.roster::text, coalesce(c.packed_supplies::text, 'null') FROM coop_roster_choices c JOIN party_members m
                 ON m.party_id = c.party_id AND m.account_id = c.account_id
                 WHERE c.party_id = ? AND m.left_at IS NULL ORDER BY c.account_id""")
                 .param(locked.id()).query((row, index) -> new Choice(row.getLong(1), ((List<?>) ContentJson.read(row.getString(2)))
-                        .stream().map(String.class::cast).toList())).list();
+                        .stream().map(String.class::cast).toList(), (List<?>) ContentJson.read(row.getString(3)))).list();
     }
 
     /** Called after both company stream locks are held and both prepared rosters pass the real rules capacity check. */

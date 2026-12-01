@@ -13,6 +13,7 @@ import java.util.TreeMap;
 import java.util.function.Supplier;
 import lunadust.rules.ExpeditionConsequences;
 import lunadust.rules.Exploration;
+import lunadust.rules.ForgeSupplies;
 import lunadust.rules.RankedBattle;
 import lunadust.rules.StressMind;
 
@@ -20,6 +21,10 @@ import lunadust.rules.StressMind;
 public final class HostedCoopExpedition {
     public record Company(long account, HostedAuthority authority, List<String> roster) {
         public Company { roster = List.copyOf(roster); }
+
+        boolean hasPriestess() {
+            return roster.stream().map(authority::rosterRole).anyMatch(LocalSettlement.PRIESTESS::equals);
+        }
     }
 
     public record Window(long decision, long battleSequence, String actor, long owner, Instant deadline) {}
@@ -55,13 +60,15 @@ public final class HostedCoopExpedition {
         final CoopCombatDecision engine;
         final Map<Long, Integer> startingStock;
         final Map<Long, Integer> startingOil;
+        final Map<Long, Map<String, Integer>> startingField;
+        final Map<String, RankedBattle.Unit> baseline;
         final List<RankedBattle.Skill> skills;
         final Map<Long, CoopDecisionPolicy.Receipt> receipts = new HashMap<>();
         CoopCombatDecision.Snapshot snapshot;
         CoopDecisionPolicy.Window window;
 
         Fight(long id, Player initiator, List<CoopPartyRules.Actor> actors, RankedBattle battle, CoopCombatDecision engine,
-              CoopCombatDecision.Snapshot snapshot, Instant openedAt) {
+              CoopCombatDecision.Snapshot snapshot, Instant openedAt, List<RankedBattle.Unit> baseline) {
             this.id = id;
             this.initiator = initiator;
             room = initiator.state().roomId();
@@ -71,6 +78,8 @@ public final class HostedCoopExpedition {
             this.engine = engine;
             startingStock = snapshot.bandages();
             startingOil = snapshot.oil();
+            startingField = snapshot.fieldStock();
+            this.baseline = baseline.stream().collect(java.util.stream.Collectors.toUnmodifiableMap(RankedBattle.Unit::id, unit -> unit));
             skills = initiator.run().rules.skills();
             this.snapshot = snapshot;
             if (snapshot.battle().actorId() != null) window = CoopDecisionPolicy.open(1, snapshot.battle(), engine.ownership(), openedAt);
@@ -116,13 +125,21 @@ public final class HostedCoopExpedition {
     public HostedCoopExpedition(String id, Company first, Company second, String scenario, String difficulty, int seed,
                                 Object modifier, boolean recovery, Boolean dustDrop, int layoutVersion, long embarkedAt,
                                 Integer variant) throws IOException {
+        this(id, first, second, scenario, difficulty, seed, modifier, recovery, dustDrop, layoutVersion, embarkedAt,
+                variant, false);
+    }
+
+    public HostedCoopExpedition(String id, Company first, Company second, String scenario, String difficulty, int seed,
+                                Object modifier, boolean recovery, Boolean dustDrop, int layoutVersion, long embarkedAt,
+                                Integer variant, boolean forgeEnabled) throws IOException {
         try {
             session = id;
             this.scenario = scenario;
             this.recovery = recovery;
             WorldModifier pinned = modifier == null ? first.authority().cooperativeSessions().cooperativeModifier() : WorldModifier.parse(modifier);
-            Player a = prepare(id, first, scenario, difficulty, seed, pinned, layoutVersion, variant);
-            Player b = prepare(id, second, scenario, difficulty, seed, pinned, layoutVersion, variant);
+            boolean sharedPriestessRules = first.hasPriestess() || second.hasPriestess();
+            Player a = prepare(id, first, scenario, difficulty, seed, pinned, layoutVersion, variant, forgeEnabled, sharedPriestessRules);
+            Player b = prepare(id, second, scenario, difficulty, seed, pinned, layoutVersion, variant, forgeEnabled, sharedPriestessRules);
             for (Player player : List.of(a, b)) {
                 player.run().embarkedAt = embarkedAt;
                 player.run().dustDrop = dustDrop;
@@ -137,20 +154,31 @@ public final class HostedCoopExpedition {
     }
 
     private static Player prepare(String id, Company company, String scenario, String difficulty, int seed,
-                                  WorldModifier modifier, int layoutVersion, Integer variant)
+                                  WorldModifier modifier, int layoutVersion, Integer variant, boolean forgeEnabled,
+                                  boolean sharedPriestessRules)
             throws IOException, LocalSettlement.Refused {
         var sessions = company.authority().cooperativeSessions();
         var canto = company.authority().cooperativeCanto();
         if (canto != null && (layoutVersion >= DungeonRotation.VERSION || layoutVersion >= 7 && OssuaryDungeon.BOSS.equals(scenario))) {
             canto = new CantoExpeditions(canto.ranked(), null, layoutVersion);
         }
-        var run = sessions.prepareCoop(id, company.roster(), scenario, difficulty, seed, modifier, canto, variant);
+        var run = sessions.prepareCoop(id, company.roster(), scenario, difficulty, seed, modifier, canto, variant, forgeEnabled, sharedPriestessRules);
         var roster = new CoopPartyRules.Company(company.account(), run.party.units().stream()
                 .map(unit -> new CoopPartyRules.Member(unit.id(), unit.size())).toList());
         return new Player(roster, sessions, run);
     }
 
     /** Pin the account pair's starting turns before applying any exploration events. */
+    public void enableForge(Map<?, ?> reservedSupplies) {
+        for (Player player : players.values()) {
+            player.sessions().enableForge(player.run());
+            if (reservedSupplies.get(Long.toString(player.account())) instanceof List<?> supplies) {
+                var packed = player.sessions().coopSupplies(player.run(), supplies);
+                replaceExploration(player, CoopExplorationBridge.replacePack(player.state(), packed));
+            }
+        }
+    }
+
     public void enableMining(Map<?, ?> oddRecipients) {
         for (var entry : oddRecipients.entrySet()) {
             if (!(entry.getKey() instanceof String mineral) || !(entry.getValue() instanceof Number recipient)
@@ -358,8 +386,13 @@ public final class HostedCoopExpedition {
     private List<FallenGear.Item> peerCorpse(Player acting, Player owner) {
         if (!recovery || !roomOpen(acting.state().roomId()) || acting.ended()) return List.of();
         return ExpeditionConsequences.fallenInRoom(owner.run().snapshot.consequences(), acting.state().roomId()).stream()
-                .filter(row -> !transfers.containsKey(FallenGear.inventoryId(owner.account(), row.gear().id())))
-                .map(row -> new FallenGear.Item(row.gear().id(), row.gear().templateId(), row.gear().kind(), row.memberId(), row.roomId())).toList();
+                .filter(row -> !row.gear().id().contains(":forge:")
+                        && !transfers.containsKey(FallenGear.inventoryId(owner.account(), row.gear().id())))
+                .map(row -> {
+                    var wear = owner.run().wear.get(FallenGear.inventoryId(owner.account(), row.gear().id()));
+                    if (wear != null && row.gear().kind() == ExpeditionConsequences.GearKind.TRINKET) wear = wear.lose(1);
+                    return new FallenGear.Item(row.gear().id(), row.gear().templateId(), row.gear().kind(), row.memberId(), row.roomId(), wear);
+                }).toList();
     }
 
     public Decision decide(long account, long encounter, long decision, Object action, Supplier<Instant> clock) {
@@ -420,10 +453,29 @@ public final class HostedCoopExpedition {
     private void accept(Fight fight, CoopDecisionPolicy.Receipt receipt, CoopCombatDecision.Accepted accepted,
                         CoopDecisionPolicy.Window next) {
         fight.snapshot = accepted.snapshot();
+        applyWear(fight, accepted.events());
         fight.window = next;
         fight.receipts.put(receipt.decisionId(), receipt);
         recordDeaths(fight, accepted.events());
         if (next == null) finish(fight, receipt.decidedAt());
+    }
+
+    private void applyWear(Fight fight, List<Map<String, Object>> events) {
+        var changed = new java.util.TreeSet<String>();
+        String encounter = fight.snapshot.battle().encounterId();
+        for (long account : fight.participants) {
+            var run = player(account).run();
+            for (var event : events) run.recordWear(event, account + ":", encounter, changed);
+        }
+        var saved = fight.snapshot;
+        if (changed.isEmpty() || saved.battle().actorId() == null) return;
+        var units = new TreeMap<String, RankedBattle.Unit>();
+        for (var actor : fight.actors) {
+            if (changed.contains(actor.id())) units.put(actor.id(), player(actor.account()).run()
+                    .tune(fight.baseline.get(actor.id()), actor.localId(), saved.battle().light()));
+        }
+        fight.snapshot = new CoopCombatDecision.Snapshot(fight.battle.refreshGear(saved.battle(), units), saved.minds(),
+                saved.revealedThrough(), saved.bandages(), saved.oil(), saved.fieldStock());
     }
 
     private Fight openFight(Player initiator, List<CoopPartyRules.Actor> actors, Instant at, List<Map<String, Object>> events) {
@@ -444,30 +496,44 @@ public final class HostedCoopExpedition {
         var expedition = initiator.state();
         var pending = expedition.pendingEncounter();
         var setup = initiator.sessions().prepareBattle(initiator.run(), expedition, combined.features());
+        int light = bandages.keySet().stream().mapToInt(owner -> player(owner).state().light()).min().orElseThrow();
+        bandages.keySet().forEach(owner -> player(owner).run().battleWorn.clear());
         var deployed = new ArrayList<RankedBattle.Unit>();
         for (int i = 0; i < actors.size(); i++) {
             var actor = actors.get(i);
-            var unit = combined.units().get(i);
+            var unit = player(actor.account()).run().tune(combined.units().get(i), actor.localId(), light);
             var local = member(player(actor.account()), actor.localId());
             deployed.add(new RankedBattle.Unit(unit.id(), unit.size(), unit.stats(), unit.weaponMin(), unit.weaponMax(), unit.skills(), local.hp(), unit.conditions()));
         }
         long priorSequence = bandages.keySet().stream().mapToLong(owner -> player(owner).state().sequence()).max().orElseThrow();
-        int light = bandages.keySet().stream().mapToInt(owner -> player(owner).state().light()).min().orElseThrow();
         int retreat = switch (Exploration.LightBand.at(light)) { case BRIGHT -> 5; case DIM -> 0; case DARK -> -5; case PITCH -> -10; };
         var mind = new ExpeditionMind(combined.minds(), minds, 0);
         var battle = setup.battle();
         var stock = new TreeMap<>(Map.of("bandage", bandages.values().stream().mapToInt(Integer::intValue).sum()));
+        var fields = new TreeMap<Long, Map<String, Integer>>();
+        for (long account : bandages.keySet()) {
+            var owned = new TreeMap<String, Integer>();
+            for (String item : ForgeSupplies.COMBAT) {
+                int quantity = ForgeSupplies.count(player(account).state().pack(), item);
+                if (quantity > 0) {
+                    owned.put(item, quantity);
+                    stock.merge(item, quantity, Math::addExact);
+                }
+            }
+            fields.put(account, Map.copyOf(owned));
+        }
         if (setup.enemies().stream().anyMatch(unit -> unit.id().equals("foe_canto1:root_mother")))
             stock.put(Exploration.OIL, oil.values().stream().mapToInt(Integer::intValue).sum());
         else oil.clear();
         var begun = battle.begin(expedition.seed(), priorSequence, pending.id(), deployed, setup.enemies(), light, retreat, pending.sealed(),
                 pending.opening(), stock, mind);
         var engine = new CoopCombatDecision(battle, combined.minds(), actors);
-        var snapshot = new CoopCombatDecision.Snapshot(begun.state(), mind.snapshot(), mind.revealedThrough(), bandages, oil);
+        var snapshot = new CoopCombatDecision.Snapshot(begun.state(), mind.snapshot(), mind.revealedThrough(), bandages, oil, fields);
         long id = nextFight++;
-        var fight = new Fight(id, initiator, actors, battle, engine, snapshot, at);
+        var fight = new Fight(id, initiator, actors, battle, engine, snapshot, at, combined.units());
         fights.put(id, fight);
         events.addAll(begun.events());
+        applyWear(fight, begun.events());
         recordDeaths(fight, begun.events());
         if (fight.window == null) finish(fight, at);
         return fight;
@@ -497,8 +563,11 @@ public final class HostedCoopExpedition {
             var previous = player.run().snapshot;
             int spent = fight.startingStock.get(account) - result.bandages().get(account);
             int oilSpent = fight.startingOil.getOrDefault(account, 0) - result.oil().getOrDefault(account, 0);
+            var fieldSpent = new TreeMap<String, Integer>();
+            fight.startingField.getOrDefault(account, Map.of()).forEach((id, before) ->
+                    fieldSpent.put(id, before - result.fieldStock().getOrDefault(account, Map.of()).getOrDefault(id, 0)));
             var resolved = CoopExplorationBridge.resolve(player.run().engine, player.state(), account, result.battle(),
-                    fight.actors, result.minds(), spent, oilSpent);
+                    fight.actors, result.minds(), spent, oilSpent, fieldSpent);
             var minds = new TreeMap<>(previous.minds());
             fight.actors.stream().filter(actor -> actor.account() == account).forEach(actor -> minds.put(actor.localId(), result.minds().get(actor.id())));
             var consequences = previous.consequences();
@@ -568,10 +637,12 @@ public final class HostedCoopExpedition {
                 panel.put("actions", ((List<?>) panel.get("actions")).stream()
                         .map(Map.class::cast).filter(row -> !"canto1:burn_root_bed".equals(row.get("skill_id"))).toList());
             }
-            int stock = fight.snapshot.bandages().getOrDefault(account, 0);
-            var legal = fight.battle.options(state).itemTargets().getOrDefault("bandage", List.of());
-            panel.put("items", stock == 0 || legal.isEmpty() ? List.of()
-                    : List.of(Map.of("item_id", "bandage", "target_ids", legal, "remaining", stock)));
+            var owned = new TreeMap<>(fight.snapshot.fieldStock().getOrDefault(account, Map.of()));
+            owned.put("bandage", fight.snapshot.bandages().getOrDefault(account, 0));
+            panel.put("items", fight.battle.options(state).itemTargets().entrySet().stream()
+                    .filter(row -> owned.getOrDefault(row.getKey(), 0) > 0 && !row.getValue().isEmpty())
+                    .map(row -> Map.of("item_id", row.getKey(), "target_ids", row.getValue(), "remaining", owned.get(row.getKey())))
+                    .toList());
         }
         view.put("view", Map.copyOf(panel));
         view.put("encounter_id", fight.id);

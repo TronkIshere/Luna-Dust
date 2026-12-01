@@ -25,8 +25,9 @@ public final class HostedBountyDuel {
         this.wanted = wanted.account();
         if (this.hunter == this.wanted) throw new HostedCoopExpedition.Refused("ineligible_hunt");
         try {
-            var one = expedition(id, seed, hunter);
-            var two = expedition(id, seed, wanted);
+            boolean sharedPriestessRules = hunter.hasPriestess() || wanted.hasPriestess();
+            var one = expedition(id, seed, hunter, sharedPriestessRules);
+            var two = expedition(id, seed, wanted, sharedPriestessRules);
             rules = one.rules;
             var party = identify(this.hunter, one.party);
             var opposition = identify(this.wanted, two.party);
@@ -44,10 +45,11 @@ public final class HostedBountyDuel {
         }
     }
 
-    private static ExpeditionSessions.Run expedition(String id, int seed, HostedCoopExpedition.Company company)
+    private static ExpeditionSessions.Run expedition(String id, int seed, HostedCoopExpedition.Company company,
+                                                     boolean sharedPriestessRules)
             throws IOException, LocalSettlement.Refused {
         var sessions = company.authority().cooperativeSessions();
-        return sessions.prepareCoop(id, company.roster(), "expedition", "easy", seed, sessions.cooperativeModifier(), null, null);
+        return sessions.prepareCoop(id, company.roster(), "expedition", "easy", seed, sessions.cooperativeModifier(), null, null, false, sharedPriestessRules);
     }
 
     private static RankedSessions.PreparedParty identify(long account, RankedSessions.PreparedParty party) {

@@ -130,19 +130,19 @@ class TelemetryTest {
     void everyCoreMetricIsComputedFromRecordedEvents() throws IOException {
         // A fixed past window no other test writes into. Player 1: a full extraction, then a wipe, then embarks again.
         // Player 2: a partial extraction with one death who never returns. Player 3 spent dust earlier in the window.
-        insert(1, "expedition_started", "a", "{\"pack_version\":1,\"tier\":\"easy\",\"roles\":[\"knight\",\"rogue\"]}", "2001-01-01T10:00:00Z");
-        insert(1, "stress_break", "a", "{\"source\":\"combat\",\"result\":\"paranoid\"}", "2001-01-01T10:05:00Z");
-        insert(1, "expedition_outcome", "a", "{\"ending\":\"full_extraction\",\"dust_awarded\":30,\"deaths\":0,\"survivors\":2,\"burns\":0,\"causes\":[]}", "2001-01-01T10:10:00Z");
-        insert(1, "dust_changed", "a", "{\"delta\":30,\"source\":\"settlement\"}", "2001-01-01T10:10:00Z");
-        insert(1, "expedition_started", "b", "{\"pack_version\":1,\"tier\":\"easy\",\"roles\":[\"knight\",\"dustreader\"]}", "2001-01-01T11:00:00Z");
-        insert(1, "expedition_outcome", "b", "{\"ending\":\"party_wipe\",\"dust_awarded\":0,\"deaths\":2,\"survivors\":0,\"burns\":2,\"causes\":[\"combat\",\"combat\"]}", "2001-01-01T11:20:00Z");
-        insert(1, "dust_changed", "hub", "{\"delta\":-10,\"source\":\"recruit\"}", "2001-01-01T11:30:00Z");
-        insert(1, "expedition_started", "c", "{\"pack_version\":1,\"tier\":\"easy\",\"roles\":[\"rogue\",\"barber_surgeon\"]}", "2001-01-01T12:00:00Z");
-        insert(2, "expedition_started", "a", "{\"pack_version\":1,\"tier\":\"easy\",\"roles\":[\"knight\",\"rogue\"]}", "2001-01-01T10:00:00Z");
-        insert(2, "expedition_outcome", "a", "{\"ending\":\"partial_extraction\",\"dust_awarded\":12,\"deaths\":1,\"survivors\":1,\"burns\":1,\"causes\":[\"trap\"]}", "2001-01-01T10:30:00Z");
-        insert(2, "dust_changed", "a", "{\"delta\":12,\"source\":\"settlement\"}", "2001-01-01T10:30:00Z");
-        insert(3, "dust_changed", "x", "{\"delta\":50,\"source\":\"settlement\"}", "2000-12-31T10:00:00Z");  // before the window
-        insert(3, "dust_changed", "hub", "{\"delta\":-5,\"source\":\"rest\"}", "2001-01-01T09:00:00Z");
+        insert(2_000_000_001L, "expedition_started", "a", "{\"pack_version\":1,\"tier\":\"easy\",\"roles\":[\"knight\",\"rogue\"]}", "2001-01-01T10:00:00Z");
+        insert(2_000_000_001L, "stress_break", "a", "{\"source\":\"combat\",\"result\":\"paranoid\"}", "2001-01-01T10:05:00Z");
+        insert(2_000_000_001L, "expedition_outcome", "a", "{\"ending\":\"full_extraction\",\"dust_awarded\":30,\"deaths\":0,\"survivors\":2,\"burns\":0,\"causes\":[]}", "2001-01-01T10:10:00Z");
+        insert(2_000_000_001L, "dust_changed", "a", "{\"delta\":30,\"source\":\"settlement\"}", "2001-01-01T10:10:00Z");
+        insert(2_000_000_001L, "expedition_started", "b", "{\"pack_version\":1,\"tier\":\"easy\",\"roles\":[\"knight\",\"dustreader\"]}", "2001-01-01T11:00:00Z");
+        insert(2_000_000_001L, "expedition_outcome", "b", "{\"ending\":\"party_wipe\",\"dust_awarded\":0,\"deaths\":2,\"survivors\":0,\"burns\":2,\"causes\":[\"combat\",\"combat\"]}", "2001-01-01T11:20:00Z");
+        insert(2_000_000_001L, "dust_changed", "hub", "{\"delta\":-10,\"source\":\"recruit\"}", "2001-01-01T11:30:00Z");
+        insert(2_000_000_001L, "expedition_started", "c", "{\"pack_version\":1,\"tier\":\"easy\",\"roles\":[\"rogue\",\"barber_surgeon\"]}", "2001-01-01T12:00:00Z");
+        insert(2_000_000_002L, "expedition_started", "a", "{\"pack_version\":1,\"tier\":\"easy\",\"roles\":[\"knight\",\"rogue\"]}", "2001-01-01T10:00:00Z");
+        insert(2_000_000_002L, "expedition_outcome", "a", "{\"ending\":\"partial_extraction\",\"dust_awarded\":12,\"deaths\":1,\"survivors\":1,\"burns\":1,\"causes\":[\"trap\"]}", "2001-01-01T10:30:00Z");
+        insert(2_000_000_002L, "dust_changed", "a", "{\"delta\":12,\"source\":\"settlement\"}", "2001-01-01T10:30:00Z");
+        insert(2_000_000_003L, "dust_changed", "x", "{\"delta\":50,\"source\":\"settlement\"}", "2000-12-31T10:00:00Z");  // before the window
+        insert(2_000_000_003L, "dust_changed", "hub", "{\"delta\":-5,\"source\":\"rest\"}", "2001-01-01T09:00:00Z");
 
         Map<String, Object> expected = new LinkedHashMap<>();
         expected.put("active_players", 3L);

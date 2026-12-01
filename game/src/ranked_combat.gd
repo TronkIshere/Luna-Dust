@@ -780,6 +780,7 @@ func _sign_in(url: String, wire: WireContract) -> bool:
 	_shared.party_embarked.connect(_resume_coop if _shared.cooperative else _sanctuary.embark.pressed.emit)
 	_shared.coop_choose_roster.connect(_open_coop_roster.bind(tabs))
 	_shared.quest_preparation_requested.connect(_open_board_prep)
+	_shared.guild_hall_closed.connect(_refresh_after_forge)
 	_cancel_board_prep = Button.new()
 	_cancel_board_prep.text = "ui.quest_board.cancel_preparation"
 	_cancel_board_prep.hide()
@@ -1198,6 +1199,11 @@ func _refresh_provisions() -> void:
 		_provisions = catalog.get("response", {}) if catalog.get("status") == 200 else {}
 
 
+func _refresh_after_forge() -> void:
+	if _sanctuary.visible and not _busy and _shared.opened:
+		await _open_sanctuary()
+
+
 func _sanctuary_tab_audio(index: int) -> void:
 	if not _sanctuary.visible or index < 0 or index >= _sanctuary.tabs.get_tab_count():
 		return
@@ -1242,11 +1248,13 @@ func _present_sanctuary(response: Dictionary) -> bool:
 		_shared.hunt_roster.assign(ready.map(func(member: Dictionary) -> String: return member["id"]))
 	var dismiss: Array[Dictionary] = []
 	for offer: Dictionary in view["recruits"]:
-		recruits.append({"id": offer["id"], "label": tr("ui.sanctuary.hire") % tr(ROLES[offer["role"]])})
-		dismiss.append({"id": offer["id"], "label": tr("ui.sanctuary.dismiss") % tr(ROLES[offer["role"]])})
+		var role := tr("ui.role." + str(offer["role"]))
+		recruits.append({"id": offer["id"], "label": tr("ui.sanctuary.hire") % role})
+		dismiss.append({"id": offer["id"], "label": tr("ui.sanctuary.dismiss") % role})
 	var tiers: Array[Dictionary] = []
 	for tier: Dictionary in view.get("tiers", []):
-		tiers.append({"id": tier["id"], "label": tr("ui.sanctuary.tier_xp") % [tr(TIER_NAMES[tier["id"]]), int(tier["xp"])]})
+		tiers.append({"id": tier["id"], "label": tr("ui.sanctuary.tier_xp") % [tr(TIER_NAMES[tier["id"]]), int(tier["xp"])],
+			"death_risk_target_percent": tier.get("death_risk_target_percent", -1)})
 	var memorials: Array[Dictionary] = []
 	for receipt: Dictionary in view["settlements"]:
 		for death: Dictionary in receipt["deaths"]:
@@ -1277,10 +1285,13 @@ func _present_sanctuary(response: Dictionary) -> bool:
 		routes.append({"id": id, "label": title})
 	var hub := {"recruits": recruits, "dismiss": dismiss, "recovery": recovery, "shop": [], "roster": ready,
 		"supplies": [], "tiers": tiers, "routes": routes}
-	for item: String in ["ration", "bandage", "lantern_oil", "key", "tool"]:
-		var count := int(_provisions.get("stock", {}).get(item, 0))
+	var stock: Dictionary = _provisions.get("stock", {})
+	var packables := stock.keys()
+	packables.sort()
+	for item: String in packables:
+		var count := int(stock[item])
 		if count > 0:
-			hub.supplies.append({"id": item, "label": tr("core:" + item), "available": mini(16, count)})
+			hub.supplies.append({"id": item, "label": Localization.display(item), "available": mini(16, count)})
 	if view.get("modifier") is Dictionary:  # the modifier the next Embark pins (#111)
 		hub["risk"] = tr("ui.sanctuary.world_modifier") % int(view["modifier"]["light_decay_per_move"])
 	if _sanctuary.present_hub(hub) != OK or _sanctuary.present_memorial(memorials) != OK:
@@ -1334,6 +1345,9 @@ func _hub_action(action: Dictionary) -> void:
 		await _refresh_provisions()
 	_set_busy(false)
 	var accepted: bool = response.get("request_id") == request["request_id"] and response.get("type") == "command_result"
+	if accepted and _session is ExpeditionRemote and response.get("view") is Dictionary:
+		# The last queried stash includes Forge debits. The saved command reply is replay-compatible.
+		response["view"]["mineral_stash"] = _hub_view.get("mineral_stash", [])
 	if not accepted or not _present_sanctuary(response):
 		var error: Dictionary = response.get("error", {})
 		var reason: String = error.get("reason", error.get("code", result.get("transport_error", "invalid_response")))
@@ -1356,10 +1370,6 @@ func _embark(action: Dictionary) -> void:
 			_sanctuary.notice.text = "ui.quest_board.party_changed"
 			return
 		if not party_id.is_empty():
-			if not action.get("supplies", []).is_empty():
-				_sanctuary.notice.text = "ui.shop.coop_pack"
-				_sanctuary.set_embark_pending(false)
-				return
 			await _ready_coop(party_info, action)
 			return
 	var ids: Array = []
@@ -1398,7 +1408,7 @@ func _ready_coop(party_info: Dictionary, action: Dictionary) -> void:
 		return
 	var roster: Array = action["party"].map(func(slot: Dictionary) -> String: return slot["character_id"])
 	var result := await _shared.remote.call_api(HTTPClient.METHOD_POST,
-			"/coop/v1/parties/%s/ready" % party_info["id"], {"roster": roster})
+			"/coop/v1/parties/%s/ready" % party_info["id"], {"roster": roster, "supplies": action.get("supplies", [])})
 	if result.get("status") != 200:
 		_sanctuary.notice.text = tr("ui.shared.refused") % result.get("response", {}).get("code", "invalid_response")
 		return

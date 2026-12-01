@@ -14,6 +14,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import lunadust.content.ContentJson;
+import lunadust.rules.DungeonRisk;
 import lunadust.server.audit.AuditLog;
 import lunadust.server.coop.BountyHunts;
 import lunadust.server.expeditions.Expeditions;
@@ -243,7 +244,14 @@ final class QuestBoard {
                 fact(facts,"minimum_ready_characters",vi ? "Nhân vật sẵn sàng tối thiểu" : "Minimum ready characters",
                         vi ? "Theo chế độ chuẩn bị" : "Depends on preparation mode");
                 fact(facts,"hazards",vi ? "Hiểm họa" : "Hazards",vi ? "Xem trước khi khởi hành" : "See the preparation preview");
-                fact(facts,"survival_risk",vi ? "Khả năng sống sót" : "Survival odds",vi ? "Chưa đủ dữ liệu" : "Insufficient data");
+                fact(facts,"death_risk_target",vi ? "Chuyến có tử trận (mục tiêu tối đa)" : "Runs with casualties (target maximum)",
+                        "%s %d%% / %s %d%% / %s %d%% / %s %d%%".formatted(
+                                vi ? "Dễ" : "Easy", DungeonRisk.target("easy"), vi ? "Trung bình" : "Medium",
+                                DungeonRisk.target("medium"), vi ? "Khó" : "Hard", DungeonRisk.target("hard"),
+                                vi ? "Địa ngục" : "Hell", DungeonRisk.target("hell")));
+                fact(facts,"full_extraction",vi ? "Hoàn thành trọn vẹn" : "Full extraction",
+                        vi ? "Hạ boss, lấy vật chứng và rút thành công. Càng lên độ khó cao, càng khó hoàn tất."
+                                : "Defeat the boss, recover the evidence and extract. Completion is harder at higher tiers.");
             }
             case "bounty" -> {
                 var target = bounties.questBounty(p.subject());

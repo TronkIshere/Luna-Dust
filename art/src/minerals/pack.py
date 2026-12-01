@@ -68,6 +68,11 @@ def main():
     OUTPUT.mkdir(parents=True, exist_ok=True)
     images = [pack(crop, scale, palette, outline, garnet=name == "mineral_garnet")
               for name, crop in zip(ids, crops, strict=True)]
+    moon = Image.open(SOURCE / "moondew-source.png").convert("RGBA")
+    moon.putalpha(moon.getchannel("A").point(lambda value: 255 if value >= ALPHA else 0))
+    moon = moon.crop(moon.getbbox())
+    images.append(pack(moon, min(23 / moon.width, 21 / moon.height), palette, outline))
+    ids.append("mineral_moondew_stone")
     if len({frame.tobytes() for frame in images}) != len(ids):
         raise ValueError("A mineral sprite is missing or duplicated")
     for name, frame in zip(ids, images, strict=True):

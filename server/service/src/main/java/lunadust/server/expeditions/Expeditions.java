@@ -17,6 +17,7 @@ import lunadust.content.ContentJson;
 import lunadust.runtime.HostedAuthority;
 import lunadust.runtime.DungeonRotation;
 import lunadust.runtime.TradeInventory;
+import lunadust.server.forge.Forge;
 import lunadust.server.persistence.SequencedCommands;
 import lunadust.server.persistence.StoredResponse;
 import lunadust.server.telemetry.Telemetry;
@@ -48,6 +49,7 @@ public class Expeditions {
     private final SequencedCommands commands;
     private final Settlements settlements;
     private final Telemetry telemetry;
+    private final Forge forge;
     private final JdbcClient jdbc;
     private final QuestDeparture departure;
     private final CantoPacks cantos;
@@ -108,12 +110,13 @@ public class Expeditions {
      * written under an earlier version replay with that version's content (ADR-04 part 2).
      */
     public Expeditions(SequencedCommands commands, Settlements settlements, Telemetry telemetry, JdbcClient jdbc, CantoPacks cantos, WorldState world, QuestDeparture departure,
-                       TradeJournal trades, FallenRecoveryStore recovery,
+                       TradeJournal trades, FallenRecoveryStore recovery, Forge forge,
                        @Value("${luna.content-root}") String contentRoot,
                        @Value("${luna.content-archive:}") String archive) throws IOException {
         this.commands = commands;
         this.settlements = settlements;
         this.telemetry = telemetry;
+        this.forge = forge;
         this.recovery = recovery;
         this.jdbc = jdbc;
         this.departure = departure;
@@ -272,7 +275,7 @@ public class Expeditions {
                                 """).params(LOG_TYPE, Long.toString(account), historyKey).query(Long.class).single();
                         variant = DungeonRotation.pick(scenario, difficulty, "account:" + account, ordinal, rewardRandom.nextInt(), layoutVersion);
                     }
-                    Map<String, Object> reply = host.authority.reply(request, modifier, true, dustDrop, acceptedAt[0], variant, layoutVersion, true);
+                    Map<String, Object> reply = host.authority.reply(request, modifier, true, dustDrop, acceptedAt[0], variant, layoutVersion, true, true, true);
                     if (!knownSession && variant != null && "command_result".equals(reply.get("type"))) {
                         layout.put("layout_variant", variant);
                         layout.put("layout_version", layoutVersion);
@@ -289,7 +292,7 @@ public class Expeditions {
                     telemetry.observe(account, host.version, request, reply, dust, host.authority::roles);
                     return new StoredResponse(200, ContentJson.write(reply));
                 }, () -> "{\"pack_version\":" + version[0] + ",\"recovery_v1\":true"
-                        + ",\"dust_drop_v1\":" + dustDrop + ",\"mining_v1\":true,\"accepted_at_ms\":" + acceptedAt[0]
+                        + ",\"dust_drop_v1\":" + dustDrop + ",\"mining_v1\":true,\"forge_v1\":true,\"priestess_v1\":true,\"accepted_at_ms\":" + acceptedAt[0]
                         + (layout.containsKey("layout_variant") ? ",\"layout_variant\":" + layout.get("layout_variant")
                                 + ",\"layout_version\":" + layout.get("layout_version") : "")
                         + (layout.containsKey("layout_history_key") ? ",\"layout_history_key\":" + ContentJson.write(layout.get("layout_history_key")) : "")
@@ -310,7 +313,19 @@ public class Expeditions {
         synchronized (lock(account)) {
             Long now = request.get("query") instanceof Map<?, ?> query && "get_view".equals(query.get("type"))
                     ? expeditionClock() : null;
-            return ContentJson.write(host(account, lastSeq(account)).authority.reply(request, world.activeModifier(REGION), false, false, now));
+            var reply = host(account, lastSeq(account)).authority.reply(request, world.activeModifier(REGION), false, false,
+                    now, null, DungeonRotation.VERSION, false, false, true);
+            if (reply.get("view") instanceof Map<?, ?> view && "sanctuary".equals(view.get("type"))) {
+                var projection = new java.util.HashMap<String, Object>();
+                view.forEach((key, value) -> projection.put((String) key, value));
+                projection.remove("mineral_stash");
+                var materials = forge.mineralStash(account);
+                if (!materials.isEmpty()) projection.put("mineral_stash", materials);
+                var decorated = new java.util.HashMap<>(reply);
+                decorated.put("view", projection);
+                return ContentJson.write(decorated);
+            }
+            return ContentJson.write(reply);
         }
     }
 
@@ -422,7 +437,8 @@ public class Expeditions {
                     logged.get("accepted_at_ms") instanceof Number clock ? clock.longValue() : null,
                     logged.get("layout_variant") instanceof Number variant ? variant.intValue() : null,
                     logged.get("layout_version") instanceof Number layout ? layout.intValue() : DungeonRotation.VERSION,
-                    Boolean.TRUE.equals(logged.get("mining_v1")));
+                    Boolean.TRUE.equals(logged.get("mining_v1")), Boolean.TRUE.equals(logged.get("forge_v1")),
+                    Boolean.TRUE.equals(logged.get("priestess_v1")));
             if (!ContentJson.read(ContentJson.write(reply)).equals(ContentJson.read(entry.response()))) {
                 LOG.error("Expedition replay diverged for account {} at seq {}", account, entry.seq());
                 throw new IllegalStateException("expedition replay diverged at seq " + entry.seq());
@@ -444,7 +460,7 @@ public class Expeditions {
             case "coop" -> host.authority.restoreCoop(effect);
             case "recovery" -> host.authority.restoreRecoveredGear(account, effect);
             case "bounty" -> host.authority.restoreTrade(host.authority.tradeCompany(account).inventory(), ((Number) effect.get("dust_delta")).longValue());
-            case "trade", "item_lock", "purchase" -> host.authority.restoreTrade(TradeInventory.read(effect.get("inventory")),
+            case "trade", "item_lock", "purchase", "forge" -> host.authority.restoreTrade(TradeInventory.read(effect.get("inventory")),
                     ((Number) effect.get("dust_delta")).longValue());
             default -> throw new IllegalStateException("Unknown company effect " + event.type());
         }
