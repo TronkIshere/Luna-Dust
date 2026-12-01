@@ -3,6 +3,13 @@ extends Control
 
 const GROUPS := ["L", "K", "S", "V", "T", "D"]
 const API := "/sanctuary/forge"
+const MAINTENANCE_LABELS := {
+	"equip": "ui.forge.equip",
+	"unequip": "ui.forge.unequip",
+	"patch": "ui.forge.patch",
+	"overhaul": "ui.forge.overhaul",
+	"salvage": "ui.forge.salvage",
+}
 
 var _remote: RemoteSession
 var _catalogue: Array = []
@@ -26,7 +33,7 @@ var _item_panel := PanelContainer.new()
 var _item_preview: TextureRect
 var _notice := Label.new()
 var _craft := Button.new()
-var _mode := CheckButton.new()
+var _mode := TabBar.new()
 var _maintenance_actions := HBoxContainer.new()
 var _recipient := OptionButton.new()
 var _gear_buttons: Dictionary = {}
@@ -53,9 +60,10 @@ func _ready() -> void:
 	_title.text = "ui.forge.title"
 	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	heading.add_child(_title)
-	_mode.text = "ui.forge.maintenance"
-	_mode.toggled.connect(func(enabled: bool) -> void:
-		_maintenance = enabled
+	_mode.add_tab("ui.forge.craft")
+	_mode.add_tab("ui.forge.maintenance")
+	_mode.tab_changed.connect(func(tab: int) -> void:
+		_maintenance = tab == 1
 		_filter()
 	)
 	heading.add_child(_mode)
@@ -113,9 +121,9 @@ func _ready() -> void:
 	page.add_child(_maintenance_actions)
 	_maintenance_actions.add_child(_recipient)
 	_recipient.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for operation: String in ["equip", "unequip", "patch", "overhaul", "salvage"]:
+	for operation: String in MAINTENANCE_LABELS:
 		var button := Button.new()
-		button.text = "ui.forge." + operation
+		button.text = MAINTENANCE_LABELS[operation]
 		button.pressed.connect(_maintain.bind(operation))
 		_maintenance_actions.add_child(button)
 		_gear_buttons[operation] = button

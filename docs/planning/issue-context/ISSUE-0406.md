@@ -148,20 +148,20 @@ Synchronised from the GitHub issue:
 
 - **Status:** IN REVIEW
 - **Started:** 2026-11-30
-- **Branch:** `codex/406-p12-min-02` stacked on P11 candidate `6c8bb24`
-- **PR:** —
-- **Last verified commit:** —
+- **Branch:** `codex/406-p12-min-02` based on `master` after [P11 #404](https://github.com/TronkIshere/Luna-Dust/pull/404) and [catalogue #407](https://github.com/TronkIshere/Luna-Dust/pull/407).
+- **PR:** [#408](https://github.com/TronkIshere/Luna-Dust/pull/408)
+- **Last verified commit:** `bbb6b99f`
 - **Merged commit:** —
 - **Work completed:** Implemented 20 minerals on 46 room anchors, reachable in-world markers, 10-unit bag stacks, co-op reservations and durable odd-share turns. Successful extraction carries minerals in the existing settlement receipt. The Sanctuary stash shows 99-unit stacks.
-- **Files changed:** —
-- **Tests run and results:** See the implementation PR for the Java golden and expedition tests, Godot interaction tests, PostgreSQL integration and Windows smoke-test evidence.
-- **AC status:** 0/4 verified
+- **Files changed in the integration rerun:** Resolved the context index merge and added a PostgreSQL-backed co-op regression test that uses two normal game accounts.
+- **Tests run and results:** The Java rules and golden replay run passed. The Spring service reported 131 tests with zero failures or errors and four opt-in skips. The separate `CoopApiTest#sharesAnOssuaryVeinAndBanksBothSharesExactlyOnce` passed. The Godot suite passed in a clean profile and exported Windows and Linux packages. Two packaged Windows clients started the same Ossuary expedition and independently observed the three shared rope pulses and the start of operation two.
+- **AC status:** Verified 20 minerals and 46 anchors, route and difficulty gates, reserved and alternating shares, pack limits and reconnect replay. Solo mining secured its ore on camp extraction and lost it on desperate retreat. In the hosted co-op test, two simultaneous requests against one five-unit iron vein resulted in one accepted mutation and a 2/3 split. Retrying the accepted request and both exits preserved one settlement and the exact quantity in each Sanctuary stash.
 - **Final interfaces and contracts:** Contract v2 adds the mine command, optional deposit and stash projections, and a mineral pack row with quantity. The service pins mining on new expeditions and replays accepted shares through the existing event journal.
-- **Known limitations / remaining work:** Provisional deposit quantities are 3–5 for iron, copper and coal and 1–3 otherwise. Player pacing and yield balance are for P12.2.
-- **Blockers:** [P11 integration #402](ISSUE-0402.md) and [catalogue #405](https://github.com/TronkIshere/Luna-Dust/issues/405) must merge before this draft can target master.
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Review the preview against the approved deposits and co-op rules. Retarget and validate on master once the two upstream PRs land.
+- **Known limitations / remaining work:** Provisional deposit quantities are 3–5 for iron, copper and coal and 1–3 otherwise. Player pacing and yield balance are separate from the integration test.
+- **Blockers:** None for testing on the new base. PR review and merge remain separate.
+- **Decisions made during execution:** The hosted regression backdates only the station beats through the replay journal. Combat, gathering and camp extraction use the game service endpoints.
+- **Downstream implications:** Forge and market PRs can use the updated mining candidate.
+- **Next exact action:** Review the integrated implementation in PR #408.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0402.md, ISSUE-0405.md; the documents in §C
 
 ### Upstream change notices
@@ -172,4 +172,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-12-01 | Merged both prerequisites into master and verified the integrated solo and co-op mining paths. |
