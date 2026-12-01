@@ -35,6 +35,12 @@ var _closeup_target: AnimatedSprite2D
 var _lunging_actor: AnimatedSprite2D
 var _lunge_origin := Vector2.ZERO
 var _lunge_flip := false
+var _boss_fx: Array[CantoBossArt] = []
+var _boss_actor: AnimatedSprite2D
+var _boss_alpha := 1.0
+var _boss_variant := {}
+var _boss_moves := {}
+var _boss_move_tweens: Array[Tween] = []
 
 const CINEMATIC_DIRECTOR := preload("res://src/presentation/combat_cinematic_director.gd")
 const CINEMATIC_VFX := preload("res://src/presentation/combat_cinematic_vfx.gd")
@@ -88,6 +94,7 @@ func attach(queue: PresentationQueue, units: Dictionary[String, AnimatedSprite2D
 			return ERR_ALREADY_EXISTS
 		queue.register("action_resolved", _show_action)
 		queue.register("unit_died", _show_death)
+		queue.register("boss_cue", _boss_cue)
 		queue.event_applied.connect(_apply_pose)
 		_queue = queue
 	_effects_enabled = effects_enabled
@@ -141,6 +148,11 @@ func _show_action(event: Dictionary) -> Tween:
 	var actor: AnimatedSprite2D = _units.get(event.get("actor_id", ""))
 	var target: AnimatedSprite2D = _units.get(event.get("target_id", ""))
 	var skill: String = event.get("skill_id", "")
+	if actor != null and actor.has_meta(&"boss_type") and (
+			CantoBossArt.clip(skill).has("frames") or not CantoBossArt.phase_clip(skill, actor.get_meta(&"boss_type")).is_empty()):
+		return _approved_boss_action(event, actor)
+	if skill in ["canto1:close_shutter", "canto1:open_sluice", "canto1:burn_root_bed"]:
+		return null
 	var clip := CharacterArt.skill_clip(actor, skill)
 	var opposed := _opposed(actor, target)
 	var attack := _attack_profile(skill)
@@ -200,41 +212,197 @@ func _show_action(event: Dictionary) -> Tween:
 	return timeline
 
 
+func _boss_cue(event: Dictionary) -> Tween:
+	var actor: AnimatedSprite2D = _units.get(event["actor_id"])
+	var record := CantoBossArt.clip(event["skill_id"])
+	if actor == null or not _effects_enabled or not record.has("frames"):
+		return null
+	var cue: String = event["cue"]
+	var positions: Array[float] = []
+	for rank: Variant in event["ranks"]:
+		positions.append(RankedArena.rank_x("party", int(rank)))
+	for id: String in event["targets"]:
+		if _units.has(id):
+			positions.append(_units[id].global_position.x)
+	if cue == "dark" and str(event["skill_id"]).ends_with("_crescent"):
+		_boss_variant[event["actor_id"]] = cue
+		return null
+	if cue == "dark" and str(event["skill_id"]).ends_with("_lost_howl"):
+		_boss_variant[event["actor_id"]] = cue
+		return null
+	if cue in ["phase_cancel", "stun", "empty"]:
+		return null
+	if cue == "prepare":
+		return _play_boss_clip(actor, record, positions, [], "main", true)
+	if record["layers"].has(cue):
+		return _play_boss_clip(actor, record, positions, [], cue, false)
+	return null
+
+
+func _approved_boss_action(event: Dictionary, actor: AnimatedSprite2D) -> Tween:
+	var skill: String = event["skill_id"]
+	var type: String = actor.get_meta(&"boss_type")
+	var transition := CantoBossArt.phase_clip(skill, type)
+	if not transition.is_empty():
+		var name := StringName(skill.trim_prefix("canto1:"))
+		_play(actor, name)
+		skill_cue_shown.emit(skill, actor)
+		var tween := create_tween()
+		tween.tween_interval(_clip_seconds(actor, name))
+		return tween
+	var record := CantoBossArt.clip(skill)
+	if not record.has("frames"):
+		return null
+	var context := _queue.action_context(event)
+	var combatants: Array[Dictionary] = context.filter(func(item: Dictionary) -> bool:
+		return item.get("type", "action_resolved") == "action_resolved")
+	var target: AnimatedSprite2D = _units.get(event.get("target_id", ""))
+	var profile := {}
+	if _closeups_enabled and _opposed(actor, target):
+		var attack := _attack_profile(skill)
+		profile = _cinematic_profile(skill, attack, _motion(skill, attack), event)
+		# The approved sheets already carry the complete attack effect.
+		profile["asset"] = ""
+		profile["fallback_trail"] = false
+		profile["kind"] = ""
+		_begin_closeup(actor, &"idle", combatants, profile, _from_left(actor, target))
+	var positions: Array[float] = []
+	for item: Dictionary in combatants:
+		var receiver: AnimatedSprite2D = _units.get(item.get("target_id", ""))
+		if receiver != null and receiver != actor:
+			var copy: AnimatedSprite2D = _cinematic_sources.get(receiver)
+			positions.append(copy.position.x if copy != null else receiver.global_position.x)
+	_queue.cover_other_targets(context)
+	if positions.is_empty() and skill.contains("_feed"):
+		for unit: AnimatedSprite2D in _units.values():
+			if unit.get_meta(&"party_blight", false):
+				positions.append(unit.global_position.x)
+	var variant: String = _boss_variant.get(event["actor_id"], "main")
+	_boss_variant.erase(event["actor_id"])
+	var full := _play_boss_clip(actor, record, positions, combatants, variant, false, context, profile)
+	skill_cue_shown.emit(skill, actor)
+	return full
+
+
+func _play_boss_clip(actor: AnimatedSprite2D, record: Dictionary, positions: Array[float], results: Array[Dictionary],
+		variant: String, preparing: bool, context: Array[Dictionary] = [], profile: Dictionary = {}) -> Tween:
+	_clear_boss_clip()
+	var cinematic := not profile.is_empty()
+	var model := _closeup_actor if cinematic else actor
+	var parent := _closeup_root if cinematic else self
+	var layers: Dictionary = record["layers"].get(variant, record["layers"]["main"]).duplicate()
+	if not layers.has("body") and variant in ["dark", "calm", "low-water", "cut"]:
+		layers["body"] = record["layers"]["main"]["body"]
+	if actor.get_meta(&"phase_idle", &"") != CantoBossArt.idle(int(record["phase"])):
+		layers.erase("body")
+	for side: String in ["behind", "front"]:
+		var layer := CantoBossArt.new()
+		layer.configure(layers, model, record["sourceRanks"], positions, side, cinematic)
+		parent.add_child(layer)
+		_boss_fx.append(layer)
+	if layers.has("body"):
+		_boss_actor = model
+		_boss_alpha = model.self_modulate.a
+		model.self_modulate.a = 0.0
+	var first := int(record.get("fromFrame", 0))
+	var last := int(record.get("endFrame", record["frames"])) - 1
+	var contact: int = int(record["contacts"][0] if first == 0 else record["contacts"][-1])
+	if preparing:
+		last = mini(contact - 1, first + 10)
+	elif variant != "main":
+		first = maxi(first, contact - 5)
+	var successful := results.is_empty() or results.any(func(hit: Dictionary) -> bool: return hit.get("result") != "miss")
+	var speed := 20.0 if _reduced_motion else 12.0
+	_boss_frame(float(first))
+	var play := create_tween()
+	if cinematic:
+		play.tween_method(_director.set_entry, 0.0, 1.0, float(profile["entry"]))
+	play.tween_method(_boss_frame, float(first), float(mini(last, contact)), (mini(last, contact) - first + 1) / speed)
+	if last > contact:
+		if cinematic:
+			play.tween_callback(_present_cinematic_results.bind(results, context, profile))
+		else:
+			play.tween_callback(_boss_contact.bind(results, successful, actor, context))
+		play.tween_method(_boss_frame, float(contact + 1), float(last), (last - contact) / speed)
+	play.tween_callback(_clear_boss_clip)
+	if cinematic:
+		play.tween_callback(_release_reactions.bind(_closeup_copies))
+		play.tween_method(_director.recover, 1.0, 0.0, float(profile["return"]))
+	return play
+
+
+func _boss_frame(cel: float) -> void:
+	for layer: CantoBossArt in _boss_fx:
+		if is_instance_valid(layer):
+			layer.show_cel(cel)
+
+
+func _boss_contact(results: Array[Dictionary], successful: bool, actor: AnimatedSprite2D,
+		context: Array[Dictionary]) -> void:
+	var attacked := false
+	for result: Dictionary in results:
+		var unit: AnimatedSprite2D = _units.get(result.get("target_id"))
+		if unit == null or unit == actor:
+			continue
+		if result.get("result") == "miss":
+			_play(unit, &"dodge")
+		elif int(result.get("hp_delta", 0)) < 0:
+			if not attacked:
+				_impact(unit, int(result["hp_delta"]), actor, false)
+				attacked = true
+			else:
+				_play(unit, &"hit")
+	if attacked:
+		get_tree().create_timer(0.10).timeout.connect(_reset_flash)
+	if not successful or _reduced_motion:
+		return
+	for event: Dictionary in context:
+		if event["type"] != "rank_changed":
+			continue
+		var unit: AnimatedSprite2D = _units.get(event["unit_id"])
+		if unit == null or unit.get_meta(&"combat_side") != "party":
+			continue
+		var moved := RankedArena.rank_x("party", int(event["to_rank"])) - RankedArena.rank_x("party", int(event["from_rank"]))
+		if not _boss_moves.has(unit):
+			_boss_moves[unit] = unit.position
+			_boss_move_tweens.append(_boss_slide(unit, moved))
+
+
+func _boss_slide(unit: AnimatedSprite2D, moved: float) -> Tween:
+	var tween := create_tween()
+	tween.tween_property(unit, "position:x", unit.position.x + moved, 0.36).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	return tween
+
+
+func _clear_boss_clip() -> void:
+	for layer: Node2D in _boss_fx:
+		layer.hide()
+		layer.queue_free()
+	_boss_fx.clear()
+	if is_instance_valid(_boss_actor):
+		_boss_actor.self_modulate.a = _boss_alpha
+		_boss_actor = null
+	for tween: Tween in _boss_move_tweens:
+		if tween.is_valid():
+			tween.kill()
+	_boss_move_tweens.clear()
+	for unit: AnimatedSprite2D in _boss_moves:
+		if is_instance_valid(unit):
+			unit.position = _boss_moves[unit]
+	_boss_moves.clear()
+
+
+
 func _show_closeup(event: Dictionary, actor: AnimatedSprite2D, target: AnimatedSprite2D,
 		clip: StringName, motion: String, attack: Dictionary) -> Tween:
-	_ensure_closeup()
 	var skill: String = event.get("skill_id", "")
 	var context := _queue.action_context(event)
 	var results: Array[Dictionary] = context.filter(func(next: Dictionary) -> bool: return next.get("type", "action_resolved") == "action_resolved")
-	var from_left: bool = actor.get_meta(&"combat_side", "party") == "party"
-	if _opposed(actor, target):
-		from_left = actor.global_position.x < target.global_position.x
 	var profile := _cinematic_profile(skill, attack, motion, event)
-	if _lighter_cinematics:
-		profile["darkening"] *= 0.72
-		profile["height"] *= 0.85
-		profile["zoom"] *= 0.61
-		profile["shake"] *= 0.55
-	_dress(_closeup_actor, actor)
-	_cinematic_sources[actor] = _closeup_actor
-	var participants: Array[AnimatedSprite2D] = []
-	var unique: Array[AnimatedSprite2D] = []
-	for result: Dictionary in results:
-		var receiver: AnimatedSprite2D = _units.get(result.get("target_id", ""))
-		if receiver != null and receiver != actor and receiver not in unique:
-			unique.append(receiver)
-	unique.sort_custom(func(a: AnimatedSprite2D, b: AnimatedSprite2D) -> bool:
-		return absf(a.global_position.x - actor.global_position.x) < absf(b.global_position.x - actor.global_position.x))
-	for unit: AnimatedSprite2D in unique:
-		var copy := _copy_at(participants.size())
-		_dress(copy, unit)
-		_cinematic_sources[unit] = copy
-		participants.append(copy)
+	var from_left := _from_left(actor, target)
+	var participants := _begin_closeup(actor, clip, results, profile, from_left)
 	var lead: AnimatedSprite2D = _cinematic_sources.get(target, _closeup_actor)
 	_queue.cover_other_targets(context)
-	_director.begin(_camera, _cinematic_sources, actor, clip, _reduced_motion, profile, from_left)
-	_director.quiet_tactical_layer(_units.values())
-	_director.set_darkening(lerpf(float(profile["darkening"]), 0.33, 0.45 if _reduced_motion else 0.0))
 
 	var authored := _timed_clip(actor, clip, attack)
 	_play(actor, clip)
@@ -292,6 +460,42 @@ func _show_closeup(event: Dictionary, actor: AnimatedSprite2D, target: AnimatedS
 		_play(_closeup_actor, &"idle"))
 	timeline.tween_method(_director.recover, 1.0, 0.0, restore).set_trans(Tween.TRANS_SINE)
 	return timeline
+
+
+func _from_left(actor: AnimatedSprite2D, target: AnimatedSprite2D) -> bool:
+	if _opposed(actor, target):
+		return actor.global_position.x < target.global_position.x
+	return actor.get_meta(&"combat_side", "party") == "party"
+
+
+func _begin_closeup(actor: AnimatedSprite2D, clip: StringName, results: Array[Dictionary],
+		profile: Dictionary, from_left: bool) -> Array[AnimatedSprite2D]:
+	_ensure_closeup()
+	if _lighter_cinematics:
+		profile["darkening"] *= 0.72
+		profile["height"] *= 0.85
+		profile["zoom"] *= 0.61
+		profile["shake"] *= 0.55
+	_dress(_closeup_actor, actor)
+	_cinematic_sources[actor] = _closeup_actor
+	var participants: Array[AnimatedSprite2D] = []
+	var unique: Array[AnimatedSprite2D] = []
+	for result: Dictionary in results:
+		var receiver: AnimatedSprite2D = _units.get(result.get("target_id", ""))
+		if receiver != null and receiver != actor and receiver not in unique:
+			unique.append(receiver)
+	unique.sort_custom(func(a: AnimatedSprite2D, b: AnimatedSprite2D) -> bool:
+		return absf(a.global_position.x - actor.global_position.x) < absf(b.global_position.x - actor.global_position.x))
+	for unit: AnimatedSprite2D in unique:
+		var copy := _copy_at(participants.size())
+		_dress(copy, unit)
+		_cinematic_sources[unit] = copy
+		participants.append(copy)
+	_director.begin(_camera, _cinematic_sources, actor, clip, _reduced_motion, profile, from_left)
+	_director.quiet_tactical_layer(_units.values())
+	_director.set_darkening(lerpf(float(profile["darkening"]), 0.33, 0.45 if _reduced_motion else 0.0))
+
+	return participants
 
 
 func _cinematic_motion(skill: String, motion: String) -> String:
@@ -905,6 +1109,10 @@ func _dress(big: AnimatedSprite2D, unit: AnimatedSprite2D) -> void:
 	big.sprite_frames = unit.sprite_frames
 	big.set_meta(&"combat_side", unit.get_meta(&"combat_side", unit.flip_h))
 	big.set_meta(&"recoil_mass", unit.get_meta(&"recoil_mass", 1.0))
+	if unit.has_meta(&"boss_type"):
+		big.set_meta(&"boss_type", unit.get_meta(&"boss_type"))
+	elif big.has_meta(&"boss_type"):
+		big.remove_meta(&"boss_type")
 	if unit.has_meta(&"phase_idle"):
 		big.set_meta(&"phase_idle", unit.get_meta(&"phase_idle"))
 	else:
@@ -1076,6 +1284,8 @@ func _show_death(event: Dictionary) -> Tween:
 
 
 func _apply_pose(event: Dictionary) -> void:
+	if event["type"] in ["action_resolved", "boss_cue", "battle_ended"]:
+		_clear_boss_clip()
 	match event["type"]:
 		"battle_ended":
 			_reset_closeup()
@@ -1088,7 +1298,11 @@ func _apply_pose(event: Dictionary) -> void:
 				_lunging_actor.flip_h = _lunge_flip
 				_lunging_actor = null
 			var actor: AnimatedSprite2D = _units.get(event.get("actor_id", ""))
-			if CharacterArt.skill_clip(actor, event.get("skill_id", "")) == &"phase_change":
+			if actor != null and actor.has_meta(&"boss_type"):
+				var transform := CantoBossArt.phase_clip(event.get("skill_id", ""), actor.get_meta(&"boss_type"))
+				if not transform.is_empty():
+					actor.set_meta(&"phase_idle", CantoBossArt.idle(int(transform["phase"])))
+			elif CharacterArt.skill_clip(actor, event.get("skill_id", "")) == &"phase_change":
 				actor.set_meta(&"phase_idle", &"idle_phase_2")
 			_play(actor, &"idle")
 			var receiver: AnimatedSprite2D = _units.get(event.get("target_id", ""))

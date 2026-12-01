@@ -102,6 +102,46 @@ class CoopApiTest {
     }
 
     @Test
+    void aPairKeepsItsLayoutHistoryAcrossNewParties() {
+        verifyPairLayoutHistory("canto1:tide_eye_matriarch", "12");
+        verifyPairLayoutHistory("canto1:tidewarden", "12");
+    }
+
+    private void verifyPairLayoutHistory(String scenario, String version) {
+        var api = new ApiClient(port);
+        var first = present(api);
+        var second = present(api);
+        var layoutVariants = new java.util.HashSet<Integer>();
+        var roomPlans = new java.util.HashSet<>();
+        var start = Map.of("scenario_id", scenario, "tier", "medium");
+        for (int draw = 0; draw < 3; draw++) {
+            Player host = draw % 2 == 0 ? first : second;
+            Player guest = host.equals(first) ? second : first;
+            String lobby = lobby(api, host, guest);
+            ok(call(api, host, "POST", lobby + "/ready", ROSTER, key()));
+            ok(call(api, guest, "POST", lobby + "/ready", ROSTER, key()));
+            var opened = ok(call(api, host, "POST", lobby + "/embark", start, key()));
+            String run = read(opened, "$.expedition_id");
+            String base = "/coop/v1/expeditions/" + run;
+            var resumed = ok(call(api, guest, "GET", base, null, key()));
+            assertEquals("a1", read(resumed, "$.view.room_id"));
+            var rows = ApiClient.<List<String>>read(opened, "$.view.expedition.room_plan.rows");
+            assertEquals(rows, ApiClient.<List<String>>read(resumed, "$.view.expedition.room_plan.rows"));
+            assertTrue(roomPlans.add(rows));
+            int variant = jdbc.sql("SELECT (pinned_inputs->>'layout_variant')::int FROM coop_expeditions WHERE id = ?")
+                    .param(Long.parseLong(run)).query(Integer.class).single();
+            assertTrue(layoutVariants.add(variant));
+            assertEquals(version, jdbc.sql("SELECT pinned_inputs->>'layout_version' FROM coop_expeditions WHERE id = ?")
+                    .param(Long.parseLong(run)).query(String.class).single());
+            ok(call(api, host, "POST", base + "/explore", Map.of("revision", 0, "action", Map.of("type", "desperate_retreat")), key()));
+            ok(call(api, guest, "POST", base + "/explore", Map.of("revision", 1, "action", Map.of("type", "desperate_retreat")), key()));
+            ok(call(api, host, "POST", "/sanctuary/enter", null, key()));
+            ok(call(api, guest, "POST", "/sanctuary/enter", null, key()));
+            ok(call(api, host, "POST", "/parties/current/leave", null, key()));
+        }
+    }
+
+    @Test
     void boardDepartureRejectsStalePapersAndCrewsAndIsolatesTwoExpeditions() {
         var api = new ApiClient(port);
         var staff = present(api);

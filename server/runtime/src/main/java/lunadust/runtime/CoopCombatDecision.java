@@ -12,13 +12,23 @@ import lunadust.rules.StressMind;
 /** Applies a co-op decision to detached ranked and expedition state before the durable store advances. */
 final class CoopCombatDecision {
     record Snapshot(RankedBattle.State battle, Map<String, StressMind.State> minds, int revealedThrough,
-                    Map<Long, Integer> bandages) {
+                    Map<Long, Integer> bandages, Map<Long, Integer> oil) {
+        Snapshot(RankedBattle.State battle, Map<String, StressMind.State> minds, int revealedThrough,
+                 Map<Long, Integer> bandages) {
+            this(battle, minds, revealedThrough, bandages, Map.of());
+        }
+
         Snapshot {
             minds = Map.copyOf(minds);
             bandages = Map.copyOf(bandages);
+            oil = Map.copyOf(oil);
             if (bandages.values().stream().anyMatch(count -> count < 0)
                     || bandages.values().stream().mapToLong(Integer::longValue).sum() != battle.items().getOrDefault("bandage", 0)) {
                 throw new IllegalArgumentException("Ranked stock must be backed by participant packs");
+            }
+            if (oil.values().stream().anyMatch(count -> count < 0)
+                    || oil.values().stream().mapToLong(Integer::longValue).sum() != battle.items().getOrDefault(Exploration.OIL, 0)) {
+                throw new IllegalArgumentException("Ranked oil must be backed by participant packs");
             }
         }
     }
@@ -68,9 +78,15 @@ final class CoopCombatDecision {
             if (!item.itemId().equals("bandage") || available == 0) return Optional.empty();
             bandages.put(account, available - 1);
         }
+        var oils = new TreeMap<>(snapshot.oil());
+        if (action instanceof RankedBattle.UseSkill skill && skill.skillId().equals("canto1:burn_root_bed")) {
+            int available = oils.getOrDefault(account, 0);
+            if (available == 0) return Optional.empty();
+            oils.put(account, available - 1);
+        }
         var mind = new ExpeditionMind(profiles, snapshot.minds(), snapshot.revealedThrough());
         if (!(engine.command(state, action, mind) instanceof RankedBattle.Accepted accepted)) return Optional.empty();
-        var next = new Snapshot(accepted.state(), mind.snapshot(), mind.revealedThrough(), bandages);
+        var next = new Snapshot(accepted.state(), mind.snapshot(), mind.revealedThrough(), bandages, oils);
         return Optional.of(new Accepted(next, List.copyOf(accepted.events())));
     }
 }

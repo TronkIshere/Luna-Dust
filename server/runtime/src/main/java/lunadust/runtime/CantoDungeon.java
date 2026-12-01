@@ -125,15 +125,15 @@ final class CantoDungeon {
 
     /** Allocate each seed once per local profile; the odd multiplier permutes all 32-bit values. */
     static IntSupplier localSeeds(Path cursor) {
-        return () -> reserveSeed(cursor);
+        return () -> (int) reserveOrdinal(cursor) * 0x9E3779B1 + 0x6AB79621;
     }
 
-    private static synchronized int reserveSeed(Path cursor) {
+    static synchronized long reserveOrdinal(Path cursor) {
         Path lock = cursor.resolveSibling(cursor.getFileName() + ".lock");
         try (var channel = FileChannel.open(lock, StandardOpenOption.CREATE, StandardOpenOption.WRITE);
              var held = channel.lock()) {
             long next = Files.exists(cursor) ? Long.parseLong(Files.readString(cursor).strip()) : 0L;
-            if (next < 0 || next >= 0x1_0000_0000L) throw new IllegalStateException("Canto dungeon seeds exhausted");
+            if (next < 0 || next == Long.MAX_VALUE) throw new IllegalStateException("Canto dungeon seeds exhausted");
             Path pending = Files.createTempFile(cursor.toAbsolutePath().getParent(), "canto-seed-", ".tmp");
             try {
                 Files.writeString(pending, Long.toString(next + 1));
@@ -141,7 +141,7 @@ final class CantoDungeon {
             } finally {
                 Files.deleteIfExists(pending);
             }
-            return (int) next * 0x9E3779B1 + 0x6AB79621;
+            return next;
         } catch (IOException error) {
             throw new UncheckedIOException("Could not reserve a Canto dungeon seed", error);
         }

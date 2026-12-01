@@ -65,22 +65,23 @@ func _run() -> void:
 			_fail("Authority actor failed to resolve sprite by type for " + boss)
 			return
 		var knight := arena.sprites().get("knight_1") as AnimatedSprite2D
-		if knight == null or not is_equal_approx(CharacterArt.rendered_extent(actor), CharacterArt.rendered_extent(knight) * 2.0):
-			_fail("Combat boss must be twice the Knight's silhouette extent for " + boss)
+		if knight == null:
+			_fail("Missing the front-rank Knight for " + boss)
 			return
+		var initial_scale := actor.scale
 		var feedback := arena.get_node("Feedback") as CombatFeedback
 		if capture:
 			(scene.get_node("UI") as CanvasLayer).hide()
 		feedback.set_closeups_enabled(false)
 		var timeline := feedback._show_action(event)
-		if timeline == null or actor.animation != &"phase_change" or art.get_frame_count(&"phase_change") != 6:
-			_fail("Authority action did not play six transition keys for " + boss)
+		var clip := StringName(str(event["skill_id"]).trim_prefix("canto1:"))
+		if timeline == null or actor.animation != clip or art.get_frame_count(clip) != 16:
+			_fail("Authority action did not play sixteen transition keys for " + boss)
 			return
 		timeline.kill()
 		if capture:
 			actor.pause()
-			var phase := PlaceholderArt.enemy_action(event["skill_id"])
-			actor.set_frame_and_progress(phase["contact"], 0.0)
+			actor.set_frame_and_progress(8, 0.0)
 		var shadow := actor.get_node_or_null("GroundShadow") as Sprite2D
 		if shadow == null or shadow.texture != art.get_frame_texture(actor.animation, actor.frame):
 			_fail("Boss shadow must project its current phase frame for " + boss)
@@ -91,20 +92,53 @@ func _run() -> void:
 				_fail("Could not save the transition for " + boss)
 				return
 		feedback._apply_pose(event)
-		if actor.animation != &"idle_phase_2":
+		if actor.animation != CantoBossArt.idle(2):
 			_fail("Boss did not settle into its second-phase idle for " + boss)
 			return
-		feedback.set_closeups_enabled(true)
-		var attack := feedback._show_action({"actor_id": event["actor_id"], "target_id": "knight_1",
-			"skill_id": "attack", "result": "hit", "hp_delta": -1})
-		if attack == null or not is_equal_approx(CharacterArt.rendered_extent(feedback._closeup_actor),
-				CharacterArt.rendered_extent(feedback._closeup_target) * 2.0):
-			_fail("Close-up did not preserve the boss's 2x scale for " + boss)
-			return
-		attack.kill()
+		var attacks: Array = {
+			"canto1:root_mother": ["root_mother_entangle", "root_mother_corpse_pull", "root_mother_canopy"],
+			"canto1:moonwatch_beast": ["moonwatch_beast_maul_chained", "moonwatch_beast_pounce", "moonwatch_beast_crescent"],
+			"canto1:tide_eye_matriarch": ["tide_eye_matriarch_bite", "tide_eye_matriarch_fin", "tide_eye_matriarch_shell_ram"],
+			"canto1:tidewarden": ["tidewarden_undertow", "tidewarden_current", "tidewarden_judgment"],
+		}[boss]
+		var final_size := Vector2(CharacterArt.silhouette(art.get_frame_texture(CantoBossArt.idle(3), 0)).size)
+		for phase in range(1, 4):
+			var size := Vector2(CharacterArt.silhouette(art.get_frame_texture(CantoBossArt.idle(phase), 0)).size)
+			for fighter: Dictionary in view["combatants"]:
+				if fighter["id"] == event["actor_id"]:
+					fighter["boss_phase"] = phase
+			arena.present(view)
+			var arena_size := size * actor.scale
+			var gap := actor.global_position.x - arena_size.x * 0.5 - knight.global_position.x
+			var arena_limit := CantoBossArt.ARENA_BOSS_BOUNDS + Vector2(0.01, 0.01)
+			if actor.animation != CantoBossArt.idle(phase) or not actor.scale.is_equal_approx(initial_scale) \
+					or arena_size.x > arena_limit.x or arena_size.y > arena_limit.y or gap < 45.0:
+				_fail("Phase %d uses incorrect arena framing for %s" % [phase, boss])
+				return
+			var strike := {"type": "action_resolved", "actor_id": event["actor_id"], "target_id": "knight_1",
+				"skill_id": "canto1:" + attacks[phase - 1], "result": "hit", "hp_delta": -7}
+			feedback.set_closeups_enabled(true)
+			var authored_attack := feedback._show_action(strike)
+			var closeup_size := final_size * feedback._closeup_actor.scale
+			var closeup_limit := CantoBossArt.CLOSEUP_BOSS_BOUNDS + Vector2(0.01, 0.01)
+			if authored_attack == null or not feedback._director.layer.visible or feedback._boss_fx.size() != 2 \
+					or feedback._boss_fx[1].get_parent() != feedback._closeup_root \
+					or closeup_size.x > closeup_limit.x or closeup_size.y > closeup_limit.y:
+				_fail("Phase %d uses incorrect close-up framing for %s" % [phase, boss])
+				return
+			authored_attack.kill()
+			feedback._apply_pose(strike)
+			feedback.set_closeups_enabled(false)
+			var tactical_attack := feedback._show_action(strike)
+			if tactical_attack == null or feedback._director.layer.visible or feedback._boss_fx.size() != 2 \
+					or feedback._boss_fx[1].get_parent() != feedback:
+				_fail("Disabling close-ups did not restore the tactical attack for " + boss)
+				return
+			tactical_attack.kill()
+			feedback._apply_pose(strike)
 		root.remove_child(scene)
 		scene.queue_free()
-		print("PASS ", boss, " uses ", stage, ", preserves 2x in arena and close-up, and plays ", event["skill_id"])
+		print("PASS ", boss, " uses ", stage, ", fits all three phases in the arena and close-up, and plays ", event["skill_id"])
 	quit()
 
 

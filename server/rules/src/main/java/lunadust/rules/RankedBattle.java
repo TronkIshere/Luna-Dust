@@ -179,8 +179,10 @@ public final class RankedBattle {
                         boolean sealed,
                         Opening opening, int round, List<String> order, int turnIndex, List<Fighter> fighters,
                         List<Condition> aging, List<Intent> intents, Map<String, Integer> items, Outcome outcome,
-                        int retreatStress, List<String> nextOrder, List<Intent> nextIntents) {
+                        int retreatStress, List<String> nextOrder, List<Intent> nextIntents,
+                        Map<String, CantoBoss.Progress> bosses) {
         public State {
+            bosses = Collections.unmodifiableMap(new TreeMap<>(bosses));
             nextOrder = List.copyOf(nextOrder);
             nextIntents = List.copyOf(nextIntents);
             order = List.copyOf(order);
@@ -206,7 +208,11 @@ public final class RankedBattle {
             nextIntents.stream().filter(intent -> !fighter(intent.enemyId()).dead()).forEach(pending::add);
             return List.copyOf(pending);
         }
-        public String hash() { return digest(toString()); }
+        public String hash() {
+            String encoded = toString();
+            // Non-boss fights keep their baseline digest.
+            return digest(bosses.isEmpty() ? encoded.substring(0, encoded.length() - ", bosses={}]".length()) + "]" : encoded);
+        }
     }
 
     /** Intents are authoritative. The legacy planner passes when its committed skill becomes illegal. */
@@ -359,11 +365,12 @@ public final class RankedBattle {
         deploy(party, Side.PARTY, fighters, chosen);
         deploy(enemies.stream().map(unit -> lit(unit, light)).toList(), Side.ENEMY, fighters, chosen);
         for (var entry : stock.entrySet()) {
-            if (!items.containsKey(entry.getKey())) throw new IllegalArgumentException("Unknown item: " + entry.getKey());
+            if (!items.containsKey(entry.getKey()) && !CantoBoss.OIL.equals(entry.getKey()))
+                throw new IllegalArgumentException("Unknown item: " + entry.getKey());
             range("item quantity", entry.getValue(), 0, 1000);
         }
         var state = new State(rulesHash, seed, priorSequence, encounterId, light, retreatLightAdjustment, sealed, opening,
-                0, List.of(), 0, fighters, List.of(), List.of(), stock, Outcome.ACTIVE, 0, List.of(), List.of());
+                0, List.of(), 0, fighters, List.of(), List.of(), stock, Outcome.ACTIVE, 0, List.of(), List.of(), Map.of());
         var run = new Run(state, mind);
         run.emit("battle_started", "encounter_id", encounterId, "opening", wire(opening));
         run.bindOaths(party);
@@ -426,9 +433,13 @@ public final class RankedBattle {
         for (String id : actor.unit().skills()) {
             choices.put(id, targets(state, actor, skills.get(id)).stream().map(Fighter::id).toList());
         }
+        for (var boss : state.living(Side.ENEMY)) {
+            String interaction = bossInteraction(state, actor, boss);
+            if (!interaction.isEmpty()) choices.put(interaction, List.of(actor.id()));
+        }
         var stock = new TreeMap<String, List<String>>();
         state.items().forEach((id, remaining) -> {
-            if (remaining > 0) stock.put(id, itemTargets(state, actor, items.get(id)).stream().map(Fighter::id).toList());
+            if (remaining > 0 && items.containsKey(id)) stock.put(id, itemTargets(state, actor, items.get(id)).stream().map(Fighter::id).toList());
         });
         return new Options(Collections.unmodifiableMap(choices), adjacent(state, actor),
                 Collections.unmodifiableMap(stock), state.sealed() ? null : retreatChance(state));
@@ -466,16 +477,69 @@ public final class RankedBattle {
     private boolean valid(State state, Fighter actor, Action action) {
         return switch (action) {
             case null -> false;
-            case UseSkill use -> use.skillId() != null && actor.unit().skills().contains(use.skillId())
+            case UseSkill use -> use.skillId() != null && (bossInteractionValid(state, actor, use) || actor.unit().skills().contains(use.skillId())
                     && targets(state, actor, skills.get(use.skillId())).stream()
-                    .anyMatch(target -> target.id().equals(use.targetId()));
+                    .anyMatch(target -> target.id().equals(use.targetId())));
             case Move move -> adjacent(state, actor).contains(move.targetId());
             case UseItem use -> actor.side() == Side.PARTY && use.itemId() != null
-                    && state.items().getOrDefault(use.itemId(), 0) > 0 && itemTargets(state, actor, items.get(use.itemId()))
+                    && items.containsKey(use.itemId()) && state.items().getOrDefault(use.itemId(), 0) > 0 && itemTargets(state, actor, items.get(use.itemId()))
                     .stream().anyMatch(target -> target.id().equals(use.targetId()));
             case Pass ignored -> true;
             case Retreat ignored -> actor.side() == Side.PARTY && !state.sealed();
         };
+    }
+
+    private String bossInteraction(State state, Fighter actor, Fighter boss) {
+        if (actor.side() != Side.PARTY || !modernBoss(boss)) return "";
+        var kind = CantoBoss.kind(boss.id());
+        var turn = new CantoBoss.Turn(state.bosses().get(boss.id()));
+        if (kind == CantoBoss.Kind.ROOT && phaseOf(boss) == 0 && turn.burned == 0
+                && state.items().getOrDefault(CantoBoss.OIL, 0) > 0) return CantoBoss.BURN;
+        if (actor.rank() + actor.size() - 1 < 3 || turn.interactionRound == state.round()) return "";
+        if (kind == CantoBoss.Kind.MOON && turn.shutter == 0) return CantoBoss.SHUTTER;
+        if (kind == CantoBoss.Kind.MATRIARCH && turn.tide > 0) return CantoBoss.SLUICE;
+        return "";
+    }
+
+    private boolean bossInteractionValid(State state, Fighter actor, UseSkill use) {
+        return actor.id().equals(use.targetId()) && List.of(CantoBoss.SLUICE, CantoBoss.SHUTTER, CantoBoss.BURN).contains(use.skillId())
+                && state.living(Side.ENEMY).stream().anyMatch(boss -> use.skillId().equals(bossInteraction(state, actor, boss)));
+    }
+
+    private boolean modernBoss(Fighter unit) {
+        var rule = enemies.unit(unit.id());
+        return rule != null && rule.phases().size() == 3 && CantoBoss.kind(unit.id()) != null;
+    }
+
+    private int phaseOf(Fighter unit) { return enemies.unit(unit.id()).phaseOf(unit.unit()); }
+
+    public int bossPhase(Fighter fighter) { return modernBoss(fighter) ? phaseOf(fighter) + 1 : 0; }
+
+    public Map<String, Map<String, Object>> bossView(State state) {
+        var view = new TreeMap<String, Map<String, Object>>();
+        for (var unit : state.living(Side.ENEMY)) {
+            if (!modernBoss(unit)) continue;
+            var t = new CantoBoss.Turn(state.bosses().get(unit.id()));
+            var row = new TreeMap<String, Object>();
+            row.put("tide", t.tide);
+            row.put("shutter", t.shutter > 0);
+            row.put("burned", t.burned > 0);
+            row.put("vulnerable", t.vulnerability);
+            row.put("calm", Math.min(2, t.quiet));
+            if (t.pending != null) {
+                row.put("skill_id", t.pending.skill());
+                row.put("ranks", t.pending.ranks());
+                row.put("targets", t.pending.targets());
+                row.put("damage", t.pending.damage());
+                row.put("threshold", t.pending.threshold());
+            }
+            if (t.mark != null && !state.fighter(t.mark.target()).dead()) {
+                row.put("mark_skill", t.mark.skill());
+                row.put("mark_target", t.mark.target());
+            }
+            view.put(unit.id(), row);
+        }
+        return view;
     }
 
     private static List<Fighter> rankedTargets(State state, Fighter actor, Target target) {
@@ -584,6 +648,7 @@ public final class RankedBattle {
         private final List<CharacterCombat.Signal> characterSignals = new ArrayList<>();
         private final Map<String, Fighter> fighters = new LinkedHashMap<>();
         private final Map<String, Integer> stock;
+        private final Map<String, CantoBoss.Turn> bossTurns = new TreeMap<>();
         private int round;
         private List<String> order;
         private int turn;
@@ -605,6 +670,7 @@ public final class RankedBattle {
             order = state.order();
             turn = state.turnIndex();
             aging = state.aging();
+            state.bosses().forEach((id, saved) -> bossTurns.put(id, new CantoBoss.Turn(saved)));
             intents = state.intents();
             nextOrder = state.nextOrder();
             nextIntents = state.nextIntents();
@@ -615,7 +681,13 @@ public final class RankedBattle {
             return new State(rulesHash, start.seed(), sequence, start.encounterId(), start.light(),
                     start.retreatLightAdjustment(), start.sealed(),
                     start.opening(), round, order, turn, List.copyOf(fighters.values()), aging, intents, stock, outcome,
-                    outcome == Outcome.RETREAT ? retreatStress : 0, nextOrder, nextIntents);
+                    outcome == Outcome.RETREAT ? retreatStress : 0, nextOrder, nextIntents, bossSnapshot());
+        }
+
+        private Map<String, CantoBoss.Progress> bossSnapshot() {
+            var result = new TreeMap<String, CantoBoss.Progress>();
+            bossTurns.forEach((id, turn) -> result.put(id, turn.snapshot()));
+            return result;
         }
 
         Accepted accepted() { return new Accepted(snapshot(), events, characterSignals); }
@@ -703,6 +775,8 @@ public final class RankedBattle {
                         stress(ExpeditionStress.Source.event(ExpeditionStress.Cause.ACTIVE_TURN, actor.id(), actor.id()));
                         flushStress();
                         return;
+                    } else if (modernBoss(actor)) {
+                        bossTurn(actor);
                     } else {
                         UseSkill choice = enemyAction(actor);
                         execute(actor, choice == null ? new Pass() : choice);
@@ -780,6 +854,11 @@ public final class RankedBattle {
             var committed = new ArrayList<Intent>();
             for (Fighter enemy : duel ? List.<Fighter>of() : prior.living(Side.ENEMY)) {
                 State context = planningContext(planned, plannedOrder, committed);
+                if (modernBoss(enemy)) {
+                    var choice = bossForecast(enemy);
+                    if (choice != null) committed.add(new Intent(enemy.id(), choice));
+                    continue;
+                }
                 var forced = forcedChoices(context, enemy);
                 var choices = !forced.isEmpty() ? forced : enemy.unit().skills().stream()
                         .flatMap(id -> enemyOptions(context, enemy, id).stream()).toList();
@@ -794,6 +873,360 @@ public final class RankedBattle {
             nextOrder = plannedOrder;
             nextIntents = List.copyOf(committed);
         }
+
+        private int phaseThreshold(Fighter actor) {
+            return actor.maxHp() * enemies.unit(actor.id()).phases().get(phaseOf(actor) + 1).hpPercent() / 100;
+        }
+
+        private int stressOf(Fighter hero) {
+            return mind == null ? 0 : mind.stress(hero.id());
+        }
+
+        private int effectiveLight(Fighter actor) {
+            var turn = bossTurns.get(actor.id());
+            return CantoBoss.kind(actor.id()) == CantoBoss.Kind.MOON && turn != null && turn.shutter > 0
+                    ? Math.min(start.light(), 25) : start.light();
+        }
+
+        private UseSkill bossForecast(Fighter actor) {
+            var kind = CantoBoss.kind(actor.id());
+            var t = bossTurns.getOrDefault(actor.id(), new CantoBoss.Turn(null));
+            int phase = phaseOf(actor);
+            if (phase < 2 && actor.hp() <= phaseThreshold(actor)) {
+                return new UseSkill(enemies.unit(actor.id()).phases().get(phase + 1).tell(), actor.id());
+            }
+            var party = snapshot().living(Side.PARTY);
+            if (party.isEmpty()) return null;
+            int stress = party.stream().mapToInt(this::stressOf).max().orElse(0);
+            String key = CantoBoss.rotation(kind, phase, t.step, stress, t);
+            if (t.pending != null) {
+                var targets = bossTargets(t.pending, party);
+                return new UseSkill(key, targets.isEmpty() ? actor.id() : targets.getFirst().id());
+            }
+            if (key.isEmpty() || key.equals("rest")) return null;
+            String skill = kind.skill(key);
+            if (skills.get(skill).target() != Target.OPPONENT) return new UseSkill(skill, actor.id());
+            return new UseSkill(skill, preferredTarget(key, party, t).id());
+        }
+
+        private Fighter preferredTarget(String key, List<Fighter> party, CantoBoss.Turn turn) {
+            Fighter near = party.getFirst();
+            Fighter far = party.getLast();
+            return switch (key) {
+                case "corpse_pull", "pounce", "deep_root", "current", "lost_howl", "howl", "murmur", "anchor" -> far;
+                case "moon_mark", "trace" -> party.reversed().stream().filter(p -> p.condition(Status.BLEED) != null)
+                        .findFirst().orElse(far);
+                case "call_name" -> party.stream().filter(p -> p.condition(Status.BLIGHT) != null).findFirst().orElse(near);
+                case "gaze", "mute" -> party.stream().max(Comparator.comparingInt(this::stressOf)
+                        .thenComparingInt(Fighter::rank)).orElseThrow();
+                case "bite" -> party.stream().min(Comparator.comparingInt(p -> p.hp() * 10000 / p.maxHp())).orElseThrow();
+                case "fin" -> party.stream().filter(p -> CantoBoss.covers(p, 2)).findFirst().orElse(near);
+                default -> near;
+            };
+        }
+
+        private List<Fighter> bossTargets(CantoBoss.Pending pending, List<Fighter> party) {
+            if (!pending.ranks().isEmpty()) {
+                return party.stream().filter(hero -> pending.ranks().stream().anyMatch(rank -> CantoBoss.covers(hero, rank))).toList();
+            }
+            return party.stream().filter(hero -> pending.targets().contains(hero.id())).toList();
+        }
+
+        private void bossCue(Fighter boss, String skill, String cue, List<Integer> ranks, List<String> targets) {
+            emit("boss_cue", "actor_id", boss.id(), "skill_id", skill, "cue", cue, "ranks", ranks, "targets", targets);
+        }
+
+        private void prepareBoss(Fighter actor, CantoBoss.Turn turn, String skill, List<Integer> ranks,
+                                 List<String> targets, int threshold) {
+            var party = snapshot().living(Side.PARTY);
+            turn.pending = new CantoBoss.Pending(skill, ranks, targets,
+                    targets.stream().map(id -> fighters.get(id).rank()).toList(),
+                    party.stream().map(Fighter::id).toList(), 0, threshold);
+            bossCue(actor, skill, "prepare", ranks, targets);
+        }
+
+        private void bossTurn(Fighter actor) {
+            var kind = CantoBoss.kind(actor.id());
+            var t = bossTurns.computeIfAbsent(actor.id(), ignored -> new CantoBoss.Turn(null));
+            int phase = phaseOf(actor);
+            if (phase < 2 && actor.hp() <= phaseThreshold(actor)) {
+                String tell = enemies.unit(actor.id()).phases().get(phase + 1).tell();
+                bossAnnounce(actor, tell, actor.id());
+                attack(actor, skills.get(tell), actor);
+                if (t.burned > 0) t.burned--;
+                return;
+            }
+            t.vulnerability = 0;
+            var party = snapshot().living(Side.PARTY);
+            int highest = party.stream().mapToInt(this::stressOf).max().orElse(0);
+            if (kind == CantoBoss.Kind.WARDEN && phase == 2) t.quiet = highest < 25 ? t.quiet + 1 : 0;
+            if (t.mark != null && t.mark.skill().endsWith("_trace") && t.mark.expires() <= t.ordinary) t.mark = null;
+            if (t.recovering) {
+                if (t.burned > 0) t.burned--;
+                t.recovering = false;
+                emit("turn_skipped", "actor_id", actor.id());
+                return;
+            }
+            if (t.pending != null) {
+                if (t.pending.awaiting().stream().anyMatch(id -> !fighters.get(id).dead())) {
+                    if (t.burned > 0) t.burned--;
+                    emit("turn_skipped", "actor_id", actor.id());
+                    return;
+                }
+                var pending = t.pending;
+                t.pending = null;
+                resolveBoss(actor, kind, phase, t, pending, party);
+                if (kind == CantoBoss.Kind.ROOT && t.burned > 0) t.burned--;
+                return;
+            }
+
+            String key = CantoBoss.rotation(kind, phase, t.step, highest, t);
+            String fallback = switch (kind) {
+                case ROOT -> phase == 0 ? "entangle" : "lash";
+                case MOON -> "maul_chained";
+                case MATRIARCH -> "bite";
+                case WARDEN -> phase == 0 ? "undertow" : "current";
+            };
+            if (key.equals("rest")) {
+                if (t.burned > 0) t.burned--;
+                t.step++;
+                emit("turn_skipped", "actor_id", actor.id());
+                return;
+            }
+            if (!key.equals("quiet_heart")) t.step++;
+            Fighter near = party.getFirst();
+            Fighter far = party.getLast();
+            if (List.of("feed","feed_remnants").contains(key)
+                    && (t.burned > 0 || party.stream().noneMatch(p -> p.condition(Status.BLIGHT) != null))) key = fallback;
+            if (List.of("sprout","brood_call").contains(key)
+                    && (t.burned > 0 || spawnFor(kind.skill(key)) == null)) key = fallback;
+            if (key.equals("corpse_pull") && far.rank() == 1) key = "lash";
+            if (key.equals("anchor") && party.size() < 2) key = "undertow";
+
+            String id = kind.skill(key);
+            Fighter target = preferredTarget(key, party, t);
+            var pairs = List.of(List.of(3, 4), List.of(1, 2));
+            var adjacent = List.of(List.of(3, 4), List.of(2, 3), List.of(1, 2));
+            List<Integer> ranks = switch (key) {
+                case "corpse_pull", "pounce", "crush" -> List.of(target.rank());
+                case "chain_sweep" -> List.of(1, 2);
+                case "canopy" -> t.alternation++ % 2 == 0 ? List.of(1, 3) : List.of(2, 4);
+                case "crescent", "judgment" -> CantoBoss.paired(party, pairs, t.alternation++);
+                case "shell_wave" -> CantoBoss.paired(party, adjacent, t.alternation++);
+                default -> List.of();
+            };
+            if (!ranks.isEmpty() || List.of("feed","feed_remnants","moon_mark","mute","anchor").contains(key)) {
+                List<String> locked = switch (key) {
+                    case "anchor" -> List.of(near.id(), far.id());
+                    case "moon_mark", "mute" -> List.of(target.id());
+                    case "feed", "feed_remnants" -> party.stream().filter(p -> p.condition(Status.BLIGHT) != null)
+                            .map(Fighter::id).toList();
+                    default -> List.of();
+                };
+                int threshold = key.equals("canopy") ? (actor.maxHp() + 9) / 10
+                        : key.equals("judgment") ? (actor.maxHp() * 8 + 99) / 100 : 0;
+                prepareBoss(actor, t, id, ranks, locked, threshold);
+                if (t.burned > 0) t.burned--;
+                return;
+            }
+
+            if (key.equals("howl") || key.equals("murmur") || key.equals("lost_howl")) {
+                boolean lost = key.equals("lost_howl") && effectiveLight(actor) <= 25;
+                if (lost) {
+                    bossCue(actor, id, "dark", List.of(), List.of(target.id()));
+                    t.vulnerability = 20;
+                }
+                var victims = key.equals("lost_howl") ? List.of(target) : party.reversed().stream().limit(2).toList();
+                bossAnnounce(actor, id, target.id());
+                for (var hero : victims) {
+                    actionEvent(actor, skills.get(id), hero, lost ? "miss" : "hit", 0);
+                    if (!lost) signal(CharacterCombat.Hook.TARGET_STRESS, actor.id(), hero.id(), key.equals("howl") ? 5 : 6);
+                }
+            } else if (List.of("gaze","trace","call_name").contains(key)) {
+                bossAnnounce(actor, id, target.id());
+                actionEvent(actor, skills.get(id), target, "hit", 0);
+                t.mark = new CantoBoss.Mark(id, target.id(), t.ordinary + (key.equals("trace") ? 3 : 1));
+            } else if (List.of("still","quiet_heart").contains(key)) {
+                bossAnnounce(actor, id, actor.id());
+                actionEvent(actor, skills.get(id), actor, "hit", 0);
+                t.vulnerability = key.equals("still") ? 20 : 30;
+                t.lastQuiet = t.ordinary;
+                if (key.equals("quiet_heart")) t.quiet = 0;
+            } else {
+                Skill skill = skills.get(id);
+                if (skill.target() == Target.SELF) target = actor;
+                if (!targets(snapshot(), actor, skill).isEmpty()) {
+                    bossAnnounce(actor, id, target.id());
+                    bossStrike(actor, skill, List.of(target));
+                } else emit("turn_skipped", "actor_id", actor.id());
+            }
+            if (key.equals("murmur")) t.lastQuiet = t.ordinary;
+            t.ordinary++;
+            if (t.shutter > 0) t.shutter--;
+            if (t.burned > 0) t.burned--;
+            if (kind == CantoBoss.Kind.MATRIARCH) {
+                t.tide = Math.min(3, t.tide + (phase == 1 ? 2 : 1));
+                if (t.tide == 3) {
+                    String tide = kind.skill(List.of("high_tide","spring_tide","double_tide").get(phase));
+                    List<Integer> slots = switch (phase) {
+                        case 0 -> List.of(4);
+                        case 1 -> CantoBoss.paired(party, adjacent, 0);
+                        default -> List.of(1, 2);
+                    };
+                    prepareBoss(actor, t, tide, slots, List.of(), 0);
+                }
+            }
+        }
+
+        private void resolveBoss(Fighter actor, CantoBoss.Kind kind, int phase, CantoBoss.Turn t,
+                                 CantoBoss.Pending pending, List<Fighter> party) {
+            String id = pending.skill();
+            String key = id.substring(kind.skill("").length());
+            List<Fighter> targets = bossTargets(pending, party);
+            Skill skill = skills.get(id);
+            if (List.of("feed","feed_remnants").contains(key)) {
+                if (t.burned > 0 || party.stream().noneMatch(h -> h.condition(Status.BLIGHT) != null)) {
+                    bossCue(actor, id, "cleanse", List.of(), pending.targets());
+                } else {
+                    bossAnnounce(actor, id, actor.id());
+                    bossStrike(actor, skill, List.of(actor));
+                }
+            } else if (key.equals("anchor")) {
+                if (targets.size() == 2 && pending.targets().stream().map(unit -> fighters.get(unit).rank()).toList()
+                        .equals(pending.originalRanks())) {
+                    bossAnnounce(actor, id, targets.getFirst().id());
+                    for (var hero : targets) actionEvent(actor, skill, hero, "hit", 0);
+                    var team = new ArrayList<>(party);
+                    Collections.swap(team, team.indexOf(targets.getFirst()), team.indexOf(targets.getLast()));
+                    arrange(team);
+                } else bossCue(actor, id, "cut", List.of(), pending.targets());
+            } else if (key.equals("mute")) {
+                if (!targets.isEmpty() && stressOf(targets.getFirst()) >= 75) {
+                    var hero = targets.getFirst();
+                    bossAnnounce(actor, id, hero.id());
+                    actionEvent(actor, skill, hero, "hit", 0);
+                    applyEffect(hero, actor.id(), new Effect(Status.STUN, 100, 1, 0));
+                } else bossCue(actor, id, "calm", List.of(), pending.targets());
+            } else if (key.equals("moon_mark") && effectiveLight(actor) <= 25) {
+                bossCue(actor, id, "dark", List.of(), pending.targets());
+            } else {
+                if (key.equals("crescent") && effectiveLight(actor) <= 25)
+                    bossCue(actor, id, "dark", pending.ranks(), targets.stream().map(Fighter::id).toList());
+                if (!targets.isEmpty()) {
+                    bossAnnounce(actor, id, targets.getFirst().id());
+                    bossStrike(actor, skill, targets);
+                } else bossCue(actor, id, "empty", pending.ranks(), List.of());
+                if (key.equals("high_tide")) {
+                    for (var hero : party) signal(CharacterCombat.Hook.TARGET_STRESS, actor.id(), hero.id(), 3);
+                }
+                if (key.equals("double_tide")) {
+                    prepareBoss(actor, t, kind.skill("double_tide_back"), List.of(3, 4), List.of(), 0);
+                } else if (t.tide > 0 && List.of("high_tide","spring_tide","double_tide_back").contains(key)) {
+                    t.tide = 0;
+                    t.recovering = key.equals("double_tide_back");
+                }
+            }
+            if (key.equals("judgment")) t.recovering = true;
+            if (kind != CantoBoss.Kind.MATRIARCH && !key.equals("anchor")) t.ordinary++;
+            if (t.shutter > 0 && !key.equals("moon_mark")) t.shutter--;
+            else if (t.shutter > 0) t.shutter--;
+        }
+
+        private void bossStrike(Fighter actor, Skill skill, List<Fighter> victims) {
+            if (skill.target() != Target.OPPONENT) {
+                attack(actor, skill, victims.getFirst());
+                return;
+            }
+            State initial = snapshot();
+            var mapped = new LinkedHashMap<String, Fighter>();
+            for (var victim : victims) {
+                var receiver = defended(initial, actor, skill, victim);
+                mapped.putIfAbsent(receiver.id(), victim);
+            }
+            var order = new ArrayList<>(mapped.entrySet());
+            if (skill.displacement() == Displacement.PUSH) Collections.reverse(order);
+            for (var result : order) {
+                Fighter target = fighters.get(result.getKey());
+                if (target.dead()) continue;
+                int hit = hit(initial, actor, target, skill);
+                if (CantoBoss.kind(actor.id()) == CantoBoss.Kind.MOON && effectiveLight(actor) != start.light()) {
+                    hit = clamp(hit - (start.light() > 75 ? 20 : 10), 5, 95);
+                }
+                if (hit < 100 && die(100) > hit) actionEvent(actor, skill, target, "miss", 0);
+                else land(initial, actor, skill, result.getValue(), target);
+            }
+        }
+
+        private void bossAnnounce(Fighter actor, String skill, String target) {
+            boolean shown = java.util.stream.Stream.concat(intents.stream(), nextIntents.stream()).anyMatch(intent ->
+                    intent.enemyId().equals(actor.id()) && intent.action().skillId().equals(skill));
+            if (!shown) emit("intent_changed", "enemy_id", actor.id(), "skill_id", skill, "target_id", target);
+        }
+
+        private void bossMarkAfterTurn(Fighter actor, CantoBoss.Turn state, String unit) {
+            if (state.mark == null || actor.dead() || !state.mark.target().equals(unit) || state.mark.skill().endsWith("_trace")) return;
+            var mark = state.mark;
+            state.mark = null;
+            if (fighters.get(unit).dead()) return;
+            Fighter target = fighters.get(unit);
+            if (mark.skill().endsWith("_gaze")) {
+                bossCue(actor, mark.skill(), state.tide >= 2 ? "stun" : "low-water", List.of(), List.of(unit));
+                if (state.tide >= 2) applyEffect(target, actor.id(), new Effect(Status.STUN, 100, 1, 0));
+            } else if (target.condition(Status.BLIGHT) != null) {
+                signal(CharacterCombat.Hook.TARGET_STRESS, actor.id(), unit, 5);
+            }
+        }
+
+        private void bossHit(Fighter boss, CantoBoss.Turn state, int damage) {
+            if (state.pending == null || state.pending.threshold() == 0) return;
+            state.pending = state.pending.hit(damage);
+            if (state.pending.damage() < state.pending.threshold()) return;
+            var pending = state.pending;
+            state.pending = null;
+            bossCue(boss, pending.skill(), "interrupt", pending.ranks(), pending.targets());
+            if (pending.skill().endsWith("_canopy")) {
+                bossReward(boss, state, CantoBoss.Kind.ROOT.skill("exposed"), 25);
+                // The scripted next slot is already the recovery turn.
+            } else state.recovering = true;
+        }
+
+        private void bossReward(Fighter boss, CantoBoss.Turn t, String id, int bonus) {
+            t.vulnerability = bonus;
+            bossAnnounce(boss, id, boss.id());
+            actionEvent(boss, skills.get(id), boss, "hit", 0);
+        }
+
+        private void useBossInteraction(Fighter actor, String action) {
+            Fighter boss = snapshot().living(Side.ENEMY).stream().filter(unit -> action.equals(bossInteraction(snapshot(), actor, unit)))
+                    .findFirst().orElseThrow();
+            var t = bossTurns.computeIfAbsent(boss.id(), ignored -> new CantoBoss.Turn(null));
+            actionEvent(actor, skills.get(action), actor, "hit", 0);
+            t.interactionRound = round;
+            if (action.equals(CantoBoss.SHUTTER)) {
+                t.shutter = 2;
+                bossCue(boss, action, "closed", List.of(), List.of());
+            } else if (action.equals(CantoBoss.SLUICE)) {
+                t.tide = 0;
+                bossCue(boss, action, "drain", List.of(), List.of());
+                if (t.pending != null) {
+                    var pending = t.pending;
+                    bossCue(boss, pending.skill(), "drain", pending.ranks(), pending.targets());
+                    t.pending = null;
+                    if (phaseOf(boss) == 2) bossReward(boss, t, CantoBoss.Kind.MATRIARCH.skill("exposed"), 25);
+                    t.recovering = true;
+                }
+            } else {
+                stock.compute(CantoBoss.OIL, (id, count) -> count - 1);
+                t.burned = 2;
+                bossCue(boss, action, "burn", List.of(), List.of());
+                if (t.pending != null && t.pending.skill().endsWith("_feed")) {
+                    bossCue(boss, t.pending.skill(), "cleanse", t.pending.ranks(), t.pending.targets());
+                    t.pending = null;
+                    t.recovering = true;
+                }
+            }
+        }
+
 
         private UseSkill enemyAction(Fighter enemy) {
             State state = snapshot();
@@ -888,9 +1321,16 @@ public final class RankedBattle {
         }
 
         private Unit spawnFor(String skillId) {
-            int used = snapshot().living(Side.ENEMY).stream().mapToInt(Fighter::size).sum();
+            var living = snapshot().living(Side.ENEMY);
+            int used = living.stream().mapToInt(Fighter::size).sum();
+            boolean root = skillId.equals(CantoBoss.Kind.ROOT.skill("sprout")) && living.stream().anyMatch(RankedBattle.this::modernBoss);
+            if (root && living.stream().anyMatch(unit -> unit.id().startsWith("foe_canto1:dust_root"))) return null;
             return enemies.spawns().getOrDefault(skillId, List.of()).stream()
-                    .filter(unit -> !fighters.containsKey(unit.id()) && used + unit.size() <= 4).findFirst().orElse(null);
+                    .filter(unit -> {
+                        Fighter previous = fighters.get(unit.id());
+                        return used + unit.size() <= 4 && (previous == null || previous.dead()
+                                && !order.contains(unit.id()) && !nextOrder.contains(unit.id()));
+                    }).findFirst().orElse(null);
         }
 
         private boolean withinCruelty(State state, Fighter enemy, UseSkill choice) {
@@ -909,7 +1349,7 @@ public final class RankedBattle {
             return new State(rulesHash, start.seed(), sequence, start.encounterId(), start.light(),
                     start.retreatLightAdjustment(), start.sealed(),
                     start.opening(), planned, plannedOrder, 0, List.copyOf(fighters.values()), List.of(), committed, stock,
-                    outcome, 0, List.of(), List.of());
+                    outcome, 0, List.of(), List.of(), bossSnapshot());
         }
 
         private int openingPriority(Fighter fighter, int planned) {
@@ -925,7 +1365,7 @@ public final class RankedBattle {
                 if (effect != null && !actor.dead()) {
                     emit("status_tick", "unit_id", id, "status_id", wire(status));
                     applyHealth(actor, -effect.power());
-                    deathCheck(id, actor.lastBreath());
+                    if (!modernBoss(actor) || phaseOf(actor) == 2) deathCheck(id, actor.lastBreath());
                 }
             }
         }
@@ -940,11 +1380,21 @@ public final class RankedBattle {
                         old.power(), old.stacks()));
             }
             aging = List.of();
+            if (actor.side() == Side.PARTY) {
+                for (var entry : bossTurns.entrySet()) {
+                    var state = entry.getValue();
+                    if (state.pending != null) state.pending = state.pending.afterTurn(actor.id());
+                    bossMarkAfterTurn(fighters.get(entry.getKey()), state, actor.id());
+                }
+            }
         }
 
         private void execute(Fighter actor, Action action) {
             switch (action) {
-                case UseSkill use -> attack(actor, skills.get(use.skillId()), fighters.get(use.targetId()));
+                case UseSkill use -> {
+                    if (bossInteractionValid(snapshot(), actor, use)) useBossInteraction(actor, use.skillId());
+                    else attack(actor, skills.get(use.skillId()), fighters.get(use.targetId()));
+                }
                 case Move move -> {
                     Fighter ally = fighters.get(move.targetId());
                     rearrange(actor, ally.rank() < actor.rank() ? -1 : 1);
@@ -988,10 +1438,25 @@ public final class RankedBattle {
         }
 
         private void land(State before, Fighter actor, Skill skill, Fighter chosen, Fighter target) {
+            int crit = critChance(before, actor, target, skill);
+            if (modernBoss(actor) && CantoBoss.kind(actor.id()) == CantoBoss.Kind.MOON
+                    && effectiveLight(actor) != start.light()) crit = Math.max(0, crit - (start.light() > 75 ? 10 : 5));
             boolean critical = skill.kind() != Kind.EFFECT && characters.rules(skill.id()).healPercent() == 0
-                    && die(100) <= critChance(before, actor, target, skill);
+                    && (!modernBoss(actor) || enemies.rules(skill.id()).healPerBlighted() == 0)
+                    && die(100) <= crit;
             int delta = damageOrHealing(actor, target, skill, critical);
-            int next = clamp(target.hp() + delta, 0, target.maxHp());
+            var targetBoss = modernBoss(target) ? bossTurns.computeIfAbsent(target.id(), ignored -> new CantoBoss.Turn(null)) : null;
+            var actorBoss = bossTurns.get(actor.id());
+            if (delta < 0 && targetBoss != null && targetBoss.vulnerability > 0) {
+                delta = delta * (100 + targetBoss.vulnerability) / 100;
+                targetBoss.vulnerability = 0;
+            }
+            if (delta < 0 && actorBoss != null && actorBoss.mark != null
+                    && actorBoss.mark.skill().endsWith("_trace") && target.id().equals(actorBoss.mark.target())) {
+                delta = delta * 120 / 100;
+                actorBoss.mark = null;
+            }
+            int next = healthAfter(target, delta);
             actionEvent(actor, skill, target, critical ? "critical" : "hit", next - target.hp());
             if (critical && delta < 0) {
                 stress(ExpeditionStress.Source.event(ExpeditionStress.Cause.CRITICAL, actor.id(), target.id()));
@@ -999,6 +1464,7 @@ public final class RankedBattle {
                 stress(ExpeditionStress.Source.event(ExpeditionStress.Cause.CRITICAL, actor.id(), ""));
             }
             applyHealth(target, delta);
+            if (targetBoss != null && next < target.hp()) bossHit(fighters.get(target.id()), targetBoss, target.hp() - next);
             for (Effect effect : skill.effects()) {
                 int resistance = target.stats().resistance().getOrDefault(effect.status(), 0);
                 if (die(100) <= CombatMath.effectChance(effect.chance(), resistance)) {
@@ -1010,7 +1476,7 @@ public final class RankedBattle {
                         && characters.perks(target.id()).oathWardId().equals(chosen.id())) {
                     signal(CharacterCombat.Hook.OATH_WARD_PROTECTED, target.id(), chosen.id(), -15);
                 }
-                deathCheck(target.id(), target.lastBreath());
+                if (!modernBoss(target) || phaseOf(target) == 2) deathCheck(target.id(), target.lastBreath());
             }
             applyCharacterSkill(actor, target, skill, true);
             Fighter moved = fighters.get(target.id());
@@ -1018,7 +1484,8 @@ public final class RankedBattle {
                 Fighter self = fighters.get(actor.id());
                 if (!self.dead()) rearrange(self, -1);
             } else if (!moved.dead() && enemies.rules(skill.id()).toFront()) arrange(front(moved));
-            else if (!moved.dead()) displace(moved, skill.displacement());
+            else if (!moved.dead() && (!skill.id().endsWith("_deep_root") || target.condition(Status.BLIGHT) != null))
+                displace(moved, skill.displacement());
         }
 
         private List<Fighter> front(Fighter target) {
@@ -1049,6 +1516,8 @@ public final class RankedBattle {
             var unit = new Unit(boss.id(), boss.size(), stats, boss.unit().weaponMin(), boss.unit().weaponMax(),
                     rules.skillsAt(next), boss.unit().hp(), boss.unit().conditions());
             fighters.put(boss.id(), new Fighter(unit, boss.side(), boss.rank(), boss.hp(), boss.conditions()));
+            var state = bossTurns.get(boss.id());
+            if (state != null) state.changePhase();
             boolean fled = false;
             for (String id : phase.flee()) {
                 Fighter ally = fighters.get(id);
@@ -1090,6 +1559,11 @@ public final class RankedBattle {
             if (skill.kind() == Kind.HEAL) {
                 int percent = characters.rules(skill.id()).healPercent();
                 if (percent > 0) return Math.max(1, target.maxHp() * percent / 100);
+                if (modernBoss(actor) && enemies.rules(skill.id()).healPerBlighted() > 0) {
+                    int perHero = enemies.rules(skill.id()).healPerBlighted();
+                    return perHero * (int) Math.min(3, snapshot().living(Side.PARTY).stream()
+                            .filter(hero -> hero.condition(Status.BLIGHT) != null).count());
+                }
                 long healing = CombatMath.healing(roll(skill.rollMin(), skill.rollMax()), actor.stats().wisdom())
                         + (long) enemies.rules(skill.id()).healPerBlighted() * snapshot().living(Side.PARTY).stream()
                         .filter(hero -> hero.condition(Status.BLIGHT) != null).count();
@@ -1098,7 +1572,8 @@ public final class RankedBattle {
             }
             long base = switch (skill.kind()) {
                 case STRENGTH -> CombatMath.physical(roll(actor.unit().weaponMin(), actor.unit().weaponMax()),
-                        skill.percent(), actor.stats().strength());
+                        skill.id().endsWith("_beast_crescent") && effectiveLight(actor) <= 25 ? 70 : skill.percent(),
+                        actor.stats().strength());
                 case DEXTERITY -> CombatMath.physical(roll(actor.unit().weaponMin(), actor.unit().weaponMax()),
                         skill.percent(), actor.stats().dexterity());
                 case MAGIC -> CombatMath.magic(roll(skill.rollMin(), skill.rollMax()), actor.stats().intelligence());
@@ -1116,12 +1591,27 @@ public final class RankedBattle {
                     "result", result, "hp_delta", delta);
         }
 
-        private void applyHealth(Fighter fighter, int delta) {
+        private int healthAfter(Fighter fighter, int delta) {
             int hp = clamp(fighter.hp() + delta, 0, fighter.maxHp());
+            if (delta < 0 && modernBoss(fighter) && phaseOf(fighter) < 2) {
+                hp = Math.max(hp, Math.min(fighter.hp(), phaseThreshold(fighter)));
+            }
+            return hp;
+        }
+
+        private void applyHealth(Fighter fighter, int delta) {
+            int hp = healthAfter(fighter, delta);
             if (hp != fighter.hp()) {
                 fighters.put(fighter.id(), fighter.health(hp));
                 emit("hp_changed", "unit_id", fighter.id(), "hp", hp);
                 if (fighter.lastBreath()) emit("last_breath_ended", "unit_id", fighter.id());
+                if (delta < 0 && modernBoss(fighter) && phaseOf(fighter) < 2 && hp <= phaseThreshold(fighter)) {
+                    var turn = bossTurns.get(fighter.id());
+                    if (turn != null && turn.pending != null) {
+                        bossCue(fighter, turn.pending.skill(), "phase_cancel", turn.pending.ranks(), turn.pending.targets());
+                        turn.pending = null;
+                    }
+                }
             }
         }
 
@@ -1216,6 +1706,13 @@ public final class RankedBattle {
                 if (unit.rank() != next) {
                     emit("rank_changed", "unit_id", unit.id(), "from_rank", unit.rank(), "to_rank", next);
                     fighters.put(unit.id(), unit.at(next));
+                    for (var boss : bossTurns.entrySet()) {
+                        var pending = boss.getValue().pending;
+                        if (pending != null && pending.skill().endsWith("_anchor") && pending.targets().contains(unit.id())) {
+                            bossCue(fighters.get(boss.getKey()), pending.skill(), "cut", pending.ranks(), pending.targets());
+                            boss.getValue().pending = null;
+                        }
+                    }
                 }
                 next += unit.size();
             }

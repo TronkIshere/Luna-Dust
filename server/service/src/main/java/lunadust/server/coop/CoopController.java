@@ -136,6 +136,7 @@ final class CoopController {
             if (field.getKey().equals("slot") && type.equals("discard")) {
                 if (number(field.getValue(), 0) > Integer.MAX_VALUE) throw bad();
             }
+            else if (field.getKey().equals("ossuary_shift") && type.equals("move")) number(field.getValue(), 0);
             else if (!field.getKey().equals("type") && (required.contains(field.getKey())
                     || field.getKey().equals("initiative") && type.equals("approach")
                     || field.getKey().equals("supply_id") && type.equals("interact")

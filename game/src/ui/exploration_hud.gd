@@ -2,10 +2,12 @@ class_name ExplorationHud
 extends Control
 
 signal stress_subject_changed
+signal overlay_changed
 ## Draws the expedition projection and emits intent. This HUD never changes authoritative state.
 
 signal action_requested(action: Dictionary)
 
+const DETAIL_TABS := ["company", "pack", "expedition"]
 const PROJECTION := preload("res://src/exploration/exploration_projection.gd")
 const MAP_VIEW := preload("res://src/ui/exploration_minimap.gd")
 const ACTION_LABELS := {
@@ -87,6 +89,14 @@ var _fallen_gear: Array = []
 var _peer_corpse: Array = []
 var _loot_menu := MenuButton.new()
 var _feature := ""
+var _station: Dictionary = {}
+var _station_room := ""
+var _station_deadline := 0
+var _station_window := 0
+var _station_near := false
+var _station_second := -1
+var _ossuary_seals := -1
+var _tidewarden_anchors := -1
 var _selected_slot := -1
 var _selected_equipment_slot := ""
 var _equipment_slots: Dictionary[String, Button] = {}
@@ -96,11 +106,21 @@ var _history: Array = []  # recent events, formatted when shown so they follow t
 var _last_view: Dictionary = {}
 var _buttons: Dictionary[String, Button] = {}
 var _item_catalog: Dictionary = {}
+var _compact := false
+var _overlay := ""
+var _chart_mode := "sketch"
+var _detail_tab := "company"
+var _chart_rooms := {}
+var _chart_passages := {}
+var _chart_last_mark := ""
+var _chart_room := ""
+var _chart_previous := ""
 
 
 func _ready() -> void:
 	GameSettings.bus.changed.connect(_on_setting)
 	(%Prompt as Label).visible = GameSettings.value("hints")
+	set_process(false)
 	_members.item_selected.connect(stress_subject_changed.emit.unbind(1))
 	_rarity.name = "Rarity"
 	_rarity.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -117,6 +137,15 @@ func _ready() -> void:
 				_item_catalog[legacy] = item
 				_item_catalog["core:" + legacy] = item
 	(%CloseInspect as Button).pressed.connect(close_item_inspect)
+	(%ChartRecord as Button).pressed.connect(record_chart_room)
+	(%ChartClose as Button).pressed.connect(_set_overlay.bind(""))
+	(%OpenChart as Button).pressed.connect(_set_overlay.bind("chart"))
+	(%DetailsClose as Button).pressed.connect(_set_overlay.bind(""))
+	var tabs: TabBar = %DetailTabs
+	for tab: String in DETAIL_TABS:
+		tabs.add_tab("ui.explore.tab_" + tab)
+	tabs.tab_changed.connect(_set_detail_tab)
+	_set_detail_tab(0)
 	_equipment_member.item_selected.connect(_select_equipment_member)
 	for key: String in EQUIPMENT_SLOTS:
 		var slot := Button.new()
@@ -148,9 +177,9 @@ func _ready() -> void:
 	(%Actions as GridContainer).add_child(_loot_menu)
 
 
-func _on_setting(key: String, value: Variant) -> void:
+func _on_setting(key: String, _value: Variant) -> void:
 	if key == "hints":
-		(%Prompt as Label).visible = value
+		_update_walk_hud()
 
 
 ## Formatted text follows a language switch (#287): the last view is presented again.
@@ -162,8 +191,10 @@ func _notification(what: int) -> void:
 func present(view: Dictionary) -> Error:
 	if view.get("type") != "exploration" or not view.get("room_id") is String:
 		return ERR_INVALID_DATA
+	var fresh := not is_same(view, _last_view)
 	_last_view = view
 	if not view.has("expedition"):
+		_compact = false
 		(%Room as Label).text = _display(view["room_id"])
 		(%Legacy as PanelContainer).show()
 		(%Expedition as Control).hide()
@@ -177,6 +208,13 @@ func present(view: Dictionary) -> Error:
 	if not PROJECTION.valid(view):
 		return ERR_INVALID_DATA
 	var data: Dictionary = view["expedition"]
+	_compact = data.has("chart_mode") or str(data["room_template"]).begins_with(ExplorationRoom.OSSUARY_PREFIX)
+	_chart_mode = data.get("chart_mode", "sketch")
+	if _chart_mode == "none" and _overlay == "chart":
+		_overlay = ""
+	if _compact and _chart_room != view["room_id"]:
+		_chart_previous = _chart_room
+		_chart_room = view["room_id"]
 	var previous_member := _selected_value(_members)
 	var previous_option := _selected_value(_options)
 	var same_pack: bool = _pack == data["pack"]
@@ -195,21 +233,294 @@ func present(view: Dictionary) -> Error:
 	var chamber := %Chamber as Label
 	chamber.text = _display(data["room_template"])
 	chamber.tooltip_text = chamber.text
-	(%Light as Label).text = tr("ui.explore.light") % [_display(data["light_band"]), int(view["light"])]
+	(%Light as Label).text = tr("ui.explore.light") % [int(view["light"]), _display(data["light_band"])]
+	var station: Dictionary = data.get("ossuary_station", {})
+	if fresh or station != _station or _station_room != data["room_template"]:
+		var ticks := Time.get_ticks_msec()
+		_station_deadline = ticks + int(station.get("remaining_ms", 0))
+		_station_window = ticks + int(station.get("window_ms", 0))
+	_station = station
+	_station_room = data["room_template"]
+	_ossuary_seals = int(data.get("ossuary_seals", -1))
+	_tidewarden_anchors = int(data.get("tidewarden_anchors", -1))
+	set_process(not _station.is_empty() and _station["started"])
 	var hunger: Dictionary = data["hunger"]
 	var meals := int(hunger["rooms_until_meal"])
 	var required := int(hunger["rations_required"])
-	(%Meal as Label).text = (tr("ui.explore.meal_one") if meals == 1 else tr("ui.explore.meal_many")) % meals + "  ·  " \
+	(%Meal as Label).text = (tr("ui.explore.meal_one") if meals == 1 else tr("ui.explore.meal_many")) % meals + "\n" \
 		+ (tr("ui.explore.rations_one") if required == 1 else tr("ui.explore.rations_many")) % required
 	(%Prompt as Label).text = PROMPTS[_feature] if _fallen_gear.is_empty() else "ui.explore.prompt_fallen_gear"
-	_minimap.present(data["map"], view["room_id"])
+	(%Prompt as Label).visible = GameSettings.value("hints") or not _station.is_empty() or _ossuary_seals >= 0 or _tidewarden_anchors >= 0
+	_buttons["interact"].text = ACTION_LABELS["interact"]
+	_buttons["interact"].disabled = _input_locked
+	_buttons["extract"].text = ACTION_LABELS["extract"]
+	if _station_room in ["canto1:ossuary.c1", "canto1:ossuary.c2", "canto1:moonwatch.c1", "canto1:moonwatch.c2",
+			"canto1:riptide.c1", "canto1:riptide.c2", "canto1:warden_grotto.c1", "canto1:warden_grotto.c2"]:
+		_buttons["extract"].text = "ui.explore.ossuary_early"
+	elif _station_room in ["canto1:ossuary.x2", "canto1:moonwatch.r2", "canto1:riptide.r2", "canto1:warden_grotto.r2"]:
+		_buttons["extract"].text = "ui.explore.ossuary_surface"
+	if _ossuary_seals >= 0:
+		(%Prompt as Label).text = tr("ui.explore.ossuary_seals") % _ossuary_seals
+	elif _tidewarden_anchors >= 0:
+		(%Prompt as Label).text = tr("ui.explore.tidewarden_anchors") % _tidewarden_anchors
+	_update_station(true)
+	if not _compact:
+		_minimap.present(data["map"], view["room_id"])
 	_show_recent()
 	_show_party_status()
 	_show_equipment()
 	_show_pack()
 	_show_choices(previous_member, previous_option if same_feature else "")
 	_show_peer_corpse()
+	_update_walk_hud()
 	return OK
+
+
+func uses_compact_hud() -> bool:
+	return _compact
+
+
+func has_overlay() -> bool:
+	return _compact and not _overlay.is_empty()
+
+
+func details_open() -> bool:
+	return not _compact or _overlay == "details"
+
+
+func handle_walk_input(event: InputEvent) -> bool:
+	if not _compact or not is_visible_in_tree():
+		return false
+	if event.is_action_pressed("expedition_details"):
+		_set_overlay("" if _overlay == "details" else "details")
+	elif event.is_action_pressed("expedition_chart") and _chart_mode != "none":
+		_set_overlay("" if _overlay == "chart" else "chart")
+	elif event.is_action_pressed("expedition_record") and _overlay == "chart":
+		record_chart_room()
+	elif event.is_action_pressed("expedition_interact") and not has_overlay():
+		var action := _walk_action()
+		if not action.is_empty():
+			request_action(action)
+	elif event.is_action_pressed("ui_cancel") and has_overlay():
+		if _overlay != "details" or _detail_tab != "pack" or not close_item_inspect():
+			_set_overlay("")
+	else:
+		return false
+	return true
+
+
+func _set_overlay(overlay: String) -> void:
+	if overlay == "chart" and _chart_mode == "none":
+		return
+	_overlay = overlay
+	_update_walk_hud()
+	overlay_changed.emit()
+
+
+func _set_detail_tab(index: int) -> void:
+	_detail_tab = DETAIL_TABS[index]
+	_update_walk_hud()
+
+
+func _walk_action() -> String:
+	if "interact" in _actions:
+		return "interact"
+	if "extract" in _actions and _feature != "camp":
+		return "extract"
+	return ""
+
+
+func _update_walk_hud() -> void:
+	var details := details_open()
+	var chart := _compact and _overlay == "chart"
+	var company := details and (not _compact or _detail_tab == "company")
+	var pack := details and (not _compact or _detail_tab == "pack")
+	var expedition := details and (not _compact or _detail_tab == "expedition")
+	%DetailsBackdrop.visible = _compact and details
+	%DetailTabs.visible = _compact and details
+	%DetailsClose.visible = _compact and details
+	var heading: PanelContainer = $Expedition/Heading
+	heading.visible = company
+	%PartyStatus.visible = company
+	var supplies: PanelContainer = %Supplies
+	supplies.visible = expedition and (_compact or not _inspect.visible)
+	_equipment.visible = company and _equipment_member.item_count > 0
+	var sidebar: HBoxContainer = $Expedition/PackAndInspect
+	sidebar.visible = pack
+	if _compact and details:
+		heading.position = Vector2(34, 76)
+		heading.size = Vector2(252, 0)
+		_equipment.position = Vector2(302, 76)
+		_equipment.size = Vector2(280, 0)
+		supplies.position = Vector2(34, 76)
+		supplies.size = Vector2(548, 0)
+		sidebar.position = Vector2(34, 76)
+		sidebar.size = Vector2(548, 0)
+		sidebar.alignment = BoxContainer.ALIGNMENT_BEGIN
+	elif not _compact:
+		heading.position = Vector2.ZERO
+		heading.size = Vector2(205, 0)
+		_equipment.position = Vector2(0, 109)
+		_equipment.size = Vector2(198, 0)
+		supplies.position = Vector2(208, 0)
+		supplies.size = Vector2(222, 0)
+		sidebar.position = Vector2(205, 0)
+		sidebar.size = Vector2(411, 0)
+		sidebar.alignment = BoxContainer.ALIGNMENT_END
+	_minimap.visible = not _compact
+	%OpenChart.visible = _compact and _chart_mode != "none"
+	$Expedition/PackAndInspect/Sidebar/Details/MapLabel.visible = not _compact
+	%WalkKeys.visible = _compact and not details
+	(%Recent as Label).visible = expedition
+	$Expedition/Footer/Rows/Controls.visible = expedition
+	(%Actions as GridContainer).columns = 3 if _compact and details else 4
+	var meaningful := not _station.is_empty() or _ossuary_seals >= 0 or _tidewarden_anchors >= 0 or _feature != "none" or not _fallen_gear.is_empty()
+	%Prompt.visible = (bool(GameSettings.value("hints")) and (expedition or meaningful)) or not _station.is_empty() \
+		or _ossuary_seals >= 0 or _tidewarden_anchors >= 0
+	var footer: PanelContainer = $Expedition/Footer
+	var action_y := 76.0 + supplies.get_combined_minimum_size().y + 12.0
+	footer.position = Vector2(34, action_y) if _compact and details else Vector2(0, 294 if _compact else 257)
+	footer.visible = not chart and (expedition or not details)
+	footer.size = Vector2(548 if _compact and details else 616, 0)
+	# The panel's minimum height settles after its controls have changed visibility.
+	footer.set_deferred("size", Vector2(548 if _compact and details else 616, 0))
+	$Expedition/Chart.visible = chart
+	if chart:
+		_update_chart()
+	else:
+		_update_walk_keys()
+
+
+func _update_walk_keys() -> void:
+	if not _compact:
+		return
+	var action := _walk_action()
+	var key_text := tr("ui.explore.walk_no_chart" if _chart_mode == "none" else "ui.explore.walk_keys")
+	if not action.is_empty() and not _buttons[action].disabled:
+		key_text += "     " + tr("ui.explore.walk_interact") % tr(_buttons[action].text)
+	(%WalkKeys as Label).text = key_text
+
+
+func _can_record_chart() -> bool:
+	if _chart_mode != "sketch" or _chart_room.is_empty():
+		return false
+	return not _chart_rooms.has(_chart_room) or (_chart_rooms.has(_chart_previous)
+			and not _chart_passages.has(_passage_key()))
+
+
+func record_chart_room() -> void:
+	if _overlay != "chart" or _input_locked or not _can_record_chart():
+		return
+	var data: Dictionary = _last_view["expedition"]
+	for room: Dictionary in data["map"]:
+		if room["room_id"] != _chart_room or not room["visited"]:
+			continue
+		_chart_rooms[_chart_room] = _chart_mark(room, data["room_template"])
+		_chart_last_mark = _chart_room
+		if _chart_rooms.has(_chart_previous):
+			_chart_passages[_passage_key()] = [_chart_previous, _chart_room]
+		_update_chart()
+		return
+
+
+func _passage_key() -> String:
+	var endpoints := [_chart_previous, _chart_room]
+	endpoints.sort()
+	return "/".join(endpoints)
+
+
+func _chart_mark(room: Dictionary, template: String) -> Dictionary:
+	var id: String = room["room_id"]
+	return {"template": template, "point": Vector2(float(room["x"]), float(room["y"])),
+		"label": "H1+" if id == "h1_flood" else id.trim_prefix("room-").to_upper()}
+
+
+func _update_chart() -> void:
+	var data: Dictionary = _last_view.get("expedition", {})
+	var provided := _chart_mode == "provided"
+	var chart: Dictionary = _chart_rooms
+	if provided:
+		chart = {}
+		for cell: Dictionary in data["map"]:
+			chart[cell["room_id"]] = _chart_mark(cell, cell.get("template", cell["room_id"]))
+	%ChartPaper.present(chart, data["chart_links"] if provided else _chart_passages.values(),
+			_chart_room if provided else _chart_last_mark)
+	%ChartRecord.visible = not provided
+	%ChartRecord.disabled = _input_locked or not _can_record_chart()
+	%ChartHint.text = "ui.explore.chart_provided" if provided else ("ui.explore.chart_blank" if chart.is_empty() else "ui.explore.chart_hint")
+
+
+func set_station_proximity(near: bool) -> void:
+	_station_near = near
+	_update_station(true)
+
+
+func _process(_delta: float) -> void:
+	_update_station(false)
+
+
+func _update_station(force: bool) -> void:
+	if _station.is_empty():
+		return
+	var started: bool = _station["started"]
+	if _station.has("input"):
+		_update_live_station(force, started)
+		return
+	var seconds := maxi(0, ceili((_station_deadline - Time.get_ticks_msec()) / 1000.0)) if started else 0
+	if not force and seconds == _station_second:
+		return
+	_station_second = seconds
+	var label := tr("%s.step_%d" % [_station_room, int(_station["step"])])
+	var prompt := %Prompt as Label
+	if seconds > 0:
+		prompt.text = tr("ui.explore.ossuary_timer") % [label, floori(seconds / 60.0), seconds % 60]
+	elif not _station_near:
+		prompt.text = tr("ui.explore.ossuary_walk") % label
+	else:
+		prompt.text = tr("ui.explore.ossuary_ready") % label
+	_buttons["interact"].text = "ui.explore.ossuary_finish" if started else "ui.explore.ossuary_start"
+	_buttons["interact"].disabled = _input_locked or not _station_near or seconds > 0
+	_update_walk_keys()
+	if started and seconds == 0:
+		set_process(false)
+
+
+func _update_live_station(force: bool, started: bool) -> void:
+	var ticks := Time.get_ticks_msec()
+	var until_open := ceili((_station_deadline - ticks) / 1000.0)
+	var until_close := ceili((_station_window - ticks) / 1000.0)
+	var phase := until_open if until_open > 0 else -maxi(0, until_close)
+	if not force and phase == _station_second:
+		return
+	_station_second = phase
+	var label := tr("%s.step_%d" % [_station_room, int(_station["step"])])
+	var button := _buttons["interact"]
+	var ready := started and until_open <= 0
+	var prompt := label
+	var mechanism: String = _station.get("mechanism", "water")
+	if started:
+		if until_open > 0:
+			prompt = tr("ui.explore.ossuary_wait_" + mechanism) % [label, until_open]
+		elif until_close > 0:
+			prompt = tr("ui.explore.ossuary_flow_open") % [label, int(_station["beats"]) + 1, int(_station["total"]), until_close]
+		else:
+			prompt = tr("ui.explore.ossuary_flow_missed") % label
+	elif not _station_near:
+		prompt = tr("ui.explore.ossuary_walk") % label
+	(%Prompt as Label).text = prompt
+	var hauling := _station_room in ["canto1:ossuary.x1", "canto1:ossuary.x2", "canto1:riptide.r1", "canto1:warden_grotto.r1"]
+	if ready and until_close <= 0:
+		button.text = "ui.explore.ossuary_flow_retry"
+	elif mechanism != "water":
+		var target := ExplorationRoom.station_target(_station)
+		var suffix := "_resonator" if target == "resonators" else ("_relay" if target == "relays" else "")
+		button.text = "ui.explore.ossuary_act_" + mechanism + suffix
+	elif hauling:
+		button.text = "ui.explore.ossuary_haul" if int(_station["beats"]) % 2 == 0 else "ui.explore.ossuary_tie"
+	else:
+		button.text = "ui.explore.ossuary_valve" if not started or int(_station["beats"]) % 2 == 1 else "ui.explore.ossuary_latch"
+	button.disabled = _input_locked or not _station_near or (started and not ready)
+	_update_walk_keys()
 
 
 func _show_party_status() -> void:
@@ -239,7 +550,7 @@ func _show_party_status() -> void:
 		values.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		values.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		values.mouse_filter = Control.MOUSE_FILTER_PASS
-		values.tooltip_text = name_text + " · " + tr("ui.explore.member_tip") % [hp, max_hp, stress]
+		values.tooltip_text = name_text + "\n" + tr("ui.explore.member_tip") % [hp, max_hp, stress]
 		values.accessibility_name = values.tooltip_text
 		card.add_child(values)
 		_party_status.add_child(card)
@@ -288,7 +599,7 @@ func _refresh_equipment_slots() -> void:
 		slot.text = label
 		slot.icon = _item_icon(id)
 		slot.disabled = _input_locked or not _item_catalog.has(id)
-		slot.tooltip_text = "%s · %s" % [label, _item_name(id) if not id.is_empty() else tr("ui.explore.empty_slot")]
+		slot.tooltip_text = "%s\n%s" % [label, _item_name(id) if not id.is_empty() else tr("ui.explore.empty_slot")]
 		slot.accessibility_name = slot.tooltip_text
 
 
@@ -312,7 +623,8 @@ func present_events(events: Array) -> Error:
 	for event: Variant in events:
 		if not event is Dictionary or not _valid_event(event):
 			return ERR_INVALID_DATA
-		added.append(event)
+		if _chart_mode != "none" or event["type"] != "room_entered":
+			added.append(event)
 	_history.append_array(added)
 	if _history.size() > 6:
 		_history = _history.slice(_history.size() - 6)
@@ -329,6 +641,16 @@ func recent_events() -> PackedStringArray:
 
 
 func reset_expedition() -> void:
+	_last_view = {}
+	_overlay = ""
+	_chart_mode = "sketch"
+	(%DetailTabs as TabBar).current_tab = 0
+	_chart_rooms.clear()
+	_chart_passages.clear()
+	_chart_last_mark = ""
+	_chart_previous = ""
+	_chart_room = ""
+	_compact = false
 	_actions.clear()
 	_party.clear()
 	_pack.clear()
@@ -336,6 +658,11 @@ func reset_expedition() -> void:
 	_peer_corpse.clear()
 	_loot_menu.hide()
 	_feature = ""
+	_station = {}
+	_station_room = ""
+	_ossuary_seals = -1
+	_tidewarden_anchors = -1
+	set_process(false)
 	_selected_slot = -1
 	_selected_equipment_slot = ""
 	_world_flags = []
@@ -355,6 +682,10 @@ func set_input_locked(locked: bool) -> void:
 		_refresh_equipment_slots()
 	for action: String in _buttons:
 		_buttons[action].disabled = locked or (action == "discard" and _selected_slot < 0)
+	_update_station(true)
+	_update_walk_keys()
+	if _overlay == "chart":
+		_update_chart()
 	for index in _slots.get_child_count():
 		var slot := _slots.get_child(index) as Button
 		slot.disabled = locked or index >= _pack.size()
@@ -373,7 +704,11 @@ func request_action(action: String, initiative := "") -> Error:
 		request["member_id"] = member
 	if action == "approach" and not initiative.is_empty():
 		request["initiative"] = initiative
-	if action == "interact" and _feature == "curio":
+	if action == "interact" and not _station.is_empty():
+		if _buttons["interact"].disabled:
+			return ERR_UNAVAILABLE
+		request["supply_id"] = _station.get("input", "ossuary_operation")
+	elif action == "interact" and _feature == "curio":
 		var supply := _selected_value(_options)
 		if not supply.is_empty():
 			request["supply_id"] = supply
@@ -416,7 +751,7 @@ func _show_pack() -> void:
 		var item: Dictionary = _pack[index]
 		var item_name := _item_name(item.get("template_id", item["id"]))
 		button.text = "" if button.icon != null else item_name.left(3)
-		button.tooltip_text = "%s  ·  %s" % [item_name, _display(item["kind"])]
+		button.tooltip_text = "%s\n%s" % [item_name, _display(item["kind"])]
 		button.add_theme_color_override("font_color", ITEM_COLORS[item["kind"]])
 	var selected := %Selected as Label
 	var selected_id := _equipment_item(_selected_equipment_slot)
@@ -430,7 +765,7 @@ func _show_pack() -> void:
 		selected.text = "   " + selected.text
 	_show_item_inspect(selected_id)
 	selected.visible = not _inspect.visible
-	(%Supplies as PanelContainer).visible = not _inspect.visible
+	(%Supplies as PanelContainer).visible = details_open() and (not _inspect.visible if not _compact else _detail_tab == "expedition")
 	(%PackSummary as Label).visible = _inspect.visible
 	_buttons["discard"].disabled = _input_locked or _selected_slot < 0
 
@@ -531,7 +866,7 @@ func _show_choices(member: String, option: String) -> void:
 	for action: String in _buttons:
 		# #257: the party approaches by walking into the foe in the room, so there is no Approach button.
 		_buttons[action].visible = action in _actions and action != "approach"
-	_members.visible = "interact" in _actions or "approach" in _actions or "avoid" in _actions or "camp" in _actions or "recover_gear" in _actions
+	_members.visible = _compact or "interact" in _actions or "approach" in _actions or "avoid" in _actions or "camp" in _actions or "recover_gear" in _actions
 	_members.clear()
 	for value: Dictionary in _party:
 		_add_choice(_members, _display(value["id"]), value["id"])

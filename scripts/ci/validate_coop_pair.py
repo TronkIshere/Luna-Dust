@@ -41,7 +41,7 @@ def reconcile(loop, traces):
 
 def canto_v4(loop, package, output, record):
     report = {}
-    for boss in ('root_mother', 'moonwatch_beast', 'tide_eye_matriarch', 'tidewarden'):
+    for boss in ('moonwatch_beast', 'tide_eye_matriarch', 'tidewarden'):
         folder = output / boss
         folder.mkdir()
         traces = play(loop, package, folder, record, mode='coop', scenario=f'canto1:{boss}')
@@ -57,6 +57,17 @@ def canto_v4(loop, package, output, record):
         report[boss] = traces
         print(f'PASS hosted V4 {boss}: both clients reached the objective and extracted')
     return report
+
+
+def ossuary(loop, package, output, record):
+    traces = play(loop, package, output, record, mode='coop', scenario='canto1:root_mother')
+    host, guest = traces['host'], traces['guest']
+    assert [row['step'] for row in host] == [row['step'] for row in guest] == ['embarked', 'shared-rope']
+    expedition = int(host[0]['expedition'])
+    assert all(int(row['expedition']) == expedition and row['room'] == 'a1' for row in host + guest)
+    assert loop.sql(f"SELECT pinned_inputs->>'layout_version' FROM coop_expeditions WHERE id = {expedition}") == '12'
+    print('PASS two exported clients shared all three rope pulses and entered operation two')
+    return traces
 
 
 def quest_board(loop, package, output, record):
@@ -91,7 +102,8 @@ def main():
     parser.add_argument('package', type=Path)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--record', action='store_true')
-    parser.add_argument('--canto-v4', action='store_true', help='Verify the four Canto I routes instead of the generic co-op fixture')
+    parser.add_argument('--canto-v4', action='store_true', help='Verify the remaining seeded Canto I routes instead of the generic co-op fixture')
+    parser.add_argument('--ossuary', action='store_true', help='Verify the shared Ossuary rope station with two exported clients')
     parser.add_argument('--quest-board', action='store_true', help='Verify party and solo embark from the live Quest Board')
     args = parser.parse_args()
     output = args.output.resolve()
@@ -120,6 +132,8 @@ def main():
         package = args.package.resolve()
         if args.quest_board:
             report = quest_board(loop, package, output, args.record)
+        elif args.ossuary:
+            report = ossuary(loop, package, output, args.record)
         elif args.canto_v4:
             report = canto_v4(loop, package, output, args.record)
         else:
