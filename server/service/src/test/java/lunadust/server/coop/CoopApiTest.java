@@ -199,6 +199,117 @@ class CoopApiTest {
     }
 
     @Test
+    void sharesAnOssuaryVeinAndBanksBothSharesExactlyOnce() {
+        var api = new ApiClient(port);
+        var host = present(api);
+        var guest = present(api);
+        var players = List.of(host, guest);
+        String lobby = lobby(api, host, guest);
+        for (var player : players) ok(call(api, player, "POST", lobby + "/ready", ROSTER, key()));
+        var embarked = ok(call(api, host, "POST", lobby + "/embark",
+                Map.of("scenario_id", "canto1:root_mother", "tier", "easy"), key()));
+        String run = read(embarked, "$.expedition_id");
+        String route = "/coop/v1/expeditions/" + run;
+        finishMiningRouteStation(api, host, route, Long.parseLong(run));
+        walk(api, host, route, "east");
+        finishMiningRouteStation(api, guest, route, Long.parseLong(run));
+        var state = ok(call(api, host, "GET", route, null, key()));
+        if ("encounter".equals(read(state, "$.view.expedition.feature"))) {
+            state = command(api, host, route, Map.of("type", "approach", "member_id", "knight_1", "initiative", "party"));
+            for (int turn = 0; turn < 70 && "combat".equals(read(state, "$.view.type")); turn++) {
+                String owner = read(state, "$.turn_owner");
+                state = battle(api, host.id().equals(owner) ? host : guest, route, false);
+            }
+            assertEquals("exploration", read(state, "$.view.type"), state.body());
+        }
+        walk(api, guest, route, "north");
+        var annex = ok(call(api, host, "GET", route, null, key()));
+        assertEquals("p1", read(annex, "$.view.room_id"));
+        String iron = "canto1:mineral_iron_ore";
+        var veinPath = "$.view.expedition.mineral_deposits[?(@.mineral == '" + iron + "')]";
+        List<String> depositIds = read(annex, veinPath + ".id");
+        List<Number> amounts = read(annex, veinPath + ".quantity");
+        assertEquals(1, depositIds.size());
+        int initial = amounts.getFirst().intValue();
+        for (var player : players) {
+            List<?> pack = read(ok(call(api, player, "GET", route, null, key())), "$.view.expedition.pack");
+            if (pack.size() == 16) command(api, player, route, Map.of("type", "discard", "slot", 15));
+        }
+        var ready = ok(call(api, host, "GET", route, null, key()));
+        Number mineRevision = read(ready, "$.revision");
+        var mine = Map.of("revision", mineRevision, "action", Map.of("type", "mine", "deposit_id", depositIds.getFirst()));
+        String hostKey = key();
+        String guestKey = key();
+        var hostMine = CompletableFuture.supplyAsync(() -> call(api, host, "POST", route + "/explore", mine, hostKey));
+        var guestMine = CompletableFuture.supplyAsync(() -> call(api, guest, "POST", route + "/explore", mine, guestKey));
+        var hostResult = hostMine.join();
+        var guestResult = guestMine.join();
+        boolean hostWon = hostResult.statusCode() == 200;
+        var accepted = ok(hostWon ? hostResult : guestResult);
+        assertEquals(409, (hostWon ? guestResult : hostResult).statusCode());
+        var retry = call(api, hostWon ? host : guest, "POST", route + "/explore", mine, hostWon ? hostKey : guestKey);
+        assertEquals(accepted.body(), ok(retry).body());
+        int[] shares = new int[players.size()];
+        for (int i = 0; i < players.size(); i++) {
+            var pack = ok(call(api, players.get(i), "GET", route, null, key()));
+            List<Number> quantities = read(pack, "$.view.expedition.pack[?(@.id == '" + iron + "')].quantity");
+            shares[i] = quantities.getFirst().intValue();
+        }
+        assertEquals(initial, shares[0] + shares[1]);
+        assertTrue(Math.abs(shares[0] - shares[1]) <= 1);
+
+        walk(api, host, route, "west");
+        finishMiningRouteStation(api, guest, route, Long.parseLong(run));
+        walk(api, guest, route, "east");
+        walk(api, host, route, "north");
+        for (int i = 0; i < players.size(); i++) {
+            var player = players.get(i);
+            var camp = ok(call(api, player, "GET", route, null, key()));
+            assertEquals("c1", read(camp, "$.view.room_id"));
+            Number exitRevision = read(camp, "$.revision");
+            var extract = Map.of("revision", exitRevision, "action", Map.of("type", "extract"));
+            String exitKey = key();
+            var result = ok(call(api, player, "POST", route + "/explore", extract, exitKey));
+            assertEquals(result.body(), ok(call(api, player, "POST", route + "/explore", extract, exitKey)).body());
+            assertEquals("partial_extraction", read(result, "$.view.settlement.ending"));
+            List<Number> banked = read(result, "$.view.settlement.returned_pack[?(@.id == '" + iron + "')].quantity");
+            assertEquals(List.of(shares[i]), banked);
+            var stored = jdbc.sql("""
+                    SELECT count(*) FROM settlements WHERE account_id = ? AND receipt->>'ending' = 'partial_extraction'
+                    """).param(Long.parseLong(player.id())).query(Long.class).single();
+            assertEquals(1L, stored);
+            var sanctuary = ok(call(api, player, "POST", "/expeditions/queries", Map.of(
+                    "type", "query_request", "request_id", "banked-minerals", "session_id", "sanctuary",
+                    "versions", Map.of("contract", "v2", "rules", "p3", "content", "p3"),
+                    "query", Map.of("type", "get_sanctuary")), key()));
+            List<Number> stash = read(sanctuary, "$.view.mineral_stash[?(@.id == '" + iron + "')].quantity");
+            assertEquals(List.of(shares[i]), stash);
+        }
+        System.out.printf("OSSUARY INTEGRATED MINING PASS %d iron ore split %d/%d and banked once per account%n",
+                initial, shares[0], shares[1]);
+    }
+
+    private void finishMiningRouteStation(ApiClient api, Player actor, String route, long expedition) {
+        var journal = new CoopDecisionStore(jdbc);
+        var now = jdbc.sql("SELECT clock_timestamp()").query(OffsetDateTime.class).single().toInstant();
+        for (int beat = 0; beat < 24; beat++) {
+            var current = ok(call(api, actor, "GET", route, null, key()));
+            Map<String, Object> room = read(current, "$.view.expedition");
+            if (!(room.get("ossuary_station") instanceof Map<?, ?> station)) return;
+            Number revision = read(current, "$.revision");
+            var at = now.minusSeconds(600).plusSeconds(20L * beat);
+            var action = Map.of("type", "interact", "member_id", "knight_1", "supply_id", station.get("input"));
+            // Fast-forward the authored station pauses using the ordinary co-op replay journal.
+            tx.executeWithoutResult(status -> {
+                assertEquals(revision.longValue(), journal.lockExpedition(expedition).orElseThrow());
+                journal.explore(expedition, revision.longValue(), Map.of("account", Long.parseLong(actor.id()),
+                        "at", at.toString(), "action", action), null);
+            });
+        }
+        throw new AssertionError("Ossuary station was still active after 24 beats.");
+    }
+
+    @Test
     void partyChecksTwoRostersThenBothClientsReconstructOneRunAndEachCompanySettlesOnce() {
         var api = new ApiClient(port);
         var host = present(api);

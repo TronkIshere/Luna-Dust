@@ -2,7 +2,7 @@
 
 > One execution-context document per GitHub issue. GitHub is the source of truth for status and dependencies; the context document holds the technical handoff. Rebuild with `python scripts/planning/issue_context.py index`. Workflow: [ISSUE_CONTEXT_WORKFLOW.md](../execution/ISSUE_CONTEXT_WORKFLOW.md). Session start: [CLAUDE_SESSION_STARTUP.md](../execution/CLAUDE_SESSION_STARTUP.md). Project facts: [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md).
 
-**191 context documents.** "GitHub" is the issue state when the index was built; "Handoff" is §M Status in the context document.
+**193 context documents.** "GitHub" is the issue state when the index was built; "Handoff" is §M Status in the context document.
 
 | # | Key | Title | Phase | Type | Context | GitHub | Handoff |
 |---|---|---|---|---|---|---|---|
@@ -196,4 +196,6 @@
 | [#397](https://github.com/TronkIshere/Luna-Dust/issues/397) | `P10-QB-04` | 10.4 — Hand off Quest Board contracts to expeditions | P10 | implementation | [ISSUE-0397.md](ISSUE-0397.md) | CLOSED | DONE |
 | [#402](https://github.com/TronkIshere/Luna-Dust/issues/402) | `P11-INTEGRATION` | Integrate the four P11 dungeons | P11 | implementation | [ISSUE-0402.md](ISSUE-0402.md) | OPEN | IN REVIEW |
 | [#403](https://github.com/TronkIshere/Luna-Dust/issues/403) | `P11-GATE` | Record human solo and co-op dungeon playtests | P11 | experiment | [ISSUE-0403.md](ISSUE-0403.md) | OPEN | BLOCKED |
+| [#405](https://github.com/TronkIshere/Luna-Dust/issues/405) | `P12-MIN-01` | Record the approved 20-mineral catalogue | P12 | content | [ISSUE-0405.md](ISSUE-0405.md) | OPEN | IN REVIEW |
 | [#406](https://github.com/TronkIshere/Luna-Dust/issues/406) | `P12-MIN-02` | Implement mining, co-op allocation and extraction | P12 | implementation | [ISSUE-0406.md](ISSUE-0406.md) | OPEN | IN REVIEW |
+| [#409](https://github.com/TronkIshere/Luna-Dust/issues/409) | `P12-FORGE-01` | Design Sanctuary forge recipes and item variants | P12 | content | [ISSUE-0409.md](ISSUE-0409.md) | OPEN | IN REVIEW |
