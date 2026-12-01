@@ -215,7 +215,7 @@ func present(view: Dictionary) -> Error:
 	if not PROJECTION.valid(view):
 		return ERR_INVALID_DATA
 	var data: Dictionary = view["expedition"]
-	_compact = data.has("chart_mode") or str(data["room_template"]).begins_with(ExplorationRoom.OSSUARY_PREFIX)
+	_compact = ExplorationRoom.uses_compact_hud(data)
 	_chart_mode = data.get("chart_mode", "sketch")
 	if _chart_mode == "none" and _overlay == "chart":
 		_overlay = ""

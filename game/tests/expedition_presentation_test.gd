@@ -72,7 +72,7 @@ func run() -> void:
 	check(room.present(hall) == OK and room.get_node("RuinsHallMap").visible
 		and room._can_walk(Vector2(24, 88)) and room._can_walk(Vector2(264, 88)),
 		"Expedition Hall uses the plate with both drawn exits reachable")
-	check(room.camera.position == Vector2(232, 88), "Both Hall exits are framed left of the inventory panel")
+	check(_exits_clear_of_pack(room, hall["exits"]), "Both Hall exits remain visible left of the inventory panel at close zoom")
 	hall["exits"] = ["north", "east"]
 	check(room.present(hall) == OK and not room.get_node("RuinsHallMap").visible and room.tiles.visible,
 		"Expedition Hall with a north exit keeps its matching modular layout")
@@ -345,6 +345,14 @@ func _reversed_exits(exits: Array) -> Array:
 	reversed.reverse()
 	return reversed
 
+func _exits_clear_of_pack(room: ExplorationRoom, exits: Array) -> bool:
+	room.camera.force_update_scroll()
+	var transform := room.get_canvas_transform()
+	var area := room.camera.get_viewport_rect().size - Vector2(ExplorationRoom.LEGACY_PACK_MARGIN, 0)
+	var visible := Rect2(Vector2.ZERO, area)
+	return exits.all(func(exit: String) -> bool: return visible.has_point(transform * room._door_position(exit)))
+
+
 func _check_tidal_pool(room: ExplorationRoom, with_knight: Dictionary, args: PackedStringArray) -> void:
 	var pool := with_knight.duplicate(true)
 	pool["expedition"]["room_template"] = "tidecaves_pool"
@@ -353,7 +361,7 @@ func _check_tidal_pool(room: ExplorationRoom, with_knight: Dictionary, args: Pac
 		"Tidecaves pool builds separate terrain and hides its fallback tiles")
 	if not is_instance_valid(room._tidal_pool):
 		return
-	check(room.camera.position == Vector2(232, 88), "Tidecaves stays framed left of the Expedition inventory")
+	check(_exits_clear_of_pack(room, pool["exits"]), "Tidecaves exits remain visible left of the inventory at close zoom")
 	var terrain := room._tidal_pool
 	for direction: String in pool["exits"]:
 		var cell: Array = room._doors[direction]

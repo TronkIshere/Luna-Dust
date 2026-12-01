@@ -5,11 +5,11 @@ extends SceneTree
 
 const VI := "aàảãáạăằẳẵắặâầẩẫấậeèẻẽéẹêềểễếệiìỉĩíịoòỏõóọôồổỗốộơờởỡớợuùủũúụưừửữứựyỳỷỹýỵđ"
 const FONTS := {
-	"body": ["res://assets/fonts/body_12.tres", 12],
+	"body": ["res://assets/fonts/body_readable.tres", 13],
 	"heading": ["res://assets/fonts/heading_16.tres", 16],
 	"title": ["res://assets/fonts/body_12.tres", 24],
 }
-const GLYPH_FONTS := {"body": "res://assets/fonts/ark_pixel_12.ttf", "heading": "res://assets/fonts/unifont_16.otf"}
+const GLYPH_FONTS := {"body": "res://assets/fonts/be_vietnam_pro_regular.ttf", "heading": "res://assets/fonts/unifont_16.otf"}
 const SCENES := ["res://scenes/boot.tscn", "res://scenes/title.tscn", "res://scenes/ui/combat_hud.tscn",
 	"res://scenes/ui/exploration_hud.tscn", "res://scenes/ui/ranked_combat_hud.tscn", "res://scenes/ui/sanctuary_screen.tscn",
 	"res://scenes/ui/stress_presentation.tscn"]

@@ -9,6 +9,7 @@ signal mineral_in_reach_changed(deposit: Dictionary)
 signal encounter_requested(initiative: String)
 
 const TILE := 16
+const LEGACY_PACK_MARGIN := 208.0
 const MINERAL_WORLD_SCALE := 0.625
 const WALK_SPEED := 76.0
 const FOE_SPEED := 64.0
@@ -56,7 +57,7 @@ const LIGHT_PROFILES := {
 @onready var tiles: TileMapLayer = $Tiles
 @onready var player: Node2D = $Player
 @onready var sprite: AnimatedSprite2D = $Player/Sprite
-@onready var camera: Camera2D = $Camera
+@onready var camera: TopDownCamera = $Camera
 @onready var lantern: PointLight2D = $Player/Lantern
 @onready var ambient: CanvasModulate = $Ambient
 @onready var fog: ColorRect = $Fog
@@ -101,6 +102,7 @@ var _pending := false
 var _dark := false
 var _brightness := 1.0
 var _light_band := ""
+var _pack_margin := 0.0
 var _template := ""
 var _fog_material := ShaderMaterial.new()
 var _legacy_frames: SpriteFrames
@@ -360,6 +362,7 @@ func _present_expedition(room_id: String, exits: Array, data: Dictionary) -> Err
 	_room_id = room_id
 	_template = data["room_template"]
 	_light_band = data["light_band"]
+	_pack_margin = 0.0 if uses_compact_hud(data) else LEGACY_PACK_MARGIN
 	_available = exits.duplicate() if "move" in data["actions"] else []
 	_pending = false
 	_update_camera()
@@ -613,6 +616,10 @@ func combat_stage_id(fighters: Array) -> String:
 			_:
 				template = "hall"
 	return RuinsArt.combat_id(template, fighters)
+
+
+static func uses_compact_hud(data: Dictionary) -> bool:
+	return data.has("chart_mode") or str(data["room_template"]).begins_with(OSSUARY_PREFIX)
 
 
 static func _authored_dungeon(template: String) -> bool:
@@ -1055,20 +1062,10 @@ func _check_door() -> void:
 func _update_camera() -> void:
 	for prop: Sprite2D in _ossuary_props.get_children():
 		prop.z_index = 1 if not prop.get_meta("ground") and prop.position.y > player.position.y else 0
-	var modular_ruins := _ruins_tiles != null and tiles.tile_set == _ruins_tiles
-	if not _seeded_spec.is_empty():
-		var extent := fog.size
-		var x := clampf(player.position.x, 190.0, maxf(190.0, extent.x - 190.0)) if extent.x > 380.0 else extent.x / 2.0
-		var y := clampf(player.position.y, 108.0, maxf(108.0, extent.y - 108.0)) if extent.y > 216.0 else extent.y / 2.0
-		camera.position = Vector2(x + 106.0, y + 6.0).round()
-	elif _authored_dungeon(_template):
-		camera.position = (fog.size * 0.5 + Vector2(-13, 9)).round()
-	elif _hall_art.visible or not _painted_id.is_empty() or is_instance_valid(_tidal_pool) or modular_ruins:
-		# Keep the room and its exits to the left of the Expedition inventory panel.
-		camera.position = Vector2(232 if not _light_band.is_empty() else 144, 88)
-	else:
+	if _light_band.is_empty():
 		camera.position = player.position.round()
-	if not _light_band.is_empty():
+	else:
+		camera.follow(player.position, fog.size, _pack_margin)
 		_fog_material.set_shader_parameter("lantern_position", player.position.round())
 
 

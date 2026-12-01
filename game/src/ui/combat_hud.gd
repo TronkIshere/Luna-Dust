@@ -945,7 +945,7 @@ func _combat_slot(title: String, parent: Container, icon: Texture2D = null) -> B
 
 
 func _ranked_button_font_size() -> int:
-	return 12 if GameSettings.value("text_size") == "large" else 10
+	return 14 if GameSettings.value("text_size") == "large" else 12
 
 
 func _on_ranked_text_size(key: String, _value: Variant) -> void:

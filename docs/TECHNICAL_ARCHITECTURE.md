@@ -49,15 +49,15 @@ The authoritative rules live in Java (ADR-01). Folder names are illustrative.
 - **IDs:** client `ui.<screen>.<name>`; content `<pack>:<area>.<name>` (ADR-04 part 2, e.g. `canto1:item.itm_003.name`). Lowercase `a-z 0-9 _ .` only. IDs follow pack versioning: never reused, deprecated not deleted. Formatted strings use `%s`/`%d` with the same placeholders in both languages.
 - **Runtime:** the `Loc` autoload (`game/src/i18n/loc.gd`) loads every table into Godot `Translation`s; `Loc.load_table(path)` adds a pack's tables when the pack loads. A Control whose text is an ID is translated by Godot and follows a language switch at once; code that formats text uses `tr(id) % args` and re-renders on `NOTIFICATION_TRANSLATION_CHANGED`. `Loc.set_language(code)` switches without a restart and saves `user://settings.cfg [general] language`. Missing Vietnamese falls back to English (`internationalization/locale/fallback`).
 - **Overflow boxes:** `game/i18n/ui.boxes.json` gives each client ID the width and line count of the Control that shows it. Strings wrap and never truncate.
-- **Fonts:** Ark Pixel 12 px (body; 24 px titles at ×2) and GNU Unifont 16 px (headings, fallback), both SIL OFL 1.1, subset by `tools/fonts/subset_fonts.py`. They are imported without antialiasing, hinting or subpixel positioning, so they are crisp at integer scales. Licences: `game/assets/fonts/LICENSES.md`.
-- **Checks:** `scripts/ci/validate_strings.py` (format, EN/VI parity, IDs, placeholders, untranslated title, boxes, and a scan for hard-coded UI text) and `game/tests/i18n_test.gd` (glyph coverage, overflow in both languages, runtime switch). `game/tests/capture_glyphs.gd` renders every Vietnamese letter at 12 and 16 px.
+- **Fonts:** Be Vietnam Pro Regular for UI and dialogue text, Ark Pixel for pixel-art titles and signs, and GNU Unifont for headings and fallback glyphs. Licences: `game/assets/fonts/LICENSES.md`.
+- **Checks:** `scripts/ci/validate_strings.py` (format, EN/VI parity, IDs, placeholders, untranslated title, boxes, and a scan for hard-coded UI text) and `game/tests/i18n_test.gd` (glyph coverage, overflow in both languages, runtime switch). `game/tests/capture_glyphs.gd` renders every Vietnamese letter at 13 and 16 px.
 
 ### 2.2 Settings, front end and the detail layer (#299)
 
 **Settings**
 - `GameSettings` (`game/src/settings/game_settings.gd`) is the only owner of player options (spec §4.4 item 1).
 - `GameSettings.value(key)` reads an option. `set_value(key, v, persist := true)` validates, saves to `user://settings.cfg` and applies at once. With `persist` false the change lasts one session; command-line QA flags use this.
-- Global options apply in the class: window mode and scale, the Master, Music, SFX and Ambience buses (`default_bus_layout.tres`), language (via `Localization`), text size (12 px Ark or 16 px Unifont on the project theme), and controls.
+- Global options apply in the class: window mode and scale, the Master, Music, SFX and Ambience buses (`default_bus_layout.tres`), language (via `Localization`), text size (13 px or 16 px Be Vietnam Pro on the project theme), and controls.
 - Local consumers listen to `GameSettings.bus.changed(key, value)` through a method, so the link ends when the node is freed:
   - `CombatFeedback`: shake, flicker reduction, close-ups;
   - `StressPresentation`: plain warnings, distortion off;

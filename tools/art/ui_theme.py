@@ -35,8 +35,9 @@ def build():
     for name in list(KIT) + list(ICONS):
         tex_id[name] = '%d_%s' % (len(ext) + 1, name)
         ext.append('[ext_resource type="Texture2D" path="res://assets/art/phase65/controls/%s.png" id="%s"]' % (name, tex_id[name]))
-    ext.append('[ext_resource type="FontVariation" path="res://assets/fonts/body_12.tres" id="f_body"]')
+    ext.append('[ext_resource type="FontVariation" path="res://assets/fonts/body_readable.tres" id="f_body"]')
     ext.append('[ext_resource type="FontVariation" path="res://assets/fonts/heading_16.tres" id="f_heading"]')
+    ext.append('[ext_resource type="FontVariation" path="res://assets/fonts/body_12.tres" id="f_title"]')
 
     def box(name, state, center=True):
         w, h, tm, cm = KIT[name]
@@ -105,9 +106,9 @@ def build():
               'ItemList/colors/font_color = %s' % color(TEXT_DIM), 'ItemList/colors/font_selected_color = %s' % color(TEXT),
               'ItemList/colors/font_hovered_color = %s' % color(TEXT)]
     items.append('Label/colors/font_color = %s' % color(TEXT))
-    head = ['default_font = ExtResource("f_body")', 'default_font_size = 12', 'HeadingLabel/base_type = &"Label"',
+    head = ['default_font = ExtResource("f_body")', 'default_font_size = 13', 'HeadingLabel/base_type = &"Label"',
             'HeadingLabel/font_sizes/font_size = 16', 'HeadingLabel/fonts/font = ExtResource("f_heading")',
-            'TitleLabel/base_type = &"Label"', 'TitleLabel/font_sizes/font_size = 24']
+            'TitleLabel/base_type = &"Label"', 'TitleLabel/font_sizes/font_size = 24', 'TitleLabel/fonts/font = ExtResource("f_title")']
     text = '[gd_resource type="Theme" load_steps=%d format=3]\n\n' % (len(ext) + len(subs) + 1)
     text += '\n'.join(ext) + '\n\n' + '\n\n'.join(subs) + '\n\n[resource]\n' + '\n'.join(head + items) + '\n'
     return text

@@ -195,7 +195,7 @@
    "lines": 2
   },
   "ui.combat.round": {
-   "w": 66,
+   "w": 88,
    "lines": 1,
    "font": "body",
    "args": [99]
@@ -1731,7 +1731,7 @@
    ]
   },
   "ui.sanctuary.xp_progress": {
-   "w": 80,
+   "w": 110,
    "lines": 1
   },
   "ui.scenario.sealed_watch": {

@@ -26,12 +26,11 @@ const ROOM_DIALOGUE := {
 const STORY_FONT := preload("res://assets/fonts/body_12.tres")
 const SPEED := 100.0
 const INTERACT_RANGE := 34.0
-const VIEW := Vector2(640, 360)
 const QUEST_BOARD := preload("res://src/ui/quest_board.gd")
 
 
 @onready var avatar: AnimatedSprite2D = $Avatar
-@onready var camera: Camera2D = $Camera2D
+@onready var camera: TopDownCamera = $Camera2D
 @onready var caption: Label = $HUD/Caption
 
 var map: CantoMap
@@ -438,7 +437,6 @@ func _route_dialogue(view: Dictionary, contract: String) -> void:
 func _build_story_panel() -> void:
 	message_panel = PanelContainer.new()
 	message_panel.name = "Story"
-	message_panel.theme = preload("res://assets/ui/slice_theme.tres")
 	message_panel.position = Vector2(12, 238)
 	message_panel.size = Vector2(616, 105)
 	var body := VBoxContainer.new()
@@ -453,7 +451,6 @@ func _build_story_panel() -> void:
 	message_portrait.hide()
 	message_line.add_child(message_portrait)
 	message_text = Label.new()
-	message_text.add_theme_font_override("font", STORY_FONT)
 	message_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	message_text.custom_minimum_size.y = 44
 	message_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -726,12 +723,7 @@ func _follow_avatar() -> void:
 
 
 func _follow_position(at: Vector2) -> void:
-	var extent := map.world_size()
-	var half := VIEW / 2.0
-	camera.position = Vector2(
-		clampf(at.x, half.x, extent.x - half.x) if extent.x >= VIEW.x else extent.x / 2.0,
-		clampf(at.y, half.y, extent.y - half.y) if extent.y >= VIEW.y else extent.y / 2.0,
-	).round()
+	camera.follow(at, map.world_size())
 
 
 func _pose_avatar(still: bool) -> void:

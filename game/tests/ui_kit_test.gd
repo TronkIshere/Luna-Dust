@@ -78,7 +78,8 @@ func _run() -> void:
 		for item in ["normal", "hover", "pressed", "focus", "disabled"]:
 			xs[(theme.get_stylebox(item, "Button") as StyleBoxTexture).region_rect.position.x] = true
 		_check(xs.size() == 5, "Button states map to 5 distinct frames")
-		_check(theme.default_font != null and theme.default_font_size == 12, "kit theme keeps the 12 px body font")
+		_check(theme.default_font == preload("res://assets/fonts/body_readable.tres") and theme.default_font_size == 13,
+			"kit uses the 13 px readable body font")
 
 	var backdrop: TitleBackdrop = (load("res://scenes/ui/title_backdrop.tscn") as PackedScene).instantiate()
 	root.add_child(backdrop)

@@ -39,6 +39,7 @@ var _seen_seq: Dictionary[String, int] = {}
 
 var _frame := SubViewportContainer.new()
 var _viewport := SubViewport.new()
+var _camera := TopDownCamera.new()
 var _world := Node2D.new()
 var _me := AnimatedSprite2D.new()
 var _side := VBoxContainer.new()
@@ -62,6 +63,7 @@ func _init() -> void:
 	_frame.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_frame.add_child(_viewport)
 	_viewport.add_child(_world)
+	_viewport.add_child(_camera)
 	_world.add_child(_me)
 	add_child(_frame)
 	_side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -185,6 +187,7 @@ func own_position() -> Vector2:
 
 
 func _process(delta: float) -> void:
+	_camera.follow(_me.position, _area)
 	for avatar: AnimatedSprite2D in _avatars.values():
 		var target: Vector2 = avatar.get_meta("target", avatar.position)
 		var step := target - avatar.position
@@ -536,7 +539,7 @@ func _avatar(account: String, labelled: bool) -> AnimatedSprite2D:
 		var tag := _text(_name(account))
 		tag.position = Vector2(-24, -49) / avatar.scale.x
 		tag.scale = Vector2.ONE / avatar.scale.x
-		tag.add_theme_font_size_override("font_size", 8)
+		tag.add_theme_font_size_override("font_size", 10)
 		avatar.add_child(tag)
 	avatar.animation = &"walk_S"
 	return avatar

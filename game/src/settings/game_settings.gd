@@ -165,9 +165,7 @@ static func _apply(key: String) -> void:
 		"text_size":
 			var theme := ThemeDB.get_project_theme()
 			if theme != null:
-				var large: bool = v == "large"
-				theme.default_font = load("res://assets/fonts/heading_16.tres" if large else "res://assets/fonts/body_12.tres")
-				theme.default_font_size = 16 if large else 12
+				theme.default_font_size = 16 if v == "large" else 13
 
 
 # ---- controls: rebinding stores one keyboard key and one controller button per action ------------------------------

@@ -250,6 +250,13 @@ func check_ossuary(room: ExplorationRoom) -> void:
 		"A claimed deposit disappears and the pack shows its stack")
 
 	check(room.present(view) == OK and hud.present(view) == OK, "Ossuary view projects to both map and HUD")
+	check(room.camera.zoom == Vector2(1.5, 1.5) and room.camera.position == room.fog.size.round() * 0.5,
+		"A small dungeon room stays centered at close zoom")
+	var view_size := room.camera.get_viewport_rect().size
+	room.camera.follow(view_size * 2.0, view_size * 2.0)
+	check(room.camera.position == (view_size * (2.0 - 1.0 / 3.0)).round(),
+		"The close camera stops at the far edge of a room wider than the view")
+	room._update_camera()
 	check(room._leader_marker.visible and room._leader_marker.position.y < -35,
 		"An inverted triangle follows the leader above the sprite")
 	check(not hud.get_node("Expedition/Heading").visible and not hud.get_node("Expedition/PackAndInspect").visible
