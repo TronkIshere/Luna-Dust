@@ -1,0 +1,44 @@
+{
+  "art_source": "host_image",
+  "route": "OpenAI ImageGen in Codex",
+  "model": "Not exposed by the host tool",
+  "source": "source.png",
+  "references": [
+    "game/assets/art/environment/canto_modules/props/carved_rock.png",
+    "game/assets/art/environment/canto_modules/props/bone_pile.png"
+  ],
+  "brief": "Twenty visually distinct mineral deposits in the exact P12 catalogue order, five columns and four rows. Neutral upper-left light, grounded three-quarter dungeon props, clear silhouettes, isolated transparent objects, no floor shadows or labels.",
+  "finish": "Shared 32×24 world cell, shared source scale, binary alpha, one-pixel outline, no more than 16 Luna Dust palette colors. Values in the game stay controlled by the mineral catalogue.",
+  "source_order": [
+    "mineral_iron_ore",
+    "mineral_copper_ore",
+    "mineral_tin",
+    "mineral_coal",
+    "mineral_limestone",
+    "mineral_zinc",
+    "mineral_nickel",
+    "mineral_manganese",
+    "mineral_borax",
+    "mineral_rock_salt",
+    "mineral_quartz",
+    "mineral_volcanic_stone",
+    "mineral_flint",
+    "mineral_mica",
+    "mineral_garnet",
+    "mineral_bone_calcite",
+    "mineral_moon_echo_silver",
+    "mineral_tide_shell_stone",
+    "mineral_deep_anchor_stone",
+    "mineral_azure_crystal"
+  ],
+  "source_qc": {
+    "cross_cell_components": 0,
+    "empty_cells": 0,
+    "faint_specks": {
+      "floor_px": 317148,
+      "detached_components": 30,
+      "threshold": 0
+    },
+    "finish": "Thresholded native alpha and discarded subpixel detached fragments before packing."
+  }
+}

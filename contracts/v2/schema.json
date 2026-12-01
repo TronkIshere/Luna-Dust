@@ -319,6 +319,15 @@
         {
           "type": "object",
           "properties": {
+            "type": {"const": "mine"},
+            "deposit_id": {"$ref": "#/$defs/id"}
+          },
+          "required": ["type", "deposit_id"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
             "type": {
               "const": "discard"
             },
@@ -648,24 +657,27 @@
     "expeditionPack": {
       "type": "array",
       "items": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "$ref": "#/$defs/id"
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "id": {"$ref": "#/$defs/id"},
+              "kind": {"enum": ["supply", "found_loot", "recovered_gear"]}
+            },
+            "required": ["id", "kind"],
+            "additionalProperties": false
           },
-          "kind": {
-            "enum": [
-              "supply",
-              "found_loot",
-              "recovered_gear"
-            ]
+          {
+            "type": "object",
+            "properties": {
+              "id": {"$ref": "#/$defs/id"},
+              "kind": {"const": "mineral"},
+              "quantity": {"type": "integer", "minimum": 1, "maximum": 10}
+            },
+            "required": ["id", "kind", "quantity"],
+            "additionalProperties": false
           }
-        },
-        "required": [
-          "id",
-          "kind"
-        ],
-        "additionalProperties": false
+        ]
       },
       "maxItems": 16
     },
@@ -814,6 +826,20 @@
             "rations_required"
           ],
           "additionalProperties": false
+        },
+        "mineral_deposits": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {"$ref": "#/$defs/id"},
+              "mineral": {"$ref": "#/$defs/id"},
+              "quantity": {"type": "integer", "minimum": 1, "maximum": 10}
+            },
+            "required": ["id", "mineral", "quantity"],
+            "additionalProperties": false
+          }
         },
         "chart_mode": { "enum": ["provided", "sketch", "none"] },
         "chart_links": {
@@ -1215,6 +1241,18 @@
             "rest_cost": {
               "type": "integer",
               "minimum": 0
+            },
+            "mineral_stash": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {"$ref": "#/$defs/id"},
+                  "quantity": {"type": "integer", "minimum": 1, "maximum": 99}
+                },
+                "required": ["id", "quantity"],
+                "additionalProperties": false
+              }
             },
             "roster_limit": {
               "type": "integer",

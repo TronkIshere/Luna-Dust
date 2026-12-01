@@ -131,6 +131,9 @@ final class CoopService {
             var pinned = new java.util.HashMap<>(Map.<String, Object>of("scenario", scenario, "difficulty", difficulty, "modifier", prepared.pinnedModifier(),
                     "recovery_v1", true, "dust_drop_v1", dustDrop, "session_id", session, "layout_version", routeVersion, "embarked_at_ms", embarkedAt));
             if (variant != null) {
+                Map<String, Long> mineralTurns = mineralTurns(first, second);
+                prepared.enableMining(mineralTurns);
+                pinned.put("mineral_odd_v1", mineralTurns);
                 pinned.put("layout_variant", variant);
                 if (DungeonRotation.tracksHistory(difficulty)) {
                     pinned.put("layout_owner", owner);
@@ -184,7 +187,9 @@ final class CoopService {
                 return Map.copyOf(hint);
             }
             var applied = run.authority().explore(actor, action, at);
-            decisions.explore(id, revision, Map.of("account", actor, "at", at.toString(), "action", action), applied.opened());
+            var event = new HashMap<String, Object>(Map.of("account", actor, "at", at.toString(), "action", action));
+            if (!applied.nextMineralShare().isEmpty()) event.put("mineral_odd", applied.nextMineralShare());
+            decisions.explore(id, revision, event, applied.opened());
             if (warning != null) bounties.open(id, revision + 1, warning);
             if (applied.transfer() != null) recovery.loot(id, run.authority().sessionId(), run.version(), applied.transfer());
             settleCompleted(run, applied.opened() == null ? null : applied.opened().id());
@@ -305,6 +310,7 @@ final class CoopService {
                 (Boolean) pinned.get("dust_drop_v1"), pinned.get("layout_version") instanceof Number layout ? layout.intValue() : 4,
                 pinned.get("embarked_at_ms") instanceof Number clock ? clock.longValue() : 0,
                 pinned.get("layout_variant") instanceof Number variant ? variant.intValue() : null);
+        if (pinned.get("mineral_odd_v1") instanceof Map<?, ?> turns) authority.enableMining(turns);
         for (var row : decisions.replay(id, header.revision())) {
             var body = (Map<?, ?>) ContentJson.read(row.event());
             Instant at = Instant.parse((String) body.get("at"));
@@ -316,6 +322,22 @@ final class CoopService {
             }
         }
         return new Run(id, header.version(), header.revision(), members, authority);
+    }
+
+    private Map<String, Long> mineralTurns(long first, long second) {
+        var turns = new HashMap<String, Long>();
+        // Embark locks both accounts and neither can already be on an expedition.
+        jdbc.sql("""
+                SELECT DISTINCT ON (share.key) share.key, share.value::bigint
+                  FROM coop_expedition_members a
+                  JOIN coop_expedition_members b ON b.expedition_id = a.expedition_id
+                  JOIN coop_events e ON e.expedition_id = a.expedition_id
+                  CROSS JOIN LATERAL jsonb_each_text(e.event->'mineral_odd') share
+                 WHERE a.account_id = ? AND b.account_id = ? AND e.event->'mineral_odd' IS NOT NULL
+                 ORDER BY share.key, e.expedition_id DESC, e.revision DESC
+                """).params(first, second).query((row, index) -> Map.entry(row.getString(1), row.getLong(2)))
+                .list().forEach(entry -> turns.put(entry.getKey(), entry.getValue()));
+        return Map.copyOf(turns);
     }
 
     private HostedCoopExpedition authority(String session, int version, int seed, List<Member> members,

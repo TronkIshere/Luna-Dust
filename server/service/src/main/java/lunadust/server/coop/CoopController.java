@@ -39,7 +39,7 @@ final class CoopController {
             Map.entry("avoid", Set.of("member_id")), Map.entry("interact", Set.of("member_id")),
             Map.entry("recover_gear", Set.of("member_id", "item_id")), Map.entry("loot_corpse", Set.of("item_id")),
             Map.entry("camp", Set.of("member_id", "skill")),
-            Map.entry("discard", Set.of("slot")), Map.entry("use_oil", Set.of()), Map.entry("extract", Set.of()),
+            Map.entry("discard", Set.of("slot")), Map.entry("mine", Set.of("deposit_id")), Map.entry("use_oil", Set.of()), Map.entry("extract", Set.of()),
             Map.entry("desperate_retreat", Set.of()));
 
     private final CoopService service;

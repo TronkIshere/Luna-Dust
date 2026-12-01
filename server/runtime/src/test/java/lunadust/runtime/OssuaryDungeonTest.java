@@ -21,6 +21,7 @@ public final class OssuaryDungeonTest {
     private int revision;
     private int requests;
     private Integer pinnedVariant;
+    private boolean mining;
 
     private OssuaryDungeonTest(Path root, int seed) throws Exception {
         this(root, seed, 7);
@@ -79,6 +80,8 @@ public final class OssuaryDungeonTest {
         new OssuaryDungeonTest(root, 11, TidewardenDungeon.VERSION, 6).tidewarden(root, List.of("east", "north", "west"));
         new OssuaryDungeonTest(root, 0, TidewardenDungeon.VERSION, 7).tidewardenHell(root);
         new OssuaryDungeonTest(root, 11, TidewardenDungeon.VERSION).tidewardenCamp();
+        new OssuaryDungeonTest(root, seed, ProceduralDungeon.VERSION).mining(true);
+        new OssuaryDungeonTest(root, seed, ProceduralDungeon.VERSION).mining(false);
         var generated = new OssuaryDungeonTest(root, 0, ProceduralDungeon.VERSION, 7);
         generated.pinnedVariant = 0;
         generated.complete(root, true, "medium");
@@ -397,6 +400,40 @@ public final class OssuaryDungeonTest {
         check("partial_extraction".equals(view.get("ending")), view);
     }
 
+    private void mining(boolean extract) {
+        pinnedVariant = 0;
+        mining = true;
+        send(Map.of("type", "start_run", "scenario_id", OssuaryDungeon.BOSS, "tier", "easy", "party_roles", ROLES));
+        move("east", "a2");
+        move("north", "p1");
+        var deposits = (List<?>) expedition().get("mineral_deposits");
+        check(deposits != null && deposits.size() == 2, expedition());
+        var iron = (Map<?, ?>) deposits.getFirst();
+        var command = Map.of("type", "mine", "deposit_id", iron.get("id"));
+        if (((List<?>) expedition().get("pack")).size() == lunadust.rules.Exploration.MAX_PACK_SLOTS) {
+            reject(command, "pack_full");
+            send(Map.of("type", "discard", "slot", 15));
+        }
+        send(command);
+        reject(command, "invalid_command");
+        if (extract) {
+            move("west", "a2");
+            move("east", "h1");
+            move("north", "c1");
+        }
+        send(Map.of("type", extract ? "extract" : "desperate_retreat"));
+        var receipt = (Map<?, ?>) view.get("settlement");
+        var pack = (List<?>) receipt.get("returned_pack");
+        var secured = pack.stream().map(Map.class::cast).filter(item -> "mineral".equals(item.get("kind"))).toList();
+        check(secured.size() == (extract ? 1 : 0), receipt);
+        if (extract) check(secured.getFirst().get("quantity").equals(iron.get("quantity")), receipt);
+        var hub = sessions.reply(Map.of("type", "query_request", "request_id", "mining-stash", "session_id", "sanctuary",
+                "versions", RankedSessions.VERSIONS, "query", Map.of("type", "get_sanctuary")));
+        check(wire.validResponse(hub) && hub.get("view") instanceof Map<?, ?> home
+                && home.containsKey("mineral_stash") == extract, hub);
+        System.out.println("OSSUARY MINING PASS " + (extract ? "secured at camp and shown in stash" : "lost on desperate retreat"));
+    }
+
     private void sideRooms() {
         start();
         move("west", "w1");
@@ -523,7 +560,7 @@ public final class OssuaryDungeonTest {
         var id = "step-" + requests++;
         var response = sessions.reply(Map.of("type", "command_request", "request_id", id, "session_id", "test",
                  "versions", RankedSessions.VERSIONS, "expected_revision", revision, "idempotency_key", id, "command", command),
-                false, null, pinnedVariant);
+                false, null, pinnedVariant, mining);
         check(wire.validResponse(response), response);
         return response;
     }

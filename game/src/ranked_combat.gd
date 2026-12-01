@@ -113,6 +113,7 @@ func _ready() -> void:
 	if expedition_mode and _room != null and _explore != null:
 		_room.move_requested.connect(_command)
 		_room.station_proximity_changed.connect(_explore.set_station_proximity)
+		_room.mineral_in_reach_changed.connect(_explore.set_mineral_in_reach)
 		_room.encounter_requested.connect(func(initiative: String) -> void:
 			if _explore.request_action("approach", initiative) != OK:
 				_room.reject_move())
@@ -344,7 +345,9 @@ func _command(command: Dictionary) -> void:
 			_room.reject_move()
 		_set_busy(false)
 		var code: String = error.get("reason", error.get("code", result.get("transport_error", "invalid_response")))
-		if code in ["ossuary_passage_shifted", "room_blocked"] and data.has("ossuary_reinforcements"):
+		if command.get("type") == "mine" and code == "pack_full":
+			_fail("ui.explore.mineral_pack_full")
+		elif code in ["ossuary_passage_shifted", "room_blocked"] and data.has("ossuary_reinforcements"):
 			_ossuary_next_poll = 0
 		elif code == "update_required":
 			_fail("ui.error.update_required")
@@ -886,7 +889,11 @@ func _coop_command(command: Dictionary) -> void:
 		if _room != null:
 			_room.reject_move()
 		var code: String = result.get("response", {}).get("code", result.get("transport_error", "invalid_response"))
-		if code in ["coop_ossuary_passage_shifted", "coop_room_blocked"] and _view.get("expedition", {}).has("ossuary_reinforcements"):
+		if command.get("type") == "mine" and code == "coop_pack_full":
+			_fail("ui.explore.mineral_pack_full")
+		elif command.get("type") == "mine" and code in ["coop_invalid_command", "coop_stale_revision"]:
+			_coop_next_poll = 0
+		elif code in ["coop_ossuary_passage_shifted", "coop_room_blocked"] and _view.get("expedition", {}).has("ossuary_reinforcements"):
 			_coop_next_poll = 0
 		else:
 			_fail("ui.error.rules_request", [code])
@@ -1249,6 +1256,8 @@ func _present_sanctuary(response: Dictionary) -> bool:
 	if _provisions.has("gold"):
 		heading += "   " + tr("ui.shop.gold") % int(_provisions.gold)
 	_sanctuary.present_company(heading, lines)
+	if _sanctuary.present_mineral_stash(view.get("mineral_stash", [])) != OK:
+		return false
 	var routes: Array[Dictionary] = []
 	var offered: Array = view.get("routes", [])
 	var board_route := ""
@@ -1284,6 +1293,9 @@ func _present_sanctuary(response: Dictionary) -> bool:
 		var counts: Dictionary = {}
 		for item: String in last["secured_loot"]:
 			counts[item] = int(counts.get(item, 0)) + 1
+		for stack: Dictionary in last.get("returned_pack", []):
+			if stack["kind"] == "mineral":
+				counts[stack["id"]] = int(counts.get(stack["id"], 0)) + int(stack["quantity"])
 		var secured: Array[Dictionary] = []
 		for item: String in counts:
 			secured.append({"id": item, "quantity": counts[item]})

@@ -220,6 +220,35 @@ func check_ossuary(room: ExplorationRoom) -> void:
 		"Procedural walls and open lanes affect gameplay collision")
 	procedural["expedition"]["room_plan"]["doors"]["east"] = [12, 4]
 	check(room.present(procedural) == ERR_INVALID_DATA, "An exit on a procedural wall is rejected")
+	room.mineral_in_reach_changed.connect(hud.set_mineral_in_reach)
+	var vein := {"id": "canto1:ossuary.p1:canto1:mineral_iron_ore", "mineral": "canto1:mineral_iron_ore", "quantity": 3}
+	var deposit_view := view.duplicate(true)
+	deposit_view["room_id"] = "p1"
+	deposit_view["exits"] = ["west"]
+	deposit_view["expedition"]["map"] = [{"room_id": "p1", "x": 0, "y": 0, "visited": true}]
+	deposit_view["expedition"]["actions"] = ["move"]
+	deposit_view["expedition"]["room_template"] = "canto1:ossuary.p1"
+	deposit_view["expedition"].erase("ossuary_station")
+	deposit_view["expedition"]["mineral_deposits"] = [vein]
+	check(room.present(deposit_view) == OK and hud.present(deposit_view) == OK, "The authored side room displays a deposit")
+	check(room._mineral_sites.has(vein["id"]), "The deposit gets a dry walkable position")
+	var vein_sprite := room._mineral_markers.get_child(0) as Sprite2D if room._mineral_markers.get_child_count() > 0 else null
+	check(vein_sprite != null and vein_sprite.texture == UiArt.item_icon(vein["mineral"])
+		and vein_sprite.texture.get_size() == Vector2(32, 24)
+		and vein_sprite.texture.get_size() * vein_sprite.scale == Vector2(20, 15),
+		"The ore keeps its pack texture and draws at 20 by 15 world pixels")
+	if room._mineral_sites.has(vein["id"]):
+		room.player.position = room._mineral_sites[vein["id"]]
+		room._update_mineral_proximity()
+		check(room._can_walk(room.player.position) and hud._mine_in_reach == vein, "The deposit becomes interactable in reach")
+		check(hud.handle_walk_input(press(KEY_E)) and not requested.is_empty() and requested[-1] == {"type": "mine", "deposit_id": vein["id"]},
+			"E sends only the selected deposit ID")
+	requested.clear()
+	deposit_view["expedition"]["mineral_deposits"] = []
+	deposit_view["expedition"]["pack"] = [{"id": vein["mineral"], "kind": "mineral", "quantity": 3}]
+	check(room.present(deposit_view) == OK and hud.present(deposit_view) == OK and hud._mine_in_reach.is_empty(),
+		"A claimed deposit disappears and the pack shows its stack")
+
 	check(room.present(view) == OK and hud.present(view) == OK, "Ossuary view projects to both map and HUD")
 	check(room._leader_marker.visible and room._leader_marker.position.y < -35,
 		"An inverted triangle follows the leader above the sprite")

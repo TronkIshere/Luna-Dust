@@ -21,7 +21,7 @@ const PROMPTS := {
 	"authored_event": "ui.explore.prompt_event", "objective": "ui.explore.prompt_objective",
 }
 const ITEM_COLORS := {
-	"supply": Color("#a3c2be"), "found_loot": Color("#edc482"), "recovered_gear": Color("#c7addd"),
+	"supply": Color("#a3c2be"), "found_loot": Color("#edc482"), "recovered_gear": Color("#c7addd"), "mineral": Color("#83bdb3"),
 }
 const RARITY_STYLE := {
 	"common": ["●", Color("#AEAEA2")],
@@ -94,6 +94,7 @@ var _station_room := ""
 var _station_deadline := 0
 var _station_window := 0
 var _station_near := false
+var _mine_in_reach: Dictionary = {}
 var _station_second := -1
 var _ossuary_seals := -1
 var _tidewarden_anchors := -1
@@ -298,9 +299,12 @@ func handle_walk_input(event: InputEvent) -> bool:
 	elif event.is_action_pressed("expedition_record") and _overlay == "chart":
 		record_chart_room()
 	elif event.is_action_pressed("expedition_interact") and not has_overlay():
-		var action := _walk_action()
-		if not action.is_empty():
-			request_action(action)
+		if not _mine_in_reach.is_empty() and not _input_locked:
+			action_requested.emit({"type": "mine", "deposit_id": _mine_in_reach["id"]})
+		else:
+			var action := _walk_action()
+			if not action.is_empty():
+				request_action(action)
 	elif event.is_action_pressed("ui_cancel") and has_overlay():
 		if _overlay != "details" or _detail_tab != "pack" or not close_item_inspect():
 			_set_overlay("")
@@ -391,12 +395,20 @@ func _update_walk_hud() -> void:
 		_update_walk_keys()
 
 
+func set_mineral_in_reach(deposit: Dictionary) -> void:
+	_mine_in_reach = deposit
+	_update_walk_keys()
+
+
 func _update_walk_keys() -> void:
 	if not _compact:
 		return
 	var action := _walk_action()
 	var key_text := tr("ui.explore.walk_no_chart" if _chart_mode == "none" else "ui.explore.walk_keys")
-	if not action.is_empty() and not _buttons[action].disabled:
+	if not _mine_in_reach.is_empty() and not _input_locked:
+		var deposit := tr("ui.explore.mine_deposit") % [_display(_mine_in_reach["mineral"]), int(_mine_in_reach["quantity"])]
+		key_text += "     " + tr("ui.explore.walk_interact") % deposit
+	elif not action.is_empty() and not _buttons[action].disabled:
 		key_text += "     " + tr("ui.explore.walk_interact") % tr(_buttons[action].text)
 	(%WalkKeys as Label).text = key_text
 
@@ -644,6 +656,7 @@ func reset_expedition() -> void:
 	_last_view = {}
 	_overlay = ""
 	_chart_mode = "sketch"
+	_mine_in_reach = {}
 	(%DetailTabs as TabBar).current_tab = 0
 	_chart_rooms.clear()
 	_chart_passages.clear()
@@ -751,7 +764,11 @@ func _show_pack() -> void:
 		var item: Dictionary = _pack[index]
 		var item_name := _item_name(item.get("template_id", item["id"]))
 		button.text = "" if button.icon != null else item_name.left(3)
-		button.tooltip_text = "%s\n%s" % [item_name, _display(item["kind"])]
+		if item["kind"] == "mineral":
+			button.text = str(int(item["quantity"]))
+			button.tooltip_text = tr("ui.explore.mine_deposit") % [item_name, int(item["quantity"])]
+		else:
+			button.tooltip_text = "%s\n%s" % [item_name, _display(item["kind"])]
 		button.add_theme_color_override("font_color", ITEM_COLORS[item["kind"]])
 	var selected := %Selected as Label
 	var selected_id := _equipment_item(_selected_equipment_slot)

@@ -272,7 +272,7 @@ public class Expeditions {
                                 """).params(LOG_TYPE, Long.toString(account), historyKey).query(Long.class).single();
                         variant = DungeonRotation.pick(scenario, difficulty, "account:" + account, ordinal, rewardRandom.nextInt(), layoutVersion);
                     }
-                    Map<String, Object> reply = host.authority.reply(request, modifier, true, dustDrop, acceptedAt[0], variant, layoutVersion);
+                    Map<String, Object> reply = host.authority.reply(request, modifier, true, dustDrop, acceptedAt[0], variant, layoutVersion, true);
                     if (!knownSession && variant != null && "command_result".equals(reply.get("type"))) {
                         layout.put("layout_variant", variant);
                         layout.put("layout_version", layoutVersion);
@@ -289,7 +289,7 @@ public class Expeditions {
                     telemetry.observe(account, host.version, request, reply, dust, host.authority::roles);
                     return new StoredResponse(200, ContentJson.write(reply));
                 }, () -> "{\"pack_version\":" + version[0] + ",\"recovery_v1\":true"
-                        + ",\"dust_drop_v1\":" + dustDrop + ",\"accepted_at_ms\":" + acceptedAt[0]
+                        + ",\"dust_drop_v1\":" + dustDrop + ",\"mining_v1\":true,\"accepted_at_ms\":" + acceptedAt[0]
                         + (layout.containsKey("layout_variant") ? ",\"layout_variant\":" + layout.get("layout_variant")
                                 + ",\"layout_version\":" + layout.get("layout_version") : "")
                         + (layout.containsKey("layout_history_key") ? ",\"layout_history_key\":" + ContentJson.write(layout.get("layout_history_key")) : "")
@@ -421,7 +421,8 @@ public class Expeditions {
                     (Boolean) logged.get("dust_drop_v1"),
                     logged.get("accepted_at_ms") instanceof Number clock ? clock.longValue() : null,
                     logged.get("layout_variant") instanceof Number variant ? variant.intValue() : null,
-                    logged.get("layout_version") instanceof Number layout ? layout.intValue() : DungeonRotation.VERSION);
+                    logged.get("layout_version") instanceof Number layout ? layout.intValue() : DungeonRotation.VERSION,
+                    Boolean.TRUE.equals(logged.get("mining_v1")));
             if (!ContentJson.read(ContentJson.write(reply)).equals(ContentJson.read(entry.response()))) {
                 LOG.error("Expedition replay diverged for account {} at seq {}", account, entry.seq());
                 throw new IllegalStateException("expedition replay diverged at seq " + entry.seq());
