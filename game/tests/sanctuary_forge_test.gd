@@ -79,7 +79,7 @@ func _run() -> void:
 	panel._filter()
 	ok = ok and panel._craft.disabled and panel._choice.get_item_text(0) == "Trường kiếm Knight"
 	ok = ok and panel._item_preview.texture == UiArt.item_icon("canto1:knight_longsword")
-	panel._mode.button_pressed = true
+	panel._mode.current_tab = 1
 	ok = ok and panel._summary.text.contains("10/30") and not panel._gear_buttons["patch"].disabled
 	await panel._maintain("patch")
 	ok = ok and panel._summary.text.contains("25/30") and panel._gear_buttons["patch"].disabled
