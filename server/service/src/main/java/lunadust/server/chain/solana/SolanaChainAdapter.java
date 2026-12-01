@@ -332,15 +332,16 @@ public class SolanaChainAdapter implements BlockchainPort, lunadust.server.chain
 
     @Override public DepositTransaction prepareMarketDeposit(String wallet, long amount, String intent) {
         String blockhash = (String) latestBlockhash().get("blockhash");
-        byte[] message = depositMessage(wallet, amount, intent, blockhash);
+        byte[] message = depositMessage(wallet, amount, intent, blockhash, null);
         byte[] wire = ByteBuffer.allocate(65 + message.length).put((byte) 1).position(65).put(message).array();
         return new DepositTransaction(blockhash, Base64.getEncoder().encodeToString(wire));
     }
 
     @Override public String marketDepositSignature(String wallet, long amount, String intent, String blockhash, String transaction) {
         byte[] wire = Base64.getDecoder().decode(transaction);
-        byte[] message = depositMessage(wallet, amount, intent, blockhash);
-        if (wire.length != 65 + message.length || wire[0] != 1 || !Arrays.equals(wire, 65, wire.length, message, 0, message.length)) {
+        if (wire.length <= 65 || wire[0] != 1) throw new IllegalArgumentException("Expected one transaction signature.");
+        byte[] message = Arrays.copyOfRange(wire, 65, wire.length);
+        if (!Arrays.equals(message, depositMessage(wallet, amount, intent, blockhash, message))) {
             throw new IllegalArgumentException("Signed transaction does not match the deposit.");
         }
         byte[] signature = Arrays.copyOfRange(wire, 1, 65);
@@ -362,7 +363,7 @@ public class SolanaChainAdapter implements BlockchainPort, lunadust.server.chain
         }
     }
 
-    private byte[] depositMessage(String wallet, long amount, String intent, String blockhash) {
+    private byte[] depositMessage(String wallet, long amount, String intent, String blockhash, byte[] signedMessage) {
         byte[] hash = Base58.decode(blockhash);
         if (hash.length != 32) throw new IllegalArgumentException("Invalid recent blockhash.");
         var steps = marketDeposit(wallet, amount, intent);
@@ -373,13 +374,30 @@ public class SolanaChainAdapter implements BlockchainPort, lunadust.server.chain
             for (var account : step.accounts()) accounts.merge(account.address(), account.writable(), Boolean::logicalOr);
             accounts.putIfAbsent(step.program(), false);
         }
-        var keys = new ArrayList<String>();
-        for (boolean writable : List.of(true, false)) {
-            accounts.forEach((key, writes) -> { if (writes == writable) keys.add(key); });
+        int readonly = (int) accounts.values().stream().filter(writable -> !writable).count();
+        byte[] keyCount = ShortvecEncoding.encodeLength(accounts.size());
+        List<String> keys;
+        if (signedMessage == null) {
+            keys = new ArrayList<>(accounts.keySet());
+            keys.sort(java.util.Comparator.comparing(key -> !accounts.get(key)));
+        } else {
+            // Phantom can recompile the same legacy instructions with a different order within each privilege group.
+            int offset = 3 + keyCount.length;
+            if (signedMessage.length < offset + accounts.size() * 32) throw new IllegalArgumentException("Missing transaction accounts.");
+            var ordered = new java.util.LinkedHashSet<String>();
+            for (int i = 0; i < accounts.size(); i++) {
+                String key = Base58.encode(Arrays.copyOfRange(signedMessage, offset, offset + 32));
+                offset += 32;
+                if (!Boolean.valueOf(i < accounts.size() - readonly).equals(accounts.get(key))
+                        || (i == 0 && !wallet.equals(key)) || !ordered.add(key)) {
+                    throw new IllegalArgumentException("Unexpected transaction account or privilege.");
+                }
+            }
+            keys = List.copyOf(ordered);
         }
         var message = new ByteArrayOutputStream();
-        message.writeBytes(new byte[]{1, 0, (byte) accounts.values().stream().filter(writable -> !writable).count()});
-        message.writeBytes(ShortvecEncoding.encodeLength(keys.size()));
+        message.writeBytes(new byte[]{1, 0, (byte) readonly});
+        message.writeBytes(keyCount);
         keys.forEach(key -> message.writeBytes(Base58.decode(key)));
         message.writeBytes(hash);
         message.writeBytes(ShortvecEncoding.encodeLength(steps.size()));

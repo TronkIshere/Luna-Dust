@@ -185,6 +185,60 @@ class SolanaFailureTest {
                 market.marketDepositSignature(address, 4_000_000, "market-deposit-a", draft.blockhash(), badSignature));
     }
 
+    @Test
+    void walletRecompilationPreservesInstructionAccountsAndPrivileges() throws Exception {
+        var market = new SolanaChainAdapter("http://127.0.0.1:" + server.getAddress().getPort(), false, keypair.toString(),
+                new Account().getPublicKeyBase58(), TOKEN_PROGRAM, 6);
+        var wallet = new Account();
+        String address = wallet.getPublicKeyBase58();
+        var draft = market.prepareMarketDeposit(address, 250_000, "recompiled-deposit");
+        byte[] original = Base64.getDecoder().decode(draft.transaction());
+        int accountCount = original[68];
+        byte[] recompiled = original.clone();
+        swapLegacyAccounts(recompiled, accountCount - 2, accountCount - 1);
+        String signed = signLegacyDeposit(recompiled, wallet);
+        assertEquals(Base58.encode(Arrays.copyOfRange(recompiled, 1, 65)),
+                market.marketDepositSignature(address, 250_000, "recompiled-deposit", draft.blockhash(), signed));
+
+        byte[] changedPrivileges = original.clone();
+        swapLegacyAccounts(changedPrivileges, 1, accountCount - 1);
+        String invalid = signLegacyDeposit(changedPrivileges, wallet);
+        assertThrows(IllegalArgumentException.class, () ->
+                market.marketDepositSignature(address, 250_000, "recompiled-deposit", draft.blockhash(), invalid));
+    }
+
+    private static void swapLegacyAccounts(byte[] wire, int first, int second) {
+        // This fixture has one signature, a three-byte legacy header, and one-byte instruction lengths.
+        int keyStart = 69;
+        int firstKey = keyStart + first * 32;
+        int secondKey = keyStart + second * 32;
+        byte[] key = Arrays.copyOfRange(wire, firstKey, firstKey + 32);
+        System.arraycopy(wire, secondKey, wire, firstKey, 32);
+        System.arraycopy(key, 0, wire, secondKey, 32);
+        int offset = keyStart + wire[68] * 32 + 32;
+        int instructions = wire[offset++];
+        for (int i = 0; i < instructions; i++) {
+            swapIndex(wire, offset++, first, second);
+            int accounts = wire[offset++];
+            for (int account = 0; account < accounts; account++) {
+                swapIndex(wire, offset++, first, second);
+            }
+            offset += 1 + wire[offset];
+        }
+    }
+
+    private static void swapIndex(byte[] wire, int index, int first, int second) {
+        if (wire[index] == first) wire[index] = (byte) second;
+        else if (wire[index] == second) wire[index] = (byte) first;
+    }
+
+    private static String signLegacyDeposit(byte[] wire, Account wallet) {
+        var signer = new TweetNaclFast.Signature(wallet.getPublicKey().toByteArray(), wallet.getSecretKey());
+        byte[] signature = signer.detached(Arrays.copyOfRange(wire, 65, wire.length));
+        System.arraycopy(signature, 0, wire, 1, signature.length);
+        return Base64.getEncoder().encodeToString(wire);
+    }
+
     private static int[] toInts(byte[] bytes) {
         int[] values = new int[bytes.length];
         for (int i = 0; i < bytes.length; i++) {
