@@ -2,7 +2,7 @@
 
 > One execution-context document per GitHub issue. GitHub is the source of truth for status and dependencies; the context document holds the technical handoff. Rebuild with `python scripts/planning/issue_context.py index`. Workflow: [ISSUE_CONTEXT_WORKFLOW.md](../execution/ISSUE_CONTEXT_WORKFLOW.md). Session start: [CLAUDE_SESSION_STARTUP.md](../execution/CLAUDE_SESSION_STARTUP.md). Project facts: [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md).
 
-**197 context documents.** "GitHub" is the issue state when the index was built; "Handoff" is §M Status in the context document.
+**202 context documents.** "GitHub" is the issue state when the index was built; "Handoff" is §M Status in the context document.
 
 | # | Key | Title | Phase | Type | Context | GitHub | Handoff |
 |---|---|---|---|---|---|---|---|
@@ -194,12 +194,17 @@
 | [#395](https://github.com/TronkIshere/Luna-Dust/issues/395) | `P10-QB-02` | 10.2 — Publish and moderate Quest Board posts | P10 | implementation | [ISSUE-0395.md](ISSUE-0395.md) | CLOSED | DONE |
 | [#396](https://github.com/TronkIshere/Luna-Dust/issues/396) | `P10-QB-03` | 10.3 — Register for events and reserve party seats | P10 | implementation | [ISSUE-0396.md](ISSUE-0396.md) | CLOSED | DONE |
 | [#397](https://github.com/TronkIshere/Luna-Dust/issues/397) | `P10-QB-04` | 10.4 — Hand off Quest Board contracts to expeditions | P10 | implementation | [ISSUE-0397.md](ISSUE-0397.md) | CLOSED | DONE |
-| [#402](https://github.com/TronkIshere/Luna-Dust/issues/402) | `P11-INTEGRATION` | Integrate the four P11 dungeons | P11 | implementation | [ISSUE-0402.md](ISSUE-0402.md) | OPEN | IN REVIEW |
-| [#403](https://github.com/TronkIshere/Luna-Dust/issues/403) | `P11-GATE` | Record human solo and co-op dungeon playtests | P11 | experiment | [ISSUE-0403.md](ISSUE-0403.md) | OPEN | BLOCKED |
-| [#405](https://github.com/TronkIshere/Luna-Dust/issues/405) | `P12-MIN-01` | Record the approved 20-mineral catalogue | P12 | content | [ISSUE-0405.md](ISSUE-0405.md) | OPEN | IN REVIEW |
-| [#406](https://github.com/TronkIshere/Luna-Dust/issues/406) | `P12-MIN-02` | Implement mining, co-op allocation and extraction | P12 | implementation | [ISSUE-0406.md](ISSUE-0406.md) | OPEN | IN REVIEW |
-| [#409](https://github.com/TronkIshere/Luna-Dust/issues/409) | `P12-FORGE-01` | Design Sanctuary forge recipes and item variants | P12 | content | [ISSUE-0409.md](ISSUE-0409.md) | OPEN | IN REVIEW |
-| [#412](https://github.com/TronkIshere/Luna-Dust/issues/412) | `P12-MARKET-01` | Design the Sanctuary Luna Dust materials market | P12 | content | [ISSUE-0412.md](ISSUE-0412.md) | OPEN | IN REVIEW |
-| [#414](https://github.com/TronkIshere/Luna-Dust/issues/414) | `P12-MARKET-02` | 12.3a — Implement wallet-free Sanctuary material trading | P12 | integration | [ISSUE-0414.md](ISSUE-0414.md) | OPEN | IN REVIEW |
-| [#416](https://github.com/TronkIshere/Luna-Dust/issues/416) | `P12-MARKET-03` | 12.3b — Trace material lots and verify daily thresholds | P12 | integration | [ISSUE-0416.md](ISSUE-0416.md) | OPEN | IN REVIEW |
-| [#418](https://github.com/TronkIshere/Luna-Dust/issues/418) | `P12-MARKET-04` | 12.3c — Pilot the optional Solana test LD bridge | P12 | integration | [ISSUE-0418.md](ISSUE-0418.md) | OPEN | IN REVIEW |
+| [#402](https://github.com/TronkIshere/Luna-Dust/issues/402) | `P11-INTEGRATION` | Integrate the four P11 dungeons | P11 | implementation | [ISSUE-0402.md](ISSUE-0402.md) | CLOSED | IN REVIEW |
+| [#403](https://github.com/TronkIshere/Luna-Dust/issues/403) | `P11-GATE` | Record human solo and co-op dungeon playtests | P11 | experiment | [ISSUE-0403.md](ISSUE-0403.md) | CLOSED | BLOCKED |
+| [#405](https://github.com/TronkIshere/Luna-Dust/issues/405) | `P12-MIN-01` | Record the approved 20-mineral catalogue | P12 | content | [ISSUE-0405.md](ISSUE-0405.md) | CLOSED | IN REVIEW |
+| [#406](https://github.com/TronkIshere/Luna-Dust/issues/406) | `P12-MIN-02` | Implement mining, co-op allocation and extraction | P12 | implementation | [ISSUE-0406.md](ISSUE-0406.md) | CLOSED | IN REVIEW |
+| [#409](https://github.com/TronkIshere/Luna-Dust/issues/409) | `P12-FORGE-01` | Design Sanctuary forge recipes and item variants | P12 | content | [ISSUE-0409.md](ISSUE-0409.md) | CLOSED | IN REVIEW |
+| [#412](https://github.com/TronkIshere/Luna-Dust/issues/412) | `P12-MARKET-01` | Design the Sanctuary Luna Dust materials market | P12 | content | [ISSUE-0412.md](ISSUE-0412.md) | CLOSED | IN REVIEW |
+| [#414](https://github.com/TronkIshere/Luna-Dust/issues/414) | `P12-MARKET-02` | 12.3a — Implement wallet-free Sanctuary material trading | P12 | integration | [ISSUE-0414.md](ISSUE-0414.md) | CLOSED | IN REVIEW |
+| [#416](https://github.com/TronkIshere/Luna-Dust/issues/416) | `P12-MARKET-03` | 12.3b — Trace material lots and verify daily thresholds | P12 | integration | [ISSUE-0416.md](ISSUE-0416.md) | CLOSED | IN REVIEW |
+| [#418](https://github.com/TronkIshere/Luna-Dust/issues/418) | `P12-MARKET-04` | 12.3c — Pilot the optional Solana test LD bridge | P12 | integration | [ISSUE-0418.md](ISSUE-0418.md) | CLOSED | IN REVIEW |
+| [#420](https://github.com/TronkIshere/Luna-Dust/issues/420) | `P13-DESIGN-01` | Design ownership, funded orders and third-party permissions | P13 | architecture | [ISSUE-0420.md](ISSUE-0420.md) | OPEN | NOT STARTED |
+| [#421](https://github.com/TronkIshere/Luna-Dust/issues/421) | `P13-OWN-01` | 13.1 — Portable ownership and return to play | P13 | implementation | [ISSUE-0421.md](ISSUE-0421.md) | OPEN | NOT STARTED |
+| [#422](https://github.com/TronkIshere/Luna-Dust/issues/422) | `P13-ORDER-01` | 13.2 — Escrow and guild-funded crafting orders | P13 | implementation | [ISSUE-0422.md](ISSUE-0422.md) | OPEN | NOT STARTED |
+| [#423](https://github.com/TronkIshere/Luna-Dust/issues/423) | `P13-ECO-01` | 13.3 — Publish schemas and demonstrate one external integration | P13 | integration | [ISSUE-0423.md](ISSUE-0423.md) | OPEN | NOT STARTED |
+| [#424](https://github.com/TronkIshere/Luna-Dust/issues/424) | `P13-GATE-01` | 13.4 — Expansion decision and P13 exit review | P13 | gate | [ISSUE-0424.md](ISSUE-0424.md) | OPEN | NOT STARTED |
