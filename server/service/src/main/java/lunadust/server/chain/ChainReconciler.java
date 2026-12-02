@@ -89,10 +89,13 @@ public class ChainReconciler {
                     }
                 }
                 for (var asset : jdbc.sql("""
-                        SELECT w.asset,w.expected_owner FROM weapon_withdrawals w JOIN chain_outbox o
+                        SELECT w.id,w.asset,w.expected_owner,w.deposited_to IS NULL AS withdrawn FROM weapon_withdrawals w JOIN chain_outbox o
                         ON o.intent_key = 'weapon:' || w.id::text WHERE o.status='finalized'""").query().listOfRows()) {
                     String actual = chain.assetOwner((String) asset.get("asset"));
-                    if (!java.util.Objects.equals(actual,asset.get("expected_owner"))) {
+                    // A withdrawn asset may move between wallets freely (P13 §6.1): record the holder, flag only a missing asset.
+                    if (actual != null && Boolean.TRUE.equals(asset.get("withdrawn"))) {
+                        jdbc.sql("UPDATE weapon_withdrawals SET expected_owner=? WHERE id=?").params(actual,asset.get("id")).update();
+                    } else if (!java.util.Objects.equals(actual,asset.get("expected_owner"))) {
                         mismatches.add(Map.of("kind","asset_owner_mismatch","asset",asset.get("asset"),
                                 "expected",asset.get("expected_owner"),"actual",actual == null ? "missing" : actual));
                     }

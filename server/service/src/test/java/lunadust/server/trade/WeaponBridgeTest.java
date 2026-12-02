@@ -47,6 +47,7 @@ class WeaponBridgeTest {
         var initial = expeditions.detachedCompany(owner,0).tradeCompany(owner).inventory();
         String sword = initial.gear().entrySet().stream().filter(e -> "knight_sword".equals(e.getValue().template())).findFirst().orElseThrow().getKey();
         String key = UUID.randomUUID().toString();
+        resolved();
         when(chain.assetAddress(anyString())).thenReturn("test-asset");
         assertThrows(IllegalStateException.class,() -> tx.executeWithoutResult(status -> {
             bridge.withdraw(owner,key,sword);
@@ -63,7 +64,7 @@ class WeaponBridgeTest {
                 .thenReturn(new BlockchainPort.Attempt("test-mint",BlockchainPort.Status.SUBMITTED));
         when(chain.status(signed)).thenReturn(BlockchainPort.Status.SUBMITTED, BlockchainPort.Status.FINALIZED);
         when(chain.treasury()).thenReturn("treasury");
-        when(chain.assetOwner("test-asset")).thenReturn("wrong-wallet");
+        when(chain.assetOwner("test-asset")).thenReturn(null);
         worker.tick();
         db.sql("UPDATE chain_outbox SET updated_at=now()-interval '2 minutes' WHERE intent_key=?").param("weapon:" + id).update();
         worker.tick();
@@ -71,8 +72,16 @@ class WeaponBridgeTest {
         var report=reconciler.reconcile();
         assertTrue(report.get("mismatches").toString().contains("asset_owner_mismatch"));
         verify(chain,times(2)).broadcast(signed);
+        assertEquals("bridge_reconciliation",assertThrows(ApiException.class,() -> bridge.list(owner,id,100)).code());
+        assertEquals("bridge_reconciliation",assertThrows(ApiException.class,
+                () -> bridge.withdraw(owner,UUID.randomUUID().toString(),sword)).code());
 
+        // A wallet-to-wallet transfer while withdrawn is not a mismatch: the chain names the holder.
+        when(chain.assetOwner("test-asset")).thenReturn("second-wallet");
+        assertEquals(List.of(),reconciler.reconcile().get("mismatches"));
+        assertEquals("second-wallet",bridge.weapon(id,false).owner());
         when(chain.assetOwner("test-asset")).thenReturn("seller");
+        assertEquals(List.of(),reconciler.reconcile().get("mismatches"));
         var listing = bridge.list(owner,id,100);
         assertEquals(listing,bridge.list(owner,id,100));
         assertEquals(100L,bridge.listings().getFirst().get("price"));
@@ -104,6 +113,7 @@ class WeaponBridgeTest {
         assertThrows(ApiException.class,() -> bridge.deposit(buyer,id,signature));
         when(chain.finalized(signature,instructions)).thenReturn(true);
         when(chain.assetOwner("test-asset")).thenReturn("vault");
+        resolved();
         assertThrows(IllegalStateException.class,() -> tx.executeWithoutResult(status -> {
             bridge.deposit(buyer,id,signature);
             throw new IllegalStateException("rollback after deposit");
@@ -111,6 +121,17 @@ class WeaponBridgeTest {
         assertFalse(expeditions.detachedCompany(buyer,0).tradeCompany(buyer).inventory().gear().containsKey(sword));
         assertEquals(bridge.deposit(buyer,id,signature),bridge.deposit(buyer,id,signature));
         assertFalse(expeditions.detachedCompany(owner,0).tradeCompany(owner).inventory().gear().containsKey(sword));
+        var arrived = expeditions.detachedCompany(buyer,0).tradeCompany(buyer).inventory().gear().get(sword);
+        assertEquals(initial.gear().get(sword).template(),arrived.template());
+        assertEquals(initial.gear().get(sword).wear(),arrived.wear());
+        assertNull(arrived.lockedBy());
+        // Deposited: only the custody address may hold the asset, and drift freezes the bridge.
+        when(chain.assetOwner("test-asset")).thenReturn("thief");
+        assertTrue(reconciler.reconcile().get("mismatches").toString().contains("asset_owner_mismatch"));
+        assertEquals("bridge_reconciliation",assertThrows(ApiException.class,
+                () -> bridge.withdraw(buyer,UUID.randomUUID().toString(),sword)).code());
+        when(chain.assetOwner("test-asset")).thenReturn("vault");
+        resolved();
         items.equip(buyer,sword,"knight_1");
         expeditions.evict(buyer);
         var command=Map.of("type","command_request","request_id","start","session_id","bridge-run","versions",
@@ -126,5 +147,9 @@ class WeaponBridgeTest {
                 "Authorization",auth,"Idempotency-Key",UUID.randomUUID().toString());
         List<String> equipment=ApiClient.read(end,"$.view.settlement.equipped_gear[*].id");
         assertTrue(equipment.contains(sword),end.body());
+    }
+
+    private void resolved() {
+        db.sql("INSERT INTO chain_reconciliations (mismatches, report) VALUES (0, '{}'::jsonb)").update();
     }
 }
