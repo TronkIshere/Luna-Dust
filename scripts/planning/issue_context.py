@@ -52,6 +52,8 @@ PHASES = {
            'Produce the ≈1-hour Canto I on validated pack conventions plus the World Director foundation. The team owns all canonical content. Pre-production after G1 + D-34; pack-dependent work after #102.'),
     'P65': ('Refactor Assets', 'P6_5_REFACTOR_ASSETS.md',
             'Replace every Phase 6 placeholder asset (D-50) with Pixel Lab art (MCP) on one art bible v2, material palette and dynamic lighting. Opens after the P6 asset issues close; runs alongside P6; gate #332 before G2.'),
+    'P13': ('Solana Ecosystem Expansion', 'P13_SOLANA_ECOSYSTEM_EXPANSION.md',
+            'Devnet only. Portable ownership, guild-funded crafting orders and one external integration; wallet-free players take part in every order. Real value stays behind G3/G4.'),
     'P7': ('Canto I Hardening and Release', 'P7_HARDENING_AND_RELEASE.md',
            'Regression, security, load, ledger sanity, operations, closed beta, release candidate (IP-5) and the G2 launch decision. No new features or content.'),
     'P8': ('Live Operations and Next Canto', 'P8_LIVE_OPERATIONS_AND_NEXT_CANTO.md',
