@@ -13,5 +13,5 @@ target/
 /art/build/
 /art/src/**/out/
 
-# Python bytecode (tools/art/build.py imports ui_theme)
+# Python bytecode
 __pycache__/

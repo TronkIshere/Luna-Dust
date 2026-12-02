@@ -14,7 +14,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-TOP_LEVEL = {'.claude', '.github', 'art', 'content', 'contracts', 'docs', 'game', 'landing-page', 'scripts', 'server', 'tools'}
+TOP_LEVEL = {'.claude', '.github', 'art', 'content', 'contracts', 'docs', 'game', 'landing-page', 'old_files', 'scripts', 'server', 'tools'}
 MARKER_ROOTS = ('game/', 'server/', 'content/', 'contracts/', 'tools/', 'scripts/')
 MARKER = re.compile(r'(?:^|[_\-.])(?:phase\d+|p\d{1,2}|v\d+|d\d{2})(?:[_\-.]|$)', re.IGNORECASE)
 # The only places a version or ID with such a shape is the real name (docs/REPOSITORY_LAYOUT.md §3.2).

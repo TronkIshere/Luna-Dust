@@ -1,6 +1,6 @@
 {
   "batch": "sheet_rogue",
-  "source": "art/ref/skills/rogue_backstab_keyframes.png",
+  "source": "old_files/art/ref/skills/rogue_backstab_keyframes.png",
   "route": "host_image",
   "model": "Codex built-in ImageGen",
   "seed": null,

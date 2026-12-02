@@ -79,8 +79,8 @@ Use the [approved Knight and Awakened comparisons](../art/ref/characters/README.
 
 | View | Framing and placement | Reference |
 |---|---|---|
-| Exploration | Close three-quarter top-down and orthographic. Keep the horizon out of the walkable view. Show the tops of walls and front faces in a common direction. Sort feet and prop footprints on the same floor plane. Front walls and objects occlude the figure by depth. | [Approved Ruins composition and collider rules](../art/ref/environment/ruins-review/README.md) |
-| Combat | Turn-based side view with the fighter turned three-quarter toward the opponent. Keep one level floor line through the foot anchors and put any vanishing point in the far plane. Near-floor seams and foreshortening reinforce depth. Keep foreground props outside the rank silhouettes. | [Approved Ruins stage](../art/ref/environment/ruins-review/assets/moonwatch-temple/combat/composite.png) |
+| Exploration | Close three-quarter top-down and orthographic. Keep the horizon out of the walkable view. Show the tops of walls and front faces in a common direction. Sort feet and prop footprints on the same floor plane. Front walls and objects occlude the figure by depth. | [Approved Ruins composition and collider rules](../old_files/art/ref/environment/ruins-review/README.md) |
+| Combat | Turn-based side view with the fighter turned three-quarter toward the opponent. Keep one level floor line through the foot anchors and put any vanishing point in the far plane. Near-floor seams and foreshortening reinforce depth. Keep foreground props outside the rank silhouettes. | [Approved Ruins stage](../old_files/art/ref/environment/ruins-review/assets/moonwatch-temple/combat/composite.png) |
 | Scale | Ordinary foes read at class silhouette scale. The boss's dominant silhouette extent is 1.25× the class on the map and 2× in combat. These are display ratios at the same foot anchor. Ruins Hall's approved class presentation uses 1.2×. | [Character scale chart](../art/ref/characters/scale-comparison.png) · [Boss scale in the presenter](../game/src/presentation/character_art.gd) |
 
 ### 3.3 Lighting by scene
@@ -90,7 +90,7 @@ Draw each diffuse asset in neutral form lighting, with separate material shapes,
 | Scene family | Runtime source, shadow and depth | Reference |
 |---|---|---|
 | Cliff and coastal prologue | A cold source above the open sea-facing sky separates the ridge. Recessed stone falls into shadow and the water stays behind the traversable ledge. | [Cliff baseline](planning/phases/evidence/P6_ART01_room_cliff_a.png) |
-| Ancient Ruins and its stages | Cold rim from openings above, warm local lamp where present. Pillars interrupt the light on the floor. Hall clouds and stars are behind the ruined roof. Keep their motion outside enclosed rooms. | [Ruins map layers](../art/ref/environment/ruins-review/assets/collapsed-corridor/map/composite.png) · [Ossuary combat](../art/ref/environment/ruins-review/assets/ossuary-well/combat/composite.png) |
+| Ancient Ruins and its stages | Cold rim from openings above, warm local lamp where present. Pillars interrupt the light on the floor. Hall clouds and stars are behind the ruined roof. Keep their motion outside enclosed rooms. | [Ruins map layers](../old_files/art/ref/environment/ruins-review/assets/collapsed-corridor/map/composite.png) · [Ossuary combat](../old_files/art/ref/environment/ruins-review/assets/ossuary-well/combat/composite.png) |
 | Tidecaves and its stages | Teal crystal and Dust sources near the water and seams, plus an isolated warm lamp if placed. Rock shelves occlude the light and keep cast shadows on the floor. Keep pale armour edges and approved creature eyes readable across the ambient bands. | [Tidecaves baseline](planning/phases/evidence/P6_ART01_room_tidecaves_a.png) · [Tide-Eye stage geometry](../game/assets/art/environment/stages/boss_tide_matriarch/combat/far_wall.png) |
 | Sanctuary and guild hall | Diffuse sky outdoors, warm hearth or lamps indoors. Tables, posts and counters cast from their feet. Avoid high contrast at player interaction labels or exits. | [Sanctuary baseline](planning/phases/evidence/P6_ART01_room_sanctuary_a.png) |
 | Title and loading | Title layers separate sky, Aeloria, cliffs and sea. Vial art uses the UI key light. The Luna Dust loading vial lies horizontally. Give the falling grains a clear vertical motion inside the glass and let the settled fill rise with loading progress. Show the fill immediately when progress finishes. Reduced motion keeps the fill readable with static grains. | [Title baseline](planning/phases/evidence/P6_ART07_title_screen.png) · [Loading baseline](planning/phases/evidence/P6_ART07_loading_ruins.png) |
@@ -183,12 +183,12 @@ The [batch inventory and source route](../art/pixellab/README.md) assigns the cu
 
 | Step | What |
 |---|---|
-| Source | `art/src/**/*.px.js`, written in [pxl](https://github.com/crsolver/claude-pxl) (MIT). pxl is vendored in `tools/art/pxl/` (v0.1.0, Node ≥ 22.18, Node built-ins only), so a fresh checkout builds without installing anything. |
-| Build | **`python tools/art/build.py`**: renders every source into `art/build/` (ignored), copies each output that [art/assets.json](../art/assets.json) lists to its committed path under `game/assets/art/`, then runs the validator. Exit 1 on any failure. |
-| Preview | `node tools/art/pxl/bin/pxl.js build <file>` writes upscaled previews to `out/_preview/` next to the source (ignored); `… serve <file>` shows a live view. Read the preview back before every commit. |
+| Source | `art/src/**/*.px.js`, written in [pxl](https://github.com/crsolver/claude-pxl) (MIT). pxl is vendored in `old_files/tools/art/pxl/` (v0.1.0, Node ≥ 22.18, Node built-ins only), so a fresh checkout builds without installing anything. |
+| Build | **`python old_files/tools/art/build.py`**: renders every source into `art/build/` (ignored), copies each output that [art/assets.json](../art/assets.json) lists to its committed path under `game/assets/art/`, then runs the validator. Exit 1 on any failure. |
+| Preview | `node old_files/tools/art/pxl/bin/pxl.js build <file>` writes upscaled previews to `out/_preview/` next to the source (ignored); `… serve <file>` shows a live view. Read the preview back before every commit. |
 | Validator | [scripts/ci/validate_art.py](../scripts/ci/validate_art.py), in `validate_local.py` (step 3b) and in the CI unit tests. It rejects, per asset in `art/assets.json`: a colour outside the palette (or `#000000` / `#FFFFFF`), too many colours for the kind, a semi-transparent pixel, a size that is not a whole grid of the declared cell, feet off the baseline, an outline gap, and a bounding-box jump between adjacent frames above `max_bbox_jump`. Seeded bad assets of each kind are rejected in [test_validate_art.py](../scripts/ci/test_validate_art.py). |
 | Godot import | PNGs import as lossless `Texture2D` with mipmaps off (the importer defaults); the project filters `nearest` (`default_texture_filter=0`) and scales by integers (`stretch/scale_mode="integer"`). Keep Godot's `.import` sidecar with each PNG. Sheets come with TexturePacker-hash JSON; anims add per-frame durations and tags. |
-| Add an asset | Write or extend a `.px.js` source → add an `art/assets.json` entry (path, source, kind, cell, frames, baseline, outline, `max_bbox_jump`, sequences) → `python tools/art/build.py` → read the preview → commit the source, the manifest entry and the built PNG and JSON together. |
+| Add an asset | Write or extend a `.px.js` source → add an `art/assets.json` entry (path, source, kind, cell, frames, baseline, outline, `max_bbox_jump`, sequences) → `python old_files/tools/art/build.py` → read the preview → commit the source, the manifest entry and the built PNG and JSON together. |
 
 ## 8. UI and UX (spec §4.4 and §4.5)
 
@@ -273,7 +273,7 @@ Each GD issue posts a wireframe on its issue before building, and builds to it.
 
 **Phase 6 baseline appendix.** Sections 9–13 preserve the earlier captures, file contracts and comparisons for the refactor.
 
-Built from [art/src/samples/](../art/src/samples) with `python tools/art/build.py`. Captures are in `docs/planning/phases/evidence/` and on #292.
+Built from [old_files/art/src/samples/](../old_files/art/src/samples) with `python old_files/tools/art/build.py`. Captures are in `docs/planning/phases/evidence/` and on #292.
 
 ### 9.1 What was built
 
@@ -281,7 +281,7 @@ Built from [art/src/samples/](../art/src/samples) with `python tools/art/build.p
 |---|---|---|
 | One character in both views: the Knight | `knight.px.js` | `knight_map.png` (removed with the retired Phase 6 references; 32×48, 4 directions × idle + walk 4 = 20 frames); `knight_combat_idle.png` (80×160, 2 breathing frames) from six paper-doll layers in `knight_doll/` |
 | One Ruins room in 3 layouts | `ruins.px.js` | Tile kit `ruins_tiles.png` (16 tiles: 4 floors, rubble, bones, wall top, 3 wall faces, inscribed wall, door, rounded corner, pillar top and base, Luna Dust cluster) and the landmark `ruins_fallen_column.png`; layouts A (hall), B (L-shape with a rounded corner), C (pillared gallery) as `P6_ART00_room_{a,b,c}.png` |
-| One combat backdrop | `ruins_backdrop.px.js` | [Original slice study](../art/ref/environment/stages/legacy_slice/backdrop_ruins_hall.png) and [approved live Ruins Hall](../game/scenes/ruins_hall_combat.tscn) |
+| One combat backdrop | `ruins_backdrop.px.js` | [Original slice study](../old_files/art/ref/environment/stages/legacy_slice/backdrop_ruins_hall.png) and [approved live Ruins Hall](../game/scenes/ruins_hall_combat.tscn) |
 | One detail-tier piece | `knight_portrait.px.js` | `portrait_knight_steady.png` (96×96 art px, 2× density, 48×48 world px) |
 
 ### 9.2 Measures (Lore XIII-J §9)
@@ -313,7 +313,7 @@ The pass rate is above the ½ threshold, so production keeps pxl for every asset
 
 ### 9.4 1080p detail-tier check (AC 4) → D-49
 
-Capture: [P6_ART00_detail_tier.png](planning/phases/evidence/P6_ART00_detail_tier.png). Left to right: 720p (art pixel = 1 px), 1080p nearest (1.5 px), 1080p sharp-bilinear, 1440p (2 px); below each, a ×4 zoom of the eyes and nose as they land on screen. Command: `python tools/art/detail_check.py`.
+Capture: [P6_ART00_detail_tier.png](planning/phases/evidence/P6_ART00_detail_tier.png). Left to right: 720p (art pixel = 1 px), 1080p nearest (1.5 px), 1080p sharp-bilinear, 1440p (2 px); below each, a ×4 zoom of the eyes and nose as they land on screen. Command: `python old_files/tools/art/detail_check.py`.
 
 | Scale | Screen width of one art pixel | Look |
 |---|---|---|
@@ -326,7 +326,7 @@ Capture: [P6_ART00_detail_tier.png](planning/phases/evidence/P6_ART00_detail_tie
 
 ## 10. Front end (#298, spec §5.5 and §7)
 
-Sources: `art/src/frontend/` (`logo.px.js`, `title.px.js`, `loading.px.js`, `ui_kit.px.js`). Built and checked by `python tools/art/build.py`, which also writes the UI kit theme.
+Sources: `old_files/art/src/frontend/` (`logo.px.js`, `title.px.js`, `loading.px.js`, `ui_kit.px.js`). Built and checked by `python old_files/tools/art/build.py`, which also writes the UI kit theme.
 
 ### 10.1 Assets
 
@@ -422,7 +422,7 @@ The Phase 6.5 runtime roster is covered by the [character silhouette comparison]
 
 The layout and checklist below record the Phase 6 delivery. The original exported sheets are preserved in Git history. `capture_characters.gd` now reads the authored Phase 6.5 resources.
 
-Source: `art/src/characters/characters.px.js`. One spec per character (colours, headgear, kit, build) drives both views, so the exploration sprite and the combat rig share the identity card (CANTO_I_PLAN §5; Lore XIII-H §4). Built and checked by `python tools/art/build.py`. Game path: `game/assets/art/characters/`.
+Source: `old_files/art/src/characters/characters.px.js`. One spec per character (colours, headgear, kit, build) drives both views, so the exploration sprite and the combat rig share the identity card (CANTO_I_PLAN §5; Lore XIII-H §4). Built and checked by `python old_files/tools/art/build.py`. Game path: `game/assets/art/characters/`.
 
 ### 11.1 Layout
 
@@ -456,7 +456,7 @@ Captures (AC 3): [P6_ART02_characters_main.png](planning/phases/evidence/P6_ART0
 
 ## 12. Expression portraits (#296, D-47)
 
-Source: `portrait()` and `face()` in `art/src/characters/characters.px.js`. They use the same character specs as §11, so each portrait matches its sprites. Detail tier, 2× density: 96×96 art px fill the 48×48 world-px slot at the left of the decision bar. Game path: `game/assets/art/portraits/<id>.png`, one strip per character with frame JSON.
+Source: `portrait()` and `face()` in `old_files/art/src/characters/characters.px.js`. They use the same character specs as §11, so each portrait matches its sprites. Detail tier, 2× density: 96×96 art px fill the 48×48 world-px slot at the left of the decision bar. Game path: `game/assets/art/portraits/<id>.png`, one strip per character with frame JSON.
 
 | Who | Frames (in order) |
 |---|---|
@@ -487,7 +487,7 @@ Captures (AC 3): [P6_ART05_portraits_main.png](planning/phases/evidence/P6_ART05
 
 ## 13. Environment (#107, spec §5.4)
 
-The Phase 6.5 [environment batch records](../art/pixellab/environment/) preserve the prompts, source masters and packing parameters. Phase 6 source scripts remain in `art/src/environment/`.
+The Phase 6.5 [environment batch records](../art/pixellab/environment/) preserve the prompts, source masters and packing parameters. Phase 6 source scripts remain in `old_files/art/src/environment/`.
 
 Exploration art lives under `game/assets/art/environment/`. The active combat stage paths are listed in §13.2. Runtime-lit environment assets use neutral form shading under D-53.
 

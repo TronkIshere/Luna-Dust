@@ -5,7 +5,7 @@
 Cells are read row-major (the "sheet cell" order of docs/art/specs/). Each non-empty cell is written to DIR/<name>.png
 (name from --names, else r<row>c<col>). Opaque pixels snap to the nearest palette colour (RGB distance), alpha < 128
 becomes transparent. Prints how many pixels changed per cell, so a reviewer sees how far the generator drifted.
-After ingest, fix the outline and frames in pxl if needed, add the entry to art/assets.json and run tools/art/build.py.
+After ingest, fix the outline and frames in pxl if needed, add the entry to art/assets.json and run python scripts/ci/validate_art.py.
 Stdlib only (same PNG reader and writer as the validator).
 """
 import argparse

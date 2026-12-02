@@ -115,7 +115,7 @@ A 2× asset declares its density in `art/assets.json` (`"density": 2`, with `cel
 1. **Prompt** from the spec fields and the art bible v2 card, with "neutral flat ambient lighting, no cast shadow, no rim light, no glow, transparent background" for everything the game lights. Record prompt, seed and parameters in `art/pixellab/<batch>.json`.
 2. **Ingest:** `python tools/art/ingest.py <sheet>.png --cell W H --out art/build/pixellab/<batch> --names <ids>` cuts the sheet by the spec's sheet cells, snaps every pixel to `art/palette.json` and alpha to 0/255, and prints how many pixels moved. Many moved pixels on one cell means a re-prompt, not hand repair.
 3. **Fix in pxl** only what the validator rejects (outline gaps, feet off the baseline, frame jumps). No repainting of light.
-4. **Register and validate:** add the entry to `art/assets.json` (with `"density"` for 2× art, without `"placeholder"`), run `python tools/art/build.py`.
+4. **Register and validate:** add the entry to `art/assets.json` (with `"density"` for 2× art, without `"placeholder"`), run `python old_files/tools/art/build.py`.
 5. **Derived maps, never generated:** normal maps (pxl `normals`/`bump`) and light occluders (from the sprite's alpha) are built by tools for #328; emission comes from palette keys.
 6. **Group review** by a team member under the runtime lighting captures (§7).
 
@@ -182,7 +182,7 @@ The closing PR and [#332](https://github.com/TronkIshere/Luna-Dust/issues/332) r
 | Tool | Use |
 |------|-----|
 | Pixel Lab MCP | All new art (6.5.4–6.5.6) |
-| pxl (`tools/art/pxl`) | Edits, slicing, sheets, palette quantising and validation |
+| pxl (`old_files/tools/art/pxl`) | Edits, slicing, sheets, palette quantising and validation |
 | `pxl-pixel-art` skill | Hand fixes on generated art |
 | `/asset-audit` | Before each 6.5 merge |
 | context7 MCP | Godot 2D lighting API (6.5.3) |
