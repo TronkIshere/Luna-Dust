@@ -5,8 +5,8 @@ extends RefCounted
 
 const SKILL_MAP := "res://assets/art/skills/skill_art.json"
 const ENEMY_MAP := "res://assets/art/enemies/enemy_art.json"
-const PHASE65_ART := "res://assets/art/phase65/"
-const ENEMY_OVERWORLD := PHASE65_ART + "enemies/"
+const ART_ROOT := "res://assets/art/"
+const ENEMY_OVERWORLD := ART_ROOT + "enemies/"
 const ITEM_MAP := "res://assets/art/items/item_art.json"
 const KIT_SHEETS := "res://assets/art/environment/tiles/"
 const PROPS := "res://assets/art/environment/props/"
@@ -86,12 +86,12 @@ static func enemy_frames(id: String, combat: bool) -> SpriteFrames:
 static func _enemy_combat(id: String, row: Dictionary) -> SpriteFrames:
 	var key := "combat:" + id
 	if not _frames.has(key):
-		var diffuse := load(PHASE65_ART + row["atlas"]) as Texture2D
+		var diffuse := load(ART_ROOT + row["atlas"]) as Texture2D
 		if diffuse == null:
 			return null
 		var material := CanvasTexture.new()
 		material.diffuse_texture = diffuse
-		material.normal_texture = load(PHASE65_ART + row["normal"]) as Texture2D
+		material.normal_texture = load(ART_ROOT + row["normal"]) as Texture2D
 		var size := Vector2i(int(row["cell"][0]), int(row["cell"][1]))
 		var frames := _sprite_frames(material, size, row["animations"])
 		if row.has("action_atlas"):
@@ -106,8 +106,8 @@ static func _enemy_combat(id: String, row: Dictionary) -> SpriteFrames:
 
 static func _add_enemy_actions(frames: SpriteFrames, row: Dictionary, size: Vector2i) -> void:
 	var material := CanvasTexture.new()
-	material.diffuse_texture = load(PHASE65_ART + row["action_atlas"]) as Texture2D
-	material.normal_texture = load(PHASE65_ART + row["action_normal"]) as Texture2D
+	material.diffuse_texture = load(ART_ROOT + row["action_atlas"]) as Texture2D
+	material.normal_texture = load(ART_ROOT + row["action_normal"]) as Texture2D
 	for action: Dictionary in row["skills"].values():
 		UiArt.add_key_clip(frames, material, size, action["clip"], action["row"], action["timing_ms"])
 		if action.has("phase_two_row"):

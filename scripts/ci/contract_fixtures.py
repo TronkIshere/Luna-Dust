@@ -1,11 +1,15 @@
-"""Shared request and response fixtures for the Java and Godot contract checks."""
+"""Shared request and response fixtures for the Java and Godot contract checks.
+
+Each case records whether the current wire contract (v2) accepts it. Payloads tagged with the retired
+v0 or v1 contract versions stay in the set as cases that v2 must reject.
+"""
 
 from copy import deepcopy
 import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-SCHEMAS = [ROOT / 'contracts' / version / 'schema.json' for version in ('v0', 'v1', 'v2')]
+SCHEMA = ROOT / 'contracts' / 'wire' / 'schema.json'
 
 
 def contract_cases():
@@ -22,7 +26,7 @@ def contract_cases():
     cases = []
 
     def check(name, value, v0, v1, v2=False):
-        cases.append({'name': name, 'value': value, 'v0': v0, 'v1': v1, 'v2': v2})
+        cases.append({'name': name, 'value': value, 'v2': v2})
 
     def new_version(value):
         versioned = deepcopy(value)
@@ -371,4 +375,4 @@ def make_contract_cases(directory):
     directory.mkdir(parents=True, exist_ok=True)
     fixture = directory / 'cases.json'
     fixture.write_text(json.dumps(contract_cases(), indent=2) + '\n', encoding='utf-8')
-    return [str(fixture), *(str(schema) for schema in SCHEMAS)]
+    return [str(fixture), str(SCHEMA)]

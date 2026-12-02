@@ -83,7 +83,7 @@ func _run() -> void:
 	check(arena.present(outside) == ERR_INVALID_DATA, "A two-slot actor cannot overflow rank four")
 	check(feedback.attach(queue, arena.sprites(), camera) == OK and hud.attach(queue, false) == OK,
 		"Ranked battle registers HUD and feedback")
-	var file := ProjectSettings.globalize_path("res://../contracts/v2/schema.json")
+	var file := ProjectSettings.globalize_path("res://../contracts/wire/schema.json")
 	var schema: Variant = JSON.parse_string(FileAccess.get_file_as_string(file))
 	check(schema is Dictionary, "v2 contract available for combat presenter coverage")
 	if schema is Dictionary:

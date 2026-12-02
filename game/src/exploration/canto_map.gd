@@ -7,7 +7,7 @@ extends Node2D
 const TERRAIN := preload("res://src/exploration/canto_terrain.gd")
 const PACK := "cantos/canto_01/"
 const RISING_DUST := preload("res://src/exploration/rising_dust.gd")
-const MMO_ART := "res://assets/art/environment/canto_mmo/"
+const MMO_ART := "res://assets/art/environment/objects/"
 const NPC_ART := "res://assets/art/characters/canto_npcs/"
 const FEET := [Vector2.ZERO, Vector2(-6, 0), Vector2(6, 0), Vector2(0, -4), Vector2(0, 4)]
 const MODULES := "res://assets/art/environment/canto_modules/"

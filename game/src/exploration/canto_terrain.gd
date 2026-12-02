@@ -2,8 +2,8 @@ class_name CantoTerrain
 extends Node2D
 ## Continuous terrain assembled at native scale from independent material patches.
 
-const MATERIALS := "res://assets/art/environment/canto_v3/"
-const WORLD_ART := "res://assets/art/environment/canto_reconstruction/"
+const MATERIALS := "res://assets/art/environment/materials/"
+const WORLD_ART := "res://assets/art/environment/world/"
 const WATER := preload("res://src/exploration/water_drift.gdshader")
 const BLEND := preload("res://src/exploration/terrain_blend.gdshader")
 

@@ -22,7 +22,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * E-16 prototype (#95): Canto pack versioning and save migration on real prototype gear IDs and real PostgreSQL.
- * Pack v1 is the 12 gear items of content/p3/characters.json under the {@code core:} namespace. Pack v2 deprecates
+ * Pack v1 is the 12 gear items of content/core/characters.json under the {@code core:} namespace. Pack v2 deprecates
  * {@code core:barber_saw} (replacement {@code core:barber_bonesaw}) and changes {@code core:knight_sword} damage.
  * Saves written before packs existed hold bare IDs. Run with {@code -De16.ignorePin=true} for the deliberate failure.
  */
@@ -42,7 +42,7 @@ class E16PackMigrationTest {
 
     @BeforeEach
     void packsAndTables() throws Exception {
-        String characters = Files.readString(Path.of("../../content/p3/characters.json"));
+        String characters = Files.readString(Path.of("../../content/core/characters.json"));
         Map<String, Item> items = new LinkedHashMap<>();
         for (Map<String, Object> gear : JsonPath.<List<Map<String, Object>>>read(characters, "$.gear")) {
             items.put("core:" + gear.get("id"), new Item(gear.get("damage") != null ? gear.get("damage") : gear, false, null));

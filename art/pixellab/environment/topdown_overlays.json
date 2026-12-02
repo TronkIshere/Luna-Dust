@@ -4,7 +4,7 @@
   "generator": "OpenAI ImageGen",
   "seed": null,
   "seed_note": "The host does not expose the generation seed. The archived input PNG and checksum pin the packing source.",
-  "input": "art/ref/environment/phase65-330/topdown/source/overlays.png",
+  "input": "art/ref/environment/stages/topdown/source/overlays.png",
   "sha256": "bd1443353d0b24dae0d2057d9e92cea73eee5e2b8d911e8108987c9747df434c",
   "prompt": "A transparent PNG atlas of exactly 5 rows and 7 columns of isolated top-down terrain decals for a grimdark pixel art game. One object in each cell centered with large transparent margins, no touching. 35 different sprites total. Row 1: seven patterns of thin branching cracked stone seams. Row 2: seven small scattered angular rubble piles. Row 3: seven sparse branching exposed desaturated brown-grey roots, horizontal. Row 4: seven tide stains, seawater streaks and salt crusts, muted cold aquamarine. Row 5: seven charcoal soot smears and clusters of tiny cinders, grey-black with no hot glow. Each object is presented from overhead, oriented right on the floor with no floor plane, no tile outline, no thick cast shadow, no base underneath, no lettering, no graphics or labels. Crisp clustered hard pixel squares and restrained gothic black ink style. All designs small, distinct and readable at 32x32. Muted, appropriate dark material color, no white or pure black. Each resource stays in its cell, with equal 12% transparent padding all around.",
   "size": [
@@ -12,7 +12,7 @@
     1064
   ],
   "transparent_background": true,
-  "packing_tool": "tools/art/build_topdown_330.py",
+  "packing_tool": "tools/art/build_topdown_tiles.py",
   "outputs": {
     "game/assets/art/environment/overlays/cracks.png": "394b2ca38b92db7afe5145751d9287855773629b74b389f278d5b8c607a68ed7",
     "game/assets/art/environment/overlays/rubble.png": "0ec45536b992955dbbefb24adec9f0281839751a116a3d233591083e856d4972",

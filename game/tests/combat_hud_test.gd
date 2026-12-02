@@ -101,14 +101,10 @@ func _test_combat_readout(hud: CombatHud, view: Dictionary) -> void:
 		"HUD and feedback register presenters on the same queue")
 	check(hud.attach(queue) == OK and feedback.attach(queue, {}, null) == OK,
 		"A second encounter with the same queue can attach without double-registering")
-	var schema_file := ProjectSettings.globalize_path("res://../contracts/v1/schema.json")
-	var schema: Variant = JSON.parse_string(FileAccess.get_file_as_string(schema_file))
-	check(schema is Dictionary, "Combat coverage reads the v1 wire schema from source")
-	if schema is Dictionary:
-		for choice: Dictionary in schema["$defs"]["event"]["oneOf"]:
-			var event_type: String = choice["properties"]["type"]["const"]
-			if event_type not in ["run_started", "run_ended", "room_entered"]:
-				check(queue.has_presenter(event_type), "v1 presenter for " + event_type)
+	for event_type: String in ["battle_started", "round_started", "turn_started", "turn_skipped", "action_resolved",
+			"hp_changed", "last_breath", "unit_died", "status_applied", "status_tick", "status_expired", "round_ended",
+			"battle_ended"]:
+		check(queue.has_presenter(event_type), "presenter for " + event_type)
 	queue.enqueue([{"type": "last_breath", "unit_id": "scout"},
 		{"type": "turn_started", "actor_id": "foe"}])
 	await queue.drained

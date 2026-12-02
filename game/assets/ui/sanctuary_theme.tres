@@ -2,9 +2,9 @@
 
 [ext_resource type="FontVariation" path="res://assets/fonts/body_readable.tres" id="1"]
 
-[ext_resource type="Texture2D" path="res://assets/art/phase65/controls/panel.png" id="panel"]
-[ext_resource type="Texture2D" path="res://assets/art/phase65/controls/focus_frame.png" id="focus"]
-[ext_resource type="Texture2D" path="res://assets/art/phase65/controls/expedition_parchment.png" id="paper"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/controls/panel.png" id="panel"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/controls/focus_frame.png" id="focus"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/controls/expedition_parchment.png" id="paper"]
 
 [sub_resource type="FontVariation" id="bold"]
 base_font = ExtResource("1")

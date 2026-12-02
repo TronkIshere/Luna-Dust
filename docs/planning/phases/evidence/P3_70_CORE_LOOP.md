@@ -39,7 +39,7 @@ The run wrote 14 rows to the local [playtest log](P3_70_CORE_LOOP/playtest-log.j
 | Headless simulator, 2 × 5,000 seeds on the integrated package | Both trace digests equal the [#69 baseline](P3_69_SIMULATION.json) (`a3f3032e…`, `3435acab…`) |
 | Packaged regressions | 6 expeditions, 10 ranked fights and the P2 slice with playtest log parity. The P2 slice hashes are unchanged from #66. |
 
-The 6 seeded expedition hashes differ from #66 because the driver now embarks the four founders from the Sanctuary. Their recruit seeds are fixed for the company rather than derived from the run seed. Fight counts, routes and endings are unchanged. The [v2 change note](../../../../contracts/v2/README.md#sanctuary-company-and-the-complete-loop-70) lists the additive contract.
+The 6 seeded expedition hashes differ from #66 because the driver now embarks the four founders from the Sanctuary. Their recruit seeds are fixed for the company rather than derived from the run seed. Fight counts, routes and endings are unchanged. The [v2 change note](../../../../contracts/wire/README.md#sanctuary-company-and-the-complete-loop-70) lists the additive contract.
 
 ## Limitations
 

@@ -8,7 +8,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "art/ref/environment/canto_reconstruction/source/arenas.png"
-DESTINATION = ROOT / "game/assets/art/environment/canto_reconstruction"
+DESTINATION = ROOT / "game/assets/art/environment/world"
 CELLS = {
     "root_bed": (0, 0, 1030, 448),
     "oculus": (1030, 0, 1774, 448),

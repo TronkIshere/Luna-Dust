@@ -24,42 +24,42 @@
     }
   ],
   "outputs": {
-    "game/assets/art/environment/canto_reconstruction/world_guild_hall_facade.png": {
+    "game/assets/art/environment/world/world_guild_hall_facade.png": {
       "sha256": "65fb0c094c1e73a0eae971149d7837c0c35a57232ee5921416b1d11e3dedb434",
       "pixels": [
         500,
         200
       ]
     },
-    "game/assets/art/environment/canto_reconstruction/world_guild_hall_fire.png": {
+    "game/assets/art/environment/world/world_guild_hall_fire.png": {
       "sha256": "933dd76917dde228025fac7187bf5958081bc72c99c5c107a49c21021357f872",
       "pixels": [
         320,
         60
       ]
     },
-    "game/assets/art/environment/canto_reconstruction/world_guild_hall_hearth.png": {
+    "game/assets/art/environment/world/world_guild_hall_hearth.png": {
       "sha256": "19e378f43dddf2f9b8a03cfb34a306e57641d36e957f6a4535ff16967d8c3583",
       "pixels": [
         296,
         225
       ]
     },
-    "game/assets/art/environment/canto_reconstruction/world_guild_hall_registrar.png": {
+    "game/assets/art/environment/world/world_guild_hall_registrar.png": {
       "sha256": "63147643724ed68f841ee4bded77caf5574c99306ff3a821c0559ee182cee64b",
       "pixels": [
         232,
         148
       ]
     },
-    "game/assets/art/environment/canto_reconstruction/world_guild_hall_quartermaster.png": {
+    "game/assets/art/environment/world/world_guild_hall_quartermaster.png": {
       "sha256": "18c500ef57b1409c61173b3df3abd10dc4cc357c666ad32786a272d037204531",
       "pixels": [
         232,
         174
       ]
     },
-    "game/assets/art/environment/canto_reconstruction/world_guild_hall_recruitment.png": {
+    "game/assets/art/environment/world/world_guild_hall_recruitment.png": {
       "sha256": "9f42a5711b88134b775d5a585b256cee259f828d8f8c67aeb7df9ad53f33e234",
       "pixels": [
         238,

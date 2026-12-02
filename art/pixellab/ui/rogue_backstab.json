@@ -1,12 +1,12 @@
 {
   "batch": "sheet_rogue",
-  "source": "art/ref/phase65/source/rogue_backstab_keyframes.png",
+  "source": "art/ref/skills/rogue_backstab_keyframes.png",
   "route": "host_image",
   "model": "Codex built-in ImageGen",
   "seed": null,
   "estimateUsd": null,
   "source_sha256": "ef9676afd6f33e53c99bbe86548100dbcfce272d00978e6723070bcc1c3f97b6",
   "prompt": "Create a production sprite sheet of FIVE genuinely different hand-animated key poses for BACKSTAB by this exact original Luna Dust hooded Rogue. Preserve the dark soot-black padded leather, walnut muted scarf, deep hood hiding eyes, very lean gothic-comic proportions, and two short daggers from the provided game art. Opaque flat solid #FF00FF chroma background, no lettering, no floor, no shadow, no effects, no grid lines. Arrange equal square cells EXACTLY 3 columns by 2 rows; place each separate figure centered in its cell with generous padding. Bottom-right cell completely empty magenta. All figures held to one torso scale, side-view at a very slight three-quarter angle, ink-black outlines and hard cutout shape. Top left: facing screen right, low loaded crouch with the two short daggers CROSSED directly in front of chest, weight visibly on rear foot, ready to spring. Top center: facing right, nearly horizontal deep dash, arms pulled backward with two knives trailing, long stride with cloak pulled back, not kneeling. Top right: facing LEFT, airborne right-to-left, knees tucked, BOTH dagger hands raised ABOVE shoulders with tips angled down, scissor silhouette preparing an overhead downward stab from BEHIND. Bottom left: facing LEFT, brutal DOWNWARD contact pose driving both knife tips diagonally down-left, visibly planted front boot and bent long reaching arms away from chest, separated knife silhouettes, strong and decisive, body on the RIGHT side of the weapons. Bottom center: facing LEFT, deeply crouched stable landing and withdrawing both low daggers, one knee toward ground, cloak settles. Strict single silhouette per cell, no extra silhouettes, no detached fog or glows. This is graphic dark-fantasy game sprite drawing, carved light pixels and block shading, intentionally simple tiny clusters at game resolution. Grey olive soot and muted earth, cold narrow rim, face completely in shadow. Distinct forms when viewed unlit. Preserve all hands/weapons and boots within their cells.",
-  "reference": "The previous two Backstab cells from game/assets/art/phase65/skills/poses/rogue.png at 3e12739",
+  "reference": "The previous two Backstab cells from game/assets/art/skills/poses/rogue.png at 3e12739",
   "processing": "Slice the five 512×512 cells, remove the magenta key, quantize to the existing Rogue palette, mirror the last three cells for the runtime facing switch, scale with nearest neighbor, and register in 256×256 cells."
 }

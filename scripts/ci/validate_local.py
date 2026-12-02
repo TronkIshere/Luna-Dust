@@ -37,7 +37,7 @@ import time
 import urllib.error
 import urllib.request
 
-from contract_fixtures import SCHEMAS, make_contract_cases
+from contract_fixtures import SCHEMA, make_contract_cases
 from validate_content import CONTENT, make_validation_cases
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -105,29 +105,27 @@ def java_step():
             and sh(['java', '-cp', str(output), 'lunadust.rules.CombatRulesTest', str(CONTENT)])
             and sh(['java', '-cp', str(output), 'lunadust.rules.RankedBattleTest',
                     str(server / 'rules' / 'src' / 'test' / 'fixtures' / 'ranked-combat-golden.tsv'),
-                    str(SCHEMAS[2])])
+                    str(SCHEMA)])
             and sh(['java', '-cp', str(output), 'lunadust.rules.EnemyAiTest',
-                    str(Path(ROOT) / 'content' / 'p3' / 'enemy_ai.json')])
+                    str(Path(ROOT) / 'content' / 'core' / 'enemy_ai.json')])
             and sh(['java', '-cp', str(output), 'lunadust.rules.CharacterRulesTest',
-                    str(Path(ROOT) / 'content' / 'p3' / 'characters.json')])
+                    str(Path(ROOT) / 'content' / 'core' / 'characters.json')])
             and sh(['java', '-cp', str(output), 'lunadust.rules.CantoItemsTest', ROOT])
             and sh(['java', '-cp', str(output), 'lunadust.rules.RecruitBalanceTest',
-                    str(Path(ROOT) / 'content' / 'p3' / 'characters.json')])
+                    str(Path(ROOT) / 'content' / 'core' / 'characters.json')])
             and sh(['java', '-cp', str(output), 'lunadust.rules.RecruitBalanceTest',
-                    str(Path(ROOT) / 'content' / 'p3' / 'characters.json'), str(CANTO1_CLASSES)])
+                    str(Path(ROOT) / 'content' / 'core' / 'characters.json'), str(CANTO1_CLASSES)])
             and sh(['java', '-cp', str(output), 'lunadust.rules.CantoClassesTest',
-                    str(Path(ROOT) / 'content' / 'p3' / 'characters.json'), str(CANTO1_CLASSES),
+                    str(Path(ROOT) / 'content' / 'core' / 'characters.json'), str(CANTO1_CLASSES),
                     str(Path(ROOT) / 'game' / 'assets' / 'art' / 'skills' / 'skill_art.json')])
             and sh(['java', '-cp', str(output), 'lunadust.rules.DungeonGeneratorTest',
-                    str(Path(ROOT) / 'content' / 'p3' / 'dungeon_chunks.json')])
+                    str(Path(ROOT) / 'content' / 'core' / 'dungeon_chunks.json')])
             and sh(['java', '-cp', str(output), 'lunadust.rules.ExplorationTest',
                     str(server / 'rules' / 'src' / 'test' / 'fixtures' / 'exploration-golden.tsv')])
             and sh(['java', '-cp', str(output), 'lunadust.rules.StressMindTest'])
             and sh(['java', '-cp', str(output), 'lunadust.rules.ExpeditionConsequencesTest'])
             and sh(['java', '-cp', str(output), 'lunadust.content.ContentCatalogTest', *content_tests, *hashes])
             and sh(['java', '-cp', str(output), 'lunadust.wire.WireContractTest', *wire_tests])
-            and sh(['java', '-cp', str(output), 'lunadust.runtime.SessionAuthorityTest',
-                    str(CONTENT), str(SCHEMAS[1])])
             and sh(['java', '-cp', str(output), 'lunadust.runtime.RankedSessionsTest', ROOT])
             and sh(['java', '-cp', str(output), 'lunadust.runtime.ExpeditionSessionsTest', ROOT])
             and sh(['java', '-cp', str(output), 'lunadust.runtime.HostedCoopExpeditionTest', ROOT])
@@ -187,7 +185,7 @@ def godot_step():
         return False
     if '--godot-only' not in sys.argv[1:]:
         cases = str(Path(ROOT) / 'build' / 'canto-boss-art-wire.json')
-        if not godot_command(command + ['--script', 'res://tests/canto_boss_art_wire_test.gd', '--', cases, str(SCHEMAS[2])]):
+        if not godot_command(command + ['--script', 'res://tests/canto_boss_art_wire_test.gd', '--', cases, str(SCHEMA)]):
             return False
     if not godot_command(command + ['--script', 'res://tests/stress_presentation_test.gd']):
         return False
@@ -210,18 +208,12 @@ def godot_step():
                 return False
         content_directory = Path(directory) / 'content'
         content_directory.mkdir(exist_ok=True)
-        shutil.copyfile(CONTENT, content_directory / 'slice.json')
         shutil.copyfile(Path(ROOT) / 'content' / 'manifest.json', content_directory / 'manifest.json')
-        shutil.copyfile(CONTENT.with_name('modifier.json'), content_directory / 'modifier.json')
-        p3_content = content_directory / 'p3'
-        p3_content.mkdir(exist_ok=True)
-        for asset in sorted((Path(ROOT) / 'content' / 'p3').glob('*.json')):
-            shutil.copyfile(asset, p3_content / asset.name)
+        shutil.copytree(Path(ROOT) / 'content' / 'core', content_directory / 'core', dirs_exist_ok=True)
         shutil.copytree(Path(ROOT) / 'content' / 'cantos', content_directory / 'cantos', dirs_exist_ok=True)
-        for schema in SCHEMAS:
-            schema_directory = Path(directory) / 'contracts' / schema.parent.name
-            schema_directory.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(schema, schema_directory / 'schema.json')
+        schema_directory = Path(directory) / 'contracts' / SCHEMA.parent.name
+        schema_directory.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(SCHEMA, schema_directory / 'schema.json')
     return True
 
 

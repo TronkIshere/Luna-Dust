@@ -176,7 +176,7 @@ Synchronised from the GitHub issue:
 - **Files changed:** —
 - **Tests run and results:** [IP-1](../phases/evidence/P2_IP1_VALIDATION.md) and [QA](../phases/evidence/P2_SLICE_VALIDATION.md) passed. The first gate PR's offline context error and the corrected local validation are linked from #54.
 - **AC status:** Gate requirements, evidence and approved follow-ups are recorded in the [phase closure note](../phases/P2_FOUNDATIONS_AND_VERTICAL_SLICE.md#101-closure-record--2026-11-24).
-- **Final interfaces and contracts:** [Contract v1](../../../contracts/v1/README.md) is frozen for P3. Change notes remain required.
+- **Final interfaces and contracts:** [Contract v1](https://github.com/TronkIshere/Luna-Dust/blob/f3f0f9b9dda6f0f184dff069d1b86ac6277d5802/contracts/v1/README.md) is frozen for P3. Change notes remain required.
 - **Known limitations / remaining work:** —
 - **Blockers:** —
 - **Decisions made during execution:** —

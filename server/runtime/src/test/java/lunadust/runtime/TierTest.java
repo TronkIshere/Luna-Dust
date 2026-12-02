@@ -15,7 +15,7 @@ import java.util.Map;
 public final class TierTest {
     public static void main(String[] args) throws Exception {
         Path root = Path.of(args[0]);
-        var wire = new WireContract(root.resolve("contracts/v2/schema.json"));
+        var wire = new WireContract(root.resolve("contracts/wire/schema.json"));
         var definitions = RankedEncounterContent.load(root);
         var content = ExpeditionContent.load(root, definitions);
         var ranked = new RankedSessions(definitions, wire, () -> 11, ignored -> {});

@@ -159,7 +159,7 @@ Synchronised from the GitHub issue:
 - **Last verified commit:** 5a380cc (build). Later commits change evidence only.
 - **Merged commit:** 8074636 (PR #238)
 - **Work completed:** Per-tier encounter tuning through content data, simulator tier policies, first-run onboarding, Sanctuary row wrapping, Windows and Linux packages with passing core loops, and a 2-hour Windows machine soak. [Evidence](../phases/evidence/P4_74_PLAYTEST_BUILD.md). The #231 fix and the tier system shipped first in #236 ([#235](ISSUE-0235.md)).
-- **Files changed:** `content/p3/expedition.json`, `contracts/v2/README.md` (tier note), `ExpeditionContent.java`, `ExpeditionSimulator.java`, `SettlementRuntimeTest.java`, `game/src/ui/onboarding_panel.gd`, `sanctuary_screen.gd`, `ranked_combat.gd`, `game/tests/onboarding_panel_test.gd`, `scripts/ci/validate_local.py`, `tools/sim/README.md`, and the evidence under `docs/planning/phases/evidence/P4_74_*`.
+- **Files changed:** `content/core/expedition.json`, `contracts/wire/README.md` (tier note), `ExpeditionContent.java`, `ExpeditionSimulator.java`, `SettlementRuntimeTest.java`, `game/src/ui/onboarding_panel.gd`, `sanctuary_screen.gd`, `ranked_combat.gd`, `game/tests/onboarding_panel_test.gd`, `scripts/ci/validate_local.py`, `tools/sim/README.md`, and the evidence under `docs/planning/phases/evidence/P4_74_*`.
 - **Tests run and results:** all passed, as listed below.
   - `validate_local.py` 5/5: Java rules and replays, contract fixtures in Java and Godot, Godot tests including `onboarding_panel_test.gd`, and exports.
   - Packaged core loop: Windows PASS (rendered), Linux PASS (WSL).

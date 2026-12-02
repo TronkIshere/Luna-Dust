@@ -9,7 +9,7 @@ from scipy.ndimage import binary_dilation, label
 
 SOURCE = Path(__file__).resolve().parent
 ROOT = SOURCE.parents[2]
-OUTPUT = ROOT / "game/assets/art/phase65/items/minerals"
+OUTPUT = ROOT / "game/assets/art/items/minerals"
 CELL = (32, 24)
 ROWS, COLUMNS = 4, 5
 ALPHA = 190

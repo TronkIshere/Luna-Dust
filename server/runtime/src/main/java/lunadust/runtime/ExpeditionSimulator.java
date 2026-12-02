@@ -32,12 +32,11 @@ public final class ExpeditionSimulator {
 
     private ExpeditionSimulator(Path root) throws IOException {
         if (TIER != null && !ExpeditionContent.TIERS.contains(TIER)) throw new IllegalArgumentException("Unknown tier: " + TIER);
-        wire = new WireContract(root.resolve("contracts/v2/schema.json"));
+        wire = new WireContract(root.resolve("contracts/wire/schema.json"));
         var catalogue = RankedEncounterContent.load(root, CLASSES);
         ranked = new RankedSessions(catalogue, wire, () -> 0, ignored -> {});
         content = ExpeditionContent.load(root, catalogue);
-        var packaged = root.resolve("content/modifier.json");
-        modifier = WorldModifier.load(Files.isRegularFile(packaged) ? packaged : root.resolve("content/v1/modifier.json"));
+        modifier = WorldModifier.load(root.resolve("content/core/modifier.json"));
     }
 
     public static void main(String[] args) throws IOException {
@@ -68,7 +67,7 @@ public final class ExpeditionSimulator {
             reports.add(total.report(RankedSessions.token(agent), runs, HexFormat.of().formatHex(digest.digest())));
         }
         System.out.println(ContentJson.write(Map.of("first_seed", first, "last_seed", last, "tier", TIER == null ? "easy" : TIER,
-                "party", ROLES, "classes", CLASSES == null ? "content/p3/characters.json" : CLASSES,
+                "party", ROLES, "classes", CLASSES == null ? "content/core/characters.json" : CLASSES,
                 "modifier", sim.modifier.snapshot(), "agents", reports)));
     }
 

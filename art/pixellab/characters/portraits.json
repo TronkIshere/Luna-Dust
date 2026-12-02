@@ -1,7 +1,7 @@
 {
   "art_source": "existing",
   "source_commit": "797f5f6dead66824b1aa107def73c99ead03f32f",
-  "source_record_path": "art/ref/phase65/source/generation.json",
+  "source_record_path": "art/ref/skills/generation.json",
   "source_frames_path": "game/assets/art/phase65/portraits/expressions",
   "processing": {
     "detached_component_minimum_area_132px": 18,
@@ -24,7 +24,7 @@
       "estimateUsd": null,
       "prompt": "Original Luna Dust gothic comic pixel portrait asset sheet. Use attached existing costumes and identities as strict references. Exactly FOUR equal columns by FOUR equal rows, one character type per row: Row one Knight, entirely closed dark steel helmet, eyes and jaw never visible, four expressive head angles. Row two Rogue under an olive charcoal deep hood, eyes in shade but a cheek cut visible. Row three Barber-Surgeon with ash brown hair and stubble, cheeks weathered, eyes in shadow. Row four Dustreader with the single small copper lens, hair and brow obscure the other eye. Columns left to right mean steady, strained, afraid, dying/exhausted; adjust pose and facial tension without unmasking covered eyes, changing outfit, or bleeding. Shoulder-up view, head entirely inside the cell, neutral material lighting, restrained charcoal and olive with original muted accent, ink edge, clusters not smooth paint. Genuine transparent background, cropped bust separated by lots of empty gutters, no cast shadow, no label, no decoration.",
       "references": [
-        "art/ref/phase65/source/hero-portraits.png"
+        "art/ref/skills/hero-portraits.png"
       ],
       "sha256": "09af7fcdfa459e179edd825d59301fe4599e405d3a2cb9ea07aa565cb7e5bca3"
     },
@@ -36,7 +36,7 @@
       "estimateUsd": null,
       "prompt": "Original Luna Dust gothic comic pixel portrait asset sheet. Use attached existing costumes and identities as strict references. Exactly FOUR equal columns by FOUR equal rows, one character type per row: Row one Priestess wearing a medieval veil that fully covers her eyes, small religious trim. Row two Awakened with mussed brown hair over his eyes and a single steel right shoulder guard only. Row three Julian the young soldier with round shield strap and eyes in shadow. Row four Alice, a young brunette traveler with tied-back hair and simple linen collar, no veil or armor, downcast. Columns left to right mean steady, strained, afraid, dying/exhausted; adjust pose and facial tension without unmasking covered eyes, changing outfit, or bleeding. Shoulder-up view, head entirely inside the cell, neutral material lighting, restrained charcoal and olive with original muted accent, ink edge, clusters not smooth paint. Genuine transparent background, cropped bust separated by lots of empty gutters, no cast shadow, no label, no decoration.",
       "references": [
-        "art/ref/phase65/source/hero-portraits.png"
+        "art/ref/skills/hero-portraits.png"
       ],
       "sha256": "d6f49140ee3800dcca799664781ac619a2f9a7e20aea35122f89ecb6c603de1c"
     },
@@ -48,8 +48,8 @@
       "estimateUsd": null,
       "prompt": "Luna Dust original gothic pixel art pixel-comic expressions, true transparent alpha, 2 columns exactly by 4 equal rows. One isolated even shoulder-up bust per cell, generous spacing no text. Same costume and identity in each pair, neutral palette, clean ink edge, no glow. Left column startled, right column doubtful, using only shoulders brows and tilt while keeping covered eyes hidden. Rows top to bottom: 1 The Awakened with shaggy brown hair across brow and only a damaged right pauldron. 2 Julian youthful soldier in heavy aged plate, no helmet, round shield strap. 3 Alice young traveler, hair tied back, plain blouse, no armor or veil. 4 Dust Merchant older stooped male with shadowed olive wide hat and stained scarf. Use supplied references as strict design anchors.",
       "references": [
-        "art/ref/phase65/source/portraits-crew-2.png",
-        "art/ref/phase65/source/npc-correction.png"
+        "art/ref/skills/portraits-crew-2.png",
+        "art/ref/skills/npc-correction.png"
       ],
       "sha256": "16679249e9975886049683933c1b5598d5007b761866c3adaa7d9110892a443a"
     }

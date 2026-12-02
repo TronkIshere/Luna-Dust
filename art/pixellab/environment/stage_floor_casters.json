@@ -8,10 +8,10 @@
     "game/assets/art/environment/ruins/prologue_ruin/combat/mid_props.png": "3876cb47e6c8ded4117bcecebaaaebb321b82afee72bf687c716b51f6e38b245",
     "game/assets/art/environment/ruins/boss_ossuary_well/combat/mid_props.png": "252b2d4633ce3d3f242de23c67b26c89a9e4243a3fd6e483ca06754db939a0db",
     "game/assets/art/environment/ruins/boss_moonwatch/combat/mid_props.png": "7b282cccc6c6d68661f41551667c9f30d66f3114d949819c6cd4a24c5ec731ef",
-    "game/assets/art/phase65/environment/boss_tide_matriarch/combat/mid_props.png": "8ffd19a81cee016b9710a2f1a711d080d9419000021ed6e5e64f7140f8340c26",
-    "game/assets/art/phase65/environment/boss_tidewarden_grotto/combat/mid_props.png": "bf62bcf36bf737c561aaaade7dce2ec41db9b6eab7d40e88f0ce8d0495aa45fd"
+    "game/assets/art/environment/stages/boss_tide_matriarch/combat/mid_props.png": "8ffd19a81cee016b9710a2f1a711d080d9419000021ed6e5e64f7140f8340c26",
+    "game/assets/art/environment/stages/boss_tidewarden_grotto/combat/mid_props.png": "bf62bcf36bf737c561aaaade7dce2ec41db9b6eab7d40e88f0ce8d0495aa45fd"
   },
-  "packing_tool": "tools/art/build_topdown_330.py",
+  "packing_tool": "tools/art/build_topdown_tiles.py",
   "parameters": {
     "floor_alpha_rows": [
       174,
@@ -110,6 +110,6 @@
     "height": 4
   },
   "outputs": {
-    "game/assets/art/phase65/environment/stage_floor_casters.tres": "4228ef657e2439f070a9e07a46878bee0ff375b4485b9e075678510e42e473e5"
+    "game/assets/art/environment/stages/stage_floor_casters.tres": "4228ef657e2439f070a9e07a46878bee0ff375b4485b9e075678510e42e473e5"
   }
 }

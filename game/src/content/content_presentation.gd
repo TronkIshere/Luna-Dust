@@ -14,9 +14,9 @@ var _ids: Dictionary = {}
 
 
 static func load_default() -> ContentPresentation:
-	var directory := OS.get_executable_path().get_base_dir().path_join("content")
+	var directory := OS.get_executable_path().get_base_dir().path_join("content/core")
 	if OS.has_feature("editor"):
-		directory = ProjectSettings.globalize_path("res://../content/v1").simplify_path()
+		directory = ProjectSettings.globalize_path("res://../content/core").simplify_path()
 	return load_from(directory.path_join("slice.json"))
 
 

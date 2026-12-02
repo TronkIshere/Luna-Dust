@@ -8,7 +8,7 @@ Issue [#74](https://github.com/TronkIshere/Luna-Dust/issues/74). Built on master
 
 ## 1. Tuning from simulator results
 
-The [P3 validation](P3_LOOP_VALIDATION.md#3-simulator-bands-gdd-11) found 1-round fights, 0 % deaths and no first death within 10 expeditions. The cause was two weak encounters, each with a single enemy. The tuning changes content data only (`content/p3/expedition.json`):
+The [P3 validation](P3_LOOP_VALIDATION.md#3-simulator-bands-gdd-11) found 1-round fights, 0 % deaths and no first death within 10 expeditions. The cause was two weak encounters, each with a single enemy. The tuning changes content data only (`content/core/expedition.json`):
 
 | Change | Before | After |
 |---|---|---|

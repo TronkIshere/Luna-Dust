@@ -2,15 +2,15 @@ class_name CharacterArt
 extends RefCounted
 ## Approved gothic comic SpriteFrames and their placement on the existing world grid.
 
-const KNIGHT_MAP := preload("res://assets/art/characters/d54/knight/knight_map.tres")
-const KNIGHT_COMBAT := preload("res://assets/art/characters/d54/knight/knight_combat.tres")
-const AWAKENED_MAP := preload("res://assets/art/characters/d54/awakened/awakened_map.tres")
-const AWAKENED_COMBAT := preload("res://assets/art/characters/d54/awakened/awakened_combat.tres")
+const KNIGHT_MAP := preload("res://assets/art/characters/heroes/knight/knight_map.tres")
+const KNIGHT_COMBAT := preload("res://assets/art/characters/heroes/knight/knight_combat.tres")
+const AWAKENED_MAP := preload("res://assets/art/characters/heroes/awakened/awakened_map.tres")
+const AWAKENED_COMBAT := preload("res://assets/art/characters/heroes/awakened/awakened_combat.tres")
 const AWAKENED_WAKE := preload("res://assets/art/characters/base/awakened_wake.tres")
 const BASE_CLASSES := ["rogue", "barber", "dustreader", "priestess"]
 const GUEST_COMBAT := {
-	"julian": preload("res://assets/art/phase65/canto_guests/julian.tres"),
-	"alice": preload("res://assets/art/phase65/canto_guests/alice.tres"),
+	"julian": preload("res://assets/art/characters/guests/julian.tres"),
+	"alice": preload("res://assets/art/characters/guests/alice.tres"),
 }
 const SKILL_CONTACT_FRAME := 3
 const MAP_DIRECTIONS := ["E", "SE", "S", "SW", "W", "NW", "N", "NE"]

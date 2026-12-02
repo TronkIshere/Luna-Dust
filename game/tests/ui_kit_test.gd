@@ -66,7 +66,7 @@ func _run() -> void:
 					var r := tex.region_rect
 					_check(r.size.x > 0 and r.end.x <= tex.texture.get_width() and r.end.y <= tex.texture.get_height(),
 						"%s/%s region lies inside its strip" % [type, item])
-					_check(tex.texture.resource_path.begins_with(UiArt.ROOT + "controls/"), "%s/%s uses the Phase 6.5 kit" % [type, item])
+					_check(tex.texture.resource_path.begins_with(UiArt.ROOT + "ui/controls/"), "%s/%s uses the Phase 6.5 kit" % [type, item])
 					if item in ["focus", "tab_focus", "cursor"]:
 						_check(not tex.draw_center, "%s/%s is an overlay (centre not drawn)" % [type, item])
 		for type in ICONS:

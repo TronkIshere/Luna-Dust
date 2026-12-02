@@ -47,7 +47,7 @@ class ExpeditionApiTest {
         token = read(login, "$.accessToken");
         account = Long.parseLong(read(login, "$.accountId"));
         if (wire == null) {
-            wire = new WireContract(Path.of("../../contracts/v2/schema.json"));
+            wire = new WireContract(Path.of("../../contracts/wire/schema.json"));
         }
     }
 

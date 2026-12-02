@@ -117,7 +117,7 @@ Merge conditions: every PR keeps contract tests green on both sides. Contract ch
 | Packaged IP-1 | [Accepted](evidence/P2_IP1_VALIDATION.md). Four outcome runs cover Windows and Ubuntu/WSL. |
 | Replay and presentation invariance | [Accepted](evidence/P2_SLICE_VALIDATION.md). Twenty distinct recorded runs reproduced. Normal, off and skip have identical outputs. |
 | Authority, data-only extension, light modifier | [Accepted](evidence/P2_SLICE_VALIDATION.md) under owner delegation for both roles. |
-| Wire v1 | [Frozen for P3](../../../contracts/v1/README.md) after actual packaged compatibility and both consumer suites. |
+| Wire v1 | [Frozen for P3](https://github.com/TronkIshere/Luna-Dust/blob/f3f0f9b9dda6f0f184dff069d1b86ac6277d5802/contracts/v1/README.md) after actual packaged compatibility and both consumer suites. |
 | External observations and independent hardware | Open in [#197](https://github.com/TronkIshere/Luna-Dust/issues/197) and [#209](https://github.com/TronkIshere/Luna-Dust/issues/209), with [owner disposition](https://github.com/TronkIshere/Luna-Dust/issues/54#issuecomment-7113038037). |
 
 All P2 component issues and QA were closed before gate processing. The gate closes with this record. The milestone can close once GitHub confirms no open P2 issues.

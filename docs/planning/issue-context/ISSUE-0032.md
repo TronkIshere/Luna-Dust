@@ -192,7 +192,7 @@ Synchronised from the GitHub issue:
 - **PR:** [#190](https://github.com/TronkIshere/Luna-Dust/pull/190)
 - **Last verified commit:** `fee5d5c0c7f71d8a314c4718e40c86a37b341e29` (combined master, 5/5 local checks).
 - **Merged commit:** [`1bd60fc`](https://github.com/TronkIshere/Luna-Dust/commit/1bd60fc9aced9b6e510f6b697c96b73bfd5f20eb)
-- **Work completed:** Authored [contract v0](../../../contracts/v0/README.md) and recorded E-05/E-09 evidence and the owner's decision.
+- **Work completed:** Authored [contract v0](https://github.com/TronkIshere/Luna-Dust/blob/f3f0f9b9dda6f0f184dff069d1b86ac6277d5802/contracts/v0/README.md) and recorded E-05/E-09 evidence and the owner's decision.
 - **Files changed:** Candidate v0 schema and contract document, decision registers and this §M.
 - **Tests run and results:** Draft 2020-12 validated. 32 valid variants and 39 rejected field/version controls. See PR for repository validation.
 - **AC status:** Accepted under the recorded owner decision and AI-assisted review instruction.

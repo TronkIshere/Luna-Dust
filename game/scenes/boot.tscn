@@ -1,6 +1,5 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=4 format=3]
 
-[ext_resource type="Script" path="res://src/placeholder_navigation.gd" id="1"]
 [ext_resource type="Script" path="res://src/runtime_boot.gd" id="2"]
 [ext_resource type="Theme" path="res://assets/ui/ui_kit_theme.tres" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/ui/title_backdrop.tscn" id="4"]
@@ -63,12 +62,6 @@ offset_left = 480.0
 offset_top = 300.0
 offset_right = 630.0
 offset_bottom = 350.0
-
-[node name="Navigate" type="Button" parent="Dev"]
-layout_mode = 2
-text = "ui.boot.legacy_slice"
-script = ExtResource("1")
-destination = "res://scenes/title.tscn"
 
 [node name="Ranked" type="Button" parent="Dev"]
 layout_mode = 2

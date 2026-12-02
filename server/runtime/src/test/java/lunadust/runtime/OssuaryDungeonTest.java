@@ -36,10 +36,10 @@ public final class OssuaryDungeonTest {
         var stable = java.util.stream.IntStream.range(0, ROLES.size()).mapToObj(i -> new LocalSettlement.Character(
                 ROLES.get(i) + "_" + (i + 1), ROLES.get(i), i + 1, lunadust.rules.StressMind.initial(0), 0, level, 0)).toList();
         roster = level == 1 ? List.of() : stable.stream().map(LocalSettlement.Character::id).toList();
-        wire = new WireContract(root.resolve("contracts/v2/schema.json"));
+        wire = new WireContract(root.resolve("contracts/wire/schema.json"));
         var rules = RankedEncounterContent.load(root);
         var ranked = new RankedSessions(rules, wire, () -> seed, ignored -> {});
-        var modifier = WorldModifier.load(root.resolve("content/v1/modifier.json"));
+        var modifier = WorldModifier.load(root.resolve("content/core/modifier.json"));
         sessions = new ExpeditionSessions(ExpeditionContent.load(root, rules), ranked, wire, () -> modifier,
                 () -> seed, traces::add, roster.isEmpty() ? new LocalSettlement(null)
                         : LocalSettlement.replaying(stable.stream().map(LocalSettlement.Character::stored).toList()),

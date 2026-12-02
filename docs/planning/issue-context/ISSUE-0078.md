@@ -70,7 +70,7 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 #### #257 `P4-ITER-01`
 
 - **Why required:** Produces an output this issue builds on.
-- **Outputs needed:** Tuned `content/p3/*.json`; A new pre-release; `docs/planning/phases/evidence/P4_PLAYTEST_REPORT.md` §6 (iteration addendum)
+- **Outputs needed:** Tuned `content/core/*.json`; A new pre-release; `docs/planning/phases/evidence/P4_PLAYTEST_REPORT.md` §6 (iteration addendum)
 - **Decisions/contracts it establishes:** Final interfaces and contracts recorded in its context §M, plus its merged code.
 - **Check before starting:** #257 is CLOSED with accepted evidence; [ISSUE-0257.md](ISSUE-0257.md) §M shows `DONE` with the merged commit; re-read its §M "Final interfaces and contracts" and "Downstream implications".
 

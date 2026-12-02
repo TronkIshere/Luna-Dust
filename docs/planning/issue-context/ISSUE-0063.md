@@ -201,7 +201,7 @@ Synchronised from the GitHub issue:
 - **Files changed:** Java expedition runtime and content, Godot boot and expedition controller, additive v2 commands/response shapes, Java and Godot integration fixtures and packaged proof.
 - **Tests run and results:** [Six packaged runs and replays](../phases/evidence/P3_63_EXPEDITION.md), including five distinct extracts with two fights each, a Desperate Retreat, real 16-slot rejections with recovery and a reordered trace control. Full exact-head local validation is attached to the PR review.
 - **AC status:** All five pass by packaged integration, ordered replay and shared Java/Godot contract cases. Runtime proof is Windows. Linux export is checked by the full local suite.
-- **Final interfaces and contracts:** [Playable expedition v2](../../../contracts/v2/README.md#playable-expedition-63). New loopback expedition endpoint, while the Phase 2 route and ranked sandbox retain their own endpoints.
+- **Final interfaces and contracts:** [Playable expedition v2](../../../contracts/wire/README.md#playable-expedition-63). New loopback expedition endpoint, while the Phase 2 route and ranked sandbox retain their own endpoints.
 - **Known limitations / remaining work:** Stress breaks, permanent Fallen gear and settlement are assigned to subsequent Phase 3 issues. The five evidence routes use a fixed four-class roster and preset prototype feature placements on seeded maps.
 - **Blockers:** None. #59, #60, #61 and #62 are closed and accepted.
 - **Decisions made during execution:** A generated main route contains two prototype encounters and the opening pack starts full so the curio teaches the pack limit. Public room map excludes undiscovered hidden rooms. Combat and exploration revisions continue together for one run.

@@ -11,7 +11,7 @@ from build_enemy_combat import ART, CONTACT, COUNT, DEFAULT_TIMING, ROOT, TweenP
 from derive_hero_normals import normal_image
 
 INDEX = ART / 'skills/combat/attack_art.json'
-BASE = ROOT / 'game/assets/art/characters/d54'
+BASE = ROOT / 'game/assets/art/characters/heroes'
 GUARD = {'knight_interpose', 'knight_brace', 'awakened_defensive_stance', 'julian_cover', 'priestess_benediction'}
 
 
@@ -124,8 +124,8 @@ def main():
     data['attacks'] = profiles
     INDEX.write_text(json.dumps(data, indent=1) + '\n', encoding='utf-8')
     old = registry.read_text(encoding='utf-8').splitlines()
-    old = [line for line in old if '"path": "game/assets/art/phase65/skills/combat/keys/' not in line]
-    index = next(i for i, line in enumerate(old) if '"path": "game/assets/art/phase65/skills/combat/rogue.png"' in line)
+    old = [line for line in old if '"path": "game/assets/art/skills/combat/keys/' not in line]
+    index = next(i for i, line in enumerate(old) if '"path": "game/assets/art/skills/combat/rogue.png"' in line)
     old[index:index] = ['  ' + json.dumps(row) + ',' for row in rows]
     registry.write_text('\n'.join(old) + '\n', encoding='utf-8')
     print(f'{len(profiles)} hero skills × {COUNT} registered keys')

@@ -15,7 +15,7 @@ from PIL import Image
 from derive_hero_normals import normal_image
 
 ROOT = Path(__file__).resolve().parents[2]
-ART = ROOT / 'game/assets/art/phase65'
+ART = ROOT / 'game/assets/art'
 MAP = ROOT / 'game/assets/art/enemies/enemy_art.json'
 PACK = ROOT / 'content/cantos/canto_01/enemies.json'
 
@@ -221,7 +221,7 @@ def phase_two_sequence(pose, skill):
 
 
 def generated_transition(creature, poses, palette):
-    path = ROOT / 'art/ref/phase65/source/phase-tells' / f'{creature}.png'
+    path = ROOT / 'art/ref/skills/phase-tells' / f'{creature}.png'
     with Image.open(path) as image:
         width, height = image.width // 3, image.height // 2
         assert image.size == (width * 3, height * 2), path
@@ -384,8 +384,8 @@ def main():
     assert covered == {row['id'].removeprefix('canto1:') for row in pack['skills']}
     MAP.write_text(json.dumps(manifest, indent=1, ensure_ascii=False) + '\n', encoding='utf-8')
     old = registry.read_text(encoding='utf-8').splitlines()
-    old = [line for line in old if '"path": "game/assets/art/phase65/enemies/actions/' not in line]
-    start = next(index for index, line in enumerate(old) if '"path": "game/assets/art/phase65/enemies/repeater_combat.png"' in line)
+    old = [line for line in old if '"path": "game/assets/art/enemies/actions/' not in line]
+    start = next(index for index, line in enumerate(old) if '"path": "game/assets/art/enemies/repeater_combat.png"' in line)
     old[start:start] = ['  ' + json.dumps(row) + ',' for row in registry_rows]
     registry.write_text('\n'.join(old) + '\n', encoding='utf-8')
 

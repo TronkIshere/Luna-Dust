@@ -28,7 +28,7 @@ def normal_image(diffuse):
 
 
 def main():
-    characters = ROOT / 'game/assets/art/characters/d54'
+    characters = ROOT / 'game/assets/art/characters/heroes'
     for character in ('knight', 'awakened'):
         for view in ('map', 'combat'):
             source = characters / character / f'{character}_{view}-atlas-00.png'

@@ -37,15 +37,15 @@ import java.util.function.LongSupplier;
 
 import static lunadust.runtime.RankedSessions.VERSIONS;
 import static lunadust.runtime.RankedSessions.token;
-import static lunadust.runtime.SessionAuthority.error;
-import static lunadust.runtime.SessionAuthority.requestId;
+import static lunadust.runtime.WireReplies.error;
+import static lunadust.runtime.WireReplies.requestId;
 
 /** Composes the exploration and ranked authorities for one continuous local expedition. */
 final class ExpeditionSessions {
     private ExpeditionContent content;
     private RankedSessions ranked;
     private final WireContract wire;
-    private final SessionAuthority.ModifierSource modifier;
+    private final WorldModifier.Source modifier;
     private final IntSupplier seeds;
     private final LongSupplier ossuaryClock;
     private final Consumer<Map<String, Object>> record;
@@ -67,26 +67,26 @@ final class ExpeditionSessions {
     private final Map<String, Receipt> hubReceipts = new HashMap<>();
 
     ExpeditionSessions(ExpeditionContent content, RankedSessions ranked, WireContract wire,
-                       SessionAuthority.ModifierSource modifier, IntSupplier seeds,
+                       WorldModifier.Source modifier, IntSupplier seeds,
                        Consumer<Map<String, Object>> record) {
         this(content, ranked, wire, modifier, seeds, record, new LocalSettlement(null));
     }
 
     ExpeditionSessions(ExpeditionContent content, RankedSessions ranked, WireContract wire,
-                       SessionAuthority.ModifierSource modifier, IntSupplier seeds,
+                       WorldModifier.Source modifier, IntSupplier seeds,
                        Consumer<Map<String, Object>> record, LocalSettlement settlement) {
         this(content, ranked, wire, modifier, seeds, record, settlement, null);
     }
 
     ExpeditionSessions(ExpeditionContent content, RankedSessions ranked, WireContract wire,
-                       SessionAuthority.ModifierSource modifier, IntSupplier seeds,
+                       WorldModifier.Source modifier, IntSupplier seeds,
                        Consumer<Map<String, Object>> record, LocalSettlement settlement, CantoExpeditions canto) {
         this(content, ranked, wire, modifier, seeds, record, settlement, canto,
                 () -> System.nanoTime() / 1_000_000);
     }
 
     ExpeditionSessions(ExpeditionContent content, RankedSessions ranked, WireContract wire,
-                       SessionAuthority.ModifierSource modifier, IntSupplier seeds, Consumer<Map<String, Object>> record,
+                       WorldModifier.Source modifier, IntSupplier seeds, Consumer<Map<String, Object>> record,
                        LocalSettlement settlement, CantoExpeditions canto, LongSupplier ossuaryClock) {
         this.ossuaryClock = ossuaryClock;
         this.content = content;
@@ -1447,7 +1447,7 @@ final class ExpeditionSessions {
     private static boolean matchesReplay(Path root, Map<?, ?> expected, List<?> commands, Long seed, int version)
             throws IOException {
         WorldModifier modifier = WorldModifier.parse(expected.get("modifier"));
-        var wire = new WireContract(root.resolve("contracts/v2/schema.json"));
+        var wire = new WireContract(root.resolve("contracts/wire/schema.json"));
         var content = RankedEncounterContent.load(root);
         var ranked = new RankedSessions(content, wire, seed::intValue, ignored -> {});
         var results = new ArrayList<Map<String, Object>>();

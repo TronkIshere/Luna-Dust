@@ -3,7 +3,7 @@
   "source_commit": "797f5f6dead66824b1aa107def73c99ead03f32f",
   "generation_records": [
     {
-      "source": "art/ref/phase65/source/loading-plates.png",
+      "source": "art/ref/skills/loading-plates.png",
       "route": "host_image",
       "model": "Codex built-in ImageGen",
       "seed": null,

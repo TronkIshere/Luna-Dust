@@ -2,7 +2,7 @@ class_name CantoBossArt
 extends Node2D
 ## Plays the approved transparent cels against the current formation and the live arena.
 
-const DIRECTORY := "res://assets/art/phase65/boss_skills/"
+const DIRECTORY := "res://assets/art/boss_skills/"
 const BOSS_ANCHOR := Vector2(502.0, 262.0)
 const SLOT_X := [278.0, 214.0, 150.0, 86.0]
 const PHASE_CELL := Vector2(256, 224)

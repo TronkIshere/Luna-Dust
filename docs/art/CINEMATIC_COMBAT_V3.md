@@ -19,7 +19,7 @@ All 91 existing body rows contain six distinct transparent images. Fifteen conta
 
 ## Shared library
 
-Three original authored strips use the 3×2 format with six 128×128 runtime cells, binary alpha, indexed material ramps and nearest filtering. The high-resolution authoring sources remain under [cinematic-v3 reference artwork](../../art/ref/phase65/cinematic-v3). Each runtime recipe records the source hash, pivot, independently timed frames and F04 peak.
+Three original authored strips use the 3×2 format with six 128×128 runtime cells, binary alpha, indexed material ramps and nearest filtering. The high-resolution authoring sources remain under [cinematic-v3 reference artwork](../../art/ref/vfx/cinematic). Each runtime recipe records the source hash, pivot, independently timed frames and F04 peak.
 
 | Effect | Tested uses | Stage |
 |---|---|---|
@@ -51,7 +51,7 @@ Run the following from the repository root. The Godot capture accepts an existin
 ```text
 python tools/art/audit_cinematic_combat.py --check
 python tools/art/pack_cinematic_vfx.py --check
-godot --headless --fixed-fps 60 --path game --script res://tests/cinematic_v3_vfx_test.gd
+godot --headless --fixed-fps 60 --path game --script res://tests/cinematic_vfx_test.gd
 ```
 
 The controlled fixture covers a class attacking, a regular enemy attacking, a resolved pull, a heavy boss hit and a miss. It tests the six effect cells, F04 alignment, pull direction, no VFX on a miss, event ordering and restoration of the tactical camera. The wider animation regression exercises 83 Canto I skills and eight phase variants.

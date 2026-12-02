@@ -2,10 +2,10 @@ class_name UiArt
 extends RefCounted
 ## Asset paths for UI and effects. Combat data still uses the pack's content IDs.
 
-const ROOT := "res://assets/art/phase65/"
-const INDEX := ROOT + "ui_art.json"
+const ROOT := "res://assets/art/"
+const INDEX := ROOT + "ui/ui_art.json"
 const COMBAT_INDEX := ROOT + "skills/combat/attack_art.json"
-const V4_INDEX := ROOT + "combat_v4/registry.json"
+const V4_INDEX := ROOT + "characters/combat/registry.json"
 static var _v4: Dictionary
 static var _v4_loaded := false
 static var _index: Dictionary

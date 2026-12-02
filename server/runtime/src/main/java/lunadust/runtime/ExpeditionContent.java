@@ -79,7 +79,7 @@ record ExpeditionContent(DungeonGenerator generator, int light, List<Exploration
     private static final List<String> STARTER_SUPPLIES = List.of("ration", "bandage", "lantern_oil", "key", "tool");
 
     static ExpeditionContent load(Path root, RankedEncounterContent ranked) throws IOException {
-        Path directory = root.resolve("content/p3");
+        Path directory = root.resolve("content/core");
         var generator = DungeonGenerator.load(directory.resolve("dungeon_chunks.json"));
         var data = object(ContentJson.read(Files.readString(directory.resolve("expedition.json"))));
         if (!"p3-expedition-v1".equals(data.get("format"))) throw new IllegalArgumentException("Unknown expedition format");

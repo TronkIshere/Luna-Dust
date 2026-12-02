@@ -10,7 +10,6 @@ signal menu_chosen(id: String)   # every menu path reports here first (tests lis
 @onready var _settings: Button = $Menu/Choices/Settings
 @onready var _credits: Button = $Menu/Choices/Credits
 @onready var _quit: Button = $Menu/Choices/Quit
-@onready var _navigate: Button = $Dev/Navigate
 @onready var _ranked: Button = $Dev/Ranked
 @onready var _status: Label = $Status
 @onready var _audio := CantoAudio.for_tree(get_tree())
@@ -32,13 +31,11 @@ func _ready() -> void:
 	_settings.pressed.connect(_choose.bind("settings"))
 	_credits.pressed.connect(_choose.bind("credits"))
 	_quit.pressed.connect(_choose.bind("quit"))
-	_navigate.pressed.connect(_try_local_log)
 	_ranked.pressed.connect(_open_ranked)
 	_quit.focus_neighbor_bottom = _quit.get_path_to(_continue)      # the menu wraps for keyboard and controller
 	_continue.focus_neighbor_top = _continue.get_path_to(_quit)
 	UiFocus.later(_online)
 	if not OS.has_feature("editor"):
-		_navigate.disabled = true
 		_status.text = "ui.boot.starting_rules"
 		_start.call_deferred()
 	if not GameSettings.value("consent_asked") and not _automated():
@@ -99,7 +96,7 @@ func _set_consent(allowed: bool) -> void:
 
 func _automated() -> bool:
 	for flag: String in OS.get_cmdline_user_args():
-		if flag.begins_with("--p3-") or flag.begins_with("--ip1") or flag == "--runtime-smoke" or flag == "--canto-campaign" or flag.begins_with("--online"):
+		if flag.begins_with("--p3-") or flag == "--runtime-smoke" or flag == "--canto-campaign" or flag.begins_with("--online"):
 			return true
 	return DisplayServer.get_name() == "headless"
 
@@ -135,8 +132,7 @@ func _start() -> void:
 		return
 
 	_status.text = ""
-	_navigate.disabled = false
-	_ranked.disabled = not FileAccess.file_exists(OS.get_executable_path().get_base_dir().path_join("contracts/v2/schema.json"))
+	_ranked.disabled = not FileAccess.file_exists(OS.get_executable_path().get_base_dir().path_join("contracts/wire/schema.json"))
 	_continue.disabled = _ranked.disabled
 	_new_game.disabled = _ranked.disabled
 	if not _continue.disabled:
@@ -165,13 +161,6 @@ func _start() -> void:
 		if SceneRouter.go_to("res://scenes/canto_campaign.tscn") != OK:
 			get_tree().quit(2)
 		return
-	for flag in OS.get_cmdline_user_args():
-		if flag.begins_with("--ip1="):
-			for option in OS.get_cmdline_user_args():
-				if option.begins_with("--ip1-playtest-log="):
-					_start_local_log(option.trim_prefix("--ip1-playtest-log="))
-			SceneRouter.go_to("res://scenes/slice_app.tscn")
-			return
 	if OS.get_cmdline_user_args().has("--runtime-smoke"):
 		print("RUNTIME READY ", runtime.content_hash)
 		print("RUNTIME STARTUP MS ", Time.get_ticks_msec() - started_at)
@@ -181,7 +170,6 @@ func _start() -> void:
 ## Online (OQ-40): the backend is the authority, so no local rules process is started.
 func _start_online() -> void:
 	_status.text = ""
-	_navigate.disabled = false
 	_ranked.disabled = true
 	_continue.disabled = false
 	_new_game.disabled = false

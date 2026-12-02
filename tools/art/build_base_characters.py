@@ -15,7 +15,7 @@ from build_recruit_walks import bodies, pack_walk, write
 from derive_hero_normals import normal_image
 
 SOURCE_REV = '0112ef8f6fe443f61655f7dbc530ff4f0f73de5b'
-PHASE_ART = 'game/assets/art/phase65/'
+PHASE_ART = 'game/assets/art/phase65/'  # layout at SOURCE_REV, read from git history
 FOLDER = ROOT / 'game/assets/art/characters/base'
 STUDIES = ROOT / 'art/ref/characters/base/source'
 RECORD = ROOT / 'art/pixellab/characters/base_characters.json'
@@ -73,7 +73,7 @@ def pack_wake(check):
     source = STUDIES / 'awakened-wake.png'
     rows = sorted(connected_subjects(source, 6, minimum_fraction=0.004), key=lambda figure: figure[1])
     poses = [pose for i in (0, 3) for _, _, pose in sorted(rows[i:i+3], key=lambda figure: figure[0])]
-    approved = ROOT / 'game/assets/art/characters/d54/awakened/awakened_map-atlas-00.png'
+    approved = ROOT / 'game/assets/art/characters/heroes/awakened/awakened_map-atlas-00.png'
     swatches = colors(Image.open(approved).convert('RGBA'))
     frames = []
     for pose, height in zip(poses, (19, 22, 26, 31, 34, 39), strict=True):

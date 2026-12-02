@@ -29,7 +29,7 @@
     "#############################################################################################"
   ],
   "plate": {
-    "image": "res://assets/art/environment/canto_reconstruction/world_guild_hall_layout.png",
+    "image": "res://assets/art/environment/world/world_guild_hall_layout.png",
     "firebox": [1467, 123, 34, 40],
     "occluders": [
       [
@@ -306,7 +306,7 @@
       "flag": "FLAG_FIRE_LIT",
       "scale": 0.8,
       "glow": 178,
-      "animation": "res://assets/art/environment/canto_reconstruction/world_guild_hall_fire.tres"
+      "animation": "res://assets/art/environment/world/world_guild_hall_fire.tres"
     }
   ]
 }
