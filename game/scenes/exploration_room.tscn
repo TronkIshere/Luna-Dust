@@ -1,7 +1,7 @@
 [gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://src/exploration/exploration_room.gd" id="1"]
-[ext_resource type="SpriteFrames" path="res://assets/slice/scout_map.tres" id="2"]
+[ext_resource type="SpriteFrames" path="res://assets/art/placeholder/scout_map.tres" id="2"]
 [ext_resource type="Script" path="res://src/exploration/top_down_camera.gd" id="3_camera"]
 
 [node name="ExplorationRoom" type="Node2D"]

@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cf6xcu8fnqejj"
-path="res://.godot/imported/scout_map.png-1a5c491d6845d3032cec31677a764261.ctex"
+path="res://.godot/imported/scout_map.png-57e8ba3ee4e1e4e2be4f08ab7de11703.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/slice/scout_map.png"
-dest_files=["res://.godot/imported/scout_map.png-1a5c491d6845d3032cec31677a764261.ctex"]
+source_file="res://assets/art/placeholder/scout_map.png"
+dest_files=["res://.godot/imported/scout_map.png-57e8ba3ee4e1e4e2be4f08ab7de11703.ctex"]
 
 [params]
 

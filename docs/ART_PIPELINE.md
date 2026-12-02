@@ -25,7 +25,7 @@ The full rules are in [CANTO_I_PRODUCTION_SPEC.md](CANTO_I_PRODUCTION_SPEC.md) �
 
 ## P2 placeholder art pipeline
 
-> Superseded for Canto I art by the section above and the [Art Bible](ART_BIBLE.md). Kept for the P2 slice sheets in `game/assets/slice/`.
+> Superseded for Canto I art by the section above and the [Art Bible](ART_BIBLE.md). Kept for the P2 slice sheets in `game/assets/art/placeholder/`.
 
 Use one low-detail top-down sheet and one more detailed staged combat sheet per unit. These original placeholder sprites establish the format for the slice. Their palette and proportions are temporary.
 
@@ -39,7 +39,7 @@ Common metal is `#CBBD99`. Keep transparent areas at alpha zero and draw opaque 
 ## Add a unit
 
 1. Draw frame cells on a transparent grid in Aseprite or another pixel editor. Use a 64 × 64 cell for exploration and 96 × 96 for combat. Use two columns and one row per animation. Keep the feet anchored within the cell when swapping combat poses so a stationary attacker stays in place.
-2. Export a standard RGBA PNG under `game/assets/slice/`. Name the exploration sheet `<unit_id>_map.png` and the combat sheet `<unit_id>_combat.png`, using lowercase letters, digits and underscores. Godot imports it as a lossless Texture2D with mipmaps off. Use a nearest filter and whole-pixel coordinates at integer scale.
+2. Export a standard RGBA PNG under `game/assets/art/placeholder/`. Name the exploration sheet `<unit_id>_map.png` and the combat sheet `<unit_id>_combat.png`, using lowercase letters, digits and underscores. Godot imports it as a lossless Texture2D with mipmaps off. Use a nearest filter and whole-pixel coordinates at integer scale.
 3. In Godot add an AnimatedSprite2D, set Sprite Frames to a new SpriteFrames, and use **Add frames from a sprite sheet**. Set the horizontal count to 2 and the vertical count to the number of rows. Select the left and right cells for each row and add them in that order. Save the SpriteFrames beside the PNG as `<unit_id>_map.tres` or `<unit_id>_combat.tres`. Keep it and the PNG in version control along with Godot's import sidecar.
 4. Use these row names in order. Loop the idle and movement clips. Play reactions once. Use 6 FPS for idle, walk and reactions, and 9 FPS for run.
 

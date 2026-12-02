@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://fvi17uyc4dv"
-path="res://.godot/imported/foe_map.png-9fd422f7bc47445b5af0a081ea6aab46.ctex"
+uid="uid://bmjogwa8t4nag"
+path="res://.godot/imported/scout_combat.png-99940865310b19ac9fe426bbe1a87866.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/slice/foe_map.png"
-dest_files=["res://.godot/imported/foe_map.png-9fd422f7bc47445b5af0a081ea6aab46.ctex"]
+source_file="res://assets/art/placeholder/scout_combat.png"
+dest_files=["res://.godot/imported/scout_combat.png-99940865310b19ac9fe426bbe1a87866.ctex"]
 
 [params]
 

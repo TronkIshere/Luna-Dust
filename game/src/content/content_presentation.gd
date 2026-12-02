@@ -3,10 +3,10 @@ extends RefCounted
 ## Projects asset keys from the pack. Rules values stay in the Java authority.
 
 const TABLES := ["characters", "enemies", "skills", "statuses", "rooms"]
-const SCOUT_MAP = preload("res://assets/slice/scout_map.tres")
-const SCOUT_COMBAT = preload("res://assets/slice/scout_combat.tres")
-const FOE_MAP = preload("res://assets/slice/foe_map.tres")
-const FOE_COMBAT = preload("res://assets/slice/foe_combat.tres")
+const SCOUT_MAP = preload("res://assets/art/placeholder/scout_map.tres")
+const SCOUT_COMBAT = preload("res://assets/art/placeholder/scout_combat.tres")
+const FOE_MAP = preload("res://assets/art/placeholder/foe_map.tres")
+const FOE_COMBAT = preload("res://assets/art/placeholder/foe_combat.tres")
 
 var content_hash := ""
 var party_member := ""
@@ -17,7 +17,7 @@ static func load_default() -> ContentPresentation:
 	var directory := OS.get_executable_path().get_base_dir().path_join("content/core")
 	if OS.has_feature("editor"):
 		directory = ProjectSettings.globalize_path("res://../content/core").simplify_path()
-	return load_from(directory.path_join("slice.json"))
+	return load_from(directory.path_join("catalog.json"))
 
 
 static func load_from(path: String) -> ContentPresentation:

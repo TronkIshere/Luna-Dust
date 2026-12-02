@@ -206,8 +206,11 @@ def godot_step():
             if not (os.path.isfile(artifact) and os.path.getsize(artifact) > 0):
                 print(f'Godot did not produce {artifact}. Check the {GODOT_VERSION} export templates.')
                 return False
+        # Start from empty data folders so files from an earlier layout never ship beside the build.
+        for stale in ('content', 'contracts'):
+            shutil.rmtree(Path(directory) / stale, ignore_errors=True)
         content_directory = Path(directory) / 'content'
-        content_directory.mkdir(exist_ok=True)
+        content_directory.mkdir()
         shutil.copyfile(Path(ROOT) / 'content' / 'manifest.json', content_directory / 'manifest.json')
         shutil.copytree(Path(ROOT) / 'content' / 'core', content_directory / 'core', dirs_exist_ok=True)
         shutil.copytree(Path(ROOT) / 'content' / 'cantos', content_directory / 'cantos', dirs_exist_ok=True)

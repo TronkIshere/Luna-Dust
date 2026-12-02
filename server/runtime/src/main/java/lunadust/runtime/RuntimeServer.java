@@ -46,7 +46,7 @@ public final class RuntimeServer {
         Path root = Path.of(args[0]);
         Path ready = Path.of(args[1]);
         String token = args[2];
-        var catalogue = ContentCatalog.load(root.resolve("content/core/slice.json"));
+        var catalogue = ContentCatalog.load(root.resolve("content/core/catalog.json"));
         Path modifier = root.resolve("content/core/modifier.json");
         WorldModifier.load(modifier);
         IntSupplier seeds = new SecureRandom()::nextInt;

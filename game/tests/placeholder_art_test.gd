@@ -14,7 +14,7 @@ func _run() -> void:
 	check(ids.size() > 0, "the skill mapping lists skills")
 	var hud := preload("res://scenes/ui/combat_hud.tscn").instantiate() as CombatHud
 	root.add_child(hud)
-	var view: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/combat_hud_v0.json"))["view"]
+	var view: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/combat_hud_view.json"))["view"]
 	view["actions"] = ids.map(func(id: String) -> Dictionary: return {"skill_id": id, "target_ids": ["foe"]})
 	check(hud.present(view) == OK, "the HUD accepts a view with every mapped skill")
 	var seen_icons := {}

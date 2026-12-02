@@ -2,7 +2,7 @@ extends SceneTree
 ## V4 roster playback. Optional arguments are capture directory and authoritative High Tide trace.
 
 const REGISTRY := "res://assets/art/characters/combat/registry.json"
-const HIGH_TIDE_TRACE := "res://tests/fixtures/cinematic_v4_high_tide.json"
+const HIGH_TIDE_TRACE := "res://tests/fixtures/high_tide_trace.json"
 const PHASE_TWO_HP := 1
 const STAGES := {"root_mother": "boss_ossuary_well", "moonwatch_beast": "boss_moonwatch",
 	"tide_eye_matriarch": "boss_tide_matriarch", "tidewarden": "boss_tidewarden_grotto"}

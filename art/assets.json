@@ -239,19 +239,19 @@
   },
   {
    "path": "docs/planning/phases/evidence/P6_ART00_room_a.png", "batch": "phase6_evidence",
-   "source": "art/build/slice/scenes/ruins_room_a.png",
+   "source": "art/build/samples/scenes/ruins_room_a.png",
    "kind": "scene",
    "note": "room layout A (tilemap of the kit)"
   },
   {
    "path": "docs/planning/phases/evidence/P6_ART00_room_b.png", "batch": "phase6_evidence",
-   "source": "art/build/slice/scenes/ruins_room_b.png",
+   "source": "art/build/samples/scenes/ruins_room_b.png",
    "kind": "scene",
    "note": "room layout B (tilemap of the kit)"
   },
   {
    "path": "docs/planning/phases/evidence/P6_ART00_room_c.png", "batch": "phase6_evidence",
-   "source": "art/build/slice/scenes/ruins_room_c.png",
+   "source": "art/build/samples/scenes/ruins_room_c.png",
    "kind": "scene",
    "note": "room layout C (tilemap of the kit)"
   },

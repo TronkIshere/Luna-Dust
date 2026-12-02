@@ -33,7 +33,7 @@ var _busy := false
 
 
 func _ready() -> void:
-	theme = preload("res://assets/ui/slice_theme.tres")
+	theme = preload("res://assets/ui/panel_theme.tres")
 	var fields := VBoxContainer.new()
 	add_child(fields)
 	var name_label := Label.new()
