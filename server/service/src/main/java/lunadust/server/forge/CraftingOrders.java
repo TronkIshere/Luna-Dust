@@ -60,6 +60,11 @@ public class CraftingOrders {
     }
 
     StoredResponse fund(long account, String item, int quantity, long price, String key) {
+        return fund(account, item, quantity, price, key, null, 0);
+    }
+
+    /** Funds an order; with an integration key, the key's open escrow must stay within its limit (P13 §6.4). */
+    StoredResponse fund(long account, String item, int quantity, long price, String key, Long integration, long limit) {
         requireEnabled();
         String recipe = gearRecipe(item);
         if (!(recipe != null ? forge.hasRecipe(recipe) && quantity <= 5
@@ -70,13 +75,17 @@ public class CraftingOrders {
                     long open = jdbc.sql("SELECT count(*) FROM crafting_orders WHERE funder_account = ? AND status = 'open'")
                             .param(account).query(Long.class).single();
                     if (open >= MAX_OPEN) throw conflict("order_limit", "The guild already has " + MAX_OPEN + " open orders.");
+                    if (integration != null && jdbc.sql("""
+                            SELECT coalesce(sum(price_minor), 0) FROM crafting_orders WHERE integration_key = ? AND status = 'open'""")
+                            .param(integration).query(Long.class).single() + price > limit)
+                        throw conflict("integration_limit", "This integration key has reached its LD limit.");
                     long funder = player(account);
                     if (ledger.exactBalance(funder).movePointRight(6).compareTo(BigDecimal.valueOf(price)) < 0)
                         throw conflict("order_insufficient_funds", "The guild treasury cannot cover this order.");
                     var row = jdbc.sql("""
-                            INSERT INTO crafting_orders (funder_account, item_id, quantity, price_minor, expires_at)
-                            VALUES (?, ?, ?, ?, clock_timestamp() + interval '72 hours') RETURNING *""")
-                            .params(account, item, quantity, price).query(CraftingOrders::order).single();
+                            INSERT INTO crafting_orders (funder_account, item_id, quantity, price_minor, expires_at, integration_key)
+                            VALUES (?, ?, ?, ?, clock_timestamp() + interval '72 hours', ?) RETURNING *""")
+                            .params(account, item, quantity, price, integration).query(CraftingOrders::order).single();
                     long before = ledger.balance(funder);
                     long tx = ledger.postMinorDust("crafting-order:" + row.id() + ":fund", "Crafting order funded",
                             List.of(new Ledger.Leg(funder, -price), new Ledger.Leg(escrow(), price)));
@@ -143,7 +152,8 @@ public class CraftingOrders {
                     delivered = Map.of("item", row.item(), "quantity", row.quantity());
                 }
                 jdbc.sql("""
-                        UPDATE crafting_orders SET status = 'settled', closed_at = clock_timestamp(), close_tx = ?, delivered = ?::jsonb
+                        UPDATE crafting_orders SET status = 'settled', closed_at = clock_timestamp(), close_tx = ?, delivered = ?::jsonb,
+                            event_seq = nextval('crafting_order_events')
                         WHERE id = ?""").params(tx, ContentJson.write(delivered), id).update();
                 return receipt(get(id, false), account, 200);
             });
@@ -191,7 +201,9 @@ public class CraftingOrders {
         long tx = ledger.postMinorDust("crafting-order:" + row.id() + ":refund", "Crafting order refunded",
                 List.of(new Ledger.Leg(escrow(), -row.price()), new Ledger.Leg(funder, row.price())));
         forge.orderMove(row.funder(), seq, row.id(), "refund", null, 0, ledger.balance(funder) - before);
-        jdbc.sql("UPDATE crafting_orders SET status = ?, closed_at = clock_timestamp(), close_tx = ? WHERE id = ?")
+        jdbc.sql("""
+                UPDATE crafting_orders SET status = ?, closed_at = clock_timestamp(), close_tx = ?,
+                    event_seq = nextval('crafting_order_events') WHERE id = ?""")
                 .params(status, tx, row.id()).update();
     }
 
@@ -203,6 +215,62 @@ public class CraftingOrders {
     /** The recipe code for an orderable forged weapon or armour piece, otherwise null. */
     static String gearRecipe(String item) {
         return item.matches("canto1:forge_[vt][0-9]{2}") ? item.substring("canto1:forge_".length()).toUpperCase(Locale.ROOT) : null;
+    }
+
+    /** The public order record of contracts/ecosystem/v1 (no account IDs). */
+    Map<String, Object> publicOrder(long id) {
+        return publicOrder(get(id, false), now());
+    }
+
+    static Map<String, Object> publicOrder(Order row, Instant now) {
+        long cut = row.price() / 40;
+        var view = new LinkedHashMap<String, Object>();
+        view.put("id", row.id());
+        view.put("item", row.item());
+        view.put("quantity", row.quantity());
+        view.put("price_minor", row.price());
+        view.put("net_minor", row.price() - 2 * cut);
+        view.put("fee_minor", cut);
+        view.put("burn_minor", cut);
+        view.put("status", row.status());
+        view.put("expires_at", row.expires().getEpochSecond());
+        view.put("claimed", row.claimedAt(now));
+        view.put("integration", row.integration());
+        return view;
+    }
+
+    List<Map<String, Object>> board() {
+        requireEnabled();
+        Instant now = now();
+        return jdbc.sql("SELECT * FROM crafting_orders WHERE status = 'open' AND expires_at > clock_timestamp() ORDER BY id LIMIT 200")
+                .query(CraftingOrders::order).list().stream().map(row -> publicOrder(row, now)).toList();
+    }
+
+    /** Closed orders after a cursor, in closing order, as unsigned settlement event bodies. */
+    List<Map<String, Object>> settlements(long after) {
+        requireEnabled();
+        Instant now = now();
+        return jdbc.sql("""
+                SELECT o.*, extract(epoch FROM o.closed_at)::bigint AS closed_epoch,
+                    NOT EXISTS (SELECT 1 FROM wallet_links w WHERE w.account_id = o.supplier_account) AS wallet_free
+                FROM crafting_orders o WHERE event_seq > ? ORDER BY event_seq LIMIT 100""").param(after)
+                .query((rs, n) -> {
+                    var row = order(rs, n);
+                    var event = new LinkedHashMap<String, Object>();
+                    event.put("type", row.status().equals("settled") ? "order.settled" : "order.refunded");
+                    event.put("event_id", rs.getLong("event_seq"));
+                    event.put("order", publicOrder(row, now));
+                    event.put("closed_at", rs.getLong("closed_epoch"));
+                    if (row.status().equals("settled")) {
+                        event.put("delivered", ContentJson.read(row.delivered()));
+                        event.put("supplier_wallet_free", rs.getBoolean("wallet_free"));
+                    }
+                    return (Map<String, Object>) event;
+                }).list();
+    }
+
+    Long integrationOf(long id) {
+        return get(id, false).integration();
     }
 
     private Order get(long id, boolean forUpdate) {
@@ -251,7 +319,7 @@ public class CraftingOrders {
         return new Order(rs.getLong("id"), rs.getLong("funder_account"), rs.getObject("supplier_account", Long.class),
                 rs.getString("item_id"), rs.getInt("quantity"), rs.getLong("price_minor"), rs.getString("status"),
                 rs.getObject("expires_at", OffsetDateTime.class).toInstant(), claim == null ? null : claim.toInstant(),
-                rs.getString("delivered"));
+                rs.getString("delivered"), rs.getObject("integration_key", Long.class));
     }
 
     private static ApiException unavailable() { return conflict("order_unavailable", "This order is no longer open."); }
@@ -259,7 +327,7 @@ public class CraftingOrders {
     private static ApiException conflict(String code, String message) { return new ApiException(HttpStatus.CONFLICT, code, message); }
 
     record Order(long id, long funder, Long supplier, String item, int quantity, long price, String status, Instant expires,
-                 Instant claimExpires, String delivered) {
+                 Instant claimExpires, String delivered, Long integration) {
         boolean openAt(Instant now) { return status.equals("open") && expires.isAfter(now); }
         boolean claimedAt(Instant now) { return status.equals("open") && claimExpires != null && claimExpires.isAfter(now); }
     }

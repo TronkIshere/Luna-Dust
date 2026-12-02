@@ -45,6 +45,8 @@ public class SecurityConfig {
                         // Wallet link page and its calls: authorized by the single-use challenge, not a token (#139).
                         .requestMatchers("/wallet/link.html", "/wallet/challenges/*", "/wallet/link").permitAll()
                         .requestMatchers("/wallet/market.html", "/wallet/market.js").permitAll()
+                        // Integrations (P13 #423): anonymous reads, and writes authorized by an X-Integration-Key in the controller.
+                        .requestMatchers("/integrations/v1/public/**", "/integrations/v1/orders", "/integrations/v1/orders/*/cancel").permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(o -> o

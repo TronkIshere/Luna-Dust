@@ -62,6 +62,7 @@ class AuditTest {
                 "/admin/audit", new String[] {"GET", "/admin/audit", null},
                 "/admin/ledger/reconciliation", new String[] {"GET", "/admin/ledger/reconciliation", null},
                 "/admin/market/v1/daily", new String[] {"GET", "/admin/market/v1/daily?day=2026-12-01", null},
+                "/admin/orders/v1/metrics", new String[] {"GET", "/admin/orders/v1/metrics?days=14", null},
                 "/admin/packs/{pack}/activate", new String[] {"POST", "/admin/packs/core/activate", "{\"version\":1}"},
                 "/admin/packs/{pack}/deactivate", new String[] {"POST", "/admin/packs/canto1/deactivate", ""},
                 "/admin/world", new String[] {"GET", "/admin/world", null},
