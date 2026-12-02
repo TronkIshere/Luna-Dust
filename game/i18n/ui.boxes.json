@@ -2797,6 +2797,25 @@
   "ui.quest_board.empty": {
    "w": 450,
    "lines": 1
-  }
+  },
+  "ui.orders.tab": {"w": 500, "lines": 3},
+  "ui.orders.offer": {"w": 500, "lines": 3},
+  "ui.orders.accept": {"w": 500, "lines": 3},
+  "ui.orders.deliver": {"w": 500, "lines": 3},
+  "ui.orders.cancel": {"w": 500, "lines": 3},
+  "ui.orders.accepted": {"w": 500, "lines": 3},
+  "ui.orders.delivered": {"w": 500, "lines": 3},
+  "ui.orders.cancelled": {"w": 500, "lines": 3},
+  "ui.orders.closed": {"w": 500, "lines": 3},
+  "ui.orders.status.settled": {"w": 500, "lines": 3},
+  "ui.orders.status.cancelled": {"w": 500, "lines": 3},
+  "ui.orders.status.expired": {"w": 500, "lines": 3},
+  "ui.orders.empty": {"w": 500, "lines": 3},
+  "ui.market.error.order_claimed": {"w": 500, "lines": 3},
+  "ui.market.error.order_not_claimed": {"w": 500, "lines": 3},
+  "ui.market.error.order_delivery_mismatch": {"w": 500, "lines": 3},
+  "ui.market.error.order_funder_away": {"w": 500, "lines": 3},
+  "ui.market.error.order_item_locked": {"w": 500, "lines": 3},
+  "ui.market.error.order_unavailable": {"w": 500, "lines": 3}
  }
 }

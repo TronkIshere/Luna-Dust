@@ -2,17 +2,20 @@ class_name SanctuaryMarket
 extends Control
 
 const API := "/sanctuary/market/v1"
+const ORDERS := "/sanctuary/orders/v1"
 const MINOR_PER_CENT := 10000
 const MINOR_PER_LD := 1000000
 
 var _remote: RemoteSession
 var _view: Dictionary = {}
+var _orders: Dictionary = {}
 var _busy := false
 var _tabs := TabContainer.new()
 var _search := LineEdit.new()
 var _category := OptionButton.new()
 var _browse_rows := VBoxContainer.new()
 var _history_rows := VBoxContainer.new()
+var _order_rows := VBoxContainer.new()
 var _balance := Label.new()
 var _notice := Label.new()
 var _item := OptionButton.new()
@@ -91,6 +94,7 @@ func _ready() -> void:
 	_price.text_changed.connect(func(_value: String) -> void: _render_sell())
 	_quantity.value_changed.connect(func(_value: float) -> void: _render_sell())
 	_scroll(_tab("ui.market.history"), _history_rows)
+	_scroll(_tab("ui.orders.tab"), _order_rows)
 	_notice.custom_minimum_size.y = 19
 	_notice.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	page.add_child(_notice)
@@ -131,6 +135,9 @@ func _refresh() -> void:
 	else:
 		_view = result["response"]
 		_notice.text = "" if _view.get("smith", false) else tr("ui.market.smith_required")
+	# Guild-funded orders share the board with every account type (P13 #422).
+	var orders := await _remote.call_api(HTTPClient.METHOD_GET, ORDERS)
+	_orders = orders["response"] if orders.get("status") == 200 else {}
 	_render()
 
 
@@ -148,6 +155,7 @@ func _render() -> void:
 			_item.select(_item.item_count - 1)
 	_render_sell()
 	_render_history()
+	_render_orders()
 
 
 func _render_browse() -> void:
@@ -198,6 +206,32 @@ func _render_history() -> void:
 			row.add_child(_button("ui.market.cancel_lot", _cancel.bind(int(lot["id"]))))
 	if _history_rows.get_child_count() == 0:
 		_history_rows.add_child(_label("ui.market.no_receipts"))
+
+
+func _render_orders() -> void:
+	_clear(_order_rows)
+	for order: Dictionary in _orders.get("orders", []):
+		var row := _row(_order_rows, order)
+		var hours := ceili(maxf(0, int(order["expires_at"]) - int(_orders.get("now", 0))) / 3600.0)
+		_row_info(row, Localization.display(str(order["item"])), tr("ui.orders.offer") % [
+			int(order["quantity"]), _amount(int(order["net_minor"])), hours])
+		var id := int(order["id"])
+		var button: Button
+		if order["mine"]:
+			button = _button("ui.orders.cancel", _action.bind("/%d/cancel" % id, null, "ui.orders.cancelled", ORDERS, 3))
+			button.disabled = order["claimed"]
+		elif order["supplying"]:
+			button = _button("ui.orders.deliver", _action.bind("/%d/deliver" % id, null, "ui.orders.delivered", ORDERS, 3))
+		else:
+			button = _button("ui.orders.accept", _action.bind("/%d/accept" % id, null, "ui.orders.accepted", ORDERS, 3))
+			button.disabled = order["claimed"]
+		row.add_child(button)
+	for order: Dictionary in _orders.get("mine", []):
+		if order["status"] != "open":
+			_row_info(_row(_order_rows, order), Localization.display(str(order["item"])), tr("ui.orders.closed") % [
+				int(order["id"]), tr("ui.orders.status." + str(order["status"]))])
+	if _order_rows.get_child_count() == 0:
+		_order_rows.add_child(_label("ui.orders.empty"))
 
 
 func _render_sell() -> void:
@@ -319,17 +353,17 @@ func _open_trace(id: int) -> void:
 	_trace_dialog.popup_centered(Vector2i(502, 236))
 
 
-func _action(path: String, data: Variant, success: String) -> void:
+func _action(path: String, data: Variant, success: String, base: String = API, tab: int = 2) -> void:
 	if _busy:
 		return
 	_busy = true
 	_render_sell()
-	var result := await _remote.call_api(HTTPClient.METHOD_POST, API + path, data)
+	var result := await _remote.call_api(HTTPClient.METHOD_POST, base + path, data)
 	_busy = false
 	await _refresh()
 	if result.get("status") in [200, 201]:
 		_notice.text = tr(success)
-		_tabs.current_tab = 2
+		_tabs.current_tab = tab
 	else:
 		var code: String = result.get("response", {}).get("code", "")
 		var key := "ui.market.error." + code
