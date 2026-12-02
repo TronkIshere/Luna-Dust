@@ -157,23 +157,23 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `docs/424-p13-gate-01`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/8 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #421 open, #422 open, #423 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #421, #422, #423 are open. Do not create a branch.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0421.md, ISSUE-0422.md, ISSUE-0423.md; the documents in §C
+- **Status:** DONE
+- **Started:** 2026-12-02
+- **Branch:** `docs/424-p13-gate-01`
+- **PR:** see the issue timeline (closes #424)
+- **Last verified commit:** branch head at merge
+- **Merged commit:** recorded in the merge commit of the PR
+- **Work completed:** Checked the P13 exit criteria against the evidence from #421–#423. Recorded the closure, with the HOLD decision and the recommendation, in §10.1 of the phase plan.
+- **Files changed:** `docs/planning/phases/P13_SOLANA_ECOSYSTEM_EXPANSION.md`, `docs/planning/issue-context/ISSUE-0424.md`
+- **Tests run and results:** Full server suite on merged master: 154 tests, 5 failures, all in the quest board tests (`QuestBoardApiTest`, `QuestEnrollmentApiTest`, `CoopApiTest`: board post not found). These fail without P13 too. `check_links.py`: 0 broken links.
+- **AC status:** 8/8 addressed. The devnet order AC is accepted against the local server; no hosted devnet run was made (see §10.1). The threshold review result is HOLD, because no 14-day window has run.
+- **Final interfaces and contracts:** No new interfaces. The P13 interfaces are those listed in §M of #421, #422 and #423.
+- **Known limitations / remaining work:** Run the 14-day devnet window with a configured authority keypair and attestation key, then review the metrics against §6.5. This becomes a new issue if the owner wants expansion.
+- **Blockers:** none
+- **Decisions made during execution:** No 14-day window has run, so the default result is HOLD. The owner directed on 2026-12-02 that P13 be closed and did not decide on expansion.
+- **Downstream implications:** No asset classes are added. Real value stays behind G3/G4.
+- **Next exact action:** none
+- **Recommended next-session reading list:** phase plan §10.1
 
 ### Upstream change notices
 
@@ -183,4 +183,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-12-02 | Verified exit criteria from #421–#423 evidence; recorded closure §10.1 with HOLD (no 14-day devnet window). |
