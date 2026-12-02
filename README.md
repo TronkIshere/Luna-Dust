@@ -37,15 +37,82 @@ Luna Dust aims to extend its lifespan by giving players reasons to return for ta
 
 Free mainline Cantos keep friends on the same story. Between chapters, the long-term plan is to use the World Director for rotating expedition conditions and shared objectives. Guild challenges, newcomer runs and creator showcases can give players practical ways to participate. The team is exploring how collective choices could leave visible consequences in later story beats. The closed beta will measure voluntary repeat play, return after a loss, and day-7 and day-30 retention to learn what brings players back. [Business model and player retention](docs/planning/phases/evidence/P7_99_BUSINESS_MODEL.md) · [Live operations plan](docs/LIVE_OPERATIONS.md)
 
-## Solana on Devnet
+## Solana Technical Implementation
 
-Phase 13 added the following, on Solana devnet only:
+Luna Dust uses Solana for weapon ownership and for moving Luna Dust (LD) in and out of the game. All gameplay, the economy ledger and crafting remain with the game server. Every chain feature is switched off by default and runs only on Solana devnet.
 
-- **Ownership checks before custody moves.** The reconciler compares on-chain weapon ownership with the server's custody records. While any mismatch is open, weapon deposits, withdrawals and listings are refused with `bridge_reconciliation`. [Evidence](docs/planning/phases/evidence/P13_OWNERSHIP.md)
-- **Funded crafting orders.** A player locks LD in escrow to order gear. Another player accepts the order and delivers the gear from their Forge inventory to get paid. No wallet is needed to fill an order. Unfilled orders expire after 72 hours and return the escrow. Fees and burns are recorded in the ledger. The Sanctuary market has an **Orders** tab. [Evidence](docs/planning/phases/evidence/P13_FUNDED_ORDERS.md)
-- **Ecosystem contract v1.** Outside tools can read public orders, asset ownership and settlement events. Each settlement event carries an Ed25519 signature. With a revocable integration key that has a spending limit, a tool can also fund and cancel orders. [`guild-order-bot.mjs`](tools/integrations/guild-order-bot.mjs) is a working example. [Contract](contracts/ecosystem/v1/README.md) · [Evidence](docs/planning/phases/evidence/P13_INTEGRATION.md)
+### Network and asset standards
 
-Expansion is **on hold** until a 14-day devnet measurement window meets the thresholds in the phase plan. Mainnet, real-value trading and new tokens remain blocked behind G3/G4. [Phase 13 plan and closure record](docs/planning/phases/P13_SOLANA_ECOSYSTEM_EXPANSION.md)
+- **Network:** Solana devnet. The server refuses to start against mainnet, and devnet access requires an explicit approval flag. A local validator and a mock adapter cover development and tests.
+- **Weapons:** [Metaplex Core](https://developers.metaplex.com/core) assets.
+- **Luna Dust:** an SPL Token-2022 test mint with six decimals.
+- **Wallets:** any Wallet Standard wallet, such as Phantom, Solflare or MetaMask with a Solana account. To link a wallet, the player signs a single-use server challenge, and the server verifies the Ed25519 signature.
+
+### On-chain asset architecture
+
+- A withdrawn weapon becomes a Core asset in the player's linked wallet. The server keeps the asset address against the original in-game item ID, template and issuer.
+- While the asset is outside the game, the in-game item is locked. It cannot be equipped, traded or taken on an expedition.
+- The chain records who owns the asset. Stats, durability, equipment and combat stay in the game's own records.
+- Chain writes go through a transactional outbox. The worker stores the signed transaction before sending it and resends the same signature after an ambiguous response, so a retry never mints or pays twice.
+
+### Weapon ownership lifecycle
+
+`Mint → Withdraw → Transfer → Deposit → Verify → Reconcile`
+
+| Step | What happens |
+|---|---|
+| Mint and withdraw | In town, the holder withdraws an eligible weapon. The server mints a Core asset straight into the linked wallet and locks the in-game item. |
+| Transfer | The asset can move between wallets. The devnet marketplace sells it for test LD in a transaction both wallets sign. The seller receives 95 %, the issuer 3 % and the treasury 1 %, and the remaining 1 % is burned. |
+| Deposit | The current holder signs a transfer to the game's custody address. The weapon returns, under its original item ID, to the account that deposited it, which can be a buyer rather than the original owner. |
+| Verify | The server credits a deposit or a sale only after the transaction is `finalized` and the asset's on-chain owner matches the expected address. |
+| Reconcile | `ChainReconciler` runs every 10 minutes and on demand. It compares asset owners and token balances with the server's records and stores each run. |
+
+### Security and ownership verification
+
+- Deposits, withdrawals and LD transfers are credited only after a finalized transaction whose instructions match what the server issued.
+- Every operation is idempotent, keyed by an idempotency key or a transaction signature. A repeated deposit, payout or proof is applied once.
+- Wallet links use single-use challenges that are bound to one account and expire after 5 minutes. One wallet can link to only one account.
+- While any reconciliation run reports a mismatch, the weapon bridge stops withdrawals, deposits and listings with `bridge_reconciliation` until an operator resolves it. Mismatches also write an audit alert.
+- No private key is stored in the repository. The devnet authority keypair and the attestation signing key are configured outside the code.
+
+### Phase 13: ecosystem expansion
+
+**Portable weapon ownership**
+- Weapons move between the game and external wallets in both directions.
+- The game tracks the holder of a withdrawn weapon across transfers and records drift without blocking a legitimate sale.
+- A deposited weapon keeps its identity and returns under its original item ID.
+
+**Guild-funded crafting orders**
+- A guild or player locks LD in escrow to order gear. Another player accepts the order and delivers from their Forge inventory to get paid. Suppliers need no wallet.
+- Orders expire after 72 hours and refund the escrow. Settlement, the 2.5 % fee and the 2.5 % burn are recorded in the game ledger, not in an on-chain program.
+- The Sanctuary market has an **Orders** tab.
+
+**External ecosystem integration**
+- [Ecosystem contract v1](contracts/ecosystem/v1/README.md) is a versioned schema for asset ownership records, orders, receipts and settlement events.
+- Integration keys are revocable and carry a spending limit. A key can fund and cancel only its own orders.
+- Anyone can read public orders, asset ownership and a settlement event feed without an account.
+- Each settlement event carries an Ed25519 attestation that a third party can verify.
+- [`guild-order-bot.mjs`](tools/integrations/guild-order-bot.mjs) is a standalone integration. It funds an order, follows the feed and verifies each signature.
+
+[Ownership](docs/planning/phases/evidence/P13_OWNERSHIP.md) · [Funded orders](docs/planning/phases/evidence/P13_FUNDED_ORDERS.md) · [Integration](docs/planning/phases/evidence/P13_INTEGRATION.md) · [Phase plan and closure](docs/planning/phases/P13_SOLANA_ECOSYSTEM_EXPANSION.md)
+
+### On-chain and off-chain responsibilities
+
+| On chain (Solana devnet) | Off chain (game server) |
+|---|---|
+| Weapon assets (Metaplex Core) | Combat, exploration and expedition rules |
+| Wallet ownership | Inventory, equipment and item locks |
+| Weapon transfers and marketplace sales | Crafting, Forge and crafting orders with escrow |
+| Test LD deposits, withdrawals and burns | The double-entry LD ledger, fees and settlement |
+| Finalized transaction records | Verification, reconciliation and the audit log |
+
+The game stays playable without a wallet, and reconciliation never changes gameplay state.
+
+### Development scope
+
+Luna Dust targets Solana devnet for its hackathon build. The integration demonstrates working ownership, transfer and settlement flows. It does not claim production readiness, a mainnet deployment or a completed security audit. Real-value trading and new tokens stay behind separate approval gates. Expansion beyond Phase 13 is **on hold** until a 14-day devnet measurement window meets the phase thresholds.
+
+Devnet receipts: [weapon mint, sale and deposit](docs/planning/phases/evidence/P9_WEAPON_MARKET.md) · [LD deposit and withdrawal](docs/planning/phases/evidence/P12_3C_MARKET_LD_PILOT.md)
 
 ## Financial Plan
 
