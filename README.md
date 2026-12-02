@@ -39,80 +39,88 @@ Free mainline Cantos keep friends on the same story. Between chapters, the long-
 
 ## Solana Technical Implementation
 
-Luna Dust uses Solana for weapon ownership and for moving Luna Dust (LD) in and out of the game. All gameplay, the economy ledger and crafting remain with the game server. Every chain feature is switched off by default and runs only on Solana devnet.
+Luna Dust uses Solana for weapon ownership and for moving Luna Dust (LD) between the game and player wallets. Combat, inventory, crafting and the LD ledger stay on the game server. Every chain feature is off by default and runs only on Solana devnet.
 
-### Network and asset standards
+### Network, standards and programs
 
-- **Network:** Solana devnet. The server refuses to start against mainnet, and devnet access requires an explicit approval flag. A local validator and a mock adapter cover development and tests.
+- **Network:** Solana devnet. The adapter accepts a local validator and, with an explicit approval flag, devnet. It refuses every other cluster, including mainnet. A mock adapter covers the automated tests.
 - **Weapons:** [Metaplex Core](https://developers.metaplex.com/core) assets.
-- **Luna Dust:** an SPL Token-2022 test mint with six decimals.
-- **Wallets:** any Wallet Standard wallet, such as Phantom, Solflare or MetaMask with a Solana account. To link a wallet, the player signs a single-use server challenge, and the server verifies the Ed25519 signature.
-
-### On-chain asset architecture
-
-- A withdrawn weapon becomes a Core asset in the player's linked wallet. The server keeps the asset address against the original in-game item ID, template and issuer.
-- While the asset is outside the game, the in-game item is locked. It cannot be equipped, traded or taken on an expedition.
-- The chain records who owns the asset. Stats, durability, equipment and combat stay in the game's own records.
-- Chain writes go through a transactional outbox. The worker stores the signed transaction before sending it and resends the same signature after an ambiguous response, so a retry never mints or pays twice.
+- **LD on chain:** an SPL Token-2022 test mint with six decimals.
+- **Wallets:** any Wallet Standard wallet, such as Phantom, Solflare or MetaMask with a Solana account.
+- **No custom on-chain program.** The Java server builds transactions from existing programs: Metaplex Core, SPL Token-2022, the Associated Token Account program and Memo. There is no Anchor program and no on-chain escrow.
 
 ### Weapon ownership lifecycle
 
 `Mint → Withdraw → Transfer → Deposit → Verify → Reconcile`
 
-| Step | What happens |
+| Step | Implementation |
 |---|---|
-| Mint and withdraw | In town, the holder withdraws an eligible weapon. The server mints a Core asset straight into the linked wallet and locks the in-game item. |
-| Transfer | The asset can move between wallets. The devnet marketplace sells it for test LD in a transaction both wallets sign. The seller receives 95 %, the issuer 3 % and the treasury 1 %, and the remaining 1 % is burned. |
-| Deposit | The current holder signs a transfer to the game's custody address. The weapon returns, under its original item ID, to the account that deposited it, which can be a buyer rather than the original owner. |
-| Verify | The server credits a deposit or a sale only after the transaction is `finalized` and the asset's on-chain owner matches the expected address. |
-| Reconcile | `ChainReconciler` runs every 10 minutes and on demand. It compares asset owners and token balances with the server's records and stores each run. |
+| Mint and withdraw | In town, the holder withdraws an eligible weapon to their linked wallet. The server locks the in-game item and mints a Core asset directly to that wallet through a transactional outbox. Each withdrawal derives its asset address deterministically, so a retry cannot mint twice. |
+| Transfer | The asset is an ordinary Core asset, so any wallet can transfer it. The devnet marketplace sells it for test LD in one transaction that both wallets sign. That transaction pays the seller 95 %, the first withdrawing wallet a 3 % royalty and the treasury 1 %. It burns the remaining 1 % and transfers the Core asset. |
+| Deposit | The current holder signs a Core transfer to a deposit address derived from the asset and their wallet under the Memo program. No private key exists for that address, so the asset can never move again. The weapon returns, under its original item ID, to the account that deposited it. A later withdrawal mints a new asset. |
+| Verify | The server reads the transaction at `finalized` commitment and checks that its instructions match the ones it issued. It also checks the asset's on-chain owner. Only then does it unlock the item or credit a deposit or sale. A deposit is recorded once, so a replay or duplicate signature does nothing. |
+| Reconcile | `ChainReconciler` runs every 10 minutes and on demand. It compares on-chain asset owners and LD balances with the server's records and stores each run. While an asset is withdrawn, the holder it observes becomes the expected owner, so wallet-to-wallet trading is not an error. A deposited asset must sit exactly at its deposit address. |
 
-### Security and ownership verification
+**Preserved identity.** The Core asset's attributes carry:
+- the in-game instance ID;
+- the template and its stats (slot, rarity, damage, crit, accuracy, speed and classes);
+- the withdrawal history.
 
-- Deposits, withdrawals and LD transfers are credited only after a finalized transaction whose instructions match what the server issued.
-- Every operation is idempotent, keyed by an idempotency key or a transaction signature. A repeated deposit, payout or proof is applied once.
-- Wallet links use single-use challenges that are bound to one account and expire after 5 minutes. One wallet can link to only one account.
-- While any reconciliation run reports a mismatch, the weapon bridge stops withdrawals, deposits and listings with `bridge_reconciliation` until an operator resolves it. Mismatches also write an audit alert.
-- No private key is stored in the repository. The devnet authority keypair and the attestation signing key are configured outside the code.
+Wear and equipment state stay in the game record. The item is locked during a withdrawal, never deleted, and keeps its wear when it is deposited back, including into another account.
 
-### Phase 13: ecosystem expansion
+### Security and failure handling
 
-**Portable weapon ownership**
-- Weapons move between the game and external wallets in both directions.
-- The game tracks the holder of a withdrawn weapon across transfers and records drift without blocking a legitimate sale.
-- A deposited weapon keeps its identity and returns under its original item ID.
-
-**Guild-funded crafting orders**
-- A guild or player locks LD in escrow to order gear. Another player accepts the order and delivers from their Forge inventory to get paid. Suppliers need no wallet.
-- Orders expire after 72 hours and refund the escrow. Settlement, the 2.5 % fee and the 2.5 % burn are recorded in the game ledger, not in an on-chain program.
-- The Sanctuary market has an **Orders** tab.
-
-**External ecosystem integration**
-- [Ecosystem contract v1](contracts/ecosystem/v1/README.md) is a versioned schema for asset ownership records, orders, receipts and settlement events.
-- Integration keys are revocable and carry a spending limit. A key can fund and cancel only its own orders.
-- Anyone can read public orders, asset ownership and a settlement event feed without an account.
-- Each settlement event carries an Ed25519 attestation that a third party can verify.
-- [`guild-order-bot.mjs`](tools/integrations/guild-order-bot.mjs) is a standalone integration. It funds an order, follows the feed and verifies each signature.
-
-[Ownership](docs/planning/phases/evidence/P13_OWNERSHIP.md) · [Funded orders](docs/planning/phases/evidence/P13_FUNDED_ORDERS.md) · [Integration](docs/planning/phases/evidence/P13_INTEGRATION.md) · [Phase plan and closure](docs/planning/phases/P13_SOLANA_ECOSYSTEM_EXPANSION.md)
+- **Wallet links:** the player signs a server challenge, and the server verifies the Ed25519 signature. Each challenge works once, is bound to one account and expires after 5 minutes. One wallet can link to only one account.
+- **Idempotency:** every mint, deposit, LD transfer and payout is keyed by an idempotency key or a transaction signature. The outbox stores a signed transaction before sending it and resends the same signature after an ambiguous response.
+- **Mismatch handling:** a missing asset or a misplaced deposit makes the reconciliation run report a mismatch and writes an audit alert. Until an operator resolves it, the weapon bridge refuses withdrawals, deposits and listings with `bridge_reconciliation`. Reconciliation never changes gameplay state.
+- **Keys:** no keypair is stored in the repository. The devnet authority and the attestation signing key are configured outside the code.
+- **No audit:** no security audit has been performed.
 
 ### On-chain and off-chain responsibilities
 
 | On chain (Solana devnet) | Off chain (game server) |
 |---|---|
-| Weapon assets (Metaplex Core) | Combat, exploration and expedition rules |
-| Wallet ownership | Inventory, equipment and item locks |
-| Weapon transfers and marketplace sales | Crafting, Forge and crafting orders with escrow |
-| Test LD deposits, withdrawals and burns | The double-entry LD ledger, fees and settlement |
+| Weapon assets (Metaplex Core) and their owners | Combat, exploration and expedition rules |
+| Wallet-to-wallet weapon transfers | Inventory, equipment, wear and item locks |
+| Weapon marketplace sales in test LD | Crafting, the Forge and crafting orders |
+| Test LD deposits, withdrawals and burns (Token-2022) | The double-entry LD ledger, fees and settlement |
 | Finalized transaction records | Verification, reconciliation and the audit log |
 
-The game stays playable without a wallet, and reconciliation never changes gameplay state.
+The game uses this split so that it stays fast, deterministic and playable without a wallet. Solana provides portable, publicly verifiable ownership. The server stays the authority for every gameplay rule.
+
+### Phase 13: ecosystem expansion
+
+**Portable weapon ownership**
+- Weapons move between the game and external wallets in both directions, and reconciliation follows them across wallet trades.
+- The bridge stops while ownership disagrees with the server's records.
+- A deposited weapon keeps its identity and its wear.
+
+**Guild-funded crafting orders**
+- A guild or player funds an order with LD. The server moves the funds into an escrow account in its own ledger, not on chain.
+- A supplier accepts the order and delivers gear from their Forge inventory. Suppliers need no wallet.
+- On delivery, the supplier receives the price minus a 2.5 % fee and a 2.5 % burn. An order that is not filled within 72 hours, or is cancelled, refunds the funder.
+- Settlement is part of the authoritative game economy. The Sanctuary market has an **Orders** tab.
+
+**External ecosystem integration**
+- [Ecosystem contract v1](contracts/ecosystem/v1/README.md) defines versioned schemas for asset ownership records, orders, receipts and settlement events.
+- Integration keys are revocable and carry a spending limit. A key can fund and cancel only its own orders.
+- Anyone can read public orders, asset ownership and a settlement event feed without an account.
+- Order receipts, ownership records and settlement events carry Ed25519 attestations that a third party can verify.
+- [`guild-order-bot.mjs`](tools/integrations/guild-order-bot.mjs) is a standalone Node integration. It funds an order, follows the feed and verifies every signature.
+
+**Status of Phase 13:**
+- Implemented and covered by automated tests against a local server.
+- Crafting orders and attestations are off-chain by design.
+- Phase 13 created no new devnet transactions. The earlier devnet runs below remain the on-chain evidence.
+- Expansion is **on hold** until a 14-day devnet measurement window meets the phase thresholds.
+
+[Ownership](docs/planning/phases/evidence/P13_OWNERSHIP.md) · [Funded orders](docs/planning/phases/evidence/P13_FUNDED_ORDERS.md) · [Integration](docs/planning/phases/evidence/P13_INTEGRATION.md) · [Phase plan and closure](docs/planning/phases/P13_SOLANA_ECOSYSTEM_EXPANSION.md)
 
 ### Development scope
 
-Luna Dust targets Solana devnet for its hackathon build. The integration demonstrates working ownership, transfer and settlement flows. It does not claim production readiness, a mainnet deployment or a completed security audit. Real-value trading and new tokens stay behind separate approval gates. Expansion beyond Phase 13 is **on hold** until a 14-day devnet measurement window meets the phase thresholds.
+Luna Dust targets Solana devnet for its hackathon build. The weapon mint, sale and deposit flow and the LD deposit and withdrawal flow have each run on devnet, and their receipts are linked below. The project does not claim production readiness, a mainnet deployment or a security audit. Real-value trading and new tokens stay behind separate approval gates.
 
-Devnet receipts: [weapon mint, sale and deposit](docs/planning/phases/evidence/P9_WEAPON_MARKET.md) · [LD deposit and withdrawal](docs/planning/phases/evidence/P12_3C_MARKET_LD_PILOT.md)
+Devnet evidence: [weapon bridge and marketplace](docs/planning/phases/evidence/P9_WEAPON_MARKET.md) · [LD deposit and withdrawal](docs/planning/phases/evidence/P12_3C_MARKET_LD_PILOT.md)
 
 ## Financial Plan
 
