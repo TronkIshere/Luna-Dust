@@ -210,7 +210,7 @@ Synchronised from the GitHub issue:
 
 ### Set-piece self-check
 
-On 2026-11-28, the engineering walkthrough checked the observed sequence in each saved run: landmark, matching boss victory, objective and full extraction. All four solo traces matched the independent replay state hashes. For each hosted route both accounts shared the expedition and encounter IDs, reached the objective and extracted. [Existing room captures](../../../art/ref/environment/canto-dungeon-v4/godot.png) and [room graph](../../../art/ref/environment/canto-dungeon-v4/so-do.png) accompany the checklist.
+On 2026-11-28, the engineering walkthrough checked the observed sequence in each saved run: landmark, matching boss victory, objective and full extraction. All four solo traces matched the independent replay state hashes. For each hosted route both accounts shared the expedition and encounter IDs, reached the objective and extracted. [Existing room captures](../../../old_files/art/ref/environment/canto-dungeon-v4/godot.png) and [room graph](../../../old_files/art/ref/environment/canto-dungeon-v4/so-do.png) accompany the checklist.
 
 | Planning beat | Authored landmark observed in the solo trace | Matching boss and objective verified solo and hosted |
 |---|---|---|

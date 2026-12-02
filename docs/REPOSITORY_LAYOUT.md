@@ -15,6 +15,7 @@ This page defines where code, content and assets belong and how to name them. `p
 | `scripts/` | Automation: `ci/` validators and their tests, `planning/`, `canon/`, `env-check/` |
 | `docs/` | Design, planning and evidence documents |
 | `landing-page/` | Static landing site |
+| `old_files/` | Retired art sources, drawing tools and reference images that nothing reads ([README](../old_files/README.md)). Do not add to it. |
 | `.github/`, `.claude/` | Repository automation and agent configuration |
 
 Add a new top-level folder only together with a row in this table and in `TOP_LEVEL` of the check.

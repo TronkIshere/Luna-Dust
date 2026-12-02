@@ -2,7 +2,7 @@
 
 Each kit strip (game/assets/art/ui/controls/<name>.png) holds 5 frames in the state order normal, hover, pressed,
 focus, disabled. This script maps them onto Godot theme items as 9-slice StyleBoxTextures (region = one frame).
-Run by tools/art/build.py after the art is copied; deterministic, so a rebuild leaves no diff.
+Run it directly: python tools/art/ui_theme.py. Deterministic, so a rebuild leaves no diff.
 """
 import os
 
