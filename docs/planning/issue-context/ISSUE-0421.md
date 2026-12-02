@@ -149,27 +149,15 @@ Synchronised from the GitHub issue:
 - **PR:** see the issue timeline (closes #421)
 - **Last verified commit:** branch head at merge
 - **Merged commit:** recorded in the merge commit of the PR
-- **Work completed:** Implemented the custody rules in phase plan §6.1 on top of the P9 weapon bridge.
-  - The reconciler records the observed holder of a withdrawn asset and flags only a missing one.
-  - A deposited asset must stay in custody.
-  - Any open reconciliation problem blocks withdraw, deposit and list with `bridge_reconciliation`.
-  - Evidence: [P13_OWNERSHIP.md](../phases/evidence/P13_OWNERSHIP.md).
+- **Work completed:** Implemented the custody rules in phase plan §6.1 on top of the P9 weapon bridge. · The reconciler records the observed holder of a withdrawn asset and flags only a missing one. · A deposited asset must stay in custody. · Any open reconciliation problem blocks withdraw, deposit and list with `bridge_reconciliation`. · Evidence: [P13_OWNERSHIP.md](../phases/evidence/P13_OWNERSHIP.md).
 - **Files changed:** `server/service/src/main/java/lunadust/server/chain/ChainReconciler.java`, `server/service/src/main/java/lunadust/server/trade/WeaponBridge.java`, `server/service/src/test/java/lunadust/server/trade/WeaponBridgeTest.java`, `docs/planning/phases/evidence/P13_OWNERSHIP.md`
 - **Tests run and results:** `./mvnw -pl service -am test -Dtest=WeaponBridgeTest,ChainReconcilerTest,ItemLockTest,TradeApiTest` passed: 1, 4, 2 and 12 tests, 0 failures.
 - **AC status:** 5/5 verified. The deposit AC is verified by tests together with the P9 devnet signatures; no new devnet run was made (see limitations).
-- **Final interfaces and contracts:**
-  - New refusal code `bridge_reconciliation` (409) on `POST /bridge/v1/weapons`, the deposit endpoint and the list endpoint.
-  - `weapon_withdrawals.expected_owner` now tracks the observed wallet holder while an asset is withdrawn.
-  - Bridge endpoints are otherwise unchanged; see [P9_WEAPON_MARKET.md](../phases/evidence/P9_WEAPON_MARKET.md#try-it).
-- **Known limitations / remaining work:**
-  - No new devnet transactions: this machine has no devnet authority keypair. The evidence cites the P9 devnet mint, sale and deposit signatures, and gives the command to refresh it.
-  - The client flow is the P9 API flow; there is no wallet page for weapons.
-  - Withdrawing the same item again mints a new Core asset, and the old asset stays in custody. This is P9 behaviour.
+- **Final interfaces and contracts:** New refusal code `bridge_reconciliation` (409) on `POST /bridge/v1/weapons`, the deposit endpoint and the list endpoint. · `weapon_withdrawals.expected_owner` now tracks the observed wallet holder while an asset is withdrawn. · Bridge endpoints are otherwise unchanged; see [P9_WEAPON_MARKET.md](../phases/evidence/P9_WEAPON_MARKET.md#try-it).
+- **Known limitations / remaining work:** No new devnet transactions: this machine has no devnet authority keypair. The evidence cites the P9 devnet mint, sale and deposit signatures, and gives the command to refresh it. · The client flow is the P9 API flow; there is no wallet page for weapons. · Withdrawing the same item again mints a new Core asset, and the old asset stays in custody. This is P9 behaviour.
 - **Blockers:** none
 - **Decisions made during execution:** Freeze on any open problem in the latest reconciliation report, including balance mismatches and `chain_unavailable`. An operator clears the freeze with a clean run.
-- **Downstream implications:**
-  - #423 can publish asset records from `weapon_withdrawals` (holder, deposited flag).
-  - #424 must show a clean reconciliation report.
+- **Downstream implications:** #423 can publish asset records from `weapon_withdrawals` (holder, deposited flag). · #424 must show a clean reconciliation report.
 - **Next exact action:** none
 - **Recommended next-session reading list:** P13_OWNERSHIP.md; phase plan §6.1
 
