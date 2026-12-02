@@ -7,7 +7,7 @@
     "p3_classes": "content/core/characters.json",
     "p3_ranked": "content/core/ranked_encounters.json",
     "p3_expedition": "content/core/expedition.json",
-    "slice": "content/core/slice.json"
+    "slice": "content/core/catalog.json"
   },
   "asset_indexes": {
     "heroes": "game/assets/art/skills/combat/attack_art.json",
@@ -11573,7 +11573,7 @@
       "portrait": null,
       "references": [],
       "idle_clips": [],
-      "fallback_reference": "game/assets/slice/foe_combat.tres",
+      "fallback_reference": "game/assets/art/placeholder/foe_combat.tres",
       "elite_encounters": [],
       "movement_language": "Preserve watchman's actual silhouette when an identity reference has been approved.",
       "catalog_source": "content/core/ranked_encounters.json",
@@ -11609,7 +11609,7 @@
       "portrait": null,
       "references": [],
       "idle_clips": [],
-      "fallback_reference": "game/assets/slice/foe_combat.tres",
+      "fallback_reference": "game/assets/art/placeholder/foe_combat.tres",
       "elite_encounters": [
         "bone_watch",
         "sealed_watch"
@@ -11667,7 +11667,7 @@
       "portrait": null,
       "references": [],
       "idle_clips": [],
-      "fallback_reference": "game/assets/slice/foe_combat.tres",
+      "fallback_reference": "game/assets/art/placeholder/foe_combat.tres",
       "elite_encounters": [
         "sealed_watch"
       ],
@@ -11724,7 +11724,7 @@
       "portrait": null,
       "references": [],
       "idle_clips": [],
-      "fallback_reference": "game/assets/slice/foe_combat.tres",
+      "fallback_reference": "game/assets/art/placeholder/foe_combat.tres",
       "elite_encounters": [
         "bone_watch",
         "sealed_watch"
@@ -11788,9 +11788,9 @@
         "death",
         "stress"
       ],
-      "fallback_reference": "game/assets/slice/scout_combat.tres",
+      "fallback_reference": "game/assets/art/placeholder/scout_combat.tres",
       "movement_language": "Establish an approved silhouette before replacing the vertical-slice artwork.",
-      "catalog_source": "content/core/slice.json",
+      "catalog_source": "content/core/catalog.json",
       "abilities": [
         {
           "id": "strike",
@@ -11829,9 +11829,9 @@
         "death",
         "stress"
       ],
-      "fallback_reference": "game/assets/slice/foe_combat.tres",
+      "fallback_reference": "game/assets/art/placeholder/foe_combat.tres",
       "movement_language": "Establish an approved silhouette before replacing the vertical-slice artwork.",
-      "catalog_source": "content/core/slice.json",
+      "catalog_source": "content/core/catalog.json",
       "abilities": [
         {
           "id": "claw",

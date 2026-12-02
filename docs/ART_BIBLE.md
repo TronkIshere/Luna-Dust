@@ -273,7 +273,7 @@ Each GD issue posts a wireframe on its issue before building, and builds to it.
 
 **Phase 6 baseline appendix.** Sections 9–13 preserve the earlier captures, file contracts and comparisons for the refactor.
 
-Built from [art/src/slice/](../art/src/slice) with `python tools/art/build.py`. Captures are in `docs/planning/phases/evidence/` and on #292.
+Built from [art/src/samples/](../art/src/samples) with `python tools/art/build.py`. Captures are in `docs/planning/phases/evidence/` and on #292.
 
 ### 9.1 What was built
 

@@ -9,7 +9,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	Localization.set_language("en", false)
-	var fixture: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/combat_hud_v0.json"))
+	var fixture: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/combat_hud_view.json"))
 	var hud := preload("res://scenes/ui/combat_hud.tscn").instantiate() as CombatHud
 	var room := preload("res://scenes/ui/exploration_hud.tscn").instantiate() as ExplorationHud
 	var stack := ScreenStack.new()

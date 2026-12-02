@@ -9,8 +9,8 @@ import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
-SCHEMA = ROOT / 'content' / 'schemas' / 'slice-v1.schema.json'
-CONTENT = ROOT / 'content' / 'core' / 'slice.json'
+SCHEMA = ROOT / 'content' / 'schemas' / 'catalog.schema.json'
+CONTENT = ROOT / 'content' / 'core' / 'catalog.json'
 
 
 def unique_object(pairs):

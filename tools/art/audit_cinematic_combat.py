@@ -15,8 +15,8 @@ CANTO = Path("content/cantos/canto_01")
 REPORT = Path("docs/art/combat_v3_manifest.json")
 ROLES = {"barber_surgeon": "barber"}
 LEGACY = {
-    "scout": "game/assets/slice/scout_combat.tres",
-    "foe": "game/assets/slice/foe_combat.tres",
+    "scout": "game/assets/art/placeholder/scout_combat.tres",
+    "foe": "game/assets/art/placeholder/foe_combat.tres",
 }
 MOVEMENT = {
     "knight": "Grounded shield and sword. Plant the rear boot, load the hips, move the whole armor mass.",
@@ -59,7 +59,7 @@ SOURCE_INDEXES = {
     "p3_classes": Path("content/core/characters.json"),
     "p3_ranked": Path("content/core/ranked_encounters.json"),
     "p3_expedition": Path("content/core/expedition.json"),
-    "slice": Path("content/core/slice.json"),
+    "slice": Path("content/core/catalog.json"),
 }
 
 

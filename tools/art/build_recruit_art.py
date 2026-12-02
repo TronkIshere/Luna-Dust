@@ -128,7 +128,7 @@ def main():
     for role in ROLES:
         body_swatches = swatches
         if role == 'knight':
-            lock = (REF.parent / 'd54-characters-16.hex').read_text(encoding='utf-8')
+            lock = (REF.parent / 'heroes-16.hex').read_text(encoding='utf-8')
             body_swatches = np.array([tuple(bytes.fromhex(row[1:])) for row in lock.splitlines()], dtype=np.int32)
         frames, overlap = body_pair(role, body_swatches)
         for index, frame in enumerate(frames, 1):

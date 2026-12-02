@@ -73,8 +73,8 @@ func test_feedback(shake: bool, flicker: bool) -> void:
 	var camera := Camera2D.new()
 	var foe := AnimatedSprite2D.new()
 	var scout := AnimatedSprite2D.new()
-	foe.sprite_frames = load("res://assets/slice/foe_combat.tres") as SpriteFrames
-	scout.sprite_frames = load("res://assets/slice/scout_combat.tres") as SpriteFrames
+	foe.sprite_frames = load("res://assets/art/placeholder/foe_combat.tres") as SpriteFrames
+	scout.sprite_frames = load("res://assets/art/placeholder/scout_combat.tres") as SpriteFrames
 	foe.position = Vector2(90, 40)
 	scout.position = Vector2(30, 40)
 	foe.set_meta(&"combat_side", "enemy")

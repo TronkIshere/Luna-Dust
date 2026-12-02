@@ -23,7 +23,7 @@ func _run() -> void:
 			var size := 64 if view == "map" else 96
 			var clips := MAP_CLIPS if view == "map" else COMBAT_CLIPS
 			var asset := "%s_%s" % [unit, view]
-			var frames := load("res://assets/slice/%s.tres" % asset) as SpriteFrames
+			var frames := load("res://assets/art/placeholder/%s.tres" % asset) as SpriteFrames
 			check(frames != null, "%s loads" % asset)
 			if frames == null:
 				continue

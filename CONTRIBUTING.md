@@ -36,7 +36,7 @@ An issue is done only when ([§3](docs/planning/execution/GITHUB_WORKFLOW.md#3-i
 
 - every Acceptance Criterion is checked with linked evidence (PR, CI run, report, recording or decision record — "works locally" is not evidence);
 - required checks passed; the PR was reviewed under GITHUB_WORKFLOW §5.1 (a non-author approval, or a documented solo-review exception); and its merge was explicitly authorized and done;
-- deliverables exist at the stated paths and the named documents are updated;
+- deliverables exist at the stated paths and the named documents are updated; new files follow [the repository layout](docs/REPOSITORY_LAYOUT.md) (`python scripts/ci/check_layout.py`);
 - integration requirements are satisfied;
 - context §M is `DONE` with the merged commit, and downstream (**Blocks**) issues were notified.
 

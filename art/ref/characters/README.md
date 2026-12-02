@@ -7,7 +7,7 @@ The owner approved the exploration and combat sprite sets below. Use them togeth
 | Knight | [8-direction walk](knight/walk.png) | [Base poses](knight/combat-poses.png) · [Six skill keyframe sets](knight/combat-skills.png) | [Map](../../../game/assets/art/characters/heroes/knight/knight_map.tres) · [Combat](../../../game/assets/art/characters/heroes/knight/knight_combat.tres) |
 | The Awakened (Người Tỉnh Dậy) | [8-direction walk](awakened/walk.png) | [Base poses](awakened/combat-poses.png) · [Four prologue skill keyframe sets](awakened/combat-skills.png) | [Map](../../../game/assets/art/characters/heroes/awakened/awakened_map.tres) · [Combat](../../../game/assets/art/characters/heroes/awakened/awakened_combat.tres) |
 
-Both Godot sets use transparent 64×64 exploration cells, four walk frames per direction, and transparent 256×256 combat cells. The scene origins are at (32, 58) and (128, 244), respectively. The shared [16-colour swatch](d54-characters-16.hex) is drawn from the project's [palette](../../palette.json).
+Both Godot sets use transparent 64×64 exploration cells, four walk frames per direction, and transparent 256×256 combat cells. The scene origins are at (32, 58) and (128, 244), respectively. The shared [16-colour swatch](heroes-16.hex) is drawn from the project's [palette](../../palette.json).
 
 Keep the Knight's helmet closed and the visor dark. Keep the Awakened's eyes in the hair shadow and preserve the asymmetric equipment, right-handed sword and empty vial on the left hip. The Awakened's missing cast shadow is a runtime lighting rule.
 

@@ -133,7 +133,7 @@ The 1v1 battle consumes the same catalog. Enemy actions and round initiative rol
 
 ## 4. Canto content architecture [A]
 
-The core catalogue is `content/core/slice.json`, with shape declared in `content/schemas/slice-v1.schema.json`. Run `python scripts/ci/validate_content.py` to check the schema and IDs. The validator identifies missing references and orphan definitions. Java's `ContentCatalog` also validates the file at load time and owns the gameplay values. Godot's `ContentPresentation` uses the IDs for presentation Resources, with a placeholder by side for a new valid unit that has no dedicated sprite. Both compute SHA-256 over the exact same UTF-8 content bytes. The release export copies the pack beside each executable. Keep that pack intact when distributing either build.
+The core catalogue is `content/core/catalog.json`, with shape declared in `content/schemas/catalog.schema.json`. Run `python scripts/ci/validate_content.py` to check the schema and IDs. The validator identifies missing references and orphan definitions. Java's `ContentCatalog` also validates the file at load time and owns the gameplay values. Godot's `ContentPresentation` uses the IDs for presentation Resources, with a placeholder by side for a new valid unit that has no dedicated sprite. Both compute SHA-256 over the exact same UTF-8 content bytes. The release export copies the pack beside each executable. Keep that pack intact when distributing either build.
 
 Goal: future Cantos can be added **without rewriting core systems or breaking saves**, and without building a DLC platform.
 

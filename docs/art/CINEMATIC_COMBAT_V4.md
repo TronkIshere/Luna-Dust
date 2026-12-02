@@ -16,4 +16,4 @@ godot --headless --editor --path game --import
 godot --headless --fixed-fps 60 --path game --script res://tests/combat_roster_test.gd
 ```
 
-For rendered evidence, run the same test with the compatibility renderer and give it an existing output directory after `--`. It captures F01, F03, F04, F05 and F06 for each registered attack, with samples from the animation timeline for GIF previews. The [High Tide fixture](../../game/tests/fixtures/cinematic_v4_high_tide.json) replays the turn-six ranked battle response from seed 2, including the two rank changes, the confirmed +3 Stress and zero HP change. The other visual cases use controlled combat fixtures.
+For rendered evidence, run the same test with the compatibility renderer and give it an existing output directory after `--`. It captures F01, F03, F04, F05 and F06 for each registered attack, with samples from the animation timeline for GIF previews. The [High Tide fixture](../../game/tests/fixtures/high_tide_trace.json) replays the turn-six ranked battle response from seed 2, including the two rank changes, the confirmed +3 Stress and zero HP change. The other visual cases use controlled combat fixtures.

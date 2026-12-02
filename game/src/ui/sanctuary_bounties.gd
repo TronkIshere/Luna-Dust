@@ -18,7 +18,7 @@ var _back: Button
 
 
 func _ready() -> void:
-	theme = preload("res://assets/ui/slice_theme.tres")
+	theme = preload("res://assets/ui/panel_theme.tres")
 	position = Vector2(12, 10)
 	size = Vector2(616, 340)
 	var scroll := ScrollContainer.new()

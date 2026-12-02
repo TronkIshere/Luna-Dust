@@ -195,6 +195,7 @@ At $24,000 in opening cash, this schedule has a $28,000 funding gap against the 
 | [TECHNICAL_ARCHITECTURE.md](docs/TECHNICAL_ARCHITECTURE.md) | Godot client, Rules Engine, backend, persistence, Canto content architecture, future blockchain integration |
 | [LIVE_OPERATIONS.md](docs/LIVE_OPERATIONS.md) | The World Director, world state, live events, monitoring |
 | [Development Environment](docs/DEVELOPMENT_ENVIRONMENT.md) | Local setup, testing and exports |
+| [Repository Layout](docs/REPOSITORY_LAYOUT.md) | Where code, content and assets belong, and the naming rules CI enforces |
 | [Art Bible](docs/ART_BIBLE.md) | Pixel art direction, lighting, materials and asset standards |
 | [Financial and Economy Plan](docs/planning/phases/evidence/P7_371_FINANCIAL_PLAN.md) | Cash runway, funding assumptions, player incentives and decision gates |
 | [ROADMAP.md](docs/ROADMAP.md) | Development milestones vs. Canto releases, gates, priorities |
