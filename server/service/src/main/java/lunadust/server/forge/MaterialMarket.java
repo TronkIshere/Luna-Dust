@@ -206,7 +206,7 @@ class MaterialMarket {
         if (!enabled) throw new ApiException(HttpStatus.NOT_FOUND, "market_unavailable", "The materials market is closed.");
     }
 
-    private static boolean allowed(Set<String> gates, String item) {
+    static boolean allowed(Set<String> gates, String item) {
         if (!gates.contains("smith")) return false;
         int tier = mineralTier(item);
         return tier == 2 || tier == 3 && gates.size() > 2 || marketSupply(item);

@@ -142,23 +142,23 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/422-p13-order-01`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/5 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #420 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #420 are open. Do not create a branch.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0420.md; the documents in §C
+- **Status:** DONE
+- **Started:** 2026-12-02
+- **Branch:** `feature/422-p13-order-01`
+- **PR:** see the issue timeline (closes #422)
+- **Last verified commit:** branch head at merge
+- **Merged commit:** recorded in the merge commit of the PR
+- **Work completed:** Added the guild-funded crafting order service: `CraftingOrders`, `CraftingOrderController` and migration `V31__crafting_orders.sql`. Escrow is counted in the P12.3c test LD reserve. Added the Orders tab to the Sanctuary market panel, with EN and VI strings. Evidence: [P13_FUNDED_ORDERS.md](../phases/evidence/P13_FUNDED_ORDERS.md).
+- **Files changed:** `server/service/src/main/java/lunadust/server/forge/{CraftingOrders,CraftingOrderController,Forge,MarketDustBridge,MaterialMarket}.java`, `server/service/src/main/resources/db/migration/V31__crafting_orders.sql`, `server/service/src/test/java/lunadust/server/forge/{CraftingOrderApiTest,MarketDustBridgeApiTest}.java`, `game/src/ui/sanctuary_market.gd`, `game/tests/shared_sanctuary_test.gd`, `game/i18n/ui.{en,vi,boxes}.json`, `docs/planning/phases/evidence/P13_FUNDED_ORDERS.md`
+- **Tests run and results:** Full server suite `./mvnw -pl service -am test`, see the PR. Targeted runs passed: CraftingOrderApiTest 2/2, MaterialMarketApiTest 6/6, ForgeApiTest 3/3, MarketDustBridgeApiTest 1/1 and WeaponBridgeTest 1/1. Godot: `shared_sanctuary_test.gd` and `i18n_test.gd` PASS. `validate_strings.py` reported 0 errors.
+- **AC status:** 5/5 verified (see the evidence table).
+- **Final interfaces and contracts:** `/sanctuary/orders/v1`. `GET` returns `{balance, now, orders[], mine[]}`. `POST` takes `{item, quantity, price_minor}` and returns 201. `POST /{id}/accept`, `/{id}/deliver` (optional `{gear}`) and `/{id}/cancel` return 200. Order view: `id, item, quantity, price_minor, fee_minor, burn_minor, net_minor, status, expires_at, claimed, claim_expires_at?, mine, supplying, gear, delivered?`. Refusal codes: `order_item_ineligible`, `order_limit`, `order_insufficient_funds`, `order_own`, `order_claimed`, `order_not_claimed`, `order_item_locked`, `order_delivery_mismatch`, `order_funder_away`, `order_unavailable`, `order_missing`. Table `crafting_orders`. Ledger keys `crafting-order:<id>:{fund,settle,refund}`. Escrow account `CraftingOrders.ESCROW`. Forge helpers `orderMove`, `orderGear`, `orderCandidates`.
+- **Known limitations / remaining work:** No new devnet transactions, because this machine has no authority keypair; wallet funding goes through the P12.3c deposit. The Sanctuary panel has no funding form; funding uses the API or the #423 integration. Delivery waits while the funder is on an expedition.
+- **Blockers:** none
+- **Decisions made during execution:** When no IDs are given, the server picks the gear to deliver. Gear orders are capped at 5 pieces. A guild may have at most 10 open orders. Orders expire after 72 hours and claims after 24 hours.
+- **Downstream implications:** #423 adds integration attribution to `crafting_orders`, publishes the order and settlement schemas, and signs settlements. #424 uses `CraftingOrderApiTest` as the end-to-end order run.
+- **Next exact action:** none
+- **Recommended next-session reading list:** P13_FUNDED_ORDERS.md; CraftingOrders.java
 
 ### Upstream change notices
 
@@ -168,4 +168,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-12-02 | Order service, escrow in the reserve, Sanctuary Orders tab, tests; no new devnet run (no authority keypair). |

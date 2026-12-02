@@ -42,6 +42,7 @@ class MarketDustBridgeApiTest {
     private static final String WALLET = "wallet-cohort";
 
     @Value("${local.server.port}") int port;
+    @Autowired CraftingOrders orders;
     @Autowired JdbcClient jdbc;
     @Autowired Ledger ledger;
     @Autowired SequencedCommands commands;
@@ -135,6 +136,11 @@ class MarketDustBridgeApiTest {
         assertEquals("1", marketBalance(buyer));
         assertEquals(true, bridge.reserveReport().get("balanced"));
         assertEquals(3_000_000L, bridge.reserveReport().get("reserve_minor"));
+        assertEquals(0, new java.math.BigDecimal((String) bridge.reserveReport().get("liability_minor"))
+                .compareTo(java.math.BigDecimal.valueOf(2_950_000)));
+        // Order escrow stays an obligation of the reserve (P13 §6.2).
+        assertEquals(201, orders.fund(buyer.id(), "canto1:mineral_quartz", 1, 500_000L, key()).status());
+        assertEquals("0.5", marketBalance(buyer));
         assertEquals(0, new java.math.BigDecimal((String) bridge.reserveReport().get("liability_minor"))
                 .compareTo(java.math.BigDecimal.valueOf(2_950_000)));
         assertTrue(ledger.reconcile().isEmpty());

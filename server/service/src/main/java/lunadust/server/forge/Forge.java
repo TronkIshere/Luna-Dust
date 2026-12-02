@@ -256,6 +256,55 @@ public class Forge {
     }
 
     void marketMove(long account, long seq, long listing, String operation, String item, int delta, long dustDelta) {
+        stockMove(account, seq, "market:" + listing + ":" + operation, "market", Map.of("listing", listing, "action", operation),
+                operation.equals("purchase"), item, delta, dustDelta);
+    }
+
+    void orderMove(long account, long seq, long order, String operation, String item, int delta, long dustDelta) {
+        stockMove(account, seq, "order:" + order + ":" + operation, "order", Map.of("order", order, "action", operation),
+                operation.equals("receive"), item, delta, dustDelta);
+    }
+
+    /** Moves forged gear for an order settlement in one journal event per account. Only the order path moves bound gear. */
+    void orderGear(long from, long fromSeq, long to, long toSeq, long order, List<String> gearIds, String recipe, long supplierDust) {
+        var source = withStarterKits(from, expeditions.detachedCompany(from, fromSeq).tradeCompany(from).inventory());
+        var target = withStarterKits(to, expeditions.detachedCompany(to, toSeq).tradeCompany(to).inventory());
+        var sent = new LinkedHashMap<>(source.gear());
+        var received = new LinkedHashMap<>(target.gear());
+        for (String id : gearIds) {
+            var item = sent.remove(id);
+            if (item == null || item.wear() == null || !recipe.equals(item.wear().recipe()) || item.wear().broken()
+                    || item.lockedBy() != null || item.equippedMember() != null || received.containsKey(id))
+                throw rejected("order_delivery_mismatch");
+            received.put(id, item);
+        }
+        if (slots(received, target.supplies()) > Math.max(16, slots(target.gear(), target.supplies())))
+            throw rejected("insufficient_capacity");
+        var receipt = Map.<String, Object>of("order", order, "gear_ids", gearIds);
+        append(from, fromSeq, "order:" + order + ":send", "order", receipt,
+                new TradeInventory(sent, source.supplies(), source.issuedRoster(), source.observedSettlements()), supplierDust);
+        append(to, toSeq, "order:" + order + ":receive", "order", receipt,
+                new TradeInventory(received, target.supplies(), target.issuedRoster(), target.observedSettlements()), 0);
+    }
+
+    /** Forged pieces of one recipe that a supplier can hand over now, in a stable order. */
+    List<String> orderCandidates(long account, long seq, String recipe) {
+        return expeditions.detachedCompany(account, seq).tradeCompany(account).inventory().gear().entrySet().stream()
+                .filter(row -> row.getValue().wear() != null && recipe.equals(row.getValue().wear().recipe())
+                        && !row.getValue().wear().broken() && row.getValue().lockedBy() == null && row.getValue().equippedMember() == null)
+                .map(Map.Entry::getKey).sorted().toList();
+    }
+
+    boolean hasRecipe(String code) {
+        return recipes.stream().anyMatch(row -> code.equals(row.get("code")));
+    }
+
+    boolean canCraft(long account, String code) {
+        return availability(recipe(code), unlocked(account)).equals("available");
+    }
+
+    private void stockMove(long account, long seq, String key, String operation, Map<String, Object> label, boolean receiving,
+                           String item, int delta, long dustDelta) {
         var inventory = withStarterKits(account, expeditions.detachedCompany(account, seq).tradeCompany(account).inventory());
         var materials = new ArrayList<Map<String, Object>>();
         if (delta != 0) {
@@ -266,13 +315,14 @@ public class Forge {
                 int next = Math.addExact(supplies.getOrDefault(item, 0), delta);
                 if (next < 0) throw rejected("forge_insufficient_materials");
                 if (next == 0) supplies.remove(item); else supplies.put(item, next);
-                if (operation.equals("purchase") && slots(inventory.gear(), supplies) > Math.max(16, slots(inventory.gear(), inventory.supplies())))
+                if (receiving && slots(inventory.gear(), supplies) > Math.max(16, slots(inventory.gear(), inventory.supplies())))
                     throw rejected("insufficient_capacity");
                 inventory = new TradeInventory(inventory.gear(), supplies, inventory.issuedRoster(), inventory.observedSettlements());
             }
         }
-        append(account, seq, "market:" + listing + ":" + operation, "market",
-                Map.of("listing", listing, "action", operation, "materials", materials), inventory, dustDelta);
+        var receipt = new LinkedHashMap<String, Object>(label);
+        receipt.put("materials", materials);
+        append(account, seq, key, operation, receipt, inventory, dustDelta);
     }
 
     void bridgeDust(long account, long seq, String key, long dustDelta) {

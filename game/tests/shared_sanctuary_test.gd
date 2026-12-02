@@ -80,6 +80,20 @@ func _run() -> void:
 	market._search.text = "no match"
 	market._render_browse()
 	check(_buttons(market._browse_rows, "ui.market.take_lot") == 0, "a search hides unrelated lots")
+	market._orders = {"now": 1, "orders": [
+		{"id": 2, "item": "canto1:forge_v01", "quantity": 1, "net_minor": 1900000, "expires_at": 259201,
+			"mine": false, "supplying": false, "claimed": false},
+		{"id": 3, "item": "canto1:mineral_quartz", "quantity": 4, "net_minor": 950000, "expires_at": 3601,
+			"mine": false, "supplying": true, "claimed": true},
+		{"id": 4, "item": "canto1:mineral_quartz", "quantity": 4, "net_minor": 950000, "expires_at": 3601,
+			"mine": true, "supplying": false, "claimed": true}],
+		"mine": [{"id": 1, "item": "canto1:mineral_quartz", "quantity": 4, "status": "settled"}]}
+	market._render_orders()
+	check(_buttons(market._order_rows, "ui.orders.accept") == 1 and _buttons(market._order_rows, "ui.orders.deliver") == 1,
+		"a wallet-free guild can accept an open order and deliver the one it claimed")
+	check(market._order_rows.find_children("*", "Button", true, false).filter(
+		func(b: Button) -> bool: return b.text == "ui.orders.cancel" and b.disabled).size() == 1,
+		"a funder cannot cancel an order while a supplier holds it")
 	var remote := TraceSession.new()
 	root.add_child(remote)
 	market._remote = remote

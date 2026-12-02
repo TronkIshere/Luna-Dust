@@ -63,8 +63,8 @@ class MarketDustBridge {
         long reserve = chain.balance(chain.treasury());
         var exposure = jdbc.sql("""
                 SELECT coalesce(sum(balance), 0) FROM ledger_accounts
-                WHERE currency = 'luna_dust' AND (kind = 'player' OR code IN (?, 'system:materials-market-fees'))""")
-                .param(HOLD).query(BigDecimal.class).single().movePointRight(6);
+                WHERE currency = 'luna_dust' AND (kind = 'player' OR code IN (?, 'system:materials-market-fees', ?))""")
+                .params(HOLD, CraftingOrders.ESCROW).query(BigDecimal.class).single().movePointRight(6);
         return Map.of("reserve_minor", reserve, "liability_minor", exposure.toPlainString(),
                 "surplus_minor", BigDecimal.valueOf(reserve).subtract(exposure).toPlainString(),
                 "balanced", BigDecimal.valueOf(reserve).compareTo(exposure) >= 0);

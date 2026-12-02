@@ -793,6 +793,25 @@
   "ui.title.online": "Online (Sanctuary)",
   "ui.title.quit": "Quit",
   "ui.title.settings": "Settings",
-  "ui.title.start_expedition": "Start expedition"
+  "ui.title.start_expedition": "Start expedition",
+  "ui.orders.tab": "Orders",
+  "ui.orders.offer": "%d wanted · you receive %s LD · %d h left",
+  "ui.orders.accept": "Accept",
+  "ui.orders.deliver": "Deliver",
+  "ui.orders.cancel": "Cancel order",
+  "ui.orders.accepted": "Order accepted. Deliver within 24 hours.",
+  "ui.orders.delivered": "Delivered. Payment received.",
+  "ui.orders.cancelled": "Order cancelled. Funds returned.",
+  "ui.orders.closed": "Order #%d · %s",
+  "ui.orders.status.settled": "Settled",
+  "ui.orders.status.cancelled": "Cancelled",
+  "ui.orders.status.expired": "Expired, refunded",
+  "ui.orders.empty": "No guild orders are open.",
+  "ui.market.error.order_claimed": "Another supplier holds this order.",
+  "ui.market.error.order_not_claimed": "Accept the order before delivering.",
+  "ui.market.error.order_delivery_mismatch": "You do not hold what this order asks for.",
+  "ui.market.error.order_funder_away": "The funding guild is on an expedition. Try later.",
+  "ui.market.error.order_item_locked": "Your guild has not unlocked this item.",
+  "ui.market.error.order_unavailable": "This order is no longer open."
  }
 }

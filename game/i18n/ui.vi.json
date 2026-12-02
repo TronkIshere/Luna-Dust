@@ -793,6 +793,25 @@
   "ui.title.online": "Trực tuyến (Thánh Địa)",
   "ui.title.quit": "Thoát",
   "ui.title.settings": "Cài đặt",
-  "ui.title.start_expedition": "Bắt đầu thám hiểm"
+  "ui.title.start_expedition": "Bắt đầu thám hiểm",
+  "ui.orders.tab": "Đơn đặt",
+  "ui.orders.offer": "Cần %d · bạn nhận %s LD · còn %d giờ",
+  "ui.orders.accept": "Nhận đơn",
+  "ui.orders.deliver": "Giao hàng",
+  "ui.orders.cancel": "Hủy đơn",
+  "ui.orders.accepted": "Đã nhận đơn. Hãy giao trong 24 giờ.",
+  "ui.orders.delivered": "Đã giao. Bạn đã nhận tiền.",
+  "ui.orders.cancelled": "Đã hủy đơn và hoàn tiền.",
+  "ui.orders.closed": "Đơn #%d · %s",
+  "ui.orders.status.settled": "Đã hoàn tất",
+  "ui.orders.status.cancelled": "Đã hủy",
+  "ui.orders.status.expired": "Hết hạn, đã hoàn tiền",
+  "ui.orders.empty": "Chưa có đơn đặt nào của guild.",
+  "ui.market.error.order_claimed": "Người khác đang giữ đơn này.",
+  "ui.market.error.order_not_claimed": "Hãy nhận đơn trước khi giao.",
+  "ui.market.error.order_delivery_mismatch": "Bạn chưa có đúng hàng đơn yêu cầu.",
+  "ui.market.error.order_funder_away": "Guild đặt hàng đang trong chuyến đi. Hãy thử lại sau.",
+  "ui.market.error.order_item_locked": "Guild của bạn chưa mở khóa mặt hàng này.",
+  "ui.market.error.order_unavailable": "Đơn này đã đóng."
  }
 }
