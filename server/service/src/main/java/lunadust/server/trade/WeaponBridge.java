@@ -62,6 +62,7 @@ public class WeaponBridge {
                         WHERE intent_key=? AND status IN ('failed','expired')""").param("weapon:" + existing.id()).update();
                 return withdrawal(existing);
             }
+            requireReconciled();
             String wallet = wallet(account);
             var item = expeditions.detachedCompany(account,seq).tradeCompany(account).inventory().gear().get(itemId);
             var spec = item == null ? null : catalogue.weapon(item.template());
@@ -101,6 +102,7 @@ public class WeaponBridge {
 
     Map<String,Object> deposit(long account, UUID id, String proof) {
         requireSignature(proof);
+        requireReconciled();
         String wallet = wallet(account);
         var prior = weapon(id,false);
         if (prior.depositedTo() == null && (!chain.finalized(proof,chain.depositInstructions(prior.asset(),wallet))
@@ -121,6 +123,7 @@ public class WeaponBridge {
 
     Listing list(long account, UUID id, long price) {
         checkPrice(price);
+        requireReconciled();
         String wallet = wallet(account);
         return tx.execute(status -> {
             var w = weapon(id,true);
@@ -215,6 +218,12 @@ public class WeaponBridge {
     private static long conversionAmount(long tld) {
         if (tld < 1 || tld > Long.MAX_VALUE / 100000) throw conflict("invalid_amount");
         return tld * 100000;
+    }
+
+    /** An open reconciliation problem freezes custody changes until an operator resolves it (P13 §6.1). */
+    private void requireReconciled() {
+        int open = db.sql("SELECT mismatches FROM chain_reconciliations ORDER BY id DESC LIMIT 1").query(Integer.class).optional().orElse(0);
+        if (open > 0) throw conflict("bridge_reconciliation");
     }
 
     private static void checkPrice(long price) { if (price < 100 || price > 1_000_000_000L) throw conflict("invalid_price"); }
