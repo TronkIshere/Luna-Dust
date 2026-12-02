@@ -159,23 +159,23 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `integration/423-p13-eco-01`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/4 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #420 open, #421 open, #422 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #420, #421, #422 are open. Do not create a branch.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0420.md, ISSUE-0421.md, ISSUE-0422.md; the documents in §C
+- **Status:** DONE
+- **Started:** 2026-12-02
+- **Branch:** `integration/423-p13-eco-01`
+- **PR:** see the issue timeline (closes #423)
+- **Last verified commit:** branch head at merge
+- **Merged commit:** recorded in the merge commit of the PR
+- **Work completed:** Published `contracts/ecosystem/v1` (schema and README). Added Ed25519 `Attestations`, integration keys (`V32__integration_keys.sql`), `IntegrationController` (public reads, key-only fund and cancel, key management, admin metrics), and order attribution plus a settlement event cursor in `CraftingOrders`. Built the external Node integration `tools/integrations/guild-order-bot.mjs`. Evidence: [P13_INTEGRATION.md](../phases/evidence/P13_INTEGRATION.md).
+- **Files changed:** `contracts/ecosystem/v1/{README.md,schema.json}`, `tools/integrations/guild-order-bot.mjs`, `server/service/src/main/java/lunadust/server/forge/{Attestations,IntegrationController,CraftingOrders}.java`, `server/service/src/main/java/lunadust/server/identity/SecurityConfig.java`, `server/service/src/main/resources/db/migration/V32__integration_keys.sql`, `server/service/src/test/java/lunadust/server/forge/IntegrationApiTest.java`, `server/service/src/test/java/lunadust/server/audit/AuditTest.java`, `docs/planning/phases/evidence/P13_INTEGRATION.md`
+- **Tests run and results:** IntegrationApiTest 1/1 (runs the Node bot as an external process), CraftingOrderApiTest 2/2, AuditTest 4/4, MarketDustBridgeApiTest 1/1. `check_links.py`: 0 broken links.
+- **AC status:** 4/4 verified. The demo ran against the test server; the 14-day devnet measurement belongs to #424.
+- **Final interfaces and contracts:** `contracts/ecosystem/v1` covers these endpoints: `GET /integrations/v1/public/{attestation-key,orders,settlements?after=,assets/{asset}}`, `POST /integrations/v1/orders` and `POST /integrations/v1/orders/{id}/cancel` with `X-Integration-Key`, `/integrations/v1/keys` (session), and `GET /admin/orders/v1/metrics?days=` (admin). Config: `luna.attestation.private-key` and `luna.attestation.public-key`. Refusal codes: `integration_key_invalid` (401), `integration_limit` (409). Columns: `crafting_orders.integration_key`, `crafting_orders.event_seq`.
+- **Known limitations / remaining work:** There is no hosted devnet run or new on-chain transaction, because this machine has no authority keypair. The attestation key is temporary unless it is configured.
+- **Blockers:** none
+- **Decisions made during execution:** Signed envelopes carry the exact payload string, so verifiers never re-serialize JSON. Public payloads omit account IDs. "Wallet-free" means the supplier has never linked a wallet. An active integration is one with at least 5 funded orders in the window.
+- **Downstream implications:** #424 reads `/admin/orders/v1/metrics` against the §6.5 thresholds.
+- **Next exact action:** none
+- **Recommended next-session reading list:** contracts/ecosystem/v1/README.md; P13_INTEGRATION.md
 
 ### Upstream change notices
 
@@ -185,4 +185,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-12-02 | Contracts v1, attestations, integration keys, metrics and an external Node bot verified end to end against the test server. |

@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/TronkIshere/Luna-Dust/contracts/ecosystem/v1/schema.json",
+  "title": "Luna-Dust ecosystem contract v1 (devnet)",
+  "description": "Assets, crafting orders and settlement events published to integrations. Signed payloads travel in an envelope; verify the payload string, then parse it.",
+  "$defs": {
+    "envelope": {
+      "type": "object",
+      "required": ["alg", "key_id", "payload", "signature"],
+      "additionalProperties": false,
+      "properties": {
+        "alg": {"const": "Ed25519"},
+        "key_id": {"type": "string", "pattern": "^[0-9a-f]{16}$"},
+        "payload": {"type": "string", "description": "UTF-8 JSON with sorted keys; the exact signed bytes."},
+        "signature": {"type": "string", "contentEncoding": "base64"}
+      }
+    },
+    "attestation_key": {
+      "type": "object",
+      "required": ["alg", "key_id", "public_key_spki"],
+      "properties": {
+        "alg": {"const": "Ed25519"},
+        "key_id": {"type": "string"},
+        "public_key_spki": {"type": "string", "contentEncoding": "base64", "description": "X.509 SubjectPublicKeyInfo DER"}
+      }
+    },
+    "order": {
+      "type": "object",
+      "required": ["id", "item", "quantity", "price_minor", "net_minor", "fee_minor", "burn_minor", "status", "expires_at", "claimed", "integration"],
+      "properties": {
+        "id": {"type": "integer"},
+        "item": {"type": "string", "pattern": "^canto1:[a-z0-9_]{1,70}$"},
+        "quantity": {"type": "integer", "minimum": 1, "maximum": 99},
+        "price_minor": {"type": "integer", "minimum": 10000, "description": "LD millionths paid into escrow"},
+        "net_minor": {"type": "integer", "description": "What the supplier receives"},
+        "fee_minor": {"type": "integer"},
+        "burn_minor": {"type": "integer"},
+        "status": {"enum": ["open", "settled", "cancelled", "expired"]},
+        "expires_at": {"type": "integer", "description": "Unix seconds"},
+        "claimed": {"type": "boolean"},
+        "integration": {"type": ["integer", "null"], "description": "Integration key that funded the order"}
+      }
+    },
+    "order_funded": {
+      "type": "object",
+      "required": ["schema", "type", "order"],
+      "properties": {
+        "schema": {"const": "luna-ecosystem-v1"},
+        "type": {"const": "order.funded"},
+        "order": {"$ref": "#/$defs/order"}
+      }
+    },
+    "settlement_event": {
+      "type": "object",
+      "required": ["schema", "type", "event_id", "order", "closed_at"],
+      "properties": {
+        "schema": {"const": "luna-ecosystem-v1"},
+        "type": {"enum": ["order.settled", "order.refunded"]},
+        "event_id": {"type": "integer", "description": "Monotonic cursor for /public/settlements?after="},
+        "order": {"$ref": "#/$defs/order"},
+        "closed_at": {"type": "integer"},
+        "delivered": {"type": "object", "description": "order.settled only: {item, quantity} or {gear_ids}"},
+        "supplier_wallet_free": {"type": "boolean", "description": "order.settled only: the supplier had no linked wallet"}
+      }
+    },
+    "asset_ownership": {
+      "type": "object",
+      "required": ["schema", "type", "asset", "instance", "state", "holder"],
+      "properties": {
+        "schema": {"const": "luna-ecosystem-v1"},
+        "type": {"const": "asset.ownership"},
+        "asset": {"type": "string", "description": "Core asset address on devnet"},
+        "instance": {"type": "string", "description": "Game item instance ID; stays the same across withdraw and deposit"},
+        "state": {"enum": ["minting", "withdrawn", "deposited"]},
+        "holder": {"type": "string", "description": "Wallet, or custody address when deposited, as last reconciled"}
+      }
+    }
+  }
+}
