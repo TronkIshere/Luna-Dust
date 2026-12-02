@@ -37,6 +37,16 @@ Luna Dust aims to extend its lifespan by giving players reasons to return for ta
 
 Free mainline Cantos keep friends on the same story. Between chapters, the long-term plan is to use the World Director for rotating expedition conditions and shared objectives. Guild challenges, newcomer runs and creator showcases can give players practical ways to participate. The team is exploring how collective choices could leave visible consequences in later story beats. The closed beta will measure voluntary repeat play, return after a loss, and day-7 and day-30 retention to learn what brings players back. [Business model and player retention](docs/planning/phases/evidence/P7_99_BUSINESS_MODEL.md) · [Live operations plan](docs/LIVE_OPERATIONS.md)
 
+## Solana on Devnet
+
+Phase 13 added the following, on Solana devnet only:
+
+- **Ownership checks before custody moves.** The reconciler compares on-chain weapon ownership with the server's custody records. While any mismatch is open, weapon deposits, withdrawals and listings are refused with `bridge_reconciliation`. [Evidence](docs/planning/phases/evidence/P13_OWNERSHIP.md)
+- **Funded crafting orders.** A player locks LD in escrow to order gear. Another player accepts the order and delivers the gear from their Forge inventory to get paid. No wallet is needed to fill an order. Unfilled orders expire after 72 hours and return the escrow. Fees and burns are recorded in the ledger. The Sanctuary market has an **Orders** tab. [Evidence](docs/planning/phases/evidence/P13_FUNDED_ORDERS.md)
+- **Ecosystem contract v1.** Outside tools can read public orders, asset ownership and settlement events. Each settlement event carries an Ed25519 signature. With a revocable integration key that has a spending limit, a tool can also fund and cancel orders. [`guild-order-bot.mjs`](tools/integrations/guild-order-bot.mjs) is a working example. [Contract](contracts/ecosystem/v1/README.md) · [Evidence](docs/planning/phases/evidence/P13_INTEGRATION.md)
+
+Expansion is **on hold** until a 14-day devnet measurement window meets the thresholds in the phase plan. Mainnet, real-value trading and new tokens remain blocked behind G3/G4. [Phase 13 plan and closure record](docs/planning/phases/P13_SOLANA_ECOSYSTEM_EXPANSION.md)
+
 ## Financial Plan
 
 The studio budgets each free Canto against unrestricted cash and committed funding, with **zero assumed crypto proceeds or NFT marketplace fees** in the base case. Production includes writing, engineering, art, audio, localization, and QA. Operating costs cover hosting, backups, support, moderation, software, and contingency. Each scope review protects an operating reserve. Optional cosmetics and supporter offers are candidates for testing. Real-value trading remains conditional on separate approval and G3/G4 validation.
