@@ -191,7 +191,7 @@ Synchronised from the GitHub issue:
 - **PR:** [#262](https://github.com/TronkIshere/Luna-Dust/pull/262)
 - **Last verified commit:** —
 - **Merged commit:** [`bb56dcf`](https://github.com/TronkIshere/Luna-Dust/commit/bb56dcf)
-- **Work completed:** E-16 prototype `E16PackMigrationTest` (real gear IDs from content/p3, PostgreSQL 18.7) and report [E-16](../../research/experiments/E-16.md): namespaced pack v1/v2, deprecation rule with successor validation, per-save idempotent migration, pinning of active expeditions with a deliberate failure demonstration.
+- **Work completed:** E-16 prototype `E16PackMigrationTest` (real gear IDs from content/core, PostgreSQL 18.7) and report [E-16](../../research/experiments/E-16.md): namespaced pack v1/v2, deprecation rule with successor validation, per-save idempotent migration, pinning of active expeditions with a deliberate failure demonstration.
 - **Files changed:** `server/service/src/test/java/lunadust/server/content/E16PackMigrationTest.java`, `docs/research/experiments/E-16.md`, this §M.
 - **Tests run and results:** `E16PackMigrationTest` 4/4: 1,001 saves migrated in 492 ms with 0 bare IDs left and 224 keeping the deprecated `core:barber_saw`; second run migrated 0 with identical rows; pinned expedition resolved `[6, 11]` under v2. Deliberate failure with `-De16.ignorePin=true`: `expected <[6, 11]> but was <[7, 12]>`. Local validation in the PR.
 - **AC status:** All AC supplied in [PR #262](https://github.com/TronkIshere/Luna-Dust/pull/262), merged 2026-11-25. [Review](https://github.com/TronkIshere/Luna-Dust/pull/262#pullrequestreview-6055744048).

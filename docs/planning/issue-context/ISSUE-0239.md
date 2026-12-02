@@ -132,7 +132,7 @@ Synchronised from the GitHub issue:
 - **Last verified commit:** 2d08d9e (build p4-74d). Later commits change evidence only.
 - **Merged commit:** squash merge of that PR into master
 - **Work completed:** `RankedBattle.deathCheck` queues Last Breath stress only when the falling fighter is on the party side. Following the owner's retune direction, fights now draw a random 1–4 enemies (elite rooms lean to 3–4), and enemy HP rises by tier. [Evidence §7](../phases/evidence/P4_74_PLAYTEST_BUILD.md).
-- **Files changed:** `RankedBattle.java`, `RankedBattleTest.java`, `ExpeditionContent.java`, `ExpeditionSessions.java`, `RankedSessions.java`, `ExpeditionSimulator.java`, `content/p3/expedition.json`, `TierTest.java`, `SettlementRuntimeTest.java`, `contracts/v2/README.md`, GDD §3, `tools/sim/README.md`, evidence `P4_74_PLAYTEST_BUILD.md` §7.
+- **Files changed:** `RankedBattle.java`, `RankedBattleTest.java`, `ExpeditionContent.java`, `ExpeditionSessions.java`, `RankedSessions.java`, `ExpeditionSimulator.java`, `content/core/expedition.json`, `TierTest.java`, `SettlementRuntimeTest.java`, `contracts/wire/README.md`, GDD §3, `tools/sim/README.md`, evidence `P4_74_PLAYTEST_BUILD.md` §7.
 - **Tests run and results:** `validate_local.py` 5/5; `testRoundPlanAndLastBreathStress`; packaged core loops on Windows and Linux; a 2-hour Windows soak (73 expeditions, every replay matched); simulator bands in `simulator-bands-2.json`.
 - **AC status:** No AC is listed on the issue. The bug is fixed and has a regression test.
 - **Final interfaces and contracts:** No schema change. Content gains `elite_encounters`, and the tier fields `hp_bonus`, `counts` and `elite_counts`.

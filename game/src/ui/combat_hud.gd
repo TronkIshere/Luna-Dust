@@ -244,7 +244,7 @@ func _name(id: String) -> String:
 ## The bundled runtime and HUD read the same packaged skill definitions.
 func load_local_skill_ranks(content_root: String) -> void:
 	_skill_ranks.clear()
-	for path: String in ["p3/characters.json", "cantos/canto_01/classes.json"]:
+	for path: String in ["core/characters.json", "cantos/canto_01/classes.json"]:
 		var file := content_root.path_join(path)
 		if not FileAccess.file_exists(file):
 			continue

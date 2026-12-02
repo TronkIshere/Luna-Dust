@@ -10,7 +10,7 @@ from pack_canto_arena import nearest
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "art/ref/environment/guild_hall"
-OUTPUT = ROOT / "game/assets/art/environment/canto_reconstruction"
+OUTPUT = ROOT / "game/assets/art/environment/world"
 INTERIOR = (("hearth", 296), ("registrar", 232), ("quartermaster", 232), ("recruitment", 238))
 FIRE_CELL = (80, 60)
 

@@ -11,8 +11,8 @@
   "contact_frame": 4,
   "actors": {
     "julian": {
-      "skill_atlas": "game/assets/art/phase65/combat_v4/julian.png",
-      "reaction_atlas": "game/assets/art/phase65/skills/combat/julian.png",
+      "skill_atlas": "game/assets/art/characters/combat/julian.png",
+      "reaction_atlas": "game/assets/art/skills/combat/julian.png",
       "reaction_cells": [
         "idle",
         "guard",
@@ -75,8 +75,8 @@
       ]
     },
     "alice": {
-      "skill_atlas": "game/assets/art/phase65/combat_v4/alice.png",
-      "reaction_atlas": "game/assets/art/phase65/skills/combat/alice.png",
+      "skill_atlas": "game/assets/art/characters/combat/alice.png",
+      "reaction_atlas": "game/assets/art/skills/combat/alice.png",
       "reaction_cells": [
         "idle",
         "guard",

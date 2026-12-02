@@ -103,9 +103,9 @@ Under option B the contract also covers **what the client submits for validation
 
 **Format and projection decided by the Project Owner on 2026-11-23.** Adopt JSON Schema Draft 2020-12 with closed message types and a viewer-specific projection. [Approval](https://github.com/TronkIshere/Luna-Dust/issues/32#issuecomment-7107564762)
 
-[Contract v0](../../contracts/v0/README.md) covers starting a run, exploration, combat, previews, ordered results, recovery and terminal outcomes. The schema is frozen for P2 with [client and rules approval](https://github.com/TronkIshere/Luna-Dust/pull/190#issuecomment-7107624874). Later revisions follow the documented change-note process.
+[Contract v0](https://github.com/TronkIshere/Luna-Dust/blob/f3f0f9b9dda6f0f184dff069d1b86ac6277d5802/contracts/v0/README.md) covers starting a run, exploration, combat, previews, ordered results, recovery and terminal outcomes. The schema is frozen for P2 with [client and rules approval](https://github.com/TronkIshere/Luna-Dust/pull/190#issuecomment-7107624874). Later revisions follow the documented change-note process.
 
-P2 froze [contract v1 and its change note](../../contracts/v1/README.md) for P3. Both consumer suites and the packaged integration #52 met the owner's freeze conditions, recorded by #54.
+P2 froze [contract v1 and its change note](https://github.com/TronkIshere/Luna-Dust/blob/f3f0f9b9dda6f0f184dff069d1b86ac6277d5802/contracts/v1/README.md) for P3. Both consumer suites and the packaged integration #52 met the owner's freeze conditions, recorded by #54.
 
 [E-05](../research/experiments/E-05.md) scanned 25,352 projected payloads with zero unintended leaks and detected both seeded leaks. [E-09](../research/experiments/E-09.md) detected both breaking edits and accepted the optional-field edit. JSON Schema provides an inspectable shared source and explicit negative fixtures. Protocol Buffers would require a Godot integration decision and hand-written DTOs alone would leave schema drift less visible. Closed DTOs constrain shape, while the rules side must still verify that projected fields never contain hidden truth.
 

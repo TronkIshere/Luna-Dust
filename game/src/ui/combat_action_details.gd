@@ -22,7 +22,7 @@ static func _load_content() -> void:
 	_loaded = true
 	var directory := ProjectSettings.globalize_path("res://../content").simplify_path() if OS.has_feature("editor") \
 		else OS.get_executable_path().get_base_dir().path_join("content")
-	for path: String in ["p3/characters.json", CANTO + "classes.json"]:
+	for path: String in ["core/characters.json", CANTO + "classes.json"]:
 		var pack := _read(directory, path)
 		for fighter: Dictionary in pack.get("classes", []) + pack.get("prologue", {}).get("kits", []):
 			for action: Dictionary in fighter.get("skills", []):

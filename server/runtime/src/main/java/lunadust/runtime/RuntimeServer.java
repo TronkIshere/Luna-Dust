@@ -23,10 +23,6 @@ public final class RuntimeServer {
     private RuntimeServer() {}
 
     public static void main(String[] args) throws IOException, InterruptedException {
-        if (args.length == 3 && args[0].equals("--replay")) {
-            RuntimeReplay.verify(Path.of(args[1]), Path.of(args[2]));
-            return;
-        }
         if (args.length == 3 && args[0].equals("--ranked-replay")) {
             RankedSessions.replay(Path.of(args[1]), Path.of(args[2]));
             return;
@@ -50,31 +46,26 @@ public final class RuntimeServer {
         Path root = Path.of(args[0]);
         Path ready = Path.of(args[1]);
         String token = args[2];
-        var catalogue = ContentCatalog.load(root.resolve("content/slice.json"));
-        var wire = new WireContract(root.resolve("contracts/v1/schema.json"));
-        Path modifier = root.resolve("content/modifier.json");
+        var catalogue = ContentCatalog.load(root.resolve("content/core/slice.json"));
+        Path modifier = root.resolve("content/core/modifier.json");
         WorldModifier.load(modifier);
         IntSupplier seeds = new SecureRandom()::nextInt;
         if (System.getenv("LUNADUST_TEST_SEED") != null) {
             int seed = Integer.parseInt(System.getenv("LUNADUST_TEST_SEED"));
             seeds = () -> seed;
         }
-        var authority = new SessionAuthority(catalogue, wire, () -> WorldModifier.load(modifier),
-                seeds, RuntimeServer::writeTrace);
 
         var server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 8);
         String healthPath = "/" + token + "/health";
         server.createContext(healthPath, exchange -> health(exchange, healthPath, catalogue.hash));
-        String commandPath = "/" + token + "/command";
-        server.createContext(commandPath, exchange -> command(exchange, commandPath, wire, authority::reply));
-        if (Files.isRegularFile(root.resolve("content/p3/ranked_encounters.json"))) {
-            var rankedWire = new WireContract(root.resolve("contracts/v2/schema.json"));
+        if (Files.isRegularFile(root.resolve("content/core/ranked_encounters.json"))) {
+            var rankedWire = new WireContract(root.resolve("contracts/wire/schema.json"));
             var rankedContent = RankedEncounterContent.load(root);
             var ranked = new RankedSessions(rankedContent, rankedWire, seeds, RuntimeServer::writeTrace);
             String rankedPath = "/" + token + "/ranked";
             server.createContext(rankedPath, exchange -> command(exchange, rankedPath, rankedWire, ranked::reply));
             registerPresentation(server, rankedPath, ranked::presentation);
-            if (Files.isRegularFile(root.resolve("content/p3/expedition.json"))) {
+            if (Files.isRegularFile(root.resolve("content/core/expedition.json"))) {
                 var canto = CantoExpeditions.load(root);
                 IntSupplier expeditionSeeds = canto != null && canto.version() >= 4 && System.getenv("LUNADUST_TEST_SEED") == null
                         ? CantoDungeon.localSeeds(ready.resolveSibling("canto-dungeon-v4-seeds")) : seeds;
@@ -139,7 +130,7 @@ public final class RuntimeServer {
                                 .decode(java.nio.ByteBuffer.wrap(input)).toString()) : null;
                 response = reply.apply(message);
             } catch (IllegalArgumentException | java.nio.charset.CharacterCodingException malformed) {
-                response = SessionAuthority.error("invalid", "invalid_message", false);
+                response = WireReplies.error("invalid", "invalid_message", false);
             }
             if (!wire.validResponse(response)) {
                 exchange.sendResponseHeaders(500, -1);

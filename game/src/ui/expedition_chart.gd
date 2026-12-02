@@ -3,7 +3,7 @@ extends Control
 
 const INK := Color("#3e3a32")
 const FAINT := Color("#6e6a5c")
-const PARCHMENT := preload("res://assets/art/phase65/controls/expedition_parchment.png")
+const PARCHMENT := preload("res://assets/art/ui/controls/expedition_parchment.png")
 const PAPER_REGION := Rect2(23, 108, 1730, 668)
 const ACCENT := Color("#8a5a2b")
 

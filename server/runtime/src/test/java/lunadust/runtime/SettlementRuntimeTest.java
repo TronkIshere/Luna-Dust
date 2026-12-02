@@ -15,7 +15,7 @@ public final class SettlementRuntimeTest {
         var directory = Files.createTempDirectory(root.resolve("build"), "settlement-test-");
         var file = directory.resolve("settlement.json");
         try {
-            var wire = new WireContract(root.resolve("contracts/v2/schema.json"));
+            var wire = new WireContract(root.resolve("contracts/wire/schema.json"));
             var content = RankedEncounterContent.load(root);
             var ranked = new RankedSessions(content, wire, () -> 11, ignored -> {});
             var expeditions = ExpeditionContent.load(root, content);

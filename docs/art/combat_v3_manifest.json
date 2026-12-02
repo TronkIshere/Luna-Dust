@@ -4,15 +4,15 @@
   "content_sources": {
     "canto_classes": "content/cantos/canto_01/classes.json",
     "canto_enemies": "content/cantos/canto_01/enemies.json",
-    "p3_classes": "content/p3/characters.json",
-    "p3_ranked": "content/p3/ranked_encounters.json",
-    "p3_expedition": "content/p3/expedition.json",
-    "slice": "content/v1/slice.json"
+    "p3_classes": "content/core/characters.json",
+    "p3_ranked": "content/core/ranked_encounters.json",
+    "p3_expedition": "content/core/expedition.json",
+    "slice": "content/core/slice.json"
   },
   "asset_indexes": {
-    "heroes": "game/assets/art/phase65/skills/combat/attack_art.json",
+    "heroes": "game/assets/art/skills/combat/attack_art.json",
     "enemies": "game/assets/art/enemies/enemy_art.json",
-    "ui": "game/assets/art/phase65/ui_art.json",
+    "ui": "game/assets/art/ui/ui_art.json",
     "catalog": "art/assets.json"
   },
   "summary": {
@@ -40,10 +40,10 @@
     "status_icons": 13
   },
   "shared_vfx": {
-    "recipes": "game/assets/art/phase65/vfx/cinematic_v3/recipes.json",
+    "recipes": "game/assets/art/vfx/cinematic/recipes.json",
     "integrated_candidates": {
       "physical_slash": {
-        "asset": "game/assets/art/phase65/vfx/cinematic_v3/vfx__physical_slash__shared__6f.png",
+        "asset": "game/assets/art/vfx/cinematic/vfx__physical_slash__shared__6f.png",
         "recipe": {
           "pivot": [
             112,
@@ -138,7 +138,7 @@
         "approved_v3": false
       },
       "sea_sweep": {
-        "asset": "game/assets/art/phase65/vfx/cinematic_v3/vfx__sea_sweep__shared__6f.png",
+        "asset": "game/assets/art/vfx/cinematic/vfx__sea_sweep__shared__6f.png",
         "recipe": {
           "pivot": [
             96,
@@ -233,7 +233,7 @@
         "approved_v3": false
       },
       "heavy_impact": {
-        "asset": "game/assets/art/phase65/vfx/cinematic_v3/vfx__heavy_impact__shared__6f.png",
+        "asset": "game/assets/art/vfx/cinematic/vfx__heavy_impact__shared__6f.png",
         "recipe": {
           "pivot": [
             53,
@@ -367,7 +367,7 @@
     "art_profiles": "game/src/presentation/combat_feedback.gd",
     "legacy_shared_fx": "game/src/presentation/combat_ink_trail.gd",
     "v3_runtime": "game/src/presentation/combat_cinematic_vfx.gd",
-    "v3_fixture": "game/tests/cinematic_v3_vfx_test.gd"
+    "v3_fixture": "game/tests/cinematic_vfx_test.gd"
   },
   "units": [
     {
@@ -408,7 +408,7 @@
       "references": [
         {
           "phase": "base",
-          "atlas": "game/assets/art/characters/d54/knight/knight_combat-atlas-00.png",
+          "atlas": "game/assets/art/characters/heroes/knight/knight_combat-atlas-00.png",
           "crop_xywh": [
             3,
             3,
@@ -451,10 +451,10 @@
             "base"
           ],
           "appearance_prompt": "canto1:knight performing canto1:knight_strike (strength, target opponent). Grounded shield and sword. Plant the rear boot, load the hips, move the whole armor mass. Match its locked phase reference exactly. Draw F04 first, then F03 in contrasting full-body tension. Closed registration, pixel clusters, hard gothic ink masses, transparent RGBA. Keep the pose and directional VFX independent.",
-          "icon": "game/assets/art/phase65/skills/individual/knight_strike.png",
+          "icon": "game/assets/art/skills/individual/knight_strike.png",
           "approved_v3": false,
           "f04_study": {
-            "source": "art/ref/phase65/cinematic-v3/knight__knight_strike__base__body__f04-study.png",
+            "source": "art/ref/vfx/cinematic/knight__knight_strike__base__body__f04-study.png",
             "status": "generated_candidate",
             "source_route": "host_image",
             "pending": [
@@ -463,11 +463,11 @@
             ]
           },
           "effect_strips": [
-            "game/assets/art/phase65/vfx/slash_arc.png",
-            "game/assets/art/phase65/vfx/impact_sparks.png"
+            "game/assets/art/vfx/slash_arc.png",
+            "game/assets/art/vfx/impact_sparks.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/skills/combat/keys/knight.png",
+          "atlas": "game/assets/art/skills/combat/keys/knight.png",
           "frame_size": [
             256,
             256
@@ -578,13 +578,13 @@
             "base"
           ],
           "appearance_prompt": "canto1:knight performing canto1:knight_interpose (effect, target ally). Grounded shield and sword. Plant the rear boot, load the hips, move the whole armor mass. Match its locked phase reference exactly. Draw F04 first, then F03 in contrasting full-body tension. Closed registration, pixel clusters, hard gothic ink masses, transparent RGBA. Keep the pose and directional VFX independent.",
-          "icon": "game/assets/art/phase65/skills/individual/knight_interpose.png",
+          "icon": "game/assets/art/skills/individual/knight_interpose.png",
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/guard_ring.png"
+            "game/assets/art/vfx/guard_ring.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/skills/combat/keys/knight.png",
+          "atlas": "game/assets/art/skills/combat/keys/knight.png",
           "frame_size": [
             256,
             256
@@ -692,15 +692,15 @@
             "base"
           ],
           "appearance_prompt": "canto1:knight performing canto1:knight_bash (strength, target opponent). Grounded shield and sword. Plant the rear boot, load the hips, move the whole armor mass. Match its locked phase reference exactly. Draw F04 first, then F03 in contrasting full-body tension. Closed registration, pixel clusters, hard gothic ink masses, transparent RGBA. Keep the pose and directional VFX independent.",
-          "icon": "game/assets/art/phase65/skills/individual/knight_bash.png",
+          "icon": "game/assets/art/skills/individual/knight_bash.png",
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/stone_dust.png",
-            "game/assets/art/phase65/vfx/stun_stars.png",
-            "game/assets/art/phase65/vfx/stone_shards.png"
+            "game/assets/art/vfx/stone_dust.png",
+            "game/assets/art/vfx/stun_stars.png",
+            "game/assets/art/vfx/stone_shards.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/skills/combat/keys/knight.png",
+          "atlas": "game/assets/art/skills/combat/keys/knight.png",
           "frame_size": [
             256,
             256
@@ -809,13 +809,13 @@
             "base"
           ],
           "appearance_prompt": "canto1:knight performing canto1:knight_rally (effect, target ally). Grounded shield and sword. Plant the rear boot, load the hips, move the whole armor mass. Match its locked phase reference exactly. Draw F04 first, then F03 in contrasting full-body tension. Closed registration, pixel clusters, hard gothic ink masses, transparent RGBA. Keep the pose and directional VFX independent.",
-          "icon": "game/assets/art/phase65/skills/individual/knight_rally.png",
+          "icon": "game/assets/art/skills/individual/knight_rally.png",
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/rally_arcs.png"
+            "game/assets/art/vfx/rally_arcs.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/skills/combat/keys/knight.png",
+          "atlas": "game/assets/art/skills/combat/keys/knight.png",
           "frame_size": [
             256,
             256
@@ -923,13 +923,13 @@
             "base"
           ],
           "appearance_prompt": "canto1:knight performing canto1:knight_brace (effect, target self). Grounded shield and sword. Plant the rear boot, load the hips, move the whole armor mass. Match its locked phase reference exactly. Draw F04 first, then F03 in contrasting full-body tension. Closed registration, pixel clusters, hard gothic ink masses, transparent RGBA. Keep the pose and directional VFX independent.",
-          "icon": "game/assets/art/phase65/skills/individual/knight_brace.png",
+          "icon": "game/assets/art/skills/individual/knight_brace.png",
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/guard_ring.png"
+            "game/assets/art/vfx/guard_ring.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/skills/combat/keys/knight.png",
+          "atlas": "game/assets/art/skills/combat/keys/knight.png",
           "frame_size": [
             256,
             256
@@ -1036,13 +1036,13 @@
             "base"
           ],
           "appearance_prompt": "canto1:knight performing canto1:knight_oathblade (strength, target opponent). Grounded shield and sword. Plant the rear boot, load the hips, move the whole armor mass. Match its locked phase reference exactly. Draw F04 first, then F03 in contrasting full-body tension. Closed registration, pixel clusters, hard gothic ink masses, transparent RGBA. Keep the pose and directional VFX independent.",
-          "icon": "game/assets/art/phase65/skills/individual/knight_oathblade.png",
+          "icon": "game/assets/art/skills/individual/knight_oathblade.png",
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/slash_arc.png"
+            "game/assets/art/vfx/slash_arc.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/skills/combat/keys/knight.png",
+          "atlas": "game/assets/art/skills/combat/keys/knight.png",
           "frame_size": [
             256,
             256
@@ -1167,7 +1167,7 @@
       "references": [
         {
           "phase": "base",
-          "atlas": "game/assets/art/phase65/skills/combat/rogue.png",
+          "atlas": "game/assets/art/skills/combat/rogue.png",
           "crop_xywh": [
             0,
             0,
@@ -1211,13 +1211,13 @@
             "base"
           ],
           "appearance_prompt": "canto1:rogue performing canto1:rogue_shiv (dexterity, target opponent). Compress low, change diagonal and angle sharply, then extend through the target line. Match its locked phase reference exactly. Draw F04 first, then F03 in contrasting full-body tension. Closed registration, pixel clusters, hard gothic ink masses, transparent RGBA. Keep the pose and directional VFX independent.",
-          "icon": "game/assets/art/phase65/skills/individual/rogue_shiv.png",
+          "icon": "game/assets/art/skills/individual/rogue_shiv.png",
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/thrust_streak.png"
+            "game/assets/art/vfx/thrust_streak.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/skills/combat/keys/rogue.png",
+          "atlas": "game/assets/art/skills/combat/keys/rogue.png",
           "frame_size": [
             256,
             256
@@ -1319,14 +1319,14 @@
             "base"
           ],
           "appearance_prompt": "canto1:rogue performing canto1:rogue_backstab (dexterity, target opponent). Compress low, change diagonal and angle sharply, then extend through the target line. Match its locked phase reference exactly. Draw F04 first, then F03 in contrasting full-body tension. Closed registration, pixel clusters, hard gothic ink masses, transparent RGBA. Keep the pose and directional VFX independent.",
-          "icon": "game/assets/art/phase65/skills/individual/rogue_backstab.png",
+          "icon": "game/assets/art/skills/individual/rogue_backstab.png",
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/thrust_streak.png",
-            "game/assets/art/phase65/vfx/smoke_step.png"
+            "game/assets/art/vfx/thrust_streak.png",
+            "game/assets/art/vfx/smoke_step.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/skills/combat/keys/rogue.png",
+          "atlas": "game/assets/art/skills/combat/keys/rogue.png",
           "frame_size": [
             256,
             256
@@ -1428,14 +1428,14 @@
             "base"
           ],
           "appearance_prompt": "canto1:rogue performing canto1:rogue_throw (dexterity, target opponent). Compress low, change diagonal and angle sharply, then extend through the target line. Match its locked phase reference exactly. Draw F04 first, then F03 in contrasting full-body tension. Closed registration, pixel clusters, hard gothic ink masses, transparent RGBA. Keep the pose and directional VFX independent.",
-          "icon": "game/assets/art/phase65/skills/individual/rogue_throw.png",
+          "icon": "game/assets/art/skills/individual/rogue_throw.png",
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/knife_throw.png",
-            "game/assets/art/phase65/vfx/impact_sparks.png"
+            "game/assets/art/vfx/knife_throw.png",
+            "game/assets/art/vfx/impact_sparks.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/skills/combat/keys/rogue.png",
+          "atlas": "game/assets/art/skills/combat/keys/rogue.png",
           "frame_size": [
             256,
             256
@@ -1543,14 +1543,14 @@
             "base"
           ],
           "appearance_prompt": "canto1:rogue performing canto1:rogue_fan (dexterity, target opponent). Compress low, change diagonal and angle sharply, then extend through the target line. Match its locked phase reference exactly. Draw F04 first, then F03 in contrasting full-body tension. Closed registration, pixel clusters, hard gothic ink masses, transparent RGBA. Keep the pose and directional VFX independent.",
-          "icon": "game/assets/art/phase65/skills/individual/rogue_fan.png",
+          "icon": "game/assets/art/skills/individual/rogue_fan.png",
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/knife_throw.png",
-            "game/assets/art/phase65/vfx/bleed.png"
+            "game/assets/art/vfx/knife_throw.png",
+            "game/assets/art/vfx/bleed.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/skills/combat/keys/rogue.png",
+          "atlas": "game/assets/art/skills/combat/keys/rogue.png",
           "frame_size": [
             256,
             256
@@ -1655,13 +1655,13 @@
             "base"
           ],
           "appearance_prompt": "canto1:rogue performing canto1:rogue_smoke_step (effect, target self). Compress low, change diagonal and angle sharply, then extend through the target line. Match its locked phase reference exactly. Draw F04 first, then F03 in contrasting full-body tension. Closed registration, pixel clusters, hard gothic ink masses, transparent RGBA. Keep the pose and directional VFX independent.",
-          "icon": "game/assets/art/phase65/skills/individual/rogue_smoke_step.png",
+          "icon": "game/assets/art/skills/individual/rogue_smoke_step.png",
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/smoke_step.png"
+            "game/assets/art/vfx/smoke_step.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/skills/combat/keys/rogue.png",
+          "atlas": "game/assets/art/skills/combat/keys/rogue.png",
           "frame_size": [
             256,
             256
@@ -1772,13 +1772,13 @@
             "base"
           ],
           "appearance_prompt": "canto1:rogue performing canto1:rogue_mark (effect, target opponent). Compress low, change diagonal and angle sharply, then extend through the target line. Match its locked phase reference exactly. Draw F04 first, then F03 in contrasting full-body tension. Closed registration, pixel clusters, hard gothic ink masses, transparent RGBA. Keep the pose and directional VFX independent.",
-          "icon": "game/assets/art/phase65/skills/individual/rogue_mark.png",
+          "icon": "game/assets/art/skills/individual/rogue_mark.png",
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/mark_sigil.png"
+            "game/assets/art/vfx/mark_sigil.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/skills/combat/keys/rogue.png",
+          "atlas": "game/assets/art/skills/combat/keys/rogue.png",
           "frame_size": [
             256,
             256
@@ -1901,7 +1901,7 @@
       "references": [
         {
           "phase": "base",
-          "atlas": "game/assets/art/phase65/skills/combat/barber_surgeon.png",
+          "atlas": "game/assets/art/skills/combat/barber_surgeon.png",
           "crop_xywh": [
             0,
             0,
@@ -1951,13 +1951,13 @@
             "base"
           ],
           "appearance_prompt": "canto1:barber_surgeon performing canto1:barber_bonesaw (strength, target opponent). Brace unevenly and direct force through tools and shoulders. Distinguish actions of care. Match its locked phase reference exactly. Draw F04 first, then F03 in contrasting full-body tension. Closed registration, pixel clusters, hard gothic ink masses, transparent RGBA. Keep the pose and directional VFX independent.",
-          "icon": "game/assets/art/phase65/skills/individual/barber_bonesaw.png",
+          "icon": "game/assets/art/skills/individual/barber_bonesaw.png",
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/bleed.png"
+            "game/assets/art/vfx/bleed.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/skills/combat/keys/barber_surgeon.png",
+          "atlas": "game/assets/art/skills/combat/keys/barber_surgeon.png",
           "frame_size": [
             256,
             256
@@ -2066,13 +2066,13 @@
             "base"
           ],
           "appearance_prompt": "canto1:barber_surgeon performing canto1:barber_field_surgery (heal, target ally). Brace unevenly and direct force through tools and shoulders. Distinguish actions of care. Match its locked phase reference exactly. Draw F04 first, then F03 in contrasting full-body tension. Closed registration, pixel clusters, hard gothic ink masses, transparent RGBA. Keep the pose and directional VFX independent.",
-          "icon": "game/assets/art/phase65/skills/individual/barber_field_surgery.png",
+          "icon": "game/assets/art/skills/individual/barber_field_surgery.png",
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/threads.png"
+            "game/assets/art/vfx/threads.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/skills/combat/keys/barber_surgeon.png",
+          "atlas": "game/assets/art/skills/combat/keys/barber_surgeon.png",
           "frame_size": [
             256,
             256
@@ -2175,13 +2175,13 @@
             "base"
           ],
           "appearance_prompt": "canto1:barber_surgeon performing canto1:barber_tourniquet (heal, target ally). Brace unevenly and direct force through tools and shoulders. Distinguish actions of care. Match its locked phase reference exactly. Draw F04 first, then F03 in contrasting full-body tension. Closed registration, pixel clusters, hard gothic ink masses, transparent RGBA. Keep the pose and directional VFX independent.",
-          "icon": "game/assets/art/phase65/skills/individual/barber_tourniquet.png",
+          "icon": "game/assets/art/skills/individual/barber_tourniquet.png",
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/threads.png"
+            "game/assets/art/vfx/threads.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/skills/combat/keys/barber_surgeon.png",
+          "atlas": "game/assets/art/skills/combat/keys/barber_surgeon.png",
           "frame_size": [
             256,
             256
@@ -2292,13 +2292,13 @@
             "base"
           ],
           "appearance_prompt": "canto1:barber_surgeon performing canto1:barber_leech_jar (dexterity, target opponent). Brace unevenly and direct force through tools and shoulders. Distinguish actions of care. Match its locked phase reference exactly. Draw F04 first, then F03 in contrasting full-body tension. Closed registration, pixel clusters, hard gothic ink masses, transparent RGBA. Keep the pose and directional VFX independent.",
-          "icon": "game/assets/art/phase65/skills/individual/barber_leech_jar.png",
+          "icon": "game/assets/art/skills/individual/barber_leech_jar.png",
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/blight_crystals.png"
+            "game/assets/art/vfx/blight_crystals.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/skills/combat/keys/barber_surgeon.png",
+          "atlas": "game/assets/art/skills/combat/keys/barber_surgeon.png",
           "frame_size": [
             256,
             256
@@ -2407,13 +2407,13 @@
             "base"
           ],
           "appearance_prompt": "canto1:barber_surgeon performing canto1:barber_bloodletting (dexterity, target opponent). Brace unevenly and direct force through tools and shoulders. Distinguish actions of care. Match its locked phase reference exactly. Draw F04 first, then F03 in contrasting full-body tension. Closed registration, pixel clusters, hard gothic ink masses, transparent RGBA. Keep the pose and directional VFX independent.",
-          "icon": "game/assets/art/phase65/skills/individual/barber_bloodletting.png",
+          "icon": "game/assets/art/skills/individual/barber_bloodletting.png",
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/bleed.png"
+            "game/assets/art/vfx/bleed.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/skills/combat/keys/barber_surgeon.png",
+          "atlas": "game/assets/art/skills/combat/keys/barber_surgeon.png",
           "frame_size": [
             256,
             256
@@ -2530,13 +2530,13 @@
             "base"
           ],
           "appearance_prompt": "canto1:barber_surgeon performing canto1:barber_laudanum (effect, target ally). Brace unevenly and direct force through tools and shoulders. Distinguish actions of care. Match its locked phase reference exactly. Draw F04 first, then F03 in contrasting full-body tension. Closed registration, pixel clusters, hard gothic ink masses, transparent RGBA. Keep the pose and directional VFX independent.",
-          "icon": "game/assets/art/phase65/skills/individual/barber_laudanum.png",
+          "icon": "game/assets/art/skills/individual/barber_laudanum.png",
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/amber_haze.png"
+            "game/assets/art/vfx/amber_haze.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/skills/combat/keys/barber_surgeon.png",
+          "atlas": "game/assets/art/skills/combat/keys/barber_surgeon.png",
           "frame_size": [
             256,
             256
@@ -2645,13 +2645,13 @@
             "base"
           ],
           "appearance_prompt": "canto1:barber_surgeon performing canto1:barber_amputate (heal, target ally). Brace unevenly and direct force through tools and shoulders. Distinguish actions of care. Match its locked phase reference exactly. Draw F04 first, then F03 in contrasting full-body tension. Closed registration, pixel clusters, hard gothic ink masses, transparent RGBA. Keep the pose and directional VFX independent.",
-          "icon": "game/assets/art/phase65/skills/individual/barber_amputate.png",
+          "icon": "game/assets/art/skills/individual/barber_amputate.png",
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/heal_glow.png"
+            "game/assets/art/vfx/heal_glow.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/skills/combat/keys/barber_surgeon.png",
+          "atlas": "game/assets/art/skills/combat/keys/barber_surgeon.png",
           "frame_size": [
             256,
             256
@@ -2775,7 +2775,7 @@
       "references": [
         {
           "phase": "base",
-          "atlas": "game/assets/art/phase65/skills/combat/dustreader.png",
+          "atlas": "game/assets/art/skills/combat/dustreader.png",
           "crop_xywh": [
             0,
             0,
@@ -2821,14 +2821,14 @@
             "base"
           ],
           "appearance_prompt": "canto1:dustreader performing canto1:dust_pale_bolt (magic, target opponent). Gather power with a measured gesture at the Dust focus. Release from a locked stance. Match its locked phase reference exactly. Draw F04 first, then F03 in contrasting full-body tension. Closed registration, pixel clusters, hard gothic ink masses, transparent RGBA. Keep the pose and directional VFX independent.",
-          "icon": "game/assets/art/phase65/skills/individual/dust_pale_bolt.png",
+          "icon": "game/assets/art/skills/individual/dust_pale_bolt.png",
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/dust_bolt.png",
-            "game/assets/art/phase65/vfx/dust_grains.png"
+            "game/assets/art/vfx/dust_bolt.png",
+            "game/assets/art/vfx/dust_grains.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/skills/combat/keys/dustreader.png",
+          "atlas": "game/assets/art/skills/combat/keys/dustreader.png",
           "frame_size": [
             256,
             256
@@ -2940,13 +2940,13 @@
             "base"
           ],
           "appearance_prompt": "canto1:dustreader performing canto1:dust_moonsight (effect, target self). Gather power with a measured gesture at the Dust focus. Release from a locked stance. Match its locked phase reference exactly. Draw F04 first, then F03 in contrasting full-body tension. Closed registration, pixel clusters, hard gothic ink masses, transparent RGBA. Keep the pose and directional VFX independent.",
-          "icon": "game/assets/art/phase65/skills/individual/dust_moonsight.png",
+          "icon": "game/assets/art/skills/individual/dust_moonsight.png",
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/reveal_rings.png"
+            "game/assets/art/vfx/reveal_rings.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/skills/combat/keys/dustreader.png",
+          "atlas": "game/assets/art/skills/combat/keys/dustreader.png",
           "frame_size": [
             256,
             256
@@ -3056,13 +3056,13 @@
             "base"
           ],
           "appearance_prompt": "canto1:dustreader performing canto1:dust_silver_seams (magic, target opponent). Gather power with a measured gesture at the Dust focus. Release from a locked stance. Match its locked phase reference exactly. Draw F04 first, then F03 in contrasting full-body tension. Closed registration, pixel clusters, hard gothic ink masses, transparent RGBA. Keep the pose and directional VFX independent.",
-          "icon": "game/assets/art/phase65/skills/individual/dust_silver_seams.png",
+          "icon": "game/assets/art/skills/individual/dust_silver_seams.png",
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/silver_seams.png"
+            "game/assets/art/vfx/silver_seams.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/skills/combat/keys/dustreader.png",
+          "atlas": "game/assets/art/skills/combat/keys/dustreader.png",
           "frame_size": [
             256,
             256
@@ -3171,13 +3171,13 @@
             "base"
           ],
           "appearance_prompt": "canto1:dustreader performing canto1:dust_weave_wounds (heal, target ally). Gather power with a measured gesture at the Dust focus. Release from a locked stance. Match its locked phase reference exactly. Draw F04 first, then F03 in contrasting full-body tension. Closed registration, pixel clusters, hard gothic ink masses, transparent RGBA. Keep the pose and directional VFX independent.",
-          "icon": "game/assets/art/phase65/skills/individual/dust_weave_wounds.png",
+          "icon": "game/assets/art/skills/individual/dust_weave_wounds.png",
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/threads.png"
+            "game/assets/art/vfx/threads.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/skills/combat/keys/dustreader.png",
+          "atlas": "game/assets/art/skills/combat/keys/dustreader.png",
           "frame_size": [
             256,
             256
@@ -3287,13 +3287,13 @@
             "base"
           ],
           "appearance_prompt": "canto1:dustreader performing canto1:dust_hush (effect, target opponent). Gather power with a measured gesture at the Dust focus. Release from a locked stance. Match its locked phase reference exactly. Draw F04 first, then F03 in contrasting full-body tension. Closed registration, pixel clusters, hard gothic ink masses, transparent RGBA. Keep the pose and directional VFX independent.",
-          "icon": "game/assets/art/phase65/skills/individual/dust_hush.png",
+          "icon": "game/assets/art/skills/individual/dust_hush.png",
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/stun_stars.png"
+            "game/assets/art/vfx/stun_stars.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/skills/combat/keys/dustreader.png",
+          "atlas": "game/assets/art/skills/combat/keys/dustreader.png",
           "frame_size": [
             256,
             256
@@ -3399,13 +3399,13 @@
             "base"
           ],
           "appearance_prompt": "canto1:dustreader performing canto1:dust_unmaking (magic, target opponent). Gather power with a measured gesture at the Dust focus. Release from a locked stance. Match its locked phase reference exactly. Draw F04 first, then F03 in contrasting full-body tension. Closed registration, pixel clusters, hard gothic ink masses, transparent RGBA. Keep the pose and directional VFX independent.",
-          "icon": "game/assets/art/phase65/skills/individual/dust_unmaking.png",
+          "icon": "game/assets/art/skills/individual/dust_unmaking.png",
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/dust_dissolve.png"
+            "game/assets/art/vfx/dust_dissolve.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/skills/combat/keys/dustreader.png",
+          "atlas": "game/assets/art/skills/combat/keys/dustreader.png",
           "frame_size": [
             256,
             256
@@ -3524,7 +3524,7 @@
       "references": [
         {
           "phase": "base",
-          "atlas": "game/assets/art/phase65/skills/combat/priestess.png",
+          "atlas": "game/assets/art/skills/combat/priestess.png",
           "crop_xywh": [
             0,
             0,
@@ -3577,13 +3577,13 @@
             "base"
           ],
           "appearance_prompt": "canto1:priestess performing canto1:priestess_rod_strike (strength, target opponent). Lean into the rod on physical actions. Open the silhouette and direct energy when healing. Match its locked phase reference exactly. Draw F04 first, then F03 in contrasting full-body tension. Closed registration, pixel clusters, hard gothic ink masses, transparent RGBA. Keep the pose and directional VFX independent.",
-          "icon": "game/assets/art/phase65/skills/individual/priestess_rod_strike.png",
+          "icon": "game/assets/art/skills/individual/priestess_rod_strike.png",
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/slash_arc.png"
+            "game/assets/art/vfx/slash_arc.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/skills/combat/keys/priestess.png",
+          "atlas": "game/assets/art/skills/combat/keys/priestess.png",
           "frame_size": [
             256,
             256
@@ -3686,13 +3686,13 @@
             "base"
           ],
           "appearance_prompt": "canto1:priestess performing canto1:priestess_mending (heal, target ally). Lean into the rod on physical actions. Open the silhouette and direct energy when healing. Match its locked phase reference exactly. Draw F04 first, then F03 in contrasting full-body tension. Closed registration, pixel clusters, hard gothic ink masses, transparent RGBA. Keep the pose and directional VFX independent.",
-          "icon": "game/assets/art/phase65/skills/individual/priestess_mending.png",
+          "icon": "game/assets/art/skills/individual/priestess_mending.png",
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/heal_glow.png"
+            "game/assets/art/vfx/heal_glow.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/skills/combat/keys/priestess.png",
+          "atlas": "game/assets/art/skills/combat/keys/priestess.png",
           "frame_size": [
             256,
             256
@@ -3795,13 +3795,13 @@
             "base"
           ],
           "appearance_prompt": "canto1:priestess performing canto1:priestess_cleanse_dust (effect, target ally). Lean into the rod on physical actions. Open the silhouette and direct energy when healing. Match its locked phase reference exactly. Draw F04 first, then F03 in contrasting full-body tension. Closed registration, pixel clusters, hard gothic ink masses, transparent RGBA. Keep the pose and directional VFX independent.",
-          "icon": "game/assets/art/phase65/skills/individual/priestess_cleanse_dust.png",
+          "icon": "game/assets/art/skills/individual/priestess_cleanse_dust.png",
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/powder_scatter.png"
+            "game/assets/art/vfx/powder_scatter.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/skills/combat/keys/priestess.png",
+          "atlas": "game/assets/art/skills/combat/keys/priestess.png",
           "frame_size": [
             256,
             256
@@ -3910,13 +3910,13 @@
             "base"
           ],
           "appearance_prompt": "canto1:priestess performing canto1:priestess_prayer (heal, target party). Lean into the rod on physical actions. Open the silhouette and direct energy when healing. Match its locked phase reference exactly. Draw F04 first, then F03 in contrasting full-body tension. Closed registration, pixel clusters, hard gothic ink masses, transparent RGBA. Keep the pose and directional VFX independent.",
-          "icon": "game/assets/art/phase65/skills/individual/priestess_prayer.png",
+          "icon": "game/assets/art/skills/individual/priestess_prayer.png",
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/prayer_halo.png"
+            "game/assets/art/vfx/prayer_halo.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/skills/combat/keys/priestess.png",
+          "atlas": "game/assets/art/skills/combat/keys/priestess.png",
           "frame_size": [
             256,
             256
@@ -4024,13 +4024,13 @@
             "base"
           ],
           "appearance_prompt": "canto1:priestess performing canto1:priestess_vigil (effect, target party). Lean into the rod on physical actions. Open the silhouette and direct energy when healing. Match its locked phase reference exactly. Draw F04 first, then F03 in contrasting full-body tension. Closed registration, pixel clusters, hard gothic ink masses, transparent RGBA. Keep the pose and directional VFX independent.",
-          "icon": "game/assets/art/phase65/skills/individual/priestess_vigil.png",
+          "icon": "game/assets/art/skills/individual/priestess_vigil.png",
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/prayer_halo.png"
+            "game/assets/art/vfx/prayer_halo.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/skills/combat/keys/priestess.png",
+          "atlas": "game/assets/art/skills/combat/keys/priestess.png",
           "frame_size": [
             256,
             256
@@ -4141,13 +4141,13 @@
             "base"
           ],
           "appearance_prompt": "canto1:priestess performing canto1:priestess_benediction (effect, target ally). Lean into the rod on physical actions. Open the silhouette and direct energy when healing. Match its locked phase reference exactly. Draw F04 first, then F03 in contrasting full-body tension. Closed registration, pixel clusters, hard gothic ink masses, transparent RGBA. Keep the pose and directional VFX independent.",
-          "icon": "game/assets/art/phase65/skills/individual/priestess_benediction.png",
+          "icon": "game/assets/art/skills/individual/priestess_benediction.png",
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/guard_ring.png"
+            "game/assets/art/vfx/guard_ring.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/skills/combat/keys/priestess.png",
+          "atlas": "game/assets/art/skills/combat/keys/priestess.png",
           "frame_size": [
             256,
             256
@@ -4269,7 +4269,7 @@
       "references": [
         {
           "phase": "base",
-          "atlas": "game/assets/art/characters/d54/awakened/awakened_combat-atlas-00.png",
+          "atlas": "game/assets/art/characters/heroes/awakened/awakened_combat-atlas-00.png",
           "crop_xywh": [
             3,
             3,
@@ -4311,13 +4311,13 @@
             "base"
           ],
           "appearance_prompt": "canto1:awakened performing canto1:awakened_standing_cut (strength, target opponent). Human and unsteady, a deliberate full-body step. Closed silhouette and no cast shadow. Match its locked phase reference exactly. Draw F04 first, then F03 in contrasting full-body tension. Closed registration, pixel clusters, hard gothic ink masses, transparent RGBA. Keep the pose and directional VFX independent.",
-          "icon": "game/assets/art/phase65/skills/individual/awakened_standing_cut.png",
+          "icon": "game/assets/art/skills/individual/awakened_standing_cut.png",
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/slash_arc.png"
+            "game/assets/art/vfx/slash_arc.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/skills/combat/keys/awakened.png",
+          "atlas": "game/assets/art/skills/combat/keys/awakened.png",
           "frame_size": [
             256,
             256
@@ -4419,15 +4419,15 @@
             "base"
           ],
           "appearance_prompt": "canto1:awakened performing canto1:awakened_forward_charge (strength, target opponent). Human and unsteady, a deliberate full-body step. Closed silhouette and no cast shadow. Match its locked phase reference exactly. Draw F04 first, then F03 in contrasting full-body tension. Closed registration, pixel clusters, hard gothic ink masses, transparent RGBA. Keep the pose and directional VFX independent.",
-          "icon": "game/assets/art/phase65/skills/individual/awakened_forward_charge.png",
+          "icon": "game/assets/art/skills/individual/awakened_forward_charge.png",
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/thrust_streak.png",
-            "game/assets/art/phase65/vfx/impact_sparks.png",
-            "game/assets/art/phase65/vfx/smoke_step.png"
+            "game/assets/art/vfx/thrust_streak.png",
+            "game/assets/art/vfx/impact_sparks.png",
+            "game/assets/art/vfx/smoke_step.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/skills/combat/keys/awakened.png",
+          "atlas": "game/assets/art/skills/combat/keys/awakened.png",
           "frame_size": [
             256,
             256
@@ -4535,13 +4535,13 @@
             "base"
           ],
           "appearance_prompt": "canto1:awakened performing canto1:awakened_defensive_stance (effect, target self). Human and unsteady, a deliberate full-body step. Closed silhouette and no cast shadow. Match its locked phase reference exactly. Draw F04 first, then F03 in contrasting full-body tension. Closed registration, pixel clusters, hard gothic ink masses, transparent RGBA. Keep the pose and directional VFX independent.",
-          "icon": "game/assets/art/phase65/skills/individual/awakened_defensive_stance.png",
+          "icon": "game/assets/art/skills/individual/awakened_defensive_stance.png",
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/guard_ring.png"
+            "game/assets/art/vfx/guard_ring.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/skills/combat/keys/awakened.png",
+          "atlas": "game/assets/art/skills/combat/keys/awakened.png",
           "frame_size": [
             256,
             256
@@ -4652,13 +4652,13 @@
             "base"
           ],
           "appearance_prompt": "canto1:awakened performing canto1:awakened_command (effect, target ally). Human and unsteady, a deliberate full-body step. Closed silhouette and no cast shadow. Match its locked phase reference exactly. Draw F04 first, then F03 in contrasting full-body tension. Closed registration, pixel clusters, hard gothic ink masses, transparent RGBA. Keep the pose and directional VFX independent.",
-          "icon": "game/assets/art/phase65/skills/individual/awakened_command.png",
+          "icon": "game/assets/art/skills/individual/awakened_command.png",
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/rally_arcs.png"
+            "game/assets/art/vfx/rally_arcs.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/skills/combat/keys/awakened.png",
+          "atlas": "game/assets/art/skills/combat/keys/awakened.png",
           "frame_size": [
             256,
             256
@@ -4775,7 +4775,7 @@
       "references": [
         {
           "phase": "base",
-          "atlas": "game/assets/art/phase65/skills/combat/julian.png",
+          "atlas": "game/assets/art/skills/combat/julian.png",
           "crop_xywh": [
             0,
             0,
@@ -4818,13 +4818,13 @@
             "base"
           ],
           "appearance_prompt": "canto1:julian performing canto1:julian_piercing_thrust (strength, target opponent). Lead with shield or tip. Keep boots planted until the forward shift and recover under armor weight. Match its locked phase reference exactly. Draw F04 first, then F03 in contrasting full-body tension. Closed registration, pixel clusters, hard gothic ink masses, transparent RGBA. Keep the pose and directional VFX independent.",
-          "icon": "game/assets/art/phase65/skills/individual/julian_piercing_thrust.png",
+          "icon": "game/assets/art/skills/individual/julian_piercing_thrust.png",
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/thrust_streak.png"
+            "game/assets/art/vfx/thrust_streak.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/skills/combat/keys/julian.png",
+          "atlas": "game/assets/art/skills/combat/keys/julian.png",
           "frame_size": [
             256,
             256
@@ -4925,14 +4925,14 @@
             "base"
           ],
           "appearance_prompt": "canto1:julian performing canto1:julian_shield_bash (strength, target opponent). Lead with shield or tip. Keep boots planted until the forward shift and recover under armor weight. Match its locked phase reference exactly. Draw F04 first, then F03 in contrasting full-body tension. Closed registration, pixel clusters, hard gothic ink masses, transparent RGBA. Keep the pose and directional VFX independent.",
-          "icon": "game/assets/art/phase65/skills/individual/julian_shield_bash.png",
+          "icon": "game/assets/art/skills/individual/julian_shield_bash.png",
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/stone_dust.png",
-            "game/assets/art/phase65/vfx/stun_stars.png"
+            "game/assets/art/vfx/stone_dust.png",
+            "game/assets/art/vfx/stun_stars.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/skills/combat/keys/julian.png",
+          "atlas": "game/assets/art/skills/combat/keys/julian.png",
           "frame_size": [
             256,
             256
@@ -5042,13 +5042,13 @@
             "base"
           ],
           "appearance_prompt": "canto1:julian performing canto1:julian_cover (effect, target ally). Lead with shield or tip. Keep boots planted until the forward shift and recover under armor weight. Match its locked phase reference exactly. Draw F04 first, then F03 in contrasting full-body tension. Closed registration, pixel clusters, hard gothic ink masses, transparent RGBA. Keep the pose and directional VFX independent.",
-          "icon": "game/assets/art/phase65/skills/individual/julian_cover.png",
+          "icon": "game/assets/art/skills/individual/julian_cover.png",
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/guard_ring.png"
+            "game/assets/art/vfx/guard_ring.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/skills/combat/keys/julian.png",
+          "atlas": "game/assets/art/skills/combat/keys/julian.png",
           "frame_size": [
             256,
             256
@@ -5159,13 +5159,13 @@
             "base"
           ],
           "appearance_prompt": "canto1:julian performing canto1:julian_rallying_call (effect, target party). Lead with shield or tip. Keep boots planted until the forward shift and recover under armor weight. Match its locked phase reference exactly. Draw F04 first, then F03 in contrasting full-body tension. Closed registration, pixel clusters, hard gothic ink masses, transparent RGBA. Keep the pose and directional VFX independent.",
-          "icon": "game/assets/art/phase65/skills/individual/julian_rallying_call.png",
+          "icon": "game/assets/art/skills/individual/julian_rallying_call.png",
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/rally_arcs.png"
+            "game/assets/art/vfx/rally_arcs.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/skills/combat/keys/julian.png",
+          "atlas": "game/assets/art/skills/combat/keys/julian.png",
           "frame_size": [
             256,
             256
@@ -5281,7 +5281,7 @@
       "references": [
         {
           "phase": "base",
-          "atlas": "game/assets/art/phase65/skills/combat/alice.png",
+          "atlas": "game/assets/art/skills/combat/alice.png",
           "crop_xywh": [
             0,
             0,
@@ -5326,13 +5326,13 @@
             "base"
           ],
           "appearance_prompt": "canto1:alice performing canto1:alice_healing (heal, target ally). Small restrained preparation, decisive rod motion, recovery controlled through the shoulders. Match its locked phase reference exactly. Draw F04 first, then F03 in contrasting full-body tension. Closed registration, pixel clusters, hard gothic ink masses, transparent RGBA. Keep the pose and directional VFX independent.",
-          "icon": "game/assets/art/phase65/skills/individual/alice_healing.png",
+          "icon": "game/assets/art/skills/individual/alice_healing.png",
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/heal_glow.png"
+            "game/assets/art/vfx/heal_glow.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/skills/combat/keys/alice.png",
+          "atlas": "game/assets/art/skills/combat/keys/alice.png",
           "frame_size": [
             256,
             256
@@ -5435,13 +5435,13 @@
             "base"
           ],
           "appearance_prompt": "canto1:alice performing canto1:alice_prayer (heal, target party). Small restrained preparation, decisive rod motion, recovery controlled through the shoulders. Match its locked phase reference exactly. Draw F04 first, then F03 in contrasting full-body tension. Closed registration, pixel clusters, hard gothic ink masses, transparent RGBA. Keep the pose and directional VFX independent.",
-          "icon": "game/assets/art/phase65/skills/individual/alice_prayer.png",
+          "icon": "game/assets/art/skills/individual/alice_prayer.png",
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/prayer_halo.png"
+            "game/assets/art/vfx/prayer_halo.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/skills/combat/keys/alice.png",
+          "atlas": "game/assets/art/skills/combat/keys/alice.png",
           "frame_size": [
             256,
             256
@@ -5542,13 +5542,13 @@
             "base"
           ],
           "appearance_prompt": "canto1:alice performing canto1:alice_holy_rod_strike (strength, target opponent). Small restrained preparation, decisive rod motion, recovery controlled through the shoulders. Match its locked phase reference exactly. Draw F04 first, then F03 in contrasting full-body tension. Closed registration, pixel clusters, hard gothic ink masses, transparent RGBA. Keep the pose and directional VFX independent.",
-          "icon": "game/assets/art/phase65/skills/individual/alice_holy_rod_strike.png",
+          "icon": "game/assets/art/skills/individual/alice_holy_rod_strike.png",
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/slash_arc.png"
+            "game/assets/art/vfx/slash_arc.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/skills/combat/keys/alice.png",
+          "atlas": "game/assets/art/skills/combat/keys/alice.png",
           "frame_size": [
             256,
             256
@@ -5651,13 +5651,13 @@
             "base"
           ],
           "appearance_prompt": "canto1:alice performing canto1:alice_cleanse_dust (effect, target ally). Small restrained preparation, decisive rod motion, recovery controlled through the shoulders. Match its locked phase reference exactly. Draw F04 first, then F03 in contrasting full-body tension. Closed registration, pixel clusters, hard gothic ink masses, transparent RGBA. Keep the pose and directional VFX independent.",
-          "icon": "game/assets/art/phase65/skills/individual/alice_cleanse_dust.png",
+          "icon": "game/assets/art/skills/individual/alice_cleanse_dust.png",
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/powder_scatter.png"
+            "game/assets/art/vfx/powder_scatter.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/skills/combat/keys/alice.png",
+          "atlas": "game/assets/art/skills/combat/keys/alice.png",
           "frame_size": [
             256,
             256
@@ -5772,7 +5772,7 @@
       "references": [
         {
           "phase": "base",
-          "atlas": "game/assets/art/phase65/enemies/repeater_combat.png",
+          "atlas": "game/assets/art/enemies/repeater_combat.png",
           "crop_xywh": [
             0,
             0,
@@ -5819,7 +5819,7 @@
           "icon": null,
           "approved_v3": false,
           "f04_study": {
-            "source": "art/ref/phase65/cinematic-v3/repeater__repeater_cut__base__body__f04-study.png",
+            "source": "art/ref/vfx/cinematic/repeater__repeater_cut__base__body__f04-study.png",
             "status": "generated_candidate",
             "source_route": "host_image",
             "pending": [
@@ -5828,10 +5828,10 @@
             ]
           },
           "effect_strips": [
-            "game/assets/art/phase65/vfx/slash_arc.png"
+            "game/assets/art/vfx/slash_arc.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/enemies/actions/repeater.png",
+          "atlas": "game/assets/art/enemies/actions/repeater.png",
           "frame_size": [
             128,
             160
@@ -5948,7 +5948,7 @@
       "references": [
         {
           "phase": "base",
-          "atlas": "game/assets/art/phase65/enemies/dust_root_combat.png",
+          "atlas": "game/assets/art/enemies/dust_root_combat.png",
           "crop_xywh": [
             0,
             0,
@@ -6001,10 +6001,10 @@
           "icon": null,
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/threads.png"
+            "game/assets/art/vfx/threads.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/enemies/actions/dust_root.png",
+          "atlas": "game/assets/art/enemies/actions/dust_root.png",
           "frame_size": [
             128,
             160
@@ -6114,10 +6114,10 @@
           "icon": null,
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/heal_glow.png"
+            "game/assets/art/vfx/heal_glow.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/enemies/actions/dust_root.png",
+          "atlas": "game/assets/art/enemies/actions/dust_root.png",
           "frame_size": [
             128,
             160
@@ -6232,7 +6232,7 @@
       "references": [
         {
           "phase": "base",
-          "atlas": "game/assets/art/phase65/enemies/lamp_keeper_combat.png",
+          "atlas": "game/assets/art/enemies/lamp_keeper_combat.png",
           "crop_xywh": [
             0,
             0,
@@ -6281,10 +6281,10 @@
           "icon": null,
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/dust_bolt.png"
+            "game/assets/art/vfx/dust_bolt.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/enemies/actions/lamp_keeper.png",
+          "atlas": "game/assets/art/enemies/actions/lamp_keeper.png",
           "frame_size": [
             128,
             160
@@ -6398,10 +6398,10 @@
           "icon": null,
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/amber_haze.png"
+            "game/assets/art/vfx/amber_haze.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/enemies/actions/lamp_keeper.png",
+          "atlas": "game/assets/art/enemies/actions/lamp_keeper.png",
           "frame_size": [
             128,
             160
@@ -6508,10 +6508,10 @@
           "icon": null,
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/heal_glow.png"
+            "game/assets/art/vfx/heal_glow.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/enemies/actions/lamp_keeper.png",
+          "atlas": "game/assets/art/enemies/actions/lamp_keeper.png",
           "frame_size": [
             128,
             160
@@ -6626,7 +6626,7 @@
       "references": [
         {
           "phase": "base",
-          "atlas": "game/assets/art/phase65/enemies/crystal_sentinel_combat.png",
+          "atlas": "game/assets/art/enemies/crystal_sentinel_combat.png",
           "crop_xywh": [
             0,
             0,
@@ -6671,10 +6671,10 @@
           "icon": null,
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/impact_sparks.png"
+            "game/assets/art/vfx/impact_sparks.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/enemies/actions/crystal_sentinel.png",
+          "atlas": "game/assets/art/enemies/actions/crystal_sentinel.png",
           "frame_size": [
             128,
             160
@@ -6791,10 +6791,10 @@
           "icon": null,
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/silver_seams.png"
+            "game/assets/art/vfx/silver_seams.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/enemies/actions/crystal_sentinel.png",
+          "atlas": "game/assets/art/enemies/actions/crystal_sentinel.png",
           "frame_size": [
             128,
             160
@@ -6909,7 +6909,7 @@
       "references": [
         {
           "phase": "base",
-          "atlas": "game/assets/art/phase65/enemies/ossuary_hound_combat.png",
+          "atlas": "game/assets/art/enemies/ossuary_hound_combat.png",
           "crop_xywh": [
             0,
             0,
@@ -6963,10 +6963,10 @@
           "icon": null,
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/impact_sparks.png"
+            "game/assets/art/vfx/impact_sparks.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/enemies/actions/ossuary_hound.png",
+          "atlas": "game/assets/art/enemies/actions/ossuary_hound.png",
           "frame_size": [
             128,
             160
@@ -7069,10 +7069,10 @@
           "icon": null,
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/slash_arc.png"
+            "game/assets/art/vfx/slash_arc.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/enemies/actions/ossuary_hound.png",
+          "atlas": "game/assets/art/enemies/actions/ossuary_hound.png",
           "frame_size": [
             128,
             160
@@ -7190,7 +7190,7 @@
       "references": [
         {
           "phase": "p01",
-          "atlas": "game/assets/art/phase65/enemies/root_mother_combat.png",
+          "atlas": "game/assets/art/enemies/root_mother_combat.png",
           "crop_xywh": [
             0,
             0,
@@ -7214,7 +7214,7 @@
         },
         {
           "phase": "p02",
-          "atlas": "game/assets/art/phase65/enemies/root_mother_combat.png",
+          "atlas": "game/assets/art/enemies/root_mother_combat.png",
           "crop_xywh": [
             2400,
             0,
@@ -7269,10 +7269,10 @@
           "icon": null,
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/threads.png"
+            "game/assets/art/vfx/threads.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/enemies/actions/root_mother.png",
+          "atlas": "game/assets/art/enemies/actions/root_mother.png",
           "frame_size": [
             160,
             208
@@ -7439,10 +7439,10 @@
           "icon": null,
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/dust_grains.png"
+            "game/assets/art/vfx/dust_grains.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/enemies/actions/root_mother.png",
+          "atlas": "game/assets/art/enemies/actions/root_mother.png",
           "frame_size": [
             160,
             208
@@ -7604,10 +7604,10 @@
           "icon": null,
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/stone_shards.png"
+            "game/assets/art/vfx/stone_shards.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/enemies/actions/root_mother.png",
+          "atlas": "game/assets/art/enemies/actions/root_mother.png",
           "frame_size": [
             160,
             208
@@ -7714,10 +7714,10 @@
           "icon": null,
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/stone_shards.png"
+            "game/assets/art/vfx/stone_shards.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/enemies/actions/root_mother.png",
+          "atlas": "game/assets/art/enemies/actions/root_mother.png",
           "frame_size": [
             160,
             208
@@ -7823,10 +7823,10 @@
           "icon": null,
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/threads.png"
+            "game/assets/art/vfx/threads.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/enemies/actions/root_mother.png",
+          "atlas": "game/assets/art/enemies/actions/root_mother.png",
           "frame_size": [
             160,
             208
@@ -7949,7 +7949,7 @@
       "references": [
         {
           "phase": "p01",
-          "atlas": "game/assets/art/phase65/enemies/moonwatch_beast_combat.png",
+          "atlas": "game/assets/art/enemies/moonwatch_beast_combat.png",
           "crop_xywh": [
             0,
             0,
@@ -7973,7 +7973,7 @@
         },
         {
           "phase": "p02",
-          "atlas": "game/assets/art/phase65/enemies/moonwatch_beast_combat.png",
+          "atlas": "game/assets/art/enemies/moonwatch_beast_combat.png",
           "crop_xywh": [
             2400,
             0,
@@ -8019,10 +8019,10 @@
           "icon": null,
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/slash_arc.png"
+            "game/assets/art/vfx/slash_arc.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/enemies/actions/moonwatch_beast.png",
+          "atlas": "game/assets/art/enemies/actions/moonwatch_beast.png",
           "frame_size": [
             160,
             208
@@ -8139,10 +8139,10 @@
           "icon": null,
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/rally_arcs.png"
+            "game/assets/art/vfx/rally_arcs.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/enemies/actions/moonwatch_beast.png",
+          "atlas": "game/assets/art/enemies/actions/moonwatch_beast.png",
           "frame_size": [
             160,
             208
@@ -8299,10 +8299,10 @@
           "icon": null,
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/stone_shards.png"
+            "game/assets/art/vfx/stone_shards.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/enemies/actions/moonwatch_beast.png",
+          "atlas": "game/assets/art/enemies/actions/moonwatch_beast.png",
           "frame_size": [
             160,
             208
@@ -8408,10 +8408,10 @@
           "icon": null,
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/slash_arc.png"
+            "game/assets/art/vfx/slash_arc.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/enemies/actions/moonwatch_beast.png",
+          "atlas": "game/assets/art/enemies/actions/moonwatch_beast.png",
           "frame_size": [
             160,
             208
@@ -8520,10 +8520,10 @@
           "icon": null,
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/thrust_streak.png"
+            "game/assets/art/vfx/thrust_streak.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/enemies/actions/moonwatch_beast.png",
+          "atlas": "game/assets/art/enemies/actions/moonwatch_beast.png",
           "frame_size": [
             160,
             208
@@ -8640,7 +8640,7 @@
       "references": [
         {
           "phase": "base",
-          "atlas": "game/assets/art/phase65/enemies/tide_eye_combat.png",
+          "atlas": "game/assets/art/enemies/tide_eye_combat.png",
           "crop_xywh": [
             0,
             0,
@@ -8686,10 +8686,10 @@
           "icon": null,
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/slash_arc.png"
+            "game/assets/art/vfx/slash_arc.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/enemies/actions/tide_eye.png",
+          "atlas": "game/assets/art/enemies/actions/tide_eye.png",
           "frame_size": [
             128,
             160
@@ -8808,7 +8808,7 @@
       "references": [
         {
           "phase": "base",
-          "atlas": "game/assets/art/phase65/enemies/maddened_merfolk_combat.png",
+          "atlas": "game/assets/art/enemies/maddened_merfolk_combat.png",
           "crop_xywh": [
             0,
             0,
@@ -8855,10 +8855,10 @@
           "icon": null,
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/thrust_streak.png"
+            "game/assets/art/vfx/thrust_streak.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/enemies/actions/maddened_merfolk.png",
+          "atlas": "game/assets/art/enemies/actions/maddened_merfolk.png",
           "frame_size": [
             128,
             160
@@ -8969,10 +8969,10 @@
           "icon": null,
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/slash_arc.png"
+            "game/assets/art/vfx/slash_arc.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/enemies/actions/maddened_merfolk.png",
+          "atlas": "game/assets/art/enemies/actions/maddened_merfolk.png",
           "frame_size": [
             128,
             160
@@ -9087,7 +9087,7 @@
       "references": [
         {
           "phase": "base",
-          "atlas": "game/assets/art/phase65/enemies/shellback_combat.png",
+          "atlas": "game/assets/art/enemies/shellback_combat.png",
           "crop_xywh": [
             0,
             0,
@@ -9132,10 +9132,10 @@
           "icon": null,
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/impact_sparks.png"
+            "game/assets/art/vfx/impact_sparks.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/enemies/actions/shellback.png",
+          "atlas": "game/assets/art/enemies/actions/shellback.png",
           "frame_size": [
             128,
             160
@@ -9244,10 +9244,10 @@
           "icon": null,
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/silver_seams.png"
+            "game/assets/art/vfx/silver_seams.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/enemies/actions/shellback.png",
+          "atlas": "game/assets/art/enemies/actions/shellback.png",
           "frame_size": [
             128,
             160
@@ -9362,7 +9362,7 @@
       "references": [
         {
           "phase": "base",
-          "atlas": "game/assets/art/phase65/enemies/tide_caller_combat.png",
+          "atlas": "game/assets/art/enemies/tide_caller_combat.png",
           "crop_xywh": [
             0,
             0,
@@ -9411,10 +9411,10 @@
           "icon": null,
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/reveal_rings.png"
+            "game/assets/art/vfx/reveal_rings.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/enemies/actions/tide_caller.png",
+          "atlas": "game/assets/art/enemies/actions/tide_caller.png",
           "frame_size": [
             128,
             160
@@ -9519,10 +9519,10 @@
           "icon": null,
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/slash_arc.png"
+            "game/assets/art/vfx/slash_arc.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/enemies/actions/tide_caller.png",
+          "atlas": "game/assets/art/enemies/actions/tide_caller.png",
           "frame_size": [
             128,
             160
@@ -9637,7 +9637,7 @@
       "references": [
         {
           "phase": "base",
-          "atlas": "game/assets/art/phase65/enemies/dust_drowned_miner_combat.png",
+          "atlas": "game/assets/art/enemies/dust_drowned_miner_combat.png",
           "crop_xywh": [
             0,
             0,
@@ -9682,10 +9682,10 @@
           "icon": null,
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/stone_shards.png"
+            "game/assets/art/vfx/stone_shards.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/enemies/actions/dust_drowned_miner.png",
+          "atlas": "game/assets/art/enemies/actions/dust_drowned_miner.png",
           "frame_size": [
             128,
             160
@@ -9800,10 +9800,10 @@
           "icon": null,
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/dust_grains.png"
+            "game/assets/art/vfx/dust_grains.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/enemies/actions/dust_drowned_miner.png",
+          "atlas": "game/assets/art/enemies/actions/dust_drowned_miner.png",
           "frame_size": [
             128,
             160
@@ -9921,7 +9921,7 @@
       "references": [
         {
           "phase": "p01",
-          "atlas": "game/assets/art/phase65/enemies/tide_eye_matriarch_combat.png",
+          "atlas": "game/assets/art/enemies/tide_eye_matriarch_combat.png",
           "crop_xywh": [
             0,
             0,
@@ -9945,7 +9945,7 @@
         },
         {
           "phase": "p02",
-          "atlas": "game/assets/art/phase65/enemies/tide_eye_matriarch_combat.png",
+          "atlas": "game/assets/art/enemies/tide_eye_matriarch_combat.png",
           "crop_xywh": [
             2400,
             0,
@@ -9994,10 +9994,10 @@
           "icon": null,
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/slash_arc.png"
+            "game/assets/art/vfx/slash_arc.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/enemies/actions/tide_eye_matriarch.png",
+          "atlas": "game/assets/art/enemies/actions/tide_eye_matriarch.png",
           "frame_size": [
             160,
             208
@@ -10155,10 +10155,10 @@
           "icon": null,
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/dust_dissolve.png"
+            "game/assets/art/vfx/dust_dissolve.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/enemies/actions/tide_eye_matriarch.png",
+          "atlas": "game/assets/art/enemies/actions/tide_eye_matriarch.png",
           "frame_size": [
             160,
             208
@@ -10269,10 +10269,10 @@
           "icon": null,
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/rally_arcs.png"
+            "game/assets/art/vfx/rally_arcs.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/enemies/actions/tide_eye_matriarch.png",
+          "atlas": "game/assets/art/enemies/actions/tide_eye_matriarch.png",
           "frame_size": [
             160,
             208
@@ -10379,10 +10379,10 @@
           "icon": null,
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/dust_grains.png"
+            "game/assets/art/vfx/dust_grains.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/enemies/actions/tide_eye_matriarch.png",
+          "atlas": "game/assets/art/enemies/actions/tide_eye_matriarch.png",
           "frame_size": [
             160,
             208
@@ -10497,10 +10497,10 @@
           "icon": null,
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/thrust_streak.png"
+            "game/assets/art/vfx/thrust_streak.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/enemies/actions/tide_eye_matriarch.png",
+          "atlas": "game/assets/art/enemies/actions/tide_eye_matriarch.png",
           "frame_size": [
             160,
             208
@@ -10611,10 +10611,10 @@
           "icon": null,
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/rally_arcs.png"
+            "game/assets/art/vfx/rally_arcs.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/enemies/actions/tide_eye_matriarch.png",
+          "atlas": "game/assets/art/enemies/actions/tide_eye_matriarch.png",
           "frame_size": [
             160,
             208
@@ -10732,7 +10732,7 @@
       "references": [
         {
           "phase": "p01",
-          "atlas": "game/assets/art/phase65/enemies/tidewarden_combat.png",
+          "atlas": "game/assets/art/enemies/tidewarden_combat.png",
           "crop_xywh": [
             0,
             0,
@@ -10756,7 +10756,7 @@
         },
         {
           "phase": "p02",
-          "atlas": "game/assets/art/phase65/enemies/tidewarden_combat.png",
+          "atlas": "game/assets/art/enemies/tidewarden_combat.png",
           "crop_xywh": [
             2400,
             0,
@@ -10815,10 +10815,10 @@
           "icon": null,
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/dust_grains.png"
+            "game/assets/art/vfx/dust_grains.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/enemies/actions/tidewarden.png",
+          "atlas": "game/assets/art/enemies/actions/tidewarden.png",
           "frame_size": [
             160,
             208
@@ -10977,10 +10977,10 @@
           "icon": null,
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/rally_arcs.png"
+            "game/assets/art/vfx/rally_arcs.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/enemies/actions/tidewarden.png",
+          "atlas": "game/assets/art/enemies/actions/tidewarden.png",
           "frame_size": [
             160,
             208
@@ -11139,10 +11139,10 @@
           "icon": null,
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/stone_shards.png"
+            "game/assets/art/vfx/stone_shards.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/enemies/actions/tidewarden.png",
+          "atlas": "game/assets/art/enemies/actions/tidewarden.png",
           "frame_size": [
             160,
             208
@@ -11309,10 +11309,10 @@
           "icon": null,
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/smoke_step.png"
+            "game/assets/art/vfx/smoke_step.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/enemies/actions/tidewarden.png",
+          "atlas": "game/assets/art/enemies/actions/tidewarden.png",
           "frame_size": [
             160,
             208
@@ -11469,10 +11469,10 @@
           "icon": null,
           "approved_v3": false,
           "effect_strips": [
-            "game/assets/art/phase65/vfx/stone_shards.png"
+            "game/assets/art/vfx/stone_shards.png"
           ],
           "status": "integrated_candidate",
-          "atlas": "game/assets/art/phase65/enemies/actions/tidewarden.png",
+          "atlas": "game/assets/art/enemies/actions/tidewarden.png",
           "frame_size": [
             160,
             208
@@ -11576,7 +11576,7 @@
       "fallback_reference": "game/assets/slice/foe_combat.tres",
       "elite_encounters": [],
       "movement_language": "Preserve watchman's actual silhouette when an identity reference has been approved.",
-      "catalog_source": "content/p3/ranked_encounters.json",
+      "catalog_source": "content/core/ranked_encounters.json",
       "abilities": [
         {
           "id": "watch_cut",
@@ -11615,7 +11615,7 @@
         "sealed_watch"
       ],
       "movement_language": "Preserve warden's actual silhouette when an identity reference has been approved.",
-      "catalog_source": "content/p3/ranked_encounters.json",
+      "catalog_source": "content/core/ranked_encounters.json",
       "abilities": [
         {
           "id": "watch_cut",
@@ -11672,7 +11672,7 @@
         "sealed_watch"
       ],
       "movement_language": "Preserve drummer's actual silhouette when an identity reference has been approved.",
-      "catalog_source": "content/p3/ranked_encounters.json",
+      "catalog_source": "content/core/ranked_encounters.json",
       "abilities": [
         {
           "id": "watch_cut",
@@ -11730,7 +11730,7 @@
         "sealed_watch"
       ],
       "movement_language": "Preserve shade's actual silhouette when an identity reference has been approved.",
-      "catalog_source": "content/p3/ranked_encounters.json",
+      "catalog_source": "content/core/ranked_encounters.json",
       "abilities": [
         {
           "id": "watch_cut",
@@ -11790,7 +11790,7 @@
       ],
       "fallback_reference": "game/assets/slice/scout_combat.tres",
       "movement_language": "Establish an approved silhouette before replacing the vertical-slice artwork.",
-      "catalog_source": "content/v1/slice.json",
+      "catalog_source": "content/core/slice.json",
       "abilities": [
         {
           "id": "strike",
@@ -11831,7 +11831,7 @@
       ],
       "fallback_reference": "game/assets/slice/foe_combat.tres",
       "movement_language": "Establish an approved silhouette before replacing the vertical-slice artwork.",
-      "catalog_source": "content/v1/slice.json",
+      "catalog_source": "content/core/slice.json",
       "abilities": [
         {
           "id": "claw",

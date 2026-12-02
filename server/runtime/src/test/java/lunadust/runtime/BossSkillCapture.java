@@ -24,7 +24,7 @@ public final class BossSkillCapture {
     public static void main(String[] args) throws Exception {
         Path root = Path.of(args[0]);
         var content = RankedEncounterContent.withCanto1(root);
-        var wire = new WireContract(root.resolve("contracts/v2/schema.json"));
+        var wire = new WireContract(root.resolve("contracts/wire/schema.json"));
         var sessions = new RankedSessions(content, wire, () -> 0, ignored -> {});
         var directory = Path.of(args[1]);
         Files.createDirectories(directory);

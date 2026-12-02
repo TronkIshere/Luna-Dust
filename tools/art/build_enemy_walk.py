@@ -10,8 +10,8 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps
 
 
 ROOT = Path(__file__).resolve().parents[2]
-ART = ROOT / 'game/assets/art/phase65/enemies'
-RESOURCE = 'res://assets/art/phase65/enemies'
+ART = ROOT / 'game/assets/art/enemies'
+RESOURCE = 'res://assets/art/enemies'
 CELL = (32, 48)
 SOLE = 45
 NEAREST = Image.Resampling.NEAREST

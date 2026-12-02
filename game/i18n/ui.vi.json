@@ -88,7 +88,6 @@
   "ui.bark.looks_for_exit": "Lối ra ở đâu?",
   "ui.bark.seeks_reassurance": "Anh vẫn còn ở đây với tôi chứ?",
   "ui.boot.combat_test": "Thử trận đấu (P3)",
-  "ui.boot.legacy_slice": "Bản thử P2 cũ",
   "ui.boot.open_combat_failed": "Không mở được Trận đấu xếp hạng.",
   "ui.boot.open_expedition_failed": "Không mở được chuyến thám hiểm.",
   "ui.boot.rules_failed": "Không khởi động được máy luật cục bộ (%s).",

@@ -24,7 +24,7 @@ public final class ExpeditionSessionsTest {
         if (!rare.lose(42).broken() || rare.broken()) throw new AssertionError("A Rare breaks after the last overhaul cycle");
         System.out.println("PASS forged gear condition, patch, recovery and Rare breakage");
         Path root = Path.of(args[0]);
-        var wire = new WireContract(root.resolve("contracts/v2/schema.json"));
+        var wire = new WireContract(root.resolve("contracts/wire/schema.json"));
         var definitions = RankedEncounterContent.load(root);
         var ranked = new RankedSessions(definitions, wire, () -> 11, ignored -> {});
         var pinned = new AtomicReference<>(new WorldModifier("baseline", 1, 4));

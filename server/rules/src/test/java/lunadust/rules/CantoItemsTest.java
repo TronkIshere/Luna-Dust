@@ -74,7 +74,7 @@ public final class CantoItemsTest {
 
         // Old saves migrate (ADR-04 part 2, the E-16 rules): bare prototype gear IDs from before packs map to the canto1
         // item that replaces them or to core:<id>; pack IDs stay; a second run changes nothing.
-        var p3 = (Map<?, ?>) ContentJson.read(Files.readString(root.resolve("content/p3/characters.json")));
+        var p3 = (Map<?, ?>) ContentJson.read(Files.readString(root.resolve("content/core/characters.json")));
         var oldSave = ((List<?>) p3.get("gear")).stream().map(gear -> (String) ((Map<?, ?>) gear).get("id")).toList();
         var migrated = items.migrate(oldSave);
         require(migrated.size() == 12 && migrated.stream().allMatch(id -> items.items().containsKey(id) || id.startsWith("core:")), "Every p3 gear ID resolves: " + migrated);

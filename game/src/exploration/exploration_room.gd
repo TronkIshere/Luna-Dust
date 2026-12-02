@@ -508,7 +508,7 @@ func _build_seeded_room(room: Dictionary, template: String) -> void:
 	for entry: Dictionary in room["props"]:
 		var texture := PlaceholderArt.prop_texture(entry["asset"], "intact")
 		if template in ["canto1:moonwatch_dial", "canto1:tide_gauge"] and entry == room["props"][0]:
-			texture = preload("res://assets/art/environment/canto_mmo/waymarker.png")
+			texture = preload("res://assets/art/environment/objects/waymarker.png")
 		if texture == null:
 			continue
 		var prop := Sprite2D.new()
@@ -573,9 +573,9 @@ func _build_seeded_room(room: Dictionary, template: String) -> void:
 
 func _room_flame(at: Vector2) -> void:
 	var frames := SpriteFrames.new()
-	frames.add_frame(&"default", preload("res://assets/art/environment/canto_mmo/flame_1.png"))
-	frames.add_frame(&"default", preload("res://assets/art/environment/canto_mmo/flame_2.png"))
-	frames.add_frame(&"default", preload("res://assets/art/environment/canto_mmo/flame_3.png"))
+	frames.add_frame(&"default", preload("res://assets/art/environment/objects/flame_1.png"))
+	frames.add_frame(&"default", preload("res://assets/art/environment/objects/flame_2.png"))
+	frames.add_frame(&"default", preload("res://assets/art/environment/objects/flame_3.png"))
 	frames.set_animation_speed(&"default", 4.0)
 	var flame := AnimatedSprite2D.new()
 	flame.position = at

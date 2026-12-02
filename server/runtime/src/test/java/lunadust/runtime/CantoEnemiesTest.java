@@ -39,7 +39,7 @@ public final class CantoEnemiesTest {
 
     private static void exportArtCases(Path root, RankedEncounterContent content, RankedSessions simulation, Path output)
             throws IOException {
-        var wire = new WireContract(root.resolve("contracts/v2/schema.json"));
+        var wire = new WireContract(root.resolve("contracts/wire/schema.json"));
         var module = new RankedSessions(content, wire, () -> 7, ignored -> {});
         var cases = new ArrayList<Map<String, Object>>();
         for (String boss : CantoBossSimulator.bosses(content)) {
@@ -111,9 +111,9 @@ public final class CantoEnemiesTest {
                 "a region without a second boss fight", good.replace("\"canto1:moonwatch_beast\": {\"light\"", "\"canto1:moonwatch_beasts\": {\"light\""));
         Path temp = Files.createTempDirectory(root.resolve("build"), "canto-enemies-");
         Files.createDirectories(temp.resolve("content/cantos/canto_01"));
-        Files.createDirectories(temp.resolve("content/p3"));
+        Files.createDirectories(temp.resolve("content/core"));
         for (String file : List.of("characters.json", "enemy_ai.json", "ranked_encounters.json")) {
-            Files.copy(root.resolve("content/p3").resolve(file), temp.resolve("content/p3").resolve(file));
+            Files.copy(root.resolve("content/core").resolve(file), temp.resolve("content/core").resolve(file));
         }
         for (var entry : new TreeMap<>(cases).entrySet()) {
             require(!entry.getValue().equals(good), "fixture changed: " + entry.getKey());
@@ -367,13 +367,13 @@ public final class CantoEnemiesTest {
 
     /** #288 contract note: enemy combatants carry their type (content ID), so the client looks art up by type. */
     private static void wire(Path root, RankedEncounterContent content) throws IOException {
-        var wire = new WireContract(root.resolve("contracts/v2/schema.json"));
+        var wire = new WireContract(root.resolve("contracts/wire/schema.json"));
         var module = new RankedSessions(content, wire, () -> 7, ignored -> {});
         for (var scenario : Map.of("canto1:tidewarden", "canto1:maddened_merfolk", "watch_post", "watchman").entrySet()) {
             var response = module.reply(Map.of("type", "command_request", "request_id", "r", "session_id", scenario.getKey(),
                     "versions", RankedSessions.VERSIONS, "idempotency_key", "k", "expected_revision", 0,
                     "command", Map.of("type", "start_run", "scenario_id", scenario.getKey(), "party_roles", List.of("knight", "rogue"))));
-            require(wire.validResponse(response), "the view with type_id validates against contracts/v2");
+            require(wire.validResponse(response), "the view with type_id validates against contracts/wire");
             var combatants = (List<?>) ((Map<?, ?>) response.get("view")).get("combatants");
             for (Object raw : combatants) {
                 var fighter = (Map<?, ?>) raw;
@@ -384,7 +384,7 @@ public final class CantoEnemiesTest {
         }
         // The exploration room shows its unresolved encounter's foe by type (the lead of the encounter pool).
         var ranked = new RankedSessions(RankedEncounterContent.load(root), wire, () -> 0, ignored -> {});
-        var modifier = WorldModifier.load(root.resolve("content/v1/modifier.json"));
+        var modifier = WorldModifier.load(root.resolve("content/core/modifier.json"));
         var expedition = new ExpeditionSessions(ExpeditionContent.load(root, RankedEncounterContent.load(root)), ranked, wire,
                 () -> modifier, () -> 5, ignored -> {});
         var reply = expedition.reply(Map.of("type", "command_request", "request_id", "e0", "idempotency_key", "e0",

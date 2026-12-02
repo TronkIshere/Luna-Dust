@@ -10,7 +10,7 @@ const FONTS := {
 	"title": ["res://assets/fonts/body_12.tres", 24],
 }
 const GLYPH_FONTS := {"body": "res://assets/fonts/be_vietnam_pro_regular.ttf", "heading": "res://assets/fonts/unifont_16.otf"}
-const SCENES := ["res://scenes/boot.tscn", "res://scenes/title.tscn", "res://scenes/ui/combat_hud.tscn",
+const SCENES := ["res://scenes/boot.tscn", "res://scenes/ui/combat_hud.tscn",
 	"res://scenes/ui/exploration_hud.tscn", "res://scenes/ui/ranked_combat_hud.tscn", "res://scenes/ui/sanctuary_screen.tscn",
 	"res://scenes/ui/stress_presentation.tscn"]
 

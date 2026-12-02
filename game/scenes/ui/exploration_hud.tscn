@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://src/ui/exploration_hud.gd" id="1"]
 [ext_resource type="Theme" path="res://assets/ui/ui_kit_theme.tres" id="2"]
 [ext_resource type="Script" path="res://src/ui/exploration_minimap.gd" id="3"]
-[ext_resource type="Texture2D" path="res://assets/art/phase65/controls/panel.png" id="4_panel"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/controls/panel.png" id="4_panel"]
 
 [ext_resource type="Script" path="res://src/ui/expedition_chart.gd" id="5_chart"]
 

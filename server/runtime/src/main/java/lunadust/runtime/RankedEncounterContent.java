@@ -41,7 +41,7 @@ record RankedEncounterContent(CharacterRules recruits, List<RankedBattle.Skill> 
 
     /** {@code classes}, relative to {@code root}, swaps in the Canto I classes for the simulator (#105). */
     static RankedEncounterContent load(Path root, String classes) throws IOException {
-        Path content = root.resolve("content/p3");
+        Path content = root.resolve("content/core");
         var recruits = classes == null ? CharacterRules.load(content.resolve("characters.json"))
                 : CharacterRules.load(content.resolve("characters.json"), root.resolve(classes));
         var profiles = EnemyAiProfiles.load(content.resolve("enemy_ai.json"));
@@ -87,7 +87,7 @@ record RankedEncounterContent(CharacterRules recruits, List<RankedBattle.Skill> 
 
     static RankedEncounterContent withCanto1(Path root, String classes) throws IOException {
         var base = load(root, classes);
-        var profiles = EnemyAiProfiles.load(root.resolve("content/p3/enemy_ai.json"));
+        var profiles = EnemyAiProfiles.load(root.resolve("content/core/enemy_ai.json"));
         var data = object(ContentJson.read(Files.readString(root.resolve("content/cantos/canto_01/enemies.json"))));
         if (!"canto1-enemies-v1".equals(data.get("format"))
                 || !data.keySet().equals(Set.of("format", "skills", "enemies", "spawn_tables", "boss_encounters"))) {

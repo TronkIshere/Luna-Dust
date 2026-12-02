@@ -88,7 +88,6 @@
   "ui.bark.looks_for_exit": "Where's the way out?",
   "ui.bark.seeks_reassurance": "You're still with me, right?",
   "ui.boot.combat_test": "Combat test (P3)",
-  "ui.boot.legacy_slice": "Legacy P2 vertical slice",
   "ui.boot.open_combat_failed": "Could not open Ranked Combat.",
   "ui.boot.open_expedition_failed": "Could not open the expedition.",
   "ui.boot.rules_failed": "Could not start the local rules engine (%s).",

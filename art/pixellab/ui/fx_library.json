@@ -3,7 +3,7 @@
   "source_commit": "797f5f6dead66824b1aa107def73c99ead03f32f",
   "generation_records": [
     {
-      "source": "art/ref/phase65/source/fx-forms.png",
+      "source": "art/ref/skills/fx-forms.png",
       "route": "host_image",
       "model": "Codex built-in ImageGen",
       "seed": null,
@@ -13,26 +13,26 @@
       "sha256": "d364033a5ef078e11cf9aedd2310e60b5fe1abcdcd6fd462d650698229a79575"
     },
     {
-      "source": "art/ref/phase65/source/fx-melee.png",
+      "source": "art/ref/skills/fx-melee.png",
       "route": "host_image",
       "model": "Codex built-in ImageGen",
       "seed": null,
       "estimateUsd": null,
       "prompt": "Game production sprite sheet for Luna Dust, original gothic comic pixel art. Precisely four equal columns and three equal rows, one isolated centered effect in each cell, generous empty gutters; nothing crosses cell boundaries. Genuine transparent background, transparent pixels at edges; no labels, borders, user interface, ground shadows, framing or text. Use hard-edged pixel clusters with just three bright values per effect, readable at 32x32. Same material and palette as the supplied reference, never reuse its subjects. Order exactly left to right, top to bottom: silver crescent blade slash, thin horizontal silver thrust streak with sharp tip, orange starburst of six angular sparks, red jagged cut with three blood-like droplets; three pale gold four-point stars in a compact cluster, low muted olive grey dust puff, a rising teal column of luminous motes, two cyan taut threads crossing and knotted at center; upright amber protective half-ring, thin warm gold prayer halo, bright compact teal projectile with leftward trail, a group of five violet splinters with cyan faces.",
       "references": [
-        "art/ref/phase65/source/fx-forms.png"
+        "art/ref/skills/fx-forms.png"
       ],
       "sha256": "59c82cfb9cd0cc6f9b3c5e4b085f1fbe0815891aa6ef2719df2942e78c34c86c"
     },
     {
-      "source": "art/ref/phase65/source/fx-ritual.png",
+      "source": "art/ref/skills/fx-ritual.png",
       "route": "host_image",
       "model": "Codex built-in ImageGen",
       "seed": null,
       "estimateUsd": null,
       "prompt": "Game production sprite sheet for Luna Dust, original gothic comic pixel art. Precisely four equal columns and three equal rows, one isolated centered effect in each cell, generous empty gutters; nothing crosses cell boundaries. Genuine transparent background, transparent pixels at edges; no labels, borders, user interface, ground shadows, framing or text. Use hard-edged pixel clusters with just three bright values per effect, readable at 32x32. Same material and palette as the supplied reference, never reuse its subjects. Order exactly left to right, top to bottom: ochre targeting reticle with four ticks, a grey smoke puff with horizontal dust trail, silver dagger seen in flight, three teal sound wave arcs; a compact spray of bright teal rising motes, muted amber eye-level haze, a fan of pale turquoise powder and violet shattering crystals, branching silver and teal cracks; three nested pale teal reveal circles, muted fractured grey halo, loose teal dust grains, a group of scattered slate shards.",
       "references": [
-        "art/ref/phase65/source/fx-forms.png"
+        "art/ref/skills/fx-forms.png"
       ],
       "sha256": "9b0b3edebe907457bb647652bb24674bf25401dfe71fb985486c15fdb207889e"
     }

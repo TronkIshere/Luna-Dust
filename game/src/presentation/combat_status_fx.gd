@@ -2,8 +2,8 @@ class_name CombatStatusFx
 extends Node2D
 ## A fighter keeps the steady cue until the rules remove its status.
 
-const GUARD := preload("res://assets/art/phase65/vfx/guard_ring.tres")
-const BLEED := preload("res://assets/art/phase65/vfx/bleed.tres")
+const GUARD := preload("res://assets/art/vfx/guard_ring.tres")
+const BLEED := preload("res://assets/art/vfx/bleed.tres")
 
 var guard := AnimatedSprite2D.new()
 var bleed := AnimatedSprite2D.new()

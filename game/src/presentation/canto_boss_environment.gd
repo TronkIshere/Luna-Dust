@@ -1,7 +1,7 @@
 extends Node2D
 ## Stage dressing reacts to existing combat results. No interactable slots or commands are added.
 
-const ART := "res://assets/art/environment/canto_reconstruction/"
+const ART := "res://assets/art/environment/world/"
 const STAGES := {
 	"boss_ossuary_well": ["root_bed", Vector2(169, 177), 143.0, Color("#a077bb")],
 	"boss_moonwatch": ["oculus", Vector2(108, 140), 73.0, Color("#97c3d4")],

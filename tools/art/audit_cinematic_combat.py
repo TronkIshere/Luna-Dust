@@ -10,7 +10,7 @@ from PIL import Image, ImageChops
 
 ROOT = Path(__file__).resolve().parents[2]
 ART = Path("game/assets/art")
-PHASE = ART / "phase65"
+PHASE = ART  # art index paths are relative to game/assets/art
 CANTO = Path("content/cantos/canto_01")
 REPORT = Path("docs/art/combat_v3_manifest.json")
 ROLES = {"barber_surgeon": "barber"}
@@ -45,10 +45,10 @@ MOVEMENT = {
 ART_INDEXES = {
     "heroes": PHASE / "skills/combat/attack_art.json",
     "enemies": ART / "enemies/enemy_art.json",
-    "ui": PHASE / "ui_art.json",
+    "ui": PHASE / "ui/ui_art.json",
     "catalog": Path("art/assets.json"),
 }
-VFX_RECIPES = PHASE / "vfx/cinematic_v3/recipes.json"
+VFX_RECIPES = PHASE / "vfx/cinematic/recipes.json"
 F04_STUDIES = {
     "canto1:knight_strike": "knight__knight_strike__base__body__f04-study.png",
     "canto1:repeater_cut": "repeater__repeater_cut__base__body__f04-study.png",
@@ -56,10 +56,10 @@ F04_STUDIES = {
 SOURCE_INDEXES = {
     "canto_classes": CANTO / "classes.json",
     "canto_enemies": CANTO / "enemies.json",
-    "p3_classes": Path("content/p3/characters.json"),
-    "p3_ranked": Path("content/p3/ranked_encounters.json"),
-    "p3_expedition": Path("content/p3/expedition.json"),
-    "slice": Path("content/v1/slice.json"),
+    "p3_classes": Path("content/core/characters.json"),
+    "p3_ranked": Path("content/core/ranked_encounters.json"),
+    "p3_expedition": Path("content/core/expedition.json"),
+    "slice": Path("content/core/slice.json"),
 }
 
 
@@ -164,7 +164,7 @@ def ability(unit, skill, profile, phases, art, ui):
               "icon": exists(PHASE / ui["skills"][key]) if key in ui["skills"] else None,
               "approved_v3": False}
     if skill["id"] in F04_STUDIES:
-        record["f04_study"] = {"source": exists(Path("art/ref/phase65/cinematic-v3") / F04_STUDIES[skill["id"]]),
+        record["f04_study"] = {"source": exists(Path("art/ref/vfx/cinematic") / F04_STUDIES[skill["id"]]),
                                 "status": "generated_candidate", "source_route": "host_image",
                                 "pending": ["pixel_density_and_pose_continuity", "f03_and_follow_through"]}
     ids = ui["skill_vfx"].get(key, []) if "effect" not in profile else [profile["effect"]]
@@ -200,7 +200,7 @@ def production_manifest():
     for fighter in canto["classes"] + canto["prologue"]["kits"]:
         role = local_id(fighter["id"])
         catalog = hero_index["cast"].get(role, {})
-        d54 = ART / "characters/d54" / role / f"{role}_combat.tres"
+        d54 = ART / "characters/heroes" / role / f"{role}_combat.tres"
         art = PHASE / catalog["atlas"] if "atlas" in catalog else (d54 if exists(d54) else None)
         key_atlas = PHASE / catalog["key_atlas"] if catalog.get("key_atlas") else None
         clips = catalog.get("clips", {})
@@ -335,7 +335,7 @@ def production_manifest():
             "art_profiles": "game/src/presentation/combat_feedback.gd",
             "legacy_shared_fx": "game/src/presentation/combat_ink_trail.gd",
             "v3_runtime": "game/src/presentation/combat_cinematic_vfx.gd",
-            "v3_fixture": "game/tests/cinematic_v3_vfx_test.gd",
+            "v3_fixture": "game/tests/cinematic_vfx_test.gd",
         },
         "units": units,
     }

@@ -4,7 +4,7 @@
 
 ## How to read this spec
 
-- **IDs.** One section per skill, headed by its content ID. The roster is **spec-first** (D-51): the 25 prototype skills (`content/p3/characters.json`) carried into the `canto1:` namespace, the Priestess kit and the prologue kits of the Awakened, Julian and Alice from Lore XIII-F. #105 `P6-RL-01` reconciles these IDs with the pack; `scripts/ci/check_art_specs.py` keeps this file, `game/assets/art/skills/skill_art.json` and (once it exists) the pack in step.
+- **IDs.** One section per skill, headed by its content ID. The roster is **spec-first** (D-51): the 25 prototype skills (`content/core/characters.json`) carried into the `canto1:` namespace, the Priestess kit and the prologue kits of the Awakened, Julian and Alice from Lore XIII-F. #105 `P6-RL-01` reconciles these IDs with the pack; `scripts/ci/check_art_specs.py` keeps this file, `game/assets/art/skills/skill_art.json` and (once it exists) the pack in step.
 - **Ranks and effects** quote the prototype rules; the Priestess and prologue entries are set by #105 from `content/cantos/canto_01/classes.json`.
 - **Sizes (spec §5.2, D-43; density D-52).** Icon 32×32 world px, **authored at 2× (64×64 art px)**. Key frames on the caster rig: 80×160 cells, feet on the bottom row, **drawn neutral-lit (D-53)**: form shading only, no scene light, cast shadow, rim or glow baked in (melee and spell 3 frames, support and defence 2). VFX: 32×32 world-px cells at 1×, from the shared library below.
 - **Runtime light (D-53).** The light a VFX throws on the scene is added by the game (#328) from the "Runtime light" field; the VFX sprite itself is drawn unlit, its glow only in its own pixels.
@@ -87,7 +87,7 @@ Card: CANTO_I_PLAN §5.2. Pose base: longsword right hand, square shield left ra
 | Runtime light | none |
 | VFX library | `fx_slash_arc`, `fx_impact_sparks` |
 | Generation group | icon `icons_skills` cell (0, 0) (#331); key frames `sheet_knight` (#329); VFX `fx_library` (#331) |
-| Sources | content/p3/characters.json (prototype kit carried into canto1) |
+| Sources | content/core/characters.json (prototype kit carried into canto1) |
 
 ### `canto1:knight_interpose`
 
@@ -111,7 +111,7 @@ Card: CANTO_I_PLAN §5.2. Pose base: longsword right hand, square shield left ra
 | Runtime light | faint warm rim, radius 16 px, 2 frames |
 | VFX library | `fx_guard_ring` |
 | Generation group | icon `icons_skills` cell (0, 1) (#331); key frames `sheet_knight` (#329); VFX `fx_library` (#331) |
-| Sources | content/p3/characters.json (prototype kit carried into canto1) |
+| Sources | content/core/characters.json (prototype kit carried into canto1) |
 
 ### `canto1:knight_bash`
 
@@ -135,7 +135,7 @@ Card: CANTO_I_PLAN §5.2. Pose base: longsword right hand, square shield left ra
 | Runtime light | none |
 | VFX library | `fx_stone_dust`, `fx_stun_stars` |
 | Generation group | icon `icons_skills` cell (0, 2) (#331); key frames `sheet_knight` (#329); VFX `fx_library` (#331) |
-| Sources | Lore XIII-F (Julian: Đập khiên); content/p3/characters.json (prototype kit carried into canto1) |
+| Sources | Lore XIII-F (Julian: Đập khiên); content/core/characters.json (prototype kit carried into canto1) |
 
 ### `canto1:knight_rally`
 
@@ -159,7 +159,7 @@ Card: CANTO_I_PLAN §5.2. Pose base: longsword right hand, square shield left ra
 | Runtime light | small teal point light on the ally, radius 24 px, fades over 3 frames |
 | VFX library | `fx_rally_arcs` |
 | Generation group | icon `icons_skills` cell (0, 3) (#331); key frames `sheet_knight` (#329); VFX `fx_library` (#331) |
-| Sources | Lore XIII-F (Tiếng gọi); content/p3/characters.json (prototype kit carried into canto1) |
+| Sources | Lore XIII-F (Tiếng gọi); content/core/characters.json (prototype kit carried into canto1) |
 
 ### `canto1:knight_brace`
 
@@ -183,7 +183,7 @@ Card: CANTO_I_PLAN §5.2. Pose base: longsword right hand, square shield left ra
 | Runtime light | faint warm rim on the knight, radius 20 px |
 | VFX library | `fx_guard_ring` |
 | Generation group | icon `icons_skills` cell (0, 4) (#331); key frames `sheet_knight` (#329); VFX `fx_library` (#331) |
-| Sources | Lore XIII-F (Thế phòng thủ); content/p3/characters.json (prototype kit carried into canto1) |
+| Sources | Lore XIII-F (Thế phòng thủ); content/core/characters.json (prototype kit carried into canto1) |
 
 ### `canto1:knight_oathblade`
 
@@ -207,7 +207,7 @@ Card: CANTO_I_PLAN §5.2. Pose base: longsword right hand, square shield left ra
 | Runtime light | none |
 | VFX library | `fx_slash_arc` |
 | Generation group | icon `icons_skills` cell (0, 5) (#331); key frames `sheet_knight` (#329); VFX `fx_library` (#331) |
-| Sources | GDD §7.4 (Oath); content/p3/characters.json (prototype kit carried into canto1) |
+| Sources | GDD §7.4 (Oath); content/core/characters.json (prototype kit carried into canto1) |
 
 ## Rogue
 
@@ -235,7 +235,7 @@ Card: CANTO_I_PLAN §5.3. Pose base: paired knives in reverse grip, knees bent, 
 | Runtime light | none |
 | VFX library | `fx_thrust_streak` |
 | Generation group | icon `icons_skills` cell (0, 6) (#331); key frames `sheet_rogue` (#329); VFX `fx_library` (#331) |
-| Sources | content/p3/characters.json (prototype kit carried into canto1) |
+| Sources | content/core/characters.json (prototype kit carried into canto1) |
 
 ### `canto1:rogue_backstab`
 
@@ -259,7 +259,7 @@ Card: CANTO_I_PLAN §5.3. Pose base: paired knives in reverse grip, knees bent, 
 | Runtime light | none |
 | VFX library | `fx_thrust_streak`, `fx_smoke_step` |
 | Generation group | icon `icons_skills` cell (0, 7) (#331); key frames `sheet_rogue` (#329); VFX `fx_library` (#331) |
-| Sources | GDD §7.4 (Opportunist); content/p3/characters.json (prototype kit carried into canto1) |
+| Sources | GDD §7.4 (Opportunist); content/core/characters.json (prototype kit carried into canto1) |
 
 ### `canto1:rogue_throw`
 
@@ -283,7 +283,7 @@ Card: CANTO_I_PLAN §5.3. Pose base: paired knives in reverse grip, knees bent, 
 | Runtime light | none |
 | VFX library | `fx_knife_throw`, `fx_impact_sparks` |
 | Generation group | icon `icons_skills` cell (1, 0) (#331); key frames `sheet_rogue` (#329); VFX `fx_library` (#331) |
-| Sources | content/p3/characters.json (prototype kit carried into canto1) |
+| Sources | content/core/characters.json (prototype kit carried into canto1) |
 
 ### `canto1:rogue_fan`
 
@@ -307,7 +307,7 @@ Card: CANTO_I_PLAN §5.3. Pose base: paired knives in reverse grip, knees bent, 
 | Runtime light | none |
 | VFX library | `fx_knife_throw`, `fx_bleed` |
 | Generation group | icon `icons_skills` cell (1, 1) (#331); key frames `sheet_rogue` (#329); VFX `fx_library` (#331) |
-| Sources | content/p3/characters.json (prototype kit carried into canto1) |
+| Sources | content/core/characters.json (prototype kit carried into canto1) |
 
 ### `canto1:rogue_smoke_step`
 
@@ -331,7 +331,7 @@ Card: CANTO_I_PLAN §5.3. Pose base: paired knives in reverse grip, knees bent, 
 | Runtime light | none |
 | VFX library | `fx_smoke_step` |
 | Generation group | icon `icons_skills` cell (1, 2) (#331); key frames `sheet_rogue` (#329); VFX `fx_library` (#331) |
-| Sources | Lore XIII-E (displacement trail); content/p3/characters.json (prototype kit carried into canto1) |
+| Sources | Lore XIII-E (displacement trail); content/core/characters.json (prototype kit carried into canto1) |
 
 ### `canto1:rogue_mark`
 
@@ -355,7 +355,7 @@ Card: CANTO_I_PLAN §5.3. Pose base: paired knives in reverse grip, knees bent, 
 | Runtime light | none |
 | VFX library | `fx_mark_sigil` |
 | Generation group | icon `icons_skills` cell (1, 3) (#331); key frames `sheet_rogue` (#329); VFX `fx_library` (#331) |
-| Sources | content/p3/characters.json (prototype kit carried into canto1) |
+| Sources | content/core/characters.json (prototype kit carried into canto1) |
 
 ## Barber-Surgeon
 
@@ -383,7 +383,7 @@ Card: CANTO_I_PLAN §5.4. Pose base: bone saw low in the right hand, left hand o
 | Runtime light | none |
 | VFX library | `fx_bleed` |
 | Generation group | icon `icons_skills` cell (1, 4) (#331); key frames `sheet_barber` (#329); VFX `fx_library` (#331) |
-| Sources | content/p3/characters.json (prototype kit carried into canto1) |
+| Sources | content/core/characters.json (prototype kit carried into canto1) |
 
 ### `canto1:barber_field_surgery`
 
@@ -407,7 +407,7 @@ Card: CANTO_I_PLAN §5.4. Pose base: bone saw low in the right hand, left hand o
 | Runtime light | small cold point light on the patient, radius 16 px, 2 frames |
 | VFX library | `fx_threads` |
 | Generation group | icon `icons_skills` cell (1, 5) (#331); key frames `sheet_barber` (#329); VFX `fx_library` (#331) |
-| Sources | GDD §7.4 (heals add stress); content/p3/characters.json (prototype kit carried into canto1) |
+| Sources | GDD §7.4 (heals add stress); content/core/characters.json (prototype kit carried into canto1) |
 
 ### `canto1:barber_tourniquet`
 
@@ -431,7 +431,7 @@ Card: CANTO_I_PLAN §5.4. Pose base: bone saw low in the right hand, left hand o
 | Runtime light | none |
 | VFX library | `fx_threads` |
 | Generation group | icon `icons_skills` cell (1, 6) (#331); key frames `sheet_barber` (#329); VFX `fx_library` (#331) |
-| Sources | content/p3/characters.json (prototype kit carried into canto1) |
+| Sources | content/core/characters.json (prototype kit carried into canto1) |
 
 ### `canto1:barber_leech_jar`
 
@@ -455,7 +455,7 @@ Card: CANTO_I_PLAN §5.4. Pose base: bone saw low in the right hand, left hand o
 | Runtime light | faint violet glow on the target, radius 12 px |
 | VFX library | `fx_blight_crystals` |
 | Generation group | icon `icons_skills` cell (1, 7) (#331); key frames `sheet_barber` (#329); VFX `fx_library` (#331) |
-| Sources | Lore XIII-E (Nhiễm bụi); content/p3/characters.json (prototype kit carried into canto1) |
+| Sources | Lore XIII-E (Nhiễm bụi); content/core/characters.json (prototype kit carried into canto1) |
 
 ### `canto1:barber_bloodletting`
 
@@ -479,7 +479,7 @@ Card: CANTO_I_PLAN §5.4. Pose base: bone saw low in the right hand, left hand o
 | Runtime light | none |
 | VFX library | `fx_bleed` |
 | Generation group | icon `icons_skills` cell (2, 0) (#331); key frames `sheet_barber` (#329); VFX `fx_library` (#331) |
-| Sources | content/p3/characters.json (prototype kit carried into canto1) |
+| Sources | content/core/characters.json (prototype kit carried into canto1) |
 
 ### `canto1:barber_laudanum`
 
@@ -503,7 +503,7 @@ Card: CANTO_I_PLAN §5.4. Pose base: bone saw low in the right hand, left hand o
 | Runtime light | none |
 | VFX library | `fx_amber_haze` |
 | Generation group | icon `icons_skills` cell (2, 1) (#331); key frames `sheet_barber` (#329); VFX `fx_library` (#331) |
-| Sources | content/p3/characters.json (prototype kit carried into canto1) |
+| Sources | content/core/characters.json (prototype kit carried into canto1) |
 
 ### `canto1:barber_amputate`
 
@@ -527,7 +527,7 @@ Card: CANTO_I_PLAN §5.4. Pose base: bone saw low in the right hand, left hand o
 | Runtime light | cold point light on the ally, radius 24 px, 3 frames |
 | VFX library | `fx_heal_glow` |
 | Generation group | icon `icons_skills` cell (2, 2) (#331); key frames `sheet_barber` (#329); VFX `fx_library` (#331) |
-| Sources | GDD §7.4 (Amputate); content/p3/characters.json (prototype kit carried into canto1) |
+| Sources | GDD §7.4 (Amputate); content/core/characters.json (prototype kit carried into canto1) |
 
 ## Dustreader
 
@@ -555,7 +555,7 @@ Card: CANTO_I_PLAN §5.5. Pose base: dust lens in the left hand at the eye, righ
 | Runtime light | teal point light travelling with the bolt, radius 20 px |
 | VFX library | `fx_dust_bolt` |
 | Generation group | icon `icons_skills` cell (2, 3) (#331); key frames `sheet_dustreader` (#329); VFX `fx_library` (#331) |
-| Sources | Lore XIII-E (Phép Luna Dust); content/p3/characters.json (prototype kit carried into canto1) |
+| Sources | Lore XIII-E (Phép Luna Dust); content/core/characters.json (prototype kit carried into canto1) |
 
 ### `canto1:dust_moonsight`
 
@@ -579,7 +579,7 @@ Card: CANTO_I_PLAN §5.5. Pose base: dust lens in the left hand at the eye, righ
 | Runtime light | teal point light at the lens, radius 16 px |
 | VFX library | `fx_reveal_rings` |
 | Generation group | icon `icons_skills` cell (2, 4) (#331); key frames `sheet_dustreader` (#329); VFX `fx_library` (#331) |
-| Sources | GDD §7.4 (reveals true intents); content/p3/characters.json (prototype kit carried into canto1) |
+| Sources | GDD §7.4 (reveals true intents); content/core/characters.json (prototype kit carried into canto1) |
 
 ### `canto1:dust_silver_seams`
 
@@ -603,7 +603,7 @@ Card: CANTO_I_PLAN §5.5. Pose base: dust lens in the left hand at the eye, righ
 | Runtime light | faint teal glow on the target, radius 12 px |
 | VFX library | `fx_silver_seams` |
 | Generation group | icon `icons_skills` cell (2, 5) (#331); key frames `sheet_dustreader` (#329); VFX `fx_library` (#331) |
-| Sources | content/p3/characters.json (prototype kit carried into canto1) |
+| Sources | content/core/characters.json (prototype kit carried into canto1) |
 
 ### `canto1:dust_weave_wounds`
 
@@ -627,7 +627,7 @@ Card: CANTO_I_PLAN §5.5. Pose base: dust lens in the left hand at the eye, righ
 | Runtime light | teal point light on the ally, radius 20 px |
 | VFX library | `fx_threads` |
 | Generation group | icon `icons_skills` cell (2, 6) (#331); key frames `sheet_dustreader` (#329); VFX `fx_library` (#331) |
-| Sources | content/p3/characters.json (prototype kit carried into canto1) |
+| Sources | content/core/characters.json (prototype kit carried into canto1) |
 
 ### `canto1:dust_hush`
 
@@ -651,7 +651,7 @@ Card: CANTO_I_PLAN §5.5. Pose base: dust lens in the left hand at the eye, righ
 | Runtime light | none |
 | VFX library | `fx_stun_stars` |
 | Generation group | icon `icons_skills` cell (2, 7) (#331); key frames `sheet_dustreader` (#329); VFX `fx_library` (#331) |
-| Sources | content/p3/characters.json (prototype kit carried into canto1) |
+| Sources | content/core/characters.json (prototype kit carried into canto1) |
 
 ### `canto1:dust_unmaking`
 
@@ -675,7 +675,7 @@ Card: CANTO_I_PLAN §5.5. Pose base: dust lens in the left hand at the eye, righ
 | Runtime light | bright teal flash on the target, radius 32 px, 1 frame, then 2 dim frames |
 | VFX library | `fx_dust_dissolve` |
 | Generation group | icon `icons_skills` cell (3, 0) (#331); key frames `sheet_dustreader` (#329); VFX `fx_library` (#331) |
-| Sources | content/p3/characters.json (prototype kit carried into canto1) |
+| Sources | content/core/characters.json (prototype kit carried into canto1) |
 
 ## Priestess
 

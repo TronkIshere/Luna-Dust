@@ -142,7 +142,7 @@ public final class CantoExpeditionGrammarTest {
     }
 
     private static void checkReplays(Path root) throws Exception {
-        var wire = new WireContract(root.resolve("contracts/v2/schema.json"));
+        var wire = new WireContract(root.resolve("contracts/wire/schema.json"));
         var roster = RankedEncounterContent.load(root);
         var modifier = new WorldModifier("review_test", 1, 4);
         for (int version : List.of(1, 2, 3, 4)) {

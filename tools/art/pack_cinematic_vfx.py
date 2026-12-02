@@ -7,8 +7,8 @@ from pathlib import Path
 from PIL import Image, ImageColor
 
 ROOT = Path(__file__).resolve().parents[2]
-SOURCE = ROOT / "art/ref/phase65/cinematic-v3"
-OUT = ROOT / "game/assets/art/phase65/vfx/cinematic_v3"
+SOURCE = ROOT / "art/ref/vfx/cinematic"
+OUT = ROOT / "game/assets/art/vfx/cinematic"
 CELL = 128
 MATTE_THRESHOLD = 168
 RECIPES = {

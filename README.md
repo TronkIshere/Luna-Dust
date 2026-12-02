@@ -29,7 +29,7 @@ The story unfolds through **Cantos**, authored chapters that introduce new regio
 
 ## Logo
 
-![Transparent Luna Dust wordmark with a fractured moon forming the letter D](game/assets/art/phase65/title/wordmark.png)
+![Transparent Luna Dust wordmark with a fractured moon forming the letter D](game/assets/art/ui/title/wordmark.png)
 
 ## Long-Term Play and Community
 

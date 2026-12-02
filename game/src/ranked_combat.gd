@@ -157,7 +157,7 @@ func _ready() -> void:
 
 func _start() -> void:
 	var runtime := get_tree().root.get_node_or_null("LocalRulesRuntime") as LocalRuntime
-	var schema := OS.get_executable_path().get_base_dir().path_join("contracts/v2/schema.json")
+	var schema := OS.get_executable_path().get_base_dir().path_join("contracts/wire/schema.json")
 	var wire := WireContract.load_from(schema)
 	var online := _option("--online=")
 	if (runtime == null and online.is_empty()) or wire == null or expedition_mode and (_room == null or _explore == null):
@@ -167,7 +167,7 @@ func _start() -> void:
 		if not await _sign_in(online, wire):
 			return
 	else:
-		var endpoint := runtime.expedition_path() if expedition_mode else runtime.command_path("v2")
+		var endpoint := runtime.expedition_path() if expedition_mode else runtime.ranked_path()
 		_session = LocalSession.new(runtime.port, endpoint, wire)
 		add_child(_session)
 		_hud.load_local_skill_ranks(OS.get_executable_path().get_base_dir().path_join("content"))

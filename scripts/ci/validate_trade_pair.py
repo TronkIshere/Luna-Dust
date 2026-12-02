@@ -130,7 +130,7 @@ def main():
     import validate_online_loop as loop
 
     package = args.package.resolve()
-    for required in (loop.BINARY, 'luna-dust.pck', 'content/manifest.json', 'contracts/v2/schema.json'):
+    for required in (loop.BINARY, 'luna-dust.pck', 'content/manifest.json', 'contracts/wire/schema.json'):
         if not (package / required).is_file():
             parser.error(f'Exported client package is missing {required}')
     loop.COMPOSE[loop.COMPOSE.index('-p') + 1] = 'luna-dust-trade-' + secrets.token_hex(6)

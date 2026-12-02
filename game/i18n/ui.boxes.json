@@ -38,10 +38,6 @@
    "w": 260,
    "lines": 1
   },
-  "ui.boot.legacy_slice": {
-   "w": 260,
-   "lines": 1
-  },
   "ui.boot.open_combat_failed": {
    "w": 600,
    "lines": 2

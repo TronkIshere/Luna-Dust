@@ -53,7 +53,7 @@ class PackVersionTest {
         try {
             Path repo = Path.of("../..").toRealPath();
             Path v2 = Files.createTempDirectory("luna-archive").resolve("core").resolve("v2");
-            for (String dir : List.of("content/p3", "content/v1", "contracts/v2")) {
+            for (String dir : List.of("content/core", "contracts/wire")) {
                 Files.createDirectories(v2.resolve(dir));
                 try (Stream<Path> files = Files.list(repo.resolve(dir))) {
                     for (Path file : files.filter(Files::isRegularFile).toList()) {
@@ -63,7 +63,7 @@ class PackVersionTest {
             }
             Files.writeString(v2.resolve("content/manifest.json"),
                     "{\"format\":\"pack-manifest-v1\",\"pack\":\"core\",\"version\":2,\"requires\":{},\"deprecated\":{}}");
-            Path characters = v2.resolve("content/p3/characters.json");
+            Path characters = v2.resolve("content/core/characters.json");
             String original = Files.readString(characters);
             String changed = original.replace("\"id\": \"knight_sword\", \"slot\": \"weapon\", \"classes\": [\"knight\"], \"damage\": [6, 11]",
                     "\"id\": \"knight_sword\", \"slot\": \"weapon\", \"classes\": [\"knight\"], \"damage\": [7, 12]");

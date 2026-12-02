@@ -11,6 +11,11 @@ import java.util.Set;
 record WorldModifier(String id, int revision, int decay) {
     private static final String FORMAT = "world-modifier-v1";
 
+    @FunctionalInterface
+    interface Source {
+        WorldModifier load() throws IOException;
+    }
+
     static WorldModifier load(Path path) throws IOException {
         return parse(ContentJson.read(Files.readString(path)));
     }

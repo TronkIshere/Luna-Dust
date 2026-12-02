@@ -196,11 +196,11 @@ Synchronised from the GitHub issue:
 - **Files changed:** EnemyAi, RankedBattle intent handling, EnemyAiProfiles and its content, EnemyAiTest, the v2 intent_changed event, and shared verification fixtures.
 - **Tests run and results:** EnemyAiTest passed all seven intended preferences and 755 seeded draws, deterministic replay and negative controls, same-family fallback, configuration errors and cruelty edge cases. All 23 #55 frozen goldens still pass. Both consumers passed 381 contract checks. Full exact-head evidence will be attached in the review.
 - **AC status:** Accepted at closure. [Review and evidence](https://github.com/TronkIshere/Luna-Dust/pull/220#issuecomment-7123840057).
-- **Final interfaces and contracts:** EnemyAi receives immutable profiles per spawned enemy, optional skill family overrides and mind snapshots. RankedBattle records public intent_changed before the revised action. [v2 change note](../../../contracts/v2/README.md).
+- **Final interfaces and contracts:** EnemyAi receives immutable profiles per spawned enemy, optional skill family overrides and mind snapshots. RankedBattle records public intent_changed before the revised action. [v2 change note](../../../contracts/wire/README.md).
 - **Known limitations / remaining work:** Until #64 supplies live stress state, mind snapshots are optional prototype inputs. #59 connects the updated intents to the playable HUD. Boss scripts remain P6.
 - **Blockers:** None. #55 accepted and closed.
 - **Decisions made during execution:** Applies [ADR-07 part 1 as approved by the Project Owner on 2026-11-23](https://github.com/TronkIshere/Luna-Dust/issues/35#issuecomment-7107161704). Java evaluates and samples intents with its accepted-command xorshift32 stream and compares ordered replay events and final state.
-- **Downstream implications:** #59 loads content/p3/enemy_ai.json using EnemyAiProfiles, assigns archetypes by spawn, and presents intent_changed before the matching action.
+- **Downstream implications:** #59 loads content/core/enemy_ai.json using EnemyAiProfiles, assigns archetypes by spawn, and presents intent_changed before the matching action.
 - **Next exact action:** No action on the closed issue. Follow its downstream or open follow-up links.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0055.md; the documents in §C
 

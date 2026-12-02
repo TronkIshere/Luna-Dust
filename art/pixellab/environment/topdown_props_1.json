@@ -4,7 +4,7 @@
   "generator": "OpenAI ImageGen",
   "seed": null,
   "seed_note": "The host does not expose the generation seed. The archived input PNG and checksum pin the packing source.",
-  "input": "art/ref/environment/phase65-330/topdown/source/props_1.png",
+  "input": "art/ref/environment/stages/topdown/source/props_1.png",
   "sha256": "b93de34963835e660001417bdabb7fe494e4797eaa8680a844b909cc0c5135ce",
   "prompt": "Generate a premium dark fantasy pixel art environmental prop sheet over fully transparent alpha. Output exactly 6 rows and exactly 3 columns, one distinct object kind per row and one damage state per column. Follow the attached reference layout point for point. Row 1 small iron-bound oak treasure chest; Row 2 wide low reinforced strongbox; Row 3 crate; Row 4 barrel; Row 5 sack; Row 6 cart. In EVERY ROW, first cell shows the intact complete object, second cell the same design with visibly chipped, cracked, frayed or dented materials, third cell the remains collapsed and distinctly broken. Broken state stays in roughly the same place, with visible remnants. One independent sprite entirely inside each cell with generous blank gutters, no crossing between cells. Same material and camera in each state, aligned bottom-center in each cell. Art direction is top-down 3/4 medieval gothic comic pixel art, dark slate olive limestone, aged dark oak, tarnished iron, parchment and muddy desaturated cloth. Readable silhouettes at 32px based on strong dark near-black ink outlines, angular volumes, 3\u20134 stepped pixel-cluster values per material, enough mids to read in game with a dark floor. No lettering, no text, no grid lines, no backplate, no empty cells, no ground plane or support block, no cast shadow or glow. Base form shading only; the game supplies lighting. Make every item distinct and recognizable without relying on saturated highlights.",
   "size": [
@@ -12,7 +12,7 @@
     1774
   ],
   "transparent_background": true,
-  "packing_tool": "tools/art/build_topdown_330.py",
+  "packing_tool": "tools/art/build_topdown_tiles.py",
   "outputs": {
     "game/assets/art/environment/props/chest.png": "569525c1dce9069ead4b0e53a038d0f6ca4b57324b249b22905a783aa9ecd3c1",
     "game/assets/art/environment/props/strongbox.png": "b7615b13eefecd9658490b44eb0b1e5e77966b30c1834e9d2b0ca58aeb02c033",

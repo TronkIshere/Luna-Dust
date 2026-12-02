@@ -13,7 +13,7 @@ public final class RankedSessionsTest {
 
     public static void main(String[] args) throws Exception {
         Path root = Path.of(args[0]);
-        var wire = new WireContract(root.resolve("contracts/v2/schema.json"));
+        var wire = new WireContract(root.resolve("contracts/wire/schema.json"));
         var traces = new ArrayList<String>();
         var module = new RankedSessions(RankedEncounterContent.load(root), wire, () -> 11,
                 trace -> traces.add(ContentJson.write(trace)));

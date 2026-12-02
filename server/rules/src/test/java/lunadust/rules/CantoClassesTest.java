@@ -18,7 +18,7 @@ import static lunadust.rules.CharacterRulesTest.require;
 import static lunadust.rules.RankedBattle.*;
 
 /**
- * #105: the Canto I classes, skills and prologue kits. Arguments: content/p3/characters.json,
+ * #105: the Canto I classes, skills and prologue kits. Arguments: content/core/characters.json,
  * content/cantos/canto_01/classes.json, game/assets/art/skills/skill_art.json.
  */
 public final class CantoClassesTest {

@@ -3,8 +3,8 @@ extends RefCounted
 ## Authored environment views. The server still supplies topology and encounters.
 
 const PATH := "res://assets/art/environment/ruins/"
-const TIDECAVE_ART := "res://assets/art/phase65/environment/"
-const FLOOR_CASTERS := preload("res://assets/art/phase65/environment/stage_floor_casters.tres")
+const TIDECAVE_ART := "res://assets/art/environment/stages/"
+const FLOOR_CASTERS := preload("res://assets/art/environment/stages/stage_floor_casters.tres")
 const HALL_BACKDROP := preload("res://scenes/ruins_hall_combat.tscn")
 const TILES := preload("res://assets/art/environment/ruins/ruins-tiles.png")
 const ROOM_SIZE := Vector2(288, 176)

@@ -4,8 +4,8 @@
 [ext_resource type="Theme" path="res://assets/ui/sanctuary_theme.tres" id="2"]
 
 
-[ext_resource type="Texture2D" path="res://assets/art/phase65/loading/sanctuary.png" id="3_sanctuary"]
-[ext_resource type="Texture2D" path="res://assets/art/phase65/title/emblem.png" id="4_emblem"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/loading/sanctuary.png" id="3_sanctuary"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/title/emblem.png" id="4_emblem"]
 [ext_resource type="Texture2D" path="res://assets/art/environment/ruins/ruins_shrine/combat/mid_props.png" id="5_altar"]
 [ext_resource type="Texture2D" path="res://assets/art/environment/canto_modules/props/memorial_stone.png" id="6_stone"]
 

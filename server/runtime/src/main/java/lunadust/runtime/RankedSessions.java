@@ -26,8 +26,8 @@ import java.util.function.ToIntFunction;
 import java.util.function.Consumer;
 import java.util.function.IntSupplier;
 
-import static lunadust.runtime.SessionAuthority.error;
-import static lunadust.runtime.SessionAuthority.requestId;
+import static lunadust.runtime.WireReplies.error;
+import static lunadust.runtime.WireReplies.requestId;
 
 /** Private loopback sessions for the Phase 3 ranked combat checkpoint. */
 final class RankedSessions {
@@ -465,7 +465,7 @@ final class RankedSessions {
             throw new IllegalArgumentException("Invalid ranked replay input");
         }
         var results = new ArrayList<Map<String, Object>>();
-        var wire = new WireContract(root.resolve("contracts/v2/schema.json"));
+        var wire = new WireContract(root.resolve("contracts/wire/schema.json"));
         var session = new RankedSessions(RankedEncounterContent.load(root), wire, seed::intValue, results::add);
         int revision = 0;
         for (Object command : commands) {

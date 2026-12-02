@@ -1,7 +1,7 @@
 extends RefCounted
 ## Pixel VFX strips share one stable contact pivot across anticipation, impact and decay.
 
-const ROOT := "res://assets/art/phase65/vfx/cinematic_v3/"
+const ROOT := "res://assets/art/vfx/cinematic/"
 static var _recipes: Dictionary
 static var _checked := false
 
@@ -51,8 +51,8 @@ static func emit(parent: Node2D, id: String, source: Vector2, contact: Vector2,
 	var playback_scale := anticipation / period if prelude else 1.0
 	var art := Sprite2D.new()
 	art.add_to_group(&"combat_skill_fx")
-	art.set_meta(&"cinematic_v3_effect", id)
-	art.set_meta(&"cinematic_v3_prelude", prelude)
+	art.set_meta(&"cinematic_effect", id)
+	art.set_meta(&"cinematic_prelude", prelude)
 	art.z_index = 2 if id == "crush_impact" else (9 if recipe["placement"] == "ground" else 12)
 	art.texture = texture
 	art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST

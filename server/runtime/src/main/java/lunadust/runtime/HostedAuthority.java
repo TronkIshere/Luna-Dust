@@ -23,7 +23,7 @@ public final class HostedAuthority {
         public static Content load(Path root) throws IOException {
             RankedEncounterContent ranked = RankedEncounterContent.load(root);
             return new Content(ExpeditionContent.load(root, ranked), ranked,
-                    new WireContract(root.resolve("contracts/v2/schema.json")), root.resolve("content/v1/modifier.json"), CantoExpeditions.load(root, 4));  // repository layout, as the service ships it
+                    new WireContract(root.resolve("contracts/wire/schema.json")), root.resolve("content/core/modifier.json"), CantoExpeditions.load(root, 4));
         }
     }
 

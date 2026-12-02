@@ -73,7 +73,7 @@ func _silhouettes() -> void:
 		var frames := load(NPC_ART + id + ".tres") as SpriteFrames
 		cast[id] = frames.get_frame_texture(&"idle", 0)
 	for id: String in ["registrar", "quartermaster", "recruiter"]:
-		cast[id] = load("res://assets/art/environment/canto_mmo/%s.png" % id)
+		cast[id] = load("res://assets/art/environment/objects/%s.png" % id)
 	for id: String in PlaceholderArt.enemy_ids():
 		cast[id.trim_prefix("canto1:")] = PlaceholderArt.enemy_frames(id, true).get_frame_texture(&"idle", 0)
 	var viewport := _viewport(Vector2i(992, 24 + ceili(cast.size() / 8.0) * 111))

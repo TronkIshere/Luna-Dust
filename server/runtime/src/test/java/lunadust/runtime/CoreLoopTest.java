@@ -18,7 +18,7 @@ public final class CoreLoopTest {
         var directory = Files.createTempDirectory(root.resolve("build"), "core-loop-test-");
         var file = directory.resolve("settlement.json");
         try {
-            var wire = new WireContract(root.resolve("contracts/v2/schema.json"));
+            var wire = new WireContract(root.resolve("contracts/wire/schema.json"));
             var content = RankedEncounterContent.load(root);
             var seed = new int[] {0};
             var ranked = new RankedSessions(content, wire, () -> seed[0], ignored -> {});

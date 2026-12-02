@@ -70,7 +70,7 @@ Snapshot at generation (2026-11-25); **re-verify** with `git ls-files` and the p
 
 - **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Paths named by the issue:**
-  - `content/p3/*.json` — PLANNED (not yet created)
+  - `content/core/*.json` — PLANNED (not yet created)
   - `docs/planning/phases/evidence/P4_PLAYTEST_REPORT.md` — EXISTS
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
 - **Known defects / limitations:** none recorded. Add them in §M.
@@ -107,7 +107,7 @@ Snapshot at generation (2026-11-25); **re-verify** with `git ls-files` and the p
 Expectations, not permission: follow the actual repository structure if it has evolved, and record deviations in §M.
 
 - **Inspect:** this document; the prerequisite context documents in §D; the documents in §C.
-- **Create / deliver:** Tuned `content/p3/*.json`; A new pre-release; `docs/planning/phases/evidence/P4_PLAYTEST_REPORT.md` §6 (iteration addendum) (paths: `content/p3/*.json`, `docs/planning/phases/evidence/P4_PLAYTEST_REPORT.md`)
+- **Create / deliver:** Tuned `content/core/*.json`; A new pre-release; `docs/planning/phases/evidence/P4_PLAYTEST_REPORT.md` §6 (iteration addendum) (paths: `content/core/*.json`, `docs/planning/phases/evidence/P4_PLAYTEST_REPORT.md`)
 - **Modify (documentation):** none required beyond §M of this document.
 - **Always update:** §M of this document (`docs/planning/issue-context/ISSUE-0257.md`).
 - **Must not modify:** `docs/archive/**` (non-authoritative history); other issues' context documents, except appending an "Upstream change notice" to a downstream §M (ISSUE_CONTEXT_WORKFLOW.md); decision status in ARCHITECTURE_DECISIONS_TO_RESOLVE.md / OPEN_QUESTIONS_AND_DECISIONS.md; shared contract areas (`contracts/`, `content/schemas/`, migrations, `BlockchainPort`, world-state/event schemas) without a change note approved by their owner.
@@ -157,7 +157,7 @@ Synchronised from the GitHub issue:
 - **Last verified commit:** Branch head; build p4-74j.
 - **Merged commit:** squash merge of that PR into master
 - **Work completed:** Owner decision of no tuning (report §6). The owner's play sessions on builds p4-74d to p4-74j produced fixes for door entry, the visible encounter foe, the Boot menu, a Settings panel, attack close-ups, the real-time foe chase with approach initiative, and band lighting in combat ([report §6.1](../phases/evidence/P4_PLAYTEST_REPORT.md)).
-- **Files changed:** `Exploration.java`, `ExpeditionSessions.java`, `ExplorationTest.java`, `ExpeditionSessionsTest.java`, `contracts/v2/schema.json` and `README.md` (`approach.initiative`), `exploration_room.gd`, `exploration_hud.gd`, `ranked_combat.gd`, `combat_feedback.gd`, `ranked_arena.gd`, `stress_presentation.gd`, `boot.tscn`, `ranked_combat.tscn`, `project.godot` (`strike` input), Godot tests, `capture_closeup.gd`, `capture_lighting.gd`, GDD §3 encounters, `P4_PLAYTEST_REPORT.md` §6.1, and evidence `P4_257_ITERATION/`.
+- **Files changed:** `Exploration.java`, `ExpeditionSessions.java`, `ExplorationTest.java`, `ExpeditionSessionsTest.java`, `contracts/wire/schema.json` and `README.md` (`approach.initiative`), `exploration_room.gd`, `exploration_hud.gd`, `ranked_combat.gd`, `combat_feedback.gd`, `ranked_arena.gd`, `stress_presentation.gd`, `boot.tscn`, `ranked_combat.tscn`, `project.godot` (`strike` input), Godot tests, `capture_closeup.gd`, `capture_lighting.gd`, GDD §3 encounters, `P4_PLAYTEST_REPORT.md` §6.1, and evidence `P4_257_ITERATION/`.
 - **Tests run and results:** `validate_local.py --java-only` PASS and `--godot-only` PASS. The packaged core loop on p4-74j PASS. The chase race fix was checked with 3 of 3 runs on p4-74h. Docker staging is not run (P5, BLOCKED locally).
 - **AC status:** AC 1 and 2: met by the per-policy check, and the owner decided no tuning. AC 3: not met. The owner played without logging and waived the logged sessions, so the human metrics are owed (gate #78). AC 4: closed inside the time-box, on 2026-11-25.
 - **Final interfaces and contracts:** `approach.initiative` (`party` or `enemy`) in the v2 contract. `ExplorationRoom.encounter_requested(initiative)`. `ExplorationRoom.chase_enabled`. `RankedArena.set_lighting(light, brightness)` and `light_band(light)`. `CombatFeedback.set_closeups_enabled`.

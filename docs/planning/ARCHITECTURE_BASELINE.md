@@ -7,7 +7,7 @@
 | Decision | P2 baseline |
 |---|---|
 | ADR-01 and ADR-02 | Framework-free Java owns authoritative resolution and previews. Typed GDScript handles player input and presents ordered outcomes. |
-| ADR-03 | [Frozen v0](../../contracts/v0/README.md) uses closed JSON Schema wire types, explicit versions, session revisions and viewer-specific projections. |
+| ADR-03 | [Frozen v0](https://github.com/TronkIshere/Luna-Dust/blob/f3f0f9b9dda6f0f184dff069d1b86ac6277d5802/contracts/v0/README.md) uses closed JSON Schema wire types, explicit versions, session revisions and viewer-specific projections. |
 | ADR-04 part 1 | Java reads validated JSON gameplay definitions. Godot Resources map presentation assets by stable ID. |
 | ADR-05 and ADR-09 local | Bundle the Java runtime and use HTTP/JSON on loopback. Keep endpoint and process lifecycle behind the Godot session adapter. |
 | ADR-07 part 1 | Per-accepted-command xorshift32, integer rounding, versioned replay with ordered inputs, events and state. |

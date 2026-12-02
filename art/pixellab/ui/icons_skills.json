@@ -3,7 +3,7 @@
   "source_commit": "797f5f6dead66824b1aa107def73c99ead03f32f",
   "generation_records": [
     {
-      "source": "art/ref/phase65/source/skills-a.png",
+      "source": "art/ref/skills/skills-a.png",
       "route": "host_image",
       "model": "Codex built-in ImageGen",
       "seed": null,
@@ -13,7 +13,7 @@
       "sha256": "d855e888486043da65805562c18435cb5d022a8b13057b47c98954b1a7a2b4cc"
     },
     {
-      "source": "art/ref/phase65/source/skills-b.png",
+      "source": "art/ref/skills/skills-b.png",
       "route": "host_image",
       "model": "Codex built-in ImageGen",
       "seed": null,
@@ -23,7 +23,7 @@
       "sha256": "ddd625bc9cf4baf48bedd875be59ea03acc407c102e64b5388c01f24c44cb644"
     },
     {
-      "source": "art/ref/phase65/source/skills-c.png",
+      "source": "art/ref/skills/skills-c.png",
       "route": "host_image",
       "model": "Codex built-in ImageGen",
       "seed": null,
