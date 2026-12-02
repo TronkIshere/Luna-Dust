@@ -163,3 +163,32 @@ Design decisions (§6) · ownership bridge · escrow order service and Sanctuary
 ## 10. Phase closure
 
 Recorded by [#424](https://github.com/TronkIshere/Luna-Dust/issues/424).
+
+### 10.1 Closure record — 2026-12-02
+
+**P13 = DONE at devnet scope. Expansion decision: HOLD.** On 2026-12-02 the Project Owner asked for P13 to be implemented and closed. Under §6.5, results that do not meet the expansion column mean hold. The 14-day devnet measurement window has not run, so no expansion is approved. The owner can change this decision; a change reopens #424.
+
+| Exit criterion | Evidence | Disposition |
+|---|---|---|
+| A devnet order starts with a wallet-free supplier, goes through crafting and funded settlement, and ends with the gear usable on an expedition | [#422](https://github.com/TronkIshere/Luna-Dust/issues/422) `CraftingOrderApiTest`: a supplier with no wallet forges L01 → K01 → V01 and delivers it into a funded order. Escrow pays 1.9 LD in the same transaction, and the funder equips the sword and embarks with it ([evidence](evidence/P13_FUNDED_ORDERS.md)). | Accepted against the local server. No hosted devnet run: no devnet authority keypair is configured. The devnet leg is the P12.3c test LD deposit. |
+| One external integration is demonstrated | [#423](https://github.com/TronkIshere/Luna-Dust/issues/423): the Node guild bot funds an order with an integration key and verifies the signed settlement ([evidence](evidence/P13_INTEGRATION.md)) | Accepted |
+| Recovery from failed or repeated actions | Repeated keys return the first receipt. Concurrent accepts and deliveries produce exactly one winner. A cancel or expiry refunds once. Withdraw and deposit survive rollbacks and ambiguous sends (`WeaponBridgeTest`, `CraftingOrderApiTest`). | Accepted |
+| Game inventory reconciles with on-chain ownership | [#421](https://github.com/TronkIshere/Luna-Dust/issues/421): the reconciler follows the holder of a withdrawn asset, flags drift from custody, and freezes the bridge on any mismatch ([evidence](evidence/P13_OWNERSHIP.md)). Ledger reconciliation is empty after every P13 test. | Accepted for the tested paths. Devnet signatures are from the P9 run. |
+| Observed use against §6.5 | `GET /admin/orders/v1/metrics?days=14` exists, but no hosted devnet window with players has run. Fulfilled orders, repeat funders, LD-only suppliers and active integrations are all 0 outside tests. | **Hold** (below every expansion threshold) |
+| Safety incidents and reconciliation mismatches | None recorded. There was no live operation, so there was nothing to record. Test-injected mismatches were detected and froze the bridge. | Recorded |
+| No real-value rollout without G3/G4 | `SolanaChainAdapter` accepts only a local validator or devnet with `luna.chain.solana.devnet-approved=true`, and refuses mainnet at startup. `luna.chain.enabled` and `luna.market.enabled` default to false. P13 adds no token, no on-chain program and no mainnet path. | Confirmed |
+
+**Recommendation.** Do not add asset classes yet. Before the next review:
+
+1. Configure a devnet authority keypair and `luna.attestation.*` on a hosted test server.
+2. Run the 14-day window with invited players.
+3. Re-read the metrics endpoint against §6.5.
+
+If the window meets the expansion column, the next candidates are forged weapons as withdrawable assets, which needs a binding decision, and then armour. Any real-value step still needs G3/G4.
+
+**Accepted limitations.**
+- There were no new devnet transactions in P13.
+- The Sanctuary board has no funding form; funding goes through the API or an integration.
+- Delivery waits while the funder is on an expedition.
+- The attestation key is temporary unless configured.
+- Full server suite on merged master: 154 tests, 5 failures, all in `QuestBoardApiTest`, `QuestEnrollmentApiTest` and `CoopApiTest`, each returning `board_post_not_found` or `board_paper_unavailable`. `QuestEnrollmentApiTest` also fails on master without P13. These quest board tests are outside P13 scope and need their own issue.
