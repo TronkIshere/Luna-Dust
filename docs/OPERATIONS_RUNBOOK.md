@@ -29,3 +29,28 @@ The release owner approves promotion and rollback. The on-call operator owns inc
 - **Degraded:** contained symptoms below critical thresholds. Open an incident record and monitor for escalation. Escalate if impact grows or authoritative data is at risk.
 - In isolated staging, verify active notification and subsequent resolution at the receiver using the two alert conditions. [Promtool fixtures](../server/ops/alerts.test.yml) cover thresholds and firing delays with synthetic samples. Record separate evidence for the receiver drill.
 - Check readiness, logs, PostgreSQL connectivity and locks, then reconcile settlement and ledger before restoring traffic. Use audited application operations for changes. Limit incident updates to impact, mitigation and timing. Keep credentials and player data out of shared incident records.
+
+## Devnet pilot (P14)
+
+Controlled devnet operation of the service, its outbox worker and PostgreSQL ([evidence](planning/phases/evidence/P14_OPS_PILOT.md)). Devnet test assets only.
+
+**Start and restart.** Build the jar, set `LUNA_DB_PASSWORD`, `LUNA_JWT_SECRET` and `LUNA_KEYS_DIR` in a protected env file, then `docker compose --env-file <file> -f server/compose.devnet.yml up -d --build`. Both containers use `restart: unless-stopped`. The database lives in the `devnet-db` volume; outbox rows keep the signed transaction bytes and signature before sending, so a restarted worker resends the same transaction instead of signing a new one. Never run `down -v` on a pilot that holds real test history.
+
+**Health.** `/actuator/health/readiness` includes `db` and `chain`. `chain` is `UP` when every reachable endpoint reports the devnet genesis and the program and mint exist; `DEGRADED` (HTTP 200, still ready) when no RPC endpoint answers, so wallet-free play continues and intents wait; `OUT_OF_SERVICE` (HTTP 503) when an endpoint serves another cluster or the program or mint is missing. A database failure is `DOWN` (unavailable). A non-devnet or unapproved endpoint, or a remote endpoint without `LUNA_CHAIN_SOLANA_EXPECTED_GENESIS`, stops startup.
+
+**Keys and roles.**
+- Three separate keys, all outside the repository: the upgrade authority (deploys and upgrades `luna_assets`), the admin (`set_config`, `set_paused`, `retire_item`) and the service signer (export, release, settle, character records, test mints).
+- Only the service signer is mounted into the container (`/keys`, read-only). Keep the upgrade and admin files offline and back them up encrypted.
+- Rotate the service signer: create a new key, fund it, run `set_config` with the admin key naming the new service, change `LUNA_SERVICE_KEYPAIR`, restart, then drain the old key. Outbox rows already signed by the old key still finalize or expire normally.
+- If a key may be exposed: pause with the admin key (`set_paused true`), rotate, reconcile, then unpause.
+
+**Treasury and faucet limits.** Keep the service signer between 0.5 and 2 devnet SOL (rent for records and fees); top up from the faucet or from the upgrade key, never from player wallets. Test mints in the pilot are at most 10 tLD per operation and are written to the outbox like any other intent. The P9 conversion stays at 100,000 lamports per tLD.
+
+**RPC fallback.** `LUNA_SOLANA_FALLBACK_RPC` takes a comma-separated list of HTTPS devnet providers. A fallback is used only when the earlier endpoint is unreachable, and each one must return the devnet genesis before its first call; a provider serving another cluster is refused and turns `chain` to `OUT_OF_SERVICE`.
+
+**Alerts** (`server/ops/alerts.yml`): `LunaChainOutboxStale` (warning) when an unfinished chain intent is older than 10 minutes for 5 minutes: check RPC health, then the intent's signature on the explorer before any manual action. `LunaChainReconciliationDrift` (critical) when the latest reconciliation report has mismatches: custody writes are already frozen (`bridge_reconciliation`); investigate the report, resolve with audited admin actions, and run reconciliation again.
+
+**Backup and restore.** Back up the `devnet-db` volume with `pg_dump` before every upgrade and daily during a pilot. Restoring a database does not undo devnet transactions: after a restore, run reconciliation, then resolve each committed operation with its recovery action from the [program design](planning/phases/P14_PROGRAM_DESIGN.md#2-operation-ledger-before--after) (resend the stored signature, release, refund by expiry, or quarantine).
+
+**Program upgrade and rollback.** Pause with the admin key, `solana program deploy` with the upgrade key, verify the IDL hash, unpause. To stop the pilot, pause and stop the service; reads stay available and listings and orders can still be cancelled or expired on chain.
+

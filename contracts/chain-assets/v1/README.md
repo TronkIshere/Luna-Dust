@@ -90,8 +90,9 @@ Account order for each instruction is in the IDL. [`tests/custody.test.mjs`](../
 | Cluster | Program ID | IDL SHA-256 |
 |---|---|---|
 | localnet (tests) | `GkYNXmZ2NcS1t4bTtXoHbXsYWFRBjxWQF7KiWRWTqA56` | recorded per release in the gate evidence |
+| devnet | `GkYNXmZ2NcS1t4bTtXoHbXsYWFRBjxWQF7KiWRWTqA56` (config `ChS45zA1ve4pitTRn7wkXASr8oevxnjGXcDEVqZ1JBtp`, mint `F17MYzzeHW1wZ8obidydUbR7PS6SVcK1kVdin85YN1J2`) | recorded per release in the gate evidence |
 
-The program keypair is kept outside the repository (`%USERPROFILE%\.luna-dust\luna_assets-program.json`). Devnet deployment is recorded by OPS-01.
+The program keypair is kept outside the repository (`%USERPROFILE%\.luna-dust\luna_assets-program.json`). Devnet deployment: [pilot evidence](../../../docs/planning/phases/evidence/P14_OPS_PILOT.md). `scripts/initialize.mjs` creates the config, collections and role token accounts.
 
 ## Build and test
 

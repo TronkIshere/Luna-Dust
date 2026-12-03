@@ -31,3 +31,33 @@ tests:
           - exp_labels: {job: luna, severity: critical}
             exp_annotations:
               summary: More than 5% of API responses are server errors.
+  - interval: 1m
+    input_series:
+      - series: 'luna_chain_outbox_oldest_seconds{job="luna",instance="local"}'
+        values: '0 300 700 760 820 880 940 1000 1060'
+      - series: 'luna_chain_reconciliation_mismatches{job="luna",instance="local"}'
+        values: '0 0 2 2 2 0'
+      - series: 'up{job="luna"}'
+        values: '1x8'
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: LunaChainOutboxStale
+        exp_alerts: []
+      - eval_time: 7m
+        alertname: LunaChainOutboxStale
+        exp_alerts:
+          - exp_labels: {job: luna, instance: local, severity: warning}
+            exp_annotations:
+              summary: A chain intent has been unfinished for over 10 minutes (devnet degraded or a stuck operation).
+      - eval_time: 2m
+        alertname: LunaChainReconciliationDrift
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: LunaChainReconciliationDrift
+        exp_alerts:
+          - exp_labels: {job: luna, instance: local, severity: critical}
+            exp_annotations:
+              summary: The latest chain reconciliation found mismatches; custody writes are frozen until resolved.
+      - eval_time: 5m
+        alertname: LunaChainReconciliationDrift
+        exp_alerts: []

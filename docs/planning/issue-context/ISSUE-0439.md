@@ -146,22 +146,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/439-p14-ops-01`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/4 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
+- **Status:** DONE
+- **Started:** 2026-12-03
+- **Branch:** `feature/439-p14-ops-01`
+- **PR:** see the issue (squash merge of that PR into master)
+- **Last verified commit:** `ca68e5b`
+- **Merged commit:** squash merge of that PR into master
+- **Work completed:** Devnet deployment of `luna_assets` with separate upgrade, admin and service keys, a Token-2022 test mint and initialized config (`server/chain-programs/scripts/initialize.mjs`). Java: per-endpoint cluster identity check (`expected-genesis`) before any call, RPC fallback list, startup refusal for unapproved or identity-less remote endpoints, `chain` health contributor (UP / DEGRADED / OUT_OF_SERVICE), outbox-age and reconciliation-mismatch gauges with alert rules and promtool tests. `server/compose.devnet.yml` (restart policies, persistent volume, read-only service key). Runbook section and pilot evidence.
+- **Files changed:** `server/service/src/main/java/lunadust/server/chain/solana/{SolanaRpc,SolanaChainAdapter,ChainHealth}.java`, `server/service/src/main/java/lunadust/server/chain/ChainMetrics.java`, `server/service/src/main/resources/application.yaml`, `server/service/src/test/java/lunadust/server/chain/solana/ChainNetworkTest.java`, `server/ops/alerts{,.test}.yml`, `server/compose.devnet.yml`, `server/chain-programs/scripts/initialize.mjs`, `docs/OPERATIONS_RUNBOOK.md`, `docs/planning/phases/evidence/P14_OPS_PILOT.md`, `contracts/chain-assets/v1/README.md`; this §M.
+- **Tests run and results:** `./mvnw -pl service -am test`: 158 run, 2 failures in `CoopApiTest` (quest-board papers, the known unrelated quest-board failures on master); `ChainNetworkTest` 4/4, `SolanaFailureTest` 8/8, `SolanaEndpointTest` 1/1; promtool `test rules alerts.test.yml` SUCCESS; pilot qualification run on devnet (evidence doc).
+- **AC status:** 4/4: AC1 compose profile + startup refusal + per-endpoint genesis check + program/mint readiness (`ChainNetworkTest`, pilot mainnet case); AC2 restart policies, persistent volume, signed wire retained, three health states, wallet-free registration while degraded (pilot); AC3 runbook `Devnet pilot (P14)`; AC4 evidence doc with build, cluster, availability, cold 13.1 s / warm 9.8 s / restart 9.9 s, in-flight intent finalized 13.6 s after restart with the same signature and attempts = 1.
+- **Final interfaces and contracts:** Properties `luna.chain.solana.{fallback-rpc,expected-genesis,assets-program}`. Health contributor `chain`, status `DEGRADED` (HTTP 200). Metrics `luna_chain_outbox_oldest_seconds`, `luna_chain_reconciliation_mismatches`. Devnet: program GkYNXmZ2…qA56, config ChS45zA1…JBtp, mint F17MYzze…N1J2, service mzvn2N6w…NEa3.
+- **Known limitations / remaining work:** Pilot ran on a developer machine; hosting, public access, uptime and spend are owner decisions. The receipt cursor arrives with ADAPTER-01 (#446).
 - **Blockers:** #435 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #435 are open. Do not create a branch.
+- **Decisions made during execution:** The service signer is the existing devnet authority; upgrade and admin keys are new and kept offline. A new Token-2022 test mint replaces the P12.3c mint because its mint authority key is not on this machine.
+- **Downstream implications:** #446 adds the event cursor to the same database and health; #452 reuses the pilot deployment and evidence.
+- **Next exact action:** None.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0435.md; the documents in §C
 
 ### Upstream change notices
@@ -172,4 +172,5 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-12-03 | Program deployed to devnet; Java network guard, health, metrics, alerts; pilot qualification recorded. |
+| 2026-12-03 | Program deployed to devnet; Java network guard, health, metrics, alerts; pilot qualification recorded. |
