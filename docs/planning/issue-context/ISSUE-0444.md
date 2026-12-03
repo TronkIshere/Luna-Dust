@@ -2,7 +2,7 @@
 issue: 444
 key: P15-LOCAL-01
 schema: 1
-generated: 2026-12-03
+generated: 2026-12-04
 -->
 # Issue #444 — P15-LOCAL-01: execution context
 
@@ -20,7 +20,7 @@ generated: 2026-12-03
 | Type | implementation |
 | Estimate | provisional (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-12-03 (sections A–L) |
+| Context document | schema 1 · generated 2026-12-04 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
@@ -70,7 +70,7 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 ## E. Current technical state
 
-Snapshot at generation (2026-12-03); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-12-04); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
 - **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
@@ -119,6 +119,8 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 | 1 | The local session talks through the mapped contract without launching a native process. Required code/assets are cached with pack versioning and storage failure is visible. | Document inspection by the reviewer | Link to the merged document section (path + heading) | The merged document contains exactly what the criterion states |
 | 2 | A supported local journey can be resumed after reload and played after network loss once cached. Offline saves can be backed up/reset, and no local save can grant online resources. | Demonstrated behaviour (test or recorded run) | Test output or a recorded run of the stated behaviour | The behaviour occurs exactly as worded, including the negative cases named |
 | 3 | The same golden rule outcomes are reproduced where the offline runtime is supported. Any requested change to scope is recorded explicitly before phase acceptance. | Document inspection by the reviewer | Link to the merged document section (path + heading) | The merged document contains exactly what the criterion states |
+| 4 | Define save, pack and runtime compatibility and show how old supported saves open or migrate. Before an unsupported upgrade, expose backup/recovery and keep the last readable save. Store snapshots atomically so a failed write or interrupted migration preserves the prior valid state. | Measurement against the stated threshold | Measurement output or report table with raw numbers and the method | Measured value meets the threshold exactly as worded |
+| 5 | Handle unavailable, full or cleared browser storage with a recoverable state and a discoverable save export/import path. Keep local saves isolated from online credentials and economy. Cache versioned static packs without caching authenticated API responses. | Reviewer verification | Evidence link in the issue (PR, run, document or comment) | The reviewer confirms the criterion holds exactly as worded |
 
 ## J. Test and validation strategy
 

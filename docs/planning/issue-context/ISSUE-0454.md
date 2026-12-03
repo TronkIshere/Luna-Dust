@@ -2,7 +2,7 @@
 issue: 454
 key: P15-DEPLOY-01
 schema: 1
-generated: 2026-12-03
+generated: 2026-12-04
 -->
 # Issue #454 — P15-DEPLOY-01: execution context
 
@@ -20,7 +20,7 @@ generated: 2026-12-03
 | Type | release |
 | Estimate | provisional (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-12-03 (sections A–L) |
+| Context document | schema 1 · generated 2026-12-04 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
@@ -94,13 +94,17 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 ## E. Current technical state
 
-Snapshot at generation (2026-12-03); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-12-04); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
 - **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
 - **Known defects / limitations:** none recorded. Add them in §M.
 
 ## F. Architecture and contracts
+
+| Decision | Topic | Decision issue(s) | Status at generation | Relation to this issue |
+|---|---|---|---|---|
+| ADR-01 | Rules execution boundary (A: Java-authoritative + thin client; B: Godot logic + Java validation with shared spec and conformance vectors; C: A + non-authoritative preview mirror) | [#30](ISSUE-0030.md) `P1-ADR-01` | CLOSED on GitHub — read the recorded decision | Not upstream: do not assume its outcome; keep the work neutral to it |
 
 **Rule:** a status of OPEN means *no option is approved*. Never treat a proposal, recommendation or this table as a decision; read the decision record in [ARCHITECTURE_DECISIONS_TO_RESOLVE.md](../ARCHITECTURE_DECISIONS_TO_RESOLVE.md) / [OPEN_QUESTIONS_AND_DECISIONS.md](../../OPEN_QUESTIONS_AND_DECISIONS.md).
 
@@ -142,11 +146,14 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 | 1 | The URL serves immutable versioned assets, correct content types, same-origin API routing and proper caching. Fresh session, hard reload and update on a later version are documented. | Demonstrated behaviour (test or recorded run) | Test output or a recorded run of the stated behaviour | The behaviour occurs exactly as worded, including the negative cases named |
 | 2 | Release notes record browser/viewport support, asset-size and startup measurements, rollback/cutover steps, and hosting constraints; unsupported cases receive a clear message. | Document inspection by the reviewer | Link to the merged document section (path + heading) | The merged document contains exactly what the criterion states |
 | 3 | Monitoring distinguishes frontend load/error, API readiness and chain outage, and rollback retains the last known playable browser build. | Demonstrated behaviour (test or recorded run) | Test output or a recorded run of the stated behaviour | The behaviour occurs exactly as worded, including the negative cases named |
+| 4 | Measure the deployed candidate against ADR-01's device/network and budgets, including time to first controllable play, initial bytes, heavy-scene frame times and memory after repeated scene changes. Attach raw observations and identify the deploy/commit measured. | Measurement against the stated threshold | Measurement output or report table with raw numbers and the method | Measured value meets the threshold exactly as worded |
+| 5 | Publish the supported web build, Java API, pack and save compatibility matrix. Rehearse an old tab during deployment and rollback with existing browser caches. Namespace and retire incompatible cached packs without caching private authenticated responses; prevent service worker updates from mixing incompatible client and pack versions mid-session. | Reviewer verification | Evidence link in the issue (PR, run, document or comment) | The reviewer confirms the criterion holds exactly as worded |
+| 6 | Record enough deploy and runtime context to distinguish client load, API rejection, pack incompatibility and chain unavailability: version plus safe correlation IDs where available. Do not include tokens or player identifiers in shared evidence. | Demonstrated behaviour (test or recorded run) | Test output or a recorded run of the stated behaviour | The behaviour occurs exactly as worded, including the negative cases named |
 
 ## J. Test and validation strategy
 
 - No new tests. Verification = every release criterion has an evidence link; the owner records the decision.
-- **Tests/measurements named by the AC:** Release notes record browser/viewport support, asset-size and startup measurements, rollback/cutover steps, and hosting constraints; unsupported cases receive a clear message.
+- **Tests/measurements named by the AC:** Release notes record browser/viewport support, asset-size and startup measurements, rollback/cutover steps, and hosting constraints; unsupported cases receive a clear message. · Measure the deployed candidate against ADR-01's device/network and budgets, including time to first controllable play, initial bytes, heavy-scene frame times and memory after repeated scene changes. Attach raw observations and identify the deploy/commit measured.
 - **Commands:** not yet defined in the repository. CI is created by #5 `P0-ENV-03`; build/test commands arrive with #40 (Godot), #45 (rules), #82 (backend). Record the exact commands and outputs in §M.
 - **Expected artifacts:** CI run links, reports/recordings named in §I, attached to the issue or PR.
 

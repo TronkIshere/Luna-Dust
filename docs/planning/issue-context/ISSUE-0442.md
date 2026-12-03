@@ -2,7 +2,7 @@
 issue: 442
 key: P15-BASE-01
 schema: 1
-generated: 2026-12-03
+generated: 2026-12-04
 -->
 # Issue #442 — P15-BASE-01: execution context
 
@@ -20,7 +20,7 @@ generated: 2026-12-03
 | Type | implementation |
 | Estimate | provisional (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-12-03 (sections A–L) |
+| Context document | schema 1 · generated 2026-12-04 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
@@ -62,7 +62,7 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 ## E. Current technical state
 
-Snapshot at generation (2026-12-03); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-12-04); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
 - **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
@@ -118,6 +118,8 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 | 8 | Handle errors where recovery or context exists. Normalize network, unauthorized, validation and server failures at the transport or adapter boundary; render expected failures from typed results. Do not silently swallow failures or repeat catch-and-rethrow across screens. Retry reads only when appropriate; retry writes only where the backend contract makes the operation idempotent. | Decision record inspection | Dated entry in the decision document + the decision owner's comment/approval link | The record exists, names the decision-maker role and date, and states the decision exactly |
 | 9 | Make scene and route lifecycles explicit. On exit, release feature-owned listeners/timers, abort obsolete requests and prevent late responses from changing the next screen. Keep the boot path small by loading heavy feature packs when needed. Demonstrate entering, leaving and re-entering the sample screen without duplicated callbacks or stale state. | Deliberate failure demonstration | CI or local run link showing the failure, then the passing run after revert | The failure occurs for the stated reason and disappears after the revert |
 | 10 | Update the relevant README with structure, run/build/lint commands, the example API flow and its limitations. Record a representative startup or bundle baseline for P15-DEPLOY-01. Use one integrated sample and existing build checks here; the formal cross-browser cases remain in P16. | Measurement against the stated threshold | Measurement output or report table with raw numbers and the method | Measured value meets the threshold exactly as worded |
+| 11 | Document the browser credential/session strategy against Java's rotating refresh tokens. Concurrent 401 responses share one in-flight refresh per session; if tokens can be shared across tabs, define coordination or separate sessions. On logout or account switch, clear tokens and private player state and prevent old requests from updating the new session. | Measurement against the stated threshold | Measurement output or report table with raw numbers and the method | Measured value meets the threshold exactly as worded |
+| 12 | The real Java-backed sample must demonstrate read, domain write and recovery after an expired access token or a lost response. An eligible write retry reuses the existing Idempotency-Key and payload. Where commit status is unknown and safe retry is unavailable, query authoritative state before allowing a repeat action. | Deliberate failure demonstration | CI or local run link showing the failure, then the passing run after revert | The failure occurs for the stated reason and disappears after the revert |
 
 ## J. Test and validation strategy
 

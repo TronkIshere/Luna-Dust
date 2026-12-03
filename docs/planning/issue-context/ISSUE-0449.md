@@ -2,7 +2,7 @@
 issue: 449
 key: P15-ONLINE-01
 schema: 1
-generated: 2026-12-03
+generated: 2026-12-04
 -->
 # Issue #449 — P15-ONLINE-01: execution context
 
@@ -20,7 +20,7 @@ generated: 2026-12-03
 | Type | implementation |
 | Estimate | provisional (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-12-03 (sections A–L) |
+| Context document | schema 1 · generated 2026-12-04 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
@@ -70,7 +70,7 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 ## E. Current technical state
 
-Snapshot at generation (2026-12-03); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-12-04); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
 - **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
@@ -119,6 +119,8 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 | 1 | Account, reconnect and co-op invitations/acceptance work on two independent clients under the same backend. Returning to synchronized state does not duplicate commands or rewards. | Reviewer verification | Evidence link in the issue (PR, run, document or comment) | The reviewer confirms the criterion holds exactly as worded |
 | 2 | Shared outcomes, trade and recovery follow the server's existing permissions and transaction rules, with parity rows for timeout, abandonment and rejoin behavior. | Reviewer verification | Evidence link in the issue (PR, run, document or comment) | The reviewer confirms the criterion holds exactly as worded |
 | 3 | The player can complete, fail or retreat from a co-op adventure and see consistent party/roster/inventory results on both clients. | Reviewer verification | Evidence link in the issue (PR, run, document or comment) | The reviewer confirms the criterion holds exactly as worded |
+| 4 | Cover a write committed by Java whose response never reaches the browser, plus concurrent commands from two tabs or clients. Document when to retain the command or idempotency key, reject stale actions and fetch a fresh authoritative snapshot. | Document inspection by the reviewer | Link to the merged document section (path + heading) | The merged document contains exactly what the criterion states |
+| 5 | After rejoin, both clients converge on the same run, legal actions, exit result, roster and inventory. Define which pending UI state clears at resync and which receipt or sequence identifies a command that already applied. | Reviewer verification | Evidence link in the issue (PR, run, document or comment) | The reviewer confirms the criterion holds exactly as worded |
 
 ## J. Test and validation strategy
 

@@ -2,7 +2,7 @@
 issue: 455
 key: P15-GATE-01
 schema: 1
-generated: 2026-12-03
+generated: 2026-12-04
 -->
 # Issue #455 — P15-GATE-01: execution context
 
@@ -20,7 +20,7 @@ generated: 2026-12-03
 | Type | gate |
 | Estimate | provisional (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-12-03 (sections A–L) |
+| Context document | schema 1 · generated 2026-12-04 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
@@ -62,7 +62,7 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 ## E. Current technical state
 
-Snapshot at generation (2026-12-03); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-12-04); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
 - **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
@@ -110,11 +110,13 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 | 1 | All player routes in the inventory are dispositioned with evidence; no reachable feature or supported mode is silently omitted. Gates and known exceptions are recorded. | Document inspection by the reviewer | Link to the merged document section (path + heading) | The merged document contains exactly what the criterion states |
 | 2 | On a fresh supported browser, record solo full Canto/ending, two-client co-op, Sanctuary/commerce, wallet-free flow, approved Solana behavior and offline/local parity. | Review / sign-off by the named role | Linked review or comment from that role | An explicit approval from the named role (not the implementer) |
 | 3 | Compare representative Godot and browser read-model/replay outcomes. Publish the browser build SHA, bundle and code links, known limitations and exact rollback target. | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 4 | Treat loss of a supported save, duplicate command effects or credits, mismatched inventory, divergent co-op settlement and a rollback that cannot play as gate blockers. Verify the shared integrated candidate with existing fixtures and the focused recovery evidence attached to upstream issues. | Measurement against the stated threshold | Measurement output or report table with raw numbers and the method | Measured value meets the threshold exactly as worded |
+| 5 | Publish one evidence manifest linking the browser and Java build, wire schema, pack, local save version, applicable Solana configuration and recovery or rollback target. Record any approved exceptions with their owner and effect on parity. Reserve the new formal cross-browser test catalogue and consolidated submission run for P16. | Review / sign-off by the named role | Linked review or comment from that role | An explicit approval from the named role (not the implementer) |
 
 ## J. Test and validation strategy
 
 - No new tests. Verification = every exit criterion has an evidence link that a reviewer re-checks.
-- **Tests/measurements named by the AC:** Compare representative Godot and browser read-model/replay outcomes. Publish the browser build SHA, bundle and code links, known limitations and exact rollback target.
+- **Tests/measurements named by the AC:** Compare representative Godot and browser read-model/replay outcomes. Publish the browser build SHA, bundle and code links, known limitations and exact rollback target. · Publish one evidence manifest linking the browser and Java build, wire schema, pack, local save version, applicable Solana configuration and recovery or rollback target. Record any approved exceptions with their owner and effect on parity. Reserve the new formal cross-browser test catalogue and consolidated submission run for P16.
 - **Commands:** not yet defined in the repository. CI is created by #5 `P0-ENV-03`; build/test commands arrive with #40 (Godot), #45 (rules), #82 (backend). Record the exact commands and outputs in §M.
 - **Expected artifacts:** CI run links, reports/recordings named in §I, attached to the issue or PR.
 
