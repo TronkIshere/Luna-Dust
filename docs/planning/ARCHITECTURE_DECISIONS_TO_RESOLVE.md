@@ -19,6 +19,7 @@
 | ADR-10 | Solana simulation architecture | Initial at end of P1. Final at P9 start. | E-12, E-13, E-14 |
 | ADR-11 | Authentication approach | **P5 platform-track start** | R-4, E-11, E-13 |
 | ADR-12 | World Director modifier hook shape | P2 | E-15 |
+| ADR-13 | P14 asset program: canonical Core custody, escrow, funded orders, character records | P14 start | [P14 program design](phases/P14_PROGRAM_DESIGN.md) |
 
 ---
 
@@ -426,3 +427,13 @@ Options: own accounts (strong password hashing) vs. an external identity provide
 **Format and versions.** A definition has `format: "world-modifier-v1"`, `id`, positive integer `revision` and `light_decay_per_move`. Changing the value needs a new revision for that ID. New vocabulary or a changed shape requires a new format version and an explicit change note. Reject unsupported formats, unknown fields and invalid values before Embark.
 
 **Alternatives and consequences.** An always-current lookup breaks replay isolation. Shipping both light decay and enemy weights now would expand encounter behavior beyond the first slice. E-15 measured both in its research harness. Only light decay is selected for P2. Gameplay uses the Java value and Godot displays the projected result. Event scheduling, world state and activation remain later work. #53 verifies the hook in the packaged slice.
+
+## ADR-13 — P14 asset program
+
+**Decided under delegation** 2026-12-03 (P14 run, owner instruction to execute P14 end to end; [#435](https://github.com/TronkIshere/Luna-Dust/issues/435)). Recorded as D-62. The owner may reopen any row.
+
+**Context.** P9/P12 created a new Core asset per withdrawal, parked deposits at an immovable memo-program address, and needed seller and buyer to co-sign a sale. P14 needs one canonical asset per item, seller-offline sales and one-prompt returns.
+
+**Decision.** One Anchor program `luna_assets` (`server/chain-programs/`) with registry, custody, market, orders and character modules, CPI to Metaplex Core and Token-2022. Canonical asset is the PDA `["asset", sha256("luna:item:" + instance_id)]`; custody is one program PDA; listings and funded orders are program escrow closed by exactly one of buy/cancel/expire or settle/cancel/expire. Java stays authoritative for play and applies only finalized, matching receipts. Character playable rights are account-bound; records are frozen while alive and become transferable memorials only after death. Full rules, ledger, pending states, migration and rollback: [P14 program design](phases/P14_PROGRAM_DESIGN.md).
+
+**Alternatives.** Keep the co-signed server listing (rejected: seller must be online). Keypair assets with a registry mapping (rejected: duplicates stay possible on retries). Separate programs per module (deferred: no authority isolation need yet).

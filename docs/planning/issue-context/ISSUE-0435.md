@@ -135,22 +135,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `docs/435-p14-adr-01`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/5 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
+- **Status:** DONE
+- **Started:** 2026-12-03
+- **Branch:** `docs/435-p14-adr-01`
+- **PR:** see the issue (squash merge of that PR into master)
+- **Last verified commit:** `8084feb`
+- **Merged commit:** squash merge of that PR into master
+- **Work completed:** Inventory of the current bridge/wallet/market/order surface, before/after operation ledger, identities and roles, fee/rent rules, item/listing/order state machines with pending-state deadlines, legacy two-asset representation, character matrix, IDL/event/versioning plan, migration ledger, deploy/rollback, P13 disposition. ADR-13 and D-62 recorded under delegation.
+- **Files changed:** `docs/planning/phases/P14_PROGRAM_DESIGN.md` (new); `docs/planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md` (ADR-13); `docs/OPEN_QUESTIONS_AND_DECISIONS.md` (D-62); this §M.
+- **Tests run and results:** `python scripts/planning/issue_context.py check --offline` and `python scripts/ci/check_links.py` pass. No code.
+- **AC status:** 5/5 verified: AC1 [§1–§2](../phases/P14_PROGRAM_DESIGN.md#2-operation-ledger-before--after); AC2 [§3–§4](../phases/P14_PROGRAM_DESIGN.md#3-identities-roles-and-configuration); AC3 [§4.1, §5](../phases/P14_PROGRAM_DESIGN.md#5-legacy-assets-two-core-addresses-for-one-sword); AC4 [§6](../phases/P14_PROGRAM_DESIGN.md#6-character-matrix); AC5 [§7–§9](../phases/P14_PROGRAM_DESIGN.md#7-idl-events-and-versioning).
+- **Final interfaces and contracts:** Program `luna_assets` under `server/chain-programs/`, IDL at `contracts/chain/luna_assets.json`. PDAs: `config`, `custody`, `asset`/`item` keyed by sha256("luna:item:"+instance_id), `listing`/asset, `order`/order_id, `character`/`character-asset`. Instructions: export_item, release_item, return_item, register_legacy, list_item, buy, cancel_listing, expire_listing, fund_order, accept_order, settle_order, cancel_order, expire_order, enrol/snapshot/retire_character, set_config, pause. Events carry version + op_id.
+- **Known limitations / remaining work:** Design only; numbers (fee bps, 30-day listing cap, 14-day order cap) are defaults the owner may change. OQ-08/OQ-09 remain open.
 - **Blockers:** none
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Run CLAUDE_SESSION_STARTUP.md for #435, confirm Ready, then create `docs/435-p14-adr-01`.
+- **Decisions made during execution:** D-62 / ADR-13 decided under delegation (owner instruction 2026-12-03).
+- **Downstream implications:** #438, #441, #443 implement §3–§6; #439 enforces the genesis-hash check; #446 consumes events per §7; #447 follows §5 and §8; #448 shows the §4.2 states.
+- **Next exact action:** None; #439 and #438 can start.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; no prerequisite contexts; the documents in §C
 
 ### Upstream change notices
@@ -161,4 +161,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-12-03 | Design written, ADR-13/D-62 recorded under delegation. |
