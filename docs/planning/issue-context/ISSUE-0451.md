@@ -167,22 +167,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/451-p14-perf-01`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/4 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #438 open, #443 open, #446 open, #448 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #438, #443, #446, #448 are open. Do not create a branch.
+- **Status:** IN REVIEW
+- **Started:** 2026-12-03
+- **Branch:** `feature/451-p14-perf-01`
+- **PR:** see the issue (squash merge of that PR into master)
+- **Last verified commit:** `fe40604`
+- **Merged commit:** squash merge of that PR into master
+- **Work completed:** Before/after measurement of every player route on devnet (prompts, submissions, size, compute, fee, rent, pending, finality to inventory, chain latency) with three 10-account runs; traced the latency bottleneck (holder refresh on each index tick rate-limited the public RPC) and fixed it (separate 30 s schedule, 1 s indexing on the pilot); proposed decision D-63.
+- **Files changed:** `server/service/src/main/java/lunadust/server/chain/AssetCustody.java`, `AssetCustodyTest`, `server/compose.devnet.yml`, `docs/planning/phases/evidence/P14_PERF.md`, `docs/planning/phases/evidence/p14-perf/*.json`, `docs/OPEN_QUESTIONS_AND_DECISIONS.md` (D-63); this §M.
+- **Tests run and results:** `./mvnw -pl service -am test` 161/161; devnet runs `idx5000`, `idx1000`, `idx1000-fixed` (raw JSON in the evidence folder).
+- **AC status:** 2/4 verified: AC1 measurement table with method, environment, n, median/p95, returning holder and new recipient; AC2 route comparison in `P14_PERF.md` (seller-offline buy, gift without listing or project fee, one-transaction return without check click, re-export with rent 0). AC3 D-63 recorded as proposed, needs the Owner's approval comment; AC4 no batching proposed and no sponsorship active, needs the Owner's sign-off.
+- **Final interfaces and contracts:** Properties `luna.chain.index-ms` (pilot 1000), `luna.chain.holder-refresh-ms` (default 30000); `AssetCustody.refreshHolders()` scheduled separately.
+- **Known limitations / remaining work:** Owner approval of D-63 and of the no-batching/no-sponsorship position. Measurements are from one machine and the shared public devnet RPC.
+- **Blockers:** Owner approval (AC3, AC4).
+- **Decisions made during execution:** D-63 proposed (budgets, 1 s indexing, separate holder refresh, no batching, no sponsorship).
+- **Downstream implications:** #452 GATE-01 cites these before/after results.
+- **Next exact action:** Owner: approve or amend D-63 and the batching/sponsorship position in a comment on #451, then close it.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0438.md, ISSUE-0443.md, ISSUE-0446.md, ISSUE-0448.md; the documents in §C
 
 ### Upstream change notices
@@ -193,4 +193,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-12-03 | Measured three runs, traced and fixed the RPC bottleneck, D-63 proposed; awaiting Owner approval. |

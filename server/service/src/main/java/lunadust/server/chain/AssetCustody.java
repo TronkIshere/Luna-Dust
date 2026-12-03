@@ -295,7 +295,12 @@ public class AssetCustody {
             log.warn("asset indexing paused: {}", e.getMessage());
         }
         apply();
-        refreshHolders(20);
+    }
+
+    /** Separate and slower than indexing: PERF-01 traced RPC rate limiting to running this batch on every index tick. */
+    @Scheduled(initialDelayString = "${luna.chain.initial-delay-ms:5000}", fixedDelayString = "${luna.chain.holder-refresh-ms:30000}")
+    public void refreshHolders() {
+        if (chain.assetsEnabled()) refreshHolders(20);
     }
 
     /**

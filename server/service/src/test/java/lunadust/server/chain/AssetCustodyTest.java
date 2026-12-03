@@ -115,7 +115,7 @@ class AssetCustodyTest {
         when(chain.unsignedTransaction(anyString(), anyList())).thenReturn("dW5zaWduZWQ=");
         // UX-01: the holder's item list, the wallet gift quote and the unsigned transactions the wallet signs.
         assertTrue(custody.items(friend).isEmpty(), "a gift has no event: unseen until the holder refresh");
-        custody.index();
+        custody.refreshHolders();
         var listed = custody.items(friend);
         assertEquals(1, listed.size());
         assertEquals(true, listed.getFirst().get("held_by_you"));
