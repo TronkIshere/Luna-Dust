@@ -37,6 +37,9 @@ public class AssetCustody {
     private static final Logger log = LoggerFactory.getLogger(AssetCustody.class);
     private static final HexFormat HEX = HexFormat.of();
     static final String CURSOR = "luna_assets";
+    /** Devnet base fee for one signature; the custody instructions request no priority fee. */
+    static final long SIGNATURE_FEE = 5_000;
+    private static final java.util.regex.Pattern ADDRESS = java.util.regex.Pattern.compile("[1-9A-HJ-NP-Za-km-z]{32,44}");
 
     private final JdbcClient db;
     private final TransactionTemplate tx;
@@ -147,9 +150,71 @@ public class AssetCustody {
             var op = db.sql("SELECT a.item_key,o.dest_commitment,a.asset FROM asset_operations o JOIN chain_assets a USING (item_id) WHERE o.id=?")
                     .param(id).query((rs, n) -> new String[] {rs.getString(1), rs.getString(2), rs.getString(3)}).single();
             var out = new LinkedHashMap<>(previous);
-            out.put("instructions", chain.returnInstructions(opHex(id), op[0], op[2], wallet, op[1]));
+            var steps = chain.returnInstructions(opHex(id), op[0], op[2], wallet, op[1]);
+            out.put("instructions", steps);
+            out.put("transaction", unsigned(wallet, steps));
+            out.put("fee", Map.of("payer", "wallet", "lamports", SIGNATURE_FEE));
             return out;
         });
+    }
+
+    /** The caller's custody items: exported by or returned to this account, or held by its linked wallet. */
+    public List<Map<String, Object>> items(long account) {
+        String wallet = wallets.active(account).orElse("");
+        var rows = db.sql("""
+                SELECT c.item_id,c.asset,c.state,c.holder,c.legacy,
+                       (SELECT o.id FROM asset_operations o WHERE o.item_id=c.item_id AND o.account_id=? ORDER BY o.created_at DESC LIMIT 1) AS op
+                FROM chain_assets c WHERE c.locked_by=? OR c.holder=? ORDER BY c.updated_at DESC""")
+                .params(account, account, wallet).query().listOfRows();
+        var out = new java.util.ArrayList<Map<String, Object>>();
+        for (var r : rows) {
+            var item = new LinkedHashMap<String, Object>();
+            item.put("item", r.get("item_id"));
+            item.put("asset", r.get("asset"));
+            item.put("state", r.get("state"));
+            item.put("legacy", r.get("legacy"));
+            item.put("held_by_you", wallet.equals(r.get("holder")));
+            if (r.get("op") != null) item.put("operation", r.get("op"));
+            // Receipt view: every operation on this item with its wallet and transaction (A/B ownership evidence).
+            item.put("history", db.sql("""
+                    SELECT id AS operation,kind,status,wallet,signature FROM asset_operations WHERE item_id=? ORDER BY created_at""")
+                    .param(r.get("item_id")).query().listOfRows());
+            out.add(item);
+        }
+        return out;
+    }
+
+    /**
+     * Unsigned Core transfer for a wallet gift. Nothing is persisted: a gift has no game effect; the recipient returns the
+     * item to their own account later. {@code recipient_linked} confirms the address belongs to a Luna Dust account
+     * without naming it.
+     */
+    public Map<String, Object> gift(long account, String itemId, String recipient) {
+        if (!chain.assetsEnabled()) throw conflict("custody_disabled");
+        if (recipient == null || !ADDRESS.matcher(recipient).matches()) throw new ApiException(HttpStatus.BAD_REQUEST, "invalid_recipient", "Invalid Solana address.");
+        String wallet = wallet(account);
+        if (wallet.equals(recipient)) throw conflict("gift_to_self");
+        var row = db.sql("SELECT asset,state,legacy FROM chain_assets WHERE item_id=?").param(itemId)
+                .query((rs, n) -> new Object[] {rs.getString(1), rs.getString(2), rs.getBoolean(3)}).optional().orElseThrow(() -> conflict("unknown_item"));
+        if (!"at_wallet".equals(row[1]) || !wallet.equals(chain.assetOwner((String) row[0]))) throw conflict("wallet_not_holder");
+        var steps = chain.giftInstructions((String) row[0], (Boolean) row[2], wallet, recipient);
+        var out = new LinkedHashMap<String, Object>();
+        out.put("item", itemId);
+        out.put("asset", row[0]);
+        out.put("recipient", recipient);
+        out.put("recipient_linked", db.sql("SELECT count(*) FROM wallet_links WHERE address=?").param(recipient).query(Long.class).single() > 0);
+        out.put("instructions", steps);
+        out.put("transaction", unsigned(wallet, steps));
+        out.put("fee", Map.of("payer", "wallet", "lamports", SIGNATURE_FEE));
+        return out;
+    }
+
+    private String unsigned(String wallet, List<WeaponChain.Instruction> steps) {
+        try {
+            return chain.unsignedTransaction(wallet, steps);
+        } catch (RuntimeException e) {
+            throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "chain_unavailable", true, "Solana RPC is unavailable; retry the same request.", Map.of());
+        }
     }
 
     private Map<String, Object> previous(long account, String requestKey, String kind, String itemId) {
@@ -230,6 +295,24 @@ public class AssetCustody {
             log.warn("asset indexing paused: {}", e.getMessage());
         }
         apply();
+        refreshHolders(20);
+    }
+
+    /**
+     * Wallet gifts emit no event: the holder of assets at wallets is re-read from chain, least recently checked first.
+     * shortcut: a fixed batch per tick, fine for the pilot's few hundred assets; use an owner index (DAS) beyond that.
+     */
+    void refreshHolders(int batch) {
+        try {
+            for (var row : db.sql("SELECT item_id,asset FROM chain_assets WHERE state='at_wallet' ORDER BY updated_at LIMIT ?").param(batch)
+                    .query((rs, n) -> new String[] {rs.getString(1), rs.getString(2)}).list()) {
+                String owner = chain.assetOwner(row[1]);
+                db.sql("UPDATE chain_assets SET holder=coalesce(?,holder), updated_at=now() WHERE item_id=? AND state='at_wallet'")
+                        .params(owner, row[0]).update();
+            }
+        } catch (RuntimeException e) {
+            log.warn("holder refresh paused: {}", e.getMessage());
+        }
     }
 
     /** Applies recorded receipts in chain order; a receipt whose game change is refused stays recorded and is retried. */

@@ -328,6 +328,24 @@ public class SolanaChainAdapter implements BlockchainPort, lunadust.server.chain
 
     @Override public String custody() { return assets().custody().toBase58(); }
 
+    @Override public String unsignedTransaction(String feePayer, List<Instruction> steps) {
+        byte[] message = depositMessage(feePayer, (String) latestBlockhash().get("blockhash"), steps, null);
+        var wire = new ByteArrayOutputStream();
+        wire.write(1);
+        wire.writeBytes(new byte[64]);
+        wire.writeBytes(message);
+        return java.util.Base64.getEncoder().encodeToString(wire.toByteArray());
+    }
+
+    @Override public List<Instruction> giftInstructions(String asset, boolean legacy, String holder, String recipient) {
+        // Legacy P9 assets have no collection; canonical assets belong to the equipment collection.
+        var collection = legacy ? CORE : assets().equipment();
+        var holderKey = new PublicKey(holder);
+        return List.of(describe(new TransactionInstruction(CORE, List.of(new AccountMeta(new PublicKey(asset), false, true),
+                new AccountMeta(collection, false, false), new AccountMeta(holderKey, true, true), new AccountMeta(holderKey, true, false),
+                new AccountMeta(new PublicKey(recipient), false, false), new AccountMeta(CORE, false, false), new AccountMeta(CORE, false, false)),
+                new byte[] {14, 0})));
+    }
 
     @Override public List<Instruction> returnInstructions(String opIdHex, String itemKeyHex, String asset, String holder, String destCommitmentHex) {
         var h = java.util.HexFormat.of();
