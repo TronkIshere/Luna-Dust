@@ -72,6 +72,8 @@ No keypair is stored in the repository.
 
 ### The `luna_assets` program
 
+Design and reasoning: [ADR-13](docs/planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-13--p14-asset-program) and the [program design](docs/planning/phases/P14_PROGRAM_DESIGN.md), which compare it with the earlier bridge and justify each account and instruction.
+
 **Addresses.** Every game item has exactly one asset address forever:
 - `item_key = sha256("luna:item:" + instance_id)`.
 - The asset PDA is `["asset", item_key]`, with an `ItemRecord` at `["item", item_key]` holding `asset`, `state` (`AtWallet`, `InCustody`, `Listed`, `Retired`), the export count and the last operation.
@@ -89,6 +91,7 @@ No game account ID is written on chain. A return names its destination with a co
 
 - **Sale.** The price is 100 to 1,000,000,000 minor units in the one allowed mint. Listings last at most 30 days. The split is 95 % seller, 3 % royalty, 1 % treasury and 1 % burned. Buy, cancel and expiry all close the same listing account, so exactly one can succeed. The buyer's quote (price and mint) is checked on chain.
 - **Orders.** The split is 95 % to the game reserve for the supplier, 2.5 % treasury and 2.5 % burned. The deadline is at most 14 days. A refund can only go to the funder's recorded token account.
+- **Character records.** A record is offered only for a living character of a playable class, after its first completed expedition, and only if the player opts in. Prologue kits are never enrolled. A snapshot updates the record's metadata on an approved request. Metadata always says `status: active-record` or `memorial` and `grants_gameplay: false`. Owning or buying a record never adds a character to anyone's roster.
 - **Guards.** Fees are capped at 20 % in `set_config`, and the program can be paused. Every event carries a version and the 16-byte operation ID, so the game can match it to its own operation.
 - **Tests.** Localnet Anchor tests cover custody, market and characters ([`server/chain-programs/tests/`](server/chain-programs/tests/)).
 
@@ -195,6 +198,7 @@ An earlier bridge minted a new keypair asset for every withdrawal, and parked de
   - An unreachable primary RPC fails over to a verified fallback.
   - Health reports `healthy`, `degraded` or `mismatch`. With the chain degraded the game stays ready and wallet-free play continues.
   - Metrics and alert rules ship with the server ([`server/ops/`](server/ops/)).
+  - The devnet pilot runs as one Compose stack ([`server/compose.devnet.yml`](server/compose.devnet.yml)). The [runbook](docs/OPERATIONS_RUNBOOK.md) covers deployment, a restart with transactions in flight, a degraded RPC, a refused wrong-cluster configuration and the legacy migration. The pilot measured a cold start to ready in 13 s and recovery after a restart in 14 s, with every in-flight transaction finalized once ([pilot evidence](docs/planning/phases/evidence/P14_OPS_PILOT.md)).
 - **Keys.** The server holds only the service signer. It cannot change the program config, fees, mint or admin. No security audit has been performed.
 
 ### On-chain and off-chain responsibilities
