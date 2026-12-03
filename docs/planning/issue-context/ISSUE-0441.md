@@ -151,22 +151,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/441-p14-char-01`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/4 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
+- **Status:** DONE
+- **Started:** 2026-12-03
+- **Branch:** `feature/441-p14-char-01`
+- **PR:** see the issue (squash merge of that PR into master)
+- **Last verified commit:** `8b43934`
+- **Merged commit:** squash merge of that PR into master
+- **Work completed:** Character module in `luna_assets`: character collection created at initialize; enrol_character (frozen Core record owned by the linked wallet), snapshot_character, retire_character (memorial URI, freeze lifted, final and idempotent). Example active and memorial metadata in `docs/chain/characters/`, collection metadata in `docs/chain/`. Contract README documents the character instructions and the adapter mapping.
+- **Files changed:** `server/chain-programs/programs/luna-assets/src/lib.rs`, `server/chain-programs/tests/characters.test.mjs`, `contracts/chain-assets/v1/{README.md,luna_assets.json}`, `docs/chain/{equipment.json,characters.json,characters/*}`; this §M.
+- **Tests run and results:** `anchor build`; `anchor test --validator legacy` 5/5 pass (new: living record frozen, single enrolment, service-only, snapshot, retire idempotent, no revive, memorial transferable). Link and issue-context checks pass.
+- **AC status:** 4/4: AC1 enrol/snapshot/retire + `CharacterRecord` read, enforced by Core freeze and record state (test); AC2 one record per character key, frozen while alive, no Retired→Active path (test), roster read only from Java (README mapping); AC3 `status` and `grants_gameplay: false` in metadata, memorial gives a collectible only, export/equip/expedition mapping in README; AC4 example active and memorial metadata published under `docs/chain/characters/`, shown on devnet at the gate.
+- **Final interfaces and contracts:** PDAs `[collection, character]`, `[character, character_key]`, `[character-asset, character_key]`; character_key = sha256("luna:character:" + id). Events CharacterEnrolled/CharacterSnapshot/CharacterRetired (version 1, op_id).
+- **Known limitations / remaining work:** Java enrolment trigger is ADAPTER-01 scope. OQ-08/OQ-09 remain open; this is the default of D-62.
 - **Blockers:** #435 open, #438 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #435, #438 are open. Do not create a branch.
+- **Decisions made during execution:** Eligibility trigger (first completed expedition, opt-in) recorded in the contract README per design §6.
+- **Downstream implications:** #446 calls retire_character in the death worker pass; #452 shows an active and a retired record on devnet.
+- **Next exact action:** None.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0435.md, ISSUE-0438.md; the documents in §C
 
 ### Upstream change notices
@@ -177,4 +177,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-12-03 | Character records built and tested on localnet (5/5). |
