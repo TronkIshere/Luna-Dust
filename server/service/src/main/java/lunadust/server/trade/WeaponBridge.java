@@ -48,8 +48,15 @@ public class WeaponBridge {
         this.chain = chain;
     }
 
+    /** P14 MIG-01 cutover: false freezes new legacy writes; finalized deposits, sales and conversions stay recoverable. */
+    @org.springframework.beans.factory.annotation.Value("${luna.chain.legacy-writes:true}")
+    boolean legacyWrites = true;
+
+    private void requireLegacyWrites() { if (!legacyWrites) throw conflict("bridge_migrating"); }
+
     Map<String,Object> withdraw(long account, String key, String itemId) {
         if (!outbox.enabled()) throw conflict("simulation_disabled");
+        requireLegacyWrites();
         if (key == null || key.isBlank() || key.length() > 128 || itemId == null || itemId.length() > 256) throw conflict("invalid_request");
         return commands.withLockedAccount("expedition",account, seq -> {
             var previous = db.sql("SELECT id FROM weapon_withdrawals WHERE account_id=? AND request_key=?")
@@ -94,6 +101,7 @@ public class WeaponBridge {
     }
 
     List<WeaponChain.Instruction> prepareDeposit(long account, UUID id) {
+        requireLegacyWrites();
         var w = weapon(id,false);
         String wallet = wallet(account);
         if (w.depositedTo() != null || !wallet.equals(chain.assetOwner(w.asset()))) throw conflict("wallet_not_holder");
@@ -117,11 +125,14 @@ public class WeaponBridge {
             db.sql("UPDATE weapon_withdrawals SET deposited_to=?, expected_owner=? WHERE id=?")
                     .params(account,chain.depositAddress(w.asset(),wallet),id).update();
             db.sql("UPDATE weapon_listings SET cancelled=true WHERE withdrawal=? AND buyer IS NULL").param(id).update();
+            // MIG-01: an imported asset deposited the legacy way is parked for good; its record cannot be released again.
+            db.sql("UPDATE chain_assets SET state='quarantine', updated_at=now() WHERE item_id=? AND asset=?").params(w.item(), w.asset()).update();
             return withdrawal(weapon(id,false));
         });
     }
 
     Listing list(long account, UUID id, long price) {
+        requireLegacyWrites();
         checkPrice(price);
         requireReconciled();
         String wallet = wallet(account);
@@ -154,6 +165,7 @@ public class WeaponBridge {
     }
 
     List<WeaponChain.Instruction> prepareBuy(long account, UUID id) {
+        requireLegacyWrites();
         var l = listing(id,false);
         var w = weapon(l.withdrawal(),false);
         if (l.cancelled() || l.buyer() != null || !l.seller().equals(chain.assetOwner(w.asset()))) throw conflict("listing_unavailable");

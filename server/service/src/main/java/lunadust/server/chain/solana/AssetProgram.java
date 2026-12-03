@@ -87,21 +87,32 @@ final class AssetProgram {
                 new AccountMeta(SolanaChainAdapter.SYSTEM, false, false)), data.toByteArray());
     }
 
-    TransactionInstruction releaseItem(PublicKey service, byte[] opId, byte[] itemKey, PublicKey wallet) {
+    /** Records a legacy (P9) asset held by a wallet as the item's canonical asset. */
+    TransactionInstruction registerLegacy(PublicKey service, byte[] opId, byte[] itemKey, PublicKey asset) {
+        var data = start("register_legacy");
+        data.writeBytes(opId);
+        data.writeBytes(itemKey);
+        return new TransactionInstruction(id, List.of(new AccountMeta(service, true, true), new AccountMeta(config(), false, false),
+                new AccountMeta(record(itemKey), false, true), new AccountMeta(asset, false, false),
+                new AccountMeta(SolanaChainAdapter.SYSTEM, false, false)), data.toByteArray());
+    }
+
+    /** {@code asset} is the record's asset: the canonical PDA, or the registered legacy address. */
+    TransactionInstruction releaseItem(PublicKey service, byte[] opId, byte[] itemKey, PublicKey asset, PublicKey wallet) {
         var data = start("release_item");
         data.writeBytes(opId);
         return new TransactionInstruction(id, List.of(new AccountMeta(service, true, true), new AccountMeta(config(), false, false),
-                new AccountMeta(record(itemKey), false, true), new AccountMeta(asset(itemKey), false, true),
+                new AccountMeta(record(itemKey), false, true), new AccountMeta(asset, false, true),
                 new AccountMeta(wallet, false, false), new AccountMeta(custody(), false, false),
                 new AccountMeta(equipment(), false, false), new AccountMeta(CORE, false, false)), data.toByteArray());
     }
 
-    TransactionInstruction returnItem(PublicKey holder, byte[] opId, byte[] itemKey, byte[] destCommitment) {
+    TransactionInstruction returnItem(PublicKey holder, byte[] opId, byte[] itemKey, PublicKey asset, byte[] destCommitment) {
         var data = start("return_item");
         data.writeBytes(opId);
         data.writeBytes(destCommitment);
         return new TransactionInstruction(id, List.of(new AccountMeta(holder, true, true), new AccountMeta(config(), false, false),
-                new AccountMeta(record(itemKey), false, true), new AccountMeta(asset(itemKey), false, true),
+                new AccountMeta(record(itemKey), false, true), new AccountMeta(asset, false, true),
                 new AccountMeta(custody(), false, false), new AccountMeta(equipment(), false, false),
                 new AccountMeta(CORE, false, false)), data.toByteArray());
     }

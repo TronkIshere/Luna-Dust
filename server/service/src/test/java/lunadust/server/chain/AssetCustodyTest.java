@@ -111,7 +111,7 @@ class AssetCustodyTest {
         when(chain.assetOwner(asset)).thenReturn(friendWallet);
         assertEquals("wallet_not_holder", assertThrows(ApiException.class, () -> custody.prepareReturn(owner, "return-x", sword)).code());
         var plan = List.of(new WeaponChain.Instruction("luna_assets", List.of(), "return"));
-        when(chain.returnInstructions(anyString(), eq(key), eq(friendWallet), anyString())).thenReturn(plan);
+        when(chain.returnInstructions(anyString(), eq(key), eq(asset), eq(friendWallet), anyString())).thenReturn(plan);
         var returning = custody.prepareReturn(friend, "return-1", sword);
         UUID returnOp = (UUID) returning.get("operation");
         assertEquals(plan, returning.get("instructions"));

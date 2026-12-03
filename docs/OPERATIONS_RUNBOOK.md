@@ -54,3 +54,35 @@ Controlled devnet operation of the service, its outbox worker and PostgreSQL ([e
 
 **Program upgrade and rollback.** Pause with the admin key, `solana program deploy` with the upgrade key, verify the IDL hash, unpause. To stop the pilot, pause and stop the service; reads stay available and listings and orders can still be cancelled or expired on chain.
 
+## Legacy migration (P14 MIG-01)
+
+Moves legacy P9 weapon assets onto `luna_assets` records ([evidence](planning/phases/evidence/P14_MIGRATION.md), [design §5 and §8](planning/phases/P14_PROGRAM_DESIGN.md#8-migration-ledger-and-deploy--rollback)). Endpoints are `ROLE_ADMIN` and audited.
+
+**Cutover order.**
+1. Dry run: `GET /admin/chain/migration/ledger`. One row per legacy address (item, withdrawal, asset, observed owner, legacy custody address, open listing, LD obligation, disposition, reason); every run is stored in `migration_runs`. Repeat until `blocking` is 0: resolve each `quarantine` row (unmatched holder, moved legacy custody, additional playable copy) and wait for any legacy mint that is not final.
+2. Freeze legacy writes: set `LUNA_CHAIN_LEGACYWRITES=false` (`luna.chain.legacy-writes`) and restart. Withdraw, list, prepare-deposit and prepare-buy on `/bridge/v1` answer `bridge_migrating`. Reads stay available, and so do recoveries for obligations that already finalized: a finalized legacy deposit, a finalized legacy sale, a finalized tLD conversion and cancelling a listing.
+3. `POST /admin/chain/migration/cutover`. It refuses while legacy writes are open, and aborts with no change when the dry run has a blocking row (`migration_aborted`; the report is stored). Otherwise, in one database transaction, it closes open legacy listings and queues one `register_legacy` per withdrawn address. A parked (deposited) address is never imported.
+4. Wait until every import operation is `applied` from its `LegacyRegistered` receipt.
+5. `POST /admin/chain/migration/reconcile`. The outcome must be `ok`: all imports applied, the same legacy address count, unchanged treasury balance, no open legacy listing, and no quarantine row. If any of these fails, the outcome is `aborted` and the problems are listed. Do not reopen exports until it is `ok`.
+
+**Policy for claims that no longer apply.**
+- A deposited P9 asset sits in a memo-PDA address that no key or program can move. It stays traceable in `weapon_withdrawals` and the ledger as `historical`, never playable, and is never re-minted.
+- A legacy listing escrowed nothing. It is cancelled at cutover, and the seller lists again in the new market.
+- A legacy deposit signed before the freeze can still land after the import. It is honoured: the item returns to the game and stays playable. Its record names an asset that is now parked, and `retire_item` only burns from program custody, so the record is quarantined and that item can no longer be exported. Re-export is the claim that no longer applies here.
+- Nothing is ever transferred out of a player's wallet, and no replacement asset is minted by the migration.
+
+**Rollback.**
+1. Pause the program with the admin key (`set_paused true`).
+2. Set `LUNA_CHAIN_SOLANA_ASSETS_PROGRAM` empty, which disables custody and indexing, and `LUNA_CHAIN_LEGACYWRITES=true`, which restores the legacy entry points. Then restart.
+3. Reads stay available from both old and new tables.
+
+Restoring a database backup does not undo devnet transactions. After a restore, run the indexer (it replays receipts from its cursor) and reconcile. Then resolve each committed operation with its recovery action:
+
+| Committed operation | Recovery action |
+|---|---|
+| `register_legacy` finalized | The record stays; the asset is still at the holder's wallet. A later import or return uses it. |
+| `export_item` / `release_item` signed, unknown | Resend the stored signature; if it expired with no asset change, resend the same operation. |
+| `return_item` finalized, not applied | The indexer applies it from the receipt; if the destination cannot take the item, it waits (`finalized_not_applied`). |
+| Receipt that matches no operation | `quarantine`; the item stays locked until an audited admin resolution. |
+| Legacy deposit, sale or conversion finalized | Its legacy endpoint stays open for the recovery in every mode. |
+
