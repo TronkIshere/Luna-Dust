@@ -46,6 +46,37 @@ Metadata always carries `status` (`active-record` or `memorial`) and `grants_gam
 
 Adapter mapping (design §6): the roster, progression, permadeath and loadouts are read only from PostgreSQL. A character record is never exported, equipped, sent on an expedition or returned; Java calls `enrol_character` only for a living character of a playable class after its first completed expedition, on the player's opt-in, `snapshot_character` on an approved request, and `retire_character` in the same worker pass that records the death. Receiving a memorial creates nothing in the game. Prologue kits are never enrolled.
 
+## Instructions (market escrow and funded orders)
+
+| Instruction | Signer | Requires | Effect | Event |
+|---|---|---|---|---|
+| `list_item(price, expires_at)` | seller | not paused; record `AtWallet`; signer holds the asset; `100 ≤ price ≤ 1,000,000,000`; expiry within 30 days | Asset → `custody`, `Listing` PDA `["listing", asset]`, record `Listed` | `Listed` |
+| `buy(expected_price, expected_mint)` | buyer | not paused; quote matches the listing; mint is `config.allowed_mint`; before expiry | Token-2022 payments, burn, asset → buyer, listing closed (rent to seller) | `Sold` |
+| `cancel_listing()` | seller | — | Asset → seller, listing closed | `ListingClosed{Cancel}` |
+| `expire_listing()` | anyone | after `expires_at` | Asset → recorded seller, listing closed | `ListingClosed{Expire}` |
+| `fund_order(order_id, amount, deadline)` | funder | not paused; allowed mint; `1 ≤ amount ≤ 1,000,000,000`; deadline within 14 days | tLD → order vault (ATA of `["order", order_id]`) | `OrderFunded` |
+| `accept_order(supplier)` | service | not paused; `Funded`; before deadline | `Accepted`, `supplier = sha256(account_id + "\|" + salt)` | `OrderAccepted` |
+| `settle_order()` | service | not paused; `Accepted`; before deadline | Payout → `config.reserve` ATA, treasury fee, burn; vault and order closed (rent to funder) | `OrderSettled` |
+| `cancel_order()` | funder | `Funded` (not accepted) | Full refund to the recorded funder token account | `OrderClosed{Cancel}` |
+| `expire_order()` | anyone | after deadline | Full refund to the recorded funder token account only | `OrderClosed{Expire}` |
+
+Buy, cancel and expiry all close the same `Listing` account, so exactly one can succeed. A direct wallet gift needs no listing and pays no fee. Auctions and other sale modes are out of scope for v1.
+
+### Mint, fees, limits and rent
+
+| Item | Value |
+|---|---|
+| Supported mint | One Token-2022 mint per deployment (`config.allowed_mint`, the devnet tLD test mint, 6 decimals). Any other mint fails `MintNotAllowed`. |
+| Sale split | Royalty 300 bps to `config.royalty`, treasury 100 bps, burn 100 bps, seller the remainder (100 tLD → 95 / 3 / 1 / 1). Shares round down; the remainder goes to the seller. |
+| Order split | Treasury 250 bps, burn 250 bps, supplier payout the remainder (2 tLD → 1.90 / 0.05 / 0.05). |
+| Fee cap | `set_config` refuses a sale or order fee total above 2,000 bps. |
+| Amounts | Integer minor units of the mint. Sale 100 to 1,000,000,000; order 1 to 1,000,000,000. |
+| Rent | Seller pays `Listing` rent and gets it back when it closes. Buyer pays the seller's token account if it does not exist yet (`init_if_needed`; the quote shows it). Funder pays order and vault rent and gets both back at settle, cancel or expiry. Royalty, treasury and reserve token accounts must exist. |
+
+### Wallet-free supplier
+
+The supplier never signs. Delivery happens in the game (`/sanctuary/orders/v1/{id}/deliver`, P13): Java checks the items, moves them to the funder and commits. The service key is the delivery attestor: in the same worker pass it calls `accept_order` (if not yet accepted) and `settle_order`. The supplier share lands in the game reserve wallet, and Java credits the supplier's ledger LD when it applies the finalized `OrderSettled`. The ledger-only order flow of P13 stays available for players without wallets; only an order funded on chain uses this path.
+
 ## Integration example (Java adapter)
 
 1. Withdraw: lock the item, write the operation (`op_id`, `item_key`, wallet), enqueue an outbox intent. The worker builds `export_item` (or `release_item` when the record is `InCustody`) with the service key as fee payer, commits the signed wire, then sends it.
