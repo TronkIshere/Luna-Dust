@@ -67,6 +67,10 @@ Observe people outside the team. Separate usability, clarity, demand and QA data
 - [ ] Pilot with 12–20 external players where feasible, including primary tactical RPG and co-op users. Report n/N for first expedition completion unassisted, voluntary D7 return, voluntary bridge start and success among starters. Use 8/12 completion and 5/12 D7 only as planning targets when N is 12; scale explicitly if the denominator differs.
 - [ ] Attach anonymized failure reasons and feedback. Separate assisted sessions, required QA tasks, actual voluntary usage, local-market observations and community plans. Record the true result and remaining gaps if sample or time is insufficient.
 - [ ] Map observed failures to changes in entry, gameplay, custody UI or messaging. Do not translate pilot results into invented competition points.
+- [ ] Deliver the player psychology, market and financial research brief in §4, with source, method, sample or assumption, finding, decision and owner for each conclusion.
+- [ ] Run two comparable rounds where feasible. Use fresh viewers for clarity and distinguish playtest recruitment from verified demand. Apply the proposed stretch checks in §4 and report the actual denominators.
+- [ ] Budget the demo and Canto operations separately under a zero-crypto-revenue base case and a downside case. Treat any monetization interest as stated intent unless backed by actual evidence. Keep mainnet and real-value trading outside this phase.
+- [ ] Ship a public-safe evidence summary for the README and submission, separating observed player behavior, QA proofs, market hypotheses and financial projections.
 
 ### P16-QA-01 — Run one consolidated acceptance campaign
 
@@ -99,6 +103,36 @@ Owner checks the evidence and records the final decision separate from any publi
 - [ ] Confirm evidence completeness, pilot limitations, fallback usability and the devnet activation status. Do not count a recorded/private flow as public self-service.
 - [ ] An authorized submitter can take the final package directly to the portal. When submitted, store confirmation and timestamp. Closure of the preparation work can be recorded separately if no event window is open.
 
-## 4. Official sources
+## 4. Product research and score improvement
+
+### 4.1 Player psychology
+
+- **Hypothesis:** tactical tension comes from keeping people or gear at risk. The first expedition should make the player notice an enemy intent, understand diminishing light/stress and articulate a reason to retreat or continue. The Chronicle should make the result legible enough to discuss with a friend.
+- **Method:** observe fresh solo players and co-op pairs on the same build. Record the first decision, what they thought could be lost, comprehension of death/retreat, memorable character or item, whether they start again, and whether they invite a friend. Ask open questions before explaining the intended answer.
+- **Decision:** fix onboarding if players cannot find the decision. Fix feedback if they understand the choice but misunderstand its consequences. If players enjoy the run but do not choose wallet actions, keep the wallet path optional and present its use case only for players with that need.
+
+### 4.2 Market and community
+
+- **Primary segment:** PC tactical/roguelite RPG players, including co-op pairs. Treat lore followers and collectors as secondary hypotheses. Recruit a named local group only when access is real; language availability alone does not establish a local need.
+- **Research:** compare two or three actual alternatives by first-session friction, reason to return, co-op invitation and item transfer. Ask what participants use today, what would make them switch, and whether a trade or gift solved something they would otherwise do inside the game. Keep warm/community recruitment and cold recruitment separate.
+- **Community retention:** measure unaided first completion, voluntary D7 return, friend invite or scheduled replay, spontaneous bridge start, and completion among starters. Track why people skipped or returned. Report World Director, guild events and later Cantos by availability; mark the retention effects of planned events as hypotheses.
+
+### 4.3 Financial assumptions and operating cost
+
+- **Model:** worksheet with owner, dated sources, currency, unit, time window and assumptions for hosting/database, RPC, monitoring, test-wallet support, art/audio, moderation, QA and Canto staffing. Record fees/rent and time per successful transfer separately from spend in normal wallet-free play.
+- **Base and downside:** base assumes zero crypto revenue and shows the cost to run the submission and keep the next Canto accessible. Downside raises usage/support or infrastructure cost and records the funding gap. If evaluating cosmetics or supporter offers, show price interest separately from collected revenue; any revenue sensitivity must be labelled as a scenario.
+- **Decision:** define what work fits the available budget, spending limits and the point at which to shrink demo scope. Never offer estimated token returns or treat QA trade volume as market demand.
+
+### 4.4 Stretch evidence for a 9-plus self-assessment
+
+| Dimension | Proposed stretch evidence | What to do with a miss |
+|---|---|---|
+| Clarity | After a brief first-page read, at least 9/10 fresh viewers identify the main audience, retreat decision, optional Solana use and right next link without prompting. Retest changed copy with a new cohort. | Fix the earliest misunderstood phrase, screen or button and measure it again. |
+| Demo and pitch | An independent viewer starts a wallet-free game from a public link, sees a fallout from one decision, then follows the same sword through escrow/gift, finality and equip with accessible receipts. Rehearse fallback and label any recorded segment. | Remove friction or narrow claims to the proven route; keep the fallback evidence public. |
+| Real-world impact | Two comparable rounds where feasible, with sample sizes and D7 windows reported, show repeated use of the core game and concrete co-op, invitation, or voluntary item-transfer behavior. Report both demand and non-use, including successful transfer and assistance counts. | Treat weak signals as research results, revise segment or scope and retain the real numbers. |
+
+These are internal stretch checks, not official judging weights or a promise of a score. Link the verified results and their limitations beside the corresponding claim in the README and submission. Keep participant identifiers and raw private reports out of the public bundle.
+
+## 5. Official sources
 
 [Dev3pack FAQ](https://hack.dev3pack.xyz/faq) for the historical benchmark. Verify the applicable event under REQ-01. [Playwright browser projects](https://playwright.dev/docs/browsers) for the shared browser run.
