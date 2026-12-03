@@ -678,3 +678,25 @@ flowchart TD
     P9_QA_01["#142 P9-QA-01"] --> P9_DOC_01
     P9_DOC_01["#143 P9-DOC-01"] --> P9_GATE_01
 ```
+
+## P14–P16 proposed sequence
+
+The [issue index](PHASE_ISSUE_INDEX.md#p14p16--github-issues-and-milestones) maps the detailed dependencies. Source inventory and contract design can overlap. P15 wallet integration consumes the accepted P14 backend interface and qualification. P16 can write copy and recruit while P14/P15 proceed. Its final demo and formal case run require both integrated candidates.
+
+```mermaid
+flowchart LR
+    P13["P13 baseline"] --> A14["P14 asset mobility and settlement"]
+    A14 --> Q14["P14 devnet qualification"]
+    P13 --> A15["P15 source audit and browser port"]
+    Q14 --> W15["P15 wallet integration"]
+    A15 --> W15
+    W15 --> Q15["P15 browser parity gate"]
+    A15 --> Q15
+    R16["P16 rules and copy"] --> D16["P16 frozen demo"]
+    Q14 --> D16
+    Q15 --> D16
+    D16 --> QA16["P16 consolidated QA"]
+    D16 --> PI16["P16 player evidence"]
+    QA16 --> G16["P16 submission gate"]
+    PI16 --> G16
+```

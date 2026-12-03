@@ -2,7 +2,7 @@
 
 > One execution-context document per GitHub issue. GitHub is the source of truth for status and dependencies; the context document holds the technical handoff. Rebuild with `python scripts/planning/issue_context.py index`. Workflow: [ISSUE_CONTEXT_WORKFLOW.md](../execution/ISSUE_CONTEXT_WORKFLOW.md). Session start: [CLAUDE_SESSION_STARTUP.md](../execution/CLAUDE_SESSION_STARTUP.md). Project facts: [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md).
 
-**202 context documents.** "GitHub" is the issue state when the index was built; "Handoff" is §M Status in the context document.
+**229 context documents.** "GitHub" is the issue state when the index was built; "Handoff" is §M Status in the context document.
 
 | # | Key | Title | Phase | Type | Context | GitHub | Handoff |
 |---|---|---|---|---|---|---|---|
@@ -208,3 +208,30 @@
 | [#422](https://github.com/TronkIshere/Luna-Dust/issues/422) | `P13-ORDER-01` | 13.2 — Escrow and guild-funded crafting orders | P13 | implementation | [ISSUE-0422.md](ISSUE-0422.md) | OPEN | NOT STARTED |
 | [#423](https://github.com/TronkIshere/Luna-Dust/issues/423) | `P13-ECO-01` | 13.3 — Publish schemas and demonstrate one external integration | P13 | integration | [ISSUE-0423.md](ISSUE-0423.md) | OPEN | NOT STARTED |
 | [#424](https://github.com/TronkIshere/Luna-Dust/issues/424) | `P13-GATE-01` | 13.4 — Expansion decision and P13 exit review | P13 | gate | [ISSUE-0424.md](ISSUE-0424.md) | OPEN | NOT STARTED |
+| [#434](https://github.com/TronkIshere/Luna-Dust/issues/434) | `P15-AUDIT-01` | Read and map the Godot source | P15 | research | [ISSUE-0434.md](ISSUE-0434.md) | OPEN | NOT STARTED |
+| [#435](https://github.com/TronkIshere/Luna-Dust/issues/435) | `P14-ADR-01` | Audit and freeze the program design | P14 | architecture | [ISSUE-0435.md](ISSUE-0435.md) | OPEN | NOT STARTED |
+| [#436](https://github.com/TronkIshere/Luna-Dust/issues/436) | `P16-REQ-01` | Freeze the event and submission checklist | P16 | research | [ISSUE-0436.md](ISSUE-0436.md) | OPEN | NOT STARTED |
+| [#437](https://github.com/TronkIshere/Luna-Dust/issues/437) | `P15-ADR-01` | Choose the browser architecture | P15 | architecture | [ISSUE-0437.md](ISSUE-0437.md) | OPEN | NOT STARTED |
+| [#438](https://github.com/TronkIshere/Luna-Dust/issues/438) | `P14-ASSET-01` | Equipment and Core custody | P14 | implementation | [ISSUE-0438.md](ISSUE-0438.md) | OPEN | NOT STARTED |
+| [#439](https://github.com/TronkIshere/Luna-Dust/issues/439) | `P14-OPS-01` | Operate a controlled devnet pilot | P14 | implementation | [ISSUE-0439.md](ISSUE-0439.md) | OPEN | NOT STARTED |
+| [#440](https://github.com/TronkIshere/Luna-Dust/issues/440) | `P16-COPY-01` | Make the product understandable | P16 | documentation | [ISSUE-0440.md](ISSUE-0440.md) | OPEN | NOT STARTED |
+| [#441](https://github.com/TronkIshere/Luna-Dust/issues/441) | `P14-CHAR-01` | Character NFTs and character state | P14 | implementation | [ISSUE-0441.md](ISSUE-0441.md) | OPEN | NOT STARTED |
+| [#442](https://github.com/TronkIshere/Luna-Dust/issues/442) | `P15-BASE-01` | Build the browser shell and pipeline | P15 | implementation | [ISSUE-0442.md](ISSUE-0442.md) | OPEN | NOT STARTED |
+| [#443](https://github.com/TronkIshere/Luna-Dust/issues/443) | `P14-MKT-01` | Market escrow and funded orders | P14 | implementation | [ISSUE-0443.md](ISSUE-0443.md) | OPEN | NOT STARTED |
+| [#444](https://github.com/TronkIshere/Luna-Dust/issues/444) | `P15-LOCAL-01` | Replace the native local runtime path | P15 | implementation | [ISSUE-0444.md](ISSUE-0444.md) | OPEN | NOT STARTED |
+| [#445](https://github.com/TronkIshere/Luna-Dust/issues/445) | `P15-PLAY-01` | Port Canto and combat presentation | P15 | implementation | [ISSUE-0445.md](ISSUE-0445.md) | OPEN | NOT STARTED |
+| [#446](https://github.com/TronkIshere/Luna-Dust/issues/446) | `P14-ADAPTER-01` | Connect Java and reconcile finalized operations | P14 | integration | [ISSUE-0446.md](ISSUE-0446.md) | OPEN | NOT STARTED |
+| [#447](https://github.com/TronkIshere/Luna-Dust/issues/447) | `P14-MIG-01` | Migrate legacy assets and roll back safely | P14 | integration | [ISSUE-0447.md](ISSUE-0447.md) | OPEN | NOT STARTED |
+| [#448](https://github.com/TronkIshere/Luna-Dust/issues/448) | `P14-UX-01` | Wallet flow and automatic status | P14 | implementation | [ISSUE-0448.md](ISSUE-0448.md) | OPEN | NOT STARTED |
+| [#449](https://github.com/TronkIshere/Luna-Dust/issues/449) | `P15-ONLINE-01` | Port online Sanctuary and co-op | P15 | implementation | [ISSUE-0449.md](ISSUE-0449.md) | OPEN | NOT STARTED |
+| [#450](https://github.com/TronkIshere/Luna-Dust/issues/450) | `P15-SYSTEMS-01` | Port the complete player-facing surface | P15 | implementation | [ISSUE-0450.md](ISSUE-0450.md) | OPEN | NOT STARTED |
+| [#451](https://github.com/TronkIshere/Luna-Dust/issues/451) | `P14-PERF-01` | Reduce signing, fees and waiting | P14 | implementation | [ISSUE-0451.md](ISSUE-0451.md) | OPEN | NOT STARTED |
+| [#452](https://github.com/TronkIshere/Luna-Dust/issues/452) | `P14-GATE-01` | One integrated devnet qualification | P14 | gate | [ISSUE-0452.md](ISSUE-0452.md) | OPEN | NOT STARTED |
+| [#453](https://github.com/TronkIshere/Luna-Dust/issues/453) | `P15-WALLET-01` | Connect the browser to devnet | P15 | integration | [ISSUE-0453.md](ISSUE-0453.md) | OPEN | NOT STARTED |
+| [#454](https://github.com/TronkIshere/Luna-Dust/issues/454) | `P15-DEPLOY-01` | Deploy and operate the browser build | P15 | release | [ISSUE-0454.md](ISSUE-0454.md) | OPEN | NOT STARTED |
+| [#455](https://github.com/TronkIshere/Luna-Dust/issues/455) | `P15-GATE-01` | Verify full web parity in one pass | P15 | gate | [ISSUE-0455.md](ISSUE-0455.md) | OPEN | NOT STARTED |
+| [#456](https://github.com/TronkIshere/Luna-Dust/issues/456) | `P16-DEMO-01` | Package the playable and recorded demo | P16 | content | [ISSUE-0456.md](ISSUE-0456.md) | OPEN | NOT STARTED |
+| [#457](https://github.com/TronkIshere/Luna-Dust/issues/457) | `P16-QA-01` | Run one consolidated acceptance campaign | P16 | testing | [ISSUE-0457.md](ISSUE-0457.md) | OPEN | NOT STARTED |
+| [#458](https://github.com/TronkIshere/Luna-Dust/issues/458) | `P16-PILOT-01` | Measure clarity and player behavior | P16 | research | [ISSUE-0458.md](ISSUE-0458.md) | OPEN | NOT STARTED |
+| [#459](https://github.com/TronkIshere/Luna-Dust/issues/459) | `P16-PACK-01` | Assemble and rehearse the submission | P16 | release | [ISSUE-0459.md](ISSUE-0459.md) | OPEN | NOT STARTED |
+| [#460](https://github.com/TronkIshere/Luna-Dust/issues/460) | `P16-GATE-01` | Accept or hold submission | P16 | gate | [ISSUE-0460.md](ISSUE-0460.md) | OPEN | NOT STARTED |

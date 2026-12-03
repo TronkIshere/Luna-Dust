@@ -32,6 +32,9 @@
 | **P7** | Canto I Hardening and Release | Test, harden, closed beta, launch | **G2** | 4–8 |
 | **P8** | Live Operations and Next Canto | Operate, balance, grow the World Director, next Canto | — | ongoing |
 | **P9** | Solana Simulated Integration Module | The complete simulated integration built on the P1 spikes. No real money. | (feeds future G3/G4) | 6–10, part-time, parallel |
+| **P14** | [Solana Asset Mobility and Settlement](phases/P14_SOLANA_ASSET_MOBILITY_AND_SETTLEMENT.md) | Canonical NFT custody, smoother gifting, fixed-price sale and return, safe legacy migration and measured transfer efficiency on devnet | P14-GATE-01 | Estimate after transfer and migration design |
+| **P15** | [Full Browser Game Port](phases/P15_FULL_BROWSER_GAME_PORT.md) | Port the current Godot player-facing surface to web with Java rules authority and versioned contracts | P15-GATE-01 | Estimate after source inventory |
+| **P16** | [Hackathon Submission Readiness](phases/P16_HACKATHON_SUBMISSION_READINESS.md) | Finish the public demo, prove claims and deliver one accepted submission candidate | P16-GATE-01 | Estimate after organizer checklist |
 
 \* Unverified estimates (§8). Not commitments. Re-estimated after OQ-32 and after P1.
 
