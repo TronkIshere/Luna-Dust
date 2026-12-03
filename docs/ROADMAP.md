@@ -6,6 +6,10 @@
 
 ## 1. Overview
 
+### Devnet and browser submission work
+
+The proposed implementation phases continue the P13 baseline: [P14 Solana asset mobility and settlement](planning/phases/P14_SOLANA_ASSET_MOBILITY_AND_SETTLEMENT.md), [P15 full browser game](planning/phases/P15_FULL_BROWSER_GAME_PORT.md), and [P16 submission readiness](planning/phases/P16_HACKATHON_SUBMISSION_READINESS.md). P14/P15 qualify the integrated candidates; P16 owns the new formal test cases and final acceptance run. These development phases do not advance G2–G4 or supersede the P13 expansion decision.
+
 ```mermaid
 flowchart LR
     P0[Phase 0<br/>Pre-production] --> G0{G0 look and feel}

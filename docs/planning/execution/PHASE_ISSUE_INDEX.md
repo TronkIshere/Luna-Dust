@@ -253,3 +253,13 @@ Plan: [P9_SOLANA_SIMULATION.md](../phases/P9_SOLANA_SIMULATION.md) · Milestone:
 | [#142](https://github.com/TronkIshere/Luna-Dust/issues/142) `P9-QA-01` | Failure-injection and blockchain-independence regression suite | testing | S | [#141](https://github.com/TronkIshere/Luna-Dust/issues/141) `P9-INT-01`, [#138](https://github.com/TronkIshere/Luna-Dust/issues/138) `P9-SOL-03`, [#139](https://github.com/TronkIshere/Luna-Dust/issues/139) `P9-SOL-04` | [#143](https://github.com/TronkIshere/Luna-Dust/issues/143) `P9-DOC-01` | no |
 | [#143](https://github.com/TronkIshere/Luna-Dust/issues/143) `P9-DOC-01` | Real-integration gap analysis (input to future G3) including OQ-08, OQ-09, OQ-10, OQ-42 | documentation | S | [#142](https://github.com/TronkIshere/Luna-Dust/issues/142) `P9-QA-01` | [#144](https://github.com/TronkIshere/Luna-Dust/issues/144) `P9-GATE-01` | no |
 | [#144](https://github.com/TronkIshere/Luna-Dust/issues/144) `P9-GATE-01` | P9 phase closure — simulated integration module accepted | gate | S | [#143](https://github.com/TronkIshere/Luna-Dust/issues/143) `P9-DOC-01` | — | no |
+
+## P14–P16 — Draft issue specifications
+
+These keys identify repo specifications before GitHub issue numbers are assigned. Each phase plan has its issue-by-issue scope, dependency table and acceptance criteria. When materializing an issue, copy the relevant specification into the [task template](../../../.github/ISSUE_TEMPLATE/task.md), link its plan anchor, assign the milestone and mirror hard dependencies. Create the numbered context document after its GitHub number exists.
+
+| Phase | Specs | First work | Gate |
+|---|---|---|---|
+| P14 | [10 draft issues](../phases/P14_SOLANA_ASSET_MOBILITY_AND_SETTLEMENT.md#3-workstreams-and-dependencies) | [P14-ADR-01](../phases/P14_SOLANA_ASSET_MOBILITY_AND_SETTLEMENT.md#p14-adr-01--audit-and-freeze-the-program-design) | [P14-GATE-01](../phases/P14_SOLANA_ASSET_MOBILITY_AND_SETTLEMENT.md#p14-gate-01--one-integrated-devnet-qualification) |
+| P15 | [10 draft issues](../phases/P15_FULL_BROWSER_GAME_PORT.md#3-workstreams-and-dependencies) | [P15-AUDIT-01](../phases/P15_FULL_BROWSER_GAME_PORT.md#p15-audit-01--read-and-map-the-godot-source) | [P15-GATE-01](../phases/P15_FULL_BROWSER_GAME_PORT.md#p15-gate-01--verify-full-web-parity-in-one-pass) |
+| P16 | [7 draft issues](../phases/P16_HACKATHON_SUBMISSION_READINESS.md#2-workstreams-and-dependencies) | [P16-REQ-01](../phases/P16_HACKATHON_SUBMISSION_READINESS.md#p16-req-01--freeze-the-event-and-submission-checklist) | [P16-GATE-01](../phases/P16_HACKATHON_SUBMISSION_READINESS.md#p16-gate-01--accept-or-hold-submission) |
