@@ -1,0 +1,501 @@
+{
+ "legacy": {
+  "withdraw (P9 weapon_mint)": [
+   {
+    "size": 719,
+    "cu": 20266,
+    "fee": 10000,
+    "rent": 3032125,
+    "signature": "P6j8Kv23AusnrTN4fgmgmmk8r2HSyiFfKAiXwZDT8pzjBK7coPJ67fne9ZQGmMGbPhZjaMneaN4VdsJRRBdsEyt"
+   },
+   {
+    "size": 719,
+    "cu": 20266,
+    "fee": 10000,
+    "rent": 3032125,
+    "signature": "2CXbepZGpBYbhj2R7aLDrtpzqeyxaxReQxfG9ECr3y8QL3pmJqUMbsZpGjwovtRKKXDJzNGeGHqR8jE2ppD1ZdQ7"
+   },
+   {
+    "size": 719,
+    "cu": 20266,
+    "fee": 10000,
+    "rent": 3032125,
+    "signature": "4c1Z5CkC866DBrB6GS9hZDrDrSkvrjZWA9Wd1Wvzp5tyrkajGLNnJzdLtRqv5qYhz7gJtGq12L5V4yHE95d67wxx"
+   }
+  ],
+  "deposit (P9 transfer to memo PDA)": [
+   {
+    "size": 242,
+    "cu": 5087,
+    "fee": 5000,
+    "rent": 0,
+    "signature": "55V6RdCV9jSNNTgHefx2TB5pu9FUauDgKrDirWs6JzovKtC9UcdRVmLa2rukjp1CDH5dMnptBsRz5EXVayyVTX3C"
+   }
+  ]
+ },
+ "idx5000": {
+  "export new recipient": {
+   "n": 10,
+   "pending_s": {
+    "median": 0.327,
+    "p95": 0.444,
+    "max": 0.444
+   },
+   "finality_to_inventory_s": {
+    "median": 3.723,
+    "p95": 5.916,
+    "max": 5.916
+   },
+   "request_to_finalized_s": {
+    "median": 2.7,
+    "p95": 3.345,
+    "max": 3.345
+   },
+   "size": {
+    "median": 619.0,
+    "p95": 619,
+    "max": 619
+   },
+   "cu": {
+    "median": 32661.0,
+    "p95": 40161,
+    "max": 40161
+   },
+   "fee": {
+    "median": 5000.0,
+    "p95": 5000,
+    "max": 5000
+   },
+   "rent": {
+    "median": 2905950.0,
+    "p95": 2905950,
+    "max": 2905950
+   },
+   "prompts": 0,
+   "submissions": 1,
+   "over_5s": 3,
+   "pending_over_2s": 0
+  },
+  "re-export returning holder": {
+   "n": 10,
+   "pending_s": {
+    "median": 0.032,
+    "p95": 0.046,
+    "max": 0.046
+   },
+   "finality_to_inventory_s": {
+    "median": 3.893,
+    "p95": 4.542,
+    "max": 4.542
+   },
+   "request_to_finalized_s": {
+    "median": 1.778,
+    "p95": 1.938,
+    "max": 1.938
+   },
+   "size": {
+    "median": 425.0,
+    "p95": 425,
+    "max": 425
+   },
+   "cu": {
+    "median": 18045.0,
+    "p95": 18045,
+    "max": 18045
+   },
+   "fee": {
+    "median": 5000.0,
+    "p95": 5000,
+    "max": 5000
+   },
+   "rent": {
+    "median": 0.0,
+    "p95": 0,
+    "max": 0
+   },
+   "prompts": 0,
+   "submissions": 1,
+   "over_5s": 0,
+   "pending_over_2s": 0
+  },
+  "return": {
+   "n": 17,
+   "pending_s": {
+    "median": 0.008,
+    "p95": 0.018,
+    "max": 0.018
+   },
+   "finality_to_inventory_s": {
+    "median": 0.772,
+    "p95": 5.613,
+    "max": 5.789
+   },
+   "send_to_finalized_s": {
+    "median": 0.813,
+    "p95": 1.204,
+    "max": 1.24
+   },
+   "size": {
+    "median": 424,
+    "p95": 424,
+    "max": 424
+   },
+   "cu": {
+    "median": 17573,
+    "p95": 17573,
+    "max": 17573
+   },
+   "fee": {
+    "median": 5000,
+    "p95": 5000,
+    "max": 5000
+   },
+   "rent": {
+    "median": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "prompts": 1,
+   "submissions": 1,
+   "over_5s": 3,
+   "pending_over_2s": 0
+  },
+  "wallet gift to a new recipient": {
+   "n": 3,
+   "size": {
+    "median": 274,
+    "p95": 274,
+    "max": 274
+   },
+   "cu": {
+    "median": 5848,
+    "p95": 5848,
+    "max": 5848
+   },
+   "fee": {
+    "median": 5000,
+    "p95": 5000,
+    "max": 5000
+   },
+   "rent": {
+    "median": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "prompts": 1,
+   "submissions": 1,
+   "over_5s": 0,
+   "pending_over_2s": 0
+  }
+ },
+ "idx1000": {
+  "export new recipient": {
+   "n": 10,
+   "pending_s": {
+    "median": 0.28,
+    "p95": 2.641,
+    "max": 2.641
+   },
+   "finality_to_inventory_s": {
+    "median": 1.345,
+    "p95": 5.526,
+    "max": 5.526
+   },
+   "request_to_finalized_s": {
+    "median": 5.992,
+    "p95": 7.554,
+    "max": 7.554
+   },
+   "size": {
+    "median": 619.0,
+    "p95": 619,
+    "max": 619
+   },
+   "cu": {
+    "median": 31161.0,
+    "p95": 34161,
+    "max": 34161
+   },
+   "fee": {
+    "median": 5000.0,
+    "p95": 5000,
+    "max": 5000
+   },
+   "rent": {
+    "median": 2905950.0,
+    "p95": 2905950,
+    "max": 2905950
+   },
+   "prompts": 0,
+   "submissions": 1,
+   "over_5s": 2,
+   "pending_over_2s": 4
+  },
+  "re-export returning holder": {
+   "n": 10,
+   "pending_s": {
+    "median": 0.019,
+    "p95": 0.039,
+    "max": 0.039
+   },
+   "finality_to_inventory_s": {
+    "median": 1.135,
+    "p95": 5.968,
+    "max": 5.968
+   },
+   "request_to_finalized_s": {
+    "median": 5.159,
+    "p95": 6.557,
+    "max": 6.557
+   },
+   "size": {
+    "median": 425.0,
+    "p95": 425,
+    "max": 425
+   },
+   "cu": {
+    "median": 18045.0,
+    "p95": 18045,
+    "max": 18045
+   },
+   "fee": {
+    "median": 5000.0,
+    "p95": 5000,
+    "max": 5000
+   },
+   "rent": {
+    "median": 0.0,
+    "p95": 0,
+    "max": 0
+   },
+   "prompts": 0,
+   "submissions": 1,
+   "over_5s": 2,
+   "pending_over_2s": 0
+  },
+  "return": {
+   "n": 17,
+   "pending_s": {
+    "median": 0.009,
+    "p95": 1.544,
+    "max": 1.619
+   },
+   "finality_to_inventory_s": {
+    "median": 4.569,
+    "p95": 6.228,
+    "max": 7.552
+   },
+   "send_to_finalized_s": {
+    "median": 1.565,
+    "p95": 1.988,
+    "max": 4.273
+   },
+   "size": {
+    "median": 424,
+    "p95": 424,
+    "max": 424
+   },
+   "cu": {
+    "median": 17573,
+    "p95": 17573,
+    "max": 17573
+   },
+   "fee": {
+    "median": 5000,
+    "p95": 5000,
+    "max": 5000
+   },
+   "rent": {
+    "median": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "prompts": 1,
+   "submissions": 1,
+   "over_5s": 4,
+   "pending_over_2s": 0
+  },
+  "wallet gift to a new recipient": {
+   "n": 3,
+   "size": {
+    "median": 274,
+    "p95": 274,
+    "max": 274
+   },
+   "cu": {
+    "median": 5848,
+    "p95": 5848,
+    "max": 5848
+   },
+   "fee": {
+    "median": 5000,
+    "p95": 5000,
+    "max": 5000
+   },
+   "rent": {
+    "median": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "prompts": 1,
+   "submissions": 1,
+   "over_5s": 0,
+   "pending_over_2s": 0
+  }
+ },
+ "idx1000-fixed": {
+  "export new recipient": {
+   "n": 10,
+   "pending_s": {
+    "median": 0.041,
+    "p95": 0.373,
+    "max": 0.373
+   },
+   "finality_to_inventory_s": {
+    "median": 0.564,
+    "p95": 1.009,
+    "max": 1.009
+   },
+   "request_to_finalized_s": {
+    "median": 2.325,
+    "p95": 3.672,
+    "max": 3.672
+   },
+   "size": {
+    "median": 619.0,
+    "p95": 619,
+    "max": 619
+   },
+   "cu": {
+    "median": 31911.0,
+    "p95": 37161,
+    "max": 37161
+   },
+   "fee": {
+    "median": 5000.0,
+    "p95": 5000,
+    "max": 5000
+   },
+   "rent": {
+    "median": 2905950.0,
+    "p95": 2905950,
+    "max": 2905950
+   },
+   "prompts": 0,
+   "submissions": 1,
+   "over_5s": 0,
+   "pending_over_2s": 0
+  },
+  "re-export returning holder": {
+   "n": 10,
+   "pending_s": {
+    "median": 0.026,
+    "p95": 0.049,
+    "max": 0.049
+   },
+   "finality_to_inventory_s": {
+    "median": 0.507,
+    "p95": 1.224,
+    "max": 1.224
+   },
+   "request_to_finalized_s": {
+    "median": 2.468,
+    "p95": 3.469,
+    "max": 3.469
+   },
+   "size": {
+    "median": 425.0,
+    "p95": 425,
+    "max": 425
+   },
+   "cu": {
+    "median": 18045.0,
+    "p95": 18045,
+    "max": 18045
+   },
+   "fee": {
+    "median": 5000.0,
+    "p95": 5000,
+    "max": 5000
+   },
+   "rent": {
+    "median": 0.0,
+    "p95": 0,
+    "max": 0
+   },
+   "prompts": 0,
+   "submissions": 1,
+   "over_5s": 0,
+   "pending_over_2s": 0
+  },
+  "return": {
+   "n": 17,
+   "pending_s": {
+    "median": 0.01,
+    "p95": 0.316,
+    "max": 1.393
+   },
+   "finality_to_inventory_s": {
+    "median": 0.336,
+    "p95": 1.167,
+    "max": 2.129
+   },
+   "send_to_finalized_s": {
+    "median": 1.138,
+    "p95": 1.851,
+    "max": 4.231
+   },
+   "size": {
+    "median": 424,
+    "p95": 424,
+    "max": 424
+   },
+   "cu": {
+    "median": 17573,
+    "p95": 17573,
+    "max": 17573
+   },
+   "fee": {
+    "median": 5000,
+    "p95": 5000,
+    "max": 5000
+   },
+   "rent": {
+    "median": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "prompts": 1,
+   "submissions": 1,
+   "over_5s": 0,
+   "pending_over_2s": 0
+  },
+  "wallet gift to a new recipient": {
+   "n": 3,
+   "size": {
+    "median": 274,
+    "p95": 274,
+    "max": 274
+   },
+   "cu": {
+    "median": 5848,
+    "p95": 5848,
+    "max": 5848
+   },
+   "fee": {
+    "median": 5000,
+    "p95": 5000,
+    "max": 5000
+   },
+   "rent": {
+    "median": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "prompts": 1,
+   "submissions": 1,
+   "over_5s": 0,
+   "pending_over_2s": 0
+  }
+ }
+}
