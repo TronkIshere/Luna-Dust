@@ -40,7 +40,9 @@ export const MESSAGES = {
   custody_disabled: 'Lưu ký chưa bật trên máy chủ này.',
   invalid_recipient: 'Địa chỉ ví nhận không hợp lệ.',
   gift_to_self: 'Không thể tặng cho chính ví của bạn.',
-  retry_wait: 'Chữ ký trước có thể vẫn đang được xử lý. Chờ trạng thái trước khi ký lại.'
+  retry_wait: 'Chữ ký trước có thể vẫn đang được xử lý. Chờ trạng thái trước khi ký lại.',
+  not_cancellable: 'Thao tác này chưa thể huỷ: giao dịch có thể vẫn đang xử lý. Chờ trạng thái cập nhật.',
+  chain_state_unexpected: 'Trên chuỗi đã có thay đổi cho vật phẩm này nên không huỷ được. Hệ thống sẽ đối soát; liên hệ hỗ trợ nếu kéo dài.'
 };
 
 /** Wallet Standard wallets that can sign legacy devnet transactions, and the ones that cannot (for a clear message). */

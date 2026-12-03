@@ -99,14 +99,17 @@ public class AssetCustody {
             var item = expeditions.detachedCompany(account, seq).tradeCompany(account).inventory().gear().get(itemId);
             var spec = item == null ? null : catalogue.weapon(item.template());
             if (spec == null) throw conflict("ineligible_item");
-            var known = db.sql("SELECT state FROM chain_assets WHERE item_id=? FOR UPDATE").param(itemId).query(String.class).optional();
-            if (known.isPresent() && !known.get().equals("in_game")) throw conflict("item_in_transition");
-            String recorded = known.isEmpty() ? null : db.sql("SELECT asset FROM chain_assets WHERE item_id=?").param(itemId).query(String.class).single();
+            var row = db.sql("SELECT state,asset,holder FROM chain_assets WHERE item_id=? FOR UPDATE").param(itemId)
+                    .query((rs, n) -> new String[] {rs.getString(1), rs.getString(2), rs.getString(3)}).optional();
+            if (row.isPresent() && !row.get()[0].equals("in_game")) throw conflict("item_in_transition");
+            // No holder while in game: a cancelled first export (#472), the asset was never minted.
+            var known = row.filter(r -> r[2] != null).map(r -> r[0]);
+            String recorded = known.isEmpty() ? null : row.get()[1];
             var id = UUID.randomUUID();
             locks.lock(account, itemId, id.toString());
             String key = itemKey(itemId);
             String asset = recorded != null ? recorded : chain.canonicalAsset(key);
-            if (known.isEmpty()) {
+            if (row.isEmpty()) {
                 db.sql("INSERT INTO chain_assets (item_id,item_key,asset,locked_by,lock_id,state) VALUES (?,?,?,?,?,'exporting')")
                         .params(itemId, key, asset, account, id.toString()).update();
             } else {
@@ -124,6 +127,42 @@ public class AssetCustody {
             }
             outbox.enqueue("asset:" + id, known.isEmpty() ? BlockchainPort.Kind.ASSET_EXPORT : BlockchainPort.Kind.ASSET_RELEASE, payload);
             log.info("asset operation {} export item {} queued", id, itemId);
+            return status(id);
+        });
+    }
+
+    /**
+     * #472: gives an export back to the game when its transaction failed or expired and the chain shows it never took
+     * effect (first export: no asset; release: still in program custody). Without this a payload the program always
+     * rejects would keep the item locked forever. {@code account} null is the operator path.
+     */
+    public Map<String, Object> cancel(Long account, UUID id) {
+        long owner = db.sql("SELECT account_id FROM asset_operations WHERE id=?").param(id).query(Long.class).optional()
+                .filter(a -> account == null || a.equals(account))
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "unknown_operation", "Unknown operation."));
+        return commands.withLockedAccount("expedition", owner, seq -> {
+            var op = op(id);
+            var intent = db.sql("SELECT kind,status FROM chain_outbox WHERE intent_key=?").param("asset:" + id)
+                    .query((rs, n) -> new String[] {rs.getString(1), rs.getString(2)}).optional().orElse(null);
+            boolean received = db.sql("SELECT count(*) FROM chain_receipts WHERE op_id=?").param(id).query(Long.class).single() > 0;
+            if (!"export".equals(op.kind()) || !"pending".equals(op.status()) || intent == null
+                    || !List.of("failed", "expired").contains(intent[1]) || received) throw conflict("not_cancellable");
+            var a = asset(op.item());
+            boolean first = "asset_export".equals(intent[0]);
+            String onChain = chain.assetOwner(a[1]);
+            if (first ? onChain != null : !chain.custody().equals(onChain)) throw conflict("chain_state_unexpected");
+            if (first) {
+                // The row stays (operations reference it); no holder marks "never minted" for the next export.
+                db.sql("UPDATE chain_assets SET state='in_game', holder=NULL, locked_by=?, lock_id=NULL, updated_at=now() WHERE item_id=?")
+                        .params(op.account(), op.item()).update();
+            } else {
+                db.sql("UPDATE chain_assets SET state='in_game', holder=?, locked_by=?, lock_id=NULL, updated_at=now() WHERE item_id=?")
+                        .params(chain.custody(), op.account(), op.item()).update();
+            }
+            locks.unlock(op.account(), op.item(), id.toString());
+            db.sql("UPDATE asset_operations SET status='abandoned', detail=?, updated_at=now() WHERE id=?")
+                    .params("cancelled after " + intent[1], id).update();
+            log.info("asset operation {} export of {} cancelled after {}", id, op.item(), intent[1]);
             return status(id);
         });
     }
@@ -174,7 +213,10 @@ public class AssetCustody {
             item.put("state", r.get("state"));
             item.put("legacy", r.get("legacy"));
             item.put("held_by_you", wallet.equals(r.get("holder")));
-            if (r.get("op") != null) item.put("operation", r.get("op"));
+            if (r.get("op") != null) {
+                item.put("operation", r.get("op"));
+                item.put("operation_state", status((UUID) r.get("op")).get("state"));
+            }
             // Receipt view: every operation on this item with its wallet and transaction (A/B ownership evidence).
             item.put("history", db.sql("""
                     SELECT id AS operation,kind,status,wallet,signature FROM asset_operations WHERE item_id=? ORDER BY created_at""")
@@ -226,7 +268,8 @@ public class AssetCustody {
         // A retried export whose transaction expired or failed is resent under the same operation identity.
         db.sql("""
                 UPDATE chain_outbox SET status='created',attempt_id=NULL,signed_wire=NULL,last_valid_height=NULL,last_error=NULL,updated_at=now()
-                WHERE intent_key=? AND status IN ('failed','expired')""").param("asset:" + id).update();
+                WHERE intent_key=? AND status IN ('failed','expired')
+                AND EXISTS (SELECT 1 FROM asset_operations WHERE id=? AND status='pending')""").params("asset:" + id, id).update();
         return status(id);
     }
 
@@ -252,6 +295,7 @@ public class AssetCustody {
         String state = switch (op[2]) {
             case "applied" -> "applied";
             case "quarantine" -> "quarantine";
+            case "abandoned" -> "cancelled";
             default -> received ? "finalized_not_applied"
                     : op[6] != null && List.of("failed", "expired").contains(op[6]) ? "incomplete" : "submitted";
         };

@@ -171,4 +171,36 @@ class AssetCustodyTest {
         when(chain.programSignatures("s5")).thenThrow(new IllegalStateException("rpc down"));
         assertDoesNotThrow(custody::index);
     }
+
+    @Test
+    void anExportThatFailedOnChainCanBeCancelledBackIntoTheGame() {
+        long owner = signUp(new org.p2p.solanaj.core.Account().getPublicKeyBase58()), other = signUp(new org.p2p.solanaj.core.Account().getPublicKeyBase58());
+        String sword = expeditions.detachedCompany(owner, 0).tradeCompany(owner).inventory().gear().entrySet().stream()
+                .filter(e -> "knight_sword".equals(e.getValue().template())).findFirst().orElseThrow().getKey();
+        String asset = "asset-" + AssetCustody.itemKey(sword).substring(0, 12);
+        when(chain.assetsEnabled()).thenReturn(true);
+        when(chain.canonicalAsset(AssetCustody.itemKey(sword))).thenReturn(asset);
+        when(chain.custody()).thenReturn("custody");
+        UUID op = (UUID) custody.export(owner, "stuck", sword).get("operation");
+        java.util.function.Function<Runnable, String> code = r -> assertThrows(ApiException.class, r::run).code();
+
+        assertEquals("not_cancellable", code.apply(() -> custody.cancel(owner, op)), "still in flight");
+        // #472: the program rejects the payload every time (a stale name), so the intent ends failed.
+        db.sql("UPDATE chain_outbox SET status='failed' WHERE intent_key=?").param("asset:" + op).update();
+        assertEquals("unknown_operation", code.apply(() -> custody.cancel(other, op)), "another account cannot see it");
+        when(chain.assetOwner(asset)).thenReturn("someone");
+        assertEquals("chain_state_unexpected", code.apply(() -> custody.cancel(owner, op)), "an asset exists: never cancel");
+        assertNotNull(item(owner, sword).lockedBy());
+
+        when(chain.assetOwner(asset)).thenReturn(null);
+        assertEquals("cancelled", custody.cancel(owner, op).get("state"));
+        assertNull(item(owner, sword).lockedBy(), "playable again");
+        assertEquals(1L, db.sql("SELECT count(*) FROM chain_assets WHERE item_id=? AND holder IS NULL AND state='in_game'").param(sword).query(Long.class).single(), "never minted");
+        assertEquals("cancelled", custody.export(owner, "stuck", sword).get("state"), "a retry does not revive it");
+        assertEquals("failed", db.sql("SELECT status FROM chain_outbox WHERE intent_key=?").param("asset:" + op).query(String.class).single());
+        assertEquals("not_cancellable", code.apply(() -> custody.cancel(null, op)));
+        UUID fresh = (UUID) custody.export(owner, "fresh", sword).get("operation");
+        assertEquals("asset_export", db.sql("SELECT kind FROM chain_outbox WHERE intent_key=?").param("asset:" + fresh).query(String.class).single(),
+                "a new export mints, it does not release an asset that never existed");
+    }
 }
