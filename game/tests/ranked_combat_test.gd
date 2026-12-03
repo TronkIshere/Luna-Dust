@@ -102,6 +102,10 @@ func _run() -> void:
 	check(hud.present(view) == OK and not hud.move.disabled and not hud.items.disabled and not hud.retreat.disabled,
 		"Legal v2 movement, items and retreat are shown")
 	check(hud.retreat.tooltip_text.contains("63%"), "Retreat preview uses authoritative chance")
+	check(hud.aim_name.text == RankedArena.short_name("foe_warden")
+		and hud.get_node("%TargetHealth").text == tr("ui.arena.hp") % [22, 25]
+		and hud.get_node("%TargetIntent").text == RankedArena.intent_details(view["intents"][0]),
+		"The dossier shows the inspected opponent's health and intent from the combat view")
 	var commands: Array[Dictionary] = []
 	var previews: Array[Dictionary] = []
 	var choices: Array = []
@@ -118,6 +122,9 @@ func _run() -> void:
 	check(previews == [{"type": "preview", "skill_id": "knight_strike", "target_id": "foe_warden"}],
 		"Only a skill selection requests authoritative preview")
 	check(choices.back() == ["foe_warden", "foe_witch"], "The arena receives exactly the selected skill's legal targets")
+	hud._peek_enemy("foe_witch")
+	check(hud.aim_name.text == RankedArena.short_name("foe_warden"),
+		"Browsing turn order cannot relabel another target's pending skill preview")
 	var previous_text_size: String = GameSettings.value("text_size")
 	var skill_button := hud.skills.get_child(0) as Button
 	var target_button := hud.targets.get_child(1) as Button

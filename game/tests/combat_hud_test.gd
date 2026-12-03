@@ -187,7 +187,7 @@ func _test_ranked_decision_readout(fixture: Dictionary) -> void:
 		actor["stress"] = entry[0]
 		hud.present(view)
 		var frame := portrait.texture as AtlasTexture
-		check(portrait.is_visible_in_tree() and value.text == str(entry[0]) and frame != null and
+		check(portrait.is_visible_in_tree() and value.text == "%d/100" % entry[0] and frame != null and
 			frame.atlas.resource_path.ends_with("/knight.png") and frame.region == Rect2(96 * entry[1], 0, 96, 96),
 			"The real ranked HUD uses the Knight expression and exact stress for %d" % entry[0])
 		if cracks != null:
@@ -196,12 +196,28 @@ func _test_ranked_decision_readout(fixture: Dictionary) -> void:
 				if crack.is_visible_in_tree() and crack.points.size() >= 3:
 					visible_cracks += 1
 			check(visible_cracks == entry[2], "Stress %d shows exactly %d crescent cracks" % [entry[0], entry[2]])
+	actor["weapon"] = "canto1:knight_longsword"
+	actor["statuses"] = [{"status_id":"guard","remaining":2}, {"status_id":"bleed","remaining":2}]
+	hud.present(view)
+	var effects := hud.get_node("%Effects") as HBoxContainer
+	check(effects.get_child_count() == 2 and hud.get_node("%WeaponName").text.contains("longsword"),
+		"Weapon name and current effects use the live actor projection")
+	var displayed_name := hud.active_unit.text
+	hud._mark_turn_actor("foe")
+	check(hud.active_unit.text == displayed_name and effects.get_child_count() == 2,
+		"Enemy turn highlights never relabel another character's weapon and effects")
+	hud._apply_cue({"type":"status_expired","unit_id":actor["id"],"status_id":"guard"})
+	check(effects.get_child_count() == 1 and effects.get_child(0).tooltip_text.contains("Bleed"),
+		"Expiring an effect removes only that icon beside the equipped weapon")
+	actor["statuses"] = []
+	hud.present(view)
+	check(effects.get_child_count() == 0, "A fresh authoritative view clears all expired icons")
 	actor["hp"] = 0
 	actor["last_breath"] = true
 	actor["stress"] = 25
 	hud.present(view)
 	var dying := portrait.texture as AtlasTexture
-	check(dying != null and dying.region.position.x == 288 and value.text == "25",
+	check(dying != null and dying.region.position.x == 288 and value.text == "25/100",
 		"Last Breath takes precedence over stress for the portrait")
 	for index in range(4):
 		var skill: Button = hud.skills.get_child(index)
@@ -244,10 +260,18 @@ func _test_ranked_decision_readout(fixture: Dictionary) -> void:
 		"An approved portrait variant and affliction override the calm fallback for the named fighter")
 	check((hud.skills.get_child(0).get_node("Caption") as Label).text.get_slice("\n", 1) == "23 → 4",
 		"Projected ranks take precedence over local catalog ranks")
-	check(hud.initiative.get_global_rect().position.y < 40.0 and hud.position.y == 242.0,
-		"The initiative ribbon stays at the stage top and the decision bar starts at y=242")
-	check(hud.items.get_global_rect().end.y <= hud.retreat.get_global_rect().position.y and hud.retreat.get_global_rect().end.y <= 360.0,
-		"Item and Retreat fit in the approved action column")
+	check(hud.initiative.get_global_rect().position.y < 40.0 and hud.position.y == 262.0,
+		"The initiative ribbon stays at the stage top and the decision bar starts at y=262")
+	check(not hud.items.get_global_rect().intersects(hud.retreat.get_global_rect())
+		and hud.get_global_rect().encloses(hud.items.get_global_rect())
+		and hud.get_global_rect().encloses(hud.retreat.get_global_rect()) and hud.get_global_rect().end.y <= 360,
+		"Item and Retreat fit in the command panel without overlapping")
+	var enemy: Dictionary = view["combatants"][-1]
+	enemy["display_name"] = "Dust-Drowned Miner"
+	hud.present(view)
+	await process_frame
+	check(not hud.journal_button.get_global_rect().intersects(hud.aim_name.get_global_rect()),
+		"Long target names have a separate row below Journal")
 	actor.erase("affliction")
 	actor.erase("portrait_id")
 	actor.erase("display_name")

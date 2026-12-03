@@ -20,10 +20,18 @@ final class ExpeditionPresentation {
         var combatants = new TreeMap<String, Object>();
         for (var side : RankedBattle.Side.values()) for (var fighter : state.living(side)) {
             var member = company.get(fighter.id());
-            if (member == null) continue;
+            if (side != RankedBattle.Side.PARTY) continue;
             var row = new TreeMap<String, Object>();
-            row.put("portrait_id", member.portrait());
-            row.put("display_name", member.name());
+            var stats = fighter.stats();
+            row.put("stats", Map.of("level", stats.level(), "damage_min", fighter.unit().weaponMin(),
+                    "damage_max", fighter.unit().weaponMax(), "speed", stats.speed(),
+                    "dodge", stats.dodge(), "protection", stats.protection()));
+            if (member != null) {
+                row.put("portrait_id", member.portrait());
+                row.put("display_name", member.name());
+                member.loadout().stream().filter(gear -> gear.kind() == ExpeditionConsequences.GearKind.WEAPON)
+                        .findFirst().ifPresent(gear -> row.put("weapon", gear.templateId()));
+            }
             var mind = minds.get(fighter.id());
             if (mind != null && mind.affliction() != null) row.put("affliction", RankedSessions.token(mind.affliction()));
             combatants.put(fighter.id(), Map.copyOf(row));
@@ -48,6 +56,8 @@ final class ExpeditionPresentation {
                 preview.put("hit_percent", estimate.hitPercent());
                 var chance = battle.publicCritPercent(state, skill, target);
                 if (chance != null) preview.put("crit_percent", chance);
+                var healing = battle.publicHealRange(state, skill, target);
+                if (!healing.isEmpty()) preview.put("heal_range", healing);
                 result.put("preview", Map.copyOf(preview));
             }
         }
@@ -60,8 +70,10 @@ final class ExpeditionPresentation {
         return members;
     }
 
-    static Map<String, Object> exploration(ExpeditionSessions.Snapshot snapshot, boolean moonwatch) {
+    static Map<String, Object> exploration(ExpeditionSessions.Run run, boolean moonwatch) {
+        var snapshot = run.snapshot;
         var equipment = new TreeMap<String, Object>();
+        var dossiers = new TreeMap<String, Object>();
         var living = snapshot.exploration().party().stream().filter(member -> !member.dead())
                 .map(Exploration.Member::id).toList();
         for (var member : snapshot.consequences().party()) {
@@ -78,7 +90,31 @@ final class ExpeditionPresentation {
             }
             equipment.put(member.id(), Map.copyOf(loadout));
         }
-        return Map.of("equipment", equipment, "world_flags", worldFlags(moonwatch));
+        for (var unit : run.party.units()) {
+            if (!living.contains(unit.id())) continue;
+            var equipped = run.tune(unit, unit.id(), snapshot.exploration().light());
+            var stats = equipped.stats();
+            var row = new TreeMap<String, Object>();
+            row.put("stats", Map.of("level", stats.level(), "damage_min", equipped.weaponMin(),
+                    "damage_max", equipped.weaponMax(), "speed", stats.speed(), "dodge", stats.dodge(),
+                    "protection", stats.protection(), "strength", stats.strength(), "dexterity", stats.dexterity(),
+                    "wisdom", stats.wisdom(), "intelligence", stats.intelligence()));
+            var mind = snapshot.minds().get(unit.id());
+            var statuses = new java.util.ArrayList<String>();
+            if (mind != null) {
+                if (mind.affliction() != null) statuses.add(RankedSessions.token(mind.affliction()));
+                if (mind.clarity() != null) statuses.add(RankedSessions.token(mind.clarity()));
+            }
+            equipped.conditions().forEach(condition -> statuses.add(RankedSessions.token(condition.status())));
+            row.put("statuses", statuses.stream().distinct().toList());
+            if (run.embarked != null) {
+                run.embarked.stream().filter(hero -> hero.id().equals(unit.id())).findFirst()
+                        .ifPresent(hero -> row.put("experience", Map.of("current", hero.xp(),
+                                "next", LocalSettlement.Character.toNext(hero.level()))));
+            }
+            dossiers.put(unit.id(), Map.copyOf(row));
+        }
+        return Map.of("equipment", equipment, "dossiers", dossiers, "world_flags", worldFlags(moonwatch));
     }
 
     static List<String> worldFlags(boolean moonwatch) {

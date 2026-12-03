@@ -25,7 +25,7 @@ func start(package_dir: String) -> String:
 	var arguments := PackedStringArray(["-XX:-UsePerfData"])
 	if FileAccess.file_exists(package_dir.path_join("content/cantos/canto_01/manifest.json")):
 		if not OS.get_environment("JDK_JAVA_OPTIONS").contains("lunadust.review.cantoLayout="):
-			arguments.append("-Dlunadust.review.cantoLayout=12")
+			arguments.append("-Dlunadust.review.cantoLayout=13")
 	arguments.append_array(["-jar", jar, package_dir, _ready_file, _token])
 	_pid = OS.create_process(executable, arguments)
 	if _pid < 0:

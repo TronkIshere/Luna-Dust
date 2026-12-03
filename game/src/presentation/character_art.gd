@@ -17,6 +17,7 @@ const MAP_DIRECTIONS := ["E", "SE", "S", "SW", "W", "NW", "N", "NE"]
 const MAP_SCALE := 0.75
 const MAP_BOSS_SCALE := 1.25
 const COMBAT_BOSS_SCALE := 2.0
+const COMBAT_SCALE := 1.3
 const COMBAT_BODY_HEIGHT := 181.0
 const PORTRAIT_FRAME_SIZE := 96
 const RECRUIT_CLASSES := ["knight", "rogue", "barber", "dustreader", "priestess"]

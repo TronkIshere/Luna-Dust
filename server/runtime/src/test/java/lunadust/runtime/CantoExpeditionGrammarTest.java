@@ -17,7 +17,7 @@ import lunadust.rules.DungeonGenerator.Direction;
 public final class CantoExpeditionGrammarTest {
     public static void main(String[] args) throws Exception {
         Path root = Path.of(args[0]);
-        var legacy = CantoExpeditions.load(root);
+        var legacy = CantoExpeditions.load(root, 1);
         var grammar = CantoExpeditionGrammar.load(root.resolve("content/cantos/canto_01/expedition_grammar.json"));
         var review = new CantoExpeditions(legacy.ranked(), grammar);
         for (String boss : CantoExpeditions.ROUTES.subList(1, 5)) {

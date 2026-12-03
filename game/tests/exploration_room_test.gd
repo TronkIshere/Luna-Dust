@@ -262,24 +262,47 @@ func check_ossuary(room: ExplorationRoom) -> void:
 	check(not hud.get_node("Expedition/Heading").visible and not hud.get_node("Expedition/PackAndInspect").visible
 		and not hud.get_node("%Minimap").visible, "Travel HUD hides party, equipment, pack and automatic map")
 	check(hud.handle_walk_input(press(KEY_TAB)) and hud.details_open()
-		and hud.get_node("Expedition/Heading").visible and not hud.get_node("%Minimap").visible,
+		and hud._notebook.visible and hud._notebook.tab == 0 and not hud.get_node("%Minimap").visible,
 		"Tab opens the company page without revealing an automatic map")
-	var tabs := hud.get_node("%DetailTabs") as TabBar
-	tabs.current_tab = 1
-	check(hud.get_node("Expedition/PackAndInspect").visible and not hud.get_node("Expedition/Heading").visible,
+	hud.handle_walk_input(press(KEY_E))
+	check(hud._notebook_pages.visible and hud._notebook.tab == 1 and not hud.get_node("Expedition/PackAndInspect").visible,
 		"Pack details do not overlap the company page")
-	tabs.current_tab = 2
-	check(hud.get_node("%Supplies").visible and hud.get_node("Expedition/Footer/Rows/Controls").visible
-		and not hud.get_node("Expedition/PackAndInspect").visible, "Supplies and controls open on their own page")
+	var stocked := view.duplicate(true)
+	stocked["expedition"]["pack"] = [{"id": "ration", "kind": "supply"}, {"id": "bandage", "kind": "supply"},
+		{"id": "lantern_oil", "kind": "supply"}]
+	stocked["expedition"]["actions"] = ["interact", "use_oil", "discard", "desperate_retreat"]
+	check(hud.present(stocked) == OK, "Notebook accepts the live stock projection")
+	var pages := hud._notebook_pages
+	pages._set_filter("medicine")
+	pages._select_cell(0)
+	check(hud._selected_slot == 1 and pages._model["item"]["can_use"] == false,
+		"Filtering preserves slot identity and Bandage stays a combat item")
+	hud.handle_walk_input(press(KEY_X))
+	check(requested == [{"type": "discard", "slot": 1}], "Discard emits the original slot even when filtered")
+	hud.handle_walk_input(press(KEY_E))
+	check(pages.visible and hud._notebook.tab == 2 and not hud.get_node("%Supplies").visible and not pages._paper.visible,
+		"Expedition displays its own dashboard with the paper initially folded")
+	hud.handle_walk_input(press(KEY_O))
+	check(requested.back() == {"type": "use_oil"}, "Refuel emits the existing expedition command")
+	hud.handle_walk_input(press(KEY_R))
+	pages.cancel_retreat()
+	check(requested.size() == 2, "Releasing Retreat early sends no command")
+	hud.handle_walk_input(press(KEY_R))
+	pages._hold_at -= pages.RETREAT_MS
+	pages._process(0.0)
+	check(requested.back() == {"type": "desperate_retreat"}, "Holding Retreat emits exactly one command after one second")
+	requested.clear()
+	hud.present(view)
 	Localization.set_language("vi", false)
 	check(hud.get_node("%Member").get_item_text(0) == "Knight"
 		and RankedArena.short_name("12:barber_surgeon_3") == "Barber-Surgeon"
 		and Localization.display("canto1:priestess") == "Priestess", "Classes stay in English without instance numbers")
-	check(hud.handle_walk_input(press(KEY_M)) and hud.get_node("Expedition/Chart").visible
+	check(hud.handle_walk_input(press(KEY_M)) and pages._paper.visible
 		and hud._chart_rooms.is_empty(), "M unfolds a blank paper map")
 	check(hud.handle_walk_input(press(KEY_G)) and hud._chart_rooms.has("a1") and not hud._chart_rooms.has("a2"),
 		"G records only the occupied room")
-	check(hud.handle_walk_input(press(KEY_M)) and not hud.has_overlay(), "M folds the map")
+	check(hud.handle_walk_input(press(KEY_M)) and not pages._paper.visible, "M folds the map")
+	hud.handle_walk_input(press(KEY_TAB))
 	var second: Dictionary = view.duplicate(true)
 	second["room_id"] = "a2"
 	second["expedition"]["room_template"] = "canto1:ossuary.a2"
@@ -322,6 +345,12 @@ func check_ossuary(room: ExplorationRoom) -> void:
 	check(hud.present(view) == OK and not hud.handle_walk_input(press(KEY_M))
 		and not hud.get_node("Expedition/Chart").visible and not hud.get_node("%OpenChart").visible,
 		"Hell has neither a map shortcut nor a paper map in the pack")
+	hud.handle_walk_input(press(KEY_TAB))
+	hud.handle_walk_input(press(KEY_E))
+	check(not pages._buttons["paper"].visible, "Hell hides the notebook's Paper map action")
+	hud.handle_walk_input(press(KEY_E))
+	check(not pages._buttons["map"].visible and not pages._paper.visible
+		and not hud.handle_walk_input(press(KEY_M)), "Hell hides the Expedition chart and does not open it by shortcut")
 	var cue := {"input": "test", "started": true, "beats": 0, "mechanism": "echo"}
 	check(ExplorationRoom.station_target(cue) == "relays", "Echo starts at the redirector")
 	cue["beats"] = 1

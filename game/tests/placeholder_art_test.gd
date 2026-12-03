@@ -164,7 +164,7 @@ func _pack_grid() -> void:
 				print("PASS %s pack_grid icon=%s" % [page[i], icon.resource_path.get_file()])
 		if start == 0 and not page.is_empty():
 			var initial := view.duplicate(true)
-			var party := hud.get_node("%PartyStatus") as HBoxContainer
+			var party := hud.get_node("%PartyStatus") as Container
 			var card := party.get_child(0) as VBoxContainer
 			var portrait := (card.get_child(0) as TextureRect).texture as AtlasTexture
 			check(portrait != null and portrait.atlas.resource_path.ends_with("/knight.png")

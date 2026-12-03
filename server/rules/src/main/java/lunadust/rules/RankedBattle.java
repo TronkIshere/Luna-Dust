@@ -252,6 +252,7 @@ public final class RankedBattle {
     /** Prologue rules (D-38, Lore XVIII §6 and §10): no party member dies; scripted falls by unit ID and round. */
     private final boolean prologue;
     private final boolean duel;
+    private final boolean roomInteractions;
     private final Map<String, Integer> scriptedFalls;
     private final EnemyCombat enemies;
 
@@ -316,10 +317,16 @@ public final class RankedBattle {
                 + "\n" + plannerRevision + characterRevision + enemyRevision);
         this.prologue = false;
         this.duel = false;
+        this.roomInteractions = true;
         this.scriptedFalls = Map.of();
     }
 
     private RankedBattle(RankedBattle base, Map<String, Integer> falls, boolean duel) {
+        this(base, falls, duel, base.roomInteractions);
+    }
+
+    private RankedBattle(RankedBattle base, Map<String, Integer> falls, boolean duel, boolean roomInteractions) {
+        this.roomInteractions = roomInteractions;
         var ordered = new TreeMap<String, Integer>();
         falls.forEach((id, round) -> {
             identifier(id);
@@ -332,10 +339,11 @@ public final class RankedBattle {
         planner = base.planner;
         characters = base.characters;
         enemies = base.enemies;
-        prologue = !duel;
+        prologue = roomInteractions ? !duel : base.prologue;
         this.duel = duel;
         scriptedFalls = Collections.unmodifiableMap(ordered);
-        rulesHash = digest(base.rulesHash + (duel ? "\nhunt_duel_v1" : "\nprologue " + ordered));
+        rulesHash = digest(base.rulesHash + (!roomInteractions ? "\ncombat_only_rooms"
+                : duel ? "\nhunt_duel_v1" : "\nprologue " + ordered));
     }
 
     /**
@@ -453,6 +461,29 @@ public final class RankedBattle {
         return critChance(state, actor, target, skill);
     }
 
+    /** Non-critical healing after a successful roll, including the current target's modifiers. */
+    public List<Integer> publicHealRange(State state, String skillId, String targetId) {
+        if (preview(state, skillId, targetId) == null) return List.of();
+        Skill skill = skills.get(skillId);
+        if (skill.kind() != Kind.HEAL) return List.of();
+        Fighter actor = state.fighter(state.actorId());
+        Fighter target = defended(state, actor, skill, state.fighter(targetId));
+        return List.of(healAmount(state, actor, target, skill, skill.rollMin(), false),
+                healAmount(state, actor, target, skill, skill.rollMax(), false));
+    }
+
+    private int healAmount(State state, Fighter actor, Fighter target, Skill skill, int rolled, boolean critical) {
+        int percent = characters.rules(skill.id()).healPercent();
+        if (percent > 0) return Math.max(1, target.maxHp() * percent / 100);
+        int perHero = enemies.rules(skill.id()).healPerBlighted();
+        long blighted = perHero == 0 ? 0 : state.living(Side.PARTY).stream()
+                .filter(hero -> hero.condition(Status.BLIGHT) != null).count();
+        if (modernBoss(actor) && perHero > 0) return perHero * (int) Math.min(3, blighted);
+        long healing = CombatMath.healing(rolled, actor.stats().wisdom()) + perHero * blighted;
+        if (target.lastBreath() && characters.perks(actor.id()).fieldSurgery()) healing = healing * 3 / 2;
+        return Math.toIntExact(CombatMath.critical(healing, critical));
+    }
+
     private int critChance(State state, Fighter actor, Fighter target, Skill skill) {
         int chance = rawCrit(state, actor, skill);
         if (characters.perks(actor.id()).opportunist() && actor.side() != target.side()
@@ -526,7 +557,12 @@ public final class RankedBattle {
         };
     }
 
+    public RankedBattle withoutRoomInteractions() {
+        return new RankedBattle(this, scriptedFalls, duel, false);
+    }
+
     private String bossInteraction(State state, Fighter actor, Fighter boss) {
+        if (!roomInteractions) return "";
         if (actor.side() != Side.PARTY || !modernBoss(boss)) return "";
         var kind = CantoBoss.kind(boss.id());
         var turn = new CantoBoss.Turn(state.bosses().get(boss.id()));
@@ -1652,18 +1688,10 @@ public final class RankedBattle {
         private int damageOrHealing(Fighter actor, Fighter target, Skill skill, boolean critical) {
             if (skill.kind() == Kind.EFFECT) return 0;
             if (skill.kind() == Kind.HEAL) {
-                int percent = characters.rules(skill.id()).healPercent();
-                if (percent > 0) return Math.max(1, target.maxHp() * percent / 100);
-                if (modernBoss(actor) && enemies.rules(skill.id()).healPerBlighted() > 0) {
-                    int perHero = enemies.rules(skill.id()).healPerBlighted();
-                    return perHero * (int) Math.min(3, snapshot().living(Side.PARTY).stream()
-                            .filter(hero -> hero.condition(Status.BLIGHT) != null).count());
-                }
-                long healing = CombatMath.healing(roll(skill.rollMin(), skill.rollMax()), actor.stats().wisdom())
-                        + (long) enemies.rules(skill.id()).healPerBlighted() * snapshot().living(Side.PARTY).stream()
-                        .filter(hero -> hero.condition(Status.BLIGHT) != null).count();
-                if (target.lastBreath() && characters.perks(actor.id()).fieldSurgery()) healing = healing * 3 / 2;
-                return Math.toIntExact(CombatMath.critical(healing, critical));
+                boolean fixed = characters.rules(skill.id()).healPercent() > 0
+                        || modernBoss(actor) && enemies.rules(skill.id()).healPerBlighted() > 0;
+                int rolled = fixed ? 0 : roll(skill.rollMin(), skill.rollMax());
+                return healAmount(snapshot(), actor, target, skill, rolled, critical);
             }
             long base = switch (skill.kind()) {
                 case STRENGTH -> CombatMath.physical(roll(actor.unit().weaponMin(), actor.unit().weaponMax()),

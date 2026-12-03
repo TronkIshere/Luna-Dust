@@ -481,8 +481,10 @@ final class ExpeditionSessions {
         boolean moonwatch = route != null && route.version() >= DungeonRotation.VERSION && route.boss().equals(MoonwatchDungeon.BOSS);
         boolean riptide = route != null && route.version() >= RiptideDungeon.VERSION && route.boss().equals(RiptideDungeon.BOSS);
         boolean tidewardenGrotto = route != null && route.version() >= TidewardenDungeon.VERSION && route.boss().equals(TidewardenDungeon.BOSS);
+        boolean directRoute = route != null && route.version() >= CantoExpeditions.EXPLORE_AND_FIGHT;
         var exploration = new Exploration(layout, route == null ? content.features(layout, layoutSeed) : route.features(),
-                tidewardenGrotto ? TidewardenDungeon.CAMPS : riptide ? RiptideDungeon.CAMPS : moonwatch ? MoonwatchDungeon.CAMPS : ossuary ? OssuaryDungeon.CAMPS : Set.of());
+                tidewardenGrotto ? TidewardenDungeon.CAMPS : riptide ? RiptideDungeon.CAMPS : moonwatch ? MoonwatchDungeon.CAMPS : ossuary ? OssuaryDungeon.CAMPS : Set.of(),
+                directRoute);
         var party = embarked == null ? rules.prepare(roles, seed) : rules.prepare(roles,
                 embarked.stream().map(LocalSettlement.Character::id).toList(),
                 embarked.stream().map(LocalSettlement.Character::seed).toList(),
@@ -497,7 +499,7 @@ final class ExpeditionSessions {
         members.forEach(member -> minds.put(member.id(), carried.getOrDefault(member.id(), StressMind.initial(0))));
         var consequences = ExpeditionConsequences.embark(session, party.roster());
         return new Run(exploration, layout, pinned, party, embarked, tier, rules, route, variant, new Snapshot(started, null, Map.copyOf(minds), 0,
-                consequences, null, tidewardenGrotto ? TidewardenDungeon.START : riptide ? RiptideDungeon.START : moonwatch ? MoonwatchDungeon.START : ossuary ? OssuaryDungeon.Progress.EMPTY : null));
+                consequences, null, directRoute ? null : tidewardenGrotto ? TidewardenDungeon.START : riptide ? RiptideDungeon.START : moonwatch ? MoonwatchDungeon.START : ossuary ? OssuaryDungeon.Progress.EMPTY : null));
     }
 
     private record SupplySelection(TradeInventory inventory, List<Exploration.PackItem> items) {}
@@ -753,8 +755,10 @@ final class ExpeditionSessions {
                 ? content.formation(encounter, run.tier, new CommandRandom(next.seed() ^ 0x4F0E5EED, next.sequence()))
                 : run.route.formations().get(encounter);
         boolean authoredBoss = run.route != null && run.route.boss().equals(encounter);
-        return authoredBoss ? run.rules.prepareBattle(drawn, features)
+        var setup = authoredBoss ? run.rules.prepareBattle(drawn, features)
                 : run.rules.prepareBattle(drawn, features, run.tier.enemyLevel(), run.tier.damageBonus(), run.tier.hpBonus());
+        return authoredBoss && run.route.version() >= CantoExpeditions.EXPLORE_AND_FIGHT
+                ? new RankedSessions.BattleSetup(setup.battle().withoutRoomInteractions(), setup.enemies()) : setup;
     }
 
     private Transition acceptBattle(Run run, Exploration.State state, RankedBattle engine, RankedBattle.Accepted accepted,
@@ -1000,7 +1004,7 @@ final class ExpeditionSessions {
         var snapshot = run.snapshot;
         var fight = snapshot.fight();
         var moonwatch = defeatedMoonwatch();
-        var data = fight == null ? ExpeditionPresentation.exploration(snapshot, moonwatch)
+        var data = fight == null ? ExpeditionPresentation.exploration(run, moonwatch)
                 : ExpeditionPresentation.combat(run.rules, fight.engine(), fight.state(), ExpeditionPresentation.company(snapshot),
                         snapshot.minds(), true, projection(run, snapshot).frame() == StressMind.Frame.NORMAL, skill, target);
         return Map.of("version", 1, "expedition", session, "revision", revision, "metadata", data);
@@ -1104,7 +1108,9 @@ final class ExpeditionSessions {
         if (run.procedural() && ProceduralDungeon.generated(room)) {
             expedition.put("room_plan", run.roomPlan(room, exits.keySet()));
         }
-        if (run.route != null && (run.route.version() == 4 || run.variant != null && progress == null)
+        if (!expedition.containsKey("room_plan") && run.route != null
+                && (run.route.version() == 4 || run.variant != null && progress == null
+                && (run.route.version() < CantoExpeditions.EXPLORE_AND_FIGHT || !run.tier.id().equals("easy")))
                 && room.template().startsWith("canto1:")) {
             expedition.put("room_seed", CantoDungeon.roomSeed(run.variant == null ? state.seed() : run.variant, room.id()));
         }
@@ -1322,10 +1328,18 @@ final class ExpeditionSessions {
         }
         private long geometryEpoch;
 
-        boolean procedural() { return route != null && route.version() == ProceduralDungeon.VERSION && variant != null; }
+        boolean procedural() {
+            return route != null && variant != null && (route.version() == ProceduralDungeon.VERSION
+                    || route.version() >= CantoExpeditions.EXPLORE_AND_FIGHT && ProceduralDungeon.supports(route.boss())
+                    && !tier.id().equals("easy"));
+        }
 
         Map<String, Object> roomPlan(DungeonGenerator.Room room, Set<String> exits) {
-            return ProceduralDungeon.plan(room, variant, geometryEpoch, exits);
+            var plan = ProceduralDungeon.plan(room, variant, geometryEpoch, exits);
+            if (route.version() < CantoExpeditions.EXPLORE_AND_FIGHT) return plan;
+            var travel = new TreeMap<>(plan);
+            for (var key : List.of("stations", "relays", "resonators", "current")) travel.put(key, List.of());
+            return Map.copyOf(travel);
         }
 
         boolean shifting() { return (variant != null || variableOssuary()) && tier.id().equals("hell"); }

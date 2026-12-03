@@ -144,6 +144,10 @@ func set_ruins_stage(id: String) -> void:
 	queue_redraw()
 
 
+func combat_stage() -> String:
+	return _ruins_stage
+
+
 func ambient_color() -> Color:
 	return _ambient.color if _ambient != null else Color.WHITE
 
@@ -463,10 +467,13 @@ func _update_entry(entry: Dictionary) -> void:
 	if not _ruins_stage.is_empty():
 		entry["root"].position.y += RUINS_ROW_OFFSET
 	var sprite: AnimatedSprite2D = entry["sprite"]
+	if sprite.has_meta(&"boss_type"):
+		# Preserve the front-line gap as the full boss silhouette grows.
+		entry["root"].position.x += 18.0
 	var slot_scale := (0.68 if int(fighter["rank_size"]) == 1 else 1.02) * _duel_scale
 	var stage_scale := RUINS_COMBAT_SCALE if not _ruins_stage.is_empty() else 1.0
 	if CharacterArt.is_combat_art(sprite):
-		CharacterArt.place_combat(sprite, 90.0 * slot_scale * stage_scale, 34.0)
+		CharacterArt.place_combat(sprite, 90.0 * slot_scale * stage_scale * CharacterArt.COMBAT_SCALE, 34.0)
 		sprite.set_meta(&"arena_silhouette", true)
 	elif fighter["side"] == "enemy" and sprite.sprite_frames != ENEMY_FRAMES:
 		var reference := CharacterArt.KNIGHT_COMBAT.get_frame_texture(&"idle", 0)
@@ -478,10 +485,10 @@ func _update_entry(entry: Dictionary) -> void:
 		if fighter.has("boss_phase"):
 			var silhouette := CharacterArt.silhouette_extent(texture)
 			extent = silhouette * CantoBossArt.limit_boss_scale(sprite, extent / silhouette, CantoBossArt.ARENA_BOSS_BOUNDS)
-		CharacterArt.place_sprite(sprite, texture, extent, 34.0)
+		CharacterArt.place_sprite(sprite, texture, extent * CharacterArt.COMBAT_SCALE, 34.0)
 		sprite.set_meta(&"arena_silhouette", true)
 	else:
-		sprite.scale = Vector2.ONE * slot_scale
+		sprite.scale = Vector2.ONE * slot_scale * CharacterArt.COMBAT_SCALE
 	_place_ground_shadow(entry["shadow"], sprite, entry["root"].position.x)
 	entry["status_fx"].place(sprite, fighter["side"])
 	if fighter.has("boss_phase"):
@@ -505,6 +512,7 @@ func _update_entry(entry: Dictionary) -> void:
 	var target: Button = entry["target"]
 	var rest := sprite.sprite_frames.get_frame_texture(sprite.get_meta(&"phase_idle", &"idle"), 0)
 	var top := (CharacterArt.silhouette(rest).position.y + sprite.offset.y - rest.get_height() * 0.5) * sprite.scale.y
+	readout.set_silhouette(Rect2(0, top - readout.position.y, width, readout.position.y - top))
 	target.position = Vector2(-width * 0.5, top)
 	target.size = Vector2(width, readout.position.y - top)
 
