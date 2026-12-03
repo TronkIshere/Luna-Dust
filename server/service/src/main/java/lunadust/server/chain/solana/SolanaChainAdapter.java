@@ -60,14 +60,34 @@ public class SolanaChainAdapter implements BlockchainPort, lunadust.server.chain
     private final int decimals;
     private final Map<String, Long> expiries = new ConcurrentHashMap<>();  // signature -> last valid block height
 
+    /** Devnet cluster identity (`getGenesisHash`). */
+    public static final String DEVNET_GENESIS = "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG";
+    private final String assetsProgram;
+
+    public SolanaChainAdapter(String url, boolean devnetApproved, String keypair, String mint, String tokenProgram, int decimals) throws IOException {
+        this(url, "", DEVNET.equals(url.replaceAll("/+$", "")) ? DEVNET_GENESIS : "", "", devnetApproved, keypair, mint, tokenProgram, decimals);
+    }
+
+    /**
+     * P14 OPS-01: {@code fallback-rpc} is a comma-separated list tried only when the primary is unreachable. Every
+     * non-local endpoint needs devnet approval and {@code expected-genesis} equal to the devnet genesis; each endpoint
+     * proves that identity before use. {@code assets-program} is checked by {@link #network()} when set.
+     */
+    @org.springframework.beans.factory.annotation.Autowired
     public SolanaChainAdapter(@Value("${luna.chain.solana.rpc}") String url,
+                              @Value("${luna.chain.solana.fallback-rpc:}") String fallback,
+                              @Value("${luna.chain.solana.expected-genesis:}") String genesis,
+                              @Value("${luna.chain.solana.assets-program:}") String assetsProgram,
                               @Value("${luna.chain.solana.devnet-approved:false}") boolean devnetApproved,
                               @Value("${luna.chain.solana.authority-keypair}") String keypair,
                               @Value("${luna.chain.solana.mint}") String mint,
                               @Value("${luna.chain.solana.token-program:TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb}") String tokenProgram,
                               @Value("${luna.chain.solana.decimals:0}") int decimals) throws IOException {
-        requireAllowed(url, devnetApproved);
-        this.rpc = new SolanaRpc(url);
+        var urls = new java.util.ArrayList<String>(List.of(url));
+        for (String extra : fallback.split(",")) if (!extra.isBlank()) urls.add(extra.trim());
+        for (String u : urls) requireAllowed(u, devnetApproved, genesis);
+        this.rpc = new SolanaRpc(urls, genesis);
+        this.assetsProgram = assetsProgram;
         this.authority = Account.fromJson(Files.readString(Path.of(keypair)));
         this.mint = new PublicKey(mint);
         this.tokenProgram = new PublicKey(tokenProgram);
@@ -76,12 +96,24 @@ public class SolanaChainAdapter implements BlockchainPort, lunadust.server.chain
 
     /** Local validators always; devnet only with the approval flag (ADR-10); anything else, including mainnet, never. */
     static void requireAllowed(String url, boolean devnetApproved) {
-        String host = URI.create(url).getHost();
+        requireAllowed(url, devnetApproved, DEVNET.equals(url.replaceAll("/+$", "")) ? DEVNET_GENESIS : "");
+    }
+
+    /**
+     * As above; another HTTPS devnet provider (an RPC fallback) is allowed only with approval and the devnet genesis
+     * configured, because each endpoint must then prove it serves devnet before any call. A non-local endpoint without
+     * an expected genesis is refused: a missing network identity fails startup.
+     */
+    static void requireAllowed(String url, boolean devnetApproved, String genesis) {
+        URI uri = URI.create(url);
+        String host = uri.getHost();
         boolean local = "127.0.0.1".equals(host) || "localhost".equals(host);
         if (local) {
             return;
         }
-        if (DEVNET.equals(url.replaceAll("/+$", "")) && devnetApproved) {
+        boolean devnetIdentity = DEVNET_GENESIS.equals(genesis);
+        boolean provider = "https".equals(uri.getScheme()) && host != null && host.contains("devnet");
+        if (devnetApproved && devnetIdentity && (DEVNET.equals(url.replaceAll("/+$", "")) || provider)) {
             return;
         }
         throw new IllegalStateException("Solana endpoint not allowed: " + url
@@ -569,5 +601,39 @@ public class SolanaChainAdapter implements BlockchainPort, lunadust.server.chain
         return new TransactionInstruction(CORE, List.of(new AccountMeta(asset, false, true), new AccountMeta(collection, false, true),
                 new AccountMeta(authority.getPublicKey(), true, true), new AccountMeta(authority.getPublicKey(), true, false),
                 new AccountMeta(SYSTEM, false, false), new AccountMeta(CORE, false, false)), data.toByteArray());
+    }
+
+    /** Chain readiness for health (OPS-01): {@code healthy}, {@code degraded} (no endpoint reachable) or {@code mismatch}. */
+    public Map<String, Object> network() {
+        var endpoints = rpc.probe();
+        String expected = rpc.expectedGenesis();
+        boolean mismatch = expected != null && endpoints.values().stream().anyMatch(h -> h != null && !expected.equals(h));
+        boolean reachable = endpoints.values().stream().anyMatch(java.util.Objects::nonNull);
+        var details = new java.util.LinkedHashMap<String, Object>();
+        details.put("endpoints", endpoints.keySet());
+        details.put("reachable", endpoints.values().stream().filter(java.util.Objects::nonNull).count());
+        details.put("mint", mint.toBase58());
+        if (!assetsProgram.isBlank()) details.put("assets_program", assetsProgram);
+        if (!mismatch && reachable) {
+            try {
+                if (!assetsProgram.isBlank() && !Boolean.TRUE.equals(accountField(assetsProgram, "executable"))) {
+                    details.put("problem", "assets program not deployed");
+                    mismatch = true;
+                }
+                if (!tokenProgram.toBase58().equals(accountField(mint.toBase58(), "owner"))) {
+                    details.put("problem", "mint not found under the token program");
+                    mismatch = true;
+                }
+            } catch (RuntimeException unavailable) {
+                reachable = false;
+            }
+        }
+        details.put("state", mismatch ? "mismatch" : reachable ? "healthy" : "degraded");
+        return details;
+    }
+
+    private Object accountField(String address, String field) {
+        var response = (Map<?, ?>) rpc.call("getAccountInfo", List.of(address, Map.of("encoding", "base64", "commitment", "confirmed")));
+        return response.get("value") instanceof Map<?, ?> value ? value.get(field) : null;
     }
 }

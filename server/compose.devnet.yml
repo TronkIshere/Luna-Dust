@@ -1,0 +1,58 @@
+# P14 OPS-01 controlled devnet pilot: the packaged service, its outbox worker and PostgreSQL with a persistent volume.
+# Devnet only. Build the jar (`./mvnw -pl service -am package -DskipTests`), keep keypairs outside the repository in
+# LUNA_KEYS_DIR (mounted read-only), then: `docker compose -f compose.devnet.yml up -d --build`.
+# Readiness: http://127.0.0.1:${LUNA_DEVNET_PORT:-18090}/actuator/health/readiness. Runbook: docs/OPERATIONS_RUNBOOK.md.
+name: luna-dust-devnet
+
+services:
+  postgres:
+    image: postgres:18.7
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: luna
+      POSTGRES_PASSWORD: ${LUNA_DB_PASSWORD:?set LUNA_DB_PASSWORD}
+      POSTGRES_DB: luna
+    volumes:
+      - devnet-db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U luna -d luna"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  service:
+    build:
+      context: ..
+      dockerfile: server/service/Dockerfile
+    image: luna-dust-service:devnet
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ${LUNA_KEYS_DIR:?set LUNA_KEYS_DIR to the folder holding the service keypair}:/keys:ro
+    environment:
+      LUNA_DB_URL: jdbc:postgresql://postgres:5432/luna
+      LUNA_DB_USER: luna
+      LUNA_DB_PASSWORD: ${LUNA_DB_PASSWORD:?set LUNA_DB_PASSWORD}
+      LUNA_JWT_SECRET: ${LUNA_JWT_SECRET:?set LUNA_JWT_SECRET}
+      REDGATE_DISABLE_TELEMETRY: "true"
+      LUNA_CHAIN_ENABLED: "true"
+      LUNA_CHAIN_ADAPTER: solana
+      LUNA_CHAIN_SOLANA_RPC: ${LUNA_SOLANA_RPC:-https://api.devnet.solana.com}
+      LUNA_CHAIN_SOLANA_FALLBACK_RPC: ${LUNA_SOLANA_FALLBACK_RPC:-}
+      LUNA_CHAIN_SOLANA_EXPECTED_GENESIS: EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG
+      LUNA_CHAIN_SOLANA_DEVNET_APPROVED: "true"
+      LUNA_CHAIN_SOLANA_AUTHORITY_KEYPAIR: /keys/${LUNA_SERVICE_KEYPAIR:-devnet-authority.json}
+      LUNA_CHAIN_SOLANA_MINT: ${LUNA_SOLANA_MINT:-F17MYzzeHW1wZ8obidydUbR7PS6SVcK1kVdin85YN1J2}
+      LUNA_CHAIN_SOLANA_TOKEN_PROGRAM: TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb
+      LUNA_CHAIN_SOLANA_DECIMALS: "6"
+      LUNA_CHAIN_SOLANA_ASSETS_PROGRAM: ${LUNA_ASSETS_PROGRAM:-GkYNXmZ2NcS1t4bTtXoHbXsYWFRBjxWQF7KiWRWTqA56}
+      MANAGEMENT_ENDPOINT_HEALTH_GROUP_READINESS_INCLUDE: readinessState,db,chain
+      MANAGEMENT_ENDPOINT_HEALTH_SHOW_DETAILS: always
+      MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: health,prometheus
+    ports:
+      - "127.0.0.1:${LUNA_DEVNET_PORT:-18090}:8080"
+
+volumes:
+  devnet-db:

@@ -25,6 +25,10 @@ management:
     health:
       probes:
         enabled: true
+      status:
+        order: down,out-of-service,degraded,unknown,up  # chain DEGRADED: still ready, wallet-free play continues
+        http-mapping:
+          degraded: 200
 logging:
   structured:
     format:

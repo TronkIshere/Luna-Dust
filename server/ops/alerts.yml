@@ -24,3 +24,17 @@ groups:
           severity: critical
         annotations:
           summary: The release service metrics endpoint is unreachable.
+      - alert: LunaChainOutboxStale
+        expr: luna_chain_outbox_oldest_seconds > 600
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: A chain intent has been unfinished for over 10 minutes (devnet degraded or a stuck operation).
+      - alert: LunaChainReconciliationDrift
+        expr: luna_chain_reconciliation_mismatches > 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: The latest chain reconciliation found mismatches; custody writes are frozen until resolved.
