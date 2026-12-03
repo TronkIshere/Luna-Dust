@@ -39,121 +39,183 @@ Free mainline Cantos keep friends on the same story. Between chapters, the long-
 
 ## Solana Integration
 
-Luna Dust uses Solana for three things:
-- weapon ownership that players can carry outside the game;
-- a devnet marketplace for those weapons;
-- moving Luna Dust (LD) between the game and player wallets.
+Luna Dust uses Solana as the **ownership and settlement layer for things that leave the game**. A sword taken out of the game becomes a Solana asset in the player's own wallet. The player can give it away, sell it or bring it back, and anyone can verify each step on chain without trusting the studio. Combat, exploration, progression and the LD economy stay on the Java game server. That keeps play fast, deterministic and fully playable without a wallet: the game reads the chain to verify it, and never waits on it to play.
 
-The Java game server stays authoritative for combat, inventory, crafting and the LD ledger. Every chain feature is off by default (`luna.chain.enabled=false`) and runs only on **Solana devnet**. The server code has no mainnet path.
+Everything runs on **Solana devnet** with test assets that have no value. The server refuses mainnet at startup. Every chain feature is off by default (`luna.chain.enabled=false`), and devnet needs an explicit approval flag (`luna.chain.solana.devnet-approved=true`).
 
-**Status:**
-- **Devnet:** the weapon bridge, the marketplace, tLD conversion and the LD deposit and withdrawal bridge are implemented and covered by automated tests, and each has run on devnet. Receipts are in [P9_WEAPON_MARKET.md](docs/planning/phases/evidence/P9_WEAPON_MARKET.md) and [P12_3C_MARKET_LD_PILOT.md](docs/planning/phases/evidence/P12_3C_MARKET_LD_PILOT.md).
-- **Phase 13:** implemented and tested against a local server. It created no new devnet transactions.
+### What runs on Solana today
 
-### Network and asset architecture
+| Capability | On chain | In the game | State |
+|---|---|---|---|
+| Export a weapon to a wallet | `export_item` creates one canonical [Metaplex Core](https://developers.metaplex.com/core) asset per game item. Later exports release that same asset (`release_item`) | The item is locked in the game while it is outside, and the server pays the fee | Live on the devnet pilot |
+| Bring it back into the game | `return_item`: the holder signs once and the asset moves into program custody | A finalized receipt restores the item to the returning account | Live on the devnet pilot |
+| Gift wallet to wallet | A plain Core transfer, with no program call and no project fee | The server follows the new holder; the recipient can return the item to their own account | Live on the devnet pilot |
+| Fixed-price sale | On-chain escrow: `list_item` once by the seller, `buy` with one buyer signature. Payment, royalty, treasury fee and burn settle atomically | The item page shows the fee preview; list and buy buttons come with the browser client | Program verified on devnet |
+| Funded crafting orders | `fund_order` puts test LD in an order vault. The server attests delivery for a supplier with no wallet (`accept_order`, `settle_order`); cancel or expiry refunds the funder | Orders also run fully off chain in the game ledger, for players without wallets | Program verified on devnet |
+| Character records | `enrol_character` issues a frozen record of a living character in the player's wallet. `retire_character` turns it into a transferable memorial after death | Records carry no gameplay. The roster and permadeath stay in the game | Program verified on devnet |
+| Wallet link | The player signs a one-time challenge message; no transaction is sent | One wallet per account | Live |
+| LD and test tokens | Token-2022 test mint: an expedition reward mirror (tLD), test LD deposits and withdrawals, a tLD → devnet SOL conversion | The game's double-entry LD ledger is authoritative | Implemented, run on devnet |
+| Signed public data | — | Ed25519 attestations on orders, ownership records and settlements, for outside tools | Implemented |
 
-| Item | Implementation |
+### Devnet deployment
+
+| Item | Value |
 |---|---|
-| Network | A local validator, or Solana devnet behind an explicit approval flag. The adapter rejects any other cluster. A mock adapter backs the automated tests. [`SolanaChainAdapter`](server/service/src/main/java/lunadust/server/chain/solana/SolanaChainAdapter.java) |
-| Weapon standard | [Metaplex Core](https://developers.metaplex.com/core) assets under program `CoREENxT6tW1HoK8ypY1SxRMZTcVPm7R94rH4PZNhX7d` |
-| Token | An SPL Token-2022 test mint (`TokenzQd…`) with six decimals. It holds the devnet mirror of LD (tLD) and the test LD used by the market bridge. |
-| On-chain programs | No custom program. The server builds transactions from existing programs: Metaplex Core, Token-2022, the Associated Token Account program and Memo. There is no Anchor code, custom PDA program or on-chain escrow. |
-| Asset identity | Each withdrawal derives its own asset keypair from the withdrawal ID, so a retry produces the same address. The server stores the address against the in-game item ID, template, issuing wallet and expected owner in `weapon_withdrawals`. |
-| Metadata | The Core asset's attributes carry the template stats (`id`, `slot`, `rarity`, `damage`, `crit`, `accuracy`, `speed`, `classes`), the in-game `instance` ID and a `history` entry such as `withdrawal 2 / <id>`. |
-| Custody | While a weapon is outside the game, its in-game item stays in the database, locked with its wear. A deposited asset is held at an address with no private key, so it can never move again. |
+| Program `luna_assets` (Anchor) | [`GkYNXmZ2NcS1t4bTtXoHbXsYWFRBjxWQF7KiWRWTqA56`](https://explorer.solana.com/address/GkYNXmZ2NcS1t4bTtXoHbXsYWFRBjxWQF7KiWRWTqA56?cluster=devnet). Source: [`server/chain-programs/`](server/chain-programs/) · IDL and interface: [`contracts/chain-assets/v1/`](contracts/chain-assets/v1/README.md) |
+| Binary and IDL | The on-chain binary matches `luna_assets.so` (SHA-256 `ed752747…d566b3`); the IDL file SHA-256 is `644a2a23…c5ca2f` ([gate evidence](docs/planning/phases/evidence/P14_GATE.md#baseline-one-build)) |
+| Config | `ChS45zA1ve4pitTRn7wkXASr8oevxnjGXcDEVqZ1JBtp` |
+| Collections | Equipment `8j2QWH7RS5f6WwpaTHXsaKEZdnvnmR7cTuQK9TVkbsBp` · characters `48RykZAqNbBpR7Jpmxudp1tu2WiTincZFS8xMMFFuzcQ` |
+| Test mint (Token-2022, 6 decimals) | `F17MYzzeHW1wZ8obidydUbR7PS6SVcK1kVdin85YN1J2` |
+| Roles | Upgrade authority `3SZuhTGo…` and admin `8sbKHAh2…` are offline keys, never on the server. The service signer `mzvn2N6w…` is the only key the server holds. Royalty `GxyVTMJM…`, treasury (admin), and reserve (service) are separate wallets |
 
-### Weapon ownership lifecycle
+No keypair is stored in the repository.
 
-`Mint → Withdraw → External Transfer → Deposit → Verify → Reconcile`
+### The `luna_assets` program
 
-| Step | What happens | Component |
+**Addresses.** Every game item has exactly one asset address forever:
+- `item_key = sha256("luna:item:" + instance_id)`.
+- The asset PDA is `["asset", item_key]`, with an `ItemRecord` at `["item", item_key]` holding `asset`, `state` (`AtWallet`, `InCustody`, `Listed`, `Retired`), the export count and the last operation.
+- A single program PDA, `["custody"]`, owns every returned or listed asset and is the update authority of both collections.
+
+No game account ID is written on chain. A return names its destination with a commitment, `sha256("luna:dest:" + account + ":" + op_id)`, and order suppliers appear only as a salted hash.
+
+| Area | Instructions | Who signs |
 |---|---|---|
-| Mint and withdraw | In town, the holder calls `POST /bridge/v1/weapons` with an eligible weapon. The server locks the item so it cannot be equipped, traded or taken on an expedition, then queues a `WEAPON_MINT` intent. The outbox worker mints the Core asset directly to the player's linked wallet. | Game server, then Solana |
-| External transfer | The asset is an ordinary Core asset, so any wallet can send it to another. A sale on the devnet marketplace is the main path (see below). | Solana |
-| Deposit | The current holder fetches `GET /bridge/v1/weapons/{id}/deposit` and signs a Core transfer to a deposit address. That address is derived from the asset and the holder's wallet under the Memo program. The holder then posts the signature back. | Wallet, then game server |
-| Verify | The server reads the signature at `finalized` commitment. It checks that the transaction did not fail and that its instructions match the ones the server issued: program, data and accounts. It then checks that the asset's on-chain owner is the deposit address. | Game server, reading Solana RPC |
-| Restore | The original item ID, with its template and wear, returns unlocked to the depositing account. That account can be a buyer rather than the first owner. `deposited_to` is set once, so a repeated deposit returns the stored result. A later withdrawal mints a new asset with the next `history` entry. | Game server |
-| Reconcile | [`ChainReconciler`](server/service/src/main/java/lunadust/server/chain/ChainReconciler.java) runs every 10 minutes and on `POST /admin/chain/reconcile`. It compares on-chain asset owners and token balances with the server's records and stores every run. | Game server, reading Solana RPC |
+| Custody | `export_item`, `release_item`, `return_item`, `register_legacy`, `recover_stray`, `retire_item` | Service for exports, releases, legacy registration and stray recovery; holder for returns; admin for retirement |
+| Market | `list_item`, `buy`, `cancel_listing`, `expire_listing` | Seller lists and cancels, buyer buys, anyone can expire |
+| Orders | `fund_order`, `accept_order`, `settle_order`, `cancel_order`, `expire_order` | Funder funds and cancels, the service attests and settles, anyone can expire |
+| Characters | `enrol_character`, `snapshot_character`, `retire_character` | Service |
+| Admin | `set_config`, `set_paused` | Admin |
 
-Source: [`WeaponBridge`](server/service/src/main/java/lunadust/server/trade/WeaponBridge.java), [`BridgeController`](server/service/src/main/java/lunadust/server/trade/BridgeController.java), [`ItemLocks`](server/service/src/main/java/lunadust/server/trade/ItemLocks.java). Tests: [`WeaponBridgeTest`](server/service/src/test/java/lunadust/server/trade/WeaponBridgeTest.java) and [`WeaponMarketDevnetTest`](server/service/src/test/java/lunadust/server/chain/solana/WeaponMarketDevnetTest.java), which is an opt-in devnet test.
+- **Sale.** The price is 100 to 1,000,000,000 minor units in the one allowed mint. Listings last at most 30 days. The split is 95 % seller, 3 % royalty, 1 % treasury and 1 % burned. Buy, cancel and expiry all close the same listing account, so exactly one can succeed. The buyer's quote (price and mint) is checked on chain.
+- **Orders.** The split is 95 % to the game reserve for the supplier, 2.5 % treasury and 2.5 % burned. The deadline is at most 14 days. A refund can only go to the funder's recorded token account.
+- **Guards.** Fees are capped at 20 % in `set_config`, and the program can be paused. Every event carries a version and the 16-byte operation ID, so the game can match it to its own operation.
+- **Tests.** Localnet Anchor tests cover custody, market and characters ([`server/chain-programs/tests/`](server/chain-programs/tests/)).
 
-### Marketplace and devnet economy
+### How the game server uses the chain
 
-| Flow | Mechanism | Settlement and verification |
-|---|---|---|
-| Weapon listing | The asset's current on-chain holder lists it with `POST /bridge/v1/weapons/{id}/list`. The server checks ownership through RPC before it accepts the listing. Listings are served from `GET /bridge/v1/market`. | Off chain: a catalog row in the server. Cancelling removes it from the catalog. |
-| Weapon purchase | `GET /bridge/v1/market/{listing}/buy` returns one transaction for both wallets to sign. It contains Token-2022 `TransferChecked` payments, a burn, the Core transfer and a Memo with the listing ID. The buyer then posts the finalized signature. | On chain, atomically: the seller receives 95 %, the first withdrawing wallet a 3 % royalty and the treasury 1 %, and 1 % is burned ([`WeaponChain.Sale`](server/service/src/main/java/lunadust/server/chain/WeaponChain.java)). The server records the buyer only after the instructions verify as finalized. |
-| Reward mirror | When an expedition settles, the server credits LD in the game ledger. For an account with a linked wallet, it also queues a `MINT` of the same amount of tLD to that wallet. The intent commits in the same transaction as the settlement ([`Settlements`](server/service/src/main/java/lunadust/server/expeditions/Settlements.java)). | The game ledger is authoritative. The chain is a mirror that reconciliation checks. |
-| tLD to devnet SOL | The player signs a tLD burn with `GET`/`POST /bridge/v1/conversion`. The server checks that the burn is finalized and then queues a payout of 100,000 lamports per tLD. | Each burn signature is accepted once (`devnet_conversions`). Repeating the request reads the payout status, or requeues the payout after a definitive failure. |
-| LD market bridge | A wallet holder deposits test LD to the treasury with a server-built `TransferChecked` that carries a per-quote Memo. The game credits the deposit only after it is finalized. Withdrawals go out through the outbox to the linked wallet, with one pending withdrawal per player. The admin reserve report compares the treasury with player balances, fees, pending withdrawals and crafting escrow ([`MarketDustBridge`](server/service/src/main/java/lunadust/server/forge/MarketDustBridge.java)). | Deposits, withdrawals and fees are recorded in the game ledger. Purchases inside the Sanctuary market stay off chain. |
+[`AssetCustody`](server/service/src/main/java/lunadust/server/chain/AssetCustody.java) connects the game to the program.
 
-All chain writes go through a transactional outbox ([`ChainOutbox`](server/service/src/main/java/lunadust/server/chain/ChainOutbox.java), [`ChainOutboxWorker`](server/service/src/main/java/lunadust/server/chain/ChainOutboxWorker.java)). The worker stores the signed transaction and its expiry before broadcasting. After an ambiguous RPC response it resends the same signature, so a retry never mints or pays twice. Tests: [`ChainOutboxTest`](server/service/src/test/java/lunadust/server/chain/ChainOutboxTest.java), [`MarketDustBridgeApiTest`](server/service/src/test/java/lunadust/server/forge/MarketDustBridgeApiTest.java), [`MarketDustDevnetTest`](server/service/src/test/java/lunadust/server/forge/MarketDustDevnetTest.java).
+1. **Operation first.**
+   - The server writes an export or return operation, and for an export takes the item lock, before anything touches the chain.
+   - Chain writes go through a transactional outbox ([`ChainOutbox`](server/service/src/main/java/lunadust/server/chain/ChainOutbox.java)). It stores the signed transaction and its expiry before sending, so a retry or a restart resends the same signature and never mints or pays twice.
+   - Requests carry an `Idempotency-Key`.
+2. **The wallet signs only what the server built.**
+   - For a return or a gift, the server builds the unsigned transaction with the player's wallet as the only signer and fee payer.
+   - The page asks the wallet to sign it, then sends it to devnet itself.
+3. **Finalized receipts only.**
+   - An indexer reads the program's signatures from a durable cursor and decodes events with the IDL.
+   - It records each event once, keyed by (signature, event index), and only when `getTransaction` and `getSignatureStatuses` both say `finalized`.
+   - A receipt changes the game only if the operation, item key, canonical asset and owner or destination commitment all match. Anything else is quarantined, never applied.
+4. **The holder follows the chain.** Gifts and sales have no game event. A separate job reads the Core owner of exported assets every 30 seconds, so the recipient sees the item and can return it to their own account.
+5. **Recovery.**
+   - If an export's transaction failed or expired, the player can retry it with the same key, or cancel it.
+   - Cancel first checks on chain that nothing happened (no asset for a first export, or still in program custody for a release), then gives the item back to the game.
+   - An operator has the same path for any account.
+6. **Player-visible states.**
+   - `submitted`, `incomplete`, `finalized_not_applied`, `applied`, `quarantine` and `cancelled`.
+   - RPC trouble is reported separately (`up`, `degraded`, `out_of_service`), so a slow network is never shown as a failed action.
 
-### Security and ownership verification
+API: `POST /custody/v1/exports`, `POST /custody/v1/returns`, `POST /custody/v1/gifts`, `GET /custody/v1/items`, `GET /custody/v1/operations/{id}`, `POST /custody/v1/operations/{id}/cancel`.
 
-1. **Wallet authorization.** `POST /wallet/challenge` stores a message that names the account, a nonce and an expiry. The player signs it in any Wallet Standard wallet, and `POST /wallet/link` verifies the Ed25519 signature against the stored message. A challenge works once, belongs to one account and expires after 5 minutes. A wallet can link to only one account (`wallet_in_use`). Source: [`Wallets`](server/service/src/main/java/lunadust/server/wallet/Wallets.java). Test: [`WalletTest`](server/service/src/test/java/lunadust/server/wallet/WalletTest.java).
-2. **Transaction verification.** For every deposit, purchase, burn and LD deposit, the server rebuilds the instructions it expects. It accepts a signature only when the `finalized` transaction succeeded and matches those instructions exactly. The account calling the API must also be the linked wallet named in them.
-3. **Custody validation.** Every action reads the current on-chain owner first.
-   - Listing and depositing require that the caller's wallet holds the asset (`wallet_not_holder`).
-   - A deposit requires the asset to sit at its deposit address (`deposit_not_finalized`).
-   - A locked item cannot be equipped, traded or embarked.
-4. **Replay protection.**
-   - Withdrawals require an `Idempotency-Key`, and their asset addresses are deterministic.
-   - A deposit is recorded once, and each conversion burn signature is unique.
-   - Each LD deposit quote carries its own Memo and accepts a single signature.
-5. **Reconciliation and asset locking.** Each run reports any of these mismatches:
-   - an asset that is missing;
-   - a deposited asset that is not at its deposit address;
-   - a wallet balance that differs from the finalized intents;
-   - an intent that never landed.
+### Player experience
 
-   A mismatch writes a `chain.reconciliation_alert` audit row. While the latest run reports a mismatch, the weapon bridge refuses withdrawals, deposits and listings with `bridge_reconciliation`. While a weapon is withdrawn, reconciliation adopts the holder it observes as the expected owner, so trading between wallets is not an error. Reconciliation never changes gameplay state. Test: [`ChainReconcilerTest`](server/service/src/test/java/lunadust/server/chain/ChainReconcilerTest.java).
+`/custody/v1/items.html` is a single item page for the whole flow.
+- **Wallets.** The page finds any [Wallet Standard](https://github.com/wallet-standard/wallet-standard) Solana wallet and links it by a signed message.
+- **Items.** It lists in-game items with **export**, and on-chain items with **return**, **gift**, the sale fee preview and a receipt history with Explorer links for each wallet that held the item.
+- **Gifts.** A gift asks for confirmation that names the recipient, whether that wallet belongs to a Luna Dust account, and the fee.
+- **Currencies.** Gold, LD, *test LD (devnet)* and *test SOL (devnet)* always carry distinct labels.
+- **Errors.** Each one maps to a player message and a retry action (missing wallet, wrong account, no devnet support, cancelled signing, RPC down) ([UX spec](docs/planning/phases/P14_UX_FLOW.md)).
+- **Interruptions.** A reload or a closed tab resumes the same operation. A retry never asks for a second signature while the first could still land.
 
-No keypair is stored in the repository. The devnet authority, the treasury and the attestation key are configured outside the code. No security audit has been performed.
+**Signatures per action.**
 
-### Phase 13: ecosystem integration
+| Action | Player signatures |
+|---|---|
+| Export | 0 (the server pays) |
+| Return | 1 |
+| Gift | 1 |
+| Buy | 1 (the seller can be offline) |
+| Wallet-free supplier delivering an order | 0 |
 
-**Portable weapon ownership.**
-- The withdraw, transfer, deposit and reconcile lifecycle above is the Phase 13 ownership model.
-- Phase 13 made reconciliation follow withdrawn assets across wallets and added the `bridge_reconciliation` freeze.
-- A weapon keeps its instance ID, template and wear across a round trip.
-- Evidence: [P13_OWNERSHIP.md](docs/planning/phases/evidence/P13_OWNERSHIP.md).
+### Measured on devnet
 
-**Guild-funded crafting orders.**
-1. A guild (one account) or a player creates an order with `POST /sanctuary/orders/v1`: an item, a quantity and a price in LD. Each account can have up to 10 open orders.
-2. The price moves from the funder's ledger account into `system:crafting-order-escrow`. **This escrow is an account in the game's double-entry ledger, not on-chain escrow.**
-3. A supplier accepts the order and delivers matching gear from their Forge inventory. The supplier needs no wallet.
-4. On delivery, the supplier receives the price minus a 2.5 % fee and a 2.5 % burn. If the order is not filled within 72 hours, or is cancelled, the funder is refunded.
-5. Each step posts under an idempotent ledger key, and the LD market bridge reserve report counts the escrow as a liability.
+Single-item attempts on the public devnet RPC, 10 accounts per run ([measurements](docs/planning/phases/evidence/P14_PERF.md)).
 
-The Sanctuary market has an **Orders** tab. Source: [`CraftingOrders`](server/service/src/main/java/lunadust/server/forge/CraftingOrders.java). Test: [`CraftingOrderApiTest`](server/service/src/test/java/lunadust/server/forge/CraftingOrderApiTest.java). Evidence: [P13_FUNDED_ORDERS.md](docs/planning/phases/evidence/P13_FUNDED_ORDERS.md).
+| Route | Size | Compute | Network fee | Rent | Inventory after finality (median / p95) |
+|---|---|---|---|---|---|
+| First export | 619 B | ~32k CU | 5,000 lamports (server) | 2,905,950 lamports once per item | 0.56 s / 1.01 s |
+| Re-export of the same item | 425 B | 18,045 CU | 5,000 lamports (server) | **0**: same address | 0.51 s / 1.22 s |
+| Return | 424 B | 17,573 CU | 5,000 lamports (player) | 0 | 0.34 s / 1.17 s |
+| Wallet gift | 274 B | 5,848 CU | 5,000 lamports (player) | 0 | — |
 
-**External ecosystem API.** [Ecosystem contract v1](contracts/ecosystem/v1/README.md) ([schema](contracts/ecosystem/v1/schema.json)) lets outside tools work with Luna Dust without access to the game database.
+- **Budgets.** "Pending" is shown within 2 s, and the inventory updates within 5 s of finality. The measured runs had 0 of 37 attempts over budget. Devnet itself finalizes in about 1–4 s.
+- **Batching and sponsorship.** None. They are not needed for these single-item routes ([decision D-63](docs/OPEN_QUESTIONS_AND_DECISIONS.md)).
 
-| Access | Endpoints | Purpose |
-|---|---|---|
-| Public, no account | `GET /integrations/v1/public/orders`, `/settlements?after=<cursor>`, `/assets/{asset}`, `/attestation-key` | Open crafting orders, a settlement event feed (`order.settled`, `order.refunded`) read by cursor, the ownership record of a withdrawn weapon, and the server's public key |
-| Integration key (`X-Integration-Key`) | `POST /integrations/v1/orders`, `POST /integrations/v1/orders/{id}/cancel` | Fund and cancel orders on behalf of the key's owner. Each key has a spending limit (`integration_limit`) and can cancel only its own orders. |
-| Signed-in owner | `/integrations/v1/keys` | Create, list and revoke keys. A revoked or unknown key gets a 401. |
+### Verified end to end on devnet
 
-- **Attestations:** order receipts, asset ownership records and settlement events carry Ed25519 attestations. The envelope holds the exact signed payload string, so a verifier never re-serializes JSON. Public payloads omit internal account IDs. Source: [`Attestations`](server/service/src/main/java/lunadust/server/forge/Attestations.java), [`IntegrationController`](server/service/src/main/java/lunadust/server/forge/IntegrationController.java).
-- **Example integration:** [`guild-order-bot.mjs`](tools/integrations/guild-order-bot.mjs) is a standalone Node process that shares no code with the server. It funds an order with a key, follows the public feed and verifies every signature. [`IntegrationApiTest`](server/service/src/test/java/lunadust/server/forge/IntegrationApiTest.java) runs it against a live server. In that run, a wallet-free supplier fills the order and the bot verifies the signed settlement. Evidence: [P13_INTEGRATION.md](docs/planning/phases/evidence/P13_INTEGRATION.md).
+One build was qualified on devnet ([gate evidence](docs/planning/phases/evidence/P14_GATE.md), with an Explorer link for every transaction):
+- canonical export, gift, return and repeat release of a sword;
+- a seller-offline sale;
+- a character record issued and retired;
+- a funded order settled to the game reserve;
+- a worker restart with an export in flight;
+- duplicate requests and duplicate signed transactions.
 
-Expansion beyond Phase 13 is **on hold** until a 14-day devnet measurement window meets the thresholds in the [phase plan](docs/planning/phases/P13_SOLANA_ECOSYSTEM_EXPANSION.md).
+There was no duplicate asset, no duplicate credit, no lost item and no unresolved mismatch. The item page was also driven in two independent browsers (Chromium and Firefox), each with its own Wallet Standard wallet: link, export, gift A → B, and B returns the item into B's account.
+
+### Weapons from the earlier bridge
+
+An earlier bridge minted a new keypair asset for every withdrawal, and parked deposits at an address that could never move them again. [`LegacyMigration`](server/service/src/main/java/lunadust/server/chain/LegacyMigration.java) moves those weapons onto the program.
+- **Dry run.** It produces a reproducible ledger with one row per legacy address: observed owner, open listing, LD obligation and disposition. Dispositions are `import canonical`, `holder action required`, `close/settle in legacy`, `quarantine` and `historical`.
+- **Cutover.** It runs only while legacy writes are frozen (`bridge_migrating`) and no row blocks. A weapon still in a wallet is registered as its item's canonical asset (`register_legacy`), and no replacement is minted.
+- **Afterwards.** A reconciliation compares the result with the cutover. Imported weapons then return through the normal flow ([migration evidence](docs/planning/phases/evidence/P14_MIGRATION.md)).
+
+### LD, test tokens and outside tools
+
+| Flow | How it works |
+|---|---|
+| Reward mirror | When an expedition settles, the game credits LD in its ledger. For an account with a linked wallet, the same amount of tLD is queued to that wallet in the same database transaction ([`Settlements`](server/service/src/main/java/lunadust/server/expeditions/Settlements.java)) |
+| LD bridge | Test LD deposits use a server-built `TransferChecked` with a per-quote Memo and are credited only after finality. Withdrawals go out through the outbox, one pending per player. An admin reserve report compares the treasury with player balances, fees, pending withdrawals and escrow ([`MarketDustBridge`](server/service/src/main/java/lunadust/server/forge/MarketDustBridge.java)) |
+| tLD → devnet SOL | The player signs a tLD burn. After finality the server pays 100,000 lamports per tLD, once per burn signature |
+| Crafting orders | Funded from the LD ledger into a ledger escrow. A supplier with no wallet delivers; the supplier gets the price minus 2.5 % fee and 2.5 % burn, and expiry or cancel refunds the funder ([`CraftingOrders`](server/service/src/main/java/lunadust/server/forge/CraftingOrders.java)) |
+| Ecosystem API | [Contract v1](contracts/ecosystem/v1/README.md). Public endpoints cover open orders, a settlement feed and asset ownership records, all with Ed25519 attestations whose envelope holds the exact signed payload. Keyed endpoints fund and cancel orders within a spending limit. [`guild-order-bot.mjs`](tools/integrations/guild-order-bot.mjs) is a standalone example that verifies every signature |
+
+### Security and reliability
+
+- **Wallet ownership.** A link challenge names the account, a nonce and an expiry. It works once, within 5 minutes, and the server verifies the Ed25519 signature. A wallet links to one account only ([`Wallets`](server/service/src/main/java/lunadust/server/wallet/Wallets.java)).
+- **Exact verification.**
+  - Legacy deposits, token deposits and burns are accepted only when the finalized transaction succeeded and matches the instructions the server built, signed by the linked wallet.
+  - Asset receipts are accepted only when they match the operation exactly.
+  - Every action reads the current on-chain owner first (`wallet_not_holder`).
+- **No double effects.** Item records are deterministic and an outbox signature is reused on retry. Receipts apply once per (signature, event index), and each deposit quote and burn signature is accepted once. Program accounts close atomically, so a listing can be bought or cancelled, never both.
+- **Reconciliation.** [`ChainReconciler`](server/service/src/main/java/lunadust/server/chain/ChainReconciler.java) compares asset owners and token balances with the server's records. A mismatch writes an audit alert, and new bridge actions are refused until a clean run.
+- **Network safety.**
+  - On every endpoint the server checks the cluster's genesis hash, and an endpoint of another cluster receives no write.
+  - An unreachable primary RPC fails over to a verified fallback.
+  - Health reports `healthy`, `degraded` or `mismatch`. With the chain degraded the game stays ready and wallet-free play continues.
+  - Metrics and alert rules ship with the server ([`server/ops/`](server/ops/)).
+- **Keys.** The server holds only the service signer. It cannot change the program config, fees, mint or admin. No security audit has been performed.
 
 ### On-chain and off-chain responsibilities
 
 | Solana devnet | Game server |
 |---|---|
-| Weapon assets (Metaplex Core) and their owners | Combat, exploration and expedition rules |
-| Wallet-to-wallet transfers and marketplace sales (payments, royalty, fee, burn) | Inventory, equipment, wear and item locks |
-| tLD and test LD balances, deposits, withdrawals and burns (Token-2022) | Crafting, the Forge and crafting orders with ledger escrow |
-| Devnet SOL payouts for burned tLD | The double-entry LD ledger, rewards, fees and settlement |
-| Finalized transaction records | Transaction verification, reconciliation, attestations and the audit log |
+| Canonical item assets and who holds them | Combat, exploration, expeditions and permadeath |
+| Program custody of returned and listed items | Inventory, equipment, wear and item locks |
+| Wallet gifts and escrowed sales (payment, royalty, fee, burn) | Crafting, the Forge and the LD double-entry ledger |
+| Funded-order vaults and settlement | Deciding a delivery and attesting it |
+| Character records and memorials (no gameplay) | The roster, progression and loadouts |
+| Test token balances, deposits, withdrawals, burns | Receipt matching, reconciliation, attestations and the audit log |
 
-Gameplay stays on the server so that it remains fast, deterministic and playable without a wallet. The server can also refuse invalid actions before they happen. Solana provides ownership and transfers that players and outside tools can verify on their own. The game reads the chain to verify it, and never waits on it to play.
+### Scope and limits
 
-Luna Dust targets Solana devnet for its hackathon build. It does not claim production readiness, a mainnet deployment or a security audit. Real-value trading and new tokens stay behind separate approval gates.
+- Devnet only. Wider devnet activation, such as invited or public players or a hosted public server, is **on hold**. It needs a 14-day devnet measurement window ([plan](docs/planning/phases/P13_SOLANA_ECOSYSTEM_EXPANSION.md)) and a new owner decision ([D-64](docs/OPEN_QUESTIONS_AND_DECISIONS.md)). Mainnet, real-value trading and new tokens are behind separate approval gates.
+- Sale, character-record and on-chain order transactions are verified against the program. The game server does not yet build them for players.
+- The wallet integration was verified with Wallet Standard test wallets in two browsers. Commercial wallet extensions were not driven in that check.
+- The gift recipient sees the item after the next holder refresh, up to 30 s.
+
+Luna Dust targets Solana devnet for its hackathon build. It does not claim production readiness, a mainnet deployment or a security audit.
 
 ## Financial Plan
 
@@ -208,7 +270,7 @@ At $24,000 in opening cash, this schedule has a $28,000 funding gap against the 
 | [PHASE_BREAKDOWN.md](docs/planning/PHASE_BREAKDOWN.md) | Development phases P0–P9, dependencies, integration points, estimates |
 | [PHASE_STATUS.md](docs/planning/PHASE_STATUS.md) | Phase status tracker |
 | [RESEARCH_AND_REFERENCE_PLAN.md](docs/planning/RESEARCH_AND_REFERENCE_PLAN.md) | Research areas, reference repositories (verification pending), experiments E-01…E-16 |
-| [ARCHITECTURE_DECISIONS_TO_RESOLVE.md](docs/planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md) | Open architecture decisions ADR-01…12 (rules boundary, client language, contracts, persistence, Solana simulation) |
+| [ARCHITECTURE_DECISIONS_TO_RESOLVE.md](docs/planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md) | Open architecture decisions ADR-01…13 (rules boundary, client language, contracts, persistence, Solana simulation, the asset program) |
 | [phases/](docs/planning/phases/) | Detailed Phase Plans P0–P9 (scope, workstreams, dependencies, parallel groups, integration checkpoints, tests, risks, closure) |
 | [execution/PHASE_ISSUE_INDEX.md](docs/planning/execution/PHASE_ISSUE_INDEX.md) | Every GitHub issue by phase, with dependencies and readiness |
 | [execution/ISSUE_DEPENDENCY_GRAPH.md](docs/planning/execution/ISSUE_DEPENDENCY_GRAPH.md) | Phase and cross-phase dependency graphs |
