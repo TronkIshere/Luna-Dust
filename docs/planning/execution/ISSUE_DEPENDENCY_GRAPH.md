@@ -681,7 +681,7 @@ flowchart TD
 
 ## P14–P16 proposed sequence
 
-The [draft issue index](PHASE_ISSUE_INDEX.md#p14p16--draft-issue-specifications) maps the detailed dependencies. Source inventory and contract design can overlap. P15 wallet integration consumes the accepted P14 backend interface and qualification. P16 can write copy and recruit while P14/P15 proceed. Its final demo and formal case run require both integrated candidates.
+The [issue index](PHASE_ISSUE_INDEX.md#p14p16--github-issues-and-milestones) maps the detailed dependencies. Source inventory and contract design can overlap. P15 wallet integration consumes the accepted P14 backend interface and qualification. P16 can write copy and recruit while P14/P15 proceed. Its final demo and formal case run require both integrated candidates.
 
 ```mermaid
 flowchart LR

@@ -254,12 +254,54 @@ Plan: [P9_SOLANA_SIMULATION.md](../phases/P9_SOLANA_SIMULATION.md) · Milestone:
 | [#143](https://github.com/TronkIshere/Luna-Dust/issues/143) `P9-DOC-01` | Real-integration gap analysis (input to future G3) including OQ-08, OQ-09, OQ-10, OQ-42 | documentation | S | [#142](https://github.com/TronkIshere/Luna-Dust/issues/142) `P9-QA-01` | [#144](https://github.com/TronkIshere/Luna-Dust/issues/144) `P9-GATE-01` | no |
 | [#144](https://github.com/TronkIshere/Luna-Dust/issues/144) `P9-GATE-01` | P9 phase closure — simulated integration module accepted | gate | S | [#143](https://github.com/TronkIshere/Luna-Dust/issues/143) `P9-DOC-01` | — | no |
 
-## P14–P16 — Draft issue specifications
+## P14–P16 — GitHub issues and milestones
 
-These keys identify repo specifications before GitHub issue numbers are assigned. Each phase plan has its issue-by-issue scope, dependency table and acceptance criteria. When materializing an issue, copy the relevant specification into the [task template](../../../.github/ISSUE_TEMPLATE/task.md), link its plan anchor, assign the milestone and mirror hard dependencies. Create the numbered context document after its GitHub number exists.
+Each issue has its acceptance criteria in GitHub and the phase plan. Native dependencies mirror the issue bodies. Numbered context documents hold execution evidence and handoff state.
 
-| Phase | Specs | First work | Gate |
-|---|---|---|---|
-| P14 | [10 draft issues](../phases/P14_SOLANA_ASSET_MOBILITY_AND_SETTLEMENT.md#3-workstreams-and-dependencies) | [P14-ADR-01](../phases/P14_SOLANA_ASSET_MOBILITY_AND_SETTLEMENT.md#p14-adr-01--audit-and-freeze-the-program-design) | [P14-GATE-01](../phases/P14_SOLANA_ASSET_MOBILITY_AND_SETTLEMENT.md#p14-gate-01--one-integrated-devnet-qualification) |
-| P15 | [10 draft issues](../phases/P15_FULL_BROWSER_GAME_PORT.md#3-workstreams-and-dependencies) | [P15-AUDIT-01](../phases/P15_FULL_BROWSER_GAME_PORT.md#p15-audit-01--read-and-map-the-godot-source) | [P15-GATE-01](../phases/P15_FULL_BROWSER_GAME_PORT.md#p15-gate-01--verify-full-web-parity-in-one-pass) |
-| P16 | [7 draft issues](../phases/P16_HACKATHON_SUBMISSION_READINESS.md#2-workstreams-and-dependencies) | [P16-REQ-01](../phases/P16_HACKATHON_SUBMISSION_READINESS.md#p16-req-01--freeze-the-event-and-submission-checklist) | [P16-GATE-01](../phases/P16_HACKATHON_SUBMISSION_READINESS.md#p16-gate-01--accept-or-hold-submission) |
+### P14 · [Milestone 16](https://github.com/TronkIshere/Luna-Dust/milestone/16)
+
+First work: [#435](https://github.com/TronkIshere/Luna-Dust/issues/435). Gate: [#452](https://github.com/TronkIshere/Luna-Dust/issues/452).
+
+| Issue | Key | Context |
+|---|---|---|
+| [#435](https://github.com/TronkIshere/Luna-Dust/issues/435) | `P14-ADR-01` | [ISSUE-0435.md](../issue-context/ISSUE-0435.md) |
+| [#438](https://github.com/TronkIshere/Luna-Dust/issues/438) | `P14-ASSET-01` | [ISSUE-0438.md](../issue-context/ISSUE-0438.md) |
+| [#439](https://github.com/TronkIshere/Luna-Dust/issues/439) | `P14-OPS-01` | [ISSUE-0439.md](../issue-context/ISSUE-0439.md) |
+| [#441](https://github.com/TronkIshere/Luna-Dust/issues/441) | `P14-CHAR-01` | [ISSUE-0441.md](../issue-context/ISSUE-0441.md) |
+| [#443](https://github.com/TronkIshere/Luna-Dust/issues/443) | `P14-MKT-01` | [ISSUE-0443.md](../issue-context/ISSUE-0443.md) |
+| [#446](https://github.com/TronkIshere/Luna-Dust/issues/446) | `P14-ADAPTER-01` | [ISSUE-0446.md](../issue-context/ISSUE-0446.md) |
+| [#447](https://github.com/TronkIshere/Luna-Dust/issues/447) | `P14-MIG-01` | [ISSUE-0447.md](../issue-context/ISSUE-0447.md) |
+| [#448](https://github.com/TronkIshere/Luna-Dust/issues/448) | `P14-UX-01` | [ISSUE-0448.md](../issue-context/ISSUE-0448.md) |
+| [#451](https://github.com/TronkIshere/Luna-Dust/issues/451) | `P14-PERF-01` | [ISSUE-0451.md](../issue-context/ISSUE-0451.md) |
+| [#452](https://github.com/TronkIshere/Luna-Dust/issues/452) | `P14-GATE-01` | [ISSUE-0452.md](../issue-context/ISSUE-0452.md) |
+
+### P15 · [Milestone 17](https://github.com/TronkIshere/Luna-Dust/milestone/17)
+
+First work: [#434](https://github.com/TronkIshere/Luna-Dust/issues/434). Gate: [#455](https://github.com/TronkIshere/Luna-Dust/issues/455).
+
+| Issue | Key | Context |
+|---|---|---|
+| [#434](https://github.com/TronkIshere/Luna-Dust/issues/434) | `P15-AUDIT-01` | [ISSUE-0434.md](../issue-context/ISSUE-0434.md) |
+| [#437](https://github.com/TronkIshere/Luna-Dust/issues/437) | `P15-ADR-01` | [ISSUE-0437.md](../issue-context/ISSUE-0437.md) |
+| [#442](https://github.com/TronkIshere/Luna-Dust/issues/442) | `P15-BASE-01` | [ISSUE-0442.md](../issue-context/ISSUE-0442.md) |
+| [#444](https://github.com/TronkIshere/Luna-Dust/issues/444) | `P15-LOCAL-01` | [ISSUE-0444.md](../issue-context/ISSUE-0444.md) |
+| [#445](https://github.com/TronkIshere/Luna-Dust/issues/445) | `P15-PLAY-01` | [ISSUE-0445.md](../issue-context/ISSUE-0445.md) |
+| [#449](https://github.com/TronkIshere/Luna-Dust/issues/449) | `P15-ONLINE-01` | [ISSUE-0449.md](../issue-context/ISSUE-0449.md) |
+| [#450](https://github.com/TronkIshere/Luna-Dust/issues/450) | `P15-SYSTEMS-01` | [ISSUE-0450.md](../issue-context/ISSUE-0450.md) |
+| [#453](https://github.com/TronkIshere/Luna-Dust/issues/453) | `P15-WALLET-01` | [ISSUE-0453.md](../issue-context/ISSUE-0453.md) |
+| [#454](https://github.com/TronkIshere/Luna-Dust/issues/454) | `P15-DEPLOY-01` | [ISSUE-0454.md](../issue-context/ISSUE-0454.md) |
+| [#455](https://github.com/TronkIshere/Luna-Dust/issues/455) | `P15-GATE-01` | [ISSUE-0455.md](../issue-context/ISSUE-0455.md) |
+
+### P16 · [Milestone 18](https://github.com/TronkIshere/Luna-Dust/milestone/18)
+
+First work: [#436](https://github.com/TronkIshere/Luna-Dust/issues/436). Gate: [#460](https://github.com/TronkIshere/Luna-Dust/issues/460).
+
+| Issue | Key | Context |
+|---|---|---|
+| [#436](https://github.com/TronkIshere/Luna-Dust/issues/436) | `P16-REQ-01` | [ISSUE-0436.md](../issue-context/ISSUE-0436.md) |
+| [#440](https://github.com/TronkIshere/Luna-Dust/issues/440) | `P16-COPY-01` | [ISSUE-0440.md](../issue-context/ISSUE-0440.md) |
+| [#456](https://github.com/TronkIshere/Luna-Dust/issues/456) | `P16-DEMO-01` | [ISSUE-0456.md](../issue-context/ISSUE-0456.md) |
+| [#457](https://github.com/TronkIshere/Luna-Dust/issues/457) | `P16-QA-01` | [ISSUE-0457.md](../issue-context/ISSUE-0457.md) |
+| [#458](https://github.com/TronkIshere/Luna-Dust/issues/458) | `P16-PILOT-01` | [ISSUE-0458.md](../issue-context/ISSUE-0458.md) |
+| [#459](https://github.com/TronkIshere/Luna-Dust/issues/459) | `P16-PACK-01` | [ISSUE-0459.md](../issue-context/ISSUE-0459.md) |
+| [#460](https://github.com/TronkIshere/Luna-Dust/issues/460) | `P16-GATE-01` | [ISSUE-0460.md](../issue-context/ISSUE-0460.md) |
