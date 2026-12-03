@@ -7,6 +7,174 @@
   },
   "instructions": [
     {
+      "name": "enrol_character",
+      "docs": [
+        "Opt-in character record (design §6). The asset is frozen by the program: a living character's record cannot move.",
+        "Playable rights stay in Java; the record grants no roster slot."
+      ],
+      "discriminator": [
+        200,
+        208,
+        140,
+        132,
+        218,
+        192,
+        53,
+        239
+      ],
+      "accounts": [
+        {
+          "name": "service",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "record",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  104,
+                  97,
+                  114,
+                  97,
+                  99,
+                  116,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "character_key"
+              }
+            ]
+          }
+        },
+        {
+          "name": "asset",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  104,
+                  97,
+                  114,
+                  97,
+                  99,
+                  116,
+                  101,
+                  114,
+                  45,
+                  97,
+                  115,
+                  115,
+                  101,
+                  116
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "character_key"
+              }
+            ]
+          }
+        },
+        {
+          "name": "wallet"
+        },
+        {
+          "name": "custody",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  117,
+                  115,
+                  116,
+                  111,
+                  100,
+                  121
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "character_collection",
+          "writable": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "core_program",
+          "address": "CoREENxT6tW1HoK8ypY1SxRMZTcVPm7R94rH4PZNhX7d"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "op_id",
+          "type": {
+            "array": [
+              "u8",
+              16
+            ]
+          }
+        },
+        {
+          "name": "character_key",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "uri",
+          "type": "string"
+        }
+      ]
+    },
+    {
       "name": "export_item",
       "docs": [
         "First export: creates the canonical asset PDA [\"asset\", item_key] once, owned by the linked wallet."
@@ -253,6 +421,43 @@
                   101,
                   110,
                   116
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "character_collection",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  108,
+                  108,
+                  101,
+                  99,
+                  116,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  104,
+                  97,
+                  114,
+                  97,
+                  99,
+                  116,
+                  101,
+                  114
                 ]
               }
             ]
@@ -604,6 +809,134 @@
       ]
     },
     {
+      "name": "retire_character",
+      "docs": [
+        "Death or retirement: memorial metadata, then the record thaws into a transferable memorial with no gameplay use.",
+        "Final and idempotent; no instruction returns a record to Active. Not blocked by pause."
+      ],
+      "discriminator": [
+        75,
+        186,
+        95,
+        30,
+        88,
+        218,
+        19,
+        189
+      ],
+      "accounts": [
+        {
+          "name": "service",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "record",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  104,
+                  97,
+                  114,
+                  97,
+                  99,
+                  116,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "record.character_key",
+                "account": "CharacterRecord"
+              }
+            ]
+          }
+        },
+        {
+          "name": "asset",
+          "writable": true,
+          "relations": [
+            "record"
+          ]
+        },
+        {
+          "name": "custody",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  117,
+                  115,
+                  116,
+                  111,
+                  100,
+                  121
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "character_collection",
+          "writable": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "core_program",
+          "address": "CoREENxT6tW1HoK8ypY1SxRMZTcVPm7R94rH4PZNhX7d"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "op_id",
+          "type": {
+            "array": [
+              "u8",
+              16
+            ]
+          }
+        },
+        {
+          "name": "uri",
+          "type": "string"
+        }
+      ]
+    },
+    {
       "name": "retire_item",
       "docs": [
         "Burns an asset held in custody. Admin role only; the record stays as `Retired` so the item key can never re-export."
@@ -939,9 +1272,149 @@
           "type": "bool"
         }
       ]
+    },
+    {
+      "name": "snapshot_character",
+      "docs": [
+        "Approved snapshot: new metadata URI for a living character's record."
+      ],
+      "discriminator": [
+        116,
+        204,
+        239,
+        13,
+        193,
+        131,
+        111,
+        141
+      ],
+      "accounts": [
+        {
+          "name": "service",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "record",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  104,
+                  97,
+                  114,
+                  97,
+                  99,
+                  116,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "record.character_key",
+                "account": "CharacterRecord"
+              }
+            ]
+          }
+        },
+        {
+          "name": "asset",
+          "writable": true,
+          "relations": [
+            "record"
+          ]
+        },
+        {
+          "name": "custody",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  117,
+                  115,
+                  116,
+                  111,
+                  100,
+                  121
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "character_collection",
+          "writable": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "core_program",
+          "address": "CoREENxT6tW1HoK8ypY1SxRMZTcVPm7R94rH4PZNhX7d"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "op_id",
+          "type": {
+            "array": [
+              "u8",
+              16
+            ]
+          }
+        },
+        {
+          "name": "uri",
+          "type": "string"
+        }
+      ]
     }
   ],
   "accounts": [
+    {
+      "name": "CharacterRecord",
+      "discriminator": [
+        223,
+        216,
+        113,
+        4,
+        254,
+        69,
+        5,
+        108
+      ]
+    },
     {
       "name": "Config",
       "discriminator": [
@@ -970,6 +1443,45 @@
     }
   ],
   "events": [
+    {
+      "name": "CharacterEnrolled",
+      "discriminator": [
+        254,
+        226,
+        101,
+        105,
+        194,
+        11,
+        177,
+        130
+      ]
+    },
+    {
+      "name": "CharacterRetired",
+      "discriminator": [
+        43,
+        45,
+        220,
+        17,
+        28,
+        176,
+        210,
+        44
+      ]
+    },
+    {
+      "name": "CharacterSnapshot",
+      "discriminator": [
+        146,
+        178,
+        229,
+        110,
+        16,
+        211,
+        65,
+        89
+      ]
+    },
     {
       "name": "ItemExported",
       "discriminator": [
@@ -1105,6 +1617,176 @@
     }
   ],
   "types": [
+    {
+      "name": "CharacterEnrolled",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "version",
+            "type": "u8"
+          },
+          {
+            "name": "op_id",
+            "type": {
+              "array": [
+                "u8",
+                16
+              ]
+            }
+          },
+          {
+            "name": "character_key",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "asset",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CharacterRecord",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "character_key",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "asset",
+            "type": "pubkey"
+          },
+          {
+            "name": "state",
+            "type": {
+              "defined": {
+                "name": "CharacterState"
+              }
+            }
+          },
+          {
+            "name": "snapshot",
+            "type": "u32"
+          },
+          {
+            "name": "last_op",
+            "type": {
+              "array": [
+                "u8",
+                16
+              ]
+            }
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CharacterRetired",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "version",
+            "type": "u8"
+          },
+          {
+            "name": "op_id",
+            "type": {
+              "array": [
+                "u8",
+                16
+              ]
+            }
+          },
+          {
+            "name": "character_key",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "asset",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CharacterSnapshot",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "version",
+            "type": "u8"
+          },
+          {
+            "name": "op_id",
+            "type": {
+              "array": [
+                "u8",
+                16
+              ]
+            }
+          },
+          {
+            "name": "character_key",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "asset",
+            "type": "pubkey"
+          },
+          {
+            "name": "snapshot",
+            "type": "u32"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CharacterState",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Active"
+          },
+          {
+            "name": "Retired"
+          }
+        ]
+      }
+    },
     {
       "name": "Config",
       "type": {

@@ -1,0 +1,11 @@
+{
+  "name": "Ser Aldric",
+  "description": "Snapshot of a living Knight. Playable rights stay with the game account; this record cannot be transferred while the character lives.",
+  "attributes": [
+    {"trait_type": "status", "value": "active-record"},
+    {"trait_type": "grants_gameplay", "value": "false"},
+    {"trait_type": "class", "value": "canto1:knight"},
+    {"trait_type": "snapshot", "value": "2"},
+    {"trait_type": "expeditions", "value": "3"}
+  ]
+}

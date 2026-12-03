@@ -12,6 +12,9 @@ On-chain contract of the `luna_assets` program ([ADR-13](../../../docs/planning/
 | Equipment collection | `["collection", "equipment"]` | Core collection of exported gear |
 | Canonical asset | `["asset", item_key]`, `item_key = sha256("luna:item:" + instance_id)` | One address per game item forever |
 | `ItemRecord` | `["item", item_key]` | `asset`, `state` (`AtWallet`, `InCustody`, `Listed`, `Retired`), `last_op`, `exports`, `legacy` |
+| Character collection | `["collection", "character"]` | Core collection of character records |
+| Character asset | `["character-asset", character_key]`, `character_key = sha256("luna:character:" + character_id)` | One record per character, frozen while alive |
+| `CharacterRecord` | `["character", character_key]` | `asset`, `state` (`Active`, `Retired`), `snapshot`, `last_op` |
 
 The service key signs `export_item`, `release_item`, `register_legacy` and `recover_stray`. It cannot change the config, fees, mint or admin. A holder signs `return_item`. A direct wallet gift is a plain Core `TransferV1` (pass the equipment collection); it calls no program and pays no fee.
 
@@ -30,6 +33,18 @@ The service key signs `export_item`, `release_item`, `register_legacy` and `reco
 `dest_commitment = sha256(account_id + "|" + server_salt)`. No game account ID appears on chain. Java applies a `ItemReturned` only when `op_id` matches its pending return operation and the commitment matches that account; anything else is quarantined.
 
 Every event has `version` (1) and `op_id` (16 bytes, the Java operation UUID). Java decodes events from `getTransaction` at `finalized` commitment and keys them by `(signature, event index)`. Errors are Anchor custom codes from 6000 in the order of `LunaError` in the IDL; new codes are only appended.
+
+## Instructions (character records)
+
+| Instruction | Signer | Requires | Effect | Event |
+|---|---|---|---|---|
+| `enrol_character(op_id, character_key, name, uri)` | service | not paused; no record for the key | Creates the record asset in the character collection, owned by the linked wallet, with a Core PermanentFreezeDelegate set to frozen | `CharacterEnrolled` |
+| `snapshot_character(op_id, uri)` | service | not paused; `Active` | New approved metadata URI; `snapshot += 1` | `CharacterSnapshot` |
+| `retire_character(op_id, uri)` | service | — (not blocked by pause) | Memorial URI, freeze lifted, state `Retired`. Repeating is a no-op. No instruction leaves `Retired` | `CharacterRetired` |
+
+Metadata always carries `status` (`active-record` or `memorial`) and `grants_gameplay: false`. Examples: [active](../../../docs/chain/characters/example-active.json), [memorial](../../../docs/chain/characters/example-memorial.json).
+
+Adapter mapping (design §6): the roster, progression, permadeath and loadouts are read only from PostgreSQL. A character record is never exported, equipped, sent on an expedition or returned; Java calls `enrol_character` only for a living character of a playable class after its first completed expedition, on the player's opt-in, `snapshot_character` on an approved request, and `retire_character` in the same worker pass that records the death. Receiving a memorial creates nothing in the game. Prologue kits are never enrolled.
 
 ## Integration example (Java adapter)
 

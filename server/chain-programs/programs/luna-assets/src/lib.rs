@@ -20,6 +20,7 @@ pub mod luna_assets {
         c.admin = ctx.accounts.admin.key();
         c.apply(args)?;
         c.equipment_collection = ctx.accounts.equipment_collection.key();
+        c.character_collection = ctx.accounts.character_collection.key();
         c.paused = true;
         c.version = VERSION;
         c.bump = ctx.bumps.config;
@@ -27,7 +28,10 @@ pub mod luna_assets {
         let a = &ctx.accounts;
         metaplex::create_collection(&a.equipment_collection, &a.custody, &a.admin.to_account_info(), &a.system_program.to_account_info(),
             &a.core_program, "Luna Dust Equipment", "https://raw.githubusercontent.com/TronkIshere/Luna-Dust/master/docs/chain/equipment.json",
-            &[&[b"collection", b"equipment", &[ctx.bumps.equipment_collection]]])
+            &[&[b"collection", b"equipment", &[ctx.bumps.equipment_collection]]])?;
+        metaplex::create_collection(&a.character_collection, &a.custody, &a.admin.to_account_info(), &a.system_program.to_account_info(),
+            &a.core_program, "Luna Dust Characters", "https://raw.githubusercontent.com/TronkIshere/Luna-Dust/master/docs/chain/characters.json",
+            &[&[b"collection", b"character", &[ctx.bumps.character_collection]]])
     }
 
     /// Admin-only change of roles, mint and fees. The service key cannot call this.
@@ -138,6 +142,60 @@ pub mod luna_assets {
         emit!(ItemRetired { version: VERSION, op_id, item_key: r.item_key, asset: r.asset });
         Ok(())
     }
+
+    /// Opt-in character record (design §6). The asset is frozen by the program: a living character's record cannot move.
+    /// Playable rights stay in Java; the record grants no roster slot.
+    pub fn enrol_character(ctx: Context<EnrolCharacter>, op_id: [u8; 16], character_key: [u8; 32], name: String, uri: String) -> Result<()> {
+        require!(!ctx.accounts.config.paused, LunaError::Paused);
+        require!(name.len() <= MAX_NAME && uri.len() <= MAX_URI, LunaError::MetadataTooLong);
+        let a = &ctx.accounts;
+        let custody_seeds: &[&[u8]] = &[b"custody", &[a.config.custody_bump]];
+        let asset_seeds: &[&[u8]] = &[b"character-asset", &character_key, &[ctx.bumps.asset]];
+        metaplex::create_asset(&a.asset, &a.character_collection, &a.custody, &a.service.to_account_info(), &a.wallet,
+            &a.system_program.to_account_info(), &a.core_program, &name, &uri, true, &[custody_seeds, asset_seeds])?;
+        let r = &mut ctx.accounts.record;
+        r.character_key = character_key;
+        r.asset = ctx.accounts.asset.key();
+        r.state = CharacterState::Active;
+        r.snapshot = 1;
+        r.last_op = op_id;
+        r.bump = ctx.bumps.record;
+        emit!(CharacterEnrolled { version: VERSION, op_id, character_key, asset: r.asset, owner: ctx.accounts.wallet.key() });
+        Ok(())
+    }
+
+    /// Approved snapshot: new metadata URI for a living character's record.
+    pub fn snapshot_character(ctx: Context<CharacterUpdate>, op_id: [u8; 16], uri: String) -> Result<()> {
+        require!(!ctx.accounts.config.paused, LunaError::Paused);
+        require!(uri.len() <= MAX_URI, LunaError::MetadataTooLong);
+        require!(ctx.accounts.record.state == CharacterState::Active, LunaError::BadState);
+        let a = &ctx.accounts;
+        metaplex::update_uri(&a.asset, &a.character_collection, &a.service.to_account_info(), &a.custody,
+            &a.system_program.to_account_info(), &a.core_program, &uri, &[&[b"custody", &[a.config.custody_bump]]])?;
+        let r = &mut ctx.accounts.record;
+        r.snapshot += 1;
+        r.last_op = op_id;
+        emit!(CharacterSnapshot { version: VERSION, op_id, character_key: r.character_key, asset: r.asset, snapshot: r.snapshot });
+        Ok(())
+    }
+
+    /// Death or retirement: memorial metadata, then the record thaws into a transferable memorial with no gameplay use.
+    /// Final and idempotent; no instruction returns a record to Active. Not blocked by pause.
+    pub fn retire_character(ctx: Context<CharacterUpdate>, op_id: [u8; 16], uri: String) -> Result<()> {
+        if ctx.accounts.record.state == CharacterState::Retired { return Ok(()); }
+        require!(uri.len() <= MAX_URI, LunaError::MetadataTooLong);
+        let a = &ctx.accounts;
+        let seeds: &[&[&[u8]]] = &[&[b"custody", &[a.config.custody_bump]]];
+        metaplex::update_uri(&a.asset, &a.character_collection, &a.service.to_account_info(), &a.custody,
+            &a.system_program.to_account_info(), &a.core_program, &uri, seeds)?;
+        metaplex::set_frozen(&a.asset, &a.character_collection, &a.service.to_account_info(), &a.custody,
+            &a.system_program.to_account_info(), &a.core_program, false, seeds)?;
+        let r = &mut ctx.accounts.record;
+        r.state = CharacterState::Retired;
+        r.last_op = op_id;
+        emit!(CharacterRetired { version: VERSION, op_id, character_key: r.character_key, asset: r.asset });
+        Ok(())
+    }
 }
 
 // ---------------------------------------------------------------- accounts
@@ -212,6 +270,20 @@ pub struct ItemRecord {
     pub bump: u8,
 }
 
+#[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, PartialEq, Eq, InitSpace)]
+pub enum CharacterState { Active, Retired }
+
+#[account]
+#[derive(InitSpace)]
+pub struct CharacterRecord {
+    pub character_key: [u8; 32],
+    pub asset: Pubkey,
+    pub state: CharacterState,
+    pub snapshot: u32,
+    pub last_op: [u8; 16],
+    pub bump: u8,
+}
+
 // ---------------------------------------------------------------- contexts
 
 #[derive(Accounts)]
@@ -226,6 +298,9 @@ pub struct Initialize<'info> {
     /// CHECK: created by Core.
     #[account(mut, seeds = [b"collection", b"equipment"], bump)]
     pub equipment_collection: UncheckedAccount<'info>,
+    /// CHECK: created by Core.
+    #[account(mut, seeds = [b"collection", b"character"], bump)]
+    pub character_collection: UncheckedAccount<'info>,
     /// CHECK: address constraint.
     #[account(address = metaplex::CORE)]
     pub core_program: UncheckedAccount<'info>,
@@ -353,6 +428,55 @@ pub struct RetireItem<'info> {
     pub core_program: UncheckedAccount<'info>,
 }
 
+#[derive(Accounts)]
+#[instruction(op_id: [u8; 16], character_key: [u8; 32])]
+pub struct EnrolCharacter<'info> {
+    #[account(mut)]
+    pub service: Signer<'info>,
+    #[account(seeds = [b"config"], bump = config.bump, has_one = service, has_one = character_collection)]
+    pub config: Account<'info, Config>,
+    #[account(init, payer = service, space = 8 + CharacterRecord::INIT_SPACE, seeds = [b"character", character_key.as_ref()], bump)]
+    pub record: Account<'info, CharacterRecord>,
+    /// CHECK: character asset PDA, created by Core.
+    #[account(mut, seeds = [b"character-asset", character_key.as_ref()], bump)]
+    pub asset: UncheckedAccount<'info>,
+    /// CHECK: the account's linked wallet that holds the record.
+    pub wallet: UncheckedAccount<'info>,
+    /// CHECK: PDA.
+    #[account(seeds = [b"custody"], bump = config.custody_bump)]
+    pub custody: UncheckedAccount<'info>,
+    /// CHECK: matched by has_one.
+    #[account(mut)]
+    pub character_collection: UncheckedAccount<'info>,
+    /// CHECK: address constraint.
+    #[account(address = metaplex::CORE)]
+    pub core_program: UncheckedAccount<'info>,
+    pub system_program: Program<'info, System>,
+}
+
+#[derive(Accounts)]
+pub struct CharacterUpdate<'info> {
+    #[account(mut)]
+    pub service: Signer<'info>,
+    #[account(seeds = [b"config"], bump = config.bump, has_one = service, has_one = character_collection)]
+    pub config: Account<'info, Config>,
+    #[account(mut, seeds = [b"character", record.character_key.as_ref()], bump = record.bump, has_one = asset)]
+    pub record: Account<'info, CharacterRecord>,
+    /// CHECK: matched by has_one.
+    #[account(mut)]
+    pub asset: UncheckedAccount<'info>,
+    /// CHECK: PDA.
+    #[account(seeds = [b"custody"], bump = config.custody_bump)]
+    pub custody: UncheckedAccount<'info>,
+    /// CHECK: matched by has_one.
+    #[account(mut)]
+    pub character_collection: UncheckedAccount<'info>,
+    /// CHECK: address constraint.
+    #[account(address = metaplex::CORE)]
+    pub core_program: UncheckedAccount<'info>,
+    pub system_program: Program<'info, System>,
+}
+
 // ---------------------------------------------------------------- events (all carry `version`)
 
 #[event] pub struct Paused { pub version: u8, pub paused: bool }
@@ -362,6 +486,10 @@ pub struct RetireItem<'info> {
 #[event] pub struct ItemReleased { pub version: u8, pub op_id: [u8; 16], pub item_key: [u8; 32], pub asset: Pubkey, pub owner: Pubkey, pub exports: u32 }
 #[event] pub struct StrayRecovered { pub version: u8, pub op_id: [u8; 16], pub item_key: [u8; 32], pub asset: Pubkey, pub owner: Pubkey }
 #[event] pub struct ItemRetired { pub version: u8, pub op_id: [u8; 16], pub item_key: [u8; 32], pub asset: Pubkey }
+
+#[event] pub struct CharacterEnrolled { pub version: u8, pub op_id: [u8; 16], pub character_key: [u8; 32], pub asset: Pubkey, pub owner: Pubkey }
+#[event] pub struct CharacterSnapshot { pub version: u8, pub op_id: [u8; 16], pub character_key: [u8; 32], pub asset: Pubkey, pub snapshot: u32 }
+#[event] pub struct CharacterRetired { pub version: u8, pub op_id: [u8; 16], pub character_key: [u8; 32], pub asset: Pubkey }
 
 #[error_code]
 pub enum LunaError {

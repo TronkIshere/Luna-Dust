@@ -1,0 +1,11 @@
+{
+  "name": "Ser Aldric (memorial)",
+  "description": "Memorial of a fallen Knight. Death is permanent: this collectible carries no roster, revival, power or account rights.",
+  "attributes": [
+    {"trait_type": "status", "value": "memorial"},
+    {"trait_type": "grants_gameplay", "value": "false"},
+    {"trait_type": "class", "value": "canto1:knight"},
+    {"trait_type": "cause_of_death", "value": "Root-Mother, Tidecaves"},
+    {"trait_type": "epitaph", "value": "He kept the lamp lit."}
+  ]
+}
