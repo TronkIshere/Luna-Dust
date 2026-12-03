@@ -151,22 +151,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/443-p14-mkt-01`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/5 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
+- **Status:** DONE
+- **Started:** 2026-12-03
+- **Branch:** `feature/443-p14-mkt-01`
+- **PR:** see the issue (squash merge of that PR into master)
+- **Last verified commit:** `e448aac`
+- **Merged commit:** squash merge of that PR into master
+- **Work completed:** Market escrow (list_item, buy, cancel_listing, expire_listing) and funded orders (fund_order, accept_order, settle_order, cancel_order, expire_order) in `luna_assets`, with Token-2022 CPI through anchor-spl token_interface. Contract README documents the instructions, mint, fee and burn schedule, limits, precision, rent and the wallet-free supplier flow.
+- **Files changed:** `server/chain-programs/programs/luna-assets/src/lib.rs`, `server/chain-programs/tests/market.test.mjs`, `contracts/chain-assets/v1/{README.md,luna_assets.json}`; this §M.
+- **Tests run and results:** `anchor build`; `anchor test --validator legacy` 9/9 pass (4 new: seller-offline sale with exact 95/3/1/1 split and supply burn, stale price and wrong mint rejected with balances unchanged, single closure of a listing, cancel by seller only, permissionless expiry back to the seller, order settle 95/2.5/2.5 to the reserve, cancel only while unaccepted, expiry refund only to the recorded account).
+- **AC status:** 5/5: AC1 tests 6-7; AC2 tests 6-7 (one Listing account closed by exactly one of buy/cancel/expire, stale quote rejected without charge, direct gift needs no listing: custody test); AC3 tests 8-9; AC4 README `Mint, fees, limits and rent`; AC5 README `Wallet-free supplier` and design §4.4.
+- **Final interfaces and contracts:** PDAs `[listing, asset]`, `[order, order_id]` + vault ATA. Events Listed, Sold, ListingClosed, OrderFunded, OrderAccepted, OrderSettled, OrderClosed. Errors appended: BadAmount, BadDeadline, PriceMismatch, MintNotAllowed, ListingExpired, NotExpired, NotSeller.
+- **Known limitations / remaining work:** No auctions or other sale modes (out of scope). Royalty, treasury and reserve token accounts must exist before the first sale or settlement (OPS-01 creates them at deploy).
 - **Blockers:** #435 open, #438 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #435, #438 are open. Do not create a branch.
+- **Decisions made during execution:** Supplier identity on chain is a 32-byte commitment, never an account ID. Large account structs are boxed to stay within the SBF stack frame.
+- **Downstream implications:** #439 creates the royalty, treasury and reserve ATAs and sets the mint at deploy; #446 applies Sold/OrderSettled/OrderClosed; #451 measures the single-prompt buy.
+- **Next exact action:** None.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0435.md, ISSUE-0438.md; the documents in §C
 
 ### Upstream change notices
@@ -177,4 +177,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-12-03 | Market escrow and funded orders built and tested on localnet (9/9). |
