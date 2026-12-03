@@ -1,0 +1,130 @@
+{
+ "started": "2026-12-03T14:13:15Z",
+ "steps": [
+  {
+   "step": "export canonical sword to A",
+   "item": "account:55:knight_1.weapon",
+   "asset": "Co8nvuTd9e2G33LxJiYdMnCT54q49gLuVDLQz63XGBGR",
+   "signature": "3bNGmxJ9Rm3HwyJV2qHyxCtHezJd5bCgpA7hLnjKHP5zvw5sJSWMhANbvUDHyEBRxmGZvx3RtrSFE7HbU6G1xwfX",
+   "state": "applied",
+   "duplicate_request_same_operation": true,
+   "in_A_inventory": false
+  },
+  {
+   "step": "direct gift A -> B",
+   "signature": "369a7tB7QvK4Pi7FqBV6q9A8qcgvMzd7563f4WjZv7wmJCrrfongCfMX4haaivj1cT9XGkmBvLva6sceus6Z5ETF",
+   "recipient_linked": true,
+   "fee": {
+    "lamports": 5000,
+    "payer": "wallet"
+   },
+   "project_fee": 0,
+   "B_sees_item_after_s": 26.1,
+   "A_still_holder": false
+  },
+  {
+   "step": "return by B",
+   "signature": "2d8DZ8niEPLQmo1pbE1t8cT9hAdM2LzUt198jAKJgHmtbXF2QTm5QxHS1dxgxow9AphD4SnpEb1U7X7ykDiEuN9y",
+   "state": "applied",
+   "in_B_inventory": true,
+   "in_A_inventory": false,
+   "duplicate_wire": "rejected by the cluster (already processed)",
+   "receipts_for_signature": "1"
+  },
+  {
+   "step": "repeat release to B",
+   "signature": "3hAWxKA2BYpXxVXYXfJNyq7JJm8g8cLEzLVkt6ZJpsAW7P5QTDNfKQM7tSSaYmTJAa4pP6BRcdC2PPtwQqL6dqqM",
+   "state": "applied",
+   "same_asset": true,
+   "rent": 0,
+   "chain_assets_rows": "1"
+  },
+  {
+   "step": "B lists for 100 tLD (seller then offline)",
+   "listed": "4QJwxm9JKn9qXfzJ6DnWfYecfbPpCvobNWDQfgRk3JWi5ihpQcwtg7t4GFBEW3ssiasboEmDYibwzXUrwMbMwYb2",
+   "asset": "Co8nvuTd9e2G33LxJiYdMnCT54q49gLuVDLQz63XGBGR",
+   "owner_after_list": "EbAohbYNfM6x52N655ySWYTV2pvHKYZzvF4hYYjC3LVz"
+  },
+  {
+   "step": "C buys with one signature",
+   "buyer": "H7XvMhnFDvokGxk7i5pJSzB4gCTWhKRz81kbL1eJJGCn",
+   "sold": "M7jxxBBgswQx8MmziG3JQruN5UxbENsXXxRGkPo3sJZTMqxZdZgxLsvaCXLngRTzVPTwCGK7c8Ch2mRaZuCHbzi",
+   "owner_after_buy": "H7XvMhnFDvokGxk7i5pJSzB4gCTWhKRz81kbL1eJJGCn",
+   "listing_closed": true,
+   "buyer_paid": 100000000,
+   "seller_received": 95000000,
+   "royalty_received": 3000000,
+   "treasury_received": 1000000,
+   "B_sees_not_holder_after_s": 0.0,
+   "in_B_inventory": false,
+   "java_holder": "EbAohbYNfM6x52N655ySWYTV2pvHKYZzvF4hYYjC3LVz"
+  },
+  {
+   "step": "character record enrol + retire",
+   "enrol": "53bbWuFrfuBb98LGcuoSdhgE1S9Uj473meniKaZuo8nfsQLzsufwz2Tno8you6QYLvyW6qEtGoggDozosmoyjzhh",
+   "retire": "5Nf6UoiHQmwdC1piHiqwGiVfTCe5LH6xP2Lk2DzPRcBGMizXCgLSrDhJJiBmTWzbYX3zsWE82bjHGkGjM4Rowihc",
+   "asset": "DP4XwUSNNeKcx26xGVKGnBK39VQQmL6kTt2TUSAfE5y5",
+   "owner": "3EascK1ckXx7WJAicxJ6XwU8cXuzaxiy33D7QhyKLWHs",
+   "state": "retired"
+  },
+  {
+   "step": "funded order settle (wallet-free supplier)",
+   "fund": "5eJkNus1Qb1s2hC3xvBLAJFssaJbXs4N1AzhWEHC6QM1qMd42D5D6Mr8oHphhrFeYpxsDAaFPye7wDyiuacAuuT9",
+   "accept": "2SjjP8dFPwexEZMAFa35DtaWRj7RE9ci1PULvqXDxueUYi7h8HK3QC7MzxyMXY6E6u7xKNJ44QR7h94LNf7mNAqY",
+   "settle": "3tzerq6YMFvEzzqxXo5Wm11o9CeFyqgTLNvFzXBB7z2Ka8msn9ss4V4Q9PWuujvoxzrfPhxSewkRes3xYrr4VcYe",
+   "funder_paid": 2000000,
+   "reserve_received": 1900000,
+   "order_closed": true
+  },
+  {
+   "step": "worker restart with an export in flight",
+   "ready_after_s": 14.5,
+   "state": "applied",
+   "outbox": "finalized attempts=1",
+   "chain_assets_rows": "1",
+   "in_D_inventory": false
+  },
+  {
+   "step": "legacy dry run",
+   "http": 200,
+   "items": 2,
+   "addresses": 3,
+   "dispositions": {
+    "quarantine": 1,
+    "historical": 1,
+    "import canonical": 1
+   },
+   "blocking": 1,
+   "open_listing_total": 0,
+   "pending_legacy_intents": 0
+  },
+  {
+   "step": "reconciliation",
+   "duplicate_assets": "0",
+   "duplicate_asset_addresses": "0",
+   "new_quarantined_operations": 0,
+   "unapplied_receipts": "0",
+   "operations_not_terminal": "2",
+   "schema_version": "34"
+  }
+ ],
+ "accounts": {
+  "a": {
+   "id": "55",
+   "wallet": "3EascK1ckXx7WJAicxJ6XwU8cXuzaxiy33D7QhyKLWHs"
+  },
+  "b": {
+   "id": "56",
+   "wallet": "GQ55sHnVbTRrMjw8TjSz9MDtMFwGxYz9CbRQKW383Pcy"
+  },
+  "d": {
+   "id": "57",
+   "wallet": "E3rg4q4QuYCfQ2ZGnetc1CgTHLYHLmrNbPXUHPfHuwWk"
+  },
+  "admin": {
+   "id": "58",
+   "wallet": null
+  }
+ },
+ "finished": "2026-12-03T14:16:47Z"
+}

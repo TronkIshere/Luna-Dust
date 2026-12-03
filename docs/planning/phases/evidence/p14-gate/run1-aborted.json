@@ -1,0 +1,49 @@
+{
+ "started": "2026-12-03T14:09:08Z",
+ "steps": [
+  {
+   "step": "export canonical sword to A",
+   "item": "account:53:knight_1.weapon",
+   "asset": "Cwb932asv8irMK57b6g6dcKEuKvXPrUuJYzYvtk5e7gU",
+   "signature": "3ax1rxJTGkk11oRH3igTcP13ciyTMxW6ECauxf2RFPfkbZb3eFBfkZ5BsWqdkSqWxKFvzvBgkd2sDtjreZBKesQV",
+   "state": "applied",
+   "duplicate_request_same_operation": true,
+   "in_A_inventory": false
+  },
+  {
+   "step": "direct gift A -> B",
+   "signature": "4mXcSqzmnYkPR5CrvXtEwGeHRCjcrUUERpin3r1UNfvbdQFrEPCwrwsXKPBSqxaUuhiJprMKgn6p2FDEiWpqQFUz",
+   "recipient_linked": true,
+   "fee": {
+    "lamports": 5000,
+    "payer": "wallet"
+   },
+   "project_fee": 0,
+   "B_sees_item_after_s": 16.1,
+   "A_still_holder": false
+  },
+  {
+   "step": "return by B",
+   "signature": "2v6RV2cRBSbFnv6PvcdkC4tuvKhLqzGXkvcQDDdv8U4rKHgfyEyN7KY2xk5r9Ey95gvYWJGsDGQovzhEno5uu1UD",
+   "state": "applied",
+   "in_B_inventory": true,
+   "in_A_inventory": false,
+   "duplicate_wire": "rejected by the cluster (already processed)",
+   "receipts_for_signature": "1"
+  },
+  {
+   "step": "repeat release to B",
+   "signature": "LLp7xKDXyehE4jvBewv5MXPrSdEr7hKLaM76K8egvZbjCcMjYDCF3eBhdsBuxGokXDS1tjqnpqa5PWBPDHNi4De",
+   "state": "applied",
+   "same_asset": true,
+   "rent": 0,
+   "chain_assets_rows": "1"
+  },
+  {
+   "step": "B lists for 100 tLD (seller then offline)",
+   "listed": "1hhk4PhYxiPp2o4Bhp4JW6ndbGe6fZio8rz4Fr9rxayw5Rx7RXepRYkGmJkAWCRYMZtL8EKXLXK9wfSyTtLRQ3B",
+   "asset": "Cwb932asv8irMK57b6g6dcKEuKvXPrUuJYzYvtk5e7gU",
+   "owner_after_list": "EbAohbYNfM6x52N655ySWYTV2pvHKYZzvF4hYYjC3LVz"
+  }
+ ]
+}

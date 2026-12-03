@@ -79,6 +79,10 @@ public class LegacyMigration {
                 disposition = parked ? HISTORICAL : QUARANTINE;
                 reason = parked ? "deposited: parked in legacy custody for good, not playable, kept for lineage"
                         : "legacy custody address no longer holds the asset (" + (owner == null ? "missing" : "owner " + owner) + ")";
+            } else if (Boolean.TRUE.equals(w.get("imported"))) {
+                // Governed by the new program from here on: a return through it unlocks the game item (GATE-01 finding).
+                disposition = IMPORT;
+                reason = "already imported";
             } else if (!"finalized".equals(w.get("mint"))) {
                 disposition = LEGACY;
                 reason = "legacy mint not finalized (" + w.get("mint") + "): let it finalize or expire before cutover";
@@ -88,9 +92,6 @@ public class LegacyMigration {
             } else if (!lockedBy(((Number) w.get("account_id")).longValue(), item, w.get("id").toString())) {
                 disposition = QUARANTINE;
                 reason = "additional playable copy: the game item is not locked by this withdrawal";
-            } else if (Boolean.TRUE.equals(w.get("imported"))) {
-                disposition = IMPORT;
-                reason = "already imported";
             } else if (w.get("listing") != null) {
                 obligation = ((Number) w.get("price")).longValue();
                 openListingTotal += obligation;

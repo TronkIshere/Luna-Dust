@@ -14,7 +14,7 @@ Evidence for [#439](https://github.com/TronkIshere/Luna-Dust/issues/439) `P14-OP
 | Config | `ChS45zA1ve4pitTRn7wkXASr8oevxnjGXcDEVqZ1JBtp` ([initialize](https://explorer.solana.com/tx/zQ7pCzrqp98hvWzGGjGaqVkSHG139h7f2LyPbe9e6BAyGY3bBWFDq3Ghth7452wBzmoRfaYiCv27LKKbNpFuncf?cluster=devnet), [unpause](https://explorer.solana.com/tx/2nUEdrweWiicHF6wnYJUdudbEnu6wagMFQ6rtna3B9Rj8Eut52TZgeQvxp7PsaTz5CtkLqSivApEGHHheAkP5YYE?cluster=devnet)) |
 | Collections | Equipment `8j2QWH7RS5f6WwpaTHXsaKEZdnvnmR7cTuQK9TVkbsBp`, characters `48RykZAqNbBpR7Jpmxudp1tu2WiTincZFS8xMMFFuzcQ` |
 | Test mint (Token-2022, 6 decimals) | [`F17MYzzeHW1wZ8obidydUbR7PS6SVcK1kVdin85YN1J2`](https://explorer.solana.com/address/F17MYzzeHW1wZ8obidydUbR7PS6SVcK1kVdin85YN1J2?cluster=devnet), mint authority = service signer |
-| Treasury/royalty, reserve token accounts | `A87jtBFg6BZYMUmTuzBTb3dq6Qeeqmx8fDxQVWUSyVqE` (admin), `7CxBYHM8TRnTD19R2wCqzNv8bm1JqcBzL3e8RR8VZcdv` (service) |
+| Treasury, royalty, reserve token accounts | `A87jtBFg6BZYMUmTuzBTb3dq6Qeeqmx8fDxQVWUSyVqE` (admin, treasury), `D2vKeKsgiyiVmerWBK3KcvPaGCJgjcK1nawpv7afJxhM` (royalty wallet `GxyVTMJMH9aKoReUAY5WsTQkZfzbegKR6UhDhGPRes87`, since GATE-01: royalty and treasury must differ, see [P14_GATE.md](P14_GATE.md#findings)), `7CxBYHM8TRnTD19R2wCqzNv8bm1JqcBzL3e8RR8VZcdv` (service, reserve) |
 
 ## Qualification run
 
