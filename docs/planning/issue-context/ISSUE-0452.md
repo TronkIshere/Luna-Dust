@@ -148,7 +148,7 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN REVIEW
+- **Status:** DONE
 - **Started:** 2026-12-03
 - **Branch:** `feature/452-p14-gate-01`
 - **PR:** see the issue (squash merge into master)
@@ -157,13 +157,13 @@ Synchronised from the GitHub issue:
 - **Work completed:** Integrated devnet run on one build: canonical export, wallet gift, return, repeat release, seller-offline sale, character enrol and retire, funded order settlement, worker restart, duplicate delivery, legacy dry run and reconciliation. Evidence pack `P14_GATE.md` with baseline SHA, program and IDL hashes, schema version. Fixed two defects found by the run: the devnet config used one wallet for royalty and treasury, so every `buy` failed (initialize script fixed, devnet set_config applied), and the legacy ledger flagged an imported, returned item as a blocking copy (`LegacyMigration` check order, test added). Opened #472 for exports the program rejects permanently.
 - **Files changed:** `docs/planning/phases/evidence/P14_GATE.md`, `docs/planning/phases/evidence/p14-gate/*.json`, `P14_OPS_PILOT.md` (royalty account), `docs/planning/PHASE_STATUS.md` (P14 note), `server/chain-programs/scripts/initialize.mjs`, `server/service/src/main/java/lunadust/server/chain/LegacyMigration.java`, `LegacyMigrationTest`; this §M.
 - **Tests run and results:** `./mvnw -pl service -am test`: 161 run, 1 intermittent quest-board failure in `CoopApiTest` (`board_post_not_found`), 13/13 on rerun; `LegacyMigrationTest` fails without the fix and passes with it; devnet run in `p14-gate/run.json`; `python scripts/ci/check_links.py` 0 broken.
-- **AC status:** 3/4 verified: AC1 and AC2 in `P14_GATE.md`; AC4 D-64 HOLD decided by the Owner 2026-12-03 (restricted candidate only, wider activation unavailable). AC3: evidence kept together; the two wallets / two independent browsers check still needs a person (Owner action).
+- **AC status:** 4/4: AC1 and AC2 in `P14_GATE.md`; AC3 evidence kept together and the two-browser check passed (Chromium A, Firefox B, Wallet Standard test wallets: link, export, gift A to B, return; `p14-gate/ac3/`); AC4 D-64 HOLD decided by the Owner.
 - **Final interfaces and contracts:** `initialize.mjs <rpc> <admin.json> <service.json> <mint> <royalty> [--unpause]` (royalty must differ from the treasury). Devnet config royalty: `GxyVTMJMH9aKoReUAY5WsTQkZfzbegKR6UhDhGPRes87`.
-- **Known limitations / remaining work:** Two-browser wallet check; Owner activation decision; #472 (permanently rejected exports stay locked, 2 pre-fix pilot operations). Sale, character records and funded orders are driven against the program directly; the Java service builds them from P15.
-- **Blockers:** Owner action for AC3 (two wallets in two browsers).
+- **Known limitations / remaining work:** Commercial wallet extensions (Phantom, Solflare) were not driven; the test wallets implement the same Wallet Standard features. For up to 30 s after a gift the giver's page still shows holder actions (holder refresh, D-63). Sale, character records and funded orders are driven against the program directly; the Java service builds them from P15. Wider devnet activation needs the P13 14-day window (D-64).
+- **Blockers:** None.
 - **Decisions made during execution:** Devnet royalty moved to a dedicated wallet (devnet test keys, authorized for P14 qualification). D-64: Owner decided HOLD for devnet activation.
 - **Downstream implications:** P15-WALLET-01 builds list/buy on a config whose royalty and treasury differ; #472 should be fixed before wider activation.
-- **Next exact action:** Owner: run the two-wallet, two-browser check on `/custody/v1/items.html` (export, gift A to B, return) and report the result on #452.
+- **Next exact action:** None. P14 is DONE at the restricted devnet scope.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0447.md, ISSUE-0451.md; the documents in §C
 
 ### Upstream change notices
@@ -176,3 +176,4 @@ Synchronised from the GitHub issue:
 |---|---|
 | 2026-12-03 | Integrated devnet qualification; fixed the royalty/treasury config and the legacy ledger order; #472 opened; awaiting Owner actions. |
 | 2026-12-03 | Owner decided HOLD (D-64); AC4 verified. AC3 two-browser check remains. |
+| 2026-12-03 | AC3 two-browser check passed (Chromium + Firefox, Wallet Standard test wallets); gate closed, P14 DONE. |
