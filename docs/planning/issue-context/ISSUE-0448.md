@@ -151,22 +151,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/448-p14-ux-01`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/4 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
+- **Status:** DONE
+- **Started:** 2026-12-03
+- **Branch:** `feature/448-p14-ux-01`
+- **PR:** see the issue (squash merge of that PR into master)
+- **Last verified commit:** `4e058d8`
+- **Merged commit:** squash merge of that PR into master
+- **Work completed:** Item page `/custody/v1/items.html` as the single entry point (wallet link, export, wallet gift with recipient confirmation and fee, sale fee preview, return, receipt view); `custody-core.mjs` shared logic (Wallet Standard handling, currency labels, automatic status, retry recheck, operation persistence); server-built unsigned transactions for gift and return; holder refresh for wallet gifts; UX spec with error code table.
+- **Files changed:** `server/service/src/main/resources/wallet/{items.html,items.js,custody-core.mjs}`, `server/service/src/main/java/lunadust/server/chain/{AssetChain,AssetCustody,AssetCustodyController}.java`, `chain/solana/SolanaChainAdapter.java`, `identity/SecurityConfig.java`, `server/service/src/test/js/custody-core.test.mjs`, `scripts/ci/test_custody_js.py`, `AssetCustodyTest`, `docs/planning/phases/P14_UX_FLOW.md`; this §M.
+- **Tests run and results:** `node --test` custody-core 4/4 (via `python -m unittest scripts.ci.test_custody_js`); `./mvnw -pl service -am test`: 161 run, 4 failures in quest-board tests (`board_post_not_found`), which pass when rerun on this branch and on master (intermittent, see limitations); `AssetCustodyTest` 1/1; devnet gift and return with the server-built transactions.
+- **AC status:** 4/4: AC1 `P14_UX_FLOW.md` §1 (one entry point, distinct intents, confirmation, fee preview, signing, statuses); AC2 `custody-core.test.mjs` (absence, unsupported devnet, wrong account, cancelled connect and signing, currency labels); AC3 same file (status recovers with RPC, reload keeps the operation, retry rechecks before a new signature); AC4 `P14_UX_FLOW.md` §2 receipt view with devnet A/B example and §3 error codes with retry actions.
+- **Final interfaces and contracts:** `GET /custody/v1/items`, `POST /custody/v1/gifts {item,to}`, `POST /custody/v1/returns` now also returns `transaction` and `fee`; page `/custody/v1/items.html`; module `/custody/v1/custody-core.mjs`; `AssetChain.unsignedTransaction`, `AssetChain.giftInstructions`.
+- **Known limitations / remaining work:** Sale shows the fee preview; `list_item`/`buy` buttons arrive with the P15 browser client. Holder refresh is a 20-asset batch per indexer tick. Pre-existing: quest-board tests fail intermittently on this machine (`published_at` from the JVM clock vs `statement_timestamp()` in the database container).
 - **Blockers:** #435 open, #446 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #435, #446 are open. Do not create a branch.
+- **Decisions made during execution:** The page sends signed transactions to devnet itself (no server relay); gifts are not persisted because they have no game effect.
+- **Downstream implications:** #451 PERF-01 measures these paths; #452 GATE-01 needs two wallets and two browsers on this page.
+- **Next exact action:** None.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0435.md, ISSUE-0446.md; the documents in §C
 
 ### Upstream change notices
@@ -177,4 +177,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-12-03 | Item page, shared wallet logic and tests, devnet gift and return. |

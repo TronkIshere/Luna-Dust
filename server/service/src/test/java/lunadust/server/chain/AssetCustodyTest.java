@@ -52,7 +52,7 @@ class AssetCustodyTest {
 
     @Test
     void exportGiftAndReturnApplyOnceFromFinalizedMatchingReceipts() {
-        String ownerWallet = "owner-" + UUID.randomUUID(), friendWallet = "friend-" + UUID.randomUUID();
+        String ownerWallet = new org.p2p.solanaj.core.Account().getPublicKeyBase58(), friendWallet = new org.p2p.solanaj.core.Account().getPublicKeyBase58();
         long owner = signUp(ownerWallet), friend = signUp(friendWallet);
         String sword = expeditions.detachedCompany(owner, 0).tradeCompany(owner).inventory().gear().entrySet().stream()
                 .filter(e -> "knight_sword".equals(e.getValue().template())).findFirst().orElseThrow().getKey();
@@ -112,7 +112,24 @@ class AssetCustodyTest {
         assertEquals("wallet_not_holder", assertThrows(ApiException.class, () -> custody.prepareReturn(owner, "return-x", sword)).code());
         var plan = List.of(new WeaponChain.Instruction("luna_assets", List.of(), "return"));
         when(chain.returnInstructions(anyString(), eq(key), eq(asset), eq(friendWallet), anyString())).thenReturn(plan);
+        when(chain.unsignedTransaction(anyString(), anyList())).thenReturn("dW5zaWduZWQ=");
+        // UX-01: the holder's item list, the wallet gift quote and the unsigned transactions the wallet signs.
+        assertTrue(custody.items(friend).isEmpty(), "a gift has no event: unseen until the holder refresh");
+        custody.index();
+        var listed = custody.items(friend);
+        assertEquals(1, listed.size());
+        assertEquals(true, listed.getFirst().get("held_by_you"));
+        assertEquals(1, ((List<?>) listed.getFirst().get("history")).size(), "the export by the first owner is visible as A evidence");
+        when(chain.giftInstructions(eq(asset), eq(false), eq(friendWallet), eq(ownerWallet))).thenReturn(plan);
+        var gift = custody.gift(friend, sword, ownerWallet);
+        assertEquals(true, gift.get("recipient_linked"));
+        assertEquals("dW5zaWduZWQ=", gift.get("transaction"));
+        assertEquals(Map.of("payer", "wallet", "lamports", 5_000L), gift.get("fee"));
+        assertEquals("gift_to_self", assertThrows(ApiException.class, () -> custody.gift(friend, sword, friendWallet)).code());
+        assertEquals("invalid_recipient", assertThrows(ApiException.class, () -> custody.gift(friend, sword, "not an address")).code());
+        assertEquals("wallet_not_holder", assertThrows(ApiException.class, () -> custody.gift(owner, sword, friendWallet)).code());
         var returning = custody.prepareReturn(friend, "return-1", sword);
+        assertEquals("dW5zaWduZWQ=", returning.get("transaction"));
         UUID returnOp = (UUID) returning.get("operation");
         assertEquals(plan, returning.get("instructions"));
         assertEquals(returning, custody.prepareReturn(friend, "return-1", sword));
@@ -142,6 +159,13 @@ class AssetCustodyTest {
         assertEquals("quarantine", state(release));
         assertNotNull(item(friend, sword).lockedBy(), "a quarantined item stays unusable");
         assertEquals("quarantine", db.sql("SELECT state FROM chain_assets WHERE item_id=?").param(sword).query(String.class).single());
+
+        // The item page and its scripts are public; the data behind them needs a session.
+        var api = new ApiClient(port);
+        assertEquals(200, api.call("GET", "/custody/v1/items.html", null).statusCode());
+        assertEquals(200, api.call("GET", "/custody/v1/custody-core.mjs", null).statusCode());
+        assertEquals(200, api.call("GET", "/custody/v1/items.js", null).statusCode());
+        assertEquals(401, api.call("GET", "/custody/v1/items", null).statusCode());
 
         // RPC failure stays inside the indexer.
         when(chain.programSignatures("s5")).thenThrow(new IllegalStateException("rpc down"));
