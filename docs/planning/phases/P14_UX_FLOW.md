@@ -18,7 +18,7 @@ These are separate intents: a gift is a plain wallet-to-wallet transfer and neve
 
 **Status.** An operation's state comes from receipts, not from the send reply. The page polls `GET /custody/v1/operations/{id}` and keeps polling with backoff when the call or the RPC fails, so the status catches up by itself when the RPC recovers. `network` (`up`, `degraded`, `out_of_service`) is shown next to the state. The operation ID is kept in `localStorage` per account and in the URL (`?op=<id>`); reload, a closed tab or a cancelled signature resumes the same operation.
 
-**Retry.** A retried export or return reuses the stored `Idempotency-Key`, so the server returns the same operation. Before asking for a new signature, the page rechecks the operation. If it is `applied` or a receipt is recorded, the page follows it and asks for no signature. If the last signature is younger than 120 s (it may still land), it refuses with `retry_wait`. Only after that window is the same operation signed again.
+**Retry.** A retried export or return reuses the stored `Idempotency-Key`, so the server returns the same operation. Before asking for a new signature, the page rechecks the operation. If it is `applied` or a receipt is recorded, the page follows it and asks for no signature. If the last signature is younger than 120 s (it may still land), it refuses with `retry_wait`. Only after that window is the same operation signed again. An export whose transaction failed or expired (`incomplete`) can also be cancelled with **Huỷ xuất, giữ trong game** (`POST /custody/v1/operations/{id}/cancel`). The server first checks on chain that nothing happened (no asset for a first export, still in program custody for a release). It then unlocks the item and reports the operation as `cancelled`. A later retry with the same key never revives it ([#472](https://github.com/TronkIshere/Luna-Dust/issues/472)).
 
 **Currencies.** Gold (game), LD (game market balance), *LD thử nghiệm (devnet)* (Token-2022 test mint, 6 decimals) and *SOL thử nghiệm (devnet)* (fees, 9 decimals) always carry distinct labels.
 
@@ -68,3 +68,5 @@ HTTP problems carry a stable `code`. Wallet codes are raised by `custody-core.mj
 | `chain_unavailable` | API | 503 (retryable) | The RPC did not answer while the transaction was being built | Retry the same request |
 | `expedition_active` | API | 409 | The account is on an expedition | Return to Sanctuary |
 | `insufficient_capacity` | receipt apply | — (shown as `finalized_not_applied`, `detail`) | The pack is full when the return lands | Free a slot; the return applies by itself |
+| `not_cancellable` | API (`POST /custody/v1/operations/{id}/cancel`) | 409 | Only an export whose transaction failed or expired, with no receipt, can be cancelled | Wait for the status |
+| `chain_state_unexpected` | API (cancel) | 409 | The chain shows the export took effect (asset exists, or no longer in custody) | None: reconciliation follows the receipt (operator) |

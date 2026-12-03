@@ -39,7 +39,7 @@ The sale, the character record and the order were driven straight against the pr
 | Worker restart | The service was restarted right after D's export was queued. Ready in 14.5 s; the operation was `applied`, outbox `finalized attempts=1`, one `chain_assets` row |
 | Legacy dry run | After the fix (finding 2): 2 items, 3 addresses, dispositions import canonical 2, historical 1, **0 blocking**, open listing total 0, no pending legacy intent |
 | Whole database after the run | 0 items with more than one asset row, 0 asset addresses used twice, 0 new quarantined operations, 0 unapplied receipts |
-| Operations not terminal | 2: both are from #446 development, before the name fix, and both are stuck (finding 3, [#472](https://github.com/TronkIshere/Luna-Dust/issues/472)). None is from this run |
+| Operations not terminal | 2 at the time of the run, both from #446 development before the name fix (finding 3). They were cancelled after the #472 fix, and 0 remain |
 
 Running reconcile again much later reports `treasury balance changed` (0 → 1,900,000). That is the order settlement from this run paying the reserve. Reconcile compares against the cutover moment and is meant to run right after it ([migration evidence](P14_MIGRATION.md)).
 
@@ -52,7 +52,7 @@ Running reconcile again much later reports `treasury balance changed` (0 → 1,9
 2. **The legacy dry run flagged a migrated item as a blocking "additional playable copy" (fixed in this PR).** After an imported legacy asset was returned through the new program, its game item was unlocked. The ledger checked the lock before checking whether the asset was imported, so it reported the item as a blocking copy, and any later cutover or reconcile would abort.
    - Fix: the import check now comes first in `LegacyMigration`.
    - `LegacyMigrationTest` returns the imported asset and asserts `already imported` with 0 blocking rows. It fails without the fix.
-3. **A permanently rejected export keeps the item locked (open, [#472](https://github.com/TronkIshere/Luna-Dust/issues/472)).** A retry resends the first payload. Two pre-fix development operations on the pilot can never complete. No player is affected.
+3. **A permanently rejected export kept the item locked (fixed in [#472](https://github.com/TronkIshere/Luna-Dust/issues/472)).** A retry resent the first payload, so two pre-fix development operations on the pilot could never complete. An `incomplete` export can now be cancelled by the player or by an operator (`/admin/chain/operations/{id}/cancel`) once the chain shows it never took effect. Both pilot operations were cancelled on 2026-12-03: the swords are unlocked, and no operation on the pilot is pending.
 
 ## AC3 evidence kept together
 

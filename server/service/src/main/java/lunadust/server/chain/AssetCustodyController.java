@@ -51,6 +51,11 @@ class AssetCustodyController {
         return custody.prepareReturn(Long.parseLong(jwt.getSubject()), key, request.item());
     }
 
+    @PostMapping("/operations/{id}/cancel")
+    Map<String, Object> cancel(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
+        return custody.cancel(Long.parseLong(jwt.getSubject()), id);
+    }
+
     @GetMapping("/operations/{id}")
     Map<String, Object> status(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
         return custody.status(Long.parseLong(jwt.getSubject()), id);

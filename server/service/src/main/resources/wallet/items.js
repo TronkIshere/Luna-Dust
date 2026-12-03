@@ -52,7 +52,7 @@ function run(task) {
 
 const explorer = (kind, id) => 'https://explorer.solana.com/' + kind + '/' + encodeURIComponent(id) + '?cluster=devnet';
 const STATES = { submitted: 'Đã gửi, chờ xác nhận', incomplete: 'Chưa hoàn tất: thử lại', finalized_not_applied: 'Đã xác nhận, đang áp dụng',
-  applied: 'Hoàn tất', quarantine: 'Đang được kiểm tra', unknown: 'Mất kết nối, sẽ tự cập nhật' };
+  applied: 'Hoàn tất', quarantine: 'Đang được kiểm tra', cancelled: 'Đã huỷ, vật phẩm ở lại game', abandoned: 'Đã huỷ, vật phẩm ở lại game', unknown: 'Mất kết nối, sẽ tự cập nhật' };
 const NETWORK = { up: '', degraded: ' (Solana RPC chậm: trạng thái sẽ tự cập nhật)', out_of_service: ' (chuỗi tạm dừng)', unreachable: ' (mất kết nối)' };
 
 function button(container, label, action, secondary = true) {
@@ -118,6 +118,17 @@ function renderChainItem(item) {
     p.textContent = step.kind + ' · ' + (STATES[step.status] || step.status) + ' · ví ' + step.wallet + ' ';
     if (step.signature) link(p, 'giao dịch', explorer('tx', step.signature));
     row.append(p);
+  }
+  if (item.state === 'exporting' && item.operation_state === 'incomplete') {
+    // The export transaction failed or expired: cancel it to keep the item in the game, then export again if wanted (#472).
+    const actions = document.createElement('div');
+    actions.className = 'row';
+    button(actions, 'Huỷ xuất, giữ trong game', async () => {
+      await api('/custody/v1/operations/' + encodeURIComponent(item.operation) + '/cancel', 'POST');
+      store.drop(item.operation);
+      await load();
+    });
+    row.append(actions);
   }
   if (item.state === 'at_wallet' && item.held_by_you) {
     const actions = document.createElement('div');
