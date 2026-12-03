@@ -157,13 +157,13 @@ Synchronised from the GitHub issue:
 - **Work completed:** Integrated devnet run on one build: canonical export, wallet gift, return, repeat release, seller-offline sale, character enrol and retire, funded order settlement, worker restart, duplicate delivery, legacy dry run and reconciliation. Evidence pack `P14_GATE.md` with baseline SHA, program and IDL hashes, schema version. Fixed two defects found by the run: the devnet config used one wallet for royalty and treasury, so every `buy` failed (initialize script fixed, devnet set_config applied), and the legacy ledger flagged an imported, returned item as a blocking copy (`LegacyMigration` check order, test added). Opened #472 for exports the program rejects permanently.
 - **Files changed:** `docs/planning/phases/evidence/P14_GATE.md`, `docs/planning/phases/evidence/p14-gate/*.json`, `P14_OPS_PILOT.md` (royalty account), `docs/planning/PHASE_STATUS.md` (P14 note), `server/chain-programs/scripts/initialize.mjs`, `server/service/src/main/java/lunadust/server/chain/LegacyMigration.java`, `LegacyMigrationTest`; this §M.
 - **Tests run and results:** `./mvnw -pl service -am test`: 161 run, 1 intermittent quest-board failure in `CoopApiTest` (`board_post_not_found`), 13/13 on rerun; `LegacyMigrationTest` fails without the fix and passes with it; devnet run in `p14-gate/run.json`; `python scripts/ci/check_links.py` 0 broken.
-- **AC status:** 2/4 verified: AC1 and AC2 in `P14_GATE.md`. AC3: evidence kept together, but the two wallets / two independent browsers check needs a person (Owner action). AC4: the Owner's devnet activation decision against P13 is not recorded yet.
+- **AC status:** 3/4 verified: AC1 and AC2 in `P14_GATE.md`; AC4 D-64 HOLD decided by the Owner 2026-12-03 (restricted candidate only, wider activation unavailable). AC3: evidence kept together; the two wallets / two independent browsers check still needs a person (Owner action).
 - **Final interfaces and contracts:** `initialize.mjs <rpc> <admin.json> <service.json> <mint> <royalty> [--unpause]` (royalty must differ from the treasury). Devnet config royalty: `GxyVTMJMH9aKoReUAY5WsTQkZfzbegKR6UhDhGPRes87`.
 - **Known limitations / remaining work:** Two-browser wallet check; Owner activation decision; #472 (permanently rejected exports stay locked, 2 pre-fix pilot operations). Sale, character records and funded orders are driven against the program directly; the Java service builds them from P15.
-- **Blockers:** Owner actions for AC3 (two browsers) and AC4 (activation decision).
-- **Decisions made during execution:** Devnet royalty moved to a dedicated wallet (devnet test keys, authorized for P14 qualification).
+- **Blockers:** Owner action for AC3 (two wallets in two browsers).
+- **Decisions made during execution:** Devnet royalty moved to a dedicated wallet (devnet test keys, authorized for P14 qualification). D-64: Owner decided HOLD for devnet activation.
 - **Downstream implications:** P15-WALLET-01 builds list/buy on a config whose royalty and treasury differ; #472 should be fixed before wider activation.
-- **Next exact action:** Owner: run the two-wallet, two-browser check on `/custody/v1/items.html` and record the devnet activation decision on #452.
+- **Next exact action:** Owner: run the two-wallet, two-browser check on `/custody/v1/items.html` (export, gift A to B, return) and report the result on #452.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0447.md, ISSUE-0451.md; the documents in §C
 
 ### Upstream change notices
@@ -175,3 +175,4 @@ Synchronised from the GitHub issue:
 | Date | Session summary |
 |---|---|
 | 2026-12-03 | Integrated devnet qualification; fixed the royalty/treasury config and the legacy ledger order; #472 opened; awaiting Owner actions. |
+| 2026-12-03 | Owner decided HOLD (D-64); AC4 verified. AC3 two-browser check remains. |

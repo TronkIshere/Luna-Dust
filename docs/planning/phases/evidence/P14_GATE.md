@@ -69,8 +69,10 @@ Running reconcile again much later reports `treasury balance changed` (0 → 1,9
 
 ## AC4 Owner activation decision
 
-**Pending.** Under the P13 hold, devnet stays restricted to this qualification. The Owner records the decision on #452:
-- keep the restricted candidate, or
-- widen devnet once the 14-day condition is met.
+**Decided by the Owner on 2026-12-03: HOLD** ([D-64](../../../OPEN_QUESTIONS_AND_DECISIONS.md)). The P13 widening condition (the 14-day devnet window with invited players, measured against [P13 §6.5](../P13_SOLANA_ECOSYSTEM_EXPANSION.md)) has not been met, because that window has never run. The evidence therefore stays on the restricted candidate.
 
-Until then the restricted candidate is the only one available, and wider devnet activation is not available.
+| Rollout | Available |
+|---|---|
+| Restricted candidate: team-run test wallets, test mint, local pilot stack, demo data created by the team | Yes |
+| Invited or public players, hosted public server, wider devnet activation | **No**, until the 14-day window runs and the Owner decides again |
+| Mainnet, real value | No (G3/G4) |
