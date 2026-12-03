@@ -245,12 +245,19 @@ public final class Exploration {
     private final Map<String, Map<String, String>> exits;
     private final String rulesHash;
     private final Set<String> safeExits;
+    private final boolean explorationObjective;
 
     public Exploration(DungeonGenerator.Layout layout, Map<String, Feature> features) {
         this(layout, features, Set.of());
     }
 
     public Exploration(DungeonGenerator.Layout layout, Map<String, Feature> features, Set<String> safeExits) {
+        this(layout, features, safeExits, false);
+    }
+
+    public Exploration(DungeonGenerator.Layout layout, Map<String, Feature> features, Set<String> safeExits,
+                       boolean explorationObjective) {
+        this.explorationObjective = explorationObjective;
         this.safeExits = Set.copyOf(safeExits);
         this.layout = java.util.Objects.requireNonNull(layout);
         this.features = Map.copyOf(features);
@@ -264,6 +271,7 @@ public final class Exploration {
                 .append(room.kind()).append(' ').append(room.cell()).append(' ').append(room.template()).append(' ')
                 .append(new TreeMap<>(exits.get(id))).append(' ').append(this.features.get(id)));
         if (!safeExits.isEmpty()) contents.append("\nsafe_exits ").append(new TreeSet<>(safeExits));
+        if (explorationObjective) contents.append("\nexploration_objective");
         rulesHash = digest(contents.toString());
     }
 
@@ -509,6 +517,10 @@ public final class Exploration {
             boolean first = visited.add(roomId);
             transitions = Math.incrementExact(transitions);
             emit("room_entered", Map.of("room_id", roomId, "first_visit", first));
+            if (explorationObjective && !objectiveDone && roomId.equals(layout.objective())) {
+                objectiveDone = true;
+                emit("objective_completed", Map.of("room_id", roomId));
+            }
             setLight(Math.max(0, light - start.lightDecay()));
             LightBand band = LightBand.at(light);
             stressParty(band.stress, "darkness");

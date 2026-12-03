@@ -110,7 +110,7 @@ func _run() -> void:
 			arena.present(view)
 			var arena_size := size * actor.scale
 			var gap := actor.global_position.x - arena_size.x * 0.5 - knight.global_position.x
-			var arena_limit := CantoBossArt.ARENA_BOSS_BOUNDS + Vector2(0.01, 0.01)
+			var arena_limit := CantoBossArt.ARENA_BOSS_BOUNDS * CharacterArt.COMBAT_SCALE + Vector2(0.01, 0.01)
 			if actor.animation != CantoBossArt.idle(phase) or not actor.scale.is_equal_approx(initial_scale) \
 					or arena_size.x > arena_limit.x or arena_size.y > arena_limit.y or gap < 45.0:
 				_fail("Phase %d uses incorrect arena framing for %s" % [phase, boss])
@@ -120,7 +120,7 @@ func _run() -> void:
 			feedback.set_closeups_enabled(true)
 			var authored_attack := feedback._show_action(strike)
 			var closeup_size := final_size * feedback._closeup_actor.scale
-			var closeup_limit := CantoBossArt.CLOSEUP_BOSS_BOUNDS + Vector2(0.01, 0.01)
+			var closeup_limit := CantoBossArt.CLOSEUP_BOSS_BOUNDS * CharacterArt.COMBAT_SCALE + Vector2(0.01, 0.01)
 			if authored_attack == null or not feedback._director.layer.visible or feedback._boss_fx.size() != 2 \
 					or feedback._boss_fx[1].get_parent() != feedback._closeup_root \
 					or closeup_size.x > closeup_limit.x or closeup_size.y > closeup_limit.y:

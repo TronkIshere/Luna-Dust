@@ -53,7 +53,7 @@ func begin(camera: Camera2D, subjects: Dictionary[AnimatedSprite2D, AnimatedSpri
 	var target_x := 1.0 - actor_x if count < 3 else (0.58 if from_left else 0.42)
 	var actor_focus: float = profile["focus"]
 	var solo := count == 1
-	var floor_y := 190.0
+	var floor_y := 214.0
 	var max_scale := INF
 	var peak_height := 0.0
 	var i := 0
@@ -77,13 +77,13 @@ func begin(camera: Camera2D, subjects: Dictionary[AnimatedSprite2D, AnimatedSpri
 			_subjects[shadow] = shadow.self_modulate
 		peak_height = maxf(peak_height, -bounds.position.y)
 		if sprite.has_meta(&"boss_type"):
-			var cap := CantoBossArt.limit_boss_scale(sprite, INF, CantoBossArt.CLOSEUP_BOSS_BOUNDS)
+			var cap := CantoBossArt.limit_boss_scale(sprite, INF, CantoBossArt.CLOSEUP_BOSS_BOUNDS * CharacterArt.COMBAT_SCALE)
 			max_scale = minf(max_scale, cap / sprite.scale.x)
 		max_scale = minf(max_scale, (center_x - 24.0) / maxf(1.0, -bounds.position.x))
 		max_scale = minf(max_scale, (FIELD.x - 24.0 - center_x) / maxf(1.0, bounds.end.x))
 		max_scale = minf(max_scale, (mark.y - 26.0) / maxf(1.0, -bounds.position.y))
 		max_scale = minf(max_scale, (FIELD.y - 11.0 - mark.y) / maxf(1.0, bounds.end.y))
-	var desired := float(profile["height"]) / maxf(1.0, peak_height)
+	var desired := float(profile["height"]) * CharacterArt.COMBAT_SCALE / maxf(1.0, peak_height)
 	_zoom_limit = minf(1.13, max_scale / maxf(0.01, minf(desired, max_scale * 0.90)))
 	var magnification := minf(desired, max_scale * 0.90)
 	for sprite: AnimatedSprite2D in _positions:

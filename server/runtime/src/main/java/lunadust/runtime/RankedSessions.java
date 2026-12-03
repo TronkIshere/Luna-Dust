@@ -121,7 +121,7 @@ final class RankedSessions {
         if (fight == null || fight.state.sequence() != revision || fight.state.outcome() != RankedBattle.Outcome.ACTIVE) {
             return Map.of();
         }
-        var metadata = ExpeditionPresentation.combat(this, fight.battle, fight.state, Map.of(), Map.of(),
+        var metadata = ExpeditionPresentation.combat(this, fight.battle, fight.state, fight.company, Map.of(),
                 true, true, skill, target);
         return Map.of("version", 1, "expedition", session, "revision", revision, "metadata", metadata);
     }
@@ -139,7 +139,7 @@ final class RankedSessions {
         var setup = prepareBattle(encounter.enemies(), party);
         var opened = setup.battle().begin(seed, 0, name, party.units(), setup.enemies(), encounter.light(), 0,
                 encounter.sealed(), RankedBattle.Opening.NORMAL, Map.of(content.bandage().id(), content.bandages()));
-        return new Initial(new Fight(setup.battle(), opened.state()), opened);
+        return new Initial(new Fight(setup.battle(), opened.state(), party.roster()), opened);
     }
 
     PreparedParty prepare(List<?> roles, int seed) {
@@ -450,7 +450,13 @@ final class RankedSessions {
         final List<Map<String, Object>> events = new ArrayList<>();
         final List<Map<String, Object>> signals = new ArrayList<>();
 
-        Fight(RankedBattle battle, RankedBattle.State state) { this.battle = battle; this.state = state; }
+        final Map<String, ExpeditionConsequences.Member> company = new TreeMap<>();
+
+        Fight(RankedBattle battle, RankedBattle.State state, List<ExpeditionConsequences.Member> members) {
+            this.battle = battle;
+            this.state = state;
+            members.forEach(member -> company.put(member.id(), member));
+        }
         Map<String, Object> trace() {
             return Map.of("versions", VERSIONS, "seed", state.seed(), "commands", List.copyOf(commands),
                     "events", List.copyOf(events), "signals", List.copyOf(signals),

@@ -11,6 +11,8 @@ const COMBAT_STYLE := preload("res://src/ui/combat_hud_style.gd")
 const ACTION_DETAILS := preload("res://src/ui/combat_action_details.gd")
 const JOURNAL := preload("res://src/ui/combat_journal.gd")
 const HOVER_GAP_MS := 140
+const HEART := preload("res://assets/ui/combat-heart.png")
+const LANTERN := preload("res://assets/art/environment/props/hanging_lamp.png")
 static var _turn_portraits: Dictionary[Texture2D, Texture2D] = {}
 
 # The queue handles action_resolved and unit_died through CombatFeedback.
@@ -38,11 +40,6 @@ const STATUS_COLOR := {
 	"weaken": Color(0.88, 0.70, 0.96), "blind": Color(0.81, 0.76, 0.93),
 	"guard": Color(0.64, 0.85, 0.99), "taunt": Color(0.97, 0.76, 0.81),
 }
-const CRESCENT := [
-	Vector2(16, 1), Vector2(11, 2), Vector2(7, 5), Vector2(5, 9), Vector2(5, 14), Vector2(8, 18),
-	Vector2(12, 21), Vector2(17, 21), Vector2(21, 18), Vector2(23, 15), Vector2(18, 16),
-	Vector2(14, 14), Vector2(12, 11), Vector2(11, 7), Vector2(13, 3),
-]
 const CRESCENT_CRACKS := [
 	[Vector2(11, 21), Vector2(10, 17), Vector2(12, 15), Vector2(12, 12)],
 	[Vector2(4, 10), Vector2(8, 11), Vector2(9, 9), Vector2(12, 8)],
@@ -50,7 +47,7 @@ const CRESCENT_CRACKS := [
 	[Vector2(18, 21), Vector2(19, 19), Vector2(17, 17), Vector2(17, 15)],
 ]
 const CRESCENT_TINTS := [
-	Color("#5E8F8C"), Color("#C9B26A"), Color("#B5651D"), Color("#B5483A"), Color("#9A6FB5"),
+	COMBAT_STYLE.STRESS, Color("#C9B26A"), Color("#B5651D"), Color("#B5483A"), Color("#9A6FB5"),
 ]
 
 @onready var initiative: Label = %Initiative
@@ -67,6 +64,11 @@ const CRESCENT_TINTS := [
 @onready var inspect_turn: Label = get_node_or_null("%InspectTurn")
 @onready var inspect_health: Label = get_node_or_null("%InspectHealth")
 @onready var aim_name: Label = get_node_or_null("%AimName")
+@onready var _actor_health: Label = get_node_or_null("%ActorHealth")
+@onready var _action_focus: Label = get_node_or_null("%ActionFocus")
+@onready var _target_mark: TextureRect = get_node_or_null("%Mark")
+@onready var _target_health: Label = get_node_or_null("%TargetHealth")
+@onready var _target_intent: Label = get_node_or_null("%TargetIntent")
 @onready var turn_detail: PanelContainer = get_node_or_null("%TurnDetail")
 @onready var detail_text: Label = get_node_or_null("%DetailText")
 @onready var journal_panel: PanelContainer = get_node_or_null("%Journal")
@@ -75,11 +77,13 @@ const CRESCENT_TINTS := [
 @onready var _last_breath_audio: AudioStreamPlayer = %LastBreathAudio
 @onready var move: Button = get_node_or_null("%Move")
 @onready var items: OptionButton = get_node_or_null("%Items")
-@onready var _decision_readout: HBoxContainer = get_node_or_null("%DecisionReadout")
+@onready var _decision_readout: Control = get_node_or_null("%DecisionReadout")
 @onready var _decision_portrait: TextureRect = get_node_or_null("%DecisionPortrait")
 @onready var _decision_crescent: Control = get_node_or_null("%DecisionCrescent")
 @onready var _decision_cracks: Node2D = get_node_or_null("%DecisionCrescent/Cracks")
 @onready var _decision_stress_value: Label = get_node_or_null("%DecisionStressValue")
+var _dossier_id := ""
+var _dossier_max_hp := 0
 
 var _selected_skill := ""
 var _preview_target := ""
@@ -104,6 +108,16 @@ var _turn_chip: Button
 var _last_hover_ms := -HOVER_GAP_MS
 var _decision_stress_tier := 0
 var _skill_ranks: Dictionary = {}
+var _shown_actor_id := ""
+var _actor_statuses: Array = []
+var _actor_hp := Vector2i.ZERO
+var _actor_stress := 0
+var _target_hp := Vector2i.ZERO
+var _target_statuses: Array = []
+var _light := 100
+var _target_choice := ""
+var _heal_preview := Vector2i.ZERO
+var _rolled_heal_range := Vector2i.ZERO
 
 
 func _ready() -> void:
@@ -113,12 +127,38 @@ func _ready() -> void:
 	if move != null and items != null:
 		_ranked = true
 		position.y = COMBAT_STYLE.FOOTER_TOP
+		$Overlay.position = Vector2.ZERO
+		$Overlay.draw.connect(_draw_ranked_frame)
+		%Confirm.pressed.connect(_confirm_target)
+		%Cancel.pressed.connect(_cancel_selection)
+		%Cancel.text = "ui.combat.cancel_shortcut"
+		journal_button.flat = true
+		journal_button.text = "J  " + tr("ui.combat.journal")
+		var no_border := StyleBoxEmpty.new()
+		for state: String in ["normal", "hover", "pressed", "disabled", "hover_pressed"]:
+			journal_button.add_theme_stylebox_override(state, no_border)
+		journal_button.add_theme_color_override("font_color", COMBAT_STYLE.MUTED)
+		_decision_cracks.scale = Vector2.ONE * 0.45
+		%ActionFocus.add_theme_color_override("font_color", COMBAT_STYLE.GOLD_TEXT)
+		%ActionSummary.add_theme_color_override("font_color", COMBAT_STYLE.MUTED)
+		%TargetTitle.add_theme_color_override("font_color", COMBAT_STYLE.GOLD_TEXT)
+		%TargetTitle.text = tr("ui.combat.target").to_upper()
+		%Objective.add_theme_color_override("font_color", COMBAT_STYLE.MUTED)
+		%WeaponName.add_theme_color_override("font_color", COMBAT_STYLE.MUTED)
+		%LightValue.add_theme_color_override("font_color", COMBAT_STYLE.GOLD_TEXT)
+		COMBAT_STYLE.style_button(%Confirm, COMBAT_STYLE.GOLD, true)
+		COMBAT_STYLE.style_button(%Cancel)
+		targets.get_parent().hide()
 		move.pressed.connect(_select_move)
 		items.item_selected.connect(_select_item)
 		COMBAT_STYLE.style_button(move)
 		COMBAT_STYLE.style_button(items)
-		COMBAT_STYLE.style_button(retreat, COMBAT_STYLE.ENEMY.darkened(0.35))
-		COMBAT_STYLE.style_button(journal_button)
+		COMBAT_STYLE.style_button(retreat)
+		COMBAT_STYLE.action_key(move, "M", "ui.combat.move_short")
+		COMBAT_STYLE.action_key(items, "I", "ui.combat.items")
+		COMBAT_STYLE.action_key(retreat, "R", "ui.combat.retreat")
+		COMBAT_STYLE.action_key(%Cancel, "Esc", "ui.combat.cancel")
+		COMBAT_STYLE.action_key(%Confirm, "E", "ui.combat.confirm_short", COMBAT_STYLE.GOLD_TEXT)
 		journal_button.pressed.connect(func() -> void: _toggle_journal(not journal_panel.visible))
 		visibility_changed.connect(_close_hidden_overlays)
 		_decision_crescent.draw.connect(_draw_decision_crescent)
@@ -210,12 +250,17 @@ func set_input_locked(locked: bool) -> void:
 		btn.disabled = locked or (unavailable and not _ranked)
 		if _ranked:
 			(btn.get_node("Caption") as Label).modulate = Color("#a7b0a5") if locked or unavailable else Color.WHITE
+			var icon_color := Color("#96968a") if unavailable else Color.WHITE
+			btn.add_theme_color_override("icon_normal_color", icon_color)
+			btn.add_theme_color_override("icon_hover_color", icon_color)
 	for btn: Button in targets.get_children():
 		btn.disabled = locked
 	retreat.disabled = locked or not _retreat_available
 	if _ranked:
 		move.disabled = locked or _move_targets.is_empty()
 		items.disabled = locked or _item_choices.is_empty()
+		%Confirm.disabled = locked or _target_choice.is_empty()
+		%Cancel.disabled = locked or _choice.is_empty()
 
 
 
@@ -232,8 +277,12 @@ func _on_setting(key: String, _value: Variant) -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready() and not _last_view.is_empty() and not _input_locked:
-		present(_last_view)
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		if _ranked:
+			%TargetTitle.text = tr("ui.combat.target").to_upper()
+			journal_button.text = "J  " + tr("ui.combat.journal")
+		if not _last_view.is_empty() and not _input_locked:
+			present(_last_view)
 
 
 ## A unit or content ID as the player reads it.
@@ -319,12 +368,15 @@ func present(view: Dictionary) -> Error:
 	target_focused.emit("")
 	_set_preview_text("")
 	if _ranked:
-		aim_name.text = ""
+		targets.get_parent().hide()
+		_action_focus.text = ""
+		%ActionSummary.text = ""
 		_action_details = ""
 		turn_detail.hide()
 		_close_retreat()
 		if journal_panel.visible:
 			_journal.show_in(journal_text)
+	_target_choice = ""
 	var order: Array[String] = []
 	for actor: String in view["turn_order"]:
 		order.append("▶ " + _name(actor) if actor == view.get("active_actor_id") else _name(actor))
@@ -359,11 +411,11 @@ func present(view: Dictionary) -> Error:
 				continue
 			var control := Button.new()
 			control.text = Localization.display(id)
+			control.tooltip_text = control.text
 			control.custom_minimum_size.y = 18.0
 			control.theme = theme
 			COMBAT_STYLE.style_button(control)
-			get_node("%Actions").add_child(control)
-			get_node("%Actions").move_child(control, 0)
+			get_node("%ActionLine").add_child(control)
 			_boss_interaction = control
 			var target: String = action["target_ids"][0]
 			control.pressed.connect(func() -> void:
@@ -386,8 +438,11 @@ func present(view: Dictionary) -> Error:
 			if not ranks.is_empty():
 				(button.get_node("Caption") as Label).text += "\n%s → %s" % [_rank_strip(ranks[0]), _rank_strip(ranks[1])]
 			button.accessibility_name = button.tooltip_text
+			button.set_meta("rank_pips", ranks)
+			button.set_meta("aim_side", ACTION_DETAILS.target_side(id))
+			button.draw.connect(_draw_skill_pips.bind(button))
 			button.mouse_entered.connect(_hover_action.bind(button.tooltip_text))
-			button.focus_entered.connect(_inspect_action.bind(button.tooltip_text))
+			button.focus_entered.connect(_inspect_action.bind(button.tooltip_text, action["target_ids"].is_empty()))
 			button.mouse_exited.connect(_restore_action_details)
 			button.focus_exited.connect(_restore_action_details)
 		button.pressed.connect(_select_skill.bind(id, action["target_ids"]))
@@ -408,17 +463,17 @@ func _present_turn_order(view: Dictionary) -> void:
 	var active: Dictionary = fighters.get(active_id, {})
 	active_unit.text = _name(active_id) if not active.is_empty() else ""
 	active_unit.tooltip_text = COMBAT_STYLE.inspection(active, active_unit.text) if not active.is_empty() else ""
-	_inspect_turn(active_unit.tooltip_text)
+	_inspect_turn("")
 	for id: String in view["turn_order"]:
 		var fighter: Dictionary = fighters.get(id, {})
 		if fighter.is_empty():
 			continue
 		var chip := Button.new()
-		chip.custom_minimum_size = Vector2(26, 24)
+		chip.custom_minimum_size = Vector2(18, 19)
 		chip.icon = _turn_icon(fighter)
 		chip.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		chip.expand_icon = true
-		chip.add_theme_constant_override("icon_max_width", 21)
+		chip.add_theme_constant_override("icon_max_width", 16)
 		chip.tooltip_text = COMBAT_STYLE.inspection(fighter, _name(id))
 		for intent: Dictionary in view["intents"]:
 			if intent["enemy_id"] == id:
@@ -429,6 +484,11 @@ func _present_turn_order(view: Dictionary) -> void:
 		chip.set_meta("side_accent", accent.darkened(0.35))
 		chip.mouse_entered.connect(_inspect_turn.bind(chip.tooltip_text))
 		chip.focus_entered.connect(_inspect_turn.bind(chip.tooltip_text))
+		chip.mouse_exited.connect(_inspect_turn.bind(""))
+		chip.focus_exited.connect(_inspect_turn.bind(""))
+		if fighter["side"] == "enemy":
+			chip.mouse_entered.connect(_peek_enemy.bind(id))
+			chip.focus_entered.connect(_peek_enemy.bind(id))
 		chip.pressed.connect(_toggle_turn_detail.bind(chip))
 		turn_order.add_child(chip)
 	_mark_turn_actor(active_id)
@@ -450,9 +510,6 @@ func _mark_turn_actor(id: String) -> void:
 				_turn_glint.tween_property(chip, "self_modulate", Color.WHITE, COMBAT_STYLE.TURN_SECONDS)
 		if active:
 			marked = true
-			active_unit.text = chip.accessibility_name
-			active_unit.tooltip_text = chip.tooltip_text
-			_inspect_turn(chip.tooltip_text)
 
 
 func _clear_turn_glint() -> void:
@@ -482,15 +539,24 @@ func _toggle_turn_detail(chip: Button) -> void:
 	turn_detail.show()
 
 
-func _inspect_action(details: String) -> void:
+func _inspect_action(details: String, expanded := true) -> void:
 	if _input_locked or journal_panel.visible or is_instance_valid(_retreat_dialog):
 		return
+	var lines := details.split("\n", false, 2)
+	_action_focus.text = lines[0] if not lines.is_empty() else ""
+	_action_focus.custom_minimum_size.x = _action_focus.get_theme_font("font").get_string_size(
+		_action_focus.text, HORIZONTAL_ALIGNMENT_LEFT, -1, _action_focus.get_theme_font_size("font_size")).x
+	var summary := lines[1] if lines.size() > 1 else ""
+	if not _selected_skill.is_empty() and details == _action_details:
+		summary = ACTION_DETAILS.caption(_selected_skill, _rolled_heal_range, summary)
+	%ActionSummary.text = summary
+	_action_focus.tooltip_text = details
 	detail_text.text = details
-	turn_detail.visible = not details.is_empty()
+	turn_detail.visible = expanded and not details.is_empty()
 
 
 func _hover_action(details: String) -> void:
-	_inspect_action(details)
+	_inspect_action(details, false)
 	if _input_locked or journal_panel.visible or is_instance_valid(_retreat_dialog):
 		return
 	var at := Time.get_ticks_msec()
@@ -505,11 +571,12 @@ func _ui_cue(file: String, level := -20.0) -> void:
 
 
 func _restore_action_details() -> void:
-	_inspect_action(_action_details)
+	_inspect_action(_action_details, false)
 
 
 func _toggle_journal(opened: bool) -> void:
-	COMBAT_STYLE.style_button(journal_button, COMBAT_STYLE.GOLD if opened else COMBAT_STYLE.EDGE, opened)
+	journal_button.add_theme_color_override("font_color",
+		COMBAT_STYLE.GOLD_TEXT if opened else COMBAT_STYLE.MUTED)
 	journal_panel.visible = opened
 	if opened:
 		_ui_cue("u12-journal-page.wav")
@@ -519,7 +586,38 @@ func _toggle_journal(opened: bool) -> void:
 
 
 func _shortcut_input(event: InputEvent) -> void:
-	if not _ranked or not is_visible_in_tree() or not event.is_action_pressed("ui_cancel"):
+	if not _ranked or not is_visible_in_tree():
+		return
+	if event is InputEventKey and event.pressed and not event.echo and not _input_locked and not is_instance_valid(_retreat_dialog):
+		var action: Button
+		match event.physical_keycode:
+			KEY_E: action = %Confirm
+			KEY_J: action = journal_button
+			KEY_R: action = retreat
+			KEY_M: action = move
+			KEY_LEFT, KEY_RIGHT:
+				if not _choice.is_empty() and not journal_panel.visible and not _target_choice.is_empty():
+					var ids: Array[String] = []
+					for btn: Button in targets.get_children():
+						ids.append(btn.get_meta("target_id", ""))
+					var index := ids.find(_target_choice)
+					aim_target(ids[posmod(index + (1 if event.physical_keycode == KEY_RIGHT else -1), ids.size())])
+					get_viewport().set_input_as_handled()
+				return
+			KEY_I:
+				if not items.disabled and not journal_panel.visible:
+					items.show_popup()
+					get_viewport().set_input_as_handled()
+				return
+			KEY_1, KEY_2, KEY_3, KEY_4:
+				var index := int(event.physical_keycode) - KEY_1
+				if index < skills.get_child_count():
+					action = skills.get_child(index) as Button
+		if action != null and not action.disabled and (not journal_panel.visible or action == journal_button):
+			action.pressed.emit()
+			get_viewport().set_input_as_handled()
+			return
+	if not event.is_action_pressed("ui_cancel"):
 		return
 	if is_instance_valid(_retreat_dialog):
 		_retreat_dialog.no.pressed.emit()
@@ -537,7 +635,8 @@ func _shortcut_input(event: InputEvent) -> void:
 			if slot.get_meta("skill_id") == _selected_skill:
 				focused = slot
 		_set_targets({}, [])
-		focused.grab_focus()
+		if focused != null:
+			focused.grab_focus()
 	elif turn_detail.visible:
 		turn_detail.hide()
 	else:
@@ -571,6 +670,14 @@ func _turn_icon(fighter: Dictionary) -> Texture2D:
 func show_preview(data: Dictionary) -> Error:
 	if data.get("skill_id") != _selected_skill or data.get("target_id") != _preview_target:
 		return ERR_SKIP
+	if _ranked and data.get("heal_range") is Array and data["heal_range"].size() == 2 and _target_hp.y > 0:
+		_rolled_heal_range = Vector2i(int(data["heal_range"][0]), int(data["heal_range"][1]))
+		var lower := clampi(int(data["heal_range"][0]), 0, _target_hp.y - _target_hp.x)
+		var upper := clampi(int(data["heal_range"][1]), lower, _target_hp.y - _target_hp.x)
+		_heal_preview = Vector2i(lower, upper)
+		_target_health.text = "%d → %d–%d / %d" % [_target_hp.x, _target_hp.x + lower, _target_hp.x + upper, _target_hp.y]
+		_restore_action_details()
+		$Overlay.queue_redraw()
 	if data.has("hit_percent"):
 		if not (data["hit_percent"] is float or data["hit_percent"] is int):
 			return ERR_INVALID_DATA
@@ -578,8 +685,10 @@ func show_preview(data: Dictionary) -> Error:
 		if data.get("crit_percent") is float or data.get("crit_percent") is int:
 			odds += " / " + tr("ui.combat.crit_percent") % int(data["crit_percent"])
 		_set_preview_text(odds)
-	else:
+	elif _rolled_heal_range == Vector2i.ZERO:
 		_set_preview_text(tr("ui.combat.hit_hidden"))
+	else:
+		_set_preview_text("")
 	for target: Button in targets.get_children():
 		if target.get_meta("target_id", "") == _preview_target:
 			target.tooltip_text = "%s\n%s" % [target.accessibility_name, preview.text] if _ranked else preview.text
@@ -651,6 +760,7 @@ func _set_targets(command: Dictionary, target_ids: Array) -> void:
 	if _input_locked:
 		return
 	_choice = command
+	_target_choice = ""
 	_selected_skill = command.get("skill_id", "")
 	_preview_target = ""
 	var mode: String = command.get("type", "")
@@ -659,29 +769,40 @@ func _set_targets(command: Dictionary, target_ids: Array) -> void:
 	_clear(targets)
 	if _ranked:
 		turn_detail.hide()
-		aim_name.text = ""
+		_inspect_dossier()
 		_action_details = ACTION_DETAILS.skill(_selected_skill, target_ids) if not _selected_skill.is_empty() else ""
 		if mode == "move_rank":
 			_action_details = "%s\n%s" % [tr("ui.combat.move_rank"), ACTION_DETAILS.legal_text(target_ids)]
 		for slot: Button in skills.get_children():
-			COMBAT_STYLE.style_button(slot, COMBAT_STYLE.GOLD if slot.get_meta("skill_id") == _selected_skill else COMBAT_STYLE.EDGE,
-				slot.get_meta("skill_id") == _selected_skill)
+			var picked: bool = slot.get_meta("skill_id") == _selected_skill
+			COMBAT_STYLE.style_button(slot, COMBAT_STYLE.GOLD if picked else COMBAT_STYLE.EDGE, picked)
+			if picked:
+				slot.add_theme_stylebox_override("normal", COMBAT_STYLE.plate(Color("#1e1712"), COMBAT_STYLE.GOLD))
 	target_focused.emit("")
 	for target_id: String in target_ids:
-		var button := _combat_slot(_name(target_id), targets) if _ranked else _button(_name(target_id), targets)
+		var fighter := _fighter_for(target_id) if _ranked else {}
+		var icon := _turn_icon(fighter) if not fighter.is_empty() else null
+		var button := _combat_slot(_name(target_id), targets, icon) if _ranked else _button(_name(target_id), targets)
 		button.set_meta("target_id", target_id)
 		button.pressed.connect(select_target.bind(target_id))
 		button.mouse_entered.connect(_focus_target.bind(target_id))
 		button.focus_entered.connect(_focus_target.bind(target_id))
 	targets_changed.emit(target_ids)
-	if targets.get_child_count() > 0:
-		(targets.get_child(0) as Button).grab_focus()
 	if _ranked:
+		targets.get_parent().hide()
+		if not target_ids.is_empty():
+			aim_target(target_ids[0])
+			%Confirm.grab_focus()
+		%Confirm.disabled = _target_choice.is_empty()
+		%Cancel.disabled = _choice.is_empty()
 		_restore_action_details()
+	elif targets.get_child_count() > 0:
+		(targets.get_child(0) as Button).grab_focus()
 
 
 func _present_ranked(view: Dictionary) -> void:
 	_present_decision_readout(view)
+	_inspect_dossier()
 	_move_targets = view.get("move_target_ids", [])
 	_item_choices = view.get("items", [])
 	items.clear()
@@ -704,19 +825,83 @@ func _present_ranked(view: Dictionary) -> void:
 
 
 func _focus_target(id: String) -> void:
-	if _input_locked or _choice.is_empty():
+	if _input_locked:
 		return
-	target_focused.emit(id)
+	if _choice.is_empty():
+		if _ranked and _fighter_for(id).get("side") == "enemy":
+			_inspect_dossier(id)
+		return
 	if _ranked:
-		aim_name.text = _name(id)
-		aim_name.tooltip_text = aim_name.text
+		if not targets.get_children().any(func(slot: Node) -> bool: return slot.get_meta("target_id", "") == id):
+			return
+		_target_choice = id
+		%Confirm.disabled = false
+		if _dossier_id != id:
+			_inspect_dossier(id)
+	target_focused.emit(id)
 	if not _selected_skill.is_empty():
 		_request_preview(id)
 
 
+func _fighter_for(id: String) -> Dictionary:
+	for fighter: Dictionary in _last_view.get("combatants", []):
+		if fighter["id"] == id:
+			return fighter
+	return {}
+
+
+func _peek_enemy(id: String) -> void:
+	if not _input_locked and _choice.is_empty():
+		_inspect_dossier(id)
+
+
+func _inspect_dossier(id := "") -> void:
+	_dossier_id = ""
+	_dossier_max_hp = 0
+	_target_hp = Vector2i.ZERO
+	_target_statuses = []
+	_heal_preview = Vector2i.ZERO
+	_rolled_heal_range = Vector2i.ZERO
+	$Overlay.queue_redraw()
+	_target_mark.texture = null
+	_target_health.text = ""
+	_target_intent.text = ""
+	_target_intent.tooltip_text = ""
+	aim_name.text = ""
+	aim_name.tooltip_text = ""
+	for fighter: Dictionary in _last_view.get("combatants", []):
+		if (fighter["id"] != id if not id.is_empty() else fighter["side"] != "enemy") or fighter.get("dead", false):
+			continue
+		_dossier_id = fighter["id"]
+		_dossier_max_hp = int(fighter["max_hp"])
+		_target_hp = Vector2i(int(fighter["hp"]), _dossier_max_hp)
+		_target_statuses = fighter.get("statuses", [])
+		var title := str(fighter.get("display_name", _name(_dossier_id)))
+		aim_name.text = title
+		_fit_heading(aim_name, 25)
+		aim_name.tooltip_text = COMBAT_STYLE.inspection(fighter, title)
+		_target_mark.texture = _turn_icon(fighter)
+		_target_health.text = tr("ui.arena.hp") % [_target_hp.x, _target_hp.y]
+		for intent: Dictionary in _last_view.get("intents", []):
+			if intent["enemy_id"] == _dossier_id:
+				_show_target_intent(intent)
+				break
+		return
+
+
+func _show_target_intent(intent: Dictionary) -> void:
+	_target_intent.text = RankedArena.intent_details(intent)
+	_target_intent.tooltip_text = _target_intent.text
+
+
 func _present_decision_readout(view: Dictionary) -> void:
 	_decision_readout.hide()
+	_shown_actor_id = ""
+	_actor_statuses = []
+	_actor_hp = Vector2i.ZERO
+	$Overlay.queue_redraw()
 	_decision_portrait.texture = null
+	_actor_health.text = ""
 	for fighter: Dictionary in view["combatants"]:
 		if fighter["id"] != view.get("active_actor_id") or fighter["side"] != "party" or fighter["dead"]:
 			continue
@@ -734,11 +919,23 @@ func _present_decision_readout(view: Dictionary) -> void:
 		_decision_portrait.visible = _decision_portrait.texture != null
 		var name_text := str(fighter.get("display_name", _name(fighter["id"])))
 		var readout := "%s\n%s %d" % [name_text, tr(StressPresentation.TIERS[_decision_stress_tier]), stress]
-		active_unit.text = name_text
+		var generated := unit_id.replace("_", " ")
+		active_unit.text = name_text if fighter.has("display_name") and name_text != generated \
+			else RankedArena.short_name(fighter["id"]).rstrip(" 0123456789")
+		_fit_heading(active_unit, 28)
+		active_unit.tooltip_text = name_text
+		_shown_actor_id = fighter["id"]
+		_actor_hp = Vector2i(int(fighter["hp"]), int(fighter["max_hp"]))
+		_actor_health.text = "%d/%d" % [_actor_hp.x, _actor_hp.y]
+		var stats: Dictionary = fighter.get("stats", {})
+		_set_actor_gear(str(fighter.get("weapon", "")), stats)
+		_actor_statuses = fighter.get("statuses", []).duplicate(true)
+		_present_actor_effects()
 		_decision_portrait.tooltip_text = readout
 		_decision_crescent.tooltip_text = readout
 		_decision_stress_value.tooltip_text = readout
-		_decision_stress_value.text = str(stress)
+		_actor_stress = stress
+		_decision_stress_value.text = "%d/100" % stress
 		_decision_stress_value.accessibility_name = readout
 		for index in _decision_cracks.get_child_count():
 			(_decision_cracks.get_child(index) as Line2D).visible = index < _decision_stress_tier
@@ -747,8 +944,206 @@ func _present_decision_readout(view: Dictionary) -> void:
 		return
 
 
+func aim_target(id: String) -> void:
+	if _input_locked:
+		return
+	for slot: Button in targets.get_children():
+		if slot.get_meta("target_id", "") == id:
+			_target_choice = id
+			%Confirm.disabled = false
+			_focus_target(id)
+			return
+
+
+func _confirm_target() -> void:
+	if not _target_choice.is_empty() and not journal_panel.visible:
+		select_target(_target_choice)
+
+
+func _cancel_selection() -> void:
+	if not _input_locked:
+		if _choice.get("type") == "use_item":
+			items.select(0)
+		_set_targets({}, [])
+
+
+func set_combat_scene(title: String, light: int) -> void:
+	if not _ranked:
+		return
+	%RoomTitle.text = title
+	_fit_heading(%RoomTitle, 32)
+	%Objective.text = tr("ui.combat.clear_room")
+	_light = clampi(light, 0, 100)
+	%LightValue.text = str(_light)
+	%LightBand.text = tr("ui.combat.light." + RankedArena.light_band(_light))
+	$Overlay.queue_redraw()
+
+
+func _fit_heading(label: Label, preferred: int) -> void:
+	var font := label.get_theme_font("font")
+	var font_size := preferred
+	while font_size > 15 and font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > label.size.x:
+		font_size -= 1
+	label.add_theme_font_size_override("font_size", font_size)
+
+
+func _set_actor_gear(weapon: String, stats: Dictionary) -> void:
+	var level := tr("ui.combat.level_short") % int(stats["level"]) if stats.has("level") else ""
+	var item := ACTION_DETAILS.weapon_name(weapon) if not weapon.is_empty() else ""
+	%WeaponName.text = "   ·   ".join(PackedStringArray([level, item].filter(func(value: String) -> bool: return not value.is_empty())))
+	%WeaponName.tooltip_text = %WeaponName.text
+	%ActorStatsLeft.text = "%s   %d–%d" % [tr("ui.combat.damage_short"),
+		int(stats["damage_min"]), int(stats["damage_max"])] if stats.has("damage_min") else ""
+	%ActorStatsRight.text = "%s   %d" % [tr("ui.combat.dodge_short"), int(stats["dodge"])] if stats.has("dodge") else ""
+	%ActorSpeed.text = "%s    %d" % [tr("ui.combat.speed_short"), int(stats["speed"])] if stats.has("speed") else ""
+	%ActorProtection.text = "%s   %d%%" % [tr("ui.combat.protection_short"), int(stats["protection"])] if stats.has("protection") else ""
+
+
+func _present_actor_effects() -> void:
+	var row := %Effects as HBoxContainer
+	_clear(row)
+	var title := %WeaponName as Label
+	title.size.x = 157.0
+	var unique := {}
+	for status: Dictionary in _actor_statuses:
+		unique[status["status_id"]] = status
+	if unique.is_empty():
+		return
+	var width := title.get_theme_font("font").get_string_size(title.text, HORIZONTAL_ALIGNMENT_LEFT, -1,
+		title.get_theme_font_size("font_size")).x
+	row.position.x = minf(title.position.x + width + 4.0, 207.0 - unique.size() * 9.0)
+	title.size.x = maxf(1.0, row.position.x - title.position.x - 3.0)
+	var tile := minf(10.0, floorf((207.0 - row.position.x) / unique.size()) - 2.0)
+	for status: Dictionary in unique.values():
+		var badge := _effect_icon(status)
+		badge.custom_minimum_size = Vector2(tile, 10)
+		row.add_child(badge)
+
+
+func _effect_icon(status: Dictionary) -> Control:
+	var id := str(status["status_id"])
+	var icon := UiArt.texture("status_cb", id) if GameSettings.value("colorblind_icons") else null
+	if icon == null:
+		icon = UiArt.texture("status", id)
+	var badge := PanelContainer.new()
+	badge.add_theme_stylebox_override("panel", COMBAT_STYLE.plate(COMBAT_STYLE.SURFACE, COMBAT_STYLE.RULE))
+	badge.tooltip_text = "%s (%s)" % [_status_name(id), tr("ui.combat.turns_left") % int(status.get("remaining", 0))]
+	badge.accessibility_name = badge.tooltip_text
+	if icon != null:
+		var image := TextureRect.new()
+		image.texture = icon
+		image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		badge.add_child(image)
+	else:
+		var symbol := Label.new()
+		symbol.text = STATUS_GLYPHS.get(id, "•")
+		symbol.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		symbol.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		badge.add_child(symbol)
+	return badge
+
+
+func _apply_actor_event(event: Dictionary) -> void:
+	match event["type"]:
+		"status_applied", "status_expired":
+			var applied: Dictionary = event.get("status", {})
+			var id: String = event.get("status_id", applied.get("status_id", ""))
+			_actor_statuses = _actor_statuses.filter(func(status: Dictionary) -> bool: return status["status_id"] != id)
+			if event["type"] == "status_applied":
+				_actor_statuses.append(applied)
+			_present_actor_effects()
+		"hp_changed":
+			_actor_hp.x = int(event["hp"])
+			_actor_health.text = "%d/%d" % [_actor_hp.x, _actor_hp.y]
+			$Overlay.queue_redraw()
+		"unit_died":
+			_actor_statuses.clear()
+			_present_actor_effects()
+
+
+func _draw_ranked_frame() -> void:
+	var canvas := $Overlay as Control
+	var shell := Rect2(4, COMBAT_STYLE.FOOTER_TOP, 632, 95)
+	canvas.draw_rect(shell, COMBAT_STYLE.INK)
+	canvas.draw_rect(shell, COMBAT_STYLE.EDGE, false)
+	canvas.draw_rect(shell.grow(-2), COMBAT_STYLE.RULE, false)
+	for x: float in [4, 214, 470, 636]:
+		if x > 4 and x < 636:
+			canvas.draw_line(Vector2(x,268), Vector2(x,351), COMBAT_STYLE.RULE)
+		var top := 268.0 if x > 4 and x < 636 else shell.position.y
+		var bottom := 351.0 if x > 4 and x < 636 else shell.end.y
+		for y: float in [top, bottom]:
+			_draw_diamond(canvas, Vector2(x,y), COMBAT_STYLE.EDGE)
+	_draw_diamond(canvas, Vector2(320,shell.position.y), COMBAT_STYLE.GOLD)
+	_draw_diamond(canvas, Vector2(14,22), COMBAT_STYLE.GOLD)
+	canvas.draw_texture_rect_region(LANTERN, Rect2(488,6,14,21), Rect2(6,25,21,39))
+	_draw_meter(canvas, Rect2(509,16,112,6), Vector2i(_light,100), Color("#d9a441"), Color("#29221a"))
+	for i in range(1,4):
+		canvas.draw_line(Vector2(509+i*28,16), Vector2(509+i*28,22), Color("#160f09"))
+	if _actor_hp.y > 0:
+		canvas.draw_rect(Rect2(14,269,29,27), COMBAT_STYLE.EDGE, false)
+		canvas.draw_texture_rect(HEART, Rect2(11,298,12,12), false)
+		COMBAT_STYLE.draw_vital(canvas, Rect2(28, 302, 130, 4), _actor_hp.x, _actor_hp.y)
+		COMBAT_STYLE.draw_vital(canvas, Rect2(28, 316, 130, 2), _actor_stress, 100, true)
+		canvas.draw_line(Vector2(14,327), Vector2(205,327), COMBAT_STYLE.RULE)
+		for index in 4:
+			COMBAT_STYLE.stat_mark(canvas, Vector2(14 + (104 if index >= 2 else 0), 333 + index % 2 * 13),
+				index, COMBAT_STYLE.EDGE.lightened(0.17))
+	if _target_hp.y > 0:
+		canvas.draw_texture_rect(HEART, Rect2(479,298,12,12), false)
+		COMBAT_STYLE.draw_vital(canvas, Rect2(493, 301, 132, 4), _target_hp.x, _target_hp.y)
+		if _heal_preview.y > 0:
+			var start := 493.0 + roundf(132.0 * _target_hp.x / _target_hp.y)
+			var low := roundf(132.0 * _heal_preview.x / _target_hp.y)
+			var high := roundf(132.0 * _heal_preview.y / _target_hp.y)
+			canvas.draw_rect(Rect2(start,301,low,4), COMBAT_STYLE.HEAL_PREVIEW)
+			for i in range(int(low), int(high), 2):
+				canvas.draw_rect(Rect2(start+i,301,1,4), COMBAT_STYLE.HEAL_PREVIEW)
+		var at := Vector2(550,323)
+		for status: Dictionary in _target_statuses.slice(0, 6):
+			var icon := UiArt.texture("status", str(status["status_id"]))
+			if icon != null:
+				canvas.draw_texture_rect(icon, Rect2(at,Vector2(10,10)), false)
+				at.x += 12
+
+
+func _draw_meter(canvas: Control, box: Rect2, amount: Vector2i, fill: Color, well: Color) -> void:
+	canvas.draw_rect(box, well)
+	var ratio := clampf(float(amount.x) / maxi(1,amount.y),0,1)
+	canvas.draw_rect(Rect2(box.position,Vector2(roundf(box.size.x*ratio),box.size.y)), fill)
+	canvas.draw_rect(box,Color("#060707"),false,1)
+
+
+func _draw_diamond(canvas: Control, at: Vector2, color: Color) -> void:
+	canvas.draw_colored_polygon(PackedVector2Array([at+Vector2(0,-3),at+Vector2(3,0),
+		at+Vector2(0,3),at+Vector2(-3,0)]),color)
+
+
+func _draw_skill_pips(button: Button) -> void:
+	var ranks: Array = button.get_meta("rank_pips", [])
+	var picked: bool = button.get_meta("skill_id") == _selected_skill
+	button.draw_string(COMBAT_STYLE.BODY_FONT, Vector2(3,10), str(button.get_index()+1),
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 14, COMBAT_STYLE.GOLD_TEXT if picked else COMBAT_STYLE.MUTED)
+	button.draw_rect(Rect2(Vector2(2, 2), button.size - Vector2(4, 4)),
+		Color("#6b5a30") if picked else COMBAT_STYLE.RULE, false)
+	if picked:
+		COMBAT_STYLE.draw_diamond(button, Vector2(floorf(button.size.x / 2.0), 0), COMBAT_STYLE.GOLD, 2.5)
+	if ranks.is_empty():
+		return
+	for group in 2:
+		for index in 4:
+			var x := 4 + group * 26 + index * 5
+			var lit := COMBAT_STYLE.ALLY if group == 0 else COMBAT_STYLE.HEAL_PREVIEW
+			if group == 1 and button.get_meta("aim_side") == "enemy":
+				lit = COMBAT_STYLE.ENEMY
+			var occupied: bool = ranks[group].any(func(rank: Variant) -> bool: return int(rank) == index + 1)
+			button.draw_rect(Rect2(x, button.size.y + 3, 2, 3), lit if occupied else COMBAT_STYLE.RULE)
+
+
 func _draw_decision_crescent() -> void:
-	_decision_crescent.draw_colored_polygon(PackedVector2Array(CRESCENT), CRESCENT_TINTS[_decision_stress_tier])
+	COMBAT_STYLE.draw_brain(_decision_crescent, Vector2(0, 2), CRESCENT_TINTS[_decision_stress_tier])
 
 
 func _request_preview(target_id: String) -> void:
@@ -824,6 +1219,8 @@ func _present_cue(event: Dictionary) -> Tween:
 
 
 func _apply_cue(event: Dictionary) -> void:
+	if _ranked and not _shown_actor_id.is_empty() and event.get("unit_id") == _shown_actor_id:
+		_apply_actor_event(event)
 	if _ranked and _journal.record(event) and journal_panel.visible and not _journal_pending:
 		_journal_pending = true
 		_flush_journal.call_deferred()
@@ -841,6 +1238,10 @@ func _apply_cue(event: Dictionary) -> void:
 		"action_resolved":
 			_cue("%s\n%s" % [Localization.display(event["skill_id"]), Localization.display(str(event["result"]))], 1)
 		"hp_changed":
+			if _ranked and event["unit_id"] == _dossier_id:
+				_target_hp.x = int(event["hp"])
+				_target_health.text = tr("ui.arena.hp") % [_target_hp.x, _target_hp.y]
+				$Overlay.queue_redraw()
 			_cue(tr("ui.cue.hp") % [_name(event["unit_id"]), int(event["hp"])])
 		"last_breath":
 			_cue(tr("ui.cue.last_breath") % _name(event["unit_id"]), 3)
@@ -861,6 +1262,8 @@ func _apply_cue(event: Dictionary) -> void:
 		"item_used":
 			_cue(tr("ui.cue.item_used") % [_name(event["actor_id"]), Localization.display(event["item_id"])], 2)
 		"intent_changed":
+			if _ranked and event["enemy_id"] == _dossier_id:
+				_show_target_intent(event)
 			for label: Label in intents.get_children():
 				if label.get_meta("enemy_id", "") == event["enemy_id"]:
 					label.text = "%s → %s" % [_name(event["enemy_id"]), _name(event["target_id"])]
@@ -916,31 +1319,28 @@ func _combat_slot(title: String, parent: Container, icon: Texture2D = null) -> B
 	var button := Button.new()
 	button.tooltip_text = title
 	button.accessibility_name = title
-	button.custom_minimum_size = Vector2(88, 29 if parent == skills else 22)
-	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.custom_minimum_size = Vector2(54 if parent == skills else 32, 39 if parent == skills else 24)
+	button.icon = icon
+	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	button.expand_icon = true
+	button.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	button.add_theme_constant_override("icon_max_width", 26 if parent == skills else 18)
+	button.add_theme_font_size_override("font_size", _ranked_button_font_size())
 	COMBAT_STYLE.style_button(button)
 	parent.add_child(button)
 	var label := Label.new()
 	label.name = "Caption"
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.text = title
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	label.visible = icon == null
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.add_theme_font_size_override("font_size", _ranked_button_font_size())
 	label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	label.offset_left = 24 if icon != null else 3
+	label.offset_left = 3
 	label.offset_right = -3
 	button.add_child(label)
-	if icon != null:
-		var tile := TextureRect.new()
-		tile.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		tile.texture = icon
-		tile.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		tile.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		tile.position = Vector2(4, 3)
-		tile.size = Vector2(18, 20)
-		button.add_child(tile)
 	return button
 
 
@@ -952,8 +1352,10 @@ func _on_ranked_text_size(key: String, _value: Variant) -> void:
 	if key != "text_size" or not _ranked:
 		return
 	var font_size := _ranked_button_font_size()
+	_action_focus.add_theme_font_size_override("font_size", font_size)
 	for row: Container in [skills, targets]:
 		for button: Button in row.get_children():
+			button.add_theme_font_size_override("font_size", font_size)
 			(button.get_node("Caption") as Label).add_theme_font_size_override("font_size", font_size)
 
 

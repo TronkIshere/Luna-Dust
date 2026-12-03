@@ -686,7 +686,7 @@ public final class HostedCoopExpedition {
                     previous.participants.contains(account)
                             && ExpeditionPresentation.MOONWATCH.equals(previous.snapshot.battle().encounterId())
                             && previous.snapshot.battle().outcome() == RankedBattle.Outcome.VICTORY);
-            return ExpeditionPresentation.exploration(player.run().snapshot, moonwatch);
+            return ExpeditionPresentation.exploration(player.run(), moonwatch);
         }
         var rules = fight.initiator.run().rules;
         var company = new TreeMap<String, ExpeditionConsequences.Member>();

@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=46 format=3]
+[gd_resource type="Theme" load_steps=45 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/art/ui/controls/panel.png" id="1_panel"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/controls/button.png" id="2_button"]
@@ -16,7 +16,6 @@
 [ext_resource type="Texture2D" path="res://assets/art/ui/controls/toggle_on.png" id="14_toggle_on"]
 [ext_resource type="FontVariation" path="res://assets/fonts/body_readable.tres" id="f_body"]
 [ext_resource type="FontVariation" path="res://assets/fonts/heading_16.tres" id="f_heading"]
-[ext_resource type="FontVariation" path="res://assets/fonts/body_12.tres" id="f_title"]
 
 [sub_resource type="StyleBoxEmpty" id="empty"]
 content_margin_left = 2.0
@@ -294,7 +293,7 @@ HeadingLabel/font_sizes/font_size = 16
 HeadingLabel/fonts/font = ExtResource("f_heading")
 TitleLabel/base_type = &"Label"
 TitleLabel/font_sizes/font_size = 24
-TitleLabel/fonts/font = ExtResource("f_title")
+TitleLabel/fonts/font = ExtResource("f_heading")
 Button/styles/normal = SubResource("button_normal")
 Button/styles/hover = SubResource("button_hover")
 Button/styles/pressed = SubResource("button_pressed")

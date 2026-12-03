@@ -96,11 +96,15 @@ func _ready() -> void:
 	_hud.retreat_requested.connect(_command.bind({"type": "retreat"}))
 	_hud.targets_changed.connect(_arena.set_targets)
 	_hud.target_focused.connect(_arena.set_focused_target)
-	_arena.fighter_selected.connect(_hud.select_target)
+	_arena.fighter_selected.connect(_hud.aim_target)
 	_arena.fighter_focused.connect(_hud._focus_target)
 	_pass.reparent(_hud.get_node("%Actions"), false)
-	_pass.custom_minimum_size.y = 22.0
+	_pass.theme = _hud.theme
+	_pass.custom_minimum_size = Vector2(42, 18)
+	_hud.get_node("%Actions").move_child(_pass, 1)
+	_pass.text = "ui.combat.pass"
 	preload("res://src/ui/combat_hud_style.gd").style_button(_pass)
+	preload("res://src/ui/combat_hud_style.gd").action_key(_pass, "↵", "ui.combat.pass")
 	_pass.pressed.connect(_command.bind({"type": "pass_turn"}))
 	GameSettings.bus.changed.connect(_on_setting)
 	_start_button.pressed.connect(_enter)
@@ -249,6 +253,7 @@ func _show_setup() -> void:
 	_arena.reset()
 	_arena.hide()
 	_hud.hide()
+	_style_menu_button(false)
 	_pass.hide()
 	$UI/Result.hide()
 	_status.text = ""
@@ -464,6 +469,7 @@ func _refresh_exploration_stress() -> void:
 
 func _refresh_walk_ui() -> void:
 	if _view.get("type") == "exploration":
+		$UI/MenuButton.visible = not (_explore.uses_compact_hud() and _explore.details_open())
 		if _explore.has_overlay() or is_instance_valid(_pause):
 			_room._idle_player()
 		_sync_walk_input()
@@ -480,6 +486,7 @@ func _present_stress(view: Dictionary) -> void:
 	if _stress.present(view, _explore.selected_member_id()) == OK:
 		if view["type"] == "combat":
 			_stress.set_combat_sprite(_arena.sprites().get(view["active_actor_id"]))
+			_stress.tier.hide()
 		elif _explore.uses_compact_hud():
 			_stress.tier.hide()
 		_stress.show()
@@ -499,6 +506,7 @@ func _present_exploration(next: Dictionary) -> bool:
 	_arena.reset()
 	_camera.enabled = false
 	_hud.hide()
+	_style_menu_button(false)
 	_pass.hide()
 	_room.show()
 	_room.camera.enabled = true
@@ -530,7 +538,11 @@ func _prepare_arena(next: Dictionary) -> bool:
 	if _view.get("type") != "combat":
 		var fighters: Array = next.get("combatants", [])
 		var stage := _room.combat_stage_id(fighters) if _view.get("type") == "exploration" and _room != null else RuinsArt.combat_id("", fighters)
+		if stage.is_empty() and not expedition_mode:
+			stage = "ruins_hall"
 		_arena.set_ruins_stage(stage)
+		_hud.set_combat_scene(_combat_scene_title(stage),
+			int(next.get("light", 100)))
 	if _arena.present(next) != OK or _feedback.attach(_queue, _arena.sprites(), _camera) != OK:
 		return false
 	_hide_exploration()
@@ -546,6 +558,7 @@ func _prepare_arena(next: Dictionary) -> bool:
 	_camera.enabled = true
 	_camera.make_current()
 	_hud.show()
+	_style_menu_button(true)
 	_pass.show()
 	if expedition_mode:
 		_present_stress(next)
@@ -555,6 +568,7 @@ func _prepare_arena(next: Dictionary) -> bool:
 func _show_result(view: Dictionary) -> void:
 	_hide_exploration()
 	_hud.hide()
+	_style_menu_button(false)
 	_pass.hide()
 	_arena.set_targets([])
 	$UI/Setup.hide()
@@ -587,13 +601,22 @@ func _result_message(view: Dictionary) -> String:
 func _build_menu_button() -> void:
 	var button := Button.new()
 	button.name = "MenuButton"
-	button.text = "ui.pause.menu"
+	button.tooltip_text = tr("ui.pause.menu")
+	button.accessibility_name = button.tooltip_text
 	button.theme = load("res://assets/ui/ui_kit_theme.tres")
-	button.position = Vector2(572, 4)
-	button.size = Vector2(62, 18)
 	button.focus_mode = Control.FOCUS_NONE
 	button.pressed.connect(open_pause)
 	$UI.add_child(button)
+	_style_menu_button(false)
+
+
+func _style_menu_button(combat: bool) -> void:
+	var button := $UI/MenuButton as Button
+	button.visible = combat or _explore == null or not (_explore.visible and _explore.uses_compact_hud() and _explore.details_open())
+	button.text = "☰" if combat else tr("ui.pause.menu")
+	button.flat = combat
+	button.position = Vector2(625,3) if combat else Vector2(572,4)
+	button.size = Vector2(14,15) if combat else Vector2(62,18)
 
 
 func _input(event: InputEvent) -> void:
@@ -624,6 +647,7 @@ func open_pause() -> PauseMenu:
 	_pause.quit_confirmed.connect(_quit_from_pause)
 	_pause.tree_exited.connect(_on_pause_closed)
 	$UI.add_child(_pause)
+	_hud.set_process_shortcut_input(false)
 	_pause.update_context(pause_state(), _busy)
 	_refresh_walk_ui()
 	return _pause
@@ -632,6 +656,7 @@ func open_pause() -> PauseMenu:
 func _on_pause_closed() -> void:
 	_pause = null
 	if is_inside_tree() and not is_queued_for_deletion():
+		_hud.set_process_shortcut_input(true)
 		_sync_walk_input()
 
 
@@ -654,7 +679,7 @@ func _on_setting(key: String, _value: Variant) -> void:
 
 func _update_combat_speed() -> void:
 	_queue.set_fast_forward(bool(GameSettings.value("fast_combat")) \
-		or _expedition_test or (_test_requested and _capture_directory.is_empty()))
+		or ((_expedition_test or _test_requested) and _capture_directory.is_empty()))
 
 
 func _update_light() -> void:
@@ -664,6 +689,15 @@ func _update_light() -> void:
 	if _view.get("bosses", []).any(func(boss: Dictionary) -> bool: return boss.get("shutter", false)):
 		light = mini(25, light)
 	_arena.set_lighting(light, float(GameSettings.value("brightness")))
+	if _view.get("type") == "combat":
+		var stage := _arena.combat_stage()
+		_hud.set_combat_scene(_combat_scene_title(stage), light)
+
+
+func _combat_scene_title(stage: String) -> String:
+	if stage == "boss_ossuary_well":
+		return tr("canto1:ossuary.b1")
+	return Localization.display(stage) if not stage.is_empty() else tr("ui.combat.encounter")
 
 
 func _set_busy(busy: bool) -> void:
@@ -717,9 +751,11 @@ func _decorate_presentation(view: Dictionary, metadata: Dictionary) -> Dictionar
 		var fighters: Dictionary = metadata.get("combatants", {})
 		for fighter: Dictionary in displayed["combatants"]:
 			var extra: Dictionary = fighters.get(fighter["id"], {})
-			for field: String in ["portrait_id", "display_name", "affliction"]:
+			for field: String in ["portrait_id", "display_name", "affliction", "weapon"]:
 				if extra.get(field) is String:
 					fighter[field] = extra[field]
+			if extra.get("stats") is Dictionary:
+				fighter["stats"] = extra["stats"]
 		var ranks: Dictionary = metadata.get("ranks", {})
 		for action: Dictionary in displayed["actions"]:
 			var extra: Dictionary = ranks.get(action["skill_id"], {})
@@ -730,9 +766,12 @@ func _decorate_presentation(view: Dictionary, metadata: Dictionary) -> Dictionar
 		var expedition: Dictionary = displayed["expedition"]
 		expedition["world_flags"] = metadata.get("world_flags", [])
 		var equipment: Dictionary = metadata.get("equipment", {})
+		var dossiers: Dictionary = metadata.get("dossiers", {})
 		for member: Dictionary in expedition["party"]:
 			if equipment.get(member["id"]) is Dictionary:
 				member["equipment"] = equipment[member["id"]]
+			if dossiers.get(member["id"]) is Dictionary:
+				member["dossier"] = dossiers[member["id"]]
 	return displayed
 
 
@@ -761,9 +800,10 @@ func _preview(query: Dictionary) -> void:
 			if preview.has("hit_percent"):
 				var metadata := await _presentation_metadata(skill, target)
 				var supplemental: Dictionary = metadata.get("preview", {})
-				if supplemental.has("crit_percent"):
-					preview = preview.duplicate()
-					preview["crit_percent"] = supplemental["crit_percent"]
+				preview = preview.duplicate()
+				for field: String in ["crit_percent", "heal_range"]:
+					if supplemental.has(field):
+						preview[field] = supplemental[field]
 			if not _busy and int(response["revision"]) == _revision:
 				_hud.show_preview(preview)
 	elif not _busy and revision == _revision:
@@ -1100,7 +1140,7 @@ func _drive_test() -> void:
 					return
 				saw_preview = true
 				print("P3 COMBAT PREVIEW ", _hud.preview.text)
-			(_hud.targets.get_child(0) as Button).pressed.emit()
+			(_hud.get_node("%Confirm") as Button).pressed.emit()
 		else:
 			_pass.pressed.emit()
 		if not await _wait_for_revision(wanted):

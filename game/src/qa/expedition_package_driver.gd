@@ -40,6 +40,9 @@ func run(controller: Node, fixture_path: String) -> void:
 	if CANTO_STAGES.has(test.get("boss")):
 		await _canto_boss(test["boss"], int(test.get("layout_version", 3 if test.get("world_review", false) else 1)))
 		return
+	if test.get("travel_route") is String:
+		await _check_direct_travel(test["travel_route"])
+		return
 	if test.get("ending") not in ["full_extraction", "desperate_retreat"]:
 		_fail("Invalid packaged expedition ending")
 		return
@@ -89,6 +92,57 @@ func run(controller: Node, fixture_path: String) -> void:
 				_fail("Unknown authoritative view")
 				return
 	_fail("Expedition did not end in 180 commands")
+
+
+func _check_direct_travel(route: String) -> void:
+	var sanctuary := _controller.get_node("UI/SanctuaryScreen") as SanctuaryScreen
+	if not sanctuary.select_route(route) or not _embark_ids(FOUNDERS) or not await _advanced(1):
+		_fail("Could not enter the new Canto route")
+		return
+	var first := _view()
+	var expedition: Dictionary = first["expedition"]
+	if first["exits"].is_empty() or "move" not in expedition["actions"] or "interact" in expedition["actions"] \
+			or expedition.has("ossuary_station") or expedition.has("ossuary_seals") or expedition.has("tidewarden_anchors"):
+		_fail("The entrance still requires an operation")
+		return
+	await _capture("travel-open")
+	await _press_key(KEY_TAB)
+	var notebook := _hud._notebook
+	var dossier: Dictionary = notebook.selected.get("dossier", {})
+	if not _hud.details_open() or not notebook.is_visible_in_tree() or not dossier.has("experience") \
+			or not dossier.has("stats") or not dossier.has("statuses") or _hud._equipment_item("weapon").is_empty():
+		_fail("The company dossier lacks live stats, effects or equipped weapon")
+		return
+	var weapon := _hud._equipment_item("weapon")
+	notebook._cards[1].pressed.emit()
+	if _hud._inspected_member().get("id") != FOUNDERS[1] or _hud._equipment_item("weapon") == weapon:
+		_fail("Selecting another member did not refresh their dossier")
+		return
+	notebook._cards[0].pressed.emit()
+	await _capture("company-dossier")
+	await _press_key(KEY_TAB)
+	if _hud.has_overlay() or _room._available.is_empty():
+		_fail("Expedition overlay did not return control to an open door. %s" % str(_room._available))
+		return
+	var direction: String = _room._available[0]
+	var door := _room._door_position(direction)
+	if not _room._can_walk(door):
+		_fail("The open door is blocked by a collider: " + direction)
+		return
+	_room.player.position = door
+	_room._check_door()
+	if not await _advanced(2) or _view()["room_id"] == first["room_id"]:
+		_fail("Could not walk through the entrance without a station")
+		return
+	await _capture("travel-next-room")
+	if "approach" in _view()["expedition"]["actions"]:
+		if not await _send("approach") or _view().get("type") != "combat":
+			_fail("Could not engage the dungeon encounter")
+			return
+		await _capture("combat")
+	if not _failed:
+		print("CANTO DIRECT TRAVEL PASS ", route)
+		get_tree().quit()
 
 
 func _ossuary_entry(tier: String, expect_procedural: bool) -> void:
@@ -144,26 +198,17 @@ func _ossuary_entry(tier: String, expect_procedural: bool) -> void:
 		_fail("Tab should open the party panel with English class names")
 		return
 	await _capture("ossuary-company")
-	var tabs := _hud.get_node("%DetailTabs") as TabBar
-	tabs.current_tab = 1
-	if not _hud.get_node("Expedition/PackAndInspect").visible or _hud.get_node("Expedition/Heading").visible:
+	await _press_key(KEY_E)
+	if not _hud._notebook_pages.visible or _hud._notebook.tab != 1:
 		_fail("The Pack tab should have its own page")
 		return
 	await _capture("ossuary-pack")
-	tabs.current_tab = 2
-	if not _hud.get_node("Expedition/Footer/Rows/Controls").visible or _hud.get_node("Expedition/PackAndInspect").visible:
+	await _press_key(KEY_E)
+	if not _hud._notebook_pages.visible or _hud._notebook.tab != 2:
 		_fail("Expedition actions should have their own page")
 		return
 	await get_tree().process_frame
 	await get_tree().process_frame
-	var footer := _hud.get_node("Expedition/Footer") as Control
-	var supplies := _hud.get_node("%Supplies") as Control
-	var bounds := _hud.get_node("%DetailsBackdrop") as Control
-	var close := _hud.get_node("%DetailsClose") as Control
-	if footer.get_rect().intersects(supplies.get_rect()) or footer.get_rect().intersects(close.get_rect()) \
-			or not bounds.get_rect().encloses(footer.get_rect()):
-		_fail("Details overlap: footer %s, supplies %s, backdrop %s" % [footer.get_rect(), supplies.get_rect(), bounds.get_rect()])
-		return
 	await _capture("ossuary-actions")
 	await _press_key(KEY_TAB)
 	await _press_key(KEY_E)
@@ -270,7 +315,8 @@ func _canto_boss(boss: String, layout_version: int) -> void:
 	var boss_scale := actor.scale
 	var reference_size := Vector2(CharacterArt.silhouette(actor.sprite_frames.get_frame_texture(CantoBossArt.idle(3), 0)).size)
 	var extent := reference_size * boss_scale
-	if extent.x > CantoBossArt.ARENA_BOSS_BOUNDS.x + 0.01 or extent.y > CantoBossArt.ARENA_BOSS_BOUNDS.y + 0.01:
+	var bounds := CantoBossArt.ARENA_BOSS_BOUNDS * CharacterArt.COMBAT_SCALE
+	if extent.x > bounds.x + 0.01 or extent.y > bounds.y + 0.01:
 		_fail("The boss must fit the approved combat framing")
 		return
 	await _capture("combat")

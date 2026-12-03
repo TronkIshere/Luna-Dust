@@ -1,6 +1,79 @@
 {
  "format": "luna-string-boxes-v1",
  "boxes": {
+  "ui.notebook.all": {"w":50,"lines":1},
+  "ui.notebook.food": {"w":60,"lines":1},
+  "ui.notebook.medicine": {"w":50,"lines":1},
+  "ui.notebook.light": {"w":50,"lines":1},
+  "ui.notebook.tools": {"w":50,"lines":1},
+  "ui.notebook.loot": {"w":61,"lines":1},
+  "ui.notebook.all_pack": {"w":72,"lines":1},
+  "ui.notebook.full": {"w":68,"lines":1},
+  "ui.notebook.key_items": {"w":170,"lines":1},
+  "ui.notebook.paper_map": {"w":206,"lines":1},
+  "ui.notebook.no_slot": {"w":185,"lines":1},
+  "ui.notebook.no_map": {"w":183,"lines":1},
+  "ui.notebook.open": {"w":32,"lines":1},
+  "ui.notebook.fold": {"w":32,"lines":1},
+  "ui.notebook.record": {"w":141,"lines":1},
+  "ui.notebook.map_folded": {"w":183,"lines":1},
+  "ui.notebook.how_to": {"w":170,"lines":1},
+  "ui.notebook.pick_hint": {"w":309,"lines":1},
+  "ui.notebook.field_hint": {"w":309,"lines":1},
+  "ui.notebook.full_hint": {"w":309,"lines":1},
+  "ui.notebook.effect": {"w":195,"lines":1},
+  "ui.notebook.recipient": {"w":150,"lines":1},
+  "ui.notebook.combat_only": {"w":274,"lines":1},
+  "ui.notebook.use_item": {"w":105,"lines":1},
+  "ui.notebook.use_on": {"w":105,"lines":2,"args":["Barber-Surgeon"]},
+  "ui.notebook.in_pack": {"w":130,"lines":1,"args":[16]},
+  "ui.notebook.equipped": {"w":130,"lines":1},
+  "ui.notebook.slot": {"w":120,"lines":1,"args":[16]},
+  "ui.notebook.bandage": {"w":270,"lines":3},
+  "ui.notebook.item_ration": {"w":270,"lines":3},
+  "ui.notebook.item_lantern_oil": {"w":270,"lines":3},
+  "ui.notebook.item_key": {"w":270,"lines":3},
+  "ui.notebook.item_tool": {"w":270,"lines":3},
+  "ui.notebook.objective": {"w":73,"lines":1},
+  "ui.notebook.actions": {"w":145,"lines":1},
+  "ui.notebook.acting": {"w":49,"lines":1},
+  "ui.notebook.room_actions": {"w":116,"lines":2},
+  "ui.notebook.map": {"w":97,"lines":1},
+  "ui.notebook.lantern": {"w":150,"lines":1},
+  "ui.notebook.next_meal": {"w":163,"lines":1},
+  "ui.notebook.rations": {"w":91,"lines":1},
+  "ui.notebook.ration_stock": {"w":111,"lines":1,"args":[16,2]},
+  "ui.notebook.oil_count": {"w":67,"lines":1,"args":[16]},
+  "ui.notebook.oil_left": {"w":175,"lines":1,"args":[16]},
+  "ui.notebook.refuel": {"w":111,"lines":1},
+  "ui.notebook.pitch": {"w":45,"lines":1},
+  "ui.notebook.discard": {"w":57,"lines":2},
+  "ui.notebook.pick_to_discard": {"w":306,"lines":1},
+  "ui.notebook.retreat": {"w":112,"lines":1},
+  "ui.notebook.retreat_hint": {"w":306,"lines":1},
+  "ui.notebook.hold": {"w":41,"lines":1},
+  "ui.notebook.hold_hint": {"w":399,"lines":1},
+  "ui.combat.confirm_short": {"w": 57, "lines": 1, "font": "combat"},
+  "ui.combat.heal_short": {"w": 160, "lines": 1, "font": "combat", "args": [12, 30]},
+  "ui.combat.move_short": {"w": 46, "lines": 1, "font": "combat"},
+  "ui.explore.notebook_close": {"w": 32, "lines": 1},
+  "ui.explore.notebook_prev": {"w": 170, "lines": 1},
+  "ui.explore.notebook_next": {"w": 170, "lines": 1},
+  "ui.explore.notebook_formation": {"w": 150, "lines": 1},
+  "ui.explore.notebook_front": {"w": 41, "lines": 1},
+  "ui.explore.notebook_back": {"w": 75, "lines": 1},
+  "ui.explore.notebook_vitals": {"w": 200, "lines": 1},
+  "ui.explore.notebook_combat": {"w": 200, "lines": 1},
+  "ui.explore.notebook_attributes": {"w": 200, "lines": 1},
+  "ui.explore.notebook_effects": {"w": 200, "lines": 1},
+  "ui.explore.notebook_damage": {"w": 66, "lines": 1},
+  "ui.explore.notebook_dodge": {"w": 66, "lines": 1},
+  "ui.explore.notebook_speed": {"w": 66, "lines": 1},
+  "ui.explore.notebook_protection": {"w": 66, "lines": 1},
+  "ui.explore.notebook_empty": {"w": 66, "lines": 1},
+  "ui.explore.notebook_trinket": {"w": 62, "lines": 1},
+  "ui.explore.notebook_compare": {"w": 196, "lines": 1},
+  "ui.explore.notebook_max": {"w": 53, "lines": 1},
   "ui.arena.fallen": {
    "w": 96,
    "lines": 1
@@ -150,6 +223,62 @@
    "w": 120,
    "lines": 1
   },
+  "ui.combat.target": {
+   "w": 72,
+   "lines": 1
+  },
+  "ui.combat.confirm": {
+   "w": 74,
+   "lines": 1
+  },
+  "ui.combat.lantern": {
+   "w": 94,
+   "lines": 1
+  },
+  "ui.combat.clear_room": {
+   "w": 205,
+   "lines": 1
+  },
+  "ui.combat.encounter": {
+   "w": 205,
+   "lines": 1
+  },
+  "ui.combat.level_short": {
+   "w": 55,
+   "lines": 1
+  },
+  "ui.combat.damage_short": {
+   "w": 88,
+   "lines": 1
+  },
+  "ui.combat.speed_short": {
+   "w": 88,
+   "lines": 1
+  },
+  "ui.combat.dodge_short": {
+   "w": 90,
+   "lines": 1
+  },
+  "ui.combat.protection_short": {
+   "w": 90,
+   "lines": 1
+  },
+  "ui.combat.light.bright": {
+   "w": 114,
+   "lines": 1
+  },
+  "ui.combat.light.dim": {
+   "w": 114,
+   "lines": 1
+  },
+  "ui.combat.light.dark": {
+   "w": 114,
+   "lines": 1
+  },
+  "ui.combat.light.pitch": {
+   "w": 114,
+   "lines": 1
+  },
   "ui.combat.items": {
    "w": 100,
    "lines": 1
@@ -216,6 +345,11 @@
   },
   "ui.combat.turns_left": {
    "w": 200,
+   "lines": 1
+  },
+  "ui.combat.cancel_shortcut": {
+   "font": "combat",
+   "w": 69,
    "lines": 1
   },
   "ui.combat.cancel": {
@@ -946,6 +1080,26 @@
   },
   "ui.explore.camp_tip": {
    "w": 300,
+   "lines": 2
+  },
+  "ui.explore.inspect_member": {
+   "w": 130,
+   "lines": 2
+  },
+  "ui.explore.member_vitals": {
+   "w": 268,
+   "lines": 2
+  },
+  "ui.explore.member_attributes": {
+   "w": 268,
+   "lines": 2
+  },
+  "ui.explore.member_effects": {
+   "w": 268,
+   "lines": 2
+  },
+  "ui.explore.no_effects": {
+   "w": 105,
    "lines": 2
   },
   "ui.explore.choose_actor": {

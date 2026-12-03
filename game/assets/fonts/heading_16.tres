@@ -1,8 +1,8 @@
 [gd_resource type="FontVariation" load_steps=3 format=3]
 
-[ext_resource type="FontFile" uid="uid://cbwslv2x0i1qe" path="res://assets/fonts/unifont_16.otf" id="1_uni"]
-[ext_resource type="FontFile" uid="uid://dma1d61b181df" path="res://assets/fonts/ark_pixel_12.ttf" id="2_ark"]
+[ext_resource type="FontFile" path="res://assets/fonts/luna_dust_title_regular.ttf" id="1_title"]
+[ext_resource type="FontVariation" path="res://assets/fonts/body_readable.tres" id="2_body"]
 
 [resource]
-base_font = ExtResource("1_uni")
-fallbacks = Array[Font]([ExtResource("2_ark")])
+base_font = ExtResource("1_title")
+fallbacks = Array[Font]([ExtResource("2_body")])

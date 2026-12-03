@@ -6,10 +6,11 @@ extends SceneTree
 const VI := "aàảãáạăằẳẵắặâầẩẫấậeèẻẽéẹêềểễếệiìỉĩíịoòỏõóọôồổỗốộơờởỡớợuùủũúụưừửữứựyỳỷỹýỵđ"
 const FONTS := {
 	"body": ["res://assets/fonts/body_readable.tres", 13],
+	"combat": ["res://assets/fonts/body_readable.tres", 14],
 	"heading": ["res://assets/fonts/heading_16.tres", 16],
-	"title": ["res://assets/fonts/body_12.tres", 24],
+	"title": ["res://assets/fonts/heading_16.tres", 24],
 }
-const GLYPH_FONTS := {"body": "res://assets/fonts/be_vietnam_pro_regular.ttf", "heading": "res://assets/fonts/unifont_16.otf"}
+const GLYPH_FONTS := {"body": "res://assets/fonts/body_readable.tres", "heading": "res://assets/fonts/heading_16.tres"}
 const SCENES := ["res://scenes/boot.tscn", "res://scenes/ui/combat_hud.tscn",
 	"res://scenes/ui/exploration_hud.tscn", "res://scenes/ui/ranked_combat_hud.tscn", "res://scenes/ui/sanctuary_screen.tscn",
 	"res://scenes/ui/stress_presentation.tscn"]
@@ -70,7 +71,7 @@ func _coverage() -> bool:
 	var good := true
 	var letters := _letters()
 	for key: String in GLYPH_FONTS:
-		var font: FontFile = load(GLYPH_FONTS[key])
+		var font: Font = load(GLYPH_FONTS[key])
 		var missing := ""
 		for i in letters.length():
 			if not font.has_char(letters.unicode_at(i)):

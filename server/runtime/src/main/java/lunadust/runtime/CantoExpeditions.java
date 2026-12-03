@@ -20,6 +20,7 @@ record CantoExpeditions(RankedEncounterContent ranked, CantoExpeditionGrammar gr
     CantoExpeditions(RankedEncounterContent ranked, CantoExpeditionGrammar grammar) {
         this(ranked, grammar, grammar == null ? 1 : grammar.version());
     }
+    static final int EXPLORE_AND_FIGHT = 13;
     private static final String PACK = "content/cantos/canto_01";
     private static final String PATROL = "canto1:patrol";
     private static final String RUINS_SCOUT = "canto1:quest_ruins";
@@ -34,7 +35,7 @@ record CantoExpeditions(RankedEncounterContent ranked, CantoExpeditionGrammar gr
 
     static CantoExpeditions load(Path root) throws IOException {
         return load(root, Integer.getInteger("lunadust.review.cantoLayout",
-                Boolean.getBoolean("lunadust.review.cantoWorld") ? 3 : 1));
+                Boolean.getBoolean("lunadust.review.cantoWorld") ? 3 : EXPLORE_AND_FIGHT));
     }
 
     static CantoExpeditions load(Path root, int version) throws IOException {
@@ -48,7 +49,7 @@ record CantoExpeditions(RankedEncounterContent ranked, CantoExpeditionGrammar gr
         }
         // The review grammar is opt-in until its content and recovery migration are accepted.
         var grammar = switch (version) {
-            case 1, 4, 5, 6, 7, OssuaryDungeon.VERSION, DungeonRotation.VERSION, RiptideDungeon.VERSION, TidewardenDungeon.VERSION, ProceduralDungeon.VERSION -> null;
+            case 1, 4, 5, 6, 7, OssuaryDungeon.VERSION, DungeonRotation.VERSION, RiptideDungeon.VERSION, TidewardenDungeon.VERSION, ProceduralDungeon.VERSION, EXPLORE_AND_FIGHT -> null;
             case 2 -> CantoExpeditionGrammar.load(root.resolve(PACK + "/expedition_grammar.json"));
             case 3 -> CantoExpeditionGrammar.load(root.resolve(PACK + "/expedition_grammar_v3.json"));
             default -> throw new IllegalArgumentException("Unknown Canto I layout version " + version);
@@ -70,6 +71,15 @@ record CantoExpeditions(RankedEncounterContent ranked, CantoExpeditionGrammar gr
     Route route(String id, String tier, int seed, Integer variant) {
         if (version >= DungeonRotation.VERSION && variant == null) {
             variant = "easy".equals(tier) ? 0 : Integer.remainderUnsigned(seed, DungeonRotation.count(id, version));
+        }
+        if (version >= EXPLORE_AND_FIGHT && (ProceduralDungeon.supports(id) || RUINS_SCOUT.equals(id))) {
+            var base = new CantoExpeditions(ranked, null, ProceduralDungeon.VERSION).route(id, tier, seed, variant);
+            var features = new HashMap<String, Exploration.Feature>();
+            base.features().forEach((room, feature) -> {
+                if (feature instanceof Exploration.Curio curio) features.put(room, new Exploration.Treasure(curio.loot()));
+                else if (!(feature instanceof Exploration.Trap) && !(feature instanceof Exploration.AuthoredEvent)) features.put(room, feature);
+            });
+            return new Route(base.boss(), base.layout(), base.light(), Map.copyOf(features), base.formations(), EXPLORE_AND_FIGHT);
         }
         if (version >= ProceduralDungeon.VERSION && ProceduralDungeon.supports(id)) {
             int authored = DungeonRotation.authoredVersion(id);

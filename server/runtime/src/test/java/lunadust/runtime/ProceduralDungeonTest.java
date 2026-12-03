@@ -9,16 +9,20 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import lunadust.rules.DungeonGenerator.Layout;
+import lunadust.rules.Exploration;
 
 public final class ProceduralDungeonTest {
     public static void main(String[] args) throws Exception {
         var root = Path.of(args[0]);
         var current = CantoExpeditions.load(root, ProceduralDungeon.VERSION);
+        var travel = CantoExpeditions.load(root, CantoExpeditions.EXPLORE_AND_FIGHT);
         for (String route : CantoExpeditions.ROUTES.stream().filter(ProceduralDungeon::supports).toList()) {
             int version = DungeonRotation.authoredVersion(route);
             var authored = CantoExpeditions.load(root, version);
             var easy = current.route(route, "easy", 12, 0).layout();
             check(easy.equals(authored.route(route, "easy", 12, 0).layout()), "Easy changed: " + route);
+            verifyDirectTravel(travel.route(route, "easy", 12, 0));
+            verifyDirectTravel(travel.route(route, "medium", 12, 51));
             var floorPlans = new HashSet<>();
             var topology = new HashSet<>();
             int variants = DungeonRotation.count(route, ProceduralDungeon.VERSION);
@@ -51,6 +55,48 @@ public final class ProceduralDungeonTest {
                     && ProceduralDungeon.shiftingPassage("gen_0_junction", fork, 1).get("east").equals("gen_0_east"), fork);
             System.out.println("PROCEDURAL PASS " + route + " / " + floorPlans.size() + " unique floors, " + topology.size() + " passage graphs, gated routes");
         }
+    }
+
+    private static void verifyDirectTravel(CantoExpeditions.Route route) {
+        var layout = route.layout();
+        check(route.features().values().stream().allMatch(feature -> feature instanceof Exploration.Encounter
+                || feature instanceof Exploration.Treasure || feature instanceof Exploration.Camp), route.boss());
+        var engine = new Exploration(layout, route.features(), Set.of(), true);
+        var state = engine.start(12, 100, 1, List.of(new Exploration.Member("scout", 200, 200, 0, 10, 0)), List.of());
+        var exits = layout.exitsByRoom();
+        boolean beatBoss = false;
+        while (!state.roomId().equals(layout.extraction())) {
+            if (engine.availableActions(state).contains("approach")) {
+                beatBoss |= route.boss().equals(engine.encounterId(state));
+                state = accept(engine, state, new Exploration.Approach("scout", false));
+                state = accept(engine, state, new Exploration.ResolveBattle(Exploration.BattleOutcome.VICTORY,
+                        state.party(), state.light(), state.pack(), state.sequence() + 1));
+            }
+            var ahead = new ArrayDeque<>(List.of(state.objectiveDone() ? layout.extraction() : layout.objective()));
+            var distances = new java.util.HashMap<String, Integer>();
+            distances.put(ahead.getFirst(), 0);
+            while (!ahead.isEmpty()) {
+                var reached = ahead.removeFirst();
+                exits.forEach((room, connections) -> {
+                    if (connections.containsValue(reached) && !distances.containsKey(room)) {
+                        distances.put(room, distances.get(reached) + 1);
+                        ahead.addLast(room);
+                    }
+                });
+            }
+            int distance = distances.get(state.roomId());
+            var exit = engine.visibleExits(state).entrySet().stream()
+                    .filter(door -> distances.getOrDefault(door.getValue(), distance) < distance).findFirst().orElseThrow();
+            state = accept(engine, state, new Exploration.Move(exit.getKey()));
+        }
+        check(beatBoss && state.objectiveDone() && accept(engine, state, new Exploration.Extract()).ending()
+                == Exploration.Ending.FULL_EXTRACTION, "Cannot complete " + route.boss() + " through combat and exploration");
+    }
+
+    private static Exploration.State accept(Exploration engine, Exploration.State state, Exploration.Command command) {
+        var outcome = engine.apply(state, command);
+        check(outcome instanceof Exploration.Accepted, outcome);
+        return ((Exploration.Accepted) outcome).state();
     }
 
     private static void verifyGates(Layout layout, Layout baseline) {

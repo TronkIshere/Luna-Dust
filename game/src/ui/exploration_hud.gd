@@ -13,6 +13,9 @@ var _forge_gear: Array = []
 const DETAIL_TABS := ["company", "pack", "expedition"]
 const PROJECTION := preload("res://src/exploration/exploration_projection.gd")
 const MAP_VIEW := preload("res://src/ui/exploration_minimap.gd")
+const NOTEBOOK := preload("res://src/ui/expedition_notebook.gd")
+const NOTEBOOK_PAGES := preload("res://src/ui/expedition_notebook_pages.gd")
+const ITEM_DETAILS := preload("res://src/ui/combat_action_details.gd")
 const ACTION_LABELS := {
 	"interact": "ui.explore.action_interact", "approach": "ui.explore.action_approach", "avoid": "ui.explore.action_avoid",
 	"camp": "ui.explore.action_camp", "discard": "ui.explore.action_discard", "use_oil": "ui.explore.action_use_oil",
@@ -80,10 +83,13 @@ var _rarity := TextureRect.new()
 @onready var _options: OptionButton = %Option
 @onready var _recent: Label = %Recent
 @onready var _inspect: PanelContainer = %ItemInspect
-@onready var _party_status: HBoxContainer = %PartyStatus
+@onready var _party_status: GridContainer = %PartyStatus
 @onready var _equipment: PanelContainer = %Equipment
 @onready var _equipment_member: OptionButton = %EquipmentMember
 @onready var _equipment_portrait: TextureRect = %EquipmentPortrait
+@onready var _notebook: NOTEBOOK = %Notebook
+var _notebook_pages := NOTEBOOK_PAGES.new()
+var _notebook_menu := PopupMenu.new()
 
 var _actions: Array = []
 var _party: Array = []
@@ -144,17 +150,24 @@ func _ready() -> void:
 	(%ChartRecord as Button).pressed.connect(record_chart_room)
 	(%ChartClose as Button).pressed.connect(_set_overlay.bind(""))
 	(%OpenChart as Button).pressed.connect(_set_overlay.bind("chart"))
-	(%DetailsClose as Button).pressed.connect(_set_overlay.bind(""))
-	var tabs: TabBar = %DetailTabs
-	for tab: String in DETAIL_TABS:
-		tabs.add_tab("ui.explore.tab_" + tab)
-	tabs.tab_changed.connect(_set_detail_tab)
+	_notebook.close_requested.connect(_set_overlay.bind(""))
+	_notebook.tab_requested.connect(_set_detail_tab)
+	_notebook.member_requested.connect(_inspect_member)
+	_notebook.equipment_requested.connect(_notebook_item)
+	_notebook_pages.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_notebook_pages.size = Vector2(640, 360)
+	_notebook_pages.hide()
+	_notebook.add_child(_notebook_pages)
+	_notebook_pages.requested.connect(_notebook_command)
+	_notebook_pages.add_child(_notebook_menu)
+	_notebook_menu.id_pressed.connect(_notebook_choice)
 	_set_detail_tab(0)
 	_equipment_member.item_selected.connect(_select_equipment_member)
 	for key: String in EQUIPMENT_SLOTS:
 		var slot := Button.new()
 		slot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		slot.add_theme_constant_override("icon_max_width", 16)
+		slot.add_theme_color_override("font_disabled_color", Color("#b0ae9d"))
 		slot.pressed.connect(_select_equipment_slot.bind(key))
 		(%EquipmentSlots as GridContainer).add_child(slot)
 		_equipment_slots[key] = slot
@@ -299,8 +312,14 @@ func details_open() -> bool:
 func handle_walk_input(event: InputEvent) -> bool:
 	if not _compact or not is_visible_in_tree():
 		return false
+	if _overlay == "details" and _notebook_pages.handle_key(event):
+		return true
 	if event.is_action_pressed("expedition_details"):
 		_set_overlay("" if _overlay == "details" else "details")
+	elif _overlay == "details" and event is InputEventKey and event.pressed and not event.echo \
+			and event.physical_keycode in [KEY_Q, KEY_E]:
+		_set_detail_tab(posmod(DETAIL_TABS.find(_detail_tab) + (-1 if event.physical_keycode == KEY_Q else 1),
+			DETAIL_TABS.size()))
 	elif event.is_action_pressed("expedition_chart") and _chart_mode != "none":
 		_set_overlay("" if _overlay == "chart" else "chart")
 	elif event.is_action_pressed("expedition_record") and _overlay == "chart":
@@ -345,34 +364,31 @@ func _update_walk_hud() -> void:
 	var details := details_open()
 	var chart := _compact and _overlay == "chart"
 	var company := details and (not _compact or _detail_tab == "company")
-	var pack := details and (not _compact or _detail_tab == "pack")
-	var expedition := details and (not _compact or _detail_tab == "expedition")
-	%DetailsBackdrop.visible = _compact and details
-	%DetailTabs.visible = _compact and details
-	%DetailsClose.visible = _compact and details
+	var pack := details and not _compact
+	var expedition := details and not _compact
+	_notebook.visible = _compact and details
+	if _notebook.visible:
+		_notebook.position = -global_position
+		_show_notebook()
 	var heading: PanelContainer = $Expedition/Heading
-	heading.visible = company
-	%PartyStatus.visible = company
+	heading.visible = company and not _compact
+	%PartyStatus.visible = heading.visible
 	var supplies: PanelContainer = %Supplies
 	supplies.visible = expedition and (_compact or not _inspect.visible)
-	_equipment.visible = company and _equipment_member.item_count > 0
+	_equipment.visible = company and not _compact and _equipment_member.item_count > 0
 	var sidebar: HBoxContainer = $Expedition/PackAndInspect
 	sidebar.visible = pack
 	if _compact and details:
-		heading.position = Vector2(34, 76)
-		heading.size = Vector2(252, 0)
-		_equipment.position = Vector2(302, 76)
-		_equipment.size = Vector2(280, 0)
-		supplies.position = Vector2(34, 76)
-		supplies.size = Vector2(548, 0)
-		sidebar.position = Vector2(34, 76)
-		sidebar.size = Vector2(548, 0)
+		supplies.position = Vector2(12, 34)
+		supplies.size = Vector2(592, 0)
+		sidebar.position = Vector2(12, 34)
+		sidebar.size = Vector2(592, 0)
 		sidebar.alignment = BoxContainer.ALIGNMENT_BEGIN
 	elif not _compact:
 		heading.position = Vector2.ZERO
 		heading.size = Vector2(205, 0)
 		_equipment.position = Vector2(0, 109)
-		_equipment.size = Vector2(198, 0)
+		_equipment.size = Vector2(198, 146)
 		supplies.position = Vector2(208, 0)
 		supplies.size = Vector2(222, 0)
 		sidebar.position = Vector2(205, 0)
@@ -389,8 +405,8 @@ func _update_walk_hud() -> void:
 	%Prompt.visible = (bool(GameSettings.value("hints")) and (expedition or meaningful)) or not _station.is_empty() \
 		or _ossuary_seals >= 0 or _tidewarden_anchors >= 0
 	var footer: PanelContainer = $Expedition/Footer
-	var action_y := 76.0 + supplies.get_combined_minimum_size().y + 12.0
-	footer.position = Vector2(34, action_y) if _compact and details else Vector2(0, 294 if _compact else 257)
+	var action_y := supplies.position.y + supplies.get_combined_minimum_size().y + 12.0
+	footer.position = Vector2(12, action_y) if _compact and details else Vector2(0, 294 if _compact else 257)
 	footer.visible = not chart and (expedition or not details)
 	footer.size = Vector2(548 if _compact and details else 616, 0)
 	# The panel's minimum height settles after its controls have changed visibility.
@@ -428,7 +444,9 @@ func _can_record_chart() -> bool:
 
 
 func record_chart_room() -> void:
-	if _overlay != "chart" or _input_locked or not _can_record_chart():
+	var paper_open := _overlay == "chart" or (_overlay == "details" and _detail_tab == "expedition"
+		and _notebook_pages.map_open)
+	if not paper_open or _input_locked or not _can_record_chart():
 		return
 	var data: Dictionary = _last_view["expedition"]
 	for room: Dictionary in data["map"]:
@@ -439,6 +457,7 @@ func record_chart_room() -> void:
 		if _chart_rooms.has(_chart_previous):
 			_chart_passages[_passage_key()] = [_chart_previous, _chart_room]
 		_update_chart()
+		_show_notebook()
 		return
 
 
@@ -454,7 +473,7 @@ func _chart_mark(room: Dictionary, template: String) -> Dictionary:
 		"label": "H1+" if id == "h1_flood" else id.trim_prefix("room-").to_upper()}
 
 
-func _update_chart() -> void:
+func _chart_content() -> Dictionary:
 	var data: Dictionary = _last_view.get("expedition", {})
 	var provided := _chart_mode == "provided"
 	var chart: Dictionary = _chart_rooms
@@ -462,11 +481,17 @@ func _update_chart() -> void:
 		chart = {}
 		for cell: Dictionary in data["map"]:
 			chart[cell["room_id"]] = _chart_mark(cell, cell.get("template", cell["room_id"]))
-	%ChartPaper.present(chart, data["chart_links"] if provided else _chart_passages.values(),
-			_chart_room if provided else _chart_last_mark)
+	return {"rooms": chart, "links": data.get("chart_links", []) if provided else _chart_passages.values(),
+		"mark": _chart_room if provided else _chart_last_mark}
+
+
+func _update_chart() -> void:
+	var provided := _chart_mode == "provided"
+	var chart := _chart_content()
+	%ChartPaper.present(chart["rooms"], chart["links"], chart["mark"])
 	%ChartRecord.visible = not provided
 	%ChartRecord.disabled = _input_locked or not _can_record_chart()
-	%ChartHint.text = "ui.explore.chart_provided" if provided else ("ui.explore.chart_blank" if chart.is_empty() else "ui.explore.chart_hint")
+	%ChartHint.text = "ui.explore.chart_provided" if provided else ("ui.explore.chart_blank" if chart["rooms"].is_empty() else "ui.explore.chart_hint")
 
 
 func set_station_proximity(near: bool) -> void:
@@ -549,6 +574,7 @@ func _show_party_status() -> void:
 	for member: Dictionary in _party:
 		var card := VBoxContainer.new()
 		card.custom_minimum_size.x = 44
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var name_text := RankedArena.short_name(member["id"])
 		var hp := int(member["hp"])
 		var max_hp := int(member["max_hp"])
@@ -572,14 +598,240 @@ func _show_party_status() -> void:
 		values.tooltip_text = name_text + "\n" + tr("ui.explore.member_tip") % [hp, max_hp, stress]
 		values.accessibility_name = values.tooltip_text
 		card.add_child(values)
+		var inspect := Button.new()
+		inspect.text = name_text
+		inspect.tooltip_text = name_text + "\n" + tr("ui.explore.inspect_member")
+		inspect.add_theme_font_size_override("font_size", 12)
+		inspect.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		inspect.custom_minimum_size.x = 50
+		inspect.pressed.connect(_inspect_member.bind(member["id"]))
+		card.add_child(inspect)
 		_party_status.add_child(card)
+
+
+func _inspect_member(id: String) -> void:
+	_choose(_equipment_member, id)
+	_select_equipment_member(_equipment_member.selected)
+	_show_notebook()
+
+
+func _show_notebook() -> void:
+	if not _notebook.visible or not _last_view.has("expedition"):
+		return
+	var member := _inspected_member()
+	var stats: Dictionary = member.get("dossier", {}).get("stats", {})
+	var gear := {}
+	for key: String in EQUIPMENT_SLOTS:
+		var id := _equipment_item(key)
+		var label := tr(EQUIPMENT_SLOTS[key]) if not key.begins_with("trinket") else tr("ui.explore.notebook_trinket")
+		var measure := ""
+		if not id.is_empty() and not stats.is_empty():
+			if key == "weapon":
+				measure = "%s %d–%d" % [tr("ui.combat.damage_short"), int(stats["damage_min"]), int(stats["damage_max"])]
+			elif key == "armour":
+				measure = "%s %d%%" % [tr("ui.combat.protection_short"), int(stats["protection"])]
+		gear[key] = {"label": label, "name": _item_name(id) if not id.is_empty() else "", "measure": measure,
+			"icon": _item_icon(id) if not id.is_empty() else null, "inspectable": _item_catalog.has(id)}
+	var tab := DETAIL_TABS.find(_detail_tab)
+	_notebook.present(tab, (%Chamber as Label).text, _party, member, gear)
+	if tab > 0:
+		_notebook_pages.present(tab, _party, _notebook_projection())
+	else:
+		_notebook_pages.hide()
+
+
+func _notebook_projection() -> Dictionary:
+	var data: Dictionary = _last_view["expedition"]
+	var entries: Array[Dictionary] = []
+	var oils := 0
+	var rations := 0
+	for item: Dictionary in _pack:
+		var id: String = item.get("template_id", item["id"])
+		var count := int(item.get("quantity", 1))
+		var name_text := _item_name(id)
+		var tip := _equipment_comparison(id)
+		entries.append({"id": id, "group": _pack_group(id), "name": name_text, "icon": _item_icon(id),
+			"quantity": count, "tip": name_text if tip.is_empty() else name_text + "\n" + tip})
+		if id == "lantern_oil":
+			oils += count
+		elif id == "ration":
+			rations += count
+	var inspected := _notebook_item_details(entries)
+	var selected_name: String = inspected.get("name", "")
+	var objective := (%Prompt as Label).text
+	return {"entries": entries, "item": inspected, "slot": _selected_slot, "locked": _input_locked,
+		"actor": RankedArena.short_name(selected_member_id()), "objective": tr(objective),
+		"light": int(_last_view["light"]), "light_band": tr("ui.combat.light." + data["light_band"]),
+		"band_id": data["light_band"], "oil": oils, "meal": data["hunger"]["rooms_until_meal"],
+		"rations": data["hunger"]["rations_required"], "ration_stock": rations,
+		"can_oil": "use_oil" in _actions, "can_retreat": "desperate_retreat" in _actions,
+		"can_discard": "discard" in _actions and _selected_slot >= 0,
+		"drop_hint": selected_name if _selected_slot >= 0 else tr("ui.notebook.pick_to_discard"),
+		"chart_mode": _chart_mode, "chart": _chart_content(), "can_record": _can_record_chart(),
+		"context": _has_room_actions()}
+
+
+func _pack_group(id: String) -> String:
+	match id:
+		"ration", "canto1:hard_bread": return "food"
+		"bandage", "canto1:clean_bandage": return "medicine"
+		"lantern_oil": return "light"
+		"tool", "key": return "tools"
+	var definition: Dictionary = _item_catalog.get(id, {})
+	var use: Dictionary = definition.get("use", {})
+	if use.has("heal") or use.has("clears"):
+		return "medicine"
+	return "tools" if definition.get("slot", "") == "tool" else "loot"
+
+
+func _notebook_item_details(entries: Array[Dictionary]) -> Dictionary:
+	var selected := _selected_slot >= 0 and _selected_slot < entries.size()
+	var id := str(entries[_selected_slot]["id"]) if selected else _equipment_item(_selected_equipment_slot)
+	if id.is_empty():
+		return {}
+	var group := _pack_group(id)
+	var count := 0
+	for entry: Dictionary in entries:
+		if entry["id"] == id:
+			count += int(entry["quantity"])
+	var definition: Dictionary = _item_catalog.get(id, {})
+	var use: Dictionary = definition.get("use", {})
+	var lore: Dictionary = definition.get("lore_variant", {})
+	var description := str(lore["lore"]) if lore.get("flag") in _world_flags else str(definition.get("lore", ""))
+	var effects := PackedStringArray()
+	if definition.has("damage"):
+		effects.append(tr("ui.inspect.damage") % [int(definition["damage"][0]), int(definition["damage"][1])])
+	for stat: String in ITEM_STATS:
+		if definition.has(stat):
+			effects.append(tr(ITEM_STATS[stat]) % int(definition[stat]))
+	for stat: String in ITEM_USE_STATS:
+		if use.has(stat):
+			effects.append(tr(ITEM_USE_STATS[stat]) % int(use[stat]))
+	var removes := Array(use.get("clears", [])).duplicate()
+	if id == "bandage":
+		description = "ui.notebook.bandage"
+		removes.append("bleed")
+		var hp := ITEM_DETAILS.bandage_health()
+		if hp > 0:
+			effects.append(tr("ui.inspect.heal") % hp)
+	elif id in ["ration", "lantern_oil", "key", "tool"]:
+		description = "ui.notebook.item_" + id
+	if not removes.is_empty():
+		effects.append(tr("ui.inspect.clears") % ", ".join(PackedStringArray(removes.map(CombatHud.COMBAT_STYLE.status_name))))
+	var can_field := selected and _field_use.visible
+	var can_oil := selected and id == "lantern_oil" and "use_oil" in _actions
+	var combat_only: bool = id == "bandage" or (use.get("in_combat", false) and not can_field)
+	var recipients := combat_only or (can_field and id in FIELD_ITEMS)
+	var detail := {"name": _item_name(id), "icon": _item_icon(id), "effects": effects,
+		"description": tr(description) if not description.is_empty() else "",
+		"summary": "%s  ·  %s" % [tr("ui.notebook." + group),
+			tr("ui.notebook.in_pack") % count if selected else tr("ui.notebook.equipped")],
+		"slot_note": tr("ui.notebook.slot") % (_selected_slot + 1) if selected else "",
+		"recipients": recipients, "can_use": can_field or can_oil}
+	if can_oil or id == "lantern_oil":
+		detail["use_label"] = tr("ui.notebook.refuel")
+	elif can_field:
+		detail["use_label"] = tr(_field_use.text)
+	elif combat_only:
+		detail["use_hint"] = tr("ui.notebook.combat_only")
+		detail["use_label"] = tr("ui.notebook.use_item")
+	return detail
+
+
+func _has_room_actions() -> bool:
+	return not _peer_corpse.is_empty() or _actions.any(func(action: String) -> bool:
+		return action in ["interact", "camp", "avoid", "extract", "recover_gear"])
+
+
+func _notebook_command(action: String, value: Variant) -> void:
+	if _input_locked:
+		return
+	match action:
+		"select_item": _select_slot(int(value))
+		"paper": _set_overlay("chart")
+		"record": record_chart_room()
+		"actor", "context": _open_notebook_menu(action)
+		"use":
+			if _selected_slot < 0 or _selected_slot >= _pack.size():
+				return
+			if _pack[_selected_slot]["id"] == "lantern_oil":
+				request_action("use_oil")
+			elif _field_use.visible:
+				var choices := _field_use.get_popup()
+				for index in choices.item_count:
+					var choice: Dictionary = choices.get_item_metadata(index)
+					if choice.get("member_id") == value:
+						_use_field_item(index)
+						return
+				if choices.item_count == 1:
+					_use_field_item(0)
+				else:
+					_open_notebook_menu("field")
+		_:
+			request_action(action)
+
+
+func _open_notebook_menu(kind: String) -> void:
+	_notebook_menu.clear()
+	if kind == "actor":
+		for member: Dictionary in _party:
+			_add_notebook_option(RankedArena.short_name(member["id"]), {"actor": member["id"]})
+	elif kind == "field":
+		var popup := _field_use.get_popup()
+		for index in popup.item_count:
+			_add_notebook_option(popup.get_item_text(index), {"field": index})
+	else:
+		for action: String in ["interact", "avoid", "camp", "extract", "recover_gear"]:
+			if action not in _actions or _buttons[action].disabled:
+				continue
+			var text := tr(_buttons[action].text)
+			if _options.visible and action in ["camp", "recover_gear", "interact"]:
+				for index in _options.item_count:
+					_add_notebook_option("%s  ·  %s" % [text, _options.get_item_text(index)],
+						{"action": action, "option": index})
+			else:
+				_add_notebook_option(text, {"action": action})
+		for item: Dictionary in _peer_corpse:
+			_add_notebook_option(_item_name(item["template_id"]), {"corpse": item["id"]})
+	if _notebook_menu.item_count > 0:
+		_notebook_menu.position = _notebook_pages.menu_position(kind)
+		_notebook_menu.popup()
+
+
+func _add_notebook_option(text: String, metadata: Dictionary) -> void:
+	_notebook_menu.add_item(text)
+	_notebook_menu.set_item_metadata(_notebook_menu.item_count - 1, metadata)
+
+
+func _notebook_choice(id: int) -> void:
+	if _input_locked:
+		return
+	var choice: Dictionary = _notebook_menu.get_item_metadata(_notebook_menu.get_item_index(id))
+	if choice.has("actor"):
+		_choose(_members, choice["actor"])
+		stress_subject_changed.emit()
+		_show_notebook()
+	elif choice.has("corpse"):
+		action_requested.emit({"type": "loot_corpse", "item_id": choice["corpse"]})
+	elif choice.has("field"):
+		_use_field_item(int(choice["field"]))
+	else:
+		if choice.has("option"):
+			_options.select(int(choice["option"]))
+		request_action(choice["action"])
+
+
+func _notebook_item(key: String) -> void:
+	if not _input_locked:
+		_select_equipment_slot(key)
+		_set_detail_tab(1)
 
 
 func _show_equipment() -> void:
 	var previous_member := _selected_value(_equipment_member)
 	_equipment_member.clear()
 	for member: Dictionary in _party:
-		if member.get("equipment") is Dictionary:
+		if _compact or member.get("equipment") is Dictionary:
 			_add_choice(_equipment_member, RankedArena.short_name(member["id"]), member["id"])
 	_equipment.visible = _equipment_member.item_count > 0
 	if not _equipment.visible:
@@ -593,12 +845,16 @@ func _show_equipment() -> void:
 	_refresh_equipment_slots()
 
 
-func _current_equipment() -> Dictionary:
+func _inspected_member() -> Dictionary:
 	var member_id := _selected_value(_equipment_member)
 	for member: Dictionary in _party:
-		if member["id"] == member_id and member.get("equipment") is Dictionary:
-			return member["equipment"]
+		if member["id"] == member_id:
+			return member
 	return {}
+
+
+func _current_equipment() -> Dictionary:
+	return _inspected_member().get("equipment", {})
 
 
 func _equipment_item(key: String) -> String:
@@ -609,13 +865,39 @@ func _equipment_item(key: String) -> String:
 
 
 func _refresh_equipment_slots() -> void:
-	var member := RankedArena.character_id(_selected_value(_equipment_member))
-	_equipment_portrait.texture = CharacterArt.decision_portrait(member, 0)
+	var member := _inspected_member()
+	if member.is_empty():
+		return
+	var portrait_id := RankedArena.character_id(member["id"])
+	var hp := int(member["hp"])
+	var stress := int(member["stress"])
+	var tier := StressPresentation.tier_index(stress)
+	var dossier: Dictionary = member.get("dossier", {})
+	var stats: Dictionary = dossier.get("stats", {})
+	_equipment_portrait.texture = CharacterArt.decision_portrait(portrait_id, 3 if hp == 0 else mini(tier, 2))
+	(%MemberVitals as Label).text = tr("ui.explore.member_vitals") % [hp, int(member["max_hp"]), stress, tr(StressPresentation.TIERS[tier])]
+	(%MemberStats as Label).text = ""
+	if stats.has("level"):
+		(%MemberStats as Label).text = "%s   %s %d–%d   %s %d\n%s %d   %s %d%%\n%s" % [
+			tr("ui.combat.level_short") % int(stats["level"]), tr("ui.combat.damage_short"),
+			int(stats["damage_min"]), int(stats["damage_max"]), tr("ui.combat.speed_short"), int(stats["speed"]),
+			tr("ui.combat.dodge_short"), int(stats["dodge"]), tr("ui.combat.protection_short"), int(stats["protection"]),
+			tr("ui.explore.member_attributes") % [int(stats["strength"]), int(stats["dexterity"]),
+				int(stats["intelligence"]), int(stats["wisdom"])]]
+	var statuses := PackedStringArray()
+	if hp == 0:
+		statuses.append(tr("ui.combat.last_breath"))
+	for status: String in dossier.get("statuses", []):
+		statuses.append(Localization.display(status) if status in StressPresentation.AFFLICTIONS + StressPresentation.CLARITIES
+			else CombatHud.COMBAT_STYLE.status_name(status))
+	(%MemberEffects as Label).text = tr("ui.explore.member_effects") % (", ".join(statuses) if not statuses.is_empty() else
+		tr("ui.explore.no_effects") if dossier.has("statuses") else "—")
 	for key: String in EQUIPMENT_SLOTS:
 		var slot := _equipment_slots[key]
 		var id := _equipment_item(key)
 		var label := tr(EQUIPMENT_SLOTS[key])
-		slot.text = label
+		slot.text = _item_name(id) if not id.is_empty() else label
+		slot.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		slot.icon = _item_icon(id)
 		slot.disabled = _input_locked or not _item_catalog.has(id)
 		slot.tooltip_text = "%s\n%s" % [label, _item_name(id) if not id.is_empty() else tr("ui.explore.empty_slot")]
@@ -664,12 +946,14 @@ func reset_expedition() -> void:
 	_overlay = ""
 	_chart_mode = "sketch"
 	_mine_in_reach = {}
-	(%DetailTabs as TabBar).current_tab = 0
+	_detail_tab = DETAIL_TABS[0]
 	_chart_rooms.clear()
 	_chart_passages.clear()
 	_chart_last_mark = ""
 	_chart_previous = ""
 	_chart_room = ""
+	_notebook_pages.map_open = false
+	_notebook_pages.cancel_retreat()
 	_compact = false
 	_actions.clear()
 	_party.clear()
@@ -709,6 +993,7 @@ func set_input_locked(locked: bool) -> void:
 	for index in _slots.get_child_count():
 		var slot := _slots.get_child(index) as Button
 		slot.disabled = locked or index >= _pack.size()
+	_show_notebook()
 
 
 func request_action(action: String, initiative := "") -> Error:
@@ -776,6 +1061,9 @@ func _show_pack() -> void:
 			button.tooltip_text = tr("ui.explore.mine_deposit") % [item_name, int(item["quantity"])]
 		else:
 			button.tooltip_text = "%s\n%s" % [item_name, _display(item["kind"])]
+			var comparison := _equipment_comparison(item.get("template_id", item["id"]))
+			if not comparison.is_empty():
+				button.tooltip_text += "\n" + comparison
 		button.add_theme_color_override("font_color", ITEM_COLORS[item["kind"]])
 	var selected := %Selected as Label
 	var selected_id := _equipment_item(_selected_equipment_slot)
@@ -789,7 +1077,7 @@ func _show_pack() -> void:
 		selected.text = "   " + selected.text
 	_show_item_inspect(selected_id)
 	selected.visible = not _inspect.visible
-	(%Supplies as PanelContainer).visible = details_open() and (not _inspect.visible if not _compact else _detail_tab == "expedition")
+	(%Supplies as PanelContainer).visible = details_open() and not _compact and not _inspect.visible
 	(%PackSummary as Label).visible = _inspect.visible
 	_buttons["discard"].disabled = _input_locked or _selected_slot < 0
 	var popup := _field_use.get_popup()
@@ -813,6 +1101,7 @@ func _show_pack() -> void:
 					int(wear["durability"]), int(wear["maximum"])])
 				popup.set_item_metadata(popup.item_count - 1, {"type": "patch_in_camp", "gear_id": gear["id"]})
 		_field_use.visible = popup.item_count > 0
+	_show_notebook()
 
 
 func _use_field_item(index: int) -> void:
@@ -830,6 +1119,30 @@ func _item_name(id: String) -> String:
 func _item_icon(id: String) -> Texture2D:
 	var item: Dictionary = _item_catalog.get(id, {})
 	return PlaceholderArt.item_icon(item.get("id", id))
+
+
+func _equipment_comparison(id: String) -> String:
+	var proposed: Dictionary = _item_catalog.get(id, {})
+	var member := _inspected_member()
+	var slot: String = proposed.get("slot", "")
+	if member.is_empty() or slot not in ["weapon", "armour", "trinket"]:
+		return ""
+	var allowed: Array = proposed.get("classes", [])
+	var role := RankedArena.short_name(member["id"]).to_lower().replace("-", "_")
+	if not allowed.is_empty() and "canto1:" + role not in allowed:
+		return ""
+	var equipped: Dictionary = _item_catalog.get(_equipment_item("trinket_1" if slot == "trinket" else slot), {})
+	var lines := PackedStringArray()
+	if proposed.has("damage") and equipped.has("damage"):
+		lines.append("%s  %d–%d → %d–%d" % [tr("ui.explore.notebook_damage"), int(equipped["damage"][0]),
+			int(equipped["damage"][1]), int(proposed["damage"][0]), int(proposed["damage"][1])])
+	for stat: String in ["protection", "dodge", "speed"]:
+		if equipped.has(stat) or proposed.has(stat):
+			lines.append("%s  %d → %d" % [tr("ui.explore.notebook_" + stat),
+				int(equipped.get(stat, 0)), int(proposed.get(stat, 0))])
+	if lines.is_empty():
+		return ""
+	return RankedArena.short_name(member["id"]) + "\n" + "\n".join(lines)
 
 
 func _show_item_inspect(id: String) -> void:
@@ -866,14 +1179,16 @@ func _show_item_inspect(id: String) -> void:
 
 
 func close_item_inspect() -> bool:
-	if not _inspect.is_visible_in_tree():
+	var notebook_item := _compact and _overlay == "details" and _detail_tab == "pack" \
+		and (_selected_slot >= 0 or not _selected_equipment_slot.is_empty())
+	if not notebook_item and not _inspect.is_visible_in_tree():
 		return false
 	var slot := _selected_slot
 	var equipment_slot := _selected_equipment_slot
 	_selected_slot = -1
 	_selected_equipment_slot = ""
 	_show_pack()
-	if not _input_locked:
+	if not _input_locked and not notebook_item:
 		if slot >= 0:
 			(_slots.get_child(slot) as Button).grab_focus()
 		elif not equipment_slot.is_empty():

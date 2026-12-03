@@ -1,8 +1,9 @@
-[gd_resource type="FontVariation" load_steps=3 format=3]
+[gd_resource type="FontVariation" load_steps=4 format=3]
 
-[ext_resource type="FontFile" path="res://assets/fonts/be_vietnam_pro_regular.ttf" id="1_body"]
+[ext_resource type="FontFile" path="res://assets/fonts/luna_dust_pixel_regular.ttf" id="1_body"]
 [ext_resource type="FontFile" path="res://assets/fonts/unifont_16.otf" id="2_symbols"]
+[ext_resource type="FontFile" path="res://assets/fonts/be_vietnam_pro_regular.ttf" id="3_letters"]
 
 [resource]
 base_font = ExtResource("1_body")
-fallbacks = Array[Font]([ExtResource("2_symbols")])
+fallbacks = Array[Font]([ExtResource("3_letters"), ExtResource("2_symbols")])

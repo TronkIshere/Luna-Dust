@@ -6,6 +6,7 @@ const CANTO := "cantos/canto_01/"
 static var _skills: Dictionary = {}
 static var _items: Dictionary = {}
 static var _loaded := false
+static var _bandage_health := 0
 
 
 static func _read(directory: String, path: String) -> Dictionary:
@@ -27,10 +28,41 @@ static func _load_content() -> void:
 		for fighter: Dictionary in pack.get("classes", []) + pack.get("prologue", {}).get("kits", []):
 			for action: Dictionary in fighter.get("skills", []):
 				_skills[action["id"]] = action
+	_bandage_health = int(_read(directory, "core/ranked_encounters.json").get("bandage_hp", 0))
 	for action: Dictionary in _read(directory, CANTO + "enemies.json").get("skills", []):
 		_skills[action["id"]] = action
 	for item: Dictionary in _read(directory, CANTO + "items.json").get("items", []):
 		_items[item["id"]] = item
+
+
+static func weapon_name(id: String) -> String:
+	_load_content()
+	var key: String = _items.get(id, {}).get("name", "")
+	return TranslationServer.translate(key) if not key.is_empty() else Localization.display(id)
+
+
+static func bandage_health() -> int:
+	_load_content()
+	return _bandage_health
+
+
+static func target_side(id: String) -> String:
+	_load_content()
+	return _skills.get(id, {}).get("target", "")
+
+
+static func caption(id: String, healing: Vector2i, fallback: String) -> String:
+	_load_content()
+	var action: Dictionary = _skills.get(id, {})
+	var first := TranslationServer.translate("ui.combat.heal_short") % [healing.x, healing.y] \
+		if healing.y > 0 else fallback
+	var clears: Array = action.get("clears", [])
+	if not clears.is_empty():
+		return first + "  ·  " + TranslationServer.translate("ui.combat.removes_status") % STYLE.status_name(clears[0])
+	var effects: Array = action.get("effects", [])
+	if not effects.is_empty():
+		return first + "  ·  " + STYLE.status_name(effects[0]["status_id"])
+	return first
 
 
 static func skill(id: String, legal: Array, projected_ranks: Array = []) -> String:

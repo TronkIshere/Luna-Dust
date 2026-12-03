@@ -9,7 +9,7 @@ var _focused := false
 var _tells: Array[String] = []
 var _icons: Array[Texture2D] = []
 var _status_count := 0
-var _surface := STYLE.plate(Color("#121814"), STYLE.EDGE)
+var _surface := STYLE.plate(STYLE.INK, Color("#34352f"))
 var _status_ids := PackedStringArray()
 var _status_stacks: Dictionary = {}
 var _fresh_statuses := PackedStringArray()
@@ -168,45 +168,55 @@ func _pulse(previous: Tween, property: String, duration: float) -> Tween:
 	return motion
 
 
+var _silhouette := Rect2()
+
+
+func set_silhouette(outline: Rect2) -> void:
+	_silhouette = outline
+	queue_redraw()
+
+
 func _draw() -> void:
 	if _fighter.is_empty():
 		return
 	var hp := int(_fighter["hp"])
 	var cap := maxi(1, int(_fighter["max_hp"]))
-	var fraction := clampf(float(hp) / float(cap), 0.0, 1.0)
-	var health := STYLE.ENEMY if fraction <= 0.25 else STYLE.HEALTH
-	var accent: Color = STYLE.ALLY if _fighter["side"] == "party" else STYLE.ENEMY
-	var font := get_theme_default_font()
-	draw_style_box(_surface, Rect2(Vector2.ZERO, size))
-	draw_rect(Rect2(4, 5, size.x - 8, 5), Color("#31392f"))
+	var fraction := clampf(float(hp) / cap, 0.0, 1.0)
+	var ally: bool = _fighter["side"] == "party"
+	var width := floorf(size.x * 0.64)
+	var x := floorf((size.x - width) * 0.5)
+	var box := Rect2(x, 1, width, 5)
+	draw_rect(box, Color("#080707"))
+	var track := box.grow(-1)
+	draw_rect(track, STYLE.HEALTH_TRACK)
 	if _trail > _fill:
-		draw_rect(Rect2(4, 5, floorf((size.x - 8) * _trail), 5),
+		draw_rect(Rect2(track.position, Vector2(floorf(track.size.x * _trail), track.size.y)),
 			STYLE.DAMAGE_TRAIL if _fill >= fraction else STYLE.HEAL_TRAIL)
-	draw_rect(Rect2(4, 5, floorf((size.x - 8) * _fill), 5), health)
+	draw_rect(Rect2(track.position, Vector2(floorf(track.size.x * _fill), track.size.y)), STYLE.HEALTH)
+	if ally:
+		var stress := clampf(float(_fighter.get("stress", 0)), 0, 100) / 10.0
+		var segment := track.size.x / 10
+		for i in 10:
+			var pos := Vector2(roundf(track.position.x + i * segment), 7)
+			draw_rect(Rect2(pos, Vector2(segment - 1, 2)), STYLE.RULE)
+			var fill := floorf((segment - 1) * clampf(stress - i, 0, 1))
+			if fill > 0:
+				draw_rect(Rect2(pos, Vector2(fill, 2)), STYLE.STRESS)
+	if _focused and _silhouette.has_area():
+		var outline := _silhouette.grow(3.0)
+		for dx in [0, 1]:
+			for dy in [0, 1]:
+				var at := outline.position + outline.size * Vector2(dx, dy)
+				draw_line(at, at + Vector2(6 * (1 - dx * 2), 0), STYLE.GOLD, 1.0)
+				draw_line(at, at + Vector2(0, 6 * (1 - dy * 2)), STYLE.GOLD, 1.0)
 	if _active:
-		draw_rect(Rect2(2, 1, size.x - 4, 2), STYLE.GOLD.lightened(_turn_emphasis * 0.23))
-		draw_colored_polygon(PackedVector2Array([Vector2(size.x * 0.5 - 4, -4),
-			Vector2(size.x * 0.5 + 4, -4), Vector2(size.x * 0.5, 1)]), STYLE.GOLD)
-	if _targetable:
-		if _focused:
-			accent = accent.lightened(_target_emphasis * 0.21)
-		for x: float in [1.0, size.x - 2.0]:
-			var inward := 5.0 if x < 2.0 else -5.0
-			draw_line(Vector2(x, 2), Vector2(x, size.y - 2), accent, 2.0 if _focused else 1.0)
-			draw_line(Vector2(x, 2), Vector2(x + inward, 2), accent, 2.0 if _focused else 1.0)
-			draw_line(Vector2(x, size.y - 2), Vector2(x + inward, size.y - 2), accent, 2.0 if _focused else 1.0)
-	var hp_text := "×" if _fighter.get("dead", false) else "%d/%d" % [hp, int(_fighter["max_hp"])]
-	draw_string(font, Vector2(0, 21), hp_text, HORIZONTAL_ALIGNMENT_CENTER, size.x, 10, STYLE.TEXT)
-	if not _tells.is_empty():
-		draw_string(font, Vector2(size.x - 10, 21), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, STYLE.GOLD)
-	for i: int in _icons.size():
-		var tile := Rect2(4 + i * 13, 24, 11, 11)
-		if _status_emphasis > 0.0 and _status_ids[i] in _fresh_statuses:
-			draw_rect(tile.grow(1.0), Color(STYLE.GOLD, 0.23 * _status_emphasis))
-		if _icons[i] != null:
-			draw_texture_rect(_icons[i], tile, false)
+		var at := Vector2(size.x * 0.5, _silhouette.position.y - 9.0)
+		draw_colored_polygon(PackedVector2Array([at+Vector2(0,-3), at+Vector2(3,0),
+			at+Vector2(0,3),at+Vector2(-3,0)]), STYLE.GOLD_TEXT)
+	for i in _icons.size():
+		var tile := Rect2(box.end.x + 3 + i * 6, 1, 5, 5)
+		var texture: Texture2D = _icons[i]
+		if texture != null:
+			draw_texture_rect(texture, tile, false)
 		else:
-			draw_rect(tile.grow(-3.0), STYLE.GOLD)
-	if _status_count > _icons.size():
-		draw_string(font, Vector2(43, 34), "+%d" % (_status_count - _icons.size()),
-			HORIZONTAL_ALIGNMENT_LEFT, -1, 10, STYLE.TEXT)
+			draw_rect(tile, STYLE.GOLD)

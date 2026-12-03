@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://src/ui/exploration_hud.gd" id="1"]
 [ext_resource type="Theme" path="res://assets/ui/ui_kit_theme.tres" id="2"]
@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" path="res://assets/art/ui/controls/panel.png" id="4_panel"]
 
 [ext_resource type="Script" path="res://src/ui/expedition_chart.gd" id="5_chart"]
+[ext_resource type="Script" path="res://src/ui/expedition_notebook.gd" id="6_notebook"]
 
 [sub_resource type="StyleBoxTexture" id="panel"]
 content_margin_left = 8.0
@@ -38,35 +39,14 @@ visible = false
 layout_mode = 0
 mouse_filter = 2
 
-[node name="DetailsBackdrop" type="PanelContainer" parent="Expedition"]
+[node name="Notebook" type="Control" parent="Expedition"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 0
-offset_left = 19.0
-offset_top = 18.0
-offset_right = 597.0
-offset_bottom = 325.0
-theme_override_styles/panel = SubResource("panel")
-
-[node name="DetailTabs" type="TabBar" parent="Expedition"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 0
-offset_left = 34.0
-offset_top = 34.0
-offset_right = 493.0
-offset_bottom = 63.0
-focus_mode = 2
-
-[node name="DetailsClose" type="Button" parent="Expedition"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 0
-offset_left = 504.0
-offset_top = 34.0
-offset_right = 582.0
-offset_bottom = 63.0
-text = "ui.explore.details_close"
+offset_right = 640.0
+offset_bottom = 360.0
+mouse_filter = 1
+script = ExtResource("6_notebook")
 
 [node name="Heading" type="PanelContainer" parent="Expedition"]
 layout_mode = 0
@@ -77,10 +57,12 @@ theme_override_styles/panel = SubResource("panel")
 layout_mode = 2
 theme_override_constants/separation = 1
 
-[node name="PartyStatus" type="HBoxContainer" parent="Expedition/Heading/Details"]
+[node name="PartyStatus" type="GridContainer" parent="Expedition/Heading/Details"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 3
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 6
+columns = 2
 
 [node name="Chamber" type="Label" parent="Expedition/Heading/Details"]
 unique_name_in_owner = true
@@ -119,18 +101,24 @@ offset_top = 109.0
 offset_right = 198.0
 theme_override_styles/panel = SubResource("panel")
 
-[node name="Rows" type="VBoxContainer" parent="Expedition/Equipment"]
+[node name="Scroll" type="ScrollContainer" parent="Expedition/Equipment"]
 layout_mode = 2
-theme_override_constants/separation = 2
+horizontal_scroll_mode = 0
+follow_focus = true
 
-[node name="EquipmentMember" type="OptionButton" parent="Expedition/Equipment/Rows"]
+[node name="Rows" type="VBoxContainer" parent="Expedition/Equipment/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 1
+
+[node name="EquipmentMember" type="OptionButton" parent="Expedition/Equipment/Scroll/Rows"]
 unique_name_in_owner = true
 layout_mode = 2
 fit_to_longest_item = false
 text_overrun_behavior = 3
 tooltip_text = "ui.explore.choose_actor"
 
-[node name="EquipmentPortrait" type="TextureRect" parent="Expedition/Equipment/Rows"]
+[node name="EquipmentPortrait" type="TextureRect" parent="Expedition/Equipment/Scroll/Rows"]
 unique_name_in_owner = true
 layout_mode = 2
 custom_minimum_size = Vector2(0, 28)
@@ -139,10 +127,25 @@ texture_filter = 1
 expand_mode = 1
 stretch_mode = 5
 
-[node name="EquipmentSlots" type="GridContainer" parent="Expedition/Equipment/Rows"]
+[node name="MemberVitals" type="Label" parent="Expedition/Equipment/Scroll/Rows"]
 unique_name_in_owner = true
 layout_mode = 2
-columns = 2
+autowrap_mode = 2
+
+[node name="MemberStats" type="Label" parent="Expedition/Equipment/Scroll/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 2
+
+[node name="MemberEffects" type="Label" parent="Expedition/Equipment/Scroll/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 2
+
+[node name="EquipmentSlots" type="GridContainer" parent="Expedition/Equipment/Scroll/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/v_separation = 3
 
 [node name="PackAndInspect" type="HBoxContainer" parent="Expedition"]
 layout_mode = 0
