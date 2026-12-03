@@ -163,7 +163,7 @@ The asset metadata carries `status: "memorial"` or `"active-record"` and `"grant
 5. Close legacy listings in legacy; register canonical imports.
 6. Unpause; route `/bridge/v1` aliases to the new flow.
 
-**Rollback:** set `paused = true` and `luna.chain.assets-program=false`. Reads stay available from both old and new tables. Committed on-chain changes are not rolled back by restoring a database; each committed operation keeps its recovery action from §2 (cancel/expire for escrow, release or quarantine for custody). The program can be upgraded but never closed while any asset is in custody.
+**Rollback:** set `paused = true` and `luna.chain.assets-program=false` (exact steps and per-operation recovery: [runbook § Legacy migration](../../OPERATIONS_RUNBOOK.md#legacy-migration-p14-mig-01)). Reads stay available from both old and new tables. Committed on-chain changes are not rolled back by restoring a database; each committed operation keeps its recovery action from §2 (cancel/expire for escrow, release or quarantine for custody). The program can be upgraded but never closed while any asset is in custody.
 
 ## 9. P13 expansion disposition (separate from this design)
 

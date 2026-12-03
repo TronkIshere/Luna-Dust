@@ -160,22 +160,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `integration/447-p14-mig-01`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/4 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
+- **Status:** DONE
+- **Started:** 2026-12-03
+- **Branch:** `feature/447-p14-mig-01`
+- **PR:** see the issue (squash merge of that PR into master)
+- **Last verified commit:** `ec7fdcf`
+- **Merged commit:** squash merge of that PR into master
+- **Work completed:** Reproducible dry-run ledger of legacy P9 weapon assets with five dispositions, ordered cutover (legacy write freeze, abort on blocking rows, listing closure, `register_legacy` imports), receipt application for `LegacyRegistered`, before/after reconciliation, legacy-aware return and re-export, runbook procedure with claims policy and rollback, devnet rehearsal on real legacy assets.
+- **Files changed:** `server/service/src/main/java/lunadust/server/chain/{LegacyMigration,MigrationAdminController,AssetCustody,AssetChain,BlockchainPort}.java`, `chain/solana/{AssetProgram,SolanaChainAdapter}.java`, `trade/WeaponBridge.java`, `db/migration/V34__legacy_migration.sql`, tests `LegacyMigrationTest`, `AssetCustodyTest`, `AssetProgramTest`, `server/compose.devnet.yml`, `docs/OPERATIONS_RUNBOOK.md`, `docs/planning/phases/P14_PROGRAM_DESIGN.md`, `docs/planning/phases/evidence/P14_MIGRATION.md`; this §M.
+- **Tests run and results:** `./mvnw -pl service -am test`: 161 run, 1 failure in `CoopApiTest` (quest-board paper availability, the known intermittent failure that passed in the PR 467 run); `LegacyMigrationTest` 1/1, `AssetCustodyTest` 1/1, `AssetProgramTest` 1/1, `WeaponBridgeTest` 1/1; devnet rehearsal (evidence doc).
+- **AC status:** 4/4: AC1 ledger row per legacy address with Core address, owner, legacy custody, listing, LD obligation, disposition, reason (test + devnet dry run); AC2 parked addresses `historical`, never imported, no wallet transfer or replacement mint, claims policy in the runbook; AC3 before/after reconcile of addresses, treasury, listings, abort on unmatched holder or extra copy, legacy reads and finalized recoveries kept; AC4 runbook `Legacy migration (P14 MIG-01)` rollback and per-operation recovery table.
+- **Final interfaces and contracts:** `GET /admin/chain/migration/ledger`, `POST /admin/chain/migration/cutover`, `POST /admin/chain/migration/reconcile`; property `luna.chain.legacy-writes` (env `LUNA_CHAIN_LEGACYWRITES`); outbox kind `asset_register_legacy`; `chain_assets.legacy`; `asset_operations.kind` `import`; table `migration_runs`. `AssetChain.returnInstructions` takes the record's asset.
+- **Known limitations / remaining work:** A legacy deposit signed before the freeze that lands after import leaves the record quarantined and the item non-exportable (playable in game). The treasury comparison also reflects unrelated activity on that account.
 - **Blockers:** #435 open, #438 open, #446 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #435, #438, #446 are open. Do not create a branch.
+- **Decisions made during execution:** Open legacy listings are cancelled by the cutover itself (no escrow existed); `holder action required` items are still registered so the holder can return later.
+- **Downstream implications:** #448 UX-01 shows `bridge_migrating` and the new custody states; #452 GATE-01 cites the rehearsal.
+- **Next exact action:** None.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0435.md, ISSUE-0438.md, ISSUE-0446.md; the documents in §C
 
 ### Upstream change notices
@@ -186,4 +186,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-12-03 | Ledger, cutover, reconcile, rehearsal on devnet. |

@@ -30,6 +30,6 @@ public interface AssetChain {
     /** Program custody PDA. */
     String custody();
 
-    /** Unsigned `return_item` instruction for the holder to sign once. */
-    List<WeaponChain.Instruction> returnInstructions(String opIdHex, String itemKeyHex, String holder, String destCommitmentHex);
+    /** Unsigned `return_item` instruction for the holder to sign once; {@code asset} is the record's asset. */
+    List<WeaponChain.Instruction> returnInstructions(String opIdHex, String itemKeyHex, String asset, String holder, String destCommitmentHex);
 }

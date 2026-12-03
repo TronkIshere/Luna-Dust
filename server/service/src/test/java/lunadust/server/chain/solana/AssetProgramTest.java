@@ -52,7 +52,7 @@ class AssetProgramTest {
         assertEquals(owner.toBase58(), f.get("owner"));
         assertEquals("1", f.get("version"));
 
-        var ix = program.returnItem(owner, op, key, new byte[32]);
+        var ix = program.returnItem(owner, op, key, program.asset(key), new byte[32]);
         assertEquals(7, ix.getKeys().size());
         assertEquals(program.asset(key), ix.getKeys().get(3).getPublicKey());
         assertArrayEquals(new byte[] {121, (byte) 207, 89, 69, (byte) 234, 123, 106, 117}, java.util.Arrays.copyOf(ix.getData(), 8));

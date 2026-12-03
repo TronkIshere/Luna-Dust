@@ -266,7 +266,9 @@ public class SolanaChainAdapter implements BlockchainPort, lunadust.server.chain
             case ASSET_EXPORT -> new TransactionInstruction[] {assets().exportItem(authority.getPublicKey(), hex(p, "op"), hex(p, "item_key"),
                     new PublicKey(String.valueOf(p.get("wallet"))), String.valueOf(p.get("name")), String.valueOf(p.get("uri")))};
             case ASSET_RELEASE -> new TransactionInstruction[] {assets().releaseItem(authority.getPublicKey(), hex(p, "op"), hex(p, "item_key"),
-                    new PublicKey(String.valueOf(p.get("wallet"))))};
+                    new PublicKey(String.valueOf(p.get("asset"))), new PublicKey(String.valueOf(p.get("wallet"))))};
+            case ASSET_REGISTER_LEGACY -> new TransactionInstruction[] {assets().registerLegacy(authority.getPublicKey(), hex(p, "op"),
+                    hex(p, "item_key"), new PublicKey(String.valueOf(p.get("asset"))))};
             case FREEZE, THAW -> new TransactionInstruction[] {coreFreeze(new PublicKey(String.valueOf(p.get("asset"))),
                     new PublicKey(String.valueOf(p.get("collection"))), intent.kind() == Kind.FREEZE)};
         };
@@ -326,9 +328,11 @@ public class SolanaChainAdapter implements BlockchainPort, lunadust.server.chain
 
     @Override public String custody() { return assets().custody().toBase58(); }
 
-    @Override public List<Instruction> returnInstructions(String opIdHex, String itemKeyHex, String holder, String destCommitmentHex) {
+
+    @Override public List<Instruction> returnInstructions(String opIdHex, String itemKeyHex, String asset, String holder, String destCommitmentHex) {
         var h = java.util.HexFormat.of();
-        return List.of(describe(assets().returnItem(new PublicKey(holder), h.parseHex(opIdHex), h.parseHex(itemKeyHex), h.parseHex(destCommitmentHex))));
+        return List.of(describe(assets().returnItem(new PublicKey(holder), h.parseHex(opIdHex), h.parseHex(itemKeyHex), new PublicKey(asset),
+                h.parseHex(destCommitmentHex))));
     }
 
     @Override public String assetAddress(String withdrawal) { return assetSigner(withdrawal).getPublicKeyBase58(); }

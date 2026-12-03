@@ -98,10 +98,11 @@ public class AssetCustody {
             if (spec == null) throw conflict("ineligible_item");
             var known = db.sql("SELECT state FROM chain_assets WHERE item_id=? FOR UPDATE").param(itemId).query(String.class).optional();
             if (known.isPresent() && !known.get().equals("in_game")) throw conflict("item_in_transition");
+            String recorded = known.isEmpty() ? null : db.sql("SELECT asset FROM chain_assets WHERE item_id=?").param(itemId).query(String.class).single();
             var id = UUID.randomUUID();
             locks.lock(account, itemId, id.toString());
             String key = itemKey(itemId);
-            String asset = chain.canonicalAsset(key);
+            String asset = recorded != null ? recorded : chain.canonicalAsset(key);
             if (known.isEmpty()) {
                 db.sql("INSERT INTO chain_assets (item_id,item_key,asset,locked_by,lock_id,state) VALUES (?,?,?,?,?,'exporting')")
                         .params(itemId, key, asset, account, id.toString()).update();
@@ -111,7 +112,7 @@ public class AssetCustody {
             }
             db.sql("INSERT INTO asset_operations (id,account_id,request_key,kind,item_id,wallet) VALUES (?,?,?,'export',?,?)")
                     .params(id, account, requestKey, itemId, wallet).update();
-            var payload = new LinkedHashMap<String, Object>(Map.of("op", opHex(id), "item_key", key, "wallet", wallet));
+            var payload = new LinkedHashMap<String, Object>(Map.of("op", opHex(id), "item_key", key, "wallet", wallet, "asset", asset));
             if (known.isEmpty()) {
                 String metadata = ((String) spec.get("id")).substring("canto1:".length());
                 if (metadata.length() > 32) throw conflict("ineligible_item"); // program limit MAX_NAME
@@ -143,10 +144,10 @@ public class AssetCustody {
                 previous = status(id);
             }
             var id = (UUID) previous.get("operation");
-            var op = db.sql("SELECT a.item_key,o.dest_commitment FROM asset_operations o JOIN chain_assets a USING (item_id) WHERE o.id=?")
-                    .param(id).query((rs, n) -> new String[] {rs.getString(1), rs.getString(2)}).single();
+            var op = db.sql("SELECT a.item_key,o.dest_commitment,a.asset FROM asset_operations o JOIN chain_assets a USING (item_id) WHERE o.id=?")
+                    .param(id).query((rs, n) -> new String[] {rs.getString(1), rs.getString(2), rs.getString(3)}).single();
             var out = new LinkedHashMap<>(previous);
-            out.put("instructions", chain.returnInstructions(opHex(id), op[0], wallet, op[1]));
+            out.put("instructions", chain.returnInstructions(opHex(id), op[0], op[2], wallet, op[1]));
             return out;
         });
     }
@@ -256,6 +257,7 @@ public class AssetCustody {
         String outcome = switch (name) {
             case "ItemExported", "ItemReleased" -> applyExport(opId, f, signature, name);
             case "ItemReturned" -> applyReturn(opId, f, signature);
+            case "LegacyRegistered" -> applyImport(opId, f, signature);
             default -> "recorded";
         };
         db.sql("UPDATE chain_receipts SET outcome=?, applied_at=now() WHERE signature=? AND event_index=?").params(outcome, signature, index).update();
@@ -270,8 +272,8 @@ public class AssetCustody {
     }
 
     private String[] asset(String itemId) {
-        return db.sql("SELECT item_key,asset,locked_by,lock_id,state FROM chain_assets WHERE item_id=? FOR UPDATE").param(itemId)
-                .query((rs, n) -> new String[] {rs.getString(1), rs.getString(2), rs.getString(3), rs.getString(4), rs.getString(5)}).single();
+        return db.sql("SELECT item_key,asset,locked_by,lock_id,state,legacy::text FROM chain_assets WHERE item_id=? FOR UPDATE").param(itemId)
+                .query((rs, n) -> new String[] {rs.getString(1), rs.getString(2), rs.getString(3), rs.getString(4), rs.getString(5), rs.getString(6)}).single();
     }
 
     private String applyExport(UUID opId, Map<String, String> f, String signature, String name) {
@@ -280,7 +282,7 @@ public class AssetCustody {
         if (op == null || !"export".equals(op.kind())) return quarantineByKey(f.get("item_key"), signature, name + " without a matching export");
         var a = asset(op.item());
         boolean exact = a[0].equals(f.get("item_key")) && a[1].equals(f.get("asset")) && op.wallet().equals(f.get("owner"))
-                && chain.canonicalAsset(a[0]).equals(f.get("asset"));
+                && ("true".equals(a[5]) || chain.canonicalAsset(a[0]).equals(f.get("asset")));
         if (!exact) return quarantine(op, signature, name + " does not match the operation");
         db.sql("UPDATE chain_assets SET state='at_wallet', holder=?, updated_at=now() WHERE item_id=?").params(op.wallet(), op.item()).update();
         done(op, signature);
@@ -299,6 +301,20 @@ public class AssetCustody {
         locks.redeem(Long.parseLong(a[2]), op.account(), op.item(), a[3]);
         db.sql("UPDATE chain_assets SET state='in_game', holder=?, locked_by=?, lock_id=NULL, updated_at=now() WHERE item_id=?")
                 .params(chain.custody(), op.account(), op.item()).update();
+        done(op, signature);
+        return "applied";
+    }
+
+    /** MIG-01: a legacy asset registered as the item's record; the holder observed on chain is kept as is. */
+    private String applyImport(UUID opId, Map<String, String> f, String signature) {
+        var op = op(opId);
+        if (op != null && "applied".equals(op.status())) return "recorded";
+        if (op == null || !"import".equals(op.kind())) return quarantineByKey(f.get("item_key"), signature, "LegacyRegistered without a matching import");
+        var a = asset(op.item());
+        if (!a[0].equals(f.get("item_key")) || !a[1].equals(f.get("asset")) || !"true".equals(a[5])) {
+            return quarantine(op, signature, "LegacyRegistered does not match the operation");
+        }
+        db.sql("UPDATE chain_assets SET state='at_wallet', holder=?, updated_at=now() WHERE item_id=?").params(f.get("owner"), op.item()).update();
         done(op, signature);
         return "applied";
     }
