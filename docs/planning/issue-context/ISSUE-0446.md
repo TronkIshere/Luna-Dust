@@ -168,22 +168,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `integration/446-p14-adapter-01`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/4 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
+- **Status:** DONE
+- **Started:** 2026-12-03
+- **Branch:** `feature/446-p14-adapter-01`
+- **PR:** see the issue (squash merge of that PR into master)
+- **Last verified commit:** `659c629`
+- **Merged commit:** squash merge of that PR into master
+- **Work completed:** Game adapter for canonical Core custody: export/return operations persisted before any lock or chain intent, IDL-driven codec for `luna_assets` (instructions, events, PDAs), receipt indexer with durable cursor and (signature, event index) keys, exact-match application with quarantine, player-visible operation states, devnet round trip.
+- **Files changed:** `server/service/src/main/java/lunadust/server/chain/{AssetChain,AssetCustody,AssetCustodyController,BlockchainPort}.java`, `chain/solana/{AssetProgram,SolanaChainAdapter}.java`, `db/migration/V33__chain_assets.sql`, tests `AssetCustodyTest`, `AssetProgramTest`, `contracts/chain-assets/v1/README.md`, `docs/planning/phases/evidence/P14_ADAPTER.md`; this §M.
+- **Tests run and results:** `./mvnw -pl service -am test`: 160 run, 0 failures; `AssetCustodyTest` 1/1, `AssetProgramTest` 1/1, `WeaponBridgeTest` 1/1, `ChainNetworkTest` 4/4; devnet export and return round trip (evidence doc).
+- **AC status:** 4/4: AC1 exact-match receipts applied once (tests + devnet round trip); AC2 durable cursor, receipt keys, duplicate/late/restart cases in `AssetCustodyTest`; AC3 states `submitted`/`incomplete`/`finalized_not_applied`/`applied`/`quarantine` plus `network`, quarantined items stay locked, logs by operation and item without account IDs; AC4 only `AssetCustody` uses `AssetChain`, indexer isolated (evidence doc).
+- **Final interfaces and contracts:** `POST /custody/v1/exports`, `POST /custody/v1/returns` (Idempotency-Key, body `{item}`), `GET /custody/v1/operations/{id}`. Outbox kinds `asset_export`, `asset_release`. Tables `chain_assets`, `asset_operations`, `chain_receipts`, `chain_cursors`. `dest_commitment = sha256("luna:dest:"+account+":"+op)`. Property `luna.chain.index-ms` (default 5000).
+- **Known limitations / remaining work:** Character records and market/order receipts are recorded (`recorded`) but not yet mapped to game effects; UX-01 consumes the status API. Event decoding relies on program logs (`emit!`); a truncated log would hide an event (the reconciler still compares owners).
 - **Blockers:** #438 open, #439 open, #441 open, #443 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #438, #439, #441, #443 are open. Do not create a branch.
+- **Decisions made during execution:** Asset name on chain is the content id without the canto prefix (localization keys exceed the 32-byte limit). A receipt requires `getSignatureStatuses` finalized in addition to the finalized `getTransaction`.
+- **Downstream implications:** #447 MIG-01 maps legacy weapon withdrawals onto `chain_assets`; #448 UX-01 shows the operation states; #451 PERF-01 measures the export/return timings.
+- **Next exact action:** None.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0438.md, ISSUE-0439.md, ISSUE-0441.md, ISSUE-0443.md; the documents in §C
 
 ### Upstream change notices
@@ -194,4 +194,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-12-03 | Adapter, indexer, states and devnet round trip done. |

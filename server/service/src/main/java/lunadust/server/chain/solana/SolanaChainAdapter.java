@@ -27,6 +27,7 @@ import org.p2p.solanaj.core.AccountMeta;
 import org.p2p.solanaj.core.PublicKey;
 import org.p2p.solanaj.core.Transaction;
 import org.p2p.solanaj.core.TransactionInstruction;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
@@ -43,7 +44,8 @@ import org.springframework.stereotype.Component;
  */
 @Component
 @ConditionalOnProperty(name = "luna.chain.adapter", havingValue = "solana")
-public class SolanaChainAdapter implements BlockchainPort, lunadust.server.chain.WeaponChain, lunadust.server.chain.MarketDustChain {
+public class SolanaChainAdapter implements BlockchainPort, lunadust.server.chain.WeaponChain, lunadust.server.chain.MarketDustChain,
+        lunadust.server.chain.AssetChain {
 
     static final PublicKey SYSTEM = new PublicKey("11111111111111111111111111111111");
     static final PublicKey ATA = new PublicKey("ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL");
@@ -63,6 +65,7 @@ public class SolanaChainAdapter implements BlockchainPort, lunadust.server.chain
     /** Devnet cluster identity (`getGenesisHash`). */
     public static final String DEVNET_GENESIS = "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG";
     private final String assetsProgram;
+    private final AssetProgram assets;  // null when no assets program is configured
 
     public SolanaChainAdapter(String url, boolean devnetApproved, String keypair, String mint, String tokenProgram, int decimals) throws IOException {
         this(url, "", DEVNET.equals(url.replaceAll("/+$", "")) ? DEVNET_GENESIS : "", "", devnetApproved, keypair, mint, tokenProgram, decimals);
@@ -71,9 +74,9 @@ public class SolanaChainAdapter implements BlockchainPort, lunadust.server.chain
     /**
      * P14 OPS-01: {@code fallback-rpc} is a comma-separated list tried only when the primary is unreachable. Every
      * non-local endpoint needs devnet approval and {@code expected-genesis} equal to the devnet genesis; each endpoint
-     * proves that identity before use. {@code assets-program} is checked by {@link #network()} when set.
+     * proves that identity before use. {@code assets-program} is checked by {@link #network()} when set; its IDL is read from
+     * {@code contracts/chain-assets/v1} under the content root (P14 ADAPTER-01).
      */
-    @org.springframework.beans.factory.annotation.Autowired
     public SolanaChainAdapter(@Value("${luna.chain.solana.rpc}") String url,
                               @Value("${luna.chain.solana.fallback-rpc:}") String fallback,
                               @Value("${luna.chain.solana.expected-genesis:}") String genesis,
@@ -83,11 +86,27 @@ public class SolanaChainAdapter implements BlockchainPort, lunadust.server.chain
                               @Value("${luna.chain.solana.mint}") String mint,
                               @Value("${luna.chain.solana.token-program:TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb}") String tokenProgram,
                               @Value("${luna.chain.solana.decimals:0}") int decimals) throws IOException {
+        this(url, fallback, genesis, assetsProgram, devnetApproved, keypair, mint, tokenProgram, decimals, "../..");
+    }
+
+    @Autowired
+    public SolanaChainAdapter(@Value("${luna.chain.solana.rpc}") String url,
+                              @Value("${luna.chain.solana.fallback-rpc:}") String fallback,
+                              @Value("${luna.chain.solana.expected-genesis:}") String genesis,
+                              @Value("${luna.chain.solana.assets-program:}") String assetsProgram,
+                              @Value("${luna.chain.solana.devnet-approved:false}") boolean devnetApproved,
+                              @Value("${luna.chain.solana.authority-keypair}") String keypair,
+                              @Value("${luna.chain.solana.mint}") String mint,
+                              @Value("${luna.chain.solana.token-program:TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb}") String tokenProgram,
+                              @Value("${luna.chain.solana.decimals:0}") int decimals,
+                              @Value("${luna.content-root}") String contentRoot) throws IOException {
         var urls = new java.util.ArrayList<String>(List.of(url));
         for (String extra : fallback.split(",")) if (!extra.isBlank()) urls.add(extra.trim());
         for (String u : urls) requireAllowed(u, devnetApproved, genesis);
         this.rpc = new SolanaRpc(urls, genesis);
         this.assetsProgram = assetsProgram;
+        this.assets = assetsProgram.isBlank() ? null
+                : new AssetProgram(assetsProgram, Path.of(contentRoot, "contracts", "chain-assets", "v1", "luna_assets.json"));
         this.authority = Account.fromJson(Files.readString(Path.of(keypair)));
         this.mint = new PublicKey(mint);
         this.tokenProgram = new PublicKey(tokenProgram);
@@ -165,6 +184,7 @@ public class SolanaChainAdapter implements BlockchainPort, lunadust.server.chain
             return new Attempt(signature, Status.SUBMITTED);
         } catch (SolanaRpc.RpcError rejected) {
             expiries.remove(signature);
+            org.slf4j.LoggerFactory.getLogger(SolanaChainAdapter.class).warn("preflight rejected {}: {}", signature, rejected.getMessage());
             return new Attempt("rejected:" + signature, Status.FAILED);  // preflight failed: nothing was broadcast
         } catch (RuntimeException lost) {
             throw new AmbiguousSubmit(signature, "send reply lost: " + lost.getMessage(), lost);  // may have landed
@@ -243,6 +263,10 @@ public class SolanaChainAdapter implements BlockchainPort, lunadust.server.chain
             case DEVNET_SOL -> new TransactionInstruction[] {new TransactionInstruction(SYSTEM,
                     List.of(new AccountMeta(authority.getPublicKey(), true, true), new AccountMeta(new PublicKey((String) p.get("to")), false, true)),
                     ByteBuffer.allocate(12).order(ByteOrder.LITTLE_ENDIAN).putInt(2).putLong(amount(p)).array()), memo(intent.key())};
+            case ASSET_EXPORT -> new TransactionInstruction[] {assets().exportItem(authority.getPublicKey(), hex(p, "op"), hex(p, "item_key"),
+                    new PublicKey(String.valueOf(p.get("wallet"))), String.valueOf(p.get("name")), String.valueOf(p.get("uri")))};
+            case ASSET_RELEASE -> new TransactionInstruction[] {assets().releaseItem(authority.getPublicKey(), hex(p, "op"), hex(p, "item_key"),
+                    new PublicKey(String.valueOf(p.get("wallet"))))};
             case FREEZE, THAW -> new TransactionInstruction[] {coreFreeze(new PublicKey(String.valueOf(p.get("asset"))),
                     new PublicKey(String.valueOf(p.get("collection"))), intent.kind() == Kind.FREEZE)};
         };
@@ -257,6 +281,54 @@ public class SolanaChainAdapter implements BlockchainPort, lunadust.server.chain
         } catch (java.security.GeneralSecurityException e) {
             throw new IllegalStateException(e);
         }
+    }
+
+    private AssetProgram assets() {
+        if (assets == null) throw new IllegalStateException("No assets program is configured (luna.chain.solana.assets-program).");
+        return assets;
+    }
+
+    private static byte[] hex(Map<String, Object> payload, String field) {
+        return java.util.HexFormat.of().parseHex(String.valueOf(payload.get(field)));
+    }
+
+    @Override public boolean assetsEnabled() { return assets != null; }
+
+    @Override public List<String> programSignatures(String after) {
+        var out = new ArrayList<String>();
+        String before = null;
+        while (true) {
+            var options = new java.util.HashMap<String, Object>(Map.of("commitment", "finalized", "limit", 1000));
+            if (after != null) options.put("until", after);
+            if (before != null) options.put("before", before);
+            var page = (List<?>) rpc.call("getSignaturesForAddress", List.of(assets().id.toBase58(), options));
+            for (Object o : page) out.add(String.valueOf(((Map<?, ?>) o).get("signature")));
+            if (page.size() < 1000) break;
+            before = out.getLast();
+        }
+        java.util.Collections.reverse(out);  // the RPC answers newest first
+        return out;
+    }
+
+    @Override public List<Event> programEvents(String signature) {
+        var tx = (Map<?, ?>) rpc.call("getTransaction", List.of(signature,
+                Map.of("encoding", "json", "commitment", "finalized", "maxSupportedTransactionVersion", 0)));
+        // A receipt needs the cluster's own finalized status, not only the RPC honouring the commitment parameter.
+        if (tx == null || status(signature) != Status.FINALIZED && ((Map<?, ?>) tx.get("meta")).get("err") == null) return null;
+        var meta = (Map<?, ?>) tx.get("meta");
+        if (meta == null || meta.get("err") != null) return List.of();
+        return assets().events(signature, ((Number) tx.get("slot")).longValue(), (List<?>) meta.get("logMessages"));
+    }
+
+    @Override public String canonicalAsset(String itemKeyHex) {
+        return assets().asset(java.util.HexFormat.of().parseHex(itemKeyHex)).toBase58();
+    }
+
+    @Override public String custody() { return assets().custody().toBase58(); }
+
+    @Override public List<Instruction> returnInstructions(String opIdHex, String itemKeyHex, String holder, String destCommitmentHex) {
+        var h = java.util.HexFormat.of();
+        return List.of(describe(assets().returnItem(new PublicKey(holder), h.parseHex(opIdHex), h.parseHex(itemKeyHex), h.parseHex(destCommitmentHex))));
     }
 
     @Override public String assetAddress(String withdrawal) { return assetSigner(withdrawal).getPublicKeyBase58(); }

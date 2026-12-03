@@ -83,6 +83,8 @@ The supplier never signs. Delivery happens in the game (`/sanctuary/orders/v1/{i
 2. Return: create a pending return with a new `op_id` and the commitment, give the client the unsigned `return_item` instruction with accounts `holder, config, record, asset, custody, equipment_collection, core_program`. The holder signs once. The worker sees the finalized `ItemReturned` and restores the item.
 3. Gift outside Luna Dust: no event. The reconciler reads the Core owner (bytes 1..33 of the asset account) and updates the expected holder.
 
+The game side is implemented by `AssetCustody` (ADAPTER-01): `POST /custody/v1/exports` and `POST /custody/v1/returns` (both with `Idempotency-Key`), `GET /custody/v1/operations/{id}`. Receipts are indexed from a durable cursor over the program's finalized signatures, keyed by (signature, event index), decoded with this IDL, and applied only when the operation, item key, canonical asset and owner or destination commitment all match; anything else is quarantined. `dest_commitment = sha256("luna:dest:" + account + ":" + op_id)`, `op_id` = the operation UUID's 16 bytes.
+
 Account order for each instruction is in the IDL. [`tests/custody.test.mjs`](../../../server/chain-programs/tests/custody.test.mjs) builds every call.
 
 ## Deployments
