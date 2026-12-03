@@ -147,8 +147,22 @@ class LegacyMigrationTest {
         when(chain.assetOwner("legacy-a2")).thenReturn("wallet-a");
         var plan = List.of(new WeaponChain.Instruction("luna_assets", List.of(), "return"));
         when(chain.returnInstructions(anyString(), eq(AssetCustody.itemKey(swordA)), eq("legacy-a2"), eq("wallet-a"), anyString())).thenReturn(plan);
-        assertEquals(plan, custody.prepareReturn(a, "return-a", swordA).get("instructions"));
+        var back = custody.prepareReturn(a, "return-a", swordA);
+        assertEquals(plan, back.get("instructions"));
         verify(chain, never()).canonicalAsset(AssetCustody.itemKey(swordA));
+
+        // GATE-01 finding: once that return applies, the item is unlocked in the game. The legacy ledger must keep it
+        // as imported (governed by the new program), not flag an additional playable copy that blocks the migration.
+        UUID returnOp = (UUID) back.get("operation");
+        db.sql("DELETE FROM chain_cursors").update();
+        when(chain.programSignatures(null)).thenReturn(List.of("back"));
+        when(chain.programEvents("back")).thenReturn(List.of(new Event("back", 0, 6, "ItemReturned", Map.of("op_id", AssetCustody.opHex(returnOp),
+                "item_key", AssetCustody.itemKey(swordA), "asset", "legacy-a2", "dest_commitment", AssetCustody.destCommitment(a, returnOp)))));
+        custody.index();
+        assertEquals("applied", custody.status(returnOp).get("state"));
+        var later = migration.ledger();
+        assertEquals("already imported", row(later, "legacy-a2").get("reason"), row(later, "legacy-a2").toString());
+        assertEquals(0L, ((Number) later.get("blocking")).longValue());
 
         // Legacy writes are frozen for players.
         String auth = "Bearer " + ApiClient.read(new ApiClient(port).signUp(UUID.randomUUID() + "@example.test"), "$.accessToken");

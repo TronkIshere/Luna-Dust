@@ -148,22 +148,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `docs/452-p14-gate-01`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/4 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #447 open, #451 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #447, #451 are open. Do not create a branch.
+- **Status:** IN REVIEW
+- **Started:** 2026-12-03
+- **Branch:** `feature/452-p14-gate-01`
+- **PR:** see the issue (squash merge into master)
+- **Last verified commit:** `334f2f4`
+- **Merged commit:** squash merge of that PR into master
+- **Work completed:** Integrated devnet run on one build: canonical export, wallet gift, return, repeat release, seller-offline sale, character enrol and retire, funded order settlement, worker restart, duplicate delivery, legacy dry run and reconciliation. Evidence pack `P14_GATE.md` with baseline SHA, program and IDL hashes, schema version. Fixed two defects found by the run: the devnet config used one wallet for royalty and treasury, so every `buy` failed (initialize script fixed, devnet set_config applied), and the legacy ledger flagged an imported, returned item as a blocking copy (`LegacyMigration` check order, test added). Opened #472 for exports the program rejects permanently.
+- **Files changed:** `docs/planning/phases/evidence/P14_GATE.md`, `docs/planning/phases/evidence/p14-gate/*.json`, `P14_OPS_PILOT.md` (royalty account), `docs/planning/PHASE_STATUS.md` (P14 note), `server/chain-programs/scripts/initialize.mjs`, `server/service/src/main/java/lunadust/server/chain/LegacyMigration.java`, `LegacyMigrationTest`; this §M.
+- **Tests run and results:** `./mvnw -pl service -am test`: 161 run, 1 intermittent quest-board failure in `CoopApiTest` (`board_post_not_found`), 13/13 on rerun; `LegacyMigrationTest` fails without the fix and passes with it; devnet run in `p14-gate/run.json`; `python scripts/ci/check_links.py` 0 broken.
+- **AC status:** 2/4 verified: AC1 and AC2 in `P14_GATE.md`. AC3: evidence kept together, but the two wallets / two independent browsers check needs a person (Owner action). AC4: the Owner's devnet activation decision against P13 is not recorded yet.
+- **Final interfaces and contracts:** `initialize.mjs <rpc> <admin.json> <service.json> <mint> <royalty> [--unpause]` (royalty must differ from the treasury). Devnet config royalty: `GxyVTMJMH9aKoReUAY5WsTQkZfzbegKR6UhDhGPRes87`.
+- **Known limitations / remaining work:** Two-browser wallet check; Owner activation decision; #472 (permanently rejected exports stay locked, 2 pre-fix pilot operations). Sale, character records and funded orders are driven against the program directly; the Java service builds them from P15.
+- **Blockers:** Owner actions for AC3 (two browsers) and AC4 (activation decision).
+- **Decisions made during execution:** Devnet royalty moved to a dedicated wallet (devnet test keys, authorized for P14 qualification).
+- **Downstream implications:** P15-WALLET-01 builds list/buy on a config whose royalty and treasury differ; #472 should be fixed before wider activation.
+- **Next exact action:** Owner: run the two-wallet, two-browser check on `/custody/v1/items.html` and record the devnet activation decision on #452.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0447.md, ISSUE-0451.md; the documents in §C
 
 ### Upstream change notices
@@ -174,4 +174,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-12-03 | Integrated devnet qualification; fixed the royalty/treasury config and the legacy ledger order; #472 opened; awaiting Owner actions. |

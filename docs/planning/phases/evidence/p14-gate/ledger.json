@@ -1,0 +1,49 @@
+{
+ "items": 2,
+ "addresses": 3,
+ "dispositions": {
+  "import canonical": 2,
+  "historical": 1
+ },
+ "blocking": 0,
+ "open_listing_total": 0,
+ "pending_legacy_intents": 0,
+ "rows": [
+  {
+   "item": "account:10:knight_1.weapon",
+   "asset": "4oM5ybDUjexQRSqP1qwnjh5cHHVp1rp1uaCgqJZt7PNB",
+   "role": "withdrawn",
+   "owner": "EbAohbYNfM6x52N655ySWYTV2pvHKYZzvF4hYYjC3LVz",
+   "disposition": "import canonical",
+   "reason": "already imported"
+  },
+  {
+   "item": "account:10:knight_1.weapon",
+   "asset": "APpUT5YMymzNbEK7QvmdHhMHj4UZ9vyk8CnAbu1Cat2y",
+   "role": "deposited",
+   "owner": "49TZkdagyjgwbqL1D4twX9a3vowunTzfHxCTSJj5HVhm",
+   "disposition": "historical",
+   "reason": "deposited: parked in legacy custody for good, not playable, kept for lineage"
+  },
+  {
+   "item": "account:11:knight_1.weapon",
+   "asset": "8kXf4HG32xkU8RAW6UhzGw4Y9XYBmvMq6DmhCkTZVHR1",
+   "role": "withdrawn",
+   "owner": "6mtgE2wYpaR4E6psu7CNKWnA82t94Eon29fkhk9NqQJn",
+   "disposition": "import canonical",
+   "reason": "already imported"
+  }
+ ],
+ "reconcile": {
+  "outcome": "aborted",
+  "imports": 2,
+  "imports_pending": 0,
+  "addresses_before": 3,
+  "addresses_after": 3,
+  "treasury_before": 0,
+  "treasury_after": 1900000,
+  "problems": [
+   "treasury balance changed"
+  ]
+ }
+}
