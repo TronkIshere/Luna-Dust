@@ -65,7 +65,29 @@ Running reconcile again much later reports `treasury balance changed` (0 → 1,9
 | PERF-01 before and after | [P14_PERF.md](P14_PERF.md) (D-63, approved by the Owner) |
 | Adapter, receipts, recovery | [P14_ADAPTER.md](P14_ADAPTER.md) |
 | Wallet UX and error codes | [P14_UX_FLOW.md](../P14_UX_FLOW.md) |
-| **Two wallets in two independent browsers** | **Not done: needs a person with two browser wallet extensions** (Owner action). This run used two throwaway keypairs signing the exact server-built bytes, which checks the transactions but not the browser wallet integration |
+| Two wallets in two independent browsers | [Two-browser check](#ac3-two-wallets-in-two-independent-browsers) below |
+
+## AC3 two wallets in two independent browsers
+
+Run on 2026-12-03T15:06:15Z against the pilot from master `cf3fdb2e`. Raw log, screenshots and the harness are in [`p14-gate/ac3/`](p14-gate/ac3/).
+
+- **Browsers and wallets.** Wallet A ran in **Chromium 159.0.8154.6** and wallet B in **Firefox 159.0**, each in its own browser process and profile.
+- **The test wallet.** Each wallet is a Wallet Standard wallet (`standard:connect`, `solana:signMessage`, `solana:signTransaction`, devnet only). It is injected into the page, and its key stays in the test harness, outside the page, the way an extension keeps it.
+- **What the pages did.** The real `link.html` and `items.html` pages discovered each wallet, connected to it and asked it to sign. The page itself sent every signed transaction to devnet.
+
+| Step | Browser | Result | Evidence |
+|---|---|---|---|
+| Link wallets | both | Each account linked its own wallet on `/wallet/link.html` by signing the challenge message | `A-1-linked.png`, `B-1-linked.png` |
+| Export | Chromium (A) | **Xuất ra ví** on an unequipped sword (`account:70:knight_1.weapon`); applied, shown under *Trên chuỗi* 7.5 s later | [3H8tAx3g…](https://explorer.solana.com/tx/3H8tAx3gV2RWk7NhtcGvDgzNAw5w1xFb2qURYj1r1nYcKDoUKqYUmXyTtYdmVEdVbEVpWP5GFatKvUQGPct4w5rQ?cluster=devnet) · `A-3-exported.png` |
+| Gift A → B | Chromium (A) | The confirmation named the recipient, its link status and the fee: "Tặng account:70:knight_1.weapon tới CRxvwLCybg9wkL4fxcYR2VZFQsMokecoEnTFomUYK3x8 (ví này đã liên kết với một tài khoản Luna Dust). Phí 0,000005 SOL thử nghiệm (devnet). Không thể hoàn tác.". Wallet A signed and the page sent it | [4xCFekye…](https://explorer.solana.com/tx/4xCFekyejRGZqXMRHu7bqt6zd5MbWjkXvHdS2qSQ61QyKp1Y1DGPuGaQp5DCZjfcsW5WyK2QnygubH1ffz43yCZz?cluster=devnet) · `A-4-gifted.png` |
+| B receives | Firefox (B) | The sword appeared as B's with **Đưa về game** 48.6 s after the gift (finality plus the 30 s holder refresh, D-63) | `B-3-received.png` |
+| Return to game | Firefox (B) | Wallet B signed once; the sword was in **B's** in-game list 6.5 s later; the history shows export → return with both wallets | [4ohbq6xa…](https://explorer.solana.com/tx/4ohbq6xadJmRxwxi9ueRaePc9jnTTM6RUyfSfRMZGroo8HQWqiEK8csBs8KduNeVZwuh6qk7PHq2TF8rpEUw8HCs?cluster=devnet) · `B-4-returned.png` |
+| A afterwards | Chromium (A) | The sword is neither in A's in-game list nor actionable by A | `A-5-after.png` |
+
+**Limits observed.**
+- The page offers export only for unequipped gear: every starter item comes equipped, so the harness unequipped the sword at the Forge first, as a player would.
+- For up to 30 s after a gift, A's page still shows the holder actions until the next holder refresh. A return attempt by A in that window fails with `wallet_not_holder`.
+- Commercial extensions (Phantom, Solflare) were not driven. They implement the same Wallet Standard features this check uses, but their own pop-up and approval screens are outside this evidence.
 
 ## AC4 Owner activation decision
 

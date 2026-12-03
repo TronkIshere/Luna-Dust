@@ -1,0 +1,81 @@
+{
+ "started": "2026-12-03T15:06:15Z",
+ "steps": [
+  {
+   "who": "A",
+   "step": "account registered (API)",
+   "t": "22:06:20",
+   "account": "70",
+   "wallet": "84gXuUpxkNgwJ5gXPRGhoDWywyvSdA4kDyneUs7r5Yny",
+   "funded": "Qu6n58LMtKNZwmRbSJ2K9Rc2zR37NSt4EiUYBYsXmZXwvVapjmR782zNWwJihtihKAB8VxbS6RxyvNnQpPE9qhn"
+  },
+  {
+   "who": "B",
+   "step": "account registered (API)",
+   "t": "22:06:25",
+   "account": "71",
+   "wallet": "CRxvwLCybg9wkL4fxcYR2VZFQsMokecoEnTFomUYK3x8",
+   "funded": "3TzV4LcqvZN9ZZdxZwqxxbBwWFdXpSSRsmGC2GhqaD4SvnpWULy5mYny3ExzSwXYZsavtnafSArTd8c24aSaDSKR"
+  },
+  {
+   "who": "A",
+   "step": "sword unequipped in game (Forge API)",
+   "t": "22:06:25",
+   "http": 200
+  },
+  {
+   "who": "A",
+   "step": "wallet linked on the link page (signMessage) and shown on the item page",
+   "t": "22:06:27",
+   "browser": "chromium",
+   "version": "159.0.8154.6"
+  },
+  {
+   "who": "B",
+   "step": "wallet linked on the link page (signMessage) and shown on the item page",
+   "t": "22:06:30",
+   "browser": "firefox",
+   "version": "159.0"
+  },
+  {
+   "who": "A",
+   "step": "export applied, item listed on chain with the A actions",
+   "t": "22:06:38",
+   "item": "account:70:knight_1.weapon",
+   "seconds": 7.5,
+   "asset": "9uaLKXudczu6JPYwoJivUg4PEMizUQHpKMiNosg87sZV"
+  },
+  {
+   "who": "A",
+   "step": "gift signed by wallet A and sent from the page",
+   "t": "22:06:39",
+   "confirm_dialog": "T\u1eb7ng account:70:knight_1.weapon t\u1edbi CRxvwLCybg9wkL4fxcYR2VZFQsMokecoEnTFomUYK3x8 (v\u00ed n\u00e0y \u0111\u00e3 li\u00ean k\u1ebft v\u1edbi m\u1ed9t t\u00e0i kho\u1ea3n Luna Dust). Ph\u00ed 0,000005 SOL th\u1eed nghi\u1ec7m (devnet). Kh\u00f4ng th\u1ec3 ho\u00e0n t\u00e1c.",
+   "explorer": "https://explorer.solana.com/tx/4xCFekyejRGZqXMRHu7bqt6zd5MbWjkXvHdS2qSQ61QyKp1Y1DGPuGaQp5DCZjfcsW5WyK2QnygubH1ffz43yCZz?cluster=devnet"
+  },
+  {
+   "who": "B",
+   "step": "B sees the gifted sword as its own on chain",
+   "t": "22:07:28",
+   "seconds": 48.6
+  },
+  {
+   "who": "B",
+   "step": "return signed by wallet B; the sword is in B's in-game list",
+   "t": "22:07:35",
+   "seconds": 6.5,
+   "return_signature": "4ohbq6xadJmRxwxi9ueRaePc9jnTTM6RUyfSfRMZGroo8HQWqiEK8csBs8KduNeVZwuh6qk7PHq2TF8rpEUw8HCs"
+  },
+  {
+   "who": "A",
+   "step": "A no longer has the sword",
+   "t": "22:07:37",
+   "in_game": 0,
+   "a_holds": 0
+  }
+ ],
+ "history": [
+  "export applied 84gXuUpxkNgwJ5gXPRGhoDWywyvSdA4kDyneUs7r5Yny 3H8tAx3gV2RWk7NhtcGvDgzNAw5w1xFb2qURYj1r1nYcKDoUKqYUmXyTtYdmVEdVbEVpWP5GFatKvUQGPct4w5rQ",
+  "return applied CRxvwLCybg9wkL4fxcYR2VZFQsMokecoEnTFomUYK3x8 4ohbq6xadJmRxwxi9ueRaePc9jnTTM6RUyfSfRMZGroo8HQWqiEK8csBs8KduNeVZwuh6qk7PHq2TF8rpEUw8HCs"
+ ],
+ "finished": "2026-12-03T15:07:38Z"
+}
