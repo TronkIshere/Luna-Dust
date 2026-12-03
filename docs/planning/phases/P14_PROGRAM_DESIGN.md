@@ -43,7 +43,7 @@ One row per player route of [P14 §2.1](P14_SOLANA_ASSET_MOBILITY_AND_SETTLEMENT
 
 | Item | Rule |
 |---|---|
-| Program | One Anchor program `luna_assets` at `server/chain-programs/`, modules `registry`, `custody`, `market`, `orders`, `characters`. IDL in `contracts/chain/`. Split only if an upgrade-isolation need appears. |
+| Program | One Anchor program `luna_assets` at `server/chain-programs/`, modules `registry`, `custody`, `market`, `orders`, `characters`. IDL in `contracts/chain-assets/v1/`. Split only if an upgrade-isolation need appears. |
 | `Config` PDA | Seeds `["config"]`. Holds `admin`, `service`, `treasury`, `royalty`, `allowed_mint`, `equipment_collection`, `character_collection`, fee schedule, `paused`, `version`. Exactly one per deployment. |
 | Roles | **Upgrade authority** (program deploy key, offline file, never on the service host). **Admin** (`set_config`, `pause`; separate key). **Service** (export, release, settle, character records; the hosted signer, rotatable by admin). **Holder** (return, list, cancel, buy, fund). **Anyone** (expire). The service cannot change fees, mints or the admin. |
 | Cluster | `localnet` and `devnet` only. Java readiness compares `getGenesisHash` with the configured value and refuses writes on mismatch (OPS-01). |
@@ -145,7 +145,7 @@ The asset metadata carries `status: "memorial"` or `"active-record"` and `"grant
 
 ## 7. IDL, events and versioning
 
-- IDL published as `contracts/chain/luna_assets.json` with a `version` field; the program's `Config.version` and every event's `version` start at 1.
+- IDL published as `contracts/chain-assets/v1/luna_assets.json` with a `version` field; the program's `Config.version` and every event's `version` start at 1.
 - Events are Anchor `emit!` (logged as `Program data:`). Java decodes them from `getTransaction` at `finalized` and keys each by `(signature, event_index)`.
 - Breaking changes add a new instruction or event name; old names stay decodable until no pending op references them. The IDL hash is recorded in the gate evidence.
 - Error codes are stable numbers (6000+) and are listed with the IDL.

@@ -7,7 +7,7 @@ This page defines where code, content and assets belong and how to name them. `p
 | Folder | Contents |
 |---|---|
 | `game/` | Godot client: `src/` scripts, `scenes/`, `assets/`, `i18n/`, `tests/` |
-| `server/` | Java backend (Maven): `rules/` deterministic rules, `runtime/` local authority host, `service/` Spring Boot service, `ops/` |
+| `server/` | Java backend (Maven): `rules/` deterministic rules, `runtime/` local authority host, `service/` Spring Boot service, `ops/`, `chain-programs/` Solana (Anchor) programs |
 | `content/` | Data the rules load: `core/` base data, `cantos/canto_NN/` Canto packs, `schemas/`, `manifest.json` |
 | `contracts/` | Wire and API contracts shared by more than one component |
 | `art/` | Art sources and provenance: `src/` pxl sources, `ref/` reference images, `pixellab/` generation records, `assets.json`, `palette.json` |

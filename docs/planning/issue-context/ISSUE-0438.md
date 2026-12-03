@@ -142,22 +142,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/438-p14-asset-01`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/4 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
+- **Status:** DONE
+- **Started:** 2026-12-03
+- **Branch:** `feature/438-p14-asset-01`
+- **PR:** see the issue (squash merge of that PR into master)
+- **Last verified commit:** `da7808d`
+- **Merged commit:** squash merge of that PR into master
+- **Work completed:** Anchor 1.2.2 workspace `server/chain-programs/` with program `luna_assets` (registry and custody): initialize (Config + equipment collection owned by the custody PDA), set_config, set_paused, export_item (canonical PDA asset), register_legacy, return_item (holder + destination commitment), release_item (same address), recover_stray, retire_item (admin burn). Hand-encoded Metaplex Core CPI (`metaplex.rs`). IDL and contract README in `contracts/chain-assets/v1/`.
+- **Files changed:** `server/chain-programs/**`; `contracts/chain-assets/v1/{README.md,luna_assets.json}`; `docs/REPOSITORY_LAYOUT.md` (server row); `docs/planning/phases/P14_PROGRAM_DESIGN.md` (IDL path); this §M.
+- **Tests run and results:** WSL Ubuntu 24.04, Anchor 1.2.2, Solana CLI 4.4.1, Node 22: `anchor build`; `anchor test --validator legacy` (solana-test-validator, Core cloned from devnet) 4/4 pass: canonical export/gift/return/release/retire with duplicate and role rejections; legacy import; stray recovery; pause. `check_layout.py`, `check_links.py`, `issue_context.py check --offline` pass.
+- **AC status:** 4/4 verified on localnet: AC1 test 1 (one PDA asset per item key, same address on release, duplicate export and repeat return/release rejected); AC2 events ItemExported/ItemReturned/ItemReleased carry version + op_id, gift recognised from Core owner, return refuses a non-holder and binds `dest_commitment`; AC3 design §4.2 and §5 plus recover_stray/retire_item tests; AC4 `contracts/chain-assets/v1/` IDL, address/authority map, integration steps.
+- **Final interfaces and contracts:** Program ID `GkYNXmZ2NcS1t4bTtXoHbXsYWFRBjxWQF7KiWRWTqA56` (keypair outside the repo, `~/.luna-dust/luna_assets-program.json` (Windows user profile)). IDL `contracts/chain-assets/v1/luna_assets.json`. PDAs config/custody/collection-equipment/asset/item. Error codes 6000+ in `LunaError` order (append only).
+- **Known limitations / remaining work:** Not yet deployed to devnet (OPS-01 deploys once CHAR/MKT are in). No CI job for the program (needs the Solana toolchain); run commands in the contract README.
 - **Blockers:** #435 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #435 are open. Do not create a branch.
+- **Decisions made during execution:** Contract folder is `contracts/chain-assets/v1/` (layout rule) instead of `contracts/chain/`. Core CPI is hand-encoded to avoid pinning mpl-core to an Anchor version.
+- **Downstream implications:** #441 adds the character collection and instructions to the same program; #443 adds market and orders; #446 decodes these events; #447 uses register_legacy.
+- **Next exact action:** None.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0435.md; the documents in §C
 
 ### Upstream change notices
@@ -168,4 +168,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-12-03 | Program custody module built and tested on localnet (4/4). |
