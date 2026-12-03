@@ -6,6 +6,33 @@
 
 The story unfolds through **Cantos**, authored chapters that introduce new regions, characters and expeditions. Every mainline Canto is free through a standard game account. **Canto I has a verified private release candidate.** The public release is on hold. [Release evidence](docs/planning/phases/evidence/P7_PRIVATE_RC.md) · [Development status](docs/planning/PHASE_STATUS.md)
 
+## See a sword change hands
+
+A player who finds a sword can give that exact sword to a friend, and the friend can bring it back into their own game. Here is one run of that, a **gift made through the item page** in two separate browsers on the restricted devnet pilot (2026-12-03):
+
+1. **Player A exports the sword to their wallet.** The game locks the item and the server pays the fee. → [export transaction](https://explorer.solana.com/tx/3H8tAx3gV2RWk7NhtcGvDgzNAw5w1xFb2qURYj1r1nYcKDoUKqYUmXyTtYdmVEdVbEVpWP5GFatKvUQGPct4w5rQ?cluster=devnet) · [the sword's asset](https://explorer.solana.com/address/9uaLKXudczu6JPYwoJivUg4PEMizUQHpKMiNosg87sZV?cluster=devnet)
+2. **A gifts it to player B's wallet.** Wallet A signs one transaction; no listing and no project fee. → [gift transaction](https://explorer.solana.com/tx/4xCFekyejRGZqXMRHu7bqt6zd5MbWjkXvHdS2qSQ61QyKp1Y1DGPuGaQp5DCZjfcsW5WyK2QnygubH1ffz43yCZz?cluster=devnet)
+3. **B returns it into the game.** Wallet B signs once, and the same sword appears in **B's** inventory, gone from A's. → [return transaction](https://explorer.solana.com/tx/4ohbq6xadJmRxwxi9ueRaePc9jnTTM6RUyfSfRMZGroo8HQWqiEK8csBs8KduNeVZwuh6qk7PHq2TF8rpEUw8HCs?cluster=devnet)
+
+![B's item page after the return: the sword is in B's in-game list, and its history shows the export by wallet A and the return by wallet B](docs/planning/phases/evidence/p14-gate/ac3/B-4-returned.png)
+
+What each kind of proof shows:
+- **Explorer** proves the chain part: the asset was created, changed owner and went into program custody.
+- **The screenshot and the game API** show the game part. Which inventory holds the sword, whether it can be equipped and what it does on an expedition are decided by the game server, not the chain.
+
+**Sales are verified at the program level only.** An escrowed sale, with the seller offline and the buyer signing once, was verified against the program on devnet, but the item page has no buy or list buttons yet. [All evidence for this run](docs/planning/phases/evidence/P14_GATE.md#ac3-two-wallets-in-two-independent-browsers)
+
+## Play or verify
+
+| You want to | Go to | Needs |
+|---|---|---|
+| Play Canto I without a wallet | [Demo v0.2.0-demo.1](https://github.com/TronkIshere/Luna-Dust/releases/tag/v0.2.0-demo.1): choose **New Game** to play offline | Windows x64 or Linux x86-64. Nothing to install: the Java runtime is bundled. Solana is not used |
+| Check the devnet run above | The Explorer links above, and the [gate evidence](docs/planning/phases/evidence/P14_GATE.md) with a link for every transaction, screenshots and raw logs | A browser. The devnet pilot is not public (see [Scope and limits](#scope-and-limits)) |
+| Read the on-chain program | [`luna_assets` on Explorer](https://explorer.solana.com/address/GkYNXmZ2NcS1t4bTtXoHbXsYWFRBjxWQF7KiWRWTqA56?cluster=devnet), its [IDL and interface](contracts/chain-assets/v1/README.md) and [source](server/chain-programs/) | — |
+| Run the server and the item page yourself | [Development environment](docs/DEVELOPMENT_ENVIRONMENT.md) and the [devnet pilot runbook](docs/OPERATIONS_RUNBOOK.md#devnet-pilot-p14) | Docker, JDK 25 and your own devnet keys, program deployment and test mint |
+
+The devnet run above used the program binary `ed752747…d566b3` and server commit `cf3fdb2e` ([baseline](docs/planning/phases/evidence/P14_GATE.md#baseline-one-build)).
+
 ## Gameplay
 
 - **Prepare at Sanctuary.** Recruit adventurers, assemble a party, and choose a contract, equipment and supplies.
@@ -39,23 +66,25 @@ Free mainline Cantos keep friends on the same story. Between chapters, the long-
 
 ## Solana Integration
 
-Luna Dust uses Solana as the **ownership and settlement layer for things that leave the game**. A sword taken out of the game becomes a Solana asset in the player's own wallet. The player can give it away, sell it or bring it back, and anyone can verify each step on chain without trusting the studio. Combat, exploration, progression and the LD economy stay on the Java game server. That keeps play fast, deterministic and fully playable without a wallet: the game reads the chain to verify it, and never waits on it to play.
+Luna Dust uses Solana as the **ownership and settlement layer for things that leave the game**. If you want to hand an item you earned to a friend, you export it to your wallet, gift it, and your friend brings that same item back into their game. A sword taken out of the game is a Solana asset in the player's own wallet. Explorer shows who holds it and every transfer and custody move, with no need to trust the studio for those. Which inventory the item is in, whether it can be equipped and what it does in play are game-server decisions, shown by the game itself. Combat, exploration, progression and the LD economy stay on the Java game server. That keeps play fast, deterministic and fully playable without a wallet: the game reads the chain to verify it, and never waits on it to play.
 
 Everything runs on **Solana devnet** with test assets that have no value. The server refuses mainnet at startup. Every chain feature is off by default (`luna.chain.enabled=false`), and devnet needs an explicit approval flag (`luna.chain.solana.devnet-approved=true`).
 
 ### What runs on Solana today
 
+**Two kinds of state.** *Ran through the item page in the restricted devnet pilot* means the flow was used end to end through the real page, and the evidence is there to inspect. *Verified at program level, no player flow yet* means the instruction was exercised on devnet against the deployed program, but the game has no button for it. Wider activation (invited or public players, a hosted server with Solana) is **on hold** ([D-64](docs/OPEN_QUESTIONS_AND_DECISIONS.md)), so nobody outside the team can try the pilot yet.
+
 | Capability | On chain | In the game | State |
 |---|---|---|---|
-| Export a weapon to a wallet | `export_item` creates one canonical [Metaplex Core](https://developers.metaplex.com/core) asset per game item. Later exports release that same asset (`release_item`) | The item is locked in the game while it is outside, and the server pays the fee | Live on the devnet pilot |
-| Bring it back into the game | `return_item`: the holder signs once and the asset moves into program custody | A finalized receipt restores the item to the returning account | Live on the devnet pilot |
-| Gift wallet to wallet | A plain Core transfer, with no program call and no project fee | The server follows the new holder; the recipient can return the item to their own account | Live on the devnet pilot |
-| Fixed-price sale | On-chain escrow: `list_item` once by the seller, `buy` with one buyer signature. Payment, royalty, treasury fee and burn settle atomically | The item page shows the fee preview; list and buy buttons come with the browser client | Program verified on devnet |
-| Funded crafting orders | `fund_order` puts test LD in an order vault. The server attests delivery for a supplier with no wallet (`accept_order`, `settle_order`); cancel or expiry refunds the funder | Orders also run fully off chain in the game ledger, for players without wallets | Program verified on devnet |
-| Character records | `enrol_character` issues a frozen record of a living character in the player's wallet. `retire_character` turns it into a transferable memorial after death | Records carry no gameplay. The roster and permadeath stay in the game | Program verified on devnet |
-| Wallet link | The player signs a one-time challenge message; no transaction is sent | One wallet per account | Live |
-| LD and test tokens | Token-2022 test mint: an expedition reward mirror (tLD), test LD deposits and withdrawals, a tLD → devnet SOL conversion | The game's double-entry LD ledger is authoritative | Implemented, run on devnet |
-| Signed public data | — | Ed25519 attestations on orders, ownership records and settlements, for outside tools | Implemented |
+| Export a weapon to a wallet | `export_item` creates one canonical [Metaplex Core](https://developers.metaplex.com/core) asset per game item. Later exports release that same asset (`release_item`) | The item is locked in the game while it is outside, and the server pays the fee | Ran through the item page in the restricted devnet pilot |
+| Bring it back into the game | `return_item`: the holder signs once and the asset moves into program custody | A finalized receipt restores the item to the returning account | Ran through the item page in the restricted devnet pilot |
+| Gift wallet to wallet | A plain Core transfer, with no program call and no project fee | The server follows the new holder; the recipient can return the item to their own account | Ran through the item page in the restricted devnet pilot |
+| Fixed-price sale | On-chain escrow: `list_item` once by the seller, `buy` with one buyer signature. Payment, royalty, treasury fee and burn settle atomically | The item page shows the fee preview only | Verified at program level, no player flow yet |
+| Funded crafting orders | `fund_order` puts test LD in an order vault. The server attests delivery for a supplier with no wallet (`accept_order`, `settle_order`); cancel or expiry refunds the funder | Orders run in the game ledger (no wallet needed); the on-chain variant is not offered | Verified at program level, no player flow yet |
+| Character records | `enrol_character` issues a frozen record of a living character in the player's wallet. `retire_character` turns it into a transferable memorial after death | Records carry no gameplay. The roster and permadeath stay in the game | Verified at program level, no player flow yet |
+| Wallet link | The player signs a one-time challenge message; no transaction is sent | One wallet per account | Ran through the link page in the restricted devnet pilot |
+| LD and test tokens | Token-2022 test mint: an expedition reward mirror (tLD), test LD deposits and withdrawals, a tLD → devnet SOL conversion | The game's double-entry LD ledger is authoritative | Implemented; test LD deposits ran on devnet with Phantom ([LD pilot](docs/planning/phases/evidence/P12_3C_MARKET_LD_PILOT.md)) |
+| Signed public data | — | Ed25519 attestations on orders, ownership records and settlements, for outside tools | Implemented and tested against a local server |
 
 ### Devnet deployment
 
@@ -152,7 +181,9 @@ Single-item attempts on the public devnet RPC, 10 accounts per run ([measurement
 | Return | 424 B | 17,573 CU | 5,000 lamports (player) | 0 | 0.34 s / 1.17 s |
 | Wallet gift | 274 B | 5,848 CU | 5,000 lamports (player) | 0 | — |
 
-- **Budgets.** "Pending" is shown within 2 s, and the inventory updates within 5 s of finality. The measured runs had 0 of 37 attempts over budget. Devnet itself finalizes in about 1–4 s.
+- **Budgets.** "Pending" is shown within 2 s, and the inventory updates within 5 s of finality ([D-63](docs/OPEN_QUESTIONS_AND_DECISIONS.md)). In the final pilot configuration, **0 of 37** exports, re-exports and returns went over either budget.
+- **Gifts take longer to show.** A gift has no game event, so the recipient sees it after the next holder refresh (every 30 s). In the two-browser run, **B saw the gifted sword 48.6 s after the gift**.
+- **Chain time is separate.** Time from sending to `finalized` was 1–4 s in the measured runs (median about 1.1–2.5 s by route). It is not part of the budgets above.
 - **Batching and sponsorship.** None. They are not needed for these single-item routes ([decision D-63](docs/OPEN_QUESTIONS_AND_DECISIONS.md)).
 
 ### Verified end to end on devnet
@@ -216,7 +247,7 @@ An earlier bridge minted a new keypair asset for every withdrawal, and parked de
 
 - Devnet only. Wider devnet activation, such as invited or public players or a hosted public server, is **on hold**. It needs a 14-day devnet measurement window ([plan](docs/planning/phases/P13_SOLANA_ECOSYSTEM_EXPANSION.md)) and a new owner decision ([D-64](docs/OPEN_QUESTIONS_AND_DECISIONS.md)). Mainnet, real-value trading and new tokens are behind separate approval gates.
 - Sale, character-record and on-chain order transactions are verified against the program. The game server does not yet build them for players.
-- The wallet integration was verified with Wallet Standard test wallets in two browsers. Commercial wallet extensions were not driven in that check.
+- **Wallet testing scope.** The item-page run used Wallet Standard test wallets in Chromium and Firefox; commercial extensions were not driven in it. Phantom was used separately, for test LD deposits in the earlier LD pilot ([evidence](docs/planning/phases/evidence/P12_3C_MARKET_LD_PILOT.md)), which is a different flow.
 - The gift recipient sees the item after the next holder refresh, up to 30 s.
 
 Luna Dust targets Solana devnet for its hackathon build. It does not claim production readiness, a mainnet deployment or a security audit.
