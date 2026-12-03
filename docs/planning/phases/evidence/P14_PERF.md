@@ -1,6 +1,6 @@
 # P14 PERF-01 player friction and cost
 
-Evidence for [#451](https://github.com/TronkIshere/Luna-Dust/issues/451) `P14-PERF-01`. Decision record: [D-63](../../../OPEN_QUESTIONS_AND_DECISIONS.md) (proposed, Owner approval pending on #451). Raw rows: [`p14-perf/`](p14-perf/) (`idx5000.json`, `idx1000.json`, `idx1000-fixed.json`, `summary.json`); every row carries its transaction signature.
+Evidence for [#451](https://github.com/TronkIshere/Luna-Dust/issues/451) `P14-PERF-01`. Decision record: [D-63](../../../OPEN_QUESTIONS_AND_DECISIONS.md) (decided by the Owner on 2026-12-03). Raw rows: [`p14-perf/`](p14-perf/) (`idx5000.json`, `idx1000.json`, `idx1000-fixed.json`, `summary.json`); every row carries its transaction signature.
 
 ## Method and environment
 
@@ -49,7 +49,7 @@ Budget (D-63): pending within 2 s of the wallet resolving, inventory within 5 s 
 | `idx1000` | index every 1 s, holder refresh in each tick | 8 / 37 (p95 6.2 s) | 4 / 37 | each tick also read 20 asset owners: about 20 extra RPC calls per second from the service rate-limited the public RPC (HTTP 429), delaying both indexing and sends |
 | `idx1000-fixed` | index every 1 s, holder refresh on its own 30 s schedule | **0 / 37** | **0 / 37** | — |
 
-Decision (proposed in D-63, pending Owner approval): index every 1 s on the pilot, and keep the holder refresh separate at 30 s. Chain inclusion and finality are outside the budget and reported in the last column above.
+Decision (D-63, approved by the Owner): index every 1 s on the pilot, and keep the holder refresh separate at 30 s. Chain inclusion and finality are outside the budget and reported in the last column above.
 
 ## Batching and sponsorship
 
