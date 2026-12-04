@@ -151,12 +151,12 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN REVIEW
+- **Status:** DONE
 - **Started:** 2026-12-04
 - **Branch:** `feature/444-p15-local-01`
 - **PR:** —
 - **Last verified commit:** —
-- **Merged commit:** —
+- **Merged commit:** b1bb6da4
 - **Work completed:** Local play in the browser. `web-game/rules/` compiles `server/rules` and `server/runtime` with TeaVM 0.17.0 through the server's Maven wrapper, adding only `BrowserRules` (the entry point) and JDK stand-ins for `MessageDigest` and `FileChannel`. The server sources take only the `ContentText.read`/`hex` helpers in place of `Files.readString`/`HexFormat`, with no lock patches. The exporter publishes the bundle and content pack under hashed names. The `src/local/` Worker answers wire v2 envelopes in player mode and journals the run in progress, so a reload restores it after a replay check. The IndexedDB save uses two slots written in one transaction; a failed write aborts. A Web Lock gives one tab the save. Recovery covers newer, unreadable and refused saves; export and import also accept desktop `settlements-v1.json`. Storage problems show on a status line. `public/sw.js` pins one build per cache and never caches `/api`; the update banner hands over to a waiting worker. Title Continue and New Game open local play. Also: `rules-check.mjs` (11 golden replays), `e2e-local.mjs` (12 scenarios), CONVENTIONS §6, README, D-69.
 - **Files changed:** `web-game/rules/**` (new); `web-game/src/local/**` (new); `web-game/src/features/local/**` (new); `web-game/public/sw.js`; `web-game/tools/{build-rules,rules-check,pack,e2e-local}.mjs`; `web-game/tools/export-assets*.mjs`; `web-game/{vite.config.ts,eslint.config.js,package.json,.gitignore,.prettierignore,.prettierrc.json,README.md,CONVENTIONS.md}`; `web-game/src/{app,shared,features/title}`; `server/rules/src/main/java/lunadust/content/ContentText.java` (new) and 19 rules/runtime files (`ContentText` call sites); `scripts/ci/validate_local.py`; `docs/REPOSITORY_LAYOUT.md`; `docs/OPEN_QUESTIONS_AND_DECISIONS.md` (D-69); `docs/planning/phases/evidence/p15-local/`; `ISSUE-0442.md` §M (DONE); this document
 - **Tests run and results:** `python scripts/ci/validate_local.py --web-only` PASS: npm ci, typecheck, lint, format, 22 Vitest tests, TeaVM build, assets, vite build, and `rules:check` with 11/11 golden traces matched. `python scripts/ci/validate_local.py --java-only` PASS (63.9 s). `node tools/e2e-local.mjs` 12/12 PASS. `node tools/e2e.mjs` 11/11 PASS against Java on :18095. `check_layout.py` 0 errors; `issue_context.py check --issue 444 --offline` clean.

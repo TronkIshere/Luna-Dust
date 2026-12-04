@@ -49,5 +49,6 @@
   "web.local.newer_save": "Your local save was made by a newer version of the game. It is kept unchanged: export it as a backup, or start a new save.",
   "web.local.unreadable": "Your local save could not be read. It is kept unchanged: export it, restore the previous save, or start a new save.",
   "web.local.unsupported": "This browser cannot run the local game.",
-  "web.local.runtime_failed": "The local rules did not start."
+  "web.local.runtime_failed": "The local rules did not start.",
+  "web.play.skip": "Skip"
 }

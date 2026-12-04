@@ -49,5 +49,6 @@
   "web.local.newer_save": "Bản lưu cục bộ được tạo bởi phiên bản game mới hơn. Nó được giữ nguyên: hãy xuất ra làm bản dự phòng, hoặc bắt đầu bản lưu mới.",
   "web.local.unreadable": "Không đọc được bản lưu cục bộ. Nó được giữ nguyên: hãy xuất ra, khôi phục bản lưu trước, hoặc bắt đầu bản lưu mới.",
   "web.local.unsupported": "Trình duyệt này không chạy được game cục bộ.",
-  "web.local.runtime_failed": "Luật chơi cục bộ không khởi động được."
+  "web.local.runtime_failed": "Luật chơi cục bộ không khởi động được.",
+  "web.play.skip": "Bỏ qua"
 }

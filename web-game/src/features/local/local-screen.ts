@@ -1,12 +1,12 @@
 // Local play (#444): Continue and New Game open the local save and talk to the rules Worker, as the Godot client
-// talks to its bundled Java process. This screen is the plain DOM surface for the local session; the Canto and combat
-// presentation replace its expedition panel in PLAY (#445).
+// talks to its bundled Java process. The run itself is drawn by the expedition surface (features/play, #445).
 import { h } from '../../shared/dom';
 import { t } from '../../shared/i18n';
 import type { Screen } from '../../shared/screen';
 import { importSave, LocalGame, saveFileName } from '../../local/session';
 import type { LocalManifest, OpenFailure, Reply } from '../../local/session';
 import type { SaveStore, StorageProblem } from '../../local/save-store';
+import { playExpedition } from '../../play/expedition';
 
 interface RosterEntry {
   id: string;
@@ -22,7 +22,13 @@ async function localManifest(signal: AbortSignal): Promise<LocalManifest> {
   const { rules, pack } = manifest.local ?? {};
   if (typeof rules !== 'string' || typeof pack !== 'string' || typeof manifest.packs !== 'string')
     throw new Error('manifest has no local runtime');
-  return { rules: `/${rules}`, pack: `/${pack}`, packs: manifest.packs };
+  const seed = Number(new URLSearchParams(location.search).get('seed') ?? NaN);
+  return {
+    rules: `/${rules}`,
+    pack: `/${pack}`,
+    packs: manifest.packs,
+    ...(Number.isInteger(seed) && seed >= 0 ? { seed } : {}),
+  };
 }
 
 const STORAGE_TEXT: Record<StorageProblem, string> = {
@@ -202,7 +208,7 @@ const screen: Screen = async ({ root, signal, go, announce }) => {
   if (game.lostRun) say(t('web.local.lost_run'));
   if (game.resumed) {
     say(t('web.local.resumed'));
-    drawRun(game.resumed);
+    drawRun(game.resumed, false);
   } else {
     await drawSanctuary();
   }
@@ -263,98 +269,20 @@ const screen: Screen = async ({ root, signal, go, announce }) => {
     start.focus();
   }
 
-  function drawRun(reply: Reply): void {
+  /** The run in progress or just ended (#445). `animate` is false for a resumed run: its events were shown before. */
+  function drawRun(reply: Reply, animate = true): void {
     const session = reply.session_id ?? '';
-    const view = reply.view ?? {};
-    if (typeof view['ending'] === 'string') {
-      const ending = view['ending'];
-      say(t('web.local.ended', t(`ui.ending.${ending}`)));
-      const back = h(
-        'button',
-        { id: 'to-sanctuary', click: () => void drawSanctuary() },
-        t('web.local.back_to_sanctuary'),
-      );
-      body.replaceChildren(
-        h(
-          'section',
-          { class: 'panel form', id: 'run', 'data-ending': ending },
-          h('p', {}, t('web.local.ended', t(`ui.ending.${ending}`))),
-          back,
-        ),
-      );
-      back.focus();
-      return;
-    }
-    const expedition = (view['expedition'] ?? {}) as {
-      actions?: string[];
-      party?: { id?: string }[];
-      dust_carried?: number;
-    };
-    const actions = expedition.actions ?? [];
-    const exits = (Array.isArray(view['exits']) ? view['exits'] : []) as string[];
-    const encounters = Array.isArray(view['encounters']) ? view['encounters'] : [];
-    const act = (command: Record<string, unknown>) => () => void send(command);
-    const send = async (command: Record<string, unknown>) => {
-      for (const button of body.querySelectorAll('button')) button.disabled = true;
-      const next = await game.command(session, command);
-      if (signal.aborted) return;
-      if (next.type === 'command_result') drawRun(next);
-      else {
-        say(t('web.local.refused', next.code ?? next.type));
-        drawRun(reply);
-      }
-    };
-    const leader = expedition.party?.[0]?.id;
-    const buttons = [
-      ...(encounters.length === 0 && actions.includes('move')
-        ? exits.map((exit) =>
-            h(
-              'button',
-              { 'data-exit': exit, click: act({ type: 'move', exit_id: exit }) },
-              t('web.local.go', t(`web.local.dir.${exit}`)),
-            ),
-          )
-        : []),
-      ...(actions.includes('avoid') && leader
-        ? [h('button', { id: 'avoid', click: act({ type: 'avoid', member_id: leader }) }, t('ui.explore.action_avoid'))]
-        : []),
-      ...(actions.includes('use_oil')
-        ? [h('button', { click: act({ type: 'use_oil' }) }, t('ui.explore.action_use_oil'))]
-        : []),
-      ...(actions.includes('extract')
-        ? [h('button', { id: 'extract', click: act({ type: 'extract' }) }, t('ui.explore.action_extract'))]
-        : []),
-      ...(actions.includes('desperate_retreat')
-        ? [
-            h(
-              'button',
-              { id: 'retreat', title: t('ui.explore.retreat_tip'), click: act({ type: 'desperate_retreat' }) },
-              t('ui.explore.action_retreat'),
-            ),
-          ]
-        : []),
-    ];
-    const light = view['light'] as { value?: number; band?: string } | number | undefined;
-    body.replaceChildren(
-      h(
-        'section',
-        {
-          class: 'panel form',
-          id: 'run',
-          'data-room': String(view['room_id']),
-          'data-revision': String(reply.revision),
-        },
-        h('h2', {}, t('web.local.room', String(view['room_id']))),
-        h(
-          'p',
-          {},
-          `${t('ui.notebook.light')}: ${typeof light === 'object' ? String(light.value ?? '') : String(light ?? '')} · ${t('ui.explore.dust_carried', expedition.dust_carried ?? 0)}`,
-        ),
-        ...(encounters.length > 0 ? [h('p', { role: 'status' }, t('web.local.encounter'))] : []),
-        h('div', { class: 'actions' }, ...buttons),
-      ),
+    playExpedition(
+      {
+        body,
+        signal,
+        say,
+        send: (command) => game.command(session, command),
+        done: () => void drawSanctuary(),
+      },
+      reply,
+      animate,
     );
-    buttons[0]?.focus();
   }
 };
 
