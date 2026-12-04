@@ -64,6 +64,13 @@ public final class ExplorationTest {
         reject(route, initial, FORWARD, "rules_mismatch");
         reject(route, route.start(11, 100, 6, List.of(SCOUT), supplies), new UseOil(), "light_full");
         reject(route, route.start(11, 80, 6, List.of(SCOUT), List.of()), new UseOil(), "missing_supply");
+        var moondew = new PackItem(ForgeSupplies.RAW, ItemKind.MINERAL, 2);
+        var field = route.start(11, 80, 6, List.of(SCOUT, GUARD), List.of(moondew));
+        reject(route, field, new UseFieldItem(GUARD.id(), ForgeSupplies.RAW), "invalid_command");
+        var treated = step(route, field, new UseFieldItem(SCOUT.id(), ForgeSupplies.RAW)).state();
+        require(treated.party().getFirst().hp() == SCOUT.hp() + 3
+                && treated.pack().getFirst().quantity() == 1 && treated.roomId().equals(field.roomId()),
+                "Inhaling Moondew heals a wounded member, spends exactly one unit and keeps the party in the room");
         var fed = travel(route, route.start(11, 100, 6, List.of(SCOUT, GUARD), List.of(supply("ration"))), 6);
         var starving = travel(route, route.start(11, 100, 6, List.of(SCOUT, GUARD), List.of()), 6);
         require(fed.pack().isEmpty() && starving.party().getFirst().hp() < fed.party().getFirst().hp()

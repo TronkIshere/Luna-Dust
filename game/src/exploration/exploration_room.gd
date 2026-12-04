@@ -92,6 +92,7 @@ var _rows: Array = []
 var _doors: Dictionary = {}
 var _available: Array = []
 var _room_id := ""
+var _projected_leader := ""
 var _last_door := ""
 var _exited := ""
 var _foe := AnimatedSprite2D.new()
@@ -267,7 +268,10 @@ func _present_expedition(room_id: String, exits: Array, data: Dictionary) -> Err
 	if room.is_empty():
 		return ERR_DOES_NOT_EXIST
 	_room_seed = seed
-	set_map_character(data["party"][0]["id"])
+	var leader: String = data["party"][0]["id"]
+	if entered or _projected_leader != leader:
+		_projected_leader = leader
+		set_map_character(leader)
 	var art_changed := _show_room_art(data["room_template"], exits)
 	if entered or _doors != room["doors"] or art_changed or generated and _rows != room["rows"]:
 		_clear_tidal_pool()
@@ -732,16 +736,18 @@ func set_display_brightness(value: float) -> void:
 	_update_light()
 
 
-func _physics_process(delta: float) -> void:
+func _process(delta: float) -> void:
 	if _room_id.is_empty() or _pending:
 		return
 
+	delta = minf(delta, 0.05)
 	var direction := Input.get_vector("walk_left", "walk_right", "walk_up", "walk_down")
 	var running := Input.is_action_pressed("walk_run") and not _evidence.visible
 	var speed := 62.0 if _evidence.visible else (RUN_SPEED if running else WALK_SPEED)
 	if _mechanism == "roots" and _current_started and Time.get_ticks_msec() < _current_until and _on_current(player.position):
 		speed *= 0.35
 	var motion := direction * speed * delta
+	var previous := player.position
 	var next := player.position + Vector2(motion.x, 0)
 	if _can_walk(next):
 		player.position.x = next.x
@@ -749,7 +755,7 @@ func _physics_process(delta: float) -> void:
 	if _can_walk(next):
 		player.position.y = next.y
 
-	if direction.is_zero_approx():
+	if previous.is_equal_approx(player.position):
 		_idle_player()
 	elif _approved_map:
 		_walk_clip = CharacterArt.walk_clip(direction)
@@ -1066,7 +1072,7 @@ func _update_camera() -> void:
 		camera.position = player.position.round()
 	else:
 		camera.follow(player.position, fog.size, _pack_margin)
-		_fog_material.set_shader_parameter("lantern_position", player.position.round())
+		_fog_material.set_shader_parameter("lantern_position", player.position)
 
 
 func _update_light() -> void:

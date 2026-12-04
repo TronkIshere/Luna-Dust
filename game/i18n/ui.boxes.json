@@ -24,6 +24,8 @@
   "ui.notebook.effect": {"w":195,"lines":1},
   "ui.notebook.recipient": {"w":150,"lines":1},
   "ui.notebook.combat_only": {"w":274,"lines":1},
+  "ui.notebook.light_full": {"w":274,"lines":1},
+  "ui.notebook.need_wounds": {"w":274,"lines":1},
   "ui.notebook.use_item": {"w":105,"lines":1},
   "ui.notebook.use_on": {"w":105,"lines":2,"args":["Barber-Surgeon"]},
   "ui.notebook.in_pack": {"w":130,"lines":1,"args":[16]},

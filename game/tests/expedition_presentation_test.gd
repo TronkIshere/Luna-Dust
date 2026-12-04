@@ -40,7 +40,7 @@ func run() -> void:
 	root.add_child(room)
 	root.add_child(canvas)
 	canvas.add_child(hud)
-	room.set_physics_process(false)
+	room.set_process(false)
 	root.content_scale_size = Vector2i(640, 360)
 	root.size = Vector2i(640, 360)
 	await process_frame
@@ -66,6 +66,10 @@ func run() -> void:
 			check(room.present(hired) == OK and room.sprite.sprite_frames.resource_path.get_file() == identity + ".tres",
 				"Reload preserves the same recruit " + id)
 	check(room.present(view) == OK, "Restore the original leader after checking hires")
+	room.set_map_character("rogue_2")
+	var walking_frames := room.sprite.sprite_frames
+	check(room.present(view) == OK and room.sprite.sprite_frames == walking_frames,
+		"Refreshing the same party keeps the player's selected walking character")
 	var hall := view.duplicate(true)
 	hall["expedition"]["room_template"] = "hall"
 	hall["exits"] = ["west", "east"]

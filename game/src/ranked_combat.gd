@@ -478,7 +478,7 @@ func _refresh_walk_ui() -> void:
 
 func _sync_walk_input() -> void:
 	if _room != null:
-		_room.set_physics_process(not _busy and _view.get("type") == "exploration" and _room.visible
+		_room.set_process(not _busy and _view.get("type") == "exploration" and _room.visible
 			and not _explore.has_overlay() and not is_instance_valid(_pause))
 
 
@@ -529,7 +529,7 @@ func _hide_exploration() -> void:
 	if _room != null:
 		_room.hide()
 		_room.camera.enabled = false
-		_room.set_physics_process(false)
+		_room.set_process(false)
 		if _explore != null:
 			_explore.hide()
 	_status.position = Vector2(12, 324)

@@ -41,7 +41,7 @@ func run(controller: Node, fixture_path: String) -> void:
 		await _canto_boss(test["boss"], int(test.get("layout_version", 3 if test.get("world_review", false) else 1)))
 		return
 	if test.get("travel_route") is String:
-		await _check_direct_travel(test["travel_route"])
+		await _check_direct_travel(test["travel_route"], str(test.get("check_pack_key", "")))
 		return
 	if test.get("ending") not in ["full_extraction", "desperate_retreat"]:
 		_fail("Invalid packaged expedition ending")
@@ -94,7 +94,7 @@ func run(controller: Node, fixture_path: String) -> void:
 	_fail("Expedition did not end in 180 commands")
 
 
-func _check_direct_travel(route: String) -> void:
+func _check_direct_travel(route: String, pack_key := "") -> void:
 	var sanctuary := _controller.get_node("UI/SanctuaryScreen") as SanctuaryScreen
 	if not sanctuary.select_route(route) or not _embark_ids(FOUNDERS) or not await _advanced(1):
 		_fail("Could not enter the new Canto route")
@@ -129,20 +129,121 @@ func _check_direct_travel(route: String) -> void:
 	if not _room._can_walk(door):
 		_fail("The open door is blocked by a collider: " + direction)
 		return
-	_room.player.position = door
-	_room._check_door()
+	if pack_key.is_empty():
+		_room.player.position = door
+		_room._check_door()
+	elif not await _walk_through_door(direction, door):
+		return
 	if not await _advanced(2) or _view()["room_id"] == first["room_id"]:
 		_fail("Could not walk through the entrance without a station")
 		return
 	await _capture("travel-next-room")
+	if not pack_key.is_empty() and not await _check_pack_oil(pack_key):
+		return
 	if "approach" in _view()["expedition"]["actions"]:
 		if not await _send("approach") or _view().get("type") != "combat":
 			_fail("Could not engage the dungeon encounter")
 			return
 		await _capture("combat")
+		if not pack_key.is_empty() and not await _check_combat_bandage():
+			return
 	if not _failed:
 		print("CANTO DIRECT TRAVEL PASS ", route)
 		get_tree().quit()
+
+
+func _walk_through_door(direction: String, door: Vector2) -> bool:
+	var action: String = {"north": "walk_up", "east": "walk_right",
+		"south": "walk_down", "west": "walk_left"}[direction]
+	var inward: Vector2i = ExplorationRoom.INWARD[direction]
+	_room.player.position = door + Vector2(inward) * 16.0
+	if not _room._can_walk(_room.player.position):
+		_fail("No walkable approach to " + direction)
+		return false
+	var previous := _room.player.position
+	Input.action_press(action)
+	var moving_frames := 0
+	var stalled_frames := 0
+	for frame in 72:
+		await get_tree().process_frame
+		if _room._pending or _revision() > 1:
+			break
+		var current := _room.player.position
+		if not current.is_equal_approx(previous):
+			moving_frames += 1
+		elif moving_frames > 0:
+			stalled_frames += 1
+		previous = current
+	Input.action_release(action)
+	if moving_frames < 2 or stalled_frames > 0 or not (_room._pending or _revision() > 1):
+		_fail("Walking to the door did not advance the room")
+		return false
+	print("DUNGEON WALK PASS ", direction, " moving samples=", moving_frames)
+	return true
+
+
+func _check_pack_oil(pack_key: String) -> bool:
+	var light := int(_view()["light"])
+	var stock := _pack_count("lantern_oil")
+	var at := _room.player.position
+	var wanted := _revision() + 1
+	await _press_key(KEY_I)
+	if not _hud.details_open() or _hud._notebook.tab != 1 or stock == 0:
+		_fail("I failed to open a stocked dungeon pack")
+		return false
+	var pages := _hud._notebook_pages
+	if not pages._cells[0].has_focus():
+		_fail("The pack shortcut did not focus the first available item")
+		return false
+	if pack_key == "O":
+		await _press_key(KEY_E)
+		await _press_key(KEY_O)
+	else:
+		var slot: int = pages._entries.find_custom(func(row: Dictionary) -> bool: return row["id"] == "lantern_oil")
+		if pack_key == "U":
+			pages._cells[slot].grab_focus()
+			await _press_key(KEY_ENTER)
+			await _press_key(KEY_U)
+		else:
+			pages._cells[slot].pressed.emit()
+			pages._buttons["use"].pressed.emit()
+	if (not await _advanced(wanted) or int(_view()["light"]) != mini(100, light + 25)
+		or _pack_count("lantern_oil") != stock - 1 or not _room.player.position.is_equal_approx(at)):
+		_fail("Refuelling did not update light and stock, or moved the player")
+		return false
+	await _press_key(KEY_TAB)
+	print("DUNGEON OIL PASS ", pack_key, " light=", light, "->", _view()["light"], " stock=", stock, "->", stock - 1)
+	return true
+
+
+func _pack_count(id: String) -> int:
+	return _view()["expedition"]["pack"].filter(func(row: Dictionary) -> bool: return row["id"] == id).size()
+
+
+func _check_combat_bandage() -> bool:
+	var select := _combat.items
+	await _press_key(KEY_I)
+	if not select.get_popup().visible:
+		_fail("I did not open the combat item selector")
+		return false
+	for index in range(1, select.item_count):
+		var choice: Dictionary = _combat._item_choices[index - 1]
+		if choice["item_id"] != "bandage" or choice["target_ids"].is_empty():
+			continue
+		select.get_popup().hide()
+		select.select(index)
+		select.item_selected.emit(index)
+		_combat.aim_target(choice["target_ids"][0])
+		var wanted := _revision() + 1
+		await _press_key(KEY_E)
+		if not await _advanced(wanted) or not _controller.last_events.any(func(event: Dictionary) -> bool:
+			return event["type"] == "item_used" and event["item_id"] == "bandage"):
+			_fail("E did not apply the combat bandage")
+			return false
+		print("DUNGEON BANDAGE PASS I opens Items, E applies Bandage")
+		return true
+	_fail("No combat bandage was available in the test party")
+	return false
 
 
 func _ossuary_entry(tier: String, expect_procedural: bool) -> void:
@@ -226,6 +327,7 @@ func _ossuary_entry(tier: String, expect_procedural: bool) -> void:
 
 func _press_key(key: Key) -> void:
 	var event := InputEventKey.new()
+	event.keycode = key
 	event.physical_keycode = key
 	event.pressed = true
 	Input.parse_input_event(event)

@@ -170,7 +170,7 @@ func _pack() -> void:
 	root.add_child(room)
 	root.add_child(canvas)
 	canvas.add_child(hud)
-	room.set_physics_process(false)
+	room.set_process(false)
 	var ids: Array = UiArt.table("items").keys().slice(0, 16)
 	var view := {"type": "exploration", "room_id": "room_1", "light": 90, "exits": ["west", "east"],
 		"expedition": {"room_template": "hall", "feature": "none", "light_band": "bright", "actions": ["move"],

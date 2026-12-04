@@ -120,10 +120,13 @@ func _refresh() -> void:
 			_cells[index].tooltip_text = str(_entries[item_index].get("tip", label))
 	var item: Dictionary = _model["item"]
 	var selectable: bool = not item.is_empty() and item.get("recipients", false)
+	var eligible: Array = item.get("eligible", [])
+	if selectable and not eligible.is_empty() and _member_id not in eligible:
+		_member_id = eligible.front()
 	for index in 4:
 		var label := RankedArena.short_name(_party[index]["id"]) if index < _party.size() else ""
 		_show(_recipients[index], pack_open and selectable and index < _party.size(), label,
-			unlocked and item.get("can_use", false))
+			unlocked and index < _party.size() and _party[index]["id"] in eligible)
 	var map_available: bool = _model["chart_mode"] != "none"
 	_show(_buttons["paper"], pack_open and map_available, tr(PREFIX + "open"))
 	_show(_buttons["use"], pack_open and not item.is_empty() and item.has("use_label"),
@@ -166,6 +169,12 @@ func _show(button: Button, shown: bool, label: String, enabled := true) -> void:
 	button.disabled = not enabled
 	button.accessibility_name = label
 	button.tooltip_text = label
+
+
+func focus_pack() -> void:
+	if not _indices.is_empty() and not _model["locked"]:
+		var index := _indices.find(int(_model["slot"]))
+		_cells[maxi(index, 0)].grab_focus()
 
 
 func menu_position(kind: String) -> Vector2i:
@@ -360,6 +369,7 @@ func _draw_item() -> void:
 		for index in mini(4, _party.size()):
 			var member: Dictionary = _party[index]
 			var selected: bool = member["id"] == _member_id
+			var can_receive: bool = member["id"] in item["eligible"]
 			var portrait := CharacterArt.decision_portrait(RankedArena.character_id(member["id"]), 0)
 			var card := _receiver_box(index)
 			_plate(card, STYLE.SURFACE, STYLE.GOLD if selected and item["can_use"] else STYLE.RULE)
@@ -367,7 +377,7 @@ func _draw_item() -> void:
 			STYLE.draw_vital(self, Rect2(card.position + Vector2(5, 30), Vector2(54, 3)),
 				int(member["hp"]), int(member["max_hp"]))
 			_text(RankedArena.short_name(member["id"]), Rect2(card.position + Vector2(0, 40), Vector2(65, 13)),
-				STYLE.TEXT if selected else STYLE.MUTED, 15, HORIZONTAL_ALIGNMENT_CENTER)
+				STYLE.TEXT if can_receive else STYLE.MUTED, 15, HORIZONTAL_ALIGNMENT_CENTER)
 	_text(str(item.get("use_hint", "")), Rect2(354, 252, 274, 20), STYLE.GOLD_TEXT, 16)
 	if _buttons["use"].visible:
 		_key_button(_buttons["use"].get_rect(), "U", _use_label(), STYLE.GOLD_TEXT if item["can_use"] else STYLE.MUTED)
