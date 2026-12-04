@@ -1,0 +1,9 @@
+
+ RUN  v5.1.2 D:/MiniProject/Luna-Dust/web-game
+
+
+ Test Files  7 passed (7)
+      Tests  34 passed (34)
+   Start at  05:21:31
+   Duration  972ms (tests 65%, transform 18%, import 13%, worker 4%)
+

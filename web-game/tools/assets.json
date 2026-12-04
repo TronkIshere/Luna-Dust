@@ -50,6 +50,114 @@
       "source": "res://assets/art/characters/heroes/awakened/awakened_map.tres",
       "offset": [0, -26],
       "about": "CharacterArt.place_map: centered, offset (0, -26)"
+    },
+    {
+      "id": "fighter.knight",
+      "source": "res://assets/art/characters/heroes/knight/knight_combat.tres",
+      "offset": [0, -116],
+      "about": "CharacterArt.place_combat: the feet are at y 244 of the 256 px cell"
+    },
+    {
+      "id": "fighter.awakened",
+      "source": "res://assets/art/characters/heroes/awakened/awakened_combat.tres",
+      "offset": [0, -116],
+      "about": "CharacterArt.place_combat: the feet are at y 244 of the 256 px cell"
+    },
+    {
+      "id": "fighter.rogue",
+      "source": "res://assets/art/characters/base/combat/rogue.tres",
+      "offset": [0, -116],
+      "about": "CharacterArt.place_combat: the feet are at y 244 of the 256 px cell"
+    },
+    {
+      "id": "fighter.barber",
+      "source": "res://assets/art/characters/base/combat/barber.tres",
+      "offset": [0, -116],
+      "about": "CharacterArt.place_combat: the feet are at y 244 of the 256 px cell"
+    },
+    {
+      "id": "fighter.dustreader",
+      "source": "res://assets/art/characters/base/combat/dustreader.tres",
+      "offset": [0, -116],
+      "about": "CharacterArt.place_combat: the feet are at y 244 of the 256 px cell"
+    },
+    {
+      "id": "fighter.priestess",
+      "source": "res://assets/art/characters/base/combat/priestess.tres",
+      "offset": [0, -116],
+      "about": "CharacterArt.place_combat: the feet are at y 244 of the 256 px cell"
+    },
+    {
+      "id": "fighter.knight_r1",
+      "source": "res://assets/art/characters/recruits/combat/knight_r1.tres",
+      "offset": [0, -116],
+      "about": "CharacterArt.place_combat: the feet are at y 244 of the 256 px cell"
+    },
+    {
+      "id": "fighter.knight_r2",
+      "source": "res://assets/art/characters/recruits/combat/knight_r2.tres",
+      "offset": [0, -116],
+      "about": "CharacterArt.place_combat: the feet are at y 244 of the 256 px cell"
+    },
+    {
+      "id": "fighter.rogue_r1",
+      "source": "res://assets/art/characters/recruits/combat/rogue_r1.tres",
+      "offset": [0, -116],
+      "about": "CharacterArt.place_combat: the feet are at y 244 of the 256 px cell"
+    },
+    {
+      "id": "fighter.rogue_r2",
+      "source": "res://assets/art/characters/recruits/combat/rogue_r2.tres",
+      "offset": [0, -116],
+      "about": "CharacterArt.place_combat: the feet are at y 244 of the 256 px cell"
+    },
+    {
+      "id": "fighter.barber_r1",
+      "source": "res://assets/art/characters/recruits/combat/barber_r1.tres",
+      "offset": [0, -116],
+      "about": "CharacterArt.place_combat: the feet are at y 244 of the 256 px cell"
+    },
+    {
+      "id": "fighter.barber_r2",
+      "source": "res://assets/art/characters/recruits/combat/barber_r2.tres",
+      "offset": [0, -116],
+      "about": "CharacterArt.place_combat: the feet are at y 244 of the 256 px cell"
+    },
+    {
+      "id": "fighter.dustreader_r1",
+      "source": "res://assets/art/characters/recruits/combat/dustreader_r1.tres",
+      "offset": [0, -116],
+      "about": "CharacterArt.place_combat: the feet are at y 244 of the 256 px cell"
+    },
+    {
+      "id": "fighter.dustreader_r2",
+      "source": "res://assets/art/characters/recruits/combat/dustreader_r2.tres",
+      "offset": [0, -116],
+      "about": "CharacterArt.place_combat: the feet are at y 244 of the 256 px cell"
+    },
+    {
+      "id": "fighter.priestess_r1",
+      "source": "res://assets/art/characters/recruits/combat/priestess_r1.tres",
+      "offset": [0, -116],
+      "about": "CharacterArt.place_combat: the feet are at y 244 of the 256 px cell"
+    },
+    {
+      "id": "fighter.priestess_r2",
+      "source": "res://assets/art/characters/recruits/combat/priestess_r2.tres",
+      "offset": [0, -116],
+      "about": "CharacterArt.place_combat: the feet are at y 244 of the 256 px cell"
+    },
+    {
+      "id": "fighter.placeholder",
+      "source": "res://assets/art/placeholder/scout_combat.tres",
+      "offset": [0, -42],
+      "about": "RankedArena PARTY_FRAMES / ENEMY_FRAMES: 96 px cells, feet near y 90"
+    },
+    {
+      "id": "foe.placeholder",
+      "source": "res://assets/art/placeholder/foe_combat.tres",
+      "offset": [0, -42],
+      "about": "RankedArena PARTY_FRAMES / ENEMY_FRAMES: 96 px cells, feet near y 90"
     }
   ],
   "folders": [
@@ -61,6 +169,14 @@
       "prefix": "canto.terrain",
       "source": "res://assets/art/environment/canto_modules/terrain",
       "frame": 32
+    }
+  ],
+  "enemyArt": [
+    {
+      "prefix": "foe",
+      "registry": "res://assets/art/enemies/enemy_art.json",
+      "feet": 0.95,
+      "about": "PlaceholderArt._enemy_combat; feet near the bottom of the cell"
     }
   ]
 }

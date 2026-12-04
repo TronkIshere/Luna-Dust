@@ -8,6 +8,7 @@ import { getSetting } from '../shared/settings';
 import type { Reply } from '../local/session';
 import { eventText, intentText, resultLines, statusName, stressTier, tierName } from './cues';
 import type { Intent, Settlement } from './cues';
+import { mountArena, type Arena, type BattleView } from '../render/battle';
 import { Timeline } from './timeline';
 import type { WireEvent } from './timeline';
 
@@ -110,7 +111,12 @@ export function playExpedition(host: ExpeditionHost, first: Reply, animate: bool
   const timeline = new Timeline();
   const log = h('ol', { id: 'journal', class: 'journal', 'aria-label': t('ui.combat.journal') });
   const stage = h('div', { class: 'scene' });
-  const panel = h('section', { class: 'panel expedition', id: 'run' }, stage, log);
+  // The battle stage above the combat HUD, mounted at the first fight (art loads per fight).
+  const arenaBox = h('div', { class: 'arena', id: 'arena', 'aria-hidden': 'true' });
+  arenaBox.hidden = true;
+  let arena: Arena | null = null;
+  let mounting: Promise<Arena> | null = null;
+  const panel = h('section', { class: 'panel expedition', id: 'run' }, arenaBox, stage, log);
   host.body.replaceChildren(panel);
   let current: Reply = first;
   let busy = false;
@@ -147,12 +153,14 @@ export function playExpedition(host: ExpeditionHost, first: Reply, animate: bool
       const live = liveState();
       stage.dataset['presenting'] = '1';
       stage.append(h('button', { id: 'skip', class: 'skip', click: () => timeline.skip() }, t('web.play.skip')));
+      const fast = getSetting('fast_combat');
       const show = (event: WireEvent) => {
         record(event);
         live(event);
+        arena?.play(event, fast);
       };
       await timeline.play(events, show, {
-        fast: getSetting('fast_combat'),
+        fast,
         hidden: () => document.hidden,
         signal: host.signal,
       });
@@ -184,9 +192,31 @@ export function playExpedition(host: ExpeditionHost, first: Reply, animate: bool
     current = reply;
     pending = null;
     panel.dataset['revision'] = String(reply.revision ?? '');
+    stageFor(typeof view['ending'] !== 'string' && view['type'] === 'combat' ? (view as unknown as BattleView) : null);
     if (typeof view['ending'] === 'string') drawResult(view);
     else if (view['type'] === 'combat') drawCombat(view as unknown as CombatView);
     else drawExploration(view);
+  }
+
+  function stageFor(view: BattleView | null): void {
+    arenaBox.hidden = view === null;
+    if (arena) arena.show(view);
+    else if (view) {
+      mounting ??= mountArena(arenaBox, host.signal);
+      void mounting.then(
+        (mounted) => {
+          arena = mounted;
+          const latest = current.view;
+          mounted.show(
+            latest?.['type'] === 'combat' && typeof latest['ending'] !== 'string'
+              ? (latest as unknown as BattleView)
+              : null,
+          );
+        },
+        // Without WebGL or the manifest the HUD alone still plays the fight.
+        () => (arenaBox.hidden = true),
+      );
+    }
   }
 
   async function act(command: Command): Promise<void> {

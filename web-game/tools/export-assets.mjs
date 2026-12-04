@@ -64,7 +64,9 @@ export function readSpriteFrames(file, gameDir) {
     regions[id] = { texture, x: +rect[1], y: +rect[2], w: +rect[3], h: +rect[4] };
   }
   // The animations value is a Godot Variant array; with SubResource refs and StringNames as strings it is JSON.
-  const rest = /\[resource\]\nanimations = ([\s\S]*)$/.exec(text)?.[1] ?? fail(file, 'no animations block');
+  // Metadata lines may come first (the base class sheets carry metadata/canto_skill_keys).
+  const rest =
+    /\[resource\]\n(?:[\w/]+ = [^\n]*\n)*?animations = ([\s\S]*)$/.exec(text)?.[1] ?? fail(file, 'no animations block');
   const value = rest.split(/\n[a-z_]+ = /)[0].trim();
   let list;
   try {
@@ -204,6 +206,47 @@ export function exportAssets({
       })),
       source,
     };
+  }
+  // Enemy combat sheets from the enemy art registry (PlaceholderArt._enemy_combat): one row of `cell` frames, 6 fps,
+  // the idle clips loop. The registry is the only description of these sheets, so it is read as is.
+  for (const { prefix, registry, feet } of spec.enemyArt ?? []) {
+    const table = JSON.parse(readFileSync(sourcePath(gameDir, registry), 'utf8'));
+    for (const [name, row] of Object.entries(table.enemies ?? {})) {
+      const combat = row.combat;
+      if (!combat) continue;
+      const id = `${prefix}.${name.replace(/^canto1:/, '')}`;
+      const source = `res://assets/art/${combat.atlas}`;
+      claim(id, source);
+      const [w, h] = combat.cell;
+      const image = png(sourcePath(gameDir, source));
+      if (!(w > 0 && h > 0) || image.w % w !== 0 || image.h < h) fail(source, `cell ${w}x${h} does not tile the sheet`);
+      const frames = {};
+      for (let i = 0; i < image.w / w; i++)
+        frames[`c${i}`] = {
+          frame: { x: i * w, y: 0, w, h },
+          rotated: false,
+          trimmed: false,
+          spriteSourceSize: { x: 0, y: 0, w, h },
+          sourceSize: { w, h },
+          pivot: { x: 0.5, y: feet },
+        };
+      const animations = Object.entries(combat.animations).map(([key, cells]) => {
+        for (const i of cells) if (!frames[`c${i}`]) fail(source, `${key}: cell ${i} is outside the sheet`);
+        return {
+          key,
+          repeat: key.startsWith('idle') ? -1 : 0,
+          frames: cells.map((i) => ({ frame: `c${i}`, ms: 167 })),
+        };
+      });
+      const atlas = { frames, meta: { image: '', size: { w: image.w, h: image.h }, scale: '1' } };
+      manifest.assets[id] = {
+        kind: 'spriteFrames',
+        url: write(id, 'png', image.bytes),
+        atlas: write(id, 'json', Buffer.from(JSON.stringify(atlas))),
+        animations,
+        source,
+      };
+    }
   }
   // X-Content-Packs, built the same way as RemoteSession.installed_pack_header from the pack manifests.
   manifest.packs = [
