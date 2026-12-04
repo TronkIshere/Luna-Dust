@@ -1,0 +1,37 @@
+{
+ "date": "2026-12-04T16:46:40.939Z",
+ "chrome": "158.0.8127.88",
+ "api": "http://127.0.0.1:18095",
+ "scenarios": {
+  "sign-in": {
+   "pass": true,
+   "account_a": "created",
+   "state": "unnamed"
+  },
+  "lost-response": {
+   "pass": true,
+   "attempts": [
+    {
+     "key": "c15c9b2c-cd6f-4ce2-82bc-fd00363bb36f",
+     "body": "43a18d6fdba8",
+     "status": 200,
+     "dropped": true
+    },
+    {
+     "key": "c15c9b2c-cd6f-4ce2-82bc-fd00363bb36f",
+     "body": "43a18d6fdba8",
+     "status": 200,
+     "dropped": false
+    }
+   ],
+   "state": "Ash Wardens BAFB|royal"
+  },
+  "invalid-response": {
+   "pass": false,
+   "reason": "the forged reply was drawn as Forged|undefined"
+  }
+ },
+ "packs_header": [
+  "core=1,canto1=1"
+ ]
+}

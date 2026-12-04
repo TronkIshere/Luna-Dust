@@ -1,0 +1,6 @@
+dist
+dist-mutant
+results
+public/generated
+package-lock.json
+node_modules

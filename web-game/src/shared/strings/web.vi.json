@@ -1,0 +1,14 @@
+{
+  "web.loading": "Đang tải…",
+  "web.retry": "Thử lại",
+  "web.reload": "Tải lại",
+  "web.update_available": "Đã có phiên bản mới của trò chơi.",
+  "web.checking": "Máy chủ chưa xác nhận. Đang kiểm tra trạng thái đã lưu…",
+  "web.invalid_response": "Máy chủ trả về dữ liệu không như mong đợi.",
+  "web.session_expired": "Phiên đăng nhập đã kết thúc. Hãy đăng nhập lại.",
+  "web.sign_out": "Đăng xuất",
+  "web.guild_current": "Hội của bạn: %s (%s)",
+  "web.guild_none": "Đoàn của bạn chưa có tên hội.",
+  "web.guild_saved": "Đã xác nhận hội.",
+  "web.local_unavailable": "Bản trình duyệt này chưa có chế độ chơi cục bộ."
+}

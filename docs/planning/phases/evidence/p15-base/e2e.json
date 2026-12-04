@@ -1,0 +1,91 @@
+{
+ "date": "2026-12-04T16:47:19.425Z",
+ "chrome": "158.0.8127.88",
+ "api": "http://127.0.0.1:18095",
+ "scenarios": {
+  "startup": {
+   "pass": true,
+   "menu_usable_ms": 151,
+   "bytes_before_menu": 69629,
+   "backdrop_loaded_ms": 675,
+   "bytes_with_backdrop": 1878192,
+   "requests": 31
+  },
+  "sign-in": {
+   "pass": true,
+   "account_a": "created",
+   "state": "unnamed"
+  },
+  "lost-response": {
+   "pass": true,
+   "attempts": [
+    {
+     "key": "990d07cb-1d11-4262-8abd-ff199fe9f15a",
+     "body": "7fc187306f42",
+     "status": 200,
+     "dropped": true
+    },
+    {
+     "key": "990d07cb-1d11-4262-8abd-ff199fe9f15a",
+     "body": "7fc187306f42",
+     "status": 200,
+     "dropped": false
+    }
+   ],
+   "state": "Ash Wardens FEEA|royal"
+  },
+  "expired-token": {
+   "pass": true,
+   "expired_replies": [
+    "GET /sanctuary/guild",
+    "GET /auth/me"
+   ],
+   "refreshes": 1,
+   "retried": [
+    "GET /sanctuary/guild",
+    "GET /auth/me"
+   ]
+  },
+  "unknown-outcome": {
+   "pass": true,
+   "attempts": 4,
+   "notice": "The server did not confirm. Checking the saved state…",
+   "reread_status": 200,
+   "state": "Lantern Keepers FEEA|church"
+  },
+  "account-switch": {
+   "pass": true,
+   "delayed_read_delivered_after_ms": 2514,
+   "state_after": "Ash Wardens FEEA|royal"
+  },
+  "lifecycle": {
+   "pass": true,
+   "escape_navigations": 1,
+   "after_late_reply": "title"
+  },
+  "invalid-response": {
+   "pass": true,
+   "notice": "",
+   "after_retry": "Ash Wardens FEEA|royal"
+  },
+  "server-unavailable": {
+   "pass": true,
+   "attempts": 4,
+   "notice": "Guild naming is unavailable. Try again.",
+   "after_retry": "Ash Wardens FEEA|royal"
+  },
+  "update-required": {
+   "pass": true,
+   "banner_on_426": "A new version of the game is available. This game version is out of date. Update to continue.Reload",
+   "banner_on_new_build": "A new version of the game is available. This game version is out of date. Update to continue.Reload"
+  },
+  "locale": {
+   "pass": true,
+   "lang": "vi",
+   "online_button": "Trực tuyến (Thánh Địa)"
+  }
+ },
+ "packs_header": [
+  "core=1,canto1=1"
+ ]
+}

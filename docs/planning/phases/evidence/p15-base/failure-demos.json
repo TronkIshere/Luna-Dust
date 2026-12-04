@@ -1,0 +1,38 @@
+[
+ {
+  "case": "skip-response-validation",
+  "ac": "AC7",
+  "file": "src/shared/api.ts",
+  "change": {
+   "from": "const value = call.parse(reply.body);",
+   "to": "const value = (call.parse(reply.body) ?? reply.body) as T;"
+  },
+  "scenario": "invalid-response",
+  "failed_as_expected": true,
+  "reason": "the forged reply was drawn as Forged|undefined"
+ },
+ {
+  "case": "listener-outlives-screen",
+  "ac": "AC9",
+  "file": "src/features/guild/guild-screen.ts",
+  "change": {
+   "from": "onAction('ui_cancel', () => go('title'), signal);",
+   "to": "onAction('ui_cancel', () => go('title'), new AbortController().signal);"
+  },
+  "scenario": "lifecycle",
+  "failed_as_expected": true,
+  "reason": "one Escape caused 2 navigations (a listener outlived its screen)"
+ },
+ {
+  "case": "new-idempotency-key-per-attempt",
+  "ac": "AC12",
+  "file": "src/shared/api.ts",
+  "change": {
+   "from": "headers['Idempotency-Key'] = key;",
+   "to": "headers['Idempotency-Key'] = crypto.randomUUID();"
+  },
+  "scenario": "lost-response",
+  "failed_as_expected": true,
+  "reason": "the resend used a different Idempotency-Key"
+ }
+]

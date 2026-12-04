@@ -1,0 +1,5 @@
+node_modules/
+dist/
+dist-mutant/
+public/generated/
+results/

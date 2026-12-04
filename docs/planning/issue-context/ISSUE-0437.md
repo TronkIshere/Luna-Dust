@@ -148,12 +148,12 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN REVIEW
+- **Status:** DONE
 - **Started:** 2026-12-04
 - **Branch:** `research/437-p15-adr-01`
-- **PR:** —
+- **PR:** [#486](https://github.com/TronkIshere/Luna-Dust/pull/486)
 - **Last verified commit:** —
-- **Merged commit:** —
+- **Merged commit:** `f4de6b09`
 - **Work completed:** TeaVM 0.17.0 build of the real `server/rules` + `server/runtime` (I/O adapters only, 73 diff lines across 20 files, SHA-256 class-library shim). Node checks: same content hash, 6/6 #434 traces replay to the JVM state hashes, live seed-11 settlement, save persisted and restored in a new instance, player-mode seed cursor, real desktop save opened. Vite/TS/Phaser 4 web spike: rules in a module Worker, Ajv wire-v2 check, Sanctuary roster drawn, Godot `barber.tres` converted with pivot and timings. Deliberate failures: tampered response rejected; broken frame region stops the converter. Performance baseline with targets and a reusable CDP script. ADR-14 and D-65/D-66/D-67 recorded under delegation.
 - **Files changed:** `docs/research/experiments/E-18.md`; `docs/research/experiments/E-18/` (rules spike, web spike, results); `docs/planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md` (ADR-14); `docs/OPEN_QUESTIONS_AND_DECISIONS.md` (D-65–D-67); this document
 - **Tests run and results:** `node rules/check.mjs …` exit 0 (6/6 match, `full_extraction`, restore equal, cursor `1`); `node rules/desktop-save.mjs` → `view_result`; `npm run typecheck` 0 errors; `npm run build` OK; `node tools/check.mjs results` exit 0 (0 contract errors in the passing run, 14 in the tampered run, converter failure raised); `node tools/perf.mjs results` exit 0. Commands in E-18 §7.
@@ -163,7 +163,7 @@ Synchronised from the GitHub issue:
 - **Blockers:** —
 - **Decisions made during execution:** D-65 (code migration, Phaser 4.2.1 instead of the plan's Phaser 3, TypeScript 6.0.3 because of the typescript-eslint peer range, tokens in memory only), D-66 (TeaVM feasible; fallback = Owner scope decision, never a second rules implementation), D-67 (reuse order, no decorators)
 - **Downstream implications:** #442 BASE creates `web-game/` from `E-18/web` with the ADR-14 versions. #444 LOCAL moves `patch.py`/`TMessageDigest`/`BrowserRules` into a build step, adds IndexedDB + Web Lock + the six-trace replay check in CI, and keeps the rules at `--release 21`. #445 PLAY generalises `export-sprite.mjs` and ports lighting to Phaser 4. #449 ONLINE: same-origin `/api`, tokens in memory only. #453 WALLET confirms `@solana/kit-plugin-wallet` 0.23.0 and measures its bundle cost. #454 DEPLOY reruns `perf.mjs` against the targets in E-18 §5.
-- **Next exact action:** Review and merge the PR, close #437, then start #442 BASE-01.
+- **Next exact action:** None. #442 BASE-01 builds `web-game/` on ADR-14.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; E-18.md; ADR-14; ISSUE-0434.md §M
 
 ### Upstream change notices

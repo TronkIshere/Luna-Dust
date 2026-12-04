@@ -1,0 +1,89 @@
+[
+ {
+  "at": 1796402828663,
+  "route": "POST /auth/register",
+  "body": "da1b8fb28c9d",
+  "status": 201,
+  "replyAt": 1796402828737,
+  "deliveredAt": 1796402828737
+ },
+ {
+  "at": 1796402828742,
+  "route": "POST /auth/login",
+  "body": "da1b8fb28c9d",
+  "status": 200,
+  "replyAt": 1796402828794,
+  "deliveredAt": 1796402828794
+ },
+ {
+  "at": 1796402828802,
+  "route": "GET /sanctuary/guild",
+  "key": "e3b60b8f-489a-437b-82c7-ec43f871dbd7",
+  "packs": "core=1,canto1=1",
+  "token": "a6122edd",
+  "status": 200,
+  "replyAt": 1796402828812,
+  "deliveredAt": 1796402828813
+ },
+ {
+  "at": 1796402828803,
+  "route": "GET /auth/me",
+  "key": "1164b3ce-b773-4a45-9430-016ac1704000",
+  "packs": "core=1,canto1=1",
+  "token": "a6122edd",
+  "status": 200,
+  "replyAt": 1796402828813,
+  "deliveredAt": 1796402828813
+ },
+ {
+  "at": 1796402829543,
+  "route": "POST /auth/login",
+  "body": "da1b8fb28c9d",
+  "status": 200,
+  "replyAt": 1796402829593,
+  "deliveredAt": 1796402829593
+ },
+ {
+  "at": 1796402829601,
+  "route": "GET /sanctuary/guild",
+  "key": "08e18e90-1c9f-4128-84c0-96360e83d0f1",
+  "packs": "core=1,canto1=1",
+  "token": "b5aeb056",
+  "status": 200,
+  "replyAt": 1796402829608,
+  "deliveredAt": 1796402829608
+ },
+ {
+  "at": 1796402829602,
+  "route": "GET /auth/me",
+  "key": "22677361-d984-4ad6-b37f-02864aee8196",
+  "packs": "core=1,canto1=1",
+  "token": "b5aeb056",
+  "status": 200,
+  "replyAt": 1796402829608,
+  "deliveredAt": 1796402829608
+ },
+ {
+  "at": 1796402829677,
+  "route": "PUT /sanctuary/guild",
+  "key": "76f41bfc-e1dd-41e8-85f2-cb7040f3d84f",
+  "packs": "core=1,canto1=1",
+  "token": "b5aeb056",
+  "body": "4dc713fee870",
+  "fault": "drop",
+  "status": 200,
+  "replyAt": 1796402829687,
+  "dropped": true
+ },
+ {
+  "at": 1796402834934,
+  "route": "PUT /sanctuary/guild",
+  "key": "ff7e56d8-ec2a-4c56-b325-bb6405432337",
+  "packs": "core=1,canto1=1",
+  "token": "b5aeb056",
+  "body": "4dc713fee870",
+  "status": 200,
+  "replyAt": 1796402834949,
+  "deliveredAt": 1796402834949
+ }
+]

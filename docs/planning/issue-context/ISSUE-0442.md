@@ -150,23 +150,23 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/442-p15-base-01`)
+- **Status:** IN REVIEW
+- **Started:** 2026-12-04
+- **Branch:** `feature/442-p15-base-01`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/4 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #437 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #437 are open. Do not create a branch.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0437.md; the documents in §C
+- **Work completed:** New top-level `web-game/`: Vite 8.4.1 + TS 6.0.3 strict + Phaser 4.2.1 (ADR-14), with DOM screens for title, settings, sign-in and guild. One `ApiClient` (timeouts, cancellation, read retries, idempotent write resend with the same key and payload, single-flight refresh, session epoch, typed failures). Router with per-screen AbortSignal and lazy feature chunks. All 21 Godot settings keys; i18n from `game/i18n` plus `web.*`. Asset converter `tools/export-assets.mjs` with stable IDs, content-hashed files, pivots, frame times, normal maps and the packs header. The title backdrop ported to Phaser. ESLint import boundaries, Prettier, Vitest (18 tests). e2e against the real Java service through a fault-injecting front server (11 scenarios) and 3 planted-defect demonstrations. `validate_local.py --web-only`, REPOSITORY_LAYOUT + `TOP_LEVEL`, D-68.
+- **Files changed:** `web-game/**` (new); `docs/REPOSITORY_LAYOUT.md`; `scripts/ci/check_layout.py`; `scripts/ci/validate_local.py`; `docs/OPEN_QUESTIONS_AND_DECISIONS.md` (D-68); `docs/planning/phases/evidence/p15-base/`; `ISSUE-0437.md` §M (DONE); this document
+- **Tests run and results:** `python scripts/ci/validate_local.py --web-only` PASS (npm ci, typecheck, lint, format:check, 18 Vitest tests, build). `node tools/e2e.mjs` 11/11 PASS against Java on :18095. `node tools/demonstrate-failures.mjs`: 3/3 planted defects caught. `python scripts/ci/check_layout.py` 0 errors; `check_links.py` no broken links outside node_modules; `issue_context.py check --issue 442 --offline` clean.
+- **AC status:** 12/12 evidenced in [p15-base](../phases/evidence/p15-base/README.md); D-68 recorded under the P15 delegation (AC8, AC11).
+- **Final interfaces and contracts:** `ScreenContext`/`Screen` (`src/shared/screen.ts`), `ApiClient.request(Call<T>) → Result<T>` with failure kinds `rejected/unauthorized/update_required/unavailable/unknown_outcome/invalid_response/aborted`, `luna-web-assets-v1` (tools/assets.json) → `luna-web-manifest-v1` (public/generated/manifest.json, assets by id, `packs`), `dist/version.json {build}`. No Java, contract or content change.
+- **Known limitations / remaining work:** Local play (Continue, New Game) waits for LOCAL #444. Credits and the full settings panel wait for SYSTEMS #450. No audio; title dust approximated. Chrome on Windows only; the e2e needs a running Java stack (not part of validate_local). A reload signs out (tokens in memory only, D-68).
+- **Blockers:** —
+- **Decisions made during execution:** D-68 (typed failures at the transport, retry rules, unknown outcome → authoritative read, per-tab in-memory sessions, single-flight refresh, epoch on sign-out). The lost-reply fault holds replies instead of resetting sockets, because Chrome resends a PUT itself after a reset.
+- **Downstream implications:** #444 LOCAL adds a Worker-backed session behind the same screen contract and enables Continue/New Game. #445 PLAY extends `tools/assets.json` and `src/render/`. #449 ONLINE reuses `ApiClient` and the e2e front server for its endpoints. #450 SYSTEMS builds the full settings panel on `shared/settings.ts`. #454 DEPLOY serves `dist/` with `version.json` revalidated and compares against the README baseline.
+- **Next exact action:** Review and merge the PR, close #442, then continue P15 with #444 LOCAL.
+- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; web-game/README.md; web-game/CONVENTIONS.md; ADR-14; D-68
 
 ### Upstream change notices
 
@@ -176,4 +176,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-12-04 | web-game shell, transport, converter, title port and the guild sample on real Java; 11/11 e2e and 3/3 planted defects caught; D-68. |
