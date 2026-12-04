@@ -1,5 +1,3 @@
-declare const __LUNA_BUILD__: string;
-
 /** True when the host serves a different build than the one running (version.json is never cached). */
 export async function newBuildLive(signal: AbortSignal): Promise<boolean> {
   try {

@@ -15,7 +15,7 @@ This page defines where code, content and assets belong and how to name them. `p
 | `scripts/` | Automation: `ci/` validators and their tests, `planning/`, `canon/`, `env-check/` |
 | `docs/` | Design, planning and evidence documents |
 | `landing-page/` | Static landing site |
-| `web-game/` | Browser client (Vite, TypeScript, Phaser): `src/app/`, `src/features/`, `src/render/`, `src/shared/`, `tools/`. Separate from `landing-page/`; rules in [web-game/CONVENTIONS.md](../web-game/CONVENTIONS.md) |
+| `web-game/` | Browser client (Vite, TypeScript, Phaser): `src/app/`, `src/features/`, `src/local/`, `src/render/`, `src/shared/`, `tools/`, and `rules/` (TeaVM build of `server/rules` + `server/runtime` for local play). Separate from `landing-page/`; rules in [web-game/CONVENTIONS.md](../web-game/CONVENTIONS.md) |
 | `old_files/` | Retired art sources, drawing tools and reference images that nothing reads ([README](../old_files/README.md)). Do not add to it. |
 | `.github/`, `.claude/` | Repository automation and agent configuration |
 
@@ -29,7 +29,7 @@ Add a new top-level folder only together with a row in this table and in `TOP_LE
 - `assets/` is grouped by kind, then by subject: `art/{characters,enemies,environment,items,skills,ui,fx,vfx,boss_skills,portraits,placeholder}`, `audio/`, `fonts/`, `maps/`, `ui/` (themes). Art indexes (`ui/ui_art.json`, `characters/combat/registry.json`) store paths relative to `assets/art/`.
 
 **Browser client (`web-game/`)**
-- `src/app/` boot and routing, `src/features/<feature>/` one screen and its typed Java calls, `src/render/` Phaser, `src/shared/` transport, settings, input and text. The allowed imports between them are checked by ESLint ([CONVENTIONS.md §2](../web-game/CONVENTIONS.md#2-folders-and-allowed-imports)).
+- `src/app/` boot and routing, `src/features/<feature>/` one screen and its typed Java calls, `src/local/` the local rules Worker and save, `src/render/` Phaser, `src/shared/` transport, settings, input and text. `rules/` holds only the TeaVM entry point and JDK stand-ins; the rules themselves stay in `server/`. The allowed imports between them are checked by ESLint ([CONVENTIONS.md §2](../web-game/CONVENTIONS.md#2-folders-and-allowed-imports)).
 - TypeScript files are `kebab-case.ts`; tests sit beside the code as `<name>.test.ts`. Godot assets are referenced through stable IDs in `tools/assets.json`, never copied by hand.
 
 **Java backend (`server/`)**

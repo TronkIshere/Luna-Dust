@@ -19,6 +19,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import lunadust.content.ContentText;
 
 /**
  * Durable local receipts and the Sanctuary company. An expedition ID is settled at most once, including after a
@@ -344,7 +345,7 @@ final class LocalSettlement {
         var document = new Document();
         if (Files.notExists(file)) return document;
         try {
-            if (!(ContentJson.read(Files.readString(file)) instanceof Map<?, ?> stored)
+            if (!(ContentJson.read(ContentText.read(file)) instanceof Map<?, ?> stored)
                     || !"p3-local-settlement-v1".equals(stored.get("format"))
                     || !(stored.get("receipts") instanceof List<?> receipts)) {
                 throw new IllegalArgumentException("Invalid local settlement format");

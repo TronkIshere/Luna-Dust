@@ -12,6 +12,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import lunadust.content.ContentText;
 
 /** Builds a connected tree of authored room chunks for the first exploration loop. */
 public final class DungeonGenerator {
@@ -38,7 +39,7 @@ public final class DungeonGenerator {
     }
 
     public static DungeonGenerator load(Path path) throws IOException {
-        Object json = ContentJson.read(Files.readString(path));
+        Object json = ContentJson.read(ContentText.read(path));
         if (!(json instanceof Map<?, ?> data) || data.size() != Kind.values().length) {
             throw new IllegalArgumentException("Expected one template list per room kind");
         }

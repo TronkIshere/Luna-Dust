@@ -9,11 +9,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.util.ArrayList;
-import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.function.Supplier;
+import lunadust.content.ContentText;
 
 /** Headless client of the same expedition service that handles the game's loopback requests. */
 public final class ExpeditionSimulator {
@@ -64,7 +64,7 @@ public final class ExpeditionSimulator {
                     throw new IllegalStateException("Simulation failed for " + agent + " seed " + seed, failed);
                 }
             }
-            reports.add(total.report(RankedSessions.token(agent), runs, HexFormat.of().formatHex(digest.digest())));
+            reports.add(total.report(RankedSessions.token(agent), runs, ContentText.hex(digest.digest())));
         }
         System.out.println(ContentJson.write(Map.of("first_seed", first, "last_seed", last, "tier", TIER == null ? "easy" : TIER,
                 "party", ROLES, "classes", CLASSES == null ? "content/core/characters.json" : CLASSES,
@@ -155,7 +155,7 @@ public final class ExpeditionSimulator {
                 firstDeath.merge(died, 1, Integer::sum);
             }
             var report = new TreeMap<>(total.report(RankedSessions.token(agent), companies * expeditions,
-                    HexFormat.of().formatHex(digest.digest())));
+                    ContentText.hex(digest.digest())));
             report.put("deployed", deployed);
             report.put("breaks", breaks);
             report.put("first_death_expedition", firstDeath);

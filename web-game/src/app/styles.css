@@ -95,3 +95,20 @@ select:focus-visible {
     scroll-behavior: auto;
   }
 }
+.local {
+  max-width: 26rem;
+  margin: 1.5rem auto;
+  display: grid;
+  gap: 1rem;
+}
+.local .form {
+  margin: 0;
+}
+.local .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.contents {
+  display: contents;
+}

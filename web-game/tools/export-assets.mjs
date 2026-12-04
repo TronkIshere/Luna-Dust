@@ -2,7 +2,8 @@
 // frame durations, and manifest.json keyed by stable id. Any broken mapping stops the export with the source path.
 // Rules: CONVENTIONS.md §4 (anchors and pixel scaling).
 import { createHash } from 'node:crypto';
-import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { packFiles } from './pack.mjs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -97,7 +98,12 @@ function hashed(bytes) {
   return createHash('sha256').update(bytes).digest('hex').slice(0, 12);
 }
 
-export function exportAssets({ repo = resolve(here, '../..'), out = resolve(here, '../public/generated'), list } = {}) {
+export function exportAssets({
+  repo = resolve(here, '../..'),
+  out = resolve(here, '../public/generated'),
+  list,
+  rules = resolve(here, '../rules/target/js/rules.js'),
+} = {}) {
   const gameDir = join(repo, 'game');
   const manifestFile = join(here, 'assets.json');
   const spec = list ?? JSON.parse(readFileSync(manifestFile, 'utf8'));
@@ -182,6 +188,16 @@ export function exportAssets({ repo = resolve(here, '../..'), out = resolve(here
       return `${pack.pack}=${pack.version}`;
     })
     .join(',');
+  // The local runtime (#444): the TeaVM rules bundle and the package it loads into /pkg, both content-hashed so a
+  // cached copy can never pair with a different build.
+  if (rules !== null) {
+    if (!existsSync(rules)) fail(rules, 'the rules bundle is missing; run npm run rules');
+    const pack = Object.fromEntries(packFiles(repo).map((path) => [path, readFileSync(join(repo, path), 'utf8')]));
+    manifest.local = {
+      rules: write('local.rules', 'js', readFileSync(rules)),
+      pack: write('local.pack', 'json', Buffer.from(JSON.stringify(pack))),
+    };
+  }
   writeFileSync(join(out, 'manifest.json'), JSON.stringify(manifest, null, 1) + '\n');
   return manifest;
 }

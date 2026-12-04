@@ -8,13 +8,14 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
+import lunadust.content.ContentText;
 
 /** Validates closed request and response shapes for a bundled wire schema. */
 public final class WireContract {
     private final Map<?, ?> definitions;
 
     public WireContract(Path schema) throws IOException {
-        Object document = ContentJson.read(Files.readString(schema));
+        Object document = ContentJson.read(ContentText.read(schema));
         definitions = (Map<?, ?>) ((Map<?, ?>) document).get("$defs");
     }
 

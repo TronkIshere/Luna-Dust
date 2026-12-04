@@ -1,6 +1,6 @@
 # Browser client conventions
 
-Rules for `web-game/`. The architecture behind them is [ADR-14](../docs/planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-14--p15-browser-architecture). Error handling and the session strategy are decision D-68 in [OPEN_QUESTIONS_AND_DECISIONS.md](../docs/OPEN_QUESTIONS_AND_DECISIONS.md).
+Rules for `web-game/`. The architecture behind them is [ADR-14](../docs/planning/ARCHITECTURE_DECISIONS_TO_RESOLVE.md#adr-14--p15-browser-architecture). Error handling and the session strategy are decision D-68, and the local save rules D-69, in [OPEN_QUESTIONS_AND_DECISIONS.md](../docs/OPEN_QUESTIONS_AND_DECISIONS.md).
 
 ## 1. Code
 
@@ -14,16 +14,18 @@ Rules for `web-game/`. The architecture behind them is [ADR-14](../docs/planning
 
 ## 2. Folders and allowed imports
 
-| Folder                    | Holds                                                                                            | May import         |
-| ------------------------- | ------------------------------------------------------------------------------------------------ | ------------------ |
-| `src/app/`                | Boot, the router and route table, global styles and the update banner                            | everything         |
-| `src/features/<feature>/` | One player feature: `*-screen.ts` (DOM and lifecycle) and `api.ts` (its typed Java calls)        | `shared`, `render` |
-| `src/render/`             | Phaser scenes and the asset manifest loader                                                      | `shared`           |
-| `src/shared/`             | The transport, the screen contract, settings, input, i18n, the update check, the DOM helper      | `shared` only      |
-| `tools/`                  | Node build tools: the asset converter, e2e and failure demonstrations                            | Node and `tools`   |
-| `public/`                 | Static files served as they are. `public/generated/` is the converter's output (ignored by git). | —                  |
+| Folder                    | Holds                                                                                              | May import         |
+| ------------------------- | -------------------------------------------------------------------------------------------------- | ------------------ |
+| `src/app/`                | Boot, the router and route table, global styles and the update banner                              | everything         |
+| `src/features/<feature>/` | One player feature: `*-screen.ts` (DOM and lifecycle) and `api.ts` (its typed Java calls)          | `shared`, `render` |
+| `src/render/`             | Phaser scenes and the asset manifest loader                                                        | `shared`           |
+| `src/shared/`             | The transport, the screen contract, settings, input, i18n, the update check, the DOM helper        | `shared` only      |
+| `src/local/`              | The local rules runtime: the Worker, the session, the IndexedDB save (§6)                          | `shared` only      |
+| `tools/`                  | Node build tools: the asset converter, e2e and failure demonstrations                              | Node and `tools`   |
+| `rules/`                  | Maven project that compiles `server/rules` and `server/runtime` with TeaVM, plus its JDK stand-ins | —                  |
+| `public/`                 | Static files served as they are. `public/generated/` is the converter's output (ignored by git).   | —                  |
 
-ESLint enforces the arrows (`eslint.config.js`). `shared` and `render` never import `app` or a feature, and a feature never imports `app` or another feature. A feature reaches another screen only through `go(route)`. Add a folder only when it has a real consumer.
+ESLint enforces the arrows (`eslint.config.js`). `shared`, `local` and `render` never import `app` or a feature, and a feature never imports `app` or another feature. A feature reaches another screen only through `go(route)`. Add a folder only when it has a real consumer.
 
 ## 3. Screens and lifecycle
 
@@ -62,3 +64,27 @@ Java rotates refresh tokens and revokes the whole session when one refresh token
 - Each tab is its own session, and tabs never share a token. No cross-tab coordination is needed because no tab can use another tab's refresh token.
 - Concurrent 401 replies wait for one refresh at a time. A reply to an older access token does not start a second refresh.
 - Signing out clears both tokens, aborts every request in flight and starts a new session epoch. A reply from the old session is dropped even if it arrives after the next sign-in, and the old account's state never reaches the new account's screen.
+
+## 6. Local play
+
+Continue and New Game run the game in the browser, with no server, as the desktop client does with its bundled Java process (#444, D-69).
+
+- **Runtime.** `npm run rules` compiles `server/rules` and `server/runtime`, unchanged, to `rules/target/js/rules.js` with TeaVM (ADR-14). `rules/` adds only the entry point `BrowserRules` and stand-ins for the JDK classes TeaVM lacks: `MessageDigest` (SHA-256) and `FileChannel`. Java code that must also run in the browser uses `ContentText.read` and `ContentText.hex` instead of `Files.readString` and `HexFormat`. The exporter publishes the bundle and the content package as `generated/local.rules.<hash>.js` and `generated/local.pack.<hash>.json`.
+- **Session.** `src/local/rules.worker.ts` runs the bundle in a Worker and answers the same wire v2 envelopes the Godot `LocalSession` posts, in player mode (seeds from the cursor files in the save). Local play never calls `/api` and never uses the `ApiClient`. A Web Lock (`luna-local-save`) gives one tab the save; a second tab is told it is busy.
+- **Save.** IndexedDB `luna-local`, store `slots`, keys `current` and `previous`. A record is `{format: "luna-local-save", save: 1, packs, build, savedAt, files, run}`. `files` is the desktop save directory (`settlements-v1.json` in Java's `p3-local-settlement-v1` format, plus the seed cursors). `run` is the run in progress: the files before `start_run`, every envelope since, and the last reply. Each change writes `current` and moves the old one to `previous`, both in one transaction. A failed write aborts its transaction, so the stored pair is never half written.
+- **Resume.** On open, a run in progress is replayed from its base files in the Worker. It is restored only if the replay ends on the same last reply and the same files. Otherwise the last settled save opens with a notice. An unrestored run never settled, so nothing is granted twice.
+- **Compatibility.** The table lists what this build does with each kind of stored or imported save.
+
+  | Save                                                              | Result                                                                                                |
+  | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+  | Browser save version 1, any build or packs                        | Opens. Java reads the files with the current pack; the settlement format does not depend on the pack. |
+  | Run in progress whose replay matches                              | The run is restored at the same room and revision                                                     |
+  | Run in progress whose replay differs (for example a changed pack) | The last settled save opens, with a notice                                                            |
+  | Desktop `settlements-v1.json` (import)                            | Opens                                                                                                 |
+  | Desktop save from before #70, receipts only (import)              | Opens with the founding company: Java's own migration                                                 |
+  | Save version above 1 (a newer build, or a rollback)               | Not opened and kept unchanged. Export it, or start a new save, which keeps it as previous.            |
+  | Not a save, or files Java refuses                                 | Kept unchanged: export, restore previous or start a new save. A refused import changes nothing.       |
+
+- **Storage failures.** No IndexedDB, a full disk or a failed write never stops play. A status line says progress is not being saved and points to Export. Saving resumes on the next change once storage works again, and a database cleared by the browser is created again. Export and import are always on the local screen: the file is the same record, and import also accepts a desktop `settlements-v1.json`.
+- **Isolation.** Local saves hold no credentials and no online state. Tokens stay in memory (§5), and the Java service has no endpoint that takes a local save, so local progress can never become online Dust, gold or items.
+- **Offline.** `public/sw.js` pins every file of one build (`dist/offline.json`) in the cache `luna-static-<build>`, with the build id written in at build time. Files come from that cache first. `/api`, `version.json` and `sw.js` always go to the network, so no authenticated reply is ever cached. A new build's worker waits until the old build's tabs close, or until the player chooses Reload on the update banner, and then deletes the old cache. A tab never mixes two builds.

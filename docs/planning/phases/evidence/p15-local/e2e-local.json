@@ -1,0 +1,283 @@
+{
+ "chrome": "158.0.8127.88",
+ "origin_api_requests": [
+  {
+   "at": 1796405410956,
+   "route": "POST /auth/register",
+   "bytes": 80
+  },
+  {
+   "at": 1796405411074,
+   "route": "POST /auth/login",
+   "bytes": 80
+  },
+  {
+   "at": 1796405411284,
+   "route": "GET /economy/v1/balances",
+   "bytes": 0
+  }
+ ],
+ "scenarios": {
+  "journey": {
+   "pass": true,
+   "route": "canto1:quest_ruins",
+   "first_open_ms": 1162,
+   "before_reload": {
+    "room": "room-6",
+    "revision": "4"
+   },
+   "after_reload": {
+    "room": "room-6",
+    "revision": "4"
+   },
+   "resumed_notice": "Your expedition in progress was restored.",
+   "settled_after_reload": 1
+  },
+  "offline": {
+   "pass": true,
+   "cache_name": "luna-static-2026-12-04T17:28:17.936Z",
+   "pinned_files": 31,
+   "api_cached": false,
+   "settled_offline": 1
+  },
+  "export-import": {
+   "pass": true,
+   "export_bytes": 2634,
+   "outcomes": {
+    "desktop-current": {
+     "notice": "Save imported. The save it replaced can be brought back with Restore previous save.",
+     "settled": 1,
+     "settled_before": 1
+    },
+    "desktop-receipts-only": {
+     "notice": "Save imported. The save it replaced can be brought back with Restore previous save.",
+     "settled": 1,
+     "settled_before": 1
+    },
+    "newer-version": {
+     "notice": "That save is from a newer version of the game. Update before opening it.",
+     "settled": 1,
+     "settled_before": 1
+    },
+    "not-a-save": {
+     "notice": "That file is not a Luna Dust save.",
+     "settled": 1,
+     "settled_before": 1
+    },
+    "rules-reject": {
+     "notice": "The rules could not read that save, so nothing was changed.",
+     "settled": 1,
+     "settled_before": 1
+    }
+   }
+  },
+  "interrupted-writes": {
+   "pass": true,
+   "trials": 20,
+   "readable_after_kill": 20,
+   "unreadable": 0,
+   "detail": [
+    {
+     "delay_ms": 0,
+     "before": "1",
+     "reopened": "run",
+     "revision_after": "1",
+     "record_ok": true
+    },
+    {
+     "delay_ms": 7,
+     "before": "1",
+     "reopened": "run",
+     "revision_after": "2",
+     "record_ok": true
+    },
+    {
+     "delay_ms": 14,
+     "before": "2",
+     "reopened": "run",
+     "revision_after": "3",
+     "record_ok": true
+    },
+    {
+     "delay_ms": 21,
+     "before": "3",
+     "reopened": "run",
+     "revision_after": "4",
+     "record_ok": true
+    },
+    {
+     "delay_ms": 28,
+     "before": "4",
+     "reopened": "run",
+     "revision_after": "5",
+     "record_ok": true
+    },
+    {
+     "delay_ms": 35,
+     "before": "5",
+     "reopened": "run",
+     "revision_after": "6",
+     "record_ok": true
+    },
+    {
+     "delay_ms": 2,
+     "before": "6",
+     "reopened": "run",
+     "revision_after": "6",
+     "record_ok": true
+    },
+    {
+     "delay_ms": 9,
+     "before": "6",
+     "reopened": "run",
+     "revision_after": "7",
+     "record_ok": true
+    },
+    {
+     "delay_ms": 16,
+     "before": "7",
+     "reopened": "run",
+     "revision_after": "8",
+     "record_ok": true
+    },
+    {
+     "delay_ms": 23,
+     "before": "8",
+     "reopened": "run",
+     "revision_after": "9",
+     "record_ok": true
+    },
+    {
+     "delay_ms": 30,
+     "before": "9",
+     "reopened": "run",
+     "revision_after": "10",
+     "record_ok": true
+    },
+    {
+     "delay_ms": 37,
+     "before": "10",
+     "reopened": "run",
+     "revision_after": "11",
+     "record_ok": true
+    },
+    {
+     "delay_ms": 4,
+     "before": "11",
+     "reopened": "run",
+     "revision_after": "12",
+     "record_ok": true
+    },
+    {
+     "delay_ms": 11,
+     "before": "12",
+     "reopened": "run",
+     "revision_after": "13",
+     "record_ok": true
+    },
+    {
+     "delay_ms": 18,
+     "before": "13",
+     "reopened": "run",
+     "revision_after": "14",
+     "record_ok": true
+    },
+    {
+     "delay_ms": 25,
+     "before": "14",
+     "reopened": "run",
+     "revision_after": "15",
+     "record_ok": true
+    },
+    {
+     "delay_ms": 32,
+     "before": "15",
+     "reopened": "run",
+     "revision_after": "16",
+     "record_ok": true
+    },
+    {
+     "delay_ms": 39,
+     "before": "16",
+     "reopened": "run",
+     "revision_after": "17",
+     "record_ok": true
+    },
+    {
+     "delay_ms": 6,
+     "before": "17",
+     "reopened": "run",
+     "revision_after": "18",
+     "record_ok": true
+    },
+    {
+     "delay_ms": 13,
+     "before": "18",
+     "reopened": "run",
+     "revision_after": "19",
+     "record_ok": true
+    }
+   ]
+  },
+  "storage-full": {
+   "pass": true,
+   "simulated": "IDBObjectStore.put throws QuotaExceededError",
+   "shown": "Browser storage is full, so the last change was not saved. Free some space or export a save.",
+   "stored_unchanged_during_failure": true,
+   "export_worked": true,
+   "recovered_notice": "Saving works again."
+  },
+  "storage-unavailable": {
+   "pass": true,
+   "shown": "This browser is not keeping local saves. Your progress lasts until the tab closes; export a save to keep it.",
+   "played": true,
+   "export_receipts": 1
+  },
+  "storage-cleared": {
+   "pass": true,
+   "settled_before_reload": 2,
+   "settled_after_reload": 2
+  },
+  "newer-save": {
+   "pass": true,
+   "failure": "newer_save",
+   "backup_save_version": 2,
+   "untouched_until_choice": true,
+   "kept_as_previous": 2
+  },
+  "unreadable": {
+   "pass": true,
+   "failure": "unreadable",
+   "restored": {
+    "run": {
+     "room": "room-0",
+     "revision": "1"
+    }
+   },
+   "unreadable_kept_as_previous": true
+  },
+  "second-tab": {
+   "pass": true,
+   "second_tab": "busy",
+   "after_first_left": "opened"
+  },
+  "isolation": {
+   "pass": true,
+   "import_notice": "Save imported. The save it replaced can be brought back with Restore previous save.",
+   "forged_local_dust": 110,
+   "api_requests_during_local_play": 0,
+   "online_balances": {
+    "status": 200,
+    "body": {
+     "luna_dust": 0,
+     "gold": 0
+    }
+   },
+   "browser_storage_keys": {
+    "local": [],
+    "session": []
+   },
+   "token_in_local_save": false
+  }
+ }
+}

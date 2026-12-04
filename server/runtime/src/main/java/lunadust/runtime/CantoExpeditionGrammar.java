@@ -20,6 +20,7 @@ import lunadust.rules.DungeonGenerator.Direction;
 import lunadust.rules.DungeonGenerator.Kind;
 import lunadust.rules.DungeonGenerator.Layout;
 import lunadust.rules.DungeonGenerator.Room;
+import lunadust.content.ContentText;
 
 /** Versioned local review layouts. Geometry and patrol selection have independent seed streams. */
 record CantoExpeditionGrammar(int version, Map<String, Profile> regions) {
@@ -27,7 +28,7 @@ record CantoExpeditionGrammar(int version, Map<String, Profile> regions) {
     private static final String BOSS = "@boss";
 
     static CantoExpeditionGrammar load(Path path) throws IOException {
-        if (!(ContentJson.read(Files.readString(path)) instanceof Map<?, ?> document)
+        if (!(ContentJson.read(ContentText.read(path)) instanceof Map<?, ?> document)
                 || !(document.get("regions") instanceof Map<?, ?> raw)) {
             throw new IllegalArgumentException("Invalid Canto I expedition grammar");
         }

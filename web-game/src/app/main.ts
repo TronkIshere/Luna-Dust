@@ -19,9 +19,20 @@ const banner = element('banner');
 function showUpdate(): void {
   banner.replaceChildren(
     h('p', {}, t('web.update_available'), ' ', t('ui.error.update_required')),
-    h('button', { click: () => location.reload() }, t('web.reload')),
+    h('button', { click: () => void reloadToNewBuild() }, t('web.reload')),
   );
   banner.hidden = false;
+}
+
+/** Lets a waiting service worker of the new build take over, then reloads into that build. */
+async function reloadToNewBuild(): Promise<void> {
+  const waiting = (await navigator.serviceWorker.getRegistration())?.waiting;
+  if (waiting) {
+    navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true });
+    waiting.postMessage('activate');
+    return;
+  }
+  location.reload();
 }
 
 async function boot(): Promise<void> {
@@ -42,6 +53,12 @@ async function boot(): Promise<void> {
     if (document.visibilityState === 'visible') void check();
   });
   void check();
+  // Pins this build for offline local play (public/sw.js). Development serves files that change, so it stays off.
+  if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js').catch((error: unknown) => {
+      console.warn('offline cache unavailable', error);
+    });
+  }
   await router.go('title');
 }
 

@@ -7,6 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
 import java.util.Set;
+import lunadust.content.ContentText;
 
 record WorldModifier(String id, int revision, int decay) {
     private static final String FORMAT = "world-modifier-v1";
@@ -17,7 +18,7 @@ record WorldModifier(String id, int revision, int decay) {
     }
 
     static WorldModifier load(Path path) throws IOException {
-        return parse(ContentJson.read(Files.readString(path)));
+        return parse(ContentJson.read(ContentText.read(path)));
     }
 
     static WorldModifier parse(Object source) {

@@ -1,16 +1,15 @@
-// Title (Godot boot.tscn menu over title_backdrop.tscn). Local play (Continue, New Game) arrives with LOCAL.
+// Title (Godot boot.tscn menu over title_backdrop.tscn). Continue and New Game open the local game, as on desktop.
 import { h } from '../../shared/dom';
 import { t } from '../../shared/i18n';
 import type { Screen } from '../../shared/screen';
 
 const screen: Screen = async ({ root, signal, go }) => {
   const stage = h('div', { class: 'stage', 'aria-hidden': 'true' });
-  const local = { disabled: true, title: t('web.local_unavailable') };
   const menu = h(
     'nav',
     { class: 'menu panel', 'aria-label': 'Luna Dust' },
-    h('button', local, t('ui.title.continue')),
-    h('button', local, t('ui.title.new_game')),
+    h('button', { click: () => go('local') }, t('ui.title.continue')),
+    h('button', { click: () => go('local') }, t('ui.title.new_game')),
     h('button', { click: () => go('guild') }, t('ui.title.online')),
     h('button', { click: () => go('settings') }, t('ui.title.settings')),
   );

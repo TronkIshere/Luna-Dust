@@ -271,7 +271,8 @@ def art_step():
 
 
 def web_step():
-    """Browser client (#442): locked install, typecheck, lint, format, unit tests, asset export and build."""
+    """Browser client (#442, #444): locked install, typecheck, lint, format, unit tests, TeaVM rules build, asset
+    export, build, and the golden replays through the compiled rules."""
     npm = shutil.which('npm')
     if not npm:
         print('npm is not installed: the browser client cannot be built.')
@@ -302,7 +303,7 @@ STEPS = [
     ('EN/VI string tables and hard-coded text scan', lambda: sh([sys.executable, os.path.join('scripts', 'ci', 'validate_strings.py')])),
     ('content pack manifests and IDs', lambda: sh([sys.executable, os.path.join('scripts', 'ci', 'validate_packs.py')])),
     ('narrative references, EN/VI strings and beats', lambda: sh([sys.executable, os.path.join('scripts', 'ci', 'validate_narrative.py')])),
-    ('Browser client: npm ci, typecheck, lint, format, tests, build', web_step),
+    ('Browser client: npm ci, typecheck, lint, format, tests, rules, build, golden replays', web_step),
     ('Java rules build and golden replay', java_step),
     ('Backend service build, tests and staging health', backend_step),
     ('Godot foundation tests and exports', godot_step),
