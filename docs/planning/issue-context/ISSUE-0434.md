@@ -136,22 +136,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `research/434-p15-audit-01`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/3 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
+- **Status:** DONE
+- **Started:** 2026-12-04
+- **Branch:** `research/434-p15-audit-01`
+- **PR:** see the issue (squash merge of that PR into master)
+- **Last verified commit:** `c43fa439`
+- **Merged commit:** squash merge of that PR into master
+- **Work completed:** Read the Godot project (project.godot, export presets, 14 scenes, 129 scripts, 9 shaders, i18n, audio buses, assets) and the Java entry points it calls. Wrote the single P15 parity inventory: baseline freeze, 34 player routes with sources, Java/contract dependencies, assets, web destination and owner, outcomes and persisted effects incl. recovery paths, module dispositions, settings/input/scaling/mobile/accessibility, engine-dependent behavior, wallet features against P14 and D-64. Built the reference package from the baseline and recorded captures and seeded replays.
+- **Files changed:** `docs/planning/phases/P15_SOURCE_INVENTORY.md` (new); `docs/planning/phases/evidence/p15-baseline/**` (captures, campaign traces, expedition traces and replays, README); this §M.
+- **Tests run and results:** `validate_local.py --godot-only` PASS (scratch APPDATA, PYTHONIOENCODING=utf-8); `package_local.py` PASS; `capture_screens.gd` PASS; `validate_canto_campaign.py --render` PASS; `validate_expedition.py --render`: 6/6 cases PASS and replay, final distinct-route check FAIL (finding). `check_links.py` and `issue_context.py check --issue 434 --offline` pass.
+- **AC status:** 5/5 verified: AC1 [§3, §6](../phases/P15_SOURCE_INVENTORY.md#3-route-inventory); AC2 [§5](../phases/P15_SOURCE_INVENTORY.md#5-module-dispositions); AC3 [§7, §8](../phases/P15_SOURCE_INVENTORY.md#7-engine-dependent-behavior-that-affects-the-port) + [captures](../phases/evidence/p15-baseline/README.md); AC4 [§1, §4](../phases/P15_SOURCE_INVENTORY.md#4-visible-outcome-persisted-effects-and-parity-evidence); AC5 [§9](../phases/P15_SOURCE_INVENTORY.md#9-wallet-features-against-the-p14-baseline) against the recorded D-64 decision.
+- **Final interfaces and contracts:** Parity baseline `c43fa439`: wire schema SHA-256 `3943462c…dbc4cc`, packs core v1 / canto1 v1, runtime content hash `55f1bd4a…c5e0`. Route IDs R01–R34 are the keys downstream issues report against.
+- **Known limitations / remaining work:** Online town captures (R20–R25) are older P6 references; P15-ONLINE-01 retakes them. Master is still changing `game/`; GATE must diff from `c43fa439`.
 - **Blockers:** none
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Run CLAUDE_SESSION_STARTUP.md for #434, confirm Ready, then create `research/434-p15-audit-01`.
+- **Decisions made during execution:** None. Wallet classification follows D-64 as recorded.
+- **Downstream implications:** #437 decides the local-rules reuse path (§5, §10: plain JDK, `com.sun.net.httpserver` only in RuntimeServer), lighting/normal maps and audio budget (§7). #444 must handle the online guild-naming step inside New Game and the memory-only local progress. #453 owns the Java endpoints listed in §9 for sale, on-chain orders and character records.
+- **Next exact action:** None; #437 can start.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; no prerequisite contexts; the documents in §C
 
 ### Upstream change notices
@@ -162,4 +162,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-12-04 | Inventory and parity baseline written; reference package, captures and replays recorded at c43fa439. |
