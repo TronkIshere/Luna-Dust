@@ -39,12 +39,13 @@ func run(controller: Node, fixture_path: String) -> void:
 	_risk_light = int(test["risk_light"]) if test.get("risk_light") != null else -1
 	_hunting = test.get("mode") == "bounty"
 	_sync_dir = str(test.get("sync", ""))
-	var tabs := _town.get_parent() as TabContainer
-	tabs.current_tab = _town.get_index()  # the town must be on screen to walk
-	if not await _wait(func() -> bool: return _town.opened and not _town.snapshot.is_empty(), "enter the town"):
+	var screen := _controller.get_node("UI/SanctuaryScreen") as SanctuaryScreen
+	if not await _wait(func() -> bool: return _town.opened and _town.visible and not screen.visible, "enter the town"):
 		return
 	_trace("entered")
 	var mode: String = test.get("mode", "")
+	if not mode.is_empty():
+		_town._services.show()
 	if mode in ["quest-board", "quest-solo"]:
 		await _quest_flow(mode)
 		return
@@ -60,7 +61,7 @@ func run(controller: Node, fixture_path: String) -> void:
 	if _hunting:
 		await _bounty_flow()
 		return
-	var first: Vector2 = _town.avatars()[_partner].get_meta("target")
+	var first := _partner_at()
 	_trace("sees_partner")
 	await _capture(_role + "-1-sees-partner")
 	var walk := "walk_right" if _role == "host" else "walk_left"
@@ -68,14 +69,17 @@ func run(controller: Node, fixture_path: String) -> void:
 	await get_tree().create_timer(WALK_SECONDS).timeout
 	Input.action_release(walk)
 	_trace("walked")
-	if not await _wait(func() -> bool: return _partner_at() != Vector2.INF and _partner_at().distance_to(first) >= 40.0, "see the partner move"):
+	if not await _wait(func() -> bool: return _partner_at() != Vector2.INF \
+		and ((_partner_at() - first) * _town._map_scale).length() >= 40.0, "see the partner move"):
 		return
 	_trace("saw_partner_move")
 	await _capture(_role + "-2-saw-partner-move")
-	tabs.current_tab = 1
+	_controller._toggle_town_notebook()
+	screen.tabs.current_tab = 1
 	if not _embark_ids(FOUNDERS, false):  # each member chooses a company before the party embarks
 		return
-	tabs.current_tab = _town.get_index()
+	_controller._show_town()
+	_town._services.show()
 	if _role == "host":
 		if not await _wait(func() -> bool: return _press("ui.shared.invite"), "invite the partner"):
 			return
@@ -319,7 +323,8 @@ func _quest_flow(mode: String) -> void:
 	if not await _wait(func() -> bool: return _press("ui.quest_board.prepare"), "prepare from the paper"):
 		return
 	var screen := _controller.get_node("UI/SanctuaryScreen") as SanctuaryScreen
-	if not await _wait(func() -> bool: return _town.quest_preparation.get("paper_id") == paper and screen.tabs.current_tab == 1,
+	if not await _wait(func() -> bool: return _town.quest_preparation.get("paper_id") == paper \
+			and screen.visible and screen.tabs.current_tab == 1,
 			"open the existing preparation tab with the paper"):
 		return
 	if screen.selected_route() != _canto_route or not screen._route.disabled:
@@ -358,13 +363,13 @@ func _coop_flow() -> void:
 		return
 	if not await _wait(func() -> bool: return _party().get("members", []).size() == 2, "see both party members"):
 		return
-	var tabs := _town.get_parent() as TabContainer
+	var screen := _controller.get_node("UI/SanctuaryScreen") as SanctuaryScreen
 	if _canto_route.is_empty():
-		tabs.current_tab = 1
+		_controller._toggle_town_notebook()
+		screen.tabs.current_tab = 1
 	else:
-		if not _press("ui.coop.choose") or not await _wait(func() -> bool: return tabs.current_tab == 1, "open the real route selector"):
+		if not _press("ui.coop.choose") or not await _wait(func() -> bool: return screen.visible and screen.tabs.current_tab == 1, "open the real route selector"):
 			return
-		var screen := _controller.get_node("UI/SanctuaryScreen") as SanctuaryScreen
 		if not screen.select_route(_canto_route):
 			_pair_fail("Scheduled V4 route is unavailable from the roster UI")
 			return

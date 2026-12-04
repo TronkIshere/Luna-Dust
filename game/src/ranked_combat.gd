@@ -499,6 +499,8 @@ func _present_exploration(next: Dictionary) -> bool:
 		return false
 	_audio.observe_exploration(next)
 	_sanctuary.hide()
+	if is_instance_valid(_shared):
+		_shared.hide()
 	$UI/Setup.hide()
 	$UI/Header.hide()
 	$UI/Result.hide()
@@ -554,6 +556,8 @@ func _prepare_arena(next: Dictionary) -> bool:
 		_coop_timer.position = Vector2(12, 37)
 	if expedition_mode:
 		_sanctuary.hide()
+		if is_instance_valid(_shared):
+			_shared.hide()
 	_arena.show()
 	_camera.enabled = true
 	_camera.make_current()
@@ -620,6 +624,11 @@ func _style_menu_button(combat: bool) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if event.is_action_pressed("expedition_details") and is_instance_valid(_shared) and _shared.visible \
+			and not is_instance_valid(_pause) and not _shared._overlay_visible():
+		get_viewport().set_input_as_handled()
+		_toggle_town_notebook()
+		return
 	if _explore != null and not is_instance_valid(_pause) and _explore.handle_walk_input(event):
 		get_viewport().set_input_as_handled()
 
@@ -627,6 +636,9 @@ func _input(event: InputEvent) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel") and not is_instance_valid(_pause):
 		get_viewport().set_input_as_handled()
+		if is_instance_valid(_shared) and _shared.visible and _sanctuary.visible:
+			_show_town()
+			return
 		if _explore == null or not _explore.close_item_inspect():
 			open_pause()
 
@@ -644,6 +656,8 @@ func open_pause() -> PauseMenu:
 	if is_instance_valid(_pause):
 		return _pause
 	_pause = PauseMenu.new(pause_state())
+	if is_instance_valid(_shared):
+		_shared.paused = true
 	_pause.quit_confirmed.connect(_quit_from_pause)
 	_pause.tree_exited.connect(_on_pause_closed)
 	$UI.add_child(_pause)
@@ -655,6 +669,8 @@ func open_pause() -> PauseMenu:
 
 func _on_pause_closed() -> void:
 	_pause = null
+	if is_instance_valid(_shared):
+		_shared.paused = false
 	if is_inside_tree() and not is_queued_for_deletion():
 		_hud.set_process_shortcut_input(true)
 		_sync_walk_input()
@@ -830,17 +846,10 @@ func _sign_in(url: String, wire: WireContract) -> bool:
 			return false
 	_session = ExpeditionRemote.new(remote, wire)
 	add_child(_session)
-	_shared = SharedSanctuary.new()
-	_shared.remote = remote
 	var pair_mode: Variant = JSON.parse_string(FileAccess.get_file_as_string(_pair_fixture)) if not _pair_fixture.is_empty() else {}
+	_mount_town(remote)
 	_shared.cooperative = _pair_fixture.is_empty() or pair_mode is Dictionary and pair_mode.get("mode") in ["coop", "quest-board", "quest-solo"]
-	var tabs := _sanctuary.tabs
-	tabs.add_child(_shared)
-	tabs.set_tab_title(tabs.get_tab_count() - 1, "ui.shared.tab")
 	_shared.party_embarked.connect(_resume_coop if _shared.cooperative else _sanctuary.embark.pressed.emit)
-	_shared.coop_choose_roster.connect(_open_coop_roster.bind(tabs))
-	_shared.quest_preparation_requested.connect(_open_board_prep)
-	_shared.guild_hall_closed.connect(_refresh_after_forge)
 	_cancel_board_prep = Button.new()
 	_cancel_board_prep.text = "ui.quest_board.cancel_preparation"
 	_cancel_board_prep.hide()
@@ -866,6 +875,41 @@ func _sign_in(url: String, wire: WireContract) -> bool:
 	return true
 
 
+func _mount_town(remote: RemoteSession) -> void:
+	_shared = SharedSanctuary.new()
+	_shared.remote = remote
+	_shared.hide()
+	$UI.add_child(_shared)
+	$UI.move_child(_shared, _sanctuary.get_index())
+	_shared.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_shared.notebook_requested.connect(_toggle_town_notebook)
+	_shared.coop_choose_roster.connect(_open_coop_roster.bind(_sanctuary.tabs))
+	_shared.quest_preparation_requested.connect(_open_board_prep)
+	_shared.guild_hall_closed.connect(_refresh_after_forge)
+	_sanctuary.visibility_changed.connect(func() -> void: _shared.notebook_open = _sanctuary.visible)
+	var close_book := Button.new()
+	close_book.text = "ui.town.close_book"
+	close_book.position = Vector2(443, 4)
+	close_book.pressed.connect(_toggle_town_notebook)
+	$UI.add_child(close_book)
+	_sanctuary.visibility_changed.connect(func() -> void: close_book.visible = _shared.visible and _sanctuary.visible)
+	close_book.hide()
+
+
+func _show_town() -> void:
+	_shared.show()
+	_sanctuary.hide()
+
+
+func _toggle_town_notebook() -> void:
+	if not _shared.visible or _shared._overlay_visible() or is_instance_valid(_pause):
+		return
+	if _sanctuary.visible:
+		_show_town()
+	else:
+		_sanctuary.show()
+
+
 func _open_coop_roster(tabs: TabContainer) -> void:
 	var result := await _shared.remote.call_api(HTTPClient.METHOD_GET, "/coop/v1/current")
 	var data: Dictionary = result.get("response", {})
@@ -874,6 +918,7 @@ func _open_coop_roster(tabs: TabContainer) -> void:
 		_coop_routes_party = data["party_id"]
 		_coop_routes = data.get("routes", [])
 		_present_sanctuary({"view": _hub_view, "revision": _hub_revision})
+	_sanctuary.show()
 	tabs.current_tab = 1
 
 
@@ -884,6 +929,7 @@ func _open_board_prep(selection: Dictionary) -> void:
 	_shared.quest_preparation = selection
 	_shared._close_guild_hall()
 	_present_sanctuary({"view": _hub_view, "revision": _hub_revision})
+	_sanctuary.show()
 	_sanctuary.tabs.current_tab = 1
 	if not _sanctuary.select_route(selection["route"]):
 		_clear_board_preparation()
@@ -1239,6 +1285,7 @@ func _hub_request(kind: String) -> Dictionary:
 
 func _open_sanctuary() -> bool:
 	$UI/Setup.hide()
+	var already_in_town := is_instance_valid(_shared) and _shared.visible
 	var request := _hub_request("query_request")
 	request["query"] = {"type": "get_sanctuary"}
 	var result: Dictionary = await _session.exchange(request)
@@ -1249,7 +1296,11 @@ func _open_sanctuary() -> bool:
 	if not _present_sanctuary(response):
 		return false
 	if _shared != null:
-		_shared.open()  # co-op is optional: the hub works whether or not the town answers
+		await _shared.open()
+		if not _shared.opened or not campaign_contract.is_empty():
+			_sanctuary.show()
+		elif not already_in_town:
+			_show_town()
 	return true
 
 
@@ -1260,7 +1311,7 @@ func _refresh_provisions() -> void:
 
 
 func _refresh_after_forge() -> void:
-	if _sanctuary.visible and not _busy and _shared.opened:
+	if _shared.visible and not _busy and _shared.opened:
 		await _open_sanctuary()
 
 
@@ -1371,7 +1422,8 @@ func _present_sanctuary(response: Dictionary) -> bool:
 	_sanctuary.set_embark_pending(false)
 	$UI/Header.hide()
 	$UI/Result.hide()
-	_sanctuary.show()
+	if not is_instance_valid(_shared):
+		_sanctuary.show()
 	# First-run onboarding (#74) for a new company, until the player finishes or skips it once.
 	# It lives inside the Sanctuary screen, so it hides with it and never covers exploration or combat.
 	if view["settlements"].is_empty() and not _sanctuary.has_node("Onboarding") and OnboardingPanel.should_show():
@@ -1463,7 +1515,8 @@ func _ready_coop(party_info: Dictionary, action: Dictionary) -> void:
 		return
 	_shared.coop_scenario = action.get("scenario_id", "expedition")
 	_shared.coop_tier = action.get("tier", "easy")
-	_sanctuary.tabs.current_tab = _shared.get_index()
+	_show_town()
+	_shared._services.show()
 	if _shared.quest_preparation.is_empty():
 		_shared.notice.text = "ui.coop.ready"
 	else:

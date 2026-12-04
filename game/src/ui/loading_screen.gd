@@ -49,7 +49,6 @@ func _ready() -> void:
 	else:
 		size = Vector2(640, 360)
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	DetailLayer.enter(get_tree())
 	var back := ColorRect.new()
 	back.color = Color("#121212")
 	back.size = Vector2(640, 360)
@@ -79,10 +78,6 @@ func _ready() -> void:
 	if not path.is_empty() and ResourceLoader.load_threaded_request(path) != OK:
 		push_error("Could not start loading " + path)
 		_finish(null)
-
-
-func _exit_tree() -> void:
-	DetailLayer.exit(get_tree())
 
 
 ## Progress reported by work the screen cannot observe itself (a pack download, #114).

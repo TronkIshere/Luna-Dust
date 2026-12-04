@@ -1,24 +1,13 @@
 class_name DetailLayer
 extends RefCounted
-## The native-resolution presentation layer for 2x-density art (D-43). Gameplay renders the 640x360 world grid
-## into one buffer scaled by whole numbers (content scale mode "viewport", checked by exploration_room_test). While
-## title, loading, or a populated combat arena is shown, the window switches to "canvas items": the same
-## 640x360 layout, drawn at the screen's resolution, so an art pixel scaled by 0.5 lands on one screen pixel at 720p.
-## At an odd factor such as 1080p (x3, 1.5 screen px per art pixel) detail art is filtered linearly, the nearest
-## stand-in for D-49's sharp-bilinear.
-
-static var _users := 0
-
-
-static func enter(tree: SceneTree) -> void:
-	_users += 1
-	tree.root.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
-
-
-static func exit(tree: SceneTree) -> void:
-	_users = maxi(_users - 1, 0)
-	if _users == 0:
-		tree.root.content_scale_mode = Window.CONTENT_SCALE_MODE_VIEWPORT
+## Fit an embedded scene to the window density and keep its controls in logical units.
+static func fit_viewport(frame: SubViewportContainer, view: SubViewport, logical_size: Vector2) -> void:
+	var density := frame.get_tree().root.get_final_transform().get_scale().x
+	var pixels := (logical_size * density).round().max(Vector2(2, 2))
+	frame.scale = logical_size / pixels
+	frame.size = pixels
+	view.size_2d_override = Vector2i(logical_size)
+	view.size_2d_override_stretch = true
 
 
 ## Art density is the number of source pixels per world pixel (Art Bible v2, §2).

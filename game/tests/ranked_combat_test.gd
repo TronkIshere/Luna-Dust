@@ -39,8 +39,8 @@ func _run() -> void:
 	check(root.content_scale_mode == Window.CONTENT_SCALE_MODE_CANVAS_ITEMS,
 		"Visible combat draws the original atlas at the window's resolution")
 	arena.hide()
-	check(root.content_scale_mode == Window.CONTENT_SCALE_MODE_VIEWPORT,
-		"Hiding combat restores the exploration pixel buffer")
+	check(root.content_scale_mode == Window.CONTENT_SCALE_MODE_CANVAS_ITEMS,
+		"Exploration also draws UI at the window's resolution")
 	arena.show()
 	check(root.content_scale_mode == Window.CONTENT_SCALE_MODE_CANVAS_ITEMS,
 		"Returning to the arena restores native rendering")
@@ -271,8 +271,8 @@ func _run() -> void:
 	await _check_readout_motion(arena, readout)
 	arena.queue_free()
 	await process_frame
-	check(root.content_scale_mode == Window.CONTENT_SCALE_MODE_VIEWPORT,
-		"Leaving a visible arena releases native rendering")
+	check(root.content_scale_mode == Window.CONTENT_SCALE_MODE_CANVAS_ITEMS,
+		"Leaving combat keeps native rendering enabled")
 	print("Godot ranked combat: ", "PASS" if _failures == 0 else "FAIL")
 	CantoAudio.for_tree(self).request_quit(0 if _failures == 0 else 1)
 

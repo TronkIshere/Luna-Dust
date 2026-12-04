@@ -9,7 +9,7 @@ const DEFAULT_PATH := "user://settings.cfg"
 ## key: [section, config key, default, allowed values (Array) or [min, max] range for floats, or null for bools]
 const DEFS := {
 	"window_mode": ["display", "window_mode", "windowed", ["windowed", "fullscreen"]],
-	"scale": ["display", "scale", 2, [1, 2, 3, 4]],
+	"scale": ["display", "scale", 3, [1, 2, 3, 4]],
 	"brightness": ["display", "brightness", 1.0, [0.5, 1.5]],
 	"master": ["audio", "master", 1.0, [0.0, 1.0]],
 	"music": ["audio", "music", 0.8, [0.0, 1.0]],
@@ -156,7 +156,10 @@ static func _apply(key: String) -> void:
 			var window := tree.root
 			window.mode = Window.MODE_FULLSCREEN if value("window_mode") == "fullscreen" else Window.MODE_WINDOWED
 			if window.mode == Window.MODE_WINDOWED:
-				window.size = Vector2i(640, 360) * int(value("scale"))
+				var available := Vector2(DisplayServer.screen_get_usable_rect(window.current_screen).size) - Vector2(24, 64)
+				var layout := Vector2(window.content_scale_size)
+				var fit := minf(available.x / layout.x, available.y / layout.y)
+				window.size = Vector2i(layout * minf(float(value("scale")), maxf(fit, 1.0)))
 		"master", "music", "sfx", "ambience":
 			var index := AudioServer.get_bus_index(BUSES[key])
 			if index >= 0:

@@ -19,6 +19,11 @@ class TraceSession extends RemoteSession:
 		]}}
 
 
+class TownController extends "res://src/ranked_combat.gd":
+	func _start() -> void:
+		pass
+
+
 func _initialize() -> void:
 	_run.call_deferred()
 
@@ -43,7 +48,7 @@ func _run() -> void:
 	check(town.present(_snapshot([me, {"account": "9", "x": 50, "y": 60, "seq": "4"}])) == OK, "a snapshot is presented")
 	var other: AnimatedSprite2D = town.avatars().get("9")
 	check(town.avatars().size() == 1 and other != null and other.sprite_frames != null, "the other player has an avatar")
-	check(other.get_meta("target") == Vector2(50, 60), "the avatar targets the server position")
+	check(other.get_meta("target") == Vector2(50, 60) * town._map_scale, "the avatar targets the server position on the authored map")
 	check(other.sprite_frames == CharacterArt.frames("rogue", false), "the guest sees the authored Rogue model")
 	town._animate(other, Vector2(2, -2))
 	check(other.animation == &"walk_NE" and other.is_playing(), "party avatars animate diagonal movement")
@@ -51,7 +56,26 @@ func _run() -> void:
 	check(other.animation == &"walk_NE" and other.frame == 0 and not other.is_playing(), "idle retains the last facing")
 	town.present(_snapshot([me, {"account": "9", "x": 80, "y": 60, "seq": "6"}]))
 	town.present(_snapshot([me, {"account": "9", "x": 0, "y": 0, "seq": "5"}]))
-	check(other.get_meta("target") == Vector2(80, 60), "an older seq never moves the avatar back")
+	check(other.get_meta("target") == Vector2(80, 60) * town._map_scale, "an older seq never moves the avatar back")
+	check(town._map.data["id"] == "canto1:z4_poor_quarter", "Town uses the Sanctuary street in Canto I")
+	town._show_region_map()
+	check(town._region_map.location == town._map.data["id"] and town._region_map._links.size() == 8
+		and town._overlay_visible(), "The region map highlights Sanctuary and follows the authored exits")
+	town._region_map._dismiss()
+	check(not town._overlay_visible(), "Closing the map returns control to the street")
+
+	var square := town._map.anchor_position("square")
+	town._position = square
+	var sent_at := town.own_position().round()
+	town._position += Vector2(10, 0)
+	var predicted := town._position
+	town._acknowledge_move(sent_at, sent_at)
+	check(town._position == predicted and town._correction_offset == Vector2.ZERO,
+		"An accepted delayed move preserves the progress made since the request")
+	town._acknowledge_move(sent_at, sent_at - Vector2(1, 0))
+	check(town._position.is_equal_approx(predicted - Vector2(town._map_scale.x, 0))
+		and (town._position + town._correction_offset).is_equal_approx(predicted),
+		"A clamped move corrects only the rejected distance and keeps the displayed character continuous")
 	check(_buttons(town, "ui.shared.invite") == 1, "an invite button per other player")
 
 	town.present(_snapshot([me, {"account": "9", "x": 80, "y": 60, "seq": "6"}],
@@ -103,12 +127,38 @@ func _run() -> void:
 	market._trace_dialog.hide()
 	remote.queue_free()
 	market.queue_free()
+	await _check_town_notebook()
 	print("shared_sanctuary_test: ", "PASS" if failures == 0 else "FAIL")
 	quit(0 if failures == 0 else 1)
 
 
 func _buttons(node: Node, label: String) -> int:
 	return node.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.text == label).size()
+
+
+func _check_town_notebook() -> void:
+	var controller := (load("res://scenes/expedition.tscn") as PackedScene).instantiate()
+	controller.set_script(TownController)
+	root.add_child(controller)
+	controller._mount_town(null)
+	var street: SharedSanctuary = controller._shared
+	var book: SanctuaryScreen = controller._sanctuary
+	var tabs_before := book.tabs.get_tab_count()
+	controller._show_town()
+	check(street.get_parent() == book.get_parent() and street.visible and not book.visible
+		and tabs_before == 4, "Sanctuary is a separate scene surface and the company book has no Town tab")
+	for expected: bool in [true, false]:
+		var tab := InputEventKey.new()
+		tab.physical_keycode = KEY_TAB
+		tab.pressed = true
+		Input.parse_input_event(tab)
+		await process_frame
+		check(book.visible == expected and street.notebook_open == expected and street.visible,
+			"Tab opens the company book over the street" if expected else "Tab closes the book and returns to the street")
+		tab.pressed = false
+		Input.parse_input_event(tab)
+	controller.queue_free()
+	await process_frame
 
 
 func check(condition: bool, label: String) -> void:
