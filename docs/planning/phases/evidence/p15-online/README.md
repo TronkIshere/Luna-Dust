@@ -41,3 +41,26 @@
 - `coop-lost-reply`: the proxy lets Java commit an `explore` and then cuts the reply. The transport resends the same key and bytes, and Java answers from its stored response. The revision moves by one.
 
 The AC4/AC5 rules are in `web-game/CONVENTIONS.md` §5, "Online state: lost replies, concurrent commands and resync": when to keep a key, stale actions, fresh snapshots, what clears at a resync, and which receipt identifies an applied command.
+
+## PR 3: trade, recovery, bounties, co-op assistance
+- **Panels** (`src/features/online/services.ts`): trade (`sanctuary_trade.gd`), fallen recovery (`sanctuary_recovery.gd`), and the bounty board and hunt (`sanctuary_bounties.gd`). Each is opened from the street's service buttons, and trade also from a player row.
+- **Co-op run:**
+  - Ask for help, Withdraw, and Agree to early exit (`/bounties/v1/expeditions/{id}/assistance`).
+  - The extraction warning: an early extraction that leaves a partner in danger needs "Extract anyway", which resends with `bounty_confirmation`.
+- **Scenario `trade-stale-rejoin-abandon`** (PASS):
+  1. A invites B, and B finds the trade under Pending trades and accepts.
+  2. A offers gear (revision 1). B reloads, signs in again and finds the same open trade at revision 1 (**rejoin**).
+  3. B saves its own gear (revision 2). A's confirm for revision 1 is refused with `trade_stale_revision`, and A reads revision 2 instead of resending (**stale**).
+  4. Both confirm: the trade is committed once, with 3 confirm calls in total including the refused one. Each side shows what it received.
+  5. A second trade: A confirms, then leaves the Sanctuary. B's confirmation ends it as `invalidated`, "Both players must stay in Sanctuary" (**abandonment**).
+  6. Recovery shows "No gear to recover." The hunt area is joined and left.
+
+## AC2 parity rows (timeout, abandonment, rejoin)
+| Flow | Timeout | Abandonment | Rejoin |
+| --- | --- | --- | --- |
+| Co-op run | `coop-fight-rejoin-timeout`: Java resolves the window at its deadline, 0 commands from the page | Retreat by one partner (`coop-rejoin-retreat`). The bounty for leaving a partner in danger is Java's `CoopApiTest.hostedAbandonmentRequiresAnIssuedWarningAndHonorsAgreedExtraction`; the browser shows the warning and sends the confirmation | `coop-rejoin-retreat` and `coop-fight-rejoin-timeout`: the same run, revision and actions, with no command replayed |
+| Trade | The offer ends when presence lapses (15 s, `Sanctuary.TIMEOUT_SECONDS`), checked at completion | `trade-stale-rejoin-abandon`: `invalidated`, `presence_lost` | `trade-stale-rejoin-abandon`: the same trade at the same revision |
+| Fallen recovery | Java: `FallenRecoveryApiTest.exactSixtyMinuteBoundaryAndRollbackDoNotSkipOrDuplicateCustody`; the panel shows `ui.recovery.expired` for `recovery_expired` | Java: `FallenRecoveryApiTest.soloWipeKeepsItsMapAndReconcilesConcurrentRecoveryAndExpiry` | The panel re-reads the contract list on opening (no local state) |
+| Bounty hunt | The panel counts down `remaining_ms` and polls the hunt every 600 ms, and Java resolves the turn | Java: `CoopApiTest.bountyNeedsScopedAssistanceAndPaysAValidTwoAccountHuntOnlyOnce` | Opening the board returns to an active `hunt_id` |
+
+Recovery contracts need an online party wipe, and bounty contracts need an abandoned partner. Producing those states takes more than a browser run, so those rows rely on the Java service tests listed above. The browser panels only render and forward those states.

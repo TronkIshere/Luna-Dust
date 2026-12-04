@@ -2,8 +2,8 @@
  "coop-rejoin-retreat": {
   "pass": true,
   "accounts": [
-   "134",
-   "135"
+   "159",
+   "160"
   ],
   "before": {
    "a": {
@@ -54,15 +54,15 @@
   },
   "coop_commands": [
    {
-    "path": "/api/coop/vN/expeditions/18/explore",
+    "path": "/api/coop/vN/expeditions/22/explore",
     "body": "{\"revision\":0,\"action\":{\"type\":\"desperate_retreat\"}}"
    },
    {
-    "path": "/api/coop/vN/expeditions/18/explore",
+    "path": "/api/coop/vN/expeditions/22/explore",
     "body": "{\"revision\":1,\"action\":{\"type\":\"desperate_retreat\"}}"
    }
   ],
-  "ms": 6483
+  "ms": 6728
  },
  "coop-fight-rejoin-timeout": {
   "pass": true,
@@ -98,7 +98,7 @@
    },
    "turn": {
     "owner": "you",
-    "text": "Your decision (27s)"
+    "text": "Your decision (26s)"
    }
   },
   "rejoined": {
@@ -120,9 +120,9 @@
    "to": 9,
    "commands_sent_meanwhile": 0
   },
-  "decided": 13,
+  "decided": 10,
   "after_fight": "ended",
-  "ms": 78648
+  "ms": 67106
  },
  "two-tabs-one-account": {
   "pass": true,
@@ -184,7 +184,7 @@
    "{\"revision\":0,\"action\":{\"type\":\"move\",\"exit_id\":\"east\"}}",
    "{\"revision\":0,\"action\":{\"type\":\"move\",\"exit_id\":\"east\"}}"
   ],
-  "ms": 8331
+  "ms": 8755
  },
  "coop-lost-reply": {
   "pass": true,
@@ -213,14 +213,66 @@
   },
   "sent": [
    {
-    "key": "910b4c5f-945e-481e-a1ef-31bc6b4b9d0f",
+    "key": "d624d49a-9d19-46fc-809a-788df90908a8",
     "body": "{\"revision\":0,\"action\":{\"type\":\"move\",\"exit_id\":\"east\"}}"
    },
    {
-    "key": "910b4c5f-945e-481e-a1ef-31bc6b4b9d0f",
+    "key": "d624d49a-9d19-46fc-809a-788df90908a8",
     "body": "{\"revision\":0,\"action\":{\"type\":\"move\",\"exit_id\":\"east\"}}"
    }
   ],
-  "ms": 5353
+  "ms": 5792
+ },
+ "trade-stale-rejoin-abandon": {
+  "pass": true,
+  "rejoined": {
+   "status": "open",
+   "revision": 1,
+   "notice": "Review both offers · Revision 1",
+   "mine": "Your offer · Empty · Awaiting confirmation",
+   "peer": "Their offer · Barber Surgeon 3.Armor · Awaiting confirmation",
+   "receipt": ""
+  },
+  "stale": {
+   "status": "open",
+   "revision": 2,
+   "notice": "Trade unavailable (trade_stale_revision)",
+   "mine": "Your offer · Barber Surgeon 3.Armor · Awaiting confirmation",
+   "peer": "Their offer · Barber Surgeon 3.Armor · Awaiting confirmation",
+   "receipt": ""
+  },
+  "committed": {
+   "a": {
+    "status": "committed",
+    "revision": 2,
+    "notice": "Trade completed · Revision 2",
+    "mine": "Your offer · Barber Surgeon 3.Armor",
+    "peer": "Their offer · Barber Surgeon 3.Armor",
+    "receipt": "Received · Barber Surgeon 3.Armor\nCurrent balance 0 LD · Pack 0/16"
+   },
+   "b": {
+    "status": "committed",
+    "revision": 2,
+    "notice": "Trade completed · Revision 2",
+    "mine": "Your offer · Barber Surgeon 3.Armor",
+    "peer": "Their offer · Barber Surgeon 3.Armor",
+    "receipt": "Received · Barber Surgeon 3.Armor\nCurrent balance 0 LD · Pack 0/16"
+   }
+  },
+  "confirm_calls": 3,
+  "abandoned": {
+   "status": "invalidated",
+   "revision": 1,
+   "notice": "Trade ended · Revision 1\nBoth players must stay in Sanctuary.",
+   "mine": "Your offer · Empty",
+   "peer": "Their offer · Barber Surgeon 3.Weapon",
+   "receipt": ""
+  },
+  "recovery": {
+   "contracts": 0,
+   "notice": "No gear to recover."
+  },
+  "bounty_area": "joined and left",
+  "ms": 6359
  }
 }

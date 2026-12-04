@@ -56,6 +56,11 @@ export interface CoopRun {
   readonly decision_id?: number;
   readonly turn_owner?: string;
   readonly remaining_ms?: number;
+  /** The partner may ask for help, withdraw, or agree to an early exit (bounty assistance). */
+  readonly assistance_available?: boolean;
+  readonly extraction_offer?: string;
+  /** An early extraction that would leave a partner in danger: resend with this confirmation to go ahead. */
+  readonly bounty_warning?: { readonly confirmation: string };
 }
 
 const record = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
@@ -192,6 +197,20 @@ export const coop = {
       parse: run,
     }),
 };
+
+/** POST /bounties/v1/expeditions/{id}/assistance (ranked_combat.gd _signal_bounty_assistance). */
+export function assistance(api: ApiClient, run: CoopRun, kind: string, signal: AbortSignal): Promise<Result<unknown>> {
+  const body: Record<string, unknown> = { kind };
+  if (kind === 'agree') body['confirmation'] = run.extraction_offer;
+  return api.request({
+    method: 'POST',
+    path: `/bounties/v1/expeditions/${run.expedition_id}/assistance`,
+    body,
+    idempotent: true,
+    signal,
+    parse: (b) => b ?? {},
+  });
+}
 
 /** The online company (the hub view of the account's solo session), for choosing the two co-op characters. */
 export function company(api: ApiClient, signal: AbortSignal): Promise<Result<Record<string, unknown>>> {

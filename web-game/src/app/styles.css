@@ -300,3 +300,23 @@ select:focus-visible {
 .online .coop-ready label {
   display: block;
 }
+.online .services {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+.online .service {
+  margin-top: 1rem;
+}
+.online .service .rows {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
+}
+.online .coop-assist {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
