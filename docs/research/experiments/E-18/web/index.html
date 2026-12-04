@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Luna Dust browser spike</title>
+    <style>
+      body { margin: 0; background: #0e0c14; color: #d8d0bc; font: 14px/1.4 system-ui, sans-serif; display: flex; gap: 16px; }
+      #game canvas { image-rendering: pixelated; }
+      #side { padding: 12px; min-width: 260px; }
+      #side li { list-style: none; }
+    </style>
+  </head>
+  <body>
+    <div id="game"></div>
+    <section id="side" aria-live="polite">
+      <h1>Sanctuary (Java rules in a Worker)</h1>
+      <p id="status">Starting the rules…</p>
+      <ul id="roster"></ul>
+    </section>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

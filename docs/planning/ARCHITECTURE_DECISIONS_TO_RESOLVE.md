@@ -20,6 +20,7 @@
 | ADR-11 | Authentication approach | **P5 platform-track start** | R-4, E-11, E-13 |
 | ADR-12 | World Director modifier hook shape | P2 | E-15 |
 | ADR-13 | P14 asset program: canonical Core custody, escrow, funded orders, character records | P14 start | [P14 program design](phases/P14_PROGRAM_DESIGN.md) |
+| ADR-14 | P15 browser architecture: code migration to Phaser/TypeScript, Java rules in the browser through TeaVM | P15 start | [E-18](../research/experiments/E-18.md), [P15 source inventory](phases/P15_SOURCE_INVENTORY.md) |
 
 ---
 
@@ -437,3 +438,49 @@ Options: own accounts (strong password hashing) vs. an external identity provide
 **Decision.** One Anchor program `luna_assets` (`server/chain-programs/`) with registry, custody, market, orders and character modules, CPI to Metaplex Core and Token-2022. Canonical asset is the PDA `["asset", sha256("luna:item:" + instance_id)]`; custody is one program PDA; listings and funded orders are program escrow closed by exactly one of buy/cancel/expire or settle/cancel/expire. Java stays authoritative for play and applies only finalized, matching receipts. Character playable rights are account-bound; records are frozen while alive and become transferable memorials only after death. Full rules, ledger, pending states, migration and rollback: [P14 program design](phases/P14_PROGRAM_DESIGN.md).
 
 **Alternatives.** Keep the co-signed server listing (rejected: seller must be online). Keypair assets with a registry mapping (rejected: duplicates stay possible on retries). Separate programs per module (deferred: no authority isolation need yet).
+
+## ADR-14 — P15 browser architecture
+
+**Decided under delegation** 2026-12-04 (P15 run, owner instruction to execute P15 issue by issue; [#437](https://github.com/TronkIshere/Luna-Dust/issues/437)). Recorded as D-65 (architecture), D-66 (offline rules) and D-67 (reuse order and libraries). The owner may reopen any row.
+
+**Context.** P15 ports the Godot 4.7.2 client ([inventory](phases/P15_SOURCE_INVENTORY.md): 34 routes, 25 controllers, 9 shaders, Light2D with normal maps, 183 MB of assets) to the browser. Java stays authoritative. Local play currently launches `runtime/bin/java -jar rules.jar` beside the game, which a browser cannot do. Evidence: [E-18](../research/experiments/E-18.md).
+
+**Engine export versus code migration.**
+
+| | Godot Web export (engine export) | Phaser/TypeScript (code migration) |
+|---|---|---|
+| What ships | The Godot engine as WebAssembly, plus the 133 MB `.pck`, drawn into one canvas | A Vite build of hand-ported presentation code; Java rules and wire/content data reused |
+| Local play | `LocalRuntime` needs `OS.create_process`, which the web platform lacks. It would still need the TeaVM Worker below, reached through `JavaScriptBridge`. | The TeaVM Worker sits behind the same session interface |
+| UI and accessibility | Godot Controls inside the canvas; screen readers see no DOM | DOM/CSS menus, dialogue and forms; native focus, text scaling and screen readers |
+| Wallet Standard | Only through a `JavaScriptBridge` shim | `@solana/kit` directly |
+| Load | Engine WASM plus a full `.pck` before the first frame, unless the project is split by hand | 790 KB before the first controllable scene in the spike; per-zone loading |
+| Rendering parity | Highest: same shaders and lights | Shaders and Light2D are ported to Phaser 4 lighting and filters; PLAY (#445) carries the parity work |
+| Hosting | Threads need COOP/COEP headers, or the slower single-thread export | Plain static hosting |
+
+Decision: **code migration** to Phaser/TypeScript, porting GDScript by behaviour and never by bulk transpilation (P15 plan §2). No Godot Web export is built. The packaged Godot desktop build stays the parity reference until the P16 gate. The export was not measured because no web template is installed; the comparison above comes from the source.
+
+**Shared authority.** Java decides every outcome. Online play uses the Spring service. Local and offline play run the same `server/rules` and `server/runtime` source, compiled by TeaVM 0.17.0 and run in one dedicated module Worker. This is not a second rules implementation: E-18 replays all six #434 traces to the JVM state hashes. The browser code only renders views and sends commands. The TypeScript client validates every response with Ajv against `contracts/wire/schema.json`, and it never computes outcomes or previews.
+
+**Versions** (pinned exactly in `web-game/package-lock.json`; Node ≥ 22.12, tested on 26.13.1; JDK 25 builds the rules with `--release 21`):
+
+| Package | Version | Reason |
+|---|---|---|
+| `vite` | 8.4.1 | Build, dev server, hashed assets, Worker bundling |
+| `typescript` | 6.0.3 | 7.0.2 is newer, but `typescript-eslint` 8.74.0 supports only `<6.1`. Revisit when it supports 7. |
+| `phaser` | 4.2.1 | The plan proposed Phaser 3, but 3.90.0 is the last 3.x release and Phaser 4 adds the lighting with normal maps that Light2D parity needs. E-18 proved atlases, animations and pivots on 4.2.1. |
+| `ajv` | 8.20.0 | JSON Schema 2020-12 checks of every wire response (the schema uses the 2020-12 dialect) |
+| `idb` | 8.0.4 | IndexedDB promises for the save and seed cursors (LOCAL) |
+| `@solana/kit`, `@solana/kit-plugin-wallet`, `@wallet-standard/app` | 8.6.0, 0.23.0, 1.1.1 | Wallet Standard over P14's API. WALLET (#453) confirms that the plugin's interface fits before relying on it. |
+| `eslint`, `typescript-eslint`, `prettier` | 10.16.0, 8.74.0, 3.10.2 | Lint and format |
+| `vitest`, `@playwright/test` | 5.1.2, 1.65.2 | Unit tests and browser runs |
+| TeaVM (`teavm-maven-plugin`, `-classlib`, `-jso`) | 0.17.0 | Java to an ES module; SHA-256 shim and I/O adapters as in E-18 §3 |
+
+**API security and topology.** The browser talks only to its own origin. `/api` is reverse-proxied to the Spring service, so there is no CORS. Access and refresh tokens are held in memory only, as in `remote_session.gd`, and never in `localStorage` or IndexedDB. A page reload therefore asks the player to sign in again, which is the same as restarting the desktop client. Persistent sign-in would need an `HttpOnly` refresh cookie in Java and is not part of P15. The CSP allows `'self'` scripts and workers only, and in `connect-src` only `'self'` and the approved Solana RPC. The client keeps the existing headers: `Idempotency-Key`, `X-Content-Packs`, one request in flight and the `{seq, command}` resync. No secret or treasury key reaches the browser; wallet signing stays in the user's wallet (P14 rules).
+
+**Deployment.** `vite build` produces static files on an HTTPS static host or CDN: Render Static Site, or the service's own static handler. Hashed assets are served `immutable`. `index.html` and the pack pointer are revalidated on each load. A service worker pins the current packs and `rules.js` for offline play and checks the content hash handshake before using a cached pack. DEPLOY (#454) owns the host and the headers.
+
+**Browser support.** Desktop: current and previous major versions of Chrome, Edge and Firefox, plus Safari 17 or later. Required features: WebGL 2, module Workers, IndexedDB, Web Locks, ES2022. A browser that lacks one gets a clear unsupported notice, not a broken game. Mobile and touch stay outside the baseline, as in the inventory §6. E-18 ran Chrome 158 only; GATE (#455) runs the list.
+
+**Rollback.** Each deploy is kept, and rollback repoints the host to the previous build. Packs are content-addressed, so an old build still finds its packs. The save keeps `settlements-v1.json` byte-for-byte, so desktop and browser saves stay interchangeable in both directions. If the TeaVM path fails a parity check later, LOCAL stops and asks for a scope decision instead of dropping local play (D-66). The Godot desktop package stays buildable from `game/` until the P16 gate signs off the browser client.
+
+**Consequences.** `server/rules` and `server/runtime` must keep compiling at `--release 21` and keep their I/O inside the adapted calls (E-18 §3). LOCAL makes the TeaVM build and the six-trace replay a CI check, so a rules change that breaks the browser build fails in review. Phaser 4 instead of 3 changes the P15 plan's library line; the issues that name Phaser follow this record.

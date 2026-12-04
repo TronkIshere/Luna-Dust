@@ -1,0 +1,39 @@
+{
+ "date": "2026-12-04",
+ "device": {
+  "cpu": "AMD Ryzen 5 5600H with Radeon Graphics",
+  "threads": 12,
+  "memory_gb": 23,
+  "os": "win32"
+ },
+ "chrome": "158.0.8127.88",
+ "viewport": {
+  "width": 1280,
+  "height": 720
+ },
+ "runs": {
+  "none": {
+   "first_controllable_ms": 1533,
+   "downloaded_bytes": 789684,
+   "requests": 53
+  },
+  "fast4g": {
+   "first_controllable_ms": 3944,
+   "downloaded_bytes": 789661,
+   "requests": 53
+  }
+ },
+ "renderer": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001638) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "heavy_scene": {
+  "sprites": 301,
+  "frames": 300,
+  "p50_ms": 16.7,
+  "p95_ms": 16.8,
+  "max_ms": 18.4
+ },
+ "scene_restarts": {
+  "count": 20,
+  "heap_before_mb": 7,
+  "heap_after_mb": 7.5
+ }
+}
