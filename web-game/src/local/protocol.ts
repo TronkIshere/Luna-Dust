@@ -8,7 +8,7 @@ export interface RunJournal {
 }
 
 export type WorkerCall =
-  | { op: 'open'; rules: string; pack: string; files: SaveFiles; run: RunJournal | null }
+  | { op: 'open'; rules: string; pack: string; seed: number; files: SaveFiles; run: RunJournal | null }
   | { op: 'send'; envelope: string };
 
 export type WorkerRequest = WorkerCall & { id: number };

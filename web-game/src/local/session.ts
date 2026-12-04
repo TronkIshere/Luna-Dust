@@ -9,6 +9,8 @@ export interface LocalManifest {
   readonly rules: string;
   readonly pack: string;
   readonly packs: string;
+  /** Test seed (`?seed=` in the page URL), as LUNADUST_TEST_SEED on desktop; absent in play: seeds come from the save. */
+  readonly seed?: number;
 }
 
 export type OpenFailure =
@@ -135,6 +137,7 @@ export class LocalGame {
         op: 'open',
         rules: manifest.rules,
         pack: manifest.pack,
+        seed: manifest.seed ?? -1,
         files: record?.files ?? {},
         run: record?.run ?? null,
       });
@@ -298,6 +301,7 @@ export async function importSave(text: string, manifest: LocalManifest, store: S
       op: 'open',
       rules: manifest.rules,
       pack: manifest.pack,
+      seed: -1,
       files: record.files,
       run: null,
     });

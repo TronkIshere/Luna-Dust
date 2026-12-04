@@ -11,8 +11,8 @@ interface Rules {
   reply(envelope: string): string;
 }
 
-/** Player mode: seeds come from the cursor files in the save, as in the desktop runtime. */
-const PLAYER = -1;
+/** -1 is player mode: seeds come from the cursor files in the save, as in the desktop runtime. */
+let seed = -1;
 
 let rules: Rules | undefined;
 let files = '{}';
@@ -29,7 +29,7 @@ async function load(rulesUrl: string, packUrl: string): Promise<Rules> {
 
 function begin(module: Rules, snapshot: SaveFiles): string {
   module.loadSave(JSON.stringify(snapshot));
-  const hash = module.start(PLAYER);
+  const hash = module.start(seed);
   files = module.saveFiles();
   return hash;
 }
@@ -86,6 +86,7 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
     let value: Opened | Sent;
     if (request.op === 'open') {
       rules ??= await load(request.rules, request.pack);
+      seed = request.seed;
       value = open(rules, request.files, request.run);
     } else if (!rules) {
       throw new Error('rules_not_started');

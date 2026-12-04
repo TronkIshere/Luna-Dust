@@ -33,5 +33,6 @@ export default tseslint.config(
   boundary('shared', '/(app|features|render)/', 'shared must not import app, features or render'),
   boundary('render', '/(app|features)/', 'render must not import app or features'),
   boundary('local', '/(app|features|render)/', 'local must not import app, features or render'),
+  boundary('play', '/(app|features)/', 'play must not import app or features'),
   boundary('features/*', String.raw`^\.\./(?!\.\./)|/app/`, 'a feature must not import another feature or app'),
 );
