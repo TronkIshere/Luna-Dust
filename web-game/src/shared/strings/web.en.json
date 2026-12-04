@@ -1,0 +1,14 @@
+{
+  "web.loading": "Loading…",
+  "web.retry": "Try again",
+  "web.reload": "Reload",
+  "web.update_available": "A new version of the game is available.",
+  "web.checking": "The server did not confirm. Checking the saved state…",
+  "web.invalid_response": "The server sent an unexpected reply.",
+  "web.session_expired": "Your session ended. Sign in again.",
+  "web.sign_out": "Sign out",
+  "web.guild_current": "Your guild: %s (%s)",
+  "web.guild_none": "Your company has no guild name yet.",
+  "web.guild_saved": "Guild confirmed.",
+  "web.local_unavailable": "Local play is not in this browser build yet."
+}

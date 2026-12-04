@@ -1,0 +1,97 @@
+[
+ {
+  "at": 1796403114757,
+  "route": "POST /auth/login",
+  "body": "b649cc47a988",
+  "status": 401,
+  "replyAt": 1796403114806,
+  "deliveredAt": 1796403114807
+ },
+ {
+  "at": 1796403114882,
+  "route": "POST /auth/register",
+  "body": "2576ce2e44f3",
+  "status": 201,
+  "replyAt": 1796403114929,
+  "deliveredAt": 1796403114929
+ },
+ {
+  "at": 1796403114931,
+  "route": "POST /auth/login",
+  "body": "2576ce2e44f3",
+  "status": 200,
+  "replyAt": 1796403114987,
+  "deliveredAt": 1796403114987
+ },
+ {
+  "at": 1796403114996,
+  "route": "GET /sanctuary/guild",
+  "key": "1b224df3-6b80-42fe-84a0-3b7d6d202f7a",
+  "packs": "core=1,canto1=1",
+  "token": "5e49fa8f",
+  "status": 200,
+  "replyAt": 1796403115006,
+  "deliveredAt": 1796403115006
+ },
+ {
+  "at": 1796403114997,
+  "route": "GET /auth/me",
+  "key": "4531bdb1-d058-4cb7-b04d-4db69ce27861",
+  "packs": "core=1,canto1=1",
+  "token": "5e49fa8f",
+  "status": 200,
+  "replyAt": 1796403115016,
+  "deliveredAt": 1796403115016
+ },
+ {
+  "at": 1796403115816,
+  "route": "POST /auth/login",
+  "body": "2576ce2e44f3",
+  "status": 200,
+  "replyAt": 1796403115869,
+  "deliveredAt": 1796403115869
+ },
+ {
+  "at": 1796403115879,
+  "route": "GET /sanctuary/guild",
+  "key": "34472dc9-3c92-459f-b28f-6ea2086f7bf3",
+  "packs": "core=1,canto1=1",
+  "token": "7ae0a04f",
+  "status": 200,
+  "replyAt": 1796403115884,
+  "deliveredAt": 1796403115885
+ },
+ {
+  "at": 1796403115880,
+  "route": "GET /auth/me",
+  "key": "0bbd05a8-d13c-4cba-bde3-eb1a45984d64",
+  "packs": "core=1,canto1=1",
+  "token": "7ae0a04f",
+  "status": 200,
+  "replyAt": 1796403115884,
+  "deliveredAt": 1796403115884
+ },
+ {
+  "at": 1796403115948,
+  "route": "PUT /sanctuary/guild",
+  "key": "96318b94-0f9f-476c-96e8-5ff029f4ef00",
+  "packs": "core=1,canto1=1",
+  "token": "7ae0a04f",
+  "body": "e1cdc1082858",
+  "fault": "drop",
+  "status": 200,
+  "replyAt": 1796403115957,
+  "dropped": true
+ },
+ {
+  "at": 1796403121218,
+  "route": "PUT /sanctuary/guild",
+  "key": "bcc098aa-b021-4147-81cd-f2753bff032c",
+  "packs": "core=1,canto1=1",
+  "token": "7ae0a04f",
+  "body": "e1cdc1082858",
+  "status": 200,
+  "replyAt": 1796403121228,
+  "deliveredAt": 1796403121229
+ }
+]

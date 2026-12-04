@@ -1,0 +1,38 @@
+{
+ "date": "2026-12-04T16:51:40.698Z",
+ "chrome": "158.0.8127.88",
+ "api": "http://127.0.0.1:18095",
+ "scenarios": {
+  "sign-in": {
+   "pass": true,
+   "wrong_password": "Email or password is incorrect.",
+   "account_a": "created",
+   "state": "unnamed"
+  },
+  "lost-response": {
+   "pass": true,
+   "attempts": [
+    {
+     "key": "202742fd-35d1-4026-83f1-020906c9f6e6",
+     "body": "40db152a75df",
+     "status": 200,
+     "dropped": true
+    },
+    {
+     "key": "202742fd-35d1-4026-83f1-020906c9f6e6",
+     "body": "40db152a75df",
+     "status": 200,
+     "dropped": false
+    }
+   ],
+   "state": "Ash Wardens ADAD|royal"
+  },
+  "lifecycle": {
+   "pass": false,
+   "reason": "one Escape caused 2 navigations (a listener outlived its screen)"
+  }
+ },
+ "packs_header": [
+  "core=1,canto1=1"
+ ]
+}

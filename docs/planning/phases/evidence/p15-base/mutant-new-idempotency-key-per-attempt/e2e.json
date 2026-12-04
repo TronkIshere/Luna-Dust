@@ -1,0 +1,20 @@
+{
+ "date": "2026-12-04T16:51:53.528Z",
+ "chrome": "158.0.8127.88",
+ "api": "http://127.0.0.1:18095",
+ "scenarios": {
+  "sign-in": {
+   "pass": true,
+   "wrong_password": "Email or password is incorrect.",
+   "account_a": "created",
+   "state": "unnamed"
+  },
+  "lost-response": {
+   "pass": false,
+   "reason": "the resend used a different Idempotency-Key"
+  }
+ },
+ "packs_header": [
+  "core=1,canto1=1"
+ ]
+}

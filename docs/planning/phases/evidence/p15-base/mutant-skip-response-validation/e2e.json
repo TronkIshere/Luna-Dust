@@ -1,0 +1,38 @@
+{
+ "date": "2026-12-04T16:51:27.886Z",
+ "chrome": "158.0.8127.88",
+ "api": "http://127.0.0.1:18095",
+ "scenarios": {
+  "sign-in": {
+   "pass": true,
+   "wrong_password": "Email or password is incorrect.",
+   "account_a": "created",
+   "state": "unnamed"
+  },
+  "lost-response": {
+   "pass": true,
+   "attempts": [
+    {
+     "key": "c6ec66d1-241e-432f-b637-1af5405ac6c1",
+     "body": "9f5641caf18b",
+     "status": 200,
+     "dropped": true
+    },
+    {
+     "key": "c6ec66d1-241e-432f-b637-1af5405ac6c1",
+     "body": "9f5641caf18b",
+     "status": 200,
+     "dropped": false
+    }
+   ],
+   "state": "Ash Wardens ECDE|royal"
+  },
+  "invalid-response": {
+   "pass": false,
+   "reason": "the forged reply was drawn as Forged|undefined"
+  }
+ },
+ "packs_header": [
+  "core=1,canto1=1"
+ ]
+}

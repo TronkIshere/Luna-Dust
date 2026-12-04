@@ -22,7 +22,7 @@ templates for 4.7.2 must be installed. Paste the full output into the PR as evid
 the Godot step is reported BLOCKED instead of FAIL. It is never reported PASS, and a Godot that
 is installed but fails still FAILs. Without the flag, a missing Godot is a FAIL.
 
-Usage: python scripts/ci/validate_local.py [--defer-godot]
+Usage: python scripts/ci/validate_local.py [--defer-godot] [--godot-only | --java-only | --web-only]
 """
 import base64
 from hashlib import sha256
@@ -270,6 +270,20 @@ def art_step():
             and sh([sys.executable, os.path.join('tools', 'art', 'export_palette.py'), '--check']))
 
 
+def web_step():
+    """Browser client (#442): locked install, typecheck, lint, format, unit tests, asset export and build."""
+    npm = shutil.which('npm')
+    if not npm:
+        print('npm is not installed: the browser client cannot be built.')
+        return False
+    web = os.path.join(ROOT, 'web-game')
+    for cmd in ([npm, 'ci', '--no-audit', '--no-fund'], [npm, 'run', 'check']):
+        print('$ ' + ' '.join(cmd[1:] if cmd[0] == npm else cmd), flush=True)
+        if subprocess.run(cmd, cwd=web).returncode != 0:
+            return False
+    return True
+
+
 def online_step():
     """IP-3 (#93): the Windows or Linux export plays three expeditions online; the database must match the client."""
     if not find_godot():
@@ -288,6 +302,7 @@ STEPS = [
     ('EN/VI string tables and hard-coded text scan', lambda: sh([sys.executable, os.path.join('scripts', 'ci', 'validate_strings.py')])),
     ('content pack manifests and IDs', lambda: sh([sys.executable, os.path.join('scripts', 'ci', 'validate_packs.py')])),
     ('narrative references, EN/VI strings and beats', lambda: sh([sys.executable, os.path.join('scripts', 'ci', 'validate_narrative.py')])),
+    ('Browser client: npm ci, typecheck, lint, format, tests, build', web_step),
     ('Java rules build and golden replay', java_step),
     ('Backend service build, tests and staging health', backend_step),
     ('Godot foundation tests and exports', godot_step),
@@ -326,4 +341,6 @@ if __name__ == '__main__':
         selected_steps = STEPS[-2:-1]
     elif '--java-only' in sys.argv[1:]:
         selected_steps = STEPS[-4:-3]
+    elif '--web-only' in sys.argv[1:]:
+        selected_steps = STEPS[-5:-4]
     sys.exit(run(selected_steps))

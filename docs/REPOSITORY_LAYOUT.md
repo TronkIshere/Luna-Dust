@@ -15,6 +15,7 @@ This page defines where code, content and assets belong and how to name them. `p
 | `scripts/` | Automation: `ci/` validators and their tests, `planning/`, `canon/`, `env-check/` |
 | `docs/` | Design, planning and evidence documents |
 | `landing-page/` | Static landing site |
+| `web-game/` | Browser client (Vite, TypeScript, Phaser): `src/app/`, `src/features/`, `src/render/`, `src/shared/`, `tools/`. Separate from `landing-page/`; rules in [web-game/CONVENTIONS.md](../web-game/CONVENTIONS.md) |
 | `old_files/` | Retired art sources, drawing tools and reference images that nothing reads ([README](../old_files/README.md)). Do not add to it. |
 | `.github/`, `.claude/` | Repository automation and agent configuration |
 
@@ -26,6 +27,10 @@ Add a new top-level folder only together with a row in this table and in `TOP_LE
 - `src/<area>/` holds scripts grouped by area: `exploration/`, `presentation/`, `session/`, `ui/`, `content/`, `settings/`, `i18n/`, `qa/` (automation drivers). Only app-wide scripts live directly in `src/`: boot, scene routing, launch options, the playtest log and the ranked combat scene.
 - Each script that a scene uses is attached from `scenes/` or `scenes/ui/`. Tests live in `tests/` as `<subject>_test.gd`, and capture tools as `capture_<subject>.gd`. Fixtures go in `tests/fixtures/`.
 - `assets/` is grouped by kind, then by subject: `art/{characters,enemies,environment,items,skills,ui,fx,vfx,boss_skills,portraits,placeholder}`, `audio/`, `fonts/`, `maps/`, `ui/` (themes). Art indexes (`ui/ui_art.json`, `characters/combat/registry.json`) store paths relative to `assets/art/`.
+
+**Browser client (`web-game/`)**
+- `src/app/` boot and routing, `src/features/<feature>/` one screen and its typed Java calls, `src/render/` Phaser, `src/shared/` transport, settings, input and text. The allowed imports between them are checked by ESLint ([CONVENTIONS.md §2](../web-game/CONVENTIONS.md#2-folders-and-allowed-imports)).
+- TypeScript files are `kebab-case.ts`; tests sit beside the code as `<name>.test.ts`. Godot assets are referenced through stable IDs in `tools/assets.json`, never copied by hand.
 
 **Java backend (`server/`)**
 - Packages follow `lunadust.<module>.<area>`, for example `lunadust.server.forge`. Tests mirror the main package.

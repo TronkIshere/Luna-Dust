@@ -1,0 +1,54 @@
+// Boot: settings, locale, the shared API client, the update banner and the first route.
+import './styles.css';
+import { ApiClient } from '../shared/api';
+import { h } from '../shared/dom';
+import { t, useLocale } from '../shared/i18n';
+import { getSetting } from '../shared/settings';
+import { newBuildLive } from '../shared/update';
+import { createRouter } from './router';
+
+function element(id: string): HTMLElement {
+  const found = document.getElementById(id);
+  if (!found) throw new Error(`index.html is missing #${id}`);
+  return found;
+}
+const root = element('screen');
+const live = element('announce');
+const banner = element('banner');
+
+function showUpdate(): void {
+  banner.replaceChildren(
+    h('p', {}, t('web.update_available'), ' ', t('ui.error.update_required')),
+    h('button', { click: () => location.reload() }, t('web.reload')),
+  );
+  banner.hidden = false;
+}
+
+async function boot(): Promise<void> {
+  document.documentElement.dataset['textSize'] = getSetting('text_size');
+  await useLocale(getSetting('language'));
+  const manifest = (await (await fetch('/generated/manifest.json')).json()) as { packs?: unknown };
+  const api = new ApiClient({
+    ...(typeof manifest.packs === 'string' ? { packs: manifest.packs } : {}),
+    onUpdateRequired: showUpdate,
+  });
+  const router = createRouter(root, api, (text) => {
+    live.textContent = text;
+  });
+  const check = async () => {
+    if (await newBuildLive(AbortSignal.timeout(5000))) showUpdate();
+  };
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') void check();
+  });
+  void check();
+  await router.go('title');
+}
+
+boot().catch((error: unknown) => {
+  console.error(error);
+  root.replaceChildren(
+    h('p', { role: 'alert' }, String(error)),
+    h('button', { click: () => location.reload() }, 'Reload'),
+  );
+});

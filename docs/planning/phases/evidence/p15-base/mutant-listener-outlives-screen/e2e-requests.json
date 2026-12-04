@@ -1,0 +1,145 @@
+[
+ {
+  "at": 1796403101811,
+  "route": "POST /auth/login",
+  "body": "9b66ae0c8571",
+  "status": 401,
+  "replyAt": 1796403101862,
+  "deliveredAt": 1796403101863
+ },
+ {
+  "at": 1796403101925,
+  "route": "POST /auth/register",
+  "body": "e1e929513d5f",
+  "status": 201,
+  "replyAt": 1796403101978,
+  "deliveredAt": 1796403101978
+ },
+ {
+  "at": 1796403101980,
+  "route": "POST /auth/login",
+  "body": "e1e929513d5f",
+  "status": 200,
+  "replyAt": 1796403102026,
+  "deliveredAt": 1796403102026
+ },
+ {
+  "at": 1796403102036,
+  "route": "GET /sanctuary/guild",
+  "key": "77e1fd38-1159-43f5-9659-f5d38b4395ad",
+  "packs": "core=1,canto1=1",
+  "token": "13106ec6",
+  "status": 200,
+  "replyAt": 1796403102041,
+  "deliveredAt": 1796403102041
+ },
+ {
+  "at": 1796403102037,
+  "route": "GET /auth/me",
+  "key": "e09fccc6-c9cb-4c90-af16-1f1ef11283c3",
+  "packs": "core=1,canto1=1",
+  "token": "13106ec6",
+  "status": 200,
+  "replyAt": 1796403102041,
+  "deliveredAt": 1796403102041
+ },
+ {
+  "at": 1796403102710,
+  "route": "POST /auth/login",
+  "body": "e1e929513d5f",
+  "status": 200,
+  "replyAt": 1796403102786,
+  "deliveredAt": 1796403102787
+ },
+ {
+  "at": 1796403102796,
+  "route": "GET /sanctuary/guild",
+  "key": "d3c8b463-73c1-4681-b03f-702c63158a78",
+  "packs": "core=1,canto1=1",
+  "token": "3e831686",
+  "status": 200,
+  "replyAt": 1796403102802,
+  "deliveredAt": 1796403102802
+ },
+ {
+  "at": 1796403102796,
+  "route": "GET /auth/me",
+  "key": "fbf953fd-cf31-48cd-99b2-f4504f9798ec",
+  "packs": "core=1,canto1=1",
+  "token": "3e831686",
+  "status": 200,
+  "replyAt": 1796403102801,
+  "deliveredAt": 1796403102802
+ },
+ {
+  "at": 1796403102860,
+  "route": "PUT /sanctuary/guild",
+  "key": "202742fd-35d1-4026-83f1-020906c9f6e6",
+  "packs": "core=1,canto1=1",
+  "token": "3e831686",
+  "body": "40db152a75df",
+  "fault": "drop",
+  "status": 200,
+  "replyAt": 1796403102870,
+  "dropped": true
+ },
+ {
+  "at": 1796403108116,
+  "route": "PUT /sanctuary/guild",
+  "key": "202742fd-35d1-4026-83f1-020906c9f6e6",
+  "packs": "core=1,canto1=1",
+  "token": "3e831686",
+  "body": "40db152a75df",
+  "status": 200,
+  "replyAt": 1796403108122,
+  "deliveredAt": 1796403108122
+ },
+ {
+  "at": 1796403108620,
+  "route": "POST /auth/login",
+  "body": "e1e929513d5f",
+  "status": 200,
+  "replyAt": 1796403108662,
+  "deliveredAt": 1796403108663
+ },
+ {
+  "at": 1796403108672,
+  "route": "GET /sanctuary/guild",
+  "key": "ce331112-69db-4aa3-85a2-21bfb4c09679",
+  "packs": "core=1,canto1=1",
+  "token": "b9e39251",
+  "status": 200,
+  "replyAt": 1796403108676,
+  "deliveredAt": 1796403108676
+ },
+ {
+  "at": 1796403108673,
+  "route": "GET /auth/me",
+  "key": "f42e1bcd-e289-4ffb-b336-0cfbcd1cc916",
+  "packs": "core=1,canto1=1",
+  "token": "b9e39251",
+  "status": 200,
+  "replyAt": 1796403108677,
+  "deliveredAt": 1796403108677
+ },
+ {
+  "at": 1796403108920,
+  "route": "GET /sanctuary/guild",
+  "key": "d76e9d3c-8664-4b61-9ed9-1e27546fd7c4",
+  "packs": "core=1,canto1=1",
+  "token": "b9e39251",
+  "status": 200,
+  "replyAt": 1796403108924,
+  "deliveredAt": 1796403108925
+ },
+ {
+  "at": 1796403108921,
+  "route": "GET /auth/me",
+  "key": "d315747c-5ee4-4a05-8295-bd1d249a4870",
+  "packs": "core=1,canto1=1",
+  "token": "b9e39251",
+  "status": 200,
+  "replyAt": 1796403108924,
+  "deliveredAt": 1796403108924
+ }
+]
