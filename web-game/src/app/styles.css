@@ -173,13 +173,18 @@ select:focus-visible {
 .expedition button[aria-pressed='true'] {
   outline: 2px solid #d9a441;
 }
+.expedition .scene {
+  min-width: 0;
+}
 .expedition .field {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 1rem;
 }
 .expedition .side {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
   margin: 0;
 }

@@ -92,7 +92,13 @@ const nextRun = (before) =>
   page.waitForFunction(
     (b) => {
       const run = document.querySelector('#run');
-      return run && !run.querySelector('button[disabled]') && (run.dataset.ending || run.dataset.revision !== b);
+      // The expedition surface (#445) presents a reply's events before it draws the view and its revision.
+      return (
+        run &&
+        run.dataset.revision !== undefined &&
+        !run.querySelector('[data-presenting], button[disabled]') &&
+        (run.dataset.ending || run.dataset.revision !== b)
+      );
     },
     before,
     { timeout: 20000 },

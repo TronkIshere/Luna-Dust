@@ -93,6 +93,7 @@ async function open(seed) {
   context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   page = await context.newPage();
   if (process.env.E2E_CONSOLE) page.on('console', (m) => console.log('  [page]', m.type(), m.text()));
+  page.on('pageerror', (e) => console.log('  [page error]', e.message));
   await page.goto(`${ORIGIN}/?seed=${seed}`);
   await continueGame();
 }
@@ -211,6 +212,7 @@ async function play(name, seed, ref, fixture, { skipEvery = 2, reloadAt = -1 } =
   let stream = [];
   const collect = async () => (stream = [...stream, ...(await events())]);
   let reload = null;
+  const shot = new Set();
   for (const [index, command] of rest.entries()) {
     if (index + 1 === reloadAt) {
       // A mid-turn reload: the page must come back with the same revision and the same legal choices.
@@ -220,7 +222,7 @@ async function play(name, seed, ref, fixture, { skipEvery = 2, reloadAt = -1 } =
         mode: await page.$eval('#run', (e) => e.dataset.mode),
       };
       await collect();
-      const shown = stream.length;
+      const shown = streamOf(stream).length;
       await page.reload();
       await continueGame();
       await page.waitForSelector('#run:not(:has([data-presenting]))');
@@ -232,7 +234,7 @@ async function play(name, seed, ref, fixture, { skipEvery = 2, reloadAt = -1 } =
       assert(isDeepStrictEqual(before, after), `reload changed the run: ${JSON.stringify({ before, after })}`);
       reload = { at_command: reloadAt, ...after, events_before: shown };
       // Seq numbers start again after a reload; keep what was shown before it.
-      const kept = stream.map(([, e]) => e);
+      const kept = streamOf(stream);
       stream = [];
       await choose(command, { skip: index % skipEvery === 0 });
       const next = streamOf(await events());
@@ -240,7 +242,13 @@ async function play(name, seed, ref, fixture, { skipEvery = 2, reloadAt = -1 } =
       continue;
     }
     await choose(command, { skip: index % skipEvery === 0 });
-    if (index % 20 === 19) await collect();
+    const mode = await page.$eval('#run', (e) => e.dataset.mode);
+    if (name === 'seed-11' && !shot.has(mode)) {
+      shot.add(mode);
+      await page.screenshot({ path: join(OUT, `play-${name}-${mode}.png`), fullPage: true });
+    }
+    // The journal keeps 120 lines; read it often enough that none is dropped unread.
+    if (index % 5 === 4) await collect();
   }
   await collect();
   const shownEvents = streamOf(stream);
@@ -343,6 +351,8 @@ for (const [name, run] of Object.entries(scenarios)) {
     results[name] = { pass: false, error: String(error.message ?? error).slice(0, 600) };
     console.log(`FAIL ${name}: ${results[name].error}`);
     await page?.screenshot({ path: join(OUT, `play-${name}-failure.png`) }).catch(() => undefined);
+    if (process.env.E2E_CONSOLE)
+      console.log(await page?.$eval('#run', (e) => e.outerHTML.slice(0, 1200)).catch(() => ''));
   }
 }
 writeFileSync(join(OUT, 'e2e-play.json'), `${JSON.stringify(results, null, 1)}\n`);

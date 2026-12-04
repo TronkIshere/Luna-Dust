@@ -129,8 +129,6 @@ export function playExpedition(host: ExpeditionHost, first: Reply, animate: bool
   // A hidden tab shows the rest of the reply at once: presentation never waits on a background timer.
   document.addEventListener('visibilitychange', () => document.hidden && timeline.skip(), { signal: host.signal });
 
-  void present(first, animate);
-
   let seq = 0;
   function record(event: WireEvent): void {
     const text = eventText(event);
@@ -159,9 +157,8 @@ export function playExpedition(host: ExpeditionHost, first: Reply, animate: bool
         signal: host.signal,
       });
       delete stage.dataset['presenting'];
-    } else {
-      for (const event of events) record(event);
     }
+    // A resumed reply (animated false) was shown before the reload: only its view is drawn again.
     if (host.signal.aborted) return;
     draw(reply, view);
   }
@@ -587,10 +584,10 @@ export function playExpedition(host: ExpeditionHost, first: Reply, animate: bool
     stage.replaceChildren(
       h('h2', {}, lines[0] ?? ''),
       ...lines.slice(1).map((line) => h('p', {}, line)),
-      settlement?.survivors
+      settlement?.survivors?.length
         ? h('p', { id: 'survivors' }, `${t('ui.explore.tab_company')}: ${settlement.survivors.map(display).join(', ')}`)
         : '',
-      settlement?.returned_pack
+      settlement?.returned_pack?.length
         ? h(
             'p',
             { id: 'returned-pack' },
@@ -605,6 +602,9 @@ export function playExpedition(host: ExpeditionHost, first: Reply, animate: bool
   function focusFirst(): void {
     stage.querySelector<HTMLElement>('.actions button')?.focus();
   }
+
+  // Last, after every binding above exists.
+  void present(first, animate);
 }
 
 function hpText(hp: number, max: number): string {

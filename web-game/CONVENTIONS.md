@@ -14,16 +14,17 @@ Rules for `web-game/`. The architecture behind them is [ADR-14](../docs/planning
 
 ## 2. Folders and allowed imports
 
-| Folder                    | Holds                                                                                              | May import         |
-| ------------------------- | -------------------------------------------------------------------------------------------------- | ------------------ |
-| `src/app/`                | Boot, the router and route table, global styles and the update banner                              | everything         |
-| `src/features/<feature>/` | One player feature: `*-screen.ts` (DOM and lifecycle) and `api.ts` (its typed Java calls)          | `shared`, `render` |
-| `src/render/`             | Phaser scenes and the asset manifest loader                                                        | `shared`           |
-| `src/shared/`             | The transport, the screen contract, settings, input, i18n, the update check, the DOM helper        | `shared` only      |
-| `src/local/`              | The local rules runtime: the Worker, the session, the IndexedDB save (§6)                          | `shared` only      |
-| `tools/`                  | Node build tools: the asset converter, e2e and failure demonstrations                              | Node and `tools`   |
-| `rules/`                  | Maven project that compiles `server/rules` and `server/runtime` with TeaVM, plus its JDK stand-ins | —                  |
-| `public/`                 | Static files served as they are. `public/generated/` is the converter's output (ignored by git).   | —                  |
+| Folder                    | Holds                                                                                              | May import              |
+| ------------------------- | -------------------------------------------------------------------------------------------------- | ----------------------- |
+| `src/app/`                | Boot, the router and route table, global styles and the update banner                              | everything              |
+| `src/features/<feature>/` | One player feature: `*-screen.ts` (DOM and lifecycle) and `api.ts` (its typed Java calls)          | `shared`, `render`      |
+| `src/render/`             | Phaser scenes and the asset manifest loader                                                        | `shared`                |
+| `src/shared/`             | The transport, the screen contract, settings, input, i18n, the update check, the DOM helper        | `shared` only           |
+| `src/local/`              | The local rules runtime: the Worker, the session, the IndexedDB save (§6)                          | `shared` only           |
+| `src/play/`               | The expedition surface: exploration, combat and result drawn from rules views (§7)                 | `shared`, `local` types |
+| `tools/`                  | Node build tools: the asset converter, e2e and failure demonstrations                              | Node and `tools`        |
+| `rules/`                  | Maven project that compiles `server/rules` and `server/runtime` with TeaVM, plus its JDK stand-ins | —                       |
+| `public/`                 | Static files served as they are. `public/generated/` is the converter's output (ignored by git).   | —                       |
 
 ESLint enforces the arrows (`eslint.config.js`). `shared`, `local` and `render` never import `app` or a feature, and a feature never imports `app` or another feature. A feature reaches another screen only through `go(route)`. Add a folder only when it has a real consumer.
 
@@ -88,3 +89,12 @@ Continue and New Game run the game in the browser, with no server, as the deskto
 - **Storage failures.** No IndexedDB, a full disk or a failed write never stops play. A status line says progress is not being saved and points to Export. Saving resumes on the next change once storage works again, and a database cleared by the browser is created again. Export and import are always on the local screen: the file is the same record, and import also accepts a desktop `settlements-v1.json`.
 - **Isolation.** Local saves hold no credentials and no online state. Tokens stay in memory (§5), and the Java service has no endpoint that takes a local save, so local progress can never become online Dust, gold or items.
 - **Offline.** `public/sw.js` pins every file of one build (`dist/offline.json`) in the cache `luna-static-<build>`, with the build id written in at build time. Files come from that cache first. `/api`, `version.json` and `sw.js` always go to the network, so no authenticated reply is ever cached. A new build's worker waits until the old build's tabs close, or until the player chooses Reload on the update banner, and then deletes the old cache. A tab never mixes two builds.
+
+## 7. Play presentation
+
+The expedition surface in `src/play/` (#445) draws a run from the rules' replies. It ports the Godot exploration HUD, combat HUD, combat journal, stress tiers and result message.
+
+- **Commands.** Each button sends one typed wire v2 command (`move`, `interact`, `approach`, `avoid`, `camp`, `mine`, `discard`, `use_oil`, `use_field_item`, `patch_in_camp`, `recover_gear`, `extract`, `desperate_retreat`; in combat `use_skill`, `use_item`, `move_rank`, `pass_turn`, `retreat`). Only actions and targets that the view lists are offered. A selection such as the acting member, a pack slot or a pending skill only shapes the next command. Buttons are disabled while a command is in flight, so one click is one command and one revision.
+- **Order.** `Timeline` shows a reply's events one at a time, then draws the reply's view. The view is always the reply's, whatever was shown. Skip (button, Space, Enter or Escape) shortens the wait. A hidden tab shows the rest at once, and the next reply fast-forwards the previous one first. None of these sends a command. A resumed run draws its last view without replaying events.
+- **Cues.** Light uses the band names with the value (`Exploration.LightBand.at` thresholds), stress uses the Godot tiers (25 points a tier, 100 breaking), and enemy intents name the target. Each cue is text as well as colour.
+- **Test seed.** `?seed=N` opens local play with a fixed seed, as `LUNADUST_TEST_SEED` does on desktop. It is used by `tools/e2e-play.mjs`. Local play is isolated from online state (§6), so the parameter grants nothing.

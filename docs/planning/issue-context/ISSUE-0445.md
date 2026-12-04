@@ -144,22 +144,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/445-p15-play-01`)
-- **PR:** —
+- **Status:** IN PROGRESS
+- **Started:** 2026-12-05
+- **Branch:** feature/445-p15-play-01 (first PR: expedition and combat surface)
+- **PR:** first PR: expedition surface (this branch); more PRs follow
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/3 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #442 open
+- **Work completed:** Expedition surface in `web-game/src/play/` (exploration, combat, result) driven by rules views; `Timeline` presents events in order with skip, hidden-tab and next-reply fast-forward; cues for light, stress tiers, intents, journal and result (ported from combat_journal.gd, exploration_hud.gd, stress_presentation.gd, ranked_combat.gd); content names from the core and canto1 tables (`display`); `?seed=N` test seed for local play; `tools/e2e-play.mjs`.
+- **Files changed:** web-game/src/play/*, src/features/local/local-screen.ts, src/local/{session,protocol,rules.worker}.ts, src/shared/i18n.ts, strings, styles.css, eslint.config.js, package.json, CONVENTIONS.md §7, tools/e2e-play.mjs, tools/e2e-local.mjs; evidence docs/planning/phases/evidence/p15-play/
+- **Tests run and results:** `validate_local.py --web-only` PASS (29 unit tests); `e2e-play.mjs` 9/9 (5 seeds + desperate retreat match the fixture event streams, reload mid-turn, defeat, hidden tab); `e2e-local.mjs` 12/12
+- **AC status:** AC2, AC3, AC4, AC5 evidenced for expedition runs (p15-play/README.md); AC1 open: Canto I story campaign, art scenes, audio and transitions
+- **Final interfaces and contracts:** `playExpedition(host, reply, animate)` in src/play/expedition.ts (host: body, signal, send, say, done); `Timeline.play/skip`; journal entries carry `data-event` and `data-seq`; command buttons carry `data-command` (CONVENTIONS §7)
+- **Known limitations / remaining work:** Story campaign (R07, R09, R10), Phaser scenes with character/enemy/boss art, audio and transitions, timed Ossuary stations (plain action only so far)
+- **Blockers:** none
 - **Decisions made during execution:** —
 - **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #442 are open. Do not create a branch.
+- **Next exact action:** Merge the first PR, then port the Canto I campaign (canto_campaign.gd) onto the same surface
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0442.md; the documents in §C
 
 ### Upstream change notices
@@ -170,4 +170,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-12-05 | First PLAY PR: expedition and combat surface with fixture-parity e2e |
