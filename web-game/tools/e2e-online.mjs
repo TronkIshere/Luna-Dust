@@ -428,6 +428,144 @@ scenarios['coop-lost-reply'] = async () => {
   return { start, end, sent: sent.map((r) => ({ key: r.key, body: r.body })) };
 };
 
+const tradeState = (c) =>
+  c.page.evaluate(() => {
+    const panel = document.querySelector('#trade');
+    return panel
+      ? {
+          status: panel.dataset.status,
+          revision: Number(panel.dataset.revision),
+          notice: panel.querySelector('.notice')?.textContent ?? '',
+          mine: panel.querySelector('#trade-mine')?.textContent ?? '',
+          peer: panel.querySelector('#trade-peer')?.textContent ?? '',
+          receipt: panel.querySelector('#trade-receipt')?.textContent ?? '',
+        }
+      : null;
+  });
+const tradeWhen = async (c, test, arg) => {
+  try {
+    await c.page.waitForFunction(test, arg, { timeout: 20000 });
+  } catch (error) {
+    throw new Error(
+      `${c.label} waited for ${String(test).slice(6, 90)}; trade is ${JSON.stringify(await tradeState(c))}`,
+      {
+        cause: error,
+      },
+    );
+  }
+};
+
+scenarios['trade-stale-rejoin-abandon'] = async () => {
+  requests = [];
+  const tag = randomUUID().slice(0, 8);
+  const a = await client('A', `web-trade-a-${tag}@example.test`, true);
+  const b = await client('B', `web-trade-b-${tag}@example.test`, true);
+  const idb = await account(b);
+  await a.page.waitForSelector(`[data-trade-with="${idb}"]`, { timeout: 15000 });
+  // A invites B; B finds it under Pending trades and accepts.
+  await a.page.click(`[data-trade-with="${idb}"]`);
+  await tradeWhen(a, () => document.querySelector('#trade')?.dataset.status === 'invited');
+  const openOffer = async (c) => {
+    await c.page.click('#open-trades');
+    await c.page.waitForSelector('#trade [data-offer]', { timeout: 15000 });
+    await c.page.click('#trade [data-offer]');
+  };
+  await openOffer(b);
+  await tradeWhen(b, () => document.querySelector('#trade')?.dataset.status === 'invited');
+  await b.page.click('[data-trade="accept"]');
+  for (const c of [a, b]) await tradeWhen(c, () => document.querySelector('#trade')?.dataset.status === 'open');
+  // A offers one piece of gear and saves (revision 1). New accounts hold only their Wayfarers' gear.
+  await a.page.waitForSelector('#trade [data-gear]');
+  await a.page.locator('#trade [data-gear]').first().check();
+  await a.page.click('[data-trade="edit"]');
+  await tradeWhen(a, () => document.querySelector('#trade')?.dataset.revision === '1');
+  // Rejoin: B reloads, signs in again, finds the same open trade at the same revision.
+  await b.page.reload();
+  await enter(b.page, b.email, false);
+  await openOffer(b);
+  await tradeWhen(b, () => document.querySelector('#trade')?.dataset.revision === '1');
+  const rejoined = await tradeState(b);
+  // Stale: B adds gear and saves (revision 2) while A still shows revision 1; A's confirm for revision 1 is
+  // refused, and A reads the trade again instead of resending.
+  await b.page.waitForSelector('#trade [data-gear]');
+  await b.page.locator('#trade [data-gear]').first().check();
+  await b.page.click('[data-trade="edit"]');
+  await tradeWhen(b, () => document.querySelector('#trade')?.dataset.revision === '2');
+  const confirmsBefore = requests.filter((r) => /\/confirm$/.test(r.path)).length;
+  const aRevision = (await tradeState(a)).revision;
+  let stale = null;
+  if (aRevision === 1) {
+    await a.page.click('[data-trade="confirm"]');
+    await tradeWhen(a, () => document.querySelector('#trade')?.dataset.revision === '2');
+    stale = await tradeState(a);
+    assert(/unavailable/i.test(stale.notice) || /\(/.test(stale.notice), `no refusal shown: ${stale.notice}`);
+  }
+  // Both confirm revision 2: the service commits once; each side shows what it received.
+  await tradeWhen(a, () => document.querySelector('#trade')?.dataset.revision === '2');
+  for (const c of [a, b]) {
+    await c.page.waitForSelector('[data-trade="confirm"]:not([disabled])', { timeout: 15000 });
+    await c.page.click('[data-trade="confirm"]');
+  }
+  for (const c of [a, b]) await tradeWhen(c, () => document.querySelector('#trade')?.dataset.status === 'committed');
+  for (const c of [a, b]) await c.page.waitForSelector('#trade-receipt', { timeout: 15000 });
+  const committed = { a: await tradeState(a), b: await tradeState(b) };
+  const confirms = requests.filter((r) => /\/confirm$/.test(r.path)).length - confirmsBefore;
+  // Abandonment: a second trade; A leaves the Sanctuary while it is open, so the service ends it for B.
+  await a.page.click('#trade .close');
+  await b.page.click('#trade .close');
+  await a.page.click(`[data-trade-with="${idb}"]`);
+  await tradeWhen(a, () => document.querySelector('#trade')?.dataset.status === 'invited');
+  await b.page.click('#open-trades');
+  await b.page.waitForSelector('#trade [data-offer]', { timeout: 15000 });
+  const second = await b.page.$$eval('#trade [data-offer]', (rows) => rows.map((r) => r.dataset.offer));
+  await b.page.click(`#trade [data-offer="${second.sort((x, y) => Number(y) - Number(x))[0]}"]`);
+  await tradeWhen(b, () => document.querySelector('#trade')?.dataset.status === 'invited');
+  await b.page.click('[data-trade="accept"]');
+  for (const c of [a, b]) await tradeWhen(c, () => document.querySelector('#trade')?.dataset.status === 'open');
+  // A offers gear and confirms, then leaves the Sanctuary. Presence is checked when the trade completes, so B's
+  // confirmation ends it for lost presence instead of moving the item.
+  await a.page.waitForSelector('#trade [data-gear]');
+  await a.page.locator('#trade [data-gear]').first().check();
+  await a.page.click('[data-trade="edit"]');
+  await a.page.waitForSelector('[data-trade="confirm"]:not([disabled])', { timeout: 15000 });
+  await a.page.click('[data-trade="confirm"]');
+  await tradeWhen(a, () => /Confirmed/.test(document.querySelector('#trade-mine')?.textContent ?? ''));
+  await a.page.click('#trade .close');
+  await a.page.getByRole('button', { name: 'Back' }).last().click();
+  await a.page.waitForFunction(() => document.body.dataset.route === 'guild');
+  await tradeWhen(b, () => document.querySelector('#trade')?.dataset.revision === '1');
+  await b.page.waitForSelector('[data-trade="confirm"]:not([disabled])', { timeout: 15000 });
+  await b.page.click('[data-trade="confirm"]');
+  await tradeWhen(b, () => {
+    const panel = document.querySelector('#trade');
+    return (
+      panel?.dataset.status === 'invalidated' || /presence/.test(panel?.querySelector('.notice')?.textContent ?? '')
+    );
+  });
+  const abandoned = await tradeState(b);
+  // Recovery and bounties: the panels show the service's state (no fallen gear yet; the hunt area toggles).
+  await b.page.click('#trade .close');
+  await b.page.click('#open-recovery');
+  await b.page.waitForSelector('#recovery[data-contracts]', { timeout: 15000 });
+  const recovery = await b.page.$eval('#recovery', (p) => ({
+    contracts: Number(p.dataset.contracts),
+    notice: p.querySelector('.notice')?.textContent ?? '',
+  }));
+  await b.page.click('#recovery .close');
+  await b.page.click('#open-bounties');
+  await b.page.waitForSelector('#bounties[data-area="false"]', { timeout: 15000 });
+  await b.page.click('#bounty-area');
+  await b.page.waitForSelector('#bounties[data-area="true"]', { timeout: 15000 });
+  await b.page.click('#bounty-area');
+  await b.page.waitForSelector('#bounties[data-area="false"]', { timeout: 15000 });
+  for (const c of [a, b]) {
+    assert(c.errors.length === 0, `${c.label} page errors: ${c.errors.join(' | ')}`);
+    await c.context.close();
+  }
+  assert(confirms <= 3, `${confirms} confirm calls`);
+  return { rejoined, stale, committed, confirm_calls: confirms, abandoned, recovery, bounty_area: 'joined and left' };
+};
+
 mkdirSync(OUT, { recursive: true });
 const results = {};
 let failed = 0;

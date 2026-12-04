@@ -10,7 +10,8 @@ import { h } from '../../shared/dom';
 import { display, t } from '../../shared/i18n';
 import { onAction } from '../../shared/input';
 import type { Screen } from '../../shared/screen';
-import { company, coop, street, type CoopRun, type Street } from './api';
+import { assistance, company, coop, street, type CoopRun, type Street } from './api';
+import { bountiesPanel, recoveryPanel, tradePanel, type Panel } from './services';
 
 const TICK_MS = 200; // shared_sanctuary.gd TICK_SECONDS
 const POLL_MS = 600; // ranked_combat.gd _poll_coop
@@ -47,11 +48,13 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
   const canvas = h('canvas', { id: 'street', class: 'street', width: '384', height: '224', 'aria-hidden': 'true' });
   const players = h('ul', { id: 'players', class: 'players', 'aria-label': t('ui.shared.players') });
   const social = h('div', { id: 'social', class: 'social' });
-  const town = h('div', { class: 'town', id: 'town' }, canvas, h('aside', {}, players, social));
+  const services = h('div', { class: 'services' });
+  const town = h('div', { class: 'town', id: 'town' }, canvas, h('aside', {}, players, social, services));
+  const assist = h('div', { id: 'coop-assist', class: 'coop-assist' });
   const turn = h('p', { id: 'coop-turn', class: 'coop-turn', role: 'status' });
   const runBox = h('div', { id: 'coop-run' });
   const back = h('button', { click: () => go('guild') }, t('ui.common.back'));
-  root.append(h('div', { class: 'online' }, h('h1', {}, t('ui.shared.tab')), notice, town, turn, runBox, back));
+  root.append(h('div', { class: 'online' }, h('h1', {}, t('ui.shared.tab')), notice, town, turn, assist, runBox, back));
   const say = (text: string) => {
     notice.textContent = text;
     announce(text);
@@ -78,6 +81,38 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
   const running = () => playing; // read after an await: another callback may have started the run
   const peers = new Map<string, { x: number; y: number; seq: number }>();
   const held = new Set<string>();
+  let service: Panel | null = null;
+  const openService = (make: (closed: () => void) => Panel) => {
+    service?.close();
+    const opened = make(() => {
+      if (service === opened) service = null;
+    });
+    service = opened;
+    town.after(opened.element);
+  };
+  const duelRoster = () => (chosen.size === 2 ? [...chosen] : roster.slice(0, 2));
+  services.append(
+    h(
+      'button',
+      { id: 'open-trades', click: () => openService((c) => tradePanel(api, snap?.you ?? '', '', signal, c)) },
+      t('ui.trade.pending'),
+    ),
+    h(
+      'button',
+      { id: 'open-recovery', click: () => openService((c) => recoveryPanel(api, signal, c)) },
+      t('ui.recovery.title'),
+    ),
+    h(
+      'button',
+      {
+        id: 'open-bounties',
+        click: () => openService((c) => bountiesPanel(api, snap?.you ?? '', duelRoster(), signal, c)),
+      },
+      t('ui.bounty.title'),
+    ),
+    // shortcut: the guild hall opens the guild profile; the hall scene with the Quest Board is SYSTEMS-01 #450 (R26).
+    h('button', { id: 'open-hall', click: () => go('guild') }, t('ui.quest_board.hall')),
+  );
 
   signal.addEventListener('abort', () => void street.leave(api), { once: true });
   const keydown = (event: KeyboardEvent) => {
@@ -162,6 +197,16 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
                 'button',
                 { 'data-invite': p.account, click: () => void act('/sanctuary/invitations', { to: p.account }) },
                 t('ui.shared.invite'),
+              )
+            : '',
+          p.account !== you
+            ? h(
+                'button',
+                {
+                  'data-trade-with': p.account,
+                  click: () => openService((c) => tradePanel(api, you, p.account, signal, c)),
+                },
+                t('ui.trade.title'),
               )
             : '',
         ),
@@ -281,6 +326,8 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
         const result = await coop.send(api, at, command, leave.signal);
         if (result.ok) {
           at = result.value;
+          const warning = at.bounty_warning;
+          if (warning) warn(command, warning.confirmation);
           return coopReply(at);
         }
         // A lost reply or a stale window: read the run, never resend. A newer revision means the command (or the
@@ -297,6 +344,8 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
         leave.abort();
         playing = false;
         runBox.replaceChildren();
+        assist.replaceChildren();
+        delete assist.dataset['kinds'];
         turn.textContent = '';
         town.hidden = false;
         entering = true;
@@ -308,6 +357,56 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
           entering = false;
         });
       },
+    };
+    // ranked_combat.gd: leaving a partner in danger needs a second, explicit confirmation.
+    function warn(command: Record<string, unknown>, confirmation: string): void {
+      say(t('ui.bounty.warning'));
+      assist.replaceChildren(
+        h('strong', {}, t('ui.bounty.warning_title')),
+        h(
+          'button',
+          {
+            id: 'confirm-exit',
+            click: () => {
+              assist.replaceChildren();
+              void coop.send(api, at, { ...command, bounty_confirmation: confirmation }, leave.signal).then((r) => {
+                if (r.ok) {
+                  at = r.value;
+                  play.offer(coopReply(at));
+                } else say(t('ui.shared.refused', failureCode(r.failure)));
+              });
+            },
+          },
+          t('ui.bounty.confirm_exit'),
+        ),
+        h('button', { click: () => assist.replaceChildren() }, t('ui.common.back')),
+      );
+    }
+    const showAssist = () => {
+      if (assist.querySelector('#confirm-exit')) return;
+      if (at.assistance_available !== true) {
+        assist.replaceChildren();
+        return;
+      }
+      const kinds = ['request', 'withdraw', ...(at.extraction_offer ? ['agree'] : [])];
+      const key = kinds.join();
+      if (assist.dataset['kinds'] === key) return;
+      assist.dataset['kinds'] = key;
+      assist.replaceChildren(
+        ...kinds.map((kind) =>
+          h(
+            'button',
+            {
+              'data-assist': kind,
+              click: () =>
+                void assistance(api, at, kind, leave.signal).then((r) => {
+                  if (!r.ok) say(t('ui.bounty.unavailable'));
+                }),
+            },
+            t(`ui.bounty.assist_${kind}`),
+          ),
+        ),
+      );
     };
     const play: ExpeditionPlay = playExpedition(host, coopReply(first), true);
     const showTurn = () => {
@@ -325,6 +424,7 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
       );
     };
     showTurn();
+    showAssist();
     const poll = async () => {
       const result = await coop.view(api, at.expedition_id, leave.signal);
       if (leave.signal.aborted) return;
@@ -333,6 +433,7 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
         play.offer(coopReply(at));
       }
       showTurn();
+      showAssist();
       setTimeout(() => void poll(), POLL_MS);
     };
     setTimeout(() => void poll(), POLL_MS);
@@ -373,7 +474,7 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
     if (signal.aborted) return;
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
-    if (snap && !playing) {
+    if (snap && !playing && !service) {
       let [dx, dy] = [0, 0];
       for (const code of held) {
         const d = KEYS[code];
