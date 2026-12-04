@@ -249,3 +249,26 @@ select:focus-visible {
   aspect-ratio: 640 / 220;
   overflow: hidden;
 }
+/* The loading screen (#445): the region illustration with a tip and real progress over the route. */
+.loading {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  background: #121212;
+}
+.loading .art {
+  max-width: min(64rem, 100%);
+  image-rendering: pixelated;
+}
+.loading .tip {
+  max-width: 40rem;
+  text-align: center;
+}
+.loading progress {
+  width: min(24rem, 80%);
+}

@@ -2,6 +2,8 @@
 // Z0–Z5, the prologue triggers T01–T15 play their scenes, dialogues and grants, the guild is named on the service
 // (R08), and the five contracts run as local expeditions through the expedition surface. Story flags live in this
 // page, as on desktop; each contract's settlement is the rules' and goes to the local save.
+import { showLoading } from '../../render/loading';
+import { audio } from '../../render/audio';
 import { h } from '../../shared/dom';
 import { display, t } from '../../shared/i18n';
 import { getSetting } from '../../shared/settings';
@@ -53,7 +55,11 @@ function contractName(id: string): string {
 }
 
 const screen: Screen = async ({ root, signal, api, go, announce }) => {
+  // loading_screen.gd: the local game, the content and the map, one step each; leaving removes it.
+  const loading = showLoading(root, 'ruins', 4);
+  signal.addEventListener('abort', () => loading.done(false), { once: true });
   const manifest = await localManifest(signal);
+  loading.step();
   const [assets, pack] = await Promise.all([
     loadManifest(signal),
     fetch(manifest.pack, { signal }).then((r) => r.json() as Promise<Record<string, string>>),
@@ -61,8 +67,10 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
   // A function, so TypeScript does not treat the flag as fixed after the first check.
   const left = () => signal.aborted;
   if (left()) return;
+  loading.step();
   const file = (path: string): unknown => JSON.parse(pack[PACK + path] ?? 'null');
   const opened = await LocalGame.open(manifest);
+  loading.step();
   if (left()) {
     if (opened.ok) opened.game.close();
     return;
@@ -130,6 +138,8 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
     signal,
   );
   if (left()) return;
+  loading.step();
+  loading.done();
 
   // ---- story panel -----------------------------------------------------------------------------------------------
   let advance: (() => void) | null = null;
@@ -212,6 +222,8 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
   // ---- map and triggers ----------------------------------------------------------------------------------------
   function showZone(name: string, entry = '', at?: Point): void {
     zone = zoneOf(name);
+    // audio_mix.gd SCENES: the cliff-to-quarter prologue bed, the guild hall's own.
+    audio().place(zone.data.zone === 'Z5' ? 'guild' : 'prologue');
     const arrival = at ?? zone.arrival(entry);
     if (!arrival) throw new Error(`No walkable arrival for ${name} via ${entry}`);
     const hidden = new Set(
@@ -353,7 +365,11 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
       update();
       const after = AFTER_CONTRACT[id];
       if (after?.flag) triggers.flags.add(after.flag);
-      for (const dlg of after?.dialogues ?? []) await dialogue(dlg);
+      for (const dlg of after?.dialogues ?? []) {
+        if (dlg === 'canto1:dlg_ending') audio().place('ending');
+        if (dlg === 'canto1:dlg_epilogue') audio().place('epilogue');
+        await dialogue(dlg);
+      }
     }
     busy = false;
     update();

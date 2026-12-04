@@ -1,9 +1,11 @@
 // Title (Godot boot.tscn menu over title_backdrop.tscn). Continue opens the local Sanctuary and New Game the Canto I story, as on desktop.
+import { audio } from '../../render/audio';
 import { h } from '../../shared/dom';
 import { t } from '../../shared/i18n';
 import type { Screen } from '../../shared/screen';
 
 const screen: Screen = async ({ root, signal, go }) => {
+  audio().place('title');
   const stage = h('div', { class: 'stage', 'aria-hidden': 'true' });
   const menu = h(
     'nav',

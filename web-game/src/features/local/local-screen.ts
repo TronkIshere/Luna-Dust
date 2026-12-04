@@ -1,5 +1,7 @@
 // Local play (#444): Continue and New Game open the local save and talk to the rules Worker, as the Godot client
 // talks to its bundled Java process. The run itself is drawn by the expedition surface (features/play, #445).
+import { showLoading } from '../../render/loading';
+import { audio } from '../../render/audio';
 import { h } from '../../shared/dom';
 import { t } from '../../shared/i18n';
 import type { Screen } from '../../shared/screen';
@@ -90,7 +92,10 @@ function confirmButton(label: string, confirm: string, act: () => void): HTMLBut
 }
 
 const screen: Screen = async ({ root, signal, go, announce }) => {
+  const loading = showLoading(root, 'sanctuary', 2);
+  signal.addEventListener('abort', () => loading.done(false), { once: true });
   const manifest = await localManifest(signal);
+  loading.step();
   if (signal.aborted) return;
   const notice = h('p', { class: 'notice', id: 'local-notice', 'aria-live': 'polite' });
   // A function, so TypeScript does not treat the flag as fixed after the first check.
@@ -101,6 +106,8 @@ const screen: Screen = async ({ root, signal, go, announce }) => {
   };
 
   const opened = await LocalGame.open(manifest);
+  loading.step();
+  loading.done(opened.ok);
   if (left()) {
     if (opened.ok) opened.game.close();
     return;
@@ -219,6 +226,7 @@ const screen: Screen = async ({ root, signal, go, announce }) => {
   }
 
   async function drawSanctuary(): Promise<void> {
+    audio().place('sanctuary');
     const reply = await game.query({ type: 'get_sanctuary' });
     if (signal.aborted) return;
     const view = reply.view ?? {};
