@@ -243,3 +243,9 @@ select:focus-visible {
   right: 10%;
   bottom: 1rem;
 }
+/* The battle stage (#445) above the combat HUD. */
+.expedition .arena {
+  grid-column: 1 / -1;
+  aspect-ratio: 640 / 220;
+  overflow: hidden;
+}

@@ -366,6 +366,7 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
     const party = roster.filter((m) => m.status === 'ready').slice(0, 4);
     run.hidden = false;
     canvas.hidden = true;
+    caption.hidden = true;
     const body = h('div', { id: 'local-body' });
     const notice = h('p', { class: 'notice', id: 'local-notice', 'aria-live': 'polite' });
     const embark = h('button', { id: 'start-run', disabled: party.length === 0 }, t('web.campaign.embark'));
@@ -393,6 +394,7 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
       notice.textContent = t('web.local.refused', first.code ?? first.type);
       run.hidden = true;
       canvas.hidden = false;
+      caption.hidden = false;
       map.refresh();
       return 'refused';
     }
@@ -428,6 +430,7 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
     });
     run.hidden = true;
     canvas.hidden = false;
+    caption.hidden = false;
     map.refresh();
     window.scrollTo(0, 0); // the run's page was taller than the map
     return ending;

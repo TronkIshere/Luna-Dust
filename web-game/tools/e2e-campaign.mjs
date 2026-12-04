@@ -181,17 +181,22 @@ async function contract(trace, index) {
   const collect = async () => {
     for (const [seq, event] of await events()) seen.set(seq, event);
   };
+  let fought = false;
   for (const [i, command] of trace.commands.slice(1).entries()) {
     await choose(command);
-    if (await page.$('#run[data-mode="combat"]')) {
-      if (!(await page.$(`#combat-${index}`)))
-        await shot(`${trace.commands[0].scenario_id.replace('canto1:', '')}-combat`).catch(() => undefined);
+    // The first turn of the contract's first fight, with the battle stage in view.
+    if (!fought && (await page.$('#run[data-mode="combat"]'))) {
+      fought = true;
+      await page.waitForTimeout(400); // the stage's art loads at the start of a fight
+      await page.$eval('#run', (e) => e.scrollIntoView());
+      await shot(`${trace.commands[0].scenario_id.replace('canto1:', '')}-combat`);
     }
     if (i % 5 === 4) await collect();
   }
   await collect();
   const stream = [...seen.keys()].sort((a, b) => a - b).map((k) => seen.get(k));
   const ending = await page.$eval('#run', (e) => e.dataset.ending);
+  const clips = Number(await page.$eval('#arena', (e) => e.dataset.clips ?? 0));
   await page.click('#to-sanctuary');
   await afterStory(index === 4 ? { line: 'canto1:dlg.ending.01', name: 'tidewarden-ending' } : undefined);
   await page.waitForSelector('#contract[hidden]', { state: 'attached', timeout: 30000 });
@@ -202,6 +207,8 @@ async function contract(trace, index) {
     events: stream.length,
     ending,
     events_match_baseline: isDeepStrictEqual(stream, trace.events),
+    fought,
+    stage_clips: clips,
     contract_index: Number(await page.$eval('.campaign', (e) => e.dataset.contract)),
   };
 }
@@ -276,6 +283,9 @@ try {
   const failures = [
     ...report.contracts.filter((c) => c.ending !== 'full_extraction').map((c) => `${c.contract} ended ${c.ending}`),
     ...report.contracts.filter((c) => !c.events_match_baseline).map((c) => `${c.contract} events differ`),
+    ...report.contracts
+      .filter((c) => c.fought && !(c.stage_clips > 0))
+      .map((c) => `${c.contract}: the battle stage played no clip`),
     ...(report.contracts.at(-1)?.contract_index === 5 ? [] : ['the contract count did not reach 5']),
     ...(report.ending_dialogues.length === 3 ? [] : ['the Tidewarden aftermath did not play']),
   ];
