@@ -146,20 +146,20 @@ Synchronised from the GitHub issue:
 
 - **Status:** IN PROGRESS
 - **Started:** 2026-12-05
-- **Branch:** feature/445-p15-play-01 (first PR: expedition and combat surface)
-- **PR:** first PR: expedition surface (this branch); more PRs follow
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** Expedition surface in `web-game/src/play/` (exploration, combat, result) driven by rules views; `Timeline` presents events in order with skip, hidden-tab and next-reply fast-forward; cues for light, stress tiers, intents, journal and result (ported from combat_journal.gd, exploration_hud.gd, stress_presentation.gd, ranked_combat.gd); content names from the core and canto1 tables (`display`); `?seed=N` test seed for local play; `tools/e2e-play.mjs`.
-- **Files changed:** web-game/src/play/*, src/features/local/local-screen.ts, src/local/{session,protocol,rules.worker}.ts, src/shared/i18n.ts, strings, styles.css, eslint.config.js, package.json, CONVENTIONS.md §7, tools/e2e-play.mjs, tools/e2e-local.mjs; evidence docs/planning/phases/evidence/p15-play/
-- **Tests run and results:** `validate_local.py --web-only` PASS (29 unit tests); `e2e-play.mjs` 9/9 (5 seeds + desperate retreat match the fixture event streams, reload mid-turn, defeat, hidden tab); `e2e-local.mjs` 12/12
-- **AC status:** AC2, AC3, AC4, AC5 evidenced for expedition runs (p15-play/README.md); AC1 open: Canto I story campaign, art scenes, audio and transitions
-- **Final interfaces and contracts:** `playExpedition(host, reply, animate)` in src/play/expedition.ts (host: body, signal, send, say, done); `Timeline.play/skip`; journal entries carry `data-event` and `data-seq`; command buttons carry `data-command` (CONVENTIONS §7)
-- **Known limitations / remaining work:** Story campaign (R07, R09, R10), Phaser scenes with character/enemy/boss art, audio and transitions, timed Ossuary stations (plain action only so far)
+- **Branch:** feature/445-p15-play-01 (merged #489); feature/445-p15-play-02 (Canto I story campaign)
+- **PR:** #489 expedition surface (merged cbfb4c34); second PR: Canto I story campaign (this branch)
+- **Last verified commit:** cbfb4c34
+- **Merged commit:** cbfb4c34 (first PR)
+- **Work completed:** PR 1 (#489): expedition surface in `web-game/src/play/` (exploration, combat, result) driven by rules views. `Timeline` presents events in order, with skip, hidden-tab and next-reply fast-forward. Cues for light, stress tiers, intents, journal and result. Content names come from the core and canto1 tables (`display`). `?seed=N` test seed; `tools/e2e-play.mjs`. PR 2: New Game opens the `campaign` route, a port of canto_campaign.gd. It has zones Z0–Z5 painted from the terrain modules, props and the guild hall plate (`src/render/canto-map.ts`); prologue triggers T01–T15 and zone geometry (`src/play/story.ts`); dialogue with choices; the guild named on the service via sign-in and guild, with a return path; and the five contracts on the expedition surface, with room dialogues, aftermath and the Tidewarden ending, epilogue and hook. The worker journals an Ossuary clock per command. `?layout=N` and `?test` test options. `tools/e2e-campaign.mjs`.
+- **Files changed:** PR 1: web-game/src/play/*, src/features/local/local-screen.ts, src/local/*, src/shared/i18n.ts, strings, styles.css, eslint.config.js, package.json, CONVENTIONS.md §7, tools/e2e-play.mjs, tools/e2e-local.mjs; evidence p15-play/. PR 2: src/features/local/campaign-screen.ts, src/play/story.ts(+test), src/render/canto-map.ts, src/render/assets.ts, src/app/router.ts, src/shared/screen.ts, src/features/{title,guild}/*, src/local/{protocol,rules.worker,save-store,session}.ts, rules BrowserRules.java (setClock, setCantoLayout), tools/{assets.json,export-assets.mjs,e2e-campaign.mjs}, strings, styles.css, package.json, CONVENTIONS.md §7; evidence p15-campaign/.
+- **Tests run and results:** `validate_local.py --web-only` PASS (32 unit tests; rules-check MATCH for the campaign traces); `e2e-campaign.mjs` PASS on 3 consecutive runs (15 triggers in order, guild named on the Java stack, 5 contracts equal the campaign.jsonl event streams with full_extraction, ending/epilogue/hook played); `e2e-play.mjs` 9/9; `e2e-local.mjs` 12/12; `e2e.mjs` all PASS
+- **AC status:** AC2–AC5 evidenced (p15-play/README.md, p15-campaign/README.md); AC1: story, boss routes and the campaign can be entered, explored and finished (p15-campaign); open for character/enemy/boss art, audio and transitions
+- **Final interfaces and contracts:** `playExpedition(host, reply, animate)` in src/play/expedition.ts; `Timeline.play/skip`; journal `data-event`/`data-seq`, buttons `data-command` (CONVENTIONS §7). Route `campaign`; `sessionStorage` keys `luna.campaign.detour` (story state across sign-in) and `luna.campaign.guild` (name handed back by the guild screen when `next === 'campaign'`). Worker open op `layout?`, send op `at?`; RunJournal `times?` (Ossuary clock per journal entry). `BrowserRules.setClock(ms)` and `setCantoLayout(n)`.
+- **Known limitations / remaining work:** Phaser scenes with character/enemy/boss art (including the Tidewarden grotto behind the ending); polygon terrain for the cliff and quarter, and NPC art (markers for now); audio and transitions; timed Ossuary station display. The story flags live in the page only, as on desktop, so a reload mid-story restarts the prologue.
 - **Blockers:** none
 - **Decisions made during execution:** —
 - **Downstream implications:** —
-- **Next exact action:** Merge the first PR, then port the Canto I campaign (canto_campaign.gd) onto the same surface
+- **Next exact action:** Merge the campaign PR, then the art/audio pass of #445
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0442.md; the documents in §C
 
 ### Upstream change notices
@@ -171,3 +171,4 @@ Synchronised from the GitHub issue:
 | Date | Session summary |
 |---|---|
 | 2026-12-05 | First PLAY PR: expedition and combat surface with fixture-parity e2e |
+| 2026-12-05 | Second PLAY PR: Canto I story campaign with full-campaign e2e against the baseline |

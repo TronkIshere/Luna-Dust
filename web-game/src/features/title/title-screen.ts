@@ -1,4 +1,4 @@
-// Title (Godot boot.tscn menu over title_backdrop.tscn). Continue and New Game open the local game, as on desktop.
+// Title (Godot boot.tscn menu over title_backdrop.tscn). Continue opens the local Sanctuary and New Game the Canto I story, as on desktop.
 import { h } from '../../shared/dom';
 import { t } from '../../shared/i18n';
 import type { Screen } from '../../shared/screen';
@@ -9,7 +9,7 @@ const screen: Screen = async ({ root, signal, go }) => {
     'nav',
     { class: 'menu panel', 'aria-label': 'Luna Dust' },
     h('button', { click: () => go('local') }, t('ui.title.continue')),
-    h('button', { click: () => go('local') }, t('ui.title.new_game')),
+    h('button', { click: () => go('campaign') }, t('ui.title.new_game')),
     h('button', { click: () => go('guild') }, t('ui.title.online')),
     h('button', { click: () => go('settings') }, t('ui.title.settings')),
   );

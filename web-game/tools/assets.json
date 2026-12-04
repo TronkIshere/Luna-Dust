@@ -25,6 +25,10 @@
     {
       "id": "title.logo_dust",
       "source": "res://assets/art/ui/title/logo_dust.png"
+    },
+    {
+      "id": "canto.plate.guild_hall",
+      "source": "res://assets/art/environment/world/world_guild_hall_layout.png"
     }
   ],
   "strips": [
@@ -46,6 +50,17 @@
       "source": "res://assets/art/characters/heroes/awakened/awakened_map.tres",
       "offset": [0, -26],
       "about": "CharacterArt.place_map: centered, offset (0, -26)"
+    }
+  ],
+  "folders": [
+    {
+      "prefix": "canto.prop",
+      "source": "res://assets/art/environment/canto_modules/props"
+    },
+    {
+      "prefix": "canto.terrain",
+      "source": "res://assets/art/environment/canto_modules/terrain",
+      "frame": 32
     }
   ]
 }

@@ -141,6 +141,35 @@ export function exportAssets({
       source,
     };
   }
+  // Every PNG of a folder under "<prefix>.<file name>": the Canto prop and terrain modules (#445). With `frame`, the
+  // image is a grid of frame x frame cells (a tiled material), loaded as a Phaser spritesheet.
+  for (const { prefix, source, frame } of spec.folders ?? []) {
+    const dir = sourcePath(gameDir, source);
+    if (!existsSync(dir)) fail(source, 'folder not found');
+    for (const file of readdirSync(dir)
+      .filter((name) => name.endsWith('.png'))
+      .sort()) {
+      const id = `${prefix}.${file.slice(0, -4)}`;
+      claim(id, `${source}/${file}`);
+      const image = png(join(dir, file));
+      const url = write(id, 'png', image.bytes);
+      if (frame === undefined) {
+        manifest.assets[id] = { kind: 'image', url, w: image.w, h: image.h, source: `${source}/${file}` };
+        continue;
+      }
+      if (image.w % frame !== 0 || image.h % frame !== 0)
+        fail(`${source}/${file}`, `size is not a multiple of ${frame}`);
+      manifest.assets[id] = {
+        kind: 'strip',
+        url,
+        frameWidth: frame,
+        frameHeight: frame,
+        frames: (image.w / frame) * (image.h / frame),
+        columns: image.w / frame,
+        source: `${source}/${file}`,
+      };
+    }
+  }
   for (const { id, source, offset } of spec.spriteFrames ?? []) {
     claim(id, source);
     if (!Array.isArray(offset) || offset.length !== 2)

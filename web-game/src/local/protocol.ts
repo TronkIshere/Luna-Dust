@@ -4,12 +4,14 @@ import type { SaveFiles } from './save-store';
 export interface RunJournal {
   readonly base: SaveFiles;
   readonly journal: readonly string[];
+  /** The Ossuary clock (ms) each journal entry was answered at; absent in saves from before #445. */
+  readonly times?: readonly number[];
   readonly last: string;
 }
 
 export type WorkerCall =
-  | { op: 'open'; rules: string; pack: string; seed: number; files: SaveFiles; run: RunJournal | null }
-  | { op: 'send'; envelope: string };
+  | { op: 'open'; rules: string; pack: string; seed: number; layout?: number; files: SaveFiles; run: RunJournal | null }
+  | { op: 'send'; envelope: string; at?: number };
 
 export type WorkerRequest = WorkerCall & { id: number };
 

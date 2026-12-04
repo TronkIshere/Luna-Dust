@@ -14,7 +14,7 @@ interface RosterEntry {
   status: string;
 }
 
-async function localManifest(signal: AbortSignal): Promise<LocalManifest> {
+export async function localManifest(signal: AbortSignal): Promise<LocalManifest> {
   const manifest = (await (await fetch('/generated/manifest.json', { signal })).json()) as {
     local?: { rules?: unknown; pack?: unknown };
     packs?: unknown;
@@ -22,12 +22,17 @@ async function localManifest(signal: AbortSignal): Promise<LocalManifest> {
   const { rules, pack } = manifest.local ?? {};
   if (typeof rules !== 'string' || typeof pack !== 'string' || typeof manifest.packs !== 'string')
     throw new Error('manifest has no local runtime');
-  const seed = Number(new URLSearchParams(location.search).get('seed') ?? NaN);
+  const query = new URLSearchParams(location.search);
+  const seed = Number(query.get('seed') ?? NaN);
+  const layout = Number(query.get('layout') ?? NaN);
   return {
     rules: `/${rules}`,
     pack: `/${pack}`,
     packs: manifest.packs,
-    ...(Number.isInteger(seed) && seed >= 0 ? { seed } : {}),
+    // Test options only: a fixed seed, and with it a review layout.
+    ...(Number.isInteger(seed) && seed >= 0
+      ? { seed, ...(Number.isInteger(layout) && layout > 0 ? { layout } : {}) }
+      : {}),
   };
 }
 

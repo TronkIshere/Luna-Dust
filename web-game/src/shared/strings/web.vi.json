@@ -50,5 +50,16 @@
   "web.local.unreadable": "Không đọc được bản lưu cục bộ. Nó được giữ nguyên: hãy xuất ra, khôi phục bản lưu trước, hoặc bắt đầu bản lưu mới.",
   "web.local.unsupported": "Trình duyệt này không chạy được game cục bộ.",
   "web.local.runtime_failed": "Luật chơi cục bộ không khởi động được.",
-  "web.play.skip": "Bỏ qua"
+  "web.play.skip": "Bỏ qua",
+  "web.campaign.walk": "WASD / phím mũi tên",
+  "web.campaign.beat_1": "Tới kiếm và giáp dưới dấu chỉ đường, rồi nhấn E.",
+  "web.campaign.beat_2": "Tới vũng nước dưới dấu chỉ đường, rồi nhấn E.",
+  "web.campaign.beat_3": "Đi tới mỏm nhìn biển phía nam.",
+  "web.campaign.beat_4": "Cổng đã mở. Theo lối đá phía đông sang sân phế tích.",
+  "web.campaign.hint_embers": "Kiểm tra đống than ở giữa sân (E)",
+  "web.campaign.hint_shard": "Kiểm tra mảnh giáp ở điện thờ (E)",
+  "web.campaign.hint_passage": "Kiểm tra lối cuối hành lang (E)",
+  "web.campaign.locked": "Cổng đang khóa. Hãy làm bước được đánh dấu.",
+  "web.campaign.contract": "Hợp đồng: %s",
+  "web.campaign.embark": "Lên đường"
 }

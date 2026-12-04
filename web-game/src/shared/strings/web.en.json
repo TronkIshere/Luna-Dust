@@ -50,5 +50,16 @@
   "web.local.unreadable": "Your local save could not be read. It is kept unchanged: export it, restore the previous save, or start a new save.",
   "web.local.unsupported": "This browser cannot run the local game.",
   "web.local.runtime_failed": "The local rules did not start.",
-  "web.play.skip": "Skip"
+  "web.play.skip": "Skip",
+  "web.campaign.walk": "WASD / arrow keys",
+  "web.campaign.beat_1": "Go to the sword and armour under the marker, then press E.",
+  "web.campaign.beat_2": "Go to the puddle under the marker, then press E.",
+  "web.campaign.beat_3": "Walk to the sea lookout to the south.",
+  "web.campaign.beat_4": "The way is open. Follow the stone path east to the ruin court.",
+  "web.campaign.hint_embers": "Check the embers in the middle of the court (E)",
+  "web.campaign.hint_shard": "Check the armour shard at the shrine (E)",
+  "web.campaign.hint_passage": "Check the passage at the end of the corridor (E)",
+  "web.campaign.locked": "The way is closed. Do the marked step first.",
+  "web.campaign.contract": "Contract: %s",
+  "web.campaign.embark": "Embark"
 }

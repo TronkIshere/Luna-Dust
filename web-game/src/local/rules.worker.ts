@@ -9,6 +9,8 @@ interface Rules {
   saveFiles(): string;
   start(seed: number): string;
   reply(envelope: string): string;
+  setClock(ms: number): void;
+  setCantoLayout(version: number): void;
 }
 
 /** -1 is player mode: seeds come from the cursor files in the save, as in the desktop runtime. */
@@ -43,7 +45,11 @@ function open(module: Rules, saved: SaveFiles, journal: RunJournal | null): Open
   if (journal) {
     const hash = begin(module, journal.base);
     let last = '';
-    for (const envelope of journal.journal) last = module.reply(envelope);
+    // Each command replays at the time it was first answered, so a timed Ossuary station resolves the same way.
+    journal.journal.forEach((envelope, index) => {
+      module.setClock(journal.times?.[index] ?? Date.now());
+      last = module.reply(envelope);
+    });
     const replayed = JSON.stringify(sorted(JSON.parse(module.saveFiles()) as SaveFiles));
     if (last === journal.last && replayed === JSON.stringify(sorted(saved))) {
       files = module.saveFiles();
@@ -61,15 +67,17 @@ function sorted(snapshot: SaveFiles): SaveFiles {
   return Object.fromEntries(Object.entries(snapshot).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
 }
 
-function send(module: Rules, envelope: string): Opened | Sent {
+function send(module: Rules, envelope: string, at: number): Opened | Sent {
   const message = JSON.parse(envelope) as { type?: string; command?: { type?: string } };
   const before = files;
   if (message.type === 'command_request' && message.command?.type === 'start_run') {
-    run = { base: JSON.parse(files) as SaveFiles, journal: [], last: '' };
+    run = { base: JSON.parse(files) as SaveFiles, journal: [], times: [], last: '' };
   }
+  module.setClock(at);
   const reply = module.reply(envelope);
   files = module.saveFiles();
-  if (run && message.type === 'command_request') run = { ...run, journal: [...run.journal, envelope], last: reply };
+  if (run && message.type === 'command_request')
+    run = { ...run, journal: [...run.journal, envelope], times: [...(run.times ?? []), at], last: reply };
   const ended = (JSON.parse(reply) as { view?: { ending?: unknown } }).view?.ending !== undefined;
   if (ended) run = null;
   return {
@@ -87,11 +95,12 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
     if (request.op === 'open') {
       rules ??= await load(request.rules, request.pack);
       seed = request.seed;
+      rules.setCantoLayout(request.layout ?? 0);
       value = open(rules, request.files, request.run);
     } else if (!rules) {
       throw new Error('rules_not_started');
     } else {
-      value = send(rules, request.envelope);
+      value = send(rules, request.envelope, request.at ?? Date.now());
     }
     self.postMessage({ id: request.id, ok: true, value } satisfies WorkerReply);
   } catch (error) {

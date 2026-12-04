@@ -17,7 +17,12 @@ export interface SaveRecord {
   readonly savedAt: string;
   readonly files: SaveFiles;
   /** The run in progress: the save before `start_run`, every envelope since, and the last reply (for the replay check). */
-  readonly run: { readonly base: SaveFiles; readonly journal: readonly string[]; readonly last: string } | null;
+  readonly run: {
+    readonly base: SaveFiles;
+    readonly journal: readonly string[];
+    readonly times?: readonly number[];
+    readonly last: string;
+  } | null;
 }
 
 export type StorageProblem = 'unavailable' | 'full' | 'failed';
@@ -51,13 +56,14 @@ export function parseRecord(value: unknown): SaveRecord | undefined {
   const r = value as Partial<Record<keyof SaveRecord, unknown>>;
   const files = (v: unknown): v is SaveFiles =>
     typeof v === 'object' && v !== null && Object.values(v).every((text) => typeof text === 'string');
-  const run = r.run as { base?: unknown; journal?: unknown; last?: unknown } | null | undefined;
+  const run = r.run as { base?: unknown; journal?: unknown; times?: unknown; last?: unknown } | null | undefined;
   const runOk =
     run === null ||
     (typeof run === 'object' &&
       files(run.base) &&
       Array.isArray(run.journal) &&
       run.journal.every((e) => typeof e === 'string') &&
+      (run.times === undefined || (Array.isArray(run.times) && run.times.every((n) => typeof n === 'number'))) &&
       typeof run.last === 'string');
   if (
     r.format !== SAVE_FORMAT ||
