@@ -19,8 +19,6 @@ import java.util.regex.Pattern;
 /** Pure settlement policy. The local authority persists the returned receipt once per expedition. */
 public final class ExpeditionConsequences {
     public static final int RECOVERY_STRESS = 5;
-    public static final int FULL_REWARD = 24;
-    public static final int PARTIAL_REWARD = 8;
     private static final Pattern ID = Pattern.compile("[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}");
 
     private ExpeditionConsequences() {}
@@ -216,10 +214,16 @@ public final class ExpeditionConsequences {
 
     public static Settled settle(Home home, Run run, Exploration.Ending ending, List<Exploration.PackItem> remainingPack,
                                  List<Scar> scars) {
+        return settle(home, run, ending, remainingPack, scars, 0);
+    }
+
+    public static Settled settle(Home home, Run run, Exploration.Ending ending, List<Exploration.PackItem> remainingPack,
+                                 List<Scar> scars, int carriedDust) {
         Objects.requireNonNull(ending, "ending");
+        if (carriedDust < 0) throw error("invalid_dust");
         remainingPack = List.copyOf(remainingPack);
         scars = List.copyOf(scars);
-        String signature = digest(run + "\n" + ending + "\n" + remainingPack + "\n" + scars);
+        String signature = digest(run + "\n" + ending + "\n" + remainingPack + "\n" + scars + "\n" + carriedDust);
         var previous = home.settlements().get(run.expeditionId());
         if (previous != null) {
             if (!previous.signature().equals(signature)) throw error("settlement_conflict");
@@ -266,11 +270,7 @@ public final class ExpeditionConsequences {
                     BurnSource.PACK_WIPE, quantity)));
         }
 
-        int gained = switch (ending.reward()) {
-            case FULL -> FULL_REWARD;
-            case PARTIAL -> PARTIAL_REWARD;
-            case NONE -> 0;
-        };
+        int gained = ending.securesLoot() ? carriedDust : 0;
         int week = Math.incrementExact(home.week());
         int balance = Math.addExact(home.lunaDust(), gained);
         var receipt = new Receipt(run.expeditionId(), ending, week, gained, balance, survivors, recoveredGear, returned,

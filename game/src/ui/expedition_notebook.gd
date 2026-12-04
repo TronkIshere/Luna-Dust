@@ -3,6 +3,7 @@ extends Control
 signal tab_requested(index: int)
 signal close_requested
 signal member_requested(id: String)
+signal leader_requested(id: String)
 signal equipment_requested(slot: String)
 
 const STYLE := preload("res://src/ui/combat_hud_style.gd")
@@ -19,6 +20,7 @@ const TABS := ["ui.explore.tab_company", "ui.explore.tab_pack", "ui.explore.tab_
 const GEAR := ["weapon", "armour", "trinket_1", "trinket_2"]
 const GEAR_BOXES := [Rect2(214, 258, 191, 29), Rect2(214, 289, 191, 29),
 	Rect2(214, 320, 94, 27), Rect2(311, 320, 94, 27)]
+const LEAD_BOX := Rect2(89, 309, 110, 20)
 
 var members: Array = []
 var selected: Dictionary = {}
@@ -30,6 +32,8 @@ var _slots: Array[Button] = []
 var _tab_buttons: Array[Button] = []
 var _previous: Button
 var _next: Button
+var _lead: Button
+var _leader := ""
 
 
 func _ready() -> void:
@@ -44,14 +48,22 @@ func _ready() -> void:
 	_next = _hotspot(Rect2(357, 36, 20, 19), _cycle.bind(1))
 	_previous.accessibility_name = tr("ui.explore.notebook_prev")
 	_next.accessibility_name = tr("ui.explore.notebook_next")
+	_lead = _hotspot(LEAD_BOX, func() -> void: leader_requested.emit(selected["id"]))
 
 
-func present(active_tab: int, chamber: String, party: Array, member: Dictionary, gear: Dictionary) -> void:
+func present(active_tab: int, chamber: String, party: Array, member: Dictionary, gear: Dictionary,
+		leader: String, locked: bool) -> void:
 	tab = active_tab
 	_chamber = chamber
 	members = party
 	selected = member
 	_gear = gear
+	_leader = leader
+	var leading: bool = selected.get("id") == _leader
+	_lead.visible = tab == 0 and not selected.is_empty()
+	_lead.disabled = locked or leading
+	_lead.accessibility_name = tr("ui.notebook.leading" if leading else "ui.notebook.lead")
+	_lead.tooltip_text = _lead.accessibility_name
 	var x := 29.0
 	for index in 3:
 		var label := tr(TABS[index])
@@ -144,6 +156,10 @@ func _draw_company() -> void:
 	_text(tr("ui.explore.notebook_formation"), Rect2(14, 34, 150, 14), MUTE, 16)
 	_text(tr("ui.explore.notebook_front"), Rect2(155, 34, 41, 14), MUTE, 14, HORIZONTAL_ALIGNMENT_RIGHT)
 	_text(tr("ui.explore.notebook_back"), Rect2(14, 309, 75, 19), MUTE, 14)
+	if _lead.visible:
+		_plate(LEAD_BOX, TILE, RULE if _lead.disabled else GOLD)
+		_text(_lead.accessibility_name, LEAD_BOX, MUTE if _lead.disabled else STYLE.GOLD_TEXT,
+			16, HORIZONTAL_ALIGNMENT_CENTER)
 	for index in members.size():
 		var member: Dictionary = members[index]
 		var box := _card_box(index)
@@ -158,6 +174,8 @@ func _draw_company() -> void:
 		_texture(portrait, Rect2(37, y + 7, 24, 24))
 		draw_rect(Rect2(36, y + 6, 26, 26), EDGE if active else RULE, false)
 		_text(RankedArena.short_name(member["id"]), Rect2(67, y + 1, 127, 17), TEXT, 16)
+		if member["id"] == _leader:
+			STYLE.draw_diamond(self, Vector2(187, y + 22), STYLE.GOLD_TEXT, 3)
 		var stats: Dictionary = member.get("dossier", {}).get("stats", {})
 		if stats.has("level"):
 			_text(tr("ui.combat.level_short") % int(stats["level"]), Rect2(67, y + 15, 89, 13), MUTE, 15)

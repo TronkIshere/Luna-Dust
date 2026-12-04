@@ -377,6 +377,9 @@ func _present_accepted(response: Dictionary, command: Dictionary) -> void:
 	last_events = events
 	if expedition_mode and not command.is_empty():
 		_log_accepted(command, events, next)
+	if command.get("type") == "mine" and DescentGateArt.is_dust_vein(str(command.get("deposit_id", ""))) \
+			and _room != null and _room.is_visible_in_tree():
+		await _room.play_dust_strike(command["deposit_id"], int(next["light"]))
 	if next["type"] in ["combat", "exploration"]:
 		var metadata := await _presentation_metadata()
 		next = _decorate_presentation(next, metadata)
@@ -595,7 +598,10 @@ func _result_message(view: Dictionary) -> String:
 	var message := tr(id)
 	if expedition_mode and view.has("settlement"):
 		var receipt: Dictionary = view["settlement"]
-		message += "\n" + tr("ui.ranked.dust_awarded") % int(receipt["dust_awarded"])
+		if int(receipt.get("gold_awarded", 0)) > 0:
+			message += "\n" + tr("ui.shop.gold") % int(receipt["gold_awarded"])
+		if int(receipt["dust_awarded"]) > 0:
+			message += "\n" + tr("ui.ranked.dust_awarded") % int(receipt["dust_awarded"])
 		if not receipt["deaths"].is_empty() or not receipt["burns"].is_empty():
 			message += "\n" + tr("ui.ranked.memorials_burns") % [receipt["deaths"].size(), receipt["burns"].size()]
 	return message
@@ -1363,7 +1369,7 @@ func _present_sanctuary(response: Dictionary) -> bool:
 	for receipt: Dictionary in view["settlements"]:
 		for death: Dictionary in receipt["deaths"]:
 			memorials.append(death)
-	_sanctuary.present_company(view, int(_provisions.get("gold", -1)))
+	_sanctuary.present_company(view, int(_provisions.get("gold", view.get("gold", -1))))
 	if _sanctuary.present_mineral_stash(view.get("mineral_stash", [])) != OK:
 		return false
 	var routes: Array[Dictionary] = []

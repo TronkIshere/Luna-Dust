@@ -73,16 +73,33 @@ public final class HostedCoopExpeditionTest {
                 "company replay after full extraction grants the transferred instance to gear exactly once");
         verifyDeferredReceipt();
         var fullExit = Exploration.Ending.FULL_EXTRACTION;
-        check(ExpeditionReward.earned(fullExit,false,true,true,2,false).equals(new ExpeditionReward(116,2)),
-                "only a winning boss extraction pays rare Dust");
-        check(ExpeditionReward.earned(fullExit,true,true,true,1,false).equals(new ExpeditionReward(158,0)),
-                "even a winning roll on a guild quest pays only gold");
-        check(ExpeditionReward.earned(fullExit,false,true,false,1,false).dust() == 0
-                && ExpeditionReward.earned(fullExit,false,false,true,1,false).dust() == 0,
-                "missing either the roll or the boss gives no Dust");
-        check(ExpeditionReward.earned(Exploration.Ending.PARTIAL_EXTRACTION,false,true,true,0,false).equals(new ExpeditionReward(0,0))
-                && ExpeditionReward.earned(Exploration.Ending.PARTY_WIPE,false,true,true,3,true).equals(new ExpeditionReward(0,0)),
-                "empty partial extraction and wipe pay nothing");
+        check(ExpeditionReward.gold(fullExit, false, 2, false) == 116
+                && ExpeditionReward.gold(fullExit, true, 1, false) == 158, "Extraction and quest rewards pay gold");
+        check(ExpeditionReward.gold(Exploration.Ending.PARTIAL_EXTRACTION, false, 0, false) == 0
+                && ExpeditionReward.gold(Exploration.Ending.PARTY_WIPE, false, 3, true) == 0,
+                "Empty partial extraction and wipe pay no gold");
+        verifyDust(content);
+    }
+
+    private static void verifyDust(HostedAuthority.Content content) throws Exception {
+        var run = hosted(content);
+        var layout = content.expedition().generator().generate(SEED, true, true);
+        String exit = layout.exitsByRoom().get(layout.entry()).entrySet().stream()
+                .filter(entry -> entry.getValue().equals("room-1")).findFirst().orElseThrow().getKey();
+        for (long account : List.of(FIRST, SECOND)) run.explore(account, Map.of("type", "move", "exit_id", exit), OPENING);
+        var mine = Map.of("type", "mine", "deposit_id", DustVeins.PREFIX + "1");
+        for (int i = 0; i < DustVeins.STRIKES; i++) run.explore(i % 2 == 0 ? FIRST : SECOND, mine, OPENING);
+        var first = (Map<?, ?>) ((Map<?, ?>) run.view(FIRST, OPENING).get("view")).get("expedition");
+        var second = (Map<?, ?>) ((Map<?, ?>) run.view(SECOND, OPENING).get("view")).get("expedition");
+        check(first.get("dust_budget").equals(10) && first.get("dust_carried").equals(0)
+                        && second.get("dust_carried").equals(2) && first.get("dust_veins").equals(second.get("dust_veins")),
+                "Co-op shares the finite vein and credits its two Dust to the final miner");
+        try {
+            run.explore(FIRST, mine, OPENING);
+            throw new AssertionError("A companion cannot collect a completed vein twice");
+        } catch (HostedCoopExpedition.Refused expected) {
+            check(expected.getMessage().equals("invalid_command"), "A completed co-op vein rejects further strikes");
+        }
     }
 
     private static void verifyDeferredReceipt() {

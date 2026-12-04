@@ -101,7 +101,6 @@ public final class HostedCoopExpedition {
     private final Map<String, MineralDeposits.Claim> mineralClaims = new HashMap<>();
     private final Map<String, Long> mineralOddRecipients = new HashMap<>();
     private final Map<Long, List<MineralSource>> mined = new HashMap<>();
-    private Long sharedRewardInitiator;
     private long nextFight = 1;
 
     public HostedCoopExpedition(String id, Company first, Company second, String scenario, String difficulty, int seed, Object modifier)
@@ -144,9 +143,10 @@ public final class HostedCoopExpedition {
             Player b = prepare(id, second, scenario, difficulty, seed, pinned, layoutVersion, variant, forgeEnabled, sharedPriestessRules);
             for (Player player : List.of(a, b)) {
                 player.run().embarkedAt = embarkedAt;
-                player.run().dustDrop = dustDrop;
+                player.run().hostedEconomy = dustDrop != null;
                 player.run().rewardScenario = scenario;
             }
+            b.run().dustVeins = a.run().dustVeins;
             CoopPartyRules.validateBoth(a.roster(), b.roster());
             if (!a.state().rulesHash().equals(b.state().rulesHash())) throw new Refused("mismatched_content");
             players = Map.of(a.account(), a, b.account(), b);
@@ -220,10 +220,6 @@ public final class HostedCoopExpedition {
         Player player = player(account);
         if (!player.ended()) return null;
         var receipt = new HashMap<>(player.run().snapshot.settlement());
-        if (sharedRewardInitiator != null) {
-            long whole = ((Number) receipt.get("dust_awarded")).longValue();
-            receipt.put("dust_awarded", whole / 2 + (account == sharedRewardInitiator ? whole % 2 : 0));
-        }
         var cargo = claimedGear(account);
         FallenGear.removeCargoFromOrdinaryLoot(receipt, cargo.stream().map(FallenGear.Transfer::packId)
                 .collect(java.util.stream.Collectors.toSet()));
@@ -287,7 +283,9 @@ public final class HostedCoopExpedition {
         if (!(command.get("type") instanceof String kind)) throw new Refused("invalid_command");
         Player other = peer(account);
         var before = acting.state();
-        if (kind.equals("mine")) return mine(acting, other, command.get("deposit_id"), at);
+        if (kind.equals("mine") && !DustVeins.isVein(command.get("deposit_id"))) {
+            return mine(acting, other, command.get("deposit_id"), at);
+        }
         if (kind.equals("loot_corpse")) return lootCorpse(acting, other, command);
         if (kind.equals("recover_gear") && command.get("item_id") instanceof String item
                 && transfers.containsKey(FallenGear.inventoryId(account, item))) throw new Refused("fallen_gear_unavailable");
@@ -308,6 +306,7 @@ public final class HostedCoopExpedition {
             if (shared != null) other.run().entered(shared.exploration(), at.toEpochMilli());
         }
         acting.run().snapshot = accepted.snapshot();
+        acting.run().acceptDust(accepted.dustHit());
         if (shared != null) other.run().snapshot = shared;
         if (sharedLoot && !other.ended() && destination.resolved().contains(destination.roomId())) {
             replaceExploration(other, CoopExplorationBridge.observeResolution(other.state(), destination, overflow));
@@ -579,9 +578,6 @@ public final class HostedCoopExpedition {
 
     private void finish(Fight fight, Instant at) {
         var result = fight.snapshot;
-        if (sharedRewardInitiator == null && fight.participants.size() == 2 && result.battle().outcome() == RankedBattle.Outcome.VICTORY) {
-            sharedRewardInitiator = fight.initiator.account();
-        }
         for (long account : fight.participants) {
             Player player = player(account);
             var previous = player.run().snapshot;
@@ -596,7 +592,6 @@ public final class HostedCoopExpedition {
             fight.actors.stream().filter(actor -> actor.account() == account).forEach(actor -> minds.put(actor.localId(), result.minds().get(actor.id())));
             var consequences = previous.consequences();
             if (result.battle().outcome() == RankedBattle.Outcome.VICTORY && resolved.state().ending() == null) {
-                player.run().recordBossVictory(result.battle().encounterId());
                 if (player.run().recordPatrolVictory(result.battle().encounterId(), fight.room, at.toEpochMilli())) {
                     consequences = ExpeditionConsequences.recordVictory(consequences, "battle-" + fight.id);
                 }
@@ -607,7 +602,7 @@ public final class HostedCoopExpedition {
         }
         if (result.battle().outcome() == RankedBattle.Outcome.VICTORY && fight.participants.size() == 1) {
             Player other = peer(fight.initiator.account());
-            if (!other.ended()) {
+            if (!other.ended() && fight.initiator.state().resolved().contains(fight.room)) {
                 other.run().recordPatrolVictory(result.battle().encounterId(), fight.room, at.toEpochMilli());
                 replaceExploration(other, CoopExplorationBridge.observeResolution(other.state(), fight.initiator.state(), List.of()));
             }

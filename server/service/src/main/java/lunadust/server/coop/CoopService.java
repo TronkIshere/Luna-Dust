@@ -126,7 +126,7 @@ final class CoopService {
             var members = List.of(new Member(first, choices.getFirst().roster(), a.sequence(), a.effect()),
                     new Member(second, choices.getLast().roster(), b.sequence(), b.effect()));
             String session = expeditions.newCooperativeSession(first, second);
-            boolean dustDrop = seeds.nextInt(1000) == 0;
+            boolean dustDrop = false; // The persisted field still marks hosted economy during replay.
             var prepared = authority(session, version, seed, members, scenario, difficulty, expeditions.cooperativeModifier(), true, dustDrop, routeVersion, embarkedAt, variant, true);
             var pinned = new java.util.HashMap<>(Map.<String, Object>of("scenario", scenario, "difficulty", difficulty, "modifier", prepared.pinnedModifier(),
                     "recovery_v1", true, "dust_drop_v1", dustDrop, "session_id", session, "layout_version", routeVersion, "embarked_at_ms", embarkedAt));

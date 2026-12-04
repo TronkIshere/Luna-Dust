@@ -82,7 +82,8 @@ func run() -> void:
 		"Expedition Hall with a north exit keeps its matching modular layout")
 	await _check_tidal_pool(room, with_knight, args)
 	_check_seeded_rooms(room, with_knight)
-	check(room.present(view) == OK, "Restore the expedition fixture after the Hall checks")
+	await _check_descent_gate(room, hud, with_knight)
+	check(room.present(view) == OK and hud.present(view) == OK, "Restore the expedition fixture after the room checks")
 	var pack_slots := hud.get_node_or_null("%PackSlots") as Control
 	var meal := hud.get_node_or_null("%Meal") as Label
 	var meal_before := meal.text if meal != null else ""
@@ -467,6 +468,87 @@ func check_ruins_routes(room: ExplorationRoom, baseline: Dictionary) -> void:
 				seamless = seamless and tile_image.get_pixel(first * 16 + edge_pixel, 15) == tile_image.get_pixel(second * 16 + edge_pixel, 0)
 	check(seamless, "All 36 floor tile pairings meet exactly on both axes in the rendered atlas")
 	arena.queue_free()
+
+
+func _check_descent_gate(room: ExplorationRoom, hud: ExplorationHud, baseline: Dictionary) -> void:
+	var dust_id := DescentGateArt.DUST_VEIN_PREFIX + "1"
+	for entry: Array in [
+		["canto1:ossuary.a1", ["east"]],
+		["canto1:ossuary.p1", ["west"]],
+		["canto1:ossuary.p2", ["west", "east"]],
+		["canto1:ossuary.p3", ["west"]],
+		["canto1:ossuary.p5", ["west"]],
+	]:
+		room.reset_room()
+		var data := baseline.duplicate(true)
+		data["expedition"]["room_template"] = entry[0]
+		data["expedition"]["chart_mode"] = "sketch"
+		data["expedition"]["actions"] = ["move"]
+		data["exits"] = entry[1]
+		if entry[0] == "canto1:ossuary.p3":
+			data["expedition"]["dust_veins"] = [{"id": dust_id, "strikes": 0}]
+			data["expedition"]["dust_budget"] = 10.0
+			data["expedition"]["dust_carried"] = 0.0
+		check(room.present(data) == OK and room._geometry.has("art") and not room.tiles.visible,
+			"Descent Gate V3 shows the approved plate for " + str(entry[0]))
+		if not room._geometry.has("art"):
+			continue
+		var reachable := walkable_points(room)
+		for exit: String in entry[1]:
+			var threshold := room._door_position(exit)
+			var nodes := reachable.keys()
+			check(room._can_walk(threshold) and room._can_walk(room._geometry["arrival"][exit])
+				and nodes.any(func(point: Vector2i) -> bool: return Vector2(point).distance_to(threshold) < 6.0),
+				"Descent Gate V3 reaches the %s door in %s" % [exit, entry[0]])
+		if data["expedition"].has("dust_veins"):
+			var vein: Vector2 = room._mineral_sites.get(dust_id, Vector2.INF)
+			check(reachable.keys().any(func(point: Vector2i) -> bool: return Vector2(point).distance_to(vein) < 24.0),
+				"Hang Rễ Bụi vein is reachable from the room spawn")
+			var at: Vector2 = reachable.keys().reduce(func(closest: Vector2, point: Vector2i) -> Vector2:
+				return Vector2(point) if Vector2(point).distance_to(vein) < closest.distance_to(vein) else closest,
+				room.player.position)
+			room.player.position = at
+			room._update_mineral_proximity()
+			check(room._mineral_in_reach.get("strikes") == 0, "The active vein projects mining progress")
+			var requests: Array[Dictionary] = []
+			var record := func(action: Dictionary) -> void: requests.append(action)
+			hud.action_requested.connect(record)
+			hud.present(data)
+			hud.set_mineral_in_reach(room._mineral_in_reach)
+			var press := InputEventKey.new()
+			press.physical_keycode = KEY_E
+			press.pressed = true
+			hud.handle_walk_input(press)
+			press.echo = true
+			hud.handle_walk_input(press)
+			check(requests == [{"type": "mine", "deposit_id": dust_id}],
+				"Only a new E press strikes the Luna Dust vein")
+			var glow := room.lantern.energy
+			var fuel_before := room._light_level
+			room.play_dust_strike(dust_id, int(data["light"]) - 2)
+			check(room._mining_fx.visible, "A confirmed strike raises the pick")
+			while room._mining_fx.visible:
+				await process_frame
+			if room._light_fade.is_running():
+				await room._light_fade.finished
+			check(not room._mining_fx.visible and room.sprite.rotation == 0.0
+				and is_equal_approx(room._light_level, fuel_before - 2) and room.lantern.energy < glow,
+				"One strike finishes, restores the pose and fades the light")
+			var flame: float = (room._carried_lantern.material as ShaderMaterial).get_shader_parameter("flame")
+			room._set_lantern_level(fuel_before, true)
+			await room._light_fade.finished
+			check(room.lantern.energy > glow - 0.001
+				and (room._carried_lantern.material as ShaderMaterial).get_shader_parameter("flame") > flame,
+				"Refilling restores the glass flame and the glow")
+			data["expedition"]["dust_veins"][0]["strikes"] = 8
+			check(room.present(data) == OK and room._mineral_in_reach.get("strikes") == 8
+				and room._mineral_markers.get_child(0).animation == &"mined", "The spent vein uses the broken sprite")
+			hud.set_mineral_in_reach(room._mineral_in_reach)
+			press.echo = false
+			hud.handle_walk_input(press)
+			check(requests.size() == 1, "E cannot collect a Luna Dust vein twice")
+			hud.set_mineral_in_reach({})
+			hud.action_requested.disconnect(record)
 
 
 func walkable_points(room: ExplorationRoom) -> Dictionary:

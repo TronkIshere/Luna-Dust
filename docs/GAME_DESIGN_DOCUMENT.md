@@ -274,7 +274,7 @@ Each co-op decision has 30 seconds on the server clock. Reconnect keeps the same
 
 ### 12.2 Bounty hunts [A]
 
-Sanctuary posts bounties for server-verified incidents such as extracting early after a partner requests assistance in a qualifying dungeon emergency. A hunter can earn in-game Luna Dust by defeating the wanted player in a designated hunt. Hunts are turn-based and carry no permanent character death or PvP item transfer. See [P5 bounty rules and acceptance](planning/phases/P5_ONLINE_BACKEND_FOUNDATION.md#62-abandonment-bounties).
+Sanctuary posts bounties for server-verified incidents such as extracting early after a partner requests assistance in a qualifying dungeon emergency. A hunter can earn gold by defeating the wanted player in a designated hunt. Hunts are turn-based and carry no permanent character death or PvP item transfer. See [P5 bounty rules and acceptance](planning/phases/P5_ONLINE_BACKEND_FOUNDATION.md#62-abandonment-bounties).
 
 The server qualifies danger when a partner has a living member at Last Breath in an unresolved encounter. The request for assistance is specific to that encounter and can be withdrawn. Agreed extraction, splitting the party and extraction during reconnect grace do not qualify. The grace ends 30 seconds after the partner's last recorded contact. Regular polling remains live within a two-second heartbeat tolerance. Early extraction before the objective displays a consequence warning tied to the current expedition revision and request. The endangered partner can agree to that issued warning. A contract is posted only after the warned extraction is accepted while the danger remains.
 

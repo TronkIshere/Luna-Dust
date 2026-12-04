@@ -41,7 +41,7 @@ func run(controller: Node, fixture_path: String) -> void:
 		await _canto_boss(test["boss"], int(test.get("layout_version", 3 if test.get("world_review", false) else 1)))
 		return
 	if test.get("travel_route") is String:
-		await _check_direct_travel(test["travel_route"], str(test.get("check_pack_key", "")))
+		await _check_direct_travel(test["travel_route"], str(test.get("check_pack_key", "")), test.get("check_walk_cycles", false))
 		return
 	if test.get("ending") not in ["full_extraction", "desperate_retreat"]:
 		_fail("Invalid packaged expedition ending")
@@ -94,7 +94,7 @@ func run(controller: Node, fixture_path: String) -> void:
 	_fail("Expedition did not end in 180 commands")
 
 
-func _check_direct_travel(route: String, pack_key := "") -> void:
+func _check_direct_travel(route: String, pack_key := "", check_walk_cycles := false) -> void:
 	var sanctuary := _controller.get_node("UI/SanctuaryScreen") as SanctuaryScreen
 	if not sanctuary.select_route(route) or not _embark_ids(FOUNDERS) or not await _advanced(1):
 		_fail("Could not enter the new Canto route")
@@ -118,7 +118,26 @@ func _check_direct_travel(route: String, pack_key := "") -> void:
 	if _hud._inspected_member().get("id") != FOUNDERS[1] or _hud._equipment_item("weapon") == weapon:
 		_fail("Selecting another member did not refresh their dossier")
 		return
-	notebook._cards[0].pressed.emit()
+	var at := _room.player.position
+	var lamp := _room._carried_lantern
+	for index in [1, 2, 3, 0, 1]:
+		notebook._cards[index].pressed.emit()
+		if notebook._lead.disabled:
+			_fail("Could not select a different party leader")
+			return
+		notebook._lead.pressed.emit()
+		if (_hud.selected_member_id() != FOUNDERS[index]
+			or _room.sprite.sprite_frames != CharacterArt.frames(FOUNDERS[index], false)
+			or lamp.get_parent() != _room.sprite or not lamp.is_visible_in_tree()
+			or not _room.player.position.is_equal_approx(at) or not notebook._lead.disabled):
+			_fail("The selected leader did not take over the map lantern")
+			return
+		if check_walk_cycles and index > 0:
+			await _press_key(KEY_TAB)
+			if not await _check_leader_walk_cycle(FOUNDERS[index]):
+				return
+			await _press_key(KEY_TAB)
+	print("DUNGEON LEADER PASS four party members can take over the lantern")
 	await _capture("company-dossier")
 	await _press_key(KEY_TAB)
 	if _hud.has_overlay() or _room._available.is_empty():
@@ -137,6 +156,9 @@ func _check_direct_travel(route: String, pack_key := "") -> void:
 	if not await _advanced(2) or _view()["room_id"] == first["room_id"]:
 		_fail("Could not walk through the entrance without a station")
 		return
+	if _hud.selected_member_id() != FOUNDERS[1] or _room.sprite.sprite_frames != CharacterArt.frames(FOUNDERS[1], false):
+		_fail("Changing rooms replaced the selected leader")
+		return
 	await _capture("travel-next-room")
 	if not pack_key.is_empty() and not await _check_pack_oil(pack_key):
 		return
@@ -152,11 +174,51 @@ func _check_direct_travel(route: String, pack_key := "") -> void:
 		get_tree().quit()
 
 
+func _check_leader_walk_cycle(id: String) -> bool:
+	var at := _room.player.position
+	var action := ""
+	for direction: String in ["walk_right", "walk_left", "walk_down", "walk_up"]:
+		var step: Vector2 = {"walk_right": Vector2.RIGHT, "walk_left": Vector2.LEFT,
+			"walk_down": Vector2.DOWN, "walk_up": Vector2.UP}[direction]
+		var clear := true
+		for distance in range(4, 45, 4):
+			var point := at + step * distance
+			if not _room._can_walk(point) or _room._available.any(func(exit: String) -> bool:
+				return _room._door_position(exit).distance_to(point) < 10.0):
+				clear = false
+				break
+		if clear:
+			action = direction
+			break
+	if action.is_empty():
+		_fail("No clear test path for " + id)
+		return false
+	var observed := {}
+	var until := Time.get_ticks_msec() + 850
+	Input.action_press(action)
+	while observed.size() < 4 and Time.get_ticks_msec() < until:
+		await get_tree().process_frame
+		var frame := _room.sprite.frame
+		if _room.sprite.is_playing() and not observed.has(frame):
+			observed[frame] = true
+			await _capture("walk-%s-%d" % [id, frame])
+	Input.action_release(action)
+	var distance := at.distance_to(_room.player.position)
+	_room.player.position = at
+	if observed.size() != 4 or distance < 10.0 or _room.sprite.sprite_frames != CharacterArt.frames(id, false):
+		_fail("The walk animation did not advance in the room for " + id)
+		return false
+	print("DUNGEON WALK CYCLE PASS ", id, " frames=", observed.size(), " distance=", snappedf(distance, 0.1))
+	return true
+
+
 func _walk_through_door(direction: String, door: Vector2) -> bool:
-	var action: String = {"north": "walk_up", "east": "walk_right",
-		"south": "walk_down", "west": "walk_left"}[direction]
-	var inward: Vector2i = ExplorationRoom.INWARD[direction]
-	_room.player.position = door + Vector2(inward) * 16.0
+	var default_arrival := door + Vector2(ExplorationRoom.INWARD[direction]) * 16.0
+	var arrival: Vector2 = _room._geometry.get("arrival", {}).get(direction, default_arrival)
+	var toward := (door - arrival).normalized()
+	var action: String = {Vector2.UP: "walk_up", Vector2.RIGHT: "walk_right",
+		Vector2.DOWN: "walk_down", Vector2.LEFT: "walk_left"}[toward]
+	_room.player.position = arrival
 	if not _room._can_walk(_room.player.position):
 		_fail("No walkable approach to " + direction)
 		return false

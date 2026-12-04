@@ -13,16 +13,16 @@
 | Quartermaster in Z5 | Ration 10 gold, bandage 15 gold, lantern oil 20 gold |
 | Sanctuary rest | 10 gold |
 | Abandonment bounty | 40 gold per successful hunt, from a budget of 240 gold |
-| Luna Dust | 2 LD on a winning 1-in-1,000 server roll, conditional on defeating the boss and fully extracting from a dedicated Canto boss route. Guild quests award zero LD. |
+| Luna Dust | Mine dungeon veins for 2 LD per completed vein. Easy has 10 LD, Medium 30 LD, Hard 60 LD, and Hell 110 LD per run. The same limits apply to a co-op party, with each completed vein going to the player who finished it. |
 | Devnet conversion | 10,000 tLD burns for 1 devnet SOL, or 100,000 lamports per tLD. |
 
-Retreat and wipes award no gold or LD. Purchased supplies are stored by the server and selected before embarking. Inventory and the two balances survive a restart. The conversion rate and reward figures are tuning values for playtests. See the [weapon bridge and devnet flow](planning/phases/evidence/P9_WEAPON_MARKET.md).
+Full and partial extraction bank the Luna Dust carried from completed veins. Missions pay gold. Desperate retreat and wipes forfeit collected Luna Dust and award no gold. Purchased supplies are stored by the server and selected before embarking. See the [weapon bridge and devnet flow](planning/phases/evidence/P9_WEAPON_MARKET.md).
 
-Sections 0–2 retain the original economy proposals and historical values. Use the table above for current online prices and rewards. Existing recorded expeditions replay with their original rules.
+Sections 0–2 retain the original economy proposals and historical values. Use the table above for current online prices and rewards. Previously settled receipts retain their recorded balances.
 
 ## 0. Principles [A] (PROPOSED unless marked CONFIRMED)
 
-1. **The economy is a consequence of play.** Luna Dust comes from *completing and extracting from* expeditions. It does not come from logins, kills, or time online.
+1. **The economy is a consequence of play.** Luna Dust comes from mining dungeon veins and extracting with the haul.
 2. **One primary currency: Luna Dust** (CONFIRMED). Other resources are ordinary game data unless there is a strong reason otherwise.
 3. **Power cannot be bought.** LD buys preparation, recovery, and services. It never buys stats beyond what play gives, time skips, or revival.
 4. **The game is complete without crypto.** Blockchain features are a planned later layer (§6), added when justified.

@@ -44,6 +44,11 @@ static func valid(view: Dictionary) -> bool:
 		return false
 	if data.has("ossuary_evidence") and not data["ossuary_evidence"] is bool:
 		return false
+	if data.has("dust_budget"):
+		var budget: Variant = data["dust_budget"]
+		if not is_integer(budget, 10, 110) or int(budget) not in [10, 30, 60, 110] \
+				or not is_integer(data.get("dust_carried"), 0, int(budget)):
+			return false
 	if data.has("ossuary_seals") and not is_integer(data["ossuary_seals"], 0, 2):
 		return false
 	if data.has("tidewarden_anchors") and not is_integer(data["tidewarden_anchors"], 0, 3):
@@ -77,6 +82,14 @@ static func valid(view: Dictionary) -> bool:
 				or not is_integer(node.get("quantity"), 1, 10) or seen.has(node["id"]):
 			return false
 		seen[node["id"]] = true
+	var veins: Variant = data.get("dust_veins", [])
+	if not veins is Array or veins.size() > 55:
+		return false
+	for vein: Variant in veins:
+		if not vein is Dictionary or not is_id(vein.get("id")) or not DescentGateArt.is_dust_vein(vein["id"]) \
+				or not is_integer(vein.get("strikes"), 0, DescentGateArt.DUST_STRIKES) or seen.has(vein["id"]):
+			return false
+		seen[vein["id"]] = true
 	return _valid_party(data.get("party")) and _valid_pack(data.get("pack")) and _valid_chart(data, view["room_id"])
 
 

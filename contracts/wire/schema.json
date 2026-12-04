@@ -904,6 +904,21 @@
             "additionalProperties": false
           }
         },
+        "dust_veins": {
+          "type": "array",
+          "maxItems": 55,
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {"$ref": "#/$defs/id"},
+              "strikes": {"type": "integer", "minimum": 0, "maximum": 8}
+            },
+            "required": ["id", "strikes"],
+            "additionalProperties": false
+          }
+        },
+        "dust_budget": {"type": "integer", "minimum": 10, "maximum": 110},
+        "dust_carried": {"type": "integer", "minimum": 0, "maximum": 110},
         "chart_mode": { "enum": ["provided", "sketch", "none"] },
         "chart_links": {
           "type": "array",
@@ -1276,6 +1291,10 @@
               "minimum": 0
             },
             "dust": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "gold": {
               "type": "integer",
               "minimum": 0
             },

@@ -25,8 +25,8 @@ public final class ExpeditionConsequencesTest {
     public static void main(String[] args) {
         var home = new Home(6, 12, List.of(VAULTED), List.of(RATION), List.of(), List.of(), List.of(), Map.of());
         var fallen = recoveryAndErrors(home);
-        verifyEnding(home, fallen, FULL_EXTRACTION, 24, true);
-        verifyEnding(home, fallen, PARTIAL_EXTRACTION, 8, true);
+        verifyEnding(home, fallen, FULL_EXTRACTION, 2, true);
+        verifyEnding(home, fallen, PARTIAL_EXTRACTION, 2, true);
         verifyEnding(home, fallen, DESPERATE_RETREAT, 0, false);
         verifyWipe(home, fallen);
         verifyIdempotenceAndPermanentDeath(home, fallen);
@@ -81,7 +81,7 @@ public final class ExpeditionConsequencesTest {
 
     private static void verifyEnding(Home home, Run run, Exploration.Ending ending, int reward, boolean secure) {
         var scar = new Scar("ada", "wrathful_mark");
-        var result = settle(home, run, ending, List.of(RATION, RELIC, RECOVERED), List.of(scar));
+        var result = settle(home, run, ending, List.of(RATION, RELIC, RECOVERED), List.of(scar), 2);
         var receipt = result.receipt();
         require(result.applied() && receipt.ending() == ending && receipt.week() == 7, "one completed expedition advances one Week");
         require(receipt.lunaDustGained() == reward && receipt.lunaDust() == 12 + reward, "ending reward in local numeric LD");
@@ -123,11 +123,12 @@ public final class ExpeditionConsequencesTest {
 
     private static void verifyIdempotenceAndPermanentDeath(Home home, Run run) {
         var incoming = new ArrayList<>(List.of(RATION, RELIC, RECOVERED));
-        var settled = settle(home, run, FULL_EXTRACTION, incoming, List.of());
-        var repeated = settle(settled.home(), run, FULL_EXTRACTION, incoming, List.of());
+        var settled = settle(home, run, FULL_EXTRACTION, incoming, List.of(), 2);
+        var repeated = settle(settled.home(), run, FULL_EXTRACTION, incoming, List.of(), 2);
         require(!repeated.applied() && repeated.home() == settled.home() && repeated.receipt() == settled.receipt(),
                 "reapplying settlement changes no funds, Week, storage, or journal");
         expect("settlement_conflict", () -> settle(settled.home(), run, PARTIAL_EXTRACTION, incoming, List.of()));
+        expect("settlement_conflict", () -> settle(settled.home(), run, FULL_EXTRACTION, incoming, List.of(), 4));
         incoming.clear();
         require(settled.receipt().returnedPack().size() == 3, "settlement snapshots are immutable");
         expect("member_unavailable", () -> embark(settled.home(), "new", List.of(REN)));
@@ -135,8 +136,8 @@ public final class ExpeditionConsequencesTest {
                 "Another history.", List.of(ROGUE_AMULET)))));
         var nextRun = embark(settled.home(), "new", List.of(ADA));
         var next = settle(settled.home(), nextRun, PARTIAL_EXTRACTION, List.of(), List.of());
-        require(next.home().week() == 8 && next.home().lunaDust() == 44, "subsequent expeditions accumulate rewards and Weeks");
-        require(!settle(next.home(), run, FULL_EXTRACTION, List.of(RATION, RELIC, RECOVERED), List.of()).applied(),
+        require(next.home().week() == 8 && next.home().lunaDust() == 14, "An unmined expedition only advances the Week");
+        require(!settle(next.home(), run, FULL_EXTRACTION, List.of(RATION, RELIC, RECOVERED), List.of(), 2).applied(),
                 "old receipt stays idempotent after another expedition");
     }
 

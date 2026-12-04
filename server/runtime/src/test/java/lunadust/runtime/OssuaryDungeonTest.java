@@ -48,6 +48,10 @@ public final class OssuaryDungeonTest {
 
     public static void main(String[] args) throws Exception {
         var root = Path.of(args[0]);
+        if (args.length > 1 && args[1].equals("dust")) {
+            checkDustVeins(root);
+            return;
+        }
         int seed = args.length > 1 ? Integer.parseInt(args[1]) : 11;
         new OssuaryDungeonTest(root, seed).complete(root, false);
         new OssuaryDungeonTest(root, seed).complete(root, true);
@@ -82,6 +86,7 @@ public final class OssuaryDungeonTest {
         new OssuaryDungeonTest(root, 11, TidewardenDungeon.VERSION).tidewardenCamp();
         new OssuaryDungeonTest(root, seed, ProceduralDungeon.VERSION).mining(true);
         new OssuaryDungeonTest(root, seed, ProceduralDungeon.VERSION).mining(false);
+        checkDustVeins(root);
         var generated = new OssuaryDungeonTest(root, 0, ProceduralDungeon.VERSION, 7);
         generated.pinnedVariant = 0;
         generated.complete(root, true, "medium");
@@ -432,6 +437,97 @@ public final class OssuaryDungeonTest {
         check(wire.validResponse(hub) && hub.get("view") instanceof Map<?, ?> home
                 && home.containsKey("mineral_stash") == extract, hub);
         System.out.println("OSSUARY MINING PASS " + (extract ? "secured at camp and shown in stash" : "lost on desperate retreat"));
+    }
+
+    private static void checkDustVeins(Path root) throws Exception {
+        var routes = CantoExpeditions.load(root, CantoExpeditions.EXPLORE_AND_FIGHT);
+        var budgets = Map.of("easy", 10, "medium", 30, "hard", 60, "hell", 110);
+        for (String boss : List.of(OssuaryDungeon.BOSS, MoonwatchDungeon.BOSS, RiptideDungeon.BOSS, TidewardenDungeon.BOSS)) {
+            for (var tier : budgets.entrySet()) {
+                var layout = routes.route(boss, tier.getKey(), 11, 0).layout();
+                var veins = new DustVeins(layout, tier.getKey());
+                var unique = new java.util.HashSet<>();
+                var exits = layout.exitsByRoom();
+                var reachable = new java.util.HashSet<String>();
+                var pending = new java.util.ArrayDeque<String>();
+                pending.add(layout.entry());
+                while (!pending.isEmpty()) {
+                    String room = pending.removeFirst();
+                    if (reachable.add(room)) pending.addAll(exits.get(room).values());
+                }
+                for (String room : reachable) {
+                    for (var vein : veins.view(room, null)) check(unique.add(vein.get("id")), vein);
+                }
+                check(unique.size() * DustVeins.YIELD == tier.getValue() && veins.budget == tier.getValue(),
+                        boss + " " + tier + " reachable veins=" + unique.size());
+            }
+        }
+        System.out.println("DUST BUDGET PASS all four routes, all four tiers and distinct reachable veins");
+        for (boolean ambush : List.of(false, true)) {
+            int seed = 1;
+            int salt = 0x44555354 ^ (DustVeins.PREFIX + "1").hashCode();
+            while ((new lunadust.rules.CommandRandom(seed ^ salt, 1).below(100) < 25) != ambush) seed++;
+            new OssuaryDungeonTest(root, seed, CantoExpeditions.EXPLORE_AND_FIGHT, 3).dustVein(ambush);
+        }
+    }
+
+    private void dustVein(boolean ambush) {
+        pinnedVariant = 0;
+        mining = true;
+        send(Map.of("type", "start_run", "scenario_id", OssuaryDungeon.BOSS, "tier", "easy", "party_ids", roster));
+        var mine = Map.of("type", "mine", "deposit_id", DustVeins.PREFIX + "1");
+        reject(mine, "invalid_command");
+        move("east", "a2");
+        move("east", "h1");
+        move("west", "w1");
+        move("east", "w2");
+        move("north", "p2");
+        move("east", "p3");
+        check("treasure".equals(expedition().get("feature")), view);
+        check(expedition().get("dust_budget").equals(10) && strikes() == 0, view);
+        for (int hit = 1; hit <= DustVeins.STRIKES; hit++) {
+            int light = ((Number) view.get("light")).intValue();
+            send(mine);
+            check(((Number) view.get("light")).intValue() == Math.max(0, light - 2), "Each strike spends two light");
+            if (hit == 4 && ambush) {
+                check("combat".equals(view.get("type")), view);
+                for (int turn = 0; "combat".equals(view.get("type")); turn++) {
+                    check(turn < 300, "Unfinished mining ambush");
+                    send(ExpeditionSimulator.fight(ExpeditionSimulator.Agent.COMPETENT, view, sessions, "test", revision));
+                }
+            }
+            check(strikes() == hit && expedition().get("dust_carried").equals(hit == DustVeins.STRIKES ? 2 : 0), view);
+        }
+        reject(mine, "invalid_command");
+        check("treasure".equals(expedition().get("feature")), "Mining preserves the original room loot");
+        if (ambush) {
+            send(Map.of("type", "desperate_retreat"));
+            check(((Map<?, ?>) view.get("settlement")).get("dust_awarded").equals(0), view);
+        } else {
+            move("west", "p2");
+            move("west", "w2");
+            move("east", "w3");
+            move("east", "h1");
+            move("south", "l1");
+            move("east", "l2");
+            move("east", "l3");
+            move("east", "b1");
+            fight();
+            move("east", "b2");
+            move("east", "x1");
+            move("east", "h1_flood");
+            move("east", "x2");
+            send(Map.of("type", "extract"));
+            var receipt = (Map<?, ?>) view.get("settlement");
+            check("full_extraction".equals(view.get("ending")) && receipt.get("dust_awarded").equals(2)
+                    && ((Number) receipt.get("gold_awarded")).longValue() >= 100, view);
+        }
+        System.out.println("DUST VEIN PASS " + (ambush ? "ambush, resume and no retreat payout" : "eight strikes and full extraction reward"));
+    }
+
+    private int strikes() {
+        var veins = (List<?>) expedition().get("dust_veins");
+        return ((Number) ((Map<?, ?>) veins.getFirst()).get("strikes")).intValue();
     }
 
     private void sideRooms() {

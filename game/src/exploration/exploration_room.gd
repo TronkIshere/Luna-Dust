@@ -30,6 +30,7 @@ const SEEDED := preload("res://src/exploration/canto_dungeon_room.gd")
 const TERRAIN := preload("res://src/exploration/canto_terrain.gd")
 const PROJECTION := preload("res://src/exploration/exploration_projection.gd")
 const RISING_DUST := preload("res://src/exploration/rising_dust.gd")
+const DUST_MINING_FX := preload("res://src/presentation/dust_mining_fx.gd")
 const FOG_SHADER := preload("res://src/exploration/room_fog.gdshader")
 const FOE_MAP := preload("res://assets/art/placeholder/foe_map.tres")
 const RUINS_HALL_MAP := preload("res://scenes/ruins_hall_map.tscn")
@@ -46,17 +47,18 @@ const HALL_BLOCKS := [
 ]
 const OPPOSITE := {"north": "south", "south": "north", "east": "west", "west": "east"}
 const INWARD := {"north": Vector2i(0, 1), "south": Vector2i(0, -1), "east": Vector2i(-1, 0), "west": Vector2i(1, 0)}
-# Ambient, local lantern energy, fog radius in pixels, fog opacity.
+# Ambient, fog radius in pixels, fog opacity.
 const LIGHT_PROFILES := {
-	"bright": Vector4(0.78, 0.56, 200.0, 0.08),
-	"dim": Vector4(0.53, 0.74, 111.0, 0.22),
-	"dark": Vector4(0.36, 0.93, 75.0, 0.42),
-	"pitch": Vector4(0.23, 1.08, 48.0, 0.63),
+	"bright": Vector3(0.78, 200.0, 0.08),
+	"dim": Vector3(0.53, 111.0, 0.22),
+	"dark": Vector3(0.36, 75.0, 0.42),
+	"pitch": Vector3(0.23, 48.0, 0.63),
 }
 
 @onready var tiles: TileMapLayer = $Tiles
 @onready var player: Node2D = $Player
 @onready var sprite: AnimatedSprite2D = $Player/Sprite
+@onready var _carried_lantern: Sprite2D = $Player/Sprite/CarriedLantern
 @onready var camera: TopDownCamera = $Camera
 @onready var lantern: PointLight2D = $Player/Lantern
 @onready var ambient: CanvasModulate = $Ambient
@@ -103,6 +105,10 @@ var _pending := false
 var _dark := false
 var _brightness := 1.0
 var _light_band := ""
+var _light_level := 100.0
+var _light_target := 100.0
+var _light_fade: Tween
+var _mining_fx := DUST_MINING_FX.new()
 var _pack_margin := 0.0
 var _template := ""
 var _fog_material := ShaderMaterial.new()
@@ -131,6 +137,10 @@ func _ready() -> void:
 	add_child(_occluders)
 	SceneLighting.configure_point(lantern, Vector2(0, -14), LANTERN_DIAMETER, true)
 	lantern.color = SceneLighting.source_colour("lamp")
+	sprite.frame_changed.connect(_place_player_lantern)
+	sprite.animation_changed.connect(_place_player_lantern)
+	_place_player_lantern()
+	add_child(_mining_fx)
 	SceneLighting.configure_point(_crystal, Vector2.ZERO, 176.0, true)
 	_crystal.color = SceneLighting.source_colour("crystal")
 	_crystal.hide()
@@ -207,7 +217,7 @@ func present(view: Dictionary) -> Error:
 	if view.has("expedition"):
 		if not PROJECTION.valid(view):
 			return ERR_INVALID_DATA
-		return _present_expedition(room_id, view["exits"], view["expedition"])
+		return _present_expedition(room_id, view["exits"], view["expedition"], int(view["light"]))
 	if not _layouts.has(room_id):
 		return ERR_DOES_NOT_EXIST
 	var room: Dictionary = _layouts[room_id]
@@ -237,6 +247,7 @@ func present(view: Dictionary) -> Error:
 	_repaint()
 	player.position = _tile_center(room["spawn"])
 	_update_camera()
+	_set_lantern_level(100, false)
 	_update_light()
 	return OK
 
@@ -249,7 +260,7 @@ func is_ruins_hall() -> bool:
 	return (_template if not _template.is_empty() else _room_id) == "hall"
 
 
-func _present_expedition(room_id: String, exits: Array, data: Dictionary) -> Error:
+func _present_expedition(room_id: String, exits: Array, data: Dictionary, light: int) -> Error:
 	var seeded: bool = data.has("room_seed")
 	var generated: bool = data.has("room_plan")
 	var seed := int(data.get("room_seed", 0))
@@ -272,7 +283,8 @@ func _present_expedition(room_id: String, exits: Array, data: Dictionary) -> Err
 	if entered or _projected_leader != leader:
 		_projected_leader = leader
 		set_map_character(leader)
-	var art_changed := _show_room_art(data["room_template"], exits)
+	var art_changed := _show_room_art(data["room_template"], exits, true,
+		not seeded and not generated and data.has("chart_mode"))
 	if entered or _doors != room["doors"] or art_changed or generated and _rows != room["rows"]:
 		_clear_tidal_pool()
 		_rows = room["rows"]
@@ -295,13 +307,14 @@ func _present_expedition(room_id: String, exits: Array, data: Dictionary) -> Err
 				_clear_tidal_pool()
 				tiles.show()
 		var width: String = _rows[0]
-		fog.size = Vector2(width.length(), _rows.size()) * TILE
+		fog.size = (_geometry["floor"] as Rect2).size if _geometry.has("art") \
+			else Vector2(width.length(), _rows.size()) * TILE
 		_fog_material.set_shader_parameter("chamber_size", fog.size)
 	if seeded:
 		tiles.hide()
 	var ossuary := _authored_dungeon(data["room_template"])
 	if entered or _prop_feature != data["feature"]:
-		_dress_ossuary(room if ossuary else {}, data["feature"])
+		_dress_ossuary(room if ossuary and not _geometry.has("art") else {}, data["feature"])
 	_leader_marker.visible = ossuary or data.has("chart_mode")
 	_place_leader_marker()
 	if entered:
@@ -338,7 +351,9 @@ func _present_expedition(room_id: String, exits: Array, data: Dictionary) -> Err
 	_evidence.visible = carry
 	_evidence_rope.visible = carry
 	_follow_evidence(0.0)
-	_present_minerals(room, data.get("mineral_deposits", []), entered or art_changed)
+	var deposits: Array = data.get("mineral_deposits", []).duplicate()
+	deposits = data.get("dust_veins", []) + deposits
+	_present_minerals(room, deposits, entered or art_changed)
 	_update_station_proximity()
 	if entered or not _foe.visible or art_changed:
 		var spawn := _tile_center(room["foe"]) if room.has("foe") else _spawn_position(room)
@@ -370,6 +385,7 @@ func _present_expedition(room_id: String, exits: Array, data: Dictionary) -> Err
 	_available = exits.duplicate() if "move" in data["actions"] else []
 	_pending = false
 	_update_camera()
+	_set_lantern_level(light, not entered)
 	_update_light()
 	return OK
 
@@ -380,7 +396,8 @@ func _entry_position(room: Dictionary) -> Vector2:
 	_exited = ""
 	if not room["doors"].has(entry):
 		return _spawn_position(room)
-	var inside := _door_position(entry) + Vector2(INWARD[entry]) * TILE
+	var inside: Vector2 = _geometry.get("arrival", {}).get(entry,
+		_door_position(entry) + Vector2(INWARD[entry]) * TILE)
 	return inside if _can_walk(inside) else _spawn_position(room)
 
 
@@ -500,6 +517,26 @@ func _place_leader_marker() -> void:
 		return
 	var top := float(CharacterArt.silhouette(frame).position.y) - frame.get_height() * 0.5
 	_leader_marker.position.y = roundf((sprite.offset.y + top) * sprite.scale.y) - 3.0
+
+
+func _place_player_lantern() -> void:
+	_carried_lantern.follow_pose(sprite)
+	lantern.position = sprite.transform * (_carried_lantern.transform * Vector2(0, 17))
+
+
+func play_dust_strike(id: String, light: int) -> void:
+	if not _mineral_sites.has(id):
+		return
+	var vein := to_global(_mineral_sites[id])
+	var facing := vein - player.global_position
+	if _approved_map and not facing.is_zero_approx():
+		_walk_clip = CharacterArt.walk_clip(facing)
+	_idle_player()
+	_place_player_lantern()
+	var offhand := -5.0 * signf(_carried_lantern.position.x)
+	var grip := sprite.to_global(Vector2(offhand, _carried_lantern.position.y - 2.0))
+	await _mining_fx.swing(sprite, grip, vein - Vector2(0, 6),
+		_set_lantern_level.bind(light, true), _place_player_lantern)
 
 
 func _build_seeded_room(room: Dictionary, template: String) -> void:
@@ -677,6 +714,7 @@ func reset_room() -> void:
 	_seeded_spec = {}
 	_room_seed = 0
 	_light_band = ""
+	_set_lantern_level(100, false)
 	_last_door = ""
 	_exited = ""
 	_foe.hide()
@@ -713,6 +751,7 @@ func set_map_character(unit_id: String) -> void:
 		sprite.scale = Vector2.ONE
 		sprite.offset = Vector2(0, -18)
 	_idle_player()
+	_place_player_lantern()
 	var rest := selected.get_frame_texture(&"walk_S" if _approved_map else &"idle", 0)
 	SceneLighting.actor_shadow(sprite, null if selected == CharacterArt.AWAKENED_MAP else rest)
 
@@ -788,11 +827,20 @@ func _present_minerals(room: Dictionary, deposits: Array, entered: bool) -> void
 	if not deposits.is_empty():
 		var spots := _mineral_floor(room)
 		for deposit: Dictionary in deposits:
+			var dust := DescentGateArt.is_dust_vein(deposit["id"])
 			if not _mineral_sites.has(deposit["id"]):
-				if spots.is_empty():
-					break
-				var index := posmod(str(deposit["id"]).hash(), spots.size())
-				_mineral_sites[deposit["id"]] = spots.pop_at(index)
+				if dust and _geometry.get("art") == "roots" and Vector2(171, 76) not in _mineral_sites.values():
+					_mineral_sites[deposit["id"]] = Vector2(171, 76)
+				else:
+					if spots.is_empty():
+						continue
+					var index := posmod(str(deposit["id"]).hash(), spots.size())
+					_mineral_sites[deposit["id"]] = spots.pop_at(index)
+			if dust:
+				var vein := DescentGateArt.dust_marker(deposit["strikes"] == DescentGateArt.DUST_STRIKES)
+				vein.position = _mineral_sites[deposit["id"]] + Vector2(0, 3)
+				_mineral_markers.add_child(vein)
+				continue
 			var texture := UiArt.item_icon(deposit["mineral"])
 			if texture == null:
 				continue
@@ -837,12 +885,20 @@ func _mineral_floor(room: Dictionary) -> Array[Vector2]:
 func _update_mineral_proximity() -> void:
 	var near: Dictionary = {}
 	var nearest := 24.0 * 24.0
+	var spent: Dictionary = {}
+	var spent_distance := nearest
 	for deposit: Dictionary in _mineral_nodes:
 		if _mineral_sites.has(deposit["id"]):
 			var distance := player.position.distance_squared_to(_mineral_sites[deposit["id"]])
-			if distance < nearest:
+			if int(deposit.get("strikes", 0)) == DescentGateArt.DUST_STRIKES:
+				if distance < spent_distance:
+					spent = deposit
+					spent_distance = distance
+			elif distance < nearest:
 				near = deposit
 				nearest = distance
+	if near.is_empty():
+		near = spent
 	if near != _mineral_in_reach:
 		_mineral_in_reach = near
 		mineral_in_reach_changed.emit(near)
@@ -866,7 +922,7 @@ func _update_foe(delta: float) -> void:
 	if Input.is_action_just_pressed("strike") and distance <= STRIKE_REACH:
 		_engage("party")
 		return
-	var sight: float = LIGHT_PROFILES.get(_light_band, Vector4(0, 0, 120.0, 0)).z + 16.0
+	var sight: float = LIGHT_PROFILES.get(_light_band, Vector3(0, 120.0, 0)).y + 16.0
 	_foe_alert = _foe_alert or distance <= sight
 	if not _foe_alert:
 		return
@@ -989,6 +1045,9 @@ func _can_walk(at: Vector2) -> bool:
 			for block: Rect2 in _geometry["blocks"]:
 				if block.has_point(position_px):
 					return false
+			for polygon: PackedVector2Array in _geometry.get("polygons", []):
+				if Geometry2D.is_point_in_polygon(position_px, polygon):
+					return false
 			continue
 		var cell := Vector2i(floori(position_px.x / TILE), floori(position_px.y / TILE))
 		if cell.y < 0 or cell.y >= _rows.size():
@@ -1006,7 +1065,7 @@ func _show_hall_art(template: String, exits: Array) -> void:
 	tiles.visible = not use_art
 
 
-func _show_room_art(template: String, exits: Array, expedition: bool = true) -> bool:
+func _show_room_art(template: String, exits: Array, expedition: bool = true, use_descent := false) -> bool:
 	var old_id := _painted_id
 	var old_tiles := tiles.tile_set
 	var was_hall := _hall_art.visible
@@ -1019,11 +1078,16 @@ func _show_room_art(template: String, exits: Array, expedition: bool = true) -> 
 	_fissure.set_process(_fissure.visible)
 	if _fissure.visible and not SEEDED.supports(template):
 		_fissure.position = Vector2(150, 102)
-	_painted_id = RuinsArt.map_id(template, exits)
-	_geometry = RuinsArt.room_geometry(_painted_id)
+	_geometry = DescentGateArt.geometry(template, exits) if use_descent else {}
+	if _geometry.is_empty():
+		_painted_id = RuinsArt.map_id(template, exits)
+		_geometry = RuinsArt.room_geometry(_painted_id)
+	else:
+		_painted_id = "descent_" + _geometry["art"]
 	if not _painted_id.is_empty():
 		if not _authored_maps.has(_painted_id):
-			var layer := RuinsArt.make_layers(_painted_id, false)
+			var layer := DescentGateArt.make_layers(_geometry["art"]) if _geometry.has("art") \
+				else RuinsArt.make_layers(_painted_id, false)
 			add_child(layer)
 			move_child(layer, player.get_index())
 			_authored_maps[_painted_id] = layer
@@ -1072,7 +1136,7 @@ func _update_camera() -> void:
 		camera.position = player.position.round()
 	else:
 		camera.follow(player.position, fog.size, _pack_margin)
-		_fog_material.set_shader_parameter("lantern_position", player.position)
+		_fog_material.set_shader_parameter("lantern_position", player.position + lantern.position)
 
 
 func _update_light() -> void:
@@ -1084,18 +1148,38 @@ func _update_light() -> void:
 		_crystal.position = Vector2((_rows[0] as String).length() * TILE - 48, 66)
 		_crystal.energy = 0.48 * _brightness
 	if not _light_band.is_empty():
-		var profile: Vector4 = LIGHT_PROFILES[_light_band]
+		var profile: Vector3 = LIGHT_PROFILES[_light_band]
 		ambient.color = SceneLighting.ambient(Color(profile.x, profile.x, profile.x + 0.07), region, _brightness)
-		lantern.energy = profile.y * _brightness
-		lantern.texture_scale = LANTERN_DIAMETER / lantern.texture.get_width() * clampf(profile.z / 96.0, 0.55, 1.45)
-		_fog_material.set_shader_parameter("radius", profile.z)
-		_fog_material.set_shader_parameter("opacity", profile.w / _brightness)
+		_apply_lantern_level(_light_level)
+		_fog_material.set_shader_parameter("radius", profile.y)
+		_fog_material.set_shader_parameter("opacity", profile.z / _brightness)
 		fog.visible = SceneLighting.enabled
 		return
 	var floor_light := 0.36 if _dark else 0.52
 	ambient.color = SceneLighting.ambient(Color(floor_light, floor_light, floor_light + 0.06), region, _brightness)
 	lantern.energy = (0.72 if _dark else 0.52) * _brightness
 	lantern.texture_scale = LANTERN_DIAMETER / lantern.texture.get_width()
+
+
+func _set_lantern_level(value: float, animate: bool) -> void:
+	if animate and is_equal_approx(value, _light_target):
+		return
+	_light_target = value
+	if _light_fade != null and _light_fade.is_valid():
+		_light_fade.kill()
+	if animate:
+		_light_fade = create_tween()
+		_light_fade.tween_method(_apply_lantern_level, _light_level, value, 0.20)
+	else:
+		_apply_lantern_level(value)
+
+
+func _apply_lantern_level(value: float) -> void:
+	_light_level = value
+	_carried_lantern.set_fuel(value)
+	var fuel := value / 100.0
+	lantern.energy = 0.92 * sqrt(fuel) * _brightness
+	lantern.texture_scale = LANTERN_DIAMETER / lantern.texture.get_width() * lerpf(0.55, 1.45, fuel)
 
 
 func _tile_center(cell: Array) -> Vector2:

@@ -1,8 +1,15 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://src/exploration/exploration_room.gd" id="1"]
 [ext_resource type="SpriteFrames" path="res://assets/art/placeholder/scout_map.tres" id="2"]
 [ext_resource type="Script" path="res://src/exploration/top_down_camera.gd" id="3_camera"]
+[ext_resource type="Script" path="res://src/presentation/dungeon_lantern.gd" id="4_carried"]
+[ext_resource type="Texture2D" path="res://assets/art/environment/props/hanging_lamp.png" id="5_lamp"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lamp"]
+atlas = ExtResource("5_lamp")
+region = Rect2(7, 32, 19, 28)
+filter_clip = true
 
 [node name="ExplorationRoom" type="Node2D"]
 script = ExtResource("1")
@@ -15,6 +22,14 @@ script = ExtResource("1")
 sprite_frames = ExtResource("2")
 animation = &"idle"
 offset = Vector2(0, -18)
+
+[node name="CarriedLantern" type="Sprite2D" parent="Player/Sprite"]
+texture_filter = 1
+scale = Vector2(0.68, 0.68)
+texture = SubResource("AtlasTexture_lamp")
+centered = false
+offset = Vector2(-9.5, -1)
+script = ExtResource("4_carried")
 
 [node name="Lantern" type="PointLight2D" parent="Player"]
 

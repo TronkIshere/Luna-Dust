@@ -310,6 +310,20 @@ public final class Exploration {
         return currentFeature(state) instanceof Encounter encounter ? encounter.id() : null;
     }
 
+    public Accepted mineDust(State state, String ambush) {
+        if (!rulesHash.equals(state.rulesHash()) || state.pendingEncounter() != null || state.ending() != null
+                || currentFeature(state) instanceof Encounter) {
+            throw new IllegalArgumentException("Mining needs an active room without an encounter");
+        }
+        var stroke = new Transition(state, null, null);
+        stroke.setLight(Math.max(0, state.light() - 2));
+        if (ambush != null) {
+            requireId(ambush);
+            stroke.pendingEncounter = new PendingEncounter(ambush, RankedBattle.Opening.SURPRISED, state.previousRoom() == null);
+        }
+        return stroke.accept();
+    }
+
     public String visibleFeature(State state) {
         Feature feature = currentFeature(state);
         if (feature instanceof Curio) return "curio";
@@ -638,8 +652,9 @@ public final class Exploration {
             setLight(battle.light());
             emit("encounter_resolved", Map.of("encounter_id", pendingEncounter.id(), "outcome", battle.outcome().name()));
             pendingEncounter = null;
-            if (battle.outcome() == BattleOutcome.VICTORY) resolved.add(roomId);
-            else if (battle.outcome() == BattleOutcome.WIPE) finish(Ending.PARTY_WIPE);
+            if (battle.outcome() == BattleOutcome.VICTORY) {
+                if (features.get(roomId) instanceof Encounter) resolved.add(roomId);
+            } else if (battle.outcome() == BattleOutcome.WIPE) finish(Ending.PARTY_WIPE);
             else {
                 String encounterRoom = roomId;
                 roomId = previousRoom;

@@ -352,7 +352,10 @@ final class LocalSettlement {
             for (var entry : receipts) {
                 if (!(entry instanceof Map<?, ?> record) || !(record.get("id") instanceof String id)
                         || !(record.get("result") instanceof Map<?, ?> receipt)
-                        || !(receipt.get("dust_awarded") instanceof Long dust) || dust < 0 || dust > 24
+                        || !(receipt.get("dust_awarded") instanceof Long dust) || dust < 0
+                        || dust > DustVeins.MAX_DUST
+                        || receipt.containsKey("gold_awarded")
+                        && (!(receipt.get("gold_awarded") instanceof Long gold) || gold < 0)
                         || document.receipts.containsKey(id)) {
                     throw new IllegalArgumentException("Invalid local settlement receipt");
                 }
@@ -421,6 +424,8 @@ final class LocalSettlement {
         var view = new TreeMap<String, Object>(Map.of("type", "sanctuary", "week", week, "dust", dust(document), "settlements", history,
                 "roster", roster, "recruits", offers(document, priestessEnabled), "rest_cost", (long) REST_COST,
                 "roster_limit", (long) ROSTER_LIMIT));
+        view.put("gold", document.receipts.values().stream()
+                .mapToLong(receipt -> ((Number) receipt.getOrDefault("gold_awarded", 0)).longValue()).sum());
         var minerals = MineralDeposits.stash(document.receipts.values());
         if (!minerals.isEmpty()) view.put("mineral_stash", minerals);
         return Map.copyOf(view);

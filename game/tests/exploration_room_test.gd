@@ -90,6 +90,7 @@ func check_approved_walks(room: ExplorationRoom) -> void:
 	for unit_id: String in walkers:
 		room.set_map_character(unit_id)
 		var valid := true
+		var grip_positions := {}
 		if room.sprite.sprite_frames == null or not room.sprite.sprite_frames.has_animation(&"walk_S"):
 			check(false, "Missing directional SpriteFrames for " + unit_id)
 			continue
@@ -101,6 +102,9 @@ func check_approved_walks(room: ExplorationRoom) -> void:
 			await process_frame
 			valid = valid and room.sprite.animation == clip and room.sprite.is_playing()
 			valid = valid and room.sprite.sprite_frames.get_frame_count(clip) == 4
+			grip_positions[room._carried_lantern.position] = true
+			valid = valid and room._carried_lantern.is_visible_in_tree() and room.lantern.position.is_equal_approx(
+				room.sprite.transform * (room._carried_lantern.transform * Vector2(0, 17)))
 			for i in room.sprite.sprite_frames.get_frame_count(clip):
 				var tex := room.sprite.sprite_frames.get_frame_texture(clip, i)
 				valid = valid and tex != null and tex.get_size() == Vector2(64, 64)
@@ -112,6 +116,8 @@ func check_approved_walks(room: ExplorationRoom) -> void:
 		await process_frame
 		check(valid and room.sprite.animation == &"walk_NE" and not room.sprite.is_playing(),
 			"%s uses all eight walks and keeps its last facing at idle" % unit_id)
+		check(grip_positions.size() >= 4 and room._carried_lantern.is_visible_in_tree(),
+			"%s carries a directional lantern while walking and standing" % unit_id)
 	room.set_map_character("")
 
 

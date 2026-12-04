@@ -155,6 +155,7 @@ func _ready() -> void:
 	_notebook.close_requested.connect(_set_overlay.bind(""))
 	_notebook.tab_requested.connect(_set_detail_tab)
 	_notebook.member_requested.connect(_inspect_member)
+	_notebook.leader_requested.connect(_select_travel_actor)
 	_notebook.equipment_requested.connect(_notebook_item)
 	_notebook_pages.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_notebook_pages.size = Vector2(640, 360)
@@ -333,7 +334,8 @@ func handle_walk_input(event: InputEvent) -> bool:
 	elif event.is_action_pressed("expedition_record") and _overlay == "chart":
 		record_chart_room()
 	elif event.is_action_pressed("expedition_interact") and not has_overlay():
-		if not _mine_in_reach.is_empty() and not _input_locked:
+		if not _mine_in_reach.is_empty() and not _input_locked \
+				and _mine_in_reach.get("strikes", 0) < DescentGateArt.DUST_STRIKES:
 			action_requested.emit({"type": "mine", "deposit_id": _mine_in_reach["id"]})
 		else:
 			var action := _walk_action()
@@ -437,8 +439,17 @@ func _update_walk_keys() -> void:
 	var action := _walk_action()
 	var key_text := tr("ui.explore.walk_no_chart" if _chart_mode == "none" else "ui.explore.walk_keys")
 	if not _mine_in_reach.is_empty() and not _input_locked:
-		var deposit := tr("ui.explore.mine_deposit") % [_display(_mine_in_reach["mineral"]), int(_mine_in_reach["quantity"])]
-		key_text += "     " + tr("ui.explore.walk_interact") % deposit
+		if _mine_in_reach.has("strikes"):
+			var strikes: int = _mine_in_reach["strikes"]
+			key_text += "     " + (tr("ui.explore.dust_vein_mined") if strikes == DescentGateArt.DUST_STRIKES
+				else tr("ui.explore.walk_interact") % (tr("ui.explore.dust_vein") % [
+					strikes, DescentGateArt.DUST_STRIKES, int(_last_view.get("light", 0))]))
+			var expedition: Dictionary = _last_view.get("expedition", {})
+			if expedition.has("dust_carried"):
+				key_text += "     " + tr("ui.explore.dust_carried") % int(expedition["dust_carried"])
+		else:
+			var deposit := tr("ui.explore.mine_deposit") % [_display(_mine_in_reach["mineral"]), int(_mine_in_reach["quantity"])]
+			key_text += "     " + tr("ui.explore.walk_interact") % deposit
 	elif not action.is_empty() and not _buttons[action].disabled:
 		key_text += "     " + tr("ui.explore.walk_interact") % tr(_buttons[action].text)
 	(%WalkKeys as Label).text = key_text
@@ -641,7 +652,7 @@ func _show_notebook() -> void:
 		gear[key] = {"label": label, "name": _item_name(id) if not id.is_empty() else "", "measure": measure,
 			"icon": _item_icon(id) if not id.is_empty() else null, "inspectable": _item_catalog.has(id)}
 	var tab := DETAIL_TABS.find(_detail_tab)
-	_notebook.present(tab, (%Chamber as Label).text, _party, member, gear)
+	_notebook.present(tab, (%Chamber as Label).text, _party, member, gear, selected_member_id(), _input_locked)
 	if tab > 0:
 		_notebook_pages.present(tab, _party, _notebook_projection())
 	else:
@@ -827,9 +838,7 @@ func _notebook_choice(id: int) -> void:
 		return
 	var choice: Dictionary = _notebook_menu.get_item_metadata(_notebook_menu.get_item_index(id))
 	if choice.has("actor"):
-		_choose(_members, choice["actor"])
-		stress_subject_changed.emit()
-		_show_notebook()
+		_select_travel_actor(choice["actor"])
 	elif choice.has("corpse"):
 		action_requested.emit({"type": "loot_corpse", "item_id": choice["corpse"]})
 	elif choice.has("field"):
@@ -838,6 +847,14 @@ func _notebook_choice(id: int) -> void:
 		if choice.has("option"):
 			_options.select(int(choice["option"]))
 		request_action(choice["action"])
+
+
+func _select_travel_actor(id: String) -> void:
+	if not _input_locked and id != selected_member_id() and _party.any(func(member: Dictionary) -> bool:
+		return member["id"] == id):
+		_choose(_members, id)
+		stress_subject_changed.emit()
+		_show_notebook()
 
 
 func _notebook_item(key: String) -> void:

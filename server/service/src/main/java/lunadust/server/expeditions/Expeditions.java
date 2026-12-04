@@ -236,7 +236,7 @@ public class Expeditions {
                 if (paper != null && !start) {
                     throw new ApiException(HttpStatus.BAD_REQUEST, "invalid_request", "A board paper is valid only for embark.");
                 }
-                boolean dustDrop = start && rewardRandom.nextInt(1000) == 0;
+                boolean dustDrop = false; // The persisted field still marks hosted economy during replay.
                 Map<?, ?> modifier = world.activeModifier(REGION);  // what an Embark in this command pins (#111)
                 return commands.apply(LOG_TYPE, Long.toString(account), seq, () -> {
                     if (cooperativeActive(account)) {

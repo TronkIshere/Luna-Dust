@@ -354,8 +354,8 @@ final class ExpeditionSessions {
                 settlement.restoreTrade(selected.inventory(), 0);
                 run.ownedSupplies = true;
             }
-            run.dustDrop = dustDrop;
             run.rewardScenario = scenario;
+            run.hostedEconomy = dustDrop != null;
             run.recoveryEnabled = enableRecoveryForNewRuns && embarked != null;
             var opening = new ArrayList<Map<String, Object>>();
             opening.add(Map.of("type", "run_started", "room_id", run.layout.entry()));
@@ -383,7 +383,7 @@ final class ExpeditionSessions {
             claims = new HashMap<>(claims);
             claims.put(accepted.pickup().id(), accepted.pickup().claim());
         }
-        response.put("view", view(run, accepted.snapshot(), now, claims));
+        response.put("view", view(run, accepted.snapshot(), now, claims, accepted.dustHit()));
         response.put("events", accepted.events());
         if (!wire.validResponse(response)) throw new IllegalStateException("Invalid expedition authority projection");
         if (accepted.snapshot().settlement() != null) {
@@ -399,6 +399,7 @@ final class ExpeditionSessions {
         run.revision = revision;
         run.snapshot = accepted.snapshot();
         run.mineralClaims = claims;
+        run.acceptDust(accepted.dustHit());
         run.commands.add(Map.copyOf(command));
         if (run.snapshot.ossuary() != null || run.variant != null) run.operationTimes.add(now);
         run.events.addAll(accepted.events());
@@ -617,7 +618,11 @@ final class ExpeditionSessions {
             }
             return acceptBattle(run, state, fight.engine(), accepted, mind, consequences, List.of(), now);
         }
-        if (kind.equals("mine")) return mineSolo(run, state, command.get("deposit_id"));
+        if (kind.equals("mine")) {
+            Object id = command.get("deposit_id");
+            return DustVeins.isVein(id) ? mineDust(run, state, id, mind, consequences, openRankedBattle, now)
+                    : mineSolo(run, state, id);
+        }
         var progress = run.snapshot.ossuary();
         String routedDestination = null;
         if ("move".equals(kind) && run.shifting()) {
@@ -800,7 +805,6 @@ final class ExpeditionSessions {
             case ACTIVE -> throw new IllegalStateException("Cannot settle an active battle");
         };
         if (outcome == Exploration.BattleOutcome.VICTORY) {
-            run.recordBossVictory(battle.encounterId());
             if (run.recordPatrolVictory(battle.encounterId(), state.roomId(), now)) {
                 consequences = ExpeditionConsequences.recordVictory(consequences, battleId);
             }
@@ -826,7 +830,7 @@ final class ExpeditionSessions {
         Map<String, Object> receipt = null;
         if (state.ending() != null) {
             var settled = ExpeditionConsequences.settle(ExpeditionConsequences.Home.empty(), consequences,
-                    state.ending(), endingPack, List.of());
+                    state.ending(), endingPack, List.of(), run.carriedDust);
             receipt = receiptView(settled.receipt());
             if (!run.wear.isEmpty() || !run.coopSupplies.isEmpty()) {
                 var equipment = new TreeMap<String, Object>();
@@ -851,22 +855,14 @@ final class ExpeditionSessions {
                 }
                 receipt = Map.copyOf(result);
             }
-            if (run.dustDrop != null) {
-                var rewarded = new HashMap<>(receipt);
-                // The anonymous prototype party has no owned inventory or roster at risk.
-                ExpeditionReward award;
-                if (run.embarked == null) {
-                    award = new ExpeditionReward(0, 0);
-                    for (String key : List.of("secured_loot", "recovered_gear", "burns")) rewarded.put(key, List.of());
-                } else {
-                    award = ExpeditionReward.earned(state.ending(), run.rewardScenario.startsWith("canto1:quest_"),
-                            run.bossDefeated, run.dustDrop, consequences.victories().size(),
-                            !settled.receipt().securedLoot().isEmpty());
-                }
-                rewarded.put("dust_awarded", award.dust());
-                rewarded.put("gold_awarded", award.gold());
-                receipt = Map.copyOf(rewarded);
+            var rewards = new HashMap<>(receipt);
+            boolean quest = run.rewardScenario != null && run.rewardScenario.startsWith("canto1:quest_");
+            rewards.put("gold_awarded", run.embarked == null ? 0 : ExpeditionReward.gold(state.ending(), quest,
+                    consequences.victories().size(), !settled.receipt().securedLoot().isEmpty()));
+            if (run.embarked == null && run.hostedEconomy) {
+                for (String key : List.of("secured_loot", "recovered_gear", "burns")) rewards.put(key, List.of());
             }
+            receipt = Map.copyOf(rewards);
         }
         return new Snapshot(state, fight, mind.snapshot(), mind.revealedThrough(), consequences, receipt, run.snapshot.ossuary());
     }
@@ -884,6 +880,26 @@ final class ExpeditionSessions {
         var carried = Exploration.carryMinerals(state, deposit.mineral(), harvest.collected().get(owner));
         return new Transition(withPack(run.snapshot, carried), List.of(packChanged(carried)),
                 new MineralPickup(deposit.id(), harvest.claim()));
+    }
+
+    private Step mineDust(Run run, Exploration.State state, Object id, ExpeditionMind mind,
+                          ExpeditionConsequences.Run consequences, boolean openRankedBattle, long now) {
+        var hit = run.canMineDust(state) ? run.dustVeins.strike(state.roomId(), id) : null;
+        if (hit == null) return new Rejected("invalid_command", false);
+
+        String encounter = null;
+        String patrol = run.route == null ? "watch_post" : OssuaryDungeon.PATROL;
+        if (hit.strikes() == 4 && new CommandRandom(state.seed() ^ 0x44555354 ^ hit.id().hashCode(), 1).below(100) < 25
+                && (run.route == null || run.route.formations().containsKey(patrol))) {
+            encounter = patrol;
+        }
+        var mined = run.engine.mineDust(state, encounter);
+        var events = project(mined.events());
+        if (encounter != null && openRankedBattle) {
+            var result = openBattle(run, mined.state(), mind, consequences, events, now);
+            return new Transition(result.snapshot(), result.events(), null, hit);
+        }
+        return new Transition(withPack(run.snapshot, mined.state()), events, null, hit);
     }
 
     static Snapshot withPack(Snapshot snapshot, Exploration.State carried) {
@@ -1019,10 +1035,11 @@ final class ExpeditionSessions {
     }
 
     Map<String, Object> view(Run run, Snapshot snapshot, long now) {
-        return view(run, snapshot, now, run.mineralClaims);
+        return view(run, snapshot, now, run.mineralClaims, null);
     }
 
-    private Map<String, Object> view(Run run, Snapshot snapshot, long now, Map<String, MineralDeposits.Claim> claims) {
+    private Map<String, Object> view(Run run, Snapshot snapshot, long now,
+                                     Map<String, MineralDeposits.Claim> claims, DustVeins.Hit pendingDust) {
         var state = run.withReinforcements(snapshot.exploration(), now);
         var fight = snapshot.fight();
         if (fight != null) {
@@ -1092,6 +1109,15 @@ final class ExpeditionSessions {
             }
         }
         if (!deposits.isEmpty()) expedition.put("mineral_deposits", List.copyOf(deposits));
+        if (run.dustVeins != null) {
+            expedition.put("dust_budget", run.dustVeins.budget);
+            int incoming = pendingDust != null && pendingDust.strikes() == DustVeins.STRIKES ? DustVeins.YIELD : 0;
+            expedition.put("dust_carried", run.carriedDust + incoming);
+            if (run.canMineDust(state)) {
+                var veins = run.dustVeins.view(state.roomId(), pendingDust);
+                if (!veins.isEmpty()) expedition.put("dust_veins", veins);
+            }
+        }
         expedition.put("chart_mode", chartMode);
         if (run.shifting()) expedition.put("ossuary_shift", run.ossuaryShift(now));
         if (run.reinforcements()) {
@@ -1212,7 +1238,11 @@ final class ExpeditionSessions {
     }
 
     sealed interface Step permits Transition, Rejected {}
-    record Transition(Snapshot snapshot, List<Map<String, Object>> events, MineralPickup pickup) implements Step {
+    record Transition(Snapshot snapshot, List<Map<String, Object>> events, MineralPickup pickup,
+                      DustVeins.Hit dustHit) implements Step {
+        Transition(Snapshot snapshot, List<Map<String, Object>> events, MineralPickup pickup) {
+            this(snapshot, events, pickup, null);
+        }
         Transition(Snapshot snapshot, List<Map<String, Object>> events) { this(snapshot, events, null); }
     }
     private record MineralPickup(String id, MineralDeposits.Claim claim) {}
@@ -1299,12 +1329,23 @@ final class ExpeditionSessions {
                 }
             });
         }
-        Boolean dustDrop; // null replays the original expedition rewards
         String rewardScenario;
-        boolean bossDefeated;
+        boolean hostedEconomy;
         MineralDeposits minerals;
         Map<String, MineralDeposits.Claim> mineralClaims = new HashMap<>();
         long mineralOwner;
+        DustVeins dustVeins;
+        int carriedDust;
+
+        boolean canMineDust(Exploration.State state) {
+            return dustVeins != null && state.pendingEncounter() == null && engine.encounterId(state) == null;
+        }
+
+        void acceptDust(DustVeins.Hit hit) {
+            if (hit == null) return;
+            dustVeins.accept(hit);
+            if (hit.strikes() == DustVeins.STRIKES) carriedDust += DustVeins.YIELD;
+        }
 
         List<MineralDeposits.Deposit> deposits(Exploration.State state) {
             return minerals == null ? List.of() : minerals.available(layout.rooms().get(state.roomId()).template(),
@@ -1392,10 +1433,6 @@ final class ExpeditionSessions {
             return !patrol || patrolVictories.put(room, now) == null;
         }
 
-        void recordBossVictory(String encounter) {
-            if (route != null && encounter.equals(route.boss())) bossDefeated = true;
-        }
-
         Run(Exploration engine, DungeonGenerator.Layout layout, WorldModifier modifier,
             RankedSessions.PreparedParty party, List<LocalSettlement.Character> embarked, ExpeditionContent.Tier tier,
             RankedSessions rules, CantoExpeditions.Route route, Integer variant, Snapshot snapshot) {
@@ -1404,6 +1441,7 @@ final class ExpeditionSessions {
             this.modifier = modifier;
             this.party = party;
             this.embarked = embarked;
+            if (embarked != null) dustVeins = new DustVeins(layout, tier.id());
             this.tier = tier;
             this.rules = rules;
             this.route = route;
