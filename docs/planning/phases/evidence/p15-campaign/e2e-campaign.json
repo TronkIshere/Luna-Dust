@@ -1,0 +1,168 @@
+{
+ "started": "2026-12-04T21:30:01.291Z",
+ "prologue": {
+  "triggers": 15,
+  "order": [
+   "t01_wake",
+   "t02_sword",
+   "t03_puddle",
+   "t04_sea_edge",
+   "t05_court",
+   "t06_crack",
+   "t07_first_win",
+   "t08_shrine",
+   "t09_shard",
+   "t10_corridor",
+   "t11_parting",
+   "t12_road",
+   "t13_merchant",
+   "t14_quarter",
+   "t15_fire"
+  ],
+  "ms": 5587,
+  "flags": "FLAG_COURT_CHECKED FLAG_FIRE_LIT FLAG_GEAR FLAG_GUILD_NAMED FLAG_JOURNAL FLAG_MERCHANT FLAG_MET_PAIR FLAG_PASSAGE_CHECKED FLAG_SEA_SEEN FLAG_SHARD FLAG_WOKE"
+ },
+ "contracts": [
+  {
+   "contract": "canto1:quest_ruins",
+   "party": [
+    "knight_1",
+    "rogue_2",
+    "barber_surgeon_3",
+    "dustreader_4"
+   ],
+   "commands": 12,
+   "events": 36,
+   "ending": "full_extraction",
+   "events_match_baseline": true,
+   "contract_index": 1
+  },
+  {
+   "contract": "canto1:quest_ruins_well",
+   "party": [
+    "knight_1",
+    "rogue_2",
+    "barber_surgeon_3",
+    "dustreader_4"
+   ],
+   "commands": 52,
+   "events": 268,
+   "ending": "full_extraction",
+   "events_match_baseline": true,
+   "contract_index": 2
+  },
+  {
+   "contract": "canto1:moonwatch_beast",
+   "party": [
+    "knight_1",
+    "barber_surgeon_3",
+    "dustreader_4"
+   ],
+   "commands": 33,
+   "events": 139,
+   "ending": "full_extraction",
+   "events_match_baseline": true,
+   "contract_index": 3
+  },
+  {
+   "contract": "canto1:tide_eye_matriarch",
+   "party": [
+    "knight_1",
+    "barber_surgeon_3",
+    "dustreader_4"
+   ],
+   "commands": 32,
+   "events": 126,
+   "ending": "full_extraction",
+   "events_match_baseline": true,
+   "contract_index": 4
+  },
+  {
+   "contract": "canto1:tidewarden",
+   "party": [
+    "knight_1",
+    "barber_surgeon_3",
+    "dustreader_4"
+   ],
+   "commands": 35,
+   "events": 171,
+   "ending": "full_extraction",
+   "events_match_baseline": true,
+   "contract_index": 5
+  }
+ ],
+ "debug": {
+  "mapHidden": false,
+  "rect": {
+   "x": 0,
+   "y": 0,
+   "width": 1280,
+   "height": 720,
+   "top": 0,
+   "right": 1280,
+   "bottom": 720,
+   "left": 0
+  },
+  "scroll": 0,
+  "style": "image-rendering: pixelated; width: 1280px; height: 720px; margin-left: 0px; margin-top: 0px;",
+  "contractHidden": true
+ },
+ "story": [
+  "trigger:canto1:t01_wake",
+  "story:canto1:prologue_wake",
+  "trigger:canto1:t02_sword",
+  "story:canto1:prologue_gear",
+  "trigger:canto1:t03_puddle",
+  "story:canto1:prologue_puddle",
+  "trigger:canto1:t04_sea_edge",
+  "story:canto1:prologue_sea",
+  "trigger:canto1:t05_court",
+  "story:canto1:prologue_dialogue_a",
+  "trigger:canto1:t06_crack",
+  "trigger:canto1:t07_first_win",
+  "trigger:canto1:t08_shrine",
+  "trigger:canto1:t09_shard",
+  "trigger:canto1:t10_corridor",
+  "trigger:canto1:t11_parting",
+  "trigger:canto1:t12_road",
+  "story:canto1:prologue_road",
+  "trigger:canto1:t13_merchant",
+  "story:canto1:prologue_merchant",
+  "story:canto1:prologue_whisper",
+  "trigger:canto1:t14_quarter",
+  "story:canto1:prologue_quarter",
+  "trigger:canto1:t15_fire",
+  "story:canto1:prologue_fire",
+  "story:canto1:prologue_named",
+  "story:canto1:dlg_first_morning",
+  "story:canto1:dlg_ruins_entry",
+  "story:canto1:dlg_first_camp",
+  "contract:canto1:quest_ruins:full_extraction",
+  "story:canto1:dlg_merchant_settle",
+  "story:canto1:dlg_lamp_keepers",
+  "story:canto1:dlg_ossuary_well",
+  "contract:canto1:quest_ruins_well:full_extraction",
+  "story:canto1:dlg_moonwatch_temple",
+  "contract:canto1:moonwatch_beast:full_extraction",
+  "story:canto1:dlg_moonwatch_after",
+  "story:canto1:dlg_julian_inn",
+  "story:canto1:dlg_alice_chapel",
+  "story:canto1:dlg_town_talk",
+  "story:canto1:dlg_tidecaves_entry",
+  "story:canto1:dlg_tidecaves_deep",
+  "story:canto1:dlg_tide_pool",
+  "contract:canto1:tide_eye_matriarch:full_extraction",
+  "story:canto1:dlg_grotto_approach",
+  "contract:canto1:tidewarden:full_extraction",
+  "story:canto1:dlg_ending",
+  "story:canto1:dlg_epilogue",
+  "story:canto1:dlg_hook"
+ ],
+ "ending_dialogues": [
+  "story:canto1:dlg_ending",
+  "story:canto1:dlg_epilogue",
+  "story:canto1:dlg_hook"
+ ],
+ "failures": [],
+ "pass": true
+}

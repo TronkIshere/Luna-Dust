@@ -12,6 +12,7 @@ const ROUTES: Record<RouteName, () => Promise<{ default: Screen }>> = {
   'sign-in': () => import('../features/account/sign-in-screen'),
   guild: () => import('../features/guild/guild-screen'),
   local: () => import('../features/local/local-screen'),
+  campaign: () => import('../features/local/campaign-screen'),
 };
 
 export function createRouter(root: HTMLElement, api: ApiClient, announce: (text: string) => void) {

@@ -1,7 +1,7 @@
 // The contract between the app router and a feature screen. Features import this, never the router.
 import type { ApiClient } from './api';
 
-export type RouteName = 'title' | 'settings' | 'sign-in' | 'guild' | 'local';
+export type RouteName = 'title' | 'settings' | 'sign-in' | 'guild' | 'local' | 'campaign';
 
 export interface ScreenContext {
   readonly root: HTMLElement;

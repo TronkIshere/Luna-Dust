@@ -7,7 +7,15 @@ interface Frame {
 }
 export type Asset =
   | { kind: 'image'; url: string; w: number; h: number }
-  | { kind: 'strip'; url: string; frameWidth: number; frameHeight: number; frames: number; fps?: number }
+  | {
+      kind: 'strip';
+      url: string;
+      frameWidth: number;
+      frameHeight: number;
+      frames: number;
+      fps?: number;
+      columns?: number;
+    }
   | {
       kind: 'spriteFrames';
       url: string;

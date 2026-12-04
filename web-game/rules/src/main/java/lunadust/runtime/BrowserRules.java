@@ -23,6 +23,10 @@ public final class BrowserRules {
     private static final Path SAVE_DIR = Path.of("/save");
     private static final Path SAVE = SAVE_DIR.resolve("settlements-v1.json");
     private static ExpeditionSessions sessions;
+    /** The Ossuary clock in ms for the next request; the page sets it so a replayed run sees its recorded times. */
+    private static long clock;
+    /** The review layout (`-Dlunadust.review.cantoLayout` on desktop); 0 is the shipped default. */
+    private static int layout;
 
     private BrowserRules() {
     }
@@ -105,12 +109,13 @@ public final class BrowserRules {
             var rankedContent = RankedEncounterContent.load(ROOT);
             var ranked = new RankedSessions(rankedContent, wire, () -> seed, ignored -> { });
             if (!Files.isDirectory(SAVE_DIR)) Files.createDirectories(SAVE_DIR);
-            var canto = CantoExpeditions.load(ROOT);
+            var canto = layout > 0 ? CantoExpeditions.load(ROOT, layout) : CantoExpeditions.load(ROOT);
             boolean player = seed < 0 && canto != null;
             IntSupplier seeds = player && canto.version() >= 4
                     ? CantoDungeon.localSeeds(SAVE_DIR.resolve("canto-dungeon-v4-seeds")) : () -> seed;
             sessions = new ExpeditionSessions(ExpeditionContent.load(ROOT, rankedContent), ranked, wire,
-                    () -> WorldModifier.load(modifier), seeds, ignored -> { }, new LocalSettlement(SAVE), canto);
+                    () -> WorldModifier.load(modifier), seeds, ignored -> { }, new LocalSettlement(SAVE), canto,
+                    () -> clock);
             if (player && canto.version() >= OssuaryDungeon.VERSION) {
                 sessions.useOssuarySeeds(tier -> CantoDungeon.localSeeds(SAVE_DIR.resolve("ossuary-" + tier + "-seeds")).getAsInt());
             }
@@ -122,6 +127,18 @@ public final class BrowserRules {
         } catch (Exception failure) {
             throw new IllegalStateException(failure);
         }
+    }
+
+    /** Selects a review layout for the next {@link #start}, as the desktop review flag; tests only. */
+    @JSExport
+    public static void setCantoLayout(int version) {
+        layout = version;
+    }
+
+    /** Sets the time the timed Ossuary stations read for the following requests (ms, any fixed origin). */
+    @JSExport
+    public static void setClock(double ms) {
+        clock = (long) ms;
     }
 
     @JSExport

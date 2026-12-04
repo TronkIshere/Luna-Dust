@@ -16,7 +16,7 @@ const CLAIM_ERRORS: Record<string, string> = {
   guild_emblem_invalid: 'ui.guild.invalid_emblem',
 };
 
-const screen: Screen = ({ root, signal, api, go, announce }) => {
+const screen: Screen = ({ root, signal, api, go, next, announce }) => {
   if (!api.signedIn) {
     go('sign-in', 'guild');
     return;
@@ -109,6 +109,12 @@ const screen: Screen = ({ root, signal, api, go, announce }) => {
     if (result.ok) {
       show(result.value);
       announce(t('web.guild_saved'));
+      // Named from the Canto story (T15): hand the name back to the campaign (features/local campaign-screen.ts).
+      if (next === 'campaign' && result.value.named) {
+        sessionStorage.setItem('luna.campaign.guild', result.value.name);
+        go('campaign');
+        return;
+      }
       save.disabled = false;
       return;
     }

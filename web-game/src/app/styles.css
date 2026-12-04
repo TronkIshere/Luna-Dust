@@ -218,3 +218,28 @@ select:focus-visible {
     grid-template-columns: 1fr;
   }
 }
+/* The Canto I story (#445): the map canvas with the caption and story panel over it. */
+.campaign {
+  position: relative;
+  max-width: 80rem;
+  margin: 0 auto;
+}
+.campaign .canto-map {
+  aspect-ratio: 16 / 9;
+  overflow: hidden; /* keeps the box at 16:9; otherwise Phaser's centring margins grow it on every refresh */
+}
+.campaign .caption {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.75rem;
+  margin: 0;
+  text-shadow: 0 0 3px #060707;
+}
+.campaign .story {
+  /* Over the map and over a contract's run (room dialogues). */
+  position: fixed;
+  z-index: 10;
+  left: 10%;
+  right: 10%;
+  bottom: 1rem;
+}

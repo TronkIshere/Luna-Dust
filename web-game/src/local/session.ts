@@ -11,6 +11,8 @@ export interface LocalManifest {
   readonly packs: string;
   /** Test seed (`?seed=` in the page URL), as LUNADUST_TEST_SEED on desktop; absent in play: seeds come from the save. */
   readonly seed?: number;
+  /** Review layout (`?layout=` with a test seed), as `-Dlunadust.review.cantoLayout` on desktop. */
+  readonly layout?: number;
 }
 
 export type OpenFailure =
@@ -138,6 +140,7 @@ export class LocalGame {
         rules: manifest.rules,
         pack: manifest.pack,
         seed: manifest.seed ?? -1,
+        ...(manifest.layout ? { layout: manifest.layout } : {}),
         files: record?.files ?? {},
         run: record?.run ?? null,
       });
@@ -169,8 +172,10 @@ export class LocalGame {
   }
 
   async query(query: Record<string, unknown>): Promise<Reply> {
+    const at = this.testClock.shift();
     const sent = await this.worker.call<Sent>({
       op: 'send',
+      ...(at === undefined ? {} : { at }),
       envelope: JSON.stringify({
         type: 'query_request',
         session_id: 'sanctuary',
@@ -181,6 +186,9 @@ export class LocalGame {
     });
     return JSON.parse(sent.reply) as Reply;
   }
+
+  /** Test hook: Ossuary clock times (ms) for the next commands, as recorded in a baseline trace. */
+  testClock: number[] = [];
 
   async command(session: string, command: Record<string, unknown>): Promise<Reply> {
     const revision = this.revisions.get(session) ?? 0;
