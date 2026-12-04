@@ -27,3 +27,17 @@
 8. Back in the Sanctuary, the party is gone for both. There were no page errors.
 
 `online-A.png` and `online-B.png` are the final screens. `unit-tests.txt` shows 42 tests, including the snapshot parsers.
+
+## PR 2: fights, timeouts, two tabs and lost replies
+`e2e-online.json` now holds four scenarios. All of them PASS on the same Java service.
+- `coop-rejoin-retreat`: as above.
+- `coop-fight-rejoin-timeout`:
+  - A explores until a fight opens. B, in another room, has no window.
+  - A owns the 30 s window and decides through the combat UI.
+  - A reloads mid-fight and rejoins with the same revision and legal actions. Nothing is sent while rejoining.
+  - A then leaves a window unanswered. Java resolves it at the deadline (revision 8 → 9) with no command from the page.
+  - A fights to the end. The number of `decide` calls equals the number of decisions made, each with its own key.
+- `two-tabs-one-account`: A opens a second tab, which signs in again and shows the same run. Both tabs send a move for the same revision at once. Java applies one (revision +1), and both tabs end showing the same state.
+- `coop-lost-reply`: the proxy lets Java commit an `explore` and then cuts the reply. The transport resends the same key and bytes, and Java answers from its stored response. The revision moves by one.
+
+The AC4/AC5 rules are in `web-game/CONVENTIONS.md` §5, "Online state: lost replies, concurrent commands and resync": when to keep a key, stale actions, fresh snapshots, what clears at a resync, and which receipt identifies an applied command.
