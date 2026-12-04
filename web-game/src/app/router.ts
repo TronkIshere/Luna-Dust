@@ -13,6 +13,7 @@ const ROUTES: Record<RouteName, () => Promise<{ default: Screen }>> = {
   guild: () => import('../features/guild/guild-screen'),
   local: () => import('../features/local/local-screen'),
   campaign: () => import('../features/local/campaign-screen'),
+  sanctuary: () => import('../features/online/sanctuary-screen'),
 };
 
 export function createRouter(root: HTMLElement, api: ApiClient, announce: (text: string) => void) {

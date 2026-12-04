@@ -1,0 +1,67 @@
+{
+ "coop-rejoin-retreat": {
+  "pass": true,
+  "accounts": [
+   "109",
+   "110"
+  ],
+  "before": {
+   "a": {
+    "mode": "exploration",
+    "room": "room-0",
+    "revision": 0,
+    "commands": [
+     "{\"type\":\"desperate_retreat\"}",
+     "{\"type\":\"move\",\"exit_id\":\"east\"}",
+     "{\"type\":\"move\",\"exit_id\":\"south\"}",
+     "{\"type\":\"use_oil\"}"
+    ]
+   },
+   "b": {
+    "mode": "exploration",
+    "room": "room-0",
+    "revision": 0,
+    "commands": [
+     "{\"type\":\"desperate_retreat\"}",
+     "{\"type\":\"move\",\"exit_id\":\"east\"}",
+     "{\"type\":\"move\",\"exit_id\":\"south\"}",
+     "{\"type\":\"use_oil\"}"
+    ]
+   }
+  },
+  "rejoined": {
+   "mode": "exploration",
+   "room": "room-0",
+   "revision": 0,
+   "commands": [
+    "{\"type\":\"desperate_retreat\"}",
+    "{\"type\":\"move\",\"exit_id\":\"east\"}",
+    "{\"type\":\"move\",\"exit_id\":\"south\"}",
+    "{\"type\":\"use_oil\"}"
+   ]
+  },
+  "end": {
+   "a": {
+    "revision": 1,
+    "survivors": "Party: Knight, Rogue",
+    "text": "Desperate retreatParty: Knight, RoguePack: Ration, Ration, Ration, Ration, Ration, Ration, Bandage, Bandage, Bandage, Bandage, Lantern oil, Lantern oil, Lantern oil, Lantern oil, Key, ToolBack to the SanctuaryKnight: Stress 15 (Desperate Retreat).Rogue: Stress 15 (Desperate Retreat).Desperate retreat · None reward."
+   },
+   "b": {
+    "revision": 2,
+    "survivors": "Party: Knight, Rogue",
+    "text": "Desperate retreatParty: Knight, RoguePack: Ration, Ration, Ration, Ration, Ration, Ration, Bandage, Bandage, Bandage, Bandage, Lantern oil, Lantern oil, Lantern oil, Lantern oil, Key, ToolBack to the SanctuaryKnight: Stress 15 (Desperate Retreat).Rogue: Stress 15 (Desperate Retreat).Desperate retreat · None reward."
+   }
+  },
+  "coop_commands": [
+   {
+    "path": "/api/coop/vN/expeditions/7/explore",
+    "body": "{\"revision\":0,\"action\":{\"type\":\"desperate_retreat\"}}"
+   },
+   {
+    "path": "/api/coop/vN/expeditions/7/explore",
+    "body": "{\"revision\":1,\"action\":{\"type\":\"desperate_retreat\"}}"
+   }
+  ],
+  "ms": 6826
+ }
+}

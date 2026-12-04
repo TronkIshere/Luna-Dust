@@ -151,22 +151,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/449-p15-online-01`)
-- **PR:** —
+- **Status:** IN PROGRESS
+- **Started:** 2026-12-05
+- **Branch:** feature/449-p15-online-01 (street, party, co-op run)
+- **PR:** first PR: street, party and co-op run (this branch)
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/3 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #442 open, #445 open
-- **Decisions made during execution:** —
+- **Work completed:** PR 1: route `sanctuary` (src/features/online/sanctuary-screen.ts, api.ts) ports shared_sanctuary.gd (enter/leave, walking with 200 ms seq moves and reconciliation, presence, invitations, party) and the co-op half of ranked_combat.gd (roster choice from the online company, ready, leader embark, co-op run through playExpedition with explore/decide routing, 600 ms polling, turn timer, resume on entry). `ExpeditionPlay.offer` shows a polled newer revision. A lost co-op reply is never resent: the run is re-read.
+- **Files changed:** PR 1: web-game/src/features/online/{api,api.test,sanctuary-screen}.ts, src/play/expedition.ts (offer), src/app/router.ts, src/shared/screen.ts, src/features/guild/guild-screen.ts, src/shared/strings/web.{en,vi}.json, src/app/styles.css, tools/e2e-online.mjs, package.json; evidence p15-online/.
+- **Tests run and results:** PR 1: e2e-online PASS (two Chrome contexts: presence, invite/accept, ready, embark, rejoin after reload with identical room/revision/commands, retreat on both with 2 commands and 2 keys, party cleared); unit 42 tests; e2e all PASS; e2e-play seed-11 and ossuary-station PASS; e2e-local PASS
+- **AC status:** AC1 partly evidenced (account, co-op invite/accept, rejoin, no duplicate command: p15-online); AC3 retreat path on both clients; AC2 trade/recovery, AC4 document, AC5 rejoin during a fight and pending-UI rules: open
+- **Final interfaces and contracts:** Route `sanctuary`; `street`/`coop`/`company` calls in src/features/online/api.ts; `ExpeditionPlay.offer(reply)` from playExpedition; test hooks body `data-account`, `data-party`, `data-coop-ready`, `#coop-turn[data-owner]`.
+- **Known limitations / remaining work:** Street art (sanctuary.tscn map) is a plain plane. Remaining: co-op fight decisions and timeouts, two tabs of one account, the AC4 document, trade, fallen recovery, bounties and hunts, guild hall.
+- **Blockers:** none (#442 and #445 closed)
+- **Decisions made during execution:** The street polls at the Godot tick (200 ms) with one request in flight; the co-op run polls at 600 ms as _poll_coop does.
 - **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #442, #445 are open. Do not create a branch.
+- **Next exact action:** Merge PR 1; then PR 2: co-op fights (decide, timeout), two tabs, AC4 document
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0442.md, ISSUE-0445.md; the documents in §C
 
 ### Upstream change notices
@@ -177,4 +177,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-12-05 | PR 1: street, party and co-op run; two-client e2e PASS |
