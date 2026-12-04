@@ -5,7 +5,6 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -15,6 +14,7 @@ import java.util.function.Consumer;
 import java.util.regex.Pattern;
 
 import static lunadust.rules.CombatMath.clamp;
+import lunadust.content.ContentText;
 
 /** Java authority for the Phase 3 exploration loop. The Phase 2 Expedition remains frozen. */
 public final class Exploration {
@@ -867,7 +867,7 @@ public final class Exploration {
 
     private static String digest(String value) {
         try {
-            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8)));
+            return ContentText.hex(MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8)));
         } catch (NoSuchAlgorithmException exception) {
             throw new IllegalStateException("Required SHA-256 implementation missing", exception);
         }

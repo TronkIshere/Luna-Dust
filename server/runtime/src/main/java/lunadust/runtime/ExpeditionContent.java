@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import lunadust.content.ContentText;
 
 /** Authored encounters and interactions assigned to the generated graph at Embark. */
 record ExpeditionContent(DungeonGenerator generator, int light, List<Exploration.PackItem> supplies,
@@ -81,7 +82,7 @@ record ExpeditionContent(DungeonGenerator generator, int light, List<Exploration
     static ExpeditionContent load(Path root, RankedEncounterContent ranked) throws IOException {
         Path directory = root.resolve("content/core");
         var generator = DungeonGenerator.load(directory.resolve("dungeon_chunks.json"));
-        var data = object(ContentJson.read(Files.readString(directory.resolve("expedition.json"))));
+        var data = object(ContentJson.read(ContentText.read(directory.resolve("expedition.json"))));
         if (!"p3-expedition-v1".equals(data.get("format"))) throw new IllegalArgumentException("Unknown expedition format");
 
         var supplies = new ArrayList<Exploration.PackItem>();

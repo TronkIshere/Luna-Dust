@@ -10,7 +10,7 @@ const boundary = (from, regex, message) => ({
 });
 
 export default tseslint.config(
-  { ignores: ['dist', 'dist-mutant', 'results', 'public/generated', 'node_modules'] },
+  { ignores: ['dist', 'dist-mutant', 'results', 'public/generated', 'node_modules', 'rules/target'] },
   js.configs.recommended,
   {
     files: ['src/**/*.ts'],
@@ -22,11 +22,16 @@ export default tseslint.config(
     },
   },
   {
-    files: ['**/*.mjs', '*.js', 'vite.config.ts'],
+    files: ['**/*.mjs', '*.js', 'public/*.js', 'vite.config.ts'],
     extends: [tseslint.configs.recommended],
     languageOptions: { globals: globals.node },
   },
+  {
+    files: ['public/sw.js'],
+    languageOptions: { globals: globals.serviceworker },
+  },
   boundary('shared', '/(app|features|render)/', 'shared must not import app, features or render'),
   boundary('render', '/(app|features)/', 'render must not import app or features'),
+  boundary('local', '/(app|features|render)/', 'local must not import app, features or render'),
   boundary('features/*', String.raw`^\.\./(?!\.\./)|/app/`, 'a feature must not import another feature or app'),
 );

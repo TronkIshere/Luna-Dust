@@ -151,23 +151,23 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/444-p15-local-01`)
+- **Status:** IN REVIEW
+- **Started:** 2026-12-04
+- **Branch:** `feature/444-p15-local-01`
 - **PR:** —
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/3 verified
-- **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
-- **Blockers:** #437 open, #442 open
-- **Decisions made during execution:** —
-- **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #437, #442 are open. Do not create a branch.
-- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0437.md, ISSUE-0442.md; the documents in §C
+- **Work completed:** Local play in the browser. `web-game/rules/` compiles `server/rules` and `server/runtime` with TeaVM 0.17.0 through the server's Maven wrapper, adding only `BrowserRules` (the entry point) and JDK stand-ins for `MessageDigest` and `FileChannel`. The server sources take only the `ContentText.read`/`hex` helpers in place of `Files.readString`/`HexFormat`, with no lock patches. The exporter publishes the bundle and content pack under hashed names. The `src/local/` Worker answers wire v2 envelopes in player mode and journals the run in progress, so a reload restores it after a replay check. The IndexedDB save uses two slots written in one transaction; a failed write aborts. A Web Lock gives one tab the save. Recovery covers newer, unreadable and refused saves; export and import also accept desktop `settlements-v1.json`. Storage problems show on a status line. `public/sw.js` pins one build per cache and never caches `/api`; the update banner hands over to a waiting worker. Title Continue and New Game open local play. Also: `rules-check.mjs` (11 golden replays), `e2e-local.mjs` (12 scenarios), CONVENTIONS §6, README, D-69.
+- **Files changed:** `web-game/rules/**` (new); `web-game/src/local/**` (new); `web-game/src/features/local/**` (new); `web-game/public/sw.js`; `web-game/tools/{build-rules,rules-check,pack,e2e-local}.mjs`; `web-game/tools/export-assets*.mjs`; `web-game/{vite.config.ts,eslint.config.js,package.json,.gitignore,.prettierignore,.prettierrc.json,README.md,CONVENTIONS.md}`; `web-game/src/{app,shared,features/title}`; `server/rules/src/main/java/lunadust/content/ContentText.java` (new) and 19 rules/runtime files (`ContentText` call sites); `scripts/ci/validate_local.py`; `docs/REPOSITORY_LAYOUT.md`; `docs/OPEN_QUESTIONS_AND_DECISIONS.md` (D-69); `docs/planning/phases/evidence/p15-local/`; `ISSUE-0442.md` §M (DONE); this document
+- **Tests run and results:** `python scripts/ci/validate_local.py --web-only` PASS: npm ci, typecheck, lint, format, 22 Vitest tests, TeaVM build, assets, vite build, and `rules:check` with 11/11 golden traces matched. `python scripts/ci/validate_local.py --java-only` PASS (63.9 s). `node tools/e2e-local.mjs` 12/12 PASS. `node tools/e2e.mjs` 11/11 PASS against Java on :18095. `check_layout.py` 0 errors; `issue_context.py check --issue 444 --offline` clean.
+- **AC status:** 5/5 evidenced in [p15-local](../phases/evidence/p15-local/README.md); D-69 recorded under the P15 delegation.
+- **Final interfaces and contracts:** Save record `luna-local-save` version 1 in IndexedDB `luna-local`/`slots` (`current`, `previous`). Its `files` is the desktop save directory unchanged, and `run` is `{base, journal, last}`. The Worker protocol is in `src/local/protocol.ts` (`open`, `send`). `LocalGame` (`src/local/session.ts`) provides `open`, `query`, `command`, `exportRecord`, `close` and the storage status. Manifest `local: {rules, pack}`; `dist/offline.json {build, files}`; cache `luna-static-<build>`. No wire, contract, content or Java behaviour change.
+- **Known limitations / remaining work:** The local screen is a plain DOM panel (move, oil, avoid, extract, retreat). Combat, camp, interactions and the Canto story are PLAY #445; their rules already run and replay here. New Game opens the same save as Continue, on the first Canto quest. The full-disk case is simulated, because Chrome ignored the quota override in Playwright. Chrome on Windows only. The web step now needs a JDK. Deploy-time cache headers, old-tab rehearsal and rollback with existing caches are DEPLOY #454.
+- **Blockers:** —
+- **Decisions made during execution:** D-69 (two-slot transactional save, run journal with replay check, never overwrite a newer or unreadable save without a choice, desktop import through Java migration, isolation, per-build offline cache). TeaVM gaps are filled by classlib stand-ins in `web-game/rules` rather than by patching `server/` (only `ContentText`). Prettier `endOfLine: auto` because Windows checkouts get CRLF.
+- **Downstream implications:** #445 PLAY replaces the local expedition panel with the Canto and combat presentation over `LocalGame.command`/`query`; the journal and save need no change. #454 DEPLOY serves `sw.js`, `offline.json` and `version.json` uncached, rehearses an old tab across a deploy, and adds save version 1 to the compatibility matrix. #455 GATE records offline/local parity with `e2e-local.mjs` and `rules-check.mjs`.
+- **Next exact action:** Review and merge the PR, close #444, then continue P15 with #445 PLAY.
+- **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; web-game/CONVENTIONS.md §6; D-69; p15-local evidence
 
 ### Upstream change notices
 
@@ -177,4 +177,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-12-05 | Local play: TeaVM rules in a Worker, journaled resume, two-slot IndexedDB save, recovery, offline cache; 11/11 golden replays, 12/12 local e2e; D-69. |

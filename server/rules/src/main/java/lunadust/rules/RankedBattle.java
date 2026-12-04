@@ -8,7 +8,6 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.HashSet;
-import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -17,6 +16,7 @@ import java.util.Set;
 import java.util.TreeMap;
 
 import static lunadust.rules.CombatMath.clamp;
+import lunadust.content.ContentText;
 
 /** Phase 3 battle. Each accepted command owns one RNG stream, including its automatic turns. */
 public final class RankedBattle {
@@ -1892,7 +1892,7 @@ public final class RankedBattle {
 
     static String digest(String value) {
         try {
-            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
+            return ContentText.hex(MessageDigest.getInstance("SHA-256")
                     .digest(value.getBytes(StandardCharsets.UTF_8)));
         } catch (NoSuchAlgorithmException impossible) {
             throw new IllegalStateException("Required SHA-256 implementation missing", impossible);

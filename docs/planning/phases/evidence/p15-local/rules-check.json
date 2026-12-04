@@ -1,0 +1,87 @@
+{
+ "bundle_bytes": 834076,
+ "replays": {
+  "expedition/seed-11": {
+   "result": "match",
+   "ending": "full_extraction",
+   "state_hash": "7aa7c100eb45da02ccdc53e5939ddbacbf731274aea8fee6fa2d826e29d0665d",
+   "ms": 570
+  },
+  "expedition/seed-29": {
+   "result": "match",
+   "ending": "full_extraction",
+   "state_hash": "606534a45b5fc67078afee725501cdba756f343f35258f2f6209cdacc7373634",
+   "ms": 551
+  },
+  "expedition/seed-47": {
+   "result": "match",
+   "ending": "full_extraction",
+   "state_hash": "c78f840b487c91216fc8dca32f0fe97b74bf3a11d80f245a5d2876f630d293eb",
+   "ms": 518
+  },
+  "expedition/seed-65": {
+   "result": "match",
+   "ending": "full_extraction",
+   "state_hash": "d3bad1dd4ad6ea7d6fb3c40308c24d6cc3b6799e37838462b1af800098f489da",
+   "ms": 591
+  },
+  "expedition/seed-83": {
+   "result": "match",
+   "ending": "full_extraction",
+   "state_hash": "b43b7831fc2cf9e335e5103885090a2580eeec4f1126ffc9788577cc6119ef3f",
+   "ms": 418
+  },
+  "expedition/desperate-retreat": {
+   "result": "match",
+   "ending": "desperate_retreat",
+   "state_hash": "e9edb9c3feab57552378726c4d55f970486443bbfdcb767b05189cacd4f83b3a",
+   "ms": 51
+  },
+  "campaign/canto1:quest_ruins": {
+   "result": "match",
+   "ending": "full_extraction",
+   "state_hash": "26b5b361c6a701c94168f991065c253551af67201a4b1987d4d54bb89bf704e7",
+   "ms": 219
+  },
+  "campaign/canto1:quest_ruins_well": {
+   "result": "match",
+   "ending": "full_extraction",
+   "state_hash": "7f058019eeb001f374dcd15b3719731e6e30715931077e5888a01d7c7ab95ead",
+   "ms": 635
+  },
+  "campaign/canto1:moonwatch_beast": {
+   "result": "match",
+   "ending": "full_extraction",
+   "state_hash": "350db420989d205d4782a4c062afcec57c5bb13fb03e8cca0262de0488890f5a",
+   "ms": 418
+  },
+  "campaign/canto1:tide_eye_matriarch": {
+   "result": "match",
+   "ending": "full_extraction",
+   "state_hash": "f8a5227d1c177d705249f6ad642afd391154ce94edd91ab532576c0267f932c2",
+   "ms": 417
+  },
+  "campaign/canto1:tidewarden": {
+   "result": "match",
+   "ending": "full_extraction",
+   "state_hash": "a87a4d4d288ed6f76739d1b60061508cc3e8e811808d4e7ddcd66a2061e4d74f",
+   "ms": 509
+  }
+ },
+ "content_hash": "55f1bd4ab4bb30ffee0065291f03a62025ed298ac4c6d7b77c22df608923c5e0",
+ "save": {
+  "files": [
+   "settlements-v1.json"
+  ],
+  "bytes": 2373,
+  "receipts": 1,
+  "restored_equal": true,
+  "fresh_differs": true,
+  "rejects_path_escape": true
+ },
+ "player_mode": {
+  "seed_cursor": "1"
+ },
+ "pass": true,
+ "failures": []
+}

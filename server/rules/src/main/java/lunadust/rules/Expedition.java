@@ -3,11 +3,11 @@ package lunadust.rules;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
-import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
+import lunadust.content.ContentText;
 
 /** Deterministic expedition transitions for the exploration skeleton. */
 public final class Expedition {
@@ -65,7 +65,7 @@ public final class Expedition {
             try {
                 byte[] digest = MessageDigest.getInstance("SHA-256")
                         .digest(canonical.getBytes(StandardCharsets.UTF_8));
-                return HexFormat.of().formatHex(digest);
+                return ContentText.hex(digest);
             } catch (NoSuchAlgorithmException impossible) {
                 throw new IllegalStateException("Required SHA-256 implementation missing", impossible);
             }

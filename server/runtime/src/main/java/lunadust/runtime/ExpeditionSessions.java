@@ -21,7 +21,6 @@ import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.HexFormat;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -39,6 +38,7 @@ import static lunadust.runtime.RankedSessions.VERSIONS;
 import static lunadust.runtime.RankedSessions.token;
 import static lunadust.runtime.WireReplies.error;
 import static lunadust.runtime.WireReplies.requestId;
+import lunadust.content.ContentText;
 
 /** Composes the exploration and ranked authorities for one continuous local expedition. */
 final class ExpeditionSessions {
@@ -1478,7 +1478,7 @@ final class ExpeditionSessions {
     }
 
     static void replay(Path root, Path log) throws IOException {
-        if (!(ContentJson.read(Files.readString(log)) instanceof Map<?, ?> expected)
+        if (!(ContentJson.read(ContentText.read(log)) instanceof Map<?, ?> expected)
                 || !(expected.get("commands") instanceof List<?> commands) || commands.isEmpty()
                 || !(expected.get("seed") instanceof Long seed) || seed.intValue() != seed) {
             throw new IllegalArgumentException("Invalid expedition replay input");
@@ -1536,7 +1536,7 @@ final class ExpeditionSessions {
 
     private static String digest(String projection) {
         try {
-            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(projection.getBytes(StandardCharsets.UTF_8)));
+            return ContentText.hex(MessageDigest.getInstance("SHA-256").digest(projection.getBytes(StandardCharsets.UTF_8)));
         } catch (NoSuchAlgorithmException impossible) {
             throw new IllegalStateException("Required SHA-256 implementation missing", impossible);
         }

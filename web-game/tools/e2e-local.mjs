@@ -1,0 +1,620 @@
+// Drives local play in the built client (dist/) in Chrome (#444): the rules Worker, the IndexedDB save, the offline
+// cache and every recovery path. The front server serves dist/ and forwards /api to Java only for the isolation check;
+// it records every /api request so the run shows that local play never calls the service.
+// Usage: npm run build && node tools/e2e-local.mjs [--out dir] [--only name,name]
+// Env: LUNA_API (default http://127.0.0.1:18095), CHROME (default: the installed Chrome on Windows).
+import { randomUUID } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { createServer, request as httpRequest } from 'node:http';
+import { extname, join, resolve } from 'node:path';
+import { chromium } from 'playwright-core';
+
+const arg = (name) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : undefined);
+const DIST = resolve('dist');
+const OUT = resolve(arg('--out') ?? 'results');
+const ONLY = arg('--only')?.split(',');
+const API = new URL(process.env.LUNA_API ?? 'http://127.0.0.1:18095');
+const CHROME = process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const TYPES = {
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.json': 'application/json',
+  '.png': 'image/png',
+  '.map': 'application/json',
+};
+
+// ---- front server ----------------------------------------------------------------------------------------------
+const apiLog = [];
+const server = createServer((req, res) => {
+  if (req.url.startsWith('/api/')) {
+    const chunks = [];
+    req.on('data', (c) => chunks.push(c));
+    req.on('end', () => {
+      const body = Buffer.concat(chunks);
+      apiLog.push({ at: Date.now(), route: `${req.method} ${req.url.replace(/^\/api/, '')}`, bytes: body.length });
+      const upstream = httpRequest(
+        {
+          host: API.hostname,
+          port: API.port,
+          method: req.method,
+          path: req.url.replace(/^\/api/, ''),
+          headers: { ...req.headers, host: API.host },
+        },
+        (reply) => {
+          res.writeHead(reply.statusCode, reply.headers);
+          reply.pipe(res);
+        },
+      );
+      upstream.on('error', () => res.writeHead(502).end());
+      upstream.end(body);
+    });
+    return;
+  }
+  const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  let file = join(DIST, path);
+  if (!file.startsWith(DIST) || !existsSync(file) || statSync(file).isDirectory()) file = join(DIST, 'index.html');
+  res.writeHead(200, {
+    'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream',
+    'Cache-Control': 'no-cache',
+  });
+  res.end(readFileSync(file));
+});
+await new Promise((r) => server.listen(0, '127.0.0.1', r));
+const ORIGIN = `http://127.0.0.1:${server.address().port}`;
+
+// ---- helpers ---------------------------------------------------------------------------------------------------
+const assert = (condition, message) => {
+  if (!condition) throw new Error(message);
+};
+const browser = await chromium.launch({ executablePath: CHROME });
+let context;
+let page;
+async function fresh() {
+  await context?.close();
+  context = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+  page = await context.newPage();
+  if (process.env.E2E_CONSOLE) page.on('console', (m) => console.log('  [page]', m.type(), m.text()));
+}
+async function openLocal(target = page) {
+  await target.goto(ORIGIN);
+  await target.waitForFunction(() => document.body.dataset.route === 'title');
+  await target.getByRole('button', { name: 'Continue' }).click();
+  await target.waitForSelector('#sanctuary, #run, #local-recovery', { timeout: 30000 });
+}
+const settled = () => page.$eval('#sanctuary', (e) => Number(e.dataset.settled));
+const dust = () => page.$eval('#sanctuary', (e) => Number(e.dataset.dust));
+const notice = () => page.$eval('#local-notice', (e) => e.textContent);
+const runState = () =>
+  page.$eval('#run', (e) => ({ room: e.dataset.room, revision: e.dataset.revision, ending: e.dataset.ending }));
+/** Waits for the run panel to show a revision other than `before` (or an ending). */
+const nextRun = (before) =>
+  page.waitForFunction(
+    (b) => {
+      const run = document.querySelector('#run');
+      return run && !run.querySelector('button[disabled]') && (run.dataset.ending || run.dataset.revision !== b);
+    },
+    before,
+    { timeout: 20000 },
+  );
+async function startRun() {
+  await page.click('#start-run');
+  await nextRun('');
+}
+/** Moves through `steps` rooms, avoiding encounters when it can. */
+async function walk(steps) {
+  for (let i = 0; i < steps; i++) {
+    const before = (await runState()).revision;
+    const avoid = await page.$('#avoid');
+    const exit = await page.$('[data-exit]');
+    if (avoid) await avoid.click();
+    else if (exit) await exit.click();
+    else return;
+    await nextRun(before);
+    if ((await runState()).ending) return;
+  }
+}
+async function retreat() {
+  const before = (await runState()).revision;
+  await page.click('#retreat');
+  await nextRun(before);
+  assert((await runState()).ending === 'desperate_retreat', 'the retreat did not end the run');
+  await page.click('#to-sanctuary');
+  await page.waitForSelector('#sanctuary');
+}
+/** Reads both IndexedDB slots as stored. */
+const slots = () =>
+  page.evaluate(
+    () =>
+      new Promise((resolve, reject) => {
+        const open = indexedDB.open('luna-local', 1);
+        open.onupgradeneeded = () => open.result.createObjectStore('slots');
+        open.onsuccess = () => {
+          const tx = open.result.transaction('slots');
+          const get = (key) =>
+            new Promise((r) => (tx.objectStore('slots').get(key).onsuccess = (e) => r(e.target.result)));
+          Promise.all([get('current'), get('previous')]).then(([current, previous]) => {
+            open.result.close();
+            resolve({ current, previous });
+          }, reject);
+        };
+        open.onerror = () => reject(open.error);
+      }),
+  );
+const putSlot = (key, value) =>
+  page.evaluate(
+    ([k, v]) =>
+      new Promise((resolve, reject) => {
+        const open = indexedDB.open('luna-local', 1);
+        open.onupgradeneeded = () => open.result.createObjectStore('slots');
+        open.onsuccess = () => {
+          const tx = open.result.transaction('slots', 'readwrite');
+          tx.objectStore('slots').put(v, k);
+          tx.oncomplete = () => {
+            open.result.close();
+            resolve();
+          };
+          tx.onerror = () => reject(tx.error);
+        };
+      }),
+    [key, value],
+  );
+async function exportSave() {
+  const download = page.waitForEvent('download');
+  await page.click('#export-save');
+  const file = await (await download).path();
+  return readFileSync(file, 'utf8');
+}
+async function importText(name, text) {
+  const file = join(OUT, 'local-files', name);
+  mkdirSync(join(OUT, 'local-files'), { recursive: true });
+  writeFileSync(file, text);
+  await page.$eval('#local-notice', (e) => (e.textContent = ''));
+  await page.setInputFiles('#save-file', file);
+  await page.waitForFunction(() => document.querySelector('#local-notice')?.textContent, null, { timeout: 30000 });
+  await page.waitForSelector('#sanctuary, #local-recovery');
+}
+const shots = (name) => page.screenshot({ path: join(OUT, `local-${name}.png`) });
+
+// ---- scenarios -------------------------------------------------------------------------------------------------
+const results = {};
+const exported = {};
+const scenarios = {
+  // AC1/AC2: the Worker answers, a run in progress survives a reload, and the settled result persists.
+  async journey() {
+    await fresh();
+    const started = Date.now();
+    await openLocal();
+    const firstOpenMs = Date.now() - started;
+    assert((await settled()) === 0 && (await dust()) === 0, 'a new browser did not start with an empty save');
+    const route = await page.$eval('#route', (e) => e.value);
+    await startRun();
+    await walk(3);
+    const before = await runState();
+    await shots('run');
+    await page.reload();
+    await page.waitForFunction(() => document.body.dataset.route === 'title');
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await page.waitForSelector('#run, #sanctuary', { timeout: 30000 });
+    const after = await runState();
+    assert(
+      after.room === before.room && after.revision === before.revision,
+      `the run came back at ${JSON.stringify(after)}, not ${JSON.stringify(before)}`,
+    );
+    const resumedNotice = await notice();
+    assert(resumedNotice === 'Your expedition in progress was restored.', `resume notice was "${resumedNotice}"`);
+    await walk(1);
+    await retreat();
+    assert((await settled()) === 1, 'the retreat was not settled into the Sanctuary');
+    await page.reload();
+    await openLocal();
+    assert((await settled()) === 1, 'the settled expedition did not survive a reload');
+    await shots('sanctuary');
+    return {
+      route,
+      first_open_ms: firstOpenMs,
+      before_reload: before,
+      after_reload: after,
+      resumed_notice: resumedNotice,
+      settled_after_reload: 1,
+    };
+  },
+
+  // AC1/AC2/AC5: once cached, local play works with the network off; /api replies are never cached.
+  async offline() {
+    await fresh();
+    await openLocal();
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    await page.reload();
+    await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+    const cache = await page.evaluate(async () => {
+      const names = await caches.keys();
+      const urls = [];
+      for (const name of names)
+        for (const r of await (await caches.open(name)).keys()) urls.push(new URL(r.url).pathname);
+      return { names, urls };
+    });
+    assert(cache.names.length === 1 && cache.names[0].startsWith('luna-static-'), `caches: ${cache.names.join(', ')}`);
+    assert(
+      cache.urls.some((u) => u.includes('local.rules.')) && cache.urls.some((u) => u.includes('local.pack.')),
+      'rules or pack not pinned',
+    );
+    assert(!cache.urls.some((u) => u.startsWith('/api')), 'an /api reply was cached');
+    await context.setOffline(true);
+    const online = await page.evaluate(() =>
+      fetch('/version.json').then(
+        () => true,
+        () => false,
+      ),
+    );
+    assert(!online, 'the network was still reachable');
+    await page.reload();
+    await page.waitForFunction(() => document.body.dataset.route === 'title');
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await page.waitForSelector('#sanctuary', { timeout: 30000 });
+    await startRun();
+    await walk(2);
+    await retreat();
+    const count = await settled();
+    await page.reload();
+    await openLocal();
+    assert((await settled()) === count && count === 1, 'the offline expedition was not kept');
+    await shots('offline');
+    await context.setOffline(false);
+    return { cache_name: cache.names[0], pinned_files: cache.urls.length, api_cached: false, settled_offline: count };
+  },
+
+  // AC2/AC4/AC5: export, reset, import; desktop saves (pre-#70 receipts only, and current) open; bad files change nothing.
+  async 'export-import'() {
+    await fresh();
+    await openLocal();
+    await startRun();
+    await retreat();
+    const text = await exportSave();
+    const record = JSON.parse(text);
+    assert(record.format === 'luna-local-save' && record.save === 1, 'the export is not a save record');
+    exported.record = record;
+    await page.getByRole('button', { name: 'Start a new save', exact: true }).click();
+    await page.getByRole('button', { name: 'Confirm: start a new save', exact: true }).click();
+    await page.waitForFunction(() => document.querySelector('#sanctuary')?.dataset.settled === '0', null, {
+      timeout: 30000,
+    });
+    const restored = await (async () => {
+      await importText('export.json', text);
+      return settled();
+    })();
+    assert(restored === 1, 'the exported save did not import');
+    const desktop = record.files['settlements-v1.json'];
+    const legacy = JSON.parse(desktop);
+    delete legacy.company;
+    const outcomes = {};
+    for (const [name, file, expected] of [
+      [
+        'desktop-current',
+        desktop,
+        'Save imported. The save it replaced can be brought back with Restore previous save.',
+      ],
+      [
+        'desktop-receipts-only',
+        JSON.stringify(legacy),
+        'Save imported. The save it replaced can be brought back with Restore previous save.',
+      ],
+      [
+        'newer-version',
+        JSON.stringify({ ...record, save: 2 }),
+        'That save is from a newer version of the game. Update before opening it.',
+      ],
+      ['not-a-save', '{"hello":1}', 'That file is not a Luna Dust save.'],
+      [
+        'rules-reject',
+        JSON.stringify({
+          ...record,
+          files: {
+            'settlements-v1.json':
+              '{"format":"p3-local-settlement-v1","receipts":[{"id":"x","result":{"dust_awarded":-5}}]}',
+          },
+        }),
+        'The rules could not read that save, so nothing was changed.',
+      ],
+    ]) {
+      const settledBefore = await settled();
+      await importText(`${name}.json`, file);
+      const said = await notice();
+      assert(said === expected, `${name}: "${said}"`);
+      outcomes[name] = { notice: said, settled: await settled(), settled_before: settledBefore };
+    }
+    assert(outcomes['desktop-receipts-only'].settled === 1, 'the receipts-only desktop save lost its receipt');
+    assert(
+      outcomes['newer-version'].settled === outcomes['newer-version'].settled_before,
+      'a refused import changed the save',
+    );
+    return { export_bytes: text.length, outcomes };
+  },
+
+  // AC4 measurement: kill the tab while a write is in flight; every reopen must find a readable save.
+  async 'interrupted-writes'() {
+    await fresh();
+    await openLocal();
+    const trials = [];
+    for (let i = 0; i < 20; i++) {
+      if (await page.$('#sanctuary')) await startRun();
+      const before = await runState();
+      const avoid = (await page.$('#avoid')) ?? (await page.$('[data-exit]')) ?? (await page.$('#retreat'));
+      const delay = (i * 7) % 40;
+      await avoid.click();
+      await page.waitForTimeout(delay);
+      await page.close({ runBeforeUnload: false });
+      page = await context.newPage();
+      await openLocal();
+      const recovery = await page.$('#local-recovery');
+      const state = recovery ? 'unreadable' : (await page.$('#run')) ? 'run' : 'sanctuary';
+      const { current } = await slots();
+      const after = state === 'run' ? (await runState()).revision : null;
+      trials.push({
+        delay_ms: delay,
+        before: before.revision,
+        reopened: state,
+        revision_after: after,
+        record_ok: current?.format === 'luna-local-save',
+      });
+      if ((await page.$('#run')) && (await runState()).ending) await page.click('#to-sanctuary');
+    }
+    const bad = trials.filter((t) => t.reopened === 'unreadable' || !t.record_ok);
+    assert(bad.length === 0, `${bad.length} of ${trials.length} interrupted writes left no readable save`);
+    return {
+      trials: trials.length,
+      readable_after_kill: trials.length - bad.length,
+      unreadable: bad.length,
+      detail: trials,
+    };
+  },
+
+  // AC5: a full disk is shown, play continues, and saving resumes when space is back; the stored save stays whole.
+  // Chrome ignores Storage.overrideQuotaForOrigin in a Playwright context, so the page's IndexedDB put throws the
+  // QuotaExceededError a full store reports, while window.__fullStorage is set.
+  async 'storage-full'() {
+    await fresh();
+    await page.addInitScript(() => {
+      const put = IDBObjectStore.prototype.put;
+      IDBObjectStore.prototype.put = function (...args) {
+        if (globalThis.__fullStorage) throw new DOMException('The quota has been exceeded.', 'QuotaExceededError');
+        return put.apply(this, args);
+      };
+    });
+    await openLocal();
+    await startRun();
+    await retreat();
+    const before = await slots();
+    await page.evaluate(() => (globalThis.__fullStorage = true));
+    await startRun();
+    await walk(1);
+    await page.waitForFunction(() => document.querySelector('#local-storage')?.dataset.problem === 'full', null, {
+      timeout: 15000,
+    });
+    const shown = await page.$eval('#local-storage', (e) => e.textContent);
+    await shots('storage-full');
+    await page.evaluate(() => (globalThis.__fullStorage = false));
+    const during = await slots();
+    await page.evaluate(() => (globalThis.__fullStorage = true));
+    assert(JSON.stringify(during) === JSON.stringify(before), 'a failed write changed the stored slots');
+    const exportedText = await exportSave();
+    assert(JSON.parse(exportedText).run !== null, 'the export during a storage failure lost the run in progress');
+    await page.evaluate(() => (globalThis.__fullStorage = false));
+    await walk(1);
+    await page.waitForFunction(() => document.querySelector('#local-storage')?.dataset.problem === '', null, {
+      timeout: 15000,
+    });
+    const recovered = await notice();
+    const after = await slots();
+    assert(after.current.run !== null, 'the run in progress was not saved once space was back');
+    return {
+      simulated: 'IDBObjectStore.put throws QuotaExceededError',
+      shown,
+      stored_unchanged_during_failure: true,
+      export_worked: true,
+      recovered_notice: recovered,
+    };
+  },
+
+  // AC5: no IndexedDB at all (blocked storage): play works, the player is told, export still works.
+  async 'storage-unavailable'() {
+    await fresh();
+    await page.addInitScript(() => Object.defineProperty(globalThis, 'indexedDB', { value: undefined }));
+    await openLocal();
+    const problem = await page.$eval('#local-storage', (e) => e.dataset.problem);
+    assert(problem === 'unavailable', `storage problem shown: "${problem}"`);
+    await startRun();
+    await retreat();
+    const text = await exportSave();
+    assert(
+      JSON.parse(JSON.parse(text).files['settlements-v1.json']).receipts.length === 1,
+      'the export lost the expedition',
+    );
+    await shots('storage-unavailable');
+    return { shown: await page.$eval('#local-storage', (e) => e.textContent), played: true, export_receipts: 1 };
+  },
+
+  // AC5: the browser clears site data mid-session; the next change is written to a new database.
+  async 'storage-cleared'() {
+    await fresh();
+    await openLocal();
+    await startRun();
+    await retreat();
+    const cdp = await context.newCDPSession(page);
+    await cdp.send('Storage.clearDataForOrigin', { origin: ORIGIN, storageTypes: 'indexeddb' });
+    await startRun();
+    await retreat();
+    const count = await settled();
+    await page.reload();
+    await openLocal();
+    assert(
+      (await settled()) === count && count === 2,
+      `after clearing, the reopened save shows ${await settled()} of ${count}`,
+    );
+    return { settled_before_reload: count, settled_after_reload: count };
+  },
+
+  // AC5: storage that fails only while the game opens (a transient error) never overwrites the save it could not read.
+  async 'storage-open-failure'() {
+    await fresh();
+    await openLocal();
+    await startRun();
+    await retreat();
+    const kept = await slots();
+    await page.addInitScript(() => {
+      const open = IDBFactory.prototype.open;
+      let failures = 1;
+      IDBFactory.prototype.open = function (...args) {
+        if (failures-- > 0) throw new DOMException('transient', 'UnknownError');
+        return open.apply(this, args);
+      };
+    });
+    await page.reload();
+    await openLocal();
+    const problem = await page.$eval('#local-storage', (e) => e.dataset.problem);
+    assert(problem === 'unavailable', `storage problem shown: "${problem}"`);
+    for (let i = 0; i < 2; i++) {
+      await startRun();
+      await retreat();
+    }
+    const after = await slots();
+    assert(JSON.stringify(after) === JSON.stringify(kept), 'a session that could not read the save wrote over it');
+    return { shown: problem, runs_played: 2, stored_slots_unchanged: true };
+  },
+
+  // AC4: a save from a newer build is kept unchanged, can be exported, and a new save keeps it restorable.
+  async 'newer-save'() {
+    await fresh();
+    await openLocal();
+    await startRun();
+    await retreat();
+    const { current } = await slots();
+    const newer = { ...current, save: 2 };
+    await putSlot('current', newer);
+    await page.reload();
+    await openLocal();
+    const failure = await page.$eval('#local-recovery', (e) => e.dataset.failure);
+    assert(failure === 'newer_save', `recovery shows ${failure}`);
+    await shots('newer-save');
+    const backup = await (async () => {
+      const download = page.waitForEvent('download');
+      await page.getByRole('button', { name: 'Export save', exact: true }).click();
+      return JSON.parse(readFileSync(await (await download).path(), 'utf8'));
+    })();
+    assert(backup.save === 2, 'the backup is not the newer save');
+    const untouched = (await slots()).current.save === 2;
+    await page.getByRole('button', { name: 'Start a new save', exact: true }).click();
+    await page.getByRole('button', { name: 'Confirm: start a new save', exact: true }).click();
+    await page.waitForSelector('#sanctuary');
+    const kept = (await slots()).previous?.save;
+    assert(kept === 2, 'starting a new save dropped the newer save');
+    return { failure, backup_save_version: backup.save, untouched_until_choice: untouched, kept_as_previous: kept };
+  },
+
+  // AC4: an unreadable current save is kept; the previous readable save can be restored.
+  async unreadable() {
+    await fresh();
+    await openLocal();
+    await startRun();
+    await retreat();
+    await startRun();
+    await retreat();
+    await putSlot('current', { format: 'something-else' });
+    await page.reload();
+    await openLocal();
+    const failure = await page.$eval('#local-recovery', (e) => e.dataset.failure);
+    assert(failure === 'unreadable', `recovery shows ${failure}`);
+    await page.getByRole('button', { name: 'Restore previous save', exact: true }).click();
+    // Previous is the save before the last settled change: here, the second run just after it started.
+    await page.waitForSelector('#sanctuary, #run', { timeout: 30000 });
+    const restored = (await page.$('#run')) ? { run: await runState() } : { settled: await settled() };
+    const kept = (await slots()).previous;
+    assert(kept?.format === 'something-else', 'the unreadable save was not kept as previous');
+    return { failure, restored, unreadable_kept_as_previous: true };
+  },
+
+  // One Worker owns the save: a second tab is told, and can play once the first one leaves.
+  async 'second-tab'() {
+    await fresh();
+    await openLocal();
+    const other = await context.newPage();
+    await openLocal(other);
+    const failure = await other.$eval('#local-recovery', (e) => e.dataset.failure);
+    assert(failure === 'busy', `the second tab shows ${failure}`);
+    await page.goto(ORIGIN);
+    await other.getByRole('button', { name: 'Try again', exact: true }).click();
+    await other.waitForSelector('#sanctuary', { timeout: 30000 });
+    await other.close();
+    return { second_tab: failure, after_first_left: 'opened' };
+  },
+
+  // AC2/AC5: a forged local save never reaches the online account; local play made no /api request at all.
+  async isolation() {
+    await fresh();
+    await openLocal();
+    const mark = apiLog.length;
+    const forged = structuredClone(exported.record);
+    const file = JSON.parse(forged.files['settlements-v1.json']);
+    // The most one receipt may carry (DustVeins.MAX_DUST); Java refuses a bigger one as an invalid save.
+    file.receipts[0].result.dust_awarded = 110;
+    forged.files['settlements-v1.json'] = JSON.stringify(file);
+    await importText('forged.json', JSON.stringify(forged));
+    const importNotice = await notice();
+    const localDust = await dust();
+    assert(localDust === 110, `the forged save shows ${localDust} dust locally`);
+    const apiDuringLocal = apiLog.slice(mark).length;
+    const email = `web-local-${randomUUID().slice(0, 8)}@example.test`;
+    const password = 'correct horse battery 7';
+    const call = async (method, path, body, token) => {
+      const reply = await fetch(`${ORIGIN}/api${path}`, {
+        method,
+        headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      return { status: reply.status, body: await reply.json().catch(() => null) };
+    };
+    await call('POST', '/auth/register', { email, password });
+    const login = await call('POST', '/auth/login', { email, password });
+    const balances = await call('GET', '/economy/v1/balances', null, login.body.accessToken);
+    const stored = await page.evaluate(() => ({
+      local: Object.keys(localStorage),
+      session: Object.keys(sessionStorage),
+    }));
+    const leaked = JSON.stringify(await slots()).includes('accessToken');
+    assert(apiDuringLocal === 0, `local play made ${apiDuringLocal} /api requests`);
+    assert(balances.body?.luna_dust === 0, `the online account shows ${JSON.stringify(balances.body)}`);
+    assert(!leaked, 'a token was found in the local save');
+    return {
+      import_notice: importNotice,
+      forged_local_dust: localDust,
+      api_requests_during_local_play: apiDuringLocal,
+      online_balances: balances,
+      browser_storage_keys: stored,
+      token_in_local_save: leaked,
+    };
+  },
+};
+
+// ---- run -------------------------------------------------------------------------------------------------------
+mkdirSync(OUT, { recursive: true });
+let failed = 0;
+for (const [name, run] of Object.entries(scenarios)) {
+  if (ONLY && !ONLY.includes(name)) continue;
+  try {
+    results[name] = { pass: true, ...(await run()) };
+    console.log(`PASS ${name}`);
+  } catch (error) {
+    failed++;
+    results[name] = { pass: false, reason: error.message.split('\n')[0] };
+    console.log(`FAIL ${name}: ${results[name].reason}`);
+    await page?.screenshot({ path: join(OUT, `local-${name}-failure.png`) }).catch(() => undefined);
+  }
+}
+const version = await browser.version();
+await browser.close();
+server.close();
+writeFileSync(
+  join(OUT, 'e2e-local.json'),
+  `${JSON.stringify({ chrome: version, origin_api_requests: apiLog, scenarios: results }, null, 1)}\n`,
+);
+process.exit(failed ? 1 : 0);

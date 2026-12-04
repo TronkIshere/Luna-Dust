@@ -18,7 +18,7 @@ public final class EnemyAiProfiles {
     private EnemyAiProfiles() {}
 
     public static Map<Archetype, Profile> load(Path path) throws IOException {
-        Object parsed = ContentJson.read(Files.readString(path));
+        Object parsed = ContentJson.read(ContentText.read(path));
         if (!(parsed instanceof Map<?, ?> root) || !root.keySet().equals(Set.of("format", "weights"))
                 || !"p3-enemy-ai-v1".equals(root.get("format")) || !(root.get("weights") instanceof Map<?, ?> rows)) {
             throw new IllegalArgumentException("Expected p3-enemy-ai-v1 weights in " + path);

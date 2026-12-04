@@ -4,3 +4,4 @@ results
 public/generated
 package-lock.json
 node_modules
+rules/target

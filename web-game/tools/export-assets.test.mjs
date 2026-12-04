@@ -36,7 +36,8 @@ describe('export-assets', () => {
   });
 
   it('rejects missing sources, duplicate ids and unstable ids', () => {
-    const run = (list) => () => exportAssets({ out: scratch(), list: { format: 'luna-web-assets-v1', ...list } });
+    const run = (list) => () =>
+      exportAssets({ rules: null, out: scratch(), list: { format: 'luna-web-assets-v1', ...list } });
     expect(run({ images: [{ id: 'title.none', source: 'res://assets/art/ui/title/none.png' }] })).toThrow(
       /none\.png: file not found/,
     );
@@ -48,8 +49,23 @@ describe('export-assets', () => {
   });
 
   it('names outputs by id and content hash, and lists the installed packs', () => {
-    const manifest = exportAssets({ out: scratch() });
+    const manifest = exportAssets({ rules: null, out: scratch() });
     expect(manifest.assets['title.plate'].url).toMatch(/^generated\/title\.plate\.[0-9a-f]{12}\.png$/);
     expect(manifest.packs).toBe('core=1,canto1=1');
+  });
+
+  it('adds the rules bundle and the content pack under hashed names, and stops when the bundle is missing', () => {
+    const rules = join(scratch(), 'rules.js');
+    writeFileSync(rules, 'export const start = () => "";');
+    const out = scratch();
+    const { local } = exportAssets({ rules, out, list: { format: 'luna-web-assets-v1' } });
+    expect(local.rules).toMatch(/^generated\/local\.rules\.[0-9a-f]{12}\.js$/);
+    const pack = JSON.parse(readFileSync(join(out, local.pack.replace('generated/', '')), 'utf8'));
+    expect(Object.keys(pack)).toContain('contracts/wire/schema.json');
+    expect(Object.keys(pack)).toContain('content/core/catalog.json');
+    const missing = join(scratch(), 'none.js');
+    expect(() => exportAssets({ rules: missing, out: scratch(), list: { format: 'luna-web-assets-v1' } })).toThrow(
+      `${missing}: the rules bundle is missing; run npm run rules`,
+    );
   });
 });

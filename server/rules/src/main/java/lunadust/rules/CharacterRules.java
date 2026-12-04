@@ -17,6 +17,7 @@ import java.util.Set;
 import java.util.TreeMap;
 
 import static lunadust.rules.RankedBattle.*;
+import lunadust.content.ContentText;
 
 /** Prototype recruit generation, a private service model, and immutable pre-Embark combat loadouts. */
 public final class CharacterRules {
@@ -225,11 +226,11 @@ public final class CharacterRules {
         backgrounds = Collections.unmodifiableMap(backgroundSet);
     }
 
-    public static CharacterRules load(Path path) throws IOException { return new CharacterRules(Files.readString(path)); }
+    public static CharacterRules load(Path path) throws IOException { return new CharacterRules(ContentText.read(path)); }
 
     /** The Canto I classes and prologue kits ({@code cantoClasses}) on the gear, traits and backgrounds of {@code path}. */
     public static CharacterRules load(Path path, Path cantoClasses) throws IOException {
-        return new CharacterRules(Files.readString(path), Files.readString(cantoClasses));
+        return new CharacterRules(ContentText.read(path), ContentText.read(cantoClasses));
     }
 
     public String revision() { return revision; }

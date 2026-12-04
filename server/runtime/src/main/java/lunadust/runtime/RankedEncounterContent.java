@@ -20,6 +20,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import lunadust.content.ContentText;
 
 /**
  * Local combat scenarios used before the expedition route is connected, optionally with the Canto I enemy roster
@@ -45,7 +46,7 @@ record RankedEncounterContent(CharacterRules recruits, List<RankedBattle.Skill> 
         var recruits = classes == null ? CharacterRules.load(content.resolve("characters.json"))
                 : CharacterRules.load(content.resolve("characters.json"), root.resolve(classes));
         var profiles = EnemyAiProfiles.load(content.resolve("enemy_ai.json"));
-        var data = object(ContentJson.read(Files.readString(content.resolve("ranked_encounters.json"))));
+        var data = object(ContentJson.read(ContentText.read(content.resolve("ranked_encounters.json"))));
         if (!"p3-ranked-demo-v1".equals(data.get("format"))) {
             throw new IllegalArgumentException("Unknown ranked encounter format");
         }
@@ -88,7 +89,7 @@ record RankedEncounterContent(CharacterRules recruits, List<RankedBattle.Skill> 
     static RankedEncounterContent withCanto1(Path root, String classes) throws IOException {
         var base = load(root, classes);
         var profiles = EnemyAiProfiles.load(root.resolve("content/core/enemy_ai.json"));
-        var data = object(ContentJson.read(Files.readString(root.resolve("content/cantos/canto_01/enemies.json"))));
+        var data = object(ContentJson.read(ContentText.read(root.resolve("content/cantos/canto_01/enemies.json"))));
         if (!"canto1-enemies-v1".equals(data.get("format"))
                 || !data.keySet().equals(Set.of("format", "skills", "enemies", "spawn_tables", "boss_encounters"))) {
             throw new IllegalArgumentException("Expected canto1-enemies-v1 with skills, enemies, spawn tables and boss fights");

@@ -12,6 +12,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import lunadust.content.ContentText;
 
 /** Authored room anchors and the per-expedition allocation of each deposit. */
 final class MineralDeposits {
@@ -32,7 +33,7 @@ final class MineralDeposits {
 
     static MineralDeposits load(Path path) throws IOException {
         if (!Files.isRegularFile(path)) return EMPTY;
-        if (!(ContentJson.read(Files.readString(path)) instanceof Map<?, ?> data)
+        if (!(ContentJson.read(ContentText.read(path)) instanceof Map<?, ?> data)
                 || !"canto1-minerals-v1".equals(data.get("format"))
                 || !(data.get("minerals") instanceof List<?> values) || values.isEmpty()) {
             throw new IllegalArgumentException("Invalid mineral catalogue: " + path);

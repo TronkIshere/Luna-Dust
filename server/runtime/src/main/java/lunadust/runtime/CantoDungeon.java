@@ -25,6 +25,7 @@ import lunadust.rules.DungeonGenerator.Kind;
 import lunadust.rules.DungeonGenerator.Layout;
 import lunadust.rules.DungeonGenerator.Room;
 import lunadust.rules.Exploration;
+import lunadust.content.ContentText;
 
 /** The Canto I review generator. Only the approach can branch around a junction. */
 final class CantoDungeon {
@@ -132,7 +133,7 @@ final class CantoDungeon {
         Path lock = cursor.resolveSibling(cursor.getFileName() + ".lock");
         try (var channel = FileChannel.open(lock, StandardOpenOption.CREATE, StandardOpenOption.WRITE);
              var held = channel.lock()) {
-            long next = Files.exists(cursor) ? Long.parseLong(Files.readString(cursor).strip()) : 0L;
+            long next = Files.exists(cursor) ? Long.parseLong(ContentText.read(cursor).strip()) : 0L;
             if (next < 0 || next == Long.MAX_VALUE) throw new IllegalStateException("Canto dungeon seeds exhausted");
             Path pending = Files.createTempFile(cursor.toAbsolutePath().getParent(), "canto-seed-", ".tmp");
             try {

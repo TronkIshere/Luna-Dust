@@ -3,3 +3,4 @@ dist/
 dist-mutant/
 public/generated/
 results/
+rules/target/

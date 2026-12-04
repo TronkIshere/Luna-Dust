@@ -28,6 +28,7 @@ import java.util.function.IntSupplier;
 
 import static lunadust.runtime.WireReplies.error;
 import static lunadust.runtime.WireReplies.requestId;
+import lunadust.content.ContentText;
 
 /** Private loopback sessions for the Phase 3 ranked combat checkpoint. */
 final class RankedSessions {
@@ -465,7 +466,7 @@ final class RankedSessions {
     }
 
     static void replay(Path root, Path log) throws IOException {
-        if (!(ContentJson.read(Files.readString(log)) instanceof Map<?, ?> expected)
+        if (!(ContentJson.read(ContentText.read(log)) instanceof Map<?, ?> expected)
                 || !(expected.get("commands") instanceof List<?> commands) || commands.isEmpty()
                 || !(expected.get("seed") instanceof Long seed)) {
             throw new IllegalArgumentException("Invalid ranked replay input");

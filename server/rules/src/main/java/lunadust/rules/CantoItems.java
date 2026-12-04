@@ -14,6 +14,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
+import lunadust.content.ContentText;
 
 /**
  * Canto I item definitions ({@code content/cantos/canto_01/items.json}, format {@code canto1-items-v1}, #289).
@@ -57,7 +58,7 @@ public final class CantoItems {
         replacements = Collections.unmodifiableMap(replaced);
     }
 
-    public static CantoItems load(Path path) throws IOException { return new CantoItems(Files.readString(path)); }
+    public static CantoItems load(Path path) throws IOException { return new CantoItems(ContentText.read(path)); }
 
     public Map<String, Item> items() { return items; }
 
