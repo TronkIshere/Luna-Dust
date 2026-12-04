@@ -193,7 +193,17 @@ export function playExpedition(host: ExpeditionHost, first: Reply, animate: bool
     if (busy || timeline.playing) return;
     busy = true;
     for (const button of panel.querySelectorAll('button')) button.disabled = true;
-    const reply = await host.send(command);
+    let reply: Reply;
+    try {
+      reply = await host.send(command);
+    } catch {
+      // The rules Worker failed: the command did not apply. Keep the last view so the player can retry or leave.
+      busy = false;
+      if (host.signal.aborted) return;
+      host.say(t('web.local.runtime_failed'));
+      draw(current, current.view ?? {});
+      return;
+    }
     busy = false;
     if (host.signal.aborted) return;
     if (reply.type === 'command_result') {
