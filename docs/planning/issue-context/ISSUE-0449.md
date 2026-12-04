@@ -153,20 +153,20 @@ Synchronised from the GitHub issue:
 
 - **Status:** IN PROGRESS
 - **Started:** 2026-12-05
-- **Branch:** feature/449-p15-online-01 (street, party, co-op run)
-- **PR:** first PR: street, party and co-op run (this branch)
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** PR 1: route `sanctuary` (src/features/online/sanctuary-screen.ts, api.ts) ports shared_sanctuary.gd (enter/leave, walking with 200 ms seq moves and reconciliation, presence, invitations, party) and the co-op half of ranked_combat.gd (roster choice from the online company, ready, leader embark, co-op run through playExpedition with explore/decide routing, 600 ms polling, turn timer, resume on entry). `ExpeditionPlay.offer` shows a polled newer revision. A lost co-op reply is never resent: the run is re-read.
-- **Files changed:** PR 1: web-game/src/features/online/{api,api.test,sanctuary-screen}.ts, src/play/expedition.ts (offer), src/app/router.ts, src/shared/screen.ts, src/features/guild/guild-screen.ts, src/shared/strings/web.{en,vi}.json, src/app/styles.css, tools/e2e-online.mjs, package.json; evidence p15-online/.
-- **Tests run and results:** PR 1: e2e-online PASS (two Chrome contexts: presence, invite/accept, ready, embark, rejoin after reload with identical room/revision/commands, retreat on both with 2 commands and 2 keys, party cleared); unit 42 tests; e2e all PASS; e2e-play seed-11 and ossuary-station PASS; e2e-local PASS
-- **AC status:** AC1 partly evidenced (account, co-op invite/accept, rejoin, no duplicate command: p15-online); AC3 retreat path on both clients; AC2 trade/recovery, AC4 document, AC5 rejoin during a fight and pending-UI rules: open
+- **Branch:** feature/449-p15-online-01 (merged #494); feature/449-p15-online-02 (fights, two tabs, AC4 document)
+- **PR:** #494 (merged); second PR: co-op fights, two tabs, lost replies and the AC4 document (this branch)
+- **Last verified commit:** 5372ec85
+- **Merged commit:** 5372ec85 (#494)
+- **Work completed:** PR 1: route `sanctuary` (src/features/online/sanctuary-screen.ts, api.ts) ports shared_sanctuary.gd (enter/leave, walking with 200 ms seq moves and reconciliation, presence, invitations, party) and the co-op half of ranked_combat.gd (roster choice from the online company, ready, leader embark, co-op run through playExpedition with explore/decide routing, 600 ms polling, turn timer, resume on entry). `ExpeditionPlay.offer` shows a polled newer revision. A lost co-op reply is never resent: the run is re-read. PR 2: three e2e-online scenarios (co-op fight with rejoin mid-fight and a server timeout; two tabs of one account sending at once; a lost reply after Java committed). CONVENTIONS §5 'Online state: lost replies, concurrent commands and resync' documents the rules (AC4/AC5). A resync offered by polling clears the pack slot selection too.
+- **Files changed:** PR 1: web-game/src/features/online/{api,api.test,sanctuary-screen}.ts, src/play/expedition.ts (offer), src/app/router.ts, src/shared/screen.ts, src/features/guild/guild-screen.ts, src/shared/strings/web.{en,vi}.json, src/app/styles.css, tools/e2e-online.mjs, package.json; evidence p15-online/. PR 2: web-game/tools/e2e-online.mjs, CONVENTIONS.md §5, src/play/expedition.ts; evidence p15-online/ (README, e2e-online.json).
+- **Tests run and results:** PR 1: e2e-online PASS (two Chrome contexts: presence, invite/accept, ready, embark, rejoin after reload with identical room/revision/commands, retreat on both with 2 commands and 2 keys, party cleared); unit 42 tests; e2e all PASS; e2e-play seed-11 and ossuary-station PASS; e2e-local PASS; PR 2: e2e-online 4/4 PASS (coop-rejoin-retreat, coop-fight-rejoin-timeout: rejoin same revision and actions with 0 commands, timeout 8→9 with 0 commands, 26 decisions 26 keys; two-tabs-one-account: 2 sends, revision +1, tabs agree; coop-lost-reply: 2 POSTs same key and bytes, revision +1), unit 42, e2e-play seed-11 and hidden-tab PASS
+- **AC status:** AC1 evidenced (account, co-op invite/accept, rejoin with no duplicate command: p15-online); AC3 retreat and fight on both clients; AC4 document (CONVENTIONS §5) and scenarios; AC5 rejoin during exploration and fight, resync rules; AC2 trade/recovery/bounties parity rows: open
 - **Final interfaces and contracts:** Route `sanctuary`; `street`/`coop`/`company` calls in src/features/online/api.ts; `ExpeditionPlay.offer(reply)` from playExpedition; test hooks body `data-account`, `data-party`, `data-coop-ready`, `#coop-turn[data-owner]`.
-- **Known limitations / remaining work:** Street art (sanctuary.tscn map) is a plain plane. Remaining: co-op fight decisions and timeouts, two tabs of one account, the AC4 document, trade, fallen recovery, bounties and hunts, guild hall.
+- **Known limitations / remaining work:** Street art is a plain plane. Remaining: trade, fallen recovery, bounties and hunts (AC2 timeout/abandonment/rejoin rows), guild hall.
 - **Blockers:** none (#442 and #445 closed)
 - **Decisions made during execution:** The street polls at the Godot tick (200 ms) with one request in flight; the co-op run polls at 600 ms as _poll_coop does.
 - **Downstream implications:** —
-- **Next exact action:** Merge PR 1; then PR 2: co-op fights (decide, timeout), two tabs, AC4 document
+- **Next exact action:** Merge PR 2; then PR 3: trade, recovery, bounties, guild hall
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0442.md, ISSUE-0445.md; the documents in §C
 
 ### Upstream change notices
@@ -178,3 +178,4 @@ Synchronised from the GitHub issue:
 | Date | Session summary |
 |---|---|
 | 2026-12-05 | PR 1: street, party and co-op run; two-client e2e PASS |
+| 2026-12-05 | PR 2: co-op fights, two tabs, lost reply, AC4 document |

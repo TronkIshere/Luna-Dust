@@ -26,6 +26,7 @@ const TYPES = {
   '.png': 'image/png',
 };
 let requests = []; // every /api call, for counting the writes the clients sent
+let dropNext = null; // a path pattern: the next matching call reaches Java, but its reply is cut off
 
 const server = createServer((req, res) => {
   if (req.url.startsWith('/api/')) {
@@ -43,6 +44,13 @@ const server = createServer((req, res) => {
           headers: { ...req.headers, host: API.host },
         },
         (reply) => {
+          if (dropNext?.test(req.url)) {
+            // Java committed the write; the browser never hears back (a dropped connection).
+            dropNext = null;
+            reply.resume();
+            reply.on('end', () => res.destroy());
+            return;
+          }
           res.writeHead(reply.statusCode, reply.headers);
           reply.pipe(res);
         },
@@ -113,8 +121,8 @@ const settled = (c) =>
   );
 
 const scenarios = {};
-scenarios['coop-rejoin-retreat'] = async () => {
-  requests = [];
+/** Two fresh accounts that meet in the Sanctuary, form a party, ready two Wayfarers each and embark. */
+async function pairUp() {
   const tag = randomUUID().slice(0, 8);
   const a = await client('A', `web-coop-a-${tag}@example.test`, true);
   const b = await client('B', `web-coop-b-${tag}@example.test`, true);
@@ -142,6 +150,12 @@ scenarios['coop-rejoin-retreat'] = async () => {
     await c.page.waitForSelector('#run', { timeout: 30000 });
     await settled(c);
   }
+  return { a, b, ida, idb };
+}
+
+scenarios['coop-rejoin-retreat'] = async () => {
+  requests = [];
+  const { a, b, ida, idb } = await pairUp();
   const before = { a: await legal(a), b: await legal(b) };
   assert(
     before.a.mode === 'exploration' && before.b.mode === 'exploration',
@@ -196,6 +210,222 @@ scenarios['coop-rejoin-retreat'] = async () => {
     end: { a: endA, b: endB },
     coop_commands: writes.map((w) => ({ path: w.path.replace(/\d+/, 'N'), body: w.body })),
   };
+};
+
+/** Clicks one exploration step toward an unvisited room (the chart shows the grid), approaching any encounter. */
+async function step(c) {
+  const before = await c.page.$eval('#run', (run) => Number(run.dataset.revision));
+  const picked = await c.page.evaluate(() => {
+    const run = document.querySelector('#run');
+    const commands = [...run.querySelectorAll('[data-command]')].map((b) => JSON.parse(b.dataset.command));
+    const approach = commands.find((cmd) => cmd.type === 'approach');
+    if (approach) return approach;
+    const here = run.querySelector('#chart .here');
+    const cell = (el) => [Number(el.style.gridColumn), Number(el.style.gridRow)];
+    const [x, y] = here ? cell(here) : [0, 0];
+    const D = { east: [1, 0], west: [-1, 0], north: [0, -1], south: [0, 1] };
+    const moves = commands.filter((cmd) => cmd.type === 'move');
+    const fresh = moves.find((cmd) => {
+      const target = [...run.querySelectorAll('#chart [data-room]')].find((el) => {
+        const [cx, cy] = cell(el);
+        return cx === x + D[cmd.exit_id][0] && cy === y + D[cmd.exit_id][1];
+      });
+      return target && !target.classList.contains('visited') && !target.classList.contains('here');
+    });
+    return fresh ?? moves[Math.floor(Math.random() * moves.length)] ?? null;
+  });
+  if (!picked) return false;
+  await c.page.click(`[data-command='${JSON.stringify(picked)}']`);
+  await c.page.waitForFunction((r) => Number(document.querySelector('#run')?.dataset.revision) > r, before, {
+    timeout: 30000,
+  });
+  await settled(c);
+  return true;
+}
+
+const turn = (c) =>
+  c.page.evaluate(() => ({
+    owner: document.querySelector('#coop-turn')?.dataset.owner ?? null,
+    text: document.querySelector('#coop-turn')?.textContent ?? '',
+  }));
+
+/** Uses the first offered skill on its first target, as the turn owner. */
+async function decide(c) {
+  const before = await c.page.$eval('#run', (run) => Number(run.dataset.revision));
+  await c.page.click('[data-skill]');
+  await c.page.click('[data-target]');
+  await c.page.waitForFunction((r) => Number(document.querySelector('#run')?.dataset.revision) > r, before, {
+    timeout: 30000,
+  });
+  await settled(c);
+}
+
+scenarios['coop-fight-rejoin-timeout'] = async () => {
+  requests = [];
+  const { a, b } = await pairUp();
+  // A explores until a fight opens a decision window that A owns.
+  let steps = 0;
+  while ((await legal(a)).mode !== 'combat' && steps++ < 30) {
+    if ((await legal(a)).mode === 'ended') throw new Error('run ended before a fight');
+    await step(a);
+  }
+  await a.page.waitForFunction(() => document.querySelector('#coop-turn')?.dataset.owner, null, { timeout: 15000 });
+  const opened = { legal: await legal(a), turn: await turn(a) };
+  assert(opened.legal.mode === 'combat', `no fight after ${steps} steps`);
+  // The partner is elsewhere: no window for B, and no commands offered to B by the fight.
+  const partner = await turn(b);
+  // A decides once (if the window is A's), then reloads mid-fight and rejoins the same window.
+  let decided = 0;
+  if (opened.turn.owner === 'you' && (await a.page.$('[data-skill]'))) {
+    await decide(a);
+    decided++;
+  }
+  const beforeReload = { legal: await legal(a), turn: await turn(a) };
+  const writesBefore = requests.filter((r) => /\/(explore|decide)$/.test(r.path)).length;
+  await a.page.reload();
+  await enter(a.page, a.email, false);
+  await a.page.waitForSelector('#run', { timeout: 30000 });
+  await settled(a);
+  const rejoined = { legal: await legal(a), turn: await turn(a) };
+  const writesAfter = requests.filter((r) => /\/(explore|decide)$/.test(r.path)).length;
+  assert(writesAfter === writesBefore, `the rejoin sent ${writesAfter - writesBefore} command(s)`);
+  // The legal actions of the same revision must match (the room label is only drawn by exploration views).
+  const actions = ({ mode, revision, commands }) => JSON.stringify({ mode, revision, commands });
+  if (rejoined.legal.revision === beforeReload.legal.revision)
+    assert(
+      actions(rejoined.legal) === actions(beforeReload.legal),
+      `rejoin differs: ${JSON.stringify([beforeReload.legal, rejoined.legal])}`,
+    );
+  // Timeout: nobody decides; the service resolves the window when its deadline passes and both pages move on.
+  let timedOut = null;
+  if (rejoined.legal.mode === 'combat') {
+    const revision = rejoined.legal.revision;
+    const sent = requests.filter((r) => /\/decide$/.test(r.path)).length;
+    await a.page.waitForFunction((r) => Number(document.querySelector('#run')?.dataset.revision) > r, revision, {
+      timeout: 45000,
+    });
+    await settled(a);
+    timedOut = {
+      from: revision,
+      to: (await legal(a)).revision,
+      commands_sent_meanwhile: requests.filter((r) => /\/decide$/.test(r.path)).length - sent,
+    };
+    assert(timedOut.commands_sent_meanwhile === 0, 'a command was sent during the timeout');
+  }
+  // Finish: fight on (first skill, first target) until the fight is over, then both retreat or see their end.
+  let decisions = 0;
+  while ((await legal(a)).mode === 'combat' && decisions++ < 60) {
+    const now = await turn(a);
+    if (now.owner === 'you' && (await a.page.$('[data-skill]'))) {
+      await decide(a);
+      decided++;
+    } else {
+      const r = (await legal(a)).revision;
+      await a.page.waitForFunction((x) => Number(document.querySelector('#run')?.dataset.revision) !== x, r, {
+        timeout: 45000,
+      });
+      await settled(a);
+    }
+  }
+  const after = await legal(a);
+  for (const c of [a, b]) {
+    if ((await legal(c)).mode === 'exploration') {
+      await c.page.click('#retreat');
+      await c.page.waitForFunction(() => document.querySelector('#run')?.dataset.mode === 'ended', null, {
+        timeout: 30000,
+      });
+    }
+  }
+  const decides = requests.filter((r) => /\/decide$/.test(r.path));
+  assert(decides.length === decided, `${decides.length} decide calls for ${decided} decisions`);
+  assert(new Set(decides.map((d) => d.key)).size === decides.length, 'a decision was sent twice');
+  for (const c of [a, b]) {
+    assert(c.errors.length === 0, `${c.label} page errors: ${c.errors.join(' | ')}`);
+    await c.context.close();
+  }
+  return { steps, opened, partner, beforeReload, rejoined, timedOut, decided, after_fight: after.mode };
+};
+
+scenarios['two-tabs-one-account'] = async () => {
+  requests = [];
+  const { a, b } = await pairUp();
+  // A second tab of A's account: its own sign-in (tokens live in memory per tab), the same run.
+  const second = await a.context.newPage();
+  const errors = [];
+  second.on('pageerror', (e) => errors.push(e.message));
+  await second.goto(`${ORIGIN}/`);
+  await enter(second, a.email, false);
+  await second.waitForSelector('#run', { timeout: 30000 });
+  const tab2 = { label: 'A2', page: second, errors };
+  await settled(tab2);
+  const start = { first: await legal(a), second: await legal(tab2) };
+  assert(start.first.revision === start.second.revision, `tabs disagree: ${JSON.stringify(start)}`);
+  const move = start.first.commands.map((c) => JSON.parse(c)).find((c) => c.type === 'move');
+  // Both tabs send a command for the same revision at once: exactly one may apply.
+  const selector = `[data-command='${JSON.stringify(move)}']`;
+  const before = requests.length;
+  await Promise.all([a.page.click(selector), second.click(selector)]);
+  for (const c of [a, tab2])
+    await c.page.waitForFunction(
+      (r) => Number(document.querySelector('#run')?.dataset.revision) > r,
+      start.first.revision,
+      {
+        timeout: 30000,
+      },
+    );
+  for (const c of [a, tab2]) await settled(c);
+  const sent = requests.slice(before).filter((r) => /\/explore$/.test(r.path));
+  const end = { first: await legal(a), second: await legal(tab2) };
+  assert(sent.length === 2, `expected one command per tab, saw ${sent.length}`);
+  assert(
+    end.first.revision === start.first.revision + 1,
+    `revision moved by ${end.first.revision - start.first.revision}`,
+  );
+  assert(JSON.stringify(end.first) === JSON.stringify(end.second), `tabs diverged: ${JSON.stringify(end)}`);
+  const notices = await Promise.all([a.page, second].map((p) => p.$eval('#notice', (n) => n.textContent)));
+  for (const c of [a, b]) {
+    if ((await legal(c)).mode === 'exploration') {
+      await c.page.click('#retreat');
+      await c.page.waitForFunction(() => document.querySelector('#run')?.dataset.mode === 'ended', null, {
+        timeout: 30000,
+      });
+    }
+  }
+  for (const c of [a, b, tab2]) assert(c.errors.length === 0, `${c.label} page errors: ${c.errors.join(' | ')}`);
+  await a.context.close();
+  await b.context.close();
+  return { start, end, notices, sent: sent.map((r) => r.body) };
+};
+
+scenarios['coop-lost-reply'] = async () => {
+  requests = [];
+  const { a, b } = await pairUp();
+  const start = await legal(a);
+  const move = start.commands.map((c) => JSON.parse(c)).find((c) => c.type === 'move');
+  dropNext = /\/coop\/v1\/expeditions\/\d+\/explore$/;
+  const before = requests.length;
+  await a.page.click(`[data-command='${JSON.stringify(move)}']`);
+  await a.page.waitForFunction((r) => Number(document.querySelector('#run')?.dataset.revision) > r, start.revision, {
+    timeout: 30000,
+  });
+  await settled(a);
+  const end = await legal(a);
+  const sent = requests.slice(before).filter((r) => /\/explore$/.test(r.path));
+  // The transport resent the same write with the same key and bytes; Java answered from its stored response.
+  assert(sent.length === 2, `expected the write and one resend, saw ${sent.length}`);
+  assert(sent[0].key === sent[1].key && sent[0].body === sent[1].body, 'the resend changed its key or payload');
+  assert(end.revision === start.revision + 1, `revision moved by ${end.revision - start.revision}`);
+  for (const c of [a, b]) {
+    if ((await legal(c)).mode === 'exploration') {
+      await c.page.click('#retreat');
+      await c.page.waitForFunction(() => document.querySelector('#run')?.dataset.mode === 'ended', null, {
+        timeout: 30000,
+      });
+    }
+    assert(c.errors.length === 0, `${c.label} page errors: ${c.errors.join(' | ')}`);
+    await c.context.close();
+  }
+  return { start, end, sent: sent.map((r) => ({ key: r.key, body: r.body })) };
 };
 
 mkdirSync(OUT, { recursive: true });

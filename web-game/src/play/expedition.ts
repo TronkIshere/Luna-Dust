@@ -687,6 +687,7 @@ export function playExpedition(host: ExpeditionHost, first: Reply, animate: bool
     offer(reply) {
       if (busy || timeline.playing || host.signal.aborted) return;
       if ((reply.revision ?? -1) <= (current.revision ?? -1)) return;
+      slot = -1; // a selection made for the replaced state (CONVENTIONS §5 "Cleared at a resync"); draw clears the rest
       void present(reply, true);
     },
   };
