@@ -1,0 +1,211 @@
+{
+ "results": [
+  {
+   "layout": 5,
+   "checks": [
+    {
+     "room": "canto1:ossuary.a1",
+     "started": false,
+     "elapsed_ms": 0,
+     "cue_enabled": true,
+     "button": "ui.explore.ossuary_start",
+     "rules_accepted": true,
+     "agree": true
+    },
+    {
+     "room": "canto1:ossuary.a1",
+     "started": true,
+     "elapsed_ms": 0,
+     "cue_enabled": false,
+     "button": "ui.explore.ossuary_finish",
+     "rules_accepted": false,
+     "agree": true,
+     "reason": "ossuary_operation_in_progress",
+     "revision_kept": true
+    },
+    {
+     "room": "canto1:ossuary.a1",
+     "started": true,
+     "elapsed_ms": 60001,
+     "cue_enabled": true,
+     "button": "ui.explore.ossuary_finish",
+     "rules_accepted": true,
+     "agree": true
+    },
+    {
+     "room": "canto1:ossuary.a1",
+     "started": false,
+     "elapsed_ms": 0,
+     "cue_enabled": true,
+     "button": "ui.explore.ossuary_start",
+     "rules_accepted": true,
+     "agree": true
+    },
+    {
+     "room": "canto1:ossuary.a1",
+     "started": true,
+     "elapsed_ms": 0,
+     "cue_enabled": false,
+     "button": "ui.explore.ossuary_finish",
+     "rules_accepted": false,
+     "agree": true,
+     "reason": "ossuary_operation_in_progress",
+     "revision_kept": true
+    },
+    {
+     "room": "canto1:ossuary.a1",
+     "started": true,
+     "elapsed_ms": 60001,
+     "cue_enabled": true,
+     "button": "ui.explore.ossuary_finish",
+     "rules_accepted": true,
+     "agree": true
+    }
+   ]
+  },
+  {
+   "layout": 7,
+   "checks": [
+    {
+     "room": "canto1:ossuary.a1",
+     "started": false,
+     "elapsed_ms": 0,
+     "cue_enabled": true,
+     "button": "ui.explore.ossuary_act_rope",
+     "rules_accepted": true,
+     "agree": true
+    },
+    {
+     "room": "canto1:ossuary.a1",
+     "started": true,
+     "elapsed_ms": 0,
+     "cue_enabled": false,
+     "button": "ui.explore.ossuary_act_rope_relay",
+     "rules_accepted": false,
+     "agree": true,
+     "reason": "ossuary_operation_in_progress",
+     "revision_kept": true
+    },
+    {
+     "room": "canto1:ossuary.a1",
+     "started": true,
+     "elapsed_ms": 32001,
+     "cue_enabled": true,
+     "button": "ui.explore.ossuary_flow_retry",
+     "rules_accepted": true,
+     "agree": true
+    },
+    {
+     "room": "canto1:ossuary.a1",
+     "started": true,
+     "elapsed_ms": 0,
+     "cue_enabled": false,
+     "button": "ui.explore.ossuary_act_rope_relay",
+     "rules_accepted": false,
+     "agree": true,
+     "reason": "ossuary_operation_in_progress",
+     "revision_kept": true
+    },
+    {
+     "room": "canto1:ossuary.a1",
+     "started": true,
+     "elapsed_ms": 20001,
+     "cue_enabled": true,
+     "button": "ui.explore.ossuary_act_rope_relay",
+     "rules_accepted": true,
+     "agree": true
+    },
+    {
+     "room": "canto1:ossuary.a1",
+     "started": true,
+     "elapsed_ms": 0,
+     "cue_enabled": false,
+     "button": "ui.explore.ossuary_act_rope",
+     "rules_accepted": false,
+     "agree": true,
+     "reason": "ossuary_operation_in_progress",
+     "revision_kept": true
+    },
+    {
+     "room": "canto1:ossuary.a1",
+     "started": true,
+     "elapsed_ms": 20001,
+     "cue_enabled": true,
+     "button": "ui.explore.ossuary_act_rope",
+     "rules_accepted": true,
+     "agree": true
+    },
+    {
+     "room": "canto1:ossuary.a1",
+     "started": true,
+     "elapsed_ms": 0,
+     "cue_enabled": false,
+     "button": "ui.explore.ossuary_act_rope_relay",
+     "rules_accepted": false,
+     "agree": true,
+     "reason": "ossuary_operation_in_progress",
+     "revision_kept": true
+    },
+    {
+     "room": "canto1:ossuary.a1",
+     "started": true,
+     "elapsed_ms": 20001,
+     "cue_enabled": true,
+     "button": "ui.explore.ossuary_act_rope_relay",
+     "rules_accepted": true,
+     "agree": true
+    },
+    {
+     "room": "canto1:ossuary.a1",
+     "started": false,
+     "elapsed_ms": 0,
+     "cue_enabled": true,
+     "button": "ui.explore.ossuary_act_rope",
+     "rules_accepted": true,
+     "agree": true
+    },
+    {
+     "room": "canto1:ossuary.a1",
+     "started": true,
+     "elapsed_ms": 0,
+     "cue_enabled": false,
+     "button": "ui.explore.ossuary_act_rope_relay",
+     "rules_accepted": false,
+     "agree": true,
+     "reason": "ossuary_operation_in_progress",
+     "revision_kept": true
+    },
+    {
+     "room": "canto1:ossuary.a1",
+     "started": true,
+     "elapsed_ms": 20001,
+     "cue_enabled": true,
+     "button": "ui.explore.ossuary_act_rope_relay",
+     "rules_accepted": true,
+     "agree": true
+    },
+    {
+     "room": "canto1:ossuary.a1",
+     "started": true,
+     "elapsed_ms": 0,
+     "cue_enabled": false,
+     "button": "ui.explore.ossuary_act_rope",
+     "rules_accepted": false,
+     "agree": true,
+     "reason": "ossuary_operation_in_progress",
+     "revision_kept": true
+    },
+    {
+     "room": "canto1:ossuary.a1",
+     "started": true,
+     "elapsed_ms": 20001,
+     "cue_enabled": true,
+     "button": "ui.explore.ossuary_act_rope",
+     "rules_accepted": true,
+     "agree": true
+    }
+   ]
+  }
+ ],
+ "pass": true
+}

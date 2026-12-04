@@ -27,7 +27,10 @@ export async function useLocale(locale: Locale): Promise<void> {
 /** Looks up a string ID; %s and %d are filled in order, as in the Godot tables. A missing ID shows the ID. */
 export function t(id: string, ...args: (string | number)[]): string {
   let text = strings[id] ?? id;
-  for (const arg of args) text = text.replace(/%[sd]/, String(arg));
+  for (const arg of args)
+    text = text.replace(/%(0(\d))?[sd]/, (_, pad?: string, width?: string) =>
+      pad ? String(arg).padStart(Number(width), '0') : String(arg),
+    );
   return text;
 }
 

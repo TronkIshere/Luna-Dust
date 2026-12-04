@@ -338,6 +338,38 @@ scenarios['hidden-tab'] = async () => {
   return { visible_ms: visible.ms, hidden_ms: hidden.ms, events_shown: shown, events_expected: expected };
 };
 
+// #445: a timed Ossuary station (review layout 5) counts down on the page and holds its button until it opens.
+scenarios['ossuary-station'] = async () => {
+  await context?.close();
+  context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  page = await context.newPage();
+  page.on('pageerror', (e) => console.log('  [page error]', e.message));
+  await page.goto(`${ORIGIN}/?seed=11&layout=5`);
+  await continueGame();
+  await startRun({ scenario_id: 'canto1:quest_ruins_well' });
+  const station = () =>
+    page.$eval('#run', (run) => ({
+      prompt: run.querySelector('#station')?.textContent ?? '',
+      button: run.querySelector('[data-station]')?.textContent ?? '',
+      disabled: run.querySelector('[data-station]')?.disabled ?? null,
+    }));
+  const before = await station();
+  assert(before.button === 'Start' && before.disabled === false, `station before start: ${JSON.stringify(before)}`);
+  await page.click('[data-station]');
+  await page.waitForSelector('#run[data-revision="2"]');
+  await page.waitForTimeout(1500);
+  const counting = await station();
+  assert(/\d\d:\d\d/.test(counting.prompt), `no countdown: ${JSON.stringify(counting)}`);
+  assert(
+    counting.button === 'Finish station' && counting.disabled === true,
+    `finish not held: ${JSON.stringify(counting)}`,
+  );
+  await page.waitForTimeout(1200);
+  const later = await station();
+  assert(later.prompt !== counting.prompt, `countdown did not move: ${counting.prompt}`);
+  return { before, counting, later };
+};
+
 mkdirSync(OUT, { recursive: true });
 let failed = 0;
 for (const [name, run] of Object.entries(scenarios)) {
