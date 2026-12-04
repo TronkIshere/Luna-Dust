@@ -94,9 +94,10 @@ func check_approved_walks(room: ExplorationRoom) -> void:
 			check(false, "Missing directional SpriteFrames for " + unit_id)
 			continue
 		for clip: String in inputs:
+			room.player.position = Vector2(104, 72)
 			for input: String in inputs[clip]:
 				Input.action_press(input)
-			await physics_frame
+			await process_frame
 			await process_frame
 			valid = valid and room.sprite.animation == clip and room.sprite.is_playing()
 			valid = valid and room.sprite.sprite_frames.get_frame_count(clip) == 4
@@ -107,7 +108,7 @@ func check_approved_walks(room: ExplorationRoom) -> void:
 					valid = valid and CharacterArt.silhouette(tex).end.y == 59
 			for input: String in inputs[clip]:
 				Input.action_release(input)
-		await physics_frame
+		await process_frame
 		await process_frame
 		check(valid and room.sprite.animation == &"walk_NE" and not room.sprite.is_playing(),
 			"%s uses all eight walks and keeps its last facing at idle" % unit_id)
@@ -291,7 +292,28 @@ func check_ossuary(room: ExplorationRoom) -> void:
 	pages._process(0.0)
 	check(requested.back() == {"type": "desperate_retreat"}, "Holding Retreat emits exactly one command after one second")
 	requested.clear()
+	check(hud.handle_walk_input(press(KEY_I)) and hud._notebook.tab == 1, "I opens Pack directly")
+	stocked["expedition"]["pack"].append({"id": ExplorationHud.FIELD_ITEMS[0], "kind": "mineral", "quantity": 1})
+	stocked["expedition"]["actions"].append("use_field_item")
+	stocked["expedition"]["party"].push_front({"id": "rogue_2", "hp": 20, "max_hp": 20, "stress": 0})
+	check(hud.present(stocked) == OK, "Pack accepts a forged field-use projection")
+	pages._set_filter("all")
+	pages._cells[3].pressed.emit()
+	check(pages._recipients[0].disabled and not pages._recipients[1].disabled
+		and pages._member_id == "knight_1", "A full-health hero cannot receive Moondew and a wounded hero is selected")
+	hud.handle_walk_input(press(KEY_U))
+	check(requested == [{"type": "use_field_item", "member_id": "knight_1", "item_id": ExplorationHud.FIELD_ITEMS[0]}],
+		"U uses the selected field item on the eligible hero")
+	requested.clear()
+	stocked["expedition"]["party"][1]["hp"] = 30
+	check(hud.present(stocked) == OK and pages._buttons["use"].disabled,
+		"With no wounded heroes the medicine button is disabled")
+	hud.handle_walk_input(press(KEY_U))
+	check(requested.is_empty(), "U does not submit an unusable field item")
+	check(hud.handle_walk_input(press(KEY_I)) and not hud.has_overlay(), "I closes Pack and returns to travel")
 	hud.present(view)
+	hud.handle_walk_input(press(KEY_TAB))
+	hud.handle_walk_input(press(KEY_E))
 	Localization.set_language("vi", false)
 	check(hud.get_node("%Member").get_item_text(0) == "Knight"
 		and RankedArena.short_name("12:barber_surgeon_3") == "Barber-Surgeon"
@@ -423,7 +445,7 @@ func capture(room: ExplorationRoom, path: String) -> void:
 		return
 	room.present(VIEW_CRYPT)
 	room.present(VIEW_GATE)
-	room.set_physics_process(false)
+	room.set_process(false)
 	room.sprite.pause()
 	await RenderingServer.frame_post_draw
 	var canvas := root.get_texture().get_image()

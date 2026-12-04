@@ -87,7 +87,7 @@ func _capture() -> void:
 		return
 	var room := (load("res://scenes/exploration_room.tscn") as PackedScene).instantiate() as ExplorationRoom
 	root.add_child(room)
-	room.set_physics_process(false)
+	room.set_process(false)
 	for seed in [1, 11]:
 		for template: String in ["ruin_gallery", "ruin_reliquary", "ruin_cistern", "tide_channel", "tide_basin", "tide_workshop"] + BOSSES.keys():
 			var projected := view.duplicate(true)

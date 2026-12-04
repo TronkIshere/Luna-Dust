@@ -31,7 +31,7 @@ func _run() -> void:
 	GameSettings.set_value("flicker_reduction", true, false)
 	var room := ROOM.instantiate() as ExplorationRoom
 	root.add_child(room)
-	room.set_physics_process(false)
+	room.set_process(false)
 	fixture["expedition"]["room_template"] = "hall"
 	fixture["expedition"]["party"][0]["id"] = "knight_1"
 	fixture["exits"] = ["west", "east"]

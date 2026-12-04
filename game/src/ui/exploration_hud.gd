@@ -8,6 +8,8 @@ signal overlay_changed
 signal action_requested(action: Dictionary)
 
 const FIELD_ITEMS := ["canto1:mineral_moondew_stone", "canto1:forge_d01", "canto1:forge_d03", "canto1:forge_d04", "canto1:forge_d05", "canto1:forge_d07", "canto1:forge_d09", "canto1:forge_d10"]
+const FIELD_LIGHT := ["canto1:forge_d01", "canto1:forge_d07"]
+const FIELD_PREPARATION := ["canto1:forge_d03", "canto1:forge_d04"]
 var _field_use := MenuButton.new()
 var _forge_gear: Array = []
 const DETAIL_TABS := ["company", "pack", "expedition"]
@@ -316,6 +318,12 @@ func handle_walk_input(event: InputEvent) -> bool:
 		return true
 	if event.is_action_pressed("expedition_details"):
 		_set_overlay("" if _overlay == "details" else "details")
+	elif event.is_action_pressed("expedition_pack"):
+		var close := _overlay == "details" and _detail_tab == "pack"
+		_detail_tab = "pack"
+		_set_overlay("" if close else "details")
+		if not close:
+			_notebook_pages.focus_pack()
 	elif _overlay == "details" and event is InputEventKey and event.pressed and not event.echo \
 			and event.physical_keycode in [KEY_Q, KEY_E]:
 		_set_detail_tab(posmod(DETAIL_TABS.find(_detail_tab) + (-1 if event.physical_keycode == KEY_Q else 1),
@@ -718,20 +726,31 @@ func _notebook_item_details(entries: Array[Dictionary]) -> Dictionary:
 		description = "ui.notebook.item_" + id
 	if not removes.is_empty():
 		effects.append(tr("ui.inspect.clears") % ", ".join(PackedStringArray(removes.map(CombatHud.COMBAT_STYLE.status_name))))
+	var field_item := selected and id in FIELD_ITEMS
 	var can_field := selected and _field_use.visible
 	var can_oil := selected and id == "lantern_oil" and "use_oil" in _actions
-	var combat_only: bool = id == "bandage" or (use.get("in_combat", false) and not can_field)
-	var recipients := combat_only or (can_field and id in FIELD_ITEMS)
+	var combat_only: bool = id == "bandage" or (use.get("in_combat", false) and id not in FIELD_ITEMS)
+	var recipients := field_item and id not in FIELD_LIGHT
+	var eligible: Array[String] = []
+	if recipients:
+		var choices := _field_use.get_popup()
+		for index in choices.item_count:
+			eligible.append(str(choices.get_item_metadata(index)["member_id"]))
 	var detail := {"name": _item_name(id), "icon": _item_icon(id), "effects": effects,
 		"description": tr(description) if not description.is_empty() else "",
 		"summary": "%s  ·  %s" % [tr("ui.notebook." + group),
 			tr("ui.notebook.in_pack") % count if selected else tr("ui.notebook.equipped")],
 		"slot_note": tr("ui.notebook.slot") % (_selected_slot + 1) if selected else "",
-		"recipients": recipients, "can_use": can_field or can_oil}
-	if can_oil or id == "lantern_oil":
+		"recipients": recipients, "eligible": eligible, "can_use": can_field or can_oil}
+	if id == "lantern_oil" or field_item and id in FIELD_LIGHT:
 		detail["use_label"] = tr("ui.notebook.refuel")
+		if selected and int(_last_view["light"]) >= 100:
+			detail["use_hint"] = tr("ui.notebook.light_full")
 	elif can_field:
 		detail["use_label"] = tr(_field_use.text)
+	elif field_item and id not in FIELD_PREPARATION:
+		detail["use_hint"] = tr("ui.notebook.need_wounds")
+		detail["use_label"] = tr("ui.forge.inhale" if id == FIELD_ITEMS[0] else "ui.notebook.use_item")
 	elif combat_only:
 		detail["use_hint"] = tr("ui.notebook.combat_only")
 		detail["use_label"] = tr("ui.notebook.use_item")
@@ -1088,9 +1107,19 @@ func _show_pack() -> void:
 	if can_use:
 		_field_use.text = "ui.forge.inhale" if selected_id == FIELD_ITEMS[0] else "ui.forge.use_item"
 		for member: Dictionary in _party:
+			if member.get("dead", false):
+				continue
+			if selected_id in FIELD_LIGHT:
+				if int(_last_view["light"]) >= 100:
+					break
+			elif selected_id not in FIELD_PREPARATION and int(member["hp"]) >= int(member["max_hp"]):
+				continue
 			popup.add_item(_display(member["id"]))
 			popup.set_item_metadata(popup.item_count - 1, {"type": "use_field_item", "member_id": member["id"],
 				"item_id": selected_id})
+			if selected_id in FIELD_LIGHT:
+				break
+		_field_use.visible = popup.item_count > 0
 	elif _selected_slot >= 0 and "patch_in_camp" in _actions:
 		_field_use.text = "ui.forge.patch"
 		for gear: Dictionary in _forge_gear:

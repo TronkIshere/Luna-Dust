@@ -64,6 +64,10 @@ expedition_details={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"physical_keycode":4194306)]
 }
+expedition_pack={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":73)]
+}
 expedition_chart={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"physical_keycode":77)]
