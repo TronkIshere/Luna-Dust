@@ -174,6 +174,8 @@ func test_settings() -> void:
 	root.add_child(screen)
 	await frames(2)
 	var c: Dictionary = screen.controls
+	check(GameSettings.value("scale") == 3 and root.content_scale_size * 3 == Vector2i(1920, 1080),
+		"The default window targets 1920 × 1080")
 	# every option through its own control on the Settings screen
 	(c["brightness"] as HSlider).value = 1.3
 	for key in ["master", "music", "sfx", "ambience"]:
@@ -187,7 +189,7 @@ func test_settings() -> void:
 		"brightness": 1.3, "master": 0.4, "music": 0.4, "sfx": 0.4, "ambience": 0.4, "hints": false, "closeups": false, "shake": false,
 		"fast_combat": true, "reduced_combat_motion": true, "cinematic_intensity": "reduced",
 		"distortion_off": true, "flicker_reduction": true, "colorblind_icons": true, "plain_warning": true, "playtest_consent": true,
-		"window_mode": "fullscreen", "scale": 3, "text_size": "large", "language": "vi",
+		"window_mode": "fullscreen", "scale": 4, "text_size": "large", "language": "vi",
 	}
 	for key: String in expected:
 		check(is_equal_approx_value(GameSettings.value(key), expected[key]), "Setting %s changes through its control" % key)

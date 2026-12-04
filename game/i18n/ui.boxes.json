@@ -2255,6 +2255,62 @@
    "w": 90,
    "lines": 1
   },
+  "ui.town.book": {
+   "w": 141,
+   "lines": 1
+  },
+  "ui.town.close_book": {
+   "w": 126,
+   "lines": 1
+  },
+  "ui.region_map.close": {
+   "w": 103,
+   "lines": 1
+  },
+  "ui.region_map.title": {
+   "w": 420,
+   "lines": 1
+  },
+  "ui.region_map.open": {
+   "w": 137,
+   "lines": 1
+  },
+  "ui.region_map.z0_cliff_outcrop": {
+   "w": 138,
+   "lines": 1
+  },
+  "ui.region_map.z1a_ruin_court": {
+   "w": 138,
+   "lines": 1
+  },
+  "ui.region_map.z1b_fallen_shrine": {
+   "w": 138,
+   "lines": 1
+  },
+  "ui.region_map.z1c_collapsed_corridor": {
+   "w": 138,
+   "lines": 1
+  },
+  "ui.region_map.z2_hill_road": {
+   "w": 138,
+   "lines": 1
+  },
+  "ui.region_map.z3_hill_foot": {
+   "w": 138,
+   "lines": 1
+  },
+  "ui.region_map.z4_poor_quarter": {
+   "w": 138,
+   "lines": 1
+  },
+  "ui.region_map.z5_guild_hall": {
+   "w": 138,
+   "lines": 1
+  },
+  "ui.region_map.expedition": {
+   "w": 138,
+   "lines": 1
+  },
   "ui.coop.choose": {
    "w": 220,
    "lines": 1

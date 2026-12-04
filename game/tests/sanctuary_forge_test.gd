@@ -53,9 +53,9 @@ func _run() -> void:
 		return node is Sprite2D and node.texture == UiArt.texture("smithy", "blacksmith")))
 	town._show_forge()
 	assert(not is_instance_valid(town._forge), "The far end of town is outside forge range.")
-	town._me.position = SharedSanctuary.FORGE_APPROACH
+	town._position = SharedSanctuary.FORGE_APPROACH
 	assert(town._at_forge(), "Approaching the outdoor blacksmith enables the forge.")
-	assert(town._town_step(Vector2(265, 108), Vector2(0, -4)) == Vector2(265, 108),
+	assert(town._town_step(Vector2(740, 730), Vector2(0, -5)) == Vector2(740, 730),
 		"The forge's footprint blocks walking through it.")
 	town._show_forge()
 	await process_frame

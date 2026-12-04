@@ -22,7 +22,6 @@ var _overlay: Control
 func _ready() -> void:
 	GameSettings.apply_all()
 	_audio.place("title")
-	DetailLayer.enter(get_tree())
 	$Detail.scale = DetailLayer.world_scale(TitleBackdrop.ART_DENSITY)
 	$Detail.texture_filter = DetailLayer.filter_for(get_tree())
 	_continue.pressed.connect(_choose.bind("continue"))
@@ -40,10 +39,6 @@ func _ready() -> void:
 		_start.call_deferred()
 	if not GameSettings.value("consent_asked") and not _automated():
 		_ask_consent.call_deferred()
-
-
-func _exit_tree() -> void:
-	DetailLayer.exit(get_tree())
 
 
 func _choose(id: String) -> void:

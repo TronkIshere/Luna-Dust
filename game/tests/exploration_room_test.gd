@@ -63,9 +63,8 @@ func _run() -> void:
 			and has_key("walk_run", KEY_SHIFT), "Arrow keys, WASD and Shift are mapped")
 
 	await check_approved_walks(room)
-	check(ProjectSettings.get_setting("display/window/stretch/mode") == "viewport"
-			and ProjectSettings.get_setting("display/window/stretch/scale_mode") == "integer",
-		"Project uses integer viewport scaling")
+	check(root.content_scale_mode == Window.CONTENT_SCALE_MODE_CANVAS_ITEMS,
+		"Exploration HUD text renders at the display resolution")
 	for flag in OS.get_cmdline_user_args():
 		if flag.begins_with("--capture="):
 			await capture(room, flag.trim_prefix("--capture="))
@@ -254,7 +253,7 @@ func check_ossuary(room: ExplorationRoom) -> void:
 		"A small dungeon room stays centered at close zoom")
 	var view_size := room.camera.get_viewport_rect().size
 	room.camera.follow(view_size * 2.0, view_size * 2.0)
-	check(room.camera.position == (view_size * (2.0 - 1.0 / 3.0)).round(),
+	check(room.camera.position.is_equal_approx(view_size * (2.0 - 1.0 / 3.0)),
 		"The close camera stops at the far edge of a room wider than the view")
 	room._update_camera()
 	check(room._leader_marker.visible and room._leader_marker.position.y < -35,

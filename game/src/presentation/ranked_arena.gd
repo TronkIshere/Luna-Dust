@@ -33,7 +33,6 @@ const LIGHT_BANDS := {
 }
 
 var _entries: Dictionary = {}
-var _detail_active := false
 var _target_ids: Array = []
 var _focused_target := ""
 var _active := ""
@@ -53,26 +52,8 @@ var _clock := 0.0
 
 
 func _ready() -> void:
-	visibility_changed.connect(_sync_detail_rendering)
 	GameSettings.bus.changed.connect(_on_setting)
 	_on_setting("flicker_reduction", GameSettings.value("flicker_reduction"))
-
-
-func _exit_tree() -> void:
-	if _detail_active:
-		DetailLayer.exit(get_tree())
-		_detail_active = false
-
-
-func _sync_detail_rendering() -> void:
-	var active := is_visible_in_tree() and not _entries.is_empty()
-	if active == _detail_active:
-		return
-	_detail_active = active
-	if active:
-		DetailLayer.enter(get_tree())
-	else:
-		DetailLayer.exit(get_tree())
 
 
 func _on_setting(key: String, value: Variant) -> void:
@@ -232,7 +213,6 @@ func present(view: Dictionary) -> Error:
 	if _boss_environment != null:
 		_boss_environment.sync(view["combatants"])
 	set_targets(_target_ids)
-	_sync_detail_rendering()
 	return OK
 
 
@@ -242,7 +222,6 @@ func reset() -> void:
 	for entry: Dictionary in _entries.values():
 		entry["root"].queue_free()
 	_entries.clear()
-	_sync_detail_rendering()
 	_target_ids.clear()
 	_focused_target = ""
 	_active = ""

@@ -69,6 +69,7 @@ var guild_hall_only := false
 var guild_board_session: RemoteSession
 var quest_board: QuestBoard
 var _board_prompt: Button
+var _region_map: CantoRegionMap
 
 
 func _ready() -> void:
@@ -84,6 +85,11 @@ func _ready() -> void:
 	_board_prompt.pressed.connect(_open_quest_board)
 	_board_prompt.hide()
 	$HUD.add_child(_board_prompt)
+	var region_button := Button.new()
+	region_button.text = "ui.region_map.open"
+	region_button.position = Vector2(495, 318)
+	region_button.pressed.connect(_show_region_map)
+	$HUD.add_child(region_button)
 	if guild_hall_only:
 		opening.flags["FLAG_FIRE_LIT"] = true
 		_show_zone("z5_guild_hall", "south")
@@ -104,7 +110,8 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if not is_instance_valid(map) or story_busy or is_instance_valid(pause_menu) or _quest_board_visible():
+	if not is_instance_valid(map) or story_busy or is_instance_valid(pause_menu) or _quest_board_visible() \
+			or (is_instance_valid(_region_map) and _region_map.visible):
 		return
 	_board_prompt.visible = _at_quest_board()
 	var direction := Input.get_vector("walk_left", "walk_right", "walk_up", "walk_down")
@@ -145,6 +152,10 @@ func _physics_process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if story_busy or is_instance_valid(pause_menu) or _quest_board_visible():
 		return
+	if event.is_action_pressed("expedition_chart"):
+		get_viewport().set_input_as_handled()
+		_show_region_map()
+		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed and _at_quest_board():
 		var at := _nearby_quest_board()
 		var clicked: Vector2 = get_global_transform_with_canvas().affine_inverse() * event.position
@@ -168,6 +179,15 @@ func _unhandled_input(event: InputEvent) -> void:
 				pause_menu.journal_entries.append(entry)
 	$HUD.add_child(pause_menu)
 	pause_menu.quit_confirmed.connect(func() -> void: SceneRouter.go_to("res://scenes/boot.tscn"))
+
+
+func _show_region_map() -> void:
+	if not is_instance_valid(map) or story_busy or is_instance_valid(pause_menu) or _quest_board_visible():
+		return
+	if not is_instance_valid(_region_map):
+		_region_map = CantoRegionMap.new()
+		$HUD.add_child(_region_map)
+	_region_map.open(map.data["id"])
 
 
 func _on_setting(key: String, _value: Variant) -> void:
