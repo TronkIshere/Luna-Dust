@@ -1,0 +1,21 @@
+{
+ "ossuary-station": {
+  "pass": true,
+  "before": {
+   "prompt": "Anchor the well rope",
+   "button": "Start",
+   "disabled": false
+  },
+  "counting": {
+   "prompt": "Anchor the well rope   00:59",
+   "button": "Finish station",
+   "disabled": true
+  },
+  "later": {
+   "prompt": "Anchor the well rope   00:58",
+   "button": "Finish station",
+   "disabled": true
+  },
+  "ms": 4138
+ }
+}

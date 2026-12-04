@@ -10,6 +10,7 @@ import { eventText, intentText, resultLines, statusName, stressTier, tierName } 
 import type { Intent, Settlement } from './cues';
 import { audio } from '../render/audio';
 import { mountArena, type Arena, type BattleView } from '../render/battle';
+import { stationCue, type Station } from './station';
 import { Timeline } from './timeline';
 import type { WireEvent } from './timeline';
 
@@ -42,7 +43,7 @@ interface Expedition {
   readonly forge_gear?: readonly { id: string; member_id: string; camp_available?: boolean }[];
   readonly mineral_deposits?: readonly { id: string; mineral: string; quantity: number }[];
   readonly dust_veins?: readonly { id: string; strikes: number }[];
-  readonly ossuary_station?: { input?: string; mechanism?: string; started?: boolean; remaining_ms?: number };
+  readonly ossuary_station?: Station;
   readonly ossuary_shift?: number;
   readonly room_template?: string;
 }
@@ -136,6 +137,9 @@ export function playExpedition(host: ExpeditionHost, first: Reply, animate: bool
   // A hidden tab shows the rest of the reply at once: presentation never waits on a background timer.
   document.addEventListener('visibilitychange', () => document.hidden && timeline.skip(), { signal: host.signal });
 
+  let stationTimer: ReturnType<typeof setInterval> | undefined;
+  host.signal.addEventListener('abort', () => clearInterval(stationTimer), { once: true });
+
   let seq = 0;
   function record(event: WireEvent): void {
     const text = eventText(event);
@@ -191,6 +195,7 @@ export function playExpedition(host: ExpeditionHost, first: Reply, animate: bool
   }
 
   function draw(reply: Reply, view: Record<string, unknown>): void {
+    clearInterval(stationTimer);
     current = reply;
     pending = null;
     panel.dataset['revision'] = String(reply.revision ?? '');
@@ -308,6 +313,27 @@ export function playExpedition(host: ExpeditionHost, first: Reply, animate: bool
     return grid;
   }
 
+  /** Counts a station down from when its view was drawn; the rules accept the command only once it opens. */
+  function stationTick(station: Station | undefined, room: string): void {
+    clearInterval(stationTimer);
+    if (!station) return;
+    const prompt = h('p', { class: 'station', id: 'station', 'aria-live': 'polite' });
+    stage.querySelector('.light')?.after(prompt);
+    const drawn = performance.now();
+    const step = `${room}.step_${String(station.step ?? 1)}`;
+    const update = () => {
+      const cue = stationCue(station, room, performance.now() - drawn);
+      prompt.textContent = cue.prompt === 'ui.explore.ossuary_ready' ? t(step) : t(cue.prompt, t(step), ...cue.args);
+      const button = stage.querySelector<HTMLButtonElement>('[data-station]');
+      if (button) {
+        button.textContent = t(cue.button);
+        if (!busy && !timeline.playing) button.disabled = !cue.enabled;
+      }
+    };
+    update();
+    stationTimer = setInterval(update, 250);
+  }
+
   function drawExploration(view: Record<string, unknown>): void {
     const expedition = (view['expedition'] ?? {}) as Expedition;
     const actions = new Set(expedition.actions ?? []);
@@ -344,14 +370,11 @@ export function playExpedition(host: ExpeditionHost, first: Reply, animate: bool
       buttons.push(commandButton(t('ui.explore.action_avoid'), { type: 'avoid', ...who }, { id: 'avoid' }));
     if (actions.has('interact')) {
       const station = expedition.ossuary_station;
-      if (station?.input) {
-        buttons.push(
-          commandButton(
-            t(`ui.explore.ossuary_act_${station.mechanism ?? 'water'}`),
-            { type: 'interact', ...who, supply_id: station.input },
-            { id: 'interact' },
-          ),
-        );
+      if (station) {
+        // A timed Ossuary station: its button follows the countdown below (stationTick).
+        // exploration_hud.gd: a station without its own input takes the generic operation token.
+        const command = { type: 'interact', ...who, supply_id: station.input ?? 'ossuary_operation' };
+        buttons.push(commandButton(t('ui.explore.action_interact'), command, { id: 'interact', 'data-station': '1' }));
       } else {
         buttons.push(commandButton(t('ui.explore.action_interact'), { type: 'interact', ...who }, { id: 'interact' }));
         // A curio can take a supply from the pack (a suitable one guarantees success).
@@ -459,6 +482,7 @@ export function playExpedition(host: ExpeditionHost, first: Reply, animate: bool
       packList(pack),
       h('div', { class: 'actions' }, ...buttons),
     );
+    stationTick(expedition.ossuary_station, expedition.room_template ?? '');
     focusFirst();
   }
 

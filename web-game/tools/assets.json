@@ -277,6 +277,7 @@
       "combat/c09-guard-tick.wav",
       "combat/c09-taunt-apply.wav",
       "combat/c09-taunt-tick.wav",
+      "ui/u02-confirm.wav",
       "ui/u15-loading-complete.wav"
     ]
   }

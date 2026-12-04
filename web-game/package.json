@@ -21,6 +21,7 @@
     "rules:check": "node tools/rules-check.mjs",
     "e2e:local": "node tools/e2e-local.mjs",
     "e2e:play": "node tools/e2e-play.mjs",
+    "check:station": "node tools/station-check.mjs",
     "e2e:campaign": "node tools/e2e-campaign.mjs"
   },
   "dependencies": {

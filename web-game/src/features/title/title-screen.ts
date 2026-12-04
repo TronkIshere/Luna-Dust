@@ -6,14 +6,19 @@ import type { Screen } from '../../shared/screen';
 
 const screen: Screen = async ({ root, signal, go }) => {
   audio().place('title');
+  // runtime_boot.gd `_choose`: the menu confirm cue.
+  const choose = (route: Parameters<typeof go>[0]) => () => {
+    audio().play('ui/u02-confirm.wav');
+    go(route);
+  };
   const stage = h('div', { class: 'stage', 'aria-hidden': 'true' });
   const menu = h(
     'nav',
     { class: 'menu panel', 'aria-label': 'Luna Dust' },
-    h('button', { click: () => go('local') }, t('ui.title.continue')),
-    h('button', { click: () => go('campaign') }, t('ui.title.new_game')),
-    h('button', { click: () => go('guild') }, t('ui.title.online')),
-    h('button', { click: () => go('settings') }, t('ui.title.settings')),
+    h('button', { click: choose('local') }, t('ui.title.continue')),
+    h('button', { click: choose('campaign') }, t('ui.title.new_game')),
+    h('button', { click: choose('guild') }, t('ui.title.online')),
+    h('button', { click: choose('settings') }, t('ui.title.settings')),
   );
   root.append(stage, menu);
   menu.querySelector<HTMLButtonElement>('button:not([disabled])')?.focus();
