@@ -150,7 +150,7 @@ Synchronised from the GitHub issue:
 - **Known limitations / remaining work:** Online town captures (R20–R25) are older P6 references; P15-ONLINE-01 retakes them. Master is still changing `game/`; GATE must diff from `c43fa439`.
 - **Blockers:** none
 - **Decisions made during execution:** None. Wallet classification follows D-64 as recorded.
-- **Downstream implications:** #437 decides the local-rules reuse path (§5, §10: plain JDK, `com.sun.net.httpserver` only in RuntimeServer), lighting/normal maps and audio budget (§7). #444 must handle the online guild-naming step inside New Game and the memory-only local progress. #453 owns the Java endpoints listed in §9 for sale, on-chain orders and character records.
+- **Downstream implications:** #437 decides the local-rules reuse path (§5, §10: plain JDK, `com.sun.net.httpserver` only in RuntimeServer), lighting/normal maps and audio budget (§7). #444 must handle the online guild-naming step inside New Game and carry the durable local save `settlements-v1.json` (receipts and company) into the browser; only the run in progress is memory-only. #453 owns the Java endpoints listed in §9 for sale, on-chain orders and character records.
 - **Next exact action:** None; #437 can start.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; no prerequisite contexts; the documents in §C
 
@@ -163,3 +163,4 @@ Synchronised from the GitHub issue:
 | Date | Session summary |
 |---|---|
 | 2026-12-04 | Inventory and parity baseline written; reference package, captures and replays recorded at c43fa439. |
+| 2026-12-04 | Correction (#437 spike): the local runtime does keep a durable save, `settlements-v1.json`; inventory §4, §7, §10 updated. |
