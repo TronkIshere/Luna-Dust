@@ -60,8 +60,8 @@ The sample screen is `src/features/guild/`. It reads and writes `/sanctuary/guil
 
 | Measure                                               | Value                                    |
 | ----------------------------------------------------- | ---------------------------------------- |
-| Title menu usable (navigation → first enabled button) | 151 ms, 70 KB (boot JS, CSS, EN strings) |
-| Title backdrop drawn (Phaser and art loaded)          | 675 ms, 1.88 MB in 31 requests           |
+| Title menu usable (navigation → first enabled button) | 205 ms, 70 KB (boot JS, CSS, EN strings) |
+| Title backdrop drawn (Phaser and art loaded)          | 718 ms, 1.88 MB in 31 requests           |
 
 | Build output (`vite build`)                | Raw              | gzip            |
 | ------------------------------------------ | ---------------- | --------------- |

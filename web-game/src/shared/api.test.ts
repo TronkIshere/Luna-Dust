@@ -121,6 +121,22 @@ describe('ApiClient', () => {
     expect(updates).toBe(1);
   });
 
+  it('keeps a 401 on an anonymous call as the service answer, without ending the session', async () => {
+    const { api } = client(() => json(401, { code: 'invalid_credentials', retryable: false }));
+    const result = await api.request({
+      method: 'POST',
+      path: '/auth/login',
+      body: {},
+      anonymous: true,
+      parse: () => true,
+    });
+    expect(result).toEqual({
+      ok: false,
+      failure: { kind: 'rejected', status: 401, code: 'invalid_credentials', retryable: false },
+    });
+    expect(api.signedIn).toBe(true);
+  });
+
   it('drops a late reply from the previous session after sign-out', async () => {
     const { api } = client(() => new Promise<Response>((r) => setTimeout(() => r(json(200, { named: true })), 50)));
     const pending = api.request(guild);

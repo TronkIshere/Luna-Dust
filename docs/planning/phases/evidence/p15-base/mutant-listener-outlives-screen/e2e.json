@@ -1,10 +1,11 @@
 {
- "date": "2026-12-04T16:46:54.595Z",
+ "date": "2026-12-04T16:51:40.698Z",
  "chrome": "158.0.8127.88",
  "api": "http://127.0.0.1:18095",
  "scenarios": {
   "sign-in": {
    "pass": true,
+   "wrong_password": "Email or password is incorrect.",
    "account_a": "created",
    "state": "unnamed"
   },
@@ -12,19 +13,19 @@
    "pass": true,
    "attempts": [
     {
-     "key": "3db282a0-d2d2-4ebd-983f-385b799b6f60",
-     "body": "5a8c19608402",
+     "key": "202742fd-35d1-4026-83f1-020906c9f6e6",
+     "body": "40db152a75df",
      "status": 200,
      "dropped": true
     },
     {
-     "key": "3db282a0-d2d2-4ebd-983f-385b799b6f60",
-     "body": "5a8c19608402",
+     "key": "202742fd-35d1-4026-83f1-020906c9f6e6",
+     "body": "40db152a75df",
      "status": 200,
      "dropped": false
     }
    ],
-   "state": "Ash Wardens ADCB|royal"
+   "state": "Ash Wardens ADAD|royal"
   },
   "lifecycle": {
    "pass": false,

@@ -119,7 +119,8 @@ export class ApiClient {
   }
 
   private settle<T>(call: Call<T>, reply: { status: number; body: unknown }): Result<T> {
-    if (reply.status === 401) {
+    // On a signed-in call a 401 ends the session; on /auth/login it is an ordinary answer (invalid_credentials).
+    if (reply.status === 401 && !call.anonymous) {
       this.signOut();
       return { ok: false, failure: { kind: 'unauthorized' } };
     }

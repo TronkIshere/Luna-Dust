@@ -1,2 +1,2 @@
  Test Files  3 passed (3)
-      Tests  18 passed (18)
+      Tests  19 passed (19)

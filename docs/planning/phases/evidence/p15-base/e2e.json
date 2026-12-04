@@ -1,18 +1,19 @@
 {
- "date": "2026-12-04T16:47:19.425Z",
+ "date": "2026-12-04T16:52:05.417Z",
  "chrome": "158.0.8127.88",
  "api": "http://127.0.0.1:18095",
  "scenarios": {
   "startup": {
    "pass": true,
-   "menu_usable_ms": 151,
-   "bytes_before_menu": 69629,
-   "backdrop_loaded_ms": 675,
-   "bytes_with_backdrop": 1878192,
+   "menu_usable_ms": 205,
+   "bytes_before_menu": 69643,
+   "backdrop_loaded_ms": 718,
+   "bytes_with_backdrop": 1878206,
    "requests": 31
   },
   "sign-in": {
    "pass": true,
+   "wrong_password": "Email or password is incorrect.",
    "account_a": "created",
    "state": "unnamed"
   },
@@ -20,19 +21,19 @@
    "pass": true,
    "attempts": [
     {
-     "key": "990d07cb-1d11-4262-8abd-ff199fe9f15a",
-     "body": "7fc187306f42",
+     "key": "e6d16a11-f879-47a9-a440-932475f95192",
+     "body": "6bff5814cccc",
      "status": 200,
      "dropped": true
     },
     {
-     "key": "990d07cb-1d11-4262-8abd-ff199fe9f15a",
-     "body": "7fc187306f42",
+     "key": "e6d16a11-f879-47a9-a440-932475f95192",
+     "body": "6bff5814cccc",
      "status": 200,
      "dropped": false
     }
    ],
-   "state": "Ash Wardens FEEA|royal"
+   "state": "Ash Wardens DABF|royal"
   },
   "expired-token": {
    "pass": true,
@@ -51,12 +52,12 @@
    "attempts": 4,
    "notice": "The server did not confirm. Checking the saved state…",
    "reread_status": 200,
-   "state": "Lantern Keepers FEEA|church"
+   "state": "Lantern Keepers DABF|church"
   },
   "account-switch": {
    "pass": true,
-   "delayed_read_delivered_after_ms": 2514,
-   "state_after": "Ash Wardens FEEA|royal"
+   "delayed_read_delivered_after_ms": 2510,
+   "state_after": "Ash Wardens DABF|royal"
   },
   "lifecycle": {
    "pass": true,
@@ -65,14 +66,14 @@
   },
   "invalid-response": {
    "pass": true,
-   "notice": "",
-   "after_retry": "Ash Wardens FEEA|royal"
+   "notice": "The server sent an unexpected reply.",
+   "after_retry": "Ash Wardens DABF|royal"
   },
   "server-unavailable": {
    "pass": true,
    "attempts": 4,
    "notice": "Guild naming is unavailable. Try again.",
-   "after_retry": "Ash Wardens FEEA|royal"
+   "after_retry": "Ash Wardens DABF|royal"
   },
   "update-required": {
    "pass": true,

@@ -228,10 +228,17 @@ const scenarios = {
 
   async 'sign-in'() {
     await openGuild();
+    await waitRoute('sign-in');
+    await page.fill('#email', accounts.a);
+    await page.fill('#password', 'not the password 1234');
+    await page.getByRole('button', { name: 'Sign in' }).click();
+    await page.waitForFunction(() => document.querySelector('.notice')?.textContent !== 'Connecting…');
+    const wrongPassword = await page.locator('.notice').textContent();
+    assert(wrongPassword === 'Email or password is incorrect.', `a wrong password showed "${String(wrongPassword)}"`);
     await signIn(accounts.a, true);
     await waitState('unnamed');
     await page.screenshot({ path: join(OUT, 'guild-unnamed.png') });
-    return { account_a: 'created', state: await state() };
+    return { wrong_password: wrongPassword, account_a: 'created', state: await state() };
   },
 
   async 'lost-response'() {

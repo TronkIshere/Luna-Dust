@@ -15,7 +15,7 @@ npm run build && node tools/e2e.mjs --out results     # the passing run after th
 
 | File | Content |
 |---|---|
-| [`unit-tests.txt`](unit-tests.txt) | Vitest: 18 tests in 3 files (transport, settings, converter) |
+| [`unit-tests.txt`](unit-tests.txt) | Vitest: 19 tests in 3 files (transport, settings, converter) |
 | [`e2e.json`](e2e.json) | 11 scenarios against Java, all `pass: true`, with measured values |
 | [`e2e-requests.json`](e2e-requests.json) | Every `/api` request the front server saw: route, status, injected fault, `Idempotency-Key`, payload hash, token hash. Accounts are throwaway `@example.test` addresses; no token or password is stored. |
 | [`failure-demos.json`](failure-demos.json) and `mutant-*/` | The three planted defects with the failing scenario and its reason |
@@ -34,7 +34,7 @@ npm run build && node tools/e2e.mjs --out results     # the passing run after th
 | 7 | One `ApiClient`; typed calls in `features/*/api.ts`. The guild screen reads and claims a guild in Java. Planted defect `skip-response-validation` → `invalid-response` fails ("the forged reply was drawn as Forged\|undefined"). After the revert it passes: the reply is rejected and Try again recovers. |
 | 8 | D-68; [CONVENTIONS.md §5](../../../../../web-game/CONVENTIONS.md#5-talking-to-java) |
 | 9 | Planted defect `listener-outlives-screen` → `lifecycle` fails ("one Escape caused 2 navigations"). After the revert: 1 navigation, and leaving during a 1.5 s read leaves the title untouched. |
-| 10 | [`web-game/README.md`](../../../../../web-game/README.md): structure, commands, API flow, limitations, startup and bundle baseline. Title usable at 151 ms with 70 KB; backdrop at 675 ms with 1.88 MB uncompressed. |
+| 10 | [`web-game/README.md`](../../../../../web-game/README.md): structure, commands, API flow, limitations, startup and bundle baseline. Title usable at 205 ms with 70 KB; backdrop at 718 ms with 1.88 MB uncompressed. |
 | 11 | `expired-token`: both reads met the expired token and exactly 1 `/auth/refresh` ran. `account-switch`: account B's read, delayed 2.5 s, was delivered after A signed in, and A's screen still showed A's guild. Strategy in D-68. |
 | 12 | `lost-response`: Java committed, the reply was held past the 5 s timeout, and the resend used the same key and payload hash, so Java returned the stored reply. `unknown-outcome`: 4 held attempts with one key, then the "Checking the saved state…" notice, a `GET` with 200, and the committed name shown. Planted defect `new-idempotency-key-per-attempt` → `lost-response` fails ("the resend used a different Idempotency-Key"). |
 
