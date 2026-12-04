@@ -2,17 +2,17 @@
  "chrome": "158.0.8127.88",
  "origin_api_requests": [
   {
-   "at": 1796405410956,
+   "at": 1796405767735,
    "route": "POST /auth/register",
    "bytes": 80
   },
   {
-   "at": 1796405411074,
+   "at": 1796405767826,
    "route": "POST /auth/login",
    "bytes": 80
   },
   {
-   "at": 1796405411284,
+   "at": 1796405767882,
    "route": "GET /economy/v1/balances",
    "bytes": 0
   }
@@ -21,7 +21,7 @@
   "journey": {
    "pass": true,
    "route": "canto1:quest_ruins",
-   "first_open_ms": 1162,
+   "first_open_ms": 1260,
    "before_reload": {
     "room": "room-6",
     "revision": "4"
@@ -35,7 +35,7 @@
   },
   "offline": {
    "pass": true,
-   "cache_name": "luna-static-2026-12-04T17:28:17.936Z",
+   "cache_name": "luna-static-2026-12-04T17:35:16.852Z",
    "pinned_files": 31,
    "api_cached": false,
    "settled_offline": 1
@@ -81,140 +81,140 @@
      "delay_ms": 0,
      "before": "1",
      "reopened": "run",
-     "revision_after": "1",
-     "record_ok": true
-    },
-    {
-     "delay_ms": 7,
-     "before": "1",
-     "reopened": "run",
      "revision_after": "2",
      "record_ok": true
     },
     {
-     "delay_ms": 14,
+     "delay_ms": 7,
      "before": "2",
      "reopened": "run",
      "revision_after": "3",
      "record_ok": true
     },
     {
-     "delay_ms": 21,
+     "delay_ms": 14,
      "before": "3",
      "reopened": "run",
      "revision_after": "4",
      "record_ok": true
     },
     {
-     "delay_ms": 28,
+     "delay_ms": 21,
      "before": "4",
      "reopened": "run",
      "revision_after": "5",
      "record_ok": true
     },
     {
-     "delay_ms": 35,
+     "delay_ms": 28,
      "before": "5",
      "reopened": "run",
      "revision_after": "6",
      "record_ok": true
     },
     {
-     "delay_ms": 2,
-     "before": "6",
-     "reopened": "run",
-     "revision_after": "6",
-     "record_ok": true
-    },
-    {
-     "delay_ms": 9,
+     "delay_ms": 35,
      "before": "6",
      "reopened": "run",
      "revision_after": "7",
      "record_ok": true
     },
     {
-     "delay_ms": 16,
+     "delay_ms": 2,
      "before": "7",
      "reopened": "run",
      "revision_after": "8",
      "record_ok": true
     },
     {
-     "delay_ms": 23,
+     "delay_ms": 9,
      "before": "8",
      "reopened": "run",
      "revision_after": "9",
      "record_ok": true
     },
     {
-     "delay_ms": 30,
+     "delay_ms": 16,
      "before": "9",
      "reopened": "run",
      "revision_after": "10",
      "record_ok": true
     },
     {
-     "delay_ms": 37,
+     "delay_ms": 23,
      "before": "10",
      "reopened": "run",
      "revision_after": "11",
      "record_ok": true
     },
     {
-     "delay_ms": 4,
+     "delay_ms": 30,
      "before": "11",
      "reopened": "run",
      "revision_after": "12",
      "record_ok": true
     },
     {
-     "delay_ms": 11,
+     "delay_ms": 37,
      "before": "12",
      "reopened": "run",
      "revision_after": "13",
      "record_ok": true
     },
     {
-     "delay_ms": 18,
+     "delay_ms": 4,
      "before": "13",
      "reopened": "run",
      "revision_after": "14",
      "record_ok": true
     },
     {
-     "delay_ms": 25,
+     "delay_ms": 11,
      "before": "14",
      "reopened": "run",
      "revision_after": "15",
      "record_ok": true
     },
     {
-     "delay_ms": 32,
+     "delay_ms": 18,
      "before": "15",
      "reopened": "run",
      "revision_after": "16",
      "record_ok": true
     },
     {
-     "delay_ms": 39,
+     "delay_ms": 25,
      "before": "16",
      "reopened": "run",
      "revision_after": "17",
      "record_ok": true
     },
     {
-     "delay_ms": 6,
+     "delay_ms": 32,
      "before": "17",
      "reopened": "run",
      "revision_after": "18",
      "record_ok": true
     },
     {
-     "delay_ms": 13,
+     "delay_ms": 39,
      "before": "18",
      "reopened": "run",
      "revision_after": "19",
+     "record_ok": true
+    },
+    {
+     "delay_ms": 6,
+     "before": "19",
+     "reopened": "run",
+     "revision_after": "20",
+     "record_ok": true
+    },
+    {
+     "delay_ms": 13,
+     "before": "20",
+     "reopened": "run",
+     "revision_after": "21",
      "record_ok": true
     }
    ]
@@ -237,6 +237,12 @@
    "pass": true,
    "settled_before_reload": 2,
    "settled_after_reload": 2
+  },
+  "storage-open-failure": {
+   "pass": true,
+   "shown": "unavailable",
+   "runs_played": 2,
+   "stored_slots_unchanged": true
   },
   "newer-save": {
    "pass": true,

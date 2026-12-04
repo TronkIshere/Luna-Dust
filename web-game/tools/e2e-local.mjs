@@ -454,6 +454,34 @@ const scenarios = {
     return { settled_before_reload: count, settled_after_reload: count };
   },
 
+  // AC5: storage that fails only while the game opens (a transient error) never overwrites the save it could not read.
+  async 'storage-open-failure'() {
+    await fresh();
+    await openLocal();
+    await startRun();
+    await retreat();
+    const kept = await slots();
+    await page.addInitScript(() => {
+      const open = IDBFactory.prototype.open;
+      let failures = 1;
+      IDBFactory.prototype.open = function (...args) {
+        if (failures-- > 0) throw new DOMException('transient', 'UnknownError');
+        return open.apply(this, args);
+      };
+    });
+    await page.reload();
+    await openLocal();
+    const problem = await page.$eval('#local-storage', (e) => e.dataset.problem);
+    assert(problem === 'unavailable', `storage problem shown: "${problem}"`);
+    for (let i = 0; i < 2; i++) {
+      await startRun();
+      await retreat();
+    }
+    const after = await slots();
+    assert(JSON.stringify(after) === JSON.stringify(kept), 'a session that could not read the save wrote over it');
+    return { shown: problem, runs_played: 2, stored_slots_unchanged: true };
+  },
+
   // AC4: a save from a newer build is kept unchanged, can be exported, and a new save keeps it restorable.
   async 'newer-save'() {
     await fresh();

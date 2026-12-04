@@ -81,6 +81,7 @@ export class LocalGame {
   private writing: Promise<void> = Promise.resolve();
   private listeners = new Set<() => void>();
   private closed = false;
+  private readonly storageOff: boolean;
 
   private constructor(
     private readonly worker: RulesWorker,
@@ -95,6 +96,7 @@ export class LocalGame {
     this.files = opened.files;
     this.run = opened.resumed === null ? null : run;
     this.storageProblem = storageProblem;
+    this.storageOff = storageProblem !== null;
     this.resumed = opened.resumed === null ? null : (JSON.parse(opened.resumed) as Reply);
     if (this.resumed?.session_id && typeof this.resumed.revision === 'number')
       this.revisions.set(this.resumed.session_id, this.resumed.revision);
@@ -230,6 +232,8 @@ export class LocalGame {
   }
 
   private persist(): void {
+    // The stored save could not be read when this session opened: writing now could push it out of both slots.
+    if (this.storageOff) return;
     const record = this.record();
     this.writing = this.writing.then(async () => {
       let problem: StorageProblem | null = null;

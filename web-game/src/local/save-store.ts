@@ -79,9 +79,9 @@ export class SaveStore {
   private async open(): Promise<IDBDatabase> {
     if (this.db) return this.db;
     if (typeof indexedDB === 'undefined') throw new StorageError('unavailable');
-    const request = indexedDB.open(DB, 1);
-    request.onupgradeneeded = () => request.result.createObjectStore(SLOTS);
     try {
+      const request = indexedDB.open(DB, 1);
+      request.onupgradeneeded = () => request.result.createObjectStore(SLOTS);
       const db = (await done(request)) as IDBDatabase;
       // The browser can delete the database under us (site data cleared); the next call opens a new one.
       db.onclose = () => (this.db = undefined);
