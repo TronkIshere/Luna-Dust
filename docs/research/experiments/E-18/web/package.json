@@ -1,0 +1,20 @@
+{
+  "name": "luna-dust-browser-spike",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prepare-assets": "node tools/prepare.mjs ../../../../.. ../rules/target/javascript/rules.js",
+    "typecheck": "tsc --noEmit",
+    "build": "vite build",
+    "check": "node tools/check.mjs"
+  },
+  "dependencies": {
+    "ajv": "8.20.0",
+    "phaser": "4.2.1"
+  },
+  "devDependencies": {
+    "playwright-core": "1.65.2",
+    "typescript": "6.0.3",
+    "vite": "8.4.1"
+  }
+}

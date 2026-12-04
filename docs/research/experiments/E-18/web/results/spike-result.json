@@ -1,0 +1,122 @@
+{
+ "chrome": "158.0.8127.88",
+ "pass": {
+  "contentHash": "55f1bd4ab4bb30ffee0065291f03a62025ed298ac4c6d7b77c22df608923c5e0",
+  "contractErrors": [],
+  "roster": [
+   {
+    "id": "knight_1",
+    "level": 1,
+    "mind": "steady",
+    "role": "knight",
+    "status": "ready",
+    "stress": 0,
+    "willingness": {
+     "easy": "willing",
+     "hard": "refuses",
+     "hell": "refuses",
+     "medium": "afraid"
+    },
+    "xp": 0,
+    "xp_next": 2
+   },
+   {
+    "id": "rogue_2",
+    "level": 1,
+    "mind": "steady",
+    "role": "rogue",
+    "status": "ready",
+    "stress": 0,
+    "willingness": {
+     "easy": "willing",
+     "hard": "refuses",
+     "hell": "refuses",
+     "medium": "afraid"
+    },
+    "xp": 0,
+    "xp_next": 2
+   },
+   {
+    "id": "barber_surgeon_3",
+    "level": 1,
+    "mind": "steady",
+    "role": "barber_surgeon",
+    "status": "ready",
+    "stress": 0,
+    "willingness": {
+     "easy": "willing",
+     "hard": "refuses",
+     "hell": "refuses",
+     "medium": "afraid"
+    },
+    "xp": 0,
+    "xp_next": 2
+   },
+   {
+    "id": "dustreader_4",
+    "level": 1,
+    "mind": "steady",
+    "role": "dustreader",
+    "status": "ready",
+    "stress": 0,
+    "willingness": {
+     "easy": "willing",
+     "hard": "refuses",
+     "hell": "refuses",
+     "medium": "afraid"
+    },
+    "xp": 0,
+    "xp_next": 2
+   }
+  ],
+  "animation": {
+   "key": "walk_S",
+   "frames": [
+    110,
+    90,
+    110,
+    90
+   ],
+   "origin": [
+    0.5,
+    0.90625
+   ]
+  },
+  "pageErrors": []
+ },
+ "tampered-response": {
+  "contentHash": "55f1bd4ab4bb30ffee0065291f03a62025ed298ac4c6d7b77c22df608923c5e0",
+  "contractErrors": [
+   "/ must have required property 'versions'",
+   "/ must have required property 'events'",
+   "/type must be equal to constant",
+   "/ must have required property 'versions'",
+   "/ must have required property 'versions'",
+   "/ must have required property 'preview'",
+   "/ must NOT have additional properties",
+   "/type must be equal to constant",
+   "/ must have required property 'error'",
+   "/ must NOT have additional properties",
+   "/ must NOT have additional properties",
+   "/ must NOT have additional properties",
+   "/type must be equal to constant",
+   "/ must match exactly one schema in oneOf"
+  ],
+  "roster": [],
+  "animation": {
+   "key": "walk_S",
+   "frames": [
+    110,
+    90,
+    110,
+    90
+   ],
+   "origin": [
+    0.5,
+    0.90625
+   ]
+  },
+  "pageErrors": []
+ },
+ "converter_failure": "<results>\\broken.tres: walk_S: frame S_0 region 0,0 64x9999 is outside 256x512"
+}

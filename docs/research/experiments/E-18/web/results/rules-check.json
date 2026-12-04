@@ -1,0 +1,48 @@
+{
+ "content_hash": "55f1bd4ab4bb30ffee0065291f03a62025ed298ac4c6d7b77c22df608923c5e0",
+ "start_ms": 105,
+ "replays": {
+  "seed-11": {
+   "result": "match",
+   "state_hash": "7aa7c100eb45da02ccdc53e5939ddbacbf731274aea8fee6fa2d826e29d0665d",
+   "ms": 584
+  },
+  "seed-29": {
+   "result": "match",
+   "state_hash": "606534a45b5fc67078afee725501cdba756f343f35258f2f6209cdacc7373634",
+   "ms": 783
+  },
+  "seed-47": {
+   "result": "match",
+   "state_hash": "c78f840b487c91216fc8dca32f0fe97b74bf3a11d80f245a5d2876f630d293eb",
+   "ms": 626
+  },
+  "seed-65": {
+   "result": "match",
+   "state_hash": "d3bad1dd4ad6ea7d6fb3c40308c24d6cc3b6799e37838462b1af800098f489da",
+   "ms": 537
+  },
+  "seed-83": {
+   "result": "match",
+   "state_hash": "b43b7831fc2cf9e335e5103885090a2580eeec4f1126ffc9788577cc6119ef3f",
+   "ms": 489
+  },
+  "desperate-retreat": {
+   "result": "match",
+   "state_hash": "e9edb9c3feab57552378726c4d55f970486443bbfdcb767b05189cacd4f83b3a",
+   "ms": 63
+  }
+ },
+ "play_ms": 404,
+ "final_ending": "full_extraction",
+ "save_bytes": 2009,
+ "save_format": "p3-local-settlement-v1",
+ "receipts": 1,
+ "hub_query_type": "view_result",
+ "restored_equal": true,
+ "without_save_differs": true,
+ "player_mode": {
+  "first_command": "command_result",
+  "seed_cursor": "1"
+ }
+}
