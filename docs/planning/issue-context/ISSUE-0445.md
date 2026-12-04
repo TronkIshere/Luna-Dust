@@ -2,7 +2,7 @@
 issue: 445
 key: P15-PLAY-01
 schema: 1
-generated: 2026-12-03
+generated: 2026-12-04
 -->
 # Issue #445 — P15-PLAY-01: execution context
 
@@ -20,7 +20,7 @@ generated: 2026-12-03
 | Type | implementation |
 | Estimate | provisional (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-12-03 (sections A–L) |
+| Context document | schema 1 · generated 2026-12-04 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
@@ -62,7 +62,7 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 ## E. Current technical state
 
-Snapshot at generation (2026-12-03); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-12-04); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
 - **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
@@ -111,6 +111,8 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 | 1 | Entire current Canto I content can be entered, explored and finished with supported outcomes. Story, boss routes, UI cues, audio and transitions come from the mapped content. | Document inspection by the reviewer | Link to the merged document section (path + heading) | The merged document contains exactly what the criterion states |
 | 2 | Client sends typed commands and animates authoritative transitions; browser frames, prediction and reconnect never determine or change combat outcome, rewards or permanent loss. | Demonstrated behaviour (test or recorded run) | Test output or a recorded run of the stated behaviour | The behaviour occurs exactly as worded, including the negative cases named |
 | 3 | Reference output shows matching party setup, encounter/retreat and settlement using the existing replay/fixture IDs. Include readable light/stress/intent cues and state after failure. | Automated test(s) in CI | CI run link + names of the tests covering this criterion | Tests exist for every case named, run in CI, and pass |
+| 4 | Apply authoritative snapshots and events in sequence even when animation, background tabs, reconnect or reload interrupt presentation. On a new snapshot, cancel or fast-forward obsolete presentation without reissuing gameplay commands. A mid-turn reload restores current legal actions. | Demonstrated behaviour (test or recorded run) | Test output or a recorded run of the stated behaviour | The behaviour occurs exactly as worded, including the negative cases named |
+| 5 | Attach parity evidence for retreat or defeat through the server settlement result, roster, inventory and next available action. Keep visual transitions separate from command submission and durable consequences. | Measurement against the stated threshold | Measurement output or report table with raw numbers and the method | Measured value meets the threshold exactly as worded |
 
 ## J. Test and validation strategy
 

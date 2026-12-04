@@ -2,7 +2,7 @@
 issue: 437
 key: P15-ADR-01
 schema: 1
-generated: 2026-12-03
+generated: 2026-12-04
 -->
 # Issue #437 — P15-ADR-01: execution context
 
@@ -20,7 +20,7 @@ generated: 2026-12-03
 | Type | architecture |
 | Estimate | provisional (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-12-03 (sections A–L) |
+| Context document | schema 1 · generated 2026-12-04 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
@@ -62,7 +62,7 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 ## E. Current technical state
 
-Snapshot at generation (2026-12-03); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-12-04); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
 - **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
@@ -115,10 +115,14 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 | 1 | ADR resolves exact dependency versions and rationale, shared authority, API security/topology, deployment, browser support and rollback. It distinguishes engine export from code migration. | Reviewer verification | Evidence link in the issue (PR, run, document or comment) | The reviewer confirms the criterion holds exactly as worded |
 | 2 | A minimal spike demonstrates one Godot tile/sprite/pivot/animation transfer, one contract round-trip and one rendering of the corresponding Java state. | Deliberate failure demonstration | CI or local run link showing the failure, then the passing run after revert | The failure occurs for the stated reason and disappears after the revert |
 | 3 | For local/offline parity, document a feasibility result using the actual Java source/bytecode and pack format. If TeaVM fails, identify an alternative with a decision and evidence before LOCAL starts. No parity item silently disappears. | Decision record inspection | Dated entry in the decision document + the decision owner's comment/approval link | The record exists, names the decision-maker role and date, and states the decision exactly |
+| 4 | Record the reuse decision for new platform or library needs: existing workspace code, built-in browser/engine API, an already selected library, then a new dependency or custom code if justified. Compare compatibility, maintenance and bundle cost. Use decorators or annotations only when the selected framework supports them, the TypeScript decorator mode is stated, and they remove a concrete repetition without obscuring execution order. | Decision record inspection | Dated entry in the decision document + the decision owner's comment/approval link | The record exists, names the decision-maker role and date, and states the decision exactly |
+| 5 | Extend the offline feasibility spike to load a real Canto pack, execute one representative authoritative decision, persist its result and restore it. Record Java/toolchain limits, required adapters and the fallback decision if parity fails. | Decision record inspection | Dated entry in the decision document + the decision owner's comment/approval link | The record exists, names the decision-maker role and date, and states the decision exactly |
+| 6 | Freeze a performance baseline and targets with named device, browser, viewport and network. Include time to first controllable play, initial downloaded bytes, representative heavy-scene frame time and memory after repeated scene transitions. Record measurement scripts or reproducible steps for DEPLOY-01. | Demonstrated behaviour (test or recorded run) | Test output or a recorded run of the stated behaviour | The behaviour occurs exactly as worded, including the negative cases named |
 
 ## J. Test and validation strategy
 
 - No automated tests. Verification = consistency review against the cited evidence and the other ADRs.
+- **Tests/measurements named by the AC:** Freeze a performance baseline and targets with named device, browser, viewport and network. Include time to first controllable play, initial downloaded bytes, representative heavy-scene frame time and memory after repeated scene transitions. Record measurement scripts or reproducible steps for DEPLOY-01.
 - **Commands:** not yet defined in the repository. CI is created by #5 `P0-ENV-03`; build/test commands arrive with #40 (Godot), #45 (rules), #82 (backend). Record the exact commands and outputs in §M.
 - **Expected artifacts:** CI run links, reports/recordings named in §I, attached to the issue or PR.
 

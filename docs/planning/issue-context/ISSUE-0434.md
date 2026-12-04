@@ -2,7 +2,7 @@
 issue: 434
 key: P15-AUDIT-01
 schema: 1
-generated: 2026-12-03
+generated: 2026-12-04
 -->
 # Issue #434 — P15-AUDIT-01: execution context
 
@@ -20,7 +20,7 @@ generated: 2026-12-03
 | Type | research |
 | Estimate | provisional (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-12-03 (sections A–L) |
+| Context document | schema 1 · generated 2026-12-04 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
@@ -51,7 +51,7 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 ## E. Current technical state
 
-Snapshot at generation (2026-12-03); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-12-04); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
 - **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Paths named by the issue:**
@@ -104,6 +104,8 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 | 1 | Inventory each reachable route from `boot.tscn` to game/ending, and assign each a source path, Java/contract dependencies, assets, web destination and an owning issue. Include settings/inputs, portrait/UI scaling, mobile interaction scope, online/offline and accessibility. | Reviewer verification | Evidence link in the issue (PR, run, document or comment) | The reviewer confirms the criterion holds exactly as worded |
 | 2 | The inventory explicitly maps `game/src/session/{local_runtime,local_session,remote_session,wire_contract}.gd`, expedition/campaign, Sanctuary/Quest Board/trade/forge, and remaining user-facing modules to KEEP DATA, PORT, REUSE JAVA or DEV-ONLY, with evidence. | Reviewer verification | Evidence link in the issue (PR, run, document or comment) | The reviewer confirms the criterion holds exactly as worded |
 | 3 | Every Godot engine-dependent behavior that affects visuals or browser deployment is noted: process launch, filesystem, input, shader, audio, reconnect and asset import rules. Record representative screenshots/replays for parity comparison. | Visual capture | Screenshots/captures attached to the PR | Captures cover every case named in the criterion |
+| 4 | Freeze the parity baseline by commit, Java API/wire schema and Canto pack version. Inventory each route against that baseline with the visible outcome, persisted effects and evidence needed to confirm parity. Include both normal and recovery paths, such as retreat through roster, inventory and the next embark. | Reviewer verification | Evidence link in the issue (PR, run, document or comment) | The reviewer confirms the criterion holds exactly as worded |
+| 5 | Refresh the source inventory against the completed P14 baseline. Mark each wallet feature as player-facing, program-only or restricted by the release decision. Identify which Java endpoints and client surfaces need implementation before the corresponding browser route can be accepted. | Decision record inspection | Dated entry in the decision document + the decision owner's comment/approval link | The record exists, names the decision-maker role and date, and states the decision exactly |
 
 ## J. Test and validation strategy
 

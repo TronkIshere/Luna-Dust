@@ -2,7 +2,7 @@
 issue: 453
 key: P15-WALLET-01
 schema: 1
-generated: 2026-12-03
+generated: 2026-12-04
 -->
 # Issue #453 — P15-WALLET-01: execution context
 
@@ -20,7 +20,7 @@ generated: 2026-12-03
 | Type | integration |
 | Estimate | provisional (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-12-03 (sections A–L) |
+| Context document | schema 1 · generated 2026-12-04 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
@@ -52,7 +52,7 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 | Issue | Kind | Required result | Context file | GitHub state at generation |
 |---|---|---|---|---|
 | #442 `P15-BASE-01` Build the browser shell and pipeline | hard | Build the browser shell and pipeline. | [ISSUE-0442.md](ISSUE-0442.md) | OPEN |
-| #452 `P14-GATE-01` One integrated devnet qualification | hard | One integrated devnet qualification. | [ISSUE-0452.md](ISSUE-0452.md) | OPEN |
+| #452 `P14-GATE-01` One integrated devnet qualification | Hard dependency | One integrated devnet qualification. | [ISSUE-0452.md](ISSUE-0452.md) | CLOSED |
 
 #### #442 `P15-BASE-01`
 
@@ -70,7 +70,7 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 ## E. Current technical state
 
-Snapshot at generation (2026-12-03); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-12-04); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
 - **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
@@ -121,6 +121,8 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 | 1 | Visible, reachable flows for applicable NFT equipment/character registration or export, wallet link, sale/transfer, return, list/order/receipt and states are mapped against P14. Explain custody and character limitations in context. | Document inspection by the reviewer | Link to the merged document section (path + heading) | The merged document contains exactly what the criterion states |
 | 2 | Wrong wallet/cluster, cancelled signing, reload, delayed finality and retry display the correct status and recover via existing operation ID. | Demonstrated behaviour (test or recorded run) | Test output or a recorded run of the stated behaviour | The behaviour occurs exactly as worded, including the negative cases named |
 | 3 | A URL can show the same asset flow and Explorer receipts without installation. Whether mutations are open or restricted reflects P14 activation, with wallet-free play still available. | Reviewer verification | Evidence link in the issue (PR, run, document or comment) | The reviewer confirms the criterion holds exactly as worded |
+| 4 | Own the Java endpoints and browser wiring needed for P15 sale/list, character records and funded orders where P14 verified the program but does not yet expose a player flow. Build or extend only the missing preparation, status and receipt projection paths. Keep wallet-free equivalents and feature availability independent of chain readiness. | Document inspection by the reviewer | Link to the merged document section (path + heading) | The merged document contains exactly what the criterion states |
+| 5 | Provide a per-action table naming the Java endpoint, transaction builder, required signer(s), authoritative state, operation identity and finalized receipt. Apply state only from verified receipts and prevent duplicate item or ledger effects across retries. Keep program-only or restricted routes labelled until the implemented path passes qualification and the applicable Owner rollout decision permits access. | Decision record inspection | Dated entry in the decision document + the decision owner's comment/approval link | The record exists, names the decision-maker role and date, and states the decision exactly |
 
 ## J. Test and validation strategy
 
@@ -131,12 +133,12 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 
 ## K. Dependencies and parallel work
 
-- **Hard blockers:** [#442](ISSUE-0442.md) `P15-BASE-01` (OPEN), [#452](ISSUE-0452.md) `P14-GATE-01` (OPEN)
+- **Hard blockers:** [#442](ISSUE-0442.md) `P15-BASE-01` (OPEN), [#452](ISSUE-0452.md) `P14-GATE-01` (CLOSED)
 - **Soft dependencies:** none
 - **Can run in parallel with:** —
 - **Integration point:** —
 - **Downstream consumers (wait for this issue):** [#454](ISSUE-0454.md) `P15-DEPLOY-01`
-- **Readiness at generation:** NOT READY — 2 hard prerequisite(s) open: #442, #452.
+- **Readiness at generation:** NOT READY — 1 hard prerequisite(s) open: #442.
 - **Independence:** runs independently once the prerequisites above are accepted, using only their recorded contracts; it must not depend on unmerged work.
 
 ## L. Definition of Done

@@ -2,7 +2,7 @@
 issue: 450
 key: P15-SYSTEMS-01
 schema: 1
-generated: 2026-12-03
+generated: 2026-12-04
 -->
 # Issue #450 — P15-SYSTEMS-01: execution context
 
@@ -20,7 +20,7 @@ generated: 2026-12-03
 | Type | implementation |
 | Estimate | provisional (provisional until OQ-32) |
 | GitHub state at generation | OPEN |
-| Context document | schema 1 · generated 2026-12-03 (sections A–L) |
+| Context document | schema 1 · generated 2026-12-04 (sections A–L) |
 
 ## B. Purpose and expected outcome
 
@@ -70,7 +70,7 @@ Read [PROJECT_CONTEXT.md](../execution/PROJECT_CONTEXT.md) once per session for 
 
 ## E. Current technical state
 
-Snapshot at generation (2026-12-03); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
+Snapshot at generation (2026-12-04); **re-verify** with `git ls-files` and the prerequisite §M before relying on it.
 
 - **Repository:** existing top-level code/config directories: `game/`, `server/`, `content/`, `contracts/`, `tools/`, `.github/`
 - **Related tests:** none exist yet unless a prerequisite §M lists them.
@@ -119,6 +119,8 @@ Synchronised verbatim from the GitHub issue (the issue wins if they differ; `che
 | 1 | Every inventoried user-facing module has a reachable route, status and mapped implementation. The web client respects the existing eligibility and availability of each feature. | Document inspection by the reviewer | Link to the merged document section (path + heading) | The merged document contains exactly what the criterion states |
 | 2 | Keyboard/mouse, browser focus, readable canvas/DOM scaling, localization and settings parity are demonstrable. Gamepad and touch support have explicit dispositions against the existing product targets. | Reviewer verification | Evidence link in the issue (PR, run, document or comment) | The reviewer confirms the criterion holds exactly as worded |
 | 3 | Manual browsing does not depend on locally installed Godot, Java or a developer menu. Player affordances show where a feature requires online access versus being available offline. | Reviewer verification | Evidence link in the issue (PR, run, document or comment) | The reviewer confirms the criterion holds exactly as worded |
+| 4 | Track acceptance by feature group rather than route existence alone. Each group records the supported read, mutation or explicit read-only state, eligibility or permission rejection, empty/error presentation and online/offline behavior against the parity baseline. Include at least one real write outcome per applicable group. | Document inspection by the reviewer | Link to the merged document section (path + heading) | The merged document contains exactly what the criterion states |
+| 5 | Use BASE-01's shared transport, input and UI lifecycle conventions across feature groups. Record any difference from the Godot baseline with its reason and which downstream route or evidence it affects. | Linked artifact inspection | The linked artifact (diff, commit, output, report) referenced in the issue | The link exists and the artifact itself shows the claim |
 
 ## J. Test and validation strategy
 
