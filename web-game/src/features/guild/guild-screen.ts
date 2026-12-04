@@ -44,6 +44,7 @@ const screen: Screen = ({ root, signal, api, go, next, announce }) => {
     save,
     notice,
     retry,
+    h('button', { type: 'button', id: 'enter-sanctuary', click: () => go('sanctuary') }, t('web.online.enter')),
     h('button', { type: 'button', click: () => go('title') }, t('ui.common.back')),
     h(
       'button',

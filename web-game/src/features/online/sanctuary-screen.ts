@@ -1,0 +1,437 @@
+// The shared Sanctuary street and co-op (#449), ported from shared_sanctuary.gd and the co-op half of
+// ranked_combat.gd (_ready_coop, _start_cooperative, _resume_coop, _coop_command, _poll_coop). The service owns
+// presence, invitations, parties and the co-op run; this page shows its snapshots and sends one write at a time.
+// shortcut: the street is a plain plane with markers, not the sanctuary.tscn map art; the art pass replaces it.
+import { audio } from '../../render/audio';
+import { playExpedition, type ExpeditionPlay } from '../../play/expedition';
+import type { Reply } from '../../local/session';
+import type { Failure, Result } from '../../shared/api';
+import { h } from '../../shared/dom';
+import { display, t } from '../../shared/i18n';
+import { onAction } from '../../shared/input';
+import type { Screen } from '../../shared/screen';
+import { company, coop, street, type CoopRun, type Street } from './api';
+
+const TICK_MS = 200; // shared_sanctuary.gd TICK_SECONDS
+const POLL_MS = 600; // ranked_combat.gd _poll_coop
+const WALK = 76; // ExplorationRoom.WALK_SPEED, wire px/s (the service allows max_speed)
+const RUN = 123; // ExplorationRoom.RUN_SPEED
+const KEYS: Record<string, [number, number]> = {
+  ArrowLeft: [-1, 0],
+  KeyA: [-1, 0],
+  ArrowRight: [1, 0],
+  KeyD: [1, 0],
+  ArrowUp: [0, -1],
+  KeyW: [0, -1],
+  ArrowDown: [0, 1],
+  KeyS: [0, 1],
+};
+
+/** A co-op response as the expedition surface reads it. */
+export const coopReply = (run: CoopRun): Reply => ({
+  type: 'command_result',
+  revision: run.revision,
+  events: run.events,
+  view: run.view,
+});
+
+export const failureCode = (failure: Failure): string => (failure.kind === 'rejected' ? failure.code : failure.kind);
+
+const screen: Screen = async ({ root, signal, api, go, announce }) => {
+  if (!api.signedIn) {
+    go('sign-in', 'sanctuary');
+    return;
+  }
+  audio().place('sanctuary');
+  const notice = h('p', { id: 'notice', class: 'notice', role: 'status' }, t('ui.shared.solo'));
+  const canvas = h('canvas', { id: 'street', class: 'street', width: '384', height: '224', 'aria-hidden': 'true' });
+  const players = h('ul', { id: 'players', class: 'players', 'aria-label': t('ui.shared.players') });
+  const social = h('div', { id: 'social', class: 'social' });
+  const town = h('div', { class: 'town', id: 'town' }, canvas, h('aside', {}, players, social));
+  const turn = h('p', { id: 'coop-turn', class: 'coop-turn', role: 'status' });
+  const runBox = h('div', { id: 'coop-run' });
+  const back = h('button', { click: () => go('guild') }, t('ui.common.back'));
+  root.append(h('div', { class: 'online' }, h('h1', {}, t('ui.shared.tab')), notice, town, turn, runBox, back));
+  const say = (text: string) => {
+    notice.textContent = text;
+    announce(text);
+  };
+  const refused = (failure: Failure) =>
+    say(
+      failure.kind === 'update_required' ? t('ui.error.update_required') : t('ui.shared.refused', failureCode(failure)),
+    );
+  const name = (account: string, you: string) =>
+    account === you ? t('ui.shared.you') : t('ui.shared.player', account);
+
+  let snap: Street | null = null;
+  let pos = { x: 0, y: 0 };
+  let sent: { x: number; y: number } | null = null;
+  let seq = 0;
+  let inFlight = false;
+  let entering = true;
+  let shownSocial = '';
+  let playing = false;
+  let roster: string[] = [];
+  let routes: string[] = [];
+  let routing = false;
+  const chosen = new Set<string>();
+  const running = () => playing; // read after an await: another callback may have started the run
+  const peers = new Map<string, { x: number; y: number; seq: number }>();
+  const held = new Set<string>();
+
+  signal.addEventListener('abort', () => void street.leave(api), { once: true });
+  const keydown = (event: KeyboardEvent) => {
+    if (event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement) return;
+    if (event.code in KEYS || event.key === 'Shift') {
+      held.add(event.code in KEYS ? event.code : 'Shift');
+      if (event.code in KEYS) event.preventDefault();
+    }
+  };
+  const keyup = (event: KeyboardEvent) => held.delete(event.code in KEYS ? event.code : 'Shift');
+  addEventListener('keydown', keydown, { signal });
+  addEventListener('keyup', keyup, { signal });
+  addEventListener('blur', () => held.clear(), { signal });
+  onAction('ui_cancel', () => (playing ? undefined : go('guild')), signal);
+
+  /** Shows a street snapshot; null when the call failed (the failure is shown). */
+  function accept(result: Result<Street>): Street | null {
+    if (!result.ok) {
+      if (result.failure.kind === 'unauthorized') go('sign-in', 'sanctuary');
+      else if (result.failure.kind !== 'aborted') refused(result.failure);
+      return null;
+    }
+    present(result.value);
+    return result.value;
+  }
+
+  function present(view: Street): void {
+    snap = view;
+    for (const row of view.players) {
+      if (row.account === view.you) {
+        if (entering || sent === null) {
+          seq = row.seq;
+          sent = { x: row.x, y: row.y };
+          pos = { x: row.x, y: row.y };
+        }
+        continue;
+      }
+      const seen = peers.get(row.account);
+      // Ordered: never step a peer back to an older position.
+      if (!seen || row.seq >= seen.seq) peers.set(row.account, { x: row.x, y: row.y, seq: row.seq });
+    }
+    for (const account of [...peers.keys()])
+      if (!view.players.some((p) => p.account === account)) peers.delete(account);
+    const shown = JSON.stringify([view.players.map((p) => p.account), view.invitations, view.party, roster, routes]);
+    if (shown !== shownSocial) {
+      shownSocial = shown;
+      drawSocial(view);
+    }
+    document.body.dataset['account'] = view.you; // read by tools/e2e-online.mjs
+    document.body.dataset['party'] = view.party?.status ?? 'none';
+    if (!entering && !playing && view.party?.status === 'embarked') void resume();
+    // A party just formed: read the co-op routes once (the leader chooses one of them).
+    if (view.party?.status === 'forming' && routes.length === 0 && !routing) {
+      routing = true;
+      void resume().finally(() => (routing = false));
+    }
+  }
+
+  async function act(path: string, body?: unknown): Promise<void> {
+    const result = await street.act(api, path, body, signal);
+    if (signal.aborted) return;
+    if (!result.ok) refused(result.failure);
+    await refresh();
+  }
+
+  async function refresh(): Promise<void> {
+    const result = await street.get(api, signal);
+    if (!signal.aborted) accept(result);
+  }
+
+  function drawSocial(view: Street): void {
+    const you = view.you;
+    const party = view.party;
+    players.replaceChildren(
+      ...view.players.map((p) =>
+        h(
+          'li',
+          { 'data-account': p.account },
+          name(p.account, you),
+          p.account !== you && party === null
+            ? h(
+                'button',
+                { 'data-invite': p.account, click: () => void act('/sanctuary/invitations', { to: p.account }) },
+                t('ui.shared.invite'),
+              )
+            : '',
+        ),
+      ),
+    );
+    const rows: HTMLElement[] = [];
+    for (const invitation of view.invitations) {
+      const path = `/sanctuary/invitations/${invitation.id}/`;
+      rows.push(
+        invitation.to === you
+          ? h(
+              'p',
+              { 'data-invitation': invitation.id },
+              t('ui.shared.invited_by', name(invitation.from, you)),
+              h('button', { id: 'accept-invite', click: () => void act(`${path}accept`) }, t('ui.shared.accept')),
+              h('button', { click: () => void act(`${path}decline`) }, t('ui.shared.decline')),
+            )
+          : h(
+              'p',
+              { 'data-invitation': invitation.id },
+              t('ui.shared.waiting', name(invitation.to, you)),
+              h('button', { click: () => void act(`${path}cancel`) }, t('ui.shared.cancel')),
+            ),
+      );
+    }
+    if (party) {
+      rows.push(h('p', { id: 'party' }, t('ui.shared.party', party.members.map((m) => name(m, you)).join(', '))));
+      if (party.status === 'forming') rows.push(readyForm(party.id, party.leader === you));
+      rows.push(
+        h('button', { id: 'leave-party', click: () => void act('/parties/current/leave') }, t('ui.shared.leave_party')),
+      );
+    }
+    social.replaceChildren(...rows);
+  }
+
+  // _open_coop_roster and _ready_coop: two Wayfarers from the online company, then the leader embarks.
+  function readyForm(party: string, leader: boolean): HTMLElement {
+    // The choice lives outside the panel: a street snapshot may redraw it while the player is choosing.
+    const picks = roster.map((id) => {
+      const box = h('input', { type: 'checkbox', value: id, 'data-roster': id });
+      box.checked = chosen.has(id);
+      box.addEventListener('change', () => {
+        if (box.checked) chosen.add(id);
+        else chosen.delete(id);
+      });
+      return h('label', {}, box, ` ${display(id)}`);
+    });
+    const ready = h(
+      'button',
+      {
+        id: 'coop-ready',
+        click: () => {
+          if (chosen.size !== 2) say(t('ui.coop.two_members'));
+          else void markReady(party, [...chosen]);
+        },
+      },
+      t('ui.coop.choose'),
+    );
+    const route = h('select', { id: 'coop-route' }, ...routes.map((id) => h('option', { value: id }, display(id))));
+    const embark = h(
+      'button',
+      { id: 'coop-embark', click: () => void embarkTogether(party, route.value) },
+      t('ui.shared.embark_together'),
+    );
+    return h(
+      'fieldset',
+      { class: 'coop-ready' },
+      h('legend', {}, t('ui.coop.choose')),
+      ...picks,
+      ready,
+      ...(leader ? [route, embark] : []),
+    );
+  }
+
+  async function markReady(party: string, chosen: string[]): Promise<void> {
+    const result = await coop.ready(api, party, chosen, signal);
+    if (signal.aborted) return;
+    if (!result.ok) refused(result.failure);
+    else say(t('ui.coop.ready'));
+    document.body.dataset['coopReady'] =
+      result.ok && result.value.status === 'forming' ? String(result.value.ready_accounts.length) : '';
+  }
+
+  async function embarkTogether(party: string, scenario: string): Promise<void> {
+    const result = await coop.embark(api, party, scenario, signal);
+    if (signal.aborted) return;
+    if (result.ok) playCoop(result.value);
+    else if (result.failure.kind === 'unknown_outcome')
+      await resume(); // the embark may have applied: read, never resend
+    else refused(result.failure);
+  }
+
+  // _resume_coop: an embarked party (or a reload during a run) continues the run the service holds.
+  async function resume(): Promise<void> {
+    if (playing) return;
+    const current = await coop.current(api, signal);
+    if (signal.aborted || running()) return;
+    if (current.ok && current.value.status === 'expedition') playCoop(current.value);
+    else if (current.ok && current.value.status === 'forming') {
+      routes = [...current.value.routes];
+      if (snap) present(snap);
+    }
+  }
+
+  function playCoop(first: CoopRun): void {
+    playing = true;
+    town.hidden = true;
+    say(t('ui.shared.party_embarked'));
+    let at = first;
+    const leave = new AbortController();
+    signal.addEventListener('abort', () => leave.abort(), { once: true });
+    const host = {
+      body: runBox,
+      signal: leave.signal,
+      say,
+      async send(command: Record<string, unknown>): Promise<Reply> {
+        const result = await coop.send(api, at, command, leave.signal);
+        if (result.ok) {
+          at = result.value;
+          return coopReply(at);
+        }
+        // A lost reply or a stale window: read the run, never resend. A newer revision means the command (or the
+        // partner's) applied; it is shown as the answer. Otherwise the refusal is shown over the fresh view.
+        const fresh = await coop.view(api, at.expedition_id, leave.signal);
+        if (fresh.ok && fresh.value.revision > at.revision) {
+          at = fresh.value;
+          return coopReply(at);
+        }
+        if (fresh.ok) at = fresh.value;
+        return { type: 'error', code: failureCode(result.failure) };
+      },
+      done() {
+        leave.abort();
+        playing = false;
+        runBox.replaceChildren();
+        turn.textContent = '';
+        town.hidden = false;
+        entering = true;
+        sent = null;
+        audio().place('sanctuary');
+        // shared_sanctuary.gd open(): back from a party run, the party is left.
+        void street.enter(api, signal).then(async (r) => {
+          if (accept(r)?.party?.status === 'embarked') await act('/parties/current/leave');
+          entering = false;
+        });
+      },
+    };
+    const play: ExpeditionPlay = playExpedition(host, coopReply(first), true);
+    const showTurn = () => {
+      if (at.decision_id === undefined) {
+        turn.textContent = '';
+        delete turn.dataset['owner'];
+        return;
+      }
+      const mine = at.turn_owner === at.account;
+      turn.dataset['owner'] = mine ? 'you' : 'peer';
+      turn.textContent = t(
+        'ui.coop.timer',
+        t(mine ? 'ui.coop.your_turn' : 'ui.coop.peer_turn'),
+        Math.ceil((at.remaining_ms ?? 0) / 1000),
+      );
+    };
+    showTurn();
+    const poll = async () => {
+      const result = await coop.view(api, at.expedition_id, leave.signal);
+      if (leave.signal.aborted) return;
+      if (result.ok && result.value.revision >= at.revision) {
+        at = result.value;
+        play.offer(coopReply(at));
+      }
+      showTurn();
+      setTimeout(() => void poll(), POLL_MS);
+    };
+    setTimeout(() => void poll(), POLL_MS);
+  }
+
+  // The street: walk locally, send the position every tick, reconcile with the accepted one (_sync).
+  async function sync(): Promise<void> {
+    if (inFlight || playing || signal.aborted || !sent) return;
+    inFlight = true;
+    const at = { x: Math.round(pos.x), y: Math.round(pos.y) };
+    const moved = at.x !== sent.x || at.y !== sent.y;
+    let result: Result<Street>;
+    if (moved) {
+      seq++;
+      result = await street.move(api, seq, at.x, at.y, signal);
+      if (!result.ok && result.failure.kind === 'rejected' && result.failure.code === 'not_in_sanctuary')
+        result = await street.get(api, signal);
+    } else result = await street.get(api, signal);
+    const view = accept(result); // an aborted call comes back as a failure
+    if (view) {
+      const own = view.players.find((p) => p.account === view.you);
+      if (!own) {
+        entering = true;
+        accept(await street.enter(api, signal));
+        entering = false;
+      } else if (moved && own.seq === seq) {
+        sent = { x: own.x, y: own.y };
+        // Reconcile only the part the service refused; walking went on while the move was in flight.
+        pos = { x: pos.x + (own.x - at.x), y: pos.y + (own.y - at.y) };
+      }
+    }
+    inFlight = false;
+  }
+
+  const context = canvas.getContext('2d');
+  let last = performance.now();
+  const frame = (now: number) => {
+    if (signal.aborted) return;
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    if (snap && !playing) {
+      let [dx, dy] = [0, 0];
+      for (const code of held) {
+        const d = KEYS[code];
+        if (d) [dx, dy] = [dx + d[0], dy + d[1]];
+      }
+      const length = Math.hypot(dx, dy);
+      if (length > 0) {
+        const speed = (held.has('Shift') ? RUN : WALK) * dt;
+        pos = {
+          x: Math.min(snap.area.width, Math.max(0, pos.x + (dx / length) * speed)),
+          y: Math.min(snap.area.height, Math.max(0, pos.y + (dy / length) * speed)),
+        };
+      }
+      canvas.dataset['x'] = String(Math.round(pos.x));
+      canvas.dataset['y'] = String(Math.round(pos.y));
+      draw();
+    }
+    requestAnimationFrame(frame);
+  };
+
+  function draw(): void {
+    if (!context || !snap) return;
+    context.fillStyle = '#2b2620';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.strokeStyle = '#3b342b';
+    for (let x = 0; x <= canvas.width; x += 32) context.strokeRect(x, 0, 32, canvas.height);
+    context.font = '8px sans-serif';
+    context.textAlign = 'center';
+    const marker = (x: number, y: number, colour: string, label: string) => {
+      context.fillStyle = colour;
+      context.beginPath();
+      context.arc(x, y, 5, 0, Math.PI * 2);
+      context.fill();
+      context.fillStyle = '#e8dcc0';
+      context.fillText(label, x, y - 8);
+    };
+    for (const [account, p] of peers) marker(p.x, p.y, '#8fa3a8', name(account, snap.you));
+    marker(pos.x, pos.y, '#d2a04a', t('ui.shared.you'));
+  }
+
+  const entry = await street.enter(api, signal);
+  const first = signal.aborted ? null : accept(entry);
+  if (!first) return;
+  const [hub, current] = await Promise.all([company(api, signal), coop.current(api, signal)]);
+  if (signal.aborted) return;
+  if (hub.ok) {
+    const list = Array.isArray(hub.value['roster']) ? (hub.value['roster'] as { id: string; status: string }[]) : [];
+    roster = list.filter((m) => m.status === 'ready').map((m) => m.id);
+  }
+  if (current.ok && current.value.status === 'forming') routes = [...current.value.routes];
+  entering = false;
+  if (current.ok && current.value.status === 'expedition') playCoop(current.value);
+  // shared_sanctuary.gd open(): an embarked party seen on entry is the one coming back, so it is left.
+  else if (first.party?.status === 'embarked') await act('/parties/current/leave');
+  else present(first);
+  const ticker = setInterval(() => void sync(), TICK_MS);
+  signal.addEventListener('abort', () => clearInterval(ticker), { once: true });
+  requestAnimationFrame(frame);
+};
+
+export default screen;

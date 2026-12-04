@@ -61,5 +61,6 @@
   "web.campaign.hint_passage": "Check the passage at the end of the corridor (E)",
   "web.campaign.locked": "The way is closed. Do the marked step first.",
   "web.campaign.contract": "Contract: %s",
-  "web.campaign.embark": "Embark"
+  "web.campaign.embark": "Embark",
+  "web.online.enter": "Enter the Sanctuary"
 }

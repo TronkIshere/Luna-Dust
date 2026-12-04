@@ -108,8 +108,16 @@ export interface ExpeditionHost {
   done(): void;
 }
 
+export interface ExpeditionPlay {
+  /**
+   * A reply fetched outside this page's own commands (a co-op partner's decision, a timeout): it is shown when it is
+   * newer than the one on screen and nothing is being sent or presented; otherwise the next poll offers it again.
+   */
+  offer(reply: Reply): void;
+}
+
 /** Shows `reply` (a run in progress or just ended), then lets the player act until the run ends. */
-export function playExpedition(host: ExpeditionHost, first: Reply, animate: boolean): void {
+export function playExpedition(host: ExpeditionHost, first: Reply, animate: boolean): ExpeditionPlay {
   const timeline = new Timeline();
   const log = h('ol', { id: 'journal', class: 'journal', 'aria-label': t('ui.combat.journal') });
   const stage = h('div', { class: 'scene' });
@@ -675,6 +683,13 @@ export function playExpedition(host: ExpeditionHost, first: Reply, animate: bool
 
   // Last, after every binding above exists.
   void present(first, animate);
+  return {
+    offer(reply) {
+      if (busy || timeline.playing || host.signal.aborted) return;
+      if ((reply.revision ?? -1) <= (current.revision ?? -1)) return;
+      void present(reply, true);
+    },
+  };
 }
 
 function hpText(hp: number, max: number): string {
