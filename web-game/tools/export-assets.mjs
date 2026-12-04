@@ -248,6 +248,36 @@ export function exportAssets({
       };
     }
   }
+  // Audio (#445): the files AudioMix plays, copied as they are under generated/audio/ and listed by their Godot path.
+  // Music and ambience stream from the network; sw.js and offline.json leave this folder out.
+  // shortcut: WAV and FLAC are shipped untranscoded (no encoder in the toolchain); transcode to Opus when the build
+  // gets one, which cuts the largest beds (10–12 MB) to about a tenth.
+  if (spec.audio) {
+    const { source, files = [], skillsFrom } = spec.audio;
+    const dir = sourcePath(gameDir, source);
+    const listed = [...files];
+    // AudioMix._skill_files: each skill's cue, by skill id.
+    manifest.audioSkills = {};
+    if (skillsFrom) {
+      const qa = JSON.parse(readFileSync(join(dir, skillsFrom), 'utf8'));
+      for (const { path, subject } of qa.assets ?? [])
+        if (typeof path === 'string' && path.startsWith('skills/') && typeof subject === 'string') {
+          listed.push(path);
+          manifest.audioSkills[subject] = path;
+        }
+    }
+    mkdirSync(join(out, 'audio'), { recursive: true });
+    manifest.audio = {};
+    for (const path of [...new Set(listed)].sort()) {
+      const file = join(dir, path);
+      if (!existsSync(file)) fail(`${source}/${path}`, 'audio file not found');
+      const bytes = readFileSync(file);
+      const dot = path.lastIndexOf('.');
+      const url = `audio/${path.slice(0, dot).replaceAll('/', '.')}.${hashed(bytes)}${path.slice(dot)}`;
+      writeFileSync(join(out, url), bytes);
+      manifest.audio[path] = `generated/${url}`;
+    }
+  }
   // X-Content-Packs, built the same way as RemoteSession.installed_pack_header from the pack manifests.
   manifest.packs = [
     'content/manifest.json',

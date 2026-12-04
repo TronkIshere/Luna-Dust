@@ -8,6 +8,7 @@ import { getSetting } from '../shared/settings';
 import type { Reply } from '../local/session';
 import { eventText, intentText, resultLines, statusName, stressTier, tierName } from './cues';
 import type { Intent, Settlement } from './cues';
+import { audio } from '../render/audio';
 import { mountArena, type Arena, type BattleView } from '../render/battle';
 import { Timeline } from './timeline';
 import type { WireEvent } from './timeline';
@@ -158,6 +159,7 @@ export function playExpedition(host: ExpeditionHost, first: Reply, animate: bool
         record(event);
         live(event);
         arena?.play(event, fast);
+        audio().event(event);
       };
       await timeline.play(events, show, {
         fast,
@@ -193,6 +195,10 @@ export function playExpedition(host: ExpeditionHost, first: Reply, animate: bool
     pending = null;
     panel.dataset['revision'] = String(reply.revision ?? '');
     stageFor(typeof view['ending'] !== 'string' && view['type'] === 'combat' ? (view as unknown as BattleView) : null);
+    // audio_mix.gd: the beds follow the view (ranked_combat.gd calls result, combat or observe_exploration).
+    if (typeof view['ending'] === 'string') audio().result(view);
+    else if (view['type'] === 'combat') audio().combat(view);
+    else audio().exploration(view);
     if (typeof view['ending'] === 'string') drawResult(view);
     else if (view['type'] === 'combat') drawCombat(view as unknown as CombatView);
     else drawExploration(view);

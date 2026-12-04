@@ -27,6 +27,10 @@ export type Asset =
 export interface Manifest {
   readonly packs: string;
   readonly assets: Readonly<Record<string, Asset>>;
+  /** Godot audio path (under assets/audio/canto1) to its URL. */
+  readonly audio?: Readonly<Record<string, string>>;
+  /** Skill id to the audio path of its cue (remaining-sfx-qa.json). */
+  readonly audioSkills?: Readonly<Record<string, string>>;
 }
 
 export async function loadManifest(signal?: AbortSignal): Promise<Manifest> {

@@ -37,6 +37,8 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== 'GET' || url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/') || url.pathname === '/version.json' || url.pathname === '/sw.js') return;
+  // Audio streams with range requests straight from the network; it is never pinned (vite.config.ts).
+  if (url.pathname.startsWith('/generated/audio/')) return;
   event.respondWith(
     (async () => {
       const cache = await caches.open(CACHE);

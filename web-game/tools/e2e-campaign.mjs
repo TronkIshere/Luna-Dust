@@ -64,7 +64,8 @@ const assert = (condition, message) => {
   if (!condition) throw new Error(message);
 };
 
-const browser = await chromium.launch({ executablePath: CHROME });
+// Audio plays without a gesture here so the beds can be checked; players need a first key or click.
+const browser = await chromium.launch({ executablePath: CHROME, args: ['--autoplay-policy=no-user-gesture-required'] });
 const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
 const page = await context.newPage();
 page.on('pageerror', (e) => console.log('  [page error]', e.message));
@@ -73,6 +74,13 @@ mkdirSync(OUT, { recursive: true });
 const frames = () =>
   page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
 const shot = async (name) => (await frames(), page.screenshot({ path: join(OUT, `campaign-${name}.png`) }));
+// audio_mix.gd beds as the page reports them (<html data-audio-music>), and the audio files fetched.
+const music = {};
+const audioFetched = new Map();
+page.on('response', (r) => {
+  if (r.url().includes('/generated/audio/')) audioFetched.set(new URL(r.url()).pathname, r.status());
+});
+const bed = () => page.evaluate(() => document.documentElement.dataset.audioMusic ?? '');
 const hook = async (fn, ...args) => {
   await page.waitForFunction(() => window.lunaCampaign !== undefined, null, { timeout: 30000 });
   return page.evaluate(([f, a]) => window.lunaCampaign[f](...a), [fn, args]);
@@ -94,7 +102,10 @@ async function afterStory(capture) {
     const open = await page.$('#story:not([hidden])');
     if (!open) return;
     const line = await page.$eval('#story', (e) => e.dataset.line);
-    if (capture && line === capture.line) await shot(capture.name);
+    if (capture && line === capture.line) {
+      await shot(capture.name);
+      music.ending = await bed();
+    }
     const choice = await page.$('#story-choices button');
     if (choice) await choice.click();
     else await page.click('#story-next');
@@ -190,6 +201,7 @@ async function contract(trace, index) {
       await page.waitForTimeout(400); // the stage's art loads at the start of a fight
       await page.$eval('#run', (e) => e.scrollIntoView());
       await shot(`${trace.commands[0].scenario_id.replace('canto1:', '')}-combat`);
+      music[trace.commands[0].scenario_id] = await bed();
     }
     if (i % 5 === 4) await collect();
   }
@@ -219,10 +231,21 @@ try {
   const started = Date.now();
   await page.goto(`${ORIGIN}/?seed=11&layout=4&test=1`);
   await page.waitForFunction(() => document.body.dataset.route === 'title');
+  music.title = await page
+    .waitForFunction(() => document.documentElement.dataset.audioMusic, null, { timeout: 15000 })
+    .then((v) => v.jsonValue());
+  // loading_screen.gd: the loading screen covers the story while the game, content and map load.
+  await page.evaluate(() => {
+    new MutationObserver(() => {
+      const screen = document.querySelector('#loading');
+      if (screen) window.lunaLoading = { tip: screen.querySelector('.tip')?.textContent ?? '' };
+    }).observe(document.body, { childList: true, subtree: true });
+  });
   await page.getByRole('button', { name: 'New Game' }).click();
   await page.waitForSelector('.campaign canvas', { timeout: 30000 });
   await afterStory();
   await shot('z0-wake');
+  music.z0 = await bed();
   await interact('sword');
   await interact('puddle');
   await enter('sea_edge');
@@ -260,6 +283,7 @@ try {
       await page.waitForSelector('.campaign canvas', { timeout: 30000 });
       await afterStory();
       await shot('z5-hearth-lit');
+      music.z5 = await bed();
     }
   }
   const prologue = await hook('played');
@@ -280,6 +304,23 @@ try {
   for (const [index, trace] of traces.entries()) report.contracts.push(await contract(trace, index));
   report.story = await hook('played');
   report.ending_dialogues = report.story.filter((p) => /dlg_(ending|epilogue|hook)$/.test(p));
+  report.loading = await page.evaluate(() => window.lunaLoading ?? null);
+  report.audio = {
+    music,
+    cues_played: Number(await page.evaluate(() => document.documentElement.dataset.audioCues ?? 0)),
+    files_fetched: audioFetched.size,
+    failed_fetches: [...audioFetched].filter(([, status]) => status >= 400).map(([path]) => path),
+  };
+  const expectedMusic = {
+    title: 'library/m01-title.mp3',
+    z0: 'library/m02-whispers-in-the-fog.ogg',
+    z5: 'library/m04-guild-hall.wav',
+    'canto1:tidewarden': 'library/m11-tidewarden.ogg',
+    ending: 'library/m19-niche.mp3',
+  };
+  report.audio.music_wrong = Object.entries(expectedMusic)
+    .filter(([key, file]) => music[key] !== file)
+    .map(([key, file]) => `${key}: ${music[key]} (expected ${file})`);
   const failures = [
     ...report.contracts.filter((c) => c.ending !== 'full_extraction').map((c) => `${c.contract} ended ${c.ending}`),
     ...report.contracts.filter((c) => !c.events_match_baseline).map((c) => `${c.contract} events differ`),
@@ -288,6 +329,10 @@ try {
       .map((c) => `${c.contract}: the battle stage played no clip`),
     ...(report.contracts.at(-1)?.contract_index === 5 ? [] : ['the contract count did not reach 5']),
     ...(report.ending_dialogues.length === 3 ? [] : ['the Tidewarden aftermath did not play']),
+    ...report.audio.music_wrong,
+    ...(report.loading?.tip ? [] : ['the loading screen did not show']),
+    ...(report.audio.cues_played > 0 && report.audio.files_fetched > 0 ? [] : ['no audio cue was played']),
+    ...report.audio.failed_fetches.map((path) => `audio fetch failed: ${path}`),
   ];
   report.failures = failures;
   pass = failures.length === 0;

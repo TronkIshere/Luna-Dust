@@ -25,6 +25,8 @@ const versionFile: Plugin = {
     const files = walk(dist)
       .map((path) => relative(dist, path).split(sep).join('/'))
       .filter((path) => !NEVER_PINNED.has(path) && !path.startsWith('.vite/') && !path.endsWith('.map'))
+      // Audio streams from the network (96 MB, #445): pinning it would download all of it on the first visit.
+      .filter((path) => !path.startsWith('generated/audio/'))
       .map((path) => (path === 'index.html' ? '/' : `/${path}`))
       .sort();
     writeFileSync(resolve(dist, 'offline.json'), JSON.stringify({ build, files }) + '\n');
