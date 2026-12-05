@@ -14,6 +14,7 @@ const ROUTES: Record<RouteName, () => Promise<{ default: Screen }>> = {
   local: () => import('../features/local/local-screen'),
   campaign: () => import('../features/local/campaign-screen'),
   sanctuary: () => import('../features/online/sanctuary-screen'),
+  credits: () => import('../features/title/credits-screen'),
 };
 
 export function createRouter(root: HTMLElement, api: ApiClient, announce: (text: string) => void) {

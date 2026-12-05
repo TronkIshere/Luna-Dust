@@ -4,6 +4,7 @@ import { ApiClient } from '../shared/api';
 import { h } from '../shared/dom';
 import { t, useLocale } from '../shared/i18n';
 import { getSetting } from '../shared/settings';
+import { applyPageSettings } from '../shared/settings-panel';
 import { newBuildLive } from '../shared/update';
 import { createRouter } from './router';
 
@@ -36,8 +37,9 @@ async function reloadToNewBuild(): Promise<void> {
 }
 
 async function boot(): Promise<void> {
-  document.documentElement.dataset['textSize'] = getSetting('text_size');
+  applyPageSettings();
   await useLocale(getSetting('language'));
+  document.body.append(h('p', { class: 'layout-notice', role: 'note' }, t('web.layout_unsupported')));
   const manifest = (await (await fetch('/generated/manifest.json')).json()) as { packs?: unknown };
   const api = new ApiClient({
     ...(typeof manifest.packs === 'string' ? { packs: manifest.packs } : {}),

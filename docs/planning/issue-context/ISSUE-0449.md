@@ -151,12 +151,12 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** IN PROGRESS
+- **Status:** DONE
 - **Started:** 2026-12-05
 - **Branch:** feature/449-p15-online-01 (merged #494); feature/449-p15-online-02 (merged #495); feature/449-p15-online-03 (services)
-- **PR:** #494, #495 (merged); third PR: trade, recovery, bounties, co-op assistance (this branch)
-- **Last verified commit:** 0fefe43d
-- **Merged commit:** 5372ec85 (#494), 0fefe43d (#495)
+- **PR:** #494, #495, #496 (all merged)
+- **Last verified commit:** dc315715
+- **Merged commit:** 5372ec85 (#494), 0fefe43d (#495), dc315715 (#496)
 - **Work completed:** PR 1: route `sanctuary` (src/features/online/sanctuary-screen.ts, api.ts) ports shared_sanctuary.gd (enter/leave, walking with 200 ms seq moves and reconciliation, presence, invitations, party) and the co-op half of ranked_combat.gd (roster choice from the online company, ready, leader embark, co-op run through playExpedition with explore/decide routing, 600 ms polling, turn timer, resume on entry). `ExpeditionPlay.offer` shows a polled newer revision. A lost co-op reply is never resent: the run is re-read. PR 2: three e2e-online scenarios (co-op fight with rejoin mid-fight and a server timeout; two tabs of one account sending at once; a lost reply after Java committed). CONVENTIONS §5 'Online state: lost replies, concurrent commands and resync' documents the rules (AC4/AC5). A resync offered by polling clears the pack slot selection too. PR 3: src/features/online/services.ts ports sanctuary_trade.gd (invite/browse, accept, own-offer form, save, both confirm one revision, receipt, stale re-read), sanctuary_recovery.gd (contracts, start, map walk, claim, window clock, expired) and sanctuary_bounties.gd (area join/leave with two Wayfarers, claim, hunt turns, poll); the co-op run gains assistance request/withdraw/agree and the extraction warning confirmation; the guild hall button opens the guild profile.
 - **Files changed:** PR 1: web-game/src/features/online/{api,api.test,sanctuary-screen}.ts, src/play/expedition.ts (offer), src/app/router.ts, src/shared/screen.ts, src/features/guild/guild-screen.ts, src/shared/strings/web.{en,vi}.json, src/app/styles.css, tools/e2e-online.mjs, package.json; evidence p15-online/. PR 2: web-game/tools/e2e-online.mjs, CONVENTIONS.md §5, src/play/expedition.ts; evidence p15-online/ (README, e2e-online.json). PR 3: src/features/online/{services,api,sanctuary-screen}.ts, src/app/styles.css, tools/e2e-online.mjs; evidence p15-online/ (README parity table, e2e-online.json).
 - **Tests run and results:** PR 1: e2e-online PASS (two Chrome contexts: presence, invite/accept, ready, embark, rejoin after reload with identical room/revision/commands, retreat on both with 2 commands and 2 keys, party cleared); unit 42 tests; e2e all PASS; e2e-play seed-11 and ossuary-station PASS; e2e-local PASS; PR 2: e2e-online 4/4 PASS (coop-rejoin-retreat, coop-fight-rejoin-timeout: rejoin same revision and actions with 0 commands, timeout 8→9 with 0 commands, 26 decisions 26 keys; two-tabs-one-account: 2 sends, revision +1, tabs agree; coop-lost-reply: 2 POSTs same key and bytes, revision +1), unit 42, e2e-play seed-11 and hidden-tab PASS; PR 3: e2e-online 5/5 PASS (new trade-stale-rejoin-abandon: rejoin same revision, stale confirm refused and re-read, committed once, abandonment invalidated presence_lost, recovery empty, hunt area toggled), e2e all PASS, unit 42
@@ -166,7 +166,7 @@ Synchronised from the GitHub issue:
 - **Blockers:** none (#442 and #445 closed)
 - **Decisions made during execution:** The street polls at the Godot tick (200 ms) with one request in flight; the co-op run polls at 600 ms as _poll_coop does. Recovery and bounty contract states are evidenced by the existing Java service tests rather than a browser run that must wipe a party or abandon a partner.
 - **Downstream implications:** —
-- **Next exact action:** Merge PR 3, set DONE and close #449; then #450 SYSTEMS
+- **Next exact action:** none: closed
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0442.md, ISSUE-0445.md; the documents in §C
 
 ### Upstream change notices
@@ -180,3 +180,4 @@ Synchronised from the GitHub issue:
 | 2026-12-05 | PR 1: street, party and co-op run; two-client e2e PASS |
 | 2026-12-05 | PR 2: co-op fights, two tabs, lost reply, AC4 document |
 | 2026-12-05 | PR 3: trade, recovery, bounties, co-op assistance; e2e-online 5/5 |
+| 2026-12-05 | PR 3 merged (dc315715); DONE, issue closed |

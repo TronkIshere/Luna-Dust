@@ -3,6 +3,7 @@
 import { showLoading } from '../../render/loading';
 import { audio } from '../../render/audio';
 import { h } from '../../shared/dom';
+import { onboardingPanel, shouldOnboard } from '../../shared/onboarding';
 import { t } from '../../shared/i18n';
 import type { Screen } from '../../shared/screen';
 import { importSave, LocalGame, saveFileName } from '../../local/session';
@@ -279,7 +280,12 @@ const screen: Screen = async ({ root, signal, go, announce }) => {
         start,
       ),
     );
-    start.focus();
+    // ranked_combat.gd: onboarding opens over a Sanctuary with no settled expedition yet.
+    if (settled === 0 && shouldOnboard()) {
+      const tour = onboardingPanel(() => start.focus());
+      body.prepend(tour);
+      tour.querySelector<HTMLElement>('#onboarding-next')?.focus();
+    } else start.focus();
   }
 
   /** The run in progress or just ended (#445). `animate` is false for a resumed run: its events were shown before. */

@@ -19,6 +19,7 @@ const screen: Screen = async ({ root, signal, go }) => {
     h('button', { click: choose('campaign') }, t('ui.title.new_game')),
     h('button', { click: choose('guild') }, t('ui.title.online')),
     h('button', { click: choose('settings') }, t('ui.title.settings')),
+    h('button', { click: choose('credits') }, t('ui.title.credits')),
   );
   root.append(stage, menu);
   menu.querySelector<HTMLButtonElement>('button:not([disabled])')?.focus();

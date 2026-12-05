@@ -8,7 +8,7 @@ import type { Reply } from '../../local/session';
 import type { Failure, Result } from '../../shared/api';
 import { h } from '../../shared/dom';
 import { display, t } from '../../shared/i18n';
-import { onAction } from '../../shared/input';
+import { claimWalking, matches, onAction, pressed } from '../../shared/input';
 import type { Screen } from '../../shared/screen';
 import { assistance, company, coop, street, type CoopRun, type Street } from './api';
 import { bountiesPanel, recoveryPanel, tradePanel, type Panel } from './services';
@@ -17,16 +17,6 @@ const TICK_MS = 200; // shared_sanctuary.gd TICK_SECONDS
 const POLL_MS = 600; // ranked_combat.gd _poll_coop
 const WALK = 76; // ExplorationRoom.WALK_SPEED, wire px/s (the service allows max_speed)
 const RUN = 123; // ExplorationRoom.RUN_SPEED
-const KEYS: Record<string, [number, number]> = {
-  ArrowLeft: [-1, 0],
-  KeyA: [-1, 0],
-  ArrowRight: [1, 0],
-  KeyD: [1, 0],
-  ArrowUp: [0, -1],
-  KeyW: [0, -1],
-  ArrowDown: [0, 1],
-  KeyS: [0, 1],
-};
 
 /** A co-op response as the expedition surface reads it. */
 export const coopReply = (run: CoopRun): Reply => ({
@@ -80,7 +70,6 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
   const chosen = new Set<string>();
   const running = () => playing; // read after an await: another callback may have started the run
   const peers = new Map<string, { x: number; y: number; seq: number }>();
-  const held = new Set<string>();
   let service: Panel | null = null;
   const openService = (make: (closed: () => void) => Panel) => {
     service?.close();
@@ -115,17 +104,17 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
   );
 
   signal.addEventListener('abort', () => void street.leave(api), { once: true });
-  const keydown = (event: KeyboardEvent) => {
-    if (event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement) return;
-    if (event.code in KEYS || event.key === 'Shift') {
-      held.add(event.code in KEYS ? event.code : 'Shift');
-      if (event.code in KEYS) event.preventDefault();
-    }
-  };
-  const keyup = (event: KeyboardEvent) => held.delete(event.code in KEYS ? event.code : 'Shift');
-  addEventListener('keydown', keydown, { signal });
-  addEventListener('keyup', keyup, { signal });
-  addEventListener('blur', () => held.clear(), { signal });
+  claimWalking(signal);
+  // Walking keys move the avatar, not the page (arrows would scroll it).
+  addEventListener(
+    'keydown',
+    (event) => {
+      const walk = (['walk_up', 'walk_down', 'walk_left', 'walk_right'] as const).some((x) => matches(x, event));
+      if (walk && !playing && !(event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement))
+        event.preventDefault();
+    },
+    { signal },
+  );
   onAction('ui_cancel', () => (playing ? undefined : go('guild')), signal);
 
   /** Shows a street snapshot; null when the call failed (the failure is shown). */
@@ -475,14 +464,14 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     if (snap && !playing && !service) {
-      let [dx, dy] = [0, 0];
-      for (const code of held) {
-        const d = KEYS[code];
-        if (d) [dx, dy] = [dx + d[0], dy + d[1]];
-      }
+      // The bound walk actions (Settings > Controls); focus in a form field is not walking.
+      const typing =
+        document.activeElement instanceof HTMLInputElement || document.activeElement instanceof HTMLSelectElement;
+      const dx = typing ? 0 : (pressed('walk_right') ? 1 : 0) - (pressed('walk_left') ? 1 : 0);
+      const dy = typing ? 0 : (pressed('walk_down') ? 1 : 0) - (pressed('walk_up') ? 1 : 0);
       const length = Math.hypot(dx, dy);
       if (length > 0) {
-        const speed = (held.has('Shift') ? RUN : WALK) * dt;
+        const speed = (pressed('walk_run') ? RUN : WALK) * dt;
         pos = {
           x: Math.min(snap.area.width, Math.max(0, pos.x + (dx / length) * speed)),
           y: Math.min(snap.area.height, Math.max(0, pos.y + (dy / length) * speed)),
