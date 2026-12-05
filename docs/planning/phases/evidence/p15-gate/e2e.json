@@ -1,0 +1,92 @@
+{
+ "date": "2026-12-05T05:52:34.512Z",
+ "chrome": "158.0.8127.88",
+ "api": "http://127.0.0.1:18095",
+ "scenarios": {
+  "startup": {
+   "pass": true,
+   "menu_usable_ms": 853,
+   "bytes_before_menu": 17350398,
+   "backdrop_loaded_ms": 772,
+   "bytes_with_backdrop": 26944086,
+   "requests": 193
+  },
+  "sign-in": {
+   "pass": true,
+   "wrong_password": "Email or password is incorrect.",
+   "account_a": "created",
+   "state": "unnamed"
+  },
+  "lost-response": {
+   "pass": true,
+   "attempts": [
+    {
+     "key": "369bdd34-da59-4d73-8abf-cf6600910cd7",
+     "body": "eb3ffd102c46",
+     "status": 200,
+     "dropped": true
+    },
+    {
+     "key": "369bdd34-da59-4d73-8abf-cf6600910cd7",
+     "body": "eb3ffd102c46",
+     "status": 200,
+     "dropped": false
+    }
+   ],
+   "state": "Ash Wardens BFEC|royal"
+  },
+  "expired-token": {
+   "pass": true,
+   "expired_replies": [
+    "GET /sanctuary/guild",
+    "GET /auth/me"
+   ],
+   "refreshes": 1,
+   "retried": [
+    "GET /sanctuary/guild",
+    "GET /auth/me"
+   ]
+  },
+  "unknown-outcome": {
+   "pass": true,
+   "attempts": 4,
+   "notice": "The server did not confirm. Checking the saved state…",
+   "reread_status": 200,
+   "state": "Lantern Keepers BFEC|church"
+  },
+  "account-switch": {
+   "pass": true,
+   "delayed_read_delivered_after_ms": 2506,
+   "state_after": "Ash Wardens BFEC|royal"
+  },
+  "lifecycle": {
+   "pass": true,
+   "escape_navigations": 1,
+   "after_late_reply": "title"
+  },
+  "invalid-response": {
+   "pass": true,
+   "notice": "The server sent an unexpected reply.",
+   "after_retry": "Ash Wardens BFEC|royal"
+  },
+  "server-unavailable": {
+   "pass": true,
+   "attempts": 4,
+   "notice": "Guild naming is unavailable. Try again.",
+   "after_retry": "Ash Wardens BFEC|royal"
+  },
+  "update-required": {
+   "pass": true,
+   "banner_on_426": "A new version of the game is available. This game version is out of date. Update to continue.Reload",
+   "banner_on_new_build": "A new version of the game is available. This game version is out of date. Update to continue.Reload"
+  },
+  "locale": {
+   "pass": true,
+   "lang": "vi",
+   "online_button": "Trực tuyến (Thánh Địa)"
+  }
+ },
+ "packs_header": [
+  "core=1,canto1=1"
+ ]
+}

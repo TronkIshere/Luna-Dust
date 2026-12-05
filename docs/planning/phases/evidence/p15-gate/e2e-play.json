@@ -1,0 +1,461 @@
+{
+ "seed-11": {
+  "pass": true,
+  "seed": 11,
+  "commands": 39,
+  "events": 157,
+  "revision": 39,
+  "ending": "full_extraction",
+  "fixture_state_hash": "7aa7c100eb45da02ccdc53e5939ddbacbf731274aea8fee6fa2d826e29d0665d",
+  "settlement": {
+   "gold_awarded": 116,
+   "dust_awarded": 0,
+   "deaths": 0,
+   "burns": 0,
+   "survivors": [
+    "knight_1",
+    "rogue_2",
+    "barber_surgeon_3",
+    "dustreader_4"
+   ],
+   "returned_pack": [
+    "ration",
+    "ration",
+    "ration",
+    "bandage",
+    "bandage",
+    "bandage",
+    "bandage",
+    "lantern_oil",
+    "lantern_oil",
+    "lantern_oil",
+    "lantern_oil",
+    "watch_relic",
+    "watch_relic"
+   ]
+  },
+  "sanctuary_after": {
+   "dust": 0,
+   "settled": 1,
+   "roster": [
+    "knight_1:ready",
+    "rogue_2:ready",
+    "barber_surgeon_3:ready",
+    "dustreader_4:ready"
+   ],
+   "start_enabled": true
+  },
+  "checks": {
+   "events_match_reference": true,
+   "events_match_fixture": true,
+   "ending": true,
+   "gold": true,
+   "sanctuary": true
+  },
+  "ms": 29071
+ },
+ "seed-29": {
+  "pass": true,
+  "seed": 29,
+  "commands": 53,
+  "events": 239,
+  "revision": 53,
+  "ending": "full_extraction",
+  "fixture_state_hash": "606534a45b5fc67078afee725501cdba756f343f35258f2f6209cdacc7373634",
+  "settlement": {
+   "gold_awarded": 116,
+   "dust_awarded": 0,
+   "deaths": 0,
+   "burns": 0,
+   "survivors": [
+    "knight_1",
+    "rogue_2",
+    "barber_surgeon_3",
+    "dustreader_4"
+   ],
+   "returned_pack": [
+    "ration",
+    "ration",
+    "ration",
+    "bandage",
+    "bandage",
+    "bandage",
+    "bandage",
+    "lantern_oil",
+    "lantern_oil",
+    "lantern_oil",
+    "lantern_oil",
+    "watch_relic",
+    "watch_relic"
+   ]
+  },
+  "sanctuary_after": {
+   "dust": 0,
+   "settled": 1,
+   "roster": [
+    "knight_1:ready",
+    "rogue_2:ready",
+    "barber_surgeon_3:ready",
+    "dustreader_4:ready"
+   ],
+   "start_enabled": true
+  },
+  "checks": {
+   "events_match_reference": true,
+   "events_match_fixture": true,
+   "ending": true,
+   "gold": true,
+   "sanctuary": true
+  },
+  "ms": 40707
+ },
+ "seed-47": {
+  "pass": true,
+  "seed": 47,
+  "commands": 53,
+  "events": 253,
+  "revision": 53,
+  "ending": "full_extraction",
+  "fixture_state_hash": "c78f840b487c91216fc8dca32f0fe97b74bf3a11d80f245a5d2876f630d293eb",
+  "settlement": {
+   "gold_awarded": 116,
+   "dust_awarded": 0,
+   "deaths": 0,
+   "burns": 0,
+   "survivors": [
+    "knight_1",
+    "rogue_2",
+    "barber_surgeon_3",
+    "dustreader_4"
+   ],
+   "returned_pack": [
+    "ration",
+    "ration",
+    "ration",
+    "bandage",
+    "bandage",
+    "bandage",
+    "bandage",
+    "lantern_oil",
+    "lantern_oil",
+    "lantern_oil",
+    "lantern_oil",
+    "watch_relic"
+   ]
+  },
+  "sanctuary_after": {
+   "dust": 0,
+   "settled": 1,
+   "roster": [
+    "knight_1:ready",
+    "rogue_2:ready",
+    "barber_surgeon_3:ready",
+    "dustreader_4:ready"
+   ],
+   "start_enabled": true
+  },
+  "checks": {
+   "events_match_reference": true,
+   "events_match_fixture": true,
+   "ending": true,
+   "gold": true,
+   "sanctuary": true
+  },
+  "ms": 38017
+ },
+ "seed-65": {
+  "pass": true,
+  "seed": 65,
+  "commands": 56,
+  "events": 268,
+  "revision": 56,
+  "ending": "full_extraction",
+  "fixture_state_hash": "d3bad1dd4ad6ea7d6fb3c40308c24d6cc3b6799e37838462b1af800098f489da",
+  "settlement": {
+   "gold_awarded": 116,
+   "dust_awarded": 0,
+   "deaths": 0,
+   "burns": 0,
+   "survivors": [
+    "knight_1",
+    "rogue_2",
+    "barber_surgeon_3",
+    "dustreader_4"
+   ],
+   "returned_pack": [
+    "ration",
+    "ration",
+    "ration",
+    "bandage",
+    "bandage",
+    "bandage",
+    "bandage",
+    "lantern_oil",
+    "lantern_oil",
+    "lantern_oil",
+    "lantern_oil",
+    "watch_relic"
+   ]
+  },
+  "sanctuary_after": {
+   "dust": 0,
+   "settled": 1,
+   "roster": [
+    "knight_1:ready",
+    "rogue_2:ready",
+    "barber_surgeon_3:ready",
+    "dustreader_4:ready"
+   ],
+   "start_enabled": true
+  },
+  "checks": {
+   "events_match_reference": true,
+   "events_match_fixture": true,
+   "ending": true,
+   "gold": true,
+   "sanctuary": true
+  },
+  "ms": 47043
+ },
+ "seed-83": {
+  "pass": true,
+  "seed": 83,
+  "commands": 46,
+  "events": 202,
+  "revision": 46,
+  "ending": "full_extraction",
+  "fixture_state_hash": "b43b7831fc2cf9e335e5103885090a2580eeec4f1126ffc9788577cc6119ef3f",
+  "settlement": {
+   "gold_awarded": 116,
+   "dust_awarded": 0,
+   "deaths": 0,
+   "burns": 0,
+   "survivors": [
+    "knight_1",
+    "rogue_2",
+    "barber_surgeon_3",
+    "dustreader_4"
+   ],
+   "returned_pack": [
+    "ration",
+    "ration",
+    "ration",
+    "bandage",
+    "bandage",
+    "bandage",
+    "bandage",
+    "lantern_oil",
+    "lantern_oil",
+    "lantern_oil",
+    "lantern_oil",
+    "watch_relic"
+   ]
+  },
+  "sanctuary_after": {
+   "dust": 0,
+   "settled": 1,
+   "roster": [
+    "knight_1:ready",
+    "rogue_2:ready",
+    "barber_surgeon_3:ready",
+    "dustreader_4:ready"
+   ],
+   "start_enabled": true
+  },
+  "checks": {
+   "events_match_reference": true,
+   "events_match_fixture": true,
+   "ending": true,
+   "gold": true,
+   "sanctuary": true
+  },
+  "ms": 30605
+ },
+ "desperate-retreat": {
+  "pass": true,
+  "seed": 11,
+  "commands": 2,
+  "events": 6,
+  "revision": 2,
+  "ending": "desperate_retreat",
+  "fixture_state_hash": "e9edb9c3feab57552378726c4d55f970486443bbfdcb767b05189cacd4f83b3a",
+  "settlement": {
+   "gold_awarded": 0,
+   "dust_awarded": 0,
+   "deaths": 0,
+   "burns": 0,
+   "survivors": [
+    "knight_1",
+    "rogue_2",
+    "barber_surgeon_3",
+    "dustreader_4"
+   ],
+   "returned_pack": [
+    "ration",
+    "ration",
+    "ration",
+    "ration",
+    "ration",
+    "ration",
+    "bandage",
+    "bandage",
+    "bandage",
+    "bandage",
+    "lantern_oil",
+    "lantern_oil",
+    "lantern_oil",
+    "lantern_oil",
+    "key",
+    "tool"
+   ]
+  },
+  "sanctuary_after": {
+   "dust": 0,
+   "settled": 1,
+   "roster": [
+    "knight_1:ready",
+    "rogue_2:ready",
+    "barber_surgeon_3:ready",
+    "dustreader_4:ready"
+   ],
+   "start_enabled": true
+  },
+  "checks": {
+   "events_match_reference": true,
+   "events_match_fixture": true,
+   "ending": true,
+   "gold": true,
+   "sanctuary": true
+  },
+  "ms": 2279
+ },
+ "reload-mid-turn": {
+  "pass": true,
+  "seed": 11,
+  "commands": 39,
+  "events": 157,
+  "revision": 39,
+  "ending": "full_extraction",
+  "fixture_state_hash": "7aa7c100eb45da02ccdc53e5939ddbacbf731274aea8fee6fa2d826e29d0665d",
+  "settlement": {
+   "gold_awarded": 116,
+   "dust_awarded": 0,
+   "deaths": 0,
+   "burns": 0,
+   "survivors": [
+    "knight_1",
+    "rogue_2",
+    "barber_surgeon_3",
+    "dustreader_4"
+   ],
+   "returned_pack": [
+    "ration",
+    "ration",
+    "ration",
+    "bandage",
+    "bandage",
+    "bandage",
+    "bandage",
+    "lantern_oil",
+    "lantern_oil",
+    "lantern_oil",
+    "lantern_oil",
+    "watch_relic",
+    "watch_relic"
+   ]
+  },
+  "sanctuary_after": {
+   "dust": 0,
+   "settled": 1,
+   "roster": [
+    "knight_1:ready",
+    "rogue_2:ready",
+    "barber_surgeon_3:ready",
+    "dustreader_4:ready"
+   ],
+   "start_enabled": true
+  },
+  "reload": {
+   "at_command": 7,
+   "revision": 7,
+   "offered": [
+    "rogue_shiv",
+    "rogue_backstab",
+    "rogue_throw",
+    "rogue_fan",
+    "bandage",
+    "1",
+    "{\"type\":\"pass_turn\"}",
+    "{\"type\":\"retreat\"}"
+   ],
+   "mode": "combat",
+   "events_before": 16
+  },
+  "checks": {
+   "events_match_reference": true,
+   "events_match_fixture": true,
+   "ending": true,
+   "gold": true,
+   "sanctuary": true
+  },
+  "ms": 28508
+ },
+ "defeat": {
+  "pass": true,
+  "seed": 11,
+  "commands": 52,
+  "events": 280,
+  "revision": 52,
+  "ending": "party_wipe",
+  "fixture_state_hash": null,
+  "settlement": {
+   "gold_awarded": 0,
+   "dust_awarded": 0,
+   "deaths": 4,
+   "burns": 11,
+   "survivors": [],
+   "returned_pack": []
+  },
+  "sanctuary_after": {
+   "dust": 0,
+   "settled": 1,
+   "roster": [],
+   "start_enabled": false
+  },
+  "checks": {
+   "events_match_reference": true,
+   "events_match_fixture": null,
+   "ending": true,
+   "gold": true,
+   "sanctuary": true
+  },
+  "ms": 9176
+ },
+ "hidden-tab": {
+  "pass": true,
+  "visible_ms": 937,
+  "hidden_ms": 134,
+  "events_shown": 16,
+  "events_expected": 16,
+  "ms": 3874
+ },
+ "ossuary-station": {
+  "pass": true,
+  "before": {
+   "prompt": "Anchor the well rope",
+   "button": "Start",
+   "disabled": false
+  },
+  "counting": {
+   "prompt": "Anchor the well rope   00:59",
+   "button": "Finish station",
+   "disabled": true
+  },
+  "later": {
+   "prompt": "Anchor the well rope   00:58",
+   "button": "Finish station",
+   "disabled": true
+  },
+  "ms": 4023
+ }
+}

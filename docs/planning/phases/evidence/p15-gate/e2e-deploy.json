@@ -1,0 +1,272 @@
+{
+ "commit": "9c548291",
+ "api": "http://127.0.0.1:18095",
+ "build_ms": {
+  "a": 2744,
+  "b": 2795
+ },
+ "release_a": {
+  "total_bytes": 132022271,
+  "audio_bytes": 95612296,
+  "pinned_files": 156
+ },
+ "headers": {
+  "index": {
+   "path": "/",
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "cache": "no-cache",
+   "range": null,
+   "id": null
+  },
+  "navigation": {
+   "path": "/some/route",
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "cache": "no-cache",
+   "range": null,
+   "id": null
+  },
+  "version": {
+   "path": "/version.json",
+   "status": 200,
+   "type": "application/json",
+   "cache": "no-cache",
+   "range": null,
+   "id": null
+  },
+  "sw": {
+   "path": "/sw.js",
+   "status": 200,
+   "type": "text/javascript; charset=utf-8",
+   "cache": "no-cache",
+   "range": null,
+   "id": null
+  },
+  "offline": {
+   "path": "/offline.json",
+   "status": 200,
+   "type": "application/json",
+   "cache": "no-cache",
+   "range": null,
+   "id": null
+  },
+  "manifest": {
+   "path": "/generated/manifest.json",
+   "status": 200,
+   "type": "application/json",
+   "cache": "no-cache",
+   "range": null,
+   "id": null
+  },
+  "script": {
+   "path": "/assets/index-8db2ktiF.js",
+   "status": 200,
+   "type": "text/javascript; charset=utf-8",
+   "cache": "public, max-age=31536000, immutable",
+   "range": null,
+   "id": null
+  },
+  "style": {
+   "path": "/assets/index-BzeeUvfk.css",
+   "status": 200,
+   "type": "text/css; charset=utf-8",
+   "cache": "public, max-age=31536000, immutable",
+   "range": null,
+   "id": null
+  },
+  "image": {
+   "path": "/generated/canto.plate.guild_hall.a5bb111bb251.png",
+   "status": 200,
+   "type": "image/png",
+   "cache": "public, max-age=31536000, immutable",
+   "range": null,
+   "id": null
+  },
+  "missing": {
+   "path": "/assets/missing-00000000.js",
+   "status": 404,
+   "type": "text/plain",
+   "cache": "no-cache",
+   "range": null,
+   "id": null
+  },
+  "audio_range": {
+   "path": "/generated/audio/combat.c02-light-hit.9a839102f4bb.wav",
+   "status": 206,
+   "type": "audio/wav",
+   "cache": "public, max-age=31536000, immutable",
+   "range": "bytes 0-1023/6044",
+   "id": null
+  },
+  "api": {
+   "path": "/api/actuator/health",
+   "status": 200,
+   "type": "application/vnd.spring-boot.actuator.v3+json",
+   "cache": "no-cache, no-store, max-age=0, must-revalidate",
+   "range": null,
+   "id": "bc9885d0-486d-402c-a99c-34968b6c0023"
+  }
+ },
+ "fresh": {
+  "title_ms": 551,
+  "title_bytes": 296499,
+  "first_controllable_ms": 1762,
+  "first_controllable_bytes": 4807589,
+  "canto_map_frames": {
+   "frames": 181,
+   "p50_ms": 16.6,
+   "p95_ms": 16.8,
+   "max_ms": 16.9
+  },
+  "service_worker": [
+   "luna-static-deploy-a-20261205060340"
+  ]
+ },
+ "hard_reload": {
+  "route": "title",
+  "script": "/assets/index-8db2ktiF.js"
+ },
+ "scene_changes": {
+  "rounds": 5,
+  "js_heap_mb_after_gc": [
+   6.9,
+   7.1,
+   7.2,
+   7.3,
+   7.3,
+   7.4
+  ],
+  "expedition_frames": {
+   "frames": 181,
+   "p50_ms": 16.7,
+   "p95_ms": 16.7,
+   "max_ms": 16.9
+  }
+ },
+ "update": {
+  "old_tab_banner": true,
+  "old_tab_played_after_deploy": true,
+  "old_tab_script": "/assets/index-8db2ktiF.js",
+  "old_tab_route_after_switch": "credits",
+  "old_tab_lazy_chunk_after_switch": true,
+  "second_tab_before_reload": {
+   "script": "/assets/index-8db2ktiF.js",
+   "banner": true
+  },
+  "second_tab_after_reload": "/assets/index-BsmCEo2X.js",
+  "caches_after": [
+   "luna-static-deploy-b-20261205060340"
+  ]
+ },
+ "rollback": {
+  "live": "deploy-a-20261205060340",
+  "fresh_script": "/assets/index-8db2ktiF.js",
+  "warm_tab_banner": true
+ },
+ "unsupported": {
+  "notice": "This browser cannot run Luna Dust (missing: WebGL 2). Use a current Chrome, Edge or Firefox, or Safari 17 or later."
+ },
+ "monitoring": {
+  "healthz": {
+   "frontend": {
+    "status": "up",
+    "build": "deploy-a-20261205060340"
+   }
+  },
+  "readyz": {
+   "frontend": {
+    "status": "up",
+    "build": "deploy-a-20261205060340"
+   },
+   "api": "up",
+   "chain": "not_configured"
+  },
+  "client_error": {
+   "time": "2026-12-05T06:04:16.283Z",
+   "build": "none",
+   "method": "POST",
+   "path": "/client-log",
+   "status": 204,
+   "ms": 0,
+   "id": "a7e10e9c-0bb0-4264-9b0c-8a517f81b967",
+   "type": "client_error",
+   "client_build": "deploy-b-20261205060340",
+   "kind": "error",
+   "route": "title",
+   "message": "Uncaught Error: deploy rehearsal probe"
+  },
+  "unsupported_report": {
+   "time": "2026-12-05T06:04:16.214Z",
+   "build": "none",
+   "method": "POST",
+   "path": "/client-log",
+   "status": 204,
+   "ms": 1,
+   "id": "76932094-9c5c-439a-8677-eaae514b1dd0",
+   "type": "client_error",
+   "client_build": "deploy-a-20261205060340",
+   "kind": "unsupported",
+   "route": "",
+   "message": "WebGL 2"
+  },
+  "no_release": {
+   "page": 503,
+   "healthz": {
+    "frontend": {
+     "status": "down",
+     "reason": "release deleted-build is missing"
+    }
+   }
+  }
+ },
+ "log_sample": [
+  {
+   "time": "2026-12-05T06:03:44.897Z",
+   "build": "deploy-a-20261205060340",
+   "method": "GET",
+   "path": "/",
+   "status": 200,
+   "ms": 8,
+   "id": "7dd7d227-0df2-43af-a9f0-88d17009d57f"
+  },
+  {
+   "time": "2026-12-05T06:03:44.922Z",
+   "build": "deploy-a-20261205060340",
+   "method": "GET",
+   "path": "/some/route",
+   "status": 200,
+   "ms": 2,
+   "id": "ab0750de-00ba-40bd-be46-d78648ece0aa"
+  },
+  {
+   "time": "2026-12-05T06:03:44.929Z",
+   "build": "deploy-a-20261205060340",
+   "method": "GET",
+   "path": "/version.json",
+   "status": 200,
+   "ms": 2,
+   "id": "d993a399-e1bc-4bc9-b4dd-87bc2d0602f1"
+  },
+  {
+   "time": "2026-12-05T06:03:44.937Z",
+   "build": "deploy-a-20261205060340",
+   "method": "GET",
+   "path": "/sw.js",
+   "status": 200,
+   "ms": 2,
+   "id": "6b76a8b7-225e-4dde-9a81-8fba091129fe"
+  },
+  {
+   "time": "2026-12-05T06:03:44.942Z",
+   "build": "deploy-a-20261205060340",
+   "method": "GET",
+   "path": "/offline.json",
+   "status": 200,
+   "ms": 2,
+   "id": "4a3c4ebc-9008-4b8c-ab1a-a8f54aaacd95"
+  }
+ ],
+ "page_errors": [],
+ "pass": true
+}

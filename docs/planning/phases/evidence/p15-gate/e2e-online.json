@@ -1,0 +1,297 @@
+{
+ "coop-rejoin-retreat": {
+  "pass": true,
+  "accounts": [
+   "250",
+   "251"
+  ],
+  "before": {
+   "a": {
+    "mode": "exploration",
+    "room": "room-0",
+    "revision": 0,
+    "commands": [
+     "{\"type\":\"desperate_retreat\"}",
+     "{\"type\":\"move\",\"exit_id\":\"east\"}",
+     "{\"type\":\"move\",\"exit_id\":\"south\"}"
+    ]
+   },
+   "b": {
+    "mode": "exploration",
+    "room": "room-0",
+    "revision": 0,
+    "commands": [
+     "{\"type\":\"desperate_retreat\"}",
+     "{\"type\":\"move\",\"exit_id\":\"east\"}",
+     "{\"type\":\"move\",\"exit_id\":\"south\"}"
+    ]
+   }
+  },
+  "rejoined": {
+   "mode": "exploration",
+   "room": "room-0",
+   "revision": 0,
+   "commands": [
+    "{\"type\":\"desperate_retreat\"}",
+    "{\"type\":\"move\",\"exit_id\":\"east\"}",
+    "{\"type\":\"move\",\"exit_id\":\"south\"}"
+   ]
+  },
+  "end": {
+   "a": {
+    "revision": 1,
+    "survivors": "Party: Knight, Rogue",
+    "text": "Desperate retreatParty: Knight, RogueBack to the SanctuaryKnight: Stress 15 (Desperate Retreat).Rogue: Stress 15 (Desperate Retreat).Desperate retreat · None reward."
+   },
+   "b": {
+    "revision": 2,
+    "survivors": "Party: Knight, Rogue",
+    "text": "Desperate retreatParty: Knight, RogueBack to the SanctuaryKnight: Stress 15 (Desperate Retreat).Rogue: Stress 15 (Desperate Retreat).Desperate retreat · None reward."
+   }
+  },
+  "coop_commands": [
+   {
+    "path": "/api/coop/vN/expeditions/42/explore",
+    "body": "{\"revision\":0,\"action\":{\"type\":\"desperate_retreat\"}}"
+   },
+   {
+    "path": "/api/coop/vN/expeditions/42/explore",
+    "body": "{\"revision\":1,\"action\":{\"type\":\"desperate_retreat\"}}"
+   }
+  ],
+  "ms": 6354
+ },
+ "coop-fight-rejoin-timeout": {
+  "pass": true,
+  "steps": 7,
+  "opened": {
+   "legal": {
+    "mode": "combat",
+    "room": "room-2",
+    "revision": 7,
+    "commands": [
+     "{\"type\":\"pass_turn\"}",
+     "{\"type\":\"retreat\"}"
+    ]
+   },
+   "turn": {
+    "owner": "you",
+    "text": "Your decision (30s)"
+   }
+  },
+  "partner": {
+   "owner": null,
+   "text": ""
+  },
+  "beforeReload": {
+   "legal": {
+    "mode": "combat",
+    "room": "room-2",
+    "revision": 8,
+    "commands": [
+     "{\"type\":\"pass_turn\"}",
+     "{\"type\":\"retreat\"}"
+    ]
+   },
+   "turn": {
+    "owner": "you",
+    "text": "Your decision (27s)"
+   }
+  },
+  "rejoined": {
+   "legal": {
+    "mode": "combat",
+    "revision": 8,
+    "commands": [
+     "{\"type\":\"pass_turn\"}",
+     "{\"type\":\"retreat\"}"
+    ]
+   },
+   "turn": {
+    "owner": "you",
+    "text": "Your decision (27s)"
+   }
+  },
+  "timedOut": {
+   "from": 8,
+   "to": 9,
+   "commands_sent_meanwhile": 0
+  },
+  "decided": 23,
+  "after_fight": "ended",
+  "ms": 126492
+ },
+ "two-tabs-one-account": {
+  "pass": true,
+  "start": {
+   "first": {
+    "mode": "exploration",
+    "room": "room-0",
+    "revision": 0,
+    "commands": [
+     "{\"type\":\"desperate_retreat\"}",
+     "{\"type\":\"move\",\"exit_id\":\"east\"}",
+     "{\"type\":\"move\",\"exit_id\":\"south\"}"
+    ]
+   },
+   "second": {
+    "mode": "exploration",
+    "room": "room-0",
+    "revision": 0,
+    "commands": [
+     "{\"type\":\"desperate_retreat\"}",
+     "{\"type\":\"move\",\"exit_id\":\"east\"}",
+     "{\"type\":\"move\",\"exit_id\":\"south\"}"
+    ]
+   }
+  },
+  "end": {
+   "first": {
+    "mode": "exploration",
+    "room": "room-13",
+    "revision": 1,
+    "commands": [
+     "{\"type\":\"desperate_retreat\"}",
+     "{\"type\":\"interact\",\"member_id\":\"knight_1\"}",
+     "{\"type\":\"mine\",\"deposit_id\":\"luna_dust_vein_4\"}",
+     "{\"type\":\"move\",\"exit_id\":\"west\"}"
+    ]
+   },
+   "second": {
+    "mode": "exploration",
+    "room": "room-13",
+    "revision": 1,
+    "commands": [
+     "{\"type\":\"desperate_retreat\"}",
+     "{\"type\":\"interact\",\"member_id\":\"knight_1\"}",
+     "{\"type\":\"mine\",\"deposit_id\":\"luna_dust_vein_4\"}",
+     "{\"type\":\"move\",\"exit_id\":\"west\"}"
+    ]
+   }
+  },
+  "notices": [
+   "Your party has embarked. Choose your company and embark.",
+   "Your party has embarked. Choose your company and embark."
+  ],
+  "sent": [
+   "{\"revision\":0,\"action\":{\"type\":\"move\",\"exit_id\":\"east\"}}",
+   "{\"revision\":0,\"action\":{\"type\":\"move\",\"exit_id\":\"east\"}}"
+  ],
+  "ms": 6493
+ },
+ "coop-lost-reply": {
+  "pass": true,
+  "start": {
+   "mode": "exploration",
+   "room": "room-0",
+   "revision": 0,
+   "commands": [
+    "{\"type\":\"desperate_retreat\"}",
+    "{\"type\":\"move\",\"exit_id\":\"east\"}",
+    "{\"type\":\"move\",\"exit_id\":\"south\"}"
+   ]
+  },
+  "end": {
+   "mode": "exploration",
+   "room": "room-13",
+   "revision": 1,
+   "commands": [
+    "{\"type\":\"desperate_retreat\"}",
+    "{\"type\":\"interact\",\"member_id\":\"knight_1\"}",
+    "{\"type\":\"mine\",\"deposit_id\":\"luna_dust_vein_4\"}",
+    "{\"type\":\"move\",\"exit_id\":\"west\"}"
+   ]
+  },
+  "sent": [
+   {
+    "key": "68e50624-9b31-4564-b94f-4e296cde84b5",
+    "body": "{\"revision\":0,\"action\":{\"type\":\"move\",\"exit_id\":\"east\"}}"
+   },
+   {
+    "key": "68e50624-9b31-4564-b94f-4e296cde84b5",
+    "body": "{\"revision\":0,\"action\":{\"type\":\"move\",\"exit_id\":\"east\"}}"
+   }
+  ],
+  "ms": 5423
+ },
+ "trade-stale-rejoin-abandon": {
+  "pass": true,
+  "rejoined": {
+   "status": "open",
+   "revision": 1,
+   "notice": "Review both offers · Revision 1",
+   "mine": "Your offer · Empty · Awaiting confirmation",
+   "peer": "Their offer · Barber Surgeon 3.Armor · Awaiting confirmation",
+   "receipt": ""
+  },
+  "stale": {
+   "status": "open",
+   "revision": 2,
+   "notice": "Trade unavailable (trade_stale_revision)",
+   "mine": "Your offer · Barber Surgeon 3.Armor · Awaiting confirmation",
+   "peer": "Their offer · Barber Surgeon 3.Armor · Awaiting confirmation",
+   "receipt": ""
+  },
+  "committed": {
+   "a": {
+    "status": "committed",
+    "revision": 2,
+    "notice": "Trade completed · Revision 2",
+    "mine": "Your offer · Barber Surgeon 3.Armor",
+    "peer": "Their offer · Barber Surgeon 3.Armor",
+    "receipt": "Received · Barber Surgeon 3.Armor\nCurrent balance 0 LD · Pack 0/16"
+   },
+   "b": {
+    "status": "committed",
+    "revision": 2,
+    "notice": "Trade completed · Revision 2",
+    "mine": "Your offer · Barber Surgeon 3.Armor",
+    "peer": "Their offer · Barber Surgeon 3.Armor",
+    "receipt": "Received · Barber Surgeon 3.Armor\nCurrent balance 0 LD · Pack 0/16"
+   }
+  },
+  "confirm_calls": 3,
+  "abandoned": {
+   "status": "invalidated",
+   "revision": 1,
+   "notice": "Trade ended · Revision 1\nBoth players must stay in Sanctuary.",
+   "mine": "Your offer · Empty",
+   "peer": "Their offer · Barber Surgeon 3.Weapon",
+   "receipt": ""
+  },
+  "recovery": {
+   "contracts": 0,
+   "notice": "No gear to recover."
+  },
+  "bounty_area": "joined and left",
+  "ms": 6341
+ },
+ "town-services": {
+  "pass": true,
+  "board": {
+   "source": "hosted",
+   "total": 0,
+   "status": "No papers for this type."
+  },
+  "paper": null,
+  "formed": "Forming party created.",
+  "gold": 0,
+  "provision": "The Sanctuary refused (insufficient_funds).",
+  "forge": {
+   "recipes": 13,
+   "quote": "Output ×2   |   Cost 4 Gold   |   Balance 0",
+   "craft_enabled": false
+  },
+  "gear_rows": 4,
+  "market": {
+   "balance": "Balance 0 LD",
+   "notice": "The market is currently closed.",
+   "orders": "BrowseSellOrders and historyOrdersBalance 0 LDRefreshNo guild orders are open."
+  },
+  "writes": [
+   "/api/sanctuary/quest-board/v1/parties",
+   "/api/sanctuary/provisions/v1"
+  ],
+  "ms": 1654
+ }
+}

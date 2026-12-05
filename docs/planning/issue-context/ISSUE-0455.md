@@ -142,22 +142,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
+- **Status:** IN REVIEW (gate PASS on wallet-free routes; R32-R34 exception awaiting the owner)
 - **Started:** —
-- **Branch:** — (planned: `docs/455-p15-gate-01`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/3 verified
+- **Branch:** feature/455-p15-gate-01
+- **PR:** gate PR
+- **Last verified commit:** 9c548291
+- **Merged commit:** on merge
+- **Work completed:** One pass on build p15-9c548291 (local host :18096, Java luna-dust-service:staging sha256:750363ae1323): rules:check, unit 48, e2e 11/11, e2e-local 15/15, e2e-play 10/10, e2e-campaign PASS (5/5 contracts match the desktop baseline, ending/epilogue/hook), e2e-online 6/6, e2e-deploy PASS. Evidence manifest and AC tables in docs/planning/phases/evidence/P15_GATE.md; raw results in evidence/p15-gate/.
+- **Files changed:** docs/planning/phases/evidence/P15_GATE.md, docs/planning/phases/evidence/p15-gate/*, docs/planning/PHASE_STATUS.md, web-game/tools/e2e-deploy.mjs (LUNA_DEPLOY_PORT)
+- **Tests run and results:** all PASS (see Work completed)
+- **AC status:** AC1 met except R32-R34 (exception pending the owner); AC2 met except the Solana flow (none approved, D-64); AC3, AC4, AC5 met
 - **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
+- **Known limitations / remaining work:** Chrome only (cross-browser catalogue is P16); local hosting; audio untranscoded; the wallet exception
 - **Blockers:** #454 open
 - **Decisions made during execution:** —
 - **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #454 are open. Do not create a branch.
+- **Next exact action:** Owner: approve R32-R34 as a P15 exception (then close #453 as excepted, #455, milestone 17) or reopen devnet for #453 qualification.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0454.md; the documents in §C
 
 ### Upstream change notices
@@ -168,4 +168,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-12-05 | gate run |
