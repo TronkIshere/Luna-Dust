@@ -8,12 +8,17 @@ export interface Player {
   readonly x: number;
   readonly y: number;
   readonly seq: number;
+  /** The in-game name (#505); empty for an account without a profile. */
+  readonly name: string;
+  readonly friend: boolean;
 }
 
 export interface Invitation {
   readonly id: string;
   readonly from: string;
   readonly to: string;
+  readonly from_name: string;
+  readonly to_name: string;
 }
 
 export interface Party {
@@ -81,7 +86,14 @@ export function parseStreet(body: unknown): Street | undefined {
       typeof row['y'] !== 'number'
     )
       return undefined;
-    players.push({ account: row['account'], x: row['x'], y: row['y'], seq: Number(row['seq'] ?? 0) });
+    players.push({
+      account: row['account'],
+      x: row['x'],
+      y: row['y'],
+      seq: Number(row['seq'] ?? 0),
+      name: typeof row['name'] === 'string' ? row['name'] : '',
+      friend: row['friend'] === true,
+    });
   }
   const invitations: Invitation[] = [];
   for (const row of body['invitations']) {
@@ -92,7 +104,13 @@ export function parseStreet(body: unknown): Street | undefined {
       typeof row['to'] !== 'string'
     )
       return undefined;
-    invitations.push({ id: row['id'], from: row['from'], to: row['to'] });
+    invitations.push({
+      id: row['id'],
+      from: row['from'],
+      to: row['to'],
+      from_name: typeof row['from_name'] === 'string' ? row['from_name'] : '',
+      to_name: typeof row['to_name'] === 'string' ? row['to_name'] : '',
+    });
   }
   const raw = body['party'];
   let party: Party | null = null;

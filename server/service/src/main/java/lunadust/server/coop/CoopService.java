@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import lunadust.content.ContentJson;
 import lunadust.runtime.HostedCoopExpedition;
@@ -48,12 +49,25 @@ final class CoopService {
     private final SecureRandom seeds = new SecureRandom();
     private final Integer fixtureSeed;
     private final int layoutVersion;
+    /**
+     * #505: each expedition's replayed authority kept between reads at its revision, so a poll replays only the events
+     * written since instead of the whole decision log. A read takes it out (never shared between concurrent requests)
+     * and puts it back after use; a write never uses it, so the live step of a write is never kept.
+     */
+    private record Kept(long revision, HostedCoopExpedition authority) {}
+    private final ConcurrentHashMap<Long, Kept> kept = new ConcurrentHashMap<>();
+    /** shortcut: dropped all at once when full; an LRU only matters once many expeditions run on one instance. */
+    static final int MAX_KEPT = 256;
+    /** Test stacks rebuild on every reuse and require the same views, so a cache that drifted fails loudly. */
+    private final boolean verifyKept;
 
     CoopService(JdbcClient jdbc, TransactionTemplate tx, SequencedCommands commands, Expeditions expeditions, Sanctuary sanctuary,
                 Settlements settlements, FallenRecoveryStore recovery, BountyOpportunities bounties, QuestDeparture departure,
                 @Value("${luna.test-endpoints:false}") boolean fixtureMode,
                 @Value("${luna.coop.fixture-seed:}") String fixedSeed,
-                @Value("${luna.coop.fixture-layout-version:}") String fixtureLayout) {
+                @Value("${luna.coop.fixture-layout-version:}") String fixtureLayout,
+                @Value("${luna.coop.verify-kept:${luna.test-endpoints:false}}") boolean verifyKept) {
+        this.verifyKept = verifyKept;
         this.jdbc = jdbc;
         this.tx = tx;
         this.commands = commands;
@@ -156,11 +170,15 @@ final class CoopService {
     Map<String, Object> view(long id, long actor) {
         var members = participants(id, actor);
         bounties.touch(id, actor);
-        return response(load(id, members), actor, List.of());
+        var run = load(id, members);
+        var shown = response(run, actor, List.of());
+        keep(id, run.revision(), run.authority());
+        return shown;
     }
 
     Map<String, Object> presentation(long id, long actor, long revision, String skill, String target) {
         var run = load(id, participants(id, actor));
+        keep(id, run.revision(), run.authority());
         if (revision != run.revision()) throw conflict("stale_revision");
         return Map.of("version", 1, "expedition", Long.toString(id), "account", Long.toString(actor),
                 "revision", revision, "metadata", run.authority().presentation(actor, skill, target));
@@ -291,8 +309,14 @@ final class CoopService {
         var members = participants(id, actor);
         return commands.withLockedAccounts("expedition", members.getFirst().account(), members.getLast().account(), (first, second) -> {
             decisions.lockExpedition(id).orElseThrow(CoopService::missing);
-            return apply.apply(load(id, members));
+            return apply.apply(load(id, members, true));
         });
+    }
+
+    private void keep(long id, long revision, HostedCoopExpedition authority) {
+        if (kept.size() >= MAX_KEPT) kept.clear();
+        // A slower read of an older revision never replaces a newer authority.
+        kept.merge(id, new Kept(revision, authority), (old, fresh) -> fresh.revision() >= old.revision() ? fresh : old);
     }
 
     private List<Member> participants(long id, Long actor) {
@@ -306,9 +330,56 @@ final class CoopService {
     }
 
     private Run load(long id, List<Member> members) {
+        return load(id, members, false);
+    }
+
+    /**
+     * A write replays the whole log, exactly as before #505: its live step then changes that object, which is never
+     * kept. A read takes the kept replay (if any) and replays only the events written since, then the caller keeps it.
+     */
+    private Run load(long id, List<Member> members, boolean forWrite) {
         var header = jdbc.sql("SELECT sanctuary_party_id, content_version, layout_seed, revision, pinned_inputs::text FROM coop_expeditions WHERE id = ?")
                 .param(id).query((row, index) -> new Header(row.getLong(1), row.getInt(2), row.getInt(3), row.getLong(4),
                         (Map<?, ?>) ContentJson.read(row.getString(5)))).optional().orElseThrow(CoopService::missing);
+        long revision = header.revision();
+        Kept reuse = forWrite ? null : kept.remove(id);
+        HostedCoopExpedition authority;
+        if (reuse != null && reuse.revision() <= revision) {
+            authority = replay(reuse.authority(), id, reuse.revision(), revision);
+            if (verifyKept) verify(id, authority, replay(rebuild(members, header), id, 0, revision), members);
+        } else {
+            authority = replay(rebuild(members, header), id, 0, revision);
+        }
+        return new Run(id, header.version(), revision, members, authority);
+    }
+
+    /** Test stacks: a kept authority must show both players exactly what a full replay shows. */
+    private void verify(long id, HostedCoopExpedition reused, HostedCoopExpedition rebuilt, List<Member> members) {
+        Instant at = Instant.now(); // one instant for both views; reads may run outside a transaction
+        for (var member : members) {
+            if (!reused.view(member.account(), at).equals(rebuilt.view(member.account(), at))) {
+                throw new IllegalStateException("Kept co-op authority for expedition " + id + " differs from its replay");
+            }
+        }
+    }
+
+    /** Applies the recorded events after {@code after} up to {@code upTo}, in order. */
+    private HostedCoopExpedition replay(HostedCoopExpedition authority, long id, long after, long upTo) {
+        for (var row : decisions.replay(id, after, upTo)) {
+            var body = (Map<?, ?>) ContentJson.read(row.event());
+            Instant at = Instant.parse((String) body.get("at"));
+            if (row.source().equals("exploration")) {
+                authority.explore((long) body.get("account"), (Map<?, ?>) body.get("action"), at);
+            } else {
+                Instant deadline = body.get("next_deadline") instanceof String next ? Instant.parse(next) : null;
+                authority.replay((long) body.get("encounter"), (long) body.get("decision"), row.source(), body.get("action"), at, deadline);
+            }
+        }
+        return authority;
+    }
+
+    /** The authority as embarked, before any recorded event. */
+    private HostedCoopExpedition rebuild(List<Member> members, Header header) {
         var pinned = header.pinned();
         boolean recoveryEnabled = Boolean.TRUE.equals(pinned.get("recovery_v1"));
         String session = recoveryEnabled ? (String) pinned.get("session_id") : "coop-party-" + header.party();
@@ -320,17 +391,7 @@ final class CoopService {
                 pinned.containsKey("forge_supplies_v1"));
         if (pinned.get("mineral_odd_v1") instanceof Map<?, ?> turns) authority.enableMining(turns);
         if (pinned.get("forge_supplies_v1") instanceof Map<?, ?> supplies) authority.enableForge(supplies);
-        for (var row : decisions.replay(id, header.revision())) {
-            var body = (Map<?, ?>) ContentJson.read(row.event());
-            Instant at = Instant.parse((String) body.get("at"));
-            if (row.source().equals("exploration")) {
-                authority.explore((long) body.get("account"), (Map<?, ?>) body.get("action"), at);
-            } else {
-                Instant deadline = body.get("next_deadline") instanceof String next ? Instant.parse(next) : null;
-                authority.replay((long) body.get("encounter"), (long) body.get("decision"), row.source(), body.get("action"), at, deadline);
-            }
-        }
-        return new Run(id, header.version(), header.revision(), members, authority);
+        return authority;
     }
 
     private Map<String, Long> mineralTurns(long first, long second) {

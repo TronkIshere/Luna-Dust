@@ -37,6 +37,8 @@ export interface CantoMapView {
   place(at: Point): void;
   /** Re-measures the canvas after its parent was hidden (FIT scaling saw a zero size). */
   refresh(): void;
+  /** Other players on this zone (#505), drawn as named ghosts; an empty list clears them. */
+  others(players: readonly { readonly name: string; readonly x: number; readonly y: number }[]): void;
   readonly avatar: Point;
 }
 
@@ -46,6 +48,7 @@ class CantoScene extends Phaser.Scene {
   private hero!: Phaser.GameObjects.Sprite;
   private marker!: Phaser.GameObjects.Text;
   private facing = 'S';
+  private ghosts: Phaser.GameObjects.GameObject[] = [];
   ready!: () => void;
 
   constructor(
@@ -83,6 +86,7 @@ class CantoScene extends Phaser.Scene {
   show(zone: Zone, at: Point, flags: ReadonlySet<string>, hidden: ReadonlySet<string>): void {
     this.zone = zone;
     this.layer?.destroy();
+    this.others([]); // the players seen belong to the zone being left
     const layer = this.add.container(0, 0).setDepth(0);
     this.layer = layer;
     const data = zone.data;
@@ -131,6 +135,26 @@ class CantoScene extends Phaser.Scene {
   place(at: Point): void {
     this.hero.setPosition(at.x, at.y - 26);
     this.hero.setData('foot', at);
+  }
+
+  others(players: readonly { readonly name: string; readonly x: number; readonly y: number }[]): void {
+    for (const ghost of this.ghosts) ghost.destroy();
+    this.ghosts = players.flatMap((p) => [
+      this.add
+        .sprite(p.x, p.y - 26, 'hero.awakened.map')
+        .setAlpha(0.55)
+        .setDepth(9),
+      this.add
+        .text(p.x, p.y - 58, p.name, {
+          fontFamily: 'system-ui',
+          fontSize: '10px',
+          color: '#e8dcc0',
+          stroke: '#060707',
+          strokeThickness: 3,
+        })
+        .setOrigin(0.5, 1)
+        .setDepth(11),
+    ]);
   }
 
   get foot(): Point {
@@ -198,6 +222,7 @@ export function mountCantoMap(
     show: (zone, at, flags, hidden) => scene.show(zone, at, flags, hidden),
     mark: (at, text) => scene.mark(at, text),
     place: (at) => scene.place(at),
+    others: (players) => scene.others(players),
     refresh: () => {
       game.scale.refresh();
       requestAnimationFrame(() => game.scale.refresh()); // the parent's size is only laid out on the next frame

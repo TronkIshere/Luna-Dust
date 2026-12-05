@@ -36,6 +36,7 @@ const PACK = 'content/cantos/canto_01/';
 const PICKUPS = new Set(['shard_1', 'shard_2', 'shard_3', 'broken_rosary', 'chest']);
 /** Carried over a detour to sign in or name the guild (the page is left and opened again). */
 const DETOUR = 'luna.campaign.detour';
+const PRESENCE_MS = 1000;
 export const GUILD_NAMED = 'luna.campaign.guild';
 
 interface Saved {
@@ -136,7 +137,8 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
     { id: 'open-region-map', class: 'region-open', click: () => openRegionMap(view, zone.data.id, signal) },
     t('ui.region_map.open'),
   );
-  const view = h('div', { class: 'campaign' }, canvas, caption, regionButton, panel, run);
+  const nearby = h('ul', { id: 'nearby', class: 'nearby', 'aria-label': t('web.social.nearby') });
+  const view = h('div', { class: 'campaign' }, canvas, caption, regionButton, nearby, panel, run);
   root.append(view);
 
   const map: CantoMapView = await mountCantoMap(
@@ -152,6 +154,59 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
   if (left()) return;
   loading.step();
   loading.done();
+
+  // ---- players on the same zone (#505, /world/v1/presence) ---------------------------------------------------------
+  // Each second: send where the avatar stands and draw the others the service sees on this zone. A failed call only
+  // skips a beat; the story never waits on it.
+  let presenceSeq = Date.now(); // rising across reloads of the same account
+  const presence = async (): Promise<void> => {
+    if (signal.aborted) return;
+    const at = map.avatar as { x: number; y: number } | undefined; // undefined until the first zone is shown
+    if (!at) return;
+    const result = await api.request({
+      method: 'POST',
+      path: '/world/v1/presence',
+      signal,
+      body: {
+        zone: zone.data.id,
+        seq: ++presenceSeq,
+        x: Math.max(0, Math.round(at.x)),
+        y: Math.max(0, Math.round(at.y)),
+      },
+      parse: (body) => {
+        const rows = (body as { players?: unknown } | null)?.players;
+        return Array.isArray(rows) ? (rows as Record<string, unknown>[]) : undefined;
+      },
+    });
+    if (left() || !result.ok) return;
+    const others = result.value.map((p) => ({
+      account: typeof p['account'] === 'string' ? p['account'] : '',
+      name: typeof p['name'] === 'string' ? p['name'] : '',
+      friend: p['friend'] === true,
+      x: Number(p['x']),
+      y: Number(p['y']),
+    }));
+    map.others(others);
+    nearby.replaceChildren(
+      ...others.map((p) =>
+        h(
+          'li',
+          { 'data-account': p.account, ...(p.friend ? { 'data-friend': '' } : {}) },
+          p.friend ? `★ ${p.name}` : p.name,
+        ),
+      ),
+    );
+  };
+  const presenceTimer = setInterval(() => void presence(), PRESENCE_MS);
+  void presence();
+  signal.addEventListener(
+    'abort',
+    () => {
+      clearInterval(presenceTimer);
+      void api.request({ method: 'DELETE', path: '/world/v1/presence', parse: () => true });
+    },
+    { once: true },
+  );
 
   // ---- story panel -----------------------------------------------------------------------------------------------
   let advance: (() => void) | null = null;
