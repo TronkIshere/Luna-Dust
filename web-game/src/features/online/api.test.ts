@@ -10,7 +10,7 @@ describe('online snapshots', () => {
       invitations: [{ id: '1', from: '8', to: '7' }],
       party: null,
     };
-    expect(parseStreet(body)?.players[0]).toEqual({ account: '7', x: 10, y: 20, seq: 3 });
+    expect(parseStreet(body)?.players[0]).toEqual({ account: '7', x: 10, y: 20, seq: 3, name: '', friend: false });
     expect(parseStreet({ ...body, players: [{ account: 7 }] })).toBeUndefined();
     expect(parseStreet({ ...body, party: { id: '1' } })).toBeUndefined();
   });

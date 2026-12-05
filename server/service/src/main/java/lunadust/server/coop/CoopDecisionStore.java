@@ -76,9 +76,10 @@ final class CoopDecisionStore {
         advance(expedition, previous, revision);
     }
 
-    List<Recorded> replay(long expedition, long revision) {
-        return jdbc.sql("SELECT revision, source, event::text FROM coop_events WHERE expedition_id = ? AND revision <= ? ORDER BY revision")
-                .params(expedition, revision).query((row, index) -> new Recorded(row.getLong(1), row.getString(2), row.getString(3))).list();
+    /** The recorded events after {@code after} up to {@code upTo}, in order. */
+    List<Recorded> replay(long expedition, long after, long upTo) {
+        return jdbc.sql("SELECT revision, source, event::text FROM coop_events WHERE expedition_id = ? AND revision > ? AND revision <= ? ORDER BY revision")
+                .params(expedition, after, upTo).query((row, index) -> new Recorded(row.getLong(1), row.getString(2), row.getString(3))).list();
     }
 
     /** The same transaction owns replay advancement, the next deadline, and any participant settlements. */

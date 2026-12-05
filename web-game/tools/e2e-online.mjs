@@ -650,6 +650,53 @@ scenarios['town-services'] = async () => {
   return { board, paper, formed, gold, provision, forge, gear_rows: gear, market, writes };
 };
 
+// #505: names in the Sanctuary, a friend found by name, an invitation sent to a friend who is elsewhere, and two
+// players meeting on the same story map.
+scenarios['social-friends-map'] = async () => {
+  const tag = randomUUID().slice(0, 8);
+  const a = await client('A', `web-social-a-${tag}@example.test`, true);
+  const b = await client('B', `web-social-b-${tag}@example.test`, true);
+  const [ida, idb] = [await account(a), await account(b)];
+  const row = (c, id) => c.page.waitForSelector(`#players li[data-account="${id}"]`, { timeout: 15000 });
+  const nameB = (await (await row(a, idb)).evaluate((li) => li.firstChild.textContent)).trim();
+  assert(nameB.startsWith('Player '), `the street shows B by name, got ${nameB}`);
+  // A finds B by name and asks; B accepts from the friends panel.
+  await a.page.click('#open-friends');
+  await a.page.fill('#friend-search', nameB);
+  await a.page.click('#friends .friend-search button[type="submit"]');
+  await a.page.click(`[data-befriend="${idb}"]`, { timeout: 15000 });
+  await b.page.click('#open-friends');
+  await b.page.click(`[data-accept="${ida}"]`, { timeout: 15000 });
+  await a.page.waitForSelector(`#friend-list [data-friend="${idb}"][data-where="sanctuary"]`, { timeout: 15000 });
+  await b.page.click('#friends .close');
+  await b.page.waitForSelector(`#players li[data-account="${ida}"][data-friend]`, { timeout: 15000 });
+  // B leaves the Sanctuary; A invites B from the friends list anyway, and B finds it on coming back.
+  await b.page.keyboard.press('Escape');
+  await b.page.waitForFunction(() => document.body.dataset.route === 'guild', null, { timeout: 15000 });
+  await a.page.waitForSelector(`#friend-list [data-friend="${idb}"][data-where="offline"]`, { timeout: 20000 });
+  await a.page.click(`[data-invite-friend="${idb}"]`);
+  await b.page.click('#enter-sanctuary');
+  const invitation = await b.page.waitForSelector('#accept-invite', { timeout: 15000 });
+  const invitedBy = await invitation.evaluate((button) => button.parentElement.textContent);
+  await b.page.click('#accept-invite');
+  for (const c of [a, b])
+    await c.page.waitForFunction(() => document.body.dataset.party === 'forming', null, { timeout: 15000 });
+  // Both start the story (a reload signs out: tokens live in memory) and meet on the first map.
+  for (const c of [a, b]) {
+    await c.page.goto(`${ORIGIN}/`);
+    await signInFromTitle(c.page, c.email, PASSWORD, false);
+    await c.page.getByRole('button', { name: 'New Game' }).click();
+    await c.page.waitForSelector('.campaign canvas', { timeout: 30000 });
+  }
+  await a.page.waitForSelector(`#nearby li[data-account="${idb}"][data-friend]`, { timeout: 15000 });
+  await b.page.waitForSelector(`#nearby li[data-account="${ida}"][data-friend]`, { timeout: 15000 });
+  const nearby = await a.page.$eval('#nearby', (list) => list.textContent);
+  const errors = [...a.errors, ...b.errors];
+  for (const c of [a, b]) await c.context.close();
+  assert(errors.length === 0, `page errors: ${errors.join('; ')}`);
+  return { name_b: nameB, invited_by: invitedBy.trim(), nearby: nearby.trim() };
+};
+
 mkdirSync(OUT, { recursive: true });
 const results = {};
 let failed = 0;

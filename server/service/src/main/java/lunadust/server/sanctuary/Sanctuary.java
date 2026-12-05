@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import lunadust.server.audit.AuditLog;
+import lunadust.server.social.Social;
 import lunadust.server.web.ApiException;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -37,12 +38,14 @@ public class Sanctuary {
     private final TransactionTemplate tx;
     private final AuditLog audit;
     private final PartySeats seats;
+    private final Social social;
 
-    Sanctuary(JdbcClient jdbc, TransactionTemplate tx, AuditLog audit, PartySeats seats) {
+    Sanctuary(JdbcClient jdbc, TransactionTemplate tx, AuditLog audit, PartySeats seats, Social social) {
         this.jdbc = jdbc;
         this.tx = tx;
         this.audit = audit;
         this.seats = seats;
+        this.social = social;
     }
 
     /** Enters or re-enters: a present account keeps its position, an absent one starts at its spawn point. */
@@ -116,14 +119,20 @@ public class Sanctuary {
     // shortcut: one shared instance lists every present player; shard into instances when the population needs it (P7).
     public Map<String, Object> snapshot(long account) {
         jdbc.sql("UPDATE sanctuary_presence SET seen_at = clock_timestamp() WHERE account_id = ? AND " + LIVE).param(account).update();
-        List<Map<String, Object>> players = jdbc.sql("SELECT account_id, x, y, seq FROM sanctuary_presence WHERE " + PRESENT
-                        + " ORDER BY account_id")
+        // #505: each player's in-game name (empty for an account without a profile) and whether they are a friend.
+        List<Map<String, Object>> players = jdbc.sql("SELECT s.account_id, s.x, s.y, s.seq, coalesce(p.display_name, ''), "
+                        + "EXISTS (SELECT 1 FROM friendships f WHERE f.status = 'accepted' AND (f.low_account_id, f.high_account_id) "
+                        + "= (LEAST(s.account_id, ?), GREATEST(s.account_id, ?))) "
+                        + "FROM sanctuary_presence s LEFT JOIN player_profiles p ON p.account_id = s.account_id WHERE s." + PRESENT
+                        + " ORDER BY s.account_id").params(account, account)
                 .query((rs, n) -> Map.<String, Object>of("account", Long.toString(rs.getLong(1)), "x", rs.getInt(2),
-                        "y", rs.getInt(3), "seq", Long.toString(rs.getLong(4)))).list();
-        List<Map<String, Object>> invitations = jdbc.sql("SELECT id, from_account_id, to_account_id FROM party_invitations "
-                        + "WHERE status = 'pending' AND (from_account_id = ? OR to_account_id = ?) ORDER BY id").params(account, account)
+                        "y", rs.getInt(3), "seq", Long.toString(rs.getLong(4)), "name", rs.getString(5), "friend", rs.getBoolean(6))).list();
+        List<Map<String, Object>> invitations = jdbc.sql("SELECT i.id, i.from_account_id, i.to_account_id, coalesce(f.display_name, ''), "
+                        + "coalesce(t.display_name, '') FROM party_invitations i LEFT JOIN player_profiles f ON f.account_id = i.from_account_id "
+                        + "LEFT JOIN player_profiles t ON t.account_id = i.to_account_id "
+                        + "WHERE i.status = 'pending' AND (i.from_account_id = ? OR i.to_account_id = ?) ORDER BY i.id").params(account, account)
                 .query((rs, n) -> Map.<String, Object>of("id", Long.toString(rs.getLong(1)), "from", Long.toString(rs.getLong(2)),
-                        "to", Long.toString(rs.getLong(3)))).list();
+                        "to", Long.toString(rs.getLong(3)), "from_name", rs.getString(4), "to_name", rs.getString(5))).list();
         Map<String, Object> view = new LinkedHashMap<>();
         view.put("you", Long.toString(account));
         view.put("area", Map.of("width", WIDTH, "height", HEIGHT, "max_speed", MAX_SPEED));
@@ -139,7 +148,9 @@ public class Sanctuary {
         }
         return tx.execute(s -> {
             requirePresent(account, "not_in_sanctuary");
-            requirePresent(to, "player_not_present");
+            // #505: a friend can be invited from anywhere; the invitation waits in their friends list. Accepting still
+            // needs both players in the Sanctuary.
+            if (!social.areFriends(account, to)) requirePresent(to, "player_not_present");
             seats.requireFree(to);
             Long existing = seats.membership(account).orElse(null);
             if (existing != null) {

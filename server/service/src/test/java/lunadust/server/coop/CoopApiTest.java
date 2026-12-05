@@ -489,8 +489,8 @@ class CoopApiTest {
 
     @Test
     void aPairKeepsLayoutHistoryAndMineralTurnsAcrossNewParties() {
-        verifyPairLayoutHistory("canto1:tide_eye_matriarch", "12");
-        verifyPairLayoutHistory("canto1:tidewarden", "12");
+        verifyPairLayoutHistory("canto1:tide_eye_matriarch", "13");
+        verifyPairLayoutHistory("canto1:tidewarden", "13");
     }
 
     private void verifyPairLayoutHistory(String scenario, String version) {

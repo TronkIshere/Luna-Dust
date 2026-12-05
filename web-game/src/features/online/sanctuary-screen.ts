@@ -13,6 +13,7 @@ import type { Screen } from '../../shared/screen';
 import { assistance, company, coop, street, type CoopRun, type Street } from './api';
 import { bountiesPanel, call, recoveryPanel, record, tradePanel, type Panel } from './services';
 import { forgePanel, hostedBoard, marketPanel, provisionsPanel } from './town';
+import { friendsPanel } from './friends';
 import { openQuestBoard, type Preparation } from '../../shared/quest-board';
 import { openRegionMap } from '../../play/region-map';
 
@@ -56,8 +57,10 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
     say(
       failure.kind === 'update_required' ? t('ui.error.update_required') : t('ui.shared.refused', failureCode(failure)),
     );
+  // In-game names (#505) from the latest snapshot; an account without a profile keeps the numbered label.
+  const names = new Map<string, string>();
   const name = (account: string, you: string) =>
-    account === you ? t('ui.shared.you') : t('ui.shared.player', account);
+    account === you ? t('ui.shared.you') : names.get(account) || t('ui.shared.player', account);
 
   let snap: Street | null = null;
   let pos = { x: 0, y: 0 };
@@ -102,6 +105,22 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
   };
   const duelRoster = () => (chosen.size === 2 ? [...chosen] : roster.slice(0, 2));
   services.append(
+    h(
+      'button',
+      {
+        id: 'open-friends',
+        click: () =>
+          openService((c) =>
+            friendsPanel(
+              api,
+              signal,
+              c,
+              snap?.party ? null : (to) => void act('/sanctuary/invitations', { to }).then(() => service?.close()),
+            ),
+          ),
+      },
+      t('web.social.title'),
+    ),
     h(
       'button',
       { id: 'open-trades', click: () => openService((c) => tradePanel(api, snap?.you ?? '', '', signal, c)) },
@@ -194,6 +213,11 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
 
   function present(view: Street): void {
     snap = view;
+    for (const p of view.players) if (p.name) names.set(p.account, p.name);
+    for (const i of view.invitations) {
+      if (i.from_name) names.set(i.from, i.from_name);
+      if (i.to_name) names.set(i.to, i.to_name);
+    }
     for (const row of view.players) {
       if (row.account === view.you) {
         if (entering || sent === null) {
@@ -209,7 +233,13 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
     }
     for (const account of [...peers.keys()])
       if (!view.players.some((p) => p.account === account)) peers.delete(account);
-    const shown = JSON.stringify([view.players.map((p) => p.account), view.invitations, view.party, roster, routes]);
+    const shown = JSON.stringify([
+      view.players.map((p) => [p.account, p.name, p.friend]),
+      view.invitations,
+      view.party,
+      roster,
+      routes,
+    ]);
     if (shown !== shownSocial) {
       shownSocial = shown;
       drawSocial(view);
@@ -243,8 +273,8 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
       ...view.players.map((p) =>
         h(
           'li',
-          { 'data-account': p.account },
-          name(p.account, you),
+          { 'data-account': p.account, ...(p.friend ? { 'data-friend': '' } : {}) },
+          p.friend ? `★ ${name(p.account, you)}` : name(p.account, you),
           p.account !== you && party === null
             ? h(
                 'button',
