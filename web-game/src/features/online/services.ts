@@ -5,14 +5,20 @@ import type { ApiClient, Failure, Result } from '../../shared/api';
 import { h } from '../../shared/dom';
 import { display, t } from '../../shared/i18n';
 
-type Json = Record<string, unknown>;
-const record = (value: unknown): value is Json => typeof value === 'object' && value !== null;
-const list = (value: unknown): Json[] => (Array.isArray(value) ? value.filter(record) : []);
-const text = (value: unknown): string =>
+export type Json = Record<string, unknown>;
+export const record = (value: unknown): value is Json => typeof value === 'object' && value !== null;
+export const list = (value: unknown): Json[] => (Array.isArray(value) ? value.filter(record) : []);
+export const text = (value: unknown): string =>
   typeof value === 'string' ? value : typeof value === 'number' ? String(value) : '';
-const code = (failure: Failure): string => (failure.kind === 'rejected' ? failure.code : failure.kind);
+export const code = (failure: Failure): string => (failure.kind === 'rejected' ? failure.code : failure.kind);
 
-function call(api: ApiClient, method: 'GET' | 'POST' | 'DELETE', path: string, signal: AbortSignal, body?: unknown) {
+export function call(
+  api: ApiClient,
+  method: 'GET' | 'POST' | 'DELETE',
+  path: string,
+  signal: AbortSignal,
+  body?: unknown,
+) {
   return api.request<Json>({
     method,
     path,
@@ -29,7 +35,7 @@ export interface Panel {
 }
 
 /** One service panel at a time over the street; polling stops when it closes or the screen is left. */
-function panel(id: string, title: string, signal: AbortSignal, onClose: () => void) {
+export function panel(id: string, title: string, signal: AbortSignal, onClose: () => void) {
   const notice = h('p', { class: 'notice', role: 'status' });
   const body = h('div', { class: 'rows' });
   let timer: ReturnType<typeof setInterval> | undefined;

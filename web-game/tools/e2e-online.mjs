@@ -566,6 +566,93 @@ scenarios['trade-stale-rejoin-abandon'] = async () => {
   return { rejoined, stale, committed, confirm_calls: confirms, abandoned, recovery, bounty_area: 'joined and left' };
 };
 
+// #450 R26, R28–R30: the town services read the service and show its refusals; the board's pages and detail follow
+// the read contract. One real write per group where a new account can make one.
+scenarios['town-services'] = async () => {
+  requests = [];
+  const tag = randomUUID().slice(0, 8);
+  const a = await client('A', `web-town-${tag}@example.test`, true);
+  const page = a.page;
+  const status = (sel) => page.$eval(sel, (p) => p.querySelector('.notice, #board-status')?.textContent ?? '');
+  // Quest Board: first page, a detail if any paper exists, the activity page, and Escape back to the street.
+  await page.click('#open-board');
+  await page.waitForSelector('#quest-board[data-page]', { timeout: 15000 });
+  const board = await page.$eval('#quest-board', (b) => ({
+    source: b.dataset.source,
+    total: Number(b.dataset.total),
+    status: b.querySelector('#board-status')?.textContent ?? '',
+  }));
+  let paper = null;
+  if (board.total > 0) {
+    await page.click('#board-papers [data-paper]');
+    await page.waitForSelector('#board-detail:not([hidden]) h3', { timeout: 15000 });
+    paper = await page.$eval('#board-detail', (d) => ({ id: d.dataset.paper, facts: d.querySelectorAll('dt').length }));
+    await page.keyboard.press('Escape');
+  }
+  await page.click('#board-activity');
+  await page.waitForSelector('#board-activity-list [data-action="parties"]', { timeout: 15000 });
+  // A real write: forming a party from the board (or the service's refusal, shown, not guessed).
+  await page.click('#board-activity-list [data-action="parties"]');
+  // The write is followed by a fresh read of the activity; the status then holds the outcome (not "Reading papers…").
+  await page.waitForFunction(
+    () => {
+      const text = document.querySelector('#board-status')?.textContent ?? '';
+      return text !== '' && !text.endsWith('…');
+    },
+    null,
+    { timeout: 15000 },
+  );
+  const formed = await page.$eval('#board-status', (p) => p.textContent);
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('#quest-board', { state: 'detached' });
+  // Provisions: the counter's prices and Gold, and one purchase (bought, or refused for Gold).
+  await page.click('#open-provisions');
+  await page.waitForSelector('#provisions [data-provision]', { timeout: 15000 });
+  const gold = await page.$eval('#provisions', (p) => Number(p.dataset.gold));
+  await page.click('#provisions [data-provision]');
+  await page.waitForFunction(() => (document.querySelector('#provisions .notice')?.textContent ?? '') !== '', null, {
+    timeout: 15000,
+  });
+  const provision = await status('#provisions');
+  await page.click('#provisions .close');
+  // Forge: recipes by group, a quote with materials; Craft stays disabled without Gold or materials.
+  await page.click('#open-forge');
+  await page.waitForSelector('#forge #forge-recipe option', { state: 'attached', timeout: 15000 });
+  const forge = await page.$eval('#forge', (f) => ({
+    recipes: f.querySelectorAll('#forge-recipe option').length,
+    quote: f.querySelector('#forge-quote')?.textContent ?? '',
+    craft_enabled: !f.querySelector('#forge-confirm')?.disabled,
+  }));
+  await page.click('#forge-maintenance-tab');
+  const gear = await page.$$eval('#forge-gear option', (o) => o.length);
+  await page.click('#forge .close');
+  // Market: balance, the smith gate for a new account, each tab, and the guild orders page.
+  await page.click('#open-market');
+  await page.waitForSelector('#market-balance', { timeout: 15000 });
+  await page.waitForFunction(
+    () => !/Loading/.test(document.querySelector('#market .notice')?.textContent ?? ''),
+    null,
+    { timeout: 15000 },
+  );
+  const market = {
+    balance: await page.$eval('#market-balance', (b) => b.textContent),
+    notice: await status('#market'),
+  };
+  for (const tab of ['sell', 'history', 'orders']) await page.click(`#market-tab-${tab}`);
+  market.orders = await page.$eval('#market', (m) => m.querySelector('.rows')?.textContent ?? '');
+  await page.screenshot({ path: join(OUT, 'online-town.png') });
+  await page.click('#market .close');
+  assert(a.errors.length === 0, `page errors: ${a.errors.join(' | ')}`);
+  await a.context.close();
+  assert(board.source === 'hosted' && /^\d+$/.test(String(board.total)), `board: ${JSON.stringify(board)}`);
+  assert(forge.recipes > 0, 'the forge listed no recipes');
+  const writes = requests
+    .filter((r) => r.method === 'POST' && /provisions|quest-board/.test(r.path))
+    .map((r) => r.path);
+  return { board, paper, formed, gold, provision, forge, gear_rows: gear, market, writes };
+};
+
 mkdirSync(OUT, { recursive: true });
 const results = {};
 let failed = 0;
