@@ -6,6 +6,7 @@
 import Phaser from 'phaser';
 import { createAnimations, queueAssets, type Manifest } from './assets';
 import { TILE, type Point, type Zone } from '../play/story';
+import { claimWalking, pressed } from '../shared/input';
 
 const VIEW = { w: 640, h: 360 };
 const SPEED = 100;
@@ -44,7 +45,6 @@ class CantoScene extends Phaser.Scene {
   private layer: Phaser.GameObjects.Container | null = null;
   private hero!: Phaser.GameObjects.Sprite;
   private marker!: Phaser.GameObjects.Text;
-  private keys: Record<string, Phaser.Input.Keyboard.Key> = {};
   private facing = 'S';
   ready!: () => void;
 
@@ -75,20 +75,6 @@ class CantoScene extends Phaser.Scene {
       })
       .setOrigin(0.5, 1)
       .setDepth(11);
-    const board = this.input.keyboard;
-    if (board) {
-      for (const [name, code] of Object.entries({
-        up: 'UP',
-        down: 'DOWN',
-        left: 'LEFT',
-        right: 'RIGHT',
-        w: 'W',
-        a: 'A',
-        s: 'S',
-        d: 'D',
-      }))
-        this.keys[name] = board.addKey(code, false);
-    }
     this.cameras.main.setZoom(2);
     this.cameras.main.startFollow(this.hero, true);
     this.ready();
@@ -159,9 +145,9 @@ class CantoScene extends Phaser.Scene {
   override update(_time: number, delta: number): void {
     const zone = this.zone;
     if (!zone) return;
-    const down = (...names: string[]) => names.some((n) => this.keys[n]?.isDown);
-    const dx = (down('right', 'd') ? 1 : 0) - (down('left', 'a') ? 1 : 0);
-    const dy = (down('down', 's') ? 1 : 0) - (down('up', 'w') ? 1 : 0);
+    // The bound walk actions (Settings > Controls), as canto_map.gd reads Input.get_vector.
+    const dx = (pressed('walk_right') ? 1 : 0) - (pressed('walk_left') ? 1 : 0);
+    const dy = (pressed('walk_down') ? 1 : 0) - (pressed('walk_up') ? 1 : 0);
     if ((dx === 0 && dy === 0) || !this.hooks.canMove()) {
       this.hero.anims.pause();
       return;
@@ -207,6 +193,7 @@ export function mountCantoMap(
     scene,
   });
   signal.addEventListener('abort', () => game.destroy(true), { once: true });
+  claimWalking(signal);
   return ready.then(() => ({
     show: (zone, at, flags, hidden) => scene.show(zone, at, flags, hidden),
     mark: (at, text) => scene.mark(at, text),

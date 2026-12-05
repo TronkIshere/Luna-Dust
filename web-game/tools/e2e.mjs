@@ -435,7 +435,8 @@ const scenarios = {
     await waitRoute('title');
     await page.getByRole('button', { name: 'Settings' }).click();
     await waitRoute('settings');
-    await page.selectOption('#language', 'vi');
+    await page.click('#tab-language');
+    await page.selectOption('#setting-language', 'vi');
     await page.waitForFunction(() => document.documentElement.lang === 'vi');
     await page.reload();
     await waitRoute('title');

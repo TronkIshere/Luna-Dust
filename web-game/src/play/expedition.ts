@@ -5,6 +5,8 @@
 import { h } from '../shared/dom';
 import { display, t } from '../shared/i18n';
 import { getSetting } from '../shared/settings';
+import { settingsPanel } from '../shared/settings-panel';
+import { matches } from '../shared/input';
 import type { Reply } from '../local/session';
 import { eventText, intentText, resultLines, statusName, stressTier, tierName } from './cues';
 import type { Intent, Settlement } from './cues';
@@ -142,6 +144,102 @@ export function playExpedition(host: ExpeditionHost, first: Reply, animate: bool
     }
   };
   document.addEventListener('keydown', skip, { signal: host.signal });
+  // Pause (pause_menu.gd): the menu action opens it outside a presentation; it decides nothing and leaving is a
+  // Desperate Retreat sent like any other command, so it is offered only where the view lists it.
+  let paused: HTMLElement | null = null;
+  let back: (() => void) | null = null; // the open sub-page's way back to the menu
+  const closePause = () => {
+    paused?.remove();
+    paused = null;
+    focusFirst();
+  };
+  function openPause(): boolean {
+    const view = current.view ?? {};
+    if (paused || timeline.playing || typeof view['ending'] === 'string') return false;
+    const combat = view['type'] === 'combat';
+    const actions = new Set(((view['expedition'] ?? {}) as Expedition).actions ?? []);
+    const box = h('section', { class: 'panel pause', id: 'pause', role: 'dialog', 'aria-labelledby': 'pause-title' });
+    paused = box;
+    const menu = () => {
+      back = null;
+      const leave = h(
+        'button',
+        {
+          id: 'pause-leave',
+          disabled: combat || busy || !actions.has('desperate_retreat'),
+          title: combat ? t('ui.pause.no_quit_combat') : '',
+          click: () => {
+            back = menu;
+            box.replaceChildren(
+              h('h2', { id: 'pause-title' }, t('ui.pause.leave_title')),
+              h('p', {}, t('ui.pause.leave_body')),
+              h(
+                'button',
+                { id: 'pause-confirm-leave', click: () => (closePause(), void act({ type: 'desperate_retreat' })) },
+                t('ui.pause.leave'),
+              ),
+              h('button', { id: 'pause-stay', click: menu }, t('ui.pause.stay')),
+            );
+          },
+        },
+        t('ui.pause.leave_expedition'),
+      );
+      const resume = h('button', { id: 'pause-resume', click: closePause }, t('ui.pause.resume'));
+      box.replaceChildren(
+        h('h2', { id: 'pause-title' }, t('ui.pause.title')),
+        resume,
+        h(
+          'button',
+          {
+            id: 'pause-settings',
+            click: () => {
+              back = menu;
+              box.replaceChildren(settingsPanel(host.signal, menu, menu));
+            },
+          },
+          t('ui.title.settings'),
+        ),
+        h(
+          'button',
+          {
+            id: 'pause-journal',
+            click: () => {
+              back = menu;
+              // The run's own journal: every event line shown so far, newest last.
+              const lines = [...log.querySelectorAll('li:not([hidden])')]
+                .slice(-30)
+                .map((li) => h('li', {}, li.textContent));
+              box.replaceChildren(
+                h('h2', { id: 'pause-title' }, t('ui.pause.journal')),
+                lines.length ? h('ol', { class: 'journal' }, ...lines) : h('p', {}, t('ui.journal.empty')),
+                h('button', { click: menu }, t('ui.common.back')),
+              );
+            },
+          },
+          t('ui.pause.journal'),
+        ),
+        leave,
+      );
+      resume.focus();
+    };
+    panel.append(box);
+    menu();
+    return true;
+  }
+  document.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.repeat || !matches('ui_cancel', event) || timeline.playing) return;
+      if (paused) {
+        // Back out of a sub-page first, as pause_menu.gd closes its overlay before resuming.
+        if (back) back();
+        else closePause();
+      } else if (!openPause()) return; // the result screen keeps the page's own Back
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    },
+    { signal: host.signal },
+  );
   // A hidden tab shows the rest of the reply at once: presentation never waits on a background timer.
   document.addEventListener('visibilitychange', () => document.hidden && timeline.skip(), { signal: host.signal });
 

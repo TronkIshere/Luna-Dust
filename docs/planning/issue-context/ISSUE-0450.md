@@ -151,22 +151,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
-- **Started:** —
-- **Branch:** — (planned: `feature/450-p15-systems-01`)
-- **PR:** —
+- **Status:** IN PROGRESS
+- **Started:** 2026-12-05
+- **Branch:** feature/450-p15-systems-01 (settings, controls, credits, onboarding, pause)
+- **PR:** first PR: R02/R03/R04/R13/R18
 - **Last verified commit:** —
 - **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/3 verified
+- **Work completed:** PR 1: full settings panel (src/shared/settings-panel.ts) with the Godot tabs, rows and string IDs; keyboard and controller rebinding (src/shared/input.ts: 8 actions, Godot defaults, Gamepad API as Pad<i> codes, same-kind replacement); the street and Canto map walk on bound actions; credits route; first-visit onboarding on the local Sanctuary; pause menu in runs (resume, settings, journal, leave = Desperate Retreat with confirm, disabled in combat or while a command is pending); window scale, brightness, fullscreen, reduced motion and flicker reduction applied; portrait/touch notice.
+- **Files changed:** web-game/src/shared/{input,input.test,settings-panel,onboarding}.ts, src/features/settings/settings-screen.ts, src/features/title/{credits-screen,title-screen}.ts, src/features/local/local-screen.ts, src/features/online/sanctuary-screen.ts, src/play/expedition.ts, src/render/{battle,canto-map}.ts, src/app/{main,router,styles}, src/shared/screen.ts, strings, tools/e2e.mjs, tools/e2e-local.mjs; docs/planning/phases/evidence/p15-systems/README.md
+- **Tests run and results:** e2e 11/11, e2e-local 13/13 (new systems), e2e-play 10/10, e2e-campaign PASS, e2e-online 5/5, unit 45
+- **AC status:** AC2 (input, focus, scaling, localization, settings parity; gamepad and touch dispositions) evidenced in p15-systems README; AC1/AC3/AC4/AC5 pending the hub, notebook, region map, quest board, forge, market and provisions PRs
 - **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
+- **Known limitations / remaining work:** closeups, cinematic_intensity, shake, distortion_off, colorblind_icons, plain_warning are saved but the browser stage has no such effects yet; playtest consent (R02) not ported (no browser playtest log); R11 hub tabs, R17 notebook, R31 region map, R26-R30 remain
 - **Blockers:** #442 open, #445 open
-- **Decisions made during execution:** —
+- **Decisions made during execution:** Controller buttons are key codes Pad<i> so one binding table serves keyboard and controller; the browser's standard d-pad indices 12-15 replace Godot's 11-14.
 - **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #442, #445 are open. Do not create a branch.
+- **Next exact action:** Merge PR 1; then PR 2: Sanctuary hub tabs (R11), notebook (R17), region map (R31)
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0442.md, ISSUE-0445.md; the documents in §C
 
 ### Upstream change notices
@@ -177,4 +177,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-12-05 | PR 1 settings/controls/credits/onboarding/pause |

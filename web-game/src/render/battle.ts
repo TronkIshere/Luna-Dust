@@ -5,6 +5,7 @@
 // shortcut: no normal-mapped lights, cinematics, status effects or boss environments, and enemies are scaled per
 // sheet size rather than by their measured silhouettes; the art pass of #445 adds them.
 import Phaser from 'phaser';
+import { getSetting } from '../shared/settings';
 import { createAnimations, loadManifest, queueAssets, type Manifest } from './assets';
 import type { WireEvent } from '../play/timeline';
 import { fighterArt, foeArt, type Fighter } from './fighter-art';
@@ -211,7 +212,9 @@ class BattleScene extends Phaser.Scene {
         const skill = typeof event['skill_id'] === 'string' ? event['skill_id'].replace(/^canto1:/, '') : '';
         this.clip(actor, [skill, skill.slice(skill.indexOf('_') + 1), 'attack', 'strike', 'guard']);
         const lunge = actor.data.side === 'party' ? 12 : -12;
-        this.tweens.add({ targets: actor.sprite, x: actor.sprite.x + lunge, duration: 120, yoyo: true });
+        // combat_feedback.gd: no lunge with reduced combat motion.
+        if (!getSetting('reduced_combat_motion'))
+          this.tweens.add({ targets: actor.sprite, x: actor.sprite.x + lunge, duration: 120, yoyo: true });
         return;
       }
       case 'hp_changed': {
@@ -230,7 +233,9 @@ class BattleScene extends Phaser.Scene {
         this.tweens.add({ targets: [unit.bar, unit.back], alpha: 0, duration: 300 });
         return;
       case 'last_breath':
-        if (unit?.sprite instanceof Phaser.GameObjects.Sprite) unit.sprite.setTint(0xff8a80);
+        // No colour flash with flicker reduction (combat_feedback.gd set_flicker_enabled).
+        if (unit?.sprite instanceof Phaser.GameObjects.Sprite && !getSetting('flicker_reduction'))
+          unit.sprite.setTint(0xff8a80);
         return;
       case 'last_breath_ended':
         if (unit?.sprite instanceof Phaser.GameObjects.Sprite) unit.sprite.clearTint();

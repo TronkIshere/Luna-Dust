@@ -320,3 +320,60 @@ select:focus-visible {
   gap: 0.5rem;
   flex-wrap: wrap;
 }
+
+/* Settings (#450) */
+#screen {
+  filter: brightness(var(--brightness, 1));
+}
+.settings .tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+.settings [role='tab'][aria-selected='true'] {
+  outline: 2px solid var(--accent);
+}
+.settings .setting {
+  display: grid;
+  grid-template-columns: minmax(12rem, 1fr) auto auto;
+  gap: 0.5rem;
+  align-items: center;
+}
+.settings .bindings td,
+.settings .bindings th {
+  padding: 0.15rem 0.5rem;
+  text-align: left;
+}
+.expedition {
+  position: relative;
+}
+.expedition .pause {
+  position: absolute;
+  inset: 10% 20% auto;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+/* Window scale (Settings › Display): the game canvases grow to at most that multiple of 640 px. */
+.expedition .arena,
+.campaign .canto-map,
+.online canvas {
+  max-width: calc(640px * var(--scale, 3));
+}
+/* Portrait and touch-only screens are outside the product target (P15_SOURCE_INVENTORY §6): say so plainly. */
+.layout-notice {
+  display: none;
+}
+@media (orientation: portrait), (hover: none) and (pointer: coarse) {
+  .layout-notice {
+    display: block;
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 30;
+    margin: 0;
+    padding: 0.75rem;
+    background: #2a1f14;
+    text-align: center;
+  }
+}

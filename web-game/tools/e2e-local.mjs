@@ -226,6 +226,71 @@ const scenarios = {
     };
   },
 
+  // #450 SYSTEMS: settings tabs and key rebinding, credits, onboarding on a new Sanctuary, and the pause menu.
+  async systems() {
+    await fresh();
+    await page.goto(ORIGIN);
+    await page.waitForFunction(() => document.body.dataset.route === 'title');
+    await page.getByRole('button', { name: 'Settings' }).click();
+    await page.waitForSelector('#settings');
+    const tabs = await page.$$eval('#settings [role="tab"]', (b) => b.map((x) => x.dataset.tab));
+    await page.click('#tab-controls');
+    await page.click('[data-rebind="walk_up:key"]');
+    await page.keyboard.press('KeyI');
+    const rebound = await page.$eval('[data-rebind="walk_up:key"]', (b) => b.textContent);
+    await page.click('#tab-display');
+    await page.$eval('#setting-brightness', (s) => {
+      s.value = '1.25';
+      s.dispatchEvent(new Event('input'));
+    });
+    await page.click('#tab-accessibility');
+    await page.check('#setting-flicker_reduction');
+    await shots('settings');
+    await page.reload();
+    await page.waitForFunction(() => document.body.dataset.route === 'title');
+    const kept = await page.evaluate(() => ({
+      brightness: getComputedStyle(document.documentElement).getPropertyValue('--brightness'),
+      controls: localStorage.getItem('luna.controls'),
+      settings: JSON.parse(localStorage.getItem('luna.settings') ?? '{}'),
+    }));
+    assert(kept.brightness === '1.25', `brightness after reload: ${kept.brightness}`);
+    assert(JSON.parse(kept.controls).walk_up[0] === 'KeyI', `controls after reload: ${kept.controls}`);
+    await page.getByRole('button', { name: 'Credits' }).click();
+    await page.waitForSelector('#credits a');
+    const credits = await page.$$eval('#credits a', (a) => a.length);
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => document.body.dataset.route === 'title');
+    // Onboarding opens over a Sanctuary with no settled expedition, once.
+    await openLocal();
+    await page.waitForSelector('#onboarding');
+    for (let i = 0; i < 5; i++) await page.click('#onboarding-next');
+    const last = await page.$eval('#onboarding-next', (b) => b.textContent);
+    await page.click('#onboarding-next');
+    await page.reload();
+    await openLocal();
+    const again = await page.$('#onboarding');
+    assert(!again, 'onboarding showed again after it was finished');
+    // Pause: Escape opens it; Journal and Settings are sub-pages Escape backs out of; Leave confirms a retreat.
+    await startRun();
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('#pause');
+    await page.click('#pause-journal');
+    const journal = await page.$eval('#pause', (p) => p.querySelectorAll('li').length);
+    await page.keyboard.press('Escape');
+    await page.click('#pause-settings');
+    await page.waitForSelector('#pause #settings');
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('#pause-resume');
+    await shots('pause');
+    const before = (await runState()).revision;
+    await page.click('#pause-leave');
+    await page.click('#pause-confirm-leave');
+    await nextRun(before);
+    const ending = (await runState()).ending;
+    assert(ending === 'desperate_retreat', `leaving from pause ended as ${ending}`);
+    return { tabs, rebound, kept, credit_links: credits, onboarding_last_button: last, journal_lines: journal, ending };
+  },
+
   // AC1/AC2/AC5: once cached, local play works with the network off; /api replies are never cached.
   async offline() {
     await fresh();

@@ -62,5 +62,7 @@
   "web.campaign.locked": "Cổng đang khóa. Hãy làm bước được đánh dấu.",
   "web.campaign.contract": "Hợp đồng: %s",
   "web.campaign.embark": "Lên đường",
-  "web.online.enter": "Vào Thánh địa"
+  "web.online.enter": "Vào Thánh địa",
+  "web.settings.reset_controls": "Đặt lại phím",
+  "web.layout_unsupported": "Luna Dust dành cho màn hình ngang, dùng bàn phím và chuột hoặc tay cầm."
 }
