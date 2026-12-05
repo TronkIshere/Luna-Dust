@@ -1,12 +1,19 @@
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it } from 'vitest';
 import { AssetError, exportAssets, readSpriteFrames } from './export-assets.mjs';
 
 const game = resolve(import.meta.dirname, '../../game');
 const barber = join(game, 'assets/art/characters/base/walk/barber.tres');
-const scratch = () => mkdtempSync(join(tmpdir(), 'luna-assets-'));
+// Each export writes ~100 MB: every scratch folder is removed when the file's tests end.
+const made = [];
+const scratch = () => {
+  const dir = mkdtempSync(join(tmpdir(), 'luna-assets-'));
+  made.push(dir);
+  return dir;
+};
+afterAll(() => made.forEach((dir) => rmSync(dir, { recursive: true, force: true })));
 
 function broken(edit) {
   const file = join(scratch(), 'broken.tres');
