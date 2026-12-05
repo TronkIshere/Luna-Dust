@@ -153,7 +153,7 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
+- **Status:** DEFERRED (closed under D-70)
 - **Started:** —
 - **Branch:** — (planned: `integration/453-p15-wallet-01`)
 - **PR:** —
@@ -162,13 +162,13 @@ Synchronised from the GitHub issue:
 - **Work completed:** —
 - **Files changed:** —
 - **Tests run and results:** —
-- **AC status:** 0/3 verified
+- **AC status:** Not implemented in P15: the Owner approved R32–R34 as a P15 exception (D-70, 2026-12-05) under D-64 HOLD
 - **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
+- **Known limitations / remaining work:** Browser wallet link, custody and LD counter pages; Java preparation, status and receipt paths for sale, funded orders and character records; signing and finality recovery. All restart after an Owner decision that reopens devnet.
 - **Blockers:** #442 open, #452 open
 - **Decisions made during execution:** —
 - **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #442, #452 are open. Do not create a branch.
+- **Next exact action:** Reopen as a new issue in the phase that lifts D-64
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0442.md, ISSUE-0452.md; the documents in §C
 
 ### Upstream change notices
@@ -179,4 +179,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-12-05 | closed as deferred (D-70) |

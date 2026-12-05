@@ -2,7 +2,7 @@
 
 Date 2026-12-05. One integrated candidate was run once through every existing suite. The raw results are in [`p15-gate/`](p15-gate/), with the summary in `run.log`.
 
-**Result: PASS on every wallet-free route. One exception is pending: the wallet routes R32–R34 (D-64).** The owner's ruling on 2026-12-05 is to run on local hosting, so the candidate is served by the local host, not a public URL.
+**Result: PASS.** The wallet routes R32–R34 are an approved exception (D-70, Owner, 2026-12-05). The owner's ruling on 2026-12-05 is to run on local hosting, so the candidate is served by the local host, not a public URL.
 
 ## Evidence manifest (AC5)
 | Piece | Identity |
@@ -24,7 +24,7 @@ The route table is in [p15-systems README, PR 3](p15-systems/README.md#ac1-every
 | Routes | Disposition | Evidence |
 | --- | --- | --- |
 | R01–R31 | Ported (R02 and R06 have recorded dispositions) | #442, #444, #445, #449, #450 evidence; this run |
-| R32 wallet link, R33 item custody, R34 LD counter | **Exception, pending the owner:** restricted under D-64. The qualification stack runs no wallet services, and #453 is open. | [#453 comment](https://github.com/TronkIshere/Luna-Dust/issues/453) |
+| R32 wallet link, R33 item custody, R34 LD counter | **Approved exception (D-70):** restricted under D-64; desktop pilot only. #453 is closed as deferred. | [#453 comment](https://github.com/TronkIshere/Luna-Dust/issues/453) |
 
 Gates that are applied and stay visible:
 - online routes need sign-in;
@@ -70,5 +70,5 @@ Gates that are applied and stay visible:
 ## Exceptions
 | Exception | Owner | Effect on parity | State |
 | --- | --- | --- | --- |
-| R32–R34 wallet routes not in the browser (#453) | Owner (D-64) | Wallet link, custody and the LD counter stay desktop-pilot only. Wallet-free play is complete. | **Awaiting the owner:** approve as a P15 exception, or reopen devnet for qualification |
+| R32–R34 wallet routes not in the browser (#453) | Owner (D-64) | Wallet link, custody and the LD counter stay desktop-pilot only. Wallet-free play is complete. | Approved by the Owner on 2026-12-05 (D-70) |
 | Local hosting instead of a public URL (#454) | Owner (ruling 2026-12-05) | No public URL. Headers, update, rollback and monitoring are rehearsed on the local host. | Approved by the owner |
