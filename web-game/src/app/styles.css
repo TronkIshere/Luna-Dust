@@ -255,6 +255,32 @@ select:focus-visible {
   margin: 0;
   text-shadow: 0 0 3px #060707;
 }
+/* #505: players on this zone, a small list over the map's top-right corner; hidden while nobody is near. */
+.campaign .nearby {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.75rem;
+  margin: 0;
+  padding: 0.35rem 0.6rem;
+  list-style: none;
+  background: rgb(12 11 16 / 0.72);
+  border: 1px solid #5a4d3a;
+  font-size: 0.85rem;
+  max-height: 40%;
+  overflow: auto;
+}
+.campaign .nearby:empty {
+  display: none;
+}
+.campaign .nearby::before {
+  content: attr(aria-label);
+  display: block;
+  font-size: 0.75rem;
+  opacity: 0.7;
+}
+.campaign .nearby li[data-friend] {
+  color: #d2a04a;
+}
 .campaign .story {
   /* Over the map and over a contract's run (room dialogues). */
   position: fixed;
@@ -325,6 +351,18 @@ select:focus-visible {
   flex-wrap: wrap;
   gap: 0.5rem;
   margin-top: 1rem;
+}
+/* #505: the friends panel lists with the same rows as the street's player list. */
+.online .friend-search {
+  display: flex;
+  margin-bottom: 0.5rem;
+}
+.online .service .muted {
+  opacity: 0.7;
+}
+.online .service h3 {
+  margin: 0.75rem 0 0.25rem;
+  font-size: 1rem;
 }
 .online .service {
   margin-top: 1rem;
