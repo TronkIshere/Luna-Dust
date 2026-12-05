@@ -17,11 +17,16 @@ const ROUTES: Record<RouteName, () => Promise<{ default: Screen }>> = {
   credits: () => import('../features/title/credits-screen'),
 };
 
+/** Routes a signed-out visitor may open. */
+const PUBLIC = new Set<RouteName>(['title', 'settings', 'sign-in', 'credits']);
+
 export function createRouter(root: HTMLElement, api: ApiClient, announce: (text: string) => void) {
   let current: AbortController | undefined;
   let entries = 0;
 
   async function go(route: RouteName, next?: RouteName): Promise<void> {
+    // Playing needs an account (#503, D-71): a play route signed out goes to sign-in and comes back after.
+    if (!PUBLIC.has(route) && !api.signedIn) return go('sign-in', route);
     current?.abort();
     const leave = new AbortController();
     current = leave;

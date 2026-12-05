@@ -11,12 +11,12 @@ web-game/
   index.html            entry page: CSP, #screen, #banner, live region
   src/app/              boot (main.ts), router and route table, styles
   src/features/         title, settings, account (sign-in), guild (the Java-backed sample), local (local play)
-  src/local/            local rules Worker, local session, IndexedDB save
+  src/local/            single-player rules Worker, session, account save (/saves/v1)
   src/render/           Phaser: asset manifest loader, title backdrop
   src/shared/           API transport, screen contract, settings, input, i18n, update check
   tools/                asset converter (+ tests), rules build and golden check, e2e, failure demonstrations
   rules/                Maven project: server/rules + server/runtime → TeaVM → rules/target/js/rules.js
-  public/sw.js          offline cache for one build
+  public/sw.js          retires the old offline worker (#503)
   public/generated/     converter output, not committed
   dist/                 build output, not committed
 ```
@@ -27,21 +27,21 @@ Sources it reads from the rest of the repository: Godot art through [`tools/asse
 
 Node 22.12 or later (tested on 26.13.1), and a JDK 21 or later for the rules build (it runs the server's Maven wrapper). Every dependency is pinned exactly in `package-lock.json` and `rules/pom.xml`.
 
-| Command                                   | Does                                                                                                                                                                                                   |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `npm ci`                                  | Install the locked dependencies                                                                                                                                                                        |
-| `npm run typecheck`                       | `tsc --noEmit`, strict                                                                                                                                                                                 |
-| `npm run lint`                            | ESLint, including the import boundaries                                                                                                                                                                |
-| `npm run format:check` / `npm run format` | Prettier                                                                                                                                                                                               |
-| `npm test`                                | Vitest: transport, settings, converter                                                                                                                                                                 |
-| `npm run rules`                           | TeaVM-compile the Java rules to `rules/target/js/rules.js` (about 25 s)                                                                                                                                |
-| `npm run rules:check`                     | Replay the 11 P15 golden traces through the compiled rules in Node and round-trip a save                                                                                                               |
-| `npm run build`                           | `rules`, `assets` (convert the Godot sources, publish the rules bundle and content pack), then `vite build` into `dist/`, with `dist/.vite/manifest.json`, `dist/version.json` and `dist/offline.json` |
-| `npm run check`                           | All of the above in order, then `rules:check`; `validate_local.py --web-only` runs it after `npm ci`                                                                                                   |
-| `npm run dev`                             | Dev server; `/api` is proxied to `LUNA_API` (default `http://127.0.0.1:18095`)                                                                                                                         |
-| `npm run e2e`                             | Chrome against `dist/` and the real Java service at `LUNA_API` (see below)                                                                                                                             |
-| `npm run e2e:local`                       | Chrome against `dist/`: local play, resume, offline, save import and export, storage failures                                                                                                          |
-| `node tools/demonstrate-failures.mjs`     | Plants three known defects one at a time and shows that the e2e catches each one                                                                                                                       |
+| Command                                   | Does                                                                                                                                                                               |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm ci`                                  | Install the locked dependencies                                                                                                                                                    |
+| `npm run typecheck`                       | `tsc --noEmit`, strict                                                                                                                                                             |
+| `npm run lint`                            | ESLint, including the import boundaries                                                                                                                                            |
+| `npm run format:check` / `npm run format` | Prettier                                                                                                                                                                           |
+| `npm test`                                | Vitest: transport, settings, converter                                                                                                                                             |
+| `npm run rules`                           | TeaVM-compile the Java rules to `rules/target/js/rules.js` (about 25 s)                                                                                                            |
+| `npm run rules:check`                     | Replay the 11 P15 golden traces through the compiled rules in Node and round-trip a save                                                                                           |
+| `npm run build`                           | `rules`, `assets` (convert the Godot sources, publish the rules bundle and content pack), then `vite build` into `dist/`, with `dist/.vite/manifest.json`, and `dist/version.json` |
+| `npm run check`                           | All of the above in order, then `rules:check`; `validate_local.py --web-only` runs it after `npm ci`                                                                               |
+| `npm run dev`                             | Dev server; `/api` is proxied to `LUNA_API` (default `http://127.0.0.1:18095`)                                                                                                     |
+| `npm run e2e`                             | Chrome against `dist/` and the real Java service at `LUNA_API` (see below)                                                                                                         |
+| `npm run e2e:local`                       | Chrome against `dist/`: sign-in, single-player, resume, server save, conflicts, save failures                                                                                      |
+| `node tools/demonstrate-failures.mjs`     | Plants three known defects one at a time and shows that the e2e catches each one                                                                                                   |
 
 The online e2e and failure demonstrations need the Java service; the local e2e needs it only for its isolation check. Start a local staging stack from `server/` with `docker compose -p luna-dust-p15 --env-file <env> -f compose.staging.yml up -d --build`. The env file sets `LUNA_DB_PASSWORD`, `LUNA_JWT_SECRET` and `LUNA_STAGING_PORT=18095`, and is kept outside the repository. Then run `LUNA_API=http://127.0.0.1:18095 npm run e2e`. Chrome is found at its Windows install path; set `CHROME` otherwise.
 
@@ -62,7 +62,7 @@ The sample screen is `src/features/guild/`. It reads and writes `/sanctuary/guil
 
 ## Local play
 
-Continue and New Game open the local game: the rules Worker, the save in IndexedDB, export and import, and recovery when storage fails. The rules, the save format, the compatibility table and the offline cache are in [CONVENTIONS.md §6](CONVENTIONS.md#6-local-play), with evidence in [p15-local](../docs/planning/phases/evidence/p15-local/README.md). The first open of the local game took 1.16 s on loopback (Worker start, rules and pack load, save open). Its downloads are pinned for offline use with the rest of the build:
+Continue and New Game need a signed-in account (#503). They open the single-player game: the rules Worker, the save kept on the account, export and import, and recovery when saving fails. The rules, the save format and the compatibility table are in [CONVENTIONS.md §6](CONVENTIONS.md#6-local-play), with evidence in [p15-local](../docs/planning/phases/evidence/p15-local/README.md). The first open of the local game took 1.16 s on loopback (Worker start, rules and pack load, save open). Its downloads:
 
 | Local runtime file                      | Raw            | gzip            |
 | --------------------------------------- | -------------- | --------------- |

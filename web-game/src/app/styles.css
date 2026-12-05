@@ -74,6 +74,26 @@ select:focus-visible {
 .notice:empty {
   display: none;
 }
+/* Sign-up (#503): a label over each input, a short hint under it, and the terms checkbox on one line. */
+.form .field {
+  display: grid;
+  gap: 0.2rem;
+}
+.form .hint {
+  margin: -0.2rem 0 0.2rem;
+  font-size: 0.85em;
+  opacity: 0.8;
+}
+.form .check {
+  display: flex;
+  gap: 0.4rem;
+  align-items: flex-start;
+}
+.signed-in {
+  margin: 0;
+  text-align: center;
+  opacity: 0.85;
+}
 #banner {
   position: fixed;
   inset: 0 0 auto;

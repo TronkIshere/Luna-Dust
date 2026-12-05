@@ -5,6 +5,7 @@
 // party for both, with no extra command applied.
 // Usage: npm run build && node tools/e2e-online.mjs [--out dir] [--only name]
 // Env: LUNA_API (default http://127.0.0.1:18095), CHROME.
+import { signInFromTitle } from './e2e-account.mjs';
 import { randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { createServer, request as httpRequest } from 'node:http';
@@ -88,12 +89,8 @@ async function client(label, email, create) {
 }
 
 async function enter(page, email, create) {
-  await page.waitForFunction(() => document.body.dataset.route === 'title');
+  await signInFromTitle(page, email, PASSWORD, create);
   await page.getByRole('button', { name: 'Online (Sanctuary)' }).click();
-  await page.waitForFunction(() => document.body.dataset.route === 'sign-in');
-  await page.fill('#email', email);
-  await page.fill('#password', PASSWORD);
-  await page.getByRole('button', { name: create ? 'Create account' : 'Sign in' }).click();
   await page.waitForFunction(() => document.body.dataset.route === 'guild', null, { timeout: 30000 });
   await page.click('#enter-sanctuary');
   await page.waitForFunction(() => document.body.dataset.route === 'sanctuary' && document.body.dataset.account, null, {

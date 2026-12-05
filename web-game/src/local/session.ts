@@ -1,6 +1,8 @@
-// The browser's local session (#444): the same wire v2 envelopes the Godot LocalSession posts to the Java process,
-// answered by the rules Worker. It owns the save while open (a Web Lock keeps a second tab out) and writes every
-// change to IndexedDB. A storage failure never stops play; it is reported so the player can export.
+// The browser's single-player session (#444): the same wire v2 envelopes the Godot LocalSession posts to the Java
+// process, answered by the rules Worker. It owns the save while open (a Web Lock keeps a second tab out) and writes
+// every change to the account's save on the service (#503). A failed write never stops play; it is reported so the
+// player can export.
+import type { ApiClient } from '../shared/api';
 import { parseRecord, SAVE_FORMAT, SAVE_VERSION, SaveStore, StorageError } from './save-store';
 import type { SaveFiles, SaveRecord, StorageProblem } from './save-store';
 import type { Opened, Presented, RunJournal, Sent, WorkerCall, WorkerReply, WorkerRequest } from './protocol';
@@ -18,6 +20,7 @@ export interface LocalManifest {
 export type OpenFailure =
   | { kind: 'unsupported' }
   | { kind: 'busy' }
+  | { kind: 'save_unavailable'; problem: StorageProblem }
   | { kind: 'newer_save'; save: number }
   | { kind: 'unreadable'; detail: string }
   | { kind: 'runtime_failed'; detail: string };
@@ -81,14 +84,13 @@ async function takeLock(): Promise<(() => void) | null> {
 }
 
 export class LocalGame {
-  storageProblem: StorageProblem | null;
+  storageProblem: StorageProblem | null = null;
   private run: RunJournal | null;
   private files: SaveFiles;
   private readonly revisions = new Map<string, number>();
   private writing: Promise<void> = Promise.resolve();
   private listeners = new Set<() => void>();
   private closed = false;
-  private readonly storageOff: boolean;
 
   private constructor(
     private readonly worker: RulesWorker,
@@ -97,13 +99,10 @@ export class LocalGame {
     private readonly release: () => void,
     opened: Opened,
     run: RunJournal | null,
-    storageProblem: StorageProblem | null,
     readonly lostRun: boolean,
   ) {
     this.files = opened.files;
     this.run = opened.resumed === null ? null : run;
-    this.storageProblem = storageProblem;
-    this.storageOff = storageProblem !== null;
     this.resumed = opened.resumed === null ? null : (JSON.parse(opened.resumed) as Reply);
     if (this.resumed?.session_id && typeof this.resumed.revision === 'number')
       this.revisions.set(this.resumed.session_id, this.resumed.revision);
@@ -114,13 +113,13 @@ export class LocalGame {
 
   static async open(
     manifest: LocalManifest,
+    api: ApiClient,
   ): Promise<{ ok: true; game: LocalGame } | { ok: false; failure: OpenFailure; store: SaveStore }> {
-    const store = new SaveStore();
+    const store = new SaveStore(api);
     if (!localSupported()) return { ok: false, failure: { kind: 'unsupported' }, store };
     const release = await takeLock();
     if (!release) return { ok: false, failure: { kind: 'busy' }, store };
-    let record: SaveRecord | null = null;
-    let storageProblem: StorageProblem | null = null;
+    let record: SaveRecord | null;
     try {
       const slots = await store.read();
       if (slots.current === 'unreadable') {
@@ -129,8 +128,13 @@ export class LocalGame {
       }
       record = slots.current;
     } catch (error) {
-      // No storage (blocked, private mode): play from an empty save and say so.
-      storageProblem = error instanceof StorageError ? error.problem : 'failed';
+      // The save lives on the service: without it there is nothing to play from, and an empty save must not replace it.
+      release();
+      return {
+        ok: false,
+        failure: { kind: 'save_unavailable', problem: error instanceof StorageError ? error.problem : 'failed' },
+        store,
+      };
     }
     if (record && record.save > SAVE_VERSION) {
       release();
@@ -147,16 +151,7 @@ export class LocalGame {
         files: record?.files ?? {},
         run: record?.run ?? null,
       });
-      const game = new LocalGame(
-        worker,
-        store,
-        manifest,
-        release,
-        opened,
-        record?.run ?? null,
-        storageProblem,
-        opened.lostRun,
-      );
+      const game = new LocalGame(worker, store, manifest, release, opened, record?.run ?? null, opened.lostRun);
       if (opened.lostRun) game.persist();
       return { ok: true, game };
     } catch (error) {
@@ -226,7 +221,7 @@ export class LocalGame {
     return reply;
   }
 
-  /** The save as a file the player can keep: the same record IndexedDB holds. */
+  /** The save as a file the player can keep: the same record the account holds. */
   exportRecord(): SaveRecord {
     return this.record();
   }
@@ -256,8 +251,6 @@ export class LocalGame {
   }
 
   private persist(): void {
-    // The stored save could not be read when this session opened: writing now could push it out of both slots.
-    if (this.storageOff) return;
     const record = this.record();
     this.writing = this.writing.then(async () => {
       let problem: StorageProblem | null = null;

@@ -1,4 +1,4 @@
-// Local play (#444): Continue and New Game open the local save and talk to the rules Worker, as the Godot client
+// Single-player (#444): Continue and New Game open the account's save (#503) and talk to the rules Worker, as the Godot client
 // talks to its bundled Java process. The run itself is drawn by the expedition surface (features/play, #445).
 import { showLoading } from '../../render/loading';
 import { audio } from '../../render/audio';
@@ -38,11 +38,13 @@ const STORAGE_TEXT: Record<StorageProblem, string> = {
   unavailable: 'web.local.storage_unavailable',
   full: 'web.local.storage_full',
   failed: 'web.local.storage_failed',
+  conflict: 'web.local.storage_conflict',
 };
 
 const FAILURE_TEXT: Record<OpenFailure['kind'], string> = {
   unsupported: 'web.local.unsupported',
   busy: 'web.local.busy',
+  save_unavailable: 'web.local.save_unavailable',
   newer_save: 'web.local.newer_save',
   unreadable: 'web.local.unreadable',
   runtime_failed: 'web.local.runtime_failed',
@@ -87,7 +89,7 @@ function confirmButton(label: string, confirm: string, act: () => void): HTMLBut
   return button;
 }
 
-const screen: Screen = async ({ root, signal, go, announce }) => {
+const screen: Screen = async ({ root, signal, api, go, announce }) => {
   const loading = showLoading(root, 'sanctuary', 2);
   signal.addEventListener('abort', () => loading.done(false), { once: true });
   const manifest = await localManifest(signal);
@@ -101,7 +103,7 @@ const screen: Screen = async ({ root, signal, go, announce }) => {
     announce(text);
   };
 
-  const opened = await LocalGame.open(manifest);
+  const opened = await LocalGame.open(manifest, api);
   loading.step();
   loading.done(opened.ok);
   if (left()) {
@@ -150,7 +152,7 @@ const screen: Screen = async ({ root, signal, go, announce }) => {
         }),
         pickFile((text) => void importInto(text, store, null), signal),
       );
-    } else if (failure.kind === 'busy' || failure.kind === 'runtime_failed') {
+    } else if (failure.kind === 'busy' || failure.kind === 'runtime_failed' || failure.kind === 'save_unavailable') {
       panel.append(h('button', { click: () => go('local') }, t('web.retry')));
     }
     panel.append(h('button', { click: () => go('title') }, t('ui.common.back')));
