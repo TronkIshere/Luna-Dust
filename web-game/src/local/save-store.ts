@@ -1,6 +1,7 @@
-// The local save in IndexedDB (#444, CONVENTIONS.md §6). Two slots: `current` and `previous`. Every write puts both in
-// one transaction, so an interrupted or failed write leaves the earlier pair whole. Local saves never hold online
-// credentials and the Java service has no way to accept one.
+// The single-player save (#444, CONVENTIONS.md §6), kept per account by the service (#503, D-71: /saves/v1). Two
+// slots: `current` and `previous`, always written together with the revision they were read at, so an interrupted
+// write leaves the earlier pair whole and a save changed on another device is refused, never overwritten.
+import type { ApiClient } from '../shared/api';
 
 export const SAVE_FORMAT = 'luna-local-save';
 /** Save version 1: the browser snapshot of the desktop save directory (Java `p3-local-settlement-v1` and cursors). */
@@ -25,29 +26,15 @@ export interface SaveRecord {
   } | null;
 }
 
-export type StorageProblem = 'unavailable' | 'full' | 'failed';
+export type StorageProblem = 'unavailable' | 'full' | 'failed' | 'conflict';
 
 export class StorageError extends Error {
   constructor(
     readonly problem: StorageProblem,
     cause?: unknown,
   ) {
-    super(`local save storage ${problem}`, { cause });
+    super(`save storage ${problem}`, { cause });
   }
-}
-
-const DB = 'luna-local';
-const SLOTS = 'slots';
-
-function problemOf(error: unknown): StorageProblem {
-  return error instanceof DOMException && error.name === 'QuotaExceededError' ? 'full' : 'failed';
-}
-
-function done(request: IDBRequest): Promise<unknown> {
-  return new Promise((resolve, reject) => {
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error ?? new Error('IndexedDB request failed'));
-  });
 }
 
 /** A file a person picked or a slot read back: accept only the documented shape. */
@@ -79,88 +66,82 @@ export function parseRecord(value: unknown): SaveRecord | undefined {
   return value as SaveRecord;
 }
 
-export class SaveStore {
-  private db: IDBDatabase | undefined;
+/** A slot's text as the service holds it: a record, or (unreadable) whatever was stored. */
+function decode(text: unknown): unknown {
+  if (typeof text !== 'string') return undefined;
+  try {
+    return JSON.parse(text) as unknown;
+  } catch {
+    return text;
+  }
+}
 
-  private async open(): Promise<IDBDatabase> {
-    if (this.db) return this.db;
-    if (typeof indexedDB === 'undefined') throw new StorageError('unavailable');
-    try {
-      const request = indexedDB.open(DB, 1);
-      request.onupgradeneeded = () => request.result.createObjectStore(SLOTS);
-      const db = (await done(request)) as IDBDatabase;
-      // The browser can delete the database under us (site data cleared); the next call opens a new one.
-      db.onclose = () => (this.db = undefined);
-      db.onversionchange = () => {
-        db.close();
-        this.db = undefined;
-      };
-      this.db = db;
-      return db;
-    } catch (error) {
-      throw new StorageError('unavailable', error);
-    }
+const encode = (value: unknown): string | null => (value === undefined ? null : JSON.stringify(value));
+
+export class SaveStore {
+  private revision: number | undefined;
+  private current: unknown;
+  private previous: unknown;
+
+  constructor(private readonly api: ApiClient) {}
+
+  private async load(): Promise<void> {
+    const got = await this.api.request({
+      method: 'GET',
+      path: '/saves/v1',
+      parse: (body) => {
+        const b = body as { revision?: unknown; current?: unknown; previous?: unknown } | null;
+        return b && typeof b.revision === 'number' ? b : undefined;
+      },
+    });
+    if (!got.ok) throw failure(got.failure);
+    this.revision = got.value.revision as number;
+    this.current = decode(got.value.current);
+    this.previous = decode(got.value.previous);
   }
 
-  private async transaction<T>(mode: IDBTransactionMode, work: (slots: IDBObjectStore) => Promise<T>): Promise<T> {
-    for (let attempt = 0; ; attempt++) {
-      let tx: IDBTransaction;
-      try {
-        tx = (await this.open()).transaction(SLOTS, mode);
-      } catch (error) {
-        // A connection closed by a cleared site opens once more before the failure is reported.
-        if (error instanceof DOMException && error.name === 'InvalidStateError' && attempt === 0) {
-          this.db = undefined;
-          continue;
-        }
-        throw error instanceof StorageError ? error : new StorageError('failed', error);
-      }
-      const finished = new Promise<void>((resolve, reject) => {
-        tx.oncomplete = () => resolve();
-        tx.onabort = () => reject(tx.error ?? new DOMException('aborted', 'AbortError'));
-        tx.onerror = () => reject(tx.error ?? new Error('IndexedDB transaction failed'));
-      });
-      try {
-        const value = await work(tx.objectStore(SLOTS));
-        await finished;
-        return value;
-      } catch (error) {
-        // Roll back anything the transaction already did, so a failed write never leaves half a pair.
-        try {
-          tx.abort();
-        } catch {
-          // Already finished or aborted by the browser.
-        }
-        await finished.catch(() => undefined);
-        throw new StorageError(problemOf(error), error);
-      }
+  /** Writes both slots at the revision they were read at. */
+  private async put(current: unknown, previous: unknown): Promise<void> {
+    if (this.revision === undefined) await this.load();
+    const sent = await this.api.request({
+      method: 'PUT',
+      path: '/saves/v1',
+      idempotent: true,
+      body: { revision: this.revision, current: encode(current), previous: encode(previous) },
+      parse: (body) => {
+        const revision = (body as { revision?: unknown } | null)?.revision;
+        return typeof revision === 'number' ? revision : undefined;
+      },
+    });
+    if (!sent.ok) {
+      // A write with no definite answer may have landed: read the revision again before the next one.
+      if (sent.failure.kind !== 'rejected') this.revision = undefined;
+      throw failure(sent.failure);
     }
+    this.revision = sent.value;
+    this.current = current;
+    this.previous = previous;
   }
 
   /** Both slots as stored. A slot that does not parse comes back as `unreadable` so it is never overwritten silently. */
   async read(): Promise<{ current: SaveRecord | 'unreadable' | null; previous: SaveRecord | null; raw: unknown }> {
-    return this.transaction('readonly', async (slots) => {
-      const [current, previous] = await Promise.all([done(slots.get('current')), done(slots.get('previous'))]);
-      return {
-        current: current === undefined ? null : (parseRecord(current) ?? 'unreadable'),
-        previous: parseRecord(previous) ?? null,
-        raw: current,
-      };
-    });
+    await this.load();
+    return {
+      current: this.current === undefined ? null : (parseRecord(this.current) ?? 'unreadable'),
+      previous: parseRecord(this.previous) ?? null,
+      raw: this.current,
+    };
   }
 
   /**
-   * Writes `record` as current. The old current becomes previous in the same transaction, unless `keepPrevious` (the
+   * Writes `record` as current. The old current becomes previous in the same write, unless `keepPrevious` (the
    * old current is unreadable: the last readable save stays in previous).
    */
   async write(record: SaveRecord, keepPrevious = false): Promise<void> {
-    await this.transaction('readwrite', async (slots) => {
-      if (!keepPrevious) {
-        const old = parseRecord(await done(slots.get('current')));
-        if (old && !sameFiles(old, record)) await done(slots.put(old, 'previous'));
-      }
-      await done(slots.put(record, 'current'));
-    });
+    if (this.revision === undefined) await this.load();
+    const old = parseRecord(this.current);
+    const previous = !keepPrevious && old && !sameFiles(old, record) ? old : this.previous;
+    await this.put(record, previous);
   }
 
   /**
@@ -168,14 +149,11 @@ export class SaveStore {
    * can be undone.
    */
   async restorePrevious(): Promise<SaveRecord | null> {
-    return this.transaction('readwrite', async (slots) => {
-      const [current, previous] = await Promise.all([done(slots.get('current')), done(slots.get('previous'))]);
-      const restored = parseRecord(previous);
-      if (!restored) return null;
-      await done(slots.put(restored, 'current'));
-      if (current !== undefined) await done(slots.put(current, 'previous'));
-      return restored;
-    });
+    await this.load();
+    const restored = parseRecord(this.previous);
+    if (!restored) return null;
+    await this.put(restored, this.current);
+    return restored;
   }
 
   /**
@@ -183,12 +161,18 @@ export class SaveStore {
    * dropped (it was offered for export) and the last readable save stays in previous.
    */
   async reset(): Promise<void> {
-    await this.transaction('readwrite', async (slots) => {
-      const current: unknown = await done(slots.get('current'));
-      if (parseRecord(current)) await done(slots.put(current, 'previous'));
-      await done(slots.delete('current'));
-    });
+    await this.load();
+    await this.put(undefined, parseRecord(this.current) ? this.current : this.previous);
   }
+}
+
+function failure(f: { kind: string; status?: number; code?: string }): StorageError {
+  // A write whose every attempt went unanswered (unknown_outcome) is a service out of reach, as a failed read is.
+  if (['unauthorized', 'unavailable', 'unknown_outcome', 'aborted'].includes(f.kind))
+    return new StorageError('unavailable');
+  if ('code' in f && f.code === 'save_conflict') return new StorageError('conflict');
+  if ('code' in f && f.code === 'save_too_large') return new StorageError('full');
+  return new StorageError('failed');
 }
 
 function sameFiles(a: SaveRecord, b: SaveRecord): boolean {

@@ -1,6 +1,6 @@
-// Drives local play in the built client (dist/) in Chrome (#444): the rules Worker, the IndexedDB save, the offline
-// cache and every recovery path. The front server serves dist/ and forwards /api to Java only for the isolation check;
-// it records every /api request so the run shows that local play never calls the service.
+// Drives single-player in the built client (dist/) in Chrome (#444, #503): sign-in, the rules Worker, the save kept
+// on the account (/saves/v1) and every recovery path. The front server serves dist/ and forwards /api to Java; it
+// records every /api request. Every scenario plays on a new account, signed in through the page.
 // Usage: npm run build && node tools/e2e-local.mjs [--out dir] [--only name,name]
 // Env: LUNA_API (default http://127.0.0.1:18095), CHROME (default: the installed Chrome on Windows).
 import { randomUUID } from 'node:crypto';
@@ -70,15 +70,59 @@ const assert = (condition, message) => {
 const browser = await chromium.launch({ executablePath: CHROME });
 let context;
 let page;
+const call = async (method, path, body, token, headers = {}) => {
+  const reply = await fetch(`${ORIGIN}/api${path}`, {
+    method,
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...headers,
+    },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  return { status: reply.status, body: await reply.json().catch(() => null) };
+};
+/** The scenario's account: made through the API with a complete profile (#503); the page signs in to it. */
+let account;
+async function newAccount() {
+  const id = randomUUID().slice(0, 8);
+  account = { email: `web-local-${id}@example.test`, password: 'correct horse battery 7', token: '' };
+  const made = await call('POST', '/auth/register', {
+    email: account.email,
+    password: account.password,
+    displayName: `Local ${id}`,
+    birthDate: '2000-01-01',
+    acceptTerms: true,
+  });
+  assert(made.status === 201, `register: ${made.status} ${JSON.stringify(made.body)}`);
+}
+/** A token of the scenario's account for reading the stored save from Node (the page keeps its own). */
+async function apiToken() {
+  if (!account.token) {
+    const login = await call('POST', '/auth/login', { email: account.email, password: account.password });
+    account.token = login.body.accessToken;
+  }
+  return account.token;
+}
 async function fresh() {
   await context?.close();
   context = await browser.newContext({ viewport: { width: 1280, height: 720 } });
   page = await context.newPage();
   if (process.env.E2E_CONSOLE) page.on('console', (m) => console.log('  [page]', m.type(), m.text()));
+  await newAccount();
 }
-async function openLocal(target = page) {
+/** Loads the title and signs in through the page; tokens live in memory, so every load signs in again. */
+async function signIn(target = page) {
   await target.goto(ORIGIN);
   await target.waitForFunction(() => document.body.dataset.route === 'title');
+  await target.click('#title-sign-in');
+  await target.fill('#email', account.email);
+  await target.fill('#password', account.password);
+  await target.click('#account-submit');
+  await target.waitForSelector('#signed-in', { timeout: 30000 });
+}
+async function openLocal(target = page) {
+  await signIn(target);
   await target.getByRole('button', { name: 'Continue' }).click();
   await target.waitForSelector('#sanctuary, #run, #local-recovery', { timeout: 30000 });
 }
@@ -129,43 +173,45 @@ async function retreat() {
   await page.click('#to-sanctuary');
   await page.waitForSelector('#sanctuary');
 }
-/** Reads both IndexedDB slots as stored. */
-const slots = () =>
-  page.evaluate(
-    () =>
-      new Promise((resolve, reject) => {
-        const open = indexedDB.open('luna-local', 1);
-        open.onupgradeneeded = () => open.result.createObjectStore('slots');
-        open.onsuccess = () => {
-          const tx = open.result.transaction('slots');
-          const get = (key) =>
-            new Promise((r) => (tx.objectStore('slots').get(key).onsuccess = (e) => r(e.target.result)));
-          Promise.all([get('current'), get('previous')]).then(([current, previous]) => {
-            open.result.close();
-            resolve({ current, previous });
-          }, reject);
-        };
-        open.onerror = () => reject(open.error);
-      }),
-  );
-const putSlot = (key, value) =>
-  page.evaluate(
-    ([k, v]) =>
-      new Promise((resolve, reject) => {
-        const open = indexedDB.open('luna-local', 1);
-        open.onupgradeneeded = () => open.result.createObjectStore('slots');
-        open.onsuccess = () => {
-          const tx = open.result.transaction('slots', 'readwrite');
-          tx.objectStore('slots').put(v, k);
-          tx.oncomplete = () => {
-            open.result.close();
-            resolve();
-          };
-          tx.onerror = () => reject(tx.error);
-        };
-      }),
-    [key, value],
-  );
+/** Both slots of the account's save as the service stores them. */
+const decode = (text) => {
+  if (typeof text !== 'string') return undefined;
+  try {
+    return JSON.parse(text);
+  } catch {
+    return text;
+  }
+};
+const slots = async () => {
+  const got = await call('GET', '/saves/v1', null, await apiToken());
+  assert(got.status === 200, `GET /saves/v1: ${got.status}`);
+  return { current: decode(got.body.current), previous: decode(got.body.previous), revision: got.body.revision };
+};
+/** Writes one slot as another device would: at the stored revision, so the open page's next write is a conflict. */
+const putSlot = async (key, value) => {
+  const got = await call('GET', '/saves/v1', null, await apiToken());
+  const body = {
+    revision: got.body.revision,
+    current: got.body.current,
+    previous: got.body.previous,
+    [key]: JSON.stringify(value),
+  };
+  const put = await call('PUT', '/saves/v1', body, await apiToken(), { 'Idempotency-Key': randomUUID() });
+  assert(put.status === 200, `PUT /saves/v1: ${put.status} ${JSON.stringify(put.body)}`);
+};
+/** Lets every /saves/v1 request through, or answers it as `fail` says (a status and body, or 'abort'). */
+let saveFault = null;
+const routeSaves = (target = context) =>
+  target.route('**/api/saves/v1', (route) => {
+    const fault = saveFault?.(route.request());
+    if (!fault) return route.continue();
+    if (fault === 'abort') return route.abort('connectionfailed');
+    return route.fulfill({
+      status: fault.status,
+      contentType: 'application/problem+json',
+      body: JSON.stringify(fault.body),
+    });
+  });
 async function exportSave() {
   const download = page.waitForEvent('download');
   await page.click('#export-save');
@@ -199,10 +245,7 @@ const scenarios = {
     await walk(3);
     const before = await runState();
     await shots('run');
-    await page.reload();
-    await page.waitForFunction(() => document.body.dataset.route === 'title');
-    await page.getByRole('button', { name: 'Continue' }).click();
-    await page.waitForSelector('#run, #sanctuary', { timeout: 30000 });
+    await openLocal();
     const after = await runState();
     assert(
       after.room === before.room && after.revision === before.revision,
@@ -213,7 +256,10 @@ const scenarios = {
     await walk(1);
     await retreat();
     assert((await settled()) === 1, 'the retreat was not settled into the Sanctuary');
-    await page.reload();
+    // Another browser on the same account opens the same save (#503: it lives on the service).
+    await context.close();
+    context = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+    page = await context.newPage();
     await openLocal();
     assert((await settled()) === 1, 'the settled expedition did not survive a reload');
     await shots('sanctuary');
@@ -223,7 +269,7 @@ const scenarios = {
       before_reload: before,
       after_reload: after,
       resumed_notice: resumedNotice,
-      settled_after_reload: 1,
+      settled_in_another_browser: 1,
     };
   },
 
@@ -395,48 +441,26 @@ const scenarios = {
     return { tabs, rebound, kept, credit_links: credits, onboarding_last_button: last, journal_lines: journal, ending };
   },
 
-  // AC1/AC2/AC5: once cached, local play works with the network off; /api replies are never cached.
-  async offline() {
+  // #503: there is no offline mode: no service worker or build cache stays, and without the network nobody plays.
+  async 'online-only'() {
     await fresh();
     await openLocal();
-    await page.evaluate(() => navigator.serviceWorker.ready);
-    await page.reload();
-    await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
-    const cache = await page.evaluate(async () => {
-      const names = await caches.keys();
-      const urls = [];
-      for (const name of names)
-        for (const r of await (await caches.open(name)).keys()) urls.push(new URL(r.url).pathname);
-      return { names, urls };
-    });
-    assert(cache.names.length === 1 && cache.names[0].startsWith('luna-static-'), `caches: ${cache.names.join(', ')}`);
-    assert(
-      cache.urls.some((u) => u.includes('local.rules.')) && cache.urls.some((u) => u.includes('local.pack.')),
-      'rules or pack not pinned',
-    );
-    assert(!cache.urls.some((u) => u.startsWith('/api')), 'an /api reply was cached');
+    const kept = await page.evaluate(async () => ({
+      workers: (await navigator.serviceWorker.getRegistrations()).length,
+      caches: await caches.keys(),
+      indexeddb: (await indexedDB.databases()).map((d) => d.name),
+    }));
+    assert(kept.workers === 0 && kept.caches.length === 0, `offline leftovers: ${JSON.stringify(kept)}`);
+    assert(!kept.indexeddb.includes('luna-local'), 'the save was written to IndexedDB');
     await context.setOffline(true);
-    const online = await page.evaluate(() =>
-      fetch('/version.json').then(
-        () => true,
-        () => false,
-      ),
+    const reloaded = await page.reload().then(
+      () => true,
+      () => false,
     );
-    assert(!online, 'the network was still reachable');
-    await page.reload();
-    await page.waitForFunction(() => document.body.dataset.route === 'title');
-    await page.getByRole('button', { name: 'Continue' }).click();
-    await page.waitForSelector('#sanctuary', { timeout: 30000 });
-    await startRun();
-    await walk(2);
-    await retreat();
-    const count = await settled();
-    await page.reload();
-    await openLocal();
-    assert((await settled()) === count && count === 1, 'the offline expedition was not kept');
-    await shots('offline');
     await context.setOffline(false);
-    return { cache_name: cache.names[0], pinned_files: cache.urls.length, api_cached: false, settled_offline: count };
+    assert(!reloaded, 'the game loaded with the network off');
+    await shots('online-only');
+    return { ...kept, loads_offline: reloaded };
   },
 
   // AC2/AC4/AC5: export, reset, import; desktop saves (pre-#70 receipts only, and current) open; bad files change nothing.
@@ -544,23 +568,15 @@ const scenarios = {
     };
   },
 
-  // AC5: a full disk is shown, play continues, and saving resumes when space is back; the stored save stays whole.
-  // Chrome ignores Storage.overrideQuotaForOrigin in a Playwright context, so the page's IndexedDB put throws the
-  // QuotaExceededError a full store reports, while window.__fullStorage is set.
+  // AC5: a save too large for the account is shown, play continues, and saving resumes; the stored save stays whole.
   async 'storage-full'() {
     await fresh();
-    await page.addInitScript(() => {
-      const put = IDBObjectStore.prototype.put;
-      IDBObjectStore.prototype.put = function (...args) {
-        if (globalThis.__fullStorage) throw new DOMException('The quota has been exceeded.', 'QuotaExceededError');
-        return put.apply(this, args);
-      };
-    });
+    await routeSaves();
     await openLocal();
     await startRun();
     await retreat();
     const before = await slots();
-    await page.evaluate(() => (globalThis.__fullStorage = true));
+    saveFault = (r) => r.method() === 'PUT' && { status: 413, body: { code: 'save_too_large', retryable: false } };
     await startRun();
     await walk(1);
     await page.waitForFunction(() => document.querySelector('#local-storage')?.dataset.problem === 'full', null, {
@@ -568,22 +584,20 @@ const scenarios = {
     });
     const shown = await page.$eval('#local-storage', (e) => e.textContent);
     await shots('storage-full');
-    await page.evaluate(() => (globalThis.__fullStorage = false));
     const during = await slots();
-    await page.evaluate(() => (globalThis.__fullStorage = true));
-    assert(JSON.stringify(during) === JSON.stringify(before), 'a failed write changed the stored slots');
+    assert(JSON.stringify(during) === JSON.stringify(before), 'a refused write changed the stored slots');
     const exportedText = await exportSave();
     assert(JSON.parse(exportedText).run !== null, 'the export during a storage failure lost the run in progress');
-    await page.evaluate(() => (globalThis.__fullStorage = false));
+    saveFault = null;
     await walk(1);
     await page.waitForFunction(() => document.querySelector('#local-storage')?.dataset.problem === '', null, {
       timeout: 15000,
     });
     const recovered = await notice();
     const after = await slots();
-    assert(after.current.run !== null, 'the run in progress was not saved once space was back');
+    assert(after.current.run !== null, 'the run in progress was not saved once writes worked again');
     return {
-      simulated: 'IDBObjectStore.put throws QuotaExceededError',
+      simulated: 'PUT /saves/v1 answered 413 save_too_large',
       shown,
       stored_unchanged_during_failure: true,
       export_worked: true,
@@ -591,70 +605,77 @@ const scenarios = {
     };
   },
 
-  // AC5: no IndexedDB at all (blocked storage): play works, the player is told, export still works.
-  async 'storage-unavailable'() {
+  // AC5: the service cannot be reached while playing: the player is told, play goes on, export works, saving resumes.
+  async 'save-unreachable'() {
     await fresh();
-    await page.addInitScript(() => Object.defineProperty(globalThis, 'indexedDB', { value: undefined }));
+    await routeSaves();
     await openLocal();
-    const problem = await page.$eval('#local-storage', (e) => e.dataset.problem);
-    assert(problem === 'unavailable', `storage problem shown: "${problem}"`);
+    saveFault = (r) => r.method() === 'PUT' && 'abort';
     await startRun();
+    await page.waitForFunction(
+      () => document.querySelector('#local-storage')?.dataset.problem === 'unavailable',
+      null,
+      {
+        timeout: 30000,
+      },
+    );
+    const shown = await page.$eval('#local-storage', (e) => e.textContent);
     await retreat();
     const text = await exportSave();
     assert(
       JSON.parse(JSON.parse(text).files['settlements-v1.json']).receipts.length === 1,
       'the export lost the expedition',
     );
-    await shots('storage-unavailable');
-    return { shown: await page.$eval('#local-storage', (e) => e.textContent), played: true, export_receipts: 1 };
+    saveFault = null;
+    await startRun();
+    await page.waitForFunction(() => document.querySelector('#local-storage')?.dataset.problem === '', null, {
+      timeout: 30000,
+    });
+    const stored = JSON.parse((await slots()).current.files['settlements-v1.json']).receipts.length;
+    assert(stored === 1, `after reconnecting the account holds ${stored} receipts`);
+    await shots('save-unreachable');
+    return { shown, played: true, export_receipts: 1, stored_receipts_after_reconnect: stored };
   },
 
-  // AC5: the browser clears site data mid-session; the next change is written to a new database.
-  async 'storage-cleared'() {
+  // #503: the save was changed on another device; this page's next write is refused and nothing is overwritten.
+  async 'save-conflict'() {
     await fresh();
     await openLocal();
     await startRun();
     await retreat();
-    const cdp = await context.newCDPSession(page);
-    await cdp.send('Storage.clearDataForOrigin', { origin: ORIGIN, storageTypes: 'indexeddb' });
+    const elsewhere = { ...(await slots()).current, savedAt: 'another-device' };
+    await putSlot('current', elsewhere);
     await startRun();
-    await retreat();
-    const count = await settled();
-    await page.reload();
-    await openLocal();
-    assert(
-      (await settled()) === count && count === 2,
-      `after clearing, the reopened save shows ${await settled()} of ${count}`,
-    );
-    return { settled_before_reload: count, settled_after_reload: count };
+    await page.waitForFunction(() => document.querySelector('#local-storage')?.dataset.problem === 'conflict', null, {
+      timeout: 15000,
+    });
+    const shown = await page.$eval('#local-storage', (e) => e.textContent);
+    const kept = (await slots()).current.savedAt;
+    assert(kept === 'another-device', `the other device's save was overwritten (${kept})`);
+    await shots('save-conflict');
+    return { shown, other_device_save_kept: true };
   },
 
-  // AC5: storage that fails only while the game opens (a transient error) never overwrites the save it could not read.
-  async 'storage-open-failure'() {
+  // AC5: the save cannot be read when the game opens: nothing is played over it, and Try again opens it.
+  async 'open-failure'() {
     await fresh();
     await openLocal();
     await startRun();
     await retreat();
     const kept = await slots();
-    await page.addInitScript(() => {
-      const open = IDBFactory.prototype.open;
-      let failures = 1;
-      IDBFactory.prototype.open = function (...args) {
-        if (failures-- > 0) throw new DOMException('transient', 'UnknownError');
-        return open.apply(this, args);
-      };
-    });
-    await page.reload();
+    await routeSaves();
+    let failures = 4; // every attempt of one read
+    saveFault = (r) => r.method() === 'GET' && failures-- > 0 && 'abort';
     await openLocal();
-    const problem = await page.$eval('#local-storage', (e) => e.dataset.problem);
-    assert(problem === 'unavailable', `storage problem shown: "${problem}"`);
-    for (let i = 0; i < 2; i++) {
-      await startRun();
-      await retreat();
-    }
+    const failure = await page.$eval('#local-recovery', (e) => e.dataset.failure);
+    assert(failure === 'save_unavailable', `recovery shows ${failure}`);
+    await page.getByRole('button', { name: 'Try again', exact: true }).click();
+    await page.waitForSelector('#sanctuary', { timeout: 30000 });
     const after = await slots();
-    assert(JSON.stringify(after) === JSON.stringify(kept), 'a session that could not read the save wrote over it');
-    return { shown: problem, runs_played: 2, stored_slots_unchanged: true };
+    assert(JSON.stringify(after.current) === JSON.stringify(kept.current), 'the save changed across the failed open');
+    assert((await settled()) === 1, 'Try again did not open the stored save');
+    saveFault = null;
+    return { shown: failure, stored_save_unchanged: true, reopened_settled: 1 };
   },
 
   // AC4: a save from a newer build is kept unchanged, can be exported, and a new save keeps it restorable.
@@ -723,11 +744,10 @@ const scenarios = {
     return { second_tab: failure, after_first_left: 'opened' };
   },
 
-  // AC2/AC5: a forged local save never reaches the online account; local play made no /api request at all.
+  // AC2/AC5: an edited single-player save never reaches the online economy, and no token is kept in the browser.
   async isolation() {
     await fresh();
     await openLocal();
-    const mark = apiLog.length;
     const forged = structuredClone(exported.record);
     const file = JSON.parse(forged.files['settlements-v1.json']);
     // The most one receipt may carry (DustVeins.MAX_DUST); Java refuses a bigger one as an invalid save.
@@ -736,36 +756,21 @@ const scenarios = {
     await importText('forged.json', JSON.stringify(forged));
     const importNotice = await notice();
     const localDust = await dust();
-    assert(localDust === 110, `the forged save shows ${localDust} dust locally`);
-    const apiDuringLocal = apiLog.slice(mark).length;
-    const email = `web-local-${randomUUID().slice(0, 8)}@example.test`;
-    const password = 'correct horse battery 7';
-    const call = async (method, path, body, token) => {
-      const reply = await fetch(`${ORIGIN}/api${path}`, {
-        method,
-        headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-        body: body ? JSON.stringify(body) : undefined,
-      });
-      return { status: reply.status, body: await reply.json().catch(() => null) };
-    };
-    await call('POST', '/auth/register', { email, password });
-    const login = await call('POST', '/auth/login', { email, password });
-    const balances = await call('GET', '/economy/v1/balances', null, login.body.accessToken);
+    assert(localDust === 110, `the forged save shows ${localDust} dust in single-player`);
+    const balances = await call('GET', '/economy/v1/balances', null, await apiToken());
     const stored = await page.evaluate(() => ({
       local: Object.keys(localStorage),
       session: Object.keys(sessionStorage),
     }));
-    const leaked = JSON.stringify(await slots()).includes('accessToken');
-    assert(apiDuringLocal === 0, `local play made ${apiDuringLocal} /api requests`);
+    const leaked = JSON.stringify(stored).includes('Token') || JSON.stringify(await slots()).includes('accessToken');
     assert(balances.body?.luna_dust === 0, `the online account shows ${JSON.stringify(balances.body)}`);
-    assert(!leaked, 'a token was found in the local save');
+    assert(!leaked, 'a token was found in browser storage or the save');
     return {
       import_notice: importNotice,
-      forged_local_dust: localDust,
-      api_requests_during_local_play: apiDuringLocal,
+      forged_single_player_dust: localDust,
       online_balances: balances,
       browser_storage_keys: stored,
-      token_in_local_save: leaked,
+      token_in_browser_or_save: leaked,
     };
   },
 };

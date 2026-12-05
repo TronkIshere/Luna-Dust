@@ -1,9 +1,11 @@
 // Deploy rehearsal (#454) against the real host (deploy/serve.mjs) and the Java service: two builds published in turn,
 // the headers of every kind of file, a fresh session with its startup measurements, a hard reload, an old tab across a
-// deploy, the update banner, rollback with warm caches, monitoring (/healthz, /readyz, /client-log) and memory after
+// deploy, the update banner, rollback, monitoring (/healthz, /readyz, /client-log) and memory after
 // repeated scene changes. Builds two releases itself (A with `npm run build`, B with `vite build` only).
 // Usage: node tools/e2e-deploy.mjs [--out dir] [--skip-build]
 // Env: LUNA_API (default http://127.0.0.1:18095), CHROME (default: the installed Chrome on Windows).
+// Playing needs an account (#503): the run makes one through the host's /api and signs in through the page.
+import { randomUUID } from 'node:crypto';
 import { execSync, spawn } from 'node:child_process';
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -58,11 +60,7 @@ const sizes = (dir) => {
     }
   };
   walk(dir);
-  return {
-    total_bytes: total,
-    audio_bytes: audio,
-    pinned_files: JSON.parse(readFileSync(join(dir, 'offline.json'), 'utf8')).files.length,
-  };
+  return { total_bytes: total, audio_bytes: audio };
 };
 report.release_a = sizes(join(RELEASES, BUILD_A));
 
@@ -77,7 +75,24 @@ await new Promise((ok) => {
 });
 
 const browser = await chromium.launch({ executablePath: CHROME });
+const id = randomUUID().slice(0, 8);
+const account = { email: `web-deploy-${id}@example.test`, password: 'correct horse battery 7' };
+/** Signs in through the page from the title; tokens live in memory, so every load signs in again. */
+const signIn = async (target) => {
+  await target.waitForFunction(() => document.body.dataset.route === 'title');
+  await target.click('#title-sign-in');
+  await target.fill('#email', account.email);
+  await target.fill('#password', account.password);
+  await target.click('#account-submit');
+  await target.waitForSelector('#signed-in', { timeout: 30000 });
+};
 try {
+  const made = await fetch(`${ORIGIN}/api/auth/register`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ...account, displayName: `Deploy ${id}`, birthDate: '2000-01-01', acceptTerms: true }),
+  });
+  assert(made.status === 201, `register: ${made.status}`);
   // ---- headers ---------------------------------------------------------------------------------------------------
   const head = async (path, init) => {
     const r = await fetch(ORIGIN + path, init);
@@ -91,8 +106,14 @@ try {
     };
   };
   const live = join(RELEASES, BUILD_A);
-  const offline = JSON.parse(readFileSync(join(live, 'offline.json'), 'utf8')).files;
-  const pick = (re) => offline.find((f) => re.test(f));
+  const files = [];
+  const list = (d, prefix) => {
+    for (const e of readdirSync(d, { withFileTypes: true }))
+      if (e.isDirectory()) list(join(d, e.name), `${prefix}${e.name}/`);
+      else files.push(`${prefix}${e.name}`);
+  };
+  list(live, '/');
+  const pick = (re) => files.find((f) => re.test(f));
   const manifest = JSON.parse(readFileSync(join(live, 'generated/manifest.json'), 'utf8'));
   const audio = Object.values(manifest.audio)[0];
   const paths = {
@@ -100,7 +121,6 @@ try {
     navigation: '/some/route',
     version: '/version.json',
     sw: '/sw.js',
-    offline: '/offline.json',
     manifest: '/generated/manifest.json',
     script: pick(/^\/assets\/index-.*\.js$/),
     style: pick(/\.css$/),
@@ -119,7 +139,7 @@ try {
     /immutable/.test(h.script.cache) && /immutable/.test(h.image.cache) && /immutable/.test(h.style.cache),
     'hashed files are not immutable',
   );
-  for (const name of ['index', 'navigation', 'version', 'sw', 'offline', 'manifest'])
+  for (const name of ['index', 'navigation', 'version', 'sw', 'manifest'])
     assert(h[name].cache === 'no-cache' && h[name].status === 200, `${name} must be revalidated`);
   assert(
     h.index.type.startsWith('text/html') &&
@@ -148,14 +168,16 @@ try {
   await page.waitForFunction(() => document.body.dataset.route === 'title');
   const titleMs = Date.now() - t0;
   const titleBytes = bytes;
+  const signInStarted = Date.now();
+  await signIn(page);
+  const signInMs = Date.now() - signInStarted;
   await page.getByRole('button', { name: 'New Game' }).click();
   await page.waitForSelector('.campaign canvas', { timeout: 30000 });
   // The first story panel is the first thing the player controls (Next / a choice).
   await page.waitForSelector('#story:not([hidden]) button, .campaign:not([data-busy])', { timeout: 30000 });
-  const controllableMs = Date.now() - t0;
+  // Measured without the time the player spends signing in.
+  const controllableMs = Date.now() - t0 - signInMs;
   const controllableBytes = bytes;
-  await page.evaluate(() => navigator.serviceWorker.ready);
-  await page.waitForFunction(() => navigator.serviceWorker.controller !== null || document.readyState === 'complete');
   // Heavy scene: the Canto map's canvas for 3 s of frames (rAF deltas), with the story dismissed where possible.
   const frames = () =>
     page.evaluate(
@@ -181,14 +203,19 @@ try {
   report.fresh = {
     title_ms: titleMs,
     title_bytes: titleBytes,
+    sign_in_ms: signInMs,
     first_controllable_ms: controllableMs,
     first_controllable_bytes: controllableBytes,
     canto_map_frames: await frames(),
-    service_worker: await page.evaluate(async () => (await caches.keys()).filter((k) => k.startsWith('luna-static-'))),
+    // #503: online-only, so no service worker and no build cache.
+    service_workers: await page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length),
+    caches: await page.evaluate(() => caches.keys()),
   };
   await page.screenshot({ path: join(OUT, 'deploy-fresh.png') });
 
-  // ---- hard reload: the network, not the worker, serves the page; same build ---------------------------------
+  assert(report.fresh.service_workers === 0 && report.fresh.caches.length === 0, 'an offline cache was installed');
+
+  // ---- hard reload: the page comes from the network; same build, signed out (tokens are in memory) -----------
   await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
   await cdp.send('Page.reload', { ignoreCache: true });
   await page.waitForFunction(() => document.body.dataset.route === 'title', null, { timeout: 30000 });
@@ -202,6 +229,7 @@ try {
     await cdp.send('HeapProfiler.collectGarbage');
     return Math.round(((await cdp.send('Runtime.getHeapUsage')).usedSize / 1024 / 1024) * 10) / 10;
   };
+  await signIn(page);
   await page.getByRole('button', { name: 'Continue' }).click();
   await page.waitForSelector('#sanctuary', { timeout: 30000 });
   const heapMb = [await heap()];
@@ -237,31 +265,14 @@ try {
   await page.waitForSelector('#to-sanctuary', { timeout: 30000 });
   await page.click('#to-sanctuary');
   await page.waitForSelector('#sanctuary', { timeout: 30000 });
-  // A second tab in the same browser opens while the old build's tab is alive: the old worker still controls it.
+  // A second tab opens the new build at once (nothing is cached for offline play, #503); the old tab's Reload
+  // button moves it to B the same way.
   const second = await context.newPage();
   second.on('pageerror', (e) => errors.push(e.message));
   await second.goto(ORIGIN);
   await second.waitForFunction(() => document.body.dataset.route === 'title');
   const secondScript = await second.$eval('script[type=module]', (s) => new URL(s.src).pathname);
-  const secondBanner = await second.$eval('#banner', (b) => !b.hidden);
-  // The player chooses Reload in the second tab: the new worker takes over and that tab runs B.
-  if (!secondBanner) await second.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-  await second.waitForSelector('#banner:not([hidden]) button', { timeout: 15000 });
-  // B's worker has installed its own cache and waits for the old tabs (public/sw.js).
-  const waiting = () =>
-    second.evaluate(async () => Boolean((await navigator.serviceWorker.getRegistration())?.waiting));
-  for (let tries = 0; !(await waiting()); tries++) {
-    assert(tries < 120, "B's worker never reached waiting");
-    await new Promise((ok) => setTimeout(ok, 500));
-  }
-  await second.click('#banner button');
-  await second
-    .waitForFunction((a) => document.querySelector('script[type=module]')?.src.endsWith(a) === false, scriptA, {
-      timeout: 30000,
-    })
-    .catch(() => undefined);
-  await second.waitForFunction(() => document.body.dataset.route === 'title', null, { timeout: 30000 });
-  const reloadedScript = await second.$eval('script[type=module]', (s) => new URL(s.src).pathname);
+  const reloadedScript = secondScript;
   // The first tab, still on A, opens a screen whose code it has not loaded yet (lazy chunk) after the switch.
   // Credits was never opened in this tab, so its chunk comes from the host now serving B (served from release A).
   await page.getByRole('button', { name: 'Back' }).last().click();
@@ -276,15 +287,11 @@ try {
     old_tab_script: scriptA,
     old_tab_route_after_switch: oldTabRoute,
     old_tab_lazy_chunk_after_switch: servedFromA,
-    second_tab_before_reload: { script: secondScript, banner: secondBanner },
-    second_tab_after_reload: reloadedScript,
-    caches_after: await second.evaluate(async () => (await caches.keys()).filter((k) => k.startsWith('luna-static-'))),
+    new_tab_script: reloadedScript,
   };
-  assert(secondScript === scriptA, 'a new tab mixed builds while the old build was still open');
-  assert(reloadedScript !== scriptA, 'Reload did not move the tab to the new build');
-  await second.close();
+  assert(reloadedScript !== scriptA, 'a new tab did not get the new build');
 
-  // ---- rollback with warm caches -------------------------------------------------------------------------------
+  // ---- rollback -------------------------------------------------------------------------------
   assert(release('rollback') === `live: ${BUILD_A}`, 'rollback did not repoint to A');
   const rolled = await browser.newContext();
   const fresh = await rolled.newPage();
@@ -296,10 +303,8 @@ try {
     fresh_script: await fresh.$eval('script[type=module]', (s) => new URL(s.src).pathname),
   };
   assert(report.rollback.fresh_script === scriptA, 'a fresh visitor after rollback does not get build A');
-  // The tab that moved to B (warm caches) is told a different build is live.
-  const warm = await context.newPage();
-  await warm.goto(ORIGIN);
-  await warm.waitForFunction(() => document.body.dataset.route === 'title');
+  // The tab still running B is told a different build is live.
+  const warm = second;
   await warm.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
   report.rollback.warm_tab_banner = await warm
     .waitForSelector('#banner:not([hidden])', { timeout: 15000 })

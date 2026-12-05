@@ -72,7 +72,7 @@ const screen: Screen = async ({ root, signal, api, go, announce }) => {
   if (left()) return;
   loading.step();
   const file = (path: string): unknown => JSON.parse(pack[PACK + path] ?? 'null');
-  const opened = await LocalGame.open(manifest);
+  const opened = await LocalGame.open(manifest, api);
   loading.step();
   if (left()) {
     if (opened.ok) opened.game.close();

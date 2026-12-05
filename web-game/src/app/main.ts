@@ -35,28 +35,17 @@ const banner = element('banner');
 function showUpdate(): void {
   banner.replaceChildren(
     h('p', {}, t('web.update_available'), ' ', t('ui.error.update_required')),
-    h('button', { click: () => void reloadToNewBuild() }, t('web.reload')),
+    h('button', { click: () => location.reload() }, t('web.reload')),
   );
   banner.hidden = false;
-}
-
-/** Lets a waiting service worker of the new build take over, then reloads into that build. */
-async function reloadToNewBuild(): Promise<void> {
-  const waiting = (await navigator.serviceWorker.getRegistration())?.waiting;
-  if (waiting) {
-    navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true });
-    waiting.postMessage('activate');
-    return;
-  }
-  location.reload();
 }
 
 async function boot(): Promise<void> {
   applyPageSettings();
   await useLocale(getSetting('language'));
   document.body.append(h('p', { class: 'layout-notice', role: 'note' }, t('web.layout_unsupported')));
-  // ADR-14 browser support: a browser without one of these gets a notice instead of a broken game. IndexedDB is not
-  // checked: without it local play goes on unsaved, with export (#444 storage-unavailable).
+  // ADR-14 browser support: a browser without one of these gets a notice instead of a broken game. Saves live on the
+  // service (#503), so browser storage is not needed.
   const missing = [
     ['WebGL 2', !!document.createElement('canvas').getContext('webgl2')],
     ['Workers', typeof Worker === 'function'],
@@ -84,12 +73,9 @@ async function boot(): Promise<void> {
     if (document.visibilityState === 'visible') void check();
   });
   void check();
-  // Pins this build for offline local play (public/sw.js). Development serves files that change, so it stays off.
-  if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/sw.js').catch((error: unknown) => {
-      console.warn('offline cache unavailable', error);
-    });
-  }
+  // The game is online-only (#503, D-71): a worker left by an offline build retires itself (public/sw.js).
+  if ('serviceWorker' in navigator)
+    void navigator.serviceWorker.getRegistrations().then((all) => all.forEach((r) => void r.update()));
   await router.go('title');
 }
 

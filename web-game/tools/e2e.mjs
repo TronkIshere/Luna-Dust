@@ -2,6 +2,7 @@
 // and forwards /api to Java, with fault injection: lost replies, expired tokens, delays, corrupt bodies, 426 and 503.
 // Usage: npm run build && node tools/e2e.mjs [--out dir] [--dist dir] [--only name,name]
 // Env: LUNA_API (default http://127.0.0.1:18095), CHROME (default: the installed Chrome on Windows).
+import { fillAccount } from './e2e-account.mjs';
 import { createHash, randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { createServer, request as httpRequest } from 'node:http';
@@ -161,16 +162,17 @@ async function waitState(expected) {
     timeout: 15000,
   });
 }
+/** Signed out, the title offers only sign-in (#503): open it. */
 async function openGuild() {
   await page.goto(ORIGIN);
   await waitRoute('title');
-  await page.getByRole('button', { name: 'Online (Sanctuary)' }).click();
+  await page.click('#title-sign-in');
 }
+/** On the sign-in screen: sign in (or sign up), then open the guild from the title. */
 async function signIn(email, create = false) {
-  await waitRoute('sign-in');
-  await page.fill('#email', email);
-  await page.fill('#password', PASSWORD);
-  await page.getByRole('button', { name: create ? 'Create account' : 'Sign in' }).click();
+  await fillAccount(page, email, PASSWORD, create);
+  await waitRoute('title');
+  await page.getByRole('button', { name: 'Online (Sanctuary)' }).click();
   await waitRoute('guild');
 }
 async function claim(name, emblem) {
@@ -228,10 +230,10 @@ const scenarios = {
 
   async 'sign-in'() {
     await openGuild();
-    await waitRoute('sign-in');
+    await page.waitForSelector('#account-submit');
     await page.fill('#email', accounts.a);
     await page.fill('#password', 'not the password 1234');
-    await page.getByRole('button', { name: 'Sign in' }).click();
+    await page.click('#account-submit');
     await page.waitForFunction(() => document.querySelector('.notice')?.textContent !== 'Connecting…');
     const wrongPassword = await page.locator('.notice').textContent();
     assert(wrongPassword === 'Email or password is incorrect.', `a wrong password showed "${String(wrongPassword)}"`);
@@ -332,7 +334,7 @@ const scenarios = {
     await waitRoute('guild');
     await page.getByRole('button', { name: 'Sign out' }).click();
     await waitRoute('title');
-    await page.getByRole('button', { name: 'Online (Sanctuary)' }).click();
+    await page.click('#title-sign-in');
     await signIn(accounts.a);
     await waitState(`${NAMES.a}|royal`);
     await page.waitForTimeout(3000); // B's delayed reply is delivered meanwhile

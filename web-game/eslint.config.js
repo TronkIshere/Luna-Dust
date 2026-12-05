@@ -10,7 +10,9 @@ const boundary = (from, regex, message) => ({
 });
 
 export default tseslint.config(
-  { ignores: ['dist', 'dist-mutant', 'results', 'public/generated', 'node_modules', 'rules/target'] },
+  {
+    ignores: ['dist', 'dist-mutant', 'results', 'public/generated', 'node_modules', 'rules/target', 'deploy/releases'],
+  },
   js.configs.recommended,
   {
     files: ['src/**/*.ts'],

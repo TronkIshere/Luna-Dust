@@ -249,7 +249,7 @@ export function exportAssets({
     }
   }
   // Audio (#445): the files AudioMix plays, copied as they are under generated/audio/ and listed by their Godot path.
-  // Music and ambience stream from the network; sw.js and offline.json leave this folder out.
+  // Music and ambience stream from the network with range requests.
   // shortcut: WAV and FLAC are shipped untranscoded (no encoder in the toolchain); transcode to Opus when the build
   // gets one, which cuts the largest beds (10–12 MB) to about a tenth.
   if (spec.audio) {

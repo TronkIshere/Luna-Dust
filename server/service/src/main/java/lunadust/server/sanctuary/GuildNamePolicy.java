@@ -8,13 +8,17 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.regex.Pattern;
 
-/** Guild name validation and canonical comparison for the hosted profile. */
-final class GuildNamePolicy {
-    enum Reason { LENGTH, CHARACTERS, FILTERED, COOLDOWN }
-    record Name(String display, String comparisonKey) {}
+/** Guild and player name validation and canonical comparison for the hosted profiles. */
+public final class GuildNamePolicy {
+    /** Terms no guild or player name may contain. */
+    public static final Set<String> PROHIBITED = Set.of("fuck", "fucking", "shit", "bitch",
+            "motherfucker", "địt", "đụ má", "địt mẹ", "đéo", "cặc", "lồn", "chó đẻ");
 
-    static final class Rejected extends RuntimeException {
-        final Reason reason;
+    public enum Reason { LENGTH, CHARACTERS, FILTERED, COOLDOWN }
+    public record Name(String display, String comparisonKey) {}
+
+    public static final class Rejected extends RuntimeException {
+        public final Reason reason;
 
         Rejected(Reason reason) {
             super(reason.name());
@@ -30,11 +34,11 @@ final class GuildNamePolicy {
 
     private final List<List<String>> blocked;
 
-    GuildNamePolicy(Set<String> prohibitedTerms) {
+    public GuildNamePolicy(Set<String> prohibitedTerms) {
         blocked = prohibitedTerms.stream().map(GuildNamePolicy::tokens).filter(term -> !term.isEmpty()).toList();
     }
 
-    Name parse(String input) {
+    public Name parse(String input) {
         if (input == null) throw new Rejected(Reason.LENGTH);
         if (input.codePoints().anyMatch(Character::isISOControl)) throw new Rejected(Reason.CHARACTERS);
         String display = Normalizer.normalize(SPACE.matcher(input).replaceAll(" ").strip(), Normalizer.Form.NFC);

@@ -38,7 +38,7 @@ function point(build) {
 
 export function publish(dist = 'dist') {
   const { build } = JSON.parse(readFileSync(join(dist, 'version.json'), 'utf8'));
-  // The build id is also the cache name in sw.js; ':' is fine there but not in a Windows directory name.
+  // ':' is fine in a build id but not in a Windows directory name.
   const dir = String(build).replaceAll(':', '-');
   if (!SAFE.test(dir)) throw new Error(`unsafe build id ${build}`);
   mkdirSync(RELEASES, { recursive: true });

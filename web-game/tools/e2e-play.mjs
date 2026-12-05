@@ -3,9 +3,11 @@
 // the page shows with the reference: the event stream of the Godot-era trace, and the settlement, roster and next
 // action that the same rules bundle produces in Node for the same commands.
 // Usage: npm run build && node tools/e2e-play.mjs [--out dir] [--only name,name]
-// Env: CHROME (default: the installed Chrome on Windows).
+// Env: LUNA_API (default http://127.0.0.1:18095: sign-in and the save, #503), CHROME (default: the installed Chrome).
+import { randomUUID } from 'node:crypto';
+import { signInFromTitle } from './e2e-account.mjs';
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { createServer } from 'node:http';
+import { createServer, request as httpRequest } from 'node:http';
 import { extname, join, resolve } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { pathToFileURL } from 'node:url';
@@ -21,7 +23,26 @@ const REPO = resolve('..');
 const BASELINE = join(REPO, 'docs/planning/phases/evidence/p15-baseline/expedition');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
 
+const API = new URL(process.env.LUNA_API ?? 'http://127.0.0.1:18095');
 const server = createServer((req, res) => {
+  if (req.url.startsWith('/api/')) {
+    const upstream = httpRequest(
+      {
+        host: API.hostname,
+        port: API.port,
+        method: req.method,
+        path: req.url.replace(/^\/api/, ''),
+        headers: { ...req.headers, host: API.host },
+      },
+      (reply) => {
+        res.writeHead(reply.statusCode, reply.headers);
+        reply.pipe(res);
+      },
+    );
+    upstream.on('error', () => res.writeHead(502).end());
+    req.pipe(upstream);
+    return;
+  }
   const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   let file = join(DIST, path);
   if (!file.startsWith(DIST) || !existsSync(file) || statSync(file).isDirectory()) file = join(DIST, 'index.html');
@@ -94,11 +115,22 @@ async function open(seed) {
   page = await context.newPage();
   if (process.env.E2E_CONSOLE) page.on('console', (m) => console.log('  [page]', m.type(), m.text()));
   page.on('pageerror', (e) => console.log('  [page error]', e.message));
+  newAccount(seed);
   await page.goto(`${ORIGIN}/?seed=${seed}`);
   await continueGame();
 }
+/** Each seed plays on a new account (#503: sign-in is required and the save lives on the account). */
+let account;
+const newAccount = (seed) => {
+  account = {
+    email: `web-play-${seed}-${randomUUID().slice(0, 8)}@example.test`,
+    password: 'correct horse battery 7',
+    fresh: true,
+  };
+};
 async function continueGame() {
-  await page.waitForFunction(() => document.body.dataset.route === 'title');
+  await signInFromTitle(page, account.email, account.password, account.fresh);
+  account.fresh = false;
   await page.getByRole('button', { name: 'Continue' }).click();
   await page.waitForSelector('#sanctuary, #run', { timeout: 30000 });
 }
@@ -345,6 +377,7 @@ scenarios['ossuary-station'] = async () => {
   context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   page = await context.newPage();
   page.on('pageerror', (e) => console.log('  [page error]', e.message));
+  newAccount(11);
   await page.goto(`${ORIGIN}/?seed=11&layout=5`);
   await continueGame();
   await startRun({ scenario_id: 'canto1:quest_ruins_well' });

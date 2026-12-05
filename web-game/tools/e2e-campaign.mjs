@@ -4,6 +4,7 @@
 // buttons. Checks the trigger order, every contract's event stream against the baseline, and the Tidewarden ending.
 // Usage: npm run build && node tools/e2e-campaign.mjs [--out dir]
 // Env: LUNA_API (default http://127.0.0.1:18095), CHROME.
+import { signInFromTitle } from './e2e-account.mjs';
 import { randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { createServer, request as httpRequest } from 'node:http';
@@ -227,6 +228,7 @@ async function contract(trace, index) {
 
 const report = { started: new Date().toISOString() };
 let pass = false;
+const email = `web-campaign-${randomUUID().slice(0, 8)}@example.test`;
 try {
   const started = Date.now();
   await page.goto(`${ORIGIN}/?seed=11&layout=4&test=1`);
@@ -241,6 +243,8 @@ try {
       if (screen) window.lunaLoading = { tip: screen.querySelector('.tip')?.textContent ?? '' };
     }).observe(document.body, { childList: true, subtree: true });
   });
+  // #503: playing needs an account; the campaign runs on a new one, made through the sign-up form.
+  await signInFromTitle(page, email, 'correct horse battery 7', true);
   await page.getByRole('button', { name: 'New Game' }).click();
   await page.waitForSelector('.campaign canvas', { timeout: 30000 });
   await afterStory();
@@ -259,7 +263,6 @@ try {
   await interact('sword');
   await interact('puddle');
   await enter('sea_edge');
-  const email = `web-campaign-${randomUUID().slice(0, 8)}@example.test`;
   const guild = `Canto ${randomUUID().slice(0, 6)}`;
   for (const direction of TRAIL) {
     await exit(direction);
@@ -298,15 +301,11 @@ try {
       await page.keyboard.press('Escape');
       await page.keyboard.press('Escape');
       await page.waitForSelector('#quest-board', { state: 'detached' });
-      // T15: the fire, then the guild is named on the service. Not signed in, so the story sends the player to sign in.
+      // T15: the fire, then the guild is named on the service (the player is already signed in).
       const at = await hook('anchor', 'fireplace');
       await hook('teleport', at);
       await hook('interact');
       await afterStory();
-      await page.waitForFunction(() => document.body.dataset.route === 'sign-in', null, { timeout: 15000 });
-      await page.fill('#email', email);
-      await page.fill('#password', 'correct horse battery 7');
-      await page.getByRole('button', { name: 'Create account' }).click();
       await page.waitForFunction(() => document.body.dataset.route === 'guild', null, { timeout: 30000 });
       await page.waitForSelector('#guild-current[data-state]');
       await page.fill('#guild-name', guild);

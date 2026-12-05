@@ -22,8 +22,7 @@ final class GuildNameStore {
     private final TransactionTemplate transaction;
     private static final Set<String> EMBLEMS = Set.of("royal", "aeloria", "church", "adventurers", "earthfolk",
             "ancients", "fishfolk", "blood_basin", "mine_brothers");
-    private final GuildNamePolicy policy = new GuildNamePolicy(Set.of("fuck", "fucking", "shit", "bitch",
-            "motherfucker", "địt", "đụ má", "địt mẹ", "đéo", "cặc", "lồn", "chó đẻ"));
+    private final GuildNamePolicy policy = new GuildNamePolicy(GuildNamePolicy.PROHIBITED);
 
     GuildNameStore(JdbcClient jdbc, TransactionTemplate transaction) {
         this.jdbc = jdbc;
