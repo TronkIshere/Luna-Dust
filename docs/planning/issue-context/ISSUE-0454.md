@@ -179,22 +179,22 @@ Synchronised from the GitHub issue:
 
 > Maintained by whoever works on the issue (ISSUE_CONTEXT_WORKFLOW.md). Never mark an AC verified without evidence. Status values: `NOT STARTED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`.
 
-- **Status:** NOT STARTED
+- **Status:** IN PROGRESS
 - **Started:** —
-- **Branch:** — (planned: `docs/454-p15-deploy-01`)
-- **PR:** —
-- **Last verified commit:** —
-- **Merged commit:** —
-- **Work completed:** —
-- **Files changed:** —
-- **Tests run and results:** —
-- **AC status:** 0/3 verified
+- **Branch:** feature/454-p15-deploy-01
+- **PR:** local deploy rehearsal (this PR)
+- **Last verified commit:** 732bb5ed + branch
+- **Merged commit:** on merge
+- **Work completed:** Host web-game/deploy/serve.mjs (stdlib Node): releases/<build> + atomic current pointer, immutable hashed assets with cross-release fallback for old tabs, no-cache entry files, 404 for missing files, audio ranges, same-origin /api proxy with X-Request-Id and no-store default, /healthz, /readyz (frontend/api/chain), /client-log beacon; deploy/release.mjs publish/rollback/list. Client: error beacon and ADR-14 browser-support notice (WebGL 2, Workers, Web Locks) in src/app/main.ts. tools/e2e-deploy.mjs rehearses two builds: headers, fresh session, hard reload, old tab across deploy, Reload to new build, rollback with warm caches, unsupported browser, monitoring states, memory over 5 scene rounds, log has no secrets.
+- **Files changed:** web-game/deploy/{serve.mjs,release.mjs,README.md}, web-game/tools/e2e-deploy.mjs, web-game/src/app/main.ts, web-game/src/shared/strings/web.{en,vi}.json, web-game/.gitignore, docs/planning/phases/evidence/p15-deploy/{README.md,e2e-deploy.json,deploy-fresh.png}
+- **Tests run and results:** e2e-deploy PASS; e2e 11/11, e2e-local 15/15, e2e-play 10/10, e2e-campaign PASS, e2e-online 6/6, unit 48
+- **AC status:** AC1, AC3, AC5 met locally; AC2, AC6 met; AC4 measured on the local candidate (title 0.60 s, first controllable 1.60 s / 4.81 MB, 60 Hz map and expedition, heap 6.9 to 7.4 MB over 5 rounds). Open: a hosted HTTPS URL and the same measurements on it; WALLET #453 (D-64) blocks the issue per the dependency graph.
 - **Final interfaces and contracts:** —
-- **Known limitations / remaining work:** —
+- **Known limitations / remaining work:** No hosting target named in the plan; audio 95.6 MB WAV/FLAC untranscoded (no encoder in the toolchain); only Chrome 158 measured; loopback network.
 - **Blockers:** #444 open, #445 open, #449 open, #450 open, #453 open
 - **Decisions made during execution:** —
 - **Downstream implications:** —
-- **Next exact action:** Wait: hard prerequisites #444, #445, #449, #450, #453 are open. Do not create a branch.
+- **Next exact action:** Owner: name the host (HTTPS origin) and approve deploying; then publish with deploy/release.mjs, repeat e2e-deploy measurements against the URL.
 - **Recommended next-session reading list:** PROJECT_CONTEXT.md; this document; ISSUE-0444.md, ISSUE-0445.md, ISSUE-0449.md, ISSUE-0450.md, ISSUE-0453.md; the documents in §C
 
 ### Upstream change notices
@@ -205,4 +205,4 @@ Synchronised from the GitHub issue:
 
 | Date | Session summary |
 |---|---|
-| — | — |
+| 2026-12-05 | local deploy rehearsal |
